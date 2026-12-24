@@ -349,3 +349,16 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-shell .mc-boardroom .mc-aloud .mc-ib{ color:var(--mc-wallink); }
 .mc-shell .mc-person-card .mc-aloud{ margin:-8px -8px 0 0; }
 .mc-shell .mc-person-card .mc-aloud .mc-ib{ color:var(--mc-cardink); }
+
+/* HAND OVER (Fable, Dec 24): Show, then the piece alone. Nothing in the reader's page can be picked, held or opened. */
+.mc-shell .mc-head .mc-showbtn{ align-self:flex-start; margin:0 0 8px; }
+.mc-show{ display:flex; flex-direction:column; gap:10px; }
+.mc-pick{ display:flex; align-items:center; gap:12px; min-height:48px; }
+.mc-pick input{ width:22px; height:22px; flex:none; }
+.mc-code{ -webkit-text-security:disc; letter-spacing:.3em; max-width:9em; }
+.mc-reader{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.mc-reader input{ -webkit-user-select:text; user-select:text; }
+.mc-shell .mc-readerbar{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:4px; padding:6px 10px; }
+.mc-readerbar .mc-h{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:16px; }
+.mc-shell .mc-readerbar .mc-btn{ margin:0; }
+.mc-reader .mc-page{ font-size:calc(17px * var(--mc-zoom, 1)); margin-bottom:12px; }

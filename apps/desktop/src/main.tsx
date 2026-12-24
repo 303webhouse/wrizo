@@ -74,11 +74,14 @@ else if (machina2Enabled()) { const off = subscribeTheme((t) => { if (t === 'mac
 // NOMAD'S ROOM (src/nomad/mount.tsx; Fable's build brief, Dec 1): loaded only on a device that asked for Nomad (?nomad=1, store/nomadGate.ts), at boot when Nomad is the theme or the first time she switches to it.
 // On every other device this chunk is never fetched and nothing of Nomad runs.
 import { NOMAD_GATE } from './store/nomadGate';
+import { showingKept } from './store/showingMark';
 import { isNomad } from './nomad/flag';
 if (isNomad()) void import('./nomad/mount');
 else if (NOMAD_GATE) { const off = subscribeTheme((t) => { if (t === 'nomad') { off(); void import('./nomad/mount'); } }); }
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+// HAND OVER (MOBILE-B; Fable, Dec 24, 4:14 pm: "a few lines, read before anything is drawn"): while this phone is in a reader's hands, the front door goes back to the reader's page (mobile/handOver.ts).
+if (showingKept()) window.location.replace('/m/');
+else ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <LastResort><App /></LastResort>
   </React.StrictMode>,

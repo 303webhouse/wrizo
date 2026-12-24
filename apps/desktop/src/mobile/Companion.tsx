@@ -22,6 +22,8 @@ import { keepTheDrawing, ownPage, PhonePerson } from './PhonePerson';
 import { showWanted } from './wantLine';
 import { PhoneAloud, readable } from './PhoneAloud';
 import { PhoneShare } from './PhoneShare';
+import { Reader, ShowPicker } from './ShowScreens';
+import { endShowing, handOverOn, showing, startShowing, type Showing } from './handOver';
 import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
 import { Icon, Sign, type IconName } from './icons';
@@ -51,6 +53,7 @@ type Route =
   | { at: 'doc'; id: string; view: View; part?: string }
   | { at: 'board'; id: string; as: 'wall' | 'list' }
   | { at: 'card'; board: string; box: string }
+  | { at: 'show'; id: string }
   | { at: 'notes' }
   | { at: 'write' }
   | { at: 'sketch' };
@@ -67,6 +70,7 @@ function parse(hash: string): Route {
   if (p[0] === 'doc' && p[1]) return { at: 'doc', id: p[1], view: p[2] === 'plan' || p[2] === 'assets' ? p[2] : 'read', part: p[3] || undefined };
   if (p[0] === 'board' && p[1]) return { at: 'board', id: p[1], as: p[2] === 'list' ? 'list' : 'wall' };
   if (p[0] === 'card' && p[1] && p[2]) return { at: 'card', board: p[1], box: p[2] };
+  if (p[0] === 'show' && p[1] && handOverOn()) return { at: 'show', id: p[1] };
   return { at: 'desk' };
 }
 const address = (parts: string[]) => '#/' + parts.map(encodeURIComponent).join('/');
@@ -110,6 +114,8 @@ export function Companion(): ReactNode {
   const stale = useStaleClient();
 
   const refreshWaiting = () => setWaiting(waitingNotes());
+  // HAND OVER: while her phone is a reader's, nothing but the reader's page is drawn, and no sync runs (no word changes under them)
+  const [reading, setReading] = useState<Showing | null>(showing);
   useEffect(() => subscribe(bump), []);
   useEffect(() => {
     const on = () => { setRoute(parse(window.location.hash)); window.scrollTo(0, 0); };
@@ -124,7 +130,7 @@ export function Companion(): ReactNode {
     const send = () => { void sendWaiting().then(() => { if (live) refreshWaiting(); }); refreshWaiting(); };
     let me: string | null = null;
     const dress = () => { if (me) void followDesk(me); };   // her desk's theme (mobile/dress.ts): asked on opening, when the signal returns and when she comes back to the phone
-    const back = () => { void startSync(); pins(); send(); dress(); };   // the signal returned (startSync does nothing when it is already running)
+    const back = () => { if (!showing()) void startSync(); pins(); send(); dress(); };   // the signal returned (startSync does nothing when it is already running)
     const shown = () => { if (document.visibilityState === 'visible') dress(); };
     document.addEventListener('visibilitychange', shown);
     void whoIsHere().then((w) => {
@@ -134,7 +140,7 @@ export function Companion(): ReactNode {
       startFiles();   // photos that waited on this phone go up, now and whenever the signal returns
       refreshWaiting();
       me = w.user.id;
-      if (w.online) { void startSync(); pins(); dress(); }
+      if (w.online) { if (!showing()) void startSync(); pins(); dress(); }
       send();
     });
     window.addEventListener('online', back);
@@ -145,8 +151,19 @@ export function Companion(): ReactNode {
     return () => { live = false; document.removeEventListener('visibilitychange', shown); window.removeEventListener('online', back); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
   }, []);
   // a newer build of Wrizo is out: this one has stopped syncing, so it reloads itself, once nothing is being typed
-  useEffect(() => { if (stale && !sheet && !adding && !toDesk && route.at !== 'write' && route.at !== 'sketch') { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk, route.at]);
+  useEffect(() => { if (stale && !reading && !sheet && !adding && !toDesk && route.at !== 'write' && route.at !== 'sketch') { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk, route.at]);
 
+  if (reading) {
+    const doc = docView(reading.doc, words.untitled);
+    const parts = doc?.parts ?? [], shown = parts.filter((p) => reading.parts.includes(p.id));
+    const ids = shown.map((p) => p.id);
+    const out = () => { endShowing(); setReading(null); void startSync(); turn('doc', reading.doc, 'read'); };
+    return (
+      <Reader t={t} name={doc?.name ?? words.untitled} onOut={out}>
+        {shown.map((p, i) => <ReadPart key={p.id} plain ids={ids} t={t} id={p.id} before={parts.slice(0, parts.findIndex((x) => x.id === p.id)).map((x) => x.id)} after={ids.slice(i + 1)} name={p.name} script={p.script} heading={p.name} />)}
+      </Reader>
+    );
+  }
   if (!who) return <div className="mc-shell" aria-busy="true" />;
   if (who.state === 'anon') {
     return (
@@ -184,6 +201,10 @@ export function Companion(): ReactNode {
         {route.at === 'doc' && <Doc key={route.id} t={t} words={words} route={route} />}
         {route.at === 'board' && <Board t={t} words={words} route={route} waiting={waiting} />}
         {route.at === 'card' && <Card t={t} words={words} board={route.board} box={route.box} />}
+        {route.at === 'show' && (() => {
+          const doc = docView(route.id, words.untitled);
+          return <><Head t={t} title={t('mobileShow')} sub={doc?.name} />{doc && <ShowPicker t={t} parts={doc.parts} onGo={(ids, code) => { stopSync(); startShowing(route.id, ids, code); setReading(showing()); }} />}</>;
+        })()}
       </main>
       {/* the bottom row, in thumb reach: Desk and Library where she is finding her way; Add Card on a Board; the + everywhere. A door that is not built is not drawn. */}
       {!bare && <nav className="mc-bar" aria-label="Wrizo">
@@ -400,6 +421,7 @@ function Doc({ t, words, route }: { t: T; words: Words; route: Extract<Route, { 
     <>
       <div className="mc-stick">
         <Head t={t} title={doc.name}>
+          {handOverOn() && <button type="button" className="mc-btn mc-showbtn" data-mc-show="" onClick={() => go('show', route.id)}>{t('mobileShow')}</button>}
           <div className="mc-tabs" role="tablist">
             {views.map(([id, word]) => <button key={id} role="tab" type="button" aria-selected={route.view === id} className="mc-tab" data-view={id} onClick={() => turn('doc', route.id, id, part.id)}>{t(word)}</button>)}
           </div>
@@ -425,9 +447,9 @@ function Elsewhere({ t, what }: { t: T; what: DeskTermId[] }): ReactNode {
 }
 
 /** One Part, to read: the markup Publish would make of it (mobile/phonePage.ts), every word escaped by those readers. Read only. */
-function ReadPart({ t, id, before, after, name, script, heading }: { t: T; id: string; before: string[]; after: string[]; name: string; script: boolean; heading: string }): ReactNode {
+function ReadPart({ t, id, before, after, name, script, heading, plain = false, ids }: { t: T; id: string; before: string[]; after: string[]; name: string; script: boolean; heading: string; /** a reader's page: her words and pictures alone */ plain?: boolean; ids?: string[] }): ReactNode {
   const drawn = getJournalEntry(id)?.strokes;
-  const html = phonePage(id, before, after), there = pageElsewhere(id), map = phoneMap(id);
+  const html = phonePage(id, before, after, ids), there = plain ? [] : pageElsewhere(id), map = phoneMap(id);
   // her Map Section: the picture her Page and her files use (studio/map/looks/pageMap.ts), its drawing code fetched only now
   const picture = useRef<HTMLImageElement | null>(null), wish = map ? JSON.stringify(map) : '';
   useEffect(() => {
@@ -442,7 +464,7 @@ function ReadPart({ t, id, before, after, name, script, heading }: { t: T; id: s
   }, [wish]);
   const body = useRef<HTMLDivElement | null>(null);
   // her highlights and comments, put over her words once they stand (./phoneMarks.ts); those that find no place are listed at the foot; a press on a comment opens it
-  const marks = phoneMarks(id), marked = marks.length ? JSON.stringify(marks) : '';
+  const marks = plain ? [] : phoneMarks(id), marked = marks.length ? JSON.stringify(marks) : '';
   const [lost, setLost] = useState<PhoneMark[]>([]);
   const [comment, setComment] = useState<PhoneMark | null>(null);
   useLayoutEffect(() => {
@@ -451,7 +473,7 @@ function ReadPart({ t, id, before, after, name, script, heading }: { t: T; id: s
     setLost(marked ? paintPhoneMarks(root, JSON.parse(marked) as PhoneMark[]) : []);
   }, [html, marked]);
   // a line she pressed on a person's page: lit, and brought to the middle (./wantLine.ts)
-  useEffect(() => { if (body.current) showWanted(id, body.current); }, [id, html, marked]);
+  useEffect(() => { if (!plain && body.current) showWanted(id, body.current); }, [id, html, marked, plain]);
   // her pictures, asked for once the words stand; one that cannot be had says so in its place
   useEffect(() => {
     let live = true;
@@ -472,7 +494,7 @@ function ReadPart({ t, id, before, after, name, script, heading }: { t: T; id: s
   return (
     <article ref={sheet} className={script ? 'mc-page mc-script' : 'mc-page'}>
       {/* Share, and Read Aloud where there are words to say (./PhoneAloud.tsx); keyed by the Section, so leaving it stops the reading */}
-      {html && readable(id) ? <PhoneAloud key={id} t={t} id={id} root={body} beside={share} /> : (html || map) && <div className="mc-aloud">{share}</div>}
+      {!plain && (html && readable(id) ? <PhoneAloud key={id} t={t} id={id} root={body} beside={share} /> : (html || map) && <div className="mc-aloud">{share}</div>)}
       {head}
       <Elsewhere t={t} what={there} />
       {/* keyed by her marks: a mark that changes gets fresh words to stand on */}

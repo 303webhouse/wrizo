@@ -3,7 +3,7 @@
 // charts and pictures as figures. Nothing is written.
 import type { Box } from '../types';
 import { liveBoxes } from '../store/boxTombstones';
-import { buildsContents, buildsItself, contentsRows, withBuilt } from '../store/builtSources';
+import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
 import { mapCast, type MapWish } from '../store/worldMap';
 import { buildsOf, buildsWorld } from '../store/worldSections';
 import { partsOfDoc } from '../reorg/partsSeam';
@@ -52,11 +52,11 @@ export function phoneMap(id: string): MapWish | null {
 }
 
 /** The Section's words as markup, every word escaped by the readers Publish uses; '' where there is nothing to read. `before` and `after`: the Sections round it, in her order. */
-export function phonePage(id: string, before: readonly string[], after: readonly string[] = []): string {
+export function phonePage(id: string, before: readonly string[], after: readonly string[] = [], /** the Sections that go (a reader's): a built list is made from them alone, as Publish makes it from the chosen ones */ ids?: readonly string[]): string {
   const hers = getJournalEntry(id);
   if (!hers) return '';
   if (buildsContents(hers)) return contents(hers, after);
-  const builds = buildsItself(hers), e = builds ? withBuilt(hers) : hers;
+  const builds = buildsItself(hers), e = builds ? withBuilt(hers, ids?.flatMap((x) => citedBy(getJournalEntry(x)?.text ?? '')), ids) : hers;
   if (!(e.text ?? '').trim()) return '';
   if (e.pageType === 'script') return plainToHtml(e.text ?? '');
   if (!builds && e.pageSettings?.template) return plainToHtml(exportPageFiles(e).txt);

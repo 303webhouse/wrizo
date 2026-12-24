@@ -15,10 +15,12 @@ import { initDress } from './dress';
 import { DRESS_FACES } from './dressFaces';
 import { Companion } from './Companion';
 import { installDropGuard } from '../store/dropGuard';
+import { showingKept } from '../store/showingMark';
 
 export const DESK_MIN_WIDTH = 1100;
 
-if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches) {
+// (handed to a reader, it stays here at any width: mobile/handOver.ts)
+if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches && !showingKept()) {
   window.location.replace('/');
 } else {
   installDropGuard();   // a dropped link or file never leaves the companion either
