@@ -93,9 +93,11 @@ function words(code) {
 // PARKED (TUTOR-B, Dec 16, the turn-on: these were the proposal, and TRUST's sentence 12 says "the Cards on that Board"), verbatim:
 // const STUDIO_SENT = ['Find Places', "What's Missing?", 'the Pages you tick', "this Board's Cards", 'DeepSeek'];
 // TRUST, Dec 24 (Nick's yes, 1:54 pm): with File It's door open the paragraph names File It where it named Find Places
-if (DOORS['./fileItDoor'].FILE_IT_ON) STUDIO_SENT[0] = STUDIO_SENT[0].replace('Find Places', 'File It');
+// PARKED (it used STUDIO_SENT before it was declared), verbatim: if (DOORS['./fileItDoor'].FILE_IT_ON) STUDIO_SENT[0] = STUDIO_SENT[0].replace('Find Places', 'File It');
 // [successor] sentence 12 as Nick read it (Dec 15, 2:03 pm), in the parts that say what goes, to whom, when, and what is kept
 const STUDIO_SENT = ['Studio. When you press Find Places or What\'s Missing? on a Board, the Pages you tick go to DeepSeek, a company in China', "What's Missing? sends the Cards on that Board too.", 'This happens only at that press, only after you have agreed, and never with No AI on.', 'Nothing is kept from it but the Cards you add.'];
+// TUTOR-B, Dec 24: moved under the list it edits (on TRUST's notice tip it stood above it, and threw once File It's door was open):
+if (DOORS['./fileItDoor'].FILE_IT_ON) STUDIO_SENT[0] = STUDIO_SENT[0].replace('Find Places', 'File It');
 
 function suite(code, privacy, terms) {
   const R = {};
