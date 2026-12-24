@@ -127,7 +127,8 @@ await withHarness(async (app) => {
     await board('map', theme);
     // Arbor's room is chosen and read back, so no check depends on the hour it runs
     if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room', 'dark'); null");
-    await press('[data-beginning=terrain]', 1200);
+    // the door is clicked as it stands: Nomad's open menu lies over the offers' first door at 1366, and the real press is T1b and T2's own
+    await ev("document.querySelector('[data-beginning=terrain]')?.click(); null");
     await until(`[...document.querySelectorAll('[data-terrain-small]')].filter((c) => c.dataset.of === ${J(look)}).length === 5`, `five small ${look}`, 40000);
     await shot(`small-${look}`);
     looks[look] = await ev(`({ theme: document.documentElement.getAttribute('data-theme'), room: document.documentElement.getAttribute('data-room'), of: [...document.querySelectorAll('[data-terrain-small]')].map((c) => c.dataset.of || '') })`);
