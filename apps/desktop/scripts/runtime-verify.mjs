@@ -1129,7 +1129,7 @@ export async function withHarness(scenario, opts = {}) {
     try { ws && ws.close(); } catch {}
     killBrowser(proc, udd);
     await sleep(300);
-    if (!opts.keepProfile) await removeDir(udd);
+    if (!opts.keepProfile && !opts.leaveProfile) await removeDir(udd);   // leaveProfile: a later run opens it again (keepProfile)
     if (served) served.server.close();
   }
 }

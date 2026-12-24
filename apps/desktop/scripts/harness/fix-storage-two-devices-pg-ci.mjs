@@ -70,7 +70,7 @@ async function visit(device, label, body) {
       await sleep(2000);
       await body(app, js);
       await sleep(7000);
-    }, { targetUrl: ORIGIN, profile: device, keepProfile: seen[device] });
+    }, { targetUrl: ORIGIN, profile: device, keepProfile: seen[device], leaveProfile: true });
   } catch (e) { say('HARNESS ERROR ' + ((e && e.stack) || e)); ok(label + ' ran to its end', false, String((e && e.message) || e).slice(0, 300)); }
   seen[device] = true;
 }

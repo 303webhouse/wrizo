@@ -14,7 +14,7 @@ const boot = async (app) => { await app.goto('/'); await app.waitFor("typeof win
 const long = 'The harbour keeps two calendars. '.repeat(600);
 let fresh = true;
 // one browser's life: open the kept profile, do `act`, and (if it asks) kill it
-const life = async (act) => { let out; await withHarness(async (app) => { out = await act(app); }, { keepProfile: !fresh, port: PORT, verifyRows: false }).catch((e) => { if (!/kill/i.test(String(e && e.message))) console.log('  (a life ended: ' + String(e && e.message).slice(0, 160) + ')'); }); fresh = false; return out; };
+const life = async (act) => { let out; await withHarness(async (app) => { out = await act(app); }, { keepProfile: !fresh, leaveProfile: true, port: PORT, verifyRows: false }).catch((e) => { if (!/kill/i.test(String(e && e.message))) console.log('  (a life ended: ' + String(e && e.message).slice(0, 160) + ')'); }); fresh = false; return out; };
 const rates = {};
 let worse = [];
 await life(async (app) => {
