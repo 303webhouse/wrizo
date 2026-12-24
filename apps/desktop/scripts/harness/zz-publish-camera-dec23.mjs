@@ -13,7 +13,7 @@ let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
 const PARA = 'The morning light came in low across the table, and she began to write what she had been carrying for weeks: the long walk to the mill, the way the water sounded under the boards, and the one sentence that had refused to come until now';
 const text = (n) => Array.from({ length: n }, (_, i) => `${PARA}. ${PARA.slice(0, PARA.indexOf(' ', 60 + (i % 5) * 23))}.`).join('\n');
-const SET = (name) => ({ margins: 'normal', lineSpacing: 1.6, name, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: true, text: 'The Mill' }, footers: { on: true, text: 'Draft 2' } });
+const SET = (name) => ({ margins: 'normal', lineSpacing: 1.6, name, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: true, text: 'Working copy' }, footers: { on: true, text: 'Draft 2' } });
 try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
@@ -46,21 +46,25 @@ try {
       const inch = words[0].clientWidth / 6.5, small = inch * 10 / 72;
       const line = (t) => '<div style="text-align:center;height:' + (small * 1.3) + 'px">' + t + '</div>';
       const block = (html, pad) => { const d = document.createElement('div'); d.style.cssText = 'display:block;box-sizing:border-box;font-size:' + small + 'px;line-height:1.3;opacity:.62;white-space:normal;padding:' + pad; d.innerHTML = html; return d; };
-      const head = () => block(line('The Mill'), '0 0 ' + (0.22 * inch) + 'px');
+      const head = () => block(line('Working copy'), '0 0 ' + (0.22 * inch) + 'px');
       const foot = (n) => block(line('Draft 2') + line(String(n)), (0.22 * inch) + 'px 0 0');
       const edge = () => { const d = document.createElement('div'); d.style.cssText = 'display:block;height:1px;background:currentColor;opacity:.28;margin:' + (0.3 * inch) + 'px -' + (0.5 * inch) + 'px'; return d; };
-      const first = parts[0]; first.parentElement.insertBefore(head(), first);
-      // a break inside the fourth paragraph of the first Section, before a screen line
-      const w0 = words[0]; const range = document.createRange(); const walk = document.createTreeWalker(w0, NodeFilter.SHOW_TEXT); const nodes = []; let n; while ((n = walk.nextNode())) if (n.data.trim()) nodes.push(n);
-      const node = nodes[Math.min(3, nodes.length - 1)]; let at = 1, top = null, lines = 0;
-      for (; at < node.data.length; at += 1) { range.setStart(node, at); range.setEnd(node, at + 1); const r = range.getClientRects()[0]; if (!r) continue; if (top !== null && r.top > top + 4) { lines += 1; if (lines === 1) break; } top = r.top; }
-      const br = document.createRange(); br.setStart(node, at); br.collapse(true);
-      const seam = document.createElement('span'); seam.style.cssText = 'display:block'; seam.setAttribute('data-camera-seam', ''); seam.append(foot(1), edge(), head()); br.insertNode(seam);
-      // the second Section begins its own page (its heading stands on it), and the last page ends the Doc
-      parts[1].parentElement.insertBefore(Object.assign(document.createElement('div'), {}), parts[1]);
-      const gap = parts[1].previousElementSibling; gap.append(foot(2), edge(), head());
-      parts[parts.length - 1].append(foot(3));
-      return { inch: Math.round(inch), width: words[0].clientWidth, lines };
+      // page 1's header stands at the top of the sheet, over the title; then a break before every 24th screen line, the pages running on from Section to Section; the last page's footer at the end
+      const top = document.querySelector('.reorg-pub-title') || parts[0]; top.parentElement.insertBefore(head(), top);
+      const range = document.createRange(); const breaks = []; let lines = 0, last = null;
+      for (const w of words) {
+        const walk = document.createTreeWalker(w, NodeFilter.SHOW_TEXT); let n; last = null;
+        while ((n = walk.nextNode())) for (let at = 0; at < n.data.length; at += 1) {
+          range.setStart(n, at); range.setEnd(n, at + 1); const r = [...range.getClientRects()].find((x) => x.width > 0 && x.height >= 4); if (!r) continue;
+          if (last === null || r.top > last + 4) { if (lines && lines % 24 === 0) breaks.push([n, at]); lines += 1; last = r.top; }
+        }
+      }
+      for (let i = breaks.length - 1; i >= 0; i -= 1) {
+        const br = document.createRange(); br.setStart(breaks[i][0], breaks[i][1]); br.collapse(true);
+        const seam = document.createElement('span'); seam.style.cssText = 'display:block;white-space:normal'; seam.setAttribute('data-camera-seam', ''); seam.append(foot(i + 1), edge(), head()); br.insertNode(seam);
+      }
+      parts[parts.length - 1].append(foot(breaks.length + 1));
+      return { inch: Math.round(inch), width: words[0].clientWidth, lines, breaks: breaks.length };
     })()`);
     ok('C1 the publishing view is open and the proposal is drawn on it', !!drawn, drawn);
     const to = async (js, name) => { await ev(js + '; null'); await sleep(900); await shot(name); };
