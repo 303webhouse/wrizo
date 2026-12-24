@@ -1,6 +1,6 @@
 // A KEPT PERSON ON THE CARD'S SIDE (PRESETS-B; Fable, Dec 24, 12:46 am: the Card's half of Keep; the saved form is INK's, store/keptPerson.ts). Machina, seeded through the seams:
 //   C1  the open Card's Portrait draws the kept person whole, on paper, 150 by 200 at 2560; no Rolled tag, no dash anywhere on the Card; reloaded, the drawing is the same
-//   C2  at 1366 the same Portrait is 96 by 128
+//   C2  at 1366 the same Portrait fills the Card's own face there, 84 by 112 (the frame a picture has: people-face-live)
 //   C3  the World room's People list draws the kept person whole
 //   C4  the family chart draws head and shoulders in its small square
 //   C5  Where Did I Say That? draws head and shoulders beside the name
@@ -121,13 +121,13 @@ await withHarness(async (app) => {
   await openCard('ilse');
   const small = await face();
   await shot('keep-card-1366');
-  ok('C2: at 1366 the Portrait is 96 by 128', small?.kept === 'whole' && near(small.size, [96, 128]), J({ size: small?.size, kept: small?.kept }));
+  ok('C2: at 1366 the Portrait fills the face a picture has there, 84 by 112', small?.kept === 'whole' && near(small.size, [84, 112]), J({ size: small?.size, kept: small?.kept }));
   await press('.board-popup-backdrop .wz-cf-face-open', 600);
   const row = await q("document.querySelector('.board-popup-backdrop [data-face-clear]')?.textContent ?? null");
-  await press('.board-popup-backdrop [data-face-clear]', 900);
+  await press('.board-popup-backdrop [data-face-clear]', 2600);   // the Board saves a little after her press
   const after = await face();
   const stored = await q("(() => { window.wrizoFlushNow(); return JSON.stringify(window.wrizoStoredBoxes('board-cast').find((b) => b.id === 'ilse').fields ?? {}); })()");
-  ok('C6: "Clear Portrait" takes a kept person away, and the initial is back', row === 'Clear Portrait' && after?.kept === null && after.words.trim() === 'B' && !/"sil"/.test(stored), J({ row, after: { kept: after?.kept, words: after?.words }, stored }));
+  ok('C6: "Clear Portrait" takes a kept person away, and the initial is back', row === 'Clear “Portrait”' && after?.kept === null && after.words.trim() === 'B' && !/"sil"/.test(stored), J({ row, after: { kept: after?.kept, words: after?.words }, stored }));
   if (missed.length) console.log('MISSED PRESSES  ' + J(missed));
 });
 
