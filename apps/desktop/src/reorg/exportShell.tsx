@@ -2,7 +2,7 @@
 // the head, a way's card, one laid PDF sheet, and "Rename the Page to This".
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow, getJournalEntry, getProject, saveProject } from '../store/persistence';
+import { flushNow, getDrawer, getJournalEntry, getProject, saveProject } from '../store/persistence';
 import { partsOfDoc, renamePart } from './partsSeam';
 import { BackIcon, DownIcon, FileArt, type ArtKind } from './exportArt';
 import { jpegUrl } from '../store/figureOut';
@@ -81,10 +81,11 @@ export function ScopeSwitch({ world, onPick }: { world: boolean; onPick: (world:
   );
 }
 
-/** Whether this Page's Project has a World to send (a People, Places, Map or Timeline Board, or one of a World kind). */
+/** This Page's Project, where it has a World to send (a People, Places, Map or Timeline Board, or one of a World kind). Her Project is a Drawer: the Page stands in one of its sets. */
 export function hasWorldFor(entryId: string, words: { timeline: string; untitled: string; event: string }): string | null {
-  const projectId = getJournalEntry(entryId)?.projectId;
-  return projectId && worldOf(projectId, words).room.has ? projectId : null;
+  const set = getJournalEntry(entryId)?.projectId;
+  const drawer = set ? getDrawer(getProject(set)?.drawerId ?? '') : undefined;
+  return drawer && !drawer.deletedAt && worldOf(drawer.id, words).room.has ? drawer.id : null;
 }
 
 /** The head: Back, "Export · her Page" and what it holds, the keys, Close. Flux's says "Export // Output" and has its three nodes on a wire; Nomad's has his Export glyph (the Wrizors' export-01). */

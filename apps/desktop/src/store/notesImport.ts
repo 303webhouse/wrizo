@@ -3,8 +3,8 @@
 // Undo puts everything this made in the Trash, the Project with it.
 import type { Box, PageLink } from '../types';
 import { deskTerm } from './deskLexicon';
-import { planBytes, type NoteFile, type NotesPlan, type PlannedNote } from './notesFolder';
-import { hashOf, noteWords, type Sidecar } from './worldFolder';
+import { planBytes, planNotes, type NoteFile, type NotesPlan, type PlannedNote } from './notesFolder';
+import { hashOf, isMapWord, noteWords, type Sidecar } from './worldFolder';
 import { cardKey } from './worldPack';
 import { addFile } from './files';
 import { withPeopleKinds, withPlaces } from './peopleKinds';
@@ -104,8 +104,9 @@ export async function makeNotes(plan: NotesPlan, tick: (made: number) => Promise
  *  she changed outside brings its words; a note she added becomes a Card on its folder's Board. `pictures`: the folder's picture files by their path. */
 export async function makeWorld(side: Sidecar, notes: readonly NoteFile[], pictures: ReadonlyMap<string, File>, tick: (made: number) => Promise<void>): Promise<Made> {
   const now = new Date().toISOString();
-  const project = createBinder(side.title, (side.kind as Parameters<typeof createBinder>[1] | undefined) ?? 'other');
-  const made: Made = { projectId: project.id, entryIds: [] };
+  const drawer = createDrawer(projectName(side.title));
+  const project = ensureSet(drawer.id)!;
+  const made: Made = { drawerId: drawer.id, projectId: project.id, entryIds: [] };
   const fileRef = new Map<string, string>();
   for (const [old, path] of Object.entries(side.pictures)) {
     const file = pictures.get(path);
@@ -138,27 +139,27 @@ export async function makeWorld(side: Sidecar, notes: readonly NoteFile[], pictu
       const note = x.kind === 'text' ? noteOf.get(cardKey(board.id, x.id)) : undefined;
       const now_ = note ? texts.get(note.path) : undefined;
       if (note && now_ !== undefined && hashOf(now_) !== note.hash) {
-        // she changed it outside: the name it had, then the note's words
+        // she changed it outside: the name it had, the space she left under it, then the note's words (none, if she took them all out)
         const said = noteWords(now_, side.connected);
-        const name = (x.text ?? '').split('\n')[0];
-        out.text = said.text ? `${name}\n${said.text}` : x.text;
-        out.textMarks = said.text ? [...(x.textMarks ?? []).filter((m) => m.end <= name.length), ...said.textMarks.map((m) => ({ ...m, start: m.start + name.length + 1, end: m.end + name.length + 1 }))] : x.textMarks;
+        const [, name, gap] = /^([^\n]*)(\n*)/.exec(x.text ?? '')!;
+        const head = said.text ? `${name}${gap || '\n'}` : name;
+        out.text = head + said.text;
+        out.textMarks = [...(x.textMarks ?? []).filter((m) => m.end <= name.length), ...said.textMarks.map((m) => ({ ...m, start: m.start + head.length, end: m.end + head.length }))];
         if (!out.textMarks?.length) delete out.textMarks;
       }
       return out;
     });
     const extra = added.get(board.id) ?? [];
     let y = Math.max(CARD_GAP, ...boxes.filter((x) => x.kind === 'text' && x.h > 1).map((x) => x.y + x.h + CARD_GAP * 2));
-    for (const [i, n] of extra.entries()) {
-      const name = n.path.slice(n.path.lastIndexOf('/') + 1).replace(/\.[^.]+$/, '');
-      const said = noteWords(n.text, side.connected);
-      const text = [name, said.text].filter(Boolean).join('\n\n');
+    // a note she added is read as the notes import reads one: its name, its front matter's lines, its words
+    for (const [i, n] of planNotes(side.title, extra).notes.entries()) {
+      const text = [n.name, n.also.length ? `${deskTerm('peopleFieldAlsoCalled')}: ${n.also.join(', ')}` : '', n.text].filter(Boolean).join('\n\n');
       boxes.push({ id: generateId(), kind: 'text', x: CARD_GAP, y, w: CARD_W, h: cardHeight(text), z: boxes.length + i + 1, text, updatedAt: now });
       y += cardHeight(text) + CARD_GAP * 2;
     }
     createJournalPage({ id, pageType: 'board', projectId: project.id, origin: 'project', source: 'page', text: board.name, boxes, orderIndex: k, ...(board.strokes ? { strokes: board.strokes } : {}) });
     made.entryIds.push(id);
-    done += boxes.filter((x) => x.kind === 'text').length;
+    done += board.boxes.filter((x) => noteOf.has(cardKey(board.id, x.id)) && !isMapWord(board.boxes, x)).length + extra.length;
     await tick(done);
   }
 

@@ -153,6 +153,13 @@
 .wz-export-board-count{ flex:none; color:var(--text-mid); font-size:var(--sz-menu-label); white-space:nowrap; font-variant-numeric:tabular-nums; }
 .wz-export-secrets{ flex:none; margin:0; text-align:center; font-size:var(--sz-menu-row-words); line-height:1.4; color:var(--text-hi); }
 .wz-export-none p{ margin:0; }
+/* a Folder of Notes shows itself: the folders and their notes, on the same paper */
+.wz-export-tree{ box-sizing:border-box; overflow:hidden; margin:0; padding:7% 8%; list-style:none; background:#fbfbf8; color:#1a1a1a; font-size:12px; line-height:1.4; }
+.wz-export-tree ul{ list-style:none; margin:0 0 8px; padding:0 0 0 22px; }
+.wz-export-tree span{ display:flex; align-items:center; gap:8px; min-height:22px; }
+.wz-export-tree > li > span{ font-weight:700; }
+.wz-export-tree .is-more{ opacity:.65; }
+.wz-export .wz-export-tree .wz-export-sorticon{ width:15px; height:15px; }
 @media (max-height:900px){
   .wz-export-head{ height:52px; padding:0 20px; }
   .wz-export-cols{ padding:14px 20px; }
@@ -173,6 +180,8 @@
   .wz-export-cols > section:first-child{ padding:0 20px 0 0; }
   .wz-export-cols > section:last-child{ padding:0 0 0 20px; }
   .wz-export-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+  /* Machina's wider letters would wrap "Folder of Notes .zip" in a narrow card: there the World's cards name the way alone (each card's picture and the Name field say what the file is) */
+  :root[data-theme='machina'] .wz-export-cards--world .wz-export-name i{ display:none; }
   /* a screenplay's line under the name can take two lines here: every card keeps room for two, so a row's names stay level */
   .wz-export-cards--script .wz-export-for{ min-height:2lh; }
 }
@@ -221,7 +230,7 @@
 :root[data-arbor2][data-theme='plateau'] :is(.wz-export-icon, .wz-export-btn, .wz-export-go, .wz-export-file, .wz-export-bx, .wz-export-makes){ border-radius:4px; }
 /* the file's page stays paper, the theme's own light paper */
 :root[data-arbor2][data-theme='plateau'] .wz-export-sheet > rect{ fill:#F3EDE1; }
-:root[data-arbor2][data-theme='plateau'] .wz-export-word{ background:#F3EDE1; }
+:root[data-arbor2][data-theme='plateau'] :is(.wz-export-word, .wz-export-tree){ background:#F3EDE1; }
 
 /* FLUX: "Export // Output" on a band of its own, three nodes on a wire, a code bar on each card, the uplink's fills and lines (24-reorg-flux-uplink.css), capitals. */
 :root[data-flux3][data-theme='flux'] .wz-export-over{ font-family:var(--font-chromeLabel); }
@@ -278,9 +287,9 @@
 :root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet > rect{ fill:var(--paper); }
 :root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet text{ fill:var(--ink-on-paper); }
 :root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet line{ stroke:var(--ink-on-paper); }
-:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-word, .wz-export-none){ background:var(--paper); color:var(--ink-on-paper); }
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-word, .wz-export-none, .wz-export-tree){ background:var(--paper); color:var(--ink-on-paper); }
 /* a dark page on a dark window needs its edge, as the Wrizors drew it */
-:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-sheet, .wz-export-word, .wz-export-none){ outline:1px solid var(--ink-border); }
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-sheet, .wz-export-word, .wz-export-none, .wz-export-tree){ outline:1px solid var(--ink-border); }
 
 /* with no keys line or steps (Arbor, Nomad) Close stands at the right all the same */
 .wz-export-head > .wz-export-sum + .wz-export-close{ margin-left:auto; }

@@ -45,7 +45,7 @@ const boards = [
   { id: 'plan', name: 'Plan', boxes: [{ id: 'pm', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'plan' }, card('a', 'Act one')] },
 ];
 // a line drawn across two Boards is kept beside them, not on them
-const input = { boards, words, links: [['ppl/jory', 'rules/t'], ['ppl/jory', 'plan/a']], alsoWord: 'Also Called', title: 'Salt Road', kind: 'book', pageName: (id) => (id === 'pg1' ? 'Maren, a Life' : null) };
+const input = { boards, words, links: [['ppl/jory', 'rules/t'], ['ppl/jory', 'plan/a']], alsoWord: 'Also Called', title: 'Salt Road', pageName: (id) => (id === 'pg1' ? 'Maren, a Life' : null) };
 const world = lib.keptWorld(input);
 const by = (id) => world.boards.find((b) => b.id === id);
 const ids = (id) => by(id).boxes.map((b) => b.id);

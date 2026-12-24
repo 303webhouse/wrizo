@@ -198,7 +198,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     return createPortal(
       <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
         <div ref={ref} className="wz-export" data-export-window="" data-scope="world" role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
-          <Suspense fallback={null}><ExportWorldPack projectId={worldProject} keysRef={worldKeys} winRef={ref} scope={scope} onClose={onClose} /></Suspense>
+          <Suspense fallback={null}><ExportWorldPack drawerId={worldProject} keysRef={worldKeys} winRef={ref} scope={scope} onClose={onClose} /></Suspense>
         </div>
       </div>,
       document.body,

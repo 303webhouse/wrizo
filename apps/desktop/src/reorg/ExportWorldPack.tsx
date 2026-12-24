@@ -1,5 +1,6 @@
 // YOUR WORLD, IN THE EXPORT WINDOW (EXPORT; Fable's next-wave-brief-dec24.md, section 4): her whole world in one file, to keep or to hand to someone. Offered where the Page's Project has a World: its Boards,
-// each with its count, all ticked; Word, PDF or Web Page; one line over the button, always: everything on these Boards goes in, secrets too. The file is made by reorg/worldPackFiles.ts and the Publish writers.
+// each with its count, all ticked; Word, PDF, Web Page or a Folder of Notes; one line over the button, always: everything on these Boards goes in, secrets too. The files are made by reorg/worldPackFiles.ts and the
+// Publish writers; the folder reads back into Wrizo through Import a Folder of Notes (store/worldFolder.ts).
 // Her ticks are this window's alone: nothing is saved.
 import { useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -7,7 +8,7 @@ import { fillPictures } from '../store/figureArt';
 import { publicationText } from './publishingText';
 import { downloadProsePdf, downloadPublication, downloadWord, publicationPages } from './publishing';
 import { fileNameBase } from './exportMemory';
-import { drawingsFor, packDoc, readPack, type Drawings } from './worldPackFiles';
+import { downloadFolder, drawingsFor, folderInput, folderTree, packDoc, readPack, type Drawings } from './worldPackFiles';
 import { ExportCard, ExportHead, PdfSheet, useRestPlate, MAKES_ID } from './exportShell';
 import { ExportMakes } from './ExportMakes';
 import { DownIcon, type ProseKind } from './exportArt';
@@ -15,13 +16,26 @@ import type { PackSort } from '../store/worldPack';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
 
-type Way = Extract<ProseKind, 'docx' | 'pdf' | 'html'>;
+type Way = Extract<ProseKind, 'docx' | 'pdf' | 'html' | 'md'>;
 const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskTermId }[] = [
   { id: 'docx', ext: '.docx', name: 'exportWord', for: 'exportWordFor', go: 'exportGoDocx' },
   { id: 'pdf', ext: '.pdf', name: 'exportPdf', for: 'exportPdfFor', go: 'exportGoPdf' },
   { id: 'html', ext: '.html', name: 'exportWeb', for: 'exportWebFor', go: 'exportGoHtml' },
+  { id: 'md', ext: '.zip', name: 'exportNotesFolder', for: 'exportNotesFolderFor', go: 'exportGoNotes' },
 ];
+const FOLDER = <path d="M3 6h6l2 2h10v11H3z" />;
+const NOTE_PAGE = <><path d="M6 3h9l4 4v14H6z" /><path d="M15 3v4h4M9 12h7M9 16h7" /></>;
+const NOTES_SHOWN = 4;
 const SHEETFUL = 6000;
+// where the sheet may stop: after the paragraph that passes that many characters SHE reads (a Map's drawing is thousands of its own)
+const sheetEnd = (html: string): number => {
+  let seen = 0;
+  for (const m of html.matchAll(/<[^>]*>|[^<]+/g)) {
+    if (m[0][0] !== '<') seen += m[0].length;
+    else if (m[0] === '</p>' && seen >= SHEETFUL) return m.index! + 4;
+  }
+  return html.length;
+};
 
 const icon = (d: ReactNode) => <svg className="wz-export-sorticon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
 const SORT_ICON: Record<PackSort, () => ReactNode> = {
@@ -34,11 +48,11 @@ const SORT_ICON: Record<PackSort, () => ReactNode> = {
 
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
 
-export default function ExportWorldPack({ projectId, keysRef, winRef, scope, onClose }: {
-  projectId: string; keysRef: MutableRefObject<((key: string, tag: string) => boolean) | null>; winRef: MutableRefObject<HTMLDivElement | null>; scope: ReactNode; onClose: () => void;
+export default function ExportWorldPack({ drawerId, keysRef, winRef, scope, onClose }: {
+  drawerId: string; keysRef: MutableRefObject<((key: string, tag: string) => boolean) | null>; winRef: MutableRefObject<HTMLDivElement | null>; scope: ReactNode; onClose: () => void;
 }) {
   const { t } = useDeskLexicon();
-  const read = useMemo(() => readPack(projectId), [projectId]);
+  const read = useMemo(() => readPack(drawerId), [drawerId]);
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
   const [way, setWay] = useState<Way>('docx');
   const [name, setName] = useState('');
@@ -51,13 +65,15 @@ export default function ExportWorldPack({ projectId, keysRef, winRef, scope, onC
 
   const chosen = useMemo(() => read.boards.filter((b) => !off.has(b.id) && (b.cards.length || b.sort === 'map')), [read, off]);
   const cards = chosen.reduce((n, b) => n + b.cards.length, 0);
+  // the folder keeps every ticked Board whole, one with no Card too (her drawing on it)
+  const ticked = useMemo(() => new Set(read.boards.filter((b) => !off.has(b.id)).map((b) => b.id)), [read, off]);
   const count = (n: number): string => fill(t(n === 1 ? 'exportPackCard' : 'exportPackCards'), { n });
   // the Map's picture and the family chart are drawn once, the first time their Board is ticked
   const waiting = chosen.some((b) => !(b.id in drawings));
   useEffect(() => {
     if (!waiting) return undefined;
     let live = true;
-    void drawingsFor(chosen, projectId, drawings).then((d) => { if (live) setDrawings(d); });
+    void drawingsFor(chosen, drawerId, drawings).then((d) => { if (live) setDrawings(d); });
     return () => { live = false; };
   }, [chosen, waiting]);   // eslint-disable-line react-hooks/exhaustive-deps
   const doc = useMemo(() => (waiting ? null : packDoc(read.title, chosen, drawings)), [read, chosen, drawings, waiting]);
@@ -71,12 +87,13 @@ export default function ExportWorldPack({ projectId, keysRef, winRef, scope, onC
   }, [way, doc, none]);
   // Word and the web page show the file's own beginning: its name over the first Board
   const opens = useMemo(() => {
-    if (!doc || way === 'pdf' || none) return '';
+    if (!doc || way === 'pdf' || way === 'md' || none) return '';
     const text = publicationText(doc.title, doc.parts.slice(0, 1), 'html', null).content;
-    const end = text.indexOf('</p>', SHEETFUL);
-    return end < 0 ? text : text.slice(0, end + 4);
+    return text.slice(0, sheetEnd(text));
   }, [way, doc, none]);
   useEffect(() => { fillPictures(see.current); }, [opens]);
+  // the folder shows itself: a folder for each Board, the notes' names inside
+  const tree = useMemo(() => (way === 'md' ? folderTree(folderInput(drawerId, ticked)) : []), [way, ticked, drawerId]);
 
   const own = fileNameBase(doc?.name ?? fill(t('exportWorldName'), { name: read.title }), '', read.title);
   const picked = WAYS.find((w) => w.id === way)!;
@@ -84,6 +101,11 @@ export default function ExportWorldPack({ projectId, keysRef, winRef, scope, onC
   const run = async (w: Way) => {
     if (!doc || none) return;
     const named = name.trim() ? fileNameBase(name.trim(), own, name.trim()) : own;
+    if (w === 'md') {
+      const r = await downloadFolder(folderInput(drawerId, ticked), named);
+      setSaid(t(r === 'ok' ? 'publishDownloadConfirm' : r === 'pictures' ? 'exportNotesPicture' : 'publishDownloadFailed'));
+      return;
+    }
     let done: boolean | { missing: string[] };
     if (w === 'docx') done = await downloadWord(doc, null, null, null, named);
     else if (w === 'pdf') { const r = await downloadProsePdf(doc, null, null, null, named); done = typeof r === 'string' ? r === 'ok' : r; }
@@ -91,9 +113,9 @@ export default function ExportWorldPack({ projectId, keysRef, winRef, scope, onC
     if (typeof done === 'object') { setSaid(t('publishPdfMissing').replace('{letters}', () => (done as { missing: string[] }).missing.slice(0, 12).join(' '))); return; }
     setSaid(t(done ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
   };
-  // the window's keys: 1 to 3 choose a way, Enter exports (a button under her hand keeps its own press)
+  // the window's keys: 1 to 4 choose a way, Enter exports (a button under her hand keeps its own press)
   keysRef.current = (key, tag) => {
-    if (/^[1-3]$/.test(key)) { choose(WAYS[Number(key) - 1].id); return true; }
+    if (/^[1-4]$/.test(key)) { choose(WAYS[Number(key) - 1].id); return true; }
     if (key === 'Enter' && tag !== 'BUTTON') { void run(way); return true; }
     return false;
   };
@@ -105,7 +127,7 @@ export default function ExportWorldPack({ projectId, keysRef, winRef, scope, onC
       <div className="wz-export-cols" data-export-world="">
         <section className="wz-export-ways" aria-label={t('exportWaysOut')}>
           <h3>{t('exportWaysOut')}</h3>
-          <div className="wz-export-cards">
+          <div className="wz-export-cards wz-export-cards--world">
             {WAYS.map((w, i) => (
               <ExportCard key={w.id} kind={w.id} n={i + 1} ext={w.ext} on={way === w.id} described={rest?.way === w.id} name={<>{t(w.name)} <i>{w.ext}</i></>} line={t(w.for)}
                 quick={fill(t('exportNow'), { name: t(w.name) })} onPick={() => choose(w.id)} onQuick={() => { choose(w.id); void run(w.id); }} restOn={(card, delay) => restOn(w.id, card, delay)} unrest={unrest} />
@@ -128,7 +150,20 @@ export default function ExportWorldPack({ projectId, keysRef, winRef, scope, onC
             {none ? <div className="wz-export-sheet wz-export-none" data-export-sheet="none"><p>{t('exportPackNone')}</p></div> : (
               <>
                 {way === 'pdf' && pages?.[at] && <PdfSheet page={pages[at]} />}
-                {way !== 'pdf' && doc && <div className="wz-export-sheet wz-export-word" data-export-sheet={way} style={{ fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : "'Times New Roman', Times, serif" }} dangerouslySetInnerHTML={{ __html: opens }} />}
+                {(way === 'docx' || way === 'html') && doc && <div className="wz-export-sheet wz-export-word" data-export-sheet={way} style={{ fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : "'Times New Roman', Times, serif" }} dangerouslySetInnerHTML={{ __html: opens }} />}
+                {way === 'md' && (
+                  <ul className="wz-export-sheet wz-export-tree" data-export-sheet="md">
+                    {tree.map((f) => (
+                      <li key={f.folder} data-export-folder={f.folder}>
+                        <span>{icon(FOLDER)}{f.folder}/</span>
+                        <ul>
+                          {f.notes.slice(0, NOTES_SHOWN).map((n) => <li key={n}><span>{icon(NOTE_PAGE)}{n}</span></li>)}
+                          {f.notes.length > NOTES_SHOWN && <li className="is-more"><span>{fill(t('folderMore'), { n: f.notes.length - NOTES_SHOWN })}</span></li>}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </>
             )}
           </div>

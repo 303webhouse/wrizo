@@ -19,12 +19,10 @@ export const SIDECAR = '_wrizo.json';
 export const PICTURES = 'Pictures';
 export interface SideBoard { id: string; name: string; boxes: Box[]; strokes?: Stroke[] }
 export interface SideNote { path: string; board: string; box: string; hash: string }
-export interface Sidecar { wrizo: 'world'; v: 1; title: string; kind?: string; connected: string; boards: SideBoard[]; notes: SideNote[]; pictures: Record<string, string>; links: [string, string][] }
+export interface Sidecar { wrizo: 'world'; v: 1; title: string; connected: string; boards: SideBoard[]; notes: SideNote[]; pictures: Record<string, string>; links: [string, string][] }
 
 export interface FolderInput extends PackInput {
   title: string;
-  /** what sort of Project it is, to make the same sort again */
-  kind?: string;
   boards: readonly (WorldBoard & { strokes?: Stroke[] })[];
   /** the People kind's "Also Called", which the notes write as aliases */
   alsoWord: string;
@@ -65,6 +63,9 @@ export function untag(text: string, marks: readonly TextMark[] | undefined, keep
   return { text: out.map((x) => (x < 0 ? '\n' : text[x])).join(''), ...(moved.length ? { textMarks: moved } : {}) };
 }
 
+/** Her words drawn on a Map: kept as notes, drawn on the Map in the files, and not counted among her Cards. */
+export const isMapWord = (boxes: readonly Box[], box: Box): boolean => placeSign(boxes, box)?.kind === 'words';
+
 /** What goes out, whole: every Board that may go, its Cards and lines and drawn joins, the pictures its Cards hold, its drawing; nothing that stays. */
 export function keptWorld(input: FolderInput): KeptWorld {
   const packed = packBoards(input);
@@ -75,7 +76,7 @@ export function keptWorld(input: FolderInput): KeptWorld {
   for (const b of packed) {
     const boxes = boxesOf.get(b.id)!;
     // a Map's words (#scale) are notes too, as they are Cards of hers; the files draw them on the Map
-    const labels = b.sort === 'map' ? walkOrder(boxes).filter((c) => !c.talk && placeSign(boxes, c)?.kind === 'words') : [];
+    const labels = b.sort === 'map' ? walkOrder(boxes).filter((c) => !c.talk && isMapWord(boxes, c)) : [];
     for (const c of [...b.cards, ...labels.map((c): PackCard => ({ id: c.id, name: untag(c.text ?? '', undefined).text.split('\n')[0].trim(), words: '', lines: [], pictures: [], person: false }))]) {
       noted.push({ ...c, board: b.id });
       shown.add(key(b.id, c.id));
@@ -172,7 +173,7 @@ export function worldNotes(input: FolderInput, world: KeptWorld, paths: Readonly
   }
   return {
     notes,
-    sidecar: { wrizo: 'world', v: 1, title: input.title, ...(input.kind ? { kind: input.kind } : {}), connected: labelOf(input.words.connected), boards: world.boards, notes: side, pictures: Object.fromEntries(paths), links: world.links },
+    sidecar: { wrizo: 'world', v: 1, title: input.title, connected: labelOf(input.words.connected), boards: world.boards, notes: side, pictures: Object.fromEntries(paths), links: world.links },
   };
 }
 
@@ -180,7 +181,7 @@ export function worldNotes(input: FolderInput, world: KeptWorld, paths: Readonly
 export function readSidecar(text: string): Sidecar | null {
   try {
     const s = JSON.parse(text.replace(/^﻿/, '')) as Sidecar;
-    return s && s.wrizo === 'world' && s.v === 1 && Array.isArray(s.boards) && Array.isArray(s.notes) && s.boards.every((b) => typeof b.id === 'string' && Array.isArray(b.boxes)) && Array.isArray(s.links) ? s : null;
+    return s && s.wrizo === 'world' && s.v === 1 && typeof s.title === 'string' && Array.isArray(s.boards) && Array.isArray(s.notes) && s.boards.every((b) => typeof b.id === 'string' && Array.isArray(b.boxes)) && Array.isArray(s.links) && !!s.pictures && typeof s.pictures === 'object' ? s : null;
   } catch { return null; }
 }
 

@@ -2,15 +2,20 @@
 // make: her Map's picture (MAPS's Page Ink, studio/map/looks/pageMap.ts) and the family chart. The writers are called and not changed. Nothing is written and nothing saved; nothing here loads until she asks.
 
 import { deskTerm } from '../store/deskLexicon';
-import { getJournalEntry, getProject } from '../store/persistence';
+import { getDrawer, getJournalEntry, getPageLinksOf } from '../store/persistence';
+import { isDefaultRoot } from '../store/place';
 import { liveBoxes } from '../store/boxTombstones';
 import { landRecord } from '../store/boardLand';
 import { placeSign, heldLand } from '../store/placeSigns';
 import { boardName } from '../store/entryText';
 import { wordCount } from '../store/wordCount';
 import { worldBoardsOf } from '../store/worldRoomStore';
-import { familySvg, packBoards, packSource, type PackBoard, type PackWords } from '../store/worldPack';
+import { cardKey, familySvg, packBoards, packSource, type PackBoard, type PackWords } from '../store/worldPack';
 import { putFigures, type Art, type OutFigure } from '../store/figureOut';
+import { keptWorld, picturesNeeded, PICTURES, SIDECAR, worldNotes, type FolderInput } from '../store/worldFolder';
+import { fileUrl } from '../store/files';
+import { safeFileName, zipStore } from '../store/zipStore';
+import { triggerDownload } from '../store/download';
 import { stripLine } from '../store/markRuns';
 import { inlineHtml, markdownToHtml } from './publishingHtml';
 import type { PubDoc, PubViewPart } from './publishing';
@@ -25,10 +30,23 @@ const pageName = (id: string): string | null => {
 
 export interface PackRead { title: string; boards: PackBoard[] }
 
-/** Her world as it stands now: the Project's Boards that may go in, with their Cards. */
-export function readPack(projectId: string): PackRead {
+/** The Project's name as her list shows it. */
+function projectWord(drawerId: string): string {
+  const d = getDrawer(drawerId);
+  return (d && isDefaultRoot(d) ? deskTerm('placeRootName') : d?.name.trim()) || deskTerm('reorgUntitled');
+}
+
+/** Her world as it stands now: the Boards of her Project (a Drawer) that may go in, with their Cards, and the lines she drew between Cards on two of them. */
+export function readPack(drawerId: string): PackRead {
   const words = packWords();
-  return { title: getProject(projectId)?.title?.trim() || deskTerm('reorgUntitled'), boards: packBoards({ boards: worldBoardsOf(projectId, deskTerm('reorgUntitled')), words, pageName }) };
+  const boards = worldBoardsOf(drawerId, deskTerm('reorgUntitled'));
+  return { title: projectWord(drawerId), boards: packBoards({ boards, words, pageName, links: linksBetween(boards.map((b) => b.id)) }) };
+}
+
+/** Her lines between Cards of two of these Boards; they are kept beside the first Card's Board (store/persistence/links.ts). */
+export function linksBetween(boardIds: readonly string[]): [string, string][] {
+  const here = new Set(boardIds);
+  return boardIds.flatMap((id) => getPageLinksOf(id).flatMap((l): [string, string][] => (l.aBoxId && l.bBoxId && here.has(l.bEntryId) ? [[cardKey(id, l.aBoxId), cardKey(l.bEntryId, l.bBoxId)]] : [])));
 }
 
 const figureWords = () => ({ picture: deskTerm('figOutPicture'), missing: deskTerm('figOutMissing') });
@@ -74,8 +92,8 @@ async function mapFigure(id: string, name: string): Promise<OutFigure | null> {
 export interface Drawings { [boardId: string]: OutFigure | null }
 
 /** The drawings that lead a Board's part, made once: the Map's picture, the family chart. */
-export async function drawingsFor(boards: readonly PackBoard[], projectId: string, have: Drawings): Promise<Drawings> {
-  const all = worldBoardsOf(projectId, deskTerm('reorgUntitled'));
+export async function drawingsFor(boards: readonly PackBoard[], drawerId: string, have: Drawings): Promise<Drawings> {
+  const all = worldBoardsOf(drawerId, deskTerm('reorgUntitled'));
   const out: Drawings = { ...have };
   for (const b of boards) {
     if (b.id in out) continue;
@@ -105,4 +123,58 @@ export function packDoc(title: string, boards: readonly PackBoard[], drawings: D
     });
   }
   return { docId: null, title, name: deskTerm('exportWorldName').replace('{name}', () => title), parts };
+}
+
+// ----- HER WORLD AS A FOLDER OF NOTES (store/worldFolder.ts makes the notes; here they are read, zipped and handed to her) -----
+
+/** The ticked Boards as the folder takes them: with their drawings, and her lines between them. */
+export function folderInput(drawerId: string, ticked: ReadonlySet<string>): FolderInput {
+  const boards = worldBoardsOf(drawerId, deskTerm('reorgUntitled')).filter((b) => ticked.has(b.id)).map((b) => ({ ...b, strokes: getJournalEntry(b.id)?.strokes }));
+  return { boards, words: packWords(), pageName, links: linksBetween(boards.map((b) => b.id)), title: projectWord(drawerId), alsoWord: deskTerm('peopleFieldAlsoCalled') };
+}
+
+/** What the folder will hold: each Board's folder with its notes' names. */
+export function folderTree(input: FolderInput): { folder: string; notes: string[] }[] {
+  const world = keptWorld(input);
+  const out = new Map<string, string[]>();
+  for (const n of worldNotes(input, world, new Map()).notes) {
+    const at = n.path.lastIndexOf('/');
+    const list = out.get(n.path.slice(0, at)) ?? [];
+    list.push(n.path.slice(at + 1));
+    out.set(n.path.slice(0, at), list);
+  }
+  return [...out].map(([folder, notes]) => ({ folder, notes }));
+}
+
+const EXT: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+
+/** One picture's bytes, from this device or the server, or null where it cannot be had. */
+async function pictureBytes(ref: string): Promise<{ data: Uint8Array; ext: string } | null> {
+  try {
+    const url = await fileUrl(ref);
+    if (!url) return null;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return { data: new Uint8Array(await blob.arrayBuffer()), ext: EXT[blob.type] ?? (blob.type.split('/')[1] || 'png') };
+  } catch { return null; }
+}
+
+/** The folder, zipped, at her fingers: the notes, the pictures beside them and _wrizo.json. False: the browser would not take it, or a picture could not be had. */
+export async function downloadFolder(input: FolderInput, named: string): Promise<'ok' | 'failed' | 'pictures'> {
+  const world = keptWorld(input);
+  const paths = new Map<string, string>(), pictures: { name: string; data: Uint8Array }[] = [];
+  let lost = false;
+  for (const p of picturesNeeded(world)) {
+    const got = await pictureBytes(p.ref);
+    if (!got) { lost = true; continue; }
+    const path = `${PICTURES}/${p.stem}.${got.ext}`;
+    paths.set(p.ref, path);
+    pictures.push({ name: path, data: got.data });
+  }
+  if (lost) return 'pictures';
+  const { notes, sidecar } = worldNotes(input, world, paths);
+  const enc = new TextEncoder();
+  const zip = zipStore([...notes.map((n) => ({ name: n.path, data: enc.encode(n.text) })), { name: SIDECAR, data: enc.encode(JSON.stringify(sidecar)) }, ...pictures]);
+  return triggerDownload(`${safeFileName(named)}.zip`, new Uint8Array(zip), 'application/zip') ? 'ok' : 'failed';
 }
