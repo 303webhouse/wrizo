@@ -30,6 +30,8 @@ export interface MigrationPlan {
   signedIn: boolean;
   /** records the account has not taken yet (the dirty registry) */
   unsent?: boolean;
+  /** true once the app has stopped waiting and gone on with the old keys: nothing of them is then cleared */
+  stop?: () => boolean;
 }
 export interface MigrationResult {
   state: MigrationState;
@@ -43,8 +45,9 @@ function readLegacyArray(key: string): Array<{ id: string }> {
     return Array.isArray(parsed) ? (parsed as Array<{ id: string }>).filter((r) => r && typeof r.id === 'string') : [];
   } catch { return []; }
 }
-function clearLegacyKeys(keys: Iterable<string>): string[] {
+function clearLegacyKeys(keys: Iterable<string>, stop?: () => boolean): string[] {
   const cleared: string[] = [];
+  if (stop?.()) return cleared;
   for (const key of keys) { try { localStorage.removeItem(key); cleared.push(key); } catch { /* best-effort */ } }
   return cleared;
 }
@@ -68,7 +71,7 @@ export async function migrateLegacyStorageOnce(plan: MigrationPlan): Promise<Mig
   };
   if (state === 'done') {
     if (!(await joinNewer(lists))) return { state, migratedCollections: [], clearedKeys: [] };
-    return { state, migratedCollections: lists.map(([c]) => c), clearedKeys: lists.length ? clearLegacyKeys(lists.map(([c]) => plan.legacyKeys[c])) : [] };
+    return { state, migratedCollections: lists.map(([c]) => c), clearedKeys: lists.length ? clearLegacyKeys(lists.map(([c]) => plan.legacyKeys[c]), plan.stop) : [] };
   }
 
   if (state === 'not-started') {
@@ -78,10 +81,11 @@ export async function migrateLegacyStorageOnce(plan: MigrationPlan): Promise<Mig
       if (!(await landed(plan, collection, records))) return { state, migratedCollections, clearedKeys: [] };
       migratedCollections.push(collection);
     }
+    if (plan.stop?.()) return { state, migratedCollections, clearedKeys: [] };
     try { localStorage.setItem(MOVED_AT, new Date().toISOString()); } catch { /* without it nothing old is brought back */ }
     const atOnce = plan.signedIn && !plan.unsent;
     setMigrationState(atOnce ? 'done' : 'migrated-pending-clear');
-    return { state: atOnce ? 'done' : 'migrated-pending-clear', migratedCollections, clearedKeys: atOnce ? clearLegacyKeys(Object.values(plan.legacyKeys)) : [] };
+    return { state: atOnce ? 'done' : 'migrated-pending-clear', migratedCollections, clearedKeys: atOnce ? clearLegacyKeys(Object.values(plan.legacyKeys), plan.stop) : [] };
   }
 
   // the second, independent boot. The old copy was taken when the rows went in, and she may have deleted since (a draft is the one thing removed outright): only what it has from AFTER the move joins;
@@ -90,6 +94,7 @@ export async function migrateLegacyStorageOnce(plan: MigrationPlan): Promise<Mig
   const later = lists.map(([c, records]) => [c, movedAt ? records.filter((r) => ((r as { updatedAt?: string }).updatedAt ?? '') > movedAt) : []] as const).filter(([, records]) => records.length > 0);
   if (!(await joinNewer(later))) return { state, migratedCollections: [], clearedKeys: [] };
   for (const [collection, records] of lists) if (collection !== 'drafts' && !(await landed(plan, collection, records))) return { state, migratedCollections: [], clearedKeys: [] };
+  if (plan.stop?.()) return { state, migratedCollections: [], clearedKeys: [] };
   setMigrationState('done');
-  return { state: 'done', migratedCollections: [], clearedKeys: clearLegacyKeys(Object.values(plan.legacyKeys)) };
+  return { state: 'done', migratedCollections: [], clearedKeys: clearLegacyKeys(Object.values(plan.legacyKeys), plan.stop) };
 }

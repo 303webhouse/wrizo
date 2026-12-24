@@ -527,12 +527,38 @@ const signedInHere = (): boolean => { try { return !isSignedOutHere() && localSt
 const lists = (): Record<CollectionName, unknown[]> => Object.fromEntries(COLLECTIONS.map((n) => [n, filling[n]])) as Record<CollectionName, unknown[]>;
 const filling = Object.fromEntries(COLLECTIONS.map((n) => [n, cache[n] as unknown[]])) as Record<CollectionName, unknown[]>;
 
+// on with the old keys, as before the move
+function toOldKeys(): void {
+  idbOn = false;
+  useBaseRows(null);
+  unwatch();
+  for (const name of COLLECTIONS) { const list = lists()[name]; list.length = 0; list.push(...hydrate<unknown>(KEYS[name])); noteOnDisk(name); }
+}
+
+// A DATABASE THAT NEVER ANSWERS (Safari has done this; Fable, Dec 24) would leave a blank screen for ever. After eight seconds: before the move is finished, go on with the old keys; after it, the same page
+// as an unreadable one, with its Reload. A late answer then changes nothing here.
+let gaveUp = false;
+const answerWithin = (): number => (typeof window === 'undefined' ? undefined : (window as unknown as { __wzStoreWaitMs?: number }).__wzStoreWaitMs) ?? 8000;
+function within(run: Promise<void>): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      gaveUp = true;
+      if (getMigrationState() === 'done') reject(new Error('the device database did not answer'));
+      else { toOldKeys(); resolve(); }
+    }, answerWithin());
+    run.then(() => { clearTimeout(timer); resolve(); }, (e) => { clearTimeout(timer); reject(e); });
+  });
+}
+
 async function load(): Promise<void> {
   try {
-    await migrateLegacyStorageOnce({ storeNames: STORES, legacyKeys: KEYS, signedIn: signedInHere(), unsent: hasUnsent() });
+    await migrateLegacyStorageOnce({ storeNames: STORES, legacyKeys: KEYS, signedIn: signedInHere(), unsent: hasUnsent(), stop: () => gaveUp });
+    if (gaveUp) return;
     await loadSides();
+    if (gaveUp) return;
     for (const name of COLLECTIONS) {
       const rows = await idbGetAll<Row>(STORES, name);
+      if (gaveUp) return;
       const list = filling[name] as Row[];
       // what was written while this loaded stays (the newer copy wins)
       const mine = new Map(list.map((r) => [r.id, r]));
@@ -544,11 +570,9 @@ async function load(): Promise<void> {
     }
   } catch (error) {
     // the database will not answer. Before the move is finished the old keys still hold everything: go on with them. After it, never an empty app (Fable): the caller says so.
+    if (gaveUp) return;
     if (getMigrationState() === 'done') throw error;
-    idbOn = false;
-    useBaseRows(null);
-    unwatch();
-    for (const name of COLLECTIONS) { const list = lists()[name]; list.length = 0; list.push(...hydrate<unknown>(KEYS[name])); noteOnDisk(name); }
+    toOldKeys();
     return;
   }
   unwatch();
@@ -594,7 +618,7 @@ if (typeof window !== 'undefined') (window as unknown as { wrizoEarlyReads?: str
 if (idbOn) useBaseRows({ get: (id) => sideGet('syncBases', id), all: () => sideRows('syncBases'), write: (puts, dels) => { void sideWrite('syncBases', puts, dels); } });
 
 /** Resolves once the cache holds what this device keeps. The app draws nothing before it (main.tsx). */
-export const storageReady: Promise<void> = idbOn ? (watch(), load()) : Promise.resolve();
+export const storageReady: Promise<void> = idbOn ? (watch(), within(load())) : Promise.resolve();
 
 /** Sign-out: the device database is emptied with everything else (persistence/syncApply.ts clearWorkingStore) - all but what was set aside for another writer. */
 export function forgetDeviceStore(): void {
@@ -621,6 +645,7 @@ export const sideGet = (s: Side, id: string): SideRow | undefined => side[s].get
 export function sideWrite(s: Side, puts: SideRow[], dels: string[] = []): Promise<boolean> {
   for (const r of puts) side[s].set(r.id, r);
   for (const id of dels) side[s].delete(id);
+  if (s === 'aside') noteGone(dels);
   const token = journalToken(), journaled = s === 'syncBases';
   if (journaled) { for (const r of puts) journalPut(s, r, token); for (const id of dels) journalDelete(s, id, token); }
   return idbCommit(STORES, s, puts, dels).then(() => {
@@ -642,26 +667,36 @@ const SIDE_MOVED = 'wrizo-side-moved-v1';
 const BASE_PREFIX = 'wrizo-sync-base:';
 const BASE_INDEX = 'wrizo-sync-base-index-v1';
 const ASIDE_KEY = 'wrizo-set-aside-v1';
+const ASIDE_GONE = 'wrizo-aside-removed';   // what she has taken out since the move, while the old list still stands: never brought back
 const oldBaseKeys = (): string[] => { const out: string[] = []; for (let i = 0; i < localStorage.length; i += 1) { const k = localStorage.key(i); if (k && k.startsWith(BASE_PREFIX)) out.push(k); } return out; };
+const gone = (): Set<string> => { try { const v: unknown = JSON.parse(localStorage.getItem(ASIDE_GONE) ?? '[]'); return new Set(Array.isArray(v) ? (v as string[]) : []); } catch { return new Set(); } };
+function noteGone(ids: readonly string[]): void {
+  try { if (ids.length && localStorage.getItem(SIDE_MOVED) === 'pending') localStorage.setItem(ASIDE_GONE, JSON.stringify([...gone(), ...ids])); } catch { /* the old list then stays one boot longer */ }
+}
+/** The old set-aside list; null when it cannot be read (it is then left where it is). */
+function oldAside(): SideRow[] | null {
+  try {
+    const list = JSON.parse(localStorage.getItem(ASIDE_KEY) ?? '[]') as Array<{ key: string; at?: string }>;
+    return Array.isArray(list) ? list.filter((a) => a && typeof a.key === 'string').map((a) => ({ ...a, id: a.key, updatedAt: a.at ?? new Date(0).toISOString() })) : null;
+  } catch { return null; }
+}
 
+// WHAT IS SET ASIDE IS THE ONLY COPY THERE IS (Fable, Dec 24): the old list goes only once the database itself shows every entry of it (or she took it out), and only on a later boot than the one that moved
+// it. An older build that ran again (a rollback, then forward) may have written the old keys once more: what the database lacks goes in, at any boot.
 async function loadSides(): Promise<void> {
   for (const s of ['syncBases', 'aside'] as const) for (const r of await idbGetAll<SideRow>(STORES, s)) side[s].set(r.id, r);
   const state = localStorage.getItem(SIDE_MOVED);
-  if (state === 'done') return;
-  if (state === 'pending') {
-    for (const k of oldBaseKeys()) localStorage.removeItem(k);
-    localStorage.removeItem(BASE_INDEX); localStorage.removeItem(ASIDE_KEY);
-    localStorage.setItem(SIDE_MOVED, 'done');
-    return;
-  }
-  const at = new Date(0).toISOString();
-  const bases = oldBaseKeys().map((k, i): SideRow => ({ id: k.slice(BASE_PREFIX.length), text: localStorage.getItem(k) ?? '', updatedAt: new Date(i).toISOString() }));
-  let aside: SideRow[] = [];
-  try {
-    const list = JSON.parse(localStorage.getItem(ASIDE_KEY) ?? '[]') as Array<{ key: string; at?: string }>;
-    if (Array.isArray(list)) aside = list.filter((a) => a && typeof a.key === 'string').map((a) => ({ ...a, id: a.key, updatedAt: a.at ?? at }));
-  } catch { /* unreadable: it stays where it is (the old reader keeps it under another name) */ }
+  const bases = oldBaseKeys().map((k, i): SideRow => ({ id: k.slice(BASE_PREFIX.length), text: localStorage.getItem(k) ?? '', updatedAt: new Date(i).toISOString() })).filter((r) => !side.syncBases.has(r.id));
   if (bases.length) { await idbCommit(STORES, 'syncBases', bases); for (const r of bases) side.syncBases.set(r.id, r); }
-  if (aside.length) { await idbCommit(STORES, 'aside', aside); for (const r of aside) side.aside.set(r.id, r); }
-  localStorage.setItem(SIDE_MOVED, 'pending');
+  const old = oldAside(), removed = gone();
+  const missing = (old ?? []).filter((r) => !side.aside.has(r.id) && !removed.has(r.id));
+  if (missing.length) { await idbCommit(STORES, 'aside', missing); for (const r of missing) side.aside.set(r.id, r); }
+  if (state === null) { localStorage.setItem(SIDE_MOVED, 'pending'); return; }
+  const held = new Set((await idbGetAll<SideRow>(STORES, 'aside')).map((r) => r.id));
+  if (gaveUp || (old && !old.every((r) => held.has(r.id) || removed.has(r.id)))) return;   // the next boot asks again
+  for (const k of oldBaseKeys()) localStorage.removeItem(k);
+  localStorage.removeItem(BASE_INDEX);
+  if (old) localStorage.removeItem(ASIDE_KEY);
+  localStorage.removeItem(ASIDE_GONE);
+  localStorage.setItem(SIDE_MOVED, 'done');
 }

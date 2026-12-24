@@ -477,6 +477,46 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   globalThis.BroadcastChannel = Channel;
 }
 
+// ===========================================================================================================
+// 9 · FABLE'S THREE (Dec 24, 6:14 am): what is set aside is the only copy there is; an older build may write it again; a database that never answers
+// ===========================================================================================================
+{
+  const ASIDE = 'wrizo-set-aside-v1';
+  const one = (key) => ({ key, owner: null, at: '2026-01-01T00:00:00.000Z', declined: [], records: {} });
+  const boot = async (overrides = {}) => { const P = await load(['persistence', 'persistence/core', 'idbStore'], overrides); await P.storageReady; return P; };
+  const asideIds = async (P) => (await P.idbGetAll(['aside'], 'aside')).map((r) => r.id).sort().join();
+  const start = () => { resetFakeIndexedDB(); installFakeEnv(); Object.assign(globalThis.window, { addEventListener() {}, removeEventListener() {}, dispatchEvent() {} }); globalThis.localStorage.setItem(ASIDE, JSON.stringify([one('k1'), one('k2')])); };
+
+  // a database that takes nothing into 'aside': the old list must stay, boot after boot
+  const DROP = { 'store/persistence/core.ts': swap("await idbCommit(STORES, 'aside', missing);", '') };
+  start();
+  await boot(DROP); await boot(DROP); await boot(DROP);
+  ok('SET ASIDE, ASKED FIRST: while the database does not show every entry, the old list stays', globalThis.localStorage.getItem(ASIDE) !== null, '');
+  start();
+  const first = await boot(); const kept = globalThis.localStorage.getItem(ASIDE) !== null; const ids1 = await asideIds(first);
+  const second = await boot();
+  ok('SET ASIDE: moved on the first boot with the old list kept; gone on the second, once the database shows it all', kept && ids1 === 'k1,k2' && globalThis.localStorage.getItem(ASIDE) === null && (await asideIds(second)) === 'k1,k2', JSON.stringify([kept, ids1]));
+  // an older build ran again after the move and set more words aside under the old key
+  globalThis.localStorage.setItem(ASIDE, JSON.stringify([one('k9')]));
+  const third = await boot();
+  ok('SET ASIDE BY AN OLDER BUILD AFTER THE MOVE: taken in, then the old key goes', (await asideIds(third)) === 'k1,k2,k9' && globalThis.localStorage.getItem(ASIDE) === null, await asideIds(third));
+
+  // a database that never answers
+  const silent = () => { globalThis.indexedDB = { open: () => ({}) }; };
+  resetFakeIndexedDB(); installFakeEnv(); Object.assign(globalThis.window, { addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, __wzStoreWaitMs: 60 });
+  globalThis.localStorage.setItem('writer-studio-journal-entries', JSON.stringify([{ id: 'old', text: 'still here', updatedAt: '1', createdAt: '1' }]));
+  silent();
+  const P = await load(['persistence', 'persistence/core']);
+  const settled = await Promise.race([P.storageReady.then(() => 'ready', () => 'refused'), sleep(3000).then(() => 'still waiting')]);
+  ok('A SILENT DATABASE, THE MOVE NOT FINISHED: the app goes on with the old keys', settled === 'ready' && P.getJournalEntry('old')?.text === 'still here', JSON.stringify([settled, P.getJournalEntry('old')?.text]));
+  resetFakeIndexedDB(); installFakeEnv(); Object.assign(globalThis.window, { __wzStoreWaitMs: 60 });
+  globalThis.localStorage.setItem('writer-studio-idb-migration-v1', 'done');
+  silent();
+  const Q = await load(['persistence', 'persistence/core']);
+  const after = await Promise.race([Q.storageReady.then(() => 'ready', () => 'refused'), sleep(3000).then(() => 'still waiting')]);
+  ok('A SILENT DATABASE, THE MOVE FINISHED: the start is refused (the unreadable page, with Reload), never an empty app', after === 'refused', after);
+}
+
 const parkedChecks = [];
 if (process.env.HARNESS_PARKED === '1') {
   // Parks nothing: this file is new and falsifies no prior assertion (step 1's own suite is untouched by this ticket).
