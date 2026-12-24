@@ -74,8 +74,10 @@ try { await withHarness(async (app) => {
   const before = await ev("[...document.querySelectorAll('.board-canvas .board-box')].length");
   const word = await ev("document.querySelector('[data-dice-name]')?.textContent || null");
   await press('[data-dice-name]', 1800);
-  const card = await ev(`(() => { const b = [...document.querySelectorAll('.board-canvas .board-box')].find((x) => x.textContent.includes(${J(word || '—')})); if (!b) return null; const r = b.getBoundingClientRect(); const at = (x, y) => !!document.elementFromPoint(x, y)?.closest('.board-box') && document.elementFromPoint(x, y).closest('.board-box') === b;
-    return { left: Math.round(r.left), top: Math.round(r.top), w: Math.round(r.width), corner: at(r.left + 8, r.top + 8), far: at(r.right - 8, r.bottom - 8), onTop: String(document.elementFromPoint(r.left + 8, r.top + 8)?.className || '').slice(0, 60) }; })()`);
+  // While the Ink tab is open its drawing sheet lies over every Card and takes the pointer. It is clear glass:
+  // what she sees is the first thing under it.
+  const card = await ev(`(() => { const b = [...document.querySelectorAll('.board-canvas .board-box')].find((x) => x.textContent.includes(${J(word || '—')})); if (!b) return null; const r = b.getBoundingClientRect(); const seen = (x, y) => document.elementsFromPoint(x, y).find((e) => !e.closest('.wz-board-ink-sheet')); const at = (x, y) => seen(x, y)?.closest('.board-box') === b;
+    return { left: Math.round(r.left), top: Math.round(r.top), w: Math.round(r.width), corner: at(r.left + 8, r.top + 8), far: at(r.right - 8, r.bottom - 8), onTop: String(seen(r.left + 8, r.top + 8)?.className || '').slice(0, 60) }; })()`);
   ok('N a name taken from the dice lands where she can see it', !!card && card.corner && card.far, J({ word, before, card }));
 }); } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); checks.push({ name: 'harness', pass: false }); }
 const failed = checks.filter((c) => !c.pass).length;
