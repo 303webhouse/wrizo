@@ -1,0 +1,103 @@
+/* THE WORLD ROOM IN ARBOR (VISUAL-B; Fable, Dec 23, 8:48 pm; the Wrizors' final Arbor pictures, wrizors-dec23-maps/7-arbor-final, and the recipe's section 4). The room is reorg/world/WorldRoom.tsx; the other
+   themes' sheets are 63-world.css (Machina) and nomad-world.css. The table is Arbor's live room itself (the night's glow, the day's pergola: arbor-v2.css), so nothing here paints over it. Three places lie on it:
+   the two lists are panels in the menus' own ground with a two point wood edge, her Cards cream paper on them, the Timeline a peg strip with a red pin at each When. Colours are the theme's live tokens, by
+   name; where the theme has none (the Card's picture, the holes in the day's board) they are the recipe's figures. Loaded by src/arbor2/mount.tsx, every rule under Arbor's own flag and theme.
+   Sizes go by the width the room is GIVEN: --wt is 0 at a 1366 screen's and 1 at a 2560's (set on .wz-world). */
+:root[data-arbor2][data-theme='plateau'] .wz-world-host{ --frame-max:100vw; }
+:root[data-arbor2][data-theme='plateau'] .wz-world{ --edge:calc(16px + 16px * var(--wt, 0)); --arb-panel:var(--ink-900); --arb-edge:var(--ink-border); --arb-head:var(--arbor-letter); --arb-quiet:var(--text-low); --arb-peg:var(--ink-border-strong); --arb-hole:var(--ink-900); --arb-card:var(--card-stock, #FBF6EA); --arb-card-edge:var(--card-hairline, #D9CFB6); --arb-card-ink:#241A10; --arb-card-low:var(--ink-on-card-meta, #6B5F4E);
+  position:relative; box-sizing:border-box; display:flex; flex:0 0 auto; gap:calc(14px + 10px * var(--wt, 0)); width:calc(100% + 2 * var(--frame-host-pad-x)); height:100%; min-width:0; min-height:0; margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 var(--edge) 18px calc(var(--strip-width) + var(--edge)); color:var(--arb-head); }
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .wz-world{ --arb-peg:var(--arbor2-honey, #C9A46B); --arb-hole:#5A4020; }
+/* a window too narrow for the frame: no rail, and the room stands alone under the top row */
+:root[data-arbor2][data-theme='plateau'] .wz-world-bare{ display:flex; height:calc(100vh - 132px); min-height:420px; padding:0 var(--frame-host-pad-x); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-bare > .wz-world{ padding-left:var(--edge); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-rule{ display:none; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-cell{ display:flex; flex:0 0 calc(320px + 220px * var(--wt, 0)); min-width:0; min-height:0; }
+:root[data-arbor2][data-theme='plateau'] .wz-world[data-tier='narrow'] > .wz-world-cell{ flex:1 1 auto; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-mapcell{ display:flex; flex:1 1 auto; min-width:0; min-height:0; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-cell[hidden], :root[data-arbor2][data-theme='plateau'] .wz-world-mapcell[hidden]{ display:none; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-panel{ position:relative; display:flex; flex-direction:column; flex:1 1 auto; min-width:0; min-height:0; }
+/* ---- the heads: a name, its count, bare words and marks, on the table ---- */
+:root[data-arbor2][data-theme='plateau'] .wz-world-head{ display:flex; flex:0 0 41px; align-items:center; gap:14px; height:41px; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-head h2{ margin:0; font-family:var(--font-chromeLabel, var(--font-ui)); font-size:calc(14px + 4px * var(--wt, 0)); font-weight:700; white-space:nowrap; color:var(--arb-head); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-count{ margin-left:7px; font-size:calc(12px + 3px * var(--wt, 0)); font-weight:400; color:var(--arb-quiet); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-other, :root[data-arbor2][data-theme='plateau'] .wz-world-pick{ padding:4px 2px; border:0; background:none; color:var(--arb-quiet); font-family:var(--font-chromeLabel, var(--font-ui)); font-size:calc(13px + 3px * var(--wt, 0)); cursor:pointer; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-pick{ margin-left:-8px; padding:4px 6px; font-size:12px; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-spring{ flex:1 1 auto; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-add{ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; padding:0; border:0 solid transparent; background:none; color:var(--arb-quiet); font-size:20px; line-height:1; cursor:pointer; }
+:root[data-arbor2][data-theme='plateau'] :is(.wz-world-other, .wz-world-pick, .wz-world-add):is(:hover, :focus-visible){ color:var(--arb-head); }
+:root[data-arbor2][data-theme='plateau'] .wz-world :is(.wz-world-other, .wz-world-pick, .wz-world-add, .wz-world-open, .wz-world-first, .wz-world-between, .wz-world-tag, .wz-world-draw):focus-visible{ outline:2px solid var(--accent-rest); outline-offset:1px; }
+/* ---- the two lists: a panel to its foot, her Cards cream on it ---- */
+:root[data-arbor2][data-theme='plateau'] .wz-world-body{ box-sizing:border-box; display:flex; flex:1 1 auto; flex-direction:column; gap:calc(7px + 4px * var(--wt, 0)); min-height:0; overflow-y:auto; padding:calc(9px + 7px * var(--wt, 0)); border:2px solid var(--arb-edge); border-radius:2px; background:var(--arb-panel); box-shadow:0 2px 10px rgba(0,0,0,.22); scrollbar-width:thin; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-row{ box-sizing:border-box; display:flex; flex:0 0 auto; align-items:flex-start; gap:12px; width:100%; padding:calc(9px + 7px * var(--wt, 0)) 12px; border:1px solid var(--arb-card-edge); border-radius:3px; background:var(--arb-card); color:var(--arb-card-ink); box-shadow:0 1px 2px rgba(0,0,0,.2); font:inherit; text-align:left; cursor:pointer; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-row:hover{ box-shadow:0 2px 6px rgba(0,0,0,.3); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-row[data-world-lit]{ border-color:#A77F45; box-shadow:0 0 0 2px var(--brass, #C9A46B); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-open{ display:flex; flex:1 1 auto; align-items:flex-start; gap:12px; min-width:0; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-portrait{ display:flex; flex:0 0 calc(46px + 26px * var(--wt, 0)); align-items:center; justify-content:center; width:calc(46px + 26px * var(--wt, 0)); height:calc(62px + 34px * var(--wt, 0)); overflow:hidden; background:#E2D7BC; color:#3E2D1F; font-family:var(--font-prose); font-size:calc(22px + 10px * var(--wt, 0)); font-weight:600; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-portrait > img{ width:100%; height:100%; object-fit:cover; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-words{ display:flex; flex:1 1 auto; flex-direction:column; gap:3px; min-width:0; overflow-wrap:anywhere; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-house{ font-size:calc(12px + 1.5px * var(--wt, 0)); color:var(--arb-card-low); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-crest{ width:14px; height:14px; margin-right:5px; vertical-align:-2px; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-name{ font-family:var(--font-chromeLabel, var(--font-ui)); font-size:calc(14px + 4px * var(--wt, 0)); font-weight:700; }
+/* her words are read, so they wear the reading face */
+:root[data-arbor2][data-theme='plateau'] .wz-world-line, :root[data-arbor2][data-theme='plateau'] .wz-world-asks{ font-family:var(--font-prose); font-size:calc(13px + 4px * var(--wt, 0)); line-height:1.45; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-asks{ font-style:italic; color:var(--arb-card-low); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-tags{ display:flex; flex:0 0 auto; flex-wrap:wrap; justify-content:flex-end; gap:2px 6px; max-width:45%; font-size:calc(12px + 1.5px * var(--wt, 0)); color:var(--arb-card-low); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-tag{ padding:0; border:0; border-bottom:2px solid transparent; background:none; color:inherit; font:inherit; cursor:pointer; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-tag:hover{ color:var(--arb-card-ink); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-tag[aria-pressed='true']{ color:#55612D; border-bottom-color:#55612D; font-weight:700; }
+/* one tag pressed: what does not carry it stands back */
+:root[data-arbor2][data-theme='plateau'] .wz-world-row[data-world-off]{ opacity:.35; }
+:root[data-arbor2][data-theme='plateau'] .wz-world .board-box[data-quiet]{ opacity:.35; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-tagoff{ padding:2px 4px; border:0; background:none; color:var(--accent-rest); font-family:var(--font-chromeLabel, var(--font-ui)); font-size:calc(13px + 2px * var(--wt, 0)); cursor:pointer; }
+/* ---- the Timeline: a peg strip down the panel's side, a red pin at each When ---- */
+:root[data-arbor2][data-theme='plateau'] .wz-world-body[data-world-rows='timeline']{ padding-left:calc(46px + 6px * var(--wt, 0));
+  background:radial-gradient(circle, var(--arb-hole) 0 2.6px, transparent 3.2px) 16px 8px / 18px 18px repeat-y, linear-gradient(var(--arb-peg), var(--arb-peg)) 16px 8px / 18px calc(100% - 16px) no-repeat, var(--arb-panel); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-when{ position:relative; flex:0 0 auto; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-when::before{ content:''; position:absolute; left:calc(-27px - 6px * var(--wt, 0)); top:2px; width:14px; height:14px; border-radius:50%; background:radial-gradient(circle at 36% 32%, #F0A08C 0, #A8392F 48%, #6E1F18 100%); box-shadow:1px 2px 3px rgba(0,0,0,.5); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-when[data-world-when='']::before{ content:none; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-when-words{ display:flex; justify-content:space-between; gap:8px; margin:0 0 6px; font-family:var(--font-prose); font-size:calc(13px + 4px * var(--wt, 0)); line-height:1.35; color:var(--arb-head); overflow-wrap:anywhere; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-when[data-world-when=''] > .wz-world-when-words{ color:var(--arb-quiet); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-age{ flex:0 0 auto; color:var(--arb-quiet); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-builtin{ padding:1px 6px; border:1px solid var(--arb-edge); background:none; color:var(--arb-quiet); font-family:var(--font-chromeLabel, var(--font-ui)); font-size:11px; letter-spacing:.14em; text-transform:uppercase; cursor:pointer; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-slot{ display:flex; flex-direction:column; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-between{ align-self:center; width:44px; height:18px; margin:1px 0; border:0; background:none; color:var(--arb-quiet); font-size:15px; line-height:1; cursor:pointer; }
+/* the + between two events wakes under a pointer or on focus; a finger finds it there (Fable, Dec 23, 2:28 pm: the one rule for it) */
+@media not all and (hover:none) and (pointer:coarse){
+:root[data-arbor2][data-theme='plateau'] .wz-world-between:not(:focus-visible){ opacity:0; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-slot:hover > .wz-world-between{ opacity:1; }
+}
+/* ---- first time in: one question at each empty place ---- */
+:root[data-arbor2][data-theme='plateau'] .wz-world-first .wz-world-ask{ align-self:center; font-size:calc(14px + 3px * var(--wt, 0)); color:var(--arb-card-low); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-first:hover .wz-world-ask{ color:var(--arb-card-ink); }
+/* ---- the Map: the sheet lies on the table by itself; before it has a land, a panel like the others ---- */
+:root[data-arbor2][data-theme='plateau'] .wz-world-canvas{ position:relative; display:flex; flex:1 1 auto; flex-direction:column; min-height:0; }
+:root[data-arbor2][data-theme='plateau'] .wz-world .wz-split-board{ gap:0; }
+:root[data-arbor2][data-theme='plateau'] .wz-world .wz-split-board-bar{ position:absolute; right:40px; top:-41px; height:40px; flex-wrap:nowrap; border:0; background:none; }
+:root[data-arbor2][data-theme='plateau'] .wz-world .wz-split-board-bar button{ border-color:transparent; background:none; box-shadow:none; color:var(--arb-quiet); font-size:15px; }
+:root[data-arbor2][data-theme='plateau'] .wz-world .wz-split-board-bar button:hover:not(:disabled){ color:var(--arb-head); }
+:root[data-arbor2][data-theme='plateau'] .wz-world .wz-split-board-scale{ min-width:4.5ch; align-self:center; text-align:center; font-family:var(--font-chromeLabel, var(--font-ui)); font-size:calc(12px + 2px * var(--wt, 0)); color:var(--arb-quiet); }
+:root[data-arbor2][data-theme='plateau'] .wz-world .wz-split-board-wrap{ box-sizing:border-box; border:2px solid var(--arb-edge); background:var(--paper); }
+:root[data-arbor2][data-theme='plateau'] .wz-world .wz-split-board-wrap:has([data-map-land]){ border-color:transparent; background:transparent; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-draw{ position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); z-index:3; padding:20px 30px; border:1px solid var(--arb-card-edge); border-radius:3px; background:var(--arb-card); color:var(--arb-card-ink); box-shadow:0 2px 8px rgba(0,0,0,.25); font-family:var(--font-chromeLabel, var(--font-ui)); font-size:14px; cursor:pointer; }
+/* ---- ▾, the note under it, and the way back ---- */
+:root[data-arbor2][data-theme='plateau'] .wz-world-menu{ position:absolute; left:0; top:42px; z-index:30; display:flex; flex-direction:column; min-width:220px; max-width:100%; max-height:260px; overflow-y:auto; border:2px solid var(--arb-edge); background:var(--arb-panel); box-shadow:0 6px 18px rgba(0,0,0,.35); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-menu > button{ padding:7px 12px; border:0; background:none; color:var(--arb-head); font:inherit; font-size:13px; text-align:left; cursor:pointer; }
+:root[data-arbor2][data-theme='plateau'] .wz-world-menu > button:is(:hover, [aria-checked='true']){ background:var(--ink-800); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-note{ margin:0 0 6px; font-size:12px; color:var(--arb-quiet); }
+:root[data-arbor2][data-theme='plateau'] .wz-world-host .reorg-top-back.wz-world-pages{ border-color:transparent; background:none; letter-spacing:.14em; text-transform:uppercase; }
+/* AN OPENED CARD TAKES THE PANEL'S PLACE (picture 06): a cream Card on the panel's own ground, the list under it not seen. It is drawn at the body's root, so it is found from there. No menu and no Card
+   covers the Map: the Card's styling drawer would open off its left edge, so here the Card has neither grip nor drawer (the keys still style) */
+:root[data-arbor2][data-theme='plateau'] .wz-world-panel:has([data-world-close]) > .wz-world-body > *{ visibility:hidden; }
+:root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup{ --ink-on-card:#241A10; --ink-on-card-low:#6B5F4E; box-sizing:border-box; height:auto; max-height:var(--wz-seat-h); overflow-y:auto; align-content:start; border:1px solid #D9CFB6; border-radius:3px; background:var(--card-stock, #FBF6EA); color:#241A10; box-shadow:0 2px 8px rgba(0,0,0,.3); margin-top:12px; }
+/* the pop-up's own head goes, but it keeps its (empty) line of the face's grid, or her fields would climb into it above the portrait */
+:root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup-strip{ height:0; min-height:0; margin:0; padding:0; border:0; overflow:hidden; visibility:hidden; }
+:root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup.board-popup--face{ grid-template-rows:0 min-content min-content; }
+:root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside :is(.board-popup-dock-grip, .board-popup-dock){ display:none; }
+/* a Card's boxes run to the panel's edge (Fable, Dec 23, 6:49 pm) */
+:root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] dd{ min-width:0; }
+:root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] :is(input.wz-cf-value, select.wz-cf-value){ flex:1 1 auto; width:100%; max-width:none; }
+:root[data-arbor2][data-theme='plateau']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] .wz-cf-empty{ display:flex; flex:1 1 auto; }
+/* BESIDE HER PAGE (the brief, 3a): no rail and no edge of its own, the split's side is the width it is given */
+:root[data-arbor2][data-theme='plateau'] .wz-split-world .wz-world{ --edge:0px; flex:1 1 auto; width:100%; height:auto; margin:0; padding:0; }
+:root[data-arbor2][data-theme='plateau'] .wz-split-world .wz-world[data-tier='narrow'] > .wz-world-cell{ flex:1 1 auto; }
+:root[data-arbor2][data-theme='plateau'] .wz-graft-gh.wz-world-besiderow{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
