@@ -18,7 +18,7 @@ const MARGIN: Record<PageSetup['margins'], number> = { normal: 72, narrow: 49.24
 interface Geo { left: number; right: number; pitch: number; top: number; foot: number; head: Line[]; tail: Line[]; number: { x: (w: number) => number; y: number } | null; edge: number }
 
 // one printable stretch: its characters, look, and how far it sits off the baseline
-interface Piece { /** her Index's marks standing in these characters (markPages) */ marks?: number[]; text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean; /** a table's cell: where it starts, from the line's own left */ at?: number; /** a note's reference: the line that holds it brings the note */ note?: Seg['note'] }
+interface Piece { /** her Index's marks standing in these characters (markPages) */ pins?: number[]; text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean; /** a table's cell: where it starts, from the line's own left */ at?: number; /** a note's reference: the line that holds it brings the note */ note?: Seg['note'] }
 const wide = (p: Piece): number => ([...p.text].length * CHAR_PT * p.size) / 12;
 interface Line { pieces: Piece[]; indent: number }
 
@@ -45,7 +45,7 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
       if (!said) continue;
       if (bit === '\n') { close(); space = []; words.push('break'); }
       else if (bit.startsWith(' ')) { close(); space.push({ ...look, text: bit }); }
-      else word.push({ ...look, text: said, ...(held.length ? { marks: held.splice(0) } : {}) });
+      else word.push({ ...look, text: said, ...(held.length ? { pins: held.splice(0) } : {}) });
     }
   }
   close();
@@ -151,13 +151,13 @@ function geometry(s: PageSetup): Geo {
   };
 }
 
-interface Page { marks?: number[]; runs: PdfRun[]; rules: PdfRule[]; g: number; images?: PdfImage[]; /** the note lines at its foot */ notes: Line[]; /** its first note line runs on from the page before */ runOn?: boolean }
+interface Page { pins?: number[]; runs: PdfRun[]; rules: PdfRule[]; g: number; images?: PdfImage[]; /** the note lines at its foot */ notes: Line[]; /** its first note line runs on from the page before */ runOn?: boolean }
 
 /** A printed line on a page, its left at `x` and its baseline at `y`: its runs, and the lines drawn under or through its words. */
 function draw(p: Page, line: Line, x0: number, y: number): void {
   let x = x0;
   for (const piece of line.pieces) {
-    if (piece.marks) (p.marks ??= []).push(...piece.marks);
+    if (piece.pins) (p.pins ??= []).push(...piece.pins);
     if (piece.at !== undefined) x = x0 + piece.at;
     const w = wide(piece);
     const last = p.runs[p.runs.length - 1];
@@ -308,7 +308,7 @@ function layPages(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>): Page[
 export function markPages(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null = null, plan: PubPlan | null = null): Map<number, number> {
   const out = new Map<number, number>();
   const doc = proseDocWithNotes(title, parts, ids, plan, null);
-  if (doc) layPages(doc).forEach((p, i) => p.marks?.forEach((m) => { if (!out.has(m)) out.set(m, i + 1); }));
+  if (doc) layPages(doc).forEach((p, i) => p.pins?.forEach((m) => { if (!out.has(m)) out.set(m, i + 1); }));
   return out;
 }
 

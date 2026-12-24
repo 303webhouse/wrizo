@@ -493,7 +493,7 @@ function PageEditorView({ id }: { id: string }) {
     let tries = 0, timer = 0;
     const go = () => {
       const el = editorRef.current;
-      if (!el || (el.textContent ?? '').length < showAt.end) { if (tries++ < 40) timer = window.setTimeout(go, 50); return; }
+      if (!el || !rangeFromPlainOffsets(el, showAt.start, showAt.end)) { if (tries++ < 40) timer = window.setTimeout(go, 50); return; }
       el.focus({ preventScroll: true });
       setSelectionOffsets(el, showAt.start, showAt.end);
       window.getSelection()?.anchorNode?.parentElement?.scrollIntoView({ block: 'center' });

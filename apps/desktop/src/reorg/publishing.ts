@@ -132,7 +132,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     // a Sources Section with nothing of hers in it goes out as the list it builds (store/builtSources.ts): read here from every Section, again from the chosen ones as a file is made
     // HER INDEX (store/bookIndex.ts): a Section that builds itself too. Here its entries stand with no page: the pages are a whole layout, worked out only where they are shown or go out
     const index = made && set && isIndexSection(hers) ? set.id : null;
-    const indexAs = (ids: readonly string[] | null, plan: PubPlan | null, numbers: boolean): JournalEntry => ({ ...hers, text: indexWords(indexPrint(r.id, index!, { ids, plan, numbers })), pageSettings: { ...(hers.pageSettings ?? {}), template: undefined } as JournalEntry['pageSettings'] });
+    const indexAs = (ids: readonly string[] | null, plan: PubPlan | null, numbers: boolean): JournalEntry => ({ ...hers, text: indexWords(indexPrint(r.id, index!, { ids, plan, numbers })) });
     const builds = !index && buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : index ? indexAs(null, null, false) : hers;
     const fields = (made: JournalEntry) => { if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; };
     const e = said && !builds && !index ? withComments(made0, said) : made0;

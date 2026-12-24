@@ -34,8 +34,8 @@ export function readIndex(docSettings: unknown): BookIndex {
 const WORD = /[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu;
 const HIDDEN = /\[\^[^\]\n]*\]|\[@[^\]\n]*\]|\]\([^)\n]*\)/g;
 /** A Section named "Index" with no words of hers in it is the Index (no saved mark: the Sources Section's own rule, store/builtSources.ts). */
-export const isIndexSection = (e: { pageType?: string | null; text?: string | null; pageSettings?: { name?: string; builds?: unknown } | null }): boolean =>
-  e.pageType !== 'script' && e.pageType !== 'board' && !e.pageSettings?.builds && !(e.text ?? '').trim() && (e.pageSettings?.name ?? '').trim().toLocaleLowerCase() === 'index';
+export const isIndexSection = (e: { pageType?: string | null; text?: string | null; pageSettings?: { name?: string; builds?: unknown; template?: string | null } | null }): boolean =>
+  e.pageType !== 'script' && e.pageType !== 'board' && !e.pageSettings?.builds && !e.pageSettings?.template && !(e.text ?? '').trim() && (e.pageSettings?.name ?? '').trim().toLocaleLowerCase() === 'index';
 const isWordChar = (c: string): boolean => /[\p{L}\p{N}]/u.test(c);
 /** A small one-way mark of some words (FNV-1a): enough to know them again, nothing to read back. */
 export function fingerprint(words: readonly string[]): string {
