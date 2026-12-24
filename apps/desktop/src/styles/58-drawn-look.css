@@ -84,7 +84,7 @@
 /* two lines and no more; reorg/panels/TitleWords.tsx ends the words where they fit (a clamp would cut in the middle of one) */
 :root[data-theme] .wz-reorg-unfiled-row:not(#_) .wz-reorg-list-title{ display:block; white-space:normal; line-height:1.35; max-height:2.7em; overflow:hidden; overflow-wrap:anywhere; }
 :root[data-theme] .wz-reorg-unfiled-row:not(#_) .wz-reorg-row-meta{ white-space:nowrap; }
-@media (hover:hover){
+@media not all and (hover:none) and (pointer:coarse){
   :root[data-theme] .wz-reorg-unfiled-row:not(#_){ position:relative; }
   /* the boxes have the date's line to themselves, whatever the theme's row is: that line is as tall as a box (a one-line title left them standing on the words in Nomad) */
   :root[data-theme] .wz-reorg-unfiled-row:not(#_) .wz-reorg-row-meta{ display:flex; align-items:center; min-height:30px; }

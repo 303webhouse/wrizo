@@ -169,7 +169,7 @@ try { await withHarness(async (app) => {
       face: f(cw).fontFamily, qface: f(cq).fontFamily, uiface: f(go).fontFamily, cSize: parseFloat(f(cw).fontSize), qSize: parseFloat(f(cq).fontSize), hSize: parseFloat(f(hw).fontSize), binOpacity: f(c.querySelector('.wz-marks-bin')).opacity, row: { left: r(c).left, top: r(c).top } };
   })()`);
   await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 700, y: 650, buttons: 0 }); await sleep(500);
-  const canHover = await ev("matchMedia('(hover:hover)').matches");
+  const canHover = await ev("!matchMedia('(hover:none) and (pointer:coarse)').matches");   // it asked for (hover:hover) until Dec 23, 7:20 pm (one rule everywhere, Fable, Dec 23, 2:28 pm)
   const binOff = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");
   if (q10) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.row.left + 20, y: q10.row.top + 10, buttons: 0 }); await sleep(120); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q10.row.left + 40, y: q10.row.top + 12, buttons: 0 }); await sleep(500); }
   const binOn = await ev("getComputedStyle(document.querySelector('[data-mark-row][data-comment=\"true\"] .wz-marks-bin')).opacity");

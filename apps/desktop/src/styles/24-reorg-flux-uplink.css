@@ -42,7 +42,3 @@
 /* the foot's second row fits one line: its side padding is capped at 28 px, the gaps tighten, and a button never breaks inside its label */
 :root[data-flux3][data-theme='flux'] .reorg-pub-foot{ padding-inline:min(var(--wz-page-pad-x, 38px), 28px); column-gap:6px; }
 :root[data-flux3][data-theme='flux'] .reorg-pub-btn{ padding:0 8px; white-space:nowrap; }
-/* her page may be LIGHT in this dark room (VISUAL-B's walk, Dec 23, row 1): the sheet's quiet words take their ink from the paper they stand on, never from the room ("All" and "None" read 1.05 to 1 there, the count 1.47) */
-:root[data-flux3][data-theme='flux'] :is(.reorg-pub-label, .reorg-pub-foot, .reorg-pub-empty, .reorg-pub-exportlabel){ color:color-mix(in srgb, var(--ink-on-paper) 76%, var(--paper)); }
-:root[data-flux3][data-theme='flux'] .reorg-pub-btn.is-quiet{ color:var(--ink-on-paper); }
-:root[data-flux3][data-theme='flux'] .reorg-pub-btn.is-quiet:hover:not([disabled]){ background:color-mix(in srgb, var(--ink-on-paper) 10%, transparent); }

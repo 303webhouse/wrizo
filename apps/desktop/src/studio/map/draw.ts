@@ -10,9 +10,11 @@ export interface Label { x: number; y: number; text: string; size: number }
 export interface Layer { what: 'fill' | 'line' | 'text'; name: string; color: string; opacity?: number; width?: number; dash?: number[]; paths?: Pt[][]; labels?: Label[] }
 export interface Drawing { w: number; h: number; layers: Layer[] }
 /** `name`: the look she picked, absent for the theme's own; `view`: '3d' when raised. One this copy cannot draw is drawn as the plain one. */
-export interface Look { name?: string; view?: '3d' }
+export interface Look { name?: string; view?: '3d'; night?: boolean }
 
-const INK = '#1B1E21', THIN = '#B4BBC1', THICK = '#8B959D', BLUE = '#5C86A4', PAPER = '#FBFBFA', WATER = '#EEF3F6', FIGURES = '#6B757E';
+/** by day as the Wrizors drew it; `night` for a dark page, where her ink is light and would not show on a light sheet */
+const BY_DAY = { ink: '#1B1E21', thin: '#B4BBC1', thick: '#8B959D', blue: '#5C86A4', paper: '#FBFBFA', water: '#EEF3F6', figures: '#6B757E' };
+const BY_NIGHT: typeof BY_DAY = { ink: '#AEB8C0', thin: '#3A444D', thick: '#56626D', blue: '#5F8CAE', paper: '#20262C', water: '#19222A', figures: '#838E98' };
 /** the heights are read this many times finer than they are kept, so that a contour bends and does not step */
 const FINE = 4, FW = (W - 1) * FINE + 1, FH = (H - 1) * FINE + 1;
 /** the heights a contour is drawn at, over the sea: far apart on low ground, so a plain reads as a plain, and close up high, where a range should */
@@ -168,7 +170,7 @@ function streams(rivers: River[], w: number, h: number, scale: number): Pt[][] {
 }
 
 /** the sheet's edge: a dotted grid under it, a margin with a neat line, ticks, letters across and numbers down, and north */
-function sheet(w: number, h: number, scale: number): Layer[] {
+function sheet(w: number, h: number, scale: number, { ink: INK, thick: THICK, paper: PAPER, figures: FIGURES }: typeof BY_DAY): Layer[] {
   const s = Math.max(0.7, scale), edge = Math.round(26 * s), tick = 6 * s, step = w / 10;
   const grid: Pt[][] = [], ticks: Pt[][] = [], labels: Label[] = [];
   const size = Math.max(9, 11 * s);
@@ -195,8 +197,9 @@ function sheet(w: number, h: number, scale: number): Layer[] {
 }
 
 /** the whole sheet of a land, `w` by `h` (a land is 1.6 wide for 1 high) */
-export function drawLand(land: Land, w: number, h: number, _look: Look = {}): Drawing {
+export function drawLand(land: Land, w: number, h: number, look: Look = {}): Drawing {
   // one look so far: every choice is drawn as Machina's 2D, and kept as she chose it
+  const { ink: INK, thin: THIN, thick: THICK, blue: BLUE, paper: PAPER, water: WATER } = look.night ? BY_NIGHT : BY_DAY;
   const scale = w / 1600, pen = Math.max(0.8, scale);
   const { coasts, lakes, rivers } = linesOf(land);
   const at = (p: Pt): Pt => [p[0] * w, p[1] * h];
@@ -222,7 +225,7 @@ export function drawLand(land: Land, w: number, h: number, _look: Look = {}): Dr
     { what: 'fill', name: 'streams', color: BLUE, paths: streams(rivers, w, h, pen) },
     { what: 'line', name: 'shores', color: INK, width: 1.5 * pen, paths: lakes.flatMap((r) => shore(r, at)) },
     { what: 'line', name: 'coast', color: INK, width: 2.1 * pen, paths: coasts.flatMap((r) => shore(r, at)) },
-    ...sheet(w, h, scale),
+    ...sheet(w, h, scale, look.night ? BY_NIGHT : BY_DAY),
   ];
   return { w, h, layers };
 }

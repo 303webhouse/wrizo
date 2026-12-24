@@ -1,0 +1,119 @@
+/* THE WORLD ROOM IN NOMAD (NOMAD; Fable, Dec 23, 6:31 pm; the Wrizors' pictures world-b-01, -02 and -06a nomad). The room is reorg/world/WorldRoom.tsx, the other themes' sheet is 63-world.css.
+   Here nothing is a panel and nothing has a line: People, the Map and the Timeline stand on Nomad's own ground; a portrait is a circle; the Timeline is a trail of points, walked.
+   Sizes go by the width the room is GIVEN: --wt is 0 at a 1366 screen's and 1 at a 2560's (set on .wz-world). Colours are Nomad's live tokens, by name. */
+:root[data-nomad][data-theme='nomad'] .wz-world-host{ --frame-max:100vw; }
+:root[data-nomad][data-theme='nomad'] .wz-world{ --edge:calc(24px + 28px * var(--wt, 0)); --u:calc(.72 + .28 * var(--wt, 0)); --head:calc(28px + 8px * var(--wt, 0)); --w-ui:calc(13px + 2.5px * var(--wt, 0)); --w-read:calc(13.5px + 3.5px * var(--wt, 0)); --w-name:calc(13.5px + 4px * var(--wt, 0)); --w-lab:calc(12px + 1.5px * var(--wt, 0)); position:relative; box-sizing:border-box; display:flex; flex:0 0 auto; gap:calc(14px + 10px * var(--wt, 0)); width:calc(100% + 2 * var(--frame-host-pad-x)); height:100%; min-width:0; min-height:0; margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 var(--edge) calc(58px + 14px * var(--wt, 0)); color:var(--nomad-ink); font-family:var(--font-ui); }
+/* under 1100 px there is no frame and no rail: the room stands alone under the top row */
+:root[data-nomad][data-theme='nomad'] .wz-world-bare{ display:flex; height:calc(100vh - 132px); min-height:420px; padding:0 var(--frame-host-pad-x); }
+:root[data-nomad][data-theme='nomad'] .wz-world-rule{ display:none; }
+:root[data-nomad][data-theme='nomad'] .wz-world-cell{ display:flex; flex:0 0 calc(320px + 220px * var(--wt, 0)); min-width:0; min-height:0; }
+:root[data-nomad][data-theme='nomad'] .wz-world[data-tier='narrow'] > .wz-world-cell{ flex:1 1 auto; }
+:root[data-nomad][data-theme='nomad'] .wz-world-mapcell{ display:flex; flex:1 1 auto; min-width:0; min-height:0; }
+:root[data-nomad][data-theme='nomad'] .wz-world-cell[hidden], :root[data-nomad][data-theme='nomad'] .wz-world-mapcell[hidden]{ display:none; }
+:root[data-nomad][data-theme='nomad'] .wz-world-panel{ position:relative; display:flex; flex-direction:column; flex:1 1 auto; min-width:0; min-height:0; }
+/* the rail unfolds over the first list: her place's list stands back while it is open */
+:root[data-nomad][data-theme='nomad'][data-nomad-here='open'] .wz-world > .wz-world-cell:nth-child(2){ opacity:.14; transition:opacity .2s ease; }
+/* ---- the heads: a name, its count, bare words ---- */
+:root[data-nomad][data-theme='nomad'] .wz-world-head{ display:flex; flex:0 0 var(--head); align-items:center; gap:calc(7px + 3px * var(--wt, 0)); height:var(--head); }
+:root[data-nomad][data-theme='nomad'] .wz-world-head h2{ margin:0; font-family:var(--font-ui); font-size:calc(14px + 4px * var(--wt, 0)); font-weight:600; white-space:nowrap; color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-world-count{ margin-left:calc(7px + 3px * var(--wt, 0)); font-size:var(--w-ui); font-weight:400; color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-world-other, :root[data-nomad][data-theme='nomad'] .wz-world-pick{ padding:4px 2px; border:0; background:none; color:var(--nomad-muted); font-family:var(--font-ui); font-size:var(--w-ui); cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-world-other{ margin-left:calc(7px + 3px * var(--wt, 0)); }
+:root[data-nomad][data-theme='nomad'] .wz-world-spring{ flex:1 1 auto; }
+:root[data-nomad][data-theme='nomad'] .wz-world-add{ display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; padding:0; border:0; border-radius:50%; background:none; color:var(--nomad-muted); font-size:19px; line-height:1; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-world-other:hover, :root[data-nomad][data-theme='nomad'] .wz-world-pick:hover, :root[data-nomad][data-theme='nomad'] .wz-world-add:hover{ color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-world :is(.wz-world-other, .wz-world-pick, .wz-world-add, .wz-world-row, .wz-world-between, .wz-world-draw, .wz-split-board-bar button):focus-visible, :root[data-nomad][data-theme='nomad'] .wz-world-pages:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:4px; }
+/* ---- her people, and her events: her Cards at reading size ---- */
+:root[data-nomad][data-theme='nomad'] .wz-world-body{ display:flex; flex:1 1 auto; flex-direction:column; gap:calc(20px + 14px * var(--wt, 0)); min-height:0; overflow-y:auto; padding:calc(8px + 4px * var(--wt, 0)) 4px 4px; margin:0 -4px; background:none; scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--nomad-muted) 45%, transparent) transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-world-row{ position:relative; box-sizing:border-box; display:flex; flex:0 0 auto; align-items:center; gap:calc(12px + 8px * var(--wt, 0)); width:100%; padding:0; border:0; border-radius:0; background:none; color:var(--nomad-ink); font:inherit; text-align:left; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-world-portrait{ display:flex; flex:0 0 calc(46px + 26px * var(--wt, 0)); align-items:center; justify-content:center; width:calc(46px + 26px * var(--wt, 0)); height:calc(46px + 26px * var(--wt, 0)); overflow:hidden; border-radius:50%; background:var(--nomad-tone); color:var(--nomad-muted); font-family:var(--font-ui); font-size:calc(17px + 9px * var(--wt, 0)); font-weight:600; }
+:root[data-nomad][data-theme='nomad'] .wz-world-portrait > img{ width:100%; height:100%; object-fit:cover; }
+:root[data-nomad][data-theme='nomad'] .wz-world-words{ display:flex; flex:1 1 auto; flex-direction:column; gap:calc(1px + 2px * var(--wt, 0)); min-width:0; overflow-wrap:anywhere; }
+:root[data-nomad][data-theme='nomad'] .wz-world-house, :root[data-nomad][data-theme='nomad'] .wz-world-tags{ font-size:var(--w-lab); font-weight:400; color:var(--nomad-muted); }
+/* the tag stands at the end of the first line, and her words run the full width under it */
+:root[data-nomad][data-theme='nomad'] .wz-world-tags{ position:absolute; right:0; top:1px; }
+:root[data-nomad][data-theme='nomad'] .wz-world-person:has(> .wz-world-tags) > .wz-world-words:not(:has(> .wz-world-house)){ padding-top:calc(var(--w-lab) + 6px); }
+:root[data-nomad][data-theme='nomad'] .wz-world-event > .wz-world-tags{ top:calc(3px + 1px * var(--wt, 0)); }
+:root[data-nomad][data-theme='nomad'] .wz-world-event:has(> .wz-world-tags) .wz-world-name{ padding-right:5.5em; }
+:root[data-nomad][data-theme='nomad'] .wz-world-crest{ width:calc(var(--w-lab) + 5px); height:calc(var(--w-lab) + 5px); margin-right:6px; vertical-align:-4px; }
+:root[data-nomad][data-theme='nomad'] .wz-world-name{ font-size:var(--w-name); font-weight:600; line-height:1.36; }
+:root[data-nomad][data-theme='nomad'] .wz-world-line, :root[data-nomad][data-theme='nomad'] .wz-world-asks{ font-family:var(--font-prose); font-size:var(--w-read); line-height:1.45; color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-world-asks{ font-style:italic; }
+:root[data-nomad][data-theme='nomad'] .wz-world-row:hover .wz-world-name, :root[data-nomad][data-theme='nomad'] .wz-world-row[aria-pressed='true'] .wz-world-name{ color:var(--nomad-act-word, var(--nomad-act)); }
+/* ---- the Timeline: a point at each When, and small marks between them, left and right, as if walked ---- */
+:root[data-nomad][data-theme='nomad'] .wz-world-body[data-world-rows='timeline']{ gap:calc(16px + 10px * var(--wt, 0)); }
+:root[data-nomad][data-theme='nomad'] .wz-world-when{ position:relative; flex:0 0 auto; padding-left:calc(30px + 14px * var(--wt, 0)); }
+:root[data-nomad][data-theme='nomad'] .wz-world-when-words{ display:flex; align-items:center; min-height:calc(18px + 8px * var(--wt, 0)); margin:0 0 calc(2px + 2px * var(--wt, 0)); font-size:var(--w-ui); font-weight:500; line-height:1.3; color:var(--nomad-ink); overflow-wrap:anywhere; }
+:root[data-nomad][data-theme='nomad'] .wz-world-when[data-world-when=''] > .wz-world-when-words{ font-weight:400; color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-world-when::before{ content:''; position:absolute; box-sizing:border-box; left:calc(13px * var(--u) - 4.2px * var(--u)); top:calc(9px + 4px * var(--wt, 0) - 4.2px * var(--u)); width:calc(8.4px * var(--u)); height:calc(8.4px * var(--u)); border-radius:50%; background:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-world-when:not([data-world-when=''])::before{ box-shadow:0 0 0 calc(5.9px * var(--u)) color-mix(in srgb, var(--nomad-muted) 34%, transparent); }
+:root[data-nomad][data-theme='nomad'] .wz-world-when[data-world-when='']::before{ border:1.5px solid var(--nomad-ink); background:none; }
+:root[data-nomad][data-theme='nomad'] .wz-world-when::after{ content:''; position:absolute; left:0; top:calc(9px + 4px * var(--wt, 0) + 9px * var(--u)); bottom:calc(9px * var(--u) - 25px - 14px * var(--wt, 0)); width:calc(26px * var(--u)); background:var(--nomad-muted); opacity:.72; pointer-events:none; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2026%2030%22%3E%3Cpath%20d%3D%22M16%2011.1L18.4%203.9M7.6%2026.1L10%2018.9%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") center top / 100% auto no-repeat round; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2026%2030%22%3E%3Cpath%20d%3D%22M16%2011.1L18.4%203.9M7.6%2026.1L10%2018.9%22%20stroke%3D%22%23000%22%20stroke-width%3D%223.4%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E") center top / 100% auto no-repeat round; }
+:root[data-nomad][data-theme='nomad'] .wz-world-when:last-child::after{ bottom:0; }
+:root[data-nomad][data-theme='nomad'] .wz-world-slot{ position:relative; display:flex; flex-direction:column; }
+:root[data-nomad][data-theme='nomad'] .wz-world-slot + .wz-world-slot{ margin-top:calc(14px + 2px * var(--wt, 0)); }
+:root[data-nomad][data-theme='nomad'] .wz-world-event{ align-items:flex-start; }
+:root[data-nomad][data-theme='nomad'] .wz-world-between{ position:absolute; z-index:1; left:0; top:100%; width:44px; height:calc(14px + 2px * var(--wt, 0)); padding:0; border:0; background:none; color:var(--nomad-muted); font-size:15px; line-height:1; text-align:left; cursor:pointer; }
+/* the + between two events wakes under a pointer or on focus; a finger finds it there (Fable, Dec 23, 2:28 pm: the one rule for it) */
+@media not all and (hover:none) and (pointer:coarse){
+:root[data-nomad][data-theme='nomad'] .wz-world-between:not(:focus-visible){ opacity:0; }
+:root[data-nomad][data-theme='nomad'] .wz-world-slot:hover > .wz-world-between{ opacity:1; }
+}
+/* ---- first time in: one question at each empty place, and nothing round it (picture 02) ---- */
+:root[data-nomad][data-theme='nomad'] .wz-world-first .wz-world-portrait{ box-sizing:border-box; border:1.5px solid color-mix(in srgb, var(--nomad-muted) 70%, transparent); background:none; font-size:0; }
+:root[data-nomad][data-theme='nomad'] .wz-world-first .wz-world-ask{ font-size:calc(var(--w-read) + 1px); color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-world-first:hover .wz-world-ask{ color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-world-first[data-world-first='timeline']{ position:relative; gap:0; min-height:calc(46px + 26px * var(--wt, 0)); padding-left:calc(30px + 14px * var(--wt, 0)); }
+:root[data-nomad][data-theme='nomad'] .wz-world-first[data-world-first='timeline'] .wz-world-portrait{ position:absolute; flex:none; left:calc(8.8px * var(--u)); top:calc(50% - 4.2px * var(--u)); width:calc(8.4px * var(--u)); height:calc(8.4px * var(--u)); border-color:var(--nomad-ink); }
+/* ---- the Map: no paper of its own, the ground is its ground; its head reads on from its name ---- */
+:root[data-nomad][data-theme='nomad'] .wz-world-canvas{ position:relative; display:flex; flex:1 1 auto; flex-direction:column; min-height:0; }
+:root[data-nomad][data-theme='nomad'] .wz-world .wz-split-board{ gap:0; }
+:root[data-nomad][data-theme='nomad'] .wz-world .wz-split-board-bar{ position:absolute; left:calc(64px + 20px * var(--wt, 0)); top:calc(-1 * var(--head)); height:var(--head); align-items:center; flex-wrap:nowrap; padding:0; border:0; background:none; }
+:root[data-nomad][data-theme='nomad'] .wz-world .wz-split-board-zoom{ display:flex; align-items:center; gap:2px; }
+:root[data-nomad][data-theme='nomad'] .wz-world .wz-split-board-bar button{ width:26px; height:26px; padding:0; border:0; border-radius:50%; background:none; box-shadow:none; color:var(--nomad-muted); font-size:16px; line-height:1; }
+:root[data-nomad][data-theme='nomad'] .wz-world .wz-split-board-bar button:hover:not(:disabled){ color:var(--nomad-ink); background:none; }
+:root[data-nomad][data-theme='nomad'] .wz-world .wz-split-board-scale{ min-width:4.2ch; text-align:center; font-family:var(--font-ui); font-size:var(--w-ui); font-weight:500; color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-world .wz-split-board-wrap, :root[data-nomad][data-theme='nomad'] .wz-world .wz-split-board-canvas{ border-color:transparent; background:transparent; box-shadow:none; }
+/* a place on the Map is a point of light with its name (until Nick draws signs for places); a small star by day. Under the pointer, chosen or focused it wears the Board's own ring */
+:root[data-nomad][data-theme='nomad'] .wz-world [data-split-box][data-kind]:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not(.is-selected):not([data-target='true']):not(:focus-visible)::before{ top:6px; border-color:transparent; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-world [data-split-box][data-kind]:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not(.is-selected):not([data-target='true']):not(:focus-visible)::before{ background:radial-gradient(circle closest-side, var(--nomad-ink) 0 34%, color-mix(in srgb, var(--nomad-muted) 52%, transparent) 40%, transparent); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-world [data-split-box][data-kind]:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))):not(:hover):not(.is-selected):not([data-target='true']):not(:focus-visible)::before{ background:var(--nomad-ink); border:0; border-radius:0; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202.5L14%2010L21.5%2012L14%2014L12%2021.5L10%2014L2.5%2012L10%2010Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / 20px no-repeat; mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202.5L14%2010L21.5%2012L14%2014L12%2021.5L10%2014L2.5%2012L10%2010Z%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.7%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center / 20px no-repeat; }
+:root[data-nomad][data-theme='nomad'] .wz-world [data-split-box][data-kind='text'] .board-text::first-line{ font-weight:600; color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-world-draw{ position:absolute; left:50%; top:44%; z-index:3; translate:-50% -50%; display:inline-flex; align-items:center; gap:12px; min-height:44px; padding:0 14px; border:0; background:none; color:var(--nomad-ink); font-family:var(--font-ui); font-size:calc(15px + 3px * var(--wt, 0)); font-weight:500; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-world-draw:hover{ color:var(--nomad-act-word, var(--nomad-act)); }
+/* ▾: her other Boards for this place, in the menus' own dress */
+:root[data-nomad][data-theme='nomad'] .wz-world-menu{ position:absolute; left:0; top:calc(var(--head) + 4px); z-index:30; display:flex; flex-direction:column; min-width:220px; max-width:100%; max-height:300px; overflow-y:auto; padding:8px 0; border:0; background:var(--chrome-surface); box-shadow:0 14px 40px rgba(0, 0, 0, .28); }
+:root[data-nomad][data-theme='nomad'] .wz-world-menu > button{ min-height:36px; padding:0 16px; border:0; background:none; color:var(--nomad-ink); font:inherit; font-size:var(--w-ui); text-align:left; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-world-menu > button:hover{ background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-world-menu > button[aria-checked='true']{ background:var(--nomad-tone-act); box-shadow:inset 3px 0 0 var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .wz-world-note{ margin:4px 0 0; font-size:var(--w-lab); color:var(--nomad-muted); }
+/* ---- the corners: World is a word (it has no glyph of Nick's) and opens the rail; her Pages are one press away at the other side (picture 01) ---- */
+:root[data-nomad][data-theme='nomad'] .nomad-here[data-word]{ left:calc(18px + 26px * var(--wz-t, 0)); color:var(--nomad-act-word, var(--nomad-act)); }
+:root[data-nomad][data-theme='nomad'] .nomad-here[data-word] > svg, :root[data-nomad][data-theme='nomad'] .nomad-here[data-word]::after{ display:none; }
+:root[data-nomad][data-theme='nomad'] .nomad-here[data-word] > .nomad-here-word{ opacity:1; color:inherit; font-size:calc(13px + 2.5px * var(--wz-t, 0)); font-weight:500; letter-spacing:0; text-transform:none; }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail .wz-strip-item[data-world-door] > .wz-strip-glyph{ display:none; }
+:root[data-nomad][data-theme='nomad'] .wz-reorg-rail.wz-reorg-rail[data-rail-names] .wz-reorg-doors > .wz-strip-item[data-world-door] > .wz-strip-label{ position:static !important; width:auto !important; height:auto !important; margin:0 !important; overflow:visible !important; clip-path:none; font-family:var(--font-ui); font-size:12px; }
+:root[data-nomad][data-theme='nomad'] .wz-world-host .reorg-top-back.wz-world-pages{ position:fixed; right:calc(14px + 22px * var(--wz-t, 0)); bottom:12px; z-index:5; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:0; background:none; box-shadow:none; color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-world-host .reorg-top-back.wz-world-pages:hover{ color:var(--nomad-ink); }
+/* ---- beside her Page (PRESETS-B, tip 1b): no edges of its own, the split's side is the width it is given; where one place stands at a time the Map's numbers go to the end of the line of names ---- */
+:root[data-nomad][data-theme='nomad'] .wz-split-world .wz-world{ --edge:0px; flex:1 1 auto; width:100%; height:auto; margin:0; padding:0 0 8px; }
+:root[data-nomad][data-theme='nomad'] .wz-world[data-tier='narrow'] .wz-split-board-bar{ left:auto; right:34px; }
+:root[data-nomad][data-theme='nomad'] .wz-graft-gh.wz-world-besiderow{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+/* ---- an opened Card takes the Timeline's place whole, on the ground (picture 06a). The list under it rests unseen; the Card has neither head nor drawer of its own here ---- */
+:root[data-nomad][data-theme='nomad'] .wz-world-panel:has([data-world-close]) > .wz-world-body{ visibility:hidden; }
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside.board-popup-backdrop{ --card-stock:var(--chrome-surface); --ink-on-card:var(--nomad-ink); --ink-on-card-low:var(--nomad-muted); --ink-on-card-meta:var(--nomad-muted); --card-hairline:color-mix(in srgb, var(--nomad-muted) 26%, transparent); }
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup{ height:var(--wz-seat-h); max-height:var(--wz-seat-h); overflow-y:auto; align-content:start; padding:calc(8px + 4px * var(--wz-t, 0)) 4px 4px; border:0; border-radius:0; background:transparent; box-shadow:none; color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup-strip{ height:0; min-height:0; margin:0; padding:0; border:0; overflow:hidden; visibility:hidden; }
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup.board-popup--face{ grid-template-rows:0 min-content min-content; }
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside :is(.board-popup-dock-grip, .board-popup-dock){ display:none; }
+/* it stands on the panel's own left edge; its field names are quiet words, as in the drawing */
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup > .wz-cf-face{ margin:0 0 calc(8px + 6px * var(--wz-t, 0)) 0; }
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup.board-popup--face{ grid-template-columns:var(--face-w) minmax(0, 1fr); column-gap:calc(12px + 6px * var(--wz-t, 0)); padding-top:calc(8px + 4px * var(--wz-t, 0)); }
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup--face .wz-cf-row[data-card-field]{ margin:0; }
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup--face [data-kind-row]{ margin:0; }
+/* a Card's boxes run to the panel's edge (Fable, Dec 23, 6:49 pm) */
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] :is(input.wz-cf-value, select.wz-cf-value){ flex:1 1 auto; width:100%; max-width:none; }
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] .wz-cf-empty{ display:flex; flex:1 1 auto; }
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup--face [data-kind-row] .wz-cf-value{ letter-spacing:0; text-transform:none; font-size:calc(12px + 1.5px * var(--wz-t, 0)); }
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup--face > .board-popup-editor{ padding:4px 0 12px 2px; }
+:root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .wz-cf-row dt{ letter-spacing:0; text-transform:none; font-size:calc(12px + 1.5px * var(--wz-t, 0)); }

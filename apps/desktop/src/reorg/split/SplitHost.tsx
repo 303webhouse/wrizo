@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
@@ -12,6 +12,11 @@ import { recordCopy } from '../../store/voiceWall';
 import { clampFrac, closeSplit, dragSplit, openSplit, setSplitWidth, useSplit, useSplitWidth, type SplitRef } from './splitStore';
 import { SplitBoard } from './SplitBoard';
 import { useIconTip } from '../../components/iconTip';
+import { leaveForWorld } from '../world/worldTrip';
+
+// the whole World beside her Page (PRESETS-B; the World room brief, 3a): the room's table, fetched only when it is asked for
+const WorldBeside = lazy(() => import('../world/WorldRoom').then((m) => ({ default: m.WorldBeside })));
+const worldOfRef = (ref: SplitRef): string | null => (ref.entryId.startsWith('world:') ? ref.entryId.slice(6) : null);
 
 // THE SPLIT SCREEN (the reorg, phase 4.2, behind ?reorg=1 in Machina). An asset opens on the RIGHT at half the room right of the rail, with a grip between the
 // two sides. THE PAGE MOVES - Nick's one exception to "the page never moves" (Nov 10) - and only by a shift: its size and its top never change, it sits in the
@@ -71,6 +76,13 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
   useEffect(() => { setFull(false); }, [asset.entryId, asset.boxId]);
   const onFull = (btn: HTMLButtonElement) => {
     fullBtn.current = btn;
+    const world = worldOfRef(asset);
+    if (world) {   // the World's Full Screen is the room itself; its way back stands it beside her Page again
+      leaveForWorld(pageId, world, true);
+      flushNow();
+      navigate(`/world/${world}`);
+      return;
+    }
     const e = getJournalEntry(asset.entryId);
     if (e && e.pageType === 'board' && !asset.boxId) {
       startBoardTrip(pageId, e.id, openScriptPlace(pageId));
@@ -236,6 +248,22 @@ function SplitReader({ asset, onFull, onTag }: { asset: SplitRef; onFull: (btn: 
   const { t } = useDeskLexicon();
   const { e, isBoard, kind, title, lines, talk } = useAssetView(asset);
   const tip = useIconTip();
+  const world = worldOfRef(asset);
+  if (world) {
+    return (
+      <div className="wz-split-reader wz-split-world">
+        <div className="wz-split-head">
+          <span className="wz-link-dock-kind">{t('worldRoom')}</span>
+          <span className="wz-split-head-acts">
+            <button type="button" className="wz-split-act" data-split-full="" {...tip.names(t('reorgSplitFull'))} onClick={(ev) => { tip.hide(); onFull(ev.currentTarget); }}><ActIcon d="M3.5 7V3.5H7M11 3.5h3.5V7M14.5 11v3.5H11M7 14.5H3.5V11" /></button>
+            <button type="button" className="wz-split-act" data-split-close="" {...tip.names(t('reorgSplitClose'))} onClick={() => { tip.hide(); closeSplit(); }}><ActIcon d="M4.5 4.5l9 9M13.5 4.5l-9 9" /></button>
+          </span>
+          {tip.node}
+        </div>
+        <Suspense fallback={null}><WorldBeside drawerId={world} /></Suspense>
+      </div>
+    );
+  }
   return (
     // text copied from the reader is the writer's own, so it passes the Voice Wall when pasted (the dock's own rule)
     <div className="wz-split-reader" data-talk-card={talk ? '' : undefined} onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordCopy(sel); }}>

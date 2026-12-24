@@ -18,6 +18,7 @@ import { NotesHere } from './notes/NotesHere';
 import { startBoardTrip } from '../reorg/split/fullTrip';
 import { CiteSources } from '../reorg/backMenu/CiteSources';
 import { SourceList, type OwnerActs } from '../reorg/backMenu/SourceList';
+import { WorldBesideRow } from '../reorg/world/WorldBesideRow';
 import { sharedTagsOf, sourceSectionsOf, type OwnedGroups } from '../reorg/backMenu/sourceKinds';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { assetTitle, connectAssetToPart } from '../reorg/assetConnect';
@@ -214,6 +215,8 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
         </button>
       )}
       {backGroups && page && madeDoc && <ExportAttach pageId={page.id} />}
+      {/* the World stands at the head of what she can open beside her Page (reorg/world/; its brief, 3a) */}
+      {backGroups && page && !!beside && <WorldBesideRow page={page} mode={mode} />}
       {backGroups && page && (
         <CiteSources pageId={page.id} sectionIds={docParts.length ? docParts.map((d) => d.id) : [page.id]} t={t} paper={paper} canCite={mode === 'drafting' && !splitBlocked(mode)}
           linked={[...sections.flatMap((s) => (s.kind === 'boards' ? s.entries.flatMap((e) => (e.board?.boardId ? [e.board.boardId] : [])) : [])), ...(page.planBoardId ? [page.planBoardId] : []), ...getPagePlanIds(page.id)]} />

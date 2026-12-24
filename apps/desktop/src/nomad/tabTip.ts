@@ -4,7 +4,7 @@ import { isNomad } from './flag';
 // as glyphs alone, their words shrunk to nothing (styles/nomad-glyphs.css). A pointer or the keyboard's focus resting on one brings its name out beside it, in the rail's own pop-up (reorg/RailTip.tsx's
 // class), and the tab neither moves nor grows. A drawing only: the button already carries its name for a screen reader, the pop-up takes no press, and a finger brings none (as on the rail).
 // It goes when the pointer or the focus leaves, on a press, on a change of page, and on Esc (nomad/folds.ts takes it with the folds). No key listener and nothing on the typing path.
-const TIP_NAMED = '.desk-mode-tab[data-mode-key], .page-plan-door[data-page-plan-door], .wz-drawer-tab';
+const TIP_NAMED = '.desk-mode-tab[data-mode-key], .page-plan-door[data-page-plan-door], .wz-drawer-tab, .wz-world-pages';
 const GAP = 6, EDGE = 8;
 
 let tip: HTMLElement | null = null;
