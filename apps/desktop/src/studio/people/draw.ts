@@ -6,7 +6,7 @@
 import { SHAPES } from './shapes';
 import type { Build, Clothes, Colours, Ink, Part, Person, Role, ShapeSet } from './types';
 
-const MID = 270, GROUND = 690, CANVAS = 540, HIGH = 720;
+const MID = 270, GROUND = 690, CANVAS = 540, HIGH = 720, EDGE = 4;      // EDGE: the ink edge of the first and the last person is not cut by the sheet
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
 /** a smooth line through a few numbers that never overshoots them (Fritsch and Carlson) */
@@ -121,8 +121,8 @@ export function setLine(people: Person[], gap = 24, s: ShapeSet = SHAPES): { x: 
   for (const p of people) { const [l, , r] = roomBox(p, s); x.push(r1(at - l)); from.push(r1(at)); to.push(r1(at + r - l)); at += r - l + gap; }
   return { x, from, to, width: r1(Math.max(0, at - gap)) };
 }
-/** the line as one <svg>: the ground at the foot of a 720-high sheet, one scale */
+/** the line as one <svg>: the ground at the foot of a 720-high sheet, one scale, a few units of edge each side so an ink line is not cut */
 export function lineSvg(people: Person[], gap = 24, s: ShapeSet = SHAPES): string {
   const L = setLine(people, gap, s);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.width} ${HIGH}" width="${L.width}" height="${HIGH}">${people.map((p, i) => `<g data-person="${i}" transform="translate(${L.x[i]} 0)">${svg(p, `p${i}`, p.colours, '', s)}</g>`).join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-EDGE} 0 ${r1(L.width + 2 * EDGE)} ${HIGH}" width="${r1(L.width + 2 * EDGE)}" height="${HIGH}">${people.map((p, i) => `<g data-person="${i}" transform="translate(${L.x[i]} 0)">${svg(p, `p${i}`, p.colours, '', s)}</g>`).join('')}</svg>`;
 }

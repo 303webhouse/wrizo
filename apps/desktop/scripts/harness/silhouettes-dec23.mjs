@@ -165,7 +165,7 @@ async function rest(over) {
   // L
   const line = T.throwTwelve({ world: null, locks: {}, seed: 31 }), L = T.setLine(line, 24), W = line.map((p) => T.roomOf(p));
   const gaps = L.from.slice(1).map((f, i) => Math.round((f - L.to[i]) * 10) / 10), svgLine = T.lineSvg(line, 24);
-  ok('L1 a line is set like type: each one\'s own width, one gap of 24, no dead ground (the first at 0, the last ending at the width); the line is one svg with twelve people on one ground', L.from[0] === 0 && gaps.every((g) => g === 24) && Math.abs(L.to[11] - L.width) < 0.11 && L.from.every((f, i) => Math.abs(L.to[i] - f - W[i]) < 0.11) && (svgLine.match(/<g data-person=/g) ?? []).length === 12 && svgLine.includes(`viewBox="0 0 ${L.width} 720"`), { gaps: gaps.slice(0, 3), width: L.width });
+  ok('L1 a line is set like type: each one\'s own width, one gap of 24, no dead ground (the first at 0, the last ending at the width); the line is one svg with twelve people on one ground', L.from[0] === 0 && gaps.every((g) => g === 24) && Math.abs(L.to[11] - L.width) < 0.11 && L.from.every((f, i) => Math.abs(L.to[i] - f - W[i]) < 0.11) && (svgLine.match(/<g data-person=/g) ?? []).length === 12 && svgLine.includes(`viewBox="-4 0 ${Math.round((L.width + 8) * 10) / 10} 720"`), { gaps: gaps.slice(0, 3), width: L.width });
   // T
   const ms = []; for (let i = 0; i < 31; i++) { const t0 = performance.now(); T.throwTwelve({ world: null, locks: {}, seed: 500 + i }); ms.push(performance.now() - t0); }
   ms.sort((x, y) => x - y); const med = ms[15];
