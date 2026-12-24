@@ -124,8 +124,8 @@ function Groups({ scope, lines, here, cur, shut: shutList, onShut, onLine }: { s
 function connectOnBoard(boardId: string, a: string, b: string): (() => void) | null {
   const entry = getJournalEntry(boardId);
   if (!entry) return null;
-  const boxes = liveBoxes(entry.boxes), id = generateId();
-  saveBoardBoxes(boardId, [...boxes, { id, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: boxes.reduce((m, x) => Math.max(m, x.z), 0) + 1, connA: a, connB: b }]);
+  const stood = liveBoxes(entry.boxes), id = generateId();
+  saveBoardBoxes(boardId, [...stood, { id, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: stood.reduce((m, x) => Math.max(m, x.z), 0) + 1, connA: a, connB: b }]);
   return () => {
     const now = getJournalEntry(boardId);
     if (now) saveBoardBoxes(boardId, liveBoxes(now.boxes).map((x) => (x.id === id ? tombstone(x, new Date().toISOString()) : x)));
