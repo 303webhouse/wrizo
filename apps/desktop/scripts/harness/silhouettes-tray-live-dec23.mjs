@@ -108,6 +108,7 @@ async function run(app, width, height) {
   const listShut = await ev("!document.querySelector('[data-ppl-any]')");
   await press('[data-ppl-worldbtn]', 300);
   const listUp = await ev("[...document.querySelectorAll('[role=option][data-ppl-any], [role=option][data-ppl-world]')].length");
+  const fits = await ev("(() => { const l = document.querySelector('.wz-ppl-worldlist'); if (!l) return false; const r = l.getBoundingClientRect(), rows = [...l.querySelectorAll('[role=option]')].map((b) => b.getBoundingClientRect()); return r.top >= 0 && r.bottom <= innerHeight && rows.length === 14 && rows.every((b) => b.top >= r.top - 1 && b.bottom <= r.bottom + 1) && l.scrollHeight <= l.clientHeight + 1; })()");
   await press('[data-ppl-world="w"]', 250);
   const world = await ev("document.querySelector('[data-ppl-world=\"w\"]')?.getAttribute('aria-selected')");
   const label = await ev("document.querySelector('[data-ppl-worldbtn]')?.textContent.trim()");
@@ -115,7 +116,7 @@ async function run(app, width, height) {
   const anyBack = await ev("document.querySelector('[data-ppl-any]')?.getAttribute('aria-selected') === 'true' && !document.querySelector('[data-ppl-world][aria-selected=\"true\"]')");
   await app.key('Escape'); await sleep(250);
   const listGone = await ev("!document.querySelector('[data-ppl-any]')"), stillOpen = await trayOpen();
-  ok('L5 a padlock pressed is shut and Roll Again throws a different line; the arrow back brings the line before back; the worlds are one button with a list that is shut until pressed (Any World and thirteen rows), a world pressed is selected and named on the button, Any World lets it go, and Escape shuts the list and not the tray', locked === 'true' && line1 !== line0 && line2 === line0 && listShut === true && listUp === 14 && world === 'true' && /Western/.test(label ?? '') && anyBack === true && listGone === true && stillOpen === true && hairBefore !== -2, { locked, same01: line0 === line1, back: line2 === line0, listShut, listUp, world, label, anyBack, listGone, stillOpen });
+  ok('L5 a padlock pressed is shut and Roll Again throws a different line; the arrow back brings the line before back; the worlds are one button with a list that is shut until pressed (Any World and thirteen rows, all fourteen on the screen at once, the list standing over the sheet and not cut by it), a world pressed is selected and named on the button, Any World lets it go, and Escape shuts the list and not the tray', locked === 'true' && line1 !== line0 && line2 === line0 && listShut === true && listUp === 14 && fits === true && world === 'true' && /Western/.test(label ?? '') && anyBack === true && listGone === true && stillOpen === true && hairBefore !== -2, { locked, same01: line0 === line1, back: line2 === line0, listShut, listUp, fits, world, label, anyBack, listGone, stillOpen });
 
   // L6
   await ev(`document.querySelector(${J(SHEET)}).blur(); null`);

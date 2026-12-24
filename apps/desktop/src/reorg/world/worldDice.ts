@@ -8,20 +8,26 @@ import { withCardText } from '../../store/textMarks';
 import { lowestEdge } from '../../store/cardShape';
 import { NEW_CARD_H } from '../../components/board/geometry';
 import { freeSpot } from '../../studio/dice/freeSpot';
-import type { DiceCard, DiceHost } from '../../studio/dice/host';
-import { boardBoxes, makeBoard, writeBoard } from './worldData';
+import type { DiceCard, DiceHost, DiceKeep } from '../../studio/dice/host';
+import { keptValue } from '../../store/keptPerson';
+import { keepsHere, keptNewIntact, PORTRAIT, withKeptHere, withKeptHereUndone, withKeptNew } from '../../store/keptNew';
+import { boardBoxes, makeBoard, personDraft, writeBoard } from './worldData';
 import type { Box } from '../../types';
 
 const NAMED_W = 0.2;   // the width a name's Card has on a Board (components/board/useDiceHost.ts)
 
-export function worldDiceHost({ drawerId, mapBoard, open, t, wrote }: {
+export function worldDiceHost({ drawerId, mapBoard, peopleBoard, open, t, wrote, show }: {
   drawerId: string;
   mapBoard: string | null;
+  /** this World's People Board (Keep as a New Person makes its Card there; the Board is made by that press if the World has none) */
+  peopleBoard: string | null;
   /** the opened Card, if it is written already: the Board it is on, and the Card */
   open: { board: string; box: Box } | null;
   t: (term: DeskTermId) => string;
   /** a press changed the open Card under its editor: the editor is made again, or its next keystroke would write the old words back */
   wrote: () => void;
+  /** a Card made by Keep is opened, her caret in its name */
+  show: (board: string, card: string) => void;
 }): DiceHost {
   // on a Person Card, Role, Manner and Want are only to read, as on a Board (Fable, Dec 22, 8:18 pm)
   const person = !!open?.box.cardKind && (open.box.cardKind === 'person' || kindsOn(boardBoxes(open.board)).some((k) => k.id === open.box.cardKind && k.name.trim().toLowerCase() === 'person'));
@@ -58,5 +64,26 @@ export function worldDiceHost({ drawerId, mapBoard, open, t, wrote }: {
     return () => { writeBoard(board, (was) => (was.find((b) => b.id === into)?.fields?.[fieldId] === word ? withCardValue(was, into, fieldId, null) : was)); wrote(); };
   };
 
-  return { card, name, fill, t };
+  // KEEP (INK, Dec 24): a Person's Card open, the person goes in its Portrait; else a new Person on this World's People Board, opened at once, her caret in its name
+  const here = !!open && keepsHere(boardBoxes(open.board), open.box, t);
+  const keep: DiceKeep = {
+    here,
+    press: (person) => {
+      const value = keptValue(person);
+      if (here && open) {
+        const { board } = open, into = open.box.id, was = open.box.fields?.[PORTRAIT];
+        writeBoard(board, (w) => withKeptHere(w, into, value));
+        wrote();
+        return () => { writeBoard(board, (w) => withKeptHereUndone(w, into, value, was)); wrote(); };
+      }
+      const board = peopleBoard ?? makeBoard(drawerId, 'people', t);
+      if (!board) return () => {};
+      const template = personDraft(boardBoxes(board));
+      writeBoard(board, (w) => withKeptNew(w, template, value, t, new Date().toISOString()));
+      show(board, template.id);
+      return () => { if (keptNewIntact(boardBoxes(board), template.id, value)) { writeBoard(board, (w) => w.filter((b) => b.id !== template.id)); wrote(); } };
+    },
+  };
+
+  return { card, name, fill, t, keep };
 }

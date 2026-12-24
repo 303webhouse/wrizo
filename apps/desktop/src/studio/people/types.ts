@@ -30,4 +30,4 @@ export interface ShapeSet {
 }
 /** one paper of one person: a path, what it is made of, and how it is moved onto the figure */
 /** own: the whole of a part, before its colours: this is what gets an edge. over: held in front of the clothes, so it is cut round with light (whole: but this one is joined to the arm). cut: worn in front (a scarf, a garland), cut round the same way */
-export interface Ink { d: string; r: Role; move?: string; clip?: string; back?: boolean; over?: boolean; whole?: boolean; own?: boolean; cut?: boolean; cloth?: boolean; clip2?: string }
+export interface Ink { part?: 'face' | 'hair' | 'beard' | 'hat' | 'build' | 'clothes' | 'item'; d: string; r: Role; move?: string; clip?: string; back?: boolean; over?: boolean; whole?: boolean; own?: boolean; cut?: boolean; cloth?: boolean; clip2?: string }

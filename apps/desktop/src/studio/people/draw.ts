@@ -47,33 +47,33 @@ export function inksOf(p: Person, s: ShapeSet = SHAPES): { inks: Ink[]; flip: bo
   const head = `translate(${r1(MID + nx)} ${r1(GROUND - ny)}) rotate(${-b.tilt}) scale(${b.head}) translate(${-MID} ${-foot})`;
   const grip: [number, number] | undefined = c.grip ? [c.grip[0] - MID, GROUND - c.grip[1]] : c.hands?.[0] ? [c.hands[0][0] - MID, GROUND - c.hands[0][1]] : undefined;
   const inHand = it && (it.at === 'hand' || it.at === 'stand') && grip;
-  if (it?.at === 'back') { const [x, y] = f(0, 372); put(it, 'item', T(x, y, trunk, 0, 372), { back: true }); }
-  if (it?.at === 'hip') { const [x, y] = f(0, 246); put(it, 'item', T(x, y, trunk, 0, 246), { back: true }); }
-  if (b.chair) o.push({ d: s.chair, r: 'chair', own: true });
+  if (it?.at === 'back') { const [x, y] = f(0, 372); put(it, 'item', T(x, y, trunk, 0, 372), { back: true, part: 'item' }); }
+  if (it?.at === 'hip') { const [x, y] = f(0, 246); put(it, 'item', T(x, y, trunk, 0, 246), { back: true, part: 'item' }); }
+  if (b.chair) o.push({ d: s.chair, r: 'chair', own: true, part: 'build' });
   const face = s.faces[p.face];
-  if (!face.front) put(face, 'skin', head);                  // the neck goes into the collar: the face lies under the clothes, unless it brings a mane (front)
-  o.push({ d: bend(c.d, f), r: c.base ?? 'main', own: true, cloth: true });
-  for (const x of c.over ?? []) o.push({ d: bend(x.d, f), r: x.r });
+  if (!face.front) put(face, 'skin', head, { part: 'face' });                  // the neck goes into the collar: the face lies under the clothes, unless it brings a mane (front)
+  o.push({ d: bend(c.d, f), r: c.base ?? 'main', own: true, cloth: true, part: p.clothes === 'body' ? 'build' : 'clothes' });
+  for (const x of c.over ?? []) o.push({ d: bend(x.d, f), r: x.r, part: x.r === 'skin' ? 'build' : 'clothes' });
   if (c.held && c.grip && !inHand) {
     const [gx, gy] = grip!, [hx, hy] = f(gx, gy), m = T(hx, 0, hy / gy, gx, 0);
-    o.push({ d: c.held, r: 'item', move: m, over: true, whole: true, own: true }); for (const x of c.heldOver ?? []) o.push({ d: x.d, r: x.r, move: m, over: true, whole: true });
+    o.push({ d: c.held, r: 'item', move: m, over: true, whole: true, own: true, part: 'item' }); for (const x of c.heldOver ?? []) o.push({ d: x.d, r: x.r, move: m, over: true, whole: true, part: 'item' });
   }
-  if (it?.at === 'neck') put(it, 'item', T(nx, ny, b.head * (.6 + .4 * trunk), 0, 412), { cut: true });
-  if (face.front) put(face, 'skin', head);
-  if (p.beard && p.beard !== 'none') put(s.beards[p.beard], 'hair', head);
+  if (it?.at === 'neck') put(it, 'item', T(nx, ny, b.head * (.6 + .4 * trunk), 0, 412), { cut: true, part: 'item' });
+  if (face.front) put(face, 'skin', head, { part: 'face' });
+  if (p.beard && p.beard !== 'none') put(s.beards[p.beard], 'hair', head, { part: 'beard' });
   const hat = p.hat && p.hat !== 'none' ? s.hats[p.hat] : undefined;
-  if (p.hair && p.hair !== 'none') put(s.hair[p.hair], 'hair', head, hat?.lid ? { clip: hat.lid, clip2: hat.lid2 } : {});
-  if (face.top) { const cut = !!p.hair && p.hair !== 'none'; o.push({ d: face.top, r: 'skin', move: head, own: true, cut }); for (const x of face.topOver ?? []) o.push({ d: x.d, r: x.r, move: head, cut }); }      // an elf's ear once more, over the hair
-  if (hat) put(hat, 'hat', head);
-  if (it?.at === 'face') put(it, 'item', head);
+  if (p.hair && p.hair !== 'none') put(s.hair[p.hair], 'hair', head, { part: 'hair', ...(hat?.lid ? { clip: hat.lid, clip2: hat.lid2 } : {}) });
+  if (face.top) { const cut = !!p.hair && p.hair !== 'none'; o.push({ d: face.top, r: 'skin', move: head, own: true, cut, part: 'face' }); for (const x of face.topOver ?? []) o.push({ d: x.d, r: x.r, move: head, cut, part: 'face' }); }      // an elf's ear once more, over the hair
+  if (hat) put(hat, 'hat', head, { part: 'hat' });
+  if (it?.at === 'face') put(it, 'item', head, { part: 'item' });
   if (it && inHand) {
     // a thing drawn for the left hand, going out from the body: in the other hand it is turned over
     // a stick keeps its size: a raised hand lifts it off the ground, or (slide: a spear, a broom) holds it higher up
     const [gx, gy] = grip!, [hx, hy] = f(gx, gy), g = it.grip ?? 250, size = .55 + .45 * trunk, stand = it.at === 'stand', k = stand ? Math.min(hy / g, 1.12 * size) : size, side = gx > 0 ? -1 : 1, m = T(hx, !stand ? hy : it.slide ? 0 : hy - g * k, k, 0, 0, side);
-    put(it, 'item', m, { over: true }); if (it.fist !== false) o.push({ d: s.fist, r: c.glove ?? 'skin', own: true, move: T(hx, hy, .55 + .45 * trunk, 0, 0, side), over: true, whole: true });
+    put(it, 'item', m, { over: true, part: 'item' }); if (it.fist !== false) o.push({ d: s.fist, r: c.glove ?? 'skin', own: true, move: T(hx, hy, .55 + .45 * trunk, 0, 0, side), over: true, whole: true, part: 'item' });
   }
-  if (it?.at === 'shoulder') { const [x, y] = f(46, 404); put(it, 'item', T(x, y, .7 + .3 * trunk), { cut: true }); }
-  if (it?.at === 'beside') put(it, 'item', T(-(70 + 60 * Math.max(b.w[1], b.w[3])), 0, 1));
+  if (it?.at === 'shoulder') { const [x, y] = f(46, 404); put(it, 'item', T(x, y, .7 + .3 * trunk), { cut: true, part: 'item' }); }
+  if (it?.at === 'beside') put(it, 'item', T(-(70 + 60 * Math.max(b.w[1], b.w[3])), 0, 1), { part: 'item' });
   if (face.skin) { const own = new Set([face.d, ...(face.over ?? []).map((x) => x.d)]); for (const i of o) if (i.r === 'skin' && !own.has(i.d)) i.r = face.skin; }      // the bare hands, arms and legs are made of what this face's owner is made of
   return { inks: o, flip: !!p.flip && !c.oneway, top: r1(ny + 96 * b.head) };
 }
@@ -117,8 +117,32 @@ export function svg(p: Person, idBase = 'p', colours: Colours | undefined = p.co
   }
   return `<g fill-rule="evenodd"${attrs}${q.flip ? ` transform="matrix(-1 0 0 1 ${CANVAS} 0)"` : ''}>${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${out.join('')}</g>`;
 }
+/** the flat pale grey of the rest of her, in a picture of one part */
+export const GREY = '#D4D7DA';
+/** a small picture of one part: the whole person in one flat pale grey, and that part alone in its own colour (black while she is in black), so the picture is the word */
+export function partSvg(p: Person, part: NonNullable<Ink['part']>, idBase = 'p', colours: Colours | undefined = p.colours, s: ShapeSet = SHAPES): string {
+  const q = inksOf(p, s), defs: string[] = [], out: string[] = [];
+  let uid = 0;
+  const one = (i: Ink, paint: string, paper = false) => {
+    let c = '';
+    if (i.clip) { const id = `${idBase}-lid${++uid}`; defs.push(`<clipPath id="${id}"><path clip-rule="evenodd" d="M-600 -900H1200V1500H-600Z${(paper && i.clip2) || i.clip}"/></clipPath>`); c = ` clip-path="url(#${id})"`; }
+    const inner = `<path d="${i.d}"${paint}${c}/>`;
+    return i.move ? `<g transform="${i.move}">${inner}</g>` : inner;
+  };
+  const layer = (i: Ink) => (i.back ? 0 : i.over ? 2 : 1);
+  const flat = ` fill="${GREY}" stroke="${GREY}" stroke-width="1.6" stroke-linejoin="round"`;
+  // the body is her build with nothing on it: the bare figure in the colour of her skin, over the grey of all she wears
+  for (const n of [0, 1, 2]) for (const i of q.inks) if (layer(i) === n && (i.part !== part || part === 'build')) out.push(one(i, flat));
+  const mine = (part === 'build' ? inksOf({ ...p, clothes: 'body', item: 'none' }, s).inks : q.inks).filter((i) => i.part === part);
+  if (colours) {
+    const edge = ` fill="${INK}" stroke="${INK}" stroke-width="6.5" stroke-linejoin="round"`, inner = ` fill="${INK}" stroke="${INK}" stroke-width="4.4" stroke-linejoin="round"`;
+    const col = (i: Ink) => ` fill="${colours[i.r] ?? (i.r === 'chair' ? CHAIR : i.r === 'light' ? PAPER : INK)}"`;
+    for (const n of [0, 1, 2]) for (const i of mine) if (layer(i) === n) { if (i.own) out.push(one(i, edge), one(i, inner)); out.push(one(i, col(i), true)); }
+  } else for (const n of [0, 1, 2]) for (const i of mine) if (layer(i) === n) out.push(one(i, ` fill="${INK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"`));
+  return `<g fill-rule="evenodd"${q.flip ? ` transform="matrix(-1 0 0 1 ${CANVAS} 0)"` : ''}>${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${out.join('')}</g>`;
+}
 /** how much room a person takes, in canvas units: left, top, right, bottom */
-export function roomBox(p: Person, s: ShapeSet = SHAPES): [number, number, number, number] {
+export function roomBox(p: Person, s: ShapeSet = SHAPES, only?: (i: Ink) => boolean): [number, number, number, number] {
   const q = inksOf(p, s), o = [1e9, 1e9, -1e9, -1e9];
   const mv = (t?: string) => {
     if (!t) return (x: number, y: number): [number, number] => [x, y];
@@ -129,6 +153,7 @@ export function roomBox(p: Person, s: ShapeSet = SHAPES): [number, number, numbe
     };
   };
   for (const i of q.inks) {
+    if (only && !only(i)) continue;
     const g = mv(i.move);
     i.d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, x, y) => { let [X, Y] = g(+x, +y); if (q.flip) X = CANVAS - X; o[0] = Math.min(o[0], X); o[1] = Math.min(o[1], Y); o[2] = Math.max(o[2], X); o[3] = Math.max(o[3], Y); return m; });
   }

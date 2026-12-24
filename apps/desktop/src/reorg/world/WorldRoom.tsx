@@ -323,7 +323,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   const kindName = !open || !openBox ? '' : open.draft ? t(open.slot === 'timeline' ? 'eventKind' : 'peopleKindPerson') : kindsOn(openBoxes).find((k) => k.id === openBox.cardKind)?.name ?? t(NAMES[open.slot]);
   // the dice at the Map's foot: a press that changes the open Card makes its editor again, on what it now says
   const [stamp, setStamp] = useState(0);
-  const dice = worldDiceHost({ drawerId, mapBoard: mapBoard?.id ?? null, open: open && !open.draft && open.board && openBox ? { board: open.board, box: openBox } : null, t, wrote: () => { held.current = null; setStamp((n) => n + 1); } });
+  const dice = worldDiceHost({ drawerId, mapBoard: mapBoard?.id ?? null, peopleBoard: peopleBoard?.id ?? null, show: (board, card) => press('people', board, card), open: open && !open.draft && open.board && openBox ? { board: open.board, box: openBox } : null, t, wrote: () => { held.current = null; setStamp((n) => n + 1); } });
 
   // the pressed tag stands by the Map's name; where the Map is not shown, by the name that is
   const chipIn: Side = tier === 'narrow' && shown !== 'map' ? side : 'map';
