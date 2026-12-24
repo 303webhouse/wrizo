@@ -2,6 +2,8 @@ import type { Box, JournalEntry, ScriptDoc, ScriptEl } from '../types';
 import { flattenScenes, groupIntoScenes } from './scriptDoc';
 import { UPPERCASE_TYPES } from './scriptMetrics';
 import { scriptSections } from './scriptWhole';
+import { sceneRows } from './scriptScenes';
+import { boardName } from './entryText';
 import { namedKindOf } from './boardKind';
 import { liveBoxes, tombstone } from './boxTombstones';
 import { newSheet } from './inkSheet';
@@ -87,6 +89,31 @@ export function storyboardBeside(sectionId: string): JournalEntry | null {
 
 export interface SceneBoarded { boardId: string; made: boolean; added: string[]; frames: number }
 
+const drawerOf = (projectId: string | null | undefined): string | undefined => (projectId ? getProject(projectId)?.drawerId : undefined);
+const hasStoryboard = (projectId: string): boolean => getJournalEntries().some((e) => !e.deletedAt && e.pageType === 'board' && namedKindOf(e) === 'storyboard' && (e.projectId === projectId || (!!drawerOf(projectId) && drawerOf(e.projectId) === drawerOf(projectId))));
+const scriptName = (page: JournalEntry): string => {
+  const project = page.projectId ? getProject(page.projectId) : undefined;
+  return (project && !isAutoSet(project) && project.title.trim()) || boardName(page.text, 'Script').slice(0, 60);
+};
+
+/** The scene a heading Card leads to, found by her own words: its heading, then the line under it where two scenes share a heading, then their order on the Board. Null: not a scene's Card. */
+export function sceneOfCard(card: Box, boxes: Box[]): { sectionId: string; sceneId: string } | null {
+  const sectionId = card.sourceEntryId;
+  const script = sectionId ? getJournalEntry(sectionId)?.script : undefined;
+  if (!sectionId || !script) return null;
+  const first = (b: Box): string => (b.text ?? '').split('\n')[0].trim();
+  const heading = first(card);
+  const rows = sceneRows(script).filter((r) => r.title === heading);
+  if (!rows.length) return null;
+  if (rows.length === 1) return { sectionId, sceneId: rows[0].id };
+  const live = liveBoxes(boxes);
+  const line = live.find((b) => b.kind === 'text' && !!card.groupId && b.groupId === card.groupId && !b.sourceEntryId)?.text;
+  const byLine = line ? rows.find((r) => readScene(script, r.id)?.lines.some((l) => l.text === line)) : undefined;
+  if (byLine) return { sectionId, sceneId: byLine.id };
+  const same = live.filter((b) => b.kind === 'text' && b.sourceEntryId === sectionId && first(b) === heading).sort((a, c) => a.y - c.y || a.x - c.x);
+  return { sectionId, sceneId: (rows[same.findIndex((b) => b.id === card.id)] ?? rows[0]).id };
+}
+
 /** Make the frames: onto the Storyboard the script has, or onto a new one joined to it. `name` names a new Board. Null: nothing ticked, or no such scene. */
 export function boardScene(sectionId: string, sceneId: string, ticked: ReadonlySet<string>, name: string): SceneBoarded | null {
   const page = getJournalEntry(sectionId);
@@ -103,9 +130,11 @@ export function boardScene(sectionId: string, sceneId: string, ticked: ReadonlyS
     return { boardId: beside.id, made: false, added, frames: lines.length };
   }
   const meta: Box = { id: generateId(), kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'storyboard', homeView: 'open', updatedAt: now };
+  // where her Project has a Storyboard already, a new one says whose it is (Fable, Dec 24, next wave two 1d)
+  const called = page.projectId && hasStoryboard(page.projectId) ? `${name} · ${scriptName(page)}` : name;
   const made = page.projectId
-    ? createBoardPage(page.projectId, name)
-    : createJournalPage({ pageType: 'board', text: name, origin: 'loose', source: 'page', boxes: [] });
+    ? createBoardPage(page.projectId, called)
+    : createJournalPage({ pageType: 'board', text: called, origin: 'loose', source: 'page', boxes: [] });
   saveBoardBoxes(made.id, [meta, ...pieces]);
   addPageLink(made.id, { bEntryId: sectionId });
   return { boardId: made.id, made: true, added, frames: lines.length };

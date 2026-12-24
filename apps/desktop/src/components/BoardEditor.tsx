@@ -31,6 +31,8 @@ import { withLanes } from '../store/boardStructure';
 import { BeginningsRow, type BeginningDoor } from './BeginningsRow';
 import { useUnborn } from './UnbornSurface';
 import { unbornHref, decodeDeckAnswers, birth, mintUnbornId, readDescriptor } from '../store/unbornPage';
+import { sceneOfCard } from '../store/sceneBoard';
+import { wantJump } from '../reorg/search/openScript';
 import type { HelpLanding } from '../decks/helpMeChoose';
 import { darkSheetInk, renderStroke } from '../store/ink';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
@@ -1107,8 +1109,12 @@ export function BoardEditor({ id }: { id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const openCard = (box: Box) => {
-    if (box.kind === 'text' && box.sourceEntryId) travelToEntry(box.sourceEntryId);
-    else if (box.kind === 'text' || sheetOf(box)) { setSelectedId(box.id); setPopupBoxId(box.id); }
+    if (box.kind === 'text' && box.sourceEntryId) {
+      // a scene's heading Card lands on the scene, not only on the script (Fable, Dec 24, next wave two 1d)
+      const scene = sceneOfCard(box, boxesRef.current);
+      if (scene) wantJump(scene.sectionId, scene.sceneId);
+      travelToEntry(box.sourceEntryId);
+    } else if (box.kind === 'text' || sheetOf(box)) { setSelectedId(box.id); setPopupBoxId(box.id); }
     else if (box.kind === 'page-pin') travelToPin(box);
   };
 
