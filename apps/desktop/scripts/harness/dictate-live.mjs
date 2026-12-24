@@ -39,6 +39,8 @@ const FAKE = (avail) => `(() => { window.__log = []; window.__avail = ${J(avail)
   return null; })()`;
 
 await withHarness(async (app) => {
+  // a part that cannot go on is a red part, and the run still ends with its verdict
+  try {
   const ev = (js) => app.evalJs(js);
   const until = (cond, label, timeout = 15000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
   const shot = async (name) => fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
@@ -142,6 +144,7 @@ await withHarness(async (app) => {
   }
   await open({ w: 2560, h: 1250 });
   await shot('foot-machina-2560');
+  } catch (e) { ok(`DC0 the run could not go on after ${checks.length} checks`, false, String(e?.message ?? e).slice(0, 300)); }
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
