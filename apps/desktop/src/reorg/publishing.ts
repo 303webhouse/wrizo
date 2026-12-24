@@ -143,7 +143,7 @@ export function readPublication(entryId: string): PubDoc | null {
       empty: builds ? !e.text : isEmptyPart(e, words) && lifted.figures.length === 0,
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       cites: citedBy(hers.text ?? ''),
-      ...(builds ? { builds: (chosen: readonly string[]) => { const made = withBuilt(hers, chosen); if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; } } : {}),
+      ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => { const made = withBuilt(hers, chosen, ids); if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; } } : {}),
       ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : {}),
       ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
       ...pageKeys(e),

@@ -34,7 +34,7 @@ export interface PubPart {
   /** the sources this Part cites */
   cites?: readonly string[];
   /** a Section that builds itself: its words for what the Sections going out cite; null: nothing to list, and it does not go out (store/builtSources.ts) */
-  builds?: (cited: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
+  builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
 }
 
 export interface PubText {
@@ -107,7 +107,7 @@ function pickedParts(parts: readonly PubPart[], ids: readonly string[] | null): 
 function withLists(picked: PubPart[]): PubPart[] {
   if (!picked.some((p) => p.builds)) return picked;
   const cited = picked.flatMap((p) => p.cites ?? []);
-  return picked.flatMap((p) => { if (!p.builds) return [p]; const made = p.builds(cited); return made ? [{ ...p, ...made }] : []; });
+  return picked.flatMap((p) => { if (!p.builds) return [p]; const made = p.builds(cited, picked.map((x) => x.id)); return made ? [{ ...p, ...made }] : []; });
 }
 
 /** THE PLAN, WHEN SHE TICKS "Include the Plan" (reorg-plan-v2 item 5a; stage menus L4): her own rows in her own order, as an outline. Opt-in: the caller passes it only when she has ticked it. */

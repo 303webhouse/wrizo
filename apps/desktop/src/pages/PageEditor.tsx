@@ -49,6 +49,7 @@ import { BuiltList } from '../components/BuiltList';
 import { ImportReferences, type RefItem } from '../components/ImportReferences';
 import { requestDelete } from '../store/deleteGate';
 import { buildsItself, citedInDoc, sourceList } from '../store/builtSources';
+import { buildsOf, buildsWorld, worldText } from '../store/worldSections';
 import { layoutStyleFor } from '../store/references';
 import { addReferenceBoard } from '../store/referenceActs';
 import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
@@ -419,10 +420,12 @@ function PageEditorView({ id }: { id: string }) {
   useEffect(() => { setCiteBox(null); }, [id]);
   // A SOURCES SECTION THAT BUILDS ITSELF (store/builtSources.ts; Fable, Dec 23): settled as she opens it (and again only when the editor is mounted anew), so the list never comes back over her caret
   const sourcesHere = reorgTop && !unborn && !!realEntry && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'sources';
-  const listNow = () => sourceList(id, citedInDoc(getJournalEntry(id) ?? entry));
+  // A SECTION FROM HER WORLD builds itself the same way (store/worldSections.ts; Dec 24), and stays up with nothing to show: its page says so
+  const worldHere = reorgTop && !unborn && !!realEntry && buildsWorld({ ...entry, text });
+  const listNow = () => (buildsOf(getJournalEntry(id) ?? entry) ? worldText(getJournalEntry(id) ?? entry) : sourceList(id, citedInDoc(getJournalEntry(id) ?? entry)));
   const builtKey = `${id}|${mode === 'journal' ? 'free' : 'on'}|${remount}`;
   const builtRef = useRef<{ key: string; on: boolean }>({ key: '', on: false });
-  if (builtRef.current.key !== builtKey) builtRef.current = { key: builtKey, on: sourcesHere && mode !== 'journal' && !publishing && buildsItself({ ...entry, text }) && !!listNow() };
+  if (builtRef.current.key !== builtKey) builtRef.current = { key: builtKey, on: mode !== 'journal' && !publishing && (worldHere || (sourcesHere && buildsItself({ ...entry, text }) && !!listNow())) };
   const built = builtRef.current.on && !publishing;
   // while it is on the screen a change in what is cited draws it again
   const [, setBuiltDrawn] = useState(0);
@@ -1146,10 +1149,11 @@ function PageEditorView({ id }: { id: string }) {
           onBlur={() => { setFocused(false); flush(); }}
         />
       ) : built ? (
-        <BuiltList text={listNow()} t={dt} onImport={refStyle && mode === 'drafting' ? () => setImporting(id) : null}
+        <BuiltList text={listNow()} t={dt} onImport={!buildsOf(entry) && refStyle && mode === 'drafting' ? () => setImporting(id) : null}
+          world={buildsOf(entry) ? { name: entry.pageSettings?.name ?? '', empty: dt('worldNoneNamed') } : undefined}
           type={{ width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}
-          onUndo={builtUndo?.id === id ? () => { const was = builtUndo.text; setBuiltUndo(null); writeSection(was); } : null}
-          onEdit={() => { setBuiltUndo(null); writeSection(listNow()); }} />
+          onUndo={builtUndo?.id === id ? () => { const was = builtUndo.text; setBuiltUndo(null); if (buildsOf(entry)) takeOver(true); writeSection(was); } : null}
+          onEdit={() => { setBuiltUndo(null); const words = listNow(); if (buildsOf(entry)) takeOver(true); writeSection(words); }} />
       ) : titleSheet ? (
         <TitlePageSheet
           key={`${id}-title`}
@@ -1201,6 +1205,9 @@ function PageEditorView({ id }: { id: string }) {
       {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}
       {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts). Never in Free Write (Nick, Dec 3): it is for the sentence, not for organizing; to move she X's out to Draft */}
       {/* her own words in a Sources Section: the one quiet way back to the list that builds itself, asked first (store/builtSources.ts) */}
+      {!!buildsOf(entry)?.own?.v && !built && mode === 'drafting' && !publishing && (
+        <div className="wz-built-back"><button type="button" data-built-back="" onClick={() => requestDelete(() => { const was = text; setBuiltUndo({ id, text: was }); takeOver(false); writeSection(''); }, { title: dt('worldBuildAsk'), always: true, noDontAsk: true, word: 'replace' })}>{dt('refsBuildsItself')}</button></div>
+      )}
       {sourcesHere && !built && mode === 'drafting' && !publishing && text.trim() !== '' && citedInDoc(entry).length > 0 && (
         <div className="wz-built-back"><button type="button" data-built-back="" onClick={() => requestDelete(() => { const was = text; setBuiltUndo({ id, text: was }); writeSection(''); }, { title: dt('refsBuildAsk'), always: true, noDontAsk: true, word: 'replace' })}>{dt('refsBuildsItself')}</button></div>
       )}
@@ -1350,11 +1357,13 @@ function PageEditorView({ id }: { id: string }) {
   const refStyle = reorgTop ? layoutStyleFor(styleGuideOf(id) ?? 'none') : null;
   const offersRefs = specialHere === 'sources' && !!refStyle && !built;   // not over a list that builds itself: its own head holds Import References
   const writeSection = (next: string) => {
-    if (entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
+    if (!buildsOf(entry) && entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
     onTextChange(next);
     setModeSeed(next);
     setRemount((n) => n + 1);
   };
+  // Edit It Yourself and back again, on a Section from her world: her press, stamped, so two devices keep the newer (store/carryBuilds.ts)
+  const takeOver = (v: boolean) => { const at = getJournalEntry(id), b = buildsOf(at); if (at?.pageSettings && b) saveJournalEntry({ ...at, pageSettings: { ...at.pageSettings, builds: { ...b, own: { v, at: new Date().toISOString() } } } }); };
   const addReferences = (items: RefItem[]) => {
     const next = items.map((x) => x.line).join('\n');
     if (entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
