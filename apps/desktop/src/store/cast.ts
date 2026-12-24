@@ -53,7 +53,7 @@ export function castOf(board: BibleBoard, sections: readonly CastSection[], choi
   const { lists, forms, parts } = nameLists([board]);
   const looked = [...forms, ...[...parts.values()].flat()];
   const found = sections.map((s) => findNames(s.text, looked));
-  const people = new Map(peopleRows({ id: board.id, name: board.name, boxes: board.boxes }, boards.map((b) => ({ id: b.id, name: b.name, boxes: b.boxes }))).map((r) => [r.card, r]));
+  const people = new Map(peopleRows(board, boards).map((r) => [r.card, r]));
   const rows = [...lists.person].filter(([, p]) => !talk.has(p.card)).map(([key, p]): CastRow => {
     const words = parts.get(key) ?? [], others = also.get(key) ?? [];
     const mine = new Set([...p.keys, ...words.map(nameKey)]);
