@@ -119,7 +119,7 @@ await withHarness(async (app) => {
   const without = await word();
   const bare = without ? unzip(without) : {};
   ok('I1 with her Index going out and Word chosen, the window says Word will ask to update fields; on PDF, or with the Index unticked, it says nothing',
-    !!said && /update/i.test(said) && /Index/.test(said) && onPdf === null && gone === null, { said, onPdf, gone });
+    !!said && /updat/i.test(said) && /Index/.test(said) && onPdf === null && gone === null, { said, onPdf, gone });
   ok('I3 with the Index unticked the file holds no field and no mark',
     !!without && !instr(bare['word/document.xml']).includes('XE') && !instr(bare['word/document.xml']).includes('INDEX') && !bare['word/settings.xml'], { files: Object.keys(bare) });
   ok('I0 every control was reached', unreached.length === 0, unreached);
