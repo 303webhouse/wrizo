@@ -46,7 +46,7 @@ await withHarness(async (app) => {
   const tag = Date.now().toString(36), id = `pn-${tag}`;
   await app.emulateDpr(1, 2560, 1250);
   await ev("location.hash = '#/'; null"); await sleep(400);
-  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-version','9'); null`);
+  await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-version','9'); localStorage.setItem('wrizo-theme-preview','1'); localStorage.setItem('wrizo-theme','machina'); null`);
   await fresh();
   await ev(`(() => { const W = window; W.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(TEXT)}, origin: 'loose', source: 'page', createdAt: '2026-04-01T00:00:00.000Z' });
     W.wrizoPatchEntry(${J(id)}, { pageSettings: ${J({ ...PS, name: 'The Third Book' })} }); W.wrizoFlushNow(); return null; })()`);
@@ -54,7 +54,7 @@ await withHarness(async (app) => {
   await ev("window.machina2Clock?.('23:00'); null");
   await ev("window.__blobs = []; const keep = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = keep(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; HTMLAnchorElement.prototype.click = function () {}; null");
   await ev(`localStorage.setItem('wrizo-mode-page-${id}', 'drafting'); location.hash = '#/page/${id}'; null`);
-  if (!(await until(`location.hash.includes(${J(id)}) && !!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')`, 'the page', 60000))) shut.push(id);
+  if (!(await until(`location.hash.includes(${J(id)}) && !!document.querySelector('.forward-only-editor') && document.documentElement.getAttribute('data-theme') === 'machina' && !document.querySelector('.wz-splash')`, 'the page', 60000))) shut.push(id);
   await sleep(1200);
   await app.keyCombo('e', { shift: true }); await sleep(900);
   if (!(await until("!!document.querySelector('[data-export-window] [data-export-way=\"pdf\"]')", 'the window', 10000))) shut.push('window');

@@ -109,7 +109,8 @@ function setFigure(f: NonNullable<Block['figure']>, g: Geo): Set {
 }
 /** How many lines a page holds, and how many of a figure's must start together: all of it when a page can hold it (it moves whole), else its caption, column names and first row. */
 const pageLines = (g: Geo): number => Math.floor((g.top - g.foot) / g.pitch) + 1;
-const imageLines = (h: number, g: Geo): number => Math.ceil((h + 6) / g.pitch);
+/** A picture takes whole lines, and its foot never stands under the last of them (at wider spacing, 6 points over is not enough). */
+const imageLines = (h: number, g: Geo): number => Math.max(Math.ceil((h + 6) / g.pitch), Math.ceil((h - 9) / g.pitch) + 1);
 const tableLines = (t: Table): Line[] => [...t.above, ...t.head, ...t.rows.flat(), ...t.below];
 const keepOf = (t: Table, g: Geo): number => {
   const all = t.above.length + t.head.length + t.rows.reduce((a, r) => a + r.length, 0) + t.below.length + (t.image ? imageLines(t.image.h, g) : 0);
@@ -204,9 +205,10 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][]): Pag
       const after = sets[i + 1];
       const keep = after?.table ? keepOf(after.table, geo) : 1;
       const held = after?.table ? Math.max(0, keep - 1) * geo.pitch : 0;
-      const next = i + 1 < sets.length ? y - s.lines.length * geo.pitch - GAP - held : y - (s.lines.length - 1) * geo.pitch;
+      const next = () => (i + 1 < sets.length ? y - s.lines.length * geo.pitch - GAP - held : y - (s.lines.length - 1) * geo.pitch);
       const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.lines ?? []).slice(0, keep)];
-      if (y < geo.top && next < floor(geo, count(bringing(soon, geo)))) turn();
+      // (a page a running note fills takes no heading alone either: it goes on to a page with room)
+      while ((y < geo.top || page().notes.length) && next() < floor(geo, count(bringing(soon, geo)))) turn();
     }
     const put = (line: Line, k: number) => {
       const mine = bringing([line], geo);
@@ -231,7 +233,8 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][]): Pag
     if (t) {
       // F2: a figure that doesn't fit at the foot of a page moves whole to the next; one longer than a page breaks between rows and says its column names again
       const keep = keepOf(t, geo);
-      if (y - (keep - 1) * geo.pitch < floor(geo, count(bringing(tableLines(t).slice(0, keep), geo))) && (page().runs.length || page().images)) turn();
+      const used = () => !!(page().runs.length || page().images || page().notes.length);   // something stands on this page
+      while (y - (keep - 1) * geo.pitch < floor(geo, count(bringing(tableLines(t).slice(0, keep), geo))) && used()) turn();
       const rule = (at_: number) => page().rules.push({ x1: s.left, x2: s.left + t.width, y: at_ });
       const flow = (l: Line) => put(l, 1);
       const opens = !(page().runs.length || page().images);   // the figure is the first thing on its page
@@ -239,10 +242,11 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][]): Pag
       if (t.image) {
         let image = t.image;
         // a figure that opens its page stays with its caption: a picture that would not clear the notes under it is drawn that much smaller
-        const most = (Math.floor((y - floor(geo)) / geo.pitch) + 1) * geo.pitch - 6.01;
-        if (opens && most > 0 && image.h > most) image = { ...image, w: (image.w * most) / image.h, h: most };
+        // Where that would leave less than half of it (a caption whose note takes the page), it waits for a page with room instead
+        const free = Math.floor((y - floor(geo)) / geo.pitch), most = Math.min((free + 1) * geo.pitch - 6, free * geo.pitch + 9) - 0.01;
+        if (opens && image.h > most && most >= image.h / 2) image = { ...image, w: (image.w * most) / image.h, h: most };
         const lines = imageLines(image.h, geo);
-        if (y - (lines - 1) * geo.pitch < floor(geo) && (page().runs.length || page().images)) turn();
+        while (y - (lines - 1) * geo.pitch < floor(geo) && used()) turn();
         (page().images ??= []).push({ x: s.left, y: y + 9 - image.h, ...image });
         y -= lines * geo.pitch;
       }
