@@ -118,7 +118,7 @@
 .wz-export-bx i{ margin-left:auto; font-style:normal; color:var(--text-mid); }
 /* her world's one line (picture 12): a sentence, each count in it a press of its own */
 .wz-export .wz-export-bx > p.wz-export-bx-world[data-bx-line]{ display:block; padding:8px 0; line-height:1.9; }
-.wz-export .wz-export-bx-world button{ margin:0; padding:1px 3px; background:none; border:0; border-radius:3px; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--text-mid); cursor:pointer; }
+.wz-export .wz-export-bx-world button{ margin:0 -3px; padding:1px 3px; background:none; border:0; border-radius:3px; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--text-mid); cursor:pointer; }
 .wz-export .wz-export-bx-world button:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 9%, transparent); }
 .wz-export .wz-export-bx-world [data-bx-world='changed']{ color:var(--accent-green); }
 :root[data-theme='flux'] .wz-export .wz-export-bx-world [data-bx-world='changed']{ color:var(--sage); }
@@ -185,6 +185,7 @@
   --chrome-surface:#3F4622; --ink-900:#3F4622; --ink-800:#4B5329; --ink-border:rgba(255,248,234,.3); --ink-border-strong:rgba(255,248,234,.55);
   --text-hi:#FFF8EA; --text-mid:color-mix(in srgb, #FFF8EA 82%, #3F4622); --text-low:color-mix(in srgb, #FFF8EA 82%, #3F4622);
   --wz-export-chosen:color-mix(in srgb, var(--brass) 70%, #FFF8EA);
+  --accent-green:color-mix(in srgb, #A7B27E 70%, #FFF8EA);   /* the alcove is dark by day too: the day room's dark green could not be read on it (her world's changed Card) */
   font-family:var(--arbor2-chrome-face);
 }
 :root[data-theme='plateau'][data-arbor2-room='day'] .wz-export-over{ background:rgba(0,0,0,.35); }
@@ -195,6 +196,7 @@
   --drawn-quiet:color-mix(in srgb, var(--text-hi) 66%, var(--ink-900));
 }
 :root[data-arbor2][data-theme='plateau'] .wz-export{ border-radius:8px; }
+:root[data-arbor2][data-theme='plateau'] .wz-export .wz-export-bx-world button:is(:hover, :focus-visible){ background:color-mix(in srgb, #000 22%, transparent); }
 :root[data-arbor2][data-theme='plateau'] .wz-export-head{ margin:0 40px; padding:0; border-bottom:1px dashed var(--ink-border-strong); }
 :root[data-arbor2][data-theme='plateau'] :is(.wz-export h3, .wz-export-title, .wz-export-sum, .wz-export-bx-head, .wz-export-file > span:first-child, .wz-export-before--clear){
   font-family:var(--font-prose); font-variant:small-caps; text-transform:none; letter-spacing:.06em; font-size:calc(var(--sz-menu-row-words) + 1px); }
