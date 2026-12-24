@@ -405,6 +405,8 @@ export type DeskTermId =
   | 'figuresPicture' | 'figuresAnother' | 'figuresCaption' | 'figuresAlt' | 'figuresAltFor' | 'figuresAltHint' | 'figuresNote' | 'figuresNoteHint' | 'figuresWidth' | 'figuresFull' | 'figuresTwoThirds' | 'figuresHalf' | 'figuresBack' | 'figuresUp' | 'figuresDown' | 'figuresRemove' | 'figuresOpen'
   | 'figuresTable' | 'figuresRow' | 'figuresColumn' | 'figuresHeadRow' | 'figuresRowAbove' | 'figuresRowBelow' | 'figuresColLeft' | 'figuresColRight' | 'figuresDeleteRow' | 'figuresDeleteCol' | 'figuresTableHint' | 'figuresNoteTableHint'
   | 'figuresMoved' | 'figuresMovedSay' | 'figuresMovedSayOne' | 'figuresChangeAll' | 'figuresLeave'
+  // THE CHART FROM THE FIGURES TAB (Figures tip 4, FIX)
+  | 'figuresChart' | 'figuresFigure' | 'chartBars' | 'chartLine' | 'chartPie' | 'chartDots' | 'chartColours' | 'chartAllEight' | 'chartInkBlue' | 'chartClay' | 'chartPine' | 'chartOchre' | 'chartPlum' | 'chartSea' | 'chartMadder' | 'chartHeather' | 'chartInk' | 'chartOwnColour' | 'chartName' | 'chartNumber' | 'chartHint' | 'chartCaptionHint' | 'chartHere' | 'chartEightAtMost' | 'chartNoNegative'
   | 'marksHead' | 'marksBlue' | 'marksRose' | 'marksStone' | 'marksComment' | 'marksChip' | 'marksShow' | 'marksHide' | 'marksBin' | 'marksNone' | 'marksAtCap' | 'marksGoneNote' | 'marksOthers' | 'marksClose' | 'marksBoxLabel' | 'marksMoreLabel'
   | 'reorgTypeLabel' | 'reorgTypeBlank' | 'reorgTypeStory' | 'reorgTypePoem' | 'reorgTypePaper' | 'reorgTypeWork' | 'reorgTypeArticle' | 'reorgMiddleTabLabel' | 'reorgMiddleNames' | 'reorgMiddleFigures'
   | 'styleNumbersOff' | 'styleNumbersFoot' | 'styleNumbersHead' | 'reorgStyleSetBy' | 'reorgStyleSetByChanged' | 'reorgStyleChange' | 'reorgStyleBackTo' | 'reorgStyleSays'
