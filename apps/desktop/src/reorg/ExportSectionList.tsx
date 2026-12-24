@@ -50,6 +50,8 @@ export function ExportSectionList({ doc, rows, canMove, focusRows, onWrote, chil
     e.preventDefault();
     dropOn(from, id, half(e));
   };
+  // where some rows move, a row that does not keeps the grip's place, so the ticks and names stay in one column
+  const anyMoves = (rows ?? doc.parts).some((p) => canMove(p.id));
   return (
     <ul className="wz-export-parts" onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(null); }}>
       {(rows ?? doc.parts).map((p) => {
@@ -64,6 +66,7 @@ export function ExportSectionList({ doc, rows, canMove, focusRows, onWrote, chil
                 <GripIcon />
               </button>
             )}
+            {!moves && anyMoves && <span className="wz-export-grip is-still" aria-hidden="true" />}
             {children(p)}
           </li>
         );
