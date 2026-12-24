@@ -29,6 +29,8 @@ try {
     await app.reload();
     await app.waitFor("!!document.querySelector('.forward-only-editor .wz-row') && !document.querySelector('.wz-splash')", { label: 'the old Page', timeout: 25000 }).catch(() => {}); await sleep(900);
     const first = { screen: await onScreen(), early: await js('(window.wrizoEarlyReads || null)') };
+    if (process.env.RUNNER_TEMP) { const fs = await import('node:fs'); fs.writeFileSync(process.env.RUNNER_TEMP + '/storage-first-boot.png', Buffer.from(await app.screenshot(), 'base64')); }
+    console.log('STATE ' + J(await js("({ hash: location.hash, text: document.body.innerText.slice(0, 300), editor: !!document.querySelector('.forward-only-editor'), rows: document.querySelectorAll('.forward-only-editor .wz-row').length, contentEditable: !!document.querySelector('[contenteditable=true]') })")));
     ok('M1 the old device\'s Page is on the screen with its words; nothing read the store before it was filled', first.screen.includes('two calendars') && Array.isArray(first.early) && first.early.length === 0, first);
     const r1 = await rows();
     ok('M2 the rows are in the database, and the old keys are kept one more boot (an edit is unsent)', r1.length >= 2 && r1.some(([id, t]) => id === 'pg-two' && t.includes('summer')) && (await kept()).length === 2, [r1, await kept()]);
