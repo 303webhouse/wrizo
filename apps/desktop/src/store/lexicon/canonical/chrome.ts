@@ -190,6 +190,8 @@ export const CANONICAL_CHROME = {
   inkUndoStroke: 'Undo the last stroke',
   inkRedoStroke: 'Redo the last stroke',
   // VISUAL 2.4: Studio's Shapes row (ink-tab-plan's own words)
+  inkThree: 'Three Colors',
+  inkThreeAdd: 'Add These Three',
   inkRowShapes: 'Shapes',
   inkShapeLine: 'Line',
   inkShapeArrow: 'Arrow',
