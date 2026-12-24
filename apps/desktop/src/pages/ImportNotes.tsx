@@ -26,8 +26,7 @@ type Step =
 interface World { side: Sidecar; notes: NoteFile[]; pictures: Map<string, File> }
 
 const NOTE = /\.(md|markdown|mdown|txt)$/i;
-/** The Cards a world's folder makes, as its notes count them (a picture goes with its Card), and a note she added. */
-// the Cards of a world, as its Export window counted them: a Map's words are not among them
+/** The Cards a world brings, counted as its Export window counted them (a Map's words are not among them), and the notes she added outside. */
 const worldCards = (w: World): number => w.side.notes.filter((s) => { const boxes = w.side.boards.find((b) => b.id === s.board)?.boxes ?? [], box = boxes.find((x) => x.id === s.box); return !box || !isMapWord(boxes, box); }).length + w.notes.filter((n) => !w.side.notes.some((s) => s.path === n.path)).length;
 const worldLinks = (w: World): number => w.side.boards.reduce((n, b) => n + b.boxes.filter((x) => x.kind === 'connection' && x.connA && x.connB).length, 0) + w.side.links.length;
 const ROOT_FILES_SHOWN = 6;
