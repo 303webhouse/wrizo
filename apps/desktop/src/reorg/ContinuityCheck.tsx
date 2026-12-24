@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { seenFrom, sheetOf } from '../components/MarkNumbers';
 import { TutorAgree } from '../components/TutorAgree';
 import { rowsOfCard } from '../store/cardKinds';
 import { rangeFromPlainOffsets, setCaretOffset } from '../store/caretOffset';
@@ -16,6 +17,7 @@ import { boardName } from '../store/entryText';
 import { editorPlainText } from '../store/lineRows';
 import type { DeskTermId } from '../store/lexicon/terms';
 import { liveBoxes } from '../store/boxTombstones';
+import { markSubscribe } from '../store/markState';
 import { useNoAi } from '../store/noAi';
 import { flushNow, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
@@ -35,6 +37,8 @@ const holdFocus = (e: MouseEvent) => e.preventDefault();
 const AFTER_MS = 2000;
 const KIND_WORDS: Record<Kind, DeskTermId> = { kin: 'ccKin', age: 'ccAge', date: 'ccDate', place: 'ccPlace', name: 'ccNameKind', rule: 'ccRule' };
 const HERE = 'wz-cc-here', OTHER = 'wz-cc-other';
+// a kind word in the margin: its height, and about what a letter of it takes (11px capitals, spaced)
+const WORD_H = 14, WORD_W = 9;
 
 interface Read { scope: SaidScope; page: { id: string; text: string }[]; name: string; plan: ReadPlan; words: number }
 /** What would go, as it stands now. */
@@ -146,18 +150,34 @@ function CheckView({ entryId }: { entryId: string }) {
       lit.set(OTHER, new Lit(...other));
       finds.current += 1;
     };
+    // THE KIND STANDS WHERE A COMMENT'S NUMBER STANDS (components/MarkNumbers.tsx): in the sheet's right margin at its line's height, never on her words, drawn only while the line can be seen; under the number
+    // where both are on one line, and under another kind
     const place = () => {
       const editor = document.querySelector<HTMLElement>('.forward-only-editor');
       if (!editor) return;
       if (found.some((f) => f.range.collapsed || !f.range.startContainer.isConnected)) find();   // the editor laid her words out anew: the old places are gone
-      const left = editor.getBoundingClientRect().right - 48;
-      setMargin(found.map((f) => ({ top: f.range.getBoundingClientRect().top, left, word: f.word })));
+      const sheet = sheetOf(editor), seen = seenFrom(editor, sheet);
+      const words = editor.getBoundingClientRect().right - (parseFloat(getComputedStyle(editor).paddingRight) || 0);
+      const numbers = Array.from(document.querySelectorAll<HTMLElement>('.wz-marknums .wz-marknum'), (n) => n.getBoundingClientRect());
+      const lines = found.map((f) => ({ word: f.word, line: f.range.getClientRects()[0] ?? f.range.getBoundingClientRect() }))
+        .filter((f) => f.line.bottom > seen.top && f.line.top < seen.bottom).sort((a, b) => a.line.top - b.line.top);
+      let free = -Infinity;
+      setMargin(lines.map(({ word, line }) => {
+        let top = line.top + (line.height - WORD_H) / 2;
+        for (const n of numbers) if (n.top < line.bottom && n.bottom > line.top) top = Math.max(top, n.bottom + 2);
+        top = Math.max(top, free);
+        free = top + WORD_H;
+        // in a margin narrower than the word, it stops at the sheet's own edge
+        return { word, top, left: Math.max(words + 2, Math.min(words + 10, sheet.right - 2 - word.length * WORD_W)) };
+      }));
     };
-    frame = requestAnimationFrame(() => { find(); place(); });
-    const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(place); };
+    // a scroll, a new size, or a Comment put or taken: the numbers are drawn a frame later than the change, so the words are placed the frame after theirs
+    const again = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { frame = requestAnimationFrame(place); }); };
+    frame = requestAnimationFrame(() => { find(); again(); });
     window.addEventListener('scroll', again, true);
     window.addEventListener('resize', again);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', again, true); window.removeEventListener('resize', again); off(); };
+    const unmark = markSubscribe(entryId, (cause) => { if (cause !== 'text') again(); });
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', again, true); window.removeEventListener('resize', again); unmark(); off(); };
   }, [asked, kept, cc.lit, entryId]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!read) return null;
