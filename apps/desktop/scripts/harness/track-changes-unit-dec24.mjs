@@ -40,11 +40,12 @@ try {
   const two = over.replace('came.', 'came at all.'), both = T.changesOf(was, two);
   const k1 = T.accept(was, two, both[0]), k2 = T.accept(was, two, both[1]);
   ok('T5 Accept takes one change into the kept copy and leaves the other showing; accepting both leaves none; her words do not move', both.length === 2 && J(list(k1, two)) === J([['added', ' at all']]) && J(list(k2, two)) === J([['changed', 'waited on the quay']]) && list(T.accept(k1, two, T.changesOf(k1, two)[0]), two).length === 0, [list(k1, two), list(k2, two)]);
-  const on = T.turnOn({ margins: 'normal' }, was, '2026-12-24T10:00:00.000Z'), off = T.turnOff(on, '2026-12-24T11:00:00.000Z');
-  ok('T6 on keeps the words and the date; off keeps no words, only that she turned it off', T.readTrack(on)?.words === was && on.margins === 'normal' && T.readTrack(off) === null && !J(off).includes('quay') && typeof off.track?.at === 'string', [on, off]);
-  const older = { track: { words: was, at: '2026-12-24T10:00:00.000Z' } }, newer = { track: { words: over, at: '2026-12-24T12:00:00.000Z' } }, shut = { track: { at: '2026-12-24T13:00:00.000Z' } };
-  const carried = (w, o) => { const r = T.carryTrack({ pageSettings: w }, { pageSettings: o }) ?? w; return r.track ?? null; };
-  ok('T7 two devices: the newer press wins either way round, and turning it off is not undone by an older copy', carried(older, newer)?.words === over && carried(newer, older)?.words === over && carried(shut, newer)?.words === undefined && carried(newer, shut)?.words === undefined && T.carryTrack({ pageSettings: newer }, { pageSettings: older }) === null, [carried(older, newer), carried(shut, newer)]);
+  // the day alone, and no counter (Fable, Dec 24, 2:40 pm: Nick's yes says "that day's date")
+  const on = T.turnOn({ margins: 'normal' }, was, '2026-12-24'), off = T.turnOff(on);
+  ok('T6 on keeps her words and the day, nothing finer; off keeps no words and no date', T.readTrack(on)?.words === was && on.track.at === '2026-12-24' && J(Object.keys(on.track).sort()) === J(['at', 'words']) && on.margins === 'normal' && T.readTrack(off) === null && J(off.track) === '{}', [on, off]);
+  const mine = { track: { words: was, at: '2026-12-24' } }, theirs = { track: { words: over, at: '2026-12-25' } };
+  const carry = (w, o) => T.carryTrack({ pageSettings: w }, { pageSettings: o });
+  ok('T7 two devices: the copy of the record that wins keeps its own, whole, on or off; one that never heard of it takes the other\'s, so turning it on is not lost to her typing elsewhere', carry(mine, theirs) === null && carry(theirs, mine) === null && carry(off, theirs) === null && carry({ margins: 'normal' }, mine)?.track?.words === was && carry({ margins: 'normal' }, mine)?.margins === 'normal' && carry({}, {}) === null, [carry(mine, theirs), carry(off, theirs), carry({ margins: 'normal' }, mine)]);
   const now = 'The tide was low.\nMaren waited long on the quay.\nNo boat came at all.';
   const at = now.indexOf('No boat');
   const halves = T.splitTrack(on, now, at);
