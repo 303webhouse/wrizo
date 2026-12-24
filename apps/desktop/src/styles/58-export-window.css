@@ -23,6 +23,8 @@
 .wz-export-cards{ display:grid; grid-template-columns:repeat(2, minmax(0, 268px)); gap:24px; }
 .wz-export-card{ position:relative; box-sizing:border-box; height:196px; background:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); border:1px solid var(--ink-border); }
 .wz-export-card.is-on{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
+.wz-export-card:hover{ background:color-mix(in srgb, var(--text-hi) 9%, var(--chrome-surface)); }
+.wz-export-card:hover .wz-export-art .wz-export-band{ fill:color-mix(in srgb, var(--text-hi) 9%, var(--chrome-surface)); }
 .wz-export-pick{ display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:4px; width:100%; height:100%; padding:16px; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
 .wz-export-art{ display:block; height:92px; width:auto; flex:none; margin-bottom:auto; overflow:visible; }
 .wz-export-pick .wz-export-art .wz-export-band{ fill:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); }
@@ -38,8 +40,9 @@
 .wz-export-copies{ display:flex; flex-direction:column; justify-content:center; gap:14px; }
 .wz-export-btn{ display:inline-flex; align-items:center; justify-content:center; gap:10px; height:var(--sz-btn-h); padding:0 16px; box-sizing:border-box; background:color-mix(in srgb, var(--text-hi) 9%, transparent); border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:var(--sz-btn-words); white-space:nowrap; cursor:pointer; }
 /* what goes out and how: folds, the Sections with their grips and ticks, the Page's own settings, what the way does with them */
-.wz-export-fold{ margin:22px 0 6px; border-bottom:1px solid var(--ink-border); }
-.wz-export-how > .wz-export-fold:first-child{ margin-top:0; }
+/* (the h3 named here: a bare class loses to `.wz-export h3` above, and the head then sits on the row before it) */
+.wz-export h3.wz-export-fold{ margin:22px 0 6px; border-bottom:1px solid var(--ink-border); }
+.wz-export-how > h3.wz-export-fold:first-child{ margin-top:0; }
 .wz-export .wz-export-fold button{ display:flex; align-items:center; gap:16px; width:100%; min-height:28px; padding:0 0 6px; background:none; border:0; color:var(--text-mid); font:inherit; letter-spacing:inherit; text-transform:inherit; cursor:pointer; }
 .wz-export-fold-note{ letter-spacing:normal; text-transform:none; font-size:var(--sz-menu-row-words); }
 .wz-export-fold i{ margin-left:auto; font-style:normal; }
@@ -120,13 +123,13 @@
   .wz-export-head{ height:52px; padding:0 20px; }
   .wz-export-cols{ padding:14px 20px; }
   .wz-export-card{ height:124px; }
-  .wz-export-pick{ gap:2px; padding:10px 10px 8px; }
+  .wz-export-pick{ gap:2px; padding:10px 8px 8px; }
   .wz-export-art{ height:54px; }
   .wz-export-num, .wz-export-quick{ top:6px; }
   .wz-export-preview{ flex-basis:388px; }
   .wz-export-see{ gap:10px; }
   .wz-export-go{ min-height:40px; }
-  .wz-export-fold{ margin-top:12px; }
+  .wz-export h3.wz-export-fold{ margin-top:12px; }
 }
 @media (max-width:1500px){
   .wz-export-cols{ grid-template-columns:minmax(0, 392fr) minmax(0, 470fr) minmax(0, 388fr); }
