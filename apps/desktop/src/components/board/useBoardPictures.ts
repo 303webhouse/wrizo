@@ -1,24 +1,50 @@
-// A PICTURE DROPPED OR PASTED ONTO A BOARD (Fable, Dec 4, 11:12 am: drop or paste from outside, Part 2, pictures). A JPEG, PNG or WebP becomes the Add Photo Card (`kind 'text'` + `file`, mobile/addNote.ts),
-// redrawn on the device by the file store, under a plain name; nothing new is saved. Every other file is refused with one quiet line, and so are text and links (the drop guard's, store/dropGuard.ts).
-//   WHERE  an ordinary Board's canvas, and nothing standing open over it (a Sheet, a Card's pop-up, a menu). Only the picture's own file is taken from a drag: no address, no HTML.
-//   PASTE  only when no field has the caret and the clipboard holds a file and no plain text.
+// A PICTURE OR A LINK DROPPED OR PASTED ONTO A BOARD (Fable, Dec 4, 11:12 am: pictures; Dec 24, 1:06 am: links). A JPEG, PNG or WebP becomes the Add Photo Card (`kind 'text'` + `file`, mobile/addNote.ts),
+// redrawn on the device by the file store, under a plain name. A web address becomes a Card: its title, where the drag carries one, then the address; nothing is fetched. Nothing new is saved. Every other file
+// is refused with one quiet line, and words from outside with the Voice Wall's own line, as on a Page.
+//   WHERE  an ordinary Board's canvas, and nothing standing open over it (a Sheet, a Card's pop-up, a menu). A picture's file is taken from a drag alone: no address, no HTML.
+//   PASTE  only when no field has the caret; a file is taken only where the clipboard holds no plain text beside it.
 //   WHEN   the Card is made as soon as the device holds the picture, before it is sent, so closing the app mid-upload loses nothing; a refusal for good takes the Card back.
 import { useEffect, useRef, type DragEvent, type Dispatch, type MutableRefObject, type RefObject, type SetStateAction } from 'react';
 import { addFile } from '../../store/files';
 import { pictureKind, FILE_MAX_BYTES, type FileRefusal } from '../../store/filesCore';
 import { generateId, getJournalEntry, saveBoardBoxes } from '../../store/persistence';
+import { ownDragNow, outsideDrag, readOutside, watchOwnDrags, type OutsideLink } from '../../store/outsideDrop';
+import { notePasteBlocked, shadowAllows } from '../../store/voiceWall';
 import { liveBoxes } from '../../store/boxTombstones';
 import { type Box } from '../../types';
 import { BOARD_BREATHING_ROOM, BOARD_MAX_Y } from './geometry';
 
 const MAX_AT_ONCE = 10;
-const PICTURE_W = 0.3;   // the phone's photo card, as wide and as tall (mobile/addNote.ts)
+export const PICTURE_W = 0.3;   // the phone's photo card, as wide and as tall (mobile/addNote.ts)
 const pictureH = (tall: number): number => PICTURE_W * tall + 0.02;
 const STEP = 0.02;       // each next picture a step down and to the right
+const LINK_H = 0.1;      // a link's Card: two lines
 const NAMES: Record<string, string> = { 'image/png': 'photo.png', 'image/webp': 'photo.webp', 'image/jpeg': 'photo.jpg' };   // her file's own name is not kept
 
 export type PictureLine = 'boardPictureSignIn' | 'boardPictureTooLarge' | 'boardPictureFull' | 'boardPictureOnly' | 'boardPictureFailed' | 'boardPictureTooMany';
 const LINE_OF: Record<FileRefusal, PictureLine> = { 'signed-out': 'boardPictureSignIn', 'too-large': 'boardPictureTooLarge', full: 'boardPictureFull', unreadable: 'boardPictureFailed', failed: 'boardPictureFailed' };
+
+/** One picture file as the Add Photo Card: `make` places it (its stored ref and its height), `unmake` takes it back where the store refuses it. Resolves with what to tell her, or null. */
+export async function photoFrom(file: File | null, make: (ref: string, h: number) => void, unmake: () => void): Promise<PictureLine | null> {
+  try {
+    if (!file || file.size === 0) return 'boardPictureFailed';   // a folder, or nothing in it
+    const kind = await pictureKind(file);
+    if (!kind) return 'boardPictureOnly';
+    if (file.size > FILE_MAX_BYTES) return 'boardPictureTooLarge';
+    const picture = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const h = pictureH(picture.height / picture.width);
+    picture.close();
+    let made = false;
+    const put = (ref: string) => { made = true; make(ref, h); };
+    const added = await addFile(file, (type) => NAMES[type] ?? 'photo.jpg', put);
+    if (added.ok === false) {
+      if (made) unmake();
+      return LINE_OF[added.why];
+    }
+    if (!made) put(added.ref);
+    return null;
+  } catch { return 'boardPictureFailed'; }
+}
 
 /** Something that stands over the Board: a Card's pop-up, a Sheet, a menu or a dialog that is drawn. */
 function standsOpen(): boolean {
@@ -26,7 +52,7 @@ function standsOpen(): boolean {
     .some((el) => !el.closest('[aria-hidden="true"], [inert]') && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
 }
 
-const inAField = (t: EventTarget | null): boolean => !!(t as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]');
+export const inAField = (t: EventTarget | null): boolean => !!(t as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]');
 
 export function useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, popupBoxIdRef, setBoxes, say }: {
   id: string;
@@ -53,33 +79,15 @@ export function useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, pop
   function one(file: File | null, x: number, y: number): { placed: Promise<void>; line: Promise<PictureLine | null> } {
     let next = (): void => {};
     const placed = new Promise<void>((resolve) => { next = resolve; });
-    const line = (async (): Promise<PictureLine | null> => {
-      if (!file || file.size === 0) return 'boardPictureFailed';   // a folder, or nothing in it
-      const kind = await pictureKind(file);
-      if (!kind) return 'boardPictureOnly';
-      if (file.size > FILE_MAX_BYTES) return 'boardPictureTooLarge';
-      const picture = await createImageBitmap(file, { imageOrientation: 'from-image' });
-      const h = pictureH(picture.height / picture.width);
-      picture.close();
-      const cardId = generateId();
-      let made = false;
-      const make = (ref: string) => {
-        made = true;
-        change((prev) => prev.concat([{
-          id: cardId, kind: 'text', text: '', file: ref, w: PICTURE_W, h,
-          x: Math.min(Math.max(x, 0), 1 - PICTURE_W), y: Math.min(Math.max(y, 0), Math.max(BOARD_MAX_Y - BOARD_BREATHING_ROOM - h, 0)),
-          z: prev.reduce((m, b) => Math.max(m, b.z), 0) + 1, updatedAt: new Date().toISOString(),
-        }]));
-        next();
-      };
-      const added = await addFile(file, (type) => NAMES[type] ?? 'photo.jpg', make);
-      if (added.ok === false) {
-        if (made) change((prev) => prev.filter((b) => b.id !== cardId));
-        return LINE_OF[added.why];
-      }
-      if (!made) make(added.ref);
-      return null;
-    })().catch((): PictureLine => 'boardPictureFailed').finally(() => next());
+    const cardId = generateId();
+    const line = photoFrom(file, (ref, h) => {
+      change((prev) => prev.concat([{
+        id: cardId, kind: 'text', text: '', file: ref, w: PICTURE_W, h,
+        x: Math.min(Math.max(x, 0), 1 - PICTURE_W), y: Math.min(Math.max(y, 0), Math.max(BOARD_MAX_Y - BOARD_BREATHING_ROOM - h, 0)),
+        z: prev.reduce((m, b) => Math.max(m, b.z), 0) + 1, updatedAt: new Date().toISOString(),
+      }]));
+      next();
+    }, () => change((prev) => prev.filter((b) => b.id !== cardId))).finally(() => next());
     return { placed, line };
   }
 
@@ -97,41 +105,61 @@ export function useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, pop
     if (said) say(said);
   }
 
+  const addLink = (link: OutsideLink, x: number, y: number) => change((prev) => prev.concat([{
+    id: generateId(), kind: 'text', text: link.title ? `${link.title}\n${link.url}` : link.url, w: PICTURE_W, h: LINK_H,
+    x: Math.min(Math.max(x, 0), 1 - PICTURE_W), y: Math.min(Math.max(y, 0), Math.max(BOARD_MAX_Y - BOARD_BREATHING_ROOM - LINK_H, 0)),
+    z: prev.reduce((m, b) => Math.max(m, b.z), 0) + 1, updatedAt: new Date().toISOString(),
+  }]));
+
+  // words from outside meet the wall, as on a Page; her own, copied in Wrizo, are left as they were
+  const words = (text: string) => { if (!shadowAllows(text)) notePasteBlocked(); };
+
   // a paste: in the middle of what is in view of the Board
   const pasteRef = useRef<(e: ClipboardEvent) => void>(() => {});
   pasteRef.current = (e) => {
     const data = e.clipboardData;
-    if (e.defaultPrevented || !data || data.files.length === 0 || data.types.includes('text/plain') || inAField(e.target) || inAField(document.activeElement) || !allowed()) return;
+    if (e.defaultPrevented || !data || inAField(e.target) || inAField(document.activeElement) || !allowed()) return;
+    const from = readOutside(data, 'paste');
     const canvas = canvasRef.current?.getBoundingClientRect(), wrap = wrapRef.current?.getBoundingClientRect();
-    if (!canvas || !wrap || canvas.width <= 0) return;
+    if (!from || !canvas || !wrap || canvas.width <= 0) return;
     e.preventDefault();
     const midX = (Math.max(wrap.left, 0) + Math.min(wrap.right, window.innerWidth)) / 2, midY = (Math.max(wrap.top, 0) + Math.min(wrap.bottom, window.innerHeight)) / 2;
+    const at = (h: number): [number, number] => [(midX - canvas.left) / canvas.width - PICTURE_W / 2, (midY - canvas.top) / canvas.width - h / 2];
+    if (from.link) { addLink(from.link, ...at(LINK_H)); return; }
+    if (from.words) { words(data.getData('text/plain')); return; }
     const files = [...data.files];
     void createImageBitmap(files[0], { imageOrientation: 'from-image' })
       .then((p) => { const h = pictureH(p.height / p.width); p.close(); return h; }, () => pictureH(0.75))
-      .then((h) => add(files, (midX - canvas.left) / canvas.width - PICTURE_W / 2, (midY - canvas.top) / canvas.width - h / 2));
+      .then((h) => add(files, ...at(h)));
   };
   useEffect(() => {
+    watchOwnDrags();
     const onPaste = (e: ClipboardEvent) => pasteRef.current(e);
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
   }, []);
 
-  // a drag that carries files: saying so here is also how the drop guard lets it through
+  // a drag from outside: saying so here is also how the drop guard lets it through. A field inside the Board keeps its own words.
+  const takes = (e: DragEvent): boolean => !e.defaultPrevented && !ownDragNow() && outsideDrag(e.dataTransfer.types) && allowed() && (e.dataTransfer.types.includes('Files') || !inAField(e.target));
   return {
     onDragOver: (e: DragEvent) => {
-      if (!e.dataTransfer.types.includes('Files') || !allowed()) return;
+      if (!takes(e)) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = 'copy';
     },
     onDrop: (e: DragEvent) => {
-      if (!e.dataTransfer.types.includes('Files') || !allowed()) return;
+      if (!takes(e)) return;
+      const from = readOutside(e.dataTransfer, 'drop');
+      if (!from) return;
       e.preventDefault();
+      const canvas = canvasRef.current?.getBoundingClientRect();
+      if (!canvas || canvas.width <= 0) return;
+      const x = (e.clientX - canvas.left) / canvas.width, y = (e.clientY - canvas.top) / canvas.width;
+      if (from.link) { addLink(from.link, x, y); return; }
+      if (from.words) { words(e.dataTransfer.getData('text/plain')); return; }
       const folders = [...e.dataTransfer.items].filter((i) => i.kind === 'file').map((i) => !!i.webkitGetAsEntry?.()?.isDirectory);
       const files = [...e.dataTransfer.files].map((f, i) => (folders[i] ? null : f));
-      const canvas = canvasRef.current?.getBoundingClientRect();
-      if (!canvas || canvas.width <= 0 || files.length === 0) return;
-      void add(files, (e.clientX - canvas.left) / canvas.width, (e.clientY - canvas.top) / canvas.width);
+      if (files.length) void add(files, x, y);
     },
   };
 }

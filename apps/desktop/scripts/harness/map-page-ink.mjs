@@ -148,8 +148,10 @@ await withHarness(async (app) => {
     window.__unhook = () => { Storage.prototype.setItem = set; Storage.prototype.removeItem = drop; }; return null; })()`);
   const quiet = await q(`window.__draw('quiet', ${J(wish(lands[0], false))})`);
   await sleep(1500);
-  const writes = await q("(() => { window.__unhook(); return window.__writes; })()");
-  ok('PI6 [successor]: drawing a picture writes nothing to storage', !!quiet && writes.length === 0, { writes: writes.slice(0, 6), elsewhere: wrote });
+  const all = await q("(() => { window.__unhook(); return window.__writes; })()");
+  // the app stamps the hour of its own last sync whenever that falls due, picture or no picture: that one stamp is the sync's, every other write is counted
+  const stamp = (w) => /^set writer-studio-last-sync /.test(w), writes = all.filter((w) => !stamp(w));
+  ok('PI6 [successor]: drawing a picture writes nothing to storage', !!quiet && writes.length === 0, { writes: writes.slice(0, 6), syncStamps: all.length - writes.length, elsewhere: wrote });
 
   // the sheet of four lands, as pages of 8.5 by 11 inches: upright above, turned below
   const sheet = await q(`(() => { const dpi = 60, pw = 8.5 * dpi, ph = 11 * dpi, gap = 28, c = document.createElement('canvas');

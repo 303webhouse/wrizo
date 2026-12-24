@@ -35,10 +35,13 @@ export function HereSign() {
     const later = () => { foldAll(); window.setTimeout(look, 150); window.setTimeout(look, 700); };
     look();
     window.addEventListener('hashchange', later);
+    // the app's own doors change the place without a hashchange: look soon after her press, not at the next turn of the clock (the World room said its glyph for up to two seconds)
+    const pressed = () => { window.setTimeout(look, 60); window.setTimeout(look, 420); };
+    document.addEventListener('click', pressed);
     const poll = window.setInterval(look, 2000);
     const marks = new MutationObserver(() => setOpen(document.documentElement.getAttribute(HERE_ATTR) === 'open'));
     marks.observe(document.documentElement, { attributes: true, attributeFilter: [HERE_ATTR] });
-    return () => { window.removeEventListener('hashchange', later); window.clearInterval(poll); marks.disconnect(); };
+    return () => { window.removeEventListener('hashchange', later); document.removeEventListener('click', pressed); window.clearInterval(poll); marks.disconnect(); };
   }, []);
 
   const there = rail && !quiet;

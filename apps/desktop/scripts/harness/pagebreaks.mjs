@@ -67,14 +67,17 @@ function lib() {
     const wide = ((8.5 - 2 * inch) * li * 8) + 'px';   // laid 8 times larger, heights read back divided: at 11 px a browser rounds each letter's width
     Object.assign(copy.style, { width: wide, minWidth: wide, maxWidth: wide, minHeight: '0px', height: 'auto', flex: 'none', padding: '0px', margin: '0px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Tinos, Times, serif', fontSize: (dress.points * pt * 8) + 'px', lineHeight: String(dress.lineSpacing * 1.15), fontKerning: 'none', fontVariantLigatures: 'none' });
     box.appendChild(copy); page.appendChild(box);
-    const rows = [...copy.children].filter((r) => r.classList.contains('wz-row')); let base = 0, seen = false, blank = false;
+    // PARKED with the same word (the copy of a long page holds chunks too): const rows = [...copy.children].filter(...)
+    const rows = [...copy.querySelectorAll('.wz-row')]; let base = 0, seen = false, blank = false;
     const us = []; let cur = null;   // the file's paragraphs: plain lines that follow one another are one, a list or heading line its own
     for (const r of rows) { const t = r.textContent.split(ZW).join(''); const u = L.rowUnit(r); u.h /= 8; u.base = base; base += r.textContent.length + 1; if (!t.trim()) { blank = true; cur = null; continue; }
       const own = /^\s*(#{1,6}\s|>|[-*+]\s|\d+[.)]\s)/.test(t); if (cur && !cur.own && !own) { cur.h += u.h; cur.n += u.n; for (const s of u.starts) cur.starts.push(u.base - cur.base + s); continue; }
       cur = { h: u.h, n: u.n, starts: [...u.starts], base: u.base, own }; if (blank && seen) cur.before = 12 * pt; us.push(cur); seen = true; blank = false; }
     for (const u of us) u.hang = (u.h / u.n) * (1 - 1 / Math.max(1, dress.lineSpacing));   // a page's last line needs only its letters to fit
     const H = (792 - 2 * 72 * inch) * pt; const breaks = L.walk(us, H); box.remove(); return { H, breaks, rows: rows.length }; };
-  L.cleanText = () => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const rows = [...ed.children].filter((r) => r.classList.contains('wz-row'));
+  // PARKED (Fable, Dec 23, 2:19 pm: "nobody else counts on a row being the editor's direct child"; a long page holds its rows in chunks):
+  // L.cleanText = () => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const rows = [...ed.children].filter((r) => r.classList.contains('wz-row'));
+  L.cleanText = () => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const rows = [...ed.querySelectorAll('.wz-row')];
     if (rows.length) return rows.map((r) => r.textContent).join(NL);
     let s = ''; const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (!(n.parentElement && n.parentElement.closest('.fo-struck'))) s += n.data; return s.split(ZW).join(''); };
   L.snips = (br) => { const t = L.cleanText(); return br.map((o) => t.slice(o, o + 24)); };
@@ -89,7 +92,8 @@ function lib() {
     const pairs = layer ? [...layer.querySelectorAll('.wz-pb-pair')].map((p) => ({ at: +p.getAttribute('data-at'), sides: [...p.querySelectorAll('.wz-pb-mark')].map((m) => { const [stem, arm] = [...m.querySelectorAll('i')].map((i) => i.getBoundingClientRect()); return { side: m.getAttribute('data-side'), stem: stem && { x: stem.left, y: stem.top, w: stem.width, h: stem.height }, arm: arm && { x: arm.left, y: arm.top, w: arm.width, h: arm.height } }; }) })) : [];
     // the break line of each pair: the line box top of its character on the live page
     const T = ed ? nodes(ed) : null; const text = ed ? L.cleanText() : '';
-    const lineTop = (o) => { if (!T) return null; const rows = [...ed.children].filter((r) => r.classList.contains('wz-row')); let q = null;
+    // PARKED with the same word: const rows = [...ed.children].filter(...)
+    const lineTop = (o) => { if (!T) return null; const rows = [...ed.querySelectorAll('.wz-row')]; let q = null;
       // the break line = the line box top of the page's first line: its row's top + (line index) x (row height / row lines), the walk's unit
       if (rows.length) { const k = text.slice(0, o).split(NL).length - 1; const row = rows[k]; const local = o - (text.slice(0, o).lastIndexOf(NL) + 1); const RT = nodes(row); q = rectAt(RT, local); if (!q) return null;
         const u = L.rowUnit(row); const rr = row.getBoundingClientRect(); const idx = u.starts.filter((st, i) => i > 0 && st <= local).length; return rr.top + idx * (rr.height / u.n); }
@@ -228,7 +232,7 @@ await withHarness(async (app) => {
     const prod = await app.evalJs(`window.__pbh.snips(${JSON.stringify(r.st.breaks)})`);
     const ref = await app.evalJs(`window.__pbh.snips(${JSON.stringify(live.breaks)})`);
     LIST[id] = r.st.breaks;
-    if (id === 'pbh-5k') NORMAL_GEO = await app.evalJs(`(() => { const r = document.querySelector('${ED} > .wz-row'); const ed = document.querySelector('${ED}'); return { lh: r ? getComputedStyle(r).lineHeight : null, w: ed.clientWidth }; })()`);
+    if (id === 'pbh-5k') NORMAL_GEO = await app.evalJs(`(() => { const r = document.querySelector('${ED} .wz-row'); const ed = document.querySelector('${ED}'); return { lh: r ? getComputedStyle(r).lineHeight : null, w: ed.clientWidth }; })()`);
     const j = judgeSnips(prod, ref);
     ok(`C1 ${words} words at 1366: the list = the check's own walk over the live rows (${r.st.breaks.length + 1} pages)`, j, j ? '' : JSON.stringify({ prod: prod.length, ref: ref.length, first: prod.findIndex((x, i) => x !== ref[i]) }));
     // mutants: one break dropped; and today's height rule (the window's sheet height)
@@ -435,7 +439,7 @@ await withHarness(async (app) => {
       const prod = await app.evalJs(`window.__pbh.snips(${JSON.stringify(r.st.breaks)})`);
       const ref = await app.evalJs(`window.__pbh.snips(${JSON.stringify(live.breaks)})`);
       // the dress must move the count wherever it moves the live page's lines (the row's own line height, or the column's width)
-      const lh = await app.evalJs(`(() => { const r = document.querySelector('${ED} > .wz-row'); const ed = document.querySelector('${ED}'); return { lh: r ? getComputedStyle(r).lineHeight : null, w: ed.clientWidth }; })()`);
+      const lh = await app.evalJs(`(() => { const r = document.querySelector('${ED} .wz-row'); const ed = document.querySelector('${ED}'); return { lh: r ? getComputedStyle(r).lineHeight : null, w: ed.clientWidth }; })()`);
       const moved = lh.lh !== NORMAL_GEO.lh || lh.w !== NORMAL_GEO.w;
       // SUCCESSOR (#143): with the smaller-laid type the narrow-margin page and the normal one both come to 8 pages, so the count alone no longer shows the dress moved them: the breaks must differ.
       // The original, verbatim:

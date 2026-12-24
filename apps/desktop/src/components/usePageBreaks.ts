@@ -15,7 +15,9 @@
 import { useEffect, type RefObject } from 'react';
 import { pageAt, wouldTurn, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
 import { LAID_KEPT, LetterPage, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
-import { PARA_GAP_PT, WORD_FACE, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
+import { PARA_GAP_PT, WORD_FACE, WORD_MARGIN_TWIPS, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
+import { LETTER_IN_BASE } from '../store/pageScale';
+import { mapShape } from '../store/figureOut';
 import { sameSetup, type PageSetup } from '../store/proseDoc';
 import { ensureFaceLoaded } from '../store/fontRoster';
 import { subscribePageDress } from '../store/pageDress';
@@ -31,25 +33,33 @@ const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
 
 // ---- what the file lays around one Section's lines ----
-interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number }
+interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number; /** her Map: one picture this tall */ picture?: number }
 const headingPitch = (level: number, face: string, setup: PageSetup): number => (headingPoints(level) * dressOf(setup, face, headingPoints(level)).lineHeight + PARA_GAP_PT) * PT_PX;
-/** Whether the file takes this Section at all: words, or a name of its own. */
-export const holds = (p: DocPart, text: string): boolean => text.trim() !== '' || p.name !== '';
+/** Whether the file takes this Section at all: words, or a name of its own, or her Map's picture. */
+export const holds = (p: DocPart, text: string): boolean => !!p.map || text.trim() !== '' || (!p.bare && p.name !== '');
+// her Map's picture as the file sets it (store/figureOut.ts, store/proseDocx.ts): across her words' width; turned, the whole page
+const pictureH = (setup: PageSetup, turned: boolean, H: number): number => {
+  const wide = 8.5 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;
+  return turned ? H : Math.min(H, wide * mapShape(wide) * LETTER_IN_BASE);
+};
 export function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {
   let any = { head: false, foot: false };
   parts.forEach((p, i) => { if (holds(p, texts[i]!)) { const s = standsAt(p.setup); any = { head: any.head || s.head, foot: any.foot || s.foot }; } });
-  let prev: PageSetup | null = null;
+  let prev: PageSetup | null = null, alone = false;   // alone: the picture before stands on a page of its own
   return parts.map((p, i) => {
-    const newPage = prev !== null && !sameSetup(prev, p.setup);
+    const turned = !!p.map?.turned;
+    const newPage = prev !== null && (alone || turned || !sameSetup(prev, p.setup));
     const flowGap = prev !== null && !newPage;
     let lead = 0;
     if (title !== null && prev === null) lead += headingPitch(1, WORD_FACE, p.setup);
-    if (p.name) lead += headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
-    if (holds(p, texts[i]!)) prev = p.setup;
-    return { H: pageBody(p.setup, any).body * PT_PX, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing) };
+    if (p.name && !p.bare) lead += headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
+    if (holds(p, texts[i]!)) { prev = p.setup; alone = turned; }
+    const H = pageBody(p.setup, any).body * PT_PX;
+    return { H, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : {}) };
   });
 }
 export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame, figs: readonly FigBlock[] = [], notes: SectionNotes | null = null): LineUnit[] {
+  if (f.picture) return [{ h: f.picture, n: 1, starts: [0], base: 0, hang: 0, ...(f.lead ? { lead: f.lead } : {}), ...(f.flowGap ? { before: PARA_GAP_PT * PT_PX } : {}) }];
   // the file needs only the letters of a page's last line to fit: what the spacing adds below it may hang into the margin
   // (a figure is one line, as tall as the file sets it: nothing of it hangs; a paragraph's gap stands above it, as after any paragraph, and none under it: store/pageFigures.ts)
   const fig = withFigures(withNotes(laid, notes), figs, f.H);
@@ -236,7 +246,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         const parts: RunPart[] = run.parts.map((p, i) => {
           const f = frames[i]!;
           const its = i === at ? laid : closed.get(i);
-          return { units: its ? framed(its, f, figs[i], notes[i]) : [], H: f.H, newPage: f.newPage, ...(notes[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
+          return { units: its ? framed(its, f, figs[i], notes[i]) : [], H: f.H, newPage: f.newPage, ...(f.picture ? { whole: true } : {}), ...(notes[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
         });
         // the endnotes follow the Doc's last words
         const last = parts.map((x) => x.units.length > 0).lastIndexOf(true);

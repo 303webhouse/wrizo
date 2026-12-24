@@ -13,6 +13,7 @@
 //   G7c on the dark page the page's edge is the pink itself
 //   G8  her own dark colour is moved to the nearest shade that holds 4.6:1, with the one line saying so; the first swatch gives the cyan back and saves nothing
 //   G9  a pick stays through a reload, and it is Flux's alone: Arbor holds none of it
+//   G10 what Search finds is lit in her picked glow, not the default cyan: on the dark page the glow itself, on a light page its deeper shade (Fable, Dec 24: the rule in the sheet is plain, so hers is written when it is lit)
 // THE REAL APP, signed out, 1366x768, a Draft page outside the Journal. Run: node scripts/harness/flux-glow.mjs   (from apps/desktop, dist-web built)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,7 +38,11 @@ for (const f of walk(SRC).filter((p) => /\.(css|ts|tsx)$/.test(p))) {
   const rel = path.relative(SRC, f).split(path.sep).join('/');
   if (SHOWS_FLUX.has(rel)) continue;
   strip(rel, fs.readFileSync(f, 'utf8')).split(/\r?\n/).forEach((line, i) => {
-    if (!CYAN.test(line)) return;
+    // SUCCESSOR (Fable, Dec 24). Two readers write the default beside the variable and are not strays: a reader with the default as its fallback, for a place where the room has no glow (the look strip's own Flux sample in
+    // another theme), and Search's one plain pair for the default glow (a ::highlight() rule may hold no var(): highlight-rules-unit H2; a picked glow's pair is written by searchLight.ts, G10). The old line, verbatim:
+    // if (!CYAN.test(line)) return;
+    if (rel === 'styles/23-reorg-top.css' && /^::highlight\(wz-search(-cur)?-glow\)\{/.test(line)) return;
+    if (!CYAN.test(line.replace(/var\(--flux-glow, ?#00c2ff\)/gi, ''))) return;
     if (rel === 'styles/04-flux.css' && /--flux-glow(-rgb)?:/.test(line)) return;
     stray.push(`${rel}:${i + 1}`);
   });
@@ -173,6 +178,28 @@ await withHarness(async (app) => {
   await sleep(1500);
   const g5 = await ev(PROBE);
   ok('G9 the pick stays through a reload', upper(g5.glow) === '#FF3E9E' && nearRgb(rgb(g5.pageEdge), PINK_EDGE), { glow: g5.glow, edge: g5.pageEdge });
+
+  // G10: Search's light on her page, with the pink still hers, on the dark page and the light
+  const lit = async (tone) => {
+    await openPanel(); await toneBtn(tone); await sleep(700); await ev("document.querySelector('.forward-only-editor').focus(); null");
+    if (await isOpen()) await press('.wz-reorg-rail [data-category="theme"]');
+    await ev("document.querySelector('[data-top-search]').click(); null");
+    await app.waitFor("!!document.querySelector('.reorg-search-field input')", { label: 'the search menu', timeout: 8000 });
+    await sleep(500);
+    await ev("document.querySelector('.reorg-search-field input').focus(); null");
+    await app.type('lamp');
+    await app.waitFor("!!(window.CSS && CSS.highlights && [...CSS.highlights.keys()].some((k) => /^wz-search/.test(k)))", { label: 'the found word lit', timeout: 8000 });
+    await sleep(500);
+    const got = await ev(`(() => { const names = [...CSS.highlights.keys()].filter((k) => /^wz-search/.test(k)); const row = document.querySelector('.forward-only-editor .wz-row') || document.querySelector('.forward-only-editor');
+      return { page: document.documentElement.getAttribute('data-page'), names, colours: names.map((n) => getComputedStyle(row, '::highlight(' + n + ')').backgroundColor), deep: getComputedStyle(document.documentElement).getPropertyValue('--flux-glow-deep').trim() }; })()`);
+    await app.key('Escape'); await sleep(500);
+    return got;
+  };
+  const dark = await lit('Dark'), light = await lit('Light');
+  const near = (c, want) => nearRgb(rgbOf(String(c).startsWith('color(') ? `rgb(${(String(c).match(/[\d.]+/g) || []).slice(0, 3).map((v) => Math.round(Number(v) * 255)).join()})` : c), want, 3);
+  const deepOf = (hex) => hexRgb(hex).map((v) => Math.round(v * 0.8));
+  ok('G10 a picked glow lights what Search finds: the pink on the dark page, its deeper shade on a light one, never the default cyan',
+    dark.page === 'dark' && dark.names.length > 0 && dark.colours.every((c) => near(c, [255, 62, 158])) && light.page === 'light' && light.names.length > 0 && light.colours.every((c) => near(c, deepOf(light.deep))), { dark, light });
 
   // the glow is Flux's: Arbor has none (with Flux's pink saved), and Arbor's own accent is not touched
   await visit('plateau');

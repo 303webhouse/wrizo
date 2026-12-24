@@ -6,7 +6,7 @@
 .wz-back-boardname{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .wz-back-openboard{ flex:none; height:22px; padding:0 8px; background:none; border:1px solid var(--ink-border-strong); color:var(--text-mid); font-family:var(--font-ui); font-size:11px; letter-spacing:.04em; text-transform:none; cursor:pointer; }
 .wz-back-openboard:hover, .wz-back-openboard:focus-visible{ color:var(--text-hi); border-color:var(--text-low); outline:none; }
-.wz-back-headx{ position:static; flex:none; }
+.wz-back-headx{ position:static; flex:none; transform:none; }   /* in the line with the others: the half-height lift of a pinned × (.wz-graft-x) put it out of the row's top (reorg-asset-colours L2) */
 .wz-back-asset-kind{ margin-left:auto; flex:none; font-family:var(--font-ui); font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-low); }
 
 .wz-back-plan{ display:flex; flex-direction:column; gap:8px; padding:16px 12px; }   /* was 16 14 (POLISH, Dec 13: the steps) */

@@ -8,7 +8,7 @@ import type { OutFigure } from './figureOut';
 // Her marks are read by the one reader of marks (store/markRuns.ts), the same one the page paints from, so what is not a mark on the page is not one here. Pure: no store, no React.
 
 /** A Section as a document takes it: `plain` for a screenplay, a board or a template that is not prose (its characters go as they are); `face` and `size` are the page's own, when she chose them. */
-export type DocxPart = PubPart & { plain?: boolean; face?: string; size?: number; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[] };
+export type DocxPart = PubPart & { plain?: boolean; face?: string; size?: number; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
 export type DocxAsset = PubAsset & { plain?: boolean; figures?: readonly OutFigure[] };
 
 // PAGE SETUP IN THE EXPORT (Nick, Dec 19, 12:54 pm: "the export must honour Page Setup"; Fable, 1:32 pm: literal). The five keys the panel writes, read as the panel shows them: her line spacing as it stands, a page number only when the switch is on.
@@ -65,6 +65,12 @@ export interface Block {
   depth?: number;
   /** a row of her Contents: how far under, the page its Section starts on where the file knows it, and whether it is the list's last */
   toc?: { id: string; level: number; page?: number; last?: boolean };
+  /** it begins a page (the World Pack's Boards) */
+  fresh?: boolean;
+  /** a name that never stands at a page's foot away from what it names: 'next' keeps it with the block after it, 'self' keeps its own lines together */
+  lead?: 'next' | 'self';
+  /** a heading's size in the PDF, in points, where it is not the text's own */
+  size?: number;
   /** the first block of this Section (the PDF reads its page) */
   section?: string;
   /** which setup group of the document it sits in (DocWithNotes.pages); absent: the first, and the only one when no Section differs from the one before */
@@ -73,7 +79,7 @@ export interface Block {
   /** a figure: one block of its own, its caption, column names, cells and note (Figures tip 7a) */
   figure?: LaidFigure;
 }
-export interface LaidFigure { above: Seg[][]; head: Seg[][]; rows: Seg[][][]; below: Seg[][]; right: boolean[]; /** its image: a picture, or a chart as drawn */ art?: LaidArt; /** a person with their portrait: the lines that stand beside the picture (`art`; none: its place, empty) */ beside?: Seg[][] }
+export interface LaidFigure { above: Seg[][]; head: Seg[][]; rows: Seg[][][]; below: Seg[][]; right: boolean[]; /** its image: a picture, or a chart as drawn */ art?: LaidArt; /** a person with their portrait: the lines that stand beside the picture (`art`; none: its place, empty) */ beside?: Seg[][]; /** her Map turned: it stands alone on its page, this big in inches */ sheet?: { w: number; h: number } }
 export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: number; alt: string }
 
 interface Face { font?: string; points?: number }
@@ -136,6 +142,7 @@ function laidFigure(f: OutFigure, face: Face, labels: ReadonlyMap<string, Cite>)
   const cells = (r: readonly string[]) => r.map((c) => inline(c, face, labels));
   const art: LaidArt | undefined = f.art ? { jpeg: f.art.jpeg, pw: f.art.w, ph: f.art.h, part: f.part, alt: f.alt } : undefined;
   if (f.kind === 'portrait') return { above: [], head: [], rows: [], below: [], right: [], ...(art ? { art } : {}), beside: (f.said ?? '').split('\n').map((l) => inline(l, face, labels)) };
+  if (f.kind === 'map') return { above: [], head: [], rows: [], below: art ? [] : [[seg(f.words.missing, face, { italic: true })]], right: [], ...(art ? { art } : {}), ...(f.sheet ? { sheet: f.sheet } : {}) };
   // a picture that could not be had is its caption and one line that says so; a chart that could not be drawn keeps its numbers as a table
   const gone: Seg[][] = f.kind === 'picture' && !art ? [[seg(f.words.missing, face, { italic: true })]] : [];
   return { above: said(f.above), head: art ? [] : cells(f.head), rows: art ? [] : f.rows.map(cells), below: [...gone, ...said(f.below)], right: f.right, ...(art ? { art } : {}) };
@@ -230,8 +237,9 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   if (chosen.length === 0) return null;
   const body: Block[] = [];
   const base = title === null ? 1 : 2;
-  const head = (name: string, level: number, font?: string): Block => ({ heading: Math.min(6, level), lines: [[seg(name, { font })]] });
-  if (title !== null) body.push(head(title, 1));
+  const head = (name: string, level: number, font?: string, size?: number): Block => ({ heading: Math.min(6, level), lines: [[seg(name, { font })]], ...(size ? { size } : {}) });
+  const big = chosen.reduce((m, p) => Math.max(m, p.headSize ?? 0), 0);
+  if (title !== null) body.push(head(title, 1, undefined, big ? big + 3 : undefined));
   if (plan && plan.rows.length > 0) {
     body.push(head(plan.label, base));
     for (const r of plan.rows) body.push({ list: true, ...(r.depth ? { depth: r.depth } : {}), lines: [[seg(`${r.number} ${r.title}`, {})]] });
@@ -258,13 +266,20 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       foot = n.foot.map((x) => noteBlock(x.k, x.note, face));
       ends.push(...n.end.map((x) => noteBlock(x.k, x.note, face)));
     }
-    const name = p.name.trim();
+    const name = p.bare ? '' : p.name.trim();
     if (words.length === 0 && !name && foot.length === 0) continue;
     const from = body.length, group = open(p);
-    if (name) body.push(head(name, base + Math.max(0, Math.min(2, p.level)), p.face));
+    if (p.lead) words.forEach((b, i) => {
+      // a Card's name opens its block in bold; a person with a portrait is one figure already
+      const opens = (x: Block) => (x.figure ? !!x.figure.beside : !!x.lines[0]?.length && x.lines[0].every((s) => s.bold));
+      if (b.figure || b.heading || !opens(b)) return;
+      const after = words[i + 1];
+      b.lead = after && !after.heading && !opens(after) ? 'next' : 'self';
+    });
+    if (name) body.push(head(name, base + Math.max(0, Math.min(2, p.level)), p.face, p.headSize));
     body.push(...words, ...foot);
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
-    if (body.length > from) body[from] = { ...body[from]!, section: p.id };
+    if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh ? { fresh: true } : {}) };
   }
   const tail = body.length;
   body.push(...ends);

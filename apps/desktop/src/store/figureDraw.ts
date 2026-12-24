@@ -3,7 +3,7 @@
 // over all of them, one line to a line of the block (the caption in the opening fence's line, the header in the header's, the divider in the rule's, a row in each row's, the closing fence's line the foot), so nothing below it moves when the figure is drawn.
 // EVERY CHARACTER STAYS (the 1:1 law the caret restore stands on): a row's own line is set down in `.md-mark-hidden` (font-size:0, as every hidden mark), inside a non-editable span, so innerText, copy, Find and the saved words are the lines as they were. The drawing is
 // spans with NO TEXT: the words are CSS content from data attributes (as the page seam's are, store/seams.ts), so they are in no saved text, copy, search, spelling or count.
-import { readFigures, type Figure } from './figures';
+import { colsOf, readFigures, type Figure } from './figures';
 
 /** A figure's block is never longer than this many lines (a longer run of lines is plain lines). */
 const BLOCK_MAX = 400;
@@ -67,14 +67,13 @@ function tableLines(f: Figure, n: number): string {
 }
 
 /** A chart's lines, drawn as bars one to a line until the chart drawer stands (FIX's tip 0): the label, a bar by its share of the largest, the number as she typed it. */
-function chartLines(f: Figure, n: number): string {
+function chartLines(f: Figure): string {
   const rows = (f.rows ?? []) as { label: string; value: number; text: string }[];
-  const top = rows.reduce((m, r) => Math.max(m, r.value), 0) || 1;
-  const out: string[] = [`<span class="md-fig-ln md-fig-cap" data-w="Figure" data-t="${esc(f.caption)}"></span>`];
-  if (n === rows.length + 3) out.push('<span class="md-fig-ln md-fig-facts"></span>');
-  for (const r of rows) out.push(`<span class="md-fig-ln md-fig-bar" style="--v:${Math.max(0, Math.min(1, r.value / top)).toFixed(4)}" data-t="${esc(r.label)}" data-v="${esc(r.text)}"><span class="md-fig-fill"></span></span>`);
-  out.push('<span class="md-fig-ln md-fig-foot"></span>');
-  return out.join('');
+  const cols = colsOf(f);
+  const attr = (k: string) => f.attrs.find(([x]) => x === k)?.[1] ?? '';
+  // the drawing is <wz-chart>'s (components/chartElement.ts, store/chartDraw.ts), in its own shadow: no word of it is in the page's text [Figures tip 4, FIX]
+  const spec = JSON.stringify({ kind: f.chart ?? 'bars', rows, name: cols?.[0] ?? '', number: cols?.[1] ?? '', colour: attr('colour') || null, note: attr('note') });
+  return `<span class="md-fig-ln md-fig-cap" data-w="Figure" data-t="${esc(f.caption)}"></span><wz-chart class="md-fig-chartbox" data-spec="${esc(spec)}"></wz-chart>`;
 }
 
 /** The markup of one row of a figure: `raw` is the line itself. A picture is its one row; a block's first row carries the drawing over its whole footprint and every other row is its line, set down and out of sight. */
@@ -89,8 +88,10 @@ export function figureRowHtml(fl: FigLine, raw: string): string {
     return `<span class="md-fig md-fig-picture" contenteditable="false" data-fig="picture" data-file="${esc(f.id ?? '')}" style="--fa:${ratio};--fw:${fitOf(f)}%;background-image:var(--figf-${esc(f.id ?? '')},none)">${hidden(raw)}</span>${under}`;
   }
   if (fl.k > 0) return `<span class="md-fig md-fig-body" contenteditable="false" data-fig="body">${hidden(raw)}</span>`;
-  const art = f.kind === 'table' ? tableLines(f, fl.n) : chartLines(f, fl.n);
-  return `<span class="md-fig md-fig-head md-fig-${f.kind}" contenteditable="false" data-fig="${f.kind}" data-lines="${fl.n}" style="--n:${fl.n};--fw:${fitOf(f)}%"><span class="md-fig-art" aria-hidden="true">${art}</span>${hidden(raw)}</span>`;
+  const art = f.kind === 'table' ? tableLines(f, fl.n) : chartLines(f);
+  // a chart of few rows still has room to be read: its head line holds the extra
+  const pad = f.kind === 'chart' ? Math.max(0, 11 - fl.n) : 0;
+  return `<span class="md-fig md-fig-head md-fig-${f.kind}" contenteditable="false" data-fig="${f.kind}" data-lines="${fl.n}" style="--n:${fl.n};--pad:${pad};--fw:${fitOf(f)}%"><span class="md-fig-art" aria-hidden="true">${art}</span>${hidden(raw)}</span>`;
 }
 
 /** BACKSPACE AND DELETE AT A FIGURE'S EDGE (Fable's brief, tip 1: "one closed block, to the caret, to Undo"). A figure leaves as ONE: Backspace at the start of the line right below it, Delete at the end of the line right above it, or either key with the figure's lines

@@ -49,6 +49,7 @@ import { WriteQuiet } from './WriteQuiet';
 import { LEAVE_JACK_EVENT } from '../flux3/jackIn';
 import { WorkshopSide } from '../reorg/split/WorkshopSide';
 import { BackBox } from '../reorg/BackBox';
+import { backPath } from '../reorg/world/worldTrip';
 import { closeSplit } from '../reorg/split/splitStore';
 import { Sliver, type SliverContent } from './Sliver';
 import { Tutor } from './Tutor';
@@ -1214,11 +1215,11 @@ export function ScriptEditor({ id }: { id: string }) {
             {fromBoard && reorgTop && (
               // A2: the square arrow box and its card (reorg/BackBox.tsx); a press does what the words did
               <BackBox words={openedByTemplate ? `‹ ${dt('templateOpenedNewBack')}` : fromBoardTitle ? `‹ Back to ${fromBoardTitle}` : '‹ Back to the board'}
-                name={fromBoardTitle || dt('backBoxBoard')} here={id} hereName={title} to={fromBoard} leave={() => { flushNow(); }} onBack={() => { flushNow(); navigate(`/page/${fromBoard}`); }}
+                name={fromBoardTitle || dt('backBoxBoard')} here={id} hereName={title} to={fromBoard} leave={() => { flushNow(); }} onBack={() => { flushNow(); navigate(backPath(fromBoard)); }}
                 ariaLabel={openedByTemplate && fromBoardTitle ? `Back to ${fromBoardTitle}` : undefined} />
             )}
             {fromBoard && !reorgTop && (
-              <button type="button" className="btn-quiet wz-back-to-board" aria-label={openedByTemplate && fromBoardTitle ? `Back to ${fromBoardTitle}` : undefined} onClick={() => { flushNow(); navigate(`/page/${fromBoard}`); }}>
+              <button type="button" className="btn-quiet wz-back-to-board" aria-label={openedByTemplate && fromBoardTitle ? `Back to ${fromBoardTitle}` : undefined} onClick={() => { flushNow(); navigate(backPath(fromBoard)); }}>
                 {openedByTemplate ? `‹ ${dt('templateOpenedNewBack')}` : fromBoardTitle ? `‹ Back to ${fromBoardTitle}` : '‹ Back to the board'}
               </button>
             )}

@@ -6,6 +6,8 @@
 //                  much further in and travels the same distance as the tab
 //   <prefix>-room  r13 (the Wrizors, Nov 1): the room between the rail and the page's left edge, which the Tools drawer may take
 // and sets data-wz2-drawer-edge, which tells Tutor.tsx to keep the open panel's geometry while it closes (it slides back from where it stood).
+// THE TWO STRIPS ARE WRITTEN ON THEIR OWN PANELS, not on <html>: a value on <html> restyles every element of her Page, and a strip comes and goes each time a menu's content grows or shrinks past its height (MOBILE-B,
+// Dec 23; as machina2/drawerEdge.ts). Only the sliding box inside the panel reads it (styles/arbor-v2.css).
 // ResizeObservers follow the panels and their sliding boxes; a cheap lookup (on a pointer press, on resize and every 400 ms, never on a
 // keystroke) follows the elements themselves when a surface mounts new ones, and re-reads the room (two rects).
 export function mountDrawerEdge(root: HTMLElement, prefix: string): void {
@@ -25,8 +27,8 @@ export function mountDrawerEdge(root: HTMLElement, prefix: string): void {
   };
   const write = () => {
     const [rp, lp] = els;
-    if (rp) { root.style.setProperty(`${prefix}-r`, `${Math.round(rp.offsetWidth)}px`); root.style.setProperty(`${prefix}-gr`, strip(rp)); }
-    if (lp) root.style.setProperty(`${prefix}-gl`, strip(lp));
+    if (rp) { root.style.setProperty(`${prefix}-r`, `${Math.round(rp.offsetWidth)}px`); rp.style.setProperty(`${prefix}-gr`, strip(rp)); }
+    if (lp) lp.style.setProperty(`${prefix}-gl`, strip(lp));
     // r19: on the zoomed page the Tutor drawer ends on its own anchor's right edge, not the opener's - where the open opener rides (-zx)
     const ga = document.querySelector<HTMLElement>('.desk-frame-tutor-anchor');
     if (rp && ga) root.style.setProperty(`${prefix}-zx`, `${Math.round(rp.getBoundingClientRect().right - ga.getBoundingClientRect().left)}px`);

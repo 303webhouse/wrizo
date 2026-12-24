@@ -64,7 +64,9 @@ const srcFiles = () => walk(SRC).filter((f) => !/deleteGate\.ts$/.test(f)).map((
 
 // THE CENSUS (Dec 22, 10:45 am): every ask and its word. Trash = it sends to the Trash and can be put back; Delete = gone for good; Remove = a link, graft or doc asset taken off (12:05 pm).
 const CENSUS = {
-  'pages/PageEditor.tsx': ['replace' /* her words in a References Section, replaced by the list that builds itself (Dec 23) */],
+  // SUCCESSOR (Fable, Dec 24): a Section from her World asks the same question before it builds itself again. The old line, verbatim:
+  // 'pages/PageEditor.tsx': ['replace' /* her words in a References Section, replaced by the list that builds itself (Dec 23) */],
+  'pages/PageEditor.tsx': ['replace' /* her words in a Characters or Timeline Section, replaced by the one that builds itself (TRUST, Dec 24) */, 'replace' /* her words in a References Section, likewise (Dec 23) */],
   'components/BoardEditor.tsx': ['trash' /* a card (menu Delete, Delete key) */, 'delete' /* one card out of the Trash */, 'delete' /* one Page out of the Trash */, 'delete' /* Empty Trash */, 'trash' /* Delete Board */],
   'components/cascade/PlanPanel.tsx': ['trash' /* a Board row */],
   'components/ConnectionsDrawerPanel.tsx': ['remove' /* remove a link or graft */, 'remove' /* remove a doc asset */],

@@ -1,0 +1,88 @@
+// HER PAGE AS THE PHONE READS IT (MOBILE-B; Fable, Dec 24, 12:55 am: "Nothing of the app's own code or marks may show as words, and nothing of hers may be missing without a line that says so"). The steps Publish
+// takes for one Section (reorg/publishing.ts readPublication), from the same small readers and without its file writers: a Sources Section's built list, cites as they print, notes under their numbers, tables,
+// charts and pictures as figures. Nothing is written.
+import type { Box } from '../types';
+import { liveBoxes } from '../store/boxTombstones';
+import { buildsItself, withBuilt } from '../store/builtSources';
+import { fieldsOfKind } from '../store/cardKinds';
+import { citesAreNotes, citesOut } from '../store/citePrinter';
+import { deskTerm, type DeskTermId } from '../store/deskLexicon';
+import { firstPlainLine } from '../store/entryText';
+import type { Guide } from '../store/figureCaptions';
+import { liftFigures, putFigures, type FigureCounters } from '../store/figureOut';
+import { readFigures } from '../store/figures';
+import { stripLine } from '../store/markRuns';
+import { exportPageFiles } from '../store/pageExport';
+import { isPictureField } from '../store/peoplePickers';
+import { getJournalEntry } from '../store/persistence';
+import { styleGuideOf } from '../reorg/docSettings';
+import { readNotes, writeMarkers } from '../reorg/footnotes';
+import { inlineHtml, markdownToHtml, plainToHtml } from '../reorg/publishingHtml';
+import { noteMarker, publicationText } from '../reorg/publishingText';
+
+const GUIDES: Record<string, Guide> = { mla: 'MLA', apa: 'APA', chicago: 'Chicago', ap: 'AP' };
+
+/** Figures are numbered through the whole piece: what the Sections before this one hold is counted first. */
+function countedBefore(before: readonly string[]): FigureCounters {
+  const counters: FigureCounters = { figure: 0, table: 0 };
+  for (const id of before) for (const f of readFigures(getJournalEntry(id)?.text ?? '')) counters[f.kind === 'table' ? 'table' : 'figure'] += 1;
+  return counters;
+}
+
+/** The Section's words as markup, every word escaped by the readers Publish uses; '' where there is nothing to read. `before`: the Sections ahead of it, in her order. */
+export function phonePage(id: string, before: readonly string[]): string {
+  const hers = getJournalEntry(id);
+  if (!hers) return '';
+  const builds = buildsItself(hers), e = builds ? withBuilt(hers) : hers;
+  if (!(e.text ?? '').trim()) return '';
+  if (e.pageType === 'script') return plainToHtml(e.text ?? '');
+  if (!builds && e.pageSettings?.template) return plainToHtml(exportPageFiles(e).txt);
+  const out = citesAreNotes(e.id) ? citesOut(e.text ?? '', e.id) : e.text ?? '';
+  const nb = readNotes(out);
+  const notes = nb ? nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: stripLine(n.text, { lists: true }), html: inlineHtml(n.text) })) : [];
+  const body = nb && nb.notes.length > 0 ? writeMarkers(nb.body, nb.notes.map((n) => n.label), noteMarker) : out;
+  const lifted = liftFigures(body, GUIDES[styleGuideOf(e.id) ?? ''] ?? 'None', countedBefore(before), { picture: deskTerm('figOutPicture'), missing: deskTerm('figOutMissing') });
+  const html = putFigures(markdownToHtml(exportPageFiles({ ...e, text: lifted.text }).src), lifted.figures, 'html', inlineHtml);
+  // a note's number is not a link here: the companion's addresses are its own, and a press on "#fn-1" would leave the Page
+  return publicationText(null, [{ id: e.id, name: '', level: 0, md: '', txt: '', html, notes }], 'html', null).content
+    .replace(/ <a href="#(?:fn|en)ref-[^"]*">\u21a9<\/a>/g, '').replace(/<a href="#(?:fn|en)-[^"]*">([^<]*)<\/a>/g, '$1');
+}
+
+/** What the Page holds that the phone does not draw: one line for each, so nothing of hers is missing without a word. */
+export function pageElsewhere(id: string): DeskTermId[] {
+  const e = getJournalEntry(id);
+  if (!e) return [];
+  const marks = (e.pageSettings?.marks ?? []).filter((m) => !m.gone) as { note?: string }[];
+  const comments = marks.some((m) => !!m.note), highlights = marks.some((m) => !m.note);
+  const out: DeskTermId[] = [];
+  if (comments || highlights) out.push(comments && highlights ? 'mobileMarksThere' : comments ? 'mobileCommentsThere' : 'mobileHighlightsThere');
+  if (e.strokes?.length && (e.text ?? '').trim()) out.push('mobileDrawingThere');   // a drawing alone is shown; with words, the words are
+  if ((e.pageSettings as { builds?: unknown } | undefined)?.builds) out.push('mobileSectionThere');   // a Section drawn from her Cards (a Map, a Timeline)
+  return out;
+}
+
+/** A Board's own: her land and her drawings. */
+export function boardElsewhere(boxes: readonly Box[]): DeskTermId[] {
+  const live = liveBoxes([...boxes]);
+  const out: DeskTermId[] = [];
+  if (live.some((b) => b.kind === 'board-meta' && !!b.land?.held)) out.push('mobileLandThere');
+  if (live.some((b) => b.kind === 'ink')) out.push('mobileDrawingThere');
+  return out;
+}
+
+export interface PhoneField { id: string; name: string; text: string; file?: string }
+
+/** A Card's filled boxes as words; a picture field (her Portrait) gives the picture's file. A field she removed says nothing, as on her screen. */
+export function cardFacts(boardBoxes: readonly Box[], card: Box, untitled: string): PhoneField[] {
+  if (!card.cardKind) return [];
+  return fieldsOfKind([...boardBoxes], card.cardKind).flatMap((f): PhoneField[] => {
+    const v = card.fields?.[f.id];
+    if (!v) return [];
+    if (typeof v === 'string') return v.trim() ? [{ id: f.id, name: f.name, text: v.trim() }] : [];
+    const at = getJournalEntry(v.e);
+    const to = v.b ? liveBoxes([...(at?.boxes ?? [])]).find((b) => b.id === v.b) : undefined;
+    if (!at || at.deletedAt || at.purgedAt || (v.b && !to)) return [];
+    if (isPictureField(f.id) && to?.file) return [{ id: f.id, name: f.name, text: '', file: to.file }];
+    return [{ id: f.id, name: f.name, text: firstPlainLine(to ? to.text ?? '' : at.text ?? '') || untitled }];
+  });
+}
