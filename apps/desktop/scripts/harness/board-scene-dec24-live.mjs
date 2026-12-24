@@ -129,12 +129,11 @@ await withHarness(async (app) => {
   await press('.wz-sliver [data-scene-board="s2"]', 700);
   await press('[data-bs-make]', 900);
   await press('[data-bs-open]', 1500);
-  const at = await ev("({ hash: location.hash, sheets: document.querySelectorAll('.board-canvas [data-box-id]').length, back: document.querySelector('[data-back-here], .board-back-chip, [data-return-chip]')?.textContent?.trim() ?? null })");
+  const at = await ev("({ hash: location.hash, sheets: document.querySelectorAll('.board-canvas [data-box-id]').length, back: document.querySelector('[data-back-box]')?.textContent?.trim() ?? null })");
   await shot('board-scene-storyboard-1366');
-  const chip = await ev("(() => { const b = [...document.querySelectorAll('button, a')].find((x) => /The Eighth Hull/.test(x.textContent || '') && x.getBoundingClientRect().width); if (!b) return null; b.setAttribute('data-bs-way', ''); return b.textContent.trim(); })()");
-  await press('[data-bs-way]', 1200);
+  await press('[data-back-box]', 1200);
   const home = await ev('location.hash');
-  ok('S6: Open Storyboard shows its frames, and one press brings her back to the script', at.hash.startsWith('#/page/') && at.hash !== '#/page/sc-1' && at.sheets >= 3 && !!chip && home === '#/page/sc-1', { at, chip, home });
+  ok('S6: Open Storyboard shows its frames, and one press of the back arrow brings her back to the script', at.hash.startsWith('#/page/') && at.hash !== '#/page/sc-1' && at.sheets >= 3 && /^Back to|‹/.test(at.back ?? '') && home === '#/page/sc-1', { at, home });
 
   ok('S7: the script is unchanged through all of it', (await scriptOf()) === before, {});
 }, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);
