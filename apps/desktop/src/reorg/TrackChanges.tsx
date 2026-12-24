@@ -14,6 +14,8 @@ import { lightGreen, unlightGreen } from './greenLight';
 import './trackChanges.css';
 
 const hold = (e: MouseEvent) => e.preventDefault();
+/** her day, where she is: nothing finer is kept */
+const today = (): string => { const d = new Date(), two = (n: number) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
 const editorNow = () => document.querySelector<HTMLElement>('.forward-only-editor');
 /** her words as they stand: the page's own, which a save may not have caught up with */
 const wordsNow = (id: string): string => { const el = editorNow(); return el ? editorPlainText(el) : getJournalEntry(id)?.text ?? ''; };
@@ -35,7 +37,7 @@ export function TrackSwitch({ entryId }: { entryId: string }) {
     if (on) { setSaid('off'); return; }
     if (wordsNow(entryId).length > TRACK_MAX) { setSaid('big'); return; }
     setSaid('');
-    settle(entryId, (ps, words) => turnOn(ps, words, new Date().toISOString()));
+    settle(entryId, (ps, words) => turnOn(ps, words, today()));
   };
   return (
     <div className="wz-sliver-section wz-track-switch" data-track-switch="">
@@ -47,7 +49,7 @@ export function TrackSwitch({ entryId }: { entryId: string }) {
       {said === 'off' && (
         <div className="wz-track-ask" data-track-ask="">
           <p>{t('trackOffAsk')}</p>
-          <button type="button" data-track-off="" onMouseDown={hold} onClick={() => { setSaid(''); settle(entryId, (ps) => turnOff(ps, new Date().toISOString())); }}>{t('trackTurnOff')}</button>
+          <button type="button" data-track-off="" onMouseDown={hold} onClick={() => { setSaid(''); settle(entryId, (ps) => turnOff(ps)); }}>{t('trackTurnOff')}</button>
           <button type="button" data-track-keep="" onMouseDown={hold} onClick={() => setSaid('')}>{t('trackKeep')}</button>
         </div>
       )}
@@ -80,7 +82,7 @@ export function TrackList({ entryId, open }: { entryId: string; open: boolean })
 
   /** the change as it is this moment: she may have typed since the list was drawn */
   const current = (c: Change) => { const kept = trackOf(entryId)?.words, now = wordsNow(entryId); const found = kept === undefined ? undefined : changesOf(kept, now).find((x) => same(x, c)); return found ? { kept: kept!, now, c: found } : null; };
-  const keep = (words: string) => settle(entryId, (ps) => turnOn(ps, words, new Date().toISOString()));
+  const keep = (words: string) => settle(entryId, (ps) => turnOn(ps, words, today()));
   const take = (c: Change) => { const at = current(c); if (at) keep(accept(at.kept, at.now, at.c)); setPause((n) => n + 1); };
   const back = (c: Change) => {
     const at = current(c);
@@ -114,7 +116,7 @@ export function TrackList({ entryId, open }: { entryId: string; open: boolean })
     <div className="wz-marks wz-track" data-track="" data-drawn="">
       <div className="wz-marks-head">
         <span className="wz-marks-title">{t('trackChanges')}</span>
-        <span className="wz-track-since" data-track-since="">{t('trackSince').replace('{d}', dayInWords(track.at.slice(0, 10)))}</span>
+        <span className="wz-track-since" data-track-since="">{t('trackSince').replace('{d}', dayInWords(track.at))}</span>
       </div>
       {changes.length === 0 && <p className="wz-marks-note" data-track-none="">{t('trackNone')}</p>}
       {group('trackTakenOut', changes.filter((c) => c.kind !== 'added'))}

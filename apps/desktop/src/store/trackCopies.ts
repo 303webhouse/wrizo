@@ -11,6 +11,6 @@ export function trackedCopies(): TrackedCopy[] {
     const t = readTrack(e.pageSettings);
     if (!t) return [];
     const name = e.pageSettings?.name?.trim() || t.words.split('\n').map((l) => stripLine(l).trim()).find(Boolean)?.slice(0, 60) || 'A Page';
-    return [{ name, day: t.at.slice(0, 10), words: t.words }];
+    return [{ name, day: t.at, words: t.words }];
   });
 }

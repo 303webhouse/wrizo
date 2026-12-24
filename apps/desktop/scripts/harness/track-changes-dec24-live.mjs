@@ -44,7 +44,7 @@ try {
     ok('L1 the switch stands in the Text tab, off, and there is no list', J(off) === J([true, 'false', false]), off);
     await click('[data-track-switch] button', 900);
     const kept = (await row()).pageSettings?.track;
-    ok('L2 turned on, her words are kept beside the Page with today, and the words are untouched', kept?.words === PAGE && typeof kept?.at === 'string' && (await row()).text === PAGE, kept);
+    ok('L2 turned on, her words are kept beside the Page with today, and the words are untouched', kept?.words === PAGE && /^\d{4}-\d{2}-\d{2}$/.test(kept?.at ?? '') && (await row()).text === PAGE, kept);
     await select('No boat came.', true); await app.typeKeys(' Not one.'); await sleep(600);
     await select('waited'); await app.typeKeys('stood'); await sleep(600);
     await back();

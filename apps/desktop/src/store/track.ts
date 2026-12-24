@@ -1,10 +1,11 @@
 // TRACK CHANGES: THE KEPT COPY, AND THE COMPARING (TRUST; Nick's yes, Dec 24, 1:54 pm: "a copy of that Page's words as they stood when she turned it on or last pressed Accept, and that day's date"; the plan:
 // reports/TRUST-track-changes-plan-dec24.md). Her words stay her words. A copy is kept beside them (pageSettings.track), and what changed is worked out by comparing the two, so nothing watches her keys and
 // no record can go wrong: undo, paste, dictation, Rename Everywhere and her other device all show by themselves. Pure: no store, no screen, the time handed in.
-//   OFF keeps the press and no words ({ at }), so that an older copy on another device cannot bring the words back. THE NEWER PRESS WINS between two devices.
+//   THE DAY ALONE is kept with it, never a time and no counter (Fable, Dec 24, 2:40 pm: Nick's yes says "that day's date"). Between two devices the copy of the Page's record that wins keeps its own, whole.
+//   OFF leaves an empty mark ({}), so that a copy which still holds the words cannot put them back onto the winner.
 //   A SPLIT cuts the copy where the words are cut; a JOIN joins it. A SAVED DEFAULT carries none. It goes to no AI, no reader, no export and no count.
 
-export interface Track { /** the press that wrote it: the day is shown; the newer press wins */ at: string; /** her words as they stood; absent: she turned it off */ words?: string }
+export interface Track { /** the day she turned it on or last accepted, YYYY-MM-DD */ at?: string; /** her words as they stood; absent: she turned it off */ words?: string }
 /** One change. `text`: what was taken out (or, added, what came in); `now`: what stands there instead. `from`/`to`: in her words; `keptFrom`/`keptTo`: in the kept copy. */
 export interface Change { kind: 'added' | 'removed' | 'changed'; text: string; now?: string; from: number; to: number; keptFrom: number; keptTo: number }
 
@@ -14,24 +15,23 @@ export const TRACK_MAX = 600000;
 type Settings = Record<string, unknown>;
 const stored = (ps: unknown): Track | null => {
   const t = ps && typeof ps === 'object' ? (ps as Settings).track : undefined;
-  return t && typeof t === 'object' && typeof (t as Track).at === 'string' ? (t as Track) : null;
+  return t && typeof t === 'object' ? (t as Track) : null;
 };
 /** The copy, where Track Changes is on. */
-export const readTrack = (ps: unknown): { at: string; words: string } | null => { const t = stored(ps); return t && typeof t.words === 'string' ? { at: t.at, words: t.words } : null; };
-export const turnOn = <S extends object>(ps: S, words: string, at: string): S & { track: Track } => ({ ...ps, track: { at, words } });
-export const turnOff = <S extends object>(ps: S, at: string): S & { track: Track } => ({ ...ps, track: { at } });
+export const readTrack = (ps: unknown): { at: string; words: string } | null => { const t = stored(ps); return t && typeof t.words === 'string' && typeof t.at === 'string' ? { at: t.at, words: t.words } : null; };
+export const turnOn = <S extends object>(ps: S, words: string, day: string): S & { track: Track } => ({ ...ps, track: { at: day, words } });
+export const turnOff = <S extends object>(ps: S): S & { track: Track } => ({ ...ps, track: {} });
 export function withoutTrack<S extends object>(ps: S): S {
   if (!('track' in ps)) return ps;
   const { track, ...rest } = ps as S & { track?: unknown }; void track;
   return rest as unknown as S;
 }
 
-/** What a winning copy of a Page takes from the other: the newer press. Null: nothing to take. */
+/** What a winning copy of a Page takes from the other: only a copy it never heard of, so that turning it on is not lost to her typing on another device. What it holds itself, on or off, stands. Null: nothing. */
 export function carryTrack<S extends object>(winner: { pageSettings?: S | null; purgedAt?: string | null }, other: { pageSettings?: S | null }): S | null {
-  if (winner.purgedAt) return null;
-  const mine = stored(winner.pageSettings), theirs = stored(other.pageSettings);
-  if (!theirs || (mine && mine.at >= theirs.at)) return null;
-  return { ...((winner.pageSettings ?? other.pageSettings) as S), track: theirs };
+  if (winner.purgedAt || stored(winner.pageSettings)) return null;
+  const theirs = stored(other.pageSettings);
+  return theirs ? { ...((winner.pageSettings ?? other.pageSettings) as S), track: theirs } : null;
 }
 
 // ---- the comparing --------------------------------------------------------------------------------------------------------------
