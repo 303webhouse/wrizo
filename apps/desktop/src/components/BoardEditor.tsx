@@ -1,7 +1,7 @@
 import { FluxBoardFrame, FluxCardCoord } from './FluxReadouts';
 import { takeCard } from '../reorg/cardJump';
 import { ThemeIcon } from './ThemeIcon';
-import { liveBoxes } from '../store/boxTombstones';
+import { liveBoxes, tombstone } from '../store/boxTombstones';
 import { withCardText } from '../store/textMarks';
 import { tickedLine, toggleTick, untick } from '../store/tickLines';
 import { keepPlace, takePlace } from './board/tagDoor';
@@ -164,6 +164,7 @@ import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
 
 const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
+const MapRuler = lazy(() => import('../studio/map/Ruler'));   // and its ruler, only on a Map
 
 // J4 — the Board: a canvas of positioned boxes (I2/I3 realized). Boxes only
 // ever arrive via a port (J4 Slice 2) or, AB4 S2/S5, a pin (a membership
@@ -1690,6 +1691,15 @@ export function BoardEditor({ id }: { id: string }) {
       {FLUX3 && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
       <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
+      {(namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><MapRuler key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx}
+        zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} night={!!darkSheetInk(canvasRef.current)} words={{ ruler: t('mapRuler'), none: t('mapNoScale'), ask: t('mapScaleAsk'), set: t('mapScaleSet') }} newId={generateId}
+        onSet={(stroke, card) => {   // her line and its label, one Undo: the label goes to the Trash and the line is taken up
+          const had = boardStrokes;
+          lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: (now, at) => { persistBoardStrokes(had); return now.map((b) => (b.id === card.id ? tombstone(b, at) : b)); } };
+          setCanUndo(true);
+          persistBoardStrokes([...had, stroke]);
+          setBoxes((prev) => [...prev, { ...card, z: prev.reduce((m, b) => Math.max(m, b.z), 0) + 1 }]);
+        }} /></Suspense>}
       {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
       {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>

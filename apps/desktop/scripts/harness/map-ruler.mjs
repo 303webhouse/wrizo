@@ -1,0 +1,97 @@
+// THE MAP'S RULER ON A MAP BOARD (TUTOR-B; the World room's brief, tip 4, drawings 04a and 04b). The real app, a real pointer.
+//   R1  a Map Board has the ruler's button; a plain Board with no land has none
+//   R2  with no scale her first drag asks what the line stands for; Set makes an ordinary line in her ink and an ordinary Card that says it with #scale
+//   R3  the next drag says how many of hers it is
+//   R4  one Undo takes the label to the Trash and the line away
+//   R5  pressed again, the ruler is put away: a drag moves a Card as before; Esc puts it away too
+// RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-ruler. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-ruler.mjs
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+
+const OUT = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'map-ruler');
+fs.mkdirSync(OUT, { recursive: true });
+const J = (v) => JSON.stringify(v);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
+const BUTTON = '[data-board-ruler] button';
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  const until = (cond, label, timeout = 15000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
+  const shot = async (name) => fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
+  const rect = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, t: r.top, w: r.width, h: r.height } : null; })()`);
+  const press = async (sel) => { const r = await rect(sel); if (!r) return false; const x = Math.round(r.l + r.w / 2), y = Math.round(r.t + r.h / 2); await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); await sleep(400); return true; };
+  // across and down both a share of the sheet's width
+  const drag = async (a, b) => { const r = await rect('.board-canvas'); const p = (q) => [Math.round(r.l + q[0] * r.w), Math.round(r.t + q[1] * r.w)]; const [x0, y0] = p(a), [x1, y1] = p(b);
+    await app.mouseMove(x0, y0); await app.mouseDown(x0, y0); for (let i = 1; i <= 6; i += 1) await app.mouseMove(Math.round(x0 + ((x1 - x0) * i) / 6), Math.round(y0 + ((y1 - y0) * i) / 6)); await app.mouseUp(x1, y1); await sleep(600); };
+  const esc = async () => { for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(400); };
+  const state = () => ev(`(() => { window.wrizoFlushNow?.(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'mr-b'); const cards = (e?.boxes ?? []).filter((b) => b.kind === 'text' && /#scale/.test(b.text || ''));
+    const c = document.querySelector('.board-box[data-box-id="mr-card"]');
+    return { button: !!document.querySelector(${J(BUTTON)}), pressed: document.querySelector(${J(BUTTON)})?.getAttribute('aria-pressed') ?? null, sheet: !!document.querySelector('[data-ruler-sheet]'), ask: document.querySelector('[data-ruler-ask]')?.textContent ?? null, says: document.querySelector('[data-ruler-says]')?.textContent ?? null,
+      strokes: (e?.strokes ?? []).length, labels: cards.filter((b) => !b.deletedAt).map((b) => b.text), trashed: cards.filter((b) => b.deletedAt).length, card: c ? Math.round(c.getBoundingClientRect().left) : null }; })()`);
+
+  const board = async (kind) => {
+    await app.emulateDpr(1, 1366, 768);
+    await ev("location.hash = '#/'; null"); await sleep(300);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page: 'dark', fade: 'on' }))}); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1#/'); null`);
+    await ev('window.__was = 1; null');
+    await app.reload();
+    await until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateProject === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);
+    await ev(`(() => { const W = window, at = '2026-04-01T00:00:00.000Z'; const p = W.wrizoCreateProject('Salt Road');
+      W.wrizoCreateJournalPage({ id: 'mr-b', text: 'The Salt Road', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', createdAt: at, boxes: [
+        { id: 'mr-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, ${kind ? `boardKind: ${J(kind)}, ` : ''}updatedAt: at },
+        { id: 'mr-card', kind: 'text', text: 'Varn', x: 0.6, y: 0.1, w: 0.14, h: 0.05, z: 1 },
+      ] });
+      W.wrizoFlushNow(); return null; })()`);
+    await ev("location.hash = '#/page/mr-b'; null");
+    await until("!!document.querySelector('.board-box[data-box-id=\"mr-card\"]') && !document.querySelector('.wz-splash')", 'the Board');
+    await sleep(1500);
+  };
+
+  await board(null);
+  const plain = await state();
+  await board('map');
+  await until(`!!document.querySelector(${J(BUTTON)})`, 'the ruler', 8000);
+  const map = await state();
+  ok('R1 a Map Board has the button, a plain Board none', !plain.button && map.button && map.pressed === 'false' && !map.sheet, { plain: plain.button, map });
+
+  await press(BUTTON);
+  await drag([0.45, 0.3], [0.55, 0.3]);
+  const asked = await state();
+  await shot('no-scale-yet-1366');
+  await app.cdp('Input.insertText', { text: 'one day’s ride' });
+  await sleep(200);
+  await press('[data-ruler-ask] button');
+  await sleep(900);
+  const made = await state();
+  ok('R2 her first drag asks, and Set makes her line and its #scale label', /What does this line stand for\?/.test(asked.ask || '') && asked.strokes === 0 && made.strokes === 1 && made.labels.length === 1 && made.labels[0] === 'one day’s ride #scale' && made.ask === null, { ask: asked.ask, made });
+
+  await drag([0.3, 0.4], [0.57, 0.4]);
+  const second = await state();
+  await shot('measured-1366');
+  ok('R3 the next drag says how many of hers it is', second.says === '2.7 × one day’s ride' && second.ask === null && second.strokes === 1, { says: second.says });
+
+  const undid = await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo' && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()`);
+  await sleep(1200);
+  const undone = await state();
+  ok('R4 one Undo takes the label to the Trash and the line away', undid && undone.labels.length === 0 && undone.trashed === 1 && undone.strokes === 0, { undid, undone });
+
+  await esc(); await esc();
+  const escaped = await state();
+  await press(BUTTON);
+  await press(BUTTON);
+  const off = await state();
+  const card = await rect('.board-box[data-box-id="mr-card"]');
+  await drag([0.67, 0.112], [0.77, 0.2]);
+  const moved = await state();
+  ok('R5 pressed again the ruler is away and a drag moves her Card; Esc puts it away too', !escaped.sheet && escaped.pressed === 'false' && !off.sheet && moved.card !== null && card && Math.abs(moved.card - card.l) > 20, { escaped: [escaped.sheet, escaped.pressed], off: off.sheet, from: card?.l, to: moved.card });
+});
+
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
+const fails = checks.filter((c) => !c.pass).length;
+console.log(fails || !checks.length ? `\nMAP-RULER VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nMAP-RULER VERIFY: PASS (${checks.length} checks)`);
+process.exit(fails || !checks.length ? 1 : 0);

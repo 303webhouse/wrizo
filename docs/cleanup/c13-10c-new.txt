@@ -2924,3 +2924,8 @@ scriptPlanMeetMade=A new Structure made from {preset}.
 scriptPlanMeetReplaced=Structure replaced with {preset}.
 eventKind=Event
 eventFieldWhen=When
+# THE MAP'S RULER (TUTOR-B, Dec 23): its button and the question a map with no scale asks (studio/map/Ruler.tsx).
+mapRuler=Ruler
+mapNoScale=No scale on this map yet.
+mapScaleAsk=What does this line stand for?
+mapScaleSet=Set
