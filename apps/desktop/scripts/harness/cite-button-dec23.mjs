@@ -23,6 +23,8 @@ try {
   await withHarness(async (app) => {
     const js = (e) => app.evalJs(e);
     const textOf = async (id) => { await js('window.wrizoFlushNow && window.wrizoFlushNow(); null'); return js(`((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(id)}) || {}).text ?? null)`); };
+    // a save follows her act by a moment: wait for the words the check names, then say what is there
+    const until = async (want) => { for (let i = 0; i < 24; i += 1) { if ((await textOf('cb')) === want) break; await sleep(250); } return textOf('cb'); };
     const press = async (sel) => {
       const at = await js(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
       if (!at) return false;
@@ -59,18 +61,19 @@ try {
     const before = await js(PAGE), at = ONE.indexOf('. The working');
     await caretTo(ONE.indexOf('. The working'));
     await press('[data-source-card="c-ferro"] [data-cite-do]');
-    const want = ONE.slice(0, at) + ' [@c-ferro]' + ONE.slice(at), got = await textOf('cb');
+    const want = ONE.slice(0, at) + ' [@c-ferro]' + ONE.slice(at), got = await until(want);
     const drawn = await js(`[...${LIVE}.querySelectorAll('.md-cite-t')].map((t) => t.dataset.t)`);
     ok('C3 Cite puts the cite where her caret is, drawn as APA prints it, the code kept in her words', got === want && J(drawn) === J(['(Alder, 2019)', '(Ferro, 2014)']), { got, drawn });
     const after = await js(LIST);
     ok('C4 the source moves to Cited, once', !!after && after.cited.some((r) => r[0] === 'c-ferro' && r[2] === '1×') && !after.not.some((r) => r[0] === 'c-ferro'), after);
     await js(`(() => { const ed = ${LIVE}; ed.focus(); return null; })()`); await app.keyCombo('z'); await sleep(700);
-    ok('C5 one Undo takes it out', (await textOf('cb')) === ONE, await textOf('cb'));
+    const undone = await until(ONE);
+    ok('C5 one Undo takes it out', undone === ONE, undone);
     ok('C6 the page has not moved', (await js(PAGE)) === before, [before, await js(PAGE)]);
     await press('[data-source-card="c-moss"] [data-cite-open]');
-    const dock = await js("(() => { const d = document.querySelector('.wz-link-dock'); return { here: location.hash, dock: !!d, words: !!d && d.textContent.includes('Small Boats in Winter') }; })()");
+    const dock = await js("(() => { const d = document.querySelector('.wz-link-dock'); const p = document.querySelector('.wz-tutor-panel'), s = document.querySelector('.desk-frame-stage'), m = document.querySelector('.desk-frame-stage--prose .mode-page') || document.querySelector('.mode-pagecol'); return { here: location.hash, dock: !!d, words: !!d && d.textContent.includes('Small Boats in Winter'), kept: localStorage.getItem('wrizo-link-dock'), docked: p && p.dataset.docked, room: s && m ? Math.round(s.getBoundingClientRect().right - m.getBoundingClientRect().right) : null }; })()");
     ok('C7 the open icon opens the Card beside her Page, and she has not left it', dock.here === '#/page/cb' && dock.dock && dock.words, dock);
-    await open('cb', 'journaling');
+    await open('cb', 'journal');
     await press('[data-source-card="c-moss"] [data-cite-do]');
     const off = await js("(() => { const b = document.querySelector('[data-source-card=\"c-moss\"] [data-cite-do]'); return b ? b.getAttribute('aria-disabled') : null; })()");
     ok('C8 in Free Write the button is off and nothing is written', off === 'true' && (await textOf('cb')) === ONE, [off, await textOf('cb')]);

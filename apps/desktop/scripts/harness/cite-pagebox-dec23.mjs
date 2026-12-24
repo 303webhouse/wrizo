@@ -12,14 +12,16 @@ const ONE = 'The working calendar runs from the first landing. Nobody writes it 
 const AT = ONE.indexOf('. Nobody');
 const LIVE = "[...document.querySelectorAll('.forward-only-editor')].find((e) => !e.closest('.wz-letter-measure'))";
 const PAGE = "(() => { const p = document.querySelector('.mode-pagecol'); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join(); })()";
-const BOX = "(() => { const b = document.querySelector('[data-cite-box]'); if (!b) return null; const r = b.getBoundingClientRect(), c = document.querySelector('.forward-only-editor .md-cite'); const cr = c ? c.getBoundingClientRect() : null; const i = b.querySelector('[data-cite-page]'); return { page: i ? i.value : null, held: document.activeElement === i, words: [...b.querySelectorAll('[data-cite-name]')].map((x) => [x.textContent, x.getAttribute('aria-pressed')]), near: !!cr && r.top >= cr.bottom - 2 && r.top <= cr.bottom + 40, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; })()";
+const BOX = "(() => { const b = document.querySelector('[data-cite-box]'); if (!b) return null; const r = b.getBoundingClientRect(), c = [...document.querySelectorAll('.forward-only-editor .md-cite')].find((x) => !x.closest('.wz-letter-measure')); const cr = c ? c.getBoundingClientRect() : null; const i = b.querySelector('[data-cite-page]'); return { page: i ? i.value : null, held: document.activeElement === i, words: [...b.querySelectorAll('[data-cite-name]')].map((x) => [x.textContent, x.getAttribute('aria-pressed')]), near: !!cr && r.top >= cr.bottom - 2 && r.top <= cr.bottom + 40, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight }; })()";
 try {
   await withHarness(async (app) => {
     const js = (e) => app.evalJs(e);
     const textOf = async () => { await js('window.wrizoFlushNow && window.wrizoFlushNow(); null'); return js("((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'pb') || {}).text ?? null)"); };
     const shows = () => js(`[...${LIVE}.querySelectorAll('.md-cite-t')].map((t) => t.dataset.t)`);
+    // a save follows her act by a moment: wait for the words the check names, then say what is there
+    const until = async (want) => { for (let i = 0; i < 24; i += 1) { if ((await textOf()) === want) break; await sleep(250); } return textOf(); };
     const press = async (sel) => {
-      const at = await js(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return null; const r = b.getClientRects()[0] || b.getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 12), r.top + r.height / 2]; })()`);
+      const at = await js(`(() => { const b = [...document.querySelectorAll(${J(sel)})].find((x) => !x.closest('.wz-letter-measure')); if (!b) return null; const r = b.getClientRects()[0] || b.getBoundingClientRect(); return [r.left + Math.min(r.width / 2, 12), r.top + r.height / 2]; })()`);
       if (!at) return false;
       await app.mouseMove(at[0], at[1]); await sleep(150); await app.mouseDown(at[0], at[1]); await app.mouseUp(at[0], at[1]); await sleep(900);
       return true;
@@ -48,21 +50,21 @@ try {
     ok('B1 Cite asks for the page: a box under the cite, the Page field ready, In Brackets chosen', !!asked && asked.page === '' && asked.held && asked.near && asked.inside && J(asked.words) === J([['In Brackets', 'true'], ['In the Sentence', 'false']]), asked);
     await type('88'); await app.key('Enter'); await sleep(700);
     const made = ONE.slice(0, AT) + ' [@c-moss|p. 88]' + ONE.slice(AT);
-    ok('B2 her page number is kept in the cite and drawn', (await textOf()) === made && J(await shows()) === J(['(Moss, 2016, p. 88)']) && !(await js(BOX)), [await textOf(), await shows()]);
+    ok('B2 her page number is kept in the cite and drawn', (await until(made)) === made && J(await shows()) === J(['(Moss, 2016, p. 88)']) && !(await js(BOX)), [await textOf(), await shows()]);
     await type(' x'); await sleep(500);
     const typed = ONE.slice(0, AT) + ' [@c-moss|p. 88] x' + ONE.slice(AT);
-    ok('B3 Enter leaves her caret right after the cite', (await textOf()) === typed, await textOf());
+    ok('B3 Enter leaves her caret right after the cite', (await until(typed)) === typed, await textOf());
     await press('.forward-only-editor .md-cite-t');
     const again = await js(BOX), dock = await js("!!document.querySelector('.wz-link-dock')");
     ok('B4 a press on a cite opens its Card, and the box with its page in it, without taking her keys', dock && !!again && again.page === '88' && !again.held, { dock, again });
     await press('[data-cite-box] [data-cite-name="sentence"]');
     const named = typed.replace('[@c-moss|p. 88]', '[@c-moss|p. 88|sentence]');
-    ok('B5 In the Sentence keeps her name there', (await textOf()) === named && J(await shows()) === J(['Moss (2016, p. 88)']), [await textOf(), await shows()]);
+    ok('B5 In the Sentence keeps her name there', (await until(named)) === named && J(await shows()) === J(['Moss (2016, p. 88)']), [await textOf(), await shows()]);
     await press('[data-cite-box] [data-cite-page]'); await app.keyCombo('a'); await type('88-90'); await app.key('Enter'); await sleep(700);
     const ranged = named.replace('|p. 88|', '|pp. 88-90|');
-    ok('B6 a range of pages is kept as pp.', (await textOf()) === ranged, await textOf());
+    ok('B6 a range of pages is kept as pp.', (await until(ranged)) === ranged, await textOf());
     await js(`(() => { const ed = ${LIVE}; ed.focus(); return null; })()`); await app.keyCombo('z'); await sleep(700);
-    ok('B7 one Undo puts the page number back as it was', (await textOf()) === named, await textOf());
+    ok('B7 one Undo puts the page number back as it was', (await until(named)) === named, await textOf());
     await press('.forward-only-editor .md-cite-t'); await press('[data-cite-box] [data-cite-page]'); await type('7'); await app.key('Escape'); await sleep(500);
     ok('B8 Escape closes the box and changes nothing', !(await js(BOX)) && (await textOf()) === named, await textOf());
     ok('B9 the box opens over the page and moves nothing', withBox === before, [before, withBox]);
