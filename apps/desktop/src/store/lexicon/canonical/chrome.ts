@@ -1031,7 +1031,7 @@ export const CANONICAL_CHROME = {
   boardKindBlank: "Blank",
   boardKindPlanLine: "Rows and Cards in order. Its Cards list in a Plan.",
   boardKindWorldLine: "Decks for people, places, cultures, history.",
-  boardKindMapLine: "A drawing surface for maps. Pins come later.",
+  boardKindMapLine: "Randomize a land or draw your own. Places stand on it.",
   boardKindStoryboardLine: "Frames in a row with notes under each.",
   boardKindSourcesLine: "Imports, links and quotes, sorted.",
   boardKindBlankLine: "An open Board. Make it anything.",
