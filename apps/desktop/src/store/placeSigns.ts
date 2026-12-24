@@ -1,11 +1,12 @@
 // A PLACE ON THE LAND IS A SIGN AND A NAME (PRESETS-B; terrain-build-brief-dec23.md, part F: "This is what makes it a map"). Pure and light: which Cards stand as signs, what each sign is, and its shapes in Machina
 // (the Wrizors' signs.py, seen from straight above; the other looks bring their own). Nothing is moved and nothing new is saved: the sign's middle is the Card's own x, y. The land itself is read only by the drawing
-// (components/board/placeLabel.ts), so nothing of its arithmetic is loaded here.
+// (the bytes of its heights, for the coast), so nothing of its arithmetic is loaded here. Which names stand and on which side is MOBILE-B's plan (studio/map/zoomPlan.ts).
 import { kindsOn } from './cardKinds';
 import { landRecord } from './boardLand';
 import { liveBoxes } from './boxTombstones';
 import { plainLines } from './entryText';
 import { tagsIn } from './cardTags';
+import { zoomPlan, STEPS, type ZoomName } from '../studio/map/zoomPlan';
 import type { Box } from '../types';
 
 /** the sheet is 1.6 wide for 1 high: in a Board's units (of its width) it ends here */
@@ -61,3 +62,49 @@ export function signShapes(kind: SignKind): SignShape[] {
 }
 /** half the sign's own width on a 2560 screen: what its press covers and its name stands clear of */
 export const signHalf = (kind: SignKind): number => (kind === 'city' ? 19.5 : kind === 'town' || kind === 'bridge' ? 15.5 : kind === 'tower' || kind === 'ruin' ? 10 : kind === 'village' || kind === 'hamlet' ? 9 : 6);
+
+// ---- where the names stand ----
+// the kept land's heights, read as bytes only (studio/land/land.ts's own grid: 96 by 60, water under 100; place-signs-unit holds them to it)
+const GRID_W = 96, GRID_H = 60, GRID_SEA = 100;
+let lastLand: { held: string; z: Uint8Array | null } = { held: '', z: null };
+function heights(held: string): Uint8Array | null {
+  if (held === lastLand.held) return lastLand.z;
+  let z: Uint8Array | null = null;
+  try {
+    const bytes = atob((JSON.parse(held) as { z: string }).z);
+    if (bytes.length === GRID_W * GRID_H) z = Uint8Array.from(bytes, (c) => c.charCodeAt(0));
+  } catch { z = null; }
+  lastLand = { held, z };
+  return z;
+}
+const SCALES: Record<number, number> = { 100: 1, 80: 0.8, 64: 0.64, 51: 0.512, 41: 0.4096 };
+
+/** One place as it is drawn: a dot where the zoom leaves no room for its sign, and its name's own place from the Card's x, y in the canvas's pixels (none where it would touch another) */
+export interface PlaceOnLand { sign: PlaceSignOf; dot: boolean; name?: { dx: number; dy: number; anchor: ZoomName['anchor'] } }
+
+/** every place on the Board's land at once: two names never touch, and a name keeps off the coast where it can. `px`: the sheet's width in the canvas's pixels */
+export function planPlaces(boxes: readonly Box[], px: number, zoom: number): Map<string, PlaceOnLand> {
+  const out = new Map<string, PlaceOnLand>(), held = heldLand(boxes), z = held ? heights(held) : null, k = zoom || 1;
+  if (!held || px <= 0) return out;
+  const places: Array<{ box: Box; sign: PlaceSignOf; made: number }> = [];
+  boxes.forEach((box, made) => {
+    const sign = box.sourceEntryId ? null : placeSign(boxes, box);
+    if (!sign) return;
+    out.set(box.id, { sign, dot: false });
+    if (sign.kind !== 'words') places.push({ box, sign, made });
+  });
+  if (!places.length) return out;
+  const pct = k * 100, step = STEPS.find((s) => s <= pct + 0.001) ?? 41, font = 16 * signScale();
+  const w = (px * k) / (SCALES[step] ?? 1), at = (id: string) => places.find((p) => p.box.id === id)!.box;
+  const water = (ux: number, uy: number): boolean => !!z && z[Math.max(0, Math.min(GRID_H - 1, Math.floor((uy / 1000) * GRID_H))) * GRID_W + Math.max(0, Math.min(GRID_W - 1, Math.floor((ux / 1600) * GRID_W)))] < GRID_SEA;
+  const plan = zoomPlan(places.map(({ box, sign, made }) => ({ id: box.id, x: box.x * 1600, y: box.y * 1600, width: sign.name.length * font * 0.6, size: sign.kind === 'plain' ? null : sign.kind, made })), step, {
+    frame: { w, h: w / 1.6 }, font,
+    across: (b, p) => { const here = water(p.x, p.y); return [0, 0.25, 0.5, 0.75, 1].some((i) => [0, 0.5, 1].some((j) => water(b[0] + (b[2] - b[0]) * i, b[1] + (b[3] - b[1]) * j) !== here)); },
+  });
+  for (const id of plan.dots) { const e = out.get(id); if (e) e.dot = true; }
+  for (const [id, n] of Object.entries(plan.names)) {
+    const e = out.get(id), box = at(id);
+    if (e && e.sign.name) e.name = { dx: n.x / k - box.x * px, dy: n.y / k - box.y * px, anchor: n.anchor };
+  }
+  return out;
+}

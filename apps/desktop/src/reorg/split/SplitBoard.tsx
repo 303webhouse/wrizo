@@ -25,7 +25,7 @@ import { useTheme } from '../../store/theme';
 import { CardLines, cardLook } from '../../nomad/cardShapes';
 import { shapeWidthPx } from '../../components/board/shapeFit';
 import { landRecord } from '../../store/boardLand';
-import { placeSign, signBox } from '../../store/placeSigns';
+import { planPlaces, signBox } from '../../store/placeSigns';
 
 const MapLand = lazy(() => import('../../studio/map/MapLand'));   // loaded only where a Board keeps a land
 const PlaceSign = lazy(() => import('../../components/board/PlaceSign'));   // a place on it stands as a sign and a name (PRESETS-B)
@@ -492,6 +492,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
   const inkFoot = ownInk.reduce((m, s) => (s.eraser ? m : s.points.reduce((n, p) => Math.max(n, p.y), m)), 0) * W;
   // a Map Board's kept land lies under her Cards here as on the Board itself (studio/map)
   const land = landRecord(boxes.find((b) => b.kind === 'board-meta')?.land);
+  const onLand = land?.held ? planPlaces(boxes, W, cam.s) : null;
   const H = Math.max(W * 0.6, inkFoot, shown.foot, land?.held ? W / 1.6 : 0, ...drawn.map((b) => lowestEdge(b) * W)) + 24;
   const label = (b: Box): string => {
     if (b.kind === 'page-pin') {
@@ -529,13 +530,13 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
               style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
               {land?.held ? <Suspense fallback={null}><MapLand held={land.held} width={W} view={land.view} /></Suspense> : null}
               {drawn.map((box) => {
-                const sign = land?.held && !box.sourceEntryId ? placeSign(boxes, box) : null;
-                if (sign) return (
+                const place = onLand?.get(box.id), sign = place?.sign;
+                if (place && sign) return (
                   <div key={box.id} className={`board-box wz-place${selected === box.id ? ' is-selected' : ''}`} data-split-box={box.id} data-kind={box.kind} data-sign={sign.kind}
                     data-quiet={quiet?.has(box.id) ? '' : undefined} data-selected={selected === box.id ? 'true' : undefined} tabIndex={0} role="button" aria-label={sign.size ? `${sign.name}, ${sign.size}` : sign.name}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openSign(box.id); } }}
                     style={{ position: 'absolute', ...signBox(sign, box, W, cam.s), zIndex: box.z }}>
-                    <Suspense fallback={null}><PlaceSign sign={sign} held={land!.held} x={box.x} y={box.y} width={W} zoom={cam.s} /></Suspense>
+                    <Suspense fallback={null}><PlaceSign place={place} zoom={cam.s} /></Suspense>
                   </div>
                 );
                 const look = cardLook(box), grows = box.kind === 'text' && !look.shape; return (

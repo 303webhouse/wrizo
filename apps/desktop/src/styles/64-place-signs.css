@@ -4,9 +4,7 @@
 .wz-place-sign{ display:block; width:100%; height:100%; overflow:visible; }
 .wz-place-name, .wz-place-words{ position:absolute; white-space:nowrap; line-height:1.25; font-family:var(--font-chromeLabel, monospace); color:var(--ink-on-paper); text-shadow:0 0 2px var(--paper), 0 0 2px var(--paper), 0 0 3px var(--paper), 0 0 4px var(--paper); }
 .wz-place-name{ font-weight:600; }
-.wz-place-name[data-side='right']{ left:calc(100% + var(--gap)); top:50%; transform:translateY(-50%); }
-.wz-place-name[data-side='left']{ right:calc(100% + var(--gap)); top:50%; transform:translateY(-50%); }
-.wz-place-name[data-side='under']{ left:50%; top:calc(100% + var(--gap)); transform:translateX(-50%); }
-.wz-place-name[data-side='over']{ left:50%; bottom:calc(100% + var(--gap)); transform:translateX(-50%); }
+.wz-place-name[data-anchor='end']{ transform:translateX(-100%); }
+.wz-place-name[data-anchor='middle']{ transform:translateX(-50%); }
 /* her #scale Card beside her line: her words under it, small, no box */
 .wz-place-words{ left:50%; top:100%; transform:translateX(-50%); }

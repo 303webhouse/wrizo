@@ -47,7 +47,8 @@ function shelf<T extends { box: Box }>() {
   };
 }
 
-export interface ZoomView { look?: Look; frame?: { w: number; h: number }; font?: number }
+/** `across` (PRESETS-B; part F, the coast): whether a name's box, in map units, lies across what it should keep off. Such a side is taken only when no other has room */
+export interface ZoomView { look?: Look; frame?: { w: number; h: number }; font?: number; across?: (box: [number, number, number, number], place: ZoomPlace) => boolean }
 
 /** The plan at a step (in per cent). A step between two of the five takes the one below. `frame` is the picture's size at 100. */
 export function zoomPlan(places: readonly ZoomPlace[], step: number, view: ZoomView = {}): ZoomPlan {
@@ -96,7 +97,9 @@ export function zoomPlan(places: readonly ZoomPlace[], step: number, view: ZoomV
         const box: Box = [x0, y - h, x0 + w, y + h * 0.22];
         if (box[0] < left || box[2] > right || box[1] < roof || box[3] > floor) continue;
         if (taken.hits(box, padx, pady) || marks.hits(box, 2, 1, (it) => (it as { id: string }).id === p.id)) continue;
-        best = { x, y, anchor, side: i, box, cost };
+        const paid = view.across?.([box[0] / k, box[1] / k, box[2] / k, box[3] / k], p) ? cost + 6 : cost;
+        if (best && paid >= best.cost) continue;
+        best = { x, y, anchor, side: i, box, cost: paid };
       }
       if (!best) continue;   // no room that touches nothing: the sign stands without its name
       const { cost: _cost, ...name } = best;

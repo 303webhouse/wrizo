@@ -62,7 +62,7 @@ const near = planOf([at('inland', 0.2, 0.3, 'town'), at('west', 0.47, 0.15, 'tow
 const sides = Object.fromEntries(['inland', 'west', 'sea'].map((id) => [id, near.get(id)?.name?.anchor ?? null]));
 ok('S4: a name stands to the right, or to the left where the right would lie across the coast', sides.inland === 'start' && sides.west === 'end' && sides.sea === 'start', J(sides));
 const far = planOf([at('a', 0.2, 0.3, 'town'), at('b', 0.215, 0.3, 'town'), at('h', 0.35, 0.45, 'hamlet')], 0.64);
-const box = (id) => { const e = far.get(id), n = e?.name; if (!n) return null; const w = ('Harbour ' + id).length * 16 * 0.6 / 0.64, x0 = n.anchor === 'start' ? n.x : n.anchor === 'end' ? n.x - w : n.x - w / 2, cx = (id === 'a' ? 0.2 : 0.215) * 1200; return [cx + x0, 0.3 * 1200 + n.y - 16, cx + x0 + w, 0.3 * 1200 + n.y]; };
+const box = (id) => { const e = far.get(id), n = e?.name; if (!n) return null; const w = ('Harbour ' + id).length * 16 * 0.6 / 0.64, x0 = n.anchor === 'start' ? n.dx : n.anchor === 'end' ? n.dx - w : n.dx - w / 2, cx = (id === 'a' ? 0.2 : 0.215) * 1200; return [cx + x0, 0.3 * 1200 + n.dy - 16, cx + x0 + w, 0.3 * 1200 + n.dy]; };
 const [ba, bb] = [box('a'), box('b')];
 ok('S6: zoomed out, a hamlet is a dot and names do not touch', far.get('h')?.dot === true && !far.get('h')?.name && !!far.get('a')?.name && (!ba || !bb || ba[2] <= bb[0] || bb[2] <= ba[0] || ba[3] <= bb[1] || bb[3] <= ba[1]), J({ h: far.get('h'), ba, bb }));
 ok('S5: asking moves nothing and saves nothing', J(boxes) === before);
