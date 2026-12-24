@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SERVER = path.resolve(here, '..', '..', '..', 'server');
 const SRC = path.join(SERVER, 'src');
-const EXPECTED = 12;
+const EXPECTED = 13;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 700)}]`}`); };
 const verdict = () => { const n = checks.filter(Boolean).length; console.log(n === checks.length && checks.length === EXPECTED ? `\nNOTES-PRESET-SERVER VERIFY: PASS (${n} checks)` : `\nNOTES-PRESET-SERVER VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`); process.exit(n === EXPECTED && checks.length === EXPECTED ? 0 : 1); };
@@ -97,7 +97,11 @@ const owed = async (notes, rows) => { reply = () => ({ stop: 'end_turn', text: J
 const w = await owed('The offer comes from someone she owes. The money she owed comes second.', [{ name: 'The offer', level: 1, question: 'Who does she owe?' }, { name: 'The money', level: 1, question: 'What money does she owe?' }]);
 ok('N10 a word of hers is hers without its ending: she wrote "owes" and "owed", so a question may say "owe"', w.length === 2 && w[0].question === 'Who does she owe?' && w[1].question === 'What money does she owe?', w);
 const o = await owed('Find the rule nobody says aloud. Which birth and which death.', [{ name: 'the rule', level: 1, question: 'Find the rule nobody says aloud?' }, { name: 'birth', level: 1, question: 'Which birth and which death?' }, { name: 'death', level: 1, question: 'Who says the rule aloud?' }]);
-ok('N11 a question opens with a question\'s word: an order with a hook on it is dropped, and its row stays', o.length === 3 && o[0].question === undefined && o[1].question === undefined && o[2].question === 'Who says the rule aloud?', o);
+// PARKED (PRESETS-B, Dec 24, 2:11 pm: Fable let Which, Do, Did, Are, Was, Were and Can in). The former line, verbatim:
+//>ok('N11 a question opens with a question\'s word: an order with a hook on it is dropped, and its row stays', o.length === 3 && o[0].question === undefined && o[1].question === undefined && o[2].question === 'Who says the rule aloud?', o);
+ok('N11 [longer list successor] a question opens with a question\'s word: an order with a hook on it is dropped, and its row stays', o.length === 3 && o[0].question === undefined && o[1].question === 'Which birth and which death?' && o[2].question === 'Who says the rule aloud?', o);
 ok('N12 the instruction says what to do with loose ideas', calls.at(-1).system.includes('If the notes are loose ideas with no order of a story, reply {"rows":[]}'), calls.at(-1).system.slice(-200));
+const h = await owed('Do the flaws save them or sink them. Which clue. Did it. Are they. Was it. Were the clues fair. Can it.', ['Do the flaws save them or sink them?', 'Which clue?', 'Did the clues sink them?', 'Are the clues fair?', 'Was it fair?', 'Were the clues fair?', 'Can the flaws save them?'].map((question, i) => ({ name: ['flaws', 'clue', 'clues', 'fair', 'sink', 'save', 'them'][i], level: 1, question })));
+ok('N13 Which, Do, Did, Are, Was, Were and Can open a question too, and "or" may stand between two of her own words', h.length === 7 && h.every((r) => !!r.question), h.map((r) => [r.name, r.question ?? null]));
 fs.rmSync(tmp, { recursive: true, force: true });
 verdict();
