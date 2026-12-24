@@ -1,5 +1,5 @@
 export { type DirtyCollection, generateId, type DirtyRecords, getDirtyRecords, markClean, hasDirtyRecords, countDirtyRecords, markAllJournalEntriesDirty, subscribe, flushNow } from './persistence/core';
-export { getProjects, getProject, saveProject, createProject, createBinder } from './persistence/projects';
+export { getProjects, getProject, peekProject, saveProject, createProject, createBinder } from './persistence/projects';
 export { getStoryPlans, getStoryPlan, getStoryPlanByProjectId, saveStoryPlan, createStoryPlan, setBeatStatus, setCurrentBeat } from './persistence/storyPlans';
 export { SCRATCH_DRAFT_ID, getDraft, saveDraft, clearDraft, saveSession, getSessions } from './persistence/drafts';
 export { saveJournalEntry, type JournalPageSeed, createJournalPage, createBinderPage } from './persistence/journal';
@@ -9,7 +9,7 @@ export { portToBoard, appendToBoard, boardAncestors, boardNestChain, wouldNestCy
 export { saveScriptDoc, appendTutorMessage, advanceTutorCursor, createScriptPage } from './persistence/scriptTutor';
 export { fileToNewBinder, appendToChapter, attachToPlanBeat, importDraft } from './persistence/imports';
 export { overlayDirty, flushForReload, accountHasWork, isAutoSet, hasAnyDrawerRow } from './persistence/reload';
-export { storedCardsMark, getJournalEntries, getDeletedEntries, inJournalView, getJournalPages, belongsOnShelf, getShelfEntries, getNotebookPages, getDrawerFiledPages, createLoosePage, createLooseHomePage, patchJournalEntry, setNotebookPosition, getBinderPages, type PageHomeResult, setPageHome, unpinPageFromBoard, getAllUserBoards, setUnbornEntry, getUnbornEntry, isUnborn, getJournalEntry, peekJournalEntry, softDeleteEntry } from './persistence/entries';
+export { storedCardsMark, getJournalEntries, getDeletedEntries, inJournalView, getJournalPages, belongsOnShelf, getShelfEntries, getNotebookPages, getDrawerFiledPages, createLoosePage, createLooseHomePage, patchJournalEntry, setNotebookPosition, getBinderPages, type PageHomeResult, setPageHome, unpinPageFromBoard, getAllUserBoards, setUnbornEntry, getUnbornEntry, isUnborn, getJournalEntry, peekJournalEntry, peekJournalEntries, softDeleteEntry } from './persistence/entries';
 export { isPairedPlanBoard, getPairedPageId, getFirstPlanPageId, getPagePlanIds, getPlanBoardId, getOrCreatePlanBoard, pairBoardWithPage, unpairPlanBoard } from './persistence/planPairing';
 export { getJournalEntryIncludingDeleted, restoreEntry } from './persistence/restore';
 export { type SystemBoardKind, getSystemKind, getOrCreateSystemBoard, reconcileSystemBoard } from './persistence/systemBoards';

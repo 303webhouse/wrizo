@@ -83,7 +83,7 @@ await withHarness(async (app) => {
       if (free) return { x, y };
     }
     return null; };
-  const fromDoor = async () => { const d = highest(await app.evalJs(DOORS)); if (d) await press(d); const m = await app.evalJs(MENU()); await reset(); return { door: d, m }; };
+  const fromDoor = async () => { const d = highest(await app.evalJs(DOORS)); if (d) await press(d); const m = await app.evalJs(MENU()); const fc = await spot('.reorg-v2-fontbox > .wz-type-face'); let list = null; if (fc) { await press(fc); list = await app.evalJs(MENU()); } await reset(); return { door: d, m, list }; };   // list: the same menu with the font list open (Dec 23: it opens on a press)
   const openPanel = async () => {
     if (!(await app.evalJs("!!document.querySelector('[data-tc-fold]')"))) { const sign = await spot('.nomad-here'); if (sign) await press({ x: sign.x - 4, y: sign.y }); await app.mouseMove(40, Math.round(h / 2)); await sleep(600);
       const th = await spot('.wz-reorg-rail .wz-strip-foot .wz-strip-item[data-category="theme"]'); if (th) await press(th); }
@@ -127,7 +127,9 @@ await withHarness(async (app) => {
   ok('I1 a cut menu says so: at 1366 every cut scroller fades its last 24 px and draws the thin bar at rest, every other does neither (and so at 2560, door and ground)', saysCut(b.m) && truthful(a.m) && truthful(g), J({ at1366: b.m && b.m.scs, door2560: a.m && a.m.scs, ground2560: g && g.scs }));
   ok('I2 a menu that fits says nothing: the Back menu from the right side\'s highest door at 2560, nothing cut, nothing faded, no thin bar', !!rd && !!bk && bk.open === 'true' && saysNothing(bk), J({ door: rd, back: bk && { open: bk.open, sc: bk.sc, faded: bk.faded, thin: bk.thin } }));
   const rows = (m, want) => !!m && m.faces.length >= 1 && m.faces.every((x) => near(x, want, 1)) && m.folds.length >= 1 && m.folds.every((x) => near(x, 44, 1));
-  ok('I3 the faces\' rows are 36 high at 2560 and 32 at 1366; the fold rows stay 44', rows(a.m, 36) && rows(b.m, 32), J({ at2560: a.m && { faces: a.m.faces, folds: a.m.folds }, at1366: b.m && { faces: b.m.faces, folds: b.m.folds } }));
+  // PARKED, NOT DELETED (the Nomad five, Fable, Dec 23, 2:40 pm, item 3: "one row with the face in force, its two small marks and the size. The list opens under it on a press, whole, in the menu's own scroll, with no bar of its own"). As it stood, verbatim:
+  //>ok('I3 the faces\' rows are 36 high at 2560 and 32 at 1366; the fold rows stay 44', rows(a.m, 36) && rows(b.m, 32), J({ at2560: a.m && { faces: a.m.faces, folds: a.m.folds }, at1366: b.m && { faces: b.m.faces, folds: b.m.folds } }));
+  ok('I3 with the font list open the faces\' rows are 36 high at 2560 and 32 at 1366; the fold rows stay 44; at rest no face stands open', rows(a.list, 36) && rows(b.list, 32) && a.m.faces.length === 0 && b.m.faces.length === 0, J({ at2560: a.list && { faces: a.list.faces, folds: a.list.folds }, at1366: b.list && { faces: b.list.faces, folds: b.list.folds }, atRest: [a.m && a.m.faces.length, b.m && b.m.faces.length] }));
 
   // laid out (both switches, her presses), 2560 then 1366
   w = W; h = H;

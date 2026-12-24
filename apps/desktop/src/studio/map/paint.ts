@@ -29,7 +29,7 @@ export function paint(ctx: CanvasRenderingContext2D, drawing: Drawing): void {
 const pictures = new Map<string, HTMLCanvasElement>();
 /** the picture of a land at this size and sharpness: drawn once, then handed back as it is */
 export function pictureOf(land: Land, w: number, h: number, look: Look = {}, sharp = 1): HTMLCanvasElement {
-  const key = `${w}x${h}@${sharp} ${look.name ?? ''} ${look.view ?? ''} ${hold(land)}`;
+  const key = `${w}x${h}@${sharp} ${look.name ?? ''} ${look.view ?? ''} ${look.night ? 'night' : ''} ${hold(land)}`;
   const had = pictures.get(key);
   if (had) return had;
   const canvas = document.createElement('canvas');

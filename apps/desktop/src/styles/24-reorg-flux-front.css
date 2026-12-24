@@ -45,6 +45,9 @@
 :root[data-flux3][data-theme='flux'][data-page='light'] .reorg-part-foot{ color:var(--ink-on-paper-low); }
 :root[data-flux3][data-theme='flux'][data-page='light'] .reorg-part-foot-go.is-next{ color:var(--f3-cyan-text); }
 :root[data-flux3][data-theme='flux'][data-page='light'] .reorg-part-foot-go:focus-visible{ outline-color:var(--f3-cyan-text); }
+/* PUBLISH'S SHEET IS LIGHT GLASS ON A LIGHT PAGE (Fable, Dec 23, 6:02 pm): its label, its count, "Export" and the two quiet words were drawn for the dark readout (All and None read 1.05 to 1) */
+:root[data-flux3][data-theme='flux'][data-flux3][data-page='light'] :is(.reorg-pub-label, .reorg-pub-foot, .reorg-pub-exportlabel){ color:var(--ink-on-paper-low); }
+:root[data-flux3][data-theme='flux'][data-flux3][data-page='light'] .reorg-pub-btn.is-quiet{ color:var(--ink-on-paper); }
 :root[data-flux3][data-theme='flux'] .reorg-parts-row.is-drop{ outline:1px dashed var(--text-hi); outline-offset:-3px; }
 :root[data-flux3][data-theme='flux'] .reorg-parts-list > li{ position:relative; }
 :root[data-flux3][data-theme='flux'] .reorg-parts-list > li[data-drop='before'] > .reorg-parts-row{ box-shadow:inset 0 2px 0 var(--accent-rest); }

@@ -32,7 +32,9 @@ const board = (extra = {}) => ({ id: 'b', pageType: 'board', text: 'Wall', creat
 const INK = [{ points: [{ x: 0.1, y: 0.1 }, { x: 0.2, y: 0.2 }] }];
 
 function exportLaw(src) {
-  const E = load(src, { './entryText': { firstLine: (s) => String(s).split('\n')[0] || 'Untitled' }, './boxTombstones': { liveBoxes: (b) => b ?? [] }, './draftFormat': { stripMarkdownConventions: (s) => s } });
+  // SUPERSEDED (TRUST, Dec 23: pageExport reads a Section that builds itself; a Board is none, so the stand-in hands the entry back). The original, verbatim:
+  //>  const E = load(src, { './entryText': { firstLine: (s) => String(s).split('\n')[0] || 'Untitled' }, './boxTombstones': { liveBoxes: (b) => b ?? [] }, './draftFormat': { stripMarkdownConventions: (s) => s } });
+  const E = load(src, { './entryText': { firstLine: (s) => String(s).split('\n')[0] || 'Untitled' }, './boxTombstones': { liveBoxes: (b) => b ?? [] }, './draftFormat': { stripMarkdownConventions: (s) => s }, './builtSources': { withBuilt: (e) => e, buildsItself: () => false } });
   const plain = E.pageBodyFormatted(board()), inked = E.pageBodyFormatted(board({ strokes: INK })), alone = E.pageBodyPlain(board({ boxes: [], strokes: INK })), none = E.pageBodyFormatted(board({ boxes: [], strokes: [] }));
   return { pass: plain === '## One card\n\nOne card' && inked.startsWith(plain) && /Ink/.test(inked) && /not exported as text/.test(inked) && /not exported as text/.test(alone) && !/No cards/.test(alone) && none === '(No cards on this board.)', detail: J({ plain, inked, alone, none }) };
 }
