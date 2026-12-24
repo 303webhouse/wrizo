@@ -56,7 +56,7 @@ await withHarness(async (app) => {
     const art = g.art, head = g.head;
     const rowsOfBlock = g.rows.filter((r) => ['```figure:table Carg', '| Port | Tonnes |', '| --- | --- |', '| Salt | 12 |', '| Tin | 7 |', '```'].some((s) => r.t.startsWith(s.slice(0, 18)) || r.t === s));
     const last = g.rows.filter((r) => r.t === '```')[0];
-    ok(`D2 [${name}] a table's drawing is as tall as the lines of its block, one line to a line, and ends where the block's last row ends`, !!art && !!head && Math.abs(art.h - 6 * g.lh) < 3 && last && Math.abs(art.b - (last.top + last.h)) < 3 && rowsOfBlock.length >= 5, { art, head, lh: g.lh, last, n: rowsOfBlock.length });
+    ok(`D2 [${name}] a table's drawing is as tall as the lines of its block, one line to a line, and ends where the block's last row ends`, !!art && !!head && Math.abs(art.h - 6 * head.h) < 3 && last && Math.abs(art.b - (last.top + last.h)) < 3 && rowsOfBlock.length >= 5, { art, head, lh: g.lh, last, n: rowsOfBlock.length });
     if (name === 'machina') {
       ok('D3 the words after the table are below the drawing, not under it', (() => { const after = g.rows.find((r) => r.t.startsWith('The words after the')); return !!after && !!art && after.top >= art.b - 2; })(), { art, rows: g.rows.map((r) => [r.t, Math.round(r.top)]) });
       ok('B a chart\'s lines are drawn as bars by their share of the largest', g.bars.length === 2 && Math.abs(g.bars[0] / g.bars[1] - 2) < 0.1 && !!g.cart, { bars: g.bars });
@@ -66,12 +66,12 @@ await withHarness(async (app) => {
   ok('W the words the editor reads back are the seeded words, character for character, and nothing is written by looking', g.text === TEXT && seen === TEXT, { same: g.text === TEXT, stored: seen === TEXT });
   // K: typing above the figures
   await ev(`(() => { const ed = document.querySelector('${ED}'); ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); const t = w.nextNode(); getSelection().setBaseAndExtent(t, 0, t, 0); return null; })()`);
-  await app.type('Seven words typed above the figures. ');
-  await sleep(1500);
+  await app.typeKeys('Seven words typed above the figures. ');
+  await sleep(3500);   // the Page saves on its own clock, two seconds after the last key
   const g2 = await ev(GEO);
   const after = await stored();
   ok('K typing above the figures leaves every figure drawn at the same size', g2.figs === g.figs && !!g2.pic && !!g2.art && Math.abs(g2.pic.h - g.pic.h) < 2 && Math.abs(g2.art.h - g.art.h) < 2, { was: [g.figs, g.pic?.h, g.art?.h], now: [g2.figs, g2.pic?.h, g2.art?.h] });
-  ok('K the saved words are what she typed and the seeded words', after === `Seven words typed above the figures. ${TEXT}` && g2.text === after, { after: (after ?? '').slice(0, 80) });
+  ok('K the saved words are what she typed and the seeded words', after === `Seven words typed above the figures. ${TEXT}` && g2.text === after, { after: (after ?? '').slice(0, 120), screen: (g2.text ?? '').slice(0, 120) });
 
   // C: the closed block, on a fresh page
   await open('machina', 1366, 768);
@@ -92,20 +92,20 @@ await withHarness(async (app) => {
   const at = await ev(SPLIT);
   ok('C2 ArrowDown from the line above goes past the picture and never onto its lines: the caret is at the start of the line after it', typeof at === 'string' && at.endsWith(PIC + '\n') && !at.endsWith(PIC), { tail: (at ?? '').slice(-70) });
   await app.key('Backspace'); await sleep(900);
-  const gone = await stored();
+  const gone = (await ev(GEO)).text;
   const noPic = await ev(`!document.querySelector('${ED} .md-fig-picture')`);
-  ok('C3 Backspace right below the picture takes it with one line break and nothing else', gone === TEXT.replace('\n' + PIC, '') && noPic, { same: gone === TEXT.replace('\n' + PIC, ''), noPic });
+  ok('C3 Backspace right below the picture takes it with one line break and nothing else', gone === TEXT.replace('\n' + PIC, '') && noPic, { gone: gone.slice(0, 160), noPic });
   await app.keyCombo('z'); await sleep(900);
-  const back = await stored();
+  const back = (await ev(GEO)).text;
   const drawn = await ev(`!!document.querySelector('${ED} .md-fig-picture')`);
-  ok('C4 Ctrl Z brings the picture back whole, in ONE step, drawn again', back === TEXT && drawn, { same: back === TEXT, drawn });
+  ok('C4 Ctrl Z brings the picture back whole, in ONE step, drawn again', back === TEXT && drawn, { same: back === TEXT, drawn, back: back.slice(0, 160), rows: await ev(`[...document.querySelectorAll('${ED} .wz-row')].slice(0, 6).map((r) => r.innerHTML.slice(0, 90))`) });
   const hit2 = await press('.md-fig-table .md-fig-art');
   const w2 = await whole();
   await app.key('Backspace'); await sleep(900);
-  const gone2 = await stored();
+  const gone2 = (await ev(GEO)).text;
   await app.keyCombo('z'); await sleep(900);
-  const back2 = await stored();
-  ok('C5 a table pressed is taken whole (a box round it), Backspace takes all its lines, Ctrl Z brings them back as they were', hit2 && w2[1] && gone2 === TEXT.replace('\n' + TAB, '') && back2 === TEXT, { hit2, w2, gone: gone2 === TEXT.replace('\n' + TAB, ''), back: back2 === TEXT });
+  const back2 = (await ev(GEO)).text;
+  ok('C5 a table pressed is taken whole (a box round it), Backspace takes all its lines, Ctrl Z brings them back as they were', hit2 && w2[1] && gone2 === TEXT.replace('\n' + TAB, '') && back2 === TEXT, { hit2, w2, gone: gone2.slice(0, 200), back: back2 === TEXT });
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
