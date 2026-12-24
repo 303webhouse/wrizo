@@ -5,6 +5,7 @@
 //   K4  pressed again, the Board is left as it was and says so
 //   K5  Rules (five lines) and Canon (four): one Card each; one Undo takes Canon's kind and Card together
 //   K6  a kind she made herself under the same name is kept as it is, and only the Card is added
+// WR_DIST names another built app, for seeing it red on the one before.
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/world-kinds-dec24-live.mjs
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -122,7 +123,7 @@ await withHarness(async (app) => {
   await closeCard();
   const kept = await saved();
   ok('K6: a kind she made under the same name is kept as it is, and only the Card is added', J(defs(kept)) === J(['mine:Rule:Mine']) && cardsOf(kept, 'mine').length === 1 && !!hers && J(hers.rows) === J(['Mine']), { defs: defs(kept), hers });
-});
+}, process.env.WR_DIST ? { dist: process.env.WR_DIST } : undefined);
 
 const passed = checks.filter((c) => c.pass).length;
 const clean = passed === checks.length && checks.length === WANT;
