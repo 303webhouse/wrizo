@@ -55,6 +55,16 @@ const hover = async (app, sel) => {
   await rest(app);
   return got[0] ?? null;
 };
+// the drawn look's one fill, read where the pop-out stands, and whether the pointer makes a button brighter (VISUAL-B, Dec 23)
+const drawnFill = (app) => read(app, `(() => { const p = document.querySelector('.wz-cascade-panel[data-drawn]'); if (!p) return null; const i = document.createElement('i'); i.style.backgroundColor = 'var(--drawn-fill)'; p.append(i); const c = getComputedStyle(i).backgroundColor; i.remove(); return c; })()`);
+const lit = async (app, sel) => {
+  const p = await read(app, `window.__n.at(${J(sel)})`);
+  if (!p) return null;
+  await app.mouseMove(p.x, p.y); await sleep(500);
+  const got = { edge: (await edges(app, sel))[0] ?? null, filter: await read(app, `(() => { const e = [...document.querySelectorAll(${J(sel)})].find((x) => x.getBoundingClientRect().width > 0); return e ? getComputedStyle(e).filter : null; })()`) };
+  await rest(app);
+  return got;
+};
 const menu = (app, cat) => click(app, `[data-reorg-rail] [data-category="${cat}"], .wz-strip [data-category="${cat}"]`);
 
 async function room(app, tone, then) {
@@ -112,9 +122,16 @@ const suites = {
     await menu(app, 'plan');
     const door = '.wz-cascade-action-door';
     const de = await edges(app, door), df = await fills(app, door);
-    ok('01: New Board draws no line and wears the preset boxes\' green', is(de, N) && is(df, 'rgb(75, 83, 41)'), { de, df });
-    const dh = await hover(app, door);
-    ok('01: under the pointer New Board draws its line', dh === L, dh);
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
+    //> ok('01: New Board draws no line and wears the preset boxes\' green', is(de, N) && is(df, 'rgb(75, 83, 41)'), { de, df });
+    const drawn = await drawnFill(app);
+    ok('01: New Board draws no line and wears the drawn fill', is(de, N) && !!drawn && is(df, drawn), { de, df, drawn });
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
+    //> const dh = await hover(app, door);
+    const dh = await lit(app, door);
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
+    //> ok('01: under the pointer New Board draws its line', dh === L, dh);
+    ok('01: under the pointer New Board draws no line and is brighter', !!dh && dh.edge === N && /brightness/.test(dh.filter || ''), dh);
     const order = await edges(app, '.wz-sections-sort');
     ok('02: the Order chip draws no line', is(order, N), order);
     const thumbs = await edges(app, '.wz-thumb');
@@ -136,15 +153,22 @@ const suites = {
     const sel = '.wz-reorg-icon-btn';
     const at = await edges(app, sel);
     ok('05: a Shelf row\'s buttons draw no line at rest', is(at, N), at);
-    const h = await hover(app, sel);
-    ok('05: under the pointer a row button draws its line', h === L, h);
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
+    //> const h = await hover(app, sel);
+    const h = await lit(app, sel);
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
+    //> ok('05: under the pointer a row button draws its line', h === L, h);
+    ok('05: under the pointer a row button draws no line and is brighter', !!h && h.edge === N && /brightness/.test(h.filter || ''), h);
   },
   settings: async (app) => {
     await room(app, 'dark');
     await menu(app, 'settings');
     const sel = '.wz-cascade-action:not(.wz-cascade-action-door):not(.active)';
     const e = await edges(app, sel), f = await fills(app, sel);
-    ok('06: the menu buttons draw no line and wear a faint fill', is(e, N) && is(f, 'rgba(255, 248, 234, 0.07)'), { e, f });
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
+    //> ok('06: the menu buttons draw no line and wear a faint fill', is(e, N) && is(f, 'rgba(255, 248, 234, 0.07)'), { e, f });
+    const drawn = await drawnFill(app);
+    ok('06: the menu buttons draw no line and wear the drawn fill', is(e, N) && !!drawn && is(f, drawn), { e, f, drawn });
   },
   back: async (app) => {
     await room(app, 'dark');
