@@ -29,7 +29,7 @@ function load(src, stubs = {}) {
 // (Dec 22: boxTombstones.ts imports carrySwatches.ts, which imports inkSwatches.ts - INK I2b; the real three, in that order, as visual-presets-unit loads them)
 const Swatches = load(read('../../src/store/inkSwatches.ts'));
 const Carry = load(read('../../src/store/carrySwatches.ts'), { './inkSwatches': Swatches });
-const Tomb = load(read('../../src/store/boxTombstones.ts'), { './carrySwatches': Carry });
+const Tomb = load(read('../../src/store/boxTombstones.ts'), { './carrySwatches': Carry, './boardLand': load(read('../../src/store/boardLand.ts'), {}) });
 // N3 (NOMAD, Dec 22): the foot of a turned Card is store/cardShape.ts's to say; loaded for real, in a theme that is not Nomad (nothing is turned here)
 const Turned = load(read('../../src/store/cardShape.ts'), { '../nomad/flag': { isNomad: () => false } });
 const Sheet = load(read('../../src/store/inkSheet.ts'), { './boxTombstones': Tomb, './cardShape': Turned });
