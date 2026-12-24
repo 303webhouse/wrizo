@@ -5,7 +5,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 11;
+const EXPECTED = 13;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 600))); };
 const card = (id, fields, y) => ({ id, kind: 'text', x: 40, y, w: 260, h: 120, z: 1, text: fields['src-title'], cardKind: 'source', fields });
@@ -47,6 +47,9 @@ try {
     const over = await js(OVER), built = await js(FIRST);
     ok('P9 nothing lies over the list: the empty Page\'s offers stand aside', !!over && over.length === 0, over);
     ok('P10 Import References has its place in the list\'s own head', await js("!!document.querySelector('[data-built-head] [data-built-import]')"), await js("(document.querySelector('[data-built-head]') || {}).textContent || null"));
+    const hands = await js("(() => { const of = (e) => { if (!e) return null; const c = getComputedStyle(e); return [c.fontSize, c.color, Math.round(e.getBoundingClientRect().height)]; }; return { head: of(document.querySelector('[data-built-head] [data-built-edit]')), end: of(document.querySelector('.reorg-part-foot-end')), foot: (document.querySelector('.reorg-part-foot') || {}).textContent || null }; })()");
+    ok('P12 the head is the hand of "end of Section 2": its size', !!hands.head && !!hands.end && hands.head[0] === hands.end[0], hands);
+    ok('P13 the page\'s foot names the Section before with no cite code in it', !!hands.foot && hands.foot.includes('A claim') && !hands.foot.includes('[@'), hands.foot);
     await js("document.querySelector('[data-built-edit]')?.click(); null"); await sleep(900);
     const written0 = await js(FIRST);
     ok('P11 the list stands where the written one does, in the same face, size and line', !!built && !!written0 && built.face === written0.face && built.size === written0.size && built.line === written0.line && Math.abs(built.at[0] - written0.at[0]) <= 1 && Math.abs(built.at[1] - written0.at[1]) <= 1 && Math.abs(built.at[2] - written0.at[2]) <= 1, { built, written: written0 });
