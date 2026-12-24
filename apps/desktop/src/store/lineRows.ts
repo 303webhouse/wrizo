@@ -77,11 +77,52 @@ const sepBeside = (row: HTMLElement, side: 'previousSibling' | 'nextSibling'): N
 // AT HER PAUSE, NEVER IN A KEY (Fable's (i)): an edit leaves its new rows in the chunk it met, however big that makes it; 0.7 s after her last write the chunks are made and evened out, and the
 // caret is put back where it was. A composition or a selection she is holding waits for the next pause.
 const PAUSE = 700;
+// A FIGURE'S BLOCK STANDS WHOLE IN ONE CHUNK (Fable, Dec 23, 7:59 pm; store/figureDraw.ts: a block's first row draws over all of its rows): no chunk begins on a line inside one
+const insideBlock = (lines: readonly string[], i: number): boolean => { const b = lines[i] === undefined ? null : figureBoundsAt(lines, i); return !!b && b[0] < i; };
+// where to part `n` rows that begin at line `from`: near equal parts of about `size`, each edge run on past the end of a block it would fall in
+function partsOf(lines: readonly string[], from: number, n: number, size: number): number[] {
+  const parts = Math.max(1, Math.ceil(n / size)), per = Math.ceil(n / parts);
+  const at = [0];
+  for (let p = 1; p < parts; p++) {
+    let c = Math.max(p * per, at[at.length - 1]! + 1);
+    while (c < n && insideBlock(lines, from + c)) c++;
+    if (c < n && c > at[at.length - 1]!) at.push(c);
+  }
+  return at;
+}
+// a chunk an edit left beginning inside a block gives the block's rows back to the chunk it began in
+function keepBlocks(R: Rows): void {
+  const all = chunksOf(R.el);
+  let from = 0;
+  for (let c = 0; c < all.length; c++) {
+    const chunk = all[c]!;
+    if (c > 0 && chunk.parentNode === R.el && insideBlock(R.lines, from)) {
+      let prev: Node | null = chunk.previousSibling;
+      while (prev && !isChunk(prev)) prev = prev.previousSibling;
+      const end = figureBoundsAt(R.lines, from)![1];
+      for (let n = end - from + 1; prev && n > 0 && chunk.firstElementChild; n--) {
+        const row = chunk.firstElementChild;
+        prev.appendChild(document.createTextNode('\n'));
+        prev.appendChild(row);
+        from++;
+        if (chunk.firstChild && chunk.firstChild.nodeType === 3) chunk.firstChild.remove();
+      }
+      if (!chunk.firstElementChild) { if (chunk.previousSibling && chunk.previousSibling.nodeType === 3) chunk.previousSibling.remove(); chunk.remove(); }
+    }
+    from += chunk.childElementCount;
+  }
+}
+// whether any chunk begins inside a block (only a page with a figure is walked)
+function blockCut(R: Rows): boolean {
+  if (!R.text.includes('```figure:')) return false;
+  let from = 0;
+  return chunksOf(R.el).some((c, i) => { const cut = i > 0 && insideBlock(R.lines, from); from += c.childElementCount; return cut; });
+}
 const chunksOf = (el: HTMLElement): HTMLElement[] => Array.from(el.children).filter(isChunk) as HTMLElement[];
 function uneven(R: Rows): boolean {
   if (!R.chunk) return R.lines.length > R.rule.at;
   const all = chunksOf(R.el);
-  return all.some((c) => c.childElementCount > R.chunk * 1.5 || (all.length > 1 && c.childElementCount < R.chunk / 2));
+  return all.some((c) => c.childElementCount > R.chunk * 1.5 || (all.length > 1 && c.childElementCount < R.chunk / 2)) || blockCut(R);
 }
 function tidyLater(R: Rows): void {
   if (R.tidy !== null) window.clearTimeout(R.tidy);
@@ -91,13 +132,13 @@ function tidyLater(R: Rows): void {
 function wrapRows(R: Rows): void {
   const { el } = R;
   const rows = rowsIn(el);
-  const parts = Math.ceil(rows.length / R.chunk), per = Math.ceil(rows.length / parts);
-  for (let p = 0; p < parts; p++) {
+  const at = partsOf(R.lines, 0, rows.length, R.chunk);
+  for (let p = 0; p < at.length; p++) {
     const fresh = document.createElement('span');
     fresh.className = 'wz-chunk';
-    el.insertBefore(fresh, rows[p * per]!);
-    const last = rows[Math.min(rows.length, (p + 1) * per) - 1]!;
-    for (let n: Node | null = rows[p * per]!; n;) { const after: Node | null = n.nextSibling; fresh.appendChild(n); if (n === last) break; n = after; }
+    el.insertBefore(fresh, rows[at[p]!]!);
+    const last = rows[(at[p + 1] ?? rows.length) - 1]!;
+    for (let n: Node | null = rows[at[p]!]!; n;) { const after: Node | null = n.nextSibling; fresh.appendChild(n); if (n === last) break; n = after; }
   }
 }
 function tidyRows(R: Rows): void {
@@ -113,6 +154,7 @@ function tidyRows(R: Rows): void {
   const at = inside ? rowsOffsetOf(R, node!, off) : null;
   if (!R.chunk) { R.chunk = R.rule.size; wrapRows(R); }
   else for (const c of chunksOf(el)) balance(R, c);
+  keepBlocks(R);
   // the caret back at the very point it held, where that point still stands
   if (at !== null) {
     if (node!.isConnected && el.contains(node!) && off <= (node!.nodeType === 3 ? (node as Text).length : node!.childNodes.length)) sel!.collapse(node!, off);
@@ -121,9 +163,9 @@ function tidyRows(R: Rows): void {
   verifyRows(R);
 }
 
-const chunkHtml = (rows: string[], size: number): string => {
-  const parts = Math.max(1, Math.ceil(rows.length / size)), per = Math.ceil(rows.length / parts);
-  return Array.from({ length: parts }, (_, p) => `<span class="wz-chunk">${rows.slice(p * per, (p + 1) * per).join('\n')}</span>`).join('\n');
+const chunkHtml = (rows: string[], size: number, lines: readonly string[]): string => {
+  const at = partsOf(lines, 0, rows.length, size);
+  return at.map((from, p) => `<span class="wz-chunk">${rows.slice(from, at[p + 1] ?? rows.length).join('\n')}</span>`).join('\n');
 };
 // keep a chunk near its size, by MOVING its rows (never remaking them: a row keeps its marks and its page seam): a small one joins its neighbour, a large one is parted. Only ever at her pause (tidy)
 function balance(R: Rows, chunk: HTMLElement): void {
@@ -149,11 +191,11 @@ function balance(R: Rows, chunk: HTMLElement): void {
   }
   const rows = Array.from(chunk.querySelectorAll<HTMLElement>(':scope > .wz-row'));
   if (rows.length <= size * 1.5) return;
-  const parts = Math.ceil(rows.length / size), per = Math.ceil(rows.length / parts);
-  for (let p = parts - 1; p >= 1; p--) {
+  const at = partsOf(R.lines, R.rows.indexOf(rows[0]!), rows.length, size);
+  for (let p = at.length - 1; p >= 1; p--) {
     const fresh = document.createElement('span');
     fresh.className = 'wz-chunk';
-    for (let n: Node | null = rows[p * per]!; n;) { const after: Node | null = n.nextSibling; fresh.appendChild(n); n = after; }
+    for (let n: Node | null = rows[at[p]!]!; n;) { const after: Node | null = n.nextSibling; fresh.appendChild(n); n = after; }
     if (chunk.lastChild && chunk.lastChild.nodeType === 3) chunk.lastChild.remove();   // the '\n' that now stands between the two chunks
     el.insertBefore(fresh, chunk.nextSibling);
     el.insertBefore(document.createTextNode('\n'), fresh);
@@ -259,7 +301,7 @@ export function mountRows(el: HTMLElement, text: string, caret: number | null): 
   recomputeStarts(R);
   const at = caret === null ? -1 : lineOf(R, caret);
   const bodies = lines.map((l, i) => lineHtml(lines, i, i === at ? localCaret(R, i, caret) : null, R));
-  if (R.chunk) el.innerHTML = chunkHtml(bodies.map(rowSpan), R.chunk);
+  if (R.chunk) el.innerHTML = chunkHtml(bodies.map(rowSpan), R.chunk, lines);
   else el.innerHTML = bodies.map(rowSpan).join('\n');
   R.rows = R.chunk ? rowsIn(el) : [...el.children].filter((c) => c.classList.contains('wz-row')) as HTMLElement[];
   R.rows.forEach((row, i) => written.set(row!, bodies[i]!));
@@ -339,7 +381,7 @@ function replaceRegion(R: Rows, a: number, b: number, mid: string[], caret: numb
   // on a long page the new rows go into the chunk of the row before them (else of the row after); the deletion left the two rows' chunks standing side by side with nothing between
   const rows = inner.map(rowSpan).join('\n');
   const whole = R.chunk && !prev && !next;
-  const html = whole ? chunkHtml(inner.map(rowSpan), R.chunk) : (prev ? '\n' : '') + rows + (next && (!R.chunk || !prev || !isChunk(next.parentNode) || prev.parentNode === next.parentNode) ? '\n' : '');
+  const html = whole ? chunkHtml(inner.map(rowSpan), R.chunk, R.lines) : (prev ? '\n' : '') + rows + (next && (!R.chunk || !prev || !isChunk(next.parentNode) || prev.parentNode === next.parentNode) ? '\n' : '');
   if (R.chunk && !whole) {
     if (prev) range.setStartAfter(prev); else range.setStartBefore(next!);
     range.collapse(true);
