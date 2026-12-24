@@ -7,8 +7,9 @@ import { useDeskFrameViewport } from '../components/DeskFrame';
 import { BackIcon, DownIcon, TickIcon } from '../reorg/exportArt';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { planNotes, type NoteFile, type NotesPlan } from '../store/notesFolder';
-import { makeNotes, projectName, roomFor, undoNotes, type Made } from '../store/notesImport';
-import { getJournalEntry } from '../store/persistence';
+import { makeNotes, makeWorld, projectName, roomFor, undoNotes, type Made } from '../store/notesImport';
+import { isMapWord, PICTURES, readSidecar, SIDECAR, type Sidecar } from '../store/worldFolder';
+import { getDrawer, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { askReturn } from '../store/wayBack';
 import { Framed, standIn } from './ImportDraft';
@@ -16,12 +17,18 @@ import { Framed, standIn } from './ImportDraft';
 type Step =
   | { at: 'choose'; said?: DeskTermId }
   | { at: 'reading'; done: number; of: number }
-  | { at: 'plan'; plan: NotesPlan; fits: boolean }
+  | { at: 'plan'; plan: NotesPlan; fits: boolean; world?: World }
   | { at: 'making'; done: number; of: number }
   | { at: 'done'; made: Made; plan: NotesPlan }
   | { at: 'undone' };
 
+/** A folder Wrizo made of her world (it holds _wrizo.json): it comes back as it went out. */
+interface World { side: Sidecar; notes: NoteFile[]; pictures: Map<string, File> }
+
 const NOTE = /\.(md|markdown|mdown|txt)$/i;
+/** The Cards a world brings, counted as its Export window counted them (a Map's words are not among them), and the notes she added outside. */
+const worldCards = (w: World): number => w.side.notes.filter((s) => { const boxes = w.side.boards.find((b) => b.id === s.board)?.boxes ?? [], box = boxes.find((x) => x.id === s.box); return !box || !isMapWord(boxes, box); }).length + w.notes.filter((n) => !w.side.notes.some((s) => s.path === n.path)).length;
+const worldLinks = (w: World): number => w.side.boards.reduce((n, b) => n + b.boxes.filter((x) => x.kind === 'connection' && x.connA && x.connB).length, 0) + w.side.links.length;
 const ROOT_FILES_SHOWN = 6;
 const draw = () => new Promise<void>((r) => { setTimeout(r, 0); });
 const num = (n: number) => n.toLocaleString('en-US');
@@ -36,6 +43,7 @@ const CardIcon = () => glyph(<><path d="M5 4h14v16H5z" /><path d="M8 9h8M8 13h8M
 const LinkIcon = () => glyph(<><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7L11.5 6.8" /><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1.5-1.5" /></>);
 const FlagIcon = () => glyph(<path d="M6 21V4h11l-2.5 4L17 12H6" />);
 const ArrowIcon = () => glyph(<path d="M4 12h15M13 6l6 6-6 6" />);
+const PictureIcon = () => glyph(<><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9" r="1.3" /></>);
 
 export default function ImportNotes() {
   const navigate = useNavigate();
@@ -60,21 +68,36 @@ export default function ImportNotes() {
     const within = (f: File) => { const p = whole(f); return p.startsWith(`${top}/`) ? p.slice(top.length + 1) : p; };
     const out: NoteFile[] = [];
     set({ at: 'reading', done: 0, of: files.length });
+    let side: Sidecar | null = null, root = '';
     try {
       for (let i = 0; i < files.length; i += 50) {
         out.push(...await Promise.all(files.slice(i, i + 50).map(async (f) => ({ path: within(f), text: NOTE.test(f.name) ? await f.text() : '' }))));
         set({ at: 'reading', done: Math.min(i + 50, files.length), of: files.length });
         await draw();
       }
+      // her world's own file, at the top or in the folder that holds everything she picked (hidden files aside): then the notes and pictures are read from there. A world inside a larger folder of notes
+      // is read with the rest, as notes
+      const seen = files.map(within).filter((p) => !/(^|\/)\./.test(p));
+      const mark = seen.filter((p) => p === SIDECAR || p.endsWith(`/${SIDECAR}`)).find((p) => seen.every((q) => q.startsWith(p.slice(0, -SIDECAR.length))));
+      if (mark) { side = readSidecar(await files.find((f) => within(f) === mark)!.text()); root = mark.slice(0, -SIDECAR.length); }
     } catch { set({ at: 'choose', said: 'folderUnread' }); return; }   // a file taken away or locked while it was read: nothing is made of half a folder
+    if (side) {
+      const notes = out.filter((n) => n.path.startsWith(root) && NOTE.test(n.path)).map((n) => ({ path: n.path.slice(root.length), text: n.text }));
+      const pictures = new Map(files.map((f): [string, File] => [within(f), f]).filter(([p]) => p.startsWith(`${root}${PICTURES}/`)).map(([p, f]) => [p.slice(root.length), f]));
+      const plan = { ...planNotes(side.title, notes), title: side.title, left: [], dangling: [] };
+      set({ at: 'plan', plan, fits: roomFor(plan), world: { side, notes, pictures } });
+      return;
+    }
     const plan = planNotes(top, out);
     set(plan.notes.length ? { at: 'plan', plan, fits: roomFor(plan) } : { at: 'choose', said: 'folderNone' });
   };
 
-  const make = async (plan: NotesPlan) => {
-    set({ at: 'making', done: 0, of: plan.notes.length });
+  const make = async (plan: NotesPlan, world?: World) => {
+    const of = world ? worldCards(world) : plan.notes.length;
+    set({ at: 'making', done: 0, of });
     await draw();
-    const made = await makeNotes(plan, async (done) => { set({ at: 'making', done, of: plan.notes.length }); await draw(); });
+    const tick = async (done: number) => { set({ at: 'making', done, of }); await draw(); };
+    const made = world ? await makeWorld(world.side, world.notes, world.pictures, tick) : await makeNotes(plan, tick);
     set({ at: 'done', made, plan });
   };
 
@@ -125,6 +148,20 @@ export default function ImportNotes() {
     );
   };
 
+  // a world she is bringing back: what its own file says it holds
+  const worldMakes = (w: World) => {
+    const boards = w.side.boards.length, cards = worldCards(w), links = worldLinks(w), pictures = w.pictures.size;
+    return (
+      <ul className="wz-folder-makes" data-folder-makes data-folder-world>
+        {row('project', 1, <FolderIcon />, say('folderProjectRow', { name: projectName(w.side.title) }), t('folderProjectWhy'))}
+        {row('boards', boards, <BoardIcon />, t(boards === 1 ? 'folderBoardOne' : 'folderBoardMany'), t('folderWorldBoardsWhy'))}
+        {row('cards', cards, <CardIcon />, t(cards === 1 ? 'folderCardOne' : 'folderCardMany'), t('folderWorldCardsWhy'))}
+        {links > 0 && row('links', links, <LinkIcon />, t(links === 1 ? 'folderLinkOne' : 'folderLinkMany'), t('folderLinksWhy'))}
+        {pictures > 0 && row('pictures', pictures, <PictureIcon />, t(pictures === 1 ? 'folderPictureOne' : 'folderPictureMany'), t('folderPicturesWhy'))}
+      </ul>
+    );
+  };
+
   // the links that find no note, each with the note that holds it: before she presses, and again after
   const lost = (p: NotesPlan) => <ul className="wz-folder-list" data-folder-lost>{p.dangling.map((d, i) => <li key={i}><em>[[{d.to}]]</em> {p.notes[d.from].name}</li>)}</ul>;
 
@@ -135,7 +172,7 @@ export default function ImportNotes() {
     body = (
       <div className="wz-folder-cols">
         <section><h3>{t('folderYours')}</h3>{tree(p)}<p className="wz-folder-quiet">{t('folderSub')}</p></section>
-        <section><h3>{t('folderWillMake')}</h3>{makes(p)}</section>
+        <section><h3>{t('folderWillMake')}</h3>{step.world ? worldMakes(step.world) : makes(p)}</section>
       </div>
     );
     foot = (
@@ -143,14 +180,14 @@ export default function ImportNotes() {
         <span className="wz-folder-quiet" role={step.fits ? undefined : 'status'} data-folder-says>{t(step.fits ? 'folderUndoSays' : 'folderTooBig')}</span>
         {!step.fits && chooser('folderOther', 'wz-export-btn')}
         <button type="button" className="wz-export-btn" data-folder-cancel onClick={leave}>{t('folderCancel')}</button>
-        <button type="button" className="wz-export-go" data-folder-go disabled={!step.fits} onClick={() => { void make(p); }}><DownIcon /> {count(p.notes.length, 'folderGoOne', 'folderGo')}</button>
+        <button type="button" className="wz-export-go" data-folder-go disabled={!step.fits} onClick={() => { void make(p, step.world); }}><DownIcon /> {step.world ? t('folderGoWorld') : count(p.notes.length, 'folderGoOne', 'folderGo')}</button>
       </>
     );
   } else if (step.at === 'done') {
     const { plan: p, made } = step;
     body = (
       <div className="wz-folder-done">
-        <p className="wz-folder-said" role="status" data-folder-done><TickIcon /> {say('folderDone', { name: p.title })}</p>
+        <p className="wz-folder-said" role="status" data-folder-done><TickIcon /> {say('folderDone', { name: getDrawer(made.drawerId)?.name ?? p.title })}</p>
         {p.dangling.length > 0 && <><h3>{count(p.dangling.length, 'folderLostCountOne', 'folderLostCount')}</h3>
           {lost(p)}</>}
         {p.left.length > 0 && <><h3>{count(p.left.length, 'folderLeftCountOne', 'folderLeftCount')}</h3>

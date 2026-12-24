@@ -62,7 +62,9 @@ function toFoot(el: HTMLDivElement | null): void {
   const panel = el?.closest<HTMLElement>('.wz-tutor-panel');
   if (!el || !panel || !el.parentElement) return;
   const top = el.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop;
-  el.style.minHeight = `${Math.max(0, Math.floor(panel.clientHeight - top - (parseFloat(getComputedStyle(el.parentElement).paddingBottom) || 0)))}px`;
+  const room = `${Math.max(0, Math.floor(panel.clientHeight - top - (parseFloat(getComputedStyle(el.parentElement).paddingBottom) || 0)))}px`;
+  el.style.minHeight = room;
+  el.style.setProperty('--cc-room', room);   // before she presses, what is sent, to whom and what is kept stand in this room together (62-where-said.css)
 }
 
 /** The door in Feedback, above Where Did I Say That?: drawn only where there is a road and AI is on. */

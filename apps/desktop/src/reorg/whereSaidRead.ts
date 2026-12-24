@@ -2,6 +2,8 @@ import { rowsOfCard } from '../store/cardKinds';
 import { boardName, firstPlainLine } from '../store/entryText';
 import { isPictureField } from '../store/peoplePickers';
 import { liveBoxes } from '../store/boxTombstones';
+import { namedCards } from '../store/cardNames';
+import { SOURCE_KIND_ID } from '../store/sourceKind';
 import { editorPlainText } from '../store/lineRows';
 import type { JournalEntry } from '../types';
 import type { MentionSection } from '../store/mentions';
@@ -43,6 +45,12 @@ export function saidOffered(entryId: string): boolean {
 export function saidKind(boards: readonly BibleBoard[], boardId: string, cardId: string): boolean {
   const board = boards.find((b) => b.id === boardId);
   return !!board && kindedCards(board).some((c) => c.card.id === cardId && c.kind !== 'house');
+}
+
+/** Whether this Card has a kind: any such Card's own box carries the row (Fable, Dec 24). A Source Card is a reference, not one of hers. */
+export function saidCarded(boards: readonly BibleBoard[], boardId: string, cardId: string): boolean {
+  const board = boards.find((b) => b.id === boardId);
+  return !!board && namedCards([board]).some((c) => c.card.id === cardId && !!c.card.cardKind && c.card.cardKind !== SOURCE_KIND_ID);
 }
 
 /** The picture on a Card (its picture field), as Story Bible reads it: a file of the same Board. */

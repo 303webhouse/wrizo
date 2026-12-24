@@ -45,6 +45,7 @@ import { useWayBack } from './useWayBack';
 import { useChromeDissolve } from './useChromeDissolve';
 import { useLexicon } from '../store/themeLexicon';
 import { useDeskLexicon, deskTerm } from '../store/deskLexicon';
+import type { DeskTermId } from '../store/lexicon/terms';
 import { describePageHome, boardDrawerLine } from '../store/pageHome';
 import { routeForEntry } from '../store/routeForEntry';
 import { useCascade } from './Cascade';
@@ -77,6 +78,7 @@ import { kindsOn, fieldsOfKind } from '../store/cardKinds';
 import { cardHeight, placeKindId, CARD_W } from '../store/studioFind';
 import { sameLine } from '../store/mapLines';
 import { PeopleChartView, type Beside } from '../reorg/PeopleChartView';
+import { webOn } from '../studio/web/hands';
 import { CardTable } from '../reorg/CardTable';
 import { kindOf, homeViewOf, isDeck, withHomeView, doorHome, namedKindOf, openingViewOf, withNamedKind, KIND_VIEW, type BoardView, type NamedKind } from '../store/boardKind';
 import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
@@ -105,6 +107,9 @@ import { materializeDeck } from '../decks/engine';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
 import { VISUAL_PRESETS, visualArrival, visualRowOf, type VisualRow } from '../decks/visual';
 import { PEOPLE_PRESET, PLACES_PRESET } from '../decks/people';
+import { WORLD_PRESETS } from '../decks/worldKinds';
+import { withWorldKind } from '../store/worldKinds';
+import { pressBack } from '../store/presetUndo';
 import { withPeopleKinds, withPlaces, hasPlaceCard } from '../store/peopleKinds';
 import { armStartHere, getStartHereCardId, noteDealtCardEdited } from '../store/deckHint';
 import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from '../types';
@@ -177,6 +182,7 @@ const MapRuler = lazy(() => import('../studio/map/MapRuler'));   // and its rule
 const TerrainTray = lazy(() => import('../studio/map/TerrainTray'));   // and Randomize Terrain
 const DrawTray = lazy(() => import('../studio/map/DrawTray'));   // and Draw Terrain's brushes
 const MapLooks = lazy(() => import('../studio/map/looks/MapLooks'));   // and, once it keeps a land, 2D, 3D and Look (MAPS)
+const WebView = lazy(() => import('../studio/web/WebView'));   // the Web, one more view of a Board (VISUAL-B)
 
 // J4 — the Board: a canvas of positioned boxes (I2/I3 realized). Boxes only
 // ever arrive via a port (J4 Slice 2) or, AB4 S2/S5, a pin (a membership
@@ -295,7 +301,9 @@ export function BoardEditor({ id }: { id: string }) {
   const tableHere = plansOn(theme) && !isSystemBoard && !narrowBoard && boardKind === 'board' && hasKinds(boxes);
   // THE PEOPLE CHART (Part C): one more view where a Board holds the Person kind, read from the Board, never saved; in every theme that has Plans (Fable, Dec 22, 7:32 pm: "the chart in the other three themes")
   const chartHere = tableHere && kindsOn(boxes).some((k) => k.id === 'person' || k.name.trim().toLowerCase() === 'person');
-  const offeredViews: BoardView[] = isSystemBoard && boardKind !== 'book' ? ['open'] : [...viewsFor(boardKind, narrowBoard, deckBoard), ...(tableHere ? ['table' as const] : []), ...(chartHere ? ['chart' as const] : [])];
+  // the Web (VISUAL-B, Dec 24): a Board of hers with two Cards or more; a Map draws its own
+  const webHere = webOn(theme) && !isSystemBoard && !narrowBoard && boardKind === 'board' && namedKind !== 'map' && boxes.filter((b) => b.kind === 'text').length >= 2;
+  const offeredViews: BoardView[] = isSystemBoard && boardKind !== 'book' ? ['open'] : [...viewsFor(boardKind, narrowBoard, deckBoard), ...(tableHere ? ['table' as const] : []), ...(chartHere ? ['chart' as const] : []), ...(webHere ? ['web' as const] : [])];
   // VISUAL 1a.3: a Board reached by "Draw on a Board" opens on its canvas for this visit (her kept "shown as" is not written)
   const [inkArrival, setInkArrival] = useState(() => openedAsMap || boardInkWanted(id));
   const boardMode: BoardView = inkArrival && offeredViews.includes('open') ? 'open' : offeredViews.includes(boardModeRaw) ? boardModeRaw : offeredViews.includes(homeView) ? homeView : offeredViews[0];
@@ -322,11 +330,11 @@ export function BoardEditor({ id }: { id: string }) {
   const dimmed = filterHere && filterOpen && filtering(filter) ? new Set(filterAll.filter(b => !cardMatches(b, filter)).map(b => b.id)) : null;
   useEffect(() => { if (dimmed && selectedId && dimmed.has(selectedId)) setSelectedId(null); }, [filter, filterOpen]);   // eslint-disable-line react-hooks/exhaustive-deps -- a Card that dims loses its selection
   useEffect(() => { if (filterOnly) setSelectedId(null); }, [filterOnly]);
-  useEffect(() => { if (boardMode === 'table' || boardMode === 'chart') { setSelectedId(null); setSelectedConnectionId(null); } }, [boardMode, selectedId]);   // the Delete key has nothing to take while the Table shows
+  useEffect(() => { if (boardMode === 'table' || boardMode === 'chart' || boardMode === 'web') { setSelectedId(null); setSelectedConnectionId(null); } }, [boardMode, selectedId]);   // the Delete key has nothing to take while the Table shows
   // the Card that stands beside the chart goes when the chart does
   const [chartAt, setChartAt] = useState<Beside | null>(null);
   const wasChartRef = useRef(false);
-  useEffect(() => { if (wasChartRef.current && boardMode !== 'chart') setPopupBoxId(null); wasChartRef.current = boardMode === 'chart'; }, [boardMode]);
+  useEffect(() => { if (wasChartRef.current && boardMode !== 'chart' && boardMode !== 'web') setPopupBoxId(null); wasChartRef.current = boardMode === 'chart' || boardMode === 'web'; }, [boardMode]);
   useEffect(() => { setFilterOnly(false); }, [filterCards.length]);   // a Card made or removed while gathered: back to the Board, where it can be seen
   const deleteHeldRef = useRef(false);   // the Delete key never takes a dimmed Card
   // VISUAL 1a.3 - DRAWING ON A BOARD. The ink is the Board row's own `strokes` (the field a page's ink already uses: no new field, no migration), normalised by the Board's width as its cards are.
@@ -894,7 +902,7 @@ export function BoardEditor({ id }: { id: string }) {
     // it open on the next flip back to OPEN. Those two projections have their own
     // card affordances (OUTLINE edits text inline; STORYBOARD orders), so the card
     // simply arrives there.
-    if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart') setPopupBoxId(box.id);
+    if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart' || boardMode === 'web') setPopupBoxId(box.id);
   };
 
   // New page card: a real loose page, pinned here in one act; the pin is APPENDED to this component's live boxes (never replaced by the store's copy), so the unmount save neither erases it nor drops unsaved cards [BoardEditor §33]
@@ -971,6 +979,8 @@ export function BoardEditor({ id }: { id: string }) {
     const wrap = wrapRef.current, el = canvasRef.current?.querySelector(`.board-box[data-box-id="${boxId}"]`);
     if (wrap && el) wrap.scrollTop += el.getBoundingClientRect().top - wrap.getBoundingClientRect().top - 24;
   }));
+  // ONE UNDO takes back what a press of a kinds preset brought, unless she has written in it since (store/presetUndo.ts); read BEFORE the Board's cards are changed
+  const keepPress = (after: Box[]) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: pressBack(boxesRef.current, after) }; setCanUndo(true); };
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
     const visual = visualRowOf(deck.id);
     if (visual) { arriveVisual(visual, answers); showDealt(); return; }
@@ -981,8 +991,20 @@ export function BoardEditor({ id }: { id: string }) {
       const added = next !== boxesRef.current;
       showDealt();
       landingRef.current = null;
-      if (added) { boxesRef.current = next; setBoxes(next); }
+      if (added) { keepPress(next); boxesRef.current = next; setBoxes(next); }
       actionToast.show(t(placing ? (added ? 'placesPresetDone' : 'placesPresetHeld') : (added ? 'peoplePresetDone' : 'peoplePresetHeld')));
+      return;
+    }
+    const world = WORLD_PRESETS.find((r) => r.id === deck.id);
+    if (world) {
+      // Rules, Canon, Factions: the kind and ONE empty Card of it, under what stands there, opened where this view can open one; a Board that has both is left as it was (store/worldKinds.ts)
+      const at = { id: generateId(), x: clearOfMenu(NEW_CARD_W), y: maxBottom(boxesRef.current) + ADD_CARD_GAP, w: NEW_CARD_W, h: NEW_CARD_H };
+      const made = withWorldKind(boxesRef.current, world.which, deskTerm, new Date().toISOString(), at);
+      showDealt();
+      landingRef.current = null;
+      if (made.next !== boxesRef.current) { keepPress(made.next); boxesRef.current = made.next; setBoxes(made.next); }
+      if (made.card) { setSelectedId(made.card); showFrom(made.card); if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart') setPopupBoxId(made.card); }
+      actionToast.show(t((made.card ? `${world.which}PresetDone` : `${world.which}PresetHeld`) as DeskTermId));
       return;
     }
     const result = materializeDeck(deck, answers, boxesRef.current, boardStrokes);
@@ -1762,7 +1784,7 @@ export function BoardEditor({ id }: { id: string }) {
       {FLUX3 && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
       <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
-      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
+      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} view={mapLand.view} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
         words={{ door: t('terrainDoor'), more: t('terrainMore'), keep: t('terrainKeep'), back: t('terrainBack'), tag: t('terrainTag'), close: t('terrainClose'), shapes: { coast: t('terrainCoast'), island: t('terrainIsland'), islands: t('terrainIslands'), inlandSea: t('terrainInlandSea'), headland: t('terrainHeadland') } }}
         onTry={setTryLand} onKeep={(held) => {   // and the eleven stand where the five stood (the brief, part D)
           const fresh = mapLand.held === '';
@@ -1814,7 +1836,8 @@ export function BoardEditor({ id }: { id: string }) {
         }} /></Suspense>}
       {/* MAPS: 2D, 3D and Look on the Board's own screen, beside its zoom and ruler (the room's head has them in the World room) */}
       {mapLand.held !== '' && tryLand === null && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><MapLooks key={id} held={mapLand.held} cover={mapLand.cover} view={mapLand.view} look={mapLand.look} className="wz-map-looks--foot" style={{ left: 176, zIndex: sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3 }}
-        mapOf={() => wrapRef.current?.parentElement ?? null} onSee={(choice) => { void mapLand.see(choice); }} onTry={mapLand.tryLook} /></Suspense>}
+        mapOf={() => wrapRef.current?.parentElement ?? null} onSee={(choice) => { void mapLand.see(choice); }} onTry={mapLand.tryLook}
+        made={() => ({ name: boardName(getJournalEntry(id)?.text ?? '', ''), boxes, strokes: boardStrokes })} /></Suspense>}
       {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
       {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>
@@ -1842,7 +1865,9 @@ export function BoardEditor({ id }: { id: string }) {
         face: faceKind(boxes, popupBox) ? <CardFace key={`face-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} boardId={id} /> : undefined,
         facts: <><CardFacts key={popupBox.id} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
           boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />
-          <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id} />
+          <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id}
+            connectHere={(a, b) => { const made = addConnectionRef.current(a, b); return made ? () => removeConnectionRef.current(made) : null; }}
+            onOpenCard={(board, card) => { const here = board === id ? boxesRef.current.find((b) => b.id === card) : undefined; if (here) openCard(here); else { const to = getJournalEntry(board); if (to) { flushNow(); navigate(routeForEntry(to), { state: { openCardId: card, fromBoardId: id, fromBoardTitle: boardName(getJournalEntry(id)?.text ?? '', '') } }); } } }} />
           <LeftOpenRow key={`open-${popupBox.id}`} boxes={boxes} card={popupBox} /></>,
         panel: popupBox.cardKind && !beside ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
@@ -1928,7 +1953,7 @@ export function BoardEditor({ id }: { id: string }) {
   const presetsWindow = (
     <>
       {savePresetOpen && <SaveBoardPreset boxes={boxes} onClose={() => setSavePresetOpen(false)} onSaved={(name) => { setSavePresetOpen(false); actionToast.show(t('myPresetSaved').replace('{name}', () => name)); }} />}
-      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, people, places, ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
+      {myBoardsOpen && <PresetPicker title="reorgPlanPresets" action="myPresetMakeBoard" boards="only" builtInDoors={boardDoors(t, { decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual: reorgFrontOn ? VISUAL_PRESETS : undefined, people, places, ...(people ? { world: WORLD_PRESETS } : {}), ...(kinds ? { leadRoom: KIND_PRESETS[namedKind]?.leadRoom } : {}), use: (deckId) => { setMyBoardsOpen(false); setStartDeckId(deckId); setDeckWizardOpen(true); } })} onClose={() => setMyBoardsOpen(false)} onMakeBoard={(preset) => {
         // a new Board where this one lives, never into this one; one tap brings her back
         setMyBoardsOpen(false);
         const made = makeBoardFromPreset(preset, project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' : 'loose' });
@@ -1936,7 +1961,7 @@ export function BoardEditor({ id }: { id: string }) {
         navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} people={people} places={places} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} people={people} places={places} {...(people ? { world: WORLD_PRESETS } : {})} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );
@@ -2004,7 +2029,7 @@ export function BoardEditor({ id }: { id: string }) {
       style={{ display: 'flex', alignItems: 'center', gap: 4 }}
     >
       {/* W1 - "Show as" replaces the three view tabs (components/ShowAs.tsx): icons first, the word on hover; a Board offers four views, a Book (the Journal) two. */}
-      {(!isSystemBoard || boardKind === 'book') && <ShowAs kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} current={boardMode} onPick={setBoardMode} />}
+      {(!isSystemBoard || boardKind === 'book') && <ShowAs kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} web={webHere} current={boardMode} onPick={setBoardMode} />}
       <button
         type="button"
         className="board-door"
@@ -2112,6 +2137,12 @@ export function BoardEditor({ id }: { id: string }) {
     : boardMode === 'chart' ? (
       <>
         <PeopleChartView boxes={boxes} boardId={id} open={popupBoxId} onOpen={(cardId, at) => { if (!boxesRef.current.some((x) => x.id === cardId)) return; setChartAt(at ?? null); setPopupBoxId(cardId); }} />
+        {cardBox}
+      </>
+    )
+    : boardMode === 'web' ? (
+      <>
+        <Suspense fallback={null}><WebView boxes={boxes} boardId={id} onOpen={(cardId) => { if (!boxesRef.current.some((x) => x.id === cardId)) return; setChartAt(null); setPopupBoxId(cardId); }} /></Suspense>
         {cardBox}
       </>
     )

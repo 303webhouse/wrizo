@@ -121,6 +121,8 @@ const STEP11_GONE = ['boardThreadGrab', 'beginNewPageCard', 'footProgress', 'foo
 const KEEP = {
   // THE PAGES POP-OUT'S ACTS (TRUST, Dec 19; Nick's own words, 12:54 pm: "Move, Copy To, and Trash the Current Page", "Add to This Project"): the reorg's one word set says Page and Sections in every theme, as the Import screen's does
   pageActsHere: 'the Pages pop-out, the reorg\'s one word set: "This Page" (Nick\'s own word)', pageActAskMoveParts: 'the ask before a Move, the reorg\'s one word set: "and its n Sections"', pageActAskCopyParts: 'the ask before a Copy, the reorg\'s one word set: "and its n Sections"', pageActAskAddParts: 'the ask before an Add, the reorg\'s one word set: "and its n Sections"',
+  // L115 (Fable, Dec 24; one set of words in every theme since Nov 30): the Export window's This Page, its World Pack's two lines about her Boards, and the sheet's "… starts the next page."
+  exportScopePage: 'the Export window, one set of words: "This Page"', exportPackNone: 'the Export window, one set of words: "Nothing on These Boards Yet"', exportPackSecrets: 'the Export window, one set of words: "Everything on these Boards goes in"', fillLine: 'the printed page: which paragraph starts the next one',
   // PAGE NUMBERS ON THE PAGE (POLISH, L108; Fable, Dec 23): the line under Page Numbers that says where they show. The printed page, as its neighbours are
   reorgSetupSeamShows: 'the printed page: where its numbers, headers and footers show',
   pageSetupHeading: 'the printed page (Page Setup)', pageSetupNumbers: 'the printed page: page numbers', pageSetupExportNote: 'the printed page: export and print', twPageScroll: 'scrolling the page itself',

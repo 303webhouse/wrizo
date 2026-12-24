@@ -17,6 +17,10 @@ const SRC = join(here, '..', 'src');
 const CLASSIFIED = [
   ['reorg/search/searchLight.ts', 'hers.textContent !== text', 'a style element of its own',
     'writeHers: the text of the <style> it wrote for her own glow, compared so it is not written twice; never her words (Fable, Dec 24)'],
+  ['reorg/publishPages.ts', "td.setAttribute('data-a', th.textContent ?? '')", 'the published sheet (drawn)',
+    "a long table's column names said again at the head of its next page: read from the sheet already drawn, and drawn there once more; never a save, a count, a copy or an export (Fable, Dec 24)"],
+  ['components/NameOffer.tsx', "const head = (node.textContent ?? '').slice(", 'the word before her caret',
+    'onInput: at most 80 characters before the caret in the one text node she typed in, to see whether a name may be offered; never her Page, a save, a count or a copy (TRUST; Fable, Dec 24)'],
   ['store/citeMarks.ts', "words += n.textContent ?? ''", 'two cite marks on one row',
     'between: the few characters between two marks that stand side by side, read to see that they are only spaces; never her Page, a save, a count or a copy (TRUST; Fable, Dec 24, the L113 join)'],
   // the Guide's walk (PRESETS-B, Nov 26): its note field is a small plain-text editor of its own, over the page, with no rows and no hidden markers (the board card's case)
