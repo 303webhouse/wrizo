@@ -1515,7 +1515,7 @@ export function BoardEditor({ id }: { id: string }) {
               S2's own words, not the ordinary board's tool-naming line
               (which would name tools the Shelf structurally never has). */}
           {/* on an empty ordinary board the doors themselves stand in the room (gated on the render list, so a lone board-meta or connection box never counts); a system board shows no row [BoardEditor §52] */}
-          {sorted.length === 0 && !isSystemBoard && (tryLand ?? mapLand.held) === '' && !terrainOpen && <BeginningsRow surface="board" doors={beginningDoors} faded={startersFaded} />}
+          {sorted.length === 0 && boardStrokes.length === 0 && !isSystemBoard && (tryLand ?? mapLand.held) === '' && !terrainOpen && <BeginningsRow surface="board" doors={beginningDoors} faded={startersFaded} />}
           {/* BOARD CLICK-TO-CREATE - the ghost outline of the card being made; moved imperatively (no render per pointermove), never takes the pointer */}
           {!isSystemBoard && <div ref={ghostRef} className="board-create-ghost" aria-hidden="true" style={{ display: 'none' }} />}
           {sorted.length === 0 && systemKind === 'shelf' && <div className="board-canvas-empty" aria-hidden="true">{t('shelfBoardEmpty')}</div>}
