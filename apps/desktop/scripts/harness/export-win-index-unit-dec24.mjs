@@ -7,6 +7,7 @@
 //   W5  her Comments and the marks together: each Comment stands at her words, each mark after its word, and the words are unchanged
 //   W6  no mark is ever written inside her hidden formatting, a highlight's or a size span's
 //   W7  with no Index going out, or nothing counted, the file holds no field, no mark, no settings part and no index style
+//   W8  a mark in a footnote goes with the note into Word's footnotes part
 // Run: node scripts/harness/export-win-index-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -21,7 +22,7 @@ const run = (rel, mods = {}) => {
   new Function('require', 'exports', 'module', out)((p) => { if (p in mods) return mods[p]; throw new Error(`unstubbed import ${p} in ${rel}`); }, module.exports, module);
   return module.exports;
 };
-const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7'];
+const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'];
 const checks = [];
 const J = (v) => JSON.stringify(v);
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: J(detail) });
@@ -38,7 +39,7 @@ const pages = new Map();
 const order = [];
 const page = (id, name, text, more = {}) => { pages.set(id, { id, projectId: 'doc', text, pageSettings: { name }, ...more }); order.push(id); };
 
-let B, W, IA, IW, M, D, CA;
+let B, W, IA, IW, M, D, CA, FN, PT;
 try {
   const marks = run('../../src/store/marks.ts');
   const acts = run('../../src/store/markActs.ts', { './marks': marks });
@@ -46,8 +47,10 @@ try {
   const runs = run('../../src/store/markRuns.ts');
   const figures = run('../../src/store/figures.ts');
   const notes = run('../../src/reorg/footnotes.ts');
+  FN = notes;
   const cites = run('../../src/store/citeMarks.ts', { '../reorg/footnotes': notes });
   const text = run('../../src/reorg/publishingText.ts');
+  PT = text;
   B = run('../../src/store/bookIndex.ts');
   M = run('../../src/store/proseDoc.ts', { './markRuns': runs, '../reorg/publishingText': text, './fontRoster': { faceForSlug: (s) => ({ name: s }) } });
   CA = run('../../src/store/commentAnchors.ts', { './marks': marks, './markOps': ops, './markRuns': runs, './figures': figures, './citeMarks': cites, '../reorg/footnotes': notes, './proseDoc': M });
@@ -129,7 +132,10 @@ const make = (ids, { comments = false, plan = 'made' } = {}) => {
     let text = id === 'ix' ? IA.indexWords(IA.indexPrint('ix', 'doc', { ids, numbers: false })) : e.text;
     if (comments && id !== 'ix') text = CA.anchorComments({ ...e, text }, (note) => said.push(note) - 1);
     if (made) text = made.mark(id, text);
-    return { id, name: e.pageSettings.name, level: 0, md: text, txt: text, src: text, ...(made && id === 'ix' ? { wordIndex: true } : {}) };
+    const nb = FN.readNotes(text);   // her note lines leave the words, as reorg/publishing.ts has it
+    const body = nb.notes.length ? FN.writeMarkers(nb.body, nb.notes.map((n) => n.label), PT.noteMarker) : text;
+    const noted = nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: n.text, html: n.text }));
+    return { id, name: e.pageSettings.name, level: 0, md: body, txt: body, src: body, ...(noted.length ? { notes: noted } : {}), ...(made && id === 'ix' ? { wordIndex: true } : {}) };
   });
   const bytes = D.proseDocx(DOC.title, parts, ids, null, null, said, made?.plan ?? null);
   const files = unzip(bytes);
@@ -187,6 +193,11 @@ try {
   ok('W6 no mark is written inside her hidden formatting: her words as she wrote them, a mark after each said "size"',
     (sized.flat.match(/size«XE "size"»/g) ?? []).length === 2 && !sized.flat.includes('.size') && bare(sized.flat).split('¶').slice(0, 3).join('¶') === bare(untouched.flat).split('¶').slice(0, 3).join('¶'),
     { sized: sized.flat, untouched: untouched.flat });
+  c1.text = 'The herring came in.[^a] Then the brine.\n\n[^a]: Brine was dear that year.';
+  index = B.addEntry(B.emptyIndex(), 'brine', at, 'brine').index;
+  DOC.docSettings = { index };
+  const noted = make(['c1', 'ix']), foot = flat(noted.files['word/footnotes.xml'] ?? '');
+  ok('W8 a mark in her footnote goes with the note into Word’s footnotes, and one in her words stays in the words', noted.flat.includes('Then the brine«XE "brine"».') && foot.includes('Brine«XE "brine"» was dear that year.') && !noted.flat.includes('dear that year'), { words: noted.flat, foot });
   c1.text = was;
 
   index = B.addEntry(B.emptyIndex(), 'kraken', at, 'k').index;
