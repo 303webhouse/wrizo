@@ -63,7 +63,10 @@ try {
   });
 } catch (err) { ok('the run reached its end', false, String((err && err.stack) || err).split('\n').slice(0, 3).join(' | ')); }
 
-const sizeOk = (r) => !!r && !!r.count && !!r.part && r.count.px >= 10.95 && r.count.px <= 11.05 && r.count.px <= r.part.px + 0.05;
+// SUPERSEDED (VISUAL-B, Dec 23; Fable's 1:11 pm, row 18: the count is 13 px at 2560 and 11 at 1366, on the size table's curve). The line as it stood, verbatim:
+//> const sizeOk = (r) => !!r && !!r.count && !!r.part && r.count.px >= 10.95 && r.count.px <= 11.05 && r.count.px <= r.part.px + 0.05;
+const countSize = (w) => Math.round(2 * (11 + 2 * Math.min(1, Math.max(0, (w - 1366) / 1194)))) / 2;
+const sizeOk = (r, w) => !!r && !!r.count && !!r.part && Math.abs(r.count.px - countSize(w)) <= 0.3 && r.count.px <= r.part.px + 0.05;
 const beside = (theme, r) => (theme === 'plateau' ? r?.part : r?.project);
 const faceOk = (theme, r) => !!r && !!r.count && !!beside(theme, r) && r.count.face === beside(theme, r).face;
 const all = Object.entries(read);
@@ -71,14 +74,18 @@ ok(`P0 each theme is worn and the count was read at both sizes (${all.filter(([,
 for (const [theme, name] of THEMES) {
   for (const [w] of SIZES) {
     const r = read[`${theme}-${w}`];
-    ok(`N-${name}-${w} the count (${r?.count?.px} px) is the 11 px label size, no larger than the Section's name (${r?.part?.px} px)`, sizeOk(r), r && { count: r.count, part: r.part });
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's 1:11 pm, row 18: the count is 13 px at 2560 and 11 at 1366, on the size table's curve). The line as it stood, verbatim:
+    //> ok(`N-${name}-${w} the count (${r?.count?.px} px) is the 11 px label size, no larger than the Section's name (${r?.part?.px} px)`, sizeOk(r), r && { count: r.count, part: r.part });
+    ok(`N-${name}-${w} the count (${r?.count?.px} px) is its size for this width (${countSize(w)} px), no larger than the Section's name (${r?.part?.px} px)`, sizeOk(r, w), r && { count: r.count, part: r.part });
     ok(`F-${name}-${w} the count (${r?.count?.face}) is drawn in the face of the bar's labels (${beside(theme, r)?.face})`, faceOk(theme, r), r && { count: r.count, label: beside(theme, r) });
   }
 }
 ok('L-Arbor the count is drawn in lining figures, at 1366 and 2560', SIZES.every(([w]) => /lining-nums/.test(read[`plateau-${w}`]?.count?.nums || '')), SIZES.map(([w]) => [w, read[`plateau-${w}`]?.count?.nums]));
 {
   const r = read['plateau-1366'];
-  ok('MUT the count read at 16 px turns N red', !!r && !!r.count && !!r.part && !sizeOk({ ...r, count: { ...r.count, px: 16 } }) && sizeOk({ ...r, count: { ...r.count, px: 11 }, part: { ...r.part, px: 12 } }), r && r.count);
+  // SUPERSEDED (VISUAL-B, Dec 23; Fable's 1:11 pm, row 18: the count is 13 px at 2560 and 11 at 1366, on the size table's curve). The line as it stood, verbatim:
+  //> ok('MUT the count read at 16 px turns N red', !!r && !!r.count && !!r.part && !sizeOk({ ...r, count: { ...r.count, px: 16 } }) && sizeOk({ ...r, count: { ...r.count, px: 11 }, part: { ...r.part, px: 12 } }), r && r.count);
+  ok('MUT the count read at 16 px turns N red', !!r && !!r.count && !!r.part && !sizeOk({ ...r, count: { ...r.count, px: 16 } }, 1366) && sizeOk({ ...r, count: { ...r.count, px: 11 }, part: { ...r.part, px: 12 } }, 1366), r && r.count);
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 900)}`);

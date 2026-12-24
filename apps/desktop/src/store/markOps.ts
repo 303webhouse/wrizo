@@ -70,6 +70,9 @@ export function runOrder(marks: readonly Stored[], placed: Placed): Mark[] {
 /** A mark is a Comment when it carries words of hers. */
 export const isComment = (m: Stored): m is Mark => !m.gone && typeof (m as Mark).note === 'string' && (m as Mark).note !== '';
 
+/** The most characters a Comment holds (the engine's cap, handed on so a screen need not read the engine). */
+export { NOTE_CAP };
+
 // ---- WORDS CHANGED BEHIND THE EDITOR (Find and Replace; Fable's 9:41 am, tip 1 item 3: "say what happens to it, with a check each") ---------------------------------------------------------------------------------------------------
 /** The marks after a Replace wrote its finds (one told edit each, last place first, so the places above stay true): each mark moves with its words, as it does for her typing; a plain highlight whose words the replace changed goes (a stamp), and is handed back as `cut` so the Replace's own Undo can bring it back; a Comment stays. */
 export function afterReplace(before: string, marks: readonly Stored[], edits: ReadonlyArray<{ start: number; removed: number; added: string }>, at: string): { marks: Stored[]; cut: Mark[] } {

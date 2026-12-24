@@ -223,3 +223,25 @@ export function screenLineStart(row: HTMLElement, col: number): number {
   }
   return lo;
 }
+
+// THE PAGE'S TWO ENDS: page 1's header and the last page's footer have no break to stand at. Each is a block beside the text in the editor's wrapper, never inside the editable: no caret, key or copy meets it
+export interface PageEnd { a: string; b: string; right: boolean }
+export function setEnds(ed: HTMLElement, head: PageEnd | null, foot: PageEnd | null): void {
+  const wrap = ed.parentElement;
+  if (!wrap) return;
+  for (const [name, spec] of [['head', head], ['foot', foot]] as const) {
+    let e = wrap.querySelector(`:scope > .wz-page-end[data-end="${name}"]`);
+    if (!spec || (!spec.a && !spec.b)) { e?.remove(); continue; }
+    if (!e) {
+      e = document.createElement('div');
+      e.className = 'wz-page-end';
+      e.setAttribute('data-end', name);
+      e.setAttribute('aria-hidden', 'true');
+    }
+    if (e.getAttribute('data-a') !== spec.a) e.setAttribute('data-a', spec.a);
+    if (e.getAttribute('data-b') !== spec.b) e.setAttribute('data-b', spec.b);
+    e.toggleAttribute('data-right', spec.right);
+    if (name === 'head') { if (e.nextSibling !== ed) wrap.insertBefore(e, ed); }
+    else if (ed.nextSibling !== e) wrap.insertBefore(e, ed.nextSibling);
+  }
+}
