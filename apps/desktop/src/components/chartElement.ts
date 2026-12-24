@@ -1,6 +1,7 @@
 // THE CHART ON THE PAGE (Figures tip 4, FIX): <wz-chart> draws her chart with the drawer (store/chartDraw.ts) into its own shadow, so not one of its words is in the page's text (innerText, textContent, search,
 // count, copy and the saved words read the block's lines alone), and they still wear the page's faces. It draws at the size it is given, again when that changes or the theme or the page's tone does.
 import { drawChart, type ChartInks, type ChartKind } from '../store/chartDraw';
+import { ensureThemeFonts } from '../store/themeFonts';
 
 interface Spec { kind: ChartKind; rows: { label: string; value: number; text: string }[]; name: string; number: string; colour: string | null; note: string }
 
@@ -29,6 +30,7 @@ class WzChart extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     LIVE.add(this);
     watchTheme();
+    ensureThemeFonts('machina');   // a chart's words are Source Sans in every theme (the Wrizors; themes note §1): the face comes with Machina's
     this.sizes = new ResizeObserver(() => this.draw());
     this.sizes.observe(this);
     this.draw();
