@@ -6,7 +6,7 @@
 //   T5  a spreadsheet pasted in (tabs and line breaks) fills from the cell on, the table growing to hold it
 //   T6  the page's own Ctrl Z takes the last act back as one step; the table is still drawn
 //   T7  a press on a cell on the page opens that cell with its words; Escape shuts the box and the words stay
-//   T8  a caption and a Note typed in the tools are in the table's words and drawn; after a reload the table stands whole, in the list as Figure 1
+//   T8  a caption and a Note typed in the tools are in the table's words and drawn; after a reload the table stands whole, in the list as Table 1
 // Run:  node apps/desktop/scripts/harness/figures-table-live-dec23.mjs   (on the runner; a box turn on this machine)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -80,7 +80,7 @@ await withHarness(async (app) => {
   const b1 = await boxIn();
   ok('T1 the Table button makes a table after her paragraph (blank lines either side), drawn on the page, ONE box open over its first head cell and focused; the page has not moved',
     !!tb && g.text.startsWith(`${A}\n\n\`\`\`figure:table`) && /```\n\nBetween/.test(g.text) && tb.head.length === 3 && tb.rows.length === 3 && words(g.text) === SEED && !!b1 && b1.focus && b1.n === 1 && J(g.r.slice(0, 3)) === J(rect0.slice(0, 3))
-      && await ev("document.querySelectorAll('.forward-only-editor .md-fig-head.md-fig-table').length") === 1, { b1, rect: [rect0, g.r], text: g.text.slice(0, 220) });
+      && await ev("document.querySelector('.forward-only-editor').querySelectorAll('.md-fig-head.md-fig-table').length") === 1, { b1, rect: [rect0, g.r], text: g.text.slice(0, 220) });
 
   // T2
   await app.typeKeys('Port'); await key('Tab'); await app.typeKeys('Tonnes'); await key('Tab'); await app.typeKeys('Year');
@@ -128,7 +128,7 @@ await withHarness(async (app) => {
   await app.keyCombo('z'); await sleep(900);
   g = await geo(); tb = TBL(g.text);
   ok('T6 the page\'s own Ctrl Z takes the last act (the paste) back as one step; the table is still drawn',
-    !!tb && g.text !== before6 && tb.head[0] === 'Port' && tb.rows[0][0] === 'Salt' && await ev("document.querySelectorAll('.forward-only-editor .md-fig-head.md-fig-table').length") === 1, { head: tb && tb.head, rows: tb && tb.rows });
+    !!tb && g.text !== before6 && tb.head[0] === 'Port' && tb.rows[0][0] === 'Salt' && await ev("document.querySelector('.forward-only-editor').querySelectorAll('.md-fig-head.md-fig-table').length") === 1, { head: tb && tb.head, rows: tb && tb.rows });
 
   // T7
   const cell = await ev("(() => { const tr = document.querySelectorAll('.forward-only-editor .md-fig-head.md-fig-table .md-fig-tr')[2]; const td = tr && tr.querySelectorAll(':scope > .md-fig-td')[0]; if (!td) return null; const r = td.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
@@ -154,8 +154,8 @@ await withHarness(async (app) => {
   await press('#wz-sliver-tab-figures', 700);
   await until("!!document.querySelector('[data-figures]') && Number(document.querySelector('[data-figures]').dataset.counts) >= 1", 'the list');
   const rows = await ev("[...document.querySelectorAll('[data-figure-row]')].map((r) => r.dataset.figureRow)");
-  ok('T8 a caption and a Note typed in the tools are in the table\'s words; after a reload the table stands whole, drawn, in the list as Figure 1',
-    !!tb && tb.caption === 'Cargo by port' && /note=Harbour%20ledger/.test(tb.attrs) && !!tr && tr.caption === 'Cargo by port' && tr.rows.length === 4 && J(rows) === J(['Figure 1']) && await ev("document.querySelectorAll('.forward-only-editor .md-fig-head.md-fig-table').length") === 1 && words(gr.text) === SEED, { tb: tb && { caption: tb.caption, attrs: tb.attrs }, drawn, rows });
+  ok('T8 a caption and a Note typed in the tools are in the table\'s words; after a reload the table stands whole, drawn, in the list as Table 1',
+    !!tb && tb.caption === 'Cargo by port' && /note=Harbour%20ledger/.test(tb.attrs) && !!tr && tr.caption === 'Cargo by port' && tr.rows.length === 4 && J(rows) === J(['Table 1']) && await ev("document.querySelector('.forward-only-editor').querySelectorAll('.md-fig-head.md-fig-table').length") === 1 && words(gr.text) === SEED, { tb: tb && { caption: tb.caption, attrs: tb.attrs }, drawn, rows });
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);

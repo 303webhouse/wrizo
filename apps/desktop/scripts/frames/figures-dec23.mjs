@@ -55,5 +55,5 @@ export default {
   'figures-picture': async (app, ctx) => { await open(app, ctx, false); await view(app, '.md-fig-picture'); await sleep(500); },
   'figures-picture-selected': async (app, ctx) => { await open(app, ctx, false); await view(app, '.md-fig-picture'); await sleep(400); await press(app, '.md-fig-picture'); },
   'figures-table-selected': async (app, ctx) => { await open(app, ctx, false); await view(app, '.md-fig-table'); await sleep(400); await press(app, '.md-fig-table .md-fig-art'); },
-  'figures-table-cell': async (app, ctx) => { await open(app, ctx, true); await view(app, '.md-fig-table'); await sleep(400); await press(app, '.md-fig-table .md-fig-tr:nth-child(3) .md-fig-td:nth-child(2)'); await sleep(500); },
+  'figures-table-cell': async (app, ctx) => { await open(app, ctx, true); await view(app, '.md-fig-table'); await sleep(400); await app.evalJs("(() => { const tds = document.querySelectorAll('.forward-only-editor .md-fig-head.md-fig-table .md-fig-td'); const td = tds[4]; if (td) td.setAttribute('data-frame-cell', ''); return null; })()"); await press(app, '[data-frame-cell]'); await sleep(500); },
 };

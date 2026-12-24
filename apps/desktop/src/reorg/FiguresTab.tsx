@@ -213,7 +213,11 @@ function PictureTools({ pic, onBack, onRef }: { pic: PicRef; onBack: () => void;
     const old = pictureNow(ref.current)?.f;
     if (!file || !old) return;
     void addPicture(file,
-      (id, w, h) => { if (change((text, start) => pictureFile(text, start, id, w, h))) { const nt = pictureRefOf(id); if (nt) onRef(nt); } },
+      (id, w, h) => {
+        // the new file's place is read from the words just made (the page may not have drawn them yet): the same picture, under its new name
+        let nt: PicRef | null = null;
+        if (change((text, start) => { const r = pictureFile(text, start, id, w, h); if (r) { const same = readFigures(r).filter((x) => x.kind === 'picture' && x.id === id); nt = { id, nth: Math.max(0, same.findIndex((x) => x.start === start)) }; } return r; }) && nt) onRef(nt);
+      },
       () => { if (old.id) change((text, start) => pictureFile(text, start, old.id as string, old.w as number, old.h as number)); },
     ).then((line) => { if (line) whisperLine(deskTerm(line)); });
   };
