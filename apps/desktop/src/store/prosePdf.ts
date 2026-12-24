@@ -277,7 +277,8 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
         open();
         for (const row of t.rows) {
           if (y - (row.length - 1) * geo.pitch < floor(geo, count(bringing(row, geo))) && row.length < pageLines(geo) && y < geo.top) { rule(y + geo.pitch - 3.5); turn(); open(); }
-          row.forEach(flow);
+          // a row taller than a page runs on over it, and each page it runs on to says the column names again
+          row.forEach((l) => { if (y < floor(geo, count(bringing([l], geo))) && y < geo.top) { rule(y + geo.pitch - 3.5); turn(); open(); } flow(l); });
         }
         rule(y + geo.pitch - 3.5);
       }
