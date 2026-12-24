@@ -73,7 +73,7 @@ put('journalEntries', board('b-people', 'People', [
   card('src1', 'The Tide Book', 0.6, { cardKind: 'source', fields: { 'src-type': 'Book', 'src-authors': 'Oake, Maren', 'src-year': '2026', 'src-title': 'The Tide Book', 'src-publisher': 'Quay Press' } }),
 ]));
 put('journalEntries', board('b-map', 'Map', [
-  { id: 'meta-map', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, land: lands.hold(lands.roll('island', 3)) },
+  { id: 'meta-map', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, land: { held: lands.hold(lands.roll('island', 3)), at: AT } },
   card('ford', 'Orrin’s Ford\nA day upriver.', 0.1, {}),
 ]));
 

@@ -15,11 +15,11 @@ import { SIGNED_OUT_KEY } from '../store/signedOutHere';
 import { INTAKE_GATE } from '../store/intakeGate';
 import { liveBoxes } from '../store/boxTombstones';
 import { titleOfText } from '../reorg/backMenu/planOps';
-import { markdownToHtml, plainToHtml } from '../reorg/publishingHtml';
+import { boardElsewhere, cardFacts, pageElsewhere, phonePage } from './phonePage';
 import type { Box } from '../types';
 import { Icon, Sign, type IconName } from './icons';
 import { redrawPhoto, PHOTO_NAME, type Photo } from './photo';
-import { startFiles } from '../store/files';
+import { fileUrl, startFiles } from '../store/files';
 import { useFileUrl } from '../store/useFileUrl';
 import { whoIsHere, type Who } from './session';
 import { sendPhoto, sendWaiting, waitingNotes, writeNote } from './sendNote';
@@ -403,7 +403,7 @@ function Doc({ t, words, route }: { t: T; words: Words; route: Extract<Route, { 
         )}
       </div>
       <div className={route.view === 'read' ? 'mc-body mc-reading' : 'mc-body'}>
-        {route.view === 'read' && <ReadPart t={t} id={part.id} script={part.script} heading={doc.parts.length > 1 ? `${numbered(t, n)} · ${part.name}` : ''} />}
+        {route.view === 'read' && <ReadPart t={t} id={part.id} before={doc.parts.slice(0, n - 1).map((p) => p.id)} script={part.script} heading={doc.parts.length > 1 ? `${numbered(t, n)} · ${part.name}` : ''} />}
         {route.view === 'plan' && <Plan t={t} words={words} id={route.id} parts={doc.parts} open={part.id} />}
         {route.view === 'assets' && <Assets t={t} words={words} doc={doc.name} part={part} />}
       </div>
@@ -411,16 +411,33 @@ function Doc({ t, words, route }: { t: T; words: Words; route: Extract<Route, { 
   );
 }
 
-/** One Part, to read. The app's own pure reader of her marks (the one Publish uses) makes the markup, and escapes every word. A screenplay's text is its lines: read only. */
-function ReadPart({ t, id, script, heading }: { t: T; id: string; script: boolean; heading: string }): ReactNode {
-  const text = getJournalEntry(id)?.text ?? '';
+/** What her Page or Board holds and the phone does not draw, a line each (mobile/phonePage.ts). */
+function Elsewhere({ t, what }: { t: T; what: DeskTermId[] }): ReactNode {
+  return <>{what.map((word) => <p key={word} className="mc-oncomputer" data-mc-oncomputer="">{t(word)}</p>)}</>;
+}
+
+/** One Part, to read: the markup Publish would make of it (mobile/phonePage.ts), every word escaped by those readers. Read only. */
+function ReadPart({ t, id, before, script, heading }: { t: T; id: string; before: string[]; script: boolean; heading: string }): ReactNode {
   const drawn = getJournalEntry(id)?.strokes;
+  const html = phonePage(id, before), there = pageElsewhere(id);
+  const body = useRef<HTMLDivElement | null>(null);
+  // her pictures, asked for once the words stand; one that cannot be had says so in its place
+  useEffect(() => {
+    let live = true;
+    for (const img of body.current?.querySelectorAll<HTMLImageElement>('img[data-fig-file]') ?? []) {
+      void fileUrl(`file:${img.dataset.figFile}`).then((url) => { if (!live) return; if (url) img.src = url; else img.replaceWith(img.dataset.figMissing ?? ''); });
+    }
+    return () => { live = false; };
+  }, [html]);
+  const head = heading && <div className="mc-ph">{heading}</div>;
   // a page that holds only a drawing is shown as one; with words as well, the words (her ink sits over the desk's own line breaks, which the phone does not have)
-  if (!text.trim()) return drawn?.length ? <article className="mc-page">{heading && <div className="mc-ph">{heading}</div>}<Drawing strokes={drawn} label={t('mobileSketch')} /></article> : <Nothing t={t} />;
+  if (!html && drawn?.length) return <article className="mc-page">{head}<Drawing strokes={drawn} label={t('mobileSketch')} /><Elsewhere t={t} what={there} /></article>;
+  if (!html && !there.length) return <Nothing t={t} />;
   return (
     <article className={script ? 'mc-page mc-script' : 'mc-page'}>
-      {heading && <div className="mc-ph">{heading}</div>}
-      <div dangerouslySetInnerHTML={{ __html: script ? plainToHtml(text) : markdownToHtml(text) }} />
+      {head}
+      <Elsewhere t={t} what={there} />
+      <div ref={body} dangerouslySetInnerHTML={{ __html: html }} />
     </article>
   );
 }
@@ -500,6 +517,7 @@ function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extrac
       </Head>
       <div className="mc-body mc-boardroom">
         {mine.length > 0 && <WaitingList t={t} notes={mine} />}
+        <Elsewhere t={t} what={boardElsewhere(b.boxes ?? [])} />
         <ul className={route.as === 'wall' ? 'mc-wall' : 'mc-list'}>
           {cards.map((c) => <li key={c.id}><button type="button" className="mc-card" style={cardEdge(b.id, c.id)} data-card={c.id} onClick={() => go('card', b.id, c.id)}>{c.file && <CardPhoto t={t} file={c.file} />}{(!c.file || cardText(c)) && <CardWords text={cardText(c) || words.untitled} />}</button></li>)}
         </ul>
@@ -509,6 +527,15 @@ function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extrac
   );
 }
 
+/** A Card's filled boxes: her Portrait as a picture, the rest as name and words. */
+function Facts({ t, facts }: { t: T; facts: ReturnType<typeof cardFacts> }): ReactNode {
+  if (!facts.length) return null;
+  return (
+    <dl className="mc-facts">
+      {facts.map((f) => <div key={f.id}><dt>{f.name}</dt><dd>{f.file ? <CardPhoto t={t} file={f.file} /> : f.text}</dd></div>)}
+    </dl>
+  );
+}
 function Card({ t, words, board, box }: { t: T; words: Words; board: string; box: string }): ReactNode {
   const b = getJournalEntries().find((e) => e.id === board);
   const c = cardsOf(liveBoxes(b?.boxes)).find((x) => x.id === box);
@@ -517,7 +544,7 @@ function Card({ t, words, board, box }: { t: T; words: Words; board: string; box
       <Head t={t} title={t('mobileCard')} sub={b ? boardName(b, words.untitled) : undefined} />
       <div className="mc-body mc-boardroom">
         {!c && <Nothing t={t} />}
-        {c && c.kind === 'text' && <div className="mc-card mc-card-open" style={cardEdge(board, box)}>{c.file && <CardPhoto t={t} file={c.file} />}<CardWords text={c.text ?? ''} /></div>}
+        {c && c.kind === 'text' && <div className="mc-card mc-card-open" style={cardEdge(board, box)}>{c.file && <CardPhoto t={t} file={c.file} />}<CardWords text={c.text ?? ''} /><Facts t={t} facts={cardFacts(b?.boxes ?? [], c, words.untitled)} /></div>}
         {c && c.kind === 'page-pin' && <button type="button" className="mc-card" onClick={() => c.entryId && go('doc', c.entryId, 'read')}><CardWords text={cardText(c)} /></button>}
       </div>
     </>
