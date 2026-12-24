@@ -1,6 +1,6 @@
 // HER FIGURE, THREE WAYS (VISUAL-B; the Character screen): large on its sheet, head and shoulders in the family's small frames, and whole in the Cast, all on one ground line. A picture of hers is shown whole, never
 // cut at the head; else the person she kept (INK's figures, drawn by INK's own engine); else her initial, standing on the line. The drawing engine loads once, when a kept person is on the screen.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useFileUrl } from '../../store/useFileUrl';
 import { isKept } from '../../store/keptPerson';
 import type { Person } from '../../studio/people/types';
@@ -25,12 +25,16 @@ export const initialOf = (name: string): string => (name.trim().replace(/^the\s+
 export interface Likeness { file?: string; kept?: unknown; name: string }
 
 const personFor = (e: Engine | null, l: Likeness, tried?: Person | null): Person | null => tried ?? (e && !l.file && isKept(l.kept) ? e.personOfKept(l.kept) : null);
+/** them and their drawing, made again only when what they are drawn from changes (a letter typed beside them draws nothing) */
+function useDrawn(e: Engine | null, l: Likeness, id: string, tried?: Person | null): { p: Person; drawing: { __html: string } } | null {
+  return useMemo(() => { const p = personFor(e, l, tried); return p && e ? { p, drawing: { __html: e.svg(p, id) } } : null; }, [e, l.kept, l.file, id, tried]);   // eslint-disable-line react-hooks/exhaustive-deps
+}
 
 /** THE LARGE FIGURE on its sheet of paper: `w` by `h` px, `foot` px of floor under the ground line, `air` px kept above and beside her. */
 export function BigFigure({ who, tried, w, h, foot, air, side, ask }: { who: Likeness; tried: Person | null; w: number; h: number; foot: number; air: number; side: number; ask: ReactNode }) {
   const e = useEngine(!!tried || isKept(who.kept));
   const url = useFileUrl(tried ? undefined : who.file);
-  const p = personFor(e, who, tried);
+  const drawn = useDrawn(e, who, `who-big${tried ? '-t' : ''}-${who.name.replace(/[^a-zA-Z0-9]/g, '')}`, tried), p = drawn?.p ?? null;
   const floor = <><rect x="0" y={h - foot} width={w} height={foot} className="wz-who-floor" /><line x1="0" x2={w} y1={h - foot} y2={h - foot} className="wz-who-ground" /></>;
   if (w <= 0 || h <= 0) return null;
   if (p && e) {
@@ -40,7 +44,7 @@ export function BigFigure({ who, tried, w, h, foot, air, side, ask }: { who: Lik
       <svg className="wz-who-big" viewBox={`${cx - vw / 2} ${y0} ${vw} ${vh}`} width={w} height={h} data-who-figure={tried ? 'tried' : 'kept'} role="img" aria-label={who.name}>
         <rect x={cx - vw / 2} y={GROUND} width={vw} height={foot / s} className="wz-who-floor" />
         <line x1={cx - vw / 2} x2={cx + vw / 2} y1={GROUND} y2={GROUND} className="wz-who-ground" strokeWidth={2 / s} />
-        <g dangerouslySetInnerHTML={{ __html: e.svg(p, `who-big${tried ? '-t' : ''}-${who.name.replace(/[^a-zA-Z0-9]/g, '')}`) }} />
+        <g dangerouslySetInnerHTML={drawn!.drawing} />
       </svg>
     );
   }
@@ -60,10 +64,10 @@ export function BigFigure({ who, tried, w, h, foot, air, side, ask }: { who: Lik
 export function Bust({ who, w, h }: { who: Likeness; w: number; h: number }) {
   const e = useEngine(isKept(who.kept));
   const url = useFileUrl(who.file);
-  const p = personFor(e, who);
-  if (p && e) {
-    const [l, t, r] = e.roomBox(p), s = h / 400, vw = w / s;
-    return <svg viewBox={`${(l + r) / 2 - vw / 2} ${t - 26} ${vw} 400`} width={w} height={h} preserveAspectRatio="xMidYMin slice" aria-hidden="true" dangerouslySetInnerHTML={{ __html: e.svg(p, `who-kin${Math.round((l + r) * 7 + t)}`) }} />;
+  const drawn = useDrawn(e, who, `who-kin-${who.name.replace(/[^a-zA-Z0-9]/g, '')}`);
+  if (drawn && e) {
+    const [l, t, r] = e.roomBox(drawn.p), s = h / 400, vw = w / s;
+    return <svg viewBox={`${(l + r) / 2 - vw / 2} ${t - 26} ${vw} 400`} width={w} height={h} preserveAspectRatio="xMidYMin slice" aria-hidden="true" dangerouslySetInnerHTML={drawn.drawing} />;
   }
   if (who.file) return url ? <img src={url} alt="" width={w} height={h} style={{ objectFit: 'cover', objectPosition: 'top' }} draggable={false} /> : null;
   return <span className="wz-who-kin-initial" aria-hidden="true">{initialOf(who.name)}</span>;

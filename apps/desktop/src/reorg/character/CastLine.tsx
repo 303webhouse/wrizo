@@ -1,6 +1,6 @@
 // THE CAST, ALONG THE FOOT (VISUAL-B; the Character screen): everybody on this People Board in her order, on one ground line at one scale (two builds' heights keep their ratio), names under them; the one she is on has
 // the orange line under their feet. A picture stands as a sheet at a grown person's height, an initial as tall as the letter. More than fit: it scrolls sideways and keeps the one she is on in sight.
-import { useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFileUrl } from '../../store/useFileUrl';
 import { isKept } from '../../store/keptPerson';
 import type { PersonRow } from '../../store/worldRoom';
@@ -8,23 +8,25 @@ import { GROUND, initialOf, useEngine, type Engine } from './figures';
 
 const SHEET = { w: 420, h: 600 }, LETTER = 300;
 
-function Stand({ row, x, width, engine, on, names, s, big, onTurn }: { row: PersonRow; x: number; width: number; engine: Engine | null; on: boolean; names: number; s: number; big: boolean; onTurn: (card: string) => void }) {
+// drawn once for each person: a letter typed above costs the Cast nothing
+const Stand = memo(function Stand({ row, x, width, engine, on, names, s, big, onTurn }: { row: PersonRow; x: number; width: number; engine: Engine | null; on: boolean; names: number; s: number; big: boolean; onTurn: (card: string) => void }) {
   const url = useFileUrl(row.picture);
   const p = engine && !row.picture && isKept(row.kept) ? engine.personOfKept(row.kept) : null;
   const room = p && engine ? engine.roomBox(p) : null, mid = x + width / 2;
+  const drawing = useMemo(() => (p && engine ? { __html: engine.svg(p, `cast-${row.card.replace(/[^a-zA-Z0-9]/g, '')}`) } : null), [engine, row.kept, row.picture, row.card]);   // eslint-disable-line react-hooks/exhaustive-deps
   const wide = room ? room[2] - room[0] : row.picture ? SHEET.w : LETTER;
   return (
     <g className={`wz-who-stand${on ? ' on' : ''}`} data-who-cast={row.card} role="button" tabIndex={0} aria-label={row.name} aria-current={on ? 'true' : undefined}
       onClick={() => onTurn(row.card)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onTurn(row.card); } }}>
       <rect x={x - 10} y={GROUND - 640} width={width + 20} height={640 + names / s} fill="transparent" />
-      {p && engine && room ? <g transform={`translate(${mid - (room[0] + room[2]) / 2} 0)`} dangerouslySetInnerHTML={{ __html: engine.svg(p, `cast-${row.card.replace(/[^a-zA-Z0-9]/g, '')}`) }} />
+      {drawing && room ? <g transform={`translate(${mid - (room[0] + room[2]) / 2} 0)`} dangerouslySetInnerHTML={drawing} />
         : row.picture ? <><rect x={mid - SHEET.w / 2} y={GROUND - SHEET.h} width={SHEET.w} height={SHEET.h} className="wz-who-sheet" />{url && <image href={url} x={mid - SHEET.w / 2} y={GROUND - SHEET.h} width={SHEET.w} height={SHEET.h} preserveAspectRatio="xMidYMax meet" />}</>
           : <text x={mid} y={GROUND} textAnchor="middle" className="wz-who-letter">{initialOf(row.name)}</text>}
       {on && <rect x={mid - wide / 2} y={GROUND + 3 / s} width={wide} height={4 / s} className="wz-who-onbar" />}
       <text x={mid} y={GROUND + (big ? 27 : 18) / s} textAnchor="middle" className={`wz-who-castname${on ? ' on' : ''}`} style={{ fontSize: (big ? 14 : 11.5) / s }}>{row.name}</text>
     </g>
   );
-}
+});
 
 export default function CastLine({ cast, on, w, h, big, onTurn }: { cast: PersonRow[]; on: string; w: number; h: number; big: boolean; onTurn: (card: string) => void }) {
   const engine = useEngine(cast.some((r) => !r.picture && isKept(r.kept)));
@@ -42,6 +44,9 @@ export default function CastLine({ cast, on, w, h, big, onTurn }: { cast: Person
   }, [cast, engine, s, gap, big]);
   const pad = 40, inner = (at.total + pad * 2) * s, wide = Math.max(w, inner), vw = wide / s, x0 = (at.total - vw) / 2;
   const scroller = useRef<HTMLDivElement>(null);
+  const turnRef = useRef(onTurn);
+  turnRef.current = onTurn;
+  const turn = useCallback((card: string) => turnRef.current(card), []);
   useEffect(() => {
     const el = scroller.current, hit = at.list.find((a) => a.row.card === on);
     if (!el || !hit) return;
@@ -54,7 +59,7 @@ export default function CastLine({ cast, on, w, h, big, onTurn }: { cast: Person
     <div className="wz-who-castscroll" ref={scroller}>
       <svg width={wide} height={h} viewBox={`${x0} ${GROUND - (h - names - 8) / s} ${vw} ${h / s}`} preserveAspectRatio="xMidYMax meet">
         <line x1={x0} x2={x0 + vw} y1={GROUND} y2={GROUND} className="wz-who-ground" strokeWidth={1.4 / s} />
-        {at.list.map((a) => <Stand key={a.row.card} row={a.row} x={a.x} width={a.width} engine={engine} on={a.row.card === on} names={names} s={s} big={big} onTurn={onTurn} />)}
+        {at.list.map((a) => <Stand key={a.row.card} row={a.row} x={a.x} width={a.width} engine={engine} on={a.row.card === on} names={names} s={s} big={big} onTurn={turn} />)}
       </svg>
     </div>
   );
