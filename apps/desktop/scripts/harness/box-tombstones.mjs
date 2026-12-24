@@ -220,6 +220,12 @@ function rawReads(srcDir, mutate = {}) {
 }
 // The accounted-for raw reads: each is a read that must see EVERYTHING stored (a read-modify-write that preserves tombstones, a board-meta lookup, the system boards, the persistence layer's own seam).
 const RAW_BASELINE = {
+  // THE WORLD PACK (EXPORT, Dec 24; Fable, the L115 join): the folder of notes has a shape of its own ({ id, name, boxes }), and these read that. Going out it is made by worldFolder.ts keptWorld from liveBoxes;
+  // coming in it is read from the file and checked. worldPack.ts names its rows' `boxes` after the same live list. No stored Board is read past the door.
+  'pages/ImportNotes.tsx': 2,
+  'store/notesImport.ts': 4,
+  'store/worldFolder.ts': 3,
+  'store/worldPack.ts': 2,
   // TRUST, Dec 24: a Card she trashed whose line she let in stays on her Characters page, and its row says so (Fable, 2:02 am): stashedBoxes reads the trashed ones for their names alone
   'store/worldSections.ts': 1,
   // persistence.ts (30): the write boundary and the three acts (they must see everything stored), the Trash listing and one tombstone read, read-modify-write paths that SPREAD the stored boxes (so they carry

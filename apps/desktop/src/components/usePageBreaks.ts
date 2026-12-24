@@ -15,7 +15,9 @@
 import { useEffect, type RefObject } from 'react';
 import { pageAt, wouldTurn, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
 import { LAID_KEPT, LetterPage, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
-import { PARA_GAP_PT, WORD_FACE, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
+import { PARA_GAP_PT, WORD_FACE, WORD_MARGIN_TWIPS, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
+import { LETTER_IN_BASE } from '../store/pageScale';
+import { mapShape } from '../store/figureOut';
 import { sameSetup, type PageSetup } from '../store/proseDoc';
 import { ensureFaceLoaded } from '../store/fontRoster';
 import { subscribePageDress } from '../store/pageDress';
@@ -25,31 +27,57 @@ import { renumberSeams, screenLineStart, seamsOf, seamsStand, setEnds, setSeams,
 import { getJournalEntry } from '../store/persistence';
 import { pageShowsInk } from '../store/pageInk';
 import { figureBlocks, insideFigure, withFigures, type FigBlock } from '../store/pageFigures';
+import { figureLabel, offerFor } from '../store/fillSpace';
+import { fillThisSpace } from '../store/fillSpaceAct';
+import { readFigures } from '../store/figures';
+import { deskTerm } from '../store/deskLexicon';
 import { endUnits, noteRule, sectionNotes, withNotes, type SectionNotes } from '../store/pageNotes';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
 
 // ---- what the file lays around one Section's lines ----
-interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number }
+interface Frame { H: number; newPage: boolean; flowGap: boolean; lead: number; spacing: number; /** her Map: one picture this tall */ picture?: number }
 const headingPitch = (level: number, face: string, setup: PageSetup): number => (headingPoints(level) * dressOf(setup, face, headingPoints(level)).lineHeight + PARA_GAP_PT) * PT_PX;
-/** Whether the file takes this Section at all: words, or a name of its own. */
-export const holds = (p: DocPart, text: string): boolean => text.trim() !== '' || p.name !== '';
+/** FILL THIS SPACE (figures-build-brief-dec23.md F2): where a break of Section `at` stands before a figure that left three lines or more of room behind it, and paragraphs after the figure could fill it. By the break's offset. */
+export function fillsOf(texts: readonly string[], at: number, breaks: readonly number[], left: readonly number[], units: readonly LineUnit[], pitch: number): Map<number, NonNullable<Seam['fill']>> {
+  const out = new Map<number, NonNullable<Seam['fill']>>();
+  const text = texts[at] ?? '';
+  if (!breaks.length) return out;
+  const starts = new Set(readFigures(text).map((f) => f.start));
+  breaks.forEach((b, k) => {
+    if (!starts.has(b)) return;
+    const n = offerFor(text, b, left[k] ?? 0, units, pitch), label = n ? figureLabel(texts, at, b) : null;
+    if (label) out.set(b, { line: deskTerm('fillLine').replace('{label}', label), press: deskTerm('fillPress'), start: b, n, label });
+  });
+  return out;
+}
+
+/** Whether the file takes this Section at all: words, or a name of its own, or her Map's picture. */
+export const holds = (p: DocPart, text: string): boolean => !!p.map || text.trim() !== '' || (!p.bare && p.name !== '');
+// her Map's picture as the file sets it (store/figureOut.ts, store/proseDocx.ts): across her words' width; turned, the whole page
+const pictureH = (setup: PageSetup, turned: boolean, H: number): number => {
+  const wide = 8.5 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;
+  return turned ? H : Math.min(H, wide * mapShape(wide) * LETTER_IN_BASE);
+};
 export function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {
   let any = { head: false, foot: false };
   parts.forEach((p, i) => { if (holds(p, texts[i]!)) { const s = standsAt(p.setup); any = { head: any.head || s.head, foot: any.foot || s.foot }; } });
-  let prev: PageSetup | null = null;
+  let prev: PageSetup | null = null, alone = false;   // alone: the picture before stands on a page of its own
   return parts.map((p, i) => {
-    const newPage = prev !== null && !sameSetup(prev, p.setup);
+    const turned = !!p.map?.turned;
+    const newPage = prev !== null && (alone || turned || !sameSetup(prev, p.setup));
     const flowGap = prev !== null && !newPage;
     let lead = 0;
     if (title !== null && prev === null) lead += headingPitch(1, WORD_FACE, p.setup);
-    if (p.name) lead += headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
-    if (holds(p, texts[i]!)) prev = p.setup;
-    return { H: pageBody(p.setup, any).body * PT_PX, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing) };
+    if (p.name && !p.bare) lead += headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
+    if (holds(p, texts[i]!)) { prev = p.setup; alone = turned; }
+    const H = pageBody(p.setup, any).body * PT_PX;
+    return { H, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : {}) };
   });
 }
 export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame, figs: readonly FigBlock[] = [], notes: SectionNotes | null = null): LineUnit[] {
+  if (f.picture) return [{ h: f.picture, n: 1, starts: [0], base: 0, hang: 0, ...(f.lead ? { lead: f.lead } : {}), ...(f.flowGap ? { before: PARA_GAP_PT * PT_PX } : {}) }];
   // the file needs only the letters of a page's last line to fit: what the spacing adds below it may hang into the margin
   // (a figure is one line, as tall as the file sets it: nothing of it hangs; a paragraph's gap stands above it, as after any paragraph, and none under it: store/pageFigures.ts)
   const fig = withFigures(withNotes(laid, notes), figs, f.H);
@@ -103,6 +131,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     let openFrame: Frame = { H: 0, newPage: false, flowGap: false, lead: 0, spacing: 1 }, used0 = 0;
     let openFigs: readonly FigBlock[] = [];   // the open Section's figures, by line
     let openNotes: SectionNotes | null = null, openRule = 0;   // and its notes, with the room of the rule above a page's footnotes
+    let openFills: ReadonlyMap<number, NonNullable<Seam['fill']>> = new Map();   // and where a figure left room to fill, by break
     const faces = new Set<string>();   // faces whose files are in
     let clear = { at: -1, lines: 0 };   // where in the copy she writes, as the walk last cleared it, and for how many lines of new letters (none once the copy changes)
     let lastPage = 0;
@@ -126,7 +155,8 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       for (let k = 0; k < breaks.length; k += 1) {
         const i = lineOf(R, breaks[k]!), row = R.rows[i];
         // (a table longer than a page breaks between its rows: the count goes on, and no seam is drawn in the drawing)
-        if (row && !insideFigure(openFigs, i)) out.push(seamAt(breaks[k]!, R.starts[i]! + screenLineStart(row, breaks[k]! - R.starts[i]!), mySetup, mySetup, before + k + 1));
+        const fill = openFills.get(breaks[k]!);
+        if (row && !insideFigure(openFigs, i)) out.push({ ...seamAt(breaks[k]!, R.starts[i]! + screenLineStart(row, breaks[k]! - R.starts[i]!), mySetup, mySetup, before + k + 1), ...(fill ? { fill } : {}) });
       }
       return out;
     };
@@ -144,7 +174,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       if (!R || R.stale || composing) return;
       const cs = getComputedStyle(ed);
       const drawn = breaks.filter((o) => !insideFigure(openFigs, lineOf(R, o)));   // the breaks that have a seam
-      const key = JSON.stringify([ed.clientWidth, cs.font, cs.paddingLeft, drawn.length, before, head, mySetup, aboveSetup]);
+      const key = JSON.stringify([ed.clientWidth, cs.font, cs.paddingLeft, drawn.length, before, head, mySetup, aboveSetup, [...openFills]]);
       const spots: (string | number)[] = [];
       for (const o of drawn) { const i = lineOf(R, o); spots.push(o - R.starts[i]!, R.lines[i]!); }
       if (seamKey === key && spots.length === seamSpots.length && spots.every((v, i) => v === seamSpots[i]) && seamsStand(ed)) {
@@ -236,7 +266,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         const parts: RunPart[] = run.parts.map((p, i) => {
           const f = frames[i]!;
           const its = i === at ? laid : closed.get(i);
-          return { units: its ? framed(its, f, figs[i], notes[i]) : [], H: f.H, newPage: f.newPage, ...(notes[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
+          return { units: its ? framed(its, f, figs[i], notes[i]) : [], H: f.H, newPage: f.newPage, ...(f.picture ? { whole: true } : {}), ...(notes[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
         });
         // the endnotes follow the Doc's last words
         const last = parts.map((x) => x.units.length > 0).lastIndexOf(true);
@@ -244,6 +274,7 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
         const paged = paginate(parts);
         const own = paged.parts[at]!;
         breaks = own.breaks; before = own.before; total = paged.total; used0 = own.used0; openFrame = frames[at]!;
+        { const d = dressOf(mine.setup, mine.face, mine.points); openFills = fillsOf(texts, at, own.breaks, own.left, parts[at]!.units, d.sizePx * d.lineHeight); }
         const written = (x: RunPart) => x.units.length > 0;
         head = own.startsPage && parts.slice(0, at).some(written);
         const follows = parts.findIndex((x, i) => i > at && written(x));
@@ -357,6 +388,18 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     if (col) attrs.observe(col, { attributes: true, subtree: true, attributeFilter: ['data-zoom', 'style', 'class', 'spellcheck'] });   // spellcheck: she went into or out of Revise
     attrs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-page', 'data-cast', 'data-arbor2-room'] });
     scroll.addEventListener('keydown', onKey, true);
+    // the press in a seam (FILL THIS SPACE): it never takes her caret
+    const pressOf = (e: Event) => (e.target instanceof Element ? e.target.closest<HTMLElement>('.wz-seam [data-fill-press]') : null);
+    const holdCaret = (e: Event) => { if (pressOf(e)) e.preventDefault(); };
+    const onFill = (e: Event) => {
+      const b = pressOf(e);
+      if (!b || !id || (e instanceof KeyboardEvent && e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault(); e.stopPropagation();
+      fillThisSpace({ section: id, start: Number(b.dataset.fillStart), n: Number(b.dataset.fillN), label: b.dataset.fillLabel ?? '' }, true);
+    };
+    scroll.addEventListener('mousedown', holdCaret, true);
+    scroll.addEventListener('click', onFill, true);
+    scroll.addEventListener('keydown', onFill, true);
     const onCompose = (e: Event) => { composing = e.type === 'compositionstart'; };
     scroll.addEventListener('compositionstart', onCompose, true);
     scroll.addEventListener('compositionend', onCompose, true);
@@ -369,6 +412,9 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       unsubscribe();
       mo.disconnect(); ro.disconnect(); attrs.disconnect();
       scroll.removeEventListener('keydown', onKey, true);
+      scroll.removeEventListener('mousedown', holdCaret, true);
+      scroll.removeEventListener('click', onFill, true);
+      scroll.removeEventListener('keydown', onFill, true);
       scroll.removeEventListener('compositionstart', onCompose, true);
       scroll.removeEventListener('compositionend', onCompose, true);
       scroll.removeEventListener('scroll', onScroll);

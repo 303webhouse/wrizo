@@ -20,6 +20,10 @@ export interface Builds {
   own?: { v: boolean; at: string };
   /** the timeline's line at its head */
   head?: { v: string; at: string };
+  /** the map's: the drawing's look, how it stands, and its title (the brief, section 5) */
+  look?: { v: 'ink' | 'board'; at: string };
+  stands?: { v: 'upright' | 'turned'; at: string };
+  title?: { v: string; at: string };
 }
 type Sec = Pick<JournalEntry, 'id' | 'text' | 'pageSettings'> & Partial<Pick<JournalEntry, 'projectId' | 'pageType'>>;
 
@@ -27,11 +31,11 @@ export const buildsOf = (e: Partial<Pick<JournalEntry, 'pageSettings'>> | null |
   const b = e?.pageSettings?.builds as Builds | undefined;
   return b && typeof b.kind === 'string' && !!b.board?.id ? b : null;
 };
-/** It builds itself now: the characters or the timeline kind (the map comes with its tip), no words of hers in it, and she has not taken it over. */
-export const buildsWorld = (e: Partial<Sec>): boolean => { const b = buildsOf(e); return !!b && b.kind !== 'map' && !b.own?.v && !(e.text ?? '').trim(); };
+/** It builds itself now: no words of hers in it, and she has not taken it over. A Map has no words of its own: its page is a picture (store/worldMap.ts). */
+export const buildsWorld = (e: Partial<Sec>): boolean => { const b = buildsOf(e); return !!b && !b.own?.v && !(e.text ?? '').trim(); };
 
 /** The Sections whose words say who is here: the Doc's own, in its order, that go out (`ids` absent: all of them). One that builds itself never counts as saying anything, nor does a script or a board. */
-function saying(e: Sec, ids?: readonly string[]): { id: string; text: string }[] {
+export function saying(e: Sec, ids?: readonly string[]): { id: string; text: string }[] {
   const want = ids ? new Set(ids) : null;
   return getJournalEntries()
     .filter((x) => !!e.projectId && x.projectId === e.projectId && x.id !== e.id && x.pageType !== 'board' && x.pageType !== 'script' && !buildsOf(x) && (!want || want.has(x.id)))

@@ -67,6 +67,7 @@ export function worldDiceHost({ drawerId, mapBoard, peopleBoard, open, t, wrote,
   const here = !!open && keepsHere(boardBoxes(open.board), open.box, t);
   const keep: DiceKeep = {
     here,
+    card: here && open ? open.box.id : null,
     press: (value) => {
       if (here && open) {
         const { board } = open, into = open.box.id, was = open.box.fields?.[PORTRAIT];

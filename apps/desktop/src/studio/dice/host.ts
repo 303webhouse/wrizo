@@ -25,5 +25,7 @@ export interface DiceHost {
 /** KEEP (INK; Dec 24): what a press on Keep may do, so that the Silhouettes tray imports no Board and no store. `here`: a Person's Card is open, and the press fills its Portrait ("Keep"); otherwise the press makes a new Person ("Keep as a New Person"). The value is the kept person the tray made (studio/people/kept.ts keepValue): the host writes it whole and never reads it. */
 export interface DiceKeep {
   here: boolean;
+  /** the Person's Card the press would go to, where one is open: "Kept" stands for that Card and that person (Fable, Dec 24, 2:02 am) */
+  card?: string | null;
   press: (value: import('../../types').CardValue) => DiceUndo;
 }

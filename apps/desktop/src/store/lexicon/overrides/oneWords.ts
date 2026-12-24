@@ -75,6 +75,12 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   drawerPlaceDrawers: 'Projects',
   // C5 (Nick, Dec 2; Fable, Dec 2, 4:17 pm: "with the one set on, a card is a Card"): the row as it stood: pageFacePortToBoard: 'Port to a Board…',
   pageFacePortToBoard: 'Copy to a Board…',
+  // the Web's words that name a Page or a Card (VISUAL-B, Dec 24)
+  webEmpty: 'Connect two Cards, or give one a Parent or a Home, and the Web begins.',
+  webNamedNone: 'Named in No Page Yet',
+  webNamedOne: 'Named in 1 Page',
+  webNamed: 'Named in {n} Pages',
+  webOpenCard: 'Open Card',
   pageFacePin: 'Pin to a Board…',
   pageFacePinnedTo: { a: 'Also linked to' },
   stripPlan: 'Boards',

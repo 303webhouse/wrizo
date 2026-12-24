@@ -40,6 +40,9 @@ const BLIND = [
   'store/studioApi.ts', 'store/pageDefaults.ts', 'store/supportCopy.ts', 'store/themeUnlock.ts', 'store/totalsOut.ts',
 ];
 const SEEING = {
+  // (Fable, Dec 24, the L115 join: two new roads, each read whole.)
+  'components/MapBody.tsx': 'HER MAP ON HER PAGE: the picture drawn here, in her browser, from what the Map Section lets in (store/worldMap.ts: the land, her drawing, the names and labels she chose); its object URL is the img on her screen, let go when the next one comes. Nothing is sent and nothing is saved',
+  'reorg/worldPackFiles.ts': 'THE WORLD PACK: her World\'s Boards as a file, at her press in the Export window, handed to the browser\'s own download. store/worldPack.ts and store/worldFolder.ts say what goes: her Cards\' words and fields, never a comment, a tag, a Card of the Tutor\'s words or a kept person\'s parts',
   'mobile/Companion.tsx': 'the phone\'s capture: a note she writes on the phone, sent to her own account (a note, not a Page\'s words to anyone else)',
   'mobile/sendNote.ts': 'sends a captured note to her own account',
   'reorg/publishing.ts': 'THE EXPORT AND PUBLISH ROAD (also a words road, E4, and a settings road, E5)',
@@ -70,6 +73,7 @@ const ROADS = {
 // E5: the settings' roads: file -> the named keys of `pageSettings` it reads, sorted
 const SETTINGS = {
   'reorg/publishing.ts': ['face', 'footers', 'headers', 'hiddenPlanCards', 'lineSpacing', 'margins', 'name', 'pageNumbers', 'size', 'template'],
+  'reorg/worldPackFiles.ts': ['name'],               // the name a Page linked to a Card goes by
   'store/pageExport.ts': ['name', 'template'],
   'store/scriptExport.ts': ['template'],
   'store/scriptPdf.ts': ['template'],

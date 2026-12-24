@@ -40,14 +40,14 @@ export interface GroundOpts { relief?: Relief; woods?: Uint8Array; marsh?: Uint8
 const ROOT2 = 1.4142135623730951;
 
 /** a shape's rings in a window's points */
-const inWindow = (rings: Ring[], win: Win): Float64Array[] => rings.map((r) => {
+export const inWindow = (rings: Ring[], win: Win): Float64Array[] => rings.map((r) => {
   const out = new Float64Array(r.points.length * 2);
   r.points.forEach((p, i) => { out[2 * i] = (p[0] * SHEET_W - win.x0) * win.k; out[2 * i + 1] = (p[1] * SHEET_H - win.y0) * win.k; });
   return out;
 });
 
 /** land in a window: the coasts filled, and past the sheet what stood at its edge runs on */
-function dryIn(lines: Lines, win: Win): Uint8Array {
+export function dryIn(lines: Lines, win: Win): Uint8Array {
   const { w, h, k, x0, y0 } = win, raw = fill(inWindow(lines.coasts, win), w, h), ci = new Int32Array(w), cj = new Int32Array(h), out = new Uint8Array(w * h);
   for (let i = 0; i < w; i += 1) ci[i] = clip(Math.floor((clip(x0 + (i + 0.5) / k, 4, SHEET_W - 4) - x0) * k), 0, w - 1);
   for (let j = 0; j < h; j += 1) cj[j] = clip(Math.floor((clip(y0 + (j + 0.5) / k, 4, SHEET_H - 4) - y0) * k), 0, h - 1);
@@ -56,7 +56,7 @@ function dryIn(lines: Lines, win: Win): Uint8Array {
 }
 
 /** points from a shape's edge, above 0 outside it: taken to the drawn lines themselves near them, so a shore is smooth at any size, and by the grid elsewhere */
-function offshore(on: Uint8Array, rings: Ring[], win: Win): Field {
+export function offshore(on: Uint8Array, rings: Ring[], win: Win): Field {
   const { w, h } = win, n = w * h, BAND = 3, off = new Uint8Array(n);
   for (let i = 0; i < n; i += 1) off[i] = on[i] ? 0 : 1;
   const toOn = apart(on, w, h), toOff = apart(off, w, h), out = new Float32Array(n), near = new Float32Array(n).fill(BAND);

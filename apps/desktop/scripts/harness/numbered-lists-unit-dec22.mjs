@@ -71,6 +71,7 @@ const ROADS = {
   // (the L114 join, Fable, Dec 24: her Timeline on her Page, and the phone's Page.)
   'store/worldTimeline.ts': 'not a marker road: an event stands on her Page by its Card\'s first line as it shows, and a marker is not words; it writes no number',
   'mobile/phonePage.ts': 'not a marker road: the phone takes a note\'s words as Publish does (stripLine); it writes no number and draws no marker',
+  'reorg/worldPackFiles.ts': 'not a marker road: the World Pack takes a line\'s plain words for its word count and for a picture\'s own words; its files are Word, PDF, a web page and notes, and each of those reads the lists itself',
 };
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : /\.(ts|tsx)$/.test(e.name) ? [path.join(dir, e.name)] : []));
 const rel = (f) => path.relative(SRC, f).split(path.sep).join('/');

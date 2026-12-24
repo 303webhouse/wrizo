@@ -33,7 +33,8 @@ const READ = `(() => {
     const mark = glyph && glyph.querySelector('path, rect, circle, line, polyline');
     const ms = mark ? getComputedStyle(mark) : null;
     const icon = ms && ms.stroke !== 'none' ? rgba(ms.stroke) : ms && ms.fill !== 'none' ? rgba(ms.fill) : rgba(getComputedStyle(label).color);
-    return { word: label.textContent, color: rgba(getComputedStyle(label).color), icon, op: Math.round(op * 1000) / 1000, bg: bg || [255, 255, 255], from, image };
+    const r = b.getBoundingClientRect();
+    return { word: label.textContent, color: rgba(getComputedStyle(label).color), icon, op: Math.round(op * 1000) / 1000, bg: bg || [255, 255, 255], from, image, x: r.left, y: r.top, w: r.width, h: r.height };
   });
 })()`;
 const judge = (s) => ({ word: s.word, words: ratio(over(s.color.slice(0, 3), s.op * s.color[3], s.bg), s.bg), icon: ratio(over(s.icon.slice(0, 3), s.op * s.icon[3], s.bg), s.bg), op: s.op });
@@ -41,6 +42,16 @@ const lightGround = (bg) => lum(bg) > 0.4;
 
 try { await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
+  // THE GROUND IS READ OFF THE SCREEN (the walk, Dec 24). A Flux day Board paints its ground with pictures, which the walk up the styles does not see: it found a dark colour further up and judged the day's
+  // words against that, so pale cyan on white passed. Each starter's ground is now the commonest colour inside its own box, as drawn; the styles' answer stays in the line's detail (`styleBg`).
+  const onScreen = async (list) => {
+    for (const d of list) {
+      const shot = await app.cdp('Page.captureScreenshot', { format: 'png', clip: { x: d.x + 3, y: d.y + 3, width: d.w - 6, height: d.h - 6, scale: 1 } });
+      d.styleBg = d.bg;
+      d.bg = await ev(`(async () => { const img = new Image(); img.src = 'data:image/png;base64,${shot.data}'; await img.decode(); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const p = g.getImageData(0, 0, c.width, c.height).data; const n = new Map(); for (let i = 0; i < p.length; i += 4) { const k = p[i] + ',' + p[i + 1] + ',' + p[i + 2]; n.set(k, (n.get(k) || 0) + 1); } return [...n].sort((a, b) => b[1] - a[1])[0][0].split(',').map(Number); })()`);
+    }
+    return list;
+  };
   const soft = async (expr, timeout = 15000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
@@ -67,7 +78,8 @@ try { await withHarness(async (app) => {
     const up = await soft("document.querySelectorAll('.wz-beginnings[data-beginnings=\"board\"] .wz-beginning').length > 0", 10000);
     await app.mouseMove(4, 4);
     await sleep(900);
-    const read = up ? await ev(READ) : [];
+    //>const read = up ? await ev(READ) : [];
+    const read = up ? await onScreen(await ev(READ)) : [];
     const at = await ev("({ page: document.documentElement.getAttribute('data-page'), room: document.documentElement.getAttribute('data-machina2-room') || document.documentElement.getAttribute('data-arbor2-room') })");
     const got = read.map(judge);
     const light = read.length > 0 && lightGround(read[0].bg);
@@ -80,7 +92,8 @@ try { await withHarness(async (app) => {
     const box = await ev("(() => { const r = document.querySelector('.wz-beginnings[data-beginnings=\"board\"] .wz-beginning').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
     await app.mouseMove(box.x, box.y); await sleep(600);
     const hover = await ev(look);
-    const under = (await ev(READ)).map(judge)[0];
+    //>const under = (await ev(READ)).map(judge)[0];
+    const under = (await onScreen(await ev(READ))).map(judge)[0];
     await app.mouseMove(4, 4);
     ok(`HW ${tag}: the starter under the pointer still reads (words 4.5:1, icon 3:1)`, !!under && under.words >= 4.5 && under.icon >= 3, J(under));
     ok(`H ${tag}: the pointer on a starter still lifts it`, hover !== rest, J({ rest, hover }));

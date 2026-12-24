@@ -469,7 +469,8 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
           initialText={openBox.text ?? ''}
           talk={openBox.talk}
           tagCard={!open.draft && open.board && !openBox.sourceEntryId ? { boardId: open.board, boxId: openBox.id } : undefined}
-          prompt={promptToShow({ ...openBox, text: '' }) ?? undefined}
+          // a new event's words had no mark at all: she typed what happened into its When (the walk, Dec 24)
+          prompt={promptToShow({ ...openBox, text: '' }) ?? (open.slot === 'timeline' ? t('worldWhatHappened') : undefined)}
           whole={!openBox.deckStep}
           {...(!open.draft && open.board ? {
             where: boardName(getJournalEntry(open.board)?.text ?? '', ''),

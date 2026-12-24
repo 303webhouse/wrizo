@@ -10,13 +10,13 @@ import { paintMapLine, type MapLine } from '../../store/mapLines';
 import { signShapes } from '../../store/placeSigns';
 import { painter, sizeFor, type Picture } from './looks/door';
 import { coloursFor } from './looks/MapPicture';
-import { lookInForce, type LookName } from './looks/names';
+import { LOOK_COLOURS, lookInForce, type LookName } from './looks/names';
 import { useTheme } from '../../store/theme';
 
 export type Brush = 'land' | 'water' | 'raise' | 'lower' | 'woods' | 'marsh' | 'river' | 'road' | 'border' | 'place' | 'clear';
 
 /** where each brush's picture is cut from, in map units (1600 across, 1000 down) */
-const AT: Record<Exclude<Brush, 'clear'>, [number, number]> = { land: [230, 230], water: [600, 230], raise: [1000, 240], lower: [1400, 240], woods: [260, 660], marsh: [660, 660], river: [1040, 660], road: [1400, 660], border: [240, 850], place: [660, 850] };
+const AT: Record<Exclude<Brush, 'clear'>, [number, number]> = { land: [230, 230], water: [600, 230], raise: [1000, 240], lower: [1400, 240], woods: [260, 660], marsh: [660, 660], river: [1040, 660], road: [1400, 660], border: [240, 885], place: [660, 885] };   // the last row stands clear of the woods and the marsh above it
 /** her line across a line's picture, about its own middle, in map units */
 const ACROSS: Record<MapLine, readonly (readonly [number, number])[]> = {
   river: [[-30, -70], [-12, -40], [-22, -12], [4, 8], [14, 40], [40, 56], [70, 62]],
@@ -86,7 +86,8 @@ export default function BrushPicture({ brush, wide, tall, sheet, look, night }: 
     const ctx = c.getContext('2d')!;
     ctx.drawImage(from, ((x / 1600) * w - wide / 2) * k, ((y / 1600) * w - tall / 2) * k, wide * k, tall * k, 0, 0, c.width, c.height);
     // her lines and a place lie over the map, as they do on the Board
-    const ink = night ? '#AEB8C0' : '#1B1E21';
+    // a look with its own paper keeps it by day and by night, and her ink goes on it in that look's colour (the walk, Dec 24: by day Flux's navy took the day's dark ink, and Road, Border and Place showed nothing)
+    const ink = LOOK_COLOURS[name]?.ink ?? (night ? '#AEB8C0' : '#1B1E21');
     ctx.save(); ctx.scale(sharp, sharp); ctx.translate(wide / 2, tall / 2);
     if (brush === 'river' || brush === 'road' || brush === 'border') paintMapLine(ctx, brush, ACROSS[brush].map(([dx, dy]) => ({ x: (dx * w) / 1600, y: (dy * w) / 1600 })), w, ink, night, name);
     if (brush === 'place') {

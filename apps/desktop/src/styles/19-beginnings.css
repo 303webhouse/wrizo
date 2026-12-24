@@ -42,15 +42,18 @@
 }
 .wz-beginnings[data-beginnings='board'] .wz-beginning:hover,
 .wz-beginnings[data-beginnings='board'] .wz-beginning:focus-visible{ border-color:currentColor; }
-/* the resting words where the door token misses the theme's Board ground (board-starters-contrast.mjs): Machina by page tone, Flux on its dark Board in both */
+/* the resting words where the door token misses the theme's Board ground (board-starters-contrast.mjs): Machina by page tone, Flux on its dark Board. Flux's day Board is light and keeps its own door teal
+   (04-flux.css; the walk, Dec 24: the pale cyan read about 1.7:1 there) */
 :root[data-theme='machina'][data-page='light'] .wz-beginnings[data-beginnings='board'] .wz-beginning:not(:hover):not(:focus-visible):not(:active){ color:#3F6183; }
 :root[data-theme='machina'][data-page='dark'] .wz-beginnings[data-beginnings='board'] .wz-beginning:not(:hover):not(:focus-visible):not(:active){ color:#8FA3B8; }
-:root[data-theme='flux'] .wz-beginnings[data-beginnings='board'] .wz-beginning:not(:hover):not(:focus-visible):not(:active){ color:#57D0F5; }
-/* brass read about 2:1 on a light Board (Arbor's, and Machina's light page): a deeper brass there, deeper again on the press */
+:root[data-theme='flux'][data-page='dark'] .wz-beginnings[data-beginnings='board'] .wz-beginning:not(:hover):not(:focus-visible):not(:active){ color:#57D0F5; }
+/* brass read about 2:1 on a light Board (Arbor's, Machina's light page, and Flux's day): a deeper brass there, deeper again on the press */
 :root[data-theme='machina'][data-page='light'] .wz-beginnings[data-beginnings='board'] .wz-beginning:is(:hover, :focus-visible),
-:root[data-arbor2][data-theme='plateau'] .wz-beginnings[data-beginnings='board'] .wz-beginning:is(:hover, :focus-visible){ color:#A84E00; }
+:root[data-arbor2][data-theme='plateau'] .wz-beginnings[data-beginnings='board'] .wz-beginning:is(:hover, :focus-visible),
+:root[data-theme='flux'][data-page='light'] .wz-beginnings[data-beginnings='board'] .wz-beginning:is(:hover, :focus-visible){ color:#A84E00; }
 :root[data-theme='machina'][data-page='light'] .wz-beginnings[data-beginnings='board'] .wz-beginning:active,
-:root[data-arbor2][data-theme='plateau'] .wz-beginnings[data-beginnings='board'] .wz-beginning:active{ color:#8A3F00; }
+:root[data-arbor2][data-theme='plateau'] .wz-beginnings[data-beginnings='board'] .wz-beginning:active,
+:root[data-theme='flux'][data-page='light'] .wz-beginnings[data-beginnings='board'] .wz-beginning:active{ color:#8A3F00; }
 
 @media (prefers-reduced-motion:reduce){ .wz-beginning{ transition:none; } }
 
