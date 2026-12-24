@@ -1,4 +1,4 @@
-// THE MAP'S RULER (TUTOR-B; the World room's brief, tip 4, drawings 04a and 04b). One small button over the zoom: while it is pressed, a drag on the sheet measures, in her own unit, in the theme's green. With no
+// THE MAP'S RULER (TUTOR-B; the World room's brief, tip 4, drawings 04a and 04b). One small button beside the zoom (above it lies the Ink panel a Map opens with): while it is pressed, a drag on the sheet measures, in her own unit, in the theme's green. With no
 // scale yet her first drag asks what the line stands for, and makes an ordinary line and a #scale Card of it (ruler.ts). The Board loads this only for a Map.
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -50,7 +50,7 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, nig
   const end = line && px(line.b);
   return (
     <>
-      <div className="board-zoom" data-board-ruler="" style={{ zIndex: zTop, bottom: 54 }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+      <div className="board-zoom" data-board-ruler="" style={{ zIndex: zTop, left: 132 }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
         <button type="button" title={words.ruler} aria-label={words.ruler} aria-pressed={on} style={on ? { color: green, borderColor: green } : undefined} onClick={() => { if (on) rest(); setOn(!on); }}>
           <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M1.5 11 11 1.5 14.5 5 5 14.5Z M4.5 8l1.6 1.6 M6.5 6l1.6 1.6 M8.5 4l1.6 1.6" /></svg>
         </button>

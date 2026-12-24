@@ -164,7 +164,7 @@ import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
 
 const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
-const MapRuler = lazy(() => import('../studio/map/Ruler'));   // and its ruler, only on a Map
+const MapRuler = lazy(() => import('../studio/map/MapRuler'));   // and its ruler, only on a Map
 
 // J4 — the Board: a canvas of positioned boxes (I2/I3 realized). Boxes only
 // ever arrive via a port (J4 Slice 2) or, AB4 S2/S5, a pin (a membership
