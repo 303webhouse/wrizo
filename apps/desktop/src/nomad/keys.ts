@@ -291,13 +291,13 @@ function sideAt(side: Side): Point | null {
   return m && m[1] - m[0] >= FLOAT_MIN ? { x: side === 'left' ? m[0] : m[1], y: Math.max(standRoom()[0], ...[...document.querySelectorAll('[data-board-window] [data-filter-funnel]')].map((e) => Math.round(e.getBoundingClientRect().bottom) + 2)), r: 0 } : null;   // under a Board's filter sign, which it half hid
 }
 /** Search opens the Back menu by itself (the top row's sign, Ctrl+F, the menus' own field): it narrowed her Page, where every other menu here floats beside it. */
-subscribeSearch(() => {
+function floatSearch(): void {
   const root = document.documentElement;
   if (!searchIsOpen() || root.getAttribute('data-theme') !== 'nomad' || rootHas('data-nomad-laid-out')) return;
   // a menu that floats already stays where it is; one that was shut opens at the side, not where a point last left it
   if (rootHas(FLOAT_ATTR.right) && document.querySelector(PANEL_OF.right)?.getAttribute('data-open') === 'true') return;
   setFloat('right', rootHas('data-nomad-on-page') ? gripAt('right') : sideAt('right'));
-});
+}
 function startAt(side: Side, at?: Point): Point | null {
   if (rootHas('data-nomad-laid-out')) return null;
   // a Board so full that a side has no point clear of its Cards keeps that side's handle, and the menu opens from it
@@ -362,6 +362,7 @@ export function initKeys(): void {
   if (started || typeof window === 'undefined') return;
   started = true;
   window.addEventListener('keydown', onKey);
+  subscribeSearch(floatSearch);
   document.addEventListener('contextmenu', onContext);
   document.addEventListener('click', onGrip, true);   // capturing: before the drawer's own press
 }
