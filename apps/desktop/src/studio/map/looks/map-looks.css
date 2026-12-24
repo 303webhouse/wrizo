@@ -18,6 +18,13 @@
 .wz-map-looks--foot{ position:absolute; bottom:22px; padding:0 4px; background:var(--paper); border:1px solid var(--ink-border-strong); }
 .wz-map-looks--foot button{ height:24px; font-size:12px; }
 .wz-map-looks--foot button[data-map-look-door]{ margin-left:6px; }
+/* the sheet's own ink on the sheet's own paper, as the zoom's "100%" is lettered: the room's ink is light in a dark room, where the sheet may be light (Fable, Dec 23, 9:16 pm) */
+.wz-map-looks--foot button, .wz-map-looks--foot button:hover, .wz-map-looks--foot button:focus-visible{ color:var(--ink-on-paper, var(--text-hi)); }
+.wz-map-looks--foot button[aria-pressed='true'], .wz-map-looks--foot button[aria-expanded='true']{ color:var(--ink-on-paper, var(--text-hi)); border-bottom-color:currentColor; }
+/* Machina's zoom stands on the room's surface, and so do these */
+[data-theme='machina'] .wz-map-looks--foot{ background:var(--chrome-surface, var(--paper)); }
+[data-theme='machina'] .wz-map-looks--foot button{ color:var(--text-mid); }
+[data-theme='machina'] .wz-map-looks--foot button:is([aria-pressed='true'], [aria-expanded='true'], :hover, :focus-visible){ color:var(--text-hi); }
 
 /* the strip, over the top of the map */
 .wz-map-strip{ position:absolute; left:0; right:0; top:0; z-index:60; display:flex; align-items:flex-start; gap:clamp(14px, .95vw, 24px); padding:clamp(9px, .62vw, 16px) clamp(12px, .62vw, 16px);
@@ -39,3 +46,7 @@
 .board-canvas:has(> canvas[data-map-look='chart']) :is(.wz-place-name, .wz-place-words){ color:#1F2428; text-shadow:0 0 2px #E9DAB2, 0 0 4px #E9DAB2, 0 0 6px #E9DAB2; }
 .board-canvas:has(> canvas[data-map-look='arbor']) :is(.wz-place-name, .wz-place-words){ color:#241A10; text-shadow:0 0 2px #D5D3A6, 0 0 4px #D5D3A6, 0 0 6px #D5D3A6; }
 .board-canvas:has(> canvas[data-map-look='flux']) :is(.wz-place-name, .wz-place-words){ color:#FFFFFF; text-shadow:0 0 2px #0B1624, 0 0 4px #0B1624, 0 0 6px #0B1624; }
+/* under a look the sheet takes that look's paper, so that no white shows round a torn or a clear edge (Fable, Dec 23, 9:16 pm): looks/names.ts's LOOK_COLOURS, held to them by map-looks-unit L13 */
+:root:root .board-canvas:has(> canvas[data-map-look='ink']){ background:#F5EFE1 !important; }
+:root:root .board-canvas:has(> canvas[data-map-look='arbor']){ background:#EADCBB !important; }
+:root:root .board-canvas:has(> canvas[data-map-look='flux']){ background:#0B1B2A !important; }
