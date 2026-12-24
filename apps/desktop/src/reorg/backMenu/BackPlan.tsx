@@ -90,6 +90,11 @@ if (REORG && typeof window !== 'undefined') (window as unknown as { wrizoPlanRen
 // the parent re-renders with every page save (App's persistence subscription), and the entry it hands down is a new object each time: only the page's id matters here
 export const BackPlan = memo(BackPlanImpl, (a, b) => a.entry.id === b.entry.id && a.mode === b.mode);
 
+/** A row that has its Section wears a small link (Fable, Dec 23: in place of "no Section" on every row that has none). */
+const LinkMark = () => (
+  <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="M6.3 9.7l3.4-3.4M7.3 4.7l1-1a2.7 2.7 0 0 1 3.9 3.9l-1 1M8.7 11.3l-1 1a2.7 2.7 0 0 1-3.9-3.9l1-1" /></svg>
+);
+
 function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   planRenders += 1;
   // A SCREENPLAY'S TAB IS ITS STRUCTURE (Fable, Dec 23; the Wrizors' menus-r2 02): its own words, acts that say their scenes, numbered beats with her words under them
@@ -428,14 +433,14 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
                 // (the Section door, the remove, the three dots) lie OVER the row's right end on hover or focus (40-plan-basics.css); a pointer-less screen draws them in the row always, as before
                 return (
                   <>
-                    <span className="wz-plan-edge">{tick}{!script && !part && !pinned && (!books || (books.get(r.boxId) === docNow && !marked(r.boxId))) && <span className="wz-back-plan-nosec" data-plan-nosec="">{t('planNoSection')}</span>}{other && marked(r.boxId) && <span className="wz-plan-other-book" data-plan-other-book="">{t('planOtherBook')}</span>}</span>
+                    <span className="wz-plan-edge">{tick}{!script && part && <span className="wz-plan-linked" data-plan-linked="" role="img" aria-label={t('planHasPart')} title={t('planHasPart')}><LinkMark /></span>}{other && marked(r.boxId) && <span className="wz-plan-other-book" data-plan-other-book="">{t('planOtherBook')}</span>}</span>
                     <span className="wz-plan-doors">{door}{acts}{more}</span>
                   </>
                 );
               })()}
               {isSkipped(r.boxId) && <span className="wz-back-plan-skipped" data-plan-skipped="">{t('guideWalkStateSkipped')}</span>}
-              {/* her own words under a beat (the drawing); the preset's grey prompt stands there until she has some */}
-              {script && r.body.trim() ? <span className="wz-back-plan-hint wz-plan-words" data-plan-words="">{r.body.trim()}</span>
+              {/* her own words under a row (the drawing; a Page's too, Fable Dec 23); the preset's grey prompt stands there until she has some */}
+              {drawn && r.body.trim() ? <span className="wz-back-plan-hint wz-plan-words" data-plan-words="">{r.body.trim()}</span>
                 : r.hint && !r.underIds.some((id) => partOfRow(snap.boardId, id, docNow)?.written) && <span className="wz-back-plan-hint" data-plan-hint="">{r.hint}</span>}
             </li>
           ))}

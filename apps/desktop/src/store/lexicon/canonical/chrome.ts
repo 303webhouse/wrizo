@@ -1135,6 +1135,7 @@ export const CANONICAL_CHROME = {
   planMeetMade: "A new Plan made from {preset}.",
   planMeetReplaced: "Plan replaced with {preset}.",
   planNoSection: "no Part",
+  planHasPart: "Has a part",
   planFootCount: "{n} of {total} rows have Parts",
   planFootCountOne: "{n} of 1 row has a Part",
   planSecMade: "{n} rows added from your Parts.",

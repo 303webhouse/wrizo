@@ -175,3 +175,6 @@
   :root:root .wz-back-plan[data-script] .wz-plan-scenes{ font-size:0; }
   :root:root .wz-back-plan[data-script] .wz-plan-scenes::after{ content:attr(data-n); font-size:var(--sz-floor); }
 }
+/* a Page's rows (Fable, Dec 23): her own words under a row, three lines at most, in the reading face; a row with its Section wears a link mark */
+:root:root .wz-back-plan[data-plan-drawn]:not([data-script]) .wz-back-plan-hint.wz-plan-words{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; padding-bottom:0; margin-bottom:4px; font-family:var(--font-prose); font-size:var(--sz-menu-row-words); line-height:1.4; color:var(--text-mid); overflow-wrap:anywhere; white-space:pre-line; }
+.wz-back-plan .wz-plan-linked{ display:inline-flex; align-items:center; color:var(--text-mid); }
