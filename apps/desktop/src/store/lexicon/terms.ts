@@ -404,6 +404,7 @@ export type DeskTermId =
   | 'figuresHead' | 'figuresNone'
   | 'figuresPicture' | 'figuresAnother' | 'figuresCaption' | 'figuresAlt' | 'figuresAltFor' | 'figuresAltHint' | 'figuresNote' | 'figuresNoteHint' | 'figuresWidth' | 'figuresFull' | 'figuresTwoThirds' | 'figuresHalf' | 'figuresBack' | 'figuresUp' | 'figuresDown' | 'figuresRemove' | 'figuresOpen'
   | 'figuresTable' | 'figuresRow' | 'figuresColumn' | 'figuresHeadRow' | 'figuresRowAbove' | 'figuresRowBelow' | 'figuresColLeft' | 'figuresColRight' | 'figuresDeleteRow' | 'figuresDeleteCol' | 'figuresTableHint' | 'figuresNoteTableHint'
+  | 'figuresMoved' | 'figuresMovedSay' | 'figuresMovedSayOne' | 'figuresChangeAll' | 'figuresLeave'
   | 'marksHead' | 'marksBlue' | 'marksRose' | 'marksStone' | 'marksComment' | 'marksChip' | 'marksShow' | 'marksHide' | 'marksBin' | 'marksNone' | 'marksAtCap' | 'marksGoneNote' | 'marksOthers' | 'marksClose' | 'marksBoxLabel' | 'marksMoreLabel'
   | 'reorgTypeLabel' | 'reorgTypeBlank' | 'reorgTypeStory' | 'reorgTypePoem' | 'reorgTypePaper' | 'reorgTypeWork' | 'reorgTypeArticle' | 'reorgMiddleTabLabel' | 'reorgMiddleNames' | 'reorgMiddleFigures'
   | 'styleNumbersOff' | 'styleNumbersFoot' | 'styleNumbersHead' | 'reorgStyleSetBy' | 'reorgStyleSetByChanged' | 'reorgStyleChange' | 'reorgStyleBackTo' | 'reorgStyleSays'

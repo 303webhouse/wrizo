@@ -17,9 +17,11 @@ import { fileUrl } from '../store/files';
 import { whisperLine } from '../store/voiceWall';
 import { deskTerm } from '../store/deskLexicon';
 import { figureRows, type FigureRow } from '../store/figureRows';
+import { baselineOf, setBaseline } from '../store/figureBaseline';
+import { changeAll, marksOf, renumbered, stalePlaces, type Place } from '../store/figureRefs';
 import { editorPlainText } from '../store/lineRows';
 import { getPageBreaks, pageAt } from '../store/pageBreaks';
-import { flushNow, getJournalEntry } from '../store/persistence';
+import { flushNow, getJournalEntry, saveJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { movingToSection } from './menuCarry';
 import { partsOfDoc } from './partsSeam';
@@ -55,16 +57,37 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
     const done = editFigures((text, caret) => { const r = tableNew(text, caret); if (!r) return null; nth = readFigures(r.text).filter((f) => f.kind === 'table' && f.start < r.start).length; return { text: r.text, caret: r.caret }; });
     if (done && nth >= 0) { setTools(null); setCell({ nth, r: -1, c: 0, editing: true }); }
   };
+  // Change All: this Section's words through the page's own door (one step of Undo), every other Section's as saved; then they stand as they are now
+  const changeNumbers = () => {
+    if (!moved) return;
+    const { map, places } = moved;
+    editFigures((text, caret) => { const next = changeAll(text, map); return next === text ? null : { text: next, caret }; });
+    for (const id of new Set(places.map((p) => p.section))) {
+      if (id === entryId) continue;
+      const e = getJournalEntry(id);
+      if (e) saveJournalEntry({ ...e, text: changeAll(e.text ?? '', map), updatedAt: new Date().toISOString() });
+    }
+    setMoved(null);
+    window.setTimeout(() => { setBaseline(entryId, marksOf(sectionsOf(entryId))); count(); }, 0);
+  };
+  const leaveNumbers = () => { setBaseline(entryId, marksOf(sectionsOf(entryId))); setMoved(null); };
   const choose = (e: ChangeEvent<HTMLInputElement>) => {
     const files = [...(e.target.files ?? [])];
     e.target.value = '';
     if (files.length) void placePictures(files, (id) => { const t = pictureRefOf(id); if (t) setTools(t); });
   };
   const countRef = useRef<() => void>(() => {});
+  // her sentences that still say a number the figures no longer have (store/figureRefs.ts): found when the list is counted, offered here, changed only when she says
+  const [moved, setMoved] = useState<{ map: Map<string, string>; places: Place[] } | null>(null);
   const count = useCallback(() => {
     const from = performance.now();
     const sections = sectionsOf(entryId);
     const rows = figureRows(sections, pageInDoc(entryId));
+    const marks = marksOf(sections), was = baselineOf(entryId);
+    const map = was ? renumbered(was, marks) : null;
+    const places = map ? stalePlaces(sections, map) : [];
+    if (!was || !map || places.length === 0) { setBaseline(entryId, marks); setMoved(null); }   // nothing moved, or nothing of hers says a number: this is how they stand now
+    else setMoved({ map, places });
     times.current += 1;
     setCounted({ rows, ms: Math.round((performance.now() - from) * 10) / 10, n: times.current });
   }, [entryId]);
@@ -130,6 +153,18 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
   return (
     <div className="wz-figs" data-figures="" data-counts={counted.n} data-ms={counted.ms}>
       {makeStrip}
+      {moved && (
+        <div className="wz-figs-moved" data-figure-moved="">
+          <p>{t('figuresMoved').replace('{n}', String(moved.map.size))} {moved.places.length === 1 ? t('figuresMovedSayOne') : t('figuresMovedSay').replace('{m}', String(moved.places.length))}</p>
+          {moved.places.slice(0, 4).map((p, i) => (
+            <p key={i} className="wz-figs-ref" data-figure-ref="">…{p.before}<s>{p.old}</s> <b>{p.next}</b>{p.after}</p>
+          ))}
+          <div className="wz-figs-moved-acts">
+            <button type="button" className="wz-figs-go" data-figure-change-all="" onMouseDown={holdFocus} onClick={changeNumbers}>{t('figuresChangeAll').replace('{m}', String(moved.places.length))}</button>
+            <button type="button" className="wz-figs-leave" data-figure-leave="" onMouseDown={holdFocus} onClick={leaveNumbers}>{t('figuresLeave')}</button>
+          </div>
+        </div>
+      )}
       {rows.length === 0
         ? <p className="wz-figs-empty" data-figures-empty="">{t('figuresNone')}</p>
         : (<>

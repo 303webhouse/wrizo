@@ -62,6 +62,7 @@ import { citeNamerFor, citePrinterFor, sourceCards } from '../store/citePrinter'
 import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { readFigures } from '../store/figures';
+import { rememberOnce } from '../store/figureBaseline';
 import { sectionNameWanted } from '../reorg/menuCarry';
 import { BackBox } from '../reorg/BackBox';
 import { notePlace } from '../store/lastPlaces';
@@ -734,6 +735,7 @@ function PageEditorView({ id }: { id: string }) {
   const [notesBefore, setNotesBefore] = useState<NoteBase>({ fn: 0, en: 0 });
   // how many figures and tables the Sections above this one hold: the page's own numbers (CSS counters, styles/63-figures.css) start after them; worked out, never saved
   const [figuresBefore, setFiguresBefore] = useState<{ f: number; t: number }>({ f: 0, t: 0 });
+  const rebased = useRef<string | null>(null);
   // the cites on this page print by its guide, from the Source Cards (store/citePrinter.ts); a change in the store prints them again, and only where there are any
   const baseRef = useRef(notesBefore);
   baseRef.current = notesBefore;
@@ -773,6 +775,7 @@ function PageEditorView({ id }: { id: string }) {
       const here = getJournalEntry(id);
       const doc = here ? partsOfDoc(here) : null;
       let f = 0, t = 0;
+      if (doc && rebased.current !== id) { rebased.current = id; rememberOnce(id, doc.parts.filter((p) => p.kind === 'text').map((p) => ({ id: p.id, text: getJournalEntry(p.id)?.text ?? '' }))); }   // how the figures stand when the Page is opened: a move made later is found against it
       if (doc) for (const p of doc.parts.slice(0, Math.max(0, doc.here - 1))) {
         const tx = getJournalEntry(p.id)?.text ?? '';
         if (!tx.includes('```figure:') && !tx.includes('![')) continue;

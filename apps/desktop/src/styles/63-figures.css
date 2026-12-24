@@ -90,3 +90,11 @@
 /* the box over a cell on the page (components/FigureCells.tsx): the page's own face and ground, a box in the orange; nothing under it moves */
 .wz-fig-cell-in{ box-sizing:border-box; margin:0; padding:0 .25em; border:0; outline:2px solid #E0702B; outline-offset:-1px; color:inherit; border-radius:0; }
 .wz-fig-cell-in:focus{ outline:2px solid #E0702B; }
+/* after a move: her sentences that still say an old number (store/figureRefs.ts), with the old struck and the new bold, and Change All / Leave Them */
+.wz-figs-moved{ display:flex; flex-direction:column; gap:8px; padding:12px; background:var(--panel-raise, color-mix(in srgb, currentColor 6%, transparent)); border-radius:4px; }
+.wz-figs-moved p{ margin:0; line-height:1.45; font-family:var(--font-ui); font-size:var(--sz-menu-label, 12px); }
+.wz-figs-ref s{ opacity:.55; }
+.wz-figs-ref b{ font-weight:600; text-decoration:underline; text-decoration-color:#4FA77A; text-underline-offset:3px; }
+.wz-figs-moved-acts{ display:flex; align-items:center; gap:16px; }
+.wz-figs-go{ background:#E0702B; color:#1b1b1b; border:0; border-radius:2px; padding:6px 12px; font-weight:600; font-family:var(--font-ui); font-size:var(--sz-menu-label, 12px); cursor:pointer; }
+.wz-figs-leave{ background:none; border:0; color:var(--text-mid, inherit); font-family:var(--font-ui); font-size:var(--sz-menu-label, 12px); cursor:pointer; }
