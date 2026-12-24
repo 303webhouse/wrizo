@@ -129,12 +129,12 @@
    fold that says its scenes, with a mark when it has any; a beat is a number, its name and her words under it, the letters of both on one edge; the add row at the foot. Only a screenplay's tab: a prose Page's
    Plan is untouched. --wz-beat-in is how far a beat's name stands from its number: 30 on a laptop, 44 at 2560. */
 .wz-back-plan[data-script]{ container:wz-structure / inline-size; --wz-beat-in:calc(30px + 14px * var(--wz-t)); }
-.wz-back-plan[data-script] .wz-plan-head{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-height:var(--sz-btn-h); }
-.wz-back-plan[data-script] .wz-plan-head-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--sz-floor); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); }
-.wz-back-plan[data-script] .wz-plan-head .wz-plan-top{ margin-left:auto; }
+.wz-back-plan[data-plan-drawn] .wz-plan-head{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-height:var(--sz-btn-h); }
+.wz-back-plan[data-plan-drawn] .wz-plan-head-name{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--sz-floor); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); }
+.wz-back-plan[data-plan-drawn] .wz-plan-head .wz-plan-top{ margin-left:auto; }
 /* the Presets button stands in the head; its list and Compare open on a line of their own under it, in the flow as before */
-.wz-back-plan[data-script] .wz-plan-head .wz-back-plan-presets{ display:contents; }
-.wz-back-plan[data-script] .wz-plan-head :is(.wz-back-plan-preset-list, .wz-back-plan-presets > div){ flex:1 0 100%; order:9; min-width:0; }
+.wz-back-plan[data-plan-drawn] .wz-plan-head .wz-back-plan-presets{ display:contents; }
+.wz-back-plan[data-plan-drawn] .wz-plan-head :is(.wz-back-plan-preset-list, .wz-back-plan-presets > div){ flex:1 0 100%; order:9; min-width:0; }
 /* the rows: a beat and its words are one thing, and the air is between beats and above an act */
 :root:root .wz-back-plan[data-script] .wz-back-plan-list{ gap:0; }
 :root:root .wz-back-plan[data-script] .wz-back-plan-row{ position:relative; flex-wrap:wrap; align-items:flex-start; min-height:0; gap:0 8px; }
@@ -155,7 +155,12 @@
 .wz-back-plan[data-script] .wz-back-plan-row[data-act] :is(.wz-story-name, .wz-story-name > textarea):not(#_), .wz-back-plan[data-script] .wz-back-plan-row[data-act] .wz-story-name:not(#_)::after{ font-size:var(--sz-floor); letter-spacing:.1em; text-transform:uppercase; }
 .wz-back-plan[data-script] .wz-back-plan-row[data-beat] :is(.wz-story-name, .wz-story-name > textarea, .wz-back-plan-name):not(#_), .wz-back-plan[data-script] .wz-back-plan-row[data-beat] .wz-story-name:not(#_)::after{ font-weight:700; }
 .wz-back-plan[data-script] .wz-plan-scenes{ flex:none; margin-right:auto; padding-left:calc(4px * var(--wz-t)); white-space:nowrap; font-size:var(--sz-btn-words); color:var(--text-mid); }
-.wz-back-plan[data-script] .wz-back-plan-row[data-act] .wz-back-plan-fold{ order:5; }
+.wz-back-plan[data-plan-drawn] .wz-back-plan-row[data-act] .wz-back-plan-fold{ order:5; }
+.wz-back-plan[data-plan-drawn] .wz-plan-head .wz-plan-switch{ flex:1 1 auto; min-width:0; }
+/* a Page's part is a fold like a script's act: its name a heading, its fold at the right, no number */
+.wz-back-plan[data-plan-drawn]:not([data-script]) .wz-back-plan-row[data-act]{ margin-top:8px; }
+.wz-back-plan[data-plan-drawn]:not([data-script]) .wz-back-plan-row[data-act] .wz-back-plan-num{ display:none; }
+.wz-back-plan[data-plan-drawn]:not([data-script]) .wz-back-plan-row[data-act] .wz-back-plan-name:not(#_){ font-size:var(--sz-floor); letter-spacing:.1em; text-transform:uppercase; color:var(--text-hi); }
 /* her words under a beat, in the reading face and as long as they are; a preset's question the same size, quiet and in italic, so hers and ours are told apart */
 :root:root .wz-back-plan[data-script] .wz-back-plan-hint{ padding:0 0 0 var(--wz-beat-in); font-family:var(--font-prose); font-size:var(--sz-menu-row-words); line-height:1.4; overflow-wrap:anywhere; }
 :root:root .wz-back-plan[data-script] .wz-back-plan-hint[data-plan-hint]{ font-style:italic; color:var(--text-low); }
@@ -170,3 +175,9 @@
   :root:root .wz-back-plan[data-script] .wz-plan-scenes{ font-size:0; }
   :root:root .wz-back-plan[data-script] .wz-plan-scenes::after{ content:attr(data-n); font-size:var(--sz-floor); }
 }
+/* a Page's rows (Fable, Dec 23): her own words under a row, three lines at most, in the reading face; a row with its Section wears a link mark */
+:root:root .wz-back-plan[data-plan-drawn]:not([data-script]) .wz-back-plan-hint.wz-plan-words{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; padding-bottom:0; margin-bottom:4px; font-family:var(--font-prose); font-size:var(--sz-menu-row-words); line-height:1.4; color:var(--text-mid); overflow-wrap:anywhere; white-space:pre-line; }
+.wz-back-plan .wz-plan-linked{ display:inline-flex; align-items:center; color:var(--text-mid); }
+/* as on a script: a part's doors stop short of its fold, so both can be pressed; a row with words under it keeps its doors on its name's line */
+:root:root .wz-back-plan[data-plan-drawn]:not([data-script]) .wz-back-plan-row[data-act] .wz-plan-doors{ right:26px; }
+:root:root .wz-back-plan[data-plan-drawn]:not([data-script]) .wz-back-plan-row:not([data-act]) .wz-plan-doors{ bottom:auto; min-height:var(--sz-menu-row-h); }

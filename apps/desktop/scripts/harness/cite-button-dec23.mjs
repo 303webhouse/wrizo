@@ -71,7 +71,9 @@ try {
     await press('[data-source-card="c-ferro"] [data-cite-do]');
     const want = ONE.slice(0, at) + ' [@c-ferro]' + ONE.slice(at), got = await until(want);
     const drawn = await js(`[...${LIVE}.querySelectorAll('.md-cite-t')].map((t) => t.dataset.t)`);
-    ok('C3 Cite puts the cite where her caret is, drawn as APA prints it, the code kept in her words', got === want && J(drawn) === J(['(Alder, 2019)', '(Ferro, 2014)']), { got, drawn });
+    // SUPERSEDED (Fable, Dec 23, 10:32 am: two cites side by side are one, on her page too). The old line, verbatim:
+    // ok('C3 Cite puts the cite where her caret is, drawn as APA prints it, the code kept in her words', got === want && J(drawn) === J(['(Alder, 2019)', '(Ferro, 2014)']), { got, drawn });
+    ok('C3 [successor: side by side, one pair of brackets] Cite puts the cite where her caret is, drawn as APA prints it, the code kept in her words', got === want && J(drawn) === J(['(Alder, 2019;', 'Ferro, 2014)']), { got, drawn });
     const after = await js(LIST);
     ok('C4 the source moves to Cited, once', !!after && after.cited.some((r) => r[0] === 'c-ferro' && r[2] === '1×') && !after.not.some((r) => r[0] === 'c-ferro'), after);
     await js(`(() => { const ed = ${LIVE}; ed.focus(); return null; })()`); await app.keyCombo('z'); await sleep(700);

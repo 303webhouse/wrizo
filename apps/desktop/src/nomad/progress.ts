@@ -100,10 +100,11 @@ export function useDriveProgress(goal: WritingGoal | null): Snapshot | null {
     return () => { subs.delete(fn); current = null; };
   }, []);
   useEffect(() => {
-    const opened = () => { current = null; take(goal, true); };
+    const opened = () => { const had = current; current = null; take(goal, true); if (had && !current) publish(null); };
     take(goal, true);
     window.addEventListener('hashchange', opened);
-    const timer = window.setInterval(() => take(goal, false), 500);
+    // the router's own doors change the address without a hashchange (the World's door does): the last Page's stars stood over her Timeline until she wrote again (the walk, Dec 23). The half-second look sees it
+    const timer = window.setInterval(() => { if (current && pageIdOf(location.hash) !== current.pageId) opened(); else take(goal, false); }, 500);
     return () => { window.removeEventListener('hashchange', opened); window.clearInterval(timer); };
   }, [goal]);
   return value;

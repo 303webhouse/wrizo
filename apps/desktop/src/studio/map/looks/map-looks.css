@@ -68,6 +68,7 @@
 :root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='ink']){ background:#F5EFE1; }
 :root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='chart']){ background:#F6F4EA; }
 :root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='hex']){ background:#F5F1E4; }
+:root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='hex'][data-view='3d']){ background:#2B241B; }   /* the wooden board's own brown, to its edge */
 :root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='arbor']){ background:#EADCBB; }
 :root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='flux']){ background:#0B1B2A; }
 /* UNDER FLUX'S LOOK the line at the Board's foot and the hint at its head take the look's paper (VISUAL-B; Fable, Dec 23, 10:55 pm: they stood white on the dark sheet) */

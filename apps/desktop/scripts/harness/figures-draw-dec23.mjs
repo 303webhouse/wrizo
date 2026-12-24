@@ -54,7 +54,10 @@ async function checks(src) {
   const tn = rowOf(at(TABN.split('\n')[0]));
   ok('D5 a table with its saved facts line keeps one line of drawing to a line (the facts line has its own)', !!tn && tn.includes('data-lines="7"') && (tn.match(/md-fig-ln/g) ?? []).length === 7 && tn.includes('md-fig-facts'), tn);
   const ch = rowOf(chtI);
-  ok('D6 a chart\'s lines are drawn as bars one to a line until the drawer stands, each by its share of the largest', !!ch && ch.includes('--v:1.0000') && ch.includes('--v:0.5000') && ch.includes('data-lines="4"') && (ch.match(/md-fig-ln/g) ?? []).length === 4, ch);
+  // PARKED 2026-12-24 (Fable, L113: the chart's drawer stands, FIX's Figures tip 4, so no bar is drawn here any more). As it stood, verbatim:
+  //> ok('D6 a chart\'s lines are drawn as bars one to a line until the drawer stands, each by its share of the largest', !!ch && ch.includes('--v:1.0000') && ch.includes('--v:0.5000') && ch.includes('data-lines="4"') && (ch.match(/md-fig-ln/g) ?? []).length === 4, ch);
+  const spec = (() => { const m = /data-spec="([^"]*)"/.exec(ch ?? ''); return m ? JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')) : null; })();
+  ok('D6 a chart\'s first row carries the drawer\'s own element with her numbers as data, and none of them as text; a short block\'s head line holds the room it lacks', !!ch && ch.includes('<wz-chart class="md-fig-chartbox"') && spec?.kind === 'bars' && J(spec?.rows?.map((r) => [r.label, r.value])) === J([['Salt', 12], ['Tin', 6]]) && !ch.includes('md-fig-bar') && ch.includes('data-lines="4"') && ch.includes('--pad:7'), { ch, spec });
   const NOTED = F.makePicture('ab12cd34ef', 640, 480, 'Cap <x>', [['note', 'By "Ada"']]);
   const BARE = F.makePicture('ab12cd34ef', 640, 480, '');
   const rowFor = (line) => { const fl = F.figureLineAt([line], 0); return fl ? F.figureRowHtml(fl, line) : ''; };
@@ -122,7 +125,10 @@ const MUTANTS = [
   ['a figure in Free Write drops the characters of its lines', mut("data-t=\"${esc(fl.fig.caption)}\">${hidden(raw)}</span>`);\n      i += fl.n;", "data-t=\"${esc(fl.fig.caption)}\"></span>`);\n      i += fl.n;"), /^Q1\b/],
   ['the line is not set down in the row', mut("const hidden = (raw: string): string => `<span class=\"md-fig-raw\">${esc(raw)}</span>`;", "const hidden = (_raw: string): string => '';"), /^L1\b/],
   ['her words are not escaped', mut("const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');", "const esc = (s: string): string => s;"), /^L1\b|^L2\b/],
-  ['bars are scaled by the sum, not the largest', mut("r.value / top", "r.value / (top * 2)"), /^D6\b/],
+  // PARKED 2026-12-24 (Fable, L113: the chart's drawer stands, FIX's Figures tip 4, so no bar is drawn here any more). As it stood, verbatim:
+  //> ['bars are scaled by the sum, not the largest', mut("r.value / top", "r.value / (top * 2)"), /^D6\b/],
+  ['the chart is handed no numbers', mut("kind: f.chart ?? 'bars', rows, name", "kind: f.chart ?? 'bars', rows: [], name"), /^D6\b/],
+  ['a short chart has no room of its own', mut('Math.max(0, 11 - fl.n)', 'Math.max(0, 0 - fl.n)'), /^D6\b/],
   ['her chosen width is ignored', mut("const fitOf = (f: Figure): number => FIT_PERCENT[f.attrs.find(([k]) => k === 'fit')?.[1] ?? 'full'] ?? 100;", "const fitOf = (_f: Figure): number => 100;"), /^D2\b/],
   ['the block ends one line early', mut("return fl ? [fl.from, fl.from + fl.n - 1] : null;", "return fl ? [fl.from, fl.from + fl.n - 2] : null;"), /^B1\b/],
   ['a picture from the web is drawn', mut("f.length === 1 && f[0].kind === 'picture' && f[0].start === 0 && f[0].end === line.length ? { fig: f[0], k: 0, n: 1, from: i } : null;", "f.length === 1 ? { fig: f[0], k: 0, n: 1, from: i } : { fig: { kind: 'picture', id: 'x', w: 1, h: 1, attrs: [] }, k: 0, n: 1, from: i };"), /^P a picture from the web\b|^P a picture with no size\b/],

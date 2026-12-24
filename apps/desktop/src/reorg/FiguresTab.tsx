@@ -11,6 +11,8 @@ import { figureMoved, figureTaken, keepCaret, pictureCaption, pictureFacts, pict
 import { tableCaption, tableCols, tableNew, tableRows } from '../store/figureTable';
 import { setFigureAttrs } from '../store/figures';
 import { placePictures } from '../store/figurePlace';
+import { ChartTools } from './ChartTools';
+import { chartsIn } from '../store/chartDraft';
 import { addPicture } from '../store/figureAdd';
 import { readFigures, type Figure } from '../store/figures';
 import { fileUrl } from '../store/files';
@@ -50,6 +52,14 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
   const chooser = useRef<HTMLInputElement>(null);
   const back = useCallback(() => { setTools(null); window.setTimeout(() => countRef.current(), 0); }, []);   // her own act in a tool: the list is counted at once, not two seconds after
   const cell = useCell();
+  // a chart's tools (Figures tip 4): a new one at her caret, or one on the page by its place among the charts
+  const [chart, setChart] = useState<{ nth: number | null; at: number; key: number } | null>(null);
+  const chartKey = useRef(0);
+  const openChart = (nth: number | null, at = 0) => { setTools(null); setCell(null); chartKey.current += 1; setChart({ nth, at, key: chartKey.current }); };
+  const closeChart = useCallback(() => { setChart(null); window.setTimeout(() => countRef.current(), 0); }, []);
+  const chartMade = useCallback((nth: number) => setChart((c) => (c ? { ...c, nth } : c)), []);
+  const makeChart = () => { let at = 0; editFigures((_text, caret) => { at = caret; return null; }); openChart(null, at); };
+  useEffect(() => { if (cell || tools) setChart(null); }, [cell?.nth, tools?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   // a cell pressed on the page: the table's tools take the place of a picture's; a picture pressed: the cell is let go (the editor does that)
   useEffect(() => { if (cell) setTools(null); }, [cell?.nth]);   // eslint-disable-line react-hooks/exhaustive-deps
   const makeTable = () => {
@@ -107,7 +117,9 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
     if (!open) return undefined;
     const pressed = (e: Event) => { const d = (e as CustomEvent<PicRef>).detail; if (d?.id) setTools({ id: d.id, nth: d.nth }); };
     window.addEventListener('wz-figure-pressed', pressed);
-    return () => window.removeEventListener('wz-figure-pressed', pressed);
+    const charted = (e: Event) => { const d = (e as CustomEvent<{ nth: number }>).detail; if (d && d.nth >= 0) openChart(d.nth); };
+    window.addEventListener('wz-chart-pressed', charted);
+    return () => { window.removeEventListener('wz-figure-pressed', pressed); window.removeEventListener('wz-chart-pressed', charted); };
   }, [open]);
 
   // a press: this Section's words are looked at again (the place is the one on the screen), then the caret goes there; another Section is gone to, as Names does
@@ -130,10 +142,19 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
   const makeStrip = (
     <div className="wz-figs-make" data-figure-makes="">
       <button type="button" className="wz-figs-mk" data-figure-make="table" aria-label={t('figuresTable')} title={t('figuresTable')} onMouseDown={holdFocus} onClick={makeTable}><Thumb row={TABLE_ROW} /></button>
+      <button type="button" className="wz-figs-mk" data-figure-make="chart" aria-label={t('figuresChart')} title={t('figuresChart')} onMouseDown={holdFocus} onClick={makeChart}><Thumb row={CHART_ROW} /></button>
       <button type="button" className="wz-figs-mk" data-figure-make="picture" aria-label={t('figuresPicture')} title={t('figuresPicture')} onMouseDown={holdFocus} onClick={() => chooser.current?.click()}><Thumb row={PICTURE_ROW} /></button>
       <input ref={chooser} type="file" accept="image/png,image/jpeg,image/webp" multiple hidden data-figure-file="" onChange={choose} />
     </div>
   );
+  if (chart) {
+    return (
+      <div className="wz-figs" data-figures="" data-counts={counted.n} data-ms={counted.ms}>
+        {makeStrip}
+        <ChartTools key={chart.key} nth={chart.nth} at={chart.at} onBack={closeChart} onMade={chartMade} />
+      </div>
+    );
+  }
   if (cell && !tools) {
     return (
       <div className="wz-figs" data-figures="" data-counts={counted.n} data-ms={counted.ms}>
@@ -181,6 +202,10 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
                   <button type="button" className="wz-fig-more" data-figure-open="" aria-label={t('figuresOpen')} title={t('figuresOpen')} onMouseDown={holdFocus}
                     onClick={() => { const nth = tableNthAt(r.start); if (nth !== null) setCell({ nth, r: -1, c: 0, editing: false }); else go(r); }}>›</button>
                 )}
+                {r.kind === 'chart' && r.section === entryId && (
+                  <button type="button" className="wz-fig-more" data-figure-open="" aria-label={t('figuresOpen')} title={t('figuresOpen')} onMouseDown={holdFocus}
+                    onClick={() => { const editor = document.querySelector<HTMLElement>('.forward-only-editor'); const nth = editor ? chartsIn(editorPlainText(editor)).findIndex((f) => f.start === r.start) : -1; if (nth >= 0) openChart(nth); else go(r); }}>›</button>
+                )}
                 {r.kind === 'picture' && (
                   <button type="button" className="wz-fig-more" data-figure-open="" aria-label={t('figuresOpen')} title={t('figuresOpen')} onMouseDown={holdFocus}
                     onClick={() => { const ref = r.section === entryId ? pictureRefAt(r.start) : null; if (ref) setTools(ref); else go(r); }}>›</button>
@@ -197,6 +222,7 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
 interface PicRef { id: string; nth: number }
 const PICTURE_ROW = { kind: 'picture' } as FigureRow;
 const TABLE_ROW = { kind: 'table' } as FigureRow;
+const CHART_ROW = { kind: 'chart', chart: 'bars' } as FigureRow;
 
 /** The tools of one picture, in the picture's own words: Another Picture, Caption, Description, Note and Width, and up, down and remove. Each change goes through the page's own door as one step of Undo (a caption typed is one coalesced step). */
 function PictureTools({ pic, onBack, onRef, recount }: { pic: PicRef; onBack: () => void; onRef: (p: PicRef) => void; recount: () => void }) {

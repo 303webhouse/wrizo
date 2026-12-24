@@ -39,7 +39,7 @@ export function numberNotes(root: HTMLElement, base: NoteBase): NoteBase {
   let fn = base.fn, en = base.en;
   for (const m of marks) {
     if (m.classList.contains('md-cite')) {
-      const t = m.querySelector<HTMLElement>('.md-cite-t'), shows = String(++fn);
+      const t = m.querySelector<HTMLElement>('.md-cite-t'), shows = m.dataset.with === 'next' ? '' : String(++fn);   // side by side: one number, on the last (citeMarks)
       if (t && t.dataset.t !== shows) t.dataset.t = shows;
       continue;
     }

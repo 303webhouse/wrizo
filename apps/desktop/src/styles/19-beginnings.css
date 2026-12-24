@@ -2,7 +2,7 @@
 /* the grammar in one place, both surfaces inheriting: icons above labels, about 50% larger, in the door olive (--accent-door). Dark olive at rest, brass on hover, orange only on press; no resting opacity, so the colour the eye sees is the token's (bg2.mjs computes the contrast) [beginnings §2] */
 .wz-beginnings{
   display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:center;
-  gap:8px 30px; pointer-events:none; user-select:none; z-index:1;
+  gap:8px clamp(14px, 1.6vw, 30px); pointer-events:none; user-select:none; z-index:1;
 }
 .wz-beginning{
   display:inline-flex; flex-direction:column; align-items:center; gap:8px;

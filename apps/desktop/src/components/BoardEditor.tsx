@@ -134,6 +134,7 @@ import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardFacts, CardKindPanel, CardFace, faceKind } from '../reorg/CardFields';
 import { WhereSaidOnCard } from '../reorg/WhereSaid';
+import { LeftOpenRow } from '../reorg/LeftOpenRow';
 import { plansOn } from '../store/plansGate';
 import { boardDoors } from '../reorg/backMenu/builtInDoors';
 export { BoardCardPopup } from './board/BoardCardPopup';
@@ -1086,6 +1087,14 @@ export function BoardEditor({ id }: { id: string }) {
   const [diceOpen, setDiceOpen] = useState(false);
   const asideRef = useRef<{ id: string; at: ReturnType<typeof cardAside> }>({ id: '', at: null });
   const [rewrites, setRewrites] = useState(0);
+  // a Card already open when the tray comes up moves beside it too, and keeps its whole height (its Silhouettes row asks for the tray)
+  useEffect(() => {
+    if (!diceOpen || !popupBoxId || asideRef.current.at) return undefined;
+    let tries = 0, frame = 0;
+    const look = () => { const at = cardAside(wrapRef.current); if (at) { asideRef.current = { id: popupBoxId, at }; setRewrites((n) => n + 1); } else if ((tries += 1) < 90) frame = requestAnimationFrame(look); };
+    frame = requestAnimationFrame(look);   // the tray is fetched on its first press: it is looked for until it stands
+    return () => cancelAnimationFrame(frame);
+  }, [diceOpen, popupBoxId]);
   const [tryLand, setTryLand] = useState<string | null>(null);   // a land she is trying on: shown, never saved
   const [drawing, setDrawing] = useState<Trying | null>(null);   // the land and its woods under her brush, until she lifts and they are kept
   const strokesRef = useRef<Stroke[]>([]);   // her pen's strokes as they are now, for a brush's Undo
@@ -1527,7 +1536,7 @@ export function BoardEditor({ id }: { id: string }) {
               S2's own words, not the ordinary board's tool-naming line
               (which would name tools the Shelf structurally never has). */}
           {/* on an empty ordinary board the doors themselves stand in the room (gated on the render list, so a lone board-meta or connection box never counts); a system board shows no row [BoardEditor §52] */}
-          {sorted.length === 0 && !isSystemBoard && (tryLand ?? mapLand.held) === '' && !terrainOpen && mapTool !== 'draw' && <BeginningsRow surface="board" doors={beginningDoors} faded={startersFaded} />}
+          {sorted.length === 0 && boardStrokes.length === 0 && !isSystemBoard && (tryLand ?? mapLand.held) === '' && !terrainOpen && mapTool !== 'draw' && <BeginningsRow surface="board" doors={beginningDoors} faded={startersFaded} />}
           {/* BOARD CLICK-TO-CREATE - the ghost outline of the card being made; moved imperatively (no render per pointermove), never takes the pointer */}
           {!isSystemBoard && <div ref={ghostRef} className="board-create-ghost" aria-hidden="true" style={{ display: 'none' }} />}
           {sorted.length === 0 && systemKind === 'shelf' && <div className="board-canvas-empty" aria-hidden="true">{t('shelfBoardEmpty')}</div>}
@@ -1823,7 +1832,8 @@ export function BoardEditor({ id }: { id: string }) {
         face: faceKind(boxes, popupBox) ? <CardFace key={`face-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} boardId={id} /> : undefined,
         facts: <><CardFacts key={popupBox.id} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
           boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />
-          <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id} /></>,
+          <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id} />
+          <LeftOpenRow key={`open-${popupBox.id}`} boxes={boxes} card={popupBox} /></>,
         panel: popupBox.cardKind && !beside ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}

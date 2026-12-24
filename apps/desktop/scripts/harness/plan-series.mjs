@@ -122,8 +122,11 @@ await withHarness(async (app) => {
   const ALL = ['Book One', 'The crown is found', 'Ilse learns', 'Book Two', 'The wells fail', 'Threads', 'Who rings the bell'];
   ok('V2: its name and "Project"; book two\'s rows are dimmed and its heading tagged "Other Book", the rest lit; the foot line and the add hint',
     v.switcher === 'Salt Crown · Series Plan' && v.where === 'Project' && J(v.rows) === J(ALL) && J(v.dim) === J(['Book Two', 'The wells fail']) && J(v.tagged) === J([['Book Two', 'Other Book']]) && v.foot === FOOT && v.hint === 'Type a series row', J(v));
-  ok('V3: a tick on the written row of this book and "no Section" on its other; no tick, mark or Section door on the other book\'s rows; no "no Section" on a heading or an unmarked row',
-    J(v.ticks) === J(['The crown is found']) && J(v.nosec) === J(['Ilse learns']) && !v.doors.includes('Book Two') && !v.doors.includes('The wells fail'), J({ ticks: v.ticks, nosec: v.nosec, doors: v.doors }));
+  //> PARKED (SCRIPT, Dec 23; Fable 3:47 pm: a Page's Plan has the drawn head and folds, and "no Section" goes from every row):
+  //> ok('V3: a tick on the written row of this book and "no Section" on its other; no tick, mark or Section door on the other book\'s rows; no "no Section" on a heading or an unmarked row',
+  //> J(v.ticks) === J(['The crown is found']) && J(v.nosec) === J(['Ilse learns']) && !v.doors.includes('Book Two') && !v.doors.includes('The wells fail'), J({ ticks: v.ticks, nosec: v.nosec, doors: v.doors }));
+  ok('V3 [successor, Fable Dec 23]: a tick on the written row of this book; no row says "no Section"; no tick, mark or Section door on the other book\'s rows',
+    J(v.ticks) === J(['The crown is found']) && J(v.nosec) === J([]) && !v.doors.includes('Book Two') && !v.doors.includes('The wells fail'), J({ ticks: v.ticks, nosec: v.nosec, doors: v.doors }));
 
   await open(ids.dryOne);
   if ((await app.evalJs(SHOWN)).switcher !== 'Salt Crown · Series Plan') await choose('ss-series');

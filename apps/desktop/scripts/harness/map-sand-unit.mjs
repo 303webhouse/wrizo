@@ -6,6 +6,7 @@
 //   S5  the light comes from the upper left: a slope that faces it is brighter than one that turns away
 //   S6  the shore shows, and lies where every look draws it: within 9 units of the ground's own
 //   S7  it asks nothing of a screen or of the clock: no document, window, canvas, Math.random or Date in the file
+//   S8  woods and marshes (Fable, Dec 23, 9:22 pm): a wood is lit domes, a marsh level strokes, each only where its mask is and none in a river, a lake or the sea; a land with neither is drawn byte for byte as before
 //   MUT light from the other side turns S5 red; a full sheet turns S2 red
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..'), require = createRequire(path.join(DESKTOP, 'package.json')), { buildSync } = createRequire(require.resolve('vite'))('esbuild');
 const load = async (swap = (s) => s) => {
-  const out = buildSync({ stdin: { contents: "export * from './src/studio/land/land'; export * from './src/studio/map/ground'; export { sandPicture } from './src/studio/map/looks/sand';", resolveDir: DESKTOP, loader: 'ts' }, bundle: true, format: 'esm', write: false, logLevel: 'error' });
+  const out = buildSync({ stdin: { contents: "export * from './src/studio/land/land'; export * from './src/studio/map/ground'; export * as Cover from './src/studio/land/cover'; export { sandPicture } from './src/studio/map/looks/sand';", resolveDir: DESKTOP, loader: 'ts' }, bundle: true, format: 'esm', write: false, logLevel: 'error' });
   return import('data:text/javascript;base64,' + Buffer.from(swap(out.outputFiles[0].text) + '\n// ' + load.n++).toString('base64'));
 };
 load.n = 0;
@@ -44,6 +45,13 @@ const shore = inside.filter((k) => Math.abs(g.sea[k]) < 9 * g.u), off = inside.f
 ok('S6 the shore shows where the ground has it', shore.length > 300 && spread(raised, shore) > 1.8 * spread(raised, off), JSON.stringify([spread(raised, shore), spread(raised, off)].map((v) => Math.round(v * 10) / 10)));
 const src = fs.readFileSync(path.join(DESKTOP, 'src', 'studio', 'map', 'looks', 'sand.ts'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 ok('S7 it asks nothing of a screen or the clock', !/\b(document|window|canvas|localStorage|performance|Date)\b|Math\.random/.test(src), (src.match(/\b(document|window|canvas|localStorage|performance|Date)\b|Math\.random/) || [''])[0]);
+const land9 = M.roll('island', 9), cover = M.Cover.grow(land9), only = (v) => Uint8Array.from(cover, (c) => (c === v ? 255 : 0)), rel9 = M.reliefOf(land9), win = M.windowOf(w, h), look9 = { night: false, raised: true, sand: { lo: [169, 141, 94], mid: [230, 213, 174], hi: [250, 241, 216], top: [255, 253, 243], sea: [217, 199, 159] } };
+const g0 = M.groundOf(land9, win, { relief: rel9 }), gw = M.groundOf(land9, win, { relief: rel9, woods: only(1), marsh: only(2) }), bare9 = M.sandPicture(g0, look9), grown = M.sandPicture(gw, look9), none = M.sandPicture(M.groundOf(land9, win, { relief: rel9, woods: new Uint8Array(cover.length), marsh: new Uint8Array(cover.length) }), look9);
+const moved = (px, k) => Math.abs(lum(px, k) - lum(bare9, k)) > 9, near = new Uint8Array(w * h); for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) { const k = y * w + x; if (gw.woods[k] > 0.05 || gw.marsh[k] > 0.05) for (let dy = -4; dy <= 4; dy += 1) for (let dx = -7; dx <= 7; dx += 1) if (x + dx >= 0 && y + dy >= 0 && x + dx < w && y + dy < h) near[(y + dy) * w + x + dx] = 1; }
+const cells = Array.from({ length: w * h }, (_, k) => k), wood = cells.filter((k) => gw.woods[k] > 0.8), wet9 = cells.filter((k) => gw.marsh[k] > 0.8), stray = cells.filter((k) => moved(grown, k) && !near[k]).length, sea9 = cells.filter((k) => gw.sea[k] > 3 && moved(grown, k)).length, share = (list) => list.filter((k) => moved(grown, k)).length / Math.max(1, list.length);
+// a marsh's strokes are level: along a row the sand stays the same for longer than down a column
+const run = (list) => { let a = 0, d = 0; for (const k of list) { a += Math.abs(lum(grown, k + 1) - lum(grown, k)); d += Math.abs(lum(grown, k + w) - lum(grown, k)); } return d / Math.max(1, a); };
+ok('S8 woods and marshes where they grow, and nowhere else', wood.length > 400 && wet9.length > 200 && share(wood) > 0.3 && share(wet9) > 0.15 && stray === 0 && sea9 === 0 && run(wet9) > 1.3 && run(wet9) > run(wood) * 1.15 && Buffer.compare(Buffer.from(bare9), Buffer.from(none)) === 0, JSON.stringify({ wood: wood.length, marsh: wet9.length, woodMoved: Math.round(share(wood) * 100), marshMoved: Math.round(share(wet9) * 100), stray, sea: sea9, level: [Math.round(run(wet9) * 100) / 100, Math.round(run(wood) * 100) / 100], same: Buffer.compare(Buffer.from(bare9), Buffer.from(none)) === 0 }));
 const flip = await load((t) => { const n = t.replace('* 0.62 + (Z[d] - Z[u]) / 2 * 0.72', '* -0.62 - (Z[d] - Z[u]) / 2 * 0.72'); if (n === t) throw new Error('MUT1 did not land'); return n; }).catch((e) => e);
 const m1 = flip instanceof Error ? null : facing(flip.sandPicture(g, { night: true, raised: true, sand: NIGHT }));
 ok('MUT1 light from the other side turns S5 red', !!m1 && !(m1.toward > m1.away + 12), m1 ? JSON.stringify([Math.round(m1.toward), Math.round(m1.away)]) : String(flip.message).slice(0, 80));

@@ -166,7 +166,9 @@ await withHarness(async (app) => {
   const p0 = await tab();
   await threeAct();
   const p1 = await tab();
-  ok('SS8 a prose Page\'s Plan tab is as it was', !!p0 && p0.word === 'Plan' && p0.head === 'This Page has no Plan yet.' && p0.doors[2] === 'From My Sections' && !!p1 && p1.nosec > 0 && /rows have Sections/.test(p1.count || '') && p1.rows.every((r) => !r.act && !r.scenes) && p1.headName === null, p1 && { p0: [p0.word, p0.head, p0.doors], nosec: p1.nosec, count: p1.count });
+  //> PARKED (SCRIPT, Dec 23; Fable 3:47 pm: a prose Page's Plan takes the drawn head and folds too):
+  //> ok('SS8 a prose Page\'s Plan tab is as it was', !!p0 && p0.word === 'Plan' && p0.head === 'This Page has no Plan yet.' && p0.doors[2] === 'From My Sections' && !!p1 && p1.nosec > 0 && /rows have Sections/.test(p1.count || '') && p1.rows.every((r) => !r.act && !r.scenes) && p1.headName === null, p1 && { p0: [p0.word, p0.head, p0.doors], nosec: p1.nosec, count: p1.count });
+  ok('SS8 [successor, Fable Dec 23]: a prose Page\'s Plan: its empty words as they were; its head named "Plan", no scene counts, no "no Section", the foot\'s count as it was', !!p0 && p0.word === 'Plan' && p0.head === 'This Page has no Plan yet.' && p0.doors[2] === 'From My Sections' && !!p1 && p1.nosec === 0 && /rows have Sections/.test(p1.count || '') && p1.rows.every((r) => !r.scenes) && p1.headName === 'Plan', p1 && { p0: [p0.word, p0.head, p0.doors], nosec: p1.nosec, count: p1.count, headName: p1.headName });
 
   const themed = [];
   for (const [theme, width, height] of [['plateau', 2560, 1250], ['flux', 2560, 1250], ['nomad', 2560, 1250], ['machina', 1366, 768], ['nomad', 1366, 768]]) {
