@@ -22,6 +22,7 @@ import { dropLook, lookKept, type SplitLook } from './fullTrip';
 import { drawnShape, drawnTurn, keptOnBoard, lowestEdge, roomOf, SHAPE_ASPECT } from '../../store/cardShape';
 import { cardSizeVars } from '../../store/boardCardSize';
 import { useTheme } from '../../store/theme';
+import { lookInForce } from '../../studio/map/looks/names';
 import { ViewIcon } from '../../components/ShowAs';
 import { useIconTip } from '../../components/iconTip';
 import { CardLines, cardLook } from '../../nomad/cardShapes';
@@ -504,7 +505,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
   const inkFoot = ownInk.reduce((m, s) => (s.eraser ? m : s.points.reduce((n, p) => Math.max(n, p.y), m)), 0) * W;
   // a Map Board's kept land lies under her Cards here as on the Board itself (studio/map)
   const land = landRecord(boxes.find((b) => b.kind === 'board-meta')?.land);
-  const onLand = land?.held ? planPlaces(boxes, W, cam.s) : null;
+  const onLand = land?.held ? planPlaces(boxes, W, cam.s, lookInForce(tryLook ?? land?.look, theme)) : null;
   const H = Math.max(W * 0.6, inkFoot, shown.foot, land?.held ? W / 1.6 : 0, ...drawn.map((b) => lowestEdge(b) * W)) + 24;
   const label = (b: Box): string => {
     if (b.kind === 'page-pin') {
@@ -550,7 +551,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
                     data-quiet={quiet?.has(box.id) ? '' : undefined} data-selected={selected === box.id ? 'true' : undefined} tabIndex={0} role="button" aria-label={sign.size ? `${sign.name}, ${sign.size}` : sign.name}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openSign(box.id); } }}
                     style={{ position: 'absolute', ...signBox(sign, box, W, cam.s), zIndex: box.z }}>
-                    <Suspense fallback={null}><PlaceSign place={place} zoom={cam.s} /></Suspense>
+                    <Suspense fallback={null}><PlaceSign place={place} zoom={cam.s} look={lookInForce(tryLook ?? land?.look, theme)} view={land?.view} /></Suspense>
                   </div>
                 );
                 const look = cardLook(box), grows = box.kind === 'text' && !look.shape; return (
