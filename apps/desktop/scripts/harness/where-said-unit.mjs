@@ -30,7 +30,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 13;
+const WANT = 16;
 if (!fs.existsSync(path.join(SRC, 'store', 'mentions.ts'))) {
   console.log('FAIL  src/store/mentions.ts does not exist yet\n\nWHERE-SAID-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
@@ -146,6 +146,33 @@ run('W13: 300,000 words in sixty Sections are read quickly', () => {
   for (let i = 0; i < 5; i += 1) { const from = performance.now(); n = m.mentionsOf(f.card, [{ id: 'p', sections }], f.others).length; times.push(performance.now() - from); }
   const mid = times.sort((a, b) => a - b)[2];
   return [n > 0 && mid < 100, `${n} slips, ${Math.round(mid)} ms`];
+});
+
+run('W14: one row for each Person and Place, with the lines that name it and the Pages they are on, as the Card\'s own reading finds them', () => {
+  const bs = [board('a', P('m', 'Maren Oake', 'Mare'), P('s', 'Sela'), L('h', 'Harbour'), H('x', 'Oake'), card('n', 'A note about Maren'))];
+  const pages = [page('p1', 'Maren Oake saw the Harbour. Maren, said Sela. Mare and Maren Oake left.'), page('p2', 'The Harbour was shut.', 'Sela waited by the Harbour. Sela waited.'), page('p3', 'Nothing.')];
+  const rows = m.mentionRows(bs, pages, 'p2');
+  const got = rows.map((r) => [r.name, r.kind, r.lines, r.pages, r.firstHere !== null]).sort();
+  const want = [['Harbour', 'place', 3, 2, true], ['Maren Oake', 'person', 3, 1, false], ['Sela', 'person', 3, 2, true]];
+  const agree = rows.every((r) => m.linesOf(of(bs, r.board, r.card, pages)).length === r.lines);
+  return [J(got) === J(want) && agree, J([got, agree])];
+});
+run('W15: one line for each sentence, with every name in it marked', () => {
+  const bs = [board('a', P('m', 'Maren Oake', 'Mare'))];
+  const pages = [page('p', 'Mare, said Mare, and Maren Oake heard. Later Maren slept.')];
+  const lines = m.linesOf(of(bs, 'a', 'm', pages));
+  const marked = lines.map((l) => [l.sentence, l.marks.map(([a, b]) => l.sentence.slice(a, b))]);
+  return [J(marked) === J([['Mare, said Mare, and Maren Oake heard.', ['Mare', 'Mare', 'Maren Oake']], ['Later Maren slept.', ['Maren']]]) && lines[1].part === true && lines[0].part === false, J([marked, lines.map((l) => l.part)])];
+});
+run('W16: the rows of 200 Cards in 300,000 words', () => {
+  const names = Array.from({ length: 200 }, (_, i) => `Name${i}x`);
+  const bs = [board('a', ...names.map((n, i) => P(`c${i}`, n)))];
+  const sections = Array.from({ length: 60 }, (_, s) => ({ id: `s${s}`, text: Array.from({ length: 5000 }, (_, i) => (i % 25 === 0 ? `${names[(i / 25 + s) % 200]} said so.` : 'The harbour was quiet.')).join(' ') }));
+  const times = [];
+  let n = 0;
+  for (let i = 0; i < 5; i += 1) { const from = performance.now(); n = m.mentionRows(bs, [{ id: 'p', sections }], 'p').filter((r) => r.lines > 0).length; times.push(performance.now() - from); }
+  const mid = times.sort((a, b) => a - b)[2];
+  return [n === 200 && mid < 600, `${n} rows, ${Math.round(mid)} ms`];
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
