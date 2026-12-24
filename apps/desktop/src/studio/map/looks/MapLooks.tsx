@@ -21,6 +21,7 @@ interface Entry { key: string; pick: LookName | null; tries: string; shows: Look
 
 export interface MapLooksProps {
   held: string; view?: '3d'; look?: string;
+  /** her woods and marshes, where the land keeps them */ cover?: string;
   /** the map's own area: the strip hangs at its head */
   mapOf: () => HTMLElement | null;
   onSee: (see: Seeing) => void;
@@ -29,7 +30,7 @@ export interface MapLooksProps {
   className?: string; style?: CSSProperties;
 }
 
-export default function MapLooks({ held, view, look, mapOf, onSee, onTry, className, style }: MapLooksProps) {
+export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry, className, style }: MapLooksProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const [open, setOpen] = useState(false);
@@ -59,13 +60,13 @@ export default function MapLooks({ held, view, look, mapOf, onSee, onTry, classN
     <>
       <span ref={here} hidden />
       {head ? createPortal(buttons, head) : buttons}
-      {at && createPortal(<Strip into={strip} held={held} view={view} look={look} theme={theme} map={at} onTry={onTry} onPick={(pick) => { shut(); onSee({ look: pick }); door.current?.focus(); }} />, at)}
+      {at && createPortal(<Strip into={strip} held={held} cover={cover} view={view} look={look} theme={theme} map={at} onTry={onTry} onPick={(pick) => { shut(); onSee({ look: pick }); door.current?.focus(); }} />, at)}
     </>
   );
 }
 
-function Strip({ into, held, view, look, theme, map, onTry, onPick }: {
-  into: React.RefObject<HTMLDivElement>; held: string; view?: '3d'; look?: string; theme: ThemeId; map: HTMLElement;
+function Strip({ into, held, cover, view, look, theme, map, onTry, onPick }: {
+  into: React.RefObject<HTMLDivElement>; held: string; cover?: string; view?: '3d'; look?: string; theme: ThemeId; map: HTMLElement;
   onTry: (look: string | null) => void; onPick: (look: LookName | null) => void;
 }) {
   const { t } = useDeskLexicon();
@@ -105,14 +106,14 @@ function Strip({ into, held, view, look, theme, map, onTry, onPick }: {
     };
     (async () => {
       for (const entry of groups.flat()) {
-        const wish = { held, look: entry.shows, view, night, theme };
+        const wish = { held, cover, look: entry.shows, view, night, theme };
         const small = keptSmall(wish) ?? (paints.current ? await smallPicture(paints.current, wish) : null);
         if (!live) return;
         if (small) lay(entry, small);
       }
     })();
     return () => { live = false; };
-  }, [wanted, held, view, night, theme]);
+  }, [wanted, held, cover, view, night, theme]);
 
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   return (

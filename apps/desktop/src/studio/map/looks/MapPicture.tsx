@@ -25,8 +25,10 @@ export function coloursFor(look: LookName): Colours | null {
 /** what lies on the lines: a finished picture, or (while she tries a look on) the plain land in its colours */
 interface Laid { n: number; held: string; look: Drawn; view?: '3d'; ms: number; image?: ImageData; plain?: HTMLCanvasElement }
 
-export default function MapPicture({ held, look, view, night, w, h, width, onCover, plainFirst }: {
+export default function MapPicture({ held, cover, look, view, night, w, h, width, onCover, plainFirst }: {
   held: string; look: Drawn; view?: '3d'; night: boolean;
+  /** her woods and marshes, as the land keeps them; left out where it keeps none */
+  cover?: string;
   /** she is trying this look on: its plain land stands at once, until the picture is drawn */
   plainFirst?: boolean;
   /** the size the map last rested at, and the size it is laid at now */
@@ -41,7 +43,7 @@ export default function MapPicture({ held, look, view, night, w, h, width, onCov
   const colours = coloursFor(look), colourKey = colours ? JSON.stringify(colours) : '';
   useEffect(() => {
     let live = true;
-    const size = sizeFor(w, h, Math.min(2, window.devicePixelRatio || 1)), wish = { held, look, view, night, colours, ...size };
+    const size = sizeFor(w, h, Math.min(2, window.devicePixelRatio || 1)), wish = { held, cover, look, view, night, colours, ...size };
     const by = (paints.current ??= painter());
     const lay = (entry: Omit<Laid, 'n' | 'held' | 'look' | 'view'>) => setLaid((was) => [...was.filter((p) => p.held === held).slice(-1), { ...entry, n: (count.current += 1), held, look, view }]);
     if (plainFirst && shownLook.current !== look && !by.peek(wish)) {
@@ -55,7 +57,7 @@ export default function MapPicture({ held, look, view, night, w, h, width, onCov
       lay({ image: picture.image, ms: picture.ms });
     });
     return () => { live = false; };
-  }, [held, look, view, night, colourKey, w, h]);
+  }, [held, cover, look, view, night, colourKey, w, h]);
   // another land's picture is never shown: her lines stand meanwhile
   return <>{laid.filter((p) => p.held === held).map((p) => (
     <Shown key={p.n} laid={p} width={width} onCover={onCover} onShown={() => setLaid((was) => was.filter((q) => q.n >= p.n))} />

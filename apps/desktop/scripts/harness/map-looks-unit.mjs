@@ -196,7 +196,11 @@ for (const name of NAMES) {
   const answers = () => sent.filter((x) => !x.m.relief && !x.m.looks);
   const worked = sent[0]?.m, first = answers()[0]?.m, want = R.render('ink', G.groundOf(L.read(held), G.windowOf(W, H)), { view: '3d' });
   ok(worked?.id === 7 && worked.relief?.z instanceof Float32Array && sent.length === 2, 'L9 the ground it wore is sent back before the picture', String(sent.length));
-  ok(first && first.id === 7 && !first.failed && first.pixels.length === W * H * 4 && answers()[0].give?.[0] === first.pixels.buffer && first.pixels.every((v, i) => v === want[i]) && first.ms >= 0, 'L9 the worker answers with the look\'s picture of her land, and hands its bytes over', first?.failed);
+  // PARKED - SUPERSEDED (Fable, Dec 23, 9:22 pm: her land's cover through the worker): the picture is now of her land with what grows on it. The original, verbatim, no longer runs; its successor follows:
+  //   ok(first && first.id === 7 && !first.failed && first.pixels.length === W * H * 4 && answers()[0].give?.[0] === first.pixels.buffer && first.pixels.every((v, i) => v === want[i]) && first.ms >= 0, 'L9 the worker answers with the look\'s picture of her land, and hands its bytes over', first?.failed);
+  const grew = (() => { const C = load('land/cover'), of = L.read(held), relief = reliefOf(of), c = C.grow(of), mask = (what) => (c.includes(what) ? Uint8Array.from(c, (v) => (v === what ? 255 : 0)) : undefined);
+    return R.render('ink', G.groundOf(of, G.windowOf(W, H), { relief, woods: mask(C.WOODS), marsh: mask(C.MARSH), rivers: C.streamsLeft(relief.lines.rivers, c, false) }), { view: '3d' }); })();
+  ok(first && first.id === 7 && !first.failed && first.pixels.length === W * H * 4 && answers()[0].give?.[0] === first.pixels.buffer && first.pixels.every((v, i) => v === grew[i]) && grew.some((v, i) => v !== want[i]) && first.ms >= 0, 'L9 the worker answers with the look\'s picture of her land and what grows on it, and hands its bytes over', first?.failed);
   globalThis.self.onmessage({ data: { ...job, id: 8, view: undefined } });
   ok(answers()[1]?.m.id === 8 && !answers()[1].m.failed && worn === 1 && sent.length === 3, 'L9 a second picture of the same land comes from the ground it kept', `${worn} worn`);
   const sand = { lo: [1, 2, 3], mid: [4, 5, 6], hi: [7, 8, 9], top: [10, 11, 12], sea: [13, 14, 15] };
@@ -399,7 +403,8 @@ for (const name of NAMES) {
     ok(wet > 2, `L16 ${name} ${view ?? '2d'} draws the marsh`, wet.toFixed(1));
   }
   const a = R.render('ink', bare, {}), b = R.render('ink', grown, {});
-  ok(green(b, woods) > green(a, woods) + 6, 'L16 a wood in Ink and Wash is washed green', `${green(a, woods).toFixed(1)} to ${green(b, woods).toFixed(1)}`);
+  const dark = (p, at) => at.reduce((s, i) => s + lum(p, i), 0) / Math.max(1, at.length);
+  ok(green(b, woods) > green(a, woods) + 3 && dark(a, woods) > dark(b, woods) + 15, 'L16 a wood in Ink and Wash is washed olive: greener and darker than the ground under it', `green less red ${green(a, woods).toFixed(1)} to ${green(b, woods).toFixed(1)}, ${dark(a, woods).toFixed(0)} to ${dark(b, woods).toFixed(0)}`);
   // and it takes no longer than the looks may
   const big = G.windowOf(1264, 1005);
   for (const name of ['ink', 'chart']) for (const view of [undefined, '3d']) {

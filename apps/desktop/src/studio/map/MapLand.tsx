@@ -10,7 +10,7 @@ import { pictureOf } from './paint';
 
 const MapPicture = lazy(() => import('./looks/MapPicture'));   // loaded only where a map has a look of its own
 
-export default function MapLand({ held, width, view, look, trying }: { held: string; width: number; view?: '3d'; look?: string; /** `look` is one she is trying on */ trying?: boolean }) {
+export default function MapLand({ held, width, view, look, trying, cover: growth }: { held: string; width: number; view?: '3d'; look?: string; /** `look` is one she is trying on */ trying?: boolean; /** her woods and marshes, where the land keeps them */ cover?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   // dark where the sheet's ink is light: read from the sheet itself, again whenever the sheet is drawn again (a change of theme)
   const [night, setNight] = useState<boolean | null>(null);
@@ -41,7 +41,7 @@ export default function MapLand({ held, width, view, look, trying }: { held: str
     <>
       <canvas ref={canvas} data-map-land={night === null ? undefined : night ? 'night' : 'day'} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width, height: width / 1.6, zIndex: 0, pointerEvents: 'none', opacity: covered ? 0 : 1, transition: covered && cover.clear ? 'opacity 330ms linear' : 'none' }} />
       {name !== 'machina' && night !== null && Math.round(at) > 0 ? (
-        <Suspense fallback={null}><MapPicture held={held} look={name} view={view} night={night} w={Math.round(at)} h={Math.round(at / 1.6)} width={width} plainFirst={trying} onCover={(of, clear) => setCover({ held: of, clear })} /></Suspense>
+        <Suspense fallback={null}><MapPicture held={held} cover={growth} look={name} view={view} night={night} w={Math.round(at)} h={Math.round(at / 1.6)} width={width} plainFirst={trying} onCover={(of, clear) => setCover({ held: of, clear })} /></Suspense>
       ) : null}
     </>
   );

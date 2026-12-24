@@ -362,10 +362,12 @@ export function chart(g: Ground, o: { view?: '3d'; keep?: Keep[] } = {}): Img {
     put(img, i, deep3 ? STEPS[0] : SHOAL, open);
   }
   // ---- woods and marsh, by a chart's own small signs: a cluster of open curls, a tuft on a level line (they come in when the land has them)
+  const beds = new Float32Array(n);   // no sign stands on a stream
+  if (g.woods || g.marsh) for (const r of g.rivers) brush(beds, w, h, r.at, (4.6 + 0.6 * (r.to - 1)) * u, 1);
   const signs = (where: Field | null, least: number, gap: number, seed: number, draw: (x: number, y: number) => void) => {
     if (!where) return;
     const mask = new Uint8Array(n);
-    for (let i = 0; i < n; i += 1) mask[i] = where[i] > least && D[i] < -3 * u && !(lake[i] > 0) ? 1 : 0;
+    for (let i = 0; i < n; i += 1) mask[i] = where[i] > least && D[i] < -3 * u && !(lake[i] > 0) && beds[i] < 0.5 ? 1 : 0;
     const pts = spread(mask, w, h, Math.max(2, gap * u), seed);
     for (let p = 0; p < pts.length; p += 2) draw(pts[p], pts[p + 1]);
   };
