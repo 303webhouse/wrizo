@@ -126,13 +126,15 @@ await visit('b', 'T5', async (app, js) => {
 });
 let held = false;
 await visit('a', 'T6-a', async (app, js) => {
-  await js("(() => { const f = document.createElement('iframe'); f.id = 'second'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:700px;height:500px'; f.src = '/'; document.body.appendChild(f); return null; })()");
-  await app.waitFor("typeof document.getElementById('second')?.contentWindow?.wrizoPatchEntry === 'function'", { label: 'the second window', timeout: 30000 });
+  // (a second window of the same device: the server refuses to be framed, so it is opened as a window, by a press)
+  await app.cdp('Runtime.evaluate', { expression: "window.__second = window.open('/', '_blank'); null", userGesture: true });
+  await app.waitFor("typeof window.__second?.wrizoPatchEntry === 'function'", { label: 'the second window', timeout: 30000 });
   await sleep(8000);
-  await offline(app, true);
+  // the account away for BOTH windows (the network switch reaches only the first): every request of either fails as it does offline
+  await js("(() => { for (const w of [window, window.__second]) w.fetch = () => Promise.reject(new TypeError('Failed to fetch')); return null; })()");
   await edit(js, 'two-page', 'the second line', 'the second line, window one');
   await sleep(500);
-  await js("(() => { const w = document.getElementById('second').contentWindow; w.wrizoPatchEntry('two-new', { text: 'a Page made on A with no network, window two' }); w.wrizoFlushNow(); return null; })()");
+  await js("(() => { const w = window.__second; w.wrizoPatchEntry('two-new', { text: 'a Page made on A with no network, window two' }); w.wrizoFlushNow(); return null; })()");
   await sleep(1000);
   held = !(await serverText('two-page')).includes('window one') && !(await serverText('two-new')).includes('window two');
 });
