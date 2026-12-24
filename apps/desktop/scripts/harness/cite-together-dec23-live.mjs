@@ -30,9 +30,9 @@ try {
     await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && typeof window.wrizoCreateBinder === 'function' && !!window.wrizoDocSettings && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 });
-    await js(`(() => { const d = window.wrizoCreateDrawer('Harbour Work'); const p = window.wrizoCreateBinder('Two Calendars', 'book', d.id ?? d);
-      const page = (id, text, orderIndex) => window.wrizoCreateJournalPage({ id, text, createdAt: '2026-04-01T00:00:0' + orderIndex + '.000Z', source: 'page', origin: 'project', projectId: p.id ?? p, pageType: 'manuscript' });
-      page('tg-a', ${J(PAIR)}, 0); page('tg-c', ${J(CHI)}, 1); window.wrizoPatchEntry('tg-a', { orderIndex: 0 }); window.wrizoPatchEntry('tg-c', { orderIndex: 1 });
+    await js(`(() => { const d = window.wrizoCreateDrawer('Harbour Work'); const p = window.wrizoCreateBinder('Two Calendars', 'book', d.id ?? d), q = window.wrizoCreateBinder('The Other Book', 'book', d.id ?? d);   // a guide is its Doc's: two Docs, two guides
+      const page = (id, text, orderIndex, doc) => window.wrizoCreateJournalPage({ id, text, createdAt: '2026-04-01T00:00:0' + orderIndex + '.000Z', source: 'page', origin: 'project', projectId: doc.id ?? doc, pageType: 'manuscript' });
+      page('tg-a', ${J(PAIR)}, 0, p); page('tg-c', ${J(CHI)}, 1, q); window.wrizoPatchEntry('tg-a', { orderIndex: 0 }); window.wrizoPatchEntry('tg-c', { orderIndex: 1 });
       window.wrizoCreateJournalPage({ id: 'tg-src', pageType: 'board', origin: 'project', projectId: p.id ?? p, createdAt: '2026-04-01T00:00:05.000Z', text: 'References', boxes: ${J(CARDS)} });
       window.wrizoDocSettings.set('tg-a', { styleGuide: 'apa' }); window.wrizoDocSettings.set('tg-c', { styleGuide: 'chicago' });
       localStorage.setItem('wrizo-mode-page-tg-a', 'drafting'); localStorage.setItem('wrizo-mode-page-tg-c', 'drafting'); window.wrizoFlushNow(); return true; })()`);
@@ -43,7 +43,8 @@ try {
     await press(`[...${LIVE}.querySelectorAll('.md-cite-t')].find((t) => getComputedStyle(t, '::before').content.includes('p. 4'))`);
     const opened = await js("(() => { const d = document.querySelector('.wz-link-dock'), f = document.querySelector('[data-cite-box] [data-cite-page]'); return [d ? d.textContent.includes('Tide and Ledger') : null, f ? f.value : null]; })()");
     ok('W2 a press on Alder\'s part opens Alder\'s source and Alder\'s page number, though she put them second', J(opened) === J([true, '4']), opened);
-    await press("document.querySelector('[data-cite-box] [data-cite-page]')"); await app.keyCombo('a'); await app.type('9'); await sleep(600);
+    // she types only where the box is: a select-all over her page would write on it
+    if (await press("document.querySelector('[data-cite-box] [data-cite-page]')")) { await app.keyCombo('a'); await app.type('9'); await sleep(600); }
     const shown = await js(LINE);
     ok('W3 the number she types shows in that part before it is kept', shown === WANT.replace('p. 4', 'p. 9'), shown);
     await app.key('Escape'); await sleep(700);
