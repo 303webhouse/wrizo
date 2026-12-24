@@ -52,6 +52,8 @@ await withHarness(async (app) => {
     }
     await go('#/'); await sleep(900); await ev('window.wrizoFlushNow(); null');
   };
+  // on screen, and on top: what stands at the dot's middle is the dot
+  const seenDot = (id) => ev(`(() => { const d = document.querySelector('.board-box[data-box-id="${id}"] [data-sheet-changed]'); if (!d) return false; const b = d.getBoundingClientRect(), top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.width >= 20 && !!top && d.contains(top); })()`);
   const stored = () => ev("JSON.stringify((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((e) => e.id === 'sc-board')?.boxes ?? null)");
 
   await app.emulateDpr(1, 1920, 1100); await app.goto('/');
@@ -76,7 +78,8 @@ await withHarness(async (app) => {
   ok('C3 opening a Section without writing raises no dot', J(d3) === '[]', d3);
   await write('sc-p1', ' She waited.'); await board();
   const d2 = await dots(), title = await ev("document.querySelector('[data-sheet-changed]')?.getAttribute('title')"), label = await ev("document.querySelector('[data-sheet-changed]')?.getAttribute('aria-label')");
-  ok('C2 written in since she opened it: the dot stands on that Sheet only, with its words', J(d2) === J(['s-prose']) && title === WORDS && label === WORDS, { d2, title, label });
+  const up = await seenDot('s-prose');
+  ok('C2 written in since she opened it: the dot stands on that Sheet only, with its words', J(d2) === J(['s-prose']) && up && title === WORDS && label === WORDS, { d2, up, title, label });
   await frame('script-changed-dot-1920');
   await press('.board-box[data-box-id="s-prose"] [data-sheet-changed]', 'the dot');
   await soft("!!document.querySelector('.wz-sheet-pop .wz-sheet-script')", 'the Section beside'); await sleep(500);
@@ -111,10 +114,10 @@ await withHarness(async (app) => {
       let ground = null; for (let e = host; e && !ground; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (solid(c)) ground = c; }
       const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
       return { theme: document.documentElement.getAttribute('data-theme'), fill: s.backgroundColor, ring: s.borderTopColor, width: s.borderTopWidth, ground, best: Math.max(ratio(s.backgroundColor, ground), parseFloat(s.borderTopWidth) > 0 ? ratio(s.borderTopColor, ground) : 0) }; })()`);
-    rooms.push({ want: theme, ...r });
+    rooms.push({ want: theme, up: await seenDot('s-prose'), ...r });
     await frame(`script-changed-${theme}`);
   }
-  ok('C7 in the four rooms the dot reads against its Sheet', rooms.length === 4 && rooms.every((r) => r.theme === r.want && r.best >= 3), rooms);
+  ok('C7 in the four rooms the dot reads against its Sheet', rooms.length === 4 && rooms.every((r) => r.theme === r.want && r.up && r.best >= 3), rooms);
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
 
