@@ -1211,10 +1211,14 @@ export type DeskTermId =
   | 'boardPresetsSearch' | 'boardPresetsBack' | 'boardPresetsFoot' | 'boardPresetsFootOne' | 'boardPresetsMakes' | 'boardPresetsMakesRange' | 'boardPresetsMakesPages' | 'boardPresetsCount' | 'boardPresetsVisualHint' | 'boardPresetsGuideHint'
   // Randomize Terrain on a Map Board (TUTOR-B; studio/map/TerrainTray.tsx): the door and the tray. No word names a Board, a Page or a Card.
   | 'terrainDoor' | 'terrainMore' | 'terrainKeep' | 'terrainBack' | 'terrainTag' | 'terrainClose' | 'terrainCoast' | 'terrainIsland' | 'terrainIslands' | 'terrainInlandSea' | 'terrainHeadland' | 'terrainTab'
+  // Draw Terrain (TUTOR-B; studio/map/DrawTray.tsx): its door and the first brushes. No word names a Board, a Page or a Card.
+  | 'drawDoor' | 'drawLand' | 'drawWater' | 'drawRaise' | 'drawLower' | 'drawSize' | 'drawWoods' | 'drawMarsh' | 'drawClear' | 'drawRiver' | 'drawRoad' | 'drawBorder' | 'drawPlace' | 'drawName' | 'drawHamlet' | 'drawVillage' | 'drawTown' | 'drawCity' | 'drawTower' | 'drawBridge' | 'drawRuin'
   // the Map's ruler (TUTOR-B; studio/map/MapRuler.tsx): its button and the one question a map with no scale asks. No word names a Board, a Page or a Card.
   | 'mapRuler' | 'mapNoScale' | 'mapScaleAsk' | 'mapScaleSet'
   // the Map's 2D, 3D and Look (MAPS; studio/map/looks/MapLooks.tsx). No word names a Board, a Page or a Card.
   | 'mapView2d' | 'mapView3d' | 'mapLook' | 'mapLookTheme' | 'mapLookInk' | 'mapLookChart' | 'mapLookHex' | 'mapLookLocked'
+  // and her map saved as a picture (MAPS; studio/map/looks/MapLooks.tsx)
+  | 'mapSavePicture' | 'mapSaving' | 'mapSaveFailed'
   // STUDIO's dice (TUTOR-B; studio/dice/): the mark at a Board's foot and its tray. None names a Board, a Page or a Card, so one set of words stands in every theme.
   | 'diceDice' | 'diceRoll' | 'diceRoom' | 'diceNames' | 'dicePlace' | 'dicePerson' | 'diceAgain' | 'diceSounds' | 'diceRolled' | 'diceLock' | 'diceUnlock' | 'diceClose' | 'diceUndo' | 'diceNameAdded' | 'diceFilled' | 'diceFill' | 'diceAdd' | 'diceTwo' | 'diceVowel' | 'diceFew' | 'diceSize' | 'diceCondition' | 'diceTerrain' | 'diceWeather' | 'diceRole' | 'diceManner' | 'diceWant' | 'diceTime' | 'diceLight' | 'diceWays'
   // the screenplay's Elements list (TUTOR-B; reorg/ScriptElements.tsx): the eight kinds of line, in the order of their keys. No word names a Board, a Page or a Card.

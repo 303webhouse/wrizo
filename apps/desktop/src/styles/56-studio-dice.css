@@ -61,3 +61,5 @@
 :root[data-theme='nomad'] .wz-dice-mark rect, :root[data-theme='nomad'] .wz-dice-tray rect{ rx:0; }
 /* a Card opened while the tray is up stands at the Board's right and ends above the tray (Fable, Dec 22, 8:58 pm) */
 .board-popup-backdrop.board-popup-backdrop.wz-pc-beside.wz-card-aside{ bottom:var(--pc-bottom); padding-bottom:0; }
+/* TUTOR-B (Dec 23): a Map tool's sheet lies inside the canvas. With no ink sheet to isolate the frame it climbed over the zoom, the ruler and the dice mark: the frame keeps it inside */
+.board-canvas-wrap:has([data-ruler-sheet], [data-draw-sheet]){ isolation:isolate; }

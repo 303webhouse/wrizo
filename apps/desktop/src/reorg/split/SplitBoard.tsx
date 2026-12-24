@@ -534,7 +534,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
             <button type="button" data-split-zoom="in" aria-label={t('reorgSplitZoomIn')} title={t('reorgSplitZoomIn')} disabled={cam.s >= ZOOM_MAX} onClick={() => zoomMiddle(ZOOM_STEP)}>+</button>
           </div>
         )}
-        {view === 'open' && editable && land?.held ? <Suspense fallback={null}><MapLooks held={land.held} cover={(land as { cover?: string }).cover} view={land.view} look={land.look} mapOf={() => wrapRef.current} onSee={(choice) => { void seeMap(choice); }} onTry={setTryLook} /></Suspense> : null}
+        {view === 'open' && editable && land?.held ? <Suspense fallback={null}><MapLooks held={land.held} cover={(land as { cover?: string }).cover} view={land.view} look={land.look} mapOf={() => wrapRef.current} onSee={(choice) => { void seeMap(choice); }} onTry={setTryLook} made={() => ({ name: boardName(cur.text, ''), boxes: cur.boxes ?? [], strokes: cur.strokes ?? [] })} /></Suspense> : null}
       </div>
       {view === 'open' ? (
         <div ref={wrapRef} className="wz-split-board-wrap" data-split-board-wrap="" data-panning={panning ? 'true' : undefined} tabIndex={0}
@@ -567,7 +567,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
                   {editable && selected === box.id && box.kind === 'text' && !box.groupId && !(fresh && fresh.id === box.id) && <div className="wz-split-handle" data-split-resize="" aria-hidden="true" />}
                 </div>
               ); })}
-              {ownInk.length > 0 && <BoardOwnInk strokes={ownInk} width={W} height={H} />}
+              {ownInk.length > 0 && <BoardOwnInk strokes={ownInk} width={W} height={H} look={lookInForce(tryLook ?? land?.look, theme)} />}
             </div>
           )}
         </div>
