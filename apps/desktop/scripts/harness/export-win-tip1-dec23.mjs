@@ -44,6 +44,7 @@ await withHarness(async (app) => {
   const escape = () => stroke('Escape', 'Escape', 27);
   const frame = async (name) => { if (!FRAMES) return; const shot = await app.cdp('Page.captureScreenshot', { format: 'png' }); const data = shot.data ?? shot.result?.data; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(data, 'base64')); };
   const isOpen = () => ev("!!document.querySelector('[data-export-window]')");
+  const wake = async (sel) => { const p = await at(sel); if (!p) return; for (const [dx, dy] of [[300, 200], [60, 20], [8, 4], [0, 0]]) { await app.mouseMove(p.x + dx, p.y + dy); await sleep(120); } await until("!document.querySelector('[data-chrome-receded=\"true\"]')", 'the frame back', 4000); await sleep(300); };
   const wayNow = () => ev("document.querySelector('[data-export-window]')?.getAttribute('data-way') ?? null");
   const textOf = (sel) => ev(`document.querySelector(${J(sel)})?.textContent.replace(/\\s+/g, ' ').trim() ?? null`);
   const saved = () => ev('window.__dl ? window.__dl.splice(0) : []');
@@ -68,7 +69,7 @@ await withHarness(async (app) => {
       W.wrizoCreateJournalPage({ id: ${J(board)}, text: 'Plan board', pageType: 'board', origin: 'loose', source: 'page', boxes: ${J([card('c1', 'Alpha', 0), card('c2', 'Beta', 1)])}, createdAt: '2026-04-01T00:00:00.000Z' });
       W.wrizoCreateJournalPage({ id: ${J(note)}, text: 'Field notes\\nThe rain came late.', origin: 'loose', source: 'page', createdAt: '2026-04-01T00:00:01.000Z' });
       ${ids.map((id, k) => `W.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(k === 2 ? '' : WORDS(k + 1))}, projectId: p.id, origin: 'project', source: 'page', orderIndex: ${k}, createdAt: '2026-04-01T00:00:0${k + 2}.000Z' });`).join('\n')}
-      ${['Harbour', 'Crossing', 'Landfall'].map((name, k) => `W.wrizoPatchEntry(${J(ids[k])}, { name: ${J(name)}, level: 0, pageSettings: ${J(k === 1 ? { ...PS, margins: 'wide' } : PS)}${k === 0 ? `, planBoardId: ${J(board)}` : ''} });`).join('\n')}
+      ${['Harbour', 'Crossing', 'Landfall'].map((name, k) => `W.wrizoPatchEntry(${J(ids[k])}, { pageSettings: ${J({ ...(k === 1 ? { ...PS, margins: 'wide' } : PS), name, level: 0 })}${k === 0 ? `, planBoardId: ${J(board)}` : ''} });`).join('\n')}
       W.wrizoPatchEntry(${J(board)}, { pageLinks: ${J([{ id: 'l1', aEntryId: board, aBoxId: 'c1', bEntryId: ids[0], createdAt: '2026-04-01T00:00:00.000Z', updatedAt: '2026-04-01T00:00:00.000Z' }])} });
       W.wrizoDocSettings?.addAsset(${J(ids[0])}, { entryId: ${J(note)} });
       W.wrizoFlushNow(); return null; })()`);
@@ -206,7 +207,7 @@ await withHarness(async (app) => {
 
   // ---- TP10, Before You Export ----
   await press('[data-export-choose]', 500);
-  await press('[data-attach] input', 700);
+  await press('[data-export-window] [data-attach] input', 700);
   const lines = () => ev("[...document.querySelectorAll('[data-bx-line]')].map((l) => [l.getAttribute('data-bx-line'), l.querySelector('b')?.textContent.trim(), l.querySelector('span')?.textContent.trim()])");
   const l10 = await lines();
   const head10 = await textOf('.wz-export-bx-head');
@@ -215,7 +216,7 @@ await withHarness(async (app) => {
   const to3 = await ev("document.activeElement?.closest('[data-export-part]')?.getAttribute('data-export-part') ?? null");
   await press('[data-export-choose]', 400);
   await press('[data-bx-line="sources"]', 600);
-  const toSrc = await ev("!!document.activeElement?.closest('[data-attach]')");
+  const toSrc = await ev("!!document.activeElement?.closest('[data-export-window] [data-attach]')");
   await press('[data-bx-line="planRows"]', 1500);
   const plan10 = await ev("({ window: !!document.querySelector('[data-export-window]'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') ?? null, tab: document.getElementById('wz-tutor-tab-plan')?.getAttribute('aria-selected') ?? null })");
   ok('TP10 Plan rows, then the empty Section, then the Source going out, under "Nothing Stops It"; each line goes to its thing',
@@ -275,6 +276,7 @@ await withHarness(async (app) => {
     c0 === 10 && !plain && opened && c1 === 10 && J(r1) === J(r0) && !!m0 && m1 === m0 && typeof typed === 'string' && typed[1] === 'Q', { c0, c1, plain, opened, r0, r1, m0, m1, typed });
 
   // ---- TP14, the Pages menu ----
+  await wake('[data-reorg-rail] [data-category="reorg-docs"]');
   await press('[data-reorg-rail] [data-category="reorg-docs"]', 800);
   await until("!!document.querySelector('[data-page-acts]')", 'the Pages pop-out', 8000);
   const acts = await ev("[...document.querySelectorAll('[data-page-acts] [data-page-act]')].map((b) => [b.getAttribute('data-page-act'), b.getAttribute('title')])");

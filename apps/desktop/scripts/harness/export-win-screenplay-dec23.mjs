@@ -128,10 +128,10 @@ await withHarness(async (app) => {
       const born = (id, text, extra, k) => W.wrizoCreateJournalPage({ id, text, source: 'page', createdAt: '2026-04-01T00:00:0' + k + '.000Z', ...extra });
       const script = (id, name, order, els, k) => {
         born(id, els.map((e) => e.text).join('\\n\\n'), order === null ? { pageType: 'script', origin: 'loose' } : { pageType: 'script', origin: 'project', projectId: p.id, orderIndex: order }, k);
-        W.wrizoPatchEntry(id, { ...(name ? { name, level: 0 } : {}), script: { v: 1, scenes: [{ id: els[0].id, heading: els[0], body: els.slice(1) }] } });
+        W.wrizoPatchEntry(id, { ...(name ? { pageSettings: { name, level: 0 } } : {}), script: { v: 1, scenes: [{ id: els[0].id, heading: els[0], body: els.slice(1) }] } });   // a Section's name is its pageSettings.name (reorg/parts.ts)
       };
       born(ids.title, 'Ada Marsh, agent\\n14 Quay Street\\n\\n>< Tidebreak\\n>< by\\n>< Ada Marsh', { origin: 'project', projectId: p.id, orderIndex: 0 }, 1);
-      W.wrizoPatchEntry(ids.title, { name: 'Title Page', level: 0, pageSettings: { template: 'title' } });
+      W.wrizoPatchEntry(ids.title, { pageSettings: { template: 'title', name: 'Title Page', level: 0 } });
       const one = [el('h1', 'scene', 'ext. corrow quay - dawn'), el('a0', 'action', 'The tide is out further than anyone can remember.')];
       for (let i = 0; i < 50; i++) one.push(el('f' + i, 'action', 'Filler line ' + i + ' holds the first act open on the quay.'));
       one.push(el('c1', 'character', 'odren'), el('p1', 'paren', '(under his breath)'), el('d1', 'dialogue', 'Nine.'), el('t1', 'transition', 'cut to:'));
@@ -139,7 +139,7 @@ await withHarness(async (app) => {
       script(ids.a2, 'Act Two', 2, [el('h2', 'scene', 'ext. the flats - continuous'), el('b1', 'action', 'Mud to the ankle.'), el('c2', 'character', 'girl'), el('d2', 'dialogue', 'It will come back.')], 3);
       script(ids.a3, 'Act Three', 3, [el('h3', 'scene', '')], 4);
       born(ids.notes, 'Private notes about the harbour master.', { origin: 'project', projectId: p.id, orderIndex: 4 }, 5);
-      W.wrizoPatchEntry(ids.notes, { name: 'Notes', level: 0 });
+      W.wrizoPatchEntry(ids.notes, { pageSettings: { name: 'Notes', level: 0 } });
       script(ids.solo, null, null, [el('h4', 'scene', 'int. shed - day'), el('a4', 'action', 'A short one.')], 6);
       W.wrizoFlushNow();
       return p.id; })()`);
