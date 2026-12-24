@@ -592,6 +592,8 @@ export function renderStroke(
   color: string,
   lineWidth: number = strokeWidth(stroke),
   darkInk?: string | null,
+  /** the look on a map's sheet, for its rivers, roads and borders */
+  look?: string,
 ): void {
   const pts = stroke.points;
   if (!pts || pts.length === 0) return;
@@ -622,7 +624,7 @@ export function renderStroke(
   const letter = letterOf(stroke);   // VISUAL 2.3: lettering paints its balloon and her words
   if (letter) { paintLetter(ctx, letter, pts, sheetW, paint, lineWidth); ctx.restore(); return; }
   // a map's river, road or border (TUTOR-B); an erase has no such mark
-  if (!stroke.eraser && MAP_LINES.includes(stroke.line as MapLine)) { paintMapLine(ctx, stroke.line as MapLine, pts.map((p) => ({ x: p.x * sheetW, y: p.y * sheetW })), sheetW, paint, !!darkInk); ctx.restore(); return; }
+  if (!stroke.eraser && MAP_LINES.includes(stroke.line as MapLine)) { paintMapLine(ctx, stroke.line as MapLine, pts.map((p) => ({ x: p.x * sheetW, y: p.y * sheetW })), sheetW, paint, !!darkInk, look); ctx.restore(); return; }
 
   const P = pts.map(p => ({ x: p.x * sheetW, y: p.y * sheetW }));
   const pressed = pressedOf(stroke);

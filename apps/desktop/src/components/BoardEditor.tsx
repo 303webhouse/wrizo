@@ -1400,6 +1400,7 @@ export function BoardEditor({ id }: { id: string }) {
         <div
           ref={canvasRef}
           className="board-canvas"
+          data-line-look={namedKind === 'map' ? lookInForce(mapLand.tried ?? mapLand.look, theme) : undefined}
           data-card-sizes=""
           data-thread-armed={threadArmedFrom != null ? 'true' : 'false'}
           data-dragging={isDragging ? 'true' : 'false'}

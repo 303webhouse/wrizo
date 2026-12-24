@@ -3,6 +3,7 @@
 import InlineWorker from './worker.ts?worker&inline';
 import type { Choices } from './names';
 import type { Done, Job } from './worker';
+import './lines';   // each look's own hand for her rivers, roads and borders
 
 /** the most points a picture is drawn at; past it the picture is drawn smaller and laid larger, so that drawing stays near a second */
 const MOST = 2000000;

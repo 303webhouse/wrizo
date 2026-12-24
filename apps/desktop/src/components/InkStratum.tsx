@@ -7,6 +7,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { holdInkDrawing, setInkTool, useInkTool } from './ink/inkTool';
 import { inkKeyOf, keysAreHers } from './ink/inkKeys';
 import type { SelInfo, SelectApi } from './ink/inkSelect';
+import { LINE_LOOK, lineLookOn, whenLent } from '../store/mapLines';
 import { detachMargins, inMargin, paintMargins, paperBounds, paperOf } from './ink/inkMargins';
 
 // the ink stratum renders in every mode; mode decides permission (edit in INK, inert in TEXT, movable in Draft and Revise); the sheet is the scroller's content wrapper, so ink scrolls with the text; routing lives on the sheet, never a pointer-events flip [InkStratum §1]
@@ -114,7 +115,8 @@ export function paintCommitted(canvas: HTMLCanvasElement | null, sheet: HTMLElem
   canvas.style.height = (cssH / (scale || 1)) + 'px';
   ctx.clearRect(0, 0, rect.width, cssH);
   ctx.save(); ctx.translate(0, oy);   // measured from the text [InkStratum §3]
-  for (const st of strokes) renderStroke(ctx, st, rect.width, inkColor(), undefined, dark);
+  const look = lineLookOn(sheet);
+  for (const st of strokes) renderStroke(ctx, st, rect.width, inkColor(), undefined, dark, look);
   ctx.restore();
   painted.set(canvas, { strokes, w: rect.width, dpr, oy, color, cssH });
 }
@@ -215,9 +217,15 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   // the page tone or the theme can change under a drawing: paint it again in this sheet's colours
   useEffect(() => {
     if (typeof MutationObserver === 'undefined') return;
-    const mo = new MutationObserver(() => paintCommitted(committedRef.current, sheetRef.current, strokesRef.current));
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-page', 'data-theme', 'data-arbor2-room', 'data-machina2-room', 'data-cast'] });
-    return () => mo.disconnect();
+    const again = () => paintCommitted(committedRef.current, sheetRef.current, strokesRef.current);
+    const mo = new MutationObserver(again);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-page', 'data-theme', 'data-arbor2-room', 'data-machina2-room', 'data-nomad-room', 'data-cast'] });
+    // a map's rivers, roads and borders are drawn by the look that lies on it: again when the look changes, and when its hand arrives (store/mapLines.ts). A sheet with none of them is left alone
+    const lines = () => { if (strokesRef.current.some((s) => s.line)) again(); };
+    const sheet = sheetRef.current;
+    if (sheet?.classList.contains('board-canvas')) mo.observe(sheet, { attributes: true, attributeFilter: [LINE_LOOK] });
+    const off = whenLent(lines);
+    return () => { mo.disconnect(); off(); };
   }, [sheetRef]);
 
   // ITEM 126 B4 — a mode switch must not leave a group armed: the writer who

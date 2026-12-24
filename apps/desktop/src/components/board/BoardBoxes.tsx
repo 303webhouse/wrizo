@@ -9,6 +9,7 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import { markedOver } from '../../store/textMarks';
 import { useFileUrl } from '../../store/useFileUrl';
 import type { Box, Stroke, TextMark } from '../../types';
+import { whenLent } from '../../store/mapLines';
 import { notecardExcerpt } from './geometry';
 import { chipHtml } from './tagChips';
 import { useTagPress } from './useTagPress';
@@ -21,7 +22,7 @@ import { useTickPress } from './useTickPress';
 // re-normalized at port time so sheetW = the box's own pixel width). -------
 /** VISUAL 1a.3 - a Board's OWN drawing (the row's strokes, normalised by the Board's width as its cards are), painted for a reader that does not draw: the Board beside a page. Layout px,
  *  so a transform that zooms the canvas magnifies the lines as it magnifies the cards. Takes no pointer. */
-export function BoardOwnInk({ strokes, width, height }: { strokes: Stroke[]; width: number; height: number }) {
+export function BoardOwnInk({ strokes, width, height, look }: { strokes: Stroke[]; width: number; height: number; /** the look on its land, for her rivers, roads and borders */ look?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -33,12 +34,16 @@ export function BoardOwnInk({ strokes, width, height }: { strokes: Stroke[]; wid
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    const dark = darkSheetInk(canvas);
-    const paint = () => { for (const s of strokes) renderStroke(ctx, s, width, inkColor(), undefined, dark); };
+    const paint = () => { const dark = darkSheetInk(canvas); for (const s of strokes) renderStroke(ctx, s, width, inkColor(), undefined, dark, look); };
     paint();
     // lettering painted before the page face arrived is painted once more
     if (strokes.some((s) => s.letter) && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { ctx.clearRect(0, 0, width, height); paint(); });
-  }, [strokes, width, height]);
+    // a map's lines are in the look's own hand: painted again when it arrives, and when Nomad's room turns
+    if (!strokes.some((s) => s.line)) return undefined;
+    const again = () => { ctx.clearRect(0, 0, width, height); paint(); }, off = whenLent(again), mo = new MutationObserver(again);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-nomad-room'] });
+    return () => { off(); mo.disconnect(); };
+  }, [strokes, width, height, look]);
   return <canvas ref={ref} aria-hidden="true" className="wz-board-own-ink" style={{ position: 'absolute', top: 0, left: 0, width, height, zIndex: 99999, pointerEvents: 'none' }} />;
 }
 

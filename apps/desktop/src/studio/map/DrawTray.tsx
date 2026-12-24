@@ -11,7 +11,7 @@ import { clear, emptyCover, holdCover, paint as sow, readCover, riverLine, roadL
 import { linesOf } from '../land/lines';
 import { coverOf } from './draw';
 import BrushPicture, { type Brush } from './BrushPicture';
-import { paintMapLine, MAP_LINES, type MapLine } from '../../store/mapLines';
+import { lineLookOn, paintMapLine, MAP_LINES, type MapLine } from '../../store/mapLines';
 import { signShapes, type SignKind } from '../../store/placeSigns';
 import { darkSheetInk, inkColor } from '../../store/ink';
 import type { Stroke as InkStroke } from '../../types';
@@ -91,7 +91,7 @@ export default function DrawTray({ canvas, area, held, cover, look, night, width
     const c = preview.current, ctx = c?.getContext('2d');
     if (!c || !ctx) return;
     ctx.clearRect(0, 0, c.width, c.height);
-    if (path && isLine(brush)) paintMapLine(ctx, brush, laid(path).map(([x, y]) => ({ x: x * unit, y: y * unit })), width, (canvas && darkSheetInk(canvas)) || inkColor(), night);
+    if (path && isLine(brush)) paintMapLine(ctx, brush, laid(path).map(([x, y]) => ({ x: x * unit, y: y * unit })), width, (canvas && darkSheetInk(canvas)) || inkColor(), night, lineLookOn(canvas));
   };
   const clearPath = useRef<P[]>([]);
   const shown = () => {

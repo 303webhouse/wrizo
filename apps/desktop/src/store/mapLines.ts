@@ -6,8 +6,19 @@ export const sameLine = (a: { line?: string; points: readonly { x: number; y: nu
   a.line === b.line && a.points.length === b.points.length && a.points.every((p, i) => p.x === b.points[i].x && p.y === b.points[i].y);
 export const MAP_LINES: readonly MapLine[] = ['river', 'road', 'border'];
 
-export function paintMapLine(ctx: CanvasRenderingContext2D, line: MapLine, P: readonly { x: number; y: number }[], sheetW: number, ink: string, dark: boolean): void {
+// A LOOK LENDS ITS HAND (NOMAD; Fable, Dec 24, 1:26 am: "roads, rivers and borders in the sand"). How a look draws her lines on its own ground is the look's to say. The hand comes with the look's own part of the app, so
+// a Page never loads one; until it is there, and for a look that lends none, the plain lines below stand. The Board says which look lies on it (LINE_LOOK), and whoever has painted is told when a hand arrives.
+export type LineHand = (ctx: CanvasRenderingContext2D, line: MapLine, P: readonly { x: number; y: number }[], sheetW: number, night: boolean) => void;
+const hands = new Map<string, LineHand>(), waiting = new Set<() => void>();
+export const lendHand = (look: string, hand: LineHand): void => { hands.set(look, hand); waiting.forEach((again) => again()); };
+export const whenLent = (again: () => void): (() => void) => { waiting.add(again); return () => { waiting.delete(again); }; };
+export const LINE_LOOK = 'data-line-look';
+export const lineLookOn = (sheet: Element | null): string | undefined => sheet?.closest(`[${LINE_LOOK}]`)?.getAttribute(LINE_LOOK) ?? undefined;
+
+export function paintMapLine(ctx: CanvasRenderingContext2D, line: MapLine, P: readonly { x: number; y: number }[], sheetW: number, ink: string, dark: boolean, look?: string): void {
   if (P.length < 2) return;
+  const hand = look ? hands.get(look) : undefined;
+  if (hand) { ctx.save(); hand(ctx, line, P, sheetW, dark); ctx.restore(); return; }
   const s = Math.max(0.75, sheetW / 1600);
   ctx.lineJoin = 'round';
   if (line === 'river') {

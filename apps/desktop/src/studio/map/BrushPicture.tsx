@@ -88,7 +88,7 @@ export default function BrushPicture({ brush, wide, tall, sheet, look, night }: 
     // her lines and a place lie over the map, as they do on the Board
     const ink = night ? '#AEB8C0' : '#1B1E21';
     ctx.save(); ctx.scale(sharp, sharp); ctx.translate(wide / 2, tall / 2);
-    if (brush === 'river' || brush === 'road' || brush === 'border') paintMapLine(ctx, brush, ACROSS[brush].map(([dx, dy]) => ({ x: (dx * w) / 1600, y: (dy * w) / 1600 })), w, ink, night);
+    if (brush === 'river' || brush === 'road' || brush === 'border') paintMapLine(ctx, brush, ACROSS[brush].map(([dx, dy]) => ({ x: (dx * w) / 1600, y: (dy * w) / 1600 })), w, ink, night, name);
     if (brush === 'place') {
       ctx.fillStyle = ink;
       for (const q of signShapes('village')) if (q.what === 'square') ctx.fillRect(q.x!, q.y!, q.w!, q.h!);
