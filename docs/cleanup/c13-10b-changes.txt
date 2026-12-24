@@ -136,6 +136,11 @@
 # THE MAP BOARD'S LAND (TUTOR-B, Dec 23; Fable, 9:31 am; Nick's yes of Dec 22): `BoardLand` and `land` on the Card record, a Map Board's board-meta. Additive inside the `boxes` jsonb, zero schema; store/boardLand.ts joins it.
 + /** NEW LAND (TUTOR-B; Fable, Dec 23): the land a Map Board keeps. `held` is New Land's own text (studio/land/land.ts hold/read), '' once she has taken it back; `look` the drawing she chose and `view` '3d' when raised;
 +  *  `at` the land's own time, by which two devices' copies are joined (store/boardLand.ts). */
-+ export interface BoardLand { held: string; look?: string; view?: '3d'; at: string }
+# superseded Dec 24 (TUTOR-B): the record gained her woods and marshes; the line as it stands now is under it
+# + export interface BoardLand { held: string; look?: string; view?: '3d'; at: string }
++ export interface BoardLand { held: string; look?: string; view?: '3d'; /** her woods and marshes (studio/land/cover.ts, holdCover); absent: the land grows its own */ cover?: string; at: string }
 +   // on a Map Board's board-meta: the land she kept, a field of its own with its own time
 +   land?: BoardLand;
+# A MAP'S RIVER, ROAD OR BORDER (TUTOR-B, Dec 24; Nick's yes of Dec 23): `line` on a stroke, inside the `strokes` jsonb, zero schema; store/mapLines.ts paints it.
++   // TUTOR-B (Nick, Dec 23: yes) - a line on a map that is a river, a road or a border (store/mapLines.ts). An older copy paints a plain pen line.
++   line?: 'river' | 'road' | 'border';
