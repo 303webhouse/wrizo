@@ -4,7 +4,7 @@ import { strokeBox, strokeWidth } from './ink';
 import type { Stroke } from '../types';
 
 export type ExportPaper = 'shown' | 'white' | 'clear';
-export type ExportKind = 'png' | 'pdf';
+export type ExportKind = 'png' | 'pdf' | 'svg';
 
 /** The air around her drawing, in sheet px. */
 export const EXPORT_PAD = 16;

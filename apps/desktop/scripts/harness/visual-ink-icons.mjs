@@ -155,7 +155,9 @@ await withHarness(async (app) => {
   await studioRow(tools, 'brushes'); await press(`${tools} [data-ink-row="brushes"]`);   // fold: the rows' names show
   const wordy = await run(`const t = (s) => [...document.querySelectorAll(${q(tools)} + ' ' + s)].map((e) => { const c = e.cloneNode(true); c.querySelectorAll('.wz-ink-arrow, svg').forEach((n) => n.remove()); return c.textContent.trim(); });
     return { studio: t('.wz-ink-studio'), rows: t('[data-ink-row]'), exportDoor: t('.wz-ink-export'), papers: t('.wz-ink-paper-choice'), kinds: t('.wz-ink-export-kind') };`);
-  ok('K9 what stays words reads as before', wordy.studio.join() === 'Studio' && wordy.rows.join() === 'Brushes,Colour,Shapes,Frames,Lettering' && wordy.exportDoor.join() === 'Export' && wordy.papers.join() === 'As shown,On white,No background' && wordy.kinds.join() === 'PNG,PDF', wordy);
+  // parked (INK, Dec 24, VISUAL 8.4: SVG is Export's third kind):
+  // ok('K9 what stays words reads as before', wordy.studio.join() === 'Studio' && wordy.rows.join() === 'Brushes,Colour,Shapes,Frames,Lettering' && wordy.exportDoor.join() === 'Export' && wordy.papers.join() === 'As shown,On white,No background' && wordy.kinds.join() === 'PNG,PDF', wordy);
+  ok('K9 what stays words reads as before', wordy.studio.join() === 'Studio' && wordy.rows.join() === 'Brushes,Colour,Shapes,Frames,Lettering' && wordy.exportDoor.join() === 'Export' && wordy.papers.join() === 'As shown,On white,No background' && wordy.kinds.join() === 'PNG,PDF,SVG', wordy);
 
   const themes = [];
   for (const theme of ['flux', 'machina', 'plateau']) {
