@@ -68,8 +68,8 @@
 .wz-marknum:hover, .wz-marknum:focus-visible, .wz-marknum[data-open='true']{ outline:2px solid var(--brass, #d98b2b); outline-offset:1px; }
 .wz-marks-num{ flex:none; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; width:calc(17px + 7px * var(--wz-t, 0)); height:calc(17px + 7px * var(--wz-t, 0)); border:1px solid var(--wz-mk-rim, transparent); background:var(--wz-mk-num, #444); color:var(--wz-mk-num-ink); font-size:calc(10px + 4px * var(--wz-t, 0)); font-weight:600; line-height:1; }
 .wz-marks-said{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
-.wz-marks-comment-words{ color:var(--text-hi); font-family:var(--font-proseSerif); font-size:calc(var(--sz-menu-row-words, 13px) + 2px); line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.wz-marks-said .wz-marks-words{ color:var(--drawn-quiet, var(--text-mid)); font-family:var(--font-proseSerif); font-size:var(--sz-menu-row-words, 13px); }
+.wz-marks-comment-words{ color:var(--text-hi); font-family:var(--font-prose); font-size:calc(var(--sz-menu-row-words, 13px) + 2px); line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-marks-said .wz-marks-words{ color:var(--drawn-quiet, var(--text-mid)); font-family:var(--font-prose); font-size:var(--sz-menu-row-words, 13px); }
 .wz-marks-row[data-lit='true'] .wz-marks-go{ border-color:var(--brass, #d98b2b); }
 /* Fable, Dec 23 12:53 pm (L109): the Comment whose box is open is lit in the list: a fill, and the orange line at its left */
 .wz-marks-row[data-open='true'] .wz-marks-go{ background:color-mix(in srgb, var(--text-hi) 9%, transparent); box-shadow:inset 2px 0 0 var(--drawn-line, var(--brass, #d98b2b)); }
@@ -89,7 +89,7 @@
 .wz-markbox-bar button{ position:static; display:inline-flex; align-items:center; justify-content:center; width:calc(28px + 8px * var(--wz-t, 0)); height:calc(28px + 8px * var(--wz-t, 0)); padding:0; background:none; border:1px solid transparent; border-bottom:2px solid transparent; color:var(--text-hi); font-size:calc(15px + 4px * var(--wz-t, 0)); line-height:1; cursor:pointer; }
 .wz-markbox-bar button[data-on='true']{ border-bottom-color:var(--brass, #d98b2b); }
 .wz-markbox-bar button:hover, .wz-markbox-bar button:focus-visible{ border-color:var(--text-low); outline:none; }
-.wz-markbox-words{ display:block; box-sizing:border-box; width:100%; min-height:calc(54px + 20px * var(--wz-t, 0)); padding:8px; resize:none; background:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); border:0; outline:none; color:var(--text-hi); font-family:var(--font-proseSerif); font-size:var(--sz-menu-row-words, 13px); line-height:1.4; }
+.wz-markbox-words{ display:block; box-sizing:border-box; width:100%; min-height:calc(54px + 20px * var(--wz-t, 0)); padding:8px; resize:none; background:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); border:0; outline:none; color:var(--text-hi); font-family:var(--font-prose); font-size:var(--sz-menu-row-words, 13px); line-height:1.4; }
 /* NOMAD takes its page tone from its ROOM, not from data-page (which says light in both rooms; Fable, 9:49 am, item 5): by night the dark set, by day the light one. Its words carry a glow of the sheet's colour (nomad-v1.css); a marked word does not, it would turn its ground to a gradient. */
 :root[data-theme='nomad']:not([data-nomad-room='light']){
   --wz-mk-fill-1: #5B8FD9; --wz-mk-fill-2: #E0708F; --wz-mk-fill-3: #B3A58A;
