@@ -130,6 +130,7 @@ import { setFirstRunGateActive } from '../store/firstRunGateActive';
 import { useMonotonicWordCount, FirstRunVeil, FirstRunGateBanner, FirstRunGlow } from '../components/FirstRunGate';
 import { ThemeChooser } from '../components/ThemeChooser';
 import { themeChosen, useTheme, type ThemeId } from '../store/theme';
+import DictateButton from '../components/DictateButton';
 import { enterPageTypewriter, holdTypewriterPage, typewriterForPage } from '../store/writingSettings';   // PHASE 1 (S5) / typewriter-scope: per-page typewriter memory
 import { countLineEquivalents } from '../store/lineEquivalents';
 
@@ -476,6 +477,9 @@ function PageEditorView({ id }: { id: string }) {
   // through it travels exactly the road a typed character does — persisted,
   // undone and decorated by the same machinery, with no second write path.
   const insertMarkerRef = useRef<((text: string) => void) | null>(null);
+  // DICTATE (TUTOR-B): a finished phrase goes in as typed words do, once, with one space between it and what is there
+  const speakRef = useRef<((text: string) => void) | null>(null);
+  const say = (phrase: string) => { const now = textRef.current; speakRef.current?.(now === '' || /\s$/.test(now) ? phrase : ` ${phrase}`); };
   const surfaceRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
 
@@ -1178,6 +1182,7 @@ function PageEditorView({ id }: { id: string }) {
         noteBase={notesBefore}
         figBase={figuresBefore}
         insertMarkerRef={insertMarkerRef}
+        speakRef={speakRef}
         initialText={modeSeed}
         mode={mode}
         marksId={mode === 'journal' || !realEntry ? undefined : id}
@@ -1845,6 +1850,8 @@ function PageEditorView({ id }: { id: string }) {
           // goal flare (SV16). The gate rule above is unchanged and now
           // covers both styles — the threshold stays pure either way.
           rhizome={gateActive || unborn ? undefined : <DeskInstrument unitCount={wordCount(text)} text={text} seedKey={entry.id} paperRef={surfaceRef} glitch />}
+          footTool={mode === 'journal' && !gateActive && !unborn && !titleSheet && !layoutPick && !built && instrumentNow !== 'ink'
+            ? <DictateButton key={id} asWord={barTheme === 'nomad'} onPhrase={say} words={{ name: dt('dictate'), listening: dt('dictateListening'), hearing: dt('dictateHearing'), pack: dt('dictatePack'), get: dt('dictateGet'), close: dt('dictateClose') }} /> : undefined}
           dissolved={receded}
         >
           <ModeStage

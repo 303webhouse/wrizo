@@ -123,6 +123,8 @@ interface Props {
   // rail-driven insertion at all this ticket — its Desk drawer is empty
   // until 112-C).
   insertMarkerRef?: React.MutableRefObject<((text: string) => void) | null>;
+  // DICTATE (TUTOR-B): her spoken phrases go in as typed words do, through `handleTyped`, so a mark's own character in them is written as a character. Forward-only mode only, as the ref above.
+  speakRef?: React.MutableRefObject<((text: string) => void) | null>;
   // WRITING-SURFACE S0 STEP 2 - Ctrl/Cmd+B/I/U in the free-edit branch call this, and the host routes it to the SAME formatter its
   // toolbar buttons use. Absent (Free Write, Revise, or any host with no styling tools) the keys are left alone.
   onFormatKey?: (action: FormatAction) => void;
@@ -148,7 +150,7 @@ export interface ForwardGate {
 }
 
 export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function ForwardOnlyEditor(
-  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate, marksId },
+  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, speakRef, onFormatKey, lens, onLensKey, gate, marksId },
   ref,
 ) {
   // ITEM 112-A — the branch this flag selects is FREE-EDIT vs FORWARD-ONLY, and
@@ -274,6 +276,13 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     const now = derivedText(contentRef.current) + wordRef.current;
     handleInput(escapeTyped(data, now, now.length));
   };
+
+  useEffect(() => {
+    if (!speakRef) return;
+    speakRef.current = freeEdit ? null : handleTyped;
+    return () => { speakRef.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // FX7 S2 — populate the rail's own insertion escape hatch (see this
   // file's own Props comment for the full "why not execCommand" writeup).
