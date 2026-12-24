@@ -5,6 +5,7 @@
 import { idbGetAll, idbCommit } from './idbStore';
 
 const FLAG_KEY = 'writer-studio-idb-migration-v1';
+const MOVED_AT = 'writer-studio-idb-moved-at';   // when the rows first went in: what the old keys hold from after it was written by something else
 export type MigrationState = 'not-started' | 'migrated-pending-clear' | 'done';
 
 export function getMigrationState(): MigrationState {
@@ -19,7 +20,7 @@ function setMigrationState(state: MigrationState): void {
 }
 /** Logout: the next account's first boot must look again, never inherit this one's "done". */
 export function clearMigrationState(): void {
-  try { localStorage.removeItem(FLAG_KEY); } catch { /* ignore */ }
+  try { localStorage.removeItem(FLAG_KEY); localStorage.removeItem(MOVED_AT); } catch { /* ignore */ }
 }
 
 export interface MigrationPlan {
@@ -57,12 +58,16 @@ async function landed(plan: MigrationPlan, collection: string, records: readonly
 export async function migrateLegacyStorageOnce(plan: MigrationPlan): Promise<MigrationResult> {
   const state = getMigrationState();
   const lists = Object.entries(plan.legacyKeys).map(([collection, key]) => [collection, readLegacyArray(key)] as const).filter(([, records]) => records.length > 0);
-  // OLD KEYS AFTER THE MOVE: an older build ran here again (a rollback, then forward) and wrote them. Its newer copies join the store; nothing is lost.
-  if (state === 'done') {
-    for (const [collection, records] of lists) {
+  // OLD KEYS WRITTEN AFTER THE MOVE: an older build ran here again (a rollback, then forward). Its newer copies join the store; nothing is lost.
+  const joinNewer = async (list: typeof lists): Promise<boolean> => {
+    for (const [collection, records] of list) {
       await idbCommit(plan.storeNames, collection, records as Array<{ id: string; updatedAt?: string }>, [], (held, mine) => (held && (held.updatedAt ?? '') >= (mine.updatedAt ?? '') ? held : mine));
-      if (!(await landed(plan, collection, records))) return { state, migratedCollections: [], clearedKeys: [] };
+      if (!(await landed(plan, collection, records))) return false;
     }
+    return true;
+  };
+  if (state === 'done') {
+    if (!(await joinNewer(lists))) return { state, migratedCollections: [], clearedKeys: [] };
     return { state, migratedCollections: lists.map(([c]) => c), clearedKeys: lists.length ? clearLegacyKeys(lists.map(([c]) => plan.legacyKeys[c])) : [] };
   }
 
@@ -73,13 +78,18 @@ export async function migrateLegacyStorageOnce(plan: MigrationPlan): Promise<Mig
       if (!(await landed(plan, collection, records))) return { state, migratedCollections, clearedKeys: [] };
       migratedCollections.push(collection);
     }
+    try { localStorage.setItem(MOVED_AT, new Date().toISOString()); } catch { /* without it nothing old is brought back */ }
     const atOnce = plan.signedIn && !plan.unsent;
     setMigrationState(atOnce ? 'done' : 'migrated-pending-clear');
     return { state: atOnce ? 'done' : 'migrated-pending-clear', migratedCollections, clearedKeys: atOnce ? clearLegacyKeys(Object.values(plan.legacyKeys)) : [] };
   }
 
-  // the second, independent boot: the store still holds everything the old copy does
-  for (const [collection, records] of lists) if (!(await landed(plan, collection, records))) return { state, migratedCollections: [], clearedKeys: [] };
+  // the second, independent boot. The old copy was taken when the rows went in, and she may have deleted since (a draft is the one thing removed outright): only what it has from AFTER the move joins;
+  // then the store must hold every other record the old copy does.
+  let movedAt = ''; try { movedAt = localStorage.getItem(MOVED_AT) ?? ''; } catch { /* none */ }
+  const later = lists.map(([c, records]) => [c, movedAt ? records.filter((r) => ((r as { updatedAt?: string }).updatedAt ?? '') > movedAt) : []] as const).filter(([, records]) => records.length > 0);
+  if (!(await joinNewer(later))) return { state, migratedCollections: [], clearedKeys: [] };
+  for (const [collection, records] of lists) if (collection !== 'drafts' && !(await landed(plan, collection, records))) return { state, migratedCollections: [], clearedKeys: [] };
   setMigrationState('done');
   return { state: 'done', migratedCollections: [], clearedKeys: clearLegacyKeys(Object.values(plan.legacyKeys)) };
 }

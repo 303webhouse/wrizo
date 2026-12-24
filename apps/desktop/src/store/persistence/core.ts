@@ -333,7 +333,9 @@ const held: Record<CollectionName, Map<string, string>> = { projects: new Map(),
 // a logout moves the epoch: a commit queued before it says nothing about the account that follows
 let epoch = 0;
 
-// THE HARNESS READS WHAT REACHED THE DEVICE (Fable's shim, Dec 24): when it asks (window.__wzMirror), the committed rows of each collection are kept under the old key's name, and its getItem answers from them.
+// THE HARNESS READS WHAT REACHED THE DEVICE (Fable's shim, Dec 24): when it asks (window.__wzMirror), the rows of each collection are kept under the old key's name, and its getItem answers from them. A row is
+// there once flush() has put it on the device (journaled, and on its way into the database), exactly when the old key used to hold it - 75 checks flush and read in one step. A commit that fails takes its rows
+// back out and says so on the console, and the harness fails the file.
 const mirror = (): Record<string, unknown> | undefined => (typeof window === 'undefined' ? undefined : (window as unknown as { __wzMirror?: Record<string, unknown> }).__wzMirror);
 const committed: Record<CollectionName, Map<string, string>> = { projects: new Map(), storyPlans: new Map(), sessions: new Map(), drafts: new Map(), journalEntries: new Map(), drawers: new Map() };
 function showCommitted(name: CollectionName): void {
@@ -402,6 +404,7 @@ function flushRows(name: CollectionName): void {
   const before = new Map(puts.map(([r]) => [r.id, known.get(r.id)]));   // what this window last knew the store to hold
   for (const [r, json] of puts) { journalPut(name, r, token); known.set(r.id, json); }
   for (const id of dels) { journalDelete(name, id, token); known.delete(id); }
+  if (mirror()) { for (const [r, json] of puts) committed[name].set(r.id, json); for (const id of dels) committed[name].delete(id); showCommitted(name); }
   noteOnDisk(name);   // #76: what this window changed is now kept
   const written: string[] = [];
   void idbCommit(STORES, name, puts.map(([, json]) => JSON.parse(json) as Row), dels, (stored, mine) => { const out = meetStored(name, before, stored, mine); written.push(JSON.stringify(out)); return out; }).then(() => {
@@ -410,10 +413,10 @@ function flushRows(name: CollectionName): void {
     for (const [r] of puts) journalClearId(name, r.id, token);
     for (const id of dels) journalClearId(name, id, token);
     reportFlushOk(name);
-    if (mirror()) { for (const [r, json] of puts) committed[name].set(r.id, json); for (const id of dels) committed[name].delete(id); showCommitted(name); }
   }).catch(() => {
     if (at !== epoch) return;
     for (const [r, json] of puts) if (known.get(r.id) === json) known.delete(r.id);   // written again at the next flush; the journal still holds it
+    if (mirror()) { for (const [r] of puts) committed[name].delete(r.id); showCommitted(name); console.error(`WZ-STORE-COMMIT-FAILED ${name}`); }
     reportFlushFailed(name);   // the edit stays in the journal and the cache
   });
   persistDirty();

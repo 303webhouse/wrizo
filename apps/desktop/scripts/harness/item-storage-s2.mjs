@@ -181,6 +181,21 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   const r4 = await M2.migrateLegacyStorageOnce(PLAN(true));
   ok('SIGNED IN: the server copy is the floor — clears on the SAME boot as a verified migration', r4.state === 'done' && r4.clearedKeys.includes('legacy-key') && globalThis.localStorage.getItem('legacy-key') === null, JSON.stringify(r4));
 
+  // Between the two boots: what something wrote to the old key after the move joins the store; a draft she deleted since stays deleted; then the old copy goes.
+  resetFakeIndexedDB();
+  installFakeEnv();
+  const M5 = await load(['idbStore', 'storageMigration']);
+  const P5 = { storeNames: ['journalEntries', 'drafts'], legacyKeys: { journalEntries: 'old-entries', drafts: 'old-drafts' }, signedIn: false };
+  globalThis.localStorage.setItem('old-entries', JSON.stringify([{ id: 'a', updatedAt: '2000-01-01T00:00:00.000Z' }]));
+  globalThis.localStorage.setItem('old-drafts', JSON.stringify([{ id: 'gone', updatedAt: '2000-01-01T00:00:00.000Z' }]));
+  await M5.migrateLegacyStorageOnce(P5);
+  await M5.idbCommit(['journalEntries', 'drafts'], 'drafts', [], ['gone']);
+  globalThis.localStorage.setItem('old-entries', JSON.stringify([{ id: 'a', updatedAt: '2000-01-01T00:00:00.000Z' }, { id: 'raw', updatedAt: '2999-01-01T00:00:00.000Z' }]));
+  const p2 = await M5.migrateLegacyStorageOnce(P5);
+  const ents = (await M5.idbGetAll(['journalEntries', 'drafts'], 'journalEntries')).map((r) => r.id).sort();
+  const drafts = await M5.idbGetAll(['journalEntries', 'drafts'], 'drafts');
+  ok('BETWEEN THE BOOTS: a row written to the old key after the move joins the store, a deleted draft does not come back, and the old copy goes', p2.state === 'done' && ents.join() === 'a,raw' && drafts.length === 0 && globalThis.localStorage.getItem('old-entries') === null, JSON.stringify([p2, ents, drafts]));
+
   // Signed in with edits the account has not taken: the legacy copy stays until a second verified boot (Fable's Q2).
   resetFakeIndexedDB();
   installFakeEnv();

@@ -119,6 +119,7 @@ const STORE_SHIM = `(() => {
   const KEYS = ['writer-studio-projects', 'writer-studio-story-plans', 'writer-studio-sessions', 'writer-studio-drafts', 'writer-studio-journal-entries', 'writer-studio-drawers'];
   const get = Storage.prototype.getItem, clear = Storage.prototype.clear;
   window.__wzMirror = { ready: false };
+  window.__wzRawGet = (k) => get.call(window.localStorage, k);
   Storage.prototype.getItem = function (k) { const m = window.__wzMirror; if (m.ready && this === window.localStorage && KEYS.indexOf(k) >= 0) return m[k] === undefined ? null : m[k]; return get.call(this, k); };
   Storage.prototype.clear = function () { if (this === window.localStorage) { window.__wzMirror.ready = false; try { indexedDB.deleteDatabase('wrizo-store-v1'); } catch (e) { /* none */ } } return clear.call(this); };
 })();`;
@@ -1068,6 +1069,13 @@ export async function withHarness(scenario, opts = {}) {
     // never rendered rows prints nothing. opts.verifyRows === false switches it off (the latency profiler: the check reads the whole
     // page per keystroke and would be measured as part of the keystroke).
     const shadowMismatches = [];
+    // a write the device database refused (src/store/persistence/core.ts): the checks read what flush() put there, so a refusal fails the file
+    const refused = [];
+    conn.tap((method, params) => {
+      if (method !== 'Runtime.consoleAPICalled') return;
+      const first = params && params.args && params.args[0] && params.args[0].value;
+      if (typeof first === 'string' && first.startsWith('WZ-STORE-COMMIT-FAILED')) refused.push(first);
+    });
     const verifyRows = opts.verifyRows !== false;
     if (verifyRows) {
       conn.tap((method, params) => {
@@ -1105,6 +1113,11 @@ export async function withHarness(scenario, opts = {}) {
         // eslint-disable-next-line no-console
         console.log(`\nROWS-SHADOW VERIFY: PASS (${checked} renders checked, shadow == DOM on every one)`);
       }
+    }
+    if (refused.length > 0) {
+      // eslint-disable-next-line no-console
+      console.log(`\nSTORE VERIFY: FAIL - the device database refused ${refused.length} write(s): ${refused.slice(0, 3).join(' | ')}`);
+      process.exitCode = 1;
     }
     return result;
   } finally {
