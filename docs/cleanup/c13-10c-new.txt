@@ -2935,3 +2935,8 @@ worldAddEvent=Add an Event
 worldOtherBoard=Show Another Board
 worldBackNext={name} is back here next time.
 worldBuiltIn=Built In
+# THE MAP'S RULER (TUTOR-B, Dec 23): its button and the question a map with no scale asks (studio/map/MapRuler.tsx).
+mapRuler=Ruler
+mapNoScale=No scale on this map yet.
+mapScaleAsk=What does this line stand for?
+mapScaleSet=Set

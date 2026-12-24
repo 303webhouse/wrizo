@@ -81,4 +81,4 @@ export function notecardExcerpt(text: string): { title: string; excerpt: string 
 
 // Undo puts back only what the action changed: the boxes it acted on, and what it changed on them ('gone': it took them away). `before` is read for those alone.
 export type LastAction = { before: Box[]; ids: readonly string[]; fields: readonly (keyof Box)[] | 'gone'; tick?: { line: number; left: string };
-  stamp?: true } | null;   // `stamp`: what it puts back is stamped now, so it wins the sync as the act did (a turn, a shape)
+  stamp?: true; land?: (boxes: Box[], now: string) => Box[] } | null;   // `stamp`: what it puts back is stamped now, so it wins the sync as the act did (a turn, a shape); `land`: a land act undoes itself

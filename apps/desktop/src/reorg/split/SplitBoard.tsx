@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import type { Box, JournalEntry, StoredFace } from '../../types';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { generateId, getJournalEntry, getJournalEntryIncludingDeleted, getSystemKind, saveBoardBoxes, stashDeletedBoxes } from '../../store/persistence';
@@ -24,6 +24,9 @@ import { cardSizeVars } from '../../store/boardCardSize';
 import { useTheme } from '../../store/theme';
 import { CardLines, cardLook } from '../../nomad/cardShapes';
 import { shapeWidthPx } from '../../components/board/shapeFit';
+import { landRecord } from '../../store/boardLand';
+
+const MapLand = lazy(() => import('../../studio/map/MapLand'));   // loaded only where a Board keeps a land
 
 // A BOARD IN THE SPLIT (reorg plan v2.1 §3b, ARBOR item 2; stage menus B2, Nick: "A Board in the split keeps its views, pans and zooms"; Fable, Nov 20
 // 11:45 pm: 2a look-only, 2b editing straight after on THIS surface; Nov 21 12:10 am, 2b's approach accepted). The cards are drawn here by the Board's own
@@ -479,7 +482,9 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
   // VISUAL 1a.3: the Board's own drawing is shown here too (read only), and the canvas reaches its lowest line
   const ownInk = cur.strokes ?? [];
   const inkFoot = ownInk.reduce((m, s) => (s.eraser ? m : s.points.reduce((n, p) => Math.max(n, p.y), m)), 0) * W;
-  const H = Math.max(W * 0.6, inkFoot, shown.foot, ...drawn.map((b) => lowestEdge(b) * W)) + 24;
+  // a Map Board's kept land lies under her Cards here as on the Board itself (studio/map)
+  const land = landRecord(boxes.find((b) => b.kind === 'board-meta')?.land);
+  const H = Math.max(W * 0.6, inkFoot, shown.foot, land?.held ? W / 1.6 : 0, ...drawn.map((b) => lowestEdge(b) * W)) + 24;
   const label = (b: Box): string => {
     if (b.kind === 'page-pin') {
       const e = b.entryId ? getJournalEntryIncludingDeleted(b.entryId) : null;
@@ -510,10 +515,11 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
       {view === 'open' ? (
         <div ref={wrapRef} className="wz-split-board-wrap" data-split-board-wrap="" data-panning={panning ? 'true' : undefined} tabIndex={0}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onDoubleClick={onDoubleClick}>
-          {drawn.length === 0 && ownInk.length === 0 && !mapOnly && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
+          {drawn.length === 0 && ownInk.length === 0 && !mapOnly && !land?.held && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
           {W > 0 && (
             <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
               style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
+              {land?.held ? <Suspense fallback={null}><MapLand held={land.held} width={W} view={land.view} /></Suspense> : null}
               {drawn.map((box) => { const look = cardLook(box), grows = box.kind === 'text' && !look.shape; return (
                 <div key={box.id} className={`board-box${selected === box.id ? ' is-selected' : ''}`} data-split-box={box.id} data-kind={box.kind} data-quiet={quiet?.has(box.id) ? '' : undefined}
                   data-selected={selected === box.id ? 'true' : undefined} data-grows={grows ? '' : undefined} {...look.marks}
