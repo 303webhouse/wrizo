@@ -131,6 +131,7 @@
 /* A ROW'S PRESS AND ITS TAGS (VISUAL-B, Dec 23, 10:20 pm: PRESETS-B's tags tip made the row a box with a button of its own inside, and each tag a press; 63-world.css dresses them, this sheet must too, or they
    wear the browser's own black, unreadable on the night's ground) */
 :root[data-nomad][data-theme='nomad'] .wz-world-open{ display:flex; flex:1 1 auto; align-items:inherit; gap:inherit; min-width:0; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-world-person:has(> .wz-world-tags) > .wz-world-open > .wz-world-words:not(:has(> .wz-world-house)){ padding-top:calc(var(--w-lab) + 6px); }
 :root[data-nomad][data-theme='nomad'] .wz-world-row:hover .wz-world-open .wz-world-name, :root[data-nomad][data-theme='nomad'] .wz-world-open[aria-pressed='true'] .wz-world-name{ color:var(--nomad-act-word, var(--nomad-act)); }
 :root[data-nomad][data-theme='nomad'] .wz-world-open:focus-visible, :root[data-nomad][data-theme='nomad'] .wz-world-tag:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
 :root[data-nomad][data-theme='nomad'] .wz-world-tag{ padding:0; border:0; border-bottom:1.5px solid transparent; background:none; color:inherit; font:inherit; cursor:pointer; }
