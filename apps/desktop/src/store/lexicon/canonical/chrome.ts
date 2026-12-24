@@ -1323,7 +1323,7 @@ export const CANONICAL_CHROME = {
   reorgDocSectionSetup: 'Section Settings',
   reorgSetupSameAsPage: 'Same as the Page',
   // page numbers S2 (Nick, Dec 19: in Draft the fold says where they show); Publish joins the sentence with S3
-  reorgSetupSeamShows: 'Headers, footers and page numbers show on the page in Revise.',
+  reorgSetupSeamShows: 'Headers, footers and page numbers show on the page in Revise and Publish.',
   reorgSetupBackToPage: "Back to the Page's",
   reorgApplyAllSections: 'Apply to All Sections',
   reorgDocSpecialParts: 'Special Parts',

@@ -2880,7 +2880,7 @@ exportWords={w} Words
 citeMissing=(source missing)
 citeNoDetails=(details missing)
 # POLISH, Dec 23 (page numbers S2, the seam in Revise; Nick, Dec 19: in Draft the Page Settings fold says where her headers, footers and numbers show)
-reorgSetupSeamShows=Headers, footers and page numbers show on the page in Revise.
+reorgSetupSeamShows=Headers, footers and page numbers show on the page in Revise and Publish.
 # RENAME'S LAST LINE (SCRIPT, Dec 23)
 scriptRenameCardAsk=Put {name} on {card}'s Card too?
 scriptRenameCardAdd=Add

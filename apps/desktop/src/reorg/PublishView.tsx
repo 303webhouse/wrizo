@@ -4,6 +4,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
 import { readPublication, downloadPublication, downloadWord, downloadProsePdf, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
+import { usePublishPages } from './publishPages';
 import { attachedNow, closePick, includePlanNow, openPick, setPickOff, togglePick, usePickOff } from './publishPick';
 import type { PubFormat } from './publishingText';
 
@@ -35,6 +36,7 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
     ref.current?.focus({ preventScroll: true });
     return () => { closePick(entryId); if (was && was.isConnected) was.focus({ preventScroll: true }); };
   }, [entryId]);
+  usePublishPages(ref, entryId, doc, off);   // her words first; the pages are laid in after
   // the notes' numbers run on from Section to Section, over those that go out, as the PDF and Word number them (store/noteMarks.ts)
   useLayoutEffect(() => {
     let base = { fn: 0, en: 0 };
