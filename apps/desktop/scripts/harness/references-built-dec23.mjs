@@ -27,6 +27,8 @@ try {
       mk({ id: 'r1', projectId: doc.id, orderIndex: 0, text: ${J(ONE)} }); mk({ id: 'r2', projectId: doc.id, orderIndex: 1, text: ${J(TWO)} });
       mk({ id: 'refs', projectId: doc.id, orderIndex: 2, text: '', pageSettings: { name: 'References', template: 'bibliography' } });
       mk({ id: 'n1', projectId: bare.id, orderIndex: 0, text: 'No cite here.' }); mk({ id: 'nrefs', projectId: bare.id, orderIndex: 1, text: '', pageSettings: { name: 'References', template: 'bibliography' } });
+      // the making seam keeps no pageSettings: a Section's name and lens are patched on, as the app's own acts write them
+      W.wrizoPatchEntry('refs', { pageSettings: { name: 'References', template: 'bibliography' } }); W.wrizoPatchEntry('nrefs', { pageSettings: { name: 'References', template: 'bibliography' } });
       W.wrizoDocSettings.set('r1', { styleGuide: 'apa' }); W.wrizoDocSettings.set('n1', { styleGuide: 'apa' }); W.wrizoFlushNow(); return null; })()`);
     const lines = (s) => String(s || '').split('\n').map((l) => l.trim()).filter(Boolean);
     const listIn = (plain) => { const l = lines(plain); const i = l.indexOf('References'); return i < 0 ? null : l.slice(i + 1); };
@@ -39,7 +41,7 @@ try {
     ok('R2 it goes out under its heading, and nothing is written into the Section', J(listIn(all)) === J(APA) && (await stored('refs')) === '', [listIn(all), await stored('refs')]);
     const some = await copy('refs', ['r2', 'refs']);
     ok('R3 with only some Sections chosen, the list holds what those cite', J(listIn(some)) === J([APA[0], APA[2]]), listIn(some));
-    ok('R4 none of it is counted', a.words === 0 && a.all === 9, [a.words, a.all]);
+    ok('R4 none of it is counted', a.words === 0 && a.all === 8, [a.words, a.all]);
     await js("window.wrizoPatchEntry('refs', { text: 'Her own line.' }); window.wrizoFlushNow(); null");
     const own = await copy('refs', null);
     ok('R5 her own words in it always win', J(listIn(own)) === J(['Her own line.']), listIn(own));
