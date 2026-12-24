@@ -1,0 +1,62 @@
+// A MAP THAT HOLDS HER WORK OPENS CLEAR OF THE MENU (MAPS; Fable, Dec 24, 8:09 am: "at 1366 a Map that already holds a land opens with the Ink menu over its left third, over her names ... under 1600 wide a Map
+// that holds a land or a place opens with the left menu shut, its handle in sight. Wide screens as they are").
+//   O1  at 1366 a Map with a land opens with the menu shut, its handle in sight and marked with her pen
+//   O2  at 1366 a Map with a place and no land opens shut too
+//   O3  at 1366 an empty Map opens on Ink, as before
+//   O4  at 2560 a Map with a land opens with the menu out, as before
+// Frames go to $RUNNER_TEMP/suite/map-menu. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-menu-dec24.mjs
+// Verdict: `MAP-MENU-DEC24 VERIFY: PASS|FAIL`.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+
+const OUT = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'map-menu');
+fs.mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-04-01T00:00:00.000Z';
+const checks = [], ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
+const META = { id: 'meta-map', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: AT };
+const TOWN = { id: 'town', kind: 'text', text: 'Saltmarsh Quay', x: 0.4, y: 0.2, w: 0.12, h: 0.05, z: 1, cardKind: 'studio-place', fields: { size: 'town' }, updatedAt: AT };
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  const soft = async (e, timeout = 20000) => { try { await app.waitFor(e, { label: e.slice(0, 60), timeout }); return true; } catch { return false; } };
+  const up = () => soft("typeof window.wrizoCreateJournalPage === 'function' && !document.querySelector('.wz-splash')");
+
+  await app.emulateDpr(1, 1366, 768);
+  await app.goto('/');
+  await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-walk-seen', '1'); null");
+  await app.reload(); await up();
+  await ev("window.wrizoTheme.set('machina'); null"); await sleep(400);
+  await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Salt Road', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
+    for (const [id, boxes] of [['mn-land', [${J(META)}]], ['mn-place', [${J(META)}, ${J(TOWN)}]], ['mn-empty', [${J(META)}]]]) window.wrizoCreateJournalPage({ id, pageType: 'board', text: id, boxes, projectId: set.id, createdAt: '${AT}', origin: 'project', source: 'page' });
+    return true; })()`);
+  await ev("history.replaceState(null, '', '/?reorg=1#/page/mn-land'); null"); await app.reload(); await up(); await soft("typeof window.wrizoKeepLand === 'function'");
+  await ev("window.wrizoKeepLand('coast', 5)");
+  await soft("(() => { window.wrizoFlushNow(); return !!JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'mn-land').boxes.find((b) => b.kind === 'board-meta')?.land; })()", 12000);
+
+  const open = async (id) => {
+    await ev("history.replaceState(null, '', '/?reorg=1#/'); null"); await app.reload(); await up();
+    await ev(`window.location.hash = '#/page/${id}'; null`); await soft("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver')"); await sleep(1500);
+    const seen = await ev("(() => { const s = document.querySelector('.wz-sliver'), g = s?.querySelector('.wz-sliver-grip'), r = g?.getBoundingClientRect(); const hit = r && r.width ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null; return s ? { open: s.dataset.open, handle: !!hit && (hit === g || g.contains(hit)), pen: !!s.querySelector('.wz-sliver-grip-mark[data-instrument=\"ink\"]') } : null; })()");
+    fs.writeFileSync(path.join(OUT, `${id}-${await ev('window.innerWidth')}.png`), Buffer.from(await app.screenshot(), 'base64'));
+    return seen;
+  };
+
+  const land = await open('mn-land');
+  ok('O1 at 1366 a Map with a land opens with the menu shut, its handle in sight and marked with her pen', land?.open === 'false' && land.handle && land.pen, J(land));
+  const place = await open('mn-place');
+  ok('O2 at 1366 a Map with a place and no land opens shut too', place?.open === 'false' && place.handle, J(place));
+  const empty = await open('mn-empty');
+  ok('O3 at 1366 an empty Map opens on Ink, as before', empty?.open === 'true', J(empty));
+  await app.emulateDpr(1, 2560, 1250);
+  const wide = await open('mn-land');
+  ok('O4 at 2560 a Map with a land opens with the menu out, as before', wide?.open === 'true', J(wide));
+});
+
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 4 ? 0 : 1);
+console.log(failed ? `\nMAP-MENU-DEC24 VERIFY: FAIL (${failed} of ${checks.length})` : `\nMAP-MENU-DEC24 VERIFY: PASS (${checks.length} checks)`);
+process.exitCode = failed ? 1 : 0;

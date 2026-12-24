@@ -158,7 +158,8 @@ import { reorgFor, themeHas } from '../reorg/themeGate';
 import { presetBoxes } from '../reorg/backMenu/planPresetOps';
 import { docOfPage, partOfRow } from '../reorg/backMenu/planPart';
 import { getBoardScale, useBoardScale } from '../flux3/boardZoom';
-import { planPlaces, signBox } from '../store/placeSigns';
+import { heldLand, planPlaces, signBox } from '../store/placeSigns';
+import { placesOn } from '../store/peoplePickers';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
 import { useMapLand } from '../store/useMapLand';
@@ -331,6 +332,8 @@ export function BoardEditor({ id }: { id: string }) {
   // VISUAL 1a.3 - DRAWING ON A BOARD. The ink is the Board row's own `strokes` (the field a page's ink already uses: no new field, no migration), normalised by the Board's width as its cards are.
   // The pen is in hand only on the canvas view of an ordinary, framed Board; any other view puts it down. Session only, like a page's.
   const [startedInInk] = useState(() => openedAsMap || boardInkWanted(id));
+  // A MAP THAT HOLDS HER WORK opens with that menu shut where the screen is under 1600 wide, for it lay over a third of the map and over her names; its handle shows her pen (Fable, Dec 24). Read as she comes in.
+  const [menuShut] = useState(() => openedAsMap && !boardInkWanted(id) && window.innerWidth < 1600 && (heldLand(boxes) !== '' || placesOn(boxes, '').length > 0));
   useEffect(() => { clearBoardInk(id); }, [id]);
   const [boardInstrument, setBoardInstrument] = useState<'text' | 'ink'>(startedInInk ? 'ink' : 'text');
   const reorgFrontOn = useReorgPiece('front');   // the switch off (tests only), a Board's drawer stays exactly as it was
@@ -2242,7 +2245,7 @@ export function BoardEditor({ id }: { id: string }) {
           pageKind="board"
           strip={cascade.strip}
           cascadeLayers={cascade.layers}
-          sliver={<Sliver content={sliverContent} goalText="" startOpen={startedInInk} sheetHeight={boardSheetH || undefined} />}
+          sliver={<Sliver content={sliverContent} goalText="" startOpen={startedInInk && !menuShut} sheetHeight={boardSheetH || undefined} />}
           // TU2 S4 — "Presence on Boards": the same room, following the same
           // prop pattern every other framed host already uses (entry/
           // project/pageText/pageKind — see PageEditor.tsx/JournalEntry.tsx/
