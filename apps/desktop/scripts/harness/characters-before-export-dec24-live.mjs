@@ -7,6 +7,7 @@
 //   W4  Characters unticked: no line, and no file names anyone
 //   W5  the Back menu's Before You Export says the same
 //   W6  a press on the line leaves Publish and opens What Shows on the Characters Section
+//   W7  on the Characters Section itself the same: out of Publish, the left menu open on its Sections tab, though she had left it shut on Text
 //   W0  the scan sees a leak: with her whole line let in, the same reading finds the sentence she had cut
 // Frames go to WS_FRAMES when it is set. Run (from apps/desktop): node scripts/harness/characters-before-export-dec24-live.mjs (a box turn, or Actions)
 import fs from 'node:fs';
@@ -16,7 +17,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W0'];
+const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W7', 'W6', 'W0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -162,13 +163,20 @@ try {
     await click('[data-export-part="cast"] input', 900);
     await windowOff();
 
-    // the Back menu's own Before You Export
+    // the Back menu's own Before You Export (the left menu left shut, on Text, so a press has to open it where it belongs)
+    await windowOff(); if (await ev("!!document.querySelector('[data-reorg-pub]')")) await press(PUBLISH, 900);
+    await openParts(); await click('#wz-sliver-tab-text', 500);
+    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) await click('.wz-sliver-grip', 600);
     await publishOn();
     if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await click('.wz-tutor-grip', 800);
     await click('#wz-tutor-tab-export', 800);
     const back = await ev("(() => { const l = document.querySelector('[data-back-export] [data-bx-note=\"world\"]'); return l ? l.textContent.replace(/\\s+/g, ' ').trim() : null; })()");
     await frame('world-backmenu-machina-1920');
     ok('W5 the Back menu says the same', back !== null && /^From Your World: 2 People\./.test(back) && /1 Card Has Changed\./.test(back), back);
+
+    await press('[data-back-export] [data-bx-note="world"]', 2000);
+    const here = await ev(`(() => ({ publish: !!document.querySelector('[data-reorg-pub]'), hash: location.hash, shows: !!document.querySelector('.wz-sliver[data-open="true"] [data-what-shows]') }))()`);
+    ok('W7 on that Section itself, the press leaves Publish and opens the left menu on What Shows', !here.publish && here.hash.startsWith('#/page/cast') && here.shows, here);
 
     // from another Section: the line takes her to Characters, out of Publish, on What Shows
     await ev("location.hash = '#/page/ch-1'; null"); await sleep(1500);
@@ -180,9 +188,9 @@ try {
     ok('W6 a press on the line leaves Publish and opens What Shows on the Characters Section', !there.window && !there.publish && there.hash.startsWith('#/page/cast') && there.shows && there.built, there);
 
     // the control: the same reading, with her whole line let in, finds the sentence she had cut
-    await ev(`(() => { const t = document.querySelector('.wz-sliver [data-shows-card="maren"] [data-shows-more]'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click(); return null; })()`); await sleep(700);
-    await ev(`(() => { const t = document.querySelector('.wz-sliver [data-shows-card="maren"] textarea[data-shows-held="line"]'); if (!t) return null; t.focus(); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(t, ${J(LINE)}); t.dispatchEvent(new Event('input', { bubbles: true })); t.blur(); return null; })()`);
-    await sleep(900);
+    await ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'cast'); if (!e) return null;
+      const ps = e.pageSettings; ps.builds.cards.maren.held.line.mine = ${J(LINE)}; window.wrizoPatchEntry('cast', { pageSettings: ps }); window.wrizoFlushNow(); return null; })()`);
+    await sleep(1200);
     const leaked = saysIt(await readAll());
     ok('W0 the reading is not blind: her whole line let in, every way shows the sentence', leaked.length === 8 && leaked.every((r) => r.leaks.some((x) => x.includes('drowned'))), leaked);
   });
