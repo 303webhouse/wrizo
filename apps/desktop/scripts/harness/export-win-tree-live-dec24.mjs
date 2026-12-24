@@ -8,6 +8,7 @@
 //   F7  Copy as Formatted holds the picture
 //   F8  Publish's reading page shows the drawing under its name
 //   F9  the window's page count gives the drawing its room: it agrees with the PDF
+//   F10 a wide family stands Turned, as on her Page: in the PDF the picture is taller than wide, whole on one page
 //   F0  every page and control was reached
 // Run: node scripts/harness/export-win-tree-live-dec24.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
@@ -18,7 +19,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F0'];
+const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  ${J(detail).slice(0, 900)}`}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -31,6 +32,11 @@ const person = (id, i, text, parent) => ({ id, kind: 'text', x: 40 + i * 30, y: 
 const PEOPLE = [person('hesper', 0, 'Hesper'), person('maren', 1, 'Maren', 'hesper'), person('jory', 2, 'Jory', 'hesper'), person('tam', 3, 'Tam', 'maren'), person('bryn', 4, 'Bryn', 'tam'), person('edda', 5, 'Edda', 'bryn'), person('ivo', 6, 'Ivo')];
 const EVERYONE = PEOPLE.map((p) => p.id), SAID = ['Hesper', 'Maren', 'Jory', 'Tam', 'Bryn', 'Edda', 'Ivo'];
 const TREE = { name: 'Family Tree', builds: { kind: 'tree', board: { id: 'ppl', at: AT }, cards: Object.fromEntries(EVERYONE.map((id) => [id, { who: { in: true, at: AT } }])) } };
+
+// one parent, seven children side by side: wider than her words can print upright
+const KIDS = ['Ivo Longname-Ashworth of the Far Shore', 'Ana', 'Bo', 'Cy', 'Di', 'Ed', 'Fay'].map((n, i) => ({ ...person(`k${i}`, i + 1, n), fields: { parent: { e: 'w-ppl', b: 'root' } } }));
+const WIDE = [person('root', 0, 'Old Hesper'), ...KIDS];
+const WIDE_TREE = { name: 'Family Tree', builds: { kind: 'tree', board: { id: 'w-ppl', at: AT }, cards: Object.fromEntries(WIDE.map((c) => [c.id, { who: { in: true, at: AT } }])) } };
 
 /** A stored zip's files, by name, as bytes. */
 function unzip(b) {
@@ -116,7 +122,9 @@ await withHarness(async (app) => {
 
   // F9 - the count in the window's head against the PDF
   await press('[data-export-way="pdf"] .wz-export-pick', 1500);
-  const pdf = pdfPages(await out('pdf', 'application/pdf'));
+  const bytes = await out('pdf', 'application/pdf');
+  if (FRAMES) { fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, 'export-tree.pdf'), bytes); }
+  const pdf = pdfPages(bytes);
   const says = `${pdf.length} Pages`;
   await until(`(document.querySelector('[data-export-window]')?.textContent || '').includes(${J(says)})`, 'the count', 8000);
   const head = await ev("(document.querySelector('[data-export-window]')?.textContent || '').match(/(\\d+) Pages? · \\d+ Words/)?.[0] ?? null");
@@ -171,6 +179,28 @@ await withHarness(async (app) => {
 
   await app.emulateDpr(1, 1366, 768); await sleep(800);
   await frame('export-tree-publish-machina-1366');
+
+  // F10 - the wide family, in a Project of its own
+  await app.emulateDpr(1, 2560, 1250);
+  await ev("location.hash = '#/'; null"); await sleep(900);
+  await ev(`(() => { const W = window; const d = W.wrizoCreateDrawer('The Wide Road'); const p = W.wrizoCreateBinder('Wide Draft', 'book', d.id ?? d); const pid = p.id ?? p;
+    const mk = (row, i) => W.wrizoCreateJournalPage({ createdAt: '2026-05-01T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: pid, ...row });
+    mk({ id: 'w-ch', text: ${J(WORDS)}, orderIndex: 0, pageType: 'manuscript' }, 0);
+    mk({ id: 'w-fam', text: '', orderIndex: 1, pageType: 'manuscript' }, 1);
+    mk({ id: 'w-ppl', pageType: 'board', text: 'Wide People', boxes: ${J(WIDE)} }, 2);
+    W.wrizoPatchEntry('w-fam', { pageSettings: ${J(WIDE_TREE)} }); W.wrizoFlushNow(); return true; })()`);
+  await fresh();
+  await goto('w-fam');
+  const onPage = await ev("(() => { const d = document.querySelector('[data-tree-page]'); const r = d?.querySelector('svg')?.getBoundingClientRect(); return d ? { turned: d.hasAttribute('data-tree-turned'), w: Math.round(r.width), h: Math.round(r.height) } : null; })()");
+  await frame('export-tree-turned-page-machina-2560');
+  await goto('w-ch');
+  await open();
+  await press('[data-export-way="pdf"] .wz-export-pick', 1500);
+  const wpdf = pdfPages(await out('pdf', 'application/pdf'));
+  const wpic = wpdf.flatMap((p) => p.pictures)[0];
+  await frame('export-tree-turned-pdf-machina-2560');
+  if (FRAMES) fs.writeFileSync(path.join(FRAMES, 'export-tree-turned.pdf'), await out('pdf', 'application/pdf'));
+  ok('F10', !!onPage && onPage.turned && onPage.h > onPage.w && !!wpic && wpic.h > wpic.w && wpic.y >= 70 && wpic.y + wpic.h <= 722 && wpdf.flatMap((p) => p.pictures).length === 1, { onPage, wpic, pages: wpdf.map((p) => p.pictures.length) });
   ok('F0', unreached.length === 0, unreached);
 });
 
