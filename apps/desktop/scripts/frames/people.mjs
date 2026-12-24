@@ -168,7 +168,14 @@ const storyNames = async (app, ctx, row, first) => {
   if (row) { await app.evalJs(`document.querySelector('[data-story-names] [data-name-row="Jonah"] [data-name]')?.focus(); null`); await sleep(600); }
 };
 
+// THE EVENT CARD: a Timeline Board as its preset deals it, one event written with its When
+const EVENT = def('event', 'Event', [{ id: 'when', name: 'When', type: 'text' }]);
+const asked = (id, x, extra = {}) => card(id, 'Event\n', x, 0.1, { cardKind: 'event', prompt: 'What happened, when, and who knows about it?', deckStep: { deck: 'timeline', step: 'event' }, ...extra });
+const eventBoards = () => [['fr-ev', 'Timeline', [card('flood', 'The flood\nLow Hallow goes under. Varn takes its people in.', 0.04, 0.1, { cardKind: 'event', fields: { when: 'Ledger 398' }, seq: 0 }), asked('q1', 0.3, { seq: 1 }), asked('q2', 0.56, { seq: 2 }), META, EVENT]]];
+
 export default {
+  'event-board': async (app, ctx) => { await seed(app, ctx, eventBoards); await settle(app); },
+  'event-card': async (app, ctx) => { await seed(app, ctx, eventBoards); await openCard(app, 'flood'); await settle(app); },
   'story-names': (app, ctx) => storyNames(app, ctx, false),
   'story-names-row': (app, ctx) => storyNames(app, ctx, true),
   'story-names-first': (app, ctx) => storyNames(app, ctx, false, true),

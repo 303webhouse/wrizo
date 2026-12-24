@@ -5,7 +5,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 9;
+const EXPECTED = 10;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 500))); };
 const ONE = 'The ledgers say so.[@c-alder|p. 41] Two skippers agree.[^1] Odd words stay [@c-alder|41] here.\n\n[^1]: They gave one date.';
@@ -49,6 +49,10 @@ try {
     await press('.wz-sliver [data-note-row="2"]'); await sleep(1800);
     const at = await js(`(() => { const ed = ${LIVE}; const s = getSelection(); if (!s.rangeCount || !ed.contains(s.focusNode)) return { hash: location.hash }; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.focusNode, s.focusOffset); return { hash: location.hash, at: r.toString().length }; })()`);
     ok('K5 a press on a cite in the list goes to its number on the page', !!at && at.hash === '#/page/ch-2' && at.at === TWO.indexOf(']') + 1, at);
+    await js("window.wrizoCreateJournalPage({ id: 'ch-3', text: 'As [@c-alder|p. 41|sentence] put it.', createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoDocSettings.set('ch-3', { styleGuide: 'chicago' }); localStorage.setItem('wrizo-mode-page-ch-3', 'drafting'); window.wrizoFlushNow(); null");
+    await open('ch-3');
+    const named = await js(`[...${LIVE}.querySelectorAll('.md-cite')].map((c) => getComputedStyle(c, '::before').content.replace(/["\\s\\u2060]/g, '') + '+' + c.querySelector('.md-cite-t').dataset.t)`);
+    ok('K10 her name stays in the sentence on the page, then the number', J(named) === J(['Alder+1']), named);
     await open('ch-1');
     await press('.forward-only-editor .md-cite-t'); await sleep(1500);
     const dock = await js("(() => { const d = document.querySelector('.wz-link-dock'); return d ? { entry: d.getAttribute('data-link-dock-entry'), text: d.textContent } : null; })()");

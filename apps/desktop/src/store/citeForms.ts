@@ -56,6 +56,9 @@ function chicago(r: Reference, page: string, later: boolean): string {
   return end(`${lead}*${r.title}*${imprint}${page ? `, ${page}` : ''}`);
 }
 
+/** The name as it stands in her own sentence (family names; with none, the title cut short). */
+export const citeName = (r: Reference): string => { const names = named(r).map((a) => a.family); return names.length ? listed(names, 'and') : brief(r.title); };
+
 /** What the cite reads as. `later`: a Chicago note for a source already cited (the short form). */
 export function citeOf(r: Reference, ask: CiteAsk): string {
   const page = (ask.page ?? '').trim(), sentence = ask.form === 'sentence';

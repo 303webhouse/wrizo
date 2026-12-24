@@ -308,7 +308,9 @@ function lensPins(text, cssText, peText) {
     appliedOnMount: /ROWS\.set\(el, R\);\s*applyOutlineLens\(R\);/.test(text),
     // SUPERSEDED (Fable, Dec 23: a numbered list's own numbers are drawn right after the lens). The original, verbatim:
     // appliedOnEveryWrite: /R\.revealLine = at;\s*applyOutlineLens\(R\);\s*if \(caret !== null && !keptAsIs\)/.test(text),
-    appliedOnEveryWrite: /R\.revealLine = at;\s*applyOutlineLens\(R\);\s*applyListNumbers\(R\);\s*if \(caret !== null && !keptAsIs\)/.test(text),
+    // SUPERSEDED (Fable, Dec 23, L108: the page seams are put back right after the numbers, before the caret; the lens is still first). The original, verbatim:
+    // appliedOnEveryWrite: /R\.revealLine = at;\s*applyOutlineLens\(R\);\s*applyListNumbers\(R\);\s*if \(caret !== null && !keptAsIs\)/.test(text),
+    appliedOnEveryWrite: /R\.revealLine = at;\s*applyOutlineLens\(R\);\s*applyListNumbers\(R\);\s*placeSeams\(el, R\.rows, R\.starts\);\s*if \(caret !== null && !keptAsIs\)/.test(text),
     cssNumberFromAttribute: /\.wz-row\[data-ol\]::before\{ content:attr\(data-ol\);/.test(cssText),
     cssBibliographyHangs: /\[data-template='bibliography'\] \.wz-row\{ padding-left:2\.4em; text-indent:-2\.4em;/.test(cssText),
     outlineTabThroughWriteRows: /if \(!writeRows\(el, result\.text, result\.start, null\)\) decorateEditorFor\([^;]*;\s*if \(result\.end > result\.start\) setSelectionOffsets/.test(peText),
@@ -331,7 +333,9 @@ const PIN_MUTANTS = [
   { name: 'the number is written into the row markup', file: 'lineRows', from: "if (row.dataset.ol !== nums[i]) row.dataset.ol = nums[i];", to: "row.insertAdjacentText('afterbegin', nums[i]);", red: ['attrsOnRowNotMarkup'] },
   // SUPERSEDED (Fable, Dec 23: the same line). The original, verbatim:
   // { name: 'the lens is not applied after a write', file: 'lineRows', from: "R.revealLine = at;\n  applyOutlineLens(R);\n  if (caret !== null && !keptAsIs)", to: "R.revealLine = at;\n  if (caret !== null && !keptAsIs)", red: ['appliedOnEveryWrite'] },
-  { name: 'the lens is not applied after a write', file: 'lineRows', from: "R.revealLine = at;\n  applyOutlineLens(R);\n  applyListNumbers(R);\n  if (caret !== null && !keptAsIs)", to: "R.revealLine = at;\n  applyListNumbers(R);\n  if (caret !== null && !keptAsIs)", red: ['appliedOnEveryWrite'] },
+  // SUPERSEDED (Fable, Dec 23, L108: the same line). The original, verbatim:
+  // { name: 'the lens is not applied after a write', file: 'lineRows', from: "R.revealLine = at;\n  applyOutlineLens(R);\n  applyListNumbers(R);\n  if (caret !== null && !keptAsIs)", to: "R.revealLine = at;\n  applyListNumbers(R);\n  if (caret !== null && !keptAsIs)", red: ['appliedOnEveryWrite'] },
+  { name: 'the lens is not applied after a write', file: 'lineRows', from: "R.revealLine = at;\n  applyOutlineLens(R);\n  applyListNumbers(R);\n  placeSeams(el, R.rows, R.starts);\n  if (caret !== null && !keptAsIs)", to: "R.revealLine = at;\n  applyListNumbers(R);\n  placeSeams(el, R.rows, R.starts);\n  if (caret !== null && !keptAsIs)", red: ['appliedOnEveryWrite'] },
   { name: 'the lens is not applied at mount', file: 'lineRows', from: "ROWS.set(el, R);\n  applyOutlineLens(R);", to: "ROWS.set(el, R);", red: ['appliedOnMount'] },
   { name: 'the lens runs on every page', file: 'lineRows', from: "if (R.el.dataset.template !== 'outline') {", to: "if (false) {", red: ['onlyOnAnOutline'] },
   { name: 'the attributes are not cleared when the lens goes off', file: 'lineRows', from: "delete row.dataset.ol; delete row.dataset.lvl; } R.lensDrawn = false;", to: "} R.lensDrawn = false;", red: ['clearsWhenOff'] },
