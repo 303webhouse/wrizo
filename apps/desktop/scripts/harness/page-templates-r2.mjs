@@ -31,10 +31,17 @@ const STUBS = {
     export const getJournalEntry = () => null; export const getJournalEntries = () => []; export const getBinderPages = () => [];
     export const getSystemKind = () => undefined; export const getDeletedEntries = () => []; export const isAutoSet = () => false;`,
   deskLexicon: `export const deskTerm = (id) => id;`,
-  react: `export const useSyncExternalStore = () => null;`,
+  // (the L114 pair, Fable, Dec 24: store/staleClient.ts is in the road now and names two more of react's; neither runs here)
+  react: `export const useSyncExternalStore = () => null; export const useEffect = () => {}; export const useState = (v) => [v, () => {}];`,
   fontRoster: `export const ensureFaceLoaded = () => {}; export const faceForSlug = () => null; export const faceStack = () => '';`,
-  place: `export const compareSections = () => 0;`,   // SCRIPT #6: the folder download sorts by the writer's order (store/place.ts)
+  place: `export const compareSections = () => 0; export const UNSORTED = 'unsorted'; export const placeOfEntry = () => null; export const sectionsOf = () => [];`,   // SCRIPT #6: the folder download sorts by the writer's order (store/place.ts)
 };
+// (the L114 pair, Fable, Dec 24: a Section that builds itself brings the world's Cards and links into the road of her words out, so every other name the store exports stands here too, answering nothing)
+{
+  const named = new Set([...STUBS.persistence.matchAll(/export const (\w+)/g)].map((m) => m[1]));
+  const all = new Set([...read('store/persistence.ts').matchAll(/export (?:(?:async )?(?:function|const|let) (\w+)|\{([^}]*)\})/g)].flatMap((m) => (m[1] ? [m[1]] : m[2].split(',').map((n) => n.trim().split(/\s+as\s+/).pop()).filter((n) => /^\w+$/.test(n)))));
+  STUBS.persistence += [...all].filter((n) => !named.has(n)).map((n) => `\nexport const ${n} = () => null;`).join('');
+}
 
 // bundle `entry` (TypeScript source text); mutate = { 'store/x.ts': (text) => text } applies BEFORE bundling
 async function load(entry, mutate = {}) {
