@@ -1,16 +1,19 @@
 // STUDIO'S DICE: THE TRAY (TUTOR-B; Fable, Dec 22, 12:05 pm; STUDIO's draft 4, frame 4). A strip along the foot of a Board with three marks: Roll, Room, Names. What is rolled stays in the tray, grey, tagged
 // "rolled" in words; nothing is saved by rolling, nothing is offered before she presses, and nothing here can be selected or dragged, so no rolled word travels to a Page.
 // A press writes in two places only, through the host: a name into an empty selected Card or a new one; a word into the selected Card's empty field of that name. Each with its own Undo.
-import { useState, type KeyboardEvent, type MouseEvent, useRef } from 'react';
+import { lazy, Suspense, useState, type KeyboardEvent, type MouseEvent, useRef } from 'react';
 import { forge, forgeLine, readSamples, type ForgeLine } from './nameForge';
 import { roll, TABLES, type Rolled, type RollSet } from './tables';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import type { DiceHost, DiceUndo } from './host';
-import { DieMark, DoorMark, NamesMark } from './dieMarks';
+import { DieMark, DoorMark, NamesMark, PeopleMark } from './dieMarks';
 import { useClearOfMenus } from '../useClearOfMenus';
 
-type Tool = 'roll' | 'room' | 'names';
-const TOOLS: ReadonlyArray<{ id: Tool; word: DeskTermId }> = [{ id: 'roll', word: 'diceRoll' }, { id: 'room', word: 'diceRoom' }, { id: 'names', word: 'diceNames' }];
+type Tool = 'roll' | 'room' | 'names' | 'people';
+// the Silhouettes tool (INK): its drawing, its shapes and its colours are fetched on the first press of its mark and not before; a Page loads none of it
+type PeopleProps = { t: (term: DeskTermId) => string; active: boolean; onShut: () => void };
+const PeopleTray = lazy(() => import('../people/PeopleTray').catch(() => ({ default: (_: PeopleProps): null => null })));
+const TOOLS: ReadonlyArray<{ id: Exclude<Tool, 'people'>; word: DeskTermId }> = [{ id: 'roll', word: 'diceRoll' }, { id: 'room', word: 'diceRoom' }, { id: 'names', word: 'diceNames' }];
 const LINE_WORDS: Record<string, DeskTermId> = {
   size: 'diceSize', condition: 'diceCondition', terrain: 'diceTerrain', weather: 'diceWeather', role: 'diceRole', manner: 'diceManner', want: 'diceWant', time: 'diceTime', light: 'diceLight', ways: 'diceWays',
 };
@@ -24,7 +27,7 @@ const Lock = ({ shut }: { shut: boolean }) => (
     <path d={shut ? 'M5.5 7V5a2.5 2.5 0 0 1 5 0v2' : 'M5.5 7V5a2.5 2.5 0 0 1 5 0'} fill="none" stroke="currentColor" strokeWidth="1.4" />
   </svg>
 );
-const ICONS: Record<Tool, () => JSX.Element> = { roll: DieMark, room: DoorMark, names: NamesMark };
+const ICONS: Record<Exclude<Tool, 'people'>, () => JSX.Element> = { roll: DieMark, room: DoorMark, names: NamesMark };
 
 interface Done { said: DeskTermId; undo: DiceUndo }
 
@@ -38,8 +41,10 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
   const [names, setNames] = useState<string[]>([]);
   const [line, setLine] = useState<ForgeLine>(null);
   const [done, setDone] = useState<Done | null>(null);
+  const [peopleSeen, setPeopleSeen] = useState(false);   // once fetched, the Silhouettes tool stays mounted (hidden) so what she rolled is there when she comes back
 
   const set: RollSet = tool === 'room' ? 'room' : who;
+  const people = tool === 'people';
   const result = tool === 'names' ? undefined : results[set];
   const rolled = tool === 'names' ? names.length > 0 : !!result;
 
@@ -84,9 +89,12 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
             <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M2.2 9.4C1.6 6 4.4 2.8 7.9 2.6c3.9-.2 6.2 2 6 4.9-.3 3.3-3.6 6-7 5.9-2.6-.1-4.3-1.6-4.7-4Z M5.2 8.6c-.2-1.8 1.2-3.3 3-3.3 2 0 3 1 2.8 2.5-.2 1.6-1.9 2.9-3.6 2.7-1.3-.1-2.1-.8-2.2-1.9Z" /></svg>
           </button>
         )}
+        <button type="button" className="wz-dice-tool" data-dice-tool="people" aria-pressed={people} aria-label={t('diceSil')} title={t('diceSil')} onMouseDown={holdFocus} onClick={() => { setPeopleSeen(true); setTool('people'); }}>
+          <PeopleMark />
+        </button>
       </div>
 
-      <div className="wz-dice-body" data-dice-view={tool}>
+      <div className="wz-dice-body" data-dice-view={tool} hidden={people}>
         {tool === 'names' ? (<>
           <label className="wz-dice-sounds">
             <span className="wz-dice-over">{t('diceSounds')}</span>
@@ -130,7 +138,7 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
         </>)}
       </div>
 
-      <div className="wz-dice-end">
+      <div className="wz-dice-end" hidden={people}>
         <button type="button" className="wz-dice-shut" data-dice-shut="" aria-label={t('diceClose')} title={t('diceClose')} onClick={onShut}>{'×'}</button>
         <button type="button" className="wz-dice-go" data-dice-go="" disabled={tool === 'names' && !sounds.trim()} onMouseDown={holdFocus} onClick={go}>
           <DieMark /><span>{t(rolled ? 'diceAgain' : 'diceRoll')}</span>
@@ -142,6 +150,7 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
           </span>
         )}
       </div>
+      {peopleSeen && <Suspense fallback={null}><PeopleTray t={t} active={people && open} onShut={onShut} /></Suspense>}   {/* after the others, so a first match of theirs is never this tool's hidden one */}
     </div>
   );
 }

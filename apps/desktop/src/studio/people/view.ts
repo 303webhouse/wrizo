@@ -1,0 +1,46 @@
+// SILHOUETTES: WHAT THE TRAY DRAWS, AS PURE FUNCTIONS (INK, Dec 23, 11:30 pm). The screen (PeopleTray.tsx) is only these and the reducer (tray.ts); the checks run them without a browser.
+// One sheet of paper: each person on her own width, one gap, one ground line, one scale (setLine); the pointed and the pressed stand on a bar; a part's small picture is the same person cut to that part.
+import { roomBox, setLine, svg } from './draw';
+import type { Kind, Person } from './throw';
+import type { DeskTermId } from '../../store/lexicon/terms';
+
+export const GROUND = 690, HIGH = 720, EDGE = 4, GAP = 24;
+export const KIND_WORD: Record<Kind, DeskTermId> = { face: 'diceSilFace', hair: 'diceSilHair', beard: 'diceSilBeard', hat: 'diceSilHat', build: 'diceSilBuild', clothes: 'diceSilClothes', item: 'diceSilItem' };
+/** the thirteen worlds, in the order of the letters, each with its word */
+export const WORLD_WORD: Record<string, DeskTermId> = { f: 'diceWorldF', a: 'diceWorldA', m: 'diceWorldM', h: 'diceWorldH', w: 'diceWorldW', n: 'diceWorldN', g: 'diceWorldG', p: 'diceWorldP', c: 'diceWorldC', r: 'diceWorldR', k: 'diceWorldK', t: 'diceWorldT', s: 'diceWorldS' };
+
+/** the small pictures she gets for the one she pressed: Head, Hair, Build and Clothes always; Beard, Hat and Item when she has one (or has locked it) */
+export function visibleKinds(p: Person, locked: ReadonlyArray<Kind>): Kind[] {
+  const always: Kind[] = ['face', 'hair', 'build', 'clothes'], maybe: Kind[] = ['beard', 'hat', 'item'];
+  return [...always, ...maybe.filter((k) => p[k] !== 'none' || locked.includes(k))];
+}
+
+/** the box of the sheet and each person's place in it (canvas units): the svg is `width` wide and HIGH high, EDGE of ink to spare at each side */
+export function sheetOf(people: Person[]): { x: number[]; from: number[]; to: number[]; width: number; box: string } {
+  const L = setLine(people, GAP);
+  return { ...L, box: `${-EDGE} 0 ${L.width + 2 * EDGE} ${HIGH}` };
+}
+/** who is under a point (canvas x): the nearest, with no dead ground between two people (the gap goes half to each) */
+export function hit(from: number[], to: number[], x: number): number | null {
+  if (!from.length) return null;
+  for (let i = 0; i < from.length - 1; i++) if (x < (to[i] + from[i + 1]) / 2) return i;
+  return from.length - 1;
+}
+/** the sheet's own svg content: the people, the ground line, the bar under the pressed one and a quiet one under the pointed */
+export function sheetInner(people: Person[], at: ReturnType<typeof sheetOf>, chosen: number | null, pointed: number | null): string {
+  const bar = (i: number | null, cls: string, h: number) => (i === null || i >= people.length ? '' : `<rect class="${cls}" x="${at.from[i]}" y="${GROUND + 8}" width="${Math.max(0, at.to[i] - at.from[i])}" height="${h}"/>`);
+  return `<line class="wz-ppl-ground" x1="${-EDGE}" x2="${at.width + EDGE}" y1="${GROUND}" y2="${GROUND}"/>`
+    + people.map((p, i) => `<g data-person="${i}" transform="translate(${at.x[i]} 0)">${svg(p, `p${i}`)}</g>`).join('')
+    + (pointed !== chosen ? bar(pointed, 'wz-ppl-point', 4) : '') + bar(chosen, 'wz-ppl-bar', 8);
+}
+
+/** a part's small picture: the person cut to that part. A head, hair, beard or hat: the head and shoulders. A build, clothes or item: the whole person */
+export function cropOf(p: Person, kind: Kind): string {
+  const [l, top, r, bottom] = roomBox(p), w = r - l, h = bottom - top;
+  if (kind === 'build' || kind === 'clothes' || kind === 'item') return `${l - EDGE} ${top - EDGE} ${w + 2 * EDGE} ${h + 2 * EDGE}`;
+  const side = Math.max(w * 0.62, h * 0.26), cx = (l + r) / 2;
+  return `${cx - side / 2} ${top - EDGE} ${side} ${side * 1.05}`;
+}
+export function thumbSvg(p: Person, kind: Kind, idBase: string): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cropOf(p, kind)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${svg(p, idBase)}</svg>`;
+}
