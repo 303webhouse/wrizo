@@ -5,13 +5,13 @@ import { lazy, Suspense, useState, type KeyboardEvent, type MouseEvent, useRef }
 import { forge, forgeLine, readSamples, type ForgeLine } from './nameForge';
 import { roll, TABLES, type Rolled, type RollSet } from './tables';
 import type { DeskTermId } from '../../store/lexicon/terms';
-import type { DiceHost, DiceUndo } from './host';
+import type { DiceHost, DiceKeep, DiceUndo } from './host';
 import { DieMark, DoorMark, NamesMark, PeopleMark } from './dieMarks';
 import { useClearOfMenus } from '../useClearOfMenus';
 
 type Tool = 'roll' | 'room' | 'names' | 'people';
 // the Silhouettes tool (INK): its drawing, its shapes and its colours are fetched on the first press of its mark and not before; a Page loads none of it
-type PeopleProps = { t: (term: DeskTermId) => string; active: boolean; onShut: () => void };
+type PeopleProps = { t: (term: DeskTermId) => string; active: boolean; onShut: () => void; keep?: DiceKeep };
 const PeopleTray = lazy(() => import('../people/PeopleTray').catch(() => ({ default: (_: PeopleProps): null => null })));
 const TOOLS: ReadonlyArray<{ id: Exclude<Tool, 'people'>; word: DeskTermId }> = [{ id: 'roll', word: 'diceRoll' }, { id: 'room', word: 'diceRoom' }, { id: 'names', word: 'diceNames' }];
 const LINE_WORDS: Record<string, DeskTermId> = {
@@ -150,7 +150,7 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
           </span>
         )}
       </div>
-      {peopleSeen && <Suspense fallback={null}><PeopleTray t={t} active={people && open} onShut={onShut} /></Suspense>}   {/* after the others, so a first match of theirs is never this tool's hidden one */}
+      {peopleSeen && <Suspense fallback={null}><PeopleTray t={t} active={people && open} onShut={onShut} keep={host.keep} /></Suspense>}   {/* after the others, so a first match of theirs is never this tool's hidden one */}
     </div>
   );
 }
