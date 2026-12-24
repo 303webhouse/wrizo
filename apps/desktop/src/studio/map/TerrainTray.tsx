@@ -35,6 +35,16 @@ export default function TerrainTray({ empty, zTop, words, onTry, onKeep }: {
   const [pick, setPick] = useState(0);
   const [over, setOver] = useState<number | null>(null);
   const before = useRef<{ lands: Land[]; pick: number }[]>([]);
+  // an open side menu lies over the Board's left: the tray begins where it ends
+  const tray = useRef<HTMLDivElement>(null);
+  const [left, setLeft] = useState(10);
+  useEffect(() => {
+    const within = tray.current?.offsetParent, menu = document.querySelector('.wz-drawer-slide--left');
+    if (!within) return;
+    const m = menu?.getBoundingClientRect(), from = within.getBoundingClientRect().left;
+    const next = m && m.width > 0 && m.right > from ? Math.round(m.right - from) + 8 : 10;
+    if (next !== left) setLeft(next);
+  });
   const seed = useRef(0);
   const shown = lands ? lands[over ?? pick] : null;
   useEffect(() => { onTry(shown ? hold(shown) : null); }, [shown]);
@@ -52,8 +62,8 @@ export default function TerrainTray({ empty, zTop, words, onTry, onKeep }: {
     </div>
   ) : null;
   return (
-    <div data-terrain-tray="" role="group" aria-label={words.door} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}
-      style={{ position: 'absolute', left: 10, right: 10, bottom: 56, zIndex: zTop, background: 'var(--chrome-surface)', border: '1px solid var(--ink-border-strong)', color: 'var(--text-mid)', fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: size, userSelect: 'none', boxShadow: '0 8px 24px rgba(0,0,0,.35)' }}>
+    <div ref={tray} data-terrain-tray="" role="group" aria-label={words.door} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}
+      style={{ position: 'absolute', left, right: 10, bottom: 56, zIndex: zTop, background: 'var(--chrome-surface)', border: '1px solid var(--ink-border-strong)', color: 'var(--text-mid)', fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: size, userSelect: 'none', boxShadow: '0 8px 24px rgba(0,0,0,.35)' }}>
       <div style={{ display: 'flex', gap: 10, padding: 10, overflowX: 'auto' }} onPointerLeave={() => setOver(null)}>
         {lands.map((land, i) => (
           <button key={i} type="button" data-terrain-land={land.shape} aria-pressed={pick === i} title={words.shapes[land.shape]} aria-label={words.shapes[land.shape]}
