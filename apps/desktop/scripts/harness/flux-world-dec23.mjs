@@ -47,7 +47,7 @@ await withHarness(async (app) => {
       for (const [id, text, boxes] of ${J(boards)}) window.wrizoCreateJournalPage({ id, text, pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id, boxes });
       window.wrizoFlushNow(); return true; })()`); await sleep(400);
     await ev("history.replaceState(null, '', '/?reorg=1#/page/aw-page'); null"); await app.reload(); await soft("!!document.querySelector('[data-world-door]') && !document.querySelector('.wz-splash')", 20000);
-    await ev(`document.documentElement.setAttribute('data-room', '${room}'); document.documentElement.setAttribute('data-page', '${room}'); null`); await sleep(1400);
+    await ev(`document.documentElement.setAttribute('data-room', '${room}'); window.wrizoThemePrefs.set({ page: '${room}' }); null`); await sleep(1400);
   };
   const enter = async () => { const went = await press('[data-world-door]', 2400); await app.mouseMove(900, 8); await ev('document.activeElement?.blur(); null'); await sleep(1000);
     return { went, at: await ev("({ room: !!document.querySelector('.wz-world') && location.hash.startsWith('#/world/'), theme: document.documentElement.getAttribute('data-theme'), tone: document.documentElement.getAttribute('data-page') })") }; };

@@ -75,6 +75,8 @@
 :root[data-theme='flux'] .wz-world .wz-split-board-bar button:hover:not(:disabled){ color:var(--flux-glow); }
 :root[data-theme='flux'] .wz-world .wz-split-board-scale{ min-width:4.5ch; align-self:center; text-align:center; font-family:var(--font-chromeLabel); font-size:calc(12px + 2px * var(--wt, 0)); color:var(--text-low); }
 :root[data-theme='flux'] .wz-world .wz-split-board-wrap{ box-sizing:border-box; border:1px solid var(--fx-line); background:var(--paper); }
+/* the look is dark glass by either page, so what stands around a drawn map is the table's dark, never paper */
+:root[data-theme='flux'] .wz-world .wz-split-board-wrap:has([data-map-land]){ background:var(--ink-900); }
 :root[data-theme='flux'] .wz-world .wz-split-board-wrap:has([data-map-land]) .wz-split-board-canvas{ border-color:transparent; background:transparent; box-shadow:none; }
 :root[data-theme='flux'] .wz-world-draw{ position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); z-index:3; padding:20px 30px; border:1px solid var(--fx-line); border-radius:0; background:var(--ink-900); color:var(--text-hi); font-family:'Rajdhani', var(--font-chromeLabel); font-weight:700; letter-spacing:.1em; text-transform:uppercase; font-size:15px; cursor:pointer; }
 /* ---- ▾, the note under it, and the way back ---- */
