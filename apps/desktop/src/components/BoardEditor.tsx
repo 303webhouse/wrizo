@@ -111,6 +111,7 @@ import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from 
 import type { InkPen } from './InkStratum';
 import { InkLayer } from './ink/InkLayer';
 import { SheetPopup } from './board/SheetPopup';
+import { SheetDot } from './board/SheetDot';
 import { PictureSwatch, type PictureSource } from './ink/PictureSwatch';
 import { fileUrl } from '../store/files';
 import { swatchHomeOf } from '../store/inkSwatchHome';
@@ -359,6 +360,7 @@ export function BoardEditor({ id }: { id: string }) {
   // board itself blurs+dims behind it (the mockup's own treatment) while
   // open.
   const [popupBoxId, setPopupBoxId] = useState<string | null>(null);
+  const [besideSection, setBesideSection] = useState<string | null>(null);   // the Sheet's dot opened it with its Section beside (board/SheetDot.tsx)
   // B3 S3 — door 2: the Board's own Add flow gains "From a deck…" beside
   // its existing options. `deckWizardOpen` mounts DeckWizard.tsx (opt-in,
   // ONLY on this click — the anti-solicitation law S1 binds); the wizard's
@@ -1602,6 +1604,7 @@ export function BoardEditor({ id }: { id: string }) {
               }}
             >
               {look.shape && <CardLines shape={look.shape} w={box.w * pageWidthPx} h={box.h * pageWidthPx} />}
+              {sheetOf(box) && <SheetDot boardId={id} boxes={boxes} sheet={box} onPress={(section) => { setSelectedId(box.id); setBesideSection(section); setPopupBoxId(box.id); }} />}
               {box.kind === 'ink' ? (
                 <BoardInkBox box={box} pageWidthPx={pageWidthPx} />
               ) : box.kind === 'page-pin' ? (
@@ -1894,6 +1897,7 @@ export function BoardEditor({ id }: { id: string }) {
           strokes={popupBox.strokes ?? NO_STROKES}
           historyKey={`${id}:${popupBox.id}`}
           swatchEntry={{ entryId: id, boxId: popupBox.id }}
+          section={besideSection ? getJournalEntry(besideSection) ?? undefined : undefined}
           onStrokes={(next) => setBoxes(prev => prev.map(b => (b.id === popupBox.id ? { ...b, strokes: next } : b)))}
           pen={boardPen}
           onPick={(n) => setBoardPen((p) => ({ ...p, ...n }))}
@@ -1913,6 +1917,7 @@ export function BoardEditor({ id }: { id: string }) {
             const made = madeNotesRef.current?.id ?? null;
             madeNotesRef.current = null;
             setBoxes(prev => dropBlankNotes(prev, popupBox.id, made));
+            setBesideSection(null);
             setPopupBoxId(null);
           }}
         />

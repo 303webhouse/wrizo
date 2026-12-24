@@ -3452,3 +3452,4 @@ folderLeftCount={n} Files Left in Your Folder
 folderOpen=Open the Project
 folderUndo=Undo
 folderUndone=Taken back. Nothing in your folder changed.
+sheetChanged=The Pages Changed Since You Last Opened This.

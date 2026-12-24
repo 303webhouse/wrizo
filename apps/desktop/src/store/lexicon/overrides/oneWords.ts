@@ -33,6 +33,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   graftPlaceSearchPages: 'Search pages…',
   walkReadoutPlan: 'Board',
   boardPageDoor: 'Pages',
+  sheetChanged: 'The Pages Changed Since You Last Opened This.',   // VISUAL-B, Dec 24: the Sheet's dot, one sentence in every theme
   pagePlanDoor: 'Boards',
   pageEscHint: 'Press Escape to leave the page',
   keptWordsOne: '1 page was written on this device while signed out ({when}).',   // the one question (TRUST piece D): a page while the one set is on; Flux's own "doc" shows only with the switch off

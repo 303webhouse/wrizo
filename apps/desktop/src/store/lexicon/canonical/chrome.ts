@@ -3389,4 +3389,6 @@ export const CANONICAL_CHROME = {
   ccFailed: "The AI could not answer. Nothing was changed. Try again in a moment.",
   ccLimit: "The Tutor has reached its limit for now. Try again later.",
   ccOff: "This is not turned on yet.",
+  // THE SCRIPT CHANGED (VISUAL-B, Dec 24; the brief's words). PROPOSED, the Wrizors dress them.
+  sheetChanged: "The Pages Changed Since You Last Opened This.",
 } satisfies Partial<Record<DeskTermId, string>>;

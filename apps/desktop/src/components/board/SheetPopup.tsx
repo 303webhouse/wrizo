@@ -4,13 +4,14 @@ import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { readingOrder } from '../../store/inkFrame';
 import { letterAt } from '../../store/inkLetter';
 import { SHEET_PX } from '../../store/inkSheet';
-import type { SheetShape, Stroke, TextMark } from '../../types';
+import type { JournalEntry, SheetShape, Stroke, TextMark } from '../../types';
 import type { InkPen } from '../InkStratum';
 import { InkLayer } from '../ink/InkLayer';
 import { InkTabSlot } from '../ink/InkTabSlot';
 import { holdWordsDoor, inkToolNow, useInkTool } from '../ink/inkTool';
 import { BoardCardPopup } from './BoardCardPopup';
-import { besideScripts, SheetScript } from './SheetScript';
+import { besideScripts, SheetScript, SheetSection } from './SheetScript';
+import { seenSheet } from '../../store/sheetSeen';
 import { useLetterWords } from './useLetterWords';
 
 // VISUAL 2.1 - A SHEET OPENED LARGE, in the place the text pop-up opens (data B1). The drawing keeps its own units (SHEET_PX) and is scaled to fit, so the ink code sees one sheet on every screen. Her
@@ -22,12 +23,14 @@ const BESIDE = 438;   // VISUAL 2.6: what a Script beside the Sheet takes (its c
 
 const fit = (shape: SheetShape, beside = 0) => Math.min(LARGEST, Math.max(0.2, Math.min((window.innerWidth - AROUND.w - beside) / SHEET_PX[shape].w, (window.innerHeight - AROUND.h) / SHEET_PX[shape].h)));
 
-export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes, pen, onPick, eraserArmed, onToggleEraser, notes, hint, onNotes, onType, onClose }: {
+export function SheetPopup({ shape, strokes, historyKey, swatchEntry, section, onStrokes, pen, onPick, eraserArmed, onToggleEraser, notes, hint, onNotes, onType, onClose }: {
   shape: SheetShape;
   strokes: Stroke[];
   historyKey: string;
   /** whose colours the Sheet's Ink tab keeps (I2a): the Board and the Card */
   swatchEntry?: { entryId: string; boxId?: string };
+  /** the Section to read beside it, when its dot opened it (VISUAL 4.3; SheetDot.tsx) */
+  section?: JournalEntry;
   onStrokes: (next: Stroke[]) => void;
   pen: InkPen;
   onPick: (next: Partial<InkPen>) => void;
@@ -42,7 +45,9 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
   const { t } = useDeskLexicon();
   const sheetRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [k, setK] = useState(() => fit(shape));
+  const [k, setK] = useState(() => fit(shape, section ? BESIDE : 0));
+  // THE SCRIPT CHANGED (VISUAL 4.3): opening the Sheet is what she has seen; kept in this browser only (store/sheetSeen.ts)
+  useEffect(() => { if (swatchEntry?.boxId) seenSheet(swatchEntry.entryId, swatchEntry.boxId); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // VISUAL 2.6: her Scripts as they stand when the Sheet opens; whether one shows beside it is this opening's alone, never saved
   const [scripts] = useState(besideScripts);
   const [script, setScript] = useState(false);
@@ -51,11 +56,11 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
   const { form } = useInkTool();
   const numbered = form === 'frame' || form === 'cut' ? readingOrder(strokes) : [];
   useEffect(() => {
-    const size = () => setK(fit(shape, script ? BESIDE : 0));
+    const size = () => setK(fit(shape, script || section ? BESIDE : 0));
     size();
     window.addEventListener('resize', size);
     return () => window.removeEventListener('resize', size);
-  }, [shape, script]);
+  }, [shape, script, section]);
   // VISUAL 2.3 - HER WORDS IN THE DRAWING are typed in the card editor, in the notes' place, so the paste wall and the pen rules are the card's own. One pointer on the sheet ends them first.
   const { words, wordsRef, strokesRef, endWords, openWords, typeWords } = useLetterWords(strokes, onStrokes, historyKey);
   const fitRef = useRef<HTMLDivElement>(null);
@@ -139,7 +144,7 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
             </div>
           )}
         </div>
-        {script && <SheetScript scripts={scripts} />}
+        {script ? <SheetScript scripts={scripts} /> : section ? <SheetSection part={section} /> : null}
       </div>
     </div>,
     document.body,
