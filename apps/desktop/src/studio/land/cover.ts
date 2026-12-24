@@ -15,7 +15,7 @@ export type Cover = Uint8Array;
 export type P = [number, number];
 const N = W * H;
 const CELL = 1600 / (W - 1), CY = (H - 1) / 1000;
-const HIGH = 0.5;       // no trees above this share of the way from the sea to the peaks
+const HIGH = 0.55;      // no trees above this share of the way from the sea to the peaks
 const LOW_WET = 0.085;  // nor a marsh above this
 const SHARE = 0.21;     // of the dry ground, at the Woods slider's middle
 
@@ -132,15 +132,18 @@ export function grow(land: Land, amount = 1): Cover {
 
   // woods: the best of the sheltered middle ground, up to the slider's share of the dry land
   const score = new Float32Array(N), can: number[] = [];
-  let dry = 0;
+  // how high a square stands among her dry squares (0 the lowest, 1 the highest): a lift or a stretch of the land leaves it as it was
+  const heights = Array.from(z).filter((v) => v >= SEA).sort((a, b) => a - b);
+  const rank = new Float32Array(256);
+  for (let i = heights.length - 1; i >= 0; i -= 1) rank[heights[i]] = i / Math.max(1, heights.length - 1);
+  const dry = heights.length;
   for (let k = 0; k < N; k += 1) {
     if (wet(k)) continue;
-    dry += 1;
     const x = k % W, y = (k - x) / W;
     let steep = 0;
     if (x > 0 && x < W - 1 && y > 0 && y < H - 1) steep = Math.hypot(h(k + 1) - h(k - 1), h(k + W) - h(k - W)) / 2;
     if (lake[k] || stream[k] || c[k] === MARSH || toSea[k] < 2 || toLake[k] * CELL <= 20 || h(k) > HIGH || steep > 0.09) continue;
-    const rise = Math.max(0, Math.min(1, (h(k) - 0.05) / 0.12)) * Math.max(0, Math.min(1, (0.52 - h(k)) / 0.16));
+    const rise = Math.max(0, Math.min(1, (rank[z[k]] - 0.1) / 0.25)) * Math.max(0, Math.min(1, (0.85 - rank[z[k]]) / 0.25));
     score[k] = n(k, 150, 61) * 1.15 + 0.22 * Math.exp(-(toStream[k] * CELL) / 90) + 0.4 * rise - 0.22 * Math.max(0, Math.min(3, steep * 40 - 1.2));
     can.push(k);
   }
