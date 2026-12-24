@@ -1,6 +1,7 @@
 // MAP LOOKS: WHICH THE WORKER CAN DRAW (MAPS). Each look is one pure function of the ground and her choices, in a file of its own here. MAPS's are imported; another lane's is taken as soon as its file is in the tree
 // (others.ts), under the name and the choices that lane gave it. A look whose file is not there is not in the table, and the map keeps its lines. Pure.
 import type { Ground } from '../ground';
+import { chartPicture } from './chart';
 import { inkPicture } from './ink';
 import type { Choices, Colours, Drawn } from './names';
 import { bytes, type Img } from './pen';
@@ -14,7 +15,7 @@ const SAND: Record<'day' | 'night', Colours> = {
 };
 
 export function drawsOf(found: Record<string, Record<string, unknown> | undefined>): Partial<Record<Drawn, Draw>> {
-  const table: Partial<Record<Drawn, Draw>> = { ink: inkPicture };
+  const table: Partial<Record<Drawn, Draw>> = { ink: inkPicture, chart: chartPicture };
   const sand = found['./sand.ts']?.sandPicture as ((g: Ground, look: { night: boolean; raised: boolean; sand: Colours }) => Uint8ClampedArray) | undefined;
   if (sand) table.sand = (g, c) => sand(g, { night: c.night, raised: c.view === '3d', sand: c.colours ?? SAND[c.night ? 'night' : 'day'] });
   const arbor = found['./arbor.ts']?.arborPicture as ((g: Ground, look: { raised: boolean }) => Uint8ClampedArray) | undefined;

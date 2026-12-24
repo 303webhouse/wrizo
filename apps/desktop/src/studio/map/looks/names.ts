@@ -23,6 +23,7 @@ export interface Choices { view?: '3d'; night: boolean; colours?: Colours | null
  */
 export const LOOK_COLOURS: Partial<Record<LookName, { paper: string; ink: string; halo: string }>> = {
   ink: { paper: '#F5EFE1', ink: '#2B2320', halo: '#F5EFE1' },
+  chart: { paper: '#F6F4EA', ink: '#1F2428', halo: '#E9DAB2' },   // the land's buff round her names, which mostly stand on it
   arbor: { paper: '#EADCBB', ink: '#241A10', halo: '#D5D3A6' },   // VISUAL-B's colours: the halo is the low land's own, for her names
   flux: { paper: '#0B1B2A', ink: '#FFFFFF', halo: '#0B1624' },   // VISUAL-B's: its night sheet by day and by night
 };

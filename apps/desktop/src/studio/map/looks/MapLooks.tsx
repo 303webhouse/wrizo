@@ -13,7 +13,7 @@ import type { Seeing } from './seeing';
 import { keptSmall, smallPicture, SMALL_H, SMALL_W } from './thumbs';
 import './map-looks.css';
 
-/** the other themes' own looks, in the order of the theme picker. Flux's is not drawn yet, so it is not offered */
+/** the other themes' own looks, in the order of the theme picker; one whose drawing is not in the tree is not offered */
 const THEMES: readonly (readonly [ThemeId, LookName, string])[] = [['plateau', 'arbor', 'Arbor'], ['flux', 'flux', 'Flux'], ['machina', 'machina', 'Machina'], ['nomad', 'sand', 'Nomad']];
 
 /** `tries`: what the map shows while she points at it. `locked`: null if she may pick it, else what it says ('' for nothing) */
@@ -86,7 +86,7 @@ function Strip({ into, held, view, look, theme, map, onTry, onPick }: {
     return { key: name, pick: name, tries: name, shows: name, name: proper, locked };
   });
   const follows: Entry = { key: 'theme', pick: null, tries: 'theme', shows: drawable(themeLook(theme)) ? themeLook(theme) : 'machina', name: t('mapLookTheme'), locked: null };
-  const mine: Entry[] = drawable('ink') ? [{ key: 'ink', pick: 'ink', tries: 'ink', shows: 'ink', name: t('mapLookInk'), locked: null }] : [];
+  const mine: Entry[] = (['ink', 'chart'] as const).filter(drawable).map((name) => ({ key: name, pick: name, tries: name, shows: name, name: t(name === 'ink' ? 'mapLookInk' : 'mapLookChart'), locked: null }));
   const groups = built ? [[follows], mine, theirs].filter((g) => g.length) : [];
   // her pick, where the strip offers it; a pick of the theme she is in looks as following it does
   const current = [...mine, ...theirs].some((e) => e.key === look) ? look : 'theme';

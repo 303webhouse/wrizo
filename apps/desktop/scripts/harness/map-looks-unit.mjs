@@ -26,7 +26,7 @@ let fails = 0; let checks = 0;
 const ok = (cond, msg, detail = '') => { checks += 1; console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}${detail ? `  [${String(detail).slice(0, 600)}]` : ''}`); if (!cond) fails += 1; };
 const verdict = () => { console.log(fails === 0 ? `\nMAP-LOOKS-UNIT VERIFY: PASS (${checks} checks)` : `\nMAP-LOOKS-UNIT VERIFY: FAIL - ${fails}/${checks} failed`); };
 
-const DRAWING = ['map/looks/names.ts', 'map/looks/pen.ts', 'map/looks/ink.ts', 'map/looks/draws.ts'];
+const DRAWING = ['map/looks/names.ts', 'map/looks/pen.ts', 'map/looks/ink.ts', 'map/looks/chart.ts', 'map/looks/draws.ts'];
 const missing = DRAWING.filter((f) => !fs.existsSync(new URL(f, SRC)));
 if (missing.length) { ok(false, `L0 the files exist: missing ${missing.join(', ')}`); verdict(); process.exit(1); }
 const src = (name) => lf(fs.readFileSync(new URL(name, SRC), 'utf8'));
@@ -107,7 +107,7 @@ for (const name of NAMES) {
   const coast = (p, g) => { const r = read(g); return { shore: mean(r.shore.map((i) => lum(p, i))), beside: mean([...r.near, ...r.inshore].map((i) => lum(p, i))), n: r.shore.length }; };
   const pale = (p, g) => { const r = read(g); return { sea: mean(r.sea.map((i) => lum(p, i))), plain: mean(r.plain.map((i) => lum(p, i))), near: mean(r.near.map((i) => p[4 * i + 2] - p[4 * i])), land: mean(r.inshore.map((i) => p[4 * i + 2] - p[4 * i])) }; };
   const hills = (p, g) => { const r = read(g); return { hill: mean(r.hill.map((i) => lum(p, i))), plain: mean(r.plain.map((i) => lum(p, i))), n: Math.min(r.hill.length, r.plain.length) }; };
-  const each = (fn, pick) => { const bad = []; LANDS.forEach(({ shape, seed, g }, k) => views.forEach((view, v) => { const m = fn(pics[k][v], g); const why = pick(m); if (why) bad.push(`${shape} ${seed} ${view ?? '2d'}: ${why}`); })); return bad; };
+  const each = (fn, pick, only = () => true) => { const bad = []; LANDS.forEach(({ shape, seed, g }, k) => views.forEach((view, v) => { if (!only(view)) return; const m = fn(pics[k][v], g); const why = pick(m); if (why) bad.push(`${shape} ${seed} ${view ?? '2d'}: ${why}`); })); return bad; };
   const f = (v) => v.toFixed(0);
   const flat = () => { const p = new Uint8ClampedArray(W * H * 4).fill(236); return p; };
 
@@ -116,9 +116,18 @@ for (const name of NAMES) {
   ok(bad.length === 0, `L2 ${name}: a margin of bare paper round the sheet, and a line round the drawing`, bad.join('; '));
   ok(!(margin(flat()).line < margin(flat()).paper - 60), `M2 ${name}: a picture with no line round it is caught`);
   // ---- L3 ----
-  bad = each(pale, (m) => (m.sea < 200 || m.plain < 190 || !(m.near - m.land > 6) ? `sea ${f(m.sea)} plain ${f(m.plain)} blue at the shore ${f(m.near)} against ${f(m.land)}` : ''));
+  // (the chart's 3D takes the sea away and shows its floor, so its open sea is dark: it is read by L3c)
+  const floored = name === 'chart';
+  bad = each(pale, (m) => (m.sea < 200 || m.plain < 190 || !(m.near - m.land > 6) ? `sea ${f(m.sea)} plain ${f(m.plain)} blue at the shore ${f(m.near)} against ${f(m.land)}` : ''), (view) => !(floored && view));
   ok(bad.length === 0, `L3 ${name}: the open sea and the plains are pale, and the water tells itself from the land at the shore`, bad.join('; '));
   { const m = pale(flat(), LANDS[0].g); ok(!(m.near - m.land > 6), `M3 ${name}: a picture with no water is caught`); }
+  if (floored) {
+    const floor = (p, g) => { const r = read(g); return { deep: mean(r.sea.map((i) => lum(p, i))), shallow: mean(r.near.map((i) => lum(p, i))), blue: mean(r.sea.map((i) => p[4 * i + 2] - p[4 * i])), plain: mean(r.plain.map((i) => lum(p, i))) }; };
+    bad = each(floor, (m) => (!(m.deep < m.shallow - 40 && m.blue > 30 && m.plain > 190) ? `deep ${f(m.deep)} shallow ${f(m.shallow)} blue ${f(m.blue)} plain ${f(m.plain)}` : ''), (view) => !!view);
+    ok(bad.length === 0, `L3c ${name}: in 3D the sea's floor goes down, blue and darker going out, under a pale land`, bad.join('; '));
+    const m = floor(flat(), LANDS[0].g);
+    ok(!(m.deep < m.shallow - 40 && m.blue > 30), `M3c ${name}: a picture with no floor is caught`);
+  }
   // ---- L4 ----
   bad = each(coast, (m) => (m.n < 100 || !(m.shore < m.beside - 45) ? `shore ${f(m.shore)} beside ${f(m.beside)} (${m.n})` : ''));
   ok(bad.length === 0, `L4 ${name}: the coast is inked`, bad.join('; '));

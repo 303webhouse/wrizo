@@ -29,7 +29,7 @@ const here = (() => { const m = { exports: {} }; new Function('require', 'module
 const LAND = here.hold(here.roll('coast', 9));
 const has = (file) => fs.existsSync(new URL(`map/looks/${file}.ts`, SRC));
 // what the strip should offer on this tree, in order, for each theme: her own theme's look is never offered again
-const offered = (theme) => ['theme', 'ink', ...(theme !== 'plateau' && has('arbor') ? ['arbor'] : []), ...(theme !== 'flux' && has('flux') ? ['flux'] : []), ...(theme !== 'machina' ? ['machina'] : []), ...(theme !== 'nomad' && has('sand') ? ['sand'] : [])];
+const offered = (theme) => ['theme', 'ink', ...(has('chart') ? ['chart'] : []), ...(theme !== 'plateau' && has('arbor') ? ['arbor'] : []), ...(theme !== 'flux' && has('flux') ? ['flux'] : []), ...(theme !== 'machina' ? ['machina'] : []), ...(theme !== 'nomad' && has('sand') ? ['sand'] : [])];
 
 await withHarness(async (app) => {
   const q = (s) => app.evalJs(s);

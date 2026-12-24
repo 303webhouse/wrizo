@@ -2957,4 +2957,5 @@ mapView3d=3D
 mapLook=Look
 mapLookTheme=Follows the Theme
 mapLookInk=Ink and Wash
+mapLookChart=Sea Chart
 mapLookLocked={n} more words to open {theme}
