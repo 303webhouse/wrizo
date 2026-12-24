@@ -9,6 +9,7 @@
 //   L7  a Section ticked out takes its count with it, and with neither there is no line
 //   L8  in every room (Machina, Arbor and Nomad by night and by day, Flux) the line stands, and its green words read at 4.5 to 1 against the window
 //   L9  the file's own page shows the file's beginning when its first Section builds itself: the title, "Characters" and the people in it
+//   L10 a Glossary's words are counted as words, "2 Words", and that press goes to the Glossary (Fable, Dec 24, 12:43 pm)
 //   L0  every page and control was reached
 // Run: node scripts/harness/export-win-world-dec24.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
@@ -19,7 +20,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L0'];
+const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L10', 'L0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -32,6 +33,10 @@ const inIt = (line, v) => ({ who: { in: true, at: AT }, held: { line: { mine: li
 const CAST = { kind: 'characters', board: { id: 'ppl', at: AT }, cards: { maren: { show: { line: { on: true, at: AT } }, held: { line: { mine: 'Harbourmaster of Varn.', at: AT } } } } };
 const TIMES = { kind: 'timeline', board: { id: 'times', at: AT }, cards: { flood: inIt('The flood', 0), hook: inIt('The hook is moved', 1) } };
 const LINE = 'From Your World: 3 People, 2 Events. 1 Card Has Changed.';
+// her Words, two of them said in the chapters, and the Glossary that lists them
+const word = (id, i) => ({ id: `w-${id}`, kind: 'text', x: 40, y: 40 + i * 120, w: 240, h: 100, z: i + 1, cardKind: 'word', text: id });
+const WORDS = [word('bell', 0), word('hook', 1), word('scrip', 2)];
+const GLOSSARY = { kind: 'glossary', board: { id: 'words', at: AT } };
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -68,7 +73,7 @@ await withHarness(async (app) => {
   await ev("location.hash = '#/'; null"); await sleep(400);
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
   await fresh();
-  await ev(`(() => { const W = window; const p = W.wrizoCreateProject('Draft One'); const pid = p.id ?? p;
+  const pid = await ev(`(() => { const W = window; const p = W.wrizoCreateProject('Draft One'); const pid = p.id ?? p;
     const mk = (row, i) => W.wrizoCreateJournalPage({ createdAt: '2026-04-01T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: pid, ...row });
     mk({ id: 'cast', text: '', orderIndex: 0, pageType: 'manuscript' }, 0);
     mk({ id: 'ch-1', text: 'The water was in the kitchen. Maren found the tide book. "Move the hook," said Jory.', orderIndex: 1, pageType: 'manuscript' }, 1);
@@ -78,7 +83,7 @@ await withHarness(async (app) => {
     mk({ id: 'times', pageType: 'board', text: 'Timeline', boxes: ${J(EVENTS)} }, 5);
     W.wrizoPatchEntry('cast', { orderIndex: 0, pageSettings: { name: 'Characters', builds: ${J(CAST)} } });
     W.wrizoPatchEntry('ch-1', { orderIndex: 1, pageSettings: { name: 'The Ninth Berth' } }); W.wrizoPatchEntry('ch-2', { orderIndex: 2, pageSettings: { name: 'The Count' } });
-    W.wrizoPatchEntry('tl', { orderIndex: 3, pageSettings: { name: 'Timeline', builds: ${J(TIMES)} } }); W.wrizoFlushNow(); return true; })()`);
+    W.wrizoPatchEntry('tl', { orderIndex: 3, pageSettings: { name: 'Timeline', builds: ${J(TIMES)} } }); W.wrizoFlushNow(); return pid; })()`);
   await ev("window.wrizoTheme.set('machina'); null");
   await fresh();
   await ev("window.machina2Clock?.('23:00'); null");
@@ -142,6 +147,21 @@ await withHarness(async (app) => {
     await frame(`export-world-window-${theme}-${tone}-2560`);
   }
   ok('L8 in every room the line stands, and its green words read at 4.5 to 1', rooms.every((r) => r.line === LINE && r.ratio >= 4.5 && r.room.startsWith(r.theme) && (r.theme !== 'plateau' || r.by === (r.room.endsWith('light') ? 'day' : 'night'))), rooms);
+  // the Words Board and its Glossary join the Doc
+  await ev("localStorage.removeItem('wrizo-theme-preview'); localStorage.removeItem('wrizo-theme-prefs'); location.hash = '#/'; null"); await sleep(400);
+  await ev("window.wrizoTheme.set('machina'); null");
+  await ev(`(() => { const W = window; const pid = ${J(pid)};
+    W.wrizoCreateJournalPage({ id: 'words', createdAt: '2026-04-01T00:00:06.000Z', origin: 'project', source: 'page', projectId: pid, pageType: 'board', text: 'Words', boxes: ${J(WORDS)} });
+    W.wrizoCreateJournalPage({ id: 'gl', createdAt: '2026-04-01T00:00:07.000Z', origin: 'project', source: 'page', projectId: pid, pageType: 'manuscript', text: '', orderIndex: 4 });
+    W.wrizoPatchEntry('gl', { orderIndex: 4, pageSettings: { name: 'Glossary', builds: ${J(GLOSSARY)} } }); W.wrizoFlushNow(); return true; })()`);
+  await fresh();
+  await ev("window.machina2Clock?.('23:00'); null");
+  await goto('ch-1');
+  await open();
+  const withWords = await line();
+  await frame('export-world-window-words-machina-2560');
+  const e = withWords && withWords.includes('Words') ? await goes('words', 'gl') : null;
+  ok('L10 a Glossary\'s words are counted as words, and "2 Words" goes to the Glossary', withWords === 'From Your World: 3 People, 2 Words, 2 Events. 1 Card Has Changed.' && !!e && e.window === false && e.open === true && e.title === 'Glossary', [withWords, e]);
   ok('L0 every page and control was reached', unreached.length === 0, unreached);
 });
 

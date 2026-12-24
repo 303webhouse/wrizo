@@ -6,6 +6,7 @@
 //   W4  nothing is counted from a Section she took over (Edit It Yourself), one with words of hers, or one ticked out
 //   W5  each count says which Section it goes to
 //   W6  nothing from her world: no line at all
+//   W7  a Glossary's words are counted as words, never as places, each once; a changed Word's Card is a changed Card (Fable, Dec 24, 12:43 pm)
 // Run: node scripts/harness/export-win-world-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +17,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'];
+const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7'];
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 
@@ -43,6 +44,7 @@ function load(file) {
 const lib = (...f) => load(path.join(SRC, ...f));
 
 const person = (id, name, line = '') => ({ id, kind: 'text', x: 0, y: 0, w: 200, h: 100, z: 1, cardKind: 'person', text: line ? `${name}\n${line}` : name });
+const word = (id, means) => ({ id, kind: 'text', x: 0, y: 0, w: 200, h: 100, z: 1, cardKind: 'word', text: id, fields: { means } });
 const card = (id, i, text) => ({ id, kind: 'text', x: 40 + i * 260, y: 40, w: 240, h: 100, z: i + 1, cardKind: 'event', text });
 const at = (n) => `2026-12-24T0${n}:00:00.000Z`;
 const page = (id, orderIndex, text, pageSettings, more) => store.set(id, { id, projectId: 'doc', text, orderIndex, createdAt: `2026-04-0${orderIndex + 1}`, ...(pageSettings ? { pageSettings } : {}), ...more });
@@ -93,7 +95,21 @@ try {
   ok('W5 each count says which Section it goes to; "changed" goes to the first that holds a changed Card', !!where && J(where.at) === J({ people: 'cast', events: 'tl', changed: 'tl' }) && where.changed === 1, where);
   store.clear(); page('one', 0, 'Maren slept.'); page('cast', 1, '', { name: 'Characters', builds: { kind: 'characters', board: { id: 'ppl', at: at(0) } } });
   ok('W6 nothing from her world: no line at all', X.fromWorld(['one']) === null && X.fromWorld(['one', 'cast']) === null, [X.fromWorld(['one']), X.fromWorld(['one', 'cast'])]);
-} catch (e) { for (let i = checks.length; i < 6; i += 1) ok(`${NAMES[i]} the reading loads and runs`, false, String(e.stack || e.message).split('\n').slice(0, 3).join(' | ')); }
+  // a Glossary: the words this Page says, one of them since given another meaning; 'scrip' is on the Board and said nowhere
+  const let1 = (v) => ({ show: { means: { on: true, at: at(1) } }, held: { means: { mine: v, at: at(1) } } });
+  const gl = (means) => {
+    store.clear();
+    board('words', [word('neap', means), word('berth', 'A place to tie up.'), word('scrip', 'Paper money.')]);
+    page('one', 0, 'The ninth berth had taken water in the neap.');
+    page('gl', 1, '', { name: 'Glossary', builds: { kind: 'glossary', board: { id: 'words', at: at(0) }, cards: { neap: let1('The lowest tide.') } } });
+  };
+  gl('The lowest tide.');
+  const g = X.fromWorld(['one', 'gl']);
+  gl('The weakest tide.');
+  const h = X.fromWorld(['one', 'gl']);
+  const counts = (x) => x && [x.people, x.places, x.words, x.events, x.changed, x.map];
+  ok('W7 a Glossary counts its words as words, never as places; a changed Word\'s Card is a changed Card', J(counts(g)) === J([0, 0, 2, 0, 0, 0]) && J(counts(h)) === J([0, 0, 2, 0, 1, 0]) && g.at.words === 'gl' && g.at.places === undefined && h.at.changed === 'gl', [g, h]);
+} catch (e) { for (let i = checks.length; i < 7; i += 1) ok(`${NAMES[i]} the reading loads and runs`, false, String(e.stack || e.message).split('\n').slice(0, 3).join(' | ')); }
 const n = checks.filter(Boolean).length;
 console.log(n === checks.length && checks.length === NAMES.length ? `\nEXPORT-WIN-WORLD-UNIT VERIFY: PASS (${n} checks)` : `\nEXPORT-WIN-WORLD-UNIT VERIFY: FAIL - ${NAMES.length - n}/${NAMES.length} failed`);
 process.exit(n === checks.length && checks.length === NAMES.length ? 0 : 1);
