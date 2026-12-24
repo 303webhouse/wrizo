@@ -5,6 +5,9 @@
 //   T3  each edits a different line with no network (A also makes a new Page); B comes back first: the server holds B's line
 //   T4  A comes back: it holds both lines (the sync base, now in the database, made the three-way merge), and so does the server; A's new Page reaches the server
 //   T5  B again: both lines, and A's new Page
+//   T6  two windows of A with no network, each edits a Page, the browser is killed: at the next start both go
+// Every edit comes eight seconds after its visit opens and the kill ten seconds after it (Fable, Dec 24, 10:15): Chrome puts the small store on the disk five seconds after its first change and then about once a
+// minute, so what is written here is in the database and NOT in the small store when the browser dies.
 //   gh workflow run harness.yml --ref ci/actions-harness -f ref=<full sha> -f files=fix-storage-two-devices-pg-ci.mjs -f leg=default -f shards=1
 import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -62,6 +65,7 @@ async function visit(device, label, body) {
     await withHarness(async (app) => {
       const js = (e) => app.evalJs(e);
       await app.goto('/');
+      const marks = () => js("new Promise((ok) => { const o = indexedDB.open('wrizo-store-v1'); o.onsuccess = () => { const db = o.result; if (![...db.objectStoreNames].includes('marks')) { db.close(); ok('no marks store'); return; } const r = db.transaction('marks').objectStore('marks').getAllKeys(); r.onsuccess = () => { db.close(); ok(r.result.join()); }; }; o.onerror = () => ok('none'); })").catch(() => '?');
       const look = async (when) => say(`  ${label} ${device} ${when}: ` + await js("(() => JSON.stringify({ rows: (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).filter((e) => e.id.startsWith('two')).map((e) => [e.id, (e.text || '').split('\\n').join(' / ')]), dirty: localStorage.getItem('writer-studio-dirty-v1'), owner: localStorage.getItem('wz.owner'), aside: (localStorage.getItem('wrizo-set-aside-v1') || '').length, out: localStorage.getItem('wrizo-signed-out-here') }))()").catch((x) => String(x && x.message).slice(0, 120)));
       if (seen[device]) { await sleep(1500); await look('at the door'); }
       if (!seen[device]) await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold', '50'); null");
@@ -72,8 +76,8 @@ async function visit(device, label, body) {
       await sleep(2000);
       await look('signed in');
       await body(app, js);
-      await look('leaving');
-      await sleep(7000);
+      await look('leaving'); say(`  ${label} ${device} marks in the database, leaving: ${await marks()}`);
+      await sleep(9000);
     }, { targetUrl: ORIGIN, profile: device, keepProfile: seen[device], leaveProfile: true });
   } catch (e) { say('HARNESS ERROR ' + ((e && e.stack) || e)); ok(label + ' ran to its end', false, String((e && e.message) || e).slice(0, 300)); }
   seen[device] = true;
@@ -86,6 +90,7 @@ const FIRST = 'the first line\nthe second line\nthe third line';
 const rawKeys = (js) => js("Object.keys(localStorage).filter((k) => /^writer-studio-(journal-entries|projects|drafts|sessions|drawers|story-plans)$/.test(k))");
 
 await visit('a', 'T1', async (app, js) => {
+  await sleep(8000);
   await js(`window.wrizoCreateJournalPage({ id: 'two-page', text: ${J(FIRST)}, origin: 'loose', source: 'page' }); window.wrizoFlushNow(); null`);
   const x = await serverWaits('two-page', ['the third line']);
   ok('T1 device A writes a Page: the server holds it, and A keeps no collection in the small store', x === FIRST && (await rawKeys(js)).length === 0, J([x, await rawKeys(js)]));
@@ -93,11 +98,13 @@ await visit('a', 'T1', async (app, js) => {
 await visit('b', 'T2', async (app, js) => {
   const x = await waitsOn(js, 'two-page', ['the third line']);
   ok('T2 device B signs in and has it', x === FIRST, x);
+  await sleep(8000);
   await offline(app, true);
   await edit(js, 'two-page', 'the third line', 'the third line, from B');
   await sleep(1000);
 });
 await visit('a', 'T3-a', async (app, js) => {
+  await sleep(8000);
   await offline(app, true);
   await edit(js, 'two-page', 'the first line', 'the first line, from A');
   await js("window.wrizoCreateJournalPage({ id: 'two-new', text: 'a Page made on A with no network', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); null");
@@ -117,8 +124,24 @@ await visit('b', 'T5', async (app, js) => {
   const here = await waitsOn(js, 'two-page', both), made = await waitsOn(js, 'two-new', ['made on A']);
   ok('T5 B again: both lines, and A\'s new Page', both.every((h) => (here || '').includes(h)) && !!made, J([here, made]));
 });
+let held = false;
+await visit('a', 'T6-a', async (app, js) => {
+  await js("(() => { const f = document.createElement('iframe'); f.id = 'second'; f.style.cssText = 'position:fixed;right:0;bottom:0;width:700px;height:500px'; f.src = '/'; document.body.appendChild(f); return null; })()");
+  await app.waitFor("typeof document.getElementById('second')?.contentWindow?.wrizoPatchEntry === 'function'", { label: 'the second window', timeout: 30000 });
+  await sleep(8000);
+  await offline(app, true);
+  await edit(js, 'two-page', 'the second line', 'the second line, window one');
+  await sleep(500);
+  await js("(() => { const w = document.getElementById('second').contentWindow; w.wrizoPatchEntry('two-new', { text: 'a Page made on A with no network, window two' }); w.wrizoFlushNow(); return null; })()");
+  await sleep(1000);
+  held = !(await serverText('two-page')).includes('window one') && !(await serverText('two-new')).includes('window two');
+});
+await visit('a', 'T6', async () => {
+  const page = await serverWaits('two-page', ['window one']), made = await serverWaits('two-new', ['window two']);
+  ok('T6 two windows, no network, one edit each: at the next start both go', held && (page || '').includes('window one') && (made || '').includes('window two'), J([held, page, made]));
+});
 server.kill('SIGKILL');
 await db.end();
 const passed = checks.filter(Boolean).length;
-say(passed === checks.length && checks.length === 5 ? `\n${NAME}: PASS (${checks.length} checks)` : `\n${NAME}: FAIL - ${checks.length - passed}/${checks.length} failed (of 5)`);
-process.exit(passed === checks.length && checks.length === 5 ? 0 : 1);
+say(passed === checks.length && checks.length === 6 ? `\n${NAME}: PASS (${checks.length} checks)` : `\n${NAME}: FAIL - ${checks.length - passed}/${checks.length} failed (of 6)`);
+process.exit(passed === checks.length && checks.length === 6 ? 0 : 1);
