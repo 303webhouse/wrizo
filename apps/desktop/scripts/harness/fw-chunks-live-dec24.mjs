@@ -2,7 +2,7 @@
 //   F1  a short Page has no chunk
 //   F2  a long one is chunked, and what she reads and copies is her words letter for letter
 //   F3  typing goes on at the end: letters, a Space, Enter; the words saved are what she typed
-//   F4  Backspace strikes across a chunk's edge, and the saved words say so
+//   F4  a strike writes the long Page again, chunked, and the saved words are right (a strike across an edge is the unit file's U4: her strikes never reach back a chunk)
 //   F5  her caret's line is kept in view as she types (the Typewriter's own hold)
 //   F6  lines she adds become a chunk at her pause, never in a key, and her words do not change by one letter
 //   F7  Flux's Wire In still draws the lines above her caret on a long Page
@@ -59,14 +59,12 @@ await withHarness(async (app) => {
     const text = await saved(id);
     return [text === `${long(90)} And she went on\nto the next line.` && (await ev(CHUNKS)) >= 2, { end: text.slice(-60) }];
   });
-  await run('F4 Backspace strikes across a chunk\'s edge', async () => {
+  await run('F4 a strike writes the long Page again, chunked, with her words right', async () => {
     const id = await open(long(90));
-    const edge = await ev("(() => { const c = document.querySelectorAll('.forward-only-editor > .fo-chunk'); return c.length; })()");
-    await ev("localStorage.setItem('wrizo-forward-lock', 'off'); null");
-    for (let i = 0; i < 40; i += 1) await key('Backspace', 'Backspace', 8);
+    for (let i = 0; i < 3; i += 1) await key('Backspace', 'Backspace', 8);
     await sleep(2600);
-    const text = await saved(id), live = await ev(LIVE);
-    return [edge >= 2 && text.length < long(90).length && live.trimEnd() === text.trimEnd() && long(90).startsWith(text.trimEnd().slice(0, text.trimEnd().length - 1)), { edge, cut: long(90).length - text.length, end: text.slice(-40) }];
+    const text = await saved(id), live = await ev(LIVE), struck = await ev("document.querySelectorAll('.forward-only-editor .fo-struck').length"), c = await ev(CHUNKS);
+    return [c >= 2 && struck > 0 && text.length < long(90).length && live.trimEnd() === text.trimEnd() && long(90).startsWith(text.trimEnd()), { c, struck, cut: long(90).length - text.length, end: text.slice(-40) }];
   });
   await run('F5 her caret\'s line is kept in view', async () => {
     await open(long(90));
