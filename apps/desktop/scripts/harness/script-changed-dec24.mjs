@@ -25,7 +25,7 @@ const WORDS = 'The Pages Changed Since You Last Opened This.';
 const sheet = (id, x, group) => ({ id, kind: 'ink', sheet: 'page', x, y: 0.05, w: 0.2, h: 0.3, z: 2, strokes: [], ...(group ? { groupId: group } : {}) });
 const card = (id, x, group, text, from) => ({ id, kind: 'text', x, y: 0.37, w: 0.2, h: 0.08, z: 3, groupId: group, text, ...(from ? { sourceEntryId: from, portedAt: AT } : {}), updatedAt: AT });
 const BOARD = [sheet('s-prose', 0.04, 'g1'), card('c-prose', 0.04, 'g1', 'Low Water', 'sc-p1'), sheet('s-script', 0.28, 'g2'), card('c-script', 0.28, 'g2', 'INT. HARBOR - NIGHT', 'sc-p2'), sheet('s-own', 0.52, 'g3'), card('c-own', 0.52, 'g3', 'A card of her own')];
-const SCRIPT = { version: 1, scenes: [{ id: 'h1', t: 'scene', text: 'INT. HARBOR - NIGHT' }, { id: 'a1', t: 'action', text: 'Maren counts the hulls.' }] };
+const SCRIPT = { v: 1, scenes: [{ id: 'h1', heading: { id: 'h1', t: 'scene', text: 'INT. HARBOR - NIGHT' }, body: [{ id: 'a1', t: 'action', text: 'Maren counts the hulls.' }] }] };
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
