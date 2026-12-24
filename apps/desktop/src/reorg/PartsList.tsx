@@ -16,6 +16,7 @@ import { askStory } from './story/storyStore';
 import { StoryMark } from './story/StoryViews';
 import { MoveMark, TrashMark } from './menuMarks';
 import { WhatShows } from './WhatShows';
+import { SHOW_SECTIONS } from './worldDoor';
 import { requestDelete } from '../store/deleteGate';
 import { noteOpen, setTrashNote, useTrashNote, whenOpen } from './trashNote';
 import { useNavigate } from 'react-router-dom';
@@ -536,6 +537,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const hcap = here <= 1 ? 0 : Math.min(MAX_PART_LEVEL, parts[here - 2].level + 1);
   // WHAT SHOWS (./WhatShows.tsx): on a Section from her world the tab is that Section's own tools, until she goes back to the list
   const [listFor, setListFor] = useState<string | null>(null);
+  useEffect(() => { const show = () => setListFor(null); window.addEventListener(SHOW_SECTIONS, show); return () => window.removeEventListener(SHOW_SECTIONS, show); }, []);   // sent to this Section's tools (reorg/worldDoor.ts): the list it was shut to opens again
   const hereRow = parts.find((p) => p.id === latest.id);
   if (menus && docId && hereRow && listFor !== latest.id && buildsWorld(latest)) {
     const [s, e] = run(hereRow.n - 1);

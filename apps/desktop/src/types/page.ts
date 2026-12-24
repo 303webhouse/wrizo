@@ -110,7 +110,7 @@ export interface PageSettings {
   own?: Record<string, string>;
   ownGone?: Record<string, string>;
   // THE EXPORT WINDOW'S MEMORY ON A LOOSE PAGE (Nick, Dec 21; reorg/exportMemory.ts; a made Doc keeps the same two in docSettings.export): her last way out and a file name she typed. Absent until she chooses. Never dress.
-  export?: { last?: string; name?: string };
+  export?: { last?: string; name?: string; comments?: true };
   // A SECTION FROM HER WORLD (TRUST, Dec 24; store/worldSections.ts, joined across devices by store/carryBuilds.ts): which Board it reads and her presses, never the words it shows. Nick's yes of Dec 23,
   // 4:08 pm. Absent on every other Page. A fact about THIS Section, never dress: store/pageDefaults.ts strips it from the per-user default.
   builds?: { kind: 'characters' | 'timeline' | 'map'; board: { id: string; at: string }; order?: { by: 'first' | 'az'; at: string }; cards?: Record<string, { who?: { in: boolean; at: string }; show?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName', { on: boolean; at: string }>>; held?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName', { mine: string; was?: string; at: string }>> } | undefined>; own?: { v: boolean; at: string } };
