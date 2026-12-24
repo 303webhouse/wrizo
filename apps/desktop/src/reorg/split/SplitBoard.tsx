@@ -26,8 +26,8 @@ import { CardLines, cardLook } from '../../nomad/cardShapes';
 import { shapeWidthPx } from '../../components/board/shapeFit';
 import { landRecord } from '../../store/boardLand';
 
+const MapLooks = lazy(() => import('../../studio/map/looks/MapLooks'));   // a map's 2D, 3D and Look (MAPS)
 const MapLand = lazy(() => import('../../studio/map/MapLand'));   // loaded only where a Board keeps a land
-const MapLooks = lazy(() => import('../../studio/map/looks/MapLooks'));   // and its 2D, 3D and Look (MAPS)
 
 // A BOARD IN THE SPLIT (reorg plan v2.1 §3b, ARBOR item 2; stage menus B2, Nick: "A Board in the split keeps its views, pans and zooms"; Fable, Nov 20
 // 11:45 pm: 2a look-only, 2b editing straight after on THIS surface; Nov 21 12:10 am, 2b's approach accepted). The cards are drawn here by the Board's own

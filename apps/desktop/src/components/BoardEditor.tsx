@@ -1070,7 +1070,6 @@ export function BoardEditor({ id }: { id: string }) {
   const asideRef = useRef<{ id: string; at: ReturnType<typeof cardAside> }>({ id: '', at: null });
   const [rewrites, setRewrites] = useState(0);
   const [tryLand, setTryLand] = useState<string | null>(null);   // a land she is trying on: shown, never saved
-  const [tryLook, setTryLook] = useState<string | null>(null);   // and a look she points at in the strip: the same (MAPS)
   const mapLand = useMapLand({ boxes, boxesRef, setBoxes, kept: (back) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: back }; setCanUndo(true); } });
   const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); } });
 
@@ -1427,7 +1426,7 @@ export function BoardEditor({ id }: { id: string }) {
             if (box) openCard(box);
           }}
         >
-          {(tryLand ?? mapLand.held) !== '' && <Suspense fallback={null}><MapLand held={tryLand ?? mapLand.held} width={pageWidthPx} view={mapLand.view} look={tryLook ?? mapLand.look} trying={tryLook !== null} /></Suspense>}
+          {(tryLand ?? mapLand.held) !== '' && <Suspense fallback={null}><MapLand held={tryLand ?? mapLand.held} width={pageWidthPx} view={mapLand.view} look={mapLand.tried ?? mapLand.look} trying={mapLand.tried !== null} /></Suspense>}
           {/* AB4 S3 / FX4 S6 — the threads layer: hairlines between cards,
               quiet at rest; a selected hairline goes brass, matching the
               selection treatment every other board element already
@@ -1718,7 +1717,7 @@ export function BoardEditor({ id }: { id: string }) {
         }} /></Suspense>}
       {/* MAPS: 2D, 3D and Look on the Board's own screen, beside its zoom and ruler (the room's head has them in the World room) */}
       {mapLand.held !== '' && tryLand === null && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><MapLooks key={id} held={mapLand.held} view={mapLand.view} look={mapLand.look} className="wz-map-looks--foot" style={{ left: 176, zIndex: sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3 }}
-        mapOf={() => wrapRef.current?.parentElement ?? null} onSee={(choice) => { void mapLand.see(choice); }} onTry={setTryLook} /></Suspense>}
+        mapOf={() => wrapRef.current?.parentElement ?? null} onSee={(choice) => { void mapLand.see(choice); }} onTry={mapLand.tryLook} /></Suspense>}
       {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
       {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>

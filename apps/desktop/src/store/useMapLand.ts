@@ -1,4 +1,4 @@
-import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { useEffect, useState, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { liveBoxes } from './boxTombstones';
 import { landRecord } from './boardLand';
 import { generateId } from './persistence';
@@ -40,5 +40,6 @@ export function useMapLand({ boxes, boxesRef, setBoxes, kept }: {
     };
     return () => { delete door.wrizoKeepLand; };
   });
-  return { held: record?.held ?? '', view: record?.view, look: record?.look, keep, see };
+  const [tried, tryLook] = useState<string | null>(null);   // a look she points at in the strip: shown, never saved (MAPS)
+  return { held: record?.held ?? '', view: record?.view, look: record?.look, keep, see, tried, tryLook };
 }
