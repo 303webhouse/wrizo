@@ -96,7 +96,7 @@ await withHarness(async (app) => {
   const chart = await tiles('[data-people-chart] [data-chart-card="ilse"]');
   await shot('keep-chart-2560');
   ok('C4: the family chart draws her head and shoulders in its small square', chart.length > 0 && chart.every((c) => c.kept === 'head' && c.paths > 1 && c.size[0] === c.size[1] && c.size[0] >= 20), J(chart));
-  await press('.show-as-btn[data-view="grid"], .show-as-btn[data-view="board"], .show-as-btn[data-view="canvas"]', 900);
+  await press('.show-as-btn[data-view="open"]', 900);   // back to her Board: the chart is remembered
 
   // C3: the World room
   await q(`location.hash = '#/world/${drawer}'`);
