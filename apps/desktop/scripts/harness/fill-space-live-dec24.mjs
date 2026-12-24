@@ -112,7 +112,7 @@ await withHarness(async (app) => {
     return [fill === null && breaks >= 1, { fill, breaks }];
   });
   await run('L6 less than three lines of room: no line and no press', async () => {
-    await open(page(P - 2, 12, 12));
+    await open(page(P - 1, 12, 12));   // (P - 2 left four lines of room, not two: Fable, Dec 24)
     const fill = await ev(FILL), breaks = await ev(`${BREAKS}.breaks.length`);
     return [fill === null && breaks >= 1, { fill, breaks }];
   });

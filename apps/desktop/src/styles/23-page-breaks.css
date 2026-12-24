@@ -92,6 +92,7 @@
 :is(.wz-seam-fill, .wz-pub-fill) [data-fill-press]{ display:inline-block; padding:3px 12px; background:rgba(46, 125, 79, .18); box-shadow:inset 0 -2px 0 var(--accent-green, #2E7D4F); cursor:pointer; }
 :is(.wz-seam-fill, .wz-pub-fill) [data-fill-press]:is(:hover, :focus-visible){ background:rgba(46, 125, 79, .32); outline:none; }
 .wz-fill-done{ display:flex; align-items:center; gap:14px; }
+.wz-fill-done[data-shown="true"]{ pointer-events:auto; }   /* the app's notice lets presses through to the page; this one has an Undo to be pressed (Fable, Dec 24) */
 .wz-fill-done button{ padding:4px 12px; background:var(--ink-border); border:0; color:var(--text-hi); font-family:var(--font-ui); font-size:13px; cursor:pointer; }
 .reorg-pub figure.wz-fig tr.wz-pub-heads td{ font-weight:700; border-top:1px solid; border-bottom:1px solid; }
 .reorg-pub figure.wz-fig tr.wz-pub-heads td::before{ content:attr(data-a); }
