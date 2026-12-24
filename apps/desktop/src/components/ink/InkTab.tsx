@@ -71,7 +71,7 @@ const shown = (n: number) => Math.round(n * 100 + 0.001) / 100;   // the pencil'
 const asCode = (v: string) => '#' + v.trim().replace(/#/g, '').slice(0, 6);
 // VISUAL 2.7 - the three papers and the two kinds of file; which paper, and whether Export is open, last the sitting and are never saved
 const PAPERS: readonly { id: ExportPaper; term: DeskTermId }[] = [{ id: 'shown', term: 'inkExportShown' }, { id: 'white', term: 'inkExportWhite' }, { id: 'clear', term: 'inkExportClear' }];
-const KINDS: readonly { id: ExportKind; term: DeskTermId }[] = [{ id: 'png', term: 'inkExportPng' }, { id: 'pdf', term: 'inkExportPdf' }];
+const KINDS: readonly { id: ExportKind; term: DeskTermId }[] = [{ id: 'png', term: 'inkExportPng' }, { id: 'pdf', term: 'inkExportPdf' }, { id: 'svg', term: 'inkExportSvg' }];
 const send = (paper: ExportPaper, kind: ExportKind) => {
   const drawing = inkDrawing();
   if (drawing) void import('./inkExportRun').then((m) => m.exportDrawing(drawing, paper, kind)).catch(() => {});

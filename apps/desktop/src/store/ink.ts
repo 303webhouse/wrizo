@@ -272,7 +272,7 @@ const NIB_WIDTHS: Record<StrokeTip, Record<StrokeNib, number>> = {
 // How each tip lays its ink down. Alpha and composite only — the COLOUR is
 // always the stroke's own ink, never the tip's, so a pencil in oxblood is
 // oxblood, lighter. Nothing outside this file knows any of these numbers.
-const TIP_ALPHA: Record<StrokeTip, number> = {
+export const TIP_ALPHA: Record<StrokeTip, number> = {
   pen: 1,
   // Graphite sits lighter on paper than ink does. This is also what makes
   // pencil and pen distinguishable at a glance (and samplable in the harness)

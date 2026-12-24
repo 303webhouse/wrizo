@@ -231,6 +231,7 @@ export const CANONICAL_CHROME = {
   inkExportClear: 'No background',
   inkExportPng: 'PNG',
   inkExportPdf: 'PDF',
+  inkExportSvg: 'SVG',
   drawerPage: 'Pages', // ITEM word-diet, pages-rename bucket (a)
   // describePageHome's words, in the lexicon; pageHomeProject interpolates the place name [deskLexicon §30]
   pageHomeLoose: 'Unfiled',
