@@ -8,14 +8,16 @@ import { newSheet } from './inkSheet';
 import { shapeStroke } from './inkShape';
 import type { Box, SheetShape, Stroke, StrokeShapeKind } from '../types';
 
-export type VisualPreset = 'thumbnail' | 'comic' | 'storyboard' | 'map' | MorePreset;
+export type VisualPreset = 'thumbnail' | 'comic' | 'storyboard' | 'map' | MorePreset | FigurePreset;
 /** the four more (Fable, Dec 24, next wave two 1c): each an ordinary Board of Sheets and Cards, no new shape of Sheet */
 export type MorePreset = 'character' | 'beats' | 'dummy' | 'spread';
+/** the four of wave three (Fable, Dec 24, 2:30 pm): frames or faint shapes drawn on the Sheets themselves, and a wall of Cards */
+export type FigurePreset = 'ekonte' | 'chart' | 'graphic' | 'loop';
 
 /** The answers a preset's deal question may give; none = it asks nothing. */
-export const VISUAL_ANSWERS: Record<VisualPreset, readonly string[]> = { thumbnail: ['8', '16', '24'], comic: ['4', '8', '12'], storyboard: [], map: [], character: [], beats: [], dummy: [], spread: [] };
+export const VISUAL_ANSWERS: Record<VisualPreset, readonly string[]> = { thumbnail: ['8', '16', '24'], comic: ['4', '8', '12'], storyboard: [], map: [], character: [], beats: [], dummy: [], spread: [], ekonte: [], chart: [], graphic: [], loop: [] };
 
-const SHEETS: Record<Exclude<VisualPreset, 'map' | MorePreset>, { shape: SheetShape; across: number; count: number; prompted: boolean }> = {
+const SHEETS: Record<Exclude<VisualPreset, 'map' | MorePreset | FigurePreset>, { shape: SheetShape; across: number; count: number; prompted: boolean }> = {
   thumbnail: { shape: 'page', across: 8, count: 8, prompted: true },
   comic: { shape: 'page', across: 4, count: 4, prompted: false },
   storyboard: { shape: 'frame', across: 4, count: 12, prompted: true },
@@ -29,6 +31,11 @@ const NOTES_GAP = 0.01;
 const NOTES_H = 0.09;
 const ROW_GAP = 0.03;
 const MAP_SHEET_W = 1000;   // the width, in px, an arrow's head is measured against
+const LANE_H = 0.05;        // a lane's heading Card
+const FAINT = 0.3;          // a shape to draw over, seen through
+// Chart Sketch's line and dots, in a frame's own units (x across 0 to 1, y down in the same unit; a frame is 0.5625 tall)
+const TREND: readonly (readonly [number, number])[] = [[0.14, 0.43], [0.34, 0.31], [0.52, 0.35], [0.7, 0.19], [0.88, 0.11]];
+const DOTS: readonly (readonly [number, number])[] = [[0.2, 0.41], [0.3, 0.34], [0.38, 0.38], [0.47, 0.29], [0.55, 0.31], [0.63, 0.21], [0.71, 0.25], [0.8, 0.14], [0.86, 0.18]];
 
 export interface VisualPieces { boxes: Box[]; strokes: Stroke[]; firstId: string | null }
 
@@ -98,6 +105,60 @@ export function visualPieces(preset: VisualPreset, answer: string | null, prompt
     } else {
       const groupId = newId(), w = 0.7, h = sheet('spread', LEFT, top, w, groupId);
       made.push(card(LEFT, top + h + NOTES_GAP, w, NOTES_H, '', groupId));
+    }
+    return { boxes: made, strokes: [], firstId: made[0]?.id ?? null };
+  }
+
+  // ---- the four of wave three
+  if (preset === 'ekonte' || preset === 'chart' || preset === 'graphic' || preset === 'loop') {
+    const made: Box[] = [];
+    // a line, box, circle or frame in a Sheet's own units; `alpha` makes it one to draw over
+    const drawn = (kind: StrokeShapeKind, ax: number, ay: number, bx: number, by: number, alpha?: number): Stroke =>
+      shapeStroke({ points: [], ...(alpha ? { alpha } : {}) }, { kind, a: { x: ax, y: ay }, b: { x: bx, y: by } }, 1);
+    const sheet = (shape: SheetShape, x: number, y: number, w: number, ink: Stroke[], groupId: string): number => {
+      const s = newSheet(shape, newId(), y, ++z), h = (w * s.h) / s.w;
+      made.push({ ...s, x, w, h, strokes: ink, groupId });
+      return h;
+    };
+    if (preset === 'ekonte') {
+      // two Sheets to a row, each with its notes Card beside it: five 16 by 9 frames down the left
+      const cell = (1 - 2 * LEFT) / 2, w = 0.24;
+      for (let i = 0; i < 4; i += 1) {
+        const x = LEFT + (i % 2) * cell + BETWEEN / 2, y = top + Math.floor(i / 2) * (w * 1.5 + ROW_GAP), groupId = newId();
+        const h = sheet('page', x, y, w, [0, 1, 2, 3, 4].map((k) => drawn('frame', 0.06, 0.05 + k * 0.288, 0.5, 0.298 + k * 0.288)), groupId);
+        made.push(card(x + w + NOTES_GAP, y, cell - BETWEEN - w - NOTES_GAP, h, promptText, groupId));
+      }
+    } else if (preset === 'chart') {
+      const cell = (1 - 2 * LEFT) / 2, w = cell - BETWEEN;
+      const axes = (): Stroke[] => [drawn('line', 0.1, 0.06, 0.1, 0.49, FAINT), drawn('line', 0.1, 0.49, 0.92, 0.49, FAINT)];
+      const faint: Stroke[][] = [
+        [...axes(), ...[0.33, 0.25, 0.17, 0.09].map((t, k) => drawn('box', 0.18 + k * 0.18, t, 0.3 + k * 0.18, 0.49, FAINT))],   // bars
+        [...axes(), ...TREND.slice(1).map((p, k) => drawn('line', TREND[k][0], TREND[k][1], p[0], p[1], FAINT))],                // a line
+        [...axes(), ...DOTS.map(([x, y]) => drawn('circle', x - 0.015, y - 0.015, x + 0.015, y + 0.015, FAINT))],                // dots
+        [0, 1, 2, 3].flatMap((k) => {                                                                                          // small ones side by side
+          const x = 0.06 + (k % 2) * 0.46, y = 0.04 + Math.floor(k / 2) * 0.25;
+          return [drawn('box', x, y, x + 0.42, y + 0.23, FAINT), drawn('line', x + 0.06, y + 0.17, x + 0.36, y + 0.07, FAINT)];
+        }),
+      ];
+      faint.forEach((ink, i) => {
+        const x = LEFT + (i % 2) * cell + BETWEEN / 2, y = top + Math.floor(i / 2) * (w * 0.5625 + NOTES_GAP + NOTES_H + ROW_GAP), groupId = newId();
+        const h = sheet('frame', x, y, w, ink, groupId);
+        made.push(card(x, y + h + NOTES_GAP, w, NOTES_H, promptText, groupId));
+      });
+    } else if (preset === 'graphic') {
+      // headline, chart, its notes, a second figure, the source line
+      const groupId = newId(), w = 0.44, x = LEFT + BETWEEN / 2;
+      const h = sheet('page', x, top, w, [
+        drawn('frame', 0.06, 0.05, 0.94, 0.2), drawn('frame', 0.06, 0.25, 0.94, 0.85), drawn('frame', 0.06, 0.9, 0.46, 1.28), drawn('frame', 0.54, 0.9, 0.94, 1.28), drawn('frame', 0.06, 1.35, 0.94, 1.43),
+      ], groupId);
+      made.push(card(x, top + h + NOTES_GAP, w, NOTES_H, promptText, groupId));
+    } else {
+      const cell = (1 - 2 * LEFT) / 3, w = cell - BETWEEN;
+      (rows.length === 3 ? rows : ['', '', '']).forEach((lane, i) => {
+        const x = LEFT + i * cell + BETWEEN / 2;
+        made.push({ ...card(x, top, w, LANE_H, ''), text: lane });
+        for (let k = 0; k < 4; k += 1) made.push(card(x, top + LANE_H + NOTES_GAP + k * (NOTES_H + NOTES_GAP), w, NOTES_H, promptText));
+      });
     }
     return { boxes: made, strokes: [], firstId: made[0]?.id ?? null };
   }
