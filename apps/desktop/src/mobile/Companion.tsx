@@ -20,6 +20,7 @@ import { PhoneLand } from './PhoneLand';
 import { commentAt, paintPhoneMarks, phoneMarks, type PhoneMark } from './phoneMarks';
 import { keepTheDrawing, ownPage, PhonePerson } from './PhonePerson';
 import { showWanted } from './wantLine';
+import { PhoneAloud, readable } from './PhoneAloud';
 import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
 import { Icon, Sign, type IconName } from './icons';
@@ -466,6 +467,8 @@ function ReadPart({ t, id, before, after, name, script, heading }: { t: T; id: s
   if (!html && !map && !there.length && !marks.length) return <Nothing t={t} />;
   return (
     <article className={script ? 'mc-page mc-script' : 'mc-page'}>
+      {/* Read Aloud, where there are words to say (./PhoneAloud.tsx); keyed by the Section, so leaving it stops the reading */}
+      {html && readable(id) && <PhoneAloud key={id} t={t} id={id} root={body} />}
       {head}
       <Elsewhere t={t} what={there} />
       {/* keyed by her marks: a mark that changes gets fresh words to stand on */}

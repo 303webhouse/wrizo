@@ -332,3 +332,13 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-person-count, .mc-person-none{ margin:0; color:var(--mc-cardsub); font-size:13px; }
 /* the line she pressed, where it stands */
 .mc-shell .mc-found{ background:color-mix(in srgb, var(--mc-focus) 32%, transparent); border-radius:2px; }
+
+/* Read Aloud (Fable, Dec 24): a mark at the head of a Section, and its row while it reads; the row stays in reach */
+.mc-aloud{ display:flex; justify-content:flex-end; align-items:center; gap:2px; margin:-14px -10px 4px 0; }
+.mc-shell .mc-page .mc-aloud .mc-ib{ color:var(--mc-pageink); }
+.mc-shell .mc-aloud .mc-ib:disabled, .mc-shell .mc-aloud .mc-ib[aria-disabled='true']{ opacity:.4; }
+.mc-aloud-row{ position:sticky; top:0; z-index:4; flex-wrap:wrap; justify-content:center; margin:-14px -10px 8px; background:var(--mc-page); border-bottom:1px solid var(--mc-pageline); }
+.mc-aloud-rate{ min-width:34px; text-align:center; font-family:var(--mc-ui); font-size:14px; font-variant-numeric:tabular-nums; }
+/* the sentence being read, in the desk's green */
+::highlight(wz-read){ background-color:rgba(46, 125, 79, .22); text-decoration:underline 1.5px #2E7D4F; }
+::highlight(wz-read-pale){ background-color:rgba(127, 176, 105, .26); text-decoration:underline 1.5px #7fb069; }
