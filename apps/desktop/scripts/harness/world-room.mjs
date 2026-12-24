@@ -19,7 +19,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';   // the app as it ships: the harness keeps the old layout for a file that does not ask
 const { withHarness } = await import('../runtime-verify.mjs');
-const WANT = 14;
+const WANT = 22;
 
 await withHarness(async (app) => {
   const q = (js) => app.evalJs(js);
@@ -160,13 +160,53 @@ await withHarness(async (app) => {
 
   for (const [w, h, name] of [[2560, 1250, 'wide'], [1366, 768, 'mid'], [900, 768, 'narrow']]) {
     await app.emulateDpr(1, w, h); await sleep(1200);
-    const at = await q("(() => { const t = document.querySelector('[data-world]'); const panels = [...t.querySelectorAll('[data-world-panel]')]; const m = panels.find((p) => p.dataset.worldPanel === 'map'); const r = panels.map((p) => p.getBoundingClientRect()); return { tier: t.dataset.tier, width: t.clientWidth, panels: panels.map((p) => p.dataset.worldPanel), overlap: r.some((a, i) => r.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1)), inside: r.every((x) => x.left >= (document.querySelector('.desk-frame-strip')?.getBoundingClientRect().right || 0) - 1 && x.right <= innerWidth + 1) };   // never under the rail })()");
+    const at = await q("(() => { const t = document.querySelector('[data-world]'); const panels = [...t.querySelectorAll('[data-world-panel]')]; const m = panels.find((p) => p.dataset.worldPanel === 'map'); const r = panels.map((p) => p.getBoundingClientRect()); return { tier: t.dataset.tier, width: t.clientWidth, panels: panels.map((p) => p.dataset.worldPanel), overlap: r.some((a, i) => r.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1)), inside: r.every((x) => x.left >= (document.querySelector('.desk-frame-strip')?.getBoundingClientRect().right || 0) - 1 && x.right <= innerWidth + 1) }; })()");   // inside: never under the rail
     await shot(`room-${name}`);
     const want = name === 'wide' ? ['people', 'map', 'timeline'] : name === 'mid' ? null : ['map'];
     const good = at.tier === name && !at.overlap && at.inside && (want ? J(at.panels) === J(want) : at.panels.length === 2 && at.panels[1] === 'map');
     ok(`R7: ${name} - laid out by the width it is given`, good, J(at));
   }
 
+  // ---- FABLE'S EIGHT (Dec 23, 5:02 pm), against picture 01: the sizes go by the width the room is given, 1366's and 2560's ----
+  const measure = () => q(`(() => { const R = (e) => e.getBoundingClientRect(); const V = (e) => !!e && e.getClientRects().length > 0; const cs = (e, k) => (e ? getComputedStyle(e)[k] : null); const px = (e) => parseFloat(cs(e, 'fontSize'));
+    const rail = R(document.querySelector('.desk-frame-strip')).right; const panels = [...document.querySelectorAll('[data-world-panel]')].map(R);
+    const map = document.querySelector('[data-world-panel="map"]'), side = document.querySelector('[data-world-panel="people"]'), wrap = map.querySelector('[data-split-board-wrap]'), canvas = map.querySelector('[data-split-board-canvas]'), rule = document.querySelector('[data-world-rule]');
+    const zoom = [...map.querySelectorAll('[data-split-zoom="out"], [data-split-zoom="in"]')].map(R), head = R(map.querySelector('.wz-world-head')), portrait = R(side.querySelector('.wz-world-portrait'));
+    return { left: Math.round(Math.min(...panels.map((p) => p.left)) - rail), right: Math.round(innerWidth - Math.max(...panels.map((p) => p.right))),
+      foot: wrap ? Math.round(R(map).bottom - R(wrap).bottom) : null, edge: wrap ? Math.round(R(wrap).left - R(map).left) : null, paper: !!wrap && !!canvas && cs(wrap, 'backgroundColor') === cs(canvas, 'backgroundColor'),
+      views: [...map.querySelectorAll('[data-split-view], [data-split-zoom="fit"]')].filter(V).length, scale: map.querySelector('[data-split-scale]')?.textContent ?? null, zoomInHead: zoom.length === 2 && zoom.every((z) => z.top >= head.top - 1 && z.bottom <= head.bottom + 1),
+      side: Math.round(R(side).width), gap: Math.round(R(map).left - R(side).right), title: px(side.querySelector('h2')), name: px(side.querySelector('.wz-world-name')), words: px(side.querySelector('.wz-world-line')), face: cs(side.querySelector('.wz-world-line'), 'fontFamily') === cs(document.querySelector('[data-world-reading]') || side, 'fontFamily'),
+      portrait: [Math.round(portrait.width), Math.round(portrait.height)], rule: rule ? [Math.round(R(rule).width - (Math.max(...panels.map((p) => p.right)) - Math.min(...panels.map((p) => p.left)))), Math.round(R(rule).height)] : null,
+      boxes: [document.querySelector('.wz-world-add'), document.querySelector('[data-world-pages]')].map((e) => cs(e, 'borderTopColor')), dice: !!map.querySelector('[data-dice-mark]') }; })()`);
+  await seed('machina');
+  await openPage('page-road');
+  await click('[data-world-door]');
+  await waitSoft("!!document.querySelector('[data-world][data-tier]')", 'the room');
+  const sizes = {};
+  for (const [w, h] of [[2560, 1250], [1366, 768]]) { await app.emulateDpr(1, w, h); await sleep(1500); sizes[w] = await measure(); await shot(`room-eight-${w}`); }
+  const [big, small] = [sizes[2560], sizes[1366]];
+  const near = (a, b, t = 2) => typeof a === 'number' && Math.abs(a - b) <= t;
+  ok('E1: the room takes the window: 32 from the rail and the window\'s edge at 2560, 16 at 1366', near(big.left, 32, 3) && near(big.right, 32, 3) && near(small.left, 16, 3) && near(small.right, 16, 3), J({ big: [big.left, big.right], small: [small.left, small.right] }));
+  ok('E2: the Map\'s paper fills its panel to the foot and to its sides', near(big.foot, 0) && near(small.foot, 0) && near(big.edge, 0) && big.paper && small.paper, J({ big: [big.foot, big.edge, big.paper], small: [small.foot, small.edge, small.paper] }));
+  ok('E3: the Map\'s head says what a map needs - out, the scale, in - and no views or Fit', big.views === 0 && small.views === 0 && /^\d+%$/.test(big.scale ?? '') && big.zoomInHead && small.zoomInHead, J({ views: big.views, scale: big.scale, head: [big.zoomInHead, small.zoomInHead] }));
+  ok('E4: sizes go by the width the room is given (sides, gap, names, words, portrait)', near(big.side, 540, 3) && near(big.gap, 24) && near(small.side, 320) && near(small.gap, 14) && near(big.title, 18, 0.5) && near(big.name, 18, 0.5) && near(big.words, 17, 0.5) && near(small.name, 14, 0.5) && near(small.words, 13, 0.5) && near(big.portrait[0], 72) && near(big.portrait[1], 96) && near(small.portrait[0], 46) && near(small.portrait[1], 62), J({ big: [big.side, big.gap, big.title, big.name, big.words, big.portrait], small: [small.side, small.gap, small.title, small.name, small.words, small.portrait] }));
+  ok('E5: one 2px line under all three heads; the + and Pages → stand without a box', !!big.rule && near(big.rule[0], 0, 2) && big.rule[1] === 2 && big.boxes.every((c) => /rgba\(0, 0, 0, 0\)|transparent/.test(c)), J({ rule: big.rule, boxes: big.boxes }));
+  await app.emulateDpr(1, 2560, 1250); await sleep(1200);
+  await click('[data-world-card="maren"]'); await sleep(1200);
+  const whole = await q(`(() => { const d = document.querySelector('[role="dialog"]'); const p = document.querySelector('[data-world-close]')?.closest('[data-world-panel]'); if (!d || !p) return { dialog: !!d, head: false }; const body = p.querySelector('[data-world-body]'); const a = d.getBoundingClientRect(), b = body.getBoundingClientRect(); return { panel: p.dataset.worldPanel, title: p.querySelector('.wz-world-head h2').textContent.trim(), off: [a.left - b.left, a.right - b.right, a.top - b.top, a.bottom - b.bottom].map(Math.round), strip: Math.round(d.querySelector('.board-popup-strip')?.getBoundingClientRect().height ?? 0), order: (() => { const f = d.querySelector('.wz-cf-face'), e = d.querySelector('.board-popup-editor'), r = d.querySelector('.wz-cf-row[data-card-field]'); return !!f && !!e && !!r && f.getBoundingClientRect().top < r.getBoundingClientRect().top && r.getBoundingClientRect().top >= e.getBoundingClientRect().bottom - 2 && r.getBoundingClientRect().top - e.getBoundingClientRect().bottom < 90; })(), same: getComputedStyle(d).backgroundColor === getComputedStyle(body).backgroundColor }; })()`);
+  await shot('room-eight-card-2560');
+  await click('[data-world-close]'); await sleep(900);
+  const shutAgain = await q("({ dialog: !!document.querySelector('[role=\"dialog\"]'), title: document.querySelector('[data-world-panel=\"timeline\"] h2')?.textContent ?? '' })");
+  ok('E6: an opened Card takes the Timeline\'s panel whole, under a head that says what it is, in the panel\'s colours; × gives the panel back', whole.panel === 'timeline' && whole.title === 'Person' && whole.off.every((n) => Math.abs(n) <= 2) && whole.strip === 0 && whole.order && whole.same && !shutAgain.dialog && /^Timeline/.test(shutAgain.title), J({ whole, shutAgain }));
+  // E8: the dice at the Map's foot: a rolled name lands in the Map's own Board, and its Undo takes it back
+  const mapCards = () => q("window.wrizoFlushNow(); window.wrizoStoredBoxes('board-map').filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => b.text)");
+  const cardsBefore = await mapCards();
+  await click('[data-dice-mark]'); await waitSoft("!!document.querySelector('.wz-dice-tray:not([hidden])')", 'the tray'); await sleep(600);
+  await click('[data-dice-samples]'); await app.type('Varn Orrin Hesper Ilse'); await sleep(400);
+  await click('[data-dice-go]'); await sleep(900);
+  await q("document.querySelector('.wz-dice-tray .wz-dice-name')?.click(); null"); await sleep(900);
+  const cardsAfter = await mapCards();
+  ok('E8: the dice stand at the Map\'s foot, and a name pressed there is a new Card on the Map', big.dice && cardsAfter.length === cardsBefore.length + 1, J({ dice: big.dice, before: cardsBefore.length, after: cardsAfter }));
   await app.emulateDpr(1, 1366, 768);
   await openPage('page-half');
   const before = JSON.parse(await boards()).map((b) => b.id);
@@ -174,6 +214,8 @@ await withHarness(async (app) => {
   await waitSoft("!!document.querySelector('[data-world-first=\"people\"]')", 'the empty place');
   await shot('room-first-1366');
   const asks = await text('.wz-world-ask');
+  const emptyMap = await q("(() => { const m = document.querySelector('[data-world-panel=\"map\"]'); const d = m.querySelector('[data-world-first=\"map\"]'); return { door: !!d && d.getClientRects().length > 0, says: m.textContent }; })()");
+  ok('E7: an empty Map that has its Board already shows its door, never \"Nothing here yet\"', emptyMap.door && !/Nothing here/i.test(emptyMap.says), J(emptyMap));
   await click('[data-world-first="people"]');
   const opened = JSON.parse(await boards()).map((b) => b.id);
   await q("(() => { const e = document.querySelector('[role=\"dialog\"] .board-popup-text, [role=\"dialog\"] [contenteditable=\"true\"]'); e.focus(); return null; })()");

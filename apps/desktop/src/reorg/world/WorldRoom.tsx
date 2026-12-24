@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import type { Box, JournalEntry, StoredFace } from '../../types';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
@@ -24,6 +24,10 @@ import { CardFace, CardFacts, faceKind } from '../CardFields';
 import { SplitBoard } from '../split/SplitBoard';
 import { tripBeside } from '../split/fullTrip';
 import { boardBoxes, makeBoard, personDraft, worldIn, worldOn, writeBoard } from './worldData';
+import { kindsOn } from '../../store/cardKinds';
+import { STUDIO_GATE } from '../../store/studioGate';
+import { DiceDoor } from '../../studio/dice/DiceDoor';
+import { worldDiceHost } from './worldDice';
 import { worldTrip } from './worldTrip';
 
 // THE WORLD ROOM (PRESETS-B; Fable, Dec 23; world-room-build-brief-dec23.md tip 1; the Wrizors' picture 01). One table with three things on it: People, the Map and the Timeline, each one of her Project's own
@@ -110,7 +114,7 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
 
 /** An opened Card: on a Board, or not written yet (a person, an event of an empty place). */
 interface Opened { slot: Side; board: string | null; card: string; draft?: Box; focusWhen?: true }
-interface Seat { top: number; right: number; width: number }
+interface Seat { top: number; right: number; width: number; height: number }
 
 function Table({ drawerId }: { drawerId: string }) {
   const { t } = useDeskLexicon();
@@ -127,6 +131,8 @@ function Table({ drawerId }: { drawerId: string }) {
     return () => watch.disconnect();
   }, [table]);
   const tier = width >= WIDE ? 'wide' : width >= MID ? 'mid' : 'narrow';
+  // sizes go by the width the room is given: 0 at a 1366 screen's, 1 at a 2560's, even between (the stylesheet's --wt)
+  const given = Math.min(1, Math.max(0, (width - 1366) / 1194));
   const [side, setSide] = useState<'people' | 'timeline'>('people');
   const [one, setOne] = useState<Side>('map');
   const [open, setOpen] = useState<Opened | null>(null);
@@ -162,14 +168,20 @@ function Table({ drawerId }: { drawerId: string }) {
   const events: EventRow[] = timelineBoard ? timelineRows(timelineBoard, boards, words) : [];
   const counts: Record<Side, number> = { people: people.length, map: 0, timeline: events.length };
 
-  // where an opened Card stands: a side panel's own place (the Timeline's where both lists show), never over the Map
+  // where an opened Card stands: it takes a panel's place whole (picture 06a) - the Timeline's where both lists show, else the list that shows - and never the Map's
+  const seatSlot: Side = tier === 'wide' ? 'timeline' : tier === 'mid' ? side : one;
   const seatAt = (): void => {
-    const at = table?.querySelector<HTMLElement>(tier === 'wide' ? '[data-world-panel="timeline"]' : '[data-world-panel]:not([data-world-panel="map"])') ?? table?.querySelector<HTMLElement>('[data-world-panel]');
+    const at = table?.querySelector<HTMLElement>(`[data-world-panel="${seatSlot}"] [data-world-body]`);
     if (!at) return;
     const r = at.getBoundingClientRect();
-    setSeat({ top: Math.round(r.top), right: Math.round(window.innerWidth - r.right), width: Math.round(r.width) });
+    setSeat({ top: Math.round(r.top), right: Math.round(window.innerWidth - r.right), width: Math.round(r.width), height: Math.round(r.height) });
   };
-  useLayoutEffect(() => { if (open) seatAt(); }, [open?.card, tier, width]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { if (open) seatAt(); }, [open?.card, tier, width, seatSlot]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // the pop-up is drawn at the body's root: its height is handed to it there
+  useLayoutEffect(() => {
+    if (open && seat) document.body.style.setProperty('--wz-seat-h', `${seat.height}px`);
+    return () => { document.body.style.removeProperty('--wz-seat-h'); };
+  }, [open?.card, seat]);
 
   // ---- the opened Card's words: held for a moment, written on close, on the timer, on leaving and on the sign-out flush ----
   const openRef = useRef(open);
@@ -250,7 +262,7 @@ function Table({ drawerId }: { drawerId: string }) {
   // her first mark on an empty Map is the Board itself, opened on its own screen, where Ink is
   const navigate = useNavigate();
   const drawMap = () => {
-    const board = makeBoard(drawerId, 'map', t);
+    const board = mapBoard?.id ?? makeBoard(drawerId, 'map', t);
     const made = board ? getJournalEntry(board) : null;
     if (made) { flushNow(); navigate(routeForEntry(made)); }
   };
@@ -265,22 +277,40 @@ function Table({ drawerId }: { drawerId: string }) {
   const openBoxes = open?.board ? boardBoxes(open.board) : [];
   const openBox = open ? (open.draft ?? openBoxes.find((b) => b.id === open.card)) : undefined;
   const place = { kind: 'drawer' as const, id: drawerId };
+  // what the opened Card is, for its panel's head
+  const kindName = !open || !openBox ? '' : open.draft ? t(open.slot === 'timeline' ? 'eventKind' : 'peopleKindPerson') : kindsOn(openBoxes).find((k) => k.id === openBox.cardKind)?.name ?? t(NAMES[open.slot]);
+  // the dice at the Map's foot: a press that changes the open Card makes its editor again, on what it now says
+  const [stamp, setStamp] = useState(0);
+  const dice = worldDiceHost({ drawerId, mapBoard: mapBoard?.id ?? null, open: open && !open.draft && open.board && openBox ? { board: open.board, box: openBox } : null, t, wrote: () => { held.current = null; setStamp((n) => n + 1); } });
 
   const head = (panel: Side, names: Side[], on: Side, pick: (s: Side) => void, add?: { label: string; act: () => void }) => {
     const here = standing(panel);
     const choices = [room[panel].board, ...room[panel].others].map(byId).filter((b): b is WorldBoard => !!b);
+    const split = came && here && <button type="button" className="wz-world-add" data-world-split={panel} aria-label={t('reorgSplitOpen')} title={t('reorgSplitOpen')} onClick={() => beside(here.id)}>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14" /></svg>
+    </button>;
+    if (open && openBox && panel === seatSlot && panel !== 'map') {
+      return (
+        <header className="wz-world-head">
+          <h2 data-world-name={panel}>{kindName}</h2>
+          <span className="wz-world-spring" />
+          {split}
+          <button type="button" className="wz-world-add" data-world-close="" aria-label={t('boardPopupClose')} title={t('boardPopupClose')} onClick={() => shutRef.current()}>×</button>
+        </header>
+      );
+    }
     return (
       <>
         <header className="wz-world-head">
           {names.map((n) => (n === on
-            ? <h2 key={n} data-world-name={n}>{t(NAMES[n])}{counts[n] ? <span className="wz-world-count">{counts[n]}</span> : null}</h2>
+            ? <Fragment key={n}>
+                <h2 data-world-name={n}>{t(NAMES[n])}{counts[n] ? <span className="wz-world-count">{counts[n]}</span> : null}</h2>
+                {choices.length > 1 && <button type="button" className="wz-world-pick" data-world-pick={panel} aria-haspopup="menu" aria-expanded={menu === panel} aria-label={t('worldOtherBoard')} title={t('worldOtherBoard')} onClick={() => setMenu(menu === panel ? null : panel)}>▾</button>}
+              </Fragment>
             : <button key={n} type="button" className="wz-world-other" data-world-other={n} onClick={() => pick(n)}>{t(NAMES[n])}</button>))}
-          {choices.length > 1 && <button type="button" className="wz-world-pick" data-world-pick={panel} aria-haspopup="menu" aria-expanded={menu === panel} aria-label={t('worldOtherBoard')} title={t('worldOtherBoard')} onClick={() => setMenu(menu === panel ? null : panel)}>▾</button>}
           <span className="wz-world-spring" />
           {add && panel !== 'map' && <button type="button" className="wz-world-add" data-world-add={panel} aria-label={add.label} title={add.label} onClick={add.act}>+</button>}
-          {came && here && <button type="button" className="wz-world-add" data-world-split={panel} aria-label={t('reorgSplitOpen')} title={t('reorgSplitOpen')} onClick={() => beside(here.id)}>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14" /></svg>
-          </button>}
+          {split}
         </header>
         {menu === panel && (
           <div className="wz-world-menu" data-world-menu="" role="menu">
@@ -293,7 +323,7 @@ function Table({ drawerId }: { drawerId: string }) {
   };
 
   const peopleList = () => (
-    <div className="wz-world-body" data-world-rows="people">
+    <div className="wz-world-body" data-world-body="" data-world-rows="people">
       {people.map((r) => (
         <button key={r.card} type="button" className="wz-world-row wz-world-person" data-world-card={r.card} aria-pressed={open?.card === r.card} onClick={() => press('people', peopleBoard!.id, r.card)}>
           <Portrait file={r.picture} name={r.name} />
@@ -314,7 +344,7 @@ function Table({ drawerId }: { drawerId: string }) {
   );
 
   const timelineList = () => (
-    <div className="wz-world-body" data-world-rows="timeline">
+    <div className="wz-world-body" data-world-body="" data-world-rows="timeline">
       {byWhen(events).map((line, i, lines) => (
         <div key={line.rows[0].card} className="wz-world-when" data-world-when={line.when ?? ''}>
           <p className="wz-world-when-words">{line.when ?? t('worldNoWhen')}</p>
@@ -346,10 +376,11 @@ function Table({ drawerId }: { drawerId: string }) {
       return (
         <section key="map" className="wz-world-panel wz-world-map" data-world-panel="map" aria-label={t('boardKindMap')}>
           {head('map', names, 'map', pick)}
-          <div className="wz-world-canvas">
-            {map
-              ? <SplitBoard key={map.id} entry={map} onTag={() => {}} beside={seat ?? undefined} onOpenCard={(card) => press('map', map.id, card)} />
-              : <button type="button" className="wz-world-draw" data-world-first="map" onClick={drawMap}>{t('inkGroupDraw')}</button>}
+          <div className="wz-world-canvas" data-world-body="">
+            {map && <SplitBoard key={map.id} entry={map} mapOnly onTag={() => {}} beside={seat ?? undefined} onOpenCard={(card) => press('map', map.id, card)} />}
+            {/* a Map with nothing on it shows its door, whether or not it has its Board yet */}
+            {(!map || (!(map.strokes?.length) && liveBoxes(map.boxes).every((b) => b.kind === 'connection' || b.kind === 'board-meta'))) && <button type="button" className="wz-world-draw" data-world-first="map" onClick={drawMap}>{t('inkGroupDraw')}</button>}
+            {STUDIO_GATE && <DiceDoor key={drawerId} host={dice} zTop={4} />}
           </div>
         </section>
       );
@@ -363,14 +394,15 @@ function Table({ drawerId }: { drawerId: string }) {
   };
 
   return (
-    <div ref={setTable} className="wz-world" data-world="" data-tier={width ? tier : undefined}>
+    <div ref={setTable} className="wz-world" data-world="" data-tier={width ? tier : undefined} style={{ '--wt': given } as CSSProperties}>
+      <div className="wz-world-rule" data-world-rule="" aria-hidden="true" />
       {width > 0 && (tier === 'wide'
         ? [<div key="p" className="wz-world-cell">{panel('people', ['people'], () => {})}</div>, panel('map', ['map'], () => {}), <div key="t" className="wz-world-cell">{panel('timeline', ['timeline'], () => {})}</div>]
         : tier === 'mid'
           ? [<div key="s" className="wz-world-cell">{panel(side, ['people', 'timeline'], (s) => setSide(s as 'people' | 'timeline'))}</div>, panel('map', ['map'], () => {})]
           : [<div key="o" className="wz-world-cell">{panel(one, ['people', 'map', 'timeline'], setOne)}</div>])}
       {open && openBox && seat && (
-        <BoardCardPopup key={open.card} beside={seat}
+        <BoardCardPopup key={`${open.card}:${stamp}`} beside={seat}
           initialText={openBox.text ?? ''}
           talk={openBox.talk}
           tagCard={!open.draft && open.board && !openBox.sourceEntryId ? { boardId: open.board, boxId: openBox.id } : undefined}

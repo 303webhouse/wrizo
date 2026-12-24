@@ -72,7 +72,7 @@ type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: '
 type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked };
 
 // `beside` and `onOpenCard` are the World room's (reorg/world/WorldRoom.tsx): no Card may cover its Map, so an opened Card stands in a side panel's place, and the room opens it itself. Beside a Page, both are absent.
-export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; onOpenCard?: (boxId: string) => void }) {
+export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; mapOnly?: boolean; onOpenCard?: (boxId: string) => void }) {
   const kinds = useBoardKinds();
   const { t } = useDeskLexicon();
   const toast = useActionToast();
@@ -82,7 +82,8 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: Journa
   const cur = stored ?? entry;
   // a system board's cards are derived from elsewhere, and a board in the Trash is read, never edited: both stay look-only
   const editable = !!stored && !stored.deletedAt && !getSystemKind(stored);
-  const offered = viewsOf(kindOf(cur)).filter((v) => SPLIT_VIEWS.includes(v));
+  // `mapOnly` (the World room): a map is a map - the open canvas alone, its head saying only out, how large, and in
+  const offered = viewsOf(kindOf(cur)).filter((v) => (mapOnly ? v === 'open' : SPLIT_VIEWS.includes(v)));
   const home = kinds ? openingViewOf(cur) : homeViewOf(cur);
   const [was] = useState(() => lookKept(id));
   useEffect(() => dropLook(), []);
@@ -493,15 +494,15 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: Journa
   return (
     <div ref={rootRef} className="wz-split-board" data-split-board="" data-view={view} data-scale={scaleMark} data-pan={panMark} data-editable={editable ? 'true' : undefined} onKeyDown={onKeyDown}>
       <div className="wz-split-board-bar">
-        <div className="wz-split-board-views" data-split-views="" role="group" aria-label={t('reorgSplitViews')}>
+        {!mapOnly && <div className="wz-split-board-views" data-split-views="" role="group" aria-label={t('reorgSplitViews')}>
           {offered.map((v) => (
             <button key={v} type="button" data-split-view={v} aria-pressed={view === v ? 'true' : 'false'} onClick={() => setView(v)}>{t(VIEW_WORD[v])}</button>
           ))}
-        </div>
+        </div>}
         {view === 'open' && (
           <div className="wz-split-board-zoom" role="group">
             <button type="button" data-split-zoom="out" aria-label={t('reorgSplitZoomOut')} title={t('reorgSplitZoomOut')} disabled={cam.s <= ZOOM_MIN} onClick={() => zoomMiddle(1 / ZOOM_STEP)}>−</button>
-            <button type="button" data-split-zoom="fit" onClick={fit}>{t('reorgSplitZoomFit')}</button>
+            {mapOnly ? <span className="wz-split-board-scale" data-split-scale="">{Math.round(cam.s * 100)}%</span> : <button type="button" data-split-zoom="fit" onClick={fit}>{t('reorgSplitZoomFit')}</button>}
             <button type="button" data-split-zoom="in" aria-label={t('reorgSplitZoomIn')} title={t('reorgSplitZoomIn')} disabled={cam.s >= ZOOM_MAX} onClick={() => zoomMiddle(ZOOM_STEP)}>+</button>
           </div>
         )}
@@ -509,7 +510,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard }: { entry: Journa
       {view === 'open' ? (
         <div ref={wrapRef} className="wz-split-board-wrap" data-split-board-wrap="" data-panning={panning ? 'true' : undefined} tabIndex={0}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onDoubleClick={onDoubleClick}>
-          {drawn.length === 0 && ownInk.length === 0 && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
+          {drawn.length === 0 && ownInk.length === 0 && !mapOnly && <p className="wz-split-board-empty">{t('reorgSplitBoardEmpty')}</p>}
           {W > 0 && (
             <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
               style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
