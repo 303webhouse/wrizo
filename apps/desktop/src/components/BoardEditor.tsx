@@ -30,7 +30,7 @@ import { StoryboardProjection, OutlineProjection } from './BoardProjection';
 import { withLanes } from '../store/boardStructure';
 import { BeginningsRow, type BeginningDoor } from './BeginningsRow';
 import { useUnborn } from './UnbornSurface';
-import { unbornHref, decodeDeckAnswers } from '../store/unbornPage';
+import { unbornHref, decodeDeckAnswers, birth, mintUnbornId, readDescriptor } from '../store/unbornPage';
 import type { HelpLanding } from '../decks/helpMeChoose';
 import { darkSheetInk, renderStroke } from '../store/ink';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
@@ -120,7 +120,7 @@ import { CardLines, cardLook, ShapeStrip } from '../nomad/cardShapes';
 import { TurnHandle } from './board/CardTurnHandle';
 import { canShape, canTurn, cardTurnOf, drawnShape, drawnTurn, handlePoint, keptOnBoard, SHAPE_ASPECT, turnedCorners, withCardShape, withCardTurn, type CardShape } from '../store/cardShape';
 import { shapeWidthPx, shapeLeastPx } from './board/shapeFit';
-import { boardInkWanted, clearBoardInk } from './ink/boardInkIntent';
+import { boardInkWanted, clearBoardInk, requestBoardInk } from './ink/boardInkIntent';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { TypeControl } from './TypeControl';
 import { cardTypeStyle, ensureFaceLoaded } from '../store/fontRoster';
@@ -948,7 +948,29 @@ export function BoardEditor({ id }: { id: string }) {
   // it (door 2's whole point: dealing onto THIS board, alongside whatever
   // already lives there).
   // PRESETS-B - A VISUAL PRESET lands the same way: only the NEW pieces, appended, so hers are untouched. The Board is shown as its canvas (never the Walk a deck is born into); no home view, hint or landing.
+  // ONE MAP (Fable, Dec 24, next wave two 1a): Visual's Map is New Board's Map Board, its two buttons waiting. A Board with nothing on it becomes that Map; one that holds anything is left as it is and a
+  // Map Board is made where this one lives, with one tap back.
+  const arriveMap = () => {
+    landingRef.current = null;
+    const bare = !boxesRef.current.some((b) => b.kind !== 'board-meta' && !b.deletedAt && !b.purgedAt) && !boardStrokes.some((s) => !s.eraser);
+    if (bare) {
+      const next = withNamedKind(boxesRef.current, 'map', generateId);
+      boxesRef.current = next;
+      setBoxes(next);
+      if (unbornRef.current) unbornRef.current.birthWith({ boxes: next });
+      setBoardMode('open');
+      setBoardInstrument('ink');
+      return;
+    }
+    const where = project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' as const : 'loose' as const };
+    flushNow();
+    const born = birth(mintUnbornId(), readDescriptor(unbornHref({ ...where, kind: 'board' }).split('?')[1] ?? ''), { boxes: withNamedKind([], 'map', generateId) });
+    flushNow();
+    requestBoardInk(born.id);
+    navigate(routeForEntry(born), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
+  };
   const arriveVisual = (row: VisualRow, answers: DeckAnswers) => {
+    if (row.preset === 'map') { arriveMap(); return; }
     const { boxes: newBoxes, strokes: newStrokes } = visualArrival(row, answers, boxesRef.current, boardStrokes, deskTerm, generateId);
     const next = [...boxesRef.current, ...newBoxes];
     boxesRef.current = next;

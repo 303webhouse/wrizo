@@ -110,9 +110,14 @@ await withHarness(async (app) => {
   e = (await stored()).find((x) => x.id === 'vl-map');
   s = await screen(MAP_ASK);
   let ink = e ? await drawn(e.strokes) : [];
-  ok('R2 Map onto her Board, reloaded at once: the card and five lines saved beside her stroke, every line drawn',
-    !!e && e.strokes.length === 6 && askedOf(e, MAP_ASK).length === 1 && s.cards === 2 && s.painted === 1 && s.hers && ink.length === 6 && ink.every((a) => a > 60),
-    { before: unsaved(was, 'vl-map'), saved: e && { strokes: e.strokes.length, cards: askedOf(e, MAP_ASK).length }, screen: s, ink });
+  // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and deals nothing; Fable, next wave two 1a). The former lines, verbatim:
+  //>ok('R2 Map onto her Board, reloaded at once: the card and five lines saved beside her stroke, every line drawn',
+  //>!!e && e.strokes.length === 6 && askedOf(e, MAP_ASK).length === 1 && s.cards === 2 && s.painted === 1 && s.hers && ink.length === 6 && ink.every((a) => a > 60),
+  //>{ before: unsaved(was, 'vl-map'), saved: e && { strokes: e.strokes.length, cards: askedOf(e, MAP_ASK).length }, screen: s, ink });
+  const mapOf = (list, had) => list.filter((x) => !had.includes(x.id) && (x.boxes || []).some((bx) => bx.kind === 'board-meta' && bx.boardKind === 'map'));
+  ok('R2 Map on her Board that holds something, reloaded at once: her Board as it was; a Map Board made beside it and saved',
+    !!e && e.strokes.length === 1 && e.boxes.filter((bx) => bx.kind !== 'board-meta').length === 1 && e.boxes.some((bx) => bx.id === HERS.id) && mapOf(await stored(), ['vl-map', 'vl-thumb', 'vl-door']).length === 1,
+    { before: unsaved(was, 'vl-map'), saved: e && { strokes: e.strokes.length, boxes: e.boxes.length }, maps: mapOf(await stored(), ['vl-map', 'vl-thumb', 'vl-door']).length });
 
   // ---- R3 and R4: a new Board from the Boards tab ----
   const popout = async (theme) => {
@@ -143,12 +148,17 @@ await withHarness(async (app) => {
   e = r.made[0];
   s = await screen(MAP_ASK);
   ink = e ? await drawn(e.strokes) : [];
-  ok('R4 Map, a new Board, reloaded 1 s after: the card and five lines saved and drawn; one new Board',
-    r.made.length === 1 && !!e && e.strokes.length === 5 && askedOf(e, MAP_ASK).length === 1 && s.cards === 1 && s.painted === 1 && ink.length === 5 && ink.every((a) => a > 60),
-    { before: r.before, made: r.made.length, saved: e && { strokes: e.strokes.length, cards: askedOf(e, MAP_ASK).length }, screen: s, ink, hash: r.hash });
+  // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and deals nothing; Fable, next wave two 1a). The former lines, verbatim:
+  //>ok('R4 Map, a new Board, reloaded 1 s after: the card and five lines saved and drawn; one new Board',
+  //>r.made.length === 1 && !!e && e.strokes.length === 5 && askedOf(e, MAP_ASK).length === 1 && s.cards === 1 && s.painted === 1 && ink.length === 5 && ink.every((a) => a > 60),
+  //>{ before: r.before, made: r.made.length, saved: e && { strokes: e.strokes.length, cards: askedOf(e, MAP_ASK).length }, screen: s, ink, hash: r.hash });
+  const waiting = await run(app, "return [!!document.querySelector('[data-beginning=terrain]'), !!document.querySelector('[data-beginning=draw]')];");
+  ok('R4 Map, a new Board, reloaded 1 s after: New Board\u2019s Map Board, saved, nothing dealt on it, its two buttons waiting; one new Board',
+    r.made.length === 1 && !!e && e.boxes.some((bx) => bx.kind === 'board-meta' && bx.boardKind === 'map') && e.strokes.length === 0 && e.boxes.filter((bx) => bx.kind !== 'board-meta').length === 0 && waiting[0] && waiting[1],
+    { before: r.before, made: r.made.length, saved: e && { strokes: e.strokes.length, boxes: e.boxes.map((bx) => bx.kind) }, waiting, hash: r.hash });
 
   ok('R0 every press was one a pointer could make', unreached.length === 0, unreached.slice(0, 6));
-});
+}, process.env.WR_DIST ? { dist: (await import('node:path')).resolve(process.env.WR_DIST) } : undefined);   // WR_DIST: another built app, for seeing a new check red on the one before
 
 const bad = checks.filter((c) => !c.pass).length;
 console.log(`VISUAL-PRESET-RELOAD VERIFY: ${checks.length && !bad ? 'PASS' : 'FAIL'} (${checks.length - bad}/${checks.length})`);

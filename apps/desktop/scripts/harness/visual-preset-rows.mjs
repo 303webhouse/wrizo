@@ -29,9 +29,15 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 //>const THEMES = ['plateau', 'flux', 'machina'];
 const LOOKS = [['plateau', 'night'], ['plateau', 'day'], ['flux', null], ['machina', null]];
-const IDS = ['visual-thumbnail', 'visual-comic', 'visual-storyboard', 'visual-map'];
-const NAMES = ['Thumbnail Sheet', 'Comic Pages', 'Storyboard', 'Map'];
-const MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'An open Board with a compass and a scale bar.'];
+// PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
+//>const IDS = ['visual-thumbnail', 'visual-comic', 'visual-storyboard', 'visual-map'];
+const IDS = ['visual-map', 'visual-thumbnail', 'visual-comic', 'visual-storyboard'];
+// PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
+//>const NAMES = ['Thumbnail Sheet', 'Comic Pages', 'Storyboard', 'Map'];
+const NAMES = ['Map', 'Thumbnail Sheet', 'Comic Pages', 'Storyboard'];
+// PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
+//>const MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'An open Board with a compass and a scale bar.'];
+const MAKES = ['A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.'];
 const COMIC_LINE = 'Blank comic pages to rough in, one Sheet for each page.';
 const COMIC_MUST = 'These are for roughs. Take a page out with Export when you are ready to finish it in your art app.';
 const THUMB_ASK = 'What is the one thing this page must show?';
@@ -246,7 +252,28 @@ await withHarness(async (app) => {
   had = await pressRow('visual-map');
   const shown4 = await canvas();
   made = await born(had);
-  ok('A4 Map: the new Board is saved with its five strokes and its one card, both, on the canvas', made.length === 1 && made[0].strokes.length === 5 && cardsOf(made[0]).length === 1 && cardsOf(made[0])[0].prompt === MAP_ASK && sheetsOf(made[0]).length === 0 && !walked(made[0]) && shown4, { made: made.length, strokes: made[0]?.strokes.length, cards: cardsOf(made[0]).length, shown4 });
+  // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
+  //>ok('A4 Map: the new Board is saved with its five strokes and its one card, both, on the canvas', made.length === 1 && made[0].strokes.length === 5 && cardsOf(made[0]).length === 1 && cardsOf(made[0])[0].prompt === MAP_ASK && sheetsOf(made[0]).length === 0 && !walked(made[0]) && shown4, { made: made.length, strokes: made[0]?.strokes.length, cards: cardsOf(made[0]).length, shown4 });
+  const meta = made[0]?.boxes.find((b) => b.kind === 'board-meta');
+  const doors = () => run(app, "return [!!document.querySelector('[data-beginning=terrain]'), !!document.querySelector('[data-beginning=draw]')];");
+  const d4 = await doors();
+  ok('A4 Map from the Boards tab: the new Board is New Board\u2019s Map Board, with Randomize Terrain and Draw Terrain waiting and nothing dealt on it', made.length === 1 && meta?.boardKind === 'map' && made[0].strokes.length === 0 && cardsOf(made[0]).length === 0 && sheetsOf(made[0]).length === 0 && d4[0] && d4[1] && shown4, { made: made.length, kind: meta?.boardKind, d4, shown4 });
+
+  // ---- A5: the same press on a Board of hers that holds something: it is left as it was, and the Map Board is made beside it ----
+  await go('machina', '#/page/vr-used', '.board-canvas');
+  const held = (await stored()).find((e) => e.id === 'vr-used');
+  had = (await stored()).map((e) => e.id);
+  await press('.wz-sliver-grip', 900);
+  await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)\u2026$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vp-door2', ''); return !!b;");
+  await press('[data-vp-door2]', 900);
+  await press(`${PICKER} [data-door="visual"]`, 700);
+  await press(`${PICKER} [data-visual-id="visual-map"]`, 1800);
+  const there = await run(app, 'return location.hash;');
+  const d5 = await doors();
+  const backBox = await run(app, "return !!document.querySelector('[data-back-box]');");
+  const after = (await stored()).find((e) => e.id === 'vr-used');
+  const beside = await born(had);
+  ok('A5 Map on her Board that holds a Card: that Board is left as it was; a Map Board opens with its two buttons and one tap back', beside.length === 1 && beside[0].boxes.some((b) => b.kind === 'board-meta' && b.boardKind === 'map') && same(after.boxes.filter((b) => b.kind !== 'board-meta'), held.boxes.filter((b) => b.kind !== 'board-meta')) && same(after.strokes, held.strokes) && there.includes(beside[0].id) && d5[0] && d5[1] && backBox, { beside: beside.length, there, d5, backBox });
 
   // ---- N1: the new-project door ----
   await go('machina', '#/project/new', 'input, button');
@@ -263,7 +290,7 @@ await withHarness(async (app) => {
   ok('N1 [PRESETS successor] the new-project door offers its decks behind its doors and no Visual preset', opener && door2.dialog && !door2.doors.includes('visual') && !door2.doors.includes('guide') && door2.decks >= 20 && door2.visual === 0, { opener, door2 });
 
   ok('P0 every press was one a pointer could make', unreached.length === 0, unreached.slice(0, 6));
-});
+}, process.env.WR_DIST ? { dist: (await import('node:path')).resolve(process.env.WR_DIST) } : undefined);   // WR_DIST: another built app, for seeing a new check red on the one before
 
 const bad = checks.filter((c) => !c.pass).length;
 console.log(`VISUAL-PRESET-ROWS VERIFY: ${bad ? 'FAIL' : 'PASS'} (${checks.length - bad}/${checks.length})`);

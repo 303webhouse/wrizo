@@ -32,7 +32,9 @@ const WORDS = {
   visualThumbMakes: 'Small page Sheets, eight to a row, each with a note.',
   visualComicMakes: 'Full-size page Sheets, four to a row, ready for panels.',
   visualStoryMakes: 'Twelve 16:9 frames, each with a note.',
-  visualMapMakes: 'An open Board with a compass and a scale bar.',
+  // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
+  //>visualMapMakes: 'An open Board with a compass and a scale bar.',
+  visualMapMakes: 'A Map Board, with Randomize Terrain and Draw Terrain waiting.',
   visualAskPages: 'How many pages?',
   visualCount4: 'Four',
   visualCount8: 'Eight',
@@ -52,15 +54,22 @@ const WORDS = {
   visualStoryLine: 'A film or animation planned shot by shot, one frame for each.',
   visualStoryDoes: 'Each frame is a Sheet in the shape of the screen. You sketch what the camera sees, and write the shot, the action, the dialogue and the time in the note under it. Drag a frame to change the order of the shots.',
   visualStoryEg: 'The opening of a short film: a kettle, a hand, a window, a face.',
-  visualMapLine: 'An open Board to draw a place on, with a compass and a scale to start from.',
-  visualMapDoes: 'You draw the coast, the roads and the rooms straight onto the Board. The compass and the scale bar are ordinary shapes: move them, change them or delete them. Add a text Card wherever a place needs a note.',
-  visualMapEg: 'An island with one harbour, drawn for a story about a ferry that stops running.',
+  // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
+  //>visualMapLine: 'An open Board to draw a place on, with a compass and a scale to start from.',
+  visualMapLine: 'A Map Board: randomize a land or draw your own, and stand places on it.',
+  // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
+  //>visualMapDoes: 'You draw the coast, the roads and the rooms straight onto the Board. The compass and the scale bar are ordinary shapes: move them, change them or delete them. Add a text Card wherever a place needs a note.',
+  visualMapDoes: 'Randomize Terrain makes you a land. Draw Terrain lets you draw your own coast, rivers and hills. See it flat or standing up, and stand your places on it.',
+  // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
+  //>visualMapEg: 'An island with one harbour, drawn for a story about a ferry that stops running.',
+  visualMapEg: 'An island with one harbor, drawn for a story about a ferry that stops running.',
 };
 const ROWS = [
+  // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim: it stood last
+  { id: 'visual-map', preset: 'map', name: 'visualMapName', makes: 'visualMapMakes', prompt: 'visualMapPrompt', note: { line: 'visualMapLine', does: 'visualMapDoes', eg: 'visualMapEg' }, answers: [] },
   { id: 'visual-thumbnail', preset: 'thumbnail', name: 'visualThumbName', makes: 'visualThumbMakes', prompt: 'visualThumbPrompt', note: { line: 'visualThumbLine', does: 'visualThumbDoes', eg: 'visualThumbEg' }, answers: [['8', 'visualCount8'], ['16', 'visualCount16'], ['24', 'visualCount24']] },
   { id: 'visual-comic', preset: 'comic', name: 'visualComicName', makes: 'visualComicMakes', prompt: null, note: { line: 'visualComicLine', does: 'visualComicDoes', eg: 'visualComicEg', must: 'visualComicMust' }, answers: [['4', 'visualCount4'], ['8', 'visualCount8'], ['12', 'visualCount12']] },
   { id: 'visual-storyboard', preset: 'storyboard', name: 'visualStoryName', makes: 'visualStoryMakes', prompt: 'visualStoryPrompt', note: { line: 'visualStoryLine', does: 'visualStoryDoes', eg: 'visualStoryEg' }, answers: [] },
-  { id: 'visual-map', preset: 'map', name: 'visualMapName', makes: 'visualMapMakes', prompt: 'visualMapPrompt', note: { line: 'visualMapLine', does: 'visualMapDoes', eg: 'visualMapEg' }, answers: [] },
 ];
 const SEARCH = {
   'visual-thumbnail': ['thumbnails', 'page roughs', 'page layouts', 'pacing'],
@@ -122,7 +131,9 @@ function suite(M) {
     const asks = rows.map((v) => v.questions.map((q) => `${q.id}:${q.promptTerm}:${q.kind ?? ''}`).join());
     const none = rows.every((v) => v.deal(v.questions.length ? { pages: v.questions[0].options[0].id } : {}).length === 0);
     const flat = (list) => list.map((x) => JSON.stringify([x.id, x.preset, x.name, x.makes, x.prompt, x.note.line, x.note.does, x.note.eg ?? null, x.note.must ?? null, x.answers]));
-    keep('LIST', rows.length === 4 && same(flat(got), flat(ROWS)) && same(asks, ['pages:visualAskPages:', 'pages:visualAskPages:', '', '']) && none && M.V.visualRowOf('visual-map') === rows[3] && M.V.visualRowOf('three-act') === undefined, { got: got.map((g) => g.id), asks, none });
+    // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
+    //>keep('LIST', rows.length === 4 && same(flat(got), flat(ROWS)) && same(asks, ['pages:visualAskPages:', 'pages:visualAskPages:', '', '']) && none && M.V.visualRowOf('visual-map') === rows[3] && M.V.visualRowOf('three-act') === undefined, { got: got.map((g) => g.id), asks, none });
+    keep('LIST', rows.length === 4 && same(flat(got), flat(ROWS)) && same(asks, ['', 'pages:visualAskPages:', 'pages:visualAskPages:', '']) && none && M.V.visualRowOf('visual-map') === rows[0] && M.V.visualRowOf('three-act') === undefined, { got: got.map((g) => g.id), asks, none });
   });
   guard('APART', () => {
     const ids = M.DECKS.map((d) => d.id);
@@ -143,7 +154,9 @@ function suite(M) {
       }
     }
     const t = WORDS.visualThumbPrompt, s = WORDS.visualStoryPrompt, m = WORDS.visualMapPrompt;
-    const want = [['thumbnail', '8', 8, t, 0, false, true], ['thumbnail', '16', 16, t, 0, false, true], ['thumbnail', '24', 24, t, 0, false, true], ['comic', '4', 4, '', 0, false, true], ['comic', '8', 8, '', 0, false, true], ['comic', '12', 12, '', 0, false, true], ['storyboard', null, 12, s, 0, false, true], ['map', null, 0, m, 5, false, true]];
+    // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
+    //>const want = [['thumbnail', '8', 8, t, 0, false, true], ['thumbnail', '16', 16, t, 0, false, true], ['thumbnail', '24', 24, t, 0, false, true], ['comic', '4', 4, '', 0, false, true], ['comic', '8', 8, '', 0, false, true], ['comic', '12', 12, '', 0, false, true], ['storyboard', null, 12, s, 0, false, true], ['map', null, 0, m, 5, false, true]];
+    const want = [['map', null, 0, m, 5, false, true], ['thumbnail', '8', 8, t, 0, false, true], ['thumbnail', '16', 16, t, 0, false, true], ['thumbnail', '24', 24, t, 0, false, true], ['comic', '4', 4, '', 0, false, true], ['comic', '8', 8, '', 0, false, true], ['comic', '12', 12, '', 0, false, true], ['storyboard', null, 12, s, 0, false, true]];
     keep('ARRIVE', same(out, want) && JSON.stringify(hers) === kept, out);
   });
   guard('SEARCH', () => {
