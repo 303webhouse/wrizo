@@ -9,6 +9,10 @@
 //   L6  3D is not 2D
 //   L7  a river can be seen on the land
 //   L8  the time at 1264 by 1005, ground and picture, measured
+//   L9  the one worker (Fable, Dec 23, 7:47 pm): her land, size and choices in, the picture's bytes out; another lane's look taken as its file comes
+//   L10 the door draws in a worker of its own file and loads none of the drawing
+//   L11 each map's painter: a newer wish drops the one being drawn; a worker that cannot start or fails answers "no picture"
+//   L12 the look in force: her pick, else the theme's own
 //   M*  each reading goes red on a picture spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/map-looks-unit.mjs
 import fs from 'node:fs';
@@ -22,17 +26,21 @@ let fails = 0; let checks = 0;
 const ok = (cond, msg, detail = '') => { checks += 1; console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}${detail ? `  [${String(detail).slice(0, 600)}]` : ''}`); if (!cond) fails += 1; };
 const verdict = () => { console.log(fails === 0 ? `\nMAP-LOOKS-UNIT VERIFY: PASS (${checks} checks)` : `\nMAP-LOOKS-UNIT VERIFY: FAIL - ${fails}/${checks} failed`); };
 
-const DRAWING = ['map/looks/render.ts', 'map/looks/names.ts', 'map/looks/pen.ts', 'map/looks/inkwash.ts'];
+const DRAWING = ['map/looks/names.ts', 'map/looks/pen.ts', 'map/looks/ink.ts', 'map/looks/draws.ts'];
 const missing = DRAWING.filter((f) => !fs.existsSync(new URL(f, SRC)));
 if (missing.length) { ok(false, `L0 the files exist: missing ${missing.join(', ')}`); verdict(); process.exit(1); }
 const src = (name) => lf(fs.readFileSync(new URL(name, SRC), 'utf8'));
 const cache = {};
+// the two files only a bundler can read, stood in for: the other lanes' looks, and the inlined worker
+const others = {};
+const STOOD = { './others': { others }, './worker.ts?worker&inline': { __esModule: true, default: class { constructor() { throw new Error('no bundled worker here'); } } } };
 const load = (name) => {
   if (cache[name]) return cache[name].exports;
   const out = ts.transpileModule(src(`${name}.ts`), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const m = (cache[name] = { exports: {} });
   const at = name.split('/').slice(0, -1);
   new Function('require', 'module', 'exports', out)((p) => {
+    if (STOOD[p]) return STOOD[p];
     if (!p.startsWith('.')) throw new Error(`a drawing file imports ${p}`);
     const parts = [...at];
     for (const s of p.split('/')) { if (s === '..') parts.pop(); else if (s !== '.') parts.push(s); }
@@ -45,7 +53,7 @@ const load = (name) => {
 {
   const banned = [/Math\.(random|sin|cos|tan|atan2|pow|exp|log|hypot)\b/, /\*\*/, /\bDate\b/, /performance\./, /\bdocument\b/, /\bwindow\./, /localStorage/, /\bfetch\(/, /from 'react/];
   const bad = [];
-  const may = ['./names', './pen', './render', './inkwash', './seachart', './hex', './signs', '../ground', '../field', '../../land/land', '../../land/lines'];
+  const may = ['./names', './pen', './ink', './chart', './hex', './signs', '../ground', '../field', '../../land/land', '../../land/lines'];
   for (const f of DRAWING) {
     const text = src(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
     for (const re of banned) if (re.test(text)) bad.push(`${f}: ${re}`);
@@ -56,8 +64,10 @@ const load = (name) => {
 
 const L = load('land/land');
 const G = load('map/ground');
-const R = load('map/looks/render');
-const NAMES = R.LOOKS;
+const D = load('map/looks/draws');
+const TABLE = D.drawsOf({});
+const NAMES = Object.keys(TABLE);
+const R = { render: (name, g, o) => TABLE[name](g, { night: false, ...o }) };
 
 const W = 632, H = 395;
 const lum = (p, i) => 0.299 * p[4 * i] + 0.587 * p[4 * i + 1] + 0.114 * p[4 * i + 2];
@@ -142,29 +152,88 @@ for (const name of NAMES) {
 }
 
 // ---- L9 ----
+// PARKED - SUPERSEDED by the one worker for every look (Fable, Dec 23, 7:47 pm): the worker takes her land as the Board keeps it, not a land's arrays, and answers with the bytes alone; render.ts is gone. The originals,
+// verbatim, no longer run; their successors follow:
+//   ok(first && first.id === 7 && first.w === W && first.h === H && sent[0].give?.[0] === first.pixels && new Uint8ClampedArray(first.pixels).every((v, i) => v === want[i]), 'L9 the worker answers with the picture render() makes, and hands its bytes over');
+//   ok(sent[1]?.m.id === 8 && !sent[1].m.failed, 'L9 a second picture of the same land comes from the ground it kept', `${again.toFixed(0)} ms`);
+//   ok(sent[2]?.m.id === 9 && typeof sent[2].m.failed === 'string', 'M9 a job it cannot draw is answered with the reason, not silence');
 {
-  // the worker, driven by hand: what it posts back is what render() makes, and a land it has worn once is not worn again
   const sent = [];
   globalThis.self = { postMessage: (m, give) => sent.push({ m, give }), onmessage: null };
-  const worker = load('map/looks/worker');
-  void worker;
-  const land = L.roll('coast', 9), job = { id: 7, name: NAMES[0], land: { ...land, z: land.z.slice() }, w: W, h: H, opts: { view: '3d' } };
+  // NOMAD's sand and VISUAL-B's arbor stood in for, to see what the worker hands them
+  const asked = {};
+  others['./sand.ts'] = { sandPicture: (g, look) => { asked.sand = look; return new Uint8ClampedArray(g.win.w * g.win.h * 4); } };
+  others['./arbor.ts'] = { arborPicture: (g, look) => { asked.arbor = look; return new Uint8ClampedArray(g.win.w * g.win.h * 4); } };
+  let worn = 0;
+  const reliefOf = G.reliefOf;
+  G.reliefOf = (land) => { worn += 1; return reliefOf(land); };
+  load('map/looks/worker');
+  const land = L.roll('coast', 9), held = L.hold(land), job = { id: 7, held, w: W, h: H, look: 'ink', view: '3d', night: false };
   globalThis.self.onmessage({ data: job });
-  const first = sent[0]?.m, want = R.render(NAMES[0], G.groundOf(land, G.windowOf(W, H)), { view: '3d' });
-  ok(first && first.id === 7 && first.w === W && first.h === H && sent[0].give?.[0] === first.pixels && new Uint8ClampedArray(first.pixels).every((v, i) => v === want[i]), 'L9 the worker answers with the picture render() makes, and hands its bytes over');
-  let t = process.hrtime.bigint();
-  globalThis.self.onmessage({ data: { ...job, id: 8, opts: {} } });
-  const again = Number(process.hrtime.bigint() - t) / 1e6;
-  ok(sent[1]?.m.id === 8 && !sent[1].m.failed, 'L9 a second picture of the same land comes from the ground it kept', `${again.toFixed(0)} ms`);
-  globalThis.self.onmessage({ data: { ...job, id: 9, name: 'no-such-look', land: null } });
-  ok(sent[2]?.m.id === 9 && typeof sent[2].m.failed === 'string', 'M9 a job it cannot draw is answered with the reason, not silence');
+  const first = sent[0]?.m, want = R.render('ink', G.groundOf(L.read(held), G.windowOf(W, H)), { view: '3d' });
+  ok(first && first.id === 7 && !first.failed && first.pixels.length === W * H * 4 && sent[0].give?.[0] === first.pixels.buffer && first.pixels.every((v, i) => v === want[i]) && first.ms >= 0, 'L9 the worker answers with the look\'s picture of her land, and hands its bytes over', first?.failed);
+  globalThis.self.onmessage({ data: { ...job, id: 8, view: undefined } });
+  ok(sent[1]?.m.id === 8 && !sent[1].m.failed && worn === 1, 'L9 a second picture of the same land comes from the ground it kept', `${worn} worn`);
+  const sand = { lo: [1, 2, 3], mid: [4, 5, 6], hi: [7, 8, 9], top: [10, 11, 12], sea: [13, 14, 15] };
+  globalThis.self.onmessage({ data: { ...job, id: 9, look: 'sand', night: true, colours: sand } });
+  const given = asked.sand;
+  globalThis.self.onmessage({ data: { ...job, id: 10, look: 'sand', night: false, view: undefined } });
+  ok(sent[2]?.m.id === 9 && !sent[2].m.failed && given?.night === true && given.raised === true && given.sand === sand && asked.sand.raised === false && asked.sand.sand.sea.length === 3, 'L9 NOMAD\'s sand is given night, raised and the theme\'s colours; with none, its own', JSON.stringify(given));
+  globalThis.self.onmessage({ data: { ...job, id: 11, look: 'arbor' } });
+  ok(sent[4]?.m.id === 11 && !sent[4].m.failed && asked.arbor?.raised === true, 'L9 VISUAL-B\'s arbor is given raised');
+  globalThis.self.onmessage({ data: { ...job, id: 12, look: 'no-such-look' } });
+  globalThis.self.onmessage({ data: { ...job, id: 13, held: 'not a land' } });
+  ok(sent[5]?.m.id === 12 && typeof sent[5].m.failed === 'string' && sent[6]?.m.id === 13 && typeof sent[6].m.failed === 'string', 'M9 a job it cannot draw is answered with the reason, not silence');
+  const bare = D.drawsOf({});
+  ok(bare.ink && !bare.sand && !bare.arbor, 'M9b a look whose file is not there is not offered');
+  G.reliefOf = reliefOf;
   delete globalThis.self;
 }
 
 // ---- L10 ----
+// PARKED - SUPERSEDED: the worker is inlined, so that it starts from a file:// page too, as the desktop app loads. The original, verbatim, no longer runs:
+//   ok(door.includes("new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })") && !/from '\.\/(render|inkwash|pen|worker)'/.test(door.replace(/import type [^;]*;/g, '')), 'L10 the door draws in a worker and loads none of the drawing itself');
 {
   const door = src('map/looks/door.ts');
-  ok(door.includes("new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })") && !/from '\.\/(render|inkwash|pen|worker)'/.test(door.replace(/import type [^;]*;/g, '')), 'L10 the door draws in a worker and loads none of the drawing itself');
+  ok(door.includes("import InlineWorker from './worker.ts?worker&inline';") && !/from '\.\/(draws|ink|pen|chart|hex|others|worker)'/.test(door.replace(/import type [^;]*;/g, '')), 'L10 the door draws in a worker of its own and loads none of the drawing itself');
+}
+
+// ---- L11 ----
+{
+  globalThis.ImageData = class { constructor(data, w, h) { if (data.length !== w * h * 4) throw new Error('wrong size'); this.data = data; this.width = w; this.height = h; } };
+  const door = load('map/looks/door');
+  const made = [];
+  const make = () => { const w = { jobs: [], ended: false, postMessage(j) { this.jobs.push(j); }, terminate() { this.ended = true; } }; made.push(w); return w; };
+  const answer = (w, over = {}) => { const j = w.jobs.at(-1); w.onmessage({ data: { id: j.id, pixels: new Uint8ClampedArray(j.w * j.h * 4), ms: 5, ...over } }); };
+  const wish = (held) => ({ held, w: 16, h: 10, look: 'ink', night: false });
+  const map = door.painter(make);
+  const one = map.paint(wish('a'));
+  const two = map.paint(wish('b'));
+  const dropped = await one;
+  ok(dropped === null && made.length === 2 && made[0].ended && made[1].jobs.length === 1, 'L11 a newer wish drops the one being drawn: nothing waits behind it');
+  answer(made[1]);
+  const got = await two;
+  ok(got?.image.width === 16 && got.image.height === 10 && got.ms === 5, 'L11 the newer wish is answered with its picture');
+  const kept = await map.paint(wish('b'));
+  ok(kept?.image === got?.image && kept.ms === 0 && made[1].jobs.length === 1, 'L11 a picture just made comes back without drawing it again');
+  const failed = map.paint(wish('c'));
+  answer(made[1], { pixels: undefined, failed: 'no' });
+  const broke = map.paint(wish('d'));
+  made[1].onerror({});
+  const thrown = door.painter(() => { throw new Error('no workers'); }).paint(wish('e'));
+  const going = map.paint(wish('f'));
+  map.end();
+  ok((await failed) === null && (await broke) === null && (await thrown) === null && (await going) === null && made.at(-1).ended, 'M11 a picture that cannot be drawn, a worker that fails or cannot start, and a map that goes: "no picture"');
+  const big = door.sizeFor(2000, 1250, 2), small = door.sizeFor(400, 250, 2);
+  ok(big.w * big.h <= 2000000 * 1.001 && Math.abs(big.w / big.h - 1.6) < 0.01 && small.w === 800 && small.h === 500, 'L11 a picture is drawn as fine as the screen, up to two million points', JSON.stringify([big, small]));
+  delete globalThis.ImageData;
+}
+
+// ---- L12 ----
+{
+  const n = load('map/looks/names');
+  const at = (pick, theme) => n.lookInForce(pick, theme);
+  ok(at(undefined, 'machina') === 'machina' && at(undefined, 'plateau') === 'arbor' && at(undefined, 'nomad') === 'sand' && at(undefined, 'flux') === 'machina' && at('ink', 'nomad') === 'ink' && at('machina', 'plateau') === 'machina' && at('zzz', 'plateau') === 'arbor', 'L12 the look in force is her pick, else the theme\'s own');
 }
 
 // ---- L8 ----
