@@ -1,0 +1,25 @@
+/* TRACK CHANGES (TRUST; reorg/TrackChanges.tsx; the Wrizors' look). In the two menus only: nothing here touches the page. The list wears her Comments' rows (the Marks list's own classes). A change is in pencil,
+   a gray of its own, never orange, never green: her words in a row are the panel's own. */
+.wz-track{ --track-fill:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); --track-lit:var(--drawn-tint, color-mix(in srgb, var(--text-hi) 13%, transparent)); }
+.wz-track-line{ display:flex; width:100%; align-items:baseline; gap:8px; padding:2px 0; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.wz-track-count{ margin-left:auto; opacity:.8; }
+.wz-track-line:hover .wz-track-count, .wz-track-line:focus-visible .wz-track-count{ opacity:1; }
+.wz-track-since{ margin:2px 0 4px; opacity:.8; }
+.wz-track-group{ display:flex; align-items:center; gap:8px; margin-top:10px; padding-bottom:3px; border-bottom:1px solid color-mix(in srgb, var(--text-hi) 22%, transparent); }
+.wz-track-group > span{ font-weight:600; }
+.wz-track-sign{ color:var(--text-mid); }
+.wz-track-group .wz-track-every{ margin-left:auto; }
+.wz-track-every{ padding:2px 0; background:none; border:0; color:var(--text-mid); font:inherit; cursor:pointer; }
+.wz-track-every:hover, .wz-track-every:focus-visible{ color:var(--text-hi); }
+.wz-track-row{ display:flex; flex-direction:column; align-items:stretch; }
+.wz-track-row > .wz-marks-go{ display:block; min-width:0; }
+.wz-track-row .wz-marks-words{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.wz-track-now{ display:block; margin-top:2px; opacity:.72; font-size:.92em; }
+.wz-track-acts{ display:none; gap:6px; padding:4px 0 6px; }
+.wz-track-row:hover, .wz-track-row:focus-within{ background:var(--track-fill); }
+.wz-track-row:hover .wz-track-acts, .wz-track-row:focus-within .wz-track-acts{ display:flex; }
+.wz-track-act{ min-height:26px; padding:0 10px; cursor:pointer; background:var(--track-fill); border:1px solid transparent; color:var(--text-hi); font:inherit; }
+.wz-track-act:hover, .wz-track-act:focus-visible{ background:var(--track-lit); outline:none; }
+.wz-track-all{ margin-left:auto; }
+.wz-track-note, .wz-track-ask p{ margin:6px 0; }
+.wz-track-ask button{ margin-right:6px; min-height:28px; padding:0 10px; cursor:pointer; background:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); border:1px solid transparent; color:inherit; font:inherit; }

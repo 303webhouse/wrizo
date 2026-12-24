@@ -1495,6 +1495,20 @@ function PageEditorView({ id }: { id: string }) {
     if (el) { el.querySelectorAll<HTMLElement>('.md-cite[data-preview]').forEach((x) => delete x.dataset.preview); printCites(el); }   // a previewed page she did not keep goes back
     if (back && el && c) { el.focus(); setCaretOffset(el, c.end); }
   };
+  // TRACK CHANGES (TRUST, Dec 24; reorg/TrackChanges.tsx): Give Back and Take Out come in here, so they are an ordinary edit of her Page: one undo step, saved as her typing is, drawn through the rows
+  const trackWrite = useRef<(next: string, caret: number) => void>(() => {});
+  trackWrite.current = (next, caret) => {
+    const el = editorRef.current;
+    if (!el || (mode !== 'drafting' && mode !== 'revise')) return;
+    getRegisteredUndoStack(el)?.record({ text: next, caret }, 'atomic');
+    onTextChange(next);
+    if (!writeRows(el, next, caret, null)) decorateEditorFor(el, next, caret, setCaretOffset, t => decorateMarkdownForCard(t, null));
+  };
+  useEffect(() => {
+    const on = (e: Event) => { const d = (e as CustomEvent<{ id: string; text: string; caret: number }>).detail; if (d?.id === id) trackWrite.current(d.text, d.caret); };
+    window.addEventListener('wz-track-write', on);
+    return () => window.removeEventListener('wz-track-write', on);
+  }, [id]);
   const applyRailFormat = (action: FormatAction) => {
     if (mode !== 'drafting') return;   // 112-A's guard, unchanged in scope
     if (typewriterForPage(id, textRef.current.trim().length === 0)) return;   // PHASE 1 (S4) / typewriter-scope: Format is greyed while THIS page's own Typewriter is on, and its shortcuts (Ctrl/Cmd+B/I/U) are blocked with it
