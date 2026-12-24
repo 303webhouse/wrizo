@@ -49,7 +49,7 @@ export function pageSetupFor(style: DocStyle): PageSetupPatch | null {
 export type SpecialKind = 'title' | 'abstract' | 'toc' | 'ack' | 'sources' | 'appendix' | 'index';
 /** The order the Special Parts keep: the front four, the body between, then the sources, then the Appendix last. */
 const RANK: Record<SpecialKind, number> = { title: 0, abstract: 1, toc: 2, ack: 3, sources: 100, appendix: 101, index: 102 };
-const NAMES: Record<Exclude<SpecialKind, 'sources'>, string> = { title: 'Title Page', abstract: 'Abstract', toc: 'Table of Contents', ack: 'Acknowledgements', appendix: 'Appendix', index: 'Index' };
+const NAMES: Record<Exclude<SpecialKind, 'sources'>, string> = { title: 'Title Page', abstract: 'Abstract', toc: 'Table of Contents', ack: 'Acknowledgments', appendix: 'Appendix', index: 'Index' };
 /** What a Special Part is called (the sources Part by the style guide; null where it has none). */
 export const specialName = (kind: SpecialKind, style: DocStyle): string | null => (kind === 'sources' ? sourcesName(style) : NAMES[kind]);
 /** Title Page and Bibliography are Machina's existing templates; the rest are empty named Parts. */
@@ -186,8 +186,8 @@ const SECOND_WAVE_PRESETS: readonly Preset[] = [
   std('lesson-plan', 'academic', 'Lesson Plan', ['Goal', 'What They Already Know', 'Activity', 'Check', 'Next Time']),
   std('series-bible', 'creative', 'Series Bible', ['Logline', 'The World', 'Characters', 'The Pilot', 'Season One', 'Future Seasons', 'Why Now']),
   std('podcast-episode', 'creative', 'Podcast Episode', ['Cold Open', 'Intro', 'Segment 1', 'Segment 2', 'Segment 3', 'Outro']),
-  std('poetry-collection', 'creative', 'Poetry Collection', ['Title Page', 'Table of Contents', 'Poem 1', 'Poem 2', 'Poem 3', 'Poem 4', 'Poem 5', 'Notes', 'Acknowledgements']),
-  std('linked-stories', 'creative', 'Linked Stories', ['Title Page', 'Story 1', 'Story 2', 'Story 3', 'Story 4', 'Story 5', 'Acknowledgements']),
+  std('poetry-collection', 'creative', 'Poetry Collection', ['Title Page', 'Table of Contents', 'Poem 1', 'Poem 2', 'Poem 3', 'Poem 4', 'Poem 5', 'Notes', 'Acknowledgments']),
+  std('linked-stories', 'creative', 'Linked Stories', ['Title Page', 'Story 1', 'Story 2', 'Story 3', 'Story 4', 'Story 5', 'Acknowledgments']),
   std('memoir-in-essays', 'creative', 'Memoir in Essays', ['Essay 1', 'Essay 2', 'Essay 3', 'Essay 4', 'Essay 5', 'Essay 6']),
   std('nonfiction-book', 'creative', 'Nonfiction Book', ['Introduction', 'Chapter 1', 'Chapter 2', 'Chapter 3', 'Chapter 4', 'Chapter 5', 'Chapter 6', 'Chapter 7', 'Chapter 8', 'Conclusion', 'Notes', S]),
   std('case-study', 'business', 'Case Study', ['The Client', 'The Challenge', 'What We Did', 'The Result', 'In Their Words']),

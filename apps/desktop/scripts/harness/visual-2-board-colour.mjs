@@ -24,9 +24,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // each theme's id, its name, its word for the colour line, its six slot words, and its "No colour"
 const THEMES = [
-  ['plateau', 'Arbor', ['Olive', 'Sea', 'Cold blue', 'Madder', 'Honey', 'Iron'], /^No colour$/i],
-  ['flux', 'Flux', ['Cyan', 'Lime', 'Pink', 'Ice', 'Teal', 'Deep cyan'], /^No colour$/i],
-  ['machina', 'Machina', ['Outline', 'Pale', 'Blue', 'Yellow', 'Mid', 'Solid'], /^No colour$/i],
+  // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+  //> ['plateau', 'Arbor', ['Olive', 'Sea', 'Cold blue', 'Madder', 'Honey', 'Iron'], /^No colour$/i],
+  ['plateau', 'Arbor', ['Olive', 'Sea', 'Cold blue', 'Madder', 'Honey', 'Iron'], /^No color$/i],
+  // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+  //> ['flux', 'Flux', ['Cyan', 'Lime', 'Pink', 'Ice', 'Teal', 'Deep cyan'], /^No colour$/i],
+  ['flux', 'Flux', ['Cyan', 'Lime', 'Pink', 'Ice', 'Teal', 'Deep cyan'], /^No color$/i],
+  // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+  //> ['machina', 'Machina', ['Outline', 'Pale', 'Blue', 'Yellow', 'Mid', 'Solid'], /^No colour$/i],
+  ['machina', 'Machina', ['Outline', 'Pale', 'Blue', 'Yellow', 'Mid', 'Solid'], /^No color$/i],
 ];
 const SLOTS = ['a', 'b', 'c', 'd', 'e', 'f'];
 
@@ -94,7 +100,9 @@ await withHarness(async (app) => {
   const menu = async (id) => { const hit = await press(MORE(id), 500); return hit ? app.evalJs(LIST) : []; };
   // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
   // const colourLines = (list) => list.filter((l) => /^Colour: /.test(l));
-  const colourLines = (list) => list.filter((l) => /^Colour: /.test(l));
+  // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+  //> const colourLines = (list) => list.filter((l) => /^Colour: /.test(l));
+  const colourLines = (list) => list.filter((l) => /^Color: /.test(l));
   // the one line of swatches: each as [its slot, its name, whether it is the one marked]
   const swatches = () => app.evalJs("[...document.querySelectorAll('.wz-ctx .wz-ctx-picks .wz-ctx-pick')].map((b) => [b.getAttribute('data-ctx-pick'), b.getAttribute('aria-label'), b.getAttribute('aria-checked')])");
   const lineOf = (sw, words, none, worn) => sw.length === 7 && sw[0][0] === 'none' && none.test(sw[0][1] || '') && same(sw.slice(1).map((x) => x[0]), SLOTS) && same(sw.slice(1).map((x) => x[1]), words) && same(sw.filter((x) => x[2] === 'true').map((x) => x[0]), [worn]);
@@ -102,7 +110,9 @@ await withHarness(async (app) => {
   for (const [theme, name, words, none] of THEMES) {
     const board = `bc-board-${theme}`;
     const loose = `bc-loose-${theme}`;
-    const want = words.map((w) => `Colour: ${w}`);
+    // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+    //> const want = words.map((w) => `Colour: ${w}`);
+    const want = words.map((w) => `Color: ${w}`);
     // the door is pressed only when its list is not already open (the rail may come back as she left it)
     const unless = (rowId, door) => async () => { await sleep(300); if (!(await app.evalJs(`!!document.querySelector(${JSON.stringify(ROW(rowId))})`))) await press(door, 300); };
     const projectList = unless(board, '[data-reorg-rail] [data-reorg-where]');

@@ -30,7 +30,7 @@ const WORDS: Record<string, string[]> = {
   flame: ['flame', 'fire', 'kiln', 'ember', 'burn', 'candle', 'lamp', 'hearth', 'torch', 'ash', 'smoke', 'forge', 'furnace', 'spark'],
   book: ['book', 'ledger', 'letter', 'library', 'diary', 'archive', 'manuscript', 'codex', 'scroll'],   // not page, chapter, story or journal: those are what her Sections are CALLED, not what they are about
   wave: ['wave', 'sea', 'ocean', 'river', 'tide', 'water', 'rain', 'lake', 'shore', 'flood', 'harbour', 'harbor', 'stream'],
-  boat: ['boat', 'ship', 'sail', 'voyage', 'ferry', 'raft', 'oar', 'anchor', 'sailor', 'harbourmaster'],
+  boat: ['boat', 'ship', 'sail', 'voyage', 'ferry', 'raft', 'oar', 'anchor', 'sailor', 'harbourmaster', 'harbormaster'],
   key: ['key', 'lock', 'secret', 'locked', 'unlock', 'cipher', 'vault'],
   bird: ['bird', 'wing', 'flight', 'feather', 'nest', 'sparrow', 'crow', 'raven', 'gull', 'heron', 'hawk', 'owl', 'song'],
   mountain: ['mountain', 'hill', 'ridge', 'peak', 'climb', 'summit', 'valley', 'cliff', 'stone', 'rock', 'quarry'],
