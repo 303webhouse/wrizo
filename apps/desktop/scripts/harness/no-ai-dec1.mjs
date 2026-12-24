@@ -3,7 +3,7 @@
 // NO AI IS CALLED, and every request to /api/tutor/ is counted. The switch is the preference fact `noAi` (users.prefs; browserless half: no-ai-server.mjs).
 //   C1  CONTROL, the switch off: a Page's Back menu has its Feedback tab and the composer; the walk offers its AI panel and its tab
 //   N1  Settings holds the switch, off to begin with; one press turns it on, and the saved fact (`noAi.on`) is in the browser's record
-//   N2  on: a Page's Back menu has no Feedback tab (the tab row is Plan and Sources), and nowhere in the panel is a composer, Send, lens, roster, log or notes section: gone, not greyed
+//   N2  on: a Page's Back menu keeps its Feedback tab (Dec 23: it holds her Marks), and nowhere in the panel is a composer, Send, lens, roster, log or notes section: gone, not greyed (the line as it was is parked at the check)
 //   N3  on: the walk shows no AI panel and no AI tab, and no question to ask
 //   N4  on: not one request to /api/tutor/ in all of it (opening the menu, the tabs, the walk)
 //   N5  on, after a reload: it is still on (saved) and the doors are still gone
@@ -95,7 +95,7 @@ const withFeedbackOpen = async (app) => {
   await openMenu(app);
   const tabs = await read(app, TABS);
   if (tabs.includes('tutor')) { await click(app, '#wz-tutor-tab-tutor'); await sleep(600); }
-  return { tabs, panel: await read(app, PANEL) };
+  return { tabs, panel: await read(app, PANEL), marks: await read(app, "!!document.querySelector('[data-marks]')") };
 };
 const walkOpen = async (app) => {
   await run(app, 'await window.__gw.toDoor(); await window.__vi.sleep(500);');
@@ -126,8 +126,11 @@ async function perTheme(app, theme, name) {
   // N2..N4 - on
   await openPage(app, s.id);
   const on = await withFeedbackOpen(app);
-  ok('N2: on, the Back menu has no Feedback tab (Plan and Sources remain) and the panel holds no composer, Send, lens, roster, log or notes: gone, not greyed' + tag,
-    !on.tabs.includes('tutor') && on.tabs.includes('plan') && on.tabs.includes('links') && gone(on.panel), on);
+// PARKED 2026-12-23 (Fable, Dec 23 12:53 pm: Marks live in the Feedback tab, so with No AI on the tab stays and holds her Marks, and nothing in it asks the AI). The line as it stood, verbatim; live successor below:
+//   ok('N2: on, the Back menu has no Feedback tab (Plan and Sources remain) and the panel holds no composer, Send, lens, roster, log or notes: gone, not greyed' + tag,
+//     !on.tabs.includes('tutor') && on.tabs.includes('plan') && on.tabs.includes('links') && gone(on.panel), on);
+  ok('N2: on, the Back menu keeps its Feedback tab (Plan and Sources remain), it holds her Marks, and nothing in it asks the AI: no composer, Send, lens, roster, log or notes (gone, not greyed)' + tag,
+    on.tabs.includes('tutor') && on.tabs.includes('plan') && on.tabs.includes('links') && gone(on.panel) && on.marks === true, on);
   const w1 = await walkOpen(app);
   ok('N3: on, the walk shows no AI panel, no AI tab and no question to ask (the walk itself still opens)' + tag, w1.card && !w1.panel && !w1.tab && w1.ask === 0, w1);
   ok('N4: on, not one request to /api/tutor/ (the menu, the tabs and the walk)' + tag, (await asks(app)) === 0, await asks(app));
@@ -138,7 +141,9 @@ async function perTheme(app, theme, name) {
   await openPage(app, s.id);
   const again = await withFeedbackOpen(app);
   const savedAfter = await read(app, "(() => { try { return JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').noAi?.on ?? null; } catch { return 'unreadable'; } })()");
-  ok('N5: after a reload it is still on, and the doors are still gone' + tag, savedAfter === true && !again.tabs.includes('tutor') && gone(again.panel), { savedAfter, again });
+// PARKED 2026-12-23 (Fable, Dec 23 12:53 pm: Marks live in the Feedback tab, so with No AI on the tab stays and holds her Marks, and nothing in it asks the AI). The line as it stood, verbatim; live successor below:
+//   ok('N5: after a reload it is still on, and the doors are still gone' + tag, savedAfter === true && !again.tabs.includes('tutor') && gone(again.panel), { savedAfter, again });
+  ok('N5: after a reload it is still on, the Feedback tab still holds her Marks, and the doors to the AI are still gone' + tag, savedAfter === true && again.tabs.includes('tutor') && again.marks === true && gone(again.panel), { savedAfter, again });
 
   // N6 - a Journal page's writing prompt is the deck's, not AI
   await run(app, "window.wrizoCreateJournalPage({ id: 'na-j', text: 'A journal page.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'journal' }); window.wrizoFlushNow(); return true;");

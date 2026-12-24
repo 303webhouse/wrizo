@@ -1,6 +1,6 @@
 import type { Box } from '../types';
 import { alsoFieldOf, nameKey } from './cardNames';
-import { kindsOn, MAX_VALUE, moveField, withCardValue, withField } from './cardKinds';
+import { kindsOn, MAX_FIELDS, MAX_VALUE, moveField, withCardValue, withField } from './cardKinds';
 import type { DeskTermId } from './lexicon/terms';
 
 // FIRST NAMES (PRESETS-B; Fable, Dec 23, 8:24 am). Her Card says "Maren Oake" and her pages say "Maren". The rule stays: a part of a name is never counted by itself. It is shown to her that it is there, and
@@ -43,8 +43,11 @@ export function partsOf(name: string, own: readonly string[], theirs: (word: str
 export interface Taken { card: string; field: string; before: string | null; after: string }
 
 const fieldsOf = (boxes: Box[], card: Box) => kindsOn(boxes).find((k) => k.id === card.cardKind)?.fields;
-// the preset's own Person from before Also Called may still be given it; one she removed stays removed
-const lacks = (boxes: Box[], card: Box): boolean => card.cardKind === 'person' && !fieldsOf(boxes, card)?.some((f) => f.id === 'alsocalled');
+// the preset's own Person from before Also Called may still be given it; one she removed stays removed. Only where the kind is there to take the field and has room for it: an offer is never a button that does nothing
+const lacks = (boxes: Box[], card: Box): boolean => {
+  const fields = fieldsOf(boxes, card);
+  return card.cardKind === 'person' && !!fields && !fields.some((f) => f.id === 'alsocalled') && fields.filter((f) => !f.hidden).length < MAX_FIELDS;
+};
 const joined = (was: unknown, word: string): string | null => {
   if (was !== undefined && typeof was !== 'string') return null;
   const after = typeof was === 'string' && was.trim() ? `${was}, ${word}` : word;

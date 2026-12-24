@@ -1,4 +1,5 @@
 import type { DeskTermId } from '../store/deskLexicon';
+import type { CardKindDef } from '../types';
 
 // The deck engine's shape. A Card Deck is a preset: an optional wizard that narrows choices, then deals a pre-built set of cards onto a board. This file is the ENTIRE static-data contract a deck definition satisfies; the engine (DeckWizard.tsx + engine.ts) is deck-agnostic: it renders what a definition declares and calls its own `deal`. Zero schema: a DeckDefinition is a plain static in-memory object, never persisted, never user data, shipped with the app like KIND_META/PICKER_GROUPS (store/kindLabels.ts); nothing here is a database row or a new Box field. Lexicon discipline: every string a definition names is a DeskTermId (a lexicon KEY), never a raw string, resolved through deskTerm() at deal time (engine.ts), the non-hook escape hatch persistence.ts's SYSTEM_BOARD_TITLE_TERM and kindLabels.ts already use. [types §1]
 
@@ -55,6 +56,8 @@ export interface DealtCardSpec {
   // not been given guided content, or a hand-built one) deals exactly as it always did.
   prompt?: string;
   deckStep?: { deck: string; step: string };
+  // the kind this card is dealt as (an Event, from the Timeline preset): the Board is given its definition once
+  kind?: CardKindDef;
   // W3 - From my pages: the page this card is grafted to. The engine only RECORDS it (MaterializedDeal.grafts); the caller makes the graft through the board (BoardEditor.onDeckDealt).
   graftTo?: string;
   x: number;

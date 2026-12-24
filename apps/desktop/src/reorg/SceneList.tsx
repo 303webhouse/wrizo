@@ -27,10 +27,13 @@ export interface SceneListProps {
   onGo: (sectionId: string, sceneId: string) => void;
   /** the page a scene starts on, as words ("p. 4"); '' when it has none */
   pageOf: (sceneId: string) => string;
+  /** a screenplay's Scenes tab: the scene's number through the whole script, and the one her caret is in */
+  numberOf?: (sceneId: string) => number;
+  here?: string | null;
   onMove: (from: string, scene: string, to: string, before: string | null, title: string) => void;
 }
 
-export function SceneList({ sectionId, rows, label, untitled, grip, canMove, prev, next, onGo, pageOf, onMove }: SceneListProps) {
+export function SceneList({ sectionId, rows, label, untitled, grip, canMove, prev, next, onGo, pageOf, numberOf, here = null, onMove }: SceneListProps) {
   const [drop, setDrop] = useState<{ id: string; after: boolean } | null>(null);
   const title = (r: SceneRow) => r.title || untitled;
 
@@ -73,11 +76,12 @@ export function SceneList({ sectionId, rows, label, untitled, grip, canMove, pre
   return (
     <ol className="reorg-scenes" data-scene-list={sectionId} aria-label={label}>
       {rows.map((r, i) => (
-        <li key={r.id} data-scene-li={r.id} data-drop={drop && drop.id === r.id ? (drop.after ? 'after' : 'before') : undefined}
+        <li key={r.id} data-scene-li={r.id} data-here={r.id === here ? '' : undefined} data-drop={drop && drop.id === r.id ? (drop.after ? 'after' : 'before') : undefined}
           onDragOver={over(r)} onDrop={release(i)} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrop(null); }}>
           {canMove && <span className="reorg-scene-grip" data-scene-grip="" title={grip} aria-hidden="true" draggable
             onDragStart={(e) => { e.stopPropagation(); e.dataTransfer.setData(SCENE_DRAG, JSON.stringify({ from: sectionId, scene: r.id, title: title(r) })); e.dataTransfer.effectAllowed = 'move'; }}
             onDragEnd={() => setDrop(null)} />}
+          {numberOf && <span className="reorg-scene-num" data-scene-num="">{numberOf(r.id)}</span>}
           {/* the name is a handle too, as a Section's tile is: a press without a drag jumps */}
           <button type="button" className="reorg-scene" data-scene={r.id} draggable={canMove || undefined}
             aria-keyshortcuts={canMove ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}

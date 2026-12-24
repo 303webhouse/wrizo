@@ -8,3 +8,10 @@
 .board-canvas[data-card-sizes] .board-box > .board-text .board-pin-excerpt{ font-size:var(--bc-note); }
 /* a Page Card's words are a look at its Page, and it does not grow to them: one drawn small cuts them, with no bar down its side */
 .board-canvas[data-card-sizes] .board-box > .board-pin{ overflow:hidden; }
+/* A BOARD BESIDE A PAGE (reorg/split/SplitBoard.tsx): a Card of words has its saved height as its least, and is as tall as its words when they need more. On the screen alone; nothing is saved */
+.wz-split-board-canvas .board-box[data-grows]{ display:grid; grid-template:minmax(0, 1fr) / minmax(0, 1fr); }
+.wz-split-board-canvas .board-box[data-grows] > .board-text{ height:auto; }
+/* more words than the room under it: they fade into the Card's own ground at its foot */
+.wz-split-board-canvas .board-box[data-grows][data-cut] > .board-text{ overflow:hidden; }
+.wz-split-board-canvas .board-box[data-grows][data-cut]::after{ content:''; position:absolute; left:1px; right:1px; bottom:1px; height:26px; pointer-events:none; background:linear-gradient(to bottom, transparent, var(--split-card-ground, var(--card-stock)) 85%); }
+:root[data-theme='nomad'] .wz-split-board-canvas{ --split-card-ground:var(--paper); }   /* Nomad's Cards have no ground of their own */

@@ -134,7 +134,9 @@ function measure(): Box | null {
   // S3c (its frames: doors lay on the open Themes panel's switches): the rail's own pop-out panels take their side too, whichever side the rail is on
   const pop = shown('.wz-cascade-panel');
   const popLeft = pop && pop.left + pop.width / 2 < r.left + r.width / 2 ? pop.right : 0;
-  const popRight = pop && !popLeft ? pop.left : window.innerWidth;
+  // WHAT STANDS BESIDE THE PAGE (Split Screen's Board or Page, Workshop's side) takes the right margin whole: a point of light and its trail stood on top of it (seen at 1366, Dec 23)
+  const side = shown('.wz-split-asset');
+  const popRight = Math.min(pop && !popLeft ? pop.left : window.innerWidth, side && side.left > r.left ? side.left : window.innerWidth);
   // THE SHEET IS THE PAGE (item 3g, Dec 18; N1a's frames at 1366: a door stood on the sheet's edge, 12 px in, with the path under it): since the page became a sheet, .mode-page is the paper she sees,
   // wider than her words' column, so the margins end at whichever edge is outermost
   const sheet = paperOf()?.getBoundingClientRect();
