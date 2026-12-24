@@ -156,6 +156,8 @@
   .wz-export-cols > section:first-child{ padding:0 20px 0 0; }
   .wz-export-cols > section:last-child{ padding:0 0 0 20px; }
   .wz-export-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+  /* a screenplay's line under the name can take two lines here: every card keeps room for two, so a row's names stay level */
+  .wz-export-cards--script .wz-export-for{ min-height:2lh; }
 }
 @media (max-width:1200px){
   .wz-export-keys{ display:none; }
