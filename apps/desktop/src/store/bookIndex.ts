@@ -127,13 +127,14 @@ export function takeOut(i: BookIndex, id: string, at: string): BookIndex {
 export function putUnder(i: BookIndex, id: string, parent: string | null, at: string): BookIndex {
   const e = i.entries[id];
   if (!e) return i;
+  if ((e.under ?? null) === (parent || null)) return i;
   for (let p = parent, n = 0; p && n < 64; p = i.entries[p]?.under ?? null, n += 1) if (p === id) return i;
   const { under: _was, ...rest } = e;
   return put(i, id, parent ? { ...rest, under: parent, at } : { ...rest, at });
 }
 export function seeAlso(i: BookIndex, id: string, other: string, on: boolean, at: string): BookIndex {
   const e = i.entries[id];
-  if (!e || id === other || !i.entries[other]) return i;
+  if (!e || id === other || !i.entries[other] || (e.see ?? []).includes(other) === on) return i;
   const see = (e.see ?? []).filter((x) => x !== other);
   return put(i, id, { ...e, see: on ? [...see, other] : see, at });
 }

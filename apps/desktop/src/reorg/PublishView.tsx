@@ -2,6 +2,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExt
 import { numberNotes } from '../store/noteMarks';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
+import { IndexPublished } from '../components/IndexSheet';
 import { readPublication, downloadPublication, downloadWord, downloadProsePdf, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
 import { fillPictures } from '../store/figureArt';
 import { attachedOf, includePlanOf } from './docSettings';
@@ -89,7 +90,7 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
                 </label>
               )}
               {head(p)}
-              {p.empty ? <p className="reorg-pub-empty">{t('reorgPubEmptyPart')}</p> : <div className="reorg-pub-words" dangerouslySetInnerHTML={{ __html: p.view }} />}
+              {p.empty ? <p className="reorg-pub-empty">{t('reorgPubEmptyPart')}</p> : p.index ? <IndexPublished entryId={p.id} docId={p.index} ids={chosen} plan={planNow()} read={doc} /> : <div className="reorg-pub-words" dangerouslySetInnerHTML={{ __html: p.view }} />}
             </section>
           );
         })}

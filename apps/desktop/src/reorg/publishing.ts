@@ -1,4 +1,6 @@
 import { buildsItself, citedBy, withBuilt } from '../store/builtSources';
+import { isIndexSection } from '../store/bookIndex';
+import { indexPrint, indexWords } from './indexActs';
 import { namedKindOf } from '../store/boardKind';
 import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { rowBooks } from '../store/seriesPlan';
@@ -51,6 +53,9 @@ export interface PubViewPart extends PubPart {
   view: string;
   /** no words and no ink: the view says so in a line, the file says nothing */
   empty: boolean;
+  /** her Index (reorg/indexActs.ts): the Doc it reads, and its words with the pages as laid (the PDF's) */
+  index?: string;
+  indexPaged?: (ids: readonly string[], plan: PubPlan | null) => ReturnType<NonNullable<PubPart['builds']>>;
   /** Word only (D7): its characters go as they are (a screenplay, a board, a template that is not prose); the page's own face and size when she chose them */
   plain?: boolean;
   face?: string;
@@ -125,9 +130,13 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     if (!stored) return;
     const hers = mark ? { ...stored, text: mark(r.id, stored.text ?? '') } : stored;
     // a Sources Section with nothing of hers in it goes out as the list it builds (store/builtSources.ts): read here from every Section, again from the chosen ones as a file is made
-    const builds = buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : hers;
-    const e = said && !builds ? withComments(made0, said) : made0;
-    const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !e.pageSettings?.template);
+    // HER INDEX (store/bookIndex.ts): a Section that builds itself too. Here its entries stand with no page: the pages are a whole layout, worked out only where they are shown or go out
+    const index = made && set && isIndexSection(hers) ? set.id : null;
+    const indexAs = (ids: readonly string[] | null, plan: PubPlan | null, numbers: boolean): JournalEntry => ({ ...hers, text: indexWords(indexPrint(r.id, index!, { ids, plan, numbers })), pageSettings: { ...(hers.pageSettings ?? {}), template: undefined } as JournalEntry['pageSettings'] });
+    const builds = !index && buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : index ? indexAs(null, null, false) : hers;
+    const fields = (made: JournalEntry) => { if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; };
+    const e = said && !builds && !index ? withComments(made0, said) : made0;
+    const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !!index || !e.pageSettings?.template);
     // footnotes and endnotes (Nick ruled A, Nov 21): the note lines leave the words, each [^label] in them becomes a private marker the file's own numbering replaces (publishingText.ts layNotes), and the notes go beside the Part already written for the three formats
     // Chicago's cites become notes before hers are read, so the two are numbered together; the others are turned by the file's own words (store/pageExport.ts), so the count leaves them out
     const printed = prose ? citesOut(e.text ?? '', e.id) : e.text ?? '', out = prose && citesAreNotes(e.id) ? printed : e.text ?? '';
@@ -138,17 +147,18 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const lifted = prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE };
     const files = exportPageFiles({ ...e, text: lifted.text });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
-    const words = builds ? 0 : wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote; a built list is not her words
+    const words = builds || index ? 0 : wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote; a built list is not her words
     const web = prose ? markdownToHtml(files.src) : '';
     parts.push({
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
       view: !prose ? esc(files.txt) : lifted.figures.length === 0 ? decorateMarkdownForCard(printed, null) : putFigures(decorateMarkdownForCard(liftFigures(printed, guideFor(e.id), from, figureWords()).text, null), lifted.figures, 'html', inlineHtml),
-      empty: builds ? !e.text : isEmptyPart(e, words) && lifted.figures.length === 0,
+      empty: builds || index ? !e.text : isEmptyPart(e, words) && lifted.figures.length === 0,
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       cites: citedBy(hers.text ?? ''),
-      ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => { const made = withBuilt(hers, chosen, ids); if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; } } : {}),
+      ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => fields(withBuilt(hers, chosen, ids)) } : {}),
+      ...(index ? { index, builds: (_c: readonly string[], ids: readonly string[]) => fields(indexAs(ids, null, false)), indexPaged: (ids: readonly string[], plan: PubPlan | null) => fields(indexAs(ids, plan, true)) } : {}),
       ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : {}),
       ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
       ...pageKeys(e),
@@ -308,11 +318,16 @@ export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, p
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
 }
 
+// HER INDEX IN THE PDF carries the pages as laid; the other files carry the entries alone (Word's own index marks are still to come)
+function withPages(parts: readonly PubViewPart[], plan: PubPlan | null): readonly PubViewPart[] {
+  return parts.map((p) => (p.indexPaged ? { ...p, builds: (_c: readonly string[], ids: readonly string[]) => p.indexPaged!(ids, plan) } : p));
+}
+
 /** PDF, D7: the same again, set in the manuscript face (store/prosePdf.ts). `missing`: the face lacks these characters, so there is no file. */
 export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<'ok' | 'failed' | { missing: string[] }> {
   try {
     await withArt(doc, ids, attach);
-    const out = prosePdf(doc.title, doc.parts, ids, await prosePdfFonts(), plan, attach);
+    const out = prosePdf(doc.title, withPages(doc.parts, plan), ids, await prosePdfFonts(), plan, attach);
     if (!out) return 'failed';
     if ('missing' in out) return out;
     return triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
@@ -341,7 +356,7 @@ export async function downloadPublication(doc: PubDoc, format: PubFormat, ids: r
 export async function publicationPages(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<PdfPage[] | null> {
   try {
     await withArt(doc, ids, attach);
-    const out = prosePdf(doc.title, doc.parts, ids, await prosePdfFonts(), plan, attach);
+    const out = prosePdf(doc.title, withPages(doc.parts, plan), ids, await prosePdfFonts(), plan, attach);
     return out && 'pages' in out ? out.pages : null;
   } catch {
     return null;

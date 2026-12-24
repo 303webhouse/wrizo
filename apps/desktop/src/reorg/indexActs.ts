@@ -8,10 +8,12 @@ import { liveBoxes } from '../store/boxTombstones';
 import { generateId, getJournalEntries, getJournalEntry, getProject, isAutoSet, saveProject } from '../store/persistence';
 import { markPages } from '../store/prosePdf';
 import { worldBoardsOf } from '../store/worldRoomStore';
+import { deskTerm } from '../store/deskLexicon';
 import { wordCount } from '../store/wordCount';
 import type { Project } from '../types';
 import { partsOfDoc } from './parts';
 import { readPublication } from './publishing';
+import type { PubPlan } from './publishingText';
 
 /** The Doc a Section stands in; null for a page that is no Doc. */
 export function indexDocOf(entryId: string): Project | null {
@@ -34,7 +36,7 @@ export function indexedSections(docId: string): ReadSection[] {
 export const indexOf = (docId: string): BookIndex => readIndex(getProject(docId)?.docSettings);
 export function saveIndex(docId: string, next: BookIndex): void {
   const set = getProject(docId);
-  if (!set || next === indexOf(docId)) return;
+  if (!set) return;
   const held = (set.docSettings as { index?: { v?: unknown } } | undefined)?.index;
   if (held && held.v !== 1) return;   // a later shape is another version's: left as it is
   saveProject({ ...set, docSettings: { ...(set.docSettings ?? {}), index: next } });
@@ -92,45 +94,63 @@ export function addFromCards(docId: string): number {
 
 /** ADD A WORD: the entry for what she typed (the one already there, if there is one). '' for nothing typed. */
 export function addWord(docId: string, word: string): string {
-  const out = addEntry(indexOf(docId), word, new Date().toISOString(), generateId());
-  saveIndex(docId, out.index);
+  const was = indexOf(docId), out = addEntry(was, word, new Date().toISOString(), generateId());
+  if (out.index !== was) saveIndex(docId, out.index);
   return out.id;
 }
 
 /** Every change she presses in the window, stamped now. */
 export function changeIndex(docId: string, change: (i: BookIndex, at: string) => BookIndex): void {
-  saveIndex(docId, change(indexOf(docId), new Date().toISOString()));
+  const was = indexOf(docId), next = change(was, new Date().toISOString());
+  if (next !== was) saveIndex(docId, next);   // a press that changed nothing writes nothing
 }
 
 /** The page each mention lands on, from the breaks the PDF is laid with (the same Page Setup, the same notes and figures). Undefined where a mention does not print. */
 const MARK = 0xf0000;
-export function pagesOfMentions(entryId: string, mentions: readonly Mention[]): (number | undefined)[] {
+export function pagesOfMentions(entryId: string, mentions: readonly Mention[], ids: readonly string[] | null = null, plan: PubPlan | null = null): (number | undefined)[] {
   const by = new Map<string, { at: number; n: number }[]>();
   mentions.forEach((m, n) => { const list = by.get(m.section) ?? []; list.push({ at: m.start, n }); by.set(m.section, list); });
   const doc = readPublication(entryId, undefined, (id, text) => [...(by.get(id) ?? [])].sort((a, b) => b.at - a.at || b.n - a.n)
     .reduce((s, m) => s.slice(0, m.at) + String.fromCodePoint(MARK + m.n) + s.slice(m.at), text));
   if (!doc) return mentions.map(() => undefined);
-  const pages = markPages(doc.title, doc.parts);
+  const pages = markPages(doc.title, doc.parts, ids, plan);
   return mentions.map((_m, n) => pages.get(n));
 }
 
 export const nothingYet = (docId: string): boolean => live(indexOf(docId)).length === 0;
 export { emptyIndex };
 
-/** The Index as it reads: a letter over each run, what stands under an entry after it, the pages joined as Chicago writes them. */
+/** The Index as it reads: a letter over each run, what stands under an entry after it, the pages joined as Chicago writes them. `ids`: only the Sections going out. `numbers` off: no page is worked out
+ *  (and only an entry with a "see" needs its mentions looked for, to say "See" or "See also"). */
 export interface PrintRow { id: string; term: string; depth: 0 | 1; pages: string; see: string[]; seeOnly: boolean }
-export function indexPrint(entryId: string, docId: string): { letter: string; rows: PrintRow[] }[] {
-  const index = indexOf(docId), sections = indexedSections(docId), cards = indexCards(docId), lines = indexLines(index);
-  const per = lines.map((l) => { const { all, dropped } = entryMentions(index.entries[l.id], sections, cards); return all.filter((m) => !dropped.has(m.key)); });
-  const pages = per.some((list) => list.length) ? pagesOfMentions(entryId, per.flat()) : [];
-  const groups: { letter: string; rows: PrintRow[] }[] = [];
+export interface PrintRun { letter: string; rows: PrintRow[] }
+export function indexPrint(entryId: string, docId: string, opts: { ids?: readonly string[] | null; plan?: PubPlan | null; numbers?: boolean } = {}): PrintRun[] {
+  const { ids = null, plan = null, numbers = true } = opts;
+  const index = indexOf(docId), lines = indexLines(index);
+  if (!lines.length) return [];
+  const sections = indexedSections(docId).filter((s) => !ids || ids.includes(s.id)), cards = indexCards(docId);
+  const seen = (id: string) => (index.entries[id].see ?? []).filter((o) => index.entries[o] && !index.entries[o].gone);
+  const per = lines.map((l) => {
+    if (!numbers && !seen(l.id).length) return [];
+    const { all, dropped } = entryMentions(index.entries[l.id], sections, cards);
+    return all.filter((m) => !dropped.has(m.key));
+  });
+  const pages = numbers && per.some((list) => list.length) ? pagesOfMentions(entryId, per.flat(), ids, plan) : [];
+  const groups: PrintRun[] = [];
   let k = 0;
   lines.forEach((l, i) => {
     const mine = per[i].map(() => pages[k++]).filter((p): p is number => p !== undefined);
-    const see = (index.entries[l.id].see ?? []).filter((id) => index.entries[id] && !index.entries[id].gone).map((id) => index.entries[id].term);
+    const see = seen(l.id).map((id) => index.entries[id].term);
     const first = l.term.charAt(0).toLocaleUpperCase(), letter = /\p{L}/u.test(first) ? first.normalize('NFD').charAt(0) : '#';
     if (!groups.length || (l.depth === 0 && groups[groups.length - 1].letter !== letter)) groups.push({ letter, rows: [] });
-    groups[groups.length - 1].rows.push({ id: l.id, term: l.term, depth: l.depth, pages: pageRanges(mine), see, seeOnly: !mine.length && see.length > 0 });
+    groups[groups.length - 1].rows.push({ id: l.id, term: l.term, depth: l.depth, pages: pageRanges(mine), see, seeOnly: !per[i].length && see.length > 0 });
   });
   return groups;
+}
+
+/** The Index as words, the way a file carries it and the way Edit It Yourself hands it to her: the letter in bold, one entry a line, what stands under it set in. */
+export function indexWords(runs: readonly PrintRun[]): string {
+  const clean = (s: string) => s.replace(/[\[\]]/g, '');   // never read as a note or a cite
+  return runs.map((g) => [`**${g.letter}**`, ...g.rows.map((r) => `${r.depth ? '\u00a0\u00a0\u00a0\u00a0' : ''}${clean(r.term)}${r.pages ? `, ${r.pages}` : ''}${
+    r.see.length ? `. *${deskTerm(r.seeOnly ? 'idxPrintSee' : 'idxPrintSeeAlso')}* ${r.see.map(clean).join('; ')}` : ''}`)].join('\n')).join('\n\n');
 }

@@ -426,6 +426,12 @@ function PageEditorView({ id }: { id: string }) {
   const sourcesHere = reorgTop && !unborn && !!realEntry && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'sources';
   // A SECTION FROM HER WORLD builds itself the same way (store/worldSections.ts; Dec 24), and stays up with nothing to show: its page says so
   const worldHere = reorgTop && !unborn && !!realEntry && buildsWorld({ ...entry, text });
+  // HER INDEX (store/bookIndex.ts) is settled the same way. `indexByHand`: she asked to write an empty one herself
+  const [indexByHand, setIndexByHand] = useState<string | null>(null);
+  const indexKey = `${id}|${mode === 'journal' ? 'free' : 'on'}|${remount}|${entry.pageSettings?.name ?? ''}`;
+  const indexRef = useRef<{ key: string; on: boolean }>({ key: '', on: false });
+  if (indexRef.current.key !== indexKey) indexRef.current = { key: indexKey, on: reorgTop && !unborn && !!realEntry && mode !== 'journal' && isIndexSection({ ...entry, text }) };
+  const indexOn = indexRef.current.on && !publishing && indexByHand !== id;
   const listNow = () => (buildsOf(getJournalEntry(id) ?? entry) ? worldText(getJournalEntry(id) ?? entry) : sourceList(id, citedInDoc(getJournalEntry(id) ?? entry)));
   const builtKey = `${id}|${mode === 'journal' ? 'free' : 'on'}|${remount}`;
   const builtRef = useRef<{ key: string; on: boolean }>({ key: '', on: false });
@@ -1173,8 +1179,9 @@ function PageEditorView({ id }: { id: string }) {
           onFocus={() => setFocused(true)}
           onBlur={() => { setFocused(false); flush(); }}
         />
-      ) : reorgTop && !unborn && !!realEntry && mode !== 'journal' && !publishing && isIndexSection({ ...entry, text }) ? (
-        <IndexSheet key={id} entryId={id} type={{ width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }} />
+      ) : indexOn ? (
+        <IndexSheet key={id} entryId={id} type={{ width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}
+          onEditYourself={(words) => { if (words) { onTextChange(words); setModeSeed(words); setRemount((n) => n + 1); } else setIndexByHand(id); window.setTimeout(() => document.querySelector<HTMLElement>('.wz-ink-sheet .forward-only-editor')?.focus(), 60); }} />
       ) : built ? (
         <BuiltList text={listNow()} t={dt} onImport={!buildsOf(entry) && refStyle && mode === 'drafting' ? () => setImporting(id) : null}
           world={buildsOf(entry) ? { name: entry.pageSettings?.name ?? '', empty: dt(buildsOf(entry)?.kind === 'timeline' ? 'worldNoEvents' : 'worldNoneNamed') } : undefined}

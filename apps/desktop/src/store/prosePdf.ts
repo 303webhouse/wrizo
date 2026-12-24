@@ -305,9 +305,9 @@ function layPages(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>): Page[
 }
 
 /** THE PAGE EACH MARK LANDS ON (her Index; reorg/indexActs.ts): the same blocks laid by the same setter, so a page number is the file's. A mark is one private code point from U+F0000 before her word; it takes no room. */
-export function markPages(title: string | null, parts: readonly DocxPart[]): Map<number, number> {
+export function markPages(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null = null, plan: PubPlan | null = null): Map<number, number> {
   const out = new Map<number, number>();
-  const doc = proseDocWithNotes(title, parts, null, null, null);
+  const doc = proseDocWithNotes(title, parts, ids, plan, null);
   if (doc) layPages(doc).forEach((p, i) => p.marks?.forEach((m) => { if (!out.has(m)) out.set(m, i + 1); }));
   return out;
 }

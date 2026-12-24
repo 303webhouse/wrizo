@@ -7,7 +7,14 @@
 //   N6  Open goes to the mention with its word selected
 //   N7  Rename, Put Under, See Also, Join and Take Out; the Section reads with a letter over each run, what is under indented, "See also"
 //   N8  what is kept holds no sentence of hers, no count and no page
+//   N9  Edit It Yourself on the empty Section gives her a Page to write on; left with nothing written, it is the Index again
+//   N10 (Fable's four) a row's five acts are bare icons, each with its tip; a press that changes nothing writes nothing
+//   N11 in Publish the Index stands in two columns, with the pages
+//   N12 the PDF carries the Index with its pages; the Markdown file carries the entries with none
+//   N13 a write elsewhere leaves the pages as they are until nothing has been written for two seconds
+//   N14 Edit It Yourself with entries hands her the Index as her own words
 //   N0  every page and control was reached
+//   MEASURE: what working the Index out costs at about 50,000 words
 // Run: node scripts/harness/index-dec24.mjs (from apps/desktop; a box turn, or Actions)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,7 +24,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N0'];
+const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14', 'N0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -114,6 +121,13 @@ await withHarness(async (app) => {
     list[list.length - 1] === 'Index' && J(made.offers) === J(['Names From My Cards', 'Add a Word']) && made.editor === false && made.names.length === 3 && /Index/.test(made.names[2]), { list, made });
   const indexId = made.hash.split('/page/')[1];
 
+  // N9
+  await click('[data-index-own]', 700);
+  const own = await ev("({ editor: !!document.querySelector('.wz-ink-sheet .forward-only-editor'), sheet: !!document.querySelector('[data-index-sheet]') })");
+  await goto('ch-1'); await goto(indexId);
+  const again = await ev("[...document.querySelectorAll('[data-index-offer]')].length");
+  ok('N9 Edit It Yourself on the empty Section gives her a Page to write on; left with nothing written, it is the Index again', own.editor && !own.sheet && again === 2, { own, again });
+
   // N2
   await press('[data-index-offer="cards"]', 1200);
   const two = await rows();
@@ -191,8 +205,70 @@ await withHarness(async (app) => {
       && J(reads.map((r) => r[0])) === J(['B', 'O']) && /^brine, [\d, –]+\. See also Oake, Maren$/.test(reads[0]?.[1]?.[0]?.[0] ?? '') && /^Gdańsk, \d+$/.test(reads[0]?.[1]?.[1]?.[0] ?? '') && reads[0]?.[1]?.[1]?.[1] === '1', { without, withAgain, seven, reads });
 
   // N8
+  // N10
+  await click('[data-index-edit]', 900);
+  const acts = await ev("[...document.querySelectorAll('[data-index-window] [data-index-act]')].map((b) => ({ words: b.textContent.trim(), tip: b.title, said: b.getAttribute('aria-label'), edge: parseFloat(getComputedStyle(b).borderTopWidth) }))");
+  const stamp = () => ev("(JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((x) => x.title === 'Bread and Brine') || {}).updatedAt || ''");
+  await ev('window.wrizoFlushNow?.(); null'); await sleep(500);
+  const was = await stamp();
+  await actOn('brine', 'rename'); await ev("document.querySelector('[data-index-rename]')?.blur(); null"); await sleep(900);
+  await ev('window.wrizoFlushNow?.(); null'); await sleep(500);
+  const now = await stamp();
+  await click('[data-index-close]', 700);
+  ok('N10 a row\'s five acts are bare icons, each with its tip; a press that changes nothing writes nothing', acts.length === 15 && acts.every((a) => a.words === '' && a.tip && a.tip === a.said && a.edge === 0) && !!was && was === now, { acts: acts.slice(0, 5), was, now });
+
+  // N11
+  await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 1200);
+  await until("!!document.querySelector('[data-reorg-pub] [data-index-published]')", 'the Index in Publish', 12000);
+  const pub = await ev("(() => { const el = document.querySelector('[data-index-published]'); if (!el) return null; el.scrollIntoView({ block: 'start' }); return { columns: getComputedStyle(el).columnCount, lines: [...el.querySelectorAll('.wz-index-printed')].map((l) => l.textContent) }; })()");
+  await sleep(600);
+  await frame('index-publish-machina-2560');
+  ok('N11 in Publish the Index stands in two columns, with the pages', pub?.columns === '2' && pub.lines.some((l) => /^brine, \d/.test(l)), pub);
+  await click('[data-pub-back]', 900);
+
+  // N12
+  await app.keyCombo('e', { shift: true }); await sleep(1200);
+  await ev('window.__blobs = []; null');
+  await press('[data-export-quick="pdf"]', 500);
+  await until("window.__blobs?.some((b) => b.type.startsWith('application/pdf'))", 'the second PDF', 30000);
+  const b2 = await ev("(async () => { const b = (window.__blobs || []).filter((x) => x.type.startsWith('application/pdf')).pop(); if (!b) return ''; const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); })()");
+  await click('[data-export-close]', 600);
+  const last = (b2 ? pdfPages(Buffer.from(b2, 'base64')) : []).pop() ?? '';
+  const md = await ev("window.wrizoPublish?.file('ch-1', 'md', null)?.content ?? ''");
+  const tail = md.slice(md.indexOf('**B**'));
+  ok('N12 the PDF carries the Index with its pages; the Markdown file carries the entries with none', /Index/.test(last) && /brine, \d/.test(last) && /Oake, Maren, \d/.test(last) && md.indexOf('**B**') >= 0 && /brine\. \*See also\* Oake, Maren/.test(tail) && !/\d/.test(tail), { last: last.slice(0, 300), tail: tail.slice(0, 300) });
+
+  // N13
+  const brineLine = () => ev("[...document.querySelectorAll('[data-index-sheet] .wz-index-printed')].map((l) => l.textContent).find((l) => l.startsWith('brine')) ?? ''");
+  const before = await brineLine();
+  await ev(`(() => { window.wrizoPatchEntry('ch-2', { text: ${J(`${FILL}\n\n${CH2}`)} }); window.wrizoFlushNow(); return true; })()`);
+  await sleep(600);
+  const soon = await brineLine();
+  await sleep(3500);
+  const later = await brineLine();
+  ok('N13 a write elsewhere leaves the pages as they are until nothing has been written for two seconds', /^brine, \d/.test(before) && soon === before && later !== before && /^brine, \d/.test(later), { before, soon, later });
+
   const saved = J(await kept());
   ok('N8 what is kept holds no sentence of hers, no count and no page', saved.length > 50 && !/quay|cooper|salted|painted|before noon/i.test(saved) && !/"(count|page|pages|sentence|line|context)"/.test(saved), saved.slice(0, 700));
+  // N14
+  await click('[data-index-own]', 900);
+  const taken = await ev("({ editor: document.querySelector('.wz-ink-sheet .forward-only-editor')?.textContent ?? '', sheet: !!document.querySelector('[data-index-sheet]') })");
+  ok('N14 Edit It Yourself with entries hands her the Index as her own words', !taken.sheet && /brine, \d/.test(taken.editor) && /Oake, Maren, \d/.test(taken.editor), { sheet: taken.sheet, editor: taken.editor.slice(0, 200) });
+
+  // MEASURE: about 50,000 words in ten Sections, forty entries, some 2,500 mentions
+  const WORDS = ['alder', 'birch', 'cedar', 'dogwood', 'elder', 'fir', 'gorse', 'hazel', 'ivy', 'juniper', 'larch', 'maple', 'nettle', 'oak', 'pine', 'quince', 'rowan', 'sloe', 'thorn', 'willow', 'yew', 'ash', 'beech', 'broom', 'clover', 'dock', 'fennel', 'garlic', 'heather', 'iris', 'kelp', 'lichen', 'mint', 'moss', 'poppy', 'reed', 'sage', 'sorrel', 'thyme', 'vetch'];
+  const chapter = (c) => Array.from({ length: 250 }, (_, i) => `The tide came up the quay a little further past the ${WORDS[(c * 250 + i) % WORDS.length]}, and the carts waited in a line for the gate to open again.`).join('\n\n');
+  await ev(`(() => { const W = window; const p = W.wrizoCreateProject('Long'); const pid = p.id ?? p;
+    ${J(Array.from({ length: 10 }, (_, c) => chapter(c)))}.forEach((text, i) => { W.wrizoCreateJournalPage({ id: 'long-' + i, createdAt: '2026-05-01T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: pid, text, orderIndex: i, pageType: 'manuscript' }); });
+    W.wrizoCreateJournalPage({ id: 'long-index', createdAt: '2026-05-01T00:00:59.000Z', origin: 'project', source: 'page', projectId: pid, text: '', orderIndex: 10, pageType: 'manuscript' });
+    W.wrizoPatchEntry('long-index', { orderIndex: 10, pageSettings: { name: 'Index' } }); W.wrizoFlushNow(); return true; })()`);
+  await ev(`(() => { const list = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]'); const p = list.find((x) => x.title === 'Long'); if (!p) return false;
+    p.docSettings = { ...(p.docSettings || {}), index: { v: 1, entries: Object.fromEntries(${J(WORDS)}.map((w, i) => ['e' + i, { term: w, at: '2026-05-01T00:00:00.000Z' }])) } };
+    localStorage.setItem('writer-studio-projects', JSON.stringify(list)); return true; })()`);
+  await fresh(); await ev("window.machina2Clock?.('23:00'); null");
+  await goto('long-index'); await sleep(1500);
+  const cost = await ev("({ ms: document.querySelector('[data-index-sheet]')?.getAttribute('data-index-ms') ?? '', lines: document.querySelectorAll('[data-index-sheet] .wz-index-printed').length, first: document.querySelector('[data-index-sheet] .wz-index-printed')?.textContent.slice(0, 80) ?? '' })");
+  console.log(`MEASURE the Index worked out at about 50,000 words, 40 entries: ${cost.ms} ms (${cost.lines} lines; ${cost.first})`);
   ok('N0 every page and control was reached', unreached.length === 0, unreached);
 });
 

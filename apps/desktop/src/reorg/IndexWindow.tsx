@@ -28,6 +28,11 @@ const Btn = ({ of, word, onClick, ...rest }: { of: keyof typeof ICONS; word: str
   <button type="button" className="wz-index-btn" onClick={onClick} {...rest}><Icon of={of} /><span>{word}</span></button>
 );
 
+/** A row's own act: its icon alone, its word said on hover, on focus and to a screen reader (the Wrizors' H25). */
+const Bare = ({ of, word, onClick, ...rest }: { of: keyof typeof ICONS; word: string; onClick: () => void } & Record<string, unknown>) => (
+  <button type="button" className="wz-index-bare" onClick={onClick} title={word} aria-label={word} {...rest}><Icon of={of} /></button>
+);
+
 /** A line's words round a mention, its marks of dress taken off. */
 const plain = (s: string): string => s.replace(/\[\^[^\]]*\]|\[@[^\]]*\]/g, '').replace(/\]\([^)]*\)/g, '').replace(/[*_#>`~\[\]]+/g, '').replace(/\s+/g, ' ');
 export function snippet(text: string, m: Mention): { before: string; after: string } {
@@ -69,7 +74,7 @@ export function IndexWindow({ entryId, adding: startAdding = false, onClose }: {
     const now = indexOf(docId), at = new Date().toISOString();
     const entries = { ...now.entries };
     for (const [id, e] of Object.entries(said.was.entries)) if (JSON.stringify(e) !== JSON.stringify(entries[id])) entries[id] = { ...e, gone: !!e.gone, at };
-    saveIndex(docId, { v: 1, entries });
+    if (JSON.stringify(entries) !== JSON.stringify(now.entries)) saveIndex(docId, { v: 1, entries });
     setSaid(null);
   };
   const add = () => { if (!word.trim()) return; addWord(docId, word); setWord(''); setAdding(false); setSaid(null); };
@@ -137,11 +142,11 @@ export function IndexWindow({ entryId, adding: startAdding = false, onClose }: {
               )}
               <span className="wz-index-n" data-index-n="">{row.n ? count(row.n) : t('idxNotSaid')}</span>
               <span className="wz-index-acts">
-                <Btn of="rename" word={t('idxRename')} data-index-act="rename" onClick={() => setAct({ id: row.id, act: 'rename' })} />
-                <Btn of="join" word={t('idxJoin')} data-index-act="join" disabled={view.rows.length < 2} onClick={() => setAct({ id: row.id, act: 'join' })} />
-                <Btn of="under" word={t('idxUnder')} data-index-act="under" disabled={view.rows.length < 2} onClick={() => setAct({ id: row.id, act: 'under' })} />
-                <Btn of="see" word={t('idxSee')} data-index-act="see" disabled={view.rows.length < 2} onClick={() => setAct({ id: row.id, act: 'see' })} />
-                <Btn of="out" word={t('idxOut')} data-index-act="out" onClick={() => change((i, at) => takeOut(i, row.id, at), t('idxTookOut').replace('{a}', row.term))} />
+                <Bare of="rename" word={t('idxRename')} data-index-act="rename" onClick={() => setAct({ id: row.id, act: 'rename' })} />
+                <Bare of="join" word={t('idxJoin')} data-index-act="join" disabled={view.rows.length < 2} onClick={() => setAct({ id: row.id, act: 'join' })} />
+                <Bare of="under" word={t('idxUnder')} data-index-act="under" disabled={view.rows.length < 2} onClick={() => setAct({ id: row.id, act: 'under' })} />
+                <Bare of="see" word={t('idxSee')} data-index-act="see" disabled={view.rows.length < 2} onClick={() => setAct({ id: row.id, act: 'see' })} />
+                <Bare of="out" word={t('idxOut')} data-index-act="out" onClick={() => change((i, at) => takeOut(i, row.id, at), t('idxTookOut').replace('{a}', row.term))} />
               </span>
             </div>
             {row.see.length > 0 && <div className="wz-index-see" data-index-see="">{t('idxSeeAlsoLine').replace('{v}', row.see.map((s) => s.term).join(', '))}</div>}
@@ -206,9 +211,9 @@ function EntryView({ docId, entryId, id, tick, count, onBack, onGo }: { docId: s
             </div>
             <span className="wz-index-acts">
               {r.drop ? (
-                <><span className="wz-index-gone">{t('idxDropped')}</span><Btn of="back" word={t('idxUndo')} data-index-back="" onClick={() => changeIndex(docId, (i, at) => takeBackDrop(i, id, r.drop as string, at))} /></>
+                <><span className="wz-index-gone">{t('idxDropped')}</span><button type="button" className="wz-index-link" data-index-back="" onClick={() => changeIndex(docId, (i, at) => takeBackDrop(i, id, r.drop as string, at))}>{t('idxUndo')}</button></>
               ) : (
-                <><Btn of="out" word={t('idxDrop')} data-index-drop="" onClick={() => changeIndex(docId, (i, at) => dropMention(i, id, r.m, at))} /><Btn of="go" word={t('idxOpen')} data-index-go="" onClick={() => onGo(r.m)} /></>
+                <><Bare of="out" word={t('idxDrop')} data-index-drop="" onClick={() => changeIndex(docId, (i, at) => dropMention(i, id, r.m, at))} /><button type="button" className="wz-index-link" data-index-go="" onClick={() => onGo(r.m)}><span>{t('idxOpen')}</span><Icon of="go" /></button></>
               )}
             </span>
           </li>
