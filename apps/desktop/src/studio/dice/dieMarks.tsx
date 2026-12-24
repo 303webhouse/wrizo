@@ -8,6 +8,9 @@ export const DieMark = () => (
 export const DoorMark = () => (
   <Mark><path d="M7 19.5v-16h9v16M16 3.8l3.2 1.6v12.4L16 19.4M4 19.9h16" /><circle cx="13.2" cy="12" r="1" fill="currentColor" stroke="none" /></Mark>
 );
+export const PeopleMark = () => (
+  <Mark><circle cx="12" cy="6" r="2.6" /><path d="M8 21l1.2-8.4h5.6L16 21M9.2 12.6C9.4 10.6 10.4 9.6 12 9.6s2.6 1 2.8 3" /></Mark>
+);
 export const NamesMark = () => (
   <Mark><path d="M2.6 19L7.8 5.6 13 19M4.6 14.2h6.4M15.6 9.4a3.6 3.6 0 0 1 0 5.2M18.2 6.8a7.2 7.2 0 0 1 0 10.4" /></Mark>
 );

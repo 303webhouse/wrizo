@@ -233,6 +233,13 @@
 /* ---------- WORDS IN CAPSULES, AND PRESETS IN ROUND 2'S DRESS (Fable, Dec 22, 10:13 and 10:29 pm; picture 07). Here and not in nomad-v1.css, which draws no line at all (nomad-s1 S2) ---------- */
 /* a tab that is a word, where its menu does not float */
 :root[data-nomad][data-theme='nomad']:not([data-nomad-back-at]) .wz-tutor-panel .wz-drawer-tab:not(:is(#wz-sliver-tab-text, #wz-sliver-tab-ink, #wz-sliver-tab-parts, #wz-tutor-tab-plan, #wz-tutor-tab-tutor, #wz-tutor-tab-export))[aria-selected='true']{ border:1.5px solid var(--nomad-act); border-radius:999px; color:var(--nomad-act-word); }
+/* and the left menu's, opened by its handle or a key: no boxes, one height, the chosen word in a capsule as on the right (the walk, Dec 23: Figures stood in a box shorter than its neighbours'; nomad-walk-dec23.mjs K4) */
+:root[data-nomad][data-theme='nomad']:not(:is([data-nomad-front-at], [data-nomad-laid-out])) .wz-sliver .wz-sliver-panel .wz-drawer-tabs > .wz-drawer-tab:not([data-locked='true']){ height:34px; border-color:transparent; background:none; }
+:root[data-nomad][data-theme='nomad']:not([data-nomad-back-at]) .wz-tutor-panel .wz-drawer-tabs > .wz-drawer-tab:not([data-locked='true']){ border-color:transparent; background:none; }   /* the right one's glyphs too: the ring stood inside a box */
+:root[data-nomad][data-theme='nomad']:not(:is([data-nomad-front-at], [data-nomad-laid-out])) .wz-sliver .wz-sliver-panel .wz-drawer-tabs > .wz-drawer-tab:not(:is(#wz-sliver-tab-text, #wz-sliver-tab-ink, #wz-sliver-tab-parts))[aria-selected='true']{ border:1.5px solid var(--nomad-act); border-radius:999px; color:var(--nomad-act-word); }
+/* two words in the act colour take its word shade: by day the plain one is 2 to 1 on a menu (K5). Keep's colour is written on the button itself */
+:root[data-nomad][data-theme='nomad'] [data-terrain-keep]{ color:var(--nomad-act-word) !important; border-color:var(--nomad-act) !important; }
+:root[data-nomad][data-theme='nomad'] .wz-said-thispage{ color:var(--nomad-act-word); }
 /* a screenplay's sheets scroll in the frame's own box: its bar is a Page's, unseen at rest (nomad-v1.css has the Page's three lines) */
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage--screenplay .desk-frame-scroll-cap{ --wz-sb-thumb:transparent; }
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage--screenplay .desk-frame-scroll-cap[data-arbor2-sb='on']{ --wz-sb-thumb:color-mix(in srgb, var(--text-low) 28%, transparent); }
@@ -248,3 +255,6 @@
 :root[data-nomad][data-theme='nomad'] .deck-wizard-dialog--presets .wz-bp-card:is(:hover, :focus-visible){ outline:1.5px solid var(--nomad-act); outline-offset:-1.5px; }
 /* one layer at a time: no point of light, and no path, over the dimmed Board */
 :root[data-nomad][data-theme='nomad']:has(.deck-wizard-backdrop--presets) .nomad-doors{ visibility:hidden; }
+/* the empty Board's doors, moved over by an open left menu, stand clear of the light the right one opens from (Fable, Dec 24) */
+:root[data-nomad][data-theme='nomad'] .wz-beginnings[data-beginnings='board'][data-clear]{ padding-right:calc(14vw + 20px); column-gap:clamp(12px, .88vw, 22px); }
+:root[data-nomad][data-theme='nomad'] .wz-beginnings[data-beginnings='board'][data-clear] .wz-beginning{ padding-inline:clamp(11px, .8vw, 18px); }

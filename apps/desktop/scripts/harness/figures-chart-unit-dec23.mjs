@@ -200,7 +200,9 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e
 const readers = walk(SRC).filter((f) => ![DRAW, CAPS].includes(f) && /from '[^']*\/(chartDraw|figureCaptions)'/.test(fs.readFileSync(f, 'utf8')));
 // PARKED 2026-12-23 (Fable, L111's join: SCRIPT's figures-out draws a chart in Publish and in the files). The line as it stood, verbatim; its successor is beside U2:
 //   ['U3 nothing reads them yet', !!drawReal && readers.length === 0, readers.map((f) => path.basename(f)).join()]
-for (const [name, pass, detail] of [['U2 the two files read no page and write nothing, and import types only', pure(drawReal) && pure(capsReal), ''], ['U3 [successor] two files read them, what goes out and Publish, and no other', !!drawReal && readers.map((f) => path.basename(f)).sort().join() === 'figureOut.ts,publishing.ts', readers.map((f) => path.basename(f)).join()]]) {
+// PARKED (Figures tip 4, FIX: the tab and the page read the drawer now too). The line as it stood, verbatim:
+//> for (const [name, pass, detail] of [['U2 the two files read no page and write nothing, and import types only', pure(drawReal) && pure(capsReal), ''], ['U3 [successor] two files read them, what goes out and Publish, and no other', !!drawReal && readers.map((f) => path.basename(f)).sort().join() === 'figureOut.ts,publishing.ts', readers.map((f) => path.basename(f)).join()]]) {
+for (const [name, pass, detail] of [['U2 the two files read no page and write nothing, and import types only', pure(drawReal) && pure(capsReal), ''], ['U3 [successor] what goes out and Publish read them, and the chart drawn on the page and its tools, and no other', !!drawReal && readers.map((f) => path.basename(f)).sort().join() === 'ChartTools.tsx,chartElement.ts,figureOut.ts,publishing.ts', readers.map((f) => path.basename(f)).join()]]) {
   if (!pass) fails.push(name);
   console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${detail}]`}`);
 }

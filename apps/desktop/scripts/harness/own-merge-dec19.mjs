@@ -35,7 +35,9 @@ const sky = skySrc ? await load(skySrc) : null;
 const wrap = ownSrc && skySrc && wrapSrc ? await (async () => {
   const stub = (code) => 'data:text/javascript;base64,' + Buffer.from(code).toString('base64');
   const a = await transform(skySrc, { loader: 'ts', format: 'esm' }), b = await transform(ownSrc, { loader: 'ts', format: 'esm' });
-  const w = await transform(wrapSrc.replace("'./keptSky'", `'${stub(a.code)}'`).replace("'./ownKeys'", `'${stub(b.code)}'`).replace("'./carryMarks'", `'${stub('export const carryMarks = () => null;')}'`), { loader: 'ts', format: 'esm' });   // her marks (Marks tip 0) have their own check: marks-tip0-dec23
+  // PARKED, NOT DELETED (Fable, Dec 24, the L113 join: "Both Right" joins here too, store/carryKept.ts, and more will: every other join is a stub that carries nothing, each has its own check). The line as it stood, verbatim:
+  //> const w = await transform(wrapSrc.replace("'./keptSky'", `'${stub(a.code)}'`).replace("'./ownKeys'", `'${stub(b.code)}'`).replace("'./carryMarks'", `'${stub('export const carryMarks = () => null;')}'`), { loader: 'ts', format: 'esm' });   // her marks (Marks tip 0) have their own check: marks-tip0-dec23
+  const w = await transform(wrapSrc.replace("'./keptSky'", `'${stub(a.code)}'`).replace("'./ownKeys'", `'${stub(b.code)}'`).replace(/import \{ (\w+) \} from '\.\/carry\w+';/g, 'const $1 = () => null;'), { loader: 'ts', format: 'esm' });   // her marks: marks-tip0-dec23; Both Right: continuity-kept-unit-dec23
   return import(stub(w.code + `\n//${n++}`));
 })() : null;
 

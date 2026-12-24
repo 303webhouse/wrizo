@@ -101,7 +101,9 @@ async function perTheme(app, theme, name) {
   //     !!l1 && l1.words === 'We changed our Privacy notice on December 15.' && J(l1.link) === J(['Read it', '#/privacy', '_blank']) && J(l1.close) === J(['Close', '', true]), l1);
   // SUCCESSOR:
   ok('L1: a writer who joined before it sees the line with the day the notice changed, "Read it" to the notice in a new tab, and a close that is a picture named "Close"' + tag,
-    !!l1 && l1.words === 'We changed our Privacy notice on December 16.' && J(l1.link) === J(['Read it', '#/privacy', '_blank']) && J(l1.close) === J(['Close', '', true]), l1);
+  // SUPERSEDED (TRUST, Dec 23: the Continuity Check turns on; the notice is dated December 24). The original, verbatim:
+  //>!!l1 && l1.words === 'We changed our Privacy notice on December 16.' && J(l1.link) === J(['Read it', '#/privacy', '_blank']) && J(l1.close) === J(['Close', '', true]), l1);
+    !!l1 && l1.words === 'We changed our Privacy notice on December 24.' && J(l1.link) === J(['Read it', '#/privacy', '_blank']) && J(l1.close) === J(['Close', '', true]), l1);
   ok('L2: her page does not move when the line appears, and the line is inside the window' + tag, !!l1 && l1.inWindow && !!before && J(before) === J(after), { before, after, line: l1?.rect });
   const stillIn = await inEditor(app);
   await app.type?.('');

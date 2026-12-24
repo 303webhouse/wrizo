@@ -2,16 +2,19 @@
 // press and says nothing to a reader of the screen: what is on it is hers. The Board loads this only when it keeps a land.
 // HER LOOK (MAPS; Fable, Dec 23, 7:47 pm): where the map's look is not Machina's own, these lines stand while the worker draws the look's picture, which then fades in over them (looks/MapPicture.tsx).
 import { Suspense, lazy, memo, useEffect, useMemo, useRef, useState } from 'react';
-import { read } from '../land/land';
+import { read, type Land } from '../land/land';
+import { drawLand } from './draw';
 import { darkSheetInk } from '../../store/ink';
 import { useTheme } from '../../store/theme';
 import { lookInForce } from './looks/names';
-import { pictureOf } from './paint';
+import { paint, pictureOf } from './paint';
 
 const MapPicture = lazy(() => import('./looks/MapPicture'));   // loaded only where a map has a look of its own
 const ArborFrame = lazy(() => import('./arbor/Frame').then((m) => ({ default: memo(m.ArborFrame) })));   // Arbor's border, rose and title, only on her map
 
-export default function MapLand({ held, width, view, look, trying, title, keep }: { held: string; width: number; view?: '3d'; look?: string; /** `look` is one she is trying on */ trying?: boolean;
+export default function MapLand({ held, width, view, look, trying, title, keep, cover: growth, live }: {
+  /** the land under her brush, handed over as it is while she draws: nothing is packed or kept by for it (Fable, Dec 23, 11:19 pm) */
+  live?: Land | null; held: string; width: number; view?: '3d'; look?: string; /** `look` is one she is trying on */ trying?: boolean; /** her woods and marshes, where the land keeps them */ cover?: string;
   /** the Board's own name, and her Cards on it, both ways a share of the sheet's width: Arbor's title frame says the one and stands clear of the others */
   title?: string; keep?: readonly { x: number; y: number; w: number; h: number }[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -37,26 +40,37 @@ export default function MapLand({ held, width, view, look, trying, title, keep }
   }, [lying, rested]);
   const clearOf = useMemo(() => (rested ? rested.split('|').map((b) => { const [x, y, w, h] = b.split(',').map((v) => Number(v) * width); return { x0: x, y0: y, x1: x + w, y1: y + h }; }) : undefined), [rested, width]);
   const [cover, setCover] = useState({ held: '', clear: false });   // the land whose picture now covers these lines
-  const covered = name !== 'machina' && cover.held === held;
+  const covered = !live && name !== 'machina' && cover.held === held;
   // while the sheet is being resized the picture is stretched, and painted again once the size has rested
   const [at, setAt] = useState(width);
   useEffect(() => { if (width === at) return; const t = window.setTimeout(() => setAt(width), 200); return () => window.clearTimeout(t); }, [width, at]);
   const painted = useRef(0);
   useEffect(() => {
-    const c = canvas.current, land = read(held), w = Math.round(at), h = Math.round(at / 1.6);
-    if (!c || !land || w <= 0 || night === null) return;
-    const sharp = Math.min(2, window.devicePixelRatio || 1), picture = pictureOf(land, w, h, { ...(view ? { view } : {}), night }, sharp);
-    c.width = picture.width; c.height = picture.height;
-    c.getContext('2d')!.drawImage(picture, 0, 0);
+    const c = canvas.current, w = Math.round(at), h = Math.round(at / 1.6);
+    if (!c || w <= 0 || night === null) return;
+    const sharp = Math.min(2, window.devicePixelRatio || 1), how = { ...(view ? { view } : {}), night };
+    if (live) {
+      // under the brush: drawn straight onto the sheet, in Machina's lines; a look of her own comes back when she lifts
+      c.width = Math.round(w * sharp); c.height = Math.round(h * sharp);
+      const ctx = c.getContext('2d')!;
+      ctx.scale(sharp, sharp);
+      paint(ctx, drawLand(live, w, h, how));
+    } else {
+      const land = read(held);
+      if (!land) return;
+      const picture = pictureOf(land, w, h, how, sharp);
+      c.width = picture.width; c.height = picture.height;
+      c.getContext('2d')!.drawImage(picture, 0, 0);
+    }
     c.dataset.painted = String((painted.current += 1));
-  }, [held, at, view, night]);
+  }, [held, live, at, view, night]);
   return (
     <>
       <canvas ref={canvas} data-map-land={night === null ? undefined : night ? 'night' : 'day'} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width, height: width / 1.6, zIndex: 0, pointerEvents: 'none', opacity: covered ? 0 : 1, transition: covered && cover.clear ? 'opacity 330ms linear' : 'none' }} />
-      {name !== 'machina' && night !== null && Math.round(at) > 0 ? (
-        <Suspense fallback={null}><MapPicture held={held} look={name} view={view} night={night} w={Math.round(at)} h={Math.round(at / 1.6)} width={width} plainFirst={trying} onCover={(of, clear) => setCover({ held: of, clear })} /></Suspense>
+      {!live && name !== 'machina' && night !== null && Math.round(at) > 0 ? (
+        <Suspense fallback={null}><MapPicture held={held} cover={growth} look={name} view={view} night={night} w={Math.round(at)} h={Math.round(at / 1.6)} width={width} plainFirst={trying} onCover={(of, clear) => setCover({ held: of, clear })} /></Suspense>
       ) : null}
-      {name === 'arbor' && night !== null && land ? (
+      {!live && name === 'arbor' && night !== null && land ? (
         // it comes with the picture: over the lines that stand while that is drawn, there would be two borders, two norths and her map's letters under the title (Fable, Dec 23, 11:25 pm)
         <div style={{ opacity: covered ? 1 : 0, transition: covered ? 'opacity 330ms linear' : 'none' }}><Suspense fallback={null}><ArborFrame land={land} width={width} height={width / 1.6} name={title} view={view} keep={clearOf} /></Suspense></div>
       ) : null}

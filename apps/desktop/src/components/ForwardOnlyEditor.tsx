@@ -36,6 +36,7 @@ import { FigureCells } from './FigureCells';
 import { pictureFilesOf } from '../store/figureAdd';
 import { placePictures } from '../store/figurePlace';
 import { fileUrl } from '../store/files';
+import './chartElement';   // <wz-chart>, a chart drawn on the page
 
 setFigureFileResolver(fileUrl);   // a picture's row draws from the file store (store/figureFiles.ts)
 
@@ -689,6 +690,8 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
             const r = [...head.querySelectorAll('.md-fig-tr')].indexOf(tr) - 1, c = [...tr.querySelectorAll(':scope > .md-fig-td')].indexOf(td);
             if (r >= -1 && c >= 0) setCell({ nth: [...el.querySelectorAll('.md-fig-head.md-fig-table')].indexOf(head), r, c, editing: true });
           } else setCell(null);
+          const chart = row.querySelector<HTMLElement>('.md-fig-head.md-fig-chart');   // and a press on a chart (Figures tip 4)
+          if (chart) window.dispatchEvent(new CustomEvent('wz-chart-pressed', { detail: { nth: [...el.querySelectorAll('.md-fig-head.md-fig-chart')].indexOf(chart) } }));
           const pic = row.querySelector<HTMLElement>('.md-fig-picture[data-file]');   // a press on a picture opens its tools in the Figures tab, when it is on the screen
           if (pic) { const id = pic.dataset.file as string, same = [...el.querySelectorAll<HTMLElement>('.md-fig-picture[data-file]')].filter((x) => x.dataset.file === id); window.dispatchEvent(new CustomEvent('wz-figure-pressed', { detail: { id, nth: same.indexOf(pic) } })); }
         }

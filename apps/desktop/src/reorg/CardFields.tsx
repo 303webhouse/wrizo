@@ -7,6 +7,8 @@ import { isPictureField, isPlaceField, picturesOn, placesOn, otherPlaces, type O
 import { useFileUrl } from '../store/useFileUrl';
 import { wordCount } from '../store/wordCount';
 import { kindsOn, fieldsOfKind, rowsOfCard, withKind, withField, renameKind, renameField, withoutField, moveField, withCardKind, withCardValue, MAX_FIELDS, MAX_VALUE, type CardFieldRow } from '../store/cardKinds';
+import { answered, useAsked, useAskedPortrait } from '../store/leftOpenAsking';
+import { TriedFigure, useTriedShape } from './TriedShape';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/voiceWall';
 import type { Box, CardFieldDef } from '../types';
 
@@ -47,6 +49,7 @@ function NameInput({ name, label, onName, className, onFocus, onDone }: { name: 
 }
 
 export function CardFacts({ boxes, card, apply, pages, boards, boardId, face }: CardFieldsProps & { boardId: string; face?: boolean }) {
+  const rolled = !!useTriedShape() && faceKind(boxes, card) === 'person';
   const { t } = useDeskLexicon();
   const kinds = kindsOn(boxes);
   const [naming, setNaming] = useState<string | null>(null);
@@ -66,6 +69,7 @@ export function CardFacts({ boxes, card, apply, pages, boards, boardId, face }: 
       <div className="wz-cf-row" data-kind-row="">
         <dt>{t('cardKind')}</dt>
         <dd>
+          {rolled && <span className="wz-cf-rolled" data-rolled="">{t('diceRolled')}</span>}
           {naming === null ? (
             <select className="wz-cf-value" data-card-kind="" aria-label={t('cardKind')} value={card.cardKind ?? ''}
               onChange={(e) => { const v = e.target.value; if (v === NEW) setNaming(''); else apply((prev) => withCardKind(prev, card.id, v || null)); }}>
@@ -107,15 +111,15 @@ function Thumb({ file, label }: { file: string; label: string }) {
 }
 
 /** Portrait and Crest: the pictures on this Board, as squares, since a photo often has no words. */
-function PicturePick({ row, boxes, card, apply, boardId, name }: CardFieldsProps & { row: CardFieldRow; boardId: string; name: string }) {
+function PicturePick({ row, boxes, card, apply, boardId, name, ask }: CardFieldsProps & { row: CardFieldRow; boardId: string; name: string; ask: string | null }) {
   const { t } = useDeskLexicon();
   const [open, setOpen] = useState(false);
   const pictures = picturesOn(boxes, card.id);
-  if (!pictures.length) return <span className="wz-cf-none" data-card-none="">{t('cardFieldNoPictures')}</span>;
+  if (!pictures.length) return <span className="wz-cf-none" data-card-none="" data-card-asked={ask ? '' : undefined}>{ask ?? t('cardFieldNoPictures')}</span>;
   const shut = (e: KeyboardEvent) => { if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setOpen(false); } };
   return (
     <span className="wz-cf-picturing" onKeyDown={shut}>
-      <button type="button" className="wz-cf-value wz-cf-open" data-card-picture-pick="" aria-expanded={open} aria-label={name} onClick={() => setOpen((v) => !v)}>{t('cardFieldPick')}</button>
+      <button type="button" className="wz-cf-value wz-cf-open" data-card-picture-pick="" aria-expanded={open} aria-label={name} data-card-asked={ask ? '' : undefined} onClick={() => setOpen((v) => !v)}>{ask ?? t('cardFieldPick')}</button>
       {open && (
         <span className="wz-cf-pictures" data-card-pictures="" role="group" aria-label={name}>
           {pictures.map((p, i) => {
@@ -132,12 +136,12 @@ function PicturePick({ row, boxes, card, apply, boardId, name }: CardFieldsProps
 }
 
 /** Seat: this Board's places first; "On Another Board…" then lists the Project's other Boards that hold one, each with its places. Two short lists, no typing. */
-function PlacePick({ row, boxes, card, apply, boards, boardId, name }: CardFieldsProps & { row: CardFieldRow; boardId: string; name: string }) {
+function PlacePick({ row, boxes, card, apply, boards, boardId, name, ask }: CardFieldsProps & { row: CardFieldRow; boardId: string; name: string; ask: string | null }) {
   const { t } = useDeskLexicon();
   const [other, setOther] = useState(false);
   const here = placesOn(boxes, card.id);
   const others = otherPlaces(boards?.() ?? []);
-  if (!here.length && !others.length) return <span className="wz-cf-none" data-card-none="">{t('cardFieldNoPlaces')}</span>;
+  if (!here.length && !others.length) return <span className="wz-cf-none" data-card-none="" data-card-asked={ask ? '' : undefined}>{ask ?? t('cardFieldNoPlaces')}</span>;
   const set = (e: string, b: string) => apply((prev) => withCardValue(prev, card.id, row.id, { e, b }));
   if (other) {
     return (
@@ -150,8 +154,8 @@ function PlacePick({ row, boxes, card, apply, boards, boardId, name }: CardField
   }
   return (
     <select className="wz-cf-value wz-cf-pick" data-card-place-pick="" aria-label={name} value=""
-      onChange={(e) => { const v = e.target.value; if (v === OTHER) setOther(true); else if (v) set(boardId, v); }}>
-      <option value="">{t('cardFieldPick')}</option>
+      data-card-asked={ask ? '' : undefined} onChange={(e) => { const v = e.target.value; if (v === OTHER) setOther(true); else if (v) set(boardId, v); }}>
+      <option value="">{ask ?? t('cardFieldPick')}</option>
       {here.map((p) => <option key={p.id} value={p.id}>{boardName(p.text, '—')}</option>)}
       {others.length > 0 && <option value={OTHER}>{t('cardFieldOtherBoard')}</option>}
     </select>
@@ -161,10 +165,11 @@ function PlacePick({ row, boxes, card, apply, boards, boardId, name }: CardField
 function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: CardFieldsProps & { row: CardFieldRow; boardId: string; face?: boolean }) {
   const { t } = useDeskLexicon();
   const name = row.name ?? t('cardFieldPlain');
+  const ask = useAsked(card.id, row.id);   // What Did You Leave Open? (reorg/LeftOpenRow.tsx): a grey question in an empty line, never her words
   if (row.type === 'text') {
     return (
-      <input className="wz-cf-value" aria-label={name} value={typeof row.value === 'string' ? row.value : ''} maxLength={MAX_VALUE}
-        onChange={(e) => apply((prev) => withCardValue(prev, card.id, row.id, e.target.value))} onPaste={wall} onDrop={wall} />
+      <input className="wz-cf-value" aria-label={name} placeholder={ask ?? undefined} value={typeof row.value === 'string' ? row.value : ''} maxLength={MAX_VALUE}
+        onChange={(e) => { answered(card.id, row.id); apply((prev) => withCardValue(prev, card.id, row.id, e.target.value)); }} onPaste={wall} onDrop={wall} />
     );
   }
   if (row.value && typeof row.value === 'object') {
@@ -187,14 +192,14 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: C
       </span>
     );
   }
-  if (isPictureField(row.id)) return <PicturePick row={row} boxes={boxes} card={card} apply={apply} pages={pages} boardId={boardId} name={name} />;
-  if (isPlaceField(row.id)) return <PlacePick row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} name={name} />;
+  if (isPictureField(row.id)) return <PicturePick row={row} boxes={boxes} card={card} apply={apply} pages={pages} boardId={boardId} name={name} ask={ask} />;
+  if (isPlaceField(row.id)) return <PlacePick row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} name={name} ask={ask} />;
   const targets = row.to === 'page' ? pages().map((p) => ({ key: p.id, label: p.title, value: { e: p.id } }))
     : boxes.filter((x) => x.kind === 'text' && !x.deletedAt && !x.purgedAt && x.id !== card.id && x.cardKind === row.to).map((x) => ({ key: x.id, label: boardName(x.text, '—'), value: { e: boardId, b: x.id } }));
   return (
     <select className="wz-cf-value wz-cf-pick" data-card-link-pick="" aria-label={name} value=""
-      onChange={(e) => { const hit = targets.find((x) => x.key === e.target.value); if (hit) apply((prev) => withCardValue(prev, card.id, row.id, hit.value)); }}>
-      <option value="">{t('cardFieldPick')}</option>
+      data-card-asked={ask ? '' : undefined} onChange={(e) => { const hit = targets.find((x) => x.key === e.target.value); if (hit) { answered(card.id, row.id); apply((prev) => withCardValue(prev, card.id, row.id, hit.value)); } }}>
+      <option value="">{ask ?? t('cardFieldPick')}</option>
       {targets.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
     </select>
   );
@@ -242,8 +247,10 @@ export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: 
   const url = useFileUrl(file);
   const name = row?.name ?? t('cardFieldPicture');
   const initial = (boardName(card.text, '').trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase();
-  const picture = url ? <img src={url} alt={name} draggable={false} /> : <span aria-hidden="true">{initial}</span>;
+  const asked = useAskedPortrait(card.id);   // What Did You Leave Open?: the empty portrait asks its own question
   const kind = faceKind(boxes, card) ?? undefined;
+  const tried = useTriedShape();   // a shape tried on from the tray (Silhouettes): her own picture is back the moment she points away
+  const picture = kind === 'person' && tried ? <TriedFigure html={tried.html} /> : url ? <img src={url} alt={name} draggable={false} /> : asked ? <span className="wz-cf-asked">{asked}</span> : <span aria-hidden="true">{initial}</span>;
   if (!row) return <div className="wz-cf-face" data-card-face="" data-face-kind={kind}><span className="wz-cf-face-open">{picture}</span></div>;
   const shut = (e: KeyboardEvent) => { if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setOpen(false); } };
   const pictures = picturesOn(boxes, card.id);

@@ -163,7 +163,9 @@ function notice(text) {
     // PARKED (Dec 16: Studio's sentence 12 goes up in train two, and the date moves with it; Fable, Dec 16, 4:14 am), the Dec 15 line verbatim:
     //   dated: T.PRIVACY.updated === 'Last changed: December 15, 2026',
     // SUCCESSOR:
-    dated: T.PRIVACY.updated === 'Last changed: December 16, 2026',
+  // SUPERSEDED (TRUST, Dec 23: the Continuity Check turns on; the notice is dated December 24). The original, verbatim:
+  //>dated: T.PRIVACY.updated === 'Last changed: December 16, 2026',
+    dated: T.PRIVACY.updated === 'Last changed: December 24, 2026',
   };
   return { pass: Object.values(w).every(Boolean), detail: J(w) };
 }

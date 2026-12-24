@@ -83,7 +83,7 @@ const SCALES: Record<number, number> = { 100: 1, 80: 0.8, 64: 0.64, 51: 0.512, 4
 export interface PlaceOnLand { sign: PlaceSignOf; dot: boolean; name?: { dx: number; dy: number; anchor: ZoomName['anchor'] } }
 
 /** every place on the Board's land at once: two names never touch, and a name keeps off the coast where it can. `px`: the sheet's width in the canvas's pixels */
-export function planPlaces(boxes: readonly Box[], px: number, zoom: number): Map<string, PlaceOnLand> {
+export function planPlaces(boxes: readonly Box[], px: number, zoom: number, hand?: string): Map<string, PlaceOnLand> {
   const out = new Map<string, PlaceOnLand>(), held = heldLand(boxes), z = held ? heights(held) : null, k = zoom || 1;
   if (!held || px <= 0) return out;
   const places: Array<{ box: Box; sign: PlaceSignOf; made: number }> = [];
@@ -94,11 +94,14 @@ export function planPlaces(boxes: readonly Box[], px: number, zoom: number): Map
     if (sign.kind !== 'words') places.push({ box, sign, made });
   });
   if (!places.length) return out;
-  const pct = k * 100, step = STEPS.find((s) => s <= pct + 0.001) ?? 41, font = 16 * signScale();
+  // a look with its own hand has its own letters and its own signs' widths, so two names never touch in it either (VISUAL-B: Arbor, Flux)
+  const look = hand === 'arbor' || hand === 'flux' ? hand : 'machina';
+  const own = hand === 'ink' || hand === 'chart' || hand === 'hex' ? hand : look;   // and MAPS's three: Ink and Wash, the Sea Chart, Hex
+  const pct = k * 100, step = STEPS.find((s) => s <= pct + 0.001) ?? 41, font = { machina: 16, arbor: 22, flux: 19, ink: 23, chart: 21, hex: 20 }[own] * signScale();
   const w = (px * k) / (SCALES[step] ?? 1), at = (id: string) => places.find((p) => p.box.id === id)!.box;
   const water = (ux: number, uy: number): boolean => !!z && z[Math.max(0, Math.min(GRID_H - 1, Math.floor((uy / 1000) * GRID_H))) * GRID_W + Math.max(0, Math.min(GRID_W - 1, Math.floor((ux / 1600) * GRID_W)))] < GRID_SEA;
   const plan = zoomPlan(places.map(({ box, sign, made }) => ({ id: box.id, x: box.x * 1600, y: box.y * 1600, width: sign.name.length * font * 0.6, size: sign.kind === 'plain' ? null : sign.kind, made })), step, {
-    frame: { w, h: w / 1.6 }, font,
+    frame: { w, h: w / 1.6 }, font, look: own, ...(own === 'machina' ? {} : { scale: signScale() }),
     across: (b, p) => { const here = water(p.x, p.y); return [0, 0.25, 0.5, 0.75, 1].some((i) => [0, 0.5, 1].some((j) => water(b[0] + (b[2] - b[0]) * i, b[1] + (b[3] - b[1]) * j) !== here)); },
   });
   for (const id of plan.dots) { const e = out.get(id); if (e) e.dot = true; }
