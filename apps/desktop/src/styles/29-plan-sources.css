@@ -79,6 +79,8 @@
 /* her map (components/MapBody.tsx): the picture across the words' width, upright or turned */
 .wz-map-page{ white-space:normal; text-align:center; }
 .wz-map-page img{ display:block; width:100%; height:auto; }
+/* her family tree (components/TreeBody.tsx): drawn in the page's own ink */
+.wz-tree-page{ white-space:normal; text-align:center; font-family:var(--font-prose); }
 /* the same row in a file's preview and on the reading page: a figure's own picture rule does not reach a portrait, which fills its place */
 .wz-fig.wz-cast-entry .wz-cast-picture img{ width:100%; height:100%; object-fit:cover; }
 .wz-built-title{ text-align:center; font-size:1.5em; margin:0 0 1em; }

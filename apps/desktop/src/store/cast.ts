@@ -1,4 +1,7 @@
+import { liveBoxes } from './boxTombstones';
 import { nameKey } from './cardNames';
+import { plainLines } from './entryText';
+import { isPictureField } from './peoplePickers';
 import { kindedCards, type BibleBoard } from './storyBible';
 import { findNames, nameLists } from './storyNames';
 import { peopleRows } from './worldRoom';
@@ -11,6 +14,9 @@ import { peopleRows } from './worldRoom';
 /** What can be let in of one Person's Card. */
 export const PARTS = ['line', 'portrait', 'house', 'born', 'alsoCalled', 'fullName'] as const;   // the presses' own order (picture 04). A portrait is a picture: it follows the Board and is never held
 export type Part = typeof PARTS[number];
+/** PLACES ARE CHARACTERS FOR ANOTHER KIND (next-wave brief, part 2): her line, Picture and Also Called; a Place's Size, Condition, Terrain and Weather are never read here (they may be rolled words). */
+export type Who = 'person' | 'place';
+export const PARTS_OF: Record<Who, readonly Part[]> = { person: PARTS, place: ['line', 'portrait', 'alsoCalled'] };
 /** Her own copy of a word let in; `was`: what the Card said then, only where hers differs. */
 export interface Held { mine: string; was?: string; at: string }
 export interface CardChoice {
@@ -47,17 +53,19 @@ export interface CastRow {
 const capital = (s: string): string => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 
 /** Every Person of the Board: those the Page names first, in the order it first names them, then the rest by name. `boards`: any others a Card's links reach (its House). */
-export function castOf(board: BibleBoard, sections: readonly CastSection[], choices: CastChoices = {}, boards: readonly BibleBoard[] = [board], trashed: ReadonlySet<string> = new Set()): CastRow[] {
+export function castOf(board: BibleBoard, sections: readonly CastSection[], choices: CastChoices = {}, boards: readonly BibleBoard[] = [board], trashed: ReadonlySet<string> = new Set(), who: Who = 'person'): CastRow[] {
   // a Card of the Tutor's words is never hers to list (Save This Talk)
   const talk = new Set(kindedCards(board).filter((c) => c.card.talk).map((c) => c.card.id));
   const also = new Map<string, string[]>();
-  for (const c of kindedCards(board)) if (c.kind === 'person' && !c.card.talk) also.set(nameKey(c.name), [...(also.get(nameKey(c.name)) ?? []), ...c.also]);
+  for (const c of kindedCards(board)) if (c.kind === who && !c.card.talk) also.set(nameKey(c.name), [...(also.get(nameKey(c.name)) ?? []), ...c.also]);
   const { lists, forms, parts } = nameLists([board]);
   const looked = [...forms, ...[...parts.values()].flat()];
   const found = sections.map((s) => findNames(s.text, looked));
-  const people = new Map(peopleRows(board, boards).map((r) => [r.card, r]));
-  const rows = [...lists.person].filter(([, p]) => !talk.has(p.card)).map(([key, p]): CastRow => {
-    const words = parts.get(key) ?? [], others = also.get(key) ?? [];
+  const read: CardRead[] = who === 'person' ? peopleRows(board, boards) : placesOf(board, boards);
+  const people = new Map(read.map((r) => [r.card, r]));
+  const rows = [...lists[who]].filter(([, p]) => !talk.has(p.card)).map(([key, p]): CastRow => {
+    // a part of a name counts for a Person alone (the Names tab's rule)
+    const words = who === 'person' ? parts.get(key) ?? [] : [], others = also.get(key) ?? [];
     const mine = new Set([...p.keys, ...words.map(nameKey)]);
     const mentions = found.flatMap((list, i) => list.filter((m) => mine.has(m.key)).map((m) => ({ ...m, section: sections[i].id })));
     const written = (k: string): string => [p.name, ...others, ...words].find((form) => nameKey(form) === k) ?? p.name;
@@ -85,6 +93,18 @@ export function castOf(board: BibleBoard, sections: readonly CastSection[], choi
   }).filter((r) => !r.trashed || (r.on && (choices[r.card]?.who?.in === true || PARTS.some((k) => k !== 'portrait' && r.show[k] && !!r.held[k]?.mine.trim()))));
   const order = (r: CastRow): [number, number] => (r.first ? [sections.findIndex((s) => s.id === r.first!.section), r.first.at] : [Infinity, 0]);
   return rows.sort((a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1] || a.name.localeCompare(b.name); });
+}
+
+/** What a Section reads of one Card beyond its names (a Person's, as the World room reads them; a Place has no House and no birth). */
+interface CardRead { card: string; words: string; picture?: string; house?: { name: string }; born?: string }
+/** Her Place Cards as a Section reads them: the words after the name, and the picture its Picture field points at. */
+function placesOf(board: BibleBoard, boards: readonly BibleBoard[]): CardRead[] {
+  const all = new Map(boards.map((b) => [b.id, liveBoxes(b.boxes)]));
+  return kindedCards(board).filter((c) => c.kind === 'place').map(({ card }) => {
+    const link = Object.entries(card.fields ?? {}).find(([field]) => isPictureField(field))?.[1] as { e?: string; b?: string } | undefined;
+    const picture = link?.e && link.b ? all.get(link.e)?.find((x) => x.id === link.b)?.file : undefined;
+    return { card: card.id, words: plainLines(card.text ?? '').slice(1).join(' ').trim(), ...(picture ? { picture } : {}) };
+  });
 }
 
 /** The names as they stand on the page: hers who are listed, in the rows' order. */
