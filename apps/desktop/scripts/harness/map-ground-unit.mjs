@@ -3,12 +3,13 @@
 //   G0  the files are pure: they import only each other and the land files; no clock, no dice but land.ts's, no sine, cosine, power, exponent or hypot; no screen, store or network
 //   G1  the same land twice gives the same ground, number for number
 //   G2  the shore is the land's own: away from the coast's lines, the picture is land where the land's rings say land, and sea where they say sea (no more than 5 in 1000 differ)
-//   G3  the ground rises where the land is high: far higher on the land's high tenth than on its low two fifths; 0 at sea; and calm on the plains (rougher by 3 and more on the hills)
+//   G3  the ground rises where the land is high: about as much higher on the land's high tenth than on its low two fifths as the land's own heights are; 0 at sea; and calm on the plains (rougher by 3 and more on the hills)
 //   G4  a lake is flat
 //   G5  rivers run from their source to their mouth: one that ends at the sea ends at the shore, and most of each runs lower than the ground beside it
 //   G6  the light comes from the upper left: on a round hill the upper-left side is lit and the lower-right side shaded, and its shadow falls to the lower right
 //   G7  a wood and a marsh are drawn only when a mask is given
 //   G8  the time at 1264 by 1005, measured
+//   G9  one scale of height for every map, and the ground stands on it
 //   M*  each of these goes red on a ground spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/map-ground-unit.mjs
 import fs from 'node:fs';
@@ -118,7 +119,7 @@ const shoreError = (g, land) => {
 
 // ---- G3 ----
 const heightStats = (g, land) => {
-  const z = land.z, high = [], low = [], rough = { hill: [], plain: [] };
+  const z = land.z, high = [], low = [], own = { high: [], low: [] }, rough = { hill: [], plain: [] };
   const dry = Array.from(z).filter((v) => v >= SEA).sort((a, b) => a - b);
   const hi = dry[Math.floor(dry.length * 0.9)], lo = dry[Math.floor(dry.length * 0.4)];
   let seaMax = 0;
@@ -128,23 +129,26 @@ const heightStats = (g, land) => {
     if (g.sea[k] > -6 || X < 0 || X > 1600 || Y < 0 || Y > 1000) continue;
     const c = Math.round((Y / 1000) * (H - 1)) * W + Math.round((X / 1600) * (W - 1));
     const bend = Math.abs(g.height[k - 2] + g.height[k + 2] - 2 * g.height[k]) + Math.abs(g.height[k - 2 * W2] + g.height[k + 2 * W2] - 2 * g.height[k]);
-    if (z[c] >= hi) { high.push(g.height[k]); rough.hill.push(bend); } else if (z[c] <= lo && z[c] >= SEA) { low.push(g.height[k]); rough.plain.push(bend); }
+    if (z[c] >= hi) { high.push(g.height[k]); own.high.push(Math.max(0, z[c] - SEA) * 0.55); rough.hill.push(bend); } else if (z[c] <= lo && z[c] >= SEA) { low.push(g.height[k]); own.low.push(Math.max(0, z[c] - SEA) * 0.55); rough.plain.push(bend); }
   }
   const mean = (a) => a.reduce((s, v) => s + v, 0) / Math.max(1, a.length);
-  return { high: mean(high), low: mean(low), hill: mean(rough.hill), plain: mean(rough.plain), seaMax, n: Math.min(high.length, low.length) };
+  return { high: mean(high), low: mean(low), own: mean(own.high) - mean(own.low), hill: mean(rough.hill), plain: mean(rough.plain), seaMax, n: Math.min(high.length, low.length) };
 };
 {
   const bad = [], seen = [];
   LANDS.forEach(({ shape, seed, land }, k) => {
     const s = heightStats(GROUNDS[k], land);
     seen.push(`${shape} ${seed}: ${s.low.toFixed(1)}/${s.high.toFixed(1)}`);
-    if (s.n < 40 || !(s.high >= 3 * s.low) || s.seaMax > 0.01 || !(s.hill >= 3 * s.plain)) bad.push(`${shape} ${seed}: low ${s.low.toFixed(1)} high ${s.high.toFixed(1)} bend ${s.plain.toFixed(2)}/${s.hill.toFixed(2)} sea ${s.seaMax.toFixed(2)} n ${s.n}`);
+    // PARKED - SUPERSEDED by the one scale of height (Fable, Dec 23, 7:35 pm: a height in map units is the land's own, so a land with no low ground has none): the original, verbatim, no longer runs; its successor follows.
+    // if (s.n < 40 || !(s.high >= 3 * s.low) || s.seaMax > 0.01 || !(s.hill >= 3 * s.plain)) bad.push(`${shape} ${seed}: low ${s.low.toFixed(1)} high ${s.high.toFixed(1)} bend ${s.plain.toFixed(2)}/${s.hill.toFixed(2)} sea ${s.seaMax.toFixed(2)} n ${s.n}`);
+    if (s.n < 40 || !(s.high - s.low >= 0.6 * s.own) || s.seaMax > 0.01 || !(s.hill >= 3 * s.plain)) bad.push(`${shape} ${seed}: low ${s.low.toFixed(1)} high ${s.high.toFixed(1)} of ${s.own.toFixed(1)} bend ${s.plain.toFixed(2)}/${s.hill.toFixed(2)} sea ${s.seaMax.toFixed(2)} n ${s.n}`);
   });
   console.log(`MAP-GROUND-HEIGHTS low/high, map units: ${seen.join(', ')}`);
   ok(bad.length === 0, 'G3 the ground rises where the land is high, is 0 at sea, and is calm on the plains', bad.join('; '));
   const g = GROUNDS[0], flat = { ...g, height: g.height.map((v, i) => (g.dry[i] ? 12 : 0)) };
   const s = heightStats(flat, LANDS[0].land);
-  ok(!(s.high >= 3 * s.low), 'M3 a ground of one height is caught');
+  // PARKED - SUPERSEDED with G3's line above (the same ruling), the original verbatim: ok(!(s.high >= 3 * s.low), 'M3 a ground of one height is caught');
+  ok(!(s.high - s.low >= 0.6 * s.own), 'M3 a ground of one height is caught');
 }
 
 // ---- G4 ----
@@ -248,6 +252,27 @@ const riverStats = (g) => {
   ms.sort((a, b) => a - b);
   console.log(`MAP-GROUND-MS ground and light at 1264×1005: ${ms.map((v) => v.toFixed(0)).join(', ')} ms on this machine`);
   ok(ms[1] < 1100, 'G8 the ground and its light at 1264×1005 take under 1.1 s here (the whole picture has 1.5 s)', `${ms[1].toFixed(0)} ms`);
+}
+
+// ---- G9 ----  one scale of height for all the maps (Fable, Dec 23, 7:35 pm): units = (byte − 100) × 0.55, kept in ground.ts and read there
+{
+  const u = G.unitsOf;
+  const stands = typeof u === 'function' && u(SEA) === 0 && u(40) === 0 && Math.abs(u(250) - 82.5) < 0.01 && u(111) < 6.1;
+  ok(stands, 'G9 one scale of height: the sea\'s level is 0, the top is 82, a plain stays under 6');
+  const apart = (g, land) => {
+    const hs = [], bs = [];
+    for (let j = 2; j < H2; j += 3) for (let i = 2; i < W2; i += 3) {
+      const k = j * W2 + i, X = g.win.x0 + (i + 0.5) / g.win.k, Y = g.win.y0 + (j + 0.5) / g.win.k;
+      if (g.dry[k] < 1 || g.lake[k] > 0 || X < 0 || X > 1600 || Y < 0 || Y > 1000) continue;
+      hs.push(g.height[k]); bs.push(u(land.z[Math.round((Y / 1000) * (H - 1)) * W + Math.round((X / 1600) * (W - 1))]));
+    }
+    hs.sort((a, b) => a - b); bs.sort((a, b) => a - b);
+    return [0.5, 0.9, 0.98].map((q) => [hs[Math.floor((hs.length - 1) * q)], bs[Math.floor((bs.length - 1) * q)]]).filter(([a, b]) => Math.abs(a - b) > 4 + 0.12 * b).map(([a, b]) => `${a.toFixed(1)} for ${b.toFixed(1)}`);
+  };
+  const bad = [];
+  if (stands) LANDS.forEach(({ shape, seed, land }, k) => { const off = apart(GROUNDS[k], land); if (off.length) bad.push(`${shape} ${seed}: ${off.join(', ')}`); });
+  ok(stands && bad.length === 0, 'G9 the ground stands on that scale: as high at its middle, its high tenth and its tops as the land itself keeps', bad.join('; '));
+  ok(!stands || apart({ ...GROUNDS[0], height: GROUNDS[0].height.map((v) => v * 1.6) }, LANDS[0].land).length > 0, 'M9 a ground half as high again is caught');
 }
 
 verdict();

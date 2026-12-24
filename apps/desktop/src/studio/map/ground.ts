@@ -2,7 +2,8 @@
 // the lakes are, how the ground rises (worn by its own rain and rivers, so hills have spurs and plains are calm), where the rivers run, and how the light falls on it. Pure, as field.ts is: no screen, no saving, no
 // clock, no dice but land.ts's, only plus, minus, times, divide and square root. The same land gives the same ground on every device; the shore is the app's own (lines.ts) with fine bays on it, and every look draws it.
 //
-// MAP UNITS: the sheet is 1600 by 1000 of them (a place (x, y) on the sheet is at (x·1600, y·1000)). HEIGHTS are in map units too. `u` is the recipes' unit: a point of the large picture at 2560 (1.012 points to a map unit).
+// MAP UNITS: the sheet is 1600 by 1000 of them (a place (x, y) on the sheet is at (x·1600, y·1000)). HEIGHTS are in map units too, on the one scale every look reads (unitsOf): a plain under 6, the top 82. `u` is the
+// recipes' unit: a point of the large picture at 2560 (1.012 points to a map unit).
 //
 //   const g = groundOf(land, windowOf(w, h));      // or a window of your own: {w, h, k, x0, y0}
 //   const light = lightOf(g);                      // the upper-left light of the recipe; lightOf(g, { lift: 1.5 }) stands the hills up higher
@@ -14,6 +15,8 @@ import { apart, clip, fade, fill, noiseOf, readGrid, rise, sampleAt, soften, spe
 
 export type { Field, Win };
 export const SHEET_W = 1600, SHEET_H = 1000;
+/** ONE SCALE OF HEIGHT (Fable, Dec 23, 7:35 pm): a land's height, 0 to 255 with the sea's level at 100, in map units. A plain stays under 6; the top, 250, is 82. Kept here and read from here */
+export const unitsOf = (byte: number): number => (byte > SEA ? (byte - SEA) * 0.55 : 0);
 /** the sheet filling a picture, in its middle */
 export const windowOf = (w: number, h: number): Win => { const k = Math.max(w / SHEET_W, h / SHEET_H); return { w, h, k, x0: (SHEET_W - w / k) / 2, y0: (SHEET_H - h / k) / 2 }; };
 
@@ -27,7 +30,7 @@ export interface Ground {
   /** 1 on land (lakes too), 0 at sea, soft at the shore */ dry: Field;
   /** 1 on a lake, 0 off it */ lake: Field;
   /** points from a lake's shore, above 0 outside it (a large number where there is no lake) */ mere: Field;
-  /** how high the ground stands, in map units: 0 at sea, plains under 4, hills past 9, the highest 40 to 70; lakes flat */ height: Field;
+  /** how high the ground stands, in map units on the one scale: 0 at sea, plains under 6, the top 82; lakes flat */ height: Field;
   rivers: GroundRiver[];
   /** where a wood or a marsh stands, 0 to 1, only when a mask is given (none yet: they are with Nick) */ woods: Field | null; marsh: Field | null;
 }
@@ -242,10 +245,28 @@ function crooked(r: Relief): Relief {
   return { ...r, z: out };
 }
 
-/** the land's ground, worn: coarse valleys first, then finer ones in them. The same for every picture of this land */
+/**
+ * The worn ground set on the one scale of height. Broadly, each place stands as high as the land itself keeps it there; the ridges and valleys the rain cut are laid over that, at the size it cut them, so a plain
+ * stays calm and a range keeps its spurs, and a river's bed stays under its banks.
+ */
+function toScale(r: Relief, land: Land): Relief {
+  const grid = gridOf(r.step), { nw: w, nh: h, step } = r, n = w * h, own = readGrid(land.z, W, H, 0, 0, SHEET_W / (W - 1), SHEET_H / (H - 1), grid), dry = new Float32Array(n);
+  for (let i = 0; i < n; i += 1) { own[i] = unitsOf(own[i]); dry[i] = r.z[i] > 0 ? 1 : 0; }
+  const near = soften(own, w, h, 6 / step), wide = soften(own, w, h, 24 / step), broad = soften(r.z, w, h, 20 / step), share = soften(dry, w, h, 20 / step), out = new Float32Array(n);
+  for (let i = 0; i < n; i += 1) {
+    if (!dry[i]) continue;
+    // low ground is taken smoothly and its cuts gently, or a plain reads as crumpled cloth; at least a hair over the sea, so land stays land to whatever reads it
+    const hilly = rise(8, 30, wide[i]), v = wide[i] + (near[i] - wide[i]) * hilly + (r.z[i] - broad[i] / share[i]) * (0.5 + 0.5 * hilly);
+    // and nothing stands over the top of the scale: the last of a crest is eased under it
+    out[i] = v > 70 ? 70 + (12 * (v - 70)) / (v - 58) : Math.max(0.01, v);
+  }
+  return { ...r, z: out };
+}
+
+/** the land's ground, worn: coarse valleys first, then finer ones in them, then set on the one scale. The same for every picture of this land */
 export function reliefOf(land: Land): Relief {
   const lines = linesOf(land);
-  return crooked(wear(land, lines, 4, 24, 1.5, wear(land, lines, 10, 60, 2.5, null)));
+  return toScale(crooked(wear(land, lines, 4, 24, 1.5, wear(land, lines, 10, 60, 2.5, null))), land);
 }
 
 // ---- the picture ----
