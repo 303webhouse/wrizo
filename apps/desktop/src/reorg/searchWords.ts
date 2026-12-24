@@ -133,6 +133,12 @@ export const GATED_SEARCH: { readonly presets: Readonly<Record<string, readonly 
 // People and Houses (decks/people.ts)
 export const PEOPLE_SEARCH: readonly string[] = ['family', 'family tree', 'lineage', 'genealogy', 'characters', 'clan', 'people', 'house'];
 export const PLACES_SEARCH: readonly string[] = ['place', 'places', 'town', 'city', 'map', 'world', 'setting'];
+// Rules, Canon, Factions (decks/worldKinds.ts)
+export const WORLD_SEARCH: Readonly<Record<string, readonly string[]>> = {
+  rules: ['rules', 'magic', 'system', 'law', 'machine', 'world'],
+  canon: ['canon', 'fan', 'fanfiction', 'source', 'world'],
+  factions: ['factions', 'faction', 'politics', 'guild', 'allies', 'rivals', 'world'],
+};
 export const VISUAL_SEARCH: Readonly<Record<string, readonly string[]>> = {
   "visual-thumbnail": ["thumbnails", "page roughs", "page layouts", "pacing"],
   "visual-comic": ["comic", "manga", "graphic novel", "panels"],
