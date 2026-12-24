@@ -517,7 +517,7 @@ function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extrac
       </Head>
       <div className="mc-body mc-boardroom">
         {mine.length > 0 && <WaitingList t={t} notes={mine} />}
-        <Elsewhere t={t} what={boardElsewhere(b.boxes ?? [])} />
+        <Elsewhere t={t} what={boardElsewhere(liveBoxes(b.boxes))} />
         <ul className={route.as === 'wall' ? 'mc-wall' : 'mc-list'}>
           {cards.map((c) => <li key={c.id}><button type="button" className="mc-card" style={cardEdge(b.id, c.id)} data-card={c.id} onClick={() => go('card', b.id, c.id)}>{c.file && <CardPhoto t={t} file={c.file} />}{(!c.file || cardText(c)) && <CardWords text={cardText(c) || words.untitled} />}</button></li>)}
         </ul>
@@ -544,7 +544,7 @@ function Card({ t, words, board, box }: { t: T; words: Words; board: string; box
       <Head t={t} title={t('mobileCard')} sub={b ? boardName(b, words.untitled) : undefined} />
       <div className="mc-body mc-boardroom">
         {!c && <Nothing t={t} />}
-        {c && c.kind === 'text' && <div className="mc-card mc-card-open" style={cardEdge(board, box)}>{c.file && <CardPhoto t={t} file={c.file} />}<CardWords text={c.text ?? ''} /><Facts t={t} facts={cardFacts(b?.boxes ?? [], c, words.untitled)} /></div>}
+        {c && c.kind === 'text' && <div className="mc-card mc-card-open" style={cardEdge(board, box)}>{c.file && <CardPhoto t={t} file={c.file} />}<CardWords text={c.text ?? ''} /><Facts t={t} facts={cardFacts(liveBoxes(b?.boxes), c, words.untitled)} /></div>}
         {c && c.kind === 'page-pin' && <button type="button" className="mc-card" onClick={() => c.entryId && go('doc', c.entryId, 'read')}><CardWords text={cardText(c)} /></button>}
       </div>
     </>
