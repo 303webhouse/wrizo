@@ -11,6 +11,7 @@ import { liveBoxes } from '../../store/boxTombstones';
 import { recordCopy } from '../../store/voiceWall';
 import { clampFrac, closeSplit, dragSplit, openSplit, setSplitWidth, useSplit, useSplitWidth, type SplitRef } from './splitStore';
 import { SplitBoard } from './SplitBoard';
+import { useIconTip } from '../../components/iconTip';
 
 // THE SPLIT SCREEN (the reorg, phase 4.2, behind ?reorg=1 in Machina). An asset opens on the RIGHT at half the room right of the rail, with a grip between the
 // two sides. THE PAGE MOVES - Nick's one exception to "the page never moves" (Nov 10) - and only by a shift: its size and its top never change, it sits in the
@@ -224,20 +225,27 @@ function useAssetView(asset: SplitRef): { e: ReturnType<typeof getJournalEntry>;
   return { e, isBoard, kind, title, lines, talk };
 }
 
+/** Full Screen's corners and Close's cross, drawn as the Board's view icons are (components/ShowAs.tsx). */
+function ActIcon({ d }: { d: string }) {
+  return <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+}
+
 // the asset, read-only: a Block (one card's words), a Doc (its text) or a Board (on its own canvas, with its views, pans and zooms: ./SplitBoard.tsx, §3b item 2a;
 // it was its cards as a list, in the board's own order, until Nov 21). Full Screen stands beside Close for every asset (§3b item 3).
 function SplitReader({ asset, onFull, onTag }: { asset: SplitRef; onFull: (btn: HTMLButtonElement) => void; onTag: (tag: string, look: SplitLook) => void }) {
   const { t } = useDeskLexicon();
   const { e, isBoard, kind, title, lines, talk } = useAssetView(asset);
+  const tip = useIconTip();
   return (
     // text copied from the reader is the writer's own, so it passes the Voice Wall when pasted (the dock's own rule)
     <div className="wz-split-reader" data-talk-card={talk ? '' : undefined} onCopy={() => { const sel = String(document.getSelection() || ''); if (sel) recordCopy(sel); }}>
       <div className="wz-split-head">
         <span className="wz-link-dock-kind">{kind}</span>
         <span className="wz-split-head-acts">
-          <button type="button" className="wz-link-dock-close" data-split-full="" disabled={!e} onClick={(ev) => onFull(ev.currentTarget)}>{t('reorgSplitFull')}</button>
-          <button type="button" className="wz-link-dock-close" data-split-close="" aria-label={t('reorgSplitClose')} onClick={closeSplit}>{t('reorgSplitClose')}</button>
+          <button type="button" className="wz-split-act" data-split-full="" disabled={!e} {...tip.names(t('reorgSplitFull'))} onClick={(ev) => { tip.hide(); onFull(ev.currentTarget); }}><ActIcon d="M3.5 7V3.5H7M11 3.5h3.5V7M14.5 11v3.5H11M7 14.5H3.5V11" /></button>
+          <button type="button" className="wz-split-act" data-split-close="" {...tip.names(t('reorgSplitClose'))} onClick={() => { tip.hide(); closeSplit(); }}><ActIcon d="M4.5 4.5l9 9M13.5 4.5l-9 9" /></button>
         </span>
+        {tip.node}
       </div>
       <div className="wz-link-dock-title">{title}</div>
       {isBoard && e

@@ -7,10 +7,11 @@
  *   BOX       .reorg-v2-style-btn, .wz-type-face, .reorg-v2-fontbox, .wz-type-num, .wz-type-num-box, .wz-page-setup-text, .drawn-box
  *   STEPPER   the type control's − 12 + (and .drawn-step > .drawn-btn, .drawn-box, .drawn-btn)                       − and + bare, the number a box
  *   OFF       disabled / aria-disabled                                                                               keeps its fill only where it is chosen; words quiet but read
+ * THE BACK MENU has the same colours and sizes (its panel is named beside data-drawn below); its own buttons and boxes are in 61-back-drawn.css.
  * Folds keep their one hairline. Colours are each theme's own tokens (--ink-800 the raised step, --choice the chosen colour); by day the raised step is lighter and the chosen word is dark, as drawn.
  * Sizes follow the size tables through --wz-t (Machina and Flux 12 to 15, Arbor 12 to 16, rows 28 to 36; Nomad 13 to 15.5 in 44). `:not(#_)` outranks the themes' and size sheets' own chip rules. */
 
-:root [data-drawn]{
+:root :is([data-drawn], .wz-tutor-panel){
   --drawn-h:round(nearest, calc(28px + 8px * var(--wz-t, 0)), 1px);
   --drawn-words:round(nearest, calc(12px + 3px * var(--wz-t, 0)), .5px);
   --drawn-ground:var(--ink-900);
@@ -19,14 +20,14 @@
   --drawn-ink:var(--text-hi);
   --drawn-chosen-ink:var(--choice);
   --drawn-line:var(--choice);
-  --drawn-quiet:color-mix(in srgb, var(--text-hi) 58%, var(--drawn-ground));
+  --drawn-quiet:color-mix(in srgb, var(--text-hi) 60%, var(--drawn-ground));   /* 58% read 4.47 on a fill in Machina's night (Fable, Dec 23) */
 }
-:root[data-theme='plateau'] [data-drawn]{ --drawn-words:round(nearest, calc(12px + 4px * var(--wz-t, 0)), .5px); }
-:root[data-theme='nomad'] [data-drawn]{ --drawn-h:44px; --drawn-words:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); --drawn-ground:var(--ink-950); }
+:root[data-theme='plateau'] :is([data-drawn], .wz-tutor-panel){ --drawn-words:round(nearest, calc(12px + 4px * var(--wz-t, 0)), .5px); }
+:root[data-theme='nomad'] :is([data-drawn], .wz-tutor-panel){ --drawn-h:44px; --drawn-words:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); --drawn-ground:var(--ink-950); }
 /* by day */
-:root[data-theme='machina'][data-machina2-room='light'] [data-drawn]{ --drawn-fill:#FFFFFF; --drawn-tint:#FBEBD3; --drawn-chosen-ink:#8F4E00; --drawn-line:#C96F00; --drawn-quiet:var(--text-low); }   /* Machina's day ink is already a mid grey: a mix of it read 3.97 (Fable, 8:26 pm), its own quiet token reads over 4.5 */
-:root[data-theme='plateau'][data-arbor2-room='day'] [data-drawn]{ --drawn-tint:color-mix(in srgb, #FF9800 20%, var(--ink-800)); --drawn-chosen-ink:#5E3200; --drawn-line:#B46200; --drawn-quiet:color-mix(in srgb, var(--text-hi) 76%, var(--drawn-ground)); }
-:root[data-theme='nomad'][data-nomad-room='light'] [data-drawn]{ --drawn-fill:#FFFEF6; --drawn-tint:color-mix(in srgb, #FF9800 16%, #FFFEF6); --drawn-chosen-ink:var(--text-hi); --drawn-line:#C96F00; --drawn-quiet:color-mix(in srgb, var(--text-hi) 70%, var(--drawn-ground)); }
+:root[data-theme='machina'][data-machina2-room='light'] :is([data-drawn], .wz-tutor-panel){ --drawn-fill:#FFFFFF; --drawn-tint:#FBEBD3; --drawn-chosen-ink:#8F4E00; --drawn-line:#C96F00; --drawn-quiet:var(--text-low); }   /* Machina's day ink is already a mid grey: a mix of it read 3.97 (Fable, 8:26 pm), its own quiet token reads over 4.5 */
+:root[data-theme='plateau'][data-arbor2-room='day'] :is([data-drawn], .wz-tutor-panel){ --drawn-tint:color-mix(in srgb, #FF9800 20%, var(--ink-800)); --drawn-chosen-ink:#5E3200; --drawn-line:#B46200; --drawn-quiet:color-mix(in srgb, var(--text-hi) 76%, var(--drawn-ground)); }
+:root[data-theme='nomad'][data-nomad-room='light'] :is([data-drawn], .wz-tutor-panel){ --drawn-fill:#FFFEF6; --drawn-tint:color-mix(in srgb, #FF9800 16%, #FFFEF6); --drawn-chosen-ink:var(--text-hi); --drawn-line:#C96F00; --drawn-quiet:color-mix(in srgb, var(--text-hi) 70%, var(--drawn-ground)); }
 
 /* BUTTON */
 /* "Add a font" too, its box below and its two buttons here: they stood outlined at 12 beside filled ones at 15 (Fable, Dec 23) */
@@ -66,3 +67,64 @@
 :root [data-drawn]:not(#_) :is(.mode-tbtn, .wz-page-setup-chip, .drawn-btn):is(:disabled, [aria-disabled='true']):is([data-on='true'], [aria-checked='true'], [aria-pressed='true'], .on){
   background:color-mix(in srgb, var(--drawn-fill) 55%, var(--drawn-ground)); color:var(--drawn-quiet); box-shadow:inset 0 -2px 0 var(--drawn-quiet);
 }
+
+/* EVERY POP-OUT OF THE RAIL WEARS IT (Fable, Dec 23, 1:11 pm, the walk of Machina): the Front menu's fills and no outline, the orange line under the field she is in.
+   The buttons come by the list above; here are the pop-out's own: its fields, its two door buttons, Save as Preset, the small row marks and the "?" marks. */
+:root .wz-cascade-panel[data-drawn]:not(#_) :is(.wz-doors-more, .wz-save-project, .wz-reorg-icon-btn, .machina2-room-help, .arbor2-room-help, .wz-tc-info){
+  background:var(--drawn-fill); border-color:transparent; box-shadow:none; color:var(--drawn-ink);
+}
+:root .wz-cascade-panel[data-drawn]:not(#_) :is(.wz-doors-more, .wz-save-project, .wz-reorg-icon-btn, .machina2-room-help, .arbor2-room-help, .wz-tc-info):is(:hover, :focus-visible){ border-color:transparent; filter:brightness(1.08); }
+:root .wz-cascade-panel[data-drawn]:not(#_) input:is(:not([type]), [type='text'], [type='search']){ background:var(--drawn-fill); border-color:transparent; box-shadow:none; color:var(--drawn-ink); }
+:root .wz-cascade-panel[data-drawn]:not(#_) input:is(:not([type]), [type='text'], [type='search']):focus{ box-shadow:inset 0 -2px 0 var(--drawn-line); outline:none; }
+/* a choice in force keeps its mark */
+:root .wz-cascade-panel[data-drawn]:not(#_) .wz-cascade-action:is(.active, [aria-pressed='true']){ background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line); }
+
+/* THE SHELF'S ROWS (the walk: titles cut to "A line for the a…"): the title has the whole row and takes two lines if it needs them, the date stays on one line,
+   and where there is a pointer the row's boxes wake under it, or on focus, and take no line of their own at rest. A finger finds them as they were. */
+/* two lines and no more; reorg/panels/TitleWords.tsx ends the words where they fit (a clamp would cut in the middle of one) */
+:root[data-theme] .wz-reorg-unfiled-row:not(#_) .wz-reorg-list-title{ display:block; white-space:normal; line-height:1.35; max-height:2.7em; overflow:hidden; overflow-wrap:anywhere; }
+:root[data-theme] .wz-reorg-unfiled-row:not(#_) .wz-reorg-row-meta{ white-space:nowrap; }
+@media (hover:hover){
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_){ position:relative; }
+  /* the boxes have the date's line to themselves, whatever the theme's row is: that line is as tall as a box (a one-line title left them standing on the words in Nomad) */
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) .wz-reorg-row-meta{ display:flex; align-items:center; min-height:30px; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > .wz-reorg-list-open{ width:100%; flex:1 1 100%; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > :is([data-row-more], [data-unfiled-file], [data-unfiled-trash], [data-reorg-pin-toggle]:not([aria-pressed='true'])){
+    position:absolute; bottom:4px; opacity:0; pointer-events:none;
+  }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > [data-unfiled-trash]{ right:6px; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > [data-unfiled-file]{ right:36px; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > [data-row-more]{ right:66px; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > [data-reorg-pin-toggle]:not([aria-pressed='true']){ right:96px; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_) > [data-reorg-pin-toggle][aria-pressed='true']{ position:absolute; bottom:4px; right:96px; }
+  :root[data-theme] .wz-reorg-unfiled-row:not(#_):is(:hover, :focus-within) > :is([data-row-more], [data-unfiled-file], [data-unfiled-trash], [data-reorg-pin-toggle]){ opacity:1; pointer-events:auto; }
+}
+
+/* SETTINGS IS ONE COLUMN OF ROWS, ONE SHAPE (Fable, Dec 23, the walk, row 9; it wore four). Her choices are switches at the right. Every door (Full Screen, Download
+   Everything, the Privacy Notice, the Terms, Sign Out, Delete My Account) is one full-width fill with its words at the left, small print under it where there is some;
+   Delete My Account stands last and alone. The two folds are rows of the same shape. */
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-action:not([data-cast-option]):not([data-turn-sound-option]), .wz-fullscreen-toggle, .wz-reorg-session-fold){
+  display:flex; align-items:center; justify-content:flex-start; gap:8px; box-sizing:border-box; width:100%; min-height:var(--drawn-h); height:auto; margin:0; padding:4px 10px;
+  background:var(--drawn-fill); border:0; border-radius:0; box-shadow:none; color:var(--drawn-ink); font:inherit; font-size:var(--drawn-words); text-align:left; text-decoration:none; text-transform:none; letter-spacing:normal; cursor:pointer;
+}
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-action:not([data-cast-option]):not([data-turn-sound-option]), .wz-fullscreen-toggle, .wz-reorg-session-fold):is(:hover, :focus-visible){ filter:brightness(1.08); }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-action, .wz-fullscreen-toggle, .wz-reorg-session-fold):disabled{ opacity:var(--off-word); cursor:default; filter:none; }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-download, .wz-cascade-legal){ flex-direction:column; align-items:stretch; gap:4px; }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body .wz-cascade-row:has(> .wz-fullscreen-toggle){ display:block; }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-delete{ display:block; margin-top:18px; }
+/* Fable's five, 1:39 pm: a field's hint is the quiet ink of the fill it stands in (Arbor's cream hint stood on its new cream field); "Order" and the "#" in Search Notes are not outlines either */
+:root[data-theme='plateau'] .wz-cascade-panel[data-drawn]:not(#_) input::placeholder{ color:var(--drawn-quiet); opacity:1; }
+:root .wz-cascade-panel[data-drawn]:not(#_) .wz-sections-sort{ background:var(--drawn-fill); border-color:transparent; color:var(--drawn-ink); }
+:root .wz-cascade-panel[data-drawn]:not(#_) .wz-notes-search-hint{ border-color:transparent; color:var(--drawn-quiet); }
+/* and a setting's own name stands in full ink, the small print under it quiet, in every theme (Fable, 1:39 pm: Nomad and Flux had it the other way round) */
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-switch, .wz-cascade-switch > span:not(.wz-cascade-switch-track), .wz-cascade-row > span:not(.wz-cascade-download-note)){ color:var(--drawn-ink); }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body .wz-cascade-download-note{ color:var(--drawn-quiet); }
+/* Full Screen carries its own look inline (components/ChromeControls.tsx), so this one door needs !important; and the two folds stand in from the edges as the rows do */
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-fullscreen-toggle{ background:var(--drawn-fill) !important; text-decoration:none !important; font-size:var(--drawn-words) !important; }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-settings-more{ margin:0; gap:4px; }
+/* in groups, a little air between them; a fold's mark stands at the right end of its row in every theme (Fable, 1:57 pm) */
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-settings-gap{ display:block; flex:none; height:12px; }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body .wz-reorg-session-fold:not(#_){ justify-content:space-between; }
+:root .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-delete{ margin-top:0; }
+/* Nomad's doors are capsules, everywhere it has one ("one theme, one button"; nomad-walk W4) */
+:root[data-nomad][data-theme='nomad'] .wz-cascade-panel[data-drawn][data-category='settings']:not(#_) .wz-cascade-panel-body :is(.wz-cascade-action:not([data-cast-option]):not([data-turn-sound-option]), .wz-fullscreen-toggle, .wz-reorg-session-fold):not(#_){ border-radius:999px; padding-left:18px; padding-right:18px; }
