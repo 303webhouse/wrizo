@@ -1,12 +1,13 @@
 // EXPORT: HER COMMENTS IN THE EXPORT WINDOW (Fable, Dec 23, 11:19 pm: "Off at first. In Word they are Word's own comments, each at her words … Nothing new is saved but the tick, where the window keeps
-// its others. The four kinds of files without comments don't show the line."). A loose Page with two Comments and a plain highlight, a Page with none, and a made Doc whose second Section has one.
+// its others. The four kinds of files without comments don't show the line."). A loose Page with two Comments and a plain highlight, a Page with none, and a made Doc whose
+// second Section has one, with an attached page that has one too.
 //   CM1  a Page with no Comments shows no Comments line
 //   CM2  with Comments, Word shows the line, with how many would go, and it is off
 //   CM3  off: the Word file has no Comment in it
 //   CM4  on: each Comment is Word's own, at exactly her words, and the words of the file are the same as with it off
 //   CM5  PDF, Web Page, Markdown and Plain Text show no line, and the Markdown file carries none of her Comments' words
 //   CM6  the tick is kept with the Page (and taken away when off)
-//   CM7  a made Doc keeps the tick with its own; a Section left out takes its Comments with it
+//   CM7  a made Doc keeps the tick with its own; an attached page brings its Comments; a Section left out takes its own with it
 //   CM8  her Page's words and marks are as they were
 //   CM0  every page opened and every control was reached
 // Run: node scripts/harness/export-win-comments-dec23.mjs (from apps/desktop, after pnpm build:web)
@@ -28,7 +29,7 @@ const TEXT = 'The tide had gone out further than anyone on the quay could rememb
 /** A highlight on `q` as her mark keeps it; with words of hers, a Comment. */
 const mark = (text, q, id, note) => { const i = text.indexOf(q); return { id, q, pre: text.slice(Math.max(0, i - 24), i), post: text.slice(i + q.length, i + q.length + 24), c: 1, ...(note ? { note } : {}), at: AT }; };
 const MARKS = [mark(TEXT, 'further than anyone', 'm1', 'Is this the year of the great ebb?'), mark(TEXT, 'top of the slip', 'm2', null), mark(TEXT, 'coat over his arm', 'm3', 'He is leaving today.')];
-const ONE = 'The harbour was quiet.', TWO = 'The bell rang nine slow strokes over the roofs.';
+const ONE = 'The harbour was quiet.', TWO = 'The bell rang nine slow strokes over the roofs.', NOTE = 'Field notes\nThe rain came late.';
 
 /** A stored zip's files, by name. */
 function unzip(b) {
@@ -86,7 +87,7 @@ await withHarness(async (app) => {
   };
 
   const tag = Date.now().toString(36);
-  const lowId = `cm-${tag}-a`, bareId = `cm-${tag}-b`, one = `cm-${tag}-1`, two = `cm-${tag}-2`;
+  const lowId = `cm-${tag}-a`, bareId = `cm-${tag}-b`, one = `cm-${tag}-1`, two = `cm-${tag}-2`, noteId = `cm-${tag}-n`;
   await app.emulateDpr(1, 2560, 1250);
   await ev("location.hash = '#/'; null"); await sleep(400);
   await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page: 'dark', fade: 'on' }))}); localStorage.setItem('wrizo-theme','machina'); history.replaceState(null, '', '/?reorg=1#/'); null`);
@@ -96,6 +97,9 @@ await withHarness(async (app) => {
     W.wrizoCreateJournalPage({ id: ${J(bareId)}, text: 'No remarks here.', origin: 'loose', source: 'page', createdAt: '2026-04-01T00:00:01.000Z' });
     W.wrizoCreateJournalPage({ id: ${J(one)}, text: ${J(ONE)}, projectId: p.id, origin: 'project', source: 'page', orderIndex: 0, createdAt: '2026-04-01T00:00:02.000Z' });
     W.wrizoCreateJournalPage({ id: ${J(two)}, text: ${J(TWO)}, projectId: p.id, origin: 'project', source: 'page', orderIndex: 1, createdAt: '2026-04-01T00:00:03.000Z' });
+    W.wrizoCreateJournalPage({ id: ${J(noteId)}, text: ${J(NOTE)}, origin: 'loose', source: 'page', createdAt: '2026-04-01T00:00:04.000Z' });
+    W.wrizoPatchEntry(${J(noteId)}, { pageSettings: ${J({ ...PS, marks: [mark(NOTE, 'rain came late', 'm8', 'Check the almanac.')] })} });
+    W.wrizoDocSettings.addAsset(${J(one)}, { entryId: ${J(noteId)} });
     W.wrizoPatchEntry(${J(lowId)}, { pageSettings: ${J({ ...PS, name: 'Low Water', marks: MARKS })} });
     W.wrizoPatchEntry(${J(one)}, { pageSettings: ${J({ ...PS, name: 'One', level: 0 })} });
     W.wrizoPatchEntry(${J(two)}, { pageSettings: ${J({ ...PS, name: 'Two', level: 0, marks: [mark(TWO, 'nine slow strokes', 'm9', 'Who has died?')] })} });
@@ -167,12 +171,18 @@ await withHarness(async (app) => {
   const z7 = await word();
   await ev('window.wrizoFlushNow(); null'); await sleep(200);
   const d7 = await docExport(proj);
+  await press('[data-export-choose]', 600);
+  await press('[data-export-window] [data-attach] input', 900);
+  const r7a = await row();
+  const z7a = await word();
   await press(`[data-export-part="${two}"] input`, 900);
   const r7b = await row();
   const z7b = await word();
   await frame('export-comments-doc-machina-2560');
-  ok('CM7 a made Doc keeps the tick with its own, and a Section left out takes its Comments with it', r7?.n === '1' && d7?.comments === true && J(commentsIn(z7)) === J([{ said: 'Who has died?', at: 'nine slow strokes' }])
-    && r7b?.n === '0' && !('word/comments.xml' in z7b) && textsIn(z7b['word/document.xml'] ?? '').includes('harbour') && !textsIn(z7b['word/document.xml'] ?? '').includes('nine slow'), { r7, d7, got: commentsIn(z7), r7b, b: Object.keys(z7b) });
+  const died = { said: 'Who has died?', at: 'nine slow strokes' }, almanac = { said: 'Check the almanac.', at: 'rain came late' };
+  ok('CM7 a made Doc keeps the tick with its own, an attached page brings its Comments, and a Section left out takes its own with it', r7?.n === '1' && d7?.comments === true && J(commentsIn(z7)) === J([died])
+    && r7a?.n === '2' && J(commentsIn(z7a)) === J([died, almanac]) && r7b?.n === '1' && J(commentsIn(z7b)) === J([almanac]) && textsIn(z7b['word/document.xml'] ?? '').includes('harbour') && !textsIn(z7b['word/document.xml'] ?? '').includes('nine slow'),
+    { r7, d7, one: commentsIn(z7), r7a, two: commentsIn(z7a), r7b, three: commentsIn(z7b) });
   await press(`[data-export-part="${two}"] input`, 600);
   await stroke('Escape', 'Escape', 27);
 
