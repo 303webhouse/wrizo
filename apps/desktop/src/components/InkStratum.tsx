@@ -222,8 +222,8 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-page', 'data-theme', 'data-arbor2-room', 'data-machina2-room', 'data-nomad-room', 'data-cast'] });
     // a map's rivers, roads and borders are drawn by the look that lies on it: again when the look changes, and when its hand arrives (store/mapLines.ts). A sheet with none of them is left alone
     const lines = () => { if (strokesRef.current.some((s) => s.line)) again(); };
-    const sheet = sheetRef.current;
-    if (sheet?.classList.contains('board-canvas')) mo.observe(sheet, { attributes: true, attributeFilter: [LINE_LOOK] });
+    const board = sheetRef.current?.closest('.board-canvas');   // the look is said on the Board's canvas, and the ink's sheet lies inside it
+    if (board) mo.observe(board, { attributes: true, attributeFilter: [LINE_LOOK] });
     const off = whenLent(lines);
     return () => { mo.disconnect(); off(); };
   }, [sheetRef]);
