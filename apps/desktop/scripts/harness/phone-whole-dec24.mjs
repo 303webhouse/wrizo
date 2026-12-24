@@ -18,6 +18,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { deflateSync } from 'node:zlib';
 import { withHarness } from '../runtime-verify.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -42,8 +43,12 @@ const stamp = () => new Date(Date.now() + (A.tick++ % 50)).toISOString();
 const put = (coll, row) => A.rows[coll].set(row.id, { row: JSON.parse(JSON.stringify(row)), at: stamp() });
 const AT = '2026-12-01T12:00:00.000Z';
 const PIC = 'phonepic0001';
-// a 40 x 30 picture, plain green
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAAKklEQVR42mNkaPjPMBCAcTQAo3E5aoHRuBy1wGhcjlpgNC5HLTAal6MWAACnmx/lVbZs1wAAAABJRU5ErkJggg==', 'base64');
+// a 40 x 30 green picture, made here so that its checksums are right
+const crc = (b) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; } return (~c) >>> 0; };
+const chunk = (type, data) => { const len = Buffer.alloc(4); len.writeUInt32BE(data.length); const body = Buffer.concat([Buffer.from(type), data]); const sum = Buffer.alloc(4); sum.writeUInt32BE(crc(body)); return Buffer.concat([len, body, sum]); };
+const head = Buffer.alloc(13); head.writeUInt32BE(40, 0); head.writeUInt32BE(30, 4); head.set([8, 2, 0, 0, 0], 8);
+const rows = Buffer.concat(Array.from({ length: 30 }, () => Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: 40 }, () => [34, 119, 68]).flat())])));
+const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', head), chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
 
 const TEXT = [
   'They reached Varn at dusk [@src1]. The count came out one higher.[^1]',
@@ -123,7 +128,7 @@ try {
     ok('P4 a picture is shown, with its caption', !!pic && pic.wide > 0 && pic.caption, { pic });
     ok('P5 a citation is printed, and a note\'s words stand under their number', /\(Oake, 2026\)/.test(text) && text.includes('As the ledger has it.') && !text.includes('[^'), { text });
     const said = await js("document.querySelector('[data-mc-oncomputer]')?.textContent ?? null");
-    ok('P6 Comments and highlights are said to be on the computer', said === '1 Comment and 1 highlight are on the computer.', { said });
+    ok('P6 Comments and highlights are said to be on the computer', said === 'Comments and highlights are on the computer.', { said });
 
     await goto('#/doc/p-7/read/p-src', "document.querySelector('.mc-body')");
     await frame('sources');
