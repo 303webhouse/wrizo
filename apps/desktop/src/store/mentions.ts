@@ -115,25 +115,35 @@ const spansOf = (text: string, whole: boolean): [number, number][] => (whole ? [
 // first word of one of the forms. A form's words are letters and digits; apostrophes and hyphens part them, as they do in the words read.
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 const NOT_PLAIN = /[^\x00-\x7f]/;
+const FEW = 8;
 function headsOf(forms: readonly string[]): Set<string> {
   const out = new Set<string>();
   for (const f of forms) { const head = (wordsOf(f)[0] ?? '').match(/[\p{L}\p{M}\p{N}]+/u)?.[0]; if (head) out.add(head.normalize('NFC').toLowerCase()); }
   return out;
 }
 
+/** Where in some words to look: every place one of these first words stands. A few are sought by one native scan (the quickest there is); many, by walking her words once and asking each. */
+function seeker(heads: ReadonlySet<string>): (text: string, found: (at: number) => void) => void {
+  if (heads.size <= FEW) {
+    const spellings = [...new Set([...heads].flatMap((h) => [h, h.normalize('NFD')]))];
+    const re = spellings.length ? new RegExp(spellings.join('|'), 'giu') : null;   // heads are letters and digits: nothing to escape
+    return (text, found) => { if (!re) return; re.lastIndex = 0; for (let m = re.exec(text); m; m = re.exec(text)) found(m.index); };
+  }
+  return (text, found) => {
+    WORD.lastIndex = 0;
+    for (let w = WORD.exec(text); w; w = WORD.exec(text)) {
+      const low = w[0].toLowerCase();
+      if (heads.has(low) || (NOT_PLAIN.test(low) && heads.has(low.normalize('NFC')))) found(w.index);
+    }
+  };
+}
+
 interface Found { at: number; end: number; key: string; from: number; to: number }
 /** Every name of these forms in one piece of her words, with the sentence it stands in. */
-function namesIn(text: string, whole: boolean, forms: readonly string[], heads: ReadonlySet<string>): Found[] {
+function namesIn(text: string, whole: boolean, forms: readonly string[], seek: ReturnType<typeof seeker>): Found[] {
   let spans: [number, number][] | null = null;
   const near = new Set<number>();
-  WORD.lastIndex = 0;
-  for (let w = WORD.exec(text); w; w = WORD.exec(text)) {
-    const low = w[0].toLowerCase();
-    if (!heads.has(low) && !(NOT_PLAIN.test(low) && heads.has(low.normalize('NFC')))) continue;
-    spans ??= spansOf(text, whole);
-    if (!spans.length) return [];
-    near.add(spanAt(spans, w.index));
-  }
+  seek(text, (at) => { spans ??= spansOf(text, whole); if (spans.length) near.add(spanAt(spans, at)); });
   const out: Found[] = [];
   if (!spans) return out;
   for (const i of [...near].sort((a, b) => a - b)) {
@@ -158,9 +168,9 @@ export function mentionsOf(card: MentionCard, pages: readonly MentionPage[], oth
   const partKeys = new Set(parts.map(nameKey));
   const forms = [...own, ...parts, ...others];
   const out: Slip[] = [];
-  const heads = headsOf([...own, ...parts]);
+  const seek = seeker(headsOf([...own, ...parts]));
   eachText(pages, (page, section, element, text, whole) => {
-    for (const f of namesIn(text, whole, forms, heads)) {
+    for (const f of namesIn(text, whole, forms, seek)) {
       if (!ownKeys.has(f.key) && !partKeys.has(f.key)) continue;
       out.push({ page, section, element, at: f.at, end: f.end, from: f.from, to: f.to, sentence: text.slice(f.from, f.to), part: !ownKeys.has(f.key) });
     }
@@ -204,10 +214,10 @@ export function mentionRows(boards: readonly BibleBoard[], pages: readonly Menti
     }
   }
   const all = [...forms, ...[...parts.values()].flat()];
-  const heads = headsOf(forms);
+  const seek = seeker(headsOf(forms));
   let order = 0;
   eachText(pages, (page, section, element, text, whole) => {
-    for (const f of namesIn(text, whole, all, heads)) {
+    for (const f of namesIn(text, whole, all, seek)) {
       const named = byKey.get(f.key);
       if (!named) continue;
       order += 1;

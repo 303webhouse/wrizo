@@ -158,10 +158,13 @@ export const WhereSaid = memo(function WhereSaid({ entryId }: { entryId: string 
   const untitled = t('reorgUntitled');   // a word, not `t`: `t` is new at every draw, and a reading hung on it would read again at every draw
   const which = look.card ? `${look.card.board} ${look.card.card}` : '';
   // read when the list or a name is opened, and on another Section: never on a key. In an effect, not in the draw: reading a script first asks its Page to save
-  const [read, setRead] = useState<{ scope: SaidScope; rows: SaidRow[] } | null>(null);
+  const [read, setRead] = useState<{ scope: SaidScope; rows: SaidRow[]; ms: string } | null>(null);
   useEffect(() => {
+    const t0 = performance.now();
     const scope = saidScope(entryId, untitled);
-    setRead(scope ? { scope, rows: mentionRows(scope.boards, scope.pages, scope.here) } : null);
+    const t1 = performance.now();
+    const rows = scope ? mentionRows(scope.boards, scope.pages, scope.here) : [];
+    setRead(scope ? { scope, rows, ms: `${Math.round(t1 - t0)}+${Math.round(performance.now() - t1)}` } : null);   // read and count, in ms (the live check's)
   }, [entryId, which, untitled]);
   // the name she opened, worked out once for each reading. Counted as the Names tab counts: her Card's name and Also Called; a first name alone is looked for but not counted until it is in Also Called
   const opened = useMemo(() => {
@@ -274,7 +277,7 @@ export const WhereSaid = memo(function WhereSaid({ entryId }: { entryId: string 
   );
   const openMore = look.more || !!q;
   return (
-    <div className="wz-said" data-said="list">
+    <div className="wz-said" data-said="list" data-ms={read.ms}>
       {head}
       {rows.length === 0 ? <p className="wz-said-none" data-said-none="">{t('whereSaidNoCards')}</p> : (<>
         <input className="wz-said-find" data-said-find="" type="search" value={look.q} placeholder={t('whereSaidFind')} aria-label={t('whereSaidFind')} onChange={(e) => setSaid({ q: e.target.value })} />

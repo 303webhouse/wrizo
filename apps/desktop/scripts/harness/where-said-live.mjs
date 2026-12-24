@@ -16,6 +16,8 @@
 //   D14 her Card's picture stands where it has one
 //   D15 a Person's own Card carries the row with its count; her lines open under it, and a press goes to the Page with the list on that name
 //   D16 the Names tab's Mentions number opens that name's lines
+//   D17 a Board of a Page on the Shelf reads its own Page: its Card says what that Page's list says (Fable, Dec 23)
+//   D18 on a Card with a face the row runs the Card's whole width (Fable, Dec 23)
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-said-<theme>-<width>-<screen>.jpg.
 // Run:  node apps/desktop/scripts/harness/where-said-live.mjs   (on the runner; a box turn on this machine)
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -28,7 +30,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 19;
+const WANT = 21;
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'mobile-b-frames');
 mkdirSync(FRAMES, { recursive: true });
 
@@ -64,21 +66,25 @@ await withHarness(async (app) => {
   const frame = async (name) => writeFileSync(path.join(FRAMES, `MOBILE-B-said-${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
   const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); await app.waitFor("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'a fresh app', timeout: 60000 }); };
   let n = 0;
-  const open = async ({ theme = 'machina', width, height, noAi = false, big = false, story = false }) => {
+  const open = async ({ theme = 'machina', width, height, noAi = false, big = false, story = false, shelf = false }) => {
     const tag = `${Date.now().toString(36)}-${++n}`;
     await app.emulateDpr(1, width, height);
     await ev("location.hash = '#/'; null"); await sleep(400);
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); ${noAi ? "localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ noAi: { on: true, at: '2026-12-01T00:00:00.000Z' } }));" : ''} null`);
     await fresh();
-    const ids = { one: `sd-${tag}-1`, seven: `sd-${tag}-7`, board: `sd-${tag}-b` };
+    const ids = { one: `sd-${tag}-1`, seven: `sd-${tag}-7`, board: `sd-${tag}-b`, loose: `sd-${tag}-l`, looseBoard: `sd-${tag}-lb` };
     await ev(`(() => { const W = window; const d = W.wrizoCreateDrawer('The Salt Road'); const a = W.wrizoCreateProject('Chapter One'); const b = W.wrizoCreateProject('Chapter Seven'); W.wrizoSetProjectDrawer(a.id, d.id); W.wrizoSetProjectDrawer(b.id, d.id);
       W.wrizoCreateJournalPage({ id: ${J(ids.one)}, text: ${J(ONE)}, projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:00.000Z' });
       W.wrizoCreateJournalPage({ id: ${J(ids.seven)}, text: ${big ? 'Array.from({ length: 3000 }, (_, i) => (i % 30 === 0 ? "Maren counted the hulls at the Harbour. " : "") + "the tide came in under the quay and went out again ".repeat(10) + ".").join("\\n\\n")' : J(SEVEN)}, projectId: b.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:01.000Z' });
       W.wrizoCreateJournalPage({ id: ${J(ids.board)}, text: 'People', pageType: 'board', projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z', boxes: ${J(BOXES)} });
       ${story ? "W.wrizoPatchProject(b.id, { docSettings: { menuType: 'story' } });" : ''}
+      ${shelf ? `const s = W.wrizoCreateProject('A Loose Tale'); W.wrizoPatchProject(s.id, { docSettings: { menuType: 'story' } });
+      W.wrizoCreateJournalPage({ id: ${J(ids.loose)}, text: 'Dob rowed out. Nobody saw Dob land.', projectId: s.id, origin: 'project', source: 'page', createdAt: '2026-04-03T00:00:00.000Z' });
+      W.wrizoCreateJournalPage({ id: ${J(ids.looseBoard)}, text: 'Who', pageType: 'board', projectId: s.id, origin: 'project', source: 'page', createdAt: '2026-04-03T00:00:01.000Z', boxes: ${J([def('person', 'Person', [{ id: 'alsocalled', name: 'Also Called', type: 'text' }]), card('dob', 'Dob\nRows.', 0.05, 0.05, { cardKind: 'person' })])} });
+      localStorage.setItem('wrizo-mode-page-' + ${J(ids.loose)}, 'drafting');` : ''}
       for (const id of [${J(ids.one)}, ${J(ids.seven)}]) localStorage.setItem('wrizo-mode-page-' + id, 'drafting');
       W.wrizoFlushNow(); return null; })()`);
-    await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/?reorg=1&plans=1#/page/${ids.seven}'); null`);
+    await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/?reorg=1&plans=1#/page/${shelf ? ids.loose : ids.seven}'); null`);
     await fresh();
     await until("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 'the page', 60000);
     await sleep(1500);
@@ -190,6 +196,9 @@ await withHarness(async (app) => {
   await openName('Jory Oake');
   await press('[data-said-card]', 2200);
   const onCard = await ev("document.querySelector('[data-said-oncard-row]')?.textContent ?? null");
+  // D18: the row's width against its Card's
+  const wide = await ev("(() => { const r = document.querySelector('[data-said-oncard]'); const card = r && r.closest('.board-popup'); return card ? { face: card.classList.contains('board-popup--face'), row: Math.round(r.getBoundingClientRect().width), card: Math.round(card.getBoundingClientRect().width) } : null; })()");
+  ok('D18 on a Card with a face the row runs the Card\'s whole width', !!wide && wide.row > wide.card * 0.8, { wide });
   await press('[data-said-oncard-row]', 700);
   await ev("Array.from(document.querySelectorAll('[data-said-oncard] [data-said-line]')).forEach((b) => b.setAttribute('data-w', b.textContent)); null");
   const under = await ev("Array.from(document.querySelectorAll('[data-said-oncard] [data-said-line]')).map((l) => l.textContent)");
@@ -209,6 +218,15 @@ await withHarness(async (app) => {
   await press('[data-name-row="Jory Oake"] [data-said-mentions]', 1500);
   const door = await ev("[document.querySelector('[data-said-who]')?.textContent ?? null, document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') ?? null]");
   ok('D16 the Names tab\'s Mentions number opens that name\'s lines', J(door) === J(['Jory Oake', 'true']), { door });
+
+  // D17: a Page on the Shelf, and its own Board
+  ids = await open({ width: 1366, height: 768, shelf: true });
+  await openList();
+  const onPage = await ev(ROWS);
+  await openName('Dob');
+  await press('[data-said-card]', 2200);
+  const onShelfCard = await ev("document.querySelector('[data-said-oncard-row]')?.textContent ?? null");
+  ok('D17 a Board of a Page on the Shelf reads its own Page: its Card says what the Page\'s list says', J(onPage) === J([['Dob', '2']]) && onShelfCard === 'Where Did I Say That?2 Lines ▸', { onPage, onShelfCard });
 
   // D12: "Maren" alone is not counted; with "Maren" in Also Called it is, as the Names tab counts
   ids = await open({ width: 1366, height: 768 });
@@ -234,7 +252,8 @@ await withHarness(async (app) => {
   const ms = await ev(`new Promise((done) => { const t0 = performance.now(); document.querySelector('[data-said-door]').click(); const look = () => { if (document.querySelector('[data-said="list"] [data-said-row]')) { done(Math.round(performance.now() - t0)); return; } if (performance.now() - t0 > 20000) { done(-1); return; } requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
   await app.cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
   const words = await ev("document.querySelector('.forward-only-editor').textContent.split(/\\s+/).filter(Boolean).length");
-  ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words });
+  const parts = await ev("document.querySelector('[data-said=\"list\"]')?.dataset.ms ?? null");
+  ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words, readAndCount: parts });
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 

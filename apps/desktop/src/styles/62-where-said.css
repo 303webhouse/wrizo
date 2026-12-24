@@ -54,11 +54,13 @@
 .wz-said-none{ margin:8px 0 0; color:var(--said-quiet); line-height:1.4; }
 /* what was looked for stands at the menu's foot, over its line; a short list is held open so the foot is the foot */
 .wz-said[data-said='card']{ min-height:calc(100vh - 240px); }
-.wz-said-looks{ position:sticky; bottom:-16px; margin:auto -14px -16px; padding:10px 14px 12px; border-top:1px solid var(--ink-border-strong); background:var(--desk-ground, #1c1f23); color:var(--said-quiet); line-height:1.4; }
+.wz-said-looks{ position:sticky; bottom:0; margin:auto -14px 0; padding:10px 14px 12px; border-top:1px solid var(--ink-border-strong); background:var(--desk-ground, #1c1f23); color:var(--said-quiet); line-height:1.4; }
 
 /* on a Card's own box (picture 11): the row at its foot, and her lines under it */
 /* the Card is paper: its own ink, never the menu's */
-.wz-said-oncard{ --said-fill:color-mix(in srgb, currentColor 8%, transparent); --said-lit:color-mix(in srgb, currentColor 13%, transparent); --said-quiet:color-mix(in srgb, currentColor 72%, transparent); color:inherit; margin-top:12px; }
+.wz-said-oncard{ --said-fill:color-mix(in srgb, currentColor 7%, transparent); --said-lit:color-mix(in srgb, currentColor 13%, transparent); --said-quiet:color-mix(in srgb, currentColor 64%, transparent); margin-top:12px; color:inherit; }
+/* a Card with a face is a grid (45-card-fields.css): the row runs under the picture and the boxes, the whole width of them */
+.board-popup--face > .wz-said-oncard{ grid-column:1 / span 2; margin:12px 22px 14px; }
 .wz-said-oncard .wz-said-door{ color:inherit; }
 .wz-said-oncard .wz-said-door:disabled{ cursor:default; }
 .wz-said-oncard .wz-said-grouphead, .wz-said-oncard .wz-said-line{ color:inherit; }
