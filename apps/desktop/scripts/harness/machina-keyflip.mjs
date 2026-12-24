@@ -58,8 +58,11 @@ const analyse = (raw) => {
     attrib: { top, invalidations: Object.entries(inv).sort((a, b) => b[1] - a[1]).slice(0, 20), deep } };
 };
 const STATE = "(() => ({ theme: document.documentElement.getAttribute('data-theme'), writing: document.documentElement.getAttribute('data-wz-writing'), docEls: document.getElementsByTagName('*').length, editor: !!document.querySelector('.forward-only-editor') }))()";
+// SUCCESSOR (Fable, Dec 24, 12:04 am: Search's lights are plain names, one pair a theme and page tone; reorg/search/searchLight.ts). The former line (inside LOOK), verbatim:
+//>   const a = getComputedStyle(row, '::highlight(wz-search)'), b = getComputedStyle(row, '::highlight(wz-search-cur)');
 const LOOK = `(() => { const row = document.querySelector('.forward-only-editor .wz-row') || document.querySelector('.forward-only-editor'); if (!row) return null;
-  const a = getComputedStyle(row, '::highlight(wz-search)'), b = getComputedStyle(row, '::highlight(wz-search-cur)');
+  const tone = document.documentElement.getAttribute('data-page') === 'light' ? 'bronze' : 'brass';
+  const a = getComputedStyle(row, '::highlight(wz-search-' + tone + ')'), b = getComputedStyle(row, '::highlight(wz-search-cur-' + tone + ')');
   return { hit: a.backgroundColor, cur: b.backgroundColor, curInk: b.color, page: document.documentElement.getAttribute('data-page') }; })()`;
 const inject = (css) => `(() => { const s = document.createElement('style'); s.setAttribute('data-mkf-mut', ''); s.textContent = ${JSON.stringify(css)}; document.head.appendChild(s); return true; })()`;
 const flipOk = (m) => !!m && !!m.tr && m.tr.keyEls != null && !!m.before && m.tr.keyEls <= SHARE * m.before.docEls;

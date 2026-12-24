@@ -8,6 +8,8 @@ export interface Seam {
   brk: number; at: number;
   foot: string; footNum: string; footRight: boolean;
   head: string; headNum: string;
+  /** Where a figure left room at this page's foot (store/fillSpace.ts): the app's words and its press, drawn as CSS content like the rest. */
+  fill?: { line: string; press: string; start: number; n: number; label: string };
 }
 
 export const SEAM = 'wz-seam';
@@ -16,7 +18,7 @@ const STATE = new WeakMap<HTMLElement, Seam[]>();
 export const seamsOf = (el: HTMLElement): Seam[] => STATE.get(el) ?? [];
 // what a seam says, made once per seam: it is compared on every key
 const SIGS = new WeakMap<Seam, string>();
-const sigOf = (s: Seam): string => { let v = SIGS.get(s); if (v === undefined) { v = JSON.stringify([s.foot, s.footNum, s.footRight, s.head, s.headNum]); SIGS.set(s, v); } return v; };
+const sigOf = (s: Seam): string => { let v = SIGS.get(s); if (v === undefined) { v = JSON.stringify([s.foot, s.footNum, s.footRight, s.head, s.headNum, s.fill ?? null]); SIGS.set(s, v); } return v; };
 /** Whether every seam the page should carry is on it. */
 export const seamsStand = (el: HTMLElement): boolean => el.getElementsByClassName(SEAM).length === (STATE.get(el)?.length ?? 0);
 
@@ -42,6 +44,27 @@ function half(kind: 'foot' | 'head', text: string, num: string, right: boolean):
   if (right) e.setAttribute('data-right', '');
   return e;
 }
+// FILL THIS SPACE (MOBILE-B; figures-build-brief-dec23.md F2): spans only, and their words are CSS content, so a seam still holds no text
+export function fillOf(fill: NonNullable<Seam['fill']>, className = `${SEAM}-fill`): HTMLElement {
+  const e = document.createElement('span');
+  e.className = className;
+  e.setAttribute('data-fill', '');
+  e.contentEditable = 'false';
+  const line = document.createElement('span');
+  line.setAttribute('data-fill-line', '');
+  line.setAttribute('data-a', fill.line);
+  const press = document.createElement('span');
+  press.setAttribute('data-fill-press', '');
+  press.setAttribute('data-a', fill.press);
+  press.setAttribute('role', 'button');
+  press.tabIndex = 0;
+  press.setAttribute('aria-label', `${fill.press}. ${fill.line}`);
+  press.setAttribute('data-fill-start', String(fill.start));
+  press.setAttribute('data-fill-n', String(fill.n));
+  press.setAttribute('data-fill-label', fill.label);
+  e.append(line, press);
+  return e;
+}
 function make(s: Seam): HTMLElement {
   const e = document.createElement('span');
   e.className = SEAM;
@@ -50,6 +73,7 @@ function make(s: Seam): HTMLElement {
   e.setAttribute('data-brk', String(s.brk));
   e.setAttribute('data-sig', sigOf(s));
   e.append(half('foot', s.foot, s.footNum, s.footRight), half('head', s.head, s.headNum, true));
+  if (s.fill) { e.classList.add(`${SEAM}--fill`); e.removeAttribute('aria-hidden'); e.prepend(fillOf(s.fill)); }
   return e;
 }
 
@@ -81,6 +105,8 @@ export function joinCuts(root: ParentNode): void {
 
 /** Put one seam into `row` before its character `col` (the row's own text, the end guard not counted). */
 function insertAt(row: HTMLElement, col: number, seam: HTMLElement): void {
+  // a figure's row is one block (store/figureDraw.ts): its seam stands above the whole of it, never inside the drawing
+  if (col <= 0 && row.querySelector(':scope > .md-fig')) { row.insertBefore(seam, row.firstChild); return; }
   const w = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
   let acc = 0;
   for (let n = w.nextNode(); n; n = w.nextNode()) {

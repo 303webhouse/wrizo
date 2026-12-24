@@ -121,6 +121,8 @@ const STEP11_GONE = ['boardThreadGrab', 'beginNewPageCard', 'footProgress', 'foo
 const KEEP = {
   // THE PAGES POP-OUT'S ACTS (TRUST, Dec 19; Nick's own words, 12:54 pm: "Move, Copy To, and Trash the Current Page", "Add to This Project"): the reorg's one word set says Page and Sections in every theme, as the Import screen's does
   pageActsHere: 'the Pages pop-out, the reorg\'s one word set: "This Page" (Nick\'s own word)', pageActAskMoveParts: 'the ask before a Move, the reorg\'s one word set: "and its n Sections"', pageActAskCopyParts: 'the ask before a Copy, the reorg\'s one word set: "and its n Sections"', pageActAskAddParts: 'the ask before an Add, the reorg\'s one word set: "and its n Sections"',
+  // L115 (Fable, Dec 24; one set of words in every theme since Nov 30): the Export window's This Page, its World Pack's two lines about her Boards, and the sheet's "… starts the next page."
+  exportScopePage: 'the Export window, one set of words: "This Page"', exportPackNone: 'the Export window, one set of words: "Nothing on These Boards Yet"', exportPackSecrets: 'the Export window, one set of words: "Everything on these Boards goes in"', fillLine: 'the printed page: which paragraph starts the next one',
   // PAGE NUMBERS ON THE PAGE (POLISH, L108; Fable, Dec 23): the line under Page Numbers that says where they show. The printed page, as its neighbours are
   reorgSetupSeamShows: 'the printed page: where its numbers, headers and footers show',
   pageSetupHeading: 'the printed page (Page Setup)', pageSetupNumbers: 'the printed page: page numbers', pageSetupExportNote: 'the printed page: export and print', twPageScroll: 'scrolling the page itself',
@@ -160,6 +162,10 @@ const KEEP = {
   intakePick: 'the notice at word 100 stands on the intake screen, which wears Arbor only',
   // SESSION TO STORY (VISUAL-B, Dec 9; reorg/story/, behind ?plans=1): the box is drawn only in Machina (storyGate.ts useStoryOn), so Flux never renders it; its "Page" has its row in oneWords.ts
   reorgStoryLine: 'the Session to Story box stands in Machina only: never rendered in Flux',
+  // THE PHONE'S PAGE (MOBILE-B, Dec 24; Fable, L114's join): the line that says a Section shows only on the big screen. The phone wears one look, and the one set of words
+  mobileSectionThere: 'the phone companion: one look and the one set of words, whatever theme is on',
+  // THE FOLDER OF NOTES (EXPORT, Dec 24; read by Fable in L114's join): the window stands in Flux too, and it says Board, Page and Section in every theme, the one set of words (oneWords.ts, Nick, Nov 30), as the Export window's rows do; "link" there is her own [[link]] in her own notes
+  ...Object.fromEntries('folderBoardOne folderBoardMany folderPageOne folderPageMany folderLinksWhy folderLostOne folderLostMany folderLostCountOne folderLostCount'.split(' ').map((k) => [k, 'the folder of notes: the one set of words in every theme, and her own [[links]]'])),
   // THE EXPORT WINDOW (EXPORT, Dec 23, tips 1 to 3; read by Fable in L111's join): it stands in Flux too, and it says Page and Section in every theme, the one set of words (oneWords.ts, Nick, Nov 30), as Publish's own rows do; "page" in its notes is the printed page
   ...Object.fromEntries(('exportPageWords exportSteps exportOwn exportKeepsOwn exportRename exportNoteWeb exportNoteMd exportNoteTxt exportMakesHtml exportCarriesPdf exportLeavesTxt exportLooksPdf exportLooksHtml exportScreenplayPage exportScreenplayPages exportPdfPage exportTitleSheet exportLeftTitle exportScriptLayoutNote exportMakesPdfPage exportCarriesPdfScript exportCarriesFountain exportCarriesFdx exportLeavesPdfPage exportLeavesFountain exportLeavesFdx exportLooksScriptPdf').split(' ').map((id) => [id, 'the Export window: Page and Section, in the one set of words in every theme (oneWords.ts), and the printed page'])),
 };

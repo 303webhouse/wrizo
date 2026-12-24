@@ -1,7 +1,0 @@
-﻿train L113 = ed8ea391d8941d69d5ed13fd74c4b3aaa1f63bc3 (train-l113-2), tree 4c736764cdf6d91fe0ab1d422312930af5803b56
-live before: 14e752c61 (L112), Railway 3ffe6824-2515-4802-a125-5c0415492d54, index-BIt9BDAT
-server diff live..HEAD: apps/server/src continuity.ts, continuityDrops.ts, index.ts, noAiGate.ts (POST /api/tutor/continuity); no migration, no package or lockfile change, no new variable read
-local web bundle index-Dj4PsxMD = hosted SUITE RESULT bundle for ed8ea391d
-smoke before: 6/6
-checks: 29 files alone green on both legs at ed8ea391d; browserless green; Draft and Revise Enter at 50,000 words in Arbor within L112's own spread (four passes each)
-started 2026-12-24 14:50:47Z

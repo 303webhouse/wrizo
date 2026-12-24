@@ -4,6 +4,8 @@ import { RhizomeField } from './RhizomeField';
 import { GlitchMeter } from './GlitchMeter';
 import { RunStrip, useRunStripActive } from './RunStrip';
 import { PageCount } from './PageCount';
+import { getJournalEntry } from '../store/persistence';
+import { buildsOf } from '../store/worldSections';
 import { PlainTracker } from './PlainTracker';
 // the flourish spec: the "mode on" notice (§2, every theme) and Flux's GLITCH switch beside the page count (§4.1)
 import { ModeNotice } from './ModeNotice';
@@ -54,6 +56,9 @@ export function DeskInstrument({ unitCount, text, seedKey, paperRef, glitch = fa
   // Flux's footer and its "+" belong to a writing page, where FluxDoc draws the box the + opens
   const footId = FLUX3 && glitch && laneTheme === 'flux' ? seedKey : null;
   const plus = footId ? <FluxFootPlus entryId={footId} /> : undefined;
+  // A SECTION THAT BUILDS ITSELF holds no words of hers: nothing is counted under it (Fable, Dec 24, 7:31 am). The lane keeps its place, so the page does not move
+  const here = seedKey && !text.trim() ? getJournalEntry(seedKey) : null, b = here ? buildsOf(here) : null;
+  if (b && !b.own?.v) return <div className="desk-frame-instrument wz-pagecount-alone" data-style="count" data-built-quiet="" />;
   if (quiet) {
     return (
       <>

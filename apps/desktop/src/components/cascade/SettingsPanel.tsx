@@ -1,6 +1,7 @@
 import { useAskBeforeDelete, setAskBeforeDelete } from '../../store/deleteGate';
 import { useNoAi, setNoAi } from '../../store/noAi';
 import { useThemePrefs, setThemePrefs } from '../../store/themePrefs';
+import { setOfferNames, useOfferNames } from '../../store/nameOfferPref';
 import type { NavigateFunction } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { getCurrentUser } from '../../store/currentUser';
@@ -39,6 +40,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const askBeforeDelete = useAskBeforeDelete();
   const noAi = useNoAi();
   const fadeMenus = useThemePrefs().fade === 'on';   // the old Fade pref, which the dissolve already reads (store/themePrefs.ts); On by default
+  const offerNames = useOfferNames();
   const theme = useTheme();
   const cast = useCast();
   const casts = useRef<HTMLDivElement>(null);   // the Shade row's two swatches name themselves (InkTip)
@@ -142,6 +144,11 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
       {/* TRUST (Nick, Dec 18, 11:03 am: "we need an option in all the themes for a User to turn off the menu fade. Some may find that distracting/annoying"): the one switch, the same place in every theme. Off, the bars stay up while she types */}
       <button type="button" className="wz-cascade-switch" role="switch" data-fade-menus aria-checked={fadeMenus ? 'true' : 'false'} onClick={() => setThemePrefs({ fade: fadeMenus ? 'off' : 'on' })}>
         <span>{t('settingsFadeMenus')}</span>
+        <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+      </button>
+      {/* MOBILE-B (Fable, Dec 24): beside it, the offer under her caret when she types a Card's name (components/NameOffer.tsx) */}
+      <button type="button" className="wz-cascade-switch" role="switch" data-offer-names aria-checked={offerNames ? 'true' : 'false'} onClick={() => setOfferNames(!offerNames)}>
+        <span>{t('settingsOfferNames')}</span>
         <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
       </button>
     </>

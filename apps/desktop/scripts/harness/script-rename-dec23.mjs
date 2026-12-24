@@ -62,7 +62,9 @@ await withHarness(async (app) => {
   const linesOf = (v) => v.map((x) => x && x.lines);
   const sheetWords = () => ev("[...document.querySelectorAll('.script-sheet .script-el')].map((e) => e.textContent)");
   const boxes = () => ev("[...document.querySelectorAll('.script-sheet .script-el')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; })");
-  const lit = () => ev("[...((window.CSS && CSS.highlights && CSS.highlights.get('wz-rename')) || [])].map((r) => r.toString())");
+  // SUCCESSOR (Fable, Dec 24: the underline has a name for each page tone). The former line, verbatim:
+  //> const lit = () => ev("[...((window.CSS && CSS.highlights && CSS.highlights.get('wz-rename')) || [])].map((r) => r.toString())");
+  const lit = () => ev("['wz-rename', 'wz-rename-pale'].flatMap((n) => [...((window.CSS && CSS.highlights && CSS.highlights.get(n)) || [])].map((r) => r.toString()))");
   const panel = () => ev(`(() => { const p = document.querySelector('[data-rename]'); if (!p) return null; const q = (s) => p.querySelector(s); const txt = (s) => (q(s) ? q(s).textContent.trim() : null);
     return { old: q('[data-rename-old]')?.value, next: q('[data-rename-new]')?.value, focused: document.activeElement === q('[data-rename-new]'), count: txt('[data-rename-count]'), go: txt('[data-rename-go]'), note: txt('.wz-rn-note'),
       rows: [...p.querySelectorAll('[data-rename-place]')].map((r) => ({ scene: r.querySelector('.wz-rn-scene').textContent, line: r.querySelector('.wz-rn-line').textContent, on: r.querySelector('input').checked, was: [...r.querySelectorAll('.wz-rn-was')].map((e) => e.textContent), now: [...r.querySelectorAll('.wz-rn-now')].map((e) => e.textContent) })) }; })()`);

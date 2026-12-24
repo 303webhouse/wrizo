@@ -34,7 +34,13 @@ export interface PubPart {
   /** the sources this Part cites */
   cites?: readonly string[];
   /** a Section that builds itself: its words for what the Sections going out cite; null: nothing to list, and it does not go out (store/builtSources.ts) */
-  builds?: (cited: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
+  builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
+  /** no heading is printed over it (her Map: the picture has its own title, as on her Page), so where its words are none, as in Markdown and plain text, nothing of it is written */
+  bare?: boolean;
+  /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
+  contents?: boolean;
+  /** those rows, once chosen: Word and the PDF set each with its page */
+  toc?: readonly { id: string; name: string; level: number; bare?: boolean }[];
 }
 
 export interface PubText {
@@ -105,9 +111,26 @@ function pickedParts(parts: readonly PubPart[], ids: readonly string[] | null): 
 }
 // a list lists what goes out with it, and with nothing to list it stays behind: no bare heading (a Section that builds itself, store/builtSources.ts)
 function withLists(picked: PubPart[]): PubPart[] {
-  if (!picked.some((p) => p.builds)) return picked;
+  if (!picked.some((p) => p.builds || p.contents)) return picked;
   const cited = picked.flatMap((p) => p.cites ?? []);
-  return picked.flatMap((p) => { if (!p.builds) return [p]; const made = p.builds(cited); return made ? [{ ...p, ...made }] : []; });
+  const made = picked.flatMap((p) => { if (!p.builds) return [p]; const got = p.builds(cited, picked.map((x) => x.id)); return got ? [{ ...p, ...got }] : []; });
+  // a Contents names what follows it in what goes out
+  return made.flatMap((p, i) => {
+    if (!p.contents) return [p];
+    // (a Map with no land to draw puts nothing in the file, so it is not listed)
+    const toc = made.slice(i + 1).filter((x) => x.name.trim() && !(x.bare && !x.html.trim())).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...(x.bare ? { bare: true } : {}) }));
+    return toc.length ? [{ ...p, toc, ...contentsWords(toc) }] : [];
+  });
+}
+// the written formats have no pages: the names, each set under the one it belongs to
+function contentsWords(rows: NonNullable<PubPart['toc']>): { md: string; txt: string; src: string; html: string } {
+  const written = rows.filter((r) => !r.bare);   // what words alone can hold
+  return {
+    md: written.map((r) => `${'  '.repeat(r.level)}- ${r.name}`).join('\n'),
+    txt: written.map((r) => `${'  '.repeat(r.level)}${r.name}`).join('\n'),
+    src: rows.map((r) => r.name).join('\n'),
+    html: '<ul>\n' + rows.map((r) => `<li style="margin-left:${r.level * 1.5}em">${esc(r.name)}</li>`).join('\n') + '\n</ul>',
+  };
 }
 
 /** THE PLAN, WHEN SHE TICKS "Include the Plan" (reorg-plan-v2 item 5a; stage menus L4): her own rows in her own order, as an outline. Opt-in: the caller passes it only when she has ticked it. */
@@ -145,7 +168,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
     ends.push(...laid.end);
     const name = p.name.trim();
     if (!body && !name && laid.foot.length === 0) continue;
-    if (name) blocks.push(head(name, base + Math.max(0, Math.min(2, p.level))));
+    if (name && !p.bare) blocks.push(head(name, base + Math.max(0, Math.min(2, p.level))));
     if (body) blocks.push(body);
     if (laid.foot.length > 0) blocks.push(laid.foot.join('\n'));
   }

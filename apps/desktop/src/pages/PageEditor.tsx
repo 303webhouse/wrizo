@@ -23,6 +23,8 @@ import { firstLine } from '../store/entryText';
 import { ForwardOnlyEditor, type EditorMode } from '../components/ForwardOnlyEditor';
 import { useSurfaceSelection } from '../components/useSurfaceSelection';
 import { MarksBar } from '../components/MarksBar';
+import { NameOffer } from '../components/NameOffer';
+import { FillNotice } from '../components/FillNotice';
 import { MarkNumbers } from '../components/MarkNumbers';
 import { MarkBox } from '../components/MarkBox';
 import { ModeSwitcher } from '../components/ModeSwitcher';
@@ -49,6 +51,11 @@ import { BuiltList } from '../components/BuiltList';
 import { ImportReferences, type RefItem } from '../components/ImportReferences';
 import { requestDelete } from '../store/deleteGate';
 import { buildsItself, citedInDoc, sourceList } from '../store/builtSources';
+import { buildsOf, buildsWorld, castEntries, worldText, worldTimeline } from '../store/worldSections';
+import { CastBody } from '../components/CastBody';
+import { MapBody } from '../components/MapBody';
+import { mapCast } from '../store/worldMap';
+import { TimelineBody } from '../components/TimelineBody';
 import { layoutStyleFor } from '../store/references';
 import { addReferenceBoard } from '../store/referenceActs';
 import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
@@ -69,6 +76,7 @@ import { partsOfDoc } from '../reorg/partsSeam';
 import { readFigures } from '../store/figures';
 import { rememberOnce } from '../store/figureBaseline';
 import { sectionNameWanted } from '../reorg/menuCarry';
+import { SHOW_SECTIONS } from '../reorg/worldDoor';
 import { BackBox } from '../reorg/BackBox';
 import { backPath } from '../reorg/world/worldTrip';
 import { notePlace } from '../store/lastPlaces';
@@ -140,6 +148,7 @@ import { announceKeptBoth, noteMerge } from '../store/mergeNotice';
 import { mapCaretThrough, mergeText } from '../store/textMerge';
 import { throughArrival } from '../store/undoRebase';
 import { CARET_HOME, CARET_PLACED } from '../store/caretPlaced';
+import { lightPressed } from '../reorg/search/searchLight';
 
 /** W5 - the glow for a page born from a step: a STABLE ref callback (one function for the module), so a re-render never re-fires it; celebrateReturnChip itself is once-per-element. */
 const glowStepChip = (el: HTMLElement | null): void => { if (el) celebrateReturnChip(el); };
@@ -420,10 +429,12 @@ function PageEditorView({ id }: { id: string }) {
   useEffect(() => { setCiteBox(null); }, [id]);
   // A SOURCES SECTION THAT BUILDS ITSELF (store/builtSources.ts; Fable, Dec 23): settled as she opens it (and again only when the editor is mounted anew), so the list never comes back over her caret
   const sourcesHere = reorgTop && !unborn && !!realEntry && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'sources';
-  const listNow = () => sourceList(id, citedInDoc(getJournalEntry(id) ?? entry));
+  // A SECTION FROM HER WORLD builds itself the same way (store/worldSections.ts; Dec 24), and stays up with nothing to show: its page says so
+  const worldHere = reorgTop && !unborn && !!realEntry && buildsWorld({ ...entry, text });
+  const listNow = () => (buildsOf(getJournalEntry(id) ?? entry) ? worldText(getJournalEntry(id) ?? entry) : sourceList(id, citedInDoc(getJournalEntry(id) ?? entry)));
   const builtKey = `${id}|${mode === 'journal' ? 'free' : 'on'}|${remount}`;
   const builtRef = useRef<{ key: string; on: boolean }>({ key: '', on: false });
-  if (builtRef.current.key !== builtKey) builtRef.current = { key: builtKey, on: sourcesHere && mode !== 'journal' && !publishing && buildsItself({ ...entry, text }) && !!listNow() };
+  if (builtRef.current.key !== builtKey) builtRef.current = { key: builtKey, on: mode !== 'journal' && !publishing && (worldHere || (sourcesHere && buildsItself({ ...entry, text }) && !!listNow())) };
   const built = builtRef.current.on && !publishing;
   // while it is on the screen a change in what is cited draws it again
   const [, setBuiltDrawn] = useState(0);
@@ -636,6 +647,12 @@ function PageEditorView({ id }: { id: string }) {
     window.addEventListener(OPEN_IN_TEXT, onText);
     return () => window.removeEventListener(OPEN_IN_TEXT, onText);
   }, [id]);
+  // Before You Export sends her to this Section's own tools (reorg/worldDoor.ts): the Publish view and Free Write have no Sections tab to show them in
+  useEffect(() => {
+    const show = () => { setPublishing(false); if (mode === 'journal') switchModeRef.current('drafting'); };
+    window.addEventListener(SHOW_SECTIONS, show);
+    return () => window.removeEventListener(SHOW_SECTIONS, show);
+  }, [mode]);
   const caretToEndRef = useRef(false);
   useEffect(() => {
     const onLeave = () => { caretToEndRef.current = true; switchModeRef.current('drafting'); };
@@ -834,13 +851,7 @@ function PageEditorView({ id }: { id: string }) {
     const range = rangeFromPlainOffsets(ed, at.start, at.end);
     if (!range) return;
     range.startContainer.parentElement?.scrollIntoView({ block: 'nearest' });
-    const lit = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights, Lit = (window as unknown as { Highlight?: new (r: Range) => unknown }).Highlight;
-    if (!lit || !Lit) return;
-    // Search's own mark, the one for the find she is on, and no name of its own: each ::highlight() name in the sheets is worked out again for everything the first key redraws (keyflip-live: 213 before the
-    // sixth name, 230 with it; Fable, Dec 23). What Search had marked comes back after.
-    const CUR = 'wz-search-cur', mine = new Lit(range), was = lit.get(CUR);
-    lit.set(CUR, mine);
-    window.setTimeout(() => { if (lit.get(CUR) !== mine) return; if (was) lit.set(CUR, was); else lit.delete(CUR); }, 2200);
+    lightPressed(range);   // Search's own mark, the one for the find she is on (reorg/search/searchLight.ts)
   };
   useEffect(() => {
     // two frames: after the editor's own mount has landed the caret
@@ -1148,10 +1159,12 @@ function PageEditorView({ id }: { id: string }) {
           onBlur={() => { setFocused(false); flush(); }}
         />
       ) : built ? (
-        <BuiltList text={listNow()} t={dt} onImport={refStyle && mode === 'drafting' ? () => setImporting(id) : null}
+        <BuiltList text={listNow()} t={dt} onImport={!buildsOf(entry) && refStyle && mode === 'drafting' ? () => setImporting(id) : null}
+          world={buildsOf(entry)?.kind === 'map' ? { name: '', empty: mapCast(entry) ? '' : dt('worldLandNone') } : buildsOf(entry) ? { name: entry.pageSettings?.name ?? '', empty: dt(buildsOf(entry)?.kind === 'timeline' ? 'worldNoEvents' : 'worldNoneNamed') } : undefined}
+          body={(() => { const at = getJournalEntry(id) ?? entry, tl = worldTimeline(at); if (tl) return <TimelineBody head={tl.builds.head?.v.trim() ?? ''} rows={tl.rows} />; const map = mapCast(at); if (map) return <MapBody wish={map.wish} drawing={dt('worldDrawing')} />; const people = castEntries(at); return people?.some((x) => x.portrait) ? <CastBody entries={people} /> : undefined; })()}
           type={{ width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}
-          onUndo={builtUndo?.id === id ? () => { const was = builtUndo.text; setBuiltUndo(null); writeSection(was); } : null}
-          onEdit={() => { setBuiltUndo(null); writeSection(listNow()); }} />
+          onUndo={builtUndo?.id === id ? () => { const was = builtUndo.text; setBuiltUndo(null); if (buildsOf(entry)) takeOver(true); writeSection(was); } : null}
+          onEdit={() => { setBuiltUndo(null); const words = listNow(); if (buildsOf(entry)) takeOver(true); writeSection(words); }} />
       ) : titleSheet ? (
         <TitlePageSheet
           key={`${id}-title`}
@@ -1198,11 +1211,18 @@ function PageEditorView({ id }: { id: string }) {
       <span id={ESC_HINT_ID} className="wz-sr-only">{dt('pageEscHint')}</span>
       {offered.length > 0 && <TitleTemplateButtons key={id} label="templGroup" offers={offered.map((o) => ({ id: o, word: TEMPLATE_WORD(o) }))} onPick={(o) => pickTemplate(o as TemplateId)} onAway={() => putTemplatesAway(id)} />}
       {offersRefs && <TitleTemplateButtons key={`${id}-refs`} label="refsTitle" offers={[{ id: 'import', word: 'refsTitle' }, { id: 'typing', word: 'refsTyping' }]} onPick={(o) => { if (o === 'import') setImporting(id); putTemplatesAway(id); }} onAway={() => putTemplatesAway(id)} />}
+      {/* after Fill This Space: what moved, with one Undo (MOBILE-B) */}
+      <FillNotice entryId={id} />
       {/* HER MARKS (Marks tip 1): the small bar over selected words, a portal over the page, never in it */}
       {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} /><MarkNumbers entryId={id} /><MarkBox entryId={id} /></>}
+      {/* a Card's name as she types it, offered under her caret; in Revise, the steel line under a connected one (MOBILE-B) */}
+      {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <NameOffer entryId={id} editorRef={editorRef} mode={mode} epoch={remount} />}
       {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}
       {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts). Never in Free Write (Nick, Dec 3): it is for the sentence, not for organizing; to move she X's out to Draft */}
       {/* her own words in a Sources Section: the one quiet way back to the list that builds itself, asked first (store/builtSources.ts) */}
+      {!!buildsOf(entry)?.own?.v && !built && mode === 'drafting' && !publishing && (
+        <div className="wz-built-back"><button type="button" data-built-back="" onClick={() => requestDelete(() => { const was = text; setBuiltUndo({ id, text: was }); takeOver(false); writeSection(''); }, { title: dt('worldBuildAsk'), always: true, noDontAsk: true, word: 'replace' })}>{dt('refsBuildsItself')}</button></div>
+      )}
       {sourcesHere && !built && mode === 'drafting' && !publishing && text.trim() !== '' && citedInDoc(entry).length > 0 && (
         <div className="wz-built-back"><button type="button" data-built-back="" onClick={() => requestDelete(() => { const was = text; setBuiltUndo({ id, text: was }); writeSection(''); }, { title: dt('refsBuildAsk'), always: true, noDontAsk: true, word: 'replace' })}>{dt('refsBuildsItself')}</button></div>
       )}
@@ -1352,11 +1372,13 @@ function PageEditorView({ id }: { id: string }) {
   const refStyle = reorgTop ? layoutStyleFor(styleGuideOf(id) ?? 'none') : null;
   const offersRefs = specialHere === 'sources' && !!refStyle && !built;   // not over a list that builds itself: its own head holds Import References
   const writeSection = (next: string) => {
-    if (entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
+    if (!buildsOf(entry) && entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
     onTextChange(next);
     setModeSeed(next);
     setRemount((n) => n + 1);
   };
+  // Edit It Yourself and back again, on a Section from her world: her press, stamped, so two devices keep the newer (store/carryBuilds.ts)
+  const takeOver = (v: boolean) => { const at = getJournalEntry(id), b = buildsOf(at); if (at?.pageSettings && b) saveJournalEntry({ ...at, pageSettings: { ...at.pageSettings, builds: { ...b, own: { v, at: new Date().toISOString() } } } }); };
   const addReferences = (items: RefItem[]) => {
     const next = items.map((x) => x.line).join('\n');
     if (entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');

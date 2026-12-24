@@ -331,7 +331,9 @@ const MUTANTS = [
   ['a new step loses its heading', 'ADD', sub(O, '...(after.parentId ? { parentId: after.parentId } : {}),', '')],
   ['the Plan rename drops the marks\' place', 'RENAME', sub('reorg/backMenu/planOps.ts', '...withCardText(x, next)', '...x, text: next')],
   ['the board editor writes bare text', 'SITES', sub('components/BoardEditor.tsx', 'withCardText(b, text)', '{ ...b, text }')],
-  ['the walk place is copied to new pages', 'SAVED', sub('store/pageDefaults.ts', 'walk, lengthLimit, ...dress', 'lengthLimit, ...dress')],
+  // SUCCESSOR (Fable, Dec 24: a World Section's own settings are named in that line too). The old line, verbatim:
+  //> ['the walk place is copied to new pages', 'SAVED', sub('store/pageDefaults.ts', 'walk, lengthLimit, ...dress', 'lengthLimit, ...dress')],
+  ['the walk place is copied to new pages', 'SAVED', sub('store/pageDefaults.ts', 'walk, lengthLimit, builds, ...dress', 'lengthLimit, builds, ...dress')],
 ];
 
 MUTANTS.push(

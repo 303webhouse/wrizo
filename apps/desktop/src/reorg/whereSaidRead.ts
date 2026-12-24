@@ -2,6 +2,8 @@ import { rowsOfCard } from '../store/cardKinds';
 import { boardName, firstPlainLine } from '../store/entryText';
 import { isPictureField } from '../store/peoplePickers';
 import { liveBoxes } from '../store/boxTombstones';
+import { namedCards } from '../store/cardNames';
+import { SOURCE_KIND_ID } from '../store/sourceKind';
 import { editorPlainText } from '../store/lineRows';
 import type { JournalEntry } from '../types';
 import type { MentionSection } from '../store/mentions';
@@ -45,12 +47,25 @@ export function saidKind(boards: readonly BibleBoard[], boardId: string, cardId:
   return !!board && kindedCards(board).some((c) => c.card.id === cardId && c.kind !== 'house');
 }
 
+/** Whether this Card has a kind: any such Card's own box carries the row (Fable, Dec 24). A Source Card is a reference, not one of hers. */
+export function saidCarded(boards: readonly BibleBoard[], boardId: string, cardId: string): boolean {
+  const board = boards.find((b) => b.id === boardId);
+  return !!board && namedCards([board]).some((c) => c.card.id === cardId && !!c.card.cardKind && c.card.cardKind !== SOURCE_KIND_ID);
+}
+
 /** The picture on a Card (its picture field), as Story Bible reads it: a file of the same Board. */
 export function saidPicture(boards: readonly BibleBoard[], boardId: string, cardId: string): string | undefined {
   const boxes = liveBoxes(boards.find((b) => b.id === boardId)?.boxes);
   const card = boxes.find((b) => b.id === cardId);
   const value = card ? rowsOfCard(boxes, card).find((r) => isPictureField(r.id))?.value : undefined;
   return value && typeof value === 'object' && value.e === boardId ? boxes.find((x) => x.id === value.b)?.file : undefined;
+}
+
+/** her Card's Portrait as it is saved, for a person kept from the Silhouettes tray (reorg/KeptFigure.tsx draws one; anything else is not) */
+export function saidKept(boards: readonly BibleBoard[], boardId: string, cardId: string): unknown {
+  const boxes = liveBoxes(boards.find((b) => b.id === boardId)?.boxes);
+  const card = boxes.find((b) => b.id === cardId);
+  return card ? rowsOfCard(boxes, card).find((r) => isPictureField(r.id))?.value : undefined;
 }
 
 /** `untitled` is the word for a Page or Section with no name. */

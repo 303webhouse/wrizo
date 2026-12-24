@@ -41,6 +41,11 @@ function rowsFor(pageId: string, sectionIds: readonly string[], linked: readonly
   }).sort((a, b) => a.head.localeCompare(b.head));
 }
 
+/** The Board her sources stand on: the one the list's "+" adds to, else a linked Board that bears the sources' name (one that holds only pictures). */
+export function sourcesBoardFor(pageId: string, sectionIds: readonly string[], linked: readonly string[], name: string): string | null {
+  return rowsFor(pageId, sectionIds, linked, '')[0]?.card.boardId ?? linked.find((id) => (getJournalEntry(id)?.text ?? '').trim() === name) ?? null;
+}
+
 export function CiteSources({ pageId, sectionIds, linked, canCite, paper, t }: { pageId: string; sectionIds: readonly string[]; linked: readonly string[]; canCite: boolean; paper: boolean; t: (term: DeskTermId) => string }) {
   const navigate = useNavigate();
   // on a note's own line a cite cannot stand: the page says when her caret is on one (store/citeInsert.ts)

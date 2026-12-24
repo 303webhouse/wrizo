@@ -1,7 +1,0 @@
-﻿train L112 = 14e752c6192d5f3c903fdeff1af628ab18283eed (train-l112-1), tree 9f7d4c12ee972255f8354f427021da559df5bb16
-live before: e04ae651f (L111), Railway fd27b9c0-9288-4ff0-b1e4-c94013619a7c, index-Bmx4kpGe
-server/packages/lockfile diff live..HEAD: none
-local web bundle index-BIt9BDAT.js = hosted SUITE RESULT bundle for 14e752c61
-smoke before: 6/6
-checks: Fable's four files and six files green on both legs at 14e752c61; eight Free Write passes against L111; flux-wirein-latency and typewriter-fade are box-only (run by Fable on Fable's machine)
-started 2026-12-24 13:25:31Z
