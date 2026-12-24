@@ -349,7 +349,7 @@ if (!factsSrc || !textSrc || !contactSrc) {
       react: { ...React, useState: () => [contact, () => {}], useEffect: () => {} },
       'react/jsx-runtime': require('react/jsx-runtime'),
       '../store/deskLexicon': { useDeskLexicon: () => ({ t: (k) => k }) },
-      '../store/legalText': load(textSrc, { './legalFacts': load, ...DOORS(factsSrc) }),
+      '../store/legalText': load(textSrc, { './legalFacts': load(factsSrc), ...DOORS }),
       '../store/contact': C,
     };
     const m = { exports: {} };
