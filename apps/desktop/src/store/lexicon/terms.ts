@@ -1217,7 +1217,7 @@ export type DeskTermId =
   // Draw Terrain (TUTOR-B; studio/map/DrawTray.tsx): its door and the first brushes. No word names a Board, a Page or a Card.
   | 'drawDoor' | 'drawLand' | 'drawWater' | 'drawRaise' | 'drawLower' | 'drawSize' | 'drawWoods' | 'drawMarsh' | 'drawClear' | 'drawRiver' | 'drawRoad' | 'drawBorder' | 'drawPlace' | 'drawName' | 'drawHamlet' | 'drawVillage' | 'drawTown' | 'drawCity' | 'drawTower' | 'drawBridge' | 'drawRuin'
   // DICTATE (TUTOR-B; components/DictateButton.tsx): Free Write's microphone, its states and the one line about the speech pack. No word names a Board, a Page or a Card.
-  | 'dictate' | 'dictateListening' | 'dictateHearing' | 'dictatePack' | 'dictateGet' | 'dictateClose'
+  | 'dictate' | 'dictateListening' | 'dictateHearing' | 'dictatePack' | 'dictateGet' | 'dictateClose' | 'dictateGetting' | 'dictateFailed' | 'dictateNone'
   // the Map's ruler (TUTOR-B; studio/map/MapRuler.tsx): its button and the one question a map with no scale asks. No word names a Board, a Page or a Card.
   | 'mapRuler' | 'mapNoScale' | 'mapScaleAsk' | 'mapScaleSet'
   // the Map's 2D, 3D and Look (MAPS; studio/map/looks/MapLooks.tsx). No word names a Board, a Page or a Card.
