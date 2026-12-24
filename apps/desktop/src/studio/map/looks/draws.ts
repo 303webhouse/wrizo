@@ -3,6 +3,7 @@
 import type { Ground } from '../ground';
 import { inkPicture } from './ink';
 import type { Choices, Colours, Drawn } from './names';
+import { bytes, type Img } from './pen';
 
 export type Draw = (g: Ground, c: Choices) => Uint8ClampedArray;
 
@@ -18,5 +19,7 @@ export function drawsOf(found: Record<string, Record<string, unknown> | undefine
   if (sand) table.sand = (g, c) => sand(g, { night: c.night, raised: c.view === '3d', sand: c.colours ?? SAND[c.night ? 'night' : 'day'] });
   const arbor = found['./arbor.ts']?.arborPicture as ((g: Ground, look: { raised: boolean }) => Uint8ClampedArray) | undefined;
   if (arbor) table.arbor = (g, c) => arbor(g, { raised: c.view === '3d' });
+  const flux = found['./flux.ts']?.flux as ((g: Ground, opts: { view?: '3d' }) => Img) | undefined;
+  if (flux) table.flux = (g, c) => bytes(flux(g, { view: c.view }));
   return table;
 }

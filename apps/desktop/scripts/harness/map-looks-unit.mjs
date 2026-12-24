@@ -164,6 +164,8 @@ for (const name of NAMES) {
   const asked = {};
   others['./sand.ts'] = { sandPicture: (g, look) => { asked.sand = look; return new Uint8ClampedArray(g.win.w * g.win.h * 4); } };
   others['./arbor.ts'] = { arborPicture: (g, look) => { asked.arbor = look; return new Uint8ClampedArray(g.win.w * g.win.h * 4); } };
+  // and VISUAL-B's flux, which answers in layers of colour: the door's bytes are made from them
+  others['./flux.ts'] = { flux: (g, opts) => { asked.flux = opts; const n = g.win.w * g.win.h; return { w: g.win.w, h: g.win.h, r: new Float32Array(n).fill(11), g: new Float32Array(n).fill(27), b: new Float32Array(n).fill(42) }; } };
   let worn = 0;
   const reliefOf = G.reliefOf;
   G.reliefOf = (land) => { worn += 1; return reliefOf(land); };
@@ -202,7 +204,10 @@ for (const name of NAMES) {
   const listed = sent.at(-1)?.m.looks;
   ok(!!listed && ['ink', 'sand', 'arbor'].every((k) => listed.includes(k)) && !listed.includes('machina'), 'L9 it says which looks it can draw', JSON.stringify(listed));
   const bare = D.drawsOf({});
-  ok(bare.ink && !bare.sand && !bare.arbor, 'M9b a look whose file is not there is not offered');
+  ok(bare.ink && !bare.sand && !bare.arbor && !bare.flux, 'M9b a look whose file is not there is not offered');
+  globalThis.self.onmessage({ data: { ...job, id: 16, look: 'flux' } });
+  const lit = sent.at(-1)?.m;
+  ok(lit?.id === 16 && !lit.failed && asked.flux?.view === '3d' && lit.pixels.length === W * H * 4 && lit.pixels[0] === 11 && lit.pixels[2] === 42 && lit.pixels[3] === 255, 'L9 VISUAL-B\'s flux is given 3D, and its layers are handed over as bytes', JSON.stringify([lit?.failed, asked.flux]));
   G.reliefOf = reliefOf;
   delete globalThis.self;
 }
@@ -263,7 +268,9 @@ for (const name of NAMES) {
 {
   const n = load('map/looks/names');
   const at = (pick, theme) => n.lookInForce(pick, theme);
-  ok(at(undefined, 'machina') === 'machina' && at(undefined, 'plateau') === 'arbor' && at(undefined, 'nomad') === 'sand' && at(undefined, 'flux') === 'machina' && at('ink', 'nomad') === 'ink' && at('machina', 'plateau') === 'machina' && at('zzz', 'plateau') === 'arbor', 'L12 the look in force is her pick, else the theme\'s own');
+  // PARKED - SUPERSEDED by Flux's own map look (Fable, Dec 23, 8:41 pm: put arbor and flux in): a Flux map with no pick wears Flux's look, not Machina's lines. The original, verbatim, no longer runs; its successor follows:
+  //   ok(at(undefined, 'machina') === 'machina' && at(undefined, 'plateau') === 'arbor' && at(undefined, 'nomad') === 'sand' && at(undefined, 'flux') === 'machina' && at('ink', 'nomad') === 'ink' && at('machina', 'plateau') === 'machina' && at('zzz', 'plateau') === 'arbor', 'L12 the look in force is her pick, else the theme\'s own');
+  ok(at(undefined, 'machina') === 'machina' && at(undefined, 'plateau') === 'arbor' && at(undefined, 'nomad') === 'sand' && at(undefined, 'flux') === 'flux' && at('ink', 'nomad') === 'ink' && at('machina', 'plateau') === 'machina' && at('flux', 'machina') === 'flux' && at('zzz', 'plateau') === 'arbor', 'L12 the look in force is her pick, else the theme\'s own, Flux\'s among them');
 }
 
 // ---- L8 ----

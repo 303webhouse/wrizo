@@ -14,7 +14,7 @@ import { keptSmall, smallPicture, SMALL_H, SMALL_W } from './thumbs';
 import './map-looks.css';
 
 /** the other themes' own looks, in the order of the theme picker. Flux's is not drawn yet, so it is not offered */
-const THEMES: readonly (readonly [ThemeId, LookName, string])[] = [['plateau', 'arbor', 'Arbor'], ['machina', 'machina', 'Machina'], ['nomad', 'sand', 'Nomad']];
+const THEMES: readonly (readonly [ThemeId, LookName, string])[] = [['plateau', 'arbor', 'Arbor'], ['flux', 'flux', 'Flux'], ['machina', 'machina', 'Machina'], ['nomad', 'sand', 'Nomad']];
 
 /** `tries`: what the map shows while she points at it. `locked`: null if she may pick it, else what it says ('' for nothing) */
 interface Entry { key: string; pick: LookName | null; tries: string; shows: LookName; name: string; locked: string | null }

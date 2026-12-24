@@ -37,3 +37,4 @@
 /* a look with its own paper keeps it by day and by night: her names and places on it take its ink, with a little of its land round them */
 .board-canvas:has(> canvas[data-map-look='ink']) :is(.wz-place-name, .wz-place-words){ color:#2B2320; text-shadow:0 0 2px #F5EFE1, 0 0 4px #F5EFE1, 0 0 6px #F5EFE1; }
 .board-canvas:has(> canvas[data-map-look='arbor']) :is(.wz-place-name, .wz-place-words){ color:#241A10; text-shadow:0 0 2px #D5D3A6, 0 0 4px #D5D3A6, 0 0 6px #D5D3A6; }
+.board-canvas:has(> canvas[data-map-look='flux']) :is(.wz-place-name, .wz-place-words){ color:#FFFFFF; text-shadow:0 0 2px #0B1624, 0 0 4px #0B1624, 0 0 6px #0B1624; }
