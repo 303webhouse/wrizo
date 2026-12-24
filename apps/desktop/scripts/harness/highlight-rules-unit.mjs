@@ -19,8 +19,10 @@ const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); c
 const J = JSON.stringify;
 
 // OLDER RULES THAT STILL STAND, each named with whose it is. A new one is not added here.
-//   SCRIPT's two (Fable: "the last of the old kind"; SCRIPT mends them with their next tip)
-const IN_FRONT = [['styles/57-script-elements.css', '.script-sheet ::highlight(wz-rename)'], ['styles/57-script-elements.css', ":root[data-page='dark'] .script-sheet ::highlight(wz-rename)"]];
+// SUCCESSOR (Fable, Dec 24, 12:55 am: SCRIPT's two are bare names now, by the same rule; nothing older stands in front). The former lines, verbatim:
+//> //   SCRIPT's two (Fable: "the last of the old kind"; SCRIPT mends them with their next tip)
+//> const IN_FRONT = [['styles/57-script-elements.css', '.script-sheet ::highlight(wz-rename)'], ['styles/57-script-elements.css', ":root[data-page='dark'] .script-sheet ::highlight(wz-rename)"]];
+const IN_FRONT = [];
 // SUCCESSOR (Fable, Dec 24, 12:04 am: Search's two are mended the same way, 17 elements each off Machina's first key). The former lines, verbatim:
 //> //   Search's two (reorg's keyflip mends of Nov 22: bare, their colours in root properties; inside L109's own keyflip numbers)
 //> const HAS_VAR = ['wz-search', 'wz-search-cur'];
