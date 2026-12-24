@@ -29,12 +29,12 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 13;
+const WANT = 14;
 if (!fs.existsSync(path.join(SRC, 'studio', 'land', 'hand.ts'))) {
   console.log('FAIL  src/studio/land/hand.ts does not exist yet\n\nHAND-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
 }
-const res = await build({ stdin: { contents: "export * from './studio/land/hand'; export { W, H, SEA, SHAPES, noise, roll, hold, read } from './studio/land/land';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
+const res = await build({ stdin: { contents: "export * from './studio/land/hand'; export { W, H, SEA, SHAPES, noise, roll, hold, read } from './studio/land/land'; export { linesOf } from './studio/land/lines';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
 const m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
 
 const { W, H, SEA } = m;
@@ -100,13 +100,24 @@ run('H4: water takes land away: across a whole island it is gone; the land outsi
   const farBefore = island.z[Math.round(500 / 1000 * (H - 1)) * W + Math.round(520 / CELL)];
   return [before > 100 && landCells(gone) === 0 && landCells(bay) < before && landCells(bay) > before / 2 && bay.z[Math.round(500 / 1000 * (H - 1)) * W + Math.round(520 / CELL)] === farBefore, J([before, landCells(gone), landCells(bay)])];
 });
-run('H5: a strait of 16 map units is told as it is', () => {
-  // two shores, a strait of 16 between them drawn as water with a brush of 8, from one end to the other, at every offset across one cell
+// SUCCESSOR (Fable, Dec 23, 7:41 pm: water's thinnest brush is 20 units). The former check, verbatim:
+//> run('H5: a strait of 16 map units is told as it is', () => {
+//>   // two shores, a strait of 16 between them drawn as water with a brush of 8, from one end to the other, at every offset across one cell
+//>   const base = m.fill(m.land(sea(), [[100, 500], [1500, 500]], 220), [...ring(800, 500, 700, 60), ring(800, 500, 700, 60)[0]], 10);
+//>   const counts = [];
+//>   for (let off = 0; off < CELL; off += CELL / 8) counts.push(landCells(base) - landCells(m.water(base, line(300, 500 + off, 1300, 20), 8)));
+//>   const most = Math.max(...counts), least = Math.min(...counts);
+//>   return [Number.isFinite(most) && most > 0 && least >= 0 && least < most, J([counts, 'water cells a strait of 16 makes, across one cell of offset'])];
+//> });
+run('H5: water drawn at its thinnest holds a strait at every place across a cell (a thinner brush is taken as the thinnest)', () => {
   const base = m.fill(m.land(sea(), [[100, 500], [1500, 500]], 220), [...ring(800, 500, 700, 60), ring(800, 500, 700, 60)[0]], 10);
-  const counts = [];
-  for (let off = 0; off < CELL; off += CELL / 8) counts.push(landCells(base) - landCells(m.water(base, line(300, 500 + off, 1300, 20), 8)));
-  const most = Math.max(...counts), least = Math.min(...counts);
-  return [Number.isFinite(most) && most > 0 && least >= 0 && least < most, J([counts, 'water cells a strait of 16 makes, across one cell of offset'])];
+  const counts = [8, 1, 10].map((r) => { const out = []; for (let off = 0; off < CELL; off += CELL / 16) out.push(landCells(base) - landCells(m.water(base, line(300, 500 + off, 1300, 20), r))); return out; });
+  return [counts.every((c) => c.every((n) => n > 0)) && m.WATER_LEAST === 10, J(counts)];
+});
+run('H14: the app\'s streams are left out of a plain she drew, and nothing else of its lines changes', () => {
+  const drawn = m.fill(m.land(sea(), [...ring(800, 500, 420, 40), ring(800, 500, 420, 40)[0]], 60), [...ring(800, 500, 420, 40), ring(800, 500, 420, 40)[0]], 60);
+  const withThem = m.linesOf(drawn), without = m.linesOf(drawn, { streams: false }), rolled = m.roll('island', 7);
+  return [m.isPlain(drawn) && without.rivers.length === 0 && without.coasts.length === withThem.coasts.length && without.lakes.length === withThem.lakes.length && J(m.linesOf(rolled)) === J(m.linesOf(rolled, { streams: true })), J([withThem.rivers.length, without.rivers.length])];
 });
 run('H6: raise: only land comes up and the shore never moves; the sea is untouched; lower: none goes under the sea, none rises, a plain stays a plain', () => {
   const island = m.fill(m.land(sea(), ring(800, 500, 300), 30), [...ring(800, 500, 300), ring(800, 500, 300)[0]], 30);

@@ -18,6 +18,8 @@ export const PLAIN = 111;
 const FLOOR = SEA + 10;
 const CX = (W - 1) / 1600, CY = (H - 1) / 1000, CELL = 1600 / (W - 1);
 const DEFAULT_MUCH = 60, DEFAULT_SEED = 5;
+/** Water's thinnest brush is 20 units across (Fable, Dec 23, 7:41 pm): thinner, a strait could fall between two rows of cells and be lost */
+export const WATER_LEAST = 10;
 
 /** a sheet of open sea */
 export const blank = (): Land => ({ shape: 'coast', side: 'west', z: new Uint8Array(W * H).fill(SEA - 40) });
@@ -42,7 +44,7 @@ function box(x0: number, x1: number, y0: number, y1: number, reach: number): [nu
 export interface Stroke { tool: Tool; base: Land; r: number; much: number; seed: number; z: Uint8Array; near: Float32Array; path: P[] }
 
 export function begin(tool: Tool, base: Land, r: number, opts: { much?: number; seed?: number } = {}): Stroke {
-  return { tool, base, r: Math.max(0, r), much: opts.much ?? DEFAULT_MUCH, seed: opts.seed ?? DEFAULT_SEED, z: base.z.slice(), near: new Float32Array(W * H).fill(Infinity), path: [] };
+  return { tool, base, r: Math.max(tool === 'water' ? WATER_LEAST : 0, r), much: opts.much ?? DEFAULT_MUCH, seed: opts.seed ?? DEFAULT_SEED, z: base.z.slice(), near: new Float32Array(W * H).fill(Infinity), path: [] };
 }
 
 /** what a cell's nearest distance (in cells) makes of it */

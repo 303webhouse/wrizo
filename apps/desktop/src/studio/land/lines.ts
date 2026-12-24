@@ -355,7 +355,8 @@ function highGround(z: Uint8Array, taken: ReadonlySet<number>): { ridges: Ridge[
   return { ridges, peaks: peaks.map((c) => ({ x: place(c % W, 0)[0], y: place(0, (c - (c % W)) / W)[1], cell: c })) };
 }
 
-export function linesOf(land: Land): Lines {
+/** `streams: false` leaves the rivers out: a plain she drew by hand has none, since the app adds nothing of its own (MOBILE-B; Fable, Dec 23, 7:41 pm; ./hand.ts `isPlain`). */
+export function linesOf(land: Land, opts: { streams?: boolean } = {}): Lines {
   const z = land.z;
   const { to, level, flow } = drain(z);
   const hollows = lakesOf(z, level);
@@ -363,7 +364,7 @@ export function linesOf(land: Land): Lines {
   for (const cells of hollows) for (const c of cells) lake[c] = 1;
   // streams are wound as far as they can be: a land on which that would cross two of them winds them less, and at the last not at all, which never does
   let rivers: River[] = [];
-  for (const part of [1, 0.6, 0.3, 0]) { rivers = riversOf(z, lake, to, flow, part); if (!crossed(rivers)) break; }
+  if (opts.streams !== false) for (const part of [1, 0.6, 0.3, 0]) { rivers = riversOf(z, lake, to, flow, part); if (!crossed(rivers)) break; }
   const taken = new Set<number>();
   for (const r of rivers) for (const c of r.cells) taken.add(c);
   for (let c = 0; c < N; c += 1) if (lake[c]) taken.add(c);
