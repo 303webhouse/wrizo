@@ -16,6 +16,7 @@
 //   D3  Silhouettes opens the tray where the Cast stands, what she points at is tried on the large figure, Keep keeps it; Picture is the Portrait's own picker
 //   S1  beside her Page (Split Screen) a press on a figure in the World opens them in one column: the Cast 90 high, no Back mark; a line of that Page puts her caret there; the Cast turns it; an event and Full
 //       Screen go where they say, and Back brings her to her Page with the column beside it
+//   C14 at 1920 and 1707 the middle keeps its room: the name on one line, no line's words outside it, nothing over anything
 //   C11 every word reads at 4.5 to 1, night and day, at 2560 and 1366
 //   C12 nothing under 14 px at 2560, 11.5 at 1366
 //   C13 nothing is written by opening, turning and closing
@@ -37,7 +38,7 @@ const kept = (world, seed, i) => P.keepValue(P.paintLine(P.throwTwelve({ world, 
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'D1', 'D2', 'D3', 'S1', 'C11', 'C12', 'C13', 'C0'];
+const NAMES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'D1', 'D2', 'D3', 'S1', 'C14', 'C11', 'C12', 'C13', 'C0'];
 const checks = [], unreached = [], costs = {};
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -304,6 +305,18 @@ await withHarness(async (app) => {
   const again = await ev(`(() => { const w = ${who('maren')}; return { name: w.querySelector('[data-who-name]').value, bio: w.querySelector('[data-who-bio]').value, born: w.querySelector('[data-card-field="born"] input').value }; })()`);
   const wantText = `Maren Oakex\n${WORDS}............ Again.`;
   ok('C6 words typed here stand on the Card, on the Board and after a reload', on?.text === wantText && on?.fields?.born === 'Ledger 3919' && again.name === 'Maren Oakex' && again.bio === `${WORDS}............ Again.` && again.born === 'Ledger 3919', { text: on?.text, born: on?.fields?.born, again });
+
+  // C14: the commonest desks
+  const desks = [];
+  for (const [w, h] of [[1920, 970], [1707, 830]]) {
+    await boot(w, h); await open('maren'); await sleep(400);
+    desks.push(await ev(`(() => { const x = ${who('maren')}, mid = x.querySelector('.wz-who-mid').getBoundingClientRect(), name = x.querySelector('[data-who-name]'), s = getComputedStyle(name);
+      const rect = (sel) => x.querySelector(sel).getBoundingClientRect(), fig = rect('[data-who-fig]'), right = rect('.wz-who-right'), cast = rect('[data-who-castline]');
+      return { w: innerWidth, mid: Math.round(mid.width), nameLines: Math.round(name.getBoundingClientRect().height / parseFloat(s.lineHeight)), wide: [...x.querySelectorAll('.wz-cf-row > dd')].filter((d) => d.scrollWidth > d.clientWidth + 2).length,
+        apart: fig.right <= mid.left && mid.right <= right.left && right.right <= innerWidth && cast.bottom <= innerHeight && fig.bottom <= cast.top && mid.bottom <= cast.top + 1, lines: rect('.wz-cf-facts').left - name.getBoundingClientRect().left }; })()`));
+    await frame(`character-desk-${w}`);
+  }
+  ok('C14 at 1920 and 1707 the middle keeps its room, and nothing stands over anything', desks.length === 2 && desks.every((d) => d && d.mid >= 400 && d.nameLines === 1 && !d.wide && d.apart && Math.abs(d.lines) < 2), desks);
 
   // C11, C12: every word, night and day, at both sizes
   const rooms = [];

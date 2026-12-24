@@ -187,7 +187,8 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
     flushRef.current(); flushNow();
     if (!beside) { navigate(routeForEntry(to), { state: { ...state, fromBoardId: fromCharacter(boardId, cardId), fromBoardTitle: me.name || boardName(card.text, '') } }); return; }
     waitBeside(beside, fromCharacter(boardId, cardId), to.id);
-    navigate(routeForEntry(to), { state: { ...state, fromBoardId: beside, fromBoardTitle: boardName(getJournalEntry(beside)?.text ?? '', t('reorgUntitled')) } });
+    // backHere: a Board wears the Back box for it too (components/BoardEditor.tsx)
+    navigate(routeForEntry(to), { state: { ...state, fromBoardId: beside, fromBoardTitle: boardName(getJournalEntry(beside)?.text ?? '', t('reorgUntitled')), backHere: true } });
   };
   const goLine = (line: Line) => {
     const to = getJournalEntry(line.section);

@@ -3,7 +3,7 @@
 :root[data-theme='machina'] .wz-who-host{ --frame-max:100vw; background:var(--chrome-surface); }
 .wz-who-gap{ height:16px; }
 :root[data-theme='machina'] .wz-who{ --who-paper:#F7F3E8; --who-floor:#EDE6D3; --who-line:#CFC7B2; --who-field:var(--ink-800); --who-quiet:var(--text-mid); --who-rule:var(--ink-border-strong); --who-green:#8CC084;
-  box-sizing:border-box; display:grid; grid-template-columns:760px minmax(0,1fr) 800px; grid-template-rows:minmax(0,1fr) 262px; gap:0 36px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 20px 20px calc(var(--strip-width) + 40px); height:calc(100vh - 102px - 6px); min-height:520px; color:var(--text-hi); font-family:var(--font-prose); }
+  box-sizing:border-box; display:grid; grid-template-columns:clamp(440px, 29.7vw, 760px) minmax(0,1fr) clamp(480px, 31.7vw, 812px); grid-template-rows:minmax(0,1fr) 262px; gap:0 36px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 20px 20px calc(var(--strip-width) + 40px); height:calc(100vh - 102px - 6px); min-height:520px; color:var(--text-hi); font-family:var(--font-prose); }
 :root[data-theme='machina'] .wz-who-bare .wz-who{ padding-left:20px; width:100%; margin:0; }
 .wz-who-fig{ position:relative; min-width:0; min-height:0; overflow:hidden; background:var(--who-paper); }
 .wz-who-big{ position:absolute; left:0; bottom:0; display:block; }
@@ -33,7 +33,9 @@
 :root[data-theme='machina'] .wz-who textarea.wz-who-bio::placeholder, :root[data-theme='machina'] .wz-who textarea.wz-who-name::placeholder{ color:var(--who-quiet); font-style:italic; }
 :root[data-theme='machina'] .wz-who .wz-who-mid :is(input, textarea):focus-visible{ outline:1px solid var(--text-hi); outline-offset:4px; }
 /* her lines are the Card's own (reorg/CardFields.tsx): the kind is not asked here, and a House that is named stands above her name */
-:root[data-theme='machina'] .wz-who .wz-cf-facts{ display:block; margin:0; }
+:root[data-theme='machina'] .wz-who .wz-cf-facts{ display:block; margin:0; padding:0; max-height:none; overflow:visible; }
+/* a person or a Page named in a line reads at the line's own size */
+:root[data-theme='machina'] .wz-who .wz-cf-row dd :is(.wz-cf-linked, .wz-cf-link){ font-size:inherit; }
 :root[data-theme='machina'] .wz-who .wz-cf-facts > .wz-cf-row{ display:grid; grid-template-columns:176px minmax(0,1fr); align-items:start; margin:0 0 4px; padding:0; border:0; }
 :root[data-theme='machina'] .wz-who .wz-cf-facts > .wz-cf-row[data-kind-row]{ display:none; }
 :root[data-theme='machina'] .wz-who[data-who-house] .wz-cf-facts > .wz-cf-row[data-card-field='house']{ display:none; }
@@ -89,6 +91,24 @@
 :root[data-theme='machina'] .wz-who-crumb{ padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
 /* day: the machine's day room brings its own ground, panels and ink (machina2's tokens); only the green is deeper there */
 :root[data-theme='machina'][data-machina2-room='light'] .wz-who{ --who-green:#2F6B34; }
+/* 1600 to 2199, the commonest desks: the middle keeps its room (Fable, Dec 24, 11:06 am: at 1920 it was 135 wide) */
+@media (min-width:1600px) and (max-width:2199px){
+  :root[data-theme='machina'] .wz-who{ grid-template-rows:minmax(0,1fr) 214px; gap:0 28px; }
+  :root[data-theme='machina'] .wz-who .wz-cf-facts > .wz-cf-row{ grid-template-columns:140px minmax(0,1fr); margin-bottom:3px; }
+  :root[data-theme='machina'] .wz-who .wz-cf-row > dt{ font-size:14px; line-height:38px; }
+  :root[data-theme='machina'] .wz-who .wz-cf-row > dd{ min-height:38px; padding:0 12px; font-size:18px; }
+  :root[data-theme='machina'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ height:38px; font-size:18px; }
+  :root[data-theme='machina'] .wz-who textarea.wz-who-bio{ margin:12px 0 18px; font-size:19px; }
+  .wz-who-family{ margin-top:18px; }
+  :root[data-theme='machina'] .wz-who-kin{ width:96px; font-size:14px; }
+  .wz-who-kinframe{ width:78px; height:84px; margin:0 auto 6px; }
+  .wz-who-kinframe > :is(svg, img){ width:100%; height:100%; }
+  :root[data-theme='machina'] .wz-who-kin small{ font-size:14px; }
+  .wz-who-kin-initial{ font-size:36px; }
+  .wz-who-joint{ width:24px; margin-bottom:40px; }
+  :root[data-theme='machina'] .wz-who .wz-said-line{ font-size:17px; }
+  :root[data-theme='machina'] .wz-who-year{ grid-template-columns:20px 112px minmax(0,1fr) auto; min-height:36px; font-size:17px; }
+}
 /* 1366 and its like */
 @media (max-width:1599px){
   .wz-who-gap{ height:2px; }
