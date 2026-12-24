@@ -1,0 +1,89 @@
+// A FIGURE DRAWN WHERE ITS LINES STAND (INK, Dec 23; Fable's figures-build-brief-dec23.md, tip 1: "drawn where its lines stand, one closed block"). PURE: lines in, a row's markup out. The page is rows, one per line (store/lineRows.ts), and a row is
+// never shorter than one line of the page; so a figure is drawn IN ITS OWN FOOTPRINT. A picture's line is one row, as tall as the picture. A table's or a chart's lines stay as many rows as it has lines, each one line tall; the FIRST row carries the drawing, set
+// over all of them, one line to a line of the block (the caption in the opening fence's line, the header in the header's, the divider in the rule's, a row in each row's, the closing fence's line the foot), so nothing below it moves when the figure is drawn.
+// EVERY CHARACTER STAYS (the 1:1 law the caret restore stands on): a row's own line is set down in `.md-mark-hidden` (font-size:0, as every hidden mark), inside a non-editable span, so innerText, copy, Find and the saved words are the lines as they were. The drawing is
+// spans with NO TEXT: the words are CSS content from data attributes (as the page seam's are, store/seams.ts), so they are in no saved text, copy, search, spelling or count.
+import { readFigures, type Figure } from './figures';
+
+/** A figure's block is never longer than this many lines (a longer run of lines is plain lines). */
+const BLOCK_MAX = 400;
+
+export interface FigLine {
+  /** the figure the line belongs to, read from its own block alone */
+  fig: Figure;
+  /** which line of the block this is (0: the head, which carries the drawing), and how many lines the block has */
+  k: number;
+  n: number;
+  /** the index of the block's first line in the page's lines */
+  from: number;
+}
+
+/** The figure line `i` belongs to, or null: a picture's one line, or a line of a table's or chart's closed block. Read with the engine (store/figures.ts), so a block it does not take is plain lines here too. */
+export function figureLineAt(lines: readonly string[], i: number): FigLine | null {
+  const line = lines[i];
+  if (line === undefined) return null;
+  if (line.startsWith('![')) {
+    const f = readFigures(line);
+    return f.length === 1 && f[0].kind === 'picture' && f[0].start === 0 && f[0].end === line.length ? { fig: f[0], k: 0, n: 1, from: i } : null;
+  }
+  let open = -1;
+  for (let j = i, s = 0; j >= 0 && s < BLOCK_MAX; j -= 1, s += 1) {
+    const l = lines[j];
+    if (l.startsWith('```figure:')) { open = j; break; }
+    if (l === '' || (l === '```' && j !== i)) break;
+  }
+  if (open < 0) return null;
+  let close = open + 1;
+  while (close < lines.length && close - open < BLOCK_MAX && lines[close] !== '```') close += 1;
+  if (close >= lines.length || lines[close] !== '```' || close < i) return null;
+  const f = readFigures(lines.slice(open, close + 1).join('\n'));
+  return f.length === 1 && f[0].kind !== 'picture' && f[0].start === 0 ? { fig: f[0], k: i - open, n: close - open + 1, from: open } : null;
+}
+
+/** The first and last line of the block (or the picture's own line) that line `i` is in, or null: where a change at `i` must be redrawn from and to. */
+export function figureBoundsAt(lines: readonly string[], i: number): [number, number] | null {
+  const fl = figureLineAt(lines, i);
+  return fl ? [fl.from, fl.from + fl.n - 1] : null;
+}
+
+const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const FIT_PERCENT: Record<string, number> = { full: 100, 'two-thirds': 66.667, half: 50 };
+const fitOf = (f: Figure): number => FIT_PERCENT[f.attrs.find(([k]) => k === 'fit')?.[1] ?? 'full'] ?? 100;
+const hidden = (raw: string): string => `<span class="md-mark md-mark-hidden">${esc(raw)}</span>`;
+const td = (t: string): string => `<span class="md-fig-td" data-t="${esc(t)}"></span>`;
+
+/** The line of drawing for each line of a table's block (the caption's, the saved facts', the header's, the divider's, a row's, the foot's). */
+function tableLines(f: Figure, n: number): string {
+  const head = f.header ?? [];
+  const rows = (f.rows ?? []) as string[][];
+  const out: string[] = [`<span class="md-fig-ln md-fig-cap" data-t="${esc(f.caption)}"></span>`];
+  if (n === rows.length + 5) out.push('<span class="md-fig-ln md-fig-facts"></span>');
+  out.push(`<span class="md-fig-ln md-fig-tr md-fig-th" style="--c:${head.length}">${head.map(td).join('')}</span>`);
+  out.push('<span class="md-fig-ln md-fig-rule"></span>');
+  for (const r of rows) out.push(`<span class="md-fig-ln md-fig-tr" style="--c:${head.length}">${r.map(td).join('')}</span>`);
+  out.push('<span class="md-fig-ln md-fig-foot"></span>');
+  return out.join('');
+}
+
+/** A chart's lines, drawn as bars one to a line until the chart drawer stands (FIX's tip 0): the label, a bar by its share of the largest, the number as she typed it. */
+function chartLines(f: Figure, n: number): string {
+  const rows = (f.rows ?? []) as { label: string; value: number; text: string }[];
+  const top = rows.reduce((m, r) => Math.max(m, r.value), 0) || 1;
+  const out: string[] = [`<span class="md-fig-ln md-fig-cap" data-t="${esc(f.caption)}"></span>`];
+  if (n === rows.length + 3) out.push('<span class="md-fig-ln md-fig-facts"></span>');
+  for (const r of rows) out.push(`<span class="md-fig-ln md-fig-bar" style="--v:${Math.max(0, Math.min(1, r.value / top)).toFixed(4)}" data-t="${esc(r.label)}" data-v="${esc(r.text)}"><span class="md-fig-fill"></span></span>`);
+  out.push('<span class="md-fig-ln md-fig-foot"></span>');
+  return out.join('');
+}
+
+/** The markup of one row of a figure: `raw` is the line itself. A picture is its one row; a block's first row carries the drawing over its whole footprint and every other row is its line, set down and out of sight. */
+export function figureRowHtml(fl: FigLine, raw: string): string {
+  const f = fl.fig;
+  if (f.kind === 'picture') {
+    const ratio = `${f.w ?? 4}/${f.h ?? 3}`;
+    return `<span class="md-fig md-fig-picture" contenteditable="false" data-fig="picture" data-file="${esc(f.id ?? '')}" style="--fa:${ratio};--fw:${fitOf(f)}%;background-image:var(--figf-${esc(f.id ?? '')},none)">${hidden(raw)}</span>`;
+  }
+  if (fl.k > 0) return `<span class="md-fig md-fig-body" contenteditable="false" data-fig="body">${hidden(raw)}</span>`;
+  const art = f.kind === 'table' ? tableLines(f, fl.n) : chartLines(f, fl.n);
+  return `<span class="md-fig md-fig-head md-fig-${f.kind}" contenteditable="false" data-fig="${f.kind}" data-lines="${fl.n}" style="--n:${fl.n};--fw:${fitOf(f)}%"><span class="md-fig-art" aria-hidden="true">${art}</span>${hidden(raw)}</span>`;
+}

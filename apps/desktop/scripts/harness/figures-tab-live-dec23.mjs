@@ -12,7 +12,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 8;
+const WANT = 7;
 
 // the engine's own strings (store/figures.ts makePicture, makeTable, makeChart)
 const PIC = '![A harbour at dawn](file:ab12cd34ef){w=640 h=480}';

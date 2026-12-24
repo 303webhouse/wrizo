@@ -14,3 +14,24 @@
 .wz-fig-label{ font-weight:600; }
 .wz-fig-caption{ color:var(--text-mid); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .wz-fig-page{ flex:none; color:var(--text-low); font-variant-numeric:tabular-nums; }
+
+/* THE FIGURE ON THE PAGE (Figures tip 1c; store/figureDraw.ts). Drawn in its own footprint: a picture is one row as tall as the picture; a table or a chart keeps its lines as rows, one line tall each, and its first row sets the drawing over all of them, a line of drawing to a line
+   of the block. Every span of the drawing has NO TEXT: its words are CSS content from data attributes, so they are in no saved text, copy, Find, spelling or count; its own line is in each row, set down at font-size 0, so the characters are all there (the 1:1 law).
+   The ink is the page's own (currentColor), so it follows every theme and both page tones. */
+.forward-only-editor .md-fig{ cursor:default; }
+.forward-only-editor .md-fig-picture{ display:block; box-sizing:border-box; width:var(--fw, 100%); max-width:100%; aspect-ratio:var(--fa, 4 / 3); margin:0 auto; background-color:color-mix(in srgb, currentColor 6%, transparent); background-repeat:no-repeat; background-position:center; background-size:contain; font-size:0; line-height:0; }
+.forward-only-editor .md-fig-head{ display:block; position:relative; height:1lh; }
+.forward-only-editor .md-fig-art{ position:absolute; left:0; top:0; z-index:1; width:var(--fw, 100%); max-width:100%; }
+.forward-only-editor .md-fig-ln{ display:block; box-sizing:border-box; height:1lh; overflow:hidden; white-space:nowrap; }
+.forward-only-editor .md-fig-cap::before{ content:attr(data-t); font-weight:600; }
+.forward-only-editor .md-fig-tr{ display:grid; grid-template-columns:repeat(var(--c, 1), minmax(0, 1fr)); gap:0 .75em; border-bottom:1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.forward-only-editor .md-fig-th{ font-weight:600; }
+.forward-only-editor .md-fig-td{ display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.forward-only-editor .md-fig-td::before{ content:attr(data-t); }
+.forward-only-editor .md-fig-rule, .forward-only-editor .md-fig-foot{ position:relative; }
+.forward-only-editor .md-fig-rule::after{ content:''; position:absolute; left:0; right:0; top:50%; border-top:2px solid color-mix(in srgb, currentColor 55%, transparent); }
+.forward-only-editor .md-fig-foot::after{ content:''; position:absolute; left:0; right:0; top:0; border-top:1px solid color-mix(in srgb, currentColor 30%, transparent); }
+.forward-only-editor .md-fig-bar{ display:grid; grid-template-columns:30% minmax(0, 1fr) 4em; align-items:center; gap:0 .6em; }
+.forward-only-editor .md-fig-bar::before{ content:attr(data-t); overflow:hidden; text-overflow:ellipsis; }
+.forward-only-editor .md-fig-bar::after{ content:attr(data-v); text-align:right; }
+.forward-only-editor .md-fig-fill{ display:block; height:.7em; width:calc(var(--v, 0) * 100%); background:color-mix(in srgb, currentColor 55%, transparent); }

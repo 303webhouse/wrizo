@@ -4,6 +4,8 @@ import { listNumbers, readLead } from './markRuns';
 import { outlineNumbers, outlineRows } from './outlineText';
 import { joinCuts, moveSeams, placeSeams, SEAM } from './seams';
 import { paintRow, type Piece } from './markDraw';
+import { figureBoundsAt, figureLineAt, figureRowHtml } from './figureDraw';
+import { applyFigureFiles } from './figureFiles';
 
 export interface Rows {
   el: HTMLElement;
@@ -84,6 +86,9 @@ const PAINT = new WeakMap<HTMLElement, RowPaint>();
 /** The marks painter of an editor (null: none). Set BEFORE mountRows, which draws the first rows with it. */
 export function setRowPaint(el: HTMLElement, fn: RowPaint | null): void { if (fn) PAINT.set(el, fn); else PAINT.delete(el); }
 const lineHtml = (lines: string[], i: number, local: number | null, R?: Rows) => {
+  // A FIGURE'S LINE is drawn where it stands (store/figureDraw.ts): no caret reveal, no marks, no guard; its own line is in the row, out of sight, so the words are as they were
+  const fl = lines[i] ? figureLineAt(lines, i) : null;
+  if (fl) return figureRowHtml(fl, lines[i]);
   let body = rowHtml(lines, i, local);
   const paint = R ? PAINT.get(R.el) : undefined;
   if (paint) { const pcs = paint(R!.starts[i], (lines[i] ?? '').length); if (pcs.length) body = paintRow(body, pcs); }
@@ -125,6 +130,7 @@ export function mountRows(el: HTMLElement, text: string, caret: number | null): 
   applyListNumbers(R);
   placeSeams(el, R.rows, R.starts);
   verifyRows(R);
+  applyFigureFiles(R.el, R.text);   // the pictures the page names (store/figureFiles.ts)
   return R;
 }
 
@@ -221,6 +227,18 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
     b--;
   }
   const unchanged = text === old;
+  let touched = '';   // the words written this time, for the pictures they name (store/figureFiles.ts)
+  // A FIGURE'S ROWS ARE REDRAWN AS ONE (store/figureDraw.ts): the first row of a block draws all of it, so a change to any of its lines takes the whole block, in the old lines and in the new
+  if (!unchanged && (old.includes('```figure:') || text.includes('```figure:'))) {
+    const fresh = text.split('\n');
+    const dL = fresh.length - oldL;
+    const bNew = Math.min(fresh.length - 1, Math.max(a, b + dL));
+    const lo = Math.min(figureBoundsAt(R.lines, a)?.[0] ?? a, figureBoundsAt(fresh, a)?.[0] ?? a);
+    const hiOld = Math.max(figureBoundsAt(R.lines, b)?.[1] ?? b, (figureBoundsAt(fresh, bNew)?.[1] ?? bNew) - dL);
+    if (lo < a || hiOld > b) {
+      a = lo; b = Math.min(oldL - 1, hiOld);
+    }
+  }
   // A KEPT row (a native edit inside one row, its structure intact - lineRows.readNativeEdit): compare its live markup with what it
   // should be, and rewrite it only if they differ. A typed letter in a plain stretch is already exactly right in the DOM, so the page is
   // neither parsed nor re-laid out by us, and the caret the browser placed is left where it is - no caret write, so no forced layout
@@ -242,7 +260,8 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
     const midStart = R.starts[a];
     const midEnd = b + 1 < oldL ? R.starts[b + 1] + delta - 1 : text.length;
     R.text = text;
-    const mid = text.slice(midStart, midEnd).split('\n');
+    touched = text.slice(midStart, midEnd);
+    const mid = touched.split('\n');
     if (R.revealLine > b) R.revealLine += mid.length - (b - a + 1);
     else if (R.revealLine >= a) R.revealLine = -1;
     moveSeams(el, midStart, old.slice(midStart, b + 1 < oldL ? midEnd - delta : old.length), text.slice(midStart, midEnd));
@@ -258,6 +277,7 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
     const row = R.rows[i];
     if (row) writeRow(row, lineHtml(R.lines, i, i === at ? localCaret(R, i, revealAt) : null, R));
   }
+  applyFigureFiles(el, touched);   // the pictures the words just written name (store/figureFiles.ts)
   R.revealLine = at;
   applyOutlineLens(R);
   applyListNumbers(R);

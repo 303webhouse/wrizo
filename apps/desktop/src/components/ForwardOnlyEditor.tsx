@@ -27,6 +27,10 @@ import { attachHiddenMarkEditing } from '../store/hiddenMarksEditing';
 import { detachRows, editorPlainText, mountRows, noteNativeEdit, readNativeEdit, refreshLens, revealRowsAtCaret, rowsFor, setRowPaint, writeRows } from '../store/lineRows';
 import { attachMarkControl } from './markControl';
 import { markLoad, markPieces } from '../store/markState';
+import { setFigureFileResolver } from '../store/figureFiles';
+import { fileUrl } from '../store/files';
+
+setFigureFileResolver(fileUrl);   // a picture's row draws from the file store (store/figureFiles.ts)
 
 // CW2 — the reusable forward-only writing surface. Keyboard-only input on the
 // DM1 Run model: typing appends, backspace walks a short runway and then locks;

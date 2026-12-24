@@ -202,7 +202,8 @@ async function checks(src) {
     walk(SRC);
     // PARKED 2026-12-23 (INK, Figures tip 1b: the first screen stands, the Figures tab's list, through store/figureRows.ts). The line as it stood, verbatim; live successor below:
     //> ok('U2: NOTHING READS IT BUT THE DOOR (store/forEgress.ts): no screen, no export, no count, until the screens exist', J(readers) === J(['store\\forEgress.ts']) || J(readers) === J(['store/forEgress.ts']), readers);
-    ok('U2: NOTHING READS IT BUT TWO DOORS (store/forEgress.ts, and store/figureRows.ts for the Figures tab): no export, no count, no Find, no Page name; the first screen stands (tip 1b)', [['store\\figureRows.ts', 'store\\forEgress.ts'], ['store/figureRows.ts', 'store/forEgress.ts']].some((w) => J(readers) === J(w)), readers);
+    // (tip 1c: the page's two doors stand beside the tab's: the successor above, widened)
+    ok('U2: NOTHING READS IT BUT ITS DOORS (store/forEgress.ts; the Figures tab through store/figureRows.ts; the page through store/figureDraw.ts and store/figureFiles.ts): no export, no count, no Find, no Page name', [['figureDraw', 'figureFiles', 'figureRows', 'forEgress']].some((w) => J(readers.map((r) => r.split(/[\\/]/).pop().replace('.ts', '')).sort()) === J(w)), readers);
   });
   return out;
 }
