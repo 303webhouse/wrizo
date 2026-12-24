@@ -128,8 +128,12 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- the Plan tab
   await openPlanList(app, 'ot-loose');
   const listed = await app.evalJs("[...document.querySelectorAll('[data-plan-preset-list] [data-plan-preset]')].map((b) => [b.getAttribute('data-plan-preset'), b.textContent.trim()])");
-  const structures = listed.filter(([id]) => id !== 'mystery').map(([, name]) => name);
-  const sets = listed.filter(([id]) => id === 'mystery').map(([, name]) => name);
+  // PARKED (PRESETS-B, Dec 24: six more genre sets beside Mystery; Fable, 1:31 pm). The former lines, verbatim:
+  //>const structures = listed.filter(([id]) => id !== 'mystery').map(([, name]) => name);
+  //>const sets = listed.filter(([id]) => id === 'mystery').map(([, name]) => name);
+  const GENRE = ['mystery', 'romance', 'fantasy', 'scifi', 'thriller', 'horror', 'historical'];
+  const structures = listed.filter(([id]) => !GENRE.includes(id)).map(([, name]) => name);
+  const sets = listed.filter(([id]) => GENRE.includes(id)).map(([, name]) => name);
   await press(app, '[data-plan-my-presets]');
   const l1 = await look(app);
   ok('L1: the Plan tab\'s "My Presets" opens the one picker - Structures and Genre Sets down the left, My Presets under them and marked, her card in it',

@@ -177,7 +177,7 @@ await withHarness(async (app) => {
   ok('SIX Romance from "From a Preset": eight rows, each with its gray question, and its tag', r1.rows.length === 8 && r1.rows[0] === 'Who They Are Apart' && r1.rows[7] === 'The Choosing' && r1.hints.length === 8 && r1.tag === 'Romance', J({ rows: r1.rows, hints: r1.hints.length, tag: r1.tag }));
 
   ok('ALL every press was a real pointer on a control that is seen and reached', unreached.length === 0, J(unreached));
-});
+}, process.env.WR_DIST ? { dist: (await import('node:path')).resolve(process.env.WR_DIST) } : undefined);   // WR_DIST: another built app, for seeing a new check red on the one before
 
 const passed = checks.filter((c) => c.pass).length;
 console.log(passed === checks.length ? `\nGENRE-SET-LIVE VERIFY: PASS (${checks.length} checks)` : `\nGENRE-SET-LIVE VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
