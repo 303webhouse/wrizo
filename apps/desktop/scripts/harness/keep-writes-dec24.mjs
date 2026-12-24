@@ -26,14 +26,15 @@ async function load(src) {
   } catch (e) { return { error: String(e.message).split('\n')[0].slice(0, 200) }; }
 }
 const mut = (from, to) => { if (!KEPT.includes(from)) throw new Error('mutant anchor missing: ' + from.slice(0, 70)); return KEPT.split(from).join(to); };
-const PERSON = { face: 'plain', hair: 'short', beard: 'none', hat: 'cap', build: 'broad', clothes: 'coat', item: 'none', flip: true, colours: { main: '#334455', skin: '#8A5A3A' } };
+const PERSON = { face: 'plain', hair: 'short', beard: 'none', hat: 'cap', build: 'broad', clothes: 'coat', item: 'none', flip: true };
+const COLOURS = { set: 'Forest Road', skin: '#8A5A3A', hair: '#222222' };
 const NOW = '2026-12-24T07:00:00.000Z', LATER = '2026-12-24T07:05:00.000Z', say = (id) => id;
 
 async function checks(src) {
   const M = await load(src);
   const out = []; const ok = (name, pass, detail) => out.push([name, !!pass, detail]);
   if (M.error) { ok('W0 the module loads', false, M.error); return out; }
-  const kept = M.keptValue(PERSON), kept2 = M.keptValue({ ...PERSON, face: 'scarred', flip: false });
+  const kept = M.keptValue(PERSON, COLOURS), kept2 = M.keptValue({ ...PERSON, face: 'scarred', flip: false });
   const base = M.withPeopleKinds([], say, NOW);
   const pic = { id: 'pic1', kind: 'text', x: 0.5, y: 0.5, w: 0.2, h: 0.2, z: 1, text: 'Her picture', file: 'ab12cd34ef', updatedAt: NOW };
   const card = (fields) => ({ id: 'ilse', kind: 'text', x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 2, text: 'Ilse', cardKind: 'person', ...(fields ? { fields } : {}), updatedAt: NOW });

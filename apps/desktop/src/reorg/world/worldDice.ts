@@ -9,7 +9,6 @@ import { lowestEdge } from '../../store/cardShape';
 import { NEW_CARD_H } from '../../components/board/geometry';
 import { freeSpot } from '../../studio/dice/freeSpot';
 import type { DiceCard, DiceHost, DiceKeep } from '../../studio/dice/host';
-import { keptValue } from '../../store/keptPerson';
 import { keepsHere, keptNewIntact, PORTRAIT, withKeptHere, withKeptHereUndone, withKeptNew } from '../../store/keptNew';
 import { boardBoxes, makeBoard, personDraft, writeBoard } from './worldData';
 import type { Box } from '../../types';
@@ -68,8 +67,7 @@ export function worldDiceHost({ drawerId, mapBoard, peopleBoard, open, t, wrote,
   const here = !!open && keepsHere(boardBoxes(open.board), open.box, t);
   const keep: DiceKeep = {
     here,
-    press: (person) => {
-      const value = keptValue(person);
+    press: (value) => {
       if (here && open) {
         const { board } = open, into = open.box.id, was = open.box.fields?.[PORTRAIT];
         writeBoard(board, (w) => withKeptHere(w, into, value));

@@ -11,6 +11,7 @@ import { blackOf } from './colours';
 import { say } from './draw';
 import { tryOn } from './tried';
 import type { DiceKeep } from '../dice/host';
+import { keepValue } from './kept';
 import { EDGE, HIGH, hit, KIND_WORD, PARTS, sheetInner, sheetOf, thumbSvg, WORLD_WORD } from './view';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
@@ -173,7 +174,7 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false,
           <button type="button" data-ppl-undo="" onMouseDown={holdFocus} onClick={() => { kept.undo(); setKept(null); }}>{t('diceUndo')}</button>
         </span>
       ) : (
-        <button type="button" className="wz-ppl-keep" data-ppl-keep="" disabled={!me} onMouseDown={holdFocus} onClick={() => { if (me) setKept({ key: JSON.stringify(me), undo: keep.press(me) }); }}>{keep.here ? t('diceSilKeep') : t('diceSilKeepNew')}</button>
+        <button type="button" className="wz-ppl-keep" data-ppl-keep="" disabled={!me} onMouseDown={holdFocus} onClick={() => { if (me) setKept({ key: JSON.stringify(me), undo: keep.press(keepValue(me)) }); }}>{keep.here ? t('diceSilKeep') : t('diceSilKeepNew')}</button>
       ))}
       <button type="button" className="wz-dice-go" data-ppl-roll="" disabled={quiet(s)} onMouseDown={holdFocus} onClick={() => act({ t: 'roll' })}><span>{t('diceAgain')}</span></button>
     </div>
