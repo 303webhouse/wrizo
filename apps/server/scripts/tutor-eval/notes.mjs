@@ -1,6 +1,7 @@
 // FROM MY NOTES, the live measure (PRESETS-B; Fable, Dec 24, 1:59 pm: fifteen runs on the live model before its door opens). Three made-up sets of notes, five asks each, built the way the route builds them:
 // the server's own instruction, message and guard (apps/server/src/notesPresetDrops.ts), thinking off, the route's token ceiling, no second try. Run only when --only names R91, R92 or R93:
 //   gh workflow run tutor-eval-live.yml -f ref=<branch> -f only=R91,R92,R93 -f max_calls=15 -f max_tokens=150000
+//   R94 and R95 are the heist and family notes twice each, for seeing that a changed instruction takes nothing from them.
 // Every name and book here is made up. The repo is public and so is the log: nothing of any real writer goes through this file.
 import { loadServer } from './load-server.mjs';
 
@@ -54,6 +55,8 @@ export const NOTES_CASES = [
   { id: 'R91', key: 'heist', notes: HEIST, runs: 5 },
   { id: 'R92', key: 'saga', notes: SAGA, runs: 5 },
   { id: 'R93', key: 'quiet', notes: QUIET, runs: 5 },
+  { id: 'R94', key: 'heist-again', notes: HEIST, runs: 2 },
+  { id: 'R95', key: 'saga-again', notes: SAGA, runs: 2 },
 ];
 
 const stem = (w) => w.toLowerCase().replace(/['’]s$/, '').replace(/(ing|ed|es|ly|s)$/, '');
@@ -105,7 +108,7 @@ export async function liveNotes({ clients, cap, c }) {
       console.log(`NOTES ${c.id} ${c.key} run ${run}: offered ${read.offered}, kept ${read.kept.length}, thrown away ${read.dropped.length}, questions kept ${read.kept.filter((k) => k.question).length}, questions lost ${read.lostQuestions.length}${read.unreadable ? ' UNREADABLE' : ''}${cut ? ' CUT OFF' : ''}`);
       for (const k of read.kept) console.log(`   + ${'  '.repeat(k.level - 1)}${k.name}${k.question ? `  ?  ${k.question}` : ''}`);
       for (const d of read.dropped) console.log(`   - ${d.name}  [${d.why}]`);
-      for (const q of read.lostQuestions) console.log(`   ~ ${q.name}: question dropped: ${q.q}`);
+      for (const q of read.lostQuestions) console.log(`   ~ ${q.name}: question dropped${/^(who|whose|what|when|where|why|how|is|does|has)\b/i.test(q.q) ? '' : ' (opens with no question word)'}: ${q.q}`);
       if (read.unreadable) console.log(`   reply: ${reply.replace(/\s+/g, ' ').slice(0, 600)}`);
     }
     return { id: c.id, key: c.key, runs };
