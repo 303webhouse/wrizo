@@ -12,24 +12,23 @@ export function freeStretches(a: { x: number; y: number }, b: { x: number; y: nu
   const dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx * dx + dy * dy);
   if (len < CRUMB) return [];
   const ux = dx / len, uy = dy / len, shut: [number, number][] = [];
-  for (const d of dots) {
-    const px = d.x - a.x, py = d.y - a.y, along = px * ux + py * uy, off = px * uy - py * ux, R = d.R + AIR;
-    if (Math.abs(off) < R) { const h = Math.sqrt(R * R - off * off); shut.push([along - h, along + h]); }
+  for (let i = 0; i < dots.length; i += 1) {
+    const d = dots[i], px = d.x - a.x, py = d.y - a.y, off = px * uy - py * ux, R = d.R + AIR;
+    if (off < R && off > -R) { const along = px * ux + py * uy, h = Math.sqrt(R * R - off * off); if (along + h > 0 && along - h < len) shut.push([along - h, along + h]); }
   }
-  for (const n of names) {
-    let from = -Infinity, to = Infinity;
-    for (const [p, u, lo, hi] of [[a.x, ux, n.l - AIR, n.r + AIR], [a.y, uy, n.t - 2, n.b + 2]] as const) {
-      if (Math.abs(u) < 1e-9) { if (p < lo || p > hi) to = -Infinity; continue; }
-      const m = (lo - p) / u, q = (hi - p) / u;
-      from = Math.max(from, Math.min(m, q)); to = Math.min(to, Math.max(m, q));
-    }
-    if (from < to) shut.push([from, to]);
+  // a name's box is crossed between the later of the two ways in and the earlier of the two ways out; plain numbers, for a drag asks this some forty thousand times a frame
+  const flat = Math.abs(uy) < 1e-9, steep = Math.abs(ux) < 1e-9, vx = 1 / ux, vy = 1 / uy;
+  for (let i = 0; i < names.length; i += 1) {
+    const n = names[i], l = n.l - AIR - a.x, r = n.r + AIR - a.x, t = n.t - 2 - a.y, b2 = n.b + 2 - a.y;
+    if ((steep && (l > 0 || r < 0)) || (flat && (t > 0 || b2 < 0))) continue;
+    const x1 = steep ? -Infinity : ux > 0 ? l * vx : r * vx, x2 = steep ? Infinity : ux > 0 ? r * vx : l * vx, y1 = flat ? -Infinity : uy > 0 ? t * vy : b2 * vy, y2 = flat ? Infinity : uy > 0 ? b2 * vy : t * vy;
+    const from = x1 > y1 ? x1 : y1, to = x2 < y2 ? x2 : y2;
+    if (from < to && to > 0 && from < len) shut.push([from, to]);
   }
   shut.sort((m, q) => m[0] - q[0]);
   const out: [number, number][] = [];
   let at = 0;
   for (const [s, e] of shut) {
-    if (e <= 0 || s >= len) continue;
     if (s - at > CRUMB) out.push([at, s]);
     at = Math.max(at, e);
   }
