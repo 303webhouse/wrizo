@@ -4,6 +4,8 @@
 //   P  PLAIN   a lookalike that the engine does not take is plain lines (unclosed fence, a picture with no size or from the web, a blank line inside a block, a fence of code)
 //   B  BOUNDS  a change to any line of a block redraws the whole block: the first and last line of it, from any of its lines
 //   S  SPEED   a page of 5000 plain lines asks "is this a figure" for every line in well under a second
+//   K  KEYS    Backspace right below a figure, Delete right above it, or either with its lines selected, takes the figure whole with one line break; any other place is the browser's own edit
+//   C  CLOSED  a caret never stands on a figure's lines (it goes to the line after moving on, the line before moving back, past figures that touch); the ends of a selection go out to a figure's edge, so a selection takes it whole or not at all
 // Run: node scripts/harness/figures-draw-dec23.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -73,23 +75,54 @@ async function checks(src) {
   for (let i = 0; i < big.length; i += 1) if (F.figureLineAt(big, i)) hit += 1;
   const ms = Date.now() - t0;
   ok('S1 5000 plain lines: none is a figure, and the question costs well under a second', hit === 0 && ms < 800, { hit, ms });
+  // K and C: the closed block
+  const P = '![A harbour at dawn](file:ab12cd34ef){w=640 h=480}';
+  const T = F.makeTable(['Port', 'Tonnes'], [['Salt', '12']], 'Cargo');
+  const doc = ['One.', P, 'Two.', ...T.split('\n'), 'Three.'].join('\n');
+  const at2 = (s) => doc.indexOf(s);
+  const twoStart = at2('Two.'), oneEnd = at2('One.') + 4, threeStart = at2('Three.'), tabStart = at2('```figure:table'), tabEnd = at2('Three.') - 1;
+  const k1 = F.figureKeyRemoval(doc, twoStart, twoStart, 'Backspace');
+  ok('K1 Backspace at the start of the line below a picture takes the picture and one line break, the caret at the end of the line above', !!k1 && k1.text === ['One.', 'Two.', ...T.split('\n'), 'Three.'].join('\n') && k1.caret === oneEnd, k1);
+  const k2 = F.figureKeyRemoval(doc, oneEnd, oneEnd, 'Delete');
+  ok('K2 Delete at the end of the line above a picture takes it the same way', !!k2 && k2.text === k1?.text && k2.caret === oneEnd, k2);
+  const k3 = F.figureKeyRemoval(doc, tabStart, tabEnd, 'Backspace'), k3b = F.figureKeyRemoval(doc, tabEnd, tabStart, 'Delete');
+  ok('K3 either key with a table\'s lines exactly selected takes the table whole, whichever way the selection was made', !!k3 && k3.text === ['One.', P, 'Two.', 'Three.'].join('\n') && k3.caret === tabStart - 1 && J(k3b) === J(k3), k3);
+  const k4 = F.figureKeyRemoval(doc, threeStart, threeStart, 'Backspace');
+  ok('K4 Backspace below the table takes the table', !!k4 && k4.text === ['One.', P, 'Two.', 'Three.'].join('\n'), k4);
+  ok('K5 any other place is the browser\'s own: the middle of a line, the start of a line below plain words, a selection that is more than the figure, and a page with no figure', F.figureKeyRemoval(doc, twoStart + 2, twoStart + 2, 'Backspace') === null && F.figureKeyRemoval(doc, at2('Two.'), at2('Two.'), 'Delete') === null && F.figureKeyRemoval(doc, tabStart, tabEnd + 3, 'Backspace') === null && F.figureKeyRemoval('Just words.\nMore.', 12, 12, 'Backspace') === null && F.figureKeyRemoval(doc, 4, 4, 'Backspace') === null);
+  const first = F.figureKeyRemoval([P, 'After.'].join('\n'), P.length + 1, P.length + 1, 'Backspace'), last = F.figureKeyRemoval(['Before.', P].join('\n'), 7, 7, 'Delete');
+  ok('K6 a figure on the first line or the last leaves no stray line break', !!first && first.text === 'After.' && first.caret === 0 && !!last && last.text === 'Before.' && last.caret === 7, { first, last });
+  const c1 = F.figureSnap(doc, tabStart + 3, tabStart + 3, tabStart - 5), c2 = F.figureSnap(doc, tabStart + 3, tabStart + 3, tabEnd + 9), c3 = F.figureSnap(doc, tabStart, tabStart, null);
+  ok('C1 a caret on a figure\'s lines goes to the line after when it was moving on, the end of the line before when it was moving back (and after when it is not known)', !!c1 && c1.focus === threeStart && !!c2 && c2.focus === tabStart - 1 && !!c3 && c3.focus === threeStart, { c1, c2, c3 });
+  ok('C2 a caret on plain words, or at the very edge of a figure on the line beside it, does not move', F.figureSnap(doc, 2, 2, 0) === null && F.figureSnap(doc, oneEnd, oneEnd, 0) === null && F.figureSnap(doc, twoStart, twoStart, 0) === null && F.figureSnap('Just words.', 3, 3, 0) === null);
+  const s1 = F.figureSnap(doc, twoStart + 2, tabStart + 5, null), s2 = F.figureSnap(doc, tabStart + 5, twoStart + 2, null), s3 = F.figureSnap(doc, oneEnd - 2, at2('![') + 6, null);
+  ok('C3 the ends of a selection go out to a figure\'s edge: the last end to its end, the first end to its start, whichever way she dragged', !!s1 && s1.anchor === twoStart + 2 && s1.focus === tabEnd && !!s2 && s2.focus === twoStart + 2 && s2.anchor === tabEnd && !!s3 && s3.anchor === oneEnd - 2 && s3.focus === at2('![') + P.length, { s1, s2, s3 });
+  const two = ['A.', P, P.replace('ab12cd34ef', 'zz99yy88xx'), 'B.'].join('\n');
+  const t2 = F.figureSnap(two, 4, 4, 0);
+  ok('C4 figures that touch are passed as one: a caret moving on from the first goes after the second', !!t2 && t2.focus === two.indexOf('B.'), t2);
+  ok('C5 a page that is only a figure has nowhere to go: nothing moves', F.figureSnap(P, 3, 3, 0) === null);
   return out;
 }
 const MUTANTS = [
   ['a table\'s drawing has one line too many', mut("out.push('<span class=\"md-fig-ln md-fig-foot\"></span>');\n  return out.join('');\n}\n\n/** A chart", "out.push('<span class=\"md-fig-ln md-fig-foot\"></span><span class=\"md-fig-ln\"></span>');\n  return out.join('');\n}\n\n/** A chart"), /^D3\b|^D5\b/],
-  ['the line is not set down in the row', mut("const hidden = (raw: string): string => `<span class=\"md-mark md-mark-hidden\">${esc(raw)}</span>`;", "const hidden = (_raw: string): string => '';"), /^L1\b/],
+  ['the line is not set down in the row', mut("const hidden = (raw: string): string => `<span class=\"md-fig-raw\">${esc(raw)}</span>`;", "const hidden = (_raw: string): string => '';"), /^L1\b/],
   ['her words are not escaped', mut("const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');", "const esc = (s: string): string => s;"), /^L1\b|^L2\b/],
   ['bars are scaled by the sum, not the largest', mut("r.value / top", "r.value / (top * 2)"), /^D6\b/],
   ['her chosen width is ignored', mut("const fitOf = (f: Figure): number => FIT_PERCENT[f.attrs.find(([k]) => k === 'fit')?.[1] ?? 'full'] ?? 100;", "const fitOf = (_f: Figure): number => 100;"), /^D2\b/],
   ['the block ends one line early', mut("return fl ? [fl.from, fl.from + fl.n - 1] : null;", "return fl ? [fl.from, fl.from + fl.n - 2] : null;"), /^B1\b/],
   ['a picture from the web is drawn', mut("f.length === 1 && f[0].kind === 'picture' && f[0].start === 0 && f[0].end === line.length ? { fig: f[0], k: 0, n: 1, from: i } : null;", "f.length === 1 ? { fig: f[0], k: 0, n: 1, from: i } : { fig: { kind: 'picture', id: 'x', w: 1, h: 1, attrs: [] }, k: 0, n: 1, from: i };"), /^P a picture from the web\b|^P a picture with no size\b/],
+  ['the figure is taken with no line break', mut("{ text: text.slice(0, s - 1) + text.slice(e), caret: s - 1 }", "{ text: text.slice(0, s) + text.slice(e), caret: s }"), /^K1\b|^K2\b|^K3\b|^K6\b/],
+  ['Delete takes a figure when the caret is not at the end of the line', mut("lo === starts[i] + lines[i].length) {", "lo >= starts[i]) {"), /^K5\b/],
+  ['a caret moving back goes forward', mut("const to = forward ? (after ?? before) : (before ?? after);", "const to = after ?? before;"), /^C1\b/],
+  ['the selection\'s ends are left where they are', mut("const nlo = a ? a[0] : lo, nhi = z ? z[1] : hi;", "const nlo = lo, nhi = hi;"), /^C3\b/],
+  ['a figure that touches another is stopped at', mut("for (let guard = 0; guard < 64; guard += 1) {", "for (let guard = 0; guard < 1; guard += 1) {"), /^C4\b/],
   ['the closing fence is not part of its block', mut("|| close < i) return null;", "|| close <= i) return null;"), /^B1\b/],
 ];
 const base = await checks(REAL);
 for (const [name, pass, detail] of base) { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : '  ' + J(detail ?? {}).slice(0, 700)}`); }
 for (const [what, src, re] of MUTANTS) {
-  const res = await checks(src);
-  const red = res.some(([name, pass]) => re.test(name) && !pass);
+  const res = await checks(src).catch((e) => [['CRASH ' + String(e.message).slice(0, 60), false]]);   // a mutant that breaks the code so far that it throws is red too
+  const red = res.some(([name, pass]) => (re.test(name) || name.startsWith('CRASH')) && !pass);
   total += 1; if (!red) failed += 1;
   console.log(`${red ? 'PASS' : 'FAIL'}  mutant lands and turns its check red: ${what}`);
 }

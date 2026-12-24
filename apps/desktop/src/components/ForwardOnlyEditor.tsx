@@ -24,10 +24,11 @@ import { escapeTyped } from '../store/hiddenMarks';
 import { copyPayload, pasteEdit, putOnClipboard, readEnvelope, WRIZO_MIME } from '../store/clipboardFormat';
 import { readEscapes } from '../store/markRuns';
 import { attachHiddenMarkEditing } from '../store/hiddenMarksEditing';
-import { detachRows, editorPlainText, mountRows, noteNativeEdit, readNativeEdit, refreshLens, revealRowsAtCaret, rowsFor, setRowPaint, writeRows } from '../store/lineRows';
+import { detachRows, editorPlainText, mountRows, noteNativeEdit, readNativeEdit, refreshLens, revealRowsAtCaret, rowsFor, rowsSelectionEnds, selectFigureOfRow, setRowPaint, snapFigures, writeRows } from '../store/lineRows';
 import { attachMarkControl } from './markControl';
 import { markLoad, markPieces } from '../store/markState';
 import { setFigureFileResolver } from '../store/figureFiles';
+import { figureKeyRemoval } from '../store/figureDraw';
 import { fileUrl } from '../store/files';
 
 setFigureFileResolver(fileUrl);   // a picture's row draws from the file store (store/figureFiles.ts)
@@ -608,11 +609,32 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       const onSelectionReveal = () => {
         if (composingDraft || applyingEmDash) return;
         marks.selectionChange();
+        if (rowsFor(el)) snapFigures(el);   // a figure is one closed block: the caret and the ends of a selection stay off its lines (store/figureDraw.ts)
         // the rows re-decorate only the row the caret left and the row it entered; today's whole-page reveal never runs over rows
         if (rowsFor(el)) revealRowsAtCaret(el);
         else revealAtCaret(el, getPlainOffset, setPlainOffset);
       };
+      // A FIGURE LEAVES AS ONE (Fable's brief, tip 1): Backspace right below it, Delete right above it, or either with it selected takes all its lines and one line break, as one step of Undo. A press on it takes it whole.
+      const onFigureKeyDraft = (e: KeyboardEvent) => {
+        if ((e.key !== 'Backspace' && e.key !== 'Delete') || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || composingDraft || applyingEmDash) return;
+        const ends = rowsSelectionEnds(el);
+        if (!ends) return;
+        const r = figureKeyRemoval(plainNow(), ends.anchor, ends.focus, e.key);
+        if (!r) return;
+        e.preventDefault();
+        undoStack.record({ text: r.text, caret: r.caret }, 'atomic');
+        onChangeRef.current(r.text);
+        mk?.afterInput();
+        onForwardRef.current?.();
+        redecorate(r.text, r.caret);
+      };
+      const onFigurePress = (e: MouseEvent) => {
+        const row = e.target instanceof Element ? e.target.closest('.md-fig')?.closest<HTMLElement>('.wz-row') : null;
+        if (row && selectFigureOfRow(el, row)) { e.preventDefault(); el.focus({ preventScroll: true }); }
+      };
       document.addEventListener('selectionchange', onSelectionReveal);
+      el.addEventListener('keydown', onFigureKeyDraft);
+      el.addEventListener('mousedown', onFigurePress);
       el.addEventListener('input', onInput);
       el.addEventListener('beforeinput', onBeforeInputDraft as EventListener);
       el.addEventListener('keydown', onKeyDownDraft);
@@ -628,6 +650,8 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       el.addEventListener('drop', blockPaste);
       return () => {
         document.removeEventListener('selectionchange', onSelectionReveal);
+        el.removeEventListener('keydown', onFigureKeyDraft);
+        el.removeEventListener('mousedown', onFigurePress);
         marks.detach();
         el.removeEventListener('input', onInput);
         el.removeEventListener('beforeinput', onBeforeInputDraft as EventListener);

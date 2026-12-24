@@ -3,6 +3,7 @@
 //   B  a chart's lines are drawn as bars by their share of the largest
 //   W  THE WORDS ARE THE WORDS: what the editor reads back is the seeded text, character for character, and nothing is written by looking
 //   K  typing in the words above a figure leaves every figure drawn, the same size, and the saved words are what she typed and the seeded text
+//   C  THE CLOSED BLOCK: a press on a figure takes it whole (a box round it); ArrowDown from the line above goes past it, never onto its lines; Backspace below it takes it with one line break, Ctrl Z brings it back whole, as one step; the same for a table pressed and Backspaced
 // Run:  node apps/desktop/scripts/harness/figures-page-live-dec23.mjs   (on the runner; a box turn on this machine)
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -11,7 +12,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1400)}]` : ''}`); };
-const WANT = 8;
+const WANT = 14;
 
 const PIC = '![A harbour at dawn](file:ab12cd34ef){w=640 h=480}';
 const TAB = '```figure:table Cargo by port\n| Port | Tonnes |\n| --- | --- |\n| Salt | 12 |\n| Tin | 7 |\n```';
@@ -20,6 +21,7 @@ const TEXT = `Opening words about the harbour.\n\n${PIC}\n\nBetween the figures 
 const ED = '.forward-only-editor';
 const ID = 'fp-page';
 
+const SPLIT = "(() => { const ed = document.querySelector('.forward-only-editor'); const s = getSelection(); if (!ed || !s.focusNode || !ed.contains(s.focusNode)) return null; const a = document.createRange(); a.selectNodeContents(ed); a.setEnd(s.focusNode, s.focusOffset); return a.toString().replace(/\\u200b/g, ''); })()";
 const GEO = `(() => { const ed = document.querySelector('${ED}'); const lh = parseFloat(getComputedStyle(ed).lineHeight) || 0; const e = ed.getBoundingClientRect();
   const r = (el) => { if (!el) return null; const q = el.getBoundingClientRect(); return { l: q.left, t: q.top, w: q.width, h: q.height, b: q.bottom }; };
   const pic = ed.querySelector('.md-fig-picture'), art = ed.querySelector('.md-fig-table .md-fig-art'), cart = ed.querySelector('.md-fig-chart .md-fig-art');
@@ -70,6 +72,40 @@ await withHarness(async (app) => {
   const after = await stored();
   ok('K typing above the figures leaves every figure drawn at the same size', g2.figs === g.figs && !!g2.pic && !!g2.art && Math.abs(g2.pic.h - g.pic.h) < 2 && Math.abs(g2.art.h - g.art.h) < 2, { was: [g.figs, g.pic?.h, g.art?.h], now: [g2.figs, g2.pic?.h, g2.art?.h] });
   ok('K the saved words are what she typed and the seeded words', after === `Seven words typed above the figures. ${TEXT}` && g2.text === after, { after: (after ?? '').slice(0, 80) });
+
+  // C: the closed block, on a fresh page
+  await open('machina', 1366, 768);
+  const press = async (sel) => {
+    const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + Math.min(r.height / 2, 40)); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`);
+    if (!p) return false;
+    await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(500);
+    return true;
+  };
+  const whole = () => ev(`[!!document.querySelector('.wz-row[data-fig-on] .md-fig-picture'), !!document.querySelector('.wz-row[data-fig-on] .md-fig-art'), getSelection().toString().includes('file:ab12cd34ef'), getSelection().toString().includes('figure:table')]`);
+  const hit1 = await press('.md-fig-picture');
+  const w1 = await whole();
+  ok('C1 a press on a picture takes it whole: a box round it, and its line is what is selected', hit1 && w1[0] && w1[2], { hit1, w1 });
+  await ev(`(() => { const ed = document.querySelector('${ED}'); ed.focus(); const row = [...ed.querySelectorAll('.wz-row')].find((r) => r.textContent.startsWith('Opening words')); const t = row.firstChild.firstChild || row.firstChild; const n = document.createTreeWalker(row, NodeFilter.SHOW_TEXT).nextNode(); getSelection().setBaseAndExtent(n, n.length, n, n.length); return null; })()`);
+  await sleep(300);
+  await app.key('ArrowDown'); await sleep(300);
+  await app.key('ArrowDown'); await sleep(500);
+  const at = await ev(SPLIT);
+  ok('C2 ArrowDown from the line above goes past the picture and never onto its lines: the caret is at the start of the line after it', typeof at === 'string' && at.endsWith(PIC + '\n') && !at.endsWith(PIC), { tail: (at ?? '').slice(-70) });
+  await app.key('Backspace'); await sleep(900);
+  const gone = await stored();
+  const noPic = await ev(`!document.querySelector('${ED} .md-fig-picture')`);
+  ok('C3 Backspace right below the picture takes it with one line break and nothing else', gone === TEXT.replace('\n' + PIC, '') && noPic, { same: gone === TEXT.replace('\n' + PIC, ''), noPic });
+  await app.keyCombo('z'); await sleep(900);
+  const back = await stored();
+  const drawn = await ev(`!!document.querySelector('${ED} .md-fig-picture')`);
+  ok('C4 Ctrl Z brings the picture back whole, in ONE step, drawn again', back === TEXT && drawn, { same: back === TEXT, drawn });
+  const hit2 = await press('.md-fig-table .md-fig-art');
+  const w2 = await whole();
+  await app.key('Backspace'); await sleep(900);
+  const gone2 = await stored();
+  await app.keyCombo('z'); await sleep(900);
+  const back2 = await stored();
+  ok('C5 a table pressed is taken whole (a box round it), Backspace takes all its lines, Ctrl Z brings them back as they were', hit2 && w2[1] && gone2 === TEXT.replace('\n' + TAB, '') && back2 === TEXT, { hit2, w2, gone: gone2 === TEXT.replace('\n' + TAB, ''), back: back2 === TEXT });
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);

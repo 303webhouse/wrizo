@@ -4,7 +4,7 @@ import { listNumbers, readLead } from './markRuns';
 import { outlineNumbers, outlineRows } from './outlineText';
 import { joinCuts, moveSeams, placeSeams, SEAM } from './seams';
 import { paintRow, type Piece } from './markDraw';
-import { figureBoundsAt, figureLineAt, figureRowHtml } from './figureDraw';
+import { figureBoundsAt, figureLineAt, figureRowHtml, figureSnap } from './figureDraw';
 import { applyFigureFiles } from './figureFiles';
 
 export interface Rows {
@@ -431,6 +431,59 @@ export function rowsPointFor(R: Rows, target: number): { node: Node; offset: num
   }
   if (cands.length) return cands[0];
   return { node: el, offset: Array.prototype.indexOf.call(el.childNodes, row) };   // the empty page: before its one empty row
+}
+
+// THE CLOSED BLOCK (store/figureDraw.ts figureSnap): a figure's lines are never a place to type. On every move of the selection a caret on them goes off them, and the ends of a selection go out to the figure's edge, so a selection takes a figure whole or not at all.
+// `lastFocus` is where the caret was last, which decides the side a caret leaves by. The figure a selection takes whole wears an attribute on its first row (never in its markup, which the rows compare), for the box drawn round it.
+const lastFocus = new WeakMap<HTMLElement, number>();
+const lit = new WeakMap<HTMLElement, HTMLElement[]>();
+function paintFigureSelection(R: Rows, anchor: number, focus: number): void {
+  const was = lit.get(R.el) ?? [];
+  const now: HTMLElement[] = [];
+  if (anchor !== focus && (R.text.includes('```figure:') || R.text.includes('!['))) {
+    const lo = Math.min(anchor, focus), hi = Math.max(anchor, focus);
+    for (let i = lineOf(R, lo); i < R.lines.length && R.starts[i] <= hi; i += 1) {
+      const b = figureBoundsAt(R.lines, i);
+      if (!b) continue;
+      if (lo <= R.starts[b[0]] && hi >= R.starts[b[1]] + R.lines[b[1]].length) { const row = R.rows[b[0]]; if (row) now.push(row); }
+      i = b[1];
+    }
+  }
+  for (const r of was) if (!now.includes(r)) r.removeAttribute('data-fig-on');
+  for (const r of now) if (!r.hasAttribute('data-fig-on')) r.setAttribute('data-fig-on', '');
+  if (was.length || now.length) lit.set(R.el, now);
+}
+/** The selection moved: keep it off a figure's lines. Returns whether it was moved. */
+export function snapFigures(el: HTMLElement): boolean {
+  const R = liveRows(el);
+  if (!R) return false;
+  const ends = rowsSelectionEnds(el);
+  if (!ends) return false;
+  const from = lastFocus.get(el) ?? null;
+  lastFocus.set(el, ends.focus);
+  const snap = figureSnap(R.text, ends.anchor, ends.focus, from);
+  if (!snap) { paintFigureSelection(R, ends.anchor, ends.focus); return false; }
+  const a = rowsPointFor(R, snap.anchor), f = rowsPointFor(R, snap.focus), sel = window.getSelection();
+  if (!a || !f || !sel) return false;
+  lastFocus.set(el, snap.focus);
+  sel.setBaseAndExtent(a.node, a.offset, f.node, f.offset);
+  paintFigureSelection(R, snap.anchor, snap.focus);
+  return true;
+}
+/** A press on a figure takes it, whole, as a selection. Returns whether the row held one. */
+export function selectFigureOfRow(el: HTMLElement, row: HTMLElement): boolean {
+  const R = liveRows(el);
+  if (!R) return false;
+  const i = R.rows.indexOf(row);
+  const b = i < 0 ? null : figureBoundsAt(R.lines, i);
+  if (!b) return false;
+  const s = R.starts[b[0]], e = R.starts[b[1]] + R.lines[b[1]].length;
+  const a = rowsPointFor(R, s), f = rowsPointFor(R, e), sel = window.getSelection();
+  if (!a || !f || !sel) return false;
+  sel.setBaseAndExtent(a.node, a.offset, f.node, f.offset);
+  lastFocus.set(el, e);
+  paintFigureSelection(R, s, e);
+  return true;
 }
 
 /** After the seams are redrawn: a caret standing where one now is goes to the line after it. */

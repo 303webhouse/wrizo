@@ -19,6 +19,9 @@
    of the block. Every span of the drawing has NO TEXT: its words are CSS content from data attributes, so they are in no saved text, copy, Find, spelling or count; its own line is in each row, set down at font-size 0, so the characters are all there (the 1:1 law).
    The ink is the page's own (currentColor), so it follows every theme and both page tones. */
 .forward-only-editor .md-fig{ cursor:default; }
+.forward-only-editor .md-fig-raw{ font-size:0; opacity:0; }
+/* a figure she has selected whole (store/lineRows.ts paintFigureSelection: an attribute on its first row, never in its markup): a box round it */
+.forward-only-editor .wz-row[data-fig-on] :is(.md-fig-picture, .md-fig-art){ outline:2px solid #E0702B; outline-offset:2px; }
 .forward-only-editor .md-fig-picture{ display:block; box-sizing:border-box; width:var(--fw, 100%); max-width:100%; aspect-ratio:var(--fa, 4 / 3); margin:0 auto; background-color:color-mix(in srgb, currentColor 6%, transparent); background-repeat:no-repeat; background-position:center; background-size:contain; font-size:0; line-height:0; }
 .forward-only-editor .md-fig-head{ display:block; position:relative; height:1lh; }
 .forward-only-editor .md-fig-art{ position:absolute; left:0; top:0; z-index:1; width:var(--fw, 100%); max-width:100%; }

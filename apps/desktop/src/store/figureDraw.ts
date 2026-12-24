@@ -49,7 +49,8 @@ export function figureBoundsAt(lines: readonly string[], i: number): [number, nu
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const FIT_PERCENT: Record<string, number> = { full: 100, 'two-thirds': 66.667, half: 50 };
 const fitOf = (f: Figure): number => FIT_PERCENT[f.attrs.find(([k]) => k === 'fit')?.[1] ?? 'full'] ?? 100;
-const hidden = (raw: string): string => `<span class="md-mark md-mark-hidden">${esc(raw)}</span>`;
+/** Its own class, not `md-mark-hidden`: the hidden-marks rules (store/hiddenMarksEditing.ts) read that one as marks to step over, and a figure's line is not a mark. */
+const hidden = (raw: string): string => `<span class="md-fig-raw">${esc(raw)}</span>`;
 const td = (t: string): string => `<span class="md-fig-td" data-t="${esc(t)}"></span>`;
 
 /** The line of drawing for each line of a table's block (the caption's, the saved facts', the header's, the divider's, a row's, the foot's). */
@@ -86,4 +87,58 @@ export function figureRowHtml(fl: FigLine, raw: string): string {
   if (fl.k > 0) return `<span class="md-fig md-fig-body" contenteditable="false" data-fig="body">${hidden(raw)}</span>`;
   const art = f.kind === 'table' ? tableLines(f, fl.n) : chartLines(f, fl.n);
   return `<span class="md-fig md-fig-head md-fig-${f.kind}" contenteditable="false" data-fig="${f.kind}" data-lines="${fl.n}" style="--n:${fl.n};--fw:${fitOf(f)}%"><span class="md-fig-art" aria-hidden="true">${art}</span>${hidden(raw)}</span>`;
+}
+
+/** BACKSPACE AND DELETE AT A FIGURE'S EDGE (Fable's brief, tip 1: "one closed block, to the caret, to Undo"). A figure leaves as ONE: Backspace at the start of the line right below it, Delete at the end of the line right above it, or either key with the figure's lines
+ *  (exactly) selected, takes all of its lines and one line break, and the caret stands where they were. Anything else is null, for the browser's own edit. Plain offsets, as the editor reads them. */
+export function figureKeyRemoval(text: string, anchor: number, focus: number, key: 'Backspace' | 'Delete'): { text: string; caret: number } | null {
+  if (!text.includes('```figure:') && !text.includes('![')) return null;
+  const lines = text.split('\n');
+  const starts: number[] = [];
+  let pos = 0;
+  for (const l of lines) { starts.push(pos); pos += l.length + 1; }
+  const lineAt = (p: number): number => { let i = 0; while (i + 1 < lines.length && starts[i + 1] <= p) i += 1; return i; };
+  const lo = Math.min(anchor, focus), hi = Math.max(anchor, focus);
+  let b: [number, number] | null = null;
+  if (lo !== hi) {
+    const x = figureBoundsAt(lines, lineAt(lo));
+    if (x && starts[x[0]] === lo && starts[x[1]] + lines[x[1]].length === hi) b = x;
+  } else {
+    const i = lineAt(lo);
+    if (key === 'Backspace' && i > 0 && lo === starts[i]) { const x = figureBoundsAt(lines, i - 1); if (x && x[1] === i - 1) b = x; }
+    if (key === 'Delete' && i + 1 < lines.length && lo === starts[i] + lines[i].length) { const x = figureBoundsAt(lines, i + 1); if (x && x[0] === i + 1) b = x; }
+  }
+  if (!b) return null;
+  const s = starts[b[0]], e = starts[b[1]] + lines[b[1]].length;
+  return b[0] > 0 ? { text: text.slice(0, s - 1) + text.slice(e), caret: s - 1 } : { text: text.slice(e + 1), caret: 0 };
+}
+
+/** WHERE A CARET OR A SELECTION'S END GOES OFF A FIGURE (the closed block, to the caret and to select): the figure's lines are never a place to type. A caret on them goes to the line before when it was moving back and to the line after when it was moving on; an end of a
+ *  selection on them goes out to the figure's own edge, the first end to its start and the last to its end, so a selection takes a figure whole or not at all. `from` is where the caret was last (null: unknown, moving on). Plain offsets. Returns null when nothing moves. */
+export function figureSnap(text: string, anchor: number, focus: number, from: number | null): { anchor: number; focus: number } | null {
+  if (!text.includes('```figure:') && !text.includes('![')) return null;
+  const lines = text.split('\n');
+  const starts: number[] = [];
+  let pos = 0;
+  for (const l of lines) { starts.push(pos); pos += l.length + 1; }
+  const lineAt = (p: number): number => { let i = 0; while (i + 1 < lines.length && starts[i + 1] <= p) i += 1; return i; };
+  const edge = (p: number): [number, number] | null => { const b = figureBoundsAt(lines, lineAt(p)); return b ? [starts[b[0]], starts[b[1]] + lines[b[1]].length] : null; };
+  if (anchor === focus) {
+    let p = focus;
+    const forward = from === null || focus >= from;
+    for (let guard = 0; guard < 64; guard += 1) {
+      const f = edge(p);
+      if (!f) break;
+      const before = f[0] > 0 ? f[0] - 1 : null, after = f[1] < text.length ? f[1] + 1 : null;
+      const to = forward ? (after ?? before) : (before ?? after);
+      if (to === null) return null;
+      p = to;
+    }
+    return p === focus ? null : { anchor: p, focus: p };
+  }
+  const lo = Math.min(anchor, focus), hi = Math.max(anchor, focus);
+  const a = edge(lo), z = edge(hi);
+  const nlo = a ? a[0] : lo, nhi = z ? z[1] : hi;
+  if (nlo === lo && nhi === hi) return null;
+  return anchor <= focus ? { anchor: nlo, focus: nhi } : { anchor: nhi, focus: nlo };
 }
