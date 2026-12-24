@@ -124,7 +124,7 @@ const STORE_SHIM = `(() => {
   Storage.prototype.clear = function () { if (this === window.localStorage) { window.__wzMirror.ready = false; try { indexedDB.deleteDatabase('wrizo-store-v1'); } catch (e) { /* none */ } } return clear.call(this); };
 })();`;
 
-function startServer(dist) {
+function startServer(dist, port = 0) {
   const sendJson = (res, obj) => {
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify(obj));
@@ -358,7 +358,7 @@ function startServer(dist) {
     res.end(noLandingIndex(await readFile(path.join(dist, 'index.html'))));
   });
   return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));
+    server.listen(port, '127.0.0.1', () => resolve({ server, port: server.address().port }));
   });
 }
 
@@ -1001,7 +1001,8 @@ export async function withHarness(scenario, opts = {}) {
   // (a file that reads both rooms runs each room in its own process: the profile carries the FIRST process's pid, the one run-suite knows and sweeps - helpers/both-rooms.mjs)
   const udd = path.join(os.tmpdir(), `ws-runtime-verify-${Number(process.env.WS_ROOM_OWNER) || process.pid}`);
 
-  const served = targetUrl ? null : await startServer(dist);
+  // opts.port: the same origin across two runs (IndexedDB and localStorage are per origin). opts.keepProfile: the same browser profile across them - a browser killed by app.killBrowser() and opened again.
+  const served = targetUrl ? null : await startServer(dist, opts.port);
   const base = targetUrl ? targetUrl.replace(/\/+$/, '') : `http://127.0.0.1:${served.port}`;
   let proc;
   let ws;
@@ -1035,7 +1036,8 @@ export async function withHarness(scenario, opts = {}) {
     // precisely what tells the two apart, which is the whole of what item 99
     // adds. This line stays because a dir this process owns is its own to clear
     // whatever the reaper did or did not find.
-    await removeDir(udd);
+    if (opts.keepProfile) rmSync(path.join(udd, 'DevToolsActivePort'), { force: true });   // the killed browser's port file must not be read as this one's
+    else await removeDir(udd);
     proc = launchBrowser(browserPath, udd, `${base}${URL_SEARCH}#/`, { headful: opts.headful ?? (process.env.WS_HEADFUL === '1') });
     const cdpPort = await readCdpPort(udd);
     const wsUrl = await pageWsUrl(cdpPort);
@@ -1061,6 +1063,7 @@ export async function withHarness(scenario, opts = {}) {
       await conn.cdp('Runtime.evaluate', { expression: source }).catch(() => {});
     }
     const app = makeApp(base, conn.cdp, conn.waitEvent, conn.tap);
+    app.killBrowser = () => killBrowser(proc, udd);   // the hard kill (no unload, no flush): for the survival experiment
     // TYPING-LATENCY - THE SHADOW-VS-DOM CHECK UNDER EVERY EDITING HARNESS (Fable, 2026-10-13). The page's row editor
     // (src/store/lineRows.ts) keeps a shadow of its text; in harness mode every render compares it with the DOM, row by row, and a
     // difference is logged as WZ-ROWS-MISMATCH (and resynced, so the scenario carries on). Armed on every page this harness loads,
@@ -1124,7 +1127,7 @@ export async function withHarness(scenario, opts = {}) {
     try { ws && ws.close(); } catch {}
     killBrowser(proc, udd);
     await sleep(300);
-    await removeDir(udd);
+    if (!opts.keepProfile) await removeDir(udd);
     if (served) served.server.close();
   }
 }
