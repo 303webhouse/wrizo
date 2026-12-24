@@ -86,7 +86,7 @@ function when(t: T, iso: string): string {
   if (Number.isNaN(days)) return '';
   if (days <= 0) return t('mobileToday');
   if (days === 1) return t('mobileYesterday');
-  return then.toLocaleDateString('en-GB', days < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'short', ...(then.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
+  return then.toLocaleDateString('en-US', days < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'short', ...(then.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
 }
 
 const cardsOf = (boxes: Box[] | undefined): Box[] => liveBoxes(boxes).filter((b) => b.kind === 'text' || b.kind === 'page-pin').sort((a, b) => a.y - b.y || a.x - b.x);
