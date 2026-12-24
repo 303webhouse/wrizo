@@ -46,7 +46,7 @@ try {
     ok('P3 the page stands where it stood', (await js(PAGE)) === rect, [rect, await js(PAGE)]);
     const over = await js(OVER), built = await js(FIRST);
     ok('P9 nothing lies over the list: the empty Page\'s offers stand aside', !!over && over.length === 0, over);
-    ok('P10 Import References has its place in the list\'s own head', !!(await js("document.querySelector('[data-built-head] [data-built-import]')")), await js("(document.querySelector('[data-built-head]') || {}).textContent || null"));
+    ok('P10 Import References has its place in the list\'s own head', await js("!!document.querySelector('[data-built-head] [data-built-import]')"), await js("(document.querySelector('[data-built-head]') || {}).textContent || null"));
     await js("document.querySelector('[data-built-edit]')?.click(); null"); await sleep(900);
     const written0 = await js(FIRST);
     ok('P11 the list stands where the written one does, in the same face, size and line', !!built && !!written0 && built.face === written0.face && built.size === written0.size && built.line === written0.line && Math.abs(built.at[0] - written0.at[0]) <= 1 && Math.abs(built.at[1] - written0.at[1]) <= 1 && Math.abs(built.at[2] - written0.at[2]) <= 1, { built, written: written0 });
