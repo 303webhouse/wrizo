@@ -11,6 +11,7 @@ export const PLAIN: Partial<Record<LookName, { land: string; sea: string; night?
   arbor: { land: '#D5D3A6', sea: '#EADCBB' },
   flux: { land: '#12405C', sea: '#0B1B2A' },
   chart: { land: '#E9DAB2', sea: '#DDECEB' },
+  hex: { land: '#EEE5C8', sea: '#C4DCDC' },
   sand: { land: '#E6D5AE', sea: '#D9C79F', night: { land: '#341413', sea: '#240D0E' } },
 };
 

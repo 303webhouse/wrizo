@@ -30,7 +30,7 @@ let fails = 0; let checks = 0;
 const ok = (cond, msg, detail = '') => { checks += 1; console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}${detail ? `  [${String(detail).slice(0, 600)}]` : ''}`); if (!cond) fails += 1; };
 const verdict = () => { console.log(fails === 0 ? `\nMAP-LOOKS-UNIT VERIFY: PASS (${checks} checks)` : `\nMAP-LOOKS-UNIT VERIFY: FAIL - ${fails}/${checks} failed`); };
 
-const DRAWING = ['map/looks/names.ts', 'map/looks/pen.ts', 'map/looks/ink.ts', 'map/looks/chart.ts', 'map/looks/draws.ts'];
+const DRAWING = ['map/looks/names.ts', 'map/looks/pen.ts', 'map/looks/ink.ts', 'map/looks/chart.ts', 'map/looks/hex.ts', 'map/looks/draws.ts'];
 const missing = DRAWING.filter((f) => !fs.existsSync(new URL(f, SRC)));
 if (missing.length) { ok(false, `L0 the files exist: missing ${missing.join(', ')}`); verdict(); process.exit(1); }
 const src = (name) => lf(fs.readFileSync(new URL(name, SRC), 'utf8'));
@@ -115,14 +115,15 @@ for (const name of NAMES) {
   const f = (v) => v.toFixed(0);
   const flat = () => { const p = new Uint8ClampedArray(W * H * 4).fill(236); return p; };
 
+  // (the chart's 3D takes the sea away and shows its floor, so its open sea is dark: it is read by L3c)
+  // (hex keeps one tint to a hex, so its sea is no bare paper; its 3D stands in a dark wooden frame and draws no coast line; its river keeps to the hexes' sides: read by L2h, L3h, L4h and L7h)
+  const floored = name === 'chart', hexed = name === 'hex';
   // ---- L2 ----
-  let bad = each(margin, (m) => (m.paper < 215 || m.spread > 30 || m.line > m.paper - 60 ? `paper ${f(m.paper)} spread ${f(m.spread)} line ${f(m.line)}` : ''));
+  let bad = each(margin, (m) => (m.paper < 215 || m.spread > 30 || m.line > m.paper - 60 ? `paper ${f(m.paper)} spread ${f(m.spread)} line ${f(m.line)}` : ''), (view) => !(hexed && view));
   ok(bad.length === 0, `L2 ${name}: a margin of bare paper round the sheet, and a line round the drawing`, bad.join('; '));
   ok(!(margin(flat()).line < margin(flat()).paper - 60), `M2 ${name}: a picture with no line round it is caught`);
   // ---- L3 ----
-  // (the chart's 3D takes the sea away and shows its floor, so its open sea is dark: it is read by L3c)
-  const floored = name === 'chart';
-  bad = each(pale, (m) => (m.sea < 200 || m.plain < 190 || !(m.near - m.land > 6) ? `sea ${f(m.sea)} plain ${f(m.plain)} blue at the shore ${f(m.near)} against ${f(m.land)}` : ''), (view) => !(floored && view));
+  bad = each(pale, (m) => (m.sea < 200 || m.plain < 190 || !(m.near - m.land > 6) ? `sea ${f(m.sea)} plain ${f(m.plain)} blue at the shore ${f(m.near)} against ${f(m.land)}` : ''), (view) => !(floored && view) && !hexed);
   ok(bad.length === 0, `L3 ${name}: the open sea and the plains are pale, and the water tells itself from the land at the shore`, bad.join('; '));
   { const m = pale(flat(), LANDS[0].g); ok(!(m.near - m.land > 6), `M3 ${name}: a picture with no water is caught`); }
   if (floored) {
@@ -133,7 +134,7 @@ for (const name of NAMES) {
     ok(!(m.deep < m.shallow - 40 && m.blue > 30), `M3c ${name}: a picture with no floor is caught`);
   }
   // ---- L4 ----
-  bad = each(coast, (m) => (m.n < 100 || !(m.shore < m.beside - 45) ? `shore ${f(m.shore)} beside ${f(m.beside)} (${m.n})` : ''));
+  bad = each(coast, (m) => (m.n < 100 || !(m.shore < m.beside - 45) ? `shore ${f(m.shore)} beside ${f(m.beside)} (${m.n})` : ''), (view) => !(hexed && view));
   ok(bad.length === 0, `L4 ${name}: the coast is inked`, bad.join('; '));
   { const m = coast(flat(), LANDS[0].g); ok(!(m.shore < m.beside - 45), `M4 ${name}: a picture with no coast line is caught`); }
   // ---- L5 ----
@@ -157,10 +158,60 @@ for (const name of NAMES) {
       }
       return { on: mean(on), off: mean(off), n: on.length };
     };
-    const rows = LANDS.map(({ g }, k) => seen(pics[k][0], g)).filter((m) => m.n >= 10);
-    ok(rows.length >= 2 && rows.every((m) => m.on < m.off - 25), `L7 ${name}: a river can be seen on the land`, rows.map((m) => `${f(m.on)}/${f(m.off)} (${m.n})`).join(' '));
-    const m = seen(flat(), LANDS[0].g);
-    ok(!(m.on < m.off - 25), `M7 ${name}: a picture with no rivers is caught`);
+    if (!hexed) {
+      const rows = LANDS.map(({ g }, k) => seen(pics[k][0], g)).filter((m) => m.n >= 10);
+      ok(rows.length >= 2 && rows.every((m) => m.on < m.off - 25), `L7 ${name}: a river can be seen on the land`, rows.map((m) => `${f(m.on)}/${f(m.off)} (${m.n})`).join(' '));
+      const m = seen(flat(), LANDS[0].g);
+      ok(!(m.on < m.off - 25), `M7 ${name}: a picture with no rivers is caught`);
+    }
+  }
+  // ---- hex's own ----
+  if (hexed) {
+    const H_ = load('map/looks/hex'), C_ = load('map/looks/chart');
+    const laid = LANDS.map(({ g }) => { const hexes = H_.hexesOf(g); return { hexes, ...H_.kindsOf(g, hexes, C_.floorOf(g), false) }; });
+    const blue = (p, i) => p[4 * i + 2] - p[4 * i];
+    // L2h: in 3D the frame is dark wood and its numbers light
+    const frame = (p) => { let dark = 0, light = 0; for (let x = 40; x < W - 40; x += 3) dark += lum(p, 3 * W + x); for (let y = 2; y < 15; y += 1) for (let x = 20; x < W - 20; x += 1) if (lum(p, y * W + x) > 120) light += 1; return { dark: dark / Math.ceil((W - 80) / 3), light }; };
+    bad = LANDS.map((_, k) => frame(pics[k][1])).map((m, k) => (m.dark < 80 && m.light > 20 ? '' : `${LANDS[k].shape} frame ${f(m.dark)} light ${m.light}`)).filter(Boolean);
+    ok(bad.length === 0, 'L2h hex: in 3D a dark wooden frame holds the board, its numbers light', bad.join('; '));
+    { const m = frame(flat()); ok(!(m.dark < 80), 'M2h hex: a picture with no frame is caught'); }
+    // L3h: the open sea is tinted blue, the plains pale and warm, in both views
+    const tint = (p, g) => { const r = read(g); return { sea: mean(r.sea.map((i) => blue(p, i))), land: mean(r.plain.map((i) => blue(p, i))), pale: mean(r.plain.map((i) => lum(p, i))) }; };
+    bad = each(tint, (m) => (m.sea > 20 && m.land < -20 && m.pale > 180 ? '' : `sea ${f(m.sea)} land ${f(m.land)} plain ${f(m.pale)}`));
+    ok(bad.length === 0, 'L3h hex: the open sea is tinted blue and the plains pale and warm, in 2D and in 3D', bad.join('; '));
+    { const m = tint(flat(), LANDS[0].g); ok(!(m.sea > 20 && m.land < -20), 'M3h hex: a picture with no sea is caught'); }
+    // L4h: one hex, one flat tint: inside a plain hex nothing changes but the paper
+    const spread = (p, g, k) => {
+      const { hexes, kind } = laid[k], lo = new Array(kind.length).fill(1e9), hi = new Array(kind.length).fill(-1e9), n = new Array(kind.length).fill(0), m = Math.ceil(60 * g.win.k);
+      for (let y = m; y < H - m; y += 1) for (let x = m; x < W - m; x += 1) {
+        const i = y * W + x, q = hexes.id[i];
+        if (kind[q] !== 'plain' || hexes.inner[i] < 4 || g.dry[i] < 1 || g.lake[i] > 0 || g.sea[i] > -6 || g.rivers.length === 0) continue;
+        const v = lum(p, i); lo[q] = Math.min(lo[q], v); hi[q] = Math.max(hi[q], v); n[q] += 1;
+      }
+      const all = n.map((c, q) => (c > 40 ? hi[q] - lo[q] : -1)).filter((v) => v >= 0).sort((a, b) => a - b);
+      return { n: all.length, mid: all[all.length >> 1] ?? 999 };
+    };
+    bad = LANDS.map(({ g }, k) => spread(pics[k][0], g, k)).map((m, k) => (m.n >= 8 && m.mid < 14 ? '' : `${LANDS[k].shape} ${m.n} hexes, middle spread ${f(m.mid)}`)).filter(Boolean);
+    ok(bad.length === 0, 'L4h hex: inside a plain hex the tint is flat', bad.join('; '));
+    { const noisy = new Uint8ClampedArray(W * H * 4); for (let i = 0; i < W * H; i += 1) noisy.fill(120 + ((i * 7919) % 100), 4 * i, 4 * i + 3); ok(!(spread(noisy, LANDS[0].g, 0).mid < 14), 'M4h hex: a picture that is not flat inside its hexes is caught'); }
+    // L7h: her rivers are drawn along the sides of the hexes, blue on the land
+    const along = (p, g, k) => {
+      const on = [], off = [];
+      for (const r of g.rivers) {
+        const walk = H_.sidesOf(g, laid[k].hexes, r.at);
+        for (let s = 0; s + 3 < walk.length; s += 2) {
+          const x = (walk[s] + walk[s + 2]) / 2, y = (walk[s + 1] + walk[s + 3]) / 2, i = Math.round(y) * W + Math.round(x);
+          if (x < 30 || y < 30 || x > W - 30 || y > H - 30 || g.sea[i] > -12) continue;
+          const dx = walk[s + 2] - walk[s], dy = walk[s + 3] - walk[s + 1], d = Math.sqrt(dx * dx + dy * dy) || 1;
+          on.push(blue(p, i));
+          off.push(blue(p, Math.round(y + (dx / d) * 8) * W + Math.round(x - (dy / d) * 8)));
+        }
+      }
+      return { on: mean(on), off: mean(off), n: on.length };
+    };
+    const rows = LANDS.map(({ g }, k) => along(pics[k][0], g, k)).filter((m) => m.n >= 10);
+    ok(rows.length >= 2 && rows.every((m) => m.on > m.off + 25), 'L7h hex: a river runs blue along the sides of the hexes', rows.map((m) => `${f(m.on)}/${f(m.off)} (${m.n})`).join(' '));
+    { const m = along(flat(), LANDS[0].g, 0); ok(!(m.on > m.off + 25), 'M7h hex: a picture with no rivers is caught'); }
   }
 }
 
