@@ -27,7 +27,11 @@ function place(text: string, at: number, to: number, block: string): Edit & { st
 /** A picture made at `caret`: after the line she is on (in its place when that line is empty); never inside a figure. */
 export function pictureInsert(text: string, caret: number, id: string, w: number, h: number): (Edit & { start: number }) | null {
   const line = makePicture(id, w, h, '');
-  if (line === null) return null;
+  return line === null ? null : insertBlock(text, caret, line);
+}
+
+/** Any figure's block (a picture's line, a table's lines) put at `caret`: after the line she is on, in its place when that line is empty, never inside a figure, set off by blank lines; the caret on the line after it. */
+export function insertBlock(text: string, caret: number, line: string): Edit & { start: number } {
   const c0 = Math.max(0, Math.min(caret, text.length));
   const inside = readFigures(text).find((f) => c0 >= f.start && c0 <= f.end);   // on or in a figure: after the whole of it
   const c = inside ? inside.end : snapOutOfFigure(text, c0);

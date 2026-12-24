@@ -37,11 +37,13 @@ await withHarness(async (app) => {
   const until = (cond, label, timeout = 20000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
   const geo = () => ev(GEO);
   const press = async (sel, wait = 500) => {
-    const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return null; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + Math.min(r.height / 2, 30)); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`);
-    if (!p) return false;
+    const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return null; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + Math.min(r.height / 2, 30)); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : { miss: true, x, y, rect: [r.left, r.top, r.width, r.height].map(Math.round), hit: hit ? hit.tagName + '.' + String(hit.className).slice(0, 60) : null }; })()`);
+    if (!p || p.miss) { misses.push([sel, p]); return false; }
     await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait);
     return true;
   };
+  const misses = [];
+  const focused = () => ev("(() => { const a = document.activeElement; return a ? a.tagName + '.' + String(a.className).slice(0, 40) + (a.dataset ? ' ' + Object.keys(a.dataset).join(',') : '') : null; })()");
   const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); await app.waitFor("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme && !!localStorage.getItem('wz.owner')", { label: 'a new document, signed in', timeout: 45000 }); };
   const setFiles = async (selector, files) => {
     const doc = await app.cdp('DOM.getDocument', { depth: 0 });
@@ -89,11 +91,12 @@ await withHarness(async (app) => {
 
   // P2
   const rect0 = g.r;
-  await press('[data-figure-caption-in]', 300);
+  const pressed = await press('[data-figure-caption-in]', 300);
+  const active = await focused();
   await app.typeKeys('A harbour at dawn');
   await sleep(700);
   g = await geo();
-  ok('P2 a caption typed in its field is in the picture\'s line and drawn under it; the page has not moved', /!\[A harbour at dawn\]\(file:/.test(g.text) && g.row?.under?.t === 'A harbour at dawn' && J(g.r) === J(rect0) && words(g.text) === SEED, { line: LINEOF(g.text), under: g.row?.under, rect: [rect0, g.r] });
+  ok('P2 a caption typed in its field is in the picture\'s line and drawn under it; the page has not moved', /!\[A harbour at dawn\]\(file:/.test(g.text) && g.row?.under?.t === 'A harbour at dawn' && J(g.r) === J(rect0) && words(g.text) === SEED, { line: LINEOF(g.text), under: g.row?.under, rect: [rect0, g.r], pressed, active, misses });
 
   // P3
   await press('[data-figure-alt-in]', 300); await app.typeKeys('A stone quay at low tide.');
