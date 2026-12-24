@@ -6,7 +6,10 @@ import { useNavigate } from 'react-router-dom';
 import { rangeFromPlainOffsets, setCaretOffset } from '../store/caretOffset';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { editFigures } from '../store/figureEdit';
+import { setCell, useCell, getCell } from '../store/figureCell';
 import { figureMoved, figureTaken, keepCaret, pictureCaption, pictureFacts, pictureFile } from '../store/figurePicture';
+import { tableCaption, tableCols, tableNew, tableRows } from '../store/figureTable';
+import { setFigureAttrs } from '../store/figures';
 import { placePictures } from '../store/figurePlace';
 import { addPicture } from '../store/figureAdd';
 import { readFigures, type Figure } from '../store/figures';
@@ -44,6 +47,14 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
   const [tools, setTools] = useState<PicRef | null>(null);   // the picture whose tools are open
   const chooser = useRef<HTMLInputElement>(null);
   const back = useCallback(() => setTools(null), []);
+  const cell = useCell();
+  // a cell pressed on the page: the table's tools take the place of a picture's; a picture pressed: the cell is let go (the editor does that)
+  useEffect(() => { if (cell) setTools(null); }, [cell?.nth]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const makeTable = () => {
+    let nth = -1;
+    const done = editFigures((text, caret) => { const r = tableNew(text, caret); if (!r) return null; nth = readFigures(r.text).filter((f) => f.kind === 'table' && f.start < r.start).length; return { text: r.text, caret: r.caret }; });
+    if (done && nth >= 0) { setTools(null); setCell({ nth, r: -1, c: 0, editing: true }); }
+  };
   const choose = (e: ChangeEvent<HTMLInputElement>) => {
     const files = [...(e.target.files ?? [])];
     e.target.value = '';
@@ -93,10 +104,19 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
   const { rows } = counted;
   const makeStrip = (
     <div className="wz-figs-make" data-figure-makes="">
+      <button type="button" className="wz-figs-mk" data-figure-make="table" aria-label={t('figuresTable')} title={t('figuresTable')} onMouseDown={holdFocus} onClick={makeTable}><Thumb row={TABLE_ROW} /></button>
       <button type="button" className="wz-figs-mk" data-figure-make="picture" aria-label={t('figuresPicture')} title={t('figuresPicture')} onMouseDown={holdFocus} onClick={() => chooser.current?.click()}><Thumb row={PICTURE_ROW} /></button>
       <input ref={chooser} type="file" accept="image/png,image/jpeg,image/webp" multiple hidden data-figure-file="" onChange={choose} />
     </div>
   );
+  if (cell && !tools) {
+    return (
+      <div className="wz-figs" data-figures="" data-counts={counted.n} data-ms={counted.ms}>
+        {makeStrip}
+        <TableTools key={cell.nth} nth={cell.nth} onBack={() => setCell(null)} />
+      </div>
+    );
+  }
   if (tools) {
     return (
       <div className="wz-figs" data-figures="" data-counts={counted.n} data-ms={counted.ms}>
@@ -120,6 +140,10 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
                   <span className="wz-fig-words"><span className="wz-fig-label" data-figure-label="">{r.label}</span><span className="wz-fig-caption" data-figure-caption="">{r.caption}</span></span>
                   {r.page !== null && <span className="wz-fig-page" data-figure-page={r.page}>{t('reorgScenePage').replace('{n}', String(r.page))}</span>}
                 </button>
+                {r.kind === 'table' && r.section === entryId && (
+                  <button type="button" className="wz-fig-more" data-figure-open="" aria-label={t('figuresOpen')} title={t('figuresOpen')} onMouseDown={holdFocus}
+                    onClick={() => { const nth = tableNthAt(r.start); if (nth !== null) setCell({ nth, r: -1, c: 0, editing: false }); else go(r); }}>›</button>
+                )}
                 {r.kind === 'picture' && (
                   <button type="button" className="wz-fig-more" data-figure-open="" aria-label={t('figuresOpen')} title={t('figuresOpen')} onMouseDown={holdFocus}
                     onClick={() => { const ref = r.section === entryId ? pictureRefAt(r.start) : null; if (ref) setTools(ref); else go(r); }}>›</button>
@@ -135,6 +159,7 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
 /** A picture named by its file and which of that file's pictures it is (the same file may stand twice): it survives words typed above it. */
 interface PicRef { id: string; nth: number }
 const PICTURE_ROW = { kind: 'picture' } as FigureRow;
+const TABLE_ROW = { kind: 'table' } as FigureRow;
 
 /** The tools of one picture, in the picture's own words: Another Picture, Caption, Description, Note and Width, and up, down and remove. Each change goes through the page's own door as one step of Undo (a caption typed is one coalesced step). */
 function PictureTools({ pic, onBack, onRef }: { pic: PicRef; onBack: () => void; onRef: (p: PicRef) => void }) {
@@ -227,6 +252,84 @@ function PictureTools({ pic, onBack, onRef }: { pic: PicRef; onBack: () => void;
   );
 }
 
+/** The tools of one table, in the table's own words: which row and column she is at, add and remove each, the caption and the Note, and up, down and remove for the table itself. Each act goes through the page's own door as one step of Undo. */
+function TableTools({ nth, onBack }: { nth: number; onBack: () => void }) {
+  const { t } = useDeskLexicon();
+  const cell = useCell();
+  const first = tableNow(nth);
+  const [vals, setVals] = useState({ caption: first?.caption ?? '', note: attrOf(first ?? undefined, 'note') });
+  const boxes = useRef<Record<string, HTMLElement | null>>({});
+  const look = useCallback(() => {
+    const now = tableNow(nth);
+    if (!now) { onBack(); return; }
+    const on = document.activeElement;
+    setVals((v) => ({ caption: on === boxes.current.caption ? v.caption : now.caption, note: on === boxes.current.note ? v.note : attrOf(now, 'note') }));
+  }, [nth, onBack]);
+  useEffect(() => {
+    look();
+    let timer = 0;
+    const later = () => { window.clearTimeout(timer); timer = window.setTimeout(look, AFTER_MS); };
+    document.addEventListener('keydown', later, true);
+    return () => { window.clearTimeout(timer); document.removeEventListener('keydown', later, true); };
+  }, [look]);
+  const change = (make: (text: string, start: number) => string | null, kind: 'char' | 'atomic' = 'atomic') => {
+    const done = editFigures((text, caret) => {
+      const f = readFigures(text).filter((x) => x.kind === 'table')[nth];
+      const next = f ? make(text, f.start) : null;
+      return next === null ? null : { text: next, caret: keepCaret(text, next, caret) };
+    }, kind);
+    if (done) window.setTimeout(look, 0);
+    return done;
+  };
+  const at = cell ?? { nth, r: 0, c: 0, editing: false };
+  const dims = tableNow(nth);
+  const rows = (dims?.rows ?? []).length, cols = (dims?.header ?? []).length;
+  const row = (op: 'above' | 'below' | 'delete') => {
+    const r = Math.max(0, at.r);
+    if (op === 'delete') { if (change((text, s) => tableRows(text, s, 'delete', r))) setCell({ ...at, r: Math.min(r, rows - 2), editing: false }); return; }
+    if (change((text, s) => tableRows(text, s, 'add', op === 'above' ? r : r + 1))) setCell({ ...at, r: op === 'above' ? r + 1 : r, editing: false });
+  };
+  const col = (op: 'left' | 'right' | 'delete') => {
+    if (op === 'delete') { if (change((text, s) => tableCols(text, s, 'delete', at.c))) setCell({ ...at, c: Math.min(at.c, cols - 2), editing: false }); return; }
+    if (change((text, s) => tableCols(text, s, 'add', op === 'left' ? at.c : at.c + 1))) setCell({ ...at, c: op === 'left' ? at.c + 1 : at.c, editing: false });
+  };
+  const move = (dir: 'up' | 'down') => { editFigures((text, caret) => { const f = readFigures(text).filter((x) => x.kind === 'table')[nth]; const r = f ? figureMoved(text, f.start, dir) : null; return r ? { text: r.text, caret: keepCaret(text, r.text, caret) } : null; }); setCell(null); };
+  const remove = () => { editFigures((text, caret) => { const f = readFigures(text).filter((x) => x.kind === 'table')[nth]; const r = f ? figureTaken(text, f.start) : null; return r ? { text: r.text, caret: keepCaret(text, r.text, caret) } : null; }); setCell(null); onBack(); };
+  const type = (key: 'caption' | 'note', v: string) => {
+    setVals((x) => ({ ...x, [key]: v }));
+    change((text, s) => (key === 'caption' ? tableCaption(text, s, v) : setFigureAttrs(text, s, { note: v })), 'char');
+  };
+  const ib = (label: string, glyph: string, on: () => void, attr: string, off = false) => <button type="button" className="wz-figs-ib" {...{ [attr]: '' }} aria-label={label} title={label} disabled={off} onMouseDown={holdFocus} onClick={on}>{glyph}</button>;
+  return (
+    <div className="wz-figs-tools" data-figure-tools="table">
+      <div className="wz-figs-bar">
+        {ib(t('figuresBack'), '‹', onBack, 'data-figure-back')}
+        <span className="wz-figs-name">{t('figuresTable')} {nth + 1}</span>
+        {ib(t('figuresUp'), '↑', () => move('up'), 'data-figure-up')}
+        {ib(t('figuresDown'), '↓', () => move('down'), 'data-figure-down')}
+        {ib(t('figuresRemove'), '✕', remove, 'data-figure-remove')}
+      </div>
+      <div className="wz-figs-line"><span className="wz-figs-at" data-figure-row-at="">{at.r >= 0 ? `${t('figuresRow')} ${at.r + 1}` : t('figuresHeadRow')}</span>
+        {ib(t('figuresRowAbove'), '⤒', () => row('above'), 'data-figure-row-above', at.r < 0)}
+        {ib(t('figuresRowBelow'), '⤓', () => row('below'), 'data-figure-row-below')}
+        {ib(t('figuresDeleteRow'), '✕', () => row('delete'), 'data-figure-row-delete', at.r < 0 || rows <= 1)}
+      </div>
+      <div className="wz-figs-line"><span className="wz-figs-at" data-figure-col-at="">{t('figuresColumn')} {at.c + 1}</span>
+        {ib(t('figuresColLeft'), '⇤', () => col('left'), 'data-figure-col-left')}
+        {ib(t('figuresColRight'), '⇥', () => col('right'), 'data-figure-col-right')}
+        {ib(t('figuresDeleteCol'), '✕', () => col('delete'), 'data-figure-col-delete', cols <= 1)}
+      </div>
+      <label className="wz-figs-label"><span>{t('figuresCaption')}</span>
+        <input ref={(e) => { boxes.current.caption = e; }} className="wz-figs-in" data-figure-caption-in="" type="text" value={vals.caption} onChange={(e) => type('caption', e.target.value)} />
+      </label>
+      <label className="wz-figs-label"><span>{t('figuresNote')}</span>
+        <input ref={(e) => { boxes.current.note = e; }} className="wz-figs-in" data-figure-note-in="" type="text" value={vals.note} placeholder={t('figuresNoteTableHint')} onChange={(e) => type('note', e.target.value)} />
+      </label>
+      <p className="wz-figs-hint">{t('figuresTableHint')}</p>
+    </div>
+  );
+}
+
 // The helpers stand at the foot (function declarations are hoisted): the hooks-order scanner on a Windows checkout reads a `return` above a component as an early return.
 /** The piece's Sections as her Page has them, each with its words: the open Section's are the screen's (the Page saves on its own clock). A figure's lines are the words, so no footnote line is cut here: the footnotes stand after the figures. */
 function sectionsOf(entryId: string): { id: string; text: string }[] {
@@ -293,4 +396,16 @@ function pictureRefOf(id: string): PicRef | null {
   if (!editor) return null;
   const n = readFigures(editorPlainText(editor)).filter((x) => x.kind === 'picture' && x.id === id).length;
   return n ? { id, nth: n - 1 } : null;
+}
+const tableNow = (nth: number): Figure | null => {
+  const editor = document.querySelector<HTMLElement>('.forward-only-editor');
+  return editor ? readFigures(editorPlainText(editor)).filter((x) => x.kind === 'table')[nth] ?? null : null;
+};
+/** The place of the table that starts at `start` among the tables of the words on the screen. */
+function tableNthAt(start: number): number | null {
+  const editor = document.querySelector<HTMLElement>('.forward-only-editor');
+  if (!editor) return null;
+  const tables = readFigures(editorPlainText(editor)).filter((x) => x.kind === 'table');
+  const k = tables.findIndex((x) => x.start === start);
+  return k < 0 ? null : k;
 }

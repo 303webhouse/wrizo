@@ -30,6 +30,8 @@ import { markLoad, markPieces } from '../store/markState';
 import { setFigureFileResolver } from '../store/figureFiles';
 import { figureKeyRemoval } from '../store/figureDraw';
 import { takeFigureDoor } from '../store/figureEdit';
+import { setCell } from '../store/figureCell';
+import { FigureCells } from './FigureCells';
 import { pictureFilesOf } from '../store/figureAdd';
 import { placePictures } from '../store/figurePlace';
 import { fileUrl } from '../store/files';
@@ -165,6 +167,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const [, force] = useReducer((n: number) => n + 1, 0);
 
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   // THE NOTES' NUMBERS (store/noteMarks.ts): filled in after every draw (a row redrawn or the whole page), before the screen paints; a page with no marks costs one look
   const noteBaseRef = useRef<NoteBase>({ fn: 0, en: 0 });
   noteBaseRef.current = noteBase ?? { fn: 0, en: 0 };
@@ -643,7 +646,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         undoStack.record({ text: r.text, caret: r.caret }, kind);
         onChangeRef.current(r.text);
         mk?.afterInput();
-        onForwardRef.current?.();
+        // no `onForward`: that is a key of hers (it sets the page to writing, and the menu dissolves with it); a tool's act is not
         redecorate(r.text, document.activeElement === el ? r.caret : null);
         lastCaret = r.caret;
         return true;
@@ -666,6 +669,12 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         if (row && !row.querySelector('.md-fig')) return;
         if (row && selectFigureOfRow(el, row)) {
           e.preventDefault(); el.focus({ preventScroll: true });
+          const td = e.target instanceof Element ? e.target.closest<HTMLElement>('.md-fig-td') : null;   // a press on a cell of a table: that cell is typed in where it stands (components/FigureCells.tsx)
+          const head = td?.closest<HTMLElement>('.md-fig-head.md-fig-table'), tr = td?.closest<HTMLElement>('.md-fig-tr');
+          if (td && head && tr) {
+            const r = [...head.querySelectorAll('.md-fig-tr')].indexOf(tr) - 1, c = [...tr.querySelectorAll(':scope > .md-fig-td')].indexOf(td);
+            if (r >= -1 && c >= 0) setCell({ nth: [...el.querySelectorAll('.md-fig-head.md-fig-table')].indexOf(head), r, c, editing: true });
+          } else setCell(null);
           const pic = row.querySelector<HTMLElement>('.md-fig-picture[data-file]');   // a press on a picture opens its tools in the Figures tab, when it is on the screen
           if (pic) { const id = pic.dataset.file as string, same = [...el.querySelectorAll<HTMLElement>('.md-fig-picture[data-file]')].filter((x) => x.dataset.file === id); window.dispatchEvent(new CustomEvent('wz-figure-pressed', { detail: { id, nth: same.indexOf(pic) } })); }
         }
@@ -1088,7 +1097,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   });
 
   return (
-    <div className="forward-only-editor-wrap" style={{ position: 'relative', display: 'flex', flexDirection: 'column', ...style }}>
+    <div ref={wrapRef} className="forward-only-editor-wrap" style={{ position: 'relative', display: 'flex', flexDirection: 'column', ...style }}>
       <div
         ref={setRefs}
         className="forward-only-editor"
@@ -1106,6 +1115,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         style={{ flex: 1, minHeight: 0, outline: 'none', whiteSpace: 'pre-wrap', cursor: 'text', ...(penColor ? { color: penColor, caretColor: penColor } : null) }}
         dangerouslySetInnerHTML={{ __html: freeEdit ? html : (firstHtml.current ?? '') }}
       />
+      <FigureCells editorRef={hostRef} wrapRef={wrapRef} />
       {isEmpty && placeholder && (
         <div className="fo-placeholder" aria-hidden="true">{placeholder}</div>
       )}
