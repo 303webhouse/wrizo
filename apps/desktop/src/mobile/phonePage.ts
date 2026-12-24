@@ -3,7 +3,10 @@
 // charts and pictures as figures. Nothing is written.
 import type { Box } from '../types';
 import { liveBoxes } from '../store/boxTombstones';
-import { buildsItself, withBuilt } from '../store/builtSources';
+import { buildsContents, buildsItself, contentsRows, withBuilt } from '../store/builtSources';
+import { mapCast, type MapWish } from '../store/worldMap';
+import { buildsOf, buildsWorld } from '../store/worldSections';
+import { partsOfDoc } from '../reorg/partsSeam';
 import { fieldsOfKind } from '../store/cardKinds';
 import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { deskTerm, type DeskTermId } from '../store/deskLexicon';
@@ -29,10 +32,29 @@ function countedBefore(before: readonly string[]): FigureCounters {
   return counters;
 }
 
-/** The Section's words as markup, every word escaped by the readers Publish uses; '' where there is nothing to read. `before`: the Sections ahead of it, in her order. */
-export function phonePage(id: string, before: readonly string[]): string {
+// A CONTENTS THAT FILLS ITSELF, on the phone: the named Sections after it, in her order, with no page numbers (the phone has no pages). A Map Section with no land puts nothing on a page, so it is not listed.
+const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function contents(e: Parameters<typeof partsOfDoc>[0], after: readonly string[]): string {
+  const levels = new Map(partsOfDoc(e).parts.map((p) => [p.id, p.level]));
+  const sections = [e.id, ...after].map((id) => {
+    const x = getJournalEntry(id), map = !!x && buildsOf(x)?.kind === 'map' && buildsWorld(x);
+    return { id, name: x?.pageSettings?.name?.trim() ?? '', level: levels.get(id) ?? 0, ...(map ? { bare: true, ...(mapCast(x!) ? { map: true } : {}) } : {}) };
+  });
+  const rows = contentsRows(e.id, sections);
+  return rows.length ? `<ol class="mc-toc">${rows.map((r) => `<li style="margin-left:${r.level * 16}px">${esc(r.name)}</li>`).join('')}</ol>` : '';
+}
+
+/** Her Map Section's picture, as her Page and her files ask for it (store/worldMap.ts); null where this isn't one, or its land is gone. */
+export function phoneMap(id: string): MapWish | null {
+  const e = getJournalEntry(id);
+  return e && buildsOf(e)?.kind === 'map' && buildsWorld(e) ? mapCast(e)?.wish ?? null : null;
+}
+
+/** The Section's words as markup, every word escaped by the readers Publish uses; '' where there is nothing to read. `before` and `after`: the Sections round it, in her order. */
+export function phonePage(id: string, before: readonly string[], after: readonly string[] = []): string {
   const hers = getJournalEntry(id);
   if (!hers) return '';
+  if (buildsContents(hers)) return contents(hers, after);
   const builds = buildsItself(hers), e = builds ? withBuilt(hers) : hers;
   if (!(e.text ?? '').trim()) return '';
   if (e.pageType === 'script') return plainToHtml(e.text ?? '');
@@ -57,8 +79,7 @@ export function pageElsewhere(id: string): DeskTermId[] {
   const out: DeskTermId[] = [];
   if (comments || highlights) out.push(comments && highlights ? 'mobileMarksThere' : comments ? 'mobileCommentsThere' : 'mobileHighlightsThere');
   if (e.strokes?.length && (e.text ?? '').trim()) out.push('mobileDrawingThere');   // a drawing alone is shown; with words, the words are
-  if ((e.pageSettings as { builds?: unknown } | undefined)?.builds) out.push('mobileSectionThere');   // a Section drawn from her Cards (a Map, a Timeline)
-  return out;
+  return out;   // (a Section that builds itself is read as it builds: words, or her Map's picture)
 }
 
 /** A Board's own: her land and her drawings. */

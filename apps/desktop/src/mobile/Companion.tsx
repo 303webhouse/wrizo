@@ -15,7 +15,8 @@ import { SIGNED_OUT_KEY } from '../store/signedOutHere';
 import { INTAKE_GATE } from '../store/intakeGate';
 import { liveBoxes } from '../store/boxTombstones';
 import { titleOfText } from '../reorg/backMenu/planOps';
-import { boardElsewhere, cardFacts, pageElsewhere, phonePage } from './phonePage';
+import { boardElsewhere, cardFacts, pageElsewhere, phoneMap, phonePage } from './phonePage';
+import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
 import { Icon, Sign, type IconName } from './icons';
 import { redrawPhoto, PHOTO_NAME, type Photo } from './photo';
@@ -403,7 +404,7 @@ function Doc({ t, words, route }: { t: T; words: Words; route: Extract<Route, { 
         )}
       </div>
       <div className={route.view === 'read' ? 'mc-body mc-reading' : 'mc-body'}>
-        {route.view === 'read' && <ReadPart t={t} id={part.id} before={doc.parts.slice(0, n - 1).map((p) => p.id)} script={part.script} heading={doc.parts.length > 1 ? `${numbered(t, n)} · ${part.name}` : ''} />}
+        {route.view === 'read' && <ReadPart t={t} id={part.id} before={doc.parts.slice(0, n - 1).map((p) => p.id)} after={doc.parts.slice(n).map((p) => p.id)} name={part.name} script={part.script} heading={doc.parts.length > 1 ? `${numbered(t, n)} · ${part.name}` : ''} />}
         {route.view === 'plan' && <Plan t={t} words={words} id={route.id} parts={doc.parts} open={part.id} />}
         {route.view === 'assets' && <Assets t={t} words={words} doc={doc.name} part={part} />}
       </div>
@@ -417,9 +418,21 @@ function Elsewhere({ t, what }: { t: T; what: DeskTermId[] }): ReactNode {
 }
 
 /** One Part, to read: the markup Publish would make of it (mobile/phonePage.ts), every word escaped by those readers. Read only. */
-function ReadPart({ t, id, before, script, heading }: { t: T; id: string; before: string[]; script: boolean; heading: string }): ReactNode {
+function ReadPart({ t, id, before, after, name, script, heading }: { t: T; id: string; before: string[]; after: string[]; name: string; script: boolean; heading: string }): ReactNode {
   const drawn = getJournalEntry(id)?.strokes;
-  const html = phonePage(id, before), there = pageElsewhere(id);
+  const html = phonePage(id, before, after), there = pageElsewhere(id), map = phoneMap(id);
+  // her Map Section: the picture her Page and her files use (studio/map/looks/pageMap.ts), its drawing code fetched only now
+  const picture = useRef<HTMLImageElement | null>(null), wish = map ? JSON.stringify(map) : '';
+  useEffect(() => {
+    if (!wish) return undefined;
+    let live = true, url = '';
+    const w = JSON.parse(wish) as NonNullable<typeof map>;
+    void import('../studio/map/looks/pageMap').then(async (m) => {
+      const made = await m.pageMap({ ...w, inches: m.pageMapInches(6.5, 9, w.turned) });
+      if (live && made && picture.current) { url = URL.createObjectURL(made.png); picture.current.src = url; }
+    });
+    return () => { live = false; if (url) URL.revokeObjectURL(url); };
+  }, [wish]);
   const body = useRef<HTMLDivElement | null>(null);
   // her pictures, asked for once the words stand; one that cannot be had says so in its place
   useEffect(() => {
@@ -432,12 +445,15 @@ function ReadPart({ t, id, before, script, heading }: { t: T; id: string; before
   const head = heading && <div className="mc-ph">{heading}</div>;
   // a page that holds only a drawing is shown as one; with words as well, the words (her ink sits over the desk's own line breaks, which the phone does not have)
   if (!html && drawn?.length) return <article className="mc-page">{head}<Drawing strokes={drawn} label={t('mobileSketch')} /><Elsewhere t={t} what={there} /></article>;
-  if (!html && !there.length) return <Nothing t={t} />;
+  // a Section the phone has no reader for says its name and nothing else
+  if (!html && !map && !there.length && buildsOf(getJournalEntry(id))) return <article className="mc-page"><div className="mc-ph">{heading ? heading : name}</div></article>;
+  if (!html && !map && !there.length) return <Nothing t={t} />;
   return (
     <article className={script ? 'mc-page mc-script' : 'mc-page'}>
       {head}
       <Elsewhere t={t} what={there} />
       <div ref={body} dangerouslySetInnerHTML={{ __html: html }} />
+      {map && <img ref={picture} className="mc-map" data-mc-map="" alt={map.title} />}
     </article>
   );
 }
