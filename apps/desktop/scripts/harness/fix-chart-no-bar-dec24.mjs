@@ -33,6 +33,7 @@ try {
     ok('N1 a press on a figure selects it alone, and no bar stands over it', chart.on >= 1 && !chart.bar && table.on >= 1 && !table.bar, { chart, table });
     // her words selected: a range over one line, and the release the bar waits for
     const pick = async (from, to) => { await js(`(() => { const rows = [...document.querySelectorAll('.forward-only-editor .wz-row')]; const a = rows.find((x) => x.textContent.startsWith(${J(from)})), b = rows.find((x) => x.textContent.startsWith(${J(to)})); const r = document.createRange(); r.setStart(a.firstChild, 0); r.setEnd(b, b.childNodes.length); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.querySelector('.forward-only-editor').dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); return null; })()`); await sleep(700); };
+    await press('.forward-only-editor .wz-row:first-child');   // her caret in words first: the figure is let go and its tools closed
     await pick('Landings', 'Landings');
     const words = await state();
     ok('N2 words selected bring the bar', words.bar && words.words.length > 3, words);
