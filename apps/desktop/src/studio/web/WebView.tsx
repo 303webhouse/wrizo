@@ -108,6 +108,8 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
     return () => el.removeEventListener('wheel', wheel);
   }, [ready]);
   const held = useRef<{ id: string | null; x: number; y: number; from: At; went: boolean } | null>(null);
+  const frame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const down = (e: Press<SVGSVGElement>) => {
     if (e.button !== 0) return;
     const id = (e.target as Element).closest('[data-web-dot]')?.getAttribute('data-web-dot') ?? null;
@@ -120,8 +122,11 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
     const dx = e.clientX - h.x, dy = e.clientY - h.y;
     if (!h.went && dx * dx + dy * dy < 16) return;
     h.went = true;
-    if (h.id) { const id = h.id; setMoved((m) => ({ ...m, [id]: { x: h.from.x + dx / view.k, y: h.from.y + dy / view.k } })); }
-    else setView((v) => ({ ...v, x: h.from.x + dx, y: h.from.y + dy }));
+    cancelAnimationFrame(frame.current);   // one drawing a frame, at her pointer's last place
+    frame.current = requestAnimationFrame(() => {
+      if (h.id) { const id = h.id; setMoved((m) => ({ ...m, [id]: { x: h.from.x + dx / view.k, y: h.from.y + dy / view.k } })); }
+      else setView((v) => ({ ...v, x: h.from.x + dx, y: h.from.y + dy }));
+    });
   };
   const up = () => {
     const h = held.current;
@@ -140,18 +145,37 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [here, boardId]);
 
-  const dots: WebDot[] = planned ? shown.cards.flatMap((c) => { const p = moved[c.id] ?? planned.at.get(c.id); return p ? [{ id: c.id, x: p.x, y: p.y, kind: c.kind, ties: c.ties, face: !!c.picture }] : []; }) : [];
-  const lit = here ? around(web, here) : null;
-  const names = planned ? dots.flatMap((d) => {
-    const n = planned.names.get(d.id), home = planned.at.get(d.id)!;
-    if (n) { const dx = d.x - home.x, dy = d.y - home.y; return [{ id: d.id, x: n.x + dx, y: n.y + dy, anchor: n.anchor, box: { l: n.box.l + dx, r: n.box.r + dx, t: n.box.t + dy, b: n.box.b + dy } as NameBox, waits: false }]; }
-    const y = d.y + reach(d.id) + size!.font * 1.05, wide = planned.widths.get(d.id) ?? 0;
-    return wide ? [{ id: d.id, x: d.x, y, anchor: 'middle' as const, box: { l: d.x - wide / 2, r: d.x + wide / 2, t: y - size!.font, b: y + 4 }, waits: true }] : [];
-  }) : [];
   const card = here ? info.get(here) ?? null : null;
   // the legend: her kinds by their own names; those that share the color of 'other' share its line
   const kinds = [...web.cards.reduce((m, c) => (c.kindName ? m.set(c.kind, (m.get(c.kind) ?? new Set<string>()).add(c.kindName)) : m), new Map<WebCard['kind'], Set<string>>())];
   const label = (c: WebCard) => `${c.name} · ${t(c.ties === 1 ? 'webTieOne' : 'webTies').replace('{n}', String(c.ties))}`;
+
+  // THE DRAWING, worked out again only when a dot, a name or what is lit changes: a pan or a zoom moves the group it stands in and nothing else
+  const scene = useMemo(() => {
+    if (!planned || !ready) return null;
+    const dots: WebDot[] = shown.cards.flatMap((c) => { const p = moved[c.id] ?? planned.at.get(c.id); return p ? [{ id: c.id, x: p.x, y: p.y, kind: c.kind, ties: c.ties, face: !!c.picture }] : []; });
+    const lit = here ? around(web, here) : null;
+    const names = dots.flatMap((d) => {
+      const n = planned.names.get(d.id), home = planned.at.get(d.id)!;
+      if (n) { const dx = d.x - home.x, dy = d.y - home.y; return [{ id: d.id, x: n.x + dx, y: n.y + dy, anchor: n.anchor, box: { l: n.box.l + dx, r: n.box.r + dx, t: n.box.t + dy, b: n.box.b + dy } as NameBox, waits: false }]; }
+      const y = d.y + reach(d.id) + size!.font * 1.05, wide = planned.widths.get(d.id) ?? 0;
+      return wide ? [{ id: d.id, x: d.x, y, anchor: 'middle' as const, box: { l: d.x - wide / 2, r: d.x + wide / 2, t: y - size!.font, b: y + 4 }, waits: true }] : [];
+    });
+    return (
+      <>
+        {hand!.hand.draw({ dots, ties: shown.ties, names: names.filter((n) => !n.waits).map((n) => n.box), open: here, lit, night, scale })}
+        {dots.filter((d) => d.face).map((d) => <Face key={d.id} file={info.get(d.id)!.picture!} x={d.x} y={d.y} quiet={!!lit && !lit.has(d.id)} square={theme === 'flux'} scale={scale} />)}
+        {names.map((n) => <text key={n.id} className={`wz-web-name${n.waits && n.id !== over ? ' wz-web-waits' : ''}${n.id === here ? ' wz-web-name-open' : ''}${lit ? (lit.has(n.id) ? ' wz-web-name-lit' : ' wz-web-quiet') : ''}`} data-web-name={n.id} x={n.x} y={n.y} textAnchor={n.anchor}>{info.get(n.id)!.name}</text>)}
+        {dots.map((d) => {
+          const c = info.get(d.id)!;
+          return <circle key={d.id} className="wz-web-press" data-web-dot={d.id} data-web-ties={c.ties} data-web-kind={c.kind} cx={d.x} cy={d.y} r={Math.max(13, reach(d.id))} tabIndex={0} role="button" aria-label={label(c)} aria-pressed={d.id === here}
+            onPointerEnter={() => setOver(d.id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(d.id)} onBlur={() => setOver(null)}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(d.id); } }} />;
+        })}
+      </>
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planned, moved, here, over, night, theme, scale, shown, web, t]);
 
   return (
     <div className="wz-web" ref={root} data-web="">
@@ -159,15 +183,7 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
         <>
           <svg ref={sheet} className="wz-web-sheet" width={size?.w ?? 0} height={size?.h ?? 0} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { held.current = null; }} data-web-sheet="">
             <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
-              {ready && planned && hand!.hand.draw({ dots, ties: shown.ties, names: names.filter((n) => !n.waits).map((n) => n.box), open: here, lit, night, scale })}
-              {dots.filter((d) => d.face).map((d) => <Face key={d.id} file={info.get(d.id)!.picture!} x={d.x} y={d.y} quiet={!!lit && !lit.has(d.id)} square={theme === 'flux'} scale={scale} />)}
-              {names.map((n) => <text key={n.id} className={`wz-web-name${n.waits && n.id !== over ? ' wz-web-waits' : ''}${n.id === here ? ' wz-web-name-open' : ''}${lit ? (lit.has(n.id) ? ' wz-web-name-lit' : ' wz-web-quiet') : ''}`} data-web-name={n.id} x={n.x} y={n.y} textAnchor={n.anchor}>{info.get(n.id)!.name}</text>)}
-              {dots.map((d) => {
-                const c = info.get(d.id)!;
-                return <circle key={d.id} className="wz-web-press" data-web-dot={d.id} data-web-ties={c.ties} data-web-kind={c.kind} cx={d.x} cy={d.y} r={Math.max(13, reach(d.id))} tabIndex={0} role="button" aria-label={label(c)} aria-pressed={d.id === here}
-                  onPointerEnter={() => setOver(d.id)} onPointerLeave={() => setOver(null)} onFocus={() => setOver(d.id)} onBlur={() => setOver(null)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(d.id); } }} />;
-              })}
+              {scene}
             </g>
           </svg>
           {kinds.length > 0 && (
