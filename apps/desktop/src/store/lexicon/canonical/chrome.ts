@@ -3389,4 +3389,12 @@ export const CANONICAL_CHROME = {
   ccFailed: "The AI could not answer. Nothing was changed. Try again in a moment.",
   ccLimit: "The Tutor has reached its limit for now. Try again later.",
   ccOff: "This is not turned on yet.",
+  // THE CHARACTER SCREEN (VISUAL-B, Dec 24; the brief's words). PROPOSED, the Wrizors dress them.
+  whoFull: "Open Full Size",
+  whoAbout: "Who are they?",
+  whoNoLines: "No line names them yet.",
+  whoNoEvents: "No event names them yet.",
+  whoParent: "Parent",
+  whoPartner: "Partner",
+  whoChild: "Child",
 } satisfies Partial<Record<DeskTermId, string>>;

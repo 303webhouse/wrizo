@@ -75,7 +75,7 @@ function rowFor(scope: SaidScope, rows: readonly SaidRow[], card: { board: strin
 }
 
 /** Her lines, a heading for each Page (and Section, where a Page has several), each sentence a press to its place. */
-function Groups({ scope, lines, here, cur, shut: shutList, onShut, onLine }: { scope: SaidScope; lines: Line[]; here: string | null; cur: string | null; shut: readonly string[]; onShut: (shut: string[]) => void; onLine: (line: Line) => void }) {
+export function Groups({ scope, lines, here, cur, shut: shutList, onShut, onLine }: { scope: SaidScope; lines: Line[]; here: string | null; cur: string | null; shut: readonly string[]; onShut: (shut: string[]) => void; onLine: (line: Line) => void }) {
   const { t } = useDeskLexicon();
   const untitled = t('reorgUntitled');
   // her lines come in the order of her Pages and Sections; a group is one Section's run

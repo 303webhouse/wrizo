@@ -57,6 +57,7 @@ import { useActionToast } from './ActionToast';
 import { SaveBoardPreset } from '../reorg/backMenu/SaveBoardPreset';
 import { PresetPicker } from '../reorg/backMenu/PresetPicker';
 import { makeBoardFromPreset } from '../reorg/backMenu/myBoardPresets';
+import { backPath } from '../reorg/world/worldTrip';
 import { BackBox } from '../reorg/BackBox';
 import { useBoardPictures } from './board/useBoardPictures';
 import { isPictureCard, useTraceOver } from './board/useTraceOver';
@@ -2234,6 +2235,9 @@ export function BoardEditor({ id }: { id: string }) {
           <div className="sprint-actions" style={{ display: 'flex', alignItems: 'center', gap: 12, marginLeft: 0 }}>
             {madeBack && <BackBox words={t('myPresetBackTo').replace('{name}', () => madeBack.name)} name={madeBack.name} here={id} hereName={boardName(initialEntry?.text ?? '', 'Untitled')} to={madeBack.id}
               leave={() => flushNow()} onBack={() => { flushNow(); navigate(`/page/${madeBack.id}`); }} />}
+            {/* she came from a person's own screen (reorg/character/): one press takes her back to it */}
+            {fromSt?.fromBoardId?.startsWith('who:') && <BackBox words={t('myPresetBackTo').replace('{name}', () => fromSt.fromBoardTitle ?? '')} name={fromSt.fromBoardTitle ?? ''} here={id} hereName={boardName(initialEntry?.text ?? '', 'Untitled')} to={fromSt.fromBoardId}
+              leave={() => flushNow()} onBack={() => { flushNow(); navigate(backPath(fromSt.fromBoardId as string)); }} />}
             {/* PARKED, NOT DELETED (Dec 23: it is the views' own door now, above): !isSystemBoard && !pairedPageId && <button type="button" className="btn-quiet board-pair" onClick={pairWithNewPage}>{t('boardPairWithPage')}</button> */}
             {canUndo ? <button type="button" className="btn-quiet" onClick={undo}>Undo</button>
               : reorgTop && !isSystemBoard && <button type="button" tabIndex={-1} aria-hidden="true" className="btn-quiet" data-top-strut>{'\u00a0'}</button>}{/* Undo's place, unseen and with no width: the row is as high before her first change as after it, so the Board stands still (Fable, Dec 23, 6:02 pm: "A Board that stands still is worth 4 px"; in Machina a Board with Pages went down 4 px, in Nomad 1 at 2560) */}

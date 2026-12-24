@@ -1,0 +1,271 @@
+// THE CHARACTER SCREEN (VISUAL-B; Fable, Dec 24, 8:09 am; character-screen-brief-dec24.md): one person, one screen, at full size, with everybody else on one line under them. It is the same Card, opened large:
+// every word typed here goes to the Card by the Card's own writer, every link by its own picker, a picture by the Portrait's own road, a Silhouette by Keep. NOTHING NEW IS KEPT: opening, turning and closing write
+// nothing. The name, the figure and her lines stand at once; the lines about them and the years are read after, off the first paint.
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import type { Box, CardValue } from '../../types';
+import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
+import { boardName, firstLine } from '../../store/entryText';
+import { withCardValue, rowsOfCard } from '../../store/cardKinds';
+import { isPictureField, picturesOn } from '../../store/peoplePickers';
+import { withKeptHere, withKeptHereUndone, PORTRAIT } from '../../store/keptNew';
+import { leftOpen } from '../../store/leftOpen';
+import { withCardText } from '../../store/textMarks';
+import { registerFlush } from '../../store/flushRegistry';
+import { flushNow, getJournalEntry, subscribe } from '../../store/persistence';
+import { routeForEntry } from '../../store/routeForEntry';
+import { placeOfEntry, sectionsOf } from '../../store/place';
+import { ageAt, type PersonRow } from '../../store/worldRoom';
+import { cardForms, linesOf, mentionsOf, type Line } from '../../store/mentions';
+import { extractIncomingText, notePasteBlocked, shadowAllows } from '../../store/voiceWall';
+import { useFileUrl } from '../../store/useFileUrl';
+import { useTriedOn } from '../../studio/people/tried';
+import { prefersReducedMotion } from '../../store/ambianceDial';
+import { writeBoard } from '../world/worldData';
+import { CardFacts } from '../CardFields';
+import { Groups } from '../WhereSaid';
+import { saidScope, type SaidScope } from '../whereSaidRead';
+import { wantJump } from '../search/openScript';
+import { castOf, familyOf, nameAndWords, placeOf, yearsOf, type Kin } from './characterData';
+import { BigFigure, Bust } from './figures';
+import CastLine from './CastLine';
+import { characterPath, fromCharacter, goingIn, takeSeed } from './door';
+
+const PeopleTray = lazy(() => import('../../studio/people/PeopleTray').catch(() => ({ default: (_: { t: (k: DeskTermId) => string; active: boolean; onShut: () => void }): null => null })));
+const SAVE_MS = 600;
+const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
+const typing = (t: EventTarget | null): boolean => !!(t as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"]');
+
+const BackMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 010 12h-3" /></svg>;
+const SilMark = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6" r="3" /><path d="M8.6 11h6.8l1.4 5h-2.2l-.6 5h-4l-.6-5H7.2z" /></svg>;
+const PicMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" /><path d="m4 16 5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9" r="1.2" /></svg>;
+
+function Thumb({ file }: { file: string }) {
+  const url = useFileUrl(file);
+  return url ? <img src={url} alt="" draggable={false} /> : null;
+}
+function Crest({ file }: { file: string }) {
+  const url = useFileUrl(file);
+  return url ? <img className="wz-who-crest" src={url} alt="" draggable={false} /> : null;
+}
+function useSize<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return [ref, size] as const;
+}
+
+export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { boardId: string; cardId: string; onTurn: (card: string) => void; onBack: () => void }) {
+  const { t } = useDeskLexicon();
+  const navigate = useNavigate();
+  const [bumped, setBumped] = useState(0);
+  useEffect(() => subscribe(() => setBumped((n) => n + 1)), []);
+  const place = useMemo(() => placeOf(boardId, cardId), [boardId, cardId, bumped]);
+  const cast = useMemo(() => (place ? castOf(place) : []), [place]);
+  const me: PersonRow | null = cast.find((r) => r.card === cardId) ?? null;
+  const card = place?.card;
+
+  // HER NAME AND WORDS, typed where they stand, written by the Card's own writer a breath after the last key
+  const [text, setText] = useState(() => nameAndWords(card?.text ?? ''));
+  const held = useRef<{ card: string; board: string; text: string } | null>(null), timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flush = () => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    const h = held.current;
+    held.current = null;
+    if (h) writeBoard(h.board, (was) => was.map((b) => (b.id === h.card && b.text !== h.text ? withCardText(b, h.text) : b)));
+  };
+  const flushRef = useRef(flush);
+  flushRef.current = flush;
+  useEffect(() => { const off = registerFlush(() => flushRef.current()); return () => { off(); flushRef.current(); }; }, []);
+  useEffect(() => { if (!held.current) setText(nameAndWords(card?.text ?? '')); }, [card?.id, card?.text]);
+  const type = (next: { name: string; words: string }) => {
+    setText(next);
+    held.current = { card: cardId, board: boardId, text: next.words ? `${next.name}\n${next.words}` : next.name };
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => flushRef.current(), SAVE_MS);
+  };
+
+  const apply = (change: (boxes: Box[]) => Box[]) => { flushRef.current(); writeBoard(boardId, change); };
+  const boxes = place ? (getJournalEntry(boardId)?.boxes ?? []).filter((b) => !b.deletedAt && !b.purgedAt) : [];
+  const open = card ? leftOpen(boxes, card, t) : null;
+  const asks = useMemo(() => Object.fromEntries((open?.lines ?? []).map((l) => [l.id, l.ask])), [open?.lines.map((l) => `${l.id}:${l.ask}`).join('|')]);
+
+  // the figure, and what is tried on it from the tray
+  const tried = useTriedOn();
+  const [tray, setTray] = useState(false), [pick, setPick] = useState(false);
+  const [figRef, fig] = useSize<HTMLElement>();
+  const [footRef, foot] = useSize<HTMLDivElement>();
+  const big = typeof window !== 'undefined' && window.innerWidth >= 1600;
+  const keep = {
+    here: true,
+    press: (value: CardValue) => {
+      const was = getJournalEntry(boardId)?.boxes?.find((b) => b.id === cardId)?.fields?.[PORTRAIT];
+      apply((prev) => withKeptHere(prev, cardId, value));
+      return () => apply((prev) => withKeptHereUndone(prev, cardId, value, was));
+    },
+  };
+  const portraitRow = card ? rowsOfCard(boxes, card).find((r) => isPictureField(r.id)) : undefined;
+  const pictures = card ? picturesOn(boxes, card.id) : [];
+
+  // THE LINES ABOUT THEM AND THE YEARS, after the first paint
+  const [read, setRead] = useState<{ scope: SaidScope; lines: Line[] } | null>(null);
+  const [shutGroups, setShutGroups] = useState<readonly string[]>([]);
+  useEffect(() => {
+    setRead(null);
+    const run = window.setTimeout(() => {
+      const scope = saidScope(boardId, t('reorgUntitled'));
+      const found = scope && cardForms(scope.boards, boardId, cardId);
+      setRead(scope && found ? { scope, lines: linesOf(mentionsOf({ name: found.card.name, also: found.card.also }, scope.pages, [...found.others, ...(found.card.parts ?? [])])) } : null);
+    }, 30);
+    return () => window.clearTimeout(run);
+  }, [boardId, cardId]);
+  const years = useMemo(() => (place ? yearsOf(place, { event: t('eventKind'), when: t('eventFieldWhen'), timeline: t('guideProjBoardTimeline') }) : []), [place]);
+
+  // the arrival: the small figure grows into the large one's place; the words come up behind it. It ends at her first key or press
+  const screen = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const from = takeSeed(), el = figRef.current, root = screen.current;
+    if (!el || !root || prefersReducedMotion() || typeof el.animate !== 'function') return;
+    const to = el.getBoundingClientRect();
+    const moves: Animation[] = [];
+    if (from && to.width && to.height) {
+      const k = Math.min(from.w / to.width, from.h / to.height);
+      moves.push(el.animate([{ transformOrigin: 'top left', transform: `translate(${from.l - to.left}px, ${from.t - to.top}px) scale(${k})` }, { transformOrigin: 'top left', transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' }));
+    }
+    for (const part of root.querySelectorAll('[data-who-words]')) moves.push(part.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 120, fill: 'backwards' }));
+    const end = () => moves.forEach((a) => a.finish());
+    window.addEventListener('keydown', end, { once: true, capture: true });
+    window.addEventListener('pointerdown', end, { once: true, capture: true });
+    return () => { window.removeEventListener('keydown', end, true); window.removeEventListener('pointerdown', end, true); end(); };
+  }, [cardId]);
+
+  // to another of them: the new one grows out of their place in the line
+  // a long name goes to two lines; one that would need three is set at the smaller size
+  const nameRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = nameRef.current;
+    if (!el) return;
+    el.classList.remove('long');
+    const one = parseFloat(getComputedStyle(el).lineHeight);
+    el.classList.toggle('long', one > 0 && el.scrollHeight > one * 2.5);
+  }, [text.name, big, cardId, fig.w]);
+
+  const turn = (to: string) => { if (to === cardId) return; flushRef.current(); goingIn(characterPath(boardId, to), screen.current?.querySelector(`[data-who-cast="${to}"]`)); onTurn(to); };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      if (e.key === 'Escape') {
+        if (tray) { e.preventDefault(); setTray(false); return; }
+        if (pick) { e.preventDefault(); setPick(false); return; }
+        if (typing(e.target) || document.querySelector('[role="dialog"], .board-popup-backdrop')) return;
+        e.preventDefault(); onBack(); return;
+      }
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || tray) return;
+      const at = cast.findIndex((r) => r.card === cardId), next = cast[at + (e.key === 'ArrowLeft' ? -1 : 1)];
+      if (next) { e.preventDefault(); turn(next.card); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
+
+  if (!place || !card || !me) return null;
+  const family = familyOf(place, cast);
+  const house = me.house;
+  const nameRows = rowsOfCard(boxes, card);
+  const houseRow = nameRows.find((r) => r.id === 'house');
+  const goLine = (line: Line) => {
+    const to = getJournalEntry(line.section);
+    if (!to) return;
+    flushRef.current(); flushNow();
+    if (line.element) wantJump(to.id, line.element);
+    navigate(routeForEntry(to), { state: { fromBoardId: fromCharacter(boardId, cardId), fromBoardTitle: me.name || boardName(card.text, '') } });
+  };
+  const kinTile = (k: Kin, role: string) => (
+    <button key={k.card} type="button" className={`wz-who-kin${k.card === cardId ? ' me' : ''}`} data-who-kin={k.card} onClick={() => turn(k.card)} disabled={!k.row}>
+      <span className="wz-who-kinframe">{k.row && <Bust who={{ file: k.row.picture, kept: k.row.kept, name: k.name }} w={big ? 112 : 66} h={big ? 124 : 76} />}</span>
+      <span className="wz-who-kinname">{k.name}</span>
+      <small>{role || k.row?.born || ''}</small>
+    </button>
+  );
+  const parentRole = t('whoParent'), likeness = { file: me.picture, kept: me.kept, name: me.name };
+  const lineCount = read?.lines.length ?? 0;
+
+  return (
+    <div className="wz-who" ref={screen} data-who={cardId} data-who-house={houseRow && typeof houseRow.value === 'object' && houseRow.value ? '' : undefined}>
+      <section className="wz-who-fig" ref={figRef as never} data-who-fig="">
+        <BigFigure who={likeness} tried={tried} w={fig.w} h={fig.h} foot={big ? 52 : 22} air={big ? 118 : 70} side={big ? 120 : 36} ask={open?.portrait ?? (!me.picture && !me.kept ? t('openPortrait') : null)} />
+        <button type="button" className="wz-who-tool wz-who-back" data-who-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onClick={onBack}><BackMark /></button>
+        <span className="wz-who-tools">
+          {portraitRow && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /></button>}
+          {portraitRow && <button type="button" className="wz-who-tool" data-who-pic="" aria-label={t('cardFieldPicture')} title={t('cardFieldPicture')} aria-expanded={pick} onClick={() => { setTray(false); setPick((v) => !v); }}><PicMark /></button>}
+        </span>
+        {pick && portraitRow && (
+          <div className="wz-who-pick" role="group" aria-label={t('cardFieldPicture')} data-who-pick="">
+            {!pictures.length && <span>{t('cardFieldNoPictures')}</span>}
+            {pictures.map((p, i) => <button key={p.id} type="button" data-picture={p.id} aria-label={boardName(p.text, `${t('cardFieldPicture')} ${i + 1}`)} onClick={() => { apply((prev) => withCardValue(prev, cardId, portraitRow.id, { e: boardId, b: p.id })); setPick(false); }}><Thumb file={p.file as string} /></button>)}
+            {portraitRow.value && typeof portraitRow.value === 'object' && <button type="button" className="wz-who-clear" onClick={() => { apply((prev) => withCardValue(prev, cardId, portraitRow.id, null)); setPick(false); }}>{t('cardFieldClear').replace('{name}', () => portraitRow.name ?? t('cardFieldPicture'))}</button>}
+          </div>
+        )}
+      </section>
+
+      <section className="wz-who-mid" data-who-words="">
+        <div className="wz-who-house" data-who-house-line="">{house && <>{house.crest && <Crest file={house.crest} />}{house.name}</>}</div>
+        <textarea ref={nameRef} className="wz-who-name" rows={1} aria-label={t('cardKindName')} value={text.name} placeholder={t('cardFieldPlain')} onChange={(e) => type({ ...text, name: e.target.value.replace(/\n/g, ' ') })} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); } }} onPaste={wall} onDrop={wall} data-who-name="" />
+        <textarea className="wz-who-bio" aria-label={t('whoAbout')} value={text.words} placeholder={t('whoAbout')} rows={2} onChange={(e) => type({ ...text, words: e.target.value })} onPaste={wall} onDrop={wall} data-who-bio="" />
+        <CardFacts key={cardId} face boardId={boardId} boxes={boxes} card={card} apply={apply} asks={asks}
+          pages={() => sectionsOf(placeOfEntry(place.board), 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(e.text) }))}
+          boards={() => place.boards.filter((b) => b.id !== boardId).map((b) => ({ id: b.id, title: b.name, boxes: b.boxes ?? [] }))} />
+        {family && (
+          <div className="wz-who-family" data-who-family="">
+            <h2>{t('chartFamily')}</h2>
+            <div className="wz-who-row">
+              {family.parents.map((k) => kinTile(k, parentRole))}
+              {family.parents.length > 0 && <i className="wz-who-joint" aria-hidden="true" />}
+              {family.with.map((k) => kinTile(k, ''))}
+              {family.partners.length > 0 && <i className="wz-who-joint double" aria-hidden="true" />}
+              {family.partners.map((k) => kinTile(k, t('whoPartner')))}
+              {family.children.length > 0 && <i className="wz-who-joint" aria-hidden="true" />}
+              {family.children.map((k) => kinTile(k, t('whoChild')))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="wz-who-right" data-who-words="">
+        <div className="wz-who-said" data-who-said="">
+          <h2>{t('whereSaid')} <small>{lineCount}</small></h2>
+          <div className="wz-who-lines">
+            {read && lineCount > 0 ? <Groups scope={read.scope} lines={read.lines} here={null} cur={null} shut={shutGroups} onShut={setShutGroups} onLine={goLine} />
+              : read !== null || !place ? <p className="wz-who-quiet">{t('whoNoLines')}</p> : null}
+          </div>
+        </div>
+        <div className="wz-who-years" data-who-years="">
+          <h2>{t('guideProjBoardTimeline')} <small>{years.length}</small>{years.some((y) => me.born && y.when && ageAt(me.born, y.when) !== null) && <em>{t('worldBuiltIn')}</em>}</h2>
+          {!years.length && <p className="wz-who-quiet">{t('whoNoEvents')}</p>}
+          {years.map((y) => {
+            const age = me.born && y.when ? ageAt(me.born, y.when) : null;
+            const eventBoard = place.boards.find((b) => (b.boxes ?? []).some((x) => x.id === y.event.card));
+            return (
+              <button key={y.event.card} type="button" className="wz-who-year" data-who-year={y.event.card} onClick={() => { if (!eventBoard) return; flushRef.current(); navigate(`/page/${eventBoard.id}`, { state: { openCardId: y.event.card, fromBoardId: fromCharacter(boardId, cardId), fromBoardTitle: me.name } }); }}>
+                <i>{y.when ?? ''}</i><span>{y.name}</span><u>{age ?? ''}</u>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="wz-who-cast" ref={footRef} data-who-castline="">
+        {tray ? <div className="wz-dice-tray wz-who-tray" data-dice-tray=""><Suspense fallback={null}><PeopleTray t={t} active onShut={() => setTray(false)} keep={keep} /></Suspense></div>
+          : <CastLine cast={cast} on={cardId} w={foot.w} h={foot.h} big={big} onTurn={turn} />}
+      </section>
+    </div>
+  );
+}

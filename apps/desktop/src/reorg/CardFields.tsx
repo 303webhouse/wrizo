@@ -12,6 +12,10 @@ import { TriedFigure, useTriedShape } from './TriedShape';
 import { KeptFigure } from './KeptFigure';
 import { isKept } from '../store/keptPerson';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/voiceWall';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useTheme } from '../store/theme';
+import { flushNow } from '../store/persistence';
+import { characterOn, characterPath, goingIn } from './character/door';
 import type { Box, CardFieldDef } from '../types';
 
 // KINDS AND FIELDS ON AN OPENED CARD (PRESETS-B; mockup G22a; behind ?plans=1, Machina). CardFacts: the Card's kind and its values, above its words. CardKindPanel: "Fields for <kind>", where they are added,
@@ -24,6 +28,8 @@ export interface CardFieldsProps {
   pages: () => { id: string; title: string }[];
   /** the Project's other Boards, for a place (People and Houses) */
   boards?: () => OtherBoard[];
+  /** a question for each empty line, where the screen asks them all (the Character screen) */
+  asks?: Readonly<Record<string, string>>;
 }
 
 const NEW = ' new';
@@ -50,7 +56,7 @@ function NameInput({ name, label, onName, className, onFocus, onDone }: { name: 
   );
 }
 
-export function CardFacts({ boxes, card, apply, pages, boards, boardId, face }: CardFieldsProps & { boardId: string; face?: boolean }) {
+export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, asks }: CardFieldsProps & { boardId: string; face?: boolean }) {
   const rolled = !!useTriedShape() && faceKind(boxes, card) === 'person';
   const { t } = useDeskLexicon();
   const kinds = kindsOn(boxes);
@@ -95,8 +101,8 @@ export function CardFacts({ boxes, card, apply, pages, boards, boardId, face }: 
             : <dt>{row.name}</dt>}
           <dd>
             {face && row.type === 'link' && !(row.value && typeof row.value === 'object')
-              ? <span className="wz-cf-empty"><CardMark mark={markOf(row, boxes)} /><FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} /></span>
-              : <FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} />}
+              ? <span className="wz-cf-empty"><CardMark mark={markOf(row, boxes)} /><FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} asks={asks} /></span>
+              : <FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} asks={asks} />}
           </dd>
         </div>
       ))}
@@ -164,10 +170,10 @@ function PlacePick({ row, boxes, card, apply, boards, boardId, name, ask }: Card
   );
 }
 
-function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: CardFieldsProps & { row: CardFieldRow; boardId: string; face?: boolean }) {
+function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face, asks }: CardFieldsProps & { row: CardFieldRow; boardId: string; face?: boolean }) {
   const { t } = useDeskLexicon();
   const name = row.name ?? t('cardFieldPlain');
-  const ask = useAsked(card.id, row.id);   // What Did You Leave Open? (reorg/LeftOpenRow.tsx): a grey question in an empty line, never her words
+  const asked = useAsked(card.id, row.id), ask = asks?.[row.id] ?? asked;   // What Did You Leave Open? (reorg/LeftOpenRow.tsx): a grey question in an empty line, never her words
   if (row.type === 'text') {
     return (
       <input className="wz-cf-value" aria-label={name} placeholder={ask ?? undefined} value={typeof row.value === 'string' ? row.value : ''} maxLength={MAX_VALUE}
@@ -254,15 +260,23 @@ export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: 
   const asked = useAskedPortrait(card.id);   // What Did You Leave Open?: the empty portrait asks its own question
   const kind = faceKind(boxes, card) ?? undefined;
   const tried = useTriedShape();   // a shape tried on from the tray (Silhouettes): her own picture is back the moment she points away
+  // the way to her whole screen (reorg/character/): a small mark at the portrait's corner, where the theme is dressed for it
+  const theme = useTheme(), navigate = useNavigate(), { pathname } = useLocation();
+  const full = kind === 'person' && characterOn(theme) && (
+    <button type="button" className="wz-cf-full" data-card-full="" aria-label={t('whoFull')} title={t('whoFull')} onClick={(e) => { flushNow(); goingIn(pathname, e.currentTarget.parentElement); navigate(characterPath(boardId, card.id)); }}>
+      <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.500 2.500h4v4M13.500 2.500 9 7M6.500 13.500h-4v-4M2.500 13.500 7 9" /></svg>
+    </button>
+  );
   const own = url ? <img src={url} alt={name} draggable={false} /> : asked ? <span className="wz-cf-asked">{asked}</span> : <span aria-hidden="true">{initial}</span>;
   // a person kept from the tray stands where a picture would (store/keptPerson.ts); one tried on from the tray stands over either, only while she is pointed at
   const picture = kind === 'person' && tried ? <TriedFigure html={tried.html} /> : <KeptFigure value={value} className="wz-cf-tried" fallback={own} />;
-  if (!row) return <div className="wz-cf-face" data-card-face="" data-face-kind={kind}><span className="wz-cf-face-open">{picture}</span></div>;
+  if (!row) return <div className="wz-cf-face" data-card-face="" data-face-kind={kind}><span className="wz-cf-face-open">{picture}</span>{full}</div>;
   const shut = (e: KeyboardEvent) => { if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setOpen(false); } };
   const pictures = picturesOn(boxes, card.id);
   return (
     <div className="wz-cf-face" data-card-face="" data-face-kind={kind} onKeyDown={shut}>
       <button type="button" className="wz-cf-face-open" aria-label={name} title={name} aria-expanded={open} onClick={() => setOpen((v) => !v)}>{picture}</button>
+      {full}
       {open && (
         <div className="wz-cf-face-pick" role="group" aria-label={name}>
           {!pictures.length && <span className="wz-cf-none" data-card-none="">{t('cardFieldNoPictures')}</span>}

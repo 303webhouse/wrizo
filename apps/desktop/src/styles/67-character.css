@@ -1,0 +1,118 @@
+/* THE CHARACTER SCREEN IN MACHINA (VISUAL-B; Fable, Dec 24, 8:09 am; character-screen-brief-dec24.md and the mock's sizes): the figure on paper at the left, her name and lines in the middle, what names them at the
+   right, and everybody on one line at the foot. 2560 first; under 1600 the mock's smaller sizes. Arbor and Flux dress it in their rooms' own materials when Machina stands; NOMAD dresses Nomad's. */
+:root[data-theme='machina'] .wz-who-host{ --frame-max:100vw; }
+.wz-who-gap{ height:16px; }
+:root[data-theme='machina'] .wz-who{ --who-paper:#F7F3E8; --who-floor:#EDE6D3; --who-line:#CFC7B2; --who-field:var(--ink-800); --who-quiet:var(--text-mid); --who-rule:var(--ink-border-strong); --who-green:var(--accent-green, #8CC084); --who-ground-ink:#14171A;
+  box-sizing:border-box; display:grid; grid-template-columns:760px minmax(0,1fr) 800px; grid-template-rows:minmax(0,1fr) 262px; gap:0 36px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 20px 20px calc(var(--strip-width) + 40px); height:calc(100vh - 102px - 6px); min-height:520px; color:var(--text-hi); font-family:var(--font-prose); }
+:root[data-theme='machina'] .wz-who-bare .wz-who{ padding-left:20px; width:100%; margin:0; }
+.wz-who-fig{ position:relative; min-width:0; min-height:0; overflow:hidden; background:var(--who-paper); }
+.wz-who-big{ position:absolute; left:0; bottom:0; display:block; }
+.wz-who-floor{ fill:var(--who-floor); }
+.wz-who-ground{ stroke:var(--who-line); stroke-width:2; }
+.wz-who-picture{ position:absolute; object-fit:contain; object-position:center bottom; }
+.wz-who-initial{ font-family:var(--font-mono); font-weight:700; fill:#D9D1BB; }
+.wz-who-shape{ font-family:var(--font-prose); font-style:italic; font-size:21px; fill:#5B5F55; }
+.wz-who-tool{ position:absolute; display:grid; place-items:center; width:40px; height:40px; padding:0; border:0; background:rgba(34,38,42,.07); color:#3A4148; cursor:pointer; }
+.wz-who-tool:hover, .wz-who-tool[aria-pressed='true'], .wz-who-tool[aria-expanded='true']{ background:rgba(34,38,42,.16); }
+.wz-who-tool:focus-visible{ outline:2px solid #3A4148; outline-offset:2px; }
+.wz-who-tool > svg{ width:20px; height:20px; }
+.wz-who-back{ left:14px; top:14px; }
+.wz-who-tools{ position:absolute; right:14px; top:14px; display:flex; gap:6px; }
+.wz-who-tools > .wz-who-tool{ position:static; }
+.wz-who-pick{ position:absolute; right:14px; top:62px; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:8px; max-width:calc(100% - 28px); padding:10px; background:var(--ink-900); color:var(--text-mid); }
+.wz-who-pick button{ padding:0; border:2px solid transparent; background:none; cursor:pointer; color:inherit; font:inherit; }
+.wz-who-pick button:hover, .wz-who-pick button:focus-visible{ border-color:var(--text-hi); }
+.wz-who-pick img{ display:block; width:64px; height:80px; object-fit:cover; }
+/* the middle: House, name, words, her lines, the family */
+.wz-who-mid{ min-width:0; min-height:0; overflow-y:auto; padding-top:2px; scrollbar-width:thin; }
+.wz-who-house{ display:flex; align-items:center; gap:12px; height:30px; margin:6px 0 12px; font-family:var(--font-mono); font-weight:500; font-size:17px; line-height:1; color:var(--who-quiet); }
+.wz-who-crest{ width:26px; height:30px; object-fit:contain; }
+:root[data-theme='machina'] .wz-who textarea.wz-who-name{ display:block; width:100%; margin:0; padding:0; border:0; background:none; resize:none; overflow:hidden; color:var(--text-hi); font-family:var(--font-mono); font-weight:700; font-size:56px; line-height:1.08; letter-spacing:-.01em; field-sizing:content; }
+:root[data-theme='machina'] .wz-who textarea.wz-who-name.long{ font-size:40px; }
+:root[data-theme='machina'] .wz-who textarea.wz-who-bio{ display:block; width:100%; max-width:30em; margin:14px 0 26px; padding:0; border:0; background:none; resize:none; color:var(--text-hi); font-family:var(--font-prose); font-size:23px; line-height:1.45; field-sizing:content; }
+:root[data-theme='machina'] .wz-who textarea.wz-who-bio::placeholder, :root[data-theme='machina'] .wz-who textarea.wz-who-name::placeholder{ color:var(--who-quiet); font-style:italic; }
+:root[data-theme='machina'] .wz-who .wz-who-mid :is(input, textarea):focus-visible{ outline:1px solid var(--text-hi); outline-offset:4px; }
+/* her lines are the Card's own (reorg/CardFields.tsx): the kind is not asked here, and a House that is named stands above her name */
+:root[data-theme='machina'] .wz-who .wz-cf-facts{ display:block; margin:0; }
+:root[data-theme='machina'] .wz-who .wz-cf-facts > .wz-cf-row{ display:grid; grid-template-columns:176px minmax(0,1fr); align-items:start; margin:0 0 4px; padding:0; border:0; }
+:root[data-theme='machina'] .wz-who .wz-cf-facts > .wz-cf-row[data-kind-row]{ display:none; }
+:root[data-theme='machina'] .wz-who[data-who-house] .wz-cf-facts > .wz-cf-row[data-card-field='house']{ display:none; }
+:root[data-theme='machina'] .wz-who .wz-cf-row > dt{ margin:0; font-family:var(--font-mono); font-weight:500; font-size:14px; line-height:44px; letter-spacing:.08em; text-transform:uppercase; color:var(--who-quiet); }
+:root[data-theme='machina'] .wz-who .wz-cf-row > dd{ box-sizing:border-box; display:flex; align-items:center; min-width:0; min-height:44px; margin:0; padding:0 14px; background:var(--who-field); font-size:20px; }
+:root[data-theme='machina'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ flex:1 1 auto; width:100%; max-width:none; height:44px; margin:0; padding:0; border:0; background:transparent; color:var(--text-hi); font-family:var(--font-prose); font-size:20px; }
+:root[data-theme='machina'] .wz-who .wz-cf-row dd input.wz-cf-value::placeholder, :root[data-theme='machina'] .wz-who .wz-cf-row dd select.wz-cf-value[data-card-asked]{ color:var(--who-quiet); font-style:italic; }
+:root[data-theme='machina'] .wz-who .wz-cf-row dd select.wz-cf-value option{ background:var(--ink-900); color:var(--text-hi); font-style:normal; }
+:root[data-theme='machina'] .wz-who .wz-cf-empty{ display:flex; flex:1 1 auto; align-items:center; gap:8px; }
+:root[data-theme='machina'] .wz-who h2{ display:flex; align-items:baseline; gap:12px; margin:0 0 10px; padding:0 0 9px; border-bottom:2px solid var(--who-rule); font-family:var(--font-mono); font-weight:700; font-size:20px; line-height:1.2; color:var(--text-hi); }
+:root[data-theme='machina'] .wz-who h2 small{ font-weight:500; font-size:17px; color:var(--who-quiet); }
+:root[data-theme='machina'] .wz-who h2 em{ margin-left:auto; padding:4px 6px; border:1px solid var(--who-green); font-style:normal; font-weight:500; font-size:14px; line-height:1; letter-spacing:.08em; text-transform:uppercase; color:var(--who-green); }
+.wz-who-family{ margin-top:30px; }
+.wz-who-row{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px; }
+:root[data-theme='machina'] .wz-who-kin{ display:flex; flex-direction:column; align-items:center; width:112px; padding:0; border:0; background:none; color:var(--text-hi); font-family:var(--font-prose); font-size:16px; line-height:1.25; cursor:pointer; }
+.wz-who-kinframe{ display:flex; align-items:center; justify-content:center; width:100%; height:124px; margin-bottom:7px; overflow:hidden; background:var(--who-paper); }
+.wz-who-kin.me .wz-who-kinframe{ box-shadow:inset 0 -4px 0 var(--orange, #FF9900); }
+.wz-who-kin:focus-visible .wz-who-kinframe{ outline:2px solid var(--text-hi); outline-offset:2px; }
+.wz-who-kin-initial{ font-family:var(--font-mono); font-weight:700; font-size:54px; color:#B9AF94; }
+:root[data-theme='machina'] .wz-who-kin small{ display:block; font-size:15px; color:var(--who-quiet); }
+.wz-who-joint{ align-self:center; width:34px; height:2px; margin:0 -4px 46px; background:var(--who-quiet); }
+.wz-who-joint.double{ height:6px; background:none; border-top:2px solid var(--who-quiet); border-bottom:2px solid var(--who-quiet); }
+/* the right: what names them, and their years */
+.wz-who-right{ display:grid; grid-template-rows:minmax(0,1fr) auto; gap:24px; min-width:0; min-height:0; padding-right:6px; }
+.wz-who-said{ display:flex; flex-direction:column; min-height:0; }
+.wz-who-lines{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:thin; }
+:root[data-theme='machina'] .wz-who .wz-said-grouphead{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; margin:16px 0 8px; padding:0; border:0; background:none; color:var(--who-quiet); font-family:var(--font-mono); font-weight:600; font-size:16px; line-height:1.2; cursor:pointer; }
+:root[data-theme='machina'] .wz-who .wz-said-pagename{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
+:root[data-theme='machina'] .wz-who .wz-said-lines{ margin:0; padding:0; list-style:none; }
+:root[data-theme='machina'] .wz-who .wz-said-line{ display:block; width:100%; margin:0 0 6px; padding:9px 14px 10px; border:0; background:var(--who-field); color:var(--text-hi); font-family:var(--font-prose); font-size:19px; line-height:1.42; text-align:left; cursor:pointer; }
+:root[data-theme='machina'] .wz-who .wz-said-line mark, :root[data-theme='machina'] .wz-who .wz-said-line b{ background:none; color:var(--who-green); font-weight:600; }
+.wz-who-quiet{ margin:14px 0 0; font-size:19px; color:var(--who-quiet); }
+.wz-who-years{ min-height:0; }
+:root[data-theme='machina'] .wz-who-year{ display:grid; grid-template-columns:22px 128px minmax(0,1fr) auto; align-items:baseline; width:100%; min-height:42px; padding:0; border:0; background:none; color:var(--text-hi); font-family:var(--font-prose); font-size:19px; text-align:left; cursor:pointer; }
+.wz-who-year::before{ content:''; align-self:center; width:8px; height:8px; background:var(--text-hi); }
+.wz-who-year > i, .wz-who-year > u{ font-family:var(--font-mono); font-style:normal; font-weight:500; font-size:16px; text-decoration:none; color:var(--who-quiet); }
+:root[data-theme='machina'] .wz-who-year:hover > span{ text-decoration:underline; }
+/* the Cast: one ground line, one scale */
+.wz-who-cast{ grid-column:1 / -1; position:relative; min-width:0; margin-top:22px; overflow:hidden; background:var(--who-paper); }
+.wz-who-castscroll{ width:100%; height:100%; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; }
+.wz-who-castscroll > svg{ display:block; }
+.wz-who-stand{ cursor:pointer; outline:none; }
+.wz-who-stand:focus-visible .wz-who-castname{ text-decoration:underline; }
+.wz-who-sheet{ fill:#FFFFFF; }
+.wz-who-letter{ font-family:var(--font-mono); font-weight:700; font-size:420px; fill:#D9D1BB; }
+.wz-who-onbar{ fill:var(--orange, #FF9900); }
+.wz-who-castname{ font-family:var(--font-prose); font-weight:500; fill:#3A4148; }
+.wz-who-castname.on{ font-weight:700; fill:#14171A; }
+:root[data-theme='machina'] .wz-who .wz-who-tray.wz-dice-tray{ position:static; display:block; max-height:none; height:100%; overflow:hidden; --ppl-h:170px; --ppl-edge:8px; }
+:root[data-theme='machina'] .wz-who-crumb{ padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
+/* day: the Page's light choice lights the screen's own ground (the brief's picture 2); the rail and the top row stay the machine's */
+:root[data-theme='machina'][data-page='light'] .wz-who-host{ background:#F4F6F7; }
+:root[data-theme='machina'][data-page='light'] .wz-who{ --text-hi:#1B2026; --text-mid:#4C545B; --text-low:#4C545B; --ink-800:#E6E9EB; --ink-900:#FFFFFF; --ink-border:#AEB6BD; --ink-border-strong:#AEB6BD; --who-field:#E6E9EB; --who-quiet:#4C545B; --who-rule:#AEB6BD; --who-green:#2F6B34; }
+/* 1366 and its like */
+@media (max-width:1599px){
+  .wz-who-gap{ height:2px; }
+  :root[data-theme='machina'] .wz-who{ grid-template-columns:300px minmax(0,1fr) 372px; grid-template-rows:minmax(0,1fr) 146px; gap:0 20px; padding:0 14px 10px calc(var(--strip-width) + 14px); height:calc(100vh - 84px); min-height:420px; }
+  .wz-who-shape{ font-size:14px; }
+  .wz-who-tool{ width:30px; height:30px; } .wz-who-tool > svg{ width:16px; height:16px; }
+  .wz-who-tools{ right:8px; top:8px; } .wz-who-back{ left:8px; top:8px; } .wz-who-pick{ top:46px; right:8px; }
+  .wz-who-house{ height:20px; margin:0 0 6px; font-size:13px; } .wz-who-crest{ width:17px; height:20px; }
+  :root[data-theme='machina'] .wz-who textarea.wz-who-name, :root[data-theme='machina'] .wz-who textarea.wz-who-name.long{ font-size:32px; }
+  :root[data-theme='machina'] .wz-who textarea.wz-who-bio{ margin:8px 0 12px; font-size:16px; line-height:1.4; }
+  :root[data-theme='machina'] .wz-who .wz-cf-facts > .wz-cf-row{ grid-template-columns:112px minmax(0,1fr); margin-bottom:3px; }
+  :root[data-theme='machina'] .wz-who .wz-cf-row > dt{ font-size:11.5px; line-height:28px; }
+  :root[data-theme='machina'] .wz-who .wz-cf-row > dd{ min-height:28px; padding:0 10px; font-size:15px; }
+  :root[data-theme='machina'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ height:28px; font-size:15px; }
+  :root[data-theme='machina'] .wz-who h2{ margin:0 0 6px; padding:0 0 6px; font-size:15px; } :root[data-theme='machina'] .wz-who h2 small{ font-size:13px; } :root[data-theme='machina'] .wz-who h2 em{ padding:3px 4px; font-size:11.5px; }
+  .wz-who-family{ margin-top:14px; } .wz-who-row{ gap:10px; }
+  :root[data-theme='machina'] .wz-who-kin{ width:84px; font-size:13px; } .wz-who-kinframe{ width:66px; height:76px; margin:0 auto 4px; } :root[data-theme='machina'] .wz-who-kin small{ font-size:12px; } .wz-who-kin-initial{ font-size:32px; } .wz-who-joint{ width:20px; margin-bottom:34px; }
+  :root[data-theme='machina'] .wz-who .wz-said-grouphead{ margin:10px 0 5px; font-size:12.5px; }
+  :root[data-theme='machina'] .wz-who .wz-said-line{ margin-bottom:4px; padding:6px 10px 7px; font-size:14.5px; line-height:1.35; }
+  .wz-who-right{ gap:12px; padding-right:0; } .wz-who-quiet{ font-size:14.5px; }
+  :root[data-theme='machina'] .wz-who-year{ grid-template-columns:16px 92px minmax(0,1fr) auto; min-height:28px; font-size:14.5px; } .wz-who-year::before{ width:6px; height:6px; } .wz-who-year > i, .wz-who-year > u{ font-size:12.5px; }
+  .wz-who-cast{ margin-top:12px; }
+  :root[data-theme='machina'] .wz-who .wz-who-tray.wz-dice-tray{ --ppl-h:80px; --ppl-edge:4px; }
+}
+/* the ways in: the Card's small mark at the portrait's corner; in the World, the figure */
+:root[data-theme='machina'] .wz-cf-face > button.wz-cf-full{ position:absolute; top:3px; right:3px; z-index:2; display:grid; place-items:center; width:22px; height:22px; padding:0; border:0; background:var(--ink-900); color:var(--text-mid); cursor:pointer; }
+:root[data-theme='machina'] .wz-cf-face > button.wz-cf-full:hover, :root[data-theme='machina'] .wz-cf-face > button.wz-cf-full:focus-visible{ color:var(--text-hi); outline:1px solid var(--text-hi); }
+:root[data-theme='machina'] [data-split-board] .wz-cf-face > button.wz-cf-full{ display:none; }   /* beside her Page it has no screen of its own yet */
+:root[data-theme='machina'] .wz-world-host .wz-world-person .wz-world-portrait{ cursor:zoom-in; }
