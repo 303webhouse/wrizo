@@ -130,6 +130,7 @@ import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOL
 import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardFacts, CardKindPanel, CardFace, faceKind } from '../reorg/CardFields';
+import { LeftOpenRow } from '../reorg/LeftOpenRow';
 import { plansOn } from '../store/plansGate';
 import { boardDoors } from '../reorg/backMenu/builtInDoors';
 export { BoardCardPopup } from './board/BoardCardPopup';
@@ -1745,8 +1746,9 @@ export function BoardEditor({ id }: { id: string }) {
       {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && (hasPlaceCard(boxes) || !placeFacts(id, boxes, popupBox, setBoxes)) ? {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
         face: faceKind(boxes, popupBox) ? <CardFace key={`face-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} boardId={id} /> : undefined,
-        facts: <CardFacts key={popupBox.id} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
-          boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />,
+        facts: <><CardFacts key={popupBox.id} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
+          boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />
+          <LeftOpenRow key={`open-${popupBox.id}`} boxes={boxes} card={popupBox} /></>,
         panel: popupBox.cardKind && !beside ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}

@@ -1,0 +1,5 @@
+/* WHAT DID YOU LEAVE OPEN? (PRESETS-B; silhouettes-build-brief-dec23.md, section 4). The row wears Where Did I Say That?'s own make (62-where-said.css); here only its Built In tag and the grey of a question. */
+.wz-left-built{ border:1px solid var(--accent-green); color:var(--accent-green) !important; padding:1px 6px; font-family:var(--font-chromeLabel, monospace); font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+.wz-cf-value::placeholder{ color:var(--ink-on-card-low); opacity:1; }
+.wz-cf-value[data-card-asked], .wz-cf-none[data-card-asked], .wz-cf-asked{ color:var(--ink-on-card-low); }
+.wz-cf-asked{ display:block; padding:0 8px; text-align:center; font-family:var(--font-prose); font-size:13px; line-height:1.4; }
