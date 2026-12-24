@@ -84,7 +84,12 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     const sel = window.getSelection();
     const caret = was && sel && sel.rangeCount && was.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
     ref.current?.focus({ preventScroll: true });
+    // what had the focus inside the window is sometimes taken from under her (the "?" card in the settings' place, Back out of it): the window takes it, so its keys still work
+    const win = ref.current;
+    const keep = new MutationObserver(() => { if (document.activeElement === document.body) win?.focus({ preventScroll: true }); });
+    if (win) keep.observe(win, { childList: true, subtree: true });
     return () => {
+      keep.disconnect();
       window.clearTimeout(restTimer.current);
       window.clearTimeout(copiedTimer.current);
       if (mine) closePick(entryId);
