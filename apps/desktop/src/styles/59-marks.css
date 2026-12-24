@@ -117,3 +117,14 @@
 :root [data-drawn]:not(#_):not(#_) :is(.wz-marks-eye, .wz-marks-colour){ background:var(--drawn-fill); color:var(--drawn-ink); box-shadow:none; min-height:0; height:calc(28px + 8px * var(--wz-t, 0)); }
 :root [data-drawn]:not(#_):not(#_) .wz-marks-eye{ width:calc(28px + 8px * var(--wz-t, 0)); }
 :root [data-drawn]:not(#_):not(#_) .wz-marks-eye[aria-pressed='false']{ color:var(--drawn-quiet); }
+
+.wz-marks-word{ display:none; }
+/* NOMAD (Fable, Dec 23, 5:44 pm: "Nomad's two rooms for Comments, with the numbers as circles"; the Wrizors' themes-marks-figures-dec23.md section 3): circles for the numbers, in the margin and in the list; a word where Arbor and Flux have a glyph (Comment, Hide); square corners, no lines; the open Comment's row is a fill and an orange dot, not a line. Orange only where she acted: the dot stands on the chosen row. */
+:root[data-nomad][data-theme='nomad'] .wz-marknum, :root[data-nomad][data-theme='nomad'] .wz-marks-num{ border-radius:50%; }
+:root[data-nomad][data-theme='nomad'] .wz-marks-eye .wz-marks-word, :root[data-nomad][data-theme='nomad'] .wz-marks-comment .wz-marks-word{ display:inline; }
+:root[data-nomad][data-theme='nomad'] .wz-marks-eye > svg, :root[data-nomad][data-theme='nomad'] .wz-marks-comment > svg{ display:none; }
+:root[data-nomad][data-theme='nomad'] .wz-marks-eye{ width:auto; padding:0 8px; border:0; font-family:var(--font-ui); font-size:var(--sz-btn-words, 12px); }
+:root[data-nomad][data-theme='nomad'] .wz-marks-comment{ min-width:0; padding:0 10px; border:0; }
+:root[data-nomad][data-theme='nomad'] .wz-marks-row[data-open='true'] .wz-marks-go{ box-shadow:none; position:relative; }
+:root[data-nomad][data-theme='nomad'] .wz-marks-row[data-open='true'] .wz-marks-go::after{ content:''; position:absolute; right:10px; top:50%; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:var(--nomad-act, #FF9800); }
+:root[data-nomad][data-theme='nomad'] .wz-markbox, :root[data-nomad][data-theme='nomad'] .wz-markbox-words{ border-radius:0; }

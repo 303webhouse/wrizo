@@ -120,6 +120,11 @@ async function checks(over = {}) {
       const mn = over['MarkNumbers.tsx'] ?? rd('components/MarkNumbers.tsx');
       ok('S9 the numbers\' size takes its step from the width (sizeT(window.innerWidth), store/sizeAt.ts) and names no custom property: nothing is read from the page (page-size-s1 holds that no other file names --wz-t)', /sizeT\(window\.innerWidth\)/.test(mn) && !/['"`]--wz-t['"`]/.test(mn), {});
     }
+    {
+      const N = ":root[data-nomad][data-theme='nomad']";
+      const has = (re) => re.test(css);
+      ok('S10 Nomad: the numbers are circles (margin and list), Comment and the eye are words not glyphs, the open row has an orange dot and no line, the box has square corners; every other theme keeps the words hidden', has(new RegExp(N.replace(/[[\]'.]/g, '\\$&') + ' \\.wz-marknum, ' + N.replace(/[[\]'.]/g, '\\$&') + ' \\.wz-marks-num\\{ border-radius:50%')) && /\n\.wz-marks-word\{ display:none; \}/.test(css) && has(/data-nomad\]\[data-theme='nomad'\] \.wz-marks-eye \.wz-marks-word[^{]*\{ display:inline; \}/) && has(/\.wz-marks-row\[data-open='true'\] \.wz-marks-go\{ box-shadow:none;/) && has(/\.wz-marks-go::after\{[^}]*border-radius:50%; background:var\(--nomad-act/) && has(/\.wz-markbox, [^{]*\.wz-markbox-words\{ border-radius:0; \}/), {});
+    }
     // Fable's seven points of Dec 23, 12:53 pm (L109), read from the sheet
     const rule = (sel) => { const m = css.match(new RegExp('(?:^|\\n)' + sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{([^}]*)\\}')); return m ? m[1] : ''; };
     const numW = rule('.wz-marks-num').match(/width:(calc\([^;]*\))/)?.[1], swW = rule('.wz-marks-swatch').match(/width:(calc\([^;]*\))/)?.[1];
@@ -131,6 +136,8 @@ async function checks(over = {}) {
 }
 
 const MUTANTS = [
+  ['Nomad\'s numbers are squares', { '59-marks.css': mut('styles/59-marks.css', ".wz-marks-num{ border-radius:50%; }", ".wz-marks-num{ border-radius:0; }") }, /^S10\b/],
+  ['the words show in every theme', { '59-marks.css': mut('styles/59-marks.css', '\n.wz-marks-word{ display:none; }\n', '\n.wz-marks-word{ display:inline; }\n') }, /^S10\b/],
   ['the numbers read --wz-t from the page again', { 'MarkNumbers.tsx': mut('components/MarkNumbers.tsx', 'const wz = sizeT(window.innerWidth);', "const wz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wz-t')) || 0; void sizeT;") }, /^S9\b/],
   ['a Comment\'s words are kept when empty (the key becomes \'\')', { 'markOps.ts': mut('store/markOps.ts', "if (next === '') delete now.note; else now.note = next;", 'now.note = next;') }, /^C2\b/],
   ['her words are not cut', { 'markOps.ts': mut('store/markOps.ts', 'const next = note.slice(0, NOTE_CAP);', 'const next = note;') }, /^C4\b/],
