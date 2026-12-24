@@ -1,0 +1,29 @@
+/* THE WEB IN NOMAD (NOMAD, Dec 24): the frame's own colour names with Nomad's values, and what its hand draws with (webDraw.tsx). It loads with the Web and never before. No box and no line round anything: the panel stands
+   on the menus' ground, and the word she may press first is a capsule, as in every menu here. */
+:root[data-nomad][data-theme='nomad'] .wz-web{ font-family:var(--font-ui); --web-ink:var(--nomad-ink); --web-quiet:var(--nomad-muted); --web-tie:#D9A48C; --web-lit:var(--nomad-act); --web-panel:var(--chrome-surface);
+  --web-person:#8FB4E8; --web-place:#9CCB9E; --web-house:#E89AA0; --web-event:#F0CF7A; --web-other:#D9C6A8; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-web{ --web-tie:var(--nomad-sand-lo, #A98D5E); --web-person:#75889E; --web-place:#7F9272; --web-house:#AD746F; --web-event:#B28F4C; --web-other:#8A7A60; }
+:root[data-nomad][data-theme='nomad'] .nomad-web-line{ fill:none; stroke:var(--web-tie); stroke-width:1.2; opacity:.46; }
+:root[data-nomad][data-theme='nomad'] .nomad-web-line.wz-web-quiet{ opacity:.16; }
+:root[data-nomad][data-theme='nomad'] .nomad-web-line.nomad-web-hers{ stroke:var(--web-lit); stroke-width:1.9; opacity:1; }
+:root[data-nomad][data-theme='nomad'] .nomad-web-star{ fill:#FFF6E6; }
+:root[data-nomad][data-theme='nomad'] .nomad-web-ring{ fill:none; stroke:#FFF6E6; stroke-width:1.3; }
+:root[data-nomad][data-theme='nomad'] .nomad-web-glow{ stop-color:var(--web-kind); }
+:root[data-nomad][data-theme='nomad'] .nomad-web-track path{ fill:none; stroke:var(--web-tie); stroke-linecap:round; }
+:root[data-nomad][data-theme='nomad'] .nomad-web-track .nomad-web-lip path{ stroke:var(--nomad-sand-top, #FFFDF3); }
+:root[data-nomad][data-theme='nomad'] .nomad-web-track.nomad-web-hers > path{ stroke:var(--web-lit); }
+:root[data-nomad][data-theme='nomad'] .nomad-web-stone{ fill:var(--web-kind); }
+:root[data-nomad][data-theme='nomad'] .nomad-web-shade{ fill:#8E7446; opacity:.55; }
+/* a name is read on the sky and on the sand: a little of the ground stands behind it */
+:root[data-nomad][data-theme='nomad'] .wz-web-name{ paint-order:stroke; stroke:var(--nomad-ground); stroke-width:4px; stroke-opacity:.7; stroke-linejoin:round; }
+:root[data-nomad][data-theme='nomad'] .wz-web-panel{ padding:14px 18px 16px; }
+:root[data-nomad][data-theme='nomad'] .wz-web-acts{ gap:6px; margin-top:6px; }
+:root[data-nomad][data-theme='nomad'] .wz-web-acts button{ padding:6px 14px; border-radius:999px; background:none; color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-web-acts button[data-web-open]{ background:var(--nomad-tone); color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .wz-web-acts button:is(:hover, [aria-pressed='true']){ background:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-web-acts button[aria-pressed='true']{ color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .wz-web-acts button:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
+/* the legend tells a kind by its shape as well */
+:root[data-nomad][data-theme='nomad'] .wz-web-legend .wz-web-k-place i{ border-radius:0; clip-path:polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%); }
+:root[data-nomad][data-theme='nomad'] .wz-web-legend .wz-web-k-event i{ border-radius:0; clip-path:polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+:root[data-nomad][data-theme='nomad'] .wz-web-legend .wz-web-k-house i{ background:radial-gradient(circle, var(--web-kind) 0 32%, transparent 36% 56%, var(--web-kind) 60% 100%); }

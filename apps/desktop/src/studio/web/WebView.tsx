@@ -24,6 +24,13 @@ function Face({ file, x, y, quiet, square, scale }: { file: string; x: number; y
   );
 }
 
+// is it night in this theme's room? Nomad's has a name of its own
+function isNight(): boolean {
+  const root = document.documentElement;
+  if (root.getAttribute('data-theme') === 'nomad') return root.getAttribute('data-nomad-room') === 'dark';
+  return root.getAttribute('data-page') === 'dark' || root.getAttribute('data-arbor2-room') === 'night';
+}
+
 // the Cards a Web shows: all of them, or the open one and what it is tied to
 const around = (web: Web, open: string): Set<string> => new Set([open, ...web.ties.filter((t) => t.includes(open)).map(([a, b]) => (a === open ? b : a))]);
 
@@ -36,7 +43,15 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
     void HANDS[theme]?.().then((m) => { if (live) setHand({ theme, hand: m.default }); });
     return () => { live = false; };
   }, [theme]);
-  const night = typeof document !== 'undefined' && (document.documentElement.getAttribute('data-page') === 'dark' || document.documentElement.getAttribute('data-arbor2-room') === 'night');
+  // the room can turn while she looks (Nomad's sky does it by itself), so it is listened for, not read once (NOMAD, Dec 24)
+  const [night, setNight] = useState(isNight);
+  useEffect(() => {
+    const again = () => setNight(isNight());
+    again();
+    const watch = new MutationObserver(again);
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-page', 'data-arbor2-room', 'data-nomad-room', 'data-theme'] });
+    return () => watch.disconnect();
+  }, []);
 
   const web = useMemo(() => webOf(boxes, boardId), [boxes, boardId]);
   const [open, setOpen] = useState<string | null>(null);
@@ -72,10 +87,12 @@ export default function WebView({ boxes, boardId, onOpen }: { boxes: Box[]; boar
   const scale = size && size.w >= 1800 ? 1.35 : 1;   // 2560 first: a mark grows with a wide sheet
   const reach = (id: string): number => { const c = info.get(id); return c && hand ? hand.hand.reach({ kind: c.kind, ties: c.ties, face: !!c.picture }, night, scale) : 8; };
   const ready = !!size && !!hand && hand.theme === theme && web.ties.length >= 2;
-  const key = ready ? JSON.stringify([theme, size!.w, size!.h, size!.font, shown.cards.map((c) => [c.id, c.ties, !!c.picture, c.name]), shown.ties]) : '';
+  // a hand may draw a mark larger by day than by night: a dot is given room for the larger, so that it stands in the same place in both; its name goes by the mark that is there
+  const roomFor = (id: string): number => { const c = info.get(id); return c && hand ? Math.max(...[true, false].map((n) => hand.hand.reach({ kind: c.kind, ties: c.ties, face: !!c.picture }, n, scale))) : 8; };
+  const key = ready ? JSON.stringify([theme, night, size!.w, size!.h, size!.font, shown.cards.map((c) => [c.id, c.ties, !!c.picture, c.name]), shown.ties]) : '';
   const planned = useMemo(() => {
     if (!ready) return null;
-    const at = webLayout(shown.cards, shown.ties, reach, size!.w, size!.h);
+    const at = webLayout(shown.cards, shown.ties, roomFor, size!.w, size!.h);
     const pen = document.createElement('canvas').getContext('2d');
     if (pen) pen.font = `500 ${size!.font}px ${size!.family}`;
     const widths = new Map(shown.cards.map((c) => [c.id, c.name ? Math.ceil((pen?.measureText(c.name).width ?? c.name.length * size!.font * 0.55) * 1.04) + 4 : 0]));

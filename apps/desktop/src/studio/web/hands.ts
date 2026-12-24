@@ -20,6 +20,7 @@ export const HANDS: Readonly<Record<string, () => Promise<{ default: WebHand }>>
   machina: () => import('./handMachina'),
   plateau: () => import('./handArbor'),
   flux: () => import('./handFlux'),
+  nomad: () => import('../../nomad/webDraw'),
 };
 /** The Web is a view of a Board in this theme: Plans are on, and the theme has a hand for it. */
 export const webOn = (theme: string): boolean => plansOn(theme) && theme in HANDS;
