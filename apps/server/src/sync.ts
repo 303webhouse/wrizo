@@ -475,7 +475,8 @@ export async function upsertJournalEntries(userId: string, records: any[], acked
       // (a stale updated_at, or a purged row) - the same signal every other reader of this
       // statement's acceptance would use. Only an ACCEPTED write's delta counts.
       // A BIBLIOGRAPHY'S LINES ARE NOT IN HER WORDS TOTAL (Nick, Dec 15), lines she types herself included. The old text above is read whole whatever its layout, so taking the layout off adds only what she types next.
-      if ((result.rowCount ?? 0) > 0 && e.pageSettings?.template !== 'bibliography') {
+      // NOR A SECTION FROM HER WORLD (TRUST, Dec 24: world-sections brief section 4), after she has made its words hers too
+      if ((result.rowCount ?? 0) > 0 && e.pageSettings?.template !== 'bibliography' && !(e.pageSettings as { builds?: unknown } | null | undefined)?.builds) {
         wordsDelta += Math.max(0, wordCount(e.text) - oldWords);
       }
     } catch (err) {

@@ -415,6 +415,13 @@ export const CANONICAL_DECKS = {
   citeNotes: 'Notes', citeNone: 'No sources yet.', citeNotInNote: 'Not inside a note', citeAdd: 'Add a Source',
   // A SOURCES SECTION THAT BUILDS ITSELF (components/BuiltList.tsx)
   refsBuildsItself: 'Builds Itself', refsEditYourself: 'Edit It Yourself', refsUndo: 'Undo', refsBuildAsk: 'Replace your words here with the list that builds itself?',
+  // A SECTION FROM HER WORLD (store/worldSections.ts; Dec 24)
+  worldFrom: 'From Your World', worldCharacters: 'Characters', worldPeopleOne: '{n} Person', worldPeopleMany: '{n} People', worldNoneNamed: 'No one from your People Board is named in this Page yet.',
+  worldBuildAsk: 'Replace your words here with the names that build themselves?',
+  // WHAT SHOWS (reorg/WhatShows.tsx)
+  // WHAT SHE LETS IN (store/cast.ts, reorg/WhatShows.tsx)
+  worldBorn: 'Born {v}', worldAlsoCalled: 'Also Called {v}', worldWhatShows: 'What Shows', worldPartLines: 'Lines', worldPartLine: 'Line', worldPartHouses: 'Houses', worldPartHouse: 'House', worldPartBorn: 'Born', worldPartAlso: 'Also Called', worldPartFullNames: 'Full Names', worldPartFullName: 'Full Name', worldOnPage: 'On the Page', worldTrueOne: 'True on Page One?', worldCardChanged: 'Card Changed', worldOnCardNow: 'On the Card Now', worldTakeIt: 'Take It', worldBio: 'Bio', worldBioWords: '{n} Words', worldAddSection: 'Add Section', worldMore: 'More for {n}',
+  worldBack: 'Back to the Sections', worldFromLabel: 'From', worldInPage: 'In This Page', worldNotInPage: 'Not in This Page', worldFirstIn: 'First Named in {s}', worldAlsoHere: 'Also in this Page: {n}', worldFind: 'Find', worldOrder: 'Order', worldOrderFirst: 'As They First Appear', worldOrderAz: 'A to Z',
   sourceKind: "Source",
   sourceFieldType: "Type",
   sourceFieldAuthors: "Authors (Last, First)",

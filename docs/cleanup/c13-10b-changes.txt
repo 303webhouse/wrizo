@@ -142,3 +142,7 @@
 + export interface BoardLand { held: string; look?: string; view?: '3d'; at: string }
 +   // on a Map Board's board-meta: the land she kept, a field of its own with its own time
 +   land?: BoardLand;
+# HER WORLD ON HER PAGE (TRUST, Dec 24; Nick's yes of Dec 23, 4:08 pm): a Section's `builds` inside PageSettings (store/worldSections.ts; joined across devices by store/carryBuilds.ts). Additive inside the pageSettings jsonb, zero schema.
++   // A SECTION FROM HER WORLD (TRUST, Dec 24; store/worldSections.ts, joined across devices by store/carryBuilds.ts): which Board it reads and her presses, never the words it shows. Nick's yes of Dec 23,
++   // 4:08 pm. Absent on every other Page. A fact about THIS Section, never dress: store/pageDefaults.ts strips it from the per-user default.
++   builds?: { kind: 'characters' | 'timeline' | 'map'; board: { id: string; at: string }; order?: { by: 'first' | 'az'; at: string }; cards?: Record<string, { who?: { in: boolean; at: string }; show?: Partial<Record<'line' | 'house' | 'born' | 'alsoCalled' | 'fullName', { on: boolean; at: string }>>; held?: Partial<Record<'line' | 'house' | 'born' | 'alsoCalled' | 'fullName', { mine: string; was?: string; at: string }>> } | undefined>; own?: { v: boolean; at: string } };
