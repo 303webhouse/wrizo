@@ -8,6 +8,7 @@ import { useFileUrl } from '../store/useFileUrl';
 import { wordCount } from '../store/wordCount';
 import { kindsOn, fieldsOfKind, rowsOfCard, withKind, withField, renameKind, renameField, withoutField, moveField, withCardKind, withCardValue, MAX_FIELDS, MAX_VALUE, type CardFieldRow } from '../store/cardKinds';
 import { answered, useAsked, useAskedPortrait } from '../store/leftOpenAsking';
+import { TriedFigure, useTriedShape } from './TriedShape';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/voiceWall';
 import type { Box, CardFieldDef } from '../types';
 
@@ -48,6 +49,7 @@ function NameInput({ name, label, onName, className, onFocus, onDone }: { name: 
 }
 
 export function CardFacts({ boxes, card, apply, pages, boards, boardId, face }: CardFieldsProps & { boardId: string; face?: boolean }) {
+  const rolled = !!useTriedShape() && faceKind(boxes, card) === 'person';
   const { t } = useDeskLexicon();
   const kinds = kindsOn(boxes);
   const [naming, setNaming] = useState<string | null>(null);
@@ -67,6 +69,7 @@ export function CardFacts({ boxes, card, apply, pages, boards, boardId, face }: 
       <div className="wz-cf-row" data-kind-row="">
         <dt>{t('cardKind')}</dt>
         <dd>
+          {rolled && <span className="wz-cf-rolled" data-rolled="">{t('diceRolled')}</span>}
           {naming === null ? (
             <select className="wz-cf-value" data-card-kind="" aria-label={t('cardKind')} value={card.cardKind ?? ''}
               onChange={(e) => { const v = e.target.value; if (v === NEW) setNaming(''); else apply((prev) => withCardKind(prev, card.id, v || null)); }}>
@@ -245,8 +248,9 @@ export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: 
   const name = row?.name ?? t('cardFieldPicture');
   const initial = (boardName(card.text, '').trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase();
   const asked = useAskedPortrait(card.id);   // What Did You Leave Open?: the empty portrait asks its own question
-  const picture = url ? <img src={url} alt={name} draggable={false} /> : asked ? <span className="wz-cf-asked">{asked}</span> : <span aria-hidden="true">{initial}</span>;
   const kind = faceKind(boxes, card) ?? undefined;
+  const tried = useTriedShape();   // a shape tried on from the tray (Silhouettes): her own picture is back the moment she points away
+  const picture = kind === 'person' && tried ? <TriedFigure html={tried.html} /> : url ? <img src={url} alt={name} draggable={false} /> : asked ? <span className="wz-cf-asked">{asked}</span> : <span aria-hidden="true">{initial}</span>;
   if (!row) return <div className="wz-cf-face" data-card-face="" data-face-kind={kind}><span className="wz-cf-face-open">{picture}</span></div>;
   const shut = (e: KeyboardEvent) => { if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setOpen(false); } };
   const pictures = picturesOn(boxes, card.id);
