@@ -115,6 +115,7 @@ function watchLand(): void {
   const sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => landCut());
   const seen = new WeakSet<Element>();
   const look = () => {
+    floatUnasked();
     innerFit();
     for (const s of ['.wz-sliver-panel', '.wz-tutor-panel']) { const p = document.querySelector(s); if (p && sized && !seen.has(p)) { seen.add(p); sized.observe(p); } }
     landCut();
@@ -297,6 +298,11 @@ function floatSearch(): void {
   // a menu that floats already stays where it is; one that was shut opens at the side, not where a point last left it
   if (rootHas(FLOAT_ATTR.right) && document.querySelector(PANEL_OF.right)?.getAttribute('data-open') === 'true') return;
   setFloat('right', rootHas('data-nomad-on-page') ? gripAt('right') : sideAt('right'));
+}
+/** A menu that opened by itself on a Board (a Map opens its Ink tab) stands at the side as one asked by key does: with no point to stand from it was laid against the window's edge, in the other themes' square boxes. */
+export function floatUnasked(): void {
+  if (!rootHas('data-nomad-board') || rootHas('data-nomad-laid-out') || rootHas('data-nomad-on-page') || document.documentElement.getAttribute('data-theme') !== 'nomad') return;
+  for (const side of ['left', 'right'] as const) if (!rootHas(FLOAT_ATTR[side]) && document.querySelector(PANEL_OF[side])?.getAttribute('data-open') === 'true') setFloat(side, sideAt(side));
 }
 function startAt(side: Side, at?: Point): Point | null {
   if (rootHas('data-nomad-laid-out')) return null;

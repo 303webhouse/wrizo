@@ -8,7 +8,9 @@ const shoot = (where, w, view, seed = ['coast', 5]) => async (app, ctx) => {
   await people['world-room'](app, { ...ctx, theme: 'nomad', width: w });
   await app.evalJs("location.hash = '#/page/w-map'"); await soft(app, "typeof window.wrizoKeepLand === 'function' && !!document.querySelector('.board-canvas')"); await sleep(900);
   const kept = await app.evalJs(`window.wrizoKeepLand('${seed[0]}', ${seed[1]})`); await sleep(1500);
-  if (view) await app.evalJs("(() => { window.wrizoFlushNow(); const k = 'writer-studio-journal-entries', all = JSON.parse(localStorage.getItem(k)), m = all.find((e) => e.id === 'w-map').boxes.find((b) => b.kind === 'board-meta'); m.land.view = '3d'; localStorage.setItem(k, JSON.stringify(all)); return true; })()");
+  await app.evalJs("window.wrizoFlushNow(); location.hash = '#/'; null"); await sleep(1200);
+  if (view) await app.evalJs("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === 'w-map'), at = '2030-01-01T00:00:00.000Z'; window.wrizoPatchEntry('w-map', { boxes: e.boxes.map((b) => (b.kind === 'board-meta' ? { ...b, updatedAt: at, land: { ...b.land, view: '3d', at } } : b)) }); window.wrizoFlushNow(); location.hash = '#/page/w-map'; return null; })()"); else await app.evalJs("location.hash = '#/page/w-map'; null");
+  await sleep(900);
   await app.reload(); await soft(app, "!!document.querySelector('.board-canvas, .nomad-here') && !document.querySelector('.wz-splash')"); await app.evalJs(`document.documentElement.setAttribute('data-room', '${room}'); null`); await sleep(1500);
   if (where === 'room') { await app.evalJs("document.querySelector('.nomad-here')?.click(); null"); await sleep(800); await app.evalJs("document.querySelector('[data-world-door]')?.click(); null"); await sleep(1800); }
   const t = Date.now(), drawn = await soft(app, "!!document.querySelector('[data-map-look]')", 30000), ms = Date.now() - t;

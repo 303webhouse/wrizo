@@ -7,7 +7,7 @@ import { doorsFor, STILL_PER_SIDE, Y_MIN, Y_MAX, type Door } from './doors';
 import { paperOf, wordsOf } from './paper';
 import { dimSpan, DIM_CAP } from './stars';
 import { useProgress } from './progress';
-import { openMenu, ringOf } from './keys';
+import { floatUnasked, openMenu, ringOf } from './keys';
 import { KeptStars } from './KeptStars';
 import { horizonHeight } from './horizon';
 import { useMenusOnPage } from '../store/themeCustom';
@@ -71,6 +71,8 @@ function measureBoard(): Box | null {
     const r = el.getBoundingClientRect();
     if (r.width > 0 && r.height > 0 && r.right > 0 && r.left < vw && r.bottom > stand.top && r.top < vh) taken.push([r.left, r.top, r.right, r.bottom].map(Math.round));
   }
+  // A MAP WITH A LAND ON IT is full: a point of light is a place there (studio/map/looks/sand.ts), and one that opens a menu would read as a place she never made. Both sides keep their handles.
+  if (document.querySelector('[data-board-window] [data-map-land]')) taken.push([0, 0, vw, vh]);
   // where her Cards' words stand (Fable, Dec 23, 2:40 pm: "It fades out under a Card's words and comes back after, with a soft edge, set when the points of light are set and never during a drag")
   const words: number[][] = [], range = document.createRange();
   if (wrap) for (const el of document.querySelectorAll('[data-board-window] .board-box > .board-text')) {
@@ -199,6 +201,7 @@ export function DoorsLayer() {
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => take()) : null;
     function take(): void {
       if (document.querySelector('[data-board-window] .board-canvas[data-dragging="true"]')) return;   // never during a drag (Fable, Dec 23, 2:40 pm): the points and the path wait for her to let go
+      floatUnasked();   // a menu that opened by itself, on the way in
       const next = measure();
       setBox((was) => (same(was, next) ? was : next));
       const now = wordsOf();
