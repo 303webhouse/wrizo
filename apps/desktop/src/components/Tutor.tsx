@@ -1073,8 +1073,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {/* the body renders unconditionally inside the faded panel (the Sliver's shape), so the close fades the content instead of unmounting it and fading an empty box [Tutor §35] */}
           {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} />}
           {rightTab === 'tutor' && (
-            <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>
-            <SaidSwitch entryId={entry.id} on={saidHere && !promptsOnly}>{promptsOnly ? (<>
+            <SaidSwitch entryId={entry.id} on={saidHere && !promptsOnly} className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>{promptsOnly ? (<>
               <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId={inJournal ? undefined : 'wz-sprint-note'} />
               <TutorAgree asked={agreeAsked && consultantOn} />
               {consultantOn && <MadeByAi />}
@@ -1360,7 +1359,6 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               </div>
             )}
             </>)}</SaidSwitch>
-            </div>
           )}
           {back && rightTab === 'plan' && <BackPlan entry={entry} mode={mode} />}
           {back && rightTab === 'export' && <BeforeExport entry={entry} onShowPlan={() => setRightTab('plan')} />}

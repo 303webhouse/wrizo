@@ -307,8 +307,13 @@ function SaidView({ entryId }: { entryId: string }) {
 }
 export const WhereSaid = memo(SaidView);
 
-/** Feedback's own body, or the list in its place. It alone watches for the list opening, so a press draws this and not the whole menu. */
-export function SaidSwitch({ entryId, on, children }: { entryId: string; on: boolean; children: ReactNode }) {
+/** Feedback's own body, and the list in a body of its own beside it. It alone watches for the list opening, so a press draws this and not the whole menu. Feedback's body is HIDDEN, not taken down: taking it
+ *  down restyles the whole page (some 500 ms on a very long one, at a quarter speed), while hiding it restyles only the menu. */
+export function SaidSwitch({ entryId, on, className, children }: { entryId: string; on: boolean; className: string; children: ReactNode }) {
   const open = useSaidOpen();
-  return <>{on && open ? <WhereSaid entryId={entryId} /> : children}</>;
+  const shown = on && open;
+  return (<>
+    <div className={className} style={shown ? { display: 'none' } : undefined}>{children}</div>
+    {shown && <div className={className}><WhereSaid entryId={entryId} /></div>}
+  </>);
 }
