@@ -51,7 +51,8 @@ const { pictureName, atDpi } = m.exports;
 {
   const walk = (dir) => fs.readdirSync(new URL(dir, SRC), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}${e.name}/`) : /\.(ts|tsx)$/.test(e.name) ? [`${dir}${e.name}`] : []));
   const files = walk('');
-  const plain = files.filter((f) => /^\s*(import|export)\b[^;(]*from\s+'[^']*\/savePicture'/m.test(lf(fs.readFileSync(new URL(f, SRC), 'utf8'))));
+  // (`import type` loads nothing: it is gone when the app is built)
+  const plain = files.filter((f) => /^\s*(import|export)\b(?!\s+type\b)[^;(]*from\s+'[^']*\/savePicture'/m.test(lf(fs.readFileSync(new URL(f, SRC), 'utf8'))));
   const asked = files.filter((f) => /\bimport\('[^']*\/savePicture'\)/.test(lf(fs.readFileSync(new URL(f, SRC), 'utf8'))));
   ok(files.length > 200 && plain.length === 0 && asked.length === 1 && asked[0] === 'studio/map/looks/MapLooks.tsx', 'F3 the picture\'s code is asked for only when she presses, from the Look strip', J({ read: files.length, plain, asked }));
 }

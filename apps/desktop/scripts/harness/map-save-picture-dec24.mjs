@@ -1,7 +1,7 @@
 // HER MAP SAVED AS A PICTURE, IN THE APP (MAPS; Fable, Dec 24, 2:41 am). A Map with two places, a scale, her rivers and roads, a stroke of her own and a plain Card:
 //   V1  the Look strip ends with "Save as Picture" (a mark before the words), at 2560 and 1366; pressed, it says "Saving…", then itself again
 //   V2  one file: her Map's own name and the day, 3000 × 1875, 300 dots to the inch
-//   V3  her places (sign and name), her scale's words and her own strokes are in it; a plain Card is not
+//   V3  her places (sign and name), her scale's words, her own strokes and the Board's north mark are in it; a plain Card is not
 //   V4  keys typed while it is painted arrive at once; the page is never held for long
 //   V5  nothing is written
 //   V6  2D or 3D as the map stands, and in the look she is in: Ink and Wash, the Sea Chart, Hex flat and standing, the theme's own, Arbor with its title
@@ -57,7 +57,7 @@ await withHarness(async (app) => {
     await strip(); await soft("!!document.querySelector('[data-map-save]')", 6000);
     const before = await count(), button = await ev("(() => { const b = document.querySelector('[data-map-save]'); if (!b) return null; const mark = b.querySelector('svg')?.getBoundingClientRect(), word = b.querySelector('span:last-child')?.getBoundingClientRect(); return { says: b.textContent.trim(), last: [...b.closest('[data-map-strip]').querySelectorAll('button')].pop() === b, mark: !!mark && mark.width > 8 && !!word && mark.top < word.top, shown: (() => { const r = b.getBoundingClientRect(), s = b.closest('[data-map-strip]'); b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); const q = b.getBoundingClientRect(), t = s.getBoundingClientRect(); return q.width > 0 && q.left >= t.left - 1 && q.right <= t.right + 1; })() }; })()");
     if (!button) return { button };
-    await ev("window.__said = []; const b = document.querySelector('[data-map-save]'); new MutationObserver(() => window.__said.push(b.textContent.trim())).observe(b, { subtree: true, childList: true, characterData: true }); b.click(); null");
+    await ev("(() => { window.__said = []; const b = document.querySelector('[data-map-save]'); new MutationObserver(() => window.__said.push(b.textContent.trim())).observe(b, { subtree: true, childList: true, characterData: true }); b.click(); return true; })()");
     const came = await soft(`window.__pics.length > ${before}`, 90000);
     await sleep(300);
     return { button, came, said: await ev('window.__said'), after: await ev("document.querySelector('[data-map-save]')?.textContent.trim() ?? null"), at: before };
@@ -106,7 +106,7 @@ await withHarness(async (app) => {
   const bare = await save();
   const bareRead = bare.came ? await ev(READ(bare.at, 'bare')) : null;
   const v3 = ink && bareRead ? { town: await ev(DIFF('ink', 'bare', 0.4, 0.2, 260, 200)), village: await ev(DIFF('ink', 'bare', 0.62, 0.42, 220, 170)), scale: await ev(DIFF('ink', 'bare', 0.14, 0.58, 220, 60)),
-    road: await ev(DIFF('ink', 'bare', 0.41, 0.295, 300, 70)), ring: await ev(DIFF('ink', 'bare', 0.84, 0.5, 110, 110)), note: await ev(DIFF('ink', 'bare', 0.81, 0.105, 260, 90)) } : null;
+    north: await ev(DIFF('ink', 'bare', 0.5, 0.012, 30, 34)), road: await ev(DIFF('ink', 'bare', 0.41, 0.295, 300, 70)), ring: await ev(DIFF('ink', 'bare', 0.84, 0.5, 110, 110)), note: await ev(DIFF('ink', 'bare', 0.81, 0.105, 260, 90)) } : null;
 
   // ---- V6: each look, as the map stands ----
   const looks = [];
@@ -132,7 +132,7 @@ await withHarness(async (app) => {
   const full = [ink, ...looks.map((l) => l.r), arbor];
   ok('V1 the strip ends with Save as Picture, a mark over the words; pressed it says Saving…, then itself again (2560 and 1366)', v1?.says === 'Save as Picture' && v1.last && v1.mark && keys?.during === 'Saving…' && keys?.after === 'Save as Picture' && narrow.button?.says === 'Save as Picture' && narrow.button.shown && narrow.said?.includes('Saving…'), J([v1, keys?.during, keys?.after, narrow.button, narrow.said]));
   ok('V2 her Map\'s name and the day, 3000 × 1875, a PNG saying 300 dots to the inch', full.every((r) => r && r.name === `Harbour Road ${day}.png` && r.type === 'image/png' && r.w === 3000 && r.h === 1875 && J(r.ppm) === J([11811, 11811, 1]) && J(r.head) === J(['IHDR', 'pHYs'])), J(full));
-  ok('V3 her places, her scale\'s words and her strokes are in it; her plain Card is not', v3 && v3.town > 800 && v3.village > 500 && v3.scale > 200 && v3.road > 500 && v3.ring > 300 && v3.note === 0, J(v3));
+  ok('V3 her places, her scale\'s words, her strokes and the north mark are in it; her plain Card is not', v3 && v3.town > 800 && v3.village > 500 && v3.scale > 200 && v3.road > 500 && v3.ring > 300 && v3.north > 60 && v3.note === 0, J(v3));
   ok('V4 keys typed while it is painted arrive at once, and the page is never held for long', keys?.typed?.text === 'still writing' && keys.typed.pics === 0 && keys.typed.says === 'Saving…' && keys.gap < 700, J(keys));
   ok('V5 nothing is written', after === before && before.includes('burn this letter'), J([after === before, before.length]));
   ok('V6 Sea Chart, Hex flat and standing and the theme\'s own look each save; standing is not the flat picture; Arbor saves at 1366', looks.every((l) => l.r) && flatStood > 100000 && !!arbor, J([looks.map((l) => [l.tag, !!l.r]), flatStood, !!arbor]));

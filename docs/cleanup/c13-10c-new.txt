@@ -3180,3 +3180,6 @@ drawCity=City
 drawTower=Tower
 drawBridge=Bridge
 drawRuin=Ruin
+mapSavePicture=Save as Picture
+mapSaving=Saving…
+mapSaveFailed=Couldn’t Save

@@ -47,6 +47,9 @@
 .wz-map-strip button[aria-disabled='true']{ cursor:default; color:var(--text-mid); }
 .wz-map-strip button[aria-disabled='true'] canvas{ filter:grayscale(1); opacity:.4; outline-color:transparent; }
 .wz-map-strip-note{ max-width:clamp(100px, 5.36vw, 137px); white-space:normal; font-size:11px; }
+/* Save as Picture, at the strip's end: its mark stands as tall as the samples beside it, so that the words are all on one line */
+.wz-map-save-mark{ display:flex; align-items:center; justify-content:center; height:calc(clamp(100px, 5.36vw, 137px) * 228 / 300); min-width:56px; }
+.wz-map-strip button[data-map-save][aria-disabled='true']{ cursor:progress; }
 /* by night Flux's own sample is dark on the dark strip: a thin line of its own glow round it (Fable, Dec 24, 12:40 am) */
 .wz-map-strip[data-dark] canvas[data-drawn^='flux ']{ box-shadow:0 0 0 1px var(--flux-glow, #00C2FF); }
 
