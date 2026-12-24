@@ -7,6 +7,7 @@
 //   F4  raised: the coast stays where it was
 //   F5  raised: the hills stand up, showing where the flat sheet has only the low ground above them
 //   F6  a wood is drawn only when she has one
+//   F7  raised: the wires brighten smoothly with the height, with no steps to show as squares, and the lowest tenth has no light of its own (Fable, Dec 23, 8:41 pm)
 //   M*  each of these goes red on a look spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/map-flux-look-unit.mjs
 import fs from 'node:fs';
@@ -110,6 +111,32 @@ ok(Q.f3(r), 'F3 flat: the heights are lines of light, brighter on a range than o
 ok(Q.f4(r), 'F4 raised: the coast stays where it was', `${r.coastUp.toFixed(0)} of 765 along the flat sheet's own coast`);
 ok(Q.f5(r), 'F5 raised: the hills stand up over the lower ground above them', `${r.aboveUp.toFixed(0)} of 765 raised against ${r.aboveFlat.toFixed(0)} flat, over ${r.above} points`);
 ok(Q.f6(r), 'F6 a wood is drawn where she has one', `${r.inWood} of ${r.wood} wooded points lit`);
+/** how much light a wire has at a height (0 to about 1): walked in thousandths, so a step would show */
+const ramp = (w) => {
+  const lit = w.F.lit;
+  if (typeof lit !== 'function') return { there: false };
+  let jump = 0, back = 0, low = 0;
+  for (let h = 0; h < 1; h += 0.001) {
+    const step = lit(h + 0.001) - lit(h);
+    jump = Math.max(jump, step); back = Math.min(back, step);
+    if (h < 0.099) low = Math.max(low, lit(h));
+  }
+  return { there: true, jump, back, low, top: lit(1) };
+};
+const smooth = (m) => m.there && m.jump < 0.01 && m.back > -1e-9 && m.low === 0 && m.top === 1;
+{
+  const m = ramp(REAL);
+  let ratio = 0;
+  if (m.there) {
+    // and the picture takes its light from there: with no light given, a range stands no brighter than the plain under it
+    const dim = world({ file: 'map/looks/flux', from: 'const t = lit(', to: 'const t = 0 * lit(' });
+    const g2 = REAL.G.groundOf(REAL.L.roll('island', 5), REAL.G.windowOf(W, H)), a = REAL.F.flux(g2, { view: '3d' }), b = dim.F.flux(g2, { view: '3d' });
+    let sa = 0, sb = 0;
+    for (let i = 0; i < W * H; i += 1) if (g2.height[i] > 35 && g2.dry[i] === 1) { sa += light(a, i); sb += light(b, i); }
+    ratio = sa / (sb || 1);
+  }
+  ok(smooth(m) && ratio > 1.15, 'F7 raised: the wires brighten smoothly with the height and the lowest tenth has none of its own', m.there ? `largest step ${m.jump.toFixed(4)}, lowest tenth ${m.low}, top ${m.top}; a range is ${ratio.toFixed(2)} times as bright as unlit` : 'no ramp: the light comes in bands');
+}
 
 const LOOK = 'map/looks/flux';
 const mutants = [
@@ -119,6 +146,11 @@ const mutants = [
   ['M4 nothing stands up', 'f5', { file: LOOK, from: 'const lift = (x: number, y: number): number => Math.max(0, tall(x, y)) * 100 * k;', to: 'const lift = (x: number, y: number): number => 0 * tall(x, y);' }, { file: LOOK, from: 'vy[o] = y - t * 100 * k;', to: 'vy[o] = y;' }],
   ['M5 the wood forgotten', 'f6', { file: LOOK, from: 'if (g.woods) {', to: 'if (g.woods && !g.woods) {' }],
 ];
+{
+  let red = false, why = '';
+  try { red = !smooth(ramp(world({ file: LOOK, from: 'clip((h - 0.1) / 0.6, 0, 1)', to: 'Math.min(1, Math.floor(h * 7.2) / 5)' }))); } catch (e) { why = e.message; }
+  ok(red && !why, 'M6 the light in bands again goes red (F7)', why);
+}
 for (const [name, key, spoil, more] of mutants) {
   let red = false, why = '';
   try {

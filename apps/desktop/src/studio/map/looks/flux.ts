@@ -11,6 +11,8 @@ export interface FluxOpts { view?: '3d' }
 const CYAN = '#2AA7E0', HI = '#A9ECFF', COAST = '#8FE3FF', RIVER = '#7FD8F5', LAKE = '#0C2233', SHORE = '#5FD4FF', STEM = '#3FBF9A', DOT = '#7FF0CB';
 /** a land's height on the script's own scale, about 0 to 1 */
 const UNIT = 82.5;
+/** how much light a standing wire has at a height on that scale: none in the lowest tenth, then rising without a step to full (in bands it showed as squares on the low land) */
+export const lit = (h: number): number => clip((h - 0.1) / 0.6, 0, 1);
 
 const mix = (a: Ink, b: Ink, t: number): Ink => { const v = clip(t, 0, 1); return [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v, a[2] + (b[2] - a[2]) * v]; };
 /** colour over point i by `a` */
@@ -195,7 +197,7 @@ function standing(g: Ground): Img {
     for (let i = 0; i + 1 < cols; i += 1) {
       const a = far * cols + i, b = a + 1, c = near * cols + i + 1, d = near * cols + i;
       if (!(dry[a] && dry[b] && dry[c] && dry[d])) continue;
-      const band = Math.min(5, Math.max(0, Math.floor(((vt[a] + vt[b] + vt[c] + vt[d]) / 4) * 7.2))), face = mix(low, body, band / 5), wire = mix(thread, bright, Math.sqrt(band / 5) * Math.sqrt(Math.sqrt(band / 5)) * Math.sqrt(Math.sqrt(Math.sqrt(band / 5)))), half = ((0.8 + band * 0.12) * u) / 2;
+      const t = lit((vt[a] + vt[b] + vt[c] + vt[d]) / 4), face = mix(low, body, t), wire = mix(thread, bright, t * Math.sqrt(Math.sqrt(Math.sqrt(t)))), half = ((0.8 + 0.6 * t) * u) / 2;
       const P = [vx[i], vy[a], vx[i + 1], vy[b], vx[i + 1], vy[c], vx[i], vy[d]];
       // the face, so it hides what is behind, then its four wires
       const top = Math.max(0, Math.floor(Math.min(P[1], P[3], P[5], P[7]))), foot = Math.min(h - 1, Math.ceil(Math.max(P[1], P[3], P[5], P[7])));
