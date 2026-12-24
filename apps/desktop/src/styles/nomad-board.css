@@ -282,3 +282,49 @@
   :root[data-nomad][data-theme='nomad'] .wz-export-head{ height:62px; }
   :root[data-nomad][data-theme='nomad'] .wz-export-cols{ padding-top:18px; padding-bottom:12px; }
 }
+
+/* ---------- ZOOM (Fable, Dec 24, 3:40 pm, wave four): the camera every Board has (components/BoardZoom.tsx, flux3/useFluxCamera.ts), and past the smallest, her Project and every Project (studio/zoomOut/).
+   nomad-board-zoom-dec24.mjs ---------- */
+/* minus, the figure, plus: at the foot beside the sign, two glyphs in circles and a quiet figure that is ink once she has zoomed */
+:root[data-nomad][data-theme='nomad'] .board-zoom{ left:calc(72px + 8px * var(--wz-t, 0)); bottom:13px; align-items:center; gap:2px; transition:opacity .7s ease; }
+:root[data-nomad][data-theme='nomad'] .board-zoom > button{ box-sizing:border-box; width:28px; min-width:28px; height:28px; padding:0; border:0; border-radius:50%; background:none; color:var(--nomad-muted); font-family:var(--font-ui); font-size:18px !important; line-height:1; letter-spacing:0; }
+:root[data-nomad][data-theme='nomad'] .board-zoom > button[data-board-zoom-act='home']{ width:auto; min-width:52px; padding:0 9px; border-radius:999px; font-size:calc(12.5px + 2.5px * var(--wz-t, 0)) !important; font-variant-numeric:tabular-nums; }
+:root[data-nomad][data-theme='nomad'] .board-zoom > button[data-board-zoom-act='home']:not([data-board-zoom-scale='1']){ background:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .board-zoom > button:is(:hover, :focus-visible){ outline:none; background:var(--nomad-tone-over); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .board-zoom > button:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad'][data-wz-writing='true'] .board-zoom{ opacity:.05; }
+/* the sign's word (her place's name, on a hover) rises over the sign on a Board: beside it, it would lie across the zoom */
+:root[data-nomad][data-nomad-board][data-theme='nomad'] .nomad-here:not([data-word]) > .nomad-here-word{ position:absolute; left:6px; bottom:38px; }
+/* what she holds a Card by keeps its size on the screen, however far the Board is: the turning handle and the strip of shapes (the canvas carries its scale, --f3-zoom) */
+:root[data-nomad][data-theme='nomad'] .board-canvas[data-f3-zoomed] .nomad-turn{ top:calc(-45px / var(--f3-zoom, 1) - 16px); scale:calc(1 / var(--f3-zoom, 1)); }
+:root[data-nomad][data-theme='nomad'] .board-canvas[data-f3-zoomed] .nomad-turn[data-below]{ top:auto; bottom:calc(-45px / var(--f3-zoom, 1) - 16px); }
+:root[data-nomad][data-theme='nomad'] .board-canvas[data-f3-zoomed] .nomad-shape-strip{ transform:translateX(-50%) scale(calc(1 / var(--f3-zoom, 1))); transform-origin:50% 0; margin-top:calc((48px + 16px * var(--wz-t, 0)) / var(--f3-zoom, 1)); }
+:root[data-nomad][data-theme='nomad'] .board-canvas[data-f3-zoomed] .nomad-shape-strip[data-clear]{ margin-top:calc(84px / var(--f3-zoom, 1)); }
+:root[data-nomad][data-theme='nomad'] .board-canvas[data-f3-zoomed] .nomad-shape-strip[data-placed]{ margin-top:0; }
+/* PAST THE BOARD: Nomad's own ground, no lines; by night the stars, by day the dunes, finer as she goes out. "You are here" is the ground's own green-gray, never her orange */
+:root[data-nomad][data-theme='nomad'] .wz-zo{ --zo-here:var(--nomad-mark); --zo-line:color-mix(in srgb, var(--nomad-muted) 46%, transparent); --zo-fill:var(--nomad-tone); background-color:var(--nomad-ground); background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27520%27%20height=%27520%27%3E%3Ccircle%20cx=%2761%27%20cy=%2737%27%20r=%271.5%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.1%27/%3E%3Ccircle%20cx=%27258%27%20cy=%27168%27%20r=%270.9%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.15%27/%3E%3Ccircle%20cx=%27455%27%20cy=%27299%27%20r=%270.9%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.2%27/%3E%3Ccircle%20cx=%27132%27%20cy=%27430%27%20r=%270.9%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.25%27/%3E%3Ccircle%20cx=%27329%27%20cy=%2741%27%20r=%271.5%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.3%27/%3E%3Ccircle%20cx=%276%27%20cy=%27172%27%20r=%270.9%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.1%27/%3E%3Ccircle%20cx=%27203%27%20cy=%27303%27%20r=%270.9%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.15%27/%3E%3Ccircle%20cx=%27400%27%20cy=%27434%27%20r=%270.9%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.2%27/%3E%3Ccircle%20cx=%2777%27%20cy=%2745%27%20r=%271.5%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.25%27/%3E%3Ccircle%20cx=%27274%27%20cy=%27176%27%20r=%270.9%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.3%27/%3E%3Ccircle%20cx=%27471%27%20cy=%27307%27%20r=%270.9%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.1%27/%3E%3Ccircle%20cx=%27148%27%20cy=%27438%27%20r=%270.9%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.15%27/%3E%3Ccircle%20cx=%27345%27%20cy=%2749%27%20r=%271.5%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.2%27/%3E%3Ccircle%20cx=%2722%27%20cy=%27180%27%20r=%270.9%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.25%27/%3E%3Ccircle%20cx=%27219%27%20cy=%27311%27%20r=%270.9%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.3%27/%3E%3Ccircle%20cx=%27416%27%20cy=%27442%27%20r=%270.9%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.1%27/%3E%3C/svg%3E"); background-size:520px 520px; color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-zo[data-zoom-out='3']{ background-size:260px 260px; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-zo{ background-image:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27900%27%20height=%27180%27%20viewBox=%270%200%20900%20180%27%3E%3Cg%20fill=%27none%27%20stroke=%27%23CDB588%27%20stroke-opacity=%27.38%27%20stroke-width=%271.2%27%3E%3Cpath%20d=%27M0%2040%20C%20150%2010%20300%2014%20450%2040%20S%20750%2070%20900%2040%27/%3E%3Cpath%20d=%27M0%20122%20C%20150%20150%20300%20146%20450%20122%20S%20750%2094%20900%20122%27/%3E%3C/g%3E%3C/svg%3E"); background-size:900px 180px; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-zo[data-zoom-out='3']{ background-size:450px 90px; }
+:root[data-nomad][data-theme='nomad'] .wz-zo-head{ left:52px; }
+:root[data-nomad][data-theme='nomad'] .wz-zo-head b{ font-family:var(--font-ui); font-weight:700; }
+:root[data-nomad][data-theme='nomad'] .wz-zo-head span{ color:var(--nomad-muted); letter-spacing:0; text-transform:none; }
+:root[data-nomad][data-theme='nomad'] .wz-zo-paper{ border-color:transparent; background:var(--chrome-surface); box-shadow:none; }
+:root[data-nomad][data-theme='nomad'] .wz-zo-block{ border-color:transparent; background:var(--nomad-tone-over); box-shadow:none; }
+:root[data-nomad][data-theme='nomad'] :is(.wz-zo-cardname, .wz-zo-cardwords){ background:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-zo-ties line{ stroke:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-zo-sheet{ border-color:transparent; background:var(--nomad-sheet); box-shadow:none; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-zo-sheet{ box-shadow:0 4px 14px rgba(120, 104, 66, .16); }
+:root[data-nomad][data-theme='nomad'] .wz-zo-line{ background:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-zo-inside{ border-color:transparent; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-zo-mini > .wz-zo-art{ box-shadow:none; }
+:root[data-nomad][data-theme='nomad'] .wz-zo-place{ border-color:var(--nomad-ground); background:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-zo-tile:not([data-zo-mark]):is(:hover, :focus-visible) > .wz-zo-art{ border-color:transparent; outline:1.5px dashed var(--nomad-act); outline-offset:5px; overflow:visible; }
+:root[data-nomad][data-theme='nomad'] .wz-zo-tile:focus-visible{ outline:none; }
+:root[data-nomad][data-theme='nomad'] .wz-zo-label{ color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-zo-ghost{ border-color:color-mix(in srgb, var(--nomad-muted) 40%, transparent); }
+:root[data-nomad][data-theme='nomad'] .wz-zo-bar{ left:calc(72px + 8px * var(--wz-t, 0)); bottom:13px; gap:4px; }
+:root[data-nomad][data-theme='nomad'] .wz-zo-bar button{ width:28px; min-width:28px; height:28px; padding:0; border:0; border-radius:50%; background:none; color:var(--nomad-muted); font-family:var(--font-ui); font-size:18px; line-height:1; }
+:root[data-nomad][data-theme='nomad'] .wz-zo-bar button:is(:hover, :focus-visible):not(:disabled){ background:var(--nomad-tone-over); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-zo-bar button:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad'] .wz-zo-figure{ padding:0 6px; letter-spacing:0; color:var(--nomad-ink); }
