@@ -19,8 +19,13 @@ const rows = [];
 // PARKED (CHAT 1 at L104's cut, Fable's line of Dec 22, 7:16 pm: "Full Screen" has the class wz-fullscreen-toggle since L103, so its two named exceptions allow it). The two lines as they stood:
 //> /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button( \||$)/,
 //> /reorg-text-fold-mark/, /wz-type-add(go|lookup)/, /\.wz-cascade-row > button( \||$)/];
-const EXCEPT = [/wz-strip-label|wz-strip-readout|wz-reorg-box--r(ail|ow)/, /flux3-foot|machina-run|mode-pmetric|wz-pagecount/, /reorg-top-(part-count|dot|sep|part)/,
-  /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button(\.wz-fullscreen-toggle)?( \||$)/,
+// SUPERSEDED (VISUAL-B, Dec 23; Fable's 1:11 pm, row 18): the run count, the page count, "Section n of m" with its dot and every "?" are on the size curve now (13 at 2560, 11 at 1366) and are no longer excepted.
+// The list as it stood, verbatim:
+//> const EXCEPT = [/wz-strip-label|wz-strip-readout|wz-reorg-box--r(ail|ow)/, /flux3-foot|machina-run|mode-pmetric|wz-pagecount/, /reorg-top-(part-count|dot|sep|part)/,
+//>   /button\.wz-help|wz-drawer-note-btn|room-help|wz-tc-info|wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button(\.wz-fullscreen-toggle)?( \||$)/,
+//>   /reorg-text-fold-mark/, /wz-type-add(go|lookup)/, /\.wz-cascade-row > button(\.wz-fullscreen-toggle)?( \||$)/];
+const EXCEPT = [/wz-strip-label|wz-strip-readout|wz-reorg-box--r(ail|ow)/, /flux3-foot|mode-pmetric/, /reorg-top-(sep|part(?!-count))/,
+  /wz-cascade-dock-btn|wz-reorg-box-settings-caret/, /\.mode-tbtn > span( \||$)/, /\.chrome-fade > button(\.wz-fullscreen-toggle)?( \||$)/,
   /reorg-text-fold-mark/, /wz-type-add(go|lookup)/, /\.wz-cascade-row > button(\.wz-fullscreen-toggle)?( \||$)/];
 const extra = [];
 const fable = [];
@@ -85,7 +90,9 @@ try {
         for (const c of cats) { await page(); await click(`.wz-reorg-rail .wz-strip-item[data-category="${c}"]`, 900); await read('rail:' + c); }
         await ev("history.replaceState(null, '', '/?reorg=1&plans=1&notes=1#/notes'); null"); await app.reload(); await sleep(2500); await read('notes-home');
         // (the Plan tab's preset tiles keep Fable's type scale, !important: the one exception named by its screen too)
-        const under = rows.filter((r) => r[0] === theme && r[1] === W && !EXCEPT.some((re) => re.test(r[3].split(' | ')[0])) && !(r[2] === 'rail:plan' && /wz-door-word/.test(r[3])));
+        // SUPERSEDED (VISUAL-B, Dec 23: Flux's page number stands in its foot's one readout line, at the word count's size (flux-dec2-foot SIZE); it stays excepted there, in Flux alone). The line as it stood, verbatim:
+        //> const under = rows.filter((r) => r[0] === theme && r[1] === W && !EXCEPT.some((re) => re.test(r[3].split(' | ')[0])) && !(r[2] === 'rail:plan' && /wz-door-word/.test(r[3])));
+        const under = rows.filter((r) => r[0] === theme && r[1] === W && !EXCEPT.some((re) => re.test(r[3].split(' | ')[0])) && !(theme === 'flux' && /wz-pagecount/.test(r[3].split(' | ')[0])) && !(r[2] === 'rail:plan' && /wz-door-word/.test(r[3])));
         ok(`F [${theme} ${W}] no word under the floor but the named exceptions`, under.length === 0, under.map((r) => `${r[2]} ${r[3]} "${r[5]}"`).slice(0, 14));
         const mine = extra.filter((x) => x.theme === theme && x.W === W);
         const fontRead = mine.find((x) => x.screen === 'text+fontlist') || {};

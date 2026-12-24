@@ -396,6 +396,11 @@
 .wz-delete-btn:hover, .wz-delete-btn:focus-visible{ color:var(--text-hi); border-color:var(--text-mid); outline:none; }
 .wz-delete-go{ color:var(--brass); border-color:var(--brass); }
 .wz-delete-go:hover, .wz-delete-go:focus-visible{ background:color-mix(in srgb, var(--brass) 14%, transparent); color:var(--brass); border-color:var(--brass); }
+/* by day in Machina brass never stands alone on a light ground ("Trash" read 1.97 to 1: the walk, Dec 23): a brass fill, ink words */
+:root[data-theme='machina'][data-machina2-room='light'] .wz-delete-go{ background:var(--brass); color:#1E262E; }
+:root[data-theme='machina'][data-machina2-room='light'] .wz-delete-go:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--brass) 82%, #FFFFFF); color:#1E262E; }
+:root[data-theme='plateau'][data-arbor2-room='day'] .wz-delete-go{ background:var(--brass); color:var(--text-hi); }   /* the same in Arbor ("Trash" read 1.6 to 1: the walk, row 2) */
+:root[data-theme='plateau'][data-arbor2-room='day'] .wz-delete-go:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--brass) 82%, #FFFFFF); color:var(--text-hi); }
 /* THE PAGES POP-OUT'S ACTS (TRUST, Dec 19): the ask before a Move, a Copy To or an Add to This Project (reorg/PageActDialog.tsx) wears the delete dialog's own box; its list of Projects is a column of the same buttons */
 .wz-pageact{ min-width:300px; max-width:min(440px, 90vw); }
 .wz-pageact .wz-delete-title{ overflow-wrap:anywhere; }

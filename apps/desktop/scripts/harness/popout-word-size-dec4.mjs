@@ -83,7 +83,9 @@ try { await withHarness(async (app) => {
         const stood = await ev("document.documentElement.getAttribute('data-arbor2-room')");
         if (stood !== room) { ok(`${where}: the room stands as chosen`, false, J(stood)); continue; }
       }
-      for (const [cat, pop, named] of [['settings', 'Settings', ['Page-turn sound', 'When this is on']], ['theme', 'Themes', room === 'day' ? ['Room'] : room ? ['Page', 'Room'] : ['Page']]]) {
+      // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk, row 10: a Settings row's words are in Title Case). The line as it stood, verbatim:
+      //> for (const [cat, pop, named] of [['settings', 'Settings', ['Page-turn sound', 'When this is on']], ['theme', 'Themes', room === 'day' ? ['Room'] : room ? ['Page', 'Room'] : ['Page']]]) {
+      for (const [cat, pop, named] of [['settings', 'Settings', ['Page-Turn Sound', 'When this is on']], ['theme', 'Themes', room === 'day' ? ['Room'] : room ? ['Page', 'Room'] : ['Page']]]) {
         const opened = await press(`document.querySelector('.desk-frame-strip [data-category="${cat}"]')`, `${where} ${pop}`);
         const words = await ev(WORDS);
         await shot(`${theme}${room ? `-${room}` : ''}-${cat}`);

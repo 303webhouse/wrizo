@@ -533,6 +533,7 @@ await withHarness(async (app) => {
       return sec ? sec.querySelector('.wz-tutor-h')?.textContent ?? '' : '';
     })()`);
     ok('Lexicon: the Bible section header is the lexicon\'s tutorBibleTitle', title === (await lex(app, 'tutorBibleTitle')), title);
+    ok('Lexicon [Facts, Dec 23]: the head of the list reads The Book\'s Facts', title === "The Book's Facts", title);
     const placeholder = await app.evalJs("document.querySelector('.wz-tutor-bible-row .wz-tutor-bible-input')?.placeholder ?? ''");
     ok('Lexicon: the add-input placeholder is the lexicon\'s tutorBibleAddPlaceholder', placeholder === (await lex(app, 'tutorBibleAddPlaceholder')), placeholder);
     const addBtn = await app.evalJs("document.querySelector('.wz-tutor-bible-add')?.textContent ?? ''");
