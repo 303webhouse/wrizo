@@ -1230,7 +1230,7 @@ export type DeskTermId =
   | 'scriptNames' | 'scriptCharacters' | 'scriptLocations' | 'scriptScenesCol' | 'scriptSpeechesCol' | 'scriptNextPlace' | 'scriptNewScene' | 'scriptNewAct' | 'scriptNoScenes' | 'scriptNewTitle' | 'scriptHerCard' | 'scriptNamesEmpty'
   | 'exportTitle' | 'exportClose' | 'exportKeys' | 'exportWaysOut' | 'exportWord' | 'exportWordFor' | 'exportPdf' | 'exportPdfFor'
   | 'exportWeb' | 'exportWebFor' | 'exportMd' | 'exportMdFor' | 'exportTxt' | 'exportTxtFor' | 'exportWhat' | 'exportSectionsOf'
-  | 'exportPlan' | 'exportSources' | 'exportAttached' | 'exportChoose' | 'exportNothingFlag' | 'exportFlags' | 'exportStop' | 'exportTickAll'
+  | 'exportPlan' | 'exportSources' | 'exportAttached' | 'exportComments' | 'exportChoose' | 'exportNothingFlag' | 'exportFlags' | 'exportStop' | 'exportTickAll'
   | 'exportName' | 'exportGoDocx' | 'exportGoPdf' | 'exportGoHtml' | 'exportGoMd' | 'exportGoTxt' | 'exportPageOf' | 'exportPrev'
   | 'exportNext' | 'exportPagesWords' | 'exportWords' | 'exportPageWords'
   | 'exportHead' | 'exportSteps'
