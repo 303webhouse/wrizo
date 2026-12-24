@@ -101,14 +101,14 @@ export function citeRuns(text: string): Cite[][] {
   return runs;
 }
 // `text` with each run replaced: the space before it goes with it where there is nothing to print
-function replaceRuns(text: string, out: (run: Cite[], after: string) => { words: string; end: number }): string {
+function replaceRuns(text: string, out: (run: Cite[], after: string) => { words: string; end: number; hug?: boolean }): string {
   let made = '', at = 0;
   for (const run of citeRuns(text)) {
     let start = run[0].start;
     const gap = start > at && /[ \t]/.test(text[start - 1]) ? text[start - 1] : '';
     if (gap) start -= 1;
     const end = run[run.length - 1].end, got = out(run, text.slice(end));
-    made += text.slice(at, start) + (got.words ? `${gap}${got.words}` : '');
+    made += text.slice(at, start) + (got.words ? `${got.hug ? '' : gap}${got.words}` : '');   // a note's number stands hard against the word
     at = got.end;
   }
   return made + text.slice(at);
@@ -130,7 +130,7 @@ export function citesAsNotes(text: string, words: (c: Cite) => string, lead: (c:
     const punct = /^[,.:;!?"\u201d'\u2019)\]]*/.exec(after)?.[0] ?? '', label = `cite-${lines.length + 1}`;
     lines.push(`[^${label}]: ${joinNotes(run.map(words))}`);
     const name = run.length === 1 ? lead(run[0]) : '';
-    return { words: name ? `${name}${punct}[^${label}]` : `${punct}[^${label}]`, end: run[run.length - 1].end + punct.length };
+    return { words: name ? `${name}${punct}[^${label}]` : `${punct}[^${label}]`, end: run[run.length - 1].end + punct.length, hug: !name };
   });
   if (!lines.length) return text;
   // every note line, hers and the cites', in the order their marks stand: that is the order they are numbered in, on every screen and in every file

@@ -41,7 +41,7 @@ try {
   ok('G1 APA joins two side by side in one pair of brackets, in the alphabet\'s order', a === 'As said (Alder, 2019, p. 4; Brandt & Oyelaran, 2021).', a);
   const three = out('All [@c-zed][@c-brandt] [@c-alder] agree.');
   ok('G2 three side by side, with or without a space, are one', three === 'All (Alder, 2019; Brandt & Oyelaran, 2021; Zed, 1999) agree.', three);
-  const apart = out('One [@c-brandt], two [@c-alder] and [@c-zed|sentence] said [@c-alder].');
+  const apart = out('One [@c-brandt], two [@c-alder] and [@c-zed||sentence] said [@c-alder].');
   ok('G3 words or a comma between keep them apart, and a name in her sentence stands alone', apart === 'One (Brandt & Oyelaran, 2021), two (Alder, 2019) and Zed (1999) said (Alder, 2019).', apart);
   guide = 'mla';
   const mla = out('As said [@c-brandt|p. 88] [@c-alder|p. 41].');
