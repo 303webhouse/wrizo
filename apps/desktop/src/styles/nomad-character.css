@@ -185,6 +185,8 @@
 :root[data-nomad][data-theme='nomad'] .wz-who.beside::before{ top:calc(var(--figh) - var(--floor) - 21px); bottom:auto; height:104px; background-size:100% 268px; -webkit-mask:linear-gradient(#000 34px, transparent); mask:linear-gradient(#000 34px, transparent); }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside::after{ display:none; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-fig{ flex:none; height:var(--figh); }
+/* the pane is narrower and lower than the moon's glow: the glow is drawn in, and fades from the moon's top to the pane's, so nothing cuts it in a line (Fable, Dec 24, 1:26 pm) */
+:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-fig::before{ --pane-top:calc(var(--moon) * 1.1 - var(--figh) + var(--floor) + var(--rise)); background:var(--who-moon) center / 45.4545% 45.4545% no-repeat, var(--who-glow) center / 78% 78% no-repeat; -webkit-mask:linear-gradient(transparent var(--pane-top), #000 calc(var(--moon) * .6)); mask:linear-gradient(transparent var(--pane-top), #000 calc(var(--moon) * .6)); }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-mid{ flex:none; overflow:visible; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-right{ flex:none; display:flex; flex-direction:column; gap:14px; padding:0; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-cast{ flex:none; position:sticky; bottom:0; z-index:3; height:90px; margin:0; overflow:hidden; background:var(--who-ridge) left 52px / 100% 97px no-repeat, linear-gradient(transparent, var(--pane) 14px); }
