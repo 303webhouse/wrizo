@@ -31,6 +31,7 @@ export type DeskTermId =
   | 'inkTurn' | 'inkFlip' | 'inkBack' | 'inkForward' | 'inkLineUp' | 'inkLineLeft' | 'inkLineCenter' | 'inkLineRight' | 'inkLineTop' | 'inkLineMiddle' | 'inkLineBottom'
   | 'inkRowShapes' | 'inkShapeLine' | 'inkShapeArrow' | 'inkShapeBox' | 'inkShapeCircle'
   | 'inkRowSheets' | 'inkSheetPage' | 'inkSheetFrame' | 'inkSheetSpread' | 'inkSheetNotes' | 'boardSheetOpen' | 'boardTraceOver' | 'boardTraceStop'
+  | 'inkScriptDrag'   // VISUAL 4.4: the line over the Script beside a Sheet
   | 'inkRowFrames' | 'inkFrameDraw' | 'inkFrameFree' | 'inkFrameCut' | 'inkFrameGutter' | 'inkGutterNarrow' | 'inkGutterMedium' | 'inkGutterWide'
   | 'inkRowLettering' | 'inkLetterText' | 'inkLetterSpeech' | 'inkLetterThought' | 'inkLetterCaption' | 'inkLetterSound' | 'inkLetterLabel' | 'inkLetterUpright' | 'inkLetterWords' | 'inkLetterDone'
   | 'inkExport' | 'inkExportShown' | 'inkExportWhite' | 'inkExportClear' | 'inkExportPng' | 'inkExportPdf'
