@@ -1,0 +1,26 @@
+// MAP LOOKS: THEIR NAMES, AND WHAT A LOOK IS GIVEN (MAPS; Fable, Dec 23, 7:47 pm: one worker for every look). Small on purpose: the Board reads this without loading any of the drawing. Pure.
+
+/** every look a Map's record may name. No pick follows the theme (map-looks-dec23.md, L3) */
+export const LOOKS = ['ink', 'chart', 'hex', 'machina', 'arbor', 'sand'] as const;
+export type LookName = (typeof LOOKS)[number];
+/** Machina's own drawing is made on the page (paint.ts), quickly enough to stay there; every other look is a picture from the worker */
+export type Drawn = Exclude<LookName, 'machina'>;
+
+/** the theme's own look: Arbor's theme is `plateau`. A theme whose look is not built yet shows Machina's lines */
+export const themeLook = (theme: string): LookName => (theme === 'plateau' ? 'arbor' : theme === 'nomad' ? 'sand' : 'machina');
+/** her pick for this map, else the theme's own; a word this copy does not know follows the theme too */
+export const lookInForce = (pick: string | undefined, theme: string): LookName => ((LOOKS as readonly string[]).includes(pick ?? '') ? (pick as LookName) : themeLook(theme));
+
+/** a box her names take, in picture points: a drawing may keep clear of it */
+export interface Keep { x0: number; y0: number; x1: number; y1: number }
+/** a theme's live colours, read on the page and handed to the worker, each as red, green, blue */
+export type Colours = Record<string, [number, number, number]>;
+/** what every look is given besides the ground */
+export interface Choices { view?: '3d'; night: boolean; colours?: Colours | null; keep?: Keep[] }
+
+/**
+ * A look with its own paper keeps it by day and by night, so her ink and her names go on it in these colours whatever the page's tone: `ink` for both, and `halo`, the paper, to set round a name where it needs clear space.
+ */
+export const LOOK_COLOURS: Partial<Record<LookName, { paper: string; ink: string; halo: string }>> = {
+  ink: { paper: '#F5EFE1', ink: '#2B2320', halo: '#F5EFE1' },
+};

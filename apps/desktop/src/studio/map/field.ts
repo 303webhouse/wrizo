@@ -1,6 +1,6 @@
 // MAP LOOKS: THE TOOLS (MAPS; Fable's part of Dec 23, map-looks-dec23.md). Pure numbers: no screen, no canvas, no saving, no clock, nothing of the app's, no dice but land.ts's. A "field" is one number for each point of
 // a picture, row by row from its top left. Only plus, minus, times, divide and square root decide anything, so the same land gives the same picture on every device.
-import { chance, noise } from '../land/land';
+import { chance } from '../land/land';
 
 export type Field = Float32Array;
 /** a picture's window on a land: `w` by `h` points, `k` points to a map unit, its top left corner at (x0, y0) in map units (the sheet is 1600 by 1000 of them) */
@@ -23,17 +23,20 @@ export function soften(src: Field, w: number, h: number, sigma: number, into: Fi
   into.set(src);
   if (!(sigma > 0.05)) return into;
   const v = (sigma * sigma) / 3, r = Math.floor((Math.sqrt(1 + 12 * v) - 1) / 2), a = ((2 * r + 1) * (3 * v - r * (r + 1))) / (6 * ((r + 1) * (r + 1) - v));
-  const each = 1 / (2 * r + 1 + 2 * a), row = new Float32Array(w), kept = new Float32Array(w * h), col = new Float64Array(w), lastX = w - 1, lastY = h - 1;
+  const each = 1 / (2 * r + 1 + 2 * a), row = new Float32Array(w + 2 * r + 2), kept = new Float32Array(w * h), col = new Float64Array(w), lastY = h - 1, over = 2 * r + 2;
   for (let pass = 0; pass < 3; pass += 1) {
     for (let y = 0; y < h; y += 1) {
+      // the row with its two ends run on by the box's reach, so that no point asks where the edge is
       const o = y * w;
-      row.set(into.subarray(o, o + w));
+      row.fill(into[o], 0, r + 1);
+      row.set(into.subarray(o, o + w), r + 1);
+      row.fill(into[o + w - 1], r + 1 + w);
       let sum = 0;
-      for (let i = -r; i <= r; i += 1) sum += row[i < 0 ? 0 : i > lastX ? lastX : i];
+      for (let i = 1; i < over; i += 1) sum += row[i];
       for (let x = 0; x < w; x += 1) {
-        const lo = x - r - 1, hi = x + r + 1, p = row[lo < 0 ? 0 : lo], q = row[hi > lastX ? lastX : hi];
-        into[o + x] = (sum + a * (p + q)) * each;
-        sum += q - row[x - r < 0 ? 0 : x - r];
+        const q = row[x + over];
+        into[o + x] = (sum + a * (row[x] + q)) * each;
+        sum += q - row[x + 1];
       }
     }
     kept.set(into);
@@ -129,15 +132,23 @@ export function specks(mask: Uint8Array, w: number, h: number, value: number, sm
  * between, so keep `q` under the smallest wave.
  */
 export function noiseOf(win: Win, size: number, octaves: number, seed: number, q = 3): Field {
-  const { w, h, k, x0, y0 } = win, cw = Math.ceil((w - 1) / q) + 2, ch = Math.ceil((h - 1) / q) + 2, coarse = new Float32Array(cw * ch);
+  const { w, h, k, x0, y0 } = win, cw = Math.ceil((w - 1) / q) + 2, ch = Math.ceil((h - 1) / q) + 2, sum = new Float64Array(cw * ch), coarse = new Float32Array(cw * ch);
   let all = 0;
-  for (let o = 0, amp = 1; o < octaves; o += 1, amp *= 0.5) all += amp;
-  for (let j = 0; j < ch; j += 1) for (let i = 0; i < cw; i += 1) {
-    const X = (x0 + (i * q + 0.5) / k) / size, Y = (y0 + (j * q + 0.5) / k) / size;
-    let sum = 0, amp = 1, f = 1;
-    for (let o = 0; o < octaves; o += 1) { sum += amp * (2 * noise(seed + o * 17, X * f, Y * f) - 1); amp *= 0.5; f *= 2; }
-    coarse[j * cw + i] = sum / all;
+  // each octave is land.ts's own `noise`, its dice thrown once for each point of its lattice and not four times for each point asked
+  for (let o = 0, amp = 1, f = 1; o < octaves; o += 1, amp *= 0.5, f *= 2) {
+    all += amp;
+    const across = lattice(cw, (i) => ((x0 + (i * q + 0.5) / k) / size) * f), down = lattice(ch, (j) => ((y0 + (j * q + 0.5) / k) / size) * f);
+    const nx = across.last - across.first + 1, die = new Float64Array(nx * (down.last - down.first + 1)), s = seed + o * 17;
+    for (let b = down.first; b <= down.last; b += 1) for (let a = across.first; a <= across.last; a += 1) die[(b - down.first) * nx + (a - across.first)] = chance(s, a, b);
+    for (let j = 0; j < ch; j += 1) {
+      const row = down.at[j] * nx, fy = down.part[j], o2 = j * cw;
+      for (let i = 0; i < cw; i += 1) {
+        const p = row + across.at[i], fx = across.part[i], a = die[p], b = die[p + 1], c = die[p + nx], d = die[p + nx + 1];
+        sum[o2 + i] += amp * (2 * ((a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy) - 1);
+      }
+    }
   }
+  for (let i = 0; i < sum.length; i += 1) coarse[i] = sum[i] / all;
   if (q === 1) return cw === w && ch === h ? coarse : crop(coarse, cw, w, h);
   const out = new Float32Array(w * h);
   for (let y = 0; y < h; y += 1) {
@@ -150,6 +161,17 @@ export function noiseOf(win: Win, size: number, octaves: number, seed: number, q
   }
   return out;
 }
+/** where `n` points (rising) fall on a lattice of whole numbers: the cell of each from the lowest one, how far across it (eased), and the span of the dice needed */
+const lattice = (n: number, where: (i: number) => number): { at: Int32Array; part: Float64Array; first: number; last: number } => {
+  const at = new Int32Array(n), part = new Float64Array(n), first = Math.floor(where(0));
+  let last = first;
+  for (let i = 0; i < n; i += 1) {
+    const v = where(i), c = Math.floor(v), t = v - c;
+    at[i] = c - first; part[i] = t * t * (3 - 2 * t);
+    if (c > last) last = c;
+  }
+  return { at, part, first, last: last + 1 };
+};
 const crop = (from: Float32Array, stride: number, w: number, h: number): Field => {
   const out = new Float32Array(w * h);
   for (let y = 0; y < h; y += 1) out.set(from.subarray(y * stride, y * stride + w), y * w);
