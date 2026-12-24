@@ -6,6 +6,7 @@
 //   S4  the same name always draws the same town, and another name another
 //   S5  the sign says nothing to a reader (the Card's box names it)
 //   S6  PlaceSign draws Arbor's hand when the map wears Arbor, and Machina's otherwise
+//   S7  Arbor's names are set as the recipe has them, 22 at a 2560 screen, and stand clear of the larger drawing
 //   M*  each of these goes red on a sign spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/map-arbor-sign-unit.mjs
 import fs from 'node:fs';
@@ -52,7 +53,9 @@ const measure = (w) => {
   const a = draw(w, { kind: 'town', name: 'Varn' }), b = draw(w, { kind: 'town', name: 'Varn' }), c = draw(w, { kind: 'town', name: 'Tern Light' });
   const strip = (s) => s.replace(/wzpin[a-zA-Z0-9]*/g, 'x');
   const place = (look) => renderToStaticMarkup(React.createElement(w.Place, { place: { sign: { kind: 'plain', name: 'Varn' }, dot: false }, zoom: 1, look, view: '3d' }));
-  return { houses, flat, raised, same: strip(a) === strip(b), other: strip(a) !== strip(c), hidden: [flat, raised, a].every((s) => /<svg[^>]*aria-hidden="true"/.test(s)), arbor: place('arbor'), machina: place('machina') };
+  const town = (look) => renderToStaticMarkup(React.createElement(w.Place, { place: { sign: { kind: 'town', name: 'Varn' }, dot: false, name: { dx: 20, dy: 0, anchor: 'start' } }, zoom: 1, look, view: '3d' }));
+  const named = ['arbor', 'machina'].map((look) => { const m = town(look); const s = /class="wz-place-name" data-anchor="start" style="font-size:([\d.]+)px;left:calc\(50% \+ ([\d.]+)px\)/.exec(m); return s ? `${s[1]} at ${s[2]}` : 'no name'; });
+  return { named, houses, flat, raised, same: strip(a) === strip(b), other: strip(a) !== strip(c), hidden: [flat, raised, a].every((s) => /<svg[^>]*aria-hidden="true"/.test(s)), arbor: place('arbor'), machina: place('machina') };
 };
 const Q = {
   s1: (m) => !/radialGradient/.test(m.flat) && count(m.flat, '<circle') === 2 && /radialGradient/.test(m.raised),
@@ -61,6 +64,7 @@ const Q = {
   s4: (m) => m.same && m.other,
   s5: (m) => m.hidden,
   s6: (m) => /data-sign-hand="arbor"/.test(m.arbor) && !/data-sign-hand/.test(m.machina) && /wz-place-sign/.test(m.machina),
+  s7: (m) => m.named[1] === '16 at 20' && m.named[0].startsWith('22 at ') && parseFloat(m.named[0].split(' at ')[1]) > 25,
 };
 const r = measure(world(null));
 ok(Q.s1(r), 'S1 a place with no size is a plain ring in 2D and a brass pin in 3D', `ring circles ${count(r.flat, '<circle')}, pin ${/radialGradient/.test(r.raised)}`);
@@ -69,6 +73,7 @@ ok(Q.s3(r), 'S3 a tower stands from village up, none in a hamlet', JSON.stringif
 ok(Q.s4(r), 'S4 the same name draws the same town, another name another', `same ${r.same}, other ${r.other}`);
 ok(Q.s5(r), 'S5 the sign says nothing to a reader', '');
 ok(Q.s6(r), 'S6 PlaceSign draws Arbor\'s hand when the map wears Arbor, Machina\'s otherwise', '');
+ok(Q.s7(r), 'S7 Arbor\'s names are 22 at a 2560 screen and stand clear of its larger drawing; Machina\'s are as they were', r.named.join(' | '));
 
 const mutants = [
   ['M1 a pin in 2D too', 's1', { file: SIGN, from: "view === '3d' ? <Pin id={id} /> : ring(P)", to: '<Pin id={id} />' }],
@@ -76,7 +81,8 @@ const mutants = [
   ['M3 a tower in a hamlet', 's3', { file: SIGN, from: "kind === 'hamlet' ? -1 :", to: "kind === 'nothing' ? -1 :" }],
   ['M4 every town alike', 's4', { file: SIGN, from: 'const r = dice(name), n =', to: "const r = dice('x'), n =" }],
   ['M5 the sign read aloud', 's5', { file: SIGN, from: 'aria-hidden="true" style={{ overflow', to: 'style={{ overflow' }],
-  ['M6 the look not heeded', 's6', { file: PLACE, from: "look === 'arbor' ?", to: "look === 'nothing' ?" }],
+  ['M6 the look not heeded', 's6', { file: PLACE, from: "const arbor = look === 'arbor'", to: "const arbor = look === 'nothing'" }],
+  ['M7 Arbor named like the rest', 's7', { file: PLACE, from: 'lettering = arbor ? 22 : 16', to: 'lettering = 16' }],
 ];
 for (const [name, key, spoil] of mutants) {
   let red = false, why = '';

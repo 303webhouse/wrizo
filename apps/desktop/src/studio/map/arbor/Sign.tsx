@@ -17,6 +17,10 @@ export interface ArborSignProps {
 }
 
 const f = (v: number): string => v.toFixed(1);
+/** Arbor's hand is larger than Machina's squares, as the Wrizors drew it (pins a little over, towns about half again) */
+const HAND = 1.3;
+/** how far to each side the drawing reaches at k = 1, so its name can stand clear of it (`half`: the sign's own box, as the Board lays it) */
+export const arborReach = (kind: SignKind, half: number): number => (kind === 'plain' ? 9 : kind === 'tower' ? 8 : kind === 'bridge' || kind === 'ruin' ? half + 3 : half + 4) * HAND;
 /** the same numbers for the same name, on every device */
 function dice(name: string): () => number {
   let h = 2166136261;
@@ -117,7 +121,7 @@ export default function ArborSign({ kind, name, view, dot, half, k }: ArborSignP
   else { const t = town(P, kind, name); drawing = t.drawing; scale = (half * 2 + 8) / Math.max(t.wide, 16); }
   return (
     <svg className="wz-place-sign wz-place-sign--arbor" data-sign-hand="arbor" viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`} width={side} height={side} aria-hidden="true" style={{ overflow: 'visible' }}>
-      <g transform={scale === 1 ? undefined : `scale(${scale.toFixed(3)})`}>{drawing}</g>
+      <g transform={`scale(${(scale * (dot ? 1 : HAND)).toFixed(3)})`}>{drawing}</g>
     </svg>
   );
 }
