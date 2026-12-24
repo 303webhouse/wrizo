@@ -34,6 +34,7 @@ async function world(app, ctx, empty) {
   await app.waitFor(ctx.stay ? "!!document.querySelector('.forward-only-editor, .desk-frame-strip')" : "!!document.querySelector('[data-world-door]')", { label: 'the door', timeout: 20000 });
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
   await app.evalJs(`document.documentElement.setAttribute('data-room', ${J(ctx.tone === 'dark' ? 'dark' : 'light')}); null`);
+  if (ctx.theme === 'flux') await app.evalJs(`document.documentElement.setAttribute('data-page', ${J(ctx.tone === 'dark' ? 'dark' : 'light')}); null`);   // Flux's day is its page tone
   await sleep(900);
   if (ctx.stay) return;
   await press(app, '[data-world-door]', 3200);
