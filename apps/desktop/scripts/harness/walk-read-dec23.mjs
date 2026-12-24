@@ -48,7 +48,9 @@ if (PARKED) {
       await load('/page/rd-1', room, '.forward-only-editor');
       o.got = await ev("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-page')]");
       await ev(`document.querySelector('[data-mode-key="publish"]')?.click(); true`); await sleep(1700); await ev(LIB);
-      o.pub = await ev(`({ all: vr.ratio('[data-pub-all]', ${o.light}), none: vr.ratio('[data-pub-none]', ${o.light}), count: vr.ratio('[data-pub-count]', ${o.light}), label: vr.ratio('.reorg-pub-label', ${o.light}), exportWord: vr.ratio('[data-pub-exportlabel]', ${o.light}) })`);
+      // PARKED, NOT DELETED (Fable, Dec 24): where the Export window is, one button named Export stands in the place of the row and its word. The line as it stood, verbatim:
+      //>o.pub = await ev(`({ all: vr.ratio('[data-pub-all]', ${o.light}), none: vr.ratio('[data-pub-none]', ${o.light}), count: vr.ratio('[data-pub-count]', ${o.light}), label: vr.ratio('.reorg-pub-label', ${o.light}), exportWord: vr.ratio('[data-pub-exportlabel]', ${o.light}) })`);
+      o.pub = await ev(`({ all: vr.ratio('[data-pub-all]', ${o.light}), none: vr.ratio('[data-pub-none]', ${o.light}), count: vr.ratio('[data-pub-count]', ${o.light}), label: vr.ratio('.reorg-pub-label', ${o.light}), exportWord: vr.ratio('[data-pub-window]', ${o.light}) ?? vr.ratio('[data-pub-exportlabel]', ${o.light}) })`);
       await load('/page/rd-1', room, '.forward-only-editor');
       await ev(`document.querySelector('[data-reorg-rail] [data-category="reorg-docs"]')?.click(); true`); await sleep(1000);
       await ev(`[...document.querySelectorAll('.wz-cascade-panel button')].find((b) => /Trash|Delete/i.test((b.getAttribute('aria-label') || '') + b.textContent) && b.getBoundingClientRect().width > 0)?.click(); true`); await sleep(900); await ev(LIB);
