@@ -171,18 +171,26 @@ export default function DrawTray({ canvas, area, held, cover, look, night, width
   const word: Record<Brush, string> = { land: words.land, water: words.water, raise: words.raise, lower: words.lower, woods: words.woods, marsh: words.marsh, river: words.river, road: words.road, border: words.border, place: words.place, clear: words.clear };
   const sized = !isLine(brush) && brush !== 'place';
   // the Wrizors' two sizes: each picture 85 by 73 on a laptop, 145 by 130 on a large screen
-  const wide = window.innerWidth >= 1900, tw = wide ? 145 : 85, th = wide ? 130 : 73, gap = wide ? 15 : 8, font = wide ? 13.5 : 11.5;
+  const wide = window.innerWidth >= 1900, tw = wide ? 145 : 85, gap = wide ? 15 : 8, font = wide ? 13.5 : 11.5, rows = wide ? 12 : 6, under = wide ? 5 : 2, kindPx = wide ? 46 : 33;
+  // the whole column is seen at once: where the Board is short (or a place's kinds stand in it) the pictures give up a little of their height, never their width
+  const fixed = 100 + (brush === 'place' ? kindPx * 2 + 34 : 0), tall = wide ? 130 : 73, room = area?.clientHeight ?? 0;
+  const th = room ? Math.max(52, Math.min(tall, Math.floor((room - fixed - 6 * (under + font * 1.25) - 5 * rows) / 5.5))) : tall;
+  const filled = 'color-mix(in srgb, var(--text-hi) 10%, transparent)';
   const column = (
     <div data-draw-tray="" role="group" aria-label={words.door} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}
       style={{ position: 'absolute', top: 0, left: '100%', maxHeight: '100%', overflowY: 'auto', overflowX: 'hidden', width: tw * 2 + gap + 16, boxSizing: 'border-box', padding: 8, zIndex: zTop + 1,
         background: 'var(--chrome-surface)', border: '1px solid var(--ink-border-strong)', color: 'var(--text-mid)', fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: font, userSelect: 'none' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: `${tw}px ${tw}px`, columnGap: gap, rowGap: wide ? 12 : 6 }}>
+      <div data-draw-head="" style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+        <span style={{ flex: 1, color: 'var(--text-hi)', whiteSpace: 'nowrap' }}>{words.door}</span>
+        <button type="button" data-draw-close="" title={words.close} aria-label={words.close} style={{ border: 0, background: 'transparent', color: 'var(--text-hi)', padding: '0 4px', margin: 0, font: 'inherit', cursor: 'pointer' }} onClick={onShut}>×</button>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: `${tw}px ${tw}px`, columnGap: gap, rowGap: rows }}>
         {BRUSHES.map((b) => {
           const across = b === 'clear' ? tw * 2 + gap : tw, down_ = b === 'clear' ? Math.round(th / 2) : th;
           return (
             <button key={b} type="button" data-draw-tool={b} aria-pressed={brush === b} onClick={() => setBrush(b)}
-              style={{ gridColumn: b === 'clear' ? '1 / -1' : 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: wide ? 5 : 2, padding: 0, margin: 0, border: 0, background: 'transparent', font: 'inherit', cursor: 'pointer', color: brush === b ? 'var(--text-hi)' : 'var(--text-mid)' }}>
-              <span style={{ display: 'block', width: across, height: down_, outline: brush === b ? '2px solid var(--brass)' : '1px solid var(--ink-border-strong)', overflow: 'hidden' }}>
+              style={{ gridColumn: b === 'clear' ? '1 / -1' : 'auto', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: under, padding: 0, margin: 0, border: 0, background: 'transparent', font: 'inherit', cursor: 'pointer', color: brush === b ? 'var(--text-hi)' : 'var(--text-mid)' }}>
+              <span data-draw-tile="" style={{ display: 'block', width: across, height: down_, outline: brush === b ? '2px solid var(--brass)' : 'none', background: b === 'clear' ? filled : 'transparent', overflow: 'hidden' }}>
                 <BrushPicture brush={b} wide={across} tall={down_} sheet={width} look={look} night={night} />
               </span>
               <span>{word[b]}</span>
@@ -194,7 +202,7 @@ export default function DrawTray({ canvas, area, held, cover, look, night, width
         <div role="group" aria-label={words.place} style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
           {PLACE_KINDS.map((k) => (
             <button key={k} type="button" data-draw-kind={k} aria-pressed={kind === k} title={words.kinds[k]} aria-label={words.kinds[k]} onClick={() => setKind(k)}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: wide ? 46 : 33, height: wide ? 46 : 33, padding: 0, margin: 0, cursor: 'pointer', background: 'transparent', color: 'var(--text-hi)', border: `1px solid ${kind === k ? 'var(--brass)' : 'var(--ink-border-strong)'}` }}>
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: kindPx, height: kindPx, padding: 0, margin: 0, cursor: 'pointer', background: filled, color: 'var(--text-hi)', border: 0, outline: kind === k ? '2px solid var(--brass)' : 'none' }}>
               <Sign kind={k} />
             </button>
           ))}
@@ -203,7 +211,6 @@ export default function DrawTray({ canvas, area, held, cover, look, night, width
       )}
       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 8 }}>
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1, minWidth: 0, visibility: sized ? 'visible' : 'hidden' }}>{words.size}<input type="range" data-draw-size="" min={12} max={120} value={size} onChange={(e) => setSize(Number(e.target.value))} style={{ flex: 1, minWidth: 0 }} /></label>
-        <button type="button" data-draw-close="" title={words.close} aria-label={words.close} style={{ border: 0, background: 'transparent', color: 'var(--text-hi)', padding: '2px 8px', margin: 0, font: 'inherit', cursor: 'pointer' }} onClick={onShut}>×</button>
       </div>
       <button type="button" data-draw-random="" onClick={onRandom} style={{ display: 'block', width: '100%', marginTop: 8, padding: '5px 8px', font: 'inherit', cursor: 'pointer', background: 'transparent', color: 'var(--text-hi)', border: '1px solid var(--ink-border-strong)' }}>{words.random}</button>
     </div>
