@@ -92,6 +92,8 @@ export interface Block {
   /** the first and the last paragraph of her Index's words, where Word's own index opens and closes (Word only) */
   fieldStart?: boolean;
   fieldEnd?: boolean;
+  /** her Index's marks with no place (its See lines): in this paragraph, after its words or before the field it opens */
+  loose?: 'after' | 'before';
 }
 export interface LaidFigure { above: Seg[][]; head: Seg[][]; rows: Seg[][][]; below: Seg[][]; right: boolean[]; /** its image: a picture, or a chart as drawn */ art?: LaidArt; /** a person with their portrait: the lines that stand beside the picture (`art`; none: its place, empty) */ beside?: Seg[][]; /** her Map turned: it stands alone on its page, this big in inches */ sheet?: { w: number; h: number } }
 export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: number; alt: string; /** her Family Tree stands in the middle of her words' width, as on her Page */ center?: true }
@@ -291,7 +293,12 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       b.lead = after && !after.heading && !opens(after) ? 'next' : 'self';
     });
     if (name) body.push(head(name, base + Math.max(0, Math.min(2, p.level)), p.face, p.headSize));
-    if (p.wordIndex && words.length > 0) { words[0].fieldStart = true; words[words.length - 1].fieldEnd = true; }
+    if (p.wordIndex && words.length > 0) {
+      // Word lays its two columns under a break of its own: a mark of hers in the field's own first paragraph leaves a blank line over the first letter (seen in Word), so it goes in the paragraph above
+      const above = body[body.length - 1];
+      if (above && !above.figure) above.loose = 'after'; else words[0].loose = 'before';
+      words[0].fieldStart = true; words[words.length - 1].fieldEnd = true;
+    }
     body.push(...words, ...foot);
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
     if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh ? { fresh: true } : {}) };

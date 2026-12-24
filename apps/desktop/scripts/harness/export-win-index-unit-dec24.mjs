@@ -158,8 +158,9 @@ try {
     && ['index heading', 'index 1', 'index 2'].every((n) => all.files['word/styles.xml'].includes(`<w:name w:val="${n}"/>`)),
     { flat: all.flat, names: Object.keys(all.files) });
 
-  const loose = (all.flat.match(/(?:«[^»]*»)+(?=⟦)/)?.[0] ?? '').split(/(?<=»)/);
-  ok('W3 sub-entries are main:sub; "See" and "See also" stand where the number would, the word italic; an entry with no place is listed; a parent with only sub-entries takes no mark',
+  // they stand at the end of the paragraph above the field (her Index's heading), so that Word's own break leaves no blank line under it
+  const loose = (all.flat.match(/(?<=¶Index)(?:«[^»]*»)+(?=¶⟦INDEX)/)?.[0] ?? '').split(/(?<=»)/);
+  ok('W3 sub-entries are main:sub; "See" and "See also" stand where the number would, the word italic; an entry with no place is listed; these stand in the paragraph above the field; a parent with only sub-entries takes no mark',
     count('«XE "cod:salted"»') === 1 && all.flat.includes('Maren«XE "Maren"» salted«XE "cod:salted"»') && all.flat.includes('cod«XE "cod"»') && all.flat.includes('herring«XE "fish:herring"»') && !all.flat.includes('«XE "fish"')
     && J(loose) === J(['«XE "brine" \\t "{See also} Maren"»', '«XE "Nobody" \\t "{See} brine"»', '«XE "Ottoline" \\t ""»']),
     { loose, flat: all.flat });
