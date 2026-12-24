@@ -6,6 +6,7 @@
 //   K4  Keep is one Undo, through the Board's own Undo
 //   K5  a land kept on another device comes to the open Board
 //   K6  on a dark page the land is drawn dark, on a light page light
+//   K7  beside her Page, in Split Screen, the Map shows the same land under the same Cards
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-board. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-land-board.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -94,6 +95,16 @@ await withHarness(async (app) => {
   const day = await state();
   await shot('machina-light-1366');
   ok('K6 dark on a dark page, light on a light one', s.tone === 'night' && s.luma < 0.25 && day.tone === 'day' && day.luma > 0.85, { dark: [s.tone, s.luma], light: [day.tone, day.luma] });
+
+  await ev(`(() => { const p = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'ml-b').projectId; window.wrizoCreateJournalPage({ id: 'ml-p', text: 'The road to Varn', projectId: p, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:00.000Z' }); window.wrizoFlushNow(); location.hash = '#/page/ml-p'; return null; })()`);
+  await until("!!window.wrizoSplit && !document.querySelector('.board-canvas')", 'her Page', 10000); await sleep(1200);
+  await ev("window.wrizoSplit.open('ml-p', { entryId: 'ml-b' }); null");
+  await until("!!document.querySelector('.wz-split-board [data-map-land]')", 'the land beside her Page', 10000); await sleep(900);
+  const beside = await ev(`(() => { const b = document.querySelector('.wz-split-board'), c = b?.querySelector('[data-map-land]'), sheet = b?.querySelector('[data-split-board-canvas]'), card = b?.querySelector('[data-split-box="ml-card"]'); if (!c || !sheet || !card) return { there: !!c, card: !!card };
+    const d = c.getContext('2d').getImageData(0, 0, Math.max(1, c.width), Math.max(1, c.height)).data; const seen = new Set(); for (let i = 0; i < d.length; i += 256) seen.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
+    return { there: true, card: true, first: sheet.firstElementChild === c, under: Number(getComputedStyle(card).zIndex) > Number(getComputedStyle(c).zIndex || 0), wide: Math.round(c.offsetWidth), sheet: Math.round(sheet.offsetWidth), tall: sheet.offsetHeight >= c.offsetHeight - 1, colours: seen.size }; })()`);
+  await shot('beside-her-page-1366');
+  ok('K7 beside her Page the Map shows its land, under her Card, as wide as its sheet', beside.there && beside.card && beside.first && beside.under && Math.abs(beside.wide - beside.sheet) <= 1 && beside.tall && beside.colours > 3, beside);
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
