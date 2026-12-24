@@ -335,16 +335,19 @@ await withHarness(async (app) => {
       lines.some((l) => l.head) && lines.some((l) => !l.head) && lines.every((l) => l.text && l.has > 0 && l.needs <= l.has + 1 && l.over === 0), lines);
     // L2 (NOMAD; Fable, Dec 23, 11:26 pm: "when they are up, they stand on the row's own ground and not on her letters"): the pointer on each row in turn, its buttons awake, against the part of its name that is seen
     const n = lines.length, up = [];
-    for (let i = 0; i < n; i++) {
+    // and each Board's row once more with a name too long for it, written on the screen alone
+    const heads = await app.evalJs("[...document.querySelectorAll('[data-sources] .wz-back-asset, [data-sources] .wz-back-boardhead')].map((r, i) => (r.classList.contains('wz-back-boardhead') ? i : -1)).filter((i) => i >= 0)");
+    for (const [i, long] of [...Array.from({ length: n }, (_, i) => [i, false]), ...heads.map((i) => [i, true])]) {
+      if (long) await app.evalJs(`(() => { document.querySelectorAll('[data-sources] .wz-back-asset, [data-sources] .wz-back-boardhead')[${i}].querySelector('.wz-back-boardname').firstChild.data = 'The Harbour Books of the Drowned Kingdom, Second Series'; return null; })()`);
       const at = await app.evalJs(`(() => { const row = [...document.querySelectorAll('[data-sources] .wz-back-asset, [data-sources] .wz-back-boardhead')][${i}]; if (!row) return null; row.scrollIntoView({ block: 'nearest' }); const r = row.getBoundingClientRect(); return { x: Math.round(r.left + 14), y: Math.round(r.top + r.height / 2) }; })()`);
       if (!at) { up.push(null); continue; }
       await app.mouseMove(at.x, at.y); await sleep(420);
       up.push(await app.evalJs(`(() => { const row = [...document.querySelectorAll('[data-sources] .wz-back-asset, [data-sources] .wz-back-boardhead')][${i}], name = row.querySelector('.wz-links-label, .wz-back-boardname'), box = name.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(name);
         const lit = [...rg.getClientRects()].map((r) => ({ l: Math.max(r.left, box.left), r: Math.min(r.right, box.right), t: r.top, b: r.bottom })).filter((r) => r.r - r.l > 1), seen = (b) => { let o = 1; for (let x = b; x; x = x.parentElement) o *= Number(getComputedStyle(x).opacity); return o > 0.2 && getComputedStyle(b).visibility !== 'hidden' && b.getBoundingClientRect().width > 2; };
         const shown = [...row.querySelectorAll('button')].filter((b) => !b.contains(name) && !name.contains(b) && seen(b)), rr = row.getBoundingClientRect();
-        return { hover: row.matches(':hover'), shown: shown.length, on: shown.filter((b) => { const r = b.getBoundingClientRect(); return lit.some((k) => Math.min(r.right, k.r) - Math.max(r.left, k.l) > 1 && Math.min(r.bottom, k.b) - Math.max(r.top, k.t) > 1); }).map((b) => b.className), out: shown.filter((b) => { const r = b.getBoundingClientRect(); return r.left < rr.left - 1 || r.right > rr.right + 1 || r.top < rr.top - 1 || r.bottom > rr.bottom + 1; }).map((b) => b.className) }; })()`));
+        return { long: ${long}, hover: row.matches(':hover'), shown: shown.length, on: shown.filter((b) => { const r = b.getBoundingClientRect(); return lit.some((k) => Math.min(r.right, k.r) - Math.max(r.left, k.l) > 1 && Math.min(r.bottom, k.b) - Math.max(r.top, k.t) > 1); }).map((b) => b.className), out: shown.filter((b) => { const r = b.getBoundingClientRect(); return r.left < rr.left - 1 || r.right > rr.right + 1 || r.top < rr.top - 1 || r.bottom > rr.bottom + 1; }).map((b) => b.className) }; })()`));
     }
-    ok(`L2 at ${w}: under the pointer a row's buttons stand on the row and not on her letters`, up.length > 0 && up.every((u) => u && u.hover && u.shown > 0 && u.on.length === 0 && u.out.length === 0), up);
+    ok(`L2 at ${w}: under the pointer a row's buttons stand on the row and not on her letters`, up.length > n && heads.length > 0 && up.every((u) => u && u.hover && u.shown > 0 && u.on.length === 0 && u.out.length === 0), up);
   }
   await app.emulateDpr(1, 1920, 1080);
 
