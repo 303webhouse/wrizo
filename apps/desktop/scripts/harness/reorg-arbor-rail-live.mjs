@@ -326,12 +326,14 @@ await withHarness(async (app) => {
   const blank = drawnBox && drawnBox.med ? { med: drawnBox.med, dark: drawnBox.med, light: drawnBox.med } : null;
   ok('MUT-A13 the same reading with the letters at the box\'s own colour turns A13\'s test red', !!blank && !a13(blank), blank);
   // ---- A15: the Session in Arbor's PAGES, by day and by night ----
+  // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk row 9 and 1:57 pm: Settings is one column of rows in one shape and the two folds are rows of it, so a fold wears the column's fill): the fold is as wide as the column it stands in, not the panel less 30. The line of SESS as it stood, verbatim:
+  //> return { open: f ? f.getAttribute('aria-expanded') : null, foldBg: fs && fs.backgroundColor, foldBorder: fs && fs.borderTopWidth, foldWide: !!f && !!p && Math.round(f.getBoundingClientRect().width) >= Math.round(p.getBoundingClientRect().width) - 30, after,
   const SESS = `(() => { const s = document.querySelector('.wz-cascade-panel [data-reorg-group="session"]'); if (!s) return null; const p = s.closest('.wz-cascade-panel'); const f = s.querySelector('[data-session-fold]');
     const ground = (e) => { for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (c && !/rgba\\([^)]*,\\s*0\\)$/.test(c) && c !== 'transparent') return c; } return null; };
     const fs = f ? getComputedStyle(f) : null; const after = f ? getComputedStyle(f, '::after').content : null;
     const rows = [...s.querySelectorAll('[data-session-row]')].filter((r) => r.getBoundingClientRect().height > 0).map((r) => { const l = r.querySelector('.wz-reorg-default-label'); return { row: r.getAttribute('data-session-row'), ink: l ? getComputedStyle(l).color : null, ground: ground(r) }; });
     const g = s.querySelector('.wz-reorg-session-goal'); const gs = g ? getComputedStyle(g) : null;
-    return { open: f ? f.getAttribute('aria-expanded') : null, foldBg: fs && fs.backgroundColor, foldBorder: fs && fs.borderTopWidth, foldWide: !!f && !!p && Math.round(f.getBoundingClientRect().width) >= Math.round(p.getBoundingClientRect().width) - 30, after,
+    return { open: f ? f.getAttribute('aria-expanded') : null, foldBg: fs && fs.backgroundColor, foldBorder: fs && fs.borderTopWidth, foldWide: !!f && !!p && Math.round(f.getBoundingClientRect().width) >= (() => { const b = f.closest('.wz-cascade-panel-body'), bs = getComputedStyle(b); return Math.round(b.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight)) - 2; })(), after,
       rows, goal: gs ? { edgeW: gs.borderTopWidth, edgeStyle: gs.borderTopStyle, bg: gs.backgroundColor, ink: gs.color, ground: ground(g.parentElement) } : null }; })()`;
   const sess = {};
   const goalEdge = {}; let nightDoor = null, nightBox = null, nightPlain = false;
@@ -384,7 +386,9 @@ await withHarness(async (app) => {
     sess[room] = { closed, opened };
     await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"settings\"]')?.click(); null"); await sleep(500);
   }
-  const bareFold = (r) => !!r && r.foldBg === 'rgba(0, 0, 0, 0)' && r.foldBorder === '0px' && r.foldWide === true;
+  // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk row 9 and 1:57 pm: Settings is one column of rows in one shape and the two folds are rows of it, so a fold wears the column's fill). The line as it stood, verbatim:
+  //> const bareFold = (r) => !!r && r.foldBg === 'rgba(0, 0, 0, 0)' && r.foldBorder === '0px' && r.foldWide === true;
+  const bareFold = (r) => !!r && !!r.foldBg && r.foldBg !== 'rgba(0, 0, 0, 0)' && r.foldBg !== 'rgb(239, 239, 239)' && r.foldBg !== 'rgb(240, 240, 240)' && r.foldBorder === '0px' && r.foldWide === true;
   const goalOk = (gl) => !!gl && gl.edgeW === '1px' && gl.edgeStyle === 'solid' && (gl.bg === 'rgba(0, 0, 0, 0)' || gl.bg === gl.ground) && !!gl.ground && contrast(gl.ink, gl.ground) >= 4.5;
   const a15room = (x) => !!x && !!x.closed && !!x.opened && x.closed.open === 'false' && x.opened.open === 'true' && bareFold(x.closed) && bareFold(x.opened) && /\u25B8/.test(x.closed.after || '') && /\u25BE/.test(x.opened.after || '')
     && x.opened.rows.length >= 2 && x.opened.rows.every((r) => !!r.ink && !!r.ground && contrast(r.ink, r.ground) >= 4.5) && goalOk(x.opened.goal);

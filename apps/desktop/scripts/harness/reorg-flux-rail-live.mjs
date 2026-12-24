@@ -233,7 +233,9 @@ await withHarness(async (app) => {
     && Array.isArray(sortLine) && sortLine.filter((b) => b.pressed === 'true').length === 1 && sortLine.every((b) => !/underline/.test(b.line) && (b.pressed === 'true' ? b.shadow.startsWith(ORANGE) : b.shadow === 'none'));
   // SUPERSEDED (Nick's Dec 2 notes, C10: the loose tick before the chosen word read as a stray mark; the orange line is now the button's own left side). The successor before this one, verbatim (it read sortLine, a box-shadow):
   // ok('R10-2 [successor] in DOCS the Session\'s fold has no button face, its rows read 4.5:1, its Quota field has a 3:1 edge; Recent\'s sort is words, the chosen one with an orange line on its left, none underlined', r10(sess), { sess, sortLine });
-  const sided = (x) => !!x && x.open === 'true' && x.foldBg === 'rgba(0, 0, 0, 0)' && x.foldBorder === '0px' && x.rows.length >= 2 && x.rows.every((r) => !!r.ink && !!r.ground && contrast(r.ink, r.ground) >= 4.5)
+  // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk row 9 and 1:57 pm: Settings is one column of rows in one shape and the two folds are rows of it, so a fold wears the column's fill). The line as it stood, verbatim:
+  //> const sided = (x) => !!x && x.open === 'true' && x.foldBg === 'rgba(0, 0, 0, 0)' && x.foldBorder === '0px' && x.rows.length >= 2 && x.rows.every((r) => !!r.ink && !!r.ground && contrast(r.ink, r.ground) >= 4.5)
+  const sided = (x) => !!x && x.open === 'true' && !!x.foldBg && x.foldBg !== 'rgba(0, 0, 0, 0)' && x.foldBg !== 'rgb(239, 239, 239)' && x.foldBg !== 'rgb(240, 240, 240)' && x.foldBorder === '0px' && x.rows.length >= 2 && x.rows.every((r) => !!r.ink && !!r.ground && contrast(r.ink, r.ground) >= 4.5)
     && !!x.goal && x.goal.width === '1px' && !!x.goal.ground && contrast(x.goal.edge, x.goal.ground) >= 3
     && x.sort.length >= 2 && x.sort.every((b) => b.bg === 'rgba(0, 0, 0, 0)')
     && Array.isArray(sortSide) && sortSide.filter((b) => b.pressed === 'true').length === 1 && sortSide.every((b) => !/underline/.test(b.line) && b.shadow === 'none' && b.pad >= 5 && b.width >= 2 && (b.pressed === 'true' ? b.left === ORANGE : /rgba\(0, 0, 0, 0\)|transparent/.test(b.left)));

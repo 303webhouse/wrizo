@@ -22,4 +22,39 @@
 .wz-source-count{ flex:1 1 auto; font-size:11.5px; color:var(--text-mid); }
 .wz-source-fold{ flex:none; font-size:10px; color:var(--text-mid); }
 .wz-sources .wz-links-list{ margin:0 0 8px; }   /* was 6 */
+/* HER SOURCES, CITED AND NOT (CiteSources.tsx), and the box under a cite (CiteBox.tsx). Both wear the drawn look (data-drawn: 58-drawn-look.css's own fills, words and line); a head is every Back menu head's
+ * (.wz-graft-gh); one left edge; a name at the row's words, its title in the reading face. Cite and Open wake under the pointer or the keys, and stand always where there is no pointer to wake them. */
+.wz-cite-sources{ padding:0 max(0px, calc(var(--back-in, 8px) - 6px)) 8px; }   /* a row's fill runs 6 px past the words on each side, inside this */
+.wz-cite-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:var(--drawn-h, 34px); margin-top:6px; padding:0 6px; }
+.wz-cite-head .wz-graft-gh{ margin:0; }
+.wz-cite-none{ font-family:var(--font-ui); font-size:var(--drawn-words, 13px); color:var(--text-mid); }
+.wz-cite-tools{ display:flex; gap:2px; margin-left:auto; }
+.wz-cite-sources[data-drawn] .wz-cite-tools .drawn-btn{ min-height:var(--drawn-h, 30px); min-width:var(--drawn-h, 30px); padding:0 12px; background:var(--drawn-fill); border:0; color:var(--drawn-ink); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); cursor:pointer; }
+.wz-cite-list{ list-style:none; margin:0 0 8px; padding:0; }
+.wz-cite-row{ display:flex; align-items:center; gap:8px; padding:6px; }
+.wz-cite-row:hover, .wz-cite-row:focus-within{ background:var(--drawn-fill); }
+.wz-cite-words{ display:flex; flex-direction:column; flex:1 1 auto; min-width:0; color:var(--text-hi); overflow-wrap:anywhere; }
+.wz-cite-who{ font-family:var(--font-ui); font-size:var(--drawn-words, 14px); font-weight:700; }
+.wz-cite-title{ font-family:var(--font-prose); font-size:var(--drawn-words, 14px); }   /* the face her page wears, in every theme */
+.wz-cite-check{ font-family:var(--font-ui); font-size:max(11px, calc(var(--drawn-words, 13px) - 2px)); color:var(--accent-green); }
+:root[data-theme='flux'] .wz-cite-check{ color:var(--sage); }   /* Flux's one green is its lime */
+.wz-cite-count{ flex:none; font-family:var(--font-ui); font-size:max(11px, calc(var(--drawn-words, 13px) - 2px)); color:var(--text-mid); }
+.wz-cite-acts{ display:none; flex:none; gap:2px; }
+.wz-cite-row:hover .wz-cite-acts, .wz-cite-row:focus-within .wz-cite-acts{ display:flex; }
+.wz-cite-row:hover .wz-cite-count, .wz-cite-row:focus-within .wz-cite-count{ display:none; }
+@media (hover:none) and (pointer:coarse){ .wz-cite-acts{ display:flex; } }
+.wz-cite-do, .wz-cite-open{ display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:var(--drawn-h, 30px); min-height:var(--drawn-h, 30px); padding:0 8px; background:none; border:0; color:var(--drawn-ink, var(--text-hi)); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); cursor:pointer; }
+/* Cite is her act: the chosen fill and its one line, the drawing's brass */
+.wz-cite-row:is(:hover, :focus-within) .wz-cite-do[aria-disabled="false"]{ background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line); }
+.wz-cite-open:hover, .wz-cite-open:focus-visible{ background:var(--drawn-tint); }
+.wz-cite-do[aria-disabled="true"]{ color:var(--drawn-quiet, var(--text-low)); cursor:default; }
+@media (max-width: 1600px){ .wz-cite-word{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
+.wz-cite-box{ position:fixed; z-index:9000; display:flex; flex-direction:column; gap:6px; padding:10px; background:var(--drawn-ground, var(--desk-ground)); border:1px solid var(--ink-border-strong); box-shadow:0 8px 24px rgba(0,0,0,.4); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); color:var(--drawn-ink, var(--text-hi)); }
+.wz-cite-box-row{ display:flex; align-items:center; gap:2px; }
+.wz-cite-box-row > span:first-child{ flex:1 0 56px; }
+.wz-cite-box[data-drawn] input.drawn-box{ width:96px; min-height:var(--drawn-h, 32px); padding:0 8px; background:var(--drawn-fill); color:var(--drawn-ink); border:0; box-shadow:none; font:inherit; }
+.wz-cite-box[data-drawn] input.drawn-box:focus{ outline:none; box-shadow:inset 0 -2px 0 var(--drawn-line); }
+.wz-cite-box[data-drawn] .drawn-btn{ min-height:var(--drawn-h, 32px); padding:0 10px; background:var(--drawn-fill); border:0; color:var(--drawn-ink); font:inherit; cursor:pointer; }
+.wz-cite-box[data-drawn] .drawn-btn[aria-pressed="true"]{ background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line); }
+.wz-cite-box[data-drawn] .drawn-btn:focus-visible{ outline:1px solid var(--drawn-line); outline-offset:1px; }
 .wz-source-board > .wz-back-boardhead{ margin-top:0; min-height:32px; font-family:var(--font-ui); font-size:13px; color:var(--text-mid); }
