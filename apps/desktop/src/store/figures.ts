@@ -30,12 +30,25 @@ export interface Figure {
   chart?: ChartKind;
   /** where Find may look inside it (captions and cells), as source offsets */
   runs: Run[];
+  /** F4 (Fable's brief, section 1): what is saved WITH a figure besides its lines, as key and decoded value, in the order written: a picture's `alt` (its Description), `fit` (full, two-thirds, half) and `note`; any figure's `note`; a chart's `cols` (its two column names) and `colour`. A key this reader does not know is kept as it stands and written back by `setFigureAttrs`. Empty when there are none. */
+  attrs: Attr[];
 }
+/** One saved fact of a figure: its key (lower case letters, 1 to 12) and its words, decoded. */
+export type Attr = [key: string, value: string];
 export interface Segment { kind: 'text' | 'figure'; text: string; label?: string; figure?: Figure }
 
 const CHARTS: readonly ChartKind[] = ['bars', 'line', 'pie', 'dots'];
 const ID = /^[A-Za-z0-9_-]{6,64}$/;
-const PICTURE = /^!\[((?:[^\]\\]|\\.)*)\]\(file:([A-Za-z0-9_-]{6,64})\)\{w=(\d{1,5}) h=(\d{1,5})\}$/;
+const PICTURE = /^!\[((?:[^\]\\]|\\.)*)\]\(file:([A-Za-z0-9_-]{6,64})\)\{w=(\d{1,5}) h=(\d{1,5})((?: [a-z]{1,12}=[^\s{}]*)*)\}$/;
+/** A block's saved facts, on one line of their own right under its opening fence: `{note=Seen%20from%20the%20quay cols=Month,Sales}`. A copy of the app that does not know them shows the block as plain lines and keeps them whole. */
+const ATTR_LINE = /^\{([a-z]{1,12}=[^\s{}]*(?: [a-z]{1,12}=[^\s{}]*)*)\}$/;
+const enc = (s: string): string => encodeURIComponent(oneLine(s));
+const dec = (s: string): string => { try { return decodeURIComponent(s); } catch { return s; } };
+const attrsOf = (src: string): Attr[] => (src.match(/[a-z]{1,12}=[^\s{}]*/g) ?? []).map((kv) => { const i = kv.indexOf('='); return [kv.slice(0, i), dec(kv.slice(i + 1))] as Attr; });
+const attrText = (attrs: readonly Attr[]): string => attrs.map(([k, v]) => `${k}=${enc(v)}`).join(' ');
+/** The order the known keys are written in; a key not named here keeps its place after them. */
+const ATTR_ORDER = ['fit', 'alt', 'note', 'cols', 'colour'];
+const orderAttrs = (attrs: readonly Attr[]): Attr[] => [...attrs].sort((a, b) => { const x = ATTR_ORDER.indexOf(a[0]), y = ATTR_ORDER.indexOf(b[0]); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
 const NUMBER = /^-?\d+(\.\d+)?$/;
 const oneLine = (s: string): string => s.replace(/\s*[\r\n]+\s*/g, ' ').trim();
 const escCell = (s: string): string => oneLine(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
@@ -72,7 +85,10 @@ function rowOf(line: string): Cell[] | null {
 function readBlock(lines: string[], starts: number[], i: number, j: number): Omit<Figure, 'start' | 'end' | 'label'> | null {
   const open = lines[i];
   const base = starts[i];
-  const body = lines.slice(i + 1, j);
+  const aline = j > i + 1 ? ATTR_LINE.exec(lines[i + 1]) : null;
+  const off = aline ? 1 : 0;   // the saved facts' line, when there is one, is not a row
+  const attrs: Attr[] = aline ? attrsOf(aline[1]) : [];
+  const body = lines.slice(i + 1 + off, j);
   if (open.startsWith('```figure:table')) {
     const info = open.slice('```figure:table'.length);
     if (info !== '' && !info.startsWith(' ')) return null;
@@ -83,7 +99,7 @@ function readBlock(lines: string[], starts: number[], i: number, j: number): Omi
     if (!head || !rule || head.length === 0 || rule.length !== head.length || !rule.every((c) => /^:?-{3,}:?$/.test(c.text))) return null;
     const rows: string[][] = [];
     const runs: Run[] = [...capRun];
-    const at = (k: number, cs: Cell[]) => cs.forEach((c) => { if (c.end > c.start) runs.push({ start: starts[i + 1 + k] + c.start, end: starts[i + 1 + k] + c.end, kind: 'cell' }); });
+    const at = (k: number, cs: Cell[]) => cs.forEach((c) => { if (c.end > c.start) runs.push({ start: starts[i + 1 + off + k] + c.start, end: starts[i + 1 + off + k] + c.end, kind: 'cell' }); });
     at(0, head);
     for (let k = 2; k < body.length; k += 1) {
       const r = rowOf(body[k]);
@@ -91,7 +107,7 @@ function readBlock(lines: string[], starts: number[], i: number, j: number): Omi
       rows.push(r.map((c) => c.text));
       at(k, r);
     }
-    return { kind: 'table', caption, header: head.map((c) => c.text), rows, runs };
+    return { kind: 'table', caption, header: head.map((c) => c.text), rows, runs, attrs };
   }
   if (open.startsWith('```figure:chart ')) {
     const rest = open.slice('```figure:chart '.length);
@@ -106,9 +122,9 @@ function readBlock(lines: string[], starts: number[], i: number, j: number): Omi
       const cs = cellsOf(body[k], 0, body[k].length);
       if (cs.length !== 2 || !NUMBER.test(cs[1].text) || cs[0].text === '') return null;
       rows.push({ label: cs[0].text, value: Number(cs[1].text), text: cs[1].text });
-      cs.forEach((c, x) => { if (c.end > c.start) runs.push({ start: starts[i + 1 + k] + c.start, end: starts[i + 1 + k] + c.end, kind: x === 0 ? 'label' : 'value' }); });
+      cs.forEach((c, x) => { if (c.end > c.start) runs.push({ start: starts[i + 1 + off + k] + c.start, end: starts[i + 1 + off + k] + c.end, kind: x === 0 ? 'label' : 'value' }); });
     }
-    return { kind: 'chart', caption, chart: kind, rows, runs };
+    return { kind: 'chart', caption, chart: kind, rows, runs, attrs };
   }
   return null;
 }
@@ -129,7 +145,7 @@ export function readFigures(text: string): Figure[] {
       const w = Number(pm[3]), h = Number(pm[4]);
       if (w > 0 && h > 0) {
         const raw = pm[1];
-        out.push({ kind: 'picture', start: starts[i], end: starts[i] + line.length, caption: unescCaption(raw), label: '', id: pm[2], w, h, runs: raw ? [{ start: starts[i] + 2, end: starts[i] + 2 + raw.length, kind: 'picture-caption' }] : [] });
+        out.push({ kind: 'picture', start: starts[i], end: starts[i] + line.length, caption: unescCaption(raw), label: '', id: pm[2], w, h, runs: raw ? [{ start: starts[i] + 2, end: starts[i] + 2 + raw.length, kind: 'picture-caption' }] : [], attrs: pm[5] ? attrsOf(pm[5]) : [] });
       }
       continue;
     }
@@ -146,18 +162,28 @@ export function readFigures(text: string): Figure[] {
   return out;
 }
 
-/** A picture as its one line. Null when there is no file or no size. */
-export function makePicture(id: string, w: number, h: number, caption: string): string | null {
-  if (!ID.test(id) || !(w >= 1 && w <= 99999) || !(h >= 1 && h <= 99999)) return null;
-  return `![${escCaption(caption)}](file:${id}){w=${Math.round(w)} h=${Math.round(h)}}`;
+export const FITS = ['full', 'two-thirds', 'half'] as const;
+/** The saved facts as they go on the line, valid keys only, the known ones first in their order. Null when a key is not lower-case letters, 1 to 12. */
+function attrsOut(attrs: readonly Attr[] | undefined): Attr[] | null {
+  const list = (attrs ?? []).filter(([, v]) => v !== '' );
+  if (list.some(([k]) => !/^[a-z]{1,12}$/.test(k))) return null;
+  return orderAttrs(list);
+}
+
+/** A picture as its one line. Null when there is no file or no size. `attrs` are its saved facts (alt, fit, note...), written after the size. */
+export function makePicture(id: string, w: number, h: number, caption: string, attrs?: readonly Attr[]): string | null {
+  const a = attrsOut(attrs);
+  if (!ID.test(id) || !(w >= 1 && w <= 99999) || !(h >= 1 && h <= 99999) || a === null) return null;
+  return `![${escCaption(caption)}](file:${id}){w=${Math.round(w)} h=${Math.round(h)}${a.length ? ' ' + attrText(a) : ''}}`;
 }
 /** A table as its block. Null when it has no columns. */
-export function makeTable(header: readonly string[], rows: readonly (readonly string[])[], caption: string): string | null {
-  if (header.length === 0) return null;
+export function makeTable(header: readonly string[], rows: readonly (readonly string[])[], caption: string, attrs?: readonly Attr[]): string | null {
+  const a = attrsOut(attrs);
+  if (header.length === 0 || a === null) return null;
   const row = (cells: readonly string[]) => `| ${cells.map(escCell).join(' | ')} |`;
   const body = rows.map((r) => row(Array.from({ length: header.length }, (_, k) => r[k] ?? '')));
   const cap = oneLine(caption);
-  return ['```figure:table' + (cap ? ' ' + cap : ''), row(header), `| ${header.map(() => '---').join(' | ')} |`, ...body, '```'].join('\n');
+  return ['```figure:table' + (cap ? ' ' + cap : ''), ...(a.length ? [`{${attrText(a)}}`] : []), row(header), `| ${header.map(() => '---').join(' | ')} |`, ...body, '```'].join('\n');
 }
 /** A number as plain digits, never with an exponent (0.00000012, not 1.2e-7): the same value when it is read back. */
 function plain(n: number): string {
@@ -172,8 +198,9 @@ function plain(n: number): string {
 }
 
 /** A chart as its block. Null when it has no rows, no such kind, or a number that is not one. A number is kept as she typed it (`text`); without it the value is written as plain digits. */
-export function makeChart(kind: string, rows: readonly { label: string; value: number; text?: string }[], caption: string): string | null {
-  if (!CHARTS.includes(kind as ChartKind) || rows.length === 0 || rows.some((r) => !Number.isFinite(r.value) || oneLine(r.label) === '')) return null;
+export function makeChart(kind: string, rows: readonly { label: string; value: number; text?: string }[], caption: string, attrs?: readonly Attr[]): string | null {
+  const a = attrsOut(attrs);
+  if (a === null || !CHARTS.includes(kind as ChartKind) || rows.length === 0 || rows.some((r) => !Number.isFinite(r.value) || oneLine(r.label) === '')) return null;
   const numbers: string[] = [];
   for (const r of rows) {
     let text = r.text ?? plain(r.value);
@@ -182,7 +209,7 @@ export function makeChart(kind: string, rows: readonly { label: string; value: n
     numbers.push(text);
   }
   const cap = oneLine(caption);
-  return [`\`\`\`figure:chart ${kind}${cap ? ' ' + cap : ''}`, ...rows.map((r, k) => `${escCell(r.label)} | ${numbers[k]}`), '```'].join('\n');
+  return [`\`\`\`figure:chart ${kind}${cap ? ' ' + cap : ''}`, ...(a.length ? [`{${attrText(a)}}`] : []), ...rows.map((r, k) => `${escCell(r.label)} | ${numbers[k]}`), '```'].join('\n');
 }
 
 /**
@@ -290,4 +317,42 @@ export function filesNamed(text: string): string[] {
   for (const f of readFigures(text)) if (f.id && !ids.includes(f.id)) ids.push(f.id);
   /*FILES*/
   return ids;
+}
+
+/** A chart's two column names (F4), or null when it has none saved. */
+export function colsOf(f: Figure): [string, string] | null {
+  const v = f.attrs.find(([k]) => k === 'cols')?.[1];
+  if (v === undefined) return null;
+  const i = v.indexOf(',');
+  return i < 0 ? null : [v.slice(0, i), v.slice(i + 1)];
+}
+
+/** The columns' names as the value `setFigureAttrs` takes for `cols`: each one line, a comma in a name kept. */
+export const colsValue = (a: string, b: string): string => `${oneLine(a).replace(/,/g, '‚')},${oneLine(b).replace(/,/g, '‚')}`;
+
+/**
+ * Change a figure's saved facts (F4) and nothing else: the figure that starts at `start`, with `patch` laid over what it already holds (a value of null or '' takes the key off; a key this engine does not know and the patch does not name stays as it stands, in place). Returns the whole new words, or null (nothing changed) when no figure starts there, a key is not 1 to 12 lower-case letters, `fit` is not full, two-thirds or half (or is on a table or a chart), or `cols` is on anything but a chart.
+ */
+export function setFigureAttrs(text: string, start: number, patch: Readonly<Record<string, string | null>>): string | null {
+  const f = readFigures(text).find((x) => x.start === start);
+  if (!f) return null;
+  const keys = Object.keys(patch);
+  if (keys.some((k) => !/^[a-z]{1,12}$/.test(k))) return null;
+  if ('fit' in patch && patch.fit && (f.kind !== 'picture' || !(FITS as readonly string[]).includes(patch.fit))) return null;
+  if ('cols' in patch && patch.cols && f.kind !== 'chart') return null;
+  const next: Attr[] = f.attrs.filter(([k]) => !(k in patch)).map(([k, v]) => [k, v] as Attr);
+  for (const k of keys) { const v = patch[k]; if (v !== null && v !== '') next.push([k, v]); }
+  const a = attrsOut(next);
+  if (a === null) return null;
+  const block = text.slice(f.start, f.end);
+  let out: string;
+  if (f.kind === 'picture') {
+    out = makePicture(f.id as string, f.w as number, f.h as number, f.caption, a) as string;
+  } else {
+    const lines = block.split('\n');
+    const had = ATTR_LINE.test(lines[1] ?? '');
+    const line = a.length ? [`{${attrText(a)}}`] : [];
+    out = [lines[0], ...line, ...lines.slice(had ? 2 : 1)].join('\n');
+  }
+  return text.slice(0, f.start) + out + text.slice(f.end);
 }

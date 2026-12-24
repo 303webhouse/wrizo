@@ -3,6 +3,7 @@ import { numberNotes } from '../store/noteMarks';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
 import { readPublication, downloadPublication, downloadWord, downloadProsePdf, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
+import { fillPictures } from '../store/figureArt';
 import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, setPickOff, togglePick, usePickOff } from './publishPick';
 import type { PubFormat } from './publishingText';
@@ -37,6 +38,7 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
   }, [entryId]);
   // the notes' numbers run on from Section to Section, over those that go out, as the PDF and Word number them (store/noteMarks.ts)
   useLayoutEffect(() => {
+    fillPictures(ref.current);   // a figure's picture on the reading page, once its address is known
     let base = { fn: 0, en: 0 };
     ref.current?.querySelectorAll<HTMLElement>('[data-pub-part]').forEach((part) => {
       const words = part.querySelector<HTMLElement>('.reorg-pub-words');
@@ -55,8 +57,8 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
   const planNow = () => (includePlanNow(entryId) ? publicationPlan(entryId, t('reorgBackPlan'), t('reorgUntitled')) : null);
   // the assets go only if she ticked them in the Back menu's Assets tab (item 5b; stage menus A4): none by default, read at the moment she presses
   const attachNow = () => publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId));
-  const go = (format: PubFormat) => setSaid(downloadPublication(doc, format, ids, planNow(), attachNow()) ? t('publishDownloadConfirm') : t('publishDownloadFailed'));
-  const word = () => setSaid(downloadWord(doc, ids, planNow(), attachNow()) ? t('publishDownloadConfirm') : t('publishDownloadFailed'));
+  const go = async (format: PubFormat) => setSaid((await downloadPublication(doc, format, ids, planNow(), attachNow())) ? t('publishDownloadConfirm') : t('publishDownloadFailed'));
+  const word = async () => setSaid((await downloadWord(doc, ids, planNow(), attachNow())) ? t('publishDownloadConfirm') : t('publishDownloadFailed'));
   const pdf = async () => {
     const r = await downloadProsePdf(doc, ids, planNow(), attachNow());
     setSaid(typeof r === 'string' ? t(r === 'ok' ? 'publishDownloadConfirm' : 'publishDownloadFailed') : t('publishPdfMissing').replace('{letters}', () => r.missing.slice(0, 12).join(' ')));
@@ -105,11 +107,11 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
         {/* MACHINA HAS THE WINDOW (Fable, Dec 23): one Export here, not two beside each other; the other themes keep the row until the window is drawn for them */}
         {onExport ? <button type="button" className="reorg-pub-btn" data-pub-window onClick={onExport}>{t('exportTitle')}</button> : (<>
           <span className="reorg-pub-exportlabel" data-pub-exportlabel>{t('reorgPubExport')} <span aria-hidden="true">{'▸'}</span></span>
-          <button type="button" className="reorg-pub-btn" data-pub-export="docx" disabled={none} onClick={word}>{t('reorgPubWord')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-export="docx" disabled={none} onClick={() => { void word(); }}>{t('reorgPubWord')}</button>
           <button type="button" className="reorg-pub-btn" data-pub-export="pdf" disabled={none} onClick={() => { void pdf(); }}>{t('reorgPubPdf')}</button>
-          <button type="button" className="reorg-pub-btn" data-pub-export="md" disabled={none} onClick={() => go('md')}>{t('reorgPubMd')}</button>
-          <button type="button" className="reorg-pub-btn" data-pub-export="txt" disabled={none} onClick={() => go('txt')}>{t('reorgPubTxt')}</button>
-          <button type="button" className="reorg-pub-btn" data-pub-export="html" disabled={none} onClick={() => go('html')}>{t('reorgPubHtml')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-export="md" disabled={none} onClick={() => { void go('md'); }}>{t('reorgPubMd')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-export="txt" disabled={none} onClick={() => { void go('txt'); }}>{t('reorgPubTxt')}</button>
+          <button type="button" className="reorg-pub-btn" data-pub-export="html" disabled={none} onClick={() => { void go('html'); }}>{t('reorgPubHtml')}</button>
         </>)}
       </div>
     </div>

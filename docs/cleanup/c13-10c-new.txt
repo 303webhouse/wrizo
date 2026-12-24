@@ -2845,6 +2845,8 @@ scriptRenameUndoLeft=Put back. {n} changed since, and left as they are.
 reorgScenePage=p. {n}
 reorgTopSceneOf=Scene {n} of {m}
 # THE EXPORT WINDOW (SCRIPT, Dec 23; reorg/ExportWindow.tsx)
+figOutPicture=Picture
+figOutMissing=This picture isn’t on this device.
 exportTitle=Export
 exportClose=Close
 exportKeys=1–5 Choose · Enter Exports · Esc Returns

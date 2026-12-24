@@ -13,7 +13,7 @@ import { recordShadow } from '../store/voiceWall';
 import { partsOfDoc } from './parts';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { publicationText, chosenParts, wrapHtml, noteMarker, type PubAsset, type PubAttach, type PubFormat, type PubNote, type PubPart, type PubPlan } from './publishingText';
-import { attachKey, docAssetsOf } from './docSettings';
+import { attachKey, docAssetsOf, styleGuideOf } from './docSettings';
 import { planRows, titleOfText } from './backMenu/planOps';
 import { docOfPage, partOfRow } from './backMenu/planPart';
 import { liveBoxes } from '../store/boxTombstones';
@@ -21,6 +21,10 @@ import { markdownToHtml, plainToHtml, inlineHtml } from './publishingHtml';
 import type { PageSetup } from '../store/proseDoc';
 import type { BxPart } from './beforeExportRules';
 import { readNotes, writeMarkers } from './footnotes';
+import { liftFigures, putFigures, stripMarkers, withFigureStyle, type FigureCounters, type FigureWords, type OutFigure } from '../store/figureOut';
+import { readyArt } from '../store/figureArt';
+import { deskTerm } from '../store/deskLexicon';
+import type { Guide } from '../store/figureCaptions';
 import { stripLine } from '../store/markRuns';
 import { REORG, reorgFor } from './flag';
 import { getTheme } from '../store/theme';
@@ -51,6 +55,10 @@ export interface PubViewPart extends PubPart {
   size?: number;
   /** Word and PDF (Nick, Dec 19: the export honours Page Setup): the five keys her Page Setup stored for this Section, those she has (store/proseDoc.ts reads a missing one as the app's default) */
   page?: Partial<PageSetup>;
+  /** its tables and charts, for Word and the PDF (store/figureOut.ts) */
+  figures?: readonly OutFigure[];
+  /** its web markup with the figures' places still held, to be laid again once their images are had */
+  webHeld?: string;
 }
 
 export interface PubDoc {
@@ -64,6 +72,10 @@ export interface PubDoc {
 }
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const GUIDES: Record<string, Guide> = { mla: 'MLA', apa: 'APA', chicago: 'Chicago', ap: 'AP' };
+const guideFor = (id: string): Guide => GUIDES[styleGuideOf(id) ?? ''] ?? 'None';
+const NONE: { figures: OutFigure[] } = { figures: [] };
+const figureWords = (): FigureWords => ({ picture: deskTerm('figOutPicture'), missing: deskTerm('figOutMissing') });
 
 // a Title Page is the page's own dialect (centred lines), so Word reads it as prose does
 const isTitlePage = (e: JournalEntry): boolean => e.pageType !== 'script' && e.pageType !== 'board' && e.pageSettings?.template === 'title';
@@ -102,6 +114,7 @@ export function readPublication(entryId: string): PubDoc | null {
     ? partsOfDoc(set.id).map((p) => ({ id: p.id, name: p.named ? p.name : '', heading: p.name, level: p.level }))
     : [{ id: e0.id, name: (e0.pageSettings?.name ?? '').trim(), heading: (e0.pageSettings?.name ?? '').trim() || firstLine(e0.text ?? '').trim(), level: 0 }];
   const parts: PubViewPart[] = [];
+  const counters: FigureCounters = { figure: 0, table: 0 };   // numbered through the whole piece, as on her screen
   rows.forEach((r, i) => {
     const e = getJournalEntry(r.id);
     if (!e) return;
@@ -111,14 +124,17 @@ export function readPublication(entryId: string): PubDoc | null {
     const printed = prose ? citesOut(e.text ?? '', e.id) : e.text ?? '', out = prose && citesAreNotes(e.id) ? printed : e.text ?? '';
     const nb = reorgFor(getTheme()) && prose ? readNotes(out) : null;
     const notes: PubNote[] = nb ? nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: stripLine(n.text, { lists: true }), html: inlineHtml(n.text) })) : [];
-    const files = exportPageFiles(nb && nb.notes.length > 0 ? { ...e, text: writeMarkers(nb.body, nb.notes.map((n) => n.label), noteMarker) } : { ...e, text: out });
-    const words = wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote
+    const body = nb && nb.notes.length > 0 ? writeMarkers(nb.body, nb.notes.map((n) => n.label), noteMarker) : out;
+    const from = { ...counters };   // Publish's reading page counts the same figures again, from the same number
+    const lifted = prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE };
+    const files = exportPageFiles({ ...e, text: lifted.text });
+    const words = wordCount(stripMarkers(files.bare));   // N-2: a number written in the file is not a word she wrote
     parts.push({
-      id: e.id, name: r.name, level: r.level, md: files.md, txt: files.txt, src: files.src, ...(notes.length > 0 ? { notes } : {}),
+      id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
-      html: prose ? markdownToHtml(files.src) : plainToHtml(files.txt),
-      view: prose ? decorateMarkdownForCard(printed, null) : esc(files.txt),
-      empty: isEmptyPart(e, words),
+      html: prose ? putFigures(markdownToHtml(files.src), lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: markdownToHtml(files.src) } : {}),
+      view: !prose ? esc(files.txt) : lifted.figures.length === 0 ? decorateMarkdownForCard(printed, null) : putFigures(decorateMarkdownForCard(liftFigures(printed, guideFor(e.id), from, figureWords()).text, null), lifted.figures, 'html', inlineHtml),
+      empty: isEmptyPart(e, words) && lifted.figures.length === 0,
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : {}),
       ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
@@ -155,9 +171,10 @@ function assetSrc(a: { entryId: string; boxId?: string }, untitled: string): { s
 function assetOut(a: { entryId: string; boxId?: string }, untitled: string): DocxAsset | null {
   const s = assetSrc(a, untitled);
   if (!s) return null;
-  const files = exportPageFiles(s.src);
   const prose = s.src.pageType !== 'script' && s.src.pageType !== 'board' && !s.src.pageSettings?.template;
-  return { title: s.title, md: files.md, txt: files.txt, src: files.src, html: prose ? markdownToHtml(files.src) : plainToHtml(files.txt), ...(prose || isTitlePage(s.src) ? {} : { plain: true }) };
+  const lifted = prose ? liftFigures(s.src.text ?? '', guideFor(s.src.id), { figure: 0, table: 0 }, figureWords()) : { text: s.src.text ?? '', ...NONE };
+  const files = exportPageFiles(lifted.figures.length > 0 ? { ...s.src, text: lifted.text } : s.src);
+  return { title: s.title, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, html: prose ? putFigures(markdownToHtml(files.src), lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { figures: lifted.figures, webHeld: markdownToHtml(files.src) } : {}), ...(prose || isTitlePage(s.src) ? {} : { plain: true }) };
 }
 
 /** The Doc's own assets she can attach: each with the key it is ticked under and the name it is listed by. A missing one (a deleted page, a card gone from its board) is not offered. Light: no file is built. */
@@ -243,8 +260,19 @@ function fileBase(doc: PubDoc, ids: readonly string[] | null, count: number): st
   return safeFilenameBase(doc.name, dateStampFallback()) + (some ? ` (${count} of ${doc.parts.length} ${partsWord()})` : '');
 }
 
+// HER PICTURES AND CHARTS, HAD BEFORE A FILE THAT HOLDS THEM IS WRITTEN (Figures tip 7): each is fetched or drawn once, and the web markup is laid again with it
+type Held = { figures?: readonly OutFigure[]; webHeld?: string; html: string };
+async function withArt(doc: PubDoc, ids: readonly string[] | null, attach: PubAttach | null): Promise<void> {
+  const held = [...chosenParts(doc.parts, ids), ...(attach?.items ?? [])] as Held[];
+  const figures = held.flatMap((h) => h.figures ?? []);
+  if (figures.length === 0) return;
+  await readyArt(figures);
+  for (const h of held) if (h.figures && h.webHeld !== undefined) h.html = putFigures(h.webHeld, h.figures, 'html', inlineHtml);
+}
+
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
-export function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): boolean {
+export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<boolean> {
+  await withArt(doc, ids, attach);
   const bytes = proseDocx(doc.title, doc.parts, ids, plan, attach);
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
 }
@@ -252,6 +280,7 @@ export function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: P
 /** PDF, D7: the same again, set in the manuscript face (store/prosePdf.ts). `missing`: the face lacks these characters, so there is no file. */
 export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<'ok' | 'failed' | { missing: string[] }> {
   try {
+    await withArt(doc, ids, attach);
     const out = prosePdf(doc.title, doc.parts, ids, await prosePdfFonts(), plan, attach);
     if (!out) return 'failed';
     if ('missing' in out) return out;
@@ -266,11 +295,12 @@ export function publicationFile(doc: PubDoc, format: PubFormat, ids: readonly st
   const text = publicationText(doc.title, doc.parts, format, ids, plan, attach);
   if (text.count === 0) return null;
   const base = fileBase(doc, ids, text.count);
-  return { filename: `${base}.${format}`, content: format === 'html' ? wrapHtml(doc.name || base, text.content) : text.content, count: text.count, mime: MIME[format] };
+  return { filename: `${base}.${format}`, content: format === 'html' ? withFigureStyle(wrapHtml(doc.name || base, text.content)) : text.content, count: text.count, mime: MIME[format] };
 }
 
 /** Hand the file to the browser's own download (the app's one mechanism). False when nothing was chosen or the download could not start. */
-export function downloadPublication(doc: PubDoc, format: PubFormat, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): boolean {
+export async function downloadPublication(doc: PubDoc, format: PubFormat, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<boolean> {
+  if (format === 'html') await withArt(doc, ids, attach);
   const f = publicationFile(doc, format, ids, plan, attach);
   // a name she typed in the Export window goes before the ending the file already has
   return !!f && triggerDownload(named ? named + f.filename.slice(f.filename.lastIndexOf('.')) : f.filename, f.content, f.mime);
@@ -279,6 +309,7 @@ export function downloadPublication(doc: PubDoc, format: PubFormat, ids: readonl
 /** The PDF's own laid pages, for the Export window's preview: what the file would hold, page by page. */
 export async function publicationPages(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<PdfPage[] | null> {
   try {
+    await withArt(doc, ids, attach);
     const out = prosePdf(doc.title, doc.parts, ids, await prosePdfFonts(), plan, attach);
     return out && 'pages' in out ? out.pages : null;
   } catch {
@@ -295,6 +326,7 @@ export function publicationCopy(doc: PubDoc, kind: 'text' | 'formatted', ids: re
 
 /** Copy the Parts chosen. Formatted puts web markup AND the plain words on the clipboard (the receiving app takes the one it reads); where the browser cannot, the plain words go. True only when something landed. */
 export async function copyPublication(doc: PubDoc, kind: 'text' | 'formatted', ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<boolean> {
+  if (kind === 'formatted') await withArt(doc, ids, attach);
   const c = publicationCopy(doc, kind, ids, plan, attach);
   if (!c) return false;
   if (c.html !== null && typeof navigator !== 'undefined' && navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
