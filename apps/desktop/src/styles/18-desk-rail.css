@@ -383,10 +383,10 @@ body:has(.walk)::after{ z-index:-1; }
   display:block; width:100%; min-height:140px; padding:0; border:0; background:none; box-shadow:none; box-sizing:border-box; outline:none;
   font-family:var(--font-prose); font-size:calc(17px * var(--card-type-k, 1)); line-height:1.6; white-space:pre-wrap; color:var(--ink-on-card); overflow:visible;
 }
-.walk-card .board-popup-editor::first-line{ font-size:1.75em; font-weight:600; }
+.walk-card .board-popup-editor[data-titled]::first-line{ font-size:1.75em; font-weight:600; }
 /* the caret stands on the body's empty first line, so the dealt question is pulled up onto that line (one editor line: 1.6 x 17px x the card type scale) and reads as where the writer begins [desk-rail §12] */
 .walk-card .board-popup-editor[data-prompt][data-body-empty='true']::after{ margin-top:calc(2px - 1.6 * 17px * var(--card-type-k, 1)); }
-[data-theme='flux'] .walk-card .board-popup-editor::first-line{ color:var(--text-accent); text-transform:uppercase; letter-spacing:.12em; font-family:var(--font-chromeLabel); font-size:1.35em; }
+[data-theme='flux'] .walk-card .board-popup-editor[data-titled]::first-line{ color:var(--text-accent); text-transform:uppercase; letter-spacing:.12em; font-family:var(--font-chromeLabel); font-size:1.35em; }
 .walk-card-leaving{ position:absolute; top:0; left:80px; right:80px; width:auto; pointer-events:none; overflow:hidden; }
 .walk-card-leaving[data-out='left']{ animation:walk-out-next 280ms ease-in-out both; }
 .walk-card-leaving[data-out='right']{ animation:walk-out-prev 280ms ease-in-out both; }
@@ -443,7 +443,7 @@ body:has(.walk)::after{ z-index:-1; }
 .walk[data-flux='true'] .walk-fade{ bottom:7px; }
 /* Flux with the LIGHT page (frame 02-trace-flux-light): the Walk's card is the page, so it takes the paper trio and its ink - the dark Flux card tokens are the Open board's, whose cards stay dark */
 :root[data-theme='flux'][data-page='light'] .walk{ --card-stock:var(--paper); --card-hairline:var(--paper-edge); --ink-on-card:var(--ink-on-paper); --ink-on-card-low:var(--ink-on-paper-low); --ink-on-card-meta:var(--ink-on-paper-low); }
-:root[data-theme='flux'][data-page='light'] .walk-card .board-popup-editor::first-line{ color:var(--ink-on-paper); }
+:root[data-theme='flux'][data-page='light'] .walk-card .board-popup-editor[data-titled]::first-line{ color:var(--ink-on-paper); }
 /* The Walk's chrome (chevrons, doors, rail) sits on the room's dark ground in every theme and tone, so it takes the theme's ON-DARK door colour: the --accent-door token is the on-PAPER door (Arbor #4F5730 is 2.4:1 on the dark brown; Flux light's teal and Machina light's blue are darker still) */
 [data-theme='plateau'] :is(.walk-nav, .walk-doors, .walk-rail, .show-as){ --accent-door:var(--accent-door-on-dark); }
 :root[data-theme='flux'][data-page='light'] :is(.walk-nav, .walk-doors, .walk-rail, .show-as){ --accent-door:#57D0F5; }
@@ -467,7 +467,7 @@ body:has(.walk)::after{ z-index:-1; }
 .book-thumb[data-current='true'] .book-thumb-sheet{ border:1.5px solid var(--choice); padding:9.5px; }
 .walk[data-book='flip'] .walk-card{ height:min(560px, calc(100vh - 230px)); padding:40px 44px; overflow:hidden; cursor:pointer; }
 .walk[data-book='flip'] .walk-card .walk-static{ font-size:calc(15px * var(--card-type-k, 1)); line-height:1.7; }
-.walk[data-book='flip'] .walk-card .walk-static::first-line{ font-size:1.47em; }
+.walk[data-book='flip'] .walk-card .walk-static[data-titled]::first-line{ font-size:1.47em; }
 .walk[data-book='flip'] .walk-card-leaving{ height:min(560px, calc(100vh - 230px)); padding:40px 44px; left:80px; right:80px; }
 .walk[data-book='flip'] .walk-card:focus-visible{ outline:none; border-color:var(--choice); }
 .flip-pg{ position:absolute; bottom:16px; right:20px; font-size:11px; color:var(--ink-on-card-low); font-family:var(--font-prose); }

@@ -1,5 +1,6 @@
 import type { Box } from '../types';
 import { carryBoxSwatches } from './carrySwatches';
+import { carryLand } from './boardLand';
 
 // card tombstones: a deleted card is stamped deletedAt in place (zero schema); liveBoxes is the one definition of hidden and mergeBoxLists the one merge; a connection is hidden while either endpoint is [boxTombstones §1]
 
@@ -36,6 +37,14 @@ export function restoreBox(b: Box, now: string): Box {
 /** The id-only marker a permanent delete leaves behind (geometry zeroed: the type wants the numbers, nothing reads them). */
 export const purgeMarker = (b: Box, now: string): Box => ({ id: b.id, kind: b.kind, x: 0, y: 0, w: 0, h: 0, z: 0, purgedAt: now });
 
+const isSettings = (b: Box): boolean => b.kind === 'board-meta' && !isHiddenSelf(b);
+/** the Board's settings in `out` take the latest land either side holds: it goes by its own time, not its box's, and whatever the two boxes are called (store/boardLand.ts). `out` is changed in place. */
+function withLand(out: Box[], ...sides: (readonly Box[])[]): Box[] {
+  const i = out.findIndex(isSettings);
+  if (i >= 0) out[i] = carryLand(out[i], ...sides.flatMap((side) => side.filter(isSettings)));
+  return out;
+}
+
 /**
  * Merge two box lists for ONE board - `primary` is the side that is winning the entry (the newer remote, or the local unsynced edit), `secondary` the other. Per id: a purged marker is final; otherwise
  * the greater `changedAt` wins (ties go to `primary`); an id only the SECONDARY has is carried over only if it is hidden (a tombstone or a marker) - a live box that is simply absent from the winner
@@ -55,6 +64,7 @@ export function mergeBoxLists(primary: readonly Box[] | undefined, secondary: re
     out.push(changedAt(s) > changedAt(p) ? carryBoxSwatches(s, p) : carryBoxSwatches(p, s));   // the winner takes the other's swatches too (INK I2b; store/carrySwatches.ts); a box with none on the other side is returned as it was
   }
   for (const s of b) if (!seen.has(s.id) && isHiddenSelf(s)) out.push(s);
+  withLand(out, a, b);
   return out;
 }
 
@@ -80,5 +90,6 @@ export function carryHiddenOnSave(current: readonly Box[] | undefined, incoming:
   // carried: everything hidden in storage that did not make it into `kept` - which includes a purge marker whose id an editor still held (dropped above, so the marker must stand in its place)
   const keptIds = new Set(kept.map(b => b.id));
   const stashed = stashedBoxes(cur).filter(b => !keptIds.has(b.id));
+  withLand(kept, cur);   // a land that arrived while the Board stood open is not put back to the old one
   return [...kept, ...stashed];
 }

@@ -1,6 +1,7 @@
 // THE OUTLINE DIET, IN THE BROWSER (PRESETS-B, Dec 15; Nick 1:40 pm, Fable's order): "there way too much unnecessary outlining going on. The dark green background of the preset boxes, e.g., seems like it
 // creates enough of a border without needing the white additional border around it." The rule drawn here: where a preset box's own fill differs from the ground under it, the fill is the edge and no line is
 // drawn at rest; where the fill IS the ground, the line is the only edge and stays. The search box keeps its line everywhere.
+// (Since Dec 23, 1:11 pm, not in a pop-out of the rail: there every button and box is a fill with no line, and MORE and SEARCH ask that the fill is seen.)
 //   REST    the six door cards at rest
 //   LIST    an open door's list, and the open door it hangs from
 //   MORE    the More button
@@ -37,6 +38,8 @@ const PAGE_D = `(() => {
   window.__e = {
     openDocs: async () => { if (!q('.desk-frame-cascade-anchor .wz-reorg-docs')) { q('[data-reorg-rail] [data-category="reorg-docs"]').click(); await sleep(700); } return !!q('[data-new-doors]'); },
     edges: (sel) => all(sel).map(edge),
+    // how far a box's own fill stands off what is painted under it: the widest of the three colours, 0 where the fill IS the ground
+    off: (sel) => all(sel).map((e) => { const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); const paint = (x) => { c.fillStyle = getComputedStyle(x).backgroundColor; c.fillRect(0, 0, 1, 1); }; const up = []; for (let x = e.parentElement; x; x = x.parentElement) up.unshift(x); up.forEach(paint); const a = [...c.getImageData(0, 0, 1, 1).data]; paint(e); const b = [...c.getImageData(0, 0, 1, 1).data]; return Math.max(...[0, 1, 2].map((i) => Math.abs(a[i] - b[i]))); }),
     click: async (sel) => { const e = q(sel); if (!e) return false; e.click(); await sleep(700); return true; },
     at: (sel) => { const e = q(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; },
     room: () => [document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-arbor2-room')],
@@ -54,6 +57,7 @@ const boot = async (app) => {
 };
 
 const N = 'none', L = 'line';
+const FILL = 6;   // of 255: the least a fill stands off its ground and is still seen as a box
 // what each theme draws at rest, by tone
 const WANT = {
   plateau: { dark: { door: N, more: N, list: N, open: N, card: N }, light: { door: N, more: N, list: N, open: N, card: N } },
@@ -82,7 +86,10 @@ async function suite(app, theme, tone) {
   const doors = await read(app, `window.__e.edges(${J(DOOR)})`);
   ok(`REST: the six door cards: ${say(w.door)}` + tag, doors.length === 6 && is(doors, w.door), doors);
   const more = await read(app, "window.__e.edges('[data-new-kind=\"more\"]')");
-  ok(`MORE: the More button: ${say(w.more)}` + tag, is(more, w.more), more);
+  // PARKED - SUPERSEDED (Fable, Dec 23, 1:11 pm: every pop-out of the rail wears the drawn look, "a FILL with NO OUTLINE", Nick's Dec 15 note), so More is a box with a fill of its own, no longer the ground with a line round it. The former line, verbatim:
+  //> ok(`MORE: the More button: ${say(w.more)}` + tag, is(more, w.more), more);
+  const moreOff = await read(app, "window.__e.off('[data-new-kind=\"more\"]')");
+  ok('MORE [the drawn look]: the More button is a fill that stands off its ground, and draws no line' + tag, is(more, N) && moreOff.length > 0 && moreOff.every((n) => n >= FILL), { more, moreOff });
   if (theme === 'plateau') {
     const p = await read(app, "window.__e.at('[data-new-doors] [data-door=\"script\"]')");
     await app.mouseMove(p.x, p.y); await sleep(450);
@@ -98,6 +105,7 @@ async function suite(app, theme, tone) {
   ok(`LIST: the open door's list: ${say(w.list)}; the open door: ${say(w.open)}` + tag, is(list, w.list) && is(open, w.open), { list, open });
   await read(app, "await window.__e.click('[data-new-kind=\"more\"]')");
   const field = await read(app, "window.__e.edges('[data-more-search]')");
+  const fieldOff = await read(app, "window.__e.off('[data-more-search]')");
   await app.evalJs("location.hash = '#/'; null"); await sleep(400);
   await app.evalJs("location.hash = '#/page/new?kind=board&deck=library'; null");
   await app.waitFor("!!document.querySelector('[data-board-presets]')", { label: 'the Board presets', timeout: 20000 });
@@ -108,7 +116,9 @@ async function suite(app, theme, tone) {
   const cards = await read(app, "window.__e.edges('.wz-bp-card')");
   ok(`CARDS: a Board's preset cards: ${say(w.card)}` + tag, is(cards, w.card, 2), cards);
   const bp = await read(app, "window.__e.edges('.wz-bp-search')");
-  ok('SEARCH: both search fields keep their line' + tag, is(field, L) && is(bp, L), { more: field, board: bp });
+  // PARKED - SUPERSEDED (the same: More's search field is a fill in a pop-out now; the Board presets' field is on the Board, not in a pop-out, and keeps its line). The former line, verbatim:
+  //> ok('SEARCH: both search fields keep their line' + tag, is(field, L) && is(bp, L), { more: field, board: bp });
+  ok("SEARCH [the drawn look]: More's search field is a fill that stands off its ground, and draws no line; the Board presets' search field keeps its line" + tag, is(field, N) && fieldOff.length > 0 && fieldOff.every((n) => n >= FILL) && is(bp, L), { more: field, fieldOff, board: bp });
 }
 
 await withHarness(async (app) => {

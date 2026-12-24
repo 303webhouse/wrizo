@@ -271,6 +271,7 @@ const RAW_BASELINE = {
   // goes to What's Missing?) all go through liveBoxes.
   'reorg/backMenu/StudioFeedback.tsx': 1,
   // THE TWO PICKERS (PRESETS-B, B2, Dec 22): another Board's places. `b.boxes` is the list the editor hands it, already through liveBoxes (BoardEditor, the Card's facts); no stored entry is read here.
+  'store/referenceActs.ts': 1,         // Cite 6 (TRUST, Dec 23): a blank Source Card is added to her Board's OWN stored list, which is written back whole, deleted marks and all; what is counted goes through liveBoxes
   'store/peoplePickers.ts': 1,
   // THE PEOPLE CHART (PRESETS-B, Dec 22): the Board's stored list, for a deleted parent's gap alone ("In the Trash" against "Gone"); every Card it draws comes from the editor's live list.
   'reorg/PeopleChartView.tsx': 1,

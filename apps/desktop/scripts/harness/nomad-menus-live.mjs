@@ -133,7 +133,9 @@ await withHarness(async (app) => {
     JSON.stringify({ worn, words: Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, v?.words])), orange }));
   // SUPERSEDED (POLISH, Dec 5; Fable, 3:07 pm): the line as it stood, verbatim:
   // ok('D2 the chosen Pages Kind, Margins and Page-turn sound are ink with the orange underline', ['kind', 'margins', 'sound'].every((k) => (chosen[k]?.length ?? 0) >= 1 && chosen[k].every(inked)), JSON.stringify(chosen));
-  const says = (m) => m?.length === 1 && /Page-turn sound/.test(m[0].text) && (m[0].checked === 'true' || m[0].checked === 'false');
+  // SUPERSEDED (VISUAL-B, Dec 23; walk row 10, Title Case). The line as it stood, verbatim:
+  //> const says = (m) => m?.length === 1 && /Page-turn sound/.test(m[0].text) && (m[0].checked === 'true' || m[0].checked === 'false');
+  const says = (m) => m?.length === 1 && /Page-Turn Sound/.test(m[0].text) && (m[0].checked === 'true' || m[0].checked === 'false');
   ok('D2 [switch successor] the chosen Pages Kind and Margins are ink with the orange underline, and Page-turn sound is one switch that says on or off', ['kind', 'margins'].every((k) => (chosen[k]?.length ?? 0) >= 1 && chosen[k].every(inked)) && says(chosen.sound), JSON.stringify(chosen));
   ok('D2 (mutant) a switch that says neither on nor off is caught', soundMutant?.length === 1 && !says(soundMutant), JSON.stringify(soundMutant));
 });
