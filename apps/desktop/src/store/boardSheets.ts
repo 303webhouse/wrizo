@@ -28,8 +28,7 @@ export function sheetsOfBoard(boxes: Box[]): BoardSheets {
   return { sheets, left };
 }
 
-/** True where the Board holds a Sheet: the only Boards that go out this way. */
-export const holdsSheets = (board: { boxes?: Box[] } | null | undefined): boolean => liveBoxes(board?.boxes ?? []).some((b) => !!sheetOf(b));
+export { holdsSheets } from './inkSheet';
 
 // ---- on the page ----
 export const SHEET_PAGE = { w: 612, h: 792, margin: 54, foot: 24, gap: 18 } as const;   // US Letter in points, three quarters of an inch all round, the number under the words

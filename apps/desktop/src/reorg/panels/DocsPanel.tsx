@@ -17,7 +17,7 @@ import { structureOfPlan } from '../walk/structureOfPlan';
 import { liveBoxes } from '../../store/boxTombstones';
 import { setDocSetting } from '../docSettings';
 import { openExportWindow } from '../exportDoor';
-import { holdsSheets } from '../../store/boardSheets';
+import { holdsSheets } from '../../store/inkSheet';
 import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
 import { wordCount } from '../../store/wordCount';
 import { wordsInTotal } from '../../store/wordsInTotal';

@@ -4,7 +4,7 @@
 import { createElement, useEffect, useRef, useState, type ComponentType } from 'react';
 import { getJournalEntry } from '../store/persistence';
 import { flushAll } from '../store/flushRegistry';
-import { holdsSheets } from '../store/boardSheets';
+import { holdsSheets } from '../store/inkSheet';
 import { useReorgPiece } from './themeGate';
 
 export const EXPORT_OPEN = 'wz-export-open';
