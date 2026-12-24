@@ -11,6 +11,7 @@ async function world(app, ctx, empty) {
   process.env.WS_REORG = '1'; process.env.WS_PLACE = '1';
   await app.emulateDpr(1, ctx.width, ctx.width >= 2560 ? 1250 : 768);
   await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); localStorage.setItem('wrizo-theme', 'plateau'); null");
+  if (ctx.theme && ctx.theme !== 'plateau') await app.evalJs(`localStorage.setItem('wrizo-theme', ${J(ctx.theme)}); null`);
   await app.reload();
   await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
   await sleep(800);
@@ -34,6 +35,7 @@ async function world(app, ctx, empty) {
   await app.waitFor("!document.querySelector('.wz-splash')", { label: 'splash gone', timeout: 15000 }).catch(() => {});
   await app.evalJs(`document.documentElement.setAttribute('data-room', ${J(ctx.tone === 'dark' ? 'dark' : 'light')}); null`);
   await sleep(900);
+  if (ctx.stay) return;
   await press(app, '[data-world-door]', 3200);
 }
 const shoot = (empty, then) => async (app, ctx) => {
@@ -44,5 +46,6 @@ const shoot = (empty, then) => async (app, ctx) => {
 };
 
 export default {
+  'aw-board': async (app, ctx) => { await world(app, { ...ctx, stay: true }, false); await app.evalJs("location.hash = '#/page/w-map'; null"); await app.waitFor("!!document.querySelector('.board-canvas [data-box-id]')", { label: 'the map', timeout: 20000 }); await sleep(3500); await settle(app); console.log('ABOARD', ctx.tone, await app.evalJs("JSON.stringify([document.documentElement.dataset.theme, document.querySelector('canvas[data-map-look]')?.getAttribute('data-map-look') ?? null, document.querySelectorAll('.wz-place').length])")); },
   'aw-room': shoot(false), 'aw-card': shoot(false, '[data-world-card="maren"]'), 'aw-first': shoot(true), 'aw-beside': shoot(false, '[data-world-split="all"]'),
 };
