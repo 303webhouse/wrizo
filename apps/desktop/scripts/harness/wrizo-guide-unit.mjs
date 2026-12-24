@@ -54,7 +54,10 @@ ok(['wired in', 'the Corridor', 'the tunnel', 'Wire In', 'Unplug'].every((x) => 
   && !guide.arbor.includes('Corridor') && !guide.machina.includes('Corridor')
   && guide.arbor.includes('called The Tutor here') && guide.flux.includes('called The Operator here') && guide.machina.includes('called The Consultant here'),
   'WG3 Flux knows "wired in", the Corridor, the tunnel, Wire In and Unplug; the others claim no Corridor; each theme names the aid its own way');
-ok(Object.values(guide).every((g) => g.includes('Answer only from this list.') && g.includes('Never invent a button, a menu or a setting.') && !/\b(I|I'm|my|we|our)\b/.test(g)),
+// SUCCESSOR (TUTOR-B, Dec 24): the feature Where Did I Say That? carries an I of its own, which is not the aid speaking; its name is set aside before the reading. The old lines, verbatim:
+// PARKED: ok(Object.values(guide).every((g) => g.includes('Answer only from this list.') && g.includes('Never invent a button, a menu or a setting.') && !/\b(I|I'm|my|we|our)\b/.test(g)),
+// PARKED:   'WG4 each guide carries its one rule and never says "I" or "we"');
+ok(Object.values(guide).every((g) => g.includes('Answer only from this list.') && g.includes('Never invent a button, a menu or a setting.') && !/\b(I|I'm|my|we|our)\b/.test(g.split('Where Did I Say That?').join(''))),
   'WG4 each guide carries its one rule and never says "I" or "we"');
 {
   const { liveWords } = await import(pathToFileURL(path.join(SCRIPTS, 'lexicon-live.mjs')).href);
@@ -83,7 +86,9 @@ ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide
   const QUIET = 'Say nothing from this list unless she asks about the app: not as a tip, and not as a way round being stuck.';
   ok(Object.values(guide).every((g) => g.includes(QUIET)), 'WG9 each guide says to keep quiet about the app unless she asks about it', Object.entries(guide).filter(([, g]) => !g.includes(QUIET)).map(([k]) => k).join(' '));
   const committed = src.split(QUIET).length - 1;
-  ok(committed === 3, 'WG9 and the committed guide holds that line once for each of the three themes', `${committed} found`);
+  // SUCCESSOR (TUTOR-B, Dec 24): Nomad has a guide of its own now, so there are four. The old line, verbatim:
+  // PARKED: ok(committed === 3, 'WG9 and the committed guide holds that line once for each of the three themes', `${committed} found`);
+  ok(committed === Object.keys(G.THEMES).length, 'WG9 and the committed guide holds that line once for each theme', `${committed} found`);
 }
 
 ok(Object.values(guide).every((g) => g.split('\n').some((l) => l.startsWith('- Minimal') && l.includes('Themes'))), 'WG10 each guide says where Minimal is: a switch in Themes');
@@ -92,14 +97,18 @@ ok(Object.values(guide).every((g) => g.split('\n').some((l) => l.startsWith('- M
   // WG12: the line stands in THE MODES, after Revise and before Publish, in each theme's own words
   const LINE = '- Workshop: where readers will read her Page.';
   const bad = Object.entries(guide).filter(([, g]) => { const l = g.split('\n'); const i = l.indexOf(LINE); return i < 0 || !l[i - 1].startsWith('- Revise:') || !l[i + 1].startsWith('- Publish:') || /\bcircles?\b/i.test(g); }).map(([k]) => k);
-  ok(bad.length === 0 && src.split(LINE).length - 1 === 3, 'WG12 each guide says what Workshop is, between Revise and Publish, and says nothing of circles, in the built and the committed guide', bad.join(' ') || `${src.split(LINE).length - 1} committed`);
+  // SUCCESSOR (TUTOR-B, Dec 24): four themes. The old line, verbatim:
+  // PARKED: ok(bad.length === 0 && src.split(LINE).length - 1 === 3, 'WG12 each guide says what Workshop is, between Revise and Publish, and says nothing of circles, in the built and the committed guide', bad.join(' ') || `${src.split(LINE).length - 1} committed`);
+  ok(bad.length === 0 && src.split(LINE).length - 1 === Object.keys(G.THEMES).length, 'WG12 each guide says what Workshop is, between Revise and Publish, and says nothing of circles, in the built and the committed guide', bad.join(' ') || `${src.split(LINE).length - 1} committed`);
 }
 
 {
   // WG11 (Fable, Dec 4, 1:26 am): the top Search looks only through her writing (reorg/search/searchFind.ts), so the guide must not send her there for a setting or a how.
   const LINE = 'If it is not here, say it is not on file. Search looks only through her writing: never offer it to find a setting or how to do a thing.';
   const bad = Object.entries(guide).filter(([, g]) => !g.includes(LINE) || /suggest the app's search/i.test(g)).map(([k]) => k);
-  ok(bad.length === 0 && src.split('Search looks only through her writing').length - 1 === 3, 'WG11 each guide says Search looks only through her writing and never offers it to find a setting, in the built and the committed guide', bad.join(' '));
+  // SUCCESSOR (TUTOR-B, Dec 24): four themes. The old line, verbatim:
+  // PARKED: ok(bad.length === 0 && src.split('Search looks only through her writing').length - 1 === 3, 'WG11 each guide says Search looks only through her writing and never offers it to find a setting, in the built and the committed guide', bad.join(' '));
+  ok(bad.length === 0 && src.split('Search looks only through her writing').length - 1 === Object.keys(G.THEMES).length, 'WG11 each guide says Search looks only through her writing and never offers it to find a setting, in the built and the committed guide', bad.join(' '));
 }
 
 // ---- the real route, a stand-in model ----
