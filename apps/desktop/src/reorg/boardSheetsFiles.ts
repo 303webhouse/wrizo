@@ -1,6 +1,6 @@
 // HER STORYBOARD AS A FILE (EXPORT; Fable, next-wave-2-brief-dec24.md, section 2): her Sheets drawn in ink on white, whatever the theme, and written as a PDF, a Word file or a web page. What goes out and
 // where it stands on a page is store/boardSheets.ts; here the drawing and the three files. Loaded only when she opens the window.
-import { renderStroke } from '../store/ink';
+import { renderStroke, setLetterLook } from '../store/ink';
 import { SHEET_PX } from '../store/inkSheet';
 import { sheetPages, SHEET_PAGE, SHEET_WORDS, type BoardSheet, type SheetPage } from '../store/boardSheets';
 import { missingGlyphs, writePdf, type PdfImage, type PdfRun } from '../store/pdfWriter';
@@ -9,7 +9,8 @@ import { zipStore } from '../store/zipStore';
 import type { PdfPage } from '../store/prosePdf';
 import type { SheetShape } from '../types';
 
-const INK = '#111111';
+// the pen she draws with when she names no ink (styles/01-tokens.css --ink-stroke); a named ink keeps its own colour
+const INK = '#1A1206';
 const EDGE = '#777777';
 // wide enough to print sharp at the size a page gives each shape
 const PIXELS: Record<SheetShape, number> = { frame: 1200, page: 900, spread: 1200 };
@@ -25,6 +26,8 @@ export async function drawSheet(sheet: BoardSheet): Promise<Drawn> {
   const canvas = (): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = Math.round(px.w * k); c.height = Math.round(px.h * k); return c; };
   const ink = canvas(), pen = ink.getContext('2d')!;
   pen.scale(k, k);
+  // her lettering in the face the Board shows it in, its balloons white (styles/14-ink-tab.css)
+  setLetterLook(pen, { paper: '#ffffff', family: getComputedStyle(document.documentElement).getPropertyValue('--font-prose').trim() || 'serif' });
   for (const s of strokes) renderStroke(pen, s, px.w, INK, undefined, null);
   const paper = canvas(), ctx = paper.getContext('2d')!;
   ctx.fillStyle = '#ffffff';
