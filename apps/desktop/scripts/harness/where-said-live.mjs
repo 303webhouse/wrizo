@@ -49,7 +49,6 @@ const CUT = "Array.from(document.querySelectorAll('[data-said] .wz-said-rowname,
 // the page's words up to her caret, as its text nodes give them
 const BEFORE = "(() => { const ed = document.querySelector('.forward-only-editor'); const s = getSelection(); if (!ed || !s.focusNode || !ed.contains(s.focusNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.focusNode, s.focusOffset); return r.toString(); })()";
 const RECT = "(() => { const r = document.querySelector('.forward-only-editor')?.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width)] : null; })()";
-const SAVED = "(() => { window.wrizoFlushNow(); return localStorage.getItem('writer-studio-journal-entries'); })()";
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -65,6 +64,8 @@ await withHarness(async (app) => {
   const tagLines = () => ev("Array.from(document.querySelectorAll('[data-said-line]')).forEach((b) => b.setAttribute('data-w', b.textContent)); null");
   const frame = async (name) => writeFileSync(path.join(FRAMES, `MOBILE-B-said-${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
   const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); await app.waitFor("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'a fresh app', timeout: 60000 }); };
+  // (item141: a seam is named only after a settle has stood in the file)
+  const SAVED = "(() => { window.wrizoFlushNow(); return localStorage.getItem('writer-studio-journal-entries'); })()";
   let n = 0;
   const open = async ({ theme = 'machina', width, height, noAi = false, big = false, story = false, shelf = false }) => {
     const tag = `${Date.now().toString(36)}-${++n}`;
