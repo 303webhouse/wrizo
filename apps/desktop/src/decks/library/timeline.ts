@@ -1,4 +1,5 @@
 import { deskTerm } from '../../store/deskLexicon';
+import { eventKindDef } from '../../store/eventKind';
 import { rowY } from '../layout';
 import { guidedStep } from '../guided';
 import { rowSlots, rowH } from './rowSlots';
@@ -15,8 +16,10 @@ function count(answers: Record<string, string>): number {
 }
 
 function layout(n: number): DealtCardSpec[] {
+  const kind = eventKindDef(deskTerm('eventKind'), deskTerm('eventFieldWhen'));   // each dealt card is an Event, with a When for her to say (Fable, Dec 23)
   return rowSlots(n).map((s, i) => ({
     key: `event-${i}`,
+    kind,
     ...guidedStep('timeline', 'event', `${TITLE} (${i + 1})`),
     x: s.x, y: rowY(0), w: s.w, h: rowH(n),
   }));

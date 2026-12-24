@@ -11,7 +11,7 @@ import type { ScriptDoc, ScriptEl } from '../types';
 /** One stretch the rename put in a line: where it stands in the new line, what stood there, what stands there now. */
 export interface Span { at: number; was: string; now: string }
 export interface Line { section: string; element: string; before: string; after: string; spans: Span[] }
-export interface Renamed { from: string; to: string; places: number; left: number; lines: Line[] }
+export interface Renamed { from: string; to: string; places: number; left: number; lines: Line[]; /** the new name written on her Card after it (the Names tab's offer): its own way back */ card?: { name: string; undo: () => void } }
 
 /** The doc with these lines in place of its own, each scene and element where it was. */
 const withLines = (doc: ScriptDoc, by: ReadonlyMap<string, ScriptEl>): ScriptDoc =>

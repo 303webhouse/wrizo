@@ -7,6 +7,7 @@ import { serializeScriptDoc, plainScriptWords } from '../store/scriptText';
 import { INDENT_CH } from '../store/scriptMetrics';
 import { lineLedger } from '../store/scriptLedger';
 import { paginate, type Page } from '../store/scriptPaginate';
+import { setSceneHere } from '../store/scriptHere';
 import { restOfScript, scriptElements, scriptSections } from '../store/scriptWhole';
 import { namedCards } from '../store/cardNames';
 import { routeForEntry } from '../store/routeForEntry';
@@ -261,7 +262,8 @@ export function ScriptEditor({ id }: { id: string }) {
   // SCRIPT batch 3, item 15: what the Sections tab borrows from the open page, as PageEditor lends it for prose: her typing saved first, and Split here at her caret
   const flushRef = useRef<() => void>(() => {});
   const splitRef = useRef<NonNullable<PartsHost['splitHere']>>(() => ({ ok: false, why: 'text' }));
-  const [partsHost] = useState<PartsHost>(() => ({ flush: () => flushRef.current(), splitHere: () => splitRef.current() }));
+  const newSceneRef = useRef<() => void>(() => {});
+  const [partsHost] = useState<PartsHost>(() => ({ flush: () => flushRef.current(), splitHere: () => splitRef.current(), newScene: () => newSceneRef.current() }));
   // a join of the Section she was on arrives here, on the one above, as route state (reorg/PartsList.tsx). It runs once this page is up, when the page it deletes is gone; the state is spent first, so a reload never joins again
   const joinFrom = reorgTop ? (location.state as Record<string, unknown> | null)?.[REORG_JOIN_STATE] : undefined;
   useEffect(() => {
@@ -302,6 +304,18 @@ export function ScriptEditor({ id }: { id: string }) {
   const scenesBefore = headings(rest.earlier), scenesHere = headings(elements);
   const scenesInAll = scenesBefore + scenesHere + headings(rest.later);
   const sceneAt = scenesInAll ? { n: Math.max(1, scenesBefore + headings(elements.slice(0, activeIndex + 1))), of: scenesInAll } : undefined;
+
+  // THE SCENES TAB (menus-r2 02): it marks the scene her caret is in, and its New Scene opens one at this Section's end
+  let sceneHere: string | null = null;
+  for (let i = Math.min(activeIndex, elements.length - 1); i >= 0; i -= 1) if (elements[i].t === 'scene') { sceneHere = elements[i].id; break; }
+  useEffect(() => { setSceneHere(id, sceneHere); }, [id, sceneHere]);
+  newSceneRef.current = () => {
+    const list = elementsRef.current;
+    const blank = list.length > 0 && !list[list.length - 1].text.trim();   // a waiting blank line becomes the heading
+    const added = newElement('scene');
+    setElements((prev) => (blank ? prev.map((e, i) => (i === prev.length - 1 ? { ...e, t: 'scene' as const } : e)) : [...prev, added]));
+    moveActive(blank ? list.length - 1 : list.length, 'start');
+  };
 
   // Document index by element id. The projection preserves document order, so a
   // running counter would also work — but it would be a counter whose

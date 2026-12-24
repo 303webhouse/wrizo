@@ -7,7 +7,7 @@
 //            N4  on a loose screenplay page: it becomes a Doc and the new page is a screenplay in it
 // PLAN DOOR  P1  on a screenplay Part: a screenplay Part opens, named for the row, last in the Doc, linked from the card
 //            P2  back on the first page, the row reads "Open Part" and has no tick while the Part has no words
-//            P3  once the screenplay Part has words, the row wears the tick
+//            P3  once the screenplay Part has words, the row wears the tick (PARKED Dec 23: a script's Structure has no ticks)
 //            P4  "Open Part" opens that Part and creates nothing
 //            P5  (control) on a prose Part: the door still writes nothing and opens a prose page
 //            P6  on a loose screenplay page: it becomes a Doc and the row's Part is a screenplay in it
@@ -129,7 +129,9 @@ await withHarness(async (app) => {
 
   let p3 = null;
   if (p1id && p1.script) { await openPage(p1id, true); await typeScript(p1id, 'INT. ATTIC'); await openPage('sp-1', true); await planTab(); p3 = await app.evalJs(ROW('c1')); }
-  ok('P3: once the screenplay Part has words, the row wears the tick', p3?.door === 'open' && p3?.tick === true, p3 ?? 'no screenplay Part to write in');
+  // PARKED (SCRIPT, Dec 23; a script's Structure has no ticks: the drawing, menus-r2 02, "today's Plan. No ticks."), the old line verbatim:
+  // ok('P3: once the screenplay Part has words, the row wears the tick', p3?.door === 'open' && p3?.tick === true, p3 ?? 'no screenplay Part to write in');
+  ok('P3: once the screenplay Part has words, its row still reads Open and wears no tick', p3?.door === 'open' && p3?.tick === false, p3 ?? 'no screenplay Part to write in');
 
   const p4before = await app.evalJs(`${ALL}.length`);
   const p4p = p3 ? await door('c1') : false; const p4 = await app.evalJs(SURF); const p4after = await app.evalJs(`(() => { window.wrizoFlushNow(); return ${ALL}.length; })()`);
