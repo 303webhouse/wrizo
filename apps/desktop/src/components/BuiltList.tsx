@@ -18,7 +18,10 @@ export function BuiltList({ text, t, type, onEdit, onImport, onUndo, world }: { 
       </div>
       {world && <div className="wz-built-title" data-built-title="">{world.name}</div>}
       {world && !text && <div className="wz-built-none" data-built-none="">{world.empty}</div>}
-      {text.split('\n').filter(Boolean).map((line, i) => <div key={`${i}-${line}`} className="wz-row" dangerouslySetInnerHTML={{ __html: markdownToHtml(line) }} />)}
+      {/* a list shows its lines; a Section from her world keeps the line between one person and the next */}
+      {text.split('\n').filter((line) => world ? !!text : !!line).map((line, i) => (line
+        ? <div key={`${i}-${line}`} className={`wz-row${line.startsWith('>< ') ? '' : ' wz-built-left'}`} dangerouslySetInnerHTML={{ __html: markdownToHtml(line) }} />
+        : <div key={`${i}-gap`} className="wz-built-gap" />))}
     </div>
   );
 }

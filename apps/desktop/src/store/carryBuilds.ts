@@ -4,6 +4,11 @@ type Stamp = { at?: string } | undefined;
 type Loose = Record<string, unknown> & { board?: Stamp; own?: Stamp; order?: Stamp; cards?: Record<string, Record<string, Stamp>> };
 const newer = <T extends Stamp>(a: T, b: T): T => (!a ? b : !b ? a : (b.at ?? '') > (a.at ?? '') ? b : a);
 
+const each = (a: unknown, b: unknown): Record<string, Stamp> => {
+  const x = (a ?? {}) as Record<string, Stamp>, y = (b ?? {}) as Record<string, Stamp>;
+  return Object.fromEntries([...new Set([...Object.keys(x), ...Object.keys(y)])].map((k) => [k, newer(x[k], y[k])]));
+};
+
 function join(mine: Loose, theirs: Loose): Loose {
   const out: Loose = { ...theirs, ...mine };
   out.board = newer(mine.board, theirs.board);
@@ -14,9 +19,9 @@ function join(mine: Loose, theirs: Loose): Loose {
     out.cards = {};
     for (const id of ids) {
       const a = mine.cards?.[id] ?? {}, b = theirs.cards?.[id] ?? {};
-      const row: Record<string, Stamp> = {};
-      for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) row[k] = newer(a[k], b[k]);
-      out.cards[id] = row;
+      const row: Record<string, unknown> = {};
+      for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) row[k] = k === 'show' || k === 'held' ? each(a[k], b[k]) : newer(a[k], b[k]);   // part by part
+      out.cards[id] = row as Record<string, Stamp>;
     }
   }
   return out;

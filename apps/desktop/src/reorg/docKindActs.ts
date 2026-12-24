@@ -95,6 +95,17 @@ export function addWorldSection(entryId: string, kind: 'characters', boardId: st
   return { ok: true, id, made: true };
 }
 
+/** THE BIO, AS A SECTION OF ITS OWN (the brief: "A copy of that Page's words, without her comments and marks"), after the Characters Section; an ordinary Section from then on, with nothing linking it back. */
+export function addBioSection(castId: string, bioId: string, name: string): SpecialResult {
+  const bio = getJournalEntry(bioId), doc = ensureDoc(castId);
+  if (!bio || !doc.ok) return { ok: false, reason: 'unknown' };
+  const id = newPart(doc.docId, { afterId: castId, name, template: null, level: 0 });
+  if (!id) return { ok: false, reason: 'no-doc' };
+  const made = getJournalEntry(id);
+  if (made) saveJournalEntry({ ...made, text: bio.text ?? '' });   // her words alone: comments and highlights are kept beside a Page's words, never in them
+  return { ok: true, id, made: true };
+}
+
 export type PresetResult = { ok: true; made: string[]; reused: string | null } | { ok: false; reason: 'unknown' | 'no-doc' | 'unknown-preset' | 'wrong-kind' };
 /**
  * PRESET: its Parts are added to the Doc, empty and named, and the style guide's Page Setup is set on them. In an empty Doc they BECOME the Doc (its one empty Part is the first); in a Doc with words they go AFTER hers,

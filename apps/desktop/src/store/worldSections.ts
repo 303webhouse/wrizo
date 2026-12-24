@@ -1,6 +1,7 @@
 import type { JournalEntry } from '../types';
 import { liveBoxes } from './boxTombstones';
-import { castLines, castOf, type CastChoices, type CastRow } from './cast';
+import { castOf, castText, type CastChoices, type CastRow } from './cast';
+import { deskTerm } from './deskLexicon';
 import { getJournalEntries, getJournalEntry } from './persistence';
 
 // A SECTION FROM HER WORLD (TRUST; Fable, Dec 24: world-sections-build-brief-dec23.md, its section 5 and my tip 0 with his eight lines). Such a Section holds no words of hers: which Board it reads and her
@@ -42,12 +43,15 @@ export function worldCast(e: Sec, ids?: readonly string[]): CastRow[] {
   const b = buildsOf(e), board = b ? getJournalEntry(b.board.id) : null;
   if (!b || !board) return [];
   const boxes = liveBoxes(board.boxes), sections = saying(e, ids);
-  const key = JSON.stringify([e.id, b, boxes, sections]);
+  // the Boards her Cards' links reach (a House may stand on another)
+  const linked = [...new Set(boxes.flatMap((x) => Object.values(x.fields ?? {}).flatMap((v) => (v && typeof v === 'object' && typeof (v as { e?: unknown }).e === 'string' ? [(v as { e: string }).e] : []))))]
+    .filter((id) => id !== board.id).flatMap((id) => { const x = getJournalEntry(id); return x?.pageType === 'board' ? [{ id, name: '', boxes: liveBoxes(x.boxes) }] : []; });
+  const key = JSON.stringify([e.id, b, boxes, linked, sections]);
   if (last?.key === key) return last.rows;
-  const rows = castOf({ id: board.id, name: '', boxes }, sections, b.cards);
+  const rows = castOf({ id: board.id, name: '', boxes }, sections, b.cards, [{ id: board.id, name: '', boxes }, ...linked]);
   if (b.order?.by === 'az') rows.sort((x, y) => x.shown.localeCompare(y.shown));
   last = { key, rows };
   return rows;
 }
-/** The words the Section stands as: each name on its own line, centred, as in a playbill. */
-export const worldText = (e: Sec, ids?: readonly string[]): string => castLines(worldCast(e, ids)).map((n) => `>< ${n}`).join('\n');
+/** The words the Section stands as (store/cast.ts castText): names alone centred; with anything let in, at the left. */
+export const worldText = (e: Sec, ids?: readonly string[]): string => castText(worldCast(e, ids), (k) => deskTerm(k));

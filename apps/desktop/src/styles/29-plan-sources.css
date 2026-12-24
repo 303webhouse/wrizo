@@ -68,7 +68,9 @@
 .wz-built-head > span{ margin-right:auto; }
 .wz-built-back{ margin:8px 0 0; }
 /* A SECTION FROM HER WORLD (TRUST, Dec 24; store/worldSections.ts): names alone stand centred, as in a playbill, under the Section's name; its row in the list says it builds itself */
-.wz-built[data-built-world] .wz-row{ padding-left:0; text-indent:0; margin-bottom:.35em; }
+.wz-built[data-built-world] .wz-row{ padding-left:0; text-indent:0; margin-bottom:.1em; }
+.wz-built[data-built-world] .wz-row:not(.wz-built-left){ margin-bottom:.35em; }
+.wz-built-gap{ height:.8em; }
 .wz-built-title{ text-align:center; font-size:1.5em; margin:0 0 1em; }
 .wz-built-none{ text-align:center; color:var(--ink-on-paper-low, #525A62); }
 .reorg-parts-list .reorg-parts-builds{ text-transform:uppercase; letter-spacing:.06em; border:1px solid currentColor; padding:0 5px; }
@@ -90,6 +92,20 @@
 .wz-shows-name{ font-weight:700; }
 .wz-shows-list.is-out .wz-shows-name{ font-weight:400; color:var(--text-mid); }
 .wz-shows-where{ font-size:max(11px, calc(var(--drawn-words, 13px) - 2px)); color:var(--text-mid); }
+.wz-shows-parts{ display:flex; flex-wrap:wrap; gap:4px; }
+.wz-shows-part{ font:inherit; color:var(--text-hi); background:var(--drawn-fill, transparent); border:0; border-bottom:2px solid transparent; min-height:var(--drawn-h, 30px); padding:0 10px; cursor:pointer; }
+.wz-shows-part[aria-pressed='true']{ border-bottom-color:currentColor; font-weight:700; }
+.wz-shows-rowhead{ display:flex; align-items:flex-start; gap:6px; }
+.wz-shows-rowhead label{ flex:1 1 auto; min-width:0; }
+.wz-shows-more{ flex:none; font:inherit; background:none; border:0; color:var(--text-mid); min-width:var(--drawn-h, 30px); min-height:var(--drawn-h, 30px); cursor:pointer; }
+.wz-shows-open{ display:flex; flex-direction:column; gap:6px; padding:0 0 8px 28px; }
+.wz-shows-field{ display:flex; flex-direction:column; gap:3px; color:var(--text-mid); font-size:max(11px, calc(var(--drawn-words, 13px) - 1px)); }
+.wz-shows-field > span{ display:flex; justify-content:space-between; gap:8px; }
+.wz-shows-field textarea, .wz-shows-field input{ font:inherit; font-size:var(--drawn-words, 14px); color:var(--text-hi); background:var(--drawn-fill, transparent); border:0; padding:6px 8px; resize:vertical; }
+.wz-shows-now{ background:var(--drawn-fill, transparent); padding:6px 8px; color:var(--text-hi); overflow-wrap:anywhere; }
+.wz-shows-changed{ color:var(--accent-green); font-size:max(11px, calc(var(--drawn-words, 13px) - 2px)); margin-left:8px; }
+:root[data-theme='flux'] .wz-shows-changed{ color:var(--sage); }
+.wz-shows-bio{ display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--text-mid); }
 .wz-built-head button, .wz-built-back button{ border:0; background:none; padding:2px 0; font:inherit; color:inherit; cursor:pointer; }
 .wz-built-head button:is(:hover, :focus-visible), .wz-built-back button:is(:hover, :focus-visible){ color:var(--ink-on-paper); text-decoration:underline; }
 /* at a wide screen the foot is shrunk so it paints 15 (56-size-s4b.css): the head and the way back are the same hand, by the same sum; Nomad's foot end is .85 of 11 */
