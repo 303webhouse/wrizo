@@ -226,6 +226,8 @@
 
 /* ======== BESIDE HER PAGE, by the column's own width (the lines are why she opened it: on the screen at every size). Machina, Arbor and Flux; Nomad's sheet keeps its own ======== */
 .wz-split-reader.wz-split-who{ container:who-column / inline-size; }
+/* in the column the screen is the column's own size, whatever the look's full screen does with the window */
+:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside{ box-sizing:border-box; flex:1 1 0; width:100%; height:auto; min-height:0; margin:0; }
 @container who-column (min-width:1000px){
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside{ display:grid; grid-template-columns:348px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) 120px; gap:22px 32px; overflow:hidden; padding:0; }
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside > .wz-who-fig{ grid-area:1 / 1; height:auto; min-height:330px; }
@@ -269,5 +271,7 @@
   .wz-split-who .wz-who.beside .wz-who-tools{ gap:4px; }
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside .wz-who-tool{ width:28px; height:28px; }
   .wz-split-who .wz-who.beside .wz-cf-row dd :is(.wz-cf-linked, .wz-cf-link){ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-linked{ gap:5px; min-width:0; }
+  .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-link{ flex:0 1 auto; min-width:4.5em; }
 }
 
