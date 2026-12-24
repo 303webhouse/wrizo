@@ -65,5 +65,7 @@
 :root:root .board-canvas:has(> canvas[data-map-look='flux']){ background:#0B1B2A !important; }
 /* and the lane its scroller keeps free at the right, 10 px of the Board's own paper beside the map (Fable, Dec 23, 10:40 pm) */
 :root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='ink']){ background:#F5EFE1; }
+:root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='chart']){ background:#F6F4EA; }
+:root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='hex']){ background:#F5F1E4; }
 :root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='arbor']){ background:#EADCBB; }
 :root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='flux']){ background:#0B1B2A; }
