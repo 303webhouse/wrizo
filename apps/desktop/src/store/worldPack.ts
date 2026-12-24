@@ -132,7 +132,7 @@ export function packBoards({ boards, words, pageName }: PackInput): PackBoard[] 
             continue;
           }
           const name = v.b ? (to && !to.talk ? nameIn(to) : '') : pageName(v.e) ?? '';
-          if (name) lines.push([row.name ?? words.field, name, ...(v.b ? [[`${v.e}/${v.b}`]] as [string[]] : [])]);
+          if (name) lines.push(v.b ? [row.name ?? words.field, name, [`${v.e}/${v.b}`]] : [row.name ?? words.field, name]);
           continue;
         }
         if (v.trim()) lines.push([row.name ?? words.field, v.trim()]);
