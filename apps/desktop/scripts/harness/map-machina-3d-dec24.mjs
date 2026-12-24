@@ -115,14 +115,22 @@ await withHarness(async (app) => {
   await app.key('Escape'); await sleep(300);
   ok('M6: Save as Picture saves the model in 3D, and her lines in 2D', !!savedUp && apart(savedUp, savedFlat) > 0.25 && apart(savedUp, model, 24) < 0.2 && apart(savedFlat, flat, 24) < 0.2, { got, gotFlat, standing: apart(savedUp, savedFlat), likeModel: apart(savedUp, model, 24), likeLines: apart(savedFlat, flat, 24) });
   // ---- M4: a dark page
+  // PARKED - SUPERSEDED (MAPS, Dec 24: the room's clock lights Machina's room, not the Map's sheet; her dark page is the page's tone). The originals, verbatim; their successors follow:
+  // await press('[data-map-view="3d"]');
+  // await standing();
+  // await clock('23:00');
+  // await sleep(2500);
+  const tone = async (page) => { await q(`localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ page: '${page}' })); window.__was = 1; null`); await app.reload(); await until("!window.__was && document.readyState === 'complete' && !!window.wrizoTheme && !document.querySelector('.wz-splash')", `the page turned ${page}`, 45000); };
+  await tone('dark');
+  await open('coast');
   await press('[data-map-view="3d"]');
   await standing();
-  await clock('23:00');
-  await sleep(2500);
+  await sleep(800);
   const night = await q(OF('canvas[data-map-look="machina"]'));
   await shot('coast-3d-night');
   ok('M4: on a dark page the model is Machina\'s night', !!night && mean(night) < 90 && mean(model) > 180, { night: mean(night), day: mean(model) });
-  await clock('12:00');
+  await tone('light');
+  await open('coast');
   // ---- M7: islands, and a land she drew
   const others = {};
   for (const id of ['isles', 'own']) {
@@ -134,7 +142,6 @@ await withHarness(async (app) => {
     const now = stood ? await q(OF('canvas[data-map-look="machina"]')) : null;
     others[id] = { stood, moved: apart(was, now) };
     await shot(`${id}-3d-day`);
-    await clock('23:00'); await sleep(2500); await shot(`${id}-3d-night`); await clock('12:00');
   }
   ok('M7: islands stand, and a land she drew herself', Object.values(others).every((o) => o.stood && o.moved > 0.1), others);
   // ---- at 1366 too, for the eye
