@@ -226,6 +226,8 @@ const RAW_BASELINE = {
   'store/notesImport.ts': 4,
   'store/worldFolder.ts': 3,
   'store/worldPack.ts': 2,
+  // TRUST, Dec 24: her Family Tree hands the stored list to the family chart's arithmetic (it tells a trashed Card from a gone one); what it lists comes from liveBoxes
+  'store/familyTree.ts': 1,
   // TRUST, Dec 24: a Card she trashed whose line she let in stays on her Characters page, and its row says so (Fable, 2:02 am): stashedBoxes reads the trashed ones for their names alone
   'store/worldSections.ts': 1,
   // persistence.ts (30): the write boundary and the three acts (they must see everything stored), the Trash listing and one tombstone read, read-modify-write paths that SPREAD the stored boxes (so they carry
