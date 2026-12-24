@@ -1,4 +1,4 @@
-import { noteMark, proseDocWithNotes, type Block, type DocxPart, type PageSetup, type Seg } from './proseDoc';
+import { noteMark, proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg } from './proseDoc';
 import { CHAR_PT, missingGlyphs, writePdf, type PdfFont, type PdfImage, type PdfRule, type PdfRun } from './pdfWriter';
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 
@@ -19,7 +19,10 @@ interface Geo { left: number; right: number; pitch: number; top: number; foot: n
 
 // one printable stretch: its characters, look, and how far it sits off the baseline
 interface Piece { /** her Index's marks standing in these characters (markPages) */ pins?: number[]; text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean; /** a table's cell: where it starts, from the line's own left */ at?: number; /** a note's reference: the line that holds it brings the note */ note?: Seg['note'] }
-const wide = (p: Piece): number => ([...p.text].length * CHAR_PT * p.size) / 12;
+// AS A SUBMISSION in Times (store/submissionFiles.ts) is set in a face whose letters differ: it gives its own measure, for that one layout only. Every other PDF counts characters
+export type Measure = (text: string, size: number, fonts?: readonly number[]) => number;
+let measured: Measure | null = null;
+const wide = (p: Piece): number => (measured ? measured(p.text, p.size, p.fonts) : ([...p.text].length * CHAR_PT * p.size) / 12);
 interface Line { pieces: Piece[]; indent: number }
 
 // what the page can carry: a control character is dropped, half a surrogate pair (a broken paste) prints as "?"
@@ -65,10 +68,11 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
       while (chars.length) {
         const each = (CHAR_PT * p.size) / 12;
         let fit = Math.floor((free() + 0.01) / each);
+        if (measured) { let w = 0; fit = 0; while (fit < chars.length && (w += measured(chars[fit], p.size, p.fonts)) <= free() + 0.01) fit += 1; }
         if (fit <= 0) { if (used > 0) { next(); continue; } fit = 1; }
         const take = chars.slice(0, fit);
         line.pieces.push({ ...p, text: take.join('') });
-        used += take.length * each;
+        used += measured ? measured(take.join(''), p.size, p.fonts) : take.length * each;
         chars = chars.slice(fit);
         if (chars.length) next();
       }
@@ -148,20 +152,22 @@ function contentsRow(b: Block, g: Geo, room: number): Set {
     const num = String(b.toc!.page);
     if (like) {
       const piece = (text: string, at?: number): Piece => ({ ...like, text, underline: false, strike: false, ...(at === undefined ? {} : { at }) });
-      const dots = Math.max(0, Math.floor((room - indent - used - (num.length + 2) * CHAR_PT) / CHAR_PT));
-      last.pieces.push(piece(` ${'.'.repeat(dots)}`), piece(num, room - indent - num.length * CHAR_PT));
+      const long = measured ? measured(num, like.size, like.fonts) : num.length * CHAR_PT;
+      const dot = measured ? measured('.', like.size, like.fonts) : CHAR_PT, pad = measured ? 2 * measured(' ', like.size, like.fonts) : 2 * CHAR_PT;
+      const dots = Math.max(0, Math.floor((room - indent - used - long - pad) / dot));
+      last.pieces.push(piece(` ${'.'.repeat(dots)}`), piece(num, room - indent - long));
     }
   }
   // every row is tight, so none stands apart from the one before it (paginate still gives the last one the paragraph's gap after it)
   return { lines, heading: false, tight: true, left: g.left + indent, room: room - indent };
 }
-function setBlock(b: Block, g: Geo): Set {
+function setBlock(b: Block, g: Geo, bold = true): Set {
   if (b.figure) return setFigure(b.figure, g);
   const left = g.left + (b.block ?? 0) * 36 + (b.quote ? 36 : 0) + (b.bullet ? 36 * (1 + (b.tabs ?? 0)) : 0) + (b.num ? 36 * (b.num.level + 1) : 0) + Math.round((b.depth ?? 0) * 3) * CHAR_PT;
   const right = g.right - (b.quote ? 36 : 0);
-  const room = Math.max(CHAR_PT * 10, right - left);
+  const room = Math.min(Math.max(CHAR_PT * 10, right - left), b.room ?? Infinity);
   const first = b.bullet ? 0 : (b.tabs ?? 0) * 36;   // a bullet's tabs are its level (its left, above), not a first line's push
-  const lines = b.lines.flatMap((segs, i) => wrap(segs, !!b.heading, i ? 0 : first, 0, room, b.size));
+  const lines = b.lines.flatMap((segs, i) => wrap(segs, bold && !!b.heading, i ? 0 : first, 0, room, b.size));
   if (b.toc) return contentsRow(b, g, room);
   return { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num), align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
 }
@@ -193,7 +199,7 @@ function draw(p: Page, line: Line, x0: number, y: number): void {
     if (piece.at !== undefined) x = x0 + piece.at;
     const w = wide(piece);
     const last = p.runs[p.runs.length - 1];
-    if (last && last.y === y + piece.dy && (last.size ?? 12) === piece.size && last.fonts?.[0] === piece.fonts[0] && Math.abs(last.x + ([...last.text].length * CHAR_PT * piece.size) / 12 - x) < 0.01) last.text += piece.text;
+    if (last && last.y === y + piece.dy && (last.size ?? 12) === piece.size && last.fonts?.[0] === piece.fonts[0] && Math.abs(last.x + (measured ? measured(last.text, piece.size, last.fonts) : ([...last.text].length * CHAR_PT * piece.size) / 12) - x) < 0.01) last.text += piece.text;
     else p.runs.push({ x, y: y + piece.dy, text: piece.text, fonts: piece.fonts, ...(piece.size !== 12 ? { size: piece.size } : {}) });
     for (const [on, off] of [[piece.underline, -2], [piece.strike, 3.5]] as const) {
       if (!on) continue;
@@ -207,10 +213,13 @@ function draw(p: Page, line: Line, x0: number, y: number): void {
 /** The room `n` lines of notes take at a page's foot, with the rule above them. */
 const noteRoom = (n: number): number => (n > 0 ? NOTE_RULE + n * NOTE_LEAD : 0);
 
+// how blocks are set: the room between paragraphs, and whether a heading is bold (a manuscript has neither)
+const PLAIN = { gap: GAP, bold: true };
+
 /** The blocks set on pages. A blank 12 pt stands between paragraphs (none between the rows of one list), a heading never ends a page, and a Section whose setup differs from the one before starts a new page. */
-function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], starts?: Map<string, number>): Page[] {
+function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], starts?: Map<string, number>, how = PLAIN): Page[] {
   const geos = setups.map(geometry);
-  const sets = blocks.map((b) => setBlock(b, geos[b.sec ?? 0]));
+  const sets = blocks.map((b) => setBlock(b, geos[b.sec ?? 0], how.bold));
   let g = blocks.length ? blocks[0].sec ?? 0 : 0;
   const pages: Page[] = [{ runs: [], rules: [], g, notes: [] }];
   let y = geos[g].top;
@@ -240,14 +249,15 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
     const s = sets[i], at = blocks[i].sec ?? 0, geo = geos[at];
     if (at !== g) { g = at; if (page().runs.length || page().images) turn(); else { page().g = g; y = geo.top; } before = null; }
     if (blocks[i].fresh && (page().runs.length || page().images)) { turn(); before = null; }
-    const lead = blocks[i].lead, step = Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25);
-    if (before && !(before.tight && s.tight && !blocks[i - 1].toc?.last) && y < geo.top) y -= GAP;
+    const lead = blocks[i].lead, step = blocks[i].step ?? Math.max(geo.pitch, (blocks[i].size ?? 0) * 1.25);
+    if (before && !(before.tight && s.tight && !blocks[i - 1].toc?.last) && y < geo.top) y -= how.gap;
+    if (blocks[i].drop) y -= blocks[i].drop!;
     if (s.heading || lead) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
       const after = lead === 'self' ? undefined : sets[i + 1];
       const keep = after?.table ? keepOf(after.table, geo) : after?.face ? Math.min(faceRows(after.face, geo), pageLines(geo)) : 1;
       const held = after?.table || after?.face ? Math.max(0, keep - 1) * geo.pitch : 0;
-      const next = () => (after ? y - s.lines.length * step - GAP - held : y - (s.lines.length - 1) * step);
+      const next = () => (after ? y - s.lines.length * step - how.gap - held : y - (s.lines.length - 1) * step);
       const soon = [...s.lines, ...(after?.table ? tableLines(after.table) : after?.face?.words ?? after?.lines ?? []).slice(0, keep)];
       // (a page a running note fills takes no heading alone either: it goes on to a page with room)
       while ((y < geo.top || page().notes.length) && next() < floor(geo, count(bringing(soon, geo)))) turn();
@@ -351,19 +361,25 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
 }
 
 /** One laid page as the file holds it: its runs (each with its own left, baseline and size, in points from the foot of a 612 x 792 sheet) and its rules. */
-export type PdfPage = { runs: PdfRun[]; rules: PdfRule[]; images?: PdfImage[] };
+export type PdfPage = { runs: PdfRun[]; rules: PdfRule[]; images?: PdfImage[]; /** the face the window draws it in, where it is not the PDF's own Courier Prime */ family?: string };
 /** The file, and the pages it was written from (the Export window draws the first of them and counts them: Fable, Dec 21); or the letters the face lacks. */
 export type ProsePdf = { bytes: Uint8Array<ArrayBuffer>; pages: PdfPage[] } | { missing: string[] };
 
 /** The document's pages. Her endnotes stand after her last words, before what she attached (as this file has always had them). */
-function layPages(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>): Page[] {
+function layPages(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>, how = PLAIN): Page[] {
   const last = doc.pages.length > 1 ? { sec: doc.pages.length - 1 } : {};
   const ends: Block[] = doc.endnotes.map((segs, i) => ({ ...last, lines: [[{ text: noteMark({ kind: 'endnote', id: i + 1 }), sup: true }, { text: ' ' }, ...segs]] }));
   const all = [...doc.blocks.slice(0, doc.tail), ...ends, ...doc.blocks.slice(doc.tail)];
   // her Contents names the pages of this file: laid once to learn where each Section starts, then with the numbers in (their room was kept, so nothing moves)
   const starts = new Map<string, number>();
-  const pages = paginate(all, doc.pages, doc.footnotes, starts);
-  return all.some((b) => b.toc) ? paginate(all.map((b) => (b.toc && starts.has(b.toc.id) ? { ...b, toc: { ...b.toc, page: starts.get(b.toc.id)! } } : b)), doc.pages, doc.footnotes) : pages;
+  const pages = paginate(all, doc.pages, doc.footnotes, starts, how);
+  return all.some((b) => b.toc) ? paginate(all.map((b) => (b.toc && starts.has(b.toc.id) ? { ...b, toc: { ...b.toc, page: starts.get(b.toc.id)! } } : b)), doc.pages, doc.footnotes, undefined, how) : pages;
+}
+
+/** A manuscript's pages (As a Submission): the same setter with nothing between paragraphs and headings set like words, measured by `measure` when the face needs it. */
+export function manuscriptPages(doc: DocWithNotes, measure: Measure | null): PdfPage[] {
+  measured = measure;
+  try { return layPages(doc, { gap: 0, bold: false }).map(({ runs, rules, images }) => ({ runs, rules, ...(images ? { images } : {}) })); } finally { measured = null; }
 }
 
 /** THE PAGE EACH MARK LANDS ON (her Index; reorg/indexActs.ts): the same blocks laid by the same setter, so a page number is the file's. A mark is one private code point from U+F0000 before her word; it takes no room. */

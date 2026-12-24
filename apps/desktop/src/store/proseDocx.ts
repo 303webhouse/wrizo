@@ -13,9 +13,9 @@ export type { DocxPart, DocxAsset } from './proseDoc';
 // ---- XML
 // what XML forbids is dropped; half a surrogate pair (a broken paste) becomes the replacement character, so the file stays readable
 const clean = (s: string): string => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '�');
-const esc = (s: string): string => clean(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+export const esc = (s: string): string => clean(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+export const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 
 // ---- her Index as Word's own (store/wordIndex.ts): an XE mark after each mention, and the INDEX field Word numbers as it lays its pages (two columns, a letter over each run)
 let index: WordIndexPlan | null = null;   // set for the one file being written, and only then
@@ -30,7 +30,7 @@ const indexLoose = (): string => (index ? index.loose.map(xe).join('') : '');
 const indexOpen = (): string => fieldChar('begin') + instr(' INDEX \\h "A" \\c "2" ') + fieldChar('separate');
 
 // ---- runs and paragraphs
-function run(s: Seg): string {
+export function run(s: Seg): string {
   if (s.cm) return s.cm.end ? `<w:commentRangeEnd w:id="${s.cm.k}"/><w:r><w:rPr><w:rStyle w:val="CommentReference"/></w:rPr><w:commentReference w:id="${s.cm.k}"/></w:r>` : `<w:commentRangeStart w:id="${s.cm.k}"/>`;
   if (s.note) { const kind = s.note.kind === 'endnote' ? 'endnote' : 'footnote'; return `<w:r><w:rPr><w:rStyle w:val="${kind === 'endnote' ? 'EndnoteReference' : 'FootnoteReference'}"/></w:rPr><w:${kind}Reference w:id="${s.note.id}"/></w:r>`; }
   if (!s.text) return '';
@@ -52,7 +52,7 @@ function textRun(s: Seg, text: string): string {
   return `<w:r>${p.length ? `<w:rPr>${p.join('')}</w:rPr>` : ''}${body}</w:r>`;
 }
 
-function para(b: Block, line: number, sect = '', real: number | null = null, room = 9360): string {
+export function para(b: Block, line: number, sect = '', real: number | null = null, room = 9360): string {
   const style = b.heading ? `Heading${b.heading}` : b.quote ? 'Quote' : b.bullet || b.list || b.num ? 'ListParagraph' : '';
   // N-2: a numbered line is its counted label, a tab, then the words, hung at its level (a literal label, not Word's own count: Start At, Carry On and the outline's 1.2.3. are the page's count and Word would count them its own way)
   const left = b.num ? (b.num.level + 1) * 720 + (b.block ? b.block * 720 : 0) : b.block ? b.block * 720 : b.depth ? b.depth * 360 : 0;
@@ -65,7 +65,10 @@ function para(b: Block, line: number, sect = '', real: number | null = null, roo
   if (b.num && real !== null) p.push(`<w:numPr><w:ilvl w:val="${b.num.level}"/><w:numId w:val="${real}"/></w:numPr>`);   // Word's own list: Word writes the number, at the level, in the face of the paragraph's mark
   // a row of her Contents, as a book sets it: the name, a line of dots, its page at the right edge; the rows stand close and the last keeps the paragraph's gap
   if (b.toc) p.push(`<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${room}"/></w:tabs>`);
-  if (b.toc && !b.toc.last) p.push(`<w:spacing w:after="0"${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
+  if (b.tabStop) p.push(`<w:tabs><w:tab w:val="right" w:pos="${b.tabStop}"/></w:tabs>`);
+  // a manuscript's block brings Word's own spacing element (store/submissionFiles.ts)
+  if (b.spacing) p.push(b.spacing);
+  else if (b.toc && !b.toc.last) p.push(`<w:spacing w:after="0"${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
   else if (line !== 240) p.push(`<w:spacing w:line="${line}" w:lineRule="auto"/>`);
   if (b.toc?.level) p.push(`<w:ind w:left="${b.toc.level * 360}"/>`);
   if (b.num) p.push(`<w:ind w:left="${left}" w:hanging="540"/>`);
@@ -86,7 +89,7 @@ function para(b: Block, line: number, sect = '', real: number | null = null, roo
 const drawingOf = (k: number, cx: number, cy: number, alt: string): string => `<w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${k}" name="Picture ${k}" descr="${esc(alt)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${k}" name="image${k}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>`;
 
 // ---- a figure (Figures tip 7a): its caption as paragraphs, a real table whose column names repeat over a page break, and its note
-function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, images: Uint8Array[]): string {
+export function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, images: Uint8Array[]): string {
   const p = (segs: Seg[], keep: boolean, right = false) => `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}<w:spacing w:after="0" w:line="${line}" w:lineRule="auto"/>${right ? '<w:jc w:val="right"/>' : ''}</w:pPr>${segs.map(run).join('')}</w:p>`;
   const n = Math.max(f.head.length, ...f.rows.map((r) => r.length), 0);
   const above = f.above.map((l) => p(l, true)).join(''), below = f.below.map((l) => p(l, false)).join('');
@@ -125,7 +128,7 @@ function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, 
 }
 
 /** A block's XML, its first paragraph starting a page (before any words of its own, as the schema orders the properties; a table gets an empty paragraph to carry the break). */
-function onNewPage(xml: string): string {
+export function onNewPage(xml: string): string {
   if (xml.startsWith('<w:tbl>')) return `<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:after="0"/></w:pPr></w:p>${xml}`;
   if (xml.startsWith('<w:p><w:pPr>')) return xml.replace(/^<w:p><w:pPr>((?:<w:pStyle [^>]*\/>)?(?:<w:keepNext\/>)?(?:<w:keepLines\/>)?)(?!<w:pageBreakBefore\/>)/, '<w:p><w:pPr>$1<w:pageBreakBefore/>');
   return xml.replace(/^<w:p>/, '<w:p><w:pPr><w:pageBreakBefore/></w:pPr>');
@@ -134,14 +137,14 @@ function onNewPage(xml: string): string {
 // ---- the file
 const LEVELS: Array<[number, number, boolean]> = [[1, 32, false], [2, 28, false], [3, 26, false], [4, 24, true], [5, 24, true], [6, 24, true]];
 // Word's own two parts for notes. Each opens with the rule it draws above the notes and the rule it draws where a long note runs on; a file with no notes of a kind has neither the part nor its styles.
-const NOTE_KINDS = { footnote: { Kind: 'Footnote', file: 'footnotes' }, endnote: { Kind: 'Endnote', file: 'endnotes' } } as const;
-const notesXml = (kind: 'footnote' | 'endnote', notes: Seg[][]): string => {
+export const NOTE_KINDS = { footnote: { Kind: 'Footnote', file: 'footnotes' }, endnote: { Kind: 'Endnote', file: 'endnotes' } } as const;
+export const notesXml = (kind: 'footnote' | 'endnote', notes: Seg[][]): string => {
   const rule = (type: string, id: number, mark: string) => `<w:${kind} w:type="${type}" w:id="${id}"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:${mark}/></w:r></w:p></w:${kind}>`;
   const { Kind, file } = NOTE_KINDS[kind];
   const body = notes.map((segs, i) => `<w:${kind} w:id="${i + 1}"><w:p><w:pPr><w:pStyle w:val="${Kind}Text"/></w:pPr><w:r><w:rPr><w:rStyle w:val="${Kind}Reference"/></w:rPr><w:${kind}Ref/></w:r>${run({ text: ' ' })}${segs.map(run).join('')}</w:p></w:${kind}>`).join('');
   return `${HEAD}<w:${file} ${W}>${rule('separator', -1, 'separator')}${rule('continuationSeparator', 0, 'continuationSeparator')}${body}</w:${file}>`;
 };
-const noteStyles = (kind: 'footnote' | 'endnote'): string => {
+export const noteStyles = (kind: 'footnote' | 'endnote'): string => {
   const { Kind } = NOTE_KINDS[kind];
   return `<w:style w:type="paragraph" w:styleId="${Kind}Text"><w:name w:val="${kind} text"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0"/></w:pPr><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style><w:style w:type="character" w:styleId="${Kind}Reference"><w:name w:val="${kind} reference"/><w:rPr><w:vertAlign w:val="superscript"/></w:rPr></w:style>`;
 };
@@ -203,7 +206,7 @@ export function wordLists(blocks: readonly Block[]): Map<number, WordList> {
 }
 const levelText = (kind: NumberKind, l: number): string => (kind === 'outline' ? Array.from({ length: l + 1 }, (_, k) => `%${k + 1}`).join('.') : `%${l + 1}${kind === 'decimal-paren' ? ')' : '.'}`);
 const listLevels = (kind: NumberKind): string => Array.from({ length: WORD_LEVELS }, (_, l) => { const styles = KIND_LEVELS[kind]; return `<w:lvl w:ilvl="${l}"><w:start w:val="1"/><w:numFmt w:val="${WORD_FMT[styles[l % styles.length]]}"/><w:lvlText w:val="${levelText(kind, l)}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="${(l + 1) * 720}" w:hanging="540"/></w:pPr></w:lvl>`; }).join('');
-const numbering = (more: boolean, lists: readonly WordList[] = []): string => `${HEAD}<w:numbering ${W}>${['•', '○', '▪', '–', '→', '✓'].slice(0, more ? 6 : 3).map((c, i) => `<w:abstractNum w:abstractNumId="${i}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="${c}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`).join('')}${WORD_KINDS.filter((k) => lists.some((l) => l.kind === k)).map((k) => `<w:abstractNum w:abstractNumId="${KIND_BASE + WORD_KINDS.indexOf(k)}"><w:multiLevelType w:val="multilevel"/>${listLevels(k)}</w:abstractNum>`).join('')}${[1, 2, 3, 4, 5, 6].slice(0, more ? 6 : 3).map((n) => `<w:num w:numId="${n}"><w:abstractNumId w:val="${n - 1}"/></w:num>`).join('')}${lists.map((l) => `<w:num w:numId="${l.numId}"><w:abstractNumId w:val="${KIND_BASE + WORD_KINDS.indexOf(l.kind)}"/><w:lvlOverride w:ilvl="${l.level}"><w:startOverride w:val="${l.start}"/></w:lvlOverride></w:num>`).join('')}</w:numbering>`;
+export const numbering = (more: boolean, lists: readonly WordList[] = []): string => `${HEAD}<w:numbering ${W}>${['•', '○', '▪', '–', '→', '✓'].slice(0, more ? 6 : 3).map((c, i) => `<w:abstractNum w:abstractNumId="${i}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="${c}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>`).join('')}${WORD_KINDS.filter((k) => lists.some((l) => l.kind === k)).map((k) => `<w:abstractNum w:abstractNumId="${KIND_BASE + WORD_KINDS.indexOf(k)}"><w:multiLevelType w:val="multilevel"/>${listLevels(k)}</w:abstractNum>`).join('')}${[1, 2, 3, 4, 5, 6].slice(0, more ? 6 : 3).map((n) => `<w:num w:numId="${n}"><w:abstractNumId w:val="${n - 1}"/></w:num>`).join('')}${lists.map((l) => `<w:num w:numId="${l.numId}"><w:abstractNumId w:val="${KIND_BASE + WORD_KINDS.indexOf(l.kind)}"/><w:lvlOverride w:ilvl="${l.level}"><w:startOverride w:val="${l.start}"/></w:lvlOverride></w:num>`).join('')}</w:numbering>`;
 // ---- her page setup: margins (the screen's own 0.684 and 1.526 inch), the head and the foot
 const FIELD = '<w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple>';
 /** The head or the foot of one setup: her line (centred, small), then the page number where she put it. A foot with only a centred number is the file's first foot, written as it always was. Null: nothing stands there. */
@@ -218,11 +221,11 @@ function edge(kind: 'head' | 'foot', s: PageSetup): string | null {
   return `${HEAD}<w:${tag} ${W}>${ps.join('')}</w:${tag}>`;
 }
 const sectPr = (s: PageSetup, refs: string, endnotes: boolean): string => `<w:sectPr>${refs}${endnotes ? '<w:endnotePr><w:numFmt w:val="lowerRoman"/></w:endnotePr>' : ''}<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="${WORD_MARGIN_TWIPS[s.margins]}" w:right="${WORD_MARGIN_TWIPS[s.margins]}" w:bottom="${WORD_MARGIN_TWIPS[s.margins]}" w:left="${WORD_MARGIN_TWIPS[s.margins]}" w:header="${WORD_EDGE_TWIPS}" w:footer="${WORD_EDGE_TWIPS}" w:gutter="0"/></w:sectPr>`;
-const document = (body: string, last: string): string => `${HEAD}<w:document ${W}><w:body>${body}${last}</w:body></w:document>`;
-const WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
-const TYPES = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${WORD}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${WORD}.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${WORD}.numbering+xml"/></Types>`;
-const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
-const rels = (list: Array<[string, string]>): string => `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list.map(([type, target], i) => `<Relationship Id="rId${i + 1}" Type="${REL}/${type}" Target="${target}"/>`).join('')}</Relationships>`;
+export const documentXml = (body: string, last: string): string => `${HEAD}<w:document ${W}><w:body>${body}${last}</w:body></w:document>`;
+export const WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
+export const TYPES = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${WORD}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${WORD}.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${WORD}.numbering+xml"/></Types>`;
+export const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+export const rels = (list: Array<[string, string]>): string => `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list.map(([type, target], i) => `<Relationship Id="rId${i + 1}" Type="${REL}/${type}" Target="${target}"/>`).join('')}</Relationships>`;
 
 export const DOCX_MIME = `${WORD}.document`;
 
@@ -280,7 +283,7 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     ['[Content_Types].xml', TYPES.replace('</Types>', `${feet.map((_, i) => `<Override PartName="/word/footer${i + 1}.xml" ContentType="${WORD}.footer+xml"/>`).join('')}${heads.map((_, i) => `<Override PartName="/word/header${i + 1}.xml" ContentType="${WORD}.header+xml"/>`).join('')}${notes.map((n) => `<Override PartName="/word/${n.file}.xml" ContentType="${WORD}.${n.file}+xml"/>`).join('')}${said.length ? `<Override PartName="/word/comments.xml" ContentType="${WORD}.comments+xml"/>` : ''}${index ? `<Override PartName="/word/settings.xml" ContentType="${WORD}.settings+xml"/>` : ''}</Types>`)],
     ['_rels/.rels', rels([['officeDocument', 'word/document.xml']])],
     ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ...feet.map((_, i): [string, string] => ['footer', `footer${i + 1}.xml`]), ...heads.map((_, i): [string, string] => ['header', `header${i + 1}.xml`]), ...notes.map((n): [string, string] => [n.file, `${n.file}.xml`]), ...(said.length ? [['comments', 'comments.xml'] as [string, string]] : []), ...(index ? [['settings', 'settings.xml'] as [string, string]] : [])])],
-    ['word/document.xml', document(body, sect(doc.pages.length - 1, true))],
+    ['word/document.xml', documentXml(body, sect(doc.pages.length - 1, true))],
     ['word/styles.xml', styles().replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind)).join('')}${said.length ? COMMENT_STYLES : ''}${index ? INDEX_STYLES : ''}</w:styles>`)],
     ['word/numbering.xml', numbering(doc.blocks.some((b) => (b.bullet ?? 0) > 3), [...lists.values()])],
     ...feet.map((x, i): [string, string] => [`word/footer${i + 1}.xml`, x]),

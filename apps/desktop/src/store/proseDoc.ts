@@ -94,6 +94,16 @@ export interface Block {
   fieldEnd?: boolean;
   /** her Index's marks with no place (its See lines): in this paragraph, after its words or before the field it opens */
   loose?: 'after' | 'before';
+  /** AS A SUBMISSION (store/submission.ts): where it stands on its page (the title in the middle, a chapter a third down, one blank line above), and a block set single */
+  place?: 'title' | 'chapter' | 'gap';
+  single?: true;
+  /** the widest its lines may run, in points (the PDF), and Word's own spacing and right tab, as the manuscript's writer set them */
+  room?: number;
+  spacing?: string;
+  tabStop?: number;
+  /** the PDF's own room above it and line pitch, in points, where they are not the page's */
+  drop?: number;
+  step?: number;
 }
 export interface LaidFigure { above: Seg[][]; head: Seg[][]; rows: Seg[][][]; below: Seg[][]; right: boolean[]; /** its image: a picture, or a chart as drawn */ art?: LaidArt; /** a person with their portrait: the lines that stand beside the picture (`art`; none: its place, empty) */ beside?: Seg[][]; /** her Map turned: it stands alone on its page, this big in inches */ sheet?: { w: number; h: number } }
 export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: number; alt: string; /** her Family Tree stands in the middle of her words' width, as on her Page */ center?: true }
