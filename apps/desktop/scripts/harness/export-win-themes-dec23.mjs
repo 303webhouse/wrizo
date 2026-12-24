@@ -205,11 +205,12 @@ await withHarness(async (app) => {
     await sleep(600);
     fine[name] = await ev(`(() => { const i = document.querySelector('[data-export-name]'), end = i?.parentElement.querySelector('i'), sheet = document.querySelector('.wz-export-sheet, .wz-export-word'); if (!i || !end || !sheet) return null;
       const g = document.createElement('canvas').getContext('2d'), s = getComputedStyle(i); g.font = [s.fontStyle, s.fontWeight, s.fontSize, s.fontFamily].join(' ');
-      const wide = g.measureText(i.value || i.placeholder).width + parseFloat(s.letterSpacing || 0) * (i.value || i.placeholder).length;
+      const wide = g.measureText(i.value || i.placeholder).width + (parseFloat(s.letterSpacing) || 0) * (i.value || i.placeholder).length;
       return { spare: Math.round(i.getBoundingClientRect().width - wide), gap: Math.round(end.getBoundingClientRect().left - i.getBoundingClientRect().right), case: getComputedStyle(end).textTransform, edge: getComputedStyle(sheet).outlineStyle }; })()`);
     await escape();
   }
-  ok('TH9 the ending stands against the name, written as the file has it, and a dark page shows its edge', Object.values(fine).every((f) => f && f.spare <= 8 && f.gap <= 12 && f.case === 'none') && fine.flux.edge === 'solid' && fine.nomad.edge === 'solid', fine);
+  console.log('TH9 measured ' + J(fine));
+  ok('TH9 the ending stands against the name, written as the file has it, and a dark page shows its edge', Object.values(fine).every((f) => f && Number.isFinite(f.spare) && Number.isFinite(f.gap) && f.spare <= 8 && f.gap <= 12 && f.case === 'none') && fine.flux.edge === 'solid' && fine.nomad.edge === 'solid', fine);
 
   ok('TH0 every page opened and every control was reached', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 10), shut });
 }, { label: 'export-win-themes' });
