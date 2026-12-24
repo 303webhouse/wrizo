@@ -29,6 +29,9 @@ import { STUDIO_GATE } from '../../store/studioGate';
 import { DiceDoor } from '../../studio/dice/DiceDoor';
 import { worldDiceHost } from './worldDice';
 import { useWorldTrip, worldTrip } from './worldTrip';
+import { landRecord } from '../../store/boardLand';
+import { lookInForce } from '../../studio/map/looks/names';
+import { useArriving } from '../../studio/world/arriving';
 
 // THE WORLD ROOM (PRESETS-B; Fable, Dec 23; world-room-build-brief-dec23.md tip 1; the Wrizors' picture 01). One table with three things on it: People, the Map and the Timeline, each one of her Project's own
 // Boards, live, never a copy. People and the Timeline are lists of her Cards at reading size; only the Map is a Board's canvas. It lays itself out by the width it is GIVEN, never the window's (section 3a):
@@ -156,6 +159,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
     read();
     return () => watch.disconnect();
   }, [table]);
+  const theme = useTheme();
   const tier = width >= WIDE ? 'wide' : width >= MID ? 'mid' : 'narrow';
   // sizes go by the width the room is given: 0 at a 1366 screen's, 1 at a 2560's, even between (the stylesheet's --wt)
   const given = Math.min(1, Math.max(0, (width - 1366) / 1194));
@@ -178,6 +182,9 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   }, [menu]);
   const standing = (slot: Side): WorldBoard | undefined => byId(picked[slot]) ?? byId(room[slot].board);
   const peopleBoard = standing('people'), mapBoard = standing('map'), timelineBoard = standing('timeline');
+  // she has just come in: the theme's own arrival, once (studio/world/arriving.ts). It waits for the land's picture, or for the lines where the look is lines
+  const land = mapBoard ? landRecord(liveBoxes(getJournalEntry(mapBoard.id)?.boxes).find((b) => b.kind === 'board-meta')?.land) : null;
+  useArriving(table, { off: inSplit, picture: !land?.held ? null : lookInForce(land.look, theme) === 'machina' ? '[data-map-land][data-painted]' : '[data-map-look]' });
   // the Page she came from: the split mark puts a panel's Board beside it, and her there
   const trip = worldTrip();
   const came = !inSplit && trip?.drawerId === drawerId && !trip.noSplit ? getJournalEntry(trip.pageId) : null;
