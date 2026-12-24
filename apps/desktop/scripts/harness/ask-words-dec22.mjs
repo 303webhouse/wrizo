@@ -101,7 +101,9 @@ const real = checks(gate0, dialog0, lex, newWords, files0);
 
 const MUTANTS = [
   ['a permanent ask is called a trash one', async () => checks(await loadGate((t) => t.replace("opts?.always ? (opts.noDontAsk ? 'remove' : 'delete') : 'trash'", "'trash'")), dialog0, lex, newWords, files0), /^A1/],
-  ['the dialog always says Delete', async () => checks(gate0, (dialog0 ?? '').replace(/\{pending\.word === 'delete' \? t\('deleteDialogConfirm'\)[^}]*\}/, "{t('deleteDialogConfirm')}"), lex, newWords, files0), /^A2/],
+  // SUPERSEDED (TRUST, Dec 23: the button reads Replace first; the mutant still takes the whole choice away). The original, verbatim:
+  //>['the dialog always says Delete', async () => checks(gate0, (dialog0 ?? '').replace(/\{pending\.word === 'delete' \? t\('deleteDialogConfirm'\)[^}]*\}/, "{t('deleteDialogConfirm')}"), lex, newWords, files0), /^A2/],
+  ['the dialog always says Delete', async () => checks(gate0, (dialog0 ?? '').replace(/\{pending\.word === 'replace'[^}]*\}/, "{t('deleteDialogConfirm')}"), lex, newWords, files0), /^A2/],
   ['a removal is called a permanent delete', async () => checks(await loadGate((t) => t.replace("opts.noDontAsk ? 'remove' : 'delete'", "'delete'")), dialog0, lex, newWords, files0), /^A1/],
   ['the dialog never says Remove', async () => checks(gate0, (dialog0 ?? '').replace("pending.word === 'remove' ? t('deleteDialogConfirmRemove') : ", ''), lex, newWords, files0), /^A2/],
   ['an ask is added that the census does not list', async () => checks(gate0, dialog0, lex, newWords, files0.map(([f, t]) => (f === 'reorg/panels/UnfiledPanel.tsx' ? [f, t + "\nrequestDelete(() => {});\n"] : [f, t]))), /^A3/],
