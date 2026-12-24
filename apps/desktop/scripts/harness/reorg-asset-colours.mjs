@@ -196,7 +196,9 @@ await withHarness(async (app) => {
   // ok('C1 "Colour" on x1 lists A Outline, B Pale, C Blue, D Yellow, E Mid, F Solid, No colour, in order; expanded, focus inside; Escape closes and gives the focus back',
   //   menu.expanded === 'true' && !!menu.items && menu.items.length === 7 && want.every((w, i) => menu.items[i].slot === w.slot && menu.items[i].letter === w.letter && menu.items[i].word.includes(w.name))
   //     && menu.items[6].slot === '' && /no colou?r/i.test(menu.items[6].word) && menu.focusIn && !esc.menu && esc.focusBack, { menu, esc });
-  const want = [{ slot: '', name: 'No colour' }, ...[...'abcdef'].map((s, i) => ({ slot: s, name: NAMES[i] }))];
+  // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+  //> const want = [{ slot: '', name: 'No colour' }, ...[...'abcdef'].map((s, i) => ({ slot: s, name: NAMES[i] }))];
+  const want = [{ slot: '', name: 'No color' }, ...[...'abcdef'].map((s, i) => ({ slot: s, name: NAMES[i] }))];
   ok('C1 [swatch successor] "Colour" on x1 opens one line of seven swatches with no word on any: No colour, Outline, Pale, Blue, Yellow, Mid, Solid, in order, each named for a screen reader and the pop-up; expanded, focus inside; Escape closes and gives the focus back',
     menu.expanded === 'true' && !!menu.items && menu.items.length === 7 && want.every((w, i) => menu.items[i].slot === w.slot && menu.items[i].words === '' && menu.items[i].name.toLowerCase() === w.name.toLowerCase() && menu.items[i].tip === menu.items[i].name)
       && new Set(menu.items.map((x) => x.top)).size === 1 && menu.items.every((x) => x.w >= 14 && x.w <= 22) && menu.focusIn && !esc.menu && esc.focusBack, { menu, esc });

@@ -32,7 +32,7 @@ Suggested lexicon shape (INK's call): `deck<Deck><Step>Question`, with the "?" t
 | 4 | Rising Complications | What keeps getting harder, and why can't they walk away? | Rising complications are the pressures that grow in the middle so the protagonist can't simply quit. | The past shows him the boy left alone at school and the woman who released him from their engagement. |
 | 5 | Midpoint Reversal | What do they learn here that changes what they're after? | The midpoint reversal flips what the protagonist believed, so the second half pursues a different goal. | The present spirit shows him the Cratchits' thin table and throws his own "surplus population" back at him. |
 | 6 | Darkest Point | What does defeat look like for them, exactly? | The darkest point is the lowest moment, where losing becomes real and specific. | The last spirit shows a neglected grave with his own name cut into it. |
-| 7 | Climax | What is actually being decided in the final confrontation? | The climax is the last confrontation, where the story's real question is settled. | Scrooge grips the spirit's robe and swears he will honour Christmas and live in the past, present and future. |
+| 7 | Climax | What is actually being decided in the final confrontation? | The climax is the last confrontation, where the story's real question is settled. | Scrooge grips the spirit's robe and swears he will honor Christmas and live in the past, present and future. |
 | 8 | Resolution | What settles, and what is different now? | The resolution shows the world after the climax and what the change costs or gives. | He wakes on Christmas morning, sends the prize turkey to the Cratchits and raises Bob's salary. |
 | 9 | Final Image | How does the last image answer the first one? | The final image mirrors the hook so the reader can measure the change. | The man who refused to warm his office becomes a second father to Tiny Tim. |
 
@@ -51,7 +51,7 @@ Suggested lexicon shape (INK's call): `deck<Deck><Step>Question`, with the "?" t
 | 9 | Midpoint | What false victory or false defeat raises the stakes and starts the clock? | The midpoint is a win or loss that turns out to be the opposite, and the stakes go up. | They reach the Emerald City, and the Wizard tells them they'll get nothing until the Wicked Witch of the West is dead. |
 | 10 | Bad Guys Close In | What tightens from outside, and what tightens from inside? | Bad guys close in is the stretch where outer pressure and inner doubt grow together. | The Witch sends wolves, crows, bees and Winkies, then the Winged Monkeys. |
 | 11 | All Is Lost | What dies here, literally or in spirit? | All is lost is the lowest point, often marked by a death or something like one. | The Monkeys scatter the Scarecrow's straw, dent the Tin Woodman and carry Dorothy off to be the Witch's slave. |
-| 12 | Dark Night of the Soul | What does your protagonist realise, alone, before finding the way through? | The dark night of the soul is the hopeless pause before the protagonist finds what they didn't know they had. | Dorothy, a captive, weeps for home and doesn't know the shoes she has worn all along could carry her there. |
+| 12 | Dark Night of the Soul | What does your protagonist realize, alone, before finding the way through? | The dark night of the soul is the hopeless pause before the protagonist finds what they didn't know they had. | Dorothy, a captive, weeps for home and doesn't know the shoes she has worn all along could carry her there. |
 | 13 | Break into Three | What idea arrives from the two stories combining? | Break into three is the solution that comes when the plot and the relationship thread meet. | In a flash of anger over a stolen shoe, Dorothy throws a bucket of water and the Witch melts. |
 | 14 | Finale | How does your protagonist prove they've changed by winning their own way? | The finale is the final test, passed in a way the old self couldn't have managed. | The Wizard is unmasked as a humbug, his balloon leaves without her, and she walks on to Glinda. |
 | 15 | Final Image | What does the after-picture show that the opening couldn't? | The final image answers the opening image with visible proof of the change. | Dorothy clicks the silver heels together and is rolling in the Kansas grass, running to Aunt Em. |
@@ -61,7 +61,7 @@ Suggested lexicon shape (INK's call): `deck<Deck><Step>Question`, with the "?" t
 | # | Title (unchanged) | Question | "?" in one sentence | Example (*Pride and Prejudice*) |
 |---|---|---|---|---|
 | 1 | Want vs. Need | What do they think they want, and what do they actually need? | Want vs. need is the gap between the goal a character chases and the change they require. | Elizabeth wants to be right about people; she needs to doubt her first readings of them. |
-| 2 | The Wound | What old injury still runs their decisions? | The wound is the past hurt that explains present behaviour without excusing it. | Darcy was raised to be proud of his name and taught to distrust anyone who wants it. |
+| 2 | The Wound | What old injury still runs their decisions? | The wound is the past hurt that explains present behavior without excusing it. | Darcy was raised to be proud of his name and taught to distrust anyone who wants it. |
 | 3 | The Contradiction | What about them doesn't add up, on purpose? | The contradiction is the trait that cuts against the rest and makes a character feel alive. | Darcy, who disdains the Bennets, pays Wickham's debts in secret to save their youngest daughter. |
 | 4 | Voice Notes | How do they talk that no one else in the story does? | Voice notes catch the rhythm, vocabulary and habits that make a character's speech their own. | Mr Bennet answers everything with a dry joke; Mr Collins never says a thing in fewer than forty words. |
 | R | Relationship | What do these two want from each other, and what is unresolved between them? | The relationship card holds the pull and the open question between two characters. | Elizabeth and Darcy each want the other to see them clearly; neither will say so first. |
@@ -105,7 +105,7 @@ Suggested lexicon shape (INK's call): `deck<Deck><Step>Question`, with the "?" t
 | 3 | Methods | How does the work get done, step by step? | Methods is the plan in order: who does what, where, and when. | Recruit twelve tutors in September, train them in October, match them by November. |
 | 4 | Evaluation Plan | How will you know it worked, and how will you show it? | The evaluation plan says what will be measured and how it will be reported. | The same district test in May, compared with the fall score, reported to the funder in June. |
 | 5 | Budget Justification | What does each line pay for, in the work itself? | Budget justification ties every cost to a specific piece of the plan. | Tutor stipends for twelve people for thirty weeks; books for sixty children; one coordinator's hours. |
-| 6 | Funder Alignment | Where does their mission, in their own words, meet this work? *(foundation)* · Where do the programme's stated priorities meet this work? *(government)* · Where do their stated giving priorities meet this work? *(corporate)* | Funder alignment shows the funder their own goals inside your plan. | Their annual report names early literacy first; this programme is early literacy, in their county. |
+| 6 | Funder Alignment | Where does their mission, in their own words, meet this work? *(foundation)* · Where do the program's stated priorities meet this work? *(government)* · Where do their stated giving priorities meet this work? *(corporate)* | Funder alignment shows the funder their own goals inside your plan. | Their annual report names early literacy first; this program is early literacy, in their county. |
 
 ### 1.7 Feature Story (The Newsroom) · deal question unchanged: "What kind of feature?" Profile / Trend / Investigative-lite (Nut Graf varies by answer)
 
@@ -115,9 +115,9 @@ Suggested lexicon shape (INK's call): `deck<Deck><Step>Question`, with the "?" t
 | 2 | Lede Candidate A | Which moment could you drop the reader into first? | A scene-first lede opens inside a moment the reader can see. | The keeper climbing ninety-one steps in the dark with a thermos. |
 | 3 | Lede Candidate B | Which line of someone's speech could open the story? | A voice-first lede lets a quotation or a spoken line lead. | Her first words to a visitor about what the fog does to sound. |
 | 4 | Lede Candidate C | Which single fact earns the whole story? | A fact-first lede opens with the one detail that makes the story matter. | The lamp has not gone dark for a night in ninety years. |
-| 5 | Source & Quote (1) | Who said what, and why are they the right person to say it? | A source card holds a voice and the reason the reader should trust it. | The harbourmaster on what ships still steer by the light. |
+| 5 | Source & Quote (1) | Who said what, and why are they the right person to say it? | A source card holds a voice and the reason the reader should trust it. | The harbormaster on what ships still steer by the light. |
 | 6 | Source & Quote (2) | Which second voice complicates the first? | A second source keeps the story honest by disagreeing or adding. | A coastguard officer who says the satellites make the lamp a sentiment. |
-| 7 | Scene Card (1) | Which moment can you show rather than summarise? | A scene card is a moment with a place, people and something happening. | The keeper polishing the lens while the fog signal counts the minutes. |
+| 7 | Scene Card (1) | Which moment can you show rather than summarize? | A scene card is a moment with a place, people and something happening. | The keeper polishing the lens while the fog signal counts the minutes. |
 | 8 | Scene Card (2) | Which later moment shows what has changed since the first? | A second scene lets the story move through time. | The empty cottage on the hill, boxes half packed. |
 | 9 | Kicker Candidate A | Which closing line echoes the lede? | A kicker that echoes the lede closes the loop the opening drew. | The ninety-one steps, climbed by no one. |
 | 10 | Kicker Candidate B | Which closing line opens out to the wider point? | A kicker that opens out leaves the reader with the larger question. | What else we keep lit because someone always has. |
@@ -147,7 +147,7 @@ Suggested lexicon shape (INK's call): `deck<Deck><Step>Question`, with the "?" t
 
 | # | Title (hidden JSON's name) | Question | "?" in one sentence | Example (*Pride and Prejudice*) |
 |---|---|---|---|---|
-| 1 | You | Who is your protagonist in their comfort zone, and what is ordinary about it? | "You" establishes the character at rest, before wanting anything badly. | Elizabeth Bennet at Longbourn, laughing with Jane at the neighbours. |
+| 1 | You | Who is your protagonist in their comfort zone, and what is ordinary about it? | "You" establishes the character at rest, before wanting anything badly. | Elizabeth Bennet at Longbourn, laughing with Jane at the neighbors. |
 | 2 | Need | What do they want, and what would happen if they never got it? | "Need" is the desire that pulls the character out of the comfort zone. | She wants a marriage she can respect, in a house where marriage is the only career. |
 | 3 | Go | What unfamiliar situation do they step into? | "Go" is the crossing into a world that works differently. | The Netherfield ball, and Mr Darcy's circle, where she is judged and judges back. |
 | 4 | Search | What do they struggle with and learn while adapting? | "Search" is the adapting, where the character is tested and picks up what they'll need. | Wickham's stories, Mr Collins's proposal, Charlotte's practical marriage. |
@@ -206,7 +206,7 @@ Suggested lexicon shape (INK's call): `deck<Deck><Step>Question`, with the "?" t
 | | Title | Question | "?" in one sentence | Example *(invented)* |
 |---|---|---|---|---|
 | each | the page's title (or its first words) | What does this part do for the whole? | A reverse outline looks at what you already wrote and names what each part is doing. | Five scenes written out of order; the card for the kettle scene says "she decides to stay." |
-| gaps | *(the Gaps readout, local)* | What connects this part to the next? | The gaps readout lists the parts with nothing yet, and the Tutor can ask what joins two neighbours. | Between scene three and scene four, nothing says how she got to the harbour. |
+| gaps | *(the Gaps readout, local)* | What connects this part to the next? | The gaps readout lists the parts with nothing yet, and the Tutor can ask what joins two neighbors. | Between scene three and scene four, nothing says how she got to the harbor. |
 
 ---
 

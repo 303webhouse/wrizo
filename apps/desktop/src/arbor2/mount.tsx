@@ -147,7 +147,7 @@ const MOOD: { key: string; label: string; why?: string }[] = [
   { key: 'flutter', label: 'Leaf flutter' },
   { key: 'variation', label: 'Rhizome variation' },
   { key: 'pull', label: 'Drawer pull motion' },
-  { key: 'tabs', label: 'Coloured tabs' },
+  { key: 'tabs', label: 'Colored tabs' },
   { key: 'dim', label: 'Dim room with drawer open' },   // §6.2 (Fable, Oct 29): the further step while a drawer is open; the rest dim stays
 ];
 

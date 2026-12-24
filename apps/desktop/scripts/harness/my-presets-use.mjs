@@ -136,7 +136,9 @@ await withHarness(async (app) => {
   ok('D1: "My Presets" stands under More with its count; it opens the box of mockup A1 - New Page, Search presets, the doors with My Presets chosen, her two cards newest first (the first chosen), the sentence and Make Page; the × names itself',
     !!door && door.word === 'My Presets' && door.count === '2' && door.under && !!box && box.title === 'New Page' && box.search === 'Search presets' && J(box.doors) === J(['Blank Page', 'Story', 'Script', 'Paper', 'Work', 'Guide']) && box.here === 'My Presets2'
     && box.cards.length === 2 && J(box.cards[0].slice(0, 3)) === J([MYSTERY, 'Page · 4 rows', 'Questions']) && /^Made [A-Z][a-z]{2} \d{1,2}$/.test(box.cards[0][3]) && box.cards[0][4] === 'true' && J(box.cards[1].slice(0, 3)) === J([COLUMN, 'Page · 1 Section', null]) && box.cards[1][4] === 'false'
-    && box.sum === `${MYSTERY}: 4 rows with your questions, 2 Section colours, US Letter. None of your writing.` && box.use === 'Make Page' && box.x === 'Cancel', J({ door, box }));
+    // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+    //> && box.sum === `${MYSTERY}: 4 rows with your questions, 2 Section colours, US Letter. None of your writing.` && box.use === 'Make Page' && box.x === 'Cancel', J({ door, box }));
+    && box.sum === `${MYSTERY}: 4 rows with your questions, 2 Section colors, US Letter. None of your writing.` && box.use === 'Make Page' && box.x === 'Cancel', J({ door, box }));
   ok('D2: a card draws the shape (a bar for each row or Section) and not one word of them', !!box && J(box.maps) === J([['', 4], ['', 1]]), J(box && box.maps));
 
   await app.evalJs("document.querySelector('[data-mine-search]')?.focus()");
