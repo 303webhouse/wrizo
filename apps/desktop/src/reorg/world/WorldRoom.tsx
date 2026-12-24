@@ -367,7 +367,7 @@ function Table({ drawerId }: { drawerId: string }) {
           ? [<div key="s" className="wz-world-cell">{panel(side, ['people', 'timeline'], (s) => setSide(s as 'people' | 'timeline'))}</div>, panel('map', ['map'], () => {})]
           : [<div key="o" className="wz-world-cell">{panel(one, ['people', 'map', 'timeline'], setOne)}</div>])}
       {open && openBox && seat && (
-        <BoardCardPopup key={open.card} scoped beside={seat}
+        <BoardCardPopup key={open.card} beside={seat}
           initialText={openBox.text ?? ''}
           talk={openBox.talk}
           tagCard={!open.draft && open.board && !openBox.sourceEntryId ? { boardId: open.board, boxId: openBox.id } : undefined}

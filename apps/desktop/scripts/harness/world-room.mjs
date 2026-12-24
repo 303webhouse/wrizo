@@ -127,7 +127,8 @@ await withHarness(async (app) => {
   await click('[data-world-door]');
   await waitSoft("!!document.querySelector('[data-world-card=\"maren\"]')", 'her people');
   await click('[data-world-card="maren"]');
-  await q("(() => { const e = document.querySelector('[role=\"dialog\"] .board-popup-text, [role=\"dialog\"] [contenteditable=\"true\"]'); e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return null; })()");
+  const typed = await q("(() => { const e = document.querySelector('[role=\"dialog\"] .board-popup-editor'); if (!e) return { at: location.hash, room: !!document.querySelector('[data-world]'), maren: !!document.querySelector('[data-world-card=\"maren\"]'), dialog: !!document.querySelector('[role=\"dialog\"]') }; e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return null; })()");
+  if (typed) console.log('R5 found no words to type in:', J(typed));
   await app.type(' Never late.'); await sleep(1200);
   await q("document.querySelector('[role=\"dialog\"] .board-popup-done')?.click(); null"); await sleep(900);
   const onBoard = await q("window.wrizoStoredBoxes('board-cast').find((b) => b.id === 'maren').text");
