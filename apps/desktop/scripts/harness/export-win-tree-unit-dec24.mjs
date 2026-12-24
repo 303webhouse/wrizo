@@ -64,7 +64,7 @@ try {
   const attrsOf = (attrs) => Object.fromEntries(Array.from(attrs.matchAll(/([\w-]+)="([^"]*)"/g), (x) => [x[1], x[2]]));
   const elements = (markup) => [
     ...Array.from(markup.matchAll(/<(path|rect)\b([^>]*)/g), ([, tag, attrs]) => { const a = attrsOf(attrs); return tag === 'path' ? `path ${a.d}` : `rect ${a.x} ${a.y} ${a.width} ${a.height} ${a.rx}`; }),
-    ...Array.from(markup.matchAll(/<tspan\b([^>]*)>([^<]*)<\/tspan>/g), ([, attrs, words]) => { const a = attrsOf(attrs); return `tspan ${a.x} ${a.y} ${words}`; }),
+    ...Array.from(markup.matchAll(/<tspan\b([^>]*)>([^<]*)<\/tspan>/g), ([, attrs, words]) => { const a = attrsOf(attrs); return `tspan ${a.x} ${a.y} ${a.textLength ?? ''} ${words}`; }),
     ...Array.from(markup.matchAll(/<text\b([^>]*)>/g), ([, attrs]) => { const a = attrsOf(attrs); return `text ${a['font-size']} ${a['text-anchor']} ${a['dominant-baseline']}`; }),
     ...Array.from(markup.matchAll(/\b(viewBox|transform)="([^"]*)"/g), ([, name, value]) => `${name} ${value}`),
   ].sort();

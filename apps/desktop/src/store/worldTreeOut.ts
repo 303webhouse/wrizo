@@ -1,6 +1,6 @@
 import type { JournalEntry } from '../types';
 import type { PageSetup } from './proseDoc';
-import { treeCast, type TreeCast } from './familyTree';
+import { drawnIn, nameLines, treeCast, type TreeCast } from './familyTree';
 import type { FigureWords, OutFigure } from './figureOut';
 import { WORD_MARGIN_TWIPS } from './pageGeometry';
 import { pageSetupOf } from './proseDoc';
@@ -14,12 +14,6 @@ export const isTreeSection = (e: JournalEntry): boolean => buildsOf(e)?.kind ===
 
 const PAD = 2;                 // TreeBody's own
 const HEAD_ROOM_IN = 0.9;      // its Section's name stands over it on the page
-// TreeBody's own: a name too long for its box breaks into two lines at the space nearest its middle
-const linesOf = (name: string, width: number): string[] => {
-  if (name.length * 8 <= width - 12 || !name.includes(' ')) return [name];
-  const at = [...name.matchAll(/ /g)].map((m) => m.index!).sort((a, b) => Math.abs(a - name.length / 2) - Math.abs(b - name.length / 2))[0]!;
-  return [name.slice(0, at), name.slice(at + 1)];
-};
 const xml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 /** Its own size as it stands (turned, its width and height change places), in the drawing's units (a unit is a screen's pixel on the Page). */
 export const treeSize = (t: Pick<TreeCast, 'width' | 'height' | 'turned'>): { w: number; h: number } => {
@@ -38,7 +32,7 @@ export function treeSvg(tree: TreeCast, width: number, ink: string, attrs = ''):
   const { w, h } = treeSize(tree);
   const paths = tree.paths.map((p) => `<path d="${p.d}" fill="none" stroke="${ink}" stroke-width="1.2"/>`).join('');
   const seats = tree.seats.map((s) => `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" rx="3" fill="none" stroke="${ink}" stroke-width="1"/>`
-    + `<text text-anchor="middle" dominant-baseline="central" fill="${ink}" font-size="15">${linesOf(s.name, s.w).map((line, i, all) => `<tspan x="${s.x + s.w / 2}" y="${s.y + s.h / 2 + (i - (all.length - 1) / 2) * 17}">${xml(line)}</tspan>`).join('')}</text>`).join('');
+    + `<text text-anchor="middle" dominant-baseline="central" fill="${ink}" font-size="15">${nameLines(s.name, s.w).map((line, i, all) => `<tspan x="${s.x + s.w / 2}" y="${s.y + s.h / 2 + (i - (all.length - 1) / 2) * 17}"${drawnIn(line, s.w) ? ` textLength="${drawnIn(line, s.w)}" lengthAdjust="spacingAndGlyphs"` : ''}>${xml(line)}</tspan>`).join('')}</text>`).join('');
   // turned, the whole goes round a quarter and reads from the bottom up, as on her Page
   const place = tree.turned ? `translate(${PAD} ${tree.width + PAD}) rotate(-90)` : `translate(${PAD} ${PAD})`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${Math.round(width)}" height="${Math.round((width * h) / w)}" font-family="Georgia, 'Times New Roman', serif"${attrs}><g transform="${place}">${paths}${seats}</g></svg>`;

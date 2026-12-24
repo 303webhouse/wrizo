@@ -98,7 +98,7 @@ await withHarness(async (app) => {
   };
   const line = (k) => ev(`(() => { const l = document.querySelector('[data-export-window] [data-bx-line="${k}"]'); return l ? l.textContent.replace(/\\s+/g, ' ').trim() : null; })()`);
   const tick = (id) => press(`[data-export-window] [data-export-part="${id}"] input`, 700);
-  const drawingIn = (sel) => ev(`(() => { const f = document.querySelector(${J(sel)}); if (!f) return null; const s = f.querySelector('svg'); return { names: s ? [...s.querySelectorAll('text')].map((t) => t.textContent) : [], shown: s ? Math.round(s.getBoundingClientRect().width) : 0, ground: s ? getComputedStyle(s).backgroundColor : null, heading: [...f.parentElement.querySelectorAll('h1,h2,h3')].map((h) => h.textContent.trim()) }; })()`);
+  const drawingIn = (sel) => ev(`(() => { const f = document.querySelector(${J(sel)}); if (!f) return null; const s = f.querySelector('svg') || f.querySelector('img'); /* once a file has been made the preview holds the file's picture, described by the same names (Fable, the L116 join) */ return { names: !s ? [] : s.tagName === 'IMG' ? s.alt.split(', ') : [...s.querySelectorAll('text')].map((t) => t.textContent), shown: s ? Math.round(s.getBoundingClientRect().width) : 0, ground: s ? getComputedStyle(s).backgroundColor : null, heading: [...f.parentElement.querySelectorAll('h1,h2,h3')].map((h) => h.textContent.trim()) }; })()`);
 
   await app.emulateDpr(1, 2560, 1250);
   await ev("location.hash = '#/'; null"); await sleep(400);
