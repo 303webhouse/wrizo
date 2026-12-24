@@ -28,7 +28,6 @@ function write(section: string, open: boolean, was: string | null, make: (text: 
       got = { before: text, after: next };
       return { text: next, caret: Math.min(caret, next.length) };
     });
-    if (got) saveHerWords();
   } else {
     const entry = getJournalEntry(section), text = entry?.text ?? '';
     const next = entry && (was === null || text === was) ? make(text) : null;
@@ -40,15 +39,20 @@ function write(section: string, open: boolean, was: string | null, make: (text: 
   return got;
 }
 
+/** Say it: at once where another Section's words were saved straight. The open Page hands its words on as it is drawn, so there they are saved the moment after, and only then is anybody told (Publish reads what is saved). */
+function told(open: boolean, next: FillDone | null): void {
+  const say = () => { done = next; tell(); };
+  if (!open) { say(); return; }
+  window.setTimeout(() => { saveHerWords(); say(); }, 0);
+}
+
 export function fillThisSpace(offer: FillOffer, open: boolean): void {
   const got = write(offer.section, open, null, (text) => movePast(text, offer.start, offer.n));
-  if (!got) return;
-  done = { section: offer.section, ...got, label: offer.label };
-  tell();
+  if (got) told(open, { section: offer.section, ...got, label: offer.label });
 }
 export function undoFill(open: boolean): void {
-  if (!done) return;
-  write(done.section, open, done.after, () => done!.before);
-  done = null;
-  tell();
+  const was = done;
+  if (!was) return;
+  write(was.section, open, was.after, () => was.before);
+  told(open, null);
 }

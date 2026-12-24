@@ -8,6 +8,7 @@
 //   L6  room for less than three lines: no line, no press
 //   L7  a table longer than a page says its column names again at the head of the next page in Publish, drawn: no words of hers more
 //   L8  each of Arbor, Flux and Nomad shows the line and the press in Revise
+//   L9  a Page with no number, header or footer has no seam in Revise, so no line and no press there; Publish has both (Fable, Dec 24)
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-fill-<theme>-<width>-<screen>.jpg.
 // Run:  node apps/desktop/scripts/harness/fill-space-live-dec24.mjs   (on the runner; a box turn on this machine)
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -20,10 +21,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 900)}]` : ''}`); };
-const WANT = 8;
+const WANT = 9;
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'mobile-b-frames');
 mkdirSync(FRAMES, { recursive: true });
 
+// a page number at the foot: the pages of Revise have their seams, and the line stands in one (a Page with no number, header or footer shows no seam: L9)
+const NUMBERED = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: false, text: '' }, footers: { on: false, text: '' } };
 const para = (i) => `Line ${i} of the tide.`;
 const paras = (from, n) => Array.from({ length: n }, (_, i) => para(from + i));
 const table = (rows) => ['```figure:table Boats in the harbour', '| Name | Year |', '| --- | --- |', ...Array.from({ length: rows }, (_, i) => `| Boat ${i + 1} | ${1900 + i} |`), '```'].join('\n');
@@ -41,7 +44,7 @@ await withHarness(async (app) => {
   const frame = async (name) => writeFileSync(path.join(FRAMES, `MOBILE-B-fill-${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
   const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); await app.waitFor("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'a fresh app', timeout: 60000 }); };
   let n = 0;
-  const open = async (text, { theme = 'machina', width = 2560, height = 1250, mode = 'revise' } = {}) => {
+  const open = async (text, { theme = 'machina', width = 2560, height = 1250, mode = 'revise', numbers = true } = {}) => {
     const id = `fs-${Date.now().toString(36)}-${++n}`;
     await app.emulateDpr(1, width, height);
     await ev("location.hash = '#/'; null"); await sleep(300);
@@ -49,6 +52,7 @@ await withHarness(async (app) => {
     await fresh();
     await ev(`(() => { const W = window; const d = W.wrizoCreateDrawer('The Salt Road'); const a = W.wrizoCreateProject('Harbour'); W.wrizoSetProjectDrawer(a.id, d.id);
       W.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(text)}, projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:00.000Z' });
+      if (${J(numbers)}) W.wrizoPatchEntry(${J(id)}, { pageSettings: ${J(NUMBERED)} });
       localStorage.setItem('wrizo-mode-page-' + ${J(id)}, ${J(mode)}); W.wrizoFlushNow(); return null; })()`);
     await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/?reorg=1&plans=1#/page/${id}'); null`);
     await fresh();
@@ -131,6 +135,13 @@ await withHarness(async (app) => {
       await frame(`${theme}-1366-revise`);
     }
     return [Object.values(got).every((g) => !!g && g[1].includes('Fill This Space')), got];
+  });
+  await run('L9 with no number, header or footer Revise has no seam, so no line and no press; Publish has both', async () => {
+    await open(roomy(), { width: 1366, height: 768, numbers: false });
+    const revise = await ev(FILL), seams = await ev("document.querySelectorAll('.forward-only-editor .wz-seam').length");
+    await publish();
+    const pub = await ev(PUBFILL);
+    return [revise === null && seams === 0 && !!pub, { revise, seams, pub }];
   });
 
   const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
