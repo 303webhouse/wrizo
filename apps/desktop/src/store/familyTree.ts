@@ -19,6 +19,14 @@ export interface TreeCast { people: TreePerson[]; lines: TreeLine[]; houses: Tre
 // NAMES NEVER PRINT UNDER 8 PT (Fable, Dec 24, 8:32 am): a box fits its names (a long one on two lines), and a drawing too wide for the words' width upright stands Turned, unless she says otherwise.
 // `upright`: the widest drawing that still prints 15-unit names at 8 pt across 6.5 inches.
 export const TREE = { box: 130, boxMin: 90, mate: 30, gap: 24, h: 44, row: 104, upright: 877 };
+/** A name in its box: one too long for it breaks into two lines at the space nearest its middle. The Page (components/TreeBody.tsx) and the files (store/worldTreeOut.ts) both ask here. */
+export function nameLines(name: string, width: number): string[] {
+  if (name.length * 8 <= width - 12 || !name.includes(' ')) return [name];
+  const at = [...name.matchAll(/ /g)].map((m) => m.index).sort((a, b) => Math.abs(a - name.length / 2) - Math.abs(b - name.length / 2))[0];
+  return [name.slice(0, at), name.slice(at + 1)];
+}
+/** How wide a line may be drawn: a line still too long for the box is drawn in to its edges; any other is as wide as it is. */
+export const drawnIn = (line: string, width: number): number | undefined => (line.length * 7.4 > width - 8 ? width - 8 : undefined);
 const lineId = (l: { kind: string; from: string; to: string }): string => `line:${l.kind}:${l.from}:${l.to}`;
 
 type Sec = Pick<JournalEntry, 'id' | 'text' | 'pageSettings'>;
@@ -50,6 +58,10 @@ export function treeCast(e: Sec): TreeCast | null {
   const placed = placeRows(rows, shown.map((l) => ({ kind: l.kind, from: l.from, to: l.to, set: [] })), { box, mate: TREE.mate, gap: TREE.gap });
   const seats: TreeSeat[] = rows.flatMap((row, i) => row.flat().map((s) => ({ card: s.card, name: names.get(s.card)!, x: placed.x.get(s.key) ?? 0, y: i * TREE.row, w: box, h: TREE.h })));
   const at = new Map(seats.map((s) => [s.card, s]));
+  // as the family chart draws it: one elbow for each child, from between its two parents where they stand together (each parent's line is that same elbow, so taking one off leaves the other's own)
+  const setAt = new Map(rows.flatMap((row, r) => row.flatMap((set, g) => set.map((s) => [s.card, `${r}.${g}`] as const))));
+  const parents = new Map<string, string[]>();
+  for (const l of shown) if (l.kind === 'parent' && at.has(l.from)) parents.set(l.to, [...(parents.get(l.to) ?? []), l.from]);
   const paths = shown.flatMap((l) => {
     const a = at.get(l.from), z = at.get(l.to);
     if (!a || !z) return [];
@@ -58,6 +70,11 @@ export function treeCast(e: Sec): TreeCast | null {
       // two lines, as in the family chart and the World Pack
       const y = left.y + left.h / 2, from = left.x + left.w;
       return [{ id: l.id, d: `M ${from} ${y - 3} H ${right.x} M ${from} ${y + 3} H ${right.x}` }];
+    }
+    const both = parents.get(l.to)!, to = z.x + z.w / 2;
+    if (both.length === 2 && setAt.get(both[0]) === setAt.get(both[1])) {
+      const x = both.reduce((sum, id) => sum + at.get(id)!.x + at.get(id)!.w / 2, 0) / 2, from = a.y + a.h / 2;
+      return [{ id: l.id, d: Math.abs(x - to) < TREE.mate / 2 ? `M ${to} ${from} V ${z.y}` : `M ${x} ${from} V ${a.y + a.h + (z.y - a.y - a.h) / 2} H ${to} V ${z.y}` }];
     }
     // a child nearly under its parent hangs straight: a few pixels of jog read as a fault
     if (Math.abs(a.x + a.w / 2 - (z.x + z.w / 2)) < a.w / 2) return [{ id: l.id, d: `M ${z.x + z.w / 2} ${a.y + a.h} V ${z.y}` }];
