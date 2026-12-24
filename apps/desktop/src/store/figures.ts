@@ -44,7 +44,7 @@ const PICTURE = /^!\[((?:[^\]\\]|\\.)*)\]\(file:([A-Za-z0-9_-]{6,64})\)\{w=(\d{1
 const ATTR_LINE = /^\{([a-z]{1,12}=[^\s{}]*(?: [a-z]{1,12}=[^\s{}]*)*)\}$/;
 const enc = (s: string): string => encodeURIComponent(oneLine(s));
 const dec = (s: string): string => { try { return decodeURIComponent(s); } catch { return s; } };
-const attrsOf = (src: string): Attr[] => src.split(' ').filter(Boolean).map((kv) => { const i = kv.indexOf('='); return [kv.slice(0, i), dec(kv.slice(i + 1))] as Attr; });
+const attrsOf = (src: string): Attr[] => (src.match(/[a-z]{1,12}=[^\s{}]*/g) ?? []).map((kv) => { const i = kv.indexOf('='); return [kv.slice(0, i), dec(kv.slice(i + 1))] as Attr; });
 const attrText = (attrs: readonly Attr[]): string => attrs.map(([k, v]) => `${k}=${enc(v)}`).join(' ');
 /** The order the known keys are written in; a key not named here keeps its place after them. */
 const ATTR_ORDER = ['fit', 'alt', 'note', 'cols', 'colour'];
