@@ -192,7 +192,9 @@ await withHarness(async (app) => {
 
   ok('SW1 four ways with their pictures, the whole script chosen, no Copies, keys 1 to 4, the head counting its pages',
     !!cards && cards.way === 'pdf-script' && J(cards.ways) === J([['pdf-page', 'pdf-page', 'PDF · This Page', '.pdf · One Section'], ['pdf-script', 'pdf-script', 'PDF · Whole Script', '.pdf · Every Section'], ['fountain', 'fountain', 'Fountain', '.fountain · Other Script Apps'], ['fdx', 'fdx', 'Final Draft', '.fdx · For Final Draft']])
-    && cards.copies === 0 && /1–4 Choose/.test(cards.keys || '') && pdf.length > 3 && cards.sum === `Screenplay · ${pdf.length - 1} Pages` && cards.doc === 'Tidebreak' && !!cards.size && Math.abs(cards.size[0] - 268) <= 1 && Math.abs(cards.size[1] - 196) <= 1, cards);
+    // PARKED (EXPORT, Dec 23: the first column is 300 wide so a screenplay's longer names stand on one line, SW13), the old line verbatim:
+    // && cards.copies === 0 && /1–4 Choose/.test(cards.keys || '') && pdf.length > 3 && cards.sum === `Screenplay · ${pdf.length - 1} Pages` && cards.doc === 'Tidebreak' && !!cards.size && Math.abs(cards.size[0] - 268) <= 1 && Math.abs(cards.size[1] - 196) <= 1, cards);
+    && cards.copies === 0 && /1–4 Choose/.test(cards.keys || '') && pdf.length > 3 && cards.sum === `Screenplay · ${pdf.length - 1} Pages` && cards.doc === 'Tidebreak' && !!cards.size && Math.abs(cards.size[0] - 300) <= 1 && Math.abs(cards.size[1] - 196) <= 1, cards);
 
   // ---- SW3, the files ----
   const names = { whole: whole.name };
