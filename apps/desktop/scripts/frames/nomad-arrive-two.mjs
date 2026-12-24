@@ -1,0 +1,24 @@
+// nomad-arrive-two.mjs - THE WORLD ROOM'S ARRIVAL IN ARBOR AND FLUX, STOPPED MID-MOTION. Pictures only (never merge). t<ms> at 2560 x 1250, t<ms>-s at 1366 x 768. themes=plateau,flux tones=dark,light.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-04-01T00:00:00.000Z';
+const soft = async (app, e, t = 15000) => { try { await app.waitFor(e, { label: e.slice(0, 60), timeout: t }); return true; } catch { return false; } };
+const card = (id, text, x, y, extra = {}) => ({ id, kind: 'text', x, y, w: 0.16, h: 0.07, z: 1, text, updatedAt: AT, ...extra });
+const def = (id, name, fields = []) => ({ id: `kind-${id}`, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id, name, fields } });
+const META = { id: 'meta-map', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: AT };
+const at = (id, name, size, x, y) => card(id, `${name}\nPort town. #varn`, x, y, { cardKind: 'place', fields: { size } });
+const MAP = [META, def('place', 'Place', [{ id: 'size', name: 'Size', type: 'text' }]), at('varn', 'Varn', 'city', 0.42, 0.2), at('ford', 'Orrin’s Ford', 'village', 0.2, 0.34), at('light', 'Tern Light', 'tower', 0.64, 0.3), at('abbey', 'Glass Abbey', 'hamlet', 0.38, 0.42)];
+const CAST = [def('person', 'Person'), card('maren', 'Maren Oake\nHarbourmaster. Counts every hull twice. #varn', 0.05, 0.05, { cardKind: 'person' }), card('jory', 'Jory Oake\nMaren’s brother. Never where he said.', 0.05, 0.2, { cardKind: 'person' })];
+const TIME = [def('event', 'Event', [{ id: 'when', name: 'When', type: 'text' }]), card('founded', 'The Glass Abbey is founded\nThe first ledger is begun.', 0.05, 0.05, { cardKind: 'event', fields: { when: 'Ledger 371' } }), card('flood', 'The flood\nLow Hallow goes under.', 0.05, 0.2, { cardKind: 'event', fields: { when: 'Ledger 398' } })];
+const stop = (ms, w) => async (app, ctx) => {
+  process.env.WS_REORG = '1'; process.env.WS_PLACE = '1'; await app.emulateDpr(1, w, w === 2560 ? 1250 : 768);
+  await app.evalJs(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); localStorage.setItem('wrizo-theme', ${J(ctx.theme)}); null`);
+  await app.evalJs("history.replaceState(null, '', '/?reorg=1#/'); null"); await app.reload(); await soft(app, "typeof window.wrizoCreateJournalPage === 'function' && !document.querySelector('.wz-splash')", 20000);
+  await app.evalJs(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Chapters', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id); const make = (id, text, boxes) => window.wrizoCreateJournalPage({ id, text, ...(boxes ? { pageType: 'board', boxes } : {}), createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
+    make('nk-page', 'The harbour book.'); make('nk-cast', 'People', ${J(CAST)}); make('nk-time', 'Timeline', ${J(TIME)}); make('nk-map', 'Map', ${J(MAP)}); window.wrizoFlushNow(); return true; })()`); await sleep(400);
+  const tone = ctx.tone === 'dark' ? 'dark' : 'light', wear = async () => { await app.evalJs(`document.documentElement.setAttribute('data-room', '${tone}'); window.wrizoThemePrefs && window.wrizoThemePrefs.set({ page: '${tone}' }); null`); await sleep(900); };
+  await app.evalJs("location.hash = '#/page/nk-map'; null"); await soft(app, "typeof window.wrizoKeepLand === 'function' && !!document.querySelector('.board-canvas [data-box-id=\"varn\"]')"); await sleep(800); await app.evalJs("window.wrizoKeepLand('coast', 5)"); await sleep(1500); await app.evalJs("window.wrizoFlushNow(); location.hash = '#/page/nk-page'; null"); await sleep(900); await app.reload(); await soft(app, "!!document.querySelector('[data-world-door]') && !document.querySelector('.wz-splash')"); await wear();
+  await app.evalJs("document.querySelector('[data-world-door]')?.click(); null"); await soft(app, "!!document.querySelector('.wz-world [data-map-look]') && !document.querySelector('.wz-world').hasAttribute('data-arriving')", 20000); await sleep(1500);
+  await app.evalJs('document.activeElement?.blur?.(); null'); await app.mouseMove(w / 2, 4); await sleep(300);
+  console.log('ARRIVE', ctx.theme, tone, w, ms, await app.evalJs(`(() => { const r = document.querySelector('.wz-world'); r.setAttribute('data-arriving', 'go'); void r.offsetWidth; const l = document.getAnimations().filter((a) => /^(arbor|flux)-/.test(a.animationName || '')); l.forEach((a) => { a.pause(); a.currentTime = ${ms}; }); return l.map((a) => a.animationName).join(' '); })()`)); await sleep(500);
+};
+const out = {}; for (const ms of [120, 270, 500, 640, 800]) { out[`t${ms}`] = stop(ms, 2560); out[`t${ms}-s`] = stop(ms, 1366); }
+export default out;
