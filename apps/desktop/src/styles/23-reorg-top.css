@@ -274,6 +274,8 @@
 .reorg-pub-words figure.wz-fig thead tr, .wz-export-word figure.wz-fig thead tr{ border-top:1px solid; border-bottom:1px solid; }
 .reorg-pub-words figure.wz-fig tbody tr:last-child, .wz-export-word figure.wz-fig tbody tr:last-child{ border-bottom:1px solid; }
 .reorg-pub-words figure.wz-fig :is(img,svg), .wz-export-word figure.wz-fig :is(img,svg){ display:block; max-width:100%; height:auto; }
+/* a chart is drawn in print's dark ink: it stands on its own white paper, as it does in the file, so a dark page can't swallow it */
+.reorg-pub-words figure.wz-fig svg, .wz-export-word figure.wz-fig svg{ background:#fff; }
 [data-theme='machina'] .reorg-pub-empty{ margin:0; color:var(--ink-on-paper-low, #6A727B); font-style:italic; }
 [data-theme='machina'] .reorg-pub-tick{ position:absolute; right:0; top:22px; display:flex; align-items:center; cursor:pointer; }
 [data-theme='machina'] .reorg-pub-part:first-of-type .reorg-pub-tick{ top:0; }
