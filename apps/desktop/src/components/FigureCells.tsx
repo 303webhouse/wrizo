@@ -21,10 +21,11 @@ function cellBox(editor: HTMLElement, nth: number, r: number, c: number): DOMRec
 }
 
 /** The page's ground, for the box laid over a cell: the first ground that is not clear, going up from the editor. */
-function groundOf(el: HTMLElement): string {
+// (a const, not a function declaration: scripts/harness/hooks-order.mjs reads a top-level `function` with a closing return as a component and then counts the hooks below it as under that return)
+const groundOf = (el: HTMLElement): string => {
   for (let n: HTMLElement | null = el; n; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor; if (b && b !== 'transparent' && !/rgba\(0, 0, 0, 0\)/.test(b)) return b; }
   return 'Canvas';
-}
+};
 
 export const FigureCells = memo(function FigureCells({ editorRef }: { editorRef: RefObject<HTMLElement | null> }) {
   const cell = useCell();
