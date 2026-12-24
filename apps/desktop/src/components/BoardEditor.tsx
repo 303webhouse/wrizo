@@ -32,7 +32,7 @@ import { BeginningsRow, type BeginningDoor } from './BeginningsRow';
 import { useUnborn } from './UnbornSurface';
 import { unbornHref, decodeDeckAnswers } from '../store/unbornPage';
 import type { HelpLanding } from '../decks/helpMeChoose';
-import { renderStroke } from '../store/ink';
+import { darkSheetInk, renderStroke } from '../store/ink';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
 import { getSelectionOffsets, getCaretOffset, setCaretOffset, setSelectionOffsets } from '../store/caretOffset';
 import { applyFormat, formatShortcutAction, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../store/draftFormat';
@@ -1074,9 +1074,12 @@ export function BoardEditor({ id }: { id: string }) {
   const [rewrites, setRewrites] = useState(0);
   const boardZoomNow = useBoardScale();   // a place's sign keeps its size on the screen (part F)
   const [tryLand, setTryLand] = useState<string | null>(null);   // a land she is trying on: shown, never saved
+  const [terrainOpen, setTerrainOpen] = useState(false);   // Randomize Terrain's tray
   const mapLand = useMapLand({ boxes, boxesRef, setBoxes, kept: (back) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: back }; setCanUndo(true); } });
   const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
-  const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); } });
+  // the offers fade at the first press on the Board; a Map with no land again, or with its tray shut, offers afresh
+  useEffect(() => { setStartersFaded(false); }, [mapLand.held === '', terrainOpen]);
+  const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, ...(namedKind === 'map' && boardMode === 'open' ? { terrain: () => setTerrainOpen(true) } : {}), putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); } });
 
   if (!initialEntry) return null;
 
@@ -1181,6 +1184,8 @@ export function BoardEditor({ id }: { id: string }) {
             { key: 'loadDeck', label: t('beginLoadDeck'), onOpen: onAddFromDeck },
           ]
         : [
+            // an empty Map offers its land first (Fable, Dec 23, 8:05 pm)
+            ...(namedKind === 'map' ? [{ key: 'terrain' as const, label: t('terrainDoor'), onOpen: () => setTerrainOpen(true) }] : []),
             // BIG PROJECTS step 2: New Card, Templates, Connect Pages - NO New Page on a board (a page is made from the Pages tab; this door's old act is parked below, verbatim):
             //   (the New Page door: label beginNewPageCard, handler onAddPageCard - still the sliver's own tool)
             { key: 'newCard', label: t('beginNewCard'), onOpen: onAddCard },
@@ -1431,7 +1436,7 @@ export function BoardEditor({ id }: { id: string }) {
             if (box) openCard(box);
           }}
         >
-          {(tryLand ?? mapLand.held) !== '' && <Suspense fallback={null}><MapLand held={tryLand ?? mapLand.held} width={pageWidthPx} view={mapLand.view} look={mapLand.tried ?? mapLand.look} trying={mapLand.tried !== null} /></Suspense>}
+          {(tryLand ?? mapLand.held) !== '' && <Suspense fallback={null}><MapLand held={tryLand ?? mapLand.held} width={pageWidthPx} view={mapLand.view} look={mapLand.tried ?? mapLand.look} trying={mapLand.tried !== null} title={boardName(initialEntry.text, '')} keep={sorted.filter((b) => b.kind === 'text' || b.kind === 'page-pin')} /></Suspense>}
           {/* AB4 S3 / FX4 S6 — the threads layer: hairlines between cards,
               quiet at rest; a selected hairline goes brass, matching the
               selection treatment every other board element already
@@ -1504,7 +1509,7 @@ export function BoardEditor({ id }: { id: string }) {
               S2's own words, not the ordinary board's tool-naming line
               (which would name tools the Shelf structurally never has). */}
           {/* on an empty ordinary board the doors themselves stand in the room (gated on the render list, so a lone board-meta or connection box never counts); a system board shows no row [BoardEditor §52] */}
-          {sorted.length === 0 && !isSystemBoard && <BeginningsRow surface="board" doors={beginningDoors} faded={startersFaded} />}
+          {sorted.length === 0 && !isSystemBoard && (tryLand ?? mapLand.held) === '' && !terrainOpen && <BeginningsRow surface="board" doors={beginningDoors} faded={startersFaded} />}
           {/* BOARD CLICK-TO-CREATE - the ghost outline of the card being made; moved imperatively (no render per pointermove), never takes the pointer */}
           {!isSystemBoard && <div ref={ghostRef} className="board-create-ghost" aria-hidden="true" style={{ display: 'none' }} />}
           {sorted.length === 0 && systemKind === 'shelf' && <div className="board-canvas-empty" aria-hidden="true">{t('shelfBoardEmpty')}</div>}
@@ -1720,7 +1725,7 @@ export function BoardEditor({ id }: { id: string }) {
       {FLUX3 && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
       <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
-      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} empty={mapLand.held === ''} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
+      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} night={!!darkSheetInk(canvasRef.current)} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
         words={{ door: t('terrainDoor'), more: t('terrainMore'), keep: t('terrainKeep'), back: t('terrainBack'), tag: t('terrainTag'), close: t('terrainClose'), shapes: { coast: t('terrainCoast'), island: t('terrainIsland'), islands: t('terrainIslands'), inlandSea: t('terrainInlandSea'), headland: t('terrainHeadland') } }}
         onTry={setTryLand} onKeep={(held) => { setTryLand(null); void mapLand.keep(held); }} /></Suspense>}
       {(namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><MapRuler key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx}

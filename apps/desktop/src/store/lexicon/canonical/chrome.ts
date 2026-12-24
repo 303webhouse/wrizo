@@ -2866,6 +2866,7 @@ export const CANONICAL_CHROME = {
   terrainIslands: "Islands",
   terrainInlandSea: "Inland Sea",
   terrainHeadland: "Headland",
+  terrainTab: "Terrain",
   mapRuler: "Ruler",
   mapNoScale: "No scale on this map yet.",
   mapScaleAsk: "What does this line stand for?",

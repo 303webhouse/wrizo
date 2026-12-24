@@ -7,6 +7,7 @@
 //   K5  a land kept on another device comes to the open Board
 //   K6  on a dark page the land is drawn dark, on a light page light
 //   K7  beside her Page, in Split Screen, the Map shows the same land under the same Cards
+//   K8  a map in Arbor's look wears Arbor's border, rose and the Board's name, on the Board and beside her Page; it takes no press (Fable, Dec 23, 8:41 pm)
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-board. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-land-board.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -104,6 +105,17 @@ await withHarness(async (app) => {
     const d = c.getContext('2d').getImageData(0, 0, Math.max(1, c.width), Math.max(1, c.height)).data; const seen = new Set(); for (let i = 0; i < d.length; i += 256) seen.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
     return { there: true, card: true, first: sheet.firstElementChild === c, under: Number(getComputedStyle(card).zIndex) > Number(getComputedStyle(c).zIndex || 0), wide: Math.round(c.offsetWidth), sheet: Math.round(sheet.offsetWidth), tall: sheet.offsetHeight >= c.offsetHeight - 1, colours: seen.size }; })()`);
   await shot('beside-her-page-1366');
+  const frame = (within) => ev(`(() => { const f = document.querySelector('${within} .wz-arbor-frame'); return f ? { words: f.textContent || '', press: getComputedStyle(f).pointerEvents, w: Math.round(f.getBoundingClientRect().width) } : null; })()`);
+  const unframed = await frame('.wz-split-board');
+  await ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === 'ml-b'); window.wrizoPatchEntry('ml-b', { boxes: e.boxes.map((b) => (b.kind === 'board-meta' ? { ...b, land: { ...b.land, look: 'arbor', at: '2031-01-01T00:00:00.000Z' } } : b)) }); window.wrizoFlushNow(); return null; })()`);
+  await until("!!document.querySelector('.wz-split-board .wz-arbor-frame')", 'the frame beside her Page', 10000); await sleep(1500);
+  const besideFrame = await frame('.wz-split-board');
+  await shot('arbor-beside-her-page-1366');
+  await ev("location.hash = '#/page/ml-b'; null");
+  await until("!!document.querySelector('.board-canvas .wz-arbor-frame')", 'the frame on the Board', 10000); await sleep(1500);
+  const onBoard = await frame('.board-canvas');
+  await shot('arbor-on-her-board-1366');
+  ok('K8 Arbor\'s map wears its frame with the Board\'s name, on the Board and beside her Page, and takes no press', !unframed && !!besideFrame && !!onBoard && /The Salt Road/i.test(onBoard.words) && /The Salt Road/i.test(besideFrame.words) && onBoard.press === 'none' && besideFrame.press === 'none', { unframed, besideFrame, onBoard });
   ok('K7 beside her Page the Map shows its land, under her Card, as wide as its sheet', beside.there && beside.card && beside.first && beside.under && Math.abs(beside.wide - beside.sheet) <= 1 && beside.tall && beside.colours > 3, beside);
 });
 
