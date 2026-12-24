@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 10;
+const EXPECTED = 11;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 const store = new Map();
@@ -79,6 +79,10 @@ try {
   const twice = { ...board, boxes: [card('a', 'neap', { alsocalled: 'neaps' }), card('b', 'neap')] };
   const one = M.cardForms([twice], 'w', 'b');
   ok('W10 one Card of a word looks for what its twin is Also Called, as the list does', J(one?.card.also) === J(['neaps']), one?.card);
+  const whose = word?.fields.find((f) => f.id === 'whose');
+  const under = K.withWorldKind([{ id: 'k9', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: '1', cardKindDef: { id: 'mine', name: 'Faction', fields: [] } }], 'words', say, '2026-12-24T00:00:00Z', { id: 'n2', x: 0, y: 0, w: 9, h: 9 });
+  const theirs = lib('cardKinds.ts').kindsOn(under.next).find((k) => k.id === 'word')?.fields.find((f) => f.id === 'whose');
+  ok('W11 Whose Word is a link to a faction: to factions, never to words; to her own Faction kind where it has another id', whose?.to === 'faction' && theirs?.to === 'mine', [whose, theirs]);
 } catch (e) { ok('W0 the modules load', false, String(e.stack || e.message).slice(0, 500)); }
 const n = checks.filter(Boolean).length;
 console.log(n === checks.length && checks.length === EXPECTED ? `GLOSSARY-DEC24 VERIFY: PASS - ${n}/${EXPECTED}` : `GLOSSARY-DEC24 VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`);
