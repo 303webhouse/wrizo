@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SERVER = path.resolve(here, '..', '..', '..', 'server');
 const SRC = path.join(SERVER, 'src');
-const EXPECTED = 9;
+const EXPECTED = 12;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 700)}]`}`); };
 const verdict = () => { const n = checks.filter(Boolean).length; console.log(n === checks.length && checks.length === EXPECTED ? `\nNOTES-PRESET-SERVER VERIFY: PASS (${n} checks)` : `\nNOTES-PRESET-SERVER VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`); process.exit(n === EXPECTED && checks.length === EXPECTED ? 0 : 1); };
@@ -92,5 +92,12 @@ const stopped = await through(DOOR, 'off-switch'), slashed = await through('/Tut
 ok('N8 No AI stands in front of the door, however it is spelled', !stopped.passed && stopped.said && stopped.said.configured === false && !slashed.passed && free.passed, [stopped, slashed, free]);
 const index = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8'), own = ['notesPreset.ts', 'notesPresetDrops.ts'].map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
 ok('N9 mounted behind that gate, with no model call of its own', index.indexOf("app.use('/api', noAiGate);") >= 0 && index.indexOf('makeNotesPresetRouter({ on: NOTES_PRESET_ON })') > index.indexOf("app.use('/api', noAiGate);") && !/messages\.create\(|@anthropic-ai\/sdk/.test(own));
+// THE THREE OF DEC 24, 2:04 pm (Fable, on the first fifteen live runs)
+const owed = async (notes, rows) => { reply = () => ({ stop: 'end_turn', text: JSON.stringify({ rows }) }); return (await press(on, { notes })).body?.rows ?? []; };
+const w = await owed('The offer comes from someone she owes. The money she owed comes second.', [{ name: 'The offer', level: 1, question: 'Who does she owe?' }, { name: 'The money', level: 1, question: 'What money does she owe?' }]);
+ok('N10 a word of hers is hers without its ending: she wrote "owes" and "owed", so a question may say "owe"', w.length === 2 && w[0].question === 'Who does she owe?' && w[1].question === 'What money does she owe?', w);
+const o = await owed('Find the rule nobody says aloud. Which birth and which death.', [{ name: 'the rule', level: 1, question: 'Find the rule nobody says aloud?' }, { name: 'birth', level: 1, question: 'Which birth and which death?' }, { name: 'death', level: 1, question: 'Who says the rule aloud?' }]);
+ok('N11 a question opens with a question\'s word: an order with a hook on it is dropped, and its row stays', o.length === 3 && o[0].question === undefined && o[1].question === undefined && o[2].question === 'Who says the rule aloud?', o);
+ok('N12 the instruction says what to do with loose ideas', calls.at(-1).system.includes('If the notes are loose ideas with no order of a story, reply {"rows":[]}'), calls.at(-1).system.slice(-200));
 fs.rmSync(tmp, { recursive: true, force: true });
 verdict();
