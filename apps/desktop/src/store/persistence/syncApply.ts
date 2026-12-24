@@ -5,7 +5,7 @@ import { clearProofingLocal } from '../proofing';
 import { setTutorDisclosureSeen } from '../tutorDisclosure';
 import { clearRailLocal } from '../../reorg/railSavedKey';
 import { changedAt, isHiddenSelf, isPurged, mergeBoxLists } from '../boxTombstones';
-import { type CollectionName, COLLECTIONS, DIRTY_KEY, KEYS, cache, clone, dirty, flushTimers, isUnflushed, lastRaw, notify, onDisk, onDiskText, persistDirty, scheduleFlush, setPreFlush } from './core';
+import { type CollectionName, COLLECTIONS, DIRTY_KEY, KEYS, cache, clone, dirty, flushTimers, isUnflushed, lastRaw, notify, onDisk, onDiskText, persistDirty, scheduleFlush, setPreFlush, forgetDeviceStore } from './core';
 import { carryProjectSwatches } from '../carrySwatches';
 import { mergeText } from '../textMerge';
 import { mergeScriptDocs } from '../scriptMerge';
@@ -318,6 +318,7 @@ export function resetLocalData(leaving?: string | null): void {
 
 // everything of one account that this device works with (not the phone's waiting notes, which are kept per account, and not what is set aside: store/deviceWords.ts)
 export function clearWorkingStore(): void {
+  forgetDeviceStore();
   (Object.keys(KEYS) as CollectionName[]).forEach(name => {
     (cache[name] as unknown[]).length = 0;
     dirty[name].clear();

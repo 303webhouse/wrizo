@@ -114,6 +114,15 @@ function findBrowser() {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // --- static server + auth/sync test-double --------------------------------
+const STORE_SHIM = `(() => {
+  if (window.__wzMirror || typeof Storage === 'undefined') return;
+  const KEYS = ['writer-studio-projects', 'writer-studio-story-plans', 'writer-studio-sessions', 'writer-studio-drafts', 'writer-studio-journal-entries', 'writer-studio-drawers'];
+  const get = Storage.prototype.getItem, clear = Storage.prototype.clear;
+  window.__wzMirror = { ready: false };
+  Storage.prototype.getItem = function (k) { const m = window.__wzMirror; if (m.ready && this === window.localStorage && KEYS.indexOf(k) >= 0) return m[k] === undefined ? null : m[k]; return get.call(this, k); };
+  Storage.prototype.clear = function () { if (this === window.localStorage) { window.__wzMirror.ready = false; try { indexedDB.deleteDatabase('wrizo-store-v1'); } catch (e) { /* none */ } } return clear.call(this); };
+})();`;
+
 function startServer(dist) {
   const sendJson = (res, obj) => {
     res.writeHead(200, { 'content-type': 'application/json' });
@@ -798,6 +807,8 @@ function makeApp(base, cdp, waitEvent, tap) {
       }
       throw new Error('waitFor timed out: ' + label + '; diag=' + JSON.stringify(await evalJs('__diag()')));
     },
+    /** The app starts once its device store has answered (src/main.tsx; storage step 2): wait for that. */
+    settleStore: async () => { await cdp('Runtime.evaluate', { expression: 'window.wrizoReady', awaitPromise: true }).catch(() => {}); },
     /** Hard reload and wait for the load event + helpers. */
     reload: async () => {
       const loaded = waitEvent('Page.loadEventFired');
@@ -805,11 +816,13 @@ function makeApp(base, cdp, waitEvent, tap) {
       await loaded;
       await sleep(150);
       await injectHelpers();
+      await cdp('Runtime.evaluate', { expression: 'window.wrizoReady', awaitPromise: true }).catch(() => {});
     },
     /** Navigate to a hash route (same-document; helpers persist). */
     goto: async (hash) => {
       await cdp('Page.navigate', { url: `${base}${URL_SEARCH}#${hash.replace(/^#/, '')}` });
       await sleep(200);
+      await cdp('Runtime.evaluate', { expression: 'window.wrizoReady', awaitPromise: true }).catch(() => {});
     },
     /**
      * Writer Studio convenience: clear all local data, land on a deterministic
@@ -1034,6 +1047,10 @@ export async function withHarness(scenario, opts = {}) {
     // document: when the initial navigation committed after it, the helpers went to the document that was replaced, and the scenario's first `app.click` threw `__click is not defined` (b2-1's parked leg, intermittently).
     // A full navigation later (goto to a different URL) lost them the same way. Registered for new documents here; the explicit injections below and in reload() stay, and are idempotent.
     await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source: PAGE_HELPERS });
+    // STORAGE STEP 2 - THE CHECKS STILL READ WHAT REACHED THE DEVICE (Fable, Dec 24): the app's copy lives in IndexedDB; the old keys' reads are answered from the rows it has COMMITTED, and a fresh
+    // localStorage.clear() empties the database too. Writes are not shimmed: a raw seed is moved in by the app's own boot (seed through the seams in new files).
+    await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source: STORE_SHIM });
+    await conn.cdp('Runtime.evaluate', { expression: STORE_SHIM }).catch(() => {});
     // THE ROOM PIN (above): for every document of this tab, and for the one already loading.
     const room = opts.room || process.env.WS_ROOM || 'night';
     if (room !== 'clock' && !ROOM_AT[room]) throw new Error(`withHarness: the room is 'night', 'day' or 'clock', not ${JSON.stringify(room)}`);
@@ -1063,6 +1080,7 @@ export async function withHarness(scenario, opts = {}) {
       await conn.cdp('Runtime.evaluate', { expression: arm }).catch(() => {});
     }
     // Wait for the first authed render, then inject helpers.
+    await app.settleStore();
     await app.injectHelpers().catch(() => {});
     // START RACE (#68, Fable Nov 11; helpers-survive was the first file seen, 15 more share the exposure): the scenario can be handed a page that is still about:blank - the browser's first navigation has not
     // committed - and `localStorage` on that document throws SecurityError ("Access is denied for this document") before any check runs. Every scenario therefore starts on the app's own origin: wait here, once, for it

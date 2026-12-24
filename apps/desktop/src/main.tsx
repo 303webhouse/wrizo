@@ -40,7 +40,6 @@ import './store/fluxThemeFx';
 import './store/deleteSeams';
 // THE FILE STORE (store/files.ts): window.wrizoFiles, as the other seams
 import { installFileSeams } from './store/files';
-installFileSeams();
 // THE ROOM, SAVED TO THE ACCOUNT (Fable, Nov 19): the saved choice onto <html data-room> before either theme's room module loads, and her picks into the account
 import './store/roomPref';
 import './store/deskTheme';   // the theme she last chose at the desk, saved to her account for her phone (MOBILE)
@@ -48,38 +47,47 @@ import './store/deskTheme';   // the theme she last chose at the desk, saved to 
 import './store/writingPref';
 // FLUX3 - the redesign's styles and root mark load only under ?flux3=1 (a separate chunk, never fetched without the flag)
 import { FLUX3 } from './flux3/flag';
-if (FLUX3) void import('./flux3/boot');
 import { isArbor2, arbor2Enabled } from './arbor2/flag';
 import { isMachina2, machina2Enabled } from './machina2/flag';
 import { subscribeTheme } from './store/theme';
 
 // AN OUTSIDE DROP NEVER LEAVES WRIZO (store/dropGuard.ts): a link or a file dropped where nothing takes it is refused, never opened
 import { installDropGuard } from './store/dropGuard';
-installDropGuard();
-
-// TH1 — apply the theme + preference attributes to <html> before the first
-// render so there is never a themeless/wrong-voice flash.
-initTheme();
-endFluxSittingAtBoot();   // D10: a later open ends her one sitting in Flux, before the first paint (store/fluxSitting.ts)
-initThemePrefs();
-initThemeCast();
-// THE ARBOR REDESIGN (src/arbor2/flag.ts): on by default in Arbor (Nick, Nov 15). Its CSS and modules load when Arbor is the theme at boot, or the
-// first time a writer switches to Arbor in the session; under the test-only ?arbor2=0 nothing is fetched.
-if (isArbor2()) void import('./arbor2/mount');
-else if (arbor2Enabled()) { const off = subscribeTheme((t) => { if (t === 'plateau') { off(); void import('./arbor2/mount'); } }); }
-// MACHINA'S LOOK (src/machina2/flag.ts): on by default in Machina (Fable, Nov 19), loaded the same way - Machina at boot, or the first switch to it;
-// under the test-only ?machina2=0 nothing is fetched.
-if (isMachina2()) void import('./machina2/mount');
-else if (machina2Enabled()) { const off = subscribeTheme((t) => { if (t === 'machina') { off(); void import('./machina2/mount'); } }); }
 // NOMAD'S ROOM (src/nomad/mount.tsx; Fable's build brief, Dec 1): loaded only on a device that asked for Nomad (?nomad=1, store/nomadGate.ts), at boot when Nomad is the theme or the first time she switches to it.
 // On every other device this chunk is never fetched and nothing of Nomad runs.
 import { NOMAD_GATE } from './store/nomadGate';
 import { isNomad } from './nomad/flag';
-if (isNomad()) void import('./nomad/mount');
-else if (NOMAD_GATE) { const off = subscribeTheme((t) => { if (t === 'nomad') { off(); void import('./nomad/mount'); } }); }
+// STORAGE STEP 2: nothing of the app starts, and nothing is drawn, before the device's copy is in the cache (store/persistence/core.ts). The first boot after the move never shows an empty app.
+import { storageReady } from './store/persistence/core';
+import { storeUnreadable } from './storeUnreadable';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <LastResort><App /></LastResort>
-  </React.StrictMode>,
-);
+const start = (): void => {
+  installFileSeams();
+  if (FLUX3) void import('./flux3/boot');
+  installDropGuard();
+
+  // TH1 — apply the theme + preference attributes to <html> before the first
+  // render so there is never a themeless/wrong-voice flash.
+  initTheme();
+  endFluxSittingAtBoot();   // D10: a later open ends her one sitting in Flux, before the first paint (store/fluxSitting.ts)
+  initThemePrefs();
+  initThemeCast();
+  // THE ARBOR REDESIGN (src/arbor2/flag.ts): on by default in Arbor (Nick, Nov 15). Its CSS and modules load when Arbor is the theme at boot, or the
+  // first time a writer switches to Arbor in the session; under the test-only ?arbor2=0 nothing is fetched.
+  if (isArbor2()) void import('./arbor2/mount');
+  else if (arbor2Enabled()) { const off = subscribeTheme((t) => { if (t === 'plateau') { off(); void import('./arbor2/mount'); } }); }
+  // MACHINA'S LOOK (src/machina2/flag.ts): on by default in Machina (Fable, Nov 19), loaded the same way - Machina at boot, or the first switch to it;
+  // under the test-only ?machina2=0 nothing is fetched.
+  if (isMachina2()) void import('./machina2/mount');
+  else if (machina2Enabled()) { const off = subscribeTheme((t) => { if (t === 'machina') { off(); void import('./machina2/mount'); } }); }
+  if (isNomad()) void import('./nomad/mount');
+  else if (NOMAD_GATE) { const off = subscribeTheme((t) => { if (t === 'nomad') { off(); void import('./nomad/mount'); } }); }
+
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <LastResort><App /></LastResort>
+    </React.StrictMode>,
+  );
+};
+
+(window as unknown as { wrizoReady?: Promise<void> }).wrizoReady = storageReady.then(start, storeUnreadable);

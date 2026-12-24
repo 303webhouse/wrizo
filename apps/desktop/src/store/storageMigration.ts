@@ -56,8 +56,15 @@ async function landed(plan: MigrationPlan, collection: string, records: readonly
 /** Safe to call every boot; a no-op once 'done'. */
 export async function migrateLegacyStorageOnce(plan: MigrationPlan): Promise<MigrationResult> {
   const state = getMigrationState();
-  if (state === 'done') return { state, migratedCollections: [], clearedKeys: [] };
   const lists = Object.entries(plan.legacyKeys).map(([collection, key]) => [collection, readLegacyArray(key)] as const).filter(([, records]) => records.length > 0);
+  // OLD KEYS AFTER THE MOVE: an older build ran here again (a rollback, then forward) and wrote them. Its newer copies join the store; nothing is lost.
+  if (state === 'done') {
+    for (const [collection, records] of lists) {
+      await idbCommit(plan.storeNames, collection, records as Array<{ id: string; updatedAt?: string }>, [], (held, mine) => (held && (held.updatedAt ?? '') >= (mine.updatedAt ?? '') ? held : mine));
+      if (!(await landed(plan, collection, records))) return { state, migratedCollections: [], clearedKeys: [] };
+    }
+    return { state, migratedCollections: lists.map(([c]) => c), clearedKeys: lists.length ? clearLegacyKeys(lists.map(([c]) => plan.legacyKeys[c])) : [] };
+  }
 
   if (state === 'not-started') {
     const migratedCollections: string[] = [];

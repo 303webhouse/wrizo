@@ -95,7 +95,11 @@ function setNearFull(next: boolean): void {
  *                                session that boots already above the line, already warned, and never having dropped
  *                                back below REARM_FRACTION in between, stays quiet — the writer was told once. */
 export function reportStorageUsage(totalBytes: number): void {
-  const fraction = totalBytes / STORAGE_ASSUMED_QUOTA_BYTES;
+  reportStorageUsageFraction(totalBytes / STORAGE_ASSUMED_QUOTA_BYTES);
+}
+
+/** The same warning from the browser's own estimate of its room (IndexedDB; Fable, Dec 24). */
+export function reportStorageUsageFraction(fraction: number): void {
   if (fraction < REARM_FRACTION) {
     if (getWarnedEver()) setWarnedEver(false);
     setNearFull(false);

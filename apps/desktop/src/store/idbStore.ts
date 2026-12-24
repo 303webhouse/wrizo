@@ -30,7 +30,11 @@ function openDb(storeNames: readonly string[]): Promise<IDBDatabase> {
       const db = req.result;
       for (const name of storeNames) if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' });
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      // something asks to delete or upgrade the database (the harness's fresh start; a later build): let it go, and open again at the next use
+      req.result.onversionchange = () => { req.result.close(); dbPromise = null; };
+      resolve(req.result);
+    };
     req.onerror = () => reject(req.error ?? new Error('indexedDB.open failed'));
     req.onblocked = () => reject(new Error('indexedDB.open blocked (another tab holds an older version open)'));
   });

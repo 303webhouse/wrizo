@@ -15,12 +15,13 @@ import { initDress } from './dress';
 import { DRESS_FACES } from './dressFaces';
 import { Companion } from './Companion';
 import { installDropGuard } from '../store/dropGuard';
+import { storageReady } from '../store/persistence/core';
+import { storeUnreadable } from '../storeUnreadable';
 
 export const DESK_MIN_WIDTH = 1100;
 
-if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches) {
-  window.location.replace('/');
-} else {
+// STORAGE STEP 2: the companion starts once the device's copy is in the cache, as the desk does (store/persistence/core.ts)
+const start = (): void => {
   installDropGuard();   // a dropped link or file never leaves the companion either
   initTheme();
   initThemePrefs();
@@ -34,4 +35,10 @@ if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches) {
       <Companion />
     </React.StrictMode>,
   );
+};
+
+if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches) {
+  window.location.replace('/');
+} else {
+  (window as unknown as { wrizoReady?: Promise<void> }).wrizoReady = storageReady.then(start, storeUnreadable);
 }

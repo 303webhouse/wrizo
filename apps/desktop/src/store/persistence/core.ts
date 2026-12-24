@@ -1,9 +1,12 @@
 import { noteSyncBase, setBoardBase } from './syncBase';
 import { cloneJson } from './cloneJson';
 import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer } from '../../types';
-import { reportFlushFailed, reportFlushOk, reportStorageUsage } from '../storageHealth';
+import { reportFlushFailed, reportFlushOk, reportStorageUsage, reportStorageUsageFraction } from '../storageHealth';
 import { isSignedOutHere } from '../signedOutHere';
 import { isStaleClient } from '../staleClient';
+import { indexedDbAvailable, idbGetAll, idbCommit, idbClear } from '../idbStore';
+import { journalPut, journalDelete, journalClearId, journalReadAll, journalClearAll, journalToken } from '../writeAheadJournal';
+import { migrateLegacyStorageOnce, getMigrationState, clearMigrationState } from '../storageMigration';
 
 // ---------------------------------------------------------------------------
 // Storage adapter (A2)
@@ -56,7 +59,13 @@ function hydrate<T>(key: string): T[] {
   }
 }
 
-export const cache: Cache = {
+// STORAGE STEP 2 (TOOLS' design, FIX's port; Fable's go, Dec 24): where the browser has IndexedDB, the device's copy lives there, one row a record; the cache stays the only thing anyone reads. It is filled by
+// `storageReady` (below), which the app waits for before it draws anything (main.tsx): the first boot after the move must never show an empty app. Without IndexedDB, the old whole-key path, unchanged.
+let idbOn = indexedDbAvailable();
+/** Every store the device database holds: the six collections, and the two that moved with them. */
+export const STORES = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers', 'syncBases', 'aside'] as const;
+
+export const cache: Cache = idbOn ? { projects: [], storyPlans: [], sessions: [], drafts: [], journalEntries: [], drawers: [] } : {
   projects: hydrate<Project>(KEYS.projects),
   storyPlans: hydrate<StoryPlan>(KEYS.storyPlans),
   sessions: hydrate<SessionLog>(KEYS.sessions),
@@ -83,7 +92,7 @@ export function noteOnDisk(name: keyof typeof onDisk): void {
 let preFlush: ((name: CollectionName, raw: string | null) => void) | null = null;
 export function setPreFlush(fn: (name: CollectionName, raw: string | null) => void): void { preFlush = fn; }
 export function isUnflushed(name: keyof typeof onDisk, rec: { id: string; updatedAt: string }): boolean { return onDisk[name].get(rec.id) !== rec.updatedAt; }
-(Object.keys(onDisk) as Array<keyof typeof onDisk>).forEach(noteOnDisk);
+if (!idbOn) (Object.keys(onDisk) as Array<keyof typeof onDisk>).forEach(noteOnDisk);
 
 // Records returned to callers are cloned so the cache is never mutated by
 // reference, and so each read yields a fresh object (screens that re-fetch
@@ -132,7 +141,7 @@ function hydrateDirty(): Record<CollectionName, Set<string>> {
       // restore self-healing instead of a new way to strand a row.
       const live = new Set((cache[name] as { id: string }[]).map(r => r.id));
       for (const id of ids) {
-        if (typeof id === 'string' && live.has(id)) sets[name].add(id);
+        if (typeof id === 'string' && (idbOn || live.has(id))) sets[name].add(id);   // (on IndexedDB the rows are not read yet: pruned once they are, below)
       }
     }
   } catch {
@@ -291,7 +300,7 @@ export const flushTimers: Record<CollectionName, ReturnType<typeof setTimeout> |
 // without re-reading anything from disk a second time; seeded from the RAW on-disk string at boot so a session with
 // no edits at all still reports an accurate figure the first time `maybeReportStorageUsage()` runs.
 const lastFlushedChars: Partial<Record<CollectionName, number>> = {};
-for (const name of COLLECTIONS) {
+if (!idbOn) for (const name of COLLECTIONS) {
   try { lastFlushedChars[name] = localStorage.getItem(KEYS[name])?.length ?? 0; } catch { lastFlushedChars[name] = 0; }
 }
 let lastUsageCheckAt = 0;
@@ -307,10 +316,66 @@ function maybeReportStorageUsage(): void {
 }
 // One check at boot (unthrottled — lastUsageCheckAt starts at 0), so a writer who opens a near-full device and only
 // READS this session still gets the warning, not only one who happens to type first.
-maybeReportStorageUsage();
+if (!idbOn) maybeReportStorageUsage();
+
+// the browser's own estimate, for the warning (Fable, Dec 24): throttled as the old count is
+function maybeReportQuota(): void {
+  const now = Date.now();
+  if (now - lastUsageCheckAt < USAGE_CHECK_MIN_INTERVAL_MS) return;
+  lastUsageCheckAt = now;
+  const store = typeof navigator === 'undefined' ? undefined : (navigator as Navigator).storage;
+  void store?.estimate?.().then((r) => { if (r.usage !== undefined && r.quota) reportStorageUsageFraction(r.usage / r.quota); }).catch(() => {});
+}
+
+// WHAT THE DEVICE STORE HOLDS, as far as this window knows: each record's own stored words. A flush writes only the records whose words differ (changed in place or anew), and removes what the cache no longer has.
+type Row = { id: string; updatedAt: string };
+const held: Record<CollectionName, Map<string, string>> = { projects: new Map(), storyPlans: new Map(), sessions: new Map(), drafts: new Map(), journalEntries: new Map(), drawers: new Map() };
+// a logout moves the epoch: a commit queued before it says nothing about the account that follows
+let epoch = 0;
+
+// THE HARNESS READS WHAT REACHED THE DEVICE (Fable's shim, Dec 24): when it asks (window.__wzMirror), the committed rows of each collection are kept under the old key's name, and its getItem answers from them.
+const mirror = (): Record<string, unknown> | undefined => (typeof window === 'undefined' ? undefined : (window as unknown as { __wzMirror?: Record<string, unknown> }).__wzMirror);
+const committed: Record<CollectionName, Map<string, string>> = { projects: new Map(), storyPlans: new Map(), sessions: new Map(), drafts: new Map(), journalEntries: new Map(), drawers: new Map() };
+function showCommitted(name: CollectionName): void {
+  const m = mirror();
+  if (!m) return;
+  const list = (filling[name] as Row[]).flatMap((r) => { const json = committed[name].get(r.id); return json ? [json] : []; });
+  m[KEYS[name]] = list.length ? `[${list.join(',')}]` : undefined;
+}
+
+function flushRows(name: CollectionName): void {
+  const known = held[name], live = new Set<string>(), puts: Array<[Row, string]> = [];
+  for (const r of cache[name] as Row[]) {
+    if (!r || !r.id) continue;
+    live.add(r.id);
+    const json = JSON.stringify(r);
+    if (known.get(r.id) !== json) puts.push([r, json]);
+  }
+  const dels = [...known.keys()].filter((id) => !live.has(id));
+  if (puts.length === 0 && dels.length === 0) { persistDirty(); return; }
+  // THE JOURNAL FIRST, synchronously: by the time flush() returns, what changed is safe, whatever the commit below does
+  const token = journalToken(), at = epoch;
+  for (const [r, json] of puts) { journalPut(name, r, token); known.set(r.id, json); }
+  for (const id of dels) { journalDelete(name, id, token); known.delete(id); }
+  noteOnDisk(name);   // #76: what this window changed is now kept
+  void idbCommit(STORES, name, puts.map(([, json]) => JSON.parse(json) as Row), dels).then(() => {
+    if (at !== epoch) return;
+    for (const [r] of puts) journalClearId(name, r.id, token);
+    for (const id of dels) journalClearId(name, id, token);
+    reportFlushOk(name);
+    if (mirror()) { for (const [r, json] of puts) committed[name].set(r.id, json); for (const id of dels) committed[name].delete(id); showCommitted(name); }
+  }).catch(() => {
+    if (at !== epoch) return;
+    for (const [r, json] of puts) if (known.get(r.id) === json) known.delete(r.id);   // written again at the next flush; the journal still holds it
+    reportFlushFailed(name);   // the edit stays in the journal and the cache
+  });
+  persistDirty();
+  maybeReportQuota();
+}
 
 function flush(name: CollectionName): void {
   if (writesHeld()) return;
+  if (idbOn) { flushRows(name); return; }
   // #76 part 3: a flush writes the whole collection, so before it does, look at what the store holds. If another window has written since this one last looked (and its storage event has not been heard yet), take its records in first:
   // a record this window has changed and not yet written is MERGED with the other window's copy (their words and ours), never written over it.
   if (preFlush) {
@@ -397,4 +462,86 @@ export function upsert<T extends { id: string; updatedAt: string }>(
   dirty[name].add(record.id);
   scheduleFlush(name);
   notify();
+}
+
+// ---- boot: the device's copy read into the cache -------------------------------------------------------------------
+
+/** Whether this device keeps its copy in IndexedDB (reload.ts journals by it). */
+export const onIndexedDb = (): boolean => idbOn;
+
+const hasUnsent = (): boolean => COLLECTIONS.some((name) => dirty[name].size > 0);
+// signed in: this browser has synced and has not signed out since (the account is then the floor under the old copy)
+const signedInHere = (): boolean => { try { return !isSignedOutHere() && localStorage.getItem('writer-studio-last-sync') !== null; } catch { return false; } };
+
+// the lists as load() fills them (the watched getters below are for everyone else)
+const lists = (): Record<CollectionName, unknown[]> => Object.fromEntries(COLLECTIONS.map((n) => [n, filling[n]])) as Record<CollectionName, unknown[]>;
+const filling = Object.fromEntries(COLLECTIONS.map((n) => [n, cache[n] as unknown[]])) as Record<CollectionName, unknown[]>;
+
+async function load(): Promise<void> {
+  try {
+    await migrateLegacyStorageOnce({ storeNames: STORES, legacyKeys: KEYS, signedIn: signedInHere(), unsent: hasUnsent() });
+    for (const name of COLLECTIONS) {
+      const rows = await idbGetAll<Row>(STORES, name);
+      const list = filling[name] as Row[];
+      // what was written while this loaded stays (the newer copy wins)
+      const mine = new Map(list.map((r) => [r.id, r]));
+      for (const r of rows) held[name].set(r.id, JSON.stringify(r));
+      if (mirror()) for (const r of rows) committed[name].set(r.id, held[name].get(r.id)!);
+      list.length = 0;
+      for (const r of rows) { const m = mine.get(r.id); list.push(m && m.updatedAt > r.updatedAt ? m : r); mine.delete(r.id); }
+      list.push(...mine.values());
+    }
+  } catch (error) {
+    // the database will not answer. Before the move is finished the old keys still hold everything: go on with them. After it, never an empty app (Fable): the caller says so.
+    if (getMigrationState() === 'done') throw error;
+    idbOn = false;
+    unwatch();
+    for (const name of COLLECTIONS) { const list = lists()[name]; list.length = 0; list.push(...hydrate<unknown>(KEYS[name])); noteOnDisk(name); }
+    return;
+  }
+  unwatch();
+  // REPLAY: what the journal still holds was never confirmed. The newer copy wins (the stale tab's Reload journals this way too: persistence/reload.ts); what it adds is written by the flush below and then cleared.
+  for (const [collection, bucket] of Object.entries(journalReadAll())) {
+    if (!(collection in KEYS)) continue;
+    const name = collection as CollectionName, list = cache[name] as Row[];
+    for (const [id, entry] of Object.entries(bucket)) {
+      const i = list.findIndex((r) => r.id === id);
+      if ('deleted' in entry) { if (i >= 0) list.splice(i, 1); else journalClearId(name, id); continue; }
+      const record = entry.record as Row;
+      if (i >= 0 && list[i].updatedAt > record.updatedAt) { journalClearId(name, id); continue; }
+      if (i >= 0) list[i] = record; else list.push(record);
+      if (held[name].get(id) === JSON.stringify(record)) journalClearId(name, id);
+    }
+  }
+  const m = mirror();
+  if (m) { for (const name of COLLECTIONS) showCommitted(name); m.ready = true; }
+  for (const name of COLLECTIONS) {
+    const live = new Set((cache[name] as Row[]).map((r) => r.id));
+    for (const id of [...dirty[name]]) if (!live.has(id)) dirty[name].delete(id);
+    noteOnDisk(name);
+  }
+  flushNow();
+  notify();
+}
+
+// A READ BEFORE THE CACHE IS FILLED WOULD SEE AN EMPTY DEVICE, and could write over what is there: each is noted (window.wrizoEarlyReads), and a check holds the list empty.
+const early: string[] = [];
+function watch(): void {
+  for (const name of COLLECTIONS) Object.defineProperty(cache, name, { configurable: true, enumerable: true, get: () => { early.push(`${name} ${new Error().stack?.split('\n')[2]?.trim() ?? ''}`); return filling[name]; } });
+}
+function unwatch(): void {
+  for (const name of COLLECTIONS) Object.defineProperty(cache, name, { configurable: true, enumerable: true, writable: true, value: filling[name] });
+}
+if (typeof window !== 'undefined') (window as unknown as { wrizoEarlyReads?: string[] }).wrizoEarlyReads = early;
+
+/** Resolves once the cache holds what this device keeps. The app draws nothing before it (main.tsx). */
+export const storageReady: Promise<void> = idbOn ? (watch(), load()) : Promise.resolve();
+
+/** Sign-out: the device database is emptied with everything else (persistence/syncApply.ts clearWorkingStore). */
+export function forgetDeviceStore(): void {
+  epoch += 1;
+  for (const name of COLLECTIONS) { held[name].clear(); committed[name].clear(); showCommitted(name); }
+  journalClearAll();
+  clearMigrationState();
+  if (idbOn) for (const store of STORES) void idbClear(STORES, store).catch(() => {});
 }

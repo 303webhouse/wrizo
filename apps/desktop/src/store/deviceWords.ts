@@ -5,7 +5,7 @@
 //   wz.intake  the intake's kept words and theme, before there is an account
 //   wz.claim   a stamp telling this browser's other windows that the records moved (they reload and write nothing)
 // Nothing here deletes writing: what leaves the working store is written to wz.aside FIRST, and if the browser has no room for it, nothing moves.
-import { COLLECTIONS, DIRTY_KEY, KEYS, cache, dirty, flushNow, holdWritesForClaim, notify, persistDirty, scheduleFlush, type CollectionName } from './persistence/core';
+import { COLLECTIONS, DIRTY_KEY, KEYS, cache, dirty, flushNow, holdWritesForClaim, notify, persistDirty, scheduleFlush, type CollectionName, onIndexedDb, storageReady } from './persistence/core';
 import { clearWorkingStore } from './persistence/syncApply';
 import { getSyncBase, setSyncBase } from './persistence/syncBase';
 import { createJournalPage } from './persistence/journal';
@@ -48,7 +48,10 @@ const read = (key: string): string | null => { try { return localStorage.getItem
 
 // what was on this device when this page loaded: writing that is not in it was written on this page
 const keyOf = (collection: string, id: string): string => collection + ':' + id;
-const atLoad = new Set<string>(COLLECTIONS.flatMap((c) => (cache[c] as Row[]).map((r) => keyOf(c, r.id))));
+const atLoad = new Set<string>();
+// (read once the device's copy is in the cache: at once on the old path, else when storageReady answers, before anything of the app runs)
+const noteAtLoad = (): void => { for (const c of COLLECTIONS) for (const r of cache[c] as Row[]) atLoad.add(keyOf(c, r.id)); };
+if (onIndexedDb()) void storageReady.then(noteAtLoad, () => {}); else noteAtLoad();
 
 export function readOwner(): string | null { return read(OWNER_KEY); }
 function writeOwner(user: string): void { try { localStorage.setItem(OWNER_KEY, user); } catch { /* blocked: the device simply does not remember */ } }
