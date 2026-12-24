@@ -12,11 +12,12 @@ export function KeptFigure({ value, head = false, className = '', fallback = nul
   useEffect(() => {
     if (!key) return undefined;
     let on = true;
-    const who = JSON.parse(key) as NonNullable<typeof person>;
-    void Promise.all([import('../studio/people/draw'), head ? import('../studio/people/view') : null]).then(([d, v]) => {
-      if (on) setDrawn({ key, box: v ? v.cropOf(who, 'face') : '0 0 540 720', html: d.svg(who, id) });
+    void Promise.all([import('../studio/people/draw'), import('../studio/people/kept'), head ? import('../studio/people/view') : null]).then(([d, k, v]) => {
+      const who = k.personOfKept(value);   // her three colour names become the colours she is drawn with (INK's)
+      if (on && who) setDrawn({ key, box: v ? v.cropOf(who, 'face') : '0 0 540 720', html: d.svg(who, id) });
     }).catch(() => {});   // a part this copy has no shape for: her initial stays, and the saved value is left alone
     return () => { on = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` is the value: a new object with the same person draws nothing again
   }, [key, head, id]);
   if (!key || drawn?.key !== key) return <>{fallback}</>;
   return <svg className={`wz-kept ${className}`} data-kept={head ? 'head' : 'whole'} viewBox={drawn.box} preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: drawn.html }} />;

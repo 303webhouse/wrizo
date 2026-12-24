@@ -2,7 +2,6 @@ import { useState, type ClipboardEvent, type DragEvent, type KeyboardEvent } fro
 import { useDeskLexicon } from '../store/deskLexicon';
 import { generateId, getJournalEntryIncludingDeleted, getTombstonedBox } from '../store/persistence';
 import { liveBoxes } from '../store/boxTombstones';
-import { isKept } from '../store/keptPerson';
 import { boardName } from '../store/entryText';
 import { isPictureField, isPlaceField, picturesOn, placesOn, otherPlaces, type OtherBoard } from '../store/peoplePickers';
 import { useFileUrl } from '../store/useFileUrl';
@@ -175,15 +174,6 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: C
         onChange={(e) => { answered(card.id, row.id); apply((prev) => withCardValue(prev, card.id, row.id, e.target.value)); }} onPaste={wall} onDrop={wall} />
     );
   }
-  if (isKept(row.value)) {   // a kept person is no link: never the dash of a Board that is not there
-    return (
-      <span className="wz-cf-linked">
-        <span className="wz-cf-kept"><KeptFigure value={row.value} head /></span>
-        <button type="button" className="wz-cf-icon" aria-label={t('cardFieldClear').replace('{name}', () => name)} title={t('cardFieldClear').replace('{name}', () => name)}
-          onClick={() => apply((prev) => withCardValue(prev, card.id, row.id, null))}>×</button>
-      </span>
-    );
-  }
   if (row.value && typeof row.value === 'object') {
     // a kept person (store/keptPerson.ts) is no link: its row says "Kept" and never the dash of a Board that is not there; the Card's own drawing of her is PRESETS-B's
     const target = isKept(row.value) ? { name: t('diceSilKept'), gone: false } : linkTarget(boxes, row.value, boardId);
@@ -196,6 +186,7 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: C
       <span className="wz-cf-linked">
         {mark && (crest ? <span data-cf-mark="house"><Thumb file={crest} label="" /></span> : <CardMark mark={mark} />)}
         {picture && !target.gone && <Thumb file={picture} label={target.name} />}
+        {isKept(row.value) && <span className="wz-cf-kept"><KeptFigure value={row.value} head /></span>}
         <span className="wz-cf-line">
           <span className="wz-cf-link" data-card-link="" data-gone={target.gone ? '' : undefined} title={face ? target.name : undefined}>{picture && target.name === '—' ? t('cardFieldPicture') : target.name}</span>
           {words !== null && <span className="wz-cf-length"><span aria-hidden="true">· </span><span data-cf-words="">{t(words === 1 ? 'reorgWordsOne' : 'reorgWordsMany').replace('{n}', () => words.toLocaleString('en-US'))}</span></span>}
