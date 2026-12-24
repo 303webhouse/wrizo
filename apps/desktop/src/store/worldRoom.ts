@@ -67,7 +67,7 @@ export function worldBoards(boards: readonly WorldBoard[], timelineWord: string,
   };
 }
 
-export interface PersonRow { card: string; name: string; words: string; tags: string[]; picture?: string; house?: { name: string; crest?: string } }
+export interface PersonRow { card: string; name: string; words: string; tags: string[]; picture?: string; house?: { name: string; crest?: string }; born?: string }
 /** `when` is her words, as typed; `asks` is the preset's question while its Card is still unanswered (never an event of hers). */
 export interface EventRow { card: string; name: string; words: string; tags: string[]; picture?: string; when?: string; asks?: string }
 
@@ -101,6 +101,17 @@ const rowOf = (card: Box, at: ReturnType<typeof cardsById>): EventRow => {
   return { card: card.id, name: firstPlainLine(card.text ?? '') ?? '', words: plainLines(card.text ?? '').slice(1).join(' ').trim(), tags: tagsOf(card.text ?? ''), ...(picture ? { picture } : {}) };
 };
 
+// HOW OLD SOMEONE WAS (the brief's tip 5; built in, never saved): the last number of each, and only when both are counted the same way - the same words around the numbers, or one of the two a bare number. Never a guess
+const counted = (s: string): { n: number; words: string } | null => {
+  const all = s.match(/\d+/g);
+  return all ? { n: Number(all[all.length - 1]), words: s.toLowerCase().replace(/\d+/g, ' ').replace(/\s+/g, ' ').trim() } : null;
+};
+export function ageAt(born: string, when: string): number | null {
+  const a = counted(born), b = counted(when);
+  if (!a || !b || (a.words && b.words && a.words !== b.words)) return null;
+  return b.n >= a.n ? b.n - a.n : null;
+}
+
 /** The People panel: her Person Cards on the standing Board, in the Board's own order, each with her House and its crest. */
 export function peopleRows(board: WorldBoard, boards: readonly WorldBoard[]): PersonRow[] {
   const boxes = liveBoxes(board.boxes);
@@ -110,6 +121,8 @@ export function peopleRows(board: WorldBoard, boards: readonly WorldBoard[]): Pe
   const toHouse = new Set(['house', ...kindsOn(boxes).flatMap((k) => k.fields).filter((f) => f.to === 'house' && !f.hidden).map((f) => f.id)]);
   return walkOrder(boxes).filter((c) => !!c.cardKind && persons.has(c.cardKind)).map((card) => {
     const row: PersonRow = rowOf(card, at);
+    const born = card.fields?.born;
+    if (typeof born === 'string' && born.trim()) row.born = born.trim();
     for (const [field, v] of Object.entries(card.fields ?? {})) {
       if (!toHouse.has(field)) continue;
       const end = at(v);

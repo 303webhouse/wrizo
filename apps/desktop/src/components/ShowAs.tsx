@@ -26,7 +26,7 @@ const PATH: Record<BoardView, string> = {
   chart: 'M9 2a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM4 12a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM14 12a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM8 5.7L5 12.3M10 5.7l3 6.6M6 14h6',
 };
 
-function ViewIcon({ view }: { view: BoardView }) {
+export function ViewIcon({ view }: { view: BoardView }) {
   return (
     <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATH[view]} /></svg>
   );

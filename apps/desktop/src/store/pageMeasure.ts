@@ -6,6 +6,7 @@
 // nothing in it reads the window, so a resize or the Typewriter zoom never moves a break. It is hidden, inert and aria-hidden; nothing in it
 // is ever stored [pageMeasure §1]
 // PAGE NUMBERS S1: over that chain the copy wears the FILE's face, size and line (dressOf), so its pages are the Word file's; the chain still gives it the page's width, margins and row styles [pageMeasure §1c]
+import { withBuilt } from './builtSources';
 import type { JournalEntry } from '../types';
 import { EOF_GUARD } from './draftDecoration';
 import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './lineRows';
@@ -365,7 +366,8 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   return {
     title: set && !isAutoSet(set) && entries.every((x) => x.projectId === set.id) ? set.title : null,
     parts: entries.map((x) => ({
-      id: x.id, text: x.text || '', setup: pageSetupOf(x.pageSettings), face: x.pageSettings?.face?.name ?? WORD_FACE,
+      // a Section that builds itself takes the pages its list takes (store/builtSources.ts)
+      id: x.id, text: withBuilt(x).text || '', setup: pageSetupOf(x.pageSettings), face: x.pageSettings?.face?.name ?? WORD_FACE,
       points: x.pageSettings?.size ?? WORD_POINTS, name: (x.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, x.pageSettings?.level ?? 0)),
     })),
   };

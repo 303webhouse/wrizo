@@ -29,6 +29,9 @@
 /* BOARD CLICK-TO-CREATE - the empty board's starters fade out on the first click anywhere on the board. Opacity first, then they stop taking the pointer (visibility flips AFTER the
    fade), so a door that was itself the thing pressed still completes its click. */
 .wz-beginnings.wz-beginnings--faded{ opacity:0; visibility:hidden; transition:opacity .35s ease, visibility 0s linear .35s; }
+/* TUTOR-B (Dec 23): a Map opens with the pen in her hand, and its ink sheet (z 99999) lay over the offers, so a press on one drew a line. The doors stand over the ink; the row between them does not */
+.board-canvas-wrap:has(.wz-board-ink-sheet[data-ink='true']) .wz-beginnings[data-beginnings='board']{ z-index:100000; pointer-events:none; }
+.board-canvas-wrap:has(.wz-board-ink-sheet[data-ink='true']) .wz-beginnings[data-beginnings='board'] .wz-beginning{ pointer-events:auto; }
 /* BOARD CLICK-TO-CREATE - the ghost that follows the pointer while a card is being sized (functional default; the look follows the mockup). Never takes the pointer. */
 .board-create-ghost{ position:absolute; box-sizing:border-box; border:1px solid var(--accent-door); background:none; opacity:.7; pointer-events:none; z-index:50; border-radius:0; }
 /* the empty board's starters: a thin square outline at about 40%, lifted to full by hover and focus, fading on the first press (--faded); the board row only; the outline takes currentColor [beginnings §4]
@@ -393,6 +396,12 @@
 .wz-delete-btn:hover, .wz-delete-btn:focus-visible{ color:var(--text-hi); border-color:var(--text-mid); outline:none; }
 .wz-delete-go{ color:var(--brass); border-color:var(--brass); }
 .wz-delete-go:hover, .wz-delete-go:focus-visible{ background:color-mix(in srgb, var(--brass) 14%, transparent); color:var(--brass); border-color:var(--brass); }
+/* by day in Machina brass never stands alone on a light ground ("Trash" read 1.97 to 1: the walk, Dec 23): a brass fill, ink words */
+:root[data-theme='machina'][data-machina2-room='light'] .wz-delete-go{ background:var(--brass); color:#1E262E; }
+:root[data-theme='machina'][data-machina2-room='light'] .wz-delete-go:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--brass) 82%, #FFFFFF); color:#1E262E; }
+/* and in Arbor by day (1.6 to 1; Fable, Dec 23, 6:02 pm): the same brass fill, the day's own ink */
+:root[data-theme='plateau'][data-arbor2-room='day'] .wz-delete-go{ background:var(--brass); color:#2B1D12; border-color:var(--brass); }
+:root[data-theme='plateau'][data-arbor2-room='day'] .wz-delete-go:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--brass) 82%, #FFFFFF); color:#2B1D12; }
 /* THE PAGES POP-OUT'S ACTS (TRUST, Dec 19): the ask before a Move, a Copy To or an Add to This Project (reorg/PageActDialog.tsx) wears the delete dialog's own box; its list of Projects is a column of the same buttons */
 .wz-pageact{ min-width:300px; max-width:min(440px, 90vw); }
 .wz-pageact .wz-delete-title{ overflow-wrap:anywhere; }

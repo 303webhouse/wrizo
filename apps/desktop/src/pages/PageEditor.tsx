@@ -15,7 +15,7 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { PartFoot } from '../reorg/PartMoves';
 import { StoryButton } from '../reorg/story/StoryViews';
 import { PublishView } from '../reorg/PublishView';
-import { ExportWindow } from '../reorg/ExportWindow';
+import { ExportWindowDoor, useExportDoor } from '../reorg/exportDoor';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, setPartTemplate, splitPart } from '../reorg/parts';
 import { FluxReadouts } from '../components/FluxReadouts';
@@ -45,7 +45,10 @@ import { outlineNextRowPrefix, outlineShift } from '../store/outlineText';
 import { isTitlePageText } from '../store/titlePage';
 import { TitlePageSheet } from '../components/TitlePageSheet';
 import { TEMPLATE_WORD, TemplateSheet, TitleTemplateButtons } from '../components/TitleTemplates';
+import { BuiltList } from '../components/BuiltList';
 import { ImportReferences, type RefItem } from '../components/ImportReferences';
+import { requestDelete } from '../store/deleteGate';
+import { buildsItself, citedInDoc, sourceList } from '../store/builtSources';
 import { layoutStyleFor } from '../store/references';
 import { addReferenceBoard } from '../store/referenceActs';
 import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
@@ -57,7 +60,9 @@ import { takePartFocus } from '../reorg/partFocus';
 import { onWantNote, takeNote } from '../reorg/noteJump';
 import { markerAt, markersIn, readNotes } from '../reorg/footnotes';
 import { noteBase, numberNotes, type NoteBase } from '../store/noteMarks';
-import { citesIn, printCites, setCitePrinter } from '../store/citeMarks';
+import { setCiteInsert } from '../store/citeInsert';
+import { CiteBox } from '../components/CiteBox';
+import { citesIn, insertCiteAt, printCites, setCiteAt, setCitePrinter } from '../store/citeMarks';
 import { citeNamerFor, citePrinterFor, sourceCards } from '../store/citePrinter';
 import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
@@ -408,6 +413,31 @@ function PageEditorView({ id }: { id: string }) {
   const [nameFirst] = useState(() => sectionNameWanted() && isUnborn(id));
   const lastSavedRef = useRef(initialText);
   const editorRef = useRef<HTMLDivElement>(null);
+  const citeAtRef = useRef<(cardId: string) => void>(() => {});
+  // the small box under a cite (components/CiteBox.tsx): which cite, and whether it asked for her keys
+  const [citeBox, setCiteBox] = useState<{ n: number; ask: boolean } | null>(null);
+  useEffect(() => { setCiteBox(null); }, [id]);
+  // A SOURCES SECTION THAT BUILDS ITSELF (store/builtSources.ts; Fable, Dec 23): settled as she opens it (and again only when the editor is mounted anew), so the list never comes back over her caret
+  const sourcesHere = reorgTop && !unborn && !!realEntry && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'sources';
+  const listNow = () => sourceList(id, citedInDoc(getJournalEntry(id) ?? entry));
+  const builtKey = `${id}|${mode === 'journal' ? 'free' : 'on'}|${remount}`;
+  const builtRef = useRef<{ key: string; on: boolean }>({ key: '', on: false });
+  if (builtRef.current.key !== builtKey) builtRef.current = { key: builtKey, on: sourcesHere && mode !== 'journal' && !publishing && buildsItself({ ...entry, text }) && !!listNow() };
+  const built = builtRef.current.on && !publishing;
+  // while it is on the screen a change in what is cited draws it again
+  const [, setBuiltDrawn] = useState(0);
+  useEffect(() => (built ? subscribe(() => setBuiltDrawn((n) => n + 1)) : undefined), [built, id]);
+  const [builtUndo, setBuiltUndo] = useState<{ id: string; text: string } | null>(null);
+  // whether her caret is on a note's own line, as the page last saw it: a press in a menu takes the selection away and must not change the answer
+  const noteLineRef = useRef(false);
+  const citeOnNote = () => {
+    const el = editorRef.current, sel = el && getSelectionOffsets(el);
+    if (sel) { const at = Math.max(sel.start, sel.end); noteLineRef.current = textRef.current.startsWith('[^', textRef.current.lastIndexOf('\n', at - 1) + 1); }
+    return noteLineRef.current;
+  };
+  const citeOnNoteRef = useRef(citeOnNote);
+  citeOnNoteRef.current = citeOnNote;
+  useEffect(() => { setCiteInsert((cardId) => citeAtRef.current(cardId), () => citeOnNoteRef.current()); return () => setCiteInsert(null); }, []);
   // TOOLS #14-r3: the size box's HELD highlight (see holdSizeSelection below). A hook, so it lives up here with the others, above the vanished-page early return - r2 put it below that return (hooks-order-ast red)
   const heldSelRef = useRef<{ start: number; end: number } | null>(null);
   // ITEM 122 — the Draft rail's active state. Read from the DOM caret rather
@@ -653,6 +683,8 @@ function PageEditorView({ id }: { id: string }) {
   const leaveRef = useRef<() => void>(() => {});
   leaveRef.current = () => { flush(); flushNow(); };
   const [leaveStable] = useState(() => () => leaveRef.current());
+  // THE EXPORT WINDOW'S OTHER WAYS IN (Nick, Dec 21): Export on This Page in the Pages menu, and Ctrl + Shift + E (reorg/exportDoor.ts). What she typed is saved first.
+  useExportDoor(id, reorgUplink && reorgTop && !!realEntry, () => { leaveRef.current(); setExporting(true); });
   // THE REORG - the Parts tab's "Split here" (Fable, Nov 19 9:20 pm; INK's splitPart): her words are saved first, then the Part is cut at her
   // caret (the editor's own plain offsets, the coordinates its text is stored in). The tail is a new Part directly below; this page keeps the head,
   // which the editor adopts through #76's own path (nothing unsaved here, so the stored head is shown). No caret in the page: nothing is cut.
@@ -749,6 +781,8 @@ function PageEditorView({ id }: { id: string }) {
     const press = (e: MouseEvent) => {
       const cite = (e.target as Element | null)?.closest?.('.forward-only-editor .md-cite');
       if (!cite || cite.closest('.wz-letter-measure') || !window.getSelection()?.isCollapsed) return;
+      const n = Array.from(cite.closest('.forward-only-editor')?.querySelectorAll('.md-cite') ?? []).indexOf(cite);
+      if (mode === 'drafting') setCiteBox((was) => (was?.n === n && was.ask ? was : { n, ask: false }));
       const source = sourceCards().get(cite.getAttribute('data-cite') ?? '');
       if (!source) return;
       setLinkDock(id, { entryId: source.boardId, boxId: source.box.id });
@@ -756,7 +790,7 @@ function PageEditorView({ id }: { id: string }) {
     };
     document.addEventListener('click', press);
     return () => document.removeEventListener('click', press);
-  }, [id]);
+  }, [id, mode]);
   useEffect(() => {
     const read = () => {
       const here = getJournalEntry(id);
@@ -1111,6 +1145,11 @@ function PageEditorView({ id }: { id: string }) {
           onFocus={() => setFocused(true)}
           onBlur={() => { setFocused(false); flush(); }}
         />
+      ) : built ? (
+        <BuiltList text={listNow()} t={dt} onImport={refStyle && mode === 'drafting' ? () => setImporting(id) : null}
+          type={{ width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}
+          onUndo={builtUndo?.id === id ? () => { const was = builtUndo.text; setBuiltUndo(null); writeSection(was); } : null}
+          onEdit={() => { setBuiltUndo(null); writeSection(listNow()); }} />
       ) : titleSheet ? (
         <TitlePageSheet
           key={`${id}-title`}
@@ -1161,6 +1200,10 @@ function PageEditorView({ id }: { id: string }) {
       {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} /><MarkNumbers entryId={id} /><MarkBox entryId={id} /></>}
       {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}
       {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts). Never in Free Write (Nick, Dec 3): it is for the sentence, not for organizing; to move she X's out to Draft */}
+      {/* her own words in a Sources Section: the one quiet way back to the list that builds itself, asked first (store/builtSources.ts) */}
+      {sourcesHere && !built && mode === 'drafting' && !publishing && text.trim() !== '' && citedInDoc(entry).length > 0 && (
+        <div className="wz-built-back"><button type="button" data-built-back="" onClick={() => requestDelete(() => { const was = text; setBuiltUndo({ id, text: was }); writeSection(''); }, { title: dt('refsBuildAsk'), always: true, noDontAsk: true, word: 'replace' })}>{dt('refsBuildsItself')}</button></div>
+      )}
       {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} />}
       {warm.rect && (
         <div
@@ -1182,6 +1225,10 @@ function PageEditorView({ id }: { id: string }) {
           letterKeys={false}
           historyKey={entry.id}
         />
+      )}
+      {citeBox && citesIn(textRef.current)[citeBox.n] && (
+        <CiteBox key={citeBox.n} anchor={() => citeEl(citeBox.n)} page={citesIn(textRef.current)[citeBox.n].page} sentence={citesIn(textRef.current)[citeBox.n].sentence} ask={citeBox.ask} t={dt}
+          onKeep={(p, inSentence) => keepCite(citeBox.n, p, inSentence)} onPreview={(p) => previewCite(citeBox.n, p)} onClose={(back) => closeCiteBox(back)} />
       )}
     </div>
   );
@@ -1301,7 +1348,13 @@ function PageEditorView({ id }: { id: string }) {
   const offered = specialHere === 'title' ? titleOffers(styleGuideOf(id) ?? 'none') : [];
   // the sources Section's two (item 4), where its style keeps a list (AP has none)
   const refStyle = reorgTop ? layoutStyleFor(styleGuideOf(id) ?? 'none') : null;
-  const offersRefs = specialHere === 'sources' && !!refStyle;
+  const offersRefs = specialHere === 'sources' && !!refStyle && !built;   // not over a list that builds itself: its own head holds Import References
+  const writeSection = (next: string) => {
+    if (entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
+    onTextChange(next);
+    setModeSeed(next);
+    setRemount((n) => n + 1);
+  };
   const addReferences = (items: RefItem[]) => {
     const next = items.map((x) => x.line).join('\n');
     if (entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
@@ -1347,6 +1400,43 @@ function PageEditorView({ id }: { id: string }) {
       if (result.end > result.start) setSelectionOffsets(el, result.start, result.end);
     }
     return true;
+  };
+  // a cite from the Sources tab goes where her caret is, by a format press's own road: one step to Undo, and only where a format press is allowed (store/citeInsert.ts)
+  const citeAt = (cardId: string) => {
+    const el = editorRef.current;
+    if (!el || mode !== 'drafting' || typewriterForPage(id, textRef.current.trim().length === 0)) return;
+    el.focus();
+    const sel = getSelectionOffsets(el) ?? { start: textRef.current.length, end: textRef.current.length };
+    const r = insertCiteAt(textRef.current, Math.max(sel.start, sel.end), cardId);
+    if (!r) return;
+    getRegisteredUndoStack(el)?.record({ text: r.text, caret: r.caret }, 'atomic');
+    setText(r.text);
+    if (!writeRows(el, r.text, r.caret, r.caret)) decorateEditorFor(el, r.text, r.caret, setCaretOffset, t => decorateMarkdownForCard(t, r.caret));
+    setCiteBox({ n: citesIn(r.text).findIndex((c) => c.end === r.caret), ask: true });   // Cite asks for the page
+  };
+  citeAtRef.current = citeAt;
+  const citeEl = (n: number): Element | null => editorRef.current?.querySelectorAll('.md-cite')[n] ?? null;
+  // what the box keeps: the cite's own code rewritten, one step to Undo
+  const keepCite = (n: number, page: string, sentence: boolean) => {
+    const el = editorRef.current;
+    const r = el && setCiteAt(textRef.current, n, page, sentence);
+    if (!el || !r || r.text === textRef.current) return;
+    getRegisteredUndoStack(el)?.record({ text: r.text, caret: r.caret }, 'atomic');
+    setText(r.text);
+    if (!writeRows(el, r.text, r.caret, null)) decorateEditorFor(el, r.text, r.caret, setCaretOffset, t => decorateMarkdownForCard(t, null));
+  };
+  // as she types the page, the cite shows it: drawn only, written when she keeps it
+  const previewCite = (n: number, page: string) => {
+    const el = citeEl(n) as HTMLElement | null, drawn = el?.querySelector<HTMLElement>('.md-cite-t'), c = citesIn(textRef.current)[n];
+    if (!el || !drawn || !c || el.dataset.kind === 'note') return;
+    const out = citePrinterFor(id, dt)(c.id, page.trim().replace(/^pp?\.\s*/i, ''), c.sentence);
+    if (out !== null) drawn.dataset.t = out;
+  };
+  const closeCiteBox = (back: boolean) => {
+    const el = editorRef.current, c = citeBox && citesIn(textRef.current)[citeBox.n];
+    setCiteBox(null);
+    if (el) printCites(el);   // a previewed page she did not keep goes back
+    if (back && el && c) { el.focus(); setCaretOffset(el, c.end); }
   };
   const applyRailFormat = (action: FormatAction) => {
     if (mode !== 'drafting') return;   // 112-A's guard, unchanged in scope
@@ -1762,7 +1852,7 @@ function PageEditorView({ id }: { id: string }) {
             inkPermission={inkPermission}
             /* THE REORG - the Part arrows cap the page's own scrollbar from the paper's overlay slot (switch off: exactly today's readouts) */
                         readouts={unborn ? undefined : reorgTop
-              ? <><FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />{publishing && reorgUplink ? <PublishView entryId={entry.id} onClose={() => setPublishing(false)} onExport={barTheme === 'machina' ? () => setExporting(true) : undefined} /> : null /* #128: no Part arrows on the bar (see PartMoves.tsx) */}{!titleSheet && !layoutPick && mode !== 'journal' ? <StoryButton entryId={entry.id} /> : null /* Session to Story, in the top margin (?plans=1, Session Notes only) */}</>
+              ? <><FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />{publishing && reorgUplink ? <PublishView entryId={entry.id} onClose={() => setPublishing(false)} onExport={() => setExporting(true)} /> : null /* #128: no Part arrows on the bar (see PartMoves.tsx) */}{!titleSheet && !layoutPick && mode !== 'journal' ? <StoryButton entryId={entry.id} /> : null /* Session to Story, in the top margin (?plans=1, Session Notes only) */}</>
               : <FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />}
             framed
             firstRunGateActive={gateActive}
@@ -1777,7 +1867,7 @@ function PageEditorView({ id }: { id: string }) {
 
         {publishDialog}
         {/* a portal to the body: it stands over everything and takes no room here */}
-        {exporting && <ExportWindow entryId={entry.id} onClose={() => setExporting(false)} />}
+        {exporting && <ExportWindowDoor entryId={entry.id} onClose={() => setExporting(false)} />}
         {headingPopEl}
         {structureConfirmDialog}
         {pageFaceSheets}
@@ -1857,7 +1947,7 @@ function PageEditorView({ id }: { id: string }) {
       {chooser}
       {publishDialog}
         {/* a portal to the body: it stands over everything and takes no room here */}
-        {exporting && <ExportWindow entryId={entry.id} onClose={() => setExporting(false)} />}
+        {exporting && <ExportWindowDoor entryId={entry.id} onClose={() => setExporting(false)} />}
       {headingPopEl}
     </div>
   );

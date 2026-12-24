@@ -1,48 +1,90 @@
-/* THE EXPORT WINDOW (SCRIPT, Dec 23; reorg/ExportWindow.tsx; the Wrizors' export-01). Over the app: ways out, how it goes, the file's own page. Machina first; it draws from the theme's own surfaces and inks. */
+/* THE EXPORT WINDOW (SCRIPT, Dec 23; the rest of it EXPORT, Dec 23; reorg/ExportWindow.tsx and its parts; the Wrizors' export-01 to 08). Over the app: ways out, how it goes, the file's own page.
+   Machina first; it draws from the theme's own surfaces and inks. Its sizes are the size tables' (52-size-tokens.css): 1840 x 1040 at 2560, 1290 x 700 at 1366. */
 .wz-export-over{ position:fixed; inset:0; z-index:1200; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.55); }
-.wz-export{ box-sizing:border-box; width:min(1840px, calc(100vw - 64px)); height:min(1040px, calc(100vh - 64px)); display:flex; flex-direction:column; background:var(--chrome-surface); color:var(--text-hi); border:1px solid var(--ink-border); font-size:14px; outline:none; }
+.wz-export{ position:relative; box-sizing:border-box; width:min(1840px, calc(100vw - 76px)); height:min(1040px, calc(100vh - 68px)); display:flex; flex-direction:column; background:var(--chrome-surface); color:var(--text-hi); border:1px solid var(--ink-border); font-size:var(--sz-menu-row-words); outline:none; }
 /* the window itself takes the focus when it opens, for its keys: no ring round the whole of it */
 .wz-export:focus, .wz-export:focus-visible{ outline:none; box-shadow:none; }
-.wz-export-head{ display:flex; align-items:center; gap:14px; padding:16px 40px; border-bottom:1px solid var(--ink-border); flex:none; }
-.wz-export-head b{ font-size:22px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
-.wz-export-title, .wz-export h3{ font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
-.wz-export-sum, .wz-export-keys{ font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); white-space:nowrap; }
+.wz-export-head{ display:flex; align-items:center; gap:14px; box-sizing:border-box; height:76px; padding:0 40px; border-bottom:1px solid var(--ink-border); flex:none; }
+.wz-export-head b{ font-size:calc(var(--sz-menu-row-words) + 7px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+.wz-export-title, .wz-export h3{ font-size:var(--sz-menu-label); letter-spacing:.12em; text-transform:uppercase; }
+.wz-export-sum, .wz-export-keys{ font-size:var(--sz-menu-label); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); white-space:nowrap; }
 .wz-export-keys{ margin-left:auto; }
-.wz-export-icon{ display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; flex:none; padding:0; background:none; border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:18px; cursor:pointer; }
+.wz-export-icon{ display:inline-flex; align-items:center; justify-content:center; width:var(--sz-btn-h); height:var(--sz-btn-h); flex:none; padding:0; background:none; border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:18px; cursor:pointer; }
+.wz-export-close{ border-color:transparent; }
+.wz-export-glyph{ width:var(--sz-btn-icon); height:var(--sz-btn-icon); flex:none; }
 .wz-export-icon:focus-visible, .wz-export button:focus-visible, .wz-export input:focus-visible{ outline:1px solid var(--brass); outline-offset:1px; }
-.wz-export-cols{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 560fr) minmax(0, 560fr) minmax(0, 520fr); gap:0; padding:24px 40px; }
-.wz-export-cols > section{ min-height:0; min-width:0; overflow-y:auto; padding:0 28px; }
-.wz-export-cols > section:first-child{ padding-left:0; }
-.wz-export-cols > section:last-child{ padding-right:0; }
+.wz-export-cols{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0, 600fr) minmax(0, 600fr) minmax(0, 560fr); gap:0; padding:28px 40px 24px; }
+.wz-export-cols > section{ min-height:0; min-width:0; overflow-y:auto; padding:0 30px; }
+.wz-export-cols > section:first-child{ padding:0 40px 0 0; }
+.wz-export-cols > section:last-child{ padding:0 0 0 40px; }
 .wz-export-cols > section + section{ border-left:1px solid var(--ink-border); }
 .wz-export h3{ margin:0 0 12px; font-weight:400; color:var(--text-mid); }
-.wz-export h3 span{ margin-left:12px; letter-spacing:normal; text-transform:none; font-size:14px; }
-.wz-export-how h3{ margin-top:22px; padding-bottom:8px; border-bottom:1px solid var(--ink-border); }
-.wz-export-how h3:first-child{ margin-top:0; }
+/* the ways out: the cards, then the two copies in the sixth place */
 .wz-export-cards{ display:grid; grid-template-columns:repeat(2, minmax(0, 268px)); gap:24px; }
-.wz-export-card{ position:relative; height:196px; background:color-mix(in srgb, var(--text-hi) 5%, transparent); border:2px solid transparent; }
-.wz-export-card.is-on{ border-color:var(--brass); }
-.wz-export-pick{ display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:6px; width:100%; height:100%; padding:16px; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
-.wz-export-doc{ display:inline-flex; align-items:flex-end; justify-content:center; width:58px; height:74px; margin-bottom:auto; padding-bottom:8px; box-sizing:border-box; border:1.5px solid var(--text-hi); font-size:11px; font-weight:700; }
-.wz-export-name{ font-size:16px; font-weight:700; }
-.wz-export-name i{ font-style:normal; font-weight:400; font-size:13px; color:var(--text-mid); }
+/* a screenplay's names and lines are longer: the first column takes the room the second does not need (the Wrizors' export-06) */
+.wz-export-cards--script{ grid-template-columns:minmax(0, 300px) minmax(0, 236px); }
+.wz-export-cards--script .wz-export-name{ white-space:nowrap; }
+.wz-export-grip.is-still{ cursor:default; }
+.wz-export-card{ position:relative; box-sizing:border-box; height:196px; background:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); border:1px solid var(--ink-border); }
+.wz-export-card.is-on{ border-color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }
+.wz-export-card:hover{ background:color-mix(in srgb, var(--text-hi) 9%, var(--chrome-surface)); }
+.wz-export-card:hover .wz-export-art .wz-export-band{ fill:color-mix(in srgb, var(--text-hi) 9%, var(--chrome-surface)); }
+.wz-export-pick{ display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:4px; width:100%; height:100%; padding:16px; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.wz-export-art{ display:block; height:92px; width:auto; flex:none; margin-bottom:auto; overflow:visible; }
+.wz-export-pick .wz-export-art .wz-export-band{ fill:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); }
+.wz-export-art .wz-export-band{ fill:var(--chrome-surface); }
+.wz-export-name{ font-size:calc(var(--sz-menu-row-words) + 3px); font-weight:700; }
+.wz-export-name i{ font-style:normal; font-weight:400; font-size:var(--sz-menu-row-words); color:var(--text-mid); }
 .wz-export-card.is-on .wz-export-name{ color:var(--brass); }
 /* by day the orange on pale reads at about 2 to 1: the name stays in the ink and the edge says which (Fable, Dec 23) */
 :root[data-theme='machina'][data-machina2-room='light'] .wz-export-card.is-on .wz-export-name{ color:var(--text-hi); }
 .wz-export-for{ color:var(--text-mid); }
-.wz-export-num{ position:absolute; top:18px; right:58px; color:var(--text-mid); font-size:12px; }
+.wz-export-num{ position:absolute; top:10px; right:calc(var(--sz-btn-h) + 20px); line-height:var(--sz-btn-h); color:var(--text-mid); font-size:var(--sz-menu-label); }
 .wz-export-quick{ position:absolute; top:10px; right:10px; }
-.wz-export-parts{ list-style:none; margin:0 0 8px; padding:0; }
-.wz-export-parts label{ display:flex; align-items:center; gap:12px; min-height:32px; cursor:pointer; }
+.wz-export-copies{ display:flex; flex-direction:column; justify-content:center; gap:14px; }
+.wz-export-btn{ display:inline-flex; align-items:center; justify-content:center; gap:10px; height:var(--sz-btn-h); padding:0 16px; box-sizing:border-box; background:color-mix(in srgb, var(--text-hi) 9%, transparent); border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:var(--sz-btn-words); white-space:nowrap; cursor:pointer; }
+/* what goes out and how: folds, the Sections with their grips and ticks, the Page's own settings, what the way does with them */
+/* (the h3 named here: a bare class loses to `.wz-export h3` above, and the head then sits on the row before it) */
+.wz-export h3.wz-export-fold{ margin:22px 0 6px; border-bottom:1px solid var(--ink-border); }
+.wz-export-how > h3.wz-export-fold:first-child{ margin-top:0; }
+.wz-export .wz-export-fold button{ display:flex; align-items:center; gap:16px; width:100%; min-height:28px; padding:0 0 6px; background:none; border:0; color:var(--text-mid); font:inherit; letter-spacing:inherit; text-transform:inherit; cursor:pointer; }
+.wz-export-fold-note{ letter-spacing:normal; text-transform:none; font-size:var(--sz-menu-row-words); }
+.wz-export-fold i{ margin-left:auto; font-style:normal; }
+.wz-export-parts{ list-style:none; margin:0 0 4px; padding:0 0 4px; border-bottom:1px solid var(--ink-border); }
+.wz-export-parts li{ display:flex; align-items:center; gap:8px; min-height:var(--sz-menu-row-h); }
+.wz-export-parts li[data-drop='before']{ box-shadow:inset 0 2px 0 var(--brass); }
+.wz-export-parts li[data-drop='after']{ box-shadow:inset 0 -2px 0 var(--brass); }
+.wz-export-parts label{ display:flex; align-items:center; gap:12px; flex:1; min-width:0; min-height:var(--sz-menu-row-h); cursor:pointer; }
+.wz-export-parts label span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* a screenplay's rows say what goes out and are not ticked: a mark where one goes, why where one does not */
+.wz-export-goes{ display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; flex:none; }
+.wz-export-goes .wz-export-glyph{ width:16px; height:16px; stroke-width:2.4; }
+.wz-export-rowname{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wz-export-left{ flex:none; color:var(--text-mid); font-size:var(--sz-menu-label); white-space:nowrap; }
+.wz-export-parts li:focus-visible{ outline:1px solid var(--brass); outline-offset:1px; }
+.wz-export-grip{ display:inline-flex; align-items:center; justify-content:center; width:20px; height:var(--sz-menu-row-h); flex:none; padding:0; background:none; border:0; color:var(--text-mid); cursor:grab; }
+.wz-export-grip .wz-export-glyph{ stroke-width:2; }
+.wz-export-own{ flex:none; padding:1px 10px; border:1px solid var(--ink-border); border-radius:999px; font-size:var(--sz-menu-label); color:var(--text-mid); white-space:nowrap; }
 .wz-export input[type='checkbox']{ accent-color:var(--brass); margin:0; }
-.wz-export-row{ display:flex; align-items:center; gap:12px; min-height:40px; }
+.wz-export-row{ display:flex; align-items:center; gap:12px; min-height:var(--sz-menu-row-h); }
 .wz-export-row > span:first-child{ margin-right:auto; }
-.wz-export-attached{ color:var(--text-mid); }
+.wz-export-attached{ color:var(--text-mid); white-space:nowrap; }
+.wz-export-ownline{ margin-top:6px; padding-top:6px; border-top:1px solid var(--ink-border); color:var(--text-mid); }
+.wz-export-note{ margin:4px 0 0; color:var(--text-mid); line-height:1.6; }
+.wz-export-q{ font-size:var(--sz-menu-row-words); }
 /* the switches and Page Settings' rows start at the edge the rows above start at (the panel's own inset is the menu's, not the window's) */
 .wz-export-setup .wz-page-setup{ padding:0; }
-.wz-export-btn{ height:30px; padding:0 14px; background:color-mix(in srgb, var(--text-hi) 9%, transparent); border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; cursor:pointer; }
+/* the "?" card and a Section's own settings stand in the column's place */
+.wz-export-backline{ padding:0; background:none; border:0; color:var(--text-mid); font:inherit; cursor:pointer; }
+.wz-export-about-head{ display:flex; align-items:flex-end; gap:40px; margin:28px 0 24px; }
+.wz-export-lab{ display:block; font-size:var(--sz-menu-label); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
+.wz-export-about-head b{ font-size:calc(var(--sz-menu-row-words) + 7px); }
+.wz-export-about p{ margin:0 0 1.4em; line-height:1.6; }
+.wz-export-section-name{ display:block; margin:20px 0 4px; font-size:calc(var(--sz-menu-row-words) + 3px); }
+.wz-export-section-panel h3{ margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid var(--ink-border); }
+/* the file's own page, what there is to check, its name and the one button */
 .wz-export-see{ display:flex; flex-direction:column; align-items:center; gap:14px; }
-.wz-export-preview{ flex:1 1 0; min-height:0; width:100%; display:flex; justify-content:center; }
+.wz-export-preview{ flex:0 1 648px; min-height:0; width:100%; display:flex; justify-content:center; }
 .wz-export-sheet{ height:100%; max-width:100%; aspect-ratio:612 / 792; box-shadow:0 2px 14px rgba(0,0,0,.35); }
 .wz-export-sheet text{ font-family:'Courier Prime', monospace; fill:#161616; }
 .wz-export-sheet line{ stroke:#161616; stroke-width:.7; }
@@ -52,25 +94,180 @@
 .wz-export .wz-export-word :is(h1, h2, h3, h4){ margin:0 0 .6em; padding:0; border:0; color:inherit; font-family:inherit; font-size:1.25em; font-weight:700; letter-spacing:normal; text-transform:none; }
 .wz-export .wz-export-word h1{ font-size:1.7em; }
 .wz-export-plain{ margin:0; font-family:'Courier Prime', ui-monospace, monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+/* a .fdx's paragraphs, set by their types as a script reads */
+.wz-export-fdx{ font-family:'Courier Prime', ui-monospace, monospace; }
+.wz-export-fdx p[data-type='Scene Heading']{ font-weight:700; }
+.wz-export-fdx p[data-type='Character']{ margin:0 0 0 38%; }
+.wz-export-fdx p[data-type='Parenthetical']{ margin:0 25% 0 30%; }
+.wz-export-fdx p[data-type='Dialogue']{ margin:0 20% .7em 20%; }
+.wz-export-fdx p[data-type='Transition']{ text-align:right; }
+.wz-export-none{ display:flex; align-items:center; justify-content:center; padding:0 10%; text-align:center; background:#e6e6e3; color:#555; }
 .wz-export-pager{ display:flex; align-items:center; gap:14px; color:var(--text-mid); }
-.wz-export-before, .wz-export-said{ margin:0; min-height:18px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-mid); text-align:center; }
-.wz-export-said{ text-transform:none; letter-spacing:normal; }
-.wz-export-file{ display:flex; align-items:center; gap:10px; width:100%; min-height:36px; padding:0 12px; box-sizing:border-box; border:1px solid var(--ink-border); }
-.wz-export-file span{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
-.wz-export-file input{ flex:1; min-width:0; background:none; border:0; color:var(--text-hi); font:inherit; }
+.wz-export-before, .wz-export-said{ margin:0; min-height:18px; }
+.wz-export-before--clear{ display:flex; align-items:center; justify-content:center; gap:10px; font-size:var(--sz-menu-label); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); text-align:center; }
+.wz-export-said{ font-size:var(--sz-menu-label); color:var(--text-mid); text-align:center; }
+.wz-export-bx{ flex:none; box-sizing:border-box; width:100%; padding:10px 14px; border:1px solid var(--ink-border); }
+.wz-export-bx.is-stopped{ border-color:var(--text-hi); }
+.wz-export-bx-head{ display:flex; justify-content:space-between; gap:12px; padding-bottom:8px; margin-bottom:4px; border-bottom:1px solid var(--ink-border); font-size:var(--sz-menu-label); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
+.wz-export .wz-export-bx > :is(button, p[data-bx-line]){ display:flex; align-items:center; gap:12px; width:100%; min-height:var(--sz-menu-row-h); margin:0; padding:0; background:none; border:0; color:var(--text-hi); font:inherit; text-align:left; }
+.wz-export .wz-export-bx > button{ cursor:pointer; }
+/* a hair between one line and the next, as drawn (export-07) */
+.wz-export .wz-export-bx > [data-bx-line] + [data-bx-line]{ border-top:1px solid var(--ink-border); }
+.wz-export-bx b{ min-width:1.5em; }
+.wz-export-bx i{ margin-left:auto; font-style:normal; color:var(--text-mid); }
+.wz-export-bx-block{ margin:6px 0 2px; font-weight:700; }
+.wz-export-bx ul{ margin:0 0 4px; padding:0 0 0 calc(1.5em + 12px); list-style:none; color:var(--text-mid); }
+.wz-export-file{ display:flex; align-items:center; gap:10px; width:100%; min-height:var(--sz-btn-h); padding:0 12px; box-sizing:border-box; border:1px solid var(--ink-border); background:color-mix(in srgb, var(--text-hi) 5%, transparent); cursor:text; }
+.wz-export-file > span:first-child{ font-size:var(--sz-menu-label); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
+.wz-export-filename{ display:flex; align-items:baseline; flex:1; min-width:0; }
+.wz-export-file input{ flex:0 1 auto; min-width:0; field-sizing:content; padding:0; background:none; border:0; color:var(--text-hi); font:inherit; }
+/* the Page's name stands there as the file's until she types another */
+.wz-export-file input::placeholder{ color:var(--text-hi); opacity:1; }
+.wz-export-file input:focus::placeholder{ color:var(--text-mid); }
 .wz-export-file i{ font-style:normal; color:var(--text-mid); }
-.wz-export-go{ flex:none; width:100%; min-height:56px; background:var(--text-hi); color:var(--chrome-surface); border:2px solid var(--brass); font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+.wz-export-rename{ align-self:flex-start; }
+.wz-export-go{ flex:none; display:flex; align-items:center; justify-content:center; gap:12px; width:100%; min-height:56px; background:var(--text-hi); color:var(--chrome-surface); border:2px solid var(--text-hi); font:inherit; font-size:calc(var(--sz-btn-words) + 2px); font-weight:700; cursor:pointer; }
+.wz-export-go:hover{ border-color:var(--brass); }
+.wz-export .wz-export-go:focus-visible{ border-color:var(--brass); outline:2px solid var(--brass); outline-offset:1px; }
+/* It Makes: beside the cards, over the middle column, and never in the pointer's way */
+.wz-export-rest{ position:absolute; z-index:2; pointer-events:none; }
+.wz-export-makes{ box-sizing:border-box; width:min(492px, 38vw); padding:18px 20px; background:var(--chrome-surface); border:1px solid var(--text-hi); box-shadow:0 8px 28px rgba(0,0,0,.45); }
+.wz-export-makes-top{ display:flex; align-items:flex-end; gap:28px; margin-bottom:12px; }
+.wz-export-makes-top .wz-export-art{ height:72px; margin:0; }
+.wz-export-makes-top b{ display:block; font-size:calc(var(--sz-menu-row-words) + 3px); line-height:1.3; }
+.wz-export-makes-row{ display:grid; grid-template-columns:8em minmax(0, 1fr); gap:10px; padding:3px 0; line-height:1.45; }
 @media (max-height:900px){
+  .wz-export-head{ height:52px; padding:0 20px; }
+  .wz-export-cols{ padding:14px 20px; }
   .wz-export-card{ height:124px; }
-  .wz-export-doc{ display:none; }
-  .wz-export-cols{ padding:16px 24px; }
-  .wz-export-head{ padding:10px 24px; }
-  .wz-export-go{ min-height:44px; }
+  .wz-export-pick{ gap:2px; padding:10px 8px 8px; }
+  .wz-export-art{ height:54px; }
+  .wz-export-num, .wz-export-quick{ top:6px; }
+  .wz-export-preview{ flex-basis:388px; }
+  .wz-export-see{ gap:10px; }
+  .wz-export-go{ min-height:40px; }
+  .wz-export h3.wz-export-fold{ margin-top:12px; }
+  .wz-export-cards--script .wz-export-name{ font-size:var(--sz-menu-row-words); }
+  .wz-export-cards--script .wz-export-for{ line-height:1.2; }
 }
 @media (max-width:1500px){
+  .wz-export-cols{ grid-template-columns:minmax(0, 392fr) minmax(0, 470fr) minmax(0, 388fr); }
+  .wz-export-cols > section{ padding:0 15px; }
+  .wz-export-cols > section:first-child{ padding:0 20px 0 0; }
+  .wz-export-cols > section:last-child{ padding:0 0 0 20px; }
   .wz-export-cards{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+  /* a screenplay's line under the name can take two lines here: every card keeps room for two, so a row's names stay level */
+  .wz-export-cards--script .wz-export-for{ min-height:2lh; }
+}
+@media (max-width:1200px){
   .wz-export-keys{ display:none; }
   .wz-export-head .wz-export-sum{ margin-right:auto; }
 }
 /* Make Default stands at the right, its own width, as in Page Settings (Fable, Dec 23) */
 .wz-export-setup .wz-page-setup .wz-cascade-action{ display:block; width:fit-content; margin-left:auto; }
+/* Publish's way in: the arrow before the word */
+.reorg-pub-btn[data-pub-window]{ display:inline-flex; align-items:center; gap:6px; }
+.reorg-pub-btn[data-pub-window] .wz-export-glyph{ width:13px; height:13px; }
+.sprint-modal .publish-export-window{ display:inline-flex; align-items:center; gap:6px; }
+.sprint-modal .publish-export-window .wz-export-glyph{ width:13px; height:13px; }
+
+/* ---- THE OTHER THREE ROOMS (EXPORT, tip 3; the Wrizors' export-01, -06 and -07 in each dress). Every colour is one of the theme's live values. ---- */
+
+/* ARBOR: the olive alcove of the doors (26-new-doors.css), by night and by day: deep olive, the cards the doors' own olive, cream ink, serif small capitals, a dashed rule under the head. */
+:root[data-arbor2][data-theme='plateau'] .wz-export-over{
+  --chrome-surface:#3F4622; --ink-900:#3F4622; --ink-800:#4B5329; --ink-border:rgba(255,248,234,.3); --ink-border-strong:rgba(255,248,234,.55);
+  --text-hi:#FFF8EA; --text-mid:color-mix(in srgb, #FFF8EA 82%, #3F4622); --text-low:color-mix(in srgb, #FFF8EA 82%, #3F4622);
+  --wz-export-chosen:color-mix(in srgb, var(--brass) 70%, #FFF8EA);
+  font-family:var(--arbor2-chrome-face);
+}
+:root[data-theme='plateau'][data-arbor2-room='day'] .wz-export-over{ background:rgba(0,0,0,.35); }
+/* the drawn look's night recipe on the alcove's own ground: its day values are dark inks, and the alcove is dark by day too */
+:root[data-arbor2][data-theme='plateau'] .wz-export-over [data-drawn]{
+  --drawn-ground:var(--ink-900); --drawn-fill:var(--ink-800); --drawn-ink:var(--text-hi);
+  --drawn-tint:color-mix(in srgb, var(--brass) 13%, var(--drawn-ground)); --drawn-chosen-ink:var(--wz-export-chosen); --drawn-line:var(--brass);   /* mixed with the ground as the drawn look mixes it; over the fill her chosen chip read 3.88 */
+  --drawn-quiet:color-mix(in srgb, var(--text-hi) 66%, var(--ink-900));
+}
+:root[data-arbor2][data-theme='plateau'] .wz-export{ border-radius:8px; }
+:root[data-arbor2][data-theme='plateau'] .wz-export-head{ margin:0 40px; padding:0; border-bottom:1px dashed var(--ink-border-strong); }
+:root[data-arbor2][data-theme='plateau'] :is(.wz-export h3, .wz-export-title, .wz-export-sum, .wz-export-bx-head, .wz-export-file > span:first-child, .wz-export-before--clear){
+  font-family:var(--font-prose); font-variant:small-caps; text-transform:none; letter-spacing:.06em; font-size:calc(var(--sz-menu-row-words) + 1px); }
+:root[data-arbor2][data-theme='plateau'] .wz-export-fold-note{ font-family:var(--arbor2-chrome-face); font-variant:normal; }
+:root[data-arbor2][data-theme='plateau'] .wz-export-head b{ font-family:var(--font-prose); font-style:italic; font-weight:400; font-size:calc(var(--sz-menu-row-words) + 13px); }
+:root[data-arbor2][data-theme='plateau'] .wz-export-card{ background:var(--ink-800); border-radius:6px; }
+:root[data-arbor2][data-theme='plateau'] .wz-export-card:hover{ background:color-mix(in srgb, var(--text-hi) 5%, var(--ink-800)); }
+:root[data-arbor2][data-theme='plateau'] .wz-export-pick .wz-export-art .wz-export-band{ fill:var(--ink-800); }
+:root[data-arbor2][data-theme='plateau'] .wz-export-card:hover .wz-export-art .wz-export-band{ fill:color-mix(in srgb, var(--text-hi) 5%, var(--ink-800)); }
+:root[data-arbor2][data-theme='plateau'] .wz-export-card.is-on .wz-export-name{ color:var(--wz-export-chosen); }
+:root[data-arbor2][data-theme='plateau'] :is(.wz-export-btn, .wz-export-file){ background:color-mix(in srgb, #000 14%, var(--chrome-surface)); }
+:root[data-arbor2][data-theme='plateau'] :is(.wz-export-icon, .wz-export-btn, .wz-export-go, .wz-export-file, .wz-export-bx, .wz-export-makes){ border-radius:4px; }
+/* the file's page stays paper, the theme's own light paper */
+:root[data-arbor2][data-theme='plateau'] .wz-export-sheet > rect{ fill:#F3EDE1; }
+:root[data-arbor2][data-theme='plateau'] .wz-export-word{ background:#F3EDE1; }
+
+/* FLUX: "Export // Output" on a band of its own, three nodes on a wire, a code bar on each card, the uplink's fills and lines (24-reorg-flux-uplink.css), capitals. */
+:root[data-flux3][data-theme='flux'] .wz-export-over{ font-family:var(--font-chromeLabel); }
+:root[data-flux3][data-theme='flux'] .wz-export{ border-color:color-mix(in srgb, #00C2FF 55%, var(--chrome-surface)); text-transform:uppercase; letter-spacing:.03em; }
+:root[data-flux3][data-theme='flux'] .wz-export button{ text-transform:uppercase; letter-spacing:inherit; }
+/* what she types, what the file says, and the sentences that explain stay as written */
+:root[data-flux3][data-theme='flux'] .wz-export :is(input, textarea, .wz-export-preview, .wz-export-preview *, .wz-export-note, .wz-export-about, .wz-export-about *, .wz-export-makes, .wz-export-makes *, .wz-export-said, .wz-export-code, .wz-export-file i){ text-transform:none; }
+:root[data-flux3][data-theme='flux'] .wz-export-fold-note{ text-transform:uppercase; letter-spacing:.06em; }
+:root[data-flux3][data-theme='flux'] .wz-export-head{ background:#0A2A33; border-bottom-color:#1F5560; }
+:root[data-flux3][data-theme='flux'] .wz-export-title{ color:#7EB4C4; }
+:root[data-flux3][data-theme='flux'] .wz-export-head b{ font-weight:600; letter-spacing:.06em; }
+.wz-export-steps{ display:flex; align-items:center; gap:18px; margin-left:auto; font-size:var(--sz-menu-label); letter-spacing:.16em; text-transform:uppercase; color:#7EB4C4; white-space:nowrap; }
+.wz-export-wire{ display:flex; align-items:center; }
+.wz-export-wire i{ position:relative; box-sizing:border-box; width:11px; height:11px; border:1px solid #7EB4C4; border-radius:50%; }
+.wz-export-wire i[data-lit]{ background:var(--brass); border-color:var(--brass); }
+.wz-export-wire i + i{ margin-left:34px; }
+.wz-export-wire i + i::before{ content:''; position:absolute; top:4px; right:100%; width:34px; height:1px; margin-right:1px; background:#7EB4C4; }
+:root[data-flux3][data-theme='flux'] .wz-export-card{ padding-top:20px; background:#04141A; border-color:#1F5560; }
+:root[data-flux3][data-theme='flux'] .wz-export-card.is-on{ border-color:var(--brass); }
+:root[data-flux3][data-theme='flux'] .wz-export-card:hover{ background:#0A2A33; }
+.wz-export-code{ position:absolute; top:-1px; left:-1px; right:-1px; height:20px; padding:0 12px; box-sizing:border-box; border:1px solid #1F5560; background:#0A2A33; color:#7EB4C4; font-size:var(--sz-menu-label); line-height:18px; letter-spacing:.06em; white-space:nowrap; overflow:hidden; }
+:root[data-flux3][data-theme='flux'] .wz-export-card.is-on .wz-export-code{ color:var(--brass); border-bottom:2px solid var(--brass); }
+:root[data-flux3][data-theme='flux'] .wz-export-quick{ top:30px; }
+:root[data-flux3][data-theme='flux'] .wz-export-name i{ display:none; }
+:root[data-flux3][data-theme='flux'] .wz-export-pick .wz-export-art .wz-export-band{ fill:#04141A; }
+:root[data-flux3][data-theme='flux'] .wz-export-card:hover .wz-export-art .wz-export-band{ fill:#0A2A33; }
+:root[data-flux3][data-theme='flux'] :is(.wz-export-icon, .wz-export-btn, .wz-export-file){ background:#04141A; border-color:#7EB4C4; }
+:root[data-flux3][data-theme='flux'] :is(.wz-export-icon, .wz-export-btn):hover{ background:#0A2A33; }
+:root[data-flux3][data-theme='flux'] .wz-export-close{ border-color:transparent; background:none; }
+
+/* NOMAD: square, no edges on the cards, the chosen picture in a circle, his Export glyph in the head, rows of 44, the taller window; its own colours by night and by day. */
+:root[data-theme='nomad'] .wz-export-over{ --brass:var(--nomad-act); }
+:root[data-theme='nomad'][data-nomad-room='light'] .wz-export-over{ background:rgba(0,0,0,.28); }
+:root[data-theme='nomad'] .wz-export{ height:min(1110px, calc(100vh - 68px)); border-radius:0; }
+:root[data-theme='nomad'] .wz-export-mark{ width:22px; height:22px; }
+:root[data-theme='nomad'] .wz-export-title{ font-size:calc(var(--sz-menu-row-words) + 6px); font-weight:700; letter-spacing:0; text-transform:none; }
+:root[data-theme='nomad'] .wz-export-head b{ font-size:var(--sz-menu-label); letter-spacing:.14em; text-transform:uppercase; }
+:root[data-theme='nomad'] :is(.wz-export-btn, .wz-export-go, .wz-export-file, .wz-export-bx, .wz-export-makes, .wz-export-icon){ border-radius:0; }
+:root[data-theme='nomad'] .wz-export-quick{ border-radius:50%; }
+:root[data-theme='nomad'] .wz-export-card{ border-width:0; border-radius:0; background:transparent; }
+:root[data-theme='nomad'] .wz-export-card.is-on{ box-shadow:none; }
+:root[data-theme='nomad'] .wz-export-card:hover{ background:color-mix(in srgb, var(--text-hi) 5%, transparent); }
+:root[data-theme='nomad'] .wz-export-pick .wz-export-art .wz-export-band{ fill:var(--chrome-surface); }
+:root[data-theme='nomad'] .wz-export-card:hover .wz-export-art .wz-export-band{ fill:color-mix(in srgb, var(--text-hi) 5%, var(--chrome-surface)); }
+:root[data-theme='nomad'] .wz-export-card.is-on .wz-export-name{ color:var(--nomad-act-word); }
+.wz-export-halo{ display:flex; align-items:center; justify-content:center; flex:none; box-sizing:border-box; width:118px; height:118px; margin:-13px 0 auto -12px; border:1px solid transparent; border-radius:50%; }
+.wz-export-halo .wz-export-art{ margin:0; }
+:root[data-theme='nomad'] .wz-export-card.is-on .wz-export-halo{ border-color:var(--nomad-act); color:var(--nomad-act); }
+:root[data-theme='nomad'] .wz-export-how .wz-export-parts li, :root[data-theme='nomad'] .wz-export-how .wz-export-parts label, :root[data-theme='nomad'] .wz-export-how .wz-export-row{ min-height:44px; }
+:root[data-theme='nomad'] .wz-export-grip{ height:44px; }
+/* the file's page is the room's own paper at night, as the Wrizors drew it in Flux and Nomad */
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet > rect{ fill:var(--paper); }
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet text{ fill:var(--ink-on-paper); }
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet line{ stroke:var(--ink-on-paper); }
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-word, .wz-export-none){ background:var(--paper); color:var(--ink-on-paper); }
+/* a dark page on a dark window needs its edge, as the Wrizors drew it */
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-sheet, .wz-export-word, .wz-export-none){ outline:1px solid var(--ink-border); }
+
+/* with no keys line or steps (Arbor, Nomad) Close stands at the right all the same */
+.wz-export-head > .wz-export-sum + .wz-export-close{ margin-left:auto; }
+
+@media (max-height:900px){
+  :root[data-flux3][data-theme='flux'] .wz-export-card{ padding-top:16px; }
+  .wz-export-code{ height:16px; line-height:14px; }
+  :root[data-flux3][data-theme='flux'] .wz-export-art{ height:48px; }
+  :root[data-flux3][data-theme='flux'] .wz-export-quick{ top:21px; }
+  .wz-export-halo{ width:72px; height:72px; margin:-9px 0 auto -8px; }
+}

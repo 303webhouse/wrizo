@@ -36,7 +36,7 @@ const MENU = `(() => { ${SEEN} const p = document.querySelector('.wz-sliver-pane
   return { open: p.getAttribute('data-open'), floating: document.documentElement.hasAttribute('data-nomad-front-at'), w: Math.round(b.width), left: Math.round(b.left), right: Math.round(b.right), h: Math.round(b.height),
     bandH: band ? Math.round(band.height) : 0, wordsLeft: words ? Math.round(words.left) : 0, bodyW: bb ? Math.round(bb.width) : 0,
     tabs: q('.wz-drawer-tab'), close: q('.nomad-menu-close'), folds: q('.nomad-part'), font: q('.wz-sliver-body > .wz-sliver-type'), format: q('.wz-sliver-body > [data-v2-format]'), formatLine: q('.wz-sliver-body > [data-v2-format] .reorg-v2-line'),
-    kind: q('.wz-sliver-body > .wz-sliver-page-kind'), presets: q('.wz-sliver-body > .wz-sliver-templates'), faces: q('.wz-type-row'), rows: q('.reorg-text-fold-btn'), para: q('.reorg-v2-style-btn'),
+    kind: q('.wz-sliver-body > .wz-sliver-page-kind'), presets: q('.wz-sliver-body > .wz-sliver-templates'), face: q('.reorg-v2-fontbox > .wz-type-face'), faces: q('.wz-type-row'), rows: q('.reorg-text-fold-btn'), para: q('.reorg-v2-style-btn'),
     list: lb && lb.height > 0 ? { h: Math.round(lb.height), scroll: list.scrollHeight > list.clientHeight + 1 } : null }; })()`;
 const circle = (x) => !!x && x.w >= 43 && x.w <= 46 && Math.abs(x.w - x.h) <= 1 && x.r >= x.w / 2 - 1;
 const near = (a, b, d) => Math.abs(a - b) <= d;
@@ -102,8 +102,11 @@ await withHarness(async (app) => {
   // PARKED, NOT DELETED (mend H: while the Format part is folded it shows only its Paragraph row, picture 04a; Format shown is read from its own line):
   //>ok('L4 Font is open: its row ringed orange, the Font part directly under its row and above the next row, four or more faces; the other parts folded away', !!ff && ringed(ff, act) && ff.pressed === 'true' && !!font && font.y >= ff.b - 1 && font.y <= ff.b + 16 && (!next || font.b <= next.y + 1)
   //>  && m.faces.length >= 4 && m.format.length === 0 && m.kind.length === 0 && m.presets.length === 0, J({ ff, font, next, faces: m && m.faces.length, format: m && m.format.length, kind: m && m.kind.length, presets: m && m.presets.length }));
-  ok('L4 Font is open: its row ringed orange, the Font part directly under its row and above the next row, four or more faces; the other parts folded away', !!ff && ringed(ff, act) && ff.pressed === 'true' && !!font && font.y >= ff.b - 1 && font.y <= ff.b + 16 && (!next || font.b <= next.y + 1)
-    && m.faces.length >= 4 && m.formatLine.length === 0 && m.kind.length === 0 && m.presets.length === 0, J({ ff, font, next, faces: m && m.faces.length, format: m && m.format.length, kind: m && m.kind.length, presets: m && m.presets.length }));
+  // PARKED, NOT DELETED (the Nomad five, Fable, Dec 23, 2:40 pm, item 3: "one row with the face in force, its two small marks and the size. The list opens under it on a press, whole, in the menu's own scroll, with no bar of its own"). As it stood, verbatim:
+  //>ok('L4 Font is open: its row ringed orange, the Font part directly under its row and above the next row, four or more faces; the other parts folded away', !!ff && ringed(ff, act) && ff.pressed === 'true' && !!font && font.y >= ff.b - 1 && font.y <= ff.b + 16 && (!next || font.b <= next.y + 1)
+  //>&& m.faces.length >= 4 && m.formatLine.length === 0 && m.kind.length === 0 && m.presets.length === 0, J({ ff, font, next, faces: m && m.faces.length, format: m && m.format.length, kind: m && m.kind.length, presets: m && m.presets.length }));
+  ok('L4 Font is open: its row ringed orange, the Font part directly under its row and above the next row, the face she has in it and no list open; the other parts folded away', !!ff && ringed(ff, act) && ff.pressed === 'true' && !!font && font.y >= ff.b - 1 && font.y <= ff.b + 16 && (!next || font.b <= next.y + 1)
+    && m.face.length === 1 && m.faces.length === 0 && m.formatLine.length === 0 && m.kind.length === 0 && m.presets.length === 0, J({ ff, font, next, face: m && m.face, faces: m && m.faces.length, format: m && m.format.length, kind: m && m.kind.length, presets: m && m.presets.length }));
 
   const fmt = await spot(".wz-sliver-panel .nomad-part[data-part='format']");
   if (fmt) await press(fmt);
@@ -123,8 +126,14 @@ await withHarness(async (app) => {
 
   const rows = m3 ? [...m3.rows, ...m3.folds] : [];
   const para = m2 ? m2.para : [];
-  ok('L7 rows 44 high with the table\'s words; the font list shows about four faces and scrolls inside itself', rows.length >= 2 && rows.every((x) => x.h >= 44) && m3.rows.every((x) => near(x.fs, 15.5, 0.5)) && para.length >= 1 && para.every((x) => x.h >= 44 && near(x.fs, 15.5, 0.5))
-    && !!m3.list && m3.list.h <= 180 && m3.list.scroll, J({ rows, para, list: m3 && m3.list }));
+  // PARKED, NOT DELETED (the Nomad five, Fable, Dec 23, 2:40 pm, item 3: "one row with the face in force, its two small marks and the size. The list opens under it on a press, whole, in the menu's own scroll, with no bar of its own"). As it stood, verbatim:
+  //>ok('L7 rows 44 high with the table\'s words; the font list shows about four faces and scrolls inside itself', rows.length >= 2 && rows.every((x) => x.h >= 44) && m3.rows.every((x) => near(x.fs, 15.5, 0.5)) && para.length >= 1 && para.every((x) => x.h >= 44 && near(x.fs, 15.5, 0.5))
+  //>&& !!m3.list && m3.list.h <= 180 && m3.list.scroll, J({ rows, para, list: m3 && m3.list }));
+  const fc = await spot('.reorg-v2-fontbox > .wz-type-face');
+  if (fc) await press(fc);
+  const m4 = await app.evalJs(MENU);
+  ok('L7 rows 44 high with the table\'s words; a press on the face opens the list whole, with no scroll of its own', rows.length >= 2 && rows.every((x) => x.h >= 44) && m3.rows.every((x) => near(x.fs, 15.5, 0.5)) && para.length >= 1 && para.every((x) => x.h >= 44 && near(x.fs, 15.5, 0.5))
+    && m3.faces.length === 0 && !!m4 && !!m4.list && !m4.list.scroll && m4.faces.length >= 5, J({ rows, para, atRest: m3 && m3.faces.length, list: m4 && m4.list, faces: m4 && m4.faces.length }));
   await reset();
 });
 

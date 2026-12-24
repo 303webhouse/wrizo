@@ -55,6 +55,16 @@ const hover = async (app, sel) => {
   await rest(app);
   return got[0] ?? null;
 };
+// the drawn look's one fill, read where the pop-out stands, and whether the pointer makes a button brighter (VISUAL-B, Dec 23)
+const drawnFill = (app) => read(app, `(() => { const p = document.querySelector('.wz-cascade-panel[data-drawn]'); if (!p) return null; const i = document.createElement('i'); i.style.backgroundColor = 'var(--drawn-fill)'; p.append(i); const c = getComputedStyle(i).backgroundColor; i.remove(); return c; })()`);
+const lit = async (app, sel) => {
+  const p = await read(app, `window.__n.at(${J(sel)})`);
+  if (!p) return null;
+  await app.mouseMove(p.x, p.y); await sleep(500);
+  const got = { edge: (await edges(app, sel))[0] ?? null, filter: await read(app, `(() => { const e = [...document.querySelectorAll(${J(sel)})].find((x) => x.getBoundingClientRect().width > 0); return e ? getComputedStyle(e).filter : null; })()`) };
+  await rest(app);
+  return got;
+};
 const menu = (app, cat) => click(app, `[data-reorg-rail] [data-category="${cat}"], .wz-strip [data-category="${cat}"]`);
 
 async function room(app, tone, then) {
@@ -91,6 +101,16 @@ const openPage = async (app, tone) => {
   await rest(app);
 };
 
+// a Page in a Project, with two Sources on it: a loose Page keeps none, so `openPage`'s two were never listed (Fable, Dec 23)
+const openSourced = async (app, tone) => {
+  await seedBoard(app);
+  await app.evalJs("(() => { const pr = window.wrizoCreateProject('Low Water'); window.wrizoCreateJournalPage({ id: 'on-doc', text: 'The harbour was quiet when she arrived.', createdAt: '" + AT + "', origin: 'project', projectId: pr.id, orderIndex: 0, source: 'page' }); localStorage.setItem('wrizo-mode-page-on-doc', 'drafting'); window.wrizoFlushNow(); return null; })()");
+  await goto(app, '#/page/on-doc');
+  await app.evalJs("(() => { const D = window.wrizoDocSettings; D.addAsset('on-doc', { entryId: 'on-note' }); D.addAsset('on-doc', { entryId: 'on-board' }); window.wrizoFlushNow(); return null; })()");
+  await read(app, `(document.documentElement.setAttribute("data-room", "${tone}"), await window.__vi.sleep(1500), 1)`);
+  await rest(app);
+};
+
 const suites = {
   notice: async (app) => {
     await room(app, 'dark');
@@ -112,9 +132,16 @@ const suites = {
     await menu(app, 'plan');
     const door = '.wz-cascade-action-door';
     const de = await edges(app, door), df = await fills(app, door);
-    ok('01: New Board draws no line and wears the preset boxes\' green', is(de, N) && is(df, 'rgb(75, 83, 41)'), { de, df });
-    const dh = await hover(app, door);
-    ok('01: under the pointer New Board draws its line', dh === L, dh);
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
+    //> ok('01: New Board draws no line and wears the preset boxes\' green', is(de, N) && is(df, 'rgb(75, 83, 41)'), { de, df });
+    const drawn = await drawnFill(app);
+    ok('01: New Board draws no line and wears the drawn fill', is(de, N) && !!drawn && is(df, drawn), { de, df, drawn });
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
+    //> const dh = await hover(app, door);
+    const dh = await lit(app, door);
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
+    //> ok('01: under the pointer New Board draws its line', dh === L, dh);
+    ok('01: under the pointer New Board draws no line and is brighter', !!dh && dh.edge === N && /brightness/.test(dh.filter || ''), dh);
     const order = await edges(app, '.wz-sections-sort');
     ok('02: the Order chip draws no line', is(order, N), order);
     const thumbs = await edges(app, '.wz-thumb');
@@ -136,28 +163,50 @@ const suites = {
     const sel = '.wz-reorg-icon-btn';
     const at = await edges(app, sel);
     ok('05: a Shelf row\'s buttons draw no line at rest', is(at, N), at);
-    const h = await hover(app, sel);
-    ok('05: under the pointer a row button draws its line', h === L, h);
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
+    //> const h = await hover(app, sel);
+    const h = await lit(app, sel);
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
+    //> ok('05: under the pointer a row button draws its line', h === L, h);
+    ok('05: under the pointer a row button draws no line and is brighter', !!h && h.edge === N && /brightness/.test(h.filter || ''), h);
   },
   settings: async (app) => {
     await room(app, 'dark');
     await menu(app, 'settings');
     const sel = '.wz-cascade-action:not(.wz-cascade-action-door):not(.active)';
     const e = await edges(app, sel), f = await fills(app, sel);
-    ok('06: the menu buttons draw no line and wear a faint fill', is(e, N) && is(f, 'rgba(255, 248, 234, 0.07)'), { e, f });
+    // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk and 5:21 pm: a pop-out's buttons wear the drawn look, one fill, no line, brighter under the pointer). The line as it stood, verbatim:
+    //> ok('06: the menu buttons draw no line and wear a faint fill', is(e, N) && is(f, 'rgba(255, 248, 234, 0.07)'), { e, f });
+    const drawn = await drawnFill(app);
+    ok('06: the menu buttons draw no line and wear the drawn fill', is(e, N) && !!drawn && is(f, drawn), { e, f, drawn });
   },
+  // PARKED (Fable, Dec 23: the Back menu wears the drawn look, styles/61-back-drawn.css. The sorts are there only when there are two sources to put in order, the chosen one wears the tint with the orange line under it, and the others the fill). Verbatim, then the successor:
+  //>  back: async (app) => {
+  //>    await room(app, 'dark');
+  //>    await openPage(app, 'dark');
+  //>    await click(app, '.wz-tutor-grip');
+  //>    await click(app, '#wz-tutor-tab-links');
+  //>    const sel = '.wz-assets-sort > button';
+  //>    const pressed = await click(app, sel);   // no sort is chosen until she presses one
+  //>    ok('07: a sort can be chosen', pressed === true, pressed);
+  //>    const all = await edges(app, sel);
+  //>    ok('07: the Back menu\'s sort buttons draw no line', is(all, N), all);
+  //>    const on = await fills(app, `${sel}[aria-pressed="true"]`), off = await fills(app, `${sel}[aria-pressed="false"]`);
+  //>    ok('07: the chosen sort is filled and the others are not', is(on, 'rgba(255, 248, 234, 0.1)') && is(off, N), { on, off });
+  //>  },
   back: async (app) => {
     await room(app, 'dark');
-    await openPage(app, 'dark');
+    await openSourced(app, 'dark');
     await click(app, '.wz-tutor-grip');
     await click(app, '#wz-tutor-tab-links');
     const sel = '.wz-assets-sort > button';
     const pressed = await click(app, sel);   // no sort is chosen until she presses one
-    ok('07: a sort can be chosen', pressed === true, pressed);
+    ok('07-S [successor]: with two sources a sort can be chosen', pressed === true, pressed);
     const all = await edges(app, sel);
-    ok('07: the Back menu\'s sort buttons draw no line', is(all, N), all);
+    ok('07-S [successor]: the Back menu\'s sort buttons draw no line', all.length === 4 && is(all, N), all);
+    const want = await read(app, "(() => { const e = document.querySelector('.wz-assets-sort'); if (!e) return null; const p = document.createElement('i'); e.appendChild(p); const of = (v) => { p.style.background = `var(${v})`; return getComputedStyle(p).backgroundColor; }; const r = { tint: of('--drawn-tint'), fill: of('--drawn-fill') }; p.remove(); return r; })()");
     const on = await fills(app, `${sel}[aria-pressed="true"]`), off = await fills(app, `${sel}[aria-pressed="false"]`);
-    ok('07: the chosen sort is filled and the others are not', is(on, 'rgba(255, 248, 234, 0.1)') && is(off, N), { on, off });
+    ok('07-S [successor]: the chosen sort wears the tint and the others the fill', !!want && want.tint !== want.fill && on.length === 1 && is(on, want.tint) && off.length === 3 && is(off, want.fill), { want, on, off });
   },
   board: async (app) => {
     await room(app, 'dark');
@@ -176,11 +225,13 @@ const suites = {
     await menu(app, 'plan');
     const door = await fills(app, '.wz-cascade-action-door');
     ok('DAY: New Board is not the night green', door.length >= 1 && !door.includes('rgb(75, 83, 41)'), door);
-    await openPage(app, 'light');
+    await openSourced(app, 'light');   // two sources to put in order (Fable, Dec 23)
     await click(app, '.wz-tutor-grip');
     await click(app, '#wz-tutor-tab-links');
     const got = await edges(app, '.wz-assets-sort > button');
-    ok('DAY: the sort buttons keep their lines', is(got, L), got);
+    // PARKED (Fable, Dec 23: as 07 above; by day too they are fills with no line). Verbatim, then the successor:
+    // ok('DAY: the sort buttons keep their lines', is(got, L), got);
+    ok('DAY-S [successor]: by day too the sort buttons are fills with no line', got.length === 4 && is(got, N), got);
   },
 };
 

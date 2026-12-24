@@ -757,7 +757,7 @@ await withHarness(async (app) => {
         // scrollbar-flush r2.1: .mode-scroll's right padding is the margin cancellation (the page's own right padding) PLUS the bar pairing's (10px - the bar), which keeps the text column one width at every scale
         layoutPadExtra: parseFloat(scs.paddingRight) - parseFloat(pcs.paddingRight),
         layoutPageContentWidth: pr.width / k - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight) - pageBorder,
-        layoutScrollLeft: (sr.left - pr.left) / k, layoutPageContentLeft: parseFloat(pcs.borderLeftWidth) + parseFloat(pcs.paddingLeft),
+        layoutScrollLeft: (sr.left - pr.left) / k, layoutScrollPadLeft: parseFloat(scs.paddingLeft), layoutPageContentLeft: parseFloat(pcs.borderLeftWidth) + parseFloat(pcs.paddingLeft),
       };
     })()`);
     fx10ParkReads.push({ width, ...info });
@@ -775,7 +775,7 @@ await withHarness(async (app) => {
     // ORIGINAL: ok(`S4 @${width}px: the LEFT edge of the writing area is untouched (only the right side moved, per Nick's own words)`, Math.abs(info.scrollLeft - info.pageContentLeft) < 1, JSON.stringify(info));
     // SUPERSEDED (page-size r3): the same painted-vs-layout mix (scrollLeft is a painted offset, pageContentLeft adds LAYOUT border + padding to a painted pr.left). Successor: the offset from the paper's left edge, in layout px.
     ok(`S4 [r3 successor] @${width}px: the LEFT edge of the writing area is untouched (only the right side moved, per Nick's own words) — mode-scroll starts exactly at the page's own border + padding, both in LAYOUT px (k = ${info.k.toFixed(4)})`,
-      info.k > 0 && Math.abs(info.layoutScrollLeft - info.layoutPageContentLeft) < 1, JSON.stringify(info));
+      info.k > 0 && Math.abs(info.layoutScrollLeft + info.layoutScrollPadLeft - info.layoutPageContentLeft) < 1, JSON.stringify(info));
   }
 
   return checks;
@@ -838,7 +838,7 @@ if (process.env.HARNESS_PARKED === '1') {
     parkedChecks.push({ name: `PARKED (was "S4 @${o.width}px: the text measure is UNCHANGED — mode-scroll's own content-box width still equals mode-page's own content-box width, exactly the equivalence the pre-fix (zero-padding) markup guaranteed by construction") — page-size r3: the rects are painted px, the paddings layout px; live successor: S4 [r3 successor] @${o.width}px (text measure, layout px)`,
       pass: o.k > 0 && Math.abs(o.k - 1) > 0.001 && Math.abs(o.scrollContentWidth - o.pageContentWidth) >= 1 && Math.abs(o.layoutScrollContentWidth + o.layoutPadExtra - o.layoutPageContentWidth) < 1, detail: JSON.stringify(o) });
     parkedChecks.push({ name: `PARKED (was "S4 @${o.width}px: the LEFT edge of the writing area is untouched (only the right side moved, per Nick's own words)") — page-size r3: same painted-vs-layout mix; live successor: S4 [r3 successor] @${o.width}px (left edge, layout px)`,
-      pass: o.k > 0 && Math.abs(o.k - 1) > 0.001 && Math.abs(o.scrollLeft - o.pageContentLeft) >= 1 && Math.abs(o.layoutScrollLeft - o.layoutPageContentLeft) < 1, detail: JSON.stringify(o) });
+      pass: o.k > 0 && Math.abs(o.k - 1) > 0.001 && Math.abs(o.scrollLeft + o.layoutScrollPadLeft - o.pageContentLeft) >= 1 && Math.abs(o.layoutScrollLeft + o.layoutScrollPadLeft - o.layoutPageContentLeft) < 1, detail: JSON.stringify(o) });
   }
   // eslint-disable-next-line no-console
   console.log(JSON.stringify(parkedChecks, null, 2));

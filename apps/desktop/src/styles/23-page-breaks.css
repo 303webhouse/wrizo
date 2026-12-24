@@ -41,5 +41,23 @@
 .forward-only-editor :is(.wz-seam-foot, .wz-seam-head)::before{ content:attr(data-a); display:block; }
 .forward-only-editor :is(.wz-seam-foot, .wz-seam-head)::after{ content:attr(data-b); display:block; }
 .forward-only-editor :is(.wz-seam-foot, .wz-seam-head)[data-right]::after{ text-align:right; }
+/* THE PAGE'S TWO ENDS: page 1's header above her first line and the last page's footer under her last, set as a seam's halves are */
+.forward-only-editor-wrap > .wz-page-end{ flex:none; box-sizing:border-box; height:36.47px; font-size:10.13px; line-height:13px; text-align:center; white-space:pre; overflow:hidden; opacity:.62; user-select:none; cursor:default; pointer-events:none; font-weight:400; font-style:normal; letter-spacing:0; text-indent:0; }
+.forward-only-editor-wrap > .wz-page-end[data-end='head']{ padding-top:8px; }
+.forward-only-editor-wrap > .wz-page-end[data-end='foot']{ padding-top:6px; }
+.forward-only-editor-wrap > .wz-page-end::before{ content:attr(data-a); display:block; }
+.forward-only-editor-wrap > .wz-page-end::after{ content:attr(data-b); display:block; }
+.forward-only-editor-wrap > .wz-page-end[data-right]::after{ text-align:right; }
+/* PUBLISH WITH ITS PAGES (S3; reorg/publishPages.ts): one reading column; at a page's end her footer and the number, a hairline for the sheet's edge, the next page's header. Nothing in it is text.
+   Sizes follow the column (a Letter page's words are 6.5 in wide): 10 pt, as the Word file sets a head and a foot. */
+.reorg-pub .wz-pub-seam{ display:block; white-space:normal; user-select:none; cursor:default; font-weight:400; font-style:normal; letter-spacing:0; text-indent:0; text-decoration:none; text-align:center; font-size:calc(var(--pub-inch, 96px) * 10 / 72); line-height:1.3; }
+.reorg-pub .wz-pub-seam > span{ display:block; }
+.reorg-pub :is(.wz-pub-foot, .wz-pub-head){ opacity:.62; white-space:pre; overflow:hidden; }
+.reorg-pub .wz-pub-foot{ padding-top:calc(var(--pub-inch, 96px) * .22); }
+.reorg-pub .wz-pub-head{ padding-bottom:calc(var(--pub-inch, 96px) * .22); }
+.reorg-pub :is(.wz-pub-foot, .wz-pub-head)::before{ content:attr(data-a); display:block; }
+.reorg-pub :is(.wz-pub-foot, .wz-pub-head)::after{ content:attr(data-b); display:block; }
+.reorg-pub :is(.wz-pub-foot, .wz-pub-head)[data-right]::after{ text-align:right; }
+.reorg-pub .wz-pub-edge{ height:1px; background:currentColor; opacity:.28; margin:calc(var(--pub-inch, 96px) * .3) calc(var(--wz-page-pad-x, 38px) * -.6); }
 /* the line in Draft's Page Settings that says where the edges show: the menu's own size (a note's 10 is under the floor) */
 :root [data-drawn]:not(#_) .wz-page-setup-note[data-seam-hint]{ font-size:var(--drawn-words); line-height:1.4; }

@@ -1,4 +1,5 @@
 import type { JournalEntry } from '../types';
+import { listOf, NOTEBOOK, projectOfEntry } from '../reorg/railData';
 import { liveBoxes } from './boxTombstones';
 import { namedKindOf } from './boardKind';
 import { boardName } from './entryText';
@@ -13,7 +14,7 @@ import { holdsPlaced } from './studioFind';
 import { birth, mintUnbornId, readDescriptor, unbornHref } from './unbornPage';
 
 // STORY BIBLE'S BOARDS (PRESETS-B; Fable, Dec 22; place-card-brief-dec22.md section 4). What the list reads and where + writes. "This script" is the Names tab's: a Project's script is its Sections
-// together, and a set the app made is not one script. Its Boards are its own first (each Section's Plan Board and any Board linked to it), then its Project's; a script in no Project has only its own.
+// together, and a set the app made is not one script. Its Boards are its own first (each Section's Plan Board and any Board linked to it), then its Page's, then its whole Project's; a script in no Project has only its own.
 
 const projectOf = (scriptId: string) => {
   const id = getJournalEntry(scriptId)?.projectId;
@@ -32,8 +33,12 @@ function scriptBoards(scriptId: string, sectionIds?: readonly string[]): Journal
     const plan = getPlanBoardId(id);
     return [...(plan ? [plan] : []), ...linked.Boards.map((r) => r.entryId), ...linked.Cards.map((r) => r.entryId)];
   }).map((id) => getJournalEntry(id));
+  // then every Board of the Project the Page is in, as the World room and Where Did I Say That? read them (reorg/railData.ts listOf): a Person made in the World room, or on another Page's Board, is listed here too (Fable, Dec 23)
+  const page = getJournalEntry(scriptId);
+  const place = page ? projectOfEntry(page) : null;
+  const all = place && place !== NOTEBOOK ? listOf(place) : null;
   const out = new Map<string, JournalEntry>();
-  for (const e of [...own, ...(project ? getBinderPages(project.id) : [])]) if (isHerBoard(e) && !out.has(e.id)) out.set(e.id, e);
+  for (const e of [...own, ...(project ? getBinderPages(project.id) : []), ...(all ? [...all.docs.flatMap((d) => d.boards), ...all.boards.map((b) => b.board)] : [])]) if (isHerBoard(e) && !out.has(e.id)) out.set(e.id, e);
   return [...out.values()];
 }
 

@@ -1,0 +1,76 @@
+/* THE BACK MENU WEARS THE DRAWN LOOK (Fable, Dec 23; the Wrizors' menus round 2, pictures 02, 03 and 09, and set 2, 01 and 02). The Front menu has had it since L105: a button or a box is a FILL with NO OUTLINE. The Back menu's were still thin outlined
+ * boxes beside it. Colours and sizes are 58-drawn-look.css's own names, so the two menus cannot drift apart. Machina, Arbor and Flux; Nomad keeps the dress its own walk gave it (nomad-walk.css). A colour's swatch keeps its ring: that is its colour, not a button's edge.
+ * `B` below is the Back panel in those three themes; `:not(#_)` outranks the themes' and size sheets' own rules. */
+
+/* BOX: a field she types in, Search, and the Plan's own head */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.reorg-search-door, .reorg-search-field, .wz-tutor-convo-input, .wz-tutor-bible-input, .wz-plan-board, .wz-back-plan-add){
+  background:var(--drawn-fill); border-color:transparent; box-shadow:none; color:var(--drawn-ink);
+}
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.reorg-search-door, .reorg-search-field, .wz-tutor-convo-input, .wz-tutor-bible-input){ min-height:var(--drawn-h); }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(input, textarea)::placeholder{ color:var(--drawn-quiet); opacity:1; }
+/* her own act has the one orange line, under the field she is in */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.reorg-search-door, .reorg-search-field, .wz-back-plan-add):focus-within,
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.wz-tutor-convo-input, .wz-tutor-bible-input):focus-visible{ border-color:transparent; outline:none; box-shadow:inset 0 -2px 0 var(--drawn-line); }
+:root[data-theme='flux'] .wz-tutor-panel:not(#_) :is(.reorg-search-door, .reorg-search-field)::before{ content:none; }   /* one mark, not two: Flux also stood a bar at its left */
+/* "+ Type a row" is one box with its + inside */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-back-plan-add{ box-sizing:border-box; padding:0 8px; min-height:var(--drawn-h); }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-back-plan-add .wz-back-plan-input{ background:none; border-color:transparent; outline:none; }
+/* a row's name is words until she is in it (Flux drew a box round every one) */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-back-plan-row .wz-back-plan-input:not(:hover, :focus-visible){ background:none; border-color:transparent; }
+
+/* BUTTON */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.wz-graft-add, .wz-assets-add, .wz-assets-sort > button, .wz-back-plan-part, .wz-plan-empty-btn:not(.wz-plan-empty-first), .wz-tutor-convo-send, .wz-tutor-bible-add, .wz-studio-btn, .wz-back-openboard, .wz-back-topart, .wz-lens-prompt, .wz-notes-here-new){
+  background:var(--drawn-fill); border-color:transparent; box-shadow:none; color:var(--drawn-ink); outline-offset:1px;
+}
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.wz-graft-add, .wz-assets-add, .wz-assets-sort > button, .wz-back-plan-part, .wz-plan-empty-btn:not(.wz-plan-empty-first), .wz-tutor-convo-send, .wz-tutor-bible-add, .wz-studio-btn, .wz-back-openboard, .wz-back-topart, .wz-lens-prompt, .wz-notes-here-new):is(:hover, :focus-visible){ border-color:transparent; color:var(--drawn-ink); filter:brightness(1.08); }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.wz-graft-add, .wz-assets-sort > button, .wz-plan-empty-btn, .wz-studio-btn){ min-height:var(--drawn-h); font-size:var(--drawn-words); }
+/* Presets in the Plan's head and foot is a button like any other; the small ones on a row stay small, and in Presets' own list a preset is a row, not a box */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-back-plan-presets > .wz-back-plan-part{ min-height:var(--drawn-h); padding:0 12px; font-size:var(--drawn-words); }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-back-plan-preset-list .wz-back-plan-part:not(:hover, :focus-visible){ background:none; }
+/* + is a square, one size wherever it stands */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.wz-assets-add, .wz-notes-here-new, .wz-sb-add){ box-sizing:border-box; width:auto; min-width:var(--drawn-h); height:var(--drawn-h); }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-sb-add{ background:var(--drawn-fill); }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-assets-sort{ gap:2px; }
+/* CHOSEN */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-assets-sort > button[aria-pressed='true']{ background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line); }
+/* OFF */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.wz-graft-add, .wz-assets-add, .wz-back-plan-part, .wz-plan-empty-btn, .wz-tutor-convo-send, .wz-tutor-bible-add, .wz-studio-btn):is(:disabled, [aria-disabled='true']){ background:none; color:var(--drawn-quiet); opacity:1; filter:none; cursor:default; }
+/* BARE: a small mark that is only there to be found */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.wz-tutor-dock-btn, .wz-drawer-note-btn, .wz-help, .wz-row-more, .wz-back-beside){ background:none; border-color:transparent; box-shadow:none; }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.wz-tutor-dock-btn, .wz-drawer-note-btn, .wz-help){ color:var(--drawn-quiet); opacity:1; }   /* in Arbor's night they read 2.99 and 3.25 */
+:root[data-theme='flux'] .wz-tutor-panel:not(#_) .wz-drawer-tabnotes .wz-help:not(:hover, :focus-visible, [aria-expanded='true']){ background:var(--drawn-ground); }   /* Flux's line runs behind the tabs: the ground, so it does not strike through the "?" */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.wz-tutor-dock-btn, .wz-drawer-note-btn, .wz-help, .wz-row-more, .wz-back-beside):is(:hover, :focus-visible, [aria-expanded='true']){ background:var(--drawn-fill); color:var(--drawn-ink); }
+/* ANALYZE MY PROJECT is a door, not something she has chosen: a fill, and no orange edge */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-an-card{ background:var(--drawn-fill); border-color:transparent; }
+/* ONE KIND OF HEAD (one Feedback tab in Arbor had four): the size table's label, wide, in the middle ink. In Arbor it is the Front menu's own: small capitals in the serif */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.wz-graft-gh, .wz-tutor-h, .wz-sb-head, .wz-marks-title, .wz-lens-head){ font-weight:400; font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; color:var(--text-mid); }
+:root[data-theme='plateau'] .wz-tutor-panel:not(#_) :is(.wz-graft-gh, .wz-tutor-h, .wz-sb-head, .wz-marks-title, .wz-lens-head){ font-family:var(--font-proseSerif); font-variant-caps:small-caps; text-transform:none; letter-spacing:.06em; }
+@media (max-width:1366px){ :root[data-theme='plateau'] .wz-tutor-panel:not(#_) :is(.wz-graft-gh, .wz-tutor-h, .wz-sb-head, .wz-marks-title, .wz-lens-head){ font-size:12px; } }   /* a laptop keeps the Front menu's 12 (53-size-s2b starts at 1367) */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-lens-head:is(:hover, :focus-visible){ color:var(--text-hi); }
+/* a head's count is quiet */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-head-count{ color:var(--drawn-quiet); margin-left:4px; }
+
+/* ONE LEFT EDGE. Search's box stands 12 px in; every head and every row stands `--back-in` further, and its + or its count ends as far from the right (drawn: 14 at 2560, 8 at 1366). They stood at 14, 20 and 32 on one tab. */
+:root:not([data-theme='nomad']) .wz-tutor-panel{ --back-in:round(nearest, calc(8px + 6px * var(--wz-t, 0)), 1px); }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-links-pane{ padding:8px 12px 16px; }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) :is(.wz-sources, .wz-notes-here){ padding-left:var(--back-in); padding-right:var(--back-in); }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-sb{ box-sizing:border-box; padding:8px calc(4px + var(--back-in)) 0; }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-back-plan{ padding:8px 12px 16px; }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-tutor-body{ padding:8px calc(12px + var(--back-in)) 16px; }
+/* the folds' hairlines run the box's whole width, their words on the one edge */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-tutor-body > .wz-lenses{ margin-left:calc(-1 * var(--back-in)); margin-right:calc(-1 * var(--back-in)); }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-tutor-body > .wz-lenses .wz-lens-head{ padding:0 var(--back-in); }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-tutor-body > .wz-lenses .wz-lens-prompts{ padding:4px var(--back-in) 8px; }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-tutor-body > .wz-an-card{ box-sizing:border-box; width:auto; margin-left:calc(-1 * var(--back-in)); margin-right:calc(-1 * var(--back-in)); padding:10px var(--back-in); }
+
+/* A SOURCE'S NAME IS ONE LINE. Its buttons wake under the pointer; at rest they were only clear, and kept a second, blank line under every long name. (A touch screen shows them always, on that second line, as before.) */
+@media not all and (hover:none) and (pointer:coarse){
+  :root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-sources :is(.wz-back-asset, .wz-back-boardhead){ flex-wrap:nowrap; }
+  :root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-sources .wz-back-asset .wz-links-label{ flex:1 1 0; min-width:0; }
+  :root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-sources :is(.wz-back-asset, .wz-back-boardhead):not(:hover, :focus-within, :has([aria-expanded='true'])) > :is(.wz-back-beside, .wz-back-topart-wrap, .wz-back-openboard, .wz-row-more){ position:absolute; pointer-events:none; }
+}
+
+/* HER OWN WORDS ARE IN THE FACE SHE READS IN, as drawn; the app's words keep the menu's face */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-sb-words{ font-family:var(--font-proseSerif); }
+/* the letter that stands in for a picture is read, not only seen (4.13 in Machina's night) */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-sb-pic{ color:var(--drawn-ink); }

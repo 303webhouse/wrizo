@@ -10,18 +10,24 @@ import { AppSwitch } from '../../components/settings/Seg';
 // PAGE DEFAULTS and THE SESSION, in SETTINGS (POLISH; Nick, Nov 30, "Pages pop-out move"; nov30-review-plan.md section 4: Page defaults and Session leave the Pages pop-out for Settings, as closed folds).
 // The rows are the ones that stood at the foot of DOCS, unchanged in meaning: Progress bars is today's saved setting, and the Session group is SessionGroup itself (closed each time it mounts; nothing stored).
 // A Board has no session (the host decides, as it did in DOCS). The subject is the Page she is on, as the rail's pop-outs read it.
-export function SettingsMore({ entry }: { entry: JournalEntry }) {
+// TWO ROWS' GROUPS STAND APART (Fable, Dec 23: Settings in groups): the rail's names stand with the look-of-things switches, the two folds in a group of their own.
+export function RailNamesRow() {
   const { t } = useDeskLexicon();
-  const settings = useWritingSettings();
-  const [open, setOpen] = useState(false);
   const named = useRailNames();
   return (
-    <>
-    {/* D8: the rail's names, on until she takes them off; saved with the account */}
+    /* D8: the rail's names, on until she takes them off; saved with the account */
     <button type="button" className="wz-cascade-switch" role="switch" data-rail-names-switch aria-checked={named ? 'true' : 'false'} onClick={() => setRailNames(!named)}>
       <span>{t('settingsRailNames')}</span>
       <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
     </button>
+  );
+}
+
+export function SettingsFolds({ entry }: { entry: JournalEntry }) {
+  const { t } = useDeskLexicon();
+  const settings = useWritingSettings();
+  const [open, setOpen] = useState(false);
+  return (
     <div className="wz-settings-more" data-settings-more="">
       <section className="wz-reorg-group" data-reorg-group="defaults" aria-label={t('reorgDefaults')}>
         <button type="button" className="wz-reorg-group-head wz-reorg-session-fold" data-defaults-fold aria-expanded={open} onClick={() => setOpen((o) => !o)}>
@@ -35,6 +41,5 @@ export function SettingsMore({ entry }: { entry: JournalEntry }) {
       </section>
       {entry.pageType !== 'board' && <SessionGroup stage={pageStageOf(entry)} />}
     </div>
-    </>
   );
 }

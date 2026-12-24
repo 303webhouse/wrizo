@@ -12,6 +12,18 @@ import { sizeT } from '../store/sizeAt';
 const listen = (id: string) => (fn: () => void) => markSubscribe(id, (cause: MarkCause) => { if (cause !== 'text' && cause !== 'sel') fn(); });
 interface Put { key: string; left: number; top: number; label: string; ids: string[]; c: number | null; n: number | null }
 
+/** The part of the screen her line can be SEEN in: the sheet, cut by every ancestor that clips what scrolls under it, and by the window. A number whose line is outside it is not drawn (Fable, Dec 23, 5:51 pm: it stood alone in the top margin when its line had scrolled away under it). */
+export function seenFrom(ed: HTMLElement, sheet: DOMRect): { top: number; bottom: number } {
+  let top = Math.max(sheet.top, 0), bottom = Math.min(sheet.bottom, window.innerHeight);
+  for (let p: HTMLElement | null = ed.parentElement; p && p !== document.body; p = p.parentElement) {
+    const oy = getComputedStyle(p).overflowY;
+    if (oy === 'visible') continue;
+    const r = p.getBoundingClientRect();
+    top = Math.max(top, r.top); bottom = Math.min(bottom, r.bottom);
+  }
+  return { top, bottom };
+}
+
 /** The sheet the editor stands on: the nearest ancestor that paints a ground and is wider than the column. */
 export function sheetOf(ed: HTMLElement): DOMRect {
   const e = ed.getBoundingClientRect();
@@ -42,7 +54,7 @@ export function MarkNumbers({ entryId }: { entryId: string }) {
     const ed = document.querySelector<HTMLElement>('.forward-only-editor');
     const comments = snap.rows.filter((r) => r.n !== null && r.start !== null);
     if (!ed || !snap.show || comments.length === 0) { setPut((was) => (was.length ? [] : was)); return; }
-    const sheet = sheetOf(ed), e = ed.getBoundingClientRect();
+    const sheet = sheetOf(ed), e = ed.getBoundingClientRect(), seen = seenFrom(ed, sheet);
     const cs = getComputedStyle(ed);
     const wz = sizeT(window.innerWidth);   // the same t the sheet uses, from the width, with nothing read from the page (Fable, Dec 23 4:50 pm)
     const size = 17 + 7 * wz, gap = 4;
@@ -51,7 +63,7 @@ export function MarkNumbers({ entryId }: { entryId: string }) {
     const lines = new Map<number, Array<{ id: string; n: number; c: number; top: number }>>();
     for (const r of comments) {
       const box = rowsRectAt(ed, r.start as number, (r.start as number) + 1);
-      if (!box || box.bottom < sheet.top || box.top > sheet.bottom) continue;
+      if (!box || box.bottom <= seen.top || box.top >= seen.bottom) continue;
       const y = Math.round(box.top);
       const at = [...lines.keys()].find((k) => Math.abs(k - y) < 4) ?? y;
       (lines.get(at) ?? lines.set(at, []).get(at)!).push({ id: r.id, n: r.n as number, c: r.c, top: box.top + (box.height - size) / 2 });

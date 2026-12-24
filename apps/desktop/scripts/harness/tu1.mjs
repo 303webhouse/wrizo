@@ -333,7 +333,9 @@ await withHarness(async (app) => {
   const noteShown = await app.evalJs("document.querySelector('.wz-tutor-convo-row .wz-drawer-note-pop')?.textContent");
   // ARCHIVED PARK (#13 step 14): archive/tu1.mjs.parked.md record 2
   ok('S6 [word-diet successor, apostrophe fix]: pressed, it reveals the TRUST wording, every promise carried',
-    typeof noteShown === 'string' && noteShown.includes('Nothing leaves your desk unasked') && noteShown.includes("these Pages' recent changes") && noteShown.includes('your Bible'),
+    // PARKED (Nick's yes to Facts; Fable, Dec 23, 8:53 am: the list is "The Book's Facts"). The old line, verbatim:
+    // typeof noteShown === 'string' && noteShown.includes('Nothing leaves your desk unasked') && noteShown.includes("these Pages' recent changes") && noteShown.includes('your Bible'),
+    typeof noteShown === 'string' && noteShown.includes('Nothing leaves your desk unasked') && noteShown.includes("these Pages' recent changes") && noteShown.includes('your Facts') && !noteShown.includes('Bible'),
     String(noteShown));
 
   // ==========================================================================

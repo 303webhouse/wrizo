@@ -26,7 +26,7 @@
 import type { JournalEntry, PageSettings, PageTemplate, Scene, ScriptDoc } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import {
-  createBinder, createBinderPage, flushNow, getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, saveJournalEntry,
+  createBinder, createBinderPage, flushNow, getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, peekJournalEntries, saveJournalEntry,
   saveScriptDoc, softDeleteEntry,
 } from '../store/persistence';
 import { getJournalEntryIncludingDeleted, restoreEntry } from '../store/persistence/restore';
@@ -133,6 +133,14 @@ function entriesOfDoc(docId: string): JournalEntry[] {
   return getJournalEntries()
     .filter(e => e.projectId === docId && e.pageType !== 'board' && !getSystemKind(e) && !isPairedPlanBoard(e.id))
     .sort(compareParts);
+}
+
+/** The ids of the entries a Doc lists as Parts, in her order: the same list `entriesOfDoc` gives, from a look at the stored rows (nothing copied) for the reader that wants only who and in what order. */
+export function partIdsOfDoc(docId: string): string[] {
+  return peekJournalEntries()
+    .filter(e => e.projectId === docId && e.pageType !== 'board' && !getSystemKind(e as JournalEntry) && !isPairedPlanBoard(e.id))
+    .sort((a, b) => compareParts(a as JournalEntry, b as JournalEntry))
+    .map(e => e.id);
 }
 
 /** The order `compareSections` already reads, restated here so this file owns its sort (an explicit orderIndex first, then creation order). */

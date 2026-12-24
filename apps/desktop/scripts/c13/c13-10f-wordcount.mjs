@@ -23,6 +23,8 @@ const SPLIT = /\.split\(\/\\s\+\/\)|\.match\(\/\\S\+\/g\)|\.split\(' '\)/;
 // [file, a substring of the line, what it is]
 const KNOWN = [
   ['store/wordCount.ts', 's.split(/\\s+/).length', 'THE counter (through withoutFontMarks)'],
+  // (VISUAL-B, Dec 23: a Shelf row's title, cut at a whole word where two lines will not hold it; it counts nothing)
+  ['reorg/panels/TitleWords.tsx', 'text.split(/\\s+/)', "TitleWords: a row title's words, to end it at one; not a count of any page"],
   ['store/writingGoal.ts', 'removeMarkers(rest, readMarks(rest)).split(/\\s+/)', "countGoalWords: the goal's own definition (line tokens and lone marks are not words)"],
   ['components/tutor/assemble.ts', 'kept.trim().split(/\\s+/)', 'capSelection: the words of the slice actually SENT to the Tutor, not the page'],
   ['store/markRuns.ts', "for (const c of m[1].split(' ')) {", "readSpanClose: a font mark's class list ({.lora .size-14}), not words"],

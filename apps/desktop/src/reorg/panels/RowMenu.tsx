@@ -33,18 +33,18 @@ export function RowMenu({ entry, name, open, file, acts }: { entry: JournalEntry
   };
   const goHere = acts ? liveProject(acts.here) : null;
   const actItems = (): ContextMenuItem[] => !acts || kind === 'board' ? [] : [
-    { label: t('pageActMove').replace('{name}', name), onSelect: () => requestPageAct({ verb: 'move', entryId: entry.id, name }) },
-    { label: t('pageActCopy').replace('{name}', name), onSelect: () => requestPageAct({ verb: 'copy', entryId: entry.id, name }) },
-    ...(goHere && projectOfEntry(entry) !== goHere ? [{ label: t('pageActAdd').replace('{name}', name), onSelect: () => requestPageAct({ verb: 'add', entryId: entry.id, name, target: goHere }) } as ContextMenuItem] : []),
+    { label: t('rowActMove'), onSelect: () => requestPageAct({ verb: 'move', entryId: entry.id, name }) },
+    { label: t('rowActCopy'), onSelect: () => requestPageAct({ verb: 'copy', entryId: entry.id, name }) },
+    ...(goHere && projectOfEntry(entry) !== goHere ? [{ label: t('rowActAdd'), onSelect: () => requestPageAct({ verb: 'add', entryId: entry.id, name, target: goHere }) } as ContextMenuItem] : []),
   ];
   const items = (): ContextMenuItem[] => [
-    { label: t('reorgBoxOpen').replace('{name}', name), onSelect: open },
-    { label: t(pinned ? 'reorgUnpin' : 'reorgPin').replace('{name}', name), onSelect: () => togglePinSaved(entry.id, kind) },
-    ...(file ? [{ label: t('reorgFile').replace('{name}', name), onSelect: file } as ContextMenuItem] : []),
+    { label: t('rowActOpen'), onSelect: open },
+    { label: t(pinned ? 'rowActUnpin' : 'rowActPin'), onSelect: () => togglePinSaved(entry.id, kind) },
+    ...(file ? [{ label: t('rowActFile'), onSelect: file } as ContextMenuItem] : []),
     ...(kind === 'board' ? colourItems() : []),
     ...actItems(),
     null,
-    { label: t('reorgTrashOne').replace('{name}', name), onSelect: () => requestDelete(() => { softDeleteEntry(entry.id); }, acts && kind !== 'board' ? { title: t('pageActTrashAsk').replace('{name}', name) } : undefined) },
+    { label: t('rowActTrash'), onSelect: () => requestDelete(() => { softDeleteEntry(entry.id); }, acts && kind !== 'board' ? { title: t('pageActTrashAsk').replace('{name}', name.trim()) } : undefined) },
   ];
   return <MoreMenu id={entry.id} name={name} items={items} />;
 }
