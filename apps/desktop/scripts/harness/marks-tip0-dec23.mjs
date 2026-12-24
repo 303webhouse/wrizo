@@ -52,6 +52,7 @@ const CENSUS = {
   'components/ScriptEditor.tsx': [1, 'a script (marks on scripts are tip 4): spreads the latest settings, sets the template'],
   'mobile/addNote.ts': [1, 'a NEW note is born with its own settings: no marks yet'],
   'nomad/keep.ts': [1, 'spreads the entry\'s settings, sets nomadSky'],
+  'store/builtSources.ts': [1, 'withBuilt spreads the base; the copy goes out and is not saved'],
   'pages/PageEditor.tsx': [2, 'patchPageSettings spreads the base; the other removes one key by rest'],
   'reorg/backMenu/myPresetMake.ts': [1, 'spreads the Page\'s settings, then the preset\'s own fields'],
   'reorg/docKindActs.ts': [1, 'base is the Page\'s settings spread over the floor'],

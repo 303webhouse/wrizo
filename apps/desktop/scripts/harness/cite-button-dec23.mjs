@@ -27,6 +27,9 @@ try {
     const until = async (want) => { for (let i = 0; i < 24; i += 1) { if ((await textOf('cb')) === want) break; await sleep(250); } return textOf('cb'); };
     let tapped = null;
     const press = async (sel) => {
+      // SUCCESSOR (CHAT 1, Dec 23; L110's one pointer rule): a row's acts are not drawn until the pointer is on the row, so it goes there first
+      const row = await js(`(() => { const b = document.querySelector(${J(sel)}); const r0 = b && b.closest('.wz-cite-row'); if (!r0) return null; r0.scrollIntoView({ block: 'nearest' }); const r = r0.getBoundingClientRect(); return [r.left + 20, r.top + r.height / 2]; })()`);
+      if (row) { await app.mouseMove(row[0], row[1]); await sleep(300); }
       const at = await js(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
       if (!at) return false;
       await app.mouseMove(at[0], at[1]); await sleep(400);

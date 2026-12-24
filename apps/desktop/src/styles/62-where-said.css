@@ -45,11 +45,12 @@
 .wz-said-line[aria-current='true']{ background:var(--said-lit); box-shadow:inset 2px 0 0 var(--said-line); }
 /* her name wears the app's green line: orange is for what she chose (the pressed line's bar) */
 .wz-said-name{ font-weight:600; box-shadow:inset 0 -2px 0 var(--accent-green, #2E7D4F); }
-/* on the page the green is the paper's own: deep on light paper, pale on a dark page */
+/* on the page the green is the paper's own: deep on light paper, pale on a dark page. Four names, each BARE with its own plain colour (reorg/greenLight.ts says why: a root attribute in front, or var(), and the
+   first key redraws six times as much) */
 ::highlight(wz-said-here){ background-color:rgba(46, 125, 79, .26); text-decoration:underline 2px #2E7D4F; }
 ::highlight(wz-said-other){ text-decoration:underline 1.5px #2E7D4F; }
-:root[data-page='dark'] ::highlight(wz-said-here){ background-color:rgba(127, 176, 105, .30); text-decoration:underline 2px #7fb069; }
-:root[data-page='dark'] ::highlight(wz-said-other){ text-decoration:underline 1.5px #7fb069; }
+::highlight(wz-said-here-pale){ background-color:rgba(127, 176, 105, .30); text-decoration:underline 2px #7fb069; }
+::highlight(wz-said-other-pale){ text-decoration:underline 1.5px #7fb069; }
 
 .wz-said-none{ margin:8px 0 0; color:var(--said-quiet); line-height:1.4; }
 /* what was looked for stands at the menu's foot, over its line; a short list is held open so the foot is the foot */

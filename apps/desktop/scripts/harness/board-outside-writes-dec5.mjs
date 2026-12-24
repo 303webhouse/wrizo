@@ -19,6 +19,9 @@ for (const part of ['U', 'S', 'C', 'D', 'E']) {
   try { await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     const press = async (find) => {
+      // SUCCESSOR (CHAT 1, Dec 23; L110's one pointer rule): a row's doors wake under a pointer, so it goes to the row before the reach is read
+      const row = await ev(`(() => { const b = (${find}); const r0 = b && b.closest('.wz-reorg-list-row, li'); if (!r0) return null; r0.scrollIntoView({ block: 'nearest' }); const r = r0.getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 }; })()`);
+      if (row) { await app.mouseMove(row.x, row.y); await sleep(300); }
       const p = await ev(`(() => { const b = (${find}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
       if (!p) return false;
       await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(1200);
