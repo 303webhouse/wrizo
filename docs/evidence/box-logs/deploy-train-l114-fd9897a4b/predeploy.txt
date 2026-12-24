@@ -1,0 +1,11 @@
+﻿L114 pre-deploy, 2026-12-24 10:37 MT
+train       train-l114-3 fd9897a4b5ef4fc75765561cc17b2489fcce4a79 tree 12d2ce37fb5eb48d1b8ab1fe598b50496d1fc91c
+            (= a614bdebf, the paired tree, plus Fable's six check successors; no product line)
+live before L113 ed8ea391d, Railway f4df1c9e-7405-46bf-b980-eada7ab74374, index-Dj4PsxMD
+main        403e51d15
+server diff against live: apps/server/src/sync.ts (one line, the words total); no migration, no new variable or package
+local build index-LD-Smr8P.js = the hosted pair's bundle
+pair        default 51604464480 + parked 51604468447 on a614bdebf; cut-off and red files alone 51626999712, 51630601616, 51634536567 (all green but reorg-parts-unit, one check of 57 behind the app, Fable's word)
+typing      docs/evidence/l114-pair/typing-table.txt (Arbor; level with L113)
+smoke before 6/6
+authority   Nick's standing yes (Dec 16); Fable cleared L114
