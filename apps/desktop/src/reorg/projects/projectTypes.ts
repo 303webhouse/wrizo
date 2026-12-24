@@ -1,4 +1,5 @@
 import type { GuideTermId } from '../presetGuide';
+import type { DeskTermId } from '../../store/lexicon/terms';
 
 // THE PROJECT TYPES (Nick approved the list, Nov 30, 2:44 pm; fable-orders/project-presets.md section 3 and its appendix; Fable ordered the first 14, then the second wave's 14). A type is a short recipe: at most three Pages and three Boards, and
 // sometimes Plan cards. It is a fixed table: NOTHING about a type is saved, and once a Project has arrived it is an ordinary Project (Nick, 2:49 pm: "a Project does not remember its type").
@@ -13,7 +14,7 @@ export interface ProjectPage {
   /** the appendix's Section names, for a piece that is not a Pages preset yet */
   sections?: readonly string[];
 }
-export interface ProjectBoard { name: GuideTermId; deck?: string; cards?: ProjectCards; kinds?: 'people' | 'places' }
+export interface ProjectBoard { name: GuideTermId; deck?: string; cards?: ProjectCards; kinds?: 'people' | 'places'; /** one Card of the deal alone, with this gray question */ one?: DeskTermId }
 /** The Plan cards: they hang from `page` (the bible's Page where there is one). `board`: the arriving Board that IS that Page's Plan Board; `structure`: a Plan loaded onto it. */
 export interface ProjectPlan { page: number; board?: number; structure?: string }
 export interface ProjectType {
@@ -40,7 +41,7 @@ const STATEMENT = ['What I Make', 'Why', 'How', 'This Collection'] as const;
 export const PROJECT_TYPES: readonly ProjectType[] = [
   { id: 'worldbuilding', word: 'guideProjWorldbuilding', why: 'guideProjWhyWorldbuilding', opens: 'board',
     pages: [{ name: 'guideProjPageWorldBible', sections: WORLD_BIBLE }],
-    boards: [{ name: 'guideProjBoardWorldbuilding', deck: 'worldbuilding' }, { name: 'guideProjBoardCharacterStudy', deck: 'character-study' }, { name: 'guideProjBoardTimeline', deck: 'timeline' }],
+    boards: [{ name: 'guideProjBoardWorldbuilding', deck: 'worldbuilding' }, { name: 'guideProjBoardCharacterStudy', deck: 'character-study' }, { name: 'guideProjBoardTimeline', deck: 'timeline', one: 'worldWhatHappened' }],
     room: { line: 'guideProjRoomWbLine', pages: ['guideProjRoomWbBible'], boards: ['guideProjRoomWbWorld', 'guideProjRoomNovCast', 'guideProjRoomWbTimeline'] } },
   { id: 'research', word: 'guideProjResearch', why: 'guideProjWhyResearch',
     pages: [{ name: 'guideProjPageNotes' }],

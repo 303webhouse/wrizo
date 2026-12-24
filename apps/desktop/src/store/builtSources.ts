@@ -26,9 +26,10 @@ export function buildsContents(e: JournalEntry): boolean {
   return specialOf({ id: e.id, name: e.pageSettings?.name ?? '', template: e.pageSettings?.template ?? null }) === 'toc';
 }
 export interface ContentsRow { id: string; name: string; level: number }
-export function contentsRows(id: string, sections: ReadonlyArray<ContentsRow>): ContentsRow[] {
+export function contentsRows(id: string, sections: ReadonlyArray<ContentsRow & { bare?: boolean; map?: unknown }>): ContentsRow[] {
   const at = sections.findIndex((s) => s.id === id);
-  return at < 0 ? [] : sections.slice(at + 1).flatMap((s) => (s.name.trim() ? [{ id: s.id, name: s.name.trim(), level: s.level }] : []));
+  // (a Map Section with no land to draw puts nothing in the file, so it is not listed)
+  return at < 0 ? [] : sections.slice(at + 1).flatMap((s) => (s.name.trim() && !(s.bare && !s.map) ? [{ id: s.id, name: s.name.trim(), level: s.level }] : []));
 }
 
 /** The sources her words cite. */

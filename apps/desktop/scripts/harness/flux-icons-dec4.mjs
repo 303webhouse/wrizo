@@ -21,7 +21,8 @@ let fails = 0, count = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${pass ? '' : ` :: ${J(got)}`}`); };
 
 const VIEW = '.reorg-top .show-as button';
-const NAMES = ['Live', 'Sequence', 'Spine', 'Trace', 'Stack'];
+// PARKED (Fable, Dec 24, L115: the Web is a view, between Trace and Stack): //> const NAMES = ['Live', 'Sequence', 'Spine', 'Trace', 'Stack'];
+const NAMES = ['Live', 'Sequence', 'Spine', 'Trace', 'Web', 'Stack'];
 const READ = (sel) => `(() => [...document.querySelectorAll('${sel}')].map((b) => { const r = b.getBoundingClientRect(); const svg = b.querySelector('svg'); const sr = svg && getComputedStyle(svg).display !== 'none' ? svg.getBoundingClientRect() : null; const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
   return { name: b.getAttribute('aria-label') || '', words: (b.innerText || '').trim(), icon: !!sr && sr.width >= 10 && sr.height >= 10, title: b.getAttribute('title'), on: b.getAttribute('aria-pressed') === 'true',
     x: Math.round(r.left), w: Math.round(r.width), cx: Math.round(r.left + r.width / 2), cy: Math.round(r.top + r.height / 2), bottom: Math.round(r.bottom), seen: !!hit && (hit === b || b.contains(hit)) }; }))()`;
@@ -67,7 +68,8 @@ await withHarness(async (app) => {
   await open('flux', 'fi-board', VIEW, 'dark');
   const rest = await ev(READ(VIEW));
   await shot('view-strip-dark');
-  ok('VIEWS [Flux] Live, Sequence, Spine, Trace and Stack are icons with no word drawn, reachable and named', iconed(rest, NAMES), rest);
+  //> ok('VIEWS [Flux] Live, Sequence, Spine, Trace and Stack are icons with no word drawn, reachable and named', iconed(rest, NAMES), rest);
+  ok('VIEWS [Flux] Live, Sequence, Spine, Trace, Web and Stack are icons with no word drawn, reachable and named', iconed(rest, NAMES), rest);
   ok('VIEWS mutant: a word still drawn turns it red', !iconed(rest.map((b, i) => (i === 2 ? { ...b, words: 'SPINE' } : b)), NAMES), rest);
   const hovers = [];
   for (let i = 0; i < rest.length; i += 1) {
@@ -77,7 +79,8 @@ await withHarness(async (app) => {
     hovers.push({ name: rest[i].name, tip: tip && tip.text, ok: named(tip, rest[i], rest[i].name) && places(now) === places(rest) && !rest[i].title });
     await move(683, 600);
   }
-  ok('NAME [Flux] each view\'s name comes out under its icon on hover, takes no press, moves nothing; no second native pop-up', hovers.length === 5 && hovers.every((h) => h.ok), hovers);
+  //> ok('NAME [Flux] each view\'s name comes out under its icon on hover, takes no press, moves nothing; no second native pop-up', hovers.length === 5 && hovers.every((h) => h.ok), hovers);   // PARKED (Fable, Dec 24, L115: six views now, the Web among them)
+  ok('NAME [Flux] each view\'s name comes out under its icon on hover, takes no press, moves nothing; no second native pop-up', hovers.length === 6 && hovers.every((h) => h.ok), hovers);
   ok('NAME [Flux] the pop-up leaves with the pointer', (await ev(TIP)) === null, await ev(TIP));
   await ev(`document.querySelector('${VIEW}').focus(); null`);
   const keyed = [];
@@ -87,7 +90,8 @@ await withHarness(async (app) => {
     const tip = await ev(TIP);
     keyed.push({ held, tip: tip && tip.text, ok: held === rest[i].name && named(tip, rest[i], held) });
   }
-  ok('NAME [Flux] with the keyboard\'s focus on a view its name is in the pop-up, the Stack too', keyed.length === 4 && keyed.every((k) => k.ok), keyed);
+  //> ok('NAME [Flux] with the keyboard\'s focus on a view its name is in the pop-up, the Stack too', keyed.length === 4 && keyed.every((k) => k.ok), keyed);   // PARKED (Fable, Dec 24, L115: six views now, the Web among them)
+  ok('NAME [Flux] with the keyboard\'s focus on a view its name is in the pop-up, the Stack too', keyed.length === 5 && keyed.every((k) => k.ok), keyed);
   await ev('document.activeElement && document.activeElement.blur(); null');
   await click(rest[4].cx, rest[4].cy);
   const stacked = await ev(READ(VIEW));

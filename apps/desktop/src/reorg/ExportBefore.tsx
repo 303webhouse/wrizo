@@ -9,18 +9,19 @@ import { TickIcon } from './exportArt';
 
 interface Line { key: 'planRows' | 'emptyParts' | 'sources'; n: number; words: DeskTermId; press?: () => void }
 
-/** "From Your World: 6 People, 4 Events. 1 Card Has Changed.", each count a press of its own: the window's words, and the Back menu's (BeforeExport.tsx). */
+/** "From Your World: 6 People, 4 Places, 4 Events. 1 Card Has Changed. Map as It Stands Today.", each a press of its own: the window's words, and the Back menu's (BeforeExport.tsx). */
 export function WorldSentence({ world, onWorld }: { world: FromWorld; onWorld?: (sectionId: string) => void }) {
   const { t } = useDeskLexicon();
   const counted = (k: WorldCount, one: DeskTermId, more: DeskTermId) => (
     <button type="button" data-bx-world={k} onClick={() => onWorld?.(world.at[k]!)}>{t(world[k] === 1 ? one : more).replace('{n}', world[k].toLocaleString('en-US'))}</button>
   );
-  const listed = ([['people', 'worldPeopleOne', 'worldPeopleMany'], ['events', 'worldEventsOne', 'worldEventsMany']] as const).filter(([k]) => world[k] > 0);
+  const listed = ([['people', 'worldPeopleOne', 'worldPeopleMany'], ['places', 'worldPlacesOne', 'worldPlacesMany'], ['words', 'worldWordsOne', 'worldWordsMany'], ['events', 'worldEventsOne', 'worldEventsMany']] as const).filter(([k]) => world[k] > 0);
   return (
     <>
       <b>{t('worldFrom')}:</b>{' '}
       {listed.map(([k, one, more], i) => <Fragment key={k}>{counted(k, one, more)}{i < listed.length - 1 ? ', ' : '.'}</Fragment>)}
       {world.changed > 0 && <>{' '}{counted('changed', 'exportBxCardOne', 'exportBxCardMany')}.</>}
+      {world.map > 0 && <>{' '}<button type="button" data-bx-world="map" onClick={() => onWorld?.(world.at.map!)}>{t('worldMapToday')}</button>.</>}
     </>
   );
 }

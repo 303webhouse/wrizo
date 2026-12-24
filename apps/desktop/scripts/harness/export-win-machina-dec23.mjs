@@ -88,7 +88,9 @@ await withHarness(async (app) => {
   await key('Escape', 'Escape', 27);
   await openWindow();
   const w4 = await win();
-  ok('XW2 five numbered ways; a number chooses, Enter exports, and that way is chosen next time', !!w3 && J(w3.ways) === J([['docx', '1'], ['pdf', '2'], ['html', '3'], ['md', '4'], ['txt', '5']]) && w3.way === 'html' && w3.go === 'Export Web Page' && J(f3) === J(['Tidebreak.html']) && !!w4 && w4.way === 'html', { w3, f3, w4: w4 && w4.way });
+  // SUPERSEDED (Dec 24, EXPORT: the E-Book is the sixth way out, between Web Page and Markdown; Markdown and Plain Text are keys 5 and 6), the old line verbatim:
+  // ok('XW2 five numbered ways; a number chooses, Enter exports, and that way is chosen next time', !!w3 && J(w3.ways) === J([['docx', '1'], ['pdf', '2'], ['html', '3'], ['md', '4'], ['txt', '5']]) && w3.way === 'html' && w3.go === 'Export Web Page' && J(f3) === J(['Tidebreak.html']) && !!w4 && w4.way === 'html', { w3, f3, w4: w4 && w4.way });
+  ok('XW2 six numbered ways; a number chooses, Enter exports, and that way is chosen next time', !!w3 && J(w3.ways) === J([['docx', '1'], ['pdf', '2'], ['html', '3'], ['epub', '4'], ['md', '5'], ['txt', '6']]) && w3.way === 'html' && w3.go === 'Export Web Page' && J(f3) === J(['Tidebreak.html']) && !!w4 && w4.way === 'html', { w3, f3, w4: w4 && w4.way });
 
   await press('[data-export-way="docx"] .wz-export-pick');
   await press('[data-export-go]', 900);

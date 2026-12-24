@@ -144,7 +144,10 @@ await withHarness(async (app) => {
       codes: await ev("[...document.querySelectorAll('[data-export-code]')].map((e) => e.textContent.trim())"), keys: await hidden('.wz-export-num, .wz-export-keys'),
       ground: await css('[data-export-window]', ['background-color']), chrome: await themed('--chrome-surface') };
   }
-  const wired = (f) => !!f.head && f.head.includes('Export // Output') && f.head.includes('Way Out · Settings · File') && f.nodes === 3 && J(f.codes) === J(['[01] .docx', '[02] .pdf', '[03] .html', '[04] .md', '[05] .txt']) && f.keys && f.ground?.['background-color'] === f.chrome;
+  // SUPERSEDED (Dec 24, EXPORT: the E-Book is the sixth way out, so the code bars count six), the old lines verbatim:
+  // const wired = (f) => !!f.head && f.head.includes('Export // Output') && f.head.includes('Way Out · Settings · File') && f.nodes === 3 && J(f.codes) === J(['[01] .docx', '[02] .pdf', '[03] .html', '[04] .md', '[05] .txt']) && f.keys && f.ground?.['background-color'] === f.chrome;
+  // ok('TH5 Flux: "Export // Output", three nodes on a wire, a code bar on each card, its own ground, by night and by day', wired(flux.dark) && wired(flux.light), flux);
+  const wired = (f) => !!f.head && f.head.includes('Export // Output') && f.head.includes('Way Out · Settings · File') && f.nodes === 3 && J(f.codes) === J(['[01] .docx', '[02] .pdf', '[03] .html', '[04] .epub', '[05] .md', '[06] .txt']) && f.keys && f.ground?.['background-color'] === f.chrome;
   ok('TH5 Flux: "Export // Output", three nodes on a wire, a code bar on each card, its own ground, by night and by day', wired(flux.dark) && wired(flux.light), flux);
 
   // ---- TH6, Nomad ----
@@ -161,7 +164,9 @@ await withHarness(async (app) => {
       rows: await ev("[...document.querySelectorAll('.wz-export-how .wz-export-parts li')].map((l) => Math.round(l.getBoundingClientRect().height))"), keys: await hidden('.wz-export-num, .wz-export-keys'),
       ground: await css('[data-export-window]', ['background-color']), chrome: await themed('--chrome-surface') };
   }
-  const squared = (v) => !!v.size && J(v.size) === J([1840, 1110]) && v.corners.length === 0 && v.edges === 0 && v.ring.length === 5 && v.ring.filter((r) => r[2]).length === 1 && v.ring[0][0] === 'docx' && v.ring[0][1] === '50%' && v.ring[0][2] === v.act
+  // SUPERSEDED (Dec 24, EXPORT: six ways, six circles), the old line verbatim (its second line stands unchanged below):
+  // const squared = (v) => !!v.size && J(v.size) === J([1840, 1110]) && v.corners.length === 0 && v.edges === 0 && v.ring.length === 5 && v.ring.filter((r) => r[2]).length === 1 && v.ring[0][0] === 'docx' && v.ring[0][1] === '50%' && v.ring[0][2] === v.act
+  const squared = (v) => !!v.size && J(v.size) === J([1840, 1110]) && v.corners.length === 0 && v.edges === 0 && v.ring.length === 6 && v.ring.filter((r) => r[2]).length === 1 && v.ring[0][0] === 'docx' && v.ring[0][1] === '50%' && v.ring[0][2] === v.act
     && v.glyph && v.rows.length === 2 && v.rows.every((h) => h >= 43 && h <= 45) && v.keys && v.ground?.['background-color'] === v.chrome;
   ok('TH6 Nomad: square, no card edges, the chosen picture in a circle, his Export glyph, rows of 44, 1840 × 1110, its own colours by night and by day', squared(nomad.dark) && squared(nomad.light), nomad);
 

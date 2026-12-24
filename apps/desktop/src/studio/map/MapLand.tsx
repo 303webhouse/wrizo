@@ -6,8 +6,9 @@ import { read, type Land } from '../land/land';
 import { drawLand } from './draw';
 import { darkSheetInk } from '../../store/ink';
 import { useTheme } from '../../store/theme';
-import { lookInForce } from './looks/names';
+import { lookInForce, pictured } from './looks/names';
 import { paint, pictureOf } from './paint';
+import { inArborsBrown } from './looks/first';
 
 const MapPicture = lazy(() => import('./looks/MapPicture'));   // loaded only where a map has a look of its own
 const ArborFrame = lazy(() => import('./arbor/Frame').then((m) => ({ default: memo(m.ArborFrame) })));   // Arbor's border, rose and title, only on her map
@@ -40,7 +41,8 @@ export default function MapLand({ held, width, view, look, trying, title, keep, 
   }, [lying, rested]);
   const clearOf = useMemo(() => (rested ? rested.split('|').map((b) => { const [x, y, w, h] = b.split(',').map((v) => Number(v) * width); return { x0: x, y0: y, x1: x + w, y1: y + h }; }) : undefined), [rested, width]);
   const [cover, setCover] = useState({ held: '', clear: false });   // the land whose picture now covers these lines
-  const covered = !live && name !== 'machina' && cover.held === held;
+  const laid = pictured(name, view);   // Machina's lines are her map lying flat; standing, it is a picture like the others (MAPS, Dec 24)
+  const covered = !live && laid && cover.held === held;
   // while the sheet is being resized the picture is stretched, and painted again once the size has rested
   const [at, setAt] = useState(width);
   useEffect(() => { if (width === at) return; const t = window.setTimeout(() => setAt(width), 200); return () => window.clearTimeout(t); }, [width, at]);
@@ -48,13 +50,17 @@ export default function MapLand({ held, width, view, look, trying, title, keep, 
   useEffect(() => {
     const c = canvas.current, w = Math.round(at), h = Math.round(at / 1.6);
     if (!c || w <= 0 || night === null) return;
-    const sharp = Math.min(2, window.devicePixelRatio || 1), how = { ...(view ? { view } : {}), night, ...(growth === undefined ? {} : { cover: growth }) };
-    if (live) {
-      // under the brush: drawn straight onto the sheet, in Machina's lines; a look of her own comes back when she lifts
+    const arbor = name === 'arbor';   // Arbor's lines are its brown on its parchment, by day and by night (looks/first.ts)
+    const sharp = Math.min(2, window.devicePixelRatio || 1), how = { ...(view ? { view } : {}), night: arbor ? false : night, ...(growth === undefined ? {} : { cover: growth }) };
+    if (live || arbor) {
+      // drawn straight onto the sheet: under the brush, in lines; a look of her own comes back when she lifts
+      const land = live ?? read(held);
+      if (!land) return;
       c.width = Math.round(w * sharp); c.height = Math.round(h * sharp);
       const ctx = c.getContext('2d')!;
       ctx.scale(sharp, sharp);
-      paint(ctx, drawLand(live, w, h, how));
+      const lines = drawLand(land, w, h, how);
+      paint(ctx, arbor ? inArborsBrown(lines) : lines);
     } else {
       const land = read(held);
       if (!land) return;
@@ -63,11 +69,11 @@ export default function MapLand({ held, width, view, look, trying, title, keep, 
       c.getContext('2d')!.drawImage(picture, 0, 0);
     }
     c.dataset.painted = String((painted.current += 1));
-  }, [held, live, at, view, night, growth]);
+  }, [held, live, at, view, night, growth, name]);
   return (
     <>
-      <canvas ref={canvas} data-map-land={night === null ? undefined : night ? 'night' : 'day'} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width, height: width / 1.6, zIndex: 0, pointerEvents: 'none', opacity: covered ? 0 : 1, transition: covered && cover.clear ? 'opacity 330ms linear' : 'none' }} />
-      {!live && name !== 'machina' && night !== null && Math.round(at) > 0 ? (
+      <canvas ref={canvas} data-map-land={night === null ? undefined : night ? 'night' : 'day'} data-first={name === 'arbor' ? 'arbor' : undefined} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width, height: width / 1.6, zIndex: 0, pointerEvents: 'none', opacity: covered ? 0 : 1, transition: covered && cover.clear ? 'opacity 330ms linear' : 'none' }} />
+      {!live && laid && night !== null && Math.round(at) > 0 ? (
         <Suspense fallback={null}><MapPicture held={held} cover={growth} look={name} view={view} night={night} w={Math.round(at)} h={Math.round(at / 1.6)} width={width} plainFirst={trying} onCover={(of, clear) => setCover({ held: of, clear })} /></Suspense>
       ) : null}
       {!live && name === 'arbor' && night !== null && land ? (

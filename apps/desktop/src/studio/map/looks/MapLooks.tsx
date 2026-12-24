@@ -11,6 +11,7 @@ import { painter, type Painter } from './door';
 import { themeLook, type LookName } from './names';
 import type { Seeing } from './seeing';
 import { keptSmall, smallPicture, SMALL_H, SMALL_W } from './thumbs';
+import type { Made } from './savePicture';
 import './map-looks.css';
 import type { PageMapWish, PageMapPicture } from './pageMap';
 
@@ -31,10 +32,12 @@ export interface MapLooksProps {
   onSee: (see: Seeing) => void;
   /** a look to try on ('theme' for Follows the Theme); null puts hers back */
   onTry: (look: string | null) => void;
+  /** her Map as it is now, for Save as Picture; left out, the strip doesn't offer it */
+  made?: () => Made;
   className?: string; style?: CSSProperties;
 }
 
-export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry, className, style }: MapLooksProps) {
+export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry, made, className, style }: MapLooksProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const [open, setOpen] = useState(false);
@@ -50,6 +53,19 @@ export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry,
     return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc, true); };
   }, [open]);
   useEffect(() => () => onTry(null), []);
+  // SAVE AS PICTURE (Fable, Dec 24): kept here, so that the word stands though the strip be shut and opened again while the land is painted
+  const [saving, setSaving] = useState<'' | 'now' | 'failed'>('');
+  const save = async () => {
+    if (!made || saving === 'now') return;
+    const hers = made();
+    setSaving('now');
+    let done = false;
+    try {
+      const { savePicture } = await import('./savePicture');   // nothing of it is loaded until she asks
+      done = await savePicture({ held, cover, view, look, theme, ...hers });
+    } catch { /* it could not be loaded: said below */ }
+    setSaving(done ? '' : 'failed');
+  };
 
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   const buttons = (
@@ -64,7 +80,7 @@ export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry,
     <>
       <span ref={here} hidden />
       {head ? createPortal(buttons, head) : buttons}
-      {at && createPortal(<Strip into={strip} held={held} cover={cover} view={view} look={look} theme={theme} map={at} onTry={onTry} onPick={(pick) => { shut(); onSee({ look: pick }); door.current?.focus(); }} />, at)}
+      {at && createPortal(<Strip into={strip} held={held} cover={cover} view={view} look={look} theme={theme} map={at} onTry={onTry} onPick={(pick) => { shut(); onSee({ look: pick }); door.current?.focus(); }} saving={saving} onSave={made ? save : undefined} />, at)}
     </>
   );
 }
@@ -91,9 +107,10 @@ function isDark(el: Element | null): boolean {
   return (0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]) * k < 100;
 }
 
-function Strip({ into, held, cover, view, look, theme, map, onTry, onPick }: {
+function Strip({ into, held, cover, view, look, theme, map, onTry, onPick, saving, onSave }: {
   into: React.RefObject<HTMLDivElement>; held: string; cover?: string; view?: '3d'; look?: string; theme: ThemeId; map: HTMLElement;
   onTry: (look: string | null) => void; onPick: (look: LookName | null) => void;
+  saving: '' | 'now' | 'failed'; onSave?: () => void;
 }) {
   const { t } = useDeskLexicon();
   const status = useThemeUnlockStatus(subscribeSyncStatus);
@@ -168,6 +185,17 @@ function Strip({ into, held, cover, view, look, theme, map, onTry, onPick }: {
           ))}
         </div>
       ))}
+      {built && onSave ? (
+        <div className="wz-map-strip-group" role="none">
+          <button type="button" role="menuitem" data-map-save="" aria-disabled={saving === 'now' || undefined} aria-live="polite" onClick={onSave}>
+            {/* a picture on its way down: filled shapes, no line */}
+            <span className="wz-map-save-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="32" height="32"><path fillRule="evenodd" d="M3 4h26v17h-7v-3h4V7H6v11h4v3H3Z M8 17l5.5-6 4 4.2 2.5-2.4 4 4.2Z M20 8.6a1.9 1.9 0 1 0 .01 0Z" fill="currentColor" /><path d="M13.6 17.6h4.8v6.6h3.8L16 30.6l-6.2-6.4h3.8Z" fill="currentColor" /></svg>
+            </span>
+            <span>{t(saving === 'now' ? 'mapSaving' : saving === 'failed' ? 'mapSaveFailed' : 'mapSavePicture')}</span>
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

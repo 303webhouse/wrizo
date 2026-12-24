@@ -8,12 +8,14 @@ import { newSheet } from './inkSheet';
 import { shapeStroke } from './inkShape';
 import type { Box, SheetShape, Stroke, StrokeShapeKind } from '../types';
 
-export type VisualPreset = 'thumbnail' | 'comic' | 'storyboard' | 'map';
+export type VisualPreset = 'thumbnail' | 'comic' | 'storyboard' | 'map' | MorePreset;
+/** the four more (Fable, Dec 24, next wave two 1c): each an ordinary Board of Sheets and Cards, no new shape of Sheet */
+export type MorePreset = 'character' | 'beats' | 'dummy' | 'spread';
 
 /** The answers a preset's deal question may give; none = it asks nothing. */
-export const VISUAL_ANSWERS: Record<VisualPreset, readonly string[]> = { thumbnail: ['8', '16', '24'], comic: ['4', '8', '12'], storyboard: [], map: [] };
+export const VISUAL_ANSWERS: Record<VisualPreset, readonly string[]> = { thumbnail: ['8', '16', '24'], comic: ['4', '8', '12'], storyboard: [], map: [], character: [], beats: [], dummy: [], spread: [] };
 
-const SHEETS: Record<Exclude<VisualPreset, 'map'>, { shape: SheetShape; across: number; count: number; prompted: boolean }> = {
+const SHEETS: Record<Exclude<VisualPreset, 'map' | MorePreset>, { shape: SheetShape; across: number; count: number; prompted: boolean }> = {
   thumbnail: { shape: 'page', across: 8, count: 8, prompted: true },
   comic: { shape: 'page', across: 4, count: 4, prompted: false },
   storyboard: { shape: 'frame', across: 4, count: 12, prompted: true },
@@ -39,7 +41,7 @@ export function bottomOf(boxes: Box[], strokes: Stroke[]): number | null {
   return ends.length ? ends.reduce((m, y) => Math.max(m, y), 0) : null;
 }
 
-export function visualPieces(preset: VisualPreset, answer: string | null, promptText: string, boxes: Box[], strokes: Stroke[], newId: () => string): VisualPieces {
+export function visualPieces(preset: VisualPreset, answer: string | null, promptText: string, boxes: Box[], strokes: Stroke[], newId: () => string, rows: readonly string[] = []): VisualPieces {
   const hers = bottomOf(boxes, strokes);
   const top = hers === null ? FIRST_TOP : hers + AFTER_HERS;
   let z = boxes.reduce((m, b) => Math.max(m, b.z), 0);
@@ -58,6 +60,46 @@ export function visualPieces(preset: VisualPreset, answer: string | null, prompt
     ];
     const beside = card(0.22, top + 0.365, 0.3, 0.07, promptText);
     return { boxes: [beside], strokes: drawn, firstId: beside.id };
+  }
+
+  // ---- the four more: Sheets with their Cards, each pair one group
+  if (preset === 'character' || preset === 'beats' || preset === 'dummy' || preset === 'spread') {
+    const made: Box[] = [];
+    const sheet = (shape: SheetShape, x: number, y: number, w: number, groupId?: string): number => {
+      const s = newSheet(shape, newId(), y, ++z), h = (w * s.h) / s.w;
+      made.push({ ...s, x, w, h, ...(groupId ? { groupId } : {}) });
+      return h;
+    };
+    // a row of frames of one shape, `across` wide, each with its Card under it; returns the height the rows took
+    const grid = (shape: SheetShape, across: number, y0: number, texts: readonly string[], prompted: string): number => {
+      const cell = (1 - 2 * LEFT) / across, w = cell - BETWEEN, sample = newSheet(shape, '', 0, 0), h = (w * sample.h) / sample.w, tall = h + NOTES_GAP + NOTES_H + ROW_GAP;
+      texts.forEach((words, i) => {
+        const x = LEFT + (i % across) * cell + BETWEEN / 2, y = y0 + Math.floor(i / across) * tall, groupId = newId();
+        sheet(shape, x, y, w, groupId);
+        made.push({ ...card(x, y + h + NOTES_GAP, w, NOTES_H, words ? '' : prompted, groupId), text: words });
+      });
+      return Math.ceil(texts.length / across) * tall;
+    };
+    if (preset === 'character') {
+      // front, side and back, six frames for faces under them, and her note
+      const cell = (1 - 2 * LEFT) / 3, w = 0.24;
+      let h = 0;
+      for (let i = 0; i < 3; i += 1) h = sheet('page', LEFT + i * cell + (cell - w) / 2, top, w);
+      const faces = (1 - 2 * LEFT) / 6, fw = faces - BETWEEN, fy = top + h + ROW_GAP;
+      let fh = 0;
+      for (let i = 0; i < 6; i += 1) fh = sheet('frame', LEFT + i * faces + BETWEEN / 2, fy, fw);
+      made.push(card(LEFT, fy + fh + ROW_GAP, 0.5, NOTES_H, promptText));
+    } else if (preset === 'beats') {
+      grid('frame', 4, top, rows.length ? rows : Array.from({ length: 12 }, () => ''), promptText);
+    } else if (preset === 'dummy') {
+      const groupId = newId(), w = 0.18, h = sheet('page', LEFT + BETWEEN / 2, top, w, groupId);
+      made.push(card(LEFT + BETWEEN / 2, top + h + NOTES_GAP, w, NOTES_H, promptText, groupId));
+      grid('spread', 4, top + h + NOTES_GAP + NOTES_H + ROW_GAP, Array.from({ length: 16 }, () => ''), promptText);
+    } else {
+      const groupId = newId(), w = 0.7, h = sheet('spread', LEFT, top, w, groupId);
+      made.push(card(LEFT, top + h + NOTES_GAP, w, NOTES_H, '', groupId));
+    }
+    return { boxes: made, strokes: [], firstId: made[0]?.id ?? null };
   }
 
   const kind = SHEETS[preset];

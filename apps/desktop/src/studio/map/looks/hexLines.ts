@@ -57,10 +57,10 @@ export function sides(P: readonly Pt[]): Pt[] {
   return out;
 }
 
-/** is the map under this line standing in 3D? The picture laid last is the one she is getting */
+/** is the map under this line standing in 3D? The picture laid last is the one she is getting. A sheet that is on no Board (her map being saved as a picture) says so itself */
 const standing = (ctx: CanvasRenderingContext2D): boolean => {
   const laid = ctx.canvas?.closest?.('.board-canvas')?.querySelectorAll('canvas[data-map-look]');
-  return !!laid?.length && laid[laid.length - 1].getAttribute('data-view') === '3d';
+  return laid?.length ? laid[laid.length - 1].getAttribute('data-view') === '3d' : ctx.canvas?.dataset?.view === '3d';
 };
 
 export const hexLine: LineHand = (ctx, line, P, sheetW) => {

@@ -2,7 +2,7 @@
 // a Doc with Read · Plan · Assets and a strip of Parts; a Board as a wall or a list, a card opened; Library with Docs · Projects · Unfiled and Find. What each screen LISTS is read in shelf.ts, by the desk's own rules.
 // Every word comes from the lexicon; the + has none. The phone only READS her work, and ADDS a note. It also WRITES a new Journal Page (Write.tsx) and DRAWS one (Sketch.tsx). NOT here (not built, so not drawn, never greyed): Photo, Voice, Show, Picture, New Doc,
 // "from phone" (M1 unruled), ticking the Plan, Find inside a Doc, the room switch (the room follows the phone's own light or dark setting).
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { followDesk } from './dress';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -15,7 +15,10 @@ import { SIGNED_OUT_KEY } from '../store/signedOutHere';
 import { INTAKE_GATE } from '../store/intakeGate';
 import { liveBoxes } from '../store/boxTombstones';
 import { titleOfText } from '../reorg/backMenu/planOps';
-import { boardElsewhere, cardFacts, pageElsewhere, phonePage } from './phonePage';
+import { boardElsewhere, cardFacts, pageElsewhere, phoneMap, phonePage } from './phonePage';
+import { PhoneLand } from './PhoneLand';
+import { commentAt, paintPhoneMarks, phoneMarks, type PhoneMark } from './phoneMarks';
+import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
 import { Icon, Sign, type IconName } from './icons';
 import { redrawPhoto, PHOTO_NAME, type Photo } from './photo';
@@ -403,7 +406,7 @@ function Doc({ t, words, route }: { t: T; words: Words; route: Extract<Route, { 
         )}
       </div>
       <div className={route.view === 'read' ? 'mc-body mc-reading' : 'mc-body'}>
-        {route.view === 'read' && <ReadPart t={t} id={part.id} before={doc.parts.slice(0, n - 1).map((p) => p.id)} script={part.script} heading={doc.parts.length > 1 ? `${numbered(t, n)} · ${part.name}` : ''} />}
+        {route.view === 'read' && <ReadPart t={t} id={part.id} before={doc.parts.slice(0, n - 1).map((p) => p.id)} after={doc.parts.slice(n).map((p) => p.id)} name={part.name} script={part.script} heading={doc.parts.length > 1 ? `${numbered(t, n)} · ${part.name}` : ''} />}
         {route.view === 'plan' && <Plan t={t} words={words} id={route.id} parts={doc.parts} open={part.id} />}
         {route.view === 'assets' && <Assets t={t} words={words} doc={doc.name} part={part} />}
       </div>
@@ -417,10 +420,31 @@ function Elsewhere({ t, what }: { t: T; what: DeskTermId[] }): ReactNode {
 }
 
 /** One Part, to read: the markup Publish would make of it (mobile/phonePage.ts), every word escaped by those readers. Read only. */
-function ReadPart({ t, id, before, script, heading }: { t: T; id: string; before: string[]; script: boolean; heading: string }): ReactNode {
+function ReadPart({ t, id, before, after, name, script, heading }: { t: T; id: string; before: string[]; after: string[]; name: string; script: boolean; heading: string }): ReactNode {
   const drawn = getJournalEntry(id)?.strokes;
-  const html = phonePage(id, before), there = pageElsewhere(id);
+  const html = phonePage(id, before, after), there = pageElsewhere(id), map = phoneMap(id);
+  // her Map Section: the picture her Page and her files use (studio/map/looks/pageMap.ts), its drawing code fetched only now
+  const picture = useRef<HTMLImageElement | null>(null), wish = map ? JSON.stringify(map) : '';
+  useEffect(() => {
+    if (!wish) return undefined;
+    let live = true, url = '';
+    const w = JSON.parse(wish) as NonNullable<typeof map>;
+    void import('../studio/map/looks/pageMap').then(async (m) => {
+      const made = await m.pageMap({ ...w, inches: m.pageMapInches(6.5, 9, w.turned) });
+      if (live && made && picture.current) { url = URL.createObjectURL(made.png); picture.current.src = url; }
+    });
+    return () => { live = false; if (url) URL.revokeObjectURL(url); };
+  }, [wish]);
   const body = useRef<HTMLDivElement | null>(null);
+  // her highlights and comments, put over her words once they stand (./phoneMarks.ts); those that find no place are listed at the foot; a press on a comment opens it
+  const marks = phoneMarks(id), marked = marks.length ? JSON.stringify(marks) : '';
+  const [lost, setLost] = useState<PhoneMark[]>([]);
+  const [comment, setComment] = useState<PhoneMark | null>(null);
+  useLayoutEffect(() => {
+    const root = body.current;
+    if (!root || root.querySelector('[data-mk]')) return;
+    setLost(marked ? paintPhoneMarks(root, JSON.parse(marked) as PhoneMark[]) : []);
+  }, [html, marked]);
   // her pictures, asked for once the words stand; one that cannot be had says so in its place
   useEffect(() => {
     let live = true;
@@ -428,16 +452,40 @@ function ReadPart({ t, id, before, script, heading }: { t: T; id: string; before
       void fileUrl(`file:${img.dataset.figFile}`).then((url) => { if (!live) return; if (url) img.src = url; else img.replaceWith(img.dataset.figMissing ?? ''); });
     }
     return () => { live = false; };
-  }, [html]);
+  }, [html, marked]);
   const head = heading && <div className="mc-ph">{heading}</div>;
   // a page that holds only a drawing is shown as one; with words as well, the words (her ink sits over the desk's own line breaks, which the phone does not have)
   if (!html && drawn?.length) return <article className="mc-page">{head}<Drawing strokes={drawn} label={t('mobileSketch')} /><Elsewhere t={t} what={there} /></article>;
-  if (!html && !there.length) return <Nothing t={t} />;
+  // a Section the phone has no reader for says its name and nothing else
+  if (!html && !map && !there.length && !marks.length && buildsOf(getJournalEntry(id))) return <article className="mc-page"><div className="mc-ph">{heading ? heading : name}</div></article>;
+  if (!html && !map && !there.length && !marks.length) return <Nothing t={t} />;
   return (
     <article className={script ? 'mc-page mc-script' : 'mc-page'}>
       {head}
       <Elsewhere t={t} what={there} />
-      <div ref={body} dangerouslySetInnerHTML={{ __html: html }} />
+      {/* keyed by her marks: a mark that changes gets fresh words to stand on */}
+      <div key={marked} ref={body} onClick={(e) => { const m = commentAt(e.target as Element, marks); if (m) setComment(m); }} dangerouslySetInnerHTML={{ __html: html }} />
+      {map && <img ref={picture} className="mc-map" data-mc-map="" alt={map.title} />}
+      {lost.length > 0 && (
+        <section className="mc-marksmoved" data-mc-marksmoved="">
+          <h3 className="mc-h2">{t('mobileMarksMoved')}</h3>
+          {lost.map((m) => <div key={m.id}><p className={`mc-mk-words wz-mk wz-mk-${m.c}`}>{m.words}</p>{m.note && <p className="mc-mk-text">{m.note}</p>}</div>)}
+        </section>
+      )}
+      {comment && (
+        <div className="mc-sheet" role="dialog" aria-modal="true" aria-label={t('mobileComment')} data-mc-mark="" onKeyDown={(e) => { if (e.key === 'Escape') setComment(null); }} onClick={(e) => { if (e.target === e.currentTarget) setComment(null); }}>
+          <div className="mc-sheet-in">
+            <div className="mc-sheet-top">
+              <span className="mc-label">{t('mobileComment')}</span>
+              <button type="button" className="mc-ib" data-mc-markshut="" aria-label={t('mobileClose')} onClick={() => setComment(null)} autoFocus><Icon name="x" /></button>
+            </div>
+            <div className="mc-sheet-scroll">
+              <p className={`mc-mk-words wz-mk wz-mk-${comment.c}`}>{comment.words}</p>
+              <p className="mc-mk-text">{comment.note}</p>
+            </div>
+          </div>
+        </div>
+      )}
     </article>
   );
 }
@@ -517,7 +565,9 @@ function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extrac
       </Head>
       <div className="mc-body mc-boardroom">
         {mine.length > 0 && <WaitingList t={t} notes={mine} />}
-        <Elsewhere t={t} what={boardElsewhere(liveBoxes(b.boxes))} />
+        {/* her land stands as a picture (PhoneLand), which says for itself where it can't be drawn; her drawing is still the computer's */}
+        <PhoneLand key={b.id} t={t} boxes={liveBoxes(b.boxes)} />
+        <Elsewhere t={t} what={boardElsewhere(liveBoxes(b.boxes)).filter((word) => word !== 'mobileLandThere')} />
         <ul className={route.as === 'wall' ? 'mc-wall' : 'mc-list'}>
           {cards.map((c) => <li key={c.id}><button type="button" className="mc-card" style={cardEdge(b.id, c.id)} data-card={c.id} onClick={() => go('card', b.id, c.id)}>{c.file && <CardPhoto t={t} file={c.file} />}{(!c.file || cardText(c)) && <CardWords text={cardText(c) || words.untitled} />}</button></li>)}
         </ul>
@@ -532,7 +582,7 @@ function Facts({ t, facts }: { t: T; facts: ReturnType<typeof cardFacts> }): Rea
   if (!facts.length) return null;
   return (
     <dl className="mc-facts">
-      {facts.map((f) => <div key={f.id}><dt>{f.name}</dt><dd>{f.file ? <CardPhoto t={t} file={f.file} /> : f.text}</dd></div>)}
+      {facts.map((f) => <div key={f.id}><dt>{f.name}</dt><dd>{f.file ? <CardPhoto t={t} file={f.file} /> : f.kept !== undefined ? <><span className="mc-kept" data-mc-kept="" aria-hidden="true">{f.kept}</span><span className="mc-oncomputer">{t('mobileKeptThere')}</span></> : f.text}</dd></div>)}
     </dl>
   );
 }

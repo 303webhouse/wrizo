@@ -108,7 +108,8 @@ async function run(app, width, height) {
   await ev(`(() => { window.wrizoCreateJournalPage({ id: 'sl-b2', text: 'Salt road, again', pageType: 'board', origin: 'loose', source: 'page', createdAt: '2026-04-02T00:00:00.000Z', boxes: [] }); return null; })()`);
   const link = { e: 'sl-b', b: 'sl-pic' };
   const cardId = persons(bx5)[0].id;
-  const patched = bx5.map((b) => (b.id === cardId ? { ...b, fields: { ...b.fields, portrait: link } } : b));
+  const { fields: _none, ...bare } = bx5.find((b) => b.id === cardId);
+  const patched = [...bx5.map((b) => (b.id === cardId ? { ...b, fields: { ...b.fields, portrait: link } } : b)), { ...bare, id: 'sl-two', text: 'Tomas', x: 0.62, y: 0.03 }];   // (K11: a second Person beside her)
   await ev(`window.wrizoPatchEntry('sl-b', { boxes: ${J(patched)} }); null`);
   await app.reload();
   await until(`!!document.querySelector('.board-box[data-box-id=${J(cardId)}]') && !document.querySelector('.wz-splash')`, 'the Board again');
@@ -120,10 +121,22 @@ async function run(app, width, height) {
   const word8 = await label();
   await press('[data-ppl-keep]', 900);
   const bx6 = await stored(), p6 = persons(bx6).find((b) => b.id === cardId);
-  ok('K8 with a Person\'s Card selected it says Keep, and the kept person takes the Portrait where her picture\'s link stood; the picture\'s own Card is untouched', word8 === 'Keep' && !!p6?.fields?.portrait?.sil && persons(bx6).length === 1, { word8, f: p6?.fields });
+  ok('K8 with a Person\'s Card selected it says Keep, and the kept person takes the Portrait where her picture\'s link stood; the picture\'s own Card is untouched', word8 === 'Keep' && !!p6?.fields?.portrait?.sil && persons(bx6).length === 2 && !persons(bx6).find((b) => b.id === 'sl-two')?.fields?.portrait, { word8, f: p6?.fields });
   await press('[data-ppl-undo]', 700);
   const bx7 = await stored(), p7 = persons(bx7).find((b) => b.id === cardId);
   ok('K9 Undo points the Portrait back at her picture exactly as it was', JSON.stringify(p7?.fields?.portrait) === JSON.stringify(link), { f: p7?.fields });
+  // K11: "Kept" is that person on that Card: with another Person's Card open the same person can be kept there too, and its Undo is that Card's own (Fable, Dec 24, 2:02 am)
+  const hue = await ev("(() => { const k = document.querySelector('[data-ppl-keep]'), s = getComputedStyle(k), d = document.createElement('i'); d.style.color = getComputedStyle(document.documentElement).getPropertyValue('--brass').trim(); document.body.appendChild(d); const want = getComputedStyle(d).color; d.remove(); return { word: s.color, line: s.borderTopColor, want }; })()");
+  await press('[data-ppl-keep]', 900);
+  const kept1 = await keptLine();
+  await press('.board-box[data-box-id="sl-two"]', 700);
+  const word11 = await label();
+  await press('[data-ppl-keep]', 900);
+  const kept2 = await keptLine(), bx8 = await stored(), of8 = (id) => persons(bx8).find((b) => b.id === id)?.fields?.portrait;
+  await press('[data-ppl-undo]', 700);
+  const bx9 = await stored(), of9 = (id) => persons(bx9).find((b) => b.id === id)?.fields?.portrait;
+  ok('K11 kept on her Card, the same person can be kept on another Person\'s Card too, and Undo takes back that one alone; Keep wears her colour, not the app\'s green',
+    /Kept/.test(kept1 ?? '') && word11 === 'Keep' && /Kept/.test(kept2 ?? '') && !!of8(cardId)?.sil && JSON.stringify(of8('sl-two')) === JSON.stringify(of8(cardId)) && !of9('sl-two') && !!of9(cardId)?.sil && hue.word === hue.want && hue.line === hue.want, { kept1, word11, kept2, two: of8('sl-two'), after: of9('sl-two'), hue });
   // K10: newer press wins across two devices: a picture picked on the other device five minutes later
   const calls = await ev('JSON.stringify(window.__calls || [])').then((s) => JSON.parse(s));
   ok('K10 nothing was sent: no request of its own is made by Keep or its Undo, and nothing but the Board\'s own words is written', others(calls).length === 0, others(calls));

@@ -259,7 +259,9 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
       const s = w.clientWidth, wide = Math.max(s, LEAST_W);
       if (s > 0 && !openedRef.current) {
         openedRef.current = true;
-        if (wide > s) {   // it does not all show: where her first Card, the left-hand one of the top row, is not in view from the Board's own corner, it opens on that Card
+        // the World's map opens showing its whole width: a Map is read at a glance, and a narrower cell would cut its right-hand places off (VISUAL-B's walk, Dec 24)
+        if (wide > s && mapOnly) setCam({ s: clampScale(s / wide), x: 0, y: 0 });
+        else if (wide > s) {   // it does not all show: where her first Card, the left-hand one of the top row, is not in view from the Board's own corner, it opens on that Card
           const cards = storedLive().filter((b) => DRAWN.has(b.kind)), top = cards.reduce<Box | null>((m, b) => (!m || b.y < m.y ? b : m), null);
           if (top) {
             const first = cards.filter((b) => b.y < top.y + top.h).reduce((m, b) => (b.x < m.x ? b : m), top);
@@ -506,7 +508,9 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
   // a Map Board's kept land lies under her Cards here as on the Board itself (studio/map)
   const land = landRecord(boxes.find((b) => b.kind === 'board-meta')?.land);
   const onLand = land?.held ? planPlaces(boxes, W, cam.s, lookInForce(tryLook ?? land?.look, theme)) : null;
-  const H = Math.max(W * 0.6, inkFoot, shown.foot, land?.held ? W / 1.6 : 0, ...drawn.map((b) => lowestEdge(b) * W)) + 24;
+  // (a land is a sheet with its own edge: with nothing of hers below it, the Board ends where the land does and no strip of paper shows under it)
+  const foot = Math.max(inkFoot, shown.foot, ...drawn.map((b) => lowestEdge(b) * W)) + 24;
+  const H = land?.held ? Math.max(W / 1.6, foot) : Math.max(W * 0.6 + 24, foot);
   const label = (b: Box): string => {
     if (b.kind === 'page-pin') {
       const e = b.entryId ? getJournalEntryIncludingDeleted(b.entryId) : null;
@@ -534,7 +538,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
             <button type="button" data-split-zoom="in" aria-label={t('reorgSplitZoomIn')} title={t('reorgSplitZoomIn')} disabled={cam.s >= ZOOM_MAX} onClick={() => zoomMiddle(ZOOM_STEP)}>+</button>
           </div>
         )}
-        {view === 'open' && editable && land?.held ? <Suspense fallback={null}><MapLooks held={land.held} cover={(land as { cover?: string }).cover} view={land.view} look={land.look} mapOf={() => wrapRef.current} onSee={(choice) => { void seeMap(choice); }} onTry={setTryLook} /></Suspense> : null}
+        {view === 'open' && editable && land?.held ? <Suspense fallback={null}><MapLooks held={land.held} cover={(land as { cover?: string }).cover} view={land.view} look={land.look} mapOf={() => wrapRef.current} onSee={(choice) => { void seeMap(choice); }} onTry={setTryLook} made={() => ({ name: boardName(cur.text, ''), boxes: liveBoxes(cur.boxes), strokes: cur.strokes ?? [] })} /></Suspense> : null}
       </div>
       {view === 'open' ? (
         <div ref={wrapRef} className="wz-split-board-wrap" data-split-board-wrap="" data-panning={panning ? 'true' : undefined} tabIndex={0}

@@ -16,6 +16,9 @@ export function takeFigureDoor(a: Apply): () => void {
   return () => { if (hold === me) { apply = null; hold = null; } };
 }
 
+/** Whether an editor on the screen can take one (Free Write's can't). */
+export const hasFigureDoor = (): boolean => apply !== null;
+
 /** Change her words through a figure act. False when there is no page on the screen to take it or the maker had nothing to do. */
 export function editFigures(make: FigureMaker, kind: EditKind = 'atomic'): boolean {
   return apply ? apply(make, kind) : false;

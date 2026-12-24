@@ -18,6 +18,7 @@
 //     ALWAYS DARK (the page tone is held 'dark' on <html> while jacked in and put back on leaving; the saved Page preference is never touched), ONLY THIS
 //     SESSION'S LINES COMPILE (the lines at and above the caret's line when she jacked in are never signal), and FINISHED LINES STEP BACK at an even
 //     step (ROWS below), six rows, then gone.
+import { hostRuns } from '../components/freeWriteChunks';
 import { useEffect, useLayoutEffect, type RefObject } from 'react';
 import { useTheme } from '../store/theme';
 import { getAmbianceDial, prefersReducedMotion } from '../store/ambianceDial';
@@ -84,7 +85,7 @@ const setSignalHighlight = (ranges: Range[]): void => {
 const rowsOf = (ed: HTMLElement): HTMLElement[] => {
   if (isSequence(ed)) return [...ed.querySelectorAll<HTMLElement>('.script-el')];
   const rows = rowsIn(ed);   // Draft's, in chunks on a long page (store/lineRows.ts)
-  return rows.length ? rows : ([...ed.children] as HTMLElement[]);
+  return rows.length ? rows : (hostRuns(ed) as HTMLElement[]);   // (a long Free Write Page's chunks opened out)
 };
 // the line (a direct child of the editor) that holds a node
 const rowOf = (n: Node | null, ed: HTMLElement): HTMLElement | null => {
@@ -94,7 +95,7 @@ const rowOf = (n: Node | null, ed: HTMLElement): HTMLElement | null => {
     return row && ed.contains(row) ? row : null;
   }
   let e: Node | null = n;
-  while (e && !holdsRows(ed, e.parentNode)) e = e.parentNode;
+  while (e && !holdsRows(ed, e.parentNode) && !(e.parentNode as Element | null)?.classList?.contains('fo-chunk')) e = e.parentNode;
   if (e && e !== ed && holdsRows(ed, e)) e = (e as Element).querySelector(':scope > .wz-row');   // a chunk is not a line: its first row is
   return e && e.nodeType === Node.ELEMENT_NODE ? (e as HTMLElement) : null;
 };
@@ -109,7 +110,7 @@ const caretBox = (at: Range, ed: HTMLElement): DOMRect | null => {
   // a long page's chunks have edges of their own (store/lineRows.ts): a caret held on one is read the same way, stepping into a chunk, or out of its start to what stands before it
   const edge = holdsRows(ed, c);
   let before: Node | null = edge ? (c.childNodes[at.startOffset - 1] ?? (c === ed ? null : c.previousSibling)) : null;
-  while (before && before !== ed && before.nodeType === Node.ELEMENT_NODE && holdsRows(ed, before)) before = before.lastChild;
+  while (before && before !== ed && before.nodeType === Node.ELEMENT_NODE && (holdsRows(ed, before) || (before as Element).classList.contains('fo-chunk'))) before = before.lastChild;
   const row: Node | null = edge ? before : rowOf(c, ed);
   if (!row) return null;
   const pre = document.createRange();

@@ -17,6 +17,7 @@ import { structureOfPlan } from '../walk/structureOfPlan';
 import { liveBoxes } from '../../store/boxTombstones';
 import { setDocSetting } from '../docSettings';
 import { openExportWindow } from '../exportDoor';
+import { holdsSheets } from '../../store/inkSheet';
 import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
 import { wordCount } from '../../store/wordCount';
 import { wordsInTotal } from '../../store/wordsInTotal';
@@ -74,7 +75,8 @@ const TrashIcon = () => actSvg(<><path d="M4.5 7h15" /><path d="M10 7V4.5h4V7" /
 const ExportIcon = () => actSvg(<path d="M12 4v11M7 11l5 5 5-5M5 20h14" />);
 
 function titleOf(e: JournalEntry, t: (k: DeskTermId) => string): string {
-  if (!e.text.trim()) return e.pageType !== 'board' && (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : t('reorgUntitled');
+  // an empty Section keeps its name (the walk, Dec 24: a new World Bible's Sections all read "Untitled")
+  if (!e.text.trim()) return e.pageSettings?.name?.trim() || (e.pageType !== 'board' && (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : t('reorgUntitled'));
   return firstLine(e.text).slice(0, 60);
 }
 
@@ -106,6 +108,8 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
   const thisPage = thisSaved && !thisSaved.deletedAt && !getSystemKind(thisSaved) && thisSaved.pageType !== 'board' && thisSaved.text.trim() ? { id: thisSaved.id, title: titleOf(thisSaved, t) } : null;
   const theme = useTheme();
   const reorgUplink = useReorgPiece('uplink');   // the theme has the reorg's Publish, so it has the Export window
+  // a Board that holds Sheets goes out as This Board (reorg/ExportBoard.tsx); it has no other acts here
+  const thisBoard = reorgUplink && thisSaved && !thisSaved.deletedAt && !getSystemKind(thisSaved) && thisSaved.pageType === 'board' && holdsSheets(thisSaved) ? { id: thisSaved.id, title: titleOf(thisSaved, t) } : null;
   const flux = theme === 'flux';
   // MY PRESETS (step 2 P2): under ?plans=1 in Machina only
   const minePossible = plansOn(theme);
@@ -234,6 +238,15 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
             <button type="button" className="wz-reorg-icon-btn" data-page-act="copy" aria-label={t('pageActCopyWord')} title={t('pageActCopyWord')} onClick={() => requestPageAct({ verb: 'copy', entryId: thisPage.id, name: thisPage.title })}><CopyIcon /></button>
             {reorgUplink && <button type="button" className="wz-reorg-icon-btn" data-page-act="export" aria-label={t('exportTitle')} title={t('exportTitle')} onClick={() => openExportWindow(thisPage.id)}><ExportIcon /></button>}
             <button type="button" className="wz-reorg-icon-btn" data-page-act="trash" aria-label={t('reorgTrash')} title={t('reorgTrash')} onClick={() => requestDelete(() => { softDeleteEntry(thisPage.id); }, { title: fill(t('pageActTrashAsk'), 'name', thisPage.title.trim()) })}><TrashIcon /></button>
+          </div>
+        </section>
+      )}
+      {thisBoard && (
+        <section className="wz-reorg-group wz-reorg-pageacts" data-board-acts="" aria-label={t('exportScopeBoard')}>
+          <div className="wz-reorg-group-head"><span>{t('exportScopeBoard')}</span></div>
+          <div className="wz-pageacts-row">
+            <span className="wz-pageacts-name">{thisBoard.title}</span>
+            <button type="button" className="wz-reorg-icon-btn" data-page-act="export" aria-label={t('exportTitle')} title={t('exportTitle')} onClick={() => openExportWindow(thisBoard.id)}><ExportIcon /></button>
           </div>
         </section>
       )}

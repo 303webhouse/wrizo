@@ -369,7 +369,9 @@ const persistedShapeKept = (other, ws) => {
   // const added = body.filter((l) => l.startsWith('+') && !/wordsOnly|footnote|visit|effective\(\)|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
   // SUPERSEDED (Dec 23, INK; Fable's ruling of 3:16 am: a list's marker is not one of her words, so the count reads past it: one line of writingGoal.ts, nothing kept), kept verbatim:
   // const added = body.filter((l) => l.startsWith('+') && !/wordsOnly|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
-  const added = body.filter((l) => l.startsWith('+') && !/readLead\(line, \{|wordsOnly|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
+  // SUPERSEDED (Dec 24, POLISH; Fable's ruling of 7:22 am: one word count everywhere, a figure's marks never: the goal reads a figure's words through the one counter, one import line and the counting line of writingGoal.ts), kept verbatim:
+  // const added = body.filter((l) => l.startsWith('+') && !/readLead\(line, \{|wordsOnly|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
+  const added = body.filter((l) => l.startsWith('+') && !/readLead\(line, \{|wordsOnly|withFigureWords|footnote|visit|effective\(\)|saved|^\+\s*(useEffect\(\(\) => \{|\}, \[\]\);|return on;|\})\s*$/i.test(l));
   const storageTouched = body.filter((l) => /localStorage|KEY|setItem|getItem|JSON\.|^[-+]\s*[a-zA-Z]+\??: /.test(l));
   const exportsGone = body.filter((l) => /^-\s*export /.test(l)).map((l) => (/export\s+(?:async\s+)?function\s+(\w+)/.exec(l) || [, l])[1]);
   const wsTouched = ws.split('\n').some((l) => (l.startsWith('-') || l.startsWith('+')) && !l.startsWith('---') && !l.startsWith('+++') && !/themeTracker|consultant/.test(l) && /wrizo-writing-settings|const KEY|^[-+]\s*[a-zA-Z]+\??: /.test(l));
@@ -412,6 +414,9 @@ ok('(T3c) [successor 2: Free Write = Typewriter + themeTracker + consultant] MUT
   && persistedShapeKept('+const extra = 1;\n', '') === false
   // the footnotes allowance (Nov 21): the import and the counting line of writingGoal.ts are allowed ...
   && persistedShapeKept("+import { wordsOnly } from '../reorg/footnotes';\n-  for (const line of text.split('\\n')) {\n+  for (const line of wordsOnly(text).split('\\n')) {\n", '') === true
+  // the figures allowance (Dec 24): the goal reads a figure's words through the one counter - that import and the counting line pass, a storage line beside them is caught
+  && persistedShapeKept("+import { withFigureWords } from './wordCount';\n+  for (const line of wordsOnly(withFigureWords(text)).split('\\n')) {\n", '') === true
+  && persistedShapeKept("+import { withFigureWords } from './wordCount';\n+  const kept = JSON.stringify(text);\n", '') === false
   // ... and nothing else rides in beside them: another added line is caught, and so is a footnote-named line that touches storage
   && persistedShapeKept("+import { wordsOnly } from '../reorg/footnotes';\n+const extra = 1;\n", '') === false
   && persistedShapeKept("+  localStorage.setItem('footnote-goal', '1');\n", '') === false

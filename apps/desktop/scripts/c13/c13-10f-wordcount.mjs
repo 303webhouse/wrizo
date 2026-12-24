@@ -43,8 +43,10 @@ const KNOWN = [
   ['store/chartDraw.ts', "const words = name.split(' ');", "wrap: a chart label's words laid in lines under a width, as they are drawn, not a count of any page"],
   // (Dec 23, TRUST's Cite step 3: a cite with no author names the source by its title, cut to its first four words)
   ['store/citeForms.ts', "main(title).replace(/^(a|an|the)\\s+/i, '').split(/\\s+/)", "brief: a source's TITLE cut to four words for a cite with no name, not a count of any page"],
+  ['store/fillSpace.ts', "f.label.split(' ')[0]", "figureLabel: the word before a figure's number ('Table 3', 'Figure 2'), not a count of any page"],
   ['store/firstNames.ts', ".split(' ').filter(Boolean)", "wordsOf: a Card's NAME split into the words to look for, not a count of any page"],
   ['store/storyNames.ts', 'm[0].split(/\\s+/)', "the matched name's words, to check their capitals; not a count"],
+  ['store/familyTree.ts', 'n.split(/\\s+/).map((w) => w.length)', "a box's width on her Family Tree, from the longest word of a Card's NAME; not a count of any page"],
 ];
 const SURFACES = ['components/FirstRunGate.tsx', 'components/HomeFlow.tsx', 'components/ScriptEditor.tsx', 'components/Sliver.tsx', 'pages/JournalEntry.tsx', 'pages/PageEditor.tsx', 'pages/QuickSprint.tsx'];
 

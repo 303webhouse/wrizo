@@ -1,0 +1,15 @@
+/* DICTATE (TUTOR-B, Dec 24): the microphone in Free Write's foot, outside the page. It dissolves with the rest of the chrome while she types, and stays while it listens. It never takes room from the page. */
+.desk-frame-foottool{ position:absolute; left:50%; bottom:4px; transform:translateX(-50%); width:var(--wz-anchor-w, min(calc(760px * var(--paper-scale, 1)), 60ch)); max-width:100%; z-index:3; pointer-events:none; display:flex; justify-content:flex-start; }
+.wz-dictate{ pointer-events:auto; display:flex; align-items:center; gap:8px; min-width:0; max-width:48%; color:var(--text-mid, inherit); font-family:var(--font-ui, sans-serif); font-size:round(nearest, calc(12px + 3px * var(--wz-t, 0)), .5px); transition:opacity 240ms ease; }
+.desk-frame[data-writing='true'] .wz-dictate[data-dictate='off']{ opacity:0; pointer-events:none; }
+.wz-dictate-mic{ display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:28px; padding:0 6px; background:transparent; border:1px solid transparent; border-radius:3px; color:inherit; font:inherit; cursor:pointer; }
+.wz-dictate-mic:hover:not(:disabled), .wz-dictate-mic:focus-visible{ border-color:var(--brass, currentColor); outline:none; }
+.wz-dictate[data-dictate='on'] .wz-dictate-mic{ color:var(--text-hi, inherit); border-color:var(--brass, currentColor); }
+.wz-dictate-mic:disabled{ opacity:var(--off-mark); cursor:default; }
+.wz-dictate-hearing{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; min-width:0; }
+.wz-dictate-status{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.wz-dictate-ask{ position:absolute; bottom:36px; left:0; display:flex; align-items:center; gap:10px; max-width:100%; padding:8px 10px; background:var(--chrome-surface); border:1px solid var(--ink-border-strong); color:var(--text-hi); box-shadow:0 8px 24px rgba(0,0,0,.3); }
+.wz-dictate-ask button{ padding:3px 10px; background:transparent; border:1px solid var(--ink-border-strong); border-radius:2px; color:inherit; font:inherit; cursor:pointer; white-space:nowrap; }
+@media (prefers-reduced-motion: reduce){ .wz-dictate{ transition:none; } }
+/* larger with the screen, as the foot's other marks are (Nomad fixes the menus' own size at a laptop's) */
+.wz-dictate-mic svg{ width:calc(18px + 5px * var(--wz-t, 0)); height:calc(18px + 5px * var(--wz-t, 0)); }

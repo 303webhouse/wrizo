@@ -34,7 +34,9 @@ const KINDS = [
   //>  ['plan', 'Plan', 'Rows and Cards in order. Its Cards list in The Plan.'],
   ['plan', 'Plan', 'Rows and Cards in order. Its Cards list in a Plan.'],
   ['world', 'World', 'Decks for people, places, cultures, history.'],
-  ['map', 'Map', 'A drawing surface for maps. Pins come later.'],
+  // SUPERSEDED (Fable, Dec 24, 5:37 am: the Map's line was out of date - a land can be drawn or randomized and places stand on it). The former row, verbatim:
+  //>  ['map', 'Map', 'A drawing surface for maps. Pins come later.'],
+  ['map', 'Map', 'Randomize a land or draw your own. Places stand on it.'],
   ['storyboard', 'Storyboard', 'Frames in a row with notes under each.'],
   // PARKED, NOT DELETED (Fable, Dec 9, 6:00 pm: no "files" on a Machina reading). The former row, verbatim:
   //>  ['sources', 'Sources', 'Imported files, links and quotes, sorted.'],

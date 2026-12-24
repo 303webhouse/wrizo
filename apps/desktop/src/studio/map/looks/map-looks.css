@@ -22,7 +22,7 @@
 .wz-world-map > .wz-world-head > .wz-world-spring ~ *:not(.wz-map-looks){ order:2; }
 
 /* on a Board's own screen, beside the zoom and the ruler */
-.wz-map-looks--foot{ position:absolute; bottom:22px; padding:0 4px; background:var(--paper); border:1px solid var(--ink-border-strong); }
+.wz-map-looks--foot{ position:absolute; bottom:22px; margin-left:var(--map-foot-shift, 0px); padding:0 4px; background:var(--paper); border:1px solid var(--ink-border-strong); }
 .wz-map-looks--foot button{ height:24px; font-size:12px; }
 .wz-map-looks--foot button[data-map-look-door]{ margin-left:6px; }
 /* the sheet's own ink on the sheet's own paper, as the zoom's "100%" is lettered: the room's ink is light in a dark room, where the sheet may be light (Fable, Dec 23, 9:16 pm) */
@@ -47,6 +47,9 @@
 .wz-map-strip button[aria-disabled='true']{ cursor:default; color:var(--text-mid); }
 .wz-map-strip button[aria-disabled='true'] canvas{ filter:grayscale(1); opacity:.4; outline-color:transparent; }
 .wz-map-strip-note{ max-width:clamp(100px, 5.36vw, 137px); white-space:normal; font-size:11px; }
+/* Save as Picture, at the strip's end: its mark stands as tall as the samples beside it, so that the words are all on one line */
+.wz-map-save-mark{ display:flex; align-items:center; justify-content:center; height:calc(clamp(100px, 5.36vw, 137px) * 228 / 300); min-width:56px; }
+.wz-map-strip button[data-map-save][aria-disabled='true']{ cursor:progress; }
 /* by night Flux's own sample is dark on the dark strip: a thin line of its own glow round it (Fable, Dec 24, 12:40 am) */
 .wz-map-strip[data-dark] canvas[data-drawn^='flux ']{ box-shadow:0 0 0 1px var(--flux-glow, #00C2FF); }
 
@@ -60,6 +63,8 @@
 .board-canvas:has(> canvas[data-map-look='arbor']) :is(.wz-place-name, .wz-place-words){ color:#241A10; text-shadow:.1em 0 0 #D5D3A6, -.1em 0 0 #D5D3A6, 0 .1em 0 #D5D3A6, 0 -.1em 0 #D5D3A6, .07em .07em 0 #D5D3A6, -.07em .07em 0 #D5D3A6, .07em -.07em 0 #D5D3A6, -.07em -.07em 0 #D5D3A6, 0 0 .3em #D5D3A6, 0 0 .45em #D5D3A6; }
 .board-canvas:has(> canvas[data-map-look='arbor']) .wz-place-sign{ filter:drop-shadow(1px 0 0 #D5D3A6) drop-shadow(-1px 0 0 #D5D3A6) drop-shadow(0 1px 0 #D5D3A6) drop-shadow(0 -1px 0 #D5D3A6); }   /* and her sign, dark on the same slopes */
 .board-canvas:has(> canvas[data-map-look='flux']) :is(.wz-place-name, .wz-place-words){ color:#FFFFFF; text-shadow:0 0 2px #0B1624, 0 0 4px #0B1624, 0 0 6px #0B1624; }
+/* standing in Machina's model a place is a block on the card, and throws its shadow (MAPS, Dec 24, the Wrizors' 3D) */
+.board-canvas:has(> canvas[data-map-look='machina'][data-view='3d']) .wz-place-sign{ filter:drop-shadow(3px 4px 2px rgba(38,50,59,.42)); }
 /* under a look the sheet takes that look's paper, so that no white shows round a torn or a clear edge (Fable, Dec 23, 9:16 pm): looks/names.ts's LOOK_COLOURS, held to them by map-looks-unit L13 */
 :root:root .board-canvas:has(> canvas[data-map-look='ink']){ background:#F5EFE1 !important; }
 :root:root .board-canvas:has(> canvas[data-map-look='chart']){ background:#F6F4EA !important; }
@@ -79,8 +84,20 @@
 .board-canvas:has(> canvas[data-map-look='chart']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#1F2428; }
 .board-canvas:has(> canvas[data-map-look='hex']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#2C2A24; }
 .board-canvas:has(> canvas[data-map-look='arbor']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#241A10; }
+/* Arbor's first lines are on its parchment too (looks/first.ts): her ink over them is the same */
+.board-canvas:has(> canvas[data-map-land][data-first='arbor']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#241A10; }
 .board-canvas:has(> canvas[data-map-look='flux']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#FFFFFF; }
+/* and the sheet she drags a river, road or border on, so the line shows in the ink it will have (TUTOR-B, Dec 24) */
+.board-canvas:has(> canvas[data-map-look='ink']) > [data-draw-sheet]{ --ink-on-paper:#2B2320; }
+.board-canvas:has(> canvas[data-map-look='chart']) > [data-draw-sheet]{ --ink-on-paper:#1F2428; }
+.board-canvas:has(> canvas[data-map-look='hex']) > [data-draw-sheet]{ --ink-on-paper:#2C2A24; }
+.board-canvas:has(> canvas[data-map-look='arbor']) > [data-draw-sheet]{ --ink-on-paper:#241A10; }
+.board-canvas:has(> canvas[data-map-look='flux']) > [data-draw-sheet]{ --ink-on-paper:#FFFFFF; }
 /* UNDER FLUX'S LOOK the line at the Board's foot and the hint at its head take the look's paper (VISUAL-B; Fable, Dec 23, 10:55 pm: they stood white on the dark sheet) */
 :root[data-flux3][data-theme='flux'] .board-canvas-dim:has(canvas[data-map-look='flux']) .flux3-tele{ background:#0B1B2A; border-top-color:#1F5878; color:#7FB8D8; }
 :root[data-flux3][data-theme='flux'] .board-canvas-dim:has(canvas[data-map-look='flux']) :is(.flux3-tele b, .flux3-tele-lvl, .flux3-tele-you){ color:#A9ECFF; }
 :root[data-theme='flux'] .board-canvas-dim:has(canvas[data-map-look='flux']) .flux-board-frame .flux-readout-hint{ background:#0B1B2A; color:#7FB8D8; }
+
+/* IN 3D HER LINE LIES ON WATER AND SHADE: a hair of the look's own paper goes round it, as round her names (Fable, Dec 24; map-looks-ink-dec24 I4). What she has drawn takes it; the line under her pen is as it was. */
+.board-canvas:has(> canvas[data-map-look='chart'][data-view='3d']) > .wz-board-own-ink, .board-canvas:has(> canvas[data-map-look='chart'][data-view='3d']) > .wz-board-ink-sheet canvas.ink-committed{ filter:drop-shadow(1px 1px 0 #F6F4EA) drop-shadow(-1px -1px 0 #F6F4EA) drop-shadow(1px -1px 0 #F6F4EA) drop-shadow(-1px 1px 0 #F6F4EA); }
+.board-canvas:has(> canvas[data-map-look='arbor'][data-view='3d']) > .wz-board-own-ink, .board-canvas:has(> canvas[data-map-look='arbor'][data-view='3d']) > .wz-board-ink-sheet canvas.ink-committed{ filter:drop-shadow(1px 1px 0 #EADCBB) drop-shadow(-1px -1px 0 #EADCBB) drop-shadow(1px -1px 0 #EADCBB) drop-shadow(-1px 1px 0 #EADCBB); }

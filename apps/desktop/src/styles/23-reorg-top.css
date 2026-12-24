@@ -284,6 +284,10 @@
 .reorg-pub-words figure.wz-fig :is(img,svg), .wz-export-word figure.wz-fig :is(img,svg){ display:block; max-width:100%; height:auto; }
 /* a chart is drawn in print's dark ink: it stands on its own white paper, as it does in the file, so a dark page can't swallow it */
 .reorg-pub-words figure.wz-fig svg, .wz-export-word figure.wz-fig svg{ background:#fff; }
+/* her Family Tree has no ground of its own on a screen: it stands on the page's paper (Fable, Dec 24) */
+.reorg-pub-words figure.wz-fig.wz-tree svg, .wz-export-word figure.wz-fig.wz-tree svg{ background:none; }
+/* her Map turned stands on a page of its own: drawn here at a page's shape, not the column's width (store/figureOut.ts) */
+.reorg-pub-words figure.wz-map-turned img, .wz-export-word figure.wz-map-turned img{ max-width:86%; margin:0 auto; }
 [data-theme='machina'] .reorg-pub-empty{ margin:0; color:var(--ink-on-paper-low, #6A727B); font-style:italic; }
 [data-theme='machina'] .reorg-pub-tick{ position:absolute; right:0; top:22px; display:flex; align-items:center; cursor:pointer; }
 [data-theme='machina'] .reorg-pub-part:first-of-type .reorg-pub-tick{ top:0; }

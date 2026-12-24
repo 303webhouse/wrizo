@@ -34,12 +34,19 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 // (SCRIPT, Dec 23, Figures tip 7: store/figureArt.ts. It paints a chart's drawing, which holds her labels, into an image for the file she asked for, and GETs her own picture's file. It sends nothing anywhere.
 // It reads no Page text, no pageSettings and no entry, so it is blind by this list's rule.)
 // (Fable, Dec 24, the L113 join: store/continuityRoad.ts, the Continuity Check's road. It carries only what the screen hands it, at her press, after "I Agree", never with No AI on; her Page's words go through the door first, store/continuityRead.ts pageSent: E2c and E4.)
+// (TRUST, Dec 24: store/notesRoad.ts, From My Notes' road. It carries the words of the notes box, at her press, after "I Agree", never with No AI on; it reads no Page, no settings and no entry.)
+// (Fable, Dec 24, the L116 join: mobile/landPicture.ts. It paints a Board's land on the phone from the land, its cover and its look, which it is handed; its object URL is the img on the phone's screen. Nothing is sent or saved.)
 const BLIND = [
+  'mobile/landPicture.ts',
+  'store/notesRoad.ts',
   'arbor2/pergola.ts', 'components/RhizomeField.tsx', 'components/ink/PictureSwatch.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',
   'store/alphaRecord.ts', 'store/clipboard.ts', 'store/contact.ts', 'store/continuityRoad.ts', 'store/download.ts', 'store/files.ts', 'store/filesCore.ts', 'store/figureArt.ts', 'store/firstSteps.ts', 'store/passwordReset.ts', 'store/proofing.ts', 'store/prosePdfFonts.ts', 'store/staffActions.ts',
   'store/studioApi.ts', 'store/pageDefaults.ts', 'store/supportCopy.ts', 'store/themeUnlock.ts', 'store/totalsOut.ts',
 ];
 const SEEING = {
+  // (Fable, Dec 24, the L115 join: two new roads, each read whole.)
+  'components/MapBody.tsx': 'HER MAP ON HER PAGE: the picture drawn here, in her browser, from what the Map Section lets in (store/worldMap.ts: the land, her drawing, the names and labels she chose); its object URL is the img on her screen, let go when the next one comes. Nothing is sent and nothing is saved',
+  'reorg/worldPackFiles.ts': 'THE WORLD PACK: her World\'s Boards as a file, at her press in the Export window, handed to the browser\'s own download. store/worldPack.ts and store/worldFolder.ts say what goes: her Cards\' words and fields, never a comment, a tag, a Card of the Tutor\'s words or a kept person\'s parts',
   'mobile/Companion.tsx': 'the phone\'s capture: a note she writes on the phone, sent to her own account (a note, not a Page\'s words to anyone else)',
   'mobile/sendNote.ts': 'sends a captured note to her own account',
   'reorg/publishing.ts': 'THE EXPORT AND PUBLISH ROAD (also a words road, E4, and a settings road, E5)',
@@ -66,10 +73,14 @@ const ROADS = {
   'reorg/parts.ts': 'none',                          // a Page's name (standIn)
   // (EXPORT, Dec 23; Fable, 11:19 pm: her Comments go out with a Word file when she ticks them.) The one door they leave by: it writes each Comment's two ends into a COPY of her words for the Word writer.
   'store/commentAnchors.ts': 'none',
+  // (EXPORT, Dec 24; Fable, 10:01 am: This Board as a file.) Her Sheets' Cards' words leave as she typed them, her marks read and gone, in the file she asked for.
+  'store/boardSheets.ts': 'none',                    // lays out her Cards' words for This Board's files
+  'reorg/boardSheetsFiles.ts': 'none',               // This Board's PDF, Word and Web Page
 };
 // E5: the settings' roads: file -> the named keys of `pageSettings` it reads, sorted
 const SETTINGS = {
   'reorg/publishing.ts': ['face', 'footers', 'headers', 'hiddenPlanCards', 'lineSpacing', 'margins', 'name', 'pageNumbers', 'size', 'template'],
+  'reorg/worldPackFiles.ts': ['name'],               // the name a Page linked to a Card goes by
   'store/pageExport.ts': ['name', 'template'],
   'store/scriptExport.ts': ['template'],
   'store/scriptPdf.ts': ['template'],
