@@ -985,7 +985,7 @@ export async function withHarness(scenario, opts = {}) {
   }
   const browserPath = findBrowser();
   // (a file that reads both rooms runs each room in its own process: the profile carries the FIRST process's pid, the one run-suite knows and sweeps - helpers/both-rooms.mjs)
-  const udd = path.join(os.tmpdir(), `ws-runtime-verify-${Number(process.env.WS_ROOM_OWNER) || process.pid}`);
+  const udd = path.join(os.tmpdir(), `ws-runtime-verify-${Number(process.env.WS_ROOM_OWNER) || process.pid}${opts.profile ? `-${opts.profile}` : ''}`);
 
   const served = targetUrl ? null : await startServer(dist);
   const base = targetUrl ? targetUrl.replace(/\/+$/, '') : `http://127.0.0.1:${served.port}`;
@@ -1021,7 +1021,8 @@ export async function withHarness(scenario, opts = {}) {
     // precisely what tells the two apart, which is the whole of what item 99
     // adds. This line stays because a dir this process owns is its own to clear
     // whatever the reaper did or did not find.
-    await removeDir(udd);
+    if (opts.keepProfile) rmSync(path.join(udd, 'DevToolsActivePort'), { force: true });
+    else await removeDir(udd);
     proc = launchBrowser(browserPath, udd, `${base}${URL_SEARCH}#/`, { headful: opts.headful ?? (process.env.WS_HEADFUL === '1') });
     const cdpPort = await readCdpPort(udd);
     const wsUrl = await pageWsUrl(cdpPort);
@@ -1093,7 +1094,7 @@ export async function withHarness(scenario, opts = {}) {
     try { ws && ws.close(); } catch {}
     killBrowser(proc, udd);
     await sleep(300);
-    await removeDir(udd);
+    if (!opts.keepProfile && !opts.leaveProfile) await removeDir(udd);
     if (served) served.server.close();
   }
 }
