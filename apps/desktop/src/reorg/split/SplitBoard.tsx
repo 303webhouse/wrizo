@@ -27,6 +27,7 @@ import { shapeWidthPx } from '../../components/board/shapeFit';
 import { landRecord } from '../../store/boardLand';
 import { planPlaces, signBox } from '../../store/placeSigns';
 
+const MapLooks = lazy(() => import('../../studio/map/looks/MapLooks'));   // a map's 2D, 3D and Look (MAPS)
 const MapLand = lazy(() => import('../../studio/map/MapLand'));   // loaded only where a Board keeps a land
 const PlaceSign = lazy(() => import('../../components/board/PlaceSign'));   // a place on it stands as a sign and a name (PRESETS-B)
 
@@ -120,6 +121,13 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
 
   const storedLive = (): Box[] => liveBoxes(getJournalEntry(id)?.boxes);
   const write = (next: Box[], restored?: string[]) => { saveBoardBoxes(id, next, restored); bump(); };
+  // MAPS: a look she points at in the strip (shown, never saved), and her 2D or 3D and look kept with the map
+  const [tryLook, setTryLook] = useState<string | null>(null);
+  const seeMap = async (choice: { view?: '3d' | null; look?: string | null }) => {
+    const { seeLand } = await import('../../studio/map/looks/seeing');
+    const next = seeLand(storedLive(), choice, new Date().toISOString(), generateId);
+    if (next) write(next);
+  };
   const pushUndo = (step: Step) => { undoRef.current.push(step); if (undoRef.current.length > UNDO_MAX) undoRef.current.shift(); };
 
   // the card editor's words, held: written onto the latest stored board, so a move made meanwhile is never undone by them
@@ -520,6 +528,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
             <button type="button" data-split-zoom="in" aria-label={t('reorgSplitZoomIn')} title={t('reorgSplitZoomIn')} disabled={cam.s >= ZOOM_MAX} onClick={() => zoomMiddle(ZOOM_STEP)}>+</button>
           </div>
         )}
+        {view === 'open' && editable && land?.held ? <Suspense fallback={null}><MapLooks held={land.held} view={land.view} look={land.look} mapOf={() => wrapRef.current} onSee={(choice) => { void seeMap(choice); }} onTry={setTryLook} /></Suspense> : null}
       </div>
       {view === 'open' ? (
         <div ref={wrapRef} className="wz-split-board-wrap" data-split-board-wrap="" data-panning={panning ? 'true' : undefined} tabIndex={0}
@@ -528,7 +537,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
           {W > 0 && (
             <div ref={canvasRef} className="wz-split-board-canvas board-canvas" data-split-board-canvas="" data-card-sizes=""
               style={{ width: W, height: H, transform: `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`, ...cardSizeVars(theme, W) }}>
-              {land?.held ? <Suspense fallback={null}><MapLand held={land.held} width={W} view={land.view} /></Suspense> : null}
+              {land?.held ? <Suspense fallback={null}><MapLand held={land.held} width={W} view={land.view} look={tryLook ?? land.look} trying={tryLook !== null} /></Suspense> : null}
               {drawn.map((box) => {
                 const place = onLand?.get(box.id), sign = place?.sign;
                 if (place && sign) return (
