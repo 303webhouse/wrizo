@@ -75,6 +75,8 @@ try {
     const undone = await until(ONE);
     ok('C5 one Undo takes it out', undone === ONE, undone);
     ok('C6 the page has not moved', (await js(PAGE)) === before, [before, await js(PAGE)]);
+    // a key on the page shuts the Back menu, so she opens it again before she presses in it
+    if (!(await js("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await js("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(900); }
     await press('[data-source-card="c-moss"] [data-cite-open]');
     const dock = await js("(() => { const d = document.querySelector('.wz-link-dock'); const p = document.querySelector('.wz-tutor-panel'), s = document.querySelector('.desk-frame-stage'), m = document.querySelector('.desk-frame-stage--prose .mode-page') || document.querySelector('.mode-pagecol'); return { here: location.hash, dock: !!d, words: !!d && d.textContent.includes('Small Boats in Winter'), kept: localStorage.getItem('wrizo-link-dock'), docked: p && p.dataset.docked, room: s && m ? Math.round(s.getBoundingClientRect().right - m.getBoundingClientRect().right) : null }; })()");
     ok('C7 the open icon opens the Card beside her Page, and she has not left it', dock.here === '#/page/cb' && dock.dock && dock.words, { ...dock, tapped });
