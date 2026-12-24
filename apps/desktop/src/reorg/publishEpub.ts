@@ -96,7 +96,8 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
     last = chapters.length - 1;
   }
   const endAt = ends.length > 0 ? last : -1;
-  if (endAt >= 0) chapters[endAt]!.html += `<section data-ep="endnotes">${ends.map(noteBlock).join('')}</section>`;
+  // (a rule over the endnotes, as her Word and PDF draw one: they stand after the last Section's own words)
+  if (endAt >= 0) chapters[endAt]!.html += `<section class="ends" data-ep="endnotes">${ends.map(noteBlock).join('')}</section>`;
   if (attach && attach.items.length > 0) {
     const items = attach.items as ReadonlyArray<PubAsset & Held>;
     chapters.push({ id: '', toc: attach.label, level: 0, html: `<h1>${esc(attach.label)}</h1>${items.map((a) => `<h2>${esc(a.title)}</h2>${put(a.figures && a.webHeld !== undefined ? a.webHeld : a.html, a.figures)}`).join('')}` });

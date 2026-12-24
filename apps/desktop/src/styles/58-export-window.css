@@ -109,6 +109,7 @@
 .wz-export-book :is(thead tr, tbody tr:last-child){ border-bottom:1px solid; }
 .wz-export-book thead tr{ border-top:1px solid; }
 .wz-export-book .num{ text-align:right; }
+.wz-export-book .ends{ margin-top:2em; border-top:1px solid; padding-top:.5em; }
 .wz-export-book .tp-words{ text-align:right; }
 .wz-export-book .tp-mid{ text-align:center; }
 /* a .fdx's paragraphs, set by their types as a script reads */

@@ -111,7 +111,7 @@ try {
   const last = M.chapterFile(6);
   ok('U6', oneC.includes('<sup id="fnref-1"><a data-ep="noteref" href="#fn-1">1</a></sup>') && oneC.includes('<aside data-ep="footnote" id="fn-1"><p><sup>1</sup> A <strong>night</strong> note. <a href="#fnref-1">↩</a></p></aside>')
     && oneC.includes(`<sup id="enref-i"><a data-ep="noteref" href="${last}#en-i">i</a></sup>`) && twoC.includes('href="#fn-2">2</a>') && twoC.includes('id="fn-2"')
-    && uC.includes(`<section data-ep="endnotes"><div data-ep="footnote" id="en-i"><p><sup>i</sup> At the very end. <a href="${M.chapterFile(2)}#enref-i">↩</a></p></div></section>`), { oneC, two: twoC.slice(0, 200), uC });
+    && uC.includes(`<section class="ends" data-ep="endnotes"><div data-ep="footnote" id="en-i"><p><sup>i</sup> At the very end. <a href="${M.chapterFile(2)}#enref-i">↩</a></p></div></section>`), { oneC, two: twoC.slice(0, 200), uC });
 
   const imgs = laid.images.map((i) => i.name);
   ok('U7', J(imgs) === J(['images/i001.jpg', 'images/i002.jpg', 'images/i003.jpg']) && twoC.includes('<img src="images/i001.jpg" alt="The harbor at dusk" style="width:50%">')

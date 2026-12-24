@@ -51,6 +51,7 @@ const CSS = [
   'thead tr{border-top:1px solid;border-bottom:1px solid}', 'tbody tr:last-child{border-bottom:1px solid}',
   '.cast{clear:both;margin:0 0 1em}', '.face{float:left;width:4.5em;height:6em;margin:0 1em .25em 0}',
   '.contents{list-style:none;padding-left:0}',
+  '.ends{margin-top:2em;border-top:1px solid;padding-top:.5em}',
   '.tp-contact{text-align:left}', '.tp-words{text-align:right}', '.tp-mid{text-align:center}',
 ].join('\n') + '\n';
 
