@@ -46,9 +46,15 @@ class FakeRequest {
 
 class FakeObjectStore {
   constructor(realMap, staging) { this.realMap = realMap; this.staging = staging; }
-  put(value) { this.staging.set(value.id, { op: 'put', value }); const r = new FakeRequest(); r._succeed(value.id); return r; }
+  put(value) { this.staging.set(value.id, { op: 'put', value: structuredClone(value) });   // a real store keeps a copy, never the caller's object
+ const r = new FakeRequest(); r._succeed(value.id); return r; }
   delete(key) { this.staging.set(key, { op: 'delete' }); const r = new FakeRequest(); r._succeed(undefined); return r; }
   clear() { for (const k of this.realMap.keys()) this.staging.set(k, { op: 'delete' }); const r = new FakeRequest(); r._succeed(undefined); return r; }
+  get(key) {
+    const own = this.staging.get(key);
+    const value = own ? (own.op === 'delete' ? undefined : own.value) : this.realMap.get(key);
+    const r = new FakeRequest(); r._succeed(value === undefined ? undefined : structuredClone(value)); return r;
+  }
   getAll() {
     // Reflects this transaction's OWN staged writes over the committed map (read-your-own-writes within a
     // transaction), matching real IndexedDB. Nothing here is visible to any OTHER transaction until commit.

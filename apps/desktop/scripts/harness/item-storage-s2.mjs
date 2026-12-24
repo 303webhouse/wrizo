@@ -82,6 +82,8 @@ function installFakeEnv({ withIdb = true } = {}) {
     setItem: (k, v) => { map.set(k, String(v)); },
     removeItem: (k) => { map.delete(k); },
     clear: () => map.clear(),
+    key: (i) => [...map.keys()][i] ?? null,
+    get length() { return map.size; },
   };
   // Node 24 defines `globalThis.navigator` as a non-writable getter; a plain `=` throws, so it must be redefined.
   Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'test' }, configurable: true, writable: true }); // no `storage.estimate` — the usage check simply no-ops
@@ -90,6 +92,8 @@ function installFakeEnv({ withIdb = true } = {}) {
   return { map, win };
 }
 
+const waj = () => { const out = {}; for (let i = 0; i < globalThis.localStorage.length; i += 1) { const k = globalThis.localStorage.key(i); if (!k.startsWith('wrizo-waj:')) continue; const [, c, id] = /^wrizo-waj:([^:]+):(.*)$/.exec(k); (out[c] ??= {})[id] = JSON.parse(globalThis.localStorage.getItem(k)); } return out; };
+const wajRaw = () => (Object.keys(waj()).length ? JSON.stringify(waj()) : null);
 const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOString(), origin: null });
 
 // ===========================================================================================================
@@ -123,6 +127,8 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   J.journalPut('journalEntries', { id: 'a', text: 'x', updatedAt: '1' });
   ok('PUT: one entry, one size', J.journalSize() === 1, '');
   ok('PEEK: reads the entry back by collection+id', JSON.stringify(J.journalPeek('journalEntries', 'a')) === JSON.stringify({ record: { id: 'a', text: 'x', updatedAt: '1' } }), '');
+  J.journalPut('journalEntries', { id: 'w', updatedAt: '1' }, 'mine'); J.journalClearId('journalEntries', 'w', 'other');
+  ok('TOKEN: a commit clears only the entry it wrote itself (a newer write of the same record stays)', J.journalPeek('journalEntries', 'w') !== undefined, ''); J.journalClearId('journalEntries', 'w', 'mine');
   J.journalDelete('journalEntries', 'b');
   ok('TOMBSTONE: a delete entry is shaped { deleted: true }, distinct from a record entry', JSON.stringify(J.journalPeek('journalEntries', 'b')) === JSON.stringify({ deleted: true }), '');
   J.journalClearId('journalEntries', 'a');
@@ -181,8 +187,8 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   // A broken idbCommit that silently drops every record it is given — simulating "the write resolved but did not land."
   const M3b = await load(['idbStore', 'storageMigration'], {
     'store/idbStore.ts': swap(
-      'export async function idbCommit(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly { id: string }[],\n  deletes: readonly string[] = [],\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;',
-      'export async function idbCommit(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly { id: string }[],\n  deletes: readonly string[] = [],\n): Promise<void> {\n  return;',
+      'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;',
+      'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  return;',
     ),
   });
   globalThis.localStorage.setItem('legacy-key', JSON.stringify([{ id: 'd', updatedAt: '1' }]));
@@ -204,7 +210,7 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   const before = Date.now();
   W.wrizoCreateJournalPage(PAGE('sync1'));
   const elapsedSync = Date.now() - before;
-  const journalRightAway = globalThis.localStorage.getItem('writer-studio-waj-v1');
+  const journalRightAway = wajRaw();
   ok('SYNCHRONOUS CONTRACT: wrizoCreateJournalPage (a durableSeam call) returns having ALREADY written the journal — no await needed, matching every one of the 35 production call sites', journalRightAway !== null && JSON.parse(journalRightAway).journalEntries?.sync1 !== undefined, journalRightAway);
   ok('SYNCHRONOUS CONTRACT: this took native-call time, not "waited for a network-speed promise" (a sanity bound, not a precise timing claim)', elapsedSync < 50, `${elapsedSync}ms`);
   // IndexedDB is NOT the source of truth yet at this instant — the journal is what made the call durable.
@@ -213,7 +219,7 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
 
   await sleep(AFTER_COMMIT);
   const idbAfter = await P.idbGetAll(['journalEntries'], 'journalEntries');
-  ok('ONCE THE COMMIT LANDS: IndexedDB has the record and the journal entry for it is cleared', idbAfter.some((r) => r.id === 'sync1') && JSON.parse(globalThis.localStorage.getItem('writer-studio-waj-v1') || '{}').journalEntries?.sync1 === undefined, JSON.stringify({ idbAfter, journal: globalThis.localStorage.getItem('writer-studio-waj-v1') }));
+  ok('ONCE THE COMMIT LANDS: IndexedDB has the record and the journal entry for it is cleared', idbAfter.some((r) => r.id === 'sync1') && JSON.parse(wajRaw() || '{}').journalEntries?.sync1 === undefined, JSON.stringify({ idbAfter, journal: wajRaw() }));
 
   // --- 2. one row per record: a SECOND collection's write does not touch the first's stored row -------------
   W.wrizoCreateProject('another project');
@@ -249,7 +255,7 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   // re-attaches ITS OWN seams onto the shared fake `window` — any `W.wrizoX` call after this point in this block
   // would silently hit Preboot's state, not P's, which is exactly why every test that needs P's own window seams
   // runs BEFORE this one.
-  const journalRaceEntry = () => JSON.parse(globalThis.localStorage.getItem('writer-studio-waj-v1') || '{}').journalEntries?.race;
+  const journalRaceEntry = () => JSON.parse(wajRaw() || '{}').journalEntries?.race;
   pauseAllCommits(true);
   W.wrizoCreateJournalPage(PAGE('race', 'first version'));   // commit A: queued, paused, journal holds v1
   W.wrizoPatchEntry('race', { text: 'second version' });      // commit B: queued, paused, journal OVERWRITTEN with v2
@@ -278,14 +284,14 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   pauseAllCommits(true); // every commit from here on queues and never fires until released — simulating a crash
   P1.saveDraft('lost', 'never committed to IndexedDB before the crash');
   globalThis.window.wrizoFlushNow(); // saveDraft() alone is debounced (300ms); force it NOW, the same way every real `visibilitychange: hidden` handler does
-  const journalHasIt = JSON.parse(globalThis.localStorage.getItem('writer-studio-waj-v1') || '{}').drafts?.lost;
+  const journalHasIt = JSON.parse(wajRaw() || '{}').drafts?.lost;
   ok('BEFORE THE "CRASH": the journal already holds the record — this is the one thing that makes recovery possible', journalHasIt?.record?.text === 'never committed to IndexedDB before the crash', JSON.stringify(journalHasIt));
   // The "crash": a FRESH module instance (a reboot) — never released the paused commit, so IndexedDB's own backing
   // store genuinely never received the row (fakeIndexedDB.mjs's own atomicity — see its header).
   const P2 = await load(['persistence', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser']);
   await P2.storageReady;
   ok('AFTER REBOOT, REPLAYED: the record is back in the live cache, read the normal synchronous way', P2.getDraft('lost')?.text === 'never committed to IndexedDB before the crash', JSON.stringify(P2.getDraft('lost')));
-  ok('AFTER REBOOT: the OLD journal was cleared once replayed (it does not grow forever across reboots)', Object.keys(JSON.parse(globalThis.localStorage.getItem('writer-studio-waj-v1') || '{}')).length === 0 || !JSON.parse(globalThis.localStorage.getItem('writer-studio-waj-v1') || '{}').drafts?.lost, globalThis.localStorage.getItem('writer-studio-waj-v1'));
+  ok('AFTER REBOOT: the OLD journal was cleared once replayed (it does not grow forever across reboots)', Object.keys(JSON.parse(wajRaw() || '{}')).length === 0 || !JSON.parse(wajRaw() || '{}').drafts?.lost, wajRaw());
   pauseAllCommits(false);
   await sleep(AFTER_COMMIT);
   const landedNow = await P2.idbGetAll(['drafts'], 'drafts');
@@ -303,7 +309,7 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   const W = globalThis.window;
   W.wrizoCreateJournalPage(PAGE('legacy1'));
   ok('LEGACY: a whole-collection blob lands in localStorage, synchronously, exactly as step 1 built it', (() => { const raw = globalThis.localStorage.getItem('writer-studio-journal-entries'); return !!raw && JSON.parse(raw).some((r) => r.id === 'legacy1'); })(), '');
-  ok('LEGACY: the write-ahead journal is NEVER TOUCHED on this path (nothing to recover — the blob write is itself synchronous and complete)', globalThis.localStorage.getItem('writer-studio-waj-v1') === null, '');
+  ok('LEGACY: the write-ahead journal is NEVER TOUCHED on this path (nothing to recover — the blob write is itself synchronous and complete)', wajRaw() === null, '');
 }
 
 // ===========================================================================================================
@@ -347,7 +353,7 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
     });
     await P.storageReady;
     globalThis.window.wrizoCreateJournalPage(PAGE('m2'));
-    const journalNow = globalThis.localStorage.getItem('writer-studio-waj-v1');
+    const journalNow = wajRaw();
     ok('FALSIFICATION M2 the synchronous journal write removed from flush() — must go RED (flushNow() would no longer be durable before the real commit lands)', !journalNow || JSON.parse(journalNow).journalEntries?.m2 === undefined, journalNow);
   })();
 
@@ -391,12 +397,12 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
     resetFakeIndexedDB(); installFakeEnv();
     const M = await load(['idbStore', 'storageMigration'], { 'store/storageMigration.ts': swap(anchor, 'if (false) {') });
     globalThis.localStorage.setItem('legacy-key', JSON.stringify([{ id: 'y', updatedAt: '1' }]));
-    const brokenIdb = await load(['idbStore'], { 'store/idbStore.ts': swap('export async function idbCommit(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly { id: string }[],\n  deletes: readonly string[] = [],\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;', 'export async function idbCommit(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly { id: string }[],\n  deletes: readonly string[] = [],\n): Promise<void> {\n  return;') });
+    const brokenIdb = await load(['idbStore'], { 'store/idbStore.ts': swap('export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;', 'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  return;') });
     void brokenIdb;
     // Reload storageMigration against the mutated verification AND a no-op idbCommit together.
     const M2 = await load(['idbStore', 'storageMigration'], {
       'store/storageMigration.ts': swap(anchor, 'if (false) {'),
-      'store/idbStore.ts': swap('export async function idbCommit(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly { id: string }[],\n  deletes: readonly string[] = [],\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;', 'export async function idbCommit(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly { id: string }[],\n  deletes: readonly string[] = [],\n): Promise<void> {\n  return;'),
+      'store/idbStore.ts': swap('export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;', 'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  return;'),
     });
     const r = await M2.migrateLegacyStorageOnce({ storeNames: ['journalEntries'], legacyKeys: { journalEntries: 'legacy-key' }, signedIn: true });
     ok('FALSIFICATION M5 verification weakened to "did it throw" — must go RED (a write that silently landed nowhere is declared migrated anyway)', r.state === 'done', JSON.stringify(r));

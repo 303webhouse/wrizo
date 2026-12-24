@@ -1,0 +1,62 @@
+// STORAGE-FULL STEP 2 — THE WRITE-AHEAD JOURNAL (TOOLS built it on Fable's ruling of Sep 30; FIX ports it). IndexedDB writes are asynchronous, and `flushNow()` promises that
+// what was written is safe when it returns (every `visibilitychange: hidden` handler leans on that). So flush() writes, synchronously, the records not yet confirmed committed
+// here, in the small store, and each leaves the moment its own commit succeeds. Small by construction: never a whole collection.
+// PORTED CHANGE: ONE KEY PER RECORD, as the sync base does (persistence/syncBase.ts). Every window of the app shares this small store; a journal held in memory and written
+// whole would let one window erase another's pending records. A writer's own token says whose commit may clear a key.
+import { reportFlushFailed, reportFlushOk } from './storageHealth';
+
+const PREFIX = 'wrizo-waj:';
+export const JOURNAL_REPORT_NAME = 'writeAheadJournal';
+
+export type PendingRecord<T> = { record: T; token?: string } | { deleted: true; token?: string };
+
+let counter = 0;
+const salt = Math.random().toString(36).slice(2, 8);
+/** A token no other write anywhere holds: a commit clears only the entry it wrote itself. */
+export const journalToken = (): string => `${salt}-${(counter += 1)}`;
+
+const keyOf = (collection: string, id: string): string => `${PREFIX}${collection}:${id}`;
+const keys = (): string[] => {
+  const out: string[] = [];
+  try { for (let i = 0; i < localStorage.length; i += 1) { const k = localStorage.key(i); if (k && k.startsWith(PREFIX)) out.push(k); } } catch { /* unavailable */ }
+  return out;
+};
+const read = (key: string): PendingRecord<unknown> | undefined => {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) ?? 'null') as PendingRecord<unknown> | null;
+    return v && typeof v === 'object' && ('record' in v || 'deleted' in v) ? v : undefined;
+  } catch { return undefined; }
+};
+function write(key: string, value: PendingRecord<unknown>): boolean {
+  try { localStorage.setItem(key, JSON.stringify(value)); reportFlushOk(JOURNAL_REPORT_NAME); return true; }
+  catch { reportFlushFailed(JOURNAL_REPORT_NAME); return false; }   // the last resort: the commit is still attempted; the writer is told under its own name
+}
+
+export const journalPut = <T extends { id: string }>(collection: string, record: T, token?: string): boolean => write(keyOf(collection, record.id), { record, ...(token ? { token } : {}) });
+/** A hard delete must be journaled as such, or a crash before the commit would bring the row back. */
+export const journalDelete = (collection: string, id: string, token?: string): boolean => write(keyOf(collection, id), { deleted: true, ...(token ? { token } : {}) });
+
+/** Removes an entry once ITS commit is confirmed; with a token, only the entry that token wrote (a newer write of the same record stays). */
+export function journalClearId(collection: string, id: string, token?: string): void {
+  const key = keyOf(collection, id);
+  if (token && read(key)?.token !== token) return;
+  try { localStorage.removeItem(key); } catch { /* unavailable */ }
+}
+
+export const journalPeek = <T>(collection: string, id: string): PendingRecord<T> | undefined => read(keyOf(collection, id)) as PendingRecord<T> | undefined;
+
+/** Everything still pending, for boot replay. */
+export function journalReadAll(): Record<string, Record<string, PendingRecord<unknown>>> {
+  const out: Record<string, Record<string, PendingRecord<unknown>>> = {};
+  for (const key of keys()) {
+    const at = key.indexOf(':', PREFIX.length);
+    const v = read(key);
+    if (at < 0 || !v) continue;
+    (out[key.slice(PREFIX.length, at)] ??= {})[key.slice(at + 1)] = v;
+  }
+  return out;
+}
+export const journalSize = (): number => keys().length;
+export function journalClearAll(): void {
+  for (const key of keys()) { try { localStorage.removeItem(key); } catch { /* unavailable */ } }
+}
