@@ -326,6 +326,10 @@ export function BoardEditor({ id }: { id: string }) {
   const canInk = reorgFrontOn && framed && !isSystemBoard && boardMode === 'open';
   const inkNow: 'text' | 'ink' = canInk ? boardInstrument : 'text';
   useEffect(() => { if (!canInk) setBoardInstrument('text'); }, [canInk]);
+  // ONE TOOL AT A TIME (Fable, Dec 23, 7:24 pm): a Map's ruler (and what comes after it) is taken up by putting the pen down, and taking the pen puts it away
+  const [mapTool, setMapTool] = useState<'ruler' | null>(null);
+  const takeMapTool = (tool: 'ruler' | null) => { setMapTool(tool); if (tool) setBoardInstrument('text'); };
+  useEffect(() => { if (inkNow === 'ink') setMapTool(null); }, [inkNow]);
   useEffect(() => { if (inkNow === 'ink') setSelectedId(null); }, [inkNow]);   // no card stays selected under the pen (Delete would remove it)
   const [boardStrokes, setBoardStrokes] = useState<Stroke[]>(() => initialEntry?.strokes ?? []);
   const [boardPen, setBoardPen] = useState<InkPen>(INK_DEFAULT_PEN);
@@ -1692,7 +1696,7 @@ export function BoardEditor({ id }: { id: string }) {
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
       <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
       {(namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><MapRuler key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx}
-        zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} night={!!darkSheetInk(canvasRef.current)} words={{ ruler: t('mapRuler'), none: t('mapNoScale'), ask: t('mapScaleAsk'), set: t('mapScaleSet') }} newId={generateId}
+        zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} on={mapTool === 'ruler'} setOn={(yes) => takeMapTool(yes ? 'ruler' : null)} words={{ ruler: t('mapRuler'), none: t('mapNoScale'), ask: t('mapScaleAsk'), set: t('mapScaleSet') }} newId={generateId}
         onSet={(stroke, card) => {   // her line and its label, one Undo: the label goes to the Trash and the line is taken up
           const had = boardStrokes;
           lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: (now, at) => { persistBoardStrokes(had); return now.map((b) => (b.id === card.id ? tombstone(b, at) : b)); } };

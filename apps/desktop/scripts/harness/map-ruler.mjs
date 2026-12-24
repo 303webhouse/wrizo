@@ -3,7 +3,10 @@
 //   R2  with no scale her first drag asks what the line stands for; Set makes an ordinary line in her ink and an ordinary Card that says it with #scale
 //   R3  the next drag says how many of hers it is
 //   R4  one Undo takes the label to the Trash and the line away
-//   R5  pressed again, the ruler is put away: a drag on the Map draws ink as before; Esc puts it away too
+//   R5  pressed again, the ruler is put away: the pen stays down, so a drag moves a Card; Esc puts it away too
+//   R6  one tool at a time (Fable, Dec 23, 7:24 pm): a Map opens with the pen in hand; pressing the ruler puts it down, taking the pen puts the ruler away
+//   R7  the ruler's button stands on the zoom's own row, at its right
+//   R8  the question is a panel of the room: its words read, it is 320 wide at 1366, and her line is brass while it is hers
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-ruler. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-ruler.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -59,10 +62,20 @@ await withHarness(async (app) => {
   const map = await state();
   ok('R1 a Map Board has the button, a plain Board none', !plain.button && map.button && map.pressed === 'false' && !map.sheet, { plain: plain.button, map });
 
+  const pen = () => ev("document.querySelector('.wz-board-ink-sheet')?.dataset.ink ?? null");
+  const tab = (name) => ev(`(() => { const b = [...document.querySelectorAll('button, [role="tab"]')].find((x) => x.textContent.trim().toLowerCase() === ${J(name)} && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()`);
+  const before = await pen();
+  const zoom = await rect('.board-zoom[data-board-zoom]'), own = await rect('[data-board-ruler]');
+  ok('R7 the button stands on the zoom\'s own row, at its right', !!zoom && !!own && Math.abs(zoom.t - own.t) <= 2 && own.l >= zoom.l + zoom.w, { zoom, own });
+
   await press(BUTTON);
+  const down = await pen();
   await drag([0.45, 0.3], [0.55, 0.3]);
   const asked = await state();
   await shot('no-scale-yet-1366');
+  // the panel's words against its ground, and the colour of her line
+  const panel = await ev(`(() => { const f = document.querySelector('[data-ruler-ask]'); if (!f) return null; const cs = getComputedStyle(f); const rgb = (v) => (v.match(/[\d.]+/g) || []).slice(0, 3).map(Number); const lum = (c) => { const [r, g, b] = rgb(c).map((x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const a = lum(cs.color), b = lum(cs.backgroundColor); const brass = document.createElement('i'); brass.style.color = 'var(--brass)'; f.appendChild(brass); const want = getComputedStyle(brass).color; brass.remove(); return { contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), width: Math.round(f.getBoundingClientRect().width), line: getComputedStyle(document.querySelector('[data-ruler-line]')).stroke, brass: want }; })()`);
+  ok('R8 the question is a panel of the room that reads, 320 wide at 1366, and her line is brass', !!panel && panel.contrast >= 4.5 && panel.width === 320 && panel.line === panel.brass, panel);
   await app.cdp('Input.insertText', { text: 'one day’s ride' });
   await sleep(200);
   await press('[data-ruler-ask] button');
@@ -87,12 +100,15 @@ await withHarness(async (app) => {
   await press(BUTTON);
   await press(BUTTON);
   const off = await state();
-  const had = (await state()).strokes;
-  await drag([0.3, 0.45], [0.4, 0.47]);
-  await sleep(900);
-  const drawn = await state();
-  // (a Map opens as a drawing surface, so a plain drag on it draws)
-  ok('R5 pressed again the ruler is away and a drag draws her ink as before; Esc puts it away too', !escaped.sheet && escaped.pressed === 'false' && !off.sheet && drawn.strokes === had + 1 && drawn.says === null, { escaped: [escaped.sheet, escaped.pressed], off: off.sheet, strokes: [had, drawn.strokes] });
+  const card = await rect('.board-box[data-box-id="mr-card"]');
+  await drag([0.67, 0.112], [0.77, 0.2]);
+  const moved = await state();
+  ok('R5 pressed again the ruler is away, the pen stays down and a drag moves her Card; Esc puts it away too', !escaped.sheet && escaped.pressed === 'false' && !off.sheet && !!card && moved.card !== null && Math.abs(moved.card - card.l) > 20, { escaped: [escaped.sheet, escaped.pressed], off: off.sheet, from: card?.l, to: moved.card });
+
+  await press(BUTTON);
+  const took = await tab('ink'); await sleep(600);
+  const after = await state(), held = await pen();
+  ok('R6 one tool at a time: the ruler puts the pen down, and taking the pen puts the ruler away', before === 'true' && down === 'false' && took && held === 'true' && after.pressed === 'false' && !after.sheet, { before, down, took, held, pressed: after.pressed, sheet: after.sheet });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
