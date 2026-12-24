@@ -176,10 +176,13 @@ const DELIBERATE = new Map([
   ['scripts/harness/fix-storage-idb-dec24.mjs',
     'the raw write here IS the scenario, not a seed: storage step 2 moves an OLD device whose words sit under the old keys, written by a build that no longer exists. '
     + 'No seam of today\'s app writes those keys any more (they go to IndexedDB), so only a raw write can make the device the walk has to move; M1 to M3 then read that nothing is lost.'],
+  ['scripts/harness/item-storage-s2.mjs',
+    'no browser and no app here: the writes go into the check\'s own stand-in store, to lay the OLD keys a device has before storage step 2 moves them (the set-aside list, a Page\'s row). '
+    + 'No seam of today\'s app writes those keys, so only a raw write can make that device.'],
 ]);
 
 const BASELINE = new Set([
-  'scripts/harness/bm1.mjs', 'scripts/harness/item85c.mjs', 'scripts/harness/fix-storage-idb-dec24.mjs',
+  'scripts/harness/bm1.mjs', 'scripts/harness/item85c.mjs', 'scripts/harness/fix-storage-idb-dec24.mjs', 'scripts/harness/item-storage-s2.mjs',
 ]);
 
 // --- run ---------------------------------------------------------------------
