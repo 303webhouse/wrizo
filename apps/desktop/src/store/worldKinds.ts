@@ -35,7 +35,9 @@ export function withWorldKind(boxes: Box[], which: WorldWhich, say: (k: DeskTerm
   if (!found) {
     // a link names the Board's own Person kind where she has one under another id
     const person = have.find((k) => k.id === 'person') ?? have.find((k) => plain(k.name) === plain(say('peopleKindPerson')));
-    const to = { person: person?.id ?? 'person', faction: kindId, page: 'page' };
+    // and her own Faction kind the same way (a Word's Whose Word): the kind being made is the faction only when it is Factions
+    const faction = id === 'faction' ? kindId : (have.find((k) => k.id === 'faction') ?? have.find((k) => plain(k.name) === plain(say('worldKindFaction'))))?.id ?? 'faction';
+    const to = { person: person?.id ?? 'person', faction, page: 'page' };
     out = withKind(out, { id: kindId, name: say(name) }, now);
     for (const [field, term, type, target] of lines) out = withField(out, kindId, { id: field, name: say(term), type, ...(target ? { to: to[target] } : {}) }, now);
   }
