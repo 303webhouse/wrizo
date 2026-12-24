@@ -32,7 +32,8 @@ const KEPT = 6;
 const grounds = new Map<string, NonNullable<Done['relief']>>();
 const keyOf = (w: Wish): string => `${w.look} ${w.w}x${w.h} ${w.view ?? ''} ${w.night ? 'n' : 'd'} ${w.colours ? JSON.stringify(w.colours) : ''} ${w.keep ? JSON.stringify(w.keep) : ''} ${w.held}`;
 
-export function painter(make: () => Worker = () => new InlineWorker()): Painter {
+// a painter of small pictures (Randomize's five lands) brings a shelf of its own, so that they don't push the sheet's pictures off this one
+export function painter(make: () => Worker = () => new InlineWorker(), shelf: Map<string, Picture> = pictures, most = KEPT): Painter {
   let worker: Worker | null = null, next = 0;
   let now: { id: number; key: string; held: string; w: number; h: number; done: (p: Picture | null) => void } | null = null;
   let has = '', listed: ((looks: string[]) => void) | null = null;   // the land whose ground this worker keeps
@@ -47,15 +48,15 @@ export function painter(make: () => Worker = () => new InlineWorker()): Painter 
       if (relief) { if (grounds.size >= 2) grounds.delete(grounds.keys().next().value!); grounds.set(now.held, relief); has = now.held; return; }
       if (failed || !pixels) { settle(null); return; }
       const image = new ImageData(pixels as Uint8ClampedArray<ArrayBuffer>, now.w, now.h);
-      if (pictures.size >= KEPT) pictures.delete(pictures.keys().next().value!);
-      pictures.set(now.key, { image, ms: 0 });
+      if (shelf.size >= most) shelf.delete(shelf.keys().next().value!);
+      shelf.set(now.key, { image, ms: 0 });
       settle({ image, ms: ms ?? 0 });
     };
     it.onerror = stop;
     return it;
   };
   return {
-    peek: (wish) => pictures.get(keyOf(wish)) ?? null,
+    peek: (wish) => shelf.get(keyOf(wish)) ?? null,
     looks() {
       return new Promise<string[]>((done) => {
         try { worker ??= start(); listed = done; worker.postMessage({ id: (next += 1), list: true }); } catch { worker?.terminate(); worker = null; listed = null; done([]); }
@@ -63,7 +64,7 @@ export function painter(make: () => Worker = () => new InlineWorker()): Painter 
     },
     paint(wish) {
       if (now) stop();   // nothing waits behind a picture nobody wants any more
-      const key = keyOf(wish), had = pictures.get(key);
+      const key = keyOf(wish), had = shelf.get(key);
       if (had) return Promise.resolve(had);
       return new Promise<Picture | null>((done) => {
         const id = (next += 1);
