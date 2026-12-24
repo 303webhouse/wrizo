@@ -90,6 +90,10 @@ await withHarness(async (app) => {
   const mentions = () => ev("[...document.querySelectorAll('[data-index-window] [data-index-mention]')].map((li) => ({ page: li.querySelector('[data-index-page]').textContent, section: li.querySelector('[data-index-section]').textContent, line: li.querySelector('p').textContent, dropped: li.hasAttribute('data-dropped') }))");
   const kept = () => ev("(() => { const p = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((x) => x.title === 'Bread and Brine'); return p?.docSettings?.index ?? null; })()");
 
+  // the files she is handed are caught, not saved (again after every reload)
+  const catchFiles = () => ev(`window.__dl = []; window.__blobs = []; HTMLAnchorElement.prototype.click = function () { window.__dl.push(this.download); };
+    if (!window.__keep) { window.__keep = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = window.__keep(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; } null`);
+
   await app.emulateDpr(1, 2560, 1250);
   await ev("location.hash = '#/'; null"); await sleep(400);
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
@@ -143,8 +147,7 @@ await withHarness(async (app) => {
 
   // the PDF of the same Doc, to say what page each sentence stands on
   await click('[data-index-close]', 600);
-  await ev(`window.__dl = []; window.__blobs = []; HTMLAnchorElement.prototype.click = function () { window.__dl.push(this.download); };
-    const keep = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = keep(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; null`);
+  await catchFiles();
   await app.keyCombo('e', { shift: true }); await sleep(1200);
   await press('[data-export-quick="pdf"]', 500);
   await until("window.__blobs.some((b) => b.type.startsWith('application/pdf'))", 'the PDF', 30000);
@@ -228,7 +231,7 @@ await withHarness(async (app) => {
 
   // N12
   await app.keyCombo('e', { shift: true }); await sleep(1200);
-  await ev('window.__blobs = []; null');
+  await catchFiles();
   await press('[data-export-quick="pdf"]', 500);
   await until("window.__blobs?.some((b) => b.type.startsWith('application/pdf'))", 'the second PDF', 30000);
   const b2 = await ev("(async () => { const b = (window.__blobs || []).filter((x) => x.type.startsWith('application/pdf')).pop(); if (!b) return ''; const a = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); })()");
@@ -262,12 +265,12 @@ await withHarness(async (app) => {
     ${J(Array.from({ length: 10 }, (_, c) => chapter(c)))}.forEach((text, i) => { W.wrizoCreateJournalPage({ id: 'long-' + i, createdAt: '2026-05-01T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: pid, text, orderIndex: i, pageType: 'manuscript' }); });
     W.wrizoCreateJournalPage({ id: 'long-index', createdAt: '2026-05-01T00:00:59.000Z', origin: 'project', source: 'page', projectId: pid, text: '', orderIndex: 10, pageType: 'manuscript' });
     W.wrizoPatchEntry('long-index', { orderIndex: 10, pageSettings: { name: 'Index' } }); W.wrizoFlushNow(); return true; })()`);
-  await ev(`(() => { const list = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]'); const p = list.find((x) => x.title === 'Long'); if (!p) return false;
-    p.docSettings = { ...(p.docSettings || {}), index: { v: 1, entries: Object.fromEntries(${J(WORDS)}.map((w, i) => ['e' + i, { term: w, at: '2026-05-01T00:00:00.000Z' }])) } };
-    localStorage.setItem('writer-studio-projects', JSON.stringify(list)); return true; })()`);
+  await ev(`(() => { const p = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((x) => x.title === 'Long'); if (!p) return false;
+    window.wrizoApplyRemoteProject({ ...p, updatedAt: new Date(Date.now() + 2000).toISOString(), docSettings: { ...(p.docSettings || {}), index: { v: 1, entries: Object.fromEntries(${J(WORDS)}.map((w, i) => ['e' + i, { term: w, at: new Date().toISOString() }])) } } }); return true; })()`);
   await fresh(); await ev("window.machina2Clock?.('23:00'); null");
   await goto('long-index'); await sleep(1500);
   const cost = await ev("({ ms: document.querySelector('[data-index-sheet]')?.getAttribute('data-index-ms') ?? '', lines: document.querySelectorAll('[data-index-sheet] .wz-index-printed').length, first: document.querySelector('[data-index-sheet] .wz-index-printed')?.textContent.slice(0, 80) ?? '' })");
+  await frame('index-long-machina-2560');
   console.log(`MEASURE the Index worked out at about 50,000 words, 40 entries: ${cost.ms} ms (${cost.lines} lines; ${cost.first})`);
   ok('N0 every page and control was reached', unreached.length === 0, unreached);
 });
