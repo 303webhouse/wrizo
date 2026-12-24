@@ -12,6 +12,7 @@
 //   SW10 a loose screenplay Page: three ways, keys 1 to 3, this Page chosen
 //   SW11 a typed name names the file; "Rename the Page to This" renames the Doc
 //   SW12 at 1366 × 768 it stands whole in the window
+//   SW13 at both sizes a row's two cards name their ways on one line each, level with each other, and every tick stands in one column
 //   SW0  every page opened and every control was reached
 // Run: node scripts/harness/export-win-screenplay-dec23.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -23,7 +24,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['SW1', 'SW2', 'SW3', 'SW4', 'SW5', 'SW6', 'SW7', 'SW8', 'SW9', 'SW10', 'SW11', 'SW12', 'SW0'];
+const NAMES = ['SW1', 'SW2', 'SW3', 'SW4', 'SW5', 'SW6', 'SW7', 'SW8', 'SW9', 'SW10', 'SW11', 'SW12', 'SW13', 'SW0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -158,6 +159,8 @@ await withHarness(async (app) => {
   const pagerText = () => textOf('[data-export-pager] span');
   const nextSheet = () => press('[data-export-pager] button:last-of-type', 250);
 
+  const level = () => ev("(() => { const w = document.querySelector('[data-export-window]'); if (!w) return null; const names = [...w.querySelectorAll('.wz-export-card .wz-export-name')]; return { tops: names.map((e) => Math.round(e.getBoundingClientRect().top)), one: names.every((e) => e.getBoundingClientRect().height < 2 * parseFloat(getComputedStyle(e).fontSize)), ticks: [...new Set([...w.querySelectorAll('.wz-export-goes')].map((x) => Math.round(x.getBoundingClientRect().left)))] }; })()");
+
   // ================= 2560 =================
   let { ids } = await open();
   await openWindow();
@@ -170,12 +173,17 @@ await withHarness(async (app) => {
       copies: w.querySelectorAll('[data-export-copy]').length, keys: w.querySelector('.wz-export-keys')?.textContent.trim(), sum: w.querySelector('[data-export-sum]')?.textContent.trim(), doc: w.querySelector('[data-export-doc]')?.textContent.trim(),
       size: (() => { const c = w.querySelector('.wz-export-card'); if (!c) return null; const r = c.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })() }; })()`);
   await frame('export-script-rest-machina-2560');
+  const level2560 = await level();
   const pager1 = await pagerText();
 
   // ---- SW2, the preview is the file ----
   const seen = [];
-  const sheetsSaid = Number((pager1 || '').match(/of (\d+)/)?.[1] ?? 0) + 1;   // the Title Page and the script's pages
-  for (let i = 0; i < Math.max(1, sheetsSaid); i++) { seen.push({ label: await pagerText(), lines: await ev(SHEET) }); if (i < sheetsSaid - 1) await nextSheet(); }
+  for (let i = 0; i < 40; i++) {
+    const label = await pagerText();
+    if (seen.length && label === seen[seen.length - 1].label) break;   // the last sheet: the arrow stays where it is
+    seen.push({ label, lines: await ev(SHEET) });
+    await nextSheet();
+  }
   const whole = await download(() => press('[data-export-go]', 300));
   const pdf = whole.buf ? readPdf(whole.buf) : [];
   ok('SW2 the preview is the file: the Title Page first, then each page, every line as the PDF holds it',
@@ -272,7 +280,9 @@ await withHarness(async (app) => {
   await escape();
   ({ ids } = await open());
   const caretAt = () => ev("(() => { const s = getSelection(); const e = document.activeElement; if (!e || !e.isContentEditable || !s.rangeCount || !e.contains(s.anchorNode)) return null; const r = document.createRange(); r.selectNodeContents(e); r.setEnd(s.anchorNode, s.anchorOffset); return r.toString().length; })()");
-  await ev("(() => { const all = [...document.querySelectorAll('.script-sheet .script-el')]; const e = all.find((x) => x.textContent.startsWith('The tide')); if (!e) return false; e.click(); e.focus(); const t = document.createTreeWalker(e, NodeFilter.SHOW_TEXT).nextNode(); const r = document.createRange(); r.setStart(t, 8); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
+  await ev("(() => { const e = [...document.querySelectorAll('.script-sheet .script-el')].find((x) => x.textContent.startsWith('The tide')); if (!e) return false; e.click(); return true; })()");
+  await sleep(600);
+  await ev("(() => { const e = document.activeElement; if (!e || !e.isContentEditable || !e.textContent.startsWith('The tide')) return false; const t = document.createTreeWalker(e, NodeFilter.SHOW_TEXT).nextNode(); const r = document.createRange(); r.setStart(t, 8); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
   await sleep(400);
   const c0 = await caretAt();
   await app.keyCombo('e', { shift: true }); await sleep(900);
@@ -319,8 +329,12 @@ await withHarness(async (app) => {
     const cols = [...w.querySelectorAll('.wz-export-cols > section')].map((c) => { const r = c.getBoundingClientRect(); return { l: r.left, r: r.right, side: c.scrollWidth - c.clientWidth }; });
     return { miss, cols, window: [Math.round(wr.width), Math.round(wr.height)] }; })()`);
   await frame('export-script-rest-machina-1366');
+  const level1366 = await level();
+  const levelled = (g) => !!g && g.tops.length === 4 && Math.abs(g.tops[0] - g.tops[1]) <= 1 && Math.abs(g.tops[2] - g.tops[3]) <= 1 && g.one && g.ticks.length === 1;
   ok('SW12 at 1366 × 768 it stands whole in the 1290 × 700 window, three columns apart, none scrolling sideways',
     !!fit && J(fit.window) === J([1290, 700]) && fit.miss.length === 0 && fit.cols.length === 3 && fit.cols[0].r <= fit.cols[1].l + 0.5 && fit.cols[1].r <= fit.cols[2].l + 0.5 && fit.cols.every((c) => c.side <= 1), fit);
+
+  ok('SW13 at both sizes a row\'s two cards name their ways on one line, level, and every tick stands in one column', levelled(level2560) && levelled(level1366), { level2560, level1366 });
 
   ok('SW0 every page opened and every control was reached', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 10), shut });
 }, { label: 'export-win-screenplay' });
