@@ -1,0 +1,20 @@
+// nomad-land-frames.mjs - a land kept on her Map, in Nomad: in the World room and on the Board, flat and raised (the Wrizors' 2-both-ways). PRESETS-B's world (people.mjs) with a rolled coast under it. tones=dark,light.
+import people from './people.mjs';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const soft = async (app, e, t = 20000) => { try { await app.waitFor(e, { label: e.slice(0, 60), timeout: t }); return true; } catch { return false; } };
+const shoot = (where, w, view, seed = ['coast', 5]) => async (app, ctx) => {
+  process.env.WS_REORG = '1'; process.env.WS_PLACE = '1'; const room = ctx.tone === 'dark' ? 'dark' : 'light';
+  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); localStorage.setItem('wrizo-nomad-doors-named', '1'); localStorage.setItem('wrizo-theme', 'nomad'); null");
+  await people['world-room'](app, { ...ctx, theme: 'nomad', width: w });
+  await app.evalJs("location.hash = '#/page/w-map'"); await soft(app, "typeof window.wrizoKeepLand === 'function' && !!document.querySelector('.board-canvas')"); await sleep(900);
+  const kept = await app.evalJs(`window.wrizoKeepLand('${seed[0]}', ${seed[1]})`); await sleep(1500);
+  await app.evalJs("window.wrizoFlushNow(); location.hash = '#/'; null"); await sleep(1200);
+  if (view) await app.evalJs("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === 'w-map'), at = '2030-01-01T00:00:00.000Z'; window.wrizoPatchEntry('w-map', { boxes: e.boxes.map((b) => (b.kind === 'board-meta' ? { ...b, updatedAt: at, land: { ...b.land, view: '3d', at } } : b)) }); window.wrizoFlushNow(); location.hash = '#/page/w-map'; return null; })()"); else await app.evalJs("location.hash = '#/page/w-map'; null");
+  await sleep(900);
+  await app.reload(); await soft(app, "!!document.querySelector('.board-canvas, .nomad-here') && !document.querySelector('.wz-splash')"); await app.evalJs(`document.documentElement.setAttribute('data-room', '${room}'); null`); await sleep(1500);
+  if (where === 'room') { await app.evalJs("document.querySelector('.nomad-here')?.click(); null"); await sleep(800); await app.evalJs("document.querySelector('[data-world-door]')?.click(); null"); await sleep(1800); }
+  const t = Date.now(), drawn = await soft(app, "!!document.querySelector('[data-map-look]')", 30000), ms = Date.now() - t;
+  await app.evalJs('document.activeElement?.blur(); null'); await app.mouseMove(w / 2, 6); await sleep(1800);
+  console.log('LAND', where, w, view || '2d', room, kept, drawn, ms, await app.evalJs("JSON.stringify([...document.querySelectorAll('.board-canvas > canvas, .board-canvas [data-map-land], .board-canvas [data-map-look]')].map((e) => { const r = e.getBoundingClientRect(); return [Object.keys(e.dataset).join(','), Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), getComputedStyle(e).opacity]; }))"));
+};
+export default { warm: shoot('room', 1366, ''), 'room-2d': shoot('room', 2560, ''), 'room-3d': shoot('room', 2560, '3d'), 'room-3d-s': shoot('room', 1366, '3d'), 'board-3d': shoot('board', 2560, '3d'), 'board-2d-s': shoot('board', 1366, ''), 'isles-3d': shoot('room', 2560, '3d', ['islands', 3]) };

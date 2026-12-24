@@ -16,4 +16,6 @@ export interface DiceHost {
   /** a pressed rolled word: into the selected Card's empty field of that name; null when there is none */
   fill: (field: string, word: string) => DiceUndo | null;
   t: (term: DeskTermId) => string;
+  /** on a Map Board: the way back to Randomize Terrain (the tray's Terrain tab) */
+  terrain?: () => void;
 }

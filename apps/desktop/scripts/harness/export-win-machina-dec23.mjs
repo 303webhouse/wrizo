@@ -8,7 +8,7 @@
 //   XW6  Margins pressed in the window is the Page's own setting
 //   XW9  the Publish sheet's ticks carry into the window, and stand when it closes
 //   XW7  at 1366×768 the name, the button and the five ways stand on screen
-//   XW8  in Flux the Publish sheet has no Export button yet
+//   XW8  in Flux the Publish sheet has no Export button yet   (SUPERSEDED in tip 3, Dec 23: it has the one Export there too)
 //   XW0  every page opened and every control was reached by a real pointer
 // Run: node scripts/harness/export-win-machina-dec23.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -114,7 +114,9 @@ await withHarness(async (app) => {
   const w7 = await win();
   await press('[data-export-tickall]', 900);
   const w8 = await win();
-  ok('XW5 nothing ticked says so and offers "Tick Every Section" where Export stood', !!w7 && w7.go === null && w7.tickall === 'Tick Every Section' && /Nothing is ticked/.test(w7.before) && !!w8 && !!w8.go && w8.tickall === null, { w7: w7 && [w7.go, w7.tickall, w7.before], w8: w8 && w8.go });
+  // SUPERSEDED (Dec 23, EXPORT: the stopped box names what is not ticked, the Wrizors' export-08); the original, verbatim:
+  // ok('XW5 nothing ticked says so and offers "Tick Every Section" where Export stood', !!w7 && w7.go === null && w7.tickall === 'Tick Every Section' && /Nothing is ticked/.test(w7.before) && !!w8 && !!w8.go && w8.tickall === null, { w7: w7 && [w7.go, w7.tickall, w7.before], w8: w8 && w8.go });
+  ok('XW5 nothing ticked says so and offers "Tick Every Section" where Export stood', !!w7 && w7.go === null && w7.tickall === 'Tick Every Section' && /No Section Is Ticked To Go Out/.test(w7.before) && !!w8 && !!w8.go && w8.tickall === null, { w7: w7 && [w7.go, w7.tickall, w7.before], w8: w8 && w8.go });
 
   const s0 = await row(ids[0]);
   const wide = await ev("(() => { const b = [...document.querySelectorAll('[data-export-setup] button')].find((x) => x.textContent.trim() === 'Wide'); if (!b) return false; b.setAttribute('data-test-wide', ''); return true; })()");
@@ -152,7 +154,9 @@ await withHarness(async (app) => {
   await open({ theme: 'flux' });
   await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 900);
   const flux = await ev("({ sheet: !!document.querySelector('[data-reorg-pub]'), door: !!document.querySelector('[data-pub-window]'), five: document.querySelectorAll('[data-reorg-pub] [data-pub-export]').length })");
-  ok('XW8 in Flux the Publish sheet has its five buttons and no Export button yet', flux.sheet && !flux.door && flux.five === 5, flux);
+  // PARKED (EXPORT, Dec 23; Fable's start-builders section 4, tip 3: Flux has the window too), the old line verbatim:
+  // ok('XW8 in Flux the Publish sheet has its five buttons and no Export button yet', flux.sheet && !flux.door && flux.five === 5, flux);
+  ok('XW8 in Flux too the Publish sheet has its one Export button and not the five', flux.sheet && flux.door && flux.five === 0, flux);
 
   ok('XW0 every page opened and every control was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 8), shut });
 }, { label: 'export-win-machina' });

@@ -1,0 +1,20 @@
+import type { CSSProperties } from 'react';
+import { markdownToHtml } from '../reorg/publishingHtml';
+import type { DeskTermId } from '../store/deskLexicon';
+
+// A SOURCES SECTION THAT BUILDS ITSELF, ON HER PAGE (TRUST; Fable, Dec 23: tip 0 and his four of 7:41): the list it will go out as, read only. It stands exactly where the same words written in would: the
+// editor's own face, size and line (`type`), its rows as the editor lays a bibliography's, and its head up in the page's margin so nothing is pushed down. Nothing here takes a key: no editor is drawn
+// while it shows (store/builtSources.ts).
+export function BuiltList({ text, t, type, onEdit, onImport, onUndo }: { text: string; t: (term: DeskTermId) => string; type: CSSProperties; onEdit: () => void; onImport: (() => void) | null; onUndo: (() => void) | null }) {
+  return (
+    <div className="wz-built" data-built-list="" style={type}>
+      <div className="wz-built-head" data-built-head="">
+        <span>{t('refsBuildsItself')}</span>
+        {onUndo && <button type="button" data-built-undo="" onClick={onUndo}>{t('refsUndo')}</button>}
+        {onImport && <button type="button" data-built-import="" onClick={onImport}>{t('refsTitle')}</button>}
+        <button type="button" data-built-edit="" onClick={onEdit}>{t('refsEditYourself')}</button>
+      </div>
+      {text.split('\n').filter(Boolean).map((line, i) => <div key={`${i}-${line}`} className="wz-row" dangerouslySetInnerHTML={{ __html: markdownToHtml(line) }} />)}
+    </div>
+  );
+}

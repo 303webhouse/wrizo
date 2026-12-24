@@ -142,7 +142,9 @@ await withHarness(async (app) => {
   const again = { tabs: await ev(TABS), ink: await inkOf() };
   // SUCCESSOR (Fable, Dec 23, 8:53 am: she may pick Names on a Page with ink). The former line, verbatim:
   //>ok('K a Story Page with ink keeps Ink, and Names can\'t be picked there', J(kept.tabs) === J(['Text', 'Ink', 'Sections']) && J(kept.chips) === J([['ink', 'true', false], ['names', 'false', true]]), kept);
-  ok('K a Story Page with ink starts on Ink; Names can be picked, and Ink again, and her ink stays', J(start.tabs) === J(['Text', 'Ink', 'Sections']) && J(start.chips) === J([['ink', 'true', false], ['names', 'false', false]])
+  // PARKED 2026-12-23 (INK, Figures tip 1b: Figures is built, so the Middle Tab row of any ordinary Page offers it as a third chip, as Page Settings has always offered each built tab). The line as it stood, verbatim; live successor below:
+  //> ok('K a Story Page with ink starts on Ink; Names can be picked, and Ink again, and her ink stays', J(start.tabs) === J(['Text', 'Ink', 'Sections']) && J(start.chips) === J([['ink', 'true', false], ['names', 'false', false]])
+  ok('K a Story Page with ink starts on Ink; Names can be picked, and Ink again, and her ink stays', J(start.tabs) === J(['Text', 'Ink', 'Sections']) && J(start.chips) === J([['ink', 'true', false], ['names', 'false', false], ['figures', 'false', false]])
     && J(picked.tabs) === J(['Text', 'Names', 'Sections']) && J(again.tabs) === J(['Text', 'Ink', 'Sections']) && start.ink === 1 && picked.ink === 1 && again.ink === 1, { start, picked, again });
 
   // F: Free Write, and a Page with no type

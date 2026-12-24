@@ -5,10 +5,12 @@
 //   AP2  the sheet has no box of its own: no outline (focused or not) and no border; it is not the browser's focus ring in orange
 //   AP3  nothing is left raw: the foot's buttons are small and in the drawer's style (transparent, a 1 px --arbor-line edge, the paper's ink), the ticks are olive (#56632E)
 //   AP4  Arbor's words: "Copy text", "Copy formatted", "Export", "Markdown", "Plain text", "Web (HTML)"
+//        (SUPERSEDED in tip 3 of the Export window, Dec 23: the three formats moved into the window, which names them Markdown, Plain Text and Web Page)
 //   AP5  PAGE IS PRIMARY [1366, 1920]: the column, paper and editor rects are the same closed, open and closed again; the editor is the same node
 //   AP6  OFF: with the doors on plateau.top only (no plateau.uplink) the Publish stage draws no sheet
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/reorg-arbor-publish-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { cardsOf } from '../export-window-press.mjs';
 
 process.env.WS_PLACE = '1';
 const checks = [];
@@ -77,8 +79,12 @@ await withHarness(async (app) => {
 
   const words = await app.evalJs("(() => [...document.querySelectorAll('[data-reorg-pub] .reorg-pub-btn')].map((b) => (b.textContent || '').trim()))()");
   const exportWord = await app.evalJs("(() => (document.querySelector('[data-pub-exportlabel]')?.textContent || '').trim())()");
-  ok('AP4 Arbor\'s words: "Copy text", "Copy formatted", "Export", "Markdown", "Plain text", "Web (HTML)"',
-    ['Copy text', 'Copy formatted', 'Markdown', 'Plain text', 'Web (HTML)'].every((w) => words.includes(w)) && /^Export/.test(exportWord), { words, exportWord });
+  // PARKED (EXPORT, Dec 23; Fable's start-builders section 4, tip 3: Arbor's, Flux's and Nomad's Publish have the one Export for the row of buttons), the old lines verbatim:
+  // ok('AP4 Arbor\'s words: "Copy text", "Copy formatted", "Export", "Markdown", "Plain text", "Web (HTML)"',
+  // ['Copy text', 'Copy formatted', 'Markdown', 'Plain text', 'Web (HTML)'].every((w) => words.includes(w)) && /^Export/.test(exportWord), { words, exportWord });
+  const cards = await app.evalJs(cardsOf);
+  ok('AP4 Arbor\'s words: "Copy text", "Copy formatted", "Export"; the window offers Markdown, Plain Text and Web Page',
+    ['Copy text', 'Copy formatted', 'Export'].every((w) => words.includes(w)) && cards.md === 'Markdown' && cards.txt === 'Plain Text' && cards.html === 'Web Page', { words, cards });
 
   await app.evalJs(press('[data-pub-back]')); await sleep(600);
   const closed1 = await app.evalJs(PAGE);

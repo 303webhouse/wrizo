@@ -265,6 +265,17 @@
 [data-theme='machina'] h3.reorg-pub-head{ font-size:1.08em; }
 [data-theme='machina'] h4.reorg-pub-head{ font-size:1em; }
 [data-theme='machina'] .reorg-pub-words{ white-space:pre-wrap; overflow-wrap:anywhere; }
+/* a figure on Publish's reading page and in the Export window's preview (Figures tip 7): set as a file sets it, in every theme's own ink */
+.reorg-pub-words figure.wz-fig, .wz-export-word figure.wz-fig{ white-space:normal; margin:14px 0; }
+.reorg-pub-words figure.wz-fig p, .wz-export-word figure.wz-fig p{ margin:.2em 0; }
+.reorg-pub-words figure.wz-fig table, .wz-export-word figure.wz-fig table{ border-collapse:collapse; margin:.4em 0; }
+.reorg-pub-words figure.wz-fig :is(th,td), .wz-export-word figure.wz-fig :is(th,td){ padding:.2em .9em; text-align:left; vertical-align:top; }
+.reorg-pub-words figure.wz-fig .num, .wz-export-word figure.wz-fig .num{ text-align:right; }
+.reorg-pub-words figure.wz-fig thead tr, .wz-export-word figure.wz-fig thead tr{ border-top:1px solid; border-bottom:1px solid; }
+.reorg-pub-words figure.wz-fig tbody tr:last-child, .wz-export-word figure.wz-fig tbody tr:last-child{ border-bottom:1px solid; }
+.reorg-pub-words figure.wz-fig :is(img,svg), .wz-export-word figure.wz-fig :is(img,svg){ display:block; max-width:100%; height:auto; }
+/* a chart is drawn in print's dark ink: it stands on its own white paper, as it does in the file, so a dark page can't swallow it */
+.reorg-pub-words figure.wz-fig svg, .wz-export-word figure.wz-fig svg{ background:#fff; }
 [data-theme='machina'] .reorg-pub-empty{ margin:0; color:var(--ink-on-paper-low, #6A727B); font-style:italic; }
 [data-theme='machina'] .reorg-pub-tick{ position:absolute; right:0; top:22px; display:flex; align-items:center; cursor:pointer; }
 [data-theme='machina'] .reorg-pub-part:first-of-type .reorg-pub-tick{ top:0; }
