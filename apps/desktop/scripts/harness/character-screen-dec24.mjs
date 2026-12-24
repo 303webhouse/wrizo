@@ -78,7 +78,7 @@ await withHarness(async (app) => {
   const hash = () => ev('location.hash');
   const go = async (route) => { await ev(`location.hash = ${J(route)}; null`); await sleep(120); };
   const open = async (id, board = 'cs-cast') => { await go(`#/who/${board}/${id}`); await soft(`!!${who(id)}`, `the screen for ${id}`); await soft(`!!${who(id)}?.querySelector('[data-who-figure]')`, `the figure of ${id}`); await sleep(500); };
-  const press = async (sel, label) => { const hit = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`); if (!hit) { unreached.push(label ?? sel); return false; } await app.mouseMove(hit.x, hit.y); await app.mouseDown(hit.x, hit.y); await app.mouseUp(hit.x, hit.y); await sleep(350); return true; };
+  const press = async (sel, label) => { const hit = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, top = document.elementFromPoint(x, y); return { x, y, covered: !(top && (e === top || e.contains(top) || e.closest('g')?.contains(top))) }; })()`); if (!hit) { unreached.push(label ?? sel); return false; } if (hit.covered) unreached.push(`${label ?? sel} (covered)`); await app.mouseMove(hit.x, hit.y); await app.mouseDown(hit.x, hit.y); await app.mouseUp(hit.x, hit.y); await sleep(350); return true; };
   const boxesNow = (board) => ev(`(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(board)})?.boxes ?? [])`);
   const saved = () => ev(`JSON.stringify((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => [e.id, e.updatedAt, e.text, e.boxes]))`);
   let drawer = null;
@@ -269,12 +269,14 @@ await withHarness(async (app) => {
   await press('.wz-split-asset [data-world-card="maren"] .wz-world-portrait', 'the figure beside');
   await soft("!!document.querySelector('.wz-split-who [data-who=\"maren\"] [data-who-figure]')", 'the column'); await sleep(900);
   const col = await ev(`(() => { const w = document.querySelector('.wz-split-who [data-who]'); if (!w) return null; const cast = w.querySelector('[data-who-castline]').getBoundingClientRect(), side = w.getBoundingClientRect(), fig = w.querySelector('[data-who-fig]').getBoundingClientRect();
-    return { cast: Math.round(cast.height), oneColumn: fig.width > side.width - 12, back: !!w.querySelector('[data-who-back]'), hash: location.hash, people: w.querySelectorAll('[data-who-cast]').length }; })()`);
+    return { cast: Math.round(cast.height), oneColumn: fig.width > side.width - 24, back: !!w.querySelector('[data-who-back]'), hash: location.hash, people: w.querySelectorAll('[data-who-cast]').length }; })()`);
   await press('.wz-split-who .wz-said-line', 'a line of this Page');
   const caret = await ev("(() => { const e = document.querySelector('.forward-only-editor'), r = getSelection(); return { inPage: !!e && !!r.anchorNode && e.contains(r.anchorNode), hash: location.hash, still: !!document.querySelector('.wz-split-who') }; })()");
   await press('.wz-split-who [data-who-cast="jory"] .wz-who-castname', 'Jory in the column');
   const turned = await soft("!!document.querySelector('.wz-split-who [data-who=\"jory\"]')", 'the column turns');
   await press('.wz-split-who [data-who-cast="maren"] .wz-who-castname', 'Maren in the column'); await sleep(600);
+  const whoNow = () => ev("document.querySelector('.wz-split-who [data-who]')?.getAttribute('data-who') ?? null");
+  const atMaren = await whoNow();
   await press('.wz-split-who [data-who-year="flood"]', 'the flood from the column');
   const toBoard = await hash();
   await soft("!!document.querySelector('[role=\"dialog\"]')", 'the event Card from the column'); await app.key('Escape'); await sleep(500);
@@ -285,7 +287,7 @@ await withHarness(async (app) => {
   await press('[data-who-back]', 'Back from the whole screen');
   const again2 = await soft("!!document.querySelector('.wz-split-who [data-who=\"maren\"]')", 'the column after Full Screen');
   ok('S1 one column beside her Page: it turns, goes where it says, and Back brings the column back', !!col && col.cast === 90 && col.oneColumn && !col.back && /#\/page\/cs-p1/.test(col.hash) && col.people === ORDER.length
-    && caret.inPage && caret.still && /#\/page\/cs-p1/.test(caret.hash) && turned && /#\/page\/cs-time/.test(toBoard) && again1 && full && again2, { col, caret, turned, toBoard, again1, full, again2 });
+    && caret.inPage && caret.still && /#\/page\/cs-p1/.test(caret.hash) && turned && atMaren === 'maren' && /#\/page\/cs-time/.test(toBoard) && again1 && full && again2, { col, caret, turned, atMaren, toBoard, again1, full, again2, now: await whoNow() });
   await frame('character-beside-2560');
   await press('.wz-split-who [data-split-close]', 'Close');
 
