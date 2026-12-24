@@ -14,6 +14,8 @@
 //   D1  the Card's small mark at the portrait opens the screen
 //   D2  in the World, a press on the figure opens the screen; on the name, the Card as ever
 //   D3  Silhouettes opens the tray where the Cast stands, what she points at is tried on the large figure, Keep keeps it; Picture is the Portrait's own picker
+//   S1  beside her Page (Split Screen) a press on a figure in the World opens them in one column: the Cast 90 high, no Back mark; a line of that Page puts her caret there; the Cast turns it; an event and Full
+//       Screen go where they say, and Back brings her to her Page with the column beside it
 //   C11 every word reads at 4.5 to 1, night and day, at 2560 and 1366
 //   C12 nothing under 14 px at 2560, 11.5 at 1366
 //   C13 nothing is written by opening, turning and closing
@@ -35,7 +37,7 @@ const kept = (world, seed, i) => P.keepValue(P.paintLine(P.throwTwelve({ world, 
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'D1', 'D2', 'D3', 'C11', 'C12', 'C13', 'C0'];
+const NAMES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'D1', 'D2', 'D3', 'S1', 'C11', 'C12', 'C13', 'C0'];
 const checks = [], unreached = [], costs = {};
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -255,6 +257,37 @@ await withHarness(async (app) => {
   ok('D3 Silhouettes tries and keeps on the large figure; Picture is the Portrait\'s own picker', inTray === 0 && trayFits.length === 4 && trayFits.every(Boolean) && tried === 'tried' && keptNew?.e === '' && J(keptNew) !== J(tall) && J(undone) === J(tall) && castBack === ORDER.length && pictured?.b === 'photo' && shown === 'picture', { inTray, trayFits, tried, keptNew: !!keptNew, undone: J(undone) === J(tall), castBack, pictured, shown });
   await press('[data-who="maren"] [data-who-pic]', 'the Picture mark again');
   await press('[data-who-pick] .wz-who-clear', 'Clear'); await sleep(900);
+
+  // S1: beside her Page, in one column
+  await go('#/'); await sleep(300); await go('#/page/cs-p1');
+  await soft("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", 'the Page', 15000); await sleep(900);
+  await ev("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null"); await sleep(700);
+  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(800); }
+  await ev("document.getElementById('wz-tutor-tab-links')?.click(); null"); await sleep(800);
+  await press('[data-world-beside]', 'the World beside her Page');
+  await soft("!!document.querySelector('.wz-split-asset [data-world-card=\"maren\"] .wz-world-portrait')", 'her people beside', 15000); await sleep(1200);
+  await press('.wz-split-asset [data-world-card="maren"] .wz-world-portrait', 'the figure beside');
+  await soft("!!document.querySelector('.wz-split-who [data-who=\"maren\"] [data-who-figure]')", 'the column'); await sleep(900);
+  const col = await ev(`(() => { const w = document.querySelector('.wz-split-who [data-who]'); if (!w) return null; const cast = w.querySelector('[data-who-castline]').getBoundingClientRect(), side = w.getBoundingClientRect(), fig = w.querySelector('[data-who-fig]').getBoundingClientRect();
+    return { cast: Math.round(cast.height), oneColumn: fig.width > side.width - 12, back: !!w.querySelector('[data-who-back]'), hash: location.hash, people: w.querySelectorAll('[data-who-cast]').length }; })()`);
+  await press('.wz-split-who .wz-said-line', 'a line of this Page');
+  const caret = await ev("(() => { const e = document.querySelector('.forward-only-editor'), r = getSelection(); return { inPage: !!e && !!r.anchorNode && e.contains(r.anchorNode), hash: location.hash, still: !!document.querySelector('.wz-split-who') }; })()");
+  await press('.wz-split-who [data-who-cast="jory"] .wz-who-castname', 'Jory in the column');
+  const turned = await soft("!!document.querySelector('.wz-split-who [data-who=\"jory\"]')", 'the column turns');
+  await press('.wz-split-who [data-who-cast="maren"] .wz-who-castname', 'Maren in the column'); await sleep(600);
+  await press('.wz-split-who [data-who-year="flood"]', 'the flood from the column');
+  const toBoard = await hash();
+  await soft("!!document.querySelector('[role=\"dialog\"]')", 'the event Card from the column'); await app.key('Escape'); await sleep(500);
+  await press('[data-back-box]', 'Back from the Timeline');
+  const again1 = await soft("!!document.querySelector('.wz-split-who [data-who=\"maren\"]')", 'the column again'); await sleep(900);
+  await press('.wz-split-who [data-split-full]', 'Full Screen');
+  const full = await soft("!!document.querySelector('[data-who] [data-who-back]')", 'the whole screen'); await sleep(700);
+  await press('[data-who-back]', 'Back from the whole screen');
+  const again2 = await soft("!!document.querySelector('.wz-split-who [data-who=\"maren\"]')", 'the column after Full Screen');
+  ok('S1 one column beside her Page: it turns, goes where it says, and Back brings the column back', !!col && col.cast === 90 && col.oneColumn && !col.back && /#\/page\/cs-p1/.test(col.hash) && col.people === ORDER.length
+    && caret.inPage && caret.still && /#\/page\/cs-p1/.test(caret.hash) && turned && /#\/page\/cs-time/.test(toBoard) && again1 && full && again2, { col, caret, turned, toBoard, again1, full, again2 });
+  await frame('character-beside-2560');
+  await press('.wz-split-who [data-split-close]', 'Close');
 
   // C6: typed words stand on the Card, on the Board and after a reload
   await open('maren');

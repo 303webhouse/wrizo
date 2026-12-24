@@ -3,7 +3,7 @@
 // nothing. The name, the figure and her lines stand at once; the lines about them and the years are read after, off the first paint.
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { Box, CardValue } from '../../types';
+import type { Box, CardValue, JournalEntry } from '../../types';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { boardName, firstLine } from '../../store/entryText';
 import { withCardValue, rowsOfCard } from '../../store/cardKinds';
@@ -25,12 +25,14 @@ import { writeBoard } from '../world/worldData';
 import { CardFacts } from '../CardFields';
 import { Groups } from '../WhereSaid';
 import { saidScope, type SaidScope } from '../whereSaidRead';
-import { wantJump } from '../search/openScript';
+import { goOpenScript, wantJump } from '../search/openScript';
+import { rangeFromPlainOffsets, setCaretOffset } from '../../store/caretOffset';
+import { editorPlainText } from '../../store/lineRows';
 import { castOf, familyOf, nameAndWords, placeOf, yearsOf, type Kin } from './characterData';
 import { BigFigure, Bust } from './figures';
 import CastLine from './CastLine';
 import { arrive, goBack, type Seed } from './arrive';
-import { characterPath, fromCharacter, goingIn, takeSeed } from './door';
+import { characterPath, fromCharacter, goingIn, takeSeed, waitBeside } from './door';
 
 const PeopleTray = lazy(() => import('../../studio/people/PeopleTray').catch(() => ({ default: (_: { t: (k: DeskTermId) => string; active: boolean; onShut: () => void }): null => null })));
 const SAVE_MS = 600;
@@ -64,7 +66,7 @@ function useSize<T extends HTMLElement>() {
   return [ref, size] as const;
 }
 
-export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { boardId: string; cardId: string; onTurn: (card: string) => void; onBack: () => void }) {
+export default function CharacterScreen({ boardId, cardId, onTurn, onBack, beside }: { boardId: string; cardId: string; onTurn: (card: string) => void; onBack: () => void; /** in one column beside this Page (Split Screen) */ beside?: string }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const [bumped, setBumped] = useState(0);
@@ -105,7 +107,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
   const [tray, setTray] = useState(false), [pick, setPick] = useState(false);
   const [figRef, fig] = useSize<HTMLElement>();
   const [footRef, foot] = useSize<HTMLDivElement>();
-  const big = typeof window !== 'undefined' && window.innerWidth >= 1600;
+  const big = !beside && typeof window !== 'undefined' && window.innerWidth >= 1600;
   const keep = {
     here: true,
     press: (value: CardValue) => {
@@ -160,11 +162,11 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
   };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented) return;
+      if (e.defaultPrevented || (beside && !screen.current?.contains(e.target as Node))) return;
       if (e.key === 'Escape') {
         if (tray) { e.preventDefault(); setTray(false); return; }
         if (pick) { e.preventDefault(); setPick(false); return; }
-        if (typing(e.target) || document.querySelector('[role="dialog"], .board-popup-backdrop')) return;
+        if (beside || typing(e.target) || document.querySelector('[role="dialog"], .board-popup-backdrop')) return;   // beside her Page, Esc is the split's
         e.preventDefault(); onBack(); return;
       }
       if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || tray) return;
@@ -180,12 +182,28 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
   const house = me.house;
   const nameRows = rowsOfCard(boxes, card);
   const houseRow = nameRows.find((r) => r.id === 'house');
+  // going elsewhere from here: her words saved; Back comes to this screen, or, from beside her Page, to that Page with the column beside it again (door.ts)
+  const leave = (to: JournalEntry, state: Record<string, unknown> = {}) => {
+    flushRef.current(); flushNow();
+    if (!beside) { navigate(routeForEntry(to), { state: { ...state, fromBoardId: fromCharacter(boardId, cardId), fromBoardTitle: me.name || boardName(card.text, '') } }); return; }
+    waitBeside(beside, fromCharacter(boardId, cardId), to.id);
+    navigate(routeForEntry(to), { state: { ...state, fromBoardId: beside, fromBoardTitle: boardName(getJournalEntry(beside)?.text ?? '', t('reorgUntitled')) } });
+  };
   const goLine = (line: Line) => {
     const to = getJournalEntry(line.section);
     if (!to) return;
-    flushRef.current(); flushNow();
+    if (line.section === beside) {   // on the Page beside: her caret goes to the sentence, and nothing else moves
+      if (line.element) { goOpenScript(beside, line.element); return; }
+      const editor = document.querySelector<HTMLElement>('.forward-only-editor'), words = editor ? editorPlainText(editor) : '';
+      const at = words.slice(line.from, line.from + line.sentence.length) === line.sentence ? line.from : words.indexOf(line.sentence);
+      if (!editor || at < 0) return;
+      editor.focus({ preventScroll: true });
+      setCaretOffset(editor, at, { preventScroll: true });
+      rangeFromPlainOffsets(editor, at, at + line.sentence.length)?.startContainer.parentElement?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     if (line.element) wantJump(to.id, line.element);
-    navigate(routeForEntry(to), { state: { fromBoardId: fromCharacter(boardId, cardId), fromBoardTitle: me.name || boardName(card.text, '') } });
+    leave(to);
   };
   const kinTile = (k: Kin, role: string) => (
     <button key={k.card} type="button" className={`wz-who-kin${k.card === cardId ? ' me' : ''}`} data-who-kin={k.card} onClick={() => turn(k.card)} disabled={!k.row}>
@@ -198,10 +216,10 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
   const lineCount = read?.lines.length ?? 0;
 
   return (
-    <div className="wz-who" ref={screen} data-who={cardId} data-who-house={houseRow && typeof houseRow.value === 'object' && houseRow.value ? '' : undefined}>
+    <div className={`wz-who${beside ? ' beside' : ''}`} ref={screen} data-who={cardId} data-who-house={houseRow && typeof houseRow.value === 'object' && houseRow.value ? '' : undefined}>
       <section className="wz-who-fig" ref={figRef as never} data-who-fig="">
         <BigFigure who={likeness} tried={tried} w={fig.w} h={fig.h} foot={big ? 52 : 22} air={big ? 118 : 70} side={big ? 120 : 36} ask={open?.portrait ?? (!me.picture && !me.kept ? t('openPortrait') : null)} />
-        <button type="button" className="wz-who-tool wz-who-back" data-who-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onClick={onBack}><BackMark /></button>
+        {!beside && <button type="button" className="wz-who-tool wz-who-back" data-who-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onClick={onBack}><BackMark /></button>}
         <span className="wz-who-tools">
           {portraitRow && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /></button>}
           {portraitRow && <button type="button" className="wz-who-tool" data-who-pic="" aria-label={t('cardFieldPicture')} title={t('cardFieldPicture')} aria-expanded={pick} onClick={() => { setTray(false); setPick((v) => !v); }}><PicMark /></button>}
@@ -253,7 +271,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
             const age = me.born && y.when ? ageAt(me.born, y.when) : null;
             const eventBoard = place.boards.find((b) => liveBoxes(b.boxes ?? []).some((x) => x.id === y.event.card));
             return (
-              <button key={y.event.card} type="button" className="wz-who-year" data-who-year={y.event.card} onClick={() => { if (!eventBoard) return; flushRef.current(); navigate(`/page/${eventBoard.id}`, { state: { openCardId: y.event.card, fromBoardId: fromCharacter(boardId, cardId), fromBoardTitle: me.name } }); }}>
+              <button key={y.event.card} type="button" className="wz-who-year" data-who-year={y.event.card} onClick={() => { const to = eventBoard && getJournalEntry(eventBoard.id); if (to) leave(to, { openCardId: y.event.card }); }}>
                 <i>{y.when ?? ''}</i><span>{y.name}</span><u>{age ?? ''}</u>
               </button>
             );
@@ -261,7 +279,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack }: { b
         </div>
       </section>
 
-      <section className="wz-who-cast" ref={footRef} data-who-castline="">
+      <section className={`wz-who-cast${tray ? ' tray' : ''}`} ref={footRef} data-who-castline="">
         {tray ? <div className="wz-dice-tray wz-who-tray" data-dice-tray=""><Suspense fallback={null}><PeopleTray t={t} active onShut={() => setTray(false)} keep={keep} /></Suspense></div>
           : <CastLine cast={cast} on={cardId} w={foot.w} h={foot.h} big={big} onTurn={turn} />}
       </section>

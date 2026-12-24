@@ -15,7 +15,8 @@ import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/vo
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../store/theme';
 import { flushNow } from '../store/persistence';
-import { characterOn, characterPath, goingIn } from './character/door';
+import { characterOn, characterPath, fromCharacter, goingIn } from './character/door';
+import { openSplit, splitPageNow } from './split/splitStore';
 import type { Box, CardFieldDef } from '../types';
 
 // KINDS AND FIELDS ON AN OPENED CARD (PRESETS-B; mockup G22a; behind ?plans=1, Machina). CardFacts: the Card's kind and its values, above its words. CardKindPanel: "Fields for <kind>", where they are added,
@@ -263,7 +264,7 @@ export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: 
   // the way to her whole screen (reorg/character/): a small mark at the portrait's corner, where the theme is dressed for it
   const theme = useTheme(), navigate = useNavigate(), { pathname } = useLocation();
   const full = kind === 'person' && characterOn(theme) && (
-    <button type="button" className="wz-cf-full" data-card-full="" aria-label={t('whoFull')} title={t('whoFull')} onClick={(e) => { flushNow(); goingIn(pathname, e.currentTarget.parentElement); navigate(characterPath(boardId, card.id)); }}>
+    <button type="button" className="wz-cf-full" data-card-full="" aria-label={t('whoFull')} title={t('whoFull')} onClick={(e) => { flushNow(); const at = splitPageNow(); if (at) { openSplit(at, { entryId: fromCharacter(boardId, card.id) }); return; } goingIn(pathname, e.currentTarget.parentElement); navigate(characterPath(boardId, card.id)); }}>
       <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.500 2.500h4v4M13.500 2.500 9 7M6.500 13.500h-4v-4M2.500 13.500 7 9" /></svg>
     </button>
   );

@@ -63,6 +63,8 @@ subscribePrefs(() => {
   const w = savedWidth() ?? SPLIT_DEFAULT;
   if (w !== frac) { frac = w; notify(); }
 });
+/** the Page a split stands beside now, or null (a person's screen opens there, not over it: reorg/character/) */
+export const splitPageNow = (): string | null => state?.pageId ?? null;
 export const getSplit = (pageId: string): SplitRef | null => (state && state.pageId === pageId ? state.ref : null);
 
 let snapKey = '';
