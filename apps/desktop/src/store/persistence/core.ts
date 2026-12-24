@@ -507,8 +507,10 @@ export function upsert<T extends { id: string; updatedAt: string }>(
   // can no longer recreate a row (saveDraft is an upsert and WOULD create one) that the next account would then push.
   // Pulled records do not come through here (applyCollection writes them), and a sign-in clears the flag first.
   if (isSignedOutHere()) return;
-  record.updatedAt = new Date().toISOString();
   const index = collection.findIndex(r => r.id === record.id);
+  // HER CHANGE IS ALWAYS LATER THAN THE COPY IT STARTED FROM: that copy may come from a device whose clock is ahead of this one's, and the account takes only a newer stamp (Fable, Dec 24)
+  const now = new Date().toISOString(), was = index >= 0 ? Date.parse(collection[index].updatedAt) : NaN;
+  record.updatedAt = Date.parse(now) > was || Number.isNaN(was) ? now : new Date(was + 1).toISOString();
   // #79: the page is about to go dirty for the first time since its last sync: keep the text it has NOW (the server's, as this device last saw it) as the base of a later merge (persistence/syncBase.ts)
   if (name === 'journalEntries' && index >= 0 && !dirty[name].has(record.id)) {
     noteSyncBase(record.id, (collection[index] as unknown as { text?: unknown }).text, (collection[index] as unknown as { updatedAt: string }).updatedAt);

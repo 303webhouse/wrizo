@@ -162,6 +162,29 @@ fresh();
   await sync(A);
   ok('NOTHING ELSE WROTE: it is taken at the first send', account.stale === before && times(textOf('o'), 'Sent with no news in between.') === 1 && A.getDirtyRecords().journalEntries.length === 0, JSON.stringify([account.stale - before, textOf('o')]));
 }
+// A CLOCK THAT IS AHEAD ON ANOTHER DEVICE (Fable, 4:14 pm): her change here must be stamped later than the copy it started from, or the account never takes it and nothing says so
+const ahead = (ms) => new Date(Date.now() + ms).toISOString();
+// (a) the account's copy was written by a device whose clock is ahead of this one's by five minutes
+fresh();
+{
+  const A = await boot(); await born(A, 'c', BASE);
+  { const held = account.rows.get('c').rec; put({ ...held, text: held.text + '\nFrom the fast clock.', updatedAt: ahead(300000) }); }
+  await sync(A);
+  await type(A, 'c', '\nTyped here a minute later.');
+  await sync(A); await sync(A);
+  ok('CLOCK: her line typed on a copy stamped five minutes ahead reaches the account', times(textOf('c'), 'Typed here a minute later.') === 1, JSON.stringify([textOf('c'), A.getDirtyRecords().journalEntries.length, A.getJournalEntry('c')?.text]));
+}
+// (a2) the same, and the account's copy changes in between
+fresh();
+{
+  const A = await boot(); await born(A, 'c2', BASE);
+  await type(A, 'c2', '\nMine.');
+  account.before = () => { const held = account.rows.get('c2').rec; put({ ...held, text: held.text + '\nFrom the fast clock.', updatedAt: ahead(300000) }); };
+  await sync(A); await sync(A);
+  await type(A, 'c2', '\nMine again.'); await sync(A); await sync(A);
+  const t = textOf('c2');
+  ok('CLOCK, met at the push: all three lines, once', ['Mine.', 'From the fast clock.', 'Mine again.'].every((x) => times(t, x) === 1), JSON.stringify([t, A.getDirtyRecords().journalEntries.length]));
+}
 globalThis.BroadcastChannel = Heard;
 
 const pass = checks.every((c) => c.pass);

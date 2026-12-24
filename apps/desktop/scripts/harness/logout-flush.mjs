@@ -297,7 +297,9 @@ function makeEditor(m, id) {
   const persist = read('store/persistence.ts');
   const upsertAt = persist.indexOf('function upsert<');
   const beltAt = persist.indexOf('if (isSignedOutHere()) return;', upsertAt);
-  const stampAt = persist.indexOf('record.updatedAt = new Date().toISOString();', upsertAt);
+  // PARKED, verbatim: const stampAt = persist.indexOf('record.updatedAt = new Date().toISOString();', upsertAt);
+  // SUCCESSOR (FIX, Dec 24; Fable's later-than-its-copy line): her change is stamped later than the copy it started from, so the stamp is no longer the bare clock. The belt still stands before the first stamp.
+  const stampAt = persist.indexOf('record.updatedAt = ', upsertAt);
   ok('(D4) the belt is the first thing upsert does — before it stamps, replaces, marks dirty or schedules anything',
     upsertAt > 0 && beltAt > upsertAt && beltAt < stampAt, JSON.stringify({ upsertAt, beltAt, stampAt }));
 }
