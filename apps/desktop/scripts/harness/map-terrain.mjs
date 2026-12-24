@@ -7,7 +7,7 @@
 //   T6  the tray stands within the Board's window at 1366, clear of an open side menu, and in the middle when the menu is shut
 //   T7  the small lands take the sheet's tone
 //   T9  the five small lands are drawn in the look in force: Flux's, Arbor's and Nomad's pictures in their themes (Fable, Dec 24, 12:40 am)
-//   T8  once a land is kept the offers are gone, and the dice tray's Terrain tab is the way back
+//   T8b once a land is kept the offers are gone, the eleven stand, and the dice tray's Terrain tab is the way back to them and to the five
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-terrain. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-terrain.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -98,17 +98,23 @@ await withHarness(async (app) => {
   const undone = await state();
   ok('T5 Keep saves the land shown; the tray goes; one Undo takes it back, and the offers return', (kept.stored || '').length > 100 && kept.sheet === shown && !kept.tray && undid && undone.stored === '' && undone.offers[0] === 'terrain', { kept: (kept.stored || '').length, same: kept.sheet === shown, tray: kept.tray, undid, after: undone.stored });
 
-  // a land is kept (again): nothing is offered over it, and the dice tray's Terrain tab is the way in
-  await press('[data-beginning=terrain]', 1500); await press('[data-terrain-keep]', 900);
+  // a land is kept (again): nothing is offered over it, the eleven brushes stand, and the dice tray's Terrain tab is the way back to them
+  await press('[data-beginning=terrain]', 1500); await press('[data-terrain-keep]', 1500);
   const offersOverKept = (await state()).offers;
+  const afterKeep = await ev("document.querySelectorAll('[data-draw-tool]').length");
+  await press('[data-draw-close]', 900);
   await press('[data-dice-mark]', 900);
   const tab = await rect('[data-dice-tool="terrain"]');
-  await press('[data-dice-tool="terrain"]', 1500);
+  await press('[data-dice-tool="terrain"]', 1800);
+  const eleven = await ev("document.querySelectorAll('[data-draw-tool]').length");
+  await press('[data-draw-random]', 1500);
   const again = await state();
-  ok('T8 the dice tray\'s Terrain tab brings the five back, and nothing is offered over a land', !!tab && again.tray && again.lands.length === 5 && !kept.offers.length && !offersOverKept.length, { tab: !!tab, tray: again.tray, offersOverKept });
+  // SUPERSEDED (Fable's brief, part D: "After Keep on a random land the same eleven stand where the five lands stood"): the tab brought the five straight back. Parked verbatim:
+  // ok('T8 the dice tray\'s Terrain tab brings the five back, and nothing is offered over a land', !!tab && again.tray && again.lands.length === 5 && !kept.offers.length && !offersOverKept.length, { tab: !!tab, tray: again.tray, offersOverKept });
+  ok('T8b after Keep the eleven stand; the Terrain tab brings them back and their Randomize Terrain the five; nothing is offered over a land', afterKeep === 11 && !!tab && eleven === 11 && again.tray && again.lands.length === 5 && !kept.offers.length && !offersOverKept.length, { afterKeep, tab: !!tab, eleven, tray: again.tray, offersOverKept });
   await press('[data-terrain-close]', 600);
 
-  await press('[data-dice-mark]', 900); await press('[data-dice-tool="terrain"]', 1500);
+  await press('[data-dice-mark]', 900); await press('[data-dice-tool="terrain"]', 1500); await press('[data-draw-random]', 1500);
   const tray = await rect('[data-terrain-tray]'), wrap = await rect('.board-canvas-wrap');
   const menu = await rect('.wz-drawer-slide--left'), first = await rect('[data-terrain-land="coast"]'), tag = await rect('[data-terrain-tag]');
   ok('T6 the tray stands within the Board\'s window at 1366, clear of an open side menu', !!tray && !!wrap && !!first && !!tag && (!menu || (tray.l >= menu.r - 1 && first.l >= menu.r - 1 && tag.l >= menu.r - 1)) && tray.l >= wrap.l - 1 && tray.r <= wrap.r + 1 && tray.t >= wrap.t - 1 && tray.b <= wrap.b + 1, { tray, wrap, menu, first });
