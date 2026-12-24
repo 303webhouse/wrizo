@@ -27,7 +27,8 @@ const GEO = `(() => { const ed = document.querySelector('${ED}'); const lh = par
   const pic = ed.querySelector('.md-fig-picture'), art = ed.querySelector('.md-fig-table .md-fig-art'), cart = ed.querySelector('.md-fig-chart .md-fig-art');
   const rows = [...ed.querySelectorAll('.wz-row')].map((x) => { const q = x.getBoundingClientRect(); return { t: x.textContent.slice(0, 24), top: q.top, h: q.height }; });
   const head = ed.querySelector('.md-fig-table')?.closest('.wz-row');
-  const bars = [...ed.querySelectorAll('.md-fig-chart .md-fig-fill')].map((f) => f.getBoundingClientRect().width);
+  // Figures tip 4: the chart is the drawer's, in <wz-chart>'s own shadow; its marks are read there (a bar's height is its number's share)
+  const bars = [...(ed.querySelector('.md-fig-chart wz-chart')?.shadowRoot?.querySelectorAll('rect[data-mark]') ?? [])].map((f) => f.getBoundingClientRect().height);
   return { lh, ed: { l: e.left, w: e.width }, pic: r(pic), art: r(art), cart: r(cart), rows, head: head ? r(head) : null, bars, figs: ed.querySelectorAll('.md-fig-head, .md-fig-picture').length, text: ed.textContent.replace(/\\u200b/g, '') }; })()`;
 
 await withHarness(async (app) => {
@@ -59,7 +60,8 @@ await withHarness(async (app) => {
     ok(`D2 [${name}] a table's drawing is as tall as the lines of its block, one line to a line, and ends where the block's last row ends`, !!art && !!head && Math.abs(art.h - 6 * head.h) < 3 && last && Math.abs(art.b - (last.top + last.h)) < 3 && rowsOfBlock.length >= 5, { art, head, lh: g.lh, last, n: rowsOfBlock.length });
     if (name === 'machina') {
       ok('D3 the words after the table are below the drawing, not under it', (() => { const after = g.rows.find((r) => r.t.startsWith('The words after the')); return !!after && !!art && after.top >= art.b - 2; })(), { art, rows: g.rows.map((r) => [r.t, Math.round(r.top)]) });
-      ok('B a chart\'s lines are drawn as bars by their share of the largest', g.bars.length === 2 && Math.abs(g.bars[0] / g.bars[1] - 2) < 0.1 && !!g.cart, { bars: g.bars });
+      // PARKED 2026-12-23 (FIX, Figures tip 4: the drawer draws the chart, upright bars for short names; the temporary bar-a-line drawing is gone): ok('B a chart\'s lines are drawn as bars by their share of the largest', ...width...)
+      ok('B a chart is drawn by the drawer, each bar as tall as its share of the largest', g.bars.length === 2 && Math.abs(g.bars[0] / g.bars[1] - 2) < 0.1 && !!g.cart, { bars: g.bars });
     }
   }
   const seen = await stored();

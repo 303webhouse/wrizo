@@ -22,6 +22,12 @@ export interface SaidSection extends MentionSection { name: string }
 export interface SaidPage { id: string; name: string; sections: SaidSection[] }
 export interface SaidScope { project: string | null; here: string; pages: SaidPage[]; boards: BibleBoard[] }
 
+/** Which Page an entry is part of: its set where she made one, else the Section by itself (./partsSeam.ts's rule, without counting words). */
+export function docIdOf(entry: JournalEntry): string {
+  const set = entry.projectId ? getProject(entry.projectId) : null;
+  return set && !isAutoSet(set) ? set.id : entry.id;
+}
+
 /** Whether the door is offered on this Page: a Story, a Script, or any Page whose Project has a Person or a Place Card (the brief, part 1). */
 export function saidOffered(entryId: string): boolean {
   const type = menuTypeOf(entryId);
@@ -55,7 +61,7 @@ export function saidScope(entryId: string, untitled: string): SaidScope | null {
   // her Page is its set where she made one, else the Section by itself (./partsSeam.ts has the same rule; read here without it, which counts every word of every Page)
   const set = entry.projectId ? getProject(entry.projectId) : null;
   const made = set && !isAutoSet(set) ? set : null;
-  const hereId = made ? made.id : entry.id;
+  const hereId = docIdOf(entry);
   const project = projectOfEntry(entry);
   const list = project != null ? listOf(project) : null;
   // the open prose Section's words are the screen's (the Page saves them on its own clock, as the Names tab reads them)

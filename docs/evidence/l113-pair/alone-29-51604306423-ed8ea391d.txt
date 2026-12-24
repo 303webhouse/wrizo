@@ -1,0 +1,83 @@
+29 files alone, both legs, ed8ea391d, run 51604306423
+== suite-default-1
+SUITE START HARNESS_PARKED=unset files=9 tree=ed8ea391d bundle=index-Dj4PsxMD.js/2784513b out=/home/runner/work/_temp/suite
+[01/9] OK        exit=0   27s map-land-board.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; MAP-LAND-BOARD VERIFY: PASS (8 checks)
+[02/9] OK        exit=0   94s reorg-front-menu.mjs :: ROWS-SHADOW VERIFY: PASS (16 renders checked, shadow == DOM on every one) ;; REORG-FRONT-MENU VERIFY: PASS (34 checks)
+[03/9] OK        exit=0  232s size-plans-dec22.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; SIZE-PLANS-DEC22 VERIFY: PASS (27 checks)
+[04/9] OK        exit=0   26s walk-open-select.mjs :: WALK-OPEN-SELECT VERIFY: PASS (17 checks)
+[05/9] OK        exit=0   50s width-gate.mjs :: WIDTH-GATE VERIFY: PASS (14 checks)
+[06/9] OK        exit=0  365s wirein-signal-follows.mjs :: WIREIN-SIGNAL-FOLLOWS VERIFY: PASS (13 checks)
+[07/9] OK        exit=0  113s words-presets-dec4.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every 
+[08/9] OK        exit=0   93s world-room.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; WORLD-ROOM VERIFY: PASS (25 checks)
+[09/9] OK        exit=0   10s world-tags.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WORLD-TAGS VERIFY: PASS (4 checks)
+SUITE DONE HARNESS_PARKED=unset — 9/9 of 9 returned a passing verdict
+SUITE RESULT: CLEAN — tree=ed8ea391d bundle=index-Dj4PsxMD.js/2784513b
+== suite-default-2
+SUITE START HARNESS_PARKED=unset files=10 tree=ed8ea391d bundle=index-Dj4PsxMD.js/2784513b out=/home/runner/work/_temp/suite
+[01/10] OK        exit=0   62s arbor-world-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ARBOR-WORLD VERIFY: PASS (7 checks)
+[02/10] OK        exit=0   61s plan-several.mjs :: ROWS-SHADOW VERIFY: PASS (42 renders checked, shadow == DOM on every one) ;; PLAN-SEVERAL VERIFY: PASS (15/15)
+[03/10] OK        exit=0   34s silhouettes-tray-live-dec23.mjs :: SILHOUETTES-TRAY-LIVE-DEC23 VERIFY: PASS (24 checks)
+[04/10] OK        exit=0  340s wa-red-62.mjs :: WA-RED-62: PASS (6 run(s) green)
+[05/10] OK        exit=0  199s wa-red-70.mjs :: WA-RED-70: PASS (4 run(s) green)
+[06/10] OK        exit=0  209s wirein-tunnel-climb.mjs :: WIREIN-TUNNEL-CLIMB VERIFY: PASS (8 checks)
+[07/10] OK        exit=0    0s world-room-unit.mjs :: WORLD-ROOM-UNIT VERIFY: PASS (8 checks)
+[08/10] OK        exit=0   88s write-quiet.mjs :: WRITE-QUIET VERIFY: PASS (31 checks)
+[09/10] OK        exit=0   14s writing-r1.mjs :: ROWS-SHADOW VERIFY: PASS (5 renders checked, shadow == DOM on every one) ;; WRITING-R1 VERIFY: PASS (25 checks)
+[10/10] OK        exit=0   28s zz-rhizome-rects-pages.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ZZ-RHIZOME-RECTS VERIFY: PASS (the measure was taken; read the 
+SUITE DONE HARNESS_PARKED=unset — 10/10 of 10 returned a passing verdict
+SUITE RESULT: CLEAN — tree=ed8ea391d bundle=index-Dj4PsxMD.js/2784513b
+== suite-default-3
+SUITE START HARNESS_PARKED=unset files=10 tree=ed8ea391d bundle=index-Dj4PsxMD.js/2784513b out=/home/runner/work/_temp/suite
+[01/10] OK        exit=0    0s has-rules-unit.mjs :: HAS-RULES VERIFY: PASS
+[02/10] OK        exit=0  634s wa-red-66.mjs :: WA-RED-66: PASS (9 run(s) green)
+[03/10] OK        exit=0   97s walk-read-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; WALK-READ-DEC23 VERIFY: PASS (4 checks)
+[04/10] OK        exit=0   92s walk-title-dec23.mjs :: WALK-TITLE VERIFY: PASS (5 checks)
+[05/10] OK        exit=0  104s where-said-live.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WHERE-SAID-LIVE VERIFY: PASS (22 checks)
+[06/10] OK        exit=0   52s wirein-quiet.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WIREIN-QUIET VERIFY: PASS (21 checks)
+[07/10] OK        exit=0   64s wirein-tunnel-stop.mjs :: WIREIN-TUNNEL-STOP VERIFY: PASS (7 checks)
+[08/10] OK        exit=0    2s words-card-dec3.mjs :: WORDS-CARD-DEC3 VERIFY: PASS (13 checks)
+[09/10] OK        exit=0    6s zz-rhizome-rects-intake.mjs :: ZZ-RHIZOME-RECTS VERIFY: PASS (the measure was taken; read the RECTS lines, there is nothing to check)
+[10/10] OK        exit=0   28s zz-rhizome-rects.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ZZ-RHIZOME-RECTS VERIFY: PASS (the measure was taken; read the RECTS 
+SUITE DONE HARNESS_PARKED=unset — 10/10 of 10 returned a passing verdict
+SUITE RESULT: CLEAN — tree=ed8ea391d bundle=index-Dj4PsxMD.js/2784513b
+== suite-parked-1
+SUITE START HARNESS_PARKED=1 files=9 tree=ed8ea391d bundle=index-Dj4PsxMD.js/2784513b out=/home/runner/work/_temp/suite
+[01/9] OK        exit=0   24s map-land-board.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; MAP-LAND-BOARD VERIFY: PASS (8 checks)
+[02/9] OK        exit=0   92s reorg-front-menu.mjs :: ROWS-SHADOW VERIFY: PASS (16 renders checked, shadow == DOM on every one) ;; REORG-FRONT-MENU VERIFY: PASS (34 checks)
+[03/9] OK        exit=0  229s size-plans-dec22.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; SIZE-PLANS-DEC22 VERIFY: PASS (27 checks)
+[04/9] OK        exit=0   26s walk-open-select.mjs :: WALK-OPEN-SELECT VERIFY: PASS (17 checks)
+[05/9] OK        exit=0   49s width-gate.mjs :: WIDTH-GATE VERIFY: PASS (14 checks)
+[06/9] OK        exit=0  364s wirein-signal-follows.mjs :: WIREIN-SIGNAL-FOLLOWS PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; WIREIN-SIGNAL-FOLLOWS VERIFY: PASS (13 checks)
+[07/9] OK        exit=0  111s words-presets-dec4.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every 
+[08/9] OK        exit=0   92s world-room.mjs :: ROWS-SHADOW VERIFY: PASS (2 renders checked, shadow == DOM on every one) ;; WORLD-ROOM VERIFY: PASS (25 checks)
+[09/9] OK        exit=0   10s world-tags.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WORLD-TAGS VERIFY: PASS (4 checks)
+SUITE DONE HARNESS_PARKED=1 — 9/9 of 9 returned a passing verdict
+SUITE RESULT: CLEAN — tree=ed8ea391d bundle=index-Dj4PsxMD.js/2784513b
+== suite-parked-2
+SUITE START HARNESS_PARKED=1 files=10 tree=ed8ea391d bundle=index-Dj4PsxMD.js/2784513b out=/home/runner/work/_temp/suite
+[01/10] OK        exit=0    0s arbor-world-dec23.mjs :: ARBOR-WORLD PARKED: PASS (0 records)
+[02/10] OK        exit=0   63s plan-several.mjs :: ROWS-SHADOW VERIFY: PASS (42 renders checked, shadow == DOM on every one) ;; PLAN-SEVERAL VERIFY: PASS (15/15)
+[03/10] OK        exit=0   36s silhouettes-tray-live-dec23.mjs :: SILHOUETTES-TRAY-LIVE-DEC23 VERIFY: PASS (24 checks)
+[04/10] OK        exit=0    0s wa-red-62.mjs :: WA-RED-62: PASS (parked leg: the checks do not depend on it; the default leg runs them)
+[05/10] OK        exit=0    0s wa-red-70.mjs :: WA-RED-70: PASS (parked leg: the checks do not depend on it; the default leg runs them)
+[06/10] OK        exit=0  209s wirein-tunnel-climb.mjs :: WIREIN-TUNNEL-CLIMB PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; WIREIN-TUNNEL-CLIMB VERIFY: PASS (8 checks)
+[07/10] OK        exit=0    0s world-room-unit.mjs :: WORLD-ROOM-UNIT VERIFY: PASS (8 checks)
+[08/10] OK        exit=0   89s write-quiet.mjs :: WRITE-QUIET PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; WRITE-QUIET VERIFY: PASS (31 checks)
+[09/10] OK        exit=0   15s writing-r1.mjs :: ROWS-SHADOW VERIFY: PASS (5 renders checked, shadow == DOM on every one) ;; WRITING-R1 VERIFY: PASS (25 checks)
+[10/10] OK        exit=0   28s zz-rhizome-rects-pages.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ZZ-RHIZOME-RECTS VERIFY: PASS (the measure was taken; read the 
+SUITE DONE HARNESS_PARKED=1 — 10/10 of 10 returned a passing verdict
+SUITE RESULT: CLEAN — tree=ed8ea391d bundle=index-Dj4PsxMD.js/2784513b
+== suite-parked-3
+SUITE START HARNESS_PARKED=1 files=10 tree=ed8ea391d bundle=index-Dj4PsxMD.js/2784513b out=/home/runner/work/_temp/suite
+[01/10] OK        exit=0    1s has-rules-unit.mjs :: HAS-RULES VERIFY: PASS
+[02/10] OK        exit=0    0s wa-red-66.mjs :: WA-RED-66: PASS (parked leg: the checks do not depend on it; the default leg runs them)
+[03/10] OK        exit=0    0s walk-read-dec23.mjs :: WALK-READ-DEC23 PARKED: PASS (0 records)
+[04/10] OK        exit=0   94s walk-title-dec23.mjs :: WALK-TITLE VERIFY: PASS (5 checks)
+[05/10] OK        exit=0  108s where-said-live.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WHERE-SAID-LIVE VERIFY: PASS (22 checks)
+[06/10] OK        exit=0   52s wirein-quiet.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WIREIN-QUIET PARKED: PASS (0 records) - a new file; it parks nothing of i
+[07/10] OK        exit=0   64s wirein-tunnel-stop.mjs :: WIREIN-TUNNEL-STOP PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; WIREIN-TUNNEL-STOP VERIFY: PASS (7 checks)
+[08/10] OK        exit=0    3s words-card-dec3.mjs :: WORDS-CARD-DEC3 VERIFY: PASS (13 checks)
+[09/10] OK        exit=0    6s zz-rhizome-rects-intake.mjs :: ZZ-RHIZOME-RECTS VERIFY: PASS (the measure was taken; read the RECTS lines, there is nothing to check)
+[10/10] OK        exit=0   28s zz-rhizome-rects.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ZZ-RHIZOME-RECTS VERIFY: PASS (the measure was taken; read the RECTS 
+SUITE DONE HARNESS_PARKED=1 — 10/10 of 10 returned a passing verdict
+SUITE RESULT: CLEAN — tree=ed8ea391d bundle=index-Dj4PsxMD.js/2784513b

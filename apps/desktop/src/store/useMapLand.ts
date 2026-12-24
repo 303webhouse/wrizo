@@ -41,5 +41,5 @@ export function useMapLand({ boxes, boxesRef, setBoxes, kept }: {
     return () => { delete door.wrizoKeepLand; };
   });
   const [tried, tryLook] = useState<string | null>(null);   // a look she points at in the strip: shown, never saved (MAPS)
-  return { held: record?.held ?? '', view: record?.view, look: record?.look, keep, see, tried, tryLook };
+  return { held: record?.held ?? '', view: record?.view, look: record?.look, cover: (record as { cover?: string } | null)?.cover, keep, see, tried, tryLook };   // cover: her woods and marshes, once the record keeps them
 }

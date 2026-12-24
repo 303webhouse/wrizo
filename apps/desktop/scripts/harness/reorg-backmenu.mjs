@@ -250,8 +250,11 @@ await withHarness(async (app) => {
   await altOn(app, 'a3', 'ArrowRight'); await sleep(500);
   const rows2 = await app.evalJs(PLAN_ROWS);
   const own2 = boardCards(await app.evalJs(ENTRY('bm-own')));
-  ok('P3: Indent puts Gamma under Beta (number 2.1, depth 1, parentId saved)',
-    rows2.map((r) => `${r.num}:${r.depth}`).join() === '1:0,2:0,2.1:1' && own2.find((c) => c.id === 'a3')?.parentId === 'a2', JSON.stringify({ rows2: rows2.map((r) => `${r.num}:${r.depth}`), parent: own2.find((c) => c.id === 'a3')?.parentId }));
+  //> PARKED (SCRIPT, Dec 23; Fable 3:47 pm: a row with rows under it is a fold with no number, and the rows under are numbered on through):
+  //> ok('P3: Indent puts Gamma under Beta (number 2.1, depth 1, parentId saved)',
+  //> rows2.map((r) => `${r.num}:${r.depth}`).join() === '1:0,2:0,2.1:1' && own2.find((c) => c.id === 'a3')?.parentId === 'a2', JSON.stringify({ rows2: rows2.map((r) => `${r.num}:${r.depth}`), parent: own2.find((c) => c.id === 'a3')?.parentId }));
+  ok('P3 [successor, Fable Dec 23]: Indent puts Gamma under Beta: Beta becomes a fold with no number, Gamma is numbered on through (2, depth 1, parentId saved)',
+    rows2.map((r) => `${r.num}:${r.depth}`).join() === '1:0,:0,2:1' && own2.find((c) => c.id === 'a3')?.parentId === 'a2', JSON.stringify({ rows2: rows2.map((r) => `${r.num}:${r.depth}`), parent: own2.find((c) => c.id === 'a3')?.parentId }));
 // await click(app, '[data-plan-row="a3"] [data-plan-outdent]'); await sleep(500);
   await altOn(app, 'a3', 'ArrowLeft'); await sleep(500);
   const rows2b = await app.evalJs(PLAN_ROWS);

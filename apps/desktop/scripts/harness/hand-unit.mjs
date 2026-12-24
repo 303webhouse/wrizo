@@ -13,6 +13,7 @@
 //   H11 the cases: one point; no points; a line off the edge; an outline of two points; water on the sea; raise on the sea
 //   H12 400 strokes leave a land of whole heights between 0 and 255 that holds and reads back
 //   H13 one moment of a stroke is quick (the middle of 200 moments under 8 ms)
+//   H15 a land drawn from open sea is marked `drawn`, stays so through her tools, holds and reads back; a rolled land she draws on keeps its shape (TUTOR-B, Dec 24: the looks grow nothing on a drawn land)
 //
 // Run:  node apps/desktop/scripts/harness/hand-unit.mjs
 import { createRequire } from 'node:module';
@@ -29,7 +30,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 14;
+const WANT = 15;
 if (!fs.existsSync(path.join(SRC, 'studio', 'land', 'hand.ts'))) {
   console.log('FAIL  src/studio/land/hand.ts does not exist yet\n\nHAND-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
@@ -228,6 +229,13 @@ run('H13: one moment of a stroke is quick', () => {
   }
   const mid = times.sort((a, b) => a - b)[Math.floor(times.length / 2)];
   return [mid < 8, `${Math.round(mid * 100) / 100} ms over ${times.length} moments`];
+});
+run('H15: a land drawn from open sea is marked drawn, holds and reads back; a rolled land keeps its shape', () => {
+  const brush = (tool, l, at) => { const s = m.begin(tool, l, 60); m.add(s, at); return m.add(s, [at[0] + 60, at[1]]); };
+  let d = brush('land', m.blank(), [800, 500]);
+  d = brush('water', brush('raise', d, [800, 500]), [700, 500]);
+  const back = m.read(m.hold(d)), rolled = brush('raise', m.roll('island', 9), [800, 500]);
+  return [m.blank().shape === 'drawn' && d.shape === 'drawn' && !!back && back.shape === 'drawn' && same(back, d) && rolled.shape === 'island' && !m.SHAPES.includes('drawn'), J([m.blank().shape, d.shape, back && back.shape, rolled.shape])];
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);

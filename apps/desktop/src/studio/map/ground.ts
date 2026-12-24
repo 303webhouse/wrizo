@@ -34,8 +34,8 @@ export interface Ground {
   rivers: GroundRiver[];
   /** where a wood or a marsh stands, 0 to 1, only when a mask is given (none yet: they are with Nick) */ woods: Field | null; marsh: Field | null;
 }
-/** `woods` and `marsh`: masks on the land's own grid (96 by 60, as land.z), 0 to 255 */
-export interface GroundOpts { relief?: Relief; woods?: Uint8Array; marsh?: Uint8Array }
+/** `woods` and `marsh`: masks on the land's own grid (96 by 60, as land.z), 0 to 255. `rivers`: the streams that are left, of the relief's own (all of them when not said) */
+export interface GroundOpts { relief?: Relief; woods?: Uint8Array; marsh?: Uint8Array; rivers?: River[] }
 
 const ROOT2 = 1.4142135623730951;
 
@@ -265,7 +265,8 @@ function toScale(r: Relief, land: Land): Relief {
 
 /** the land's ground, worn: coarse valleys first, then finer ones in them, then set on the one scale. The same for every picture of this land */
 export function reliefOf(land: Land): Relief {
-  const lines = linesOf(land);
+  // a land she drew has none of the app's streams, unseen ones too: a valley cut along one would be the app adding its own (TUTOR-B's 'drawn'; MOBILE-B's switch)
+  const lines = linesOf(land, { streams: (land.shape as string) !== 'drawn' });
   return toScale(crooked(wear(land, lines, 4, 24, 1.5, wear(land, lines, 10, 60, 2.5, null))), land);
 }
 
@@ -378,7 +379,7 @@ export function groundOf(land: Land, win: Win, opts: GroundOpts = {}): Ground {
     for (let i = 0; i < n; i += 1) out[i] = rise(0.3, 0.7, f[i] / 255 + 0.25 * edge[i]) * dry[i] * (1 - lake[i]);
     return out;
   };
-  return { win, u, relief, lines, sea, dry, lake, mere, height, rivers: lines.rivers.filter((r) => r.points.length >= 3).map((r) => riverIn(r, win)), woods: cover(opts.woods, 317), marsh: cover(opts.marsh, 319) };
+  return { win, u, relief, lines, sea, dry, lake, mere, height, rivers: (opts.rivers ?? lines.rivers).filter((r) => r.points.length >= 3).map((r) => riverIn(r, win)), woods: cover(opts.woods, 317), marsh: cover(opts.marsh, 319) };
 }
 
 // ---- the light ----

@@ -10,7 +10,7 @@ export function seeLand(boxes: Box[], see: Seeing, now: string, newId: () => str
   const was = landOn(boxes);
   if (!was) return null;
   const look = see.look === undefined ? was.look : see.look ?? undefined, view = see.view === undefined ? was.view : see.view ?? undefined;
-  const act = keepLand(boxes, { land: was.land, ...(look ? { look } : {}), ...(view ? { view } : {}) }, now, newId);
+  const act = keepLand(boxes, { ...was, look, view }, now, newId);   // whatever else `landOn` reads of this land (her woods, once record.ts keeps them) goes back with it
   if (!act) return null;
   const { boxes: next } = act;
   return next;

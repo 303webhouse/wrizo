@@ -2,12 +2,12 @@
 // the sheet, one of each shape, and the first is on the map. Pointing at one tries it on; pressing makes it the one. Randomize brings five more, and the arrow the five before, for this visit only. Keep makes it hers,
 // one Undo. Until then nothing is saved: the land on the sheet is only shown. The Board loads this only for a Map.
 import { useEffect, useRef, useState } from 'react';
-import { hold, type Land } from '../land/land';
+import { hold, type Land, type Shape } from '../land/land';
 import { five } from './randomize';
 import { pictureOf } from './paint';
 import { useClearOfMenus } from '../useClearOfMenus';
 
-export interface TerrainWords { door: string; more: string; keep: string; back: string; tag: string; close: string; shapes: Record<Land['shape'], string> }
+export interface TerrainWords { door: string; more: string; keep: string; back: string; tag: string; close: string; shapes: Record<Shape, string> }
 
 /** a small picture of a land, painted once, in the sheet's tone */
 function Small({ land, wide, night }: { land: Land; wide: number; night: boolean }) {
@@ -59,7 +59,7 @@ export default function TerrainTray({ open, night, zTop, words, onShut, onTry, o
         background: 'var(--chrome-surface)', border: '1px solid var(--ink-border-strong)', color: 'var(--text-mid)', fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: size, userSelect: 'none', boxShadow: '0 8px 24px rgba(0,0,0,.35)' }}>
       <div style={{ display: 'flex', gap: 10, padding: 10, overflowX: 'auto' }} onPointerLeave={() => setOver(null)}>
         {lands.map((land, i) => (
-          <button key={i} type="button" data-terrain-land={land.shape} aria-pressed={pick === i} title={words.shapes[land.shape]} aria-label={words.shapes[land.shape]}
+          <button key={i} type="button" data-terrain-land={land.shape} aria-pressed={pick === i} title={words.shapes[land.shape as Shape]} aria-label={words.shapes[land.shape as Shape]}
             style={{ flex: 'none', padding: 0, margin: 0, border: 0, background: 'transparent', cursor: 'pointer', outline: pick === i ? '2px solid var(--brass)' : '1px solid var(--ink-border-strong)', outlineOffset: 0 }}
             onPointerEnter={() => setOver(i)} onFocus={() => setOver(i)} onBlur={() => setOver(null)} onClick={() => setPick(i)}>
             <Small land={land} wide={wide} night={night} />

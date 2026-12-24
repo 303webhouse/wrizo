@@ -210,10 +210,17 @@ const ruled = (lines) => {
   const early = all.filter((u) => !u.href.includes('/studio/map/') && plainly('(studio|\\.)/map').test(lf(fs.readFileSync(u, 'utf8')))).map(where);
   // SUPERSEDED (Fable, Dec 23, the L111 join: a place on a land is a sign and a name, and the Board plans its names by MOBILE-B's zoomPlan.ts, one small pure file that loads no land). The former line, verbatim:
   //> ok(eager.length === 0 && early.length === 0, 'N0c nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import)', [...eager, ...early].join(', '));
-  const plan = lf(fs.readFileSync(new URL('studio/map/zoomPlan.ts', root), 'utf8')), signs = lf(fs.readFileSync(new URL('store/placeSigns.ts', root), 'utf8'));
-  const planOnly = !/^\s*import\s/m.test(plan) && [...signs.matchAll(/from\s+['"]([^'"]*studio\/[^'"]*)['"]/g)].every((m) => m[1] === '../studio/map/zoomPlan');
-  const loud = early.filter((f) => !(f === 'store/placeSigns.ts' && planOnly));
-  ok(eager.length === 0 && loud.length === 0, 'N0c [successor] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for the plan of the names, which loads nothing', [...eager, ...loud].join(', '));
+  // SUPERSEDED (Fable, Dec 23, the L113 join: her places are drawn as signs in every look, and a Board asks which look is in force). The former lines, verbatim:
+  //> const plan = lf(fs.readFileSync(new URL('studio/map/zoomPlan.ts', root), 'utf8')), signs = lf(fs.readFileSync(new URL('store/placeSigns.ts', root), 'utf8'));
+  //> const planOnly = !/^\s*import\s/m.test(plan) && [...signs.matchAll(/from\s+['"]([^'"]*studio\/[^'"]*)['"]/g)].every((m) => m[1] === '../studio/map/zoomPlan');
+  //> const loud = early.filter((f) => !(f === 'store/placeSigns.ts' && planOnly));
+  //> ok(eager.length === 0 && loud.length === 0, 'N0c [successor] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for the plan of the names, which loads nothing', [...eager, ...loud].join(', '));
+  // five small files of studio/map may be loaded plainly, since none of them loads anything but React and types: the plan of the names, the look in force, and the three sets of signs
+  const SMALL = ['zoomPlan.ts', 'looks/names.ts', 'arbor/Sign.tsx', 'flux/Sign.tsx', 'looks/Sign.tsx'];
+  const takes = (f, from) => [...lf(fs.readFileSync(new URL(f, root), 'utf8')).matchAll(/^\s*(?:import|export)(?!\s+type\b)\s[^;]*?from\s+['"]([^'"]+)['"]/gm)].map((m) => m[1]).filter(from);
+  const heavy = SMALL.filter((f) => takes('studio/map/' + f, (m) => m !== 'react').length);
+  const loud = early.filter((f) => takes(f, (m) => /(studio|\.)\/map\//.test(m)).some((m) => !SMALL.some((small) => m.endsWith('/map/' + small.replace(/\.tsx?$/, '')))));
+  ok(eager.length === 0 && loud.length === 0 && heavy.length === 0, 'N0c [successor 2] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for five small files that load nothing themselves', [...eager, ...loud, ...heavy].join(', '));
 }
 
 // ---- N1 ----

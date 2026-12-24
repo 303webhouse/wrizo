@@ -11,8 +11,8 @@ import { liveBoxes } from '../../store/boxTombstones';
 import { recordCopy } from '../../store/voiceWall';
 import { clampFrac, closeSplit, dragSplit, openSplit, setSplitWidth, useSplit, useSplitWidth, type SplitRef } from './splitStore';
 import { SplitBoard } from './SplitBoard';
-import { useIconTip } from '../../components/iconTip';
 import { leaveForWorld } from '../world/worldTrip';
+import { useIconTip } from '../../components/iconTip';
 
 // the whole World beside her Page (PRESETS-B; the World room brief, 3a): the room's table, fetched only when it is asked for
 const WorldBeside = lazy(() => import('../world/WorldRoom').then((m) => ({ default: m.WorldBeside })));

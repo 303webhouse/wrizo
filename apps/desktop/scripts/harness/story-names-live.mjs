@@ -15,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 10;
+const WANT = 11;
 
 const ONE = 'Maren Oake watched the harbour from the Anchor.\n\nJonah came late. The Harbourmaster did not wait for him.\n\nShe will not say it.';
 const TWO = "Jonah's boat was gone. Jonah was not in it.";
@@ -166,6 +166,23 @@ await withHarness(async (app) => {
   ok('O "+2" says "Maren" stands alone twice; the press puts it on her Card and counts it; Undo puts the Card back',
     o0.offer === '+2' && o0.says === '“Maren” 2 Times. Count Them Too' && o0.mentions === '2' && c0 === 'Harbourmaster' && o1.offer === null && o1.mentions === '4' && c1 === 'Harbourmaster, Maren' && /“Maren” is on Maren Oake's Card now\./.test(o1.line || '')
       && o2.offer === '+2' && o2.mentions === '2' && c2 === 'Harbourmaster' && o2.line === null, { o0, c0, o1, c1, o2, c2 });
+  // her Project holds another set: a Page with its own Board, and a Board of the Project's own (Fable, Dec 23, 8:41 pm: the Names tab and a script's Facts read every Board of the Project)
+  const elsewhere = (first) => ev(`(() => { const W = window; const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === ${J(first)}); const d = W.wrizoCreateDrawer('Harbour'); W.wrizoSetProjectDrawer(e.projectId, d.id);
+    const other = W.wrizoCreateProject('Side Story'); W.wrizoSetProjectDrawer(other.id, d.id);
+    const person = (id, text) => ({ id, kind: 'text', x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1, text, cardKind: 'person' });
+    const def = { id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, cardKindDef: { id: 'person', name: 'Person', fields: [] } };
+    const page = (x) => W.wrizoCreateJournalPage({ projectId: other.id, origin: 'project', source: 'page', createdAt: '2026-04-03T00:00:00.000Z', ...x });
+    page({ id: 'elsewhere-page', text: 'A side story.' });
+    page({ id: 'elsewhere-its-board', text: 'Side People', pageType: 'board', boxes: [def, person('dob', 'Dob')] });
+    page({ id: 'elsewhere-own-board', text: 'Crew', pageType: 'board', boxes: [def, person('bo', 'Bo Ferrow')] });
+    W.wrizoPatchEntry('elsewhere-page', { planBoardId: 'elsewhere-its-board' });
+    W.wrizoFlushNow(); return null; })()`);
+  at = await open({ width: 1366, height: 768 });
+  await elsewhere(at.ids[0]);
+  await fresh(); await until("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", 'the page', 60000); await sleep(1500); await openMenu();
+  await toNames();
+  const all = (await ev(STATE)).people.map((r) => r[0]);
+  ok('J2 a Person on another Page\'s Board, and one on the Project\'s own Board, are listed', all.includes('Dob') && all.includes('Bo Ferrow') && all.includes('Maren Oake'), all);
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 

@@ -60,7 +60,10 @@ const CENSUS = {
   'reorg/exportMemory.ts': [1, 'wholePageSettings spreads the Page\'s settings'],
   'reorg/pageSetupScope.ts': [3, 'next is a spread of base; markOwn / markGone keep the rest'],
   'reorg/parts.ts': [4, 'baseSettings spreads; a split\'s tail is born with its own marks (withMarks) and inherits none (inheritedSettings strips them)'],
-  'store/carryPageSettings.ts': [2, 'the one carry itself'],
+  // SUCCESSOR (TRUST's Both Right, Dec 23; MOBILE-B read both writers: each spreads the settings it was given, so neither can drop `marks`). The former line, verbatim:
+  //> 'store/carryPageSettings.ts': [2, 'the one carry itself'],
+  'store/carryPageSettings.ts': [3, 'the one carry itself; the third line is Both Right\'s carry, run on what the others leave and spreading it (store/carryKept.ts)'],
+  'store/continuityKept.ts': [1, 'spreads the Page\'s settings, sets continuityKept (Both Right, on a Page that stands alone)'],
   'store/grafts.ts': [1, 'spreads the entry\'s settings, sets hiddenPlanCards'],
   'store/partMarks.ts': [2, 'sets or removes `marks` and nothing else'],
   'store/persistence/journal.ts': [3, 'saveJournalEntry\'s guard (the carry) and two NEW pages born with their own settings'],
@@ -283,7 +286,9 @@ const MUTANTS = [
   ['the carry keeps the older of two stamps', { 'carryMarks.ts': mut('store/carryMarks.ts', 'return byId(pruneMarks(mergeMarks(a, b, text), now));', 'return byId(pruneMarks(mergeMarks(b, a, text), now).map((m) => (a.find((x) => x.id === m.id) ?? m)));') }, null, /^D1\b|^D5\b/],
   ['the carry never drops an old delete', { 'carryMarks.ts': mut('store/carryMarks.ts', 'return byId(pruneMarks(mergeMarks(a, b, text), now));', 'return byId(mergeMarks(a, b, text));') }, null, /^D10\b/],
   ['the carry returns a list even when nothing changed (a save every time, a loop)', { 'carryMarks.ts': mut('store/carryMarks.ts', 'if (JSON.stringify(byId(had)) === JSON.stringify(merged)) return null;', '') }, null, /^D3\b/],
-  ['the carry is left out of carryPageSettings', { 'carryPageSettings.ts': mut('store/carryPageSettings.ts', 'return marks ?? left;', 'return left;') }, null, /^D1\b|^D6\b|^D9\b/],
+  // SUCCESSOR (TRUST's Both Right carry rides after the marks' in carryPageSettings, Dec 23: the mutant is planted where the marks' carry is now taken). The former line, verbatim:
+  //> ['the carry is left out of carryPageSettings', { 'carryPageSettings.ts': mut('store/carryPageSettings.ts', 'return marks ?? left;', 'return left;') }, null, /^D1\b|^D6\b|^D9\b/],
+  ['the carry is left out of carryPageSettings', { 'carryPageSettings.ts': mut('store/carryPageSettings.ts', 'const soFar = marks ?? left;', 'const soFar = left;') }, null, /^D1\b|^D6\b|^D9\b/],
   ['the carry overwrites the kept goals', { 'carryPageSettings.ts': mut('store/carryPageSettings.ts', 'const marks = carryMarks(left ? { ...winner, pageSettings: left } : winner, other);', 'const marks = carryMarks(winner, other);') }, null, /^D9\b/],
   ['a join drops the lower Section\'s marks', { 'partMarks.ts': mut('store/partMarks.ts', 'return joinMarks(above, keep, back, joiner);', 'return [...aboveMarks];') }, null, /^P3\b|^P4\b|^P5\b/],
   ['a split gives the tail every mark', { 'partMarks.ts': mut('store/partMarks.ts', 'return { left: gone.length ? [...left, ...gone] : left, right };', 'return { left, right: [...left, ...right] };') }, null, /^P1\b/],
