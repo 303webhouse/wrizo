@@ -262,7 +262,9 @@ const RAW_BASELINE = {
   'reorg/railSaved.ts': 19,          // 21 less 2 (C11, Dec 2): the once-only first Page's box is neither read nor written
   // the Preset cards' small maps (PRESETS-B, Dec 4; T11 added after L49's pair, Fable, Dec 4, 9:17 pm): `boxes` here is the dealt result of a deck run in memory (`made.boxes`)
   // and the drawing's own list of rectangles (`card.boxes`, `shape.boxes`). None of the four reads a stored Board, so there is no tombstone to skip.
-  'components/CardMap.tsx': 4,
+  // PARKED (PRESETS-B, Dec 24: the Map's card draws a fixed coast, so the two reads of the deal's lines and boxes for its compass and scale bar are gone). The entry as it stood, verbatim:
+  //>'components/CardMap.tsx': 4,
+  'components/CardMap.tsx': 2,   // `made.boxes` (the deal in memory) and `shape.boxes` (the drawing's rectangles): neither reads a stored Board
   // her tags' list (TUTOR-B, T3; after L68's pair, Dec 10): `e.boxes` is the stored list itself, taken only to be compared with the one last looked at (a Board that is written gets a new list). It reads
   // no Card, so there is no tombstone to skip; the Cards are read through liveBoxes (store/cardTags.ts). The same reason as storedCardsMark above.
   'store/tagOps.ts': 1,

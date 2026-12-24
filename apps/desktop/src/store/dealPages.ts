@@ -72,7 +72,7 @@ export function herPlans(drawerId: string, untitled: string): HerPlan[] {
   return [...ids].flatMap((id) => {
     const board = getJournalEntry(id);
     if (!board || board.deletedAt) return [];
-    const rows = planRows(board.boxes, new Set(), (b) => titleOfText(b.entryId ? getJournalEntry(b.entryId)?.text : '')).map((r) => r.title.trim()).filter(Boolean);
+    const rows = planRows(liveBoxes(board.boxes), new Set(), (b) => titleOfText(b.entryId ? getJournalEntry(b.entryId)?.text : '')).map((r) => r.title.trim()).filter(Boolean);
     const owner = pages.find((p) => getPagePlanIds(p.id).includes(id));
     return rows.length ? [{ id, rows, name: boardName(board.text, owner ? boardName(owner.text, untitled) : untitled) }] : [];
   });
