@@ -1,6 +1,8 @@
 /* THE CHARACTER SCREEN IN MACHINA (VISUAL-B; Fable, Dec 24, 8:09 am; character-screen-brief-dec24.md and the mock's sizes): the figure on paper at the left, her name and lines in the middle, what names them at the
    right, and everybody on one line at the foot. 2560 first; under 1600 the mock's smaller sizes. Arbor and Flux dress it in their rooms' own materials when Machina stands; NOMAD dresses Nomad's. */
 :root[data-theme='machina'] .wz-who-host{ --frame-max:100vw; background:var(--chrome-surface); }
+/* what scrolls on this screen scrolls quietly, in the room's own hairline */
+:root[data-theme='machina'] .wz-who, :root[data-theme='machina'] .wz-who :is(.wz-who-mid, .wz-who-lines, .wz-who-castscroll){ scrollbar-color:var(--ink-border-strong) transparent; }
 .wz-who-gap{ height:16px; }
 :root[data-theme='machina'] .wz-who{ --who-paper:#F7F3E8; --who-floor:#EDE6D3; --who-line:#CFC7B2; --who-field:var(--ink-800); --who-quiet:var(--text-mid); --who-rule:var(--ink-border-strong); --who-green:#8CC084;
   box-sizing:border-box; display:grid; grid-template-columns:clamp(440px, 29.7vw, 760px) minmax(0,1fr) clamp(480px, 31.7vw, 812px); grid-template-rows:minmax(0,1fr) 262px; gap:0 36px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 20px 20px calc(var(--strip-width) + 40px); height:calc(100vh - 102px - 6px); min-height:520px; color:var(--text-hi); font-family:var(--font-prose); }
@@ -98,7 +100,8 @@
   :root[data-theme='machina'] .wz-who .wz-cf-row > dt{ font-size:14px; line-height:38px; }
   :root[data-theme='machina'] .wz-who .wz-cf-row > dd{ min-height:38px; padding:0 12px; font-size:18px; }
   :root[data-theme='machina'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ height:38px; font-size:18px; }
-  :root[data-theme='machina'] .wz-who textarea.wz-who-bio{ margin:12px 0 18px; font-size:19px; }
+  :root[data-theme='machina'] .wz-who .wz-who-house{ margin:0 0 8px; }
+  :root[data-theme='machina'] .wz-who textarea.wz-who-bio{ margin:10px 0 14px; font-size:19px; }
   .wz-who-family{ margin-top:18px; }
   :root[data-theme='machina'] .wz-who-kin{ width:96px; font-size:14px; }
   .wz-who-kinframe{ width:78px; height:84px; margin:0 auto 6px; }
@@ -108,6 +111,21 @@
   .wz-who-joint{ width:24px; margin-bottom:40px; }
   :root[data-theme='machina'] .wz-who .wz-said-line{ font-size:17px; }
   :root[data-theme='machina'] .wz-who-year{ grid-template-columns:20px 112px minmax(0,1fr) auto; min-height:36px; font-size:17px; }
+}
+/* the same widths on a low window (1707 x 830): the middle stays on one sheet, the family with it */
+@media (min-width:1600px) and (max-width:2199px) and (max-height:900px){
+  :root[data-theme='machina'] .wz-who{ grid-template-rows:minmax(0,1fr) 150px; }
+  .wz-who-cast{ margin-top:14px; }
+  :root[data-theme='machina'] .wz-who .wz-who-house{ height:20px; margin:0 0 4px; font-size:14px; }
+  :root[data-theme='machina'] .wz-who textarea.wz-who-name, :root[data-theme='machina'] .wz-who textarea.wz-who-name.long{ font-size:40px; }
+  :root[data-theme='machina'] .wz-who textarea.wz-who-bio{ margin:6px 0 10px; font-size:17px; line-height:1.4; }
+  :root[data-theme='machina'] .wz-who .wz-cf-facts > .wz-cf-row{ margin-bottom:2px; }
+  :root[data-theme='machina'] .wz-who .wz-cf-row > dt{ line-height:30px; }
+  :root[data-theme='machina'] .wz-who .wz-cf-row > dd{ min-height:30px; font-size:16px; }
+  :root[data-theme='machina'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ height:30px; font-size:16px; }
+  .wz-who-family{ margin-top:8px; }
+  .wz-who-kinframe{ width:66px; height:70px; margin:0 auto 3px; }
+  .wz-who-joint{ margin-bottom:34px; }
 }
 /* 1366 and its like */
 @media (max-width:1599px){
