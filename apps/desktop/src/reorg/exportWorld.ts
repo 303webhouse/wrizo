@@ -11,7 +11,7 @@ import { changed } from '../store/worldTimeline';
 export type WorldCount = 'people' | 'places' | 'events' | 'changed' | 'map';
 export interface FromWorld { people: number; places: number; events: number; changed: number; map: number; at: Partial<Record<WorldCount, string>> }
 
-const named = (name: string): string => name.trim().toLocaleLowerCase();   // a place counts once, on the Map and in the list
+const named = (name: string): string => name.trim().toLocaleLowerCase();   // a place counts once, on the Map and in the list (one with no name counts as itself)
 
 /** `ids`: the Sections going out, in the Doc's order (only their words say who is named). Null: nothing from her world goes. */
 export function fromWorld(ids: readonly string[]): FromWorld | null {
@@ -24,14 +24,14 @@ export function fromWorld(ids: readonly string[]): FromWorld | null {
       const cast = mapCast(e);
       if (!cast) continue;
       maps += 1; at.map ??= id;
-      for (const p of cast.wish.places) { places.add(named(p.name)); at.places ??= id; }
+      for (const p of cast.wish.places) { places.add(named(p.name) || `${p.x},${p.y}`); at.places ??= id; }
       continue;
     }
     const who = listsWho(buildsOf(e));
     if (who) {
       for (const r of worldCast(e, ids)) {
         if (!r.on) continue;
-        if (who === 'person') { people.add(r.card); at.people ??= id; } else { places.add(named(r.name)); at.places ??= id; }
+        if (who === 'person') { people.add(r.card); at.people ??= id; } else { places.add(named(r.name) || r.card); at.places ??= id; }
         if (r.changed.length) { other.add(r.card); at.changed ??= id; }
       }
       continue;
