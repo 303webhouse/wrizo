@@ -89,6 +89,7 @@ await withHarness(async (app) => {
   if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
   await visualDoor();
   await shot('visual-window-1366');
+  await ev(`(() => { document.querySelector('.deck-wizard-dialog [data-visual-id="visual-loop"]')?.scrollIntoView({ block: 'end' }); return null; })()`); await sleep(400); await shot('visual-window-end-1366');
   const found = {};
   for (const [word, id] of [['e-konte', 'visual-ekonte'], ['chart', 'visual-chart'], ['infographic', 'visual-graphic'], ['core loop', 'visual-loop']]) {
     await ev(`(() => { const i = document.querySelector('.deck-wizard-dialog input[type=search]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, ${J(word)}); i.dispatchEvent(new Event('input', { bubbles: true })); return null; })()`);
@@ -104,6 +105,16 @@ await withHarness(async (app) => {
     await boardAt(id);
     wide[id] = await painted();
     await shot(`${id.slice(2)}-2560`);
+  }
+  // the other looks, pictures only
+  await app.emulateDpr(1, 1366, 768);
+  for (const theme of ['plateau', 'flux', 'nomad']) {
+    await ev(`window.wrizoTheme.set(${J(theme)}); window.wrizoFlushNow(); null`);
+    for (const id of ['b-ekonte', 'b-chart']) {
+      await ev(`history.replaceState(null, '', '/?reorg=1&plans=1#/page/${id}'); null`); await app.reload();
+      await soft("!!document.querySelector('.board-canvas') && !document.querySelector('.wz-splash')", 20000); await sleep(1200);
+      await shot(`${id.slice(2)}-${theme}-1366`);
+    }
   }
   ok('G6: the drawing is painted on the Sheets’ Cards, at 1366 and at 2560', eInk >= 4 && cInk >= 4 && gInk >= 1 && wide['b-ekonte'] >= 4 && wide['b-chart'] >= 4 && wide['b-graphic'] >= 1, { at1366: [eInk, cInk, gInk], at2560: wide });
 }, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);

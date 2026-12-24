@@ -146,12 +146,12 @@ export function visualPieces(preset: VisualPreset, answer: string | null, prompt
         made.push(card(x, y + h + NOTES_GAP, w, NOTES_H, promptText, groupId));
       });
     } else if (preset === 'graphic') {
-      // headline, chart, its notes, a second figure, the source line
-      const groupId = newId(), w = 0.44, x = LEFT + BETWEEN / 2;
+      // headline, chart, its notes, a second figure, the source line. Narrow enough to be seen whole on a laptop, its note beside it
+      const groupId = newId(), w = 0.28, x = LEFT + BETWEEN / 2;
       const h = sheet('page', x, top, w, [
         drawn('frame', 0.06, 0.05, 0.94, 0.2), drawn('frame', 0.06, 0.25, 0.94, 0.85), drawn('frame', 0.06, 0.9, 0.46, 1.28), drawn('frame', 0.54, 0.9, 0.94, 1.28), drawn('frame', 0.06, 1.35, 0.94, 1.43),
       ], groupId);
-      made.push(card(x, top + h + NOTES_GAP, w, NOTES_H, promptText, groupId));
+      made.push(card(x + w + 2 * NOTES_GAP, top, 0.3, h / 3, promptText, groupId));
     } else {
       const cell = (1 - 2 * LEFT) / 3, w = cell - BETWEEN;
       (rows.length === 3 ? rows : ['', '', '']).forEach((lane, i) => {

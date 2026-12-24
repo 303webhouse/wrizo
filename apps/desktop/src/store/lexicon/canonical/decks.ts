@@ -541,7 +541,7 @@ export const CANONICAL_DECKS = {
   visualChartEg: "Rents in five cities over ten years, drawn four ways.",
   visualChartPrompt: "What should the reader see first?",
   visualGraphicName: "Graphic Layout",
-  visualGraphicMakes: "One upright Sheet with five frames, and a note under it.",
+  visualGraphicMakes: "One upright Sheet with five frames, and a note beside it.",
   visualGraphicLine: "Lay out one graphic: headline, chart, notes, a second figure and the source.",
   visualGraphicDoes: "The five frames hold the headline, the chart, its notes, a second figure and the source line. Draw each part in its frame. In Frames, a drag across one cuts it in two.",
   visualGraphicEg: "Where a town’s water goes, told in one graphic.",

@@ -71,8 +71,8 @@ ok('CHART four wide frames, each with a faint shape of its own inside it, and a 
 
 const g = make('visual-graphic');
 const gs = sheets(g)[0], gf = gs ? frames(gs) : [];
-ok('GRAPHIC one upright Sheet with five frames (headline over chart, the source line last), and a note under it',
-  sheets(g).length === 1 && gs.sheet === 'page' && gf.length === 5 && inside(gs) && apart(gf) && gf[0].y1 <= gf[1].y0 && gf[4].y0 >= Math.max(...gf.slice(0, 4).map((b) => b.y1)) && cards(g).length === 1 && cards(g)[0].y >= gs.y + gs.h && cards(g)[0].prompt === word('visualGraphicPrompt') && cards(g)[0].groupId === gs.groupId, { gf });
+ok('GRAPHIC one upright Sheet with five frames (headline over chart, the source line last), short enough to be seen whole, its note beside it',
+  sheets(g).length === 1 && gs.sheet === 'page' && gf.length === 5 && inside(gs) && apart(gf) && gf[0].y1 <= gf[1].y0 && gf[4].y0 >= Math.max(...gf.slice(0, 4).map((b) => b.y1)) && gs.y + gs.h <= 0.48 && cards(g).length === 1 && cards(g)[0].x >= gs.x + gs.w && Math.abs(cards(g)[0].y - gs.y) < 1e-9 && cards(g)[0].prompt === word('visualGraphicPrompt') && cards(g)[0].groupId === gs.groupId, { gf });
 
 const l = make('visual-loop');
 const heads = cards(l).filter((b) => b.text), blanks = cards(l).filter((b) => !b.text);
