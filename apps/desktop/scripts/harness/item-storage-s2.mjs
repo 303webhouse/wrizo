@@ -97,6 +97,49 @@ const wajRaw = () => (Object.keys(waj()).length ? JSON.stringify(waj()) : null);
 const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOString(), origin: null });
 
 // ===========================================================================================================
+// 0 · THE EMPTYING AFTER SIGN OUT (Fable, 8:32 and Dec 24): a window closed at once, and an emptying that fails.
+// FIRST in this file on purpose: a window of any other section, still alive in this process, would see the note and take it down (emptying a database of its own) in its stead.
+// ===========================================================================================================
+{
+  const Heard = globalThis.BroadcastChannel;
+  globalThis.BroadcastChannel = class { postMessage() {} close() {} };
+  const fresh = () => { resetFakeIndexedDB(); installFakeEnv(); Object.assign(globalThis.window, { addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, location: { hash: '', hostname: 'x', reload() {} } }); };
+  const boot = async () => { const P = await load(['persistence', 'persistence/core']); const settled = await Promise.race([P.storageReady.then(() => 'ready', () => 'refused'), sleep(3000).then(() => 'still waiting')]); return { P, settled }; };
+
+  // C - a window closed right after Sign Out: the next start finishes the emptying before anything is read
+  fresh();
+  const c1 = (await boot()).P; await sleep(30);
+  c1.createJournalPage({ id: 'secret', text: 'the first account\u2019s words', origin: 'loose', source: 'page' }); c1.flushNow(); await sleep(AFTER_COMMIT);
+  pauseAllCommits(true);
+  c1.resetLocalData('u1');
+  await drainMicrotasks();
+  dropPaused();   // the window is gone: its emptying never lands
+  const held = globalThis.localStorage.getItem('writer-studio-idb-emptying');
+  pauseAllCommits(false);
+  const c2 = await boot(); await sleep(30);
+  ok('A WINDOW CLOSED RIGHT AFTER SIGN OUT: nothing of the one who left at the next start', c2.settled === 'ready' && !c2.P.getJournalEntry('secret') && globalThis.localStorage.getItem('writer-studio-idb-emptying') === null, JSON.stringify([held, c2.settled, c2.P.getJournalEntry('secret')?.text ?? 'gone']));
+
+  for (const [what, again] of [['the second try works', false], ['the second try fails too', true]]) {
+    fresh();
+    const theirId = 'theirs' + Number(again), dayId = 'day' + Number(again);
+    const g1 = (await boot()).P; await sleep(30);
+    g1.createJournalPage({ id: theirId, text: 'the account that left', origin: 'loose', source: 'page' }); g1.flushNow(); await sleep(AFTER_COMMIT);
+    failNextCommit('journalEntries');
+    g1.resetLocalData('u1'); await sleep(40);
+    const stood = globalThis.localStorage.getItem('writer-studio-idb-emptying');
+    if (again) failNextCommit('journalEntries');
+    g1.createJournalPage({ id: dayId, text: 'the next account\u2019s day', origin: 'loose', source: 'page' }); g1.flushNow(); await sleep(AFTER_COMMIT);
+    const g2 = (await boot()).P; await sleep(30);
+    const day = g2.getJournalEntry(dayId)?.text, theirs = g2.getJournalEntry(theirId)?.text;
+    ok(`THE EMPTYING AFTER SIGN OUT FAILS, ${what}: at the next start the next account's day is there, and nothing of the one who left`,
+      stood === '1' && day === 'the next account\u2019s day' && theirs === undefined && globalThis.localStorage.getItem('writer-studio-idb-emptying') === null,
+      JSON.stringify([stood, day ?? 'lost', theirs ?? 'gone']));
+  }
+  globalThis.BroadcastChannel = Heard;
+  resetFakeIndexedDB();
+}
+
+// ===========================================================================================================
 // 1 · idbStore.ts ALONE
 // ===========================================================================================================
 {
@@ -599,19 +642,6 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   globalThis.indexedDB = realA; globalThis.window.__wzStoreWaitMs = undefined;
   const a3 = await boot();
   ok('SIGN OUT leaves the move done: a silent database after it is never a fresh start, and her words are there when it answers', afterOut === 'done' && a2.settled !== 'ready' && a3.P.getJournalEntry('hers')?.text === 'what the second account wrote', JSON.stringify([afterOut, a2.settled, a3.P.getJournalEntry('hers')?.text]));
-
-  // C - a window closed right after Sign Out: the next start finishes the emptying before anything is read
-  fresh();
-  const c1 = (await boot()).P; await sleep(30);
-  c1.createJournalPage({ id: 'secret', text: 'the first account\u2019s words', origin: 'loose', source: 'page' }); c1.flushNow(); await sleep(AFTER_COMMIT);
-  pauseAllCommits(true);
-  c1.resetLocalData('u1');
-  await drainMicrotasks();
-  dropPaused();   // the window is gone: its emptying never lands
-  const held = globalThis.localStorage.getItem('writer-studio-idb-emptying');
-  pauseAllCommits(false);
-  const c2 = await boot(); await sleep(30);
-  ok('A WINDOW CLOSED RIGHT AFTER SIGN OUT: nothing of the one who left at the next start', c2.settled === 'ready' && !c2.P.getJournalEntry('secret') && globalThis.localStorage.getItem('writer-studio-idb-emptying') === null, JSON.stringify([held, c2.settled, c2.P.getJournalEntry('secret')?.text ?? 'gone']));
 
   // F - a moved device whose database answers late: the page is put up, and when the answer comes, the app starts
   fresh();

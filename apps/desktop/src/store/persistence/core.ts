@@ -407,7 +407,7 @@ function flushRows(name: CollectionName): void {
   if (mirror()) { for (const [r, json] of puts) committed[name].set(r.id, json); for (const id of dels) committed[name].delete(id); showCommitted(name); }
   noteOnDisk(name);   // #76: what this window changed is now kept
   const written: string[] = [];
-  void idbCommit(STORES, name, puts.map(([, json]) => JSON.parse(json) as Row), dels, (stored, mine) => { const out = meetStored(name, before, stored, mine); written.push(JSON.stringify(out)); return out; }).then(() => {
+  void intoEmptied(() => idbCommit(STORES, name, puts.map(([, json]) => JSON.parse(json) as Row), dels, (stored, mine) => { const out = meetStored(name, before, stored, mine); written.push(JSON.stringify(out)); return out; })).then(() => {
     if (at !== epoch) return;
     channel?.postMessage({ name, rows: written, dels });
     for (const [r] of puts) { journalClearId(name, r.id, token); confirmed[name].add(r.id); }
@@ -559,6 +559,18 @@ function within(run: Promise<void>): Promise<void> {
 // SIGN OUT, A WINDOW CLOSED AT ONCE (Fable, 8:32): the emptying is noted in the small store first, and a start that finds the note finishes it before anything is read
 const EMPTYING = 'writer-studio-idb-emptying';
 const empty = (): Promise<unknown> => Promise.all(STORES.filter((s) => s !== 'aside').map((s) => idbClear(STORES, s)));
+// WHILE THE NOTE STANDS the next start empties the store, so nothing is written into it before it is empty (Fable, Dec 24): a write empties first, then writes. Where that fails too, the write fails and the journal keeps it.
+let emptying: Promise<void> | null = null;
+const noted = (): boolean => { try { return localStorage.getItem(EMPTYING) !== null; } catch { return false; } };
+function emptyNow(): Promise<void> {
+  const run: Promise<void> = empty().then(() => { if (emptying === run) localStorage.removeItem(EMPTYING); }).finally(() => { if (emptying === run) emptying = null; });
+  return (emptying = run);
+}
+function intoEmptied(write: () => Promise<void>): Promise<void> {
+  if (!noted()) return write();
+  const at = epoch;   // a write still waiting when she signs out again is dropped with the account that made it
+  return (emptying ?? emptyNow()).then(() => (at === epoch ? write() : undefined));
+}
 const oldKeysHold = (): boolean => Object.values(KEYS).some((k) => { try { return localStorage.getItem(k) !== null; } catch { return false; } });
 
 async function load(): Promise<void> {
@@ -654,7 +666,7 @@ export function forgetDeviceStore(): void {
   // THE MOVE STAYS DONE (Fable, 8:32): the next account's rows live in the database, and "not started" would hand it the empty old keys. What an older build writes later still joins under `done`.
   markMoved();
   try { localStorage.setItem(EMPTYING, '1'); } catch { /* no room for the note: the emptying below still runs */ }
-  void empty().then(() => { localStorage.removeItem(EMPTYING); }).catch(() => { /* the note stays: the next start empties first */ });
+  void emptyNow().catch(() => { /* the note stays: the next write, or the next start, empties first */ });
 }
 
 // ---- what only the store may say (Fable, 8:32: no product file outside the store reads the old keys) -------------
@@ -688,7 +700,7 @@ export function sideWrite(s: Side, puts: SideRow[], dels: string[] = []): Promis
   if (s === 'aside') noteGone(dels);
   const token = journalToken(), journaled = s === 'syncBases';
   if (journaled) { for (const r of puts) journalPut(s, r, token); for (const id of dels) journalDelete(s, id, token); }
-  return idbCommit(STORES, s, puts, dels).then(() => {
+  return (s === 'aside' ? idbCommit(STORES, s, puts, dels) : intoEmptied(() => idbCommit(STORES, s, puts, dels))).then(() => {
     if (journaled) { for (const r of puts) journalClearId(s, r.id, token); for (const id of dels) journalClearId(s, id, token); }
     channel?.postMessage({ name: s, rows: puts.map((r) => JSON.stringify(r)), dels });
     return true;
