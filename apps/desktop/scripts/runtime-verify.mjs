@@ -120,7 +120,8 @@ const STORE_SHIM = `(() => {
   const get = Storage.prototype.getItem, clear = Storage.prototype.clear;
   window.__wzMirror = { ready: false };
   window.__wzRawGet = (k) => get.call(window.localStorage, k);
-  Storage.prototype.getItem = function (k) { const m = window.__wzMirror; if (m.ready && this === window.localStorage && KEYS.indexOf(k) >= 0) return m[k] === undefined ? null : m[k]; return get.call(this, k); };
+  // the CHECKS are answered; a read of the six keys from the app's own files gets the true answer and fails the file (Fable, 8:32: a shim that answers the app too hides an app that still reads them)
+  Storage.prototype.getItem = function (k) { const m = window.__wzMirror; if (m.ready && this === window.localStorage && KEYS.indexOf(k) >= 0) { if (/\/assets\/[^\s)]*\.js/.test(String(new Error().stack))) { console.error('WZ-APP-READ-OLD-KEY ' + k); return get.call(this, k); } return m[k] === undefined ? null : m[k]; } return get.call(this, k); };
   Storage.prototype.clear = function () { if (this === window.localStorage) { window.__wzMirror.ready = false; try { indexedDB.deleteDatabase('wrizo-store-v1'); } catch (e) { /* none */ } } return clear.call(this); };
 })();`;
 
@@ -1079,7 +1080,7 @@ export async function withHarness(scenario, opts = {}) {
     conn.tap((method, params) => {
       if (method !== 'Runtime.consoleAPICalled') return;
       const first = params && params.args && params.args[0] && params.args[0].value;
-      if (typeof first === 'string' && first.startsWith('WZ-STORE-COMMIT-FAILED')) refused.push(first);
+      if (typeof first === 'string' && (first.startsWith('WZ-STORE-COMMIT-FAILED') || first.startsWith('WZ-APP-READ-OLD-KEY'))) refused.push(first);
     });
     const verifyRows = opts.verifyRows !== false;
     if (verifyRows) {
@@ -1121,7 +1122,7 @@ export async function withHarness(scenario, opts = {}) {
     }
     if (refused.length > 0) {
       // eslint-disable-next-line no-console
-      console.log(`\nSTORE VERIFY: FAIL - the device database refused ${refused.length} write(s): ${refused.slice(0, 3).join(' | ')}`);
+      console.log(`\nSTORE VERIFY: FAIL - ${refused.length} refused write(s) or app read(s) of an old key: ${refused.slice(0, 3).join(' | ')}`);
       process.exitCode = 1;
     }
     return result;

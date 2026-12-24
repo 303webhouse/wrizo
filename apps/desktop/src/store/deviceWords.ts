@@ -5,7 +5,7 @@
 //   wz.intake  the intake's kept words and theme, before there is an account
 //   wz.claim   a stamp telling this browser's other windows that the records moved (they reload and write nothing)
 // Nothing here deletes writing: what leaves the working store is written to wz.aside FIRST, and if the browser has no room for it, nothing moves.
-import { COLLECTIONS, DIRTY_KEY, KEYS, cache, dirty, flushNow, holdWritesForClaim, notify, persistDirty, scheduleFlush, type CollectionName, onIndexedDb, storageReady, sideRows, sideWrite, storedNow } from './persistence/core';
+import { COLLECTIONS, DIRTY_KEY, cache, dirty, flushNow, holdWritesForClaim, notify, persistDirty, scheduleFlush, type CollectionName, onIndexedDb, storageReady, sideRows, sideWrite, storedNow, isKept, oldRows } from './persistence/core';
 import { clearWorkingStore } from './persistence/syncApply';
 import { getSyncBase, setSyncBase } from './persistence/syncBase';
 import { createJournalPage } from './persistence/journal';
@@ -111,7 +111,7 @@ const stored = <T,>(key: string, none: T): T => { try { return (JSON.parse(read(
 /** This window's rows and the store's, the newer copy of each: another window may have written what this one has not heard (a locked window takes nothing in). */
 const rowsOf = (collection: CollectionName, now?: Partial<Record<CollectionName, Row[]>>): Row[] => {
   const byId = new Map((cache[collection] as Row[]).map((r) => [r.id, r]));
-  for (const r of now?.[collection] ?? stored<Row[]>(KEYS[collection], [])) { const mine = byId.get(r.id); if (!mine || mine.updatedAt < r.updatedAt) byId.set(r.id, r); }
+  for (const r of now?.[collection] ?? (oldRows(collection) as Row[])) { const mine = byId.get(r.id); if (!mine || mine.updatedAt < r.updatedAt) byId.set(r.id, r); }
   return [...byId.values()];
 };
 
@@ -242,7 +242,7 @@ export function settleDevice(user: string, road: Road): void {
     // one id from the first word, so a retry cannot make two Pages; the record goes only once the Page is written
     if (!cache.journalEntries.some((e) => e.id === kept.id)) createJournalPage({ id: kept.id, text: kept.text, projectId: null, origin: 'loose', source: 'page', createdAt: kept.startedAt });
     flushNow();
-    if ((read('writer-studio-journal-entries') ?? '').includes(kept.id)) {
+    if (isKept('journalEntries', kept.id)) {   // the store is asked, never the old key (Fable, 8:32)
       if (kept.theme) setTheme(kept.theme as ThemeId);
       clearIntake();
     }

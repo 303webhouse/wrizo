@@ -33,6 +33,8 @@ const paused = [];
 export function failNextCommit(storeName) { failNextCommitFor = storeName; }
 export function pauseAllCommits(on) { pauseCommits = on; if (!on) releasePaused(); }
 export function releasePaused() { const q = paused.splice(0); q.forEach((fn) => fn()); }
+/** The window is gone: what it had queued never lands. */
+export function dropPaused() { paused.splice(0); }
 /** Releases only the OLDEST still-paused transaction (FIFO) — lets a test settle one in-flight commit while a
  *  later one (queued behind it) stays frozen, which is the only way to observe a STALE completion's own effects
  *  before a newer commit has had any chance to land. */

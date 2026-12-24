@@ -15,8 +15,8 @@ import { initDress } from './dress';
 import { DRESS_FACES } from './dressFaces';
 import { Companion } from './Companion';
 import { installDropGuard } from '../store/dropGuard';
-import { storageReady } from '../store/persistence/core';
-import { storeUnreadable } from '../storeUnreadable';
+import { onStoreSlow, storageReady } from '../store/persistence/core';
+import { storeAnswered, storeUnreadable } from '../storeUnreadable';
 
 export const DESK_MIN_WIDTH = 1100;
 
@@ -40,5 +40,5 @@ const start = (): void => {
 if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches) {
   window.location.replace('/');
 } else {
-  (window as unknown as { wrizoReady?: Promise<void> }).wrizoReady = storageReady.then(start, storeUnreadable);
+  (window as unknown as { wrizoReady?: Promise<void> }).wrizoReady = (onStoreSlow(storeUnreadable), storageReady.then(() => { storeAnswered(); start(); }, storeUnreadable));
 }

@@ -6,7 +6,7 @@ import { isSignedOutHere } from '../signedOutHere';
 import { isStaleClient } from '../staleClient';
 import { indexedDbAvailable, idbGetAll, idbCommit, idbClear } from '../idbStore';
 import { journalPut, journalDelete, journalClearId, journalReadAll, journalClearAll, journalToken } from '../writeAheadJournal';
-import { migrateLegacyStorageOnce, getMigrationState, clearMigrationState } from '../storageMigration';
+import { migrateLegacyStorageOnce, getMigrationState, markMoved } from '../storageMigration';
 
 // ---------------------------------------------------------------------------
 // Storage adapter (A2)
@@ -410,8 +410,8 @@ function flushRows(name: CollectionName): void {
   void idbCommit(STORES, name, puts.map(([, json]) => JSON.parse(json) as Row), dels, (stored, mine) => { const out = meetStored(name, before, stored, mine); written.push(JSON.stringify(out)); return out; }).then(() => {
     if (at !== epoch) return;
     channel?.postMessage({ name, rows: written, dels });
-    for (const [r] of puts) journalClearId(name, r.id, token);
-    for (const id of dels) journalClearId(name, id, token);
+    for (const [r] of puts) { journalClearId(name, r.id, token); confirmed[name].add(r.id); }
+    for (const id of dels) { journalClearId(name, id, token); confirmed[name].delete(id); }
     reportFlushOk(name);
   }).catch(() => {
     if (at !== epoch) return;
@@ -541,21 +541,36 @@ function toOldKeys(): void {
 const nothingMoved = (): boolean => getMigrationState() === 'not-started';
 let gaveUp = false;
 const answerWithin = (): number => (typeof window === 'undefined' ? undefined : (window as unknown as { __wzStoreWaitMs?: number }).__wzStoreWaitMs) ?? 8000;
+// (where rows have moved, the page goes up and the start WAITS: an answer that comes late starts the app - Fable, 8:32)
+const slowly: Array<() => void> = [];
+let slow = false;
+/** Told when the wait is over and the database, which holds her rows, has not answered. */
+export function onStoreSlow(fn: () => void): void { if (slow) fn(); else slowly.push(fn); }
 function within(run: Promise<void>): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
-      gaveUp = true;
-      if (!nothingMoved()) reject(new Error('the device database did not answer'));
-      else { toOldKeys(); resolve(); }
+      if (nothingMoved()) { gaveUp = true; toOldKeys(); resolve(); }
+      else { slow = true; slowly.splice(0).forEach((fn) => fn()); }
     }, answerWithin());
     run.then(() => { clearTimeout(timer); resolve(); }, (e) => { clearTimeout(timer); reject(e); });
   });
 }
 
+// SIGN OUT, A WINDOW CLOSED AT ONCE (Fable, 8:32): the emptying is noted in the small store first, and a start that finds the note finishes it before anything is read
+const EMPTYING = 'writer-studio-idb-emptying';
+const empty = (): Promise<unknown> => Promise.all(STORES.filter((s) => s !== 'aside').map((s) => idbClear(STORES, s)));
+const oldKeysHold = (): boolean => Object.values(KEYS).some((k) => { try { return localStorage.getItem(k) !== null; } catch { return false; } });
+
 async function load(): Promise<void> {
   try {
-    await migrateLegacyStorageOnce({ storeNames: STORES, legacyKeys: KEYS, signedIn: signedInHere(), unsent: hasUnsent(), stop: () => gaveUp });
+    if (localStorage.getItem(EMPTYING) !== null) { await empty(); localStorage.removeItem(EMPTYING); }
+    // ask before anything is written down: a database that will not answer, with nothing moved, leaves the old keys as today
+    if (nothingMoved()) await idbGetAll(STORES, 'projects');
     if (gaveUp) return;
+    const moving = await migrateLegacyStorageOnce({ storeNames: STORES, legacyKeys: KEYS, signedIn: signedInHere(), unsent: hasUnsent(), stop: () => gaveUp });
+    if (gaveUp) return;
+    // a move that did not verify is no move: this start runs on the old keys, whole, and the next one tries again
+    if (moving.state === 'not-started' && oldKeysHold()) { toOldKeys(); return; }
     await loadSides();
     if (gaveUp) return;
     for (const name of COLLECTIONS) {
@@ -564,7 +579,7 @@ async function load(): Promise<void> {
       const list = filling[name] as Row[];
       // what was written while this loaded stays (the newer copy wins)
       const mine = new Map(list.map((r) => [r.id, r]));
-      for (const r of rows) held[name].set(r.id, JSON.stringify(r));
+      for (const r of rows) { held[name].set(r.id, JSON.stringify(r)); confirmed[name].add(r.id); }
       if (mirror()) for (const r of rows) committed[name].set(r.id, held[name].get(r.id)!);
       list.length = 0;
       for (const r of rows) { const m = mine.get(r.id); list.push(m && m.updatedAt > r.updatedAt ? m : r); mine.delete(r.id); }
@@ -632,11 +647,27 @@ export const storageReady: Promise<void> = idbOn ? (watch(), within(load())) : n
 /** Sign-out: the device database is emptied with everything else (persistence/syncApply.ts clearWorkingStore) - all but what was set aside for another writer. */
 export function forgetDeviceStore(): void {
   epoch += 1;
-  for (const name of COLLECTIONS) { held[name].clear(); committed[name].clear(); showCommitted(name); }
+  for (const name of COLLECTIONS) { held[name].clear(); committed[name].clear(); confirmed[name].clear(); showCommitted(name); }
   side.syncBases.clear();
   journalClearAll();
-  clearMigrationState();
-  if (idbOn) for (const store of STORES) if (store !== 'aside') void idbClear(STORES, store).catch(() => {});
+  if (!idbOn) return;
+  // THE MOVE STAYS DONE (Fable, 8:32): the next account's rows live in the database, and "not started" would hand it the empty old keys. What an older build writes later still joins under `done`.
+  markMoved();
+  try { localStorage.setItem(EMPTYING, '1'); } catch { /* no room for the note: the emptying below still runs */ }
+  void empty().then(() => { localStorage.removeItem(EMPTYING); }).catch(() => { /* the note stays: the next start empties first */ });
+}
+
+// ---- what only the store may say (Fable, 8:32: no product file outside the store reads the old keys) -------------
+const confirmed: Record<CollectionName, Set<string>> = { projects: new Set(), storyPlans: new Set(), sessions: new Set(), drafts: new Set(), journalEntries: new Set(), drawers: new Set() };
+/** Whether this record is on the device: in the journal or in its row (the old path: in its key). */
+export function isKept(name: CollectionName, id: string): boolean {
+  if (!idbOn) return (localStorage.getItem(KEYS[name]) ?? '').includes(id);
+  return confirmed[name].has(id) || journalReadAll()[name]?.[id] !== undefined;
+}
+/** The old key's rows, on the old path only: another window may have written what this one has not heard. */
+export function oldRows(name: CollectionName): Array<{ id: string; updatedAt: string }> {
+  if (idbOn) return [];
+  try { const v: unknown = JSON.parse(localStorage.getItem(KEYS[name]) ?? '[]'); return Array.isArray(v) ? (v as Array<{ id: string; updatedAt: string }>) : []; } catch { return []; }
 }
 
 // ---- the two that moved with the collections (Fable, Dec 24): the sync base and what is set aside -------------------

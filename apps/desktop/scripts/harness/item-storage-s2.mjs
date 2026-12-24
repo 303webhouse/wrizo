@@ -17,11 +17,11 @@
 // boot; signed out: only after the second).
 // Every mutation is applied to the SOURCE TEXT before bundling and asserted to have landed before its check is
 // trusted.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { installFakeIndexedDB, resetFakeIndexedDB, failNextCommit, pauseAllCommits, releasePaused, releaseNext, COMMIT_DELAY_MS } from './fakeIndexedDB.mjs';
+import { installFakeIndexedDB, resetFakeIndexedDB, failNextCommit, pauseAllCommits, releasePaused, releaseNext, dropPaused, COMMIT_DELAY_MS } from './fakeIndexedDB.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const desktop = join(here, '..', '..');
@@ -351,9 +351,9 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   // own fuller run hit it) made that comparison a false match.
   await (async () => {
     const persSrc = src('store/persistence/core.ts');
-    const anchor = "for (const [r] of puts) journalClearId(name, r.id, token);";
+    const anchor = "journalClearId(name, r.id, token); confirmed[name].add(r.id);";
     if (!persSrc.includes(anchor)) { ok('FALSIFICATION M1: the mutation LANDED', false, 'anchor text not found'); return; }
-    const mutate = swap(anchor, 'for (const [r] of puts) journalClearId(name, r.id);');
+    const mutate = swap(anchor, 'journalClearId(name, r.id); confirmed[name].add(r.id);');
     resetFakeIndexedDB(); installFakeEnv();
     const P = await load(['persistence', 'persistence/core', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser'], { 'store/persistence/core.ts': mutate });
     await P.storageReady;
@@ -514,7 +514,9 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   silent();
   const Q = await load(['persistence', 'persistence/core']);
   const after = await Promise.race([Q.storageReady.then(() => 'ready', () => 'refused'), sleep(3000).then(() => 'still waiting')]);
-  ok('A SILENT DATABASE, THE MOVE FINISHED: the start is refused (the unreadable page, with Reload), never an empty app', after === 'refused', after);
+  // PARKED (Fable, 8:32: on a moved device the eight seconds only put up the page; a late answer starts the app). The line as it stood, verbatim:
+  //> ok('A SILENT DATABASE, THE MOVE FINISHED: the start is refused (the unreadable page, with Reload), never an empty app', after === 'refused', after);
+  ok('A SILENT DATABASE, THE MOVE FINISHED [successor, 8:32]: the start waits under the unreadable page, never an empty app', after === 'still waiting', after);
 }
 
 // ===========================================================================================================
@@ -533,7 +535,9 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   globalThis.window.__wzStoreWaitMs = 60;
   globalThis.indexedDB = { open: () => ({}) };
   const silent = await boot();
-  ok('PENDING, A SILENT DATABASE: the unreadable page, never the old words', state === 'migrated-pending-clear' && silent.settled === 'refused', JSON.stringify([state, silent.settled, silent.P.getJournalEntry('p')?.text]));
+  // PARKED (Fable, 8:32: on a moved device the eight seconds only put up the page; a late answer starts the app). The line as it stood, verbatim:
+  //> ok('PENDING, A SILENT DATABASE: the unreadable page, never the old words', state === 'migrated-pending-clear' && silent.settled === 'refused', JSON.stringify([state, silent.settled, silent.P.getJournalEntry('p')?.text]));
+  ok('PENDING, A SILENT DATABASE [successor, 8:32]: the start waits under the unreadable page, never the old words', state === 'migrated-pending-clear' && silent.settled === 'still waiting' && !silent.P.getJournalEntry('p'), JSON.stringify([state, silent.settled, silent.P.getJournalEntry('p')?.text]));
   globalThis.indexedDB = { open: () => { throw new Error('the database will not open'); } };
   const broken = await boot();
   ok('PENDING, A DATABASE THAT THROWS: the unreadable page, never the old words', broken.settled === 'refused', JSON.stringify([broken.settled, broken.P.getJournalEntry('p')?.text]));
@@ -543,6 +547,89 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   globalThis.indexedDB = real;
   const back = await boot();
   ok('PENDING, THE DATABASE BACK: every word is there', back.settled === 'ready' && back.P.getJournalEntry('p')?.text === 'the first boot, and the whole session after it', JSON.stringify([back.settled, back.P.getJournalEntry('p')?.text]));
+}
+
+// ===========================================================================================================
+// 11 · FABLE'S FIVE (Dec 24, 8:32 am; storage-probe-dec24.mjs): the intake, a move that does not verify, a visitor with no database, sign-out, a late answer
+// ===========================================================================================================
+{
+  const FLAG = 'writer-studio-idb-migration-v1';
+  const winful = () => Object.assign(globalThis.window, { addEventListener() {}, removeEventListener() {}, dispatchEvent() {}, location: { hash: '', hostname: 'x', reload() {} } });
+  const fresh = () => { resetFakeIndexedDB(); installFakeEnv(); winful(); };
+  const flag = () => globalThis.localStorage.getItem(FLAG);
+  const boot = async (entries = []) => { const P = await load(['persistence', 'persistence/core', ...entries]); const settled = await Promise.race([P.storageReady.then(() => 'ready', () => 'refused'), sleep(3000).then(() => 'still waiting')]); return { P, settled }; };
+
+  // D - a new writer's first words (the intake) become her first Page, and the kept copy goes
+  fresh();
+  const d = (await boot(['deviceWords'])).P; await sleep(30);
+  d.writeIntake({ text: 'My first words', theme: 'flux' });
+  await d.claimDevice('new-user', 'intake'); d.settleDevice('new-user', 'intake'); await sleep(AFTER_COMMIT);
+  const page = d.getJournalEntries().find((e) => /My first words/.test(e.text));
+  ok('THE INTAKE: her first words are her Page and the kept copy is gone (the store is asked, not the old key)', !!page && d.readIntake() === null, JSON.stringify([!!page, d.readIntake()]));
+
+  // B - a move whose rows do not land, without throwing: that start runs on the old keys, and nothing of the day is lost
+  fresh();
+  globalThis.localStorage.setItem('writer-studio-journal-entries', JSON.stringify([1, 2, 3].map((n) => ({ id: 'p' + n, text: 'page ' + n, updatedAt: '2026-01-01T00:00:00.000Z', createdAt: '2026-01-01T00:00:00.000Z' }))));
+  const real = globalThis.indexedDB;
+  let drop = true;
+  globalThis.indexedDB = { open: (...args) => { const req = real.open(...args); return { set onsuccess(fn) { req.onsuccess = () => { const db = req.result; const tx0 = db.transaction.bind(db); db.transaction = (n, mode) => { const tx = tx0(n, mode); const os0 = tx.objectStore.bind(tx); tx.objectStore = (st) => { const os = os0(st); const put0 = os.put.bind(os); os.put = (v) => (drop && v.id === 'p2' ? {} : put0(v)); return os; }; return tx; }; fn({ target: req }); }; }, set onupgradeneeded(fn) { req.onupgradeneeded = fn; }, set onerror(fn) { req.onerror = fn; }, set onblocked(fn) { req.onblocked = fn; }, get result() { return req.result; }, get error() { return req.error; } }; } };
+  const b1 = await boot(); await sleep(30);
+  const seen = b1.P.getJournalEntries().map((e) => e.id).filter((id) => /^p\d$/.test(id)).sort().join();   // (earlier sections' windows may still write into this stand-in)
+  b1.P.saveJournalEntry({ ...b1.P.getJournalEntry('p1'), text: 'page 1, and an hour of work' }); b1.P.flushNow(); await sleep(AFTER_COMMIT);
+  drop = false;
+  const b2 = await boot(); await sleep(30);
+  ok('A MOVE THAT DOES NOT VERIFY: all her Pages that start, the old keys used, and the day\'s work is there at the next', seen === 'p1,p2,p3' && b2.P.getJournalEntry('p1')?.text === 'page 1, and an hour of work' && b2.P.getJournalEntries().filter((e) => /^p\d$/.test(e.id)).length === 3, JSON.stringify([seen, b2.P.getJournalEntry('p1')?.text, b2.P.getJournalEntries().map((e) => e.id)]));
+
+  // E - a new visitor whose database says no, or never answers: she can still write
+  for (const [what, open] of [['says no', () => { throw new Error('the database will not open'); }], ['never answers', () => ({})]]) {
+    fresh(); globalThis.window.__wzStoreWaitMs = 60; globalThis.indexedDB = { open };
+    const e = await boot();
+    ok(`A NEW VISITOR, the database ${what}: the app starts on the old keys, never refused`, e.settled === 'ready' && flag() === null, JSON.stringify([e.settled, flag()]));
+  }
+
+  // A - sign-out leaves the device 'done': the next account's rows are in the database, so a silent database is the page, never the empty old keys
+  fresh();
+  const a1 = (await boot()).P; await sleep(30);
+  a1.createJournalPage({ id: 'first', text: 'the first account', origin: 'loose', source: 'page' }); a1.flushNow(); await sleep(AFTER_COMMIT);
+  a1.resetLocalData('u1'); await sleep(40);
+  const afterOut = flag();
+  a1.createJournalPage({ id: 'hers', text: 'what the second account wrote', origin: 'loose', source: 'page' }); a1.flushNow(); await sleep(AFTER_COMMIT);
+  const realA = globalThis.indexedDB; globalThis.window.__wzStoreWaitMs = 60; globalThis.indexedDB = { open: () => ({}) };
+  const a2 = await boot();
+  globalThis.indexedDB = realA; globalThis.window.__wzStoreWaitMs = undefined;
+  const a3 = await boot();
+  ok('SIGN OUT leaves the move done: a silent database after it is never a fresh start, and her words are there when it answers', afterOut === 'done' && a2.settled !== 'ready' && a3.P.getJournalEntry('hers')?.text === 'what the second account wrote', JSON.stringify([afterOut, a2.settled, a3.P.getJournalEntry('hers')?.text]));
+
+  // C - a window closed right after Sign Out: the next start finishes the emptying before anything is read
+  fresh();
+  const c1 = (await boot()).P; await sleep(30);
+  c1.createJournalPage({ id: 'secret', text: 'the first account\u2019s words', origin: 'loose', source: 'page' }); c1.flushNow(); await sleep(AFTER_COMMIT);
+  pauseAllCommits(true);
+  c1.resetLocalData('u1');
+  await drainMicrotasks();
+  dropPaused();   // the window is gone: its emptying never lands
+  const held = globalThis.localStorage.getItem('writer-studio-idb-emptying');
+  pauseAllCommits(false);
+  const c2 = await boot(); await sleep(30);
+  ok('A WINDOW CLOSED RIGHT AFTER SIGN OUT: nothing of the one who left at the next start', c2.settled === 'ready' && !c2.P.getJournalEntry('secret') && globalThis.localStorage.getItem('writer-studio-idb-emptying') === null, JSON.stringify([held, c2.settled, c2.P.getJournalEntry('secret')?.text ?? 'gone']));
+
+  // F - a moved device whose database answers late: the page is put up, and when the answer comes, the app starts
+  fresh();
+  const f1 = (await boot()).P; await sleep(30);
+  f1.createJournalPage({ id: 'big', text: 'a big store', origin: 'loose', source: 'page' }); f1.flushNow(); await sleep(AFTER_COMMIT);
+  const realF = globalThis.indexedDB; globalThis.window.__wzStoreWaitMs = 60;
+  globalThis.indexedDB = { open: (...args) => { const out = {}; setTimeout(() => { const r = realF.open(...args); r.onupgradeneeded = (e) => { out.result = r.result; out.onupgradeneeded?.(e); }; r.onsuccess = (e) => { out.result = r.result; out.onsuccess?.(e); }; }, 200); return out; } };
+  let slow = 0;
+  const f2 = await load(['persistence', 'persistence/core']);
+  f2.onStoreSlow?.(() => { slow += 1; });
+  const late = await Promise.race([f2.storageReady.then(() => 'ready', () => 'refused'), sleep(3000).then(() => 'still waiting')]);
+  ok('A LATE ANSWER on a moved device: the page is put up after the wait, and the app starts when the answer comes', slow === 1 && late === 'ready' && f2.getJournalEntry('big')?.text === 'a big store', JSON.stringify([slow, late, f2.getJournalEntry('big')?.text]));
+
+  // no product file outside the store reads the six keys (the shim answers the checks only)
+  const readers = [];
+  const walk = (dir) => { for (const n of readdirSync(dir, { withFileTypes: true })) { const p = join(dir, n.name); if (n.isDirectory()) walk(p); else if (/\.tsx?$/.test(n.name)) { const rel = relative(SRC, p).split('\\').join('/'); if (rel.startsWith('store/persistence/')) continue; if (/writer-studio-(journal-entries|projects|drafts|sessions|drawers|story-plans)/.test(readFileSync(p, 'utf8'))) readers.push(rel); } } };
+  walk(SRC);
+  ok('NO PRODUCT FILE OUTSIDE THE STORE NAMES THE SIX OLD KEYS', readers.length === 0, readers.join(', '));
 }
 
 const parkedChecks = [];

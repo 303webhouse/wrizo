@@ -18,7 +18,11 @@ export function getMigrationState(): MigrationState {
 function setMigrationState(state: MigrationState): void {
   try { localStorage.setItem(FLAG_KEY, state); } catch { /* best-effort; this boot's own result still holds in memory */ }
 }
-/** Logout: the next account's first boot must look again, never inherit this one's "done". */
+/** Sign-out: the move stays done (the next account's rows are the database's); what older keys hold later joins it. */
+export function markMoved(): void {
+  setMigrationState('done');
+  try { localStorage.removeItem(MOVED_AT); } catch { /* ignore */ }
+}
 export function clearMigrationState(): void {
   try { localStorage.removeItem(FLAG_KEY); localStorage.removeItem(MOVED_AT); } catch { /* ignore */ }
 }
