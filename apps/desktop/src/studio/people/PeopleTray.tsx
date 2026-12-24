@@ -34,7 +34,8 @@ const isKind = (o: Open): o is Kind => !COLOUR_OPENS.includes(o);
 export default function PeopleTray({ t, active, onShut, from, listShown = false }: { t: (term: DeskTermId) => string; active: boolean; onShut: () => void; from?: TrayState; listShown?: boolean }) {
   const [s, setS] = useState<TrayState>(() => from ?? trayStart(Math.floor(Math.random() * 0x100000000)));
   const act = (a: TrayAction) => setS((cur) => reduce(cur, a));
-  const [worldsOpen, setWorldsOpen] = useState(listShown);      // (the list of worlds shut: `listShown` is for the checks)
+  const [worldsOpen, setWorldsOpen] = useState(listShown);
+  const [listAt, setListAt] = useState<{ left: number; bottom: number; maxH: number } | null>(null);      // where the list stands on the screen: over the bar, rising as far as it needs      // (the list of worlds shut: `listShown` is for the checks)
   const st = useMemo(() => standing(s), [s]);
   const people = st.people;
   const at = useMemo(() => sheetOf(people), [people]);
@@ -52,8 +53,9 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false 
   useEffect(() => {
     if (!worldsOpen) return;
     const away = (e: Event) => { if (!worldBox.current?.contains(e.target as Node)) setWorldsOpen(false); };
-    document.addEventListener('pointerdown', away, true);
-    return () => document.removeEventListener('pointerdown', away, true);
+    const shut = () => setWorldsOpen(false);
+    document.addEventListener('pointerdown', away, true); window.addEventListener('resize', shut);
+    return () => { document.removeEventListener('pointerdown', away, true); window.removeEventListener('resize', shut); };
   }, [worldsOpen]);
   // the choices scroll sideways, with the wheel too; the one she has stands in the middle when they open, and the one pointed at is never out of sight
   useEffect(() => {
@@ -112,11 +114,11 @@ export default function PeopleTray({ t, active, onShut, from, listShown = false 
 
     <div className="wz-dice-body wz-ppl" data-dice-view="people" hidden={!active} onKeyDown={(e) => { escape(e); }}>
       <div className="wz-ppl-worldbox" ref={worldBox}>
-        <button type="button" className="wz-ppl-worldbtn" data-ppl-worldbtn="" aria-haspopup="listbox" aria-expanded={worldsOpen} aria-label={`${t('diceSilWorlds')}: ${worldsWord}`} onMouseDown={holdFocus} onClick={() => setWorldsOpen((o) => !o)}>
+        <button type="button" className="wz-ppl-worldbtn" data-ppl-worldbtn="" aria-haspopup="listbox" aria-expanded={worldsOpen} aria-label={`${t('diceSilWorlds')}: ${worldsWord}`} onMouseDown={holdFocus} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setListAt({ left: Math.round(r.left), bottom: Math.round(window.innerHeight - r.top + 8), maxH: Math.max(120, Math.round(r.top - 20)) }); setWorldsOpen((o) => !o); }}>
           {worldsWord}<span aria-hidden="true"> {'▾'}</span>
         </button>
         {worldsOpen && (
-          <div className="wz-ppl-worldlist" role="listbox" aria-multiselectable="true" aria-label={t('diceSilWorlds')}>
+          <div className="wz-ppl-worldlist" role="listbox" aria-multiselectable="true" aria-label={t('diceSilWorlds')} style={listAt ? { left: listAt.left, bottom: listAt.bottom, maxHeight: listAt.maxH } : undefined}>
             <button type="button" role="option" className="wz-ppl-world" data-ppl-any="" aria-selected={!s.worlds} onMouseDown={holdFocus} onClick={() => act({ t: 'anyworld' })}>{t('diceSilAny')}</button>
             {[...WORLDS].map((w) => (
               <button key={w} type="button" role="option" className="wz-ppl-world" data-ppl-world={w} aria-selected={s.worlds.includes(w)} onMouseDown={holdFocus} onClick={() => act({ t: 'world', letter: w })}>{t(WORLD_WORD[w])}</button>

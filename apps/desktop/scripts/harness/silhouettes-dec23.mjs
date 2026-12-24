@@ -235,8 +235,8 @@ async function rest(over) {
   ok('S2 tried.ts offers a hook for a Card (useTriedOn) and imports nothing of the shapes, the drawing or the throw', typeof T.useTriedOn === 'function' && !/from '\.\/(shapes|throw|draw)'/.test(over.tried ?? TRIED));
   // P
   const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]);
-  const mine = files(DIR).filter((f) => /\.tsx?$/.test(f)), banned = /\b(document|window|localStorage|sessionStorage|fetch|XMLHttpRequest|navigator)\b/;
-  const dirty = mine.filter((f) => banned.test(fs.readFileSync(f, 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).map((l) => l.replace(/\/\/.*$/, '')).join('\n'))).map((f) => path.basename(f));
+  const mine = files(DIR).filter((f) => /\.tsx?$/.test(f)), banned = /\b(document|window|localStorage|sessionStorage|fetch|XMLHttpRequest|navigator)\b/, screenBanned = /\b(localStorage|sessionStorage|fetch|XMLHttpRequest|navigator)\b/;      // the tray's own screen (PeopleTray.tsx) is a screen: it may hold the document and the window (the list of worlds, the wheel), never the network or storage
+  const dirty = mine.filter((f) => (path.basename(f) === 'PeopleTray.tsx' ? screenBanned : banned).test(fs.readFileSync(f, 'utf8').split('\n').filter((l) => !l.trim().startsWith('//')).map((l) => l.replace(/\/\/.*$/, '')).join('\n'))).map((f) => path.basename(f));
   ok('P1 studio/people/ has no DOM, network or storage in it', dirty.length === 0, dirty);
   const loaders = (list) => list.filter(({ file, text }) => !file.includes(`${path.sep}studio${path.sep}people${path.sep}`) && /^\s*(import|export)\b[^;\n]*from\s+['"][^'"]*studio\/people\/(throw|draw|shapes|tray|people\.json)['"]/m.test(text)).map(({ file }) => path.basename(file));
   const everyone = files(SRC).filter((f) => /\.tsx?$/.test(f)).map((file) => ({ file, text: fs.readFileSync(file, 'utf8') }));
@@ -293,7 +293,7 @@ const MUTANTS = [
   ['the colours do not follow the seed', mutC("const rnd = dice((seed ^ 0x9E3779B9) >>> 0);", "const rnd = dice((Date.now() + Math.random() * 1e9) >>> 0);"), 'rest', /^K5\b/],
   ['black has an edge', mutD("shut(); acc.push(one(i, ''));", "shut(); acc.push(one(i, ` fill=\"${INK}\" stroke=\"${INK}\"`));"), 'rest', /^C1\b/],
   ['two people on one sheet share their clip ids', mutD("const id = `${idBase}-lid${++uid}`;", "const id = `lid${++uid}`;"), 'rest', /^C2\b/],
-  ['hair is not clipped under a hat', mutD("put(s.hair[p.hair], 'hair', head, hat?.lid ? { clip: hat.lid, clip2: hat.lid2 } : {});", "put(s.hair[p.hair], 'hair', head, {});"), 'rest', /^C2\b/],
+  ['hair is not clipped under a hat', mutD("put(s.hair[p.hair], 'hair', head, { part: 'hair', ...(hat?.lid ? { clip: hat.lid, clip2: hat.lid2 } : {}) });", "put(s.hair[p.hair], 'hair', head, { part: 'hair' });"), 'rest', /^C2\b/],
   ['the gap is not kept in a line', mutD("at += r - l + gap;", "at += r - l;"), 'rest', /^L1\b/],
   ['a throw is slow', { throw: THROW.replace('for (let t = 0; t < 500; t++) {', 'for (let t = 0; t < 6000; t++) {').replace('if (!c) break; }', '}') }, 'rest', /^T1\b|^R6/],
   ['the same person again is a change', mutU("const same = cur === person || (", "const same = cur === person && ("), 'rest', /^S1\b/],

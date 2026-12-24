@@ -70,7 +70,7 @@
 .wz-ppl-sheetwrap{ order:-1; flex:1 0 100%; position:relative; box-sizing:border-box; padding:var(--ppl-edge, 18px); background:#FCFBF8; }
 .wz-ppl-sheet{ display:flex; height:var(--ppl-h, 286px); overflow-x:auto; overflow-y:hidden; cursor:pointer; background:#FCFBF8; }
 .wz-ppl-sheet:focus-visible{ outline:1px solid #14171A; outline-offset:4px; }
-.wz-ppl-line{ display:block; flex:1 1 100%; height:100%; width:100%; animation:wz-ppl-in .45s ease-out both; }
+.wz-ppl-line{ display:block; flex:1 1 100%; height:100%; width:100%; animation:wz-ppl-in .45s ease-out backwards; }
 .wz-ppl-line.wz-ppl-wide{ flex:none; height:var(--ppl-h, 286px); animation:none; }
 @keyframes wz-ppl-in{ from{ transform:translateX(28px); opacity:0; } to{ transform:none; opacity:1; } }
 @media (prefers-reduced-motion: reduce){ .wz-ppl-line{ animation:none; } }
@@ -85,7 +85,7 @@
 .wz-ppl-worldbox{ position:relative; flex:none; }
 .wz-dice-tray .wz-ppl-worldbtn{ min-height:var(--sz-press-min); padding:2px 12px; background:var(--dice-fill); border:0; border-radius:2px; color:var(--text-hi); white-space:nowrap; }
 .wz-dice-tray .wz-ppl-worldbtn:hover, .wz-dice-tray .wz-ppl-worldbtn[aria-expanded='true']{ background:var(--dice-fill-lit); }
-.wz-ppl-worldlist{ position:absolute; left:0; bottom:calc(100% + 8px); z-index:2; display:flex; flex-direction:column; min-width:220px; max-height:calc(var(--ppl-h, 286px) - 8px); overflow-y:auto; background:var(--chrome-surface); border:1px solid var(--ink-border-strong); border-radius:2px; }
+.wz-ppl-worldlist{ position:fixed; z-index:50; display:flex; flex-direction:column; min-width:220px; overflow-y:auto; background:var(--chrome-surface); border:1px solid var(--ink-border-strong); border-radius:2px; }
 .wz-dice-tray .wz-ppl-world{ min-height:var(--sz-press-min); padding:2px 12px; text-align:left; white-space:nowrap; background:none; border:0; border-radius:0; color:var(--text-mid); }
 .wz-dice-tray .wz-ppl-world:hover{ color:var(--text-hi); background:var(--dice-fill-lit); }
 .wz-dice-tray .wz-ppl-world[aria-selected='true']{ color:var(--text-hi); box-shadow:inset 3px 0 0 var(--accent-green); }

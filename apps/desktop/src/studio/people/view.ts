@@ -1,10 +1,11 @@
 // SILHOUETTES: WHAT THE TRAY DRAWS, AS PURE FUNCTIONS (INK, Dec 23, 11:30 pm). The screen (PeopleTray.tsx) is only these and the reducer (tray.ts); the checks run them without a browser.
 // One sheet of paper: each person on her own width, one gap, one ground line, one scale (setLine); the pointed and the pressed stand on a bar; a part's small picture is the same person cut to that part.
-import { roomBox, setLine, svg } from './draw';
+import { partSvg, roomBox, setLine, svg } from './draw';
 import type { Kind, Person } from './throw';
+import type { Ink } from './types';
 import type { DeskTermId } from '../../store/lexicon/terms';
 
-export const GROUND = 690, HIGH = 720, EDGE = 4, GAP = 24;
+export const GROUND = 690, HIGH = 720, EDGE = 4, GAP = 24, HEADPAD = 10;
 const r1 = (n: number): number => Math.round(n * 10) / 10;
 export const KIND_WORD: Record<Kind, DeskTermId> = { face: 'diceSilFace', hair: 'diceSilHair', beard: 'diceSilBeard', hat: 'diceSilHat', build: 'diceSilBuild', clothes: 'diceSilClothes', item: 'diceSilItem' };
 /** the thirteen worlds, in the order of the letters, each with its word */
@@ -35,11 +36,13 @@ export function sheetInner(people: Person[], at: ReturnType<typeof sheetOf>, cho
 
 /** a part's small picture: the person cut to that part. A head, hair, beard or hat: the head and shoulders. A build, clothes or item: the whole person */
 export function cropOf(p: Person, kind: Kind): string {
-  const [l, top, r, bottom] = roomBox(p), w = r - l, h = bottom - top;
-  if (kind === 'build' || kind === 'clothes' || kind === 'item') return `${l - EDGE} ${top - EDGE} ${w + 2 * EDGE} ${h + 2 * EDGE}`;
-  const side = Math.max(w * 0.62, h * 0.26), cx = (l + r) / 2;
-  return `${cx - side / 2} ${top - EDGE} ${side} ${side * 1.05}`;
+  if (kind === 'build' || kind === 'clothes' || kind === 'item') { const [l, top, r, bottom] = roomBox(p); return `${l - EDGE} ${top - EDGE} ${r - l + 2 * EDGE} ${bottom - top + 2 * EDGE}`; }
+  // the four of the head: a square round the head's own place (her face, hair, beard and hat), not the top of her body
+  const head = (i: Ink) => i.part === 'face' || i.part === 'hair' || i.part === 'beard' || i.part === 'hat';
+  const [l, top, r, bottom] = roomBox(p, undefined, head), side = Math.max(r - l, bottom - top) + 2 * HEADPAD, cx = (l + r) / 2, cy = (top + bottom) / 2;
+  return `${r1(cx - side / 2)} ${r1(cy - side / 2)} ${r1(side)} ${r1(side)}`;
 }
+/** one small picture of a part: her whole in one flat pale grey and that part alone in its own colour (black while she is in black) */
 export function thumbSvg(p: Person, kind: Kind, idBase: string): string {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cropOf(p, kind)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${svg(p, idBase)}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cropOf(p, kind)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${partSvg(p, kind, idBase)}</svg>`;
 }
