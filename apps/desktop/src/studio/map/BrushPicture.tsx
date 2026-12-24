@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { hold, W, H, SEA, type Land } from '../land/land';
 import { lower, raise, water } from '../land/hand';
-import { holdCover, paint as sow, MARSH, NO_STREAM, WOODS } from '../land/cover';
+import { holdCover, paint as sow, MARSH, NO_STREAM, WOODS, type Cover } from '../land/cover';
 import { pictureOf } from './paint';
 import { paintMapLine, type MapLine } from '../../store/mapLines';
 import { signShapes } from '../../store/placeSigns';
@@ -35,7 +35,7 @@ function sampler(): { land: Land; held: string; cover: string } {
   land = raise(land, [[1400, 240]], 190, 120);
   land = lower(land, [[1372, 130], [1428, 350]], 62, 80);
   // no streams in these pictures: they show what her own brushes do
-  let cover = new Uint8Array(W * H).fill(NO_STREAM);
+  let cover: Cover = new Uint8Array(W * H).fill(NO_STREAM);
   cover = sow(cover, land, [AT.woods, [AT.woods[0] + 1, AT.woods[1]]], 150, WOODS);
   cover = sow(cover, land, [AT.marsh, [AT.marsh[0] + 1, AT.marsh[1]]], 150, MARSH);
   made = { land, held: hold(land), cover: holdCover(cover) };

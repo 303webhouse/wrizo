@@ -601,7 +601,8 @@ export function BoardEditor({ id }: { id: string }) {
   const areaRef = useRef<HTMLDivElement | null>(null);
   const { boardBox } = useBoardBox({ areaRef, narrows: boardMode === 'open' });
   // the brushes' column stands beside the map and covers none of it: the Board's area gives it the room, as it does a drawer (two pictures of 85 or 145, their gap and its own padding)
-  const brushColumnPx = mapTool === 'draw' && namedKind === 'map' && boardMode === 'open' ? (window.innerWidth >= 1900 ? 321 : 194) : 0;
+  // in Nomad the Board runs to the window's edge, where her right menu's handle lies: room is left for it past the column
+  const brushColumnPx = mapTool === 'draw' && namedKind === 'map' && boardMode === 'open' ? (window.innerWidth >= 1900 ? 321 : 194) + (theme === 'nomad' ? 52 : 0) : 0;
 
   useBoardSave({ systemKind, id, setBoxes, lastSavedRef, boxes, unbornRef, boxesRef, pendingGraftsRef, unborn });
   useBoardTakes({ id, off: isSystemBoard, setBoxes, boxesRef, lastSavedRef });
