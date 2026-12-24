@@ -17,6 +17,7 @@ import { askNewBoard } from '../reorg/boardKinds/newBoardAsk';
 import { NotesHere } from './notes/NotesHere';
 import { startBoardTrip } from '../reorg/split/fullTrip';
 import { SourceList, type OwnerActs } from '../reorg/backMenu/SourceList';
+import { WorldBesideRow } from '../reorg/world/WorldBesideRow';
 import { sharedTagsOf, sourceSectionsOf, type OwnedGroups } from '../reorg/backMenu/sourceKinds';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { assetTitle, connectAssetToPart } from '../reorg/assetConnect';
@@ -211,6 +212,8 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
         </button>
       )}
       {backGroups && page && madeDoc && <ExportAttach pageId={page.id} />}
+      {/* the World stands at the head of what she can open beside her Page (reorg/world/; its brief, 3a) */}
+      {backGroups && page && !!beside && <WorldBesideRow page={page} mode={mode} />}
       {backGroups && page && (
         <SourceList sections={sections} tags={sharedTagsOf(owned)} t={t} actsFor={actsFor}
           plus={(

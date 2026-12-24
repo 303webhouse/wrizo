@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useReducer, useRef, useState, memo, type CSSProperties } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import type { Box, JournalEntry, StoredFace } from '../../types';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
@@ -28,7 +28,7 @@ import { kindsOn } from '../../store/cardKinds';
 import { STUDIO_GATE } from '../../store/studioGate';
 import { DiceDoor } from '../../studio/dice/DiceDoor';
 import { worldDiceHost } from './worldDice';
-import { worldTrip } from './worldTrip';
+import { useWorldTrip, worldTrip } from './worldTrip';
 
 // THE WORLD ROOM (PRESETS-B; Fable, Dec 23; world-room-build-brief-dec23.md tip 1; the Wrizors' picture 01). One table with three things on it: People, the Map and the Timeline, each one of her Project's own
 // Boards, live, never a copy. People and the Timeline are lists of her Cards at reading size; only the Map is a Board's canvas. It lays itself out by the width it is GIVEN, never the window's (section 3a):
@@ -77,11 +77,21 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
     const page = trip?.drawerId === drawerId ? getJournalEntry(trip.pageId) : null;
     if (page && !page.deletedAt) {
       const wb = getWayBack();
+      if (trip?.beside && !trip.noSplit) tripBeside(page.id, `world:${drawerId}`);   // she came from the World beside her Page: it stands there again
       askReturn(page.id);
       navigate(wb && wb.entryId === page.id ? wb.route : routeForEntry(page));
       return;
     }
     navigate(routeForEntry(entry));
+  };
+  const left = useWorldTrip();
+  const fromPage = left?.drawerId === drawerId && !getJournalEntry(left.pageId)?.deletedAt && getJournalEntry(left.pageId) ? left : null;
+  const goBeside = () => {
+    if (!fromPage) return;
+    flushNow();
+    tripBeside(fromPage.pageId, `world:${drawerId}`);
+    askReturn(fromPage.pageId);
+    navigate(routeForEntry(getJournalEntry(fromPage.pageId) as JournalEntry));
   };
   const back = useRef(goBack);
   back.current = goBack;
@@ -100,7 +110,11 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
     <div className="desk-frame-host wz-world-host">
       <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row="true">
         <TopRail kind="view" entry={entry} boardName={<span className="crumb-here">{t('worldRoom')}</span>}
-          views={<button type="button" className="reorg-top-back wz-world-pages" data-world-pages="" onClick={goBack}>{t('worldToPages')}</button>} />
+          views={<>
+            <button type="button" className="reorg-top-back wz-world-pages" data-world-pages="" onClick={goBack}>{t('worldToPages')}</button>
+            {/* the whole World beside the Page she came from (the brief, 3a) */}
+            {fromPage && !fromPage.noSplit && <button type="button" className="wz-world-add" data-world-split="all" aria-label={t('reorgSplitOpen')} title={t('reorgSplitOpen')} onClick={goBeside}><SplitMark /></button>}
+          </>} />
       </div>
       <div style={{ height: 16 }} />
       {framed ? (
@@ -116,10 +130,22 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
 interface Opened { slot: Side; board: string | null; card: string; draft?: Box; focusWhen?: true }
 interface Seat { top: number; right: number; width: number; height: number }
 
-function Table({ drawerId }: { drawerId: string }) {
+const SplitMark = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14" /></svg>;
+
+/** The whole World beside her Page (the brief, 3a; reorg/split/SplitHost.tsx): the same table, laid out by the width of the split's side. Her Page saves as she types; this draws again only when a Board of her
+ *  Project has changed, never for her words. */
+export const WorldBeside = memo(function WorldBeside({ drawerId }: { drawerId: string }) {
+  return <Table drawerId={drawerId} inSplit />;
+});
+
+function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: boolean }) {
   const { t } = useDeskLexicon();
   const [, bump] = useReducer((n: number) => n + 1, 0);
-  useEffect(() => subscribe(bump), []);
+  // drawn again when a Board of this Project changes, not at every save (a save of the Page she is writing changes none)
+  const boardsNow = () => { const l = listOf(drawerId); return [...l.docs.flatMap((d) => d.boards), ...l.boards.map((b) => b.board)].map((e) => `${e.id}:${e.updatedAt}:${e.boxes?.length ?? 0}:${e.strokes?.length ?? 0}`).join('|'); };
+  const boardsSeen = useRef<string | null>(null);
+  if (boardsSeen.current === null) boardsSeen.current = boardsNow();
+  useEffect(() => subscribe(() => { const next = boardsNow(); if (next !== boardsSeen.current) { boardsSeen.current = next; bump(); } }), [drawerId]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [table, setTable] = useState<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -154,7 +180,7 @@ function Table({ drawerId }: { drawerId: string }) {
   const peopleBoard = standing('people'), mapBoard = standing('map'), timelineBoard = standing('timeline');
   // the Page she came from: the split mark puts a panel's Board beside it, and her there
   const trip = worldTrip();
-  const came = trip?.drawerId === drawerId ? getJournalEntry(trip.pageId) : null;
+  const came = !inSplit && trip?.drawerId === drawerId && !trip.noSplit ? getJournalEntry(trip.pageId) : null;
   const beside = (boardId: string) => {
     if (!came || came.deletedAt) return;
     flushRef.current();
@@ -164,12 +190,16 @@ function Table({ drawerId }: { drawerId: string }) {
     navigate(routeForEntry(came));
   };
   const words = { event: t('eventKind'), when: t('eventFieldWhen') };
-  const people: PersonRow[] = peopleBoard ? peopleRows(peopleBoard, boards) : [];
-  const events: EventRow[] = timelineBoard ? timelineRows(timelineBoard, boards, words) : [];
+  // nothing is listed before the room has been measured: that first drawing shows no panel
+  const people: PersonRow[] = peopleBoard && width ? peopleRows(peopleBoard, boards) : [];
+  const events: EventRow[] = timelineBoard && width ? timelineRows(timelineBoard, boards, words) : [];
   const counts: Record<Side, number> = { people: people.length, map: 0, timeline: events.length };
 
   // where an opened Card stands: it takes a panel's place whole (picture 06a) - the Timeline's where both lists show, else the list that shows - and never the Map's
-  const seatSlot: Side = tier === 'wide' ? 'timeline' : tier === 'mid' ? side : one;
+  // narrow: one panel at a time, the Map first; a list's opened Card keeps its list in view while the grip narrows the room
+  const shown: Side = open && open.slot !== 'map' && tier === 'narrow' ? open.slot : one;
+  const seatSlot: Side = tier === 'wide' ? 'timeline' : tier === 'mid' ? side : shown;
+  const pickNarrow = (s: Side) => { setOne(s); if (s !== 'map') setSide(s); };
   const seatAt = (): void => {
     const at = table?.querySelector<HTMLElement>(`[data-world-panel="${seatSlot}"] [data-world-body]`);
     if (!at) return;
@@ -287,7 +317,7 @@ function Table({ drawerId }: { drawerId: string }) {
     const here = standing(panel);
     const choices = [room[panel].board, ...room[panel].others].map(byId).filter((b): b is WorldBoard => !!b);
     const split = came && here && <button type="button" className="wz-world-add" data-world-split={panel} aria-label={t('reorgSplitOpen')} title={t('reorgSplitOpen')} onClick={() => beside(here.id)}>
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14" /></svg>
+      <SplitMark />
     </button>;
     if (open && openBox && panel === seatSlot && panel !== 'map') {
       return (
@@ -396,13 +426,16 @@ function Table({ drawerId }: { drawerId: string }) {
   return (
     <div ref={setTable} className="wz-world" data-world="" data-tier={width ? tier : undefined} style={{ '--wt': given } as CSSProperties}>
       <div className="wz-world-rule" data-world-rule="" aria-hidden="true" />
-      {width > 0 && (tier === 'wide'
-        ? [<div key="p" className="wz-world-cell">{panel('people', ['people'], () => {})}</div>, panel('map', ['map'], () => {}), <div key="t" className="wz-world-cell">{panel('timeline', ['timeline'], () => {})}</div>]
-        : tier === 'mid'
-          ? [<div key="s" className="wz-world-cell">{panel(side, ['people', 'timeline'], (s) => setSide(s as 'people' | 'timeline'))}</div>, panel('map', ['map'], () => {})]
-          : [<div key="o" className="wz-world-cell">{panel(one, ['people', 'map', 'timeline'], setOne)}</div>])}
+      {/* three places that keep their keys through every width, so the grip never makes the Map again: a place not shown is not drawn over */}
+      {width > 0 && [
+        tier === 'wide' ? <div key="p" className="wz-world-cell">{panel('people', ['people'], () => {})}</div>
+          : tier === 'mid' ? <div key="p" className="wz-world-cell">{panel(side, ['people', 'timeline'], (s) => setSide(s as 'people' | 'timeline'))}</div>
+            : <div key="p" className="wz-world-cell" hidden={shown === 'map'}>{panel(shown === 'map' ? side : shown, ['people', 'map', 'timeline'], pickNarrow)}</div>,
+        <div key="map" className="wz-world-mapcell" hidden={tier === 'narrow' && shown !== 'map'}>{panel('map', tier === 'narrow' ? ['people', 'map', 'timeline'] : ['map'], pickNarrow)}</div>,
+        tier === 'wide' ? <div key="t" className="wz-world-cell">{panel('timeline', ['timeline'], () => {})}</div> : null,
+      ]}
       {open && openBox && seat && (
-        <BoardCardPopup key={`${open.card}:${stamp}`} beside={seat}
+        <BoardCardPopup key={`${open.card}:${stamp}`} scoped={inSplit} beside={seat}
           initialText={openBox.text ?? ''}
           talk={openBox.talk}
           tagCard={!open.draft && open.board && !openBox.sourceEntryId ? { boardId: open.board, boxId: openBox.id } : undefined}
