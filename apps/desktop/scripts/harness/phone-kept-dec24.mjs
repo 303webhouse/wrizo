@@ -1,6 +1,6 @@
 // A PERSON KEPT FROM SILHOUETTES, ON THE PHONE (MOBILE-B; Fable, Dec 24, 11:59 am: the second of four). The drawing's code is 653 KB as it travels (weighed Dec 24), over the 120 KB line, so the phone shows her
 // initial and says where she is drawn. 390 x 844, the built phone at /m/ against a stand-in account. The phone only reads; nothing is written.
-//   K1  the Portrait row stands, with her initial and the line
+//   K1  the kept person is drawn on their own page (Fable, Dec 24, 1:59 pm; it was an initial and a line)
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-kept-<screen>.jpg.
 // Run:  node apps/desktop/scripts/harness/phone-kept-dec24.mjs   (after build:web; on a runner, or a box turn on this machine)
 import http from 'node:http';
@@ -92,7 +92,11 @@ try {
     await sleep(1500);
     await frame('card');
     const person = await js("(() => { const f = document.querySelector('.mc-facts'); const at = f && Array.from(f.querySelectorAll('div')).find((d) => d.querySelector('dt')?.textContent === 'Portrait'); return { words: document.querySelector('.mc-body')?.innerText || '', initial: at?.querySelector('[data-mc-kept]')?.textContent ?? null, line: at?.querySelector('dd')?.textContent ?? null }; })()");
-    ok('K1 the Portrait row stands, with her initial and the line that says where the drawing shows', person.initial === 'M' && (person.line || '').includes('Kept from Silhouettes. The drawing shows on a computer.') && person.words.includes('Ledger 391'), { person });
+    //> ok('K1 the Portrait row stands, with her initial and the line that says where the drawing shows', person.initial === 'M' && (person.line || '').includes('Kept from Silhouettes. The drawing shows on a computer.') && person.words.includes('Ledger 391'), { person });
+    // SUCCESSOR (MOBILE-B; Fable, Dec 24, 1:59 pm: a person's Card opens as their own page, with the figure drawn)
+    await until("document.querySelector('.mc-person svg.wz-kept')", 40000);
+    const drawn = await js("(() => { const g = document.querySelector('.mc-person svg.wz-kept'); return g ? Math.round(g.getBoundingClientRect().width) : 0; })()");
+    ok('K1 the kept person is drawn on their own page, with their facts', drawn > 100 && person.words.includes('Ledger 391') && !person.words.includes('shows on a computer'), { drawn, words: person.words.slice(0, 300) });
   });
 } finally { server.close(); }
 

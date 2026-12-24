@@ -600,7 +600,7 @@ function Card({ t, words, board, box }: { t: T; words: Words; board: string; box
       <>
         <Head t={t} title={person} sub={boardName(b, words.untitled)} />
         <div className="mc-body mc-boardroom">
-          <div className="mc-card mc-person-card" style={cardEdge(board, box)}><PhonePerson key={box} t={t} boardId={board} boxes={liveBoxes(b.boxes)} card={c} untitled={words.untitled} photo={(file) => (file ? <CardPhoto t={t} file={file} /> : null)} open={go} /></div>
+          <div className="mc-card mc-card-open mc-person-card" style={cardEdge(board, box)}><PhonePerson key={box} t={t} boardId={board} boxes={liveBoxes(b.boxes)} card={c} untitled={words.untitled} photo={(file) => (file ? <CardPhoto t={t} file={file} /> : null)} open={go} /></div>
         </div>
       </>
     );
