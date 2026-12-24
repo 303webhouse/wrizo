@@ -84,6 +84,7 @@ import { hasMadeDoc } from '../reorg/docSettings';
 import { KIND_PRESETS } from '../reorg/boardKinds/kindPresets';
 import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
+import { lookInForce } from '../studio/map/looks/names';
 import { cardSizeVars } from '../store/boardCardSize';
 import { getNotebookPages } from '../store/persistence';
 import { greyToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
@@ -1545,7 +1546,7 @@ export function BoardEditor({ id }: { id: string }) {
               tabIndex={0} role="button" aria-label={sign.size ? `${sign.name}, ${sign.size}` : sign.name}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openCard(box); } }}
               style={{ position: 'absolute', ...signBox(sign, box, pageWidthPx, boardZoomNow), zIndex: box.z }}>
-              <Suspense fallback={null}><PlaceSign place={place} zoom={boardZoomNow} /></Suspense>
+              <Suspense fallback={null}><PlaceSign place={place} zoom={boardZoomNow} look={lookInForce(mapLand.tried ?? mapLand.look, theme)} view={mapLand.view} /></Suspense>
               <span className="board-tcircle" data-solid={circleSolid ? 'true' : 'false'} aria-hidden="true" />
             </div>
           );

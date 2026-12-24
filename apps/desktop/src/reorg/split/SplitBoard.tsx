@@ -22,6 +22,7 @@ import { dropLook, lookKept, type SplitLook } from './fullTrip';
 import { drawnShape, drawnTurn, keptOnBoard, lowestEdge, roomOf, SHAPE_ASPECT } from '../../store/cardShape';
 import { cardSizeVars } from '../../store/boardCardSize';
 import { useTheme } from '../../store/theme';
+import { lookInForce } from '../../studio/map/looks/names';
 import { ViewIcon } from '../../components/ShowAs';
 import { useIconTip } from '../../components/iconTip';
 import { CardLines, cardLook } from '../../nomad/cardShapes';
@@ -550,7 +551,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
                     data-quiet={quiet?.has(box.id) ? '' : undefined} data-selected={selected === box.id ? 'true' : undefined} tabIndex={0} role="button" aria-label={sign.size ? `${sign.name}, ${sign.size}` : sign.name}
                     onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openSign(box.id); } }}
                     style={{ position: 'absolute', ...signBox(sign, box, W, cam.s), zIndex: box.z }}>
-                    <Suspense fallback={null}><PlaceSign place={place} zoom={cam.s} /></Suspense>
+                    <Suspense fallback={null}><PlaceSign place={place} zoom={cam.s} look={lookInForce(tryLook ?? land?.look, theme)} view={land?.view} /></Suspense>
                   </div>
                 );
                 const look = cardLook(box), grows = box.kind === 'text' && !look.shape; return (
