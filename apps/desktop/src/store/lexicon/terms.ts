@@ -403,6 +403,10 @@ export type DeskTermId =
   | 'styleGuideMla' | 'styleGuideApa' | 'styleGuideChicago' | 'styleGuideAp'
   | 'reorgTextLines' | 'reorgEyeHidden' | 'reorgEyeShown'
   // HER MARKS (Marks tip 1, Dec 23): the list at the head of Feedback, its colours and its eye
+  | 'figuresHead' | 'figuresNone'
+  | 'figuresPicture' | 'figuresAnother' | 'figuresCaption' | 'figuresAlt' | 'figuresAltFor' | 'figuresAltHint' | 'figuresNote' | 'figuresNoteHint' | 'figuresWidth' | 'figuresFull' | 'figuresTwoThirds' | 'figuresHalf' | 'figuresBack' | 'figuresUp' | 'figuresDown' | 'figuresRemove' | 'figuresOpen'
+  | 'figuresTable' | 'figuresRow' | 'figuresColumn' | 'figuresHeadRow' | 'figuresRowAbove' | 'figuresRowBelow' | 'figuresColLeft' | 'figuresColRight' | 'figuresDeleteRow' | 'figuresDeleteCol' | 'figuresTableHint' | 'figuresNoteTableHint'
+  | 'figuresMoved' | 'figuresMovedSay' | 'figuresMovedSayOne' | 'figuresChangeAll' | 'figuresLeave'
   | 'marksHead' | 'marksBlue' | 'marksRose' | 'marksStone' | 'marksComment' | 'marksChip' | 'marksShow' | 'marksHide' | 'marksBin' | 'marksNone' | 'marksAtCap' | 'marksGoneNote' | 'marksOthers' | 'marksClose' | 'marksBoxLabel' | 'marksMoreLabel'
   | 'reorgTypeLabel' | 'reorgTypeBlank' | 'reorgTypeStory' | 'reorgTypePoem' | 'reorgTypePaper' | 'reorgTypeWork' | 'reorgTypeArticle' | 'reorgMiddleTabLabel' | 'reorgMiddleNames' | 'reorgMiddleFigures'
   | 'styleNumbersOff' | 'styleNumbersFoot' | 'styleNumbersHead' | 'reorgStyleSetBy' | 'reorgStyleSetByChanged' | 'reorgStyleChange' | 'reorgStyleBackTo' | 'reorgStyleSays'
@@ -1199,16 +1203,18 @@ export type DeskTermId =
   | 'visualHeading' | 'visualThumbName' | 'visualComicName' | 'visualStoryName' | 'visualMapName' | 'visualThumbMakes' | 'visualComicMakes' | 'visualStoryMakes' | 'visualMapMakes' | 'visualAskPages' | 'visualCount4' | 'visualCount8' | 'visualCount12' | 'visualCount16' | 'visualCount24' | 'visualThumbPrompt' | 'visualStoryPrompt' | 'visualMapPrompt' | 'visualThumbLine' | 'visualThumbDoes' | 'visualThumbEg' | 'visualComicLine' | 'visualComicDoes' | 'visualComicMust' | 'visualComicEg' | 'visualStoryLine' | 'visualStoryDoes' | 'visualStoryEg' | 'visualMapLine' | 'visualMapDoes' | 'visualMapEg'
   // PEOPLE AND HOUSES (decks/people.ts, store/peopleKinds.ts): the row in a Board's Presets, its two kinds and their fields
   // A SOURCE'S BOXES (store/sourceKind.ts)
-  | 'citeMissing' | 'citeNoDetails' | 'citeCited' | 'citeNotCited' | 'citeDo' | 'citeCheck' | 'citeDraftOnly' | 'citeOpenCard' | 'citeImport' | 'citeBoxPage' | 'citeBoxName' | 'citeBoxBrackets' | 'citeBoxSentence' | 'citeNotes' | 'citeNone' | 'citeNotInNote' | 'citeAdd'
+  | 'citeMissing' | 'citeNoDetails' | 'citeCited' | 'citeNotCited' | 'citeDo' | 'citeCheck' | 'citeDraftOnly' | 'citeOpenCard' | 'citeImport' | 'citeBoxPage' | 'citeBoxName' | 'citeBoxBrackets' | 'citeBoxSentence' | 'citeNotes' | 'citeNone' | 'citeNotInNote' | 'citeAdd' | 'refsBuildsItself' | 'refsEditYourself' | 'refsUndo' | 'refsBuildAsk' | 'deleteDialogConfirmReplace'
   | 'sourceKind' | 'sourceFieldType' | 'sourceFieldAuthors' | 'sourceFieldEditors' | 'sourceFieldYear' | 'sourceFieldDate' | 'sourceFieldTitle' | 'sourceFieldContainer' | 'sourceFieldDatabase' | 'sourceFieldPublisher' | 'sourceFieldVolume' | 'sourceFieldPages' | 'sourceFieldLink'
   | 'peopleFieldAlsoCalled' | 'placeKind' | 'placeFieldSize' | 'placeFieldCondition' | 'placeFieldTerrain' | 'placeFieldWeather' | 'placesPresetName' | 'placesPresetLine' | 'placesPresetMakes' | 'placesPresetDone' | 'placesPresetHeld'
   | 'peoplePresetName' | 'peoplePresetLine' | 'peoplePresetMakes' | 'peoplePresetDone' | 'peoplePresetHeld' | 'peopleKindPerson' | 'peopleKindHouse' | 'peopleFieldParent' | 'peopleFieldOtherParent' | 'peopleFieldPartner' | 'peopleFieldBorn' | 'peopleFieldPortrait' | 'peopleFieldBio' | 'peopleFieldCrest' | 'peopleFieldHistory' | 'peopleFieldSeat'
   // PRESETS-B: a Board's Presets panel (components/BoardPresets.tsx)
   | 'boardPresetsSearch' | 'boardPresetsBack' | 'boardPresetsFoot' | 'boardPresetsFootOne' | 'boardPresetsMakes' | 'boardPresetsMakesRange' | 'boardPresetsMakesPages' | 'boardPresetsCount' | 'boardPresetsVisualHint' | 'boardPresetsGuideHint'
   // Randomize Terrain on a Map Board (TUTOR-B; studio/map/TerrainTray.tsx): the door and the tray. No word names a Board, a Page or a Card.
-  | 'terrainDoor' | 'terrainMore' | 'terrainKeep' | 'terrainBack' | 'terrainTag' | 'terrainClose' | 'terrainCoast' | 'terrainIsland' | 'terrainIslands' | 'terrainInlandSea' | 'terrainHeadland'
+  | 'terrainDoor' | 'terrainMore' | 'terrainKeep' | 'terrainBack' | 'terrainTag' | 'terrainClose' | 'terrainCoast' | 'terrainIsland' | 'terrainIslands' | 'terrainInlandSea' | 'terrainHeadland' | 'terrainTab'
   // the Map's ruler (TUTOR-B; studio/map/MapRuler.tsx): its button and the one question a map with no scale asks. No word names a Board, a Page or a Card.
   | 'mapRuler' | 'mapNoScale' | 'mapScaleAsk' | 'mapScaleSet'
+  // the Map's 2D, 3D and Look (MAPS; studio/map/looks/MapLooks.tsx). No word names a Board, a Page or a Card.
+  | 'mapView2d' | 'mapView3d' | 'mapLook' | 'mapLookTheme' | 'mapLookInk' | 'mapLookLocked'
   // STUDIO's dice (TUTOR-B; studio/dice/): the mark at a Board's foot and its tray. None names a Board, a Page or a Card, so one set of words stands in every theme.
   | 'diceDice' | 'diceRoll' | 'diceRoom' | 'diceNames' | 'dicePlace' | 'dicePerson' | 'diceAgain' | 'diceSounds' | 'diceRolled' | 'diceLock' | 'diceUnlock' | 'diceClose' | 'diceUndo' | 'diceNameAdded' | 'diceFilled' | 'diceFill' | 'diceAdd' | 'diceTwo' | 'diceVowel' | 'diceFew' | 'diceSize' | 'diceCondition' | 'diceTerrain' | 'diceWeather' | 'diceRole' | 'diceManner' | 'diceWant' | 'diceTime' | 'diceLight' | 'diceWays'
   // the screenplay's Elements list (TUTOR-B; reorg/ScriptElements.tsx): the eight kinds of line, in the order of their keys. No word names a Board, a Page or a Card.
@@ -1226,13 +1232,31 @@ export type DeskTermId =
   | 'exportWeb' | 'exportWebFor' | 'exportMd' | 'exportMdFor' | 'exportTxt' | 'exportTxtFor' | 'exportWhat' | 'exportSectionsOf'
   | 'exportPlan' | 'exportSources' | 'exportAttached' | 'exportChoose' | 'exportNothingFlag' | 'exportFlags' | 'exportStop' | 'exportTickAll'
   | 'exportName' | 'exportGoDocx' | 'exportGoPdf' | 'exportGoHtml' | 'exportGoMd' | 'exportGoTxt' | 'exportPageOf' | 'exportPrev'
-  | 'exportNext' | 'exportPagesWords' | 'exportWords'
+  | 'exportNext' | 'exportPagesWords' | 'exportWords' | 'exportPageWords'
+  | 'exportHead' | 'exportSteps'
+  // the Export window, tip 1 (EXPORT, Dec 23; reorg/ExportWindow.tsx and its parts)
+  | 'exportNoSources' | 'exportNow' | 'exportOpenTip' | 'exportBack' | 'exportCopyText' | 'exportCopyFormatted' | 'exportCopied' | 'exportCopyFailed'
+  | 'exportOwn' | 'exportKeepsOwn' | 'exportMoveSection' | 'exportRename' | 'exportNothingPreview' | 'exportNoteFace'
+  | 'exportAboutOpen' | 'exportAbout' | 'exportAboutFace' | 'exportAboutOwnFace' | 'exportAboutMissing' | 'exportNoteWeb'
+  | 'exportNoteMd' | 'exportNoteTxt' | 'exportBxHead' | 'exportBxNothingStops' | 'exportBxPlanOne' | 'exportBxPlanMany'
+  | 'exportBxEmptyOne' | 'exportBxEmptyMany' | 'exportBxSourceOne' | 'exportBxSourceMany' | 'exportMakes' | 'exportCarries'
+  | 'exportLeaves' | 'exportLooks' | 'exportMakesDocx' | 'exportMakesPdf' | 'exportMakesHtml' | 'exportMakesMd'
+  | 'exportMakesTxt' | 'exportCarriesDocx' | 'exportCarriesPdf' | 'exportCarriesHtml' | 'exportCarriesMd' | 'exportCarriesTxt'
+  | 'exportLeavesDocx' | 'exportLeavesPdf' | 'exportLeavesHtml' | 'exportLeavesMd' | 'exportLeavesTxt' | 'exportLooksDocx'
+  | 'exportLooksPdf' | 'exportLooksHtml' | 'exportLooksMd' | 'exportLooksTxt'
+  | 'exportKeysN' | 'exportScreenplay' | 'exportScreenplayPage' | 'exportScreenplayPages' | 'exportPdfPage'
+  | 'exportPdfPageFor' | 'exportPdfScript' | 'exportPdfScriptFor' | 'exportFountain' | 'exportFountainFor' | 'exportFdx'
+  | 'exportFdxFor' | 'exportGoFountain' | 'exportGoFdx' | 'exportTitleSheet' | 'exportLeftEmpty' | 'exportLeftProse'
+  | 'exportLeftTitle' | 'exportScriptLayout' | 'exportScriptLayoutNote' | 'exportMakesPdfPage' | 'exportMakesPdfScript' | 'exportMakesFountain'
+  | 'exportMakesFdx' | 'exportCarriesPdfPage' | 'exportCarriesPdfScript' | 'exportCarriesFountain' | 'exportCarriesFdx' | 'exportLeavesPdfPage'
+  | 'exportLeavesPdfScript' | 'exportLeavesFountain' | 'exportLeavesFdx' | 'exportLooksScriptPdf' | 'exportLooksFountain' | 'exportLooksFdx'
+  | 'figOutPicture' | 'figOutMissing'
   | 'scriptRename' | 'scriptRenameBack' | 'scriptRenameOld' | 'scriptRenameNew' | 'scriptRenamePlaces' | 'scriptRenamePlaceOne' | 'scriptRenameScene' | 'scriptRenameStands' | 'scriptRenameGo' | 'scriptRenameCancel' | 'scriptRenameNothing'
   | 'scriptRenameDone' | 'scriptRenameDonePlaces' | 'scriptRenameDonePlaceOne' | 'scriptRenameLeft' | 'scriptRenameLeftOne' | 'scriptRenameUndo' | 'scriptRenameCardAsk' | 'scriptRenameCardAdd' | 'scriptRenameCardDone' | 'scriptRenameUndone' | 'scriptRenameUndoLeft'
   // the Event Card (store/eventKind.ts)
   | 'eventKind' | 'eventFieldWhen'
   // the World room (reorg/world/)
-  | 'worldRoom' | 'worldToPages' | 'worldToWorld' | 'worldWhoLives' | 'worldWhatHappened' | 'worldNoWhen' | 'worldAddPerson' | 'worldAddEvent' | 'worldOtherBoard' | 'worldBackNext'
+  | 'worldRoom' | 'worldToPages' | 'worldToWorld' | 'worldWhoLives' | 'worldWhatHappened' | 'worldNoWhen' | 'worldAddPerson' | 'worldAddEvent' | 'worldOtherBoard' | 'worldBackNext' | 'worldBuiltIn'
   // and Story Bible beside them (reorg/StoryBible.tsx)
   | 'storyBibleScene' | 'storyBibleScenes' | 'storyBibleMore' | 'storyBibleMoreLoose' | 'storyBibleAddPerson' | 'storyBibleAddPlace' | 'storyBibleName' | 'storyBibleAdded' | 'storyBibleAddedNew' | 'storyBibleNoPeople' | 'storyBibleNoPlaces'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';

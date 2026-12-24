@@ -19,6 +19,11 @@ export function notePasteBlocked(): void {
   listeners.forEach(l => l(WHISPER));
 }
 
+/** A line of its own, as often as it is wanted (a picture that could not be added): the same one calm line, with none of the once-a-session gate. */
+export function whisperLine(line: string): void {
+  listeners.forEach(l => l(line));
+}
+
 export function subscribeWhisper(l: Listener): () => void {
   listeners.add(l);
   return () => { listeners.delete(l); };

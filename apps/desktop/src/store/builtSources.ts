@@ -30,7 +30,12 @@ export function sourceList(pageId: string, cited: readonly string[]): string {
 /** The entry as it goes out: a Section that builds itself carries its list, under the bibliography's own lens; any other entry is itself. `cited`: what the Sections going out cite (absent: every other one). */
 export function withBuilt(e: JournalEntry, cited?: readonly string[]): JournalEntry {
   if (!buildsItself(e)) return e;
+  return { ...e, text: sourceList(e.id, cited ?? citedInDoc(e)), pageSettings: { ...(e.pageSettings ?? {}), template: 'bibliography' } as JournalEntry['pageSettings'] };
+}
+
+/** What the Doc's other Sections cite; a page outside a Doc has none. */
+export function citedInDoc(e: JournalEntry): string[] {
   const set = e.projectId ? getProject(e.projectId) : null;
-  const ids = cited ?? (set && !isAutoSet(set) ? getJournalEntries().filter((x) => x.projectId === set.id && x.pageType !== 'board' && x.id !== e.id).flatMap((x) => citedBy(x.text ?? '')) : []);
-  return { ...e, text: sourceList(e.id, ids), pageSettings: { ...(e.pageSettings ?? {}), template: 'bibliography' } as JournalEntry['pageSettings'] };
+  if (!set || isAutoSet(set)) return [];
+  return getJournalEntries().filter((x) => x.projectId === set.id && x.pageType !== 'board' && x.id !== e.id).flatMap((x) => citedBy(x.text ?? ''));
 }

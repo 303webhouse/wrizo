@@ -296,6 +296,9 @@ export const FLUX_OVERRIDES = {
     partToPages: 'Your Docs',
     // one tag's Cards as a view (TUTOR-B, T4): Flux's words for a Board and a Page (flux-v2 LX2b)
     reorgViewCount: '{n} Cards from {m} circuits',
+    // the Export window's head in Flux's dress (EXPORT, Dec 23; the Wrizors' export-01)
+    exportHead: 'Export // Output',
+    exportSteps: 'Way Out · Settings · File',
     reorgViewCountOneBoard: '{n} Cards from 1 circuit',
     reorgViewCountOne: '1 Card from 1 circuit',
     reorgViewGroupBy: 'Group by circuit',

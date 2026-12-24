@@ -29,6 +29,9 @@
 /* BOARD CLICK-TO-CREATE - the empty board's starters fade out on the first click anywhere on the board. Opacity first, then they stop taking the pointer (visibility flips AFTER the
    fade), so a door that was itself the thing pressed still completes its click. */
 .wz-beginnings.wz-beginnings--faded{ opacity:0; visibility:hidden; transition:opacity .35s ease, visibility 0s linear .35s; }
+/* TUTOR-B (Dec 23): a Map opens with the pen in her hand, and its ink sheet (z 99999) lay over the offers, so a press on one drew a line. The doors stand over the ink; the row between them does not */
+.board-canvas-wrap:has(.wz-board-ink-sheet[data-ink='true']) .wz-beginnings[data-beginnings='board']{ z-index:100000; pointer-events:none; }
+.board-canvas-wrap:has(.wz-board-ink-sheet[data-ink='true']) .wz-beginnings[data-beginnings='board'] .wz-beginning{ pointer-events:auto; }
 /* BOARD CLICK-TO-CREATE - the ghost that follows the pointer while a card is being sized (functional default; the look follows the mockup). Never takes the pointer. */
 .board-create-ghost{ position:absolute; box-sizing:border-box; border:1px solid var(--accent-door); background:none; opacity:.7; pointer-events:none; z-index:50; border-radius:0; }
 /* the empty board's starters: a thin square outline at about 40%, lifted to full by hover and focus, fading on the first press (--faded); the board row only; the outline takes currentColor [beginnings §4]

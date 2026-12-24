@@ -7,7 +7,7 @@ import { getBinderPages, getJournalEntry, getProject, isAutoSet, subscribe } fro
 import { docSettingsOf, menuTypeOf } from './docSettings';
 import { menusFor } from './pageTypes';
 
-export type Middle = 'names' | 'ink';
+export type Middle = 'names' | 'ink' | 'figures';
 
 /** middleOf, read again when the store changes while `live` (the menu open): never on a key of its own. */
 export function useMiddleTab(entryId: string | undefined, live = true): Middle {
@@ -35,5 +35,6 @@ export function middleOf(entryId: string): Middle {
   const type = entry ? menuTypeOf(entryId) : null;
   if (!entry || !type || type === 'script') return 'ink';
   const stored = (docSettingsOf(entryId) as { middleTab?: unknown }).middleTab ?? (entry.pageSettings as unknown as { middleTab?: unknown } | undefined)?.middleTab;
-  return menusFor({ pageType: entry.pageType, menuType: type, middleTab: typeof stored === 'string' ? stored : null, hasInk: pageHasInk(entryId) }).middle === 'names' ? 'names' : 'ink';
+  const middle = menusFor({ pageType: entry.pageType, menuType: type, middleTab: typeof stored === 'string' ? stored : null, hasInk: pageHasInk(entryId) }).middle;
+  return middle === 'names' || middle === 'figures' ? middle : 'ink';
 }

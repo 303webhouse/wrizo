@@ -21,6 +21,10 @@ const SHARE = 0.21;     // of the dry ground, at the Woods slider's middle
 
 export const emptyCover = (): Cover => new Uint8Array(N);
 
+// only sums every device does alike (new-land-unit N0a): a length by its square root, and e to the minus t by squaring ten times
+const length = (x: number, y: number): number => Math.sqrt(x * x + y * y);
+const fade = (t: number): number => { let x = Math.max(0, 1 - t / 1024); for (let i = 0; i < 10; i += 1) x *= x; return x; };
+
 const PREFIX = 'c1:';
 /** the cover as text: two bits a square */
 export function holdCover(c: Cover): string {
@@ -141,10 +145,10 @@ export function grow(land: Land, amount = 1): Cover {
     if (wet(k)) continue;
     const x = k % W, y = (k - x) / W;
     let steep = 0;
-    if (x > 0 && x < W - 1 && y > 0 && y < H - 1) steep = Math.hypot(h(k + 1) - h(k - 1), h(k + W) - h(k - W)) / 2;
+    if (x > 0 && x < W - 1 && y > 0 && y < H - 1) steep = length(h(k + 1) - h(k - 1), h(k + W) - h(k - W)) / 2;
     if (lake[k] || stream[k] || c[k] === MARSH || toSea[k] < 2 || toLake[k] * CELL <= 20 || h(k) > HIGH || steep > 0.09) continue;
     const rise = Math.max(0, Math.min(1, (rank[z[k]] - 0.1) / 0.25)) * Math.max(0, Math.min(1, (0.85 - rank[z[k]]) / 0.25));
-    score[k] = n(k, 150, 61) * 1.15 + 0.22 * Math.exp(-(toStream[k] * CELL) / 90) + 0.4 * rise - 0.22 * Math.max(0, Math.min(3, steep * 40 - 1.2));
+    score[k] = n(k, 150, 61) * 1.15 + 0.22 * fade((toStream[k] * CELL) / 90) + 0.4 * rise - 0.22 * Math.max(0, Math.min(3, steep * 40 - 1.2));
     can.push(k);
   }
   const want = Math.min(can.length, Math.round(Math.max(0, Math.min(2, amount)) * SHARE * dry));
@@ -168,7 +172,7 @@ function under(path: readonly P[], r: number, f: (k: number) => void): void {
       const k = j * W + i;
       if (done[k]) continue;
       const x = i * CELL, y = j / CY, dx = b[0] - a[0], dy = b[1] - a[1], q = dx || dy ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))) : 0;
-      if (Math.hypot(x - a[0] - q * dx, y - a[1] - q * dy) <= r) { done[k] = 1; f(k); }
+      if (length(x - a[0] - q * dx, y - a[1] - q * dy) <= r) { done[k] = 1; f(k); }
     }
   }
 }
@@ -206,7 +210,7 @@ export function riverLine(path: readonly P[], land: Land): { points: P[]; widths
   const points: P[] = [];
   const sea = (p: P): boolean => heightAt(land, p[0] / 1600, p[1] / 1000) < 0;
   walk: for (let s = 0; s < path.length; s += 1) {
-    const a = path[Math.max(0, s - 1)], b = path[s], far = Math.hypot(b[0] - a[0], b[1] - a[1]), steps = s ? Math.max(1, Math.ceil(far / (CELL / 2))) : 1;
+    const a = path[Math.max(0, s - 1)], b = path[s], far = length(b[0] - a[0], b[1] - a[1]), steps = s ? Math.max(1, Math.ceil(far / (CELL / 2))) : 1;
     for (let i = 1; i <= steps; i += 1) {
       const p: P = [a[0] + ((b[0] - a[0]) * i) / steps, a[1] + ((b[1] - a[1]) * i) / steps];
       points.push(p);
@@ -223,7 +227,7 @@ export function roadLine(path: readonly P[], places: readonly P[], within = 30):
   for (const end of [0, out.length - 1]) {
     if (end < 0) continue;
     let best: P | null = null, at = within;
-    for (const place of places) { const d = Math.hypot(place[0] - out[end][0], place[1] - out[end][1]); if (d <= at) { at = d; best = place; } }
+    for (const place of places) { const d = length(place[0] - out[end][0], place[1] - out[end][1]); if (d <= at) { at = d; best = place; } }
     if (best) out[end] = [best[0], best[1]];
   }
   return out;

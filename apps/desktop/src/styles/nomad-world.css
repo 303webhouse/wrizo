@@ -34,8 +34,8 @@
 :root[data-nomad][data-theme='nomad'] .wz-world-words{ display:flex; flex:1 1 auto; flex-direction:column; gap:calc(1px + 2px * var(--wt, 0)); min-width:0; overflow-wrap:anywhere; }
 :root[data-nomad][data-theme='nomad'] .wz-world-house, :root[data-nomad][data-theme='nomad'] .wz-world-tags{ font-size:var(--w-lab); font-weight:400; color:var(--nomad-muted); }
 /* the tag stands at the end of the first line, and her words run the full width under it */
-:root[data-nomad][data-theme='nomad'] .wz-world-tags{ position:absolute; right:0; top:1px; }
-:root[data-nomad][data-theme='nomad'] .wz-world-person:has(> .wz-world-tags) > .wz-world-words:not(:has(> .wz-world-house)){ padding-top:calc(var(--w-lab) + 6px); }
+:root[data-nomad][data-theme='nomad'] .wz-world-tags{ position:absolute; right:0; top:1px; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 7px; max-width:45%; }
+:root[data-nomad][data-theme='nomad'] .wz-world-person:has(> .wz-world-tags) .wz-world-words:not(:has(> .wz-world-house)){ padding-top:calc(var(--w-lab) + 6px); }
 :root[data-nomad][data-theme='nomad'] .wz-world-event > .wz-world-tags{ top:calc(3px + 1px * var(--wt, 0)); }
 :root[data-nomad][data-theme='nomad'] .wz-world-event:has(> .wz-world-tags) .wz-world-name{ padding-right:5.5em; }
 :root[data-nomad][data-theme='nomad'] .wz-world-crest{ width:calc(var(--w-lab) + 5px); height:calc(var(--w-lab) + 5px); margin-right:6px; vertical-align:-4px; }
@@ -128,6 +128,19 @@
 :root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup--face [data-kind-row] .wz-cf-value{ letter-spacing:0; text-transform:none; font-size:calc(12px + 1.5px * var(--wz-t, 0)); }
 :root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup--face > .board-popup-editor{ padding:4px 0 12px 2px; }
 :root[data-nomad][data-theme='nomad']:has(.wz-world) .board-popup-backdrop.wz-pc-beside .wz-cf-row dt{ letter-spacing:0; text-transform:none; font-size:calc(12px + 1.5px * var(--wz-t, 0)); }
+/* A ROW'S PRESS AND ITS TAGS (VISUAL-B, Dec 23, 10:20 pm: PRESETS-B's tags tip made the row a box with a button of its own inside, and each tag a press; 63-world.css dresses them, this sheet must too, or they
+   wear the browser's own black, unreadable on the night's ground) */
+:root[data-nomad][data-theme='nomad'] .wz-world-open{ display:flex; flex:1 1 auto; align-items:inherit; gap:inherit; min-width:0; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-world-row:hover .wz-world-open .wz-world-name, :root[data-nomad][data-theme='nomad'] .wz-world-open[aria-pressed='true'] .wz-world-name{ color:var(--nomad-act-word, var(--nomad-act)); }
+:root[data-nomad][data-theme='nomad'] .wz-world-open:focus-visible, :root[data-nomad][data-theme='nomad'] .wz-world-tag:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
+:root[data-nomad][data-theme='nomad'] .wz-world-tag{ padding:0; border:0; border-bottom:1.5px solid transparent; background:none; color:inherit; font:inherit; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-world-tag[aria-pressed='true']{ color:var(--nomad-act-word, var(--nomad-act)); border-bottom-color:currentColor; }
+/* one tag pressed: what does not carry it stands back */
+:root[data-nomad][data-theme='nomad'] .wz-world-row[data-world-off]{ opacity:.3; }
+:root[data-nomad][data-theme='nomad'] .wz-world .board-box[data-quiet]{ opacity:.3; }
+:root[data-nomad][data-theme='nomad'] .wz-world-tagoff{ padding:2px 4px; border:0; background:none; color:var(--nomad-act-word, var(--nomad-act)); font-family:var(--font-ui); font-size:var(--w-ui); cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-world-age{ flex:0 0 auto; margin-left:auto; color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-world-builtin{ padding:1px 6px; border:0; background:none; color:var(--nomad-muted); font-family:var(--font-ui); font-size:var(--w-ui); cursor:pointer; }
 /* ---- THE ARRIVAL (Fable, Dec 23, 9:22 pm; the Wrizors' world-b-flourish-nomad): one wind from the left, sand in it, and the land stands up behind it; the names come last. studio/world/arriving.ts says when: once, 0.96 s,
    gone at her first key or press. Her people, her events and every place can be pressed from the first frame: only what is seen moves. ---- */
 :root[data-nomad][data-theme='nomad'] .wz-world[data-arriving='wait'] :is([data-map-land], [data-map-look]){ visibility:hidden; }

@@ -18,26 +18,36 @@ export interface Picture { image: ImageData; ms: number }
 export interface Painter {
   /** the picture, or null: dropped for a newer wish, or it could not be drawn */
   paint(wish: Wish): Promise<Picture | null>;
+  /** that picture now, if it has just been made */
+  peek(wish: Wish): Picture | null;
+  /** the looks the worker can draw ([] where it cannot start) */
+  looks(): Promise<string[]>;
   end(): void;
 }
 
-// the last few finished pictures, so that 2D and 3D, or a Board opened again, come back at once
+// the last few finished pictures, so that 2D and 3D, a look she had a moment ago, or a Board opened again, come back at once
 const pictures = new Map<string, Picture>();
+const KEPT = 6;
+// the worn ground of the last two lands, which a worker sends back as soon as it has it: a worker ended for a newer wish costs no second wearing
+const grounds = new Map<string, NonNullable<Done['relief']>>();
 const keyOf = (w: Wish): string => `${w.look} ${w.w}x${w.h} ${w.view ?? ''} ${w.night ? 'n' : 'd'} ${w.colours ? JSON.stringify(w.colours) : ''} ${w.keep ? JSON.stringify(w.keep) : ''} ${w.held}`;
 
 export function painter(make: () => Worker = () => new InlineWorker()): Painter {
   let worker: Worker | null = null, next = 0;
-  let now: { id: number; key: string; w: number; h: number; done: (p: Picture | null) => void } | null = null;
+  let now: { id: number; key: string; held: string; w: number; h: number; done: (p: Picture | null) => void } | null = null;
+  let has = '', listed: ((looks: string[]) => void) | null = null;   // the land whose ground this worker keeps
   const settle = (p: Picture | null) => { const it = now; now = null; it?.done(p); };
-  const stop = () => { worker?.terminate(); worker = null; settle(null); };
+  const stop = () => { worker?.terminate(); worker = null; has = ''; listed?.([]); listed = null; settle(null); };
   const start = (): Worker => {
     const it = make();
     it.onmessage = (e: MessageEvent<Done>) => {
-      const { id, pixels, failed, ms } = e.data;
+      const { id, pixels, failed, ms, relief, looks } = e.data;
+      if (looks) { listed?.(looks); listed = null; return; }
       if (!now || id !== now.id) return;
+      if (relief) { if (grounds.size >= 2) grounds.delete(grounds.keys().next().value!); grounds.set(now.held, relief); has = now.held; return; }
       if (failed || !pixels) { settle(null); return; }
       const image = new ImageData(pixels as Uint8ClampedArray<ArrayBuffer>, now.w, now.h);
-      if (pictures.size >= 3) pictures.delete(pictures.keys().next().value!);
+      if (pictures.size >= KEPT) pictures.delete(pictures.keys().next().value!);
       pictures.set(now.key, { image, ms: 0 });
       settle({ image, ms: ms ?? 0 });
     };
@@ -45,6 +55,12 @@ export function painter(make: () => Worker = () => new InlineWorker()): Painter 
     return it;
   };
   return {
+    peek: (wish) => pictures.get(keyOf(wish)) ?? null,
+    looks() {
+      return new Promise<string[]>((done) => {
+        try { worker ??= start(); listed = done; worker.postMessage({ id: (next += 1), list: true }); } catch { worker?.terminate(); worker = null; listed = null; done([]); }
+      });
+    },
     paint(wish) {
       if (now) stop();   // nothing waits behind a picture nobody wants any more
       const key = keyOf(wish), had = pictures.get(key);
@@ -53,11 +69,13 @@ export function painter(make: () => Worker = () => new InlineWorker()): Painter 
         const id = (next += 1);
         try {
           worker ??= start();
-          now = { id, key, w: wish.w, h: wish.h, done };
-          const job: Job = { id, ...wish };
+          now = { id, key, held: wish.held, w: wish.w, h: wish.h, done };
+          const relief = has === wish.held ? undefined : grounds.get(wish.held);
+          const job: Job = { id, ...wish, ...(relief ? { relief } : {}) };
           worker.postMessage(job);
+          if (relief) has = wish.held;
         } catch {
-          worker?.terminate(); worker = null; now = null;
+          worker?.terminate(); worker = null; now = null; has = '';
           done(null);
         }
       });

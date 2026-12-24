@@ -58,6 +58,33 @@ function para(b: Block, line: number, sect = '', real: number | null = null): st
   return `<w:p>${p.length ? `<w:pPr>${p.join('')}</w:pPr>` : ''}${runs}</w:p>`;
 }
 
+// ---- a figure (Figures tip 7a): its caption as paragraphs, a real table whose column names repeat over a page break, and its note
+function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, images: Uint8Array[]): string {
+  const p = (segs: Seg[], keep: boolean, right = false) => `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}<w:spacing w:after="0" w:line="${line}" w:lineRule="auto"/>${right ? '<w:jc w:val="right"/>' : ''}</w:pPr>${segs.map(run).join('')}</w:p>`;
+  const n = Math.max(f.head.length, ...f.rows.map((r) => r.length), 0);
+  const above = f.above.map((l) => p(l, true)).join(''), below = f.below.map((l) => p(l, false)).join('');
+  if (f.art) {
+    // the image stands in its own paragraph, as wide as she set it, never taller than the page; its Description is what a screen reader is told
+    let cx = Math.round(room * 635 * f.art.part), cy = Math.round((cx * f.art.ph) / f.art.pw);
+    const tallest = 8 * 914400;
+    if (cy > tallest) { cx = Math.round((cx * tallest) / cy); cy = tallest; }
+    images.push(f.art.jpeg);
+    const k = images.length;
+    const drawing = `<w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${k}" name="Picture ${k}" descr="${esc(f.art.alt)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${k}" name="image${k}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>`;
+    return `${above}<w:p><w:pPr>${f.below.length ? '<w:keepNext/>' : ''}<w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r>${drawing}</w:r></w:p>${below}`;
+  }
+  if (!n) return above + below;
+  const long = (segs?: Seg[]) => (segs ?? []).reduce((a, s) => a + [...s.text].length, 0);
+  const want = Array.from({ length: n }, (_, k) => Math.max(3, ...[f.head, ...f.rows].map((r) => long(r[k]))) * 120 + 240);
+  const over = want.reduce((a, w) => a + w, 0);
+  const cols = over > room ? want.map((w) => Math.floor((w * room) / over)) : want;
+  const edge = (side: string) => `<w:${side} w:val="single" w:sz="8" w:space="0" w:color="auto"/>`;
+  const short = f.rows.length <= 30;   // Word keeps a short table with itself; a long one breaks between rows
+  const row = (cells: Seg[][], head: boolean, keep: boolean) => `<w:tr><w:trPr><w:cantSplit/>${head ? '<w:tblHeader/>' : ''}</w:trPr>${cols.map((w, k) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${head ? `<w:tcBorders>${edge('bottom')}</w:tcBorders>` : ''}</w:tcPr>${p((cells[k] ?? []).map((s) => (head ? { ...s, bold: true } : s)), keep, f.right[k])}</w:tc>`).join('')}</w:tr>`;
+  const rows = [...(f.head.length ? [row(f.head, true, f.rows.length > 0)] : []), ...f.rows.map((r, i) => row(r, false, short && i < f.rows.length - 1))];
+  return `${above}<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblBorders>${edge('top')}${edge('bottom')}</w:tblBorders></w:tblPr><w:tblGrid>${cols.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>${below}`;
+}
+
 // ---- the file
 const LEVELS: Array<[number, number, boolean]> = [[1, 32, false], [2, 28, false], [3, 26, false], [4, 24, true], [5, 24, true], [6, 24, true]];
 // Word's own two parts for notes. Each opens with the rule it draws above the notes and the rule it draws where a long note runs on; a file with no notes of a kind has neither the part nor its styles.
@@ -169,7 +196,15 @@ export function proseDocx(title: string | null, parts: readonly DocxPart[], ids:
   const lastOf = (k: number): number => { let at = -1; doc.blocks.forEach((b, i) => { if ((b.sec ?? 0) === k) at = i; }); return at; };
   const breaks = new Map<number, string>(doc.pages.slice(0, -1).map((_, k) => [lastOf(k), sect(k, false)]));
   const lists = wordLists(doc.blocks);
-  const body = doc.blocks.map((b, i) => para(b, Math.round(doc.pages[b.sec ?? 0].lineSpacing * 240), breaks.get(i), b.num ? lists.get(b.num.run)?.numId ?? null : null)).join('');
+  const images: Uint8Array[] = [];
+  const body = doc.blocks.map((b, i) => {
+    const s = doc.pages[b.sec ?? 0], line = Math.round(s.lineSpacing * 240), sect = breaks.get(i);
+    if (!b.figure) return para(b, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null);
+    const xml = figureXml(b.figure, line, 12240 - 2 * WORD_MARGIN_TWIPS[s.margins], images), next = doc.blocks[i + 1];
+    // a section's break lives in a paragraph's properties; and Word wants a paragraph after a table that ends the document or stands against another table
+    if (sect) return `${xml}<w:p><w:pPr>${sect}</w:pPr></w:p>`;
+    return xml.endsWith('</w:tbl>') && (!next || (next.figure && !next.figure.above.length)) ? `${xml}<w:p/>` : xml;
+  }).join('');
   const notes = (['footnote', 'endnote'] as const).map((kind) => ({ kind, list: kind === 'footnote' ? doc.footnotes : doc.endnotes, file: NOTE_KINDS[kind].file })).filter((n) => n.list.length > 0);
   const enc = new TextEncoder();
   const files: Array<[string, string]> = [
@@ -183,5 +218,15 @@ export function proseDocx(title: string | null, parts: readonly DocxPart[], ids:
     ...heads.map((x, i): [string, string] => [`word/header${i + 1}.xml`, x]),
     ...notes.map((n): [string, string] => [`word/${n.file}.xml`, notesXml(n.kind, n.list)]),
   ];
-  return zipStore(files.map(([name, text]) => ({ name, data: enc.encode(text) })));
+  const entries = files.map(([name, text]) => ({ name, data: enc.encode(text) }));
+  if (images.length > 0) {
+    // each image is a file of its own, named by the document and declared as a JPEG
+    const link = images.map((_, i) => `<Relationship Id="rIdImg${i + 1}" Type="${REL}/image" Target="media/image${i + 1}.jpeg"/>`).join('');
+    entries.forEach((e) => {
+      if (e.name === '[Content_Types].xml') e.data = enc.encode(new TextDecoder().decode(e.data).replace('</Types>', '<Default Extension="jpeg" ContentType="image/jpeg"/></Types>'));
+      if (e.name === 'word/_rels/document.xml.rels') e.data = enc.encode(new TextDecoder().decode(e.data).replace('</Relationships>', `${link}</Relationships>`));
+    });
+    images.forEach((data, i) => entries.push({ name: `word/media/image${i + 1}.jpeg`, data: new Uint8Array(data) }));
+  }
+  return zipStore(entries);
 }

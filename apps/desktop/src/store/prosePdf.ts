@@ -1,5 +1,5 @@
 import { proseLayout, type Block, type DocxPart, type PageSetup, type Seg } from './proseDoc';
-import { CHAR_PT, missingGlyphs, writePdf, type PdfFont, type PdfRule, type PdfRun } from './pdfWriter';
+import { CHAR_PT, missingGlyphs, writePdf, type PdfFont, type PdfImage, type PdfRule, type PdfRun } from './pdfWriter';
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 
 // THE PROSE PDF (D7; Fable accepted Dec 2, 3:00 am: "one fixed manuscript face" for every theme). The face is Courier Prime, the screenplay PDF's own: a manuscript face, and fixed-pitch, so a line is a count
@@ -16,7 +16,7 @@ const MARGIN: Record<PageSetup['margins'], number> = { normal: 72, narrow: 49.24
 interface Geo { left: number; right: number; pitch: number; top: number; foot: number; head: Line[]; tail: Line[]; number: { x: (w: number) => number; y: number } | null; edge: number }
 
 // one printable stretch: its characters, look, and how far it sits off the baseline
-interface Piece { text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean }
+interface Piece { text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean; /** a table's cell: where it starts, from the line's own left */ at?: number }
 const wide = (p: Piece): number => ([...p.text].length * CHAR_PT * p.size) / 12;
 interface Line { pieces: Piece[]; indent: number }
 
@@ -67,11 +67,52 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
   return lines;
 }
 
-interface Set { lines: Line[]; heading: boolean; tight: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number }; left: number; room: number }
+interface Set { lines: Line[]; heading: boolean; tight: boolean; align?: 'center' | 'right'; mark?: { text: string; x: number }; left: number; room: number; table?: Table }
+interface Table { above: Line[]; head: Line[]; rows: Line[][]; below: Line[]; width: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number } }
 // the manuscript face (Courier Prime, latin) has the en dash and no arrow or tick: the arrow is drawn ">" and the tick "+" (N-2); a number is drawn as the page counts it, right-aligned in its gutter
 const BULLETS = ['•', 'o', '-', '\u2013', '>', '+'];
 
+// A FIGURE (Figures tip 7a). The face is one width, so a column is so many characters: each cell is set by the same setter as her words, and the cells of a row stand side by side.
+function setFigure(f: NonNullable<Block['figure']>, g: Geo): Set {
+  const room = g.right - g.left, chars = Math.floor(room / CHAR_PT + 0.01);
+  const n = Math.max(f.head.length, ...f.rows.map((r) => r.length), 0);
+  const long = (segs?: Seg[]) => (segs ?? []).reduce((a, s) => a + [...s.text].length, 0);
+  let gutter = 3;
+  while (gutter > 1 && chars - gutter * (n - 1) < n * 6) gutter -= 1;
+  const widths = Array.from({ length: n }, (_, k) => Math.max(1, ...[f.head, ...f.rows].map((r) => long(r[k]))));
+  const avail = Math.max(n, chars - gutter * (n - 1));
+  while (widths.reduce((a, w) => a + w, 0) > avail) { const k = widths.indexOf(Math.max(...widths)); if (widths[k] <= 1) break; widths[k] -= 1; }
+  const at = widths.map((_, k) => widths.slice(0, k).reduce((a, w) => a + w + gutter, 0) * CHAR_PT);
+  const row = (cells: Seg[][], bold: boolean): Line[] => {
+    const set = widths.map((w, k) => wrap(cells[k] ?? [], bold, 0, 0, w * CHAR_PT));
+    return Array.from({ length: Math.max(1, ...set.map((l) => l.length)) }, (_, j) => ({ indent: 0, pieces: set.flatMap((lines, k) => {
+      const mine = lines[j]?.pieces ?? [];
+      const off = at[k] + (f.right[k] ? Math.max(0, widths[k] * CHAR_PT - mine.reduce((a, p) => a + wide(p), 0)) : 0);
+      return mine.map((p, i) => (i ? p : { ...p, at: off }));
+    }) }));
+  };
+  const flow = (ls: Seg[][]): Line[] => ls.flatMap((segs) => wrap(segs, false, 0, 0, room));
+  const width = n ? (widths.reduce((a, w) => a + w, 0) + gutter * (n - 1)) * CHAR_PT : 0;
+  let image: Table['image'];
+  if (f.art) {
+    // as wide as she set it, and never so tall that its caption and note cannot stand on the page with it
+    let w = room * f.art.part, h = (w * f.art.ph) / f.art.pw;
+    const tallest = g.top - g.foot - (flow(f.above).length + flow(f.below).length + 1) * g.pitch;
+    if (h > tallest) { w *= tallest / h; h = tallest; }
+    image = { w, h, jpeg: f.art.jpeg, pw: f.art.pw, ph: f.art.ph };
+  }
+  return { lines: [], heading: false, tight: false, left: g.left, room, table: { above: flow(f.above), head: n && f.head.length ? row(f.head, true) : [], rows: n ? f.rows.map((r) => row(r, false)) : [], below: flow(f.below), width, ...(image ? { image } : {}) } };
+}
+/** How many lines a page holds, and how many of a figure's must start together: all of it when a page can hold it (it moves whole), else its caption, column names and first row. */
+const pageLines = (g: Geo): number => Math.floor((g.top - g.foot) / g.pitch) + 1;
+const imageLines = (h: number, g: Geo): number => Math.ceil((h + 6) / g.pitch);
+const keepOf = (t: Table, g: Geo): number => {
+  const all = t.above.length + t.head.length + t.rows.reduce((a, r) => a + r.length, 0) + t.below.length + (t.image ? imageLines(t.image.h, g) : 0);
+  return all <= pageLines(g) ? all : t.above.length + t.head.length + (t.rows[0]?.length ?? 0);
+};
+
 function setBlock(b: Block, g: Geo): Set {
+  if (b.figure) return setFigure(b.figure, g);
   const left = g.left + (b.block ?? 0) * 36 + (b.quote ? 36 : 0) + (b.bullet ? 36 * (1 + (b.tabs ?? 0)) : 0) + (b.num ? 36 * (b.num.level + 1) : 0) + Math.round((b.depth ?? 0) * 3) * CHAR_PT;
   const right = g.right - (b.quote ? 36 : 0);
   const room = Math.max(CHAR_PT * 10, right - left);
@@ -97,7 +138,7 @@ function geometry(s: PageSetup): Geo {
   };
 }
 
-interface Page { runs: PdfRun[]; rules: PdfRule[]; g: number }
+interface Page { runs: PdfRun[]; rules: PdfRule[]; g: number; images?: PdfImage[] }
 
 /** The blocks set on pages. A blank 12 pt stands between paragraphs (none between the rows of one list), a heading never ends a page, and a Section whose setup differs from the one before starts a new page. */
 function paginate(blocks: Block[], setups: PageSetup[]): Page[] {
@@ -115,15 +156,18 @@ function paginate(blocks: Block[], setups: PageSetup[]): Page[] {
     if (before && !(before.tight && s.tight) && y < geo.top) y -= GAP;
     if (s.heading) {
       // the heading, a blank and the first line of what follows, or the next page
-      const next = i + 1 < sets.length ? y - s.lines.length * geo.pitch - GAP : y - (s.lines.length - 1) * geo.pitch;
+      const held = sets[i + 1]?.table ? Math.max(0, keepOf(sets[i + 1].table as Table, geo) - 1) * geo.pitch : 0;
+      const next = i + 1 < sets.length ? y - s.lines.length * geo.pitch - GAP - held : y - (s.lines.length - 1) * geo.pitch;
       if (y < geo.top && next < geo.foot) turn();
     }
-    s.lines.forEach((line, k) => {
+    const put = (line: Line, k: number) => {
       if (y < geo.foot) turn();
       const width = line.pieces.reduce((n, p) => n + wide(p), 0);
       let x = s.left + line.indent + (s.align === 'center' ? Math.max(0, (s.room - line.indent - width) / 2) : s.align === 'right' ? Math.max(0, s.room - line.indent - width) : 0);
       if (k === 0 && s.mark) page().runs.push({ x: s.mark.x, y, text: s.mark.text, fonts: [0, 1] });
+      const from = x;
       for (const p of line.pieces) {
+        if (p.at !== undefined) x = from + p.at;
         const w = wide(p);
         const runs = page().runs;
         const last = runs[runs.length - 1];
@@ -137,7 +181,32 @@ function paginate(blocks: Block[], setups: PageSetup[]): Page[] {
         x += w;
       }
       y -= geo.pitch;
-    });
+    };
+    const t = s.table;
+    if (t) {
+      // F2: a figure that doesn't fit at the foot of a page moves whole to the next; one longer than a page breaks between rows and says its column names again
+      if (y - (keepOf(t, geo) - 1) * geo.pitch < geo.foot && (page().runs.length || page().images)) turn();
+      const rule = (at_: number) => page().rules.push({ x1: s.left, x2: s.left + t.width, y: at_ });
+      const flow = (l: Line) => put(l, 1);
+      t.above.forEach(flow);
+      if (t.image) {
+        const lines = imageLines(t.image.h, geo);
+        if (y - (lines - 1) * geo.pitch < geo.foot && (page().runs.length || page().images)) turn();
+        (page().images ??= []).push({ x: s.left, y: y + 9 - t.image.h, ...t.image });
+        y -= lines * geo.pitch;
+      }
+      if (t.head.length + t.rows.length) {
+        if (y < geo.foot) turn();
+        const open = () => { rule(y + 9.5); t.head.forEach(flow); if (t.head.length) rule(y + geo.pitch - 3.5); };
+        open();
+        for (const row of t.rows) {
+          if (y - (row.length - 1) * geo.pitch < geo.foot && row.length < pageLines(geo)) { rule(y + geo.pitch - 3.5); turn(); open(); }
+          row.forEach(flow);
+        }
+        rule(y + geo.pitch - 3.5);
+      }
+      t.below.forEach(flow);
+    } else s.lines.forEach(put);
     before = s;
   }
   // the head, the foot and the number, on every page, from its own setup; the number counts straight on across Sections
@@ -152,7 +221,7 @@ function paginate(blocks: Block[], setups: PageSetup[]): Page[] {
 }
 
 /** One laid page as the file holds it: its runs (each with its own left, baseline and size, in points from the foot of a 612 x 792 sheet) and its rules. */
-export type PdfPage = { runs: PdfRun[]; rules: PdfRule[] };
+export type PdfPage = { runs: PdfRun[]; rules: PdfRule[]; images?: PdfImage[] };
 /** The file, and the pages it was written from (the Export window draws the first of them and counts them: Fable, Dec 21); or the letters the face lacks. */
 export type ProsePdf = { bytes: Uint8Array<ArrayBuffer>; pages: PdfPage[] } | { missing: string[] };
 
@@ -163,5 +232,5 @@ export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: 
   const pages = paginate(layout.blocks, layout.pages);
   const missing = missingGlyphs(fonts.slice(0, 2), pages.flatMap((p) => p.runs.map((r) => r.text)));
   if (missing.length) return { missing };
-  return { bytes: writePdf(pages.map((p) => p.runs), fonts, pages.map((p) => p.rules)), pages: pages.map(({ runs, rules }) => ({ runs, rules })) };
+  return { bytes: writePdf(pages.map((p) => p.runs), fonts, pages.map((p) => p.rules), pages.map((p) => p.images ?? [])), pages: pages.map(({ runs, rules, images }) => ({ runs, rules, ...(images ? { images } : {}) })) };
 }

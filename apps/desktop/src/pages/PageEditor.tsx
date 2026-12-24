@@ -15,7 +15,7 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { PartFoot } from '../reorg/PartMoves';
 import { StoryButton } from '../reorg/story/StoryViews';
 import { PublishView } from '../reorg/PublishView';
-import { ExportWindow } from '../reorg/ExportWindow';
+import { ExportWindowDoor, useExportDoor } from '../reorg/exportDoor';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, setPartTemplate, splitPart } from '../reorg/parts';
 import { FluxReadouts } from '../components/FluxReadouts';
@@ -45,7 +45,10 @@ import { outlineNextRowPrefix, outlineShift } from '../store/outlineText';
 import { isTitlePageText } from '../store/titlePage';
 import { TitlePageSheet } from '../components/TitlePageSheet';
 import { TEMPLATE_WORD, TemplateSheet, TitleTemplateButtons } from '../components/TitleTemplates';
+import { BuiltList } from '../components/BuiltList';
 import { ImportReferences, type RefItem } from '../components/ImportReferences';
+import { requestDelete } from '../store/deleteGate';
+import { buildsItself, citedInDoc, sourceList } from '../store/builtSources';
 import { layoutStyleFor } from '../store/references';
 import { addReferenceBoard } from '../store/referenceActs';
 import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
@@ -63,6 +66,8 @@ import { citesIn, insertCiteAt, printCites, setCiteAt, setCitePrinter } from '..
 import { citeNamerFor, citePrinterFor, sourceCards } from '../store/citePrinter';
 import { setLinkDock } from '../store/linkDock';
 import { partsOfDoc } from '../reorg/partsSeam';
+import { readFigures } from '../store/figures';
+import { rememberOnce } from '../store/figureBaseline';
 import { sectionNameWanted } from '../reorg/menuCarry';
 import { BackBox } from '../reorg/BackBox';
 import { notePlace } from '../store/lastPlaces';
@@ -412,6 +417,17 @@ function PageEditorView({ id }: { id: string }) {
   // the small box under a cite (components/CiteBox.tsx): which cite, and whether it asked for her keys
   const [citeBox, setCiteBox] = useState<{ n: number; ask: boolean } | null>(null);
   useEffect(() => { setCiteBox(null); }, [id]);
+  // A SOURCES SECTION THAT BUILDS ITSELF (store/builtSources.ts; Fable, Dec 23): settled as she opens it (and again only when the editor is mounted anew), so the list never comes back over her caret
+  const sourcesHere = reorgTop && !unborn && !!realEntry && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'sources';
+  const listNow = () => sourceList(id, citedInDoc(getJournalEntry(id) ?? entry));
+  const builtKey = `${id}|${mode === 'journal' ? 'free' : 'on'}|${remount}`;
+  const builtRef = useRef<{ key: string; on: boolean }>({ key: '', on: false });
+  if (builtRef.current.key !== builtKey) builtRef.current = { key: builtKey, on: sourcesHere && mode !== 'journal' && !publishing && buildsItself({ ...entry, text }) && !!listNow() };
+  const built = builtRef.current.on && !publishing;
+  // while it is on the screen a change in what is cited draws it again
+  const [, setBuiltDrawn] = useState(0);
+  useEffect(() => (built ? subscribe(() => setBuiltDrawn((n) => n + 1)) : undefined), [built, id]);
+  const [builtUndo, setBuiltUndo] = useState<{ id: string; text: string } | null>(null);
   // whether her caret is on a note's own line, as the page last saw it: a press in a menu takes the selection away and must not change the answer
   const noteLineRef = useRef(false);
   const citeOnNote = () => {
@@ -667,6 +683,8 @@ function PageEditorView({ id }: { id: string }) {
   const leaveRef = useRef<() => void>(() => {});
   leaveRef.current = () => { flush(); flushNow(); };
   const [leaveStable] = useState(() => () => leaveRef.current());
+  // THE EXPORT WINDOW'S OTHER WAYS IN (Nick, Dec 21): Export on This Page in the Pages menu, and Ctrl + Shift + E (reorg/exportDoor.ts). What she typed is saved first.
+  useExportDoor(id, reorgUplink && reorgTop && !!realEntry, () => { leaveRef.current(); setExporting(true); });
   // THE REORG - the Parts tab's "Split here" (Fable, Nov 19 9:20 pm; INK's splitPart): her words are saved first, then the Part is cut at her
   // caret (the editor's own plain offsets, the coordinates its text is stored in). The tail is a new Part directly below; this page keeps the head,
   // which the editor adopts through #76's own path (nothing unsaved here, so the stored head is shown). No caret in the page: nothing is cut.
@@ -747,6 +765,9 @@ function PageEditorView({ id }: { id: string }) {
   }, [joinFrom]);
   // the notes of the Sections before this one, so the numbers drawn here run on (store/noteMarks.ts): read again when the store changes, not on a keystroke of hers
   const [notesBefore, setNotesBefore] = useState<NoteBase>({ fn: 0, en: 0 });
+  // how many figures and tables the Sections above this one hold: the page's own numbers (store/figureNumbers.ts: an attribute on each caption) start after them; worked out, never saved
+  const [figuresBefore, setFiguresBefore] = useState<{ f: number; t: number }>({ f: 0, t: 0 });
+  const rebased = useRef<string | null>(null);
   // the cites on this page print by its guide, from the Source Cards (store/citePrinter.ts); a change in the store prints them again, and only where there are any
   const baseRef = useRef(notesBefore);
   baseRef.current = notesBefore;
@@ -779,6 +800,22 @@ function PageEditorView({ id }: { id: string }) {
       const chicago = layoutStyleFor(styleGuideOf(id) ?? 'none') === 'chicago';
       const next = noteBase(texts, (t) => { const r = readNotes(t), noted = new Set(r.notes.map((n) => n.label)); const hers = markersIn(r.body).filter((l) => noted.has(l)); return chicago ? [...hers, ...citesIn(r.body).map((_, i) => `cite:${i}`)] : hers; });
       setNotesBefore((was) => (was.fn === next.fn && was.en === next.en ? was : next));
+    };
+    read();
+    return subscribe(read);
+  }, [id]);
+  useEffect(() => {
+    const read = () => {
+      const here = getJournalEntry(id);
+      const doc = here ? partsOfDoc(here) : null;
+      let f = 0, t = 0;
+      if (doc && rebased.current !== id) { rebased.current = id; rememberOnce(id, doc.parts.filter((p) => p.kind === 'text').map((p) => ({ id: p.id, text: getJournalEntry(p.id)?.text ?? '' }))); }   // how the figures stand when the Page is opened: a move made later is found against it
+      if (doc) for (const p of doc.parts.slice(0, Math.max(0, doc.here - 1))) {
+        const tx = getJournalEntry(p.id)?.text ?? '';
+        if (!tx.includes('```figure:') && !tx.includes('![')) continue;
+        for (const x of readFigures(tx)) { if (x.kind === 'table') t += 1; else f += 1; }
+      }
+      setFiguresBefore((was) => (was.f === f && was.t === t ? was : { f, t }));
     };
     read();
     return subscribe(read);
@@ -1108,6 +1145,11 @@ function PageEditorView({ id }: { id: string }) {
           onFocus={() => setFocused(true)}
           onBlur={() => { setFocused(false); flush(); }}
         />
+      ) : built ? (
+        <BuiltList text={listNow()} t={dt} onImport={refStyle && mode === 'drafting' ? () => setImporting(id) : null}
+          type={{ width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}
+          onUndo={builtUndo?.id === id ? () => { const was = builtUndo.text; setBuiltUndo(null); writeSection(was); } : null}
+          onEdit={() => { setBuiltUndo(null); writeSection(listNow()); }} />
       ) : titleSheet ? (
         <TitlePageSheet
           key={`${id}-title`}
@@ -1123,6 +1165,7 @@ function PageEditorView({ id }: { id: string }) {
         key={`${id}-${mode}-${remount}`}
         ref={editorRef}
         noteBase={notesBefore}
+        figBase={figuresBefore}
         insertMarkerRef={insertMarkerRef}
         initialText={modeSeed}
         mode={mode}
@@ -1157,6 +1200,10 @@ function PageEditorView({ id }: { id: string }) {
       {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} /><MarkNumbers entryId={id} /><MarkBox entryId={id} /></>}
       {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}
       {/* THE REORG - the quiet line at a Part's foot, after her words in the same scroll (only under the switch, only in a Doc of 2+ Parts). Never in Free Write (Nick, Dec 3): it is for the sentence, not for organizing; to move she X's out to Draft */}
+      {/* her own words in a Sources Section: the one quiet way back to the list that builds itself, asked first (store/builtSources.ts) */}
+      {sourcesHere && !built && mode === 'drafting' && !publishing && text.trim() !== '' && citedInDoc(entry).length > 0 && (
+        <div className="wz-built-back"><button type="button" data-built-back="" onClick={() => requestDelete(() => { const was = text; setBuiltUndo({ id, text: was }); writeSection(''); }, { title: dt('refsBuildAsk'), always: true, noDontAsk: true, word: 'replace' })}>{dt('refsBuildsItself')}</button></div>
+      )}
       {reorgTop && framed && !unborn && !titleSheet && !layoutPick && mode !== 'journal' && <PartFoot entry={entry} beforeLeave={leaveStable} />}
       {warm.rect && (
         <div
@@ -1301,7 +1348,13 @@ function PageEditorView({ id }: { id: string }) {
   const offered = specialHere === 'title' ? titleOffers(styleGuideOf(id) ?? 'none') : [];
   // the sources Section's two (item 4), where its style keeps a list (AP has none)
   const refStyle = reorgTop ? layoutStyleFor(styleGuideOf(id) ?? 'none') : null;
-  const offersRefs = specialHere === 'sources' && !!refStyle;
+  const offersRefs = specialHere === 'sources' && !!refStyle && !built;   // not over a list that builds itself: its own head holds Import References
+  const writeSection = (next: string) => {
+    if (entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
+    onTextChange(next);
+    setModeSeed(next);
+    setRemount((n) => n + 1);
+  };
   const addReferences = (items: RefItem[]) => {
     const next = items.map((x) => x.line).join('\n');
     if (entry.pageSettings?.template !== 'bibliography') setPartTemplate(id, 'bibliography');
@@ -1799,7 +1852,7 @@ function PageEditorView({ id }: { id: string }) {
             inkPermission={inkPermission}
             /* THE REORG - the Part arrows cap the page's own scrollbar from the paper's overlay slot (switch off: exactly today's readouts) */
                         readouts={unborn ? undefined : reorgTop
-              ? <><FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />{publishing && reorgUplink ? <PublishView entryId={entry.id} onClose={() => setPublishing(false)} onExport={barTheme === 'machina' ? () => setExporting(true) : undefined} /> : null /* #128: no Part arrows on the bar (see PartMoves.tsx) */}{!titleSheet && !layoutPick && mode !== 'journal' ? <StoryButton entryId={entry.id} /> : null /* Session to Story, in the top margin (?plans=1, Session Notes only) */}</>
+              ? <><FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />{publishing && reorgUplink ? <PublishView entryId={entry.id} onClose={() => setPublishing(false)} onExport={() => setExporting(true)} /> : null /* #128: no Part arrows on the bar (see PartMoves.tsx) */}{!titleSheet && !layoutPick && mode !== 'journal' ? <StoryButton entryId={entry.id} /> : null /* Session to Story, in the top margin (?plans=1, Session Notes only) */}</>
               : <FluxReadouts entry={realEntry ?? null} surface={mode === 'journal' ? 'wireIn' : 'prose'} />}
             framed
             firstRunGateActive={gateActive}
@@ -1814,7 +1867,7 @@ function PageEditorView({ id }: { id: string }) {
 
         {publishDialog}
         {/* a portal to the body: it stands over everything and takes no room here */}
-        {exporting && <ExportWindow entryId={entry.id} onClose={() => setExporting(false)} />}
+        {exporting && <ExportWindowDoor entryId={entry.id} onClose={() => setExporting(false)} />}
         {headingPopEl}
         {structureConfirmDialog}
         {pageFaceSheets}
@@ -1894,7 +1947,7 @@ function PageEditorView({ id }: { id: string }) {
       {chooser}
       {publishDialog}
         {/* a portal to the body: it stands over everything and takes no room here */}
-        {exporting && <ExportWindow entryId={entry.id} onClose={() => setExporting(false)} />}
+        {exporting && <ExportWindowDoor entryId={entry.id} onClose={() => setExporting(false)} />}
       {headingPopEl}
     </div>
   );

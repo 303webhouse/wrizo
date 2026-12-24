@@ -413,6 +413,8 @@ export const CANONICAL_DECKS = {
   citeCited: 'Cited', citeNotCited: 'Not Cited Yet', citeDo: 'Cite', citeCheck: 'Check This: {field}', citeDraftOnly: 'Cite works in Draft', citeOpenCard: 'Open Card', citeImport: 'Import',
   citeBoxPage: 'Page', citeBoxName: 'Name', citeBoxBrackets: 'In Brackets', citeBoxSentence: 'In the Sentence',
   citeNotes: 'Notes', citeNone: 'No sources yet.', citeNotInNote: 'Not inside a note', citeAdd: 'Add a Source',
+  // A SOURCES SECTION THAT BUILDS ITSELF (components/BuiltList.tsx)
+  refsBuildsItself: 'Builds Itself', refsEditYourself: 'Edit It Yourself', refsUndo: 'Undo', refsBuildAsk: 'Replace your words here with the list that builds itself?',
   sourceKind: "Source",
   sourceFieldType: "Type",
   sourceFieldAuthors: "Authors (Last, First)",

@@ -2,6 +2,7 @@
 // with hers. Run (from apps/desktop): node scripts/harness/cite-readers-dec23.mjs (a box turn, or Actions)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { outOf } = await import('../export-window-press.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 const EXPECTED = 6;
@@ -16,7 +17,9 @@ try {
     const js = (e) => app.evalJs(e);
     const open = async (id) => { await js(`location.hash = '#/page/${id}'; null`); await app.reload(); await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: id, timeout: 25000 }).catch(() => {}); await sleep(1500); };
     const publish = async () => { await js('document.querySelector(\'.reorg-top .desk-mode-tab[data-mode-key="publish"]\')?.click(); null'); await app.waitFor("!!document.querySelector('.reorg-pub-words')", { label: 'publish', timeout: 10000 }).catch(() => {}); await sleep(900); };
-    const file = async () => { await js(CATCH); await js("document.querySelector('[data-pub-export=\"md\"]')?.click(); null"); await sleep(900); return js("(window.__got || []).join('\\n')"); };
+    // PARKED (EXPORT, Dec 23; Fable's start-builders section 4, tip 3: Arbor's, Flux's and Nomad's Publish have the one Export for the row of buttons), the old line verbatim:
+    // const file = async () => { await js(CATCH); await js("document.querySelector('[data-pub-export=\"md\"]')?.click(); null"); await sleep(900); return js("(window.__got || []).join('\\n')"); };
+    const file = async () => { await js(CATCH); await js(outOf('md')); await sleep(900); return js("(window.__got || []).join('\\n')"); };
     await app.emulateDpr(1, 1366, 900);
     await app.goto('/');
     await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
