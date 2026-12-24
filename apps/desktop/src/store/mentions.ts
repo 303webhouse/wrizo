@@ -112,45 +112,57 @@ function eachText(pages: readonly MentionPage[], read: (page: string, section: s
 const spansOf = (text: string, whole: boolean): [number, number][] => (whole ? [[0, text.trimEnd().length]] : sentencesOf(text));
 
 // ONE PASS TO FIND WHERE TO LOOK (the screen opens on a press: 300,000 words must not wait). findNames is still the only rule of what a name is; it is given just the sentences a name could stand in: those holding the
-// first word of one of the forms. A form's words are letters and digits; apostrophes and hyphens part them, as they do in the words read.
+// first word of one of the forms, and only the forms whose first word is in it. A form's words are letters and digits; apostrophes and hyphens part them, as they do in the words read.
 const WORD = /[\p{L}\p{M}\p{N}]+/gu;
 const NOT_PLAIN = /[^\x00-\x7f]/;
 const FEW = 8;
-function headsOf(forms: readonly string[]): Set<string> {
-  const out = new Set<string>();
-  for (const f of forms) { const head = (wordsOf(f)[0] ?? '').match(/[\p{L}\p{M}\p{N}]+/u)?.[0]; if (head) out.add(head.normalize('NFC').toLowerCase()); }
+/** The forms by their first word (its first run of letters and digits, small): who could stand where that word does. */
+function byHead(forms: readonly string[]): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const f of forms) {
+    const head = (wordsOf(f)[0] ?? '').match(/[\p{L}\p{M}\p{N}]+/u)?.[0]?.normalize('NFC').toLowerCase();
+    if (head) out.set(head, [...(out.get(head) ?? []), f]);
+  }
   return out;
 }
 
 /** Where in some words to look: every place one of these first words stands. A few are sought by one native scan (the quickest there is); many, by walking her words once and asking each. */
-function seeker(heads: ReadonlySet<string>): (text: string, found: (at: number) => void) => void {
+function seeker(heads: ReadonlyMap<string, unknown>): (text: string, found: (at: number, head: string) => void) => void {
   if (heads.size <= FEW) {
-    const spellings = [...new Set([...heads].flatMap((h) => [h, h.normalize('NFD')]))];
+    const spellings = [...new Set([...heads.keys()].flatMap((h) => [h, h.normalize('NFD')]))];
     const re = spellings.length ? new RegExp(spellings.join('|'), 'giu') : null;   // heads are letters and digits: nothing to escape
-    return (text, found) => { if (!re) return; re.lastIndex = 0; for (let m = re.exec(text); m; m = re.exec(text)) found(m.index); };
+    return (text, found) => { if (!re) return; re.lastIndex = 0; for (let m = re.exec(text); m; m = re.exec(text)) found(m.index, m[0].toLowerCase().normalize('NFC')); };
   }
   return (text, found) => {
     WORD.lastIndex = 0;
     for (let w = WORD.exec(text); w; w = WORD.exec(text)) {
-      const low = w[0].toLowerCase();
-      if (heads.has(low) || (NOT_PLAIN.test(low) && heads.has(low.normalize('NFC')))) found(w.index);
+      let low = w[0].toLowerCase();
+      if (NOT_PLAIN.test(low)) low = low.normalize('NFC');
+      if (heads.has(low)) found(w.index, low);
     }
   };
 }
 
 interface Found { at: number; end: number; key: string; from: number; to: number }
 /** Every name of these forms in one piece of her words, with the sentence it stands in. */
-function namesIn(text: string, whole: boolean, forms: readonly string[], seek: ReturnType<typeof seeker>): Found[] {
+function namesIn(text: string, whole: boolean, forms: ReadonlyMap<string, readonly string[]>, seek: ReturnType<typeof seeker>): Found[] {
   let spans: [number, number][] | null = null;
-  const near = new Set<number>();
-  seek(text, (at) => { spans ??= spansOf(text, whole); if (spans.length) near.add(spanAt(spans, at)); });
+  const near = new Map<number, Set<string>>();   // by sentence: the first words that stand in it
+  seek(text, (at, head) => {
+    spans ??= spansOf(text, whole);
+    if (!spans.length) return;
+    const i = spanAt(spans, at), here = near.get(i);
+    if (here) here.add(head); else near.set(i, new Set([head]));
+  });
   const out: Found[] = [];
   if (!spans) return out;
-  for (const i of [...near].sort((a, b) => a - b)) {
+  for (const i of [...near.keys()].sort((a, b) => a - b)) {
     const [a, b] = spans[i], next = spans[i + 1];
+    const here = [...(near.get(i) as Set<string>)].flatMap((h) => forms.get(h) ?? []);
+    if (!here.length) continue;
     // a name whose own stop parts two sentences is still found: the next one is read with this, unless a line ends between them
     const upTo = next && !text.slice(b, next[0]).includes('\n') ? next[1] : b;
-    for (const f of findNames(text.slice(a, upTo), forms)) {
+    for (const f of findNames(text.slice(a, upTo), here)) {
       const at = a + f.at, end = a + f.end;
       if (at >= b) continue;   // the next sentence's own
       const [from, to] = around(spans, at, end);
@@ -168,9 +180,10 @@ export function mentionsOf(card: MentionCard, pages: readonly MentionPage[], oth
   const partKeys = new Set(parts.map(nameKey));
   const forms = [...own, ...parts, ...others];
   const out: Slip[] = [];
-  const seek = seeker(headsOf([...own, ...parts]));
+  const heads = byHead(forms);
+  const seek = seeker(heads);
   eachText(pages, (page, section, element, text, whole) => {
-    for (const f of namesIn(text, whole, forms, seek)) {
+    for (const f of namesIn(text, whole, heads, seek)) {
       if (!ownKeys.has(f.key) && !partKeys.has(f.key)) continue;
       out.push({ page, section, element, at: f.at, end: f.end, from: f.from, to: f.to, sentence: text.slice(f.from, f.to), part: !ownKeys.has(f.key) });
     }
@@ -214,10 +227,11 @@ export function mentionRows(boards: readonly BibleBoard[], pages: readonly Menti
     }
   }
   const all = [...forms, ...[...parts.values()].flat()];
-  const seek = seeker(headsOf(forms));
+  const heads = byHead(all);
+  const seek = seeker(heads);
   let order = 0;
   eachText(pages, (page, section, element, text, whole) => {
-    for (const f of namesIn(text, whole, all, seek)) {
+    for (const f of namesIn(text, whole, heads, seek)) {
       const named = byKey.get(f.key);
       if (!named) continue;
       order += 1;
