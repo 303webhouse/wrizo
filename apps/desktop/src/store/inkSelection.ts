@@ -18,7 +18,7 @@ function inside(p: Pt, poly: Pt[]): boolean {
 }
 
 // places along the line, evenly: a long straight stretch keeps few points, so counting its points would not say how much of it is inside
-function along(points: Stroke['points'], step: number): Pt[] {
+export function along(points: Stroke['points'], step: number): Pt[] {
   const out: Pt[] = [points[0]];
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1], b = points[i];
@@ -28,7 +28,7 @@ function along(points: Stroke['points'], step: number): Pt[] {
   return out;
 }
 
-const meets = (a: SelBox, b: SelBox) => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
+export const meets = (a: SelBox, b: SelBox) => a.x0 <= b.x1 && b.x0 <= a.x1 && a.y0 <= b.y1 && b.y0 <= a.y1;
 
 /** The box of what is selected, by its ink alone. Null when no ink is among them. */
 export function selectionBox(strokes: Stroke[], indices: number[]): SelBox | null {

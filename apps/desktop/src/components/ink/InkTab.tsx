@@ -7,10 +7,11 @@ import type { LetterKind, SheetShape, StrokeInk, StrokeNib, StrokeShapeKind, Str
 import { SHEET_SHAPES } from '../../store/inkSheet';
 import { LETTER_KINDS } from '../../store/inkLetter';
 import { GUTTERS, SCREEN_SHAPES, type Gutter, type ScreenShape } from '../../store/inkFrame';
+import type { ArrangeAct } from '../../store/inkArrange';
 import { SHAPE_KINDS } from '../../store/inkShape';
 import type { InkPen } from '../InkStratum';
 import { ERASER_ICON, SELECT_ICON, TIP_ICONS } from './inkIcons';
-import { CATCH_ICONS, CUT_ICON, GUTTER_ICONS, LETTER_ICONS, NIB_ICONS, SCREEN_ICONS, SHAPE_ICONS, SHEET_ICONS, UPRIGHT_ICON } from './inkChoiceIcons';
+import { ARRANGE_ICONS, CATCH_ICONS, CUT_ICON, GUTTER_ICONS, LETTER_ICONS, NIB_ICONS, SCREEN_ICONS, SHAPE_ICONS, SHEET_ICONS, UPRIGHT_ICON } from './inkChoiceIcons';
 import { InkTip } from './InkTip';
 import { inkDrawing, setInkTool, useInkTool, type SelectShape } from './inkTool';
 import type { ExportKind, ExportPaper } from '../../store/inkExport';
@@ -86,6 +87,10 @@ const GUTTER_TERM: Record<Gutter, DeskTermId> = { narrow: 'inkGutterNarrow', med
 const SHEET_WORD: Record<SheetShape, DeskTermId> = { page: 'inkSheetPage', frame: 'inkSheetFrame', spread: 'inkSheetSpread' };
 
 const SHAPES: readonly { id: SelectShape; term: DeskTermId }[] = [{ id: 'box', term: 'inkSelectBox' }, { id: 'loop', term: 'inkSelectLoop' }];
+
+// VISUAL 5.3 - the rest of Select, in Select's own row: each is quiet until it has something to do with what she has taken
+const ACTS: readonly { id: ArrangeAct | 'line'; term: DeskTermId }[] = [{ id: 'turn', term: 'inkTurn' }, { id: 'flip', term: 'inkFlip' }, { id: 'back', term: 'inkBack' }, { id: 'forward', term: 'inkForward' }, { id: 'line', term: 'inkLineUp' }];
+const EDGES: readonly { id: ArrangeAct; term: DeskTermId }[] = [{ id: 'left', term: 'inkLineLeft' }, { id: 'center', term: 'inkLineCenter' }, { id: 'right', term: 'inkLineRight' }, { id: 'top', term: 'inkLineTop' }, { id: 'middle', term: 'inkLineMiddle' }, { id: 'bottom', term: 'inkLineBottom' }];
 
 /** Her brushes, newest first: the one in her hand, then the ones she used before it this sitting, then the rest. */
 function brushList(inHand: StrokeTip, recent: readonly StrokeTip[]): StrokeTip[] {
@@ -172,6 +177,8 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const { pen } = opts;
   const named = (name: string) => ({ 'aria-label': name, 'data-tip': name });
   const tool = useInkTool();
+  const [lining, setLining] = useState(false);   // VISUAL 5.3: Line Up's six edges stand open until she presses it again
+  const can = (act: string) => ` ${tool.picked} `.includes(` ${act} `);
   const [out, setOut] = useState(exportSitting);
   const setExport = (next: Partial<typeof exportSitting>) => { exportSitting = { ...exportSitting, ...next }; setOut(exportSitting); };
   // VISUAL 1b.3: choosing anything to draw with puts Select down; taking Select up puts the eraser down
@@ -351,10 +358,28 @@ export function InkTab({ opts }: { opts: InkOpts }) {
           </div>
         </div>
         {tool.select && (
-          <div className="wz-ink-face-line wz-ink-shapes" role="radiogroup" aria-label={t('inkSelect')}>
-            {SHAPES.map((s) => (
-              <button key={s.id} type="button" role="radio" className="mode-tbtn wz-ink-shape wz-ink-glyph" data-shape={s.id} aria-checked={tool.shape === s.id} data-on={tool.shape === s.id ? 'true' : 'false'} {...named(t(s.term))} onClick={() => setInkTool({ shape: s.id })}>
-                {CATCH_ICONS[s.id]}
+          <div className="wz-ink-face-line wz-ink-shapes">
+            <div className="wz-ink-catch" role="radiogroup" aria-label={t('inkSelect')}>
+              {SHAPES.map((s) => (
+                <button key={s.id} type="button" role="radio" className="mode-tbtn wz-ink-shape wz-ink-glyph" data-shape={s.id} aria-checked={tool.shape === s.id} data-on={tool.shape === s.id ? 'true' : 'false'} {...named(t(s.term))} onClick={() => setInkTool({ shape: s.id })}>
+                  {CATCH_ICONS[s.id]}
+                </button>
+              ))}
+            </div>
+            <span className="wz-ink-sep" aria-hidden="true" />
+            {ACTS.map((a) => (
+              <button key={a.id} type="button" className="mode-tbtn wz-ink-act wz-ink-glyph" data-act={a.id} disabled={!can(a.id)} aria-expanded={a.id === 'line' ? lining && can('line') : undefined} {...named(t(a.term))}
+                onClick={() => { if (a.id === 'line') setLining((v) => !v); else inkDrawing()?.arrange(a.id); }}>
+                {ARRANGE_ICONS[a.id]}
+              </button>
+            ))}
+          </div>
+        )}
+        {tool.select && lining && can('line') && (
+          <div className="wz-ink-face-line wz-ink-lineup" role="group" aria-label={t('inkLineUp')}>
+            {EDGES.map((e) => (
+              <button key={e.id} type="button" className="mode-tbtn wz-ink-act wz-ink-glyph" data-act={e.id} {...named(t(e.term))} onClick={() => inkDrawing()?.arrange(e.id)}>
+                {ARRANGE_ICONS[e.id]}
               </button>
             ))}
           </div>
