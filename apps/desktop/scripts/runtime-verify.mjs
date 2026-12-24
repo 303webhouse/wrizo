@@ -999,7 +999,8 @@ export async function withHarness(scenario, opts = {}) {
   }
   const browserPath = findBrowser();
   // (a file that reads both rooms runs each room in its own process: the profile carries the FIRST process's pid, the one run-suite knows and sweeps - helpers/both-rooms.mjs)
-  const udd = path.join(os.tmpdir(), `ws-runtime-verify-${Number(process.env.WS_ROOM_OWNER) || process.pid}`);
+  // opts.profile: a second profile of the same run - a second device (with opts.keepProfile it is the same device opened again)
+  const udd = path.join(os.tmpdir(), `ws-runtime-verify-${Number(process.env.WS_ROOM_OWNER) || process.pid}${opts.profile ? `-${opts.profile}` : ''}`);
 
   // opts.port: the same origin across two runs (IndexedDB and localStorage are per origin). opts.keepProfile: the same browser profile across them - a browser killed by app.killBrowser() and opened again.
   const served = targetUrl ? null : await startServer(dist, opts.port);
