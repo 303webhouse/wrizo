@@ -329,8 +329,9 @@ function ranges(raw: Float64Array, share: number, seed: number): void {
     for (let c = 0; c < N; c += 1) if (deep[c] >= 0 && (best < 0 || deep[c] > deep[best])) best = c;
     if (best < 0) break;
     const x = best % W, y = (best - x) / W;
-    deep[best] = -1;
-    if (hearts.every(([a, b]) => long(a - x, b - y) > 26)) hearts.push([x, y]);
+    hearts.push([x, y]);
+    // everything near it is crossed out at once, so the land is walked once a range (Fable's, Dec 23)
+    for (let c = 0; c < N; c += 1) if (deep[c] >= 0) { const u = c % W, v = (c - u) / W; if (long(u - x, v - y) <= 26) deep[c] = -1; }
   }
   // a range may run right to the shore, and stands there as a cliff
   const dry = (x: number, y: number) => x >= 0 && y >= 0 && x <= W - 1 && y <= H - 1 && far[Math.round(y) * W + Math.round(x)] >= 1;
