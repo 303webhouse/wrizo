@@ -51,7 +51,7 @@ try { await withHarness(async (app) => {
   }
   for (const [name, theme] of [['P3 Arbor by day: the delete question, its Trash too, 4.5 to 1', 'plateau'], ['P4 Machina by day, the control: the same question', 'machina']]) {
     await open(theme, 'light', 'light');
-    const pages = await press('.wz-strip-item', '/^pages$/i'); await sleep(900);
+    const pages = await press('.wz-strip-item[data-category="reorg-docs"]', '/^pages$/i'); await sleep(900);
     const bin = await ev("(() => { const e = [...document.querySelectorAll('[data-page-act=\"trash\"]')].find((x) => x.getClientRects().length); if (!e) return false; e.click(); return true; })()");
     const up = await wait("!!document.querySelector('.wz-delete-dialog')", 'the question');
     await sleep(500);

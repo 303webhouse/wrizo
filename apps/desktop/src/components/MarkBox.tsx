@@ -72,7 +72,7 @@ export function MarkBox({ entryId }: { entryId: string }) {
         </button>
         <button type="button" data-mark-box-close="" aria-label={t('marksClose')} title={t('marksClose')} onClick={() => askMarks(entryId, { op: 'unbox' })}>{'×'}</button>
       </div>
-      <textarea ref={area} className="wz-markbox-words" data-mark-words="" rows={3} maxLength={NOTE_CAP} value={row.note ?? ''} aria-label={t('marksBoxLabel')} spellCheck
+      <textarea ref={area} className="wz-markbox-words" data-mark-words="" rows={3} maxLength={NOTE_CAP} value={row.note ?? ''} aria-label={t('marksBoxLabel')}
         onChange={(e) => markNote(entryId, row.id, e.target.value)} />
     </div>,
     document.body,
