@@ -12,6 +12,10 @@ import { themeLook, type LookName } from './names';
 import type { Seeing } from './seeing';
 import { keptSmall, smallPicture, SMALL_H, SMALL_W } from './thumbs';
 import './map-looks.css';
+import type { PageMapWish, PageMapPicture } from './pageMap';
+
+// her map in Page Ink (pageMap.ts), by name for the harness's sheet until the Map Section calls it; nothing of it loads until it is called
+if (typeof window !== 'undefined') (window as Window & { wrizoPageMap?: (wish: PageMapWish) => Promise<PageMapPicture | null> }).wrizoPageMap = (wish) => import('./pageMap').then((m) => m.pageMap(wish));
 
 /** the other themes' own looks, in the order of the theme picker; one whose drawing is not in the tree is not offered */
 const THEMES: readonly (readonly [ThemeId, LookName, string])[] = [['plateau', 'arbor', 'Arbor'], ['flux', 'flux', 'Flux'], ['machina', 'machina', 'Machina'], ['nomad', 'sand', 'Nomad']];
