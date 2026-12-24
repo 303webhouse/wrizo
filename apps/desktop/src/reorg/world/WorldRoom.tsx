@@ -183,9 +183,9 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   }, [menu]);
   const standing = (slot: Side): WorldBoard | undefined => byId(picked[slot]) ?? byId(room[slot].board);
   const peopleBoard = standing('people'), mapBoard = standing('map'), timelineBoard = standing('timeline');
-  // she has just come in: the theme's own arrival, once (studio/world/arriving.ts). It waits for the land's picture, or for the lines where the look is lines
+  // she has just come in: the theme's own arrival, once (studio/world/arriving.ts). Where it uncovers the land it waits for the land's picture; Machina's lays three sheets on the table, so it plays at once
   const land = mapBoard ? landRecord(liveBoxes(getJournalEntry(mapBoard.id)?.boxes).find((b) => b.kind === 'board-meta')?.land) : null;
-  useArriving(table, { off: inSplit, picture: !land?.held ? null : lookInForce(land.look, theme) === 'machina' ? '[data-map-land][data-painted]' : '[data-map-look]' });
+  useArriving(table, { off: inSplit, picture: !land?.held || theme === 'machina' ? null : lookInForce(land.look, theme) === 'machina' ? '[data-map-land][data-painted]' : '[data-map-look]' });
   // the Page she came from: the split mark puts a panel's Board beside it, and her there
   const trip = worldTrip();
   const came = !inSplit && trip?.drawerId === drawerId && !trip.noSplit ? getJournalEntry(trip.pageId) : null;

@@ -6,7 +6,7 @@
 //   A5  never beside a Page
 //   A6  a map with no land: the arrival goes at once, the wind alone, and the names come after
 //   A7  the wind moves: the land's picture is uncovered from the left (a mask in motion), and the room has no scroll bar for it
-//   A8  Machina is as it was: the mark comes and goes, and nothing moves for it yet
+//   A8  in Machina (Dec 23, 11:30 pm) it plays at once, land or no land: three sheets land askew and straighten, the line is drawn after them; her people can be pressed meanwhile, nothing scrolls, and nothing is left
 // Verdict: `NOMAD-ARRIVING VERIFY: PASS|FAIL`. Run on Actions (harness.yml).
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -36,7 +36,7 @@ await withHarness(async (app) => {
   };
   const enter = () => ev("(() => { window.__said = []; window.__first = null; document.querySelector('.nomad-here')?.click(); const d = document.querySelector('[data-world-door]'); d?.click(); return !!d; })()");
   const settled = () => soft("!!document.querySelector('.wz-world') && !document.querySelector('.wz-world').hasAttribute('data-arriving') && window.__said.length > 1", 12000);
-  const said = () => ev('window.__said'), left = () => ev("({ mark: document.querySelector('.wz-world').hasAttribute('data-arriving') || document.querySelector('.wz-world').hasAttribute('data-waited'), moving: document.getAnimations().filter((a) => /^nomad-(uncover|wind|name)$/.test(a.animationName || '')).length })");
+  const said = () => ev('window.__said'), left = () => ev("({ mark: document.querySelector('.wz-world').hasAttribute('data-arriving') || document.querySelector('.wz-world').hasAttribute('data-waited'), moving: document.getAnimations().filter((a) => /^(nomad-(uncover|wind|name)|machina-(lay|draw))/.test(a.animationName || '')).length })");
   const words = (l) => l.map((x) => x[0]), took = (l) => { const i = l.findIndex((x) => x[0].startsWith('go')); return i < 0 || !l[i + 1] ? null : l[i + 1][1] - l[i][1]; };
 
   await boot('nomad', true);
@@ -71,8 +71,14 @@ await withHarness(async (app) => {
 
   await boot('nomad', false); await enter(); await settled(); const bare = await said();
   ok('A6 with no land it goes at once and the names come after', words(bare).filter((x) => x !== 'out').join() === 'go,none' && took(bare) >= 700 && took(bare) <= 1300, J({ said: bare, took: took(bare) }));
-  await boot('machina', true); await enter(); await settled(); const mach = await said(), mm = await left();
-  ok('A8 in Machina the mark comes and goes and nothing moves', words(mach).some((x) => x.startsWith('go')) && words(mach).at(-1) === 'none' && mm.moving === 0, J({ said: mach, left: mm }));
+// PARKED, NOT DELETED (Machina's arrival is drawn: Fable, Dec 23, 10:36 pm). As it stood, verbatim:
+  //>await boot('machina', true); await enter(); await settled(); const mach = await said(), mm = await left();
+  //>ok('A8 in Machina the mark comes and goes and nothing moves', words(mach).some((x) => x.startsWith('go')) && words(mach).at(-1) === 'none' && mm.moving === 0, J({ said: mach, left: mm }));
+  await boot('machina', true);
+  // every moving thing is written down as it starts, in the page
+  await ev("(() => { window.__moves = []; document.addEventListener('animationstart', (e) => { if (/^machina-/.test(e.animationName)) { const r = e.target.getBoundingClientRect(); window.__moves.push([e.animationName, String(e.target.className).split(' ')[0], document.documentElement.scrollWidth - innerWidth]); } }, true); return null; })()");
+  await enter(); await soft("document.querySelector('.wz-world')?.getAttribute('data-arriving') === 'go' && !!document.querySelector('[data-world-card=\"maren\"]')", 5000); const midM = await ev('window.__reach()'); await settled(); const mach = await said(), mm = await left(), moves = await ev('window.__moves');
+  ok('A8 in Machina three sheets are laid, then the line is drawn; nothing waits, nothing is left', words(mach).filter((x) => x !== 'out').join() === 'go,none' && took(mach) >= 700 && took(mach) <= 1300 && mm.moving === 0 && !mm.mark && midM.row && midM.back && ['machina-lay-map', 'machina-draw-line'].every((n) => moves.some((m) => m[0] === n)) && moves.some((m) => /machina-lay-(left|right)/.test(m[0])) && moves.every((m) => m[2] <= 0), J({ said: mach, took: took(mach), moves, going: midM, left: mm }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
