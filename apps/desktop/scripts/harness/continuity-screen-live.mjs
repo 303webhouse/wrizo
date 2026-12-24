@@ -17,6 +17,7 @@
 //   K14 as the pictures have it: the Page's mark can be seen on its white row; a Card's strip carries its picture, or its letter where it has none
 //   K15 the foot stands at the menu's foot, before she presses and after
 //   K17 [theme] what she reads is readable (4.5 or better) on the Page's paper and on a Card, with the Page's tone light and dark
+//   K19 each kind stands in the sheet's margin, past her words, where a Comment's number stands, and under the number where both are on one line (Fable, Dec 23, 11:33 pm)
 //   K18 a scroll does not look her lines up again, and each kind stays beside its line (Fable, Dec 23, 11:13 pm)
 //   K16 a Page longer than one press can read (the road's own cap), or with no words, is said before anything is sent
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-continuity-<screen>.jpg.
@@ -31,7 +32,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 21;
+const WANT = 22;
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'mobile-b-frames');
 mkdirSync(FRAMES, { recursive: true });
 
@@ -69,7 +70,7 @@ await withHarness(async (app) => {
   const frame = async (name) => writeFileSync(path.join(FRAMES, `MOBILE-B-continuity-${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
   const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); await app.waitFor("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'a fresh app', timeout: 60000 }); };
   let n = 0;
-  const open = async ({ width = 1366, height = 768, noAi = false, road = true, cards = true, answer = ANSWER, words = SEVEN, theme = null } = {}) => {
+  const open = async ({ width = 1366, height = 768, noAi = false, road = true, cards = true, answer = ANSWER, words = SEVEN, theme = null, marks = null } = {}) => {
     const tag = `${Date.now().toString(36)}-${++n}`;
     await app.emulateDpr(1, width, height);
     await ev("location.hash = '#/'; null"); await sleep(400);
@@ -82,6 +83,7 @@ await withHarness(async (app) => {
       ${cards ? `W.wrizoCreateJournalPage({ id: ${J(ids.people)}, text: 'People', pageType: 'board', projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z', boxes: ${J(PEOPLE)} });
       W.wrizoCreateJournalPage({ id: ${J(ids.map)}, text: 'Map', pageType: 'board', projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:01.000Z', boxes: ${J(MAP)} });` : ''}
       ${cards ? '' : "W.wrizoPatchProject(b.id, { docSettings: { menuType: 'story' } });"}
+      ${marks ? `W.wrizoPatchEntry(${J(ids.seven)}, { pageSettings: { marks: ${J(marks)} } });` : ''}
       for (const id of [${J(ids.one)}, ${J(ids.seven)}]) localStorage.setItem('wrizo-mode-page-' + id, 'drafting');
       W.wrizoFlushNow(); return null; })()`);
     await ev(`${theme ? `window.wrizoTheme.set(${J(theme)}); ` : ''}history.replaceState(null, '', '/?reorg=1&plans=1#/page/${ids.seven}'); null`);
@@ -232,6 +234,17 @@ await withHarness(async (app) => {
   }
   await frame('1366-toomuch');
   ok('K16 a Page longer than one press can read, or with no words, is said before anything is sent', J(said) === J([['This Page is more than one press can read.', false, 0], ['This Page has no words yet.', false, 0]]), { said });
+
+  // K19: her first line carries a Comment
+  await open({ width: 2560, height: 1250, marks: [{ id: 'cm1', q: 'younger', pre: 'Her ', post: ' brother Jory was late, ', c: 1, note: 'a note', at: '2026-12-23T10:00:00.000Z', h: 4 }] });
+  await openBack();
+  await press('[data-cc-door]', 900);
+  await check();
+  await sleep(800);
+  const beside = await ev("(() => { const ed = document.querySelector('.forward-only-editor'); const col = ed.getBoundingClientRect().right - (parseFloat(getComputedStyle(ed).paddingRight) || 0); const box = (e) => { const r = e.getBoundingClientRect(); return { left: Math.round(r.left), top: Math.round(r.top), bottom: Math.round(r.bottom) }; }; const n = document.querySelector('[data-mark-number]'); return { col: Math.round(col), number: n ? box(n) : null, words: Array.from(document.querySelectorAll('[data-cc-margin]'), (s) => Object.assign({ word: s.textContent }, box(s))) }; })()");
+  await frame('2560-margin');
+  ok('K19 each kind stands in the sheet\'s margin, past her words, and under a Comment\'s number where both are on one line',
+    !!beside.number && beside.words.length === 2 && beside.words.every((w) => w.left >= beside.col) && beside.words[0].top >= beside.number.bottom && beside.words[0].top - beside.number.bottom <= 10 && Math.abs(beside.words[0].left - beside.number.left) <= 2, beside);
 
   // K18: a long Page, scrolled
   await open({ words: SEVEN + '\n\nThe tide came in under the quay.'.repeat(80) });
