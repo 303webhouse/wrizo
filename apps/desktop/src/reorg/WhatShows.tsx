@@ -15,8 +15,8 @@ import { MoveMark, TrashMark } from './menuMarks';
 // WHAT SHOWS (TRUST; Fable, Dec 24; the brief world-sections-build-brief-dec23.md section 3, pictures 02 and 09): the chosen world Section's own tools, in the Sections tab, with the page in full view
 // beside them. Whom the Page names and where it names them first, whom it does not (off until she ticks), and the order. Nothing here is written into the Section but her presses (pageSettings.builds).
 // TIP 3: five presses let something in for everyone listed; a person's ▾ holds the same for them alone, her words as they will print, Card Changed with Take It, and the Bio.
-const ALL: Record<Part, 'worldPartLines' | 'worldPartHouses' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullNames'> = { line: 'worldPartLines', house: 'worldPartHouses', born: 'worldPartBorn', alsoCalled: 'worldPartAlso', fullName: 'worldPartFullNames' };
-const ONE: Record<Part, 'worldPartLine' | 'worldPartHouse' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullName'> = { line: 'worldPartLine', house: 'worldPartHouse', born: 'worldPartBorn', alsoCalled: 'worldPartAlso', fullName: 'worldPartFullName' };
+const ALL: Record<Part, 'worldPartLines' | 'worldPartPortraits' | 'worldPartHouses' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullNames'> = { line: 'worldPartLines', portrait: 'worldPartPortraits', house: 'worldPartHouses', born: 'worldPartBorn', alsoCalled: 'worldPartAlso', fullName: 'worldPartFullNames' };
+const ONE: Record<Part, 'worldPartLine' | 'worldPartPortrait' | 'worldPartHouse' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullName'> = { line: 'worldPartLine', portrait: 'worldPartPortrait', house: 'worldPartHouse', born: 'worldPartBorn', alsoCalled: 'worldPartAlso', fullName: 'worldPartFullName' };
 
 export interface SectionNamed { id: string; name: string }
 export function WhatShows({ entry, sections, onBack, onUp, onDown, onTrash, canUp, canDown }: {
@@ -57,7 +57,7 @@ export function WhatShows({ entry, sections, onBack, onUp, onDown, onTrash, canU
         <div className="wz-shows-parts">
           {mine.map((k) => <button key={k} type="button" className="wz-shows-part" data-shows-one={k} aria-pressed={r.show[k]} onClick={() => press((b, at) => pressOne(b, r, k, !r.show[k], at))}>{t(ONE[k])}</button>)}
         </div>
-        {mine.filter((k) => r.show[k]).map((k) => (
+        {mine.filter((k) => r.show[k] && k !== 'portrait').map((k) => (
           <div key={k} className="wz-shows-field">
             <span><span>{t(ONE[k])}</span>{k === 'line' && <span>{t('worldTrueOne')}</span>}</span>
             {k === 'line'
@@ -89,6 +89,7 @@ export function WhatShows({ entry, sections, onBack, onUp, onDown, onTrash, canU
           <span className="wz-shows-who"><span><span className="wz-shows-name">{r.first ? r.shown : r.name}</span>{r.changed.length > 0 && <span className="wz-shows-changed" data-shows-changed="">{t('worldCardChanged')}</span>}</span>
             {r.first && <span className="wz-shows-where">{t('worldFirstIn').replace('{s}', where(r.first.section))}</span>}
             {r.others.length > 0 && <span className="wz-shows-where">{t('worldAlsoHere').replace('{n}', r.others.join(', '))}</span>}
+            {r.trashed && <span className="wz-shows-where" data-shows-trashed="">{t('worldCardTrashed')}</span>}
           </span>
         </label>
         <button type="button" className="wz-shows-more" data-shows-more="" aria-expanded={openRow === r.card} aria-label={t('worldMore').replace('{n}', r.first ? r.shown : r.name)} onClick={() => setOpenRow(openRow === r.card ? null : r.card)}><span aria-hidden="true">{openRow === r.card ? '▴' : '▾'}</span></button>

@@ -71,6 +71,11 @@
 .wz-built[data-built-world] .wz-row{ padding-left:0; text-indent:0; margin-bottom:.1em; }
 .wz-built[data-built-world] .wz-row:not(.wz-built-left){ margin-bottom:.35em; }
 .wz-built-gap{ height:.8em; }
+/* portraits (components/CastBody.tsx; picture 04): the picture beside the name, its place empty where there is none */
+.wz-cast-entry{ display:flex; align-items:center; gap:1.2em; margin:0 0 1em; white-space:normal; }
+.wz-cast-picture{ flex:0 0 4.5em; height:6em; }
+.wz-cast-picture img{ display:block; width:100%; height:100%; object-fit:cover; }
+.wz-cast-words{ flex:1 1 auto; min-width:0; }
 .wz-built-title{ text-align:center; font-size:1.5em; margin:0 0 1em; }
 .wz-built-none{ text-align:center; color:var(--ink-on-paper-low, #525A62); }
 .reorg-parts-list .reorg-parts-builds{ text-transform:uppercase; letter-spacing:.06em; border:1px solid currentColor; padding:0 5px; }

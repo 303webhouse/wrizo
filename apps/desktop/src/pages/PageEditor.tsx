@@ -49,7 +49,8 @@ import { BuiltList } from '../components/BuiltList';
 import { ImportReferences, type RefItem } from '../components/ImportReferences';
 import { requestDelete } from '../store/deleteGate';
 import { buildsItself, citedInDoc, sourceList } from '../store/builtSources';
-import { buildsOf, buildsWorld, worldText, worldTimeline } from '../store/worldSections';
+import { buildsOf, buildsWorld, castEntries, worldText, worldTimeline } from '../store/worldSections';
+import { CastBody } from '../components/CastBody';
 import { TimelineBody } from '../components/TimelineBody';
 import { layoutStyleFor } from '../store/references';
 import { addReferenceBoard } from '../store/referenceActs';
@@ -1152,7 +1153,7 @@ function PageEditorView({ id }: { id: string }) {
       ) : built ? (
         <BuiltList text={listNow()} t={dt} onImport={!buildsOf(entry) && refStyle && mode === 'drafting' ? () => setImporting(id) : null}
           world={buildsOf(entry) ? { name: entry.pageSettings?.name ?? '', empty: dt(buildsOf(entry)?.kind === 'timeline' ? 'worldNoEvents' : 'worldNoneNamed') } : undefined}
-          body={(() => { const tl = worldTimeline(getJournalEntry(id) ?? entry); return tl ? <TimelineBody head={tl.builds.head?.v.trim() ?? ''} rows={tl.rows} /> : undefined; })()}
+          body={(() => { const at = getJournalEntry(id) ?? entry, tl = worldTimeline(at); if (tl) return <TimelineBody head={tl.builds.head?.v.trim() ?? ''} rows={tl.rows} />; const people = castEntries(at); return people?.some((x) => x.portrait) ? <CastBody entries={people} /> : undefined; })()}
           type={{ width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}
           onUndo={builtUndo?.id === id ? () => { const was = builtUndo.text; setBuiltUndo(null); if (buildsOf(entry)) takeOver(true); writeSection(was); } : null}
           onEdit={() => { setBuiltUndo(null); const words = listNow(); if (buildsOf(entry)) takeOver(true); writeSection(words); }} />

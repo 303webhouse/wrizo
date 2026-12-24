@@ -8,7 +8,7 @@ const put = (b: Builds, card: string, next: (c: CardChoice) => CardChoice): Buil
 
 /** Lets one part of one person in, or leaves it out again; her held words are kept either way. */
 export function pressOne(b: Builds, row: CastRow, part: Part, on: boolean, at: string): Builds {
-  return put(b, row.card, (c) => ({ ...c, show: { ...c.show, [part]: { on, at } }, ...(on && !c.held?.[part] ? { held: { ...c.held, [part]: { mine: row.facts[part], at } } } : {}) }));
+  return put(b, row.card, (c) => ({ ...c, show: { ...c.show, [part]: { on, at } }, ...(on && part !== 'portrait' && !c.held?.[part] ? { held: { ...c.held, [part]: { mine: row.facts[part], at } } } : {}) }));   // a picture follows the Board: nothing held
 }
 /** The same for everyone listed now. */
 export const pressAll = (b: Builds, rows: readonly CastRow[], part: Part, on: boolean, at: string): Builds => rows.filter((r) => r.on).reduce((made, r) => pressOne(made, r, part, on, at), b);

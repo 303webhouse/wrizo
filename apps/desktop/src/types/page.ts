@@ -113,7 +113,7 @@ export interface PageSettings {
   export?: { last?: string; name?: string };
   // A SECTION FROM HER WORLD (TRUST, Dec 24; store/worldSections.ts, joined across devices by store/carryBuilds.ts): which Board it reads and her presses, never the words it shows. Nick's yes of Dec 23,
   // 4:08 pm. Absent on every other Page. A fact about THIS Section, never dress: store/pageDefaults.ts strips it from the per-user default.
-  builds?: { kind: 'characters' | 'timeline' | 'map'; board: { id: string; at: string }; order?: { by: 'first' | 'az'; at: string }; cards?: Record<string, { who?: { in: boolean; at: string }; show?: Partial<Record<'line' | 'house' | 'born' | 'alsoCalled' | 'fullName', { on: boolean; at: string }>>; held?: Partial<Record<'line' | 'house' | 'born' | 'alsoCalled' | 'fullName', { mine: string; was?: string; at: string }>> } | undefined>; own?: { v: boolean; at: string } };
+  builds?: { kind: 'characters' | 'timeline' | 'map'; board: { id: string; at: string }; order?: { by: 'first' | 'az'; at: string }; cards?: Record<string, { who?: { in: boolean; at: string }; show?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName', { on: boolean; at: string }>>; held?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName', { mine: string; was?: string; at: string }>> } | undefined>; own?: { v: boolean; at: string } };
   // HER MARKS (Marks tip 0, Dec 23; store/marks.ts, joined across devices by store/carryMarks.ts): her highlights and the remarks on them, kept BESIDE the words, by id. Absent until she makes one. A fact about THESE words, never dress: pageDefaults strips it, a split Part does not inherit it.
   marks?: Stored[];
 }

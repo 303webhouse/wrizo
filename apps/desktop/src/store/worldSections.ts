@@ -1,8 +1,8 @@
 import type { JournalEntry } from '../types';
-import { liveBoxes } from './boxTombstones';
-import { castOf, castText, type CastChoices, type CastRow } from './cast';
+import { isTombstoned, liveBoxes, stashedBoxes } from './boxTombstones';
+import { castEntries as entriesOf, castOf, castOpen, castText, type CastChoices, type CastEntry, type CastRow } from './cast';
 import { deskTerm } from './deskLexicon';
-import { getJournalEntries, getJournalEntry } from './persistence';
+import { getDeletedEntries, getJournalEntries, getJournalEntry } from './persistence';
 import { eventsOf, shows, timelineMarkdown, type EventNow, type EventShown, type TimelineBuilds } from './worldTimeline';
 
 // A SECTION FROM HER WORLD (TRUST; Fable, Dec 24: world-sections-build-brief-dec23.md, its section 5 and my tip 0 with his eight lines). Such a Section holds no words of hers: which Board it reads and her
@@ -43,15 +43,20 @@ function saying(e: Sec, ids?: readonly string[]): { id: string; text: string }[]
 let last: { key: string; rows: CastRow[] } | null = null;
 /** Who the Section lists, by its Board; nothing where the Board is gone. */
 export function worldCast(e: Sec, ids?: readonly string[]): CastRow[] {
-  const b = buildsOf(e), board = b?.kind === 'characters' ? getJournalEntry(b.board.id) : null;
+  const b = buildsOf(e), standing = b?.kind === 'characters' ? getJournalEntry(b.board.id) : null;
+  // a Board in the Trash: what she let in stays on the page, and each row says so (the brief, section 5)
+  const board = standing ?? (b?.kind === 'characters' ? getDeletedEntries().find((x) => x.id === b.board.id) ?? null : null);
   if (!b || !board) return [];
-  const boxes = liveBoxes(board.boxes), sections = saying(e, ids);
+  const live = liveBoxes(board.boxes), sections = saying(e, ids);
+  // her Cards in the Trash are read for their names alone, so that what she let in of one can stay
+  const away = stashedBoxes(board.boxes).filter(isTombstoned).map((x) => ({ ...x, deletedAt: undefined }));
+  const boxes = [...live, ...away], trashed = new Set((standing ? away : boxes).map((x) => x.id));
   // the Boards her Cards' links reach (a House may stand on another)
   const linked = [...new Set(boxes.flatMap((x) => Object.values(x.fields ?? {}).flatMap((v) => (v && typeof v === 'object' && typeof (v as { e?: unknown }).e === 'string' ? [(v as { e: string }).e] : []))))]
     .filter((id) => id !== board.id).flatMap((id) => { const x = getJournalEntry(id); return x?.pageType === 'board' ? [{ id, name: '', boxes: liveBoxes(x.boxes) }] : []; });
-  const key = JSON.stringify([e.id, b, boxes, linked, sections]);
+  const key = JSON.stringify([e.id, b, boxes, [...trashed], linked, sections]);
   if (last?.key === key) return last.rows;
-  const rows = castOf({ id: board.id, name: '', boxes }, sections, b.cards, [{ id: board.id, name: '', boxes }, ...linked]);
+  const rows = castOf({ id: board.id, name: '', boxes }, sections, b.cards, [{ id: board.id, name: '', boxes }, ...linked], trashed);
   if (b.order?.by === 'az') rows.sort((x, y) => x.shown.localeCompare(y.shown));
   last = { key, rows };
   return rows;
@@ -63,6 +68,12 @@ export function worldTimeline(e: Sec): { builds: TimelineBuilds; events: EventNo
   const builds = b as unknown as TimelineBuilds, board = getJournalEntry(b.board.id);
   const events = board && !board.deletedAt ? eventsOf(liveBoxes(board.boxes), { event: deskTerm('eventKind'), when: deskTerm('eventFieldWhen') }) : [];
   return { builds, events, rows: shows(builds, events) };
+}
+/** THE SECTION PERSON BY PERSON, FOR A PAGE OR A FILE THAT SETS A PICTURE BESIDE A NAME (Publish, Word, PDF): each listed one's lines and their portrait's file. Null: names alone, or not a Characters Section. */
+export function castEntries(e: Sec, ids?: readonly string[]): CastEntry[] | null {
+  if (buildsOf(e)?.kind !== 'characters') return null;
+  const rows = worldCast(e, ids);
+  return castOpen(rows) ? entriesOf(rows, (k) => deskTerm(k)) : null;
 }
 /** The words the Section stands as: characters (store/cast.ts castText: names alone centred; with anything let in, at the left) or the timeline's (store/worldTimeline.ts). */
 export const worldText = (e: Sec, ids?: readonly string[]): string => {

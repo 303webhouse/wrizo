@@ -9,7 +9,7 @@ import { peopleRows } from './worldRoom';
 // (store/worldRoom.ts). Pure: nothing is read from the store and nothing is kept.
 
 /** What can be let in of one Person's Card. */
-export const PARTS = ['line', 'house', 'born', 'alsoCalled', 'fullName'] as const;
+export const PARTS = ['line', 'portrait', 'house', 'born', 'alsoCalled', 'fullName'] as const;   // the presses' own order (picture 04). A portrait is a picture: it follows the Board and is never held
 export type Part = typeof PARTS[number];
 /** Her own copy of a word let in; `was`: what the Card said then, only where hers differs. */
 export interface Held { mine: string; was?: string; at: string }
@@ -40,12 +40,14 @@ export interface CastRow {
   held: Partial<Record<Part, Held>>;
   /** let in, and the Card says otherwise now */
   changed: Part[];
+  /** her Card, or its Board, is in the Trash: what she let in stays, and nothing is drawn from the Card */
+  trashed: boolean;
 }
 
 const capital = (s: string): string => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 
 /** Every Person of the Board: those the Page names first, in the order it first names them, then the rest by name. `boards`: any others a Card's links reach (its House). */
-export function castOf(board: BibleBoard, sections: readonly CastSection[], choices: CastChoices = {}, boards: readonly BibleBoard[] = [board]): CastRow[] {
+export function castOf(board: BibleBoard, sections: readonly CastSection[], choices: CastChoices = {}, boards: readonly BibleBoard[] = [board], trashed: ReadonlySet<string> = new Set()): CastRow[] {
   // a Card of the Tutor's words is never hers to list (Save This Talk)
   const talk = new Set(kindedCards(board).filter((c) => c.card.talk).map((c) => c.card.id));
   const also = new Map<string, string[]>();
@@ -63,18 +65,24 @@ export function castOf(board: BibleBoard, sections: readonly CastSection[], choi
     const shown = !mentions.length || full ? p.name : capital(written(mentions[0].key));
     const said = [...new Set(mentions.map((m) => m.key))].filter((k) => others.some((o) => nameKey(o) === k)).map((k) => capital(written(k)));
     const card = people.get(p.card), choice = choices[p.card];
-    const facts: Record<Part, string> = { line: card?.words ?? '', house: card?.house?.name ?? '', born: card?.born ?? '', alsoCalled: others.join(', '), fullName: p.name };
     const show = Object.fromEntries(PARTS.map((k) => [k, !!choice?.show?.[k]?.on])) as Record<Part, boolean>;
     const held = choice?.held ?? {};
+    // a trashed Card says nothing new: what she holds stands as its facts, and there is no picture of it
+    const away = trashed.has(p.card);
+    const facts: Record<Part, string> = away
+      ? (Object.fromEntries(PARTS.map((k) => [k, k === 'portrait' ? '' : held[k]?.mine ?? ''])) as Record<Part, string>)
+      : { line: card?.words ?? '', portrait: card?.picture ?? '', house: card?.house?.name ?? '', born: card?.born ?? '', alsoCalled: others.join(', '), fullName: p.name };
     return {
       card: p.card, name: p.name, shown,
       first: mentions.length ? { section: mentions[0].section, at: mentions[0].at } : null,
       others: said.filter((o) => o !== shown),
       on: choice?.who?.in ?? mentions.length > 0,
       facts, show, held,
-      changed: PARTS.filter((k) => show[k] && !!held[k] && facts[k] !== (held[k]!.was ?? held[k]!.mine)),
+      changed: away ? [] : PARTS.filter((k) => k !== 'portrait' && show[k] && !!held[k] && facts[k] !== (held[k]!.was ?? held[k]!.mine)),
+      trashed: away,
     };
-  });
+  // a Card in the Trash stays only for what she let in (a name the Page merely says goes with its Card)
+  }).filter((r) => !r.trashed || (r.on && (choices[r.card]?.who?.in === true || PARTS.some((k) => r.show[k]))));
   const order = (r: CastRow): [number, number] => (r.first ? [sections.findIndex((s) => s.id === r.first!.section), r.first.at] : [Infinity, 0]);
   return rows.sort((a, b) => { const x = order(a), y = order(b); return x[0] - y[0] || x[1] - y[1] || a.name.localeCompare(b.name); });
 }
@@ -82,13 +90,22 @@ export function castOf(board: BibleBoard, sections: readonly CastSection[], choi
 /** The names as they stand on the page: hers who are listed, in the rows' order. */
 export const castLines = (rows: readonly CastRow[]): string[] => rows.filter((r) => r.on).map((r) => r.shown);
 
+const value = (r: CastRow, k: Part): string => (r.show[k] ? (r.held[k]?.mine ?? '').replace(/\s*\n\s*/g, ' ').trim() : '');
+const pictureOfRow = (r: CastRow): string | null => (r.show.portrait && r.facts.portrait ? r.facts.portrait : null);
+
+/** One listed person as the page sets them: their lines, and their picture where she let portraits in and they have one. */
+export interface CastEntry { card: string; text: string; portrait: string | null }
+export function castEntries(rows: readonly CastRow[], say: (k: 'worldBorn' | 'worldAlsoCalled') => string): CastEntry[] {
+  return rows.filter((r) => r.on).map((r) => {
+    const house = value(r, 'house'), born = value(r, 'born'), alsoCalled = value(r, 'alsoCalled');
+    const text = [`**${value(r, 'fullName') || r.shown}**${house ? ` *${house}*` : ''}`, born && say('worldBorn').replace('{v}', born), alsoCalled && say('worldAlsoCalled').replace('{v}', alsoCalled), value(r, 'line')].filter(Boolean).join('\n');
+    return { card: r.card, text, portrait: pictureOfRow(r) };
+  });
+}
+/** Anything more than names is let in: the page stands at the left. */
+export const castOpen = (rows: readonly CastRow[]): boolean => rows.some((r) => r.on && (!!pictureOfRow(r) || PARTS.some((k) => k !== 'portrait' && !!value(r, k))));
+
 /** The Section's words. Names alone stand centred, as in a playbill; the moment anything more is let in they stand at the left, each person's name, then what she let in, a line apart. */
 export function castText(rows: readonly CastRow[], say: (k: 'worldBorn' | 'worldAlsoCalled') => string): string {
-  const listed = rows.filter((r) => r.on);
-  const value = (r: CastRow, k: Part): string => (r.show[k] ? (r.held[k]?.mine ?? '').replace(/\s*\n\s*/g, ' ').trim() : '');
-  if (!listed.some((r) => PARTS.some((k) => value(r, k)))) return castLines(rows).map((n) => `>< ${n}`).join('\n');
-  return listed.map((r) => {
-    const house = value(r, 'house'), born = value(r, 'born'), alsoCalled = value(r, 'alsoCalled');
-    return [`**${value(r, 'fullName') || r.shown}**${house ? ` *${house}*` : ''}`, born && say('worldBorn').replace('{v}', born), alsoCalled && say('worldAlsoCalled').replace('{v}', alsoCalled), value(r, 'line')].filter(Boolean).join('\n');
-  }).join('\n\n');
+  return castOpen(rows) ? castEntries(rows, say).map((e) => e.text).join('\n\n') : castLines(rows).map((n) => `>< ${n}`).join('\n');
 }

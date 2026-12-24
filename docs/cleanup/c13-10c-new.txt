@@ -3203,3 +3203,6 @@ worldYourOrder=In Your Order
 worldUpTo=Up to Here
 worldMoved=Moved on the Board
 worldCardGone=Card in the Trash
+worldPartPortraits=Portraits
+worldPartPortrait=Portrait
+worldCardTrashed=This Card is in the Trash

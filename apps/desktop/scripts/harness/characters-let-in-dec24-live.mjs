@@ -36,7 +36,9 @@ try {
     if (!(await js("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await press('.wz-sliver-grip'); }
     await press('#wz-sliver-tab-parts');
     const offered = await js("[...document.querySelectorAll('.wz-sliver [data-shows-press]')].map((b) => [b.textContent, b.getAttribute('aria-pressed')])");
-    ok('V1 What Shows offers the five presses, none pressed', J(offered) === J([['Lines', 'false'], ['Houses', 'false'], ['Born', 'false'], ['Also Called', 'false'], ['Full Names', 'false']]), offered);
+    // SUPERSEDED (Dec 24: the Portraits press is built). The old line, verbatim:
+    // ok('V1 What Shows offers the five presses, none pressed', J(offered) === J([['Lines', 'false'], ['Houses', 'false'], ['Born', 'false'], ['Also Called', 'false'], ['Full Names', 'false']]), offered);
+    ok('V1 [successor: and Portraits] What Shows offers the six presses, none pressed', J(offered) === J([['Lines', 'false'], ['Portraits', 'false'], ['Houses', 'false'], ['Born', 'false'], ['Also Called', 'false'], ['Full Names', 'false']]), offered);
     await press('.wz-sliver [data-shows-press="line"]');
     const lines = [await js(PAGE), await js(BOLD), await js("document.querySelector('.wz-sliver [data-shows-press=\"line\"]').getAttribute('aria-pressed')")];
     ok('V2 Lines lets each one\'s line in, at the left, the names in bold', J(lines[0]) === J(['Maren', 'Harbourmaster of Varn. She drowned Tam.', 'Jory', 'Sails the salt barges.']) && J(lines[1]) === J(['Maren', 'Jory']) && lines[2] === 'true', lines);
