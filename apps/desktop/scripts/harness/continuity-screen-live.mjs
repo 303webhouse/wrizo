@@ -119,12 +119,12 @@ await withHarness(async (app) => {
     J(strips) === J([['Kin', [['Chapter Seven', LINE_KIN], ['People · Jory Oake · Born', 'Ledger 389'], ['People · Maren Oake · Born', 'Ledger 391']]], ['Name', [['Chapter Seven', LINE_NAME], ['Map · Orrin’s Ford', 'A day upriver on the Sele.']]]])
       && /Asked/.test(head || '') && /2 Pairs/.test(head || '') && /Chapter Seven and 3 Cards, read by AI\./.test(foot || '') && /It can miss things\./.test(foot || ''), { strips, head, foot });
 
-  await press('[data-cc-pair]:first-child [data-cc-place]', 1200);
+  await press('[data-cc-pair] [data-cc-place]', 1200);
   const lit = await ev("({ here: Array.from(CSS.highlights.get('wz-cc-here') || []).map((r) => r.toString()), other: Array.from(CSS.highlights.get('wz-cc-other') || []).map((r) => r.toString()), margin: Array.from(document.querySelectorAll('[data-cc-margin]')).map((m) => m.textContent) })");
   await frame('2560-lit');
   ok('K5 a press on a Page line lights it on the page, the kind in the margin', J(lit.here) === J([LINE_KIN]) && J(lit.other) === J([LINE_NAME]) && J(lit.margin) === J(['Kin', 'Name']), lit);
 
-  await press('[data-cc-pair]:first-child [data-cc-both]', 900);
+  await press('[data-cc-pair] [data-cc-both]', 900);
   const after = await ev(STRIPS), kept = await ev("Object.values(window.wrizoContinuityRoad.store)[0]?.map((k) => [k.kind, k.cleared, k.lines.length]) ?? null"), fold = await ev(TEXT('[data-cc-kept-head]'));
   await press('[data-cc-kept-head]', 500);
   await frame('2560-kept');
@@ -134,25 +134,28 @@ await withHarness(async (app) => {
     after.length === 1 && after[0][0] === 'Name' && J(kept) === J([['kin', true, 3]]) && /Both Right\s*1/.test(fold || '') && back.length === 2, { after, kept, fold, back: back.length });
 
   // K7: she changes the Name pair's line
-  await ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const s = getSelection(); s.selectAllChildren(ed); s.collapseToEnd(); return null; })()");
-  await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
-  await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
+  // her caret inside the Name pair's line, and a word written there
+  await ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); for (let t = w.nextNode(); t; t = w.nextNode()) { const at = t.data.indexOf('wanted'); if (at >= 0) { getSelection().setBaseAndExtent(t, at + 6, t, at + 6); return true; } } return false; })()");
+  await app.type(' more');
   await sleep(3600);
   const changed = await ev(STRIPS);
   ok('K7 when she changes a line of a pair, the pair leaves by itself', changed.length === 1 && changed[0][0] === 'Kin', { changed });
 
-  // K8: to a Card and back, then another Page
+  // K8: to a Card and back, then another Page (the pointer moves first: her typing had quieted the chrome)
+  await app.mouseMove(300, 300); await sleep(900);
   await openBack();
   await press('[data-cc-pair] [data-cc-place]:nth-of-type(2)', 2200);
   const onBoard = await ev("[location.hash, !!document.querySelector('[data-box-id=\"jory\"]')]");
   await ev('history.back(); null'); await sleep(2200);
+  await app.mouseMove(320, 320); await sleep(700);
   await openBack();
   if (!(await ev("!!document.querySelector('[data-cc-pair]')"))) await press('[data-cc-door]', 900);
   const waited = await ev(STRIPS);
   await ev(`location.hash = '#/page/${ids.one}'; null`); await sleep(2500);
+  await app.mouseMove(340, 340); await sleep(700);
   await openBack();
   const elsewhere = await ev("[!!document.querySelector('[data-cc-pair]'), !!document.querySelector('[data-cc-door]')]");
-  ok('K8 the pairs wait while she visits a Card, and go when she opens another Page', onBoard[0].includes(ids.people) && onBoard[1] && waited.length === 1 && J(elsewhere) === J([false, true]), { onBoard, waited: waited.length, elsewhere });
+  ok('K8 the pairs wait while she visits a Card, and go when she opens another Page', onBoard[0].includes(ids.people) && onBoard[1] && waited.length === 1 && J(elsewhere) === J([false, true]), { onBoard, waited: waited.length, elsewhere, missed: missed.slice(-6) });
 
   await open({ noAi: true });
   await openBack();
