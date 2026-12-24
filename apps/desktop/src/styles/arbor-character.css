@@ -119,11 +119,11 @@
   :root[data-arbor2][data-theme='plateau'] .wz-who{ grid-template-rows:minmax(0,1fr) 214px; gap:0 30px; padding-left:calc(var(--strip-width) + 34px); }
   :root[data-arbor2][data-theme='plateau'] .wz-who textarea.wz-who-name{ font-size:56px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who textarea.wz-who-name.long{ font-size:40px; }
-  :root[data-arbor2][data-theme='plateau'] .wz-who textarea.wz-who-bio{ margin:10px 0 16px; font-size:21px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who textarea.wz-who-bio{ margin:8px 0 12px; font-size:21px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who .wz-cf-facts > .wz-cf-row{ grid-template-columns:138px minmax(0,1fr); }
-  :root[data-arbor2][data-theme='plateau'] .wz-who .wz-cf-row > dt{ font-size:17px; line-height:38px; }
-  :root[data-arbor2][data-theme='plateau'] .wz-who .wz-cf-row > dd{ min-height:38px; padding:0 11px; font-size:19px; }
-  :root[data-arbor2][data-theme='plateau'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ height:38px; font-size:19px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who .wz-cf-row > dt{ font-size:17px; line-height:34px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who .wz-cf-row > dd{ min-height:34px; padding:0 11px; font-size:19px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ height:34px; font-size:19px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who .wz-cf-row dd :is(.wz-cf-linked, .wz-cf-link){ font-size:19px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-family{ margin-top:12px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-kin{ width:98px; font-size:16px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kin small{ font-size:14.5px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kinframe{ width:78px; height:84px; margin-bottom:5px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kinframe > :is(svg, img){ width:84px; height:88px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kin-initial{ font-size:44px; } :root[data-arbor2][data-theme='plateau'] .wz-who-joint{ width:34px; margin:0 -10px 78px; }

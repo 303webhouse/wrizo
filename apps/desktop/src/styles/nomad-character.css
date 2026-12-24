@@ -118,9 +118,9 @@
   :root[data-nomad][data-theme='nomad'] .wz-who textarea.wz-who-name{ font-size:50px; } :root[data-nomad][data-theme='nomad'] .wz-who textarea.wz-who-name.long{ font-size:36px; }
   :root[data-nomad][data-theme='nomad'] .wz-who textarea.wz-who-bio{ margin:8px 0 16px; font-size:20px; line-height:1.4; }
   :root[data-nomad][data-theme='nomad'] .wz-who .wz-cf-facts > .wz-cf-row{ grid-template-columns:152px minmax(0,1fr); margin-bottom:3px; }
-  :root[data-nomad][data-theme='nomad'] .wz-who .wz-cf-row > dt{ line-height:38px; letter-spacing:.09em; }
-  :root[data-nomad][data-theme='nomad'] .wz-who .wz-cf-row > dd{ min-height:38px; padding:0 12px; font-size:18px; }
-  :root[data-nomad][data-theme='nomad'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ height:38px; font-size:18px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who .wz-cf-row > dt{ line-height:34px; letter-spacing:.09em; }
+  :root[data-nomad][data-theme='nomad'] .wz-who .wz-cf-row > dd{ min-height:34px; padding:0 12px; font-size:18px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ height:34px; font-size:18px; }
   :root[data-nomad][data-theme='nomad'] .wz-who .wz-cf-row dd :is(.wz-cf-linked, .wz-cf-link){ font-size:18px; }
   :root[data-nomad][data-theme='nomad'] .wz-who h2{ margin:0 0 9px; padding:0 0 8px; font-size:19px; }
   :root[data-nomad][data-theme='nomad'] .wz-who-family{ margin-top:18px; }
