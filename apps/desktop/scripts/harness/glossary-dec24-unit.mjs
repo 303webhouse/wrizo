@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 7;
+const EXPECTED = 8;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 const store = new Map();
@@ -67,6 +67,10 @@ try {
   ok('W6 a changed Card waits, and the row says so', W.worldText(sec()) === text && J(row.changed) === J(['means']), [W.worldText(sec()), row.changed]);
   const chars = { kind: 'characters', board: { id: 'w', at: '1' } };
   ok('W7 Characters reads no first name from a Word', W.worldText({ ...sec(), pageSettings: { name: 'Characters', builds: chars } }) === '', W.worldText({ ...sec(), pageSettings: { name: 'Characters', builds: chars } }));
+  // found on the way (the same head index serves every Card): a name that begins another name must not hide it
+  const two = { id: 't', projectId: 'doc', pageType: 'board', text: 'People', boxes: [{ id: 'a', kind: 'text', x: 0, y: 0, w: 9, h: 9, z: 1, cardKind: 'person', text: 'Tam' }, { id: 'b', kind: 'text', x: 0, y: 0, w: 9, h: 9, z: 2, cardKind: 'person', text: 'Tamsin' }] };
+  const both = M.mentionRows([two], [{ id: 'one', sections: [{ id: 'one', text: 'Tamsin came. Then Tam left.' }] }], 'one').map((r) => [r.name, r.lines]).sort();
+  ok('W8 a name that begins another does not hide it: Tamsin is counted beside Tam', J(both) === J([['Tam', 1], ['Tamsin', 1]]), both);
 } catch (e) { ok('W0 the modules load', false, String(e.stack || e.message).slice(0, 500)); }
 const n = checks.filter(Boolean).length;
 console.log(n === checks.length && checks.length === EXPECTED ? `GLOSSARY-DEC24 VERIFY: PASS - ${n}/${EXPECTED}` : `GLOSSARY-DEC24 VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`);
