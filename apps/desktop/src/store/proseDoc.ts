@@ -53,7 +53,7 @@ export const xeNumber = (c: string): number => (c.codePointAt(0) ?? 0) - XE_BASE
 const CM_SPLIT = /([\u000E\u0010][\uE000-\uF8FF])/;
 
 /** A stretch of one look (`cm`: one end of a Comment, with no words of its own). `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
-export interface Seg { cm?: CommentEnd; text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number } }
+export interface Seg { cm?: CommentEnd; text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number }; /** her changes shown (Word only, store/trackedDoc.ts): added, or taken out */ change?: 'ins' | 'del' }
 type NoteKind = 'footnote' | 'endnote';
 /** One end of one of her Comments: a stretch with no words of its own. */
 export interface CommentEnd { k: number; end: boolean }
@@ -104,6 +104,8 @@ export interface Block {
   /** the PDF's own room above it and line pitch, in points, where they are not the page's */
   drop?: number;
   step?: number;
+  /** her changes shown (Word only, store/trackedDoc.ts): the paragraph's own mark, or the whole figure, was added or taken out */
+  change?: 'ins' | 'del';
 }
 export interface LaidFigure { above: Seg[][]; head: Seg[][]; rows: Seg[][][]; below: Seg[][]; right: boolean[]; /** its image: a picture, or a chart as drawn */ art?: LaidArt; /** a person with their portrait: the lines that stand beside the picture (`art`; none: its place, empty) */ beside?: Seg[][]; /** her Map turned: it stands alone on its page, this big in inches */ sheet?: { w: number; h: number } }
 export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: number; alt: string; /** her Family Tree stands in the middle of her words' width, as on her Page */ center?: true }
