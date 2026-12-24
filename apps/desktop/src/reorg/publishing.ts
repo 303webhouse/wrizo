@@ -1,3 +1,4 @@
+import { buildsItself, citedBy, withBuilt } from '../store/builtSources';
 import { namedKindOf } from '../store/boardKind';
 import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { rowBooks } from '../store/seriesPlan';
@@ -102,24 +103,29 @@ export function readPublication(entryId: string): PubDoc | null {
     ? partsOfDoc(set.id).map((p) => ({ id: p.id, name: p.named ? p.name : '', heading: p.name, level: p.level }))
     : [{ id: e0.id, name: (e0.pageSettings?.name ?? '').trim(), heading: (e0.pageSettings?.name ?? '').trim() || firstLine(e0.text ?? '').trim(), level: 0 }];
   const parts: PubViewPart[] = [];
+  const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
   rows.forEach((r, i) => {
-    const e = getJournalEntry(r.id);
-    if (!e) return;
-    const prose = e.pageType !== 'script' && e.pageType !== 'board' && !e.pageSettings?.template;
+    const hers = getJournalEntry(r.id);
+    if (!hers) return;
+    // a Sources Section with nothing of hers in it goes out as the list it builds (store/builtSources.ts): read here from every Section, again from the chosen ones as a file is made
+    const builds = buildsItself(hers), e = builds ? withBuilt(hers, cited) : hers;
+    const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !e.pageSettings?.template);
     // footnotes and endnotes (Nick ruled A, Nov 21): the note lines leave the words, each [^label] in them becomes a private marker the file's own numbering replaces (publishingText.ts layNotes), and the notes go beside the Part already written for the three formats
     // Chicago's cites become notes before hers are read, so the two are numbered together; the others are turned by the file's own words (store/pageExport.ts), so the count leaves them out
     const printed = prose ? citesOut(e.text ?? '', e.id) : e.text ?? '', out = prose && citesAreNotes(e.id) ? printed : e.text ?? '';
     const nb = reorgFor(getTheme()) && prose ? readNotes(out) : null;
     const notes: PubNote[] = nb ? nb.notes.map((n) => ({ label: n.label, endnote: n.endnote, md: n.text, txt: stripLine(n.text, { lists: true }), html: inlineHtml(n.text) })) : [];
     const files = exportPageFiles(nb && nb.notes.length > 0 ? { ...e, text: writeMarkers(nb.body, nb.notes.map((n) => n.label), noteMarker) } : { ...e, text: out });
-    const words = wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote
+    const words = builds ? 0 : wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote; a built list is not her words
     parts.push({
       id: e.id, name: r.name, level: r.level, md: files.md, txt: files.txt, src: files.src, ...(notes.length > 0 ? { notes } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? markdownToHtml(files.src) : plainToHtml(files.txt),
       view: prose ? decorateMarkdownForCard(printed, null) : esc(files.txt),
-      empty: isEmptyPart(e, words),
+      empty: builds ? !e.text : isEmptyPart(e, words),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
+      cites: citedBy(hers.text ?? ''),
+      ...(builds ? { builds: (chosen: readonly string[]) => { const made = withBuilt(hers, chosen); if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; } } : {}),
       ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : {}),
       ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
       ...pageKeys(e),
@@ -316,6 +322,7 @@ export async function copyPublication(doc: PubDoc, kind: 'text' | 'formatted', i
 if (REORG && typeof window !== 'undefined') {
   (window as unknown as { wrizoPublish?: unknown }).wrizoPublish = {
     read: (id: string) => readPublication(id),
+    page: (id: string) => { const e = getJournalEntry(id); return e ? exportPageFiles(e) : null; },   // one Section's own files, as Download Everything makes them
     file: (id: string, format: PubFormat, ids: string[] | null) => { const d = readPublication(id); return d ? publicationFile(d, format, ids) : null; },
     copy: (id: string, kind: 'text' | 'formatted', ids: string[] | null) => { const d = readPublication(id); return d ? publicationCopy(d, kind, ids) : null; },
   };

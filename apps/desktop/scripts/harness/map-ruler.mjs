@@ -74,7 +74,7 @@ await withHarness(async (app) => {
   const asked = await state();
   await shot('no-scale-yet-1366');
   // the panel's words against its ground, and the colour of her line
-  const panel = await ev(`(() => { const f = document.querySelector('[data-ruler-ask]'); if (!f) return null; const cs = getComputedStyle(f); const rgb = (v) => (v.match(/[\d.]+/g) || []).slice(0, 3).map(Number); const lum = (c) => { const [r, g, b] = rgb(c).map((x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const a = lum(cs.color), b = lum(cs.backgroundColor); const brass = document.createElement('i'); brass.style.color = 'var(--brass)'; f.appendChild(brass); const want = getComputedStyle(brass).color; brass.remove(); return { contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), width: Math.round(f.getBoundingClientRect().width), line: getComputedStyle(document.querySelector('[data-ruler-line]')).stroke, brass: want }; })()`);
+  const panel = await ev(`(() => { const f = document.querySelector('[data-ruler-ask]'); if (!f) return null; const cs = getComputedStyle(f); const rgb = (v) => { const g = document.createElement('canvas').getContext('2d'); g.fillStyle = v; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); }; /* a colour in any notation, as it is painted */ const lum = (c) => { const [r, g, b] = rgb(c).map((x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const a = lum(cs.color), b = lum(cs.backgroundColor); const brass = document.createElement('i'); brass.style.color = 'var(--brass)'; f.appendChild(brass); const want = getComputedStyle(brass).color; brass.remove(); return { contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), ink: cs.color, ground: cs.backgroundColor, width: Math.round(f.getBoundingClientRect().width), line: getComputedStyle(document.querySelector('[data-ruler-line]')).stroke, brass: want }; })()`);
   ok('R8 the question is a panel of the room that reads, 320 wide at 1366, and her line is brass', !!panel && panel.contrast >= 4.5 && panel.width === 320 && panel.line === panel.brass, panel);
   await app.cdp('Input.insertText', { text: 'one day’s ride' });
   await sleep(200);
@@ -109,7 +109,7 @@ await withHarness(async (app) => {
   await press(BUTTON);
   const took = await tab('ink'); await sleep(600);
   const after = await state(), held = await pen();
-  ok('R6 one tool at a time: the ruler puts the pen down, and taking the pen puts the ruler away', before === 'true' && down === 'false' && took && held === 'true' && after.pressed === 'false' && !after.sheet, { before, down, took, held, pressed: after.pressed, sheet: after.sheet });
+  ok('R6 one tool at a time: the ruler puts the pen down, and taking the pen puts the ruler away', before === 'true' && down !== 'true' /* with the pen down and nothing drawn yet, there is no ink sheet at all */ && took && held === 'true' && after.pressed === 'false' && !after.sheet, { before, down, took, held, pressed: after.pressed, sheet: after.sheet });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);

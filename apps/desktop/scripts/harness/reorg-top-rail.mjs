@@ -151,6 +151,9 @@ const NORM = () => `(() => { const ids = ${q(ids)}; return (h) => { let s = h ||
 // THE BOARD'S VIEW ICONS (Nick, Dec 4: nothing grows under a pointer; polish/view-icons): the strip lost its hover state (data-open on the group) and its buttons their browser title (the name comes out in the
 // rail's small pop-up). The golden is read with exactly those two taken out, on the Board's header; everything else in it must still match byte for byte.
 const iconsNow = (h) => (h == null ? h : h.replace(/(<div class="show-as"[^>]*?) data-open="false"/g, '$1').replace(/(<button type="button" class="show-as-btn[^>]*?) title="[^"]*"/g, '$1'));
+// ONE DOOR (Fable, Dec 23, 2:40 pm; L110): on a Board with no Page yet, "Pages ->" and "Start Pages" did the same thing side by side. The door says Start Pages now and the second button is gone; the golden is read with exactly that, and both must be in it.
+const TWO_DOORS = [/<button type="button" class="board-door" data-board-door="page">(Pages|Docs) <span aria-hidden="true">\u2192<\/span><\/button>/, /<button type="button" class="btn-quiet board-pair">Start (Pages|Docs)<\/button>/];      // Machina and Flux still say Docs with the switch off
+const oneDoor = (h) => (h == null || !TWO_DOORS.every((d) => h.split(d).length === 3) ? null : h.replace(TWO_DOORS[0], '<button type="button" class="board-door" data-board-door="page" data-start="">Start $1</button>').replace(TWO_DOORS[1], ''));
 const HEADER = () => `${NORM()}(document.querySelector('.desk-frame-host .sprint-nav')?.outerHTML ?? null)`;
 
 // the top rail, read: every name (its text, whether it is editable), the Part line, the right half, the leavers
@@ -221,9 +224,11 @@ await withHarness(async (app) => {
       const want = s === 'script' && scriptRef && scriptRef.surfaces && scriptRef.surfaces[theme] && typeof scriptRef.surfaces[theme].script === 'string' ? scriptRef.surfaces[theme].script : golden && golden.surfaces[theme] && golden.surfaces[theme][s];
 // SUPERSEDED (Nick, Dec 4: the view icons; CHAT 1, Dec 5, 12:58 am: L50 held). The line as it stood, verbatim:
 //      ok(`O1 [${theme}.${s}]: switch OFF - the header row is main's DOM exactly`, !!want && h === want, h === want ? '' : `got ${String(h).slice(0, 300)}`);
-      const now = s === 'board' ? iconsNow(want) : want;
+// SUPERSEDED (the one door, above). The line as it stood, verbatim:
+//      const now = s === 'board' ? iconsNow(want) : want;
+      const now = s === 'board' ? oneDoor(iconsNow(want)) : want;
       ok(`O1 [successor] [${theme}.${s}]: switch OFF - the header row is main's DOM exactly (the Board's view icons as they are now)`, !!now && h === now, h === now ? '' : `got ${String(h).slice(0, 300)}`);
-      if (s === 'board') ok(`O1c [${theme}.board]: the golden's strip did carry the two things taken out (the successor is not vacuous)`, !!want && now !== want && !/class="show-as-btn[^>]*? title=/.test(now) && !/class="show-as"[^>]*? data-open=/.test(now) && (want.match(/ title="/g) || []).length - (now.match(/ title="/g) || []).length === (want.match(/class="show-as-btn/g) || []).length, now && now.slice(0, 300));
+      if (s === 'board') ok(`O1c [${theme}.board]: the golden's strip did carry the two things taken out (the successor is not vacuous)`, !!want && !!now && now !== want && !/class="show-as-btn[^>]*? title=/.test(now) && !/class="show-as"[^>]*? data-open=/.test(now) && (want.match(/ title="/g) || []).length - (now.match(/ title="/g) || []).length === (want.match(/class="show-as-btn/g) || []).length, now && now.slice(0, 300));
       if (s === 'script' && h !== want) console.log(`DIFF ${theme}.script ${Buffer.from(String(h), 'utf8').toString('base64')}`);
       if (theme !== 'machina') {
         await open(app, theme, true, id);

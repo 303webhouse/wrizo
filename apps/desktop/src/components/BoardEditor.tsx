@@ -130,6 +130,7 @@ import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOL
 import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardFacts, CardKindPanel, CardFace, faceKind } from '../reorg/CardFields';
+import { WhereSaidOnCard } from '../reorg/WhereSaid';
 import { plansOn } from '../store/plansGate';
 import { boardDoors } from '../reorg/backMenu/builtInDoors';
 export { BoardCardPopup } from './board/BoardCardPopup';
@@ -1745,8 +1746,9 @@ export function BoardEditor({ id }: { id: string }) {
       {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && (hasPlaceCard(boxes) || !placeFacts(id, boxes, popupBox, setBoxes)) ? {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
         face: faceKind(boxes, popupBox) ? <CardFace key={`face-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} boardId={id} /> : undefined,
-        facts: <CardFacts key={popupBox.id} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
-          boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />,
+        facts: <><CardFacts key={popupBox.id} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
+          boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />
+          <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id} /></>,
         panel: popupBox.cardKind && !beside ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}
@@ -2139,7 +2141,7 @@ export function BoardEditor({ id }: { id: string }) {
               leave={() => flushNow()} onBack={() => { flushNow(); navigate(`/page/${madeBack.id}`); }} />}
             {/* PARKED, NOT DELETED (Dec 23: it is the views' own door now, above): !isSystemBoard && !pairedPageId && <button type="button" className="btn-quiet board-pair" onClick={pairWithNewPage}>{t('boardPairWithPage')}</button> */}
             {canUndo ? <button type="button" className="btn-quiet" onClick={undo}>Undo</button>
-              : reorgTop && startsPages && <button type="button" tabIndex={-1} aria-hidden="true" className="btn-quiet" data-top-strut>{'\u00a0'}</button>}{/* where the second Start Pages button stood until Dec 23, unseen and with no width: it held the row as high as Undo makes it, so the Board stood still at her first change */}
+              : reorgTop && !isSystemBoard && <button type="button" tabIndex={-1} aria-hidden="true" className="btn-quiet" data-top-strut>{'\u00a0'}</button>}{/* Undo's place, unseen and with no width: the row is as high before her first change as after it, so the Board stands still (Fable, Dec 23, 6:02 pm: "A Board that stands still is worth 4 px"; in Machina a Board with Pages went down 4 px, in Nomad 1 at 2560) */}
             {/* CD4 S1 — "Done" removed; PAGE → (boardModeBar) is the Board's only exit now. */}
           </div>
         </div>

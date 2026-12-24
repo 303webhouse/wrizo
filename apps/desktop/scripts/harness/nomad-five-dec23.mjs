@@ -4,7 +4,7 @@
 //   K3  one door to a Board's Pages: it says "Start Pages" on a Board with none and "Pages" on a Board with one; it stands once, in every theme, and leads to a Page
 //   K4  the Text tab: one row with the face in force and its two small marks, the size beside it or under it; no list until she presses it; then the whole list, with no scroll bar of its own
 //   K5  the day's white path is masked under each Card's words, with a soft edge; while a Card is dragged the mask does not change, and when she lets go it is where the words are
-//   K6  the one door took the second Start Pages button away, which held the top row's height: a Board with no Pages stands still when Undo comes to the row, in all four themes at 2560 and 1366
+//   K6  the one door took the second Start Pages button away, which held the top row's height: a Board stands still when Undo comes to the row, with Pages or without, in all four themes at 2560 and 1366 (with Pages it went down 4 px in Machina and 1 in Nomad: Fable, Dec 23, 6:02 pm)
 // Verdict: `NOMAD-FIVE VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -74,8 +74,9 @@ await withHarness(async (app) => {
   ok('K3 one door to a Board\'s Pages, Start Pages and then Pages, in four themes', all((s) => s.none.length === 1 && /start pages/i.test(s.none[0]) && s.led[1] && s.some.length === 1 && /^pages/i.test(s.some[0]), D) && D.length === 4, say((s) => [s.none, s.led, s.some], D));
   ok('K4 the face, its two marks and the size; the list on a press, whole, with no bar of its own', all((s) => { const f = s.font, g = s.fontOpen; return f.face && f.word && f.marks.length === 2 && f.marks.every((m) => m.icon && m.name && Math.abs(m.m - f.face.m) <= 3 && m.r <= f.in) && f.size && f.size.r <= f.in && (s.tag.startsWith('2560') ? Math.abs(f.size.m - f.face.m) <= 4 : f.size.t >= f.face.t - 12) && f.list === null && g.list && g.list.rows >= 5 && g.list.own <= 1 && g.list.over !== 'auto' && g.list.over !== 'scroll' && g.list.t >= g.face.b - 2; }), say((s) => [s.font, s.fontOpen && s.fontOpen.list]));
   ok('K5 the white path is masked under the words with a soft edge, stands still in a drag, and follows when she lets go', all((s) => s.path.masked && s.path.soft && s.path.n === 3 && s.path.before && s.path.still && s.path.after, S.filter((s) => s.room === 'light')), say((s) => s.path && { ...s.path, at: s.path.at[0] }));
-  ok('K6 a Board with no Pages stands still when Undo comes to its top row, in four themes', all((s) => s.still.length === 2 && s.still.every(([, a, b, u]) => u && a === b), D) && D.length === 4, say((s) => s.still, D));
-  console.log('NOTE a Board with Pages, [width, top before her first change, after, Undo came]: ' + say((s) => s.paired, D));
+  // PARKED, NOT DELETED (Fable, Dec 23, 6:02 pm: a Board with Pages too). As it stood, verbatim:
+  //>ok('K6 a Board with no Pages stands still when Undo comes to its top row, in four themes', all((s) => s.still.length === 2 && s.still.every(([, a, b, u]) => u && a === b), D) && D.length === 4, say((s) => s.still, D));
+  ok('K6 a Board stands still when Undo comes to its top row, without Pages and with them, in four themes', all((s) => [s.still, s.paired].every((m) => m.length === 2 && m.every(([, a, b, u]) => u && a === b)), D) && D.length === 4, say((s) => [s.still, s.paired], D));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);

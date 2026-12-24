@@ -77,7 +77,7 @@
 .wz-marks-row[data-comment='true'] .wz-marks-go{ align-items:flex-start; }
 .wz-marks-row[data-comment='true'] .wz-marks-num{ margin-top:calc((1.35 * (var(--sz-menu-row-words, 13px) + 2px) - (17px + 7px * var(--wz-t, 0))) / 2); }
 /* 5: the x wakes under the pointer or on focus, as on every other row of the Back menu */
-@media (hover:hover){
+@media not all and (hover:none) and (pointer:coarse){
   .wz-marks-row .wz-marks-bin{ opacity:0; transition:opacity .12s; }
   .wz-marks-row:hover .wz-marks-bin, .wz-marks-row:focus-within .wz-marks-bin, .wz-marks-bin:focus-visible{ opacity:1; }
 }
