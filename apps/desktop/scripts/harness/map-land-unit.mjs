@@ -154,5 +154,13 @@ part('R11', () => {
   ok(R.floodLand(mine, 5, 5, 0.01, at(2)) === null, 'R11c and nothing when the circle misses the sheet');
 });
 
+part('R12', () => {
+  const D = load('studio/map/draw');
+  const streams = (l) => D.drawLand(l, 800, 500).layers.find((x) => x.name === 'streams').paths.length;
+  const rolled = [3, 7, 11, 19].map((seed) => L.roll('island', seed));
+  const her = rolled.map((l) => ({ ...l, shape: 'drawn' }));
+  ok(rolled.some((l) => streams(l) > 0) && her.every((l) => streams(l) === 0), 'R12 Machina draws the app\'s streams on a rolled land and none on one she drew', JSON.stringify([rolled.map(streams), her.map(streams)]));
+});
+
 verdict();
 process.exit(fails ? 1 : 0);
