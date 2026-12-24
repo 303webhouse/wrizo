@@ -35,7 +35,7 @@ function run(s: Seg): string {
   return `<w:r>${p.length ? `<w:rPr>${p.join('')}</w:rPr>` : ''}${body}</w:r>`;
 }
 
-function para(b: Block, line: number, sect = '', real: number | null = null): string {
+function para(b: Block, line: number, sect = '', real: number | null = null, room = 9360): string {
   const style = b.heading ? `Heading${b.heading}` : b.quote ? 'Quote' : b.bullet || b.list || b.num ? 'ListParagraph' : '';
   // N-2: a numbered line is its counted label, a tab, then the words, hung at its level (a literal label, not Word's own count: Start At, Carry On and the outline's 1.2.3. are the page's count and Word would count them its own way)
   const left = b.num ? (b.num.level + 1) * 720 + (b.block ? b.block * 720 : 0) : b.block ? b.block * 720 : b.depth ? b.depth * 360 : 0;
@@ -44,7 +44,11 @@ function para(b: Block, line: number, sect = '', real: number | null = null): st
   if (style) p.push(`<w:pStyle w:val="${style}"/>`);
   if (b.bullet) p.push(`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.bullet}"/></w:numPr>`);
   if (b.num && real !== null) p.push(`<w:numPr><w:ilvl w:val="${b.num.level}"/><w:numId w:val="${real}"/></w:numPr>`);   // Word's own list: Word writes the number, at the level, in the face of the paragraph's mark
-  if (line !== 240) p.push(`<w:spacing w:line="${line}" w:lineRule="auto"/>`);
+  // a row of her Contents, as a book sets it: the name, a line of dots, its page at the right edge; the rows stand close and the last keeps the paragraph's gap
+  if (b.toc) p.push(`<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${room}"/></w:tabs>`);
+  if (b.toc && !b.toc.last) p.push(`<w:spacing w:after="0"${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
+  else if (line !== 240) p.push(`<w:spacing w:line="${line}" w:lineRule="auto"/>`);
+  if (b.toc?.level) p.push(`<w:ind w:left="${b.toc.level * 360}"/>`);
   if (b.num) p.push(`<w:ind w:left="${left}" w:hanging="540"/>`);
   else if (b.bullet && (b.tabs || b.block)) p.push(`<w:ind w:left="${(b.tabs ?? 0) * 720 + (b.block ?? 0) * 720 + 720}" w:hanging="360"/>`);   // a bullet half an inch (720) in for each level, its mark hung with it
   else if (left || first) p.push(`<w:ind${left ? ` w:left="${left}"` : ''}${first ? ` w:firstLine="${first}"` : ''}/>`);
@@ -54,7 +58,8 @@ function para(b: Block, line: number, sect = '', real: number | null = null): st
   if (b.num && real !== null && (face?.font || face?.points != null)) { const m = run({ text: 'x', ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }).match(/<w:rPr>.*?<\/w:rPr>/); if (m) p.push(m[0]); }
   if (sect) p.push(sect);
   const label = b.num && real === null ? run({ text: `${b.num.label}\t`, ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }) : '';
-  const runs = label + b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('');
+  const page = b.toc?.page !== undefined ? `<w:r><w:tab/></w:r>${run({ ...(b.lines[0]?.[0] ?? {}), text: String(b.toc.page) })}` : '';
+  const runs = label + b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('') + page;
   return `<w:p>${p.length ? `<w:pPr>${p.join('')}</w:pPr>` : ''}${runs}</w:p>`;
 }
 
@@ -177,8 +182,8 @@ const rels = (list: Array<[string, string]>): string => `${HEAD}<Relationships x
 export const DOCX_MIME = `${WORD}.document`;
 
 /** The Word file for the Sections chosen (`ids` null: every one), in the Page's own order. Nothing chosen: no file (null). The arguments are Publish's own. */
-export function proseDocx(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Uint8Array | null {
-  const doc = proseDocWithNotes(title, parts, ids, plan, attach);
+export function proseDocx(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, starts?: ReadonlyMap<string, number>): Uint8Array | null {
+  const doc = proseDocWithNotes(title, parts, ids, plan, attach, starts);
   if (!doc) return null;
   // each setup's foot and head, one part for each different one (two setups that print alike share it)
   const feet: string[] = [], heads: string[] = [];
@@ -199,7 +204,7 @@ export function proseDocx(title: string | null, parts: readonly DocxPart[], ids:
   const images: Uint8Array[] = [];
   const body = doc.blocks.map((b, i) => {
     const s = doc.pages[b.sec ?? 0], line = Math.round(s.lineSpacing * 240), sect = breaks.get(i);
-    if (!b.figure) return para(b, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null);
+    if (!b.figure) return para(b, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, 12240 - 2 * WORD_MARGIN_TWIPS[s.margins]);
     const xml = figureXml(b.figure, line, 12240 - 2 * WORD_MARGIN_TWIPS[s.margins], images), next = doc.blocks[i + 1];
     // a section's break lives in a paragraph's properties; and Word wants a paragraph after a table that ends the document or stands against another table
     if (sect) return `${xml}<w:p><w:pPr>${sect}</w:pPr></w:p>`;

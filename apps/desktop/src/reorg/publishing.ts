@@ -1,4 +1,5 @@
-import { buildsItself, citedBy, withBuilt } from '../store/builtSources';
+import { countDoc, startPages } from './countDoc';
+import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
 import { namedKindOf } from '../store/boardKind';
 import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { rowBooks } from '../store/seriesPlan';
@@ -149,6 +150,7 @@ export function readPublication(entryId: string): PubDoc | null {
       html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
       view: !prose ? esc(files.txt) : viewOf(printed, (t) => (lifted.figures.length === 0 ? decorateMarkdownForCard(t, null) : putFigures(decorateMarkdownForCard(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text, null), lifted.figures, 'html', inlineHtml)), !!nb),
       empty: builds ? !e.text : isEmptyPart(e, words) && lifted.figures.length === 0,
+      ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       cites: citedBy(hers.text ?? ''),
       ...(builds ? { builds: (chosen: readonly string[]) => { const made = withBuilt(hers, chosen); if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; } } : {}),
@@ -157,6 +159,15 @@ export function readPublication(entryId: string): PubDoc | null {
       ...pageKeys(e),
     });
   });
+  // a Contents on the reading page: a row for each named Section after it; its pages are set with the rest (reorg/publishPages.ts)
+  const named = parts.map((p) => ({ id: p.id, name: p.name, level: p.level }));
+  for (const p of parts) {
+    if (!p.contents) continue;
+    const toc = contentsRows(p.id, named);
+    if (!toc.length) continue;
+    p.empty = false;
+    p.view = `<span class="wz-toc">${toc.map((r) => `<span class="wz-toc-row" data-toc="${esc(r.id)}" style="--toc-level:${r.level}">${esc(r.name)}</span>`).join('\n')}</span>`;
+  }
   const title = made && set ? set.title : null;
   return { docId: made && set ? set.id : null, title, name: title ?? parts[0]?.heading ?? '', parts };
 }
@@ -290,7 +301,10 @@ async function withArt(doc: PubDoc, ids: readonly string[] | null, attach: PubAt
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
 export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<boolean> {
   await withArt(doc, ids, attach);
-  const bytes = proseDocx(doc.title, doc.parts, ids, plan, attach);
+  // her Contents takes each Section's page from the one count (reorg/countDoc.ts); with none to count it names the Sections
+  const chosen = chosenParts(doc.parts, ids);
+  const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id)) : null;
+  const bytes = proseDocx(doc.title, doc.parts, ids, plan, attach, counted ? startPages(counted) : undefined);
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
 }
 

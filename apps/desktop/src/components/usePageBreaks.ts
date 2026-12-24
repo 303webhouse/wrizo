@@ -200,7 +200,8 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
           .then(() => { wanted.forEach((f) => faces.add(f)); if (!dead) settle(); });
         return;
       }
-      const texts = run.parts.map((p, i) => (i === at ? cleanText(ed) : p.text));
+      // (a Section that builds itself is empty on the page she sees, and takes the lines of what it builds)
+      const texts = run.parts.map((p, i) => { if (i !== at) return p.text; const own = cleanText(ed); return p.built && !own.trim() ? p.text : own; });
       const frames = framesOf(run.title, run.parts, texts);
       const dress = dressOf(mine.setup, mine.face, mine.points);
       if (!page || page.key !== `${key}|${dressKey(dress)}`) { page?.destroy(); page = new LetterPage(chain, key, dress); }

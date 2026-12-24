@@ -53,6 +53,10 @@ export interface Block {
   tabs?: number;
   /** a Plan row's depth */
   depth?: number;
+  /** a row of her Contents: how far under, the page its Section starts on where the file knows it, and whether it is the list's last */
+  toc?: { id: string; level: number; page?: number; last?: boolean };
+  /** the first block of this Section (the PDF reads its page) */
+  section?: string;
   /** which setup group of the document it sits in (DocWithNotes.pages); absent: the first, and the only one when no Section differs from the one before */
   sec?: number;
   lines: Seg[][];
@@ -201,11 +205,11 @@ export function proseLayout(title: string | null, parts: readonly DocxPart[], id
 }
 
 /** The same document with her footnotes and endnotes as real notes (Word). */
-export function proseDocWithNotes(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): DocWithNotes | null {
-  return walk(title, parts, ids, plan, attach, true);
+export function proseDocWithNotes(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, starts?: ReadonlyMap<string, number>): DocWithNotes | null {
+  return walk(title, parts, ids, plan, attach, true, starts);
 }
 
-function walk(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, real: boolean): DocWithNotes | null {
+function walk(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, real: boolean, starts?: ReadonlyMap<string, number>): DocWithNotes | null {
   const chosen = chosenParts(parts, ids) as DocxPart[];
   if (chosen.length === 0) return null;
   const body: Block[] = [];
@@ -224,7 +228,10 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   for (const p of chosen) {
     const face = { font: p.face, points: p.size };
     const n = numbered(p, counters, real);
-    const words = p.plain ? literal(p.txt, face) : prose((p.src ?? p.md).replace(/\s+$/, ''), face, n.labels, p.figures);
+    // her Contents: a row a Section, the face of the page it stands on, its page set where the file knows it
+    const words: Block[] = p.toc
+      ? p.toc.map((r, k) => ({ lines: [[seg(r.name, face)]], toc: { id: r.id, level: r.level, ...(starts?.has(r.id) ? { page: starts.get(r.id) } : {}), ...(k === p.toc!.length - 1 ? { last: true } : {}) } }))
+      : p.plain ? literal(p.txt, face) : prose((p.src ?? p.md).replace(/\s+$/, ''), face, n.labels, p.figures);
     let foot: Block[];
     if (real) {
       // a note's words take Word's own note size, in the Section's face
@@ -241,6 +248,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     if (name) body.push(head(name, base + Math.max(0, Math.min(2, p.level)), p.face));
     body.push(...words, ...foot);
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
+    if (body.length > from) body[from] = { ...body[from]!, section: p.id };
   }
   const tail = body.length;
   body.push(...ends);

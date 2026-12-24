@@ -3,22 +3,15 @@
 // has no page in it and the count runs on past it, and the count at the window's foot reads the same pages.
 // HER WORDS FIRST: the view opens as it did; the pages are counted in idle slices after it has painted and laid in at once. A seam holds no text, so a selection is her words.
 import { useEffect, type RefObject } from 'react';
-import { framed, framesOf, holds, seamAt, shows } from '../components/usePageBreaks';
-import { pageAt, paginate, setShownPages, type RunPart } from '../store/pageBreaks';
-import { LetterPage, chainKey, docRun, dressKey, dressOf, familyOf, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
-import { WORD_FACE } from '../store/pageGeometry';
-import { ensureFaceLoaded } from '../store/fontRoster';
+import { seamAt, shows } from '../components/usePageBreaks';
+import { pageAt, setShownPages } from '../store/pageBreaks';
+import { countDoc, startPages } from './countDoc';
 import type { PageSetup } from '../store/proseDoc';
-import { readFigures } from '../store/figures';
-import { figureBlocks } from '../store/pageFigures';
-import { endUnits, noteRule, sectionNotes, type PageNote } from '../store/pageNotes';
+import type { PageNote } from '../store/pageNotes';
 import { inline } from '../store/proseDoc';
 import type { Seam } from '../store/seams';
 import type { PubDoc } from './publishing';
 
-const SLICE_ROWS = 50;
-const KEEP = 64;
-const kept = new Map<string, Laid>();   // Sections as last laid, by chain, dress and words: a tick or a second opening lays nothing again
 
 // the view shows her text as it stands, save a cite turned to its printed form and a figure's block drawn: there the break's next words are looked for near where they should be
 function inView(raw: string, view: string, at: number, near: number): number {
@@ -104,11 +97,10 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
     if (!root || !doc) return;
     const scroll = root.querySelector<HTMLElement>('[data-pub-scroll]');
     if (!scroll) return;
-    let dead = false, timer = 0, first = 0, resizeT = 0, countRaf = 0, turn = 0, width = scroll.clientWidth;
+    let dead = false, first = 0, resizeT = 0, countRaf = 0, turn = 0, width = scroll.clientWidth;
     let marks: HTMLElement[] = [], total = 0;   // where each page after the first begins, in order
     const sectionOf = (id: string) => root.querySelector<HTMLElement>(`[data-pub-part="${CSS.escape(id)}"]`);
     const clear = () => { root.querySelectorAll('[data-pub-page]').forEach((e) => e.remove()); root.classList.remove('wz-pub-noted'); marks = []; total = 0; };
-    const later = () => new Promise<void>((r) => { timer = window.setTimeout(r, 0); });
     // the page being read: the one that holds the middle of the reading window
     const count = () => {
       countRaf = 0;
@@ -122,41 +114,13 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
     const run = async () => {
       const mine = ++turn;
       const stale = () => dead || mine !== turn;
-      const ed = document.querySelector<HTMLElement>('.forward-only-editor');
-      const chain = ed && liveChain(ed);
       const picked = doc.parts.filter((p) => !off.has(p.id));
-      if (!chain || !picked.length || picked.some((p) => p.plain)) return;   // a script lays its own pages
-      const sections = docRun(entryId);
-      const list = picked.map((p) => sections.parts.find((s) => s.id === p.id)).filter((s): s is DocPart => !!s);
-      if (list.length !== picked.length) return;
-      const key = chainKey(chain);
-      await Promise.all([...new Set([WORD_FACE, ...list.map((p) => p.face)])].map((f) => ensureFaceLoaded(f).then(() => document.fonts.load(`16px ${familyOf(f)}`)).catch(() => undefined)));
-      if (stale()) return;
-      const texts = list.map((p) => p.text);
-      const frames = framesOf(sections.title, list, texts);
-      const laid: (Laid | null)[] = [];
-      for (let i = 0; i < list.length; i += 1) {
-        const p = list[i]!;
-        if (!holds(p, texts[i]!)) { laid.push(null); continue; }
-        const dress = dressOf(p.setup, p.face, p.points), k = `${key}|${dressKey(dress)}\u0000${texts[i]}`;
-        let got = kept.get(k);
-        if (!got) {
-          const page = new LetterPage(chain, key, dress);
-          try {
-            page.setLines(texts[i]!.split('\n'));
-            while (!page.measureSome(SLICE_ROWS)) { await later(); if (stale()) return; }
-            got = page.laid() ?? { lines: [], units: [] };
-          } finally { page.destroy(); }
-          kept.set(k, got);
-          if (kept.size > KEEP) kept.delete(kept.keys().next().value!);
-        }
-        laid.push(got);
-        await later(); if (stale()) return;
-      }
+      if (!picked.length || picked.some((p) => p.plain)) return;   // a script lays its own pages
+      const got = await countDoc(entryId, picked.map((p) => p.id), stale);
+      if (!got || stale()) return;
+      const { list, texts, figures: blocks, noted, parts, paged } = got;
       clear();
-      const blocks = texts.map((t) => readFigures(t));
       // the notes, numbered as they go out: footnotes 1, 2, 3 in the order they are cited across the chosen Sections, endnotes i, ii, iii (store/proseDoc.ts numbered)
-      const noted = list.map((p, i) => (holds(p, texts[i]!) ? sectionNotes(p.id, texts[i]!, p.setup, p.face) : null));
       let fn = 0, en = 0;
       const numbered = noted.map((s) => new Map<PageNote, string>((s?.notes ?? []).map((n) => [n, n.end ? roman(++en) : String(++fn)])));
       if (noted.some(Boolean)) {
@@ -165,14 +129,12 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
           for (const [n, k] of numbered[i]!) if (n.label === ref.getAttribute('data-note')) ref.setAttribute('data-n', k);
         }));
       }
-      // a figure is as tall as the file sets it, and whole (store/pageFigures.ts): the same measure as Revise's
-      const parts: RunPart[] = list.map((p, i) => {
-        const its = laid[i], f = frames[i]!;
-        return { units: its ? framed(its, f, figureBlocks(entryId, texts[i]!, dressOf(p.setup, p.face, p.points)), noted[i]) : [], H: f.H, newPage: f.newPage, ...(noted[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
+      // her Contents: a row for each Section that goes out, with the page it starts on
+      const startsOn = startPages(got);
+      root.querySelectorAll<HTMLElement>('.wz-toc-row').forEach((row) => {
+        const page = startsOn.get(row.getAttribute('data-toc') ?? '');
+        if (page === undefined) row.setAttribute('data-off', ''); else { row.removeAttribute('data-off'); row.setAttribute('data-p', String(page)); }
       });
-      const tail = parts.map((x) => x.units.length > 0).lastIndexOf(true);
-      if (tail >= 0) parts[tail] = { ...parts[tail]!, units: [...parts[tail]!.units, ...endUnits(noted, texts[tail]!.length)] };
-      const paged = paginate(parts);
 
       // ---- lay them in: every place is read first, then everything is put in from the last to the first
       const written = list.map((_, i) => i).filter((i) => parts[i]!.units.length > 0);
@@ -270,7 +232,7 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
       dead = true;
       ro.disconnect();
       scroll.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(raf); cancelAnimationFrame(countRaf); clearTimeout(first); clearTimeout(timer); clearTimeout(resizeT);
+      cancelAnimationFrame(raf); cancelAnimationFrame(countRaf); clearTimeout(first); clearTimeout(resizeT);
       clear();
       setShownPages(null);
     };

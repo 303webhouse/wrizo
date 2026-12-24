@@ -14,6 +14,18 @@ export function buildsItself(e: JournalEntry): boolean {
   return specialOf({ id: e.id, name: e.pageSettings?.name ?? '', template: e.pageSettings?.template ?? null }) === 'sources';
 }
 
+// A CONTENTS THAT FILLS ITSELF (Fable, Dec 23, 11:56 pm; Nick's, Nov: built from the Sections' names, drawn and never typed). A Table of Contents Section with nothing of hers in it lists every named Section
+// after it, with the page each starts on where the file has pages. Her own words in it stand as she wrote them.
+export function buildsContents(e: JournalEntry): boolean {
+  if ((e.text ?? '').trim() || e.pageType === 'board' || e.pageType === 'script') return false;
+  return specialOf({ id: e.id, name: e.pageSettings?.name ?? '', template: e.pageSettings?.template ?? null }) === 'toc';
+}
+export interface ContentsRow { id: string; name: string; level: number }
+export function contentsRows(id: string, sections: ReadonlyArray<ContentsRow>): ContentsRow[] {
+  const at = sections.findIndex((s) => s.id === id);
+  return at < 0 ? [] : sections.slice(at + 1).flatMap((s) => (s.name.trim() ? [{ id: s.id, name: s.name.trim(), level: s.level }] : []));
+}
+
 /** The sources her words cite. */
 export const citedBy = (text: string): string[] => citesIn(text).map((c) => c.id);
 

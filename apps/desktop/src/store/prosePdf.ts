@@ -111,6 +111,24 @@ const keepOf = (t: Table, g: Geo): number => {
   return all <= pageLines(g) ? all : t.above.length + t.head.length + (t.rows[0]?.length ?? 0);
 };
 
+// A ROW OF HER CONTENTS, as a book sets it: the name (under its own Section's, indented), a line of dots, the page at the right edge. The page's room is kept before it is known, so knowing it moves no line.
+const PAGE_ROOM = 6;   // letters kept for the dots' last space and the number
+function contentsRow(b: Block, g: Geo, room: number): Set {
+  const indent = b.toc!.level * 18;
+  const lines = b.lines.flatMap((segs) => wrap(segs, false, 0, 0, room - indent - PAGE_ROOM * CHAR_PT));
+  const last = lines[lines.length - 1];
+  if (last && b.toc!.page !== undefined) {
+    const like = last.pieces[last.pieces.length - 1];
+    const used = last.pieces.reduce((n, p) => n + wide(p), 0);
+    const num = String(b.toc!.page);
+    if (like) {
+      const piece = (text: string, at?: number): Piece => ({ ...like, text, underline: false, strike: false, ...(at === undefined ? {} : { at }) });
+      const dots = Math.max(0, Math.floor((room - indent - used - (num.length + 2) * CHAR_PT) / CHAR_PT));
+      last.pieces.push(piece(` ${'.'.repeat(dots)}`), piece(num, room - indent - num.length * CHAR_PT));
+    }
+  }
+  return { lines, heading: false, tight: !b.toc!.last, left: g.left + indent, room: room - indent };
+}
 function setBlock(b: Block, g: Geo): Set {
   if (b.figure) return setFigure(b.figure, g);
   const left = g.left + (b.block ?? 0) * 36 + (b.quote ? 36 : 0) + (b.bullet ? 36 * (1 + (b.tabs ?? 0)) : 0) + (b.num ? 36 * (b.num.level + 1) : 0) + Math.round((b.depth ?? 0) * 3) * CHAR_PT;
@@ -118,6 +136,7 @@ function setBlock(b: Block, g: Geo): Set {
   const room = Math.max(CHAR_PT * 10, right - left);
   const first = b.bullet ? 0 : (b.tabs ?? 0) * 36;   // a bullet's tabs are its level (its left, above), not a first line's push
   const lines = b.lines.flatMap((segs, i) => wrap(segs, !!b.heading, i ? 0 : first, 0, room));
+  if (b.toc) return contentsRow(b, g, room);
   return { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num), align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
 }
 
@@ -141,7 +160,7 @@ function geometry(s: PageSetup): Geo {
 interface Page { runs: PdfRun[]; rules: PdfRule[]; g: number; images?: PdfImage[] }
 
 /** The blocks set on pages. A blank 12 pt stands between paragraphs (none between the rows of one list), a heading never ends a page, and a Section whose setup differs from the one before starts a new page. */
-function paginate(blocks: Block[], setups: PageSetup[]): Page[] {
+function paginate(blocks: Block[], setups: PageSetup[], starts?: Map<string, number>): Page[] {
   const geos = setups.map(geometry);
   const sets = blocks.map((b) => setBlock(b, geos[b.sec ?? 0]));
   let g = blocks.length ? blocks[0].sec ?? 0 : 0;
@@ -162,6 +181,8 @@ function paginate(blocks: Block[], setups: PageSetup[]): Page[] {
     }
     const put = (line: Line, k: number) => {
       if (y < geo.foot) turn();
+      const opens = blocks[i].section;
+      if (starts && opens && !starts.has(opens)) starts.set(opens, pages.length);
       const width = line.pieces.reduce((n, p) => n + wide(p), 0);
       let x = s.left + line.indent + (s.align === 'center' ? Math.max(0, (s.room - line.indent - width) / 2) : s.align === 'right' ? Math.max(0, s.room - line.indent - width) : 0);
       if (k === 0 && s.mark) page().runs.push({ x: s.mark.x, y, text: s.mark.text, fonts: [0, 1] });
@@ -229,7 +250,10 @@ export type ProsePdf = { bytes: Uint8Array<ArrayBuffer>; pages: PdfPage[] } | { 
 export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, fonts: PdfFont[], plan: PubPlan | null = null, attach: PubAttach | null = null): ProsePdf | null {
   const layout = proseLayout(title, parts, ids, plan, attach);
   if (!layout) return null;
-  const pages = paginate(layout.blocks, layout.pages);
+  // her Contents names the pages of this file: laid once to learn where each Section starts, then with the numbers in (their room was kept, so nothing moves)
+  const starts = new Map<string, number>();
+  let pages = paginate(layout.blocks, layout.pages, starts);
+  if (layout.blocks.some((b) => b.toc)) pages = paginate(layout.blocks.map((b) => (b.toc && starts.has(b.toc.id) ? { ...b, toc: { ...b.toc, page: starts.get(b.toc.id)! } } : b)), layout.pages);
   const missing = missingGlyphs(fonts.slice(0, 2), pages.flatMap((p) => p.runs.map((r) => r.text)));
   if (missing.length) return { missing };
   return { bytes: writePdf(pages.map((p) => p.runs), fonts, pages.map((p) => p.rules), pages.map((p) => p.images ?? [])), pages: pages.map(({ runs, rules, images }) => ({ runs, rules, ...(images ? { images } : {}) })) };

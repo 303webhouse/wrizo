@@ -73,5 +73,11 @@
 .reorg-pub.wz-pub-noted .wz-pub-defs{ display:none; }
 .reorg-pub.wz-pub-noted sup.wz-pub-ref{ font-size:0; }
 .reorg-pub.wz-pub-noted sup.wz-pub-ref::before{ content:attr(data-n); font-size:calc(var(--pub-inch, 96px) * 9 / 72); }
+/* her Contents on the reading page, as a book sets it: the name, a line of dots, the page its Section starts on (reorg/publishing.ts writes the rows, publishPages.ts their pages) */
+.reorg-pub .wz-toc{ display:block; white-space:normal; }
+.reorg-pub .wz-toc-row{ display:flex; align-items:baseline; gap:.5em; padding-left:calc(var(--toc-level, 0) * 1.5em); }
+.reorg-pub .wz-toc-row[data-p]::before{ content:''; order:1; flex:1 1 1em; border-bottom:2px dotted currentColor; opacity:.35; }
+.reorg-pub .wz-toc-row[data-p]::after{ content:attr(data-p); order:2; }
+.reorg-pub .wz-toc-row[data-off]{ display:none; }
 /* the line in Draft's Page Settings that says where the edges show: the menu's own size (a note's 10 is under the floor) */
 :root [data-drawn]:not(#_) .wz-page-setup-note[data-seam-hint]{ font-size:var(--drawn-words); line-height:1.4; }
