@@ -5,7 +5,7 @@ import { createJournalPage, getJournalEntry, saveJournalEntry, softDeleteEntry, 
 import { ensureSet } from './place';
 import { liveBoxes } from './boxTombstones';
 import { kindsOn } from './cardKinds';
-import { nameKey } from './cardNames';
+import { nameKey, namedCards, type NamedCard } from './cardNames';
 import { namedKindOf } from './boardKind';
 import { withPeopleKinds } from './peopleKinds';
 import { eventKindIds, setWhen, whenOf, withEventKind, withNewEvent } from './eventKind';
@@ -29,19 +29,22 @@ const boardsOf = (drawerId: string, t: Say): { boards: WorldBoard[]; people: str
   const { boards, room } = worldOf(drawerId, { timeline: t('guideProjBoardTimeline'), untitled: t('reorgUntitled'), event: t('eventKind') });
   return { boards, people: room.people.board, timeline: room.timeline.board };
 };
-/** what has a Card on one of her Project's Boards already, as the keys above: a name any Card of hers carries, whatever its kind, and an event a Card holds */
-export function filedAlready(drawerId: string, t: Say): Set<string> {
-  const out = new Set<string>(), events = { event: t('eventKind'), when: t('eventFieldWhen') };
-  for (const b of boardsOf(drawerId, t).boards) {
-    const boxes = liveBoxes(b.boxes), place = placeKindId(boxes), kinds = eventKindIds(boxes, events.event);
-    for (const c of boxes) {
-      if (c.kind !== 'text') continue;
-      const name = cardName(c);
-      if (name) { out.add(placeKey(name)); out.add(personKey(name)); }
-      if (c.cardKind && kinds.has(c.cardKind)) out.add(eventKey({ when: whenOf(boxes, c, events) ?? '', sentence: (c.text ?? '').trim() }));
-    }
+/** her Project's Cards by name, and the events a Card holds. A name has a Card by the app's one rule for names (store/cardNames.ts: capitals and a leading "The" don't count, Also Called does) and no rule of File It's own */
+export function filedAlready(drawerId: string, t: Say): { cards: NamedCard[]; events: Set<string> } {
+  const events = new Set<string>(), words = { event: t('eventKind'), when: t('eventFieldWhen') };
+  const boards = boardsOf(drawerId, t).boards;
+  for (const b of boards) {
+    const boxes = liveBoxes(b.boxes), kinds = eventKindIds(boxes, words.event);
+    for (const c of boxes) if (c.kind === 'text' && c.cardKind && kinds.has(c.cardKind)) events.add(eventKey({ when: whenOf(boxes, c, words) ?? '', sentence: (c.text ?? '').trim() }));
   }
-  return out;
+  return { cards: namedCards(boards), events };
+}
+
+/** the Card whose name has this one word among several ("Maren", and she has Maren Oake); the app does not decide they are one, it says so before she ticks. null when none */
+export function partOf(name: string, cards: readonly NamedCard[]): string | null {
+  const key = nameKey(name);
+  if (!key || key.includes(' ')) return null;
+  return cards.find((c) => { const words = nameKey(c.name).split(/[^\p{L}\p{N}'-]+/u).filter(Boolean); return words.length > 1 && words.includes(key); })?.name ?? null;
 }
 
 export interface Filed { n: number; undo: () => void }

@@ -22,6 +22,7 @@
 //   SC19 under the list of Pages stand TRUST's two lines, which name who the Pages go to (Nick's yes to sentence 12), one for each button
 //   SC20 at 2560 the list's names, sentences and headings take the size table's sizes (Fable, Dec 24, 8:15 am)
 //   SC21 File It files people and dated events on their own Boards, made where there are none, and one Undo takes the press back (Dec 24)
+//   SC22 "has a Card already" asks the app's one rule for names; a part of a Card's name is offered last, with a line (Dec 24)
 //   SC0  every control pressed was reached by a real pointer
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/studio-screen.mjs
 import { pathToFileURL } from 'node:url';
@@ -447,6 +448,16 @@ async function run(app, part) {
   await press('[data-studio-undo]'); await sleep(1500);
   const undone21 = await all();
   ok('SC21b one Undo takes the whole press back, the Boards it made with it', !!person && !!time && undone21.filter((b) => b.id === person.id || b.id === time.id).every((b) => b.gone), { undone21 });
+
+  // ---- SC22 "has a Card already" by the app's one rule for names (Fable, Dec 24, 3:16 pm) ----
+  await seed({ studioOn: true, seen: '7' });
+  await ev(`window.wrizoPatchEntry('st-b', { boxes: [...JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'st-b').boxes,
+    { id: 'st-abbey', kind: 'text', text: 'the glass abbey', x: 0.05, y: 0.05, w: 0.2, h: 0.08, z: 8 }, { id: 'st-orrin', kind: 'text', text: 'Orrin Vale', x: 0.05, y: 0.2, w: 0.2, h: 0.08, z: 9 }] }); window.wrizoFlushNow(); null`);
+  await ev(`window.__people = [{ name: 'Orrin', sentence: ${J(S[1])}, pageId: 'st-wb' }, { name: 'Ash', sentence: ${J(S[0])}, pageId: 'st-wb' }]; window.__events = []; null`);
+  await openBoard();
+  await press('[data-studio-find]'); await press('[data-studio-go]'); await sleep(1300);
+  const list22 = await ev("({ names: [...document.querySelectorAll('[data-studio] .wz-studio-row .wz-studio-slip-name')].map((e) => e.textContent), people: [...document.querySelectorAll('[data-studio-group=people] .wz-studio-slip-name')].map((e) => e.textContent), near: [...document.querySelectorAll('[data-studio-near]')].map((e) => e.textContent), had: document.querySelector('[data-studio-had]')?.textContent.trim() ?? '' })");
+  ok('SC22 a Card of hers names a place by the app\'s rule ("the glass abbey" is the Glass Abbey); a name that is one word of a Card\'s is offered last and says so', !list22.names.includes('Glass Abbey') && list22.had === '2 already have a Card.' && J(list22.people) === J(['Ash', 'Orrin']) && J(list22.near) === J(['Orrin Vale has a Card.']), list22);
 
   ok('SC0 every control pressed was reached by a real pointer', unreached.length === 0, unreached);
 }

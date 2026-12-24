@@ -8,7 +8,8 @@ import { placeOfEntry } from '../../store/place';
 import { useNoAi } from '../../store/noAi';
 import { wordCount } from '../../store/wordCount';
 import { getNewDoorsAgreed, getTutorDisclosureSeen } from '../../store/tutorDisclosure';
-import { eventKey, fileCards, filedAlready, personKey, placeKey, type Filed, type Filing } from '../../store/fileIt';
+import { eventKey, fileCards, filedAlready, partOf, personKey, placeKey, type Filed, type Filing } from '../../store/fileIt';
+import { cardsNamed } from '../../store/cardNames';
 import { deskTerm } from '../../store/deskLexicon';
 import { getProject } from '../../store/persistence';
 import { STUDIO_GATE } from '../../store/studioGate';
@@ -55,6 +56,7 @@ const COPY = {
   hadOne: '1 already has a Card.',
   hadMany: '{n} already have a Card.',
   addCards: 'Add Cards',
+  hasCard: '{name} has a Card.',
   perFiled: 'Each Card gets your words, on its own Board.',
   noQuestions: 'No questions for those Pages.',   // when every line was dropped (WM6); no frame draws it: a placeholder for the Wrizors, like the six
   kind: 'Kind',
@@ -78,7 +80,7 @@ type View =
   | { s: 'idle' }
   | { s: 'pick'; ask: Ask }
   | { s: 'busy'; ask: Ask }
-  | { s: 'find'; read: string[]; found: Filing; had: number; rels: StudioRelation[]; titles: Record<string, string> }
+  | { s: 'find'; read: string[]; found: Filing; had: number; near: Record<string, string>; rels: StudioRelation[]; titles: Record<string, string> }
   | { s: 'missing'; read: string[]; cards: number; questions: string[] }
   | { s: 'note'; text: string; ask: Ask };
 
@@ -207,11 +209,18 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
       const rels = sealRelations(a.relations, sent);
       const found: Filing = { places: sealRows(a.places, sent), people: sealRows(a.people, sent), events: sealEvents(a.events, sent) };
       // what has a Card already is not offered, and is counted (Fable, Dec 24)
-      const drawer = drawerOf(entry), have = drawer ? filedAlready(drawer, deskTerm) : new Set<string>();
-      const fresh: Filing = { places: found.places.filter((r) => !have.has(placeKey(r.name))), people: found.people.filter((r) => !have.has(personKey(r.name))), events: found.events.filter((e) => !have.has(eventKey(e))) };
+      const drawer = drawerOf(entry), have = drawer ? filedAlready(drawer, deskTerm) : { cards: [], events: new Set<string>() };
+      // the same name by the app's one rule (Fable, Dec 24, 3:16 pm); a name that is one word of a Card's is still offered, last, and its slip says whose Card there is
+      const near: Record<string, string> = {};
+      const sorted = (rows: StudioRow[]): StudioRow[] => {
+        const fresh = rows.filter((r) => cardsNamed(r.name, have.cards).length === 0);
+        for (const r of fresh) { const of = partOf(r.name, have.cards); if (of) near[r.name] = of; }
+        return [...fresh.filter((r) => !near[r.name]), ...fresh.filter((r) => near[r.name])];
+      };
+      const fresh: Filing = { places: sorted(found.places), people: sorted(found.people), events: found.events.filter((e) => !have.events.has(eventKey(e))) };
       const had = found.places.length + found.people.length + found.events.length - fresh.places.length - fresh.people.length - fresh.events.length;
       setRowTicks(new Set());   // rows start unticked
-      setView({ s: 'find', read, found: fresh, had, rels, titles: Object.fromEntries(sent.map((p) => [p.id, p.title])) });
+      setView({ s: 'find', read, found: fresh, had, near, rels, titles: Object.fromEntries(sent.map((p) => [p.id, p.title])) });
     } else {
       const a = await apiStudioMissing(sent, cards ?? []);
       if (mine !== flight.current) return;
@@ -307,6 +316,7 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
             <div className="wz-studio-slip" data-slip="">
               <div className="wz-studio-slip-head"><span className="wz-studio-slip-name">{label}</span><span className="wz-studio-slip-from">{view.titles[pageId]}</span></div>
               <div className="wz-studio-slip-text">{sentence}</div>
+              {view.near[label] && <div className="wz-studio-slip-from" data-studio-near="">{COPY.hasCard.replace('{name}', view.near[label])}</div>}
             </div>
           </li>
         );
