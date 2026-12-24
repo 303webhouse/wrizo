@@ -38,7 +38,7 @@ ok(who('').length === 0 && who('Here are some thoughts about your world. It is r
 // the two rules of this file's own are load-bearing: a copy without either lets the line through
 for (const [name, from] of [['the choice', "  if (CHOICE.test(q)) return 'offers a choice';\n"], ['the opening word', "  if (!OPENS.test(q)) return 'does not open with a question word';\n"]]) {
   const bad = L.loadServer({ files: ['studioWords.ts', 'studioDrops.ts', 'questionDrops.ts'], mutate: { 'questionDrops.ts': (src) => L.swap(from, '')(src.split('\r\n').join('\n')) } });
-  const got = bad.load('questionDrops.ts').verifyAsked(name === 'the choice' ? 'Is Ilse the ward of Odren or of the House?' : 'Tell me who keeps the Salt Road?', sent, 'who').questions;
+  const got = bad.load('questionDrops.ts').verifyAsked(name === 'the choice' ? 'Is Ilse the ward of Odren or of the House?' : 'Ilse keeps the Salt Road?', sent, 'who').questions;
   ok(got.length === 1, `Q7 without the rule about ${name}, that line is shown`, JSON.stringify(got));
   bad.cleanup();
 }
