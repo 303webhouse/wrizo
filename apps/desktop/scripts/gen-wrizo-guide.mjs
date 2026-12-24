@@ -16,7 +16,7 @@ export const END = '// </wrizo-guide>';
 export const THEMES = { arbor: 'plateau', flux: 'flux', machina: 'machina', nomad: 'nomad' };
 
 /** One theme's guide. `w(id)` is that theme's own word for a lexicon id. */
-export function guideFor(voice, w, tabs) {
+export function guideFor(voice, w, tabs, special) {
   const { story, script, paper } = tabs;
   const writeModes = voice === 'flux'
     ? [`- Flux draws ${w('modeFreeWrite')} "wired in": her finished lines run back as the Corridor (writers also call it the tunnel; an older name is Wire In). A line on screen names the key that leaves it, and ${w('flux3JackedLeave')} does the same.`]
@@ -63,12 +63,14 @@ export function guideFor(voice, w, tabs) {
     `- ${w('citeDo')}: on a paper, in ${paper.gathered}, beside a source, in ${w('modeDraft')}.`,
     '',
     'ON A PAGE',
+    `- ${w('reorgDocSpecialParts')}, in ${w('reorgFrontParts')}: ${special('title')}, ${special('toc')} and others. From her world, as Sections made from her Boards: ${w('worldCharacters')}, ${w('worldTimeline')}, ${w('boardKindMap')}.`,
     `- Highlights and comments: in ${w('modeDraft')} or ${w('modeRevise')}, select words, then press a color or ${w('marksComment')}.`,
     `- ${w('figuresHead')} (pictures, tables, charts): a left menu tab; ${w('reorgMiddleTabLabel')} in Page Setup chooses it.`,
     `- ${w('exportTitle')} (Word, PDF, web page, Markdown, plain text): beside a Page in ${w('drawerPage')}, or in ${w('modePublish')}.`,
     '',
     'BOARDS AND MAPS',
     `- The small die at a Board's foot: ${w('diceRoll')}, ${w('diceRoom')}, ${w('diceNames')}, ${w('diceSil')}. No AI.`,
+    `- In ${w('diceSil')}, ${w('diceSilKeep')} puts the person rolled on a person's card.`,
     `- A ${w('boardKindMap')} is a kind of Board; the kind button at the top of a Board changes it.`,
     `- An empty ${w('boardKindMap')} offers ${w('terrainDoor')} (keep one of five lands) and ${w('drawDoor')} (brushes for land, water, hills, woods, rivers, roads, borders, places). With a land kept, the die's ${w('terrainTab')} tab brings the brushes.`,
     `- ${w('worldRoom')}, on the rail: a Project's people, map and timeline side by side.`,
@@ -90,7 +92,7 @@ export function buildGuide(changes = {}) {
     const v = words.term(id, theme);
     if (typeof v !== 'string' || !v.trim()) throw new Error(`gen-wrizo-guide: no word for "${id}" in ${theme}`);
     return v;
-  }, words.tabWords)]));
+  }, words.tabWords, (kind) => words.specialName(kind, 'none'))]));
 }
 
 /** The generated section of tutorPrompts.ts, markers included. */

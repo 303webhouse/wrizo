@@ -419,12 +419,14 @@ THE RIGHT MENU beside a Page
 - Cite: on a paper, in Sources, beside a source, in Draft.
 
 ON A PAGE
+- Special Sections, in Sections: Title Page, Table of Contents and others. From her world, as Sections made from her Boards: Characters, Timeline, Map.
 - Highlights and comments: in Draft or Revise, select words, then press a color or Comment.
 - Figures (pictures, tables, charts): a left menu tab; Middle Tab in Page Setup chooses it.
 - Export (Word, PDF, web page, Markdown, plain text): beside a Page in Pages, or in Publish.
 
 BOARDS AND MAPS
 - The small die at a Board's foot: Roll, Room, Names, Silhouettes. No AI.
+- In Silhouettes, Keep puts the person rolled on a person's card.
 - A Map is a kind of Board; the kind button at the top of a Board changes it.
 - An empty Map offers Randomize Terrain (keep one of five lands) and Draw Terrain (brushes for land, water, hills, woods, rivers, roads, borders, places). With a land kept, the die's Terrain tab brings the brushes.
 - World, on the rail: a Project's people, map and timeline side by side.
@@ -477,12 +479,14 @@ THE RIGHT MENU beside a Page
 - Cite: on a paper, in Sources, beside a source, in Draft.
 
 ON A PAGE
+- Special Sections, in Sections: Title Page, Table of Contents and others. From her world, as Sections made from her Boards: Characters, Timeline, Map.
 - Highlights and comments: in Draft or Revise, select words, then press a color or Comment.
 - Figures (pictures, tables, charts): a left menu tab; Middle Tab in Page Setup chooses it.
 - Export (Word, PDF, web page, Markdown, plain text): beside a Page in Pages, or in Publish.
 
 BOARDS AND MAPS
 - The small die at a Board's foot: Roll, Room, Names, Silhouettes. No AI.
+- In Silhouettes, Keep puts the person rolled on a person's card.
 - A Map is a kind of Board; the kind button at the top of a Board changes it.
 - An empty Map offers Randomize Terrain (keep one of five lands) and Draw Terrain (brushes for land, water, hills, woods, rivers, roads, borders, places). With a land kept, the die's Terrain tab brings the brushes.
 - World, on the rail: a Project's people, map and timeline side by side.
@@ -535,12 +539,14 @@ THE RIGHT MENU beside a Page
 - Cite: on a paper, in Sources, beside a source, in Draft.
 
 ON A PAGE
+- Special Sections, in Sections: Title Page, Table of Contents and others. From her world, as Sections made from her Boards: Characters, Timeline, Map.
 - Highlights and comments: in Draft or Revise, select words, then press a color or Comment.
 - Figures (pictures, tables, charts): a left menu tab; Middle Tab in Page Setup chooses it.
 - Export (Word, PDF, web page, Markdown, plain text): beside a Page in Pages, or in Publish.
 
 BOARDS AND MAPS
 - The small die at a Board's foot: Roll, Room, Names, Silhouettes. No AI.
+- In Silhouettes, Keep puts the person rolled on a person's card.
 - A Map is a kind of Board; the kind button at the top of a Board changes it.
 - An empty Map offers Randomize Terrain (keep one of five lands) and Draw Terrain (brushes for land, water, hills, woods, rivers, roads, borders, places). With a land kept, the die's Terrain tab brings the brushes.
 - World, on the rail: a Project's people, map and timeline side by side.
@@ -593,12 +599,14 @@ THE RIGHT MENU beside a Page
 - Cite: on a paper, in Sources, beside a source, in Draft.
 
 ON A PAGE
+- Special Sections, in Sections: Title Page, Table of Contents and others. From her world, as Sections made from her Boards: Characters, Timeline, Map.
 - Highlights and comments: in Draft or Revise, select words, then press a color or Comment.
 - Figures (pictures, tables, charts): a left menu tab; Middle Tab in Page Setup chooses it.
 - Export (Word, PDF, web page, Markdown, plain text): beside a Page in Pages, or in Publish.
 
 BOARDS AND MAPS
 - The small die at a Board's foot: Roll, Room, Names, Silhouettes. No AI.
+- In Silhouettes, Keep puts the person rolled on a person's card.
 - A Map is a kind of Board; the kind button at the top of a Board changes it.
 - An empty Map offers Randomize Terrain (keep one of five lands) and Draw Terrain (brushes for land, water, hills, woods, rivers, roads, borders, places). With a land kept, the die's Terrain tab brings the brushes.
 - World, on the rail: a Project's people, map and timeline side by side.

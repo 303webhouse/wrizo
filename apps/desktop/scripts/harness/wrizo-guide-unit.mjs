@@ -14,6 +14,7 @@
 //   WG13 a typed ask in Nomad sends the neutral prompt (it has no voice of its own) and then Nomad's guide (Dec 24)
 //   WG14 each guide names what came with the Map and the World: by each theme's own words (Fable, Dec 24, 2:41 am: "a writer who asks how to make a map is told it is not on file")
 //   WG15 it says what the menus are now (Fable, Dec 24): the Journal is Notes, the tabs differ by a Page's type, the gathered tab is Notes, Sources or Story Bible, and a Page may have more than one Plan
+//   WG16 it names the Special Parts' Table of Contents, the Characters, Timeline and Map Sections, and Keep (Fable, Dec 24, 7:22 am)
 //   WG9  it says to keep quiet about the app unless she asks about it: on DeepSeek the guide alone made the aid add app tips to "Write my opening paragraph" (Fable, Dec 4, 12:19 am)
 //   WG10 it says where Minimal is: a switch in Themes (Fable, Dec 4, 12:19 am: "how to open Minimal" is one of the questions it must answer)
 //   WG12 each guide says what Workshop is, by its own word, between Revise and Publish, and says nothing of circles (Fable, Dec 5, 7:11 pm)
@@ -76,7 +77,11 @@ ok(Object.values(guide).every((g) => !g.includes('Journal') && g.includes('- Not
   try { differs = G.renderSection(G.buildGuide({ 'reorg/pageTypes.ts': types.split(from).join(to) })) !== section; } catch { differs = true; }
   ok(types.includes(from) && differs, 'WG2 a tab\'s word changed in the app\'s table of Page types changes the guide, so the committed one fails WG1');
 }
-ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide is at most 3600 characters (about 900 tokens)', Object.entries(guide).map(([k, g]) => `${k} ${g.length}`).join(', '));
+ok(Object.values(guide).every((g) => g.includes('Table of Contents') && g.includes('as Sections made from her Boards: Characters, Timeline, Map.') && g.includes('Keep puts the person rolled on a person\'s card.')),
+  'WG16 each guide names the Table of Contents, the Characters, Timeline and Map Sections, and Keep');
+// SUCCESSOR (TUTOR-B, Dec 24; Fable, 7:22 am: "raise it to 4,200"): the app has more to name. The old line, verbatim:
+// PARKED: ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide is at most 3600 characters (about 900 tokens)', Object.entries(guide).map(([k, g]) => `${k} ${g.length}`).join(', '));
+ok(Object.values(guide).every((g) => g.length <= 4200), 'WG7 each theme\'s guide is at most 4200 characters (about 1,050 tokens)', Object.entries(guide).map(([k, g]) => `${k} ${g.length}`).join(', '));
 
 {
   // SUCCESSOR (Dec 5; Fable, 7:11 pm): Workshop shows for everyone now, so it is no longer out of reach; the guide may name it (WG12). The old lines, verbatim:
