@@ -123,6 +123,9 @@ const STORE_SHIM = `(() => {
   // the CHECKS are answered; a read of the six keys from the app's own files gets the true answer and fails the file (Fable, 8:32: a shim that answers the app too hides an app that still reads them)
   Storage.prototype.getItem = function (k) { const m = window.__wzMirror; if (m.ready && this === window.localStorage && KEYS.indexOf(k) >= 0) { if (String(new Error().stack).indexOf('/assets/') >= 0) { console.error('WZ-APP-READ-OLD-KEY ' + k); return get.call(this, k); } return m[k] === undefined ? null : m[k]; } return get.call(this, k); };
   Storage.prototype.clear = function () { if (this === window.localStorage) { window.__wzMirror.ready = false; try { indexedDB.deleteDatabase('wrizo-store-v1'); } catch (e) { /* none */ } } return clear.call(this); };
+  // a check that FORGETS the account by hand (a device that never signed in) forgets it in the database too: the app keeps the owner and the cursor with the rows and puts them back at a start (Fable, Dec 24). The app's own calls pass untouched.
+  const rm = Storage.prototype.removeItem, FORGET = { 'wz.owner': 'owner', 'writer-studio-last-sync': 'lastSync' };
+  Storage.prototype.removeItem = function (k) { if (this === window.localStorage && FORGET[k] && String(new Error().stack).indexOf('/assets/') < 0) window.__wzForgot = (window.__wzForgot || Promise.resolve()).then(() => new Promise((done) => { const o = indexedDB.open('wrizo-store-v1'); o.onerror = done; o.onsuccess = () => { const db = o.result; if (!db.objectStoreNames.contains('device')) { db.close(); done(); return; } const tx = db.transaction('device', 'readwrite'), s = tx.objectStore('device'), g = s.get('device'); g.onsuccess = () => { if (g.result) { delete g.result[FORGET[k]]; s.put(g.result); } }; tx.oncomplete = tx.onerror = () => { db.close(); done(); }; }; })); return rm.call(this, k); };
 })();`;
 
 function startServer(dist, port = 0) {
@@ -813,6 +816,7 @@ function makeApp(base, cdp, waitEvent, tap) {
     settleStore: async () => { await cdp('Runtime.evaluate', { expression: 'window.wrizoReady', awaitPromise: true }).catch(() => {}); },
     /** Hard reload and wait for the load event + helpers. */
     reload: async () => {
+      await cdp('Runtime.evaluate', { expression: 'window.__wzForgot', awaitPromise: true }).catch(() => {});
       const loaded = waitEvent('Page.loadEventFired');
       await cdp('Page.reload', {});
       await loaded;
