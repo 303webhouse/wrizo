@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 7;
+const EXPECTED = 8;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 500))); };
 const verdict = () => { const n = checks.filter(Boolean).length; console.log(n === checks.length && checks.length === EXPECTED ? `CONTINUITY-ON VERIFY: PASS - ${n}/${EXPECTED}` : `CONTINUITY-ON VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`); process.exit(n === checks.length && checks.length === EXPECTED ? 0 : 1); };
@@ -25,9 +25,10 @@ ok('N1 the notice says the Continuity Check word for word, what goes and what is
 ok('N2 and it is dated anew, so her card tells her once', /privacyChangedOn: '2026-12-24'/.test(facts), facts.match(/privacyChangedOn: '[^']*'/)?.[0]);
 ok('N3 the server\'s door is open, with the notice in the same change', /export const CONTINUITY_ON = true;/.test(rd('../server/src/continuity.ts')));
 
+const saved = [];
 const pages = new Map([['s1', { id: 's1', projectId: 'doc1', text: 'x' }], ['s2', { id: 's2', projectId: 'doc2', text: 'y' }], ['lone', { id: 'lone', text: 'z', pageSettings: {} }]]);
 const projects = new Map([['doc1', { id: 'doc1', docSettings: {} }], ['doc2', { id: 'doc2', docSettings: { continuityKept: [{ key: 'old', kind: 'kin', lines: [], at: '2026-01-01', cleared: true }] } }]]);
-const store = { getJournalEntry: (id) => pages.get(id), getProject: (id) => projects.get(id), isAutoSet: () => false, flushNow: () => {}, saveProject: (p) => projects.set(p.id, p), saveJournalEntry: (e) => pages.set(e.id, e), getJournalEntries: () => [...pages.values()] };
+const store = { getJournalEntry: (id) => pages.get(id), getProject: (id) => projects.get(id), isAutoSet: () => false, flushNow: () => {}, saveProject: (p) => { saved.push(p.id); projects.set(p.id, p); }, saveJournalEntry: (e) => pages.set(e.id, e), getJournalEntries: () => [...pages.values()] };
 const read = load('src/store/continuityRead.ts'), carry = load('src/store/carryKept.ts');
 let off = false, agreed = true;
 const posts = [];
@@ -58,5 +59,8 @@ const got = road.kept('P');
 ok('N6 a pair is kept with the Doc its Page line stands in, and a Project reads all of its Docs\' pairs; a Doc keeps the others it had', projects.get('doc1').docSettings.continuityKept.map((k) => k.key).join() === 'k-s1'
   && projects.get('doc2').docSettings.continuityKept.map((k) => k.key).join() === 'k-s2,old' && got.map((k) => k.key).sort().join() === 'k-s1,k-s2,old', [projects.get('doc1').docSettings, projects.get('doc2').docSettings, got]);
 road.keep('', [pair('lone', '2026-03-01')]);
+saved.length = 0;
+road.keep('P', [...road.kept('P'), pair('s1', '2026-04-01')]);
+ok('N8 one press saves only the Doc whose list changed: the others are not stamped again, so a setting her other machine changed is not lost', J(saved) === J(['doc1']), saved);
 ok('N7 a Page that stands alone keeps and reads its own', (pages.get('lone').pageSettings.continuityKept || []).length === 1 && road.kept('').map((k) => k.key).join() === 'k-lone', [pages.get('lone').pageSettings, road.kept('')]);
 verdict();
