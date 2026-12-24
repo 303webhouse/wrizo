@@ -75,6 +75,11 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
             </button>
           );
         })}
+        {host.terrain && (
+          <button type="button" className="wz-dice-tool" data-dice-tool="terrain" aria-label={t('terrainTab')} title={t('terrainTab')} onMouseDown={holdFocus} onClick={() => { onShut(); host.terrain!(); }}>
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M2.2 9.4C1.6 6 4.4 2.8 7.9 2.6c3.9-.2 6.2 2 6 4.9-.3 3.3-3.6 6-7 5.9-2.6-.1-4.3-1.6-4.7-4Z M5.2 8.6c-.2-1.8 1.2-3.3 3-3.3 2 0 3 1 2.8 2.5-.2 1.6-1.9 2.9-3.6 2.7-1.3-.1-2.1-.8-2.2-1.9Z" /></svg>
+          </button>
+        )}
       </div>
 
       <div className="wz-dice-body" data-dice-view={tool}>

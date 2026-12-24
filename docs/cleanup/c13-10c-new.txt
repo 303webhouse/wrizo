@@ -2941,3 +2941,4 @@ terrainIsland=Island
 terrainIslands=Islands
 terrainInlandSea=Inland Sea
 terrainHeadland=Headland
+terrainTab=Terrain

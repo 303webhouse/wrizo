@@ -27,7 +27,9 @@ export function cardAside(wrap: HTMLElement | null): { top: number; right: numbe
   return { top, bottom, right: Math.max(8, Math.round(window.innerWidth - w.right + 8)), width: Math.min(460, Math.max(320, Math.round(w.width * 0.34))) };
 }
 
-export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway, wrote }: {
+export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway, wrote, terrain }: {
+  /** on a Map Board: opens Randomize Terrain */
+  terrain?: () => void;
   id: string;
   t: (term: DeskTermId) => string;
   boxes: Box[];
@@ -106,5 +108,5 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
     return () => setBoxes((prev) => (prev.find((b) => b.id === into)?.fields?.[fieldId] === word ? withCardValue(prev, into, fieldId, null) : prev));
   };
 
-  return { card, name, fill, t };
+  return { card, name, fill, t, ...(terrain ? { terrain } : {}) };
 }
