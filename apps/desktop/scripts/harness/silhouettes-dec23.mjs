@@ -158,10 +158,23 @@ async function rest(over) {
   // C
   const black = T.svg({ ...PL, build: 'tall' }), col = T.svg({ ...PL, build: 'tall' }, 'x', { skin: '#E8B48A', main: '#2F5D3A', hair: '#3B2A1E' });
   const fills = (x) => [...x.matchAll(/fill="(#[0-9A-Fa-f]{3,6})"/g)].map((m) => m[1].toUpperCase());
-  ok('C1 black is the shapes in one ink (no fill, no stroke); colour is the same person with her colours over an ink edge (the skin, the clothes and the hair as she pressed them; the rest ink)', !/fill="#|stroke=/.test(black.replace('fill-rule="evenodd"', '')) && fills(col).includes('#E8B48A') && fills(col).includes('#2F5D3A') && fills(col).includes('#3B2A1E') && col.includes('stroke="#14171A"') && col.includes('stroke-width="6.5"'), { black: black.slice(0, 80), n: fills(col).length });
+  ok('C1 black is the shapes in one ink (no fill, no stroke); colour is the same person with her colours over an ink edge (the skin, the clothes and the hair as she pressed them; the rest ink)', !/fill="#|stroke=/.test(black.replace(/<defs>.*?<\/defs>/g, '').replace('fill-rule="evenodd"', '')) && fills(col).includes('#E8B48A') && fills(col).includes('#2F5D3A') && fills(col).includes('#3B2A1E') && col.includes('stroke="#14171A"') && col.includes('stroke-width="6.5"'), { black: black.slice(0, 80), n: fills(col).length });
   const HAT = { face: 'plain', hair: 'loose', beard: 'none', hat: 'widehat', build: 'tall', clothes: 'suit', item: 'none' };
   const hatted = T.svg(HAT, 'a'), hatted2 = T.svg(HAT, 'b');
   ok('C2 hair under a hat is clipped to the hat\'s room, and the ids of two people on one sheet do not meet', /clip-path="url\(#a-lid1\)"/.test(hatted) && /clipPath id="a-lid1"/.test(hatted) && /clipPath id="b-lid1"/.test(hatted2) && !hatted.includes('b-lid'));
+  // X  the four changes of 9:42 pm (people2.ts): each part's own edge, a thing in the right hand turned over, a glove, bare skin that is not skin; and what is held or worn in front cut round by light in black
+  const SHEET = { ...S, clothes: { ...S.clothes, plate: { ...S.clothes.plate, glove: 'metal' } }, faces: { ...S.faces, plain: { ...S.faces.plain, skin: 'light' } } };
+  const lantern = (clothes) => T.inksOf({ ...PL, build: 'tall', clothes, item: 'xlantern' }), itemMove = (q) => q.inks.find((i) => i.r === 'item' && i.move)?.move ?? '';
+  const withLantern = T.svg({ ...PL, build: 'tall', clothes: 'plate', item: 'xlantern' }), withoutItem = T.svg({ ...PL, build: 'tall', clothes: 'plate' });
+  const inColour = T.svg({ ...PL, build: 'tall', clothes: 'plate', item: 'xlantern' }, 'x', { skin: '#E8B48A', main: '#2F5D3A', item: '#9A4B2B' });
+  ok('X1 in colour each part draws its own edge (4.4 wide, just before its colours) over the 6.5 edge; black has neither', inColour.includes('stroke-width="4.4"') && inColour.includes('stroke-width="6.5"') && !black.includes('stroke-width="4.4"'));
+  ok('X2 a thing drawn for the left hand is turned over in the right: the lantern in the cloak\'s hand (left of the body) is not, in the scout\'s hand (right) it is', /scale\(-/.test(itemMove(lantern('scout'))) && !/scale\(-/.test(itemMove(lantern('plate')))
+    && T.roomBox({ ...PL, build: 'tall', clothes: 'scout', item: 'xlantern' }) !== undefined, { scout: itemMove(lantern('scout')).slice(0, 60), plate: itemMove(lantern('plate')).slice(0, 60) });
+  const fistOf = (q) => q.inks.find((i) => i.whole && i.own && i.move && !i.d.includes('M-')), gl = T.inksOf({ ...PL, build: 'tall', clothes: 'plate', item: 'xlantern' }, SHEET), plainFist = T.inksOf({ ...PL, build: 'tall', clothes: 'plate', item: 'xlantern' });
+  ok('X3 a glove: where the clothes carry one the drawn fist is made of it, and where they do not it is skin', gl.inks.filter((i) => i.whole && i.own && i.r === 'metal').length === 1 && plainFist.inks.filter((i) => i.whole && i.own && i.r === 'metal').length === 0 && plainFist.inks.filter((i) => i.whole && i.own && i.r === 'skin').length === 1, { gl: gl.inks.filter((i) => i.whole).map((i) => i.r), pl: plainFist.inks.filter((i) => i.whole).map((i) => i.r) });
+  const bare = T.inksOf({ ...PL, build: 'tall', clothes: 'body' }, SHEET), bare0 = T.inksOf({ ...PL, build: 'tall', clothes: 'body' });
+  ok('X4 a face may say what its owner\'s bare hands, arms and legs are made of (a skeleton: light): the body takes it and the face itself stays what it was', bare.inks.some((i) => i.r === 'light') && !bare0.inks.some((i) => i.r === 'light') && bare0.inks.every((i) => i.r !== 'metal') && bare.inks.filter((i) => i.r === 'skin').length >= 1 && bare.inks.length === bare0.inks.length, { bare: bare.inks.map((i) => i.r).join(), bare0: bare0.inks.map((i) => i.r).join() });
+  ok('X5 in black what is held in front is cut round with a line of light (a mask), and a person with nothing held has none', /<mask /.test(withLantern) && withLantern.includes('stroke-width="7"') && !/<mask /.test(withoutItem) && /mask="url\(#p-cut1\)"/.test(withLantern));
   // L
   const line = T.throwTwelve({ world: null, locks: {}, seed: 31 }), L = T.setLine(line, 24), W = line.map((p) => T.roomOf(p));
   const gaps = L.from.slice(1).map((f, i) => Math.round((f - L.to[i]) * 10) / 10), svgLine = T.lineSvg(line, 24);
@@ -216,7 +229,13 @@ const MUTANTS = [
   ['a person takes no room', mutD("export const roomOf = (p: Person, s: ShapeSet = SHAPES): number => { const [l, , r] = roomBox(p, s); return r1(r - l); };", "export const roomOf = (p: Person, s: ShapeSet = SHAPES): number => 0;"), 'rest', /^W1\b|^L1\b/],
   ['a build does not bend the clothes', mutD("fy(v) + over * k", "v + over * k"), 'rest', /^W2\b/],
   ['colour is not her colours', mutD("` fill=\"${colours[i.r] ?? (i.r === 'chair'", "` fill=\"${(i.r === 'chair'"), 'rest', /^C1\b/],
-  ['black has an edge', mutD("if (!colours) for (const i of q.inks) out.push(one(i, ''));", "if (!colours) for (const i of q.inks) out.push(one(i, ` fill=\"${INK}\" stroke=\"${INK}\"`));"), 'rest', /^C1\b/],
+  ['each part has no edge of its own', mutD("for (const i of l) { if (i.own) out.push(one(i, inner)); out.push(one(i, col(i))); }", "for (const i of l) { out.push(one(i, col(i))); }"), 'rest', /^X1\b/],
+  ['a thing in the right hand is not turned over', mutD("side = gx > 0 ? -1 : 1", "side = 1"), 'rest', /^X2\b/],
+  ['a glove is not worn', mutD("r: c.glove ?? 'skin', own: true", "r: 'skin', own: true"), 'rest', /^X3\b/],
+  ['bare skin is always skin', mutD("if (i.r === 'skin' && !own.has(i.d)) i.r = face.skin;", "if (false) i.r = face.skin;"), 'rest', /^X4\b/],
+  ['a face\'s own skin is changed as well', mutD("if (i.r === 'skin' && !own.has(i.d)) i.r = face.skin;", "if (i.r === 'skin') i.r = face.skin;"), 'rest', /^X4\b/],
+  ['black is not cut round', mutD("if ((i.over && !i.whole) || i.cut) { mine.push(one(i, '')); continue; }", "if (false) { mine.push(one(i, '')); continue; }"), 'rest', /^X5\b/],
+  ['black has an edge', mutD("shut(); acc.push(one(i, ''));", "shut(); acc.push(one(i, ` fill=\"${INK}\" stroke=\"${INK}\"`));"), 'rest', /^C1\b/],
   ['two people on one sheet share their clip ids', mutD("const id = `${idBase}-lid${++uid}`;", "const id = `lid${++uid}`;"), 'rest', /^C2\b/],
   ['hair is not clipped under a hat', mutD("put(s.hair[p.hair], 'hair', head, hat?.lid ? { clip: hat.lid } : {});", "put(s.hair[p.hair], 'hair', head, {});"), 'rest', /^C2\b/],
   ['the gap is not kept in a line', mutD("at += r - l + gap;", "at += r - l;"), 'rest', /^L1\b/],

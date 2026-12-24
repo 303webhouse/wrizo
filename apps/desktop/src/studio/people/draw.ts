@@ -41,24 +41,24 @@ export function inksOf(p: Person, s: ShapeSet = SHAPES): { inks: Ink[]; flip: bo
   const c: Clothes = p.clothes === 'body' ? { d: s.body, world: '', name: '', base: 'skin' } : s.clothes[p.clothes];
   const it = p.item && p.item !== 'none' ? s.items[p.item] : undefined;
   const o: Ink[] = [];
-  const put = (q: Part, base: Role, move?: string, more: Partial<Ink> = {}) => { o.push({ d: q.d, r: q.base ?? base, move, ...more }); for (const x of q.over ?? []) o.push({ d: x.d, r: x.r, move, ...more }); };
+  const put = (q: Part, base: Role, move?: string, more: Partial<Ink> = {}) => { o.push({ d: q.d, r: q.base ?? base, move, own: true, ...more }); for (const x of q.over ?? []) o.push({ d: x.d, r: x.r, move, ...more }); };
   const [nx, ny] = f(0, s.at[n]), trunk = (b.y[n - 1] - b.y[3]) / (s.at[n - 1] - s.at[3]), foot = GROUND - s.at[n];
-  const T = (x: number, y: number, k: number, ox = 0, oy = 0) => `translate(${r1(MID + x)} ${r1(GROUND - y)}) scale(${k.toFixed(3)}) translate(${r1(-(MID + ox))} ${r1(-(GROUND - oy))})`;
+  const T = (x: number, y: number, k: number, ox = 0, oy = 0, side = 1) => `translate(${r1(MID + x)} ${r1(GROUND - y)}) scale(${(k * side).toFixed(3)} ${k.toFixed(3)}) translate(${r1(-(MID + ox))} ${r1(-(GROUND - oy))})`;
   const head = `translate(${r1(MID + nx)} ${r1(GROUND - ny)}) rotate(${-b.tilt}) scale(${b.head}) translate(${-MID} ${-foot})`;
   const grip: [number, number] | undefined = c.grip ? [c.grip[0] - MID, GROUND - c.grip[1]] : c.hands?.[0] ? [c.hands[0][0] - MID, GROUND - c.hands[0][1]] : undefined;
   const inHand = it && (it.at === 'hand' || it.at === 'stand') && grip;
   if (it?.at === 'back') { const [x, y] = f(0, 372); put(it, 'item', T(x, y, trunk, 0, 372), { back: true }); }
   if (it?.at === 'hip') { const [x, y] = f(0, 246); put(it, 'item', T(x, y, trunk, 0, 246), { back: true }); }
-  if (b.chair) o.push({ d: s.chair, r: 'chair' });
+  if (b.chair) o.push({ d: s.chair, r: 'chair', own: true });
   const face = s.faces[p.face];
   if (!face.front) put(face, 'skin', head);                  // the neck goes into the collar: the face lies under the clothes, unless it brings a mane (front)
-  o.push({ d: bend(c.d, f), r: c.base ?? 'main' });
+  o.push({ d: bend(c.d, f), r: c.base ?? 'main', own: true });
   for (const x of c.over ?? []) o.push({ d: bend(x.d, f), r: x.r });
   if (c.held && c.grip && !inHand) {
     const [gx, gy] = grip!, [hx, hy] = f(gx, gy), m = T(hx, 0, hy / gy, gx, 0);
-    o.push({ d: c.held, r: 'item', move: m }); for (const x of c.heldOver ?? []) o.push({ d: x.d, r: x.r, move: m });
+    o.push({ d: c.held, r: 'item', move: m, over: true, whole: true, own: true }); for (const x of c.heldOver ?? []) o.push({ d: x.d, r: x.r, move: m, over: true, whole: true });
   }
-  if (it?.at === 'neck') put(it, 'item', T(nx, ny, b.head * (.6 + .4 * trunk), 0, 412));
+  if (it?.at === 'neck') put(it, 'item', T(nx, ny, b.head * (.6 + .4 * trunk), 0, 412), { cut: true });
   if (face.front) put(face, 'skin', head);
   if (p.beard && p.beard !== 'none') put(s.beards[p.beard], 'hair', head);
   const hat = p.hat && p.hat !== 'none' ? s.hats[p.hat] : undefined;
@@ -66,11 +66,13 @@ export function inksOf(p: Person, s: ShapeSet = SHAPES): { inks: Ink[]; flip: bo
   if (hat) put(hat, 'hat', head);
   if (it?.at === 'face') put(it, 'item', head);
   if (it && inHand) {
-    const [gx, gy] = grip!, [hx, hy] = f(gx, gy), g = it.grip ?? 250, k = it.at === 'stand' ? hy / g : .55 + .45 * trunk, m = it.at === 'stand' ? T(hx, 0, k) : T(hx, hy, k, 0, 0);
-    put(it, 'item', m); if (it.fist !== false) o.push({ d: s.fist, r: 'skin', move: T(hx, hy, .55 + .45 * trunk) });
+    // a thing drawn for the left hand, going out from the body: in the other hand it is turned over
+    const [gx, gy] = grip!, [hx, hy] = f(gx, gy), g = it.grip ?? 250, k = it.at === 'stand' ? hy / g : .55 + .45 * trunk, side = gx > 0 ? -1 : 1, m = it.at === 'stand' ? T(hx, 0, k, 0, 0, side) : T(hx, hy, k, 0, 0, side);
+    put(it, 'item', m, { over: true }); if (it.fist !== false) o.push({ d: s.fist, r: c.glove ?? 'skin', own: true, move: T(hx, hy, .55 + .45 * trunk, 0, 0, side), over: true, whole: true });
   }
   if (it?.at === 'shoulder') { const [x, y] = f(46, 404); put(it, 'item', T(x, y, .7 + .3 * trunk)); }
   if (it?.at === 'beside') put(it, 'item', T(-(70 + 60 * Math.max(b.w[1], b.w[3])), 0, 1));
+  if (face.skin) { const own = new Set([face.d, ...(face.over ?? []).map((x) => x.d)]); for (const i of o) if (i.r === 'skin' && !own.has(i.d)) i.r = face.skin; }      // the bare hands, arms and legs are made of what this face's owner is made of
   return { inks: o, flip: !!p.flip, top: r1(ny + 96 * b.head) };
 }
 
@@ -82,12 +84,23 @@ export function svg(p: Person, idBase = 'p', colours: Colours | undefined = p.co
   let uid = 0;
   const clip = (i: Ink) => { if (!i.clip) return ''; const id = `${idBase}-lid${++uid}`; defs.push(`<clipPath id="${id}"><path clip-rule="evenodd" d="M-600 -900H1200V1500H-600Z${i.clip}"/></clipPath>`); return ` clip-path="url(#${id})"`; };
   const one = (i: Ink, paint: string) => { const inner = `<path d="${i.d}"${paint}${clip(i)}/>`; return i.move ? `<g transform="${i.move}">${inner}</g>` : inner; };
-  if (!colours) for (const i of q.inks) out.push(one(i, ''));
+  if (!colours) {
+    // in front of the clothes (a thing in the hand, a scarf, a garland): everything drawn before it stands back from it by a line of light
+    let acc: string[] = [], mine: string[] = [];
+    const shut = () => {
+      if (!mine.length) return;
+      const id = `${idBase}-cut${++uid}`;
+      defs.push(`<mask id="${id}" maskUnits="userSpaceOnUse" x="-600" y="-900" width="1800" height="2400"><path fill="#fff" d="M-600 -900H1200V1500H-600Z"/>${mine.map((m) => m.replace('"/>', '" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round"/>')).join('')}</mask>`);
+      acc = [`<g mask="url(#${id})">${acc.join('')}</g>`, ...mine]; mine = [];
+    };
+    for (const i of q.inks) { if ((i.over && !i.whole) || i.cut) { mine.push(one(i, '')); continue; } shut(); acc.push(one(i, '')); }
+    shut(); out.push(...acc);
+  }
   else {
     // the back things first with their own edge, then everybody else's edge, then the papers
-    const edge = ` fill="${INK}" stroke="${INK}" stroke-width="6.5" stroke-linejoin="round"`;
+    const inner = ` fill="${INK}" stroke="${INK}" stroke-width="4.4" stroke-linejoin="round"`, edge = ` fill="${INK}" stroke="${INK}" stroke-width="6.5" stroke-linejoin="round"`;      // each part draws its own edge just before its colours, so long hair, a hood or a beard stands off what lies behind it
     const col = (i: Ink) => ` fill="${colours[i.r] ?? (i.r === 'chair' ? CHAIR : i.r === 'light' ? PAPER : INK)}"`;
-    for (const back of [true, false]) { const l = q.inks.filter((i) => !!i.back === back); for (const i of l) out.push(one(i, edge)); for (const i of l) out.push(one(i, col(i))); }
+    for (const n of [0, 1, 2]) { const l = q.inks.filter((i) => (i.back ? 0 : i.over ? 2 : 1) === n); for (const i of l) if (i.own) out.push(one(i, edge)); for (const i of l) { if (i.own) out.push(one(i, inner)); out.push(one(i, col(i))); } }
   }
   return `<g fill-rule="evenodd"${attrs}${q.flip ? ` transform="matrix(-1 0 0 1 ${CANVAS} 0)"` : ''}>${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${out.join('')}</g>`;
 }
@@ -98,7 +111,7 @@ export function roomBox(p: Person, s: ShapeSet = SHAPES): [number, number, numbe
     if (!t) return (x: number, y: number): [number, number] => [x, y];
     const a = [...t.matchAll(/(translate|rotate|scale)\(([^)]*)\)/g)].map((m) => [m[1], ...m[2].split(/[ ,]+/).map(Number)] as [string, ...number[]]);
     return (x: number, y: number): [number, number] => {
-      for (const [w, u, v] of [...a].reverse()) { if (w === 'translate') { x += u; y += v ?? 0; } else if (w === 'scale') { x *= u; y *= u; } else { const g = u * Math.PI / 180, X = x * Math.cos(g) - y * Math.sin(g); y = x * Math.sin(g) + y * Math.cos(g); x = X; } }
+      for (const [w, u, v] of [...a].reverse()) { if (w === 'translate') { x += u; y += v ?? 0; } else if (w === 'scale') { x *= u; y *= v ?? u; } else { const g = u * Math.PI / 180, X = x * Math.cos(g) - y * Math.sin(g); y = x * Math.sin(g) + y * Math.cos(g); x = X; } }
       return [x, y];
     };
   };

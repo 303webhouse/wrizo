@@ -13,10 +13,12 @@ export type Person = Record<Kind, string> & { flip?: boolean; colours?: Colours 
 export const WORLDS = 'famhwngpcrkts';
 export interface Over { r: Role; d: string }
 /** bare: which parts this one never wears, as letters: h hair, b beard, t hat */
-export interface Part { d: string; world: string; name: string; over?: Over[]; base?: Role; bare?: string; front?: boolean }
+/** skin (a face): what its owner's bare hands, arms and legs are made of, where it isn't skin (a skeleton: light; a machine: metal) */
+export interface Part { d: string; world: string; name: string; over?: Over[]; base?: Role; bare?: string; front?: boolean; skin?: Role }
 /** lid: the room inside and above the hat, where hair is not drawn */
 export interface Hat extends Part { lid?: string }
-export interface Clothes extends Part { held?: string; heldOver?: Over[]; grip?: [number, number]; hands?: [number, number][] }
+/** glove: the colour of the drawn fist, where it is not skin */
+export interface Clothes extends Part { held?: string; heldOver?: Over[]; grip?: [number, number]; hands?: [number, number][]; glove?: Role }
 export interface Item extends Part { at: 'hand' | 'stand' | 'back' | 'hip' | 'shoulder' | 'beside' | 'face' | 'neck'; fist?: boolean; front?: boolean; grip?: number }
 export interface Build { name: string; y: number[]; w: number[]; lean: number[]; head: number; tilt: number; limb?: number; tip?: number; chair?: boolean; room?: number }
 export interface ShapeSet {
@@ -25,4 +27,5 @@ export interface ShapeSet {
   no: Record<string, string[]>;
 }
 /** one paper of one person: a path, what it is made of, and how it is moved onto the figure */
-export interface Ink { d: string; r: Role; move?: string; clip?: string; back?: boolean }
+/** own: the whole of a part, before its colours: this is what gets an edge. over: held in front of the clothes, so it is cut round with light (whole: but this one is joined to the arm). cut: worn in front (a scarf, a garland), cut round the same way */
+export interface Ink { d: string; r: Role; move?: string; clip?: string; back?: boolean; over?: boolean; whole?: boolean; own?: boolean; cut?: boolean }
