@@ -15,9 +15,10 @@ import { read } from '../../land/land';
 import { ArborFrame } from '../arbor/Frame';
 import { drawLand } from '../draw';
 import { paint } from '../paint';
+import { printedOn } from './cardSheet';
 import { painter } from './door';
 import { coloursFor } from './MapPicture';
-import { lookInForce, type LookName } from './names';
+import { lookInForce, pictured, type LookName } from './names';
 import { atDpi, pictureName } from './pictureFile';
 
 const WIDE = 3000, HIGH = 1875, DPI = 300;   // ten inches by six and a quarter
@@ -51,9 +52,9 @@ async function landOn(to: CanvasRenderingContext2D, w: Wanted, look: LookName, n
   const land = read(w.held);
   if (!land) return false;
   const drawn = sized(), on = drawn.getContext('2d')!;
-  if (look === 'machina') {
+  if (!pictured(look, w.view)) {
     on.scale(WIDE / SHEET, WIDE / SHEET);
-    paint(on, drawLand(land, SHEET, SHEET / 1.6, { ...(w.view ? { view: w.view } : {}), night, ...(w.cover === undefined ? {} : { cover: w.cover }) }));
+    paint(on, drawLand(land, SHEET, SHEET / 1.6, { night, ...(w.cover === undefined ? {} : { cover: w.cover }) }));
   } else {
     // a painter of its own, so that the pictures kept for the screen are not pushed out by this large one
     const by = painter(undefined, new Map(), 1);
@@ -61,6 +62,7 @@ async function landOn(to: CanvasRenderingContext2D, w: Wanted, look: LookName, n
     by.end();
     if (!picture) return false;
     on.putImageData(picture.image, 0, 0);
+    if (look === 'machina') { on.scale(WIDE / SHEET, WIDE / SHEET); printedOn(on, SHEET, SHEET / 1.6, night); }
   }
   to.drawImage(drawn, 0, 0);
   return true;
@@ -161,7 +163,7 @@ export async function savePicture(w: Wanted): Promise<boolean> {
   try {
     // the Board's north mark, where it shows one, and her places as the Board renders them, their names where the plan puts them on a sheet this wide
     flushSync(() => signs.render(<>
-      {look !== 'machina' ? <canvas data-map-look={look} data-view={w.view ?? '2d'} style={{ display: 'none' }} /> : null}
+      {pictured(look, w.view) ? <canvas data-map-look={look} data-view={w.view ?? '2d'} style={{ display: 'none' }} /> : null}
       <NorthMark boxes={boxes} pageWidthPx={px} />
       <div className="wz-board-ink-sheet" />
       {shown.map((b) => (

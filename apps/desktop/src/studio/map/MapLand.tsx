@@ -6,7 +6,7 @@ import { read, type Land } from '../land/land';
 import { drawLand } from './draw';
 import { darkSheetInk } from '../../store/ink';
 import { useTheme } from '../../store/theme';
-import { lookInForce } from './looks/names';
+import { lookInForce, pictured } from './looks/names';
 import { paint, pictureOf } from './paint';
 
 const MapPicture = lazy(() => import('./looks/MapPicture'));   // loaded only where a map has a look of its own
@@ -40,7 +40,8 @@ export default function MapLand({ held, width, view, look, trying, title, keep, 
   }, [lying, rested]);
   const clearOf = useMemo(() => (rested ? rested.split('|').map((b) => { const [x, y, w, h] = b.split(',').map((v) => Number(v) * width); return { x0: x, y0: y, x1: x + w, y1: y + h }; }) : undefined), [rested, width]);
   const [cover, setCover] = useState({ held: '', clear: false });   // the land whose picture now covers these lines
-  const covered = !live && name !== 'machina' && cover.held === held;
+  const laid = pictured(name, view);   // Machina's lines are her map lying flat; standing, it is a picture like the others (MAPS, Dec 24)
+  const covered = !live && laid && cover.held === held;
   // while the sheet is being resized the picture is stretched, and painted again once the size has rested
   const [at, setAt] = useState(width);
   useEffect(() => { if (width === at) return; const t = window.setTimeout(() => setAt(width), 200); return () => window.clearTimeout(t); }, [width, at]);
@@ -67,7 +68,7 @@ export default function MapLand({ held, width, view, look, trying, title, keep, 
   return (
     <>
       <canvas ref={canvas} data-map-land={night === null ? undefined : night ? 'night' : 'day'} aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width, height: width / 1.6, zIndex: 0, pointerEvents: 'none', opacity: covered ? 0 : 1, transition: covered && cover.clear ? 'opacity 330ms linear' : 'none' }} />
-      {!live && name !== 'machina' && night !== null && Math.round(at) > 0 ? (
+      {!live && laid && night !== null && Math.round(at) > 0 ? (
         <Suspense fallback={null}><MapPicture held={held} cover={growth} look={name} view={view} night={night} w={Math.round(at)} h={Math.round(at / 1.6)} width={width} plainFirst={trying} onCover={(of, clear) => setCover({ held: of, clear })} /></Suspense>
       ) : null}
       {!live && name === 'arbor' && night !== null && land ? (
