@@ -7,6 +7,9 @@
 .wz-split-board-bar .wz-map-looks button[aria-pressed='true']{ color:var(--text-hi); border-bottom-color:var(--choice, var(--brass)); }
 .wz-map-looks button[data-map-look-door]{ margin-left:clamp(8px, .7vw, 18px); }
 
+/* on a split Board's own bar they lead it */
+.wz-split-board-bar > .wz-map-looks{ order:-1; }
+
 /* in the room's head: after the map's name, before the space that sends the rest to the right */
 .wz-world-map > .wz-world-head > .wz-world-spring{ order:1; }
 .wz-world-map > .wz-world-head > .wz-world-spring ~ *:not(.wz-map-looks){ order:2; }

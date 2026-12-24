@@ -507,7 +507,6 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
   return (
     <div ref={rootRef} className="wz-split-board" data-split-board="" data-view={view} data-scale={scaleMark} data-pan={panMark} data-editable={editable ? 'true' : undefined} onKeyDown={onKeyDown}>
       <div className="wz-split-board-bar">
-        {view === 'open' && editable && land?.held ? <Suspense fallback={null}><MapLooks held={land.held} view={land.view} look={land.look} mapOf={() => wrapRef.current} onSee={(choice) => { void seeMap(choice); }} onTry={setTryLook} /></Suspense> : null}
         {!mapOnly && <div className="wz-split-board-views" data-split-views="" role="group" aria-label={t('reorgSplitViews')}>
           {offered.map((v) => (
             <button key={v} type="button" data-split-view={v} aria-pressed={view === v ? 'true' : 'false'} onClick={() => setView(v)}>{t(VIEW_WORD[v])}</button>
@@ -520,6 +519,7 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
             <button type="button" data-split-zoom="in" aria-label={t('reorgSplitZoomIn')} title={t('reorgSplitZoomIn')} disabled={cam.s >= ZOOM_MAX} onClick={() => zoomMiddle(ZOOM_STEP)}>+</button>
           </div>
         )}
+        {view === 'open' && editable && land?.held ? <Suspense fallback={null}><MapLooks held={land.held} view={land.view} look={land.look} mapOf={() => wrapRef.current} onSee={(choice) => { void seeMap(choice); }} onTry={setTryLook} /></Suspense> : null}
       </div>
       {view === 'open' ? (
         <div ref={wrapRef} className="wz-split-board-wrap" data-split-board-wrap="" data-panning={panning ? 'true' : undefined} tabIndex={0}
