@@ -113,3 +113,18 @@
 .wz-cc-margin{ position:fixed; left:0; top:0; width:0; height:0; z-index:40; pointer-events:none; }
 .wz-cc-margin span{ position:fixed; font-family:var(--font-ui); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#2E7D4F; }
 :root[data-page='dark'] .wz-cc-margin span{ color:#7fb069; }
+
+/* MENTIONED IN (Fable, Dec 24): her Cards that say the name, after the Pages */
+.wz-said-cards{ display:flex; flex-direction:column; gap:4px; margin-top:8px; min-width:0; }
+.wz-said-cardrow{ display:flex; flex-direction:column; gap:3px; padding:5px 6px 6px 10px; min-width:0; }
+.wz-said-cardhead{ display:flex; align-items:center; gap:8px; min-width:0; }
+.wz-said-cardhead svg{ flex:none; }
+.wz-said-cardname{ position:static; flex:1; min-width:0; padding:0; background:none; border:0; color:inherit; font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); font-weight:600; text-align:left; overflow-wrap:anywhere; }
+button.wz-said-cardname{ cursor:pointer; }
+button.wz-said-cardname:hover, button.wz-said-cardname:focus-visible{ background:var(--said-fill); outline:none; }
+.wz-said-cardline{ font-family:var(--font-prose); font-size:calc(var(--sz-menu-row-words, 13px) + 1px); line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; }
+.wz-said-connect{ position:static; flex:none; display:inline-flex; align-items:center; gap:6px; min-height:calc(26px + 8px * var(--wz-t, 0)); padding:0 10px; background:var(--said-lit); border:0; color:inherit; font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); cursor:pointer; }
+.wz-said-connect:hover, .wz-said-connect:focus-visible{ background:rgba(46, 125, 79, .30); outline:none; }
+.wz-said-just{ display:flex; align-items:center; gap:10px; margin:4px 0 0; padding:6px 10px; box-shadow:inset 3px 0 0 var(--accent-green, #2E7D4F); }
+.wz-said-just span{ flex:1; min-width:0; }
+.wz-said-just button{ position:static; flex:none; padding:4px 10px; background:var(--said-lit); border:0; color:inherit; font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); cursor:pointer; }

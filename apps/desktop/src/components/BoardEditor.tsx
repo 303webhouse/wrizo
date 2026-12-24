@@ -1789,7 +1789,9 @@ export function BoardEditor({ id }: { id: string }) {
         face: faceKind(boxes, popupBox) ? <CardFace key={`face-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} boardId={id} /> : undefined,
         facts: <><CardFacts key={popupBox.id} face={!!faceKind(boxes, popupBox)} boardId={id} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)}
           boards={() => sectionsOf(place, 'boards').flatMap((g) => g.items).filter((e) => e.id !== id).map((e) => ({ id: e.id, title: boardName(e.text, '—'), boxes: liveBoxes(e.boxes) }))} />
-          <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id} />
+          <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id}
+            connectHere={(a, b) => { const made = addConnectionRef.current(a, b); return made ? () => removeConnectionRef.current(made) : null; }}
+            onOpenCard={(board, card) => { const here = board === id ? boxesRef.current.find((b) => b.id === card) : undefined; if (here) openCard(here); else { const to = getJournalEntry(board); if (to) { flushNow(); navigate(routeForEntry(to), { state: { openCardId: card, fromBoardId: id, fromBoardTitle: boardName(getJournalEntry(id)?.text ?? '', '') } }); } } }} />
           <LeftOpenRow key={`open-${popupBox.id}`} boxes={boxes} card={popupBox} /></>,
         panel: popupBox.cardKind && !beside ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}

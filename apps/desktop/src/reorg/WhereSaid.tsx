@@ -1,16 +1,21 @@
 // WHERE DID I SAY THAT?, IN FEEDBACK (MOBILE-B; Fable, Dec 23, start-builders-dec23.md section 5, tip 3; the Wrizors' frames wrizors-dec23-continuity 1, 9 and 10). No AI, nothing sent, nothing saved.
 // The list: her People and Places, those this Page names first, each with the lines that name them across her Project (store/mentions.ts). A press on a name: every line, grouped by the Page it is on, her whole
 // sentence letter for letter with the name marked; a press on a line takes her to it. The list is worked out when she opens it or a name, never on a key.
+// MENTIONED IN (Fable, Dec 24, links-web-index-brief C): after the Pages, her Cards that say the name in their own words (store/cardSaid.ts), under Connected and Not Connected Yet; each of the second has a press
+// that connects it. The row stands on any Card with a kind.
 //   PAGE IS PRIMARY: it lives in the Back menu and moves nothing. A line in another Section of this Page opens it as the Sections list would; a line on another Page opens it with Back to this one.
 import { memo, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { rangeFromPlainOffsets, setCaretOffset } from '../store/caretOffset';
+import { liveBoxes, tombstone } from '../store/boxTombstones';
+import { cardsSaying, fieldTied, type CardSaid } from '../store/cardSaid';
+import { isGrafted, graftTo } from '../store/grafts';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { cardForms, linesOf, mentionRows, mentionsOf, type Line, type SaidRow } from '../store/mentions';
 import { editorPlainText } from '../store/lineRows';
 import { nameKey } from '../store/cardNames';
 import { boardName } from '../store/entryText';
-import { flushNow, getJournalEntry } from '../store/persistence';
+import { flushNow, generateId, getJournalEntry, removePageLink, saveBoardBoxes } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { lightGreen, unlightGreen } from './greenLight';
 import { movingToSection } from './menuCarry';
@@ -19,7 +24,7 @@ import { useProjectName } from './ReorgRail';
 import { goOpenScript, openScriptPlace, wantJump } from './search/openScript';
 import { startBoardTrip } from './split/fullTrip';
 import { SaidTile } from './SaidTile';
-import { saidKind, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
+import { saidCarded, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
 import { ContinuityDoor } from './ContinuityCheck';
 import { carrySaid, setSaid, shutSaid, useSaid, useSaidOpen } from './whereSaidState';
 import { fromWorld } from './world/worldTrip';
@@ -38,6 +43,7 @@ function light(editor: HTMLElement, spans: { at: number; end: number }[], presse
 
 const Arrow = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M13.5 8h-10M7 4.5L3.5 8 7 11.5" /></svg>);
 const Said = () => (<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 5h16v11h-8l-5 4v-4H4z" /><path d="M8 9h8M8 12.5h5" /></svg>);
+const LinkMark = () => (<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6.5 9.5l3-3M7 4.8l1.3-1.3a2.6 2.6 0 0 1 3.7 3.7L10.7 8.5M9 11.2l-1.3 1.3a2.6 2.6 0 0 1-3.7-3.7L5.3 7.5" /></svg>);
 const CardMark = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M2 3.5h12v9H2zM4.5 6.5h7M4.5 9.5h4.5" /></svg>);
 
 /** The door at the foot of Feedback's lenses. */
@@ -114,23 +120,99 @@ function Groups({ scope, lines, here, cur, shut: shutList, onShut, onLine }: { s
   </>);
 }
 
-/** THE ROW AT THE FOOT OF A PERSON'S OR A PLACE'S OWN CARD (picture 11): "Where Did I Say That? · 11 Lines"; her lines open under it, on the Card. A press goes to the Page, with the list on this name in Feedback. */
-export function WhereSaidOnCard({ boardId, cardId, world }: { boardId: string; cardId: string; /** the World room's own Card: Back on the Page comes to that World */ world?: string }) {
+/** A connection between two Cards of one Board, written where the Board isn't open (an open Board's editor makes its own). Gives the Undo. */
+function connectOnBoard(boardId: string, a: string, b: string): (() => void) | null {
+  const entry = getJournalEntry(boardId);
+  if (!entry) return null;
+  const boxes = liveBoxes(entry.boxes), id = generateId();
+  saveBoardBoxes(boardId, [...boxes, { id, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: boxes.reduce((m, x) => Math.max(m, x.z), 0) + 1, connA: a, connB: b }]);
+  return () => {
+    const now = getJournalEntry(boardId);
+    if (now) saveBoardBoxes(boardId, liveBoxes(now.boxes).map((x) => (x.id === id ? tombstone(x, new Date().toISOString()) : x)));
+  };
+}
+
+/** MENTIONED IN: her Cards that say this Card's name, after the Pages. Connected: a line or a connection she made, or a field that holds the other. Not Connected Yet: a press connects it, with Undo. */
+function SaidCards({ scope, board, card, name, cards, onOpen, connectHere }: { scope: SaidScope; board: string; card: string; name: string; cards: CardSaid[];
+  /** a press on a Card's name opens it, where this surface can */ onOpen?: (board: string, card: string) => void; /** the open Board's own way to connect two of its Cards */ connectHere?: (a: string, b: string) => (() => void) | null }) {
+  const { t } = useDeskLexicon();
+  const [made, setMade] = useState<ReadonlyMap<string, () => void>>(new Map());
+  const [last, setLast] = useState<{ key: string; name: string } | null>(null);
+  const [shut, setShut] = useState<readonly string[]>([]);
+  if (!cards.length) return null;
+  const keyOf = (r: CardSaid): string => `${r.board} ${r.card}`;
+  const tied = (r: CardSaid): boolean => made.has(keyOf(r)) || isGrafted({ entryId: board, boxId: card }, { entryId: r.board, boxId: r.card }) || fieldTied(scope.boards, [board, card], [r.board, r.card]);
+  const connect = (r: CardSaid) => {
+    let undo: (() => void) | null = null;
+    if (r.board === board) undo = connectHere ? connectHere(card, r.card) : connectOnBoard(board, card, r.card);
+    else {
+      const done = graftTo({ entryId: board, boxId: card }, { entryId: r.board, boxId: r.card });
+      if (done && done.made === 'link') { const id = done.linkId; undo = () => { removePageLink(id); }; }
+    }
+    if (!undo) return;
+    flushNow();
+    setMade(new Map(made).set(keyOf(r), undo));
+    setLast({ key: keyOf(r), name: r.name });
+  };
+  const takeBack = () => {
+    if (!last) return;
+    made.get(last.key)?.();
+    flushNow();
+    const next = new Map(made);
+    next.delete(last.key);
+    setMade(next);
+    setLast(null);
+  };
+  const folds = [['connected', 'saidConnected', cards.filter(tied)], ['not', 'saidNotConnected', cards.filter((r) => !tied(r))]] as const;
+  return (
+    <div className="wz-said-cards" data-said-cards="">
+      <div className="wz-said-listhead"><span>{t('saidCards')}</span></div>
+      {folds.map(([fold, word, rows]) => rows.length > 0 && (
+        <section key={fold} data-said-fold={fold}>
+          <button type="button" className="wz-said-grouphead" aria-expanded={!shut.includes(fold)} onMouseDown={holdFocus} onClick={() => setShut(shut.includes(fold) ? shut.filter((k) => k !== fold) : [...shut, fold])}>
+            <span>{t(word)}</span><span className="wz-said-num">{rows.length}</span><span className="wz-said-chev" aria-hidden="true">{shut.includes(fold) ? '▸' : '▾'}</span>
+          </button>
+          {!shut.includes(fold) && (
+            <ul className="wz-said-lines">
+              {rows.map((r) => (
+                <li key={keyOf(r)} className="wz-said-cardrow" data-said-cardrow={r.name}>
+                  <span className="wz-said-cardhead">
+                    <CardMark />
+                    {onOpen ? <button type="button" className="wz-said-cardname" title={r.boardName} onMouseDown={holdFocus} onClick={() => onOpen(r.board, r.card)}>{r.name}</button> : <span className="wz-said-cardname" title={r.boardName}>{r.name}</span>}
+                    {fold === 'not' && (
+                      <button type="button" className="wz-said-connect" data-said-connect="" aria-label={`${t('saidConnect')} ${r.name}`} onMouseDown={holdFocus} onClick={() => connect(r)}><LinkMark /><span>{t('saidConnect')}</span></button>
+                    )}
+                  </span>
+                  <span className="wz-said-cardline">{marked(r.lines[0])}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+      {last && <p className="wz-said-just" data-said-just=""><span>{t('reorgConnectedLine').replace('{title}', last.name).replace('{part}', name)}</span><button type="button" data-said-undo="" onMouseDown={holdFocus} onClick={takeBack}>{t('graftUndo')}</button></p>}
+    </div>
+  );
+}
+
+/** THE ROW AT THE FOOT OF A CARD WITH A KIND (picture 11): "Where Did I Say That? · 11 Lines"; her lines open under it, on the Card, and after them the Cards that say the name. A press on a line goes to the Page, with the list on this name in Feedback. */
+export function WhereSaidOnCard({ boardId, cardId, world, onOpenCard, connectHere }: { boardId: string; cardId: string; /** the World room's own Card: Back on the Page comes to that World */ world?: string; onOpenCard?: (board: string, card: string) => void; connectHere?: (a: string, b: string) => (() => void) | null }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
   const untitled = t('reorgUntitled');
   const [open, setOpen] = useState(false);
   const [shut, setShut] = useState<readonly string[]>([]);
-  const [read, setRead] = useState<{ scope: SaidScope; lines: Line[] } | null>(null);
+  const [read, setRead] = useState<{ scope: SaidScope; lines: Line[]; cards: CardSaid[]; name: string } | null>(null);
   // read when the Card opens: never on a key (what she types on the Card is not her Pages)
   useEffect(() => {
     const scope = saidScope(boardId, untitled);
-    const found = scope && saidKind(scope.boards, boardId, cardId) ? cardForms(scope.boards, boardId, cardId) : null;
-    setRead(scope && found ? { scope, lines: linesOf(mentionsOf({ name: found.card.name, also: found.card.also }, scope.pages, [...found.others, ...(found.card.parts ?? [])])) } : null);
+    const found = scope && saidCarded(scope.boards, boardId, cardId) ? cardForms(scope.boards, boardId, cardId) : null;
+    setRead(scope && found ? { scope, name: found.card.name, cards: cardsSaying(scope.boards, boardId, cardId), lines: linesOf(mentionsOf({ name: found.card.name, also: found.card.also }, scope.pages, [...found.others, ...(found.card.parts ?? [])])) } : null);
   }, [boardId, cardId, untitled]);
   if (!read) return null;
-  const { scope, lines } = read;
-  const count = lines.length === 1 ? t('whereSaidOne') : t('whereSaidMany').replace('{n}', String(lines.length));
+  const { scope, lines, cards } = read;
+  // no line on her Pages and some on her Cards: the row counts the Cards, so it is never a shut door
+  const count = !lines.length && cards.length ? (cards.length === 1 ? t('saidOneCard') : t('saidManyCards').replace('{n}', String(cards.length))) : lines.length === 1 ? t('whereSaidOne') : t('whereSaidMany').replace('{n}', String(lines.length));
   const go = (line: Line) => {
     const to = getJournalEntry(line.section), board = getJournalEntry(boardId);
     if (!to || !board) return;
@@ -142,10 +224,11 @@ export function WhereSaidOnCard({ boardId, cardId, world }: { boardId: string; c
   };
   return (
     <div className="wz-said wz-said-oncard" data-said-oncard="">
-      <button type="button" className="wz-said-door" data-said-oncard-row="" aria-expanded={open} disabled={lines.length === 0} onClick={() => setOpen((v) => !v)}>
+      <button type="button" className="wz-said-door" data-said-oncard-row="" aria-expanded={open} disabled={lines.length === 0 && cards.length === 0} onClick={() => setOpen((v) => !v)}>
         <Said /><span>{t('whereSaid')}</span><span className="wz-said-chev">{count} {open ? '▾' : '▸'}</span>
       </button>
-      {open && <Groups scope={scope} lines={lines} here={null} cur={null} shut={shut} onShut={setShut} onLine={go} />}
+      {open && <><Groups scope={scope} lines={lines} here={null} cur={null} shut={shut} onShut={setShut} onLine={go} />
+        <SaidCards key={`${boardId} ${cardId}`} scope={scope} board={boardId} card={cardId} name={read.name} cards={cards} onOpen={onOpenCard} connectHere={connectHere} /></>}
     </div>
   );
 }
@@ -174,7 +257,7 @@ function SaidView({ entryId }: { entryId: string }) {
     if (!row || !read) return null;
     const found = cardForms(read.scope.boards, row.board, row.card);
     const own = found ? { name: found.card.name, also: found.card.also } : null;
-    return { row, card: own, lines: found && own ? linesOf(mentionsOf(own, read.scope.pages, [...found.others, ...(found.card.parts ?? [])])) : [] };
+    return { row, card: own, cards: cardsSaying(read.scope.boards, row.board, row.card), lines: found && own ? linesOf(mentionsOf(own, read.scope.pages, [...found.others, ...(found.card.parts ?? [])])) : [] };
   }, [read, which]);   // eslint-disable-line react-hooks/exhaustive-deps
   // the line she pressed, on the Page that holds it (this one, or the one the press took her to): her caret where her sentence begins, and the name lit. Once for each press.
   const placed = useRef(0);
@@ -205,7 +288,7 @@ function SaidView({ entryId }: { entryId: string }) {
   const { scope, rows } = read;
   const fill = (s: string, parts: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => String(parts[k] ?? m));
 
-  const openCard = (r: SaidRow) => {
+  const openCard = (r: { board: string; card: string }) => {
     const board = getJournalEntry(r.board);
     if (!board) return;
     flushNow();
@@ -237,7 +320,7 @@ function SaidView({ entryId }: { entryId: string }) {
   );
 
   if (opened) {
-    const { row, card, lines } = opened;
+    const { row, card, lines, cards } = opened;
     const pageCount = new Set(lines.map((l) => l.page)).size;
     const looked = card ? [...new Set([card.name, ...(card.also ?? [])])] : [];
     const names = looked.length > 1 ? fill(t('whereSaidAnd'), { a: looked.slice(0, -1).join(', '), b: looked[looked.length - 1] }) : looked[0] ?? '';
@@ -254,6 +337,7 @@ function SaidView({ entryId }: { entryId: string }) {
         </div>
         {lines.length === 0 && <p className="wz-said-none" data-said-none="">{fill(t('whereSaidNone'), { name: row.name })}</p>}
         <Groups scope={scope} lines={lines} here={scope.here} cur={look.cur} shut={look.shut} onShut={(shut) => setSaid({ shut })} onLine={go} />
+        <SaidCards key={`${row.board} ${row.card}`} scope={scope} board={row.board} card={row.card} name={row.name} cards={cards} onOpen={(b, c) => openCard({ board: b, card: c })} />
         <p className="wz-said-looks" data-said-looks="">{fill(t('whereSaidLooks'), { names })}</p>
       </div>
     );
