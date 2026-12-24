@@ -48,6 +48,8 @@ const where = (app) => read(app, 'window.__t.where()');
 const press = async (app, selector) => {
   const p = await read(app, `window.__t.at(${J(selector)})`);
   if (!p) throw new Error('nothing to press: ' + selector);
+  // SUCCESSOR (CHAT 1, Dec 23; the row's doors lie over the row and take no press until it is under the pointer): the pointer arrives first
+  await app.mouseMove(p.x, p.y); await sleep(250);
   const send = (type) => app.cdp('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
   await send('mousePressed'); await send('mouseReleased');
 };
