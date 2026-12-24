@@ -78,6 +78,7 @@ run('H2: the shore lies within 10 map units of her brush\'s edge, and in the mid
   });
   return [out.every(([n, mid, top]) => n > 20 && top <= 10 && mid <= 3), J(out)];
 });
+const ring = (cx, cy, r, n = 28) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos((i / n) * 2 * Math.PI), cy + r * Math.sin((i / n) * 2 * Math.PI)]);
 run('H3: fill: an outline whose ends meet is filled; one that never closes, or has two points, changes nothing; a loop that crosses itself fills each loop', () => {
   const closed = [...ring(800, 500, 260), ring(800, 500, 260)[0]];
   const filled = m.fill(sea(), closed, 24);
