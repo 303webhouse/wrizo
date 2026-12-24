@@ -169,6 +169,7 @@ const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's 
 const PlaceSign = lazy(() => import('./board/PlaceSign'));   // a place on that land stands as a sign and a name (PRESETS-B)
 const MapRuler = lazy(() => import('../studio/map/MapRuler'));   // and its ruler, only on a Map
 const TerrainTray = lazy(() => import('../studio/map/TerrainTray'));   // and Randomize Terrain
+const DrawTray = lazy(() => import('../studio/map/DrawTray'));   // and Draw Terrain's brushes
 const MapLooks = lazy(() => import('../studio/map/looks/MapLooks'));   // and, once it keeps a land, 2D, 3D and Look (MAPS)
 
 // J4 — the Board: a canvas of positioned boxes (I2/I3 realized). Boxes only
@@ -333,9 +334,9 @@ export function BoardEditor({ id }: { id: string }) {
   useEffect(() => { if (!canInk) setBoardInstrument('text'); }, [canInk]);
   // ONE TOOL AT A TIME (Fable, Dec 23, 7:24 pm): a Map's ruler (and what comes after it) is taken up by putting the pen down, and taking the pen puts it away
   // And the pen comes back to her hand when the tool is put away (Fable, 7:30 pm: she measures, and the pen is still in her hand)
-  const [mapTool, setMapTool] = useState<'ruler' | null>(null);
+  const [mapTool, setMapTool] = useState<'ruler' | 'draw' | null>(null);
   const penWas = useRef(false);
-  const takeMapTool = (tool: 'ruler' | null) => {
+  const takeMapTool = (tool: 'ruler' | 'draw' | null) => {
     setMapTool(tool);
     if (tool) { penWas.current = inkNow === 'ink'; setBoardInstrument('text'); } else if (penWas.current) { penWas.current = false; setBoardInstrument('ink'); }
   };
@@ -1129,7 +1130,7 @@ export function BoardEditor({ id }: { id: string }) {
   // other axis, and would have re-opened it.
   const WRAP_BORDER_PX = 2;
   const contentMinHeightPx = Math.max(
-    (tryLand ?? mapLand.held) ? pageWidthPx / 1.6 : 0,   // a land, kept or tried, is all on the sheet
+    (tryLand ?? mapLand.held) || mapTool === 'draw' ? pageWidthPx / 1.6 : 0,   // a land, kept, tried or being drawn, is all on the sheet
     (maxBottom(boxes) + 0.08) * pageWidthPx,
     availHeightPx != null ? availHeightPx - WRAP_BORDER_PX : VIEWPORT_MIN_PX,
   );
@@ -1191,7 +1192,7 @@ export function BoardEditor({ id }: { id: string }) {
           ]
         : [
             // an empty Map offers its land first (Fable, Dec 23, 8:05 pm)
-            ...(namedKind === 'map' ? [{ key: 'terrain' as const, label: t('terrainDoor'), onOpen: () => setTerrainOpen(true) }] : []),
+            ...(namedKind === 'map' ? [{ key: 'terrain' as const, label: t('terrainDoor'), onOpen: () => setTerrainOpen(true) }, { key: 'draw' as const, label: t('drawDoor'), onOpen: () => takeMapTool('draw') }] : []),
             // BIG PROJECTS step 2: New Card, Templates, Connect Pages - NO New Page on a board (a page is made from the Pages tab; this door's old act is parked below, verbatim):
             //   (the New Page door: label beginNewPageCard, handler onAddPageCard - still the sliver's own tool)
             { key: 'newCard', label: t('beginNewCard'), onOpen: onAddCard },
@@ -1515,7 +1516,7 @@ export function BoardEditor({ id }: { id: string }) {
               S2's own words, not the ordinary board's tool-naming line
               (which would name tools the Shelf structurally never has). */}
           {/* on an empty ordinary board the doors themselves stand in the room (gated on the render list, so a lone board-meta or connection box never counts); a system board shows no row [BoardEditor §52] */}
-          {sorted.length === 0 && !isSystemBoard && (tryLand ?? mapLand.held) === '' && !terrainOpen && <BeginningsRow surface="board" doors={beginningDoors} faded={startersFaded} />}
+          {sorted.length === 0 && !isSystemBoard && (tryLand ?? mapLand.held) === '' && !terrainOpen && mapTool !== 'draw' && <BeginningsRow surface="board" doors={beginningDoors} faded={startersFaded} />}
           {/* BOARD CLICK-TO-CREATE - the ghost outline of the card being made; moved imperatively (no render per pointermove), never takes the pointer */}
           {!isSystemBoard && <div ref={ghostRef} className="board-create-ghost" aria-hidden="true" style={{ display: 'none' }} />}
           {sorted.length === 0 && systemKind === 'shelf' && <div className="board-canvas-empty" aria-hidden="true">{t('shelfBoardEmpty')}</div>}
@@ -1734,6 +1735,9 @@ export function BoardEditor({ id }: { id: string }) {
       {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} night={!!darkSheetInk(canvasRef.current)} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
         words={{ door: t('terrainDoor'), more: t('terrainMore'), keep: t('terrainKeep'), back: t('terrainBack'), tag: t('terrainTag'), close: t('terrainClose'), shapes: { coast: t('terrainCoast'), island: t('terrainIsland'), islands: t('terrainIslands'), inlandSea: t('terrainInlandSea'), headland: t('terrainHeadland') } }}
         onTry={setTryLand} onKeep={(held) => { setTryLand(null); void mapLand.keep(held); }} /></Suspense>}
+      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && mapTool === 'draw' && <Suspense fallback={null}><DrawTray key={id} canvas={canvasRef.current} held={mapLand.held} width={pageWidthPx}
+        zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 5} words={{ door: t('drawDoor'), land: t('drawLand'), water: t('drawWater'), raise: t('drawRaise'), lower: t('drawLower'), size: t('drawSize'), close: t('terrainClose') }}
+        onTry={setTryLand} onKeep={(held) => { void mapLand.keep(held).then(() => setTryLand(null)); }} onShut={() => takeMapTool(null)} /></Suspense>}
       {(namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><MapRuler key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx}
         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} on={mapTool === 'ruler'} setOn={(yes) => takeMapTool(yes ? 'ruler' : null)} words={{ ruler: t('mapRuler'), none: t('mapNoScale'), ask: t('mapScaleAsk'), set: t('mapScaleSet') }} newId={generateId}
         onSet={(stroke, card) => {   // her line and its label, one Undo: the label goes to the Trash and the line is taken up

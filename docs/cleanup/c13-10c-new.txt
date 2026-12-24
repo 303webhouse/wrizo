@@ -3156,3 +3156,10 @@ exportHead@flux=Export // Output
 exportSteps=Way Out · Settings · Output
 exportSteps@flux=Way Out · Settings · File
 worldBuiltIn=Built In
+# DRAW TERRAIN (TUTOR-B, Dec 23): the door and the first brushes (studio/map/DrawTray.tsx).
+drawDoor=Draw Terrain
+drawLand=Land
+drawWater=Water
+drawRaise=Raise
+drawLower=Lower
+drawSize=Size
