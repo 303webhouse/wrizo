@@ -153,7 +153,7 @@ export function verifyFind(pages: StudioPage[], read: FindRead): FindVerified {
 }
 
 // ---- WHAT'S MISSING?: reading a reply ----
-const stripBullet = (l: string): string => l.replace(/^(?:[-*•]\s+|\d+[.)]\s+)/, '').trim();
+export const stripBullet = (l: string): string => l.replace(/^(?:[-*•]\s+|\d+[.)]\s+)/, '').trim();
 export const questionLines = (reply: string): string[] => String(reply ?? '').replace(/\r\n/g, '\n').split('\n').map((l) => l.trim()).filter(Boolean);
 const ASK_OPENERS = /^(what if|could it be|maybe|perhaps|how about|have you considered|is it)\b/i;
 /** a question can offer its answer in her own words ("What rival port should Varn have?"): the offer is in one of these four. On the 159 replies of the Dec 14 measure they drop 2 of the 564 lines that showed, both of them offers (Fable, Dec 14, 1:35 pm). */
