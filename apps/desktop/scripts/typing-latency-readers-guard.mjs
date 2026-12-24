@@ -15,6 +15,10 @@ const SRC = join(here, '..', 'src');
 
 // [file, a substring of the reading line, the surface, why it is not a save/sync/count/copy/export/Tutor read]
 const CLASSIFIED = [
+  // READ ALOUD (TRUST; Fable, Dec 24): loaded at her press alone; what shows is read to her by a voice on her own computer. Never a save, a sync, a count, a copy, an export or a Tutor read
+  ['reorg/readAloud/ReadRow.tsx', 'textContent?.length', 'the light on the sentence being read', 'pointIn: the lengths of text nodes, to put the reading light on her sentence; no words are kept'],
+  ['reorg/readAloud/ReadRow.tsx', "+ (p.el.textContent ?? '')", 'a screenplay read aloud', 'scriptElements: its lines as they stand on the sheets, to be spoken; they stay in the row and are never saved'],
+  ['reorg/readAloud/ReadRow.tsx', "proseSentences(row.textContent ?? ''", 'a built Section read aloud', 'a Section that builds itself has no words stored: what stands on it is what is read'],
   ['reorg/search/searchLight.ts', 'hers.textContent !== text', 'a style element of its own',
     'writeHers: the text of the <style> it wrote for her own glow, compared so it is not written twice; never her words (Fable, Dec 24)'],
   ['reorg/publishPages.ts', "td.setAttribute('data-a', th.textContent ?? '')", 'the published sheet (drawn)',
