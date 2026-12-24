@@ -13,8 +13,11 @@ export interface Art { jpeg: Uint8Array; w: number; h: number }
 /** The two things a file may have to say of a picture. */
 export interface FigureWords { picture: string; missing: string }
 export interface OutFigure {
-  /** 'portrait': a person of a Characters page with their picture (the words are `said`, the picture `id`); 'map': a Map Section's picture (`map`), alone */
-  kind: 'table' | 'chart' | 'picture' | 'portrait' | 'map';
+  /** 'portrait': a person of a Characters page with their picture (the words are `said`, the picture `id`); 'map': a Map Section's picture (`map`), alone; 'tree': a Family Tree Section's drawing
+   *  (`svg` in the file's ink, `screen` in the page's), alone */
+  kind: 'table' | 'chart' | 'picture' | 'portrait' | 'map' | 'tree';
+  /** a Family Tree as a screen shows it: the drawing itself, this wide (store/worldTreeOut.ts) */
+  screen?: { svg: string; w: number };
   /** a Map: what its picture is drawn from, and her text block in inches (store/worldMapOut.ts) */
   map?: { wish: MapWish; textW: number; textH: number };
   /** it stands alone on its page (a Map turned on its side), drawn this big, in inches: worked out here so the writers read it and load nothing of this file */
@@ -114,7 +117,7 @@ export function castFigures(people: readonly Faced[] | null, words: FigureWords,
 }
 
 export function figureMd(f: OutFigure): string {
-  if (f.kind === 'map') return '';   // words only: her Map is a picture
+  if (f.kind === 'map' || f.kind === 'tree') return '';   // words only: her Map and her Family Tree are pictures
   if (f.kind === 'portrait') return f.said ?? '';
   const cell = (c: string) => c.replace(/\|/g, '\\|');
   const row = (r: string[]) => `| ${r.map(cell).join(' | ')} |`;
@@ -125,7 +128,7 @@ export function figureMd(f: OutFigure): string {
 }
 
 export function figureTxt(f: OutFigure): string {
-  if (f.kind === 'map') return '';
+  if (f.kind === 'map' || f.kind === 'tree') return '';
   if (f.kind === 'portrait') return f.plain ?? '';
   const all = [...(f.head.length ? [f.head] : []), ...f.rows];
   const wide = (s: string) => [...s].length;
@@ -147,6 +150,14 @@ export function figureHtml(f: OutFigure, inline: (s: string) => string): string 
     const pic = f.art === null ? `<p class="fignote"><em>${escH(f.words.missing)}</em></p>`
       : f.art ? `<img src="${jpegUrl(f.art.jpeg)}" alt="${escH(f.alt)}"${size}>` : `<img data-fig-map="${escH(f.id ?? '')}" data-fig-missing="${escH(f.words.missing)}" alt="${escH(f.alt)}"${size}>`;
     return `<figure class="wz-fig wz-map${f.sheet ? ' wz-map-turned' : ''}">${pic}</figure>`;
+  }
+  if (f.kind === 'tree') {
+    // her Family Tree as her Page shows it, centred: on a screen the drawing itself; once drawn for a file, its picture (which a paste can take)
+    const w = Math.round(f.screen?.w ?? 0);
+    const pic = f.art === null ? `<p class="fignote"><em>${escH(f.words.missing)}</em></p>`
+      : f.art ? `<img src="${jpegUrl(f.art.jpeg)}" alt="${escH(f.alt)}" width="${w}" style="display:block;margin:0 auto">`
+        : `<div role="img" aria-label="${escH(f.alt)}">${f.screen?.svg ?? ''}</div>`;
+    return `<figure class="wz-fig wz-tree"><div align="center">${pic}</div></figure>`;
   }
   if (f.kind === 'portrait') {
     // her picture beside the person's lines; one without keeps the place, empty (components/CastBody.tsx). One not asked for yet is a frame naming its file, for the screen to fill

@@ -76,7 +76,7 @@ interface Set { lines: Line[]; heading: boolean; tight: boolean; align?: 'center
 interface Face { words: Line[]; h: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number } }
 /** How many lines a person takes: the taller of the words and the picture. */
 const faceRows = (f: Face, g: Geo): number => Math.max(f.words.length, imageLines(f.h, g));
-interface Table { above: Line[]; head: Line[]; rows: Line[][]; below: Line[]; width: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number } }
+interface Table { above: Line[]; head: Line[]; rows: Line[][]; below: Line[]; width: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number; center?: true } }
 // the manuscript face (Courier Prime, latin) has the en dash and no arrow or tick: the arrow is drawn ">" and the tick "+" (N-2); a number is drawn as the page counts it, right-aligned in its gutter
 const BULLETS = ['•', 'o', '-', '\u2013', '>', '+'];
 
@@ -115,7 +115,7 @@ function setFigure(f: NonNullable<Block['figure']>, g: Geo): Set {
     let w = room * f.art.part, h = (w * f.art.ph) / f.art.pw;
     const tallest = g.top - g.foot - (flow(f.above).length + flow(f.below).length + 1) * g.pitch;
     if (h > tallest) { w *= tallest / h; h = tallest; }
-    image = { w, h, jpeg: f.art.jpeg, pw: f.art.pw, ph: f.art.ph };
+    image = { w, h, jpeg: f.art.jpeg, pw: f.art.pw, ph: f.art.ph, ...(f.art.center ? { center: true } : {}) };
   }
   return { lines: [], heading: false, tight: false, left: g.left, room, table: { above: flow(f.above), head: n && f.head.length ? row(f.head, true) : [], rows: n ? f.rows.map((r) => row(r, false)) : [], below: flow(f.below), width, ...(image ? { image } : {}) } };
 }
@@ -301,7 +301,8 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
         // a figure with no line of her own (her Map) still says where its Section starts, for her Contents
         const starting = blocks[i].section;
         if (starts && starting && !starts.has(starting)) starts.set(starting, pages.length);
-        (page().images ??= []).push({ x: s.left, y: y + 9 - image.h, ...image });
+        const { center, ...drawn } = image;
+        (page().images ??= []).push({ x: s.left + (center ? (s.room - drawn.w) / 2 : 0), y: y + 9 - drawn.h, ...drawn });
         y -= lines * geo.pitch;
       }
       if (t.head.length + t.rows.length) {

@@ -27,6 +27,7 @@ import { castFigures, figureMarker, liftFigures, putFigures, stripMarkers, withF
 import { castEntries } from '../store/worldSections';
 import { holdMap, readyArt } from '../store/figureArt';
 import { isMapSection, mapFigure } from '../store/worldMapOut';
+import { isTreeSection, treeFigure, treeStands } from '../store/worldTreeOut';
 import { deskTerm } from '../store/deskLexicon';
 import type { Guide } from '../store/figureCaptions';
 import { stripLine } from '../store/markRuns';
@@ -122,7 +123,7 @@ export function publicationFacts(entryId: string): BxPart[] {
     const e = getJournalEntry(r.id);
     const fills = !!e && buildsContents(e) && contentsRows(r.id, named).length > 0;
     // her Map Section is its picture: never a Section with no words
-    return { id: r.id, n: r.n, heading: r.heading, empty: !e || (!fills && !isMapSection(e) && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
+    return { id: r.id, n: r.n, heading: r.heading, empty: !e || (!fills && !isMapSection(e) && !treeStands(e) && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
   });
 }
 
@@ -143,8 +144,10 @@ export function readPublication(entryId: string, said?: string[]): PubDoc | null
     if (!hers) return;
     // her Map Section is its picture alone (store/worldMapOut.ts): no words of it, and no heading over it
     const chart = isMapSection(hers);
+    // her Family Tree is one picture under the Section's name (store/worldTreeOut.ts); with nobody in it, nothing
+    const family = isTreeSection(hers);
     // a Sources Section with nothing of hers in it goes out as the list it builds (store/builtSources.ts): read here from every Section, again from the chosen ones as a file is made
-    const builds = !chart && buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : hers;
+    const builds = !chart && !family && buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : hers;
     const e = said && !builds ? withComments(made0, said) : made0;
     const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !e.pageSettings?.template);
     // footnotes and endnotes (Nick ruled A, Nov 21): the note lines leave the words, each [^label] in them becomes a private marker the file's own numbering replaces (publishingText.ts layNotes), and the notes go beside the Part already written for the three formats
@@ -164,7 +167,8 @@ export function readPublication(entryId: string, said?: string[]): PubDoc | null
     const faced = facedFor();
     const map = chart ? mapFigure(hers, figureWords()) : null;
     if (map) holdMap(map);
-    const lifted = faced ?? (map ? { text: figureMarker(0), figures: [map] } : prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE });
+    const tree = family ? treeFigure(hers, figureWords()) : null;
+    const lifted = faced ?? (map || tree ? { text: figureMarker(0), figures: [(map ?? tree)!] } : prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE });
     const files = exportPageFiles({ ...e, text: lifted.text });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds ? 0 : wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote; a built list is not her words
@@ -173,9 +177,9 @@ export function readPublication(entryId: string, said?: string[]): PubDoc | null
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
-      view: faced || map ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => (lifted.figures.length === 0 ? decorateMarkdownForCard(t, null) : putFigures(decorateMarkdownForCard(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text, null), lifted.figures, 'html', inlineHtml)), !!nb),
-      empty: builds ? !e.text : !chart && isEmptyPart(e, words) && lifted.figures.length === 0,
-      ...(chart ? { bare: true } : {}),
+      view: faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => (lifted.figures.length === 0 ? decorateMarkdownForCard(t, null) : putFigures(decorateMarkdownForCard(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text, null), lifted.figures, 'html', inlineHtml)), !!nb),
+      empty: builds ? !e.text : !chart && !family && isEmptyPart(e, words) && lifted.figures.length === 0,
+      ...(chart || (family && !tree) ? { bare: true } : {}), ...(tree ? { pictured: true } : {}),
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
       cites: citedBy(hers.text ?? ''),
