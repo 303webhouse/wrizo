@@ -17,7 +17,8 @@ import { recordShadow } from '../store/voiceWall';
 import { partsOfDoc } from './parts';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { publicationText, chosenParts, wrapHtml, noteMarker, type PubAsset, type PubAttach, type PubFormat, type PubNote, type PubPart, type PubPlan } from './publishingText';
-import { attachKey, docAssetsOf, styleGuideOf } from './docSettings';
+import { attachKey, docAssetsOf, styleGuideOf, menuTypeOf } from './docSettings';
+import { verseNumbers } from '../store/verse';
 import { planRows, titleOfText } from './backMenu/planOps';
 import { docOfPage, partOfRow } from './backMenu/planPart';
 import { liveBoxes } from '../store/boxTombstones';
@@ -67,6 +68,9 @@ export interface PubViewPart extends PubPart {
   plain?: boolean;
   face?: string;
   size?: number;
+  /** its Page's type is Poem, and, where she has line numbers on, the number beside each line of `src` (store/verse.ts) */
+  poem?: true;
+  verse?: readonly (number | null)[];
   /** Word and PDF (Nick, Dec 19: the export honours Page Setup): the five keys her Page Setup stored for this Section, those she has (store/proseDoc.ts reads a missing one as the app's default) */
   page?: Partial<PageSetup>;
   /** its tables and charts, for Word and the PDF (store/figureOut.ts) */
@@ -100,6 +104,11 @@ function viewOf(printed: string, draw: (text: string) => string, noted: boolean)
   if (!read || !read.notes.length) return draw(printed);
   const words = draw(writeMarkers(read.body, read.notes.map((n) => n.label), noteMarker)).replace(/\u0001([\w-]+)\u0002/g, '<sup class="wz-pub-ref" data-note="$1">[^$1]</sup>');
   return `${words}<span class="wz-pub-defs">${decorateMarkdownForCard(printed.slice(read.body.length), null)}</span>`;
+}
+// THE VERSE PAGE on the reading page (store/verse.ts): a mark at the start of every fifth line, drawn in the margin by CSS; it has no text, so Copy and Find never take a number
+function verseMarks(html: string, text: string): string {
+  const nums = verseNumbers(text.replace(/^\u0003\d+\u0004$/gm, ''));
+  return html.split('\n').map((l, i) => (nums[i] ? `<i class="wz-verse" data-n="${nums[i]}" aria-hidden="true"></i>${l}` : l)).join('\n');
 }
 const figureWords = (): FigureWords => ({ picture: deskTerm('figOutPicture'), missing: deskTerm('figOutMissing') });
 
@@ -191,11 +200,13 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
-      view: faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => (lifted.figures.length === 0 ? decorateMarkdownForCard(t, null) : putFigures(decorateMarkdownForCard(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text, null), lifted.figures, 'html', inlineHtml)), !!nb),
+      view: faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => { const numbered = !!(prose && menuTypeOf(e.id) === 'poem' && e.pageSettings?.lineNumbers); const draw = (x: string) => (numbered ? verseMarks(decorateMarkdownForCard(x, null), x) : decorateMarkdownForCard(x, null)); return lifted.figures.length === 0 ? draw(t) : putFigures(draw(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text), lifted.figures, 'html', inlineHtml); }, !!nb),
       empty: builds || index ? !e.text : !chart && !family && isEmptyPart(e, words) && lifted.figures.length === 0,
       ...(chart || (family && !tree) ? { bare: true } : {}), ...(tree ? { pictured: true } : {}),
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
+      // a Poem keeps its stanzas whole in Word and the PDF, and carries its line numbers there where she has them on (store/verse.ts)
+      ...(prose && menuTypeOf(e.id) === 'poem' ? { poem: true as const, ...(e.pageSettings?.lineNumbers ? { verse: verseNumbers(files.src.replace(/\s+$/, '').replace(/^\u0003\d+\u0004$/gm, '')) } : {}) } : {}),
       ...(sheet ? { sheet } : {}),
       cites: citedBy(hers.text ?? ''),
       ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => {

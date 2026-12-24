@@ -3725,3 +3725,5 @@ dictateHearing=Hearing:
 dictatePack=To listen here, your browser downloads its own speech pack once, about 60 MB. Your voice stays on this computer.
 dictateGet=Get It
 dictateClose=Close
+# The verse page (POLISH, Dec 24): the switch in Page Settings.
+verseLineNumbers=Line Numbers

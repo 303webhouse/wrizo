@@ -371,7 +371,7 @@ export type DeskTermId =
   // invisible to Flux and to every register after it (§1.4).
   | 'pageSetupHeading' | 'pageSetupMargins' | 'pageSetupMarginsNormal'
   | 'pageSetupMarginsNarrow' | 'pageSetupMarginsWide' | 'pageSetupLineSpacing'
-  | 'pageSetupNumbers' | 'pageSetupNumbersPlacementBottomCenter'
+  | 'pageSetupNumbers' | 'verseLineNumbers' | 'pageSetupNumbersPlacementBottomCenter'
   | 'pageSetupNumbersPlacementBottomRight' | 'pageSetupNumbersPlacementTopRight'
   | 'pageSetupHeaders' | 'pageSetupFooters' | 'pageSetupHeaderText'
   | 'pageSetupFooterText' | 'pageSetupSaveDefaults' | 'pageSetupSavedDefaults'

@@ -11,6 +11,8 @@ import { SectionsPopout } from '../SectionsPopout';
 import { PlacesPanel } from '../PlacesPanel';
 import type { JournalEntry } from '../../types';
 import { AppSwitch } from '../settings/Seg';
+import { VERSE_SWITCH } from '../../store/verse';
+import { menuTypeOf } from '../../reorg/docSettings';
 import { backToPage, departedKeys, hasSections, pageSettingsOf, writePageHere, writePageRest, writeSection, type SetupKey } from '../../reorg/pageSetupScope';
 import { getJournalEntry } from '../../store/persistence';
 import { reorgFor } from '../../reorg/themeGate';
@@ -142,6 +144,14 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
         <span className="wz-page-setup-value">{current.lineSpacing.toFixed(1)}</span>
         {back('lineSpacing')}
       </div>)}
+
+      {/* THE VERSE PAGE (store/verse.ts): a Poem's line numbers. Built and SHUT: keeping her choice is the one new saved thing, and it waits for Nick's yes (Fable, Dec 24, 2:04 pm) */}
+      {VERSE_SWITCH && scope !== 'section' && menuTypeOf(entry.id) === 'poem' && (
+        <div className="wz-page-setup-row">
+          <AppSwitch name="lineNumbers" label={t('verseLineNumbers')} labelClass="wz-page-setup-label" on={current.lineNumbers === true}
+            onPick={(_on) => { /* on Nick's yes, one line: patch({ lineNumbers: _on ? true : undefined }); */ }} />
+        </div>
+      )}
 
       {!hideKeys?.has('pageNumbers') && (<>
       <div className="wz-page-setup-row">

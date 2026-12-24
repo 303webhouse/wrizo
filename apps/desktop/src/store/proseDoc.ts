@@ -8,7 +8,7 @@ import type { OutFigure } from './figureOut';
 // Her marks are read by the one reader of marks (store/markRuns.ts), the same one the page paints from, so what is not a mark on the page is not one here. Pure: no store, no React.
 
 /** A Section as a document takes it: `plain` for a screenplay, a board or a template that is not prose (its characters go as they are); `face` and `size` are the page's own, when she chose them. */
-export type DocxPart = PubPart & { plain?: boolean; face?: string; size?: number; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
+export type DocxPart = PubPart & { /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: true; /** she has line numbers on there: the number beside each line of `src` (store/verse.ts, counted by the caller: this file imports nothing for it) */ verse?: readonly (number | null)[]; plain?: boolean; face?: string; size?: number; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
 export type DocxAsset = PubAsset & { plain?: boolean; figures?: readonly OutFigure[] };
 
 // PAGE SETUP IN THE EXPORT (Nick, Dec 19, 12:54 pm: "the export must honour Page Setup"; Fable, 1:32 pm: literal). The five keys the panel writes, read as the panel shows them: her line spacing as it stands, a page number only when the switch is on.
@@ -69,6 +69,8 @@ export interface Block {
   fresh?: boolean;
   /** a name that never stands at a page's foot away from what it names: 'next' keeps it with the block after it, 'self' keeps its own lines together */
   lead?: 'next' | 'self';
+  /** THE VERSE PAGE (store/verse.ts): the number that stands beside each of `lines` (null: none). Present only where she has line numbers on. */
+  verse?: (number | null)[];
   /** a heading's size in the PDF, in points, where it is not the text's own */
   size?: number;
   /** the first block of this Section (the PDF reads its page) */
@@ -149,16 +151,17 @@ function laidFigure(f: OutFigure, face: Face, labels: ReadonlyMap<string, Cite>)
 }
 
 // the page's text block by block, as the web export reads it (reorg/publishingHtml.ts): a blank line ends a paragraph, lines of one look are one paragraph
-function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figures: readonly OutFigure[] = []): Block[] {
-  const blocks: Array<{ key: string; block: Block; rests: string[] }> = [];
+function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figures: readonly OutFigure[] = [], how: { poem?: boolean; numbers?: readonly (number | null)[] } = {}): Block[] {
+  const blocks: Array<{ key: string; block: Block; rests: string[]; nums: (number | null)[]; apart: boolean }> = [];
   let gap = true;
   const all = text.split('\n');
+  const nums = how.numbers ?? null;   // THE VERSE PAGE: the number beside each of these lines
   const counted = text.includes('#') ? listNumbers(all) : [];   // N-2: the page's own count, once
   let run = 0;   // the run of numbered lines a line is in (a line that is not numbered ends it)
   for (let at = 0; at < all.length; at++) {
     const line = all[at];
     const held = /^\u0003(\d+)\u0004$/.exec(line.trim()), figure = held ? figures[Number(held[1])] : undefined;
-    if (figure) { blocks.push({ key: 'figure', block: { lines: [], figure: laidFigure(figure, face, labels) }, rests: [] }); gap = true; continue; }
+    if (figure) { blocks.push({ key: 'figure', block: { lines: [], figure: laidFigure(figure, face, labels) }, rests: [], nums: [], apart: true }); gap = true; continue; }
     const lead = readLead(line, { lists: true });
     const rest = line.slice(lead.length).replace(/\r$/, '');
     if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
@@ -180,11 +183,17 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figu
     const key = JSON.stringify(block);
     const prev = blocks[blocks.length - 1];
     const alone = (b: Block) => !b.heading && !b.bullet && !b.num;
-    if (!gap && prev && prev.key === key && alone(block)) prev.rests.push(rest);
-    else blocks.push({ key, block, rests: [rest] });
+    if (!gap && prev && prev.key === key && alone(block)) { prev.rests.push(rest); prev.nums.push(nums?.[at] ?? null); }
+    else blocks.push({ key, block, rests: [rest], nums: [nums?.[at] ?? null], apart: gap });
     gap = false;
   }
-  return blocks.map((b) => ({ ...b.block, lines: b.rests.map((r) => inline(r, b.block.heading ? { font: face.font } : face, labels)) }));
+  return blocks.map((b, i) => {
+    const out: Block = { ...b.block, lines: b.rests.map((r) => inline(r, b.block.heading ? { font: face.font } : face, labels)) };
+    if (nums && !b.block.figure) out.verse = b.nums;
+    // A STANZA IS NOT BROKEN ACROSS TWO PAGES unless it is longer than one: its blocks keep their lines together, and each keeps with the next of the same stanza
+    if (how.poem && !b.block.figure && !b.block.heading) { const next = blocks[i + 1]; out.lead = next && !next.apart && !next.block.figure ? 'next' : 'self'; }
+    return out;
+  });
 }
 
 // text that is not prose: its characters exactly as they are, a blank line between paragraphs
@@ -255,7 +264,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     // her Contents: a row a Section, the face of the page it stands on, its page set where the file knows it
     const words: Block[] = p.toc
       ? p.toc.map((r, k) => ({ lines: [[seg(r.name, face)]], toc: { id: r.id, level: r.level, ...(starts?.has(r.id) ? { page: starts.get(r.id) } : {}), ...(k === p.toc!.length - 1 ? { last: true } : {}) } }))
-      : p.plain ? literal(p.txt, face) : prose((p.src ?? p.md).replace(/\s+$/, ''), face, n.labels, p.figures);
+      : p.plain ? literal(p.txt, face) : prose((p.src ?? p.md).replace(/\s+$/, ''), face, n.labels, p.figures, { poem: !!p.poem, numbers: p.verse });
     let foot: Block[];
     if (real) {
       // a note's words take Word's own note size, in the Section's face

@@ -65,7 +65,7 @@ import { addReferenceBoard } from '../store/referenceActs';
 import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
 import { putTemplatesAway, subscribeTemplates, takeAsk, templatesPutAway, templatesVersion } from '../reorg/templateAsk';
 import { specialOf } from '../reorg/docKinds';
-import { styleGuideOf } from '../reorg/docSettings';
+import { styleGuideOf, menuTypeOf } from '../reorg/docSettings';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
 import { onWantNote, takeNote } from '../reorg/noteJump';
@@ -1222,6 +1222,8 @@ function PageEditorView({ id }: { id: string }) {
         onChange={onTextChange}
         onFormatKey={mode === 'drafting' ? applyRailFormat : undefined}
         lens={lensActive}
+        verse={verseOn}
+        poem={poem}
         onLensKey={applyLensKey}
         onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
         onFocus={() => setFocused(true)}
@@ -1429,6 +1431,9 @@ function PageEditorView({ id }: { id: string }) {
     putTemplatesAway(id);
   };
   const lensActive: 'outline' | 'bibliography' | null = mode !== 'journal' && (entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography') ? entry.pageSettings.template : null;
+  // THE VERSE PAGE (store/verse.ts): a Page whose type is Poem asks for no capitals, and shows its line numbers in Draft and Revise where they are switched on
+  const poem = menuTypeOf(id) === 'poem';
+  const verseOn = poem && mode !== 'journal' && entry.pageSettings?.lineNumbers === true;
   const applyLensKey = (e: KeyboardEvent): boolean => {
     if (lensActive !== 'outline' || mode !== 'drafting' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return false;
     if (e.key !== 'Tab' && !(e.key === 'Enter' && !e.shiftKey)) return false;

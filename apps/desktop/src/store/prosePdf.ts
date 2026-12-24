@@ -20,7 +20,7 @@ interface Geo { left: number; right: number; pitch: number; top: number; foot: n
 // one printable stretch: its characters, look, and how far it sits off the baseline
 interface Piece { /** her Index's marks standing in these characters (markPages) */ pins?: number[]; text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean; /** a table's cell: where it starts, from the line's own left */ at?: number; /** a note's reference: the line that holds it brings the note */ note?: Seg['note'] }
 const wide = (p: Piece): number => ([...p.text].length * CHAR_PT * p.size) / 12;
-interface Line { pieces: Piece[]; indent: number }
+interface Line { pieces: Piece[]; indent: number; /** the number that stands beside it in the margin (store/verse.ts) */ verse?: number }
 
 // what the page can carry: a control character is dropped, half a surrogate pair (a broken paste) prints as "?"
 const clean = (s: string): string => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '?');
@@ -161,7 +161,7 @@ function setBlock(b: Block, g: Geo): Set {
   const right = g.right - (b.quote ? 36 : 0);
   const room = Math.max(CHAR_PT * 10, right - left);
   const first = b.bullet ? 0 : (b.tabs ?? 0) * 36;   // a bullet's tabs are its level (its left, above), not a first line's push
-  const lines = b.lines.flatMap((segs, i) => wrap(segs, !!b.heading, i ? 0 : first, 0, room, b.size));
+  const lines = b.lines.flatMap((segs, i) => { const wrapped = wrap(segs, !!b.heading, i ? 0 : first, 0, room, b.size); const n = b.verse?.[i]; if (n != null && wrapped[0]) wrapped[0] = { ...wrapped[0], verse: n }; return wrapped; });
   if (b.toc) return contentsRow(b, g, room);
   return { lines, heading: !!b.heading, tight: !!(b.bullet || b.list || b.num), align: b.align, ...(b.bullet ? { mark: { text: BULLETS[b.bullet - 1], x: left - 21.6 } } : b.num ? { mark: { text: b.num.label, x: left - 7.2 - b.num.label.length * CHAR_PT } } : {}), left, room };
 }
@@ -270,6 +270,8 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
       const width = line.pieces.reduce((n, p) => n + wide(p), 0);
       const x = s.left + line.indent + (s.align === 'center' ? Math.max(0, (s.room - line.indent - width) / 2) : s.align === 'right' ? Math.max(0, s.room - line.indent - width) : 0);
       if (k === 0 && s.mark) page().runs.push({ x: s.mark.x, y, text: s.mark.text, fonts: [0, 1] });
+      // a poem's line number, small, in the margin, ending 12 pt short of her words (Courier: 0.6 em a figure)
+      if (line.verse) page().runs.push({ x: geo.left - 12 - String(line.verse).length * 5.4, y, text: String(line.verse), fonts: [0, 1], size: 9 });
       draw(page(), line, x, y);
       y -= step;
     };

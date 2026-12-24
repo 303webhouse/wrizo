@@ -2045,6 +2045,7 @@ export const CANONICAL_CHROME = {
   pageSetupMarginsWide: 'Wide',
   pageSetupLineSpacing: 'Line Spacing',
   pageSetupNumbers: 'Page Numbers',
+  verseLineNumbers: 'Line Numbers',
   pageSetupNumbersPlacementBottomCenter: 'Bottom centre',
   pageSetupNumbersPlacementBottomRight: 'Bottom right',
   pageSetupNumbersPlacementTopRight: 'Top right',
