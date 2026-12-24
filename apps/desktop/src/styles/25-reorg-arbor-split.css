@@ -14,4 +14,4 @@
 /* the count row stands under HER page (the Wrizors' pass 1, split NIT): the instrument under the page is centred on the stage, so it stayed where the page used to be and ran under the docked half; it takes the page's own shift (--wz-split-shift), so it stays centred on the page. It is a status row, not the page: the page's geometry is untouched. */
 :root[data-arbor2][data-theme='plateau'] .desk-frame-stage[data-split='true'] .desk-frame-instrument{ left:calc(50% + var(--wz-split-shift, 0px)); }
 /* the corner mark is not drawn while a split is open: it lay over the docked half's corner (Fable, Dec 24) */
-:root[data-arbor2][data-theme='plateau']:has(.desk-frame-stage[data-split='true']) .brand-mark{ visibility:hidden; }
+:root[data-arbor2][data-theme='plateau'][data-wz-split] .brand-mark{ visibility:hidden; }
