@@ -60,6 +60,7 @@ const ROADS = {
   'reorg/TypedTextTab.tsx': 'N-1: the typed Text tab draws the bullets tool where the table puts it (BulletControl, handed in by the Sliver); Numbers is not drawn until the lists\' box (INK)',
   'reorg/pageTypes.ts': 'N-0: round 2 asks for the marker now: a numbered line is a use of the Numbers row, so a type that hides Numbers keeps the tool (the one road that asks before N-1)',
   'reorg/publishing.ts': 'N-2: plain-text and Markdown export write the counted number (the one place a number is written, and only in the file)',
+  'reorg/changesOut.ts': 'N-2: the Export window\'s small page with her changes shown: a numbered line says the label the walk counted, a bulleted one a plain dot',
   'reorg/publishingHtml.ts': 'N-2: the web page builds ol / li, nested by level',
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
   'store/proseDocx.ts': 'N-2: Word: the counted label, a tab and the words, hung at the line\'s level (not Word\'s own count: Start At, Carry On and 1.2.3. are the page\'s)',

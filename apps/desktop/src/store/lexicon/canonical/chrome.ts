@@ -3206,6 +3206,9 @@ export const CANONICAL_CHROME = {
   exportAttached: "{n} Attached",
   // her Comments in the window (EXPORT, Dec 23: the Word file carries them as Word's own)
   exportComments: 'Comments',
+  // her Track Changes in a Word file (EXPORT, Dec 24; the Wrizors' picture 4): the switch, and what it sends
+  exportChanges: 'With Changes Shown',
+  exportChangesNote: 'The words you took out go with the file.',
   exportChoose: "Choose",
   exportNothingFlag: "Before You Export · Nothing to Flag",
   exportFlags: "Before You Export · {n} to Check",

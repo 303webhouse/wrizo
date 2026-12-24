@@ -1254,7 +1254,7 @@ export type DeskTermId =
   | 'exportTitle' | 'exportClose' | 'exportWaysOut' | 'exportWord' | 'exportWordFor' | 'exportPdf' | 'exportPdfFor'
   | 'exportEpub' | 'exportEpubFor' | 'exportGoEpub' | 'exportNoteEpub' | 'exportMakesEpub' | 'exportCarriesEpub' | 'exportLeavesEpub' | 'exportLooksEpub'
   | 'exportWeb' | 'exportWebFor' | 'exportMd' | 'exportMdFor' | 'exportTxt' | 'exportTxtFor' | 'exportWhat' | 'exportSectionsOf'
-  | 'exportPlan' | 'exportSources' | 'exportAttached' | 'exportComments' | 'exportChoose' | 'exportNothingFlag' | 'exportFlags' | 'exportStop' | 'exportTickAll'
+  | 'exportPlan' | 'exportSources' | 'exportAttached' | 'exportComments' | 'exportChanges' | 'exportChangesNote' | 'exportChoose' | 'exportNothingFlag' | 'exportFlags' | 'exportStop' | 'exportTickAll'
   | 'exportName' | 'exportGoDocx' | 'exportGoPdf' | 'exportGoHtml' | 'exportGoMd' | 'exportGoTxt' | 'exportPageOf' | 'exportPrev'
   | 'exportNext' | 'exportPagesWords' | 'exportWords' | 'exportPageWords'
   | 'exportHead' | 'exportSteps'

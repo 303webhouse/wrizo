@@ -94,6 +94,9 @@
 .wz-export-sheet line{ stroke:#161616; stroke-width:.7; }
 .wz-export-word{ box-sizing:border-box; overflow:hidden; padding:8% 10%; background:#fbfbf8; color:#1a1a1a; font-size:9px; line-height:1.6; }
 .wz-export-word p{ margin:0 0 .7em; }
+/* her changes shown (reorg/changesOut.ts): what she took out struck and faint, what she added with a line under it, both mixed from the paper's own ink */
+.wz-export-word del{ color:color-mix(in srgb, currentColor 66%, transparent); text-decoration:line-through 1px; }
+.wz-export-word ins{ text-decoration:underline 1px color-mix(in srgb, currentColor 55%, transparent); text-underline-offset:2px; }
 /* the file's own title and Section names, not the window's headings; a plain file in the typewriter face, its lines wrapped */
 .wz-export .wz-export-word :is(h1, h2, h3, h4){ margin:0 0 .6em; padding:0; border:0; color:inherit; font-family:inherit; font-size:1.25em; font-weight:700; letter-spacing:normal; text-transform:none; }
 .wz-export .wz-export-word h1{ font-size:1.7em; }

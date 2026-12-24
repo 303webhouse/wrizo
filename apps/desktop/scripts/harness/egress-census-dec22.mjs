@@ -159,8 +159,11 @@ function checks(files, door) {
   ok('E5: no road passes the whole `pageSettings` object out (a spread, an argument, a stringify): only named keys, and the one alias read in publishing.ts', J(whole) === '{}', whole);
   // TRUST (Nick's yes, Dec 24, 1:54 pm: Track Changes' kept copy is in Download Everything, labelled, and nowhere else)
   const copyDoor = [...files].filter(([, t]) => /from '[^']*\/trackCopies'/.test(noComments(t))).map(([f]) => f).sort();
-  const readsCopy = [...new Set([...sinks, ...Object.keys(ROADS)])].filter((f) => /readTrack|\.track\b/.test(noComments(files.get(f) ?? '')));
-  ok('E6: Track Changes\' kept copy leaves by Download Everything alone: only store/trackCopies.ts gathers it, only store/accountExport.ts calls that, and no sink or words\' road reads it', J(copyDoor) === J(['store/accountExport.ts']) && readsCopy.length === 0, { copyDoor, readsCopy });
+  const readsCopy = [...new Set([...sinks, ...Object.keys(ROADS)])].filter((f) => !INSIDE[f] && /readTrack|\.track\b/.test(noComments(files.get(f) ?? '')));   // the Parts writer cuts and joins the copy with her words, inside the app
+  // EXPORT (the Wrizors' picture 4): and by the Word file she asks for with her changes shown, off each time the window opens
+  const shownDoor = [...files].filter(([, t]) => /from '[^']*\/changesOut'/.test(noComments(t))).map(([f]) => f).sort();
+  const readers = [...files].filter(([, t]) => /\breadTrack\b/.test(noComments(t))).map(([f]) => f).sort();
+  ok('E6: Track Changes\' kept copy leaves by two doors alone: Download Everything (store/trackCopies.ts, which only store/accountExport.ts calls) and the Word file with changes shown (reorg/changesOut.ts, which only the Export window calls); no sink or words\' road reads it, and no other file does', J(copyDoor) === J(['store/accountExport.ts']) && J(shownDoor) === J(['reorg/ExportWindow.tsx']) && J(readers) === J(['reorg/TrackChanges.tsx', 'reorg/changesOut.ts', 'reorg/parts.ts', 'store/track.ts', 'store/trackCopies.ts']) && readsCopy.length === 0, { copyDoor, shownDoor, readers, readsCopy });
   return out;
 }
 
@@ -180,6 +183,7 @@ const MUTANTS = [
   ['a road passes the whole settings object out', () => [patch('store/scriptExport.ts', 'e.pageSettings?.template', 'e.pageSettings?.template && JSON.stringify(e.pageSettings) && e.pageSettings?.template'), door0], /^E5: no road passes/],
   ['a road that read nothing of the settings starts to', () => [append('store/proseDocx.ts', 'export const leakSettings = (e: { pageSettings?: { name?: string } }) => e.pageSettings?.name;'), door0], /^E5: the settings' roads are/],
   ['an export road reads Track Changes\' copy', () => [append('store/pageExport.ts', 'export const leakCopy = (e: { pageSettings?: unknown }) => readTrack(e.pageSettings);'), door0], /^E6/],
+  ['another road asks the window\'s door for her changes', () => [append('store/pageExport.ts', "export { keptDoc } from '../reorg/changesOut';"), door0], /^E6/],
   ['the door stops being the identity', () => [FILES, { forEgress: (t) => t + ' ' }], /^E1/],
 ];
 

@@ -19,6 +19,7 @@ import { beforeExport } from './beforeExportRules';
 import { ExportSettings, type Panel } from './ExportSettings';
 import { downloadSubmission, submissionFacts, submissionParts, submissionPrint, submissionSheets } from './submissionOut';
 import { PrintWith } from './printPages';
+import { changesFacts, changesPreview, keptDoc } from './changesOut';
 import type { SubmissionFace } from '../store/submissionFacts';
 import { ExportBefore } from './ExportBefore';
 import { fromWorld } from './exportWorld';
@@ -72,6 +73,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const [submit, setSubmit] = useState(false);
   const [mine, setMine] = useState<{ face: SubmissionFace; name: string; contact: string }>({ face: 'times', name: '', contact: '' });
   const [sheets, setSheets] = useState<PdfPage[] | null>(null);
+  // With Changes Shown (the Wrizors' picture 4): off each time the window opens, off again when she leaves Word, never remembered
+  const [showing, setShowing] = useState(false);
   const drawn = useRef(false);
   const ref = useRef<HTMLDivElement>(null);
   // her world, where this Page's Project has one (next-wave brief, section 4)
@@ -100,6 +103,12 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const asks = useMemo(() => way === 'docx' && !!doc && wordWillAsk(doc, ids), [way, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const manu = useMemo(() => (doc ? submissionFacts(entryId, doc, ids) : null), [entryId, doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const submitting = submit && !!manu?.offered && (way === 'docx' || way === 'pdf');
+  const changes = useMemo(() => (doc ? changesFacts(doc, off) : { any: false, going: 0 }), [doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const shows = showing && changes.any && way === 'docx' && !submitting;
+  const marked = useMemo(() => {
+    const kept = shows && doc ? keptDoc(entryId, doc) : null;
+    return kept && doc ? changesPreview(doc, kept, off, planNow(), SHEETFUL) : '';
+  }, [shows, doc, offKey, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
   const planNow = () => (includePlanNow(entryId) ? publicationPlan(entryId, t('reorgBackPlan'), t('reorgUntitled')) : null);
   const attachNow = () => publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId));
   // the PDF's own pages, laid again when what goes out or how changes (never on a key on her page: the window covers it)
@@ -158,12 +167,13 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const typed = name.trim();
   const picked = WAYS.find((w) => w.id === way)!;
   // the head's page count: the PDF's own pages; for Word the count at the page's foot, said only while everything goes out and nothing is added
-  const count = submitting || way === 'pdf' ? shown?.length ?? 0 : way === 'docx' && breaks.version > 0 && breaks.id === entryId && chosen.length === doc.parts.length && !plan && !attached.size ? breaks.total : 0;
+  const count = submitting || way === 'pdf' ? shown?.length ?? 0 : way === 'docx' && !shows && breaks.version > 0 && breaks.id === entryId && chosen.length === doc.parts.length && !plan && !attached.size ? breaks.total : 0;
 
   const choose = (w: Way) => {
     unrest();
     setWay(w);
     setSaid(null);
+    if (w !== 'docx') setShowing(false);
     if (panel && ((panel.kind === 'about' && w !== 'pdf') || (panel.kind === 'section' && w !== 'pdf' && w !== 'docx'))) setPanel(null);
   };
   const run = async (w: Way) => {
@@ -175,8 +185,9 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
       done = typeof r === 'string' ? r === 'ok' : r;
     } else if (w === 'docx') {
       // with her Comments the Parts are read once more, their ends written into a copy of the words (store/commentAnchors.ts)
-      const said: string[] = [], marked = withHers ? readPublication(entryId, said) : null;
-      done = await downloadWord(marked ?? doc, ids, planNow(), marked ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named);
+      const said: string[] = [], hersIn = withHers ? readPublication(entryId, said) : null;
+      const was = showing && changes.any ? keptDoc(entryId, hersIn ?? doc) : null;
+      done = await downloadWord(hersIn ?? doc, ids, planNow(), hersIn ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named, was);
     }
     else if (w === 'pdf') { const r = await downloadProsePdf(doc, ids, planNow(), attachNow(), named); done = typeof r === 'string' ? r === 'ok' : r; }
     else if (w === 'epub') done = await downloadEpub(doc, ids, planNow(), attachNow(), named, typed || own || t('reorgUntitled'));   // the book's title is the file's Name
@@ -275,7 +286,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
             </div>
           </section>
           <section className="wz-export-how" data-drawn="">
-            <ExportSettings entryId={entryId} doc={doc} way={way} off={off} plan={plan} attached={attached.size} comments={{ ...hers, on: withHers, pick: (v) => { setWithHers(v); rememberExport(entryId, { comments: v }); setSaid(null); } }} choosing={choosing} setChoosing={setChoosing}
+            <ExportSettings entryId={entryId} doc={doc} way={way} off={off} plan={plan} attached={attached.size} comments={{ ...hers, on: withHers, pick: (v) => { setWithHers(v); rememberExport(entryId, { comments: v }); setSaid(null); } }} changes={{ ...changes, on: showing, pick: (v) => { setShowing(v); setSaid(null); } }} choosing={choosing} setChoosing={setChoosing}
               applyAll={applyAll} setApplyAll={setApplyAll} closed={closed} toggleFold={toggleFold} panel={panel} setPanel={setPanel} onWrote={() => { setSaid(null); bump(); }}
               sub={{
                 offered: !!manu?.offered, on: submit, pick: (on) => { setSubmit(on); setSaid(null); setAt(0); },
@@ -293,8 +304,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
                 <>
                   {shown?.[at] && <PdfSheet page={shown[at]} />}
                   {!submitting && (way === 'docx' || way === 'html') && first && (
-                    <div className="wz-export-sheet wz-export-word" data-export-sheet={way} style={{ fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : first.face ? `'${first.face}', serif` : "'Times New Roman', Times, serif" }}
-                      dangerouslySetInnerHTML={{ __html: opens }} />
+                    <div className="wz-export-sheet wz-export-word" data-export-sheet={way} data-export-marked={marked ? '' : undefined} style={{ fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : first.face ? `'${first.face}', serif` : "'Times New Roman', Times, serif" }}
+                      dangerouslySetInnerHTML={{ __html: marked || opens }} />
                   )}
                   {way === 'epub' && <div className="wz-export-sheet wz-export-word wz-export-book" data-export-sheet="epub" dangerouslySetInnerHTML={{ __html: book }} />}
                   {(way === 'md' || way === 'txt') && <pre className="wz-export-sheet wz-export-word wz-export-plain" data-export-sheet={way}>{opens}</pre>}
