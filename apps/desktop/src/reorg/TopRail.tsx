@@ -2,6 +2,7 @@ import { openNewNote } from '../store/newNote';
 import { NoteGlyph } from '../components/notes/NoteGlyph';
 import { memo, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useWorldTrip } from './world/worldTrip';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { routeForEntry } from '../store/routeForEntry';
@@ -361,6 +362,10 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
   const latestWrite = useRef(beforeWrite);
   latestWrite.current = beforeWrite;
   const stableWrite = useCallback(() => latestWrite.current?.(), []);
+  // the Page she left for her World reads World → in the same place (reorg/world/; the brief, section 2)
+  const world = useWorldTrip();
+  const navigate = useNavigate();
+  const { t } = useDeskLexicon();
   if (kind === 'board') return <BoardTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} boardChip={boardChip} />;
   if (kind === 'view') return <ViewTop entry={entry} views={views} boardName={boardName} boardAfter={boardAfter} />;
   if (kind === 'notes') return <NotesTop entry={entry} views={views} boardName={boardName} />;
@@ -368,7 +373,10 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
     <div className="reorg-top" data-reorg-top={kind}>
       <PageNames entry={entry} canRename={canRename} beforeWrite={stableWrite} sceneN={scene?.n ?? 0} sceneOf={scene?.of ?? 0} />
       <span className="reorg-top-spring" />
-      <div className="reorg-top-right">{stages}</div>
+      <div className="reorg-top-right">
+        {world?.pageId === entry.id && <button type="button" className="reorg-top-back reorg-top-world" data-top-world="" onClick={() => { stableWrite(); navigate(`/world/${world.drawerId}`); }}>{t('worldToWorld')}</button>}
+        {stages}
+      </div>
       <NoteDoor /><SearchDoor live />
     </div>
   );
@@ -418,8 +426,8 @@ function ViewTop({ entry, views, boardName, boardAfter }: Pick<TopRailProps, 'en
         <ProjectName entry={getJournalEntry(entry.id) ?? entry} />
         <Sep glyph={own ? '▸' : undefined} />
         <span className="reorg-top-name reorg-top-board" data-top-name="view">{boardName}</span>
-        <Sep glyph={own ? '//' : undefined} />
-        <span className="reorg-top-place" data-top-place>{boardAfter}</span>
+        {boardAfter != null && <Sep glyph={own ? '//' : undefined} />}
+        {boardAfter != null && <span className="reorg-top-place" data-top-place>{boardAfter}</span>}
       </nav>
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{views}</div>

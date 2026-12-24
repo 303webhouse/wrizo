@@ -264,15 +264,25 @@ function makeEditor(m, id) {
     const VIEW = 'reorg/tags/TagView.tsx';
     const viewSrc = fs.existsSync(path.join(SRC, VIEW)) ? read(VIEW).split('\r\n').join('\n') : '';
     const view = viewSrc ? 1 : 0;
-    ok(`(D3-ALL-C) the flush registry's callers are exactly the ${wired.length} listed surfaces that exist (${wired.map(([n]) => n).join(', ')}) plus the split's Board (${extra}) and the tag view's editor (${view})`,
-      callSites(texts12a) === wired.length + extra + view, `call sites ${callSites(texts12a)}, surfaces ${wired.length} + split ${extra} + view ${view}`);
+    // SUCCESSOR (PRESETS-B, the World room, Dec 23; call sites 5, was surfaces 2 + split 1 + view 1): the room's opened Card (reorg/world/WorldRoom.tsx) holds a Card's typed words for 600 ms, as the split's does,
+    // and registers its OWN sign-out flush for them. D3-ALL-D counts it, and D3-World reads its registration and cleanup. As it stood, verbatim:
+    //> ok(`(D3-ALL-C) the flush registry's callers are exactly the ${wired.length} listed surfaces that exist (${wired.map(([n]) => n).join(', ')}) plus the split's Board (${extra}) and the tag view's editor (${view})`,
+    //> callSites(texts12a) === wired.length + extra + view, `call sites ${callSites(texts12a)}, surfaces ${wired.length} + split ${extra} + view ${view}`);
+    //> if (view) ok('(D3-TagView) the tag view\'s editor registers its save and takes it back, saving, when it closes',
+    //> /const unregister = registerFlush\(save\);\s*\n\s*return \(\) => \{ unregister\(\);[^\n]*save\(\); flushNow\(\); \};/.test(viewSrc), '');
+    //> ok('(D3-ALL-C) mutant: a planted extra caller makes the count differ',
+    //> callSites([...texts12a, 'const unregisterFlush = registerFlush(planted);']) !== wired.length + extra + view, '');
+    const WORLD = 'reorg/world/WorldRoom.tsx';
+    const worldSrc = fs.existsSync(path.join(SRC, WORLD)) ? read(WORLD).split('\r\n').join('\n') : '';
+    const world = worldSrc ? 1 : 0;
+    ok(`(D3-ALL-D) the flush registry's callers are exactly the ${wired.length} listed surfaces that exist (${wired.map(([n]) => n).join(', ')}) plus the split's Board (${extra}), the tag view's editor (${view}) and the World room's Card (${world})`,
+      callSites(texts12a) === wired.length + extra + view + world, `call sites ${callSites(texts12a)}, surfaces ${wired.length} + split ${extra} + view ${view} + world ${world}`);
     if (view) ok('(D3-TagView) the tag view\'s editor registers its save and takes it back, saving, when it closes',
       /const unregister = registerFlush\(save\);\s*\n\s*return \(\) => \{ unregister\(\);[^\n]*save\(\); flushNow\(\); \};/.test(viewSrc), '');
-    // SUPERSEDED (T4: with the view counted, this would pass with nothing planted). Verbatim:
-    // ok('(D3-ALL-B) mutant: a planted extra caller makes the count differ',
-    //   callSites([...texts12a, 'const unregisterFlush = registerFlush(planted);']) !== wired.length + extra, '');
-    ok('(D3-ALL-C) mutant: a planted extra caller makes the count differ',
-      callSites([...texts12a, 'const unregisterFlush = registerFlush(planted);']) !== wired.length + extra + view, '');
+    if (world) ok('(D3-World) the World room\'s Card registers its flush and takes it back, flushing, when the room closes',
+      /const unregister = registerFlush\(\(\) => flushRef\.current\(\)\);\s*\n\s*return \(\) => \{ unregister\(\); flushRef\.current\(\); \};/.test(worldSrc), '');
+    ok('(D3-ALL-D) mutant: a planted extra caller makes the count differ',
+      callSites([...texts12a, 'const unregisterFlush = registerFlush(planted);']) !== wired.length + extra + view + world, '');
     if (extra) {
       const sb = read(SPLIT);
       ok('(D3-SplitBoard) the split\'s Board registers its flush, unregisters it in the same effect\'s cleanup, and imports the registry',

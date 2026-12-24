@@ -24,6 +24,9 @@ import { noteDoor } from '../store/alphaRecord';   // TRUST Q5: counts a place s
 import { useChromeScale } from './chromeScale';
 import { useTheme } from '../store/theme';
 import { useCustomOn } from '../store/themeCustom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { worldHas, worldOn } from './world/worldData';
+import { leaveForWorld } from './world/worldTrip';
 import { ThemeIcon as SetIcon } from '../components/ThemeIcon';
 import { PageIcon as ArborPageIcon, PlanIcon as ArborPlanIcon, SettingsIcon as ArborSettingsIcon, SkinIcon as ArborSkinIcon, TrashIcon as ArborTrashIcon } from '../components/Cascade';
 import './parts';   // a side-effect import on purpose: the Parts layer installs its harness door (window.wrizoParts) when the bundle loads; nothing here draws it yet (the Parts list is POLISH's)
@@ -178,6 +181,11 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     if (open !== 'reorg-list') toggle('reorg-list');
   };
   const arbor = theme === 'plateau';
+  // THE WORLD (Fable, Dec 23): under Boards while she is in a Project that has one, else the rail is as it was; a press from a Page remembers it, so the room can take her back
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const worldHere = worldOn(theme) && here != null && here !== NOTEBOOK && worldHas(here, t) ? here : null;
+  const inWorld = pathname.startsWith('/world/');
   // ARBOR'S WOOD (Nick, Nov 30; nov30-frames.md section 2): with "Pergola" on (themeCustom, on by default) the rail is a crosscut of diamonds
   // (styles/36-arbor-diamonds.css): the places before her pins, the Trash at the foot, neighbours standing to either side in turn (data-zig). Off, the plain rail.
   const pergola = useCustomOn('pergola');
@@ -279,6 +287,16 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     );
   }
 
+  function worldButton() {
+    return (
+      <button key="world" type="button" data-world-door="" data-rail-word={t('worldRoom')} className={`wz-strip-item${inWorld ? ' active' : ''}`} aria-current={inWorld ? 'page' : undefined}
+        onClick={() => { if (inWorld || !worldHere) return; noteDoor('rail:world'); if (entry.pageType !== 'board') leaveForWorld(entry.id, worldHere); navigate(`/world/${worldHere}`); }}>
+        <span className="wz-strip-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg></span>
+        <span className="wz-strip-label">{t('worldRoom')}</span>
+      </button>
+    );
+  }
+
   /* 3. the places, each a pop-out (the Trash is a place too, and stands alone at the foot; it also keeps its row at the foot of the Shelf's) */
   function placesSection() {
     return (
@@ -286,6 +304,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
         {doors.filter((d) => d.id !== 'trash').flatMap((d, i) => [
           ...(d.id === 'journal' ? [<div key="break" className="wz-rail-break" role="separator" aria-orientation="horizontal" />] : []),
           placeButton(d, zig(i)),
+          ...(d.id === 'plan' && worldHere ? [worldButton()] : []),
         ])}
       </div>
     );
