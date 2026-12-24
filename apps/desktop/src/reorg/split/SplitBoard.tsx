@@ -72,6 +72,20 @@ const noop = () => {};
 
 const clampScale = (s: number): number => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, s));
 const clamp = (v: number, lo: number, hi: number): number => Math.min(Math.max(v, lo), Math.max(lo, hi));
+// IN THE WORLD ROOM'S OWN COLUMN ON A WIDE SCREEN THE MAP'S SHEET FILLS IT (MAPS; Fable, Dec 24; POLISH's walk: "her Map's sheet ends short of its column, blank under it"). The column is taller than the sheet's
+// 16:10, so the Map opens larger, as far as every Card and place of hers, and her ink, stays in view: nothing of hers is cut at the sides (VISUAL-B's walk). What height is left over is shared above and below.
+// Null where there is no land, on a narrower screen, or where the sheet fills the column already. `wide`: the Board's width in the canvas's pixels.
+const NAME_ROOM = 200;   // beside a Card's left edge, for a place's name
+function fillingView(w: HTMLElement, wide: number, all: Box[], strokes: readonly { points: readonly { x: number }[] }[]): { s: number; x: number; y: number } | null {
+  if (window.innerWidth < 1600 || !landRecord(all.find((b) => b.kind === 'board-meta')?.land)?.held) return null;
+  const cards = all.filter((b) => DRAWN.has(b.kind)), s = w.clientWidth, h = w.clientHeight;
+  const sheet = Math.max(wide / 1.6, ...cards.map((b) => (b.y + b.h) * wide)), whole = Math.min(1, s / wide);
+  if (sheet * whole >= h - 2) return null;
+  const spans = cards.flatMap((b) => [b.x * wide - NAME_ROOM, Math.max((b.x + b.w) * wide, b.x * wide + NAME_ROOM)]).concat(strokes.flatMap((st) => st.points.map((p) => p.x * wide)));
+  const left = Math.max(0, Math.min(wide, ...spans)), right = Math.min(wide, Math.max(0, ...spans)), hers = right > left;
+  const z = clampScale(Math.max(whole, Math.min(h / sheet, hers ? s / (right - left) : h / sheet))), mid = hers ? (left + right) / 2 : wide / 2;
+  return { s: z, x: wide * z > s ? clamp(s / 2 - mid * z, s - wide * z, 0) : (s - wide * z) / 2, y: Math.max(0, (h - sheet * z) / 2) };
+}
 
 type Gesture =
   | { kind: 'pan'; id: number; x0: number; y0: number; px: number; py: number; moved: boolean }
@@ -82,7 +96,7 @@ type Ghost = { kind: 'move'; ids: string[]; dx: number; dy: number } | { kind: '
 type Step = { before: Box[]; ids: readonly string[]; did: readonly ('x' | 'y' | 'w' | 'h')[] | 'made' | 'gone'; tick?: Ticked };
 
 // `beside` and `onOpenCard` are the World room's (reorg/world/WorldRoom.tsx): no Card may cover its Map, so an opened Card stands in a side panel's place, and the room opens it itself. Beside a Page, both are absent.
-export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; mapOnly?: boolean; quiet?: ReadonlySet<string>; onOpenCard?: (boxId: string) => void }) {
+export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, fills, quiet }: { entry: JournalEntry; onTag: (tag: string, look: SplitLook) => void; beside?: { top: number; right: number; width: number }; mapOnly?: boolean; /** the World room's own column, not beside her Page */ fills?: boolean; quiet?: ReadonlySet<string>; onOpenCard?: (boxId: string) => void }) {
   const kinds = useBoardKinds();
   const { t } = useDeskLexicon();
   const toast = useActionToast();
@@ -260,7 +274,9 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
       if (s > 0 && !openedRef.current) {
         openedRef.current = true;
         // the World's map opens showing its whole width: a Map is read at a glance, and a narrower cell would cut its right-hand places off (VISUAL-B's walk, Dec 24)
-        if (wide > s && mapOnly) setCam({ s: clampScale(s / wide), x: 0, y: 0 });
+        const full = fills ? fillingView(w, wide, storedLive(), getJournalEntry(id)?.strokes ?? []) : null;
+        if (full) setCam(full);
+        else if (wide > s && mapOnly) setCam({ s: clampScale(s / wide), x: 0, y: 0 });
         else if (wide > s) {   // it does not all show: where her first Card, the left-hand one of the top row, is not in view from the Board's own corner, it opens on that Card
           const cards = storedLive().filter((b) => DRAWN.has(b.kind)), top = cards.reduce<Box | null>((m, b) => (!m || b.y < m.y ? b : m), null);
           if (top) {
