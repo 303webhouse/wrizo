@@ -2,8 +2,10 @@
 // where it stands on a page is store/boardSheets.ts; here the drawing and the three files. Loaded only when she opens the window.
 import { renderStroke, setLetterLook } from '../store/ink';
 import { SHEET_PX } from '../store/inkSheet';
-import { sheetPages, SHEET_PAGE, SHEET_WORDS, type BoardSheet, type SheetPage } from '../store/boardSheets';
-import { missingGlyphs, writePdf, type PdfImage, type PdfRun } from '../store/pdfWriter';
+import { sheetPages, SHEET_PAGE, SHEET_WORDS, type BoardSheet, type Piece, type SheetPage } from '../store/boardSheets';
+import { readLead } from '../store/markRuns';
+import { inlineHtml } from './publishingHtml';
+import { missingGlyphs, writePdf, type PdfImage, type PdfRule, type PdfRun } from '../store/pdfWriter';
 import { prosePdfFonts } from '../store/prosePdfFonts';
 import { zipStore } from '../store/zipStore';
 import type { PdfPage } from '../store/prosePdf';
@@ -49,13 +51,15 @@ export async function drawSheets(sheets: readonly BoardSheet[]): Promise<Drawing
 
 // ---- the PDF: the manuscript face, the same her Pages print in ----
 const PLAIN = [0, 1], BOLD = [2, 3];
+// the four styles the face comes in, in the order store/prosePdfFonts.ts loads them
+const faceOf = (p: Piece): number[] => (p.b && p.i ? [6, 7] : p.i ? [4, 5] : p.b ? BOLD : PLAIN);
 const CHAR = 0.6;   // every letter of the face is this much of its size wide
 const numberOf = (n: number, on?: true): string => (on ? `${n} …` : String(n));
 
 /** The pages as the window shows them and the file holds them: runs of words and pictures, in points, from the page's foot. */
 export function pdfPagesOf(pages: readonly SheetPage[], drawn: Drawings): PdfPage[] {
   return pages.map((page, p) => {
-    const runs: PdfRun[] = [], images: PdfImage[] = [];
+    const runs: PdfRun[] = [], images: PdfImage[] = [], rules: PdfRule[] = [];
     const at = (top: number, size: number): number => SHEET_PAGE.h - top - size * 0.8;
     if (page.head) runs.push({ x: SHEET_PAGE.margin, y: at(SHEET_PAGE.margin, SHEET_WORDS.head), text: page.head, size: SHEET_WORDS.head, fonts: BOLD });
     for (const c of page.cells) {
@@ -63,11 +67,24 @@ export function pdfPagesOf(pages: readonly SheetPage[], drawn: Drawings): PdfPag
       const pic = drawn.get(c.sheet.box.id), top = c.y + SHEET_WORDS.number;
       if (pic && c.pic.h) images.push({ x: c.x, y: SHEET_PAGE.h - top - c.pic.h, w: c.pic.w, h: c.pic.h, ...pic });
       const words = top + c.pic.h + (c.pic.h ? 6 : 0);
-      c.lines.forEach((l, k) => { if (l) runs.push({ x: c.x, y: at(words + k * SHEET_WORDS.line, SHEET_WORDS.size), text: l, size: SHEET_WORDS.size, fonts: PLAIN }); });
+      // her words, each stretch in its own style; an underline and a strike are lines under and through it
+      c.looks.forEach((line, k) => {
+        const base = at(words + k * SHEET_WORDS.line, SHEET_WORDS.size);
+        let x = c.x;
+        for (const piece of line) {
+          const size = piece.v ? SHEET_WORDS.size * 0.7 : SHEET_WORDS.size;
+          const y = base + (piece.v === 'sup' ? SHEET_WORDS.size * 0.35 : piece.v === 'sub' ? -SHEET_WORDS.size * 0.15 : 0);
+          const wide = [...piece.t].length * CHAR * size;
+          runs.push({ x, y, text: piece.t, size, fonts: faceOf(piece) });
+          if (piece.u) rules.push({ x1: x, x2: x + wide, y: y - 1.5 });
+          if (piece.s) rules.push({ x1: x, x2: x + wide, y: y + size * 0.3 });
+          x += wide;
+        }
+      });
     }
     const foot = String(p + 1);
     runs.push({ x: (SHEET_PAGE.w - foot.length * CHAR * SHEET_WORDS.size) / 2, y: SHEET_PAGE.margin - 18, text: foot, size: SHEET_WORDS.size, fonts: PLAIN });
-    return { runs, rules: [], images };
+    return { runs, rules, images };
   });
 }
 
@@ -76,7 +93,7 @@ export async function sheetsPdf(title: string, sheets: readonly BoardSheet[], dr
   const pages = pdfPagesOf(sheetPages(title, sheets), drawn);
   const missing = missingGlyphs(fonts, pages.flatMap((p) => p.runs.map((r) => r.text)));
   if (missing.length) return { missing };
-  return writePdf(pages.map((p) => p.runs), fonts, pages.map(() => []), pages.map((p) => p.images ?? []));
+  return writePdf(pages.map((p) => p.runs), fonts, pages.map((p) => p.rules), pages.map((p) => p.images ?? []));
 }
 
 // ---- Word: each page a table of its own, the number, the picture and her words in each cell ----
@@ -88,6 +105,11 @@ const WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
 export const SHEETS_DOCX_MIME = `${WORD}.document`;
 const twips = (pt: number): number => Math.round(pt * 20), emu = (pt: number): number => Math.round(pt * 12700);
 const text = (s: string, bold = false): string => `<w:r>${bold ? '<w:rPr><w:b/><w:bCs/></w:rPr>' : ''}<w:t xml:space="preserve">${xml(s)}</w:t></w:r>`;
+// a stretch of her words in its look, the properties in Word's own order
+const piece = (p: Piece): string => {
+  const look = `${p.b ? '<w:b/><w:bCs/>' : ''}${p.i ? '<w:i/><w:iCs/>' : ''}${p.s ? '<w:strike/>' : ''}${p.u ? '<w:u w:val="single"/>' : ''}${p.v ? `<w:vertAlign w:val="${p.v === 'sup' ? 'superscript' : 'subscript'}"/>` : ''}`;
+  return `<w:r>${look ? `<w:rPr>${look}</w:rPr>` : ''}<w:t xml:space="preserve">${xml(p.t)}</w:t></w:r>`;
+};
 const drawing = (k: number, w: number, h: number, alt: string): string => `<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${emu(w)}" cy="${emu(h)}"/><wp:docPr id="${k}" name="Sheet ${k}" descr="${xml(alt)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${k}" name="image${k}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emu(w)}" cy="${emu(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
 
 export function sheetsDocx(title: string, sheets: readonly BoardSheet[], drawn: Drawings): Uint8Array {
@@ -111,10 +133,11 @@ export function sheetsDocx(title: string, sheets: readonly BoardSheet[], drawn: 
         const pic = drawn.get(c.sheet.box.id);
         if (pic && c.pic.h) {
           images.push(pic.jpeg);
-          // a picture's own line is as tall as the picture, not the words' line
-          ps.push(`<w:p><w:pPr><w:keepNext/><w:spacing w:after="${twips(6)}" w:line="240" w:lineRule="auto"/>${ind}</w:pPr>${drawing(images.length, c.pic.w, c.pic.h, `Sheet ${c.sheet.n}`)}</w:p>`);
+          // a picture's own line is as tall as the picture, not the words' line; a point narrower than its cell, or LibreOffice draws no right edge on it (Fable, Dec 24)
+          const wide = c.pic.w - 1;
+          ps.push(`<w:p><w:pPr><w:keepNext/><w:spacing w:after="${twips(6)}" w:line="240" w:lineRule="auto"/>${ind}</w:pPr>${drawing(images.length, wide, (c.pic.h * wide) / c.pic.w, `Sheet ${c.sheet.n}`)}</w:p>`);
         }
-        for (const l of c.lines) ps.push(`<w:p>${ind ? `<w:pPr>${ind}</w:pPr>` : ''}${l ? text(l) : ''}</w:p>`);
+        for (const l of c.looks) ps.push(`<w:p>${ind ? `<w:pPr>${ind}</w:pPr>` : ''}${l.map(piece).join('')}</w:p>`);
       }
       return `<w:tc><w:tcPr><w:tcW w:w="${twips(column)}" w:type="dxa"/></w:tcPr>${ps.join('') || '<w:p/>'}</w:tc>`;
     };
@@ -155,9 +178,14 @@ export function sheetsHtml(title: string, sheets: readonly BoardSheet[], drawn: 
   // runs of one shape, each a grid of its own, as the pages hold them
   const runs: BoardSheet[][] = [];
   for (const s of sheets) { const last = runs[runs.length - 1]; if (last && last[0]!.shape === s.shape) last.push(s); else runs.push([s]); }
+  // her words as web markup: the runs as tags, a heading's line bold, every mark gone
+  const marked = (words: string): string => words.split(/\r?\n/).map((line) => {
+    const lead = readLead(line, { lists: true }), inner = inlineHtml(clean(line.slice(lead.length)));
+    return lead.tokens.some((t) => t.kind === 'heading') ? `<strong>${inner}</strong>` : inner;
+  }).join('\n');
   const figure = (s: BoardSheet): string => {
     const pic = drawn.get(s.box.id);
-    const words = s.words.map((w) => `<p>${xml(w)}</p>`).join('');
+    const words = s.words.map((w) => `<p>${marked(w)}</p>`).join('');
     return `<figure><b>${s.n}</b>${pic ? `<img src="data:image/jpeg;base64,${base64(pic.jpeg)}" alt="Sheet ${s.n}" width="${pic.pw}" height="${pic.ph}">` : ''}${words}</figure>`;
   };
   const css = `body{margin:0;background:#fff;color:#111;font:14px/1.45 'Courier Prime','Courier New',monospace}main{max-width:760px;margin:0 auto;padding:40px 24px}h1{font-size:20px;margin:0 0 24px}`

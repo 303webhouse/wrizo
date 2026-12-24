@@ -66,6 +66,9 @@ const ROADS = {
   'reorg/parts.ts': 'none',                          // a Page's name (standIn)
   // (EXPORT, Dec 23; Fable, 11:19 pm: her Comments go out with a Word file when she ticks them.) The one door they leave by: it writes each Comment's two ends into a COPY of her words for the Word writer.
   'store/commentAnchors.ts': 'none',
+  // (EXPORT, Dec 24; Fable, 10:01 am: This Board as a file.) Her Sheets' Cards' words leave as she typed them, her marks read and gone, in the file she asked for.
+  'store/boardSheets.ts': 'none',                    // lays out her Cards' words for This Board's files
+  'reorg/boardSheetsFiles.ts': 'none',               // This Board's PDF, Word and Web Page
 };
 // E5: the settings' roads: file -> the named keys of `pageSettings` it reads, sorted
 const SETTINGS = {

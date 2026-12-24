@@ -5,6 +5,9 @@
 //   B4  frames stand two across and three down, upright pages three across and two down, spreads one across and three down; a new shape starts a new page
 //   B5  nothing runs off a page: long words make rows taller, and words longer than a page go on at the top of the next under their number
 //   B6  the PDF's runs and pictures hold the same: the name at the head of page one only, a number on every page, one picture for each Sheet
+//   B7  her marks are read and never printed: bold, a heading, a typed star, italic, underline and strike go out bare, and a wrapped line keeps each stretch's look
+//   B8  bold where the file can: the PDF's bold face, Word's bold, the web page's <strong>; and no file holds a mark
+//   B9  in Word every picture is at least a point narrower than its cell, so its right edge is drawn
 // Run: node scripts/harness/export-win-board-unit-dec24.mjs (from apps/desktop)
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -12,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), DESKTOP = path.resolve(here, '..', '..'), require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
-const NAMES = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'];
+const NAMES = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9'];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: JSON.stringify(detail) });
 
 const sheet = (id, shape, x, y, extra = {}) => ({ id, kind: 'ink', sheet: shape, x, y, w: 0.3, h: 0.17, z: 1, strokes: [], ...extra });
@@ -21,10 +24,10 @@ const meta = { id: 'm', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0 };
 
 try {
   const res = await build({
-    stdin: { contents: "export { sheetsOfBoard, holdsSheets, sheetPages, sheetPicture, wrapWords, SHEET_PAGE, SHEET_WORDS } from './store/boardSheets'; export { pdfPagesOf } from './reorg/boardSheetsFiles';", resolveDir: path.join(DESKTOP, 'src'), loader: 'ts' },
+    stdin: { contents: "export * from './store/boardSheets'; export * from './reorg/boardSheetsFiles';", resolveDir: path.join(DESKTOP, 'src'), loader: 'ts' },
     bundle: true, write: false, format: 'cjs', platform: 'node', logLevel: 'silent', loader: { '.css': 'empty', '.woff': 'empty', '.woff2': 'empty', '.ttf': 'empty' },
     plugins: [{ name: 'stubs', setup(b) {
-      b.onResolve({ filter: /(^|\/)(persistence|ink|prosePdfFonts|pdfWriter|zipStore)$/ }, (a) => (a.path.endsWith('ink') && a.importer.endsWith('inkSheet.ts') ? undefined : { path: a.path, namespace: 'stub' }));
+      b.onResolve({ filter: /(^|\/)(persistence|ink|prosePdfFonts|pdfWriter)$/ }, (a) => (a.path.endsWith('ink') && a.importer.endsWith('inkSheet.ts') ? undefined : { path: a.path, namespace: 'stub' }));
       b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: 'module.exports = new Proxy({}, { get: () => () => null });', loader: 'js' }));
       b.onResolve({ filter: /\?(worker|url)/ }, (a) => ({ path: a.path, namespace: 'none' })); b.onLoad({ filter: /.*/, namespace: 'none' }, () => ({ contents: 'module.exports = "";', loader: 'js' })); } }],
   });
@@ -76,6 +79,39 @@ try {
   ok('B6', laid.length === 2 && texts[0].includes('The Ninth Boat') && !texts[1].includes('The Ninth Boat') && texts[0].at(-1) === '1' && texts[1].at(-1) === '2' && laid.flatMap((p) => p.images).length === 8
     && laid.flatMap((p) => p.images).every((i) => i.y >= M.SHEET_PAGE.margin && i.y + i.h <= M.SHEET_PAGE.h - M.SHEET_PAGE.margin) && texts[0].filter((t) => t === 'A boat').length === 6,
     { texts: texts.map((t) => t.slice(0, 8)), images: laid.map((p) => p.images.length) });
+
+  // B7 - her marks are read, never printed; a wrapped line keeps its looks
+  const typed = 'He has **not** slept.\n# Night\na \\* star\nan *old* map, __under__ and ~~gone~~', read = 'He has not slept.\nNight\na * star\nan old map, under and gone';
+  let bare = null, wrapped = null;
+  try { bare = M.bareWords([typed]); wrapped = M.wrapPieces([typed], 12); } catch (e) { bare = String(e.message); }
+  const flat = (wrapped ?? []).flat();
+  ok('B7', JSON.stringify(bare) === JSON.stringify([read]) && JSON.stringify(M.wrapWords([typed], 40)) === JSON.stringify(read.split('\n'))
+    && flat.find((p) => p.t === 'not')?.b === true && flat.some((p) => p.t === 'Night' && p.b) && flat.some((p) => p.t === 'old' && p.i && !p.b) && flat.some((p) => p.t.trim() === 'under' && p.u) && flat.some((p) => p.t === 'gone' && p.s)
+    && (wrapped ?? []).every((l) => l.map((p) => p.t).join('').length <= 12),
+    { bare, wrapped });
+
+  // B8 - bold where the file can, and no file holds a mark
+  const one = run('frame', 1, 0, ['He has **not** slept.']), pics = new Map([[one[0].box.id, { jpeg: new Uint8Array([1]), pw: 1200, ph: 675 }]]);
+  let pdfRuns = [], doc = '', web = '';
+  try {
+    pdfRuns = M.pdfPagesOf(M.sheetPages('B', one), pics).flatMap((p) => p.runs);
+    doc = new TextDecoder().decode(M.sheetsDocx('B', one, pics));
+    web = M.sheetsHtml('B', one, pics);
+  } catch (e) { web = String(e.message); }
+  ok('B8', pdfRuns.some((r) => r.text === 'not' && r.fonts.join() === '2,3') && pdfRuns.some((r) => r.text.startsWith('He has') && r.fonts.join() === '0,1') && !pdfRuns.some((r) => r.text.includes('*'))
+    && doc.includes('<w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve">not</w:t>') && !doc.includes('**') && web.includes('He has <strong>not</strong> slept.') && !web.includes('**'),
+    { pdf: pdfRuns.map((r) => [r.text, r.fonts.join()]), doc: (doc.match(/<w:t[^>]*>[^<]*<\/w:t>/g) ?? []).slice(0, 8), web: web.slice(web.indexOf('<main>'), web.indexOf('<main>') + 300) });
+
+  // B9 - in Word each picture is at least a point narrower than its cell
+  const EMU = 12700, narrow = [];
+  for (const [shape, n] of [['frame', 4], ['page', 6]]) {
+    const set = run(shape, n), drawnSet = new Map(set.map((s) => [s.box.id, { jpeg: new Uint8Array([1]), pw: 1200, ph: 675 }]));
+    let xmlText = '';
+    try { xmlText = new TextDecoder().decode(M.sheetsDocx('B', set, drawnSet)); } catch (e) { xmlText = ''; }
+    const widths = [...xmlText.matchAll(/<wp:extent cx="(\d+)"/g)].map((m) => Number(m[1]));
+    narrow.push({ shape, column: Math.round(M.sheetPicture(shape).column * EMU), widths });
+  }
+  ok('B9', narrow.every((s) => s.widths.length > 0 && s.widths.every((w) => w <= s.column - EMU + 1)), narrow);
 } catch (e) { for (const n of NAMES) if (!checks.some((c) => c.name === n)) ok(n, false, String((e && e.stack) || e).slice(0, 700)); }
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  ${c.detail.slice(0, 900)}`}`);
 const failed = checks.filter((c) => !c.pass).length + NAMES.filter((n) => !checks.some((c) => c.name === n)).length;

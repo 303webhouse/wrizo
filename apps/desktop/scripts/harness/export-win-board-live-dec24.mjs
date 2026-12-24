@@ -7,6 +7,7 @@
 //   W6  Escape returns to the very same Board, nothing on it changed
 //   W7  This Board in the Pages menu opens it too
 //   W8  a Board with no Sheet answers the keys with no window
+//   W9  her marks go out bare, bold where the file can: the list, the Word file and the web page hold no stars
 //   W0  every page and control was reached
 // Run: node scripts/harness/export-win-board-live-dec24.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
@@ -17,7 +18,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W0'];
+const NAMES = ['W1', 'W2', 'W3', 'W4', 'W9', 'W5', 'W6', 'W7', 'W8', 'W0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  ${J(detail).slice(0, 900)}`}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -30,7 +31,7 @@ const NOTE = (i, x, y, text) => ({ id: `n${i}`, kind: 'text', x, y, w: 0.3, h: 0
 const WORDS = ['The boat at the quay', 'Varn comes down the steps', 'The tide turns', 'Close on the rope', 'The lantern goes out', 'Wide: the harbor', 'Her hand on the tiller', 'They are gone'];
 const BOARD = [
   ...WORDS.flatMap((w, k) => { const i = k + 1, x = 0.05 + (k % 2) * 0.35, y = 0.05 + Math.floor(k / 2) * 0.28; return [SHEET(i, 'frame', x, y), NOTE(i, x, y + 0.18, w)]; }),
-  SHEET(9, 'page', 0.75, 0.05), NOTE(9, 0.75, 0.37, 'The last page'),
+  SHEET(9, 'page', 0.75, 0.05), NOTE(9, 0.75, 0.37, 'The last page\nHe has **not** slept.'),
   { id: 'loose1', kind: 'text', x: 0.75, y: 0.6, w: 0.2, h: 0.08, z: 40, text: 'ask about the tides' },
   { id: 'loose2', kind: 'text', x: 0.75, y: 0.75, w: 0.2, h: 0.08, z: 41, text: 'the lantern again?' },
 ];
@@ -143,6 +144,11 @@ await withHarness(async (app) => {
   keep('export-board.html', html);
   ok('W4', (html.match(/<figure>/g) || []).length === 9 && (html.match(/src="data:image\/jpeg;base64,/g) || []).length === 9 && WORDS.every((w) => html.includes(w)) && /<h1>Storyboard<\/h1>/.test(html) && !html.includes('ask about the tides'), html.slice(0, 200));
 
+  // W9 - her marks: bare in the list and the files, bold where the file can
+  const rows = await ev("[...document.querySelectorAll('[data-export-window] [data-export-sheet-row] span')].map((s) => s.textContent)");
+  const marks = { row: rows?.[8] ?? '', word: xml.includes('<w:rPr><w:b/><w:bCs/></w:rPr><w:t xml:space="preserve">not</w:t>'), wordStars: xml.includes('**'), web: html.includes('He has <strong>not</strong> slept.'), webStars: html.includes('**') };
+  ok('W9', marks.row === 'The last page He has not slept.' && marks.word && !marks.wordStars && marks.web && !marks.webStars, marks);
+
   // W6 - Escape, and the Board as it was
   await escape();
   const gone = !(await ev("!!document.querySelector('[data-export-window]')"));
@@ -159,7 +165,7 @@ await withHarness(async (app) => {
   await press('[data-export-way="docx"] .wz-export-pick', 700);
   const flux = unzip(await out('docx', 'application/vnd'));
   const first = flux['word/media/image1.jpeg'] ?? Buffer.alloc(0);
-  const seen = await ev(`(async () => { const bytes = Uint8Array.from(atob(${J(first.toString('base64'))}), (c) => c.charCodeAt(0)); const img = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }));
+  const seen = !first.length ? { w: 0 } : await ev(`(async () => { const bytes = Uint8Array.from(atob(${J(first.toString('base64'))}), (c) => c.charCodeAt(0)); const img = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }));
     const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
     const lum = (x, y) => { const d = g.getImageData(x, y, 1, 1).data; return Math.round((d[0] + d[1] + d[2]) / 3); };
     return { w: img.width, h: img.height, paper: lum(Math.round(img.width / 2), Math.round(img.height * 0.9)), line: Math.min(...[-3, -2, -1, 0, 1, 2, 3].map((k) => lum(Math.round(img.width * 0.7), Math.round(img.width * 0.2) + k))) }; })()`);

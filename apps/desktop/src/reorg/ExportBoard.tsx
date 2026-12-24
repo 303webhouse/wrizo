@@ -7,7 +7,7 @@ import { getJournalEntry, flushNow } from '../store/persistence';
 import { flushAll } from '../store/flushRegistry';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { boardName } from '../store/entryText';
-import { sheetsOfBoard, sheetPages } from '../store/boardSheets';
+import { sheetsOfBoard, sheetPages, bareWords } from '../store/boardSheets';
 import { liveBoxes } from '../store/boxTombstones';
 import { triggerDownload } from '../store/download';
 import { fileNameBase } from './exportMemory';
@@ -115,7 +115,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
                 <ol className="wz-export-parts wz-export-sheets">
                   {sheets.map((s) => (
                     <li key={s.box.id} data-export-sheet-row={s.box.id}>
-                      <b>{s.n}</b><span>{s.words.join(' ').replace(/\s+/g, ' ').slice(0, 90)}</span>
+                      <b>{s.n}</b><span>{bareWords(s.words).join(' ').replace(/\s+/g, ' ').slice(0, 90)}</span>
                     </li>
                   ))}
                 </ol>
