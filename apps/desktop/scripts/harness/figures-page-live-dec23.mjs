@@ -76,11 +76,12 @@ await withHarness(async (app) => {
   // C: the closed block, on a fresh page
   await open('machina', 1366, 768);
   const press = async (sel) => {
-    const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + Math.min(r.height / 2, 40)); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`);
-    if (!p) return false;
+    const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + Math.min(r.height / 2, 40)); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : { miss: true, x, y, rect: [r.left, r.top, r.width, r.height].map(Math.round), hit: hit ? hit.tagName + '.' + String(hit.className).slice(0, 60) : null }; })()`);
+    if (!p || p.miss) { lastMiss = p; return false; }
     await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(500);
     return true;
   };
+  let lastMiss = null;
   const whole = () => ev(`[!!document.querySelector('.wz-row[data-fig-on] .md-fig-picture'), !!document.querySelector('.wz-row[data-fig-on] .md-fig-art'), getSelection().toString().includes('file:ab12cd34ef'), getSelection().toString().includes('figure:table')]`);
   const hit1 = await press('.md-fig-picture');
   const w1 = await whole();
@@ -105,7 +106,7 @@ await withHarness(async (app) => {
   const gone2 = (await ev(GEO)).text;
   await app.keyCombo('z'); await sleep(900);
   const back2 = (await ev(GEO)).text;
-  ok('C5 a table pressed is taken whole (a box round it), Backspace takes all its lines, Ctrl Z brings them back as they were', hit2 && w2[1] && gone2 === TEXT.replace('\n' + TAB, '') && back2 === TEXT, { hit2, w2, gone: gone2.slice(0, 200), back: back2 === TEXT });
+  ok('C5 a table pressed is taken whole (a box round it), Backspace takes all its lines, Ctrl Z brings them back as they were', hit2 && w2[1] && gone2 === TEXT.replace('\n' + TAB, '') && back2 === TEXT, { hit2, miss: lastMiss, w2, gone: gone2.slice(0, 200), back: back2 === TEXT });
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);

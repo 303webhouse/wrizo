@@ -625,7 +625,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         if (!ends) return;
         const r = figureKeyRemoval(plainNow(), ends.anchor, ends.focus, e.key);
         if (!r) return;
-        e.preventDefault();
+        e.preventDefault(); e.stopImmediatePropagation();   // the hidden marks' own Backspace (marks.markKey) would take one more character from the words as they now stand
         undoStack.record({ text: r.text, caret: r.caret }, 'atomic');
         onChangeRef.current(r.text);
         mk?.afterInput();
