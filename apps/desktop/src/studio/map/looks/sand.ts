@@ -1,0 +1,112 @@
+// NOMAD'S MAP: THE LAND PRESSED INTO THE SAND (NOMAD; Fable, Dec 23, 6:31 pm; the Wrizors' pictures 2-both-ways/map-nomad-2d and -3d). Pure: numbers in, a picture's bytes out; no canvas, no screen, no colour of its own.
+// There is no sheet and no frame: the land lies in an uneven patch of the ground she already stands on, and its edge melts away (the picture is clear there). One low light comes from the upper left.
+//   3D  the ranges rise, the shore is a lip, the sea lies in ripples, the rivers are dug
+//   2D  the same land as lines: each height a ridge of sand, the coast a lip with its lines out to sea, the rivers dug
+// What lies on it is not drawn here: her ink, her places, and the woods and marshes when they come (they go between this picture and her ink).
+
+/** what a look needs of a land, at the picture's own size: each array is w * h, row by row from the top left */
+export interface Ground {
+  w: number; h: number;
+  /** how high each point is over the sea, 0 at the shore and under water, about 1 on the highest top */
+  high: Float32Array;
+  /** how far each point is from the shore, in this picture's pixels: more than 0 on land, less than 0 at sea */
+  shore: Float32Array;
+  /** the rivers' and streams' beds, 0 to 1: 1 in the middle of the bed */
+  bed: Float32Array;
+}
+export type Rgb = readonly [number, number, number];
+/** the sand's five: in shadow, at rest, in the light, at the brightest, and under the sea */
+export interface Sand { lo: Rgb; mid: Rgb; hi: Rgb; top: Rgb; sea: Rgb }
+export interface SandLook { night: boolean; raised: boolean; sand: Sand }
+
+const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
+const step = (a: number, b: number, v: number): number => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+/** the same number for the same place, on every device: whole-number arithmetic only */
+const chance = (x: number, y: number, seed: number): number => { let n = (Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ seed) >>> 0; n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d) >>> 0; n = Math.imul(n ^ (n >>> 12), 0x297a2d39) >>> 0; return ((n ^ (n >>> 15)) >>> 0) / 4294967296; };
+
+/** slow uneven ground, about -1..1: chance at far-apart points, bent smoothly between them */
+function dunes(w: number, h: number, cell: number, seed: number): Float32Array {
+  const out = new Float32Array(w * h), cols = Math.ceil(w / cell) + 2, at = (i: number, j: number) => chance(i, j, seed) * 2 - 1;
+  const row = new Float32Array(cols), next = new Float32Array(cols), xs = new Int32Array(w), us = new Float32Array(w);
+  for (let x = 0; x < w; x += 1) { const g = x / cell; xs[x] = g | 0; const t = g - xs[x]; us[x] = t * t * (3 - 2 * t); }
+  let held = -1;
+  for (let y = 0; y < h; y += 1) {
+    const g = y / cell, j = g | 0, t = g - j, v = t * t * (3 - 2 * t);
+    if (j !== held) { for (let i = 0; i < cols; i += 1) { row[i] = at(i, j); next[i] = at(i, j + 1); } held = j; }
+    for (let x = 0, k = y * w; x < w; x += 1, k += 1) { const i = xs[x], u = us[x], a = row[i] + (row[i + 1] - row[i]) * u, b = next[i] + (next[i + 1] - next[i]) * u; out[k] = a + (b - a) * v; }
+  }
+  return out;
+}
+
+/** a soft blur: three running averages each way, which is a bell curve near enough and costs the same at any width */
+export function soften(f: Float32Array, w: number, h: number, sigma: number): Float32Array {
+  const r = Math.max(1, Math.round((Math.sqrt(4 * sigma * sigma + 1) - 1) / 2));
+  let a = f, b: Float32Array = new Float32Array(f.length);
+  const spare = new Float32Array(f.length), n = 1 / (2 * r + 1);
+  for (let pass = 0; pass < 3; pass += 1) {
+    for (let y = 0; y < h; y += 1) { const s = y * w, e = s + w - 1; let sum = a[s] * (r + 1); for (let i = 1; i < r; i += 1) sum += a[Math.min(e, s + i)]; for (let x = 0; x < w; x += 1) { sum += a[Math.min(e, s + x + r)]; b[s + x] = sum * n; sum -= a[Math.max(s, s + x - r)]; } }
+    const sums = new Float32Array(w), c = pass === 0 ? spare : a, last = (h - 1) * w;
+    for (let x = 0; x < w; x += 1) { let sum = b[x] * (r + 1); for (let i = 1; i < r; i += 1) sum += b[Math.min(last, i * w) + x]; sums[x] = sum; }
+    for (let y = 0; y < h; y += 1) { const inn = Math.min(last, (y + r) * w), out = Math.max(0, (y - r) * w), k = y * w; for (let x = 0; x < w; x += 1) { sums[x] += b[inn + x]; c[k + x] = sums[x] * n; sums[x] -= b[out + x]; } }
+    if (pass === 0) a = spare;
+  }
+  return b === a ? b : a;
+}
+
+/** the heights a ridge is drawn at in 2D, over the sea */
+const RIDGES = [0.07, 0.15, 0.24, 0.33, 0.42, 0.51, 0.6, 0.69, 0.78, 0.87, 0.96];
+
+export function sandPicture(g: Ground, look: SandLook): Uint8ClampedArray {
+  const { w, h, high, shore, bed } = g, n = w * h, f = h / 1000, raised = look.raised;
+  const slow = dunes(w, h, 190 * f, 7), fine = dunes(w, h, 42 * f, 11);
+  const Z = new Float32Array(n), patch = new Float32Array(n), sea = new Float32Array(n);
+  const lift = new Float32Array(n);
+  for (let k = 0; k < n; k += 1) lift[k] = Math.max(high[k] - 0.05, 0);
+  const near = soften(lift, w, h, Math.max(0.8, 2.4 * f)), wide = soften(lift, w, h, 10 * f);
+  const dug = soften(bed, w, h, Math.max(0.7, 1.6 * f)), banks = soften(bed, w, h, 6.5 * f);
+  const wave = (2 * Math.PI) / (17 * f);
+  for (let y = 0, k = 0; y < h; y += 1) for (let x = 0; x < w; x += 1, k += 1) {
+    // the patch the map lies in: a soft uneven round, never a box
+    const ex = Math.abs((x / w - 0.5) / 0.5), ey = Math.abs((y / h - 0.5) / 0.5), ex2 = ex * ex, ey2 = ey * ey;
+    const m = 1 - step(0.72, 1, Math.sqrt(Math.sqrt(ex2 * ex2 + ey2 * ey2)) + slow[k] * 0.05);
+    patch[k] = m;
+    let z = (slow[k] * 5.5 + fine[k] * 0.35) * f;
+    if (m > 0.001) {
+      const s = shore[k] / f, lip = 7.5 * step(-6, 6, s) + 3.6 * Math.exp(-(((s - 9) / 5.4) ** 2)) - 3.4 * Math.exp(-(((s + 8) / 5.4) ** 2));
+      z += m * f * (lip - 11 * dug[k] + 5.5 * banks[k]);
+      const out = step(-14, -40, s);
+      sea[k] = m * out;
+      if (raised) {
+        const p = wave * (x * 0.34 + y * 0.94 + (slow[k] * 34 + fine[k] * 3.4) * f), rip = Math.sin(p) + 0.35 * Math.sin(2 * p + 0.8);
+        z += m * f * (near[k] * 46 + wide[k] * 36) + rip * f * m * (0.9 * out + 0.15 * (1 - out) * Math.exp(-wide[k] * 8));
+      } else if (s < 0 && s > -76) {
+        const lane = (-s - 5) / 11, d = (lane - Math.round(lane)) * 11;   // the coast's own lines, out to sea, each fainter
+        if (lane > 0.5) z += m * f * 3.1 * Math.exp(-((d / 2.7) ** 2)) * (1 - step(46, 76, -s));
+      }
+    }
+    Z[k] = z;
+  }
+  if (!raised) {
+    // each height a ridge of sand: how far a point is from its line is its height over the line, by how steep the ground is there
+    for (let y = 1; y < h - 1; y += 1) for (let x = 1, k = y * w + 1; x < w - 1; x += 1, k += 1) {
+      const v = near[k]; if (v < 0.03 || patch[k] < 0.01) continue;
+      const sx = near[k + 1] - near[k - 1], sy = near[k + w] - near[k - w], steep = Math.sqrt(sx * sx + sy * sy) / 2 + 1e-6;
+      let best = 1e9; for (const r of RIDGES) { const d = Math.abs(v - r); if (d < best) best = d; }
+      const away = best / steep / f; if (away < 9) Z[k] += patch[k] * f * 4.6 * Math.exp(-((away / 2.5) ** 2));
+    }
+  }
+  const out = new Uint8ClampedArray(n * 4), { lo, mid, hi, top, sea: deep } = look.sand, night = look.night, gain = (night ? 1.55 : 1.35) * 0.62, grain = night ? 2.4 : 3.3;
+  for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
+    const k = y * w + x, a = patch[k]; if (a < 0.004) continue;
+    const l = x > 0 ? k - 1 : k, r = x < w - 1 ? k + 1 : k, u = y > 0 ? k - w : k, d = y < h - 1 ? k + w : k;
+    const v = clamp(0.4 + (-((Z[r] - Z[l]) / 2) * 0.62 - ((Z[d] - Z[u]) / 2) * 0.72) * gain, 0, 1.25);
+    const dn = clamp((0.4 - v) / 0.4, 0, 1), up = clamp((v - 0.4) / 0.42, 0, 1), tt = clamp((v - 0.82) / 0.34, 0, 1), under = sea[k] * 0.75, dust = (chance(x, y, 9) + chance(x, y, 23) - 1) * 2.2 * grain;
+    const ember = night ? 0.62 + 0.56 * Math.exp(-(((x / w - 0.34) / 0.62) ** 2 + ((y / h - 0.2) / 0.95) ** 2)) : 1;   // the last red light comes in low from the upper left and dies away
+    for (let c = 0; c < 3; c += 1) {
+      let q = mid[c] + (deep[c] - mid[c]) * under; q += (lo[c] - q) * dn; q += (hi[c] - q) * up; q += (top[c] - q) * tt;
+      out[k * 4 + c] = (q + dust) * ember;
+    }
+    out[k * 4 + 3] = 255 * a;
+  }
+  return out;
+}
