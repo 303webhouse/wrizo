@@ -219,7 +219,8 @@ await withHarness(async (app) => {
   const aim = await ev(`(() => { const e = document.querySelector('[data-name-row="Jory Oake"] [data-said-mentions]'); if (!e) return { button: null, row: document.querySelector('[data-name-row="Jory Oake"]')?.outerHTML.slice(0, 400) ?? null }; const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], hit: hit ? hit.tagName + '.' + hit.className : null }; })()`);
   await press('[data-name-row="Jory Oake"] [data-said-mentions]', 1500);
   const door = await ev("[document.querySelector('[data-said-who]')?.textContent ?? null, document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') ?? null]");
-  ok('D16 the Names tab\'s Mentions number opens that name\'s lines', J(door) === J(['Jory Oake', 'true']), { door, aim });
+  const state = await ev("({ tab: document.querySelector('.wz-tutor-panel')?.getAttribute('data-back-tab') ?? null, front: document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') ?? null, said: document.querySelector('[data-said]')?.getAttribute('data-said') ?? null, door: !!document.querySelector('[data-said-door]'), names: !!document.querySelector('[data-story-names]') })");
+  ok('D16 the Names tab\'s Mentions number opens that name\'s lines', J(door) === J(['Jory Oake', 'true']), { door, aim, state });
 
   // D17: a Page on the Shelf, and its own Board
   ids = await open({ width: 1366, height: 768, shelf: true });
