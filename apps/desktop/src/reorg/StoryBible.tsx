@@ -6,6 +6,7 @@ import { routeForEntry } from '../store/routeForEntry';
 import { storyBible, type BibleRow, type StoryBible as Bible } from '../store/storyBible';
 import { addBibleCard, bibleBoards, bibleNames, bibleProjectTitle, takeFirstName } from '../store/storyBibleStore';
 import { useFileUrl } from '../store/useFileUrl';
+import { KeptFigure } from './KeptFigure';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/voiceWall';
 import { OfferButton, TakenLine, type TakenName } from './FirstNameOffer';
 import { openScriptPlace } from './search/openScript';
@@ -134,5 +135,5 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
 // at the foot: the hooks scanner reads a file's functions from the top, and nothing with a hook may stand below this return
 function Face({ row }: { row: BibleRow }) {
   const url = useFileUrl(row.picture);
-  return <span className="wz-sb-pic" aria-hidden="true">{url ? <img src={url} alt="" draggable={false} /> : (row.name.replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()}</span>;
+  return <span className="wz-sb-pic" aria-hidden="true"><KeptFigure value={row.kept} head fallback={url ? <img src={url} alt="" draggable={false} /> : (row.name.replace(/^the\s+/i, '')[0] ?? '·').toUpperCase()} /></span>;
 }

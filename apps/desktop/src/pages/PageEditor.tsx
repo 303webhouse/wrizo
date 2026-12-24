@@ -70,6 +70,7 @@ import { readFigures } from '../store/figures';
 import { rememberOnce } from '../store/figureBaseline';
 import { sectionNameWanted } from '../reorg/menuCarry';
 import { BackBox } from '../reorg/BackBox';
+import { backPath } from '../reorg/world/worldTrip';
 import { notePlace } from '../store/lastPlaces';
 import { setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
 import { endOpenSettles, openCaret } from '../store/caretInView';
@@ -1778,13 +1779,13 @@ function PageEditorView({ id }: { id: string }) {
               {fromBoard && reorgTop && (
                 // A2: under the new rail the words are a square arrow box with a card (reorg/BackBox.tsx); what a press does is unchanged
                 <BackBox words={openedByTemplate ? `‹ ${dt('templateOpenedNewBack')}` : fromBoardTitle ? `‹ Back to ${fromBoardTitle}` : '‹ Back to the board'}
-                  name={fromBoardTitle || dt('backBoxBoard')} here={id} hereName={pageTitle} to={fromBoard} leave={() => { flush(); flushNow(); }} onBack={() => { flush(); flushNow(); navigate(`/page/${fromBoard}`); }}
+                  name={fromBoardTitle || dt('backBoxBoard')} here={id} hereName={pageTitle} to={fromBoard} leave={() => { flush(); flushNow(); }} onBack={() => { flush(); flushNow(); navigate(backPath(fromBoard)); }}
                   buttonRef={fromStepLabel ? glowStepChip : undefined} step={!!fromStepLabel} stepTitle={fromStepLabel ?? undefined} ariaLabel={openedByTemplate && fromBoardTitle ? `Back to ${fromBoardTitle}` : undefined} />
               )}
               {fromBoard && !reorgTop && (
                 /* W5 - a page born from a step (data-return-chip="step"): ONE glow on the chip as the page opens (store/deckRewards.ts celebrateReturnChip: once per element, still under reduced motion / Ambiance 0). */
                 <button type="button" ref={fromStepLabel ? glowStepChip : undefined} className="btn-quiet wz-back-to-board" data-return-chip={fromStepLabel ? 'step' : undefined} title={fromStepLabel ?? undefined}
-                  aria-label={openedByTemplate && fromBoardTitle ? `Back to ${fromBoardTitle}` : undefined} onClick={() => { flush(); flushNow(); navigate(`/page/${fromBoard}`); }}>
+                  aria-label={openedByTemplate && fromBoardTitle ? `Back to ${fromBoardTitle}` : undefined} onClick={() => { flush(); flushNow(); navigate(backPath(fromBoard)); }}>
                   {openedByTemplate ? `‹ ${dt('templateOpenedNewBack')}` : fromBoardTitle ? `‹ Back to ${fromBoardTitle}` : '‹ Back to the board'}
                 </button>
               )}
@@ -1903,7 +1904,7 @@ function PageEditorView({ id }: { id: string }) {
         <div className="sprint-actions">
           {/* W2 - below the frame gate the chip exists ONLY for a page born from a step ("Write this" on a phone: the Walk is a Deck's only view there, so the way back must be one tap too); every other legacy route stays byte-identical. */}
           {fromBoard && fromStepLabel && (
-            <button type="button" ref={glowStepChip} className="btn-quiet wz-back-to-board" data-return-chip="step" title={fromStepLabel} onClick={() => { flush(); flushNow(); navigate(`/page/${fromBoard}`); }}>
+            <button type="button" ref={glowStepChip} className="btn-quiet wz-back-to-board" data-return-chip="step" title={fromStepLabel} onClick={() => { flush(); flushNow(); navigate(backPath(fromBoard)); }}>
               {fromBoardTitle ? `‹ Back to ${fromBoardTitle}` : '‹ Back to the board'}
             </button>
           )}

@@ -5,6 +5,7 @@ import { boardName } from '../store/entryText';
 import { peopleChart, placeRows, byBorn, type Gap, type Seat } from '../store/peopleChart';
 import { sizeAt } from '../store/sizeAt';
 import { useFileUrl } from '../store/useFileUrl';
+import { KeptFigure } from './KeptFigure';
 import type { Box } from '../types';
 import type { DeskTermId } from '../store/lexicon/terms';
 
@@ -20,9 +21,10 @@ const BESIDE_FROM = 1200;
 
 const initialOf = (name: string): string => (name.trim().replace(/^the\s+/i, '')[0] ?? '·').toUpperCase();
 
-function Face({ file, name }: { file?: string; name: string }) {
+function Face({ file, name, kept }: { file?: string; name: string; /** the Portrait's own value: a person kept from the tray is drawn head and shoulders */ kept?: unknown }) {
   const url = useFileUrl(file);
-  return url ? <img className="wz-pc-face" src={url} alt="" draggable={false} /> : <span className="wz-pc-face wz-pc-initial" aria-hidden="true">{initialOf(name)}</span>;
+  const own = url ? <img className="wz-pc-face" src={url} alt="" draggable={false} /> : <span className="wz-pc-face wz-pc-initial" aria-hidden="true">{initialOf(name)}</span>;
+  return <KeptFigure value={kept} head className="wz-pc-face" fallback={own} />;
 }
 
 function useWindowWidth(): number {
@@ -74,7 +76,7 @@ export function PeopleChartView({ boxes, boardId, open, onOpen }: { boxes: Box[]
     const house = houseOf.get(id);
     return (
       <button type="button" className="wz-pc-seat" data-chart-card={id} {...openMark(id)} onClick={() => press(id)}>
-        <Face file={linkedFile(id, 'portrait')} name={name(id)} />
+        <Face file={linkedFile(id, 'portrait')} kept={card.get(id)?.fields?.portrait} name={name(id)} />
         <span className="wz-pc-words">
           <span className="wz-pc-name">{name(id)}</span>
           {(house || born(id)) && (
@@ -90,7 +92,7 @@ export function PeopleChartView({ boxes, boardId, open, onOpen }: { boxes: Box[]
   // a filled row (Houses) or a chip (a strip): the picture and the name, and in a row, Born at its right end
   const small = (id: string, cls: 'wz-pc-member' | 'wz-pc-chip') => (
     <button type="button" className={cls} data-chart-card={id} {...openMark(id)} onClick={() => press(id)}>
-      <Face file={linkedFile(id, 'portrait')} name={name(id)} />
+      <Face file={linkedFile(id, 'portrait')} kept={card.get(id)?.fields?.portrait} name={name(id)} />
       <span className="wz-pc-name">{name(id)}</span>
       {cls === 'wz-pc-member' && born(id) && <span className="wz-pc-born">{born(id)}</span>}
     </button>

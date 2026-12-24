@@ -24,6 +24,8 @@
 /* each side is one panel to its foot, its rows a step lighter */
 :is([data-theme='machina']) .wz-world-body{ display:flex; flex:1 1 auto; flex-direction:column; gap:calc(7px + 7px * var(--wt, 0)); min-height:0; overflow-y:auto; padding:calc(9px + 5px * var(--wt, 0)); background:var(--ink-800); }
 :is([data-theme='machina']) .wz-world-row{ box-sizing:border-box; display:flex; flex:0 0 auto; align-items:flex-start; gap:12px; width:100%; padding:calc(9px + 7px * var(--wt, 0)) 12px; border:1px solid transparent; background:color-mix(in srgb, var(--text-hi) 5%, var(--ink-800)); color:var(--text-hi); font:inherit; text-align:left; cursor:pointer; }
+/* a row out of sight waits to be laid out and painted, its tags with it (Fable, Dec 23, 10:36 pm: a crowded room's opening) */
+:is([data-theme='machina']) .wz-world-row{ content-visibility:auto; contain-intrinsic-size:auto calc(80px + 48px * var(--wt, 0)); }
 :is([data-theme='machina']) .wz-world-row:hover{ border-color:var(--ink-border); }
 :is([data-theme='machina']) .wz-world-row[data-world-lit]{ border-color:var(--accent-rest); }
 :is([data-theme='machina']) .wz-world-portrait{ display:flex; flex:0 0 calc(46px + 26px * var(--wt, 0)); align-items:center; justify-content:center; width:calc(46px + 26px * var(--wt, 0)); height:calc(62px + 34px * var(--wt, 0)); overflow:hidden; background:var(--ink-900); color:var(--text-mid); font-family:var(--font-chromeLabel, monospace); font-size:20px; }
@@ -63,7 +65,7 @@
 :is([data-theme='machina']) .wz-world-host .reorg-top-back.wz-world-pages{ border-color:transparent; background:none; letter-spacing:.14em; text-transform:uppercase; }
 /* AN OPENED CARD TAKES THE PANEL WHOLE (picture 06a), in the panel's own colours; its head is the panel's. The pop-up is drawn at the body's root, so it is found from there.
    No menu and no Card covers the Map: the Card's styling drawer would open off its left edge, so here the Card has neither grip nor drawer (the keys still style) */
-:is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup{ --card-stock:var(--ink-800); --ink-on-card:var(--text-hi); --ink-on-card-low:var(--text-mid); --card-hairline:var(--ink-border); height:var(--wz-seat-h); max-height:var(--wz-seat-h); overflow-y:auto; align-content:start; border:0; box-shadow:none; background:var(--ink-800); }
+:is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup{ --card-stock:var(--ink-800); --ink-on-card:var(--text-hi); --ink-on-card-low:var(--text-mid); --card-hairline:var(--ink-border); height:calc(100vh - var(--pc-top) - var(--pc-bottom)); max-height:calc(100vh - var(--pc-top) - var(--pc-bottom)); overflow-y:auto; align-content:start; border:0; box-shadow:none; background:var(--ink-800); }
 /* the pop-up's own head goes, but it keeps its (empty) line of the face's grid, or her fields would climb into it above the portrait; and the words take their own height, so the fields follow them */
 :is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup-strip{ height:0; min-height:0; margin:0; padding:0; border:0; overflow:hidden; visibility:hidden; }
 :is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup.board-popup--face{ grid-template-rows:0 min-content min-content; }

@@ -1,0 +1,182 @@
+// SILHOUETTES: THE TRAY'S FIFTH TOOL (INK, Dec 23; silhouettes brief, section 3, and Fable's arrangement of 11:13 pm; the Wrizors may better it on top). Fetched by studio/dice/studioDice.tsx on the first press of the tool and not before: a Page loads none of it.
+// A sheet of twelve on one ground line stands over the bar. Pointing at one (the pointer, or the arrows in the sheet) lets the open Card's Portrait try her on (tried.ts); pressing one (or Enter) makes her the one, with a brass bar under her feet.
+// The bar: the worlds (one button, a list above it), seven small pictures of the person she has, each with its padlock, In Color with its swatches, the arrow back and Roll Again. A press on a picture or a swatch opens its choices on the sheet,
+// where the twelve stood: the same person once for each shape or colour; a press takes it and the choices stay open (a shape she picked by hand locks itself); the picture again, Escape or Roll Again bring the twelve back with her first.
+// Nothing is saved, sent or written to a Page here, no AI is called, and a shape's name is never drawn (it is for a screen reader only).
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import type { DeskTermId } from '../../store/lexicon/terms';
+import { quiet, reduce, standing, trayStart, COLOUR_OPENS, type Open, type TrayAction, type TrayState } from './tray';
+import { WORLDS, type Kind, type Person } from './throw';
+import { blackOf } from './colours';
+import { say } from './draw';
+import { tryOn } from './tried';
+import type { DiceKeep } from '../dice/host';
+import { keepValue } from './kept';
+import { EDGE, HIGH, hit, KIND_WORD, PARTS, sheetInner, sheetOf, thumbSvg, WORLD_WORD } from './view';
+
+const holdFocus = (e: MouseEvent) => e.preventDefault();
+const Lock = ({ shut }: { shut: boolean }) => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+    <rect x="3" y="7" width="10" height="7.5" rx="1" fill={shut ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.4" />
+    <path d={shut ? 'M5.5 7V5a2.5 2.5 0 0 1 5 0v2' : 'M5.5 7V5a2.5 2.5 0 0 1 5 0'} fill="none" stroke="currentColor" strokeWidth="1.4" />
+  </svg>
+);
+const Back = () => (
+  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 3.5 2.5 7.5l4 4M3 7.5h6.5a4 4 0 0 1 0 8H8" transform="translate(0 -1.5)" /></svg>
+);
+/** In Color's small round of three colours */
+const Round = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" strokeWidth="1.2" /><circle cx="8" cy="4.6" r="2" fill="#E0A030" /><circle cx="5.2" cy="9.6" r="2" fill="#3C8DAD" /><circle cx="10.8" cy="9.6" r="2" fill="#B3453B" /></svg>
+);
+/** a small picture drawn once per person and part: the svg is made by the engine from our own shapes, never from her words */
+const Pic = ({ p, kind, id }: { p: Person; kind: Kind; id: string }) => <span className="wz-ppl-pic" dangerouslySetInnerHTML={{ __html: thumbSvg(p, kind, id) }} />;
+const isKind = (o: Open): o is Kind => !COLOUR_OPENS.includes(o);
+
+/** `from` is a state to begin in (the checks draw the tray as it stands once she has pressed one); the app gives none: the tray opens with a throw of twelve */
+export default function PeopleTray({ t, active, onShut, from, listShown = false, keep, keptShown = false }: { t: (term: DeskTermId) => string; active: boolean; onShut: () => void; from?: TrayState; listShown?: boolean; keep?: DiceKeep; keptShown?: boolean }) {
+  const [s, setS] = useState<TrayState>(() => from ?? trayStart(Math.floor(Math.random() * 0x100000000)));
+  const act = (a: TrayAction) => setS((cur) => reduce(cur, a));
+  const [worldsOpen, setWorldsOpen] = useState(listShown);
+  const [kept, setKept] = useState<{ key: string; undo: () => void } | null>(() => (keptShown ? { key: '*', undo: () => {} } : null));      // Keep pressed: the person kept, and the one Undo of it (`keptShown` is for the checks)
+  const [listAt, setListAt] = useState<{ left: number; bottom: number; maxH: number } | null>(null);      // where the list stands on the screen: over the bar, rising as far as it needs      // (the list of worlds shut: `listShown` is for the checks)
+  const st = useMemo(() => standing(s), [s]);
+  const people = st.people;
+  const at = useMemo(() => sheetOf(people), [people]);
+  const inner = useMemo(() => sheetInner(people, at, st.bar, s.pointed, st.split), [people, at, st.bar, s.pointed, st.split]);
+  const me: Person | null = s.chosen !== null && s.line[s.chosen] ? (s.colour ? s.line[s.chosen] : blackOf(s.line[s.chosen])) : null;
+  const sheet = useRef<HTMLDivElement>(null), worldBox = useRef<HTMLDivElement>(null), wide = useRef(false);
+  wide.current = !!st.choices;
+  const word = (o: Open): string => t(isKind(o) ? KIND_WORD[o] : o === 'set' ? 'diceSilClothes' : o === 'skin' ? 'diceSilSkin' : 'diceSilHair');
+
+  // the open Card's Portrait tries on whoever is pointed at (in the twelve or in the choices), while the tool is the one in front and the tray is open
+  const tried = s.pointed !== null ? people[s.pointed] ?? null : null;
+  useEffect(() => { tryOn(active ? tried : null); }, [active, tried]);
+  useEffect(() => () => tryOn(null), []);
+  // the list of worlds shuts at a press anywhere else
+  useEffect(() => {
+    if (!worldsOpen) return;
+    const away = (e: Event) => { if (!worldBox.current?.contains(e.target as Node)) setWorldsOpen(false); };
+    const shut = () => setWorldsOpen(false);
+    document.addEventListener('pointerdown', away, true); window.addEventListener('resize', shut);
+    return () => { document.removeEventListener('pointerdown', away, true); window.removeEventListener('resize', shut); };
+  }, [worldsOpen]);
+  // the choices scroll sideways, with the wheel too; the one she has stands in the middle when they open, and the one pointed at is never out of sight
+  useEffect(() => {
+    const el = sheet.current; if (!el) return;
+    const wheel = (e: WheelEvent) => { if (wide.current && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); el.scrollLeft += e.deltaY; } };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => el.removeEventListener('wheel', wheel);
+  }, []);
+  const seen = st.choices ? (s.pointed ?? st.bar) : null;
+  useEffect(() => {
+    const el = sheet.current, svg = el?.querySelector('svg'); if (!el || !svg || !st.choices || seen === null || at.from[seen] === undefined) return;
+    const k = svg.getBoundingClientRect().width / (at.width + 2 * EDGE); if (!k) return;
+    const l = (at.from[seen] + EDGE) * k, r = (at.to[seen] + EDGE) * k;
+    if (s.pointed === null) el.scrollLeft = Math.max(0, (l + r) / 2 - el.clientWidth / 2);
+    else if (l < el.scrollLeft) el.scrollLeft = Math.max(0, l - 8);
+    else if (r > el.scrollLeft + el.clientWidth) el.scrollLeft = r - el.clientWidth + 8;
+  }, [s.opened, seen, at]);
+
+  const whereOf = (e: { clientX: number }): number | null => {
+    const svg = sheet.current?.querySelector('svg'); if (!svg) return null;
+    const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+    if (!r.width) return null;
+    const scale = Math.min(r.width / vb.width, r.height / vb.height), used = vb.width * scale, left = r.left + (r.width - used) / 2;      // the twelve are fitted: one scale, centred; the choices are as wide as they are, and scroll
+    return hit(at.from, at.to, (e.clientX - left) / scale + vb.x);
+  };
+  // Escape takes the choices off the sheet (the twelve come back) before it shuts the tray, and the list of worlds before either
+  const escape = (e: KeyboardEvent): boolean => {
+    if (e.key !== 'Escape') return false;
+    if (worldsOpen) { e.stopPropagation(); setWorldsOpen(false); return true; }
+    if (s.opened !== null) { e.stopPropagation(); act({ t: 'shut' }); return true; }
+    return false;
+  };
+  const onKeys = (e: KeyboardEvent) => {
+    if (escape(e)) return;
+    const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (by) { e.preventDefault(); e.stopPropagation(); act({ t: 'arrow', by }); }
+    else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopPropagation(); act({ t: 'point', i: e.key === 'Home' ? 0 : people.length - 1 }); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); act({ t: 'enter' }); }
+  };
+
+  const worldsWord = !s.worlds ? t('diceSilAny') : s.worlds.length === 1 ? t(WORLD_WORD[s.worlds]) : t('diceSilMany').replace('{n}', String(s.worlds.length));
+  const sheetLabel = s.opened !== null ? word(s.opened) : t('diceSilSheet');
+
+  return (<>
+    <div className="wz-ppl-sheetwrap" data-ppl-sheetwrap="" hidden={!active} onKeyDown={(e) => { if (e.target === e.currentTarget) escape(e); }}>
+      <div ref={sheet} className="wz-ppl-sheet" data-ppl-sheet="" data-ppl-choices={s.opened ?? undefined} role="listbox" aria-label={sheetLabel} tabIndex={0} aria-activedescendant={s.pointed !== null ? `wz-ppl-p${s.pointed}` : undefined}
+        onKeyDown={onKeys} onBlur={() => act({ t: 'point', i: null })}
+        onPointerMove={(e) => act({ t: 'point', i: whereOf(e) })} onPointerLeave={() => act({ t: 'point', i: null })}
+        onClick={(e) => { const i = whereOf(e); if (i !== null) act({ t: 'press', i }); }}>
+        <svg key={`${s.count}-${s.opened ?? ''}`} className={`wz-ppl-line${st.choices ? ' wz-ppl-wide' : ''}`} viewBox={at.box} preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"
+          style={st.choices ? { width: `calc(var(--ppl-h) * ${(at.width + 2 * EDGE) / HIGH})` } : undefined} dangerouslySetInnerHTML={{ __html: inner }} />
+        {people.map((p, i) => <span key={i} id={`wz-ppl-p${i}`} role="option" aria-selected={st.bar === i} className="wz-ppl-sr">{say(p)}</span>)}
+      </div>
+      <span className="wz-dice-tag wz-ppl-tag" data-ppl-rolled="">{t('diceRolled')}</span>
+    </div>
+
+    <div className="wz-dice-body wz-ppl" data-dice-view="people" hidden={!active} onKeyDown={(e) => { escape(e); }}>
+      <div className="wz-ppl-worldbox" ref={worldBox}>
+        <button type="button" className="wz-ppl-worldbtn" data-ppl-worldbtn="" aria-haspopup="listbox" aria-expanded={worldsOpen} aria-label={`${t('diceSilWorlds')}: ${worldsWord}`} onMouseDown={holdFocus} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setListAt({ left: Math.round(r.left), bottom: Math.round(window.innerHeight - r.top + 8), maxH: Math.max(120, Math.round(r.top - 20)) }); setWorldsOpen((o) => !o); }}>
+          {worldsWord}<span aria-hidden="true"> {'▾'}</span>
+        </button>
+        {worldsOpen && (
+          <div className="wz-ppl-worldlist" role="listbox" aria-multiselectable="true" aria-label={t('diceSilWorlds')} style={listAt ? { left: listAt.left, bottom: listAt.bottom, maxHeight: listAt.maxH } : undefined}>
+            <button type="button" role="option" className="wz-ppl-world" data-ppl-any="" aria-selected={!s.worlds} onMouseDown={holdFocus} onClick={() => act({ t: 'anyworld' })}>{t('diceSilAny')}</button>
+            {[...WORLDS].map((w) => (
+              <button key={w} type="button" role="option" className="wz-ppl-world" data-ppl-world={w} aria-selected={s.worlds.includes(w)} onMouseDown={holdFocus} onClick={() => act({ t: 'world', letter: w })}>{t(WORLD_WORD[w])}</button>
+            ))}
+          </div>
+        )}
+      </div>
+      {s.released.length > 0 && <span className="wz-dice-note wz-ppl-letgo" data-ppl-letgo="">{t('diceSilLetGo').replace('{parts}', s.released.map((k) => word(k)).join(', '))}</span>}
+
+      <div className="wz-ppl-parts" role="group" aria-label={t('diceSil')}>
+        {PARTS.map((k) => {
+          const shut = s.locks[k] !== undefined, none = !!me && me[k] === 'none';
+          return (
+            <span key={k} className="wz-ppl-part" data-ppl-part={k}>
+              <button type="button" className="wz-ppl-partpic" data-ppl-pic={k} disabled={!me} aria-pressed={s.opened === k} aria-label={word(k)} title={word(k)} onMouseDown={holdFocus} onClick={() => act({ t: 'open', kind: k })}>
+                {!me || none ? <span className="wz-ppl-dash" /> : <Pic p={me} kind={k} id={`k-${k}`} />}
+              </button>
+              <button type="button" className="wz-dice-lock wz-ppl-lock" data-ppl-lock={k} disabled={!me} aria-pressed={shut} aria-label={`${t(shut ? 'diceUnlock' : 'diceLock')}: ${word(k)}`} title={`${t(shut ? 'diceUnlock' : 'diceLock')}: ${word(k)}`} onMouseDown={holdFocus} onClick={() => act({ t: 'lock', kind: k })}><Lock shut={shut} /></button>
+            </span>
+          );
+        })}
+      </div>
+
+      <div className="wz-ppl-colours">
+        <button type="button" className="wz-ppl-ink" data-ppl-ink="" aria-pressed={s.colour} aria-label={t('diceSilColor')} title={t('diceSilColor')} onMouseDown={holdFocus} onClick={() => act({ t: 'ink' })}><Round /></button>
+        {s.colour && (
+          <span className="wz-ppl-swatches" data-ppl-paints="">
+            {COLOUR_OPENS.map((o) => {
+              const c = me?.colours;
+              return (
+                <button key={o} type="button" className="wz-ppl-sw" data-ppl-swatch={o} disabled={!me} aria-pressed={s.opened === o} aria-label={word(o)} title={word(o)} onMouseDown={holdFocus} onClick={() => act({ t: 'open', kind: o })}>
+                  <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+                    {o === 'set'
+                      ? <><rect x="1" y="2" width="5.3" height="14" fill={c?.main ?? '#8a8f94'} /><rect x="6.35" y="2" width="5.3" height="14" fill={c?.second ?? '#8a8f94'} /><rect x="11.7" y="2" width="5.3" height="14" fill={c?.trim ?? '#8a8f94'} /></>
+                      : <circle cx="9" cy="9" r="7.5" fill={(o === 'skin' ? c?.skin : c?.hair) ?? '#8a8f94'} />}
+                  </svg>
+                </button>
+              );
+            })}
+          </span>
+        )}
+      </div>
+    </div>
+
+    <div className="wz-dice-end wz-ppl-end" hidden={!active} onKeyDown={(e) => { escape(e); }}>
+      <button type="button" className="wz-dice-shut" aria-label={t('diceClose')} title={t('diceClose')} onClick={onShut}>{'×'}</button>
+      <button type="button" className="wz-ppl-back" data-ppl-back="" disabled={!s.before.length} aria-label={t('diceSilBefore')} title={t('diceSilBefore')} onMouseDown={holdFocus} onClick={() => act({ t: 'back' })}><Back /></button>
+      {keep && (kept && (kept.key === '*' || kept.key === JSON.stringify(me)) ? (
+        <span className="wz-dice-done wz-ppl-kept" data-ppl-kept="">{t('diceSilKept')}<span aria-hidden="true"> · </span>
+          <button type="button" data-ppl-undo="" onMouseDown={holdFocus} onClick={() => { kept.undo(); setKept(null); }}>{t('diceUndo')}</button>
+        </span>
+      ) : (
+        <button type="button" className="wz-ppl-keep" data-ppl-keep="" disabled={!me} onMouseDown={holdFocus} onClick={() => { if (me) setKept({ key: JSON.stringify(me), undo: keep.press(keepValue(me)) }); }}>{keep.here ? t('diceSilKeep') : t('diceSilKeepNew')}</button>
+      ))}
+      <button type="button" className="wz-dice-go" data-ppl-roll="" disabled={quiet(s)} onMouseDown={holdFocus} onClick={() => act({ t: 'roll' })}><span>{t('diceAgain')}</span></button>
+    </div>
+  </>);
+}
