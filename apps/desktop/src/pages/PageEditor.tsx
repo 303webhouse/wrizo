@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -15,7 +15,7 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { PartFoot } from '../reorg/PartMoves';
 import { StoryButton } from '../reorg/story/StoryViews';
 import { PublishView } from '../reorg/PublishView';
-import { ExportWindowDoor, useExportDoor } from '../reorg/exportDoor';
+import { BoardExportDoor, ExportWindowDoor, useExportDoor } from '../reorg/exportDoor';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, setPartTemplate, splitPart } from '../reorg/parts';
 import { FluxReadouts } from '../components/FluxReadouts';
@@ -54,6 +54,8 @@ import { buildsItself, citedInDoc, sourceList } from '../store/builtSources';
 import { buildsOf, buildsWorld, castEntries, worldText, worldTimeline } from '../store/worldSections';
 import { CastBody } from '../components/CastBody';
 import { MapBody } from '../components/MapBody';
+import { TreeBody } from '../components/TreeBody';
+import { treeCast } from '../store/familyTree';
 import { mapCast } from '../store/worldMap';
 import { TimelineBody } from '../components/TimelineBody';
 import { layoutStyleFor } from '../store/references';
@@ -1160,8 +1162,8 @@ function PageEditorView({ id }: { id: string }) {
         />
       ) : built ? (
         <BuiltList text={listNow()} t={dt} onImport={!buildsOf(entry) && refStyle && mode === 'drafting' ? () => setImporting(id) : null}
-          world={buildsOf(entry)?.kind === 'map' ? { name: '', empty: mapCast(entry) ? '' : dt('worldLandNone') } : buildsOf(entry) ? { name: entry.pageSettings?.name ?? '', empty: dt(buildsOf(entry)?.kind === 'timeline' ? 'worldNoEvents' : 'worldNoneNamed') } : undefined}
-          body={(() => { const at = getJournalEntry(id) ?? entry, tl = worldTimeline(at); if (tl) return <TimelineBody head={tl.builds.head?.v.trim() ?? ''} rows={tl.rows} />; const map = mapCast(at); if (map) return <MapBody wish={map.wish} drawing={dt('worldDrawing')} />; const people = castEntries(at); return people?.some((x) => x.portrait) ? <CastBody entries={people} /> : undefined; })()}
+          world={buildsOf(entry)?.kind === 'tree' ? { name: entry.pageSettings?.name ?? '', empty: treeCast(entry)?.seats.length ? '' : dt('worldTreeNone') } : buildsOf(entry)?.kind === 'map' ? { name: '', empty: mapCast(entry) ? '' : dt('worldLandNone') } : buildsOf(entry) ? { name: entry.pageSettings?.name ?? '', empty: dt(buildsOf(entry)?.kind === 'timeline' ? 'worldNoEvents' : buildsOf(entry)?.kind === 'places' ? 'worldNoPlaceNamed' : 'worldNoneNamed') } : undefined}
+          body={(() => { const at = getJournalEntry(id) ?? entry, tl = worldTimeline(at); if (tl) return <TimelineBody head={tl.builds.head?.v.trim() ?? ''} rows={tl.rows} />; const tree = treeCast(at); if (tree) return tree.seats.length ? <TreeBody tree={tree} /> : undefined; const map = mapCast(at); if (map) return <MapBody wish={map.wish} drawing={dt('worldDrawing')} />; const people = castEntries(at); return people?.some((x) => x.portrait) ? <CastBody entries={people} /> : undefined; })()}
           type={{ width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}
           onUndo={builtUndo?.id === id ? () => { const was = builtUndo.text; setBuiltUndo(null); if (buildsOf(entry)) takeOver(true); writeSection(was); } : null}
           onEdit={() => { setBuiltUndo(null); const words = listNow(); if (buildsOf(entry)) takeOver(true); writeSection(words); }} />
@@ -1993,7 +1995,7 @@ export function PageEditor() {
   useEffect(() => { if (id) notePlace(id); }, [id]);
   if (!id) return <Navigate to="/" replace />;
   const entry = getJournalEntry(id);
-  if (entry?.pageType === 'board') return getSystemKind(entry) === 'notes' ? <NotesHome key={id} id={id} /> : <BoardEditor key={id} id={id} />;
+  if (entry?.pageType === 'board') return getSystemKind(entry) === 'notes' ? <NotesHome key={id} id={id} /> : <Fragment key={id}><BoardEditor id={id} /><BoardExportDoor entryId={id} /></Fragment>;
   if (entry?.pageType === 'script') return <ScriptEditor key={id} id={id} />;
   // ITEM 104 HOTFIX — THE VANISHED-PAGE DECISION BELONGS HERE, NOT INSIDE THE
   // VIEW. PageEditorView still carries `useCascade` BELOW its own `if (!entry)`
@@ -2019,7 +2021,7 @@ export function UnbornPage() {
         const row = getJournalEntry(id);
         const kind = row?.pageType ?? (descriptor.kind === 'board' ? 'board' : undefined);
         if (kind === 'script') return <ScriptEditor key={id} id={id} />;
-        if (kind === 'board') return <BoardEditor key={id} id={id} />;
+        if (kind === 'board') return <Fragment key={id}><BoardEditor id={id} /><BoardExportDoor entryId={id} /></Fragment>;
         // ITEM 104 HOTFIX — the same vanished-page decision as the born route
         // above. On this route `row` is normally the unborn slot, so null here
         // is genuinely exceptional; unmounting is still the right answer, and

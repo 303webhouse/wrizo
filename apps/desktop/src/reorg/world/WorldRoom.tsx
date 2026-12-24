@@ -440,7 +440,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
             {map && <SplitBoard key={map.id} entry={map} mapOnly quiet={quietOnMap} onTag={toggleTag} beside={seat ?? undefined} onOpenCard={(card) => press('map', map.id, card)} />}
             {/* a Map with nothing on it shows its door, whether or not it has its Board yet */}
             {(!map || (!(map.strokes?.length) && liveBoxes(map.boxes).every((b) => b.kind === 'connection' || b.kind === 'board-meta'))) && <button type="button" className="wz-world-draw" data-world-first="map" onClick={drawMap}>{t('inkGroupDraw')}</button>}
-            {STUDIO_GATE && <DiceDoor key={drawerId} host={dice} zTop={4} />}
+            {STUDIO_GATE && <DiceDoor key={drawerId} host={dice} cardOpen={openBox?.id ?? null} zTop={4} />}
           </div>
         </section>
       );

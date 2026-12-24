@@ -96,6 +96,8 @@ await withHarness(async (app) => {
   const two = await soon('ms-board', (v) => !('view' in v.land));
   ok('S2: 3D and 2D are kept with the map, and nothing else changes', three.land.view === '3d' && three.land.held === was.land.held && three.rest === was.rest && !('view' in two.land) && two.land.held === was.land.held && two.rest === was.rest && two.title === was.title, { was: was.land.view, three: three.land.view, two: Object.keys(two.land) });
 
+  // under 1600 a Map that holds a land opens with its menu shut (Fable, Dec 24, 8:09 am): opened here, for S3 reads the strip beside the open menu
+  if (!(await q("!!document.querySelector('.wz-sliver[data-open=\"true\"]')"))) { await press('.wz-sliver-grip'); await sleep(700); }
   await press('[data-map-look-door]');
   const opened = await drawn();
   const s = await strip();

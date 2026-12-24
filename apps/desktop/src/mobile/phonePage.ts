@@ -3,7 +3,10 @@
 // charts and pictures as figures. Nothing is written.
 import type { Box } from '../types';
 import { liveBoxes } from '../store/boxTombstones';
-import { buildsItself, withBuilt } from '../store/builtSources';
+import { buildsContents, buildsItself, contentsRows, withBuilt } from '../store/builtSources';
+import { mapCast, type MapWish } from '../store/worldMap';
+import { buildsOf, buildsWorld } from '../store/worldSections';
+import { partsOfDoc } from '../reorg/partsSeam';
 import { fieldsOfKind } from '../store/cardKinds';
 import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { deskTerm, type DeskTermId } from '../store/deskLexicon';
@@ -14,6 +17,7 @@ import { readFigures } from '../store/figures';
 import { stripLine } from '../store/markRuns';
 import { exportPageFiles } from '../store/pageExport';
 import { isPictureField } from '../store/peoplePickers';
+import { isKept } from '../store/keptPerson';
 import { getJournalEntry } from '../store/persistence';
 import { styleGuideOf } from '../reorg/docSettings';
 import { readNotes, writeMarkers } from '../reorg/footnotes';
@@ -29,10 +33,29 @@ function countedBefore(before: readonly string[]): FigureCounters {
   return counters;
 }
 
-/** The Section's words as markup, every word escaped by the readers Publish uses; '' where there is nothing to read. `before`: the Sections ahead of it, in her order. */
-export function phonePage(id: string, before: readonly string[]): string {
+// A CONTENTS THAT FILLS ITSELF, on the phone: the named Sections after it, in her order, with no page numbers (the phone has no pages). A Map Section with no land puts nothing on a page, so it is not listed.
+const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function contents(e: Parameters<typeof partsOfDoc>[0], after: readonly string[]): string {
+  const levels = new Map(partsOfDoc(e).parts.map((p) => [p.id, p.level]));
+  const sections = [e.id, ...after].map((id) => {
+    const x = getJournalEntry(id), map = !!x && buildsOf(x)?.kind === 'map' && buildsWorld(x);
+    return { id, name: x?.pageSettings?.name?.trim() ?? '', level: levels.get(id) ?? 0, ...(map ? { bare: true, ...(mapCast(x!) ? { map: true } : {}) } : {}) };
+  });
+  const rows = contentsRows(e.id, sections);
+  return rows.length ? `<ol class="mc-toc">${rows.map((r) => `<li style="margin-left:${r.level * 16}px">${esc(r.name)}</li>`).join('')}</ol>` : '';
+}
+
+/** Her Map Section's picture, as her Page and her files ask for it (store/worldMap.ts); null where this isn't one, or its land is gone. */
+export function phoneMap(id: string): MapWish | null {
+  const e = getJournalEntry(id);
+  return e && buildsOf(e)?.kind === 'map' && buildsWorld(e) ? mapCast(e)?.wish ?? null : null;
+}
+
+/** The Section's words as markup, every word escaped by the readers Publish uses; '' where there is nothing to read. `before` and `after`: the Sections round it, in her order. */
+export function phonePage(id: string, before: readonly string[], after: readonly string[] = []): string {
   const hers = getJournalEntry(id);
   if (!hers) return '';
+  if (buildsContents(hers)) return contents(hers, after);
   const builds = buildsItself(hers), e = builds ? withBuilt(hers) : hers;
   if (!(e.text ?? '').trim()) return '';
   if (e.pageType === 'script') return plainToHtml(e.text ?? '');
@@ -52,13 +75,9 @@ export function phonePage(id: string, before: readonly string[]): string {
 export function pageElsewhere(id: string): DeskTermId[] {
   const e = getJournalEntry(id);
   if (!e) return [];
-  const marks = (e.pageSettings?.marks ?? []).filter((m) => !m.gone) as { note?: string }[];
-  const comments = marks.some((m) => !!m.note), highlights = marks.some((m) => !m.note);
-  const out: DeskTermId[] = [];
-  if (comments || highlights) out.push(comments && highlights ? 'mobileMarksThere' : comments ? 'mobileCommentsThere' : 'mobileHighlightsThere');
+  const out: DeskTermId[] = [];   // (her highlights and comments stand on the page: ./phoneMarks.ts)
   if (e.strokes?.length && (e.text ?? '').trim()) out.push('mobileDrawingThere');   // a drawing alone is shown; with words, the words are
-  if ((e.pageSettings as { builds?: unknown } | undefined)?.builds) out.push('mobileSectionThere');   // a Section drawn from her Cards (a Map, a Timeline)
-  return out;
+  return out;   // (a Section that builds itself is read as it builds: words, or her Map's picture)
 }
 
 /** A Board's own: her land and her drawings. */
@@ -70,7 +89,7 @@ export function boardElsewhere(boxes: readonly Box[]): DeskTermId[] {
   return out;
 }
 
-export interface PhoneField { id: string; name: string; text: string; file?: string }
+export interface PhoneField { id: string; name: string; text: string; file?: string; /** a kept person's initial */ kept?: string }
 
 /** A Card's filled boxes as words; a picture field (her Portrait) gives the picture's file. A field she removed says nothing, as on her screen. */
 export function cardFacts(boardBoxes: readonly Box[], card: Box, untitled: string): PhoneField[] {
@@ -79,6 +98,8 @@ export function cardFacts(boardBoxes: readonly Box[], card: Box, untitled: strin
     const v = card.fields?.[f.id];
     if (!v) return [];
     if (typeof v === 'string') return v.trim() ? [{ id: f.id, name: f.name, text: v.trim() }] : [];
+    // a person kept from the Silhouettes tray (store/keptPerson.ts): the drawing's code is 653 KB as it travels, over Fable's 120 KB line, so her initial stands and the phone says where she is drawn. Never a hole
+    if (isKept(v)) return [{ id: f.id, name: f.name, text: '', kept: [...firstPlainLine(card.text ?? '')][0]?.toUpperCase() ?? '' }];
     const at = getJournalEntry(v.e);
     const to = v.b ? liveBoxes([...(at?.boxes ?? [])]).find((b) => b.id === v.b) : undefined;
     if (!at || at.deletedAt || at.purgedAt || (v.b && !to)) return [];

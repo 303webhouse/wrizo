@@ -151,6 +151,12 @@
 .wz-export-sorticon{ width:var(--sz-btn-icon); height:var(--sz-btn-icon); flex:none; }
 .wz-export-world label .wz-export-sorticon{ color:var(--text-mid); }
 .wz-export-board-count{ flex:none; color:var(--text-mid); font-size:var(--sz-menu-label); white-space:nowrap; font-variant-numeric:tabular-nums; }
+/* her Map as a picture, under the list: its own press, the file's name beside it */
+.wz-export-pictures{ margin-top:14px; border-bottom:0; }
+.wz-export-pictures li{ flex-wrap:wrap; gap:12px; }
+.wz-export-pictures .wz-export-btn .wz-export-sorticon{ width:var(--sz-btn-icon); height:var(--sz-btn-icon); }
+.wz-export-pictures .wz-export-btn[aria-disabled="true"]{ opacity:var(--off-word); }
+.wz-export-failed{ flex-basis:100%; color:var(--text-mid); }
 .wz-export-secrets{ flex:none; margin:0; text-align:center; font-size:var(--sz-menu-row-words); line-height:1.4; color:var(--text-hi); }
 .wz-export-none p{ margin:0; }
 /* a Folder of Notes shows itself: the folders and their notes, on the same paper */
@@ -239,7 +245,9 @@
 :root[data-flux3][data-theme='flux'] .wz-export{ border-color:color-mix(in srgb, var(--flux-glow) 55%, var(--chrome-surface)); text-transform:uppercase; letter-spacing:.03em; }
 :root[data-flux3][data-theme='flux'] .wz-export button{ text-transform:uppercase; letter-spacing:inherit; }
 /* what she types, what the file says, and the sentences that explain stay as written */
-:root[data-flux3][data-theme='flux'] .wz-export :is(input, textarea, .wz-export-preview, .wz-export-preview *, .wz-export-note, .wz-export-about, .wz-export-about *, .wz-export-makes, .wz-export-makes *, .wz-export-said, .wz-export-code, .wz-export-file i){ text-transform:none; }
+:root[data-flux3][data-theme='flux'] .wz-export :is(input, textarea, .wz-export-preview, .wz-export-preview *, .wz-export-note, .wz-export-about, .wz-export-about *, .wz-export-makes, .wz-export-makes *, .wz-export-said, .wz-export-code, .wz-export-file i, .wz-export-sheets span){ text-transform:none; }
+/* and the file's own page is set as the file sets it: Flux's wider letters ran its lines past their column */
+:root[data-flux3][data-theme='flux'] .wz-export-preview{ letter-spacing:normal; }
 :root[data-flux3][data-theme='flux'] .wz-export-fold-note{ text-transform:uppercase; letter-spacing:.06em; }
 :root[data-flux3][data-theme='flux'] .wz-export-head{ background:#0A2A33; border-bottom-color:#1F5560; }
 :root[data-flux3][data-theme='flux'] .wz-export-title{ color:#7EB4C4; }
@@ -305,3 +313,9 @@
   :root[data-flux3][data-theme='flux'] .wz-export-quick{ top:21px; }
   .wz-export-halo{ width:72px; height:72px; margin:-9px 0 auto -8px; }
 }
+
+/* this Board's Sheets, as they will be numbered (reorg/ExportBoard.tsx) */
+.wz-export-sheets{ list-style:none; margin:0; padding:0; overflow-y:auto; min-height:0; }
+.wz-export-sheets li{ display:flex; gap:12px; align-items:baseline; min-height:var(--sz-menu-row-h, 28px); }
+.wz-export-sheets li b{ flex:none; min-width:2.2em; text-align:right; color:var(--text-mid); font-variant-numeric:tabular-nums; }
+.wz-export-sheets li span{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

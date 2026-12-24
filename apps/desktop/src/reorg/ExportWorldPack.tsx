@@ -15,6 +15,10 @@ import { DownIcon, type ProseKind } from './exportArt';
 import type { PackSort } from '../store/worldPack';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
+import { getJournalEntry } from '../store/persistence';
+import { liveBoxes } from '../store/boxTombstones';
+import { landRecord } from '../store/boardLand';
+import { useTheme } from '../store/theme';
 
 type Way = Extract<ProseKind, 'docx' | 'pdf' | 'html' | 'md'>;
 const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskTermId }[] = [
@@ -24,6 +28,9 @@ const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskT
   { id: 'md', ext: '.zip', name: 'exportNotesFolder', for: 'exportNotesFolderFor', go: 'exportGoNotes' },
 ];
 const FOLDER = <path d="M3 6h6l2 2h10v11H3z" />;
+const PICTURE = <><rect x="3" y="5" width="18" height="14" rx="1.5" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-4 3 2.5 4-4.5 4 4" /></>;
+// the land a Map Board keeps, as the Board has it now
+const landOf = (id: string) => landRecord(liveBoxes(getJournalEntry(id)?.boxes).find((x) => x.kind === 'board-meta' && x.land)?.land);
 const NOTE_PAGE = <><path d="M6 3h9l4 4v14H6z" /><path d="M15 3v4h4M9 12h7M9 16h7" /></>;
 const NOTES_SHOWN = 4;
 const SHEETFUL = 6000;
@@ -62,6 +69,21 @@ export default function ExportWorldPack({ drawerId, keysRef, winRef, scope, onCl
   const [at, setAt] = useState(0);
   const see = useRef<HTMLDivElement>(null);
   const { rest, plate, restOn, unrest } = useRestPlate(winRef, way);
+  // her Map as a picture (MAPS' Save as Picture, the same function): a row for each Map that keeps a land; nothing is written
+  const maps = useMemo(() => read.boards.filter((b) => b.sort === 'map' && landOf(b.id)?.held), [read]);
+  const theme = useTheme();
+  const [picture, setPicture] = useState<Record<string, 'now' | 'failed' | ''>>({});
+  const savePic = async (id: string, board: string) => {
+    const land = landOf(id), entry = getJournalEntry(id);
+    if (!land?.held || !entry || picture[id] === 'now') return;
+    setPicture((p) => ({ ...p, [id]: 'now' }));
+    let done = false;
+    try {
+      const { savePicture } = await import('../studio/map/looks/savePicture');   // nothing of it is loaded until she asks
+      done = await savePicture({ held: land.held, cover: land.cover, view: land.view, look: land.look, theme, name: board, boxes: liveBoxes(entry.boxes), strokes: entry.strokes ?? [] });
+    } catch { /* it could not be loaded: said below */ }
+    setPicture((p) => ({ ...p, [id]: done ? '' : 'failed' }));
+  };
 
   const chosen = useMemo(() => read.boards.filter((b) => !off.has(b.id) && (b.cards.length || b.sort === 'map')), [read, off]);
   const cards = chosen.reduce((n, b) => n + b.cards.length, 0);
@@ -70,10 +92,17 @@ export default function ExportWorldPack({ drawerId, keysRef, winRef, scope, onCl
   const count = (n: number): string => fill(t(n === 1 ? 'exportPackCard' : 'exportPackCards'), { n });
   // the Map's picture and the family chart are drawn once, the first time their Board is ticked
   const waiting = chosen.some((b) => !(b.id in drawings));
+  // drawing her Map takes a moment: the preview says so, and a press that comes meanwhile waits for this very drawing
+  const drawingMap = chosen.some((b) => b.sort === 'map' && !(b.id in drawings));
+  const making = useRef<{ of: typeof chosen; done: Promise<Drawings> } | null>(null);
+  const busy = useRef(false), shut = useRef(false);
+  useEffect(() => { shut.current = false; return () => { shut.current = true; }; }, []);
   useEffect(() => {
     if (!waiting) return undefined;
     let live = true;
-    void drawingsFor(chosen, drawerId, drawings).then((d) => { if (live) setDrawings(d); });
+    const done = drawingsFor(chosen, drawerId, drawings);
+    making.current = { of: chosen, done };
+    void done.then((d) => { if (live) setDrawings(d); });
     return () => { live = false; };
   }, [chosen, waiting]);   // eslint-disable-line react-hooks/exhaustive-deps
   const doc = useMemo(() => (waiting ? null : packDoc(read.title, chosen, drawings)), [read, chosen, drawings, waiting]);
@@ -98,20 +127,36 @@ export default function ExportWorldPack({ drawerId, keysRef, winRef, scope, onCl
   const own = fileNameBase(doc?.name ?? fill(t('exportWorldName'), { name: read.title }), '', read.title);
   const picked = WAYS.find((w) => w.id === way)!;
   const choose = (w: Way) => { unrest(); setWay(w); setSaid(null); };
-  const run = async (w: Way) => {
-    if (!doc || none) return;
+  const make = async (w: Way, d: typeof doc) => {
     const named = name.trim() ? fileNameBase(name.trim(), own, name.trim()) : own;
     if (w === 'md') {
       const r = await downloadFolder(folderInput(drawerId, ticked), named);
       setSaid(t(r === 'ok' ? 'publishDownloadConfirm' : r === 'pictures' ? 'exportNotesPicture' : 'publishDownloadFailed'));
       return;
     }
+    if (!d) return;
     let done: boolean | { missing: string[] };
-    if (w === 'docx') done = await downloadWord(doc, null, null, null, named);
-    else if (w === 'pdf') { const r = await downloadProsePdf(doc, null, null, null, named); done = typeof r === 'string' ? r === 'ok' : r; }
-    else done = await downloadPublication(doc, 'html', null, null, null, named);
+    if (w === 'docx') done = await downloadWord(d, null, null, null, named);
+    else if (w === 'pdf') { const r = await downloadProsePdf(d, null, null, null, named); done = typeof r === 'string' ? r === 'ok' : r; }
+    else done = await downloadPublication(d, 'html', null, null, null, named);
     if (typeof done === 'object') { setSaid(t('publishPdfMissing').replace('{letters}', () => (done as { missing: string[] }).missing.slice(0, 12).join(' '))); return; }
     setSaid(t(done ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
+  };
+  // one press is enough: while her Map is still being drawn, the press waits for it (a window she closed makes no file)
+  const run = async (w: Way) => {
+    if (none || busy.current) return;
+    busy.current = true;
+    try {
+      let d = doc;
+      if (!d && w !== 'md') {
+        setSaid(t('worldDrawing'));
+        const drawn = await (making.current?.of === chosen ? making.current.done : drawingsFor(chosen, drawerId, drawings));
+        if (shut.current) return;
+        d = packDoc(read.title, chosen, drawn);
+        if (!d.parts.length) { setSaid(null); return; }
+      }
+      await make(w, d);
+    } finally { busy.current = false; }
   };
   // the window's keys: 1 to 4 choose a way, Enter exports (a button under her hand keeps its own press)
   keysRef.current = (key, tag) => {
@@ -144,11 +189,26 @@ export default function ExportWorldPack({ drawerId, keysRef, winRef, scope, onCl
               </li>
             ))}
           </ul>
+          {maps.length > 0 && (
+            <ul className="wz-export-parts wz-export-pictures">
+              {maps.map((m) => (
+                <li key={m.id}>
+                  {/* aria-disabled, never disabled: the press keeps the focus, so Escape still reaches the window */}
+                  <button type="button" className="wz-export-btn" data-export-picture={m.id} aria-disabled={picture[m.id] === 'now' || undefined} onClick={() => void savePic(m.id, m.name)}>
+                    {icon(PICTURE)}<span>{t(picture[m.id] === 'now' ? 'mapSaving' : 'mapSavePicture')}</span>
+                  </button>
+                  <span className="wz-export-board-count">{m.name} · .png</span>
+                  {picture[m.id] === 'failed' && <span className="wz-export-failed" role="status">{t('mapSaveFailed')}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
         <section className="wz-export-see">
           <div className="wz-export-preview" data-export-preview="" ref={see}>
             {none ? <div className="wz-export-sheet wz-export-none" data-export-sheet="none"><p>{t('exportPackNone')}</p></div> : (
               <>
+                {drawingMap && way !== 'md' && <div className="wz-export-sheet wz-export-none" data-export-drawing=""><p>{t('worldDrawing')}</p></div>}
                 {way === 'pdf' && pages?.[at] && <PdfSheet page={pages[at]} />}
                 {(way === 'docx' || way === 'html') && doc && <div className="wz-export-sheet wz-export-word" data-export-sheet={way} style={{ fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : "'Times New Roman', Times, serif" }} dangerouslySetInnerHTML={{ __html: opens }} />}
                 {way === 'md' && (
@@ -182,7 +242,7 @@ export default function ExportWorldPack({ drawerId, keysRef, winRef, scope, onCl
               <i>{picked.ext}</i>
             </span>
           </label>
-          <button type="button" className="wz-export-go" data-export-go="" disabled={!doc || none} onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button>
+          <button type="button" className="wz-export-go" data-export-go="" disabled={none} onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button>
           <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
         </section>
       </div>

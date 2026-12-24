@@ -1,6 +1,6 @@
 import { liveBoxes } from './boxTombstones';
 import { namedCards, nameKey } from './cardNames';
-import { canTake, heldByOthers, partsOf, wordsOf } from './firstNames';
+import { canTake, heldByOthers, holdsAName, partsOf, wordsOf } from './firstNames';
 import { kindedCards, type BibleBoard } from './storyBible';
 
 // A STORY'S NAMES, THE COUNT (PRESETS-B; Fable, Dec 23, today-dec23.md). Pure. Prose doesn't label its names, so the list is her own Person and Place Cards: each is looked for in her words, and nothing else
@@ -66,7 +66,7 @@ export function nameLists(boards: readonly BibleBoard[]): { lists: { person: Map
   }
   // the words that could stand alone for a Person: looked for in the same pass, where the full names have taken theirs first
   const persons = new Set(boards.flatMap((b) => kindedCards(b).filter((c) => c.kind === 'person').map((c) => `${b.id} ${c.card.id}`)));
-  const theirs = heldByOthers(boards.flatMap((b) => namedCards([b]).filter((c) => c.card.cardKind).map((c) => ({ holder: persons.has(`${b.id} ${c.card.id}`) ? `person ${nameKey(c.name)}` : `${b.id} ${c.card.id}`, forms: [c.name, ...c.also] }))));
+  const theirs = heldByOthers(boards.flatMap((b) => namedCards([b]).filter((c) => holdsAName(c.card.cardKind)).map((c) => ({ holder: persons.has(`${b.id} ${c.card.id}`) ? `person ${nameKey(c.name)}` : `${b.id} ${c.card.id}`, forms: [c.name, ...c.also] }))));
   const parts = new Map([...lists.person].map(([key, row]) => [key, partsOf(row.name, [...row.keys], (w) => theirs(w, `person ${key}`))] as const));
   return { lists, forms, parts };
 }

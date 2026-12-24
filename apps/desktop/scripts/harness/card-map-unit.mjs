@@ -53,7 +53,9 @@ if (!m) {
   const visual = VISUAL_PRESETS.map((v) => { let n = 0; const made = visualArrival(v, Object.fromEntries(v.questions.map((q) => [q.id, q.options[0].id])), [], [], () => '', () => `u${n += 1}`); return { id: v.id, made, map: cardMap(made.boxes, made.strokes.map((s) => s.points)) }; });
   const off4 = visual.filter((v) => !(v.map.boxes.length === v.made.boxes.length && v.map.lines.length === v.made.strokes.length && v.map.boxes.every(inside) && v.map.lines.every((l) => l.length > 1 && l.every(([x, y]) => at(x) && at(y))))).map((v) => v.id);
   const lines = visual.find((v) => v.id === 'visual-map')?.map.lines.length;
-  ok('M4 the four Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 4 && off4.length === 0 && lines === 5, { off4, lines });
+  // PARKED (PRESETS-B, Dec 24: four more presets under Visual, and a coast on the Map's card; Fable, next wave two 1c and 10:01 am). The former line, verbatim:
+  //>ok('M4 the four Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 4 && off4.length === 0 && lines === 5, { off4, lines });
+  ok('M4 [successor] the eight Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 8 && off4.length === 0 && lines === 5, { off4, lines, n: visual.length });
 
   const input = dealt[0].cards;
   const was = JSON.stringify(input);
@@ -61,11 +63,16 @@ if (!m) {
   ok('M5 pure: the input as it was, the same map twice, nothing from nothing', JSON.stringify(input) === was && again && JSON.stringify(cardMap([])) === JSON.stringify({ boxes: [], threads: [], lines: [] }));
 
   const drawn = visualMap(VISUAL_PRESETS.find((v) => v.id === 'visual-map'), (k) => k);
+  // PARKED (PRESETS-B, Dec 24: four more presets under Visual, and a coast on the Map's card; Fable, next wave two 1c and 10:01 am). The former line, verbatim:
+  //>const span = (ls, i) => { const v = ls.flat().map((p) => p[i]); return [Math.min(...v), Math.max(...v)]; };
+  //>const compass = drawn.lines.slice(0, 4), bar = drawn.lines.slice(4);
+  //>const [cl, cr] = span(compass, 0), [ct, cb] = span(compass, 1), [bl, br] = span(bar, 0), [bt] = span(bar, 1);
+  //>const within = drawn.lines.flat().every(([x, y]) => x >= 0 && x <= MAP_W && y >= 0 && y <= MAP_H) && drawn.boxes.every(inside);
+  //>ok("M6 the Map's compass and scale bar read on its card, each in its own corner", drawn.lines.length === 5 && drawn.boxes.length === 1 && within && cb - ct >= 16 && br - bl >= 16 && cl > MAP_W / 2 && ct < MAP_H / 4 && br < cl && bt > MAP_H / 2, { compass: [cl, cr, ct, cb], bar: [bl, br, bt] });
   const span = (ls, i) => { const v = ls.flat().map((p) => p[i]); return [Math.min(...v), Math.max(...v)]; };
-  const compass = drawn.lines.slice(0, 4), bar = drawn.lines.slice(4);
-  const [cl, cr] = span(compass, 0), [ct, cb] = span(compass, 1), [bl, br] = span(bar, 0), [bt] = span(bar, 1);
+  const [xa, xb] = span(drawn.lines, 0), [ya, yb] = span(drawn.lines, 1);
   const within = drawn.lines.flat().every(([x, y]) => x >= 0 && x <= MAP_W && y >= 0 && y <= MAP_H) && drawn.boxes.every(inside);
-  ok("M6 the Map's compass and scale bar read on its card, each in its own corner", drawn.lines.length === 5 && drawn.boxes.length === 1 && within && cb - ct >= 16 && br - bl >= 16 && cl > MAP_W / 2 && ct < MAP_H / 4 && br < cl && bt > MAP_H / 2, { compass: [cl, cr, ct, cb], bar: [bl, br, bt] });
+  ok("M6 [successor] the Map's card shows a coast round two places, inside its box", drawn.boxes.length === 2 && drawn.lines.length === 2 && within && xb - xa >= 40 && yb - ya >= 24, { boxes: drawn.boxes.length, lines: drawn.lines.length, x: [xa, xb], y: [ya, yb] });
 
   // for the report, not a check: which Presets' maps are the very same picture
   const same = new Map();

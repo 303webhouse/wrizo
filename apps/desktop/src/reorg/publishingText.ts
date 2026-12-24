@@ -37,6 +37,8 @@ export interface PubPart {
   builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
   /** no heading is printed over it (her Map: the picture has its own title, as on her Page), so where its words are none, as in Markdown and plain text, nothing of it is written */
   bare?: boolean;
+  /** its words are a picture alone, under its name (her Family Tree): where words alone go, as in Markdown and plain text, nothing of it is written, its name either */
+  pictured?: boolean;
   /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
   contents?: boolean;
   /** those rows, once chosen: Word and the PDF set each with its page */
@@ -118,7 +120,7 @@ function withLists(picked: PubPart[]): PubPart[] {
   return made.flatMap((p, i) => {
     if (!p.contents) return [p];
     // (a Map with no land to draw puts nothing in the file, so it is not listed)
-    const toc = made.slice(i + 1).filter((x) => x.name.trim() && !(x.bare && !x.html.trim())).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...(x.bare ? { bare: true } : {}) }));
+    const toc = made.slice(i + 1).filter((x) => x.name.trim() && !(x.bare && !x.html.trim())).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...(x.bare || x.pictured ? { bare: true } : {}) }));
     return toc.length ? [{ ...p, toc, ...contentsWords(toc) }] : [];
   });
 }
@@ -163,6 +165,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   const first = new Set<string>();
   const ends: string[] = [];
   for (const p of chosen) {
+    if (p.pictured && format !== 'html') continue;
     const laid = layNotes(p, format, counters, first);
     const body = laid.body.replace(/\s+$/, '');
     ends.push(...laid.end);

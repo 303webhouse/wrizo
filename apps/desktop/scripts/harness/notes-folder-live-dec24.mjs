@@ -9,6 +9,7 @@
 //   N8  at 1366 x 768 the whole foot is on screen, in every theme
 //   N9  a folder that would not fit on this device says so before she presses, and the press is off
 //   N10 what was made is a Project in her Projects list, with each note that is a Page as a Doc of it, and it is where she is
+//   N11 the window's words are its own size: the title, the sentence and the rows large at 2560, as before at 1366
 //   N0  every page and control was reached
 // Run: node scripts/harness/notes-folder-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -20,7 +21,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N0'];
+const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  ' + c.detail.slice(0, 1200)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -84,6 +85,10 @@ await withHarness(async (app) => {
   const opened = await ev(`({ hash: location.hash, framed: !!document.querySelector('[data-import-frame]'), rail: !!document.querySelector('[data-reorg-rail]'), choose: !!document.querySelector('[data-folder-choose]') })`);
   ok('N1 the row stands beside Import a Draft and opens the window under today\'s rail', beside.d && /Import a Folder of Notes$/.test(beside.n ?? '') && beside.after && opened.hash === '#/import-notes' && opened.framed && opened.rail && opened.choose, { beside, opened });
   await frame('notes-choose-machina-2560');
+  // N11: the window's words are its own size at 2560 (Fable, Dec 24, 7:31 am)
+  const size = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); return e ? Math.round(parseFloat(getComputedStyle(e).fontSize) * 10) / 10 : 0; })()`);
+  const big = { title: await size('[data-folder-import] .wz-export-head b'), sentence: await size('[data-folder-import] .wz-folder-middle p') };
+  let small = null;
   // with no window there is nothing further to ask: every row after says so
   if (!opened.choose) { for (const name of NAMES.slice(1, -1)) ok(`${name} the window`, false, 'no window'); ok('N0 every page and control was reached', false, unreached); return report(); }
 
@@ -94,6 +99,7 @@ await withHarness(async (app) => {
   const plan = await ev(`(() => { const rows = [...document.querySelectorAll('[data-folder-makes] > li')].map((l) => [l.dataset.folderLine, l.querySelector('b').textContent]); return { tree: [...document.querySelectorAll('[data-folder-tree] li')].map((l) => l.textContent.replace(/\\s+/g, ' ').trim()), rows, lost: document.querySelector('[data-folder-lost]')?.textContent, go: document.querySelector('[data-folder-go]')?.textContent.replace(/\\s+/g, ' ').trim(), says: document.querySelector('[data-folder-says]')?.textContent }; })()`);
   const unchanged = await store();
   await frame('notes-plan-machina-2560');
+  Object.assign(big, { row: await size('[data-folder-makes] em'), sub: await size('[data-folder-makes] small') });
   ok('N2 before she presses: her folder, what it will make, and nothing written',
     shown && plan.tree[0] === 'Vellmar/5 Notes' && ['People/2', 'Places/1', 'Drafts/1'].every((w) => plan.tree.includes(w)) && plan.tree.some((w) => /^Overview\.md1,100 Words$/.test(w))
     && J(plan.rows) === J([['project', '1'], ['boards', '2'], ['cards', '3'], ['pages', '2'], ['links', '4'], ['lost', '1'], ['left', '1']]) && /\[\[Nobody\]\] ?Maren/.test(plan.lost ?? '') && /Import 5 Notes$/.test(plan.go ?? '') && plan.says === 'Undo removes everything this import made.'
@@ -180,9 +186,11 @@ await withHarness(async (app) => {
     await sleep(500);
     const fit = await ev(`(() => { const win = document.querySelector('[data-folder-import] .wz-folder'); if (!win) return { on: document.documentElement.dataset.theme, window: false, hash: location.hash }; const w = win.getBoundingClientRect(); const inside = (s) => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom <= w.bottom + 0.5 && r.right <= w.right + 0.5 && r.bottom <= innerHeight; }; return { on: document.documentElement.dataset.theme, go: inside('[data-folder-go]'), cancel: inside('[data-folder-cancel]'), says: inside('[data-folder-says]'), w: [Math.round(w.width), Math.round(w.height)] }; })()`);
     feet.push({ theme, ...fit });
+    if (theme === 'machina') small = { title: await size('[data-folder-import] .wz-export-head b'), row: await size('[data-folder-makes] em'), sub: await size('[data-folder-makes] small') };
     await frame(`notes-plan-${theme}-1366`);
   }
   ok('N8 at 1366 x 768 the whole foot is on screen, in every theme', feet.every((f) => f.on === f.theme && f.go && f.cancel && f.says), feet);
+  ok('N11 the window\'s words are its own size: large at 2560, as before at 1366', big.title >= 30 && big.sentence >= 20 && big.row >= 17 && big.sub >= 14.5 && !!small && small.title === 19 && small.row === 12 && small.sub === 11, { big, small });
   // the device all but full: 2.4 million letters of another's, at two bytes a letter, past nine tenths of 5 MB
   await boot('machina');
   await ev("localStorage.setItem('zz-filler', 'x'.repeat(2400000)); null");

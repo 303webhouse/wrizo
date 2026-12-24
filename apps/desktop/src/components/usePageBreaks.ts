@@ -18,6 +18,7 @@ import { LAID_KEPT, LetterPage, PT_PX, chainKey, cleanCaret, cleanText, docRun, 
 import { PARA_GAP_PT, WORD_FACE, WORD_MARGIN_TWIPS, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
 import { LETTER_IN_BASE } from '../store/pageScale';
 import { mapShape } from '../store/figureOut';
+import { treeShare } from '../store/worldTreeOut';
 import { sameSetup, type PageSetup } from '../store/proseDoc';
 import { ensureFaceLoaded } from '../store/fontRoster';
 import { subscribePageDress } from '../store/pageDress';
@@ -54,11 +55,16 @@ export function fillsOf(texts: readonly string[], at: number, breaks: readonly n
 }
 
 /** Whether the file takes this Section at all: words, or a name of its own, or her Map's picture. */
-export const holds = (p: DocPart, text: string): boolean => !!p.map || text.trim() !== '' || (!p.bare && p.name !== '');
+export const holds = (p: DocPart, text: string): boolean => !!p.map || !!p.tree || text.trim() !== '' || (!p.bare && p.name !== '');
 // her Map's picture as the file sets it (store/figureOut.ts, store/proseDocx.ts): across her words' width; turned, the whole page
 const pictureH = (setup: PageSetup, turned: boolean, H: number): number => {
   const wide = 8.5 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;
   return turned ? H : Math.min(H, wide * mapShape(wide) * LETTER_IN_BASE);
+};
+// her Family Tree as the file sets it (store/worldTreeOut.ts): its own size, never wider than her words
+const treeH = (setup: PageSetup, tree: { w: number; h: number }, H: number): number => {
+  const wide = 8.5 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;
+  return Math.min(H, wide * treeShare(tree, setup.margins) * (tree.h / tree.w) * LETTER_IN_BASE);
 };
 export function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {
   let any = { head: false, foot: false };
@@ -73,7 +79,7 @@ export function framesOf(title: string | null, parts: readonly DocPart[], texts:
     if (p.name && !p.bare) lead += headingPitch((title !== null ? 2 : 1) + p.level, p.face, p.setup);
     if (holds(p, texts[i]!)) { prev = p.setup; alone = turned; }
     const H = pageBody(p.setup, any).body * PT_PX;
-    return { H, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : {}) };
+    return { H, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing), ...(p.map ? { picture: pictureH(p.setup, turned, H) } : p.tree ? { picture: treeH(p.setup, p.tree, H) } : {}) };
   });
 }
 export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame, figs: readonly FigBlock[] = [], notes: SectionNotes | null = null): LineUnit[] {

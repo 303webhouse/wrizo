@@ -94,7 +94,7 @@ function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, 
     if (cy > tallest) { cx = Math.round((cx * tallest) / cy); cy = tallest; }
     images.push(f.art.jpeg);
     const drawing = drawingOf(images.length, cx, cy, f.art.alt);
-    return `${above}<w:p><w:pPr>${f.below.length ? '<w:keepNext/>' : ''}<w:spacing${f.below.length ? ' w:after="0"' : ''} w:line="240" w:lineRule="auto"/></w:pPr><w:r>${drawing}</w:r></w:p>${below}`;
+    return `${above}<w:p><w:pPr>${f.below.length ? '<w:keepNext/>' : ''}<w:spacing${f.below.length ? ' w:after="0"' : ''} w:line="240" w:lineRule="auto"/>${f.art.center ? '<w:jc w:val="center"/>' : ''}</w:pPr><w:r>${drawing}</w:r></w:p>${below}`;
   }
   if (!n) return above + below;
   const long = (segs?: Seg[]) => (segs ?? []).reduce((a, s) => a + [...s.text].length, 0);

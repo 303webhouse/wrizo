@@ -30,10 +30,13 @@ export interface SceneListProps {
   /** a screenplay's Scenes tab: the scene's number through the whole script, and the one her caret is in */
   numberOf?: (sceneId: string) => number;
   here?: string | null;
+  /** Board This Scene (reorg/BoardScene.tsx), where it is offered: the Scenes tab of a script, with Plans on */
+  onBoard?: (sectionId: string, sceneId: string) => void;
+  boardWord?: string;
   onMove: (from: string, scene: string, to: string, before: string | null, title: string) => void;
 }
 
-export function SceneList({ sectionId, rows, label, untitled, grip, canMove, prev, next, onGo, pageOf, numberOf, here = null, onMove }: SceneListProps) {
+export function SceneList({ sectionId, rows, label, untitled, grip, canMove, prev, next, onGo, pageOf, numberOf, here = null, onBoard, boardWord, onMove }: SceneListProps) {
   const [drop, setDrop] = useState<{ id: string; after: boolean } | null>(null);
   const title = (r: SceneRow) => r.title || untitled;
 
@@ -90,6 +93,11 @@ export function SceneList({ sectionId, rows, label, untitled, grip, canMove, pre
             onClick={() => onGo(sectionId, r.id)} onKeyDown={key(r, i)}>{title(r)}</button>
           {/* beside the name, not in it: the name stays the button's words */}
           {pageOf(r.id) && <span className="reorg-scene-page" data-scene-page="" onClick={() => onGo(sectionId, r.id)}>{pageOf(r.id)}</span>}
+          {onBoard && (
+            <button type="button" className="reorg-scene-board" data-scene-board={r.id} aria-label={`${boardWord}: ${title(r)}`} title={boardWord} onClick={() => onBoard(sectionId, r.id)}>
+              <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.2"><path d="M1.5 3h11v8h-11zM1.5 5.5h11" /></svg>
+            </button>
+          )}
         </li>
       ))}
     </ol>

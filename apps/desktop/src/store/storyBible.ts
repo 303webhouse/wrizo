@@ -6,7 +6,7 @@ import { namedCards, nameKey, type NamedCard } from './cardNames';
 import { plainLines } from './entryText';
 import type { DeskTermId } from './lexicon/terms';
 import { withPeopleKinds, withPlaces } from './peopleKinds';
-import { canTake, heldByOthers, partsOf } from './firstNames';
+import { canTake, heldByOthers, holdsAName, partsOf } from './firstNames';
 import { isPictureField } from './peoplePickers';
 import { cardHeight, CARD_GAP, CARD_W, placeKindId, STUDIO_KIND_ID, STUDIO_WAITING, STUDIO_WHERE_ID, withPlaceKind } from './studioFind';
 
@@ -79,7 +79,7 @@ export function storyBible(boards: readonly BibleBoard[], script: { characters: 
   const [characters, otherCharacters] = split(rows.person, said);
   // A CUE THAT IS ONE WORD OF HER NAME (Fable, Dec 23, 8:24 am: JORY, and a Card called Jory Oake) is offered, never counted by itself (store/firstNames.ts): the lists stand as they were, and the row says so.
   const persons = new Set(rows.person.map(({ row }) => `${row.board} ${row.card}`));
-  const theirs = heldByOthers(boards.flatMap((b) => namedCards([b]).filter((c) => c.card.cardKind).map((c) => ({ holder: persons.has(`${b.id} ${c.card.id}`) ? `person ${nameKey(c.name)}` : `${b.id} ${c.card.id}`, forms: [c.name, ...c.also] }))));
+  const theirs = heldByOthers(boards.flatMap((b) => namedCards([b]).filter((c) => holdsAName(c.card.cardKind)).map((c) => ({ holder: persons.has(`${b.id} ${c.card.id}`) ? `person ${nameKey(c.name)}` : `${b.id} ${c.card.id}`, forms: [c.name, ...c.also] }))));
   const boxesOf = new Map(boards.map((b) => [b.id, liveBoxes(b.boxes)]));
   for (const { row, keys } of rows.person) {
     const best = partsOf(row.name, keys, (w) => theirs(w, `person ${nameKey(row.name)}`)).map((word) => ({ word, hit: said.get(nameKey(word)) })).filter((p) => p.hit)

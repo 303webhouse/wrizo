@@ -61,6 +61,7 @@ const CENSUS = {
   'reorg/TimelineShows.tsx': [1, 'spreads the Section\'s settings, sets builds (what she let in to her Timeline)'],
   'reorg/WhatShows.tsx': [1, 'spreads the Section\'s settings, sets builds (what she let in to her Characters)'],
   'reorg/MapShows.tsx': [1, 'spreads the Section\'s settings, sets builds (what she let in to her Map; L115)'],
+  'reorg/TreeShows.tsx': [1, 'spreads the Section\'s settings, sets builds (what she let in to her Family Tree; L116)'],
   'store/notesImport.ts': [1, 'a NEW Page made from a note: spreads its own settings, sets its name'],
   'reorg/backMenu/myPresetMake.ts': [1, 'spreads the Page\'s settings, then the preset\'s own fields'],
   'reorg/docKindActs.ts': [2, 'base is the Page\'s settings spread over the floor; and a NEW World Section, its settings spread, builds set'],

@@ -220,7 +220,15 @@ const ruled = (lines) => {
   const takes = (f, from) => [...lf(fs.readFileSync(new URL(f, root), 'utf8')).matchAll(/^\s*(?:import|export)(?!\s+type\b)\s[^;]*?from\s+['"]([^'"]+)['"]/gm)].map((m) => m[1]).filter(from);
   const heavy = SMALL.filter((f) => takes('studio/map/' + f, (m) => m !== 'react').length);
   const loud = early.filter((f) => takes(f, (m) => /(studio|\.)\/map\//.test(m)).some((m) => !SMALL.some((small) => m.endsWith('/map/' + small.replace(/\.tsx?$/, '')))));
-  ok(eager.length === 0 && loud.length === 0 && heavy.length === 0, 'N0c [successor 2] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for five small files that load nothing themselves', [...eager, ...loud, ...heavy].join(', '));
+  // SUPERSEDED (Fable, Dec 24, the L116 join: the way out past a Board draws her maps small, and is itself loaded only when she zooms out). The former line, verbatim:
+  //> ok(eager.length === 0 && loud.length === 0 && heavy.length === 0, 'N0c [successor 2] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for five small files that load nothing themselves', [...eager, ...loud, ...heavy].join(', '));
+  // a folder that is itself asked for may load them plainly: nothing outside studio/zoomOut takes it by a plain import
+  const outside = all.filter((u) => !u.href.includes('/studio/zoomOut/') && plainly('zoomOut').test(lf(fs.readFileSync(u, 'utf8')))).map(where);
+  const still = [...eager, ...loud].filter((f) => !f.startsWith('studio/zoomOut/'));
+  // SUPERSEDED (Fable, Dec 24, L116: the phone draws a Map Board's land with mobile/landPicture.ts, which mobile/PhoneLand.tsx fetches only when a land is on the phone's screen). The former line, verbatim:
+  //> ok(still.length === 0 && heavy.length === 0 && outside.length === 0, 'N0c [successor 3] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for five small files that load nothing themselves and the zoom-out, which is itself asked for', [...still, ...heavy, ...outside].join(', '));
+  const loudLand = all.filter((u) => /^\s*(?:import|export)(?!\s+type\b)\s[^;]*from\s+['"][^'"]*\/landPicture['"]/m.test(lf(fs.readFileSync(u, 'utf8')))).map(where), rest = still.filter((f) => f !== 'mobile/landPicture.ts');
+  ok(rest.length === 0 && heavy.length === 0 && outside.length === 0 && loudLand.length === 0, 'N0c [successor 4] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for five small files that load nothing themselves, the zoom-out and the phone\'s land, which are themselves asked for', [...rest, ...heavy, ...outside, ...loudLand].join(', '));
 }
 
 // ---- N1 ----

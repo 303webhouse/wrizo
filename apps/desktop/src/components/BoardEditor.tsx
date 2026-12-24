@@ -30,7 +30,9 @@ import { StoryboardProjection, OutlineProjection } from './BoardProjection';
 import { withLanes } from '../store/boardStructure';
 import { BeginningsRow, type BeginningDoor } from './BeginningsRow';
 import { useUnborn } from './UnbornSurface';
-import { unbornHref, decodeDeckAnswers } from '../store/unbornPage';
+import { unbornHref, decodeDeckAnswers, birth, mintUnbornId, readDescriptor } from '../store/unbornPage';
+import { sceneOfCard } from '../store/sceneBoard';
+import { wantJump } from '../reorg/search/openScript';
 import type { HelpLanding } from '../decks/helpMeChoose';
 import { darkSheetInk, renderStroke } from '../store/ink';
 import { notePasteBlocked, shadowAllows, extractIncomingText } from '../store/voiceWall';
@@ -105,7 +107,8 @@ import { usePlace } from '../store/usePlace';
 import { sectionsOf } from '../store/place';
 import { materializeDeck } from '../decks/engine';
 import type { DeckDefinition, DeckAnswers } from '../decks/types';
-import { VISUAL_PRESETS, visualArrival, visualRowOf, type VisualRow } from '../decks/visual';
+import { VISUAL_PRESETS, visualArrival, visualRowOf, visualRowsFor, type VisualRow } from '../decks/visual';
+import { dealParts, herPlans, herScenes, herSections, missingParts, PART_SHEETS } from '../store/dealPages';
 import { PEOPLE_PRESET, PLACES_PRESET } from '../decks/people';
 import { WORLD_PRESETS } from '../decks/worldKinds';
 import { withWorldKind } from '../store/worldKinds';
@@ -128,7 +131,7 @@ import { CardLines, cardLook, ShapeStrip } from '../nomad/cardShapes';
 import { TurnHandle } from './board/CardTurnHandle';
 import { canShape, canTurn, cardTurnOf, drawnShape, drawnTurn, handlePoint, keptOnBoard, SHAPE_ASPECT, turnedCorners, withCardShape, withCardTurn, type CardShape } from '../store/cardShape';
 import { shapeWidthPx, shapeLeastPx } from './board/shapeFit';
-import { boardInkWanted, clearBoardInk } from './ink/boardInkIntent';
+import { boardInkWanted, clearBoardInk, requestBoardInk } from './ink/boardInkIntent';
 import { INK_DEFAULT_PEN } from '../store/ink';
 import { TypeControl } from './TypeControl';
 import { cardTypeStyle, ensureFaceLoaded } from '../store/fontRoster';
@@ -164,9 +167,11 @@ import { reorgFor, themeHas } from '../reorg/themeGate';
 import { presetBoxes } from '../reorg/backMenu/planPresetOps';
 import { docOfPage, partOfRow } from '../reorg/backMenu/planPart';
 import { getBoardScale, useBoardScale } from '../flux3/boardZoom';
-import { planPlaces, signBox } from '../store/placeSigns';
+import { heldLand, planPlaces, signBox } from '../store/placeSigns';
+import { placesOn } from '../store/peoplePickers';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
+import { BoardZoomOut } from './BoardZoomOut';
 import { useMapLand } from '../store/useMapLand';
 import type { Trying } from '../studio/map/DrawTray';
 import { DiceDoor } from '../studio/dice/DiceDoor';
@@ -340,6 +345,8 @@ export function BoardEditor({ id }: { id: string }) {
   // VISUAL 1a.3 - DRAWING ON A BOARD. The ink is the Board row's own `strokes` (the field a page's ink already uses: no new field, no migration), normalised by the Board's width as its cards are.
   // The pen is in hand only on the canvas view of an ordinary, framed Board; any other view puts it down. Session only, like a page's.
   const [startedInInk] = useState(() => openedAsMap || boardInkWanted(id));
+  // A MAP THAT HOLDS HER WORK opens with that menu shut where the screen is under 1600 wide, for it lay over a third of the map and over her names; its handle shows her pen (Fable, Dec 24). Read as she comes in.
+  const [menuShut] = useState(() => openedAsMap && !boardInkWanted(id) && window.innerWidth < 1600 && (heldLand(boxes) !== '' || placesOn(boxes, '').length > 0));
   useEffect(() => { clearBoardInk(id); }, [id]);
   const [boardInstrument, setBoardInstrument] = useState<'text' | 'ink'>(startedInInk ? 'ink' : 'text');
   const reorgFrontOn = useReorgPiece('front');   // the switch off (tests only), a Board's drawer stays exactly as it was
@@ -962,8 +969,50 @@ export function BoardEditor({ id }: { id: string }) {
   // it (door 2's whole point: dealing onto THIS board, alongside whatever
   // already lives there).
   // PRESETS-B - A VISUAL PRESET lands the same way: only the NEW pieces, appended, so hers are untouched. The Board is shown as its canvas (never the Walk a deck is born into); no home view, hint or landing.
+  // ONE MAP (Fable, Dec 24, next wave two 1a): Visual's Map is New Board's Map Board, its two buttons waiting. A Board with nothing on it becomes that Map; one that holds anything is left as it is and a
+  // Map Board is made where this one lives, with one tap back.
+  const arriveMap = () => {
+    landingRef.current = null;
+    const bare = !boxesRef.current.some((b) => b.kind !== 'board-meta' && !b.deletedAt && !b.purgedAt) && !boardStrokes.some((s) => !s.eraser);
+    if (bare) {
+      const next = withNamedKind(boxesRef.current, 'map', generateId);
+      boxesRef.current = next;
+      setBoxes(next);
+      if (unbornRef.current) unbornRef.current.birthWith({ boxes: next });
+      setBoardMode('open');
+      setBoardInstrument('ink');
+      return;
+    }
+    const where = project ? { binderId: project.id } : { origin: initialEntry?.origin === 'journal' ? 'journal' as const : 'loose' as const };
+    flushNow();
+    const born = birth(mintUnbornId(), readDescriptor(unbornHref({ ...where, kind: 'board' }).split('?')[1] ?? ''), { boxes: withNamedKind([], 'map', generateId) });
+    flushNow();
+    requestBoardInk(born.id);
+    navigate(routeForEntry(born), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
+  };
+  // DEAL FROM HER PAGES (store/dealPages.ts): her Project's Sections, or her screenplay's scenes, and those of them with no Sheet on this Board yet
+  const herPages = (scenes: boolean) => {
+    const drawer = project?.drawerId;
+    const parts = drawer ? (scenes ? herScenes : herSections)(drawer, t('reorgUntitled')) : [];
+    return { parts, missing: missingParts(parts, boxesRef.current, scenes) };
+  };
+  const plansHere = () => (project?.drawerId ? herPlans(project.drawerId, t('reorgUntitled')) : []);
   const arriveVisual = (row: VisualRow, answers: DeckAnswers) => {
-    const { boxes: newBoxes, strokes: newStrokes } = visualArrival(row, answers, boxesRef.current, boardStrokes, deskTerm, generateId);
+    if (row.preset === 'map') { arriveMap(); return; }
+    if (answers.sure === 'no') return;
+    if (answers.pages === 'hers' || answers.frames === 'hers') {
+      const made = dealParts(herPages(row.preset === 'storyboard').missing, PART_SHEETS[row.preset], boxesRef.current, boardStrokes, new Date().toISOString(), generateId);
+      if (!made.length) return;
+      const next = [...boxesRef.current, ...made];
+      boxesRef.current = next;
+      setBoxes(next);
+      landingRef.current = null;
+      setBoardMode('open');
+      return;
+    }
+    const plans = row.preset === 'beats' ? plansHere() : [];
+    const rows = (plans.find((p) => p.id === answers.plan) ?? plans[0])?.rows;
+    const { boxes: newBoxes, strokes: newStrokes } = visualArrival(row, answers, boxesRef.current, boardStrokes, deskTerm, generateId, rows);
     const next = [...boxesRef.current, ...newBoxes];
     boxesRef.current = next;
     if (newStrokes.length) persistBoardStrokes([...boardStrokes, ...newStrokes]);   // an unborn Board is born with the cards and the lines together
@@ -1068,8 +1117,12 @@ export function BoardEditor({ id }: { id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const openCard = (box: Box) => {
-    if (box.kind === 'text' && box.sourceEntryId) travelToEntry(box.sourceEntryId);
-    else if (box.kind === 'text' || sheetOf(box)) { setSelectedId(box.id); setPopupBoxId(box.id); }
+    if (box.kind === 'text' && box.sourceEntryId) {
+      // a scene's heading Card lands on the scene, not only on the script (Fable, Dec 24, next wave two 1d)
+      const scene = sceneOfCard(box, boxesRef.current);
+      if (scene) wantJump(scene.sectionId, scene.sceneId);
+      travelToEntry(box.sourceEntryId);
+    } else if (box.kind === 'text' || sheetOf(box)) { setSelectedId(box.id); setPopupBoxId(box.id); }
     else if (box.kind === 'page-pin') travelToPin(box);
   };
 
@@ -1784,6 +1837,8 @@ export function BoardEditor({ id }: { id: string }) {
       {FLUX3 && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
       <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
+      {/* past the Board's own outer limit: her Project, then every Project (MOBILE-B; fetched at the first step) */}
+      <BoardZoomOut key={`past-${id}`} boardId={id} wrapRef={wrapRef} enabled={!isSystemBoard && theme !== 'nomad'} />
       {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} view={mapLand.view} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
         words={{ door: t('terrainDoor'), more: t('terrainMore'), keep: t('terrainKeep'), back: t('terrainBack'), tag: t('terrainTag'), close: t('terrainClose'), shapes: { coast: t('terrainCoast'), island: t('terrainIsland'), islands: t('terrainIslands'), inlandSea: t('terrainInlandSea'), headland: t('terrainHeadland') } }}
         onTry={setTryLand} onKeep={(held) => {   // and the eleven stand where the five stood (the brief, part D)
@@ -1839,7 +1894,7 @@ export function BoardEditor({ id }: { id: string }) {
         mapOf={() => wrapRef.current?.parentElement ?? null} onSee={(choice) => { void mapLand.see(choice); }} onTry={mapLand.tryLook}
         made={() => ({ name: boardName(getJournalEntry(id)?.text ?? '', ''), boxes, strokes: boardStrokes })} /></Suspense>}
       {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
-      {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
+      {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} cardOpen={popupBoxId} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>
   );
 
@@ -1961,7 +2016,7 @@ export function BoardEditor({ id }: { id: string }) {
         navigate(routeForEntry(made), { state: { fromBoardId: id, fromBoardTitle: title, backHere: true } });
       }} />}
       {deckWizardOpen && (
-        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? VISUAL_PRESETS : undefined} people={people} places={places} {...(people ? { world: WORLD_PRESETS } : {})} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
+        <DeckWizard {...(plansOn(theme) && !isSystemBoard ? { onMine: () => { setDeckWizardOpen(false); setStartDeckId(null); setMyBoardsOpen(true); } } : {})} {...(plansOn(theme) && !isSystemBoard && !unborn ? { onSaveAs: () => { setDeckWizardOpen(false); setStartDeckId(null); setSelectedId(null); setSavePresetOpen(true); } } : {})} {...(kinds ? KIND_PRESETS[namedKind] : {})} decks={DECKS} visual={reorgFrontOn ? visualRowsFor(VISUAL_PRESETS, deckWizardOpen ? { sections: herPages(false).parts.length, missingSections: herPages(false).missing.length, scenes: herPages(true).parts.length, missingScenes: herPages(true).missing.length, plans: plansHere() } : { sections: 0, missingSections: 0, scenes: 0, missingScenes: 0 }, t) : undefined} people={people} places={places} {...(people ? { world: WORLD_PRESETS } : {})} startDeckId={startDeckId ?? undefined} startAnswers={startAnswers} pagesFor={() => pagesOfPlace(place)} onDeal={onDeckDealt} onLanding={(l) => { landingRef.current = l; }} onClose={() => { landingRef.current = null; setDeckWizardOpen(false); setStartDeckId(null); }} />
       )}
     </>
   );
@@ -2281,7 +2336,7 @@ export function BoardEditor({ id }: { id: string }) {
           pageKind="board"
           strip={cascade.strip}
           cascadeLayers={cascade.layers}
-          sliver={<Sliver content={sliverContent} goalText="" startOpen={startedInInk} sheetHeight={boardSheetH || undefined} />}
+          sliver={<Sliver content={sliverContent} goalText="" startOpen={startedInInk && !menuShut} sheetHeight={boardSheetH || undefined} />}
           // TU2 S4 — "Presence on Boards": the same room, following the same
           // prop pattern every other framed host already uses (entry/
           // project/pageText/pageKind — see PageEditor.tsx/JournalEntry.tsx/
