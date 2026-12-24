@@ -10,3 +10,5 @@
 .wz-place-words{ left:50%; top:100%; transform:translateX(-50%); }
 /* ARBOR'S PLACE NAMES (VISUAL-B), in her map's own letters (the recipe: EB Garamond 600); the colour and the halo of the land are the look's (map-looks.css) */
 .board-canvas:has(> canvas[data-map-look='arbor']) :is(.wz-place-name, .wz-place-words){ font-family:var(--font-prose); font-weight:600; }
+/* FLUX'S PLACE NAMES (VISUAL-B): its head letters, in capitals */
+.board-canvas:has(> canvas[data-map-look='flux']) :is(.wz-place-name, .wz-place-words){ font-family:'Rajdhani', var(--font-chromeLabel); font-weight:600; text-transform:uppercase; letter-spacing:.06em; }
