@@ -6,6 +6,7 @@
 //   T5  Before You Export counts its people with the people, and a Places Section's places with the Map's, each once
 //   T6  in Word it stands in the middle, with a paragraph's space under it
 //   T7  Before You Export never calls a tree with somebody in it a Section with no words; one with nobody in it is one
+//   T8  TRUST's mends go out too: a long name on two lines, a wide family Turned (on the page and in the page count), and a row of seven still prints its names at 8 pt or more
 // Run: node scripts/harness/export-win-tree-unit-dec24.mjs (from apps/desktop)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), DESKTOP = path.resolve(here, '..', '..'), require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
-const NAMES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+const NAMES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8'];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: JSON.stringify(detail) });
 
 const link = (b) => ({ e: 'ppl', b });
@@ -60,13 +61,16 @@ try {
 
   const cast = M.treeCast(globalThis.__rows.fam);
   // T1 - TreeBody's markup and the files' drawing, element by element
-  const elements = (markup) => Array.from(markup.matchAll(/<(path|rect|text)\b([^>]*?)(?:\/>|>([^<]*)<\/text>|><\/(?:path|rect)>)/g), ([, tag, attrs, words]) => {
-    const a = Object.fromEntries(Array.from(attrs.matchAll(/([\w-]+)="([^"]*)"/g), (x) => [x[1], x[2]]));
-    return tag === 'path' ? `path ${a.d}` : tag === 'rect' ? `rect ${a.x} ${a.y} ${a.width} ${a.height} ${a.rx}` : `text ${a.x} ${a.y} ${a['font-size']} ${a.textLength ?? ''} ${words}`;
-  }).sort();
+  const attrsOf = (attrs) => Object.fromEntries(Array.from(attrs.matchAll(/([\w-]+)="([^"]*)"/g), (x) => [x[1], x[2]]));
+  const elements = (markup) => [
+    ...Array.from(markup.matchAll(/<(path|rect)\b([^>]*)/g), ([, tag, attrs]) => { const a = attrsOf(attrs); return tag === 'path' ? `path ${a.d}` : `rect ${a.x} ${a.y} ${a.width} ${a.height} ${a.rx}`; }),
+    ...Array.from(markup.matchAll(/<tspan\b([^>]*)>([^<]*)<\/tspan>/g), ([, attrs, words]) => { const a = attrsOf(attrs); return `tspan ${a.x} ${a.y} ${words}`; }),
+    ...Array.from(markup.matchAll(/<text\b([^>]*)>/g), ([, attrs]) => { const a = attrsOf(attrs); return `text ${a['font-size']} ${a['text-anchor']} ${a['dominant-baseline']}`; }),
+    ...Array.from(markup.matchAll(/\b(viewBox|transform)="([^"]*)"/g), ([, name, value]) => `${name} ${value}`),
+  ].sort();
   const page = elements(M.renderToStaticMarkup(M.createElement(M.TreeBody, { tree: cast })));
   const file = elements(M.treeSvg(cast, 500, '#222'));
-  ok('T1', page.length >= 6 && JSON.stringify(page) === JSON.stringify(file) && page.some((e) => e.startsWith('path ')) && page.some((e) => e.includes(' 168 ') && e.includes('Longname')), { page, file });
+  ok('T1', page.length >= 6 && JSON.stringify(page) === JSON.stringify(file) && page.some((e) => e.startsWith('path ')) && page.some((e) => e.startsWith('tspan ') && e.includes('Longname')) && page.some((e) => e.startsWith('viewBox ')), { page, file });
 
   const fig = M.treeFigure(globalThis.__rows.fam, { picture: 'Picture', missing: 'Missing' });
   // T2 - the words-only files, and the web page
@@ -81,8 +85,8 @@ try {
 
   // T3
   const size = M.treeSize(cast), words = 6.5;
-  const small = M.treeShare({ w: 300, h: 200 }, words), wide = M.treeShare({ w: 2000, h: 200 }, words), tall = M.treeShare({ w: 600, h: 1600 }, words);
-  ok('T3', Math.abs(small - 300 / 624) < 1e-9 && wide === 1 && Math.abs(tall * words * 96 * (1600 / 600) - 7.5 * 96) < 1e-6 && size.w === cast.width + 4 && size.h === cast.height + 4, { small, wide, tall, size });
+  const small = M.treeShare({ w: 300, h: 200 }, 'normal'), wide = M.treeShare({ w: 2000, h: 200 }, 'normal'), tall = M.treeShare({ w: 600, h: 1600 }, 'normal');
+  ok('T3', Math.abs(small - 300 / 624) < 1e-9 && wide === 1 && Math.abs(tall * words * 96 * (1600 / 600) - (11 - 2 - 0.9) * 96) < 1e-6 && !cast.turned && size.w === cast.width + 4 && size.h === cast.height + 4, { small, wide, tall, size });
 
   // T4
   const none = M.treeFigure(globalThis.__rows.bare, { picture: '', missing: '' }), stands = M.treeStands(globalThis.__rows.bare);
@@ -108,6 +112,17 @@ try {
   globalThis.__rows = { ppl: globalThis.__rows.ppl, ch: globalThis.__rows.ch, fam: { ...row('fam', 'Family Tree', { builds: TREE }), projectId: 'doc', orderIndex: 2 }, bare: { ...row('bare', 'Nobody Yet', { builds: { ...TREE, cards: {} } }), projectId: 'doc', orderIndex: 3 } };
   const empty = Object.fromEntries(M.publicationFacts('ch').map((f) => [f.id, f.empty]));
   ok('T7', empty.fam === false && empty.bare === true && empty.ch === false, empty);
+
+  // T8 - one parent and seven children side by side: wider than her words can print upright at 8 pt
+  const kids = Array.from({ length: 7 }, (_, i) => card(`k${i}`, i + 1, 'person', i ? `Child ${i + 1}` : 'Ivo Longname-Ashworth of the Far Shore', { parent: link('root') }));
+  const many = { id: 'ppl', pageType: 'board', text: 'People', boxes: [card('root', 0, 'person', 'Old Hesper'), ...kids] };
+  globalThis.__rows = { ppl: many, fam: row('fam', 'Family Tree', { builds: { ...TREE, cards: inside(['root', ...kids.map((k) => k.id)]) } }) };
+  const big = M.treeCast(globalThis.__rows.fam), bsize = M.treeSize(big), bfig = M.treeFigure(globalThis.__rows.fam, { picture: '', missing: '' });
+  const bpage = elements(M.renderToStaticMarkup(M.createElement(M.TreeBody, { tree: big }))), bfile = elements(M.treeSvg(big, 500, '#222'));
+  const inches = M.treeShare(bsize, 'normal') * 6.5 / bsize.w, pt = 15 * inches * 72;   // one unit of the drawing on paper, and the names' size there
+  ok('T8', big.turned && JSON.stringify(bpage) === JSON.stringify(bfile) && bpage.some((e) => e.startsWith('transform ') && e.includes('rotate(-90)')) && bsize.w === big.height + 4 && bsize.h === big.width + 4
+    && bpage.filter((e) => e.startsWith('tspan ')).length === 9 && M.treeStands(globalThis.__rows.fam).h === bsize.h && pt >= 8 && bfig.svg.includes('rotate(-90)') && bfig.screen.svg.includes('rotate(-90)'),
+    { turned: big.turned, size: bsize, pt, tspans: bpage.filter((e) => e.startsWith('tspan ')) });
 } catch (e) { for (const n of NAMES) if (!checks.some((c) => c.name === n)) ok(n, false, String((e && e.stack) || e).slice(0, 700)); }
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  ${c.detail.slice(0, 900)}`}`);
 const failed = checks.filter((c) => !c.pass).length + NAMES.filter((n) => !checks.some((c) => c.name === n)).length;

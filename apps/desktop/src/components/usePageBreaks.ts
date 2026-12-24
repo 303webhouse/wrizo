@@ -46,7 +46,7 @@ const pictureH = (setup: PageSetup, turned: boolean, H: number): number => {
 // her Family Tree as the file sets it (store/worldTreeOut.ts): its own size, never wider than her words
 const treeH = (setup: PageSetup, tree: { w: number; h: number }, H: number): number => {
   const wide = 8.5 - 2 * WORD_MARGIN_TWIPS[setup.margins] / 1440;
-  return Math.min(H, wide * treeShare(tree, wide) * (tree.h / tree.w) * LETTER_IN_BASE);
+  return Math.min(H, wide * treeShare(tree, setup.margins) * (tree.h / tree.w) * LETTER_IN_BASE);
 };
 export function framesOf(title: string | null, parts: readonly DocPart[], texts: readonly string[]): Frame[] {
   let any = { head: false, foot: false };
