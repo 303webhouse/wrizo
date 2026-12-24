@@ -101,6 +101,12 @@
 .wz-folder-what > small{ font-size:var(--sz-menu-label); color:var(--text-mid); }
 .wz-folder-foot{ display:flex; align-items:center; flex-wrap:wrap; gap:14px; padding:14px 40px; border-top:1px solid var(--ink-border); flex:none; }
 .wz-folder-foot > .wz-folder-quiet{ flex:1 1 0; min-width:14em; margin:0; }   /* the words wrap, the buttons keep their row */
+/* AT 2560 THE FOLDER WINDOW'S WORDS ARE ITS OWN SIZE (Fable, Dec 24, 7:31 am): a window this large is not a menu. At 1366 the menus' own numbers as before; the straight line to 2560 (--wz-t). */
+.wz-export.wz-folder{ --sz-menu-row-words:round(nearest, calc(12px + 6px * var(--wz-t, 0)), .5px); --sz-menu-label:round(nearest, calc(11px + 4px * var(--wz-t, 0)), .5px); --sz-btn-words:round(nearest, calc(12px + 5px * var(--wz-t, 0)), .5px);
+  --sz-menu-row-h:round(nearest, calc(28px + 16px * var(--wz-t, 0)), 1px); --sz-btn-h:round(nearest, calc(28px + 16px * var(--wz-t, 0)), 1px); --sz-btn-icon:round(nearest, calc(14px + 8px * var(--wz-t, 0)), 1px); }
+:root[data-theme='plateau'] .wz-export.wz-folder{ --sz-menu-row-words:round(nearest, calc(12px + 7px * var(--wz-t, 0)), .5px); --sz-menu-label:round(nearest, calc(13px + 4px * var(--wz-t, 0)), .5px); --sz-btn-words:round(nearest, calc(12px + 6px * var(--wz-t, 0)), .5px); }
+.wz-folder .wz-export-head b{ font-size:round(nearest, calc(19px + 13px * var(--wz-t, 0)), .5px); }
+.wz-folder-middle p:first-child{ font-size:round(nearest, calc(12px + 10px * var(--wz-t, 0)), .5px); }
 .wz-folder .wz-export-go{ width:auto; min-width:220px; min-height:calc(var(--sz-btn-h) + 8px); padding:0 22px; }
 .wz-folder .wz-export-go:disabled{ opacity:.45; cursor:default; }
 .wz-folder-middle{ display:flex; flex-direction:column; align-items:center; gap:18px; padding:36px 0; text-align:center; }
