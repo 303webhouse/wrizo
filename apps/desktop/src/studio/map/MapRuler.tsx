@@ -35,8 +35,25 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
   const onLight = !darkSheetInk(canvas), green = onLight ? '#256238' : '#7FB069', brass = onLight ? '#8A5300' : '#FFB347';
   const button = useRef<HTMLButtonElement>(null);
   const [lightButton, setLightButton] = useState(false);
-  useEffect(() => { if (!button.current) return; const [r = 0, g = 0, b = 0] = (getComputedStyle(button.current).backgroundColor.match(/[\d.]+/g) ?? []).map(Number); const top = Math.max(r, g, b) <= 1 ? 1 : 255; setLightButton((0.2126 * r + 0.7152 * g + 0.0722 * b) / top > 0.45); });
+  // read when the ruler is first drawn and when the theme or the room changes (Fable, Dec 23, 9:32 pm), not at every drawing
+  const [turned, setTurned] = useState(0);
+  useEffect(() => {
+    const watch = new MutationObserver(() => setTurned((n) => n + 1));
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-page', 'data-room', 'data-nomad-room'] });
+    return () => watch.disconnect();
+  }, []);
+  useEffect(() => { if (!button.current) return; const [r = 0, g = 0, b = 0] = (getComputedStyle(button.current).backgroundColor.match(/[\d.]+/g) ?? []).map(Number); const top = Math.max(r, g, b) <= 1 ? 1 : 255; setLightButton((0.2126 * r + 0.7152 * g + 0.0722 * b) / top > 0.45); }, [turned]);
   const mark = lightButton ? '#256238' : '#7FB069';
+  // beside the zoom; where an open side menu reaches down over that place (Flux's does), just past the menu
+  const bar = useRef<HTMLDivElement>(null);
+  const [left, setLeft] = useState(132);
+  useEffect(() => {
+    const at = bar.current, within = at?.offsetParent, menu = document.querySelector('.wz-drawer-slide--left');
+    if (!at || !within) return;
+    const m = menu?.parentElement?.getAttribute('data-open') === 'true' ? menu.getBoundingClientRect() : null, box = within.getBoundingClientRect(), mine = at.getBoundingClientRect();
+    const next = m && m.bottom > mine.top + 2 && m.right > box.left + 132 ? Math.round(m.right - box.left) + 8 : 132;
+    if (next !== left) setLeft(next);
+  });
   // the panel is the room's, in the room's face and sizes
   const colour = scale ? green : brass, wide = window.innerWidth >= 1900, size = wide ? 15 : 13, panel = wide ? 380 : 320;
   const set = () => {
@@ -60,7 +77,7 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
   const end = line && px(line.b);
   return (
     <>
-      <div className="board-zoom" data-board-ruler="" style={{ zIndex: zTop, left: 132 }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+      <div ref={bar} className="board-zoom" data-board-ruler="" style={{ zIndex: zTop, left }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
         <button ref={button} type="button" title={words.ruler} aria-label={words.ruler} aria-pressed={on} style={on ? { color: mark, borderColor: mark } : { color: lightButton ? 'var(--ink-on-paper, #1B1E21)' : 'var(--text-hi)' }} onClick={() => setOn(!on)}>
           <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M1.5 11 11 1.5 14.5 5 5 14.5Z M4.5 8l1.6 1.6 M6.5 6l1.6 1.6 M8.5 4l1.6 1.6" /></svg>
         </button>
