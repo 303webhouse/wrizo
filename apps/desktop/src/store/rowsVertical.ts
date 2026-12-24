@@ -145,10 +145,10 @@ export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
     const cut = !!box && !empty && g.x - box.left > 2;
     // beside a page's seam the browser's Down and Up jump past the whole paragraph (and more): those steps are this file's, line by line, the seam being no line
     const seamed = [R.rows[w.at - 1], w.row, R.rows[w.at + 1]].some((r) => !!r && r.getElementsByClassName(SEAM).length > 0);
-    // on a long page (rows in chunks, store/lineRows.ts §3) the browser loses its way between rows: every step that leaves a row is this file's
+    // on a long page (rows in chunks, store/lineRows.ts §3) the browser loses its way across a chunk's edge and at an empty row inside one: those steps are this file's. Between two rows of words in one chunk it steps as ever
     const next = R.rows[w.at + (e.key === 'ArrowUp' ? -1 : 1)];
     const lineH = own.length ? Math.min(...own.map((q) => q.height)) : 0;
-    const crosses = R.chunk > 0 && !!next && (empty || (!!box && (e.key === 'ArrowUp' ? box.top <= Math.min(...own.map((q) => q.top)) + lineH * 0.6 : box.top >= Math.max(...own.map((q) => q.top)) - lineH * 0.6)));
+    const crosses = R.chunk > 0 && !!next && (next.parentNode !== w.row.parentNode || empty || !next.textContent) && (empty || (!!box && (e.key === 'ArrowUp' ? box.top <= Math.min(...own.map((q) => q.top)) + lineH * 0.6 : box.top >= Math.max(...own.map((q) => q.top)) - lineH * 0.6)));
     if (g.owned || seamed || crosses) {
       // THE RUN IS OURS from the first step this file took in it: the browser's own goal column is now the caret's drawn column (a glyph's width from the writer's), so every further Up and Down of the run goes line by line at the run's column,
       // through the row's own lines and into the next row (its first line going down, its last going up); at the page's first or last line the browser has the key
