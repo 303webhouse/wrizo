@@ -757,7 +757,7 @@ await withHarness(async (app) => {
         // scrollbar-flush r2.1: .mode-scroll's right padding is the margin cancellation (the page's own right padding) PLUS the bar pairing's (10px - the bar), which keeps the text column one width at every scale
         layoutPadExtra: parseFloat(scs.paddingRight) - parseFloat(pcs.paddingRight),
         layoutPageContentWidth: pr.width / k - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight) - pageBorder,
-        layoutScrollLeft: (sr.left - pr.left) / k, layoutPageContentLeft: parseFloat(pcs.borderLeftWidth) + parseFloat(pcs.paddingLeft),
+        layoutScrollLeft: (sr.left - pr.left) / k, layoutScrollPadLeft: parseFloat(scs.paddingLeft), layoutPageContentLeft: parseFloat(pcs.borderLeftWidth) + parseFloat(pcs.paddingLeft),
       };
     })()`);
     fx10ParkReads.push({ width, ...info });
@@ -775,7 +775,7 @@ await withHarness(async (app) => {
     // ORIGINAL: ok(`S4 @${width}px: the LEFT edge of the writing area is untouched (only the right side moved, per Nick's own words)`, Math.abs(info.scrollLeft - info.pageContentLeft) < 1, JSON.stringify(info));
     // SUPERSEDED (page-size r3): the same painted-vs-layout mix (scrollLeft is a painted offset, pageContentLeft adds LAYOUT border + padding to a painted pr.left). Successor: the offset from the paper's left edge, in layout px.
     ok(`S4 [r3 successor] @${width}px: the LEFT edge of the writing area is untouched (only the right side moved, per Nick's own words) — mode-scroll starts exactly at the page's own border + padding, both in LAYOUT px (k = ${info.k.toFixed(4)})`,
-      info.k > 0 && Math.abs(info.layoutScrollLeft - info.layoutPageContentLeft) < 1, JSON.stringify(info));
+      info.k > 0 && Math.abs(info.layoutScrollLeft + info.layoutScrollPadLeft - info.layoutPageContentLeft) < 1, JSON.stringify(info));
   }
 
   return checks;
