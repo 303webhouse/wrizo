@@ -259,7 +259,9 @@ export function SplitBoard({ entry, onTag, beside, onOpenCard, mapOnly, quiet }:
       const s = w.clientWidth, wide = Math.max(s, LEAST_W);
       if (s > 0 && !openedRef.current) {
         openedRef.current = true;
-        if (wide > s) {   // it does not all show: where her first Card, the left-hand one of the top row, is not in view from the Board's own corner, it opens on that Card
+        // the World's map opens showing its whole width: a Map is read at a glance, and a narrower cell would cut its right-hand places off (VISUAL-B's walk, Dec 24)
+        if (wide > s && mapOnly) setCam({ s: clampScale(s / wide), x: 0, y: 0 });
+        else if (wide > s) {   // it does not all show: where her first Card, the left-hand one of the top row, is not in view from the Board's own corner, it opens on that Card
           const cards = storedLive().filter((b) => DRAWN.has(b.kind)), top = cards.reduce<Box | null>((m, b) => (!m || b.y < m.y ? b : m), null);
           if (top) {
             const first = cards.filter((b) => b.y < top.y + top.h).reduce((m, b) => (b.x < m.x ? b : m), top);
