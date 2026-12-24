@@ -67,7 +67,8 @@ function lib() {
     const wide = ((8.5 - 2 * inch) * li * 8) + 'px';   // laid 8 times larger, heights read back divided: at 11 px a browser rounds each letter's width
     Object.assign(copy.style, { width: wide, minWidth: wide, maxWidth: wide, minHeight: '0px', height: 'auto', flex: 'none', padding: '0px', margin: '0px', boxSizing: 'border-box', fontFamily: '"Times New Roman", Tinos, Times, serif', fontSize: (dress.points * pt * 8) + 'px', lineHeight: String(dress.lineSpacing * 1.15), fontKerning: 'none', fontVariantLigatures: 'none' });
     box.appendChild(copy); page.appendChild(box);
-    const rows = [...copy.children].filter((r) => r.classList.contains('wz-row')); let base = 0, seen = false, blank = false;
+    // PARKED with the same word (the copy of a long page holds chunks too): const rows = [...copy.children].filter(...)
+    const rows = [...copy.querySelectorAll('.wz-row')]; let base = 0, seen = false, blank = false;
     const us = []; let cur = null;   // the file's paragraphs: plain lines that follow one another are one, a list or heading line its own
     for (const r of rows) { const t = r.textContent.split(ZW).join(''); const u = L.rowUnit(r); u.h /= 8; u.base = base; base += r.textContent.length + 1; if (!t.trim()) { blank = true; cur = null; continue; }
       const own = /^\s*(#{1,6}\s|>|[-*+]\s|\d+[.)]\s)/.test(t); if (cur && !cur.own && !own) { cur.h += u.h; cur.n += u.n; for (const s of u.starts) cur.starts.push(u.base - cur.base + s); continue; }
