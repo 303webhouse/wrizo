@@ -8,7 +8,7 @@ import type { OutFigure } from './figureOut';
 // Her marks are read by the one reader of marks (store/markRuns.ts), the same one the page paints from, so what is not a mark on the page is not one here. Pure: no store, no React.
 
 /** A Section as a document takes it: `plain` for a screenplay, a board or a template that is not prose (its characters go as they are); `face` and `size` are the page's own, when she chose them. */
-export type DocxPart = PubPart & { plain?: boolean; face?: string; size?: number; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
+export type DocxPart = PubPart & { plain?: boolean; face?: string; size?: number; /** her Index, to be written as Word's own (store/wordIndex.ts) */ wordIndex?: boolean; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
 export type DocxAsset = PubAsset & { plain?: boolean; figures?: readonly OutFigure[] };
 
 // PAGE SETUP IN THE EXPORT (Nick, Dec 19, 12:54 pm: "the export must honour Page Setup"; Fable, 1:32 pm: literal). The five keys the panel writes, read as the panel shows them: her line spacing as it stands, a page number only when the switch is on.
@@ -78,6 +78,9 @@ export interface Block {
   lines: Seg[][];
   /** a figure: one block of its own, its caption, column names, cells and note (Figures tip 7a) */
   figure?: LaidFigure;
+  /** the first and the last paragraph of her Index's words, where Word's own index opens and closes (Word only) */
+  fieldStart?: boolean;
+  fieldEnd?: boolean;
 }
 export interface LaidFigure { above: Seg[][]; head: Seg[][]; rows: Seg[][][]; below: Seg[][]; right: boolean[]; /** its image: a picture, or a chart as drawn */ art?: LaidArt; /** a person with their portrait: the lines that stand beside the picture (`art`; none: its place, empty) */ beside?: Seg[][]; /** her Map turned: it stands alone on its page, this big in inches */ sheet?: { w: number; h: number } }
 export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: number; alt: string; /** her Family Tree stands in the middle of her words' width, as on her Page */ center?: true }
@@ -277,6 +280,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       b.lead = after && !after.heading && !opens(after) ? 'next' : 'self';
     });
     if (name) body.push(head(name, base + Math.max(0, Math.min(2, p.level)), p.face, p.headSize));
+    if (p.wordIndex && words.length > 0) { words[0].fieldStart = true; words[words.length - 1].fieldEnd = true; }
     body.push(...words, ...foot);
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
     if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh ? { fresh: true } : {}) };
