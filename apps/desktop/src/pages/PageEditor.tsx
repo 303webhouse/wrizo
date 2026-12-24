@@ -59,6 +59,7 @@ import { treeCast } from '../store/familyTree';
 import { mapCast } from '../store/worldMap';
 import { isIndexSection } from '../store/bookIndex';
 import { IndexSheet } from '../components/IndexSheet';
+import { addWord, inIndex } from '../reorg/indexActs';
 import { TimelineBody } from '../components/TimelineBody';
 import { layoutStyleFor } from '../store/references';
 import { addReferenceBoard } from '../store/referenceActs';
@@ -208,6 +209,9 @@ function PageEditorView({ id }: { id: string }) {
   const entry = realEntry ?? MISSING_ENTRY;
   const project = entry?.projectId ? getProject(entry.projectId) : null;
   const drawer = project?.drawerId ? getDrawer(project.drawerId) : null;
+  // ADD TO INDEX on selected words (Fable, Dec 24): for a Page in a Project that isn't a script
+  const indexDoc = project && realEntry && realEntry.pageType !== 'script' && realEntry.pageType !== 'board' ? project.id : null;
+  const selIndex = indexDoc ? { has: (term: string) => inIndex(indexDoc, term), add: (term: string) => { addWord(indexDoc, term); } } : undefined;
   // ITEM 83 M3 (R6) — publish THIS page's dress so the sheet wears it (the
   // paper is the preview). Cleared on unmount so a page with no settings can
   // never inherit the last page's margins — an undressed page must render
@@ -1247,7 +1251,7 @@ function PageEditorView({ id }: { id: string }) {
       {/* after Fill This Space: what moved, with one Undo (MOBILE-B) */}
       <FillNotice entryId={id} />
       {/* HER MARKS (Marks tip 1): the small bar over selected words, a portal over the page, never in it */}
-      {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} /><MarkNumbers entryId={id} /><MarkBox entryId={id} /></>}
+      {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} index={mode === 'revise' ? selIndex : undefined} /><MarkNumbers entryId={id} /><MarkBox entryId={id} /></>}
       {/* a Card's name as she types it, offered under her caret; in Revise, the steel line under a connected one (MOBILE-B) */}
       {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <NameOffer entryId={id} editorRef={editorRef} mode={mode} epoch={remount} />}
       {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}

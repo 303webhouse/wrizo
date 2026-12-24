@@ -99,6 +99,11 @@ export function addWord(docId: string, word: string): string {
   return out.id;
 }
 
+/** Whether her Index already holds these words (in any capitals). */
+export function inIndex(docId: string, term: string): boolean {
+  return Object.values(indexOf(docId).entries).some((e) => !e.gone && nameKey(e.term) === nameKey(term));
+}
+
 /** Every change she presses in the window, stamped now. */
 export function changeIndex(docId: string, change: (i: BookIndex, at: string) => BookIndex): void {
   const was = indexOf(docId), next = change(was, new Date().toISOString());

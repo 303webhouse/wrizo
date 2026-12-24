@@ -36,6 +36,13 @@ const HIDDEN = /\[\^[^\]\n]*\]|\[@[^\]\n]*\]|\]\([^)\n]*\)/g;
 /** A Section named "Index" with no words of hers in it is the Index (no saved mark: the Sources Section's own rule, store/builtSources.ts). */
 export const isIndexSection = (e: { pageType?: string | null; text?: string | null; pageSettings?: { name?: string; builds?: unknown; template?: string | null } | null }): boolean =>
   e.pageType !== 'script' && e.pageType !== 'board' && !e.pageSettings?.builds && !e.pageSettings?.template && !(e.text ?? '').trim() && (e.pageSettings?.name ?? '').trim().toLocaleLowerCase() === 'index';
+/** A selection as a term for her Index: one line's worth, without the marks round it, a name without its possessive. '' where there is nothing to add. */
+export function termFromSelection(raw: string): string {
+  if (/[\r\n]/.test(raw.trim())) return '';
+  const bare = raw.replace(/\s+/g, ' ').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  const term = /^\p{Lu}/u.test(bare) ? bare.replace(/[’']s$/u, '') : bare;
+  return term.length <= 60 ? term : '';
+}
 const isWordChar = (c: string): boolean => /[\p{L}\p{N}]/u.test(c);
 /** A small one-way mark of some words (FNV-1a): enough to know them again, nothing to read back. */
 export function fingerprint(words: readonly string[]): string {

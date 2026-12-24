@@ -22,6 +22,7 @@ const ICONS: Record<string, string> = {
   go: 'M9 6l6 6-6 6',
   back: 'M15 6l-6 6 6 6',
   book: 'M6 4h11a1 1 0 011 1v15H7a2 2 0 01-2-2V5a1 1 0 011-1zM8 8h7M8 11h7',
+  done: 'M5 12l5 5 9-11',
 };
 export const Icon = ({ of }: { of: keyof typeof ICONS }) => <svg className="wz-index-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[of]} /></svg>;
 const Btn = ({ of, word, onClick, ...rest }: { of: keyof typeof ICONS; word: string; onClick: () => void } & Record<string, unknown>) => (
