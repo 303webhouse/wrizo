@@ -44,7 +44,10 @@ const world = (spoil) => {
   const Sign = run(SIGN, (p) => { if (p === 'react' || p === 'react/jsx-runtime') return require(p); throw new Error(`the sign imports ${p}`); });
   const Flux = run(FLUX, (p) => { if (p === 'react' || p === 'react/jsx-runtime') return require(p); throw new Error(`Flux's sign imports ${p}`); });
   const stand = { signHalf: (k) => (k === 'city' ? 19.5 : k === 'town' || k === 'bridge' ? 15.5 : k === 'tower' || k === 'ruin' ? 10 : k === 'village' || k === 'hamlet' ? 9 : 6), signScale: () => 1, signShapes: () => [{ what: 'square', x: -4, y: -4, w: 8, h: 8 }] };
-  const Place = run(PLACE, (p) => { if (p === 'react' || p === 'react/jsx-runtime') return require(p); if (p.endsWith('placeSigns')) return stand; if (p.endsWith('arbor/Sign')) return Sign; if (p.endsWith('flux/Sign')) return Flux; throw new Error(`PlaceSign imports ${p}`); });
+  // PARKED - SUPERSEDED by the three looks' own signs (MAPS; Fable, Dec 23, 10:24 pm): PlaceSign reads them too, so the loader must know them. The original, verbatim, no longer runs:
+  // const Place = run(PLACE, (p) => { if (p === 'react' || p === 'react/jsx-runtime') return require(p); if (p.endsWith('placeSigns')) return stand; if (p.endsWith('arbor/Sign')) return Sign; if (p.endsWith('flux/Sign')) return Flux; throw new Error(`PlaceSign imports ${p}`); });
+  const LOOK = 'studio/map/looks/Sign.tsx', Look = run(LOOK, (p) => { if (p === 'react' || p === 'react/jsx-runtime') return require(p); throw new Error(`the looks' sign imports ${p}`); });
+  const Place = run(PLACE, (p) => { if (p === 'react' || p === 'react/jsx-runtime') return require(p); if (p.endsWith('placeSigns')) return stand; if (p.endsWith('arbor/Sign')) return Sign; if (p.endsWith('flux/Sign')) return Flux; if (p.endsWith('looks/Sign')) return Look; throw new Error(`PlaceSign imports ${p}`); });
   return { Sign: Sign.default, Place: Place.default, Flux: Flux.default };
 };
 

@@ -96,9 +96,9 @@ ok(Q.s8(r), 'S8 names 23, 21 and 20 at a 2560 screen, clear beside a wide drawin
 
 const mutants = [
   ['M1 no ring for a place with no size', 's1', { file: SIGN, from: "else if (kind === 'plain') drawing = ring(hand, solid, 1);", to: "else if (kind === 'plain') drawing = drawn(hand, 'hamlet', name, id);" }],
-  ['M2 every town the same size', 's2', { file: SIGN, from: 'const INK_HOUSES: Partial<Record<SignKind, House[]>> = {', to: 'const INK_HOUSES: Partial<Record<SignKind, House[]>> = { village: [[-7, 0, 7.6], [1, 0.6, 8]],' }],
-  ['M3 a tower in a hamlet', 's3', { file: SIGN, from: "kind === 'hamlet' ? -1 :", to: "kind === 'nothing' ? -1 :" }],
-  ['M4 a ruin drawn as a tower', 's4', { file: SIGN, from: "if (kind === 'ruin')", to: "if (kind === 'never')" }],
+  ['M2 every town the same size', 's2', { file: SIGN, from: 'INK_HOUSES[kind]', to: 'INK_HOUSES.village' }],
+  ['M3 a tower in a hamlet', 's3', { file: SIGN, from: 'TOWER_AT[kind] ?? -1', to: 'TOWER_AT[kind] ?? 1' }],
+  ['M4 a ruin drawn as a tower', 's4', { file: SIGN, from: "if (kind === 'tower')", to: "if (kind === 'tower' || kind === 'ruin')" }],
   ['M5 every town alike', 's5', { file: SIGN, from: 'const r = dice(name);', to: "const r = dice('x');" }],
   ['M6 the sign read aloud', 's6', { file: SIGN, from: 'aria-hidden="true" style={{ overflow', to: 'style={{ overflow' }],
   ['M7 the look not heeded', 's7', { file: PLACE, from: 'const hand = lookHand(look)', to: 'const hand = lookHand(undefined)' }],
