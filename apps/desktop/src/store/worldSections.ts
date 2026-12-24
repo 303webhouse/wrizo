@@ -8,7 +8,7 @@ import { eventsOf, shows, timelineMarkdown, type EventNow, type EventShown, type
 // A SECTION FROM HER WORLD (TRUST; Fable, Dec 24: world-sections-build-brief-dec23.md, its section 5 and my tip 0 with his eight lines). Such a Section holds no words of hers: which Board it reads and her
 // presses are all it keeps (pageSettings.builds, joined across devices by store/carryBuilds.ts), and its page is worked out when she opens it and when it goes out. Her own words in it always win.
 
-export type WorldKind = 'characters' | 'places' | 'timeline' | 'map';
+export type WorldKind = 'characters' | 'places' | 'timeline' | 'map' | 'tree';
 /** The two kinds that list her Cards by name (store/cast.ts), and whom each lists. */
 export const listsWho = (b: { kind: WorldKind } | null | undefined): 'person' | 'place' | null => (b?.kind === 'characters' ? 'person' : b?.kind === 'places' ? 'place' : null);
 export interface Builds {

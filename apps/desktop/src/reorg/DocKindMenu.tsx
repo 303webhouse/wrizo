@@ -118,6 +118,11 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
                       <span>{t('worldPlacesName')}</span><span className="reorg-dockind-count">{(placeBoard.n === 1 ? t('worldPlacesOne') : t('worldPlacesMany')).replace('{n}', String(placeBoard.n))}</span>
                     </button>
                   )}
+                  {peopleBoard && peopleBoard.n > 1 && (
+                    <button type="button" data-world-pick="tree" onClick={() => act(() => { addWorldSection(entry.id, 'tree', peopleBoard.id, t('worldTreeName')); })}>
+                      <span>{t('worldTreeName')}</span><span className="reorg-dockind-count">{t('worldPeopleMany').replace('{n}', String(peopleBoard.n))}</span>
+                    </button>
+                  )}
                   {timeBoard && (
                     <button type="button" data-world-pick="timeline" onClick={() => act(() => { addWorldSection(entry.id, 'timeline', timeBoard.id, t('worldTimeline')); })}>
                       <span>{t('worldTimeline')}</span><span className="reorg-dockind-count">{(timeBoard.n === 1 ? t('worldEventsOne') : t('worldEventsMany')).replace('{n}', String(timeBoard.n))}</span>

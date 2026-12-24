@@ -427,6 +427,8 @@ export const CANONICAL_DECKS = {
   worldMapName: 'Map', worldPlacesOne: '{n} Place', worldPlacesMany: '{n} Places', worldLandNone: 'Your Map Board has no land yet.', worldStands: 'Stands', worldUpright: 'Upright', worldTurned: 'Turned', worldTitle: 'Title', worldNamedHere: 'Named in This Page', worldYourLabels: 'Your Labels', worldLookOver: 'What you drew shows as it is. Look it over for notes to yourself.', worldDrawing: 'Drawing your map…',
   // PLACES AS A SECTION (store/cast.ts)
   worldPlacesName: 'Places', worldPartPictures: 'Pictures', worldPartPicture: 'Picture', worldNoPlaceNamed: 'No place from your Board is named in this Page yet.',
+  // HER FAMILY TREE AS A SECTION (store/familyTree.ts)
+  worldTreeName: 'Family Tree', worldAllOfHouse: 'All of This House', worldInTree: 'In the Tree', worldTreeLines: 'Lines', worldLineParent: '{a}, parent of {b}', worldLinePartner: '{a} and {b}, partners', worldTreeNone: 'Nobody is in this tree yet.',
   worldBack: 'Back to the Sections', worldFromLabel: 'From', worldInPage: 'In This Page', worldNotInPage: 'Not in This Page', worldFirstIn: 'First Named in {s}', worldAlsoHere: 'Also in this Page: {n}', worldFind: 'Find', worldOrder: 'Order', worldOrderFirst: 'As They First Appear', worldOrderAz: 'A to Z',
   sourceKind: "Source",
   sourceFieldType: "Type",
