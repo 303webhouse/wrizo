@@ -3,7 +3,7 @@
 //   E2  all six cards and both copies stand with no scroll, at 2560 and at 1366, in the four rooms; each row's two names on one line, each picture clear of its card's top
 //   E3  the preview is the book's own first chapter: her Title Page
 //   E4  Export writes an .epub under the file's Name
-//   E5  the package opens: mimetype first, every part well-formed XML, the manifest whole, the chapters in What Goes In's order, the title the Name, the author her Title Page's
+//   E5  the package opens: mimetype first, every part well-formed XML, the manifest whole, every link landing, the chapters in What Goes In's order, the title the Name, the author her Title Page's
 //   E6  the contents are the Sections' names; the one with no name is in the book and not in them
 //   E7  her marks, the quote, the list, the verse, the table and the chart (a picture of its own) stand in the chapter
 //   E8  notes open where pressed: footnotes end their chapter, numbered on; an endnote stands at the book's end with the way back
@@ -152,9 +152,11 @@ await withHarness(async (app) => {
   const spine = [...opf.matchAll(/<itemref idref="s(\d+)"/g)].map((m) => `EPUB/s${m[1].padStart(3, '0')}.xhtml`);
   const heads = spine.map((n) => (file(n).match(/<h[1-3][^>]*>([^<]*)</) || file(n).match(/class="tp-mid">([^<]*)</) || [])[1] ?? (file(n).includes('no name') ? '(no name)' : '?'));
   const uid = (o) => (o.match(/<dc:identifier id="book-id">([^<]+)</) || [])[1];
-  ok('E5', zip[0]?.name === 'mimetype' && zip[0].method === 0 && zip[0].data.toString() === 'application/epub+zip' && bad.length === 0
+  const anchors = new Map(names.filter((n) => n.endsWith('.xhtml')).map((n) => [n.slice(5), new Set([...file(n).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]))]));
+  const dead = [...anchors.keys()].flatMap((own) => [...file(`EPUB/${own}`).matchAll(/<a [^>]*href="([^"#]*)#?([^"]*)"/g)].filter(([, f, h]) => !anchors.has(f || own) || (h && !anchors.get(f || own).has(h))).map((m) => `${own}: ${m[0]}`));
+  ok('E5', zip[0]?.name === 'mimetype' && zip[0].method === 0 && zip[0].data.toString() === 'application/epub+zip' && bad.length === 0 && dead.length === 0
     && J([...listed].sort()) === J(names.filter((n) => n.startsWith('EPUB/') && n !== 'EPUB/package.opf').sort()) && J(heads) === J(['The Late Ferry', 'One', 'Two', '(no name)', 'Family Tree'])
-    && opf.includes('<dc:title>The Salt Road</dc:title>') && opf.includes('<dc:creator>Ada Marsh</dc:creator>'), { bad, names, heads, opf: opf.slice(0, 600) });
+    && opf.includes('<dc:title>The Salt Road</dc:title>') && opf.includes('<dc:creator>Ada Marsh</dc:creator>'), { bad, dead, names, heads, opf: opf.slice(0, 600) });
 
   const nav = file('EPUB/nav.xhtml');
   const rows = [...nav.matchAll(/<a href="([^"]+)">([^<]*)<\/a>/g)].map((m) => [m[2], `EPUB/${m[1]}`]);

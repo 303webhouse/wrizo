@@ -101,6 +101,9 @@ export function layBook(parts: readonly PubViewPart[], plan: PubPlan | null, att
     const items = attach.items as ReadonlyArray<PubAsset & Held>;
     chapters.push({ id: '', toc: attach.label, level: 0, html: `<h1>${esc(attach.label)}</h1>${items.map((a) => `<h2>${esc(a.title)}</h2>${put(a.figures && a.webHeld !== undefined ? a.webHeld : a.html, a.figures)}`).join('')}` });
   }
+  // a note her words never point to (its line stands at the Section's end, its number nowhere) has no place to go back to: that arrow is left out, for a link to nothing makes the book a faulty one
+  const marked = new Set(chapters.flatMap((c) => Array.from(c.html.matchAll(/ id="((?:fn|en)ref-\w+)"/g), (m) => m[1]!)));
+  chapters.forEach((c) => { c.html = c.html.replace(/ <a href="#((?:fn|en)ref-\w+)">\u21a9<\/a>/g, (m, id: string) => (marked.has(id) ? m : '')); });
   // the links that cross from one file to another: her Contents' rows, an endnote's number, and the way back from it
   const fileOf = new Map(chapters.flatMap((c, i) => (c.id ? [[c.id, chapterFile(i)] as const] : [])));
   const cited = new Map<string, number>();

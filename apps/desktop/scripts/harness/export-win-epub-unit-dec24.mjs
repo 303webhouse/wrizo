@@ -8,6 +8,7 @@
 //   U7  figures, pictures, portraits and the Map are files of their own with their Descriptions; a table stays a table; a chart with no picture keeps its numbers; a missing picture says so
 //   U8  her Contents Section links to the chapters
 //   U9  the Title Page is the title page: no name over it, her lines as they stand
+//   U10 every link in the book lands: a note her words never point to stands with no arrow back
 // Run: node scripts/harness/export-win-epub-unit-dec24.mjs (from apps/desktop)
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -15,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url)), DESKTOP = path.resolve(here, '..', '..'), require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
-const NAMES = ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9'];
+const NAMES = ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9', 'U10'];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: JSON.stringify(detail) });
 const J = (v) => JSON.stringify(v);
 
@@ -119,6 +120,13 @@ try {
     && mapC.includes('<figure><img src="images/i003.jpg" alt="The Salt Road"></figure>') && !mapC.includes('<h') && castC.startsWith('<h1>Cast</h1>') && twoC.startsWith('<h2>Two</h2>') && file(`EPUB/images/i003.jpg`).length > 0, { imgs, twoC, castC, mapC });
 
   ok('U8', tocC.includes(`<a href="${M.chapterFile(2)}">One</a>`) && tocC.includes(`<a href="${M.chapterFile(3)}">Two</a>`) && tocC.includes('>Gone</li>') && !tocC.includes('data-toc') && !tocC.includes('ignored'), tocC);
+
+  /** Every link inside the book, and whether the place it names is there. */
+  const dead = (chapters) => { const ids = new Map(chapters.map((c, i) => [M.chapterFile(i), new Set([...c.html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]))])); return chapters.flatMap((c, i) => [...c.html.matchAll(/ href="([^"#]*)#?([^"]*)"/g)].filter(([, f, h]) => !ids.has(f || M.chapterFile(i)) || (h && !ids.get(f || M.chapterFile(i)).has(h))).map((m) => m[0].trim())); };
+  const adrift = M.layBook([part({ id: 'a', name: 'A', html: `<p>Here.${n('1')}${n('e1')}</p>`, notes: [{ label: '1', endnote: false, md: '', txt: '', html: 'Said.' }, { label: '2', endnote: false, md: '', txt: '', html: 'Never pointed to.' }, { label: 'e1', endnote: true, md: '', txt: '', html: 'Far.' }, { label: 'e2', endnote: true, md: '', txt: '', html: 'Far and unsaid.' }] }),
+    part({ id: 'b', name: 'B', html: '<p>After.</p>' })], null, null);
+  ok('U10', dead(laid.chapters).length === 0 && dead(adrift.chapters).length === 0 && adrift.chapters[0].html.includes('<sup>2</sup> Never pointed to.</p>') && adrift.chapters[1].html.includes('<sup>ii</sup> Far and unsaid.</p>')
+    && adrift.chapters[0].html.includes('href="#fnref-1"') && adrift.chapters[1].html.includes(`href="${M.chapterFile(0)}#enref-i"`), { dead: dead(laid.chapters), adrift: adrift.chapters.map((c) => c.html), left: dead(adrift.chapters) });
 
   const lone = M.layBook([part({ id: 'tp', name: '', sheet: { contact: [], words: '', title: 'Untitled Draft', author: '' }, html: '' })], null, null);
   ok('U9', tpC.startsWith('<section data-ep="titlepage"><p class="tp-contact">Ada Marsh<br>14 Quay Street</p><p class="tp-words">About 62,000 words</p><h1 class="tp-mid">The Late Ferry</h1><p class="tp-mid">by</p><p class="tp-mid">Ada Marsh</p></section>')
