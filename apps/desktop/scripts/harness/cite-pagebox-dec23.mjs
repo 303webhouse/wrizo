@@ -4,7 +4,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 9;
+const EXPECTED = 11;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 500))); };
 const CARDS = [{ id: 'c-moss', kind: 'text', x: 40, y: 40, w: 260, h: 120, z: 1, text: 'Small Boats in Winter', cardKind: 'source', fields: { 'src-type': 'Book', 'src-authors': 'Moss, J.', 'src-year': '2016', 'src-title': 'Small Boats in Winter', 'src-publisher': 'Quay Press' } }];
@@ -48,7 +48,11 @@ try {
     await cite();
     const asked = await js(BOX); const withBox = await js(PAGE);
     ok('B1 Cite asks for the page: a box under the cite, the Page field ready, In Brackets chosen', !!asked && asked.page === '' && asked.held && asked.near && asked.inside && J(asked.words) === J([['In Brackets', 'true'], ['In the Sentence', 'false']]), asked);
-    await type('88'); await app.key('Enter'); await sleep(700);
+    await type('88'); await sleep(300);
+    const live = { shows: await shows(), words: await textOf(), menu: await js("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open')") };
+    ok('B10 as she types the page the cite shows it, before anything is written', J(live.shows) === J(['(Moss, 2016, p. 88)']) && !live.words.includes('p. 88'), live);
+    ok('B11 typing there leaves the Back menu open', live.menu === 'true', live.menu);
+    await app.key('Enter'); await sleep(700);
     const made = ONE.slice(0, AT) + ' [@c-moss|p. 88]' + ONE.slice(AT);
     ok('B2 her page number is kept in the cite and drawn', (await until(made)) === made && J(await shows()) === J(['(Moss, 2016, p. 88)']) && !(await js(BOX)), [await textOf(), await shows()]);
     await type(' x'); await sleep(500);
