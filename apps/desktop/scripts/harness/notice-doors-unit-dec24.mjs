@@ -10,7 +10,7 @@ const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
 const rd = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
-const EXPECTED = 5;
+const EXPECTED = 6;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 500))); };
 function load(file, stubs = {}) {
@@ -32,7 +32,7 @@ try {
   ok('N2 File It\'s paragraph takes Studio\'s place with its door and only with it', before(shut, STUDIO) && !shut.includes(FILE_IT) && before(open, FILE_IT) && !open.includes(STUDIO), open.filter((x) => x.startsWith('Studio')));
   const store = new Map([['wrizo-tutor-disclosure-seen-version', '5']]);
   globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
-  const D = load('store/tutorDisclosure.ts');
+  const D = load('store/tutorDisclosure.ts', { './fileItDoor': { FILE_IT_ON: false } });
   const was = [D.CURRENT_DISCLOSURE_VERSION, D.getTutorDisclosureSeen(), D.getNewDoorsAgreed?.()];
   const R = load('store/notesRoad.ts', { './noAi': { noAiOn: () => false }, './tutorDisclosure': D });
   let sent = 0;
@@ -44,6 +44,12 @@ try {
   ok('N4 after "I Agree" the number kept is 6 and her notes go', store.get('wrizo-tutor-disclosure-seen-version') === '6' && D.getNewDoorsAgreed() && late.ok === true && sent === 1, [store.get('wrizo-tutor-disclosure-seen-version'), late, sent]);
   const win = rd('reorg/backMenu/NotesPresetWindow.tsx'), ask = rd('components/TutorAgree.tsx');
   ok('N5 the window asks by the new number, and the agreement shows to a writer who agreed before', /useNewDoorsAgreed\(\)/.test(win) && /<TutorAgree newDoor /.test(win) && /newDoor\s*\?/.test(ask));
+  // File It's words name it for the first time, so the number moves once more with its door (Fable, Dec 24, 2:22 pm)
+  store.set('wrizo-tutor-disclosure-seen-version', '6');
+  const E = load('store/tutorDisclosure.ts', { './fileItDoor': { FILE_IT_ON: true } });
+  const then = [E.CURRENT_DISCLOSURE_VERSION, E.getTutorDisclosureSeen(), E.getNewDoorsAgreed?.()];
+  E.setTutorDisclosureSeen(true);
+  ok('N6 with File It\'s door open the number is 7: whoever agreed at 6 is asked again for the new buttons, and the older doors stay open', J(then) === J([7, true, false]) && store.get('wrizo-tutor-disclosure-seen-version') === '7', then);
 } catch (e) { ok('N0 the modules load', false, String(e.stack || e.message).slice(0, 500)); }
 const n = checks.filter(Boolean).length;
 console.log(n === checks.length && checks.length === EXPECTED ? `NOTICE-DOORS VERIFY: PASS - ${n}/${EXPECTED}` : `NOTICE-DOORS VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`);
