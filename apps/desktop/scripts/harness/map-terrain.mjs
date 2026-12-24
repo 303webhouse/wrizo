@@ -44,11 +44,11 @@ await withHarness(async (app) => {
     await ev(`(() => { const W = window, at = '2026-04-01T00:00:00.000Z'; const p = W.wrizoCreateProject('Salt Road');
       W.wrizoCreateJournalPage({ id: 'mt-b', text: 'The Salt Road', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', createdAt: at, boxes: [
         { id: 'mt-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, ${kind ? `boardKind: ${J(kind)}, ` : ''}updatedAt: at },
-        { id: 'mt-card', kind: 'text', text: 'Varn', x: 0.6, y: 0.1, w: 0.14, h: 0.05, z: 1 },
       ] });
       W.wrizoFlushNow(); return null; })()`);
     await ev("location.hash = '#/page/mt-b'; null");
-    await until("!!document.querySelector('.board-box[data-box-id=\"mt-card\"]') && !document.querySelector('.wz-splash')", 'the Board');
+    // no Card: the offers stand on an empty Board only
+    await until("!!document.querySelector('.board-canvas') && !document.querySelector('.wz-splash')", 'the Board');
     await sleep(1500);
   };
 
@@ -94,12 +94,14 @@ await withHarness(async (app) => {
   const undone = await state();
   ok('T5 Keep saves the land shown; the tray goes; one Undo takes it back', (kept.stored || '').length > 100 && kept.sheet === shown && !kept.tray && undid && undone.stored === '', { kept: (kept.stored || '').length, same: kept.sheet === shown, tray: kept.tray, undid, after: undone.stored });
 
-  // the Board has a Card, so it offers nothing: the dice tray's Terrain tab is the way in
+  // a land is kept (again): nothing is offered over it, and the dice tray's Terrain tab is the way in
+  await press('[data-beginning=terrain]', 1500); await press('[data-terrain-keep]', 900);
+  const offersOverKept = (await state()).offers;
   await press('[data-dice-mark]', 900);
   const tab = await rect('[data-dice-tool="terrain"]');
   await press('[data-dice-tool="terrain"]', 1500);
   const again = await state();
-  ok('T8 the dice tray\'s Terrain tab brings the five back, and nothing is offered over a land', !!tab && again.tray && again.lands.length === 5 && !kept.offers.length, { tab: !!tab, tray: again.tray, offersOverKept: kept.offers });
+  ok('T8 the dice tray\'s Terrain tab brings the five back, and nothing is offered over a land', !!tab && again.tray && again.lands.length === 5 && !kept.offers.length && !offersOverKept.length, { tab: !!tab, tray: again.tray, offersOverKept });
   await press('[data-terrain-close]', 600);
 
   await press('[data-dice-mark]', 900); await press('[data-dice-tool="terrain"]', 1500);
