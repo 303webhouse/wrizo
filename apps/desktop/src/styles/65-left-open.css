@@ -11,3 +11,7 @@
 .wz-said-oncard[data-left-open] > .wz-said-door{ margin-top:0; }
 .wz-said-oncard + .wz-said-oncard[data-left-open]{ margin-top:8px; }
 .board-popup--face > .wz-said-oncard + .wz-said-oncard[data-left-open]{ margin-top:-6px; }
+/* A PERSON KEPT FROM THE TRAY stands on paper wherever her Portrait does (reorg/KeptFigure.tsx) */
+svg.wz-kept[data-kept]{ background:#F7F3E8; fill:#14171A; }
+.wz-cf-face-open > svg.wz-kept, .wz-world-portrait > svg.wz-kept, .wz-sb-pic > svg.wz-kept, .wz-said-tile > svg.wz-kept, .wz-cf-kept > svg.wz-kept{ display:block; width:100%; height:100%; }
+.wz-cf-kept{ display:inline-block; flex:none; width:calc(28px + 8px * var(--wz-t, 0)); height:calc(28px + 8px * var(--wz-t, 0)); }

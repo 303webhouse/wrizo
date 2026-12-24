@@ -9,6 +9,8 @@ import { wordCount } from '../store/wordCount';
 import { kindsOn, fieldsOfKind, rowsOfCard, withKind, withField, renameKind, renameField, withoutField, moveField, withCardKind, withCardValue, MAX_FIELDS, MAX_VALUE, type CardFieldRow } from '../store/cardKinds';
 import { answered, useAsked, useAskedPortrait } from '../store/leftOpenAsking';
 import { TriedFigure, useTriedShape } from './TriedShape';
+import { KeptFigure } from './KeptFigure';
+import { isKept } from '../store/keptPerson';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/voiceWall';
 import type { Box, CardFieldDef } from '../types';
 
@@ -172,6 +174,15 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: C
         onChange={(e) => { answered(card.id, row.id); apply((prev) => withCardValue(prev, card.id, row.id, e.target.value)); }} onPaste={wall} onDrop={wall} />
     );
   }
+  if (isKept(row.value)) {   // a kept person is no link: never the dash of a Board that is not there
+    return (
+      <span className="wz-cf-linked">
+        <span className="wz-cf-kept"><KeptFigure value={row.value} head /></span>
+        <button type="button" className="wz-cf-icon" aria-label={t('cardFieldClear').replace('{name}', () => name)} title={t('cardFieldClear').replace('{name}', () => name)}
+          onClick={() => apply((prev) => withCardValue(prev, card.id, row.id, null))}>×</button>
+      </span>
+    );
+  }
   if (row.value && typeof row.value === 'object') {
     const target = linkTarget(boxes, row.value, boardId);
     const picture = isPictureField(row.id) && row.value.e === boardId ? boxes.find((x) => x.id === (row.value as { b?: string }).b)?.file : undefined;
@@ -250,7 +261,9 @@ export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: 
   const asked = useAskedPortrait(card.id);   // What Did You Leave Open?: the empty portrait asks its own question
   const kind = faceKind(boxes, card) ?? undefined;
   const tried = useTriedShape();   // a shape tried on from the tray (Silhouettes): her own picture is back the moment she points away
-  const picture = kind === 'person' && tried ? <TriedFigure html={tried.html} /> : url ? <img src={url} alt={name} draggable={false} /> : asked ? <span className="wz-cf-asked">{asked}</span> : <span aria-hidden="true">{initial}</span>;
+  const own = url ? <img src={url} alt={name} draggable={false} /> : asked ? <span className="wz-cf-asked">{asked}</span> : <span aria-hidden="true">{initial}</span>;
+  // a person kept from the tray stands where a picture would (store/keptPerson.ts); one tried on from the tray stands over either, only while she is pointed at
+  const picture = kind === 'person' && tried ? <TriedFigure html={tried.html} /> : <KeptFigure value={value} className="wz-cf-tried" fallback={own} />;
   if (!row) return <div className="wz-cf-face" data-card-face="" data-face-kind={kind}><span className="wz-cf-face-open">{picture}</span></div>;
   const shut = (e: KeyboardEvent) => { if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setOpen(false); } };
   const pictures = picturesOn(boxes, card.id);
