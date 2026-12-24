@@ -78,6 +78,7 @@
 .wz-cc-send{ display:flex; align-items:center; gap:10px; min-height:calc(34px + 8px * var(--wz-t, 0)); padding:2px 8px 2px 4px; box-sizing:border-box; background:var(--said-fill); }
 .wz-cc-send.wz-cc-page{ background:var(--paper, #fbfbfa); color:#1B1E21; }
 .wz-cc-page .wz-said-num{ color:#5E6871; }
+.wz-cc-send.wz-cc-page .wz-said-tile{ color:#1B1E21; background:rgba(27, 30, 33, .08); }
 .wz-cc-kv{ display:flex; flex-direction:column; gap:2px; margin-top:8px; }
 .wz-cc-asked{ padding:1px 6px; font-size:var(--sz-menu-label, 11px); letter-spacing:.1em; text-transform:uppercase; color:var(--accent-green, #7fb069); box-shadow:inset 0 0 0 1px currentColor; }
 .wz-cc-count{ margin-left:auto; color:var(--said-quiet); }
@@ -99,7 +100,9 @@
 .wz-cc-line{ font-family:var(--font-prose); font-size:calc(var(--sz-menu-row-words, 13px) + 1px); line-height:1.35; overflow-wrap:anywhere; }
 .wz-cc-old{ display:flex; align-items:center; gap:8px; }
 .wz-cc-oldline{ flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--said-quiet); }
-.wz-cc-foot{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; padding-top:10px; border-top:1px solid var(--ink-border-strong); color:var(--said-quiet); line-height:1.35; }
+/* the foot stands at the menu's foot, over its line; a short answer is held open so the foot is the foot (as "Looks for..." does) */
+.wz-cc[data-cc='before'], .wz-cc[data-cc='result']{ min-height:calc(100vh - 240px); }
+.wz-cc-foot{ position:sticky; bottom:0; display:flex; align-items:center; justify-content:space-between; gap:10px; margin:auto -14px 0; padding:10px 14px 12px; border-top:1px solid var(--ink-border-strong); background:var(--desk-ground, #1c1f23); color:var(--said-quiet); line-height:1.35; }
 .wz-cc-foot p{ margin:0; }
 /* the kind in the page's margin, beside her line */
 .wz-cc-margin{ position:fixed; left:0; top:0; width:0; height:0; z-index:40; pointer-events:none; }

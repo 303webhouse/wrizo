@@ -27,7 +27,8 @@ import { partsOfDoc } from './partsSeam';
 import { useProjectName } from './ReorgRail';
 import { openScriptPlace } from './search/openScript';
 import { startBoardTrip } from './split/fullTrip';
-import { docIdOf, saidScope, type SaidScope } from './whereSaidRead';
+import { SaidTile } from './SaidTile';
+import { docIdOf, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
 import { carrySaid } from './whereSaidState';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
@@ -165,13 +166,13 @@ function CheckView({ entryId }: { entryId: string }) {
     return doc && doc.sections.length > 1 ? doc.sections.find((s) => s.id === id)?.name ?? read.name : read.name;
   };
   /** A Card place as she reads it: its Board, its name and, for a field's line, the field; the field's name is not said twice. */
-  const cardPlace = (p: Extract<Place, { in: 'card' }>): { where: string; line: string } => {
+  const cardPlace = (p: Extract<Place, { in: 'card' }>): { name: string; where: string; line: string } => {
     const board = read.scope.boards.find((b) => b.id === p.board);
     const boxes = liveBoxes(board?.boxes);
     const card = boxes.find((b) => b.id === p.card);
     const name = asked?.plan.items.find((i) => i.board === p.board && i.card === p.card)?.name ?? '';
     const field = card ? rowsOfCard(boxes, card).find((r) => r.name && p.line.startsWith(`${r.name}: `)) : undefined;
-    return { where: [board?.name, name, field?.name].filter(Boolean).join(' · '), line: field ? p.line.slice((field.name as string).length + 2) : p.line };
+    return { name, where: [board?.name, name, field?.name].filter(Boolean).join(' · '), line: field ? p.line.slice((field.name as string).length + 2) : p.line };
   };
   const go = (i: number, j: number, p: Place) => {
     setCc({ lit: `${i} ${j}` });
@@ -227,10 +228,10 @@ function CheckView({ entryId }: { entryId: string }) {
               <button type="button" className="wz-cc-btn" data-cc-both="" onMouseDown={holdFocus} onClick={() => keep(bothRight(kept, pair, new Date().toISOString()))}>✓ {t('ccBothRight')}</button>
             </div>
             {pair.places.map((p, j) => {
-              const told = p.in === 'page' ? { where: sectionName(p.section), line: p.line } : cardPlace(p);
+              const told = p.in === 'page' ? { name: '', where: sectionName(p.section), line: p.line } : cardPlace(p);
               return (
                 <button key={j} type="button" className={`wz-cc-strip wz-cc-${p.in}`} data-cc-place="" aria-current={cc.lit === `${i} ${j}` ? 'true' : undefined} onMouseDown={holdFocus} onClick={() => go(i, j, p)}>
-                  <span className="wz-said-tile" aria-hidden="true">{p.in === 'page' ? <PageMark /> : <CardMark />}</span>
+                  {p.in === 'page' ? <span className="wz-said-tile" aria-hidden="true"><PageMark /></span> : <SaidTile name={told.name} file={saidPicture(read.scope.boards, p.board, p.card)} />}
                   <span className="wz-cc-words"><span className="wz-cc-where" data-cc-where="">{told.where}</span><span className="wz-cc-line" data-cc-line="">{told.line}</span></span>
                   <span className="wz-said-chev" aria-hidden="true">›</span>
                 </button>
