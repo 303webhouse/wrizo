@@ -39,7 +39,8 @@ const PROBE = `(() => {
       const under = [8, 30, Math.min(80, r.height - 4)].map((dy) => { const e = document.elementFromPoint(r.left + 1.5, r.top + dy); return !!e && lane.contains(e); });
       const grip = [...document.querySelectorAll('.wz-sliver-grip')].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1 && b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom);
       const undo = [...document.querySelectorAll('.sprint-actions button')].find((b) => /^undo$/i.test(b.textContent.trim()));
-      const pair = document.querySelector('.sprint-actions .board-pair') || document.querySelector('.board-pair');
+      // PARKED, NOT DELETED (the Nomad five, Fable, Dec 23, 2:40 pm, item 2: one button leads to a Board's Pages in every theme; it says "Start Pages" until the Board has some. The second button, .board-pair, went): const pair = document.querySelector('.sprint-actions .board-pair') || document.querySelector('.board-pair');
+      const pair = document.querySelector('[data-board-door="page"][data-start]');
       const arrows = [...document.querySelectorAll('.board-storyboard .board-sb-up:not(:disabled), .board-storyboard .board-sb-down:not(:disabled)')].map(dress);
       return { left: Math.round(r.left), under, grips: grip.length, add: dress(document.querySelector('.board-add-lane')), undo: dress(undo), pair: dress(pair), arrows }; },
   };

@@ -1,0 +1,36 @@
+import type { JournalEntry } from '../types';
+import { specialOf } from '../reorg/docKinds';
+import { citesIn } from './citeMarks';
+import { guideOf, sourceCards } from './citePrinter';
+import { getJournalEntries, getProject, isAutoSet } from './persistence';
+import { layOut, layoutStyleFor, sortKey } from './references';
+import { referenceOf } from './sourceKind';
+
+// A SOURCES SECTION THAT BUILDS ITSELF (TRUST; Fable, Dec 23: tip 0 and its eight lines). A Sources Section with nothing of hers in it IS the list of what the Page cites, in its guide's form and order. It is
+// worked out when it goes out; nothing is written into the Section and nothing of it is counted. Her own words in it always win. No new saved field.
+
+export function buildsItself(e: JournalEntry): boolean {
+  if ((e.text ?? '').trim() || e.pageType === 'board' || e.pageType === 'script') return false;
+  return specialOf({ id: e.id, name: e.pageSettings?.name ?? '', template: e.pageSettings?.template ?? null }) === 'sources';
+}
+
+/** The sources her words cite. */
+export const citedBy = (text: string): string[] => citesIn(text).map((c) => c.id);
+
+/** One entry a line for every source among `cited`, in the form and order of the Page's guide; '' with nothing to list, or a guide that keeps no list. */
+export function sourceList(pageId: string, cited: readonly string[]): string {
+  const style = layoutStyleFor(guideOf(pageId) ?? 'none');
+  if (!style || !cited.length) return '';
+  const cards = sourceCards();
+  return [...new Set(cited)]
+    .flatMap((id) => { const c = cards.get(id); const r = c ? referenceOf(c.box.fields) : null; return r && (r.title || r.authors.length || r.editors.length) ? [r] : []; })
+    .sort((a, b) => sortKey(a).localeCompare(sortKey(b))).map((r) => layOut(r, style).text).join('\n');
+}
+
+/** The entry as it goes out: a Section that builds itself carries its list, under the bibliography's own lens; any other entry is itself. `cited`: what the Sections going out cite (absent: every other one). */
+export function withBuilt(e: JournalEntry, cited?: readonly string[]): JournalEntry {
+  if (!buildsItself(e)) return e;
+  const set = e.projectId ? getProject(e.projectId) : null;
+  const ids = cited ?? (set && !isAutoSet(set) ? getJournalEntries().filter((x) => x.projectId === set.id && x.pageType !== 'board' && x.id !== e.id).flatMap((x) => citedBy(x.text ?? '')) : []);
+  return { ...e, text: sourceList(e.id, ids), pageSettings: { ...(e.pageSettings ?? {}), template: 'bibliography' } as JournalEntry['pageSettings'] };
+}

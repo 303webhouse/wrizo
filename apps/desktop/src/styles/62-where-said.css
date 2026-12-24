@@ -1,0 +1,76 @@
+/* WHERE DID I SAY THAT? in Feedback (MOBILE-B; reorg/WhereSaid.tsx; the Wrizors' continuity frames 1, 9 and 10). Fills, no outlines; the drawn look's own names (58-drawn-look.css), with the theme's text colour mixed
+   where a theme has none (Nomad). Nothing here touches the page: it is all inside the Back menu's panel. Sizes follow the panel's --wz-t, as the Marks list does. */
+
+.wz-said, .wz-said-doors{ --said-fill:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); --said-lit:var(--drawn-tint, color-mix(in srgb, var(--text-hi) 13%, transparent)); --said-line:var(--drawn-line, var(--brass, #d98b2b)); --said-quiet:var(--drawn-quiet, var(--text-mid)); }
+.wz-said{ display:flex; flex-direction:column; gap:6px; min-width:0; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); }
+
+.wz-said-doors{ margin:14px 0 4px; }
+.wz-said-door{ position:static; display:flex; align-items:center; gap:10px; width:100%; min-height:calc(32px + 10px * var(--wz-t, 0)); margin-top:6px; padding:0 10px; box-sizing:border-box; background:var(--said-fill); border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); text-align:left; cursor:pointer; }
+.wz-said-door:hover, .wz-said-door:focus-visible{ background:var(--said-lit); outline:none; }
+.wz-said-door .wz-said-chev{ margin-left:auto; color:var(--said-quiet); }
+
+.wz-said-head{ display:flex; align-items:center; gap:8px; }
+.wz-said-title{ font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; }
+.wz-said-icon{ position:static; flex:none; display:inline-flex; align-items:center; justify-content:center; width:calc(28px + 8px * var(--wz-t, 0)); height:calc(28px + 8px * var(--wz-t, 0)); padding:0; background:var(--said-fill); border:1px solid transparent; color:var(--text-hi); cursor:pointer; }
+.wz-said-icon:hover, .wz-said-icon:focus-visible{ background:var(--said-lit); outline:none; }
+
+.wz-said-find{ width:100%; min-height:calc(30px + 8px * var(--wz-t, 0)); padding:0 10px; box-sizing:border-box; background:var(--said-fill); border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); }
+.wz-said-find::placeholder{ color:var(--said-quiet); opacity:1; }
+.wz-said-find:focus-visible{ outline:none; box-shadow:inset 0 -2px 0 var(--said-line); }
+
+.wz-said-listhead{ display:flex; justify-content:space-between; padding:6px 6px 0; font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; color:var(--said-quiet); }
+.wz-said-rows, .wz-said-lines{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
+.wz-said-row{ position:static; display:flex; align-items:center; gap:10px; width:100%; min-height:calc(36px + 10px * var(--wz-t, 0)); padding:2px 6px; box-sizing:border-box; background:none; border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); text-align:left; cursor:pointer; }
+.wz-said-row:hover, .wz-said-row:focus-visible{ background:var(--said-fill); outline:none; }
+.wz-said-tile{ flex:none; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; width:calc(30px + 8px * var(--wz-t, 0)); height:calc(30px + 8px * var(--wz-t, 0)); background:color-mix(in srgb, var(--text-hi) 12%, transparent); color:var(--text-hi); font-weight:600; }
+.wz-said-tile img{ width:100%; height:100%; object-fit:cover; }
+:root[data-theme='nomad'] .wz-said-tile{ border-radius:50%; }
+.wz-said-rowname{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.wz-said-num{ flex:none; color:var(--said-quiet); font-variant-numeric:tabular-nums; }
+
+.wz-said-who{ display:flex; align-items:center; gap:10px; padding:6px 0 2px; }
+.wz-said-whose{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.wz-said-whoname{ font-weight:600; font-size:calc(var(--sz-menu-row-words, 13px) + 2px); overflow-wrap:anywhere; }
+.wz-said-count{ color:var(--said-quiet); }
+
+.wz-said-grouphead{ position:static; display:flex; align-items:baseline; gap:8px; width:100%; min-height:calc(28px + 8px * var(--wz-t, 0)); margin-top:4px; padding:4px 6px 0; box-sizing:border-box; background:none; border:1px solid transparent; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; text-align:left; cursor:pointer; }
+.wz-said-grouphead:hover, .wz-said-grouphead:focus-visible{ background:var(--said-fill); outline:none; }
+.wz-said-pagename{ flex:0 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.wz-said-thispage{ flex:none; white-space:nowrap; color:var(--said-line); letter-spacing:0; text-transform:none; }
+.wz-said-grouphead .wz-said-chev{ margin-left:auto; color:var(--said-quiet); }
+.wz-said-more{ margin-top:8px; align-items:center; }
+
+.wz-said-line{ position:static; display:block; width:100%; padding:5px 6px 5px 10px; box-sizing:border-box; background:none; border:1px solid transparent; color:var(--text-hi); font-family:var(--font-prose); font-size:calc(var(--sz-menu-row-words, 13px) + 1px); line-height:1.4; text-align:left; white-space:pre-wrap; overflow-wrap:anywhere; cursor:pointer; }
+.wz-said-line:hover, .wz-said-line:focus-visible{ background:var(--said-fill); outline:none; }
+.wz-said-line[aria-current='true']{ background:var(--said-lit); box-shadow:inset 2px 0 0 var(--said-line); }
+/* her name wears the app's green line: orange is for what she chose (the pressed line's bar) */
+.wz-said-name{ font-weight:600; box-shadow:inset 0 -2px 0 var(--accent-green, #2E7D4F); }
+/* on the page the green is the paper's own: deep on light paper, pale on a dark page. Four names, each BARE with its own plain colour (reorg/greenLight.ts says why: a root attribute in front, or var(), and the
+   first key redraws six times as much) */
+::highlight(wz-said-here){ background-color:rgba(46, 125, 79, .26); text-decoration:underline 2px #2E7D4F; }
+::highlight(wz-said-other){ text-decoration:underline 1.5px #2E7D4F; }
+::highlight(wz-said-here-pale){ background-color:rgba(127, 176, 105, .30); text-decoration:underline 2px #7fb069; }
+::highlight(wz-said-other-pale){ text-decoration:underline 1.5px #7fb069; }
+
+.wz-said-none{ margin:8px 0 0; color:var(--said-quiet); line-height:1.4; }
+/* what was looked for stands at the menu's foot, over its line; a short list is held open so the foot is the foot */
+.wz-said[data-said='card']{ min-height:calc(100vh - 240px); }
+.wz-said-looks{ position:sticky; bottom:0; margin:auto -14px 0; padding:10px 14px 12px; border-top:1px solid var(--ink-border-strong); background:var(--desk-ground, #1c1f23); color:var(--said-quiet); line-height:1.4; }
+
+/* on a Card's own box (picture 11): the row at its foot, and her lines under it */
+/* the Card is paper: its own ink, never the menu's */
+.wz-said-oncard{ --said-fill:color-mix(in srgb, currentColor 7%, transparent); --said-lit:color-mix(in srgb, currentColor 13%, transparent); --said-quiet:color-mix(in srgb, currentColor 64%, transparent); margin-top:12px; color:inherit; }
+/* a Card with a face is a grid (45-card-fields.css): the row runs under the picture and the boxes, the whole width of them */
+.board-popup--face > .wz-said-oncard{ grid-column:1 / span 2; margin:12px 22px 14px; }
+.wz-said-oncard .wz-said-door{ color:inherit; }
+.wz-said-oncard .wz-said-door:disabled{ cursor:default; }
+.wz-said-oncard .wz-said-grouphead, .wz-said-oncard .wz-said-line{ color:inherit; }
+
+/* the Names tab's Mentions number is a door to her lines */
+.wz-name-said{ position:static; padding:0 4px; background:none; border:1px solid transparent; color:inherit; font:inherit; cursor:pointer; }
+.wz-name-said:hover, .wz-name-said:focus-visible{ background:color-mix(in srgb, var(--text-hi) 10%, transparent); outline:none; }
+/* at a narrow menu (every laptop, and Nomad at any size) a row's marks took the counts' place under the pointer, so the number could never be pressed: they keep to the Sections column, as on a row with an offer (57-script-elements.css) (Fable, Dec 23) */
+@container wz-names (max-width:439.98px){
+  .wz-name-row:has(.wz-name-said) .wz-name-marks{ grid-column:3 / 4; }
+  .wz-name-row:hover .wz-name-speeches:has(.wz-name-said), .wz-name-row:focus-within .wz-name-speeches:has(.wz-name-said){ visibility:visible; }
+}

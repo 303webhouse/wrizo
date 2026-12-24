@@ -129,8 +129,11 @@ await withHarness(async (app) => {
     ok(`S1 (Fable's ruling): the ${name} Board (framed) mounts the SAME PAGE → door and NO "Done"`,
       ex.hasDoor === true && ex.hasDone === false, JSON.stringify(ex));
     // ARCHIVED PARK (#13 step 14): archive/cd4.mjs.parked.md record 1
-    ok(`S1 [word-diet successor]: the ${name} Board's door reads exactly "Pages →" (one door grammar, no system-board dialect)`,
-      ex.doorLabel === 'Pages →', String(ex.doorLabel));
+    // PARKED, NOT DELETED (the Nomad five, Fable, Dec 23, 2:40 pm, item 2: one button, "Start Pages" until the Board has some. The Journal's Board is hers to write on and had both buttons; the Shelf and Trash never offered to start one):
+    //>ok(`S1 [word-diet successor]: the ${name} Board's door reads exactly "Pages →" (one door grammar, no system-board dialect)`,
+    //>  ex.doorLabel === 'Pages →', String(ex.doorLabel));
+    ok(`S1 [one-door successor]: the ${name} Board's one door reads exactly "${name === 'Journal' ? 'Start Pages' : 'Pages →'}"`,
+      ex.doorLabel === (name === 'Journal' ? 'Start Pages' : 'Pages →'), String(ex.doorLabel));
   }
 
   // The Shelf Board's door is present across ALL THREE framed widths + legacy.

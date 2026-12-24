@@ -1,0 +1,7 @@
+Run 51539339412 on ac60f54ea (ink-swatches-sync-dec21.mjs alone, both legs), from the job logs:
+default 1/1 success
+    OK ink-swatches-sync-dec21.mjs :: INK-SWATCHES-SYNC-DEC21 VERIFY: PASS - 6/6
+    CLEAN — tree=ac60f54ea bundle=index-BgMICMMA.js/2631102b
+parked 1/1 success
+    OK ink-swatches-sync-dec21.mjs :: INK-SWATCHES-SYNC-DEC21 VERIFY: PASS - 6/6
+    CLEAN — tree=ac60f54ea bundle=index-BgMICMMA.js/2631102b

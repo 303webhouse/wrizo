@@ -1,5 +1,5 @@
 import { useWritingGoalMirror } from './store/writingGoalPref';
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HashRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useTheme } from './store/theme';
@@ -84,6 +84,8 @@ import { StoryHost } from './reorg/story/StoryViews';
 import { closeStory } from './reorg/story/storyStore';
 import './reorg/story/storyGate';
 import { ProjectRoomHost } from './reorg/room/ProjectRoom';
+// the World room (tip 1) is fetched on the first visit and not before: it loads nothing on the Page's side (the brief, section 2)
+const WorldRoom = lazy(() => import('./reorg/world/WorldRoom'));
 import { closeRoom } from './reorg/room/roomDoor';
 import { PLANS_GATE } from './store/plansGate';
 import { useSizeT } from './store/sizeT';
@@ -590,6 +592,7 @@ export function App() {
         {/* the unborn surface, declared BEFORE /page/:id so the literal segment wins the match; a blank-surface door lands here with its descriptor in the query string and creates no row [App §6] */}
         <Route path="/page/new" element={<UnbornPage />} />
         <Route path="/page/:id" element={<PageEditor />} />
+        <Route path="/world/:id" element={<Suspense fallback={null}><WorldRoom /></Suspense>} />
         </Routes>
         </Boundary>
         </AppMain>

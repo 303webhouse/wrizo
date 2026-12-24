@@ -117,7 +117,7 @@ await withHarness(async (app) => {
   };
   const tab = async (t, w, h) => { await press(`#wz-tutor-tab-${t}`, 700); await away(w, h); };
   // the browser here says it has no mouse, so the rules written for one ("wakes under the pointer") are switched on by hand; a real pointer then does the rest
-  const mouse = () => ev("(() => { let n = 0; const walk = (rules) => { for (const r of rules) { if (r.media && /hover:\\s*hover/.test(r.conditionText || r.media.mediaText)) { r.media.mediaText = 'all'; n += 1; } else if (r.cssRules) walk(r.cssRules); } }; for (const s of document.styleSheets) { try { walk(s.cssRules); } catch { /* another's sheet */ } } return n; })()");
+  const mouse = () => ev("(() => { let n = 0; const walk = (rules) => { for (const r of rules) { if (r.media && /hover:\\s*hover|^not all and \\(hover:\\s*none\\)/.test(r.conditionText || r.media.mediaText)) { r.media.mediaText = 'all'; n += 1; } else if (r.cssRules) walk(r.cssRules); } }; for (const s of document.styleSheets) { try { walk(s.cssRules); } catch { /* another's sheet */ } } return n; })()");
   // the light changes slowly (its colours fade over a second or so): read it when it has settled
   const room = async (r) => { await ev(`document.documentElement.setAttribute('data-room', '${r}'); null`); await sleep(2200); };
 

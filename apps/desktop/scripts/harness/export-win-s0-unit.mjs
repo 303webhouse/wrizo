@@ -43,6 +43,7 @@ const load = async (name, fn) => { try { await fn(); } catch (e) { lacking[name]
   const store = {
     getJournalEntry: (id) => clone(S.rows.find((r) => r.id === id) ?? null),
     saveJournalEntry: (e) => { S.writes.push(['entry', e.id]); const i = S.rows.findIndex((r) => r.id === e.id); S.rows[i] = clone(e); },
+    peekJournalEntry: (id) => S.rows.find((r) => r.id === id) ?? null, peekJournalEntries: () => S.rows, peekProject: (id) => S.projects.find((p) => p.id === id) ?? null,   // looks (K13): the stored row itself
     getProject: (id) => clone(S.projects.find((p) => p.id === id) ?? null),
     saveProject: (p) => { S.writes.push(['project', p.id]); const i = S.projects.findIndex((r) => r.id === p.id); S.projects[i] = clone(p); },
     isAutoSet: (p) => !!p && p.id.startsWith('auto-set-'),
