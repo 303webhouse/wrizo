@@ -9,6 +9,7 @@ import { LetterPage, chainKey, docRun, dressKey, dressOf, familyOf, liveChain, t
 import { WORD_FACE } from '../store/pageGeometry';
 import { ensureFaceLoaded } from '../store/fontRoster';
 import type { PageSetup } from '../store/proseDoc';
+import { readFigures, type Figure } from '../store/figures';
 import type { Seam } from '../store/seams';
 import type { PubDoc } from './publishing';
 
@@ -16,17 +17,26 @@ const SLICE_ROWS = 50;
 const KEEP = 64;
 const kept = new Map<string, Laid>();   // Sections as last laid, by chain, dress and words: a tick or a second opening lays nothing again
 
-// A BREAK NEVER FALLS INSIDE A FIGURE (until Figures says how): it moves to the figure's first line
-const FIGURE = /^```figure[^\n]*\n[\s\S]*?^```[ \t]*$/gm;
-const outOfFigure = (raw: string, at: number): number => {
-  for (const m of raw.matchAll(FIGURE)) if (at > m.index! && at < m.index! + m[0].length) return m.index!;
-  return at;
-};
+// A FIGURE TAKES ITS OWN HEIGHT AND GOES WHOLE (Fable, Dec 23, 8:04 pm): the lines of its block count as one thing as tall as it stands in the reading column, brought to the page's width. It is never
+// divided, and one that does not fit starts the next page. (A figure taller than a page has a page to itself.)
+function withFigures(laid: Laid, blocks: readonly Figure[], heights: readonly number[]): { laid: Laid; own: Set<number> } {
+  const lines = laid.lines.slice(), units = laid.units.slice(), own = new Set<number>();
+  let base = 0, b = 0;
+  for (let i = 0; i < lines.length && b < blocks.length; i += 1) {
+    const at = base, raw = laid.lines[i]!;
+    base += raw.length + 1;
+    const f = blocks[b]!;
+    if (at + raw.length < f.start) continue;
+    if (at <= f.start) { lines[i] = '# figure'; units[i] = { ...units[i]!, h: heights[b] ?? units[i]!.h, n: 1, starts: [0] }; own.add(units[i]!.base); } else lines[i] = '';
+    if (base > f.end) b += 1;
+  }
+  return { laid: { ...laid, lines, units }, own };
+}
 
-// the view shows her text as it stands, save a cite turned to its printed form: there the break's next words are looked for near where they should be
-function inView(raw: string, view: string, at: number, drift: number): number {
+// the view shows her text as it stands, save a cite turned to its printed form and a figure's block drawn: there the break's next words are looked for near where they should be
+function inView(raw: string, view: string, at: number, near: number): number {
   if (raw === view) return at;
-  const words = raw.slice(at, at + 24), near = at + drift;
+  const words = raw.slice(at, at + 24);
   let best = -1;
   for (let j = view.indexOf(words, Math.max(0, near - 600)); words && j >= 0 && j < near + 600; j = view.indexOf(words, j + 1)) if (best < 0 || Math.abs(j - near) < Math.abs(best - near)) best = j;
   return Math.max(0, Math.min(view.length - 1, best >= 0 ? best : near));
@@ -35,7 +45,7 @@ function inView(raw: string, view: string, at: number, drift: number): number {
 /** The places a rendered Section's offsets stand at, and where the screen line holding one begins. Reads only: every place is found before anything is put in. */
 function places(words: HTMLElement) {
   const nodes: Text[] = [], starts: number[] = [];
-  const walk = document.createTreeWalker(words, NodeFilter.SHOW_TEXT);
+  const walk = document.createTreeWalker(words, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement?.closest('figure.wz-fig') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
   let total = 0;
   for (let n = walk.nextNode(); n; n = walk.nextNode()) { nodes.push(n as Text); starts.push(total); total += (n as Text).data.length; }
   const view = nodes.map((n) => n.data).join('');
@@ -87,6 +97,7 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
     if (!scroll) return;
     let dead = false, timer = 0, first = 0, resizeT = 0, countRaf = 0, turn = 0, width = scroll.clientWidth;
     let marks: HTMLElement[] = [], total = 0;   // where each page after the first begins, in order
+    const sectionOf = (id: string) => root.querySelector<HTMLElement>(`[data-pub-part="${CSS.escape(id)}"]`);
     const clear = () => { root.querySelectorAll('[data-pub-page]').forEach((e) => e.remove()); marks = []; total = 0; };
     const later = () => new Promise<void>((r) => { timer = window.setTimeout(r, 0); });
     // the page being read: the one that holds the middle of the reading window
@@ -133,12 +144,22 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
         laid.push(got);
         await later(); if (stale()) return;
       }
-      const parts: RunPart[] = list.map((_, i) => ({ units: laid[i] ? framed(laid[i]!, frames[i]!) : [], H: frames[i]!.H, newPage: frames[i]!.newPage }));
+      clear();   // before the figures are read, so none is measured with a seam beside it
+      const blocks = texts.map((t) => readFigures(t));
+      const parts: RunPart[] = list.map((p, i) => {
+        const its = laid[i], f = frames[i]!;
+        if (!its) return { units: [], H: f.H, newPage: f.newPage };
+        const words = sectionOf(p.id)?.querySelector<HTMLElement>('.reorg-pub-words');
+        const drawn = blocks[i]!.length && words ? Array.from(words.querySelectorAll<HTMLElement>('figure.wz-fig')) : [];
+        if (!drawn.length || !words?.clientWidth) return { units: framed(its, f), H: f.H, newPage: f.newPage };
+        const k = dressOf(p.setup, p.face, p.points).widthPx / words.clientWidth;
+        const tall = drawn.map((e) => { const cs = getComputedStyle(e); return (e.offsetHeight + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0)) * k; });
+        const got = withFigures(its, blocks[i]!, tall);
+        return { units: framed(got.laid, f).map((u) => (got.own.has(u.base) ? { ...u, hang: 0 } : u)), H: f.H, newPage: f.newPage };
+      });
       const paged = paginate(parts);
 
       // ---- lay them in: every place is read first, then everything is put in from the last to the first
-      clear();
-      const sectionOf = (id: string) => root.querySelector<HTMLElement>(`[data-pub-part="${CSS.escape(id)}"]`);
       const written = list.map((_, i) => i).filter((i) => parts[i]!.units.length > 0);
       const puts: Array<() => void> = [], starts: HTMLElement[] = [];
       const column = root.querySelector<HTMLElement>('.reorg-pub-words');
@@ -163,14 +184,17 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
           } else { const m = unseen(); puts.push(() => section.prepend(m)); starts.push(m); }
         }
         if (words && own.breaks.length) {
-          const at = places(words);
+          const at = places(words), figures = blocks[i]!, drawn = Array.from(words.querySelectorAll<HTMLElement>('figure.wz-fig'));
           let drift = 0;
           const found = own.breaks.map((b, k) => {
-            const raw = outOfFigure(p.text, b), v = inView(p.text, at.view, raw, drift);
-            drift = v - raw;
+            // a break at a figure's block stands before the figure; any other at the screen line that holds its words
+            const fig = figures.findIndex((f) => f.start === b);
+            const near = b + drift - figures.filter((f) => f.end <= b).reduce((n, f) => n + (f.end - f.start), 0);
+            const v = fig >= 0 && drawn[fig] ? -1 : inView(p.text, at.view, b, near);
+            if (v >= 0 && p.text !== at.view) drift += v - near;
             const el = shows(p.setup) ? (() => { const s = seamAt(b, 0, p.setup, p.setup, own.before + k + 1); const x = block(footOf(s), half('edge'), headOf(s)); x.setAttribute('data-brk', String(b)); return x; })() : unseen();
             starts.push(el);
-            return { el, place: at.lineStart(v) };
+            return { el, place: v < 0 ? ([drawn[fig]!, 0] as [Node, number]) : (at.lineStart(v) as [Node, number]) };
           });
           puts.push(() => {
             for (let k = found.length - 1; k >= 0; k -= 1) {
@@ -195,15 +219,20 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
       count();
     };
     const onScroll = () => { if (!countRaf) countRaf = requestAnimationFrame(count); };
+    const again = () => { clearTimeout(resizeT); resizeT = window.setTimeout(() => { void run(); }, 150); };
+    // a figure's picture arrives after its frame: its height is counted when it has
+    const onLoad = (e: Event) => { if (e.target instanceof HTMLImageElement) again(); };
+    root.addEventListener('load', onLoad, true);
     scroll.addEventListener('scroll', onScroll, { passive: true });
     // a new width wraps the reading column anew
-    const ro = new ResizeObserver(() => { if (scroll.clientWidth === width) return; width = scroll.clientWidth; clearTimeout(resizeT); resizeT = window.setTimeout(() => { void run(); }, 150); });
+    const ro = new ResizeObserver(() => { if (scroll.clientWidth === width) return; width = scroll.clientWidth; again(); });
     ro.observe(scroll);
     const raf = requestAnimationFrame(() => { first = window.setTimeout(() => { void run(); }, 0); });
     return () => {
       dead = true;
       ro.disconnect();
       scroll.removeEventListener('scroll', onScroll);
+      root.removeEventListener('load', onLoad, true);
       cancelAnimationFrame(raf); cancelAnimationFrame(countRaf); clearTimeout(first); clearTimeout(timer); clearTimeout(resizeT);
       clear();
       setShownPages(null);

@@ -423,6 +423,13 @@ export function storedRowToken(id: string): { row: unknown; at: string | null } 
   return { row, at: row?.updatedAt ?? null };
 }
 
+/** The stored row ITSELF, to look at and never to change or keep: no copy. `getJournalEntry` copies the whole Page (every word, every mark) on each call, which a read that runs on every draw cannot afford. Same answer as `getJournalEntry` otherwise: a deleted row is null, an unborn Page is its slot. */
+export function peekJournalEntry(id: string): Readonly<JournalEntry> | null {
+  const entry = cache.journalEntries.find(e => e.id === id);
+  if (entry) return !entry.deletedAt ? entry : null;
+  return unbornSlot && unbornSlot.id === id ? unbornSlot : null;
+}
+
 // a soft delete (a synced row travels its deletion, never a hard delete); every getter already filters deletedAt [persistence §26]
 export function softDeleteEntry(id: string): void {
   const entry = getJournalEntry(id);

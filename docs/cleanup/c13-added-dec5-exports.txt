@@ -4,3 +4,5 @@ storedCardsMark
 # Dec 9, 2026 (FIX, step 4 S2, more than one Plan): a Page's Plans, and the Page whose FIRST Plan a Board is
 getFirstPlanPageId
 getPagePlanIds
+# Dec 23, 2026 (INK, Marks tip 1d; Fable 3:26 pm): a read-only look at a Page's stored row, no copy, for the reads that run on every draw
+peekJournalEntry

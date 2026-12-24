@@ -6,7 +6,7 @@
 //   P5  the count at the window's foot counts what goes out: page 1 of M at the top, M of M at the end
 //   P6  an unticked Section is grey, has no page in it, and the pages count again without it
 //   P7  a Doc with no number, header or footer looks as it did; its count still counts its pages
-//   P8  no page ends inside a figure
+//   P8  a figure takes its own height and goes whole to the next page when it does not fit; no page ends inside it
 //   P9  back to writing: her words and her page as they were
 //   P10 a Doc of 50,000 words opens with her words first, the pages laid in after (the two times, and the longest task, are printed)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -100,11 +100,12 @@ try {
       ok(`P7 ${T} a Doc with no number, header or footer looks as it did, and its count counts its pages`, bare.flow.length === 0 && !!bare.counter && bare.counter[0] === 1 && bare.counter[1] >= 2, bare);
 
       await up(theme, 'lock');
-      const raw = await ev("[...document.querySelectorAll('.forward-only-editor .wz-seam')].map((e) => Number(e.getAttribute('data-brk'))).filter((b) => b > 0)");
       await publish();
-      const fig = await ev('({ places: window.__p.places("pp-l"), words: window.__p.words("pp-l"), flow: window.__p.flow() })');
-      const open = fig.words.indexOf('```figure'), shut = fig.words.indexOf('\n```', open + 3) + 4;
-      ok(`P8 ${T} no page ends inside a figure`, raw.some((b) => b > open && b < shut) && fig.places.length >= 1 && fig.places.every((x) => x.at <= open || x.at >= shut), { open, shut, raw, places: fig.places });
+      const fig = await ev(`(() => { const w = window.__p.root().querySelector('[data-pub-part="pp-l"] .reorg-pub-words'), f = w.querySelector('figure.wz-fig'); if (!f) return null;
+        const seams = [...w.querySelectorAll('.wz-pub-seam')], before = seams.filter((e) => f.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_PRECEDING).pop();
+        let between = null; if (before) { const r = document.createRange(); r.setStartAfter(before); r.setEndBefore(f); between = r.toString().trim().length; }
+        return { inside: f.querySelectorAll('.wz-pub-seam').length, seams: seams.length, between, tall: Math.round(f.offsetHeight) }; })()`);
+      ok(`P8 ${T} a figure that does not fit goes whole to the next page`, !!fig && fig.inside === 0 && fig.seams >= 1 && fig.between === 0, fig);
     }
 
     // P10, once: the long Doc

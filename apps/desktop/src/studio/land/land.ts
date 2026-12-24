@@ -181,11 +181,31 @@ function planOf(shape: Shape, side: Side, seed: number, plain = false): Plan {
 
 // ---- heights ----
 /** the sea level is set where the shape's share of land comes out; water below it, land above, each spread over its own bytes */
+/**
+ * Calm ground (Fable, Dec 23, 1:51 pm): a map needs places where nothing happens. How high the dry land stands, 0 at the shore to 1 at its top, is drawn down on the low ground, so that about half of it lies under the
+ * second contour a map draws (plains, valley floors, flat coasts); above that it climbs to the same top, as steeply as before or more, so a range has somewhere to stand. It only moves heights: never what is land and
+ * what is water, and never which of two is the higher. `middle` is the land's own middle height, before.
+ */
+const HALF = 27 / 150;
+const calm = (middle: number): ((t: number) => number) => {
+  if (middle <= HALF) return (t) => t;
+  // two straight climbs that meet at the middle height, the corner between them rounded
+  const flat = HALF / middle, climb = (1 - HALF) / (1 - middle), high = middle + 0.3 * Math.min(middle, 1 - middle), from = middle - (high - middle);
+  return (t) => {
+    if (t <= from) return flat * t;
+    if (t >= high) return HALF + climb * (t - middle);
+    const u = (t - from) / (high - from);
+    return (1 - u) * (1 - u) * flat * from + 2 * u * (1 - u) * HALF + u * u * (HALF + climb * (high - middle));
+  };
+};
+
 function toBytes(raw: Float64Array, share: number): Uint8Array {
   const sorted = Float64Array.from(raw).sort();
   const level = sorted[Math.floor((1 - share) * (raw.length - 1))], low = sorted[0], high = sorted[raw.length - 1];
   const z = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i += 1) z[i] = raw[i] > level ? SEA + Math.round(((raw[i] - level) / (high - level || 1)) * (250 - SEA)) : Math.round(((raw[i] - low) / (level - low || 1)) * (SEA - 2));
+  // the dry heights are the top `share` of the sorted ones: the middle one of those says how the ground is calmed
+  const up = (sorted[Math.min(raw.length - 1, Math.floor((1 - share / 2) * (raw.length - 1)))] - level) / (high - level || 1), lie = calm(up);
+  for (let i = 0; i < raw.length; i += 1) z[i] = raw[i] > level ? SEA + Math.round(lie((raw[i] - level) / (high - level || 1)) * (250 - SEA)) : Math.round(((raw[i] - low) / (level - low || 1)) * (SEA - 2));
   return z;
 }
 /** specks go: an island of a few cells sinks, a puddle of a few fills. Land first. A speck with a held cell in it is left as it is. Neither change makes any step between neighbours larger. */
