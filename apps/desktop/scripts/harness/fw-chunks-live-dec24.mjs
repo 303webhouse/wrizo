@@ -84,7 +84,9 @@ await withHarness(async (app) => {
   });
   await run('F7 Wire In still draws the lines above her caret', async () => {
     await open(long(90), 'flux');
-    await type(' more words here'); await key('Enter', 'Enter', 13); await type('and more.'); await sleep(2500);
+    //> await type(' more words here'); await key('Enter', 'Enter', 13); await type('and more.'); await sleep(2500);   (Fable, Dec 24: Wire In draws from the third line she finishes in the visit, on a short Page and without chunks too: 0, 0, 39)
+    for (let i = 0; i < 4; i += 1) { await type(` and she wrote line ${i} to the end of it`); await key('Enter', 'Enter', 13); await sleep(350); }
+    await sleep(1500);
     const signal = await ev("document.querySelectorAll('[data-flux3-compile] *').length");
     return [signal > 10, { signal }];
   });
