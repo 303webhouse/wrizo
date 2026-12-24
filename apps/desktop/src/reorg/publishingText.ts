@@ -96,10 +96,16 @@ export function wrapHtml(title: string, body: string): string {
 
 /** The Parts chosen, in the Doc's own order (`ids` null = every Part). The order of `ids` never matters. */
 export function chosenParts(parts: readonly PubPart[], ids: readonly string[] | null): PubPart[] {
-  const want = ids ? new Set(ids) : null;
-  const picked = want ? parts.filter((p) => want.has(p.id)) : parts.slice();
+  return withLists(pickedParts(parts, ids));
+}
+function pickedParts(parts: readonly PubPart[], ids: readonly string[] | null): PubPart[] {
+  if (!ids) return parts.slice();
+  const want = new Set(ids);
+  return parts.filter((p) => want.has(p.id));
+}
+// a list lists what goes out with it, and with nothing to list it stays behind: no bare heading (a Section that builds itself, store/builtSources.ts)
+function withLists(picked: PubPart[]): PubPart[] {
   if (!picked.some((p) => p.builds)) return picked;
-  // a list lists what goes out with it, and with nothing to list it stays behind: no bare heading
   const cited = picked.flatMap((p) => p.cites ?? []);
   return picked.flatMap((p) => { if (!p.builds) return [p]; const made = p.builds(cited); return made ? [{ ...p, ...made }] : []; });
 }
