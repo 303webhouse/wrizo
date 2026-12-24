@@ -208,7 +208,12 @@ const ruled = (lines) => {
   const where = (u) => u.href.split('/src/')[1];
   const eager = all.filter((u) => !u.href.includes('/studio/map/') && plainly('studio/land').test(lf(fs.readFileSync(u, 'utf8')))).map(where);
   const early = all.filter((u) => !u.href.includes('/studio/map/') && plainly('(studio|\\.)/map').test(lf(fs.readFileSync(u, 'utf8')))).map(where);
-  ok(eager.length === 0 && early.length === 0, 'N0c nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import)', [...eager, ...early].join(', '));
+  // SUPERSEDED (Fable, Dec 23, the L111 join: a place on a land is a sign and a name, and the Board plans its names by MOBILE-B's zoomPlan.ts, one small pure file that loads no land). The former line, verbatim:
+  //> ok(eager.length === 0 && early.length === 0, 'N0c nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import)', [...eager, ...early].join(', '));
+  const plan = lf(fs.readFileSync(new URL('studio/map/zoomPlan.ts', root), 'utf8')), signs = lf(fs.readFileSync(new URL('store/placeSigns.ts', root), 'utf8'));
+  const planOnly = !/^\s*import\s/m.test(plan) && [...signs.matchAll(/from\s+['"]([^'"]*studio\/[^'"]*)['"]/g)].every((m) => m[1] === '../studio/map/zoomPlan');
+  const loud = early.filter((f) => !(f === 'store/placeSigns.ts' && planOnly));
+  ok(eager.length === 0 && loud.length === 0, 'N0c [successor] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for the plan of the names, which loads nothing', [...eager, ...loud].join(', '));
 }
 
 // ---- N1 ----
