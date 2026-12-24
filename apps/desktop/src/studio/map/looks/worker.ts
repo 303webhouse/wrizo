@@ -7,20 +7,23 @@ import { drawsOf, type Draw } from './draws';
 import type { Choices } from './names';
 import { others } from './others';
 
-export interface Job extends Choices { id: number; held: string; w: number; h: number; look: string }
-export interface Done { id: number; pixels?: Uint8ClampedArray; failed?: string; ms?: number }
+export interface Job extends Choices { id: number; held: string; w: number; h: number; look: string; relief?: Relief; list?: true }
+/** a picture; or, before it, the ground it was worn from, for the door to keep; or the looks there are */
+export interface Done { id: number; pixels?: Uint8ClampedArray; failed?: string; ms?: number; relief?: Relief; looks?: string[] }
 
 const DRAWS: Partial<Record<string, Draw>> = drawsOf(others);
 let kept: { held: string; relief: Relief } | null = null;
 const port = self as unknown as { postMessage(m: Done, give?: ArrayBufferLike[]): void };
 
 self.onmessage = (e: MessageEvent<Job>) => {
-  const { id, held, w, h, look, view, night, colours, keep } = e.data;
+  const { id, held, w, h, look, view, night, colours, keep, relief, list } = e.data;
+  if (list) { port.postMessage({ id, looks: Object.keys(DRAWS) }); return; }
   try {
     const t0 = performance.now(), draw = DRAWS[look], land = read(held);
     if (!draw) throw new Error(`no look "${look}"`);
     if (!land) throw new Error('not a land');
-    if (kept?.held !== held) kept = { held, relief: reliefOf(land) };
+    if (relief) kept = { held, relief };
+    if (kept?.held !== held) { kept = { held, relief: reliefOf(land) }; port.postMessage({ id, relief: kept.relief }); }
     const pixels = draw(groundOf(land, windowOf(w, h), { relief: kept.relief }), { view, night, colours, keep });
     port.postMessage({ id, pixels, ms: Math.round(performance.now() - t0) }, [pixels.buffer]);
   } catch (err) {

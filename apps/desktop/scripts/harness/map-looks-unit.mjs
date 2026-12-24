@@ -164,28 +164,50 @@ for (const name of NAMES) {
   const asked = {};
   others['./sand.ts'] = { sandPicture: (g, look) => { asked.sand = look; return new Uint8ClampedArray(g.win.w * g.win.h * 4); } };
   others['./arbor.ts'] = { arborPicture: (g, look) => { asked.arbor = look; return new Uint8ClampedArray(g.win.w * g.win.h * 4); } };
+  // and VISUAL-B's flux, which answers in layers of colour: the door's bytes are made from them
+  others['./flux.ts'] = { flux: (g, opts) => { asked.flux = opts; const n = g.win.w * g.win.h; return { w: g.win.w, h: g.win.h, r: new Float32Array(n).fill(11), g: new Float32Array(n).fill(27), b: new Float32Array(n).fill(42) }; } };
   let worn = 0;
   const reliefOf = G.reliefOf;
   G.reliefOf = (land) => { worn += 1; return reliefOf(land); };
   load('map/looks/worker');
   const land = L.roll('coast', 9), held = L.hold(land), job = { id: 7, held, w: W, h: H, look: 'ink', view: '3d', night: false };
   globalThis.self.onmessage({ data: job });
-  const first = sent[0]?.m, want = R.render('ink', G.groundOf(L.read(held), G.windowOf(W, H)), { view: '3d' });
-  ok(first && first.id === 7 && !first.failed && first.pixels.length === W * H * 4 && sent[0].give?.[0] === first.pixels.buffer && first.pixels.every((v, i) => v === want[i]) && first.ms >= 0, 'L9 the worker answers with the look\'s picture of her land, and hands its bytes over', first?.failed);
+  // PARKED - SUPERSEDED (the strip and its try-on end a worker often, so it sends the ground it wore back first, for the door to keep): the pictures are no longer the first and only messages. The originals, verbatim,
+  // no longer run; their successors follow, reading the pictures apart from the other answers:
+  //   const first = sent[0]?.m, want = R.render('ink', G.groundOf(L.read(held), G.windowOf(W, H)), { view: '3d' });
+  //   ok(first && first.id === 7 && !first.failed && first.pixels.length === W * H * 4 && sent[0].give?.[0] === first.pixels.buffer && first.pixels.every((v, i) => v === want[i]) && first.ms >= 0, 'L9 the worker answers with the look\'s picture of her land, and hands its bytes over', first?.failed);
+  //   ok(sent[1]?.m.id === 8 && !sent[1].m.failed && worn === 1, 'L9 a second picture of the same land comes from the ground it kept', `${worn} worn`);
+  //   ok(sent[2]?.m.id === 9 && !sent[2].m.failed && given?.night === true && given.raised === true && given.sand === sand && asked.sand.raised === false && asked.sand.sand.sea.length === 3, 'L9 NOMAD\'s sand is given night, raised and the theme\'s colours; with none, its own', JSON.stringify(given));
+  //   ok(sent[4]?.m.id === 11 && !sent[4].m.failed && asked.arbor?.raised === true, 'L9 VISUAL-B\'s arbor is given raised');
+  //   ok(sent[5]?.m.id === 12 && typeof sent[5].m.failed === 'string' && sent[6]?.m.id === 13 && typeof sent[6].m.failed === 'string', 'M9 a job it cannot draw is answered with the reason, not silence');
+  const answers = () => sent.filter((x) => !x.m.relief && !x.m.looks);
+  const worked = sent[0]?.m, first = answers()[0]?.m, want = R.render('ink', G.groundOf(L.read(held), G.windowOf(W, H)), { view: '3d' });
+  ok(worked?.id === 7 && worked.relief?.z instanceof Float32Array && sent.length === 2, 'L9 the ground it wore is sent back before the picture', String(sent.length));
+  ok(first && first.id === 7 && !first.failed && first.pixels.length === W * H * 4 && answers()[0].give?.[0] === first.pixels.buffer && first.pixels.every((v, i) => v === want[i]) && first.ms >= 0, 'L9 the worker answers with the look\'s picture of her land, and hands its bytes over', first?.failed);
   globalThis.self.onmessage({ data: { ...job, id: 8, view: undefined } });
-  ok(sent[1]?.m.id === 8 && !sent[1].m.failed && worn === 1, 'L9 a second picture of the same land comes from the ground it kept', `${worn} worn`);
+  ok(answers()[1]?.m.id === 8 && !answers()[1].m.failed && worn === 1 && sent.length === 3, 'L9 a second picture of the same land comes from the ground it kept', `${worn} worn`);
   const sand = { lo: [1, 2, 3], mid: [4, 5, 6], hi: [7, 8, 9], top: [10, 11, 12], sea: [13, 14, 15] };
   globalThis.self.onmessage({ data: { ...job, id: 9, look: 'sand', night: true, colours: sand } });
   const given = asked.sand;
   globalThis.self.onmessage({ data: { ...job, id: 10, look: 'sand', night: false, view: undefined } });
-  ok(sent[2]?.m.id === 9 && !sent[2].m.failed && given?.night === true && given.raised === true && given.sand === sand && asked.sand.raised === false && asked.sand.sand.sea.length === 3, 'L9 NOMAD\'s sand is given night, raised and the theme\'s colours; with none, its own', JSON.stringify(given));
+  ok(answers()[2]?.m.id === 9 && !answers()[2].m.failed && given?.night === true && given.raised === true && given.sand === sand && asked.sand.raised === false && asked.sand.sand.sea.length === 3, 'L9 NOMAD\'s sand is given night, raised and the theme\'s colours; with none, its own', JSON.stringify(given));
   globalThis.self.onmessage({ data: { ...job, id: 11, look: 'arbor' } });
-  ok(sent[4]?.m.id === 11 && !sent[4].m.failed && asked.arbor?.raised === true, 'L9 VISUAL-B\'s arbor is given raised');
+  ok(answers()[4]?.m.id === 11 && !answers()[4].m.failed && asked.arbor?.raised === true, 'L9 VISUAL-B\'s arbor is given raised');
   globalThis.self.onmessage({ data: { ...job, id: 12, look: 'no-such-look' } });
   globalThis.self.onmessage({ data: { ...job, id: 13, held: 'not a land' } });
-  ok(sent[5]?.m.id === 12 && typeof sent[5].m.failed === 'string' && sent[6]?.m.id === 13 && typeof sent[6].m.failed === 'string', 'M9 a job it cannot draw is answered with the reason, not silence');
+  ok(answers()[5]?.m.id === 12 && typeof answers()[5].m.failed === 'string' && answers()[6]?.m.id === 13 && typeof answers()[6].m.failed === 'string', 'M9 a job it cannot draw is answered with the reason, not silence');
+  // a ground handed back to it is used, not worn again; and it says which looks it can draw
+  const other = L.hold(L.roll('islands', 4)), had = worn;
+  globalThis.self.onmessage({ data: { ...job, id: 14, held: other, relief: reliefOf(L.read(other)) } });
+  ok(answers()[7]?.m.id === 14 && !answers()[7].m.failed && worn === had, 'L9 a ground handed back to it is not worn again', `${worn - had} worn`);
+  globalThis.self.onmessage({ data: { id: 15, list: true } });
+  const listed = sent.at(-1)?.m.looks;
+  ok(!!listed && ['ink', 'sand', 'arbor'].every((k) => listed.includes(k)) && !listed.includes('machina'), 'L9 it says which looks it can draw', JSON.stringify(listed));
   const bare = D.drawsOf({});
-  ok(bare.ink && !bare.sand && !bare.arbor, 'M9b a look whose file is not there is not offered');
+  ok(bare.ink && !bare.sand && !bare.arbor && !bare.flux, 'M9b a look whose file is not there is not offered');
+  globalThis.self.onmessage({ data: { ...job, id: 16, look: 'flux' } });
+  const lit = sent.at(-1)?.m;
+  ok(lit?.id === 16 && !lit.failed && asked.flux?.view === '3d' && lit.pixels.length === W * H * 4 && lit.pixels[0] === 11 && lit.pixels[2] === 42 && lit.pixels[3] === 255, 'L9 VISUAL-B\'s flux is given 3D, and its layers are handed over as bytes', JSON.stringify([lit?.failed, asked.flux]));
   G.reliefOf = reliefOf;
   delete globalThis.self;
 }
@@ -216,6 +238,19 @@ for (const name of NAMES) {
   ok(got?.image.width === 16 && got.image.height === 10 && got.ms === 5, 'L11 the newer wish is answered with its picture');
   const kept = await map.paint(wish('b'));
   ok(kept?.image === got?.image && kept.ms === 0 && made[1].jobs.length === 1, 'L11 a picture just made comes back without drawing it again');
+  {
+    const before = made.length, again = door.painter(make);
+    const half = again.paint(wish('g'));
+    const ground = { z: new Float32Array(4) };
+    made.at(-1).onmessage({ data: { id: made.at(-1).jobs.at(-1).id, relief: ground } });   // the worker sends the ground it wore
+    again.paint({ ...wish('g'), view: '3d' });   // she turns to 3D before the picture is done
+    ok(await half === null && made.length === before + 2 && made.at(-2).ended && made.at(-1).jobs.at(-1).relief === ground, 'L11 a dropped worker\'s ground is handed to the next, so it is not worn twice');
+    ok(again.peek(wish('b'))?.ms === 0 && again.peek(wish('nothing')) === null, 'L11 a picture in hand can be looked for without drawing');
+    const asking = again.looks();
+    made.at(-1).onmessage({ data: { id: 0, looks: ['ink'] } });
+    ok(JSON.stringify(await asking) === '["ink"]', 'L11 the door tells which looks its worker draws');
+    again.end();
+  }
   const failed = map.paint(wish('c'));
   answer(made[1], { pixels: undefined, failed: 'no' });
   const broke = map.paint(wish('d'));
@@ -233,7 +268,9 @@ for (const name of NAMES) {
 {
   const n = load('map/looks/names');
   const at = (pick, theme) => n.lookInForce(pick, theme);
-  ok(at(undefined, 'machina') === 'machina' && at(undefined, 'plateau') === 'arbor' && at(undefined, 'nomad') === 'sand' && at(undefined, 'flux') === 'machina' && at('ink', 'nomad') === 'ink' && at('machina', 'plateau') === 'machina' && at('zzz', 'plateau') === 'arbor', 'L12 the look in force is her pick, else the theme\'s own');
+  // PARKED - SUPERSEDED by Flux's own map look (Fable, Dec 23, 8:41 pm: put arbor and flux in): a Flux map with no pick wears Flux's look, not Machina's lines. The original, verbatim, no longer runs; its successor follows:
+  //   ok(at(undefined, 'machina') === 'machina' && at(undefined, 'plateau') === 'arbor' && at(undefined, 'nomad') === 'sand' && at(undefined, 'flux') === 'machina' && at('ink', 'nomad') === 'ink' && at('machina', 'plateau') === 'machina' && at('zzz', 'plateau') === 'arbor', 'L12 the look in force is her pick, else the theme\'s own');
+  ok(at(undefined, 'machina') === 'machina' && at(undefined, 'plateau') === 'arbor' && at(undefined, 'nomad') === 'sand' && at(undefined, 'flux') === 'flux' && at('ink', 'nomad') === 'ink' && at('machina', 'plateau') === 'machina' && at('flux', 'machina') === 'flux' && at('zzz', 'plateau') === 'arbor', 'L12 the look in force is her pick, else the theme\'s own, Flux\'s among them');
 }
 
 // ---- L8 ----
