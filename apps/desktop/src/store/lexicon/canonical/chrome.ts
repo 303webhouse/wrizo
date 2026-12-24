@@ -2877,7 +2877,7 @@ export const CANONICAL_CHROME = {
   mobileSectionThere: 'This Section is drawn on the computer.',
   mobileLandThere: 'The land is drawn on the computer.',
   mobileKeptThere: 'Kept from Silhouettes. The drawing shows on a computer.',
-  mobileMapAlt: 'Her map',
+  mobileMapAlt: 'The Map',
   mobileMapOpen: 'Open the Map',
   mobileComment: 'Comment',
   mobileMarksMoved: 'Marks on words that have changed',
