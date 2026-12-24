@@ -234,7 +234,7 @@
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside > .wz-who-mid{ grid-area:1 / 2; padding:0; }
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside > .wz-who-right{ grid-area:2 / 1 / 3 / 3; display:grid; grid-template-rows:minmax(0,1fr); grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:0 36px; min-height:0; }
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside .wz-who-said{ display:flex; flex-direction:column; min-height:0; }
-  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside .wz-who-lines{ flex:1 1 auto; min-height:0; overflow-y:auto; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside .wz-who-lines{ flex:0 1 auto; min-height:0; overflow-y:auto; }   /* it ends under its last line, as on the full screen */
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside .wz-who-years{ min-height:0; overflow-y:auto; }
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside > .wz-who-cast{ grid-area:3 / 1 / 4 / 3; position:static; height:auto; }
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside > .wz-who-cast.tray{ overflow:visible; }

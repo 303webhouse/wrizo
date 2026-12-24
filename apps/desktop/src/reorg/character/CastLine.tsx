@@ -51,7 +51,9 @@ export default function CastLine({ cast, on, w, h, big, names, name, quiet = fal
     });
     return { list, total: x };
   }, [cast, engine, s, name, big, w, quiet]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const pad = 40, inner = (at.total + pad * 2) * s, wide = Math.max(w, inner), vw = wide / s, x0 = (at.total - vw) / 2;
+  // room at both ends for an end name wider than the body it stands under (it was cut at the left at 1366)
+  const over = (a: (typeof at.list)[number] | undefined, side: number) => (a ? Math.max(0, (a.row.name.length * name * 0.6) / s / 2 - side) : 0), first = at.list[0], last = at.list[at.list.length - 1];
+  const pad = 40 + Math.max(over(first, first ? first.mid - first.x : 0), over(last, last ? last.x + last.width - last.mid : 0)), inner = (at.total + pad * 2) * s, wide = Math.max(w, inner), vw = wide / s, x0 = (at.total - vw) / 2;
   const scroller = useRef<HTMLDivElement>(null);
   const turnRef = useRef(onTurn);
   turnRef.current = onTurn;
