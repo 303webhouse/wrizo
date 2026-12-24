@@ -511,7 +511,7 @@ export function upsert<T extends { id: string; updatedAt: string }>(
   const index = collection.findIndex(r => r.id === record.id);
   // #79: the page is about to go dirty for the first time since its last sync: keep the text it has NOW (the server's, as this device last saw it) as the base of a later merge (persistence/syncBase.ts)
   if (name === 'journalEntries' && index >= 0 && !dirty[name].has(record.id)) {
-    noteSyncBase(record.id, (collection[index] as unknown as { text?: unknown }).text);
+    noteSyncBase(record.id, (collection[index] as unknown as { text?: unknown }).text, (collection[index] as unknown as { updatedAt: string }).updatedAt);
     setBoardBase(collection[index] as unknown as JournalEntry);
   }
   if (index >= 0) {
@@ -673,7 +673,7 @@ function unwatch(): void {
 }
 if (typeof window !== 'undefined') (window as unknown as { wrizoEarlyReads?: string[] }).wrizoEarlyReads = early;
 
-if (idbOn) useBaseRows({ get: (id) => sideGet('syncBases', id), all: () => sideRows('syncBases'), write: (puts, dels) => { void sideWrite('syncBases', puts, dels); } });
+if (idbOn) useBaseRows({ get: (id) => sideGet('syncBases', id), all: () => sideRows('syncBases'), write: (puts, dels) => { void sideWrite('syncBases', puts, dels); }, stored: () => idbGetAll<SideRow>(STORES, 'syncBases') });
 
 // no database at all, on a device whose rows have moved (a private window of another kind, a browser that switched it off): the same refusal, never the old words
 function refused(): Promise<void> {

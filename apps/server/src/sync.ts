@@ -405,7 +405,9 @@ async function upsertDrawers(userId: string, records: any[], acked: string[] = [
   return rejected;
 }
 
-export async function upsertJournalEntries(userId: string, records: any[], acked: string[] = []): Promise<string[]> {
+// THE ACCOUNT TAKES A ROW ONLY IF IT STILL SAYS WHAT THE SENDER STARTED FROM (Fable, Dec 24): a Page or Board arrives with `baseAt`, the stamp of the account's copy its change began from. Where the stored row has
+// another stamp by now, nothing is written and the stored row goes back in `stale`, for the sender to merge and send again. A sender that says no `baseAt` (an older build) is written as before: newer wins.
+export async function upsertJournalEntries(userId: string, records: any[], acked: string[] = [], stale: any[] = []): Promise<string[]> {
   const rejected: string[] = [];
   const purged = await purgedIdsOf('journal_entries', userId, records.filter((x) => x?.id).map((x) => x.id));
   // THEME-UNLOCK-COUNT: summed across this whole push, one update at the end (see below) rather
@@ -435,6 +437,7 @@ export async function upsertJournalEntries(userId: string, records: any[], acked
       // third, unrelated jsonb field no word count here or in the backfill ever reads - board
       // cards don't count, by never being asked about.
       const before = await pool.query(`select text from journal_entries where id = $1 and user_id = $2`, [e.id, userId]);
+      const baseAt = typeof e.baseAt === 'string' && !Number.isNaN(Date.parse(e.baseAt)) ? e.baseAt : null;
       const oldWords = wordCount(before.rows[0]?.text);
       const result = await pool.query(
         `insert into journal_entries
@@ -465,12 +468,19 @@ export async function upsertJournalEntries(userId: string, records: any[], acked
            synced_at = now()
          where journal_entries.user_id = excluded.user_id
            and excluded.updated_at > journal_entries.updated_at
+           and ($26::timestamptz is null or date_trunc('milliseconds', journal_entries.updated_at) = $26::timestamptz)
            and journal_entries.purged_at is null`,
         [e.id, userId, e.projectId ?? null, e.text ?? '', e.sessionId ?? null,
          e.starred ?? null, e.source ?? null, e.shelved ?? false, e.beatId ?? null, e.pageType ?? null,
          e.orderIndex ?? null, e.importedAt ?? null, JSON.stringify(e.boxes ?? null), JSON.stringify(e.script ?? null), e.origin ?? null, JSON.stringify(e.tutor ?? null), JSON.stringify(e.tags ?? null), JSON.stringify(e.routedProjectIds ?? null), JSON.stringify(e.strokes ?? null),
-         e.deletedAt ?? null, e.createdAt, e.updatedAt, e.planBoardId ?? null, JSON.stringify(e.pageSettings ?? null), JSON.stringify(e.pageLinks ?? null)],
+         e.deletedAt ?? null, e.createdAt, e.updatedAt, e.planBoardId ?? null, JSON.stringify(e.pageSettings ?? null), JSON.stringify(e.pageLinks ?? null), baseAt],
       );
+      if ((result.rowCount ?? 0) === 0 && baseAt) {
+        // refused because another write got there since? (not: this very write sent again, or an older copy of an unchanged row)
+        const { rows } = await pool.query(`select * from journal_entries where id = $1 and user_id = $2 and purged_at is null`, [e.id, userId]);
+        const held = rows[0] ? rowToJournalEntry(rows[0]) : null;
+        if (held && held.updatedAt !== new Date(baseAt).toISOString() && held.updatedAt !== new Date(e.updatedAt).toISOString()) stale.push(held);
+      }
       // THEME-UNLOCK-COUNT: `rowCount` is 0 when the on-conflict WHERE clause above didn't match
       // (a stale updated_at, or a purged row) - the same signal every other reader of this
       // statement's acceptance would use. Only an ACCEPTED write's delta counts.
@@ -656,7 +666,8 @@ syncRouter.post('/sync', asyncHandler(async (req: Request, res: Response) => {
   addRejected('sessions', await upsertSessions(userId, Array.isArray(push.sessions) ? push.sessions : []));
   addRejected('drafts', await upsertDrafts(userId, Array.isArray(push.drafts) ? push.drafts : []));
   addRejected('drawers', await upsertDrawers(userId, Array.isArray(push.drawers) ? push.drawers : [], acked.drawers));
-  addRejected('journalEntries', await upsertJournalEntries(userId, Array.isArray(push.journalEntries) ? push.journalEntries : [], acked.journalEntries));
+  const stale: any[] = [];
+  addRejected('journalEntries', await upsertJournalEntries(userId, Array.isArray(push.journalEntries) ? push.journalEntries : [], acked.journalEntries, stale));
 
   // ITEM 198 - the cursor is POSTGRES's clock, taken after the pushes and before the pulls (see dbNow).
   const serverTime = await dbNow();
@@ -670,6 +681,8 @@ syncRouter.post('/sync', asyncHandler(async (req: Request, res: Response) => {
     // every optional field; a client that predates this ticket simply
     // never sees the key.
     ...(Object.keys(rejected).length > 0 ? { rejected } : {}),
+    // rows another write reached first: the stored ones, to merge and send again (absent in the ordinary case)
+    ...(stale.length > 0 ? { stale: { journalEntries: stale } } : {}),
     // DELETE FOR GOOD - absent when nothing was refused onto a shell (the ordinary case), the `rejected` shape exactly
     ...(Object.values(acked).some((ids) => ids.length > 0)
       ? { acknowledgedPurged: Object.fromEntries(Object.entries(acked).filter(([, ids]) => ids.length > 0)) } : {}),

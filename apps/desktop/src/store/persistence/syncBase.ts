@@ -13,7 +13,7 @@ import type { JournalEntry } from '../../types';
 // writes only that key, and the small index (page ids and their sizes, oldest first, for the bound) is read again before it is changed. A write is one page's text, never the whole store.
 // ON INDEXEDDB (storage step 2) the bases are rows of the device database, under the same bounds; persistence/core.ts holds them and hands them in here (this file imports nothing of it: two checks read it alone)
 type Row = { id: string; updatedAt: string } & Record<string, unknown>;
-export interface BaseRows { get(id: string): Row | undefined; all(): Row[]; write(puts: Row[], dels?: string[]): void }
+export interface BaseRows { get(id: string): Row | undefined; all(): Row[]; write(puts: Row[], dels?: string[]): void; stored(): Promise<Row[]> }
 let db: BaseRows | null = null;
 export function useBaseRows(rows: BaseRows | null): void { db = rows; }
 // HOW FAR THE SYNC HAS READ is kept with the rows too (persistence/core.ts hands in how): it comes through here because the checks that stand in the rest of the store for store/sync.ts take this file as it is
@@ -41,20 +41,29 @@ function writeIndex(ix: Index): void {
   try { localStorage.setItem(INDEX, JSON.stringify(ix)); } catch { /* the bound is best effort */ }
 }
 
-function writeRow(id: string, text: string): void {
+// THE STAMPS (Fable, Dec 24), kept beside the base: `from`, the updatedAt of the account's copy this device's change started from; `sent`, that of the last row it sent (a send whose answer was lost is then known as
+// its own). Every window of the app reads them from the store, never from its own memory, at the moment it sends.
+export interface Stamps { from?: string; sent?: string }
+const STAMP = '#stamp';
+const stampsIn = (r: Record<string, unknown> | null | undefined): Stamps => ({ ...(typeof r?.from === 'string' ? { from: r.from } : {}), ...(typeof r?.sent === 'string' ? { sent: r.sent } : {}) });
+const oldStamps = (id: string): Stamps => { try { return stampsIn(JSON.parse(localStorage.getItem(PAGE + id + STAMP) ?? 'null') as Record<string, unknown> | null); } catch { return {}; } };
+
+function writeRow(id: string, text: string, stamps: Stamps = {}): void {
   if (text.length > MAX_CHARS) { dropSyncBase(id); return; }
+  const kept = stampsIn((db as BaseRows).get(id));
   const rows = (db as BaseRows).all().filter((r) => r.id !== id).sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
   let chars = rows.reduce((n, r) => n + String(r.text).length, 0) + text.length;
   const gone: string[] = [];
   while (rows.length && (rows.length + 1 > MAX_ENTRIES || chars > MAX_CHARS)) { const old = rows.shift() as Row; chars -= String(old.text).length; gone.push(old.id); }
-  (db as BaseRows).write([{ id, text, updatedAt: new Date().toISOString() }], gone);
+  (db as BaseRows).write([{ id, text, ...kept, ...stamps, updatedAt: new Date().toISOString() }], gone);
 }
 
-function write(id: string, text: string): void {
-  if (db) { writeRow(id, text); return; }
+function write(id: string, text: string, stamps: Stamps = {}): void {
+  if (db) { writeRow(id, text, stamps); return; }
   try {
     if (text.length > MAX_CHARS) { dropSyncBase(id); return; }   // one page past the whole bound keeps no base: the old rule
     localStorage.setItem(PAGE + id, text);
+    if (stamps.from || stamps.sent) localStorage.setItem(PAGE + id + STAMP, JSON.stringify({ ...oldStamps(id), ...stamps }));
     const ix = readIndex().filter((e) => e[0] !== id);
     ix.push([id, text.length]);
     let chars = ix.reduce((n, e) => n + e[1], 0);
@@ -67,16 +76,33 @@ function write(id: string, text: string): void {
   } catch { /* no base is kept: the old rule applies for that page */ }
 }
 
-/** The page just went dirty: keep the text it had before this edit, unless a base is already kept (the older one is the one that matters). */
-export function noteSyncBase(id: string, text: unknown): void {
+/** The page just went dirty: keep the text it had before this edit, unless a base is already kept (the older one is the one that matters). `from`: that copy's stamp. */
+export function noteSyncBase(id: string, text: unknown, from?: string): void {
   if (typeof text !== 'string') return;
   if (db) { if (db.get(id)) return; }
   else { try { if (localStorage.getItem(PAGE + id) !== null) return; } catch { return; } }
-  write(id, text);
+  write(id, text, from ? { from } : {});
 }
 
-/** Replace the base (after a merge or a push that landed while the writer typed on); it is the newest now. */
-export function setSyncBase(id: string, text: string): void { write(id, text); }
+/** Replace the base (after a merge or a push that landed while the writer typed on); it is the newest now. `from`: the account's stamp of that text. */
+export function setSyncBase(id: string, text: string, from?: string): void { write(id, text, from ? { from } : {}); }
+
+/** Stamps of a Page that keeps a base (none is kept without one). `from` only moves forward. */
+export function noteStamp(id: string, patch: Stamps): void {
+  const base = getSyncBase(id);
+  if (base === null) return;
+  const had = stampsOf(id);
+  const next: Stamps = { ...patch };
+  if (next.from && had.from && next.from <= had.from) delete next.from;
+  if ((next.from ?? had.from) !== had.from || (next.sent ?? had.sent) !== had.sent) write(id, base, next);
+}
+export function stampsOf(id: string): Stamps { return db ? stampsIn(db.get(id)) : oldStamps(id); }
+/** As the store holds them now: another window's among them. */
+export async function storedStamps(ids: readonly string[]): Promise<Map<string, Stamps>> {
+  if (!db) return new Map(ids.map((id) => [id, oldStamps(id)]));
+  const rows = new Map((await db.stored()).map((r) => [r.id, r]));
+  return new Map(ids.map((id) => [id, stampsIn(rows.get(id) ?? db?.get(id))]));
+}
 
 export function getSyncBase(id: string): string | null {
   if (db) { const r = db.get(id); return r ? String(r.text) : null; }
@@ -87,7 +113,7 @@ export function getSyncBase(id: string): string | null {
 export function dropSyncBase(id: string): void {
   if (db) { const gone = [id, id + '#board'].filter((k) => (db as BaseRows).get(k)); if (gone.length) db.write([], gone); return; }
   try {
-    const ids = [id, id + '#board'];   // a Board's Card marks go with its text base (boardBase.ts)
+    const ids = [id, id + '#board', id + STAMP];   // a Board's Card marks and the stamps go with its text base
     for (const k of ids) localStorage.removeItem(PAGE + k);
     const ix = readIndex();
     if (ix.some((e) => ids.includes(e[0]))) writeIndex(ix.filter((e) => !ids.includes(e[0])));

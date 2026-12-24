@@ -6,6 +6,7 @@
 //   T4  A comes back: it holds both lines (the sync base, now in the database, made the three-way merge), and so does the server; A's new Page reaches the server
 //   T5  B again: both lines, and A's new Page
 //   T6  two windows of A with no network, each edits a Page, the browser is killed: at the next start both go
+//   T7  another write lands on the account between A's pull and A's push (Fable, Dec 24: the account takes a row only if it still says what the sender started from): both lines, on the account and on A
 // Every edit comes eight seconds after its visit opens and the kill ten seconds after it (Fable, Dec 24, 10:15): Chrome puts the small store on the disk five seconds after its first change and then about once a
 // minute, so what is written here is in the database and NOT in the small store when the browser dies.
 //   gh workflow run harness.yml --ref ci/actions-harness -f ref=<full sha> -f files=fix-storage-two-devices-pg-ci.mjs -f leg=default -f shards=1
@@ -142,8 +143,18 @@ await visit('a', 'T6', async () => {
   const page = await serverWaits('two-page', ['window one']), made = await serverWaits('two-new', ['window two']);
   ok('T6 two windows, no network, one edit each: at the next start both go', held && (page || '').includes('window one') && (made || '').includes('window two'), J([held, page, made]));
 });
+await visit('a', 'T7', async (app, js) => {
+  await sleep(8000);
+  // the moment the push leaves, another device's write (stamped between the account's copy and A's edit) reaches the account first: A's page must not go over it
+  await js("(() => { const before = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'two-page'); const real = window.fetch.bind(window); window.__between = 0; window.fetch = async (url, opts) => { if (!window.__between && url === '/api/sync' && opts && opts.body && (JSON.parse(opts.body).push?.journalEntries ?? []).some((e) => e.id === 'two-page')) { window.__between = 1; const theirs = { ...before, text: before.text + '\\nthe line from between', updatedAt: new Date(Date.parse(before.updatedAt) + 1).toISOString() }; delete theirs.baseAt; await real(url, { ...opts, body: JSON.stringify({ lastSyncAt: null, push: { journalEntries: [theirs] }, pull: false }) }); } return real(url, opts); }; return null; })()");
+  await js(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'two-page'); window.wrizoPatchEntry('two-page', { text: e.text + '\\nthe line typed on A' }); window.wrizoFlushNow(); return null; })()`);
+  const want = ['the line from between', 'the line typed on A'];
+  const there = await serverWaits('two-page', want, 60000), here = await waitsOn(js, 'two-page', want);
+  const between = await js('window.__between');
+  ok('T7 another write lands between A\'s pull and its push: both lines, on the account and on A', between === 1 && want.every((h) => (there || '').includes(h) && (here || '').includes(h)), J([between, there, here]));
+});
 server.kill('SIGKILL');
 await db.end();
 const passed = checks.filter(Boolean).length;
-say(passed === checks.length && checks.length === 6 ? `\n${NAME}: PASS (${checks.length} checks)` : `\n${NAME}: FAIL - ${checks.length - passed}/${checks.length} failed (of 6)`);
-process.exit(passed === checks.length && checks.length === 6 ? 0 : 1);
+say(passed === checks.length && checks.length === 7 ? `\n${NAME}: PASS (${checks.length} checks)` : `\n${NAME}: FAIL - ${checks.length - passed}/${checks.length} failed (of 7)`);
+process.exit(passed === checks.length && checks.length === 7 ? 0 : 1);

@@ -1,4 +1,4 @@
-import { type BoardBase, BOARD_OWN, canon, clearSyncBases, getBoardBase, getSyncBase, markOf, noteSyncBase, setBoardBase, setSyncBase } from './syncBase';
+import { type BoardBase, BOARD_OWN, canon, clearSyncBases, getBoardBase, getSyncBase, markOf, noteStamp, noteSyncBase, setBoardBase, setSyncBase, stampsOf } from './syncBase';
 import { carryPageSettings } from '../carryPageSettings';
 import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer } from '../../types';
 import { clearProofingLocal } from '../proofing';
@@ -35,7 +35,7 @@ export interface RemoteRecords {
 // Page about to be unsynced.
 function sendSkyBack(name: CollectionName, page: JournalEntry, from: JournalEntry): void {
   page.updatedAt = new Date(Date.parse(from.updatedAt) + 1).toISOString();
-  noteSyncBase(from.id, from.text);
+  noteSyncBase(from.id, from.text, from.updatedAt);
   dirty[name].add(from.id);
   persistDirty();
   scheduleFlush(name);
@@ -68,6 +68,9 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
     if (!ignoreDirty && dirty[name].has(rec.id)) {
       // local unsynced edit wins - but its BOARD BOXES still merge by per-box change time (BOARD CONTEXT MENU): a newer tombstone / purge from elsewhere must not be undone by a stale local copy of the card
       if (name === 'journalEntries') {
+        // HER OWN LAST SEND (Fable, Dec 24): its answer was lost and it comes back as if another's. It is what her copy here grew from: it becomes the base and nothing is merged, or her newer paragraph would stand twice
+        const own = rec as unknown as JournalEntry;
+        if (stampsOf(rec.id).sent === rec.updatedAt && typeof own.text === 'string') { setSyncBase(rec.id, own.text, rec.updatedAt); setBoardBase(own); continue; }
         const idx = collection.findIndex(r => r.id === rec.id);
         if (idx >= 0) {
           const loc = collection[idx] as unknown as JournalEntry, rem = rec as unknown as JournalEntry;
@@ -78,6 +81,7 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
           // the goals unite; the words and who wins them stay as above. The time moves only when this copy already beats the pulled one, so a push already on its way cannot leave the goals behind.
           const sky = carryPageSettings(loc, rem);
           if (sky) { loc.pageSettings = sky; if (loc.updatedAt > rem.updatedAt) loc.updatedAt = new Date(Date.parse(loc.updatedAt) + 1).toISOString(); changed = true; }
+          noteStamp(rec.id, { from: rec.updatedAt });   // this copy is taken in: what goes next starts from it
         }
       } else if (name === 'projects') {
         // HER SWATCHES (INK I2b): the unsynced copy here stays the winner, and takes the colours the other device made. The time moves only when this copy already beats the pulled one (as the goals' carry above): an OLDER copy keeps its older time, so the account does not take it over a newer title, font or Trash on the other device
@@ -105,7 +109,7 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
           if (JSON.stringify(merged) !== JSON.stringify(inc.boxes ?? [])) {
             inc.boxes = merged;
             inc.updatedAt = new Date(Date.parse(rec.updatedAt) + 1).toISOString();   // the account takes only a newer stamp
-            noteSyncBase(rec.id, inc.text);
+            noteSyncBase(rec.id, inc.text, rec.updatedAt);
             setBoardBase(rec as unknown as JournalEntry);
             dirty[name].add(rec.id); persistDirty();
           }
@@ -140,8 +144,8 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
 // three texts are merged (store/textMerge.ts, the #76 whole-line merge): the BASE is the text this device last synced (persistence/syncBase.ts), MINE the page here, THEIRS the pulled one. The merged page stays dirty and is stamped
 // newer than the pulled copy, so the next push carries it and wins at the server; the pulled text becomes the new base, so the same pull merges once. No base kept (evicted, or a page this device never synced): the old rule, this
 // device's text wins. A deleted page is never merged. Returns true when the page here changed.
-function mergeRemoteTextInto(loc: JournalEntry, rem: JournalEntry): boolean {
-  if (typeof loc.text !== 'string' || typeof rem.text !== 'string' || loc.deletedAt || rem.deletedAt || (rem as { purgedAt?: string }).purgedAt) return false;
+function mergeRemoteTextInto(loc: JournalEntry, rem: JournalEntry, inTrashToo = false): boolean {
+  if (typeof loc.text !== 'string' || typeof rem.text !== 'string' || (!inTrashToo && (loc.deletedAt || rem.deletedAt)) || (rem as { purgedAt?: string }).purgedAt) return false;
   if (rem.text === loc.text) return false;
   const base = getSyncBase(loc.id);
   if (base === null || rem.text === base) return false;   // no base: the old rule; the server's text is the one this device started from: every word of it is already here
@@ -149,7 +153,7 @@ function mergeRemoteTextInto(loc: JournalEntry, rem: JournalEntry): boolean {
   if (loc.pageType === 'script' && loc.script && rem.script) {
     const s = mergeScriptDocs(base, loc.script, rem.script);
     noteMerge({ at: 'sync-merge-script', base, mine: loc.text, theirs: rem.text, out: s.text });
-    setSyncBase(loc.id, rem.text);
+    setSyncBase(loc.id, rem.text, rem.updatedAt);
     if (s.text === loc.text) return false;
     loc.script = s.doc;
     loc.text = s.text;
@@ -160,7 +164,7 @@ function mergeRemoteTextInto(loc: JournalEntry, rem: JournalEntry): boolean {
   }
   const r = mergeText(base, loc.text, rem.text);
   noteMerge({ at: 'sync-merge', base, mine: loc.text, theirs: rem.text, out: r.text });
-  setSyncBase(loc.id, rem.text);
+  setSyncBase(loc.id, rem.text, rem.updatedAt);
   if (r.text === loc.text) return false;
   loc.text = r.text;
   const now = new Date().toISOString();
@@ -229,7 +233,23 @@ function mergeBoxesInto(target: JournalEntry, primary: JournalEntry, secondary: 
   return true;
 }
 
-export function applyRemoteRecords(remote: RemoteRecords): void {
+// THE ACCOUNT REFUSED THESE (another write got there first): each stored row is merged in as a pulled one is, and her copy, now grown from it, is stamped newer so the next send is taken.
+function grownFrom(rows: JournalEntry[]): void {
+  for (const rem of rows) {
+    const loc = cache.journalEntries.find((e) => e.id === rem.id);
+    if (!loc || !dirty.journalEntries.has(rem.id)) continue;
+    // put in the Trash (or taken out) elsewhere after her edit: that stands, and her words go with it
+    if (rem.updatedAt > loc.updatedAt && !rem.deletedAt !== !loc.deletedAt) loc.deletedAt = rem.deletedAt;
+    if (loc.deletedAt || rem.deletedAt) mergeRemoteTextInto(loc, rem, true);
+    if (loc.updatedAt <= rem.updatedAt) loc.updatedAt = new Date(Math.max(Date.now(), Date.parse(rem.updatedAt) + 1)).toISOString();
+    noteStamp(rem.id, { from: rem.updatedAt });
+  }
+  scheduleFlush('journalEntries');
+  notify();
+}
+
+/** `refused`: these came back because the account would not take ours over them (sync.ts). */
+export function applyRemoteRecords(remote: RemoteRecords, refused = false): void {
   let changed = false;
   changed = applyCollection('projects', cache.projects, remote.projects) || changed;
   changed = applyCollection('storyPlans', cache.storyPlans, remote.storyPlans) || changed;
@@ -240,6 +260,7 @@ export function applyRemoteRecords(remote: RemoteRecords): void {
   changed = applyCollection('drawers', cache.drawers, remote.drawers) || changed;
   if (changed) notify();
   announcePurged();
+  if (refused) grownFrom(remote.journalEntries ?? []);
 }
 
 
