@@ -89,15 +89,16 @@ await withHarness(async (app) => {
 
   await openBoard(app, 'pb-b2');
   const n4 = (await rows(app)).length;
-  const started = await press(app, '.board-pair');
+  // B5, B6, B7 pressed and looked for '.board-pair' until Dec 23 (the Nomad five, Fable, Dec 23, 2:40 pm, item 2: one button leads to a Board's Pages in every theme; it says "Start Pages" until the Board has some. The second button, .board-pair, went).
+  const started = await press(app, '[data-board-door="page"][data-start]');
   const h5 = await hash(app);
   ok('B5 "Start Pages" on an unpaired Board opens the same unsaved Page, writing nothing', started && /\/page\/new/.test(h5) && h5.includes('pair=pb-b2') && (await rows(app)).length === n4, { started, h5, rows: [n4, (await rows(app)).length] });
 
   await openBoard(app, 'pb-b2');
   all = await rows(app);
-  ok('B6 left without a word: nothing is saved and the Board stays unpaired', all.length === n4 && !all.some((e) => e.planBoardId === 'pb-b2') && await app.evalJs("!!document.querySelector('.board-pair')"), { rows: [n4, all.length], paired: all.filter((e) => e.planBoardId === 'pb-b2').map((e) => e.id) });
+  ok('B6 left without a word: nothing is saved and the Board stays unpaired', all.length === n4 && !all.some((e) => e.planBoardId === 'pb-b2') && await app.evalJs("!!document.querySelector('[data-board-door=\"page\"][data-start]')"), { rows: [n4, all.length], paired: all.filter((e) => e.planBoardId === 'pb-b2').map((e) => e.id) });
 
-  await press(app, '.board-pair');
+  await press(app, '[data-board-door="page"][data-start]');
   await word(app, 'Second beginning.');
   all = await rows(app);
   const second = bornBy(all, 'Second beginning.');

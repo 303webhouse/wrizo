@@ -2093,7 +2093,8 @@ export function BoardEditor({ id }: { id: string }) {
             {madeBack && <BackBox words={t('myPresetBackTo').replace('{name}', () => madeBack.name)} name={madeBack.name} here={id} hereName={boardName(initialEntry?.text ?? '', 'Untitled')} to={madeBack.id}
               leave={() => flushNow()} onBack={() => { flushNow(); navigate(`/page/${madeBack.id}`); }} />}
             {/* PARKED, NOT DELETED (Dec 23: it is the views' own door now, above): !isSystemBoard && !pairedPageId && <button type="button" className="btn-quiet board-pair" onClick={pairWithNewPage}>{t('boardPairWithPage')}</button> */}
-            {canUndo && <button type="button" className="btn-quiet" onClick={undo}>Undo</button>}
+            {canUndo ? <button type="button" className="btn-quiet" onClick={undo}>Undo</button>
+              : reorgTop && startsPages && <button type="button" tabIndex={-1} aria-hidden="true" className="btn-quiet" data-top-strut>{'\u00a0'}</button>}{/* where the second Start Pages button stood until Dec 23, unseen and with no width: it held the row as high as Undo makes it, so the Board stood still at her first change */}
             {/* CD4 S1 — "Done" removed; PAGE → (boardModeBar) is the Board's only exit now. */}
           </div>
         </div>
