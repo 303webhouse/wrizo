@@ -261,9 +261,14 @@ await withHarness(async (app) => {
   const widthOf = () => ev("Math.round(document.querySelector('.forward-only-editor').getBoundingClientRect().width)");
   const cBefore = await counts(), wide0 = await widthOf();
   // and why: the browser's own note of what it restyled and for what reason
+  // which of the root's own inline values change over the press
+  const rootStyle = () => ev("Object.fromEntries(Array.from(document.documentElement.style).map((n) => [n, document.documentElement.style.getPropertyValue(n)]))");
+  const rootBefore = await rootStyle();
   await app.cdp('Tracing.start', { transferMode: 'ReturnAsStream', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.invalidationTracking'] } });
   const ms = await ev(`new Promise((done) => { const t0 = performance.now(); document.querySelector('[data-said-door]').click(); const look = () => { if (document.querySelector('[data-said="list"] [data-said-row]')) { done(Math.round(performance.now() - t0)); return; } if (performance.now() - t0 > 20000) { done(-1); return; } requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
   const cAfter = await counts(), wide1 = await widthOf();
+  const rootAfter = await rootStyle();
+  const rootChanged = [...new Set([...Object.keys(rootBefore), ...Object.keys(rootAfter)])].filter((n) => rootBefore[n] !== rootAfter[n]).map((n) => [n, rootBefore[n] ?? null, rootAfter[n] ?? null]);
   const why = await (async () => {
     const done = app.waitEvent('Tracing.tracingComplete', 40000);
     await app.cdp('Tracing.end');
@@ -282,7 +287,7 @@ await withHarness(async (app) => {
     // the big one: everything noted against a high element, and what was scheduled, between the press and that recalc
     const big = events.find((e) => e.name === 'UpdateLayoutTree' && (e.args?.elementCount ?? 0) > 5000);
     const HIGH = /^(#document|HTML|BODY)|desk-frame|mode-|app-|DIV id='root'/;
-    const high = events.filter((e) => /InvalidationTracking/.test(e.name) && HIGH.test((e.args?.data ?? {}).nodeName ?? '')).map((e) => { const d = e.args.data; return [e.name.replace('InvalidationTracking', ''), d.nodeName, d.reason ?? '', d.changedClass ?? d.changedAttribute ?? d.changedPseudo ?? d.invalidatedSelectorId ?? d.extraData ?? '', d.stackTrace?.[0]?.functionName ?? ''].join('|'); });
+    const high = events.filter((e) => /InvalidationTracking/.test(e.name) && HIGH.test((e.args?.data ?? {}).nodeName ?? '')).map((e) => { const d = e.args.data; return [e.name.replace('InvalidationTracking', ''), d.nodeName, d.reason ?? '', d.changedClass ?? d.changedAttribute ?? d.changedPseudo ?? d.invalidatedSelectorId ?? d.extraData ?? '', (d.stackTrace ?? []).slice(0, 4).map((f) => `${f.functionName}@${String(f.url).split('/').pop()}:${f.lineNumber}:${f.columnNumber}`).join(' < ')].join('|'); });
     const reasons = new Map(); for (const [k, n] of tally) { const r = k.split('|').slice(0, 2).join('|'); reasons.set(r, (reasons.get(r) || 0) + n); }
     return { recalc: recalc.slice(0, 6), stack: (big?.args?.beginData?.stackTrace ?? []).slice(0, 4).map((f) => `${f.functionName}@${String(f.url).split('/').pop()}:${f.lineNumber}`), high: [...new Set(high)].slice(0, 16), reasons: [...reasons].slice(0, 30) };
   })();
@@ -290,7 +295,7 @@ await withHarness(async (app) => {
   await app.cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
   const words = await ev("document.querySelector('.forward-only-editor').textContent.split(/\\s+/).filter(Boolean).length");
   const parts = await ev("document.querySelector('[data-said=\"list\"]')?.dataset.ms ?? null");
-  ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words, readAndCount: parts, aLensOpenedTheSameWay: own, spent, width: [wide0, wide1], why });
+  ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words, readAndCount: parts, aLensOpenedTheSameWay: own, spent, width: [wide0, wide1], rootChanged, why });
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 
