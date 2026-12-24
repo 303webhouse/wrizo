@@ -5,7 +5,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 8;
+const EXPECTED = 11;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 600))); };
 const card = (id, fields, y) => ({ id, kind: 'text', x: 40, y, w: 260, h: 120, z: 1, text: fields['src-title'], cardKind: 'source', fields });
@@ -14,6 +14,8 @@ const CARDS = [card('c-alder', book('Alder, R.', '2019', 'Tide and Ledger'), 40)
 const APA = ['Alder, R. (2019). Tide and Ledger. Quay Press.', 'Brandt, K. (2021). Two Clocks. Quay Press.'];
 const PAGE = "(() => { const p = document.querySelector('.mode-pagecol'); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.width].map(Math.round).join(); })()";
 const BUILT = "(() => { const b = document.querySelector('[data-built-list]'); if (!b) return null; const rows = [...b.querySelectorAll('.wz-row')]; return { rows: rows.map((r) => r.textContent.trim()), italic: rows.some((r) => [...r.querySelectorAll('*')].some((n) => getComputedStyle(n).fontStyle === 'italic')), indent: rows[0] ? getComputedStyle(rows[0]).textIndent : null, head: (b.querySelector('[data-built-head]') || {}).textContent || '' }; })()";
+const FIRST = "(() => { const root = document.querySelector('[data-built-list]') || [...document.querySelectorAll('.forward-only-editor')].find((e) => !e.closest('.wz-letter-measure')); const r = root && root.querySelector('.wz-row'); if (!r) return null; const c = getComputedStyle(r), b = r.getBoundingClientRect(); return { face: c.fontFamily, size: c.fontSize, line: c.lineHeight, at: [Math.round(b.left), Math.round(b.top), Math.round(b.width)] }; })()";
+const OVER = "(() => { const list = document.querySelector('[data-built-list]'); if (!list) return null; const over = []; for (const r of list.querySelectorAll('.wz-row')) { const b = r.getBoundingClientRect(); for (const x of [b.left + 8, b.left + b.width / 2, b.right - 8]) for (const y of [b.top + 6, b.bottom - 12]) { const e = document.elementFromPoint(x, y); if (e && !list.contains(e) && !e.contains(list)) over.push((e.textContent || e.className || e.tagName).toString().slice(0, 30)); } } return [...new Set(over)]; })()";
 try {
   await withHarness(async (app) => {
     const js = (e) => app.evalJs(e);
@@ -42,15 +44,20 @@ try {
     await app.key('x'); await sleep(700);
     ok('P2 a key pressed over it writes nothing', (await stored('prefs')) === '', await stored('prefs'));
     ok('P3 the page stands where it stood', (await js(PAGE)) === rect, [rect, await js(PAGE)]);
+    const over = await js(OVER), built = await js(FIRST);
+    ok('P9 nothing lies over the list: the empty Page\'s offers stand aside', !!over && over.length === 0, over);
+    ok('P10 Import References has its place in the list\'s own head', !!(await js("document.querySelector('[data-built-head] [data-built-import]')")), await js("(document.querySelector('[data-built-head]') || {}).textContent || null"));
     await js("document.querySelector('[data-built-edit]')?.click(); null"); await sleep(900);
+    const written0 = await js(FIRST);
+    ok('P11 the list stands where the written one does, in the same face, size and line', !!built && !!written0 && built.face === written0.face && built.size === written0.size && built.line === written0.line && Math.abs(built.at[0] - written0.at[0]) <= 1 && Math.abs(built.at[1] - written0.at[1]) <= 1 && Math.abs(built.at[2] - written0.at[2]) <= 1, { built, written: written0 });
     const written = APA.join('\n').replace('Tide and Ledger', '*Tide and Ledger*').replace('Two Clocks', '*Two Clocks*');
     const mine = await until('prefs', written);
     ok('P4 Edit It Yourself writes the list in as her words, and the page is hers to type in', mine === written && !(await js(BUILT)) && (await js("!!document.querySelector('.forward-only-editor')")), [mine, await js(BUILT)]);
     await js("document.querySelector('[data-built-back]')?.click(); null"); await sleep(500);
-    const asked = await js("!!document.querySelector('.wz-delete-dialog')");
+    const asked = await js("(document.querySelector('.wz-delete-go') || {}).textContent || null");
     await js("document.querySelector('.wz-delete-go')?.click(); null"); await sleep(900);
     const again = await js(BUILT);
-    ok('P5 Builds Itself asks first, then empties it and shows the list again', asked && (await until('prefs', '')) === '' && !!again && J(again.rows) === J(APA), { asked, again });
+    ok('P5 Builds Itself asks first, with Replace, then empties it and shows the list again', asked === 'Replace' && (await until('prefs', '')) === '' && !!again && J(again.rows) === J(APA), { asked, again });
     await js("document.querySelector('[data-built-undo]')?.click(); null"); await sleep(900);
     ok('P6 Undo gives her words back', (await until('prefs', written)) === written, await stored('prefs'));
     await open('qrefs');
