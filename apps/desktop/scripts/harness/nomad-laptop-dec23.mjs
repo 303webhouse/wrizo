@@ -5,7 +5,7 @@
 //   F1  the Front menu's Board rows are fills, with no line round them; the Sections tab's own buttons are capsules, and a Section's name has 60 px or more (its count gives way to its number)
 //   L1  in Storyboard, Outline and the Table the filter's funnel stands clear above the words (it lay on the first lane's name)
 //   L2  the Outline's Presets is a capsule, and a row's four arrows wake under the pointer
-//   P1  Settings' Full Screen is a capsule; the Pages pop-out's Search Presets wears one line, in the act colour, when she is in it
+//   P1  Settings' Full Screen is a capsule; the Pages pop-out's Search Presets wears one line at its foot, in the chosen colour, when she is in it (Fable, Dec 23, 4:50 pm: "in every theme. Keep that one look"; the look is VISUAL-B's, visual/83 on, so this line is red without it)
 //   T1  a tag's page: Close and Group by Board are capsules, and a Card there has no line round it
 //   C1  an open Card's side handle has no line round it
 // Verdict: `NOMAD-LAPTOP VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
@@ -46,7 +46,7 @@ await withHarness(async (app) => {
     await tap('.wz-sliver-panel [aria-label]', 'close'); await sleep(400);
     await tap('[data-reorg-rail] [data-category="settings"]'); await sleep(900); o.full = await ev("(() => { const e = lp.all('.wz-fullscreen-toggle')[0]; return e ? { capsule: lp.capsule(e), under: getComputedStyle(e).textDecorationLine } : null; })()");
     await tap('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(900); await tap('.wz-cascade-panel .wz-doors-more'); await sleep(700);
-    o.more = await ev("(() => { const e = lp.all('.wz-more-search')[0]; if (!e) return null; e.focus(); const s = getComputedStyle(e), i = document.createElement('i'); i.style.color = getComputedStyle(document.documentElement).getPropertyValue('--nomad-act'); document.body.append(i); const act = getComputedStyle(i).color; i.remove(); return { line: lp.line(e), ring: s.outlineStyle !== 'none' && s.outlineColor === act }; })()");
+    o.more = await ev("(() => { const e = lp.all('.wz-more-search')[0]; if (!e) return null; e.focus(); const s = getComputedStyle(e), i = document.createElement('i'); i.style.color = getComputedStyle(document.documentElement).getPropertyValue('--nomad-act'); document.body.append(i); const act = getComputedStyle(i).color; i.remove(); return { line: lp.line(e), foot: / 0px -2px 0px 0px inset$/.test(s.boxShadow), ring: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0, act }; })()");
     // the Board
     await go('#/page/lp-board', room, '.board-canvas [data-box-id]');
     await key(']', 'BracketRight', 221); o.talk = await ev("(() => { const p = document.querySelector('.wz-tutor-panel').getBoundingClientRect(), row = lp.all('.wz-tutor-convo-row')[0], h = lp.all('.wz-tutor-panel .wz-help')[0]; return { past: row ? Math.round(Math.max(...[...row.querySelectorAll('*')].map((e) => e.getBoundingClientRect().right)) - p.right) : null, help: h ? getComputedStyle(h).borderTopLeftRadius === '50%' : null }; })()");
@@ -67,7 +67,8 @@ await withHarness(async (app) => {
   ok("F1 the Board's rows are fills with no line; the Sections tab's buttons are capsules; a name has 60 px or more, its count a number that is still said whole", all((s) => s.rows.length >= 3 && s.rows.every((q) => q[1]) && s.sect.tools.length >= 3 && s.sect.tools.every((q) => q[1]) && s.sect.names.length >= 2 && s.sect.names.every((n) => n >= 60) && s.sect.counts.every((q) => /^\d+$/.test(q[0]) && /words?$/.test(q[1]))), say((s) => [s.rows, s.sect]));
   ok('L1 the funnel stands clear above the words in the three list views', all((s) => s.funnel.length === 3 && s.funnel.every((q) => q[1] && q[2] <= q[3])), say((s) => s.funnel));
   ok("L2 the Outline's Presets is a capsule; its arrows are not seen at rest and one row's wake under the pointer", all((s) => s.presets === true && s.rest === 0 && s.over === 1), say((s) => [s.presets, s.rest, s.over]));
-  ok('P1 Full Screen is a capsule with no line under it; Search Presets wears the act line alone', all((s) => s.full.capsule && s.full.under === 'none' && !s.more.line && s.more.ring), say((s) => [s.full, s.more]));
+  // it was: 'Search Presets wears the act line alone', s.more.ring, an orange outline round the field
+  ok('P1 Full Screen is a capsule with no line under it; Search Presets wears one line at its foot and no ring', all((s) => s.full.capsule && s.full.under === 'none' && !s.more.line && s.more.foot && !s.more.ring), say((s) => [s.full, s.more]));
   ok("T1 a tag's page: its two buttons are capsules, no Card is lined", all((s) => s.tagThere && s.tag.acts.length >= 2 && s.tag.acts.every((q) => q[1]) && s.tag.cards >= 1 && s.tag.lined === 0), say((s) => s.tag));
   ok("C1 an open Card's side handle has no line", all((s) => s.grip === true), say((s) => s.grip));
 });

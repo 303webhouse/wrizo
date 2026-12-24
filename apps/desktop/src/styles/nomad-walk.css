@@ -155,8 +155,6 @@
 /* a Board's list views start under the filter's funnel, which lay on the first lane's name */
 :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-lanes] .board-area > .board-projection, :root[data-nomad][data-theme='nomad'] .desk-frame-stage[data-board-lanes] .board-projection{ margin-top:18px; }
 :root[data-nomad][data-theme='nomad'] .wz-back-plan-presets .wz-back-plan-btn{ border:1.5px solid transparent; border-radius:999px; padding-inline:14px; background-color:var(--nomad-tone); color:var(--nomad-ink); }
-/* Search Presets, and every such field: one line, in the act colour, where she is (it wore the app's dark focus ring outside its own edge) */
-:root[data-nomad][data-theme='nomad'] .wz-more-search:is(:focus, :focus-visible){ outline:2px solid var(--nomad-act); outline-offset:-2px; border-color:transparent; }
 /* the Back menu on a Board: the talk row ends inside the menu, and the "?" beside the tabs is a circle */
 :root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-tutor-convo-input{ flex:1 1 0; width:0; min-width:0; }
 :root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-tutor-convo-row{ align-items:center; }
