@@ -189,9 +189,11 @@
 }
 :root[data-arbor2][data-theme='plateau'] .wz-export{ border-radius:8px; }
 :root[data-arbor2][data-theme='plateau'] .wz-export-head{ margin:0 40px; padding:0; border-bottom:1px dashed var(--ink-border-strong); }
-:root[data-arbor2][data-theme='plateau'] :is(.wz-export h3, .wz-export-title, .wz-export-sum, .wz-export-bx-head, .wz-export-file > span:first-child, .wz-export-before--clear){
+:root[data-arbor2][data-theme='plateau'] :is(.wz-export h3, .wz-export-title, .wz-export-sum, .wz-export-bx-head, .wz-export-file > span:first-child, .wz-export-before--clear, .wz-export .reorg-attach-head){
   font-family:var(--font-prose); font-variant:small-caps; text-transform:none; letter-spacing:.06em; font-size:calc(var(--sz-menu-row-words) + 1px); }
 :root[data-arbor2][data-theme='plateau'] .wz-export-fold-note{ font-family:var(--arbor2-chrome-face); font-variant:normal; }
+/* the Wrizors' Arbor picture writes "Page Settings" and "Section Settings"; the words are the rail's, which Arbor keeps in sentence case */
+:root[data-arbor2][data-theme='plateau'] .wz-export :is(h3.wz-export-fold, .wz-export-section-panel > h3, [data-export-section]){ text-transform:capitalize; }
 :root[data-arbor2][data-theme='plateau'] .wz-export-head b{ font-family:var(--font-prose); font-style:italic; font-weight:400; font-size:calc(var(--sz-menu-row-words) + 13px); }
 :root[data-arbor2][data-theme='plateau'] .wz-export-card{ background:var(--ink-800); border-radius:6px; }
 :root[data-arbor2][data-theme='plateau'] .wz-export-card:hover{ background:color-mix(in srgb, var(--text-hi) 5%, var(--ink-800)); }
