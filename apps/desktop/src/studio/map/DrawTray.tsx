@@ -13,8 +13,8 @@ export default function DrawTray({ canvas, held, width, zTop, words, onTry, onKe
   canvas: HTMLElement | null;
   /** her kept land, '' when the Map has none yet */
   held: string; width: number; zTop: number; words: DrawWords;
-  /** the land as the stroke makes it, or null for hers */
-  onTry: (held: string | null) => void;
+  /** the land as the stroke makes it, or null for hers: handed over as it is, packed only when she lifts */
+  onTry: (land: Land | null) => void;
   onKeep: (held: string) => void;
   onShut: () => void;
 }) {
@@ -28,7 +28,7 @@ export default function DrawTray({ canvas, held, width, zTop, words, onTry, onKe
   const unit = width / 1600;
   // her point in map units, however the sheet is zoomed: across and down both by the sheet's width
   const at = (e: ReactPointerEvent<Element>): P => { const r = e.currentTarget.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 1600, ((e.clientY - r.top) / r.width) * 1600]; };
-  const shown = () => { if (frame.current) return; frame.current = window.requestAnimationFrame(() => { frame.current = 0; if (latest.current) onTry(hold(latest.current)); }); };
+  const shown = () => { if (frame.current) return; frame.current = window.requestAnimationFrame(() => { frame.current = 0; if (latest.current) onTry(latest.current); }); };
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
     e.stopPropagation();
     if (e.button !== 0) return;
