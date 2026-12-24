@@ -8,9 +8,10 @@ import { CHAR_PT, measureText, missingGlyphs, writePdf, type PdfFont } from './p
 import type { Block } from './proseDoc';
 import type { Manuscript } from './submission';
 
-// in points from the foot of the sheet: the first line's baseline, the running head's, the title's, a chapter's (a third down), and the right margin
-const TOP = 711, HEAD_Y = 747, TITLE_Y = 420, CHAPTER_Y = 528, RIGHT = 540;
-const contactLines = (m: Manuscript): number => m.doc.blocks.find((b) => b.single)?.lines.length ?? 1;
+// in points from the foot of the sheet: the first line's baseline, the running head's, a chapter's (a third down), and the right margin
+const TOP = 711, HEAD_Y = 747, CHAPTER_Y = 528, RIGHT = 540;
+/** The room above the title, in points, under her contact lines: the title stands about the middle of the sheet. The PDF and the Word file take the same number. */
+const aboveTitle = (m: Manuscript): number => Math.max(24, 300 - 13.8 * (m.doc.blocks.find((b) => b.single)?.lines.length ?? 1));
 
 /** The manuscript's pages, set: what the window draws and the PDF is written from. `fonts`: Courier Prime's eight, or the Times face's, in the prose PDF's order. */
 export function submissionLayout(m: Manuscript, fonts: readonly PdfFont[]): PdfPage[] {
@@ -18,8 +19,9 @@ export function submissionLayout(m: Manuscript, fonts: readonly PdfFont[]): PdfP
   const pitch = courier ? 24 : 27.6;
   const measure: Measure | null = courier ? null : (text, size, from) => measureText(fonts, text, size, from);
   const width = (text: string): number => (measure ? measure(text, 12) : [...text].length * CHAR_PT);
-  const room = (b: Block): number | undefined => (b.place === 'title' ? Math.max(pitch, TOP - 12 * contactLines(m) - TITLE_Y) : b.place === 'chapter' ? TOP - CHAPTER_Y : b.place === 'gap' ? pitch : undefined);
-  const blocks = m.doc.blocks.map((b) => ({ ...b, ...(b.single ? { step: 12 } : {}), ...(room(b) === undefined ? {} : { drop: room(b) }) }));
+  const room = (b: Block): number | undefined => (b.place === 'title' ? aboveTitle(m) : b.place === 'chapter' ? TOP - CHAPTER_Y : b.place === 'gap' ? pitch : undefined);
+  const single = courier ? 15.3 : 13.8;   // Word's own single line in each face
+  const blocks = m.doc.blocks.map((b) => ({ ...b, ...(b.single ? { step: single } : {}), ...(room(b) === undefined ? {} : { drop: room(b) }) }));
   const pages = manuscriptPages({ ...m.doc, blocks, pages: m.doc.pages.map((s) => ({ ...s, lineSpacing: pitch / 12 })) }, measure);
   const right = (page: number, text: string, y: number) => pages[page].runs.push({ x: RIGHT - width(text), y, text, fonts: [0, 1] });
   right(0, m.words, TOP);
@@ -45,7 +47,7 @@ export function submissionDocx(m: Manuscript): Uint8Array {
   const line = courier ? 'w:line="480" w:lineRule="exact"' : 'w:line="480" w:lineRule="auto"';
   const single = '<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>';
   // the room above a block, in twips: the title about the middle, a chapter a third down, one blank line
-  const above = (b: Block): number => (b.place === 'title' ? Math.round(Math.max(24, 300 - 13.8 * contactLines(m)) * 20) : b.place === 'chapter' ? 3600 : b.place === 'gap' ? (courier ? 480 : 552) : 0);
+  const above = (b: Block): number => (b.place === 'title' ? Math.round(aboveTitle(m) * 20) : b.place === 'chapter' ? 3600 : b.place === 'gap' ? (courier ? 480 : 552) : 0);
   const size = '<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>';
   const endPr = m.doc.endnotes.length ? '<w:endnotePr><w:numFmt w:val="lowerRoman"/></w:endnotePr>' : '';
   // rId3 is the running head, rId4 the empty one (document.xml.rels, below)
