@@ -3204,3 +3204,5 @@ worldYourOrder=In Your Order
 worldUpTo=Up to Here
 worldMoved=Moved on the Board
 worldCardGone=Card in the Trash
+exportBxCardOne={n} Card Has Changed
+exportBxCardMany={n} Cards Have Changed

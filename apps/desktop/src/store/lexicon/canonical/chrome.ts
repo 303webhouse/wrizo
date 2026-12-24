@@ -3055,6 +3055,8 @@ export const CANONICAL_CHROME = {
   exportBxEmptyMany: 'Parts With No Words',
   exportBxSourceOne: 'Source Going Out',
   exportBxSourceMany: 'Sources Going Out',
+  exportBxCardOne: '{n} Card Has Changed',
+  exportBxCardMany: '{n} Cards Have Changed',
   exportMakes: 'It Makes',
   exportCarries: 'Carries',
   exportLeaves: 'Leaves Out',

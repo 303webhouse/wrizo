@@ -116,6 +116,12 @@
 .wz-export .wz-export-bx > [data-bx-line] + [data-bx-line]{ border-top:1px solid var(--ink-border); }
 .wz-export-bx b{ min-width:1.5em; }
 .wz-export-bx i{ margin-left:auto; font-style:normal; color:var(--text-mid); }
+/* her world's one line (picture 12): a sentence, each count in it a press of its own */
+.wz-export .wz-export-bx > p.wz-export-bx-world[data-bx-line]{ display:block; padding:8px 0; line-height:1.9; }
+.wz-export .wz-export-bx-world button{ margin:0; padding:1px 3px; background:none; border:0; border-radius:3px; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--text-mid); cursor:pointer; }
+.wz-export .wz-export-bx-world button:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 9%, transparent); }
+.wz-export .wz-export-bx-world [data-bx-world='changed']{ color:var(--accent-green); }
+:root[data-theme='flux'] .wz-export .wz-export-bx-world [data-bx-world='changed']{ color:var(--sage); }
 .wz-export-bx-block{ margin:6px 0 2px; font-weight:700; }
 .wz-export-bx ul{ margin:0 0 4px; padding:0 0 0 calc(1.5em + 12px); list-style:none; color:var(--text-mid); }
 .wz-export-file{ display:flex; align-items:center; gap:10px; width:100%; min-height:var(--sz-btn-h); padding:0 12px; box-sizing:border-box; border:1px solid var(--ink-border); background:color-mix(in srgb, var(--text-hi) 5%, transparent); cursor:text; }

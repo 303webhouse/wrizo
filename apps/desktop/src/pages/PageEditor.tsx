@@ -71,6 +71,7 @@ import { partsOfDoc } from '../reorg/partsSeam';
 import { readFigures } from '../store/figures';
 import { rememberOnce } from '../store/figureBaseline';
 import { sectionNameWanted } from '../reorg/menuCarry';
+import { SHOW_SECTIONS } from '../reorg/worldDoor';
 import { BackBox } from '../reorg/BackBox';
 import { notePlace } from '../store/lastPlaces';
 import { setCaretOffset, setSelectionOffsets, getCaretOffset, getSelectionOffsets, rangeFromPlainOffsets } from '../store/caretOffset';
@@ -639,6 +640,12 @@ function PageEditorView({ id }: { id: string }) {
     window.addEventListener(OPEN_IN_TEXT, onText);
     return () => window.removeEventListener(OPEN_IN_TEXT, onText);
   }, [id]);
+  // Before You Export sends her to this Section's own tools (reorg/worldDoor.ts): the Publish view and Free Write have no Sections tab to show them in
+  useEffect(() => {
+    const show = () => { setPublishing(false); if (mode === 'journal') switchModeRef.current('drafting'); };
+    window.addEventListener(SHOW_SECTIONS, show);
+    return () => window.removeEventListener(SHOW_SECTIONS, show);
+  }, [mode]);
   const caretToEndRef = useRef(false);
   useEffect(() => {
     const onLeave = () => { caretToEndRef.current = true; switchModeRef.current('drafting'); };

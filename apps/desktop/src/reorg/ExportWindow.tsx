@@ -4,6 +4,7 @@
 // Its parts: ExportSettings.tsx (the middle column), ExportBefore.tsx, ExportMakes.tsx (It Makes), exportArt.tsx (the pictures), exportDoor.ts (the ways in).
 import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
 import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
@@ -17,6 +18,8 @@ import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exp
 import { beforeExport } from './beforeExportRules';
 import { ExportSettings, type Panel } from './ExportSettings';
 import { ExportBefore } from './ExportBefore';
+import { fromWorld } from './exportWorld';
+import { toWorldSection } from './worldDoor';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
 import { ExportCard, ExportHead, MAKES_ID, PdfSheet, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
@@ -38,6 +41,7 @@ const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
 
 export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: () => void }) {
   const { t } = useDeskLexicon();
+  const navigate = useNavigate();
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
   const [wrote, bump] = useReducer((n: number) => n + 1, 0);   // a setting or the name changed here
   const doc = useMemo(() => readPublication(entryId), [entryId, sig, wrote]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -75,6 +79,9 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const ids = many ? chosen.map((p) => p.id) : null;
   const offKey = [...off].join(' '), attachKey = [...attached].join(' ');
   const hers = useMemo(() => (doc ? commentsOf(entryId, doc, off, attached) : { any: false, going: 0 }), [entryId, doc, offKey, attachKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  // what Before You Export reads, worked out once for what is drawn: a list that builds itself and her world are a real search of her words
+  const facts = useMemo(() => publicationFacts(entryId), [entryId, doc]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const world = useMemo(() => (doc ? fromWorld(chosen.map((p) => p.id)) : null), [doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const planNow = () => (includePlanNow(entryId) ? publicationPlan(entryId, t('reorgBackPlan'), t('reorgUntitled')) : null);
   const attachNow = () => publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId));
   // the PDF's own pages, laid again when what goes out or how changes (never on a key on her page: the window covers it)
@@ -100,7 +107,6 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   useEffect(() => { fillPictures(ref.current); }, [opens]);   // the pictures in the beginning shown
 
   if (!doc) return null;
-  const facts = publicationFacts(entryId);
   const before = beforeExport(facts, off, attached.size, unattached);
   const words = chosen.reduce((n, p) => n + p.words, 0);
   const own = doc.name.trim();
@@ -164,6 +170,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     window.setTimeout(() => window.dispatchEvent(new CustomEvent('wz-show-plan')), 0);
   };
   const onPart = (id: string) => { setPanel(null); openFold('out'); focusSoon(`[data-export-part="${id}"] input`); };
+  // her world's line goes to the Section, its own tools up (worldDoor.ts); the window closes behind her
+  const onWorld = (id: string) => { toWorldSection(id, entryId, navigate); onClose(); };
   const onSources = () => { setPanel(null); openFold('out'); setChoosing(true); focusSoon('.reorg-attach input'); };
   const onKey = (e: KeyboardEvent) => {
     const tag = (e.target as HTMLElement).tagName;
@@ -219,7 +227,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
                 <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(pages.length - 1, n + 1))}>›</button>
               </div>
             )}
-            <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} onPlan={onPlan} onPart={onPart} onSources={onSources} />
+            <ExportBefore r={before} many={many} rows={planList ? planAgainstParts(entryId).bare.map((r) => r.title || t('reorgUntitled')) : null} world={world} onPlan={onPlan} onPart={onPart} onSources={onSources} onWorld={onWorld} />
             {!before.blocked && (
               <label className="wz-export-file">
                 <span>{t('exportName')}</span>
