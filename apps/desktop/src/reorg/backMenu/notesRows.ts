@@ -1,4 +1,4 @@
-import type { NoteRow } from '../../store/notesRoad';
+import type { NotesRowIn } from '../../store/notesRoad';
 import { COLOUR_SLOTS } from '../colourSlots';
 import type { PresetDraftRow } from './presetRows';
 
@@ -6,7 +6,7 @@ import type { PresetDraftRow } from './presetRows';
 // leaves every row of hers where it is.
 
 /** The proposals as rows: no level jumps, no name twice (hers or another proposal's), a colour the app's own (the next for each top row; the rows under it take it). */
-export function proposalRows(rows: readonly NoteRow[], have: readonly PresetDraftRow[], id: () => string): PresetDraftRow[] {
+export function proposalRows(rows: readonly NotesRowIn[], have: readonly PresetDraftRow[], id: () => string): PresetDraftRow[] {
   const seen = new Set(have.filter((r) => !r.proposed).map((r) => r.name.trim().toLowerCase()));
   let above = -1;
   let tops = have.filter((r) => !r.proposed && r.level === 0).length;
@@ -19,7 +19,7 @@ export function proposalRows(rows: readonly NoteRow[], have: readonly PresetDraf
     const level = Math.max(0, Math.min((r.level || 1) - 1, above + 1, 2));
     above = level;
     if (level === 0) { colour = COLOUR_SLOTS[tops % COLOUR_SLOTS.length]; tops += 1; }
-    const ask = r.ask?.trim();
+    const ask = r.question?.trim();
     out.push({ id: id(), name, level, colour, proposed: true, ...(ask ? { ask } : {}) });
   }
   return out;

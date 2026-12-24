@@ -21,9 +21,9 @@ const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); c
 const WANT = 10;
 
 const NOTES = 'Detective stories: the reader is playing too. Every clue on the page before the end. A wrong answer in the middle. Zyxq-marker.';
-const FIRST = [{ name: 'The Ordinary Before the Crime', level: 1, ask: 'Who would the reader trust here?' }, { name: 'The Crime', level: 2, ask: 'What is taken, and who notices first?' }, { name: 'Every Clue on the Page', level: 1 }, { name: 'A Wrong Answer in the Middle', level: 2 }];
+const FIRST = [{ name: 'The Ordinary Before the Crime', level: 1, question: 'Who would the reader trust here?' }, { name: 'The Crime', level: 2, question: 'What is taken, and who notices first?' }, { name: 'Every Clue on the Page', level: 1 }, { name: 'A Wrong Answer in the Middle', level: 2 }];
 const SECOND = [{ name: 'The Second Crime', level: 1 }, { name: 'The End', level: 2 }, { name: 'The Reader', level: 1 }];
-const ROAD = `window.wrizoNotesRoad = { calls: [], ask(n) { this.calls.push(n); const a = window.__answer || { kind: 'rows', rows: ${J(FIRST)} }; return Promise.resolve(a); } };`;
+const ROAD = `window.wrizoNotesRoad = { calls: [], ask(n) { this.calls.push(n); const a = window.__answer || { ok: true, rows: ${J(FIRST)} }; return Promise.resolve(a); } };`;
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -99,10 +99,10 @@ await withHarness(async (app) => {
   await press(`${rowAt(2)} [data-pe-text]`, 400);
   const touched = await win();
   ok('N4: the rows come dashed, coloured, a question where there is one; a row she touches turns solid', got.ask === 'Ask Again' && dashed && J(names(got)) === J(FIRST.map((r) => r.name)) && got.rows.map((r) => r.level).join() === 'L1,L2,L1,L2'
-    && got.rows[0].colour !== got.rows[2].colour && got.rows[0].colour === got.rows[1].colour && got.rows[0].ask === FIRST[0].ask && got.rows[2].ask === null
+    && got.rows[0].colour !== got.rows[2].colour && got.rows[0].colour === got.rows[1].colour && got.rows[0].ask === FIRST[0].question && got.rows[2].ask === null
     && !touched.rows[1].proposed && touched.rows[1].dashed === 'solid' && touched.rows.filter((r) => r.proposed).length === 3, { got: got.rows, touched: touched.rows.map((r) => [r.name, r.proposed]) });
 
-  await answer({ kind: 'rows', rows: SECOND });
+  await answer({ ok: true, rows: SECOND });
   await press('[data-pn-ask]', 900);
   const again = await win();
   await press('[data-pn-undo]', 600);
@@ -120,7 +120,7 @@ await withHarness(async (app) => {
   const chosen = await ev("document.querySelector('.wz-mine-card[data-on=\"true\"] .wz-mine-name, [data-mine-card][aria-pressed=\"true\"]')?.textContent.trim() ?? document.querySelector('[data-mine-main], .wz-mine-main')?.textContent.includes('Mystery, Fair Play')");
   const saved = (list || []).map((x) => x.preset).find((p) => p.name === 'Mystery, Fair Play');
   ok('N6: nothing is written before Save and her notes are nowhere in storage; Save puts rows of both kinds into My Presets under her name',
-    !notYet.includes('Ordinary Before the Crime') && !notYet.includes('Zyxq-marker') && !after.includes('Zyxq-marker') && !(await ev("!!document.querySelector('[data-notes-window]')")) && !!saved && J(saved.rows.map((r) => [r.name, r.level])) === J(FIRST.map((r, i) => [r.name, [0, 1, 0, 1][i]])) && saved.rows[0].ask === FIRST[0].ask && after !== before,
+    !notYet.includes('Ordinary Before the Crime') && !notYet.includes('Zyxq-marker') && !after.includes('Zyxq-marker') && !(await ev("!!document.querySelector('[data-notes-window]')")) && !!saved && J(saved.rows.map((r) => [r.name, r.level])) === J(FIRST.map((r, i) => [r.name, [0, 1, 0, 1][i]])) && saved.rows[0].ask === FIRST[0].question && after !== before,
     { saved: saved && saved.rows.map((r) => [r.name, r.level, r.ask ?? null]), chosen });
 
   await press('[data-mine-notes]', 800);
@@ -141,7 +141,7 @@ await withHarness(async (app) => {
   await press('[data-notes-window] [data-pn-notes]', 300);
   await text('Notes about a lighthouse.');
   const said = [];
-  for (const [a, want] of [[{ kind: 'busy' }, 'The Tutor has reached its limit for now. Try again later.'], [{ kind: 'off' }, 'This is not turned on yet.'], [{ kind: 'signedOut' }, 'Sign in to use From My Notes.'], [{ kind: 'fail' }, 'The AI could not answer. Nothing was changed. Try again in a moment.'], [{ kind: 'rows', rows: [] }, 'Nothing to build from in these notes yet.']]) {
+  for (const [a, want] of [[{ ok: false, why: 'limit' }, 'The Tutor has reached its limit for now. Try again later.'], [{ ok: false, why: 'off' }, 'This is not turned on yet.'], [{ ok: false, why: 'offline' }, 'You’re offline. Nothing was sent.'], [{ ok: false, why: 'error' }, 'The AI could not answer. Nothing was changed. Try again in a moment.'], [{ ok: true, rows: [] }, 'Nothing to build from in these notes yet.']]) {
     await answer(a);
     await press('[data-pn-ask]', 700);
     const w = await win();

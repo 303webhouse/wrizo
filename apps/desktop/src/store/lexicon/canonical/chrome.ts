@@ -1288,7 +1288,7 @@ export const CANONICAL_CHROME = {
   notesNothing: "Nothing to build from in these notes yet.",
   notesLimit: "The Tutor has reached its limit for now. Try again later.",
   notesOff: "This is not turned on yet.",
-  notesSignIn: "Sign in to use From My Notes.",
+  notesOffline: "You’re offline. Nothing was sent.",
   notesTryLater: "The AI could not answer. Nothing was changed. Try again in a moment.",
   notesSideHead: "From Your Material Only",
   notesSideOwn: "From your material only. It cannot open a book or watch a video.",

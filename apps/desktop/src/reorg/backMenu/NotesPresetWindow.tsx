@@ -4,7 +4,7 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import { generateId } from '../../store/persistence';
 import { useNoAi } from '../../store/noAi';
 import { useTutorDisclosureSeen } from '../../store/tutorDisclosure';
-import { NOTES_MAX, type NotesRoad } from '../../store/notesRoad';
+import { NOTES_MAX, type NotesDoor } from './notesDoor';
 import { TutorAgree } from '../../components/TutorAgree';
 import { InkTip } from '../../components/ink/InkTip';
 import { cleanName } from '../parts';
@@ -23,7 +23,7 @@ let keptNotes = '';
 
 const SPARK = 'M7 1.5l1.3 4.2L12.5 7l-4.2 1.3L7 12.5 5.7 8.3 1.5 7l4.2-1.3z';
 
-export function NotesPresetWindow({ road, onSaved, onClose, onNewPreset }: { road: NotesRoad; onSaved: (id: string) => void; onClose: () => void; onNewPreset: () => void }) {
+export function NotesPresetWindow({ road, onSaved, onClose, onNewPreset }: { road: NotesDoor; onSaved: (id: string) => void; onClose: () => void; onNewPreset: () => void }) {
   const { t } = useDeskLexicon();
   const noAi = useNoAi();
   const agreed = useTutorDisclosureSeen();
@@ -113,13 +113,14 @@ export function NotesPresetWindow({ road, onSaved, onClose, onNewPreset }: { roa
     if (asking || !notes.trim()) return;
     if (!agreed) { setAgreeAsked(true); return; }
     setAsking(true); setSaid(null); setFull(false);
-    const answer = await road.ask(notes).catch(() => ({ kind: 'fail' as const }));
+    const answer = await road.ask(notes).catch(() => ({ ok: false as const, why: 'error' as const }));
     if (!live.current.alive) return;   // closed while it was out: what comes back goes nowhere
     setAsking(false);
-    if (answer.kind !== 'rows') { setSaid(t(answer.kind === 'busy' ? 'notesLimit' : answer.kind === 'off' ? 'notesOff' : answer.kind === 'signedOut' ? 'notesSignIn' : 'notesTryLater')); return; }
+    if (answer.ok === false) { setSaid(t(({ offline: 'notesOffline', limit: 'notesLimit', off: 'notesOff', error: 'notesTryLater' } as const)[answer.why])); return; }
+    const came = answer.rows;
     setAsked(true);
     setRows((was) => {
-      const fresh = proposalRows(answer.rows, was, generateId);
+      const fresh = proposalRows(came, was, generateId);
       if (!fresh.length) { setSaid(t('notesNothing')); setGone(null); return was; }
       setGone(was.some((r) => r.proposed) ? { line: t('notesReplaced'), was } : null);
       return withProposals(was, fresh);

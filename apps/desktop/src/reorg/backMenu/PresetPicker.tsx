@@ -9,7 +9,7 @@ import { removeBoardPreset, renameBoardPreset, restoreBoardPreset, saveBoardPres
 import { removeProjectPreset, renameProjectPreset, restoreProjectPreset, saveProjectPreset, useMyProjectPresets, type MyProjectPreset } from './myProjectPresets';
 import { PresetEditor } from './PresetEditor';
 import { NotesPresetWindow } from './NotesPresetWindow';
-import { notesRoad } from '../../store/notesRoad';
+import { notesDoor } from './notesDoor';
 import { useNoAi } from '../../store/noAi';
 import { INSIDE_GLYPH, PresetInside } from './PresetInside';
 import { noteDoor } from '../../store/alphaRecord';
@@ -102,7 +102,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
   useEffect(() => { if (gone) undo.current?.focus(); }, [gone]);
   const [editing, setEditing] = useState<{ id: string | null; preset: MyPreset | null; notes?: boolean } | null>(null);   // the editor open: a preset of hers, a new one, or one from her notes
   const noAi = useNoAi();
-  const road = noAi ? null : notesRoad();
+  const road = noAi ? null : notesDoor();
   const editingRef = useRef(editing);
   editingRef.current = editing;
   const [inside, setInside] = useState<Shown | null>(null);   // "What's in It", open: a Board or Project preset being read
