@@ -35,7 +35,7 @@ import { firstPlainLine } from '../store/entryText';
 import { wordCount } from '../store/wordCount';   // the ONE word counter (c13-10f: no private copy)
 import { readMarks, closeMark } from '../store/markRuns';
 import { liveBoxes } from '../store/boxTombstones';
-import { joinerOf, joinSectionMarks, marksOfSettings, splitSectionMarks, marksPatch, withMarks } from '../store/partMarks';   // her marks (Marks tip 0): the Section's own list rides a split and a join, and is never inherited
+import { joinerOf, joinSectionMarks, marksOfSettings, splitSectionMarks, marksPatch, unclash, withMarks } from '../store/partMarks';   // her marks (Marks tip 0): the Section's own list rides a split and a join, and is never inherited
 import { joinWithNotes, splitWithNotes } from './footnotes';   // footnotes and endnotes are the last lines of a Part's text: a split and a join carry them (Nick ruled A, Nov 21)
 
 // ---------------------------------------------------------------- the saved keys
@@ -622,7 +622,7 @@ export function undoJoin(t: JoinToken): boolean {
   const back = getJournalEntry(t.goneId);
   if (!back) return false;
   const apart = splitSectionMarks(keep.text ?? '', marksOfSettings(keep.pageSettings), t.cut ?? t.above.length);   // a mark made since the join goes where its words stand
-  saveJournalEntry({ ...back, text: t.below, ...marksPatch(back.pageSettings, apart.right) });
+  saveJournalEntry({ ...back, text: t.below, ...marksPatch(back.pageSettings, unclash(apart.right)) });   // a made `~j` id goes home as it was: the Section that came back holds its own mark under that id
   const keepNow = getJournalEntry(t.keepId) as JournalEntry;
   saveJournalEntry({ ...keepNow, text: t.above, ...marksPatch(keepNow.pageSettings, apart.left) });
   return true;

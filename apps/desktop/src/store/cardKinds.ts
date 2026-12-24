@@ -42,6 +42,11 @@ function changeDef(boxes: Box[], kindId: string, change: (def: CardKindDef) => C
   return next ? boxes.map((b) => (b === entry ? { ...b, cardKindDef: next, updatedAt: now } : b)) : boxes;
 }
 
+/** A whole definition brought to a Board that has none by its id (a preset's deal, or a Card copied here). One already there stands as it is. */
+export function withKindDef(boxes: Box[], def: CardKindDef, now: string): Box[] {
+  return defEntry(boxes, def.id) ? boxes : addDef(boxes, { ...def, fields: def.fields.map((f) => ({ ...f })) }, now);
+}
+
 export function withKind(boxes: Box[], kind: { id: string; name: string }, now: string): Box[] {
   const name = clean(kind.name);
   if (!name || defEntry(boxes, kind.id)) return boxes;

@@ -17,6 +17,7 @@
 //   N15 a word already in Also Called is counted and not offered; a House called Oake stops the offer of Oake
 //   N16 titles don't qualify; of two words that do, the one with more; places are offered nothing
 //   N17 a press writes the word in Also Called, the count takes it, and Undo puts the Card back; a removed Also Called is offered nothing
+//   N18 no offer where the press could write nothing: a Board with no definition of the Person kind, and a kind already full (Fable, Dec 23, 11:01 am)
 //
 // Run:  node apps/desktop/scripts/harness/story-names-unit.mjs
 import { createRequire } from 'node:module';
@@ -33,7 +34,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 17;
+const WANT = 18;
 if (!fs.existsSync(path.join(SRC, 'store', 'storyNames.ts'))) {
   console.log('FAIL  src/store/storyNames.ts does not exist yet\n\nSTORY-NAMES-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
@@ -145,6 +146,15 @@ run('N17: the press writes Also Called, the count takes it, Undo puts the Card b
   const none = one([gone], 'Sela.').characters[0];
   return [!!done && done.next.find((x) => x.id === 'm').fields.alsocalled === 'Harbourmaster, Maren' && after.mentions === 3 && !after.offer && J(back) === was && changed === null && !none.offer && m.withAlsoCalled(gone.boxes, 'o', 'Sela', say, T) === null,
     J([done?.taken, after?.mentions, after?.offer ?? null, J(back) === was, changed, none.offer ?? null])];
+});
+
+run('N18: no offer where the press could write nothing', () => {
+  const bare = { id: 'b', name: 'b', boxes: [P('m', 'Maren Oake')] };   // the Card says it is a person; its Board holds no definition of the kind
+  const full = board('f', P('o', 'Sela Varne'));
+  full.boxes = full.boxes.map((x) => (x.id === 'kind-person' ? { ...x, cardKindDef: { ...x.cardKindDef, fields: Array.from({ length: 12 }, (_, i) => ({ id: `f${i}`, name: `Field ${i}`, type: 'text' })) } } : x));
+  const got = [one([bare], 'Maren.').characters[0], one([full], 'Sela.').characters[0]].map((r) => [r.name, r.offer ?? null]);
+  const can = [m.canTake(bare.boxes, 'm', 'Maren'), m.canTake(full.boxes, 'o', 'Sela')];
+  return [J(got) === J([['Maren Oake', null], ['Sela Varne', null]]) && J(can) === J([false, false]), J([got, can])];
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);
