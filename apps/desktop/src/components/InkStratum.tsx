@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ERASER_WIDTH, clampDelta, darkSheetInk, groupBox, inkColor, renderStroke, strokeGroupAt, translateGroup } from '../store/ink';
+import { ERASER_WIDTH, clampDelta, darkSheetInk, groupBox, inkColor, renderStroke, strokeGroupAt, translateGroup, onBrushes, RASTER_TIPS, tipOf } from '../store/ink';
 import type { Stroke, StrokeInk, StrokeNib, StrokeTip } from '../types';
 import { useInkKit } from './ink/inkKit';
 import { inkHistoryFor, inkMark, inkMeet, inkStep, inkTurn, type InkHistory } from '../store/inkHistory';
@@ -187,7 +187,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     if (permission !== 'edit') return;
     return holdInkDrawing({ sheet: () => sheetRef.current, strokes: () => strokesRef.current, selection: () => selectRef.current?.taken() ?? [], arrange: (act) => selectRef.current?.arrange(act) });
   }, [permission, sheetRef, historyKey]);
-  useEffect(() => { if (permission === 'edit') setInkTool({ drawn: strokes.some((s) => !s.eraser) }); }, [permission, strokes, historyKey]);
+  useEffect(() => { if (permission === 'edit') setInkTool({ drawn: strokes.some((s) => !s.eraser), textured: strokes.some((s) => !s.eraser && RASTER_TIPS.includes(tipOf(s))) }); }, [permission, strokes, historyKey]);
 
   // Repaint committed ink whenever the stroke set changes. Nothing animates —
   // this is a static repaint, so `prefers-reduced-motion` needs no branch.
@@ -214,6 +214,9 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     if (scroller) ro.observe(scroller);
     return () => ro.disconnect();
   }, [sheetRef]);
+
+  // one of the library's brushes under a painter that drew before the library came: painted again
+  useEffect(() => onBrushes(() => paintCommitted(committedRef.current, sheetRef.current, strokesRef.current)), [sheetRef]);
 
   // the page tone or the theme can change under a drawing: paint it again in this sheet's colours
   useEffect(() => {

@@ -8,7 +8,7 @@ import PlaceSign from '../../../components/board/PlaceSign';
 import { NorthMark } from '../../../reorg/backMenu/StudioFeedback';
 import { liveBoxes } from '../../../store/boxTombstones';
 import { triggerDownload } from '../../../store/download';
-import { darkSheetInk, inkColor, renderStroke } from '../../../store/ink';
+import { brushesFor, darkSheetInk, inkColor, renderStroke } from '../../../store/ink';
 import { planPlaces, signBox, signScale } from '../../../store/placeSigns';
 import type { ThemeId } from '../../../store/theme';
 import { read } from '../../land/land';
@@ -163,6 +163,7 @@ function inkOn(to: CanvasRenderingContext2D, w: Wanted, look: LookName, colour: 
 
 /** the Map as a PNG in her downloads; false where it could not be made */
 export async function savePicture(w: Wanted): Promise<boolean> {
+  await brushesFor(w.strokes);
   const look = lookInForce(w.look, w.theme), px = SHEET * signScale(), at = WIDE / px;
   const boxes = liveBoxes(w.boxes as Box[]), places = planPlaces(boxes, px, 1, look), shown = boxes.filter((b) => places.has(b.id));
   const stage = sheetOff(px), frame = sheetOff(SHEET);

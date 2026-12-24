@@ -1,5 +1,5 @@
 import type { MutableRefObject } from 'react';
-import { darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke, strokeColor, thinStraight } from '../../store/ink';
+import { PRESSABLE, darkSheetInk, inkColor, nearestNib, nibWidth, renderStroke, strokeColor, thinStraight } from '../../store/ink';
 import { GUTTER_PX, cutFrames, frameEnd, screenRatio } from '../../store/inkFrame';
 import { letterStroke, newLetter } from '../../store/inkLetter';
 import { roundEnd, shapeStroke } from '../../store/inkShape';
@@ -189,7 +189,7 @@ export function attachCapture(h: CaptureHost): () => void {
         lettering = normPoint(e, false);
         stroke.letter = newLetter(letter, lettering, lettering, paintBox(sheet, captureRectRef.current ?? undefined).width, upright);
       } else if (form) { const at = normPoint(e, false); stroke.shape = { kind: form === 'cut' ? 'line' : form, a: at, b: at }; }
-      else if (e.pointerType === 'pen' && p.tip !== 'marker') stroke.press = true;
+      else if (e.pointerType === 'pen' && PRESSABLE.includes(p.tip)) stroke.press = true;
     }
     stroke.points.push(normPoint(e, stroke.press));
     if (dotRef.current) dotRef.current.style.display = 'none';   // the landing dot is out of sight for the length of a stroke: the line, or the ring, shows where she is

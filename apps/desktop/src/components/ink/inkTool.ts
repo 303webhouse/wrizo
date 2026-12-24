@@ -8,7 +8,7 @@ export type SelectShape = 'box' | 'loop';
 /** `drawn`: the drawing in front of her holds ink (VISUAL 2.7, so Export can rest when there is nothing to send). */
 /** `form` (VISUAL 2.4): the shape in her hand, which a drag then draws, or `cut` (VISUAL 2.2), which a drag cuts frames with; null is freehand. `screen` and `gutter` are what frames are drawn and cut by. */
 /** `picked` (VISUAL 5.3): which of Select's acts have something to do with what she has taken, by name (store/inkArrange.ts canArrange). */
-export interface InkTool { select: boolean; shape: SelectShape; drawn: boolean; form: StrokeShapeKind | 'cut' | 'letter' | null; screen: ScreenShape; gutter: Gutter; letter: LetterKind; upright: boolean; picked: string }
+export interface InkTool { select: boolean; shape: SelectShape; drawn: boolean; form: StrokeShapeKind | 'cut' | 'letter' | null; screen: ScreenShape; gutter: Gutter; letter: LetterKind; upright: boolean; picked: string; textured: boolean }
 
 // VISUAL 2.7 - the drawing in front of her, as the tab may ask for it: set while she can draw on it. Read only when she presses a button.
 export interface InkDrawing { sheet: () => HTMLElement | null; strokes: () => Stroke[]; selection: () => number[]; arrange: (act: ArrangeAct) => void }
@@ -19,7 +19,7 @@ export function holdInkDrawing(next: InkDrawing): () => void {
   return () => { if (drawing === next) { drawing = null; setInkTool({ drawn: false, picked: '' }); } };
 }
 
-let tool: InkTool = { select: false, shape: 'box', drawn: false, form: null, screen: 'free', gutter: 'medium', letter: 'speech', upright: false, picked: '' };
+let tool: InkTool = { select: false, shape: 'box', drawn: false, form: null, screen: 'free', gutter: 'medium', letter: 'speech', upright: false, picked: '', textured: false };
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 const read = () => tool;

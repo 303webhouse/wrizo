@@ -22,7 +22,9 @@ export interface StrokePoint {
 // backfill, no DDL, no data migration — see docs/menus/item121-s0-survey.md
 // §2 for the proof that `strokes` is an existing jsonb column on the single
 // page table, so growing the shape INSIDE the blob is invisible to Postgres.
-export type StrokeTip = 'pen' | 'pencil' | 'marker';
+export type StrokeTip = 'pen' | 'pencil' | 'marker'
+  // the brush library (Nick's yes of Nov 23; Fable, Dec 24): one more word here and nothing else; a copy from before paints these as the pen and hands them back untouched (ink.ts tipOf)
+  | 'fineliner' | 'brushpen' | 'flat' | 'wash' | 'airbrush' | 'charcoal' | 'crayon' | 'dottone' | 'hatching' | 'broadnib' | 'signpen';
 export type StrokeNib = 'fine' | 'regular' | 'broad';
 // ITEM 121 I1 — the ink is stored BY TOKEN NAME, never as a hex. Themes
 // re-colour their inks; a stored hex would freeze one theme's palette into

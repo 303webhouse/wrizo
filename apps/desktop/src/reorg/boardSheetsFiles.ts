@@ -1,6 +1,6 @@
 // HER STORYBOARD AS A FILE (EXPORT; Fable, next-wave-2-brief-dec24.md, section 2): her Sheets drawn in ink on white, whatever the theme, and written as a PDF, a Word file or a web page. What goes out and
 // where it stands on a page is store/boardSheets.ts; here the drawing and the three files. Loaded only when she opens the window.
-import { renderStroke, setLetterLook } from '../store/ink';
+import { brushesFor, renderStroke, setLetterLook } from '../store/ink';
 import { SHEET_PX } from '../store/inkSheet';
 import { sheetPages, SHEET_PAGE, SHEET_WORDS, type BoardSheet, type Piece, type SheetPage } from '../store/boardSheets';
 import { readLead } from '../store/markRuns';
@@ -24,6 +24,7 @@ export type Drawings = ReadonlyMap<string, Drawn>;
 export async function drawSheet(sheet: BoardSheet): Promise<Drawn> {
   const strokes = sheet.box.strokes ?? [];
   if (strokes.some((s) => s.letter) && document.fonts) await document.fonts.ready;   // her balloons wait for their face
+  await brushesFor(strokes);   // and her brushes for the library
   const px = SHEET_PX[sheet.shape], k = PIXELS[sheet.shape] / px.w;
   const canvas = (): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = Math.round(px.w * k); c.height = Math.round(px.h * k); return c; };
   const ink = canvas(), pen = ink.getContext('2d')!;

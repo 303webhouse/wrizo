@@ -17,6 +17,8 @@ export type DeskTermId =
   | 'modeBarPen' | 'spreadLensInk'
   | 'inkInstrument' | 'inkModeText' | 'inkModeInk'
   | 'inkTip' | 'inkNib' | 'inkTipPen' | 'inkTipPencil' | 'inkTipMarker'
+  // the brush library (Fable, Dec 24, wave four): each brush's name, and the five groups' for a screen reader
+  | 'inkTipFineLiner' | 'inkTipBrushPen' | 'inkTipFlat' | 'inkTipWash' | 'inkTipAirbrush' | 'inkTipCharcoal' | 'inkTipCrayon' | 'inkTipDotTone' | 'inkTipHatching' | 'inkTipBroadNib' | 'inkTipSignPen' | 'inkBrushLine' | 'inkBrushPaint' | 'inkBrushDry' | 'inkBrushTone' | 'inkBrushLetter'
   | 'inkNibFine' | 'inkNibRegular' | 'inkNibBroad'
   | 'inkEraser' | 'inkWalnut' | 'inkIron' | 'inkOxblood' | 'inkSea'
   // VISUAL 1a.1: the INK tab's face and Studio (ink/InkTab.tsx); plain words in all three themes until Nick and the Wrizors choose (VISUAL's ruling log, Nov 23)
@@ -35,7 +37,7 @@ export type DeskTermId =
   | 'inkScriptDrag'   // VISUAL 4.4: the line over the Script beside a Sheet
   | 'inkRowFrames' | 'inkFrameDraw' | 'inkFrameFree' | 'inkFrameCut' | 'inkFrameGutter' | 'inkGutterNarrow' | 'inkGutterMedium' | 'inkGutterWide'
   | 'inkRowLettering' | 'inkLetterText' | 'inkLetterSpeech' | 'inkLetterThought' | 'inkLetterCaption' | 'inkLetterSound' | 'inkLetterLabel' | 'inkLetterUpright' | 'inkLetterWords' | 'inkLetterDone'
-  | 'inkExport' | 'inkExportShown' | 'inkExportWhite' | 'inkExportClear' | 'inkExportPng' | 'inkExportPdf' | 'inkExportSvg'
+  | 'inkExport' | 'inkExportShown' | 'inkExportWhite' | 'inkExportClear' | 'inkExportPng' | 'inkExportPdf' | 'inkExportSvg' | 'inkSvgPictures'
   // CD1 S2/S6 — the sliver's goal block (components/Sliver.tsx's foot). The
   // sliver's own keyboard shortcut (Ctrl/Cmd+/, SLIVER_SHORTCUT_LABEL in
   // that file) is a chord constant, not user-facing prose, so it does NOT

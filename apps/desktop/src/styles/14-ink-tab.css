@@ -198,3 +198,9 @@
 .wz-ink-picture .wz-ink-note{ min-height:1.4em; margin-bottom:8px; }
 /* from 1920 up the window is 720 wide and the picture is drawn bigger (PictureSwatch.tsx draws it at up to 640 on its long side; under 1920, 420 and 480) */
 @media (min-width:1920px){ .board-sheet-inner.wz-ink-picture{ width:min(720px,92vw); } .wz-ink-picture-canvas{ max-height:56vh; } }
+/* the brush library: five groups, a hair between them, each brush a stroke it made */
+.wz-ink-tips{ display:flex; flex-wrap:wrap; gap:6px; }
+.wz-ink-tip-group{ display:flex; flex-wrap:wrap; gap:4px; padding-right:6px; border-right:1px solid var(--ink-border); }
+.wz-ink-tip-group:last-child{ border-right:0; }
+.wz-ink-tip-group .wz-ink-tip{ display:flex; align-items:center; justify-content:center; min-width:48px; min-height:28px; padding:2px; }
+.wz-ink-sample{ display:block; }

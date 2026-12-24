@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
-import { INKS, NIBS, SIZE_MAX, SIZE_MIN, TIPS, darkSheetInk, nibWidth } from '../../store/ink';
+import { BRUSH_GROUPS, INKS, NIBS, SIZE_MAX, SIZE_MIN, TIPS, darkSheetInk, loadBrushes, nibWidth } from '../../store/ink';
+import { BrushSample } from './BrushSample';
 import { isHexColour } from '../../reorg/parts';
 import { customVars, inkOn } from '../../reorg/colourScheme';
 import type { LetterKind, SheetShape, StrokeInk, StrokeNib, StrokeShapeKind, StrokeTip } from '../../types';
@@ -60,7 +61,9 @@ const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listen
 const read = () => sitting;
 const set = (next: Partial<Sitting>) => { sitting = { ...sitting, ...next }; listeners.forEach((fn) => fn()); };
 
-const TIP_TERM: Record<StrokeTip, DeskTermId> = { pen: 'inkTipPen', pencil: 'inkTipPencil', marker: 'inkTipMarker' };
+const TIP_TERM: Record<StrokeTip, DeskTermId> = { pen: 'inkTipPen', pencil: 'inkTipPencil', marker: 'inkTipMarker', fineliner: 'inkTipFineLiner', brushpen: 'inkTipBrushPen', flat: 'inkTipFlat', wash: 'inkTipWash', airbrush: 'inkTipAirbrush', charcoal: 'inkTipCharcoal', crayon: 'inkTipCrayon', dottone: 'inkTipDotTone', hatching: 'inkTipHatching', broadnib: 'inkTipBroadNib', signpen: 'inkTipSignPen' };
+// the Brushes row's five groups, named for a screen reader; on the screen each brush is a stroke it made
+const GROUP_TERM: readonly DeskTermId[] = ['inkBrushLine', 'inkBrushPaint', 'inkBrushDry', 'inkBrushTone', 'inkBrushLetter'];
 const NIB_TERM: Record<StrokeNib, DeskTermId> = { fine: 'inkNibFine', regular: 'inkNibRegular', broad: 'inkNibBroad' };
 const INK_TERM: Record<StrokeInk, DeskTermId> = { walnut: 'inkWalnut', iron: 'inkIron', oxblood: 'inkOxblood', sea: 'inkSea' };
 
@@ -181,6 +184,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const { pen } = opts;
   const named = (name: string) => ({ 'aria-label': name, 'data-tip': name });
+  useEffect(() => { void loadBrushes(); }, []);   // the brush library comes when the tab first opens
   const tool = useInkTool();
   const [lining, setLining] = useState(false);   // VISUAL 5.3: Line Up's six edges stand open until she presses it again
   const can = (act: string) => ` ${tool.picked} `.includes(` ${act} `);
@@ -425,11 +429,15 @@ export function InkTab({ opts }: { opts: InkOpts }) {
           {row === 'brushes' && (
             <div className="wz-ink-row-body" data-ink-row-body="brushes">
               <div className="wz-ink-tips" role="radiogroup" aria-label={t('inkTip')}>
-                {TIPS.map((tip) => (
-                  <button key={tip} type="button" role="radio" className="mode-tbtn wz-ink-tip" aria-checked={pen.tip === tip} data-on={pen.tip === tip ? 'true' : 'false'}
-                    {...named(t(TIP_TERM[tip]))} onClick={() => pickTip(tip)}>
-                    {TIP_ICONS[tip]}
-                  </button>
+                {BRUSH_GROUPS.map((group, i) => (
+                  <div key={i} className="wz-ink-tip-group" role="group" aria-label={t(GROUP_TERM[i])}>
+                    {group.map((tip) => (
+                      <button key={tip} type="button" role="radio" className="mode-tbtn wz-ink-tip" data-tip-kind={tip} aria-checked={pen.tip === tip} data-on={pen.tip === tip ? 'true' : 'false'}
+                        {...named(t(TIP_TERM[tip]))} onClick={() => pickTip(tip)}>
+                        <BrushSample tip={tip} />
+                      </button>
+                    ))}
+                  </div>
                 ))}
               </div>
               <label className="wz-ink-slide">
@@ -610,6 +618,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                 </button>
               ))}
             </div>
+            {tool.textured && <p className="wz-ink-note" data-svg-pictures="">{t('inkSvgPictures')}</p>}
             <div className="wz-ink-export-kinds">
               {KINDS.map((k) => (
                 <button key={k.id} type="button" className="mode-tbtn wz-ink-export-kind" data-kind={k.id} onClick={() => send(out.paper, k.id)}>{t(k.term)}</button>

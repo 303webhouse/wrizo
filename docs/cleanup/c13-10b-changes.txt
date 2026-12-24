@@ -160,3 +160,8 @@
 # (and the Glossary, a sixth kind, with a Word's three presses, Dec 24)
 +   builds?: { kind: 'characters' | 'places' | 'timeline' | 'map' | 'tree' | 'glossary'; board: { id: string; at: string }; order?: { by: 'first' | 'az'; at: string }; cards?: Record<string, { who?: { in: boolean; at: string }; show?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName' | 'said' | 'means' | 'whose', { on: boolean; at: string }>>; held?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName' | 'said' | 'means' | 'whose', { mine: string; was?: string; at: string }>> } | undefined>; own?: { v: boolean; at: string }; look?: { v: 'ink' | 'board'; at: string }; stands?: { v: 'upright' | 'turned'; at: string }; title?: { v: string; at: string } };
 # PEOPLE IN 3D (INK, Dec 24; Nick's yes): the CardValue line above gained an optional `p3`: a person kept in 3D, one version and one list of whole numbers, additive inside the board's `boxes` jsonb; an older copy keeps it whole and shows the initial.
+# the brush library (INK, Dec 24; Nick's yes of Nov 23): StrokeTip gains eleven words; additive inside the stroke's jsonb, an older copy paints them as the pen and keeps them.
+- export type StrokeTip = 'pen' | 'pencil' | 'marker';
++ export type StrokeTip = 'pen' | 'pencil' | 'marker'
++   // the brush library (Nick's yes of Nov 23; Fable, Dec 24): one more word here and nothing else; a copy from before paints these as the pen and hands them back untouched (ink.ts tipOf)
++   | 'fineliner' | 'brushpen' | 'flat' | 'wash' | 'airbrush' | 'charcoal' | 'crayon' | 'dottone' | 'hatching' | 'broadnib' | 'signpen';
