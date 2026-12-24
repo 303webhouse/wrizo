@@ -3,10 +3,10 @@
 // here, in the small store, and each leaves the moment its own commit succeeds. Small by construction: never a whole collection.
 // PORTED CHANGE: ONE KEY PER RECORD, as the sync base does (persistence/syncBase.ts). Every window of the app shares this small store; a journal held in memory and written
 // whole would let one window erase another's pending records. A writer's own token says whose commit may clear a key.
-import { reportFlushFailed, reportFlushOk } from './storageHealth';
+// A RECORD TOO LARGE FOR THE SMALL STORE (a dense drawing: the very thing this move is for) is not journaled, and says nothing: her words are kept by the commit, and she is told only if that fails too (the plan,
+// section 3.2; core.ts reports the commit). A false "Storage full" over a device with room would be worse than the narrow window it names.
 
 const PREFIX = 'wrizo-waj:';
-export const JOURNAL_REPORT_NAME = 'writeAheadJournal';
 
 export type PendingRecord<T> = { record: T; token?: string } | { deleted: true; token?: string };
 
@@ -28,8 +28,8 @@ const read = (key: string): PendingRecord<unknown> | undefined => {
   } catch { return undefined; }
 };
 function write(key: string, value: PendingRecord<unknown>): boolean {
-  try { localStorage.setItem(key, JSON.stringify(value)); reportFlushOk(JOURNAL_REPORT_NAME); return true; }
-  catch { reportFlushFailed(JOURNAL_REPORT_NAME); return false; }   // the last resort: the commit is still attempted; the writer is told under its own name
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch { try { localStorage.removeItem(key); } catch { /* unavailable */ } return false; }   // no older entry may stand for this record: a replay would bring it back over the newer copy
 }
 
 export const journalPut = <T extends { id: string }>(collection: string, record: T, token?: string): boolean => write(keyOf(collection, record.id), { record, ...(token ? { token } : {}) });

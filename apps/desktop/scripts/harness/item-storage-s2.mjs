@@ -138,6 +138,16 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   ok('READ ALL: every collection\'s bucket, for boot replay', JSON.stringify(Object.keys(all).sort()) === JSON.stringify(['journalEntries', 'projects']), JSON.stringify(all));
   J.journalClearAll();
   ok('CLEAR ALL: empties every collection', J.journalSize() === 0, '');
+
+  // a record the small store cannot take: no stale entry stays to be replayed over the newer copy, and the writer is not told the device is full (the commit speaks for itself)
+  J.journalPut('journalEntries', { id: 'big', text: 'old', updatedAt: '1' });
+  const real = globalThis.localStorage.setItem;
+  globalThis.localStorage.setItem = (k, v) => { if (k.startsWith('wrizo-waj:') && String(v).length > 200) throw new Error('quota'); real(k, v); };
+  const H = await load(['writeAheadJournal', 'storageHealth']);
+  H.journalPut('journalEntries', { id: 'big', text: 'old', updatedAt: '1' });
+  const took = H.journalPut('journalEntries', { id: 'big', text: 'x'.repeat(400), updatedAt: '2' });
+  globalThis.localStorage.setItem = real;
+  ok('TOO LARGE FOR THE SMALL STORE: refused, no older entry left to replay, and no false "full"', took === false && H.journalPeek('journalEntries', 'big') === undefined && H.getStorageFailedCollections().length === 0, JSON.stringify([took, H.getStorageFailedCollections()]));
 }
 
 // ===========================================================================================================
