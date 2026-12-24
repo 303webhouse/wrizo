@@ -14,12 +14,14 @@ export const WORLDS = 'famhwngpcrkts';
 export interface Over { r: Role; d: string }
 /** bare: which parts this one never wears, as letters: h hair, b beard, t hat */
 /** skin (a face): what its owner's bare hands, arms and legs are made of, where it isn't skin (a skeleton: light; a machine: metal) */
-export interface Part { d: string; world: string; name: string; over?: Over[]; base?: Role; bare?: string; front?: boolean; skin?: Role }
-/** lid: the room inside and above the hat, where hair is not drawn */
-export interface Hat extends Part { lid?: string }
-/** glove: the colour of the drawn fist, where it is not skin */
-export interface Clothes extends Part { held?: string; heldOver?: Over[]; grip?: [number, number]; hands?: [number, number][]; glove?: Role }
-export interface Item extends Part { at: 'hand' | 'stand' | 'back' | 'hip' | 'shoulder' | 'beside' | 'face' | 'neck'; fist?: boolean; front?: boolean; grip?: number }
+/** top (a face): its ear once more, over the hair, so an elf's long ear keeps its root under any cut (topOver: its papers). beast (a face): not an ordinary face: an elf, a wolf, a machine, a skull */
+export interface Part { d: string; world: string; name: string; over?: Over[]; base?: Role; bare?: string; front?: boolean; skin?: Role; top?: string; topOver?: Over[]; beast?: boolean }
+/** lid: the room inside and above the hat, where hair is not drawn (lid2: the same room for the paper, so cut hair has its ink line) */
+export interface Hat extends Part { lid?: string; lid2?: string }
+/** glove: the colour of the drawn fist, where it is not skin. oneway: never mirrored (a kimono and a hanfu close left over right on the living) */
+export interface Clothes extends Part { held?: string; heldOver?: Over[]; grip?: [number, number]; hands?: [number, number][]; glove?: Role; oneway?: boolean }
+/** slide (a stick): in a raised hand it is held higher up instead of lifted off the ground (a spear, a broom) */
+export interface Item extends Part { at: 'hand' | 'stand' | 'back' | 'hip' | 'shoulder' | 'beside' | 'face' | 'neck'; fist?: boolean; front?: boolean; grip?: number; slide?: boolean }
 export interface Build { name: string; y: number[]; w: number[]; lean: number[]; head: number; tilt: number; limb?: number; tip?: number; chair?: boolean; room?: number }
 export interface ShapeSet {
   at: number[]; half: number[]; body: string; chair: string; fist: string; builds: Record<string, Build>;
@@ -28,4 +30,4 @@ export interface ShapeSet {
 }
 /** one paper of one person: a path, what it is made of, and how it is moved onto the figure */
 /** own: the whole of a part, before its colours: this is what gets an edge. over: held in front of the clothes, so it is cut round with light (whole: but this one is joined to the arm). cut: worn in front (a scarf, a garland), cut round the same way */
-export interface Ink { d: string; r: Role; move?: string; clip?: string; back?: boolean; over?: boolean; whole?: boolean; own?: boolean; cut?: boolean }
+export interface Ink { d: string; r: Role; move?: string; clip?: string; back?: boolean; over?: boolean; whole?: boolean; own?: boolean; cut?: boolean; cloth?: boolean; clip2?: string }

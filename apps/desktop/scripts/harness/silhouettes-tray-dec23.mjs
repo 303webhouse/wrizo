@@ -22,7 +22,7 @@ let n = 0, total = 0, failed = 0;
 
 async function load(over) {
   try {
-    const res = await esbuild.build({ stdin: { contents: "export * from './studio/people/tray'; export { SHAPES } from './studio/people/shapes'; export { fits } from './studio/people/throw';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node',
+    const res = await esbuild.build({ stdin: { contents: "export * from './studio/people/tray'; export { SHAPES } from './studio/people/shapes'; export { PALETTES } from './studio/people/palettes'; export { fits } from './studio/people/throw';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node',
       plugins: [{ name: 'src', setup(b) { b.onLoad({ filter: /people[\\/]tray\.ts$/ }, () => ({ contents: over ?? TRAY, loader: 'ts' })); } }] });
     return await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text + `\n//${n++}`).toString('base64'));
   } catch (e) { return { error: String(e.message).split('\n')[0].slice(0, 140) }; }
@@ -52,7 +52,7 @@ async function checks(src) {
   const p3 = R(s0, { t: 'point', i: 3 }), p0 = R(p3, { t: 'point', i: null });
   const k1 = R(s0, { t: 'arrow', by: 1 }), k2 = R(s0, { t: 'arrow', by: -1 }), k3 = R(R(k1, { t: 'arrow', by: 1 }), { t: 'arrow', by: 1 }), kEnd = [...Array(20)].reduce((st) => R(st, { t: 'arrow', by: 1 }), s0), kStart = [...Array(20)].reduce((st) => R(st, { t: 'arrow', by: -1 }), kEnd);
   const en = R(k3, { t: 'enter' });
-  ok('C1 what she points at is what the Card tries on (the person on the sheet, and nobody once she points away)', J(T.triedOf(p3)) === J(s0.line[3]) && T.triedOf(p0) === null);
+  ok('C1 what she points at is what the Card tries on (the person on the sheet, and nobody once she points away)', J(T.triedOf(p3)) === J((({ colours, ...r }) => r)(s0.line[3])) && T.triedOf(p0) === null);
   ok('C2 the line is one stop: the arrows move in it from nowhere to the first (right) or the last (left), stop at the ends, and Enter presses the one pointed at; Enter with none does nothing', k1.pointed === 0 && k2.pointed === 11 && k3.pointed === 2 && kEnd.pointed === 11 && kStart.pointed === 0 && en.chosen === 2 && R(s0, { t: 'enter' }) === s0, { k1: k1.pointed, k2: k2.pointed, kEnd: kEnd.pointed, kStart: kStart.pointed, en: en.chosen });
   // D
   const noChosen = R(s0, { t: 'lock', kind: 'build' }), pr = R(s0, { t: 'press', i: 4 }), lk = R(pr, { t: 'lock', kind: 'build' }), lk2 = R(lk, { t: 'lock', kind: 'clothes' });
@@ -80,8 +80,15 @@ async function checks(src) {
   const lockedPick = R(R(g0, { t: 'lock', kind: 'clothes' }), { t: 'pick', kind: 'clothes', id: other });
   const o2 = T.options(person, 'hat', null), o3 = T.options(person, 'face', null);
   ok('G1 a press on a part\'s picture opens its shapes (again, shuts them); none pressed: nothing opens', g1.opened === 'clothes' && R(g1, { t: 'open', kind: 'clothes' }).opened === null && R(s0, { t: 'open', kind: 'clothes' }) === s0);
-  ok('G2 the shapes offered are those that still go with the other six in the worlds pressed (all fit; "none" where a part may be none, never for a face or clothes); one picked changes the person she pressed and shuts the list; one not offered is not taken', opts.length >= 3 && opts.every((id) => T.fits({ ...person, clothes: id }, null)) && o2.includes('none') && !o3.includes('none') && !opts.includes('none') && g2.line[5].clothes === other && g2.line[4] === s0.line[4] && g2.opened === null && (bad === undefined || g3.line[5].clothes === person.clothes), { opts: opts.length, other, bad });
+  ok('G2 the shapes offered are those that still go with the other six, from any world, since she picks them herself (all fit, what never goes together does not; "none" where a part may be none, never for a face or clothes); one picked changes the person she pressed and shuts the list; one not offered is not taken', opts.length >= 3 && opts.every((id) => T.fits({ ...person, clothes: id }, null, undefined, true)) && o2.includes('none') && !o3.includes('none') && !opts.includes('none') && g2.line[5].clothes === other && g2.line[4] === s0.line[4] && g2.opened === null && (bad === undefined || g3.line[5].clothes === person.clothes), { opts: opts.length, other, bad });
   ok('G3 a part she has locked follows her pick (the lock holds the new shape)', lockedPick.line[5].clothes === other && lockedPick.locks.clothes === other);
+  // H  colour: black is the start, colour is a press
+  const PAL = T.PALETTES, hs = T.trayStart(4242), hp = R(hs, { t: 'press', i: 3 }), hOn = R(hs, { t: 'ink' }), hOnTried = T.triedOf(R(hOn, { t: 'point', i: 3 })), hOffTried = T.triedOf(R(hs, { t: 'point', i: 3 }));
+  const painted = R(hp, { t: 'paint', press: { skin: PAL.skin[5] } }), setPress = R(hp, { t: 'paint', press: { set: 7 } }), noOne = R(hs, { t: 'paint', press: { skin: PAL.skin[5] } });
+  ok('H1 black is the start: nobody on the sheet is shown with her colours and the tried person has none, though every person has hers thrown with her; In Color shows them and tries them on', hs.colour === false && hs.line.every((p) => p.colours && p.colours.skin) && T.shown(hs).every((p) => !('colours' in p)) && T.triedOf(hs) === null && hOffTried && !('colours' in hOffTried) && hOn.colour === true && T.shown(hOn).every((p) => p.colours) && hOnTried.colours.skin === hs.line[3].colours.skin && R(hOn, { t: 'ink' }).colour === false);
+  ok('H2 a colour is pressed on the one she pressed and no other: a skin changes her skin only and turns colour on; a set changes her clothes; nobody pressed: nothing; the shapes are not touched', painted.colour === true && painted.line[3].colours.skin === PAL.skin[5] && painted.line.every((p, i) => i === 3 || J(p) === J(hs.line[i])) && ['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item'].every((k) => painted.line[3][k] === hs.line[3][k]) && painted.line[3].colours.hair === hs.line[3].colours.hair && setPress.line[3].colours.main === PAL.sets[7].main && setPress.line[3].colours.skin === hs.line[3].colours.skin && noOne === hs);
+  const rolledAgain = R(hs, { t: 'roll' });
+  ok('H3 a roll throws new colours with the new people (a colour is the person\'s, never the line\'s), and colour stays as she had it (on or off)', rolledAgain.line.every((p) => p.colours) && J(rolledAgain.line.map((p) => p.colours)) !== J(hs.line.map((p) => p.colours)) && R(hOn, { t: 'roll' }).colour === true && rolledAgain.colour === false);
   const ms = []; for (let i = 0; i < 31; i++) { const t0 = performance.now(); R(s0, { t: 'roll' }); ms.push(performance.now() - t0); } ms.sort((a, b) => a - b);
   ok('T1 a throw through the tray takes under 10 ms (the median of 31)', ms[15] < 10, Math.round(ms[15] * 10) / 10);
   return out;
@@ -91,7 +98,7 @@ const MUTANTS = [
   ['Roll Again is not quiet when all are locked', mut('if (quiet(s, shapes)) return s;', ''), /^F1\b/],
   ['the arrow does not keep the line before', mut('before: [...s.before, s.line]', 'before: s.before'), /^B1\b|^B2\b/],
   ['the arrow does not take a throw off', mut('before: s.before.slice(0, -1)', 'before: s.before'), /^B2\b/],
-  ['a throw may repeat the line before', mut('last: s.line, seed: seedOf(s)', 'last: [], seed: seedOf(s)'), /^B1\b/],
+  ['a throw may repeat the line before', mut('thrown(s, keep, s.line, shapes, pal)', 'thrown(s, keep, [], shapes, pal)'), /^B1\b/],
   ['pointing away still tries somebody on', mut('s.pointed !== null ? s.line[s.pointed] ?? null : null', 's.line[s.pointed ?? 0] ?? null'), /^C1\b/],
   ['the arrows run off the ends', mut('Math.max(0, Math.min(s.line.length - 1, s.pointed + a.by))', 's.pointed + a.by'), /^C2\b/],
   ['a padlock needs nobody pressed', mut("if (s.chosen === null) return s;                    // a padlock", "if (false) return s;                    // a padlock"), /^D1\b/],
@@ -104,7 +111,13 @@ const MUTANTS = [
   ['a shape not offered is taken', mut('if (!options(now, a.kind, worldsArg(s), shapes).includes(a.id)) return s;', ''), /^G2\b/],
   ['a locked part does not follow her pick', mut('locks: s.locks[a.kind] !== undefined ? { ...s.locks, [a.kind]: a.id } : s.locks', 'locks: s.locks'), /^G3\b/],
   ['the list opens with nobody pressed', mut("case 'open': return s.chosen === null ? s : {", "case 'open': return {"), /^G1\b/],
-  ['a throw is slow', mut('const line = throwTwelve({ world: worldsArg(s), locks: keep, last: s.line, seed: seedOf(s) }, shapes);', 'let line = throwTwelve({ world: worldsArg(s), locks: keep, last: s.line, seed: seedOf(s) }, shapes); for (let i = 0; i < 6; i++) line = throwTwelve({ world: worldsArg(s), locks: keep, last: s.line, seed: seedOf(s) + i }, shapes);'), /^T1\b/],
+  ['black shows her colours on the card', mut("const p = s.pointed !== null ? s.line[s.pointed] ?? null : null; return p && !s.colour ? blackOf(p) : p;", "const p = s.pointed !== null ? s.line[s.pointed] ?? null : null; return p;"), /^H1\b/],
+  ['the sheet always has her colours', mut("export const shown = (s: TrayState): Person[] => (s.colour ? s.line : s.line.map(blackOf));", "export const shown = (s: TrayState): Person[] => s.line;"), /^H1\b/],
+  ['In Color is not a press', mut("case 'ink': return { ...s, colour: !s.colour };", "case 'ink': return s;"), /^H1\b/],
+  ['a colour is pressed on everybody', mut("const line = s.line.map((p, i) => (i === s.chosen ? pressed(p, a.press, pal) : p));", "const line = s.line.map((p) => pressed(p, a.press, pal));"), /^H2\b/],
+  ['a colour is pressed with nobody pressed', mut("if (s.chosen === null) return s;                    // a colour belongs to the one she pressed", ""), /^H2\b/],
+  ['a roll keeps the colours', mut("return paintLine(throwTwelve({ world: w, locks: keep, last, seed }, shapes), seed, pal, w, shapes);", "return throwTwelve({ world: w, locks: keep, last, seed }, shapes).map((p, i) => ({ ...p, colours: PALETTES.sets[0] as never }));"), /^H3\b/],
+  ['a throw is slow', mut('const line = thrown(s, keep, s.line, shapes, pal);', 'let line = thrown(s, keep, s.line, shapes, pal); for (let i = 0; i < 40; i++) line = thrown({ ...s, count: s.count + i + 1 }, keep, s.line, shapes, pal);'), /^T1\b/],
 ];
 const base = await checks(undefined);
 for (const [name, pass, detail] of base) { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : '  ' + J(detail ?? {}).slice(0, 700)}`); }

@@ -52,7 +52,7 @@ export function inksOf(p: Person, s: ShapeSet = SHAPES): { inks: Ink[]; flip: bo
   if (b.chair) o.push({ d: s.chair, r: 'chair', own: true });
   const face = s.faces[p.face];
   if (!face.front) put(face, 'skin', head);                  // the neck goes into the collar: the face lies under the clothes, unless it brings a mane (front)
-  o.push({ d: bend(c.d, f), r: c.base ?? 'main', own: true });
+  o.push({ d: bend(c.d, f), r: c.base ?? 'main', own: true, cloth: true });
   for (const x of c.over ?? []) o.push({ d: bend(x.d, f), r: x.r });
   if (c.held && c.grip && !inHand) {
     const [gx, gy] = grip!, [hx, hy] = f(gx, gy), m = T(hx, 0, hy / gy, gx, 0);
@@ -62,28 +62,33 @@ export function inksOf(p: Person, s: ShapeSet = SHAPES): { inks: Ink[]; flip: bo
   if (face.front) put(face, 'skin', head);
   if (p.beard && p.beard !== 'none') put(s.beards[p.beard], 'hair', head);
   const hat = p.hat && p.hat !== 'none' ? s.hats[p.hat] : undefined;
-  if (p.hair && p.hair !== 'none') put(s.hair[p.hair], 'hair', head, hat?.lid ? { clip: hat.lid } : {});
+  if (p.hair && p.hair !== 'none') put(s.hair[p.hair], 'hair', head, hat?.lid ? { clip: hat.lid, clip2: hat.lid2 } : {});
+  if (face.top) { const cut = !!p.hair && p.hair !== 'none'; o.push({ d: face.top, r: 'skin', move: head, own: true, cut }); for (const x of face.topOver ?? []) o.push({ d: x.d, r: x.r, move: head, cut }); }      // an elf's ear once more, over the hair
   if (hat) put(hat, 'hat', head);
   if (it?.at === 'face') put(it, 'item', head);
   if (it && inHand) {
     // a thing drawn for the left hand, going out from the body: in the other hand it is turned over
-    const [gx, gy] = grip!, [hx, hy] = f(gx, gy), g = it.grip ?? 250, k = it.at === 'stand' ? hy / g : .55 + .45 * trunk, side = gx > 0 ? -1 : 1, m = it.at === 'stand' ? T(hx, 0, k, 0, 0, side) : T(hx, hy, k, 0, 0, side);
+    // a stick keeps its size: a raised hand lifts it off the ground, or (slide: a spear, a broom) holds it higher up
+    const [gx, gy] = grip!, [hx, hy] = f(gx, gy), g = it.grip ?? 250, size = .55 + .45 * trunk, stand = it.at === 'stand', k = stand ? Math.min(hy / g, 1.12 * size) : size, side = gx > 0 ? -1 : 1, m = T(hx, !stand ? hy : it.slide ? 0 : hy - g * k, k, 0, 0, side);
     put(it, 'item', m, { over: true }); if (it.fist !== false) o.push({ d: s.fist, r: c.glove ?? 'skin', own: true, move: T(hx, hy, .55 + .45 * trunk, 0, 0, side), over: true, whole: true });
   }
-  if (it?.at === 'shoulder') { const [x, y] = f(46, 404); put(it, 'item', T(x, y, .7 + .3 * trunk)); }
+  if (it?.at === 'shoulder') { const [x, y] = f(46, 404); put(it, 'item', T(x, y, .7 + .3 * trunk), { cut: true }); }
   if (it?.at === 'beside') put(it, 'item', T(-(70 + 60 * Math.max(b.w[1], b.w[3])), 0, 1));
   if (face.skin) { const own = new Set([face.d, ...(face.over ?? []).map((x) => x.d)]); for (const i of o) if (i.r === 'skin' && !own.has(i.d)) i.r = face.skin; }      // the bare hands, arms and legs are made of what this face's owner is made of
-  return { inks: o, flip: !!p.flip, top: r1(ny + 96 * b.head) };
+  return { inks: o, flip: !!p.flip && !c.oneway, top: r1(ny + 96 * b.head) };
 }
 
 export const INK = '#14171A';
+/** the rings of a path that are long and thin: folds and seams, not the gap between an arm and a body */
+const thinCuts = (d: string): string => (d.match(/M[^M]*/g) ?? []).filter((r) => { const v = [...r.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]); let A = 0, L = 0; v.forEach(([x, y], i) => { const [u, w] = v[(i + 1) % v.length]; A += x * w - u * y; L += Math.hypot(u - x, w - y); }); return Math.abs(A) / 2 / L < 2.4; }).join('');
 const PAPER = '#F7F3E8', CHAIR = '#4A525A';
 /** one person as a <g> on the 540 x 720 canvas. Black (no colours) is one ink; in colour the same person cut in ink a little larger lies under the coloured papers. `idBase` keeps the ids of two people on one sheet apart */
 export function svg(p: Person, idBase = 'p', colours: Colours | undefined = p.colours, attrs = '', s: ShapeSet = SHAPES): string {
   const q = inksOf(p, s), defs: string[] = [], out: string[] = [];
   let uid = 0;
-  const clip = (i: Ink) => { if (!i.clip) return ''; const id = `${idBase}-lid${++uid}`; defs.push(`<clipPath id="${id}"><path clip-rule="evenodd" d="M-600 -900H1200V1500H-600Z${i.clip}"/></clipPath>`); return ` clip-path="url(#${id})"`; };
-  const one = (i: Ink, paint: string) => { const inner = `<path d="${i.d}"${paint}${clip(i)}/>`; return i.move ? `<g transform="${i.move}">${inner}</g>` : inner; };
+  const clip = (i: Ink, paper: boolean) => { if (!i.clip) return ''; const id = `${idBase}-lid${++uid}`; defs.push(`<clipPath id="${id}"><path clip-rule="evenodd" d="M-600 -900H1200V1500H-600Z${(paper && i.clip2) || i.clip}"/></clipPath>`); return ` clip-path="url(#${id})"`; };
+  const one = (i: Ink, paint: string, paper = false) => { const inner = `<path d="${i.d}"${paint}${clip(i, paper)}/>`; return i.move ? `<g transform="${i.move}">${inner}</g>` : inner; };
+  const MASK = (id: string, holes: string) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-600" y="-900" width="1800" height="2400"><path fill="#fff" d="M-600 -900H1200V1500H-600Z"/>${holes}</mask>`;
   if (!colours) {
     // in front of the clothes (a thing in the hand, a scarf, a garland): everything drawn before it stands back from it by a line of light
     let acc: string[] = [], mine: string[] = [];
@@ -93,14 +98,22 @@ export function svg(p: Person, idBase = 'p', colours: Colours | undefined = p.co
       defs.push(`<mask id="${id}" maskUnits="userSpaceOnUse" x="-600" y="-900" width="1800" height="2400"><path fill="#fff" d="M-600 -900H1200V1500H-600Z"/>${mine.map((m) => m.replace('"/>', '" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round"/>')).join('')}</mask>`);
       acc = [`<g mask="url(#${id})">${acc.join('')}</g>`, ...mine]; mine = [];
     };
-    for (const i of q.inks) { if ((i.over && !i.whole) || i.cut) { mine.push(one(i, '')); continue; } shut(); acc.push(one(i, '')); }
+    // wings, a pack, a tail, a cape: they stand back from the whole person, so she stays one clear shape in front of them
+    const back = q.inks.filter((i) => i.back), front = q.inks.filter((i) => !i.back);
+    if (back.length) { const id = `${idBase}-cut${++uid}`; defs.push(MASK(id, front.filter((i) => i.own).map((m) => one(m, '').replace('"/>', '" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round"/>')).join(''))); acc = [`<g mask="url(#${id})">${back.map((i) => one(i, '')).join('')}</g>`]; }
+    for (const i of front) {
+      // a rucksack, a wing or a neck beneath never fills the cuts (the folds and seams of the clothes)
+      if (i.cloth && acc.length) { const t = thinCuts(i.d), id = `${idBase}-thin${++uid}`; if (t) { defs.push(MASK(id, `<path fill="#000" d="${t}"/>`)); acc = [`<g mask="url(#${id})">${acc.join('')}</g>`]; } }
+      if ((i.over && !i.whole) || i.cut) { mine.push(one(i, '')); continue; }
+      shut(); acc.push(one(i, ''));
+    }
     shut(); out.push(...acc);
   }
   else {
     // the back things first with their own edge, then everybody else's edge, then the papers
     const inner = ` fill="${INK}" stroke="${INK}" stroke-width="4.4" stroke-linejoin="round"`, edge = ` fill="${INK}" stroke="${INK}" stroke-width="6.5" stroke-linejoin="round"`;      // each part draws its own edge just before its colours, so long hair, a hood or a beard stands off what lies behind it
     const col = (i: Ink) => ` fill="${colours[i.r] ?? (i.r === 'chair' ? CHAIR : i.r === 'light' ? PAPER : INK)}"`;
-    for (const n of [0, 1, 2]) { const l = q.inks.filter((i) => (i.back ? 0 : i.over ? 2 : 1) === n); for (const i of l) if (i.own) out.push(one(i, edge)); for (const i of l) { if (i.own) out.push(one(i, inner)); out.push(one(i, col(i))); } }
+    for (const n of [0, 1, 2]) { const l = q.inks.filter((i) => (i.back ? 0 : i.over ? 2 : 1) === n); for (const i of l) if (i.own) out.push(one(i, edge)); for (const i of l) { if (i.own) out.push(one(i, inner)); out.push(one(i, col(i), true)); } }
   }
   return `<g fill-rule="evenodd"${attrs}${q.flip ? ` transform="matrix(-1 0 0 1 ${CANVAS} 0)"` : ''}>${defs.length ? `<defs>${defs.join('')}</defs>` : ''}${out.join('')}</g>`;
 }
