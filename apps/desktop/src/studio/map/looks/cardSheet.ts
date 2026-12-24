@@ -7,8 +7,17 @@ import { paint } from '../paint';
 const PRINTED = new Set(['grid', 'margin', 'frame', 'ticks', 'letters', 'north', 'N']);
 const NONE: Land = { shape: 'drawn', side: 'west', z: new Uint8Array(W * H).fill(SEA - 20) };
 
+// kept for the last few sizes: working it out takes some milliseconds of the page's own thread
+const kept = new Map<string, ReturnType<typeof drawLand>['layers']>();
+
 /** lay the sheet's edge on a map `w` by `h` (her map's own measure, not the picture's dots: the context is scaled to it) */
 export function printedOn(ctx: CanvasRenderingContext2D, w: number, h: number, night: boolean): void {
-  const sheet = drawLand(NONE, w, h, { night });
-  paint(ctx, { w, h, layers: sheet.layers.filter((l) => PRINTED.has(l.name)) });
+  const key = `${w} ${h} ${night}`;
+  let layers = kept.get(key);
+  if (!layers) {
+    layers = drawLand(NONE, w, h, { night }).layers.filter((l) => PRINTED.has(l.name));
+    if (kept.size >= 4) kept.delete(kept.keys().next().value!);
+    kept.set(key, layers);
+  }
+  paint(ctx, { w, h, layers });
 }
