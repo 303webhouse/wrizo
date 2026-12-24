@@ -1763,7 +1763,7 @@ export function BoardEditor({ id }: { id: string }) {
       {mapLand.held !== '' && tryLand === null && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><MapLooks key={id} held={mapLand.held} cover={mapLand.cover} view={mapLand.view} look={mapLand.look} className="wz-map-looks--foot" style={{ left: 176, zIndex: sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3 }}
         mapOf={() => wrapRef.current?.parentElement ?? null} onSee={(choice) => { void mapLand.see(choice); }} onTry={mapLand.tryLook} /></Suspense>}
       {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
-      {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
+      {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} cardOpen={popupBoxId} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>
   );
 

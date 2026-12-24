@@ -11,23 +11,26 @@ const Tray = lazy(() => import('./studioDice').catch(() => ({ default: (): null 
 // presses on the mark and the tray are theirs alone: no Card is made under them, none is dropped, and the Board's selection stands
 const keep = (e: SyntheticEvent) => e.stopPropagation();
 
-export function DiceDoor({ host, zTop, onOpen }: { host: DiceHost; zTop: number; onOpen?: (open: boolean) => void }) {
+export function DiceDoor({ host, zTop, onOpen, cardOpen = null }: { host: DiceHost; zTop: number; onOpen?: (open: boolean) => void; /** the Card open beside the tray, if any */ cardOpen?: string | null }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { onOpen?.(open); return () => onOpen?.(false); }, [open, onOpen]);   // the Board opens a Card at the side while the tray is up
   // a Person Card's Silhouettes row asks: the tray comes up on its fifth tool (studio/people/askTray.ts)
   const asked = useSilhouettesAsked(), seen = useRef(asked);
   const [silhouettes, setSilhouettes] = useState(0);
-  useEffect(() => { if (asked === seen.current) return; seen.current = asked; setOpened(true); setOpen(true); setSilhouettes((n) => n + 1); }, [asked]);
+  // A TRAY A CARD ASKED FOR GOES WITH THAT CARD; one she opened with the die stays till she shuts it (Fable, Dec 24, 9:38 am)
+  const byCard = useRef<string | null>(null);
+  useEffect(() => { if (asked === seen.current) return; seen.current = asked; if (!open) byCard.current = cardOpen; setOpened(true); setOpen(true); setSilhouettes((n) => n + 1); }, [asked]);
+  useEffect(() => { if (byCard.current !== null && cardOpen !== byCard.current) { byCard.current = null; setOpen(false); } }, [cardOpen]);
   const [opened, setOpened] = useState(false);   // once fetched the tray stays with this Board, so a shut tray loses nothing she rolled
   return (
     <div className="wz-dice" onPointerDown={keep} onMouseDown={keep} onClick={keep} onDoubleClick={keep} onContextMenu={keep}>
       <button type="button" className="wz-dice-mark" data-dice-mark="" style={{ zIndex: zTop }} aria-expanded={open} aria-label={host.t('diceDice')} title={host.t('diceDice')}
-        onClick={() => { setOpened(true); setOpen(!open); }}>
+        onClick={() => { byCard.current = null; setOpened(true); setOpen(!open); }}>
         <DieMark />
       </button>
       {opened && (
         <Suspense fallback={null}>
-          <Tray host={host} open={open} zTop={zTop} onShut={() => setOpen(false)} silhouettes={silhouettes} />
+          <Tray host={host} open={open} zTop={zTop} onShut={() => { byCard.current = null; setOpen(false); }} silhouettes={silhouettes} />
         </Suspense>
       )}
     </div>
