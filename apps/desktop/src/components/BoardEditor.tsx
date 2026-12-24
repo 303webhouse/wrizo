@@ -165,6 +165,7 @@ import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circu
 
 const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
 const MapRuler = lazy(() => import('../studio/map/MapRuler'));   // and its ruler, only on a Map
+const TerrainTray = lazy(() => import('../studio/map/TerrainTray'));   // and Randomize Terrain
 
 // J4 — the Board: a canvas of positioned boxes (I2/I3 realized). Boxes only
 // ever arrive via a port (J4 Slice 2) or, AB4 S2/S5, a pin (a membership
@@ -1062,6 +1063,7 @@ export function BoardEditor({ id }: { id: string }) {
   const [diceOpen, setDiceOpen] = useState(false);
   const asideRef = useRef<{ id: string; at: ReturnType<typeof cardAside> }>({ id: '', at: null });
   const [rewrites, setRewrites] = useState(0);
+  const [tryLand, setTryLand] = useState<string | null>(null);   // a land she is trying on: shown, never saved
   const mapLand = useMapLand({ boxes, boxesRef, setBoxes, kept: (back) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: back }; setCanUndo(true); } });
   const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); } });
 
@@ -1107,7 +1109,7 @@ export function BoardEditor({ id }: { id: string }) {
   // other axis, and would have re-opened it.
   const WRAP_BORDER_PX = 2;
   const contentMinHeightPx = Math.max(
-    mapLand.held ? pageWidthPx / 1.6 : 0,   // a kept land is all on the sheet
+    (tryLand ?? mapLand.held) ? pageWidthPx / 1.6 : 0,   // a land, kept or tried, is all on the sheet
     (maxBottom(boxes) + 0.08) * pageWidthPx,
     availHeightPx != null ? availHeightPx - WRAP_BORDER_PX : VIEWPORT_MIN_PX,
   );
@@ -1418,7 +1420,7 @@ export function BoardEditor({ id }: { id: string }) {
             if (box) openCard(box);
           }}
         >
-          {mapLand.held !== '' && <Suspense fallback={null}><MapLand held={mapLand.held} width={pageWidthPx} view={mapLand.view} /></Suspense>}
+          {(tryLand ?? mapLand.held) !== '' && <Suspense fallback={null}><MapLand held={tryLand ?? mapLand.held} width={pageWidthPx} view={mapLand.view} /></Suspense>}
           {/* AB4 S3 / FX4 S6 — the threads layer: hairlines between cards,
               quiet at rest; a selected hairline goes brass, matching the
               selection treatment every other board element already
@@ -1695,6 +1697,9 @@ export function BoardEditor({ id }: { id: string }) {
       {FLUX3 && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
       <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
+      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} empty={mapLand.held === ''} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
+        words={{ door: t('terrainDoor'), more: t('terrainMore'), keep: t('terrainKeep'), back: t('terrainBack'), tag: t('terrainTag'), close: t('terrainClose'), shapes: { coast: t('terrainCoast'), island: t('terrainIsland'), islands: t('terrainIslands'), inlandSea: t('terrainInlandSea'), headland: t('terrainHeadland') } }}
+        onTry={setTryLand} onKeep={(held) => { setTryLand(null); void mapLand.keep(held); }} /></Suspense>}
       {(namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><MapRuler key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx}
         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} on={mapTool === 'ruler'} setOn={(yes) => takeMapTool(yes ? 'ruler' : null)} words={{ ruler: t('mapRuler'), none: t('mapNoScale'), ask: t('mapScaleAsk'), set: t('mapScaleSet') }} newId={generateId}
         onSet={(stroke, card) => {   // her line and its label, one Undo: the label goes to the Trash and the line is taken up

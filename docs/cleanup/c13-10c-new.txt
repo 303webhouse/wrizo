@@ -2929,3 +2929,15 @@ mapRuler=Ruler
 mapNoScale=No scale on this map yet.
 mapScaleAsk=What does this line stand for?
 mapScaleSet=Set
+# RANDOMIZE TERRAIN (TUTOR-B, Dec 23): the door on an empty Map and its tray (studio/map/TerrainTray.tsx). His words: Randomize Terrain, Randomize, Random.
+terrainDoor=Randomize Terrain
+terrainMore=Randomize
+terrainKeep=Keep
+terrainBack=The Five Before
+terrainTag=Random
+terrainClose=Close
+terrainCoast=Coast
+terrainIsland=Island
+terrainIslands=Islands
+terrainInlandSea=Inland Sea
+terrainHeadland=Headland

@@ -37,7 +37,7 @@ export function pictureOf(land: Land, w: number, h: number, look: Look = {}, sha
   const ctx = canvas.getContext('2d')!;
   ctx.scale(sharp, sharp);
   paint(ctx, drawLand(land, w, h, look));
-  if (pictures.size >= 3) pictures.delete(pictures.keys().next().value!);
+  if (pictures.size >= 14) pictures.delete(pictures.keys().next().value!);   // the sheet's, and two fives of small ones
   pictures.set(key, canvas);
   return canvas;
 }

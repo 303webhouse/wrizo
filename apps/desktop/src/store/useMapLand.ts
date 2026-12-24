@@ -14,18 +14,24 @@ export function useMapLand({ boxes, boxesRef, setBoxes, kept }: {
   kept: (undo: (boxes: Box[], now: string) => Box[]) => void;
 }) {
   const record = landRecord(liveBoxes(boxes).find((b) => b.kind === 'board-meta')?.land);
+  /** Keep this land (`held`: New Land's own text). False when the Board already has exactly it. */
+  const keep = async (held: string): Promise<boolean> => {
+    const [{ keepLand }, { read }] = await Promise.all([import('../studio/map/record'), import('../studio/land/land')]);
+    const land = read(held);
+    const act = land && keepLand(boxesRef.current, { land }, new Date().toISOString(), generateId);
+    if (!act) return false;
+    const { boxes: next, undo } = act;
+    kept(undo);
+    setBoxes(next);
+    return true;
+  };
   useEffect(() => {
     const door = window as unknown as { wrizoKeepLand?: unknown };
     door.wrizoKeepLand = async (shape: string, seed: number) => {
-      const [{ keepLand }, { roll }] = await Promise.all([import('../studio/map/record'), import('../studio/land/land')]);
-      const act = keepLand(boxesRef.current, { land: roll(shape as Parameters<typeof roll>[0], seed) }, new Date().toISOString(), generateId);
-      if (!act) return false;
-      const { boxes: next, undo } = act;
-      kept(undo);
-      setBoxes(next);
-      return true;
+      const { roll, hold } = await import('../studio/land/land');
+      return keep(hold(roll(shape as Parameters<typeof roll>[0], seed)));
     };
     return () => { delete door.wrizoKeepLand; };
   });
-  return { held: record?.held ?? '', view: record?.view };
+  return { held: record?.held ?? '', view: record?.view, keep };
 }
