@@ -15,7 +15,7 @@ const FRAMES = process.env.MK_FRAMES || null;
 const frame = async (app, name) => { if (!FRAMES) return; mkdirSync(FRAMES, { recursive: true }); writeFileSync(join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
 
 const READ = `(() => { const m = document.querySelector('.brand-mark'); const a = m ? getComputedStyle(m, '::after') : null; const b = m ? getComputedStyle(m, '::before') : null;
-  const p = document.querySelector('.board-pair');
+  const p = document.querySelector('[data-board-door="page"][data-start]');   // it was '.board-pair' (the Nomad five, Fable, Dec 23, 2:40 pm, item 2: one button leads to a Board's Pages in every theme; it says "Start Pages" until the Board has some. The second button, .board-pair, went)
   return { pair: p ? p.textContent.trim() : null, border: a ? a.borderTopColor : null, borderW: a ? a.borderTopWidth : null, shadow: a ? a.boxShadow : null, radius: a ? a.borderTopLeftRadius : null, word: b ? b.content : null, cast: document.documentElement.getAttribute('data-cast') }; })()`;
 
 await withHarness(async (app) => {
@@ -31,7 +31,7 @@ await withHarness(async (app) => {
 
   const open = async (label) => {
     await app.evalJs("location.hash = '#/page/mk-board'");
-    await app.waitFor("!!document.querySelector('.board-pair')", { label: `board (${label})`, timeout: 12000 }).catch(() => {});
+    await app.waitFor("!!document.querySelector('[data-board-door=\"page\"][data-start]')", { label: `board (${label})`, timeout: 12000 }).catch(() => {});
     await sleep(500);
   };
 
