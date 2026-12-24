@@ -1695,6 +1695,7 @@ export const CANONICAL_CHROME = {
   reorgPubCopyFormatted: 'Copy as Formatted',
   reorgPubExport: 'Export',
   reorgPubHtml: 'Web (HTML)',
+  idxSaidAdded: '“{word}” is in your Index.',
   reorgPubWord: 'Word (.docx)',
   reorgPubPdf: 'PDF',
   reorgPubFrozen: 'Publishing: the words are fixed here. Text and Ink come back when you return to writing.',
