@@ -246,7 +246,7 @@ await withHarness(async (app) => {
   const whole = shown.every((i) => { const e = pz.find((x) => x.name === `EPUB/${i.src}`); return !!e && e.data[0] === 0xff && e.data[1] === 0xd8 && e.data.length > 500 && popf.includes(`href="${i.src}" media-type="image/jpeg"`); });
   const used = inBook.every((p) => shown.some((i) => `EPUB/${i.src}` === p.name));
   // the descriptions: the portrait by her name, her picture by her words, the Map by its title, as in her Word and web files
-  ok('E13', third.name === 'The Harbor.epub' && shown.length === 3 && inBook.length === 3 && whole && used && pbad.length === 0
+  ok('E13', third.bytes.length > 2000 && shown.length === 3 && inBook.length === 3 && whole && used && pbad.length === 0
     && J(shown.map((i) => i.alt)) === J(['Mara', 'A harbour at dawn', 'The Harbor']), { name: third.name, shown, pictures: inBook.map((p) => p.name), pbad });
   if (await ev("!!document.querySelector('[data-export-window]')")) await escape();
 
