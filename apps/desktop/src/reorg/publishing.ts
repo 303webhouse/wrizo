@@ -2,7 +2,7 @@ import { countDoc, startPages } from './countDoc';
 import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
 import { indexLines, isIndexSection } from '../store/bookIndex';
 import { indexOf, indexPrint, indexWords } from './indexActs';
-import { wordIndexFor } from './indexWord';
+import { wordIndexFor, wordWillNumber } from './indexWord';
 import type { WordIndexPlan } from '../store/wordIndex';
 import { namedKindOf } from '../store/boardKind';
 import { citesAreNotes, citesOut } from '../store/citePrinter';
@@ -393,7 +393,7 @@ const indexGoing = (doc: PubDoc, ids: readonly string[] | null) => doc.parts.fin
 /** Will Word ask to number her Index as this file opens? The window says so before she exports. */
 export function wordWillAsk(doc: PubDoc, ids: readonly string[] | null): boolean {
   const at = indexGoing(doc, ids);
-  return !!at && !!wordIndexFor(at.index!, ids);
+  return !!at && wordWillNumber(at.index!, ids);
 }
 function wordsOwnIndex(doc: PubDoc, ids: readonly string[] | null): { doc: PubDoc; plan: WordIndexPlan } | null {
   const at = indexGoing(doc, ids);
