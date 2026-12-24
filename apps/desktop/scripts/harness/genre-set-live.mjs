@@ -60,6 +60,7 @@ await withHarness(async (app) => {
     W.wrizoCreateJournalPage({ id: 'gs-undo', text: 'A fourth page.', createdAt: at(4), source: 'page', origin: 'loose' });
     board('gs-undo-plan', 'Undone', 4, [row('u1', 'Hers alone', 0)]);
     W.wrizoPairing.pair('gs-undo-plan', 'gs-undo');
+    W.wrizoCreateJournalPage({ id: 'gs-six', text: 'A fifth page.', createdAt: at(5), source: 'page', origin: 'loose' });
     W.wrizoFlushNow();
     return true;
   })()`);
@@ -98,7 +99,9 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- LIST, LOAD
   await open('gs-page');
   const list = await listOpen();
-  ok('LIST under the structures: "Genre Sets", then "Mystery"', list.head === 'Genre Sets' && list.mys === 'Mystery' && list.ids.indexOf('mystery') === list.ids.length - 1 && list.ids.length > 5, J(list));
+  // PARKED (PRESETS-B, Dec 24: six more genre sets beside Mystery; Fable, 1:31 pm). The former lines, verbatim:
+  //>ok('LIST under the structures: "Genre Sets", then "Mystery"', list.head === 'Genre Sets' && list.mys === 'Mystery' && list.ids.indexOf('mystery') === list.ids.length - 1 && list.ids.length > 5, J(list));
+  ok('LIST [six sets successor] under the structures: "Genre Sets", then "Mystery" and the six', list.head === 'Genre Sets' && list.mys === 'Mystery' && J(list.ids.slice(-7)) === J(['mystery', 'romance', 'fantasy', 'scifi', 'thriller', 'horror', 'historical']) && list.ids.length > 12, J(list));
   await press('[data-plan-preset="mystery"]', 900);
   const asked = await app.evalJs("!!document.querySelector('[data-meet-go]')");
   await press('[data-meet-go]', 900);
@@ -165,6 +168,13 @@ await withHarness(async (app) => {
   const u2 = await shown(), su = await app.evalJs(SAVED('gs-undo-plan', 'gs-undo'));
   ok('UNDONE the box\'s Undo takes back the four rows, and the tag goes with them',
     u1.tag === 'Mystery' && u1.rows.length === 5 && u2.tag === null && J(u2.rows) === J(['Hers alone']) && su.rows.length === 1 && su.hidden.length === 0, J({ u1: [u1.rows.length, u1.tag], u2: [u2.rows, u2.tag], cards: su.rows.length }));
+
+  // ---------------------------------------------------------------- SIX (Fable, Dec 24)
+  await open('gs-six');
+  await press('[data-plan-empty-preset]', 600);
+  await press('[data-plan-preset="romance"]', 900);
+  const r1 = await shown();
+  ok('SIX Romance from "From a Preset": eight rows, each with its gray question, and its tag', r1.rows.length === 8 && r1.rows[0] === 'Who They Are Apart' && r1.rows[7] === 'The Choosing' && r1.hints.length === 8 && r1.tag === 'Romance', J({ rows: r1.rows, hints: r1.hints.length, tag: r1.tag }));
 
   ok('ALL every press was a real pointer on a control that is seen and reached', unreached.length === 0, J(unreached));
 });
