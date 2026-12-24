@@ -29,7 +29,7 @@
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-story-name > textarea.wz-back-plan-input{ grid-area:1 / 1; align-self:stretch; width:100%; min-width:0; height:auto; padding:4px 6px; resize:none; overflow:hidden; line-height:1.35; overflow-wrap:anywhere; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan-list[data-asks] .wz-back-plan-nosec{ display:none; }
 /* a touch screen draws the row's doors always: they stand on their own line, under the grey one, so the question keeps the width */
-@media (hover:none) and (pointer:coarse){ :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan-list[data-asks] .wz-plan-doors{ order:2; flex:0 0 100%; justify-content:flex-end; } }
+@media (hover:none){ :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan-list[data-asks] .wz-plan-doors{ order:2; flex:0 0 100%; justify-content:flex-end; } }
 /* THE SIZE TABLE (Fable, Dec 22, size-presets-brief-dec22.md; Nick's table of Dec 18): max(what it was, the table's name), so 1366 stays and 2560 grows. A window grows with its words, so its lines break where they did. */
 /* the page is painted at --wz-k: the button is sized against it, so it paints 32 at 1366 and 36 at 2560, its line one px */
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-story-btn{ border-width:calc(1px / var(--wz-k, 1)); }

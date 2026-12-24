@@ -23,7 +23,7 @@
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-plan-doors{ flex:none; display:inline-flex; align-items:center; gap:4px; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan-nosec{ display:none; flex:none; font-family:var(--font-ui); font-size:max(10px, var(--sz-card-tag)); letter-spacing:.04em; color:var(--text-low); white-space:nowrap; }   /* a pointer-less screen draws every door in the row always (28-menus-clean.css), which already says it: no tag there */
 /* the doors lie over the row everywhere but on a touch screen (Fable, Dec 23): a machine that reports no mouse at all would otherwise set them into the row and crowd the name */
-@media not all and (hover:none) and (pointer:coarse){
+@media (hover:hover){
   :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-back-plan-row{ position:relative; }
   :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-plan-doors{ position:absolute; right:0; top:0; bottom:0; padding-left:18px; pointer-events:none; }
   :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-back-plan-row:hover .wz-plan-doors, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-back-plan-row:focus-within .wz-plan-doors{ pointer-events:auto; background:linear-gradient(to right, transparent, var(--desk-ground) 18px); }

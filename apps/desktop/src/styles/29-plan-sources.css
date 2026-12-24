@@ -42,7 +42,7 @@
 .wz-cite-acts{ display:none; flex:none; gap:2px; }
 .wz-cite-row:hover .wz-cite-acts, .wz-cite-row:focus-within .wz-cite-acts{ display:flex; }
 .wz-cite-row:hover .wz-cite-count, .wz-cite-row:focus-within .wz-cite-count{ display:none; }
-@media (hover:none) and (pointer:coarse){ .wz-cite-acts{ display:flex; } }
+@media (hover:none){ .wz-cite-acts{ display:flex; } }
 .wz-cite-do, .wz-cite-open{ display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:var(--drawn-h, 30px); min-height:var(--drawn-h, 30px); padding:0 8px; background:none; border:0; color:var(--drawn-ink, var(--text-hi)); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); cursor:pointer; }
 /* Cite is her act: the chosen fill and its one line, the drawing's brass */
 .wz-cite-row:is(:hover, :focus-within) .wz-cite-do[aria-disabled="false"]{ background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line); }
