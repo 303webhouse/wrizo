@@ -74,6 +74,9 @@ const slices = (k) => Array.from({ length: k }, (_, i) => ({ label: `Part ${i + 
 // SUCCESSOR: Ink Blue, Clay, Pine, Ochre, Plum, Sea, Madder, Heather
 const LIGHT = ['#274D95', '#D27B38', '#2C784B', '#BE8619', '#965580', '#229E97', '#A83C38', '#8D83CB'];
 const DARK = ['#3D73C9', '#DD7F33', '#46A27C', '#C69424', '#AA6894', '#39B2A9', '#AE3F3D', '#A191D7'];
+// on a light page a colour is laid on it as ink (themes-marks-figures-dec23.md, line 2): each channel by the page's own, worked out and not blended
+const onPage = (hex, paper = '#FBFBFA') => '#' + [1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 2), 16) * parseInt(paper.slice(i, i + 2), 16)) / 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+const INKED = LIGHT.map((c) => onPage(c));
 // a colour's lightness to the eye (OKLab L)
 const okL = (hex) => { const lin = (c) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16)));
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -116,21 +119,23 @@ async function run(label, drawSrc, capsSrc) {
   ok('L4 thousands are set off, and a number keeps the decimals she typed', nums(draw('bars', [{ label: 'a', value: 1029, text: '1029' }, { label: 'b', value: 3.14, text: '3.14' }])).join() === '1,029,3.14', nums(draw('bars', [{ label: 'a', value: 1029, text: '1029' }, { label: 'b', value: 3.14, text: '3.14' }])));
   // C
   const fills = (d) => [...tags(d.svg, 'rect'), ...tags(d.svg, 'circle'), ...tags(d.svg, 'path')].filter((e) => e['data-mark'] !== undefined).map((e) => (e.fill && e.fill !== 'none' ? e.fill : e.stroke));
-  ok('C1 bars, a line and dots are the first colour alone', ['bars', 'line', 'dots'].every((k) => { const f = fills(draw(k, k === 'dots' ? DEPTH : MONTHS)); return f.length > 0 && f.every((c) => c === LIGHT[0]); }), ['bars', 'line', 'dots'].map((k) => fills(draw(k, MONTHS)).slice(0, 3)));
-  ok('C2 a pie takes the eight in order', J(fills(draw('pie', slices(8)))) === J(LIGHT), fills(draw('pie', slices(8))));
+  ok('C1 bars, a line and dots are the first colour alone', ['bars', 'line', 'dots'].every((k) => { const f = fills(draw(k, k === 'dots' ? DEPTH : MONTHS)); return f.length > 0 && f.every((c) => c === INKED[0]); }), ['bars', 'line', 'dots'].map((k) => fills(draw(k, MONTHS)).slice(0, 3)));
+  ok('C2 a pie takes the eight in order', J(fills(draw('pie', slices(8)))) === J(INKED), fills(draw('pie', slices(8))));
   // PARKED (Fable, Dec 23, 3:49 pm: "no more swapping of the sixth and seventh"):
   // ok('C3 a pie of seven takes violet sixth and green seventh', J(fills(draw('pie', slices(7)))) === J([...LIGHT.slice(0, 5), LIGHT[6], LIGHT[5]]), fills(draw('pie', slices(7))));
-  ok('C3 a pie of any size from two to eight takes them in order', [2, 3, 4, 5, 6, 7, 8].every((k) => J(fills(draw('pie', slices(k)))) === J(LIGHT.slice(0, k))), fills(draw('pie', slices(7))));
+  ok('C3 a pie of any size from two to eight takes them in order', [2, 3, 4, 5, 6, 7, 8].every((k) => J(fills(draw('pie', slices(k)))) === J(INKED.slice(0, k))), fills(draw('pie', slices(7))));
   // her own pick (Nick, Dec 23, 4:08 pm): one of the eight, ink, or a colour of her own, saved with the chart
   const pick = (kind, rowsIn, colours, more = {}) => M.drawChart({ kind, rows: rowsIn, colours }, { ...size, ...more });
   const sea = fills(pick('pie', slices(8), LIGHT[5])), inked = fills(pick('pie', slices(5), 'ink')), own = fills(pick('pie', WHO, '#7A2E8E'));
   ok('C6 one colour makes a pie of steps of it, dark to light, even to the eye', sea.length === 8 && even(sea) && own.length === 4 && even(own) && sea.every((c) => spread(c) > 30), { sea, own });
   ok('C7 ink does the same in greys', inked.length === 5 && even(inked) && inked.every((c) => spread(c) <= 4), inked);
-  ok('C8 on bars, a line and dots it is simply the colour, as she picked it', ['bars', 'line', 'dots'].every((k) => fills(pick(k, DEPTH, '#7A2E8E')).every((c) => c === '#7A2E8E') && fills(pick(k, DEPTH, LIGHT[3])).every((c) => c === LIGHT[3])) && fills(pick('bars', DEPTH, 'ink')).every((c) => c === M.CHART_INKS.light.ink), [fills(pick('bars', DEPTH, '#7A2E8E'))[0], fills(pick('bars', DEPTH, 'ink'))[0]]);
+  ok('C8 on bars, a line and dots it is simply the colour, as she picked it', ['bars', 'line', 'dots'].every((k) => fills(pick(k, DEPTH, '#7A2E8E')).every((c) => c === '#7A2E8E') && fills(pick(k, DEPTH, LIGHT[3])).every((c) => c === INKED[3])) && fills(pick('bars', DEPTH, 'ink')).every((c) => c === M.CHART_INKS.light.ink), [fills(pick('bars', DEPTH, '#7A2E8E'))[0], fills(pick('bars', DEPTH, 'ink'))[0]]);
   const faint = pick('bars', DEPTH, '#FDFDF8'), ring = tags(faint.svg, 'rect').filter((r) => r['data-mark'] !== undefined);
   ok('C9 a colour that can\'t be seen on the page keeps an edge, and is not changed', ring.length === 9 && ring.every((r) => r.fill === '#FDFDF8' && r.stroke && r.stroke !== 'none') && tags(pick('bars', DEPTH, LIGHT[0]).svg, 'rect').every((r) => !r.stroke), ring[0]);
-  ok('C10 what is not a colour is the full set', J(fills(pick('pie', WHO, 'red"/><x'))) === J(LIGHT.slice(0, 4)) && J(fills(pick('pie', WHO, 'set'))) === J(LIGHT.slice(0, 4)) && !wellFormed(pick('pie', WHO, '"><script>').svg));
+  ok('C10 what is not a colour is the full set', J(fills(pick('pie', WHO, 'red"/><x'))) === J(INKED.slice(0, 4)) && J(fills(pick('pie', WHO, 'set'))) === J(INKED.slice(0, 4)) && !wellFormed(pick('pie', WHO, '"><script>').svg));
   ok('C4 a dark page takes the dark set; print and Word always the first', J(fills(draw('pie', slices(8), { target: 'dark' }))) === J(DARK) && J(fills(draw('pie', slices(8), { target: 'print' }))) === J(LIGHT) && J(fills(draw('pie', slices(8), { target: 'word' }))) === J(LIGHT));
+  const arbor = { ink: '#3B3326', soft: '#6B5F4E', grid: '#E2D9C8', axis: '#A2937C', paper: '#F3EDE1' };
+  ok('C11 on Arbor\'s page each of the eight is the ink it makes there, letter for letter with the note; print and Word keep the true eight', J(fills(draw('pie', slices(8), { inks: arbor }))) === J(['#254883', '#C87231', '#2A7042', '#B57D16', '#8F4F71', '#209385', '#A03831', '#867AB3']) && J(fills(draw('pie', slices(8), { target: 'print', inks: { ...arbor, paper: '#FFFFFF' } }))) === J(LIGHT), fills(draw('pie', slices(8), { inks: arbor })));
   ok('C5 her words are never in a chart\'s colour', KINDS.every(([k, r]) => ['light', 'dark', 'print'].every((target) => texts(draw(k, r, { target, xName: 'x', yName: 'y' }).svg).every((t) => ![...LIGHT, ...DARK].includes(t.fill)))));
   // P
   ok('P1 nine slices, a number below zero or nothing but zero: no pie, and why', J([M.pieRefusal(slices(9)), M.pieRefusal([{ label: 'a', value: 3 }, { label: 'b', value: -1 }]), M.pieRefusal([{ label: 'a', value: 0 }]), M.pieRefusal(slices(8))]) === J(['many', 'negative', 'zero', null]), [M.pieRefusal(slices(9)), M.pieRefusal(slices(8))]);

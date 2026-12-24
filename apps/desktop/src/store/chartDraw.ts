@@ -55,6 +55,9 @@ export function stepsOf(colour: string, count: number, dark = false): string[] {
   return Array.from({ length: count }, (_, i) => colourAt(lo + ((hi - lo) * i) / (count - 1), Math.hypot(a, b), Math.atan2(b, a))); /*STEPS*/ /* mut: return Array.from({ length: count }, (_, i) => colourAt(lo + ((hi - lo) * i * i) / ((count - 1) * (count - 1)), Math.hypot(a, b), Math.atan2(b, a))); */
 }
 
+// on a light screen page a chart's colour is laid on it as ink (the Wrizors; Fable, Dec 23, 5:00 pm): each channel by the page's own, so the drawing holds the colour itself. Print, Word and the web keep the true eight
+const onPaper = (colour: string, paper: string): string => (HEX.test(colour) && HEX.test(paper) ? '#' + [1, 3, 5].map((i) => Math.round((parseInt(colour.slice(i, i + 2), 16) * parseInt(paper.slice(i, i + 2), 16)) / 255).toString(16).padStart(2, '0')).join('').toUpperCase() : colour);
+
 // whether a mark in this colour would be lost on its paper
 function faint(colour: string, paper: string): boolean {
   const lum = (hex: string) => { const [r, g, b] = linear(hex); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -377,13 +380,15 @@ export function drawChart(data: ChartData, size: ChartSize): Drawing {
   const row = dark ? CHART_COLOURS_DARK : CHART_COLOURS;
   const nth = pick ? Math.max(CHART_COLOURS.indexOf(pick.toUpperCase()), CHART_COLOURS_DARK.indexOf(pick.toUpperCase())) : -1;
   const one = nth >= 0 ? row[nth]! : pick;
-  const colour = one === null ? row[0]! : one === 'ink' ? inks.ink : one;
+  // the app's own colours are laid on a light page as ink; a colour of her own is drawn as she picked it
+  const lay = (c: string) => (target === 'light' && (pick === null || nth >= 0) ? onPaper(c, inks.paper) : c);
+  const colour = one === 'ink' ? inks.ink : one !== null && nth < 0 ? one : lay(one ?? row[0]!);
   const pen: Pen = { inks, fs };
   let frame: Frame = { body: '', height: size.height };
   if (rows.length) {
     if (kind === 'pie') {
       const shown = rows.filter((r) => r.value > 0);
-      frame = round(pen, shown, w, size.height, one === null ? pieColours(shown.length, dark) : stepsOf(one, shown.length, dark), target === 'print' || target === 'word' ? '#FFFFFF' : inks.paper);
+      frame = round(pen, shown, w, size.height, (one === null ? pieColours(shown.length, dark) : stepsOf(one, shown.length, dark)).map(one === 'ink' ? (c) => c : lay), target === 'print' || target === 'word' ? '#FFFFFF' : inks.paper);
     } else frame = (kind === 'line' ? path : kind === 'dots' ? dotted : upright)(pen, rows, w, size.height, colour, xName, yName);
   }
   const shares = kind === 'pie' ? percents(rows.map((r) => Math.max(0, r.value))) : null;
