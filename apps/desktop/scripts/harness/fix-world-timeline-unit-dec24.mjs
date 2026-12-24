@@ -41,7 +41,7 @@ const twelve = YEARS.map((y, i) => card(`e${i + 1}`, `Event number ${i + 1}\nWha
 const BOARD = [def, ...twelve];
 const freeze = (v) => { if (v && typeof v === 'object') { Object.values(v).forEach(freeze); Object.freeze(v); } return v; };
 freeze(BOARD);
-const none = () => freeze({ kind: 'timeline', board: { id: 'b', at: 1 } });
+const none = () => freeze({ kind: 'timeline', board: { id: 'b', at: '2026-04-01T00:00:00.000Z' } });
 const names = (list) => list.map((r) => r.card);
 
 // T1

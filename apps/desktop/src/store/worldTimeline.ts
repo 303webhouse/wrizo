@@ -1,4 +1,5 @@
 import type { Box } from '../types';
+import type { Held } from './cast';
 import { stripCites } from './citeMarks';
 import { whenOf } from './eventKind';
 import { promptToShow } from './guided';
@@ -6,23 +7,23 @@ import { escapeTyped } from './hiddenMarks';
 import { stripLine } from './markRuns';
 import { walkOrder } from './walk';
 
-// HER TIMELINE ON HER PAGE, ITS READING (FIX; Fable, Dec 24, 12:10 am; world-sections-build-brief-dec23.md sections 1, 2, 5). Pure: no screen asks it yet, and nothing here writes or reads the clock -
+// HER TIMELINE ON HER PAGE, ITS READING (FIX; Fable, Dec 24, 12:10 am; world-sections-build-brief-dec23.md sections 1, 2, 5). Pure: nothing here writes or reads the clock -
 // every press hands in its time. The law: BY ITSELF a Timeline shows nothing; an event is on her Page only because she let it in, in the words she held then, at the place it had then. What is drawn is
 // worked out each time; the Board may change and the Page does not, until she presses Take It.
 // THE SHAPE is TRUST's approved tip 0 (`pageSettings.builds`), no key added.
 
-export interface Held { mine: string; was?: string; at: number }   // `was`: what the Card said that day, kept only where she trimmed `mine`
+export type { Held };   // `mine` is her copy; `was`, what the Card said that day, kept only where she trimmed it (store/cast.ts)
 export interface TimelineCard {
-  who?: { in: boolean; at: number };
+  who?: { in: boolean; at: string };
   held?: { when?: Held; line?: Held; words?: Held };
-  place?: { v: number; at: number };
-  show?: { words?: { on: boolean; at: number } };
+  place?: { v: number; at: string };
+  show?: { words?: { on: boolean; at: string } };
 }
 export interface TimelineBuilds {
   kind: 'timeline';
-  board: { id: string; at: number };
-  head?: { v: string; at: number };
-  own?: { v: boolean; at: number };
+  board: { id: string; at: string };
+  head?: { v: string; at: string };
+  own?: { v: boolean; at: string };
   cards?: Record<string, TimelineCard>;
 }
 export interface EventNow { card: string; when: string; line: string; words: string }   // what the Card says today
@@ -62,10 +63,10 @@ function placeFor(b: TimelineBuilds, events: EventNow[], id: string): number {
   return next.length ? (before.v + Math.min(...next)) / 2 : before.v + 1;
 }
 
-const hold = (v: string, at: number): Held => ({ mine: v, at });
+const hold = (v: string, at: string): Held => ({ mine: v, at });
 
 /** One event let in: her copy of its words as the Card says them now, at the place it has now. One she had before keeps her copy. */
-export function letIn(b: TimelineBuilds, events: EventNow[], id: string, now: number): TimelineBuilds {
+export function letIn(b: TimelineBuilds, events: EventNow[], id: string, now: string): TimelineBuilds {
   const e = events.find((x) => x.card === id);
   if (!e || isIn(b, id)) return b;
   const c = cardOf(b, id);
@@ -76,16 +77,16 @@ export function letIn(b: TimelineBuilds, events: EventNow[], id: string, now: nu
   return withCard(b, id, { who: { in: true, at: now }, held, place: c.place ?? { v: placeFor(b, events, id), at: now } });
 }
 
-export const takeOff = (b: TimelineBuilds, id: string, now: number): TimelineBuilds => withCard(b, id, { who: { in: false, at: now } });
+export const takeOff = (b: TimelineBuilds, id: string, now: string): TimelineBuilds => withCard(b, id, { who: { in: false, at: now } });
 
 /** This event and every one before it on the Board. One she took off stays off, unless it is the row she pressed. */
-export function upToHere(b: TimelineBuilds, events: EventNow[], id: string, now: number): TimelineBuilds {
+export function upToHere(b: TimelineBuilds, events: EventNow[], id: string, now: string): TimelineBuilds {
   const end = events.findIndex((x) => x.card === id);
   return events.slice(0, end + 1).reduce((acc, e) => (e.card !== id && cardOf(acc, e.card).who?.in === false ? acc : letIn(acc, events, e.card, now)), b);
 }
 
 /** "Words": written on each listed event's own (no `all`); her copy of the words only for an event that is in. */
-export function pressWords(b: TimelineBuilds, events: EventNow[], on: boolean, now: number): TimelineBuilds {
+export function pressWords(b: TimelineBuilds, events: EventNow[], on: boolean, now: string): TimelineBuilds {
   return events.reduce((acc, e) => {
     const held = { ...(cardOf(acc, e.card).held ?? {}) };
     if (on && isIn(acc, e.card)) held.words ??= hold(e.words, now);
@@ -94,7 +95,7 @@ export function pressWords(b: TimelineBuilds, events: EventNow[], on: boolean, n
 }
 
 /** Her trim of a held word: the Card is not touched, and `was` keeps what it said that day. */
-export function trim(b: TimelineBuilds, id: string, field: Field, text: string, now: number): TimelineBuilds {
+export function trim(b: TimelineBuilds, id: string, field: Field, text: string, now: string): TimelineBuilds {
   const held = cardOf(b, id).held?.[field];
   if (!held) return b;
   const said = held.was ?? held.mine;
@@ -144,7 +145,7 @@ export function changed(b: TimelineBuilds, events: EventNow[]): Record<string, C
 }
 
 /** "Take It": this event's words and place as the Board has them now. */
-export function takeIt(b: TimelineBuilds, events: EventNow[], id: string, now: number): TimelineBuilds {
+export function takeIt(b: TimelineBuilds, events: EventNow[], id: string, now: string): TimelineBuilds {
   const e = events.find((x) => x.card === id);
   if (!e || !isIn(b, id)) return b;
   const c = cardOf(b, id);
@@ -158,7 +159,7 @@ export function timelineMarkdown(b: TimelineBuilds, events: EventNow[]): string 
   const rows = shows(b, events);
   if (!rows.length) return '';
   const md = (s: string): string => escapeTyped(s, '', 0);
-  const head = b.head?.v.trim() ? `*${md(b.head.v.trim())}*\n\n` : '';
+  const head = b.head?.v.trim() ? `>< *${md(b.head.v.trim())}*\n\n` : '';   // centred, as on the page
   return head + rows.map((r, i) => {
     const when = r.when && r.when !== rows[i - 1]?.when ? `*${md(r.when)}*\n` : '';
     return `${when}${r.line ? `**${md(r.line)}**` : ''}${r.words ? `\n${md(r.words)}` : ''}`;

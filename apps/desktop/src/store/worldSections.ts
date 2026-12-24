@@ -3,6 +3,7 @@ import { liveBoxes } from './boxTombstones';
 import { castOf, castText, type CastChoices, type CastRow } from './cast';
 import { deskTerm } from './deskLexicon';
 import { getJournalEntries, getJournalEntry } from './persistence';
+import { eventsOf, shows, timelineMarkdown, type EventNow, type EventShown, type TimelineBuilds } from './worldTimeline';
 
 // A SECTION FROM HER WORLD (TRUST; Fable, Dec 24: world-sections-build-brief-dec23.md, its section 5 and my tip 0 with his eight lines). Such a Section holds no words of hers: which Board it reads and her
 // presses are all it keeps (pageSettings.builds, joined across devices by store/carryBuilds.ts), and its page is worked out when she opens it and when it goes out. Her own words in it always win.
@@ -17,6 +18,8 @@ export interface Builds {
   cards?: CastChoices;
   /** Edit It Yourself: what showed became her words */
   own?: { v: boolean; at: string };
+  /** the timeline's line at its head */
+  head?: { v: string; at: string };
 }
 type Sec = Pick<JournalEntry, 'id' | 'text' | 'pageSettings'> & Partial<Pick<JournalEntry, 'projectId' | 'pageType'>>;
 
@@ -24,8 +27,8 @@ export const buildsOf = (e: Partial<Pick<JournalEntry, 'pageSettings'>> | null |
   const b = e?.pageSettings?.builds as Builds | undefined;
   return b && typeof b.kind === 'string' && !!b.board?.id ? b : null;
 };
-/** It builds itself now: the characters kind (the others come with their tips), no words of hers in it, and she has not taken it over. */
-export const buildsWorld = (e: Partial<Sec>): boolean => { const b = buildsOf(e); return !!b && b.kind === 'characters' && !b.own?.v && !(e.text ?? '').trim(); };
+/** It builds itself now: the characters or the timeline kind (the map comes with its tip), no words of hers in it, and she has not taken it over. */
+export const buildsWorld = (e: Partial<Sec>): boolean => { const b = buildsOf(e); return !!b && b.kind !== 'map' && !b.own?.v && !(e.text ?? '').trim(); };
 
 /** The Sections whose words say who is here: the Doc's own, in its order, that go out (`ids` absent: all of them). One that builds itself never counts as saying anything, nor does a script or a board. */
 function saying(e: Sec, ids?: readonly string[]): { id: string; text: string }[] {
@@ -40,7 +43,7 @@ function saying(e: Sec, ids?: readonly string[]): { id: string; text: string }[]
 let last: { key: string; rows: CastRow[] } | null = null;
 /** Who the Section lists, by its Board; nothing where the Board is gone. */
 export function worldCast(e: Sec, ids?: readonly string[]): CastRow[] {
-  const b = buildsOf(e), board = b ? getJournalEntry(b.board.id) : null;
+  const b = buildsOf(e), board = b?.kind === 'characters' ? getJournalEntry(b.board.id) : null;
   if (!b || !board) return [];
   const boxes = liveBoxes(board.boxes), sections = saying(e, ids);
   // the Boards her Cards' links reach (a House may stand on another)
@@ -53,5 +56,16 @@ export function worldCast(e: Sec, ids?: readonly string[]): CastRow[] {
   last = { key, rows };
   return rows;
 }
-/** The words the Section stands as (store/cast.ts castText): names alone centred; with anything let in, at the left. */
-export const worldText = (e: Sec, ids?: readonly string[]): string => castText(worldCast(e, ids), (k) => deskTerm(k));
+/** A timeline Section as it is now (store/worldTimeline.ts): her Board's events today (none where the Board is gone or in the Trash), and what stands on the page. */
+export function worldTimeline(e: Sec): { builds: TimelineBuilds; events: EventNow[]; rows: EventShown[] } | null {
+  const b = buildsOf(e);
+  if (b?.kind !== 'timeline') return null;
+  const builds = b as unknown as TimelineBuilds, board = getJournalEntry(b.board.id);
+  const events = board && !board.deletedAt ? eventsOf(liveBoxes(board.boxes), { event: deskTerm('eventKind'), when: deskTerm('eventFieldWhen') }) : [];
+  return { builds, events, rows: shows(builds, events) };
+}
+/** The words the Section stands as: characters (store/cast.ts castText: names alone centred; with anything let in, at the left) or the timeline's (store/worldTimeline.ts). */
+export const worldText = (e: Sec, ids?: readonly string[]): string => {
+  const tl = worldTimeline(e);
+  return tl ? timelineMarkdown(tl.builds, tl.events) : castText(worldCast(e, ids), (k) => deskTerm(k));
+};

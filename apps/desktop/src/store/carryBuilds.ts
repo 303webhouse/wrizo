@@ -1,7 +1,7 @@
 // TWO COPIES OF A SECTION FROM HER WORLD (TRUST; Fable, Dec 24; the brief's section 5: "joined Card by Card, the newer press wins, and no word she let in is lost without a press"). The fourth carry in
 // carryPageSettings.ts, run wherever her marks and kept goals are joined. A copy that lacks the key (an older app rebuilt its settings) takes it back.
 type Stamp = { at?: string } | undefined;
-type Loose = Record<string, unknown> & { board?: Stamp; own?: Stamp; order?: Stamp; cards?: Record<string, Record<string, Stamp>> };
+type Loose = Record<string, unknown> & { board?: Stamp; own?: Stamp; order?: Stamp; head?: Stamp; cards?: Record<string, Record<string, Stamp>> };
 const newer = <T extends Stamp>(a: T, b: T): T => (!a ? b : !b ? a : (b.at ?? '') > (a.at ?? '') ? b : a);
 
 const each = (a: unknown, b: unknown): Record<string, Stamp> => {
@@ -14,6 +14,7 @@ function join(mine: Loose, theirs: Loose): Loose {
   out.board = newer(mine.board, theirs.board);
   if (mine.own || theirs.own) out.own = newer(mine.own, theirs.own);
   if (mine.order || theirs.order) out.order = newer(mine.order, theirs.order);
+  if (mine.head || theirs.head) out.head = newer(mine.head, theirs.head);   // the timeline's line at its head (FIX)
   const ids = new Set([...Object.keys(mine.cards ?? {}), ...Object.keys(theirs.cards ?? {})]);
   if (ids.size) {
     out.cards = {};

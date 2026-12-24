@@ -106,6 +106,22 @@
 .wz-shows-changed{ color:var(--accent-green); font-size:max(11px, calc(var(--drawn-words, 13px) - 2px)); margin-left:8px; }
 :root[data-theme='flux'] .wz-shows-changed{ color:var(--sage); }
 .wz-shows-bio{ display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--text-mid); }
+/* HER TIMELINE (FIX, Dec 24; the brief's pictures 07, 08): a row's Up to Here shows under the pointer (always where there is none); on her page each When stands at the left of a rail with its dot */
+.wz-shows-upto{ flex:none; align-self:center; }
+@media not all and (hover:none) and (pointer:coarse){
+  .wz-shows-upto{ visibility:hidden; }
+  .wz-shows-row:is(:hover, :focus-within) .wz-shows-upto{ visibility:visible; }
+}
+.wz-tl-head{ text-align:center; font-style:italic; margin:-.4em 0 1.4em; }
+.wz-tl-row{ display:grid; grid-template-columns:minmax(4.5em, 22%) 1.8em minmax(0, 1fr); }
+.wz-tl-when{ text-align:right; font-style:italic; overflow-wrap:anywhere; }
+.wz-tl-rail{ position:relative; }
+.wz-tl-rail::before{ content:''; position:absolute; left:50%; top:0; bottom:0; width:1px; background:currentColor; opacity:.55; }
+.wz-tl-row:first-of-type .wz-tl-rail::before{ top:.7em; }
+.wz-tl-rail.is-mark::after{ content:''; position:absolute; left:50%; top:.52em; width:.36em; height:.36em; margin-left:calc(-.18em + .5px); border-radius:50%; background:currentColor; }
+.wz-tl-what{ padding-bottom:1em; overflow-wrap:anywhere; }
+.wz-tl-line{ font-weight:700; }
+.wz-tl-words{ white-space:pre-line; }
 .wz-built-head button, .wz-built-back button{ border:0; background:none; padding:2px 0; font:inherit; color:inherit; cursor:pointer; }
 .wz-built-head button:is(:hover, :focus-visible), .wz-built-back button:is(:hover, :focus-visible){ color:var(--ink-on-paper); text-decoration:underline; }
 /* at a wide screen the foot is shrunk so it paints 15 (56-size-s4b.css): the head and the way back are the same hand, by the same sum; Nomad's foot end is .85 of 11 */

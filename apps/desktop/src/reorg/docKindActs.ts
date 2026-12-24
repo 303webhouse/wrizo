@@ -75,9 +75,9 @@ export function addSpecialPart(entryId: string, kind: SpecialKind): SpecialResul
   return { ok: true, id, made: true };
 }
 
-/** A SECTION FROM HER WORLD (TRUST, Dec 24; store/worldSections.ts): one of each kind a Doc, at the front after the Special Parts that lead it (the brief: "after the Title Page and Contents"). It is made with no
- *  words: what it shows is worked out from the Board and from what the other Sections say. */
-export function addWorldSection(entryId: string, kind: 'characters', boardId: string, name: string): SpecialResult {
+/** A SECTION FROM HER WORLD (TRUST, Dec 24; store/worldSections.ts): one of each kind a Doc, at the front after the Special Parts that lead it (the brief: "after the Title Page and Contents"); the Timeline at the
+ *  back, before the sources. It is made with no words: what it shows is worked out from the Board and from what the other Sections say. */
+export function addWorldSection(entryId: string, kind: 'characters' | 'timeline', boardId: string, name: string): SpecialResult {
   if (!getJournalEntry(entryId)) return { ok: false, reason: 'unknown' };
   const doc = ensureDoc(entryId);
   if (!doc.ok) return { ok: false, reason: 'no-doc' };
@@ -85,7 +85,11 @@ export function addWorldSection(entryId: string, kind: 'characters', boardId: st
   const have = parts.find((p) => buildsOf(getJournalEntry(p.id))?.kind === kind);
   if (have) return { ok: true, id: have.id, made: false };
   let afterId: string | null = null;
-  for (const p of parts) { const s = specialOf({ id: p.id, name: p.named ? p.name : '', template: p.template }); if (s && s !== 'sources' && s !== 'appendix') afterId = p.id; else break; }
+  for (const p of parts) {
+    const s = specialOf({ id: p.id, name: p.named ? p.name : '', template: p.template });
+    // characters: after the Special Parts that lead; the timeline: after every Part before the first sources
+    if (kind === 'characters' ? s && s !== 'sources' && s !== 'appendix' : s !== 'sources') afterId = p.id; else break;
+  }
   const id = newPart(doc.docId, { afterId, name, template: null, level: 0 });
   if (!id) return { ok: false, reason: 'no-doc' };
   const setup = pageSetupFor(styleOf(entryId));

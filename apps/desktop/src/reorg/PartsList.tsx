@@ -1,6 +1,7 @@
 import { askTemplates } from './templateAsk';
 import { specialOf } from './docKinds';
-import { buildsWorld } from '../store/worldSections';
+import { buildsOf, buildsWorld } from '../store/worldSections';
+import { TimelineShows } from './TimelineShows';
 import { styleGuideOf } from './docSettings';
 import { citesIn } from '../store/citeMarks';
 import { citeNoteWords, sourceCards } from '../store/citePrinter';
@@ -538,10 +539,10 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const hereRow = parts.find((p) => p.id === latest.id);
   if (menus && docId && hereRow && listFor !== latest.id && buildsWorld(latest)) {
     const [s, e] = run(hereRow.n - 1);
+    const tools = { entry: latest, onBack: () => setListFor(latest.id), canUp: s > 0, canDown: e < parts.length, onUp: () => move(hereRow, -1), onDown: () => move(hereRow, 1), onTrash: () => trash(hereRow) };
     return (
       <section ref={listRef} className="reorg-parts" data-reorg-parts aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
-        <WhatShows entry={latest} sections={parts.map((p) => ({ id: p.id, name: p.name || t('reorgUntitled') }))} onBack={() => setListFor(latest.id)}
-          canUp={s > 0} canDown={e < parts.length} onUp={() => move(hereRow, -1)} onDown={() => move(hereRow, 1)} onTrash={() => trash(hereRow)} />
+        {buildsOf(latest)?.kind === 'timeline' ? <TimelineShows {...tools} /> : <WhatShows {...tools} sections={parts.map((p) => ({ id: p.id, name: p.name || t('reorgUntitled') }))} />}
       </section>
     );
   }
