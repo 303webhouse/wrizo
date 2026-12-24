@@ -13,7 +13,7 @@ import { useTheme } from '../../store/theme';
 import { flushNow, getJournalEntry } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
 import { boardName } from '../../store/entryText';
-import { layout, type Cell } from './layout';
+import { layout, NAME_H, type Cell } from './layout';
 import { fitted, Inside, PageSheet, Paper, shapeOf, sheetShare } from './art';
 import { allSheets, placeOf, sheetOf } from './read';
 import './zoomOut.css';
@@ -35,7 +35,7 @@ function lookOfBoard(wrap: HTMLElement | null): CSSProperties {
   }
   const card = canvas.querySelector<HTMLElement>('.board-box[data-kind="text"] > .board-text');
   const cs = card ? getComputedStyle(card) : null;
-  return { ...(ground ? { '--zo-board': ground } : {}), ...(cs ? { '--zo-card': cs.backgroundColor, '--zo-card-edge': cs.borderTopColor } : {}) } as CSSProperties;
+  return { ...(ground ? { '--zo-board': ground } : {}), ...(cs ? { '--zo-card': cs.backgroundColor, '--zo-card-edge': cs.borderTopColor, '--zo-ink': cs.color } : {}) } as CSSProperties;
 }
 
 export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string; wrapRef: RefObject<HTMLDivElement | null>; onClose: () => void }) {
@@ -103,6 +103,19 @@ export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string
     const whole = rect ? new DOMRect(rect.left, rect.top, rect.width, rect.height - BAR_H) : null;
     moves.current = move(kind === 'board' ? boardRect() : kind === 'project' ? whole : null, mark, OUT_MS, false);
   }, [step, place, !!laid]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // a tie begins under its Board's name (Fable, Dec 24): straight down from the foot, past the name's line and clear of its letters, then across
+  useLayoutEffect(() => {
+    root.current?.querySelectorAll<SVGPolylineElement>('polyline[data-zo-to]').forEach((line) => {
+      const tile = root.current?.querySelector<HTMLElement>(`[data-zo-tile="board"][data-zo-id="${CSS.escape(line.dataset.zoTo ?? '')}"]`);
+      const paper = tile?.querySelector<HTMLElement>('.wz-zo-art'), name = tile?.querySelector<HTMLElement>('.wz-zo-name');
+      if (!tile || !paper) return;
+      const left = tile.offsetLeft + paper.offsetLeft, foot = tile.offsetTop + paper.offsetTop + paper.offsetHeight;
+      // three quarters across, or past the last letter of a long name
+      const x = Math.min(left + paper.offsetWidth - 4, Math.max(left + paper.offsetWidth * 0.75, tile.offsetLeft + tile.offsetWidth / 2 + (name?.offsetWidth ?? 0) / 2 + 10));
+      line.setAttribute('points', `${x},${foot} ${x},${foot + NAME_H} ${line.dataset.zoFrom}`);
+    });
+  });
 
   const close = useCallback(() => {
     if (closing.current) return;
@@ -196,7 +209,7 @@ export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string
       tiles.push(
         <button key={b.id} type="button" className="wz-zo-tile wz-zo-board" data-zo-tile="board" data-zo-id={b.id} data-zo-name={b.name} data-zo-mark={b.id === boardId ? '' : undefined} style={at(c)} onClick={() => openBoard(b.id)}>
           <Paper board={b} theme={theme} w={p.w} h={p.h} style={{ marginLeft: left, marginTop: top }} />
-          <span className="wz-zo-label" data-zo-label="">{b.name}</span>
+          <span className="wz-zo-label" data-zo-label=""><span className="wz-zo-name">{b.name}</span></span>
         </button>,
       );
     });
@@ -237,7 +250,7 @@ export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string
         <div className="wz-zo-stage" style={{ height: laid?.height }}>
           {step === 2 && laid && (
             <svg className="wz-zo-links" width={stage!.w} height={laid.height} aria-hidden="true">
-              {sheet.links.map(([p, b]) => { const from = centre.get(p), to = centre.get(b); return from && to ? <line key={`${p} ${b}`} data-zo-link="" x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} /> : null; })}
+              {sheet.links.map(([p, b]) => { const from = centre.get(p), to = centre.get(b); return from && to ? <polyline key={`${p} ${b}`} data-zo-link="" data-zo-to={b} data-zo-from={`${from[0]},${from[1]}`} points={`${to[0]},${to[1]} ${to[0]},${to[1] + NAME_H} ${from[0]},${from[1]}`} /> : null; })}
             </svg>
           )}
           {tiles}

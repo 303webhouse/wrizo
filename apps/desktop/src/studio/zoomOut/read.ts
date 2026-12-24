@@ -14,7 +14,7 @@ import type { ScriptElType } from '../../types/script';
 
 export const NONE = 'unfiled';
 
-export interface Block { x: number; y: number; w: number; h: number; colour: string | null }
+export interface Block { x: number; y: number; w: number; h: number; colour: string | null; /** how long its name is, as a share of a Card's line; 0: none */ name: number; /** it has words under its name */ words: boolean }
 export interface BoardTile { id: string; name: string; blocks: Block[]; /** pairs of `blocks` she has tied */ ties: [number, number][]; land: { held: string; look?: string; view?: '3d' } | null; /** on a land, where her places stand (in the Board's own units) */ places: { x: number; y: number }[] }
 /** A line of a Page as a shape: where it starts and how long it is, as shares of the line; a heading; a paragraph's gap under it. Never a letter. */
 export interface Line { x: number; w: number; head?: boolean; gap?: boolean }
@@ -23,6 +23,12 @@ export interface Sheet { place: string; name: string; boards: BoardTile[]; pages
 
 const colourOf = (v: unknown): string | null => colorHex(v) ?? (isColourSlot(v) ? `var(--reorg-tag-${v}-fill, var(--text-mid))` : null);
 
+// a Card's own shape: a short bar for its name and, where it has words, a thinner one under it. Never a letter
+const shapeOfCard = (text: string): { name: number; words: boolean } => {
+  const [first = '', ...rest] = text.replace(/^\s+/, '').split('\n');
+  return { name: first.trim() ? Math.min(0.82, Math.max(0.3, first.trim().length / 22)) : 0, words: rest.some((l) => l.trim()) };
+};
+
 function boardTile(e: JournalEntry, untitled: string): BoardTile {
   const boxes = liveBoxes(e.boxes);
   const land = boxes.find((b) => b.kind === 'board-meta' && b.land?.held)?.land ?? null;
@@ -30,7 +36,7 @@ function boardTile(e: JournalEntry, untitled: string): BoardTile {
   const at = new Map(cards.map((b, i) => [b.id, i]));
   return {
     id: e.id, name: boardName(e.text, untitled), land: land ? { held: land.held, ...(land.look ? { look: land.look } : {}), ...(land.view ? { view: land.view } : {}) } : null,
-    blocks: cards.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, colour: colourOf(b.color) })),
+    blocks: cards.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, colour: colourOf(b.color), ...shapeOfCard(b.kind === 'text' ? b.text ?? '' : '') })),
     ties: boxes.flatMap((b): [number, number][] => { const from = b.kind === 'connection' && b.connA ? at.get(b.connA) : undefined, to = b.kind === 'connection' && b.connB ? at.get(b.connB) : undefined; return from === undefined || to === undefined ? [] : [[from, to]]; }),
     places: land ? kindedCards({ id: e.id, name: '', boxes }).filter((c) => c.kind === 'place').map((c) => ({ x: c.card.x, y: c.card.y })) : [],
   };

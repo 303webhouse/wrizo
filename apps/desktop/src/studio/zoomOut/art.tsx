@@ -57,7 +57,7 @@ function Land({ board, theme, w }: { board: BoardTile; theme: string; w: number 
   return board.land ? <canvas ref={ref} className="wz-zo-land" width={across} height={Math.round(across * LAND_SHAPE)} aria-hidden="true" /> : null;
 }
 
-export function Paper({ board, theme, w, h, style }: { board: BoardTile; theme: string; w: number; h: number; style?: CSSProperties }) {
+export function Paper({ board, theme, w, h, style, bare = false }: { board: BoardTile; theme: string; w: number; h: number; style?: CSSProperties; /** at All Projects a Card is plain */ bare?: boolean }) {
   const centre = (i: number): [number, number] => { const c = board.blocks[i]!; return [(c.x + c.w / 2) * w, (c.y + c.h / 2) * w]; };
   return (
     <span className="wz-zo-art wz-zo-paper" style={{ width: w, height: h, ...style }}>
@@ -68,7 +68,15 @@ export function Paper({ board, theme, w, h, style }: { board: BoardTile; theme: 
         {board.ties.length > 0 && (
           <svg className="wz-zo-ties" width={w} height={h} aria-hidden="true">{board.ties.map(([a, b], i) => { const p = centre(a), q = centre(b); return <line key={i} x1={p[0]} y1={p[1]} x2={q[0]} y2={q[1]} />; })}</svg>
         )}
-        {board.blocks.map((c, i) => <i key={i} className="wz-zo-block" style={{ left: c.x * w, top: c.y * w, width: Math.max(2, c.w * w), height: Math.max(2, c.h * w), ...(c.colour ? { borderTopColor: c.colour, borderTopWidth: Math.max(2, c.h * w * 0.16) } : {}) }} />)}
+        {board.blocks.map((c, i) => {
+          const bw = Math.max(2, c.w * w), bh = Math.max(2, c.h * w), shaped = !bare && c.name > 0 && bw > 24 && bh > 14, thick = Math.max(2, Math.min(7, bh * 0.1));
+          return (
+            <i key={i} className="wz-zo-block" style={{ left: c.x * w, top: c.y * w, width: bw, height: bh, ...(c.colour ? { borderTopColor: c.colour, borderTopWidth: Math.max(2, c.h * w * 0.16) } : {}) }}>
+              {shaped && <i className="wz-zo-cardname" style={{ left: bw * 0.09, top: bh * 0.2, width: bw * 0.82 * c.name, height: thick }} />}
+              {shaped && c.words && <i className="wz-zo-cardwords" style={{ left: bw * 0.09, top: bh * 0.2 + thick * 2.4, width: bw * 0.68, height: Math.max(1, thick * 0.5) }} />}
+            </i>
+          );
+        })}
       </>)}
     </span>
   );
@@ -100,7 +108,7 @@ export function Inside({ sheet, theme, w, h, here }: { sheet: Sheet; theme: stri
   return (<>
     {boards.map((b, i) => {
       const c = laid.cells[i]!, p = fitted(shapeOf(b, here), c.w, laid.art);
-      return <span key={b.id} className="wz-zo-mini" data-zo-mini="board" style={{ left: c.x + (c.w - p.w) / 2, top: c.y + (laid.art - p.h) / 2, width: p.w, height: p.h }}><Paper board={b} theme={theme} w={p.w} h={p.h} /></span>;
+      return <span key={b.id} className="wz-zo-mini" data-zo-mini="board" style={{ left: c.x + (c.w - p.w) / 2, top: c.y + (laid.art - p.h) / 2, width: p.w, height: p.h }}><Paper board={b} theme={theme} w={p.w} h={p.h} bare /></span>;
     })}
     {pages.map((pg, j) => {
       const c = laid.cells[boards.length + j]!, tall = Math.round(laid.art * sheetShare(pg.length)), wide = Math.min(c.w, Math.round(laid.art * 0.7));
