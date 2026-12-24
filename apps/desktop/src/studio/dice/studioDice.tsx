@@ -1,12 +1,13 @@
 // STUDIO'S DICE: THE TRAY (TUTOR-B; Fable, Dec 22, 12:05 pm; STUDIO's draft 4, frame 4). A strip along the foot of a Board with three marks: Roll, Room, Names. What is rolled stays in the tray, grey, tagged
 // "rolled" in words; nothing is saved by rolling, nothing is offered before she presses, and nothing here can be selected or dragged, so no rolled word travels to a Page.
 // A press writes in two places only, through the host: a name into an empty selected Card or a new one; a word into the selected Card's empty field of that name. Each with its own Undo.
-import { useState, type KeyboardEvent, type MouseEvent } from 'react';
+import { useState, type KeyboardEvent, type MouseEvent, useRef } from 'react';
 import { forge, forgeLine, readSamples, type ForgeLine } from './nameForge';
 import { roll, TABLES, type Rolled, type RollSet } from './tables';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import type { DiceHost, DiceUndo } from './host';
 import { DieMark, DoorMark, NamesMark } from './dieMarks';
+import { useClearOfMenus } from '../useClearOfMenus';
 
 type Tool = 'roll' | 'room' | 'names';
 const TOOLS: ReadonlyArray<{ id: Tool; word: DeskTermId }> = [{ id: 'roll', word: 'diceRoll' }, { id: 'room', word: 'diceRoom' }, { id: 'names', word: 'diceNames' }];
@@ -58,6 +59,9 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
   const pressWord = (label: string, word: string) => { const undo = host.fill(label, word); if (undo) setDone({ said: 'diceFilled', undo }); };
   const canFill = (label: string): boolean => !!host.card?.fields.some((f) => f.empty && f.name.trim().toLowerCase() === label.toLowerCase());
 
+  // an open side menu lies over the Board: the tray begins where it ends, or its first tools would be under it
+  const tray = useRef<HTMLDivElement>(null);
+  const covered = useClearOfMenus(tray);
   // the tray's keys are its own: Backspace and Delete never reach the Card she has selected, and Escape shuts the tray only
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') { e.stopPropagation(); onShut(); return; }
@@ -65,7 +69,7 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
   };
 
   return (
-    <div className="wz-dice-tray" data-dice-tray="" hidden={!open} style={{ zIndex: zTop }} role="group" aria-label={t('diceDice')} onKeyDown={onKey}>
+    <div ref={tray} className="wz-dice-tray" data-dice-tray="" hidden={!open} style={{ zIndex: zTop, ...(covered.left ? { left: covered.left + 10 } : {}), ...(covered.right ? { right: covered.right + 10 } : {}) }} role="group" aria-label={t('diceDice')} onKeyDown={onKey}>
       <div className="wz-dice-tools">
         {TOOLS.map(({ id, word }) => {
           const Icon = ICONS[id];
@@ -75,6 +79,11 @@ export default function StudioDice({ host, open, zTop, onShut }: { host: DiceHos
             </button>
           );
         })}
+        {host.terrain && (
+          <button type="button" className="wz-dice-tool" data-dice-tool="terrain" aria-label={t('terrainTab')} title={t('terrainTab')} onMouseDown={holdFocus} onClick={() => { onShut(); host.terrain!(); }}>
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M2.2 9.4C1.6 6 4.4 2.8 7.9 2.6c3.9-.2 6.2 2 6 4.9-.3 3.3-3.6 6-7 5.9-2.6-.1-4.3-1.6-4.7-4Z M5.2 8.6c-.2-1.8 1.2-3.3 3-3.3 2 0 3 1 2.8 2.5-.2 1.6-1.9 2.9-3.6 2.7-1.3-.1-2.1-.8-2.2-1.9Z" /></svg>
+          </button>
+        )}
       </div>
 
       <div className="wz-dice-body" data-dice-view={tool}>

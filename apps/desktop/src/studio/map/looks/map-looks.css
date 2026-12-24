@@ -1,0 +1,57 @@
+/* MAPS: 2D, 3D, Look ▾ and the strip (map-looks-dec23.md). These rules travel with the chunks that use them, so a Page never loads them. */
+.wz-map-looks{ display:flex; align-items:center; gap:2px; }
+.wz-map-looks button, .wz-split-board-bar .wz-map-looks button{ min-width:0; height:28px; padding:0 8px; margin:0; background:none; border:0; border-bottom:2px solid transparent; border-radius:0;
+  font-family:var(--font-chromeLabel, var(--font-ui)); font-size:calc(13px + 2px * var(--wt, 0)); line-height:1; color:var(--text-mid); cursor:pointer; white-space:nowrap; }
+.wz-map-looks button:hover, .wz-map-looks button:focus-visible{ color:var(--text-hi); }
+.wz-map-looks button[aria-pressed='true'], .wz-map-looks button[aria-expanded='true'],
+.wz-split-board-bar .wz-map-looks button[aria-pressed='true']{ color:var(--text-hi); border-bottom-color:var(--choice, var(--brass)); }
+.wz-map-looks button[data-map-look-door]{ margin-left:clamp(8px, .7vw, 18px); }
+
+/* on a split Board's own bar they lead it */
+.wz-split-board-bar > .wz-map-looks{ order:-1; }
+
+/* in the room's head: after the map's name, before the space that sends the rest to the right */
+.wz-world-map > .wz-world-head > .wz-world-spring{ order:1; }
+.wz-world-map > .wz-world-head > .wz-world-spring ~ *:not(.wz-map-looks){ order:2; }
+
+/* on a Board's own screen, beside the zoom and the ruler */
+.wz-map-looks--foot{ position:absolute; bottom:22px; padding:0 4px; background:var(--paper); border:1px solid var(--ink-border-strong); }
+.wz-map-looks--foot button{ height:24px; font-size:12px; }
+.wz-map-looks--foot button[data-map-look-door]{ margin-left:6px; }
+/* the sheet's own ink on the sheet's own paper, as the zoom's "100%" is lettered: the room's ink is light in a dark room, where the sheet may be light (Fable, Dec 23, 9:16 pm) */
+.wz-map-looks--foot button, .wz-map-looks--foot button:hover, .wz-map-looks--foot button:focus-visible{ color:var(--ink-on-paper, var(--text-hi)); }
+.wz-map-looks--foot button[aria-pressed='true'], .wz-map-looks--foot button[aria-expanded='true']{ color:var(--ink-on-paper, var(--text-hi)); border-bottom-color:currentColor; }
+/* Machina's zoom stands on the room's surface, and so do these */
+[data-theme='machina'] .wz-map-looks--foot{ background:var(--chrome-surface, var(--paper)); }
+[data-theme='machina'] .wz-map-looks--foot button{ color:var(--text-mid); }
+[data-theme='machina'] .wz-map-looks--foot button:is([aria-pressed='true'], [aria-expanded='true'], :hover, :focus-visible){ color:var(--text-hi); }
+
+/* the strip, over the top of the map */
+.wz-map-strip{ position:absolute; left:0; right:0; top:0; z-index:60; display:flex; align-items:flex-start; gap:clamp(14px, .95vw, 24px); padding:clamp(9px, .62vw, 16px) clamp(12px, .62vw, 16px);
+  background:var(--chrome-surface, var(--paper)); box-shadow:0 10px 26px rgba(0,0,0,.34); overflow-x:auto; cursor:default; text-align:center; }
+.wz-map-strip-group{ display:flex; flex:0 0 auto; gap:clamp(9px, .78vw, 20px); }
+.wz-map-strip-group + .wz-map-strip-group{ padding-left:clamp(10px, .75vw, 18px); border-left:1px solid var(--ink-border-strong); }
+.wz-map-strip button{ display:flex; flex:0 0 auto; flex-direction:column; align-items:center; gap:6px; height:auto; min-width:0; padding:0; margin:0; background:none; border:0;
+  font-family:var(--font-chromeLabel, var(--font-ui)); font-size:clamp(11.5px, .51vw, 13px); line-height:1.25; white-space:nowrap; color:var(--text-mid); cursor:pointer; }
+.wz-map-strip canvas{ display:block; width:clamp(100px, 5.36vw, 137px); aspect-ratio:300 / 228; background:var(--paper); outline:2px solid transparent; outline-offset:1px; }
+.wz-map-strip button:hover, .wz-map-strip button:focus-visible, .wz-map-strip button[aria-checked='true']{ color:var(--text-hi); }
+.wz-map-strip button:hover canvas, .wz-map-strip button:focus-visible canvas{ outline-color:var(--text-hi); }
+.wz-map-strip button[aria-checked='true'] canvas{ outline-color:var(--choice, var(--brass)); }
+.wz-map-strip button[aria-disabled='true']{ cursor:default; color:var(--text-mid); }
+.wz-map-strip button[aria-disabled='true'] canvas{ filter:grayscale(1); opacity:.4; outline-color:transparent; }
+.wz-map-strip-note{ max-width:clamp(100px, 5.36vw, 137px); white-space:normal; font-size:11px; }
+
+/* a look with its own paper keeps it by day and by night: her names and places on it take its ink, with a little of its land round them. On Arbor's dark slopes a soft halo
+   left a dark name on dark ground: it is a firm edge of the land's own colour now, a tenth of the letters' height, and soft only beyond it (Fable, Dec 23, 10:50 pm) */
+.board-canvas:has(> canvas[data-map-look='ink']) :is(.wz-place-name, .wz-place-words){ color:#2B2320; text-shadow:.1em 0 0 #F5EFE1, -.1em 0 0 #F5EFE1, 0 .1em 0 #F5EFE1, 0 -.1em 0 #F5EFE1, .07em .07em 0 #F5EFE1, -.07em .07em 0 #F5EFE1, .07em -.07em 0 #F5EFE1, -.07em -.07em 0 #F5EFE1, 0 0 .3em #F5EFE1, 0 0 .45em #F5EFE1; }
+.board-canvas:has(> canvas[data-map-look='arbor']) :is(.wz-place-name, .wz-place-words){ color:#241A10; text-shadow:.1em 0 0 #D5D3A6, -.1em 0 0 #D5D3A6, 0 .1em 0 #D5D3A6, 0 -.1em 0 #D5D3A6, .07em .07em 0 #D5D3A6, -.07em .07em 0 #D5D3A6, .07em -.07em 0 #D5D3A6, -.07em -.07em 0 #D5D3A6, 0 0 .3em #D5D3A6, 0 0 .45em #D5D3A6; }
+.board-canvas:has(> canvas[data-map-look='arbor']) .wz-place-sign{ filter:drop-shadow(1px 0 0 #D5D3A6) drop-shadow(-1px 0 0 #D5D3A6) drop-shadow(0 1px 0 #D5D3A6) drop-shadow(0 -1px 0 #D5D3A6); }   /* and her sign, dark on the same slopes */
+.board-canvas:has(> canvas[data-map-look='flux']) :is(.wz-place-name, .wz-place-words){ color:#FFFFFF; text-shadow:0 0 2px #0B1624, 0 0 4px #0B1624, 0 0 6px #0B1624; }
+/* under a look the sheet takes that look's paper, so that no white shows round a torn or a clear edge (Fable, Dec 23, 9:16 pm): looks/names.ts's LOOK_COLOURS, held to them by map-looks-unit L13 */
+:root:root .board-canvas:has(> canvas[data-map-look='ink']){ background:#F5EFE1 !important; }
+:root:root .board-canvas:has(> canvas[data-map-look='arbor']){ background:#EADCBB !important; }
+:root:root .board-canvas:has(> canvas[data-map-look='flux']){ background:#0B1B2A !important; }
+/* and the lane its scroller keeps free at the right, 10 px of the Board's own paper beside the map (Fable, Dec 23, 10:40 pm) */
+:root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='ink']){ background:#F5EFE1; }
+:root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='arbor']){ background:#EADCBB; }
+:root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='flux']){ background:#0B1B2A; }

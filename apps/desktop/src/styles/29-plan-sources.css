@@ -42,7 +42,7 @@
 .wz-cite-acts{ display:none; flex:none; gap:2px; }
 .wz-cite-row:hover .wz-cite-acts, .wz-cite-row:focus-within .wz-cite-acts{ display:flex; }
 .wz-cite-row:hover .wz-cite-count, .wz-cite-row:focus-within .wz-cite-count{ display:none; }
-@media (hover: none){ .wz-cite-acts{ display:flex; } }
+@media (hover:none) and (pointer:coarse){ .wz-cite-acts{ display:flex; } }
 .wz-cite-do, .wz-cite-open{ display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:var(--drawn-h, 30px); min-height:var(--drawn-h, 30px); padding:0 8px; background:none; border:0; color:var(--drawn-ink, var(--text-hi)); font-family:var(--font-ui); font-size:var(--drawn-words, 13px); cursor:pointer; }
 /* Cite is her act: the chosen fill and its one line, the drawing's brass */
 .wz-cite-row:is(:hover, :focus-within) .wz-cite-do[aria-disabled="false"]{ background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line); }
@@ -58,3 +58,17 @@
 .wz-cite-box[data-drawn] .drawn-btn[aria-pressed="true"]{ background:var(--drawn-tint); color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line); }
 .wz-cite-box[data-drawn] .drawn-btn:focus-visible{ outline:1px solid var(--drawn-line); outline-offset:1px; }
 .wz-source-board > .wz-back-boardhead{ margin-top:0; min-height:32px; font-family:var(--font-ui); font-size:13px; color:var(--text-mid); }
+/* a Sources Section that builds itself (BuiltList.tsx). The list is laid as the editor lays a bibliography (15-boards-connected.css: its rows), so it stands where the written one would; its head sits up in the
+ * page's margin and pushes nothing down. The head and the way back are the hand of "end of Section 2": small, quiet, no box, a word that wakes under the pointer. */
+.wz-built{ position:relative; white-space:pre-wrap; }
+.wz-built .wz-row{ display:inline-block; width:100%; box-sizing:border-box; vertical-align:top; padding-left:2.4em; text-indent:-2.4em; margin-bottom:.6em; }
+.wz-built .wz-row p{ margin:0; }
+.wz-built-head, .wz-built-back{ display:flex; align-items:center; justify-content:flex-end; gap:12px; font-family:var(--font-chromeLabel, monospace); font-size:11px; line-height:16px; color:var(--ink-on-paper-low, #525A62); text-indent:0; white-space:normal; user-select:none; }
+.wz-built-head{ position:absolute; left:0; right:0; bottom:100%; margin-bottom:6px; }
+.wz-built-head > span{ margin-right:auto; }
+.wz-built-back{ margin:8px 0 0; }
+.wz-built-head button, .wz-built-back button{ border:0; background:none; padding:2px 0; font:inherit; color:inherit; cursor:pointer; }
+.wz-built-head button:is(:hover, :focus-visible), .wz-built-back button:is(:hover, :focus-visible){ color:var(--ink-on-paper); text-decoration:underline; }
+/* at a wide screen the foot is shrunk so it paints 15 (56-size-s4b.css): the head and the way back are the same hand, by the same sum; Nomad's foot end is .85 of 11 */
+:root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) :is(.wz-built-head, .wz-built-back){ font-size:calc(11px + (15px / var(--wz-k, 1) - 11px) * var(--wz-t, 0)); }
+:root[data-theme='nomad'] :is(.wz-built-head, .wz-built-back){ font-size:9.35px; }

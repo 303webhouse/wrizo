@@ -182,8 +182,12 @@ function drain(z: Uint8Array): { to: Int32Array; level: Int16Array; taken: Int32
     if (!one || !two) continue;
     if (order[one[1]] < order[two[1]]) to[two[0]] = one[1]; else to[one[0]] = two[1];
   }
+  // more rain falls on high ground, so a river rises in a range (Fable, Dec 23, 3:37 pm); the whole land gets as much as before
+  const rain = new Float64Array(N);
+  let fell = 0;
+  for (const c of taken) { const high = (z[c] - SEA - 25) / 70; rain[c] = 0.35 + 4 * Math.max(0, Math.min(1, high)); fell += rain[c]; }
   const flow = new Float64Array(N);
-  for (let k = taken.length - 1; k >= 0; k -= 1) { const c = taken[k]; flow[c] += 1; if (to[c] >= 0 && z[to[c]] >= SEA) flow[to[c]] += flow[c]; }
+  for (let k = taken.length - 1; k >= 0; k -= 1) { const c = taken[k]; flow[c] += (rain[c] * taken.length) / fell; if (to[c] >= 0 && z[to[c]] >= SEA) flow[to[c]] += flow[c]; }
   return { to, level, taken: Int32Array.from(taken), flow };
 }
 
@@ -355,7 +359,8 @@ function highGround(z: Uint8Array, taken: ReadonlySet<number>): { ridges: Ridge[
   return { ridges, peaks: peaks.map((c) => ({ x: place(c % W, 0)[0], y: place(0, (c - (c % W)) / W)[1], cell: c })) };
 }
 
-export function linesOf(land: Land): Lines {
+/** `streams: false` leaves the rivers out: a plain she drew by hand has none, since the app adds nothing of its own (MOBILE-B; Fable, Dec 23, 7:41 pm; ./hand.ts `isPlain`). */
+export function linesOf(land: Land, opts: { streams?: boolean } = {}): Lines {
   const z = land.z;
   const { to, level, flow } = drain(z);
   const hollows = lakesOf(z, level);
@@ -363,7 +368,7 @@ export function linesOf(land: Land): Lines {
   for (const cells of hollows) for (const c of cells) lake[c] = 1;
   // streams are wound as far as they can be: a land on which that would cross two of them winds them less, and at the last not at all, which never does
   let rivers: River[] = [];
-  for (const part of [1, 0.6, 0.3, 0]) { rivers = riversOf(z, lake, to, flow, part); if (!crossed(rivers)) break; }
+  if (opts.streams !== false) for (const part of [1, 0.6, 0.3, 0]) { rivers = riversOf(z, lake, to, flow, part); if (!crossed(rivers)) break; }
   const taken = new Set<number>();
   for (const r of rivers) for (const c of r.cells) taken.add(c);
   for (let c = 0; c < N; c += 1) if (lake[c]) taken.add(c);
@@ -384,7 +389,7 @@ export function linesOf(land: Land): Lines {
     const coasts = coast.map((r) => shored(r, wrinkle)), lakes = shores.map((r) => shored(r, wrinkle));
     const moved = rivers.map((r) => ({ ...r, points: r.points.map((p) => wrinkle(p, among(watery, p[0] * (W - 1), p[1] * (H - 1)))) }));
     const bad = go === 5 ? [] : folds(coasts, lakes, moved);
-    if (bad.length) { for (const c of bad) for (const n of [c, ...around(c, true)]) ease[n] *= 0.4; continue; }
+    if (bad.length) { for (const c of bad) ease[c] *= 0.3; continue; }
     return { coasts, lakes, rivers: moved, ...highGround(z, taken) };
   }
 }

@@ -35,6 +35,12 @@ export function startBoardTrip(pageId: string, boardId: string, script: ScriptPl
   trip = { pageId, boardId, back: false, wb: null, script, ...(beside ? {} : { beside: false as const }) };
   notify();
 }
+/** The World room's split mark (reorg/world/): that Board beside the Page she came from, her scroll and caret put back, by the same road as Back. */
+export function tripBeside(pageId: string, boardId: string): void {
+  const wb = getWayBack();
+  trip = { pageId, boardId, back: true, wb: wb && wb.entryId === pageId ? wb : null, script: null };
+  notify();
+}
 /** A chip pressed on Board `boardId` beside page `pageId`: the same trip, to that tag's view. */
 export function startTagTrip(pageId: string, boardId: string, script: ScriptPlace | null, look: SplitLook): void {
   trip = { pageId, boardId, back: false, wb: null, script, look };

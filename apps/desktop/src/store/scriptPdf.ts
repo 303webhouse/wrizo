@@ -106,7 +106,7 @@ function loadFonts(): Promise<PdfFont[]> {
 
 /** The file to save, or the characters that stop it (`missing`): one or the other. */
 export type ScriptPdf =
-  | { filename: string; bytes: Uint8Array<ArrayBuffer>; titleUnread: boolean }
+  | { filename: string; bytes: Uint8Array<ArrayBuffer>; titleUnread: boolean; pages: PdfRun[][]; titled: boolean }
   | { missing: string[] };
 
 /**
@@ -138,5 +138,7 @@ export async function scriptPdf(entryId: string, scope: 'page' | 'script'): Prom
   const loaded = await loadFonts();
   const missing = missingGlyphs(loaded, sheets.flat().map((l) => l.text));
   if (missing.length) return { missing };
-  return { filename: `${name}.pdf`, bytes: writePdf((sheets.length ? sheets : [[]]).map((s) => s.map(toRun)), loaded), titleUnread };
+  // the sheets as laid, for the Export window's preview (EXPORT, Dec 23): what the file holds, and nothing of it changes
+  const pages = (sheets.length ? sheets : [[]]).map((s) => s.map(toRun));
+  return { filename: `${name}.pdf`, bytes: writePdf(pages, loaded), titleUnread, pages, titled: title.length > 0 };
 }

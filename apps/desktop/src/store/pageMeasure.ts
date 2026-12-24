@@ -6,6 +6,7 @@
 // nothing in it reads the window, so a resize or the Typewriter zoom never moves a break. It is hidden, inert and aria-hidden; nothing in it
 // is ever stored [pageMeasure §1]
 // PAGE NUMBERS S1: over that chain the copy wears the FILE's face, size and line (dressOf), so its pages are the Word file's; the chain still gives it the page's width, margins and row styles [pageMeasure §1c]
+import { withBuilt } from './builtSources';
 import type { JournalEntry } from '../types';
 import { EOF_GUARD } from './draftDecoration';
 import { lineOf, rowMarkupFor, rowsFor, rowsCaretOffset, rowsDomPoint } from './lineRows';
@@ -15,6 +16,7 @@ import { PAPER_PT, WORD_FACE, WORD_MARGIN_TWIPS, WORD_POINTS, WORD_SINGLE, wordS
 import { rosterFace } from './fontRoster';
 import { LETTER_IN_BASE } from './pageScale';
 import { numberNotes } from './noteMarks';
+import { numberFigures } from './figureNumbers';
 import { printCites } from './citeMarks';
 import { getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard } from './persistence';
 import { compareSections } from './place';
@@ -221,7 +223,7 @@ export class LetterPage {
   }
 
   /** Note marks are measured as they print: as their numbers, never their labels (noteMarks.ts). Counted from this Section's own start. */
-  private number(): void { if (this.lines.some((l) => l.includes('[^') || l.includes('[@'))) { printCites(this.host); numberNotes(this.host, { fn: 0, en: 0 }); } }   // no mark, no walk
+  private number(): void { if (this.lines.some((l) => l.includes('[^') || l.includes('[@'))) { printCites(this.host); numberNotes(this.host, { fn: 0, en: 0 }); } if (this.lines.some((l) => l.startsWith('![') || l.startsWith('```figure:'))) numberFigures(this.host, { f: 0, t: 0 }); }   // no mark, no walk; a figure's caption has its number (store/figureNumbers.ts)
 
   private redraw(i: number): void {
     const html = rowMarkupFor(this.lines, i);
@@ -364,7 +366,8 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
   return {
     title: set && !isAutoSet(set) && entries.every((x) => x.projectId === set.id) ? set.title : null,
     parts: entries.map((x) => ({
-      id: x.id, text: x.text || '', setup: pageSetupOf(x.pageSettings), face: x.pageSettings?.face?.name ?? WORD_FACE,
+      // a Section that builds itself takes the pages its list takes (store/builtSources.ts)
+      id: x.id, text: withBuilt(x).text || '', setup: pageSetupOf(x.pageSettings), face: x.pageSettings?.face?.name ?? WORD_FACE,
       points: x.pageSettings?.size ?? WORD_POINTS, name: (x.pageSettings?.name ?? '').trim(), level: Math.max(0, Math.min(2, x.pageSettings?.level ?? 0)),
     })),
   };

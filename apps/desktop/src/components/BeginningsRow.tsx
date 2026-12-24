@@ -22,7 +22,7 @@ import { useEffect, type ReactNode } from 'react';
 
 export type BeginningKey =
   | 'newCard' | 'newPageCard' | 'loadDeck' | 'connectPage' | 'newLane'
-  | 'screenplay' | 'plan';
+  | 'screenplay' | 'plan' | 'terrain';
 
 export interface BeginningDoor {
   key: BeginningKey;
@@ -33,6 +33,12 @@ export interface BeginningDoor {
 // Quiet 16px line glyphs, stroked in currentColor so the door's own olive (and
 // its hover) carries the icon with it — one color decision, not two.
 const GLYPH: Record<BeginningKey, ReactNode> = {
+  // Ground with its contours: Randomize Terrain, on an empty Map.
+  terrain: (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M2.2 9.4C1.6 6 4.4 2.8 7.9 2.6c3.9-.2 6.2 2 6 4.9-.3 3.3-3.6 6-7 5.9-2.6-.1-4.3-1.6-4.7-4Z M5.2 8.6c-.2-1.8 1.2-3.3 3-3.3 2 0 3 1 2.8 2.5-.2 1.6-1.9 2.9-3.6 2.7-1.3-.1-2.1-.8-2.2-1.9Z" />
+    </svg>
+  ),
   // A card.
   newCard: (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round">

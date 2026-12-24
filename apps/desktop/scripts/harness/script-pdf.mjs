@@ -138,13 +138,22 @@ await withHarness(async (app) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'script-pdf-'));
     await app.enableDownloads(dir);
     const tab = await press('[data-mode-key="publish"]');
-    await app.waitFor(`!!document.querySelector(${q(sel)})`, { label: sel, timeout: 4000 }).catch(() => {});
-    const pressed = tab && await press(sel);
+    // SUPERSEDED (EXPORT, Dec 23: in Machina the four PDF, Fountain and .fdx buttons in Publish are one Export button and the Export window). As it stood, verbatim:
+    // await app.waitFor(`!!document.querySelector(${q(sel)})`, { label: sel, timeout: 4000 }).catch(() => {});
+    // const pressed = tab && await press(sel);
+    // The same file the new way: Publish's one Export, then the way's own arrow.
+    const arrow = `[data-export-quick="${sel === '.publish-pdf-script' ? 'pdf-script' : 'pdf-page'}"]`;
+    await app.waitFor("!!document.querySelector('.sprint-modal [data-script-export]')", { label: 'Publish', timeout: 4000 }).catch(() => {});
+    const opened = tab && await press('.sprint-modal [data-script-export]');
+    await app.waitFor(`!!document.querySelector(${q(arrow)})`, { label: arrow, timeout: 8000 }).catch(() => {});
+    const pressed = opened && await press(arrow);
     let file = null, said = '';
     const deadline = Date.now() + 7000;
     while (pressed && !file && Date.now() < deadline) {
       await sleep(80);
-      said = said || (await app.evalJs("(document.querySelector('.action-toast') || {}).textContent || ''"));
+      // SUPERSEDED (EXPORT, Dec 23: in Machina the four PDF, Fountain and .fdx buttons in Publish are one Export button and the Export window). As it stood, verbatim:
+      // said = said || (await app.evalJs("(document.querySelector('.action-toast') || {}).textContent || ''"));
+      said = said || (await app.evalJs("(document.querySelector('[data-export-said]') || {}).textContent || (document.querySelector('.action-toast') || {}).textContent || ''"));   // the window says it
       const names = fs.readdirSync(dir).filter((n) => !n.endsWith('.crdownload'));
       if (names.length === 1) {
         const a = fs.statSync(path.join(dir, names[0])).size;
@@ -154,6 +163,7 @@ await withHarness(async (app) => {
     }
     if (file) said = said || (await app.evalJs("(document.querySelector('.action-toast') || {}).textContent || ''"));
     const files = fs.readdirSync(dir).length;
+    await app.evalJs("document.querySelector('[data-export-close]')?.click(); null");   // the window first, then Publish under it
     await app.evalJs("document.querySelector('.sprint-modal-backdrop')?.click(); null");
     await sleep(200);
     return { pressed, said, files, name: file ? file.name : null, buf: file ? file.buf : null, pdf: file ? readPdf(file.buf) : { pages: [], letter: false, embedded: false, header: false } };

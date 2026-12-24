@@ -423,6 +423,11 @@ export function storedRowToken(id: string): { row: unknown; at: string | null } 
   return { row, at: row?.updatedAt ?? null };
 }
 
+/** Every live Page's stored row, to look at and never change or keep: no copy of any of them (`getJournalEntries` copies the whole notebook and sorts it). The order is the store's own; sort a copy of the list, never the list's rows. */
+export function peekJournalEntries(): readonly Readonly<JournalEntry>[] {
+  return cache.journalEntries.filter(e => !e.deletedAt);
+}
+
 /** The stored row ITSELF, to look at and never to change or keep: no copy. `getJournalEntry` copies the whole Page (every word, every mark) on each call, which a read that runs on every draw cannot afford. Same answer as `getJournalEntry` otherwise: a deleted row is null, an unborn Page is its slot. */
 export function peekJournalEntry(id: string): Readonly<JournalEntry> | null {
   const entry = cache.journalEntries.find(e => e.id === id);

@@ -35,6 +35,7 @@ function makeStore() {
   const iso = () => new Date(Date.UTC(2026, 0, 1, 0, 0, S.clock++)).toISOString();
   const api = {
     getJournalEntry: (id) => { const r = S.rows.find((x) => x.id === id); return r ? clone(r) : null; },
+    peekJournalEntry: (id) => S.rows.find((r) => r.id === id) ?? null, peekJournalEntries: () => S.rows, peekProject: (id) => S.projects.find((p) => p.id === id) ?? null,   // looks (K13): the stored row itself
     getProject: (id) => { const p = S.projects.find((x) => x.id === id); return p ? clone(p) : null; },
     isAutoSet: (p) => !!p && (p.id.startsWith('top-set-') || p.id.startsWith('auto-set-')),
     saveProject: (p) => { const row = clone(p); row.updatedAt = iso(); const i = S.projects.findIndex((x) => x.id === row.id); if (i >= 0) S.projects[i] = row; else S.projects.push(row); S.log.push({ op: 'project', id: row.id }); },

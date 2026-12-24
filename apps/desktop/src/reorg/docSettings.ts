@@ -1,6 +1,6 @@
 import type { DocAsset, DocSettings, JournalEntry, Project, StyleGuide } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
-import { getJournalEntry, getProject, isAutoSet, saveJournalEntry, saveProject } from '../store/persistence';
+import { getJournalEntry, getProject, isAutoSet, peekJournalEntry, peekProject, saveJournalEntry, saveProject } from '../store/persistence';
 import { REORG } from './flag';
 import { typeOf as typeFromFacts } from './pageTypes';
 
@@ -50,27 +50,33 @@ function madeDocOf(entry: JournalEntry): Project | null {
   return set && !isAutoSet(set) ? set : null;
 }
 
-/** The Doc's own settings as stored (an empty object when it chose none). A loose page has none of its own here. */
+/** The same set, looked at and not copied: for the readers that run on every draw (K13: whoever only looks, peeks; whoever changes or keeps, copies). */
+function lookDocOf(entry: Readonly<JournalEntry>): Readonly<Project> | null {
+  const set = entry.projectId ? peekProject(entry.projectId) : null;
+  return set && !isAutoSet(set) ? set : null;
+}
+
+/** The Doc's own settings as stored (an empty object when it chose none). A loose page has none of its own here. A look at the stored set, then a copy of its settings alone (small), never of the Page. */
 export function docSettingsOf(entryId: string): DocSettings {
-  const e = getJournalEntry(entryId);
-  const set = e ? madeDocOf(e) : null;
-  return set && set.docSettings ? { ...set.docSettings } : {};
+  const e = peekJournalEntry(entryId);
+  const set = e ? lookDocOf(e) : null;
+  return set && set.docSettings ? (JSON.parse(JSON.stringify(set.docSettings)) as DocSettings) : {};
 }
 
 /** The style guide this Part is under: its Doc's own, else the page's own, else none. */
 export function styleGuideOf(entryId: string): StyleGuide | null {
-  const e = getJournalEntry(entryId);
+  const e = peekJournalEntry(entryId);
   if (!e) return null;
-  const set = madeDocOf(e);
+  const set = lookDocOf(e);
   if (set && isStyleGuide(set.docSettings?.styleGuide)) return set.docSettings.styleGuide;
   return isStyleGuide(e.pageSettings?.styleGuide) ? e.pageSettings.styleGuide : null;
 }
 
 /** The type of a Page, as its menus are chosen (reorg/pageTypes.ts typeOf, the table's own rule): a Page whose structure is a script is a script (a real screenplay keeps no type), a Board has none; otherwise the one kept in its Doc's `docSettings.menuType`, else the page's own `pageSettings.menuType`; null for a Page that has none, which keeps today's menus. Written by Page Settings and by a preset (their tips); read here, once. */
 export function menuTypeOf(entryId: string): string | null {
-  const e = getJournalEntry(entryId);
+  const e = peekJournalEntry(entryId);
   if (!e) return null;
-  const set = madeDocOf(e);
+  const set = lookDocOf(e);
   const own = (set?.docSettings as { menuType?: unknown } | undefined)?.menuType ?? (e.pageSettings as { menuType?: unknown } | undefined)?.menuType;
   return typeFromFacts({ pageType: e.pageType, menuType: typeof own === 'string' && own ? own : null });
 }

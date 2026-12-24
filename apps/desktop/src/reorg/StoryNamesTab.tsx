@@ -11,6 +11,7 @@ import { routeForEntry } from '../store/routeForEntry';
 import { bibleBoards, takeFirstName } from '../store/storyBibleStore';
 import { nextMention, storyNames, type StoryNames, type StoryPlace, type StoryRow } from '../store/storyNames';
 import { OfferButton, TakenLine, type TakenName } from './FirstNameOffer';
+import { summonSaid } from './whereSaidState';
 import { readNotes } from './footnotes';
 import { movingToSection } from './menuCarry';
 import { partsOfDoc } from './partsSeam';
@@ -111,7 +112,7 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
                 <button type="button" className="wz-name-mark" data-mark="card" aria-label={t('scriptHerCard')} title={t('scriptHerCard')} onMouseDown={holdFocus} onClick={() => openCard(row)}><Card /></button>
               </span>
               <span className="wz-name-num wz-name-scenes" data-name-sections="">{row.sections}</span>
-              <span className="wz-name-num wz-name-speeches" data-name-mentions="">{row.offer && <OfferButton label={`+${row.offer.n}`} says={says(row.offer.word, row.offer.n)} onTake={() => take(row, (row.offer as { word: string }).word)} />}{row.mentions}</span>
+              <span className="wz-name-num wz-name-speeches" data-name-mentions="">{row.offer && <OfferButton label={`+${row.offer.n}`} says={says(row.offer.word, row.offer.n)} onTake={() => take(row, (row.offer as { word: string }).word)} />}{row.mentions ? <button type="button" className="wz-name-said" data-said-mentions="" aria-label={t('whereSaid')} title={t('whereSaid')} onMouseDown={holdFocus} onClick={() => summonSaid({ board: row.board, card: row.card })}>{row.mentions}</button> : row.mentions}</span>
             </li>
           ))}
         </ul>
