@@ -52,7 +52,7 @@ const IN_PAGE = `(() => {
     const row = ed.querySelectorAll('.wz-row')[line]; if (!row) return { node: ed, off: ed.childNodes.length };
     const w = walk(row); let n, acc = 0; while ((n = w.nextNode())) { if (col <= acc + n.data.length) return { node: n, off: col - acc }; acc += n.data.length; } return { node: row, off: row.childNodes.length }; };
   window.__wzSelect = (a, b) => { const ed = ED(); ed.focus({ preventScroll: true }); const x = window.__wzPoint(a), y = window.__wzPoint(b === undefined ? a : b); getSelection().setBaseAndExtent(x.node, x.off, y.node, y.off); return true; };
-  window.__wzState = () => { const s = getSelection(); return { text: window.__wzText(), a: window.__wzOffset(s.anchorNode, s.anchorOffset), f: window.__wzOffset(s.focusNode, s.focusOffset) }; };
+  window.__wzState = () => { const s = getSelection(); const n = s.anchorNode; const at = n ? `${n.nodeType === 3 ? '#text ' + JSON.stringify(n.data.slice(0, 16)) + ' in ' + n.parentElement.className : n.className}:${s.anchorOffset}` : ''; return { text: window.__wzText(), a: window.__wzOffset(s.anchorNode, s.anchorOffset), f: window.__wzOffset(s.focusNode, s.focusOffset), at }; };
   if (!window.__wzCopyOn) { window.__wzCopyOn = 1; const take = (e) => { window.__wzCopied = [e.clipboardData.getData('text/plain'), e.clipboardData.getData('text/html')]; }; document.addEventListener('copy', take); document.addEventListener('cut', take); }
   return true; })()`;
 
@@ -154,7 +154,7 @@ await withHarness(async (app) => {
       } else { what = 'caret moved'; await put(somewhere()); }
       state = await ev('window.__wzState()');
       states.push(`${what.replace(/ at .*/, '')}\u0001${state.a},${state.f}\u0001${state.text}`);
-      trail.push(`${i} ${what} ${state.a},${state.f} ${state.text.length} ${crypto.createHash('sha1').update(state.text).digest('hex').slice(0, 8)}`);
+      trail.push(`${i} ${what} ${state.a},${state.f} [${state.at}] ${state.text.length} ${crypto.createHash('sha1').update(state.text).digest('hex').slice(0, 8)}`);
       if (i % 200 === 199) lines.push(await boxes());
       if (i % 40 === 39) {
         const [a, b] = range();
