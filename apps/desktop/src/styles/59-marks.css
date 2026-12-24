@@ -123,8 +123,9 @@
 :root[data-nomad][data-theme='nomad'] .wz-marknum, :root[data-nomad][data-theme='nomad'] .wz-marks-num{ border-radius:50%; }
 :root[data-nomad][data-theme='nomad'] .wz-marks-eye .wz-marks-word, :root[data-nomad][data-theme='nomad'] .wz-marks-comment .wz-marks-word{ display:inline; }
 :root[data-nomad][data-theme='nomad'] .wz-marks-eye > svg, :root[data-nomad][data-theme='nomad'] .wz-marks-comment > svg{ display:none; }
-:root[data-nomad][data-theme='nomad'] .wz-marks-eye{ width:auto; padding:0 8px; border:0; font-family:var(--font-ui); font-size:var(--sz-btn-words, 12px); }
+:root[data-nomad][data-theme='nomad'] .wz-marks-eye{ width:auto; padding:0 8px; white-space:nowrap; border:0; font-family:var(--font-ui); font-size:var(--sz-btn-words, 12px); }
 :root[data-nomad][data-theme='nomad'] .wz-marks-comment{ min-width:0; padding:0 10px; border:0; }
 :root[data-nomad][data-theme='nomad'] .wz-marks-row[data-open='true'] .wz-marks-go{ box-shadow:none; position:relative; }
 :root[data-nomad][data-theme='nomad'] .wz-marks-row[data-open='true'] .wz-marks-go::after{ content:''; position:absolute; right:10px; top:50%; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:var(--nomad-act, #FF9800); }
 :root[data-nomad][data-theme='nomad'] .wz-markbox, :root[data-nomad][data-theme='nomad'] .wz-markbox-words{ border-radius:0; }
+:root[data-nomad][data-theme='nomad'] .wz-markbox-words, :root[data-nomad][data-theme='nomad'] .wz-markbox-words:focus, :root[data-nomad][data-theme='nomad'] .wz-markbox-words:focus-visible{ outline:0; box-shadow:none; border:0; }
