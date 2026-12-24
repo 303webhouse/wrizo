@@ -20,6 +20,7 @@
 //   SC17 the north mark is one size on screen whatever the Board's zoom (mend 2)
 //   SC18 a Place Card's face shows the chip of the Page it came from; it is drawing only: nothing stored, and a press on it drags and opens the Card (mend 3)
 //   SC19 under the list of Pages stand TRUST's two lines, which name who the Pages go to (Nick's yes to sentence 12), one for each button
+//   SC20 at 2560 the list's names, sentences and headings take the size table's sizes (Fable, Dec 24, 8:15 am)
 //   SC0  every control pressed was reached by a real pointer
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/studio-screen.mjs
 import { pathToFileURL } from 'node:url';
@@ -223,6 +224,11 @@ async function run(app, part) {
   const k2 = keyed(d2);
   ok('SC5a seven places on paper with her whole sentence each; Varn is On This Board and cannot be ticked', rows.length === 7 && rows.every((r) => S.includes(r.text)) && rows.find((r) => r.name === 'Varn')?.on === true && !('Varn' in k2) && /On This Board/i.test(d2.text), { rows, k2 });
   ok('SC5b every row starts UNTICKED, and "Add to Board" says 0 and is off (rule d)', Object.values(k2).length === 6 && Object.values(k2).every((v) => v === false) && (await ev("document.querySelector('[data-studio-add]')?.disabled === true")) && /Add to Board · 0/.test(d2.text), { k2 });
+  // SC20: on a large screen the list takes the size table's sizes, as Where Did I Say That? does beside it
+  await app.emulateDpr(1, 2560, 1250); await sleep(900);
+  const big = await ev("(() => { const box = document.querySelector('[data-studio]'); if (!box) return null; const px = (s) => { const e = box.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; }; return { words: parseFloat(getComputedStyle(box).getPropertyValue('--sz-menu-row-words')) || 0, name: px('.wz-studio-slip-name'), slip: px('.wz-studio-slip'), head: px('.wz-studio-h') || px('.wz-studio-over') }; })()");
+  ok('SC20 at 2560 the names, the sentences and the headings take the size table\'s sizes', !!big && big.slip >= 14.5 && big.name >= 14.5 && big.head >= 12.5, big);
+  await app.emulateDpr(1, 1366, 768); await sleep(900);
   // SC6
   const before = await onBoard();
   for (const n of ["Orrin's Ford", 'Glass Abbey', 'Kettle Pass']) await tick(`[data-studio-row="${n.replace(/'/g, "\\'")}"]`);
