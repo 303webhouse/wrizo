@@ -16,6 +16,7 @@ import { planOfPage, walksToContinue } from '../walk/walkData';
 import { structureOfPlan } from '../walk/structureOfPlan';
 import { liveBoxes } from '../../store/boxTombstones';
 import { setDocSetting } from '../docSettings';
+import { openExportWindow } from '../exportDoor';
 import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
 import { wordCount } from '../../store/wordCount';
 import { wordsInTotal } from '../../store/wordsInTotal';
@@ -68,6 +69,8 @@ const actSvg = (children: ReactNode) => (
 const MoveIcon = () => actSvg(<><path d="M4 7h9v10H4z" /><path d="M15 12h6M18 9l3 3-3 3" /></>);
 const CopyIcon = () => actSvg(<><path d="M8 8h11v12H8z" /><path d="M5 16V4h11" /></>);
 const TrashIcon = () => actSvg(<><path d="M4.5 7h15" /><path d="M10 7V4.5h4V7" /><path d="M6.5 7l1 14h9l1-14" /></>);
+// Export (Nick, Dec 21: a way into the Export window from the Pages menu): an arrow down onto a line, as on the window's own cards
+const ExportIcon = () => actSvg(<path d="M12 4v11M7 11l5 5 5-5M5 20h14" />);
 
 function titleOf(e: JournalEntry, t: (k: DeskTermId) => string): string {
   if (!e.text.trim()) return e.pageType !== 'board' && (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : t('reorgUntitled');
@@ -227,6 +230,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
             <span className="wz-pageacts-name">{thisPage.title}</span>
             <button type="button" className="wz-reorg-icon-btn" data-page-act="move" aria-label={t('pageActMoveWord')} title={t('pageActMoveWord')} onClick={() => requestPageAct({ verb: 'move', entryId: thisPage.id, name: thisPage.title })}><MoveIcon /></button>
             <button type="button" className="wz-reorg-icon-btn" data-page-act="copy" aria-label={t('pageActCopyWord')} title={t('pageActCopyWord')} onClick={() => requestPageAct({ verb: 'copy', entryId: thisPage.id, name: thisPage.title })}><CopyIcon /></button>
+            {theme === 'machina' && thisSaved?.pageType !== 'script' && <button type="button" className="wz-reorg-icon-btn" data-page-act="export" aria-label={t('exportTitle')} title={t('exportTitle')} onClick={() => openExportWindow(thisPage.id)}><ExportIcon /></button>}
             <button type="button" className="wz-reorg-icon-btn" data-page-act="trash" aria-label={t('reorgTrash')} title={t('reorgTrash')} onClick={() => requestDelete(() => { softDeleteEntry(thisPage.id); }, { title: fill(t('pageActTrashAsk'), 'name', thisPage.title) })}><TrashIcon /></button>
           </div>
         </section>

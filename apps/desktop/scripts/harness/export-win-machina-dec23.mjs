@@ -114,7 +114,9 @@ await withHarness(async (app) => {
   const w7 = await win();
   await press('[data-export-tickall]', 900);
   const w8 = await win();
-  ok('XW5 nothing ticked says so and offers "Tick Every Section" where Export stood', !!w7 && w7.go === null && w7.tickall === 'Tick Every Section' && /Nothing is ticked/.test(w7.before) && !!w8 && !!w8.go && w8.tickall === null, { w7: w7 && [w7.go, w7.tickall, w7.before], w8: w8 && w8.go });
+  // SUPERSEDED (Dec 23, EXPORT: the stopped box names what is not ticked, the Wrizors' export-08); the original, verbatim:
+  // ok('XW5 nothing ticked says so and offers "Tick Every Section" where Export stood', !!w7 && w7.go === null && w7.tickall === 'Tick Every Section' && /Nothing is ticked/.test(w7.before) && !!w8 && !!w8.go && w8.tickall === null, { w7: w7 && [w7.go, w7.tickall, w7.before], w8: w8 && w8.go });
+  ok('XW5 nothing ticked says so and offers "Tick Every Section" where Export stood', !!w7 && w7.go === null && w7.tickall === 'Tick Every Section' && /No Section Is Ticked To Go Out/.test(w7.before) && !!w8 && !!w8.go && w8.tickall === null, { w7: w7 && [w7.go, w7.tickall, w7.before], w8: w8 && w8.go });
 
   const s0 = await row(ids[0]);
   const wide = await ev("(() => { const b = [...document.querySelectorAll('[data-export-setup] button')].find((x) => x.textContent.trim() === 'Wide'); if (!b) return false; b.setAttribute('data-test-wide', ''); return true; })()");

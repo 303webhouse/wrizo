@@ -1,0 +1,39 @@
+// THE SMALL PICTURES AND ICONS OF THE EXPORT WINDOW (the Wrizors' Dec 20 drawings: plain drawings of a file, made for those frames; not glyphs from Nick's set).
+// They take the card's ink (currentColor); the label's box takes the window's ground, as drawn, so it sits over the sheet's own lines.
+import type { ReactNode } from 'react';
+
+export type ArtKind = 'docx' | 'pdf' | 'html' | 'md' | 'txt';
+const LABEL: Record<ArtKind, string> = { docx: 'DOCX', pdf: 'PDF', html: 'HTML', md: 'MD', txt: 'TXT' };
+
+export function FileArt({ kind }: { kind: ArtKind }) {
+  const word = LABEL[kind];
+  const line = (y: number, a = 14, b = 52) => <path d={`M${a} ${y}H${b}`} />;
+  const sheet = <><path d="M6 4h40l14 14v58H6z" /><path d="M46 4v14h14" /></>;
+  let body: ReactNode;
+  if (kind === 'html') {
+    body = <><rect x="3" y="10" width="60" height="58" /><path d="M3 22H63" /><circle cx="10" cy="16" r="1.6" fill="currentColor" /><circle cx="16" cy="16" r="1.6" fill="currentColor" />{line(32, 12, 54)}{line(39, 12, 54)}{line(46, 12, 40)}</>;
+  } else if (kind === 'md') {
+    body = <>{sheet}<text x="13" y="33" fontFamily="monospace" fontSize="15" fontWeight="700" fill="currentColor" stroke="none">#</text>{line(28, 26, 50)}{line(40)}{line(46, 14, 42)}</>;
+  } else if (kind === 'txt') {
+    body = <>{sheet}{line(26)}{line(32)}{line(38)}{line(44, 14, 40)}</>;
+  } else {
+    body = <>{sheet}{line(26)}{line(33)}{line(40, 14, 44)}</>;
+  }
+  return (
+    <svg className="wz-export-art" data-export-art={kind} viewBox="-2 -2 84 82" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+      {body}
+      <rect className="wz-export-band" x="0" y="52" width={word.length * 8.2 + 10} height="17" />
+      <text x="5" y="65" fontSize="12" fontWeight="600" letterSpacing=".5" fill="currentColor" stroke="none">{word}</text>
+    </svg>
+  );
+}
+
+const glyph = (d: ReactNode) => (
+  <svg className="wz-export-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
+);
+/** An arrow down onto a line: Export, on a card's corner, the one button, Publish's foot and the Pages menu. */
+export const DownIcon = () => glyph(<path d="M12 4v11M7 11l5 5 5-5M5 20h14" />);
+export const CopyIcon = () => glyph(<><path d="M8 8h11v12H8z" /><path d="M5 16V4h11" /></>);
+export const TickIcon = () => glyph(<path d="M5 12.5l4.5 4.5L19 7" />);
+export const BackIcon = () => glyph(<><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 010 12h-3" /></>);
+export const GripIcon = () => glyph(<><circle cx="9" cy="6" r=".8" /><circle cx="15" cy="6" r=".8" /><circle cx="9" cy="12" r=".8" /><circle cx="15" cy="12" r=".8" /><circle cx="9" cy="18" r=".8" /><circle cx="15" cy="18" r=".8" /></>);

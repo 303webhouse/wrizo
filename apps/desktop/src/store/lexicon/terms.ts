@@ -1218,6 +1218,16 @@ export type DeskTermId =
   | 'exportPlan' | 'exportSources' | 'exportAttached' | 'exportChoose' | 'exportNothingFlag' | 'exportFlags' | 'exportStop' | 'exportTickAll'
   | 'exportName' | 'exportGoDocx' | 'exportGoPdf' | 'exportGoHtml' | 'exportGoMd' | 'exportGoTxt' | 'exportPageOf' | 'exportPrev'
   | 'exportNext' | 'exportPagesWords' | 'exportWords'
+  // the Export window, tip 1 (EXPORT, Dec 23; reorg/ExportWindow.tsx and its parts)
+  | 'exportNoSources' | 'exportNow' | 'exportOpenTip' | 'exportBack' | 'exportCopyText' | 'exportCopyFormatted' | 'exportCopied' | 'exportCopyFailed'
+  | 'exportOwn' | 'exportKeepsOwn' | 'exportMoveSection' | 'exportRename' | 'exportNothingPreview' | 'exportNoteFace'
+  | 'exportAboutOpen' | 'exportAbout' | 'exportAboutFace' | 'exportAboutOwnFace' | 'exportAboutMissing' | 'exportNoteWeb'
+  | 'exportNoteMd' | 'exportNoteTxt' | 'exportBxHead' | 'exportBxNothingStops' | 'exportBxPlanOne' | 'exportBxPlanMany'
+  | 'exportBxEmptyOne' | 'exportBxEmptyMany' | 'exportBxSourceOne' | 'exportBxSourceMany' | 'exportMakes' | 'exportCarries'
+  | 'exportLeaves' | 'exportLooks' | 'exportMakesDocx' | 'exportMakesPdf' | 'exportMakesHtml' | 'exportMakesMd'
+  | 'exportMakesTxt' | 'exportCarriesDocx' | 'exportCarriesPdf' | 'exportCarriesHtml' | 'exportCarriesMd' | 'exportCarriesTxt'
+  | 'exportLeavesDocx' | 'exportLeavesPdf' | 'exportLeavesHtml' | 'exportLeavesMd' | 'exportLeavesTxt' | 'exportLooksDocx'
+  | 'exportLooksPdf' | 'exportLooksHtml' | 'exportLooksMd' | 'exportLooksTxt'
   | 'scriptRename' | 'scriptRenameBack' | 'scriptRenameOld' | 'scriptRenameNew' | 'scriptRenamePlaces' | 'scriptRenamePlaceOne' | 'scriptRenameScene' | 'scriptRenameStands' | 'scriptRenameGo' | 'scriptRenameCancel' | 'scriptRenameNothing'
   | 'scriptRenameDone' | 'scriptRenameDonePlaces' | 'scriptRenameDonePlaceOne' | 'scriptRenameLeft' | 'scriptRenameLeftOne' | 'scriptRenameUndo' | 'scriptRenameCardAsk' | 'scriptRenameCardAdd' | 'scriptRenameCardDone' | 'scriptRenameUndone' | 'scriptRenameUndoLeft'
   // the Event Card (store/eventKind.ts)

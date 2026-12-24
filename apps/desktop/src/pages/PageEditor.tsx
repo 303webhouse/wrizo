@@ -15,7 +15,7 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { PartFoot } from '../reorg/PartMoves';
 import { StoryButton } from '../reorg/story/StoryViews';
 import { PublishView } from '../reorg/PublishView';
-import { ExportWindow } from '../reorg/ExportWindow';
+import { ExportWindowDoor, useExportDoor } from '../reorg/exportDoor';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, setPartTemplate, splitPart } from '../reorg/parts';
 import { FluxReadouts } from '../components/FluxReadouts';
@@ -649,6 +649,8 @@ function PageEditorView({ id }: { id: string }) {
   const leaveRef = useRef<() => void>(() => {});
   leaveRef.current = () => { flush(); flushNow(); };
   const [leaveStable] = useState(() => () => leaveRef.current());
+  // THE EXPORT WINDOW'S OTHER WAYS IN (Nick, Dec 21): Export on This Page in the Pages menu, and Ctrl + Shift + E (reorg/exportDoor.ts). What she typed is saved first.
+  useExportDoor(id, barTheme === 'machina' && reorgTop && !!realEntry, () => { leaveRef.current(); setExporting(true); });
   // THE REORG - the Parts tab's "Split here" (Fable, Nov 19 9:20 pm; INK's splitPart): her words are saved first, then the Part is cut at her
   // caret (the editor's own plain offsets, the coordinates its text is stored in). The tail is a new Part directly below; this page keeps the head,
   // which the editor adopts through #76's own path (nothing unsaved here, so the stored head is shown). No caret in the page: nothing is cut.
@@ -1753,7 +1755,7 @@ function PageEditorView({ id }: { id: string }) {
 
         {publishDialog}
         {/* a portal to the body: it stands over everything and takes no room here */}
-        {exporting && <ExportWindow entryId={entry.id} onClose={() => setExporting(false)} />}
+        {exporting && <ExportWindowDoor entryId={entry.id} onClose={() => setExporting(false)} />}
         {headingPopEl}
         {structureConfirmDialog}
         {pageFaceSheets}
@@ -1833,7 +1835,7 @@ function PageEditorView({ id }: { id: string }) {
       {chooser}
       {publishDialog}
         {/* a portal to the body: it stands over everything and takes no room here */}
-        {exporting && <ExportWindow entryId={entry.id} onClose={() => setExporting(false)} />}
+        {exporting && <ExportWindowDoor entryId={entry.id} onClose={() => setExporting(false)} />}
       {headingPopEl}
     </div>
   );

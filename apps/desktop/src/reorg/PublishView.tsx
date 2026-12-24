@@ -4,6 +4,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
 import { readPublication, downloadPublication, downloadWord, downloadProsePdf, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
+import { DownIcon } from './exportArt';
 import { attachedNow, closePick, includePlanNow, openPick, setPickOff, togglePick, usePickOff } from './publishPick';
 import type { PubFormat } from './publishingText';
 
@@ -103,7 +104,7 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
         <button type="button" className="reorg-pub-btn" data-pub-copy="text" disabled={none} onClick={() => { void copy('text'); }}>{t('reorgPubCopyText')}</button>
         <button type="button" className="reorg-pub-btn" data-pub-copy="formatted" disabled={none} onClick={() => { void copy('formatted'); }}>{t('reorgPubCopyFormatted')}</button>
         {/* MACHINA HAS THE WINDOW (Fable, Dec 23): one Export here, not two beside each other; the other themes keep the row until the window is drawn for them */}
-        {onExport ? <button type="button" className="reorg-pub-btn" data-pub-window onClick={onExport}>{t('exportTitle')}</button> : (<>
+        {onExport ? <button type="button" className="reorg-pub-btn" data-pub-window title={t('exportOpenTip')} onClick={onExport}><DownIcon />{t('exportTitle')}</button> : (<>
           <span className="reorg-pub-exportlabel" data-pub-exportlabel>{t('reorgPubExport')} <span aria-hidden="true">{'▸'}</span></span>
           <button type="button" className="reorg-pub-btn" data-pub-export="docx" disabled={none} onClick={word}>{t('reorgPubWord')}</button>
           <button type="button" className="reorg-pub-btn" data-pub-export="pdf" disabled={none} onClick={() => { void pdf(); }}>{t('reorgPubPdf')}</button>

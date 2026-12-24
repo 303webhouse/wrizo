@@ -1,0 +1,46 @@
+// THE WAYS INTO THE EXPORT WINDOW (Nick, Dec 21, his default 3): Publish's Export button (reorg/PublishView.tsx), Export on This Page in the Pages menu
+// (reorg/panels/DocsPanel.tsx), and Ctrl + Shift + E. The window is mounted by the Page's own editor (pages/PageEditor.tsx), which saves what she typed first.
+// Nothing here runs on her typing: the listener reads a chord and stops at once on any other key.
+import { createElement, useEffect, useRef, useState, type ComponentType } from 'react';
+
+export const EXPORT_OPEN = 'wz-export-open';
+
+/** Ask for the Export window of this Page: the editor that holds it answers. */
+export const openExportWindow = (entryId: string): void => { window.dispatchEvent(new CustomEvent(EXPORT_OPEN, { detail: { entryId } })); };
+
+/** Ctrl + Shift + E (Cmd on a Mac). A layout whose E key types another alphabet still counts its E key; a Latin layout counts only the letter it types. */
+export const isExportChord = (e: KeyboardEvent): boolean => {
+  if (!(e.ctrlKey || e.metaKey) || !e.shiftKey || e.altKey || e.repeat) return false;
+  const k = (e.key || '').toLowerCase();
+  return k === 'e' || (e.code === 'KeyE' && !/^[a-z]$/.test(k));
+};
+
+/** The Page's editor answers both ways in while `on` (a prose Page, a theme that has the window). Over an open window neither does anything. */
+export function useExportDoor(entryId: string, on: boolean, open: () => void): void {
+  const run = useRef(open);
+  run.current = open;
+  useEffect(() => {
+    if (!on) return undefined;
+    const go = () => { if (!document.querySelector('[data-export-window]')) run.current(); };
+    const asked = (e: Event) => { if ((e as CustomEvent<{ entryId?: string }>).detail?.entryId === entryId) go(); };
+    const chord = (e: KeyboardEvent) => { if (!isExportChord(e)) return; e.preventDefault(); e.stopPropagation(); go(); };
+    window.addEventListener(EXPORT_OPEN, asked);
+    window.addEventListener('keydown', chord, true);
+    return () => { window.removeEventListener(EXPORT_OPEN, asked); window.removeEventListener('keydown', chord, true); };
+  }, [entryId, on]);
+}
+
+type WindowProps = { entryId: string; onClose: () => void };
+
+/** The window itself, fetched only when she opens it: nothing of it loads before. A fetch that fails closes it again, so the page under it stands. */
+export function ExportWindowDoor(props: WindowProps) {
+  const [Win, setWin] = useState<ComponentType<WindowProps> | null>(null);
+  const close = useRef(props.onClose);
+  close.current = props.onClose;
+  useEffect(() => {
+    let live = true;
+    void import('./ExportWindow').then((m) => { if (live) setWin(() => m.ExportWindow); }).catch(() => { if (live) close.current(); });
+    return () => { live = false; };
+  }, []);
+  return Win ? createElement(Win, props) : null;
+}

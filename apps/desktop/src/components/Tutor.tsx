@@ -234,6 +234,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const setRightTab = (v: RightTab | 'plan' | 'export'): void => { if (promptsOnly) return; if (v === 'export') { setExportOn(true); return; } setExportOn(false); if (v === 'plan') setPlanOn(true); else { setPlanOn(false); setTabState(v); } };
   // Before You Export's "Sources Going Out" (SCRIPT, Dec 22) is a press: it asks for the Sources tab
   useEffect(() => { const show = () => setRightTab('links'); window.addEventListener('wz-show-sources', show); return () => window.removeEventListener('wz-show-sources', show); });
+  // the Export window's "Plan Rows With No Section" (EXPORT, Dec 23) is a press too: it asks for The Plan, with the drawer open
+  useEffect(() => { const show = () => { setRightTab('plan'); setOpen(true); }; window.addEventListener('wz-show-plan', show); return () => window.removeEventListener('wz-show-plan', show); });
   // the Back menu opens on ASSETS (the drawer is closed at mount, so nothing shows of the first render)
   useEffect(() => { if (back) setTabState('links'); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // THE REORG'S SEARCH (reorg/search/, POLISH): while it is open it takes this menu's place (the tab row and every tab's body give way to the
