@@ -10,6 +10,8 @@
 //   WP9  the Folder of Notes: a folder to each Board, a note to each Card with her lines as front matter and joins as [[links]], her pictures beside them, _wrizo.json; nothing of the Tutor's, the Plan or her #tags
 //   WP10 brought back through Import a Folder of Notes, it is the same world: a new Project of the same Boards, Cards, places, kinds, lines, joins across Boards, land, drawing and pictures
 //   WP11 a note she changed outside brings its words, and its marks stay on the words that are left
+//   WP12 a person she kept from Silhouettes goes out in their note's properties, with their picture beside hers; _wrizo.json holds nothing of it
+//   WP13 brought back, the Portrait keeps the same Silhouette, and the count of pictures is hers alone
 //   WP0  every page and control was reached
 // Run: node scripts/harness/world-pack-live-dec24.mjs (from apps/desktop, after pnpm build:web; or Actions)
 import fs from 'node:fs';
@@ -28,7 +30,7 @@ const land = await import('data:text/javascript;base64,' + Buffer.from(res.outpu
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['WP1', 'WP2', 'WP3', 'WP4', 'WP5', 'WP6', 'WP7', 'WP8', 'WP9', 'WP10', 'WP11', 'WP0'];
+const NAMES = ['WP1', 'WP2', 'WP3', 'WP4', 'WP5', 'WP6', 'WP7', 'WP8', 'WP9', 'WP10', 'WP11', 'WP12', 'WP13', 'WP0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  ${J(detail).slice(0, 900)}`}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -284,6 +286,41 @@ await withHarness(async (app) => {
   const c = third ? await worldAs(then, third.id) : null;
   const tithe = c?.boards.Rules?.boxes.find((x) => x.id === 'tithe');
   ok('WP11 a note she changed outside brings its words, and its marks stay on their words', !!tithe && /at midwinter and at midsummer\.$/.test(tithe.text) && (tithe.textMarks ?? []).some((m) => m.b && tithe.text.slice(m.start, m.end) === 'owed'), { tithe });
+  // a person she kept from the Silhouettes tray, in their Portrait
+  const SIL = { e: '', sil: { v: 1, face: 'plain', hair: 'locs', beard: 'none', hat: 'none', build: 'tall', clothes: 'cloak', item: 'none', colours: { set: 'Harbor Fog', skin: '#BB895D', hair: '#211C1A' } } };
+  await ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'ppl'); window.wrizoPatchEntry('ppl', { boxes: e.boxes.map((b) => (b.id === 'jory' ? { ...b, fields: { ...b.fields, portrait: ${J(SIL)} } } : b)) }); return true; })()`);
+  await app.emulateDpr(1, 2560, 1250);
+  await ev("location.hash = '#/page/ch-1'; null");
+  if (!(await until("!!document.querySelector('[contenteditable=\"true\"]') && !document.querySelector('.wz-splash')", 'the chapter again', 60000))) unreached.push('chapter again');
+  await sleep(900); await toWorld(); await sleep(600);
+  await press('[data-export-way="md"] .wz-export-pick', 900);
+  await until("!!document.querySelector('[data-export-sheet=\"md\"] [data-export-folder]')", 'the folder sheet again', 15000);
+  await ev('window.__blobs = []; null');
+  await press('[data-export-window] [data-export-go]', 400);
+  const zip2 = await written('application/zip', 'the folder with the kept person');
+  const files2 = zip2 ? unzip(zip2) : {};
+  const jory = files2['People and Houses/Jory Vell.md']?.toString('utf8') ?? '';
+  const png = files2['Pictures/Jory Vell (Silhouette).png'];
+  const side2 = files2['_wrizo.json']?.toString('utf8') ?? '';
+  // the picture itself: a PNG with ink on white
+  const drawnPng = png ? await ev(`(async () => { const i = await createImageBitmap(await (await fetch('data:image/png;base64,${png.toString('base64')}')).blob()); const k = document.createElement('canvas'); k.width = i.width; k.height = i.height; const g = k.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, k.width, k.height).data; let ink = 0, white = 0; for (let a = 0; a < d.length; a += 4) { if (d[a] > 250 && d[a + 1] > 250 && d[a + 2] > 250) white++; else if (d[a + 3] > 200) ink++; } return { w: i.width, h: i.height, ink: ink / (k.width * k.height), white: white / (k.width * k.height) }; })()`) : null;
+  ok('WP12 a kept Silhouette goes out in the person\'s note, with its picture beside hers; _wrizo.json holds nothing of it',
+    /\nSilhouette:\n  - "face: plain"\n  - "hair: locs"\n/.test(jory) && jory.includes('"colors: Harbor Fog"') && jory.includes('![[Pictures/Jory Vell (Silhouette).png]]')
+    && !!png && png.slice(0, 4).toString('hex') === '89504e47' && !!drawnPng && drawnPng.h >= 1000 && drawnPng.ink > 0.05 && drawnPng.white > 0.3
+    && !!side2 && !/"sil"|Harbor Fog|BB895D|locs/.test(side2) && Object.keys(files2).filter((n) => n.startsWith('Pictures/')).length === 4,
+    { jory, names: Object.keys(files2), drawnPng });
+  if (png && FRAMES) { fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, 'world-silhouette.png'), png); }
+
+  const three = fs.mkdtempSync(path.join(os.tmpdir(), 'wz-world-'));
+  put(path.join(three, 'Salt Road World'), files2);
+  const came2 = await bringBack(path.join(three, 'Salt Road World'));
+  const after2 = await store();
+  const fourth = after2.drawers.find((d) => d.name === 'Salt Road 4' && !d.deletedAt);
+  const k = fourth ? await worldAs(after2, fourth.id) : null;
+  const joryBack = k?.boards['People and Houses']?.boxes.find((x) => x.id === 'jory');
+  ok('WP13 brought back, the Portrait keeps the same Silhouette, and the pictures counted are hers alone',
+    !!joryBack && J(canon(joryBack.fields?.portrait)) === J(canon(SIL)) && !!came2 && came2.rows.some((r) => r[0] === 'pictures' && r[1] === '3'),
+    { portrait: joryBack?.fields?.portrait, rows: came2?.rows });
   ok('WP0 every page and control was reached', unreached.length === 0, unreached);
 });
 

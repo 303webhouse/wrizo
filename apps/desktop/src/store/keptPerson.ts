@@ -2,7 +2,8 @@
 // Silhouettes tray. A kept person is saved in the Portrait's own slot (`card.fields[portrait]`), as { e: '', sil: { v: 1, face, hair, beard, hat, build, clothes, item, flip?, colours?: { set, skin, hair } } }: the seven names, the THREE
 // colours she had (Fable, 1:16 am: the set, which is one of the 36 sets' own names; the skin; the hair; none at all in black), which way she faces, and NOTHING else (no picture, no seed, no line of twelve, no count, no list of whom she looked at). Two devices join it as they join any value of a Card: the whole value, the newer press winning.
 // The sets' table (studio/people/palettes.json) is frozen from Dec 24 as the parts' is: a set that changes gets a new name (silhouettes-dec23 F3). `e` is an empty string so that every older copy, which looks for a link (`v.e === boardId`), finds a link to nowhere: it shows the initial and keeps the value whole. A part's name never means another shape (the frozen table).
-// EVERY reader of a Card's values asks `isKept` and passes it by: a kept person is not words, not a link, not a count, and is in no file.
+// EVERY reader of a Card's values asks `isKept` and passes it by: a kept person is not words, not a link, not a count, and is in no file but one: her Folder of Notes carries it in that person's note,
+// and the import reads it back from there (Nick, Dec 24, 1:54 pm; store/worldFolder.ts).
 import type { CardValue } from '../types';
 import type { Person } from '../studio/people/types';
 

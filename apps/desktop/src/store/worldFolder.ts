@@ -1,14 +1,15 @@
 // HER WORLD AS A FOLDER OF NOTES (EXPORT; Fable's next-wave-brief-dec24.md, section 4: "a .zip of Markdown, one note to a Card, her lines as its front matter, connections as [[links]]: what your import
 // reads, given back. A world that goes out and comes in again must be the same world"). A folder for each Board, a note for each Card, her pictures beside them; and one file, _wrizo.json, with what
 // Markdown cannot carry (each Card's place and kind, the Map's land and drawing, the order), so that the import makes the same world again. Where she changed a note outside, the note's words win.
+// A Silhouette she kept goes out in that person's note, among its properties, and comes back from there (Nick, Dec 24, 1:54 pm); _wrizo.json holds nothing of it.
 // Pure: no store, no page. What may not go out (the Plan, the Tutor's words, her #tags, the Trash) is store/worldPack.ts's to say.
 
-import type { Box, Stroke, TextMark } from '../types';
+import type { Box, CardValue, Stroke, TextMark } from '../types';
 import { liveBoxes } from './boxTombstones';
 import { rowsOfCard } from './cardKinds';
 import { tagsIn } from './cardTags';
 import { closeMark, readEscapes, readMarks } from './markRuns';
-import { isKept } from './keptPerson';
+import { isKept, keptOf, keptValue } from './keptPerson';
 import { isPictureField } from './peoplePickers';
 import { placeSign } from './placeSigns';
 import { walkOrder } from './walk';
@@ -102,7 +103,7 @@ export function keptWorld(input: FolderInput): KeptWorld {
       if (x.kind !== 'text') return x;
       const { textMarks, fields, text, ...rest } = x;
       const said = untag(text ?? '', textMarks, (t) => map && t === 'scale');
-      // a link to a Card that stays behind goes; a link to a Page stays (the Page is not part of her world); a person kept from the Silhouettes tray stays behind too: it is in no file (store/keptPerson.ts)
+      // a link to a Card that stays behind goes; a link to a Page stays (the Page is not part of her world); a person kept from the Silhouettes tray is left out here too: it goes out in her note (below)
       const links = fields && Object.fromEntries(Object.entries(fields).filter(([, v]) => typeof v === 'string' || (!isKept(v) && (!v.b || shown.has(key(v.e, v.b)) || photos.has(key(v.e, v.b))))));
       return { ...rest, ...(text === undefined ? {} : said), ...(links && Object.keys(links).length ? { fields: links } : {}) };
     };
@@ -126,6 +127,50 @@ const stemOf = (name: string): string => safeFileName(name.replace(/[#^[\]]/g, '
 const quoted = (s: string): string => JSON.stringify(s);
 const labelOf = (s: string): string => s.replace(/[:#]/g, ' ').replace(/\s+/g, ' ').trim() || 'Line';
 
+// A KEPT SILHOUETTE IN A NOTE: a list under the property "Silhouette", one line to a part, the colors' names and whether it is mirrored.
+const PARTS = ['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item'] as const;
+
+/** Her kept people among the Cards going out: each Card, its name for a file, and the value its Portrait keeps (one this copy does not know is left alone). */
+export function keptFaces(input: FolderInput, world: KeptWorld): { card: string; name: string; value: CardValue }[] {
+  const boxesOf = new Map(input.boards.map((b) => [b.id, liveBoxes(b.boxes)]));
+  return world.noted.flatMap((c) => {
+    const boxes = boxesOf.get(c.board)!, box = boxes.find((x) => x.id === c.id);
+    const value = box && rowsOfCard(boxes, box).find((r) => r.id === 'portrait')?.value;
+    return value && keptOf(value) ? [{ card: key(c.board, c.id), name: stemOf(c.name), value }] : [];
+  });
+}
+
+/** The property's lines. Her own line named Silhouette keeps the name, and this one says it was kept. */
+function silhouetteLines(value: CardValue, front: readonly string[]): string[] {
+  const k = keptOf(value)!, { colours } = k;
+  const said = [...PARTS.map((p) => `${p}: ${k[p]}`), ...(colours ? [`colors: ${colours.set}`, `skin: ${colours.skin}`, `hair color: ${colours.hair}`] : []), `mirrored: ${k.flip ? 'yes' : 'no'}`];
+  const name = front.some((l) => l.toLowerCase().startsWith('silhouette:')) ? 'Silhouette (kept)' : 'Silhouette';
+  return [`${name}:`, ...said.map((s) => `  - ${quoted(s)}`)];
+}
+
+/** A list's line as another app may have rewritten it. */
+const unquoted = (s: string): string => {
+  if (s.startsWith('"')) { try { return String(JSON.parse(s)); } catch { return s.slice(1, -1); } }
+  return s.startsWith("'") && s.endsWith("'") ? s.slice(1, -1).replace(/''/g, "'") : s;
+};
+
+/** The Silhouette a note's properties name, as a Card keeps it. Null: the note names none, or not all seven parts. */
+export function silhouetteOf(md: string): CardValue | null {
+  const front = /^---\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/.exec(md.replace(/^﻿/, '').replace(/\r\n?/g, '\n'));
+  const lines = front ? front[1].split('\n') : [];
+  const at = lines.findIndex((l) => /^silhouette(?: \(kept\))?:[ \t]*$/i.test(l));
+  if (at < 0) return null;
+  const said = new Map<string, string>();
+  for (let i = at + 1; i < lines.length && /^[ \t]*-[ \t]/.test(lines[i]); i++) {
+    const item = unquoted(lines[i].replace(/^[ \t]*-[ \t]+/, '').trim()), cut = item.indexOf(':');
+    if (cut > 0) said.set(item.slice(0, cut).trim().toLowerCase(), item.slice(cut + 1).trim());
+  }
+  if (!PARTS.every((p) => said.get(p))) return null;
+  const set = said.get('colors'), skin = said.get('skin'), hair = said.get('hair color');
+  const person = Object.fromEntries(PARTS.map((p) => [p, said.get(p)!])) as Record<(typeof PARTS)[number], string>;
+  return keptValue({ ...person, ...(said.get('mirrored') === 'yes' ? { flip: true } : {}) }, set && skin && hair ? { set, skin, hair } : null);
+}
+
 /** A file's own mark of what it holds, to tell later whether she changed it. */
 export function hashOf(text: string): string {
   let h = 0x811c9dc5;
@@ -134,8 +179,9 @@ export function hashOf(text: string): string {
   return (h >>> 0).toString(16).padStart(8, '0');
 }
 
-/** The notes and the _wrizo.json that go in the folder. `paths`: each picture's file, once its kind is known. */
-export function worldNotes(input: FolderInput, world: KeptWorld, paths: ReadonlyMap<string, string>): { notes: { path: string; text: string }[]; sidecar: Sidecar } {
+/** The notes and the _wrizo.json that go in the folder. `paths`: each picture's file, once its kind is known; `figures`: the picture of each kept Silhouette, by its Card. */
+export function worldNotes(input: FolderInput, world: KeptWorld, paths: ReadonlyMap<string, string>, figures: ReadonlyMap<string, string> = new Map()): { notes: { path: string; text: string }[]; sidecar: Sidecar } {
+  const faces = new Map(keptFaces(input, world).map((f) => [f.card, f.value]));
   const folders = uniqueNames(world.boards.map((b) => stemOf(b.name)));
   const folderOf = new Map(world.boards.map((b, i) => [b.id, folders[i]]));
   const stems = new Map<string, string>();
@@ -165,7 +211,10 @@ export function worldNotes(input: FolderInput, world: KeptWorld, paths: Readonly
       if (label === input.alsoWord) front.push('aliases:', ...value.split(',').map((v) => v.trim()).filter(Boolean).map((v) => `  - ${quoted(v)}`));
       else front.push(`${labelOf(label)}: ${quoted(named.length ? named.join(', ') : value)}`);
     }
-    const pictured = [...(c.portrait ? [c.portrait] : []), ...c.pictures].map((ref) => paths.get(ref)).filter((p): p is string => !!p);
+    const face = faces.get(self);
+    if (face) front.push(...silhouetteLines(face, front));
+    // her Silhouette's picture stands where a portrait would, for an app that draws no list
+    const pictured = [figures.get(self), ...[...(c.portrait ? [c.portrait] : []), ...c.pictures].map((ref) => paths.get(ref))].filter((p): p is string => !!p);
     const body = [...pictured.map((p) => `![[${p}]]`), c.words, ...tail].filter((s) => s.trim()).join('\n\n');
     const text = `${front.length ? `---\n${front.join('\n')}\n---\n\n` : ''}${body}${body ? '\n' : ''}`;
     const path = `${folderOf.get(c.board)}/${stems.get(key(c.board, c.id))}.md`;
