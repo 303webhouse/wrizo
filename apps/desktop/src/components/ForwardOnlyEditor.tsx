@@ -24,9 +24,19 @@ import { escapeTyped } from '../store/hiddenMarks';
 import { copyPayload, pasteEdit, putOnClipboard, readEnvelope, WRIZO_MIME } from '../store/clipboardFormat';
 import { readEscapes } from '../store/markRuns';
 import { attachHiddenMarkEditing } from '../store/hiddenMarksEditing';
-import { detachRows, editorPlainText, mountRows, noteNativeEdit, readNativeEdit, refreshLens, revealRowsAtCaret, rowsFor, setRowPaint, writeRows } from '../store/lineRows';
+import { detachRows, editorPlainText, mountRows, noteNativeEdit, readNativeEdit, refreshLens, revealRowsAtCaret, rowsFor, rowsSelectionEnds, selectFigureOfRow, setRowPaint, snapFigures, writeRows } from '../store/lineRows';
 import { attachMarkControl } from './markControl';
 import { markLoad, markPieces } from '../store/markState';
+import { setFigureFileResolver } from '../store/figureFiles';
+import { figureKeyRemoval } from '../store/figureDraw';
+import { takeFigureDoor } from '../store/figureEdit';
+import { setCell } from '../store/figureCell';
+import { FigureCells } from './FigureCells';
+import { pictureFilesOf } from '../store/figureAdd';
+import { placePictures } from '../store/figurePlace';
+import { fileUrl } from '../store/files';
+
+setFigureFileResolver(fileUrl);   // a picture's row draws from the file store (store/figureFiles.ts)
 
 // CW2 — the reusable forward-only writing surface. Keyboard-only input on the
 // DM1 Run model: typing appends, backspace walks a short runway and then locks;
@@ -601,14 +611,76 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       // the same two conditions onInput checks before it trusts the DOM.
       // ITEM 211 rule 1 — the same signal snaps a collapsed caret off the hidden marks (and a click keeps the side of a run's closing
       // marks it landed on): the controller owns it, and its own pointer listeners.
+      let lastCaret: number | null = null;   // where her caret last stood on the page (the Figures tab's acts are made there)
       const onSelectionReveal = () => {
         if (composingDraft || applyingEmDash) return;
         marks.selectionChange();
+        if (rowsFor(el)) { snapFigures(el); const e = rowsSelectionEnds(el); if (e) lastCaret = e.focus; }   // a figure is one closed block: the caret and the ends of a selection stay off its lines (store/figureDraw.ts)
         // the rows re-decorate only the row the caret left and the row it entered; today's whole-page reveal never runs over rows
         if (rowsFor(el)) revealRowsAtCaret(el);
         else revealAtCaret(el, getPlainOffset, setPlainOffset);
       };
+      // A FIGURE LEAVES AS ONE (Fable's brief, tip 1): Backspace right below it, Delete right above it, or either with it selected takes all its lines and one line break, as one step of Undo. A press on it takes it whole.
+      const onFigureKeyDraft = (e: KeyboardEvent) => {
+        if ((e.key !== 'Backspace' && e.key !== 'Delete') || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || composingDraft || applyingEmDash) return;
+        const ends = rowsSelectionEnds(el);
+        if (!ends) return;
+        const r = figureKeyRemoval(plainNow(), ends.anchor, ends.focus, e.key);
+        if (!r) return;
+        e.preventDefault(); e.stopImmediatePropagation();   // the hidden marks' own Backspace (marks.markKey) would take one more character from the words as they now stand
+        undoStack.record({ text: r.text, caret: r.caret }, 'atomic');
+        onChangeRef.current(r.text);
+        mk?.afterInput();
+        onForwardRef.current?.();
+        redecorate(r.text, r.caret);
+      };
+      // The Figures tab's door (store/figureEdit.ts): its acts change the words as one step, wherever her caret was last (the tab's own fields hold the focus while she types in them)
+      const giveBackDoor = takeFigureDoor((make, kind) => {
+        if (composingDraft || applyingEmDash) return false;
+        const ends = rowsSelectionEnds(el);
+        if (ends) lastCaret = ends.focus;
+        const now = plainNow();
+        const r = make(now, Math.min(lastCaret ?? now.length, now.length));
+        if (!r || r.text === now) return false;
+        undoStack.record({ text: r.text, caret: r.caret }, kind);
+        onChangeRef.current(r.text);
+        mk?.afterInput();
+        // no `onForward`: that is a key of hers (it sets the page to writing, and the menu dissolves with it); a tool's act is not
+        redecorate(r.text, document.activeElement === el ? r.caret : null);
+        lastCaret = r.caret;
+        return true;
+      });
+      // A PICTURE FILE dropped or pasted on the page is a figure (tip 2): her own act, and it takes the Photo Card's path and limits (store/figureAdd.ts). Words on the clipboard come first; anything but a picture file is the wall's, as before.
+      const onPictureFile = (e: Event) => {
+        const data = e.type === 'paste' ? (e as ClipboardEvent).clipboardData : (e as DragEvent).dataTransfer;
+        if (e.defaultPrevented || !data || data.types.includes('text/plain') || (e.type === 'drop' && !data.types.includes('Files'))) return;
+        const files = pictureFilesOf(data);
+        if (files.length === 0) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        if (e.type === 'drop') {   // the picture goes where it was dropped
+          const d = e as DragEvent, at = (document as unknown as { caretRangeFromPoint?: (x: number, y: number) => Range | null }).caretRangeFromPoint?.(d.clientX, d.clientY);
+          if (at && el.contains(at.startContainer)) { getSelection()?.setBaseAndExtent(at.startContainer, at.startOffset, at.startContainer, at.startOffset); const ends = rowsSelectionEnds(el); if (ends) lastCaret = ends.focus; }
+        }
+        void placePictures(files);
+      };
+      const onFigurePress = (e: MouseEvent) => {
+        const row = e.target instanceof Element ? e.target.closest<HTMLElement>('.wz-row') : null;   // a figure's row, whichever of its parts took the press
+        if (row && !row.querySelector('.md-fig')) return;
+        if (row && selectFigureOfRow(el, row)) {
+          e.preventDefault(); el.focus({ preventScroll: true });
+          const td = e.target instanceof Element ? e.target.closest<HTMLElement>('.md-fig-td') : null;   // a press on a cell of a table: that cell is typed in where it stands (components/FigureCells.tsx)
+          const head = td?.closest<HTMLElement>('.md-fig-head.md-fig-table'), tr = td?.closest<HTMLElement>('.md-fig-tr');
+          if (td && head && tr) {
+            const r = [...head.querySelectorAll('.md-fig-tr')].indexOf(tr) - 1, c = [...tr.querySelectorAll(':scope > .md-fig-td')].indexOf(td);
+            if (r >= -1 && c >= 0) setCell({ nth: [...el.querySelectorAll('.md-fig-head.md-fig-table')].indexOf(head), r, c, editing: true });
+          } else setCell(null);
+          const pic = row.querySelector<HTMLElement>('.md-fig-picture[data-file]');   // a press on a picture opens its tools in the Figures tab, when it is on the screen
+          if (pic) { const id = pic.dataset.file as string, same = [...el.querySelectorAll<HTMLElement>('.md-fig-picture[data-file]')].filter((x) => x.dataset.file === id); window.dispatchEvent(new CustomEvent('wz-figure-pressed', { detail: { id, nth: same.indexOf(pic) } })); }
+        }
+      };
       document.addEventListener('selectionchange', onSelectionReveal);
+      el.addEventListener('keydown', onFigureKeyDraft);
+      el.addEventListener('mousedown', onFigurePress);
       el.addEventListener('input', onInput);
       el.addEventListener('beforeinput', onBeforeInputDraft as EventListener);
       el.addEventListener('keydown', onKeyDownDraft);
@@ -620,10 +692,16 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
       el.addEventListener('blur', onVerticalRunEnd);
       el.addEventListener('compositionstart', onCompStartDraft);
       el.addEventListener('compositionend', onCompEndDraft);
+      el.addEventListener('paste', onPictureFile);
+      el.addEventListener('drop', onPictureFile);
       el.addEventListener('paste', blockPaste);
       el.addEventListener('drop', blockPaste);
       return () => {
+        el.removeEventListener('paste', onPictureFile);
+        el.removeEventListener('drop', onPictureFile);
         document.removeEventListener('selectionchange', onSelectionReveal);
+        el.removeEventListener('keydown', onFigureKeyDraft);
+        el.removeEventListener('mousedown', onFigurePress);
         marks.detach();
         el.removeEventListener('input', onInput);
         el.removeEventListener('beforeinput', onBeforeInputDraft as EventListener);
@@ -638,6 +716,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         el.removeEventListener('compositionend', onCompEndDraft);
         el.removeEventListener('paste', blockPaste);
         el.removeEventListener('drop', blockPaste);
+        giveBackDoor();
         mk?.detach();
         unregisterUndoStack(el);
       };
@@ -1035,6 +1114,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         style={{ flex: 1, minHeight: 0, outline: 'none', whiteSpace: 'pre-wrap', cursor: 'text', ...(penColor ? { color: penColor, caretColor: penColor } : null) }}
         dangerouslySetInnerHTML={{ __html: freeEdit ? html : (firstHtml.current ?? '') }}
       />
+      <FigureCells editorRef={hostRef} />
       {isEmpty && placeholder && (
         <div className="fo-placeholder" aria-hidden="true">{placeholder}</div>
       )}

@@ -5,6 +5,8 @@ import { listNumbers, readLead } from './markRuns';
 import { outlineNumbers, outlineRows } from './outlineText';
 import { joinCuts, moveSeams, placeSeams, SEAM } from './seams';
 import { paintRow, type Piece } from './markDraw';
+import { figureBoundsAt, figureLineAt, figureRowHtml, figureSnap } from './figureDraw';
+import { applyFigureFiles } from './figureFiles';
 
 export interface Rows {
   el: HTMLElement;
@@ -212,6 +214,9 @@ const PAINT = new WeakMap<HTMLElement, RowPaint>();
 /** The marks painter of an editor (null: none). Set BEFORE mountRows, which draws the first rows with it. */
 export function setRowPaint(el: HTMLElement, fn: RowPaint | null): void { if (fn) PAINT.set(el, fn); else PAINT.delete(el); }
 const lineHtml = (lines: string[], i: number, local: number | null, R?: Rows) => {
+  // A FIGURE'S LINE is drawn where it stands (store/figureDraw.ts): no caret reveal, no marks, no guard; its own line is in the row, out of sight, so the words are as they were
+  const fl = lines[i] ? figureLineAt(lines, i) : null;
+  if (fl) return figureRowHtml(fl, lines[i]);
   let body = rowHtml(lines, i, local);
   const paint = R ? PAINT.get(R.el) : undefined;
   if (paint) { const pcs = paint(R!.starts[i], (lines[i] ?? '').length); if (pcs.length) body = paintRow(body, pcs); }
@@ -265,6 +270,7 @@ export function mountRows(el: HTMLElement, text: string, caret: number | null): 
   applyListNumbers(R);
   placeSeams(el, R.rows, R.starts);
   verifyRows(R);
+  applyFigureFiles(R.el, R.text);   // the pictures the page names (store/figureFiles.ts)
   return R;
 }
 
@@ -372,6 +378,18 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
     b--;
   }
   const unchanged = text === old;
+  let touched = '';   // the words written this time, for the pictures they name (store/figureFiles.ts)
+  // A FIGURE'S ROWS ARE REDRAWN AS ONE (store/figureDraw.ts): the first row of a block draws all of it, so a change to any of its lines takes the whole block, in the old lines and in the new
+  if (!unchanged && (old.includes('```figure:') || text.includes('```figure:'))) {
+    const fresh = text.split('\n');
+    const dL = fresh.length - oldL;
+    const bNew = Math.min(fresh.length - 1, Math.max(a, b + dL));
+    const lo = Math.min(figureBoundsAt(R.lines, a)?.[0] ?? a, figureBoundsAt(fresh, a)?.[0] ?? a);
+    const hiOld = Math.max(figureBoundsAt(R.lines, b)?.[1] ?? b, (figureBoundsAt(fresh, bNew)?.[1] ?? bNew) - dL);
+    if (lo < a || hiOld > b) {
+      a = lo; b = Math.min(oldL - 1, hiOld);
+    }
+  }
   // A KEPT row (a native edit inside one row, its structure intact - lineRows.readNativeEdit): compare its live markup with what it
   // should be, and rewrite it only if they differ. A typed letter in a plain stretch is already exactly right in the DOM, so the page is
   // neither parsed nor re-laid out by us, and the caret the browser placed is left where it is - no caret write, so no forced layout
@@ -393,7 +411,8 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
     const midStart = R.starts[a];
     const midEnd = b + 1 < oldL ? R.starts[b + 1] + delta - 1 : text.length;
     R.text = text;
-    const mid = text.slice(midStart, midEnd).split('\n');
+    touched = text.slice(midStart, midEnd);
+    const mid = touched.split('\n');
     if (R.revealLine > b) R.revealLine += mid.length - (b - a + 1);
     else if (R.revealLine >= a) R.revealLine = -1;
     moveSeams(el, midStart, old.slice(midStart, b + 1 < oldL ? midEnd - delta : old.length), text.slice(midStart, midEnd));
@@ -409,6 +428,7 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
     const row = R.rows[i];
     if (row) writeRow(row, lineHtml(R.lines, i, i === at ? localCaret(R, i, revealAt) : null, R));
   }
+  applyFigureFiles(el, touched);   // the pictures the words just written name (store/figureFiles.ts)
   R.revealLine = at;
   applyOutlineLens(R);
   applyListNumbers(R);
@@ -567,6 +587,59 @@ export function rowsPointFor(R: Rows, target: number): { node: Node; offset: num
   if (cands.length) return cands[0];
   const host = row.parentNode ?? el;
   return { node: host, offset: Array.prototype.indexOf.call(host.childNodes, row) };   // the empty page: before its one empty row
+}
+
+// THE CLOSED BLOCK (store/figureDraw.ts figureSnap): a figure's lines are never a place to type. On every move of the selection a caret on them goes off them, and the ends of a selection go out to the figure's edge, so a selection takes a figure whole or not at all.
+// `lastFocus` is where the caret was last, which decides the side a caret leaves by. The figure a selection takes whole wears an attribute on its first row (never in its markup, which the rows compare), for the box drawn round it.
+const lastFocus = new WeakMap<HTMLElement, number>();
+const lit = new WeakMap<HTMLElement, HTMLElement[]>();
+function paintFigureSelection(R: Rows, anchor: number, focus: number): void {
+  const was = lit.get(R.el) ?? [];
+  const now: HTMLElement[] = [];
+  if (anchor !== focus && (R.text.includes('```figure:') || R.text.includes('!['))) {
+    const lo = Math.min(anchor, focus), hi = Math.max(anchor, focus);
+    for (let i = lineOf(R, lo); i < R.lines.length && R.starts[i] <= hi; i += 1) {
+      const b = figureBoundsAt(R.lines, i);
+      if (!b) continue;
+      if (lo <= R.starts[b[0]] && hi >= R.starts[b[1]] + R.lines[b[1]].length) { const row = R.rows[b[0]]; if (row) now.push(row); }
+      i = b[1];
+    }
+  }
+  for (const r of was) if (!now.includes(r)) r.removeAttribute('data-fig-on');
+  for (const r of now) if (!r.hasAttribute('data-fig-on')) r.setAttribute('data-fig-on', '');
+  if (was.length || now.length) lit.set(R.el, now);
+}
+/** The selection moved: keep it off a figure's lines. Returns whether it was moved. */
+export function snapFigures(el: HTMLElement): boolean {
+  const R = liveRows(el);
+  if (!R) return false;
+  const ends = rowsSelectionEnds(el);
+  if (!ends) return false;
+  const from = lastFocus.get(el) ?? null;
+  lastFocus.set(el, ends.focus);
+  const snap = figureSnap(R.text, ends.anchor, ends.focus, from);
+  if (!snap) { paintFigureSelection(R, ends.anchor, ends.focus); return false; }
+  const a = rowsPointFor(R, snap.anchor), f = rowsPointFor(R, snap.focus), sel = window.getSelection();
+  if (!a || !f || !sel) return false;
+  lastFocus.set(el, snap.focus);
+  sel.setBaseAndExtent(a.node, a.offset, f.node, f.offset);
+  paintFigureSelection(R, snap.anchor, snap.focus);
+  return true;
+}
+/** A press on a figure takes it, whole, as a selection. Returns whether the row held one. */
+export function selectFigureOfRow(el: HTMLElement, row: HTMLElement): boolean {
+  const R = liveRows(el);
+  if (!R) return false;
+  const i = R.rows.indexOf(row);
+  const b = i < 0 ? null : figureBoundsAt(R.lines, i);
+  if (!b) return false;
+  const s = R.starts[b[0]], e = R.starts[b[1]] + R.lines[b[1]].length;
+  const a = rowsPointFor(R, s), f = rowsPointFor(R, e), sel = window.getSelection();
+  if (!a || !f || !sel) return false;
+  sel.setBaseAndExtent(a.node, a.offset, f.node, f.offset);
+  lastFocus.set(el, e);
+  paintFigureSelection(R, s, e);
+  return true;
 }
 
 /** After the seams are redrawn: a caret standing where one now is goes to the line after it. */

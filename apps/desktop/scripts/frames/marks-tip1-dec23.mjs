@@ -54,7 +54,23 @@ async function open(app, ctx, theme) {
   await app.evalJs("(() => { const el = document.querySelector('.wz-marks'); if (el) el.scrollIntoView({ block: 'start' }); return null; })()");
   await sleep(300);
 }
+// TIP 2 (Comments): the same page, four of the marks carrying her words (so they have numbers in the list and in the margin), and the box of the second open under its words
+const SAID = { f1: 'Keep. Do not explain it later.', f2: 'We know he\u2019s read it. Cut?', f4: 'Pays off in chapter nine.', f6: 'Whole, wide. Pick one.' };
+async function seedComments(app) {
+  const marks = MARKS.map((m) => (SAID[m.id] ? { ...m, note: SAID[m.id] } : m));
+  await app.evalJs(`(() => { const W = window; W.wrizoCreateJournalPage(${JSON.stringify({ id: ID, text: TEXT, createdAt: '2026-12-01T00:00:00.000Z', origin: 'loose', source: 'page' })}); W.wrizoPatchEntry(${JSON.stringify(ID)}, { pageSettings: { marks: ${JSON.stringify(marks)} } }); W.wrizoFlushNow(); localStorage.setItem('wrizo-mode-page-${ID}', 'drafting'); return null; })()`);
+  await sleep(500);
+}
+const openBox = async (app, which) => {
+  await sleep(600);
+  await app.evalJs(`(() => { const b = document.querySelectorAll('[data-mark-number]')[${which}]; if (b) b.click(); return null; })()`);
+  await sleep(700);
+};
 export default {
+  'marks-comments-nomad': async (app, ctx) => { await seedComments(app); await open(app, ctx, 'nomad'); },
+  'marks-comments-nomad-box': async (app, ctx) => { await seedComments(app); await open(app, ctx, 'nomad'); await openBox(app, 1); },
+  'marks-comments': async (app, ctx) => { await seedComments(app); await open(app, ctx, ctx.theme); },
+  'marks-comments-box': async (app, ctx) => { await seedComments(app); await open(app, ctx, ctx.theme); await openBox(app, 1); },
   'marks-page': async (app, ctx) => { await seed(app); await open(app, ctx, ctx.theme); },
   'marks-nomad': async (app, ctx) => { await seed(app); await open(app, ctx, 'nomad'); },
 };

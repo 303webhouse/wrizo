@@ -17,7 +17,7 @@ const CHOSEN: readonly PageType[] = ['blank', 'story', 'poem', 'paper', 'work', 
 export type MiddleTab = 'ink' | 'names' | 'figures' | 'none';
 /** A tab that may be BUILT: Names is two jobs (a script's lists need nothing new; a story's need the People and Places Cards), so each is its own key. */
 export type TabKey = 'ink' | 'names-script' | 'names-story' | 'figures';
-export const BUILT_TODAY: ReadonlySet<TabKey> = new Set<TabKey>(['ink', 'names-script', 'names-story']);
+export const BUILT_TODAY: ReadonlySet<TabKey> = new Set<TabKey>(['ink', 'names-script', 'names-story', 'figures']);   // FIGURES is built (INK, Dec 23, tip 1b: reorg/FiguresTab.tsx)
 
 /** THE SWAPPED MIDDLE TAB (S1: Nick said yes, Dec 22, 3:53 pm; Fable's 3:56 pm). On an ordinary Page she may pick any built tab at the head of Sections; the Page remembers it, kept beside the type (`docSettings.menuType`; a Page with no Doc record keeps it in its `pageSettings`) and ABSENT when it is the type's own. This file reads and writes nothing: the facts say what she picked, and `middleTabToKeep` says what to store. A script has no tab to swap; a Board and an untyped Page keep today's. */
 export type MiddleChoice = 'ink' | 'names' | 'figures';
@@ -59,7 +59,7 @@ export const TAB_WORDS_RULED = true;   // Nick, Dec 22, 8:25 pm: "T2-T6: Default
 // STYLE IS ON (Fable, Dec 22, 11:02 pm: the typed tab is built, so a Paper's and an Article's first tab says it)
 // STORY BIBLE IS BUILT (reorg/StoryBible.tsx; PRESETS-B, Dec 23): a script's second Back tab says it
 // NAMES IS BUILT for both (reorg/ScriptNamesTab.tsx, reorg/StoryNamesTab.tsx; PRESETS-B, Dec 23)
-export const WORDS_BUILT: ReadonlySet<string> = new Set(['Elements', 'Names', 'Scenes', 'Structure', 'Style', 'Story Bible']);
+export const WORDS_BUILT: ReadonlySet<string> = new Set(['Elements', 'Names', 'Scenes', 'Structure', 'Style', 'Story Bible', 'Figures']);
 const STD_WORDS: TabWords = { text: 'Text', middle: 'Ink', parts: 'Sections', plan: 'Plan', gathered: 'Notes', feedback: 'Feedback' };
 export const TAB_WORDS: Readonly<Record<PageType, TabWords>> = {
   blank: STD_WORDS,
