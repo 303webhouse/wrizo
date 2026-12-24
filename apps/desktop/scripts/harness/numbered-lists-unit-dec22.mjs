@@ -70,6 +70,8 @@ const ROADS = {
   'store/commentAnchors.ts': 'not a marker road: it reads a line\'s lead only so that a Comment\'s two ends stay off it; it writes no number and draws no marker',
   // (the L114 join, Fable, Dec 24: her Timeline on her Page, and the phone's Page.)
   'store/worldTimeline.ts': 'not a marker road: an event stands on her Page by its Card\'s first line as it shows, and a marker is not words; it writes no number',
+  // (EXPORT, Dec 24: her Index goes into Word as Word's own.)
+  'store/wordIndex.ts': 'not a marker road: it reads a line\'s lead only so that one of Word\'s index marks stays off it; it writes no number and draws no marker',
   'store/boardSheets.ts': 'not a marker road: This Board\'s files read a line\'s lead to take its marks off and set a heading bold, as the Card shows it; no number is written',   // (EXPORT, Dec 24)
   'reorg/boardSheetsFiles.ts': 'not a marker road: the web page of This Board reads a line\'s lead to set a heading bold; no number is written and no marker drawn',
   'mobile/phoneMarks.ts': 'N-0: the phone finds a mark by the words that show: it leaves a line\'s lead out of them, the number too, since the phone\'s page draws a numbered list with numbers of its own (Fable, Dec 24, L116)',
