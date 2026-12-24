@@ -77,6 +77,7 @@
 .wz-export-q{ font-size:var(--sz-menu-row-words); }
 /* the switches and Page Settings' rows start at the edge the rows above start at (the panel's own inset is the menu's, not the window's) */
 .wz-export-setup .wz-page-setup{ padding:0; }
+.wz-export-setup [data-switch='exportWithStoryboard'] .wz-page-setup-label{ display:inline-flex; align-items:center; gap:8px; }
 /* the "?" card and a Section's own settings stand in the column's place */
 .wz-export-backline{ padding:0; background:none; border:0; color:var(--text-mid); font:inherit; cursor:pointer; }
 .wz-export-about-head{ display:flex; align-items:flex-end; gap:40px; margin:28px 0 24px; }

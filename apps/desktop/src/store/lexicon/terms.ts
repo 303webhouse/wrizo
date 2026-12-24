@@ -1269,7 +1269,7 @@ export type DeskTermId =
   | 'exportKeysN' | 'exportScreenplay' | 'exportScreenplayPage' | 'exportScreenplayPages' | 'exportPdfPage'
   | 'exportPdfPageFor' | 'exportPdfScript' | 'exportPdfScriptFor' | 'exportFountain' | 'exportFountainFor' | 'exportFdx'
   | 'exportFdxFor' | 'exportGoFountain' | 'exportGoFdx' | 'exportTitleSheet' | 'exportLeftEmpty' | 'exportLeftProse'
-  | 'exportLeftTitle' | 'exportScriptLayout' | 'exportScriptLayoutNote' | 'exportMakesPdfPage' | 'exportMakesPdfScript' | 'exportMakesFountain'
+  | 'exportLeftTitle' | 'exportScriptLayout' | 'exportScriptLayoutNote' | 'exportWithStoryboard' | 'exportMakesPdfPage' | 'exportMakesPdfScript' | 'exportMakesFountain'
   | 'exportMakesFdx' | 'exportCarriesPdfPage' | 'exportCarriesPdfScript' | 'exportCarriesFountain' | 'exportCarriesFdx' | 'exportLeavesPdfPage'
   | 'exportLeavesPdfScript' | 'exportLeavesFountain' | 'exportLeavesFdx' | 'exportLooksScriptPdf' | 'exportLooksFountain' | 'exportLooksFdx'
   | 'figOutPicture' | 'figOutMissing'

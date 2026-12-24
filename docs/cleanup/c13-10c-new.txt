@@ -3726,3 +3726,4 @@ dictatePack=To listen here, your browser downloads its own speech pack once, abo
 dictateGet=Get It
 dictateClose=Close
 exportIndexAsks=Word will ask to update fields. Press Yes to fill in your Index’s page numbers.
+exportWithStoryboard=With Its Storyboard
