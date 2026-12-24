@@ -22,7 +22,7 @@ const WANT = 5;
 if (!fs.existsSync(path.join(SRC, 'store', 'leftOpen.ts'))) { console.log('FAIL  src/store/leftOpen.ts does not exist yet\n\nLEFT-OPEN-UNIT VERIFY: FAIL - 1/1 failed'); process.exit(1); }
 
 const res = await build({
-  stdin: { contents: "export * from './store/leftOpen';\nexport { withPeopleKinds, withPlaces } from './store/peopleKinds';\nexport { eventKindDef } from './store/eventKind';\nexport { withKind, withCardKind, withCardValue, withField, renameField } from './store/cardKinds';", resolveDir: SRC, loader: 'ts' },
+  stdin: { contents: "export * from './store/leftOpen';\nexport { withPeopleKinds, withPlaces } from './store/peopleKinds';\nexport { eventKindDef } from './store/eventKind';\nexport { withKind, withKindDef, withCardKind, withCardValue, withField, renameField } from './store/cardKinds';", resolveDir: SRC, loader: 'ts' },
   bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')],
 });
 const m = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
@@ -33,7 +33,7 @@ const card = (id, text, extra = {}) => ({ id, kind: 'text', x: 0.1, y: 0.1, w: 0
 let boxes = [card('p', 'Ilse'), card('h', 'Glass Abbey'), card('pl', 'Varn'), card('e', 'The flood'), card('n', 'A thought')];
 boxes = m.withPeopleKinds(boxes, say, T);
 boxes = m.withPlaces(boxes, say, T);
-boxes = m.withKind(boxes, m.eventKindDef('Event', 'When'), T);
+boxes = m.withKindDef(boxes, m.eventKindDef('Event', 'When'), T);
 for (const [id, kind] of [['p', 'person'], ['h', 'house'], ['pl', 'studio-place'], ['e', 'event']]) boxes = m.withCardKind(boxes, id, kind);
 const of = (id, bx = boxes) => m.leftOpen(bx, bx.find((b) => b.id === id), say);
 const list = (q) => (q ? [q.portrait ?? null, ...q.lines.map((l) => [l.id, l.ask])] : null);
