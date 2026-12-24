@@ -6,7 +6,7 @@
 //   F5  the Web Page: its name, then the picture
 //   F6  Markdown and plain text write nothing of it, its name either
 //   F7  Copy as Formatted holds the picture
-//   F8  Publish's reading page shows the drawing under its name
+//   F8  Publish's reading page shows the drawing under its name, on the page's own paper (no ground of its own)
 //   F9  the window's page count gives the drawing its room: it agrees with the PDF
 //   F10 a wide family stands Turned, as on her Page: in the PDF the picture is taller than wide, whole on one page
 //   F0  every page and control was reached
@@ -98,7 +98,7 @@ await withHarness(async (app) => {
   };
   const line = (k) => ev(`(() => { const l = document.querySelector('[data-export-window] [data-bx-line="${k}"]'); return l ? l.textContent.replace(/\\s+/g, ' ').trim() : null; })()`);
   const tick = (id) => press(`[data-export-window] [data-export-part="${id}"] input`, 700);
-  const drawingIn = (sel) => ev(`(() => { const f = document.querySelector(${J(sel)}); if (!f) return null; const s = f.querySelector('svg'); return { names: s ? [...s.querySelectorAll('text')].map((t) => t.textContent) : [], shown: s ? Math.round(s.getBoundingClientRect().width) : 0, heading: [...f.parentElement.querySelectorAll('h1,h2,h3')].map((h) => h.textContent.trim()) }; })()`);
+  const drawingIn = (sel) => ev(`(() => { const f = document.querySelector(${J(sel)}); if (!f) return null; const s = f.querySelector('svg'); return { names: s ? [...s.querySelectorAll('text')].map((t) => t.textContent) : [], shown: s ? Math.round(s.getBoundingClientRect().width) : 0, ground: s ? getComputedStyle(s).backgroundColor : null, heading: [...f.parentElement.querySelectorAll('h1,h2,h3')].map((h) => h.textContent.trim()) }; })()`);
 
   await app.emulateDpr(1, 2560, 1250);
   await ev("location.hash = '#/'; null"); await sleep(400);
@@ -175,7 +175,7 @@ await withHarness(async (app) => {
   const pub = await drawingIn('[data-reorg-pub] [data-pub-part="fam"] figure.wz-tree');
   const pubHead = await ev("document.querySelector('[data-reorg-pub] [data-pub-part=\"fam\"]')?.textContent ?? ''");
   await frame('export-tree-publish-machina-2560');
-  ok('F8', !!pub && SAID.every((n) => pub.names.includes(n)) && pub.shown > 100 && pubHead.includes('Family Tree'), { pub, pubHead: pubHead.slice(0, 120) });
+  ok('F8', !!pub && SAID.every((n) => pub.names.includes(n)) && pub.shown > 100 && pubHead.includes('Family Tree') && pub.ground === 'rgba(0, 0, 0, 0)', { pub, pubHead: pubHead.slice(0, 120) });
 
   await app.emulateDpr(1, 1366, 768); await sleep(800);
   await frame('export-tree-publish-machina-1366');
