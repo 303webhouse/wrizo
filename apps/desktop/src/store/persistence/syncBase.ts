@@ -16,6 +16,10 @@ type Row = { id: string; updatedAt: string } & Record<string, unknown>;
 export interface BaseRows { get(id: string): Row | undefined; all(): Row[]; write(puts: Row[], dels?: string[]): void }
 let db: BaseRows | null = null;
 export function useBaseRows(rows: BaseRows | null): void { db = rows; }
+// HOW FAR THE SYNC HAS READ is kept with the rows too (persistence/core.ts hands in how): it comes through here because the checks that stand in the rest of the store for store/sync.ts take this file as it is
+let cursorRows: ((value: string | null) => void) | null = null;
+export function useCursorRows(keep: (value: string | null) => void): void { cursorRows = keep; }
+export function noteCursor(value: string | null): void { cursorRows?.(value); }
 
 const PAGE = 'wrizo-sync-base:';
 const INDEX = 'wrizo-sync-base-index-v1';

@@ -255,8 +255,8 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   // A broken idbCommit that silently drops every record it is given — simulating "the write resolved but did not land."
   const M3b = await load(['idbStore', 'storageMigration'], {
     'store/idbStore.ts': swap(
-      'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;',
-      'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  return;',
+      'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n  marked?: ReadonlySet<string>,\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;',
+      'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n  marked?: ReadonlySet<string>,\n): Promise<void> {\n  return;',
     ),
   });
   globalThis.localStorage.setItem('legacy-key', JSON.stringify([{ id: 'd', updatedAt: '1' }]));
@@ -467,12 +467,12 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
     resetFakeIndexedDB(); installFakeEnv();
     const M = await load(['idbStore', 'storageMigration'], { 'store/storageMigration.ts': swap(anchor, '') });
     globalThis.localStorage.setItem('legacy-key', JSON.stringify([{ id: 'y', updatedAt: '1' }]));
-    const brokenIdb = await load(['idbStore'], { 'store/idbStore.ts': swap('export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;', 'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  return;') });
+    const brokenIdb = await load(['idbStore'], { 'store/idbStore.ts': swap('export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n  marked?: ReadonlySet<string>,\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;', 'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n  marked?: ReadonlySet<string>,\n): Promise<void> {\n  return;') });
     void brokenIdb;
     // Reload storageMigration against the mutated verification AND a no-op idbCommit together.
     const M2 = await load(['idbStore', 'storageMigration'], {
       'store/storageMigration.ts': swap(anchor, ''),
-      'store/idbStore.ts': swap('export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;', 'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n): Promise<void> {\n  return;'),
+      'store/idbStore.ts': swap('export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n  marked?: ReadonlySet<string>,\n): Promise<void> {\n  if (puts.length === 0 && deletes.length === 0) return;', 'export async function idbCommit<T extends { id: string }>(\n  storeNames: readonly string[],\n  name: string,\n  puts: readonly T[],\n  deletes: readonly string[] = [],\n  resolveRow?: (held: T | undefined, mine: T) => T,\n  marked?: ReadonlySet<string>,\n): Promise<void> {\n  return;'),
     });
     const r = await M2.migrateLegacyStorageOnce({ storeNames: ['journalEntries'], legacyKeys: { journalEntries: 'legacy-key' }, signedIn: true });
     ok('FALSIFICATION M5 verification weakened to "did it throw" — must go RED (a write that silently landed nowhere is declared migrated anyway)', r.state === 'done', JSON.stringify(r));

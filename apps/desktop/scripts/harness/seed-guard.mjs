@@ -179,10 +179,13 @@ const DELIBERATE = new Map([
   ['scripts/harness/item-storage-s2.mjs',
     'no browser and no app here: the writes go into the check\'s own stand-in store, to lay the OLD keys a device has before storage step 2 moves them (the set-aside list, a Page\'s row). '
     + 'No seam of today\'s app writes those keys, so only a raw write can make that device.'],
+  ['scripts/harness/fix-storage-lag-dec24.mjs',
+    'no browser and no app here: the writes go into the check\'s own stand-in store, to lay the OLD key a device has before storage step 2 moves it, and to put the whole small store back as the disk had it a minute earlier. '
+    + 'Neither is a thing a seam of today\'s app can do.'],
 ]);
 
 const BASELINE = new Set([
-  'scripts/harness/bm1.mjs', 'scripts/harness/item85c.mjs', 'scripts/harness/fix-storage-idb-dec24.mjs', 'scripts/harness/item-storage-s2.mjs',
+  'scripts/harness/bm1.mjs', 'scripts/harness/item85c.mjs', 'scripts/harness/fix-storage-idb-dec24.mjs', 'scripts/harness/item-storage-s2.mjs', 'scripts/harness/fix-storage-lag-dec24.mjs',
 ]);
 
 // --- run ---------------------------------------------------------------------

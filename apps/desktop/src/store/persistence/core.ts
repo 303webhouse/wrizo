@@ -1,10 +1,10 @@
-import { noteSyncBase, setBoardBase, useBaseRows } from './syncBase';
+import { noteSyncBase, setBoardBase, useBaseRows, useCursorRows } from './syncBase';
 import { cloneJson } from './cloneJson';
 import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer } from '../../types';
 import { reportFlushFailed, reportFlushOk, reportStorageUsage, reportStorageUsageFraction } from '../storageHealth';
 import { isSignedOutHere } from '../signedOutHere';
 import { isStaleClient } from '../staleClient';
-import { indexedDbAvailable, idbGetAll, idbCommit, idbClear } from '../idbStore';
+import { indexedDbAvailable, idbGetAll, idbCommit, idbClear, idbMarks, type Mark } from '../idbStore';
 import { journalPut, journalDelete, journalClearId, journalReadAll, journalClearAll, journalToken } from '../writeAheadJournal';
 import { migrateLegacyStorageOnce, getMigrationState, markMoved } from '../storageMigration';
 
@@ -62,8 +62,8 @@ function hydrate<T>(key: string): T[] {
 // STORAGE STEP 2 (TOOLS' design, FIX's port; Fable's go, Dec 24): where the browser has IndexedDB, the device's copy lives there, one row a record; the cache stays the only thing anyone reads. It is filled by
 // `storageReady` (below), which the app waits for before it draws anything (main.tsx): the first boot after the move must never show an empty app. Without IndexedDB, the old whole-key path, unchanged.
 let idbOn = indexedDbAvailable();
-/** Every store the device database holds: the six collections, and the two that moved with them. */
-export const STORES = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers', 'syncBases', 'aside'] as const;
+/** Every store the device database holds: the six collections, the two that moved with them, and what speaks of the rows (the marks, whose device this is, how far the sync has read). */
+export const STORES = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers', 'syncBases', 'aside', 'marks', 'device'] as const;
 
 export const cache: Cache = idbOn ? { projects: [], storyPlans: [], sessions: [], drafts: [], journalEntries: [], drawers: [] } : {
   projects: hydrate<Project>(KEYS.projects),
@@ -174,6 +174,7 @@ export function persistDirty(): void {
     // Storage full/unavailable — never throw into a write path.
     reportFlushFailed(DIRTY_JOURNAL_REPORT_NAME);
   }
+  keepMarks();
 }
 
 export const dirty: Record<CollectionName, Set<string>> = hydrateDirty();
@@ -402,23 +403,32 @@ function flushRows(name: CollectionName): void {
   // THE JOURNAL FIRST, synchronously: by the time flush() returns, what changed is safe, whatever the commit below does
   const token = journalToken(), at = epoch;
   const before = new Map(puts.map(([r]) => [r.id, known.get(r.id)]));   // what this window last knew the store to hold
+  const unsent = new Set(puts.filter(([r]) => dirty[name].has(r.id)).map(([r]) => r.id));
+  for (const [r] of puts) if (unsent.has(r.id)) marked.set(`${name}:${r.id}`, r.updatedAt);
+  for (const id of dels) marked.delete(`${name}:${id}`);
   for (const [r, json] of puts) { journalPut(name, r, token); known.set(r.id, json); }
   for (const id of dels) { journalDelete(name, id, token); known.delete(id); }
   if (mirror()) { for (const [r, json] of puts) committed[name].set(r.id, json); for (const id of dels) committed[name].delete(id); showCommitted(name); }
   noteOnDisk(name);   // #76: what this window changed is now kept
   const written: string[] = [];
-  void intoEmptied(() => idbCommit(STORES, name, puts.map(([, json]) => JSON.parse(json) as Row), dels, (stored, mine) => { const out = meetStored(name, before, stored, mine); written.push(JSON.stringify(out)); return out; })).then(() => {
-    if (at !== epoch) return;
+  const landing: Promise<boolean> = intoEmptied(() => idbCommit(STORES, name, puts.map(([, json]) => JSON.parse(json) as Row), dels, (stored, mine) => { const out = meetStored(name, before, stored, mine); written.push(JSON.stringify(out)); return out; }, unsent)).then(() => {
+    if (at !== epoch) return false;
+    unwritten.delete(name);
     channel?.postMessage({ name, rows: written, dels });
     for (const [r] of puts) { journalClearId(name, r.id, token); confirmed[name].add(r.id); }
     for (const id of dels) { journalClearId(name, id, token); confirmed[name].delete(id); }
     reportFlushOk(name);
+    return true;
   }).catch(() => {
-    if (at !== epoch) return;
+    if (at !== epoch) return false;
+    unwritten.add(name);
     for (const [r, json] of puts) if (known.get(r.id) === json) known.delete(r.id);   // written again at the next flush; the journal still holds it
+    for (const id of unsent) marked.delete(`${name}:${id}`);
     if (mirror()) { for (const [r] of puts) committed[name].delete(r.id); showCommitted(name); console.error(`WZ-STORE-COMMIT-FAILED ${name}`); }
     reportFlushFailed(name);   // the edit stays in the journal and the cache
-  });
+    return false;
+  }).finally(() => { onTheWay.delete(landing); });
+  onTheWay.add(landing);
   persistDirty();
   maybeReportQuota();
 }
@@ -566,19 +576,30 @@ function emptyNow(): Promise<void> {
   const run: Promise<void> = empty().then(() => { if (emptying === run) localStorage.removeItem(EMPTYING); }).finally(() => { if (emptying === run) emptying = null; });
   return (emptying = run);
 }
+// (writes held back this way go in the order they were made: a later one never overtakes an earlier one, or the older copy would land on top)
+let tail: Promise<void> | null = null;
 function intoEmptied(write: () => Promise<void>): Promise<void> {
-  if (!noted()) return write();
+  if (!tail && !noted()) return write();
   const at = epoch;   // a write still waiting when she signs out again is dropped with the account that made it
-  return (emptying ?? emptyNow()).then(() => (at === epoch ? write() : undefined));
+  const run = (tail ?? Promise.resolve()).then(() => (noted() ? emptying ?? emptyNow() : undefined)).then(() => (at === epoch ? write() : undefined));
+  const next: Promise<void> = run.then(() => {}, () => {}).then(() => { if (tail === next) tail = null; });
+  tail = next;
+  return run;
 }
 const oldKeysHold = (): boolean => Object.values(KEYS).some((k) => { try { return localStorage.getItem(k) !== null; } catch { return false; } });
 
 async function load(): Promise<void> {
+  const listed = COLLECTIONS.map((name) => [name, [...dirty[name]]] as const);   // what the small store listed, before anything here adds to it
+  const brought = new Set<string>(), since = new Set<string>();   // came in from the old keys at this start; written while this loaded
   try {
     if (localStorage.getItem(EMPTYING) !== null) { await empty(); localStorage.removeItem(EMPTYING); }
     // ask before anything is written down: a database that will not answer, with nothing moved, leaves the old keys as today
     if (nothingMoved()) await idbGetAll(STORES, 'projects');
     if (gaveUp) return;
+    const [kept] = await idbGetAll<Device>(STORES, 'device');
+    if (gaveUp) return;
+    if (kept) { device = kept; putBackSmall(kept); }
+    for (const name of COLLECTIONS) for (const r of hydrate<Row>(KEYS[name])) if (r && r.id) brought.add(`${name}:${r.id}`);
     const moving = await migrateLegacyStorageOnce({ storeNames: STORES, legacyKeys: KEYS, signedIn: signedInHere(), unsent: hasUnsent(), stop: () => gaveUp });
     if (gaveUp) return;
     // a move that did not verify is no move: this start runs on the old keys, whole, and the next one tries again
@@ -594,9 +615,12 @@ async function load(): Promise<void> {
       for (const r of rows) { held[name].set(r.id, JSON.stringify(r)); confirmed[name].add(r.id); }
       if (mirror()) for (const r of rows) committed[name].set(r.id, held[name].get(r.id)!);
       list.length = 0;
-      for (const r of rows) { const m = mine.get(r.id); list.push(m && m.updatedAt > r.updatedAt ? m : r); mine.delete(r.id); }
+      for (const r of rows) { const m = mine.get(r.id); if (m && m.updatedAt > r.updatedAt) since.add(`${name}:${r.id}`); list.push(m && m.updatedAt > r.updatedAt ? m : r); mine.delete(r.id); }
+      for (const id of mine.keys()) since.add(`${name}:${id}`);
       list.push(...mine.values());
     }
+    for (const m of await idbGetAll<Mark>(STORES, 'marks')) marked.set(m.id, m.at);
+    if (gaveUp) return;
   } catch (error) {
     // the database will not answer. While nothing has moved the old keys hold everything: go on with them. After that, never an older or an empty app (Fable): the caller says so.
     if (gaveUp) return;
@@ -605,8 +629,12 @@ async function load(): Promise<void> {
     return;
   }
   unwatch();
+  const journaled = journalReadAll();
+  // WHICH ARE UNSENT: the database's marks; the small store's list only adds what the journal holds, what the old keys just brought and what was written while this loaded - and counts alone before the first mark was ever kept
+  if (device.marks) for (const [name, ids] of listed) for (const id of ids) { const key = `${name}:${id}`; if (!marked.has(key) && !journaled[name]?.[id] && !brought.has(key) && !since.has(key)) dirty[name].delete(id); }
+  for (const key of marked.keys()) { const i = key.indexOf(':'), name = key.slice(0, i) as CollectionName; dirty[name]?.add(key.slice(i + 1)); }
   // REPLAY: what the journal still holds was never confirmed. The newer copy wins (the stale tab's Reload journals this way too: persistence/reload.ts); what it adds is written by the flush below and then cleared.
-  for (const [collection, bucket] of Object.entries(journalReadAll())) {
+  for (const [collection, bucket] of Object.entries(journaled)) {
     if (isSide(collection)) {
       const puts = Object.values(bucket).flatMap((e) => ('record' in e ? [e.record as SideRow] : [])), dels = Object.entries(bucket).flatMap(([id, e]) => ('deleted' in e ? [id] : []));
       void sideWrite(collection, puts, dels);
@@ -631,6 +659,7 @@ async function load(): Promise<void> {
     noteOnDisk(name);
   }
   flushNow();
+  if (!device.marks) keepDevice({ marks: true });   // (after the flush: the marks are in before the database's list is taken for the whole one)
   notify();
 }
 
@@ -662,11 +691,57 @@ export function forgetDeviceStore(): void {
   for (const name of COLLECTIONS) { held[name].clear(); committed[name].clear(); confirmed[name].clear(); showCommitted(name); }
   side.syncBases.clear();
   journalClearAll();
+  marked.clear(); unwritten.clear(); onTheWay.clear(); device = { id: 'device' };
   if (!idbOn) return;
   // THE MOVE STAYS DONE (Fable, 8:32): the next account's rows live in the database, and "not started" would hand it the empty old keys. What an older build writes later still joins under `done`.
   markMoved();
   try { localStorage.setItem(EMPTYING, '1'); } catch { /* no room for the note: the emptying below still runs */ }
   void emptyNow().catch(() => { /* the note stays: the next write, or the next start, empties first */ });
+  keepDevice({ owner: smallGet(OWNER), lastSync: null, marks: true });   // (written once the emptying is done)
+}
+
+// ---- what speaks of the rows is kept with the rows (Fable, Dec 24, 10:15) -------------------------------------------
+// Chrome puts the small store on the disk five seconds after its first change and then about once a minute; the database holds a write at once. A browser that dies would come back with her rows and a minute-old
+// list of what is unsent, owner and cursor. So the database keeps them: one row a mark (two windows never rub out each other's), and one record for the device. The small store is filled from them at a start.
+const marked = new Map<string, string>();   // collection:id -> at: the marks the database holds, as far as this window knows
+function keepMarks(): void {
+  if (!idbOn) return;
+  const puts: Mark[] = [], drops: Array<{ id: string; upTo?: string }> = [];
+  // (a record not yet written is left to the flush that writes it, which marks it in that transaction)
+  for (const name of COLLECTIONS) for (const id of dirty[name]) { const key = `${name}:${id}`, at = onDisk[name].get(id); if (at !== undefined && !marked.has(key)) { puts.push({ id: key, at }); marked.set(key, at); } }
+  for (const key of marked.keys()) { const i = key.indexOf(':'), name = key.slice(0, i) as CollectionName, id = key.slice(i + 1); if (!dirty[name]?.has(id)) { drops.push({ id: key, upTo: onDisk[name]?.get(id) }); marked.delete(key); } }
+  if (puts.length === 0 && drops.length === 0) return;
+  void intoEmptied(() => idbMarks(STORES, puts, drops)).catch(() => { for (const p of puts) marked.delete(p.id); });
+}
+/** The marks as the database holds them now: another window's among them. */
+export async function storedMarks(): Promise<Partial<Record<CollectionName, string[]>>> {
+  const out: Partial<Record<CollectionName, string[]>> = {};
+  if (!idbOn) return out;
+  for (const m of await idbGetAll<Mark>(STORES, 'marks')) { const i = m.id.indexOf(':'); (out[m.id.slice(0, i) as CollectionName] ??= []).push(m.id.slice(i + 1)); }
+  return out;
+}
+
+interface Device { id: 'device'; owner?: string | null; lastSync?: string | null; marks?: boolean }
+let device: Device = { id: 'device' };
+const OWNER = 'wz.owner', LAST_SYNC = 'writer-studio-last-sync';   // (store/deviceWords.ts and store/sync.ts write and read them)
+const smallGet = (key: string): string | null => { try { return localStorage.getItem(key); } catch { return null; } };
+function putBackSmall(kept: Device): void {
+  for (const [key, value] of [[OWNER, kept.owner], [LAST_SYNC, kept.lastSync]] as const) { if (value === undefined) continue; try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch { /* read-only: the database still says */ } }
+}
+export function keepDevice(patch: Omit<Device, 'id'>): void {
+  if (!idbOn || writesHeld()) return;
+  device = { ...device, ...patch };
+  void intoEmptied(() => idbCommit<Device>(STORES, 'device', [{ id: 'device', ...patch }], [], (held, mine) => ({ ...held, ...mine }))).catch(() => { /* the next write of it carries it */ });
+}
+const onTheWay = new Set<Promise<boolean>>(), unwritten = new Set<CollectionName>();   // row writes not yet answered; collections whose last write failed
+/** The sync's cursor moves only with, or after, the rows it covers: a cursor that ran ahead of them would never ask for them again. */
+useCursorRows(keepCursor);
+export function keepCursor(value: string | null): void {
+  if (!idbOn) return;
+  if (value === null) { keepDevice({ lastSync: null }); return; }
+  for (const name of COLLECTIONS) if (flushTimers[name] !== null || unwritten.has(name)) { if (flushTimers[name] !== null) clearTimeout(flushTimers[name]!); flushTimers[name] = null; flush(name); }
+  const at = epoch;
+  void Promise.all([...onTheWay]).then((ok) => { if (at === epoch && ok.every(Boolean)) keepDevice({ lastSync: value }); });
 }
 
 // ---- what only the store may say (Fable, 8:32: no product file outside the store reads the old keys) -------------

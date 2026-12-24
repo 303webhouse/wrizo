@@ -61,6 +61,9 @@ async function landed(plan: MigrationPlan, collection: string, records: readonly
   return records.every((r) => ids.has(r.id));
 }
 
+/** An older copy never goes over a newer row. */
+const newerStays = <T extends { updatedAt?: string }>(held: T | undefined, mine: T): T => (held && (held.updatedAt ?? '') >= (mine.updatedAt ?? '') ? held : mine);
+
 /** Safe to call every boot; a no-op once 'done'. */
 export async function migrateLegacyStorageOnce(plan: MigrationPlan): Promise<MigrationResult> {
   const state = getMigrationState();
@@ -68,7 +71,7 @@ export async function migrateLegacyStorageOnce(plan: MigrationPlan): Promise<Mig
   // OLD KEYS WRITTEN AFTER THE MOVE: an older build ran here again (a rollback, then forward). Its newer copies join the store; nothing is lost.
   const joinNewer = async (list: typeof lists): Promise<boolean> => {
     for (const [collection, records] of list) {
-      await idbCommit(plan.storeNames, collection, records as Array<{ id: string; updatedAt?: string }>, [], (held, mine) => (held && (held.updatedAt ?? '') >= (mine.updatedAt ?? '') ? held : mine));
+      await idbCommit(plan.storeNames, collection, records as Array<{ id: string; updatedAt?: string }>, [], newerStays);
       if (!(await landed(plan, collection, records))) return false;
     }
     return true;
@@ -81,7 +84,8 @@ export async function migrateLegacyStorageOnce(plan: MigrationPlan): Promise<Mig
   if (state === 'not-started') {
     const migratedCollections: string[] = [];
     for (const [collection, records] of lists) {
-      await idbCommit(plan.storeNames, collection, records);
+      // (the flag of a move already made can be lost with a browser that dies: an older copy never goes over a newer row - Fable, Dec 24)
+      await idbCommit(plan.storeNames, collection, records as Array<{ id: string; updatedAt?: string }>, [], newerStays);
       if (!(await landed(plan, collection, records))) return { state, migratedCollections, clearedKeys: [] };
       migratedCollections.push(collection);
     }

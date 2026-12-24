@@ -72,7 +72,7 @@ class FakeTransaction {
     this.stagingByStore = new Map();
     this.oncomplete = null; this.onerror = null; this.onabort = null;
     this.error = null;
-    this._shouldFail = failNextCommitFor !== null && failNextCommitFor === storeNameForFault;
+    this._shouldFail = failNextCommitFor !== null && [].concat(storeNameForFault).includes(failNextCommitFor);   // one store, or the several a transaction spans
     if (this._shouldFail) failNextCommitFor = null; // one-shot, like a real transient quota error
     const settle = () => {
       if (this._shouldFail) {

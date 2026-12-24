@@ -5,7 +5,7 @@
 //   wz.intake  the intake's kept words and theme, before there is an account
 //   wz.claim   a stamp telling this browser's other windows that the records moved (they reload and write nothing)
 // Nothing here deletes writing: what leaves the working store is written to wz.aside FIRST, and if the browser has no room for it, nothing moves.
-import { COLLECTIONS, DIRTY_KEY, cache, dirty, flushNow, holdWritesForClaim, notify, persistDirty, scheduleFlush, type CollectionName, onIndexedDb, storageReady, sideRows, sideWrite, storedNow, isKept, oldRows } from './persistence/core';
+import { COLLECTIONS, DIRTY_KEY, cache, dirty, flushNow, holdWritesForClaim, notify, persistDirty, scheduleFlush, type CollectionName, onIndexedDb, storageReady, sideRows, sideWrite, storedNow, isKept, oldRows, keepDevice, keepCursor, storedMarks } from './persistence/core';
 import { clearWorkingStore } from './persistence/syncApply';
 import { getSyncBase, setSyncBase } from './persistence/syncBase';
 import { createJournalPage } from './persistence/journal';
@@ -54,7 +54,7 @@ const noteAtLoad = (): void => { for (const c of COLLECTIONS) for (const r of ca
 if (onIndexedDb()) void storageReady.then(noteAtLoad, () => {}); else noteAtLoad();
 
 export function readOwner(): string | null { return read(OWNER_KEY); }
-function writeOwner(user: string): void { try { localStorage.setItem(OWNER_KEY, user); } catch { /* blocked: the device simply does not remember */ } }
+function writeOwner(user: string): void { try { localStorage.setItem(OWNER_KEY, user); } catch { /* blocked: the device simply does not remember */ } keepDevice({ owner: user }); }
 
 /** "Has signed in before" (Start Writing's two roads): an account has been used in this browser and its marks are still here. Cleared storage, a private window or another address: never. */
 export function hasSignedInBefore(): boolean {
@@ -116,9 +116,10 @@ const rowsOf = (collection: CollectionName, now?: Partial<Record<CollectionName,
 };
 
 /** What no server may hold: the records either registry lists as unsent; on a device that never finished a sync, every record (nothing there is known to be anywhere else). */
-const unsentRecords = (now?: Partial<Record<CollectionName, Row[]>>): Records => {
+const unsentRecords = (now?: Partial<Record<CollectionName, Row[]>>, marks?: Partial<Record<CollectionName, string[]>>): Records => {
   const everSynced = read(LAST_SYNC_KEY) !== null;
-  const listed = stored<Partial<Record<CollectionName, string[]>>>(DIRTY_KEY, {});
+  // on the database the marks are the list (the small store's can be a minute old, and each window writes only its own over it)
+  const listed = onIndexedDb() ? marks ?? {} : stored<Partial<Record<CollectionName, string[]>>>(DIRTY_KEY, {});
   return Object.fromEntries(COLLECTIONS.map((c) => {
     const ids = new Set(listed[c] ?? []);
     return [c, rowsOf(c, now).filter((r) => !everSynced || dirty[c].has(r.id) || ids.has(r.id)).map((r) => ({ ...r }))];
@@ -127,7 +128,7 @@ const unsentRecords = (now?: Partial<Record<CollectionName, Row[]>>): Records =>
 
 /** Everything unsent, with what goes with it, is written aside; only then is the working store cleared. */
 async function setAsideWorkingStore(owner: string | null): Promise<void> {
-  const records = unsentRecords(onIndexedDb() ? await storedNow() as Partial<Record<CollectionName, Row[]>> : undefined);
+  const records = unsentRecords(onIndexedDb() ? await storedNow() as Partial<Record<CollectionName, Row[]>> : undefined, await storedMarks().catch(() => ({})));
   const bases: Record<string, string> = {};
   for (const e of records.journalEntries ?? []) { const base = getSyncBase(e.id); if (base !== null) bases[e.id] = base; }
   const proofing = read(PROOFING_KEY) ?? undefined;
@@ -138,6 +139,7 @@ async function setAsideWorkingStore(owner: string | null): Promise<void> {
   try { localStorage.setItem(CLAIM_KEY, Date.now().toString(36)); } catch { /* a second window is then not told */ }
   clearWorkingStore();
   try { localStorage.removeItem(LAST_SYNC_KEY); } catch { /* ignore */ }
+  keepCursor(null);
   notify();
 }
 
@@ -203,7 +205,7 @@ let lastRoad: Road = 'boot';
  * False: the browser had no room to set it aside; nothing moved, and she must not be signed in.
  */
 export async function claimDevice(user: string, road: Road): Promise<boolean> {
-  const writing = writingIn(unsentRecords());
+  const writing = writingIn(unsentRecords(undefined, await storedMarks().catch(() => ({}))));
   const claim = decideClaim({
     owner: readOwner(), user, road,
     syncedBefore: read(LAST_SYNC_KEY) !== null,

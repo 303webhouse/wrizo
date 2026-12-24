@@ -44,6 +44,25 @@ for (const alone of [false, true]) {
     console.log('SO FAR ' + J(rates));
   }
 }
+// (Fable, Dec 24, 10:15) Chrome puts the small store on the disk five seconds after its first change and then about once a minute: a second write, seven seconds after the first, and the browser killed eight later
+{
+  let page = 0, raw = 0, asked = 0;
+  for (let i = 0; i < RUNS; i++) {
+    const mark = `s-${i}`;
+    await life(async (app) => {
+      await boot(app);
+      await app.evalJs(`window.wrizoPatchEntry('sv', { text: 'first ' + ${J(mark)} }); localStorage.setItem('zz-first', ${J(mark)}); null`);
+      await sleep(7000);
+      await app.evalJs(`window.wrizoPatchEntry('sv', { text: ${J(long)} + ${J(mark)} }); localStorage.setItem('zz-raw', ${J(mark)}); null`);
+      await sleep(8000);
+      app.killBrowser();
+    });
+    const got = await life(async (app) => { await boot(app); return app.evalJs("(() => ({ page: (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'sv') || {}).text || '', raw: localStorage.getItem('zz-raw') || '' }))()"); });
+    if (got) { asked += 1; if (got.page.endsWith(mark)) page += 1; if (got.raw === mark) raw += 1; }
+  }
+  rates['a second write 7 s after the first, killed 8 s later'] = { page: `${page}/${asked}`, smallStore: `${raw}/${asked}` };
+  if (page < raw) worse.push(`a second write: page ${page} < small store ${raw}`);
+}
 console.log('RATES ' + J(rates));
 const all = Object.values(rates).every((r) => !r.page.endsWith('/0'));
 console.log((all && !worse.length ? 'PASS ' : 'FAIL ') + 'K1 the Page is never kept less often than a plain key of the small store, at any moment' + (worse.length ? ' | ' + J(worse) : ''));
