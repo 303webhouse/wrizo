@@ -213,10 +213,16 @@ const riverStats = (g) => {
   const sum = (field, X, Y) => { let s = 0, n = 0; for (let dy = -40; dy <= 40; dy += 8) for (let dx = -40; dx <= 40; dx += 8) { s += field[at(X + dx, Y + dy)]; n += 1; } return s / n; };
   const lit = sum(light.tone, 690, 390), shaded = sum(light.tone, 910, 610);
   ok(lit > 0.02 && shaded < -0.05, 'G6 the light comes from the upper left: that side of a round hill is lit, the other shaded', `upper left ${lit.toFixed(3)}, lower right ${shaded.toFixed(3)}`);
-  const down = sum(light.cast, 990, 690), up = sum(light.cast, 610, 310);
-  ok(down > up + 0.02, 'G6 its shadow falls to the lower right', `lower right ${down.toFixed(3)}, upper left ${up.toFixed(3)}`);
-  const turned = { tone: light.tone.map((v) => -v), cast: light.cast };
+  const turned = { tone: light.tone.map((v) => -v) };
   ok(!(sum(turned.tone, 690, 390) > 0.02), 'M6 a light from the lower right is caught');
+  // A sun 40° up throws a shadow only off a slope steeper than 0.8, which the rain never leaves a round hill: the shadow is read on a steep cone laid on flat ground by hand
+  const n = 200, cone = new Float32Array(n * n);
+  for (let j = 0; j < n; j += 1) for (let i = 0; i < n; i += 1) cone[j * n + i] = Math.max(0, 80 - 2 * Math.sqrt((i - 100) ** 2 + (j - 100) ** 2));
+  const made = G.lightOf({ win: { w: n, h: n, k: 1, x0: 0, y0: 0 }, u: 1, height: cone, sea: new Float32Array(n * n).fill(-100), dry: new Float32Array(n * n).fill(1) });
+  const mean = (field, X, Y) => { let s = 0, c = 0; for (let j = Y - 3; j <= Y + 3; j += 1) for (let i = X - 3; i <= X + 3; i += 1) { s += field[j * n + i]; c += 1; } return s / c; };
+  const down = mean(made.cast, 131, 131), up = mean(made.cast, 69, 69), away = mean(made.cast, 170, 170);
+  ok(down > up + 0.2 && away < 0.02, 'G6 its shadow falls to the lower right, and only near it', `lower right ${down.toFixed(3)}, upper left ${up.toFixed(3)}, far off ${away.toFixed(3)}`);
+  ok(!(mean(made.cast, 69, 69) > mean(made.cast, 131, 131) + 0.2), 'M6 a shadow thrown to the upper left is caught');
 }
 
 // ---- G7 ----
