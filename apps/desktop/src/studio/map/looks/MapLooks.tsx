@@ -69,6 +69,27 @@ export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry,
   );
 }
 
+/** what an open menu or the filter's sign takes from each side of the map, where the strip would lie */
+function roomBeside(map: HTMLElement, strip: HTMLElement | null): { left: number; right: number } {
+  const box = map.getBoundingClientRect(), foot = box.top + Math.max(strip?.offsetHeight ?? 0, 150);
+  let left = 0, right = 0;
+  for (const el of document.querySelectorAll('.wz-sliver[data-open="true"] .wz-sliver-panel, .wz-tutor-panel[data-open="true"], [data-filter-funnel]')) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || r.top >= foot || r.bottom <= box.top || r.right <= box.left || r.left >= box.right) continue;
+    if (r.left + r.right < box.left + box.right) left = Math.max(left, Math.ceil(r.right - box.left) + 6);
+    else right = Math.max(right, Math.ceil(box.right - r.left) + 6);
+  }
+  return box.width - left - right < 240 ? { left: 0, right: 0 } : { left, right };
+}
+
+/** whether the strip is a dark surface, by its ground as the theme paints it now */
+function isDark(el: Element | null): boolean {
+  const c = el ? getComputedStyle(el).backgroundColor : '', n = c.match(/[\d.]+/g)?.map(Number);
+  if (!n || n.length < 3 || n[3] === 0) return false;
+  const k = c.startsWith('color(') ? 255 : 1;
+  return (0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]) * k < 100;
+}
+
 function Strip({ into, held, cover, view, look, theme, map, onTry, onPick }: {
   into: React.RefObject<HTMLDivElement>; held: string; cover?: string; view?: '3d'; look?: string; theme: ThemeId; map: HTMLElement;
   onTry: (look: string | null) => void; onPick: (look: LookName | null) => void;
@@ -84,6 +105,16 @@ function Strip({ into, held, cover, view, look, theme, map, onTry, onPick }: {
     return () => { live = false; by.end(); };
   }, []);
   const night = map.querySelector('[data-map-land]')?.getAttribute('data-map-land') === 'night';
+  // it gives way to an open menu and to the Board filter's sign, from whichever side they stand (Fable, Dec 24, 12:40 am)
+  // and by night Flux's own sample is dark on a dark strip: what counts is the strip's own darkness, not the map's sheet
+  const [clear, setClear] = useState({ left: 0, right: 0 }), [dark, setDark] = useState(false);
+  useLayoutEffect(() => {
+    const measure = () => { setDark(isDark(into.current)); setClear((was) => { const now = roomBeside(map, into.current); return now.left === was.left && now.right === was.right ? was : now; }); };
+    measure();
+    const late = window.setTimeout(measure, 400);   // a menu still sliding in
+    window.addEventListener('resize', measure);
+    return () => { window.clearTimeout(late); window.removeEventListener('resize', measure); };
+  }, [map, built, night, theme]);
   const drawable = (name: LookName) => name === 'machina' || !!built?.includes(name);
   const theirs: Entry[] = !built ? [] : THEMES.filter(([id, name]) => id !== theme && drawable(name) && (id !== 'nomad' || NOMAD_GATE)).map(([id, name, proper]) => {
     const left = wordsToUnlock(id, status);
@@ -121,7 +152,7 @@ function Strip({ into, held, cover, view, look, theme, map, onTry, onPick }: {
 
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   return (
-    <div ref={into} className="wz-map-strip" data-map-strip="" role="menu" aria-label={t('mapLook')} onPointerDown={stop} onDoubleClick={stop} onPointerUp={stop}>
+    <div ref={into} className="wz-map-strip" data-map-strip="" data-dark={dark || undefined} style={clear.left || clear.right ? clear : undefined} role="menu" aria-label={t('mapLook')} onPointerDown={stop} onDoubleClick={stop} onPointerUp={stop}>
       {groups.map((group) => (
         <div key={group[0].key} className="wz-map-strip-group" role="none">
           {group.map((entry) => (
