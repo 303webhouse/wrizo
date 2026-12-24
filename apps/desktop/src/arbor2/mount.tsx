@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import '../styles/arbor-v2.css';
 import '../styles/arbor-world.css';
+import '../styles/arbor-character.css';
 import { mountSun } from './sun';
 import { mountPaper } from './paper';
 import { mountChrome } from './chrome';

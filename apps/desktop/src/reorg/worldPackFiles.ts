@@ -88,7 +88,7 @@ async function mapFigure(id: string, name: string, world: string): Promise<OutFi
   const title = mapTitle(name, [deskTerm('boardKindMap'), deskTerm('reorgUntitled')], world);
   const picture = await pageMap({ held, cover: land?.cover, drawing: entry.strokes, places, labels, title, inches: pageMapInches(6.5, 9, false) });
   const art = picture ? await asArt(picture.png) : null;
-  return art ? drawn('picture', name, { art }) : null;
+  return art ? drawn('picture', title, { art }) : null;
 }
 
 export interface Drawings { [boardId: string]: OutFigure | null }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -15,7 +15,7 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { PartFoot } from '../reorg/PartMoves';
 import { StoryButton } from '../reorg/story/StoryViews';
 import { PublishView } from '../reorg/PublishView';
-import { ExportWindowDoor, useExportDoor } from '../reorg/exportDoor';
+import { BoardExportDoor, ExportWindowDoor, useExportDoor } from '../reorg/exportDoor';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, setPartTemplate, splitPart } from '../reorg/parts';
 import { FluxReadouts } from '../components/FluxReadouts';
@@ -54,7 +54,11 @@ import { buildsItself, citedInDoc, sourceList } from '../store/builtSources';
 import { buildsOf, buildsWorld, castEntries, worldText, worldTimeline } from '../store/worldSections';
 import { CastBody } from '../components/CastBody';
 import { MapBody } from '../components/MapBody';
+import { TreeBody } from '../components/TreeBody';
+import { treeCast } from '../store/familyTree';
 import { mapCast } from '../store/worldMap';
+import { isIndexSection } from '../store/bookIndex';
+import { IndexSheet } from '../components/IndexSheet';
 import { TimelineBody } from '../components/TimelineBody';
 import { layoutStyleFor } from '../store/references';
 import { addReferenceBoard } from '../store/referenceActs';
@@ -134,6 +138,7 @@ import { setFirstRunGateActive } from '../store/firstRunGateActive';
 import { useMonotonicWordCount, FirstRunVeil, FirstRunGateBanner, FirstRunGlow } from '../components/FirstRunGate';
 import { ThemeChooser } from '../components/ThemeChooser';
 import { themeChosen, useTheme, type ThemeId } from '../store/theme';
+import DictateButton from '../components/DictateButton';
 import { enterPageTypewriter, holdTypewriterPage, typewriterForPage } from '../store/writingSettings';   // PHASE 1 (S5) / typewriter-scope: per-page typewriter memory
 import { countLineEquivalents } from '../store/lineEquivalents';
 
@@ -431,6 +436,12 @@ function PageEditorView({ id }: { id: string }) {
   const sourcesHere = reorgTop && !unborn && !!realEntry && specialOf({ id, name: entry.pageSettings?.name ?? '', template: entry.pageSettings?.template ?? null }) === 'sources';
   // A SECTION FROM HER WORLD builds itself the same way (store/worldSections.ts; Dec 24), and stays up with nothing to show: its page says so
   const worldHere = reorgTop && !unborn && !!realEntry && buildsWorld({ ...entry, text });
+  // HER INDEX (store/bookIndex.ts) is settled the same way. `indexByHand`: she asked to write an empty one herself
+  const [indexByHand, setIndexByHand] = useState<string | null>(null);
+  const indexKey = `${id}|${mode === 'journal' ? 'free' : 'on'}|${remount}|${entry.pageSettings?.name ?? ''}`;
+  const indexRef = useRef<{ key: string; on: boolean }>({ key: '', on: false });
+  if (indexRef.current.key !== indexKey) indexRef.current = { key: indexKey, on: reorgTop && !unborn && !!realEntry && mode !== 'journal' && isIndexSection({ ...entry, text }) };
+  const indexOn = indexRef.current.on && !publishing && indexByHand !== id;
   const listNow = () => (buildsOf(getJournalEntry(id) ?? entry) ? worldText(getJournalEntry(id) ?? entry) : sourceList(id, citedInDoc(getJournalEntry(id) ?? entry)));
   const builtKey = `${id}|${mode === 'journal' ? 'free' : 'on'}|${remount}`;
   const builtRef = useRef<{ key: string; on: boolean }>({ key: '', on: false });
@@ -480,11 +491,29 @@ function PageEditorView({ id }: { id: string }) {
   // through it travels exactly the road a typed character does — persisted,
   // undone and decorated by the same machinery, with no second write path.
   const insertMarkerRef = useRef<((text: string) => void) | null>(null);
+  // DICTATE (TUTOR-B): a finished phrase goes in as typed words do, once, with one space between it and what is there
+  const speakRef = useRef<((text: string) => void) | null>(null);
+  const say = (phrase: string) => { const now = textRef.current; speakRef.current?.(now === '' || /\s$/.test(now) ? phrase : ` ${phrase}`); };
   const surfaceRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
 
   // Warm start (F2) — captured once at mount (the hook strips the one-shot state).
   const location = useLocation();
+  // A MENTION OPENED FROM HER INDEX (reorg/IndexWindow.tsx): its words are selected, in the middle of the window, once the page is drawn
+  const showAt = (location.state as { wzShowAt?: { start: number; end: number } } | null)?.wzShowAt;
+  useEffect(() => {
+    if (!showAt || mode === 'journal') return;
+    let tries = 0, timer = 0;
+    const go = () => {
+      const el = editorRef.current;
+      if (!el || !rangeFromPlainOffsets(el, showAt.start, showAt.end)) { if (tries++ < 40) timer = window.setTimeout(go, 50); return; }
+      el.focus({ preventScroll: true });
+      setSelectionOffsets(el, showAt.start, showAt.end);
+      window.getSelection()?.anchorNode?.parentElement?.scrollIntoView({ block: 'center' });
+    };
+    timer = window.setTimeout(go, 50);
+    return () => window.clearTimeout(timer);
+  }, [id, location.key]);
   const warmRef = useRef(!!(location.state as { warmStart?: boolean } | null)?.warmStart);
   const warmWrapRef = useRef<HTMLDivElement>(null);
   const warm = useWarmStart(warmRef.current, editorRef, warmWrapRef);
@@ -1158,10 +1187,13 @@ function PageEditorView({ id }: { id: string }) {
           onFocus={() => setFocused(true)}
           onBlur={() => { setFocused(false); flush(); }}
         />
+      ) : indexOn ? (
+        <IndexSheet key={id} entryId={id} type={{ width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}
+          onEditYourself={(words) => { if (words) { onTextChange(words); setModeSeed(words); setRemount((n) => n + 1); } else setIndexByHand(id); window.setTimeout(() => document.querySelector<HTMLElement>('.wz-ink-sheet .forward-only-editor')?.focus(), 60); }} />
       ) : built ? (
         <BuiltList text={listNow()} t={dt} onImport={!buildsOf(entry) && refStyle && mode === 'drafting' ? () => setImporting(id) : null}
-          world={buildsOf(entry)?.kind === 'map' ? { name: '', empty: mapCast(entry) ? '' : dt('worldLandNone') } : buildsOf(entry) ? { name: entry.pageSettings?.name ?? '', empty: dt(buildsOf(entry)?.kind === 'timeline' ? 'worldNoEvents' : 'worldNoneNamed') } : undefined}
-          body={(() => { const at = getJournalEntry(id) ?? entry, tl = worldTimeline(at); if (tl) return <TimelineBody head={tl.builds.head?.v.trim() ?? ''} rows={tl.rows} />; const map = mapCast(at); if (map) return <MapBody wish={map.wish} drawing={dt('worldDrawing')} />; const people = castEntries(at); return people?.some((x) => x.portrait) ? <CastBody entries={people} /> : undefined; })()}
+          world={buildsOf(entry)?.kind === 'tree' ? { name: entry.pageSettings?.name ?? '', empty: treeCast(entry)?.seats.length ? '' : dt('worldTreeNone') } : buildsOf(entry)?.kind === 'map' ? { name: '', empty: mapCast(entry) ? '' : dt('worldLandNone') } : buildsOf(entry) ? { name: entry.pageSettings?.name ?? '', empty: dt(buildsOf(entry)?.kind === 'timeline' ? 'worldNoEvents' : buildsOf(entry)?.kind === 'places' ? 'worldNoPlaceNamed' : buildsOf(entry)?.kind === 'glossary' ? 'worldNoWordNamed' : 'worldNoneNamed') } : undefined}
+          body={(() => { const at = getJournalEntry(id) ?? entry, tl = worldTimeline(at); if (tl) return <TimelineBody head={tl.builds.head?.v.trim() ?? ''} rows={tl.rows} />; const tree = treeCast(at); if (tree) return tree.seats.length ? <TreeBody tree={tree} /> : undefined; const map = mapCast(at); if (map) return <MapBody wish={map.wish} drawing={dt('worldDrawing')} />; const people = castEntries(at); return people?.some((x) => x.portrait) ? <CastBody entries={people} /> : undefined; })()}
           type={{ width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)', fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)', fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings) }}
           onUndo={builtUndo?.id === id ? () => { const was = builtUndo.text; setBuiltUndo(null); if (buildsOf(entry)) takeOver(true); writeSection(was); } : null}
           onEdit={() => { setBuiltUndo(null); const words = listNow(); if (buildsOf(entry)) takeOver(true); writeSection(words); }} />
@@ -1182,6 +1214,7 @@ function PageEditorView({ id }: { id: string }) {
         noteBase={notesBefore}
         figBase={figuresBefore}
         insertMarkerRef={insertMarkerRef}
+        speakRef={speakRef}
         initialText={modeSeed}
         mode={mode}
         marksId={mode === 'journal' || !realEntry ? undefined : id}
@@ -1853,6 +1886,8 @@ function PageEditorView({ id }: { id: string }) {
           // goal flare (SV16). The gate rule above is unchanged and now
           // covers both styles — the threshold stays pure either way.
           rhizome={gateActive || unborn ? undefined : <DeskInstrument unitCount={wordCount(text)} text={text} seedKey={entry.id} paperRef={surfaceRef} glitch />}
+          footTool={mode === 'journal' && !gateActive && !unborn && !titleSheet && !layoutPick && !built && instrumentNow !== 'ink'
+            ? <DictateButton key={id} asWord={barTheme === 'nomad'} onPhrase={say} words={{ name: dt('dictate'), listening: dt('dictateListening'), hearing: dt('dictateHearing'), pack: dt('dictatePack'), get: dt('dictateGet'), close: dt('dictateClose') }} /> : undefined}
           dissolved={receded}
         >
           <ModeStage
@@ -1993,7 +2028,7 @@ export function PageEditor() {
   useEffect(() => { if (id) notePlace(id); }, [id]);
   if (!id) return <Navigate to="/" replace />;
   const entry = getJournalEntry(id);
-  if (entry?.pageType === 'board') return getSystemKind(entry) === 'notes' ? <NotesHome key={id} id={id} /> : <BoardEditor key={id} id={id} />;
+  if (entry?.pageType === 'board') return getSystemKind(entry) === 'notes' ? <NotesHome key={id} id={id} /> : <Fragment key={id}><BoardEditor id={id} /><BoardExportDoor entryId={id} /></Fragment>;
   if (entry?.pageType === 'script') return <ScriptEditor key={id} id={id} />;
   // ITEM 104 HOTFIX — THE VANISHED-PAGE DECISION BELONGS HERE, NOT INSIDE THE
   // VIEW. PageEditorView still carries `useCascade` BELOW its own `if (!entry)`
@@ -2019,7 +2054,7 @@ export function UnbornPage() {
         const row = getJournalEntry(id);
         const kind = row?.pageType ?? (descriptor.kind === 'board' ? 'board' : undefined);
         if (kind === 'script') return <ScriptEditor key={id} id={id} />;
-        if (kind === 'board') return <BoardEditor key={id} id={id} />;
+        if (kind === 'board') return <Fragment key={id}><BoardEditor id={id} /><BoardExportDoor entryId={id} /></Fragment>;
         // ITEM 104 HOTFIX — the same vanished-page decision as the born route
         // above. On this route `row` is normally the unborn slot, so null here
         // is genuinely exceptional; unmounting is still the right answer, and

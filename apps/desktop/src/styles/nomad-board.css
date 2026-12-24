@@ -261,6 +261,7 @@
 /* ---------- THE WALK THROUGH L114 (Fable, Dec 24, next wave, part 7): what came in with boxes and lines wears Nomad's fills and capsules; nomad-walk-l114-dec24.mjs ---------- */
 /* a window is not a button: the ring of the focus is not drawn round the whole of it when it opens */
 :root[data-nomad][data-theme='nomad'] .wz-export:is(:focus, :focus-visible){ outline:none; }   /* the line round the window itself stays: the Wrizors drew it and Nick approved the window (Fable, Dec 24) */
+:root[data-nomad][data-theme='nomad'] .wz-index:is(:focus, :focus-visible){ outline:none; }   /* the Index window (Fable, Dec 24, 12:43 pm): the same */
 :root[data-nomad][data-theme='nomad'] .wz-fig-cell-in:is(:focus, :focus-visible){ outline:2px solid var(--nomad-act); outline-offset:-1px; }
 /* the empty Board's doors: a fill, no line; under the pointer her act colour in the shade a word is read in */
 :root[data-nomad][data-theme='nomad'] .wz-beginnings[data-beginnings='board'] .wz-beginning{ border-color:transparent; border-radius:18px; background:var(--nomad-tone); color:var(--nomad-ink); }

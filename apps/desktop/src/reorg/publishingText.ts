@@ -37,6 +37,8 @@ export interface PubPart {
   builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
   /** no heading is printed over it (her Map: the picture has its own title, as on her Page), so where its words are none, as in Markdown and plain text, nothing of it is written */
   bare?: boolean;
+  /** its words are a picture alone, under its name (her Family Tree): where words alone go, as in Markdown and plain text, nothing of it is written, its name either */
+  pictured?: boolean;
   /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
   contents?: boolean;
   /** those rows, once chosen: Word and the PDF set each with its page */
@@ -59,8 +61,9 @@ export const noteMarker = (label: string): string => NOTE_OPEN + label + NOTE_CL
 const NOTE_MARKER = /\u0001([\w-]+)\u0002/g;
 const roman = (n: number): string => { const T: Array<[number, string]> = [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]; let r = ''; let k = n; for (const [v, s] of T) while (k >= v) { r += s; k -= v; } return r; };
 
-/** One Part's words with its markers numbered, and its notes as lines: `foot` for its own end, `end` for the Doc's end. `counters` run across the Parts; `first` remembers which labels already carry an id (web). */
-function layNotes(p: PubPart, format: PubFormat, counters: { fn: number; en: number }, first: Set<string>): { body: string; foot: string[]; end: string[] } {
+/** (also the e-book's, reorg/publishEpub.ts, so that one book and her other files number her notes alike)
+ *  One Part's words with its markers numbered, and its notes as lines: `foot` for its own end, `end` for the Doc's end. `counters` run across the Parts; `first` remembers which labels already carry an id (web). */
+export function layNotes(p: PubPart, format: PubFormat, counters: { fn: number; en: number }, first: Set<string>): { body: string; foot: string[]; end: string[] } {
   const raw = format === 'md' ? p.md : format === 'html' ? p.html : p.txt;
   const notes = p.notes ?? [];
   if (notes.length === 0) return { body: raw, foot: [], end: [] };
@@ -118,7 +121,7 @@ function withLists(picked: PubPart[]): PubPart[] {
   return made.flatMap((p, i) => {
     if (!p.contents) return [p];
     // (a Map with no land to draw puts nothing in the file, so it is not listed)
-    const toc = made.slice(i + 1).filter((x) => x.name.trim() && !(x.bare && !x.html.trim())).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...(x.bare ? { bare: true } : {}) }));
+    const toc = made.slice(i + 1).filter((x) => x.name.trim() && !(x.bare && !x.html.trim())).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...(x.bare || x.pictured ? { bare: true } : {}) }));
     return toc.length ? [{ ...p, toc, ...contentsWords(toc) }] : [];
   });
 }
@@ -141,7 +144,7 @@ export interface PubPlan { label: string; rows: PubPlanRow[] }
 export interface PubAsset { title: string; md: string; txt: string; html: string; /** N-2: the words as the page keeps them (Word and the PDF read this; absent: `md`) */ src?: string }
 export interface PubAttach { label: string; items: PubAsset[] }
 
-function planBlock(plan: PubPlan, format: PubFormat): string {
+export function planBlock(plan: PubPlan, format: PubFormat): string {
   const rows = plan.rows;
   if (format === 'md') return rows.map((r) => `${'  '.repeat(r.depth)}- ${r.number} ${r.title}`).join('\n');
   if (format === 'html') return '<ul>\n' + rows.map((r) => `<li style="margin-left:${r.depth * 1.5}em">${esc(`${r.number} ${r.title}`)}</li>`).join('\n') + '\n</ul>';
@@ -163,6 +166,7 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   const first = new Set<string>();
   const ends: string[] = [];
   for (const p of chosen) {
+    if (p.pictured && format !== 'html') continue;
     const laid = layNotes(p, format, counters, first);
     const body = laid.body.replace(/\s+$/, '');
     ends.push(...laid.end);

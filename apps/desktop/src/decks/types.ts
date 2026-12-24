@@ -16,12 +16,15 @@ export interface DeckQuestionOption {
   id: string;
   labelTerm: DeskTermId;
   noteTerm?: DeskTermId;
+  label?: string;   // the words already made, where they hold a count of hers
 }
 
 export interface DeckQuestion {
   id: string;
   promptTerm: DeskTermId;
   options: DeckQuestionOption[];
+  prompt?: string;   // as `label`, for the question
+  onlyIf?: { question: string; options: readonly string[] };   // asked only after one of these answers
   // W3 - 'pages': not a choice among options but the writer's OWN PAGES, picked in order (From my pages). `options` is empty and the answer is the page ids joined by ','. Absent = a choice question.
   kind?: 'pages';
 }

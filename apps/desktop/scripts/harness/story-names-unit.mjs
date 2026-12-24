@@ -18,6 +18,7 @@
 //   N16 titles don't qualify; of two words that do, the one with more; places are offered nothing
 //   N17 a press writes the word in Also Called, the count takes it, and Undo puts the Card back; a removed Also Called is offered nothing
 //   N18 no offer where the press could write nothing: a Board with no definition of the Person kind, and a kind already full (Fable, Dec 23, 11:01 am)
+//   N19 an event, a rule or a line of canon that says her name holds nobody's (VISUAL-B found it, Dec 24); a ship called Maren does
 //
 // Run:  node apps/desktop/scripts/harness/story-names-unit.mjs
 import { createRequire } from 'node:module';
@@ -34,7 +35,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 18;
+const WANT = 19;
 if (!fs.existsSync(path.join(SRC, 'store', 'storyNames.ts'))) {
   console.log('FAIL  src/store/storyNames.ts does not exist yet\n\nSTORY-NAMES-UNIT VERIFY: FAIL - 1/1 failed');
   process.exit(1);
@@ -155,6 +156,14 @@ run('N18: no offer where the press could write nothing', () => {
   const got = [one([bare], 'Maren.').characters[0], one([full], 'Sela.').characters[0]].map((r) => [r.name, r.offer ?? null]);
   const can = [m.canTake(bare.boxes, 'm', 'Maren'), m.canTake(full.boxes, 'o', 'Sela')];
   return [J(got) === J([['Maren Oake', null], ['Sela Varne', null]]) && J(can) === J([false, false]), J([got, can])];
+});
+
+run('N19: an event, a rule or a line of canon that says her name holds nobody\'s; a ship called Maren does', () => {
+  const said = (id, kind, text) => card(id, text, { cardKind: kind });
+  const kinds = [def('event', 'Event'), def('rule', 'Rule'), def('canon', 'Canon')];
+  const with_ = (...boxes) => { const b = board('a', P('m', 'Maren Oake'), ...boxes); b.boxes.push(...kinds); return offers(one([b], 'Maren sat. Maren stood.').characters); };
+  const free = with_(said('e', 'event', 'Maren takes the harbor'), said('r', 'rule', 'Maren cannot lie'), said('c', 'canon', 'Maren was born at sea')), held = with_(card('x', 'The Maren', { cardKind: 'sh' }));
+  return [J(free) === J([['Maren Oake', 0, 'Maren 2']]) && J(held) === J([['Maren Oake', 0, '']]), J([free, held])];
 });
 
 const failed = checks.filter((c) => !c.pass).length + (checks.length === WANT ? 0 : 1);

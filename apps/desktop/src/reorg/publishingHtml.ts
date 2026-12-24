@@ -74,7 +74,8 @@ export function markdownToHtml(text: string): string {
     gap = false;
   }
   const out: string[] = [];
-  const attr = (b: Block) => (b.style ? ` style="${b.style}"` : '');
+  // (a dash, arrow or tick bullet's mark is a quoted CSS string: the quotes are written as the attribute holds them, or the style ends at the first one)
+  const attr = (b: Block) => (b.style ? ` style="${b.style.replace(/"/g, '&quot;')}"` : '');
   for (let i = 0; i < blocks.length; i++) {
     const b = blocks[i];
     let html: string;

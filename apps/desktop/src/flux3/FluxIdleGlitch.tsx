@@ -10,6 +10,7 @@
 //     clears them too. NOTHING HERE RUNS ON THE KEY PATH BEYOND THAT CLEARING.
 //   - THE FLASH LAW: a beat is two changes (it comes on, it goes), it asks the global budget first (store/flashBudget.ts: at most 3 a second across the screen) and a refused beat is skipped, never queued.
 //   - Off under reduced motion, at Ambiance 0, with Flicker off, with Flux's flourish off or Distraction Free (store/flourish.ts), and in Wire In (Jacked In).
+import { hostRuns } from '../components/freeWriteChunks';
 import { useEffect, type RefObject } from 'react';
 import { useTheme } from '../store/theme';
 import { useWritingSettings } from '../store/writingSettings';
@@ -175,7 +176,7 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       const view = (page.querySelector<HTMLElement>('.mode-scroll') ?? page).getBoundingClientRect();
       // her lines are the rows (a long page holds them in chunks, store/lineRows.ts), or the editor's own children where it has none
       const rows = rowsIn(editor);
-      const lines = (rows.length ? rows : [...editor.children]).filter((c) => c.firstChild);   // an empty line has no word to take
+      const lines = (rows.length ? rows : hostRuns(editor)).filter((c) => c.firstChild);   // an empty line has no word to take
       return oneBlock((lines.length ? lines : [editor]).filter((line) => { const r = line.getBoundingClientRect(); return r.bottom > view.top && r.top < view.bottom; }), view, band, false, 2);
     };
     // one region of chrome that is drawn and has a word to take

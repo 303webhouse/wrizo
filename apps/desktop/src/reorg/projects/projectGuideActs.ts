@@ -46,7 +46,21 @@ function boxesFor(b: ProjectBoard, t: (k: DeskTermId) => string): Box[] {
   if (b.kinds === 'people') return withPeopleKinds([], t, new Date().toISOString());
   if (b.kinds === 'places') return withPlaces([], t, new Date().toISOString());
   const deck = b.deck ? DECKS.find((d) => d.id === b.deck) : undefined;
-  return deck ? dealt(deck) : [];
+  return deck ? grayed(dealt(deck), b.one ? t(b.one) : undefined) : [];
+}
+
+// GRAY, NOT WRITTEN (Fable, Dec 24, 9:38 am: "a world she has just made says nothing in her voice"): a Board a Project is born with writes no numbered words on a Card. "Event (1)" goes and its question
+// stays, gray. `one`: one Card of the deal alone, with that gray question.
+const NUMBERED = /^[^\n]+ \(\d+\)\n*$/;
+function grayed(boxes: Box[], one?: string): Box[] {
+  let kept = false;
+  return boxes.flatMap((x) => {
+    if (x.kind !== 'text' || !NUMBERED.test(x.text ?? '')) return [x];
+    if (one === undefined) return [{ ...x, text: '' }];
+    if (kept) return [];
+    kept = true;
+    return [{ ...x, text: '', prompt: one }];
+  });
 }
 
 /** Makes the whole Project. `structure`: the Plan question 3 picked (Novel); `pilot`: the preset question 3 picked for the Page the type names as its pilot (TV Series). Returns null for a type that is not in the app. */

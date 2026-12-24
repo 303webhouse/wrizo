@@ -84,6 +84,8 @@
 .board-canvas:has(> canvas[data-map-look='chart']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#1F2428; }
 .board-canvas:has(> canvas[data-map-look='hex']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#2C2A24; }
 .board-canvas:has(> canvas[data-map-look='arbor']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#241A10; }
+/* Arbor's first lines are on its parchment too (looks/first.ts): her ink over them is the same */
+.board-canvas:has(> canvas[data-map-land][data-first='arbor']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#241A10; }
 .board-canvas:has(> canvas[data-map-look='flux']) > :is(.wz-board-ink-sheet, .wz-board-own-ink){ --ink-on-paper:#FFFFFF; }
 /* and the sheet she drags a river, road or border on, so the line shows in the ink it will have (TUTOR-B, Dec 24) */
 .board-canvas:has(> canvas[data-map-look='ink']) > [data-draw-sheet]{ --ink-on-paper:#2B2320; }
@@ -95,3 +97,7 @@
 :root[data-flux3][data-theme='flux'] .board-canvas-dim:has(canvas[data-map-look='flux']) .flux3-tele{ background:#0B1B2A; border-top-color:#1F5878; color:#7FB8D8; }
 :root[data-flux3][data-theme='flux'] .board-canvas-dim:has(canvas[data-map-look='flux']) :is(.flux3-tele b, .flux3-tele-lvl, .flux3-tele-you){ color:#A9ECFF; }
 :root[data-theme='flux'] .board-canvas-dim:has(canvas[data-map-look='flux']) .flux-board-frame .flux-readout-hint{ background:#0B1B2A; color:#7FB8D8; }
+
+/* IN 3D HER LINE LIES ON WATER AND SHADE: a hair of the look's own paper goes round it, as round her names (Fable, Dec 24; map-looks-ink-dec24 I4). What she has drawn takes it; the line under her pen is as it was. */
+.board-canvas:has(> canvas[data-map-look='chart'][data-view='3d']) > .wz-board-own-ink, .board-canvas:has(> canvas[data-map-look='chart'][data-view='3d']) > .wz-board-ink-sheet canvas.ink-committed{ filter:drop-shadow(1px 1px 0 #F6F4EA) drop-shadow(-1px -1px 0 #F6F4EA) drop-shadow(1px -1px 0 #F6F4EA) drop-shadow(-1px 1px 0 #F6F4EA); }
+.board-canvas:has(> canvas[data-map-look='arbor'][data-view='3d']) > .wz-board-own-ink, .board-canvas:has(> canvas[data-map-look='arbor'][data-view='3d']) > .wz-board-ink-sheet canvas.ink-committed{ filter:drop-shadow(1px 1px 0 #EADCBB) drop-shadow(-1px -1px 0 #EADCBB) drop-shadow(1px -1px 0 #EADCBB) drop-shadow(-1px 1px 0 #EADCBB); }

@@ -10,7 +10,7 @@ import { wholePageSettings } from '../store/wholePageSettings';
 import { safeFilenameBase } from '../store/pageExport';
 import { docSettingsOf, hasMadeDoc, setDocSetting } from './docSettings';
 
-export const WAYS_OUT = ['docx', 'pdf', 'html', 'md', 'txt', 'pdf-page', 'pdf-script', 'fountain', 'fdx'] as const;
+export const WAYS_OUT = ['docx', 'pdf', 'html', 'epub', 'md', 'txt', 'pdf-page', 'pdf-script', 'fountain', 'fdx'] as const;
 export type WayOut = (typeof WAYS_OUT)[number];
 export const isWayOut = (v: unknown): v is WayOut => typeof v === 'string' && (WAYS_OUT as readonly string[]).includes(v);
 export const NAME_MAX = 200;

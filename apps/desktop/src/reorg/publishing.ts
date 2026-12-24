@@ -1,5 +1,7 @@
 import { countDoc, startPages } from './countDoc';
 import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
+import { isIndexSection } from '../store/bookIndex';
+import { indexPrint, indexWords } from './indexActs';
 import { namedKindOf } from '../store/boardKind';
 import { citesAreNotes, citesOut } from '../store/citePrinter';
 import { rowBooks } from '../store/seriesPlan';
@@ -7,7 +9,7 @@ import type { JournalEntry } from '../types';
 import { getJournalEntry, getProject, isAutoSet } from '../store/persistence';
 import { exportPageFiles, safeFilenameBase, dateStampFallback } from '../store/pageExport';
 import { firstLine } from '../store/entryText';
-import { wordCount } from '../store/wordCount';
+import { wordCount, wordsInFigures } from '../store/wordCount';
 import { decorateMarkdownForCard } from '../store/draftDecoration';
 import { triggerDownload } from '../store/download';
 import { copyText } from '../store/clipboard';
@@ -27,9 +29,11 @@ import { castFigures, figureMarker, liftFigures, putFigures, stripMarkers, withF
 import { castEntries } from '../store/worldSections';
 import { holdMap, readyArt } from '../store/figureArt';
 import { isMapSection, mapFigure } from '../store/worldMapOut';
+import { isTreeSection, treeFigure, treeStands } from '../store/worldTreeOut';
 import { deskTerm } from '../store/deskLexicon';
 import type { Guide } from '../store/figureCaptions';
 import { stripLine } from '../store/markRuns';
+import { parseTitlePage, type TitleSheetFields } from '../store/titlePage';
 import { anchorComments, commentCount } from '../store/commentAnchors';
 import { REORG, reorgFor } from './flag';
 import { getTheme } from '../store/theme';
@@ -54,6 +58,11 @@ export interface PubViewPart extends PubPart {
   view: string;
   /** no words and no ink: the view says so in a line, the file says nothing */
   empty: boolean;
+  /** her Index (reorg/indexActs.ts): the Doc it reads, and its words with the pages as laid (the PDF's) */
+  index?: string;
+  indexPaged?: (ids: readonly string[], plan: PubPlan | null) => ReturnType<NonNullable<PubPart['builds']>>;
+  /** a Title Page's five fields, which the e-book sets as its title page (reorg/publishEpub.ts) */
+  sheet?: TitleSheetFields;
   /** Word only (D7): its characters go as they are (a screenplay, a board, a template that is not prose); the page's own face and size when she chose them */
   plain?: boolean;
   face?: string;
@@ -122,12 +131,12 @@ export function publicationFacts(entryId: string): BxPart[] {
     const e = getJournalEntry(r.id);
     const fills = !!e && buildsContents(e) && contentsRows(r.id, named).length > 0;
     // her Map Section is its picture: never a Section with no words
-    return { id: r.id, n: r.n, heading: r.heading, empty: !e || (!fills && !isMapSection(e) && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
+    return { id: r.id, n: r.n, heading: r.heading, empty: !e || (!fills && !isMapSection(e) && !treeStands(e) && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
   });
 }
 
 /** The Doc this page is a Part of, read from the store (the caller flushes the open page's typing first). Null: no such page. With `said`, her Comments go with the words, for the Word file alone: their ends are written into a copy of each Part's words and their own words are gathered there (store/commentAnchors.ts). */
-export function readPublication(entryId: string, said?: string[]): PubDoc | null {
+export function readPublication(entryId: string, said?: string[], /** her Index's marks, written into a copy of each Section's words (reorg/indexActs.ts) */ mark?: (id: string, text: string) => string): PubDoc | null {
   const e0 = getJournalEntry(entryId);
   if (!e0) return null;
   const set = e0.projectId ? getProject(e0.projectId) : null;
@@ -139,14 +148,21 @@ export function readPublication(entryId: string, said?: string[]): PubDoc | null
   const cited = rows.flatMap((r) => citedBy(getJournalEntry(r.id)?.text ?? ''));
   const counters: FigureCounters = { figure: 0, table: 0 };   // numbered through the whole piece, as on her screen
   rows.forEach((r, i) => {
-    const hers = getJournalEntry(r.id);
-    if (!hers) return;
+    const stored = getJournalEntry(r.id);
+    if (!stored) return;
+    const hers = mark ? { ...stored, text: mark(r.id, stored.text ?? '') } : stored;
     // her Map Section is its picture alone (store/worldMapOut.ts): no words of it, and no heading over it
     const chart = isMapSection(hers);
+    // her Family Tree is one picture under the Section's name (store/worldTreeOut.ts); with nobody in it, nothing
+    const family = isTreeSection(hers);
     // a Sources Section with nothing of hers in it goes out as the list it builds (store/builtSources.ts): read here from every Section, again from the chosen ones as a file is made
-    const builds = !chart && buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : hers;
-    const e = said && !builds ? withComments(made0, said) : made0;
-    const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !e.pageSettings?.template);
+    // HER INDEX (store/bookIndex.ts): a Section that builds itself too. Here its entries stand with no page: the pages are a whole layout, worked out only where they are shown or go out
+    const index = made && set && isIndexSection(hers) ? set.id : null;
+    const indexAs = (ids: readonly string[] | null, plan: PubPlan | null, numbers: boolean): JournalEntry => ({ ...hers, text: indexWords(indexPrint(r.id, index!, { ids, plan, numbers })) });
+    const builds = !chart && !family && !index && buildsItself(hers), made0 = builds ? withBuilt(hers, cited) : index ? indexAs(null, null, false) : hers;
+    const fields = (made: JournalEntry) => { if (!made.text) return null; const f = exportPageFiles(made); return { md: f.md, txt: f.txt, src: f.src, html: markdownToHtml(f.src) }; };
+    const e = said && !builds && !index ? withComments(made0, said) : made0;
+    const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !!index || !e.pageSettings?.template);
     // footnotes and endnotes (Nick ruled A, Nov 21): the note lines leave the words, each [^label] in them becomes a private marker the file's own numbering replaces (publishingText.ts layNotes), and the notes go beside the Part already written for the three formats
     // Chicago's cites become notes before hers are read, so the two are numbered together; the others are turned by the file's own words (store/pageExport.ts), so the count leaves them out
     const printed = prose ? citesOut(e.text ?? '', e.id) : e.text ?? '', out = prose && citesAreNotes(e.id) ? printed : e.text ?? '';
@@ -164,20 +180,23 @@ export function readPublication(entryId: string, said?: string[]): PubDoc | null
     const faced = facedFor();
     const map = chart ? mapFigure(hers, figureWords()) : null;
     if (map) holdMap(map);
-    const lifted = faced ?? (map ? { text: figureMarker(0), figures: [map] } : prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE });
+    const tree = family ? treeFigure(hers, figureWords()) : null;
+    const sheet = isTitlePage(e) ? parseTitlePage(e.text ?? '') : null;
+    const lifted = faced ?? (map || tree ? { text: figureMarker(0), figures: [(map ?? tree)!] } : prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE });
     const files = exportPageFiles({ ...e, text: lifted.text });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
-    const words = builds ? 0 : wordCount(files.bare);   // N-2: a number written in the file is not a word she wrote; a built list is not her words
+    const words = builds || index ? 0 : wordCount(files.bare) + (prose && !faced ? wordsInFigures(e.text ?? '') : 0);   // N-2: a number written in the file is not a word she wrote; a built list is not her words. Her figures were lifted out of `bare`: their cells and captions are hers (Fable, Dec 24: one count)
     const web = prose ? markdownToHtml(files.src) : '';
     parts.push({
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
-      view: faced || map ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => (lifted.figures.length === 0 ? decorateMarkdownForCard(t, null) : putFigures(decorateMarkdownForCard(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text, null), lifted.figures, 'html', inlineHtml)), !!nb),
-      empty: builds ? !e.text : !chart && isEmptyPart(e, words) && lifted.figures.length === 0,
-      ...(chart ? { bare: true } : {}),
+      view: faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => (lifted.figures.length === 0 ? decorateMarkdownForCard(t, null) : putFigures(decorateMarkdownForCard(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text, null), lifted.figures, 'html', inlineHtml)), !!nb),
+      empty: builds || index ? !e.text : !chart && !family && isEmptyPart(e, words) && lifted.figures.length === 0,
+      ...(chart || (family && !tree) ? { bare: true } : {}), ...(tree ? { pictured: true } : {}),
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
       ...(prose || isTitlePage(e) ? {} : { plain: true }),
+      ...(sheet ? { sheet } : {}),
       cites: citedBy(hers.text ?? ''),
       ...(builds ? { builds: (chosen: readonly string[], ids: readonly string[]) => {
         const made = withBuilt(hers, chosen, ids);
@@ -187,6 +206,7 @@ export function readPublication(entryId: string, said?: string[]): PubDoc | null
         const put = (s: string, how: 'md' | 'txt' | 'html') => putFigures(s, cast.figures, how, inlineHtml);
         return { md: put(f.md, 'md'), txt: put(f.txt, 'txt'), src: f.src, html: put(held, 'html'), figures: cast.figures, webHeld: held };
       } } : {}),
+      ...(index ? { index, builds: (_c: readonly string[], ids: readonly string[]) => fields(indexAs(ids, null, false)), indexPaged: (ids: readonly string[], plan: PubPlan | null) => fields(indexAs(ids, plan, true)) } : {}),
       ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : {}),
       ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
       ...pageKeys(e),
@@ -358,11 +378,16 @@ export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, p
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
 }
 
+// HER INDEX IN THE PDF carries the pages as laid; the other files carry the entries alone (Word's own index marks are still to come)
+function withPages(parts: readonly PubViewPart[], plan: PubPlan | null): readonly PubViewPart[] {
+  return parts.map((p) => (p.indexPaged ? { ...p, builds: (_c: readonly string[], ids: readonly string[]) => p.indexPaged!(ids, plan) } : p));
+}
+
 /** PDF, D7: the same again, set in the manuscript face (store/prosePdf.ts). `missing`: the face lacks these characters, so there is no file. */
 export async function downloadProsePdf(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<'ok' | 'failed' | { missing: string[] }> {
   try {
     await withArt(doc, ids, attach);
-    const out = prosePdf(doc.title, doc.parts, ids, await prosePdfFonts(), plan, attach);
+    const out = prosePdf(doc.title, withPages(doc.parts, plan), ids, await prosePdfFonts(), plan, attach);
     if (!out) return 'failed';
     if ('missing' in out) return out;
     return triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.pdf`, out.bytes, 'application/pdf') ? 'ok' : 'failed';
@@ -387,11 +412,22 @@ export async function downloadPublication(doc: PubDoc, format: PubFormat, ids: r
   return !!f && triggerDownload(named ? named + f.filename.slice(f.filename.lastIndexOf('.')) : f.filename, f.content, f.mime);
 }
 
+/** An e-book (.epub): the same Sections, Plan and attachments, a Section a file (reorg/publishEpub.ts, loaded when she asks for it). False when nothing was chosen or the download could not start. */
+export async function downloadEpub(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, title?: string): Promise<boolean> {
+  try {
+    const { epubBytes } = await import('./publishEpub');
+    const bytes = await epubBytes(doc, ids, plan, attach, title || doc.name.trim() || fileBase(doc, null, doc.parts.length));
+    return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.epub`, new Uint8Array(bytes), 'application/epub+zip');
+  } catch {
+    return false;   // a picture that could not be drawn is left out with its line; anything worse saves nothing and says so
+  }
+}
+
 /** The PDF's own laid pages, for the Export window's preview: what the file would hold, page by page. */
 export async function publicationPages(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Promise<PdfPage[] | null> {
   try {
     await withArt(doc, ids, attach);
-    const out = prosePdf(doc.title, doc.parts, ids, await prosePdfFonts(), plan, attach);
+    const out = prosePdf(doc.title, withPages(doc.parts, plan), ids, await prosePdfFonts(), plan, attach);
     return out && 'pages' in out ? out.pages : null;
   } catch {
     return null;
