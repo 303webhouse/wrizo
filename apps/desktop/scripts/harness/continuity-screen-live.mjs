@@ -17,6 +17,7 @@
 //   K14 as the pictures have it: the Page's mark can be seen on its white row; a Card's strip carries its picture, or its letter where it has none
 //   K15 the foot stands at the menu's foot, before she presses and after
 //   K17 [theme] what she reads is readable (4.5 or better) on the Page's paper and on a Card, with the Page's tone light and dark
+//   K18 a scroll does not look her lines up again, and each kind stays beside its line (Fable, Dec 23, 11:13 pm)
 //   K16 a Page longer than one press can read (the road's own cap), or with no words, is said before anything is sent
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-continuity-<screen>.jpg.
 // Run:  node apps/desktop/scripts/harness/continuity-screen-live.mjs   (on the runner; a box turn on this machine)
@@ -30,7 +31,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 20;
+const WANT = 21;
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'mobile-b-frames');
 mkdirSync(FRAMES, { recursive: true });
 
@@ -229,6 +230,18 @@ await withHarness(async (app) => {
   }
   await frame('1366-toomuch');
   ok('K16 a Page longer than one press can read, or with no words, is said before anything is sent', J(said) === J([['This Page is more than one press can read.', false, 0], ['This Page has no words yet.', false, 0]]), { said });
+
+  // K18: a long Page, scrolled
+  await open({ words: SEVEN + '\n\nThe tide came in under the quay.'.repeat(80) });
+  await openBack();
+  await press('[data-cc-door]', 900);
+  await check();
+  const where = () => ev("(() => { const m = document.querySelector('[data-cc-margin]'); const r = Array.from(CSS.highlights.get('wz-cc-other') || [])[0]; return m && r ? { mark: Math.round(m.getBoundingClientRect().top), line: Math.round(r.getBoundingClientRect().top), finds: document.querySelector('.wz-cc-margin').dataset.ccFinds } : null; })()");
+  const was = await where();
+  const scrolled = await ev("(() => { let e = document.querySelector('.forward-only-editor'); while (e && !(e.scrollHeight > e.clientHeight + 100 && /(auto|scroll)/.test(getComputedStyle(e).overflowY))) e = e.parentElement; const box = e || document.scrollingElement; const top = box.scrollTop; for (let i = 1; i <= 8; i += 1) box.scrollTop = top + i * 10; return [box.className || box.tagName, box.scrollTop - top]; })()");
+  await sleep(800);
+  const now = await where();
+  ok('K18 a scroll does not look her lines up again, and each kind stays beside its line', !!was && !!now && scrolled[1] > 0 && now.line < was.line && Math.abs(was.mark - was.line) <= 8 && Math.abs(now.mark - now.line) <= 8 && now.finds === was.finds, { was, now, scrolled });
 
   await open({ answer: { ok: false, why: 'error' } });
   await openBack();
