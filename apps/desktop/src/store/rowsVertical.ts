@@ -1,4 +1,4 @@
-import { rowsFor } from './lineRows';
+import { holdsRows, rowsFor } from './lineRows';
 import { SEAM } from './seams';
 import { revealCaret } from './caretInView';
 
@@ -49,9 +49,10 @@ function whereIs(el: HTMLElement, rows: HTMLElement[], sel: Selection): Where | 
   let atRowStart = false;
   if (!row) {
     let next: Node | null = null;
-    if (fnode === el) next = el.childNodes[foff] ?? null;
-    else if (fnode.parentNode === el && fnode.nodeType === 3 && foff === (fnode as Text).length) next = fnode.nextSibling;
+    if (holdsRows(el, fnode)) next = fnode.childNodes[foff] ?? null;
+    else if (holdsRows(el, fnode.parentNode) && fnode.nodeType === 3 && foff === (fnode as Text).length) next = fnode.nextSibling ?? (fnode.parentNode !== el ? fnode.parentNode!.nextSibling : null);
     while (next && next.nodeType !== 1) next = next.nextSibling;
+    if (next && (next as Element).classList.contains('wz-chunk')) next = (next as Element).querySelector(':scope > .wz-row');
     if (next && (next as Element).classList.contains('wz-row')) { row = next as HTMLElement; atRowStart = true; }
   }
   if (!row) return null;
@@ -144,7 +145,11 @@ export function rowsVerticalKey(el: HTMLElement, e: KeyboardEvent): boolean {
     const cut = !!box && !empty && g.x - box.left > 2;
     // beside a page's seam the browser's Down and Up jump past the whole paragraph (and more): those steps are this file's, line by line, the seam being no line
     const seamed = [R.rows[w.at - 1], w.row, R.rows[w.at + 1]].some((r) => !!r && r.getElementsByClassName(SEAM).length > 0);
-    if (g.owned || seamed) {
+    // on a long page (rows in chunks, store/lineRows.ts §3) the browser loses its way across a chunk's edge and at an empty row inside one: those steps are this file's. Between two rows of words in one chunk it steps as ever
+    const next = R.rows[w.at + (e.key === 'ArrowUp' ? -1 : 1)];
+    const lineH = own.length ? Math.min(...own.map((q) => q.height)) : 0;
+    const crosses = R.chunk > 0 && !!next && (next.parentNode !== w.row.parentNode || empty || R.lines[w.at + (e.key === 'ArrowUp' ? -1 : 1)] === '') && (empty || (!!box && (e.key === 'ArrowUp' ? box.top <= Math.min(...own.map((q) => q.top)) + lineH * 0.6 : box.top >= Math.max(...own.map((q) => q.top)) - lineH * 0.6)));
+    if (g.owned || seamed || crosses) {
       // THE RUN IS OURS from the first step this file took in it: the browser's own goal column is now the caret's drawn column (a glyph's width from the writer's), so every further Up and Down of the run goes line by line at the run's column,
       // through the row's own lines and into the next row (its first line going down, its last going up); at the page's first or last line the browser has the key
       const dir = e.key === 'ArrowUp' ? -1 : 1;

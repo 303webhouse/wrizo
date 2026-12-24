@@ -1,4 +1,5 @@
 // each logical line is its own inline-block row (`wz-row`, contain: layout style) with the '\n' left between rows, so textContent, innerText and copied text are byte-identical to one block while a keystroke lays out one row [lineRows §1]
+// a long page holds its rows in chunks (`wz-chunk`), one more inline-block around them and nothing else: see [lineRows §3] below
 import { decorateLineForCard, EOF_GUARD, HAS_NUMBER, readEditorPlainText } from './draftDecoration';
 import { listNumbers, readLead } from './markRuns';
 import { outlineNumbers, outlineRows } from './outlineText';
@@ -30,6 +31,175 @@ export interface Rows {
   /** N-1: some row carries a counted number (so a page that stopped being a list knows to look once more). */
   /** the rows that wore a counted number the last time it was drawn: the next draw visits these and the rows that have a number now, and no other (N-1, Fable's 9:10 pm 5) */
   numberedRows: HTMLElement[];
+  /** A LONG page's rows stand in chunks of about this many (0: a short page, its rows the editor's own children). Set at mount, or at a pause once the page has grown long. */
+  chunk: number;
+  /** when a page is chunked (how many rows), and how big a chunk is */
+  rule: { at: number; size: number };
+  /** the pause's timer for evening the chunks out (null: none waiting), and whether an input method is composing */
+  tidy: number | null;
+  composing: boolean;
+}
+
+// LONG PAGES [lineRows §3] (FIX, Dec 23; Nick: "yes, build it"). Every row in one block meant every key lay out the whole page's line of boxes: at 50,000 words the browser spent 15 ms a key, 4 with
+// the rows held in chunks. A chunk is an inline-block as wide as the editor around some rows and the '\n' between them; chunks have a '\n' between them as rows do. So the text, innerText, copy and the
+// browser's own editing read what they read before; only "a row is the editor's own child" is no longer so. A short page is exactly as it was. `window.__wzChunk` lets a check set the two numbers.
+const CHUNK_AT = 400, CHUNK = 128;
+declare global { interface Window { __wzChunk?: { at: number; size: number } | null } }
+const isChunk = (n: Node | null | undefined): n is HTMLElement => !!n && n.nodeType === 1 && (n as HTMLElement).classList.contains('wz-chunk');
+const isRow = (n: Node | null | undefined): n is HTMLElement => !!n && n.nodeType === 1 && (n as HTMLElement).classList.contains('wz-row');
+/** The editor's rows in order, chunked or not. */
+export const ROW_SELECTOR = ':scope > .wz-row, :scope > .wz-chunk > .wz-row';
+export const rowsIn = (el: Element): HTMLElement[] => Array.from(el.querySelectorAll<HTMLElement>(ROW_SELECTOR));
+/** Whether `n` holds rows: the editor itself, or one of its chunks. */
+export const holdsRows = (el: Element, n: Node | null | undefined): boolean => !!n && (n === el || (isChunk(n) && n.parentNode === el));
+// the next thing in the text after `n`, a row or a separator, stepping into and out of chunks
+function nextInOrder(el: HTMLElement, n: Node | null): Node | null {
+  let x: Node | null = n ? n.nextSibling ?? (n.parentNode !== el ? n.parentNode?.nextSibling ?? null : null) : el.firstChild;
+  while (isChunk(x)) x = x.firstChild ?? x.nextSibling;
+  return x;
+}
+// the last row before `n` in the text, or null
+function rowBefore(el: HTMLElement, n: Node): HTMLElement | null {
+  let host: Node | null = n.parentNode;
+  let p: Node | null = n.previousSibling;
+  for (;;) {
+    for (; p; p = p.previousSibling) {
+      if (isRow(p)) return p;
+      if (isChunk(p)) { const rs = p.querySelectorAll<HTMLElement>(':scope > .wz-row'); if (rs.length) return rs[rs.length - 1]!; }
+    }
+    if (!host || host === el) return null;
+    p = host.previousSibling;
+    host = host.parentNode;
+  }
+}
+// the separator before (after) a row, which for a chunk's first (last) row stands outside the chunk
+const sepBeside = (row: HTMLElement, side: 'previousSibling' | 'nextSibling'): Node | null => row[side] ?? (isChunk(row.parentNode) ? row.parentNode[side] : null);
+// AT HER PAUSE, NEVER IN A KEY (Fable's (i)): an edit leaves its new rows in the chunk it met, however big that makes it; 0.7 s after her last write the chunks are made and evened out, and the
+// caret is put back where it was. A composition or a selection she is holding waits for the next pause.
+const PAUSE = 700;
+// A FIGURE'S BLOCK STANDS WHOLE IN ONE CHUNK (Fable, Dec 23, 7:59 pm; store/figureDraw.ts: a block's first row draws over all of its rows): no chunk begins on a line inside one
+const insideBlock = (lines: readonly string[], i: number): boolean => { const b = lines[i] === undefined ? null : figureBoundsAt(lines, i); return !!b && b[0] < i; };
+// where to part `n` rows that begin at line `from`: near equal parts of about `size`, each edge run on past the end of a block it would fall in
+function partsOf(lines: readonly string[], from: number, n: number, size: number): number[] {
+  const parts = Math.max(1, Math.ceil(n / size)), per = Math.ceil(n / parts);
+  const at = [0];
+  for (let p = 1; p < parts; p++) {
+    let c = Math.max(p * per, at[at.length - 1]! + 1);
+    while (c < n && insideBlock(lines, from + c)) c++;
+    if (c < n && c > at[at.length - 1]!) at.push(c);
+  }
+  return at;
+}
+// a chunk an edit left beginning inside a block gives the block's rows back to the chunk it began in
+function keepBlocks(R: Rows): void {
+  const all = chunksOf(R.el);
+  let from = 0;
+  for (let c = 0; c < all.length; c++) {
+    const chunk = all[c]!;
+    if (c > 0 && chunk.parentNode === R.el && insideBlock(R.lines, from)) {
+      let prev: Node | null = chunk.previousSibling;
+      while (prev && !isChunk(prev)) prev = prev.previousSibling;
+      const end = figureBoundsAt(R.lines, from)![1];
+      for (let n = end - from + 1; prev && n > 0 && chunk.firstElementChild; n--) {
+        const row = chunk.firstElementChild;
+        prev.appendChild(document.createTextNode('\n'));
+        prev.appendChild(row);
+        from++;
+        if (chunk.firstChild && chunk.firstChild.nodeType === 3) chunk.firstChild.remove();
+      }
+      if (!chunk.firstElementChild) { if (chunk.previousSibling && chunk.previousSibling.nodeType === 3) chunk.previousSibling.remove(); chunk.remove(); }
+    }
+    from += chunk.childElementCount;
+  }
+}
+// whether any chunk begins inside a block (only a page with a figure is walked)
+function blockCut(R: Rows): boolean {
+  if (!R.text.includes('```figure:')) return false;
+  let from = 0;
+  return chunksOf(R.el).some((c, i) => { const cut = i > 0 && insideBlock(R.lines, from); from += c.childElementCount; return cut; });
+}
+const chunksOf = (el: HTMLElement): HTMLElement[] => Array.from(el.children).filter(isChunk) as HTMLElement[];
+function uneven(R: Rows): boolean {
+  if (!R.chunk) return R.lines.length > R.rule.at;
+  const all = chunksOf(R.el);
+  return all.some((c) => c.childElementCount > R.chunk * 1.5 || (all.length > 1 && c.childElementCount < R.chunk / 2)) || blockCut(R);
+}
+function tidyLater(R: Rows): void {
+  if (R.tidy !== null) window.clearTimeout(R.tidy);
+  R.tidy = window.setTimeout(() => tidyRows(R), PAUSE);
+}
+// a short page that has grown long: its rows are wrapped where they stand
+function wrapRows(R: Rows): void {
+  const { el } = R;
+  const rows = rowsIn(el);
+  const at = partsOf(R.lines, 0, rows.length, R.chunk);
+  for (let p = 0; p < at.length; p++) {
+    const fresh = document.createElement('span');
+    fresh.className = 'wz-chunk';
+    el.insertBefore(fresh, rows[at[p]!]!);
+    const last = rows[(at[p + 1] ?? rows.length) - 1]!;
+    for (let n: Node | null = rows[at[p]!]!; n;) { const after: Node | null = n.nextSibling; fresh.appendChild(n); if (n === last) break; n = after; }
+  }
+}
+function tidyRows(R: Rows): void {
+  R.tidy = null;
+  const { el } = R;
+  if (ROWS.get(el) !== R || !el.isConnected) return;
+  const sel = window.getSelection();
+  const node = sel && sel.rangeCount ? sel.anchorNode : null;
+  const inside = !!node && el.contains(node);
+  if (R.composing || R.stale || (inside && !sel!.isCollapsed)) { tidyLater(R); return; }
+  if (!uneven(R)) return;
+  const off = inside ? sel!.anchorOffset : 0;
+  const at = inside ? rowsOffsetOf(R, node!, off) : null;
+  if (!R.chunk) { R.chunk = R.rule.size; wrapRows(R); }
+  else for (const c of chunksOf(el)) balance(R, c);
+  keepBlocks(R);
+  // the caret back at the very point it held, where that point still stands
+  if (at !== null) {
+    if (node!.isConnected && el.contains(node!) && off <= (node!.nodeType === 3 ? (node as Text).length : node!.childNodes.length)) sel!.collapse(node!, off);
+    else placeRowsCaret(R, Math.min(at, R.text.length));
+  }
+  verifyRows(R);
+}
+
+const chunkHtml = (rows: string[], size: number, lines: readonly string[]): string => {
+  const at = partsOf(lines, 0, rows.length, size);
+  return at.map((from, p) => `<span class="wz-chunk">${rows.slice(from, at[p + 1] ?? rows.length).join('\n')}</span>`).join('\n');
+};
+// keep a chunk near its size, by MOVING its rows (never remaking them: a row keeps its marks and its page seam): a small one joins its neighbour, a large one is parted. Only ever at her pause (tidy)
+function balance(R: Rows, chunk: HTMLElement): void {
+  const { el, chunk: size } = R;
+  if (chunk.parentNode !== el) return;
+  const rowCount = (c: HTMLElement) => c.childElementCount;   // a chunk's elements are its rows; the separators are text
+  const beside = (c: HTMLElement, side: 'previousSibling' | 'nextSibling'): HTMLElement | null => { let n = c[side]; while (n && !isChunk(n)) n = n[side]; return n as HTMLElement | null; };
+  if (rowCount(chunk) < size / 2) {
+    const after = beside(chunk, 'nextSibling'), before = after ? null : beside(chunk, 'previousSibling');
+    if (after) {
+      after.insertBefore(document.createTextNode('\n'), after.firstChild);
+      while (chunk.lastChild) after.insertBefore(chunk.lastChild, after.firstChild);
+      while (chunk.nextSibling && chunk.nextSibling !== after) chunk.nextSibling.remove();
+      chunk.remove();
+      chunk = after;
+    } else if (before) {
+      before.appendChild(document.createTextNode('\n'));
+      while (chunk.firstChild) before.appendChild(chunk.firstChild);
+      while (chunk.previousSibling && chunk.previousSibling !== before) chunk.previousSibling.remove();
+      chunk.remove();
+      chunk = before;
+    }
+  }
+  const rows = Array.from(chunk.querySelectorAll<HTMLElement>(':scope > .wz-row'));
+  if (rows.length <= size * 1.5) return;
+  const at = partsOf(R.lines, R.rows.indexOf(rows[0]!), rows.length, size);
+  for (let p = at.length - 1; p >= 1; p--) {
+    const fresh = document.createElement('span');
+    fresh.className = 'wz-chunk';
+    for (let n: Node | null = rows[at[p]!]!; n;) { const after: Node | null = n.nextSibling; fresh.appendChild(n); n = after; }
+    if (chunk.lastChild && chunk.lastChild.nodeType === 3) chunk.lastChild.remove();   // the '\n' that now stands between the two chunks
+    el.insertBefore(fresh, chunk.nextSibling);
+    el.insertBefore(document.createTextNode('\n'), fresh);
+  }
 }
 
 // What was last WRITTEN into each row, compared instead of the row's innerHTML: the browser's serialisation of our string is not
@@ -114,17 +284,29 @@ function markupOf(row: HTMLElement): string {
   return c.innerHTML;
 }
 
+// an input method at work: its own text node must not be moved under it
+const HEARD = new WeakSet<HTMLElement>();
+function hearComposition(el: HTMLElement): void {
+  if (HEARD.has(el) || typeof el.addEventListener !== 'function') return;   // a stand-in editor (a check) hears nothing
+  HEARD.add(el);
+  el.addEventListener('compositionstart', () => { const R = ROWS.get(el); if (R) R.composing = true; });
+  el.addEventListener('compositionend', () => { const R = ROWS.get(el); if (R) R.composing = false; });
+}
+
 /** Render the whole page as rows (mount, and the recovery path). The caret is placed by the caller. */
 export function mountRows(el: HTMLElement, text: string, caret: number | null): Rows {
   const lines = text.split('\n');
-  const R: Rows = { el, lines, starts: [], rows: [], text, revealLine: -1, dirty: null, stale: false, hint: null, keep: null, lensDrawn: false, numberedRows: [] };
+  const rule = (typeof window !== 'undefined' && window.__wzChunk) || { at: CHUNK_AT, size: CHUNK };
+  const R: Rows = { el, lines, starts: [], rows: [], text, revealLine: -1, dirty: null, stale: false, hint: null, keep: null, lensDrawn: false, numberedRows: [], chunk: lines.length > rule.at ? rule.size : 0, rule, tidy: null, composing: false };
   recomputeStarts(R);
   const at = caret === null ? -1 : lineOf(R, caret);
   const bodies = lines.map((l, i) => lineHtml(lines, i, i === at ? localCaret(R, i, caret) : null, R));
-  el.innerHTML = bodies.map(rowSpan).join('\n');
-  R.rows = [...el.children].filter((c) => c.classList.contains('wz-row')) as HTMLElement[];
+  if (R.chunk) el.innerHTML = chunkHtml(bodies.map(rowSpan), R.chunk, lines);
+  else el.innerHTML = bodies.map(rowSpan).join('\n');
+  R.rows = R.chunk ? rowsIn(el) : [...el.children].filter((c) => c.classList.contains('wz-row')) as HTMLElement[];
   R.rows.forEach((row, i) => written.set(row!, bodies[i]!));
   R.revealLine = at;
+  hearComposition(el);
   ROWS.set(el, R);
   applyOutlineLens(R);
   applyListNumbers(R);
@@ -179,7 +361,7 @@ export function applyListNumbers(R: Rows): void {
 /** The host switched a page's template under a mounted editor (the picker): draw or clear the lens now, without waiting for the next write. */
 export function refreshLens(el: HTMLElement): void { const R = ROWS.get(el); if (R) applyOutlineLens(R); }
 
-export function detachRows(el: HTMLElement): void { ROWS.delete(el); }
+export function detachRows(el: HTMLElement): void { const R = ROWS.get(el); if (R && R.tidy !== null) window.clearTimeout(R.tidy); ROWS.delete(el); }
 
 // Replace OLD lines [a, b] (inclusive) with `mid`, in the model and the DOM. Everything strictly between row a-1 and row b+1 is
 // removed and rebuilt (the separators on both sides included), so whatever a native edit left there - a character typed into a
@@ -192,16 +374,27 @@ function replaceRegion(R: Rows, a: number, b: number, mid: string[], caret: numb
   R.lines.splice(a, b - a + 1, ...mid);
   recomputeStarts(R, a);
   const inner = mid.map((l, k) => lineHtml(R.lines, a + k, localCaret(R, a + k, caret), R));
-  const html = (prev ? '\n' : '') + inner.map(rowSpan).join('\n') + (next ? '\n' : '');
   const range = document.createRange();
   if (prev) range.setStartAfter(prev); else range.setStart(el, 0);
   if (next) range.setEndBefore(next); else range.setEnd(el, el.childNodes.length);
   range.deleteContents();
+  // on a long page the new rows go into the chunk of the row before them (else of the row after); the deletion left the two rows' chunks standing side by side with nothing between
+  const rows = inner.map(rowSpan).join('\n');
+  const whole = R.chunk && !prev && !next;
+  const html = whole ? chunkHtml(inner.map(rowSpan), R.chunk, R.lines) : (prev ? '\n' : '') + rows + (next && (!R.chunk || !prev || !isChunk(next.parentNode) || prev.parentNode === next.parentNode) ? '\n' : '');
+  if (R.chunk && !whole) {
+    if (prev) range.setStartAfter(prev); else range.setStartBefore(next!);
+    range.collapse(true);
+  }
   const frag = range.createContextualFragment(html);
-  const fresh = [...frag.children].filter((c) => c.classList.contains('wz-row')) as HTMLElement[];
+  const fresh = Array.from(frag.querySelectorAll<HTMLElement>('.wz-row'));
   range.insertNode(frag);
   fresh.forEach((row, k) => written.set(row, inner[k]));
   R.rows.splice(a, b - a + 1, ...fresh);
+  if (R.chunk && !whole) {
+    const first = prev?.parentNode as HTMLElement | undefined, last = next?.parentNode as HTMLElement | undefined;
+    if (first && first !== last && isChunk(last)) el.insertBefore(document.createTextNode('\n'), last);
+  }
 }
 
 /** Make the page show `text` with the caret at `caret` (plain offsets): only the lines that changed, the rows a native edit left
@@ -283,6 +476,8 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
   applyListNumbers(R);
   placeSeams(el, R.rows, R.starts);
   if (caret !== null && !keptAsIs) placeRowsCaret(R, caret);
+  // any write puts a waiting evening-out off to her next pause; one that leaves a page or a chunk uneven asks for one
+  if (R.tidy !== null || uneven(R)) tidyLater(R);
   verifyRows(R);
   return true;
 }
@@ -356,12 +551,15 @@ export function rowsRectAt(el: HTMLElement, start: number, end: number): DOMRect
 /** The RAW offset (the EOF guard counted, as getCaretOffset always has) of a DOM point inside `el`, or null if it is not inside. */
 export function rowsOffsetOf(R: Rows, node: Node, offset: number): number | null {
   const { el } = R;
-  if (node === el) {
-    const child = el.childNodes[offset] ?? null;
-    return child === null ? R.text.length : offsetBeforeTop(R, child);
+  if (holdsRows(el, node)) {
+    const child = node.childNodes[offset] ?? null;
+    if (child !== null) return offsetBeforeTop(R, child);
+    if (node === el) return R.text.length;
+    const i = R.rows.indexOf(rowBefore(el, node.lastChild ?? node) ?? (node.lastChild as HTMLElement));
+    return i >= 0 ? R.starts[i] + R.lines[i].length : null;
   }
   let top: Node = node;
-  while (top.parentNode !== el) { if (!top.parentNode) return null; top = top.parentNode; }
+  while (!holdsRows(el, top.parentNode)) { if (!top.parentNode) return null; top = top.parentNode; }
   const base = offsetBeforeTop(R, top);
   if (base === null) return null;
   if (top === node) return base + (node.nodeType === 3 ? offset : 0);
@@ -371,19 +569,18 @@ export function rowsOffsetOf(R: Rows, node: Node, offset: number): number | null
   return base + r.toString().length;
 }
 
-// the offset at which a top-level child of the editor begins
+// the offset at which a row, a chunk or a separator begins
 function offsetBeforeTop(R: Rows, top: Node): number | null {
   if (top.nodeType === 1) {
     const elt = top as HTMLElement;
     if (elt.classList.contains('md-eof-guard')) return R.text.length;
-    const i = R.rows.indexOf(elt);
+    const i = R.rows.indexOf(isChunk(elt) ? elt.querySelector<HTMLElement>(':scope > .wz-row') ?? elt : elt);
     if (i >= 0) return R.starts[i];
   }
-  // a separator (or anything else at top level): it begins where the row before it ends
-  let p: Node | null = top.previousSibling;
-  while (p && !(p.nodeType === 1 && (p as HTMLElement).classList.contains('wz-row'))) p = p.previousSibling;
+  // a separator (or anything else beside the rows): it begins where the row before it ends
+  const p = rowBefore(R.el, top);
   if (!p) return 0;
-  const i = R.rows.indexOf(p as HTMLElement);
+  const i = R.rows.indexOf(p);
   return i >= 0 ? R.starts[i] + R.lines[i].length : null;
 }
 
@@ -424,13 +621,14 @@ export function rowsPointFor(R: Rows, target: number): { node: Node; offset: num
   // point on the PREVIOUS line's end, and a caret put there is drawn at the writing area's right margin.
   if (cands.length === 0 && row.firstChild === null) return { node: row, offset: 0 };
   if (local === 0) {
-    const sepBefore = row.previousSibling;
+    const sepBefore = sepBeside(row, 'previousSibling');
     if (sepBefore && sepBefore.nodeType === 3) return { node: sepBefore, offset: (sepBefore as Text).data.length };
-    const sepAfter = row.nextSibling;
+    const sepAfter = sepBeside(row, 'nextSibling');
     if (cands.length === 0 && sepAfter && sepAfter.nodeType === 3) return { node: sepAfter, offset: 0 };
   }
   if (cands.length) return cands[0];
-  return { node: el, offset: Array.prototype.indexOf.call(el.childNodes, row) };   // the empty page: before its one empty row
+  const host = row.parentNode ?? el;
+  return { node: host, offset: Array.prototype.indexOf.call(host.childNodes, row) };   // the empty page: before its one empty row
 }
 
 // THE CLOSED BLOCK (store/figureDraw.ts figureSnap): a figure's lines are never a place to type. On every move of the selection a caret on them goes off them, and the ends of a selection go out to the figure's edge, so a selection takes a figure whole or not at all.
@@ -587,7 +785,7 @@ export function readNativeEdit(el: HTMLElement, opts: { keepHint?: boolean } = {
     const a = h.a, b = h.b;
     const prev = a > 0 ? R.rows[a - 1] : null;
     const next = b < L - 1 ? R.rows[b + 1] : null;
-    if ((!prev || prev.parentNode === el) && (!next || next.parentNode === el)) {
+    if ((!prev || holdsRows(el, prev.parentNode)) && (!next || holdsRows(el, next.parentNode))) {
       const range = document.createRange();
       if (prev) range.setStartAfter(prev); else range.setStart(el, 0);
       if (next) range.setEndBefore(next); else range.setEnd(el, el.childNodes.length);
@@ -609,9 +807,9 @@ export function readNativeEdit(el: HTMLElement, opts: { keepHint?: boolean } = {
         // neighbours - is KEPT (writeRows compares its live markup instead of rebuilding it); anything else is rebuilt
         const row = R.rows[a];
         let kept = false;
-        if (a === b && mid.length === 1 && row && row.parentNode === el && row.textContent === mid[0] && !opts.keepHint) {
+        if (a === b && mid.length === 1 && row && holdsRows(el, row.parentNode) && row.textContent === mid[0] && !opts.keepHint) {
           const seq: Node[] = [];
-          for (let n: Node | null = prev ? prev.nextSibling : el.firstChild; n && n !== next; n = n.nextSibling) seq.push(n);
+          for (let n: Node | null = nextInOrder(el, prev); n && n !== next && seq.length < 4; n = nextInOrder(el, n)) seq.push(n);
           const sep = (n: Node | undefined) => !!n && n.nodeType === 3 && (n as Text).data === '\n';
           const want = (prev ? 1 : 0) + 1 + (next ? 1 : 0);
           kept = seq.length === want && (!prev || sep(seq[0])) && seq[prev ? 1 : 0] === row && (!next || sep(seq[seq.length - 1]));
@@ -671,7 +869,7 @@ export function verifyRows(R: Rows): void {
   else if (R.rows.length !== R.lines.length) why = `rows ${R.rows.length} vs lines ${R.lines.length}`;
   else for (let i = 0; i < R.rows.length; i++) {
     const row = R.rows[i];
-    if (!row || row.parentNode !== R.el) { why = `row ${i} missing or detached`; break; }
+    if (!row || !holdsRows(R.el, row.parentNode)) { why = `row ${i} missing or detached`; break; }
     if ((row.textContent ?? '').split(EOF_GUARD).join('') !== R.lines[i]) { why = `row ${i} text`; break; }
   }
   if (!why) return;
