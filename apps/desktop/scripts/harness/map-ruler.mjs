@@ -3,7 +3,7 @@
 //   R2  with no scale her first drag asks what the line stands for; Set makes an ordinary line in her ink and an ordinary Card that says it with #scale
 //   R3  the next drag says how many of hers it is
 //   R4  one Undo takes the label to the Trash and the line away
-//   R5  pressed again, the ruler is put away: a drag moves a Card as before; Esc puts it away too
+//   R5  pressed again, the ruler is put away: a drag on the Map draws ink as before; Esc puts it away too
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-ruler. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-ruler.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -66,7 +66,9 @@ await withHarness(async (app) => {
   await app.cdp('Input.insertText', { text: 'one day’s ride' });
   await sleep(200);
   await press('[data-ruler-ask] button');
-  await sleep(900);
+  // the Board saves a moment after an act: waited for
+  await until("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'mr-b')?.boxes ?? []).some((b) => /#scale/.test(b.text || ''))", 'the label saved', 8000);
+  await sleep(600);
   const made = await state();
   ok('R2 her first drag asks, and Set makes her line and its #scale label', /What does this line stand for\?/.test(asked.ask || '') && asked.strokes === 0 && made.strokes === 1 && made.labels.length === 1 && made.labels[0] === 'one day’s ride #scale' && made.ask === null, { ask: asked.ask, made });
 
@@ -85,10 +87,12 @@ await withHarness(async (app) => {
   await press(BUTTON);
   await press(BUTTON);
   const off = await state();
-  const card = await rect('.board-box[data-box-id="mr-card"]');
-  await drag([0.67, 0.112], [0.77, 0.2]);
-  const moved = await state();
-  ok('R5 pressed again the ruler is away and a drag moves her Card; Esc puts it away too', !escaped.sheet && escaped.pressed === 'false' && !off.sheet && moved.card !== null && card && Math.abs(moved.card - card.l) > 20, { escaped: [escaped.sheet, escaped.pressed], off: off.sheet, from: card?.l, to: moved.card });
+  const had = (await state()).strokes;
+  await drag([0.3, 0.45], [0.4, 0.47]);
+  await sleep(900);
+  const drawn = await state();
+  // (a Map opens as a drawing surface, so a plain drag on it draws)
+  ok('R5 pressed again the ruler is away and a drag draws her ink as before; Esc puts it away too', !escaped.sheet && escaped.pressed === 'false' && !off.sheet && drawn.strokes === had + 1 && drawn.says === null, { escaped: [escaped.sheet, escaped.pressed], off: off.sheet, strokes: [had, drawn.strokes] });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
