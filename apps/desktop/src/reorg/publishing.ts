@@ -114,9 +114,13 @@ const isEmptyPart = (e: JournalEntry, words: number): boolean => words === 0 && 
 
 /** What Before You Export reads (reorg/beforeExportRules.ts): each Part of the Doc in its order, with its number, its heading and whether it has no words. Light: no markup is built. */
 export function publicationFacts(entryId: string): BxPart[] {
-  return publicationList(entryId).rows.map((r) => {
+  const { rows } = publicationList(entryId);
+  // a Contents that fills itself has its rows to send: it is not a Section with no words
+  const named = rows.map((r) => ({ id: r.id, name: getJournalEntry(r.id)?.pageSettings?.name?.trim() ?? '', level: r.level }));
+  return rows.map((r) => {
     const e = getJournalEntry(r.id);
-    return { id: r.id, n: r.n, heading: r.heading, empty: !e || isEmptyPart(e, wordCount(exportPageFiles(e).txt)) };
+    const fills = !!e && buildsContents(e) && contentsRows(r.id, named).length > 0;
+    return { id: r.id, n: r.n, heading: r.heading, empty: !e || (!fills && isEmptyPart(e, wordCount(exportPageFiles(e).txt))) };
   });
 }
 

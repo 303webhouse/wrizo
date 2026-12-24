@@ -7,6 +7,7 @@
 //   C5  the Word file: the same names and pages, each after a line of dots
 //   C6  the PDF: each name's number is the page of the PDF its Section starts on
 //   C7  words of her own in that Section stand; no list is made
+//   C8  Before You Export does not count her Contents as a Section with no words
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -100,6 +101,9 @@ try {
     const given = NAMES.map((n) => Number((list?.t.match(new RegExp(`${n} ?\\.{3,} ?(\\d+)`)) || [])[1]));
     const real = NAMES.map((n) => (pages.find((p) => p !== list && p.t.includes(n)) ?? (list && list.t.lastIndexOf(n) > list.t.indexOf(n) ? list : null))?.n);
     ok('C6 [machina] the PDF: each name\'s number is the page its Section starts on', !!list && given.every((g, i) => g > 0 && g === real[i]), { given, real, list: list?.t.slice(0, 300), m: pages.length });
+    // every Section here has words, and her Contents fills itself: Before You Export has no Section with no words to name
+    const none = await ev("(() => { const b = document.querySelector('[data-export-window] [data-export-before]'); return b ? { there: true, empty: b.querySelector('[data-bx-line=\"emptyParts\"]')?.textContent ?? null } : { there: false }; })()");
+    ok('C8 [machina] Before You Export does not call her Contents a Section with no words', none.there && none.empty === null, none);
 
     await up('machina', 'My own list of what is here.');
     await publish();

@@ -143,7 +143,8 @@ function contentsRow(b: Block, g: Geo, room: number): Set {
       last.pieces.push(piece(` ${'.'.repeat(dots)}`), piece(num, room - indent - num.length * CHAR_PT));
     }
   }
-  return { lines, heading: false, tight: !b.toc!.last, left: g.left + indent, room: room - indent };
+  // every row is tight, so none stands apart from the one before it (paginate still gives the last one the paragraph's gap after it)
+  return { lines, heading: false, tight: true, left: g.left + indent, room: room - indent };
 }
 function setBlock(b: Block, g: Geo): Set {
   if (b.figure) return setFigure(b.figure, g);
@@ -228,7 +229,7 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
   for (let i = 0; i < sets.length; i += 1) {
     const s = sets[i], at = blocks[i].sec ?? 0, geo = geos[at];
     if (at !== g) { g = at; if (page().runs.length) turn(); else { page().g = g; y = geo.top; } before = null; }
-    if (before && !(before.tight && s.tight) && y < geo.top) y -= GAP;
+    if (before && !(before.tight && s.tight && !blocks[i - 1].toc?.last) && y < geo.top) y -= GAP;
     if (s.heading) {
       // the heading, a blank and the first line of what follows (with the notes they cite), or the next page
       const after = sets[i + 1];
