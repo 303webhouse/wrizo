@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useClearOfMenus } from '../studio/useClearOfMenus';
 
 // BG1 — the Beginnings (docs/wrizo-alpha/p1-wave.md §BG1, S3: "one grammar").
 // ONE component, two surfaces: the empty board's row and the empty page's row
@@ -116,6 +117,9 @@ interface BeginningsRowProps {
 }
 
 export function BeginningsRow({ surface, doors, onDismiss, faded = false }: BeginningsRowProps) {
+  // an open side menu lies over the Board: the row stands in the middle of what it leaves (Fable, Dec 24: a Map's five doors ran under it on a laptop)
+  const row = useRef<HTMLDivElement>(null);
+  const under = useClearOfMenus(row), clear = surface === 'board' && (under.left > 0 || under.right > 0);
   useEffect(() => {
     if (!onDismiss) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onDismiss(); };
@@ -125,7 +129,7 @@ export function BeginningsRow({ surface, doors, onDismiss, faded = false }: Begi
 
   if (doors.length === 0) return null;
   return (
-    <div className={`wz-beginnings${faded ? ' wz-beginnings--faded' : ''}`} data-beginnings={surface} data-faded={faded ? 'true' : 'false'}>
+    <div className={`wz-beginnings${faded ? ' wz-beginnings--faded' : ''}`} data-beginnings={surface} data-faded={faded ? 'true' : 'false'} ref={row} data-clear={clear ? '' : undefined} style={clear ? under : undefined}>
       {doors.map(door => (
         <button
           key={door.key}

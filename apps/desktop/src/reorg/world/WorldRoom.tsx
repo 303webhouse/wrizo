@@ -29,7 +29,12 @@ import { kindsOn } from '../../store/cardKinds';
 import { STUDIO_GATE } from '../../store/studioGate';
 import { DiceDoor } from '../../studio/dice/DiceDoor';
 import { worldDiceHost } from './worldDice';
+import { LeftOpenRow } from '../LeftOpenRow';
+import { WhereSaidOnCard } from '../WhereSaid';
 import { useWorldTrip, worldTrip } from './worldTrip';
+import { landRecord } from '../../store/boardLand';
+import { lookInForce } from '../../studio/map/looks/names';
+import { useArriving } from '../../studio/world/arriving';
 
 // THE WORLD ROOM (PRESETS-B; Fable, Dec 23; world-room-build-brief-dec23.md tip 1; the Wrizors' picture 01). One table with three things on it: People, the Map and the Timeline, each one of her Project's own
 // Boards, live, never a copy. People and the Timeline are lists of her Cards at reading size; only the Map is a Board's canvas. It lays itself out by the width it is GIVEN, never the window's (section 3a):
@@ -129,7 +134,7 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
 
 /** An opened Card: on a Board, or not written yet (a person, an event of an empty place). */
 interface Opened { slot: Side; board: string | null; card: string; draft?: Box; focusWhen?: true }
-interface Seat { top: number; right: number; width: number; height: number }
+interface Seat { top: number; right: number; width: number; bottom: number }
 
 const SplitMark = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M3 5h18v14H3zM12 5v14" /></svg>;
 
@@ -157,6 +162,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
     read();
     return () => watch.disconnect();
   }, [table]);
+  const theme = useTheme();
   const tier = width >= WIDE ? 'wide' : width >= MID ? 'mid' : 'narrow';
   // sizes go by the width the room is given: 0 at a 1366 screen's, 1 at a 2560's, even between (the stylesheet's --wt)
   const given = Math.min(1, Math.max(0, (width - 1366) / 1194));
@@ -179,6 +185,9 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   }, [menu]);
   const standing = (slot: Side): WorldBoard | undefined => byId(picked[slot]) ?? byId(room[slot].board);
   const peopleBoard = standing('people'), mapBoard = standing('map'), timelineBoard = standing('timeline');
+  // she has just come in: the theme's own arrival, once (studio/world/arriving.ts). Where it uncovers the land it waits for the land's picture; Machina's lays three sheets on the table, so it plays at once
+  const land = mapBoard ? landRecord(liveBoxes(getJournalEntry(mapBoard.id)?.boxes).find((b) => b.kind === 'board-meta')?.land) : null;
+  useArriving(table, { off: inSplit, picture: !land?.held || theme === 'machina' ? null : lookInForce(land.look, theme) === 'machina' ? '[data-map-land][data-painted]' : '[data-map-look]' });
   // the Page she came from: the split mark puts a panel's Board beside it, and her there
   const trip = worldTrip();
   const came = !inSplit && trip?.drawerId === drawerId && !trip.noSplit ? getJournalEntry(trip.pageId) : null;
@@ -219,14 +228,9 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
     const at = table?.querySelector<HTMLElement>(`[data-world-panel="${seatSlot}"] [data-world-body]`);
     if (!at) return;
     const r = at.getBoundingClientRect();
-    setSeat({ top: Math.round(r.top), right: Math.round(window.innerWidth - r.right), width: Math.round(r.width), height: Math.round(r.height) });
+    setSeat({ top: Math.round(r.top), right: Math.round(window.innerWidth - r.right), width: Math.round(r.width), bottom: Math.round(window.innerHeight - r.bottom) });   // its foot goes to the pop-up too, so the Card fills the body with nothing written on the page's root
   };
   useLayoutEffect(() => { if (open) seatAt(); }, [open?.card, tier, width, seatSlot]);   // eslint-disable-line react-hooks/exhaustive-deps
-  // the pop-up is drawn at the body's root: its height is handed to it there
-  useLayoutEffect(() => {
-    if (open && seat) document.body.style.setProperty('--wz-seat-h', `${seat.height}px`);
-    return () => { document.body.style.removeProperty('--wz-seat-h'); };
-  }, [open?.card, seat]);
 
   // ---- the opened Card's words: held for a moment, written on close, on the timer, on leaving and on the sign-out flush ----
   const openRef = useRef(open);
@@ -469,9 +473,11 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
           {...(!open.draft && open.board ? {
             where: boardName(getJournalEntry(open.board)?.text ?? '', ''),
             face: faceKind(openBoxes, openBox) ? <CardFace key={`face-${openBox.id}`} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }} boardId={open.board} /> : undefined,
-            facts: <CardFacts key={openBox.id} face={!!faceKind(openBoxes, openBox)} boardId={open.board} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }}
+            facts: <><CardFacts key={openBox.id} face={!!faceKind(openBoxes, openBox)} boardId={open.board} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }}
               pages={() => sectionsOf(place, 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(e.text) }))}
-              boards={() => boards.filter((b) => b.id !== open.board).map((b) => ({ id: b.id, title: b.name, boxes: liveBoxes(b.boxes) }))} />,
+              boards={() => boards.filter((b) => b.id !== open.board).map((b) => ({ id: b.id, title: b.name, boxes: liveBoxes(b.boxes) }))} />
+              <WhereSaidOnCard key={`said-${openBox.id}`} boardId={open.board} cardId={openBox.id} world={drawerId} />
+              <LeftOpenRow key={`open-${openBox.id}`} boxes={openBoxes} card={openBox} /></>,
           } : {})}
           fontFace={openBox.fontFace} fontSize={openBox.fontSize}
           onCommit={(text) => onTextRef.current(text)}

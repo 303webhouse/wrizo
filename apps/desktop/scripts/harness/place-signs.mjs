@@ -3,6 +3,7 @@
 //   B2  a drag moves it, and the Card's own x, y are what is saved; nothing else about it changes
 //   B3  Tab reaches it, it says its name and its Size, and Enter opens the Card
 //   B4  in the World room: one press opens the Card in the Timeline's place; zoomed in, its words keep their size
+//   B5  zoomed out (part C): a tower loses its name and is a dot, the town keeps its name, at its own size
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/place-signs.mjs
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -22,7 +23,7 @@ const J = (v) => JSON.stringify(v);
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
 const fs = await import('node:fs'); const FRAMES = process.env.WR_FRAMES;
-const WANT = 4;
+const WANT = 5;
 const T = '2026-04-01T00:00:00.000Z';
 
 await withHarness(async (app) => {
@@ -95,6 +96,15 @@ await withHarness(async (app) => {
   const zoomed = await look('.wz-world .board-canvas');
   await shot('signs-room-zoomed');
   ok('B4: in the room one press opens the Card in the Timeline\'s place; zoomed in, the words keep their size', room.signs.length === 2 && !!roomOpen && roomOpen.inTimeline && /Tern Light/.test(roomOpen.words ?? '') && zoomed.signs.every((s) => Math.abs(s.font - 16) < 0.8), J({ room: fontsOf(room), roomOpen, zoomed: fontsOf(zoomed) }));
+  // zoomed out to the Board's third step and below: MOBILE-B's plan says which names stand and which places are dots
+  for (let i = 0; i < 3; i += 1) { await q("document.querySelector('.wz-world [data-split-zoom=\"out\"]').click(); null"); await sleep(500); }
+  await sleep(900);
+  const scale = await q("Number(document.querySelector('.wz-world [data-split-board]').dataset.scale)");
+  const far = await look('.wz-world .board-canvas');
+  const marks = await q("Object.fromEntries([...document.querySelectorAll('.wz-world [data-sign]')].map((b) => [b.dataset.splitBox, b.querySelectorAll('.wz-place-sign rect').length]))");
+  await shot('signs-room-out');
+  const byId = Object.fromEntries(far.signs.map((s) => [s.id, s]));
+  ok('B5: zoomed out, the tower is a dot with no name and the town keeps its name, at its own size', scale <= 0.64 && byId.tern?.name === null && marks.tern === 1 && byId.varn?.name === 'Varn' && marks.varn === 6 && Math.abs(byId.varn.font - 16) < 0.8, J({ scale, far, marks }));
 });
 
 const failed = checks.filter((c) => !c.pass);

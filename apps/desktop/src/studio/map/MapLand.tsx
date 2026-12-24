@@ -12,11 +12,11 @@ import { paint, pictureOf } from './paint';
 const MapPicture = lazy(() => import('./looks/MapPicture'));   // loaded only where a map has a look of its own
 const ArborFrame = lazy(() => import('./arbor/Frame').then((m) => ({ default: memo(m.ArborFrame) })));   // Arbor's border, rose and title, only on her map
 
-export default function MapLand({ held, width, view, look, trying, title, keep, live, cover: growth }: {
+export default function MapLand({ held, width, view, look, trying, title, keep, cover: growth, live }: {
   /** the land under her brush, handed over as it is while she draws: nothing is packed or kept by for it (Fable, Dec 23, 11:19 pm) */
-  live?: Land | null; held: string; width: number; view?: '3d'; look?: string; /** `look` is one she is trying on */ trying?: boolean;
+  live?: Land | null; held: string; width: number; view?: '3d'; look?: string; /** `look` is one she is trying on */ trying?: boolean; /** her woods and marshes, where the land keeps them */ cover?: string;
   /** the Board's own name, and her Cards on it, both ways a share of the sheet's width: Arbor's title frame says the one and stands clear of the others */
-  title?: string; keep?: readonly { x: number; y: number; w: number; h: number }[]; /** her woods and marshes, where the land keeps them */ cover?: string }) {
+  title?: string; keep?: readonly { x: number; y: number; w: number; h: number }[] }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   // dark where the sheet's ink is light: read from the sheet itself, again whenever the sheet is drawn again (a change of theme)
   const [night, setNight] = useState<boolean | null>(null);
@@ -73,7 +73,7 @@ export default function MapLand({ held, width, view, look, trying, title, keep, 
       ) : null}
       {!live && name === 'arbor' && night !== null && land ? (
         // it comes with the picture: over the lines that stand while that is drawn, there would be two borders, two norths and her map's letters under the title (Fable, Dec 23, 11:25 pm)
-        <div style={{ opacity: covered ? 1 : 0, transition: covered ? 'opacity 330ms linear' : 'none' }}><Suspense fallback={null}><ArborFrame land={land} width={width} height={width / 1.6} name={title} view={view} keep={clearOf} /></Suspense></div>
+        <div data-map-frame="" style={{ opacity: covered ? 1 : 0, transition: covered ? 'opacity 330ms linear' : 'none' }}><Suspense fallback={null}><ArborFrame land={land} width={width} height={width / 1.6} name={title} view={view} keep={clearOf} /></Suspense></div>
       ) : null}
     </>
   );
