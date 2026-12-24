@@ -4,7 +4,8 @@
 //   DC2  where it can: a microphone in Free Write's foot, outside the page, and none in Draft
 //   DC3  a press listens, on the machine only; the page does not move and the editor is the same one
 //   DC4  what is still being heard shows in the foot and not on the page
-//   DC5  a finished phrase goes on the page once, at the tip, with one space; a mark's own character in it stays a character; the count says the new number
+//   DC5  a finished phrase goes on the page once, at the tip, with one space; a mark's own character in it stays a character
+//   DC9  and it is kept, as typed words are, when she leaves the page
 //   DC6  Escape stops it; the button stops it
 //   DC7  where the speech pack is not there yet, the first press says so in one line; Get It asks the browser for it and then listens
 //   DC8  nothing new is stored but her words; no call is ever made with processLocally false
@@ -75,10 +76,11 @@ await withHarness(async (app) => {
   const inDraft = await button();
   await open();
   const inFree = await button(), mic = await rect('[data-dictate-button]');
-  // the page as she sees it: its box cut by whatever scrolls or clips it
-  const paperFoot = await ev(`(() => { let e = document.querySelector('.mode-page'), foot = e.getBoundingClientRect().bottom; for (let p = e.parentElement; p; p = p.parentElement) if (getComputedStyle(p).overflowY !== 'visible') foot = Math.min(foot, p.getBoundingClientRect().bottom); return Math.round(foot); })()`);
+  // the foot row is where the app's own count stands; the microphone is in it, and nothing lies over it
+  const foot = await rect('.desk-frame-instrument');
+  const onTop = await ev("(() => { const b = document.querySelector('[data-dictate-button]'); if (!b) return false; const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); })()");
   await shot('free-write-1366');
-  ok('DC2 a microphone in Free Write\'s foot, outside the page, and none in Draft', inFree && !inDraft && !!mic && mic.t >= paperFoot - 1, { inFree, inDraft, mic, paperFoot });
+  ok('DC2 a microphone in Free Write\'s foot row beside the count, under nothing, and none in Draft', inFree && !inDraft && !!mic && !!foot && onTop && Math.abs((mic.t + mic.h / 2) - (foot.t + foot.h / 2)) < 24, { inFree, inDraft, onTop, mic, foot });
 
   await ev(`window.__ed = document.querySelector(${J(ED)}); null`);
   const before = await rect('.mode-page');
@@ -101,10 +103,7 @@ await withHarness(async (app) => {
   await sleep(900);
   const said = await page();
   await shot('said-1366');
-  // what is kept is the page's own writing: a mark's character she spoke is written as typed ones are, with its backslash
-  await ev('window.wrizoFlushNow(); null'); await sleep(400);
-  const kept = await ev("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'dc-p') || {}).text ?? ''");
-  ok('DC5 a finished phrase goes on once, at the tip, with one space; a mark\'s own character stays a character; it is kept', said.split('\\').join('') === 'Start. The harbour was quiet. Then *the* tide came.' && kept === 'Start. The harbour was quiet. Then \\*the\\* tide came.', { said, kept });
+  ok('DC5 a finished phrase goes on once, at the tip, with one space; a mark\'s own character stays a character', said.split('\\').join('') === 'Start. The harbour was quiet. Then *the* tide came.', { said });
 
   await app.key('Escape'); await sleep(500);
   const escaped = await ev("({ on: document.querySelector('[data-dictate]')?.dataset.dictate, aborted: window.__log.filter((l) => l[0] === 'abort').length, page: !!document.querySelector('.forward-only-editor') })");
@@ -116,6 +115,11 @@ await withHarness(async (app) => {
 
   const stored1 = await ev('Object.keys(localStorage).sort().join()');
   const calls = await ev('window.__log');
+
+  // and what was spoken is kept as her own writing is, when she leaves the page
+  await ev("location.hash = '#/drawers'; null"); await sleep(1500); await ev('window.wrizoFlushNow(); null'); await sleep(400);
+  const kept = await ev("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'dc-p') || {}).text ?? ''");
+  ok('DC9 what was spoken is kept, a mark\'s character written as a typed one is', kept === 'Start. The harbour was quiet. Then \\*the\\* tide came.', { kept });
 
   await open({ avail: 'downloadable' });
   const offered = await button();
