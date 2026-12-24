@@ -2927,3 +2927,5 @@ scriptPlanMeetMade=A new Structure made from {preset}.
 scriptPlanMeetReplaced=Structure replaced with {preset}.
 eventKind=Event
 eventFieldWhen=When
+figuresHead=Figures
+figuresNone=A picture, a table or a chart you add shows here.

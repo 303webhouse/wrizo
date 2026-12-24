@@ -45,6 +45,7 @@ import { menuTypeOf } from '../reorg/docSettings';
 import { tabWordFor } from '../reorg/pageTypes';
 import { ScriptNamesTab, type NamesHost } from '../reorg/ScriptNamesTab';
 import { StoryNamesTab } from '../reorg/StoryNamesTab';
+import { FiguresTab } from '../reorg/FiguresTab';
 import { useMiddleTab } from '../reorg/middleTab';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { isJournalPage } from '../reorg/railData';
@@ -387,7 +388,8 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // NAMES IN INK'S PLACE: a script's always; a story's where it has the Front menu, Draft and Revise (reorg/middleTab.ts). With the pen down it is Ink.
   const storyMiddle = useMiddleTab(reorgFront ? front?.entry?.id : undefined, open);
   const namesHere = (content.kind === 'draft' && !!content.script) || (storyMiddle === 'names' && frontInstrument?.value !== 'ink');
-  const frontList = reorgFront ? frontTabsFor(content.kind as DrawerKind, !!frontInstrument, namesHere).filter((id) => id !== 'parts' || !noSections) : [];
+  const figuresHere = !namesHere && storyMiddle === 'figures' && frontInstrument?.value !== 'ink' && content.kind !== 'freewrite';   // FIGURES in Ink's place: a Paper's, a Work's, an Article's (reorg/FiguresTab.tsx)
+  const frontList = reorgFront ? frontTabsFor(content.kind as DrawerKind, !!frontInstrument, namesHere, figuresHere).filter((id) => id !== 'parts' || !noSections) : [];
   const frontTab: FrontTab | undefined = !frontList.length ? undefined
     : front?.publishing ? 'parts'
     : frontInstrument?.value === 'ink' ? 'ink'
@@ -396,7 +398,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // THE TEXT TAB BY TYPE OF PAGE (Fable, Dec 22, 9:19 pm; reorg/TypedTextTab.tsx): a typed Page in Draft takes its type's layout, and its eye stands in the foot bar (10:13 pm)
   const typed = useTypedMenus(reorgFront && frontTab === 'text' && content.kind === 'draft' && content.structure !== 'screenplay' ? front?.entry?.id : undefined, open);
   // THE ONE SET OF WORDS (Nick, Nov 30): the tabs read Text · Ink · Sections in every theme; with the switch off, a kind-head theme's first tab takes its Format word again
-  const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts', names: 'scriptNames' };
+  const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts', names: 'scriptNames', figures: 'reorgMiddleFigures' };
   // the Page's own type may give a tab its word (reorg/pageTypes.ts tabWordFor: only where its inside is built); a Page with no type keeps the theme's word
   const frontType = front?.entry ? menuTypeOf(front.entry.id) : null;
   // the middle one says what it holds, Names or Ink, whatever the type's own word there is
@@ -458,7 +460,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         <SliverInstrumentRow
           // FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, on the Text tab; the one search, on this Page
           // and on a script's Names, whose foot stood empty (the Wrizors' picture menus-1-02; Fable, Dec 22, 10:13 pm)
-          lead={reorgFront && (frontTab === 'text' || frontTab === 'names') && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
+          lead={reorgFront && (frontTab === 'text' || frontTab === 'names' || frontTab === 'figures') && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
             ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" data-tip={t('reorgFrontFind')} aria-label={t('reorgFrontFind')} onClick={() => { openSearch('bar'); setSearchReach('doc'); }}><FindIcon /></button> : null}
           tail={typed && front?.entry ? <EyeFoot entryId={front.entry.id} typed={typed} /> : null}
           // PARKED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes). The foot's icon, as it stood, verbatim:
@@ -805,6 +807,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
   if (frontTab === 'parts' && frontEntry) return <div className="wz-sliver-body" data-drawn="">{frontPublishing ? <PublishParts entry={frontEntry} /> : <PartsList entry={frontEntry} stage={partsStage} host={frontHost} docMenu={docMenu} />}</div>;
   if (frontTab === 'names' && content.kind === 'draft' && content.script) return <div className="wz-sliver-body" data-drawn=""><ScriptNamesTab host={content.script.names} open={menuOpen} /></div>;
   if (frontTab === 'names' && frontEntry) return <div className="wz-sliver-body" data-drawn=""><StoryNamesTab entryId={frontEntry.id} open={menuOpen} /></div>;
+  if (frontTab === 'figures' && frontEntry) return <div className="wz-sliver-body" data-drawn=""><FiguresTab entryId={frontEntry.id} open={menuOpen} /></div>;
 
   return (
     // THE DRAWN LOOK ON EVERY PAGE'S TEXT TAB, typed or not (Fable, Dec 22: two looks from Page to Page is worse than either). Kept above the element: spaces and a comment on the tag's own line became a

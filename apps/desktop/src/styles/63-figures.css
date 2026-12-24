@@ -1,0 +1,16 @@
+/* THE FIGURES TAB (INK, Dec 23; Figures tip 1b; the Wrizors' set 3, pictures 01 and 12). The list in the Front menu's middle place on a Paper, a Work and an Article: a small drawing of each figure's kind, its number and caption, its page at the right; a press goes there.
+   The menu's own ink and sizes throughout (var(--sz-*) rows, the drawn tokens inside [data-drawn]); nothing here is the figure itself, which is drawn on the page. */
+.wz-figs{ display:flex; flex-direction:column; gap:10px; font-size:var(--sz-menu-row-words, 13px); color:var(--text-hi); }
+.wz-figs-head{ display:flex; align-items:center; min-height:var(--sz-menu-row-h, 28px); }
+.wz-figs-title{ font-family:var(--font-ui); font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
+.wz-figs-empty{ margin:0; color:var(--text-mid); line-height:1.45; }
+.wz-figs-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
+.wz-fig-row{ margin:0; padding:0; }
+.wz-fig{ display:flex; align-items:center; gap:12px; width:100%; min-height:calc(var(--sz-menu-row-h, 28px) + 14px); padding:4px 8px; background:none; border:0; border-radius:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.wz-fig:hover, .wz-fig:focus-visible{ background:color-mix(in srgb, var(--text-hi) 8%, transparent); outline:none; }
+.wz-fig-thumb{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:calc(40px + 14px * var(--wz-t, 0)); color:var(--text-mid); }
+.wz-fig-thumb svg{ width:100%; height:auto; }
+.wz-fig-words{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
+.wz-fig-label{ font-weight:600; }
+.wz-fig-caption{ color:var(--text-mid); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wz-fig-page{ flex:none; color:var(--text-low); font-variant-numeric:tabular-nums; }

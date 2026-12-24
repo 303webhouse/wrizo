@@ -2061,6 +2061,9 @@ export const CANONICAL_CHROME = {
   reorgTextLines: 'Lines',
   reorgEyeHidden: '{n} Hidden',
   reorgEyeShown: '{n} Shown',
+  // THE FIGURES TAB (Figures tip 1b, Dec 23)
+  figuresHead: "Figures",
+  figuresNone: "A picture, a table or a chart you add shows here.",
   // HER MARKS (Marks tip 1, Dec 23)
   marksHead: "Marks",
   marksBlue: "Blue",

@@ -200,7 +200,9 @@ async function checks(src) {
     const readers = [];
     const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.(ts|tsx)$/.test(e.name) && p !== FILE && (/from '[^']*store\/figures'/.test(lf(fs.readFileSync(p, 'utf8'))) || (path.dirname(p) === path.join(SRC, 'store') && /from '\.\/figures'/.test(lf(fs.readFileSync(p, 'utf8')))))) readers.push(path.relative(SRC, p)); });
     walk(SRC);
-    ok('U2: NOTHING READS IT BUT THE DOOR (store/forEgress.ts): no screen, no export, no count, until the screens exist', J(readers) === J(['store\\forEgress.ts']) || J(readers) === J(['store/forEgress.ts']), readers);
+    // PARKED 2026-12-23 (INK, Figures tip 1b: the first screen stands, the Figures tab's list, through store/figureRows.ts). The line as it stood, verbatim; live successor below:
+    //> ok('U2: NOTHING READS IT BUT THE DOOR (store/forEgress.ts): no screen, no export, no count, until the screens exist', J(readers) === J(['store\\forEgress.ts']) || J(readers) === J(['store/forEgress.ts']), readers);
+    ok('U2: NOTHING READS IT BUT TWO DOORS (store/forEgress.ts, and store/figureRows.ts for the Figures tab): no export, no count, no Find, no Page name; the first screen stands (tip 1b)', [['store\\figureRows.ts', 'store\\forEgress.ts'], ['store/figureRows.ts', 'store/forEgress.ts']].some((w) => J(readers) === J(w)), readers);
   });
   return out;
 }
