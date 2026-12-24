@@ -10,6 +10,7 @@ import { serializeScriptDoc, plainScriptWords } from './scriptText';
 import { outlineBody } from './outlineText';
 import { bibliographyBody } from './bibliographyText';
 import { buildsItself, withBuilt } from './builtSources';
+import { withoutHalf } from './figures';
 import { describePageHome } from './pageHome';
 import { compareSections } from './place';
 import { getProject, getJournalEntry, getJournalEntries, getBinderPages, getSystemKind, getDeletedEntries } from './persistence';
@@ -158,7 +159,8 @@ export function pageBodyFormatted(entry: JournalEntry): string {
 
 // A CITE LEAVES AS IT PRINTS (Cite step 5; store/citePrinter.ts): the file's words are read with each cite already turned. The count's words (pageBodyBare) are not: a cite is not counted
 // and a Sources Section that builds itself leaves as the list it builds (store/builtSources.ts)
-const asItLeaves = (source: JournalEntry): JournalEntry => { const entry = withBuilt(source); return (entry.pageType === 'script' || entry.pageType === 'board' || !entry.text?.includes('[@') ? entry : { ...entry, text: citesOut(entry.text, entry.id) }); };
+// and a chart's half rows stay at home (store/figures.ts withoutHalf)
+const asItLeaves = (source: JournalEntry): JournalEntry => { const built = withBuilt(source), entry = built.text?.includes('half=') ? { ...built, text: withoutHalf(built.text) } : built; return (entry.pageType === 'script' || entry.pageType === 'board' || !entry.text?.includes('[@') ? entry : { ...entry, text: citesOut(entry.text, entry.id) }); };
 /** The page's words as the page keeps them, markers and all: the source the web page, Word and the PDF are made from (they count the numbers themselves). */
 export function pageBodyDialect(source: JournalEntry): string {
   const entry = asItLeaves(source);

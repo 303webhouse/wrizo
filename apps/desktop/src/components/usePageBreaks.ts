@@ -24,6 +24,8 @@ import { rowsFor, lineOf, caretPastSeam } from '../store/lineRows';
 import { renumberSeams, screenLineStart, seamsOf, seamsStand, setEnds, setSeams, stepOffSeam, type Seam } from '../store/seams';
 import { getJournalEntry } from '../store/persistence';
 import { pageShowsInk } from '../store/pageInk';
+import { figureBlocks, insideFigure, withFigures, type FigBlock } from '../store/pageFigures';
+import { endUnits, noteRule, sectionNotes, withNotes, type SectionNotes } from '../store/pageNotes';
 
 const PAUSE_MS = 400;
 const SLICE_ROWS = 50;
@@ -47,9 +49,15 @@ export function framesOf(title: string | null, parts: readonly DocPart[], texts:
     return { H: pageBody(p.setup, any).body * PT_PX, newPage, flowGap, lead, spacing: Math.max(1, p.setup.lineSpacing) };
   });
 }
-export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame): LineUnit[] {
+export function framed(laid: { lines: readonly string[]; units: LineUnit[] }, f: Frame, figs: readonly FigBlock[] = [], notes: SectionNotes | null = null): LineUnit[] {
   // the file needs only the letters of a page's last line to fit: what the spacing adds below it may hang into the margin
-  const out = paragraphUnits(laid.lines, laid.units, PARA_GAP_PT * PT_PX).map((u) => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing) }));
+  // (a figure is one line, as tall as the file sets it: nothing of it hangs; a paragraph's gap stands above it, as after any paragraph, and none under it: store/pageFigures.ts)
+  const fig = withFigures(withNotes(laid, notes), figs, f.H);
+  const out = paragraphUnits(fig.laid.lines, fig.laid.units, PARA_GAP_PT * PT_PX).map((u) => ({ ...u, hang: (u.h / u.n) * (1 - 1 / f.spacing) }));
+  if (fig.own.size) for (let i = 0; i < out.length; i += 1) {
+    if (fig.own.has(out[i]!.base)) out[i] = { ...out[i]!, hang: 0, ...(i ? { before: PARA_GAP_PT * PT_PX } : {}) };
+    else if (i && fig.own.has(out[i - 1]!.base)) out[i] = { ...out[i]!, before: 0 };
+  }
   if (out.length && (f.lead || f.flowGap)) out[0] = { ...out[0]!, lead: f.lead, ...(f.flowGap ? { before: PARA_GAP_PT * PT_PX } : {}) };
   return out;
 }
@@ -93,6 +101,8 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     let breaks: number[] = [];
     let before = 0, total = 1, head = false;
     let openFrame: Frame = { H: 0, newPage: false, flowGap: false, lead: 0, spacing: 1 }, used0 = 0;
+    let openFigs: readonly FigBlock[] = [];   // the open Section's figures, by line
+    let openNotes: SectionNotes | null = null, openRule = 0;   // and its notes, with the room of the rule above a page's footnotes
     const faces = new Set<string>();   // faces whose files are in
     let clear = { at: -1, lines: 0 };   // where in the copy she writes, as the walk last cleared it, and for how many lines of new letters (none once the copy changes)
     let lastPage = 0;
@@ -115,7 +125,8 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       // (in Draft and Revise her clean text IS the rows' text, so a break's offset is a place in them: no walk of the page)
       for (let k = 0; k < breaks.length; k += 1) {
         const i = lineOf(R, breaks[k]!), row = R.rows[i];
-        if (row) out.push(seamAt(breaks[k]!, R.starts[i]! + screenLineStart(row, breaks[k]! - R.starts[i]!), mySetup, mySetup, before + k + 1));
+        // (a table longer than a page breaks between its rows: the count goes on, and no seam is drawn in the drawing)
+        if (row && !insideFigure(openFigs, i)) out.push(seamAt(breaks[k]!, R.starts[i]! + screenLineStart(row, breaks[k]! - R.starts[i]!), mySetup, mySetup, before + k + 1));
       }
       return out;
     };
@@ -132,12 +143,13 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       const R = rowsFor(ed);
       if (!R || R.stale || composing) return;
       const cs = getComputedStyle(ed);
-      const key = JSON.stringify([ed.clientWidth, cs.font, cs.paddingLeft, breaks.length, before, head, mySetup, aboveSetup]);
+      const drawn = breaks.filter((o) => !insideFigure(openFigs, lineOf(R, o)));   // the breaks that have a seam
+      const key = JSON.stringify([ed.clientWidth, cs.font, cs.paddingLeft, drawn.length, before, head, mySetup, aboveSetup]);
       const spots: (string | number)[] = [];
-      for (const o of breaks) { const i = lineOf(R, o); spots.push(o - R.starts[i]!, R.lines[i]!); }
+      for (const o of drawn) { const i = lineOf(R, o); spots.push(o - R.starts[i]!, R.lines[i]!); }
       if (seamKey === key && spots.length === seamSpots.length && spots.every((v, i) => v === seamSpots[i]) && seamsStand(ed)) {
-        const lead = seamsOf(ed).length - (mySetup && shows(mySetup) ? breaks.length : 0);   // the Section's own head seam, at its first character
-        renumberSeams(ed, [...(lead > 0 ? [0] : []), ...breaks]);
+        const lead = seamsOf(ed).length - (mySetup && shows(mySetup) ? drawn.length : 0);   // the Section's own head seam, at its first character
+        renumberSeams(ed, [...(lead > 0 ? [0] : []), ...drawn]);
         return;
       }
       // measured with none on the page: a seam her words have moved off its line's start would bend the wrapping it is measured in
@@ -188,7 +200,8 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
           .then(() => { wanted.forEach((f) => faces.add(f)); if (!dead) settle(); });
         return;
       }
-      const texts = run.parts.map((p, i) => (i === at ? cleanText(ed) : p.text));
+      // (a Section that builds itself is empty on the page she sees, and takes the lines of what it builds)
+      const texts = run.parts.map((p, i) => { if (i !== at) return p.text; const own = cleanText(ed); return p.built && !own.trim() ? p.text : own; });
       const frames = framesOf(run.title, run.parts, texts);
       const dress = dressOf(mine.setup, mine.face, mine.points);
       if (!page || page.key !== `${key}|${dressKey(dress)}`) { page?.destroy(); page = new LetterPage(chain, key, dress); }
@@ -216,11 +229,18 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
           }
           closed.set(next, got);
         }
+        const figs = run.parts.map((p, i) => figureBlocks(id, texts[i]!, dressOf(p.setup, p.face, p.points)));
+        openFigs = figs[at]!;
+        const notes = run.parts.map((p, i) => (holds(p, texts[i]!) ? sectionNotes(p.id, texts[i]!, p.setup, p.face) : null));
+        openNotes = notes[at]!; openRule = openNotes ? noteRule(mine.setup, mine.face) : 0;
         const parts: RunPart[] = run.parts.map((p, i) => {
           const f = frames[i]!;
           const its = i === at ? laid : closed.get(i);
-          return { units: its ? framed(its, f) : [], H: f.H, newPage: f.newPage };
+          return { units: its ? framed(its, f, figs[i], notes[i]) : [], H: f.H, newPage: f.newPage, ...(notes[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
         });
+        // the endnotes follow the Doc's last words
+        const last = parts.map((x) => x.units.length > 0).lastIndexOf(true);
+        if (last >= 0) parts[last] = { ...parts[last]!, units: [...parts[last]!.units, ...endUnits(notes, texts[last]!.length)] };
         const paged = paginate(parts);
         const own = paged.parts[at]!;
         breaks = own.breaks; before = own.before; total = paged.total; used0 = own.used0; openFrame = frames[at]!;
@@ -262,11 +282,11 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       if (clear.at === at && lines <= clear.lines) return;
       // (two more in hand: a word that wraps, and a line broken in its middle; a blank row's first letter is always laid, it may take a paragraph's gap)
       const now = was.trim() ? page.laid() : null;
-      if (now && !wouldTurn(framed(now, openFrame), at, lines + 2, openFrame.H, used0)) { clear = { at, lines }; return; }
+      if (now && !wouldTurn(framed(now, openFrame, openFigs, openNotes), at, lines + 2, openFrame.H, used0, openRule)) { clear = { at, lines }; return; }
       clear.at = -1;
       if (!page.remeasure(i, line)) return;
       const laid = page.laid();
-      if (laid) ring(before + pageAt(walkRun(framed(laid, openFrame), openFrame.H, used0).breaks, caret));
+      if (laid) ring(before + pageAt(walkRun(framed(laid, openFrame, openFigs, openNotes), openFrame.H, used0, openRule).breaks, caret));
     };
 
     // a frame callback runs before its frame is drawn; the task it queues runs after

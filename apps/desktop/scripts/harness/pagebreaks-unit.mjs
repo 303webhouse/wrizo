@@ -81,8 +81,11 @@ const mut = (name, from, to, key) => async () => {
   ok(`${name}: caught (${key} red)`, r && !r[key]);
 };
 // (S1: the walk is walkRun now, walkLines a call of it; the same mutant, on the walk. The original named `export function walkLines(...): number[] {\n  const br: number[] = [];`)
-await mut('MUT1 the walk takes the window height (900 px)', 'export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0): { breaks: number[]; used: number } {\n  const br: number[] = [];',
-  'export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0): { breaks: number[]; used: number } {\n  H = 900;\n  const br: number[] = [];', 'u2b')();
+// PARKED 2026-12-24 (POLISH, footnotes at the page's foot: the walk also takes the note rule, so its head line changed). The two lines as they stood, verbatim; the same mutant under them:
+//> await mut('MUT1 the walk takes the window height (900 px)', 'export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0): { breaks: number[]; used: number } {\n  const br: number[] = [];',
+//>   'export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0): { breaks: number[]; used: number } {\n  H = 900;\n  const br: number[] = [];', 'u2b')();
+await mut('MUT1 the walk takes the window height (900 px)', 'noted0 = false): { breaks: number[]; used: number; noted: boolean } {\n  const br: number[] = [];',
+  'noted0 = false): { breaks: number[]; used: number; noted: boolean } {\n  H = 900;\n  const br: number[] = [];', 'u2b')();
 await mut('MUT2 pageAt counts breaks strictly before', 'if (breaks[m] <= offset) lo = m + 1;', 'if (breaks[m] < offset) lo = m + 1;', 'u5')();
 
 const passed = results.filter((r) => r.pass).length;

@@ -1,7 +1,8 @@
 // THE LAND'S DRAWING (TUTOR-B; Fable, Dec 23, 9:31 am): heights in, lines out. Pure: no canvas, no screen, nothing of the app's. One door for every look: a look and "2D or 3D" are its two choices, and each theme's two
 // ways are to drop in here without the room changing. Today it draws one, Machina's 2D, as the Wrizors drew it (wrizors-dec23-world-b, picture 01): contours thinner and thicker, the coast with its three lines into the
 // sea, rivers that widen with their small streams rounded, and the sheet's own edge with its letters, numbers and north. It draws no names, roads, woods or marks: those are hers, and lie over it.
-import { W, H, SEA, type Land } from '../land/land';
+import { W, H, SEA, noise, type Land } from '../land/land';
+import { grow, readCover, streamsLeft, MARSH, WOODS, type Cover } from '../land/cover';
 import { linesOf, swayed, type Ring, type River } from '../land/lines';
 
 export type Pt = [number, number];
@@ -10,11 +11,11 @@ export interface Label { x: number; y: number; text: string; size: number }
 export interface Layer { what: 'fill' | 'line' | 'text'; name: string; color: string; opacity?: number; width?: number; dash?: number[]; paths?: Pt[][]; labels?: Label[] }
 export interface Drawing { w: number; h: number; layers: Layer[] }
 /** `name`: the look she picked, absent for the theme's own; `view`: '3d' when raised. One this copy cannot draw is drawn as the plain one. */
-export interface Look { name?: string; view?: '3d'; night?: boolean }
+export interface Look { name?: string; view?: '3d'; night?: boolean; /** her woods and marshes as the land keeps them; left out, a rolled land grows its own and a drawn one has none */ cover?: string }
 
 /** by day as the Wrizors drew it; `night` for a dark page, where her ink is light and would not show on a light sheet */
-const BY_DAY = { ink: '#1B1E21', thin: '#B4BBC1', thick: '#8B959D', blue: '#5C86A4', paper: '#FBFBFA', water: '#EEF3F6', figures: '#6B757E' };
-const BY_NIGHT: typeof BY_DAY = { ink: '#AEB8C0', thin: '#3A444D', thick: '#56626D', blue: '#5F8CAE', paper: '#20262C', water: '#19222A', figures: '#838E98' };
+const BY_DAY = { ink: '#1B1E21', thin: '#B4BBC1', thick: '#8B959D', blue: '#5C86A4', paper: '#FBFBFA', water: '#EEF3F6', figures: '#6B757E', tree: '#758A70', leaf: '#EEF2EA' };
+const BY_NIGHT: typeof BY_DAY = { ink: '#AEB8C0', thin: '#3A444D', thick: '#56626D', blue: '#5F8CAE', paper: '#20262C', water: '#19222A', figures: '#838E98', tree: '#64806A', leaf: '#232D28' };
 /** the heights are read this many times finer than they are kept, so that a contour bends and does not step */
 const FINE = 4, FW = (W - 1) * FINE + 1, FH = (H - 1) * FINE + 1;
 /** the heights a contour is drawn at, over the sea: far apart on low ground, so a plain reads as a plain, and close up high, where a range should */
@@ -196,13 +197,31 @@ function sheet(w: number, h: number, scale: number, { ink: INK, thick: THICK, pa
   ];
 }
 
+/** what grows on the land, as this drawing takes it: her kept woods and marshes, else the land's own (none on a land she drew, or one kept in a way this copy cannot read) */
+export const coverOf = (land: Land, kept?: string): Cover | null => (kept === undefined ? (land.shape === 'drawn' ? null : grow(land)) : readCover(kept));
+
+/** one mark to a square: a ring for a tree, a stroke over a line for marsh, each set a little off its square's middle, the same every time */
+function marks(cover: Cover, w: number, h: number, scale: number): { trees: Pt[][]; rings: Pt[][]; tufts: Pt[][] } {
+  const trees: Pt[][] = [], rings: Pt[][] = [], tufts: Pt[][] = [], s = Math.max(0.45, scale);
+  for (let k = 0; k < cover.length; k += 1) {
+    if (cover[k] !== WOODS && cover[k] !== MARSH) continue;
+    const i = k % W, j = (k - i) / W;
+    const x = ((i + (j % 2 ? 0.3 : -0.15) + (noise(11, i * 0.73, j * 0.91) - 0.5) * 0.5) * w) / (W - 1), y = ((j + (noise(23, i * 0.87, j * 0.69) - 0.5) * 0.5) * h) / (H - 1);
+    if (cover[k] === MARSH) { tufts.push([[x - 5 * s, y + 2 * s], [x + 5 * s, y + 2 * s]], [[x, y + 2 * s], [x, y - 3 * s]]); continue; }
+    const ring: Pt[] = Array.from({ length: 10 }, (_, n): Pt => [x + Math.cos((n / 10) * Math.PI * 2) * 5.4 * s, y + Math.sin((n / 10) * Math.PI * 2) * 5.4 * s]);
+    trees.push(ring); rings.push([...ring, ring[0]]);
+  }
+  return { trees, rings, tufts };
+}
+
 /** the whole sheet of a land, `w` by `h` (a land is 1.6 wide for 1 high) */
 export function drawLand(land: Land, w: number, h: number, look: Look = {}): Drawing {
   // one look so far: every choice is drawn as Machina's 2D, and kept as she chose it
-  const { ink: INK, thin: THIN, thick: THICK, blue: BLUE, paper: PAPER, water: WATER } = look.night ? BY_NIGHT : BY_DAY;
+  const { ink: INK, thin: THIN, thick: THICK, blue: BLUE, paper: PAPER, water: WATER, tree: TREE, leaf: LEAF } = look.night ? BY_NIGHT : BY_DAY;
   const scale = w / 1600, pen = Math.max(0.8, scale);
   // a land she drew has none of the app's streams, here as in every look: her River brush makes hers (Fable, Dec 24, 1:06 am)
-  const { coasts, lakes, rivers } = linesOf(land, { streams: land.shape !== 'drawn' });
+  const { coasts, lakes, rivers } = linesOf(land, { streams: land.shape !== 'drawn' }), cover = coverOf(land, look.cover);
+  const grown = cover ? marks(cover, w, h, scale) : null;
   const at = (p: Pt): Pt => [p[0] * w, p[1] * h];
   const onSheet = (p: Pt): Pt => at(swayed(p[0] / FINE, p[1] / FINE));
   const fromFine = (p: Pt): Pt => [(p[0] / (FW - 1)) * w, (p[1] / (FH - 1)) * h];
@@ -223,7 +242,12 @@ export function drawLand(land: Land, w: number, h: number, look: Look = {}): Dra
     ...[0.75, 0.48, 0.28].map((opacity, i): Layer => ({ what: 'line', name: `seaLine${i + 1}`, color: BLUE, opacity, width: pen, paths: sea[i] })),
     { what: 'fill', name: 'lakes', color: WATER, paths: water },
     { what: 'line', name: 'lakeLine', color: BLUE, opacity: 0.6, width: pen, paths: inner },
-    { what: 'fill', name: 'streams', color: BLUE, paths: streams(rivers, w, h, pen) },
+    ...(grown ? [
+      { what: 'fill', name: 'trees', color: LEAF, paths: grown.trees } as Layer,
+      { what: 'line', name: 'woods', color: TREE, width: 0.9 * pen, paths: grown.rings } as Layer,
+      { what: 'line', name: 'marsh', color: BLUE, width: 1.1 * pen, paths: grown.tufts } as Layer,
+    ] : []),
+    { what: 'fill', name: 'streams', color: BLUE, paths: streams(cover ? streamsLeft(rivers, cover, false) : rivers, w, h, pen) },
     { what: 'line', name: 'shores', color: INK, width: 1.5 * pen, paths: lakes.flatMap((r) => shore(r, at)) },
     { what: 'line', name: 'coast', color: INK, width: 2.1 * pen, paths: coasts.flatMap((r) => shore(r, at)) },
     ...sheet(w, h, scale, look.night ? BY_NIGHT : BY_DAY),

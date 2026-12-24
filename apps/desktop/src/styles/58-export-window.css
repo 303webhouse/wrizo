@@ -69,6 +69,7 @@
 .wz-export-row{ display:flex; align-items:center; gap:12px; min-height:var(--sz-menu-row-h); }
 .wz-export-row > span:first-child{ margin-right:auto; }
 .wz-export-attached{ color:var(--text-mid); white-space:nowrap; }
+.wz-export-n{ margin-left:6px; color:var(--text-mid); }
 .wz-export-ownline{ margin-top:6px; padding-top:6px; border-top:1px solid var(--ink-border); color:var(--text-mid); }
 .wz-export-note{ margin:4px 0 0; color:var(--text-mid); line-height:1.6; }
 .wz-export-q{ font-size:var(--sz-menu-row-words); }
@@ -115,6 +116,12 @@
 .wz-export .wz-export-bx > [data-bx-line] + [data-bx-line]{ border-top:1px solid var(--ink-border); }
 .wz-export-bx b{ min-width:1.5em; }
 .wz-export-bx i{ margin-left:auto; font-style:normal; color:var(--text-mid); }
+/* her world's one line (picture 12): a sentence, each count in it a press of its own */
+.wz-export .wz-export-bx > p.wz-export-bx-world[data-bx-line]{ display:block; padding:8px 0; line-height:1.9; }
+.wz-export .wz-export-bx-world button{ margin:0 -3px; padding:1px 3px; background:none; border:0; border-radius:3px; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--text-mid); cursor:pointer; }
+.wz-export .wz-export-bx-world button:is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 9%, transparent); }
+.wz-export .wz-export-bx-world [data-bx-world='changed']{ color:var(--accent-green); }
+:root[data-theme='flux'] .wz-export .wz-export-bx-world [data-bx-world='changed']{ color:var(--sage); }
 .wz-export-bx-block{ margin:6px 0 2px; font-weight:700; }
 .wz-export-bx ul{ margin:0 0 4px; padding:0 0 0 calc(1.5em + 12px); list-style:none; color:var(--text-mid); }
 .wz-export-file{ display:flex; align-items:center; gap:10px; width:100%; min-height:var(--sz-btn-h); padding:0 12px; box-sizing:border-box; border:1px solid var(--ink-border); background:color-mix(in srgb, var(--text-hi) 5%, transparent); cursor:text; }
@@ -178,6 +185,7 @@
   --chrome-surface:#3F4622; --ink-900:#3F4622; --ink-800:#4B5329; --ink-border:rgba(255,248,234,.3); --ink-border-strong:rgba(255,248,234,.55);
   --text-hi:#FFF8EA; --text-mid:color-mix(in srgb, #FFF8EA 82%, #3F4622); --text-low:color-mix(in srgb, #FFF8EA 82%, #3F4622);
   --wz-export-chosen:color-mix(in srgb, var(--brass) 70%, #FFF8EA);
+  --accent-green:color-mix(in srgb, #A7B27E 70%, #FFF8EA);   /* the alcove is dark by day too: the day room's dark green could not be read on it (her world's changed Card) */
   font-family:var(--arbor2-chrome-face);
 }
 :root[data-theme='plateau'][data-arbor2-room='day'] .wz-export-over{ background:rgba(0,0,0,.35); }
@@ -188,6 +196,7 @@
   --drawn-quiet:color-mix(in srgb, var(--text-hi) 66%, var(--ink-900));
 }
 :root[data-arbor2][data-theme='plateau'] .wz-export{ border-radius:8px; }
+:root[data-arbor2][data-theme='plateau'] .wz-export .wz-export-bx-world button:is(:hover, :focus-visible){ background:color-mix(in srgb, #000 22%, transparent); }
 :root[data-arbor2][data-theme='plateau'] .wz-export-head{ margin:0 40px; padding:0; border-bottom:1px dashed var(--ink-border-strong); }
 :root[data-arbor2][data-theme='plateau'] :is(.wz-export h3, .wz-export-title, .wz-export-sum, .wz-export-bx-head, .wz-export-file > span:first-child, .wz-export-before--clear, .wz-export .reorg-attach-head){
   font-family:var(--font-prose); font-variant:small-caps; text-transform:none; letter-spacing:.06em; font-size:calc(var(--sz-menu-row-words) + 1px); }
@@ -254,6 +263,8 @@
 .wz-export-halo .wz-export-art{ margin:0; }
 :root[data-theme='nomad'] .wz-export-card.is-on .wz-export-halo{ border-color:var(--nomad-act); color:var(--nomad-act); }
 :root[data-theme='nomad'] .wz-export-how .wz-export-parts li, :root[data-theme='nomad'] .wz-export-how .wz-export-parts label, :root[data-theme='nomad'] .wz-export-how .wz-export-row{ min-height:44px; }
+/* a row's name is written at the size of the settings' names above and below it (the drawn look's words), Sources between Include Plan and Margins */
+:root[data-theme='nomad']:not(#_) .wz-export-how[data-drawn] .wz-export-row:not(.wz-export-ownline) > span:first-child{ font-size:var(--drawn-words); }
 :root[data-theme='nomad'] .wz-export-grip{ height:44px; }
 /* Nomad draws the page's labels a size up (57-style-held.css): "Sources" and the Sections' names with them (Fable, Dec 24; NOMAD's walk) */
 :root[data-theme='nomad'] .wz-export-how :is(.wz-export-row > span:first-child, .wz-export-parts label){ font-size:var(--drawn-words); }

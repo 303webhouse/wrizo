@@ -130,7 +130,7 @@ export type DeskTermId =
   | 'rowActOpen' | 'rowActPin' | 'rowActUnpin' | 'rowActMove' | 'rowActCopy' | 'rowActAdd' | 'rowActFile' | 'rowActTrash'
   | 'pageActMove' | 'pageActCopy' | 'pageActAdd' | 'pageActsHere' | 'pageActMoveWord' | 'pageActCopyWord' | 'pageActPickMove' | 'pageActPickCopy' | 'pageActNone' | 'pageActAskMove' | 'pageActAskMoveParts' | 'pageActAskCopy' | 'pageActAskCopyParts' | 'pageActAskAdd' | 'pageActAskAddParts' | 'pageActGoMove' | 'pageActGoCopy' | 'pageActGoAdd' | 'pageActTrashAsk' | 'pageActCopyWordSet'
   // THE IMPORT DOOR (TRUST, Dec 19; Nick approved it Dec 19, 12:54 pm): the Projects pop-out's row and the screen it opens (pages/ImportDraft.tsx); the words moved out of the page whole, same in every theme but the noun
-  | 'reorgImportDraft' | 'importEyebrow' | 'importEyebrowTo' | 'importPickTitle' | 'importPickSub' | 'importPickNone' | 'importBack' | 'importPasteTitle' | 'importPasteSub' | 'importPastePlaceholder' | 'importPasteAria' | 'importKindsAria' | 'importKindManuscript' | 'importKindManuscriptHint' | 'importKindResearch' | 'importKindResearchHint' | 'importKindNote' | 'importKindNoteHint' | 'importGo'
+  | 'reorgImportDraft' | 'reorgImportNotes' | 'folderName' | 'folderSub' | 'folderChoose' | 'folderOther' | 'folderReading' | 'folderNone' | 'folderUnread' | 'folderYours' | 'folderNotesOne' | 'folderNotesMany' | 'folderWords' | 'folderMore' | 'folderWillMake' | 'folderProjectRow' | 'folderProjectWhy' | 'folderBoardOne' | 'folderBoardMany' | 'folderBoardsWhy' | 'folderCardOne' | 'folderCardMany' | 'folderCardsWhy' | 'folderPageOne' | 'folderPageMany' | 'folderPagesWhy' | 'folderLinkOne' | 'folderLinkMany' | 'folderLinksWhy' | 'folderLostOne' | 'folderLostMany' | 'folderLostWhy' | 'folderLeftOne' | 'folderLeftMany' | 'folderLeftWhy' | 'folderUndoSays' | 'folderCancel' | 'folderClose' | 'folderTooBig' | 'folderGoOne' | 'folderGo' | 'folderMaking' | 'folderDone' | 'folderLostCountOne' | 'folderLostCount' | 'folderLeftCountOne' | 'folderLeftCount' | 'folderOpen' | 'folderUndo' | 'folderUndone' | 'importEyebrow' | 'importEyebrowTo' | 'importPickTitle' | 'importPickSub' | 'importPickNone' | 'importBack' | 'importPasteTitle' | 'importPasteSub' | 'importPastePlaceholder' | 'importPasteAria' | 'importKindsAria' | 'importKindManuscript' | 'importKindManuscriptHint' | 'importKindResearch' | 'importKindResearchHint' | 'importKindNote' | 'importKindNoteHint' | 'importGo'
   | 'reorgUnfiled' | 'reorgAllProjects' | 'reorgNewProject' | 'reorgDocOne' | 'reorgDocMany' | 'reorgPin' | 'reorgUnpin' | 'reorgPinnedGroup' | 'reorgUnpinnedGroup'
   // THE FIVE THEME TILES (components/ThemeTiles.tsx; the Wrizors' final page, Dec 6): the tag on Machina's tile and the counts on Nomad's and Fugue's (Flux's is chooserFluxAt)
   | 'tileUnlocked' | 'tileNomadAt' | 'tileFugueAt'
@@ -991,7 +991,7 @@ export type DeskTermId =
   | 'templApaStudent' | 'templApaPro' | 'templChicago' | 'templMla' | 'templShow'
   | 'templFTitle' | 'templFSubtitle' | 'templFAuthor' | 'templFName' | 'templFAffiliation'
   | 'templFCourse' | 'templFInstructor' | 'templFDate' | 'templFOrganization' | 'templFNote'
-  | 'refsTitle' | 'refsTyping' | 'refsPick' | 'refsPaste' | 'refsRead'
+  | 'worldFrom' | 'worldCharacters' | 'worldPeopleOne' | 'worldPeopleMany' | 'worldNoneNamed' | 'worldBuildAsk' | 'worldTimeline' | 'worldEventsOne' | 'worldEventsMany' | 'worldNoEvents' | 'worldHeadLine' | 'worldWords' | 'worldEvents' | 'worldYourOrder' | 'worldUpTo' | 'worldMoved' | 'worldCardGone' | 'worldBorn' | 'worldAlsoCalled' | 'worldWhatShows' | 'worldPartLines' | 'worldPartLine' | 'worldPartPortraits' | 'worldPartPortrait' | 'worldCardTrashed' | 'worldPartHouses' | 'worldPartHouse' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullNames' | 'worldPartFullName' | 'worldOnPage' | 'worldTrueOne' | 'worldCardChanged' | 'worldOnCardNow' | 'worldTakeIt' | 'worldBio' | 'worldBioWords' | 'worldAddSection' | 'worldMore' | 'worldBack' | 'worldFromLabel' | 'worldInPage' | 'worldNotInPage' | 'worldFirstIn' | 'worldAlsoHere' | 'worldFind' | 'worldOrder' | 'worldOrderFirst' | 'worldOrderAz' | 'refsTitle' | 'refsTyping' | 'refsPick' | 'refsPaste' | 'refsRead'
   | 'refsNone' | 'refsAsTyped' | 'refsCheck' | 'refsAdd' | 'refsCancel'
   | 'refsBoard' | 'refsFAuthors' | 'refsFYear' | 'refsFTitle' | 'refsFContainer'
   | 'refsFPublisher' | 'refsTooBig'
@@ -1156,6 +1156,7 @@ export type DeskTermId =
   | 'mobileDone'
   | 'mobileSketch' | 'mobilePhoto' | 'mobileAddPhoto' | 'mobileRemovePhoto' | 'mobilePhotoUnreadable' | 'mobilePhotoFailed' | 'mobilePhotoFull'
   | 'boardPictureSignIn' | 'boardPictureTooLarge' | 'boardPictureFull' | 'boardPictureOnly' | 'boardPictureFailed' | 'boardPictureTooMany'
+  | 'mobileCommentsThere' | 'mobileHighlightsThere' | 'mobileMarksThere' | 'mobileDrawingThere' | 'mobileSectionThere' | 'mobileLandThere'   // what the phone says is on the computer (mobile/phonePage.ts)
   | 'mobileUndo'
   | 'mobileLibrary'
   | 'mobileDocs'
@@ -1214,13 +1215,13 @@ export type DeskTermId =
   // Randomize Terrain on a Map Board (TUTOR-B; studio/map/TerrainTray.tsx): the door and the tray. No word names a Board, a Page or a Card.
   | 'terrainDoor' | 'terrainMore' | 'terrainKeep' | 'terrainBack' | 'terrainTag' | 'terrainClose' | 'terrainCoast' | 'terrainIsland' | 'terrainIslands' | 'terrainInlandSea' | 'terrainHeadland' | 'terrainTab'
   // Draw Terrain (TUTOR-B; studio/map/DrawTray.tsx): its door and the first brushes. No word names a Board, a Page or a Card.
-  | 'drawDoor' | 'drawLand' | 'drawWater' | 'drawRaise' | 'drawLower' | 'drawSize'
+  | 'drawDoor' | 'drawLand' | 'drawWater' | 'drawRaise' | 'drawLower' | 'drawSize' | 'drawWoods' | 'drawMarsh' | 'drawClear' | 'drawRiver' | 'drawRoad' | 'drawBorder' | 'drawPlace' | 'drawName' | 'drawHamlet' | 'drawVillage' | 'drawTown' | 'drawCity' | 'drawTower' | 'drawBridge' | 'drawRuin'
   // the Map's ruler (TUTOR-B; studio/map/MapRuler.tsx): its button and the one question a map with no scale asks. No word names a Board, a Page or a Card.
   | 'mapRuler' | 'mapNoScale' | 'mapScaleAsk' | 'mapScaleSet'
   // the Map's 2D, 3D and Look (MAPS; studio/map/looks/MapLooks.tsx). No word names a Board, a Page or a Card.
   | 'mapView2d' | 'mapView3d' | 'mapLook' | 'mapLookTheme' | 'mapLookInk' | 'mapLookChart' | 'mapLookHex' | 'mapLookLocked'
   // STUDIO's dice (TUTOR-B; studio/dice/): the mark at a Board's foot and its tray. None names a Board, a Page or a Card, so one set of words stands in every theme.
-  | 'diceDice' | 'diceRoll' | 'diceRoom' | 'diceNames' | 'dicePlace' | 'dicePerson' | 'diceAgain' | 'diceSounds' | 'diceRolled' | 'diceLock' | 'diceUnlock' | 'diceClose' | 'diceUndo' | 'diceNameAdded' | 'diceFilled' | 'diceFill' | 'diceAdd' | 'diceTwo' | 'diceVowel' | 'diceFew' | 'diceSize' | 'diceCondition' | 'diceTerrain' | 'diceWeather' | 'diceRole' | 'diceManner' | 'diceWant' | 'diceTime' | 'diceLight' | 'diceWays' | 'diceSil' | 'diceSilAny' | 'diceSilMany' | 'diceSilColor' | 'diceSilBefore' | 'diceSilSheet' | 'diceSilWorlds' | 'diceSilNone' | 'diceSilFace' | 'diceSilHair' | 'diceSilBeard' | 'diceSilHat' | 'diceSilBuild' | 'diceSilClothes' | 'diceSilItem' | 'diceSilSkin' | 'diceSilLetGo' | 'diceWorldF' | 'diceWorldA' | 'diceWorldM' | 'diceWorldH' | 'diceWorldW' | 'diceWorldN' | 'diceWorldG' | 'diceWorldP' | 'diceWorldC' | 'diceWorldR' | 'diceWorldK' | 'diceWorldT' | 'diceWorldS'
+  | 'diceDice' | 'diceRoll' | 'diceRoom' | 'diceNames' | 'dicePlace' | 'dicePerson' | 'diceAgain' | 'diceSounds' | 'diceRolled' | 'diceLock' | 'diceUnlock' | 'diceClose' | 'diceUndo' | 'diceNameAdded' | 'diceFilled' | 'diceFill' | 'diceAdd' | 'diceTwo' | 'diceVowel' | 'diceFew' | 'diceSize' | 'diceCondition' | 'diceTerrain' | 'diceWeather' | 'diceRole' | 'diceManner' | 'diceWant' | 'diceTime' | 'diceLight' | 'diceWays' | 'diceSil' | 'diceSilAny' | 'diceSilMany' | 'diceSilColor' | 'diceSilBefore' | 'diceSilSheet' | 'diceSilWorlds' | 'diceSilNone' | 'diceSilFace' | 'diceSilHair' | 'diceSilBeard' | 'diceSilHat' | 'diceSilBuild' | 'diceSilClothes' | 'diceSilItem' | 'diceSilSkin' | 'diceSilLetGo' | 'diceSilKeep' | 'diceSilKeepNew' | 'diceSilKept' | 'diceWorldF' | 'diceWorldA' | 'diceWorldM' | 'diceWorldH' | 'diceWorldW' | 'diceWorldN' | 'diceWorldG' | 'diceWorldP' | 'diceWorldC' | 'diceWorldR' | 'diceWorldK' | 'diceWorldT' | 'diceWorldS'
   // the screenplay's Elements list (TUTOR-B; reorg/ScriptElements.tsx): the eight kinds of line, in the order of their keys. No word names a Board, a Page or a Card.
   | 'scriptElements' | 'scriptElScene' | 'scriptElAction' | 'scriptElCharacter' | 'scriptElParen' | 'scriptElDialogue' | 'scriptElTransition' | 'scriptElShot' | 'scriptElGeneral'
   // and its Names tab (reorg/ScriptNamesTab.tsx)
@@ -1241,7 +1242,7 @@ export type DeskTermId =
   | 'scriptNames' | 'scriptCharacters' | 'scriptLocations' | 'scriptScenesCol' | 'scriptSpeechesCol' | 'scriptNextPlace' | 'scriptNewScene' | 'scriptNewAct' | 'scriptNoScenes' | 'scriptNewTitle' | 'scriptHerCard' | 'scriptNamesEmpty'
   | 'exportTitle' | 'exportClose' | 'exportKeys' | 'exportWaysOut' | 'exportWord' | 'exportWordFor' | 'exportPdf' | 'exportPdfFor'
   | 'exportWeb' | 'exportWebFor' | 'exportMd' | 'exportMdFor' | 'exportTxt' | 'exportTxtFor' | 'exportWhat' | 'exportSectionsOf'
-  | 'exportPlan' | 'exportSources' | 'exportAttached' | 'exportChoose' | 'exportNothingFlag' | 'exportFlags' | 'exportStop' | 'exportTickAll'
+  | 'exportPlan' | 'exportSources' | 'exportAttached' | 'exportComments' | 'exportChoose' | 'exportNothingFlag' | 'exportFlags' | 'exportStop' | 'exportTickAll'
   | 'exportName' | 'exportGoDocx' | 'exportGoPdf' | 'exportGoHtml' | 'exportGoMd' | 'exportGoTxt' | 'exportPageOf' | 'exportPrev'
   | 'exportNext' | 'exportPagesWords' | 'exportWords' | 'exportPageWords'
   | 'exportHead' | 'exportSteps'
@@ -1250,7 +1251,7 @@ export type DeskTermId =
   | 'exportOwn' | 'exportKeepsOwn' | 'exportMoveSection' | 'exportRename' | 'exportNothingPreview' | 'exportNoteFace'
   | 'exportAboutOpen' | 'exportAbout' | 'exportAboutFace' | 'exportAboutOwnFace' | 'exportAboutMissing' | 'exportNoteWeb'
   | 'exportNoteMd' | 'exportNoteTxt' | 'exportBxHead' | 'exportBxNothingStops' | 'exportBxPlanOne' | 'exportBxPlanMany'
-  | 'exportBxEmptyOne' | 'exportBxEmptyMany' | 'exportBxSourceOne' | 'exportBxSourceMany' | 'exportMakes' | 'exportCarries'
+  | 'exportBxEmptyOne' | 'exportBxEmptyMany' | 'exportBxSourceOne' | 'exportBxSourceMany' | 'exportBxCardOne' | 'exportBxCardMany' | 'exportMakes' | 'exportCarries'
   | 'exportLeaves' | 'exportLooks' | 'exportMakesDocx' | 'exportMakesPdf' | 'exportMakesHtml' | 'exportMakesMd'
   | 'exportMakesTxt' | 'exportCarriesDocx' | 'exportCarriesPdf' | 'exportCarriesHtml' | 'exportCarriesMd' | 'exportCarriesTxt'
   | 'exportLeavesDocx' | 'exportLeavesPdf' | 'exportLeavesHtml' | 'exportLeavesMd' | 'exportLeavesTxt' | 'exportLooksDocx'

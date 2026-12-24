@@ -9,6 +9,8 @@ import { wordCount } from '../store/wordCount';
 import { kindsOn, fieldsOfKind, rowsOfCard, withKind, withField, renameKind, renameField, withoutField, moveField, withCardKind, withCardValue, MAX_FIELDS, MAX_VALUE, type CardFieldRow } from '../store/cardKinds';
 import { answered, useAsked, useAskedPortrait } from '../store/leftOpenAsking';
 import { TriedFigure, useTriedShape } from './TriedShape';
+import { KeptFigure } from './KeptFigure';
+import { isKept } from '../store/keptPerson';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/voiceWall';
 import type { Box, CardFieldDef } from '../types';
 
@@ -173,7 +175,8 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: C
     );
   }
   if (row.value && typeof row.value === 'object') {
-    const target = linkTarget(boxes, row.value, boardId);
+    // a kept person (store/keptPerson.ts) is no link: its row says "Kept" and never the dash of a Board that is not there; the Card's own drawing of her is PRESETS-B's
+    const target = isKept(row.value) ? { name: t('diceSilKept'), gone: false } : linkTarget(boxes, row.value, boardId);
     const picture = isPictureField(row.id) && row.value.e === boardId ? boxes.find((x) => x.id === (row.value as { b?: string }).b)?.file : undefined;
     const mark = face ? markOf(row, boxes) : null;
     // a House beside a name is its crest, small; a Page says how long it is
@@ -183,6 +186,7 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: C
       <span className="wz-cf-linked">
         {mark && (crest ? <span data-cf-mark="house"><Thumb file={crest} label="" /></span> : <CardMark mark={mark} />)}
         {picture && !target.gone && <Thumb file={picture} label={target.name} />}
+        {isKept(row.value) && <span className="wz-cf-kept"><KeptFigure value={row.value} head /></span>}
         <span className="wz-cf-line">
           <span className="wz-cf-link" data-card-link="" data-gone={target.gone ? '' : undefined} title={face ? target.name : undefined}>{picture && target.name === '—' ? t('cardFieldPicture') : target.name}</span>
           {words !== null && <span className="wz-cf-length"><span aria-hidden="true">· </span><span data-cf-words="">{t(words === 1 ? 'reorgWordsOne' : 'reorgWordsMany').replace('{n}', () => words.toLocaleString('en-US'))}</span></span>}
@@ -250,7 +254,9 @@ export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: 
   const asked = useAskedPortrait(card.id);   // What Did You Leave Open?: the empty portrait asks its own question
   const kind = faceKind(boxes, card) ?? undefined;
   const tried = useTriedShape();   // a shape tried on from the tray (Silhouettes): her own picture is back the moment she points away
-  const picture = kind === 'person' && tried ? <TriedFigure html={tried.html} /> : url ? <img src={url} alt={name} draggable={false} /> : asked ? <span className="wz-cf-asked">{asked}</span> : <span aria-hidden="true">{initial}</span>;
+  const own = url ? <img src={url} alt={name} draggable={false} /> : asked ? <span className="wz-cf-asked">{asked}</span> : <span aria-hidden="true">{initial}</span>;
+  // a person kept from the tray stands where a picture would (store/keptPerson.ts); one tried on from the tray stands over either, only while she is pointed at
+  const picture = kind === 'person' && tried ? <TriedFigure html={tried.html} /> : <KeptFigure value={value} className="wz-cf-tried" fallback={own} />;
   if (!row) return <div className="wz-cf-face" data-card-face="" data-face-kind={kind}><span className="wz-cf-face-open">{picture}</span></div>;
   const shut = (e: KeyboardEvent) => { if (open && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); e.nativeEvent.stopImmediatePropagation(); setOpen(false); } };
   const pictures = picturesOn(boxes, card.id);

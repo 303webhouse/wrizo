@@ -53,6 +53,13 @@ export function saidPicture(boards: readonly BibleBoard[], boardId: string, card
   return value && typeof value === 'object' && value.e === boardId ? boxes.find((x) => x.id === value.b)?.file : undefined;
 }
 
+/** her Card's Portrait as it is saved, for a person kept from the Silhouettes tray (reorg/KeptFigure.tsx draws one; anything else is not) */
+export function saidKept(boards: readonly BibleBoard[], boardId: string, cardId: string): unknown {
+  const boxes = liveBoxes(boards.find((b) => b.id === boardId)?.boxes);
+  const card = boxes.find((b) => b.id === cardId);
+  return card ? rowsOfCard(boxes, card).find((r) => isPictureField(r.id))?.value : undefined;
+}
+
 /** `untitled` is the word for a Page or Section with no name. */
 export function saidScope(entryId: string, untitled: string): SaidScope | null {
   const entry = getJournalEntry(entryId);

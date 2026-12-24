@@ -4,6 +4,7 @@ import { carryPageKept } from './carryKept';
 import { carrySky } from './keptSky';
 import { carryOwn } from './ownKeys';
 import { carryMarks } from './carryMarks';
+import { carryBuilds } from './carryBuilds';
 
 // A third carry joins them (INK, Dec 23; Marks tip 0): her marks, by id (store/carryMarks.ts). It runs on what the other two leave, so the one blob that comes back holds all three.
 export function carryPageSettings<S extends object>(winner: { pageSettings?: S | null; purgedAt?: string | null; text?: string | null }, other: { pageSettings?: S | null }): S | null {
@@ -12,6 +13,7 @@ export function carryPageSettings<S extends object>(winner: { pageSettings?: S |
   const left = own ?? sky;
   const marks = carryMarks(left ? { ...winner, pageSettings: left } : winner, other);
   const soFar = marks ?? left;
-  const pairs = carryPageKept(soFar ? { ...winner, pageSettings: soFar } : winner, other);   // "Both Right" on a Page that stands alone
-  return pairs ?? soFar;
+  const pairs = carryPageKept(soFar ? { ...winner, pageSettings: soFar } : winner, other) ?? soFar;   // "Both Right" on a Page that stands alone
+  // A fourth (TRUST, Dec 24): a Section from her world, press by press (store/carryBuilds.ts)
+  return carryBuilds(pairs ? { ...winner, pageSettings: pairs } : winner, other) ?? pairs;
 }

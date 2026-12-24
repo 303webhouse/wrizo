@@ -3,7 +3,12 @@ import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { JournalEntry, StyleGuide } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, getProject, subscribe } from '../store/persistence';
-import { applyPreset, applyQuickPreset, addSpecialPart } from './docKindActs';
+import { applyPreset, applyQuickPreset, addSpecialPart, addWorldSection } from './docKindActs';
+import { projectOfEntry } from './railData';
+import { worldIn } from './world/worldData';
+import { castOf } from '../store/cast';
+import { eventsOf } from '../store/worldTimeline';
+import { liveBoxes } from '../store/boxTombstones';
 import { PRESETS, QUICK_MAX, parseQuickNames, presetHere, specialName, type DocStyle, type PresetGroup, type SpecialKind } from './docKinds';
 import { PRESET_NOTES } from './presetNotes';
 import { PresetNoteButton } from './PresetNote';
@@ -64,6 +69,15 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
   // the Doc's own style guide (its record, else the page's own), followed live: it names the sources Part
   const guide: DocStyle = useSyncExternalStore(subscribe, () => styleGuideOf(entry.id) ?? 'none');
   const act = (run: () => void) => { beforeWrite(); run(); flushNow(); close(true); };
+  // FROM YOUR WORLD (TRUST, Dec 24; store/worldSections.ts): only what her Project has a Board for, and never on a Script
+  const fromWorld = ((): { people: { id: string; n: number } | null; time: { id: string; n: number } | null } => {
+    const scope = open && sub === 'special' && !screenplay ? projectOfEntry(entry) : null;
+    if (!scope) return { people: null, time: null };
+    const { boards, room } = worldIn(scope, t);
+    const people = boards.find((b) => b.id === room.people.board), time = boards.find((b) => b.id === room.timeline.board);
+    return { people: people ? { id: people.id, n: castOf(people, []).length } : null, time: time ? { id: time.id, n: eventsOf(liveBoxes(time.boxes), { event: t('eventKind'), when: t('eventFieldWhen') }).length } : null };
+  })();
+  const peopleBoard = fromWorld.people, timeBoard = fromWorld.time;
 
   const onKey = (e: ReactKeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } };
   const word = t(DOOR_WORD[door]);
@@ -81,6 +95,17 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
                   {SPECIALS.filter((k) => (!screenplay || k === 'title') && specialName(k, guide) !== null).map((k) => (
                     <button key={k} type="button" data-special-pick={k} onClick={() => act(() => { addSpecialPart(entry.id, k); })}>{specialName(k, guide)}</button>
                   ))}
+                  {(peopleBoard || timeBoard) && <div className="reorg-dockind-world" data-world-head="">{t('worldFrom')}</div>}
+                  {peopleBoard && (
+                    <button type="button" data-world-pick="characters" onClick={() => act(() => { addWorldSection(entry.id, 'characters', peopleBoard.id, t('worldCharacters')); })}>
+                      <span>{t('worldCharacters')}</span><span className="reorg-dockind-count">{(peopleBoard.n === 1 ? t('worldPeopleOne') : t('worldPeopleMany')).replace('{n}', String(peopleBoard.n))}</span>
+                    </button>
+                  )}
+                  {timeBoard && (
+                    <button type="button" data-world-pick="timeline" onClick={() => act(() => { addWorldSection(entry.id, 'timeline', timeBoard.id, t('worldTimeline')); })}>
+                      <span>{t('worldTimeline')}</span><span className="reorg-dockind-count">{(timeBoard.n === 1 ? t('worldEventsOne') : t('worldEventsMany')).replace('{n}', String(timeBoard.n))}</span>
+                    </button>
+                  )}
                 </div>
               )}
               {sub === 'presets' && (

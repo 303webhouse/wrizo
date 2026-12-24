@@ -60,6 +60,7 @@ import { EyeFoot, TypedTools, useTypedMenus, type TypedMenus } from '../reorg/Ty
 import { liveQuery } from '../store/liveDom';
 import { flushNow, getJournalEntry } from '../store/persistence';
 import { frontCarry, frontScroll, noteFrontMenu, noteFrontScroll } from '../reorg/menuCarry';
+import { SHOW_SECTIONS } from '../reorg/worldDoor';
 import { FrontBar } from '../reorg/FrontBar';
 import { InkTip } from './ink/InkTip';
 import { FindIcon } from './DrawerIcons';
@@ -249,6 +250,12 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // THE REORG'S FRONT MENU (plan step 3.1, ?reorg=1 in Machina): TEXT · INK · PARTS. In-session state; off the switch it is unused
   const reorgFront = useReorgPiece('front') && !!front;
   const [frontPick, setFrontPick] = useState<FrontTab>((carried?.tab as FrontTab | undefined) ?? 'text');
+  // Before You Export sends her to a Section she is already on (reorg/worldDoor.ts): its tools are this menu's Sections tab
+  useEffect(() => {
+    const show = () => { setFrontPick('parts'); setOpen(true); };
+    window.addEventListener(SHOW_SECTIONS, show);
+    return () => window.removeEventListener(SHOW_SECTIONS, show);
+  }, []);
 
   // the open/close announcement is a layout effect keyed on `open`: a setState updater stays pure, every path that changes `open` announces, and the one-drawer hand-over lands before paint [Sliver §7]
   useLayoutEffect(() => {

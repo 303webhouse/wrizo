@@ -5,7 +5,7 @@ import { KIND_LEVELS, type NumberKind } from './markRuns';
 import { proseDocWithNotes, type Block, type DocxPart, type PageSetup, type Seg } from './proseDoc';
 
 // WORD (.docx) FOR PROSE (D7; Fable accepted the plan Dec 2, 3:00 am: no package - a .docx is a zip of a few XML files, written here by hand and escaped, zipped by store/zipStore.ts; US Letter, her margins, line spacing, page numbers, header and foot
-// as her Page Setup says (Nick, Dec 19: the export honours them; a Section that differs from the one before starts a new page with its own), and nothing she did not write: no author, no comments, no tracked changes, no date). Her footnotes and endnotes are Word's own notes (Fable, Dec 3, 3:18 am). Pure: no store, no React. What goes in the file, and in what order, is
+// as her Page Setup says (Nick, Dec 19: the export honours them; a Section that differs from the one before starts a new page with its own), and nothing she did not write: no author, no comments unless she ticked hers (store/commentAnchors.ts), no tracked changes, no date). Her footnotes and endnotes are Word's own notes (Fable, Dec 3, 3:18 am). Pure: no store, no React. What goes in the file, and in what order, is
 // store/proseDoc.ts (the PDF reads the same); this file only writes it as Word's XML.
 
 export type { DocxPart, DocxAsset } from './proseDoc';
@@ -19,6 +19,7 @@ const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main
 
 // ---- runs and paragraphs
 function run(s: Seg): string {
+  if (s.cm) return s.cm.end ? `<w:commentRangeEnd w:id="${s.cm.k}"/><w:r><w:rPr><w:rStyle w:val="CommentReference"/></w:rPr><w:commentReference w:id="${s.cm.k}"/></w:r>` : `<w:commentRangeStart w:id="${s.cm.k}"/>`;
   if (s.note) { const kind = s.note.kind === 'endnote' ? 'endnote' : 'footnote'; return `<w:r><w:rPr><w:rStyle w:val="${kind === 'endnote' ? 'EndnoteReference' : 'FootnoteReference'}"/></w:rPr><w:${kind}Reference w:id="${s.note.id}"/></w:r>`; }
   const text = s.text;
   if (!text) return '';
@@ -35,7 +36,7 @@ function run(s: Seg): string {
   return `<w:r>${p.length ? `<w:rPr>${p.join('')}</w:rPr>` : ''}${body}</w:r>`;
 }
 
-function para(b: Block, line: number, sect = '', real: number | null = null): string {
+function para(b: Block, line: number, sect = '', real: number | null = null, room = 9360): string {
   const style = b.heading ? `Heading${b.heading}` : b.quote ? 'Quote' : b.bullet || b.list || b.num ? 'ListParagraph' : '';
   // N-2: a numbered line is its counted label, a tab, then the words, hung at its level (a literal label, not Word's own count: Start At, Carry On and the outline's 1.2.3. are the page's count and Word would count them its own way)
   const left = b.num ? (b.num.level + 1) * 720 + (b.block ? b.block * 720 : 0) : b.block ? b.block * 720 : b.depth ? b.depth * 360 : 0;
@@ -44,7 +45,11 @@ function para(b: Block, line: number, sect = '', real: number | null = null): st
   if (style) p.push(`<w:pStyle w:val="${style}"/>`);
   if (b.bullet) p.push(`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.bullet}"/></w:numPr>`);
   if (b.num && real !== null) p.push(`<w:numPr><w:ilvl w:val="${b.num.level}"/><w:numId w:val="${real}"/></w:numPr>`);   // Word's own list: Word writes the number, at the level, in the face of the paragraph's mark
-  if (line !== 240) p.push(`<w:spacing w:line="${line}" w:lineRule="auto"/>`);
+  // a row of her Contents, as a book sets it: the name, a line of dots, its page at the right edge; the rows stand close and the last keeps the paragraph's gap
+  if (b.toc) p.push(`<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${room}"/></w:tabs>`);
+  if (b.toc && !b.toc.last) p.push(`<w:spacing w:after="0"${line !== 240 ? ` w:line="${line}" w:lineRule="auto"` : ''}/>`);
+  else if (line !== 240) p.push(`<w:spacing w:line="${line}" w:lineRule="auto"/>`);
+  if (b.toc?.level) p.push(`<w:ind w:left="${b.toc.level * 360}"/>`);
   if (b.num) p.push(`<w:ind w:left="${left}" w:hanging="540"/>`);
   else if (b.bullet && (b.tabs || b.block)) p.push(`<w:ind w:left="${(b.tabs ?? 0) * 720 + (b.block ?? 0) * 720 + 720}" w:hanging="360"/>`);   // a bullet half an inch (720) in for each level, its mark hung with it
   else if (left || first) p.push(`<w:ind${left ? ` w:left="${left}"` : ''}${first ? ` w:firstLine="${first}"` : ''}/>`);
@@ -54,23 +59,34 @@ function para(b: Block, line: number, sect = '', real: number | null = null): st
   if (b.num && real !== null && (face?.font || face?.points != null)) { const m = run({ text: 'x', ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }).match(/<w:rPr>.*?<\/w:rPr>/); if (m) p.push(m[0]); }
   if (sect) p.push(sect);
   const label = b.num && real === null ? run({ text: `${b.num.label}\t`, ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }) : '';
-  const runs = label + b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('');
+  const page = b.toc?.page !== undefined ? `<w:r><w:tab/></w:r>${run({ ...(b.lines[0]?.[0] ?? {}), text: String(b.toc.page) })}` : '';
+  const runs = label + b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('') + page;
   return `<w:p>${p.length ? `<w:pPr>${p.join('')}</w:pPr>` : ''}${runs}</w:p>`;
 }
+
+/** One image in its own run: `k` its number among the file's images, its size in EMU, and the words a screen reader is told. */
+const drawingOf = (k: number, cx: number, cy: number, alt: string): string => `<w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${k}" name="Picture ${k}" descr="${esc(alt)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${k}" name="image${k}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>`;
 
 // ---- a figure (Figures tip 7a): its caption as paragraphs, a real table whose column names repeat over a page break, and its note
 function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, images: Uint8Array[]): string {
   const p = (segs: Seg[], keep: boolean, right = false) => `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}<w:spacing w:after="0" w:line="${line}" w:lineRule="auto"/>${right ? '<w:jc w:val="right"/>' : ''}</w:pPr>${segs.map(run).join('')}</w:p>`;
   const n = Math.max(f.head.length, ...f.rows.map((r) => r.length), 0);
   const above = f.above.map((l) => p(l, true)).join(''), below = f.below.map((l) => p(l, false)).join('');
+  if (f.beside) {
+    // a person and their portrait: one row that does not split, the picture 0.75 x 1 inch in its own cell (empty where there is none), the words beside it, no lines round either
+    const PIC = 1296;   // twips: the picture's cell, 0.9 inch
+    let pic = '<w:p/>';
+    if (f.art) { images.push(f.art.jpeg); pic = `<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r>${drawingOf(images.length, 685800, 914400, f.art.alt)}</w:r></w:p>`; }
+    const cell = (w: number, xml: string) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${xml}</w:tc>`;
+    return `<w:tbl><w:tblPr><w:tblW w:w="0" w:type="auto"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${PIC}"/><w:gridCol w:w="${room - PIC}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(PIC, pic)}${cell(room - PIC, f.beside.map((l) => p(l, false)).join('') || '<w:p/>')}</w:tr></w:tbl>`;
+  }
   if (f.art) {
     // the image stands in its own paragraph, as wide as she set it, never taller than the page; its Description is what a screen reader is told
     let cx = Math.round(room * 635 * f.art.part), cy = Math.round((cx * f.art.ph) / f.art.pw);
     const tallest = 8 * 914400;
     if (cy > tallest) { cx = Math.round((cx * tallest) / cy); cy = tallest; }
     images.push(f.art.jpeg);
-    const k = images.length;
-    const drawing = `<w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${k}" name="Picture ${k}" descr="${esc(f.art.alt)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${k}" name="image${k}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>`;
+    const drawing = drawingOf(images.length, cx, cy, f.art.alt);
     return `${above}<w:p><w:pPr>${f.below.length ? '<w:keepNext/>' : ''}<w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r>${drawing}</w:r></w:p>${below}`;
   }
   if (!n) return above + below;
@@ -99,6 +115,10 @@ const noteStyles = (kind: 'footnote' | 'endnote'): string => {
   const { Kind } = NOTE_KINDS[kind];
   return `<w:style w:type="paragraph" w:styleId="${Kind}Text"><w:name w:val="${kind} text"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0"/></w:pPr><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style><w:style w:type="character" w:styleId="${Kind}Reference"><w:name w:val="${kind} reference"/><w:rPr><w:vertAlign w:val="superscript"/></w:rPr></w:style>`;
 };
+
+// HER COMMENTS (EXPORT; Fable, Dec 23): Word's own, each at her words. She wrote no author's name on her Page, so the author is left empty, and no date is given.
+const commentsXml = (list: Array<[number, string]>): string => `${HEAD}<w:comments ${W}>${list.map(([k, note]) => `<w:comment w:id="${k}" w:author="" w:initials="">${note.replace(/\r/g, '').split('\n').map((line, i) => `<w:p><w:pPr><w:pStyle w:val="CommentText"/></w:pPr>${i ? '' : '<w:r><w:rPr><w:rStyle w:val="CommentReference"/></w:rPr><w:annotationRef/></w:r>'}${run({ text: line })}</w:p>`).join('')}</w:comment>`).join('')}</w:comments>`;
+const COMMENT_STYLES = '<w:style w:type="paragraph" w:styleId="CommentText"><w:name w:val="annotation text"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr></w:style><w:style w:type="character" w:styleId="CommentReference"><w:name w:val="annotation reference"/><w:rPr><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr></w:style>';
 
 const styles = (): string => `${HEAD}<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="240" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${
   LEVELS.map(([n, sz, it]) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:outlineLvl w:val="${n - 1}"/></w:pPr><w:rPr><w:b/>${it ? '<w:i/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`).join('')
@@ -177,8 +197,8 @@ const rels = (list: Array<[string, string]>): string => `${HEAD}<Relationships x
 export const DOCX_MIME = `${WORD}.document`;
 
 /** The Word file for the Sections chosen (`ids` null: every one), in the Page's own order. Nothing chosen: no file (null). The arguments are Publish's own. */
-export function proseDocx(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null): Uint8Array | null {
-  const doc = proseDocWithNotes(title, parts, ids, plan, attach);
+export function proseDocx(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, comments: readonly string[] = [], starts?: ReadonlyMap<string, number>): Uint8Array | null {
+  const doc = proseDocWithNotes(title, parts, ids, plan, attach, starts);
   if (!doc) return null;
   // each setup's foot and head, one part for each different one (two setups that print alike share it)
   const feet: string[] = [], heads: string[] = [];
@@ -199,7 +219,7 @@ export function proseDocx(title: string | null, parts: readonly DocxPart[], ids:
   const images: Uint8Array[] = [];
   const body = doc.blocks.map((b, i) => {
     const s = doc.pages[b.sec ?? 0], line = Math.round(s.lineSpacing * 240), sect = breaks.get(i);
-    if (!b.figure) return para(b, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null);
+    if (!b.figure) return para(b, line, sect, b.num ? lists.get(b.num.run)?.numId ?? null : null, 12240 - 2 * WORD_MARGIN_TWIPS[s.margins]);
     const xml = figureXml(b.figure, line, 12240 - 2 * WORD_MARGIN_TWIPS[s.margins], images), next = doc.blocks[i + 1];
     // a section's break lives in a paragraph's properties; and Word wants a paragraph after a table that ends the document or stands against another table
     if (sect) return `${xml}<w:p><w:pPr>${sect}</w:pPr></w:p>`;
@@ -207,16 +227,19 @@ export function proseDocx(title: string | null, parts: readonly DocxPart[], ids:
   }).join('');
   const notes = (['footnote', 'endnote'] as const).map((kind) => ({ kind, list: kind === 'footnote' ? doc.footnotes : doc.endnotes, file: NOTE_KINDS[kind].file })).filter((n) => n.list.length > 0);
   const enc = new TextEncoder();
+  // her Comments that stand in what goes out: only those whose ends are in the words (a Section she left out takes its own with it)
+  const said = comments.length === 0 ? [] : [...new Set(Array.from([body, ...notes.map((n) => notesXml(n.kind, n.list))].join('').matchAll(/<w:commentReference w:id="(\d+)"\/>/g), (m) => Number(m[1])))].sort((a, b) => a - b);
   const files: Array<[string, string]> = [
-    ['[Content_Types].xml', TYPES.replace('</Types>', `${feet.map((_, i) => `<Override PartName="/word/footer${i + 1}.xml" ContentType="${WORD}.footer+xml"/>`).join('')}${heads.map((_, i) => `<Override PartName="/word/header${i + 1}.xml" ContentType="${WORD}.header+xml"/>`).join('')}${notes.map((n) => `<Override PartName="/word/${n.file}.xml" ContentType="${WORD}.${n.file}+xml"/>`).join('')}</Types>`)],
+    ['[Content_Types].xml', TYPES.replace('</Types>', `${feet.map((_, i) => `<Override PartName="/word/footer${i + 1}.xml" ContentType="${WORD}.footer+xml"/>`).join('')}${heads.map((_, i) => `<Override PartName="/word/header${i + 1}.xml" ContentType="${WORD}.header+xml"/>`).join('')}${notes.map((n) => `<Override PartName="/word/${n.file}.xml" ContentType="${WORD}.${n.file}+xml"/>`).join('')}${said.length ? `<Override PartName="/word/comments.xml" ContentType="${WORD}.comments+xml"/>` : ''}</Types>`)],
     ['_rels/.rels', rels([['officeDocument', 'word/document.xml']])],
-    ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ...feet.map((_, i): [string, string] => ['footer', `footer${i + 1}.xml`]), ...heads.map((_, i): [string, string] => ['header', `header${i + 1}.xml`]), ...notes.map((n): [string, string] => [n.file, `${n.file}.xml`])])],
+    ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ...feet.map((_, i): [string, string] => ['footer', `footer${i + 1}.xml`]), ...heads.map((_, i): [string, string] => ['header', `header${i + 1}.xml`]), ...notes.map((n): [string, string] => [n.file, `${n.file}.xml`]), ...(said.length ? [['comments', 'comments.xml'] as [string, string]] : [])])],
     ['word/document.xml', document(body, sect(doc.pages.length - 1, true))],
-    ['word/styles.xml', styles().replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind)).join('')}</w:styles>`)],
+    ['word/styles.xml', styles().replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind)).join('')}${said.length ? COMMENT_STYLES : ''}</w:styles>`)],
     ['word/numbering.xml', numbering(doc.blocks.some((b) => (b.bullet ?? 0) > 3), [...lists.values()])],
     ...feet.map((x, i): [string, string] => [`word/footer${i + 1}.xml`, x]),
     ...heads.map((x, i): [string, string] => [`word/header${i + 1}.xml`, x]),
     ...notes.map((n): [string, string] => [`word/${n.file}.xml`, notesXml(n.kind, n.list)]),
+    ...(said.length ? [['word/comments.xml', commentsXml(said.map((k): [number, string] => [k, comments[k] ?? '']))] as [string, string]] : []),
   ];
   const entries = files.map(([name, text]) => ({ name, data: enc.encode(text) }));
   if (images.length > 0) {

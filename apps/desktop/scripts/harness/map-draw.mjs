@@ -5,6 +5,12 @@
 //   D4  Water takes land away; Raise lifts it; Lower presses it down
 //   D5  each stroke is one Undo
 //   D6  one tool at a time: the ruler puts the brushes away
+//   D7  the eleven stand in a column beside the map, two across, covering none of it, each shown as the map draws it
+//   D8  Woods paints trees on dry land, kept with the land; one Undo
+//   D9  River, Road and Border are her own lines, marked; the river ends at the shore
+//   D10 Place: a kind, a press, a name: an ordinary Place Card with its kind in the Size line; one Undo sends it to the Trash
+//   D11 Clear takes woods and lines away, never land; one Undo brings both back
+//   D12 Fable's five (Dec 24, 1:51 am), in Arbor and Nomad on a large screen with Place in hand: the whole column is seen, its × is at its head, a picture at rest has no line round it, and nothing lies over Water
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-draw. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-draw.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -98,6 +104,95 @@ await withHarness(async (app) => {
   const off = await ev("({ tray: !!document.querySelector('[data-draw-tray]'), sheet: !!document.querySelector('[data-draw-sheet]'), ruler: !!document.querySelector('[data-ruler-sheet]') })");
   await shot('ruler-after-brushes-1366');
   ok('D6 one tool at a time: the ruler puts the brushes away', !off.tray && !off.sheet && off.ruler, { ...off, under });
+
+  // the ruler put away, the brushes come back by the dice tray's Terrain tab
+  await press('[data-board-ruler] button', 600);
+  await press('[data-dice-mark]', 900); await press('[data-dice-tool="terrain"]', 1800);
+  const column = await ev(`(() => { const tray = document.querySelector('[data-draw-tray]')?.getBoundingClientRect(), wrap = document.querySelector('.board-canvas-wrap')?.getBoundingClientRect();
+    const b = [...document.querySelectorAll('[data-draw-tool]')].map((x) => ({ tool: x.dataset.drawTool, l: Math.round(x.getBoundingClientRect().left) }));
+    return { beside: !!tray && !!wrap && tray.left >= wrap.right - 1 && tray.right <= window.innerWidth, b, across: [...new Set(b.filter((x) => x.tool !== 'clear').map((x) => x.l))].length, pictures: [...document.querySelectorAll('[data-draw-picture]')].map((c) => c.dataset.of || '') }; })()`);
+  await shot('column-1366');
+  ok('D7 the eleven stand in a column beside the map, two across, covering none of it, each with its picture', column.beside && column.b.map((x) => x.tool).join() === 'land,water,raise,lower,woods,marsh,river,road,border,place,clear' && column.across === 2 && column.pictures.length === 10 && column.pictures.every((o) => o === 'machina'), column);
+
+  const entry = () => ev(`(() => { window.wrizoFlushNow?.(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'md-b'); const meta = (e?.boxes ?? []).find((b) => b.kind === 'board-meta')?.land ?? {};
+    return { held: meta.held ?? '', cover: meta.cover, lines: (e?.strokes ?? []).filter((k) => k.line).map((k) => ({ line: k.line, a: [k.points[0].x, k.points[0].y], z: [k.points[k.points.length - 1].x, k.points[k.points.length - 1].y] })), cards: (e?.boxes ?? []).filter((b) => b.kind === 'text').map((b) => ({ text: b.text, kind: b.cardKind, fields: b.fields, x: b.x, y: b.y, gone: !!(b.deletedAt || b.purgedAt) })) }; })()`);
+  // how many squares of a cover are marked so (studio/land/cover.ts: two bits a square)
+  const marked = (cover, what) => { if (!cover) return 0; const b = Buffer.from(cover.slice(3), 'base64'); let n = 0; for (let i = 0; i < 96 * 60; i += 1) if (((b[i >> 2] >> ((i & 3) * 2)) & 3) === what) n += 1; return n; };
+  const later = async (check, label) => { const t0 = Date.now(); for (;;) { const e = await entry(); if (check(e) || Date.now() - t0 > 7000) return e; await sleep(250); } };
+
+  // a broad land to work on, drawn now: one outline round the middle of the sheet
+  await press('[data-draw-tool=land]');
+  const wide = Array.from({ length: 17 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return [0.45 + Math.cos(a) * 0.22, 0.27 + Math.sin(a) * 0.15]; });
+  await draw(wide);
+  const base = await entry();
+  await press('[data-draw-tool=woods]');
+  await draw([[0.34, 0.24], [0.42, 0.27]]);
+  const woods = await later((e) => marked(e.cover, 1) > marked(base.cover, 1), 'woods');
+  await shot('woods-1366');
+  await undo();
+  const unwooded = await later((e) => e.cover === base.cover, 'undone');
+  await draw([[0.34, 0.24], [0.42, 0.27]]);
+  const again = await later((e) => marked(e.cover, 1) > marked(base.cover, 1), 'woods again');
+  ok('D8 Woods paints trees on dry land, kept with the land; one Undo', marked(woods.cover, 1) > marked(base.cover, 1) + 10 && woods.held === base.held && unwooded.cover === base.cover && again.cover === woods.cover, { before: marked(base.cover, 1), after: marked(woods.cover, 1), undone: unwooded.cover === base.cover });
+
+  await press('[data-draw-tool=river]');
+  await draw([[0.45, 0.25], [0.55, 0.3], [0.72, 0.4], [0.76, 0.43]]);
+  const river = await later((e) => e.lines.some((k) => k.line === 'river'), 'river');
+  await press('[data-draw-tool=road]');
+  await draw([[0.3, 0.3], [0.4, 0.34], [0.52, 0.32]]);
+  const road = await later((e) => e.lines.some((k) => k.line === 'road'), 'road');
+  await press('[data-draw-tool=border]');
+  await draw([[0.5, 0.16], [0.53, 0.24], [0.5, 0.34]]);
+  const border = await later((e) => e.lines.some((k) => k.line === 'border'), 'border');
+  await shot('lines-1366');
+  const mouth = river.lines.find((k) => k.line === 'river');
+  ok('D9 River, Road and Border are her own lines, marked; the river ends at the shore', border.lines.map((k) => k.line).join() === 'river,road,border' && !!mouth && at(river.held, mouth.z[0], mouth.z[1] * 1.6) < 0.03 && Math.abs(mouth.z[0] - 0.76) > 0.02 && border.held === base.held, { lines: border.lines, mouth: mouth && at(river.held, mouth.z[0], mouth.z[1] * 1.6) });
+
+  await press('[data-draw-tool=place]');
+  await press('[data-draw-kind=town]');
+  const r = await rect('.board-canvas'), px = Math.round(r.l + 0.38 * r.w), py = Math.round(r.t + 0.19 * r.w);
+  await app.mouseMove(px, py); await app.mouseDown(px, py); await app.mouseUp(px, py); await sleep(500);
+  const asked = !!(await rect('[data-draw-name]'));
+  await ev("(() => { const i = document.querySelector('[data-draw-name]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'Varn'); i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return null; })()");
+  const placed = await later((e) => e.cards.some((c) => c.text === 'Varn'), 'the place');
+  await shot('place-1366');
+  const varn = placed.cards.filter((c) => c.text === 'Varn');
+  await undo();
+  const taken = await later((e) => e.cards.filter((c) => c.text === 'Varn').every((c) => c.gone), 'taken back');
+  ok('D10 Place: a kind, a press, a name: a Place Card with its kind in the Size line; one Undo', asked && varn.length === 1 && varn[0].kind === 'studio-place' && Object.values(varn[0].fields ?? {}).includes('Town') && Math.abs(varn[0].x - 0.38) < 0.01 && Math.abs(varn[0].y - 0.19) < 0.01 && taken.cards.filter((c) => c.text === 'Varn').every((c) => c.gone), { asked, varn });
+
+  const before = await entry();
+  await press('[data-draw-tool=clear]');
+  await draw([[0.3, 0.3], [0.34, 0.25], [0.42, 0.27], [0.4, 0.34]]);
+  const cleared = await later((e) => marked(e.cover, 1) < marked(before.cover, 1) && !e.lines.some((k) => k.line === 'road'), 'cleared');
+  await shot('cleared-1366');
+  await undo();
+  const restored = await later((e) => e.cover === before.cover && e.lines.length === before.lines.length, 'restored');
+  ok('D11 Clear takes woods and lines away, never land; one Undo brings both back', marked(cleared.cover, 1) < marked(before.cover, 1) && !cleared.lines.some((k) => k.line === 'road') && cleared.lines.some((k) => k.line === 'border') && cleared.held === before.held && restored.cover === before.cover && restored.lines.length === 3, { woods: [marked(before.cover, 1), marked(cleared.cover, 1)], lines: [before.lines.length, cleared.lines.map((k) => k.line), restored.lines.length] });
+
+  const seen = {};
+  for (const theme of ['plateau', 'nomad']) {
+    await app.emulateDpr(1, 2560, 1250);
+    await ev(`localStorage.setItem('wrizo-theme', ${J(theme)}); window.__was = 1; location.hash = '#/'; null`);
+    await app.reload();
+    await until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateProject === 'function'", 'the theme', 45000);
+    await ev("location.hash = '#/page/md-b'; null");
+    await until("!!document.querySelector('.board-canvas') && !document.querySelector('.wz-splash')", 'the Map again', 20000);
+    // Arbor's room is chosen and read back, so no check depends on the hour it runs
+    if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room', 'dark'); null");
+    await sleep(1500);
+    await ev("document.querySelector('[data-dice-mark]')?.click(); null"); await sleep(900);
+    await ev("document.querySelector('[data-dice-tool=\"terrain\"]')?.click(); null");
+    await until("!!document.querySelector('[data-draw-tool=place]')", 'the brushes', 20000);
+    await sleep(900);
+    await ev("document.querySelector('[data-draw-tool=place]').click(); null"); await sleep(900);
+    seen[theme] = await ev(`(() => { const tray = document.querySelector('[data-draw-tray]'), t = tray.getBoundingClientRect(), r = tray.querySelector('[data-draw-random]').getBoundingClientRect(), x = tray.querySelector('[data-draw-close]').getBoundingClientRect(), first = tray.querySelector('[data-draw-tool]').getBoundingClientRect(), water = tray.querySelector('[data-draw-tool=water]'), w = water.querySelector('[data-draw-tile]').getBoundingClientRect();
+      const lined = [...tray.querySelectorAll('[data-draw-tool][aria-pressed="false"] [data-draw-tile]')].filter((e) => getComputedStyle(e).outlineStyle !== 'none' && parseFloat(getComputedStyle(e).outlineWidth) > 0).length;
+      const over = [[0.5, 0.5], [0.9, 0.5], [0.9, 0.9], [0.1, 0.9]].filter(([a, b]) => !water.contains(document.elementFromPoint(w.left + a * w.width, w.top + b * w.height))).length;
+      return { room: document.documentElement.getAttribute('data-room'), tall: tray.scrollHeight - tray.clientHeight, foot: r.bottom - Math.min(t.bottom, window.innerHeight), head: x.bottom <= first.top, lined, over }; })()`);
+    await shot(`column-${theme}-2560`);
+  }
+  ok('D12 in Arbor and Nomad the whole column is seen, its × at its head, no line round a resting picture, nothing over Water', ['plateau', 'nomad'].every((k) => seen[k].tall <= 1 && seen[k].foot <= 1 && seen[k].head && seen[k].lined === 0 && seen[k].over === 0) && seen.plateau.room === 'dark', seen);
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);

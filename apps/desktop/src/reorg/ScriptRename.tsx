@@ -21,6 +21,21 @@ function sceneNumbers(sections: readonly { id: string; elements: readonly Script
   return out;
 }
 
+// THE UNDERLINE ON HER SHEET, BY THE PAGE'S TONE (MOBILE-B; Fable, Dec 24): a name for each, both rules bare with plain colours (styles/57-script-elements.css). A ::highlight() rule with anything in front of it,
+// or var() in it, is worked out again for every element the first key redraws (as reorg/greenLight.ts says).
+let underlined: Range[] = [];
+let turned: MutationObserver | null = null;
+function paintUnderline(): void {
+  const registry = (window as unknown as { CSS?: { highlights?: Map<string, unknown> } }).CSS?.highlights;
+  const Highlight = (window as unknown as { Highlight?: new (...r: Range[]) => unknown }).Highlight;
+  if (!registry || !Highlight) return;
+  registry.delete('wz-rename');
+  registry.delete('wz-rename-pale');
+  if (!underlined.length) { turned?.disconnect(); turned = null; return; }
+  registry.set(document.documentElement.getAttribute('data-page') === 'dark' ? 'wz-rename-pale' : 'wz-rename', new Highlight(...underlined));
+  if (!turned) { turned = new MutationObserver(paintUnderline); turned.observe(document.documentElement, { attributes: true, attributeFilter: ['data-page'] }); }   // her page may turn dark while it is underlined
+}
+
 /** Underline these stretches of the open sheet (by the element's place in the Section), drawn over the words without changing them. An empty list takes the lines off. */
 export function underlineOnSheet(spans: readonly { index: number; start: number; end: number }[]): void {
   const registry = (window as unknown as { CSS?: { highlights?: Map<string, unknown> } }).CSS?.highlights;
@@ -38,7 +53,8 @@ export function underlineOnSheet(spans: readonly { index: number; start: number;
       }
     });
   }
-  if (ranges.length) registry.set('wz-rename', new Highlight(...ranges)); else registry.delete('wz-rename');
+  underlined = ranges;
+  paintUnderline();
 }
 
 const LEAD = 28;   // characters kept before a name that stands far into its line

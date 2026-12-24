@@ -1,6 +1,7 @@
 import type { Box } from '../types';
 import { liveBoxes } from './boxTombstones';
 import { kindsOn } from './cardKinds';
+import { isKept } from './keptPerson';
 import { namedCards, nameKey } from './cardNames';
 import { plainLines } from './entryText';
 import { forEgress } from './forEgress';
@@ -71,6 +72,7 @@ function textOf(card: Box, fields: { id: string; name: string; hidden?: boolean 
   for (const f of fields ?? []) {
     if (f.hidden) continue;
     const v = card.fields?.[f.id];
+    if (isKept(v)) continue;   // a kept person is a picture: no word of it is read or sent (store/keptPerson.ts)
     const value = typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : v && typeof v === 'object' && typeof v.e === 'string' ? (names(v) ?? '').trim() : '';
     if (value) lines.push(`${f.name}: ${value}`);
   }

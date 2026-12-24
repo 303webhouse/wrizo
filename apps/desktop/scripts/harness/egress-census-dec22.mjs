@@ -64,6 +64,8 @@ const ROADS = {
   'store/wordCount.ts': 'wordsOnly',                 // the count (the server's twin does the same)
   'store/writingGoal.ts': 'wordsOnly',               // the goal's count
   'reorg/parts.ts': 'none',                          // a Page's name (standIn)
+  // (EXPORT, Dec 23; Fable, 11:19 pm: her Comments go out with a Word file when she ticks them.) The one door they leave by: it writes each Comment's two ends into a COPY of her words for the Word writer.
+  'store/commentAnchors.ts': 'none',
 };
 // E5: the settings' roads: file -> the named keys of `pageSettings` it reads, sorted
 const SETTINGS = {
@@ -71,6 +73,7 @@ const SETTINGS = {
   'store/pageExport.ts': ['name', 'template'],
   'store/scriptExport.ts': ['template'],
   'store/scriptPdf.ts': ['template'],
+  'store/commentAnchors.ts': ['marks'],              // the door above: her Comments, and no other key
 };
 // the one words' road that also touches pageSettings but is not a road OUT of them: it is the writer of them
 const INSIDE = { 'reorg/parts.ts': 'the Parts writer: it reads and writes pageSettings inside the app and hands a Page\'s name (a string) out, never the object' };
@@ -134,7 +137,11 @@ function checks(files, door) {
   const gotKeys = Object.fromEntries(Object.keys(SETTINGS).map((f) => [f, keysOf(files.get(f) ?? '')]));
   ok('E5: each reads its own named keys and no others', J(gotKeys) === J(SETTINGS), Object.keys(SETTINGS).filter((f) => J(gotKeys[f]) !== J(SETTINGS[f])).map((f) => [f, gotKeys[f]]));
   const named = [...new Set([...carriers, ...Object.keys(ROADS), ...sinks])].filter((f) => /pageSettings[^;\n]*\bmarks\b|\.marks\b|\bmarks:/.test(noComments(files.get(f) ?? '')) && f !== 'store/forEgress.ts');
-  ok('E5: the remarks are on neither half: no sink and no road, for the words or the settings, names `marks`', named.length === 0, named);
+  // PARKED (EXPORT, Dec 23; Fable, 11:19 pm, over the Marks brief's "in no export": "In Word they are Word's own comments, each at her words", off at first). The line as it stood, verbatim:
+  //> ok('E5: the remarks are on neither half: no sink and no road, for the words or the settings, names `marks`', named.length === 0, named);
+  // SUCCESSOR: they leave by ONE road, store/commentAnchors.ts, which only reorg/publishing.ts calls (for the Word file she ticked them into); no other sink and no road names them.
+  const doors = [...files].filter(([, t]) => /from '[^']*\/commentAnchors'/.test(noComments(t))).map(([f]) => f).sort();
+  ok('E5: her remarks leave by one road, store/commentAnchors.ts, which only reorg/publishing.ts calls: no other sink and no road, for the words or the settings, names `marks`', J(named) === J(['store/commentAnchors.ts']) && J(doors) === J(['reorg/publishing.ts']), { named, doors });
   const whole = Object.fromEntries(Object.keys(SETTINGS).map((f) => [f, wholeUses(files.get(f) ?? '')]).filter(([, u]) => u.length > 0));
   ok('E5: no road passes the whole `pageSettings` object out (a spread, an argument, a stringify): only named keys, and the one alias read in publishing.ts', J(whole) === '{}', whole);
   return out;
@@ -151,7 +158,8 @@ const MUTANTS = [
   ['a Page read for the Studio\'s two asks keeps its raw rows', () => [patch('store/studioApi.ts', 'text = forEgress(text).replace', 'text = text.replace'), { ...door0, studioPlain: (t) => t }], /^E2d|^E4/],
   ['the Continuity Check sends her Page raw', () => [patch('reorg/ContinuityCheck.tsx', 'page: pageSent(now.page)', 'page: now.page'), door0], /^E2c/],
   ['the Tutor\'s selection stops going through the door', () => [patch('components/tutor/assemble.ts', 'const stretch = at >= 0 && whole !== undefined ? forEgress(whole, { start: at, end: at + rawStretch.length }) : forEgress(rawStretch);', 'const stretch = rawStretch;'), door0], /^E2/],
-  ['an export road reads the remarks', () => [patch('store/pageExport.ts', "entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'formatted');", "entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'formatted') + (entry.pageSettings as { marks?: string }).marks;"), door0], /^E5: the remarks|^E5: each reads/],
+  ['an export road reads the remarks', () => [patch('store/pageExport.ts', "entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'formatted');", "entry.pageSettings?.template === 'outline') return outlineBody(entry.text ?? '', 'formatted') + (entry.pageSettings as { marks?: string }).marks;"), door0], /^E5: her remarks|^E5: each reads/],
+  ['a second file opens the door for her remarks', () => [append('store/pageExport.ts', "import { commentCount } from './commentAnchors';"), door0], /^E5: her remarks/],
   ['a road passes the whole settings object out', () => [patch('store/scriptExport.ts', 'e.pageSettings?.template', 'e.pageSettings?.template && JSON.stringify(e.pageSettings) && e.pageSettings?.template'), door0], /^E5: no road passes/],
   ['a road that read nothing of the settings starts to', () => [append('store/proseDocx.ts', 'export const leakSettings = (e: { pageSettings?: { name?: string } }) => e.pageSettings?.name;'), door0], /^E5: the settings' roads are/],
   ['the door stops being the identity', () => [FILES, { forEgress: (t) => t + ' ' }], /^E1/],

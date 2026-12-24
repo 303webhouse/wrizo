@@ -1,0 +1,8 @@
+﻿L111 predeploy 2026-12-24 03:10:06 -07:00
+head e04ae651f81d19be81a43eac0c4fbc222ba275c1  tree 560ad6034cd2012e814a881f2359a37fcd56d125  origin/main 65aeb8da4 (adds no app code to this head)
+tracked dirty: 0
+server/package diff vs live L110 ac60f54ea: none; no migrations
+local bundle index-Bmx4kpGe.js = hosted build of the same source; live before: index-BgMICMMA; smoke before 6/6
+pair: default 51531594519 and parked 51539358989 on 653456d13; shards 2 and 6 of default and 12 of parked cancelled at 90 minutes; every file read or re-run (writing-r3, words-on-her-paper, wirein-signal-follows; writing-r2, where-said-live)
+reds ruled by Fable: visual-2-keys and visual-eraser-ring (the app: offers over a drawn Board; BoardEditor line), walk-read N1 and drop-stays HELD-PAGE-file (checks); nine of her files and visual-2-keys run parked on 5b02c29e5 (51549704127): only the drop check's old line; e04ae651f adds that check's successor; where-said-live D13 is the known time
+typing table: beside L110 within L110's own spread; Draft with forty figures about 4 ms slower a letter at 50,000 words, as expected; L112 takes it back

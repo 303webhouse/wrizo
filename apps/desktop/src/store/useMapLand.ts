@@ -14,12 +14,12 @@ export function useMapLand({ boxes, boxesRef, setBoxes, kept }: {
   kept: (undo: (boxes: Box[], now: string) => Box[]) => void;
 }) {
   const record = landRecord(liveBoxes(boxes).find((b) => b.kind === 'board-meta')?.land);
-  /** Keep this land (`held`: New Land's own text). False when the Board already has exactly it. */
-  const keep = async (held: string): Promise<boolean> => {
+  /** Keep this land (`held`: New Land's own text), with her woods and marshes where a brush keeps them; a land kept without them grows its own. False when the Board already has exactly it. */
+  const keep = async (held: string, cover?: string): Promise<boolean> => {
     const [{ keepLand, landOn }, { read }] = await Promise.all([import('../studio/map/record'), import('../studio/land/land')]);
     const land = read(held), was = landOn(boxesRef.current);
     // a new land keeps her map's look and its 2D or 3D
-    const act = land && keepLand(boxesRef.current, { land, look: was?.look, view: was?.view }, new Date().toISOString(), generateId);
+    const act = land && keepLand(boxesRef.current, { land, look: was?.look, view: was?.view, cover }, new Date().toISOString(), generateId);
     if (!act) return false;
     const { boxes: next, undo } = act;
     kept(undo);
@@ -41,5 +41,5 @@ export function useMapLand({ boxes, boxesRef, setBoxes, kept }: {
     return () => { delete door.wrizoKeepLand; };
   });
   const [tried, tryLook] = useState<string | null>(null);   // a look she points at in the strip: shown, never saved (MAPS)
-  return { held: record?.held ?? '', view: record?.view, look: record?.look, cover: (record as { cover?: string } | null)?.cover, keep, see, tried, tryLook };   // cover: her woods and marshes, once the record keeps them
+  return { held: record?.held ?? '', view: record?.view, look: record?.look, cover: record?.cover, keep, see, tried, tryLook };   // cover: her woods and marshes, once the record keeps them
 }

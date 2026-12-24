@@ -9,6 +9,7 @@
 //   C8  Undo brings the words back step by step; Remove takes the block whole
 //   C9  the drawing's words are in no text of the page (innerText, textContent, the saved words hold only the block)
 //   C10 pictured in four themes
+//   C11 (Dec 24) a row with only a name is kept with the chart, in its place, and not drawn
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/fix-chart-tab-dec23.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -83,7 +84,10 @@ await withHarness(async (app) => {
   await type('[data-chart-row="1"] [data-chart-number]', '$1,200%');
   const b2 = await block();
   await type('[data-chart-row="2"] [data-chart-name]', 'Mar');
-  ok('C3 "$1,200%" is 1200; a name alone waits', !!b2 && b2.includes('Feb | 1200') && !(await block()).includes('Mar'), { b2, now: await block() });
+  // PARKED 2026-12-24 (Fable: half a row is kept, so a name alone is now written on the chart's own line, under `half`; the rows that draw are unchanged). The line as it stood, verbatim:
+  //> ok('C3 "$1,200%" is 1200; a name alone waits', !!b2 && b2.includes('Feb | 1200') && !(await block()).includes('Mar'), { b2, now: await block() });
+  const alone = await block();
+  ok('C3 [successor] "$1,200%" is 1200; a name alone is not a row that draws', !!b2 && b2.includes('Feb | 1200') && !/^Mar \|/m.test(alone) && alone.includes('half='), { b2, now: alone });
 
   // C4: two columns from a spreadsheet, pasted into the third row
   await press('[data-chart-row="2"] [data-chart-name]', 200);
@@ -122,6 +126,15 @@ await withHarness(async (app) => {
   const drawnWords = (await marks())?.words ?? '';
   ok('C9 the drawing\'s own words are in no text of the page', drawnWords.includes('Boats landed') && !(await words()).includes('150') && !inner.includes('Boats landed\n') && !(await words()).includes('Boats landedMonth'), { drawn: drawnWords.slice(0, 60) });
   fs.writeFileSync(path.join(dir, 'machina-2560.png'), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+
+  // C11: she typed it, so it is kept (Fable, Dec 24): a name with no number waits on the chart's own line, in its place, and is not drawn
+  const drawnBefore = (await marks())?.marks;
+  const begun = await ev("[...document.querySelectorAll('[data-chart-row]')].filter((r) => r.querySelector('[data-chart-name]').value || r.querySelector('[data-chart-number]').value).length");
+  await type(`[data-chart-row="${begun}"] [data-chart-name]`, 'Skiffs');
+  await press('[data-figure-back]', 700);
+  await press('.md-fig-chart', 900);
+  const kept = await ev("[...document.querySelectorAll('[data-chart-row] [data-chart-name]')].map((e) => e.value)");
+  ok('C11 a row with only a name is kept with the chart, in its place, and not drawn', kept[begun] === 'Skiffs' && (await marks())?.marks === drawnBefore && ((await block()) || '').includes('half=') && !/^Skiffs \|/m.test((await block()) || ''), { begun, kept, drawnBefore, now: (await marks())?.marks });
 
   // C8: Undo, then Remove
   const full = await words();

@@ -61,6 +61,7 @@ function loadAll() {
     '../store/wordCount': { wordCount: (t) => { const s = String(t ?? '').trim(); return s ? s.split(/\s+/).length : 0; } }, '../store/markRuns': MARKRUNS, '../store/partMarks': PARTMARKS,
     '../store/boxTombstones': { liveBoxes: (b) => (b ?? []).filter((x) => !x.deletedAt && !x.purgedAt) }, './flag': { REORG: false },
     '../store/wholePageSettings': WHOLE, '../store/scriptDoc': { createEmptyScriptDoc: () => ({ elements: [] }) }, '../store/scriptText': { serializeScriptDoc: () => '' },
+    '../store/worldSections': { buildsOf: (e) => { const b = e?.pageSettings?.builds; return b && typeof b.kind === 'string' && !!b.board?.id ? b : null; } },   // a Section from her World (TRUST, Dec 24): its own two lines
   };
   const cache = {};
   const mod = (rel) => {

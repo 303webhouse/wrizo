@@ -68,8 +68,11 @@ const MENU = `(() => {
     more: [...m.querySelectorAll('[data-search-more]')].map((b) => (b.textContent || '').trim()),
     widen: (m.querySelector('[data-search-widen]')?.textContent || '').trim() || null };
 })()`;
-const MARKS = "(() => { const H = (typeof CSS !== 'undefined' && CSS.highlights) || null; if (!H) return null; const a = H.get('wz-search'), c = H.get('wz-search-cur');"
-  + " const words = (h) => (h ? [...h].map((r) => r.toString()) : []); return { all: words(a), cur: words(c) }; })()";
+// SUCCESSOR (Fable, Dec 24, 12:04 am: Search's lights are plain names, one pair a theme and page tone; reorg/search/searchLight.ts). The former lines, verbatim:
+//> const MARKS = "(() => { const H = (typeof CSS !== 'undefined' && CSS.highlights) || null; if (!H) return null; const a = H.get('wz-search'), c = H.get('wz-search-cur');"
+//> + " const words = (h) => (h ? [...h].map((r) => r.toString()) : []); return { all: words(a), cur: words(c) }; })()";
+const MARKS = "(() => { const H = (typeof CSS !== 'undefined' && CSS.highlights) || null; if (!H) return null; const of = (re) => [...H.keys()].filter((k) => re.test(k)).flatMap((k) => [...H.get(k)].map((r) => r.toString()));"
+  + " return { all: of(/^wz-search-(?!cur)/), cur: of(/^wz-search-cur-/) }; })()";
 const PAGE = "(() => { const els = ['.mode-pagecol', '.mode-page', '.forward-only-editor'].map((s) => document.querySelector(s)); if (!els[1] && !els[0]) return null; return els.map((p) => { if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map((x) => Math.round(x * 10) / 10).join(','); }).join(' | '); })()";
 const EDTEXT = "(document.querySelector('.forward-only-editor')?.innerText || '').replace(/\\u200b/g, '').trim()";
 const PREF = "(() => { try { const r = JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'); return r.searchWord || null; } catch { return 'unreadable'; } })()";

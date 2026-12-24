@@ -69,6 +69,8 @@ export interface Stroke {
   shape?: StrokeShape;
   // VISUAL 2.3 - lettering: its points draw the balloon or box (store/inkLetter.ts), so a client that knows no lettering shows the outline; her words are here. Absent on every drawn line.
   letter?: Letter;
+  // TUTOR-B (Nick, Dec 23: yes) - a line on a map that is a river, a road or a border (store/mapLines.ts). An older copy paints a plain pen line.
+  line?: 'river' | 'road' | 'border';
 }
 
 // J4 — a Board's positioned content unit (I2/I3 realized): the first
@@ -130,11 +132,11 @@ export type SheetShape = 'page' | 'frame' | 'spread';
 // KINDS AND FIELDS ON A CARD (store/cardKinds.ts; mockup G22a). A kind's definition is its own `connection` entry with no ends, carrying `cardKindDef`; a Card carries `cardKind` and `fields`. All additive inside `boxes`.
 export interface CardFieldDef { id: string; name: string; type: 'text' | 'link'; to?: string; hidden?: true }   // `to`: a kind's id, or 'page'
 export interface CardKindDef { id: string; name: string; fields: CardFieldDef[] }
-export type CardValue = string | { e: string; b?: string };   // text, or a link: the Board or Page, and the Card on it
+export type CardValue = string | { e: string; b?: string; sil?: Record<string, unknown> };   // text, or a link: the Board or Page, and the Card on it; or a kept person: `e` empty and `sil` her seven parts (store/keptPerson.ts)
 
 /** NEW LAND (TUTOR-B; Fable, Dec 23): the land a Map Board keeps. `held` is New Land's own text (studio/land/land.ts hold/read), '' once she has taken it back; `look` the drawing she chose and `view` '3d' when raised;
  *  `at` the land's own time, by which two devices' copies are joined (store/boardLand.ts). */
-export interface BoardLand { held: string; look?: string; view?: '3d'; at: string }
+export interface BoardLand { held: string; look?: string; view?: '3d'; /** her woods and marshes (studio/land/cover.ts, holdCover); absent: the land grows its own */ cover?: string; at: string }
 
 export interface Box {
   id: string;

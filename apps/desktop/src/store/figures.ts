@@ -329,6 +329,12 @@ export function colsOf(f: Figure): [string, string] | null {
   return i < 0 ? null : [dec(v.slice(0, i)), dec(v.slice(i + 1))];
 }
 
+/** HER HALF ROWS NEVER LEAVE IN A FILE (FIX; Fable, Dec 24): the chart tab keeps a row with only a name or only a number on the chart's own line, under `half` (store/chartDraft.ts); a file takes the words without it. */
+export function withoutHalf(text: string): string {
+  if (!text.includes('half=')) return text;
+  return readFigures(text).filter((f) => f.attrs.some(([k]) => k === 'half')).reverse().reduce((out, f) => setFigureAttrs(out, f.start, { half: null }) ?? out, text);
+}
+
 /** The columns' names as the value `setFigureAttrs` takes for `cols`: each name one line and encoded by itself, the one comma between them as it is written (a comma in a name stays a comma, as `%2C`). */
 export const colsValue = (a: string, b: string): string => `${enc(a)},${enc(b)}`;
 

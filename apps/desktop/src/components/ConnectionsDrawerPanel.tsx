@@ -17,6 +17,8 @@ import { askNewBoard } from '../reorg/boardKinds/newBoardAsk';
 import { NotesHere } from './notes/NotesHere';
 import { startBoardTrip } from '../reorg/split/fullTrip';
 import { CiteSources } from '../reorg/backMenu/CiteSources';
+import { sourceDrop } from '../reorg/backMenu/sourceDrop';
+import { useActionToast } from './ActionToast';
 import { SourceList, type OwnerActs } from '../reorg/backMenu/SourceList';
 import { WorldBesideRow } from '../reorg/world/WorldBesideRow';
 import { sharedTagsOf, sourceSectionsOf, type OwnedGroups } from '../reorg/backMenu/sourceKinds';
@@ -49,6 +51,7 @@ const titleOf = (text: string | undefined): string => (withoutFontMarks(text ?? 
 // grouped by board (reorg/backMenu/assetGroups.ts). Absent (every other caller) = today's pane, byte for byte.
 export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { only?: 'board' | 'grafts'; help?: ReactNode; back?: boolean; mode?: string; beside?: boolean } = {}) {
   const { t } = useDeskLexicon();
+  const dropToast = useActionToast();   // what a drop from outside has to say (sourceDrop.ts)
   const kinds = useBoardKinds();
   const navigate = useNavigate();
   const snap = useBoardSnapshot();
@@ -195,8 +198,13 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
   // Arbor's Board tab, with no board joined to this page, was a whole empty panel. It now says the line the Boards pop-out already says ("No boards here yet.", the same words in every theme: graftNoBoards)
   // and keeps the "+ Source..." picker beside it as the one next step. Nothing is shown here once a board is joined.
   const boardTabEmpty = only === 'board' && !!g && g.Boards.length === 0 && !plan && !paired;
+  // her Sources tab: the sections its Cites are counted across, and the Boards that are in its scope
+  const citeSections = docParts.length ? docParts.map((d) => d.id) : page ? [page.id] : [];
+  const citeLinked = backGroups && page ? [...sections.flatMap((s) => (s.kind === 'boards' ? s.entries.flatMap((e) => (e.board?.boardId ? [e.board.boardId] : [])) : [])), ...(page.planBoardId ? [page.planBoardId] : []), ...getPagePlanIds(page.id)] : [];
   return (
-    <div className="wz-links-pane" data-links-pane="">
+    // the Sources tab takes a link, a picture or a file from outside (reorg/backMenu/sourceDrop.ts)
+    <div className="wz-links-pane" data-links-pane="" {...(backGroups && page ? sourceDrop(page.id, citeSections, citeLinked, t, dropToast.show) : {})}>
+      {dropToast.node}
       {backGroups && page && !paper && (
         // NOTES, slice 3: From This Page leads the tab (the old "+ Source…" row above the Sources head is gone, Fable Dec 17 5:25 pm: the head's + is the one way to add; the one "?" stands beside it). A row opens the Notes Board by the Board trip, so its Back brings her to this Page whole (caret, scroll, stage)
         <NotesHere pageId={page.id} onOpen={(n) => { const pid = page.id; flushNow(); startBoardTrip(pid, n.boardId); navigate(`/page/${n.boardId}`); }} />
@@ -218,8 +226,7 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
       {/* the World stands at the head of what she can open beside her Page (reorg/world/; its brief, 3a) */}
       {backGroups && page && !!beside && <WorldBesideRow page={page} mode={mode} />}
       {backGroups && page && (
-        <CiteSources pageId={page.id} sectionIds={docParts.length ? docParts.map((d) => d.id) : [page.id]} t={t} paper={paper} canCite={mode === 'drafting' && !splitBlocked(mode)}
-          linked={[...sections.flatMap((s) => (s.kind === 'boards' ? s.entries.flatMap((e) => (e.board?.boardId ? [e.board.boardId] : [])) : [])), ...(page.planBoardId ? [page.planBoardId] : []), ...getPagePlanIds(page.id)]} />
+        <CiteSources pageId={page.id} sectionIds={citeSections} t={t} paper={paper} canCite={mode === 'drafting' && !splitBlocked(mode)} linked={citeLinked} />
       )}
       {paper && page && <NotesHere pageId={page.id} head={t('citeNotes')} onOpen={(n) => { const pid = page.id; flushNow(); startBoardTrip(pid, n.boardId); navigate(`/page/${n.boardId}`); }} />}
       {backGroups && page && (

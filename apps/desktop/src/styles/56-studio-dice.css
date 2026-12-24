@@ -110,3 +110,7 @@
 .wz-ppl-end{ flex-direction:row; align-items:center; }
 /* TUTOR-B (Dec 23): a Map tool's sheet lies inside the canvas. With no ink sheet to isolate the frame it climbed over the zoom, the ruler and the dice mark: the frame keeps it inside */
 .board-canvas-wrap:has([data-ruler-sheet], [data-draw-sheet]){ isolation:isolate; }
+/* KEEP (Fable, Dec 24, 12:46 am): at the right of the bar, before Roll Again, in her colour the moment somebody is pressed, quiet before that; then "Kept · Undo" in the same place */
+.wz-dice-tray .wz-ppl-keep{ height:var(--sz-btn-h); padding:0 12px; background:none; border:1px solid var(--accent-green); border-radius:2px; color:var(--accent-green); white-space:nowrap; }
+.wz-dice-tray .wz-ppl-keep:hover:not(:disabled){ background:var(--dice-fill-lit); }
+.wz-dice-tray .wz-ppl-keep:disabled{ opacity:var(--off-word); cursor:default; border-color:var(--ink-border-strong); color:var(--text-mid); }

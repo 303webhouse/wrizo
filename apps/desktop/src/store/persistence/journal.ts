@@ -18,7 +18,7 @@ export function saveJournalEntry(entry: JournalEntry): void {
   const next = clone(entry);
   // HER KEPT GOALS (Nomad S4; store/keptSky.ts) AND HER MARKS (Marks tip 0; store/carryMarks.ts): a writer holding an older copy of this Page (an editor's, say), or one that rebuilds its settings, cannot drop one. Nothing happens on a Page that keeps none.
   const stored = cache.journalEntries.find((e) => e.id === next.id);
-  if (stored?.pageSettings?.nomadSky || stored?.pageSettings?.own || stored?.pageSettings?.ownGone || stored?.pageSettings?.marks) { const sky = carryPageSettings(next, stored); if (sky) next.pageSettings = sky; }
+  if (stored?.pageSettings?.nomadSky || stored?.pageSettings?.own || stored?.pageSettings?.ownGone || stored?.pageSettings?.marks || stored?.pageSettings?.builds) { const sky = carryPageSettings(next, stored); if (sky) next.pageSettings = sky; }
   upsert('journalEntries', cache.journalEntries, next);
   // F1 — resume stamping: a binder Page edit bumps its parent project's resume
   // pointer. ONE seam catches PageEditor autosave, legacy filed-page edits via

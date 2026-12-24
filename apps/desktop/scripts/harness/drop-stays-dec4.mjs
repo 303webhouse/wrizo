@@ -112,7 +112,9 @@ await withHarness(async (app) => {
       //> if (name === 'BOARD' && kind === 'file') p.inField = true;
       // PARKED 2026-12-17 (INK, Notes slice 2: the Notes home has no canvas to take a file). The line as it stood, verbatim; live successor below:
       //> if ((name === 'BOARD' || name === 'JOURNAL') && kind === 'file') p.inField = true;   // /journal is the Notes Board: its canvas takes the drop, as any Board's does
-      if (name === 'BOARD' && kind === 'file') p.inField = true;   // the Notes home takes no drop, so a file dropped there is refused like any other spot that takes none
+      // PARKED 2026-12-24 (MOBILE-B; Fable, Dec 24, 1:06 am: a Board takes a dropped link as a Card, and says why it won't take words). The line as it stood, verbatim; live successor below:
+      //> if (name === 'BOARD' && kind === 'file') p.inField = true;   // the Notes home takes no drop, so a file dropped there is refused like any other spot that takes none
+      if (name === 'BOARD') p.inField = true;   // over the Board's canvas a drop of any of the three happens and ends cancelled (the Board's own handler)
       await held(app, `HELD-${name}-${kind} an outside ${kind === 'address' ? 'address as plain words' : kind} dropped there is left nothing to open it`, hash, p, KINDS[kind]());
     }
   }
