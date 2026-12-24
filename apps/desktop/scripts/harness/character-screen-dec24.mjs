@@ -79,17 +79,18 @@ await withHarness(async (app) => {
   const press = async (sel, label) => { const hit = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`); if (!hit) { unreached.push(label ?? sel); return false; } await app.mouseMove(hit.x, hit.y); await app.mouseDown(hit.x, hit.y); await app.mouseUp(hit.x, hit.y); await sleep(350); return true; };
   const boxesNow = (board) => ev(`(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(board)})?.boxes ?? [])`);
   const saved = () => ev(`JSON.stringify((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => [e.id, e.updatedAt, e.text, e.boxes]))`);
+  let drawer = null;
   const boot = async (w, h) => {
     await app.emulateDpr(1, w, h); await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1'); null");
     await app.reload();
     await soft("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoFiles && !!window.wrizoThemePrefs", 'the seams', 30000);
     const added = await ev("(async () => { const k = document.createElement('canvas'); k.width = 300; k.height = 600; const g = k.getContext('2d'); g.fillStyle = '#C5CBD3'; g.fillRect(0, 0, 300, 600); g.fillStyle = '#3A424B'; g.fillRect(40, 20, 220, 560); const blob = await new Promise((res) => k.toBlob(res, 'image/png')); return window.wrizoFiles.addFile(new File([blob], 'odren.png', { type: 'image/png' })); })()");
-    await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Chapters', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
+    drawer = await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Chapters', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
       window.wrizoCreateJournalPage({ id: 'cs-p1', text: ${J(PAGE1)}, createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
       window.wrizoCreateJournalPage({ id: 'cs-bio', text: 'Maren, Before the Flood', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
       for (const [id, text, boxes] of ${J([['cs-cast', 'People', cast(added?.ref ?? 'file:none')], ['cs-lone', 'Lone', LONE], ['cs-time', 'Timeline', TIME]])}) window.wrizoCreateJournalPage({ id, text, pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id, boxes });
-      window.wrizoFlushNow(); return true; })()`);
+      window.wrizoFlushNow(); return d.id ?? d; })()`);
     await sleep(500);
   };
   // every word on the screen: its colour against what stands under it, and its size
@@ -119,9 +120,8 @@ await withHarness(async (app) => {
 
   await boot(2560, 1250);
   // C1: everything
-  await go('#/who/cs-cast/maren');
-  if (!(await soft("!!document.querySelector('[data-who]')", 'the Character screen', 12000))) { for (const name of NAMES) ok(`${name} no Character screen on this build`, false, await hash()); return; }
-  costs.firstOpen = await ev(`(async () => { const t0 = performance.now(); await new Promise((res) => { const tick = () => { const w = ${who('maren')}; if (w && w.querySelector('[data-who-name]')?.value && w.querySelector('[data-who-figure="kept"]') && w.querySelector('.wz-cf-row[data-card-field="born"]')) res(); else if (performance.now() - t0 > 8000) res(); else requestAnimationFrame(tick); }; tick(); }); return Math.round(performance.now() - t0); })()`);
+  costs.firstOpen = await ev(`(async () => { const t0 = performance.now(); location.hash = '#/who/cs-cast/maren'; await new Promise((res) => { const tick = () => { const w = ${who('maren')}; if (w && w.querySelector('[data-who-name]')?.value && w.querySelector('[data-who-figure="kept"]') && w.querySelector('.wz-cf-row[data-card-field="born"]')) res(); else if (performance.now() - t0 > 8000) res(); else requestAnimationFrame(tick); }; tick(); }); return Math.round(performance.now() - t0); })()`);
+  if (!(await soft("!!document.querySelector('[data-who]')", 'the Character screen', 4000))) { for (const name of NAMES) ok(`${name} no Character screen on this build`, false, await hash()); return; }
   await open('maren');
   await soft("document.querySelectorAll('.wz-who .wz-said-line').length > 0", 'the lines that name Maren');
   const c1 = await ev(`(() => { const w = ${who('maren')}; const f = (id) => w.querySelector('[data-card-field="' + id + '"]'); return {
@@ -203,7 +203,6 @@ await withHarness(async (app) => {
 
   // C10, D2: from the World, by the figure; Back and Escape return there. D1: from the Card's mark.
   await go('#/'); await sleep(300);
-  const drawer = await ev(`JSON.parse(localStorage.getItem('writer-studio-drawers') || '[]')[0]?.id`);
   await go(`#/world/${drawer}`);
   await soft("!!document.querySelector('[data-world-card=\"jory\"]')", 'the World', 15000); await sleep(1500);
   await press('[data-world-card="jory"] .wz-world-name', 'the name in the World');
