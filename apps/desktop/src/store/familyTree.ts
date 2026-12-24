@@ -13,10 +13,12 @@ export interface TreePerson { card: string; name: string; on: boolean }
 export interface TreeLine { id: string; kind: ChartLine['kind']; from: string; to: string; on: boolean }
 export interface TreeHouse { card: string; name: string; people: string[] }
 export interface TreeSeat { card: string; name: string; x: number; y: number; w: number; h: number }
-export interface TreeCast { people: TreePerson[]; lines: TreeLine[]; houses: TreeHouse[]; seats: TreeSeat[]; paths: { id: string; d: string }[]; width: number; height: number }
+export interface TreeCast { people: TreePerson[]; lines: TreeLine[]; houses: TreeHouse[]; seats: TreeSeat[]; paths: { id: string; d: string }[]; width: number; height: number; turned: boolean }
 
 /** The drawing's measures, in its own units (it is scaled to the words' width). */
-export const TREE = { box: 180, mate: 36, gap: 48, h: 44, row: 110 };
+// NAMES NEVER PRINT UNDER 8 PT (Fable, Dec 24, 8:32 am): a box fits its names (a long one on two lines), and a drawing too wide for the words' width upright stands Turned, unless she says otherwise.
+// `upright`: the widest drawing that still prints 15-unit names at 8 pt across 6.5 inches.
+export const TREE = { box: 130, boxMin: 90, mate: 30, gap: 24, h: 44, row: 104, upright: 877 };
 const lineId = (l: { kind: string; from: string; to: string }): string => `line:${l.kind}:${l.from}:${l.to}`;
 
 type Sec = Pick<JournalEntry, 'id' | 'text' | 'pageSettings'>;
@@ -41,21 +43,30 @@ export function treeCast(e: Sec): TreeCast | null {
   const rows: Seat[][][] = chart.rows.map((row) => row.map((set) => set.filter((s) => !s.gap && isIn(s.card)).map((s) => { seated.add(s.card); return s; })).filter((set) => set.length)).filter((row) => row.length);
   const alone = people.filter((p) => p.on && !seated.has(p.card)).map((p) => [{ key: p.card, card: p.card }]);
   if (alone.length) { if (rows.length) rows[0] = [...rows[0], ...alone]; else rows.push(alone); }
-  const placed = placeRows(rows, shown.map((l) => ({ kind: l.kind, from: l.from, to: l.to, set: [] })), { box: TREE.box, mate: TREE.mate, gap: TREE.gap });
-  const seats: TreeSeat[] = rows.flatMap((row, i) => row.flat().map((s) => ({ card: s.card, name: names.get(s.card)!, x: placed.x.get(s.key) ?? 0, y: i * TREE.row, w: TREE.box, h: TREE.h })));
+  // one width for every box, from the longest name that is in (half of it, where it takes two lines; never less than its longest word)
+  const inNames = people.filter((p) => p.on).map((p) => p.name);
+  const need = Math.max(0, ...inNames.map((n) => Math.max(Math.ceil(n.length / 2), ...n.split(/\s+/).map((w) => w.length))));
+  const box = Math.min(TREE.box, Math.max(TREE.boxMin, need * 8 + 20));
+  const placed = placeRows(rows, shown.map((l) => ({ kind: l.kind, from: l.from, to: l.to, set: [] })), { box, mate: TREE.mate, gap: TREE.gap });
+  const seats: TreeSeat[] = rows.flatMap((row, i) => row.flat().map((s) => ({ card: s.card, name: names.get(s.card)!, x: placed.x.get(s.key) ?? 0, y: i * TREE.row, w: box, h: TREE.h })));
   const at = new Map(seats.map((s) => [s.card, s]));
   const paths = shown.flatMap((l) => {
     const a = at.get(l.from), z = at.get(l.to);
     if (!a || !z) return [];
     if (l.kind === 'partner') {
       const [left, right] = a.x <= z.x ? [a, z] : [z, a];
-      return [{ id: l.id, d: `M ${left.x + left.w} ${left.y + left.h / 2} H ${right.x}` }];
+      // two lines, as in the family chart and the World Pack
+      const y = left.y + left.h / 2, from = left.x + left.w;
+      return [{ id: l.id, d: `M ${from} ${y - 3} H ${right.x} M ${from} ${y + 3} H ${right.x}` }];
     }
+    // a child nearly under its parent hangs straight: a few pixels of jog read as a fault
+    if (Math.abs(a.x + a.w / 2 - (z.x + z.w / 2)) < a.w / 2) return [{ id: l.id, d: `M ${z.x + z.w / 2} ${a.y + a.h} V ${z.y}` }];
     const mid = a.y + a.h + (z.y - a.y - a.h) / 2;
     return [{ id: l.id, d: `M ${a.x + a.w / 2} ${a.y + a.h} V ${mid} H ${z.x + z.w / 2} V ${z.y}` }];
   });
-  const width = Math.max(TREE.box, placed.width), height = rows.length ? (rows.length - 1) * TREE.row + TREE.h : 0;
-  return { people, lines, houses, seats, paths, width, height };
+  const width = Math.max(box, placed.width), height = rows.length ? (rows.length - 1) * TREE.row + TREE.h : 0;
+  const turned = b.stands?.v ? b.stands.v === 'turned' : width > TREE.upright;
+  return { people, lines, houses, seats, paths, width, height, turned };
 }
 
 const put = (b: Builds, id: string, inIt: boolean, at: string): Builds => ({ ...b, cards: { ...b.cards, [id]: { ...b.cards?.[id], who: { in: inIt, at } } } });
