@@ -31,7 +31,8 @@ await withHarness(async (app) => {
     const lum = (c) => { const f = (x) => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
     const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
     const token = (name) => { const d = document.createElement('div'); d.style.color = 'var(' + name + ')'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
-    const under = (e) => { for (let n = e; n; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c[3] > .9) return c; } return rgba(token('--ink-950')); };
+    const under = (e) => { if (e.closest('.sprint-nav')) return rgba(token('--arbor2-bar'));   // the top bar is painted by its own rule
+      for (let n = e; n; n = n.parentElement) { const c = rgba(getComputedStyle(n).backgroundColor); if (c[3] > .9) return c; } return rgba(token('--ink-950')); };
     const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width < 1 ? null : { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
     const all = (s) => [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden');
     const low = (s) => all(s).filter((e) => e.textContent.trim()).map((e) => [e.className.toString().slice(0, 30), Math.round(ratio(rgba(getComputedStyle(e).color), under(e)) * 100) / 100]).sort((a, b) => a[1] - b[1]).slice(0, 4);
