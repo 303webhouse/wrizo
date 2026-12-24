@@ -314,3 +314,6 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-mk-text{ margin:0 0 8px; white-space:pre-wrap; }
 .mc-shell .mc-sheet .mc-mk-words{ color:var(--mc-pageink); padding:0 4px; }
 .mc-page .mc-marksmoved .mc-h2{ color:var(--mc-pagedim); margin-top:12px; }
+
+/* her Family Tree: the drawing alone, in the page's ink (Fable, Dec 24) */
+.mc-page figure.mc-tree{ margin:8px 0; }

@@ -6,6 +6,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { buildsContents, buildsItself, contentsRows, withBuilt } from '../store/builtSources';
 import { mapCast, type MapWish } from '../store/worldMap';
 import { buildsOf, buildsWorld } from '../store/worldSections';
+import { isTreeSection, treeFigure, treeStands } from '../store/worldTreeOut';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { fieldsOfKind } from '../store/cardKinds';
 import { citesAreNotes, citesOut } from '../store/citePrinter';
@@ -39,7 +40,8 @@ function contents(e: Parameters<typeof partsOfDoc>[0], after: readonly string[])
   const levels = new Map(partsOfDoc(e).parts.map((p) => [p.id, p.level]));
   const sections = [e.id, ...after].map((id) => {
     const x = getJournalEntry(id), map = !!x && buildsOf(x)?.kind === 'map' && buildsWorld(x);
-    return { id, name: x?.pageSettings?.name?.trim() ?? '', level: levels.get(id) ?? 0, ...(map ? { bare: true, ...(mapCast(x!) ? { map: true } : {}) } : {}) };
+    const empty = !!x && isTreeSection(x) && !treeStands(x);   // a Family Tree with nobody in it puts nothing on a page either
+    return { id, name: x?.pageSettings?.name?.trim() ?? '', level: levels.get(id) ?? 0, ...(map ? { bare: true, ...(mapCast(x!) ? { map: true } : {}) } : empty ? { bare: true } : {}) };
   });
   const rows = contentsRows(e.id, sections);
   return rows.length ? `<ol class="mc-toc">${rows.map((r) => `<li style="margin-left:${r.level * 16}px">${esc(r.name)}</li>`).join('')}</ol>` : '';
@@ -56,6 +58,11 @@ export function phonePage(id: string, before: readonly string[], after: readonly
   const hers = getJournalEntry(id);
   if (!hers) return '';
   if (buildsContents(hers)) return contents(hers, after);
+  // her Family Tree is the picture her Page and her files use (store/worldTreeOut.ts); with nobody in it the Section says its name
+  if (isTreeSection(hers)) {
+    const tree = treeFigure(hers, { picture: deskTerm('figOutPicture'), missing: deskTerm('figOutMissing') });
+    return tree?.screen ? `<figure class="mc-tree">${tree.screen.svg}</figure>` : '';
+  }
   const builds = buildsItself(hers), e = builds ? withBuilt(hers) : hers;
   if (!(e.text ?? '').trim()) return '';
   if (e.pageType === 'script') return plainToHtml(e.text ?? '');
