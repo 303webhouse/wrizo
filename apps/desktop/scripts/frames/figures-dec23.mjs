@@ -3,6 +3,7 @@
 //   figures-page-tab  the same, with the Front menu open on its Figures tab
 //   figures-picture   the picture in view (its look is a stand-in set on the editor)
 //   figures-picture-selected, figures-table-selected   a press on a figure: taken whole, a box round it
+//   figures-table-cell   a press on a cell of the table with the Front menu open on Figures: the box over the cell, the table's tools in the tab
 //   gh workflow run frames.yml --ref ci/actions-harness -f ref=<sha> -f screens=figures-page,figures-page-tab -f themes=machina,plateau -f tones=light,dark -f widths=1366,2560 -f screens_file=apps/desktop/scripts/frames/figures-dec23.mjs
 // Seeded through the app's own seams (window.wrizo*), never raw storage. The picture's file is not stored: its look is a drawn stand-in set on the editor as the file store would set it. The page's TONE is set by the setting.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -54,4 +55,5 @@ export default {
   'figures-picture': async (app, ctx) => { await open(app, ctx, false); await view(app, '.md-fig-picture'); await sleep(500); },
   'figures-picture-selected': async (app, ctx) => { await open(app, ctx, false); await view(app, '.md-fig-picture'); await sleep(400); await press(app, '.md-fig-picture'); },
   'figures-table-selected': async (app, ctx) => { await open(app, ctx, false); await view(app, '.md-fig-table'); await sleep(400); await press(app, '.md-fig-table .md-fig-art'); },
+  'figures-table-cell': async (app, ctx) => { await open(app, ctx, true); await view(app, '.md-fig-table'); await sleep(400); await press(app, '.md-fig-table .md-fig-tr:nth-child(3) .md-fig-td:nth-child(2)'); await sleep(500); },
 };
