@@ -80,7 +80,7 @@ await withHarness(async (app) => {
   const empty = await win();
   await shot('notes-empty-1366');
   ok('N2: "From My Notes" stands beside New Preset and opens the window: the notes box, Ask and Save waiting, the side text', door === 'From My Notes' && !!empty && empty.ask === 'Ask' && empty.askOff && empty.saveOff && empty.rows.length === 0
-    && /From your material only\. It cannot open a book or watch a video\./.test(empty.side) && /Questions only\. No line for your Page\./.test(empty.side) && /No AI\? Build it row by row\./.test(empty.side), { door, empty });
+    && /From your material only\. It cannot open a book or watch a video\./.test(empty.side) && /Questions only\. No line for your Page\./.test(empty.side) && /No AI\? Build it row by row\./.test(empty.side) && /Replies are made by AI\./.test(empty.side), { door, empty });
 
   const before = await stored();
   await press('[data-notes-window] [data-pn-notes]', 300);

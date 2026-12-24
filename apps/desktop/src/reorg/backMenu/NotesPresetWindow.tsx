@@ -5,7 +5,7 @@ import { generateId } from '../../store/persistence';
 import { useNoAi } from '../../store/noAi';
 import { useTutorDisclosureSeen } from '../../store/tutorDisclosure';
 import { NOTES_MAX, type NotesDoor } from './notesDoor';
-import { TutorAgree } from '../../components/TutorAgree';
+import { MadeByAi, TutorAgree } from '../../components/TutorAgree';
 import { InkTip } from '../../components/ink/InkTip';
 import { cleanName } from '../parts';
 import { useRowDrag } from '../useRowDrag';
@@ -182,6 +182,7 @@ export function NotesPresetWindow({ road, onSaved, onClose, onNewPreset }: { roa
             <div className="wz-pfs-colhead">{t('notesSideHead')}</div>
             <p className="wz-pfs-note">{t('notesSideOwn')}</p>
             <p className="wz-pfs-note">{t('notesSideAsks')}</p>
+            <MadeByAi />
             <p className="wz-pfs-note">{t('notesSideNoAi')}</p>
             <button type="button" className="wz-pfs-btn wz-pn-new" data-pn-new="" onClick={onNewPreset}>{t('myPresetNew')}</button>
           </div>
