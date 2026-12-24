@@ -61,11 +61,11 @@ run('Z3: she never loses everything', () => {
   return [out.every((r) => r.every((x) => x === '3:0')), J(out)];
 });
 run('Z4: two names never touch: the bigger keeps it; between equals, the Card made first', () => {
-  // two on one spot: nowhere for the second name to stand that does not touch
+  // three on one spot with names too long to stand beside them: there is room over and under, and no more
   const long = 900;
-  const bigger = m.zoomPlan([P('small', 800, 500, 'village', 1, long), P('big', 801, 500, 'city', 2, long)], 41, { frame: { w: 1264, h: 60 } });
-  const equal = m.zoomPlan([P('second', 800, 500, 'town', 2, long), P('first', 801, 500, 'town', 1, long)], 41, { frame: { w: 1264, h: 60 } });
-  return [!!bigger.names.big && !bigger.names.small && !!equal.names.first && !equal.names.second, J([named(bigger), named(equal)])];
+  const equal = m.zoomPlan([P('third', 800, 500, 'town', 3, long), P('first', 800, 500, 'town', 1, long), P('second', 800, 500, 'town', 2, long)], 100);
+  const bigger = m.zoomPlan([P('village', 800, 500, 'village', 1, long), P('city', 800, 500, 'city', 2, long)], 100);
+  return [J(named(equal)) === J(['first', 'second']) && noneTouch(equal) && J(named(bigger)) === J(['city']) && bigger.dots.length === 0, J([named(equal), named(bigger), bigger.dots])];
 });
 run('Z5: a name keeps its side from step to step when it can', () => {
   const sides = STEPS.map((s) => Object.fromEntries(Object.entries(m.zoomPlan(WORLD().filter((p) => ['varn', 'harl', 'saltmere'].includes(p.id)), s).names).map(([id, n]) => [id, n.side])));
