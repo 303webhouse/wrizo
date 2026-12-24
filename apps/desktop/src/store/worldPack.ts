@@ -25,7 +25,8 @@ export interface PackCard {
   id: string; name: string;
   /** her words after the name, in the page's own dialect */
   words: string;
-  lines: [string, string][];
+  /** each line: its label, its words, and the Cards it names (`board/card`), where it names any */
+  lines: [string, string, string[]?][];
   /** its pictures' files, `file:<id>`; a person's portrait is `portrait` */
   portrait?: string; pictures: string[];
   person: boolean;
@@ -119,7 +120,7 @@ export function packBoards({ boards, words, pageName }: PackInput): PackBoard[] 
     const said = new Set(shown.flatMap((c) => rowsOfCard(boxes, c).flatMap((r) => (r.value && typeof r.value !== 'string' && r.value.e === board.id && r.value.b ? [[c.id, r.value.b].sort().join(' ')] : []))));
     const cards: PackCard[] = [];
     for (const card of shown) {
-      const lines: [string, string][] = [], pictures: string[] = [];
+      const lines: PackCard['lines'] = [], pictures: string[] = [];
       let portrait: string | undefined;
       for (const row of rowsOfCard(boxes, card)) {
         const v = row.value;
@@ -131,7 +132,7 @@ export function packBoards({ boards, words, pageName }: PackInput): PackBoard[] 
             continue;
           }
           const name = v.b ? (to && !to.talk ? nameIn(to) : '') : pageName(v.e) ?? '';
-          if (name) lines.push([row.name ?? words.field, name]);
+          if (name) lines.push([row.name ?? words.field, name, ...(v.b ? [[`${v.e}/${v.b}`]] as [string[]] : [])]);
           continue;
         }
         if (v.trim()) lines.push([row.name ?? words.field, v.trim()]);
@@ -140,8 +141,8 @@ export function packBoards({ boards, words, pageName }: PackInput): PackBoard[] 
       if (when && !lines.some(([, x]) => x === when.trim())) lines.unshift([words.when, when.trim()]);
       if (card.file) pictures.push(card.file);
       const ties = joined.map((j) => (j.connA === card.id ? j.connB : j.connB === card.id ? j.connA : null)).filter((id): id is string => !!id && shownIds.has(id) && !said.has([card.id, id].sort().join(' ')));
-      const tied = [...new Set(ties)].map((id) => nameIn(cardOn.get(board.id)!.get(id)!)).filter(Boolean);
-      if (tied.length) lines.push([words.connected, tied.join(', ')]);
+      const tied = [...new Set(ties)].filter((id) => nameIn(cardOn.get(board.id)!.get(id)!));
+      if (tied.length) lines.push([words.connected, tied.map((id) => nameIn(cardOn.get(board.id)!.get(id)!)).join(', '), tied.map((id) => `${board.id}/${id}`)]);
       const name = nameIn(card), rest = restOf(card);
       // a preset's question still waiting for her is not hers yet
       if (card.deckStep && promptToShow(card) && !rest && !lines.length && !pictures.length && !portrait) continue;

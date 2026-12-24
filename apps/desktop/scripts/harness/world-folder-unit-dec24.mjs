@@ -1,0 +1,72 @@
+// HER WORLD AS A FOLDER OF NOTES, ITS NOTES (EXPORT; next-wave-brief-dec24.md section 4). The real modules, no browser: what the folder keeps and what stays out, a note a Card with her lines as front matter
+// and her joins as [[links]], two Cards of one name told apart, a changed note read back. Run (from apps/desktop): node scripts/harness/world-folder-unit-dec24.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url);
+const ts = require('typescript');
+const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
+const J = (v) => JSON.stringify(v);
+const EXPECTED = 5;
+const checks = [];
+const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 900))); };
+const stubs = { core: { cache: { journalEntries: [] } }, systemBoards: { getSystemKind: () => null } };
+const cache = new Map();
+function load(file) {
+  if (cache.has(file)) return cache.get(file).exports;
+  const out = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+  const m = { exports: {} }; cache.set(file, m);
+  new Function('require', 'module', 'exports', out)((p) => {
+    const base = p.split('/').pop();
+    if (stubs[base]) return stubs[base];
+    if (!p.startsWith('.')) return require(p);
+    const at = path.resolve(path.dirname(file), p);
+    return load([`${at}.ts`, `${at}.tsx`, path.join(at, 'index.ts')].find((f) => fs.existsSync(f)));
+  }, m, m.exports);
+  return m.exports;
+}
+const WF = path.join(SRC, 'store', 'worldFolder.ts');
+if (!fs.existsSync(WF)) { console.log('FAIL F0: there is no store/worldFolder.ts'); console.log('VERDICT: FAIL (1 of 1 failed)'); process.exit(1); }
+const lib = load(WF);
+const words = { event: 'Event', when: 'When', timeline: 'Timeline', field: 'Field', connected: 'Connected To', chart: 'Family Chart' };
+const card = (id, text, extra = {}) => ({ id, kind: 'text', x: 0.1, y: 0.1, w: 0.2, h: 0.1, z: 1, text, ...extra });
+const def = (id, name, fields) => ({ id: `kind-${id}`, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, cardKindDef: { id, name, fields } });
+const f = (id, name, type = 'text', to) => ({ id, name, type, ...(to ? { to } : {}) });
+const link = (a, b) => ({ id: `c-${a}-${b}`, kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 9, connA: a, connB: b });
+const person = def('person', 'Person', [f('alsocalled', 'Also Called'), f('parent', 'Parent', 'link', 'person'), f('born', 'Born'), f('portrait', 'Portrait', 'link'), f('bio', 'Biography', 'link', 'page'), f('saw', 'Saw', 'link', 'person')]);
+const boards = [
+  { id: 'ppl', name: 'People', boxes: [person,
+    card('maren', 'Maren Vell\nHarbourmaster of Varn.', { cardKind: 'person', fields: { alsocalled: 'Mare, The Keel', born: '389', portrait: { e: 'ppl', b: 'photo' }, bio: { e: 'pg1' }, saw: { e: 'ppl', b: 'said' } } }),
+    card('jory', 'Jory Vell', { cardKind: 'person', fields: { parent: { e: 'ppl', b: 'maren' } } }),
+    card('photo', '', { file: 'file:pm' }), card('said', 'Tutor words', { talk: true }), card('gone', 'Gone', { deletedAt: 'x' }), card('empty', ''), link('jory', 'maren'), link('jory', 'said')] },
+  { id: 'rules', name: 'Rules', boxes: [card('t', 'Tithe #law\n\nSalt is owed. #salt', { textMarks: [{ start: 20, end: 24, b: true }] }), card('m2', 'Maren Vell\nThe other one.')], strokes: [{ points: [{ x: 0.1, y: 0.1 }], tip: 'pen' }] },
+  { id: 'map', name: 'The Salt Road', boxes: [{ id: 'mm', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', land: { held: 'land', at: '2026' } }, def('studio-place', 'Place', [f('size', 'Size')]), card('cold', 'THE COLD SEA #scale', { x: 0.5, y: 0.3 }), card('varn', 'Varn #harbour', { cardKind: 'studio-place', x: 0.4, y: 0.2 })] },
+  { id: 'plan', name: 'Plan', boxes: [{ id: 'pm', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'plan' }, card('a', 'Act one')] },
+];
+const input = { boards, words, alsoWord: 'Also Called', title: 'Salt Road', kind: 'book', pageName: (id) => (id === 'pg1' ? 'Maren, a Life' : null) };
+const world = lib.keptWorld(input);
+const by = (id) => world.boards.find((b) => b.id === id);
+const ids = (id) => by(id).boxes.map((b) => b.id);
+ok('F1: the folder keeps the Boards that may go, in her order, with their Cards, joins, kinds, photos and drawing; not the Plan, the Tutor\'s Card, the Trash or an empty Card',
+  J(world.boards.map((b) => b.id)) === J(['ppl', 'rules', 'map']) && J(ids('ppl')) === J(['kind-person', 'maren', 'jory', 'photo', 'c-jory-maren']) && J(ids('map')) === J(['mm', 'kind-studio-place', 'cold', 'varn']) && by('rules').strokes.length === 1, [world.boards.map((b) => [b.id, b.boxes.map((x) => x.id)])]);
+const maren = by('ppl').boxes[1], tithe = by('rules').boxes[0];
+ok('F2: her #tags are left out and her marks stay on their words; a Map\'s #scale stays, as it draws the Card on the land; a link to the Tutor\'s Card goes, a link to a Page stays',
+  tithe.text === 'Tithe\n\nSalt is owed.' && tithe.text.slice(tithe.textMarks[0].start, tithe.textMarks[0].end) === 'owed' && by('map').boxes[2].text === 'THE COLD SEA #scale' && by('map').boxes[3].text === 'Varn'
+  && J(Object.keys(maren.fields)) === J(['alsocalled', 'born', 'portrait', 'bio']), [tithe, by('map').boxes.slice(2), maren.fields]);
+const needed = lib.picturesNeeded(world);
+const paths = new Map(needed.map((p) => [p.ref, `Pictures/${p.stem}.png`]));
+const { notes, sidecar } = lib.worldNotes(input, world, paths);
+const at = (p) => notes.find((n) => n.path === p)?.text ?? null;
+ok('F3: a note a Card, in a folder a Board; two of one name are told apart by their folder', J(notes.map((n) => n.path)) === J(['The Salt Road/Varn.md', 'The Salt Road/THE COLD SEA.md', 'People/Maren Vell.md', 'People/Jory Vell.md', 'Rules/Tithe.md', 'Rules/Maren Vell.md']) && J(needed) === J([{ ref: 'file:pm', stem: 'Maren Vell' }]), [notes.map((n) => n.path), needed]);
+ok('F4: her lines are front matter, "Also Called" as aliases, links by name; her joins and pictures are [[links]]',
+  at('People/Maren Vell.md') === '---\naliases:\n  - "Mare"\n  - "The Keel"\nBorn: "389"\nBiography: "Maren, a Life"\n---\n\n![[Pictures/Maren Vell.png]]\n\nHarbourmaster of Varn.\n\nConnected To: [[Jory Vell]]\n'
+  && at('People/Jory Vell.md') === '---\nParent: "[[People/Maren Vell]]"\n---\n\nConnected To: [[People/Maren Vell]]\n' && at('Rules/Tithe.md') === 'Salt is **owed**.\n' && sidecar.notes.length === 6 && lib.readSidecar(JSON.stringify(sidecar))?.boards.length === 3 && lib.readSidecar('{"wrizo":"x"}') === null,
+  [at('People/Maren Vell.md'), at('People/Jory Vell.md'), at('Rules/Tithe.md')]);
+const back = lib.noteWords('---\nBorn: "390"\n---\n\n![[Pictures/x.png]]\n\nSalt is **owed** at *midwinter*, 2 \\^ 3.\n\nConnected To: [[Maren]]\n', 'Connected To');
+ok('F5: a note changed outside comes back as her words, with its bold and italic, without the front matter, picture or joins',
+  back.text === 'Salt is owed at midwinter, 2 ^ 3.' && J(back.textMarks) === J([{ start: 8, end: 12, b: true }, { start: 16, end: 25, i: true }]) && lib.hashOf('a\r\nb') === lib.hashOf('a\nb') && lib.hashOf('a') !== lib.hashOf('b'), back);
+
+const failed = checks.filter((c) => !c).length;
+console.log(`VERDICT: ${failed || checks.length !== EXPECTED ? 'FAIL' : 'PASS'} (${checks.length - failed}/${checks.length}, expected ${EXPECTED})`);
+process.exit(failed || checks.length !== EXPECTED ? 1 : 0);

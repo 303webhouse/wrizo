@@ -65,7 +65,7 @@ ok('W3: her words keep their marks and lose their #tags; a line that was only ta
   && J(stars) === J([{ raw: '- a *star* and [a]', dialect: '\\- a \\*star\\* and \\[a\\]' }]), [rules, stars]);
 const maren = by('ppl').cards[0], jory = by('ppl').cards[1], time = by('time').cards[0];
 ok('W4: her lines say what a link points at (a Card by its name, a Page by its name), a removed line stays hidden; the Board\'s drawn lines are said once; an event says When first',
-  J(maren.lines) === J([['House', 'House Vell'], ['Born', '389'], ['Biography', 'Maren, a Life']]) && J(jory.lines) === J([['Parent', 'Maren Vell'], ['Born', '411'], ['Connected To', 'House Vell']]) && J(time.lines) === J([['When', 'Year 412']]), [maren.lines, jory.lines, time.lines]);
+  J(maren.lines) === J([['House', 'House Vell', ['ppl/vell']], ['Born', '389'], ['Biography', 'Maren, a Life']]) && J(jory.lines) === J([['Parent', 'Maren Vell', ['ppl/maren']], ['Born', '411'], ['Connected To', 'House Vell', ['ppl/vell']]]) && J(time.lines) === J([['When', 'Year 412']]), [maren.lines, jory.lines, time.lines]);
 ok('W5: a portrait is the person\'s, a crest the House\'s picture, and a picture of the Tutor\'s is never taken', maren.portrait === 'file:pm' && !by('ppl').cards[2].portrait && J(by('ppl').cards[3].pictures) === J(['file:cr']), [maren.portrait, by('ppl').cards[2], by('ppl').cards[3]]);
 const strip = (l) => l.slice(readLead(l, { lists: true }).length).replace(/[*_~]/g, '');
 const fw = { picture: 'Picture', missing: 'Missing' };
