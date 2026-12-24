@@ -47,7 +47,7 @@ await withHarness(async (app) => {
   }
   await app.emulateDpr(1, 1366, 768); await go('nl-map', '.board-canvas'); await turn('dark'); await pictured();
   const pick = async (look) => { await ev("document.querySelector('[data-map-look-door]')?.click(); null"); await soft(`!!document.querySelector('[data-map-pick="${look}"]')`, 15000); await ev(`document.querySelector('[data-map-pick="${look}"]')?.click(); null`); await sleep(1500); };
-  await pick('ink'); await soft("document.querySelector('.board-canvas')?.getAttribute('data-line-look') === 'ink'", 6000); const ink = await ev(READ(BOARD)); await pick(''); await soft("document.querySelector('.board-canvas')?.getAttribute('data-line-look') === 'sand'", 6000); await sleep(900); const back = await ev(READ(BOARD)), kept = await stored();
+  await pick('ink'); await soft("document.querySelector('.board-canvas')?.getAttribute('data-line-look') === 'ink'", 6000); const ink = await ev(READ(BOARD)); await pick('theme'); await soft("document.querySelector('.board-canvas')?.getAttribute('data-line-look') === 'sand'", 6000); await sleep(900); const back = await ev(READ(BOARD)), kept = await stored();
   await boot('machina'); await go('nl-map', '.board-canvas'); await sleep(900); const mach = await ev(READ(BOARD)), keptM = await stored();
 
   const inSand = (r, room) => r && r.room === room && ['river', 'road', 'border'].every((l) => { const n = r.out[l]; return n.all > 60 && n.lo > 12 && n.top > 12 && n.blueN + n.blueD === 0; }) && r.out.river.mid > 20 && r.out.border.hi > 12;
