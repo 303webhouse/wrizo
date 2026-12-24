@@ -8,6 +8,7 @@
 //   N7  2,000 notes: read, shown and made in under ten seconds each, with a count while it works
 //   N8  at 1366 x 768 the whole foot is on screen, in every theme
 //   N9  a folder that would not fit on this device says so before she presses, and the press is off
+//   N10 what was made is a Project in her Projects list, with each note that is a Page as a Doc of it, and it is where she is
 //   N0  every page and control was reached
 // Run: node scripts/harness/notes-folder-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -19,7 +20,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N0'];
+const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  ' + c.detail.slice(0, 1200)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -52,7 +53,7 @@ await withHarness(async (app) => {
     if (!nodeId) { unreached.push('the input'); return; }
     await app.cdp('DOM.setFileInputFiles', { nodeId, files: [dir] });
   };
-  const store = () => ev(`(() => { window.wrizoFlushNow(); const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } }; return { entries: read('writer-studio-journal-entries'), projects: read('writer-studio-projects') }; })()`);
+  const store = () => ev(`(() => { window.wrizoFlushNow(); const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } }; return { entries: read('writer-studio-journal-entries'), projects: read('writer-studio-projects'), drawers: read('writer-studio-drawers') }; })()`);
   const text = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : null; })()`);
   const boot = async (theme) => {
     await app.goto('/');
@@ -124,7 +125,8 @@ await withHarness(async (app) => {
   const gone = await store();
   const still = gone.entries.filter((e) => e.projectId === project?.id && !e.deletedAt).length;
   const proj = gone.projects.find((p) => p.id === project?.id);
-  ok('N4 Undo takes back everything it made', still === 0 && (!proj || !!proj.deletedAt) && !!(await text('[data-folder-undone]')), { still, proj: proj && !!proj.deletedAt });
+  const left2 = gone.drawers.filter((d) => d.name === 'Vellmar' && !d.deletedAt).length;
+  ok('N4 Undo takes back everything it made', still === 0 && (!proj || !!proj.deletedAt) && left2 === 0 && !!(await text('[data-folder-undone]')), { still, proj: proj && !!proj.deletedAt, drawers: left2 });
 
   await give(path.join(base, 'Vellmar'));
   await until("!!document.querySelector('[data-folder-go]')", 'the plan again', 15000);
@@ -135,6 +137,12 @@ await withHarness(async (app) => {
   const now = await store();
   const inNew = now.entries.find((e) => where.endsWith(e.id));
   ok('N5 Open the Project goes into what was made', !!inNew && !inNew.deletedAt && now.projects.some((p) => p.id === inNew.projectId && p.title === 'Vellmar' && !p.deletedAt), { where });
+
+  await press('[data-reorg-rail] [data-category="reorg-projects"]', 900);
+  const listed = await ev("[...document.querySelectorAll('[data-reorg-project]')].map((r) => ({ name: r.querySelector('.wz-reorg-row-name')?.textContent, docs: Number(r.querySelector('[data-reorg-docs]')?.dataset.reorgDocs), here: r.getAttribute('aria-current') === 'location' }))");
+  ok('N10 what was made is a Project in her Projects list, two Pages as two Docs, and it is where she is', listed.some((r) => r.name === 'Vellmar' && r.docs === 2 && r.here), listed);
+  await frame('notes-project-machina-2560');
+  await app.key('Escape');
 
   await boot('machina');
   await openWindow();
