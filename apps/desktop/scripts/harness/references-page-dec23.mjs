@@ -71,6 +71,8 @@ try {
     const fresh = await js(BUILT);
     ok('P8 while it is on the screen a change in what is cited redraws it', !!fresh && J(fresh.rows) === J([APA[0]]), fresh);
     await app.emulateDpr(1, 2560, 1250); await open('prefs');
+    // the size variables are written as the page mounts: read them only once they are there
+    await app.waitFor("getComputedStyle(document.documentElement).getPropertyValue('--wz-t').trim() !== '' && getComputedStyle(document.documentElement).getPropertyValue('--wz-k').trim() !== ''", { label: 'the size variables', timeout: 10000 }).catch(() => {}); await sleep(600);
     const wide = await js("(() => { const of = (q) => { const e = document.querySelector(q); return e ? getComputedStyle(e).fontSize : null; }; return [of('[data-built-head] [data-built-edit]'), of('.reorg-part-foot-end')]; })()");
     const why = await js("(() => { const h = document.querySelector('[data-built-head]'), s = getComputedStyle(document.documentElement); const rules = []; for (const ss of document.styleSheets) { try { for (const r of ss.cssRules) if (r.selectorText && r.selectorText.includes('wz-built-head, .wz-built-back)')) rules.push(r.cssText.slice(0, 200)); } catch (e) {} } return { theme: document.documentElement.getAttribute('data-theme'), k: s.getPropertyValue('--wz-k'), t: s.getPropertyValue('--wz-t'), head: h ? getComputedStyle(h).fontSize : null, inline: h ? h.parentElement.getAttribute('style') : null, rules }; })()");
     ok('P14 at 2560 too the head is the size of "end of Section 2"', !!wide[0] && wide[0] === wide[1], { wide, why });
