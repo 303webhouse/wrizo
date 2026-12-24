@@ -78,6 +78,11 @@
 /* THE CONTINUITY CHECK (reorg/ContinuityCheck.tsx; frames 2 to 8): the list's own dress. Paper for a line of the Page, card for a line of a Card; her lines wear the app's green. */
 .wz-cc{ --said-fill:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); --said-lit:var(--drawn-tint, color-mix(in srgb, var(--text-hi) 13%, transparent)); --said-line:var(--drawn-line, var(--brass, #d98b2b)); --said-quiet:var(--drawn-quiet, var(--text-mid)); }
 .wz-cc-say{ margin:4px 0; line-height:1.4; }
+/* BEFORE SHE PRESSES, everything it says stands in sight at once, over Check: with many Boards on a low window the list of them scrolls by itself, and TO and KEEPS never go under the foot (POLISH's walk and NOMAD's, Dec 24) */
+.wz-cc[data-cc='before']{ max-height:max(var(--cc-room, 100vh), 300px); }
+.wz-cc[data-cc='before'] > *{ flex:none; }
+.wz-cc[data-cc='before'] > .wz-said-rows{ flex:0 1 auto; min-height:calc(2.4 * (34px + 8px * var(--wz-t, 0))); overflow-y:auto; scrollbar-width:thin; }
+.wz-cc[data-cc='before'] > .wz-said-rows > *{ flex:none; }
 .wz-cc-quiet{ color:var(--said-quiet); }
 .wz-cc-why{ margin:8px 0; color:var(--text-hi); }
 .wz-cc-label{ margin-top:8px; font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; color:var(--said-quiet); }

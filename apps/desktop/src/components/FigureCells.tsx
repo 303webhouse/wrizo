@@ -29,7 +29,7 @@ function groundOf(el: HTMLElement): string {
 export const FigureCells = memo(function FigureCells({ editorRef }: { editorRef: RefObject<HTMLElement | null> }) {
   const cell = useCell();
   const box = useRef<HTMLInputElement>(null);
-  const [at, setAt] = useState<{ left: number; top: number; width: number; height: number; ground: string; font: string } | null>(null);
+  const [at, setAt] = useState<{ left: number; top: number; width: number; height: number; ground: string; font: string; size: number } | null>(null);
   const [value, setValue] = useState('');
   const cellKey = cell && cell.editing ? `${cell.nth}:${cell.r}:${cell.c}` : '';
   const live = useRef(cell);
@@ -45,8 +45,10 @@ export const FigureCells = memo(function FigureCells({ editorRef }: { editorRef:
     if (!rect) { setAt(null); return; }
     const cs = getComputedStyle(editor);
     setAt((p) => {
-      const n = { left: Math.round(rect.left), top: Math.round(rect.top), width: Math.round(rect.width), height: Math.round(rect.height), ground: groundOf(editor), font: cs.font };
-      return p && p.left === n.left && p.top === n.top && p.width === n.width && p.height === n.height ? p : n;
+      // the page may be drawn enlarged (a zoom, or a scale), and this box stands on the window: its words are written at the size the cell's are seen at
+      const near = editor as HTMLElement & { currentCSSZoom?: number }, zoom = near.currentCSSZoom || 1, scale = near.offsetWidth > 0 ? near.getBoundingClientRect().width / (near.offsetWidth * zoom) : 1;
+      const n = { left: Math.round(rect.left), top: Math.round(rect.top), width: Math.round(rect.width), height: Math.round(rect.height), ground: groundOf(editor), font: cs.font, size: Math.round(parseFloat(cs.fontSize) * zoom * (scale > 0.2 && scale < 5 ? scale : 1) * 10) / 10 };
+      return p && p.left === n.left && p.top === n.top && p.width === n.width && p.height === n.height && p.ground === n.ground && p.font === n.font && p.size === n.size ? p : n;
     });
   }, [editorRef]);
   useLayoutEffect(() => {
@@ -57,6 +59,8 @@ export const FigureCells = memo(function FigureCells({ editorRef }: { editorRef:
     const later = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(place); };
     const mo = new MutationObserver(later);
     mo.observe(editor, { childList: true, subtree: true });
+    // the room can turn while she is in a cell (Nomad's sky does it by itself): the box takes the page's new ground, or her words are light on white (NOMAD's walk, Dec 24)
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-page', 'data-theme', 'data-nomad-room', 'data-arbor2-room', 'data-machina2-room'] });
     window.addEventListener('resize', later);
     window.addEventListener('scroll', later, true);   // the page's own scroller, or any other
     return () => { cancelAnimationFrame(frame); mo.disconnect(); window.removeEventListener('resize', later); window.removeEventListener('scroll', later, true); };
@@ -130,7 +134,7 @@ export const FigureCells = memo(function FigureCells({ editorRef }: { editorRef:
   if (!cell || !cell.editing || !at) return null;
   return createPortal(
     <input ref={box} className="wz-fig-cell-in" data-figure-cell-in="" aria-label="Cell" value={value}
-      style={{ position: 'fixed', left: at.left, top: at.top, width: at.width, height: at.height, background: at.ground, font: at.font, zIndex: 60 }}
+      style={{ position: 'fixed', left: at.left, top: at.top, width: at.width, height: at.height, background: at.ground, font: at.font, fontSize: at.size, zIndex: 60 }}
       onChange={(e) => type(e.target.value)} onKeyDown={key} onPaste={paste}
       onBlur={() => { const cur = live.current; if (cur && cur.editing) setCell({ ...cur, editing: false }); }} />,
     document.body,
