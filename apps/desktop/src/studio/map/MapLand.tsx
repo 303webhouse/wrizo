@@ -28,14 +28,14 @@ export default function MapLand({ held, width, view, look, trying, title, keep }
   const name = lookInForce(look, useTheme());
   const land = useMemo(() => (name === 'arbor' ? read(held) : null), [name, held]);
   // her Cards as they lay when her hand last rested (Fable, Dec 23, 10:40 pm): finding the title's place reads the whole land, so nothing is worked out, and the title doesn't hop, while she drags one
-  const lying = name === 'arbor' && keep ? keep.map((b) => [b.x, b.y, b.w, b.h].map((v) => v.toFixed(4)).join(' ')).join('|') : '';
+  const lying = name === 'arbor' && keep ? keep.map((b) => [b.x, b.y, b.w, b.h].map((v) => v.toFixed(4)).join(',')).join('|') : '';
   const [rested, setRested] = useState(lying);
   useEffect(() => {
     if (lying === rested) return undefined;
     const wait = window.setTimeout(() => setRested(lying), 400);
     return () => window.clearTimeout(wait);
   }, [lying, rested]);
-  const clearOf = useMemo(() => (rested ? rested.split('|').map((b) => { const [x, y, w, h] = b.split(' ').map((v) => Number(v) * width); return { x0: x, y0: y, x1: x + w, y1: y + h }; }) : undefined), [rested, width]);
+  const clearOf = useMemo(() => (rested ? rested.split('|').map((b) => { const [x, y, w, h] = b.split(',').map((v) => Number(v) * width); return { x0: x, y0: y, x1: x + w, y1: y + h }; }) : undefined), [rested, width]);
   const [cover, setCover] = useState({ held: '', clear: false });   // the land whose picture now covers these lines
   const covered = name !== 'machina' && cover.held === held;
   // while the sheet is being resized the picture is stretched, and painted again once the size has rested
@@ -57,7 +57,8 @@ export default function MapLand({ held, width, view, look, trying, title, keep }
         <Suspense fallback={null}><MapPicture held={held} look={name} view={view} night={night} w={Math.round(at)} h={Math.round(at / 1.6)} width={width} plainFirst={trying} onCover={(of, clear) => setCover({ held: of, clear })} /></Suspense>
       ) : null}
       {name === 'arbor' && night !== null && land ? (
-        <Suspense fallback={null}><ArborFrame land={land} width={width} height={width / 1.6} name={title} view={view} keep={clearOf} /></Suspense>
+        // it comes with the picture: over the lines that stand while that is drawn, there would be two borders, two norths and her map's letters under the title (Fable, Dec 23, 11:25 pm)
+        <div style={{ opacity: covered ? 1 : 0, transition: covered ? 'opacity 330ms linear' : 'none' }}><Suspense fallback={null}><ArborFrame land={land} width={width} height={width / 1.6} name={title} view={view} keep={clearOf} /></Suspense></div>
       ) : null}
     </>
   );

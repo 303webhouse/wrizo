@@ -2,7 +2,7 @@
    63-world.css dresses Machina's, styles/arbor-world.css Arbor's, nomad/nomad-world.css Nomad's. The table is Flux's live room itself (its night glow and grid), so nothing here paints over it. The two lists
    stand under a line of the glow with her Cards as dark glass plates (paper by the day page), their portraits on steel; the Timeline is one lit line with a point at each When. Colours are the theme's
    tokens, by name. Sizes go by the width the room is GIVEN: --wt is 0 at a 1366 screen's and 1 at a 2560's (set on .wz-world). */
-:root[data-theme='flux'] .wz-world-host{ --frame-max:100vw; }
+:root[data-theme='flux'] .wz-world-host{ --frame-max:100vw; background:transparent; }
 :root[data-theme='flux'] .wz-world{ --edge:calc(16px + 16px * var(--wt, 0)); --fx-plate:var(--ink-800); --fx-plate-ink:var(--text-hi); --fx-plate-low:var(--text-mid); --fx-steel:#5A8FA8; --fx-figure:#0C1826; --fx-line:var(--flux-glow-deep);
   position:relative; box-sizing:border-box; display:flex; flex:0 0 auto; gap:calc(14px + 10px * var(--wt, 0)); width:calc(100% + 2 * var(--frame-host-pad-x)); height:100%; min-width:0; min-height:0; margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 var(--edge) 18px calc(var(--strip-width) + var(--edge)); color:var(--text-hi); }
 :root[data-theme='flux'][data-page='light'] .wz-world{ --fx-plate:var(--paper); --fx-plate-ink:var(--ink-on-paper); --fx-plate-low:var(--ink-on-paper-low); --fx-steel:#A8C6D2; }
