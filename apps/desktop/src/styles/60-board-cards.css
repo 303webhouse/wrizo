@@ -15,3 +15,22 @@
 .wz-split-board-canvas .board-box[data-grows][data-cut] > .board-text{ overflow:hidden; }
 .wz-split-board-canvas .board-box[data-grows][data-cut]::after{ content:''; position:absolute; left:1px; right:1px; bottom:1px; height:26px; pointer-events:none; background:linear-gradient(to bottom, transparent, var(--split-card-ground, var(--card-stock)) 85%); }
 :root[data-theme='nomad'] .wz-split-board-canvas{ --split-card-ground:var(--paper); }   /* Nomad's Cards have no ground of their own */
+
+/* ---------- THE STORYBOARD'S CARDS (components/BoardProjection.tsx; Fable, Dec 23, 1:11 pm) ---------- */
+/* all her words, eight lines at most, then a fade; the size table's Card words (13 at 1366, 17 at 2560; Arbor 18), a step less in the narrow view beside a Page */
+.board-storyboard .board-sb-card{ position:relative; padding:8px 10px; }
+.board-storyboard .board-sb-card-label{ --sb-words:round(nearest, calc(13px + 4px * var(--wz-t, 0)), .5px); font-family:var(--font-prose); font-weight:400; letter-spacing:0; font-size:var(--sb-words); line-height:1.45; max-height:calc(8 * 1.45em); white-space:pre-line; text-overflow:clip; overflow:hidden; overflow-wrap:anywhere; }
+:root[data-theme='plateau'] .board-storyboard .board-sb-card-label{ --sb-words:round(nearest, calc(13px + 5px * var(--wz-t, 0)), .5px); }
+:root .wz-split-board-list .board-storyboard .board-sb-card-label{ --sb-words:round(nearest, calc(13px + 2px * var(--wz-t, 0)), .5px); }
+.board-storyboard .board-sb-card-label[data-more]{ -webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 2.4em), transparent); mask-image:linear-gradient(to bottom, #000 calc(100% - 2.4em), transparent); }
+/* her arrows and the lane's chooser take no line at rest: they wake on the Card's lower edge, clear of her words, under the pointer or on the keyboard's focus. On a touch screen, with no pointer to rest, they stand under the words as they did */
+@media not all and (hover:none) and (pointer:coarse){
+  .board-storyboard .board-sb-card-ctl{ position:absolute; right:8px; bottom:-13px; z-index:2; flex:none; width:auto; padding:1px 4px; background:var(--sb-ground, var(--desk-ground)); opacity:0; pointer-events:none; }
+  .board-storyboard .board-sb-card:is(:hover, :focus-within) .board-sb-card-ctl{ opacity:1; pointer-events:auto; }
+}
+/* the Outline's four arrows wake under the pointer or on the keyboard's focus, as every list's do (Fable, Dec 23, 1:11 pm: "a row's buttons wake under the pointer"); they keep their place in the row */
+@media not all and (hover:none) and (pointer:coarse){
+  .board-outline-row > * .board-outline-ctl, .board-outline-row > .board-outline-ctl{ opacity:0; }
+  .board-outline-row:is(:hover, :focus-within) .board-outline-ctl{ opacity:1; }
+  .board-outline-row:hover .board-outline-row:not(:hover, :focus-within) .board-outline-ctl{ opacity:0; }
+}

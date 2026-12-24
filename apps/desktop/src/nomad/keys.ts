@@ -254,11 +254,14 @@ function overBox(side: Side, at: Point, want: number, now: number | null): Float
 }
 function refit(side: Side): void {
   const root = document.documentElement, at = lastAt[side], way = root.getAttribute(FLOAT_ATTR[side]);
-  if (!at || !way || way === 'beside') return;
+  if (!at || !way) return;
   const panel = document.querySelector<HTMLElement>(PANEL_OF[side]);
   if (!panel || panel.getAttribute('data-open') !== 'true' || !(panel.offsetHeight > 0)) return;
   const body = panel.querySelector<HTMLElement>('.wz-drawer-body');
-  const want = panel.offsetHeight + (body ? Math.max(0, body.scrollHeight - body.clientHeight) : 0);
+  // the Back menu scrolls by itself, where the Front menu's body does: what either hides is counted (the walk at 1366, Dec 23: the Consultant's 674 stood in 399). nomad-laptop-dec23 B1
+  const want = panel.offsetHeight + Math.max(0, panel.scrollHeight - panel.clientHeight, body ? body.scrollHeight - body.clientHeight : 0);
+  // beside its point it stays (mend J), but for a taller tab it grows: it kept the height of the tab it was opened on, 460 of the Consultant's 660 (Dec 23, nomad-laptop-dec23 B1)
+  if (way === 'beside') { if (want <= panel.offsetHeight + 1) return; const grown = besideBox(side, at, want); if (grown && grown.maxHeight > panel.offsetHeight + 1) place(side, at, grown, 'beside'); return; }
   const sheet = marginOf(side, 'sheet'), words = marginOf(side, 'words'), band = bandOf();
   const opened = (mid: number): FloatBox | null => (sheet && floatBox(at, sheet, band, mid)) || (words && floatBox(at, words, band, mid)) || null;
   const fits = (b: FloatBox | null): b is FloatBox => !!b && want <= b.maxHeight + 1;

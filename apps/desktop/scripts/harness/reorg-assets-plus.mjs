@@ -222,9 +222,13 @@ await withHarness(async (app) => {
   // ok('M3-S [successor] Existing Doc from the "+": the picker lists docs only; a pick adds { entryId, at } to docSettings.assets, it is listed, "Assets (n)" counts it, and her Part gains no link',
   //   docsListed.includes('wa-d3') && !docsListed.some((id) => /^wa-b/.test(id)) && Array.isArray(a3) && a3.length === 2 && a3.map((a) => a.entryId).join() === 'wa-b2,wa-d3' && a3.every((a) => !!a.at && JSON.stringify(Object.keys(a).sort()) === JSON.stringify(['at', 'entryId']))
   //     && m3.rows.includes('wa-d3') && m3.head === 'Assets (5)' && !m3.wa1.includes('wa-d3'), { docsListed, m3 });
-  ok('M3-S [successor] Existing Page from the "+": the picker lists pages only; a pick adds { entryId, at } to docSettings.assets, it is listed, "Sources (n)" counts it, and her Part gains no link',
+  // PARKED (Fable, Dec 23: the count has no brackets now; the drawing is menus round 2, 03):
+  // ok('M3-S [successor] Existing Page from the "+": the picker lists pages only; a pick adds { entryId, at } to docSettings.assets, it is listed, "Sources (n)" counts it, and her Part gains no link',
+  //   docsListed.includes('wa-d3') && !docsListed.some((id) => /^wa-b/.test(id)) && Array.isArray(a3) && a3.length === 2 && a3.map((a) => a.entryId).join() === 'wa-b2,wa-d3' && a3.every((a) => !!a.at && JSON.stringify(Object.keys(a).sort()) === JSON.stringify(['at', 'entryId']))
+  //   && m3.rows.includes('wa-d3') && m3.head === 'Sources (5)' && !m3.wa1.includes('wa-d3'), { docsListed, m3 });
+  ok('M3-S2 [successor] Existing Page from the "+": the picker lists pages only; a pick adds { entryId, at } to docSettings.assets, it is listed, "Sources n" counts it, and her Part gains no link',
     docsListed.includes('wa-d3') && !docsListed.some((id) => /^wa-b/.test(id)) && Array.isArray(a3) && a3.length === 2 && a3.map((a) => a.entryId).join() === 'wa-b2,wa-d3' && a3.every((a) => !!a.at && JSON.stringify(Object.keys(a).sort()) === JSON.stringify(['at', 'entryId']))
-      && m3.rows.includes('wa-d3') && m3.head === 'Sources (5)' && !m3.wa1.includes('wa-d3'), { docsListed, m3 });
+      && m3.rows.includes('wa-d3') && m3.head === 'Sources 5' && !m3.wa1.includes('wa-d3'), { docsListed, m3 });
 
   // ---- DRAG into a Part (the Parts tab) ----------------------------------------------------------------------------------------------------
   await partsTab(app);

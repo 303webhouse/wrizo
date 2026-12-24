@@ -9,6 +9,7 @@ import type { ChildWord } from '../decks/types';
 import { liveBoxes } from '../store/boxTombstones';
 import { WALK, walkOrder, walkStep, railMarks, walkCardBox, swipePlan, walkKey, keyMaySteps, cardIsEmpty, getWalkSize, setWalkSize, getWalkPos, setWalkPos, type SwipePlan } from '../store/walk';
 import { StepHelp } from './StepHelp';
+import { useWalkTitles } from './walkTitle';
 import type { Box } from '../types';
 
 // W1 - THE WALK (brief docs/guided-paths/w1-walk-brief.md; frames 02, 02-writing, 06, 07, 10; Flux 02-trace). ONE card at a time: 700 px wide (never under 360; a subtle grip resizes it, remembered per board on the
@@ -123,6 +124,7 @@ export function Walk(p: WalkProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const doorsRef = useRef<HTMLDivElement | null>(null);
+  const windowRef = useWalkTitles();
   const timer = useRef<number | null>(null);
   const box = walkCardBox(0, size);
 
@@ -247,7 +249,7 @@ export function Walk(p: WalkProps) {
           <button type="button" className="walk-nav" data-dir="prev" data-recede={navHidden ? 'true' : 'false'} aria-label={t('walkPrev')} aria-disabled={cur === 0} onClick={() => go(-1)}><ChevronIcon dir="prev" /></button>
           <button type="button" className="walk-nav" data-dir="next" data-recede={navHidden ? 'true' : 'false'} aria-label={t('walkNext')} aria-disabled={cur >= order.length - 1} onClick={() => go(1)}><ChevronIcon dir="next" /></button>
           {sub && <div className="walk-sub-readout" data-walk-readout="true">{t('kidReadout').replace('{parent}', sub.parentTitle).replace('{word}', t(`kidTitle_${subWord}` as DeskTermId)).replace('{n}', String(sub.n)).replace('{m}', String(sub.m))}</div>}
-          <div className="walk-window">
+          <div ref={windowRef} className="walk-window">
             {leaving && (
               <div className="walk-card walk-card-leaving" data-out={leaving.plan.outgoing} aria-hidden="true" style={{ minHeight: box.height }}>
                 <div className="board-popup-editor walk-static" dangerouslySetInnerHTML={{ __html: decorateMarkdownForCard(leaving.box.text ?? '', null) }} />

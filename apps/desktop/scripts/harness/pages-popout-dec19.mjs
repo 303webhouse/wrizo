@@ -66,7 +66,9 @@ try {
       await sleep(350);
       const viaDots = soloMore ? await menuTexts() : [];
       await closeMenu();
-      const hasAll = (l) => l.some((x) => /^Move /.test(x)) && l.some((x) => /^Copy .* To/.test(x)) && l.some((x) => /^Add .* to This Project$/.test(x)) && l.some((x) => /^(Trash|Send)/.test(x) || /Trash/.test(x));
+      // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk, row 2: a row's menu says the act alone, so the items read "Move…" and "Copy To…", with no Page's title in them). The original, verbatim:
+      //> const hasAll = (l) => l.some((x) => /^Move /.test(x)) && l.some((x) => /^Copy .* To/.test(x)) && l.some((x) => /^Add .* to This Project$/.test(x)) && l.some((x) => /^(Trash|Send)/.test(x) || /Trash/.test(x));
+      const hasAll = (l) => l.some((x) => /^Move…$/.test(x)) && l.some((x) => /^Copy To…$/.test(x)) && l.some((x) => /^Add to This Project$/.test(x)) && l.some((x) => /^(Trash|Send)/.test(x) || /Trash/.test(x));
       ok(`[${name}] another Page's "..." lists Move, Copy To, Add to This Project and Trash`, hasAll(viaDots), viaDots);
       await ev(`(() => { const li = document.querySelector('[data-reorg-group="recent"] [data-entry-id="solo-1"]'); if (!li) return false; const r = li.getBoundingClientRect(); li.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 20, clientY: r.top + 10 })); return true; })()`);
       await sleep(350);
@@ -79,7 +81,9 @@ try {
       await sleep(350);
       const sameTexts = await menuTexts();
       await closeMenu();
-      ok(`[${name}] a Page already in this Project is not offered "Add to This Project", the other three stand`, !!sameRow && !sameTexts.some((x) => /to This Project/.test(x)) && sameTexts.some((x) => /^Move /.test(x)) && sameTexts.some((x) => /^Copy .* To/.test(x)), { sameRow, sameTexts });
+      // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk, row 2: a row's menu says the act alone, so the items read "Move…" and "Copy To…", with no Page's title in them). The original, verbatim:
+      //> ok(`[${name}] a Page already in this Project is not offered "Add to This Project", the other three stand`, !!sameRow && !sameTexts.some((x) => /to This Project/.test(x)) && sameTexts.some((x) => /^Move /.test(x)) && sameTexts.some((x) => /^Copy .* To/.test(x)), { sameRow, sameTexts });
+      ok(`[${name}] a Page already in this Project is not offered "Add to This Project", the other three stand`, !!sameRow && !sameTexts.some((x) => /to This Project/.test(x)) && sameTexts.some((x) => /^Move…$/.test(x)) && sameTexts.some((x) => /^Copy To…$/.test(x)), { sameRow, sameTexts });
 
       // D. not in a Project (a loose Page open): no "Add to This Project" on any row
       await gotoPage('loose-1');
@@ -88,7 +92,9 @@ try {
       await sleep(350);
       const looseTexts = await menuTexts();
       await closeMenu();
-      ok(`[${name}] with no Project around her there is no "Add to This Project"; Move, Copy To and Trash still stand`, looseTexts.length > 0 && !looseTexts.some((x) => /to This Project/.test(x)) && looseTexts.some((x) => /^Move /.test(x)), looseTexts);
+      // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk, row 2: a row's menu says the act alone, so the items read "Move…" and "Copy To…", with no Page's title in them). The original, verbatim:
+      //> ok(`[${name}] with no Project around her there is no "Add to This Project"; Move, Copy To and Trash still stand`, looseTexts.length > 0 && !looseTexts.some((x) => /to This Project/.test(x)) && looseTexts.some((x) => /^Move /.test(x)), looseTexts);
+      ok(`[${name}] with no Project around her there is no "Add to This Project"; Move, Copy To and Trash still stand`, looseTexts.length > 0 && !looseTexts.some((x) => /to This Project/.test(x)) && looseTexts.some((x) => /^Move…$/.test(x)), looseTexts);
 
       // E. Move: the dialog lists Projects (not the one it is in), nothing moves or unmounts, Esc moves nothing
       await gotoPage('tide-2');
