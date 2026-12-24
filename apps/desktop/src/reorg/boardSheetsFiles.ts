@@ -1,0 +1,164 @@
+// HER STORYBOARD AS A FILE (EXPORT; Fable, next-wave-2-brief-dec24.md, section 2): her Sheets drawn in ink on white, whatever the theme, and written as a PDF, a Word file or a web page. What goes out and
+// where it stands on a page is store/boardSheets.ts; here the drawing and the three files. Loaded only when she opens the window.
+import { renderStroke } from '../store/ink';
+import { SHEET_PX } from '../store/inkSheet';
+import { sheetPages, SHEET_PAGE, SHEET_WORDS, type BoardSheet, type SheetPage } from '../store/boardSheets';
+import { missingGlyphs, writePdf, type PdfImage, type PdfRun } from '../store/pdfWriter';
+import { prosePdfFonts } from '../store/prosePdfFonts';
+import { zipStore } from '../store/zipStore';
+import type { PdfPage } from '../store/prosePdf';
+import type { SheetShape } from '../types';
+
+const INK = '#111111';
+const EDGE = '#777777';
+// wide enough to print sharp at the size a page gives each shape
+const PIXELS: Record<SheetShape, number> = { frame: 1200, page: 900, spread: 1200 };
+
+export interface Drawn { jpeg: Uint8Array; pw: number; ph: number }
+export type Drawings = ReadonlyMap<string, Drawn>;
+
+/** One Sheet: her lines in ink on a white ground (an erase takes her ink away, never the paper), a thin frame round it. */
+export async function drawSheet(sheet: BoardSheet): Promise<Drawn> {
+  const strokes = sheet.box.strokes ?? [];
+  if (strokes.some((s) => s.letter) && document.fonts) await document.fonts.ready;   // her balloons wait for their face
+  const px = SHEET_PX[sheet.shape], k = PIXELS[sheet.shape] / px.w;
+  const canvas = (): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = Math.round(px.w * k); c.height = Math.round(px.h * k); return c; };
+  const ink = canvas(), pen = ink.getContext('2d')!;
+  pen.scale(k, k);
+  for (const s of strokes) renderStroke(pen, s, px.w, INK, undefined, null);
+  const paper = canvas(), ctx = paper.getContext('2d')!;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, paper.width, paper.height);
+  ctx.drawImage(ink, 0, 0);
+  const line = Math.max(2, Math.round(1.5 * k));
+  ctx.strokeStyle = EDGE;
+  ctx.lineWidth = line;
+  ctx.strokeRect(line / 2, line / 2, paper.width - line, paper.height - line);
+  const blob = await new Promise<Blob>((done, fail) => paper.toBlob((b) => (b ? done(b) : fail(new Error('no picture'))), 'image/jpeg', 0.9));
+  return { jpeg: new Uint8Array(await blob.arrayBuffer()), pw: paper.width, ph: paper.height };
+}
+
+export async function drawSheets(sheets: readonly BoardSheet[]): Promise<Drawings> {
+  const out = new Map<string, Drawn>();
+  for (const s of sheets) out.set(s.box.id, await drawSheet(s));
+  return out;
+}
+
+// ---- the PDF: the manuscript face, the same her Pages print in ----
+const PLAIN = [0, 1], BOLD = [2, 3];
+const CHAR = 0.6;   // every letter of the face is this much of its size wide
+const numberOf = (n: number, on?: true): string => (on ? `${n} …` : String(n));
+
+/** The pages as the window shows them and the file holds them: runs of words and pictures, in points, from the page's foot. */
+export function pdfPagesOf(pages: readonly SheetPage[], drawn: Drawings): PdfPage[] {
+  return pages.map((page, p) => {
+    const runs: PdfRun[] = [], images: PdfImage[] = [];
+    const at = (top: number, size: number): number => SHEET_PAGE.h - top - size * 0.8;
+    if (page.head) runs.push({ x: SHEET_PAGE.margin, y: at(SHEET_PAGE.margin, SHEET_WORDS.head), text: page.head, size: SHEET_WORDS.head, fonts: BOLD });
+    for (const c of page.cells) {
+      runs.push({ x: c.x, y: at(c.y, SHEET_WORDS.size), text: numberOf(c.sheet.n, c.on), size: SHEET_WORDS.size, fonts: BOLD });
+      const pic = drawn.get(c.sheet.box.id), top = c.y + SHEET_WORDS.number;
+      if (pic && c.pic.h) images.push({ x: c.x, y: SHEET_PAGE.h - top - c.pic.h, w: c.pic.w, h: c.pic.h, ...pic });
+      const words = top + c.pic.h + (c.pic.h ? 6 : 0);
+      c.lines.forEach((l, k) => { if (l) runs.push({ x: c.x, y: at(words + k * SHEET_WORDS.line, SHEET_WORDS.size), text: l, size: SHEET_WORDS.size, fonts: PLAIN }); });
+    }
+    const foot = String(p + 1);
+    runs.push({ x: (SHEET_PAGE.w - foot.length * CHAR * SHEET_WORDS.size) / 2, y: SHEET_PAGE.margin - 18, text: foot, size: SHEET_WORDS.size, fonts: PLAIN });
+    return { runs, rules: [], images };
+  });
+}
+
+export async function sheetsPdf(title: string, sheets: readonly BoardSheet[], drawn: Drawings): Promise<Uint8Array<ArrayBuffer> | { missing: string[] }> {
+  const fonts = await prosePdfFonts();
+  const pages = pdfPagesOf(sheetPages(title, sheets), drawn);
+  const missing = missingGlyphs(fonts, pages.flatMap((p) => p.runs.map((r) => r.text)));
+  if (missing.length) return { missing };
+  return writePdf(pages.map((p) => p.runs), fonts, pages.map(() => []), pages.map((p) => p.images ?? []));
+}
+
+// ---- Word: each page a table of its own, the number, the picture and her words in each cell ----
+const clean = (s: string): string => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD');
+const xml = (s: string): string => clean(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+const WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
+export const SHEETS_DOCX_MIME = `${WORD}.document`;
+const twips = (pt: number): number => Math.round(pt * 20), emu = (pt: number): number => Math.round(pt * 12700);
+const text = (s: string, bold = false): string => `<w:r>${bold ? '<w:rPr><w:b/><w:bCs/></w:rPr>' : ''}<w:t xml:space="preserve">${xml(s)}</w:t></w:r>`;
+const drawing = (k: number, w: number, h: number, alt: string): string => `<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${emu(w)}" cy="${emu(h)}"/><wp:docPr id="${k}" name="Sheet ${k}" descr="${xml(alt)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${k}" name="image${k}.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${emu(w)}" cy="${emu(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+
+export function sheetsDocx(title: string, sheets: readonly BoardSheet[], drawn: Drawings): Uint8Array {
+  const images: Uint8Array[] = [];
+  const body: string[] = [`<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr>${text(title)}</w:p>`];
+  const textW = SHEET_PAGE.w - 2 * SHEET_PAGE.margin;
+  sheetPages(title, sheets).forEach((page, p) => {
+    if (p) body.push('<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>');
+    if (!page.cells.length) return;
+    // the page's rows: cells that start at one height; every page holds one shape, so one count of columns
+    const rows = [...new Set(page.cells.map((c) => c.y))].map((y) => page.cells.filter((c) => c.y === y));
+    const shape = page.cells[0]!.sheet.shape, across = shape === 'frame' ? 2 : shape === 'page' ? 3 : 1;
+    const column = (textW + SHEET_PAGE.gap) / across;   // the gap is each cell's margins, half a side
+    const cell = (c: SheetPage['cells'][number] | undefined): string => {
+      const ps: string[] = [];
+      if (c) {
+        ps.push(`<w:p><w:pPr><w:keepNext/></w:pPr>${text(numberOf(c.sheet.n, c.on), true)}</w:p>`);
+        const pic = drawn.get(c.sheet.box.id);
+        if (pic && c.pic.h) {
+          images.push(pic.jpeg);
+          // a picture's own line is as tall as the picture, not the words' line
+          ps.push(`<w:p><w:pPr><w:keepNext/><w:spacing w:after="${twips(6)}" w:line="240" w:lineRule="auto"/></w:pPr>${drawing(images.length, c.pic.w, c.pic.h, `Sheet ${c.sheet.n}`)}</w:p>`);
+        }
+        for (const l of c.lines) ps.push(`<w:p>${l ? text(l) : ''}</w:p>`);
+      }
+      // a cell of one column stands as wide as its picture, in the middle
+      const inset = across === 1 && c ? Math.max(0, (column - SHEET_PAGE.gap - c.pic.w) / 2) : 0;
+      const pad = inset ? `<w:tcMar><w:left w:w="${twips(SHEET_PAGE.gap / 2 + inset)}" w:type="dxa"/><w:right w:w="${twips(SHEET_PAGE.gap / 2 + inset)}" w:type="dxa"/></w:tcMar>` : '';
+      return `<w:tc><w:tcPr><w:tcW w:w="${twips(column)}" w:type="dxa"/>${pad}</w:tcPr>${ps.join('') || '<w:p/>'}</w:tc>`;
+    };
+    const grid = Array.from({ length: across }, () => `<w:gridCol w:w="${twips(column)}"/>`).join('');
+    const mar = `<w:tblCellMar><w:left w:w="${twips(SHEET_PAGE.gap / 2)}" w:type="dxa"/><w:right w:w="${twips(SHEET_PAGE.gap / 2)}" w:type="dxa"/></w:tblCellMar>`;
+    const spacer = `<w:tr><w:trPr><w:trHeight w:val="${twips(SHEET_PAGE.gap)}" w:hRule="exact"/></w:trPr>${Array.from({ length: across }, () => cell(undefined)).join('')}</w:tr>`;
+    const trs = rows.map((row) => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${Array.from({ length: across }, (_, i) => cell(row[i])).join('')}</w:tr>`);
+    body.push(`<w:tbl><w:tblPr><w:tblW w:w="${twips(column * across)}" w:type="dxa"/><w:tblInd w:w="${-twips(SHEET_PAGE.gap / 2)}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${mar}</w:tblPr><w:tblGrid>${grid}</w:tblGrid>${trs.join(spacer)}</w:tbl>`);
+  });
+  const margin = twips(SHEET_PAGE.margin);
+  const sect = `<w:sectPr><w:footerReference w:type="default" r:id="rIdFoot"/><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="${margin}" w:right="${margin}" w:bottom="${margin}" w:left="${margin}" w:header="360" w:footer="360" w:gutter="0"/></w:sectPr>`;
+  const styles = `${HEAD}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Courier Prime" w:hAnsi="Courier Prime" w:cs="Courier New"/><w:sz w:val="${SHEET_WORDS.size * 2}"/><w:szCs w:val="${SHEET_WORDS.size * 2}"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="${SHEET_WORDS.line * 20}" w:lineRule="exact"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:after="${twips(SHEET_WORDS.headRoom - 18)}" w:line="${twips(18)}" w:lineRule="exact"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="${SHEET_WORDS.head * 2}"/><w:szCs w:val="${SHEET_WORDS.head * 2}"/></w:rPr></w:style></w:styles>`;
+  const document = `${HEAD}<w:document ${NS}><w:body>${body.join('')}<w:p/>${sect}</w:body></w:document>`;
+  const footer = `${HEAD}<w:ftr ${NS}><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`;
+  const types = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="${WORD}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${WORD}.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="${WORD}.footer+xml"/></Types>`;
+  const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const rel = (id: string, type: string, target: string): string => `<Relationship Id="${id}" Type="${REL}/${type}" Target="${target}"/>`;
+  const rels = (list: string): string => `${HEAD}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${list}</Relationships>`;
+  const enc = (s: string): Uint8Array => new TextEncoder().encode(s);
+  return zipStore([
+    { name: '[Content_Types].xml', data: enc(types) },
+    { name: '_rels/.rels', data: enc(rels(rel('rId1', 'officeDocument', 'word/document.xml'))) },
+    { name: 'word/_rels/document.xml.rels', data: enc(rels(rel('rIdStyles', 'styles', 'styles.xml') + rel('rIdFoot', 'footer', 'footer1.xml') + images.map((_, i) => rel(`rIdImg${i + 1}`, 'image', `media/image${i + 1}.jpeg`)).join(''))) },
+    { name: 'word/document.xml', data: enc(document) },
+    { name: 'word/styles.xml', data: enc(styles) },
+    { name: 'word/footer1.xml', data: enc(footer) },
+    ...images.map((data, i) => ({ name: `word/media/image${i + 1}.jpeg`, data })),
+  ]);
+}
+
+// ---- the web page: one file, her pictures inside it ----
+const base64 = (b: Uint8Array): string => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s); };
+
+export function sheetsHtml(title: string, sheets: readonly BoardSheet[], drawn: Drawings): string {
+  // runs of one shape, each a grid of its own, as the pages hold them
+  const runs: BoardSheet[][] = [];
+  for (const s of sheets) { const last = runs[runs.length - 1]; if (last && last[0]!.shape === s.shape) last.push(s); else runs.push([s]); }
+  const figure = (s: BoardSheet): string => {
+    const pic = drawn.get(s.box.id);
+    const words = s.words.map((w) => `<p>${xml(w)}</p>`).join('');
+    return `<figure><b>${s.n}</b>${pic ? `<img src="data:image/jpeg;base64,${base64(pic.jpeg)}" alt="Sheet ${s.n}" width="${pic.pw}" height="${pic.ph}">` : ''}${words}</figure>`;
+  };
+  const css = `body{margin:0;background:#fff;color:#111;font:14px/1.45 'Courier Prime','Courier New',monospace}main{max-width:760px;margin:0 auto;padding:40px 24px}h1{font-size:20px;margin:0 0 24px}`
+    + `.wz-sheets{display:grid;gap:28px 24px;margin:0 0 28px;align-items:start}.wz-sheets-frame{grid-template-columns:repeat(2,1fr)}.wz-sheets-page{grid-template-columns:repeat(3,1fr)}.wz-sheets-spread{grid-template-columns:1fr}`
+    + `figure{margin:0;break-inside:avoid;min-width:0}b{display:block;margin:0 0 4px}img{display:block;width:100%;height:auto}p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}`
+    + `@media (max-width:520px){.wz-sheets-frame,.wz-sheets-page{grid-template-columns:1fr}}@media print{@page{size:letter;margin:.75in}main{max-width:none;padding:0}.wz-sheets-spread figure{width:55%;margin:0 auto}}`;
+  return `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${xml(title)}</title><style>${css}</style></head><body><main><h1>${xml(title)}</h1>`
+    + runs.map((r) => `<div class="wz-sheets wz-sheets-${r[0]!.shape}">${r.map(figure).join('')}</div>`).join('')
+    + `</main></body></html>\n`;
+}

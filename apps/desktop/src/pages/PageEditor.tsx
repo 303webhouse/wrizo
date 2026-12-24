@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -15,7 +15,7 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { PartFoot } from '../reorg/PartMoves';
 import { StoryButton } from '../reorg/story/StoryViews';
 import { PublishView } from '../reorg/PublishView';
-import { ExportWindowDoor, useExportDoor } from '../reorg/exportDoor';
+import { BoardExportDoor, ExportWindowDoor, useExportDoor } from '../reorg/exportDoor';
 import { REORG_JOIN_STATE, type PartsHost } from '../reorg/PartsList';
 import { joinPart, setPartTemplate, splitPart } from '../reorg/parts';
 import { FluxReadouts } from '../components/FluxReadouts';
@@ -1987,7 +1987,7 @@ export function PageEditor() {
   useEffect(() => { if (id) notePlace(id); }, [id]);
   if (!id) return <Navigate to="/" replace />;
   const entry = getJournalEntry(id);
-  if (entry?.pageType === 'board') return getSystemKind(entry) === 'notes' ? <NotesHome key={id} id={id} /> : <BoardEditor key={id} id={id} />;
+  if (entry?.pageType === 'board') return getSystemKind(entry) === 'notes' ? <NotesHome key={id} id={id} /> : <Fragment key={id}><BoardEditor id={id} /><BoardExportDoor entryId={id} /></Fragment>;
   if (entry?.pageType === 'script') return <ScriptEditor key={id} id={id} />;
   // ITEM 104 HOTFIX — THE VANISHED-PAGE DECISION BELONGS HERE, NOT INSIDE THE
   // VIEW. PageEditorView still carries `useCascade` BELOW its own `if (!entry)`
@@ -2013,7 +2013,7 @@ export function UnbornPage() {
         const row = getJournalEntry(id);
         const kind = row?.pageType ?? (descriptor.kind === 'board' ? 'board' : undefined);
         if (kind === 'script') return <ScriptEditor key={id} id={id} />;
-        if (kind === 'board') return <BoardEditor key={id} id={id} />;
+        if (kind === 'board') return <Fragment key={id}><BoardEditor id={id} /><BoardExportDoor entryId={id} /></Fragment>;
         // ITEM 104 HOTFIX — the same vanished-page decision as the born route
         // above. On this route `row` is normally the unborn slot, so null here
         // is genuinely exceptional; unmounting is still the right answer, and

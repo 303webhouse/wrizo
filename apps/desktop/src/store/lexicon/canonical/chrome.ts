@@ -3278,6 +3278,13 @@ export const CANONICAL_CHROME = {
   exportNotesFolderFor: 'To Keep and Bring Back',
   exportGoNotes: 'Export Folder',
   exportNotesPicture: 'A picture could not be fetched, so nothing was exported. Try again when you are online.',
+  // THIS BOARD IN THE EXPORT WINDOW (EXPORT; next-wave-2 brief, section 2; reorg/ExportBoard.tsx)
+  exportScopeBoard: 'This Board',
+  exportSheetOne: '1 Sheet',
+  exportSheets: '{n} Sheets',
+  exportStaysOutOne: '1 Card stays out: it belongs to no Sheet.',
+  exportStaysOut: '{n} Cards stay out: they belong to no Sheet.',
+  exportDrawingSheets: 'Drawing your Sheets…',
   // RENAME EVERYWHERE (SCRIPT, Dec 23; reorg/ScriptRename.tsx; the Wrizors' menus-r2 06 and menus-2 11)
   scriptRename: "Rename Everywhere",
   scriptRenameBack: "Back to Names",

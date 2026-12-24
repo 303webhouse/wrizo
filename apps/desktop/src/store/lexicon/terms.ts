@@ -1265,6 +1265,8 @@ export type DeskTermId =
   | 'figOutPicture' | 'figOutMissing'
   // your world in the Export window (EXPORT; reorg/ExportWorldPack.tsx)
   | 'exportScopePage' | 'exportScopeWorld' | 'exportWorldName' | 'exportPackIn' | 'exportPackCard' | 'exportPackCards' | 'exportPackNone' | 'exportPackSecrets' | 'exportNotesFolder' | 'exportNotesFolderFor' | 'exportGoNotes' | 'exportNotesPicture' | 'exportPackConnected' | 'exportPackChart'
+  // this Board, its Sheets (EXPORT; reorg/ExportBoard.tsx)
+  | 'exportScopeBoard' | 'exportSheetOne' | 'exportSheets' | 'exportStaysOutOne' | 'exportStaysOut' | 'exportDrawingSheets'
   | 'scriptRename' | 'scriptRenameBack' | 'scriptRenameOld' | 'scriptRenameNew' | 'scriptRenamePlaces' | 'scriptRenamePlaceOne' | 'scriptRenameScene' | 'scriptRenameStands' | 'scriptRenameGo' | 'scriptRenameCancel' | 'scriptRenameNothing'
   | 'scriptRenameDone' | 'scriptRenameDonePlaces' | 'scriptRenameDonePlaceOne' | 'scriptRenameLeft' | 'scriptRenameLeftOne' | 'scriptRenameUndo' | 'scriptRenameCardAsk' | 'scriptRenameCardAdd' | 'scriptRenameCardDone' | 'scriptRenameUndone' | 'scriptRenameUndoLeft'
   // the Event Card (store/eventKind.ts)

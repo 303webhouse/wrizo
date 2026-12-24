@@ -3,6 +3,9 @@
 // Nothing here runs on her typing: the listener reads a chord and stops at once on any other key.
 import { createElement, useEffect, useRef, useState, type ComponentType } from 'react';
 import { getJournalEntry } from '../store/persistence';
+import { flushAll } from '../store/flushRegistry';
+import { holdsSheets } from '../store/boardSheets';
+import { useReorgPiece } from './themeGate';
 
 export const EXPORT_OPEN = 'wz-export-open';
 
@@ -40,9 +43,19 @@ export function ExportWindowDoor(props: WindowProps) {
   close.current = props.onClose;
   useEffect(() => {
     let live = true;
-    const got = getJournalEntry(props.entryId)?.pageType === 'script' ? import('./ExportScript').then((m) => m.ExportScript) : import('./ExportWindow').then((m) => m.ExportWindow);
+    const kind = getJournalEntry(props.entryId)?.pageType;
+    const got = kind === 'script' ? import('./ExportScript').then((m) => m.ExportScript) : kind === 'board' ? import('./ExportBoard').then((m) => m.ExportBoardWindow) : import('./ExportWindow').then((m) => m.ExportWindow);
     void got.then((W) => { if (live) setWin(() => W); }).catch(() => { if (live) close.current(); });
     return () => { live = false; };
   }, []);
   return Win ? createElement(Win, props) : null;
+}
+
+/** A Board that holds Sheets goes out too (reorg/ExportBoard.tsx): Ctrl + Shift + E and the Pages menu's Export answer while it is open. A Board with none answers neither with a window. */
+export function BoardExportDoor({ entryId }: { entryId: string }) {
+  const uplink = useReorgPiece('uplink'), top = useReorgPiece('top');
+  const [open, setOpen] = useState(false);
+  // a Sheet just made may still be waiting to be saved
+  useExportDoor(entryId, uplink && top, () => { flushAll(); if (holdsSheets(getJournalEntry(entryId))) setOpen(true); });
+  return open ? createElement(ExportWindowDoor, { entryId, onClose: () => setOpen(false) }) : null;
 }
