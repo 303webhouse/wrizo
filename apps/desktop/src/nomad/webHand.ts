@@ -23,9 +23,9 @@ export const dotReach = (d: Pick<WebDot, 'kind' | 'ties' | 'face'>, night: boole
 
 /** the ties' paths. By night one line each; by day two, a little to each side, whose dashes step past one another: `left` and `right` are the feet */
 export interface TiePaths { left: string; right: string }
-export const RING = 7, STEP = 26, FOOT = 4.7, SIDE = 2.7;   // a dash of FOOT every STEP; the right foot half a STEP behind the left
+export const RING = 1, STEP = 26, FOOT = 4.7, SIDE = 2.7;   // a dash of FOOT every STEP; the right foot half a STEP behind the left
 export function tiePaths(ties: readonly (readonly [string, string])[], dots: ReadonlyMap<string, WebDot>, names: readonly NameBox[], night: boolean, ring: string | null = null, z = 1): TiePaths {
-  const rounds: Round[] = [...dots.values()].map((d) => ({ x: d.x, y: d.y, R: dotReach(d, night, z) + (d.id === ring ? RING * z : 0) })), near = layDown(rounds, names), left: string[] = [], right: string[] = [];
+  const rounds: Round[] = [...dots.values()].map((d) => ({ x: d.x, y: d.y, R: dotReach(d, night, z) + (d.id === ring ? RING * z + 2 : 0) })), near = layDown(rounds, names), left: string[] = [], right: string[] = [];
   for (const [p, q] of ties) {
     const a = dots.get(p), b = dots.get(q);
     if (!a || !b) continue;

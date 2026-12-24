@@ -3,6 +3,7 @@
 //   NIGHT  a Card is a star, larger with its ties, its kind told by its shape; thin lines stop short of the stars
 //   DAY    a Card is a stone on the sand, a Place a small cairn; between two stones a track, left foot and right
 // Lit from the upper left, as the land is (studio/map/looks/sand.ts).
+import { useEffect } from 'react';
 import { FACE_R, type WebDot, type WebHand } from '../studio/web/hands';
 import { dotReach, FOOT, RING, starR, starShape, STEP, stoneR, stones, tiePaths, type TiePaths } from './webHand';
 import './webDraw.css';
@@ -34,6 +35,17 @@ function Stone({ d, s }: { d: WebDot; s: number }) {
   );
 }
 
+/** while the Web stands, the sky's own stars (and by day her walk's marks) are not drawn: among her Cards they would read as Cards. They come back when she leaves it */
+function SkyRests() {
+  useEffect(() => {
+    const sky = document.getElementById('nomad-sky');
+    if (!sky) return undefined;
+    sky.style.visibility = 'hidden';
+    return () => { sky.style.visibility = ''; };
+  }, []);
+  return null;
+}
+
 /** the ties of one brightness: by night a line, by day two feet, each with the light on its lower right */
 function Ties({ d, night, s, tone }: { d: TiePaths; night: boolean; s: number; tone: string }) {
   if (night) return d.left ? <path className={`nomad-web-line${tone}`} d={d.left} /> : null;
@@ -53,6 +65,7 @@ const hand: WebHand = {
     const at = new Map(dots.map((d) => [d.id, d])), hers = ties.filter(([a, b]) => !!open && (a === open || b === open)), rest = hers.length ? ties.filter((t) => !hers.includes(t)) : ties;
     return (
       <>
+        <SkyRests />
         <defs>
           {night ? KINDS.map((k) => <radialGradient key={k} id={`nomad-web-${k}`} className={`wz-web-k-${k}`}><stop offset="0" className="nomad-web-glow" stopOpacity=".62" /><stop offset=".45" className="nomad-web-glow" stopOpacity=".2" /><stop offset="1" className="nomad-web-glow" stopOpacity="0" /></radialGradient>)
             : <linearGradient id="nomad-web-lit" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stopColor="#FFFDF3" stopOpacity=".62" /><stop offset=".45" stopColor="#FFFDF3" stopOpacity=".08" /><stop offset="1" stopColor="#3A2C12" stopOpacity=".34" /></linearGradient>}
@@ -62,7 +75,7 @@ const hand: WebHand = {
         {dots.map((d) => (
           <g key={d.id} className={`wz-web-mark wz-web-k-${d.kind}${lit && !lit.has(d.id) ? ' wz-web-quiet' : ''}`}>
             {night ? <Star d={d} s={s} /> : <Stone d={d} s={s} />}
-            {d.id === open && <circle className="wz-web-open" cx={d.x} cy={d.y} r={dotReach(d, night, s) + (RING - 2) * s} />}
+            {d.id === open && <circle className="wz-web-open" cx={d.x} cy={d.y} r={dotReach(d, night, s) + RING * s} />}
           </g>
         ))}
       </>

@@ -2,8 +2,8 @@
 //   N1  the Board offers the Web; every Card a dot; at least twelve names of fifteen stand; no line and no track comes into a name or a dot, and none is drawn past its two Cards
 //   N2  by night stars and thin lines, by day stones and tracks, never both; the room turns while she looks and the drawing turns with it, every dot where it stood
 //   N3  a kind is told by its shape: a Person's star has no corner, a Place's four, a House its ring; by day a Place is three stones
-//   N4  a press: her ties in the act colour and the rest quiet, a ring round the dot, the panel's words and every lit name read at 4.5 to 1
-//   N5  nothing is written, and no picture of it is kept
+//   N4  a press: her ties in the act colour and the rest quiet, a ring round the dot that does not touch its name, the panel's words and every lit name read at 4.5 to 1
+//   N5  nothing is written; the sky's own stars and marks rest while the Web stands, and are there again when she leaves it
 // Verdict: `NOMAD-WEB-DEC24 VERIFY: PASS|FAIL`.
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -28,7 +28,8 @@ const READ = `(() => { const s = document.querySelector('[data-web-sheet]'); if 
   let clash = 0; names.forEach((a, n) => names.slice(n + 1).forEach((b) => { if (a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 3 && b.t < a.b - 3) clash += 1; }));
   const mark = (id) => { const d = dots.find((q) => q.id === id), g = [...s.querySelectorAll('.wz-web-mark')][dots.indexOf(d)]; return g ? { star: g.querySelectorAll('.nomad-web-star').length, corners: ((g.querySelector('.nomad-web-star')?.getAttribute('d') || '').match(/L/g) || []).length, ring: g.querySelectorAll('.nomad-web-ring').length, stones: g.querySelectorAll('.nomad-web-stone').length, open: g.querySelectorAll('.wz-web-open').length } : null; };
   const p = document.querySelector('[data-web-panel]'), pg = p && rgba(css(p).backgroundColor);
-  return { room: document.documentElement.dataset.nomadRoom, dots: dots.length, at: dots.map((d) => [d.id, Math.round(d.x), Math.round(d.y)]), names: names.length, lines: lines.length, feet: feet.length, onName, onDot, long, clash, inside: names.every((n) => n.l >= 0 && n.t >= 0 && n.r <= s.clientWidth + 1 && n.b <= s.clientHeight + 1), marks: { person: mark('hessa'), place: mark('corrow'), house: mark('guild'), event: mark('burning'), ilse: mark('ilse') },
+  const ring = s.querySelector('.wz-web-open'), own = ring && names.find((n) => n.id === 'ilse'), rb = ring && (+ring.getAttribute('cy') + +ring.getAttribute('r') + 1.1), rt = ring && (+ring.getAttribute('cy') - +ring.getAttribute('r') - 1.1), size = own && parseFloat(css(s.querySelector('[data-web-name="ilse"]')).fontSize), base = own && +s.querySelector('[data-web-name="ilse"]').getAttribute('y'), side = own && (own.l > +ring.getAttribute('cx') || own.r < +ring.getAttribute('cx'));
+  return { ringClear: ring ? (side ? 9 : Math.round(Math.max(base - size * .74 - rb, rt - base) * 10) / 10) : null, sky: (() => { const e = document.getElementById('nomad-sky'); return e ? css(e).visibility : 'none'; })(), room: document.documentElement.dataset.nomadRoom, dots: dots.length, at: dots.map((d) => [d.id, Math.round(d.x), Math.round(d.y)]), names: names.length, lines: lines.length, feet: feet.length, onName, onDot, long, clash, inside: names.every((n) => n.l >= 0 && n.t >= 0 && n.r <= s.clientWidth + 1 && n.b <= s.clientHeight + 1), marks: { person: mark('hessa'), place: mark('corrow'), house: mark('guild'), event: mark('burning'), ilse: mark('ilse') },
     hers: segs('.nomad-web-hers, .nomad-web-hers > path').length, quiet: s.querySelectorAll('.wz-web-mark.wz-web-quiet').length, lit: names.filter((n) => !n.quiet).map((n) => n.read), panel: p ? { text: p.innerText.replace(/\\s+/g, ' ').trim(), solid: pg[3] > .98, read: [...p.querySelectorAll('strong, span, button')].filter((e) => e.childElementCount === 0 || e.matches('button')).map((e) => { const own = rgba(css(e).backgroundColor), g = own[3] > .02 ? own.slice(0, 3).map((v, n) => v * own[3] + pg[n] * (1 - own[3])) : pg; return ratio(rgba(css(e).color), g); }) } : null }; })()`;
 
 await withHarness(async (app) => {
@@ -49,14 +50,14 @@ await withHarness(async (app) => {
     o.offered = await press('.show-as-btn[data-view="web"]', 1200); await soft("document.querySelectorAll('[data-web-dot]').length === 15"); await app.mouseMove(w / 2, 4); await sleep(500);
     o.night = await ev(READ); await turn('light'); o.day = await ev(READ);
     await press('[data-web-dot="ilse"]'); await app.mouseMove(w / 2, 4); await sleep(300); o.dayOpen = await ev(READ); await turn('dark'); o.nightOpen = await ev(READ);
-    o.after = await stored();
+    o.after = await stored(); await press('.show-as-btn[data-view="open"]', 1200); o.left = await ev("(() => { const e = document.getElementById('nomad-sky'); return [!!document.querySelector('[data-web-sheet]'), e ? getComputedStyle(e).visibility : 'none']; })()");
   }
   const all = (f) => S.length === 2 && S.every((o) => { try { return !!f(o); } catch { return false; } }), say = (f) => J(S.map((o) => { try { return [o.tag, f(o)]; } catch (e) { return [o.tag, String(e).slice(0, 60)]; } })), four = (o) => [o.night, o.day, o.nightOpen, o.dayOpen];
   ok('N1 every Card a dot; nothing crosses a name or a dot', all((o) => o.offered && four(o).every((r) => r.dots === 15 && r.names >= 12 && r.onName === 0 && r.onDot === 0 && r.long === 0 && r.clash === 0 && r.inside)), say((o) => four(o).map((r) => r && [r.dots, r.names, r.onName, r.onDot, r.long, r.clash, r.inside])));
   ok('N2 stars and lines, or stones and tracks; it turns with the room and no dot moves', all((o) => o.night.room === 'dark' && o.day.room === 'light' && o.night.lines >= 18 && o.night.feet === 0 && o.day.feet >= 36 && o.day.lines === 0 && J(o.night.at) === J(o.day.at)), say((o) => [o.night.lines, o.night.feet, o.day.lines, o.day.feet, J(o.night.at) === J(o.day.at)]));
   ok('N3 a kind is told by its shape', all((o) => { const n = o.night.marks, d = o.day.marks; return n.person.star === 1 && n.person.corners === 0 && n.person.ring === 0 && n.place.corners === 7 && n.house.ring === 1 && n.event.corners === 7 && d.person.stones === 1 && d.place.stones === 3 && d.house.stones === 2 && d.event.stones === 1; }), say((o) => [o.night.marks, o.day.marks]));
-  ok('N4 a press lights her ties, and what it says is read', all((o) => [o.nightOpen, o.dayOpen].every((r) => r.hers >= 5 && r.quiet === 9 && r.marks.ilse.open === 1 && r.panel.solid && /^Ilse Varro 5 Ties · Named in 1 Page Open Card Show Only These$/.test(r.panel.text) && r.panel.read.every((v) => v >= 4.5) && r.lit.every((v) => v >= 4.5))), say((o) => [o.nightOpen, o.dayOpen].map((r) => r && [r.hers, r.quiet, r.panel, Math.min(...r.lit)])));
-  ok('N5 nothing is written', all((o) => !!o.before && o.before === o.after), say((o) => [o.before?.length, o.before === o.after]));
+  ok('N4 a press lights her ties, and what it says is read', all((o) => [o.nightOpen, o.dayOpen].every((r) => r.hers >= 5 && r.quiet === 9 && r.marks.ilse.open === 1 && r.ringClear > 0 && r.panel.solid && /^Ilse Varro 5 Ties · Named in 1 Page Open Card Show Only These$/.test(r.panel.text) && r.panel.read.every((v) => v >= 4.5) && r.lit.every((v) => v >= 4.5))), say((o) => [o.nightOpen, o.dayOpen].map((r) => r && [r.hers, r.quiet, r.ringClear, r.panel, Math.min(...r.lit)])));
+  ok('N5 nothing is written, and the sky rests while it stands', all((o) => !!o.before && o.before === o.after && four(o).every((r) => r.sky === 'hidden') && !o.left[0] && o.left[1] === 'visible'), say((o) => [o.before?.length, o.before === o.after, four(o).map((r) => r && r.sky), o.left]));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
