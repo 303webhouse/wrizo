@@ -42,8 +42,8 @@ export const notesMessage = (b: NotesBody): string => `NOTES:\n${b.notes}`;
 const SMALL = new Set<string>([...FUNCTION_WORDS, ...SHAPE_WORDS].map((w) => w.toLowerCase()));
 const stem = (w: string): string => w.toLowerCase().replace(/['’]s$/, '').replace(/(ing|ed|es|ly|s)$/, '');
 const words = (s: string): string[] => s.toLowerCase().match(/[\p{L}\p{N}'’-]+/gu) ?? [];
-/** a question opens with a question's word, TUTOR-B's list (questionDrops.ts): "Find the rule…?" is an order with a hook on it (Fable, Dec 24) */
-const OPENS = /^(who|whose|what|when|where|why|how|is|does|has)\b/i;
+/** a question opens with a question's word: TUTOR-B's list (questionDrops.ts) and, for her notes, seven more (Fable, Dec 24, 2:11 pm). "Find the rule…?" is an order with a hook on it. "or" may stand: both sides are hers */
+const OPENS = /^(who|whose|what|when|where|why|how|is|does|has|which|do|did|are|was|were|can)\b/i;
 
 /** A name is one to six words, each hers (found in her notes, any ending) or on the fixed list. */
 export function isHerName(name: string, have: ReadonlySet<string>): boolean {
