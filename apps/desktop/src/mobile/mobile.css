@@ -314,3 +314,19 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-mk-text{ margin:0 0 8px; white-space:pre-wrap; }
 .mc-shell .mc-sheet .mc-mk-words{ color:var(--mc-pageink); padding:0 4px; }
 .mc-page .mc-marksmoved .mc-h2{ color:var(--mc-pagedim); margin-top:12px; }
+
+/* her people on the phone (Fable, Dec 24): a person's own page. The figure is drawn on paper as on the desk (65-left-open.css). */
+.mc-shell .mc-person-card{ display:block; width:100%; box-sizing:border-box; text-align:left; }
+.mc-person-figure{ display:flex; justify-content:center; margin:0 0 12px; }
+.mc-person-figure svg.wz-kept{ display:block; width:56%; max-width:230px; height:auto; background:#F7F3E8; fill:#14171A; border-radius:4px; }
+.mc-person-figure img.mc-card-photo{ width:auto; max-width:60%; }
+.mc-person-words{ white-space:pre-wrap; margin:0 0 10px; }
+.mc-shell .mc-person h2.mc-h2{ margin:18px 0 6px; color:var(--mc-cardsub); }
+.mc-kin, .mc-said{ list-style:none; margin:0; padding:0; }
+.mc-kin button, .mc-said button{ display:flex; width:100%; min-height:48px; align-items:center; gap:12px; padding:8px 0; background:none; border:0; border-top:1px solid var(--mc-cardline); color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.mc-said button{ display:block; }
+.mc-kin-what{ flex:none; width:5.5em; color:var(--mc-cardsub); font-size:13px; }
+.mc-said-where{ margin:12px 0 4px; font-size:13px; font-weight:600; color:var(--mc-cardsub); }
+.mc-person-count, .mc-person-none{ margin:0; color:var(--mc-cardsub); font-size:13px; }
+/* the line she pressed, where it stands */
+.mc-shell .mc-found{ background:color-mix(in srgb, var(--mc-focus) 32%, transparent); border-radius:2px; }

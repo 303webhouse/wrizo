@@ -18,6 +18,8 @@ import { titleOfText } from '../reorg/backMenu/planOps';
 import { boardElsewhere, cardFacts, pageElsewhere, phoneMap, phonePage } from './phonePage';
 import { PhoneLand } from './PhoneLand';
 import { commentAt, paintPhoneMarks, phoneMarks, type PhoneMark } from './phoneMarks';
+import { keepTheDrawing, personName, PhonePerson } from './PhonePerson';
+import { showWanted } from './wantLine';
 import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
 import { Icon, Sign, type IconName } from './icons';
@@ -94,7 +96,8 @@ export function Companion(): ReactNode {
   const { t } = useDeskLexicon();
   const lex = useLexicon();
   const words: Words = { untitled: t('reorgUntitled'), notebook: t('drawerPlaceNotes'), root: t('placeRootName') };
-  const [, bump] = useReducer((n: number) => n + 1, 0);
+  const [rev, bump] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => { keepTheDrawing(); }, [rev]);
   const [who, setWho] = useState<Who | null>(null);
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
   const [sheet, setSheet] = useState(false);
@@ -445,6 +448,8 @@ function ReadPart({ t, id, before, after, name, script, heading }: { t: T; id: s
     if (!root || root.querySelector('[data-mk]')) return;
     setLost(marked ? paintPhoneMarks(root, JSON.parse(marked) as PhoneMark[]) : []);
   }, [html, marked]);
+  // a line she pressed on a person's page: lit, and brought to the middle (./wantLine.ts)
+  useEffect(() => { if (body.current) showWanted(id, body.current); }, [id, html, marked]);
   // her pictures, asked for once the words stand; one that cannot be had says so in its place
   useEffect(() => {
     let live = true;
@@ -589,6 +594,17 @@ function Facts({ t, facts }: { t: T; facts: ReturnType<typeof cardFacts> }): Rea
 function Card({ t, words, board, box }: { t: T; words: Words; board: string; box: string }): ReactNode {
   const b = getJournalEntries().find((e) => e.id === board);
   const c = cardsOf(liveBoxes(b?.boxes)).find((x) => x.id === box);
+  const person = b && c?.kind === 'text' ? personName(board, liveBoxes(b.boxes), box) : null;
+  if (b && c && person) {
+    return (
+      <>
+        <Head t={t} title={person} sub={boardName(b, words.untitled)} />
+        <div className="mc-body mc-boardroom">
+          <div className="mc-card mc-person-card" style={cardEdge(board, box)}><PhonePerson key={box} t={t} boardId={board} boxes={liveBoxes(b.boxes)} card={c} untitled={words.untitled} photo={(file) => (file ? <CardPhoto t={t} file={file} /> : null)} open={go} /></div>
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <Head t={t} title={t('mobileCard')} sub={b ? boardName(b, words.untitled) : undefined} />
