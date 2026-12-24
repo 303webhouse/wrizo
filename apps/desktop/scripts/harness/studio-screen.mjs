@@ -21,6 +21,7 @@
 //   SC18 a Place Card's face shows the chip of the Page it came from; it is drawing only: nothing stored, and a press on it drags and opens the Card (mend 3)
 //   SC19 under the list of Pages stand TRUST's two lines, which name who the Pages go to (Nick's yes to sentence 12), one for each button
 //   SC20 at 2560 the list's names, sentences and headings take the size table's sizes (Fable, Dec 24, 8:15 am)
+//   SC21 File It files people and dated events on their own Boards, made where there are none, and one Undo takes the press back (Dec 24)
 //   SC0  every control pressed was reached by a real pointer
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/studio-screen.mjs
 import { pathToFileURL } from 'node:url';
@@ -60,7 +61,7 @@ const SPY = `(() => {
       window.__studio.push({ url: url.split('/').pop(), keys: Object.keys(body).sort(), pages: (body.pages || []).map((p) => p.id), cards: (body.cards || []).map((c) => c.title) });
       if (window.__mode === 'fail') return json({ error: 'x' }, 502);
       if (window.__mode === 'limit') return json({ error: 'Daily Tutor limit reached' }, 429);
-      if (url.includes('studio-find')) return json({ configured: true, places: window.__places, relations: window.__rels, read: [] });
+      if (url.includes('studio-find')) return json({ configured: true, places: window.__places, relations: window.__rels, people: window.__people || [], events: window.__events || [], read: [] });
       return json({ configured: true, questions: window.__questions, read: [] });
     }
     if (url.includes('/api/tutor/')) { window.__studio.push({ url: 'OTHER ' + url, keys: [], pages: [], cards: [] }); return json({ configured: false }); }
@@ -195,7 +196,9 @@ async function run(app, part) {
   const rect0 = await pageRect();
   const north0 = await northMark();
   const d0 = await studioDom();
-  ok('SC3a ON: the two buttons stand under the Feedback tab\'s own lines', !!d0 && d0.view === 'idle' && J(d0.buttons) === J(['Find Places', "What's Missing?"]), d0);
+  // SUCCESSOR (TUTOR-B, Dec 24; File It, Nick's yes of 1:54 pm): the button is File It now. The old line, verbatim:
+  // PARKED: ok('SC3a ON: the two buttons stand under the Feedback tab\'s own lines', !!d0 && d0.view === 'idle' && J(d0.buttons) === J(['Find Places', "What's Missing?"]), d0);
+  ok('SC3a [successor] ON: the two buttons stand under the Feedback tab\'s own lines', !!d0 && d0.view === 'idle' && J(d0.buttons) === J(['File It', "What's Missing?"]), d0);
   await press('[data-studio-find]');
   const d1 = await studioDom();
   const k1 = keyed(d1);
@@ -207,7 +210,9 @@ async function run(app, part) {
   const tMissing = await travels();
   await press('[data-studio] .wz-studio-btn:not(.wz-studio-go)');
   await press('[data-studio-find]');
-  ok('SC19 under the list of Pages, each button says who the Pages go to and what is kept', tFind === 'The Pages you tick go to DeepSeek, a company in China, when you press Find. Only the Cards you add are kept.' && tMissing === "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.", { tFind, tMissing });
+  // SUCCESSOR (TUTOR-B, Dec 24; File It, Nick's yes of 1:54 pm): the line names the button as it is called now. The old line, verbatim:
+  // PARKED: ok('SC19 under the list of Pages, each button says who the Pages go to and what is kept', tFind === 'The Pages you tick go to DeepSeek, a company in China, when you press Find. Only the Cards you add are kept.' && tMissing === "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.", { tFind, tMissing });
+  ok('SC19 [successor] under the list of Pages, each button says who the Pages go to and what is kept', tFind === 'The Pages you tick go to DeepSeek, a company in China, when you press File It. Only the Cards you add are kept.' && tMissing === "These Pages and this Board's Cards go to DeepSeek, a company in China, when you press What's Missing? Only the Cards you add are kept.", { tFind, tMissing });
   // SC4: not agreed yet
   await press('[data-studio-go]');
   await sleep(600);
@@ -222,8 +227,12 @@ async function run(app, part) {
   const d2 = await studioDom();
   const rows = await ev("[...document.querySelectorAll('[data-studio] .wz-studio-row')].map((r) => ({ name: r.querySelector('.wz-studio-slip-name')?.textContent, on: r.getAttribute('data-on-board') === 'true', text: r.querySelector('.wz-studio-slip-text')?.textContent }))");
   const k2 = keyed(d2);
-  ok('SC5a seven places on paper with her whole sentence each; Varn is On This Board and cannot be ticked', rows.length === 7 && rows.every((r) => S.includes(r.text)) && rows.find((r) => r.name === 'Varn')?.on === true && !('Varn' in k2) && /On This Board/i.test(d2.text), { rows, k2 });
-  ok('SC5b every row starts UNTICKED, and "Add to Board" says 0 and is off (rule d)', Object.values(k2).length === 6 && Object.values(k2).every((v) => v === false) && (await ev("document.querySelector('[data-studio-add]')?.disabled === true")) && /Add to Board · 0/.test(d2.text), { k2 });
+  // SUCCESSOR (TUTOR-B, Dec 24; File It, Nick's yes of 1:54 pm): a name with a Card is no longer offered. The old line, verbatim:
+  // PARKED: ok('SC5a seven places on paper with her whole sentence each; Varn is On This Board and cannot be ticked', rows.length === 7 && rows.every((r) => S.includes(r.text)) && rows.find((r) => r.name === 'Varn')?.on === true && !('Varn' in k2) && /On This Board/i.test(d2.text), { rows, k2 });
+  ok('SC5a [successor] six places to file, each with her whole sentence; Varn has a Card already, is not offered and is counted', rows.length === 6 && rows.every((r) => S.includes(r.text)) && !rows.some((r) => r.name === 'Varn') && /1 already has a Card\./.test(d2.text), { rows, text: d2.text });
+  // SUCCESSOR (TUTOR-B, Dec 24; File It, Nick's yes of 1:54 pm): the button says Add Cards, each to its own Board. The old line, verbatim:
+  // PARKED: ok('SC5b every row starts UNTICKED, and "Add to Board" says 0 and is off (rule d)', Object.values(k2).length === 6 && Object.values(k2).every((v) => v === false) && (await ev("document.querySelector('[data-studio-add]')?.disabled === true")) && /Add to Board · 0/.test(d2.text), { k2 });
+  ok('SC5b [successor] every row starts UNTICKED, and "Add to Board" says 0 and is off (rule d)', Object.values(k2).length === 6 && Object.values(k2).every((v) => v === false) && (await ev("document.querySelector('[data-studio-add]')?.disabled === true")) && /Add Cards · 0/.test(d2.text), { k2 });
   // SC20: on a large screen the list takes the size table's sizes, as Where Did I Say That? does beside it
   await app.emulateDpr(1, 2560, 1250); await sleep(900);
   const big = await ev("(() => { const box = document.querySelector('[data-studio]'); if (!box) return null; const px = (s) => { const e = box.querySelector(s); return e ? parseFloat(getComputedStyle(e).fontSize) : 0; }; return { words: parseFloat(getComputedStyle(box).getPropertyValue('--sz-menu-row-words')) || 0, name: px('.wz-studio-slip-name'), slip: px('.wz-studio-slip'), head: px('.wz-studio-h') || px('.wz-studio-over') }; })()");
@@ -239,7 +248,9 @@ async function run(app, part) {
   const cards = await storedCards();
   const rect1 = await pageRect();
   const mine = cards.filter((c) => c.kind === 'studio-place');
-  ok('SC6a three ticks and Add to Board: three Cards stand beside hers, drawn on the Board and stored, each with its name and her sentence and the link to its Page', /Add to Board · 3/.test(d3.text) && mine.length === 3 && ["Orrin's Ford", 'Glass Abbey', 'Kettle Pass'].every((n) => mine.some((c) => c.name === n && S.includes(c.text.split('\n')[1]) && c.fields?.['studio-from']?.e === 'st-wb')) && after.length === before.length + 3 && cards.length === 5, { before, after, mine });
+  // SUCCESSOR (TUTOR-B, Dec 24; File It, Nick's yes of 1:54 pm): the button says Add Cards. The old line, verbatim:
+  // PARKED: ok('SC6a three ticks and Add to Board: three Cards stand beside hers, drawn on the Board and stored, each with its name and her sentence and the link to its Page', /Add to Board · 3/.test(d3.text) && mine.length === 3 && ["Orrin's Ford", 'Glass Abbey', 'Kettle Pass'].every((n) => mine.some((c) => c.name === n && S.includes(c.text.split('\n')[1]) && c.fields?.['studio-from']?.e === 'st-wb')) && after.length === before.length + 3 && cards.length === 5, { before, after, mine });
+  ok('SC6a [successor] three ticks and Add to Board: three Cards stand beside hers, drawn on the Board and stored, each with its name and her sentence and the link to its Page', /Add Cards · 3/.test(d3.text) && mine.length === 3 && ["Orrin's Ford", 'Glass Abbey', 'Kettle Pass'].every((n) => mine.some((c) => c.name === n && S.includes(c.text.split('\n')[1]) && c.fields?.['studio-from']?.e === 'st-wb')) && after.length === before.length + 3 && cards.length === 5, { before, after, mine });
   ok('SC6b PAGE IS PRIMARY: the Board\'s own rect did not change when the panel added them', J(rect0) === J(rect1) && !!rect0, { rect0, rect1 });
   // the Cards as drawn, in the canvas's own px
   const drawnCards = () => ev("(() => [...document.querySelectorAll('.board-canvas .board-box[data-kind=\"text\"]')].map((b) => { const r = b.getBoundingClientRect(); const t = b.querySelector('.board-text'); return { id: b.dataset.boxId, name: (t?.textContent || '').trim().slice(0, 14), l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.top + Math.max(r.height, t ? t.scrollHeight : 0)) }; }))()");
@@ -412,6 +423,23 @@ async function run(app, part) {
   await press('[data-studio] .wz-studio-btn'); await press('[data-studio-missing]'); await press('[data-studio-go]'); await sleep(1000);
   const limited = await studioDom();
   ok('SC11b the Tutor\'s daily limit is a line of its own', limited.view === 'note' && /limit/i.test(limited.text), limited);
+
+  // ---- SC21 File It: people and dates too, each on its own Board, and one Undo ----
+  await seed({ studioOn: true });
+  await ev(`window.__people = [{ name: 'Orrin', sentence: ${J(S[1])}, pageId: 'st-wb' }]; window.__events = [{ when: 'On clear nights', sentence: ${J(S[6])}, pageId: 'st-wb' }]; null`);
+  await openBoard();
+  await press('[data-studio-find]'); await press('[data-studio-go]'); await sleep(1300);
+  const groups = await ev("[...document.querySelectorAll('[data-studio-group]')].map((g) => g.dataset.studioGroup + ':' + g.querySelectorAll('.wz-studio-row').length)");
+  await tick('[data-studio-row="Orrin"]'); await tick('[data-studio-row="On clear nights"]');
+  await press('[data-studio-add]'); await sleep(1800);
+  const all = () => ev("(() => { window.wrizoFlushNow?.(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board').map((e) => ({ id: e.id, name: e.text, gone: !!e.deletedAt, cards: (e.boxes || []).filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => ({ text: b.text, kind: b.cardKind, fields: b.fields })) })); })()");
+  const after21 = await all();
+  const person = after21.find((b) => b.cards.some((c) => c.kind === 'person' && c.text.startsWith('Orrin\n')));
+  const time = after21.find((b) => b.cards.some((c) => c.text === S[6] && Object.values(c.fields || {}).includes('On clear nights')));
+  ok('SC21a one list in three groups; a person is filed on a People Board and a dated event on a Timeline Board, both made where the Project had none, each in her words', J(groups) === J(['places:6', 'people:1', 'timeline:1']) && !!person && !!time && person.id !== 'st-b' && time.id !== 'st-b' && person.id !== time.id, { groups, after21 });
+  await press('[data-studio-undo]'); await sleep(1500);
+  const undone21 = await all();
+  ok('SC21b one Undo takes the whole press back, the Boards it made with it', !!person && !!time && undone21.filter((b) => b.id === person.id || b.id === time.id).every((b) => b.gone), { undone21 });
 
   ok('SC0 every control pressed was reached by a real pointer', unreached.length === 0, unreached);
 }
