@@ -116,9 +116,10 @@
 .wz-tl-row{ display:grid; grid-template-columns:minmax(4.5em, 22%) 1.8em minmax(0, 1fr); }
 .wz-tl-when{ text-align:right; font-style:italic; overflow-wrap:anywhere; }
 .wz-tl-rail{ position:relative; }
-.wz-tl-rail::before{ content:''; position:absolute; left:50%; top:0; bottom:0; width:1px; background:currentColor; opacity:.55; }
+/* the line and its dot share one centre; both are whole odd widths, so they snap to the same pixel (Fable's picture: the dots stood left of the line) */
+.wz-tl-rail::before{ content:''; position:absolute; left:calc(50% - .5px); top:0; bottom:0; width:1px; background:currentColor; opacity:.55; }
 .wz-tl-row:first-of-type .wz-tl-rail::before{ top:.7em; }
-.wz-tl-rail.is-mark::after{ content:''; position:absolute; left:50%; top:.52em; width:.36em; height:.36em; margin-left:calc(-.18em + .5px); border-radius:50%; background:currentColor; }
+.wz-tl-rail.is-mark::after{ content:''; position:absolute; left:calc(50% - 3.5px); top:.52em; width:7px; height:7px; border-radius:50%; background:currentColor; }
 .wz-tl-what{ padding-bottom:1em; overflow-wrap:anywhere; }
 .wz-tl-line{ font-weight:700; }
 .wz-tl-words{ white-space:pre-line; }
