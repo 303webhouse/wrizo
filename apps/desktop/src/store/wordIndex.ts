@@ -3,18 +3,9 @@
 // What Word does its own way, seen in Word itself: it does not join 3, 4, 5 into 3–5; "See also" follows the numbers after a comma; an entry with no place reads "word."; a ";" in her word would cut it
 // short, so it goes as ",". A mark formatted as hidden is DROPPED by Word's index, so the marks carry no format.
 import { closeMark, readMarks } from './markRuns';
-import { CM_TAGS } from './proseDoc';
+import { CM_TAGS, xeChar, type XeMark } from './proseDoc';
 
-/** One XE mark's words, already safe inside its quotes. `see`: printed where the page number would be. `none`: an entry with no place, listed all the same. */
-export interface XeMark { main: string; sub?: string; see?: { lead: string; to: string }; none?: boolean }
-/** `xes`: one for each place in her words, by the number its character carries. `loose`: those with no place, written before the index. */
-export interface WordIndexPlan { xes: readonly XeMark[]; loose: readonly XeMark[] }
-
-// a place is one private code point in a copy of her words, as her Index's own page count does it (reorg/indexActs.ts)
-const BASE = 0xf0000;
-export const XE_CHARS = /[\u{F0000}-\u{FFFFD}]/gu;
-export const XE_SPLIT = /([\u{F0000}-\u{FFFFD}])/u;
-export const xeNumber = (c: string): number => (c.codePointAt(0) ?? 0) - BASE;
+export type { WordIndexPlan, XeMark } from './proseDoc';
 
 const plain = (s: string): string => s.replace(/[\u0000-\u001f\\\[\]]/g, '').trim();
 /** Her word as an entry: a quote and a colon are escaped (a colon would make a sub-entry of it). */
@@ -32,7 +23,7 @@ export function putMarks(text: string, puts: ReadonlyArray<{ at: number; n: numb
     let from = 0;
     while (k < sorted.length && sorted[k].at <= own + piece.length) {
       const cut = Math.max(from, sorted[k].at - own);
-      out += piece.slice(from, cut) + String.fromCodePoint(BASE + sorted[k].n);
+      out += piece.slice(from, cut) + xeChar(sorted[k].n);
       from = cut; k += 1;
     }
     out += piece.slice(from);
