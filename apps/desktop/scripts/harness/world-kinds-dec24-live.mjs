@@ -5,6 +5,9 @@
 //   K4  pressed again, the Board is left as it was and says so
 //   K5  Rules (five lines) and Canon (four): one Card each, opened
 //   K6  a kind she made herself under the same name is kept as it is, and only the Card is added
+//   K7  one Undo takes back what the press brought, the kind and its Card; pressed again they are back and stay (Fable, Dec 24, 6:14 am)
+//   K8  once she has written in the Card, Undo leaves it and its kind
+//   K9  People and Houses: one Undo takes both kinds back
 // WR_DIST names another built app, for seeing it red on the one before.
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/world-kinds-dec24-live.mjs
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';
@@ -15,7 +18,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 900)}]` : ''}`); };
-const WANT = 6;
+const WANT = 9;
 
 const AT = '2026-04-01T00:00:00.000Z';
 const META = { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', canvasW: 1600, canvasH: 1000, updatedAt: AT };
@@ -35,6 +38,7 @@ const FAKE_SERVER = `(() => {
 })();`;
 const DRAW = `window.__sign = () => new Promise((res) => { const c = document.createElement('canvas'); c.width = 200; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#c5cbd3'; g.fillRect(0, 0, 200, 200); g.fillStyle = '#3c434c'; g.beginPath(); g.arc(100, 100, 60, 0, 7); g.fill(); c.toBlob(res, 'image/png'); });`;
 const boxesWith = (file) => [card('a', 'The Salt Guild', 0.04), card('pic', 'A sign', 0.3, { file }), META];
+const BOXES_PLAIN = [card('a', 'The Salt Guild', 0.04), META];
 const HERS = [card('a', 'Tides', 0.04), { id: 'k1', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id: 'mine', name: 'Rule', fields: [{ id: 'f1', name: 'Mine', type: 'text' }] } }, META];
 const PANEL = '.deck-wizard-dialog';
 const PRESET = (id) => `${PANEL} [data-kinds-preset="${id}"]`;
@@ -130,6 +134,33 @@ await withHarness(async (app) => {
     J(rules?.rows) === J(['What It Does', 'What It Costs', 'What It Can’t Do', 'Who Knows', 'History']) && J(canon?.rows) === J(['Says', 'From', 'Where', 'My Story'])
     && cardsOf(withRules, 'rule').length === 1 && cardsOf(withCanon, 'canon').length === 1 && cardsOf(withCanon, 'rule').length === 1,
     { rules: rules?.rows, canon: canon?.rows, kinds: defs(withCanon).map((d) => d.split(':')[0]) });
+
+  const undo = async () => { await app.keyCombo('z'); await sleep(900); return saved(); };
+  const has = (boxes, kind) => defs(boxes).some((d) => d.startsWith(`${kind}:`));
+  const undone = await undo();
+  await take('canon');
+  await closeCard();
+  const back = await saved();
+  await app.reload(); await soft("!!document.querySelector('.board-canvas [data-box-id=\"a\"]')", 20000); await sleep(1200);
+  const stood = await saved();
+  ok('K7: one Undo takes back the kind and its Card; pressed again they are back and stay through a reload', !has(undone, 'canon') && cardsOf(undone, 'canon').length === 0 && has(undone, 'rule') && cardsOf(undone, 'rule').length === 1
+    && has(back, 'canon') && cardsOf(back, 'canon').length === 1 && has(stood, 'canon') && cardsOf(stood, 'canon').length === 1, { undone: defs(undone).map((d) => d.split(':')[0]), back: cardsOf(back, 'canon').length, stood: cardsOf(stood, 'canon').length });
+
+  await boot(BOXES_PLAIN);
+  await take('canon');
+  await press('.board-popup [data-card-field] input', 300);
+  await app.cdp('Input.insertText', { text: 'The sea keeps what it takes.' });
+  await sleep(400);
+  await closeCard();
+  const wrote = await undo();
+  ok('K8: once she has written in the Card, Undo leaves it and its kind', has(wrote, 'canon') && cardsOf(wrote, 'canon').length === 1 && J(cardsOf(wrote, 'canon')[0].fields ?? {}).includes('The sea keeps'), { kinds: defs(wrote).map((d) => d.split(':')[0]), fields: cardsOf(wrote, 'canon')[0]?.fields });
+
+  await boot(BOXES_PLAIN);
+  await take('people-and-houses');
+  const people = await saved();
+  const unpeople = await undo();
+  ok('K9: People and Houses: one Undo takes both kinds back', has(people, 'person') && has(people, 'house') && !has(unpeople, 'person') && !has(unpeople, 'house') && J(unpeople.filter((b) => b.kind === 'text').map((b) => b.id)) === J(people.filter((b) => b.kind === 'text').map((b) => b.id)),
+    { before: defs(people).map((d) => d.split(':')[0]), after: defs(unpeople).map((d) => d.split(':')[0]) });
 
   await boot(HERS);
   await take('rules');

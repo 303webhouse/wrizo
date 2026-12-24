@@ -104,6 +104,7 @@ import { VISUAL_PRESETS, visualArrival, visualRowOf, type VisualRow } from '../d
 import { PEOPLE_PRESET, PLACES_PRESET } from '../decks/people';
 import { WORLD_PRESETS } from '../decks/worldKinds';
 import { withWorldKind } from '../store/worldKinds';
+import { pressBack } from '../store/presetUndo';
 import { withPeopleKinds, withPlaces, hasPlaceCard } from '../store/peopleKinds';
 import { armStartHere, getStartHereCardId, noteDealtCardEdited } from '../store/deckHint';
 import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from '../types';
@@ -964,6 +965,8 @@ export function BoardEditor({ id }: { id: string }) {
     const wrap = wrapRef.current, el = canvasRef.current?.querySelector(`.board-box[data-box-id="${boxId}"]`);
     if (wrap && el) wrap.scrollTop += el.getBoundingClientRect().top - wrap.getBoundingClientRect().top - 24;
   }));
+  // ONE UNDO takes back what a press of a kinds preset brought, unless she has written in it since (store/presetUndo.ts); read BEFORE the Board's cards are changed
+  const keepPress = (after: Box[]) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: pressBack(boxesRef.current, after) }; setCanUndo(true); };
   const onDeckDealt = (deck: DeckDefinition, answers: DeckAnswers) => {
     const visual = visualRowOf(deck.id);
     if (visual) { arriveVisual(visual, answers); showDealt(); return; }
@@ -974,7 +977,7 @@ export function BoardEditor({ id }: { id: string }) {
       const added = next !== boxesRef.current;
       showDealt();
       landingRef.current = null;
-      if (added) { boxesRef.current = next; setBoxes(next); }
+      if (added) { keepPress(next); boxesRef.current = next; setBoxes(next); }
       actionToast.show(t(placing ? (added ? 'placesPresetDone' : 'placesPresetHeld') : (added ? 'peoplePresetDone' : 'peoplePresetHeld')));
       return;
     }
@@ -985,7 +988,7 @@ export function BoardEditor({ id }: { id: string }) {
       const made = withWorldKind(boxesRef.current, world.which, deskTerm, new Date().toISOString(), at);
       showDealt();
       landingRef.current = null;
-      if (made.next !== boxesRef.current) { boxesRef.current = made.next; setBoxes(made.next); }
+      if (made.next !== boxesRef.current) { keepPress(made.next); boxesRef.current = made.next; setBoxes(made.next); }
       if (made.card) { setSelectedId(made.card); showFrom(made.card); if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart') setPopupBoxId(made.card); }
       actionToast.show(t((made.card ? `${world.which}PresetDone` : `${world.which}PresetHeld`) as DeskTermId));
       return;
