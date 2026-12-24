@@ -68,3 +68,16 @@
 :is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup-strip{ height:0; min-height:0; margin:0; padding:0; border:0; overflow:hidden; visibility:hidden; }
 :is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside > .board-popup.board-popup.board-popup--face{ grid-template-rows:0 min-content min-content; }
 :is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside :is(.board-popup-dock-grip, .board-popup-dock){ display:none; }
+/* a place not shown keeps its panel (the grip must not make the Map again) */
+:is([data-theme='machina']) .wz-world-mapcell{ display:flex; flex:1 1 auto; min-width:0; min-height:0; }
+:is([data-theme='machina']) .wz-world-cell[hidden], :is([data-theme='machina']) .wz-world-mapcell[hidden]{ display:none; }
+/* BESIDE HER PAGE (the brief, 3a): no rail and no edge of its own, the split's side is the width it is given */
+:is([data-theme='machina']) .wz-split-world .wz-world{ --edge:0px; flex:1 1 auto; width:100%; height:auto; margin:0; padding:0; }
+:is([data-theme='machina']) .wz-split-world .wz-world-rule{ left:0; right:0; }
+:is([data-theme='machina']) .wz-split-world .wz-world[data-tier='narrow'] > .wz-world-cell{ flex:1 1 auto; }
+/* the World's row in the Sources list: the list's head, its beside button at its end */
+:is([data-theme='machina']) .wz-graft-gh.wz-world-besiderow{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+/* a Card's boxes run to the panel's edge (Fable, Dec 23, 6:49 pm: Also Called stood 81 px wide in a panel of 540) */
+:is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] dd{ min-width:0; }
+:is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] :is(input.wz-cf-value, select.wz-cf-value){ flex:1 1 auto; width:100%; max-width:none; }
+:is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside .board-popup.board-popup .wz-cf-row[data-card-field] .wz-cf-empty{ display:flex; flex:1 1 auto; }

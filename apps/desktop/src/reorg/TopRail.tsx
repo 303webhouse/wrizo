@@ -2,7 +2,7 @@ import { openNewNote } from '../store/newNote';
 import { NoteGlyph } from '../components/notes/NoteGlyph';
 import { memo, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useWorldTrip } from './world/worldTrip';
+import { leaveForWorld, useWorldTrip } from './world/worldTrip';
 import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { routeForEntry } from '../store/routeForEntry';
@@ -374,7 +374,7 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
       <PageNames entry={entry} canRename={canRename} beforeWrite={stableWrite} sceneN={scene?.n ?? 0} sceneOf={scene?.of ?? 0} />
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">
-        {world?.pageId === entry.id && <button type="button" className="reorg-top-back reorg-top-world" data-top-world="" onClick={() => { stableWrite(); navigate(`/world/${world.drawerId}`); }}>{t('worldToWorld')}</button>}
+        {world?.pageId === entry.id && <button type="button" className="reorg-top-back reorg-top-world" data-top-world="" onClick={() => { stableWrite(); leaveForWorld(entry.id, world.drawerId); navigate(`/world/${world.drawerId}`); }}>{t('worldToWorld')}</button>}
         {stages}
       </div>
       <NoteDoor /><SearchDoor live />

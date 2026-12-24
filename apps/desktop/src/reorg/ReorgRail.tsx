@@ -185,6 +185,8 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const worldHere = worldOn(theme) && here != null && here !== NOTEBOOK && worldHas(here, t) ? here : null;
+  // the room's own file is fetched once the door stands, so her press opens it without waiting for it
+  useEffect(() => { if (worldHere) void import('./world/WorldRoom'); }, [worldHere]);
   const inWorld = pathname.startsWith('/world/');
   // ARBOR'S WOOD (Nick, Nov 30; nov30-frames.md section 2): with "Pergola" on (themeCustom, on by default) the rail is a crosscut of diamonds
   // (styles/36-arbor-diamonds.css): the places before her pins, the Trash at the foot, neighbours standing to either side in turn (data-zig). Off, the plain rail.

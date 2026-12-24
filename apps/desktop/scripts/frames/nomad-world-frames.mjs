@@ -11,5 +11,6 @@ const shoot = (screen, w, after, rest = [w / 2, 6]) => async (app, ctx) => {
 };
 export default {
   warm: shoot('world-room', 1366), room: shoot('world-room', 2560), 'room-s': shoot('world-room', 1366), card: shoot('world-room-card', 2560), 'card-s': shoot('world-room-card', 1366), first: shoot('world-first', 2560), 'first-s': shoot('world-first', 1366),
+  beside: shoot('world-room', 2560, "document.querySelector('[data-world-split=\"all\"]')?.click(); null"), 'beside-s': shoot('world-room', 1366, "document.querySelector('[data-world-split=\"all\"]')?.click(); null"),
   rail: shoot('world-room', 1366, "document.querySelector('.nomad-here')?.click(); null", [40, 560]),
 };

@@ -9,6 +9,7 @@
 //   W7  nothing lies on anything: each list ends above the corner's word and before the Map; no point of light and no kept figure lies on the room's words
 //   W8  every word is 4.5 to 1 or better on Nomad's ground, by its light and dark ends
 //   W9  a place on the Map is a point with its name, not a Card's bar; an empty world asks its questions with nothing round them, and Draw is a word
+//   W10 the whole World beside her Page stands on the same ground: no panel, the places not shown are not seen, the Map's numbers lie on no name, and Full Screen can be pressed
 // Verdict: `NOMAD-WORLD VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box without a turn.
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -74,7 +75,10 @@ await withHarness(async (app) => {
     o.still = await ev("location.hash.startsWith('#/world/')");
     if (!o.still) await enter();
     o.back = await ev("(() => { const e = document.querySelector('.wz-world-pages'); if (!e) return null; const r = nw.box(e), s = getComputedStyle(e, '::before'); return { box: r, glyph: /svg/.test(s.maskImage || s.webkitMaskImage || ''), name: e.textContent.trim(), vw: innerWidth, vh: innerHeight }; })()");
-    await press('.wz-world-pages', 1800); o.home = await ev("location.hash"); S.push(o);
+    await press('.wz-world-pages', 1800); o.home = await ev("location.hash");
+    await enter(); await press('[data-world-split="all"]', 2600); await app.mouseMove(300, 8); await sleep(500);
+    o.beside = await ev("(() => { const w = document.querySelector('.wz-split-world .wz-world'); if (!w) return null; const f = document.querySelector('.wz-split-world [data-split-full]'), bar = nw.box(nw.all('.wz-split-world .wz-split-board-bar')[0]), names = nw.all('.wz-split-world .wz-world-mapcell .wz-world-head > :is(h2, .wz-world-other)').map(nw.box); return { tier: w.getAttribute('data-tier'), w: Math.round(w.clientWidth), page: !!document.querySelector('.forward-only-editor'), bare: [w, ...w.querySelectorAll('.wz-world-cell, .wz-world-mapcell, .wz-world-panel, .wz-world-head, .wz-world-body, .wz-world-row, .wz-world-canvas, .wz-split-board-wrap')].filter((e) => !nw.bare(e)).map((e) => e.className), seen: nw.all('.wz-split-world .wz-world-panel').map((e) => e.getAttribute('data-world-panel')), bar, names, on: bar ? names.filter((n) => n.l < bar.r && n.r > bar.l && n.t < bar.b && n.b > bar.t).length : -1, full: !!f && !f.disabled, inside: nw.all('.wz-split-world .wz-world-panel').every((e) => e.getBoundingClientRect().right <= innerWidth + 1) }; })()");
+    await press('.wz-split-asset [data-split-close]', 900); S.push(o);
   }
   const F = [];
   for (const [w, h, room] of [[2560, 1250, 'dark'], [1366, 768, 'light']]) { const o = { tag: `${w} ${room}`, big: w === 2560 }; await start(w, h, room, [['nw-map', 'Map', [META]]]); await enter();
@@ -90,9 +94,10 @@ await withHarness(async (app) => {
   ok('W7 nothing lies on anything: lists clear of the corner, of the Map and of points of light', all((s) => s.at.every((a) => a.lights === 0 && a.kept === 0 && a.lists.length > 0 && a.lists.every((l) => l.box.b <= a.foot.t && (l.box.r <= a.map.l + 4 || l.box.l >= a.map.r - 4) && l.last.b <= l.box.b + 1))), say((s) => s.at));
   ok("W8 every word 4.5 or better at both ends of Nomad's ground", all((s) => s.low.length >= 3 && s.low[0][1] >= 4.5), say((s) => s.low));
   ok('W9 a place is a point with its name; an empty world asks, with nothing round the questions', all((s) => !s.mark.bar && (s.tag.endsWith('dark') ? s.mark.light : s.mark.star) && Number(s.mark.bold) >= 600) && F.length === 2 && all((s) => s.first.length === (s.big ? 2 : 1) && s.first.every((f) => f.bare && /\?$/.test(f.says)) && s.draw.bare && /^draw$/i.test(s.draw.says) && s.draw.h >= 40, F), say((s) => s.mark) + say((s) => [s.first, s.draw], F));
+  ok('W10 the World beside her Page: on the ground, one or two places seen, the numbers on no name, Full Screen alive', all((s) => { const b = s.beside; return b && b.page && b.bare.length === 0 && b.seen.includes('map') && b.seen.length === (b.tier === 'narrow' ? 1 : 2) && b.on === 0 && b.full && b.inside; }), say((s) => s.beside));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 9 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 10 ? 0 : 1);
 console.log(failed ? `NOMAD-WORLD VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-WORLD VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;
