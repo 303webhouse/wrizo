@@ -7,6 +7,12 @@ export function getProjects(): Project[] {
   return cache.projects.filter(p => !p.deletedAt).map(clone);
 }
 
+/** The stored Doc record ITSELF, to look at and never change or keep: no copy (`getProject` copies it, its settings and assets with it). */
+export function peekProject(id: string): Readonly<Project> | null {
+  const project = cache.projects.find(p => p.id === id);
+  return project && !project.deletedAt ? project : null;
+}
+
 export function getProject(id: string): Project | null {
   const project = cache.projects.find(p => p.id === id);
   return project && !project.deletedAt ? clone(project) : null;

@@ -49,6 +49,7 @@ function makeStore() {
     restoreEntry: (id) => { const r = S.rows.find((x) => x.id === id); if (r) { delete r.deletedAt; note('restore', id); } },
     createBinderPage: (docId, pageType) => { const e = { id: `p${(S.seq += 1)}`, text: '', projectId: docId, pageType, source: 'page', origin: 'project', pageSettings: { ...FALLBACK, size: 11 }, createdAt: iso(), updatedAt: iso() }; S.rows.push(e); note('create', e.id); return clone(e); },
     createBinder: (title, kind, drawerId, type = 'creative') => { const p = { id: `d${(S.seq += 1)}`, title: title.trim() || 'Untitled', type, kind, storyPlanId: null, createdAt: iso(), updatedAt: iso(), ...(drawerId ? { drawerId } : {}) }; S.projects.push(p); note('project', p.id); return clone(p); },
+    peekJournalEntry: (id) => live().find((r) => r.id === id) ?? null, peekJournalEntries: () => live(), peekProject: (id) => S.projects.find((p) => p.id === id) ?? null,   // looks (K13): the stored row itself
     getProject: (id) => { const p = S.projects.find((x) => x.id === id); return p ? clone(p) : null; },
     getSystemKind: () => null, isPairedPlanBoard: () => false, flushNow: () => {},
     // place.ts reorderSections, verbatim in behaviour: write orderIndex only where it changes

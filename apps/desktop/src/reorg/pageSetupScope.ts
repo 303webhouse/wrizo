@@ -11,10 +11,10 @@
 // when she lets go (`writePageRest`), and the Section she is on is saved last so it stays the newest Section (the resume pointer and a Doc row's way in read the newest).
 // A screenplay or a Board among the Sections is not dressed by a Page-wide write (a screenplay has its own fixed page); the Section she is on is always written.
 import type { JournalEntry, PageSettings } from '../types';
-import { getJournalEntry, getProject, saveJournalEntry } from '../store/persistence';
+import { getJournalEntry, peekJournalEntry, peekProject, saveJournalEntry } from '../store/persistence';
 import { wholePageSettings } from '../store/wholePageSettings';
 import { isOwn, markGone, markOwn } from '../store/ownKeys';
-import { partsOfDoc } from './parts';
+import { partIdsOfDoc } from './parts';
 
 /** The five keys both folds read and write. */
 export const SETUP_KEYS = ['margins', 'lineSpacing', 'pageNumbers', 'headers', 'footers'] as const;
@@ -23,24 +23,34 @@ export type SetupPatch = Partial<Pick<PageSettings, SetupKey>>;
 
 /** The ids of every Section of the Page this entry belongs to, in her order; a loose Page (or one with no Doc made) is its own one Section. */
 export function sectionIdsOf(entryId: string): string[] {
-  const e = getJournalEntry(entryId);
-  const set = e?.projectId ? getProject(e.projectId) : null;
+  const e = peekJournalEntry(entryId);
+  const set = e?.projectId ? peekProject(e.projectId) : null;
   if (!e || !set) return [entryId];
-  const parts = partsOfDoc(set.id);
-  return parts.some((p) => p.id === entryId) ? parts.map((p) => p.id) : [entryId];
+  const ids = partIdsOfDoc(set.id);
+  return ids.includes(entryId) ? ids : [entryId];
 }
 
 /** More than one Section: the second fold is only worth drawing then (on a one-Section Page it would say what the first says). */
 export const hasSections = (entryId: string): boolean => sectionIdsOf(entryId).length > 1;
 
-const dressable = (e: JournalEntry | undefined, openId: string): e is JournalEntry => !!e && (e.id === openId || (e.pageType !== 'script' && e.pageType !== 'board'));
+/** A Page's own settings as a copy she can hold: everything but her marks is copied (small), her marks are the stored list itself (a reader of the Page's setup never changes them, and a copy of every mark each time the menu draws is what this exists to stop). */
+function lookSettings(e: Readonly<JournalEntry> | null | undefined): Partial<PageSettings> | undefined {
+  const ps = e?.pageSettings as unknown as Record<string, unknown> | undefined;
+  if (!ps) return undefined;
+  const { marks, ...rest } = ps;
+  const out = JSON.parse(JSON.stringify(rest)) as Record<string, unknown>;
+  if (marks !== undefined) out.marks = marks;
+  return out as Partial<PageSettings>;
+}
+
+const dressable = (e: Readonly<JournalEntry> | null | undefined, openId: string): e is Readonly<JournalEntry> => !!e && (e.id === openId || (e.pageType !== 'script' && e.pageType !== 'board'));
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 /** The Page's settings, whole: for each key, the value most of the Sections that do not hold it as their own hold (a tie goes to the earliest Section; a screenplay or Board is not counted; when every Section holds it as own, all of them count). Still no stored Page value: this is read, never written. */
 export function pageSettingsOf(entryId: string): PageSettings {
-  const held = sectionIdsOf(entryId).map((id) => getJournalEntry(id)).filter((e) => dressable(e, entryId)).map((e) => ({ s: wholePageSettings(e.pageSettings), own: (k: string) => isOwn(e.pageSettings, k) }));
-  if (!held.length) return wholePageSettings(getJournalEntry(entryId)?.pageSettings);
+  const held = sectionIdsOf(entryId).map((id) => peekJournalEntry(id)).filter((e) => dressable(e, entryId)).map((e) => ({ s: wholePageSettings(lookSettings(e)), own: (k: string) => isOwn(e.pageSettings, k) }));
+  if (!held.length) return wholePageSettings(lookSettings(peekJournalEntry(entryId)));
   const out: PageSettings = { ...held[0].s };
   for (const k of SETUP_KEYS) {
     const free = held.filter((h) => !h.own(k));
@@ -56,7 +66,7 @@ export function pageSettingsOf(entryId: string): PageSettings {
 }
 
 /** This Section's own settings, whole. */
-export const sectionSettingsOf = (entryId: string): PageSettings => wholePageSettings(getJournalEntry(entryId)?.pageSettings);
+export const sectionSettingsOf = (entryId: string): PageSettings => wholePageSettings(lookSettings(peekJournalEntry(entryId)));
 
 /** The keys on which this Section differs from the Page, or that she made its own: the rows that offer "back to the Page's". */
 export function departedKeys(entryId: string): SetupKey[] {
