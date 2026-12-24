@@ -88,8 +88,6 @@ const SHEET_WORD: Record<SheetShape, DeskTermId> = { page: 'inkSheetPage', frame
 
 const SHAPES: readonly { id: SelectShape; term: DeskTermId }[] = [{ id: 'box', term: 'inkSelectBox' }, { id: 'loop', term: 'inkSelectLoop' }];
 
-const DIE_ICON = <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.300" strokeLinejoin="round" aria-hidden="true"><rect x="2.500" y="2.500" width="11" height="11" rx="2" /><circle cx="5.500" cy="5.500" r=".9" fill="currentColor" /><circle cx="8" cy="8" r=".9" fill="currentColor" /><circle cx="10.500" cy="10.500" r=".9" fill="currentColor" /></svg>;
-
 /** Her brushes, newest first: the one in her hand, then the ones she used before it this sitting, then the rest. */
 function brushList(inHand: StrokeTip, recent: readonly StrokeTip[]): StrokeTip[] {
   return [...new Set<StrokeTip>([inHand, ...recent, ...TIPS])];
@@ -153,6 +151,9 @@ const ROWS: readonly { id: Row; term: DeskTermId; icon: React.ReactNode }[] = [
 
 const Arrow = ({ open }: { open: boolean }) => <span className="wz-ink-arrow" aria-hidden="true">{open ? '▴' : '▾'}</span>;
 
+// Three Colors
+const DIE_ICON = <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.300" strokeLinejoin="round" aria-hidden="true"><rect x="2.500" y="2.500" width="11" height="11" rx="2" /><circle cx="5.500" cy="5.500" r=".9" fill="currentColor" /><circle cx="8" cy="8" r=".9" fill="currentColor" /><circle cx="10.500" cy="10.500" r=".9" fill="currentColor" /></svg>;
+
 export function InkTab({ opts }: { opts: InkOpts }) {
   const { t } = useDeskLexicon();
   const { studio, row: openRow, recent, byTip, lastHex } = useSyncExternalStore(subscribe, read, read);
@@ -168,6 +169,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   // I3: a picture she chose, held only while its window is open (the file is read here and goes nowhere); and the one line a refusal says
   const [picture, setPicture] = useState<PictureSource | null>(null);
   const [pictureLine, setPictureLine] = useState('');
+  const [three, setThree] = useState<string[][] | null>(null);   // the five sets on offer, until she shuts them; never saved
   const pictureInput = useRef<HTMLInputElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
   const brushRef = useRef<HTMLButtonElement>(null);
@@ -175,7 +177,6 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const { pen } = opts;
   const named = (name: string) => ({ 'aria-label': name, 'data-tip': name });
   const tool = useInkTool();
-  const [three, setThree] = useState<string[][] | null>(null);   // the five sets on offer, until she shuts them; never saved
   const [out, setOut] = useState(exportSitting);
   const setExport = (next: Partial<typeof exportSitting>) => { exportSitting = { ...exportSitting, ...next }; setOut(exportSitting); };
   // VISUAL 1b.3: choosing anything to draw with puts Select down; taking Select up puts the eraser down
