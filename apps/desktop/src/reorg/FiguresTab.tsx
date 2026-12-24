@@ -216,7 +216,7 @@ function PictureTools({ pic, onBack, onRef }: { pic: PicRef; onBack: () => void;
       (id, w, h) => {
         // the new file's place is read from the words just made (the page may not have drawn them yet): the same picture, under its new name
         let nt: PicRef | null = null;
-        if (change((text, start) => { const r = pictureFile(text, start, id, w, h); if (r) { const same = readFigures(r).filter((x) => x.kind === 'picture' && x.id === id); nt = { id, nth: Math.max(0, same.findIndex((x) => x.start === start)) }; } return r; }) && nt) onRef(nt);
+        if (change((text, start) => { const r = pictureFile(text, start, id, w, h); if (r) { const same = readFigures(r).filter((x) => x.kind === 'picture' && x.id === id); nt = { id, nth: Math.max(0, same.findIndex((x) => x.start === start)) }; ref.current = nt; } return r; }) && nt) onRef(nt);   // `ref.current` moves at once: the read that follows the act (look) must find the picture under its new name, or it would shut the tools as a picture gone
       },
       () => { if (old.id) change((text, start) => pictureFile(text, start, old.id as string, old.w as number, old.h as number)); },
     ).then((line) => { if (line) whisperLine(deskTerm(line)); });
