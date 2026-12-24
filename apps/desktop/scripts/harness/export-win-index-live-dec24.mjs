@@ -2,6 +2,7 @@
 //   I1  with her Index going out and Word chosen, the window says Word will ask to update fields; with another way chosen, or the Index unticked, it says nothing
 //   I2  the Word file she gets holds Word's own mark after every mention, her Index's words inside one INDEX field, and asks Word to fill it; her stored Index and words are unchanged
 //   I3  with the Index unticked the file holds no field and no mark
+//   I4  Before You Export counts the Section with nothing in it, and not her Index, which builds itself
 //   I0  every control was reached
 // The file is kept in the frames folder (export-index.docx), for Word itself to number.
 // Run: node scripts/harness/export-win-index-live-dec24.mjs (from apps/desktop; a box turn, or Actions)
@@ -13,7 +14,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['I1', 'I2', 'I3', 'I0'];
+const NAMES = ['I1', 'I2', 'I3', 'I4', 'I0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -66,8 +67,9 @@ await withHarness(async (app) => {
     const mk = (row, i) => W.wrizoCreateJournalPage({ createdAt: '2026-04-01T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: pid, ...row });
     mk({ id: 'ch-1', text: ${J(CH1)}, pageType: 'manuscript' }, 0);
     mk({ id: 'ch-2', text: ${J(CH2)}, pageType: 'manuscript' }, 1);
-    mk({ id: 'ix', text: '', pageType: 'manuscript' }, 2);
-    W.wrizoPatchEntry('ch-1', { orderIndex: 0, pageSettings: { name: 'The Quay' } }); W.wrizoPatchEntry('ch-2', { orderIndex: 1, pageSettings: { name: 'The Lids' } }); W.wrizoPatchEntry('ix', { orderIndex: 2, pageSettings: { name: 'Index' } });
+    mk({ id: 'later', text: '', pageType: 'manuscript' }, 2);
+    mk({ id: 'ix', text: '', pageType: 'manuscript' }, 3);
+    W.wrizoPatchEntry('ch-1', { orderIndex: 0, pageSettings: { name: 'The Quay' } }); W.wrizoPatchEntry('ch-2', { orderIndex: 1, pageSettings: { name: 'The Lids' } }); W.wrizoPatchEntry('later', { orderIndex: 2, pageSettings: { name: 'Later' } }); W.wrizoPatchEntry('ix', { orderIndex: 3, pageSettings: { name: 'Index' } });
     W.wrizoPatchProject(pid, { docSettings: { index: ${J(INDEX)} } }); W.wrizoFlushNow(); return true; })()`);
   await ev("window.wrizoTheme.set('machina'); null");
   await fresh();
@@ -93,6 +95,8 @@ await withHarness(async (app) => {
   await app.keyCombo('e', { shift: true }); await sleep(1500);
   await click('[data-export-way="docx"] .wz-export-pick', 700);
   const said = await line();
+  const box = await ev("document.querySelector('.wz-export [data-export-before]')?.textContent ?? ''");
+  ok('I4 Before You Export counts the Section with nothing in it, and not her Index, which builds itself', (/(\d+)\s*Sections? With No Words/i.exec(box) ?? [])[1] === '1', { box });
   await frame('export-index-machina-2560');
   await app.emulateDpr(1, 1366, 768); await sleep(900);
   await frame('export-index-machina-1366');
