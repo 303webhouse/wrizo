@@ -1219,7 +1219,7 @@ export type DeskTermId =
   | 'exportWeb' | 'exportWebFor' | 'exportMd' | 'exportMdFor' | 'exportTxt' | 'exportTxtFor' | 'exportWhat' | 'exportSectionsOf'
   | 'exportPlan' | 'exportSources' | 'exportAttached' | 'exportChoose' | 'exportNothingFlag' | 'exportFlags' | 'exportStop' | 'exportTickAll'
   | 'exportName' | 'exportGoDocx' | 'exportGoPdf' | 'exportGoHtml' | 'exportGoMd' | 'exportGoTxt' | 'exportPageOf' | 'exportPrev'
-  | 'exportNext' | 'exportPagesWords' | 'exportWords'
+  | 'exportNext' | 'exportPagesWords' | 'exportWords' | 'exportPageWords'
   // the Export window, tip 1 (EXPORT, Dec 23; reorg/ExportWindow.tsx and its parts)
   | 'exportNoSources' | 'exportNow' | 'exportOpenTip' | 'exportBack' | 'exportCopyText' | 'exportCopyFormatted' | 'exportCopied' | 'exportCopyFailed'
   | 'exportOwn' | 'exportKeepsOwn' | 'exportMoveSection' | 'exportRename' | 'exportNothingPreview' | 'exportNoteFace'

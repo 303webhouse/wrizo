@@ -243,7 +243,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
         <header className="wz-export-head">
           <button type="button" className="wz-export-icon" data-export-back="" aria-label={t('reorgPubBack')} title={t('reorgPubBack')} onClick={onClose}><BackIcon /></button>
           <span className="wz-export-title">{t('exportTitle')}</span><span aria-hidden="true">·</span><b data-export-doc="">{own || t('reorgUntitled')}</b>
-          <span className="wz-export-sum" data-export-sum="">{fill(t(count ? 'exportPagesWords' : 'exportWords'), { p: count, w: words.toLocaleString('en-US') })}</span>
+          <span className="wz-export-sum" data-export-sum="">{fill(t(count === 1 ? 'exportPageWords' : count ? 'exportPagesWords' : 'exportWords'), { p: count, w: words.toLocaleString('en-US') })}</span>
           <span className="wz-export-keys">{t('exportKeys')}</span>
           <button type="button" className="wz-export-icon wz-export-close" data-export-close="" aria-label={t('exportClose')} title={t('exportClose')} onClick={onClose}>×</button>
         </header>
