@@ -20,7 +20,8 @@ export function PhoneLand({ t, boxes }: { t: (term: DeskTermId) => string; boxes
   useEffect(() => {
     if (!held) return undefined;
     let live = true, url: string | null = null;
-    const night = document.documentElement.getAttribute('data-page') === 'dark';
+    // night where the phone's page is dark: Flux, when the phone isn't set to light (mobile.css)
+    const night = document.documentElement.getAttribute('data-dress') === 'flux' && !window.matchMedia('(prefers-color-scheme: light)').matches;
     void import('./landPicture').then((m) => m.landPicture(held, cover, look, night)).then((got) => { url = got; if (live) setSrc(got); else if (got) URL.revokeObjectURL(got); }).catch(() => {});
     return () => { live = false; if (url) URL.revokeObjectURL(url); };
   }, [held, cover, look]);

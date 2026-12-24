@@ -2879,6 +2879,8 @@ export const CANONICAL_CHROME = {
   mobileKeptThere: 'Kept from Silhouettes. The drawing shows on a computer.',
   mobileMapAlt: 'Her map',
   mobileMapOpen: 'Open the Map',
+  mobileComment: 'Comment',
+  mobileMarksMoved: 'Marks on words that have changed',
   mobileNoResults: 'Nothing found.',
   mobileNotKept: 'This phone could not keep your note. It is still here.',
   mobileSignIn: 'Sign In',

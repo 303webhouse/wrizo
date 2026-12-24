@@ -5,7 +5,7 @@
 //   P3  a chart is drawn, with its caption
 //   P4  a picture is shown, with its caption
 //   P5  a citation is printed as it goes out, and a note's words stand under their number
-//   P6  Comments and highlights, which the phone doesn't draw, are said to be on the computer
+//   P6  Comments and highlights stand over her words (Fable, Dec 24; they were said to be on the computer)
 //   P7  a Sources Section that builds itself shows its list
 //   C1  a Person's Card shows their portrait and their fields
 //   C2  a Board with a land shows it, with her Cards (Fable, Dec 24; it said the land was drawn on the computer)
@@ -128,7 +128,10 @@ try {
     ok('P4 a picture is shown, with its caption', !!pic && pic.wide > 0 && pic.caption, { pic });
     ok('P5 a citation is printed, and a note\'s words stand under their number', /\(Oake, 2026\)/.test(text) && text.includes('As the ledger has it.') && !text.includes('[^'), { text });
     const said = await js("document.querySelector('[data-mc-oncomputer]')?.textContent ?? null");
-    ok('P6 Comments and highlights are said to be on the computer', said === 'Comments and highlights are on the computer.', { said });
+    //> ok('P6 Comments and highlights are said to be on the computer', said === 'Comments and highlights are on the computer.', { said });
+    // SUCCESSOR (MOBILE-B; Fable, Dec 24, 11:59 am: highlights and comments are drawn over her words): they stand on the page in place of the line
+    const over = await js("Array.from(document.querySelectorAll('.mc-page [data-mk]'), (e) => e.textContent)");
+    ok('P6 her comment and her highlight stand over their words', over.join('|').includes('dusk') && over.join('|').includes('one higher') && !(said || '').includes('on the computer'), { over, said });
 
     await goto('#/doc/p-7/read/p-src', "document.querySelector('.mc-body')");
     await frame('sources');

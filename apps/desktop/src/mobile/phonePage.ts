@@ -75,10 +75,7 @@ export function phonePage(id: string, before: readonly string[], after: readonly
 export function pageElsewhere(id: string): DeskTermId[] {
   const e = getJournalEntry(id);
   if (!e) return [];
-  const marks = (e.pageSettings?.marks ?? []).filter((m) => !m.gone) as { note?: string }[];
-  const comments = marks.some((m) => !!m.note), highlights = marks.some((m) => !m.note);
-  const out: DeskTermId[] = [];
-  if (comments || highlights) out.push(comments && highlights ? 'mobileMarksThere' : comments ? 'mobileCommentsThere' : 'mobileHighlightsThere');
+  const out: DeskTermId[] = [];   // (her highlights and comments stand on the page: ./phoneMarks.ts)
   if (e.strokes?.length && (e.text ?? '').trim()) out.push('mobileDrawingThere');   // a drawing alone is shown; with words, the words are
   return out;   // (a Section that builds itself is read as it builds: words, or her Map's picture)
 }

@@ -3553,3 +3553,5 @@ exportNotesPicture=A picture could not be fetched, so nothing was exported. Try 
 mobileKeptThere=Kept from Silhouettes. The drawing shows on a computer.
 mobileMapAlt=Her map
 mobileMapOpen=Open the Map
+mobileComment=Comment
+mobileMarksMoved=Marks on words that have changed
