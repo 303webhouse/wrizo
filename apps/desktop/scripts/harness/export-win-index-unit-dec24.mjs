@@ -191,9 +191,14 @@ try {
   index = B.addEntry(B.emptyIndex(), 'size', at, 'size').index;
   DOC.docSettings = { index };
   const sized = make(['c1', 'ix']), untouched = make(['c1', 'ix'], { plan: 'none' });
-  ok('W6 no mark is written inside her hidden formatting: her words as she wrote them, a mark after each said "size"',
-    (sized.flat.match(/size«XE "size"»/g) ?? []).length === 2 && !sized.flat.includes('.size') && bare(sized.flat).split('¶').slice(0, 3).join('¶') === bare(untouched.flat).split('¶').slice(0, 3).join('¶'),
-    { sized: sized.flat, untouched: untouched.flat });
+  c1.text = '#a. a first thing';
+  index = B.addEntry(B.emptyIndex(), 'a', at, 'a').index;
+  DOC.docSettings = { index };
+  const listed = make(['c1', 'ix']), plain = make(['c1', 'ix'], { plan: 'none' });
+  ok('W6 no mark is written inside her hidden formatting or a list’s marker: her words as she wrote them, a mark after each said word',
+    (sized.flat.match(/size«XE "size"»/g) ?? []).length === 2 && !sized.flat.includes('.size') && bare(sized.flat).split('¶').slice(0, 3).join('¶') === bare(untouched.flat).split('¶').slice(0, 3).join('¶')
+    && (listed.flat.match(/«XE "a"»/g) ?? []).length === 1 && listed.flat.includes('a«XE "a"» first thing') && bare(listed.flat).split('¶').slice(0, 3).join('¶') === bare(plain.flat).split('¶').slice(0, 3).join('¶'),
+    { sized: sized.flat, untouched: untouched.flat, listed: listed.flat, plain: plain.flat });
   c1.text = 'The herring came in.[^a] Then the brine.\n\n[^a]: Brine was dear that year.';
   index = B.addEntry(B.emptyIndex(), 'brine', at, 'brine').index;
   DOC.docSettings = { index };
