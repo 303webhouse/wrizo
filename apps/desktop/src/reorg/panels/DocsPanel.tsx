@@ -231,7 +231,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
             <button type="button" className="wz-reorg-icon-btn" data-page-act="move" aria-label={t('pageActMoveWord')} title={t('pageActMoveWord')} onClick={() => requestPageAct({ verb: 'move', entryId: thisPage.id, name: thisPage.title })}><MoveIcon /></button>
             <button type="button" className="wz-reorg-icon-btn" data-page-act="copy" aria-label={t('pageActCopyWord')} title={t('pageActCopyWord')} onClick={() => requestPageAct({ verb: 'copy', entryId: thisPage.id, name: thisPage.title })}><CopyIcon /></button>
             {theme === 'machina' && <button type="button" className="wz-reorg-icon-btn" data-page-act="export" aria-label={t('exportTitle')} title={t('exportTitle')} onClick={() => openExportWindow(thisPage.id)}><ExportIcon /></button>}
-            <button type="button" className="wz-reorg-icon-btn" data-page-act="trash" aria-label={t('reorgTrash')} title={t('reorgTrash')} onClick={() => requestDelete(() => { softDeleteEntry(thisPage.id); }, { title: fill(t('pageActTrashAsk'), 'name', thisPage.title) })}><TrashIcon /></button>
+            <button type="button" className="wz-reorg-icon-btn" data-page-act="trash" aria-label={t('reorgTrash')} title={t('reorgTrash')} onClick={() => requestDelete(() => { softDeleteEntry(thisPage.id); }, { title: fill(t('pageActTrashAsk'), 'name', thisPage.title.trim()) })}><TrashIcon /></button>
           </div>
         </section>
       )}
