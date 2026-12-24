@@ -15,7 +15,7 @@ import { sectionsOf } from '../../store/place';
 import { useFileUrl } from '../../store/useFileUrl';
 import { byWhen, peopleRows, timelineRows, type EventRow, type PersonRow, type WorldBoard, type WorldSlot } from '../../store/worldRoom';
 import { whenOf, withNewEvent } from '../../store/eventKind';
-import { DeskFrame } from '../../components/DeskFrame';
+import { DeskFrame, useDeskFrameViewport } from '../../components/DeskFrame';
 import { useCascade } from '../../components/Cascade';
 import { BoardCardPopup } from '../../components/board/BoardCardPopup';
 import { TopRail } from '../TopRail';
@@ -63,6 +63,7 @@ function Room({ drawerId }: { drawerId: string }) {
 function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) {
   const navigate = useNavigate();
   const { t } = useDeskLexicon();
+  const framed = useDeskFrameViewport();   // under 1100 px the frame is not shown at all (its own gate), so the room stands without it
   const project = (entry.projectId ? getProject(entry.projectId) : null) ?? null;
   const cascade = useCascade({ subject: { kind: 'page', entry, homeLabel: firstLine(entry.text), memberships: [], onOpenPortToBoard: () => {}, onOpenPin: () => {} }, project, navigate });
   // Pages → and Esc: the Page she left, her caret where it was (the app's own way back, store/wayBack.ts)
@@ -98,9 +99,11 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
           views={<button type="button" className="reorg-top-back wz-world-pages" data-world-pages="" onClick={goBack}>{t('worldToPages')}</button>} />
       </div>
       <div style={{ height: 16 }} />
-      <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers}>
-        <Table drawerId={drawerId} />
-      </DeskFrame>
+      {framed ? (
+        <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers}>
+          <Table drawerId={drawerId} />
+        </DeskFrame>
+      ) : <div className="wz-world-bare"><Table drawerId={drawerId} /></div>}
     </div>
   );
 }

@@ -52,3 +52,5 @@
 :is([data-theme='machina']) .wz-world .wz-split-board[data-view='open'] .wz-split-board-zoom{ margin-left:auto; }
 /* NO MENU AND NO CARD COVERS THE MAP (the brief): an opened Card's styling drawer opens off its left edge, over the Map, so in the room the Card has neither grip nor drawer. The keys still style */
 :is([data-theme='machina']):has(.wz-world) .board-popup-backdrop.wz-pc-beside :is(.board-popup-dock-grip, .board-popup-dock){ display:none; }
+/* a window too narrow for the frame: the room stands alone under the top row */
+:is([data-theme='machina']) .wz-world-bare{ display:flex; height:calc(100vh - 132px); min-height:420px; }

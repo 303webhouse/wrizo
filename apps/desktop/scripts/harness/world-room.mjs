@@ -17,9 +17,9 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-process.env.WS_PLACE = '1';
+process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';   // the app as it ships: the harness keeps the old layout for a file that does not ask
 const { withHarness } = await import('../runtime-verify.mjs');
-const WANT = 13;
+const WANT = 14;
 
 await withHarness(async (app) => {
   const q = (js) => app.evalJs(js);
@@ -160,7 +160,7 @@ await withHarness(async (app) => {
 
   for (const [w, h, name] of [[2560, 1250, 'wide'], [1366, 768, 'mid'], [900, 768, 'narrow']]) {
     await app.emulateDpr(1, w, h); await sleep(1200);
-    const at = await q("(() => { const t = document.querySelector('[data-world]'); const panels = [...t.querySelectorAll('[data-world-panel]')]; const m = panels.find((p) => p.dataset.worldPanel === 'map'); const r = panels.map((p) => p.getBoundingClientRect()); return { tier: t.dataset.tier, width: t.clientWidth, panels: panels.map((p) => p.dataset.worldPanel), overlap: r.some((a, i) => r.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1)), inside: r.every((x) => x.left >= -1 && x.right <= innerWidth + 1) }; })()");
+    const at = await q("(() => { const t = document.querySelector('[data-world]'); const panels = [...t.querySelectorAll('[data-world-panel]')]; const m = panels.find((p) => p.dataset.worldPanel === 'map'); const r = panels.map((p) => p.getBoundingClientRect()); return { tier: t.dataset.tier, width: t.clientWidth, panels: panels.map((p) => p.dataset.worldPanel), overlap: r.some((a, i) => r.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1)), inside: r.every((x) => x.left >= (document.querySelector('.desk-frame-strip')?.getBoundingClientRect().right || 0) - 1 && x.right <= innerWidth + 1) };   // never under the rail })()");
     await shot(`room-${name}`);
     const want = name === 'wide' ? ['people', 'map', 'timeline'] : name === 'mid' ? null : ['map'];
     const good = at.tier === name && !at.overlap && at.inside && (want ? J(at.panels) === J(want) : at.panels.length === 2 && at.panels[1] === 'map');
