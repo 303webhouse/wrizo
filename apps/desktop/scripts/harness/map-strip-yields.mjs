@@ -4,6 +4,8 @@
 //   Y3  with no menu open the strip spans the map as before, stopping short only of the filter's sign where a theme lays it on the map's corner
 //   Y4  where the strip itself is dark, Flux's sample has a thin line of Flux's own glow round it and no other sample has one; where it is light, none has
 //       (dark or light is read from the drawn pixels; each theme is seen with its room pinned at night, then at day)
+//   Y5  with Flux open to her (the reply stubbed as flux-sitting.mjs stubs it) the pixel drawn beside its sample on a dark strip is Flux's own cyan; a locked
+//       sample is greyed whole, its line with it, so the colour is read on an open one
 // In all four themes, at 2560 x 1250 and 1366 x 768. RED on the tree without the mend. Frames go to $RUNNER_TEMP/suite/map-strip-yields.
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-strip-yields.mjs
 import fs from 'node:fs';
@@ -25,6 +27,8 @@ const SRC = new URL('../../src/studio/', import.meta.url);
 const js = (name) => ts.transpileModule(fs.readFileSync(new URL(`${name}.ts`, SRC), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
 const here = (() => { const m = { exports: {} }; new Function('require', 'module', 'exports', js('land/land'))(() => { throw new Error('no imports'); }, m, m.exports); return m.exports; })();
 const LAND = here.hold(here.roll('coast', 9));
+const UNLOCK = `(() => { const orig = window.fetch.bind(window); window.fetch = (u, i) => { if (String((u && u.url) || u).includes('/api/theme-unlock')) { const s = localStorage.getItem('vt-unlock'); if (s) return Promise.resolve(new Response(s, { status: 200, headers: { 'content-type': 'application/json' } })); } return orig(u, i); }; })();`;
+const OPEN = { wordsWritten: 1600, themesOpened: {}, thresholds: { machina: 0, flux: 1500 }, open: { plateau: true, machina: true, flux: true } };
 
 await withHarness(async (app) => {
   const q = (s) => app.evalJs(s);
@@ -34,10 +38,12 @@ await withHarness(async (app) => {
   const press = async (sel) => { const p = await at(sel); if (!p) return false; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await sleep(40); await app.mouseUp(p.x, p.y); await sleep(500); return true; };
   const drawn = () => until("[...document.querySelectorAll('[data-map-strip] canvas')].length > 1 && [...document.querySelectorAll('[data-map-strip] canvas')].every((c) => c.dataset.drawn)", 'the small pictures', 40000);
   const T = '2026-04-01T00:00:00.000Z';
-  const fresh = async (theme, width, height) => {
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: UNLOCK });
+  const fresh = async (theme, width, height, unlock) => {
     await app.emulateDpr(1, width, height);
     await app.goto('/');
     await q("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); null");
+    if (unlock) await q(`localStorage.setItem('vt-unlock', ${J(J(unlock))}); null`);
     await q('window.__was = 1; null');
     await app.reload();
     await until("!window.__was && document.readyState === 'complete' && !!window.wrizoCreateProject && !!window.wrizoTheme && !document.querySelector('.wz-splash')", 'a new document', 45000);
@@ -117,16 +123,29 @@ await withHarness(async (app) => {
     lights.push({ tag: `${tag} day`, lum: bright, ...at2, pass: !!day && J(at2.lit) === J(bright < 100 ? at2.flux : []) });
     Y4.push(...lights);
   }
+  const row = async (x, y, n) => { const png = await app.screenshot(); return q(`(async () => { const i = new Image(); i.src = 'data:image/png;base64,${png}'; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+    const d = g.getImageData(${x}, ${y}, ${n}, 1).data; return Array.from({ length: ${n} }, (_, k) => [d[4 * k], d[4 * k + 1], d[4 * k + 2]]); })()`); };
+  const Y5 = [];
+  for (const [theme, w, h] of [['machina', 1366, 768], ['nomad', 2560, 1250]]) {
+    await fresh(theme, w, h, OPEN);
+    await press('[data-map-look-door]');
+    await drawn();
+    const r = await q(`(() => { const b = document.querySelector('[data-map-strip] [data-map-pick="flux"]'), c = b && b.querySelector('canvas'); if (!c) return null; const a = c.getBoundingClientRect(); return { open: b.getAttribute('aria-disabled') !== 'true', l: a.left, y: a.top + a.height / 2 }; })()`);
+    const beside = r ? await row(Math.round(r.l) - 2, Math.round(r.y), 2) : [];
+    await shot(`${theme}-${w}-flux-open`);
+    Y5.push({ tag: `${theme}-${w}`, open: !!r && r.open, beside, pass: !!r && r.open && beside.some(([red, green, blue]) => red < 60 && green > 160 && blue > 220) });
+  }
   const of = (list) => list.filter((x) => !x.pass);
   ok('Y1: with a menu open, nothing laid over the map from outside it lies under the strip, nor the filter\'s sign (four themes, two sizes)', Y1.length === 8 && of(Y1).length === 0, of(Y1));
   ok('Y2: the strip is still whole - every sample in it or a scroll away - and the menu stays open beside it', Y2.length === 8 && of(Y2).length === 0, of(Y2));
   ok('Y3: with no menu open the strip spans the map as before, short only of the filter\'s sign where it lies on the map', Y3.length === 8 && of(Y3).length === 0, of(Y3));
   ok('Y4: on a dark strip Flux\'s sample has a line of its own glow round it and no other sample has one; on a light strip none has', Y4.length === 16 && of(Y4).length === 0 && Y4.filter((x) => x.lum < 100).length >= 6 && Y4.filter((x) => x.lum >= 100).length >= 2, of(Y4).length ? of(Y4) : Y4.map((x) => `${x.tag}:${x.lum}:${x.lit}`));
-  fs.writeFileSync(path.join(OUT, 'readings.json'), JSON.stringify({ Y1, Y2, Y3, Y4 }, null, 1));
+  ok('Y5: with Flux open to her, the pixel drawn beside its sample on a dark strip is Flux\'s own cyan (Machina and Nomad)', Y5.length === 2 && of(Y5).length === 0, of(Y5).length ? of(Y5) : Y5.map((x) => `${x.tag}:${x.beside.join('/')}`));
+  fs.writeFileSync(path.join(OUT, 'readings.json'), JSON.stringify({ Y1, Y2, Y3, Y4, Y5 }, null, 1));
 });
 
 let fails = 0;
 for (const c of checks) { if (!c.pass) fails += 1; console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 1400)}]`}`); }
 if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-STRIP-YIELDS PARKED: PASS (0 records) - a new file; it parks nothing of its own');
 console.log(fails === 0 ? `\nMAP-STRIP-YIELDS VERIFY: PASS (${checks.length} checks)` : `\nMAP-STRIP-YIELDS VERIFY: FAIL - ${fails}/${checks.length} failed`);
-process.exit(fails === 0 && checks.length === 4 ? 0 : 1);
+process.exit(fails === 0 && checks.length === 5 ? 0 : 1);

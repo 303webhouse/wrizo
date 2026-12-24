@@ -48,7 +48,7 @@ await withHarness(async (app) => {
     return { keys: items.map((b) => b.dataset.mapPick), checked: items.filter((b) => b.getAttribute('aria-checked') === 'true').map((b) => b.dataset.mapPick), names: items.map((b) => b.textContent.trim()),
       drawn: items.map((b) => { const c = b.querySelector('canvas'); if (!c.dataset.drawn) return 0; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const seen = new Set(); for (let k = 0; k < d.length; k += 4 * 13) seen.add((d[k] >> 4) * 256 + (d[k + 1] >> 4) * 16 + (d[k + 2] >> 4)); return seen.size; }),
       small: Math.round(R(items[0].querySelector('canvas')).width), top: Math.round(R(s).top - R(map).top), height: Math.round(R(s).height), wide: Math.round(R(map).width - R(s).width),
-      left: Math.round(R(s).left - R(map).left), right: Math.round(R(map).right - R(s).right), menu: (() => { const p = document.querySelector('.wz-sliver[data-open="true"] .wz-sliver-panel'); return p ? Math.max(0, Math.round(R(p).right - R(map).left)) : 0; })() }; })()`);
+      left: Math.round(R(s).left - R(map).left), right: Math.round(R(map).right - R(s).right), menu: (() => { const parts = [...document.querySelectorAll('.wz-sliver[data-open="true"] :is(.wz-sliver-panel, .wz-sliver-grip)')]; return parts.length ? Math.max(0, Math.round(Math.max(...parts.map((e) => R(e).right)) - R(map).left)) : 0; })() }; })()`);   // the open menu with the tab that shuts it
   const drawn = () => until("[...document.querySelectorAll('[data-map-strip] canvas')].length > 1 && [...document.querySelectorAll('[data-map-strip] canvas')].every((c) => c.dataset.drawn)", 'the small pictures', 30000);
 
   const T = '2026-04-01T00:00:00.000Z';
