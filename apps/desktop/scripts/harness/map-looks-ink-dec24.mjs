@@ -2,6 +2,7 @@
 // the theme and the page's tone. Read off the drawn pixels: a ring of her own, against the look's picture under it.
 //   I1  on each look, in a dark room and a light one, her ring stands at least 3 : 1 against the ground it lies on
 //   I3  the same on the Board beside a Page (Nomad's room), where another canvas draws it
+//   I2  the saved picture carries the same ink (a dark room on a light look, a light page on Flux's night sheet)
 // The frames go to $RUNNER_TEMP/suite/map-looks-ink-dec24. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-looks-ink-dec24.mjs
 // Verdict: `MAP-LOOKS-INK-DEC24 VERIFY: PASS|FAIL`.
 import fs from 'node:fs';
@@ -21,6 +22,8 @@ const ring = Array.from({ length: 73 }, (_, i) => ({ x: 0.84 + 0.04 * Math.cos((
 const STROKES = [{ tip: 'pen', nib: 'broad', ink: 'walnut', points: ring }];
 const AT_RING = [0.8, 0.3];   // the ring's left-most point, both fractions of the sheet's width
 
+const HOOK = `(() => { if (window.__pics) return true; window.__pics = []; const blobs = new Map(), make = URL.createObjectURL.bind(URL); URL.createObjectURL = (o) => { const u = make(o); blobs.set(u, o); return u; };
+  const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download && /\\.png$/.test(this.download)) { window.__pics.push({ name: this.download, blob: blobs.get(this.href) }); return; } return click.call(this); }; return true; })()`;
 const LUM = `const lum = (r, g, b) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); }, over = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);`;
 // on the screen: the most solid dot of her ink about the ring's point, against the look's picture just outside the ring there
 const SEEN = (inkAt, board) => `(() => { ${LUM}
@@ -34,6 +37,14 @@ const SEEN = (inkAt, board) => `(() => { ${LUM}
   const flat = document.createElement('canvas'); flat.width = look.width; flat.height = look.height; const L = flat.getContext('2d', { willReadFrequently: true }); L.drawImage(look, 0, 0);
   const u = L.getImageData(Math.round((x - 14 - s.left) * (look.width / s.width)), Math.round((y - s.top) * (look.height / s.height)), 1, 1).data;
   return { ratio: +over(lum(d[best], d[best + 1], d[best + 2]), lum(u[0], u[1], u[2])).toFixed(2), ink: [d[best], d[best + 1], d[best + 2]], under: [u[0], u[1], u[2]] }; })()`;
+// in the saved picture: the dot most unlike the ground just outside the ring, across the line
+const SAVED = (i) => `(async () => { ${LUM}
+  const p = window.__pics[${i}]; if (!p) return null; const bmp = await createImageBitmap(p.blob), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0);
+  const px = Math.round(${AT_RING[0]} * bmp.width), py = Math.round(${AT_RING[1]} * bmp.width), g = x.getImageData(px - 26, py, 1, 1).data, ground = lum(g[0], g[1], g[2]), d = x.getImageData(px - 12, py, 25, 1).data;
+  let ratio = 1; for (let k = 0; k < d.length; k += 4) ratio = Math.max(ratio, over(lum(d[k], d[k + 1], d[k + 2]), ground));
+  return { ratio: +ratio.toFixed(2), under: [g[0], g[1], g[2]] }; })()`;
+const BASE64 = (i) => `(async () => { const b = window.__pics[${i}]?.blob; if (!b) return ''; return await new Promise((done) => { const f = new FileReader(); f.onload = () => done(String(f.result).split(',')[1]); f.readAsDataURL(b); }); })()`;
+
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (e, timeout = 20000) => { try { await app.waitFor(e, { label: e.slice(0, 60), timeout }); return true; } catch { return false; } };
@@ -54,7 +65,7 @@ await withHarness(async (app) => {
   const enter = async ({ theme, page, room, look, drawn }) => {
     await ev(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-theme-prefs', JSON.stringify({ page: '${page}' })); null`);
     await ev("history.replaceState(null, '', '/?reorg=1#/page/ik-map'); null"); await app.reload(); await up(); await soft("!!document.querySelector('.board-canvas')");
-    await ev(`document.documentElement.setAttribute('data-room', '${room}'); null`); await sleep(900);
+    await ev(`document.documentElement.setAttribute('data-room', '${room}'); null`); await sleep(900); await ev(HOOK);
     await strip(); await soft(`!!document.querySelector('[data-map-pick="${look}"]')`, 15000); await ev(`document.querySelector('[data-map-pick="${look}"]')?.click(); null`);
     const came = await soft(`!!document.querySelector(".board-canvas > canvas[data-map-look='${drawn}']")`, 40000);
     await sleep(1500);
@@ -63,24 +74,33 @@ await withHarness(async (app) => {
   };
 
   const rooms = [
-    { tag: 'flux-light-flux', theme: 'flux', page: 'light', room: 'light', look: 'theme', drawn: 'flux' },
+    { tag: 'flux-light-flux', theme: 'flux', page: 'light', room: 'light', look: 'theme', drawn: 'flux', save: true },
     { tag: 'flux-dark-flux', theme: 'flux', page: 'dark', room: 'dark', look: 'theme', drawn: 'flux' },
-    { tag: 'nomad-night-chart', theme: 'nomad', page: 'dark', room: 'dark', look: 'chart', drawn: 'chart' },
+    { tag: 'nomad-night-chart', theme: 'nomad', page: 'dark', room: 'dark', look: 'chart', drawn: 'chart', save: true },
     { tag: 'flux-dark-ink', theme: 'flux', page: 'dark', room: 'dark', look: 'ink', drawn: 'ink' },
     { tag: 'machina-dark-hex', theme: 'machina', page: 'dark', room: 'dark', look: 'hex', drawn: 'hex' },
     { tag: 'arbor-night-arbor', theme: 'plateau', page: 'dark', room: 'dark', look: 'theme', drawn: 'arbor' },
     { tag: 'arbor-day-ink', theme: 'plateau', page: 'light', room: 'light', look: 'ink', drawn: 'ink' },
   ];
-  const seen = [];
+  const seen = [], saved = [];
   for (const room of rooms) {
     const came = await enter(room);
     const at = came ? await ev(SEEN('.wz-board-ink-sheet canvas.ink-committed', '.board-canvas')) : null;
     const tone = await ev("`${document.documentElement.getAttribute('data-theme')} ${document.documentElement.getAttribute('data-page')}`");
     seen.push({ tag: room.tag, tone, at });
     fs.writeFileSync(path.join(OUT, `${room.tag}.png`), Buffer.from(await app.screenshot(), 'base64'));
+    if (room.save) {
+      await strip(); await soft("!!document.querySelector('[data-map-save]')", 6000);
+      const before = await ev('window.__pics.length');
+      await ev("document.querySelector('[data-map-save]')?.click(); null");
+      const got = await soft(`window.__pics.length > ${before}`, 90000);
+      saved.push({ tag: room.tag, at: got ? await ev(SAVED(before)) : null });
+      if (got) fs.writeFileSync(path.join(OUT, `${room.tag}-saved.png`), Buffer.from(await ev(BASE64(before)), 'base64'));
+    }
   }
 
   ok('I1 on each look, in a dark room and a light one, her ring stands at least 3 : 1 against the ground it lies on', seen.length === rooms.length && seen.every((s) => s.at?.ratio >= 3), J(seen.map((s) => [s.tag, s.tone, s.at?.ratio ?? s.at])));
+  ok('I2 the saved picture carries the same ink', saved.length === 2 && saved.every((s) => s.at?.ratio >= 3), J(saved.map((s) => [s.tag, s.at])));
   // the Board beside a Page: Nomad's room from her Page, at night, on the Sea Chart she picked above
   await ev("localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); null");
   const came = await enter({ theme: 'nomad', page: 'dark', room: 'dark', look: 'chart', drawn: 'chart' });
@@ -93,6 +113,6 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 1400)}]`}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 2 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 3 ? 0 : 1);
 console.log(failed ? `\nMAP-LOOKS-INK-DEC24 VERIFY: FAIL (${failed} of ${checks.length})` : `\nMAP-LOOKS-INK-DEC24 VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;
