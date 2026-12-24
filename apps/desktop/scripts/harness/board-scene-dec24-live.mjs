@@ -100,7 +100,7 @@ await withHarness(async (app) => {
   await press('[data-bs-make]', 900);
   const two = await boards();
   const f2 = frames(two[0]);
-  const kept = live(two[0]).filter((x) => J(first).includes(J(x.id)));
+  const kept = live(two[0]).filter((x) => first.includes(`"id":${J(x.id)}`));
   const under = f2.length === 5 && f2[4][0].y > Math.max(...f2.slice(0, 4).map((g) => g[2].y + g[2].h));
   ok('S4: a second scene goes onto the same Board, under what stands there, and nothing of the first changes', two.length === 1 && f2.length === 5 && f2[4][2].text === 'Gulls on the empty slip.' && f2[4][0].text === 'EXT. HARBOUR - DAWN' && under && J(kept) === first, { boards: two.length, frames: f2.length, under });
 
