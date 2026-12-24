@@ -57,7 +57,8 @@ export default function MapLand({ held, width, view, look, trying, title, keep }
         <Suspense fallback={null}><MapPicture held={held} look={name} view={view} night={night} w={Math.round(at)} h={Math.round(at / 1.6)} width={width} plainFirst={trying} onCover={(of, clear) => setCover({ held: of, clear })} /></Suspense>
       ) : null}
       {name === 'arbor' && night !== null && land ? (
-        <Suspense fallback={null}><ArborFrame land={land} width={width} height={width / 1.6} name={title} view={view} keep={clearOf} /></Suspense>
+        // it comes with the picture: over the lines that stand while that is drawn, there would be two borders, two norths and her map's letters under the title (Fable, Dec 23, 11:25 pm)
+        <div style={{ opacity: covered ? 1 : 0, transition: covered ? 'opacity 330ms linear' : 'none' }}><Suspense fallback={null}><ArborFrame land={land} width={width} height={width / 1.6} name={title} view={view} keep={clearOf} /></Suspense></div>
       ) : null}
     </>
   );
