@@ -184,7 +184,7 @@
 /* the drawn look's night recipe on the alcove's own ground: its day values are dark inks, and the alcove is dark by day too */
 :root[data-arbor2][data-theme='plateau'] .wz-export-over [data-drawn]{
   --drawn-ground:var(--ink-900); --drawn-fill:var(--ink-800); --drawn-ink:var(--text-hi);
-  --drawn-tint:color-mix(in srgb, var(--brass) 13%, var(--ink-800)); --drawn-chosen-ink:var(--wz-export-chosen); --drawn-line:var(--brass);
+  --drawn-tint:color-mix(in srgb, var(--brass) 13%, var(--drawn-ground)); --drawn-chosen-ink:var(--wz-export-chosen); --drawn-line:var(--brass);   /* mixed with the ground as the drawn look mixes it; over the fill her chosen chip read 3.88 */
   --drawn-quiet:color-mix(in srgb, var(--text-hi) 66%, var(--ink-900));
 }
 :root[data-arbor2][data-theme='plateau'] .wz-export{ border-radius:8px; }
