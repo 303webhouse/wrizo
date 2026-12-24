@@ -7,7 +7,8 @@ Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const RUNS = Number(process.env.KILL_RUNS || 12);
+// (three lives a moment in the suite: twelve took ten and a half minutes of a pair's shard, and the table of twelve is in reports/FIX.md, Dec 24; KILL_RUNS=12 measures it again)
+const RUNS = Number(process.env.KILL_RUNS || 3);
 const PORT = 41733;
 const MOMENTS = [['at once', 0], ['after 60 ms', 60], ['after 2 s', 2000], ['after 7 s', 7000]];
 const boot = async (app) => { await app.goto('/'); await app.waitFor("typeof window.wrizoPatchEntry === 'function'", { label: 'the app', timeout: 30000 }).catch(() => {}); };
