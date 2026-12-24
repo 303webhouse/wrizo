@@ -86,7 +86,7 @@ function Strip({ into, held, view, look, theme, map, onTry, onPick }: {
     return { key: name, pick: name, tries: name, shows: name, name: proper, locked };
   });
   const follows: Entry = { key: 'theme', pick: null, tries: 'theme', shows: drawable(themeLook(theme)) ? themeLook(theme) : 'machina', name: t('mapLookTheme'), locked: null };
-  const mine: Entry[] = (['ink', 'chart'] as const).filter(drawable).map((name) => ({ key: name, pick: name, tries: name, shows: name, name: t(name === 'ink' ? 'mapLookInk' : 'mapLookChart'), locked: null }));
+  const mine: Entry[] = ([['ink', 'mapLookInk'], ['chart', 'mapLookChart'], ['hex', 'mapLookHex']] as const).filter(([name]) => drawable(name)).map(([name, word]) => ({ key: name, pick: name, tries: name, shows: name, name: t(word), locked: null }));
   const groups = built ? [[follows], mine, theirs].filter((g) => g.length) : [];
   // her pick, where the strip offers it; a pick of the theme she is in looks as following it does
   const current = [...mine, ...theirs].some((e) => e.key === look) ? look : 'theme';

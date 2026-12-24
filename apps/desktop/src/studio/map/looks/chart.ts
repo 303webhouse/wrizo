@@ -51,10 +51,23 @@ function past(a: Field, steep: Field, level: number): Field {
 }
 
 /** -1 to 1, 0 on flat ground: a sun at 315°, `up` high (its sine) and `flat` out from there */
-function sun(z: Field, w: number, h: number, up: number, flat: number): Field {
+export function sun(z: Field, w: number, h: number, up: number, flat: number): Field {
   const { gx, gy } = slopes(z, w, h), out = new Float32Array(w * h), s = -flat * Math.SQRT1_2;
   for (let i = 0; i < out.length; i += 1) out[i] = ((up - gx[i] * s - gy[i] * s) / Math.sqrt(gx[i] * gx[i] + gy[i] * gy[i] + 1) - up) / (1 - up);
   return out;
+}
+
+/** how far down the sea's floor lies, 0 at the shore to 1: from the distance out, ragged, and in places shoaling again far from land */
+export function floorOf(g: Ground): Field {
+  const { w, h } = g.win, n = w * h, u = g.u, D = g.sea;
+  const n1 = noiseOf(g.win, 150, 4, 611, 6), n2 = noiseOf(g.win, 48, 4, 612, 4), n3 = noiseOf(g.win, 70, 3, 613, 5), dep = new Float32Array(n);
+  for (let i = 0; i < n; i += 1) {
+    const d = D[i] / u;
+    if (!(d > 0)) continue;
+    const far = d * (1 + 0.34 * n1[i]) + 11 * n2[i] * rise(8, 50, d) - 74 * rise(0.34, 0.72, n3[i]) * rise(60, 130, d);
+    dep[i] = far > 0 ? 1 - fade(far / 118) : 0;
+  }
+  return soften(dep, w, h, 3 * u, dep);
 }
 
 /** a line's dashes, `on` then `off` points along, as far as it goes */
@@ -169,15 +182,7 @@ export function chart(g: Ground, o: { view?: '3d'; keep?: Keep[] } = {}): Img {
   const { w, h, k } = g.win, n = w * h, u = g.u, deep3 = o.view === '3d', keep = o.keep ?? [];
   const D = g.sea, land = g.dry, lake = g.lake;
   const nz = (size: number, seed: number, q = 3, octaves = 3) => noiseOf(g.win, size, octaves, seed, q);
-  // ---- how far down the floor lies, 0 at the shore to 1: from the distance out, ragged, and in places shoaling again far from land
-  const n1 = nz(150, 611, 6, 4), n2 = nz(48, 612, 4, 4), n3 = nz(70, 613, 5), dep = new Float32Array(n);
-  for (let i = 0; i < n; i += 1) {
-    const d = D[i] / u;
-    if (!(d > 0)) continue;
-    const far = d * (1 + 0.34 * n1[i]) + 11 * n2[i] * rise(8, 50, d) - 74 * rise(0.34, 0.72, n3[i]) * rise(60, 130, d);
-    dep[i] = far > 0 ? 1 - fade(far / 118) : 0;
-  }
-  soften(dep, w, h, 3 * u, dep);
+  const dep = floorOf(g);
   const steep = new Float32Array(n);
   { const { gx, gy } = slopes(dep, w, h); for (let i = 0; i < n; i += 1) steep[i] = Math.sqrt(gx[i] * gx[i] + gy[i] * gy[i]); }
   const down = CUT.map((c) => past(dep, steep, c));

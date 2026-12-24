@@ -1,4 +1,10 @@
 /* MAPS: 2D, 3D, Look ▾ and the strip (map-looks-dec23.md). These rules travel with the chunks that use them, so a Page never loads them. */
+/* the chart's names are in the app's own Garamond; hex's in Alegreya Sans at the heaviest cut the app carries (500, stretched over 700 so that no false bold is made) */
+@import '@fontsource-variable/eb-garamond/wght.css';
+@font-face{ font-family:'Wrizo Hex Names'; font-style:normal; font-weight:500 700; font-display:swap; src:url('/fonts/arbor2/alegreya-sans-latin-500-normal.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face{ font-family:'Wrizo Hex Names'; font-style:normal; font-weight:500 700; font-display:swap; src:url('/fonts/arbor2/alegreya-sans-latin-ext-500-normal.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 .wz-map-looks{ display:flex; align-items:center; gap:2px; }
 .wz-map-looks button, .wz-split-board-bar .wz-map-looks button{ min-width:0; height:28px; padding:0 8px; margin:0; background:none; border:0; border-bottom:2px solid transparent; border-radius:0;
   font-family:var(--font-chromeLabel, var(--font-ui)); font-size:calc(13px + 2px * var(--wt, 0)); line-height:1; color:var(--text-mid); cursor:pointer; white-space:nowrap; }
@@ -36,6 +42,9 @@
 
 /* a look with its own paper keeps it by day and by night: her names and places on it take its ink, with a little of its land round them */
 .board-canvas:has(> canvas[data-map-look='ink']) :is(.wz-place-name, .wz-place-words){ color:#2B2320; text-shadow:0 0 2px #F5EFE1, 0 0 4px #F5EFE1, 0 0 6px #F5EFE1; }
-.board-canvas:has(> canvas[data-map-look='chart']) :is(.wz-place-name, .wz-place-words){ color:#1F2428; text-shadow:0 0 2px #E9DAB2, 0 0 4px #E9DAB2, 0 0 6px #E9DAB2; }
+.board-canvas:has(> canvas[data-map-look='chart']) :is(.wz-place-name, .wz-place-words){ font-family:'EB Garamond Variable', Georgia, serif; color:#1F2428; text-shadow:0 0 2px #E9DAB2, 0 0 4px #E9DAB2, 0 0 6px #E9DAB2; }
+.board-canvas:has(> canvas[data-map-look='hex']) :is(.wz-place-name, .wz-place-words){ font-family:'Wrizo Hex Names', var(--font-ui, sans-serif); color:#2C2A24; text-shadow:0 0 2px #EEE5C8, 0 0 4px #EEE5C8, 0 0 6px #EEE5C8; }
+/* on the wooden board a name is a slip of paper, so that it reads over any tile */
+.board-canvas:has(> canvas[data-map-look='hex'][data-view='3d']) :is(.wz-place-name, .wz-place-words){ padding:0 7px; background:#F3ECDA; box-shadow:1.4px 2.6px 3px rgba(0,0,0,.34); text-shadow:none; }
 .board-canvas:has(> canvas[data-map-look='arbor']) :is(.wz-place-name, .wz-place-words){ color:#241A10; text-shadow:0 0 2px #D5D3A6, 0 0 4px #D5D3A6, 0 0 6px #D5D3A6; }
 .board-canvas:has(> canvas[data-map-look='flux']) :is(.wz-place-name, .wz-place-words){ color:#FFFFFF; text-shadow:0 0 2px #0B1624, 0 0 4px #0B1624, 0 0 6px #0B1624; }
