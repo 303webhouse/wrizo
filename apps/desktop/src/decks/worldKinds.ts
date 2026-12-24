@@ -21,4 +21,9 @@ export const WORLD_PRESETS: readonly WorldRow[] = [
     questions: [], deal: () => [],
     map: { boxes: [[23, 3, 18, 12], [4, 29, 18, 12], [42, 29, 18, 12]], threads: [[27, 15, 15, 29], [37, 15, 49, 29], [22, 35, 42, 35]], lines: [] },
   },
+  {
+    id: 'words', which: 'words', room: 'speculative', nameTerm: 'wordsPresetName', lineTerm: 'wordsPresetLine', makesTerm: 'worldPresetMakes',
+    questions: [], deal: () => [],
+    map: { boxes: [[10, 8, 40, 30]], threads: [], lines: [[[16, 16], [34, 16]], [[16, 23], [44, 23]], [[16, 30], [40, 30]]] },
+  },
 ];

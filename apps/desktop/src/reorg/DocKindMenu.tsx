@@ -72,19 +72,21 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
   const guide: DocStyle = useSyncExternalStore(subscribe, () => styleGuideOf(entry.id) ?? 'none');
   const act = (run: () => void) => { beforeWrite(); run(); flushNow(); close(true); };
   // FROM YOUR WORLD (TRUST, Dec 24; store/worldSections.ts): only what her Project has a Board for, and never on a Script
-  const fromWorld = ((): { people: { id: string; n: number } | null; time: { id: string; n: number } | null; map: { id: string; n: number } | null; sites: { id: string; n: number } | null } => {
+  const fromWorld = ((): { people: { id: string; n: number } | null; time: { id: string; n: number } | null; map: { id: string; n: number } | null; sites: { id: string; n: number } | null; words: { id: string; n: number } | null } => {
     const scope = open && sub === 'special' && !screenplay ? projectOfEntry(entry) : null;
-    if (!scope) return { people: null, time: null, map: null, sites: null };
+    if (!scope) return { people: null, time: null, map: null, sites: null, words: null };
     const { boards, room } = worldIn(scope, t);
     const people = boards.find((b) => b.id === room.people.board), time = boards.find((b) => b.id === room.timeline.board);
     // a Map is offered once its Board has a land to draw; its count is the places that stand on it
     const chart = boards.find((b) => b.id === room.map.board), land = chart ? liveBoxes(chart.boxes) : [];
     const places = land.filter((x) => { const sign = placeSign(land, x); return !!sign && sign.kind !== 'words'; }).length;
     // Places are read from the Board that holds the most of her Place Cards (the Map's, or one she keeps them on)
+    // the Glossary is read from the Board that holds the most of her Word Cards
+    const words = boards.map((b) => ({ id: b.id, n: kindedCards(b).filter((c) => c.kind === 'word').length })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n)[0] ?? null;
     const sites = boards.map((b) => ({ id: b.id, n: castOf(b, [], {}, [b], new Set(), 'place').length })).filter((x) => x.n > 0 && kindedCards(boards.find((b) => b.id === x.id)!).some((c) => c.kind === 'place')).sort((a, b) => b.n - a.n)[0] ?? null;
-    return { people: people ? { id: people.id, n: castOf(people, []).length } : null, time: time ? { id: time.id, n: eventsOf(liveBoxes(time.boxes), { event: t('eventKind'), when: t('eventFieldWhen') }).length } : null, map: chart && heldLand(land) ? { id: chart.id, n: places } : null, sites };
+    return { people: people ? { id: people.id, n: castOf(people, []).length } : null, time: time ? { id: time.id, n: eventsOf(liveBoxes(time.boxes), { event: t('eventKind'), when: t('eventFieldWhen') }).length } : null, map: chart && heldLand(land) ? { id: chart.id, n: places } : null, sites, words };
   })();
-  const peopleBoard = fromWorld.people, timeBoard = fromWorld.time, mapBoard = fromWorld.map, placeBoard = fromWorld.sites;
+  const peopleBoard = fromWorld.people, timeBoard = fromWorld.time, mapBoard = fromWorld.map, placeBoard = fromWorld.sites, wordBoard = fromWorld.words;
 
   const onKey = (e: ReactKeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } };
   const word = t(DOOR_WORD[door]);
@@ -102,7 +104,7 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
                   {SPECIALS.filter((k) => (!screenplay || k === 'title') && specialName(k, guide) !== null).map((k) => (
                     <button key={k} type="button" data-special-pick={k} onClick={() => act(() => { addSpecialPart(entry.id, k); })}>{specialName(k, guide)}</button>
                   ))}
-                  {(mapBoard || peopleBoard || timeBoard || placeBoard) && <div className="reorg-dockind-world" data-world-head="">{t('worldFrom')}</div>}
+                  {(mapBoard || peopleBoard || timeBoard || placeBoard || wordBoard) && <div className="reorg-dockind-world" data-world-head="">{t('worldFrom')}</div>}
                   {mapBoard && (
                     <button type="button" data-world-pick="map" onClick={() => act(() => { addWorldSection(entry.id, 'map', mapBoard.id, t('worldMapName')); })}>
                       <span>{t('worldMapName')}</span><span className="reorg-dockind-count">{(mapBoard.n === 1 ? t('worldPlacesOne') : t('worldPlacesMany')).replace('{n}', String(mapBoard.n))}</span>
@@ -121,6 +123,11 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
                   {peopleBoard && peopleBoard.n > 1 && (
                     <button type="button" data-world-pick="tree" onClick={() => act(() => { addWorldSection(entry.id, 'tree', peopleBoard.id, t('worldTreeName')); })}>
                       <span>{t('worldTreeName')}</span><span className="reorg-dockind-count">{t('worldPeopleMany').replace('{n}', String(peopleBoard.n))}</span>
+                    </button>
+                  )}
+                  {wordBoard && (
+                    <button type="button" data-world-pick="glossary" onClick={() => act(() => { addWorldSection(entry.id, 'glossary', wordBoard.id, t('worldGlossary')); })}>
+                      <span>{t('worldGlossary')}</span><span className="reorg-dockind-count">{(wordBoard.n === 1 ? t('worldWordsOne') : t('worldWordsMany')).replace('{n}', String(wordBoard.n))}</span>
                     </button>
                   )}
                   {timeBoard && (

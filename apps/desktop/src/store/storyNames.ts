@@ -51,8 +51,8 @@ export interface Listed { name: string; board: string; card: string; keys: Set<s
 
 /** Her Cards as the names are looked for: the two lists (a Person and a Place of one name are one row, on the first Board), every form of every Card, and the words that could stand alone for each Person (`parts`, by the row's key).
  *  The story's count and Where Did I Say That? (store/mentions.ts) both start here, so there is one way to find a name. */
-export function nameLists(boards: readonly BibleBoard[]): { lists: { person: Map<string, Listed>; place: Map<string, Listed> }; forms: string[]; parts: Map<string, string[]> } {
-  const lists = { person: new Map<string, Listed>(), place: new Map<string, Listed>() };
+export function nameLists(boards: readonly BibleBoard[]): { lists: { person: Map<string, Listed>; place: Map<string, Listed>; word: Map<string, Listed> }; forms: string[]; parts: Map<string, string[]> } {
+  const lists = { person: new Map<string, Listed>(), place: new Map<string, Listed>(), word: new Map<string, Listed>() };   // the Names tab reads the first two (a Word names nobody)
   const forms: string[] = [];
   for (const board of boards) {
     for (const { card, name, also, kind } of kindedCards(board)) {

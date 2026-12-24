@@ -429,6 +429,8 @@ export const CANONICAL_DECKS = {
   worldPlacesName: 'Places', worldPartPictures: 'Pictures', worldPartPicture: 'Picture', worldNoPlaceNamed: 'No place from your Board is named in this Page yet.',
   // HER FAMILY TREE AS A SECTION (store/familyTree.ts)
   worldTreeName: 'Family Tree', worldAllOfHouse: 'All of This House', worldInTree: 'In the Tree', worldTreeLines: 'Lines', worldLineParent: '{a}, parent of {b}', worldLinePartner: '{a} and {b}, partners', worldTreeNone: 'Nobody is in this tree yet.',
+  // WORDS AND THE GLOSSARY (TRUST; Fable, Dec 24, 10:18 am)
+  wordsPresetName: 'Words', wordsPresetLine: 'The words your world made up.', worldKindWord: 'Word', wordFieldMeans: 'What It Means', wordFieldSaid: 'How It\'s Said', wordFieldWhose: 'Whose Word', openWordAlso: 'Another form of it?', openWordMeans: 'What is it, to them?', openWordSaid: 'Say it aloud. How?', openWordWhose: 'Who says it?', worldGlossary: 'Glossary', worldWordsOne: '{n} Word', worldWordsMany: '{n} Words', worldNoWordNamed: 'No word from your Board is in this Page yet.',
   worldBack: 'Back to the Sections', worldFromLabel: 'From', worldInPage: 'In This Page', worldNotInPage: 'Not in This Page', worldFirstIn: 'First Named in {s}', worldAlsoHere: 'Also in this Page: {n}', worldFind: 'Find', worldOrder: 'Order', worldOrderFirst: 'As They First Appear', worldOrderAz: 'A to Z',
   sourceKind: "Source",
   sourceFieldType: "Type",
