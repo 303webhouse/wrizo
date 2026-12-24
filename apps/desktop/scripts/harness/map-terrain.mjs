@@ -58,7 +58,9 @@ await withHarness(async (app) => {
   await until("!!document.querySelector('[data-beginning=terrain]')", 'the door', 8000);
   const empty = await state();
   await shot('door-1366');
-  ok('T1 an empty Map offers Randomize Terrain first in the offers\' row, a plain Board none', !plain.door && empty.door && empty.offers[0] === 'terrain' && empty.offers.length === 4 && !empty.tray && empty.stored === null, { plain: plain.offers, empty: empty.offers });
+  // PARKED (TUTOR-B, Dec 23: Draw Terrain takes the second place, as the brief and Fable's 8:05 pm say, so an empty Map offers five):
+  // ok('T1 an empty Map offers Randomize Terrain first in the offers\' row, a plain Board none', !plain.door && empty.door && empty.offers[0] === 'terrain' && empty.offers.length === 4 && !empty.tray && empty.stored === null, { plain: plain.offers, empty: empty.offers });
+  ok('T1b an empty Map offers Randomize Terrain first and Draw Terrain second in the offers\' row, a plain Board neither', !plain.door && empty.door && empty.offers[0] === 'terrain' && empty.offers[1] === 'draw' && empty.offers.length === 5 && !plain.offers.includes('draw') && !empty.tray && empty.stored === null, { plain: plain.offers, empty: empty.offers });
 
   await press('[data-beginning=terrain]', 1500);
   const five = await state();

@@ -24,7 +24,8 @@ const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const dry = (held) => { const l = held ? L.read(held) : null; return l ? l.z.reduce((n, v) => n + (v >= L.SEA ? 1 : 0), 0) : 0; };
 const tall = (held) => { const l = held ? L.read(held) : null; return l ? l.z.reduce((n, v) => n + Math.max(0, v - L.SEA), 0) : 0; };
-const at = (held, x, y) => { const l = held ? L.read(held) : null; return l ? L.heightAt(l, x, y) : 0; };
+// 0 or more is land (heightAt reads from the shore)
+const at = (held, x, y) => { const l = held ? L.read(held) : null; return l ? L.heightAt(l, x, y) : -1; };
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -33,12 +34,15 @@ await withHarness(async (app) => {
   const rect = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, t: r.top, w: r.width, h: r.height } : null; })()`);
   const press = async (sel, wait = 600) => { const r = await rect(sel); if (!r) return false; const x = Math.round(r.l + r.w / 2), y = Math.round(r.t + r.h / 2); await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); await sleep(wait); return true; };
   // across and down both a share of the sheet's width, through the points given
-  const draw = async (points) => { const r = await rect('.board-canvas'); if (!r) return; const p = points.map(([x, y]) => [Math.round(r.l + x * r.w), Math.round(r.t + y * r.w)]);
+  const raw = () => ev("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'md-b')?.boxes ?? []).find((b) => b.kind === 'board-meta')?.land?.held ?? ''");
+  // a stroke is kept when she lifts and the Board saves a moment later (2 s): waited for
+  const settled = async (before) => { await until(`((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'md-b')?.boxes ?? []).find((b) => b.kind === 'board-meta')?.land?.held ?? '') !== ${J(before)}`, 'saved', 7000); await sleep(500); };
+  const draw = async (points) => { const before = await raw(); const r = await rect('.board-canvas'); if (!r) return; const p = points.map(([x, y]) => [Math.round(r.l + x * r.w), Math.round(r.t + y * r.w)]);
     await app.mouseMove(p[0][0], p[0][1]); await app.mouseDown(p[0][0], p[0][1]);
     for (let k = 1; k < p.length; k += 1) for (let i = 1; i <= 5; i += 1) await app.mouseMove(Math.round(p[k - 1][0] + ((p[k][0] - p[k - 1][0]) * i) / 5), Math.round(p[k - 1][1] + ((p[k][1] - p[k - 1][1]) * i) / 5));
-    await app.mouseUp(p[p.length - 1][0], p[p.length - 1][1]); await sleep(1300); };
+    await app.mouseUp(p[p.length - 1][0], p[p.length - 1][1]); await settled(before); };
   const stored = () => ev(`(() => { window.wrizoFlushNow?.(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'md-b'); return (e?.boxes ?? []).find((b) => b.kind === 'board-meta')?.land?.held ?? ''; })()`);
-  const undo = async () => { const did = await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo' && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()`); await sleep(1300); return did; };
+  const undo = async () => { const before = await raw(); const did = await ev(`(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo' && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()`); await settled(before); return did; };
 
   await app.emulateDpr(1, 1366, 768);
   await ev("location.hash = '#/'; null"); await sleep(300);
@@ -63,13 +67,13 @@ await withHarness(async (app) => {
   const ring = !!(await rect('[data-draw-ring]'));
   await draw([[0.45, 0.3], [0.55, 0.32]]);
   const first = await stored();
-  ok('D2 a stroke of Land on the sea is kept as land, with the ring on the sheet', ring && dry(first) > 20 && at(first, 0.5, 0.31 * 1.6) >= L.SEA, { ring, dry: dry(first), mid: at(first, 0.5, 0.31 * 1.6) });
+  ok('D2 a stroke of Land on the sea is kept as land, with the ring on the sheet', ring && dry(first) > 20 && at(first, 0.5, 0.31 * 1.6) >= 0, { ring, dry: dry(first), mid: at(first, 0.5, 0.31 * 1.6) });
 
   // a ring drawn round a place far from any land, its ends meeting
   const circle = Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [0.72 + Math.cos(a) * 0.09, 0.42 + Math.sin(a) * 0.09]; });
   await draw(circle);
   const filled = await stored();
-  ok('D3 an outline whose ends meet fills', at(filled, 0.72, 0.42 * 1.6) >= L.SEA && dry(filled) > dry(first) + 80, { middle: at(filled, 0.72, 0.42 * 1.6), dry: [dry(first), dry(filled)] });
+  ok('D3 an outline whose ends meet fills', at(filled, 0.72, 0.42 * 1.6) >= 0 && dry(filled) > dry(first) + 80, { middle: at(filled, 0.72, 0.42 * 1.6), dry: [dry(first), dry(filled)] });
   await shot('filled-1366');
 
   await press('[data-draw-tool=raise]');
@@ -88,9 +92,11 @@ await withHarness(async (app) => {
   const back = await stored();
   ok('D5 one Undo takes back the last stroke and no more', undid && back === lowered, { undid, same: back === lowered });
 
+  const under = await ev(`(() => { const b = document.querySelector('[data-board-ruler] button'); if (!b) return 'no button'; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(e) ? 'the button' : String(e?.className?.baseVal ?? e?.className) + ' ' + e?.tagName; })()`);
   await press('[data-board-ruler] button', 800);
   const off = await ev("({ tray: !!document.querySelector('[data-draw-tray]'), sheet: !!document.querySelector('[data-draw-sheet]'), ruler: !!document.querySelector('[data-ruler-sheet]') })");
-  ok('D6 one tool at a time: the ruler puts the brushes away', !off.tray && !off.sheet && off.ruler, off);
+  await shot('ruler-after-brushes-1366');
+  ok('D6 one tool at a time: the ruler puts the brushes away', !off.tray && !off.sheet && off.ruler, { ...off, under });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
