@@ -94,6 +94,18 @@ function around(spans: [number, number][], at: number, end: number): [number, nu
 const WHOLE = new Set(['scene', 'shot', 'transition']);
 const UNREAD = new Set(['character']);
 
+/** Every piece of her words that is read, in order: a Section's words, or a script's lines (a cue and a struck line are not). `whole`: the piece is one line, so one sentence. */
+function eachText(pages: readonly MentionPage[], read: (page: string, section: string, element: string | null, text: string, whole: boolean) => void): void {
+  for (const p of pages) {
+    for (const s of p.sections) {
+      if (s.elements) {
+        for (const el of s.elements) if (!el.struck && !UNREAD.has(el.t) && el.text) read(p.id, s.id, el.id, el.text, WHOLE.has(el.t));
+      } else if (s.text) read(p.id, s.id, null, s.text, false);
+    }
+  }
+}
+const spansOf = (text: string, whole: boolean): [number, number][] => (whole ? [[0, text.trimEnd().length]] : sentencesOf(text));
+
 /** Every mention of this Card through these Pages. `others` are the forms of other Cards that could overlap it (`cardForms`): a longer name wins where they do. */
 export function mentionsOf(card: MentionCard, pages: readonly MentionPage[], others: readonly string[] = []): Slip[] {
   const own = [card.name, ...(card.also ?? [])];
@@ -102,25 +114,71 @@ export function mentionsOf(card: MentionCard, pages: readonly MentionPage[], oth
   const partKeys = new Set(parts.map(nameKey));
   const forms = [...own, ...parts, ...others];
   const out: Slip[] = [];
-  const read = (page: string, section: string, element: string | null, text: string, whole: boolean): void => {
-    if (!text) return;
+  eachText(pages, (page, section, element, text, whole) => {
     const found = findNames(text, forms).filter((f) => ownKeys.has(f.key) || partKeys.has(f.key));
     if (!found.length) return;
-    const spans = whole ? [[0, text.trimEnd().length] as [number, number]] : sentencesOf(text);
+    const spans = spansOf(text, whole);
     if (!spans.length) return;
     for (const f of found) {
       const [from, to] = around(spans, f.at, f.end);
       out.push({ page, section, element, at: f.at, end: f.end, from, to, sentence: text.slice(from, to), part: !ownKeys.has(f.key) });
     }
-  };
-  for (const p of pages) {
-    for (const s of p.sections) {
-      if (s.elements) {
-        for (const el of s.elements) if (!el.struck && !UNREAD.has(el.t)) read(p.id, s.id, el.id, el.text, WHOLE.has(el.t));
-      } else if (s.text) read(p.id, s.id, null, s.text, false);
+  });
+  return out;
+}
+
+/** One line of hers: a sentence, with every place in it that names the Card (`marks`, places in the sentence). `at` and `end` are the first, in the Section's words or the script line's. */
+export interface Line { page: string; section: string; element: string | null; from: number; to: number; sentence: string; marks: [number, number][]; at: number; end: number; part: boolean }
+
+/** Her mentions as lines: a sentence once, however many times it names the Card. `part` is true only where nothing in it but a first name alone does. */
+export function linesOf(slips: readonly Slip[]): Line[] {
+  const out = new Map<string, Line>();
+  for (const s of slips) {
+    const key = `${s.section} ${s.element ?? ''} ${s.from}`;
+    const mark: [number, number] = [s.at - s.from, s.end - s.from];
+    const line = out.get(key);
+    if (line) { line.marks.push(mark); line.part = line.part && s.part; continue; }
+    out.set(key, { page: s.page, section: s.section, element: s.element, from: s.from, to: s.to, sentence: s.sentence, marks: [mark], at: s.at, end: s.end, part: s.part });
+  }
+  return [...out.values()];
+}
+
+/** A Person or a Place in the list: how many lines name it, on how many Pages, and where it is first named on the Page she is on (`firstHere`, null where it is not). */
+export interface SaidRow { board: string; card: string; name: string; also: string[]; kind: 'person' | 'place'; lines: number; pages: number; firstHere: number | null }
+
+/** Every Person and Place Card with its count, in one walk over her words (the Names tab's lists and forms, so a row counts what the Card's own reading finds). `here` is the Page she is on. */
+export function mentionRows(boards: readonly BibleBoard[], pages: readonly MentionPage[], here: string): SaidRow[] {
+  const { lists, forms, parts } = nameLists(boards);
+  const named = namedCards(boards);
+  type Counted = SaidRow & { seen: Set<string>; on: Set<string> };
+  const rows: Counted[] = [];
+  const byKey = new Map<string, Counted[]>();
+  for (const kind of ['person', 'place'] as const) {
+    for (const [rowKey, row] of lists[kind]) {
+      const also = [...new Set(named.filter((c) => nameKey(c.name) === rowKey).flatMap((c) => c.also))];
+      const counted: Counted = { board: row.board, card: row.card, name: row.name, also, kind, lines: 0, pages: 0, firstHere: null, seen: new Set(), on: new Set() };
+      rows.push(counted);
+      for (const key of new Set([...row.keys, ...(kind === 'person' ? parts.get(rowKey) ?? [] : []).map(nameKey)])) byKey.set(key, [...(byKey.get(key) ?? []), counted]);
     }
   }
-  return out;
+  const all = [...forms, ...[...parts.values()].flat()];
+  let order = 0;
+  eachText(pages, (page, section, element, text, whole) => {
+    const found = findNames(text, all).filter((f) => byKey.has(f.key));
+    if (!found.length) return;
+    const spans = spansOf(text, whole);
+    if (!spans.length) return;
+    for (const f of found) {
+      const [from] = around(spans, f.at, f.end);
+      order += 1;
+      for (const row of byKey.get(f.key) as Counted[]) {
+        row.seen.add(`${section} ${element ?? ''} ${from}`);
+        row.on.add(page);
+        if (page === here && row.firstHere === null) row.firstHere = order;
+      }
+    }
+  });
+  return rows.map(({ seen, on, ...row }) => ({ ...row, lines: seen.size, pages: on.size }));
 }
 
 /** This Card as it is looked for, and the other Cards' forms that share a word with it, however far through the words they share (a longer name may take a mention from it, and be taken from in its turn). Null where there is no such Card. */
