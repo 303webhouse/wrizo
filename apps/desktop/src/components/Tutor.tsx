@@ -53,7 +53,9 @@ import { AnalyzeProject, analyzeOn, useAnalyzeKept } from '../reorg/backMenu/Ana
 import { MarksList } from '../reorg/backMenu/MarksList';
 import { SaidSwitch, WhereSaidDoor } from '../reorg/WhereSaid';
 import { saidCarried, shutSaid, useSaidSummon } from '../reorg/whereSaidState';
-import { saidOffered } from '../reorg/whereSaidRead';
+import { CcSwitch } from '../reorg/ContinuityCheck';
+import { ccOnPage } from '../reorg/continuityState';
+import { docIdOf, saidOffered } from '../reorg/whereSaidRead';
 import { docOfPage } from '../reorg/backMenu/planPart';
 import { SplitHost } from '../reorg/split/SplitHost';
 import { chromeK } from '../reorg/chromeScale';
@@ -245,6 +247,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   useEffect(() => { if (back) setTabState('links'); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // a press on a line of Where Did I Say That? brought her here: the menu opens on the list again; a Page opened any other way starts with it shut
   useEffect(() => { if (back && saidCarried(entry.id)) { setExportOn(false); setPlanOn(false); setTabState('tutor'); setOpen(true); } else shutSaid(); }, [back, entry.id]);
+  // the Continuity Check's pairs go when she opens another Page (a Section of this one, or a Card and back, keeps them)
+  useEffect(() => { if (back) ccOnPage(docIdOf(entry)); }, [back, entry.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   // the Names tab's Mentions number asks for that name's lines: the menu opens on them
   const summoned = useRef(summon);
   useEffect(() => { if (summon === summoned.current) return; summoned.current = summon; if (back) { setExportOn(false); setPlanOn(false); setTabState('tutor'); setOpen(true); } }, [back, summon]);
@@ -1074,7 +1078,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} />}
           {rightTab === 'tutor' && (
             <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>
-            <SaidSwitch entryId={entry.id} on={saidHere && !promptsOnly}>{promptsOnly ? (<>
+            <CcSwitch entryId={entry.id} on={saidHere && !promptsOnly}><SaidSwitch entryId={entry.id} on={saidHere && !promptsOnly}>{promptsOnly ? (<>
               <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId={inJournal ? undefined : 'wz-sprint-note'} />
               <TutorAgree asked={agreeAsked && consultantOn} />
               {consultantOn && <MadeByAi />}
@@ -1082,7 +1086,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               {marksCard}
               {analyzeCard}
               {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head />}
-              {saidHere && <WhereSaidDoor />}
+              {saidHere && <WhereSaidDoor entryId={entry.id} />}
               <div className="wz-tutor-kept-log" data-kept-log="">
                 {keptMessages.filter(isKept).map((m) => (
                   <div key={m.id} className={`wz-tutor-msg wz-tutor-msg-${m.role}`} data-kept="feedback">
@@ -1112,7 +1116,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
             {analyzeCard}
             {lensFrame && <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />}
             {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
-            {saidHere && <WhereSaidDoor />}
+            {saidHere && <WhereSaidDoor entryId={entry.id} />}
             <div className="wz-tutor-convo">
               <div className="wz-tutor-h">{lensFrame ? t('reorgLensAskOwn') : t('tutorConversationTitle')}</div>
               <div className="wz-tutor-convo-log">
@@ -1359,7 +1363,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 {meterState.text}
               </div>
             )}
-            </>)}</SaidSwitch>
+            </>)}</SaidSwitch></CcSwitch>
             </div>
           )}
           {back && rightTab === 'plan' && <BackPlan entry={entry} mode={mode} />}

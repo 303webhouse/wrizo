@@ -1217,6 +1217,12 @@ export type DeskTermId =
   // Where Did I Say That?, in Feedback (reorg/WhereSaid.tsx)
   | 'whereSaid' | 'whereSaidProject' | 'whereSaidBack' | 'whereSaidFind' | 'whereSaidHere' | 'whereSaidLines' | 'whereSaidMore' | 'whereSaidOne' | 'whereSaidMany' | 'whereSaidOnOne' | 'whereSaidOnMany'
   | 'whereSaidThisPage' | 'whereSaidLooks' | 'whereSaidAnd' | 'whereSaidNone' | 'whereSaidNoCards'
+  // the Continuity Check, in Feedback (reorg/ContinuityCheck.tsx)
+  | 'ccName' | 'ccFinds' | 'ccSends' | 'ccWords' | 'ccCards' | 'ccOneCard' | 'ccOfCards' | 'ccWithWords' | 'ccWithWordsOne' | 'ccLarge'
+  | 'ccLargeOrder' | 'ccCutShort' | 'ccCutOnly' | 'ccTo' | 'ccMaker' | 'ccMakerSays' | 'ccKeeps' | 'ccKeepsWhat' | 'ccCheck' | 'ccNothingChanges'
+  | 'ccReading' | 'ccAsked' | 'ccPairOne' | 'ccPairs' | 'ccKin' | 'ccAge' | 'ccDate' | 'ccPlace' | 'ccNameKind' | 'ccRule'
+  | 'ccBothRight' | 'ccAgain' | 'ccRead' | 'ccReadOne' | 'ccReadLarge' | 'ccMiss' | 'ccNone' | 'ccNoCards' | 'ccNoCardsSay' | 'ccStay'
+  | 'ccUndo' | 'ccOffline' | 'ccFailed' | 'ccLimit' | 'ccOff'
   | 'scriptNames' | 'scriptCharacters' | 'scriptLocations' | 'scriptScenesCol' | 'scriptSpeechesCol' | 'scriptNextPlace' | 'scriptNewScene' | 'scriptNewAct' | 'scriptNoScenes' | 'scriptNewTitle' | 'scriptHerCard' | 'scriptNamesEmpty'
   | 'exportTitle' | 'exportClose' | 'exportKeys' | 'exportWaysOut' | 'exportWord' | 'exportWordFor' | 'exportPdf' | 'exportPdfFor'
   | 'exportWeb' | 'exportWebFor' | 'exportMd' | 'exportMdFor' | 'exportTxt' | 'exportTxtFor' | 'exportWhat' | 'exportSectionsOf'

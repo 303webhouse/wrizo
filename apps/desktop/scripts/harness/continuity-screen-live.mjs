@@ -76,6 +76,7 @@ await withHarness(async (app) => {
       W.wrizoCreateJournalPage({ id: ${J(ids.seven)}, text: ${J(SEVEN)}, projectId: b.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:01.000Z' });
       ${cards ? `W.wrizoCreateJournalPage({ id: ${J(ids.people)}, text: 'People', pageType: 'board', projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z', boxes: ${J(PEOPLE)} });
       W.wrizoCreateJournalPage({ id: ${J(ids.map)}, text: 'Map', pageType: 'board', projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:01.000Z', boxes: ${J(MAP)} });` : ''}
+      ${cards ? '' : "W.wrizoPatchProject(b.id, { docSettings: { menuType: 'story' } });"}
       for (const id of [${J(ids.one)}, ${J(ids.seven)}]) localStorage.setItem('wrizo-mode-page-' + id, 'drafting');
       W.wrizoFlushNow(); return null; })()`);
     await ev(`history.replaceState(null, '', '/?reorg=1&plans=1#/page/${ids.seven}'); null`);

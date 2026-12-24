@@ -19,6 +19,7 @@ import { useProjectName } from './ReorgRail';
 import { goOpenScript, openScriptPlace, wantJump } from './search/openScript';
 import { startBoardTrip } from './split/fullTrip';
 import { saidKind, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
+import { ContinuityDoor } from './ContinuityCheck';
 import { carrySaid, setSaid, shutSaid, useSaid, useSaidOpen } from './whereSaidState';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
@@ -51,11 +52,12 @@ const Said = () => (<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden=
 const CardMark = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M2 3.5h12v9H2zM4.5 6.5h7M4.5 9.5h4.5" /></svg>);
 
 /** The door at the foot of Feedback's lenses. */
-export function WhereSaidDoor() {
+export function WhereSaidDoor({ entryId }: { entryId: string }) {
   const { t } = useDeskLexicon();
   return (
     <div className="wz-said-doors" data-said-doors="">
       <div className="wz-tutor-h">{t('whereSaidProject')}</div>
+      <ContinuityDoor entryId={entryId} />
       <button type="button" className="wz-said-door" data-said-door="" onMouseDown={holdFocus} onClick={() => setSaid({ open: true, card: null, cur: null, light: null, q: '', more: false, shut: [] })}>
         <Said /><span>{t('whereSaid')}</span><span className="wz-said-chev" aria-hidden="true">›</span>
       </button>
