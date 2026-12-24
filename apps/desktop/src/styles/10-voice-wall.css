@@ -79,3 +79,38 @@
 .import-binder:hover{ border-color:var(--brass); }
 .import-empty{ color:var(--text-low); font-size:.9rem; }
 
+
+/* IMPORT A FOLDER OF NOTES (EXPORT; Fable's brief E; presets-dec6-G23): a window of the Export window's dress (58-export-window.css), her folder on the left and what it will make on the right. */
+.wz-export.wz-folder{ width:min(clamp(940px, 53vw, 1360px), calc(100vw - 76px)); height:auto; max-height:calc(100vh - 68px); font-family:var(--font-ui); font-size:var(--sz-menu-row-words); }
+.wz-folder .wz-export-close{ margin-left:auto; }
+.wz-folder-body{ flex:1 1 auto; min-height:0; overflow-y:auto; padding:22px 40px; }
+.wz-folder-cols{ display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 7fr); gap:32px; }
+.wz-folder-cols h3{ margin:0 0 12px; font-weight:400; color:var(--text-mid); }
+.wz-folder-cols ul{ list-style:none; margin:0; padding:0; }
+.wz-folder-tree{ padding:10px 14px !important; background:color-mix(in srgb, #000 18%, transparent); border-radius:4px; max-height:46vh; overflow-y:auto; }
+.wz-folder-tree li{ display:flex; align-items:center; gap:10px; min-height:var(--sz-menu-row-h); padding-left:24px; }
+.wz-folder-tree li.is-root{ padding-left:0; }
+.wz-folder-tree li span{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wz-folder-tree li i{ margin-left:auto; font-style:normal; white-space:nowrap; color:var(--text-mid); }
+.wz-folder-tree li.is-more{ color:var(--text-mid); }
+.wz-folder-quiet{ margin:12px 0 0; color:var(--text-mid); line-height:1.5; }
+.wz-folder-makes li{ display:grid; grid-template-columns:minmax(3.2em, max-content) var(--sz-btn-icon) minmax(0, 1fr); align-items:center; gap:14px; padding:9px 0; border-bottom:1px solid var(--ink-border); }
+.wz-folder-makes b{ text-align:right; font-weight:500; font-size:calc(var(--sz-menu-row-words) + 9px); font-variant-numeric:tabular-nums; }
+.wz-folder-makes span{ display:flex; flex-direction:column; min-width:0; }
+.wz-folder-makes em{ font-style:normal; overflow-wrap:anywhere; }
+.wz-folder-makes small{ font-size:var(--sz-menu-label); color:var(--text-mid); }
+.wz-folder-foot{ display:flex; align-items:center; flex-wrap:wrap; gap:14px; padding:14px 40px; border-top:1px solid var(--ink-border); flex:none; }
+.wz-folder-foot > .wz-folder-quiet{ margin:0 auto 0 0; }
+.wz-folder .wz-export-go{ width:auto; min-width:220px; min-height:calc(var(--sz-btn-h) + 8px); padding:0 22px; }
+.wz-folder .wz-export-go:disabled{ opacity:.45; cursor:default; }
+.wz-folder-middle{ display:flex; flex-direction:column; align-items:center; gap:18px; padding:36px 0; text-align:center; }
+.wz-folder-middle p{ margin:0; max-width:60ch; line-height:1.55; }
+.wz-folder-middle progress{ width:min(460px, 70%); accent-color:var(--brass); }
+.wz-folder-said{ display:flex; align-items:center; gap:10px; }
+.wz-folder-done .wz-folder-said{ margin:0 0 8px; }
+.wz-folder-done h3{ margin:18px 0 8px; font-weight:400; color:var(--text-mid); }
+.wz-folder-list{ list-style:none; margin:0; padding:0; max-height:24vh; overflow-y:auto; }
+.wz-folder-list li{ min-height:var(--sz-menu-row-h); display:flex; align-items:center; gap:12px; overflow-wrap:anywhere; }
+.wz-folder-list em{ font-style:normal; color:var(--text-mid); }
+/* Flux sets the window's words in capitals; the names from her folder stay as she wrote them */
+:root[data-flux3][data-theme='flux'] .wz-folder :is(.wz-folder-tree span, .wz-folder-list li, .wz-folder-list em){ text-transform:none; letter-spacing:normal; }

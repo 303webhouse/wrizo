@@ -2,7 +2,6 @@
 // notes with a Card a note, a Page for each long one, the connections. Nothing new is saved (Cards, their fields and connections are the ones she makes by hand), and nothing in her folder is touched.
 // Undo puts everything this made in the Trash, the Project with it.
 import type { Box, PageLink } from '../types';
-import { kindsOn } from './cardKinds';
 import { deskTerm } from './deskLexicon';
 import { planBytes, type NotesPlan, type PlannedNote } from './notesFolder';
 import { withPeopleKinds, withPlaces } from './peopleKinds';
@@ -59,11 +58,10 @@ export async function makeNotes(plan: NotesPlan, tick: (made: number) => Promise
     let boxes: Box[] = [];
     if (notes.some((n) => n.cardKind === 'person' || n.cardKind === 'house')) boxes = withPeopleKinds(boxes, deskTerm, now);
     if (notes.some((n) => n.cardKind === 'place')) boxes = withPlaces(boxes, deskTerm, now);
-    const kindIds = kindsOn(boxes).map((x) => x.id);
     // the Cards stand in columns, each in the shortest one, none on another
     const bottom = Array<number>(COLUMNS).fill(CARD_GAP);
     notes.forEach((n, i) => {
-      const kind = n.cardKind === 'place' ? placeKindId(boxes) : n.cardKind && kindIds.includes(n.cardKind) ? n.cardKind : n.cardKind ?? undefined;
+      const kind = n.cardKind === 'place' ? placeKindId(boxes) : n.cardKind ?? undefined;   // her folder's name says what its Cards are
       const hasField = (n.cardKind === 'person' || n.cardKind === 'place') && n.also.length > 0;
       const text = [n.name, hasField ? '' : alsoLine(n), n.text].filter(Boolean).join('\n\n');
       const col = bottom.indexOf(Math.min(...bottom)), h = cardHeight(text);
