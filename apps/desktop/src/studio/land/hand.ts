@@ -30,10 +30,12 @@ const byte = (v: number): number => (v < 0 ? 0 : v > 255 ? 255 : v);
 /** a height from how far inside the shore a place is (in cells; under 0 is out at sea): steep at the shore, so the shore can lie between two heights; nearly flat inland, so no contour is drawn that she didn't raise */
 const enc = (sd: number): number => (sd >= 0 ? SEA + (sd < 0.45 ? sd * 10 : 4.5 + Math.min(5.4, (sd - 0.45) * 0.42)) : SEA - Math.min(40, -sd * 10));
 const fbm = (s: number, x: number, y: number): number => (noise(s, x, y) + 0.5 * noise(s + 17, x * 2, y * 2) + 0.25 * noise(s + 34, x * 4, y * 4)) / 1.75;
+/** plain arithmetic, so that every device draws the same hand (a land's arithmetic may not use Math.hypot, which can differ in its last bit) */
+const length = (x: number, y: number): number => Math.sqrt(x * x + y * y);
 /** how far a point is from a piece of line, in cells */
 function cellsFrom(x: number, y: number, a: P, b: P): number {
   const dx = b[0] - a[0], dy = b[1] - a[1], q = dx || dy ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))) : 0;
-  return Math.hypot(x - a[0] - q * dx, y - a[1] - q * dy) / CELL;
+  return length(x - a[0] - q * dx, y - a[1] - q * dy) / CELL;
 }
 /** the cells whose centres may stand within `reach` map units of a box */
 function box(x0: number, x1: number, y0: number, y1: number, reach: number): [number, number, number, number] {
@@ -101,7 +103,7 @@ export function closes(outline: readonly P[], r: number): boolean {
   const pts = outline.filter(finite);
   if (pts.length < 3) return false;
   const a = pts[0], b = pts[pts.length - 1];
-  return Math.hypot(a[0] - b[0], a[1] - b[1]) <= Math.max(r, 2 * CELL);
+  return length(a[0] - b[0], a[1] - b[1]) <= Math.max(r, 2 * CELL);
 }
 
 /** Everything inside a closed outline comes up, as her brush's land would: the shore lies where the brush's edge does. A loop that crosses itself is filled loop by loop (a point is inside where a line out of it crosses
