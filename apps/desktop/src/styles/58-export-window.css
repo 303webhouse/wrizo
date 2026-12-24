@@ -120,7 +120,7 @@
 .wz-export-file{ display:flex; align-items:center; gap:10px; width:100%; min-height:var(--sz-btn-h); padding:0 12px; box-sizing:border-box; border:1px solid var(--ink-border); background:color-mix(in srgb, var(--text-hi) 5%, transparent); cursor:text; }
 .wz-export-file > span:first-child{ font-size:var(--sz-menu-label); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
 .wz-export-filename{ display:flex; align-items:baseline; flex:1; min-width:0; }
-.wz-export-file input{ flex:0 1 auto; min-width:0; padding:0; background:none; border:0; color:var(--text-hi); font:inherit; }
+.wz-export-file input{ flex:0 1 auto; min-width:0; field-sizing:content; padding:0; background:none; border:0; color:var(--text-hi); font:inherit; }
 /* the Page's name stands there as the file's until she types another */
 .wz-export-file input::placeholder{ color:var(--text-hi); opacity:1; }
 .wz-export-file input:focus::placeholder{ color:var(--text-mid); }
@@ -209,7 +209,7 @@
 :root[data-flux3][data-theme='flux'] .wz-export{ border-color:color-mix(in srgb, #00C2FF 55%, var(--chrome-surface)); text-transform:uppercase; letter-spacing:.03em; }
 :root[data-flux3][data-theme='flux'] .wz-export button{ text-transform:uppercase; letter-spacing:inherit; }
 /* what she types, what the file says, and the sentences that explain stay as written */
-:root[data-flux3][data-theme='flux'] .wz-export :is(input, textarea, .wz-export-preview, .wz-export-preview *, .wz-export-note, .wz-export-about, .wz-export-about *, .wz-export-makes, .wz-export-makes *, .wz-export-said, .wz-export-code){ text-transform:none; }
+:root[data-flux3][data-theme='flux'] .wz-export :is(input, textarea, .wz-export-preview, .wz-export-preview *, .wz-export-note, .wz-export-about, .wz-export-about *, .wz-export-makes, .wz-export-makes *, .wz-export-said, .wz-export-code, .wz-export-file i){ text-transform:none; }
 :root[data-flux3][data-theme='flux'] .wz-export-fold-note{ text-transform:uppercase; letter-spacing:.06em; }
 :root[data-flux3][data-theme='flux'] .wz-export-head{ background:#0A2A33; border-bottom-color:#1F5560; }
 :root[data-flux3][data-theme='flux'] .wz-export-title{ color:#7EB4C4; }
@@ -258,6 +258,8 @@
 :root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet text{ fill:var(--ink-on-paper); }
 :root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) .wz-export-sheet line{ stroke:var(--ink-on-paper); }
 :root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-word, .wz-export-none){ background:var(--paper); color:var(--ink-on-paper); }
+/* a dark page on a dark window needs its edge, as the Wrizors drew it */
+:root:is([data-theme='nomad'], [data-flux3][data-theme='flux']) :is(.wz-export-sheet, .wz-export-word, .wz-export-none){ outline:1px solid var(--ink-border); }
 
 /* with no keys line or steps (Arbor, Nomad) Close stands at the right all the same */
 .wz-export-head > .wz-export-sum + .wz-export-close{ margin-left:auto; }
