@@ -167,7 +167,6 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   const [, force] = useReducer((n: number) => n + 1, 0);
 
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const wrapRef = useRef<HTMLDivElement | null>(null);
   // THE NOTES' NUMBERS (store/noteMarks.ts): filled in after every draw (a row redrawn or the whole page), before the screen paints; a page with no marks costs one look
   const noteBaseRef = useRef<NoteBase>({ fn: 0, en: 0 });
   noteBaseRef.current = noteBase ?? { fn: 0, en: 0 };
@@ -1097,7 +1096,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   });
 
   return (
-    <div ref={wrapRef} className="forward-only-editor-wrap" style={{ position: 'relative', display: 'flex', flexDirection: 'column', ...style }}>
+    <div className="forward-only-editor-wrap" style={{ position: 'relative', display: 'flex', flexDirection: 'column', ...style }}>
       <div
         ref={setRefs}
         className="forward-only-editor"
@@ -1115,7 +1114,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         style={{ flex: 1, minHeight: 0, outline: 'none', whiteSpace: 'pre-wrap', cursor: 'text', ...(penColor ? { color: penColor, caretColor: penColor } : null) }}
         dangerouslySetInnerHTML={{ __html: freeEdit ? html : (firstHtml.current ?? '') }}
       />
-      <FigureCells editorRef={hostRef} wrapRef={wrapRef} />
+      <FigureCells editorRef={hostRef} />
       {isEmpty && placeholder && (
         <div className="fo-placeholder" aria-hidden="true">{placeholder}</div>
       )}

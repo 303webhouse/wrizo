@@ -79,5 +79,5 @@
 .wz-figs-ib:disabled{ opacity:.38; cursor:default; }
 .wz-figs-hint{ margin:0; color:var(--text-low); line-height:1.45; font-family:var(--font-ui); font-size:var(--sz-menu-label, 11px); }
 /* the box over a cell on the page (components/FigureCells.tsx): the page's own face and ground, a box in the orange; nothing under it moves */
-.forward-only-editor-wrap .wz-fig-cell-in{ box-sizing:border-box; margin:0; padding:0 .25em; border:0; outline:2px solid #E0702B; outline-offset:-1px; color:inherit; border-radius:0; }
-.forward-only-editor-wrap .wz-fig-cell-in:focus{ outline:2px solid #E0702B; }
+.wz-fig-cell-in{ box-sizing:border-box; margin:0; padding:0 .25em; border:0; outline:2px solid #E0702B; outline-offset:-1px; color:inherit; border-radius:0; }
+.wz-fig-cell-in:focus{ outline:2px solid #E0702B; }

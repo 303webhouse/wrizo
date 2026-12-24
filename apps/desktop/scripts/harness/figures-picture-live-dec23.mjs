@@ -124,7 +124,7 @@ await withHarness(async (app) => {
   await press('[data-figure-up]', 600);
   g = await geo();
   const afterUp = g.text.startsWith(`${A}\n\n![A harbour at dawn]`) && g.text.includes(`}\n\n${B}\n\n${C}`) && words(g.text) === SEED;
-  ok('P5 down puts it below the next paragraph, up puts it back; every word as it was', afterDown && afterUp, { afterDown, afterUp, downText, text: g.text.slice(0, 260) });
+  ok('P5 down puts it below the next paragraph, up puts it back; every word as it was', afterDown && afterUp, { afterDown, afterUp, downText, misses, tools: await ev("({ t: !!document.querySelector('[data-figure-tools]'), op: document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open'), pe: (() => { const e = document.querySelector('[data-figure-down]'); return e ? getComputedStyle(e).pointerEvents : null; })() })") });
 
   // P6
   await press('[data-figure-fit=half]', 500);
@@ -133,7 +133,7 @@ await withHarness(async (app) => {
   await caretAtEndOf(C); await sleep(200);
   await app.keyCombo('z'); await sleep(900);
   g = await geo();
-  ok('P6 the page\'s own Ctrl Z takes the last act (the width) back as one step; the picture is still drawn, with its other facts', half && !(LINEOF(g.text) ?? '').includes('fit=half') && (LINEOF(g.text) ?? '').includes('fit=two-thirds') && g.figs === 1 && words(g.text) === SEED, { half, line: LINEOF(g.text), figs: g.figs, wordsOk: words(g.text) === SEED, text: g.text.slice(0, 300) });
+  ok('P6 the page\'s own Ctrl Z takes the last act (the width) back as one step; the picture is still drawn, with its other facts', half && !(LINEOF(g.text) ?? '').includes('fit=half') && (LINEOF(g.text) ?? '').includes('fit=two-thirds') && g.figs === 1 && words(g.text) === SEED, { half, misses: misses.slice(-2), line: LINEOF(g.text), figs: g.figs, wordsOk: words(g.text) === SEED, text: g.text.slice(0, 300) });
 
   // P7
   await press('[data-figure-remove]', 700);

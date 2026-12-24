@@ -1,6 +1,7 @@
 // A CELL TYPED IN WHERE IT STANDS (INK, Dec 23; Fable's figures-build-brief-dec23.md, tip 3; the Wrizors' set 3, picture 06). A press on a cell of a table on the page opens ONE box over that cell, the size of the cell, in the page's own face; what she types goes into
-// the table's words as she types it (store/figureTable.ts, through the page's own door, one coalesced step of Undo). Tab goes to the next box, Enter to the next row (at the end, a new row is made), Shift+Tab back, Escape shuts it. A spreadsheet pasted in
+// the table's words as she types it (store/figureTable.ts, through the page's own door, one coalesced step of Undo). The box is a fixed layer on the document, put by the cell's own screen rect (a transformed or scrolled parent cannot throw it). Tab goes to the next box, Enter to the next row (at the end, a new row is made), Shift+Tab back, Escape shuts it. A spreadsheet pasted in
 // (tabs and line breaks) fills from this cell on. The box is laid OVER the page and moves nothing: the page's own rect is the same with it open (Page Is Primary).
+import { createPortal } from 'react-dom';
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type RefObject } from 'react';
 import { setCell, useCell } from '../store/figureCell';
 import { editFigures } from '../store/figureEdit';
@@ -25,7 +26,7 @@ function groundOf(el: HTMLElement): string {
   return 'Canvas';
 }
 
-export const FigureCells = memo(function FigureCells({ editorRef, wrapRef }: { editorRef: RefObject<HTMLElement | null>; wrapRef: RefObject<HTMLElement | null> }) {
+export const FigureCells = memo(function FigureCells({ editorRef }: { editorRef: RefObject<HTMLElement | null> }) {
   const cell = useCell();
   const box = useRef<HTMLInputElement>(null);
   const [at, setAt] = useState<{ left: number; top: number; width: number; height: number; ground: string; font: string } | null>(null);
@@ -38,16 +39,16 @@ export const FigureCells = memo(function FigureCells({ editorRef, wrapRef }: { e
 
   // where the cell is on the screen now, and again whenever the page draws the table again (each key of hers does)
   const place = useCallback(() => {
-    const cur = live.current, editor = editorRef.current, wrap = wrapRef.current;
-    if (!cur || !cur.editing || !editor || !wrap) { setAt(null); return; }
-    const rect = cellBox(editor, cur.nth, cur.r, cur.c), w = wrap.getBoundingClientRect();
+    const cur = live.current, editor = editorRef.current;
+    if (!cur || !cur.editing || !editor) { setAt(null); return; }
+    const rect = cellBox(editor, cur.nth, cur.r, cur.c);
     if (!rect) { setAt(null); return; }
     const cs = getComputedStyle(editor);
     setAt((p) => {
-      const n = { left: Math.round(rect.left - w.left), top: Math.round(rect.top - w.top), width: Math.round(rect.width), height: Math.round(rect.height), ground: groundOf(editor), font: cs.font };
+      const n = { left: Math.round(rect.left), top: Math.round(rect.top), width: Math.round(rect.width), height: Math.round(rect.height), ground: groundOf(editor), font: cs.font };
       return p && p.left === n.left && p.top === n.top && p.width === n.width && p.height === n.height ? p : n;
     });
-  }, [editorRef, wrapRef]);
+  }, [editorRef]);
   useLayoutEffect(() => {
     place();
     const editor = editorRef.current;
@@ -57,7 +58,8 @@ export const FigureCells = memo(function FigureCells({ editorRef, wrapRef }: { e
     const mo = new MutationObserver(later);
     mo.observe(editor, { childList: true, subtree: true });
     window.addEventListener('resize', later);
-    return () => { cancelAnimationFrame(frame); mo.disconnect(); window.removeEventListener('resize', later); };
+    window.addEventListener('scroll', later, true);   // the page's own scroller, or any other
+    return () => { cancelAnimationFrame(frame); mo.disconnect(); window.removeEventListener('resize', later); window.removeEventListener('scroll', later, true); };
   }, [cellKey, place, editorRef]);
 
   // the cell's words when she comes to it; the box takes the focus
@@ -126,10 +128,11 @@ export const FigureCells = memo(function FigureCells({ editorRef, wrapRef }: { e
   };
 
   if (!cell || !cell.editing || !at) return null;
-  return (
+  return createPortal(
     <input ref={box} className="wz-fig-cell-in" data-figure-cell-in="" aria-label="Cell" spellCheck={false} value={value}
-      style={{ position: 'absolute', left: at.left, top: at.top, width: at.width, height: at.height, background: at.ground, font: at.font, zIndex: 3 }}
+      style={{ position: 'fixed', left: at.left, top: at.top, width: at.width, height: at.height, background: at.ground, font: at.font, zIndex: 60 }}
       onChange={(e) => type(e.target.value)} onKeyDown={key} onPaste={paste}
-      onBlur={() => { const cur = live.current; if (cur && cur.editing) setCell({ ...cur, editing: false }); }} />
+      onBlur={() => { const cur = live.current; if (cur && cur.editing) setCell({ ...cur, editing: false }); }} />,
+    document.body,
   );
 });
