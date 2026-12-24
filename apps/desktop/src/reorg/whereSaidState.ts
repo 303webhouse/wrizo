@@ -19,6 +19,9 @@ export const shutSaid = (): void => setSaid({ ...SHUT, summon: look.summon });
 /** Another door (the Names tab's number) asks for one name's lines: the Back menu opens on them. */
 export const summonSaid = (card: { board: string; card: string }): void => setSaid({ open: true, card, cur: null, light: null, shut: [], summon: look.summon + 1 });
 export const useSaid = (): SaidLook => useSyncExternalStore(subscribe, () => look);
+/** Just whether the list is open, and just the Names tab's asking: who reads one of these is drawn again only when it changes. */
+export const useSaidOpen = (): boolean => useSyncExternalStore(subscribe, () => look.open);
+export const useSaidSummon = (): number => useSyncExternalStore(subscribe, () => look.summon);
 
 /** A press on a line is taking her to Section `id`: the Back menu there opens on the list again. */
 export function carrySaid(id: string): void { carry = { id, at: Date.now() }; }

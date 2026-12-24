@@ -77,7 +77,8 @@ await withHarness(async (app) => {
       W.wrizoCreateJournalPage({ id: ${J(ids.one)}, text: ${J(ONE)}, projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:00.000Z' });
       W.wrizoCreateJournalPage({ id: ${J(ids.seven)}, text: ${big ? 'Array.from({ length: 3000 }, (_, i) => (i % 30 === 0 ? "Maren counted the hulls at the Harbour. " : "") + "the tide came in under the quay and went out again ".repeat(10) + ".").join("\\n\\n")' : J(SEVEN)}, projectId: b.id, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:01.000Z' });
       W.wrizoCreateJournalPage({ id: ${J(ids.board)}, text: 'People', pageType: 'board', projectId: a.id, origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z', boxes: ${J(BOXES)} });
-      ${story ? "W.wrizoPatchProject(b.id, { docSettings: { menuType: 'story' } });" : ''}
+      ${story ? `W.wrizoPatchProject(b.id, { docSettings: { menuType: 'story' } });
+      W.wrizoCreateJournalPage({ id: ${J(ids.looseBoard)}, text: 'Kin', pageType: 'board', projectId: b.id, origin: 'project', source: 'page', createdAt: '2026-04-03T00:00:00.000Z', boxes: ${J([def('person', 'Person', [{ id: 'alsocalled', name: 'Also Called', type: 'text' }]), card('jory2', 'Jory Oake\nHer brother, again.', 0.05, 0.05, { cardKind: 'person', fields: { alsocalled: 'Jory' } })])} });` : ''}
       ${shelf ? `const s = W.wrizoCreateProject('A Loose Tale'); W.wrizoPatchProject(s.id, { docSettings: { menuType: 'story' } });
       W.wrizoCreateJournalPage({ id: ${J(ids.loose)}, text: 'Dob rowed out. Nobody saw Dob land.', projectId: s.id, origin: 'project', source: 'page', createdAt: '2026-04-03T00:00:00.000Z' });
       W.wrizoCreateJournalPage({ id: ${J(ids.looseBoard)}, text: 'Who', pageType: 'board', projectId: s.id, origin: 'project', source: 'page', createdAt: '2026-04-03T00:00:01.000Z', boxes: ${J([def('person', 'Person', [{ id: 'alsocalled', name: 'Also Called', type: 'text' }]), card('dob', 'Dob\nRows.', 0.05, 0.05, { cardKind: 'person' })])} });
@@ -210,7 +211,7 @@ await withHarness(async (app) => {
   ok('D15 a Person\'s own Card carries the row; her lines open under it, and a press goes to the Page with the list on that name',
     onCard === 'Where Did I Say That?3 Lines ▸' && under.length === 3 && landed[0].includes(ids.one) && landed[1] === 'Jory Oake' && typeof caretAt === 'string' && caretAt.endsWith('had been. '), { onCard, under, landed, caretAt });
 
-  // D16: the Names tab's number
+  // D16: the Names tab's number (the Names tab reads this Page's own Boards; the same name has a Card on Chapter One's too, so the list's row is that one's)
   ids = await open({ width: 1366, height: 768, story: true });
   if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await press('.wz-sliver-grip', 1100);
   await press('#wz-sliver-tab-names', 700);

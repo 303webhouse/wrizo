@@ -51,8 +51,8 @@ import type { TutorMessage } from '../types';
 import { FeedbackLenses, WorkshopCounts } from '../reorg/backMenu/LensPanel';
 import { AnalyzeProject, analyzeOn, useAnalyzeKept } from '../reorg/backMenu/AnalyzeProject';
 import { MarksList } from '../reorg/backMenu/MarksList';
-import { WhereSaid, WhereSaidDoor } from '../reorg/WhereSaid';
-import { saidCarried, shutSaid, useSaid } from '../reorg/whereSaidState';
+import { SaidSwitch, WhereSaidDoor } from '../reorg/WhereSaid';
+import { saidCarried, shutSaid, useSaidSummon } from '../reorg/whereSaidState';
 import { saidOffered } from '../reorg/whereSaidRead';
 import { docOfPage } from '../reorg/backMenu/planPart';
 import { SplitHost } from '../reorg/split/SplitHost';
@@ -233,7 +233,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // WHERE DID I SAY THAT? (MOBILE-B; reorg/WhereSaid.tsx): a door under Feedback's lenses on a Page of words or a script; it uses no AI, so the tab stays for it with No AI on
   // asked when the Page or the menu's opening changes, never on a key: it reads her Project's Boards
   const saidHere = useMemo(() => lensFrame && !inJournal && saidOffered(entry.id), [lensFrame, inJournal, entry.id, open]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const said = useSaid();
+  const summon = useSaidSummon();   // the one thing of the list this menu watches: a whole redraw of it on a very long Page is the cost, so the list watches itself (SaidSwitch)
   const noTutorTab = noAiHere && !hasKept && !(back && foldExport && publishing) && !inWorkshop && !analyzeHere && !marksHere && !saidHere;   // in Workshop the tab holds the counts, which use no AI
   const rightTab: RightTab | 'plan' | 'export' = promptsOnly ? 'tutor' : exportOn && exportTab ? 'export' : planOn ? 'plan' : noTutorTab && tabState === 'tutor' ? 'links' : tabState;
   // MOBILE-B (Send to Desk): a quiet dot on the Assets tab while a Board of this Doc holds a note from the phone she has not looked at yet; looking is device memory (store/phoneMark.ts)
@@ -246,8 +246,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // a press on a line of Where Did I Say That? brought her here: the menu opens on the list again; a Page opened any other way starts with it shut
   useEffect(() => { if (back && saidCarried(entry.id)) { setExportOn(false); setPlanOn(false); setTabState('tutor'); setOpen(true); } else shutSaid(); }, [back, entry.id]);
   // the Names tab's Mentions number asks for that name's lines: the menu opens on them
-  const summoned = useRef(said.summon);
-  useEffect(() => { if (said.summon === summoned.current) return; summoned.current = said.summon; if (back) { setExportOn(false); setPlanOn(false); setTabState('tutor'); setOpen(true); } }, [back, said.summon]);
+  const summoned = useRef(summon);
+  useEffect(() => { if (summon === summoned.current) return; summoned.current = summon; if (back) { setExportOn(false); setPlanOn(false); setTabState('tutor'); setOpen(true); } }, [back, summon]);
   // THE REORG'S SEARCH (reorg/search/, POLISH): while it is open it takes this menu's place (the tab row and every tab's body give way to the
   // search menu) and the drawer stands open; closing it gives the menu back as it was (open on its tab, or shut). The search outlives a page,
   // so a page that opens while it is open opens this drawer on it. With the switch off `back` is false and none of this runs.
@@ -1074,7 +1074,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} />}
           {rightTab === 'tutor' && (
             <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>
-            {saidHere && said.open && !promptsOnly ? <WhereSaid entryId={entry.id} /> : promptsOnly ? (<>
+            <SaidSwitch entryId={entry.id} on={saidHere && !promptsOnly}>{promptsOnly ? (<>
               <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId={inJournal ? undefined : 'wz-sprint-note'} />
               <TutorAgree asked={agreeAsked && consultantOn} />
               {consultantOn && <MadeByAi />}
@@ -1359,7 +1359,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 {meterState.text}
               </div>
             )}
-            </>)}
+            </>)}</SaidSwitch>
             </div>
           )}
           {back && rightTab === 'plan' && <BackPlan entry={entry} mode={mode} />}

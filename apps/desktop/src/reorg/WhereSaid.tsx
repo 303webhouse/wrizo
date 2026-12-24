@@ -8,6 +8,7 @@ import { rangeFromPlainOffsets, setCaretOffset } from '../store/caretOffset';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { cardForms, linesOf, mentionRows, mentionsOf, type Line, type SaidRow } from '../store/mentions';
 import { editorPlainText } from '../store/lineRows';
+import { nameKey } from '../store/cardNames';
 import { boardName } from '../store/entryText';
 import { flushNow, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
@@ -18,7 +19,7 @@ import { useProjectName } from './ReorgRail';
 import { goOpenScript, openScriptPlace, wantJump } from './search/openScript';
 import { startBoardTrip } from './split/fullTrip';
 import { saidKind, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
-import { carrySaid, setSaid, shutSaid, useSaid } from './whereSaidState';
+import { carrySaid, setSaid, shutSaid, useSaid, useSaidOpen } from './whereSaidState';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 const lineKey = (l: Line): string => `${l.section} ${l.element ?? ''} ${l.from}`;
@@ -72,6 +73,14 @@ function marked(line: Line): ReactNode[] {
   });
   out.push(line.sentence.slice(at));
   return out;
+}
+
+/** The row for a Card: its own, or (two Cards of one name are one row) the row of that name. */
+function rowFor(scope: SaidScope, rows: readonly SaidRow[], card: { board: string; card: string }): SaidRow | null {
+  const own = rows.find((r) => r.board === card.board && r.card === card.card);
+  if (own) return own;
+  const found = cardForms(scope.boards, card.board, card.card);
+  return found ? rows.find((r) => nameKey(r.name) === nameKey(found.card.name)) ?? null : null;
 }
 
 /** Her lines, a heading for each Page (and Section, where a Page has several), each sentence a press to its place. */
@@ -170,7 +179,7 @@ function SaidView({ entryId }: { entryId: string }) {
   // the name she opened, worked out once for each reading. Counted as the Names tab counts: her Card's name and Also Called; a first name alone is looked for but not counted until it is in Also Called
   const opened = useMemo(() => {
     const card = look.card;
-    const row = card && read ? read.rows.find((r) => r.board === card.board && r.card === card.card) ?? null : null;
+    const row = card && read ? rowFor(read.scope, read.rows, card) : null;
     if (!row || !read) return null;
     const found = cardForms(read.scope.boards, row.board, row.card);
     const own = found ? { name: found.card.name, also: found.card.also } : null;
@@ -297,3 +306,9 @@ function SaidView({ entryId }: { entryId: string }) {
   );
 }
 export const WhereSaid = memo(SaidView);
+
+/** Feedback's own body, or the list in its place. It alone watches for the list opening, so a press draws this and not the whole menu. */
+export function SaidSwitch({ entryId, on, children }: { entryId: string; on: boolean; children: ReactNode }) {
+  const open = useSaidOpen();
+  return <>{on && open ? <WhereSaid entryId={entryId} /> : children}</>;
+}
