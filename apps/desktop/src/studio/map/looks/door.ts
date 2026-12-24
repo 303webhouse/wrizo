@@ -12,7 +12,8 @@ export function sizeFor(w: number, h: number, sharp: number): { w: number; h: nu
   return { w: Math.round(w * s), h: Math.round(h * s) };
 }
 
-export interface Wish extends Choices { held: string; w: number; h: number; look: string }
+/** `cover`: her woods and marshes as the land keeps them (holdCover's text); left out where it keeps none, and the land grows its own */
+export interface Wish extends Choices { held: string; w: number; h: number; look: string; cover?: string }
 /** a finished picture, and how long the worker took over it (0 for one kept from before) */
 export interface Picture { image: ImageData; ms: number }
 export interface Painter {
@@ -30,7 +31,7 @@ const pictures = new Map<string, Picture>();
 const KEPT = 6;
 // the worn ground of the last two lands, which a worker sends back as soon as it has it: a worker ended for a newer wish costs no second wearing
 const grounds = new Map<string, NonNullable<Done['relief']>>();
-const keyOf = (w: Wish): string => `${w.look} ${w.w}x${w.h} ${w.view ?? ''} ${w.night ? 'n' : 'd'} ${w.colours ? JSON.stringify(w.colours) : ''} ${w.keep ? JSON.stringify(w.keep) : ''} ${w.held}`;
+const keyOf = (w: Wish): string => `${w.look} ${w.w}x${w.h} ${w.view ?? ''} ${w.night ? 'n' : 'd'} ${w.colours ? JSON.stringify(w.colours) : ''} ${w.keep ? JSON.stringify(w.keep) : ''} ${w.cover === undefined ? '' : `=${w.cover}`} ${w.held}`;
 
 // a painter of small pictures (Randomize's five lands) brings a shelf of its own, so that they don't push the sheet's pictures off this one
 export function painter(make: () => Worker = () => new InlineWorker(), shelf: Map<string, Picture> = pictures, most = KEPT): Painter {
