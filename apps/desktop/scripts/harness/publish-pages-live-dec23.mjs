@@ -21,7 +21,7 @@ const SETUP = (name) => ({ margins: 'normal', lineSpacing: 1.6, ...(name ? { nam
 const FIGURE = '```figure:table Cargo landed\n' + Array.from({ length: 24 }, (_, i) => `row ${i} | ${i * 3}`).join('\n') + '\n```';
 const WITH_FIGURE = `${text(5)}\n${FIGURE}\n${text(3)}`;
 const DOCS = {
-  mill: [['pp-1', text(10), SETUP('Chapter One')], ['pp-2', text(6), SETUP('Chapter Two')], ['pp-3', text(6), SETUP('Chapter Three')]],
+  mill: [['pp-1', text(10), SETUP('Chapter One')], ['pp-2', text(12), SETUP('Chapter Two')], ['pp-3', text(6), SETUP('Chapter Three')]],
   weir: [['pp-w', text(16), null]],
   lock: [['pp-l', WITH_FIGURE, SETUP()]],
   long: [['pp-long', text(720), SETUP()]],
