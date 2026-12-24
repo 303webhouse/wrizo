@@ -30,7 +30,8 @@ export function cardsSaying(boards: readonly BibleBoard[], boardId: string, card
       if (nameKey(name) === self) words = words.slice(words.indexOf('\n') + 1 || words.length);
       const fields = rowsOfCard(boxes, card).filter((f) => f.id !== ALSO && f.name?.trim().toLowerCase() !== 'also called' && typeof f.value === 'string');
       const id = `${board.id} ${card.id}`;
-      pages.push({ id, sections: [{ id: 'words', text: words }, ...fields.map((f) => ({ id: f.id, text: f.value as string }))] });
+      // linesOf tells her lines apart by section and place (store/mentions.ts), so each section carries its Card's own id: two Cards that say the name at the same place are two lines
+      pages.push({ id, sections: [{ id: `${id} words`, text: words }, ...fields.map((f) => ({ id: `${id} ${f.id}`, text: f.value as string }))] });
       who.set(id, { board: board.id, boardName: board.name, card: card.id, name: name.slice(0, 60) });
     }
   }
