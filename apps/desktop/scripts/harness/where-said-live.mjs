@@ -255,24 +255,37 @@ await withHarness(async (app) => {
   // the menu's own cost on so long a Page: a lens opened (a plain redraw of Feedback), timed the same way
   const own = await ev(`new Promise((done) => { const head = document.querySelector('.wz-lens-head'); if (!head) { done(null); return; } const t0 = performance.now(); head.click(); const look = () => { if (document.querySelector('.wz-lens-prompts')) { done(Math.round(performance.now() - t0)); return; } if (performance.now() - t0 > 20000) { done(-1); return; } requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
   await sleep(1200);
-  // which piece of Feedback's leaving costs a restyle of the whole page: each taken out and put back, and the list's own put in, with a layout forced after each
-  const probe = await ev(`(() => { const body = document.querySelector('.wz-tutor-body'); if (!body) return null; const force = () => { const t = performance.now(); void document.querySelector('.forward-only-editor').offsetHeight; void getComputedStyle(document.querySelector('.forward-only-editor')).color; return Math.round(performance.now() - t); }; force(); const out = [];
-    for (const el of Array.from(body.children)) { const next = el.nextSibling; el.remove(); const off = force(); body.insertBefore(el, next); const on = force(); out.push([el.tagName.toLowerCase() + '.' + String(el.className || '').split(' ')[0], off, on]); }
-    const d = document.createElement('div'); d.className = 'wz-said'; d.innerHTML = '<input type="search" class="wz-said-find"><ul class="wz-said-rows"><li><button class="wz-said-row">x</button></li></ul>'; body.appendChild(d); out.push(['+list', force()]); d.remove(); out.push(['-list', force()]);
-    return out; })()`);
-  await sleep(600);
   // where the time goes: the browser's own counts either side of the press, and the page's width
   await app.cdp('Performance.enable');
   const counts = async () => Object.fromEntries((await app.cdp('Performance.getMetrics')).metrics.filter((x) => ['ScriptDuration', 'LayoutDuration', 'RecalcStyleDuration', 'TaskDuration', 'LayoutCount'].includes(x.name)).map((x) => [x.name, x.value]));
   const widthOf = () => ev("Math.round(document.querySelector('.forward-only-editor').getBoundingClientRect().width)");
   const cBefore = await counts(), wide0 = await widthOf();
+  // and why: the browser's own note of what it restyled and for what reason
+  await app.cdp('Tracing.start', { transferMode: 'ReturnAsStream', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.invalidationTracking'] } });
   const ms = await ev(`new Promise((done) => { const t0 = performance.now(); document.querySelector('[data-said-door]').click(); const look = () => { if (document.querySelector('[data-said="list"] [data-said-row]')) { done(Math.round(performance.now() - t0)); return; } if (performance.now() - t0 > 20000) { done(-1); return; } requestAnimationFrame(look); }; requestAnimationFrame(look); })`);
   const cAfter = await counts(), wide1 = await widthOf();
+  const why = await (async () => {
+    const done = app.waitEvent('Tracing.tracingComplete', 40000);
+    await app.cdp('Tracing.end');
+    const got = await done; const stream = (got?.params ?? got)?.stream;
+    if (!stream) return 'no trace';
+    let text = '';
+    for (;;) { const chunk = await app.cdp('IO.read', { handle: stream, size: 1 << 20 }); text += chunk.base64Encoded ? Buffer.from(chunk.data, 'base64').toString() : chunk.data; if (chunk.eof) break; }
+    const all = JSON.parse(text); const events = Array.isArray(all) ? all : all.traceEvents;
+    const tally = new Map(), count = (k, n = 1) => tally.set(k, (tally.get(k) || 0) + n);
+    const recalc = [];
+    for (const e of events) {
+      const d = e.args?.data ?? e.args?.beginData ?? {};
+      if (e.name === 'UpdateLayoutTree' && (e.args?.elementCount ?? 0) > 200) recalc.push([e.args.elementCount, Math.round((e.dur ?? 0) / 1000)]);
+      if (/InvalidationTracking/.test(e.name)) count([e.name.replace('InvalidationTracking', ''), d.reason ?? '', d.nodeName ?? '', d.extraData ?? d.changedClass ?? d.changedAttribute ?? d.changedPseudo ?? d.selectorPart ?? ''].join('|'));
+    }
+    return { recalc: recalc.slice(0, 6), top: [...tally].sort((a, b) => b[1] - a[1]).slice(0, 14) };
+  })();
   const spent = Object.fromEntries(Object.keys(cAfter).map((k) => [k, k === 'LayoutCount' ? cAfter[k] - cBefore[k] : Math.round((cAfter[k] - cBefore[k]) * 1000)]));
   await app.cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
   const words = await ev("document.querySelector('.forward-only-editor').textContent.split(/\\s+/).filter(Boolean).length");
   const parts = await ev("document.querySelector('[data-said=\"list\"]')?.dataset.ms ?? null");
-  ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words, readAndCount: parts, aLensOpenedTheSameWay: own, spent, width: [wide0, wide1], probe });
+  ok('D13 300,000 words open in under 300 ms with the processor slowed four times', ms >= 0 && ms < 300, { ms, words, readAndCount: parts, aLensOpenedTheSameWay: own, spent, width: [wide0, wide1], why });
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 
