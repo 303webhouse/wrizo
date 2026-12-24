@@ -139,6 +139,7 @@ import { announceKeptBoth, noteMerge } from '../store/mergeNotice';
 import { mapCaretThrough, mergeText } from '../store/textMerge';
 import { throughArrival } from '../store/undoRebase';
 import { CARET_HOME, CARET_PLACED } from '../store/caretPlaced';
+import { lightPressed } from '../reorg/search/searchLight';
 
 /** W5 - the glow for a page born from a step: a STABLE ref callback (one function for the module), so a re-render never re-fires it; celebrateReturnChip itself is once-per-element. */
 const glowStepChip = (el: HTMLElement | null): void => { if (el) celebrateReturnChip(el); };
@@ -832,13 +833,7 @@ function PageEditorView({ id }: { id: string }) {
     const range = rangeFromPlainOffsets(ed, at.start, at.end);
     if (!range) return;
     range.startContainer.parentElement?.scrollIntoView({ block: 'nearest' });
-    const lit = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights, Lit = (window as unknown as { Highlight?: new (r: Range) => unknown }).Highlight;
-    if (!lit || !Lit) return;
-    // Search's own mark, the one for the find she is on, and no name of its own: each ::highlight() name in the sheets is worked out again for everything the first key redraws (keyflip-live: 213 before the
-    // sixth name, 230 with it; Fable, Dec 23). What Search had marked comes back after.
-    const CUR = 'wz-search-cur', mine = new Lit(range), was = lit.get(CUR);
-    lit.set(CUR, mine);
-    window.setTimeout(() => { if (lit.get(CUR) !== mine) return; if (was) lit.set(CUR, was); else lit.delete(CUR); }, 2200);
+    lightPressed(range);   // Search's own mark, the one for the find she is on (reorg/search/searchLight.ts)
   };
   useEffect(() => {
     // two frames: after the editor's own mount has landed the caret

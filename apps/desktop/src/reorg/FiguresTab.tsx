@@ -25,6 +25,7 @@ import { flushNow, getJournalEntry, saveJournalEntry } from '../store/persistenc
 import { routeForEntry } from '../store/routeForEntry';
 import { movingToSection } from './menuCarry';
 import { partsOfDoc } from './partsSeam';
+import { lightPressed } from './search/searchLight';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 const AFTER_MS = 2000;
@@ -397,11 +398,7 @@ function land(editor: HTMLElement, row: FigureRow): void {
   const range = rangeFromPlainOffsets(editor, row.start, Math.min(row.end, row.start + 1));
   if (!range) return;
   range.startContainer.parentElement?.scrollIntoView({ block: 'center' });
-  const lit = (CSS as unknown as { highlights?: Map<string, unknown> }).highlights, Lit = (window as unknown as { Highlight?: new (r: Range) => unknown }).Highlight;
-  if (!lit || !Lit) return;
-  const CUR = 'wz-search-cur', mine = new Lit(range), was = lit.get(CUR);
-  lit.set(CUR, mine);
-  window.setTimeout(() => { if (lit.get(CUR) !== mine) return; if (was) lit.set(CUR, was); else lit.delete(CUR); }, 2200);
+  lightPressed(range);
 }
 
 /** A figure in another Section: once that Section is the one on the screen (its words up to the figure), and its own mount has settled her caret. */
