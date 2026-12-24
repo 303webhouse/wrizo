@@ -163,13 +163,14 @@ export async function savePicture(w: Wanted): Promise<boolean> {
     flushSync(() => signs.render(<>
       {look !== 'machina' ? <canvas data-map-look={look} data-view={w.view ?? '2d'} style={{ display: 'none' }} /> : null}
       <NorthMark boxes={boxes} pageWidthPx={px} />
+      <div className="wz-board-ink-sheet" />
       {shown.map((b) => (
         <div key={b.id} className="board-box wz-place" data-place={b.id} data-kind={b.kind} data-sign={places.get(b.id)!.sign.kind} data-selected="false"
           style={{ position: 'absolute', ...signBox(places.get(b.id)!.sign, b, px, 1) }}><PlaceSign place={places.get(b.id)!} zoom={1} look={look} view={w.view} /></div>
       ))}
     </>));
     // all that is read from the page is read now: the room may be turned while the land is painted
-    const under = paper(stage.sheet), dark = darkSheetInk(stage.sheet), colour = inkColor();
+    const under = paper(stage.sheet), dark = darkSheetInk(stage.sheet.querySelector('.wz-board-ink-sheet') ?? stage.sheet), colour = inkColor();   // as her ink's own layer has it
     const land = read(w.held);
     if (!land) return false;
     const out = sized(), to = out.getContext('2d')!;
