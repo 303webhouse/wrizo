@@ -662,7 +662,8 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         void placePictures(files);
       };
       const onFigurePress = (e: MouseEvent) => {
-        const row = e.target instanceof Element ? e.target.closest('.md-fig')?.closest<HTMLElement>('.wz-row') : null;
+        const row = e.target instanceof Element ? e.target.closest<HTMLElement>('.wz-row') : null;   // a figure's row, whichever of its parts took the press
+        if (row && !row.querySelector('.md-fig')) return;
         if (row && selectFigureOfRow(el, row)) {
           e.preventDefault(); el.focus({ preventScroll: true });
           const pic = row.querySelector<HTMLElement>('.md-fig-picture[data-file]');   // a press on a picture opens its tools in the Figures tab, when it is on the screen

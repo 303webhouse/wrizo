@@ -27,6 +27,8 @@
 .forward-only-editor .md-fig-pcap::before{ content:attr(data-t); }
 .forward-only-editor .md-fig-pcap[data-n]:not([data-n=""])::after{ content:attr(data-n); margin-left:.5em; color:color-mix(in srgb, currentColor 55%, #E0702B); }
 .forward-only-editor .md-fig-head{ display:block; position:relative; height:1lh; }
+/* the later lines of a block lie under its drawing: a press anywhere on the block reaches the drawing (the rows paint after it, so they must not take the press) */
+.forward-only-editor .wz-row:has(> .md-fig-body){ pointer-events:none; }
 .forward-only-editor .md-fig-art{ position:absolute; left:0; top:0; z-index:1; width:var(--fw, 100%); max-width:100%; }
 .forward-only-editor .md-fig-ln{ display:block; box-sizing:border-box; height:1lh; overflow:hidden; white-space:nowrap; }
 .forward-only-editor .md-fig-cap::before{ content:attr(data-t); font-weight:600; }
