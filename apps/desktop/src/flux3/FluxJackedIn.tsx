@@ -28,6 +28,7 @@ import { useLeaveKeys } from './useLeaveKeys';
 import { effectivePage } from '../store/themePrefs';
 import { FluxCorridor } from './FluxCorridor';
 import { FluxJackedHints } from './FluxJackedHints';
+import { holdsRows, rowsIn } from '../store/lineRows';
 
 export const COMPILE_PAUSE_MS = 700;   // the pause the compile waits for (the Glitch bar's and the gutter's own pause)
 export const COMPILE_LINES = 2;        // the caret's line is 0, the line above it 1: from 2 up, the words compile
@@ -82,9 +83,8 @@ const setSignalHighlight = (ranges: Range[]): void => {
 // the editor's lines: its direct children (Draft's are `.wz-row` spans, Free Write's plain line elements: useTypewriterFade's caretRow says the same)
 const rowsOf = (ed: HTMLElement): HTMLElement[] => {
   if (isSequence(ed)) return [...ed.querySelectorAll<HTMLElement>('.script-el')];
-  const kids = [...ed.children] as HTMLElement[];
-  const rows = kids.filter((c) => c.classList.contains('wz-row'));
-  return rows.length ? rows : kids;
+  const rows = rowsIn(ed);   // Draft's, in chunks on a long page (store/lineRows.ts)
+  return rows.length ? rows : ([...ed.children] as HTMLElement[]);
 };
 // the line (a direct child of the editor) that holds a node
 const rowOf = (n: Node | null, ed: HTMLElement): HTMLElement | null => {
@@ -94,7 +94,8 @@ const rowOf = (n: Node | null, ed: HTMLElement): HTMLElement | null => {
     return row && ed.contains(row) ? row : null;
   }
   let e: Node | null = n;
-  while (e && e.parentNode !== ed) e = e.parentNode;
+  while (e && !holdsRows(ed, e.parentNode)) e = e.parentNode;
+  if (e && e !== ed && holdsRows(ed, e)) e = (e as Element).querySelector(':scope > .wz-row');   // a chunk is not a line: its first row is
   return e && e.nodeType === Node.ELEMENT_NODE ? (e as HTMLElement) : null;
 };
 // the caret's line box. A collapsed range often has no rect of its own (at the end of a text node, or between rows), so it falls back to the text
@@ -105,8 +106,11 @@ const caretBox = (at: Range, ed: HTMLElement): DOMRect | null => {
   const c = at.startContainer;
   // a caret held at the editor's own boundary counts CHILD NODES (text nodes too), never only elements (the Wrizors' S4 r9 review: on opening,
   // ed.children at that offset was nothing, so the open's own pause found no caret and compiled nothing)
-  const before = c === ed ? (ed.childNodes[at.startOffset - 1] ?? null) : null;
-  const row: Node | null = c === ed ? before : rowOf(c, ed);
+  // a long page's chunks have edges of their own (store/lineRows.ts): a caret held on one is read the same way, stepping into a chunk, or out of its start to what stands before it
+  const edge = holdsRows(ed, c);
+  let before: Node | null = edge ? (c.childNodes[at.startOffset - 1] ?? (c === ed ? null : c.previousSibling)) : null;
+  while (before && before !== ed && before.nodeType === Node.ELEMENT_NODE && holdsRows(ed, before)) before = before.lastChild;
+  const row: Node | null = edge ? before : rowOf(c, ed);
   if (!row) return null;
   const pre = document.createRange();
   pre.selectNodeContents(row);

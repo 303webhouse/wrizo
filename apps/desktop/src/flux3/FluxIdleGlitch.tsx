@@ -19,6 +19,7 @@ import { flourishPinned, useFlourish, useScreenTears } from '../store/flourish';
 import { useJacked } from './jackIn';
 import { bandHeight, beatOf, corrupt, pickKind, scatterCount, stageAt, type BeatKind, type Stage } from './glitchRamp';
 import { drawBand } from './glitchScreen';
+import { rowsIn } from '../store/lineRows';
 
 const TICK_MS = 100;
 const MENU = '.wz-cascade-panel[data-visible="true"]';
@@ -172,7 +173,9 @@ export function FluxIdleGlitch({ paperRef }: { paperRef: RefObject<HTMLElement |
       const editor = page.querySelector<HTMLElement>('.forward-only-editor');
       if (!editor) return null;
       const view = (page.querySelector<HTMLElement>('.mode-scroll') ?? page).getBoundingClientRect();
-      const lines = [...editor.children].filter((c) => c.firstChild);   // an empty line has no word to take
+      // her lines are the rows (a long page holds them in chunks, store/lineRows.ts), or the editor's own children where it has none
+      const rows = rowsIn(editor);
+      const lines = (rows.length ? rows : [...editor.children]).filter((c) => c.firstChild);   // an empty line has no word to take
       return oneBlock((lines.length ? lines : [editor]).filter((line) => { const r = line.getBoundingClientRect(); return r.bottom > view.top && r.top < view.bottom; }), view, band, false, 2);
     };
     // one region of chrome that is drawn and has a word to take
