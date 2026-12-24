@@ -2,7 +2,8 @@
 // cut at the head; else the person she kept (INK's figures, drawn by INK's own engine); else her initial, standing on the line. The drawing engine loads once, when a kept person is on the screen.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useFileUrl } from '../../store/useFileUrl';
-import { isKept } from '../../store/keptPerson';
+import { figureNumbers, isKept, keptOf } from '../../store/keptPerson';
+import { useSmall } from '../../studio/person3d/small';
 import type { Person } from '../../studio/people/types';
 
 export const GROUND = 690;
@@ -53,7 +54,7 @@ export function BigFigure({ who, tried, w, h, foot, air, side, ask }: { who: Lik
     <>
       <svg className="wz-who-big" width={w} height={h} data-who-figure={picture ? 'picture' : 'initial'} role="img" aria-label={who.name}>
         {floor}
-        {!picture && !isKept(who.kept) && <><text x={w / 2} y={h - foot - Math.round(w * 0.024)} textAnchor="middle" className="wz-who-initial" style={{ fontSize: Math.round(Math.min(w * 0.82, (h - foot - air - w * 0.024) / 0.74)) }}>{initialOf(who.name)}</text>{ask && <text x={w / 2} y={air > 100 ? 96 : 56} textAnchor="middle" className="wz-who-shape">{ask}</text>}</>}
+        {!picture && !keptOf(who.kept) && <><text x={w / 2} y={h - foot - Math.round(w * 0.024)} textAnchor="middle" className="wz-who-initial" style={{ fontSize: Math.round(Math.min(w * 0.82, (h - foot - air - w * 0.024) / 0.74)) }}>{initialOf(who.name)}</text>{ask && <text x={w / 2} y={air > 100 ? 96 : 56} textAnchor="middle" className="wz-who-shape">{ask}</text>}</>}
       </svg>
       {picture && url && <img className="wz-who-picture" src={url} alt={who.name} style={{ left: side / 2, right: side / 2, bottom: foot, width: `calc(100% - ${side}px)`, maxHeight: h - foot - air }} draggable={false} />}
     </>
@@ -64,11 +65,13 @@ export function BigFigure({ who, tried, w, h, foot, air, side, ask }: { who: Lik
 export function Bust({ who, w, h }: { who: Likeness; w: number; h: number }) {
   const e = useEngine(isKept(who.kept));
   const url = useFileUrl(who.file);
+  const three = useSmall(who.file ? null : figureNumbers(who.kept), 'head');
   const drawn = useDrawn(e, who, `who-kin-${who.name.replace(/[^a-zA-Z0-9]/g, '')}`);
   if (drawn && e) {
     const [l, t, r] = e.roomBox(drawn.p), s = h / 400, vw = w / s;
     return <svg viewBox={`${(l + r) / 2 - vw / 2} ${t - 26} ${vw} 400`} width={w} height={h} preserveAspectRatio="xMidYMin slice" aria-hidden="true" dangerouslySetInnerHTML={drawn.drawing} />;
   }
   if (who.file) return url ? <img src={url} alt="" width={w} height={h} style={{ objectFit: 'cover', objectPosition: 'top' }} draggable={false} /> : null;
+  if (three) return <img src={three.url} alt="" width={w} height={h} style={{ objectFit: 'cover', objectPosition: 'top' }} draggable={false} data-who-three="" />;
   return <span className="wz-who-kin-initial" aria-hidden="true">{initialOf(who.name)}</span>;
 }

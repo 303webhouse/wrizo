@@ -582,7 +582,7 @@ function Facts({ t, facts }: { t: T; facts: ReturnType<typeof cardFacts> }): Rea
   if (!facts.length) return null;
   return (
     <dl className="mc-facts">
-      {facts.map((f) => <div key={f.id}><dt>{f.name}</dt><dd>{f.file ? <CardPhoto t={t} file={f.file} /> : f.kept !== undefined ? <><span className="mc-kept" data-mc-kept="" aria-hidden="true">{f.kept}</span><span className="mc-oncomputer">{t('mobileKeptThere')}</span></> : f.text}</dd></div>)}
+      {facts.map((f) => <div key={f.id}><dt>{f.name}</dt><dd>{f.file ? <CardPhoto t={t} file={f.file} /> : f.kept !== undefined ? <><span className="mc-kept" data-mc-kept="" aria-hidden="true">{f.kept}</span>{!f.bare && <span className="mc-oncomputer">{t('mobileKeptThere')}</span>}</> : f.text}</dd></div>)}
     </dl>
   );
 }
