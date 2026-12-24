@@ -52,20 +52,20 @@ await withHarness(async (app) => {
     await press('#wz-sliver-tab-figures', 700);
     await soft("!!document.querySelector('[data-figures]')");
     // her caret after the second paragraph
-    await ev(`(() => { const ed = document.querySelector('.mode-scroll .forward-only-editor'); const rows = ed.querySelectorAll('.wz-row'); const t = rows[2].firstChild; let n = t; while (n && n.firstChild) n = n.firstChild; ed.focus({ preventScroll: true }); getSelection().collapse(n, n.data ? n.data.length : 0); return true; })()`);
+    await ev(`(() => { const ed = document.querySelector('.forward-only-editor'); const rows = ed.querySelectorAll('.wz-row'); const t = rows[2].firstChild; let n = t; while (n && n.firstChild) n = n.firstChild; ed.focus({ preventScroll: true }); getSelection().collapse(n, n.data ? n.data.length : 0); return true; })()`);
     await sleep(300);
     return id;
   };
-  const words = () => ev("document.querySelector('.mode-scroll .forward-only-editor').textContent");
+  const words = () => ev("document.querySelector('.forward-only-editor').textContent");
   const block = async () => ((await words()).match(/```figure:chart[^\n]*\n(?:[^\n]*\n)*?```/) || [null])[0];
   const type = async (sel, text) => { await press(sel, 150); await ev(`(() => { const e = document.querySelector(${J(sel)}); e.select && e.select(); return null; })()`); await app.cdp('Input.insertText', { text }); await sleep(700); };
-  const marks = () => ev("(() => { const c = document.querySelector('.mode-scroll .md-fig-chart wz-chart'); if (!c || !c.shadowRoot) return null; return { marks: c.shadowRoot.querySelectorAll('[data-mark]').length, fill: c.shadowRoot.querySelector('[data-mark]')?.getAttribute('fill'), words: c.shadowRoot.textContent.slice(0, 200) }; })()");
+  const marks = () => ev("(() => { const c = document.querySelector('.md-fig-chart wz-chart'); if (!c || !c.shadowRoot) return null; return { marks: c.shadowRoot.querySelectorAll('[data-mark]').length, fill: c.shadowRoot.querySelector('[data-mark]')?.getAttribute('fill'), words: (c.shadowRoot.querySelector('svg')?.textContent ?? '').slice(0, 300) }; })()");
 
   await open('machina', 2560, 1250);
   const before = await words();
   const order = await ev("[...document.querySelectorAll('[data-figure-make]')].map((b) => b.getAttribute('data-figure-make'))");
   await press('[data-figure-make="chart"]', 900);
-  const ghost = await ev("(() => { const g = document.querySelector('.mode-scroll .wz-row[data-chart-ghost]'); return g ? getComputedStyle(g, '::after').content : null; })()");
+  const ghost = await ev("(() => { const g = document.querySelector('.wz-row[data-chart-ghost]'); return g ? getComputedStyle(g, '::after').content : null; })()");
   const tools = await ev("({ tools: !!document.querySelector('[data-figure-tools=\"chart\"]'), kinds: document.querySelectorAll('[data-chart-kind]').length, dots: document.querySelectorAll('[data-chart-dot]').length, rows: document.querySelectorAll('[data-chart-row]').length })");
   ok('C1 Table, Chart, Picture; the press opens the tools (four kinds, the dots, the rows) and the grey box, and no word changes', J(order) === J(['table', 'chart', 'picture']) && tools.tools && tools.kinds === 4 && tools.dots >= 10 && tools.rows >= 4 && !!ghost && ghost.includes('Your chart will be drawn here.') && (await words()) === before, { order, tools, ghost });
 
@@ -116,14 +116,14 @@ await withHarness(async (app) => {
   ok('C7 the column names, the caption and the Note are saved', !!b7 && b7.startsWith('```figure:chart bars Boats Landed, by Month') && b7.includes('cols=Month,Boats%20landed') && b7.includes('note=Counted%20from%20the%20office%20ledger.'), b7?.split('\n').slice(0, 2));
 
   // C9: nothing of the drawing's words is in the page's text
-  const inner = await ev("document.querySelector('.mode-scroll .forward-only-editor').innerText");
+  const inner = await ev("document.querySelector('.forward-only-editor').innerText");
   const drawnWords = (await marks())?.words ?? '';
   ok('C9 the drawing\'s own words are in no text of the page', drawnWords.includes('Boats landed') && !(await words()).includes('150') && !inner.includes('Boats landed\n') && !(await words()).includes('Boats landedMonth'), { drawn: drawnWords.slice(0, 60) });
   fs.writeFileSync(path.join(dir, 'machina-2560.png'), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
 
   // C8: Undo, then Remove
   const full = await words();
-  await ev("document.querySelector('.mode-scroll .forward-only-editor').focus(); null");
+  await ev("document.querySelector('.forward-only-editor').focus(); null");
   await app.keyCombo('z'); await sleep(900);
   const undone = await words();
   await app.keyCombo('y'); await sleep(900);
