@@ -48,7 +48,9 @@ await withHarness(async (app) => {
     await soft("!!document.querySelector('.forward-only-editor .wz-row') && !document.querySelector('.wz-splash')", 25000);
     await sleep(900);
     // the Figures tab, on the Front
-    if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await press('.wz-sliver-grip', 1100);
+    // Nomad opens its Front menu by Ctrl [ (nomad/keys.ts); the others by the sliver's grip
+    if (theme === 'nomad') { await app.keyCombo('['); await sleep(1100); }
+    else if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await press('.wz-sliver-grip', 1100);
     await press('#wz-sliver-tab-figures', 700);
     await soft("!!document.querySelector('[data-figures]')");
     // her caret after the second paragraph
