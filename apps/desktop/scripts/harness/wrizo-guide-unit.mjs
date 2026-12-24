@@ -11,6 +11,8 @@
 //   WG7  it is small: under 900 tokens (3600 characters) a theme
 //   WG8  it names nothing a writer cannot reach today: not Nomad, not Fugue (Workshop shows for everyone since Dec 5, so it left this list)
 //        PARKED: WG8  it names nothing a writer cannot reach today: not Workshop (hidden from L33), not Nomad, not Fugue (Fable, Dec 2, 11:14 pm)
+//   WG13 a typed ask in Nomad sends the neutral prompt (it has no voice of its own) and then Nomad's guide (Dec 24)
+//   WG14 each guide names what came with the Map and the World: by each theme's own words (Fable, Dec 24, 2:41 am: "a writer who asks how to make a map is told it is not on file")
 //   WG9  it says to keep quiet about the app unless she asks about it: on DeepSeek the guide alone made the aid add app tips to "Write my opening paragraph" (Fable, Dec 4, 12:19 am)
 //   WG10 it says where Minimal is: a switch in Themes (Fable, Dec 4, 12:19 am: "how to open Minimal" is one of the questions it must answer)
 //   WG12 each guide says what Workshop is, by its own word, between Revise and Publish, and says nothing of circles (Fable, Dec 5, 7:11 pm)
@@ -54,6 +56,13 @@ ok(['wired in', 'the Corridor', 'the tunnel', 'Wire In', 'Unplug'].every((x) => 
   'WG3 Flux knows "wired in", the Corridor, the tunnel, Wire In and Unplug; the others claim no Corridor; each theme names the aid its own way');
 ok(Object.values(guide).every((g) => g.includes('Answer only from this list.') && g.includes('Never invent a button, a menu or a setting.') && !/\b(I|I'm|my|we|our)\b/.test(g)),
   'WG4 each guide carries its one rule and never says "I" or "we"');
+{
+  const { liveWords } = await import(pathToFileURL(path.join(SCRIPTS, 'lexicon-live.mjs')).href);
+  const words = liveWords();
+  const NAMED = ['boardKindMap', 'worldRoom', 'terrainDoor', 'drawDoor', 'diceSil', 'whereSaid', 'ccName', 'figuresHead', 'citeDo', 'exportTitle', 'marksComment', 'diceRoll'];
+  const missing = Object.entries(G.THEMES).flatMap(([voice, theme]) => NAMED.filter((id) => !guide[voice] || !guide[voice].includes(words.term(id, theme))).map((id) => `${voice}:${id}`));
+  ok(missing.length === 0, 'WG14 each guide names the Map, the World room, both terrain doors, Silhouettes, Where Did I Say That?, the Continuity Check, Figures, Cite, Export and Comment', missing.slice(0, 12).join(' '));
+}
 ok(Object.values(guide).every((g) => g.length <= 3600), 'WG7 each theme\'s guide is at most 3600 characters (about 900 tokens)', Object.entries(guide).map(([k, g]) => `${k} ${g.length}`).join(', '));
 
 {
@@ -124,6 +133,8 @@ const none = await sentFor(chat, { messages: ask });
 ok(none === P.buildSystemPrompt({ hat: 'tutor', voice: null, task: 'ask' }) && !none.includes('WRIZO · THE APP'), 'WG5 with no known theme the prompt is exactly as before: no guide');
 const walk = await sentFor(chat, { messages: ask, theme: 'flux', walk: { structure: 'Three-Act Structure', step: 'Climax', kind: 'stories', note: '' } });
 ok(walk === P.buildSystemPrompt({ hat: 'tutor', voice: 'flux', task: 'walk' }), 'WG5 the Guide\'s walk gets exactly its own prompt, no guide', `${walk.length} chars`);
+const nomad = await sentFor(chat, { messages: ask, theme: 'nomad' });
+ok(!!guide.nomad && nomad === P.buildSystemPrompt({ hat: 'tutor', voice: null, task: 'ask' }) + `\n\n${guide.nomad}`, 'WG13 a typed ask in Nomad sends the neutral prompt, then Nomad\'s guide', `${nomad.length} chars`);
 const spr = await sentFor(sprint, {});
 ok(spr.length > 0 && !spr.includes('WRIZO · THE APP'), 'WG6 the writing prompt does not carry the guide', `${spr.length} chars`);
 srv.cleanup();
