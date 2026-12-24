@@ -165,6 +165,8 @@ export const CANONICAL_CHROME = {
   inkMineRemove: 'Remove Swatch',
   inkMineFull: '24 of 24. Remove one to add another.',
   inkMineBring: 'Import Swatches…',
+  inkThree: 'Three Colors',
+  inkThreeAdd: 'Add These Three',
   inkMineBringAll: 'Import All',
   inkMineBringThese: 'Import',
   inkMineNone: 'No other swatches to import.',

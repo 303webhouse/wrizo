@@ -16,6 +16,7 @@ import { InkTip } from './InkTip';
 import { inkDrawing, setInkTool, useInkTool, type SelectShape } from './inkTool';
 import type { ExportKind, ExportPaper } from '../../store/inkExport';
 import { GREYS, PALETTE, addSwatch, atCap, bringIn, live, removeSwatch } from '../../store/inkSwatches';
+import { rollColors } from '../../store/inkColorRoll';
 import { homeSwatches, otherHomesWithSwatches, setHomeSwatches, swatchHomeOf } from '../../store/inkSwatchHome';
 import { generateId } from '../../store/persistence';
 import { pictureKind } from '../../store/filesCore';
@@ -155,6 +156,9 @@ const ROWS: readonly { id: Row; term: DeskTermId; icon: React.ReactNode }[] = [
 
 const Arrow = ({ open }: { open: boolean }) => <span className="wz-ink-arrow" aria-hidden="true">{open ? '▴' : '▾'}</span>;
 
+// Three Colors
+const DIE_ICON = <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.300" strokeLinejoin="round" aria-hidden="true"><rect x="2.500" y="2.500" width="11" height="11" rx="2" /><circle cx="5.500" cy="5.500" r=".9" fill="currentColor" /><circle cx="8" cy="8" r=".9" fill="currentColor" /><circle cx="10.500" cy="10.500" r=".9" fill="currentColor" /></svg>;
+
 export function InkTab({ opts }: { opts: InkOpts }) {
   const { t } = useDeskLexicon();
   const { studio, row: openRow, recent, byTip, lastHex } = useSyncExternalStore(subscribe, read, read);
@@ -170,6 +174,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   // I3: a picture she chose, held only while its window is open (the file is read here and goes nowhere); and the one line a refusal says
   const [picture, setPicture] = useState<PictureSource | null>(null);
   const [pictureLine, setPictureLine] = useState('');
+  const [three, setThree] = useState<string[][] | null>(null);   // the five sets on offer, until she shuts them; never saved
   const pictureInput = useRef<HTMLInputElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
   const brushRef = useRef<HTMLButtonElement>(null);
@@ -251,6 +256,9 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const hexChip = (value: string, key: string, label: string) => (
     <button key={key} type="button" role="radio" className={`mode-swatch wz-ink-chip${pen.hex === value ? ' active' : ''}`} style={{ background: value }} aria-checked={pen.hex === value} data-chip={value} {...named(label)} onClick={() => pickHex(value)} />
   );
+  // THREE COLORS (STUDIO's Color Roll): her list with a set of the roll put in it; the same list when there is no room or she has all three
+  const withThree = (set: string[]) => set.reduce((list, c) => addSwatch(list, c, generateId(), new Date().toISOString()), mineAll);
+  const addThree = (set: string[]) => { const next = withThree(set); if (home && next !== mineAll && setHomeSwatches(home, next)) setTick((n) => n + 1); };
   const heldMine = mine.find((s) => !!pen.hex && pen.hex === s.hex);
   const others = home && bring ? otherHomesWithSwatches(home) : [];
   const picked = bring && bring.from !== null ? others[bring.from] : null;
@@ -270,9 +278,9 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   }, [brushes]);
   // Esc closes the list first and stops there: the drawer only closes on an Esc nothing inside handled (Sliver.tsx)
   const onEsc = (e: React.KeyboardEvent) => {
-    if (e.key !== 'Escape' || (!brushes && !custom && !bring)) return;
+    if (e.key !== 'Escape' || (!brushes && !custom && !bring && !three)) return;
     e.preventDefault();
-    if (brushes) { setBrushes(false); brushRef.current?.focus(); } else if (bring) setBring(null); else setCustom(false);
+    if (brushes) { setBrushes(false); brushRef.current?.focus(); } else if (bring) setBring(null); else if (three) setThree(null); else setCustom(false);
   };
 
   return (
@@ -511,6 +519,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                   <div className="wz-ink-doors" data-mine-doors="">
                     <button type="button" className="reorg-colour-customize" data-mine-add="" disabled={full} onClick={() => { setHex(pen.hex ?? lastHex ?? '#'); setBring(null); setCustom(true); }}>{t('inkMineAdd')}</button>
                     <button type="button" className="reorg-colour-customize" data-mine-bring="" aria-expanded={bring !== null} onClick={() => { if (bring === null) setCustom(false); setBring(bring === null ? { from: null, picked: [] } : null); }}>{t('inkMineBring')}</button>
+                    <button type="button" className="mode-tbtn wz-ink-glyph wz-ink-die" data-mine-three="" aria-expanded={three !== null} {...named(t('inkThree'))} onClick={() => { setBring(null); setCustom(false); setThree(rollColors()); }}>{DIE_ICON}</button>
                     <input ref={pictureInput} type="file" accept="image/png,image/jpeg,image/webp" hidden data-mine-picture-file="" onChange={async (e) => {
                       const file = e.target.files?.[0] ?? null;
                       e.target.value = '';
@@ -519,6 +528,16 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                     }} />
                     {full && <span className="wz-ink-note" role="status" data-mine-full="">{t('inkMineFull')}</span>}
                   </div>
+                  {three && (
+                    <div className="wz-ink-three" role="group" aria-label={t('inkThree')} data-mine-three-panel="">
+                      {three.map((set, i) => (
+                        <button key={i} type="button" className="wz-ink-three-set" data-three-set={set.join(' ')} disabled={withThree(set) === mineAll} {...named(`${t('inkThreeAdd')} ${set.join(', ')}`)} onClick={() => addThree(set)}>
+                          {set.map((c) => <span key={c} style={{ background: c }} aria-hidden="true" />)}
+                        </button>
+                      ))}
+                      <button type="button" className="mode-tbtn wz-ink-three-shut" data-three-shut="" {...named(t('boardPopupClose'))} onClick={() => setThree(null)}>&times;</button>
+                    </div>
+                  )}
                   {heldMine && (
                     <button type="button" className="mode-tbtn wz-ink-mine-remove" data-mine-remove="" onClick={() => { if (setHomeSwatches(home, removeSwatch(mineAll, heldMine.id, new Date().toISOString()))) setTick((n) => n + 1); }}>{t('inkMineRemove')}</button>
                   )}
