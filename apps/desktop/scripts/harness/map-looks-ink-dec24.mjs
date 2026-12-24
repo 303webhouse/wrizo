@@ -60,6 +60,8 @@ await withHarness(async (app) => {
   await ev("history.replaceState(null, '', '/?reorg=1#/page/ik-map'); null"); await app.reload(); await up(); await soft("typeof window.wrizoKeepLand === 'function'");
   await ev("window.wrizoKeepLand('coast', 5)");
   await soft("(() => { window.wrizoFlushNow(); return !!JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'ik-map').boxes.find((b) => b.kind === 'board-meta')?.land; })()", 12000);
+  // her ink is read on the flat drawing, so 2D is pressed first: a new map starts the way its theme draws it, standing in some (Fable, Dec 24, 6:36 am)
+  await soft("!!document.querySelector('[data-map-view=\"2d\"]')", 8000); await ev("document.querySelector('[data-map-view=\"2d\"]')?.click(); null"); await sleep(600);
 
   // a room: the theme, her Page row, the room's light; then the Board on the look she picks ('theme' for the theme's own)
   const enter = async ({ theme, page, room, look, drawn }) => {

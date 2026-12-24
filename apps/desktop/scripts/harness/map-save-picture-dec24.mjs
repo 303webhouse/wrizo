@@ -116,10 +116,13 @@ await withHarness(async (app) => {
   const looks = [], land = {};
   const photo = async (tag) => { if (await ev("!!document.querySelector('[data-map-strip]')")) { await ev("document.querySelector('[data-map-look-door]')?.click(); null"); await sleep(500); } fs.writeFileSync(path.join(OUT, `${tag}-screen.png`), Buffer.from(await app.screenshot(), 'base64')); };
   // the land canvas the Board itself shows, as one number
-  const shownLand = () => ev("(() => { const c = document.querySelector('canvas[data-map-land]'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (Math.imul(h, 31) + d[i] + 7 * d[i + 1] + 13 * d[i + 2] + 17 * d[i + 3]) | 0; return h; })()");
+  // PARKED - SUPERSEDED (MAPS, Dec 24; Fable, 6:14 am: Machina's map stands up too, a picture laid over her lines, so the lines under it no longer say what the screen shows). The original, verbatim; its successor follows:
+  // const shownLand = () => ev("(() => { const c = document.querySelector('canvas[data-map-land]'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (Math.imul(h, 31) + d[i] + 7 * d[i + 1] + 13 * d[i + 2] + 17 * d[i + 3]) | 0; return h; })()");
+  const shownLand = () => ev("(() => { const c = document.querySelector('canvas[data-map-look=\"machina\"][data-view=\"3d\"]') ?? document.querySelector('canvas[data-map-land]'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (Math.imul(h, 31) + d[i] + 7 * d[i + 1] + 13 * d[i + 2] + 17 * d[i + 3]) | 0; return h; })()");
   await go();
   for (const [look, v] of [['chart', '2d'], ['hex', '2d'], ['hex', '3d'], ['theme', '2d'], ['theme', '3d']]) {
     await pick(look); await view(v); await pictured(look === 'theme' ? 'machina' : look);
+    if (look === 'theme' && v === '3d') await soft("!!document.querySelector('canvas[data-map-look=\"machina\"][data-view=\"3d\"][data-shown=\"true\"]')", 40000);   // Machina standing is a picture too (MAPS, Dec 24)
     const s = await save(), tag = `${look}-${v}`;
     const r = s.came ? await ev(READ(s.at, tag)) : null;
     if (r) fs.writeFileSync(path.join(OUT, `${tag}.png`), Buffer.from(await ev(BASE64(s.at)), 'base64'));
