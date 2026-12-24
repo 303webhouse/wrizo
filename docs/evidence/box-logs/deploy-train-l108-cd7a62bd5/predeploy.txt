@@ -1,0 +1,7 @@
+﻿L108 predeploy 2026-12-23 17:15:25 -07:00
+head cd7a62bd53743d4fe1a46b70a1b8afc0812faa31  tree d1a2b37bdcfbfcca548fa519a7855dadf41f918f  origin/main ff4a11418
+tracked dirty: 0
+server/package diff vs live L107 153d48dfa: none; no migrations
+local bundle index-BOA3DrZF.js = hosted build of the same source; live before: index-CyqF0NBV; smoke before 6/6
+pair: default 51432430052 and parked 51450785726 on 8b6062324 (the same five red files, plus wirein-signal-follows once on parked); 51457070136 12/12 both legs and 51468277053 both legs on cd7a62bd5
+typing table: every cell within L107's spread; Fable Dec 23 4:07 pm: then live on the standing yes
