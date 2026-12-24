@@ -80,7 +80,7 @@ await withHarness(async (app) => {
   const take = async (id) => { await openPresets(); await press(PRESET(id), 900); return toast(); };
   const saved = async () => { await sleep(2600); return ev("(() => { window.wrizoFlushNow(); return window.wrizoStoredBoxes('wk-board'); })()"); };
   const defs = (boxes) => boxes.filter((b) => b.cardKindDef).map((b) => `${b.cardKindDef.id}:${b.cardKindDef.name}:${b.cardKindDef.fields.map((f) => f.name).join('|')}`);
-  const cardsOf = (boxes, kind) => boxes.filter((b) => b.kind === 'text' && b.cardKind === kind);
+  const cardsOf = (boxes, kind) => boxes.filter((b) => b.kind === 'text' && b.cardKind === kind && !b.deletedAt);   // a Card taken back stays marked in storage
   // the opened Card: its kind's name and its lines' names, and whether any line holds something
   const opened = () => ev(`(() => { const p = document.querySelector('.board-popup'); if (!p) return null; const rows = [...p.querySelectorAll('[data-card-field]')];
     return { kind: p.querySelector('[data-card-kind]')?.selectedOptions[0]?.textContent ?? null, rows: rows.map((r) => (r.querySelector('dt')?.textContent || r.querySelector('dt input')?.value || '').trim()),
