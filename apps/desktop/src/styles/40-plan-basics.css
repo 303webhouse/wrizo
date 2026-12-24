@@ -22,7 +22,8 @@
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-plan-edge{ flex:none; display:inline-flex; align-items:center; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-plan-doors{ flex:none; display:inline-flex; align-items:center; gap:4px; }
 :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan-nosec{ display:none; flex:none; font-family:var(--font-ui); font-size:max(10px, var(--sz-card-tag)); letter-spacing:.04em; color:var(--text-low); white-space:nowrap; }   /* a pointer-less screen draws every door in the row always (28-menus-clean.css), which already says it: no tag there */
-@media (hover:hover){
+/* the doors lie over the row everywhere but on a touch screen (Fable, Dec 23): a machine that reports no mouse at all would otherwise set them into the row and crowd the name */
+@media not all and (hover:none) and (pointer:coarse){
   :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-back-plan-row{ position:relative; }
   :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-plan-doors{ position:absolute; right:0; top:0; bottom:0; padding-left:18px; pointer-events:none; }
   :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-back-plan-row:hover .wz-plan-doors, :is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-back-plan[data-plan-basics] .wz-back-plan-row:focus-within .wz-plan-doors{ pointer-events:auto; background:linear-gradient(to right, transparent, var(--desk-ground) 18px); }
@@ -141,10 +142,6 @@
 /* the count stands on the name's own line of text */
 :root:root .wz-back-plan[data-script] .wz-back-plan-row[data-act]{ align-items:baseline; align-content:center; min-height:var(--sz-menu-row-h); margin-top:calc(5px + 3px * var(--wz-t)); }
 .wz-back-plan[data-script] .wz-back-plan-row[data-act] .wz-back-plan-num{ display:none; }
-/* the mark of an act with scenes stands in the grip's lane, on the name's first line, and gives the lane up to the grip; a touch screen draws the grip always, so there the mark stands before the name */
-.wz-back-plan[data-script] .wz-plan-done{ flex:none; width:16px; margin:0 -7px 0 -17px; font-size:var(--sz-btn-words); color:var(--text-mid); pointer-events:none; }
-.wz-back-plan[data-script] .wz-back-plan-row:is(:hover, :focus-within, [data-row-dragging]) .wz-plan-done{ visibility:hidden; }
-@media (hover:none) and (pointer:coarse){ .wz-back-plan[data-script] .wz-plan-done{ width:auto; margin:0; visibility:visible; } }
 /* the number is the name's size, quiet, on the name's own line */
 :root:root .wz-back-plan[data-script] .wz-back-plan-num{ flex:none; width:calc(var(--wz-beat-in) - 8px); min-width:0; font-size:max(13px, var(--sz-btn-words)); line-height:1.4; color:var(--text-mid); }
 :root:root .wz-back-plan[data-script] .wz-back-plan-row > .wz-back-plan-name{ flex:1 1 0; }

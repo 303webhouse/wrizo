@@ -365,7 +365,6 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           {shownRows.filter((r) => !(away && setIds.includes(r.boxId))).map((r) => (
             <li key={r.boxId} className="wz-back-plan-row wz-grip-row" data-plan-row={r.boxId} data-plan-depth={r.depth} data-act={isAct(r) ? '' : undefined} data-beat={script && !isAct(r) ? '' : undefined} data-plan-other={otherBook(r.boxId) ? '' : undefined} style={{ ['--grip-at' as string]: `${(script ? Math.max(0, r.depth - 1) : r.depth) * 14}px` } as CSSProperties} {...drag.marks(r.boxId)} onKeyDown={rowKey(r.boxId)}>
               <button type="button" className="wz-row-grip" data-row-grip="" aria-label={`${t('reorgRowGrip')}: ${r.number}`} title={t('reorgRowGripPlan')} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown Alt+ArrowRight Alt+ArrowLeft" onPointerDown={drag.start(r.boxId)} />
-              {isAct(r) && !!counts?.get(r.boxId) && <span className="wz-plan-done" data-plan-done="" aria-hidden="true">{'✓'}</span>}
               <span className="wz-back-plan-num" aria-hidden="true" onPointerDown={drag.start(r.boxId)}>{script ? beats.get(r.boxId) ?? '' : r.number}</span>
               {r.underIds.length > 1 && (
                 <button type="button" className="wz-back-plan-btn wz-back-plan-fold" data-plan-fold={folded.has(r.boxId) ? 'closed' : 'open'} aria-expanded={!folded.has(r.boxId)}

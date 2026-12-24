@@ -14,7 +14,7 @@
 //   N2   her words at the menu's row-words size in the reading face; a preset's question the same size, quiet and italic (where a theme's quiet ink is its muted one, the italic alone tells them apart)
 //   N3   one left edge for a name and its words; the number at the act's edge, the name 44 right of it (30 on a laptop), nothing cut
 //   N4   the number is the name's size, on the name's line
-//   N6   an act with scenes carries its mark, an act with none does not
+//   N6b  no act wears a tick (N6, the mark on an act with scenes, is parked below)
 //   N7   the count stands 12 after the act's name, on its line, with the fold; a narrow tab shows the number alone
 //   N8   a name has no edge at rest, in Flux too
 //   N9   the head is one row at 2560
@@ -28,7 +28,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['SS1', 'SS2', 'SS3', 'SS4', 'SS5', 'SS6', 'SS7', 'SS8', 'SS9', 'SS0', 'N1', 'N2', 'N3', 'N4', 'N6', 'N7', 'N8', 'N9', 'N10'];
+const NAMES = ['SS1', 'SS2', 'SS3', 'SS4', 'SS5', 'SS6', 'SS7', 'SS8', 'SS9', 'SS0', 'N1', 'N2', 'N3', 'N4', 'N6b', 'N7', 'N8', 'N9', 'N10'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -126,7 +126,9 @@ await withHarness(async (app) => {
   ok('N2 her words are the row words\' size in the reading face; a preset\'s question the same size, in italic', !!her && !!asked && her.words.size >= 14.5 && /Source Sans/.test(her.words.face) && her.words.style === 'normal' && asked.words.style === 'italic' && near(asked.words.size, her.words.size, 0.1), her && asked && { her: her.words, asked: asked.words });
   ok('N3 one edge for a name and its words; the number at the act\'s edge, the name 44 right of it, nothing cut', gb.length > 5 && gb.every((r) => r.words === null || near(r.nameLeft, r.words.left, 1.5)) && gb.every((r) => near(r.numLeft, ga[0].nameLeft, 1.5) && r.nameLeft - r.numLeft >= 42 && r.nameLeft - r.numLeft <= 46) && gb.every((r) => !r.words?.cut), gb.slice(0, 3).map((r) => ({ num: r.numLeft, name: r.nameLeft, words: r.words?.left, act: ga[0]?.nameLeft, cut: r.words?.cut })));
   ok('N4 the number is the name\'s size, on the name\'s line', gb.length > 5 && gb.every((r) => near(r.numSize, r.nameSize, 0.1) && near(r.numTop, r.nameTop, 3)), gb.slice(0, 2).map((r) => [r.numSize, r.nameSize, r.numTop, r.nameTop]));
-  ok('N6 an act with scenes carries its mark, an act with none does not', J(ga.map((r) => [r.count?.n, r.done])) === J([['2', true], ['1', true], ['0', false]]), ga.map((r) => [r.title, r.count?.n, r.done]));
+  // PARKED (Fable, Dec 23, 3:47 pm: "the ✓ on an act: take it out"; the approved pictures give Structure no ticks):
+  // ok('N6 an act with scenes carries its mark, an act with none does not', J(ga.map((r) => [r.count?.n, r.done])) === J([['2', true], ['1', true], ['0', false]]), ga.map((r) => [r.title, r.count?.n, r.done]));
+  ok('N6b no act wears a tick, with scenes or without', ga.length === 3 && ga.every((r) => !r.done), ga.map((r) => [r.title, r.count?.n, r.done]));
   const n7 = ga.map((r) => r.count && r.fold && { gap: Math.round(r.count.left - r.nameRight), line: r.count.top < r.nameTop + r.line && r.count.top + r.count.h > r.nameTop, fold: r.fold.mid > r.nameTop - 4 && r.fold.mid < r.nameTop + r.line + 4 });
   ok('N7 the count stands 12 after the act\'s name, on its line, with the fold', n7.length === 3 && n7.every((x) => x && x.gap >= 9 && x.gap <= 15 && x.line && x.fold), n7);
   ok('N9 the head is one row at 2560: the name, the three marks, +, Presets', !!g && g.head.length === 6 && Math.max(...g.head) - Math.min(...g.head) <= 8, g?.head);
