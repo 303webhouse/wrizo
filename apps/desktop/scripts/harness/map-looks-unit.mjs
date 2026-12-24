@@ -13,6 +13,10 @@
 //   L10 the door draws in a worker of its own file and loads none of the drawing
 //   L11 each map's painter: a newer wish drops the one being drawn; a worker that cannot start or fails answers "no picture"
 //   L12 the look in force: her pick, else the theme's own
+//   L13 under a look the sheet takes that look's paper
+//   L14 the Sea Chart's hills round a hollow or a flat top go on up to a crest
+//   L15 her cover reaches every look through the worker: the land's own growing where it has none, hers where kept, and a cleared stream gone
+//   L16 Ink and Wash and the Sea Chart draw the woods and marshes
 //   M*  each reading goes red on a picture spoiled on purpose
 // Run (from apps/desktop): node scripts/harness/map-looks-unit.mjs
 import fs from 'node:fs';
@@ -26,7 +30,7 @@ let fails = 0; let checks = 0;
 const ok = (cond, msg, detail = '') => { checks += 1; console.log(`${cond ? 'PASS' : 'FAIL'}  ${msg}${detail ? `  [${String(detail).slice(0, 600)}]` : ''}`); if (!cond) fails += 1; };
 const verdict = () => { console.log(fails === 0 ? `\nMAP-LOOKS-UNIT VERIFY: PASS (${checks} checks)` : `\nMAP-LOOKS-UNIT VERIFY: FAIL - ${fails}/${checks} failed`); };
 
-const DRAWING = ['map/looks/names.ts', 'map/looks/pen.ts', 'map/looks/ink.ts', 'map/looks/draws.ts'];
+const DRAWING = ['map/looks/names.ts', 'map/looks/pen.ts', 'map/looks/ink.ts', 'map/looks/chart.ts', 'map/looks/hex.ts', 'map/looks/draws.ts'];
 const missing = DRAWING.filter((f) => !fs.existsSync(new URL(f, SRC)));
 if (missing.length) { ok(false, `L0 the files exist: missing ${missing.join(', ')}`); verdict(); process.exit(1); }
 const src = (name) => lf(fs.readFileSync(new URL(name, SRC), 'utf8'));
@@ -107,20 +111,30 @@ for (const name of NAMES) {
   const coast = (p, g) => { const r = read(g); return { shore: mean(r.shore.map((i) => lum(p, i))), beside: mean([...r.near, ...r.inshore].map((i) => lum(p, i))), n: r.shore.length }; };
   const pale = (p, g) => { const r = read(g); return { sea: mean(r.sea.map((i) => lum(p, i))), plain: mean(r.plain.map((i) => lum(p, i))), near: mean(r.near.map((i) => p[4 * i + 2] - p[4 * i])), land: mean(r.inshore.map((i) => p[4 * i + 2] - p[4 * i])) }; };
   const hills = (p, g) => { const r = read(g); return { hill: mean(r.hill.map((i) => lum(p, i))), plain: mean(r.plain.map((i) => lum(p, i))), n: Math.min(r.hill.length, r.plain.length) }; };
-  const each = (fn, pick) => { const bad = []; LANDS.forEach(({ shape, seed, g }, k) => views.forEach((view, v) => { const m = fn(pics[k][v], g); const why = pick(m); if (why) bad.push(`${shape} ${seed} ${view ?? '2d'}: ${why}`); })); return bad; };
+  const each = (fn, pick, only = () => true) => { const bad = []; LANDS.forEach(({ shape, seed, g }, k) => views.forEach((view, v) => { if (!only(view)) return; const m = fn(pics[k][v], g); const why = pick(m); if (why) bad.push(`${shape} ${seed} ${view ?? '2d'}: ${why}`); })); return bad; };
   const f = (v) => v.toFixed(0);
   const flat = () => { const p = new Uint8ClampedArray(W * H * 4).fill(236); return p; };
 
+  // (the chart's 3D takes the sea away and shows its floor, so its open sea is dark: it is read by L3c)
+  // (hex keeps one tint to a hex, so its sea is no bare paper; its 3D stands in a dark wooden frame and draws no coast line; its river keeps to the hexes' sides: read by L2h, L3h, L4h and L7h)
+  const floored = name === 'chart', hexed = name === 'hex';
   // ---- L2 ----
-  let bad = each(margin, (m) => (m.paper < 215 || m.spread > 30 || m.line > m.paper - 60 ? `paper ${f(m.paper)} spread ${f(m.spread)} line ${f(m.line)}` : ''));
+  let bad = each(margin, (m) => (m.paper < 215 || m.spread > 30 || m.line > m.paper - 60 ? `paper ${f(m.paper)} spread ${f(m.spread)} line ${f(m.line)}` : ''), (view) => !(hexed && view));
   ok(bad.length === 0, `L2 ${name}: a margin of bare paper round the sheet, and a line round the drawing`, bad.join('; '));
   ok(!(margin(flat()).line < margin(flat()).paper - 60), `M2 ${name}: a picture with no line round it is caught`);
   // ---- L3 ----
-  bad = each(pale, (m) => (m.sea < 200 || m.plain < 190 || !(m.near - m.land > 6) ? `sea ${f(m.sea)} plain ${f(m.plain)} blue at the shore ${f(m.near)} against ${f(m.land)}` : ''));
+  bad = each(pale, (m) => (m.sea < 200 || m.plain < 190 || !(m.near - m.land > 6) ? `sea ${f(m.sea)} plain ${f(m.plain)} blue at the shore ${f(m.near)} against ${f(m.land)}` : ''), (view) => !(floored && view) && !hexed);
   ok(bad.length === 0, `L3 ${name}: the open sea and the plains are pale, and the water tells itself from the land at the shore`, bad.join('; '));
   { const m = pale(flat(), LANDS[0].g); ok(!(m.near - m.land > 6), `M3 ${name}: a picture with no water is caught`); }
+  if (floored) {
+    const floor = (p, g) => { const r = read(g); return { deep: mean(r.sea.map((i) => lum(p, i))), shallow: mean(r.near.map((i) => lum(p, i))), blue: mean(r.sea.map((i) => p[4 * i + 2] - p[4 * i])), plain: mean(r.plain.map((i) => lum(p, i))) }; };
+    bad = each(floor, (m) => (!(m.deep < m.shallow - 40 && m.blue > 30 && m.plain > 190) ? `deep ${f(m.deep)} shallow ${f(m.shallow)} blue ${f(m.blue)} plain ${f(m.plain)}` : ''), (view) => !!view);
+    ok(bad.length === 0, `L3c ${name}: in 3D the sea's floor goes down, blue and darker going out, under a pale land`, bad.join('; '));
+    const m = floor(flat(), LANDS[0].g);
+    ok(!(m.deep < m.shallow - 40 && m.blue > 30), `M3c ${name}: a picture with no floor is caught`);
+  }
   // ---- L4 ----
-  bad = each(coast, (m) => (m.n < 100 || !(m.shore < m.beside - 45) ? `shore ${f(m.shore)} beside ${f(m.beside)} (${m.n})` : ''));
+  bad = each(coast, (m) => (m.n < 100 || !(m.shore < m.beside - 45) ? `shore ${f(m.shore)} beside ${f(m.beside)} (${m.n})` : ''), (view) => !(hexed && view));
   ok(bad.length === 0, `L4 ${name}: the coast is inked`, bad.join('; '));
   { const m = coast(flat(), LANDS[0].g); ok(!(m.shore < m.beside - 45), `M4 ${name}: a picture with no coast line is caught`); }
   // ---- L5 ----
@@ -144,10 +158,60 @@ for (const name of NAMES) {
       }
       return { on: mean(on), off: mean(off), n: on.length };
     };
-    const rows = LANDS.map(({ g }, k) => seen(pics[k][0], g)).filter((m) => m.n >= 10);
-    ok(rows.length >= 2 && rows.every((m) => m.on < m.off - 25), `L7 ${name}: a river can be seen on the land`, rows.map((m) => `${f(m.on)}/${f(m.off)} (${m.n})`).join(' '));
-    const m = seen(flat(), LANDS[0].g);
-    ok(!(m.on < m.off - 25), `M7 ${name}: a picture with no rivers is caught`);
+    if (!hexed) {
+      const rows = LANDS.map(({ g }, k) => seen(pics[k][0], g)).filter((m) => m.n >= 10);
+      ok(rows.length >= 2 && rows.every((m) => m.on < m.off - 25), `L7 ${name}: a river can be seen on the land`, rows.map((m) => `${f(m.on)}/${f(m.off)} (${m.n})`).join(' '));
+      const m = seen(flat(), LANDS[0].g);
+      ok(!(m.on < m.off - 25), `M7 ${name}: a picture with no rivers is caught`);
+    }
+  }
+  // ---- hex's own ----
+  if (hexed) {
+    const H_ = load('map/looks/hex'), C_ = load('map/looks/chart');
+    const laid = LANDS.map(({ g }) => { const hexes = H_.hexesOf(g); return { hexes, ...H_.kindsOf(g, hexes, C_.floorOf(g), false) }; });
+    const blue = (p, i) => p[4 * i + 2] - p[4 * i];
+    // L2h: in 3D the frame is dark wood and its numbers light
+    const frame = (p) => { let dark = 0, light = 0; for (let x = 40; x < W - 40; x += 3) dark += lum(p, 3 * W + x); for (let y = 2; y < 15; y += 1) for (let x = 20; x < W - 20; x += 1) if (lum(p, y * W + x) > 120) light += 1; return { dark: dark / Math.ceil((W - 80) / 3), light }; };
+    bad = LANDS.map((_, k) => frame(pics[k][1])).map((m, k) => (m.dark < 80 && m.light > 20 ? '' : `${LANDS[k].shape} frame ${f(m.dark)} light ${m.light}`)).filter(Boolean);
+    ok(bad.length === 0, 'L2h hex: in 3D a dark wooden frame holds the board, its numbers light', bad.join('; '));
+    { const m = frame(flat()); ok(!(m.dark < 80), 'M2h hex: a picture with no frame is caught'); }
+    // L3h: the open sea is tinted blue, the plains pale and warm, in both views
+    const tint = (p, g) => { const r = read(g); return { sea: mean(r.sea.map((i) => blue(p, i))), land: mean(r.plain.map((i) => blue(p, i))), pale: mean(r.plain.map((i) => lum(p, i))) }; };
+    bad = each(tint, (m) => (m.sea > 20 && m.land < -20 && m.pale > 180 ? '' : `sea ${f(m.sea)} land ${f(m.land)} plain ${f(m.pale)}`));
+    ok(bad.length === 0, 'L3h hex: the open sea is tinted blue and the plains pale and warm, in 2D and in 3D', bad.join('; '));
+    { const m = tint(flat(), LANDS[0].g); ok(!(m.sea > 20 && m.land < -20), 'M3h hex: a picture with no sea is caught'); }
+    // L4h: one hex, one flat tint: inside a plain hex nothing changes but the paper
+    const spread = (p, g, k) => {
+      const { hexes, kind } = laid[k], lo = new Array(kind.length).fill(1e9), hi = new Array(kind.length).fill(-1e9), n = new Array(kind.length).fill(0), m = Math.ceil(60 * g.win.k);
+      for (let y = m; y < H - m; y += 1) for (let x = m; x < W - m; x += 1) {
+        const i = y * W + x, q = hexes.id[i];
+        if (kind[q] !== 'plain' || hexes.inner[i] < 4 || g.dry[i] < 1 || g.lake[i] > 0 || g.sea[i] > -6 || g.rivers.length === 0) continue;
+        const v = lum(p, i); lo[q] = Math.min(lo[q], v); hi[q] = Math.max(hi[q], v); n[q] += 1;
+      }
+      const all = n.map((c, q) => (c > 40 ? hi[q] - lo[q] : -1)).filter((v) => v >= 0).sort((a, b) => a - b);
+      return { n: all.length, mid: all[all.length >> 1] ?? 999 };
+    };
+    bad = LANDS.map(({ g }, k) => spread(pics[k][0], g, k)).map((m, k) => (m.n >= 8 && m.mid < 14 ? '' : `${LANDS[k].shape} ${m.n} hexes, middle spread ${f(m.mid)}`)).filter(Boolean);
+    ok(bad.length === 0, 'L4h hex: inside a plain hex the tint is flat', bad.join('; '));
+    { const noisy = new Uint8ClampedArray(W * H * 4); for (let i = 0; i < W * H; i += 1) noisy.fill(120 + ((i * 7919) % 100), 4 * i, 4 * i + 3); ok(!(spread(noisy, LANDS[0].g, 0).mid < 14), 'M4h hex: a picture that is not flat inside its hexes is caught'); }
+    // L7h: her rivers are drawn along the sides of the hexes, blue on the land
+    const along = (p, g, k) => {
+      const on = [], off = [];
+      for (const r of g.rivers) {
+        const walk = H_.sidesOf(g, laid[k].hexes, r.at);
+        for (let s = 0; s + 3 < walk.length; s += 2) {
+          const x = (walk[s] + walk[s + 2]) / 2, y = (walk[s + 1] + walk[s + 3]) / 2, i = Math.round(y) * W + Math.round(x);
+          if (x < 30 || y < 30 || x > W - 30 || y > H - 30 || g.sea[i] > -12) continue;
+          const dx = walk[s + 2] - walk[s], dy = walk[s + 3] - walk[s + 1], d = Math.sqrt(dx * dx + dy * dy) || 1;
+          on.push(blue(p, i));
+          off.push(blue(p, Math.round(y + (dx / d) * 8) * W + Math.round(x - (dy / d) * 8)));
+        }
+      }
+      return { on: mean(on), off: mean(off), n: on.length };
+    };
+    const rows = LANDS.map(({ g }, k) => along(pics[k][0], g, k)).filter((m) => m.n >= 10);
+    ok(rows.length >= 2 && rows.every((m) => m.on > m.off + 25), 'L7h hex: a river runs blue along the sides of the hexes', rows.map((m) => `${f(m.on)}/${f(m.off)} (${m.n})`).join(' '));
+    { const m = along(flat(), LANDS[0].g, 0); ok(!(m.on > m.off + 25), 'M7h hex: a picture with no rivers is caught'); }
   }
 }
 
@@ -183,7 +247,11 @@ for (const name of NAMES) {
   const answers = () => sent.filter((x) => !x.m.relief && !x.m.looks);
   const worked = sent[0]?.m, first = answers()[0]?.m, want = R.render('ink', G.groundOf(L.read(held), G.windowOf(W, H)), { view: '3d' });
   ok(worked?.id === 7 && worked.relief?.z instanceof Float32Array && sent.length === 2, 'L9 the ground it wore is sent back before the picture', String(sent.length));
-  ok(first && first.id === 7 && !first.failed && first.pixels.length === W * H * 4 && answers()[0].give?.[0] === first.pixels.buffer && first.pixels.every((v, i) => v === want[i]) && first.ms >= 0, 'L9 the worker answers with the look\'s picture of her land, and hands its bytes over', first?.failed);
+  // PARKED - SUPERSEDED (Fable, Dec 23, 9:22 pm: her land's cover through the worker): the picture is now of her land with what grows on it. The original, verbatim, no longer runs; its successor follows:
+  //   ok(first && first.id === 7 && !first.failed && first.pixels.length === W * H * 4 && answers()[0].give?.[0] === first.pixels.buffer && first.pixels.every((v, i) => v === want[i]) && first.ms >= 0, 'L9 the worker answers with the look\'s picture of her land, and hands its bytes over', first?.failed);
+  const grew = (() => { const C = load('land/cover'), of = L.read(held), relief = reliefOf(of), c = C.grow(of), mask = (what) => (c.includes(what) ? Uint8Array.from(c, (v) => (v === what ? 255 : 0)) : undefined);
+    return R.render('ink', G.groundOf(of, G.windowOf(W, H), { relief, woods: mask(C.WOODS), marsh: mask(C.MARSH), rivers: C.streamsLeft(relief.lines.rivers, c, false) }), { view: '3d' }); })();
+  ok(first && first.id === 7 && !first.failed && first.pixels.length === W * H * 4 && answers()[0].give?.[0] === first.pixels.buffer && first.pixels.every((v, i) => v === grew[i]) && grew.some((v, i) => v !== want[i]) && first.ms >= 0, 'L9 the worker answers with the look\'s picture of her land and what grows on it, and hands its bytes over', first?.failed);
   globalThis.self.onmessage({ data: { ...job, id: 8, view: undefined } });
   ok(answers()[1]?.m.id === 8 && !answers()[1].m.failed && worn === 1 && sent.length === 3, 'L9 a second picture of the same land comes from the ground it kept', `${worn} worn`);
   const sand = { lo: [1, 2, 3], mid: [4, 5, 6], hi: [7, 8, 9], top: [10, 11, 12], sea: [13, 14, 15] };
@@ -296,6 +364,116 @@ for (const name of NAMES) {
   const wrong = (sheet) => Object.entries(LOOK_COLOURS).filter(([look, c]) => !sheet.includes(`:root:root .board-canvas:has(> canvas[data-map-look='${look}']){ background:${c.paper} !important; }`)).map(([look]) => look);
   ok(wrong(css).length === 0, 'L13 under a look the sheet takes that look\'s paper', wrong(css).join(', '));
   ok(wrong(css.replace(/ !important; \}/g, '; }')).length === Object.keys(LOOK_COLOURS).length, 'M13 a paper the app\'s own sheet would override is caught');
+}
+
+// ---- L17 ----
+// and the lane the Board's scroller keeps free at its right, 10 px, takes that paper too, or a pale stripe stands beside her map (Fable, Dec 23, 10:36 pm)
+{
+  const css = src('map/looks/map-looks.css'), { LOOK_COLOURS } = load('map/looks/names');
+  const bare = (sheet) => Object.entries(LOOK_COLOURS).filter(([look, c]) => !sheet.includes(`:root:root .board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='${look}']){ background:${c.paper}; }`)).map(([look]) => look);
+  ok(bare(css).length === 0, 'L17 the lane beside a map takes its look\'s paper', bare(css).join(', '));
+  ok(bare(css.split(":root:root .board-canvas-wrap").join('.gone')).length === Object.keys(LOOK_COLOURS).length, 'M17 a lane left in the Board\'s own paper is caught');
+}
+
+// ---- L14 ----
+// the Sea Chart's hills close round a hollow or a flat top: the ground goes on up to a crest, and no ring stands with a bare middle (Fable, Dec 23, 9:22 pm). On grounds made by hand, a point to a map unit
+{
+  const { crested = () => null } = load('map/looks/chart'), W = 240, H = 200, cx = 120, cy = 100, mid = cy * W + cx;
+  const made = (at) => {
+    const height = new Float32Array(W * H), sea = new Float32Array(W * H).fill(-100);
+    for (let y = 0; y < H; y += 1) for (let x = 0; x < W; x += 1) height[y * W + x] = at(Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)), x, y);
+    return { win: { w: W, h: H, k: 1, x0: 0, y0: 0 }, u: 1, height, sea };
+  };
+  const after = (g) => { const z = crested(g); return z ? z[mid] : NaN; };
+  const ring = made((r) => (r > 22 && r < 40 ? 60 : 4)), mesa = made((r) => (r < 36 ? 70 : 4));
+  const plain = made(() => 4), ridge = made((r, x, y) => (Math.abs(y - cy) < 8 ? 60 : 4));
+  ok(after(ring) >= 60, 'L14 inside a ring of hills the ground is raised to their height and on', after(ring).toFixed(1));
+  ok(after(mesa) >= 76, 'L14 a flat top goes on up to a crest', after(mesa).toFixed(1));
+  ok(after(plain) === 4 && after(ridge) === 60, 'M14 a plain and a single ridge are left as they are', `${after(plain)} and ${after(ridge)}`);
+}
+
+// ---- L15 ----
+// WOODS AND MARSHES THROUGH THE WORKER (Fable, Dec 23, 9:22 pm: "the land's cover handed through your worker to every look (grow(land) for a land that has none of its own, what is kept where there is one)"). NOMAD's
+// sand stood in for, to see the ground the worker hands a look
+{
+  const C = load('land/cover');
+  const sent = [], grounds = [];
+  globalThis.self = { postMessage: (m) => sent.push(m), onmessage: null };
+  others['./sand.ts'] = { sandPicture: (g) => { grounds.push(g); return new Uint8ClampedArray(g.win.w * g.win.h * 4); } };
+  delete cache['map/looks/worker']; delete cache['map/looks/draws'];
+  load('map/looks/worker');
+  const land = L.roll('coast', 9), held = L.hold(land), W2 = 320, H2 = 200, job = { held, w: W2, h: H2, look: 'sand', night: false };
+  let id = 0;
+  const give = (over) => { globalThis.self.onmessage({ data: { ...job, id: (id += 1), ...over } }); return grounds.at(-1); };
+  const sum = (f) => (f ? f.reduce((a, b) => a + b, 0) : 0);
+  // a patch of woods of her own, on dry ground, and nothing else
+  const mine = C.emptyCover(), dry = [];
+  for (let y = 30; y < 42; y += 1) for (let x = 20; x < 34; x += 1) if (land.z[y * L.W + x] >= L.SEA) { mine[y * L.W + x] = C.WOODS; dry.push([x, y]); }
+  const [mx, my] = dry[dry.length >> 1], win = G.windowOf(W2, H2), at = (x, y) => Math.round(((y / (L.H - 1)) * 1000 - win.y0) * win.k) * W2 + Math.round(((x / (L.W - 1)) * 1600 - win.x0) * win.k);
+  const grown = give({}), again = give({}), bare = give({ cover: '' }), kept = give({ cover: C.holdCover(mine) }), junk = give({ cover: 'c9:zzzz' });
+  const want = C.grow(land);
+  ok(sum(want) > 0 && sum(grown?.woods) > 0 && sum(again?.woods) === sum(grown.woods), 'L15 a land with no cover of its own grows its woods, the same each time', `${sum(want)} squares, ${sum(grown?.woods).toFixed(0)}`);
+  ok(bare && bare.woods === null && bare.marsh === null, 'L15 a cover kept empty stays bare');
+  ok(dry.length > 40 && kept?.woods?.[at(mx, my)] > 0.6 && !(kept.woods[at(mx + 30, my)] > 0.2), 'L15 her kept cover is what is drawn', kept?.woods ? `${kept.woods[at(mx, my)].toFixed(2)} in it, ${kept.woods[at(mx + 30, my)].toFixed(2)} away` : 'no woods');
+  ok(junk && junk.woods === null && junk.marsh === null && junk.rivers.length === bare.rivers.length && bare.rivers.length > 0, 'M15 a cover this copy cannot read leaves the land bare and its streams as they are', `${bare?.rivers.length} streams`);
+  // a stream she cleared: no look draws it
+  const relief = G.reliefOf(land), long = relief.lines.rivers.filter((r) => r.points.length >= 3);
+  const cleared = C.emptyCover(), stream = long.reduce((a, b) => (b.cells.length > a.cells.length ? b : a));
+  cleared[stream.cells[stream.cells.length >> 1]] = C.NO_STREAM;
+  const fewer = give({ cover: C.holdCover(cleared) });
+  ok(fewer && fewer.rivers.length === C.streamsLeft(relief.lines.rivers, cleared, false).filter((r) => r.points.length >= 3).length && fewer.rivers.length < bare.rivers.length, 'L15 a stream she cleared is not drawn', `${fewer?.rivers.length} of ${bare?.rivers.length}`);
+  ok(sent.every((m) => !m.failed), 'L15 every one is drawn', sent.filter((m) => m.failed).map((m) => m.failed).join('; '));
+  delete others['./sand.ts'];
+  delete globalThis.self;
+}
+{
+  // the door keeps a picture for each cover: a land painted differently is drawn again
+  globalThis.ImageData = class { constructor(data, w, h) { this.data = data; this.width = w; this.height = h; } };
+  delete cache['map/looks/door'];
+  const door = load('map/looks/door');
+  const made = [];
+  const make = () => { const w = { jobs: [], postMessage(j) { this.jobs.push(j); }, terminate() {} }; made.push(w); return w; };
+  const map = door.painter(make), wish = (cover) => ({ held: 'z', w: 16, h: 10, look: 'ink', night: false, ...(cover === undefined ? {} : { cover }) });
+  const first = map.paint(wish(undefined));
+  made[0].onmessage({ data: { id: made[0].jobs.at(-1).id, pixels: new Uint8ClampedArray(16 * 10 * 4) } });
+  await first;
+  ok(!!map.peek(wish(undefined)) && map.peek(wish('')) === null && map.peek(wish('c1:abc')) === null, 'L15 a picture is kept for its cover: none of its own, kept empty, or painted');
+  map.paint(wish('c1:abc'));
+  ok(made.at(-1).jobs.at(-1).cover === 'c1:abc', 'L15 the worker is given her cover');
+  map.end();
+  delete globalThis.ImageData;
+}
+
+// ---- L16 ----
+// Ink and Wash and the Sea Chart draw the woods and the marshes (Fable, Dec 23, 9:22 pm: "woods and marshes in Ink and Wash and in the Sea Chart")
+{
+  const C = load('land/cover'), land = L.roll('coast', 9), win = G.windowOf(W, H), c = C.grow(land);
+  const mask = (what) => Uint8Array.from(c, (v) => (v === what ? 255 : 0));
+  const relief = G.reliefOf(land);
+  const bare = G.groundOf(land, win, { relief }), grown = G.groundOf(land, win, { relief, woods: mask(C.WOODS), marsh: mask(C.MARSH) });
+  const inside = (f, least) => { const out = []; if (f) for (let i = 0; i < f.length; i += 1) if (f[i] > least) out.push(i); return out; };
+  const woods = inside(grown.woods, 0.9), marsh = inside(grown.marsh, 0.6);
+  const apartBy = (a, b, at) => at.reduce((s, i) => s + Math.abs(lum(a, i) - lum(b, i)), 0) / Math.max(1, at.length);
+  const green = (p, at) => at.reduce((s, i) => s + p[4 * i + 1] - p[4 * i], 0) / Math.max(1, at.length);
+  ok(woods.length > 200 && marsh.length > 20, 'L16 the land of these checks has woods and a marsh', `${woods.length} and ${marsh.length} points`);
+  for (const name of ['ink', 'chart']) for (const view of [undefined, '3d']) {
+    const a = R.render(name, bare, view ? { view } : {}), b = R.render(name, grown, view ? { view } : {});
+    const by = apartBy(a, b, woods), wet = apartBy(a, b, marsh);
+    ok(by > 4, `L16 ${name} ${view ?? '2d'} draws the woods`, by.toFixed(1));
+    ok(wet > 2, `L16 ${name} ${view ?? '2d'} draws the marsh`, wet.toFixed(1));
+  }
+  const a = R.render('ink', bare, {}), b = R.render('ink', grown, {});
+  const dark = (p, at) => at.reduce((s, i) => s + lum(p, i), 0) / Math.max(1, at.length);
+  ok(green(b, woods) > green(a, woods) + 3 && dark(a, woods) > dark(b, woods) + 15, 'L16 a wood in Ink and Wash is washed olive: greener and darker than the ground under it', `green less red ${green(a, woods).toFixed(1)} to ${green(b, woods).toFixed(1)}, ${dark(a, woods).toFixed(0)} to ${dark(b, woods).toFixed(0)}`);
+  // and it takes no longer than the looks may
+  const big = G.windowOf(1264, 1005);
+  for (const name of ['ink', 'chart']) for (const view of [undefined, '3d']) {
+    const t = process.hrtime.bigint();
+    R.render(name, G.groundOf(land, big, { relief, woods: mask(C.WOODS), marsh: mask(C.MARSH) }), view ? { view } : {});
+    const ms = Number(process.hrtime.bigint() - t) / 1e6;
+    console.log(`MAP-LOOKS-MS ${name} ${view ?? '2d'} with woods: picture at 1264×1005 from a worn ground: ${ms.toFixed(0)} ms`);
+    ok(ms < 3000, `L16 ${name} ${view ?? '2d'} with woods at 1264×1005 within 3 s here`, `${ms.toFixed(0)} ms`);
+  }
 }
 
 verdict();

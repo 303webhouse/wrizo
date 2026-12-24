@@ -150,11 +150,12 @@ export function noiseOf(win: Win, size: number, octaves: number, seed: number, q
   }
   for (let i = 0; i < sum.length; i += 1) coarse[i] = sum[i] / all;
   if (q === 1) return cw === w && ch === h ? coarse : crop(coarse, cw, w, h);
-  const out = new Float32Array(w * h);
+  const out = new Float32Array(w * h), col = new Int32Array(w), along = new Float64Array(w);
+  for (let x = 0; x < w; x += 1) { col[x] = Math.floor(x / q); along[x] = x / q - col[x]; }
   for (let y = 0; y < h; y += 1) {
     const j = Math.floor(y / q), v = y / q - j, a = j * cw, b = a + cw, o = y * w;
     for (let x = 0; x < w; x += 1) {
-      const i = Math.floor(x / q), t = x / q - i;
+      const i = col[x], t = along[x];
       const top = coarse[a + i] + (coarse[a + i + 1] - coarse[a + i]) * t, foot = coarse[b + i] + (coarse[b + i + 1] - coarse[b + i]) * t;
       out[o + x] = top + (foot - top) * v;
     }
@@ -263,22 +264,27 @@ export function spread(on: Uint8Array, w: number, h: number, gap: number, seed: 
 /** the lines where a field passes a level, as [x0, y0, x1, y1, …] in points; each closes on itself or runs to the picture's edge. `q`: read the field every q points */
 export function levels(f: Field, w: number, h: number, level: number, q = 1): Float32Array[] {
   const gw = Math.floor((w - 1) / q) + 1, gh = Math.floor((h - 1) / q) + 1, at = (i: number, j: number) => f[j * q * w + i * q];
-  // a crossing is named by the grid edge it lies on: 2k for the edge running right from point k, 2k+1 for the one running down
-  const a = new Int32Array(gw * gh * 2).fill(-1), b = new Int32Array(gw * gh * 2).fill(-1), found: number[] = [];
+  // a crossing is named by the grid edge it lies on: 2k for the edge running right from point k, 2k+1 for the one running down. `a` and `b` hold the two it is joined to, each plus one (0: none), so that they start empty
+  const a = new Int32Array(gw * gh * 2), b = new Int32Array(gw * gh * 2), found: number[] = [];
   const join = (p: number, q2: number) => {
-    if (a[p] < 0) { a[p] = q2; found.push(p); } else b[p] = q2;
-    if (a[q2] < 0) { a[q2] = p; found.push(q2); } else b[q2] = p;
+    if (!a[p]) { a[p] = q2 + 1; found.push(p); } else b[p] = q2 + 1;
+    if (!a[q2]) { a[q2] = p + 1; found.push(q2); } else b[q2] = p + 1;
   };
-  for (let j = 0; j < gh - 1; j += 1) for (let i = 0; i < gw - 1; i += 1) {
-    const va = at(i, j), vb = at(i + 1, j), vc = at(i + 1, j + 1), vd = at(i, j + 1), A = va >= level, B = vb >= level, C = vc >= level, D = vd >= level;
-    if (A === B && B === C && C === D) continue;
-    const k = j * gw + i, e: number[] = [];
-    if (A !== B) e.push(2 * k);
-    if (B !== C) e.push(2 * (k + 1) + 1);
-    if (C !== D) e.push(2 * (k + gw));
-    if (D !== A) e.push(2 * k + 1);
-    if (e.length === 2) join(e[0], e[1]);
-    else { const swap = ((va + vb + vc + vd) / 4 >= level) !== A; join(e[0], e[swap ? 3 : 1]); join(e[2], e[swap ? 1 : 3]); }
+  for (let j = 0; j < gh - 1; j += 1) {
+    let va = at(0, j), vd = at(0, j + 1);   // each corner is read once: a cell's right side is the next one's left
+    for (let i = 0; i < gw - 1; i += 1) {
+      const vb = at(i + 1, j), vc = at(i + 1, j + 1), A = va >= level, B = vb >= level, C = vc >= level, D = vd >= level;
+      if (A !== B || B !== C || C !== D) {
+        const k = j * gw + i, e: number[] = [];
+        if (A !== B) e.push(2 * k);
+        if (B !== C) e.push(2 * (k + 1) + 1);
+        if (C !== D) e.push(2 * (k + gw));
+        if (D !== A) e.push(2 * k + 1);
+        if (e.length === 2) join(e[0], e[1]);
+        else { const swap = ((va + vb + vc + vd) / 4 >= level) !== A; join(e[0], e[swap ? 3 : 1]); join(e[2], e[swap ? 1 : 3]); }
+      }
+      va = vb; vd = vc;
+    }
   }
   const seen = new Uint8Array(gw * gh * 2), lines: Float32Array[] = [];
   const where = (e: number, out: number[]) => {
@@ -288,11 +294,11 @@ export function levels(f: Field, w: number, h: number, level: number, q = 1): Fl
   const walk = (start: number) => {
     const line: number[] = [];
     let e = start, last = -1;
-    while (e >= 0 && !seen[e]) { seen[e] = 1; where(e, line); const next = a[e] !== last && a[e] >= 0 && !seen[a[e]] ? a[e] : b[e] >= 0 && !seen[b[e]] ? b[e] : -1; last = e; e = next; }
-    if (b[start] >= 0 && line.length > 4) line.push(line[0], line[1]); // it came round
+    while (e >= 0 && !seen[e]) { seen[e] = 1; where(e, line); const one = a[e] - 1, two = b[e] - 1, next = one !== last && one >= 0 && !seen[one] ? one : two >= 0 && !seen[two] ? two : -1; last = e; e = next; }
+    if (b[start] && line.length > 4) line.push(line[0], line[1]); // it came round
     lines.push(Float32Array.from(line));
   };
-  for (const e of found) if (b[e] < 0 && !seen[e]) walk(e);
+  for (const e of found) if (!b[e] && !seen[e]) walk(e);
   for (const e of found) if (!seen[e]) walk(e);
   return lines;
 }

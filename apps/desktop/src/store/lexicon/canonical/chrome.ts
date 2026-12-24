@@ -2976,6 +2976,8 @@ export const CANONICAL_CHROME = {
   mapLook: "Look",
   mapLookTheme: "Follows the Theme",
   mapLookInk: "Ink and Wash",
+  mapLookChart: "Sea Chart",
+  mapLookHex: "Hex",
   mapLookLocked: "{n} more words to open {theme}",
   diceUnlock: "Unlock",
   diceClose: "Close",
