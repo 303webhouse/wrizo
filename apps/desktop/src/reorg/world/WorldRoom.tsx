@@ -469,7 +469,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
             facts: <><CardFacts key={openBox.id} face={!!faceKind(openBoxes, openBox)} boardId={open.board} boxes={openBoxes} card={openBox} apply={(fn) => { writeBoard(open.board as string, fn); bump(); }}
               pages={() => sectionsOf(place, 'pages').flatMap((g) => g.items).map((e) => ({ id: e.id, title: firstLine(e.text) }))}
               boards={() => boards.filter((b) => b.id !== open.board).map((b) => ({ id: b.id, title: b.name, boxes: liveBoxes(b.boxes) }))} />
-              <WhereSaidOnCard key={`said-${openBox.id}`} boardId={open.board} cardId={openBox.id} world={drawerId} />
+              {false && <WhereSaidOnCard boardId={open.board} cardId={openBox.id} world={drawerId} />}
               <LeftOpenRow key={`open-${openBox.id}`} boxes={openBoxes} card={openBox} /></>,
           } : {})}
           fontFace={openBox.fontFace} fontSize={openBox.fontSize}

@@ -23,7 +23,7 @@ export function LeftOpenRow({ boxes, card }: { boxes: Box[]; card: Box }) {
         {asking && <span className="wz-said-chev wz-left-built">{t('worldBuiltIn')}</span>}
       </button>
       {/* the second row (section 4): the tray's fifth tool, with this Card still open; only a Person is dressed */}
-      {open.kind === 'person' && STUDIO_GATE && (
+      {open.kind === 'person' && STUDIO_GATE && !askSilhouettes && (
         <button type="button" className="wz-said-door" data-silhouettes-row="" onClick={askSilhouettes}>
           <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 1.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5 7h6l1 5h-2v3H6v-3H4z" fill="currentColor" /></svg><span>{t('diceSil')}</span>
         </button>

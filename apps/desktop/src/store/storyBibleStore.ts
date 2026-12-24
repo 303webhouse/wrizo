@@ -38,7 +38,7 @@ function scriptBoards(scriptId: string, sectionIds?: readonly string[]): Journal
   const place = page ? projectOfEntry(page) : null;
   const all = place && place !== NOTEBOOK ? listOf(place) : null;
   const out = new Map<string, JournalEntry>();
-  for (const e of [...own, ...(project ? getBinderPages(project.id) : []), ...(all ? [...all.docs.flatMap((d) => d.boards), ...all.boards.map((b) => b.board)] : [])]) if (isHerBoard(e) && !out.has(e.id)) out.set(e.id, e);
+  for (const e of [...own, ...(project ? getBinderPages(project.id) : []), ...(all ? [] : [])]) if (isHerBoard(e) && !out.has(e.id)) out.set(e.id, e);
   return [...out.values()];
 }
 
