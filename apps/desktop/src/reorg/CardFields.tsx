@@ -30,6 +30,18 @@ const NEW = ' new';
 const now = () => new Date().toISOString();
 // the paste wall stands in a field as it does in the Card's words: only her own ink goes in
 const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
+// Enter in a When takes her to the Card's words, at their end. A new event opens with her caret in the When, and what she typed after Enter went on into the date (the walk, Dec 24).
+const toWords = (e: KeyboardEvent<HTMLInputElement>) => {
+  if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+  const words = e.currentTarget.closest('[role="dialog"]')?.querySelector<HTMLElement>('.board-popup-editor');
+  if (!words) return;
+  e.preventDefault();
+  words.focus();
+  const at = document.createRange();
+  at.selectNodeContents(words); at.collapse(false);
+  const sel = window.getSelection();
+  sel?.removeAllRanges(); sel?.addRange(at);
+};
 
 /** What a link shows, read from its target now, so a rename follows. A target in the Trash is grey; one gone for good is a dash. */
 export function linkTarget(boxes: Box[], value: { e: string; b?: string }, here: string): { name: string; gone: boolean } {
@@ -171,6 +183,7 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face }: C
   if (row.type === 'text') {
     return (
       <input className="wz-cf-value" aria-label={name} placeholder={ask ?? undefined} value={typeof row.value === 'string' ? row.value : ''} maxLength={MAX_VALUE}
+        onKeyDown={row.id === 'when' ? toWords : undefined}
         onChange={(e) => { answered(card.id, row.id); apply((prev) => withCardValue(prev, card.id, row.id, e.target.value)); }} onPaste={wall} onDrop={wall} />
     );
   }
