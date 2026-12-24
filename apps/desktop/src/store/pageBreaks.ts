@@ -32,8 +32,8 @@ export const PAGE_TEXT_H = LETTER_IN_BASE * 9;
 // breaks where page 2 would (the probe's 50k one-line drift came from chaining viewport rects). `used0` is what already stands on the page it
 // starts on (a Section that flows on from the one before); `used` is what stands on its last page [pageBreaks §3]
 // A FOOTNOTE TAKES ITS PAGE'S FOOT: a line that cites one needs room for both on one page; the first footnote of a page needs the rule above it too (`sep`; `noted0`: the page it starts on has its rule).
-export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0, sep = 0, noted0 = false): { breaks: number[]; used: number; noted: boolean } {
-  const br: number[] = [];
+export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0, sep = 0, noted0 = false): { breaks: number[]; used: number; noted: boolean; /** the space left on the page each break ends */ left: number[] } {
+  const br: number[] = [], left0: number[] = [];
   const EPS = 1e-6;
   let used = used0;
   let noted = noted0;
@@ -56,13 +56,14 @@ export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0, s
     if (k < left) { if (left - k < 2) k = left - 2; if (k < 2) k = 0; }
     if (k <= 0) k = used === 0 ? Math.max(1, Math.min(left, Math.floor((H + over) / p + EPS))) : 0;   // at a page's top something must be taken: a line taller than a page still takes one
     const line = j + k;
-    if (line >= n) { i++; j = 0; if (i < units.length) br.push(units[i].base); used = 0; noted = false; continue; }   // a guard: cannot happen while k < n - j
+    if (line >= n) { i++; j = 0; if (i < units.length) { br.push(units[i].base); left0.push(H - used); } used = 0; noted = false; continue; }   // a guard: cannot happen while k < n - j
     br.push(u.base + (u.starts[line] ?? 0));
+    left0.push(H - used);
     used = 0;
     noted = false;
     j = line;
   }
-  return { breaks: br, used, noted };
+  return { breaks: br, used, noted, left: left0 };
 }
 /** The breaks of one run of lines that starts a page. */
 export function walkLines(units: LineUnit[], H: number = PAGE_TEXT_H): number[] { return walkRun(units, H).breaks; }
@@ -116,18 +117,20 @@ export interface PartPages {
   startsPage: boolean;
   /** What stood on the page it started on before it (the per-key walk starts there). */
   used0: number;
+  /** The space left on the page each of its breaks ends. */
+  left: number[];
 }
 /** Every Section's pages, counted straight on; a Section with nothing in it takes none. */
 export function paginate(parts: readonly RunPart[]): { parts: PartPages[]; total: number } {
   let page = 0, used = 0, any = false, noted = false;
   const out = parts.map((part) => {
-    if (!part.units.length) return { breaks: [], before: page, startsPage: false, used0: used };
+    if (!part.units.length) return { breaks: [], before: page, startsPage: false, used0: used, left: [] };
     if (any && part.newPage) { page += 1; used = 0; noted = false; }
     any = true;
     const used0 = used;
     const r = walkRun(part.units, part.H, used0, part.sep, noted);
     noted = r.noted;
-    const at = { breaks: r.breaks, before: page, startsPage: used0 === 0, used0 };
+    const at = { breaks: r.breaks, before: page, startsPage: used0 === 0, used0, left: r.left };
     page += r.breaks.length; used = r.used;
     return at;
   });

@@ -1231,7 +1231,7 @@ export type DeskTermId =
   | 'storyNamesOffer' | 'storyNamesOfferOne' | 'storyBibleOffer' | 'storyBibleOfferOne' | 'storyNamesTaken' | 'storyNamesUndo'
   // Where Did I Say That?, in Feedback (reorg/WhereSaid.tsx)
   | 'whereSaid' | 'whereSaidProject' | 'whereSaidBack' | 'whereSaidFind' | 'whereSaidHere' | 'whereSaidLines' | 'whereSaidMore' | 'whereSaidOne' | 'whereSaidMany' | 'whereSaidOnOne' | 'whereSaidOnMany'
-  | 'whereSaidThisPage' | 'whereSaidLooks' | 'whereSaidAnd' | 'whereSaidNone' | 'whereSaidNoCards'
+  | 'whereSaidThisPage' | 'whereSaidLooks' | 'fillLine' | 'fillPress' | 'fillMoved' | 'whereSaidAnd' | 'whereSaidNone' | 'whereSaidNoCards'
   // the Continuity Check, in Feedback (reorg/ContinuityCheck.tsx)
   | 'ccEmpty' | 'ccTooMuch'
   | 'ccName' | 'ccFinds' | 'ccSends' | 'ccWords' | 'ccCards' | 'ccOneCard' | 'ccOfCards' | 'ccWithWords' | 'ccWithWordsOne' | 'ccLarge'

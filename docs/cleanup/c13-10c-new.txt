@@ -3452,3 +3452,6 @@ folderLeftCount={n} Files Left in Your Folder
 folderOpen=Open the Project
 folderUndo=Undo
 folderUndone=Taken back. Nothing in your folder changed.
+fillLine={label} starts the next page.
+fillPress=Fill This Space
+fillMoved={label} moved down.
