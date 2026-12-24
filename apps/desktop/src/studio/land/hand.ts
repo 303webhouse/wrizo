@@ -9,6 +9,9 @@
 // each moment works only the cells near the new piece of line.
 import { W, H, SEA, noise, type Land } from './land';
 
+/** how long a step is, by sums every device does alike (as cover.ts has it) */
+const far = (dx: number, dy: number): number => Math.sqrt(dx * dx + dy * dy);
+
 export type P = [number, number];
 export type Tool = 'land' | 'water' | 'raise' | 'lower';
 
@@ -33,7 +36,7 @@ const fbm = (s: number, x: number, y: number): number => (noise(s, x, y) + 0.5 *
 /** how far a point is from a piece of line, in cells */
 function cellsFrom(x: number, y: number, a: P, b: P): number {
   const dx = b[0] - a[0], dy = b[1] - a[1], q = dx || dy ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))) : 0;
-  return Math.hypot(x - a[0] - q * dx, y - a[1] - q * dy) / CELL;
+  return far(x - a[0] - q * dx, y - a[1] - q * dy) / CELL;
 }
 /** the cells whose centres may stand within `reach` map units of a box */
 function box(x0: number, x1: number, y0: number, y1: number, reach: number): [number, number, number, number] {
@@ -101,7 +104,7 @@ export function closes(outline: readonly P[], r: number): boolean {
   const pts = outline.filter(finite);
   if (pts.length < 3) return false;
   const a = pts[0], b = pts[pts.length - 1];
-  return Math.hypot(a[0] - b[0], a[1] - b[1]) <= Math.max(r, 2 * CELL);
+  return far(a[0] - b[0], a[1] - b[1]) <= Math.max(r, 2 * CELL);
 }
 
 /** Everything inside a closed outline comes up, as her brush's land would: the shore lies where the brush's edge does. A loop that crosses itself is filled loop by loop (a point is inside where a line out of it crosses
