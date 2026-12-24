@@ -64,8 +64,6 @@ await withHarness(async (app) => {
   const tagLines = () => ev("Array.from(document.querySelectorAll('[data-said-line]')).forEach((b) => b.setAttribute('data-w', b.textContent)); null");
   const frame = async (name) => writeFileSync(path.join(FRAMES, `MOBILE-B-said-${name}.jpg`), Buffer.from((await app.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 })).data, 'base64'));
   const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); await app.waitFor("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'a fresh app', timeout: 60000 }); };
-  // (item141: a seam is named only after a settle has stood in the file)
-  const SAVED = "(() => { window.wrizoFlushNow(); return localStorage.getItem('writer-studio-journal-entries'); })()";
   let n = 0;
   const open = async ({ theme = 'machina', width, height, noAi = false, big = false, story = false, shelf = false }) => {
     const tag = `${Date.now().toString(36)}-${++n}`;
@@ -109,6 +107,9 @@ await withHarness(async (app) => {
   await openBack();
   const head = await ev("[document.querySelector('[data-said-doors] .wz-tutor-h')?.textContent ?? null, document.querySelector('[data-said-door]')?.textContent ?? null]");
   const rect = await ev(RECT);
+  // (item141: a seam is named only after a settle has stood before it in the file)
+  await app.waitFor("typeof window.wrizoFlushNow === 'function'", { label: 'the flush seam' });
+  const SAVED = "(() => { window.wrizoFlushNow(); return localStorage.getItem('writer-studio-journal-entries'); })()";
   const saved = await ev(SAVED);
   await press('[data-said-door]', 900);
   const listed = await ev(ROWS);
