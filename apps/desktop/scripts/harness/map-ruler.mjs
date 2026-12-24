@@ -3,7 +3,7 @@
 //   R2  with no scale her first drag asks what the line stands for; Set makes an ordinary line in her ink and an ordinary Card that says it with #scale
 //   R3  the next drag says how many of hers it is
 //   R4  one Undo takes the label to the Trash and the line away
-//   R5  pressed again, the ruler is put away: the pen stays down, so a drag moves a Card; Esc puts it away too
+//   R5  pressed again, the ruler is put away: the pen comes back to her hand, so a drag draws as before; Esc puts it away too
 //   R6  one tool at a time (Fable, Dec 23, 7:24 pm): a Map opens with the pen in hand; pressing the ruler puts it down, taking the pen puts the ruler away
 //   R7  the ruler's button stands on the zoom's own row, at its right
 //   R8  the question is a panel of the room: its words read, it is 320 wide at 1366, and her line is brass while it is hers
@@ -100,10 +100,11 @@ await withHarness(async (app) => {
   await press(BUTTON);
   await press(BUTTON);
   const off = await state();
-  const card = await rect('.board-box[data-box-id="mr-card"]');
-  await drag([0.67, 0.112], [0.77, 0.2]);
-  const moved = await state();
-  ok('R5 pressed again the ruler is away, the pen stays down and a drag moves her Card; Esc puts it away too', !escaped.sheet && escaped.pressed === 'false' && !off.sheet && !!card && moved.card !== null && Math.abs(moved.card - card.l) > 20, { escaped: [escaped.sheet, escaped.pressed], off: off.sheet, from: card?.l, to: moved.card });
+  const back = await pen(), had = off.strokes;
+  await drag([0.3, 0.45], [0.4, 0.47]);
+  await sleep(900);
+  const drawn = await state();
+  ok('R5 pressed again the ruler is away and the pen is back in her hand, so a drag draws; Esc puts it away too', !escaped.sheet && escaped.pressed === 'false' && !off.sheet && back === 'true' && drawn.strokes === had + 1 && drawn.says === null, { escaped: [escaped.sheet, escaped.pressed], off: off.sheet, pen: back, strokes: [had, drawn.strokes] });
 
   await press(BUTTON);
   const took = await tab('ink'); await sleep(600);

@@ -328,9 +328,14 @@ export function BoardEditor({ id }: { id: string }) {
   const inkNow: 'text' | 'ink' = canInk ? boardInstrument : 'text';
   useEffect(() => { if (!canInk) setBoardInstrument('text'); }, [canInk]);
   // ONE TOOL AT A TIME (Fable, Dec 23, 7:24 pm): a Map's ruler (and what comes after it) is taken up by putting the pen down, and taking the pen puts it away
+  // And the pen comes back to her hand when the tool is put away (Fable, 7:30 pm: she measures, and the pen is still in her hand)
   const [mapTool, setMapTool] = useState<'ruler' | null>(null);
-  const takeMapTool = (tool: 'ruler' | null) => { setMapTool(tool); if (tool) setBoardInstrument('text'); };
-  useEffect(() => { if (inkNow === 'ink') setMapTool(null); }, [inkNow]);
+  const penWas = useRef(false);
+  const takeMapTool = (tool: 'ruler' | null) => {
+    setMapTool(tool);
+    if (tool) { penWas.current = inkNow === 'ink'; setBoardInstrument('text'); } else if (penWas.current) { penWas.current = false; setBoardInstrument('ink'); }
+  };
+  useEffect(() => { if (inkNow === 'ink') { setMapTool(null); penWas.current = false; } }, [inkNow]);
   useEffect(() => { if (inkNow === 'ink') setSelectedId(null); }, [inkNow]);   // no card stays selected under the pen (Delete would remove it)
   const [boardStrokes, setBoardStrokes] = useState<Stroke[]>(() => initialEntry?.strokes ?? []);
   const [boardPen, setBoardPen] = useState<InkPen>(INK_DEFAULT_PEN);

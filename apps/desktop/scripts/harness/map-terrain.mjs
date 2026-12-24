@@ -29,7 +29,8 @@ await withHarness(async (app) => {
   // what the sheet shows: a few hundred of its pixels, as one string
   const state = () => ev(`(() => { window.wrizoFlushNow?.(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'mt-b'); const meta = (e?.boxes ?? []).find((b) => b.kind === 'board-meta');
     const c = document.querySelector('.board-canvas > [data-map-land]'); let seen = '';
-    if (c && c.width) { const g = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < g.length; i += 4 * 997) seen += (g[i] > 244 ? '0' : g[i] > 200 ? '1' : '2'); }
+    // every 97th pixel as it is: a dark page's colours are close together, so none is rounded off
+    if (c && c.width) { const g = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < g.length; i += 4 * 97) seen += g[i].toString(16); }
     return { door: !!document.querySelector('[data-terrain-door] button'), tray: !!document.querySelector('[data-terrain-tray]'), lands: [...document.querySelectorAll('[data-terrain-land]')].map((b) => [b.dataset.terrainLand, b.getAttribute('aria-pressed')]), tag: document.querySelector('[data-terrain-tag]')?.textContent ?? null, stored: meta?.land?.held ?? null, sheet: seen }; })()`);
   const board = async (kind) => {
     await app.emulateDpr(1, 1366, 768);
