@@ -2,7 +2,7 @@ import { zipStore } from './zipStore';
 import { WORD_EDGE_TWIPS, WORD_MARGIN_TWIPS } from './pageGeometry';   // the page's rule: the screen's count reads the same numbers
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 import { KIND_LEVELS, type NumberKind } from './markRuns';
-import { proseDocWithNotes, type Block, type DocxPart, type PageSetup, type Seg } from './proseDoc';
+import { XE_CHARS, XE_SPLIT, xeNumber, proseDocWithNotes, type Block, type DocxPart, type PageSetup, type Seg, type WordIndexPlan, type XeMark } from './proseDoc';
 
 // WORD (.docx) FOR PROSE (D7; Fable accepted the plan Dec 2, 3:00 am: no package - a .docx is a zip of a few XML files, written here by hand and escaped, zipped by store/zipStore.ts; US Letter, her margins, line spacing, page numbers, header and foot
 // as her Page Setup says (Nick, Dec 19: the export honours them; a Section that differs from the one before starts a new page with its own), and nothing she did not write: no author, no comments unless she ticked hers (store/commentAnchors.ts), no tracked changes, no date). Her footnotes and endnotes are Word's own notes (Fable, Dec 3, 3:18 am). Pure: no store, no React. What goes in the file, and in what order, is
@@ -17,12 +17,28 @@ const esc = (s: string): string => clean(s).replace(/&/g, '&amp;').replace(/</g,
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 
+// ---- her Index as Word's own (store/wordIndex.ts): an XE mark after each mention, and the INDEX field Word numbers as it lays its pages (two columns, a letter over each run)
+let index: WordIndexPlan | null = null;   // set for the one file being written, and only then
+const fieldChar = (type: 'begin' | 'separate' | 'end'): string => `<w:r><w:fldChar w:fldCharType="${type}"/></w:r>`;
+const instr = (text: string, italic = false): string => `<w:r>${italic ? '<w:rPr><w:i/></w:rPr>' : ''}<w:instrText xml:space="preserve">${esc(text)}</w:instrText></w:r>`;
+function xe(m: XeMark): string {
+  const name = m.sub ? `${m.main}:${m.sub}` : m.main;
+  const said = m.see ? instr(` XE "${name}" \\t "`) + instr(m.see.lead, true) + instr(` ${m.see.to}" `) : instr(m.none ? ` XE "${name}" \\t "" ` : ` XE "${name}" `);
+  return fieldChar('begin') + said + fieldChar('end');
+}
+const indexLoose = (): string => (index ? index.loose.map(xe).join('') : '');
+const indexOpen = (): string => fieldChar('begin') + instr(' INDEX \\h "A" \\c "2" ') + fieldChar('separate');
+
 // ---- runs and paragraphs
 function run(s: Seg): string {
   if (s.cm) return s.cm.end ? `<w:commentRangeEnd w:id="${s.cm.k}"/><w:r><w:rPr><w:rStyle w:val="CommentReference"/></w:rPr><w:commentReference w:id="${s.cm.k}"/></w:r>` : `<w:commentRangeStart w:id="${s.cm.k}"/>`;
   if (s.note) { const kind = s.note.kind === 'endnote' ? 'endnote' : 'footnote'; return `<w:r><w:rPr><w:rStyle w:val="${kind === 'endnote' ? 'EndnoteReference' : 'FootnoteReference'}"/></w:rPr><w:${kind}Reference w:id="${s.note.id}"/></w:r>`; }
-  const text = s.text;
-  if (!text) return '';
+  if (!s.text) return '';
+  if (!index || !XE_SPLIT.test(s.text)) return textRun(s, s.text);
+  // a mention's place in her words becomes its XE mark, between the two halves of the stretch (split on one group: the odd pieces are the places)
+  return s.text.split(XE_SPLIT).map((bit, k) => { const m = k % 2 ? index!.xes[xeNumber(bit)] : undefined; return m ? xe(m) : bit ? textRun(s, bit) : ''; }).join('');
+}
+function textRun(s: Seg, text: string): string {
   const p: string[] = [];
   if (s.font) p.push(`<w:rFonts w:ascii="${esc(s.font)}" w:hAnsi="${esc(s.font)}" w:cs="${esc(s.font)}"/>`);
   if (s.bold) p.push('<w:b/>');
@@ -63,7 +79,7 @@ function para(b: Block, line: number, sect = '', real: number | null = null, roo
   const label = b.num && real === null ? run({ text: `${b.num.label}\t`, ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }) : '';
   const page = b.toc?.page !== undefined ? `<w:r><w:tab/></w:r>${run({ ...(b.lines[0]?.[0] ?? {}), text: String(b.toc.page) })}` : '';
   const runs = label + b.lines.map((line, i) => (i ? run({ text: '\n' }) : '') + line.map(run).join('')).join('') + page;
-  return `<w:p>${p.length ? `<w:pPr>${p.join('')}</w:pPr>` : ''}${runs}</w:p>`;
+  return `<w:p>${p.length ? `<w:pPr>${p.join('')}</w:pPr>` : ''}${b.loose === 'before' ? indexLoose() : ''}${index && b.fieldStart ? indexOpen() : ''}${runs}${index && b.fieldEnd ? fieldChar('end') : ''}${b.loose === 'after' ? indexLoose() : ''}</w:p>`;
 }
 
 /** One image in its own run: `k` its number among the file's images, its size in EMU, and the words a screen reader is told. */
@@ -93,11 +109,11 @@ function figureXml(f: NonNullable<Block['figure']>, line: number, room: number, 
     const tallest = 8 * 914400;
     if (cy > tallest) { cx = Math.round((cx * tallest) / cy); cy = tallest; }
     images.push(f.art.jpeg);
-    const drawing = drawingOf(images.length, cx, cy, f.art.alt);
+    const drawing = drawingOf(images.length, cx, cy, f.art.alt.replace(XE_CHARS, ''));
     return `${above}<w:p><w:pPr>${f.below.length ? '<w:keepNext/>' : ''}<w:spacing${f.below.length ? ' w:after="0"' : ''} w:line="240" w:lineRule="auto"/>${f.art.center ? '<w:jc w:val="center"/>' : ''}</w:pPr><w:r>${drawing}</w:r></w:p>${below}`;
   }
   if (!n) return above + below;
-  const long = (segs?: Seg[]) => (segs ?? []).reduce((a, s) => a + [...s.text].length, 0);
+  const long = (segs?: Seg[]) => (segs ?? []).reduce((a, s) => a + [...s.text.replace(XE_CHARS, '')].length, 0);
   const want = Array.from({ length: n }, (_, k) => Math.max(3, ...[f.head, ...f.rows].map((r) => long(r[k]))) * 120 + 240);
   const over = want.reduce((a, w) => a + w, 0);
   const cols = over > room ? want.map((w) => Math.floor((w * room) / over)) : want;
@@ -210,8 +226,18 @@ const rels = (list: Array<[string, string]>): string => `${HEAD}<Relationships x
 
 export const DOCX_MIME = `${WORD}.document`;
 
+// Word asks, as the file opens, to fill in its fields: that is how its own page numbers reach her Index. Both parts are in a file with an index and in no other
+const INDEX_SETTINGS = `${HEAD}<w:settings ${W}><w:updateFields w:val="true"/></w:settings>`;
+const indexStyle = (id: string, name: string, pPr: string, bold = false): string => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:pPr>${pPr}</w:pPr>${bold ? '<w:rPr><w:b/></w:rPr>' : ''}</w:style>`;
+const INDEX_STYLES = indexStyle('IndexHeading', 'index heading', '<w:keepNext/><w:spacing w:before="240" w:after="0"/>', true) + indexStyle('Index1', 'index 1', '<w:spacing w:after="0"/><w:ind w:left="240" w:hanging="240"/>') + indexStyle('Index2', 'index 2', '<w:spacing w:after="0"/><w:ind w:left="480" w:hanging="240"/>');
+
 /** The Word file for the Sections chosen (`ids` null: every one), in the Page's own order. Nothing chosen: no file (null). The arguments are Publish's own. */
-export function proseDocx(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, comments: readonly string[] = [], starts?: ReadonlyMap<string, number>): Uint8Array | null {
+export function proseDocx(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, comments: readonly string[] = [], starts?: ReadonlyMap<string, number>, wordIndex: WordIndexPlan | null = null): Uint8Array | null {
+  index = wordIndex;
+  try { return docxOf(title, parts, ids, plan, attach, comments, starts); } finally { index = null; }
+}
+
+function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, comments: readonly string[], starts?: ReadonlyMap<string, number>): Uint8Array | null {
   const doc = proseDocWithNotes(title, parts, ids, plan, attach, starts);
   if (!doc) return null;
   // each setup's foot and head, one part for each different one (two setups that print alike share it)
@@ -251,16 +277,17 @@ export function proseDocx(title: string | null, parts: readonly DocxPart[], ids:
   // her Comments that stand in what goes out: only those whose ends are in the words (a Section she left out takes its own with it)
   const said = comments.length === 0 ? [] : [...new Set(Array.from([body, ...notes.map((n) => notesXml(n.kind, n.list))].join('').matchAll(/<w:commentReference w:id="(\d+)"\/>/g), (m) => Number(m[1])))].sort((a, b) => a - b);
   const files: Array<[string, string]> = [
-    ['[Content_Types].xml', TYPES.replace('</Types>', `${feet.map((_, i) => `<Override PartName="/word/footer${i + 1}.xml" ContentType="${WORD}.footer+xml"/>`).join('')}${heads.map((_, i) => `<Override PartName="/word/header${i + 1}.xml" ContentType="${WORD}.header+xml"/>`).join('')}${notes.map((n) => `<Override PartName="/word/${n.file}.xml" ContentType="${WORD}.${n.file}+xml"/>`).join('')}${said.length ? `<Override PartName="/word/comments.xml" ContentType="${WORD}.comments+xml"/>` : ''}</Types>`)],
+    ['[Content_Types].xml', TYPES.replace('</Types>', `${feet.map((_, i) => `<Override PartName="/word/footer${i + 1}.xml" ContentType="${WORD}.footer+xml"/>`).join('')}${heads.map((_, i) => `<Override PartName="/word/header${i + 1}.xml" ContentType="${WORD}.header+xml"/>`).join('')}${notes.map((n) => `<Override PartName="/word/${n.file}.xml" ContentType="${WORD}.${n.file}+xml"/>`).join('')}${said.length ? `<Override PartName="/word/comments.xml" ContentType="${WORD}.comments+xml"/>` : ''}${index ? `<Override PartName="/word/settings.xml" ContentType="${WORD}.settings+xml"/>` : ''}</Types>`)],
     ['_rels/.rels', rels([['officeDocument', 'word/document.xml']])],
-    ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ...feet.map((_, i): [string, string] => ['footer', `footer${i + 1}.xml`]), ...heads.map((_, i): [string, string] => ['header', `header${i + 1}.xml`]), ...notes.map((n): [string, string] => [n.file, `${n.file}.xml`]), ...(said.length ? [['comments', 'comments.xml'] as [string, string]] : [])])],
+    ['word/_rels/document.xml.rels', rels([['styles', 'styles.xml'], ['numbering', 'numbering.xml'], ...feet.map((_, i): [string, string] => ['footer', `footer${i + 1}.xml`]), ...heads.map((_, i): [string, string] => ['header', `header${i + 1}.xml`]), ...notes.map((n): [string, string] => [n.file, `${n.file}.xml`]), ...(said.length ? [['comments', 'comments.xml'] as [string, string]] : []), ...(index ? [['settings', 'settings.xml'] as [string, string]] : [])])],
     ['word/document.xml', document(body, sect(doc.pages.length - 1, true))],
-    ['word/styles.xml', styles().replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind)).join('')}${said.length ? COMMENT_STYLES : ''}</w:styles>`)],
+    ['word/styles.xml', styles().replace('</w:styles>', `${notes.map((n) => noteStyles(n.kind)).join('')}${said.length ? COMMENT_STYLES : ''}${index ? INDEX_STYLES : ''}</w:styles>`)],
     ['word/numbering.xml', numbering(doc.blocks.some((b) => (b.bullet ?? 0) > 3), [...lists.values()])],
     ...feet.map((x, i): [string, string] => [`word/footer${i + 1}.xml`, x]),
     ...heads.map((x, i): [string, string] => [`word/header${i + 1}.xml`, x]),
     ...notes.map((n): [string, string] => [`word/${n.file}.xml`, notesXml(n.kind, n.list)]),
     ...(said.length ? [['word/comments.xml', commentsXml(said.map((k): [number, string] => [k, comments[k] ?? '']))] as [string, string]] : []),
+    ...(index ? [['word/settings.xml', INDEX_SETTINGS] as [string, string]] : []),
   ];
   const entries = files.map(([name, text]) => ({ name, data: enc.encode(text) }));
   if (images.length > 0) {

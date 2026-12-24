@@ -1287,5 +1287,7 @@ export type DeskTermId =
   | 'worldRoom' | 'worldToPages' | 'worldToWorld' | 'worldWhoLives' | 'worldWhatHappened' | 'worldNoWhen' | 'worldAddPerson' | 'worldAddEvent' | 'worldOtherBoard' | 'worldBackNext' | 'worldBuiltIn' | 'leftOpen' | 'leftNothing' | 'openPortrait' | 'openAlsoCalled' | 'openParent' | 'openParent2' | 'openPartner' | 'openHouse' | 'openWhen' | 'openBio' | 'openCrest' | 'openHistoryHouse' | 'openSeat' | 'openPicture' | 'openSize' | 'openCondition' | 'openTerrain' | 'openWeather' | 'openHistoryPlace'
   // and Story Bible beside them (reorg/StoryBible.tsx)
   | 'storyBibleScene' | 'storyBibleScenes' | 'storyBibleMore' | 'storyBibleMoreLoose' | 'storyBibleAddPerson' | 'storyBibleAddPlace' | 'storyBibleName' | 'storyBibleAdded' | 'storyBibleAddedNew' | 'storyBibleNoPeople' | 'storyBibleNoPlaces'
+  // her Index in a Word file (reorg/ExportWindow.tsx)
+  | 'exportIndexAsks'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
 
