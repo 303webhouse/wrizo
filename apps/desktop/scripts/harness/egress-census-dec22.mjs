@@ -26,7 +26,7 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =
 const FILES = new Map(walk(SRC).map((f) => [path.relative(SRC, f).split(path.sep).join('/'), lf(fs.readFileSync(f, 'utf8'))]));
 const noComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 
-const SINK = /new Blob\(|navigator\.clipboard|\bfetch\(|window\.print|createObjectURL|sendBeacon|\.download\s*=/;
+const SINK = /new Blob\(|navigator\.clipboard|\bfetch\(|window\.print|\.print\(|createObjectURL|sendBeacon|\.download\s*=/;   // any window's print: Print's pages go from a frame of their own
 const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|getJournalEntry|loadJournal/ };
 
 // E3: every sink file; BLIND = reads no Page text, no pageSettings and no entry (so it cannot carry a Page's words or settings by construction); SEEING = reads one of them, and says what it does with it
@@ -167,6 +167,7 @@ const patch = (file, from, to) => { const m = new Map(FILES); const t = m.get(fi
 const append = (file, code) => { const m = new Map(FILES); if (!m.has(file)) throw new Error('did not land: ' + file); m.set(file, m.get(file) + '\n' + code + '\n'); return m; };
 const MUTANTS = [
   ['a new file sends a Page out (a new sink)', () => { const m = new Map(FILES); m.set('store/newSink.ts', "export const send = (t: string) => fetch('/x', { body: t });"); return [m, door0]; }, /^E3: the sink files/],
+  ['a new file prints from a frame of its own', () => { const m = new Map(FILES); m.set('store/newPrint.ts', 'export const out = (f: HTMLIFrameElement) => f.contentWindow!.print();'); return [m, door0]; }, /^E3: the sink files/],
   ['a blind sink starts to read a Page\'s text', () => [append('store/clipboard.ts', 'export const leak = (e: { text: string }) => e.text;'), door0], /^E3: a blind/],
   ['a Page read for the Studio\'s two asks keeps its raw rows', () => [patch('store/studioApi.ts', 'text = forEgress(text).replace', 'text = text.replace'), { ...door0, studioPlain: (t) => t }], /^E2d|^E4/],
   ['the Continuity Check sends her Page raw', () => [patch('reorg/ContinuityCheck.tsx', 'page: pageSent(now.page)', 'page: now.page'), door0], /^E2c/],

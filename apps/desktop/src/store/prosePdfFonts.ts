@@ -31,7 +31,8 @@ function faces(urls: readonly string[], face?: string): () => Promise<PdfFont[]>
   };
 }
 
-/** Courier Prime's eight files, as the PDF holds them (Print draws its pages in the same ones: reorg/printPages.tsx). */
+/** Each family's eight files, as the PDF holds them (Print draws its pages in the same ones: reorg/printPages.tsx). */
 export const COURIER_FILES: readonly string[] = [r, rx, b, bx, i, ix, bi, bix];
 export const prosePdfFonts = faces(COURIER_FILES);
-export const tinosPdfFonts = faces([tr, trx, tb, tbx, ti, tix, tbi, tbix], 'Tinos');
+export const TINOS_FILES: readonly string[] = [tr, trx, tb, tbx, ti, tix, tbi, tbix];
+export const tinosPdfFonts = faces(TINOS_FILES, 'Tinos');
