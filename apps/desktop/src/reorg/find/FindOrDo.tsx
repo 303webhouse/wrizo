@@ -21,8 +21,11 @@ const subs = new Set<() => void>();
 const tell = () => subs.forEach((l) => l());
 // where she was as the box opened: shutting it without picking anything puts her back there, her caret where it stood (the Page is primary)
 let held: { el: HTMLElement | null; ranges: Range[] } | null = null;
-export function openFind(): void {
+// `word`: letters already typed somewhere else (the one list's "Look in Your Words"); the box opens with them in it.
+let asked = '';
+export function openFind(word = ''): void {
   if (shown) return;
+  asked = word;
   const sel = window.getSelection();
   held = { el: document.activeElement as HTMLElement | null, ranges: sel ? Array.from({ length: sel.rangeCount }, (_, i) => sel.getRangeAt(i).cloneRange()) : [] };
   shown = true; tell();
@@ -116,7 +119,7 @@ export function FindOrDo() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [quiet]);
-  useEffect(() => { if (open) { setQ(''); setAt(0); } }, [open]);
+  useEffect(() => { if (open) { setQ(asked); setAt(0); asked = ''; } }, [open]);
 
   const word = q.trim().toLowerCase();
   const work = useMemo(() => (open ? findInWork(q) : []), [open, q]);
