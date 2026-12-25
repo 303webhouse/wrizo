@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { viewsFor } from '../store/walk';
@@ -49,21 +49,29 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick,
   };
   const hideTip = () => setTip(null);
   const views: BoardView[] = [...viewsFor(kind, narrow, deck), ...(table ? ['table' as const] : []), ...(chart ? ['chart' as const] : []), ...(web ? ['web' as const] : [])];
-  const [more, setMore] = useState(false);
+  // More's list hangs from the body (the top row's own layer is under the Board): where it stands is read from its button when it opens
+  const [more, setMore] = useState<{ left: number; top: number } | null>(null);
+  const moreBtn = useRef<HTMLButtonElement>(null), moreMenu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!more) return;
+    const down = (e: PointerEvent) => { const n = e.target as Element; if (!moreMenu.current?.contains(n) && !moreBtn.current?.contains(n) && !n.closest?.('.wz-kind-menu')) setMore(null); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.wz-kind-menu')) { e.preventDefault(); e.stopPropagation(); setMore(null); moreBtn.current?.focus(); } };
+    window.addEventListener('pointerdown', down, true);
+    window.addEventListener('keydown', key, true);
+    return () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('keydown', key, true); };
+  }, [more]);
   if (words) {
     const front: BoardView[] = views.filter((v) => v === 'open' || v === 'storyboard' || v === 'chart'), rest = views.filter((v) => !front.includes(v));
     const said = (v: BoardView) => t(v === 'open' ? 'boardViewCards' : v === 'chart' ? 'boardViewFamily' : WORD[v]);
     const one = (v: BoardView) => (
-      <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} onClick={() => { setMore(false); onPick(v); }}><span className="show-as-word">{said(v)}</span></button>
+      <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} onClick={() => { setMore(null); onPick(v); }}><span className="show-as-word">{said(v)}</span></button>
     );
     return (
-      <div className="show-as wz-view-words" role="group" aria-label={t('showAsLabel')} onKeyDown={(e) => { if (e.key === 'Escape' && more) { e.stopPropagation(); setMore(false); } }}
-        onBlur={(e) => { const to = e.relatedTarget as Element | null; if (!to || (!e.currentTarget.contains(to) && !to.closest('.wz-kind-menu'))) setMore(false); }}>
+      <div className="show-as wz-view-words" role="group" aria-label={t('showAsLabel')}>
         {front.map(one)}
-        <span className="wz-view-more">
-          <button type="button" className="show-as-btn board-mode-tab" data-board-more="" aria-expanded={more} aria-pressed={rest.includes(current)} onClick={() => setMore((was) => !was)}><span className="show-as-word">{t('boardViewMore')}</span></button>
-          {more && <div className="wz-view-menu" data-board-more-menu="">{rest.map(one)}{words.extra && <div className="wz-view-extra">{words.extra}</div>}</div>}
-        </span>
+        <button ref={moreBtn} type="button" className="show-as-btn board-mode-tab" data-board-more="" aria-haspopup="menu" aria-expanded={!!more} aria-pressed={rest.includes(current)}
+          onClick={() => { const r = moreBtn.current!.getBoundingClientRect(); setMore(more ? null : { left: Math.min(r.left, window.innerWidth - 232), top: r.bottom + 6 }); }}><span className="show-as-word">{t('boardViewMore')}</span></button>
+        {more && createPortal(<div ref={moreMenu} className="wz-view-words wz-view-menu" data-board-more-menu="" style={more}>{rest.map(one)}{words.extra && <div className="wz-view-extra">{words.extra}</div>}</div>, document.body)}
       </div>
     );
   }
