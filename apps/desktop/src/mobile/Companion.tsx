@@ -236,7 +236,7 @@ export function Companion(): ReactNode {
   const screen = (r: Route): ReactNode => (
     <>
         {r.at === 'write' && <Write t={t} onLeave={leavePage} />}
-        {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={nameOnDoc(r.id, words.untitled)} onLeave={leavePage} />}
+        {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={getJournalEntry(r.id)?.pageSettings?.name?.trim() || nameOnDoc(r.id, words.untitled)} onLeave={leavePage} />}
         {r.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
         {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} />}
         {r.at === 'notes' && <Notes t={t} words={words} waiting={waiting} />}

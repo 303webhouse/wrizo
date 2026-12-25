@@ -24,7 +24,7 @@ export interface ProjectLine { id: string; name: string }
 const live = (e: JournalEntry | null | undefined): e is JournalEntry => !!e && !e.deletedAt && !e.purgedAt;
 const short = (s: string): string => (s.length > 60 ? s.slice(0, 60) + '…' : s);
 // a loose page with a drawing and no words goes by the desk's own word for it, as the computer's lists name it (THE WALK, Dec 25)
-const nameless = (e: JournalEntry, untitled: string): string => (untitled && !e.text.trim() && e.strokes?.length ? deskTerm('reorgSketch') : untitled);
+const sketchName = (e: JournalEntry): string => (!e.text.trim() && e.strokes?.length && !e.pageSettings?.name?.trim() ? deskTerm('reorgSketch') : '');
 const byRecent = (a: Line, b: Line): number => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id);
 
 export const boardName = (e: JournalEntry | null | undefined, untitled: string): string => short(firstPlainLine(e?.text ?? '') || untitled);
@@ -37,7 +37,7 @@ const boardLine = (e: JournalEntry, untitled: string): Line => {
 
 /** A Doc as a row: its set's name, or its one page's. The id is the entry changed last (the way in). */
 function docLine(row: DocRow, untitled: string): Line {
-  return { id: row.lead.id, name: short((row.set ? row.set.title || untitled : partsOfDoc(row.lead).doc.name || nameless(row.lead, untitled))), updatedAt: row.lead.updatedAt };
+  return { id: row.lead.id, name: short((row.set ? row.set.title : sketchName(row.lead) || partsOfDoc(row.lead).doc.name) || untitled), updatedAt: row.lead.updatedAt };
 }
 
 export function docLines(untitled: string): Line[] {
@@ -58,7 +58,7 @@ export function docView(entryId: string, untitled: string): DocView | null {
   const e = getJournalEntry(entryId);
   if (!live(e) || e.pageType === 'board') return null;
   const d = partsOfDoc(e);
-  return { name: d.doc.name || (d.doc.set ? untitled : nameless(e, untitled)), setId: d.doc.set?.id ?? null, parts: d.parts.map((p) => ({ id: p.id, name: p.name || untitled, script: p.kind === 'script' })) };
+  return { name: (d.doc.set ? '' : sketchName(e)) || d.doc.name || untitled, setId: d.doc.set?.id ?? null, parts: d.parts.map((p) => ({ id: p.id, name: p.name || untitled, script: p.kind === 'script' })) };
 }
 
 export function projectLines(notebook: string, root: string): ProjectLine[] {
