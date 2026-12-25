@@ -1,0 +1,232 @@
+// THE TEXT MENU (EXPORT; Fable, Dec 25, 1:58 am, piece B: menu-review/build-brief.md, round-2 "Text Menu" and "Text Menu in Machina"). Machina at 2560 x 1250 first, then
+// 1920 x 970, 1366 x 768, Arbor, Flux, and Nomad, which waits and keeps today's tab. The frames go with the run.
+//   B1  a Story's Page: the five Aa's and the break, the row of eight, her font and its size, then at the foot More Tools, Page Settings, Section Settings. No Typeface or Format heading,
+//       no Page Kind, no Find and no icons at the foot
+//   B2  the Aa's are in her Page's face at the numbers' sizes (36/28/22 bold, 18, 18 italic; Arbor 40/30/24, 19, 19), and the one in use wears its line
+//   B3  H1, Quote and Paragraph change her line and the lit one follows; the break goes in centred, her caret on the line after it
+//   B4  B I U, left, centre, right, outdent, indent: eight in one row, no boxes
+//   B5  her face's name in its own letters, with - and +; pressed, every face shows her Page's first line and still names itself
+//   B6  each foot row says what is in it; a press opens above its row; the Page does not move
+//   B7  Revise: Track Changes is the first row at the foot; Draft has none
+//   B8  a Paper: Footnote and Cite first, her guide on one line; Cite opens Sources
+//   B9  Settings carries "No Erasing in Free Write", the same switch as before
+//   B10 the eye counts what a Story keeps out of sight; pressed, those come back with their eyes
+//   B11 Nomad keeps today's tab
+// Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/export-text-menu-dec25.mjs
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+import fs from 'node:fs';
+import path from 'node:path';
+
+const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const J = (v) => JSON.stringify(v);
+let count = 0, fails = 0;
+const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got)}`}`); };
+
+const FIRST = 'The water had been in the kitchen before it was in the street.';
+const BODY = `${FIRST}\n\nMaren Oake stood on the third stair and counted what was floating.`;
+const BAR = '.wz-sliver-panel .wz-sliver-body';
+
+// what stands in the tab, top to bottom, and what may not
+const ORDER = `(() => { const b = document.querySelector('${BAR}'); if (!b) return null;
+  const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const name = (e) => e.hasAttribute('data-aa-row') ? 'aa' : e.hasAttribute('data-eight') ? 'eight' : e.hasAttribute('data-font-line') ? 'font' : e.hasAttribute('data-track-switch') ? 'track' : e.getAttribute('data-text-fold');
+  const all = [...b.querySelectorAll('[data-aa-row], [data-eight], [data-font-line], [data-text-foot] [data-track-switch], [data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].filter(vis);
+  const panel = b.closest('.wz-sliver-panel');
+  return { menu: b.hasAttribute('data-text-menu'), order: all.map(name), tops: all.map((e) => Math.round(e.getBoundingClientRect().top)),
+    heads: [...b.querySelectorAll('.wz-sliver-h')].filter(vis).map((h) => h.textContent.trim()), kind: !!b.querySelector('.wz-sliver-page-kind'),
+    find: !!panel.querySelector('[data-front-find]'), icons: [...panel.querySelectorAll('[data-action="header-footer"], [data-action="forward-lock"], [data-action="copy"], [data-action="delete"]')].filter(vis).length,
+    over: (() => { const br = b.getBoundingClientRect(); return [...b.querySelectorAll('button, input')].filter(vis).filter((e) => { const r = e.getBoundingClientRect(); return r.right > br.right + 0.5 || r.left < br.left - 0.5; }).length; })() }; })()`;
+const AAS = `(() => { const row = document.querySelector('${BAR} [data-aa-row]'); if (!row) return null; const ed = document.querySelector('.forward-only-editor');
+  const fam = (e) => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '').trim();
+  return { page: fam(ed), aas: [...row.querySelectorAll('button')].map((x) => { const w = x.querySelector('.reorg-aa-word') || x, cs = getComputedStyle(w);
+    return { key: x.getAttribute('data-para-pick') || (x.hasAttribute('data-scene-break') ? 'break' : x.getAttribute('data-format-glyph')), title: x.title, size: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), italic: cs.fontStyle === 'italic', fam: fam(w),
+      on: x.getAttribute('data-on') === 'true', line: getComputedStyle(x, '::after').content !== 'none' && x.getAttribute('data-on') === 'true' }; }) }; })()`;
+const EIGHT = `(() => { const row = document.querySelector('${BAR} [data-eight]'); if (!row) return null; const b = [...row.querySelectorAll('button')].filter((e) => e.getClientRects().length);
+  return { titles: b.map((x) => x.title.split(' (')[0]), tops: [...new Set(b.map((x) => Math.round(x.getBoundingClientRect().top / 6)))].length, boxed: b.filter((x) => { const bg = getComputedStyle(x).backgroundColor; return bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent'; }).length,
+    spread: (() => { const r = row.getBoundingClientRect(), f = b[0].getBoundingClientRect(), l = b[b.length - 1].getBoundingClientRect(); return [Math.round(f.left - r.left), Math.round(r.right - l.right)]; })() }; })()`;
+const FONT = `(() => { const l = document.querySelector('${BAR} [data-font-line]'); if (!l) return null; const face = l.querySelector('.wz-type-face'), num = l.querySelector('.wz-type-num'), steps = [...l.querySelectorAll('.wz-type-step')];
+  const mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
+  return { name: face && face.textContent.trim(), own: face && getComputedStyle(face).fontFamily.split(',')[0].replace(/["']/g, '').trim(), size: num && num.value, steps: steps.length,
+    oneLine: !!face && !!num && Math.abs(mid(face) - mid(num)) <= 3, scopes: l.querySelectorAll('[data-scope]').length }; })()`;
+const LIST = `(() => { const rows = [...document.querySelectorAll('${BAR} [data-font-line] .wz-type-row')].filter((e) => e.getClientRects().length);
+  return { n: rows.length, samples: [...new Set(rows.map((r) => r.getAttribute('data-sample')))], shown: rows.length ? getComputedStyle(rows[1] || rows[0], '::before').content : null, names: rows.slice(0, 4).map((r) => r.textContent.trim()) }; })()`;
+const ROWS = `[...document.querySelectorAll('${BAR} [data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].map((x) => [x.getAttribute('data-text-fold'), (x.querySelector('.reorg-foot-word') || {}).textContent || null, (x.querySelector('.reorg-foot-quiet') || {}).textContent || ''])`;
+const RECT = "(() => { const r = document.querySelector('.forward-only-editor').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })()";
+
+try {
+  await withHarness(async (app) => {
+    const ev = (js) => app.evalJs(js);
+    const click = async (sel, wait = 500) => { const hit = await ev(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return false; b.click(); return true; })()`); await sleep(wait); return hit; };
+    const frame = async (name) => { if (!FRAMES) return; const shot = await app.cdp('Page.captureScreenshot', { format: 'png' }); const data = shot.data ?? shot.result?.data; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(data, 'base64')); };
+    const size = async (w, h) => { await app.emulateDpr(1, w, h); await sleep(600); };
+    await size(2560, 1250);
+    await app.goto('/');
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
+    await app.reload();
+    await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 });
+    // a story of three Sections, a Paper, and a plain loose story (the eye)
+    await ev(`(() => { const W = window; W.wrizoTheme.set('machina');
+      const drawer = W.wrizoCreateDrawer('Fiction'); const set = W.wrizoCreateProject('The Ninth Boat'); W.wrizoSetProjectDrawer(set.id, drawer.id);
+      for (const [i, id] of ['tx-1', 'tx-2', 'tx-3'].entries()) { W.wrizoCreateJournalPage({ id, text: i ? 'Section ' + (i + 1) + ' waits.' : ${J(BODY)}, createdAt: '2026-04-0' + (i + 1) + 'T00:00:00.000Z', source: 'page', origin: 'project', projectId: set.id, orderIndex: i }); W.wrizoPatchEntry(id, { pageSettings: { menuType: 'story' } }); }
+      W.wrizoCreateJournalPage({ id: 'tx-paper', text: 'The harbour keeps two calendars.', createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'loose' }); W.wrizoPatchEntry('tx-paper', { pageSettings: { menuType: 'paper' } });
+      W.wrizoFlushNow(); return true; })()`);
+    const open = async (id, mode = null) => {
+      await ev(`${mode ? `localStorage.setItem('wrizo-mode-page-${id}', '${mode}')` : `localStorage.removeItem('wrizo-mode-page-${id}')`}; history.replaceState(null, '', '/?reorg=1&plans=1#/page/${id}'); null`);
+      await app.reload();
+      await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: `page ${id}`, timeout: 25000 }).catch(() => {});
+      await sleep(2000);
+      if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
+      await click('#wz-sliver-tab-text', 900);
+    };
+    const storedOf = (id) => ev(`(() => { window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === ${J(id)}) || {}).text || ''; })()`);
+    const untilStored = async (id, test) => { let t = ''; for (let i = 0; i < 25; i += 1) { t = await storedOf(id); if (test(t)) return t; await sleep(200); } return t; };
+    const caretToEndOfFirstLine = async () => { await ev(`(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const walk = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n;
+      while ((n = walk.nextNode())) { const at = n.textContent.indexOf('street.'); if (at >= 0) { const r = document.createRange(); r.setStart(n, at + 7); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; } } return false; })()`); await sleep(500); };
+    const lit = async () => (await ev(AAS))?.aas.filter((a) => a.on).map((a) => a.key) ?? null;
+
+    // ---------------------------------------------------------------- B1
+    await open('tx-1');
+    const o = await ev(ORDER);
+    ok('B1 the order: the Aa\'s, the row of eight, her font, then More Tools, Page Settings, Section Settings at the foot; no heading, no Page Kind, no Find, no icons; nothing past the menu\'s edge',
+      !!o && o.menu && J(o.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && o.tops.every((t, i) => !i || t > o.tops[i - 1]) && !o.heads.length && !o.kind && !o.find && !o.icons && !o.over, o);
+    await frame('B-machina-2560-story');
+
+    // ---------------------------------------------------------------- B2
+    const a = await ev(AAS);
+    const by = Object.fromEntries((a?.aas || []).map((x) => [x.key, x]));
+    ok('B2 the five Aa\'s and the break, in her face, at 36/28/22 bold, 18 and 18 italic; Paragraph wears its line',
+      !!a && J(a.aas.map((x) => x.key)) === J(['h1', 'h2', 'h3', 'para', 'quote', 'break']) && ['h1', 'h2', 'h3', 'para', 'quote'].every((k) => by[k].fam === a.page)
+      && Math.abs(by.h1.size - 36) <= 1 && Math.abs(by.h2.size - 28) <= 1 && Math.abs(by.h3.size - 22) <= 1 && Math.abs(by.para.size - 18) <= 1 && Math.abs(by.quote.size - 18) <= 1
+      && by.h1.weight >= 600 && by.para.weight < 600 && by.quote.italic && by.para.on && by.para.line && J(a.aas.map((x) => x.title)) === J(['Heading 1', 'Heading 2', 'Heading 3', 'Paragraph', 'Quote', 'Scene Break']), a);
+
+    // ---------------------------------------------------------------- B3
+    await caretToEndOfFirstLine();
+    await click('[data-aa-row] [data-para-pick="h1"]');
+    const h1 = await untilStored('tx-1', (t) => t.startsWith('# '));
+    const litH1 = await lit();
+    await click('[data-aa-row] [data-para-pick="para"]');
+    const back = await untilStored('tx-1', (t) => t.startsWith(FIRST.slice(0, 10)));
+    await click('[data-aa-row] [data-format-glyph="quote"]');
+    const quoted = await untilStored('tx-1', (t) => t.startsWith('> '));
+    const litQ = await lit();
+    await click('[data-aa-row] [data-format-glyph="quote"]');
+    const unquoted = await untilStored('tx-1', (t) => !t.startsWith('> '));
+    await caretToEndOfFirstLine();
+    await click('[data-aa-row] [data-scene-break]', 800);
+    const broken = await untilStored('tx-1', (t) => t.includes('* * *'));
+    const caretLine = await ev("(() => { const s = getSelection(), ed = document.querySelector('.forward-only-editor'); if (!s.rangeCount || !ed.contains(s.anchorNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.anchorNode, s.anchorOffset); return r.toString().length > 0 ? r.cloneContents().textContent.slice(-12) : ''; })()");
+    ok('B3 Heading 1, Paragraph and Quote change her line and the lit one follows; the break goes in centred after her line, with her caret on the line after it',
+      h1 === `# ${BODY}` && J(litH1) === J(['h1']) && back === BODY && quoted === `> ${BODY}` && J(litQ) === J(['quote']) && unquoted === BODY
+      && broken === `${FIRST}\n>< * * *\n\nMaren Oake stood on the third stair and counted what was floating.` && typeof caretLine === 'string' && caretLine.includes('* * *'), { h1, litH1, back, quoted, litQ, unquoted, broken, caretLine });
+    await frame('B-machina-2560-break');
+    // put the words back for the rest
+    await ev(`(() => { window.wrizoPatchEntry('tx-1', { text: ${J(BODY)} }); window.wrizoFlushNow(); return true; })()`);
+    await open('tx-1');
+
+    // ---------------------------------------------------------------- B4
+    const e8 = await ev(EIGHT);
+    ok('B4 B I U, left, centre, right, outdent and indent in one row of eight, margin to margin, no boxes',
+      !!e8 && J(e8.titles) === J(['Bold', 'Italic', 'Underline', 'Align left', 'Align center', 'Align right', 'Outdent', 'Indent']) && e8.tops === 1 && !e8.boxed && e8.spread[0] <= 4 && e8.spread[1] <= 4, e8);
+
+    // ---------------------------------------------------------------- B5
+    const f = await ev(FONT);
+    await click('[data-font-line] .wz-type-face', 700);
+    const l = await ev(LIST);
+    await frame('B-machina-2560-fonts');
+    ok('B5 her face\'s name in its own letters with - and +; pressed, every face shows her first line and still names itself',
+      !!f && !!f.name && f.name === f.own && f.steps === 2 && f.oneLine && !f.scopes && l.n > 5 && l.samples.length === 1 && l.samples[0] === FIRST && !!l.shown && l.shown.includes('The water') && l.names.every((n) => !n.includes('water')), { f, l });
+    await ev("document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); null"); await sleep(300);
+
+    // ---------------------------------------------------------------- B6
+    const rows = await ev(ROWS);
+    const before = await ev(RECT);
+    await click(`${BAR} [data-text-fold="more"]`, 700);
+    const above = await ev(`(() => { const body = document.querySelector('${BAR} [data-text-fold-body="more"]'), row = document.querySelector('${BAR} [data-text-fold="more"]'); const b = body.getBoundingClientRect(), r = row.getBoundingClientRect();
+      return { shown: b.height > 0, above: b.bottom <= r.top + 1, lists: !!body.querySelector('[data-list-pick], [data-format-glyph="bullet"]'), notes: !!body.querySelector('[data-note-pick="footnote"]'), strike: !!body.querySelector('[title="Strikethrough"]'), tags: !!body.querySelector('[data-text-fold="tags"]'), spacing: !!body.querySelector('[data-spacing]'), symbols: !!body.querySelector('[data-text-fold="symbols"]') }; })()`);
+    await frame('B-machina-2560-more');
+    await click(`${BAR} [data-text-fold="more"]`, 500);
+    await click(`${BAR} [data-text-fold="pagesetup"]`, 900);
+    const ps = await ev(`(() => { const body = document.querySelector('${BAR} [data-text-fold-body="pagesetup"]'); return { shown: body.getBoundingClientRect().height > 0, type: !!body.querySelector('[data-page-type]'), headers: /Headers/.test(body.textContent), footers: /Footers/.test(body.textContent), about: !!body.closest('[data-text-fold-wrap]').querySelector('[aria-label="About export and print"]') }; })()`);
+    await frame('B-machina-2560-page-settings');
+    await click(`${BAR} [data-text-fold="pagesetup"]`, 500);
+    const after = await ev(RECT);
+    ok('B6 each foot row says what is in it; More Tools opens above its row; Page Settings holds the type and headers and footers, with no "?"; the Page does not move',
+      J(rows.map((r) => [r[0], r[1]])) === J([['more', 'More Tools'], ['pagesetup', 'Page Settings'], ['sectionsetup', 'Section Settings']]) && /more/i.test(rows[0][2]) && rows[1][2] === 'Letter, 1.6' && rows[2][2] === 'Same as the Page'
+      && above.shown && above.above && above.strike && above.tags && above.spacing && above.symbols && ps.shown && ps.type && ps.headers && ps.footers && !ps.about && J(before) === J(after), { rows, above, ps, before, after });
+
+    // ---------------------------------------------------------------- B10 (the story's eye)
+    const eye0 = await ev(`(document.querySelector('${BAR} [data-text-foot] [data-eye]') || {}).textContent || null`);
+    await click(`${BAR} [data-text-foot] [data-eye]`, 800);
+    const shown = await ev(`(() => { const b = document.querySelector('${BAR}'); return { eye: (b.querySelector('[data-eye]') || {}).textContent || null, eyed: [...b.querySelectorAll('[data-eyed]')].map((e) => e.getAttribute('data-eyed')) }; })()`);
+    await frame('B-machina-2560-eye');
+    await click(`${BAR} [data-text-foot] [data-eye]`, 800);
+    ok('B10 the eye at the foot counts what a Story keeps out of sight; pressed, each comes back with its eye', /Hidden$/.test(eye0 || '') && /Shown$/.test(shown.eye || '') && ['bullets', 'footnote', 'superscript', 'subscript'].every((k) => shown.eyed.includes(k)), { eye0, shown });
+
+    // ---------------------------------------------------------------- B7
+    const draftTrack = await ev(`!!document.querySelector('${BAR} [data-track-switch]')`);
+    await open('tx-1', 'revise');
+    const rv = await ev(ORDER);
+    await frame('B-machina-2560-revise');
+    ok('B7 Draft has no Track Changes; in Revise it is the first row at the foot', !draftTrack && !!rv && J(rv.order) === J(['font', 'track', 'pagesetup', 'sectionsetup']), { draftTrack, rv });
+
+    // ---------------------------------------------------------------- B8
+    await open('tx-paper');
+    const p = await ev(ORDER);
+    const cite = await ev(`(() => { const c = document.querySelector('${BAR} [data-text-first]'); return c ? [...c.querySelectorAll('button')].map((x) => x.textContent.trim()) : null; })()`);
+    const prow = await ev(ROWS);
+    await frame('B-machina-2560-paper');
+    await click(`${BAR} [data-text-cite]`, 1500);
+    const src = await ev("(() => ({ open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), sources: !!document.querySelector('.wz-tutor-panel [data-cite-sources]') }))()");
+    await frame('B-machina-2560-cite');
+    ok('B8 a Paper: Footnote and Cite first, her guide on one line; Cite opens Sources',
+      !!p && p.order[0] !== 'aa' && J(cite) === J(['Footnote', 'Cite']) && prow[0][0] === 'styleguide' && src.open === 'true' && src.sources, { p, cite, prow, src });
+
+    // ---------------------------------------------------------------- B9
+    await open('tx-1');
+    await click('[data-reorg-rail] [data-category="settings"]', 1200);
+    const lock0 = await ev(`(() => { const s = document.querySelector('[data-no-erasing]'); return s ? [s.textContent.trim(), s.getAttribute('aria-checked'), localStorage.getItem('wrizo-forward-lock')] : null; })()`);
+    await click('[data-no-erasing]', 500);
+    const lock1 = await ev(`(() => { const s = document.querySelector('[data-no-erasing]'); return s ? [s.getAttribute('aria-checked'), localStorage.getItem('wrizo-forward-lock')] : null; })()`);
+    await frame('B-machina-2560-settings');
+    await click('[data-no-erasing]', 500);
+    ok('B9 Settings carries "No Erasing in Free Write", on as before; a press turns the same saved switch', !!lock0 && lock0[0] === 'No Erasing in Free Write' && lock0[1] === 'true' && J(lock1) === J(['false', '0']), { lock0, lock1 });
+
+    // ---------------------------------------------------------------- the other sizes and looks
+    for (const [w, h] of [[1920, 970], [1366, 768]]) {
+      await size(w, h);
+      await open('tx-1');
+      const s = await ev(ORDER), sf = await ev(FONT), se = await ev(EIGHT);
+      ok(`B1 at ${w}: the same order, the font on one line, the eight on one line, nothing past the menu's edge`, !!s && J(s.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && !s.over && sf.oneLine && se.tops === 1, { s, sf, se });
+      await frame(`B-machina-${w}-story`);
+    }
+    for (const theme of ['plateau', 'flux']) {
+      await size(2560, 1250);
+      await ev(`window.wrizoTheme.set('${theme}'); null`);
+      await open('tx-1');
+      const s = await ev(ORDER), t = await ev(AAS);
+      const tb = Object.fromEntries((t?.aas || []).map((x) => [x.key, x]));
+      const sizes = theme === 'plateau' ? [40, 30, 24, 19, 19] : [36, 28, 22, 18, 18];
+      ok(`B2 ${theme}: the same order, the Aa's in her face at ${sizes.join('/')}`, !!s && J(s.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && !s.over && !!t && ['h1', 'h2', 'h3', 'para', 'quote'].every((k, i) => Math.abs(tb[k].size - sizes[i]) <= 1 && tb[k].fam === t.page), { s, t });
+      await frame(`B-${theme === 'plateau' ? 'arbor' : 'flux'}-2560-story`);
+      await size(1366, 768);
+      await open('tx-1');
+      const s2 = await ev(ORDER);
+      ok(`B1 ${theme} at 1366: the same order, nothing past the menu's edge`, !!s2 && J(s2.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && !s2.over, s2);
+      await frame(`B-${theme === 'plateau' ? 'arbor' : 'flux'}-1366-story`);
+    }
+
+    // ---------------------------------------------------------------- B11
+    await size(2560, 1250);
+    await ev("window.wrizoTheme.set('nomad'); null");
+    await open('tx-1');
+    const n = await ev(`(() => { const b = document.querySelector('${BAR}'); return b ? { menu: b.hasAttribute('data-text-menu'), heads: [...b.querySelectorAll('.wz-sliver-h')].map((h) => h.textContent.trim()).filter(Boolean).slice(0, 3) } : null; })()`);
+    ok('B11 Nomad keeps today\'s tab', !!n && !n.menu && n.heads.includes('Typeface'), n);
+    await frame('B-nomad-2560-story');
+  });
+} catch (e) {
+  ok('the run reached its end', false, String(e && e.message || e));
+}
+console.log(`${fails ? 'FAIL' : 'PASS'}  export-text-menu-dec25: ${count - fails}/${count}`);
+process.exit(fails ? 1 : 0);
