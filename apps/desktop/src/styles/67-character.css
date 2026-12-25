@@ -275,3 +275,33 @@
   .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-link{ flex:0 1 auto; min-width:4.5em; }
 }
 
+/* ======== A HOUSE AND A PLACE (house-place-brief-dec24.md): the same screen, what stands on the sheet and what lies along the foot ======== */
+.wz-who-sign{ position:absolute; left:50%; top:50%; width:46%; height:70%; object-fit:contain; transform:translate(-50%, -50%); }
+.wz-who-placepic{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.wz-who-noshape{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; margin:0; padding:0 24px; font-family:var(--font-prose); font-style:italic; font-size:21px; color:#5B5F55; text-align:center; }
+.wz-who-castunder{ font-family:var(--font-mono); fill:#5B6068; }
+.wz-who .wz-who-housego{ display:flex; align-items:center; gap:12px; padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
+.wz-who .wz-who-housego:is(:hover, :focus-visible){ text-decoration:underline; text-underline-offset:3px; }
+.wz-who button.wz-cf-go{ padding:0; border:0; background:none; font:inherit; color:inherit; text-decoration:underline; cursor:pointer; }
+/* a Place's land: its own Map, a window onto it, this place in the middle with the orange line under its name */
+.wz-who-land{ position:relative; width:100%; height:100%; overflow:hidden; background:var(--paper); }
+.wz-who-landsheet{ position:absolute; left:0; color:var(--ink-on-paper); }
+.wz-who-landsheet button.wz-place{ cursor:pointer; }
+.wz-who-landsheet button.wz-place[data-me] .wz-place-name{ box-shadow:0 3px 0 var(--orange, #FF9900); }
+.wz-who .wz-who-openmap{ right:14px; top:14px; z-index:3; }
+/* the foot: a House's people stand in a taller band; a Place's picture and its land */
+:root[data-theme='machina'] .wz-who[data-who-kind='house']:not(.beside){ grid-template-rows:minmax(0,1fr) 500px; }
+:root[data-theme='machina'] .wz-who[data-who-kind='place']:not(.beside){ grid-template-columns:clamp(660px, 36vw, 920px) minmax(0,1fr) clamp(440px, 31.7vw, 812px); grid-template-rows:690px minmax(0,1fr); }
+:root[data-theme='machina'] .wz-who[data-who-kind='place']:not(.beside):not(:has(.wz-who-land)){ grid-template-rows:minmax(0,1fr) 0; }
+@media (min-width:1600px) and (max-width:2199px){
+  :root[data-theme='machina'] .wz-who[data-who-kind='house']:not(.beside){ grid-template-rows:minmax(0,1fr) 360px; }
+  :root[data-theme='machina'] .wz-who[data-who-kind='place']:not(.beside){ grid-template-columns:660px minmax(0,1fr) 520px; grid-template-rows:496px minmax(0,1fr); }
+}
+@media (max-width:1599px){
+  :root[data-theme='machina'] .wz-who[data-who-kind='house']:not(.beside){ grid-template-rows:minmax(0,1fr) 268px; }
+  :root[data-theme='machina'] .wz-who[data-who-kind='place']:not(.beside){ grid-template-columns:432px minmax(0,1fr) 360px; grid-template-rows:372px minmax(0,1fr); }
+  .wz-who-noshape{ font-size:14px; }
+  .wz-who .wz-who-openmap{ right:8px; top:8px; }
+}
+.wz-who.beside > .wz-who-fig .wz-who-sign{ width:50%; height:72%; }
+

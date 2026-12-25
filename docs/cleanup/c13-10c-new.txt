@@ -3628,6 +3628,7 @@ whoParent=Parent
 whoPartner=Partner
 whoChild=Child
 whoAt=At {n}
+whoSeatOf=Seat of {name}
 idxTitle=Build Index
 idxSheetTitle=Index
 idxWordOne={n} Word

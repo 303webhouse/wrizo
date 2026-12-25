@@ -5,6 +5,8 @@ import type { Seed } from './arrive';
 /** Machina first (Fable, Dec 24: "a theme that is not dressed yet has no door to it"); Nomad's dress is styles/nomad-character.css, Arbor's arbor-character.css, Flux's flux-character.css */
 const DRESSED: readonly string[] = ['machina', 'nomad', 'plateau', 'flux'];
 export const characterOn = (theme: string): boolean => DRESSED.includes(theme) && plansOn(theme);
+/** a House's and a Place's own screen: Machina first (NOMAD and POLISH dress theirs when it stands) */
+export const screenOn = (kind: 'person' | 'house' | 'place', theme: string): boolean => (kind === 'person' ? characterOn(theme) : theme === 'machina' && plansOn(theme));
 /** How a theme stands her, a big window first and a laptop second: the floor under her feet, the air kept over her, the room beside her; the strip the Cast's names are on, and their size. `stage`: the sheet draws its own floor. */
 export interface Stage { foot: readonly [number, number]; air: readonly [number, number]; side: readonly [number, number]; names: readonly [number, number]; name: readonly [number, number]; stage?: true }
 const PLAIN: Stage = { foot: [52, 22], air: [118, 70], side: [120, 36], names: [34, 24], name: [14, 11.5] };
