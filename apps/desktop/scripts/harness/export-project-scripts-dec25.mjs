@@ -8,6 +8,7 @@
 //   PS5  an unticked screenplay stays out, and her typed name names the .zip
 //   PS6  in a Project with prose beside a screenplay, the screenplay's window offers no This Project, and the prose Page's This Project is as it was
 //   PS7  at 1366, in Arbor, Flux and Nomad (as it was, and drawn again), This Project stands whole in the window and its Export is reached
+//   PS8  closed, left for another of her screenplays and opened again with no reload (This Project is loaded late; a writer does not reload), it offers the same list and makes the same .zip
 //   PS0  every page opened and every control was reached
 // Run: node apps/desktop/scripts/harness/export-project-scripts-dec25.mjs (the hosted harness)
 import fs from 'node:fs';
@@ -19,7 +20,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['PS1', 'PS2', 'PS3', 'PS4', 'PS5', 'PS6', 'PS7', 'PS0'];
+const NAMES = ['PS1', 'PS2', 'PS3', 'PS4', 'PS5', 'PS6', 'PS7', 'PS8', 'PS0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -179,6 +180,21 @@ await withHarness(async (app) => {
   const uz = unzip(u.buf).map((e) => ({ name: e.name, text: e.data.toString('utf8') }));
   ok('PS5 an unticked screenplay stays out, and her typed name names the .zip', u.name === 'My Plays.zip' && uz.length === 3 && !uz.some((e) => e.text.includes('Mara counts the hulls.')),
     { name: u.name, entries: uz.map((e) => e.name) });
+
+  // ---- PS8: she closes it, goes to another of her screenplays and comes back to it, with no reload (Fable, Dec 25, 11:45: a piece loaded late is there at once the second time) ----
+  await press('[data-export-window] [data-export-close]', 700);
+  const shut = !(await ev("!!document.querySelector('[data-export-window]')"));
+  await ev(`location.hash = '#/page/${ids.two}'; null`);
+  const there = await until("!!document.querySelector('.script-sheet .script-el') && document.querySelector('.script-sheet')?.textContent?.includes('Jory comes along the quay.') && !document.querySelector('[data-export-window]')", 'the second act, with no reload', 20000);
+  await sleep(800);
+  await openWindow();
+  await press('[data-export-window] [data-export-scope-pick="project"]', 1500);
+  const again = await scope();
+  const g = await go('fountain');
+  const gz = unzip(g.buf).map((e) => e.name);
+  ok('PS8 closed, left and opened again with no reload, This Project offers the same list and makes the same .zip',
+    shut && there && again.kind === 'scripts' && J(again.rows.map((r) => [r.name, r.on, r.off])) === J(s.rows.map((r) => [r.name, r.on, r.off])) && g.name === 'The Tide Plays.zip' && J(gz) === J(fz.map((e) => e.name)),
+    { shut, there, again, name: g.name, entries: gz });
 
   // ---- PS6: the mixed Project ----
   ids = await open('mixed');
