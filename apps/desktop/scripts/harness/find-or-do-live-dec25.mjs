@@ -113,7 +113,7 @@ try {
         const meta = { id: 'meta-map', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: now };
         window.wrizoCreateJournalPage({ id: 'wm', pageType: 'board', text: 'Map', boxes: [meta, { id: 'v', kind: 'text', x: 0.4, y: 0.2, w: 0.14, h: 0.08, z: 1, text: 'Varn' }], projectId: set.id, createdAt: now, origin: 'project', source: 'page' });
         window.wrizoCreateJournalPage({ id: 'wp', text: 'The road out of Varn.', pageType: 'manuscript', projectId: set.id, createdAt: now, origin: 'project', source: 'page' });
-        window.wrizoFlushNow(); return null; })()`);
+        localStorage.setItem('wrizo-mode-page-wp', 'drafting'); window.wrizoFlushNow(); return null; })()`);
       await ev("location.hash = '#/page/wp'; null");
       await soft("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')", 20000); await sleep(1500);
       const press = (id) => ev(`(() => { const r = document.querySelector('[data-find-row^="${id}"]'); if (r) r.click(); return !!r; })()`);
