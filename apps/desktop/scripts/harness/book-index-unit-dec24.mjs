@@ -81,6 +81,13 @@ if (B) {
     const back = B.addEntry(out, 'Cod, Salt', T3, 'n').index;
     const renamed = B.mentionsOf(B.termsOf(i.entries.cod), [{ id: 's', text: 'Salt the cod. A note[^Cod] and a [link](http://cod.example) here.' }], true).map((m) => m.found);
     ok('X5b a renamed entry still finds the word it was made from, and nothing inside a note label or a link address', J(i.entries.cod.also) === J(['Cod']) && J(renamed) === J(['cod']), { also: i.entries.cod.also, renamed });
+    const dressed = 'Set in [Courier]{.font-courier-prime .size-14} by the [cooper]{.font-lora}, who liked prime cuts.';
+    const found = B.mentionsOf(['Courier', 'prime'], [{ id: 's', text: dressed }], true);
+    const line = typeof B.snippet === 'function' && found.length ? B.snippet(dressed, found[0]) : null;
+    const likedIn = (text) => B.mentionsOf(['liked'], [{ id: 's', text }], true)[0].key;
+    ok('X5d nothing is found inside a font or size mark, a mention\'s line shows none of one, and a font on a word beside it leaves it known by the same words',
+      J(found.map((m) => m.found)) === J(['Courier', 'prime']) && !!line && line.after === ' by the cooper, who liked prime cuts.' && likedIn('Set by the cooper, who liked it.') === likedIn('Set by the [cooper]{.font-lora}, who liked it.'),
+      { found: found.map((m) => m.found), line });
     ok('X5c a Section named Index with no words of hers is the Index; her own words in it, or another name, and it is an ordinary Section',
       B.isIndexSection({ text: '', pageSettings: { name: 'Index' } }) && !B.isIndexSection({ text: 'mine', pageSettings: { name: 'Index' } }) && !B.isIndexSection({ text: '', pageSettings: { name: 'Appendix' } }) && !B.isIndexSection({ pageType: 'script', text: '', pageSettings: { name: 'Index' } }), {});
     ok('X5 add, rename, under but never under itself, see also, join, take out and add again',

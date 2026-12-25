@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { joinEntries, putUnder, rename, seeAlso, takeOut, dropMention, takeBackDrop, type BookIndex, type Mention } from '../store/bookIndex';
+import { joinEntries, putUnder, rename, seeAlso, takeOut, dropMention, takeBackDrop, type BookIndex, type Mention, snippet } from '../store/bookIndex';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, subscribe } from '../store/persistence';
 import { tabRound, useHeldFocus } from './exportShell';
@@ -33,21 +33,6 @@ const Btn = ({ of, word, onClick, ...rest }: { of: keyof typeof ICONS; word: str
 const Bare = ({ of, word, onClick, ...rest }: { of: keyof typeof ICONS; word: string; onClick: () => void } & Record<string, unknown>) => (
   <button type="button" className="wz-index-bare" onClick={onClick} title={word} aria-label={word} {...rest}><Icon of={of} /></button>
 );
-
-/** A line's words round a mention, its marks of dress taken off. */
-const plain = (s: string): string => s.replace(/\[\^[^\]]*\]|\[@[^\]]*\]/g, '').replace(/\]\([^)]*\)/g, '').replace(/[*_#>`~\[\]]+/g, '').replace(/\s+/g, ' ');
-export function snippet(text: string, m: Mention): { before: string; after: string; more: [boolean, boolean] } {
-  const from = Math.max(0, m.start - 90), to = Math.min(text.length, m.end + 90);
-  let before = text.slice(from, m.start), after = text.slice(m.end, to);
-  const line = before.lastIndexOf('\n');
-  before = before.slice(line + 1);
-  const cutBefore = line < 0 && from > 0;
-  if (cutBefore) before = before.slice(before.indexOf(' ') + 1);
-  const stop = after.indexOf('\n'), cutAfter = stop < 0 && to < text.length;
-  if (stop >= 0) after = after.slice(0, stop);
-  else if (cutAfter) after = after.slice(0, after.lastIndexOf(' '));
-  return { before: plain(before).replace(/^ /, ''), after: plain(after).replace(/ $/, ''), more: [cutBefore, cutAfter] };
-}
 
 export function IndexWindow({ entryId, adding: startAdding = false, onClose }: { entryId: string; adding?: boolean; onClose: () => void }) {
   const { t } = useDeskLexicon();

@@ -32,7 +32,9 @@ export function readIndex(docSettings: unknown): BookIndex {
 // ---- finding ----
 
 const WORD = /[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu;
-const HIDDEN = /\[\^[^\]\n]*\]|\[@[^\]\n]*\]|\]\([^)\n]*\)/g;
+// a font's or a size's mark on her words: what stands in its braces is the app's, not hers
+const DRESS = /\]\{[^}\n]*\}/g;
+const HIDDEN = /\[\^[^\]\n]*\]|\[@[^\]\n]*\]|\]\([^)\n]*\)|\]\{[^}\n]*\}/g;
 /** A Section named "Index" with no words of hers in it is the Index (no saved mark: the Sources Section's own rule, store/builtSources.ts). */
 export const isIndexSection = (e: { pageType?: string | null; text?: string | null; pageSettings?: { name?: string; builds?: unknown; template?: string | null } | null }): boolean =>
   e.pageType !== 'script' && e.pageType !== 'board' && !e.pageSettings?.builds && !e.pageSettings?.template && !(e.text ?? '').trim() && (e.pageSettings?.name ?? '').trim().toLocaleLowerCase() === 'index';
@@ -63,7 +65,7 @@ export function mentionsOf(terms: readonly string[], sections: readonly IndexSec
   const out: Mention[] = [];
   const seen = new Map<string, number>();
   for (const s of sections) {
-    // a note's label, a cite's card and a link's address are not her words: nothing is found inside one
+    // a note's label, a cite's card, a link's address and a font's mark are not her words: nothing is found inside one
     const hidden = [...s.text.matchAll(HIDDEN)].map((h) => [h.index, h.index + h[0].length] as const);
     re.lastIndex = 0;
     for (let m = re.exec(s.text); m; m = re.exec(s.text)) {
@@ -72,7 +74,8 @@ export function mentionsOf(terms: readonly string[], sections: readonly IndexSec
       // whole words: no letter or figure touching either end
       const before = start > 0 ? Array.from(s.text.slice(Math.max(0, start - 2), start)).pop()! : '', after = end < s.text.length ? Array.from(s.text.slice(end, end + 2))[0] : '';
       if ((before && isWordChar(before)) || (after && isWordChar(after))) { re.lastIndex = start + 1; continue; }
-      const b = fingerprint(wordsOf(s.text.slice(Math.max(0, start - 200), start)).slice(-4)), a = fingerprint(wordsOf(s.text.slice(end, end + 200)).slice(0, 4));
+      const said = (from: number, to: number) => wordsOf(s.text.slice(from, to).replace(DRESS, ' '));
+      const b = fingerprint(said(Math.max(0, start - 200), start).slice(-4)), a = fingerprint(said(end, end + 200).slice(0, 4));
       // two places with the same words round them are told apart by their order
       const base = `${s.id}.${b}.${a}`, n = seen.get(base) ?? 0;
       seen.set(base, n + 1);
@@ -213,4 +216,20 @@ export function indexLines(i: BookIndex): IndexLine[] {
   const here = new Set(all.map(([id]) => id));
   const tops = all.filter(([, e]) => !e.under || !here.has(e.under)).sort(byTerm);
   return tops.flatMap(([id, e]) => [{ id, term: e.term, depth: 0 as const }, ...all.filter(([, c]) => c.under === id).sort(byTerm).map(([cid, c]) => ({ id: cid, term: c.term, depth: 1 as const }))]);
+}
+
+/** A line's words round a mention, its marks of dress taken off. A font's mark is blanked first, so no offset moves and none is left half cut. */
+const plain = (s: string): string => s.replace(/\u0000/g, '').replace(/\[\^[^\]]*\]|\[@[^\]]*\]/g, '').replace(/\]\([^)]*\)/g, '').replace(/[*_#>`~\[\]]+/g, '').replace(/\s+/g, ' ');
+export function snippet(text: string, m: Mention): { before: string; after: string; more: [boolean, boolean] } {
+  const bare = text.replace(DRESS, (mark) => `]${'\u0000'.repeat(mark.length - 1)}`);
+  const from = Math.max(0, m.start - 90), to = Math.min(text.length, m.end + 90);
+  let before = bare.slice(from, m.start), after = bare.slice(m.end, to);
+  const line = before.lastIndexOf('\n');
+  before = before.slice(line + 1);
+  const cutBefore = line < 0 && from > 0;
+  if (cutBefore) before = before.slice(before.indexOf(' ') + 1);
+  const stop = after.indexOf('\n'), cutAfter = stop < 0 && to < text.length;
+  if (stop >= 0) after = after.slice(0, stop);
+  else if (cutAfter) after = after.slice(0, after.lastIndexOf(' '));
+  return { before: plain(before).replace(/^ /, ''), after: plain(after).replace(/ $/, ''), more: [cutBefore, cutAfter] };
 }
