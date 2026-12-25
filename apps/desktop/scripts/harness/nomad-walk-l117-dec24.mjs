@@ -1,11 +1,13 @@
 // nomad-walk-l117-dec24.mjs - WHAT THE WALK OF L117 AND L118 SHOWED IN NOMAD, AND THEIR NEW SCREENS IN ITS DRESS (NOMAD; Fable, Dec 24, 9:51 and 10:06 pm):
-//   W1  People in 3D: words in capsules, colors in circles, no lines, heads as Nomad's; what she chose wears her act's color, by day the day's; every word read at 4.5
+//   W1  People in 3D: words in capsules, colors in circles, no lines, heads as Nomad's; what she chose wears her act's color, by day the day's; every word read at 4.5, and a slider's ink too (it was black on the night)
 //   W2  Track Changes: a row's presses are capsules, and the box over her Page has no line
-//   W3  Import a Draft: Open a File, and the kinds, are capsules with no line; the chosen one is ringed
+//   W3  Import a Draft: its presses are capsules, its kinds fills, no line and no glow; the chosen one is ringed
 //   W4  by day a switch that is on, and the chosen land in the Map's tray, wear the day's act color (they wore the night's, 2 to 1)
 //   W5  a Board reaches the window's foot (the frame it stands in cut it some 20 px short)
 //   W6  Read Aloud: marks in circles, and its x clear of the menu's own round mark, at 2560
 //   W7  the Timeline's dot is round, by night and by day
+//   W8  the Silhouettes' tray stands clear of the corner's World on a laptop
+//   W9  the zoom's words stand on a breath of the ground (a drawing passes under them)
 // Verdict: `NOMAD-WALK-L117 VERIFY: PASS|FAIL`. WS_FRAMES: a folder for pictures.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,9 +62,13 @@ await withHarness(async (app) => {
 
   // W1
   await size(1366, 768); await fresh(whoWorld(), 'ch-1'); await whoGo('maren'); const door = await press('[data-who-p3]', 1500), stood = door && await p3Ready();
-  await press('[data-p3-tab="hair"]', 1200); await press('[data-p3-chip="bun"]', 1500); const p3 = await both('.wz-p3-tabs button, .wz-p3-chip, .wz-p3-save, .wz-p3-use'), heads = await ev(LOOK('.wz-p3-group h3')); await frame('p3-light');
+  await press('[data-p3-tab="hair"]', 1200); await press('[data-p3-chip="bun"]', 1500); const p3 = await both('.wz-p3-tabs button, .wz-p3-chip, .wz-p3-save, .wz-p3-use'), heads = await ev(LOOK('.wz-p3-group h3')); await frame('p3-light'); const slide = []; for (const room of ['dark', 'light']) { await turn(room); slide.push([room, await ev("[...document.querySelectorAll('.wz-p3-row input[type=range]')].map((e) => gk.read(e))")]); }
   const chosen = p3.map(([room, x]) => [room, x.act, x.all.filter((e) => e.on).map((e) => e.ring)]);
-  ok('W1 People in 3D in capsules, no lines, the chosen in her act’s color', stood && plain(p3, 6) && chosen.every(([, act, rings]) => rings.length >= 2 && rings.every((r) => near(r, act))) && heads.all.length > 0 && heads.all.every((h) => !h.upper && h.read >= 4.5), { door, stood, chosen, bad: p3.map(([r, x]) => [r, x.all.length, x.all.filter((e) => e.line || !e.round || e.read < 4.5).slice(0, 4)]), heads: heads.all.slice(0, 3) });
+  ok('W1 People in 3D in capsules, no lines, the chosen in her act’s color', stood && plain(p3, 6) && chosen.every(([, act, rings]) => rings.length >= 2 && rings.every((r) => near(r, act))) && heads.all.length > 0 && heads.all.every((h) => !h.upper && h.read >= 4.5) && slide.every(([, r]) => r.length >= 4 && r.every((x) => x >= 4.5)), { slide: slide.map(([r, x]) => [r, x.slice(0, 3)]), door, stood, chosen, bad: p3.map(([r, x]) => [r, x.all.length, x.all.filter((e) => e.line || !e.round || e.read < 4.5).slice(0, 4)]), heads: heads.all.slice(0, 3) });
+
+  // W8, on the same person
+  await whoGo('tam'); await whoGo('maren'); await press('[data-who-sil]', 2500); const lie = await ev("(() => { const w = document.querySelector('.nomad-here-word')?.getBoundingClientRect(), t = document.querySelector('.wz-who-tray')?.getBoundingClientRect(); return w && t ? { gap: Math.round(t.left - w.right), low: Math.round(t.bottom - w.top) } : null; })()"); await frame('tray'); await press('[data-who-sil]', 900);
+  ok('W8 the tray clear of World', lie && (lie.gap >= 2 || lie.low <= 0), lie);
 
   // W7, on the same person
   const dots = []; for (const room of ['dark', 'light']) { await whoGo('tam'); await whoGo('maren'); await turn(room); dots.push([room, await ev("(() => { const y = document.querySelector('.wz-who-year'); if (!y) return null; const s = getComputedStyle(y, '::before'); return [s.width, s.height, s.borderTopLeftRadius]; })()")]); }
@@ -70,7 +76,7 @@ await withHarness(async (app) => {
 
   // W2
   await fresh(`${project} ${page('tc', ['The tide came up the quay a little further.', 'Maren counted the hulls twice, and wrote the second number down.'].join('\n\n'))} ${mode('tc', 'drafting')}`, 'tc'); await front(); await click('#wz-sliver-tab-text', 700); await click('[data-track-switch] button', 1200);
-  await turn('light'); const sw = await ev("(() => { const b = document.querySelector('[data-track-switch] button, [data-track-switch] [role=switch]'), i = document.querySelector('[data-track-switch] .wz-cascade-switch-track i') || b?.querySelector('i'); return { on: b?.getAttribute('aria-checked'), knob: i ? gk.rgba(getComputedStyle(i).backgroundColor).slice(0, 3) : null, act: gk.rgba(getComputedStyle(document.documentElement).getPropertyValue('--nomad-act')).slice(0, 3) }; })()"); await turn('dark');
+  await turn('light'); const sw = await ev("(() => { const b = document.querySelector('[data-track-switch] button'), k = b?.querySelector('.wz-sliver-toggle-switch'); return { on: b?.getAttribute('aria-pressed'), knob: k ? gk.rgba(getComputedStyle(k).backgroundColor).slice(0, 3) : null, row: b ? gk.line(b) : null, act: gk.rgba(getComputedStyle(document.documentElement).getPropertyValue('--nomad-act')).slice(0, 3) }; })()"); await turn('dark');
   await ev("(() => { const ed = document.querySelector('.forward-only-editor'), w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; ed.focus(); while ((n = w.nextNode())) { const i = n.data.indexOf('counted'); if (i >= 0) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 7); const s = getSelection(); s.removeAllRanges(); s.addRange(r); break; } } return null; })()"); await typeIn('told'); await sleep(2600);
   await ev("localStorage.setItem('wrizo-mode-page-tc', 'editorial'); window.wrizoFlushNow(); history.replaceState(null, '', '/?reorg=1#/page/tc'); null"); await app.reload(); await up(); await soft("!!document.querySelector('.forward-only-editor')"); await sleep(1500); await back('tutor'); await sleep(1500);
   const row = await press('.wz-track-row', 700), acts = await ev("(() => { document.querySelectorAll('.wz-track-acts').forEach((e) => { e.style.display = 'flex'; }); return null; })()").then(() => both('.wz-track-act')); await turn('dark'); const boxed = await press('.wz-tsign-hit', 1200), box = await ev("(() => { const b = document.querySelector('.wz-tbox'); return b ? gk.line(b) : null; })()"), boxActs = box === null ? null : await both('.wz-tbox-acts button'); await frame('track-box');
@@ -80,8 +86,9 @@ await withHarness(async (app) => {
   const LANDS = { id: 'mm', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: T, boardKind: 'map' };
   await fresh(`${project} ${board('mp', 'The Salt Coast', [LANDS])}`, 'mp', '.board-canvas'); await soft("!!document.querySelector('[data-beginning=terrain]')", 9000); await press('[data-beginning=terrain]', 2500); await turn('light');
   const tray = await ev("(() => { const e = document.querySelector('[data-terrain-land][aria-pressed=true]'); return e ? { ring: gk.rgba(getComputedStyle(e).outlineColor).slice(0, 3), act: gk.rgba(getComputedStyle(document.documentElement).getPropertyValue('--nomad-act')).slice(0, 3) } : null; })()");
-  ok('W4 by day the switch and the tray’s chosen land in the day’s color', sw.on === 'true' && near(sw.knob, sw.act) && tray && near(tray.ring, tray.act), { sw, tray });
-  await press('[data-terrain-keep]', 2500); const foot = []; for (const [W, H] of [[1366, 768], [2560, 1250]]) { await size(W, H); await sleep(1500); foot.push([W, await ev("[4, 10, 18].map((up) => { const e = document.elementFromPoint(innerWidth * .62, innerHeight - up); return !!e && !!e.closest('.board-canvas-wrap'); })"), await ev("document.documentElement.scrollHeight - innerHeight")]); } await frame('map-foot');
+  ok('W4 by day the switch and the tray’s chosen land in the day’s color', sw.on === 'true' && near(sw.knob, sw.act) && sw.row === 0 && tray && near(tray.ring, tray.act), { sw, tray });
+  await press('[data-terrain-keep]', 2500); const foot = []; for (const [W, H] of [[1366, 768], [2560, 1250]]) { await size(W, H); await sleep(1500); foot.push([W, await ev("[4, 10, 18].map((up) => { const e = document.elementFromPoint(innerWidth * .62, innerHeight - up); return !!e && !!e.closest('.board-canvas-wrap'); })"), await ev("Math.max(document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth)")]); } await frame('map-foot');
+  const under = await ev("(() => { const z = document.querySelector('.board-zoom'); return z ? gk.rgba(getComputedStyle(z).backgroundColor)[3] : null; })()"); ok('W9 the zoom on a breath of the ground', under >= 0.7, under);
   ok('W5 a Board reaches the window’s foot, and nothing scrolls for it', foot.every(([, hit, over]) => hit.every(Boolean) && over <= 0), foot);
 
   // W6
@@ -89,11 +96,11 @@ await withHarness(async (app) => {
   ok('W6 Read Aloud in circles, its x clear', read.every(([, x]) => x.all.length >= 6 && x.all.every((e) => e.line === 0 && e.round)) && clear && clear.own && !clear.over.length, { n: read.map(([r, x]) => [r, x.all.length]), clear });
 
   // W3
-  await size(1366, 768); await fresh(`${project} ${page('im', para(1))} ${mode('im', 'drafting')}`, 'im'); const pid = await ev("JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((x) => x.title === 'Chapters')?.id"); await ev(`location.hash = '#/project/${pid}/import'; null`); await soft("!!document.querySelector('[data-import-open]')", 12000); await sleep(900); const opens = await both('[data-import-open]'); await frame('import');
-  ok('W3 Open a File is a capsule with no line', plain(opens), opens);
+  await size(1366, 768); await fresh(`${project} ${page('im', para(1))} ${mode('im', 'drafting')}`, 'im'); const pid = await ev("JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((x) => x.title === 'Chapters')?.id"); await ev(`location.hash = '#/project/${pid}/import'; null`); await soft("!!document.querySelector('[data-import-open]')", 12000); await sleep(900); const opens = await both('[data-import-open], .import-go'), kinds = await both('.import-kind'), pad = await ev("(() => { const b = document.querySelector('[data-import-open]'); return getComputedStyle(b).boxShadow; })()"); await frame('import');
+  ok('W3 the import page: capsules and fills, no line and no glow, the chosen kind ringed', plain(opens, 2) && kinds.every(([, x]) => x.all.length === 3 && x.all.every((e) => e.line === 0 && e.read >= 4.5) && x.all.filter((e) => near(e.ring, x.act)).length === 1) && pad === 'none', { opens, kinds: kinds.map(([r, x]) => [r, x.all]), pad });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 7 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 9 ? 0 : 1);
 console.log(failed ? `NOMAD-WALK-L117 VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-WALK-L117 VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;
