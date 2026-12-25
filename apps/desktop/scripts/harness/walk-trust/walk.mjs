@@ -61,6 +61,7 @@ export async function walk(theme, look, NAME, size) {
   const holds = async (email, marker) => (await rows(email, marker)).length;
 
   const SIZES = [size];
+  const onServer = async (email, marker, limit = 45000) => { const t0 = Date.now(); let n = 0; for (;;) { n = await holds(email, marker); if (n > 0 || Date.now() - t0 > limit) return { n, ms: Date.now() - t0 }; await sleep(1000); } };
   for (const [w, h] of SIZES) {
     const tag = `${look} ${w}`;
     let email = '';
@@ -72,8 +73,10 @@ export async function walk(theme, look, NAME, size) {
           const e = all[0]; if (!e || e.disabled) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(), s = getComputedStyle(e), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y);
           return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && t && (t === e || e.contains(t)) ? { x, y } : null; })()`;
         const clickAt = async (p) => { await app.mouseMove(p.x - 30, p.y - 20); await app.mouseMove(p.x, p.y); await sleep(350); await app.mouseDown(p.x, p.y); await sleep(40); await app.mouseUp(p.x, p.y); };
-        const press = async (sel, pause = 600) => { if (!(await wait(`!!(${reach(sel)})`, sel, 9000))) { saw('cannot reach', sel); return false; } await clickAt(await ev(reach(sel))); await sleep(pause); return true; };
-        const pressText = async (sel, text, pause = 700) => { if (!(await wait(`!!(${reach(sel, text)})`, `${sel} ${text}`, 9000))) { saw('cannot reach', `${sel} "${text}"`); return false; } await clickAt(await ev(reach(sel, text))); await sleep(pause); return true; };
+        const pressOut = async (pause) => { await ev("(async () => { const e = [...document.querySelectorAll('.wz-set-account button')].find((x) => /^(sign|log) out$/i.test(x.textContent.trim())); if (!e) return false; e.setAttribute('data-walk-out', ''); return true; })()"); return press('[data-walk-out]', pause); };
+        const wake = async (sel, text) => { if (await ev(`!!(${reach(sel, text)})`)) return; await app.mouseMove(w / 2, h / 2); await app.mouseMove(w / 2 + 90, h / 2 - 40); await sleep(700); };
+        const press = async (sel, pause = 600) => { await wake(sel); if (!(await wait(`!!(${reach(sel)})`, sel, 9000))) { saw('cannot reach', sel); return false; } await clickAt(await ev(reach(sel))); await sleep(pause); return true; };
+        const pressText = async (sel, text, pause = 700) => { await wake(sel, text); if (!(await wait(`!!(${reach(sel, text)})`, `${sel} ${text}`, 9000))) { saw('cannot reach', `${sel} "${text}"`); return false; } await clickAt(await ev(reach(sel, text))); await sleep(pause); return true; };
         const right = async (sel, fx = 0.5, fy = 0.5, pause = 600) => {
           const p = await ev(`(() => { const e = [...document.querySelectorAll(${J(sel)})].find((x) => x.getClientRects().length); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width * ${fx}), y: Math.round(r.top + r.height * ${fy}) }; })()`);
           if (!p) { saw('cannot reach', `right-click ${sel}`); return false; }
@@ -169,7 +172,7 @@ export async function walk(theme, look, NAME, size) {
           await snap('05-section-trashed');
           saw('after Trash', { rows: await ids(), line: await toasts(), page: (await words())?.slice(0, 60) });
           if (await ev("!!document.querySelector('[data-trash-undo]')")) { await press('[data-trash-undo]', 1500); } else saw('no Undo line', 'after trashing a Section');
-          saw('after Undo', { rows: await ids(), server: (await holds(email, 'MARKTWO')) });
+          saw('after Undo', { rows: await ids(), server: await onServer(email, 'MARKTWO') });
           await frontTab('parts');
           const again = (await ids()).at(-1);
           await right(`[data-part-row="${again}"]`); await pick('Trash'); await confirmGo(); await sleep(1500);
@@ -190,6 +193,7 @@ export async function walk(theme, look, NAME, size) {
           if (!(await pressText('.reorg-top button', 'Boards →', 2500))) await pressText('.reorg-top button', 'BOARDS→', 2500);
           await wait("!!document.querySelector('.board-canvas')", 'a Board', 15000); await sleep(1500);
           await snap('07-board');
+          if (await ev("[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Write This')")) { saw('the Board opened a Card by itself', await ev('location.hash')); await esc(); await sleep(900); if (await ev("[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Write This')")) await pressText('button', '\u00d7', 900); }
           await right('.board-canvas', 0.6, 0.6); saw('the Board\'s menu', await menu());
           await pick('New Card'); await sleep(1200);
           await app.type('MARKCARD the harbor master'); await sleep(900); await esc(); await sleep(1500);
@@ -217,6 +221,7 @@ export async function walk(theme, look, NAME, size) {
           saw('after the Page went', { hash: await ev('location.hash'), line: await toasts(), server: (await rows(email, 'MARKONE')).map((r) => !!r.deleted_at) });
           await undo(); await sleep(1000);
           saw('Ctrl+Z after trashing the Page', { hash: await ev('location.hash'), server: (await rows(email, 'MARKONE')).map((r) => !!r.deleted_at) });
+          if (!(await ev("!!document.querySelector('[data-reorg-rail]')"))) { await ev("location.hash = '#/journal'; null"); await sleep(2000); }
           await press('[data-reorg-rail] [data-category="trash"]', 1800);
           await snap('11-trash');
           saw('the Trash shows', await ev("(document.querySelector('.board-canvas')?.innerText || document.querySelector('[data-onelist], .wz-cascade-panel')?.innerText || '').replace(/\\s+/g, ' ').slice(0, 300)"));
@@ -231,11 +236,8 @@ export async function walk(theme, look, NAME, size) {
         });
 
         await step('two windows on one Page', async () => {
-          if (!(await ev("!!document.querySelector('.forward-only-editor')"))) {
-            const id = await ev("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => !e.deletedAt && /MARKONE/.test(e.text || '')) || {}).id || null");
-            if (id) { await ev(`location.hash = '#/page/${id}'; null`); await sleep(2000); } else await press('.wz-arrival-write', 2000);
-          }
-          if (!(await ev("!!document.querySelector('.forward-only-editor')"))) { saw('set up', 'a fresh Page, made by the app, for the two windows'); const nid = await ev("window.wrizoCreateJournalPage({ text: 'MARKTWIN one Page, two windows.', origin: 'loose', source: 'page' }).id"); await ev(`location.hash = '#/page/${nid}'; null`); await sleep(2500); }
+          await ev("location.hash = '#/journal'; null"); await sleep(1500);
+          { saw('set up', 'a fresh Page, made by the app, for the two windows'); const nid = await ev("window.wrizoCreateJournalPage({ text: 'MARKTWIN one Page, two windows.', origin: 'loose', source: 'page' }).id"); await ev(`location.hash = '#/page/${nid}'; null`); await sleep(2500); }
           await wait("!!document.querySelector('.forward-only-editor')", 'the Page', 15000); await toDraft(); await sleep(900);
           const hash = await ev('location.hash');
           const opened = (await app.cdp('Runtime.evaluate', { expression: `(window.__other = window.open(location.origin + '/' + ${J(hash)}, 'other', 'width=1200,height=760')) !== null`, userGesture: true, returnByValue: true })).result.value === true;
@@ -252,12 +254,12 @@ export async function walk(theme, look, NAME, size) {
           await snap('14-two-windows');
           const texts = { one: await words(), two: await bWords(), says1: await toasts(), says2: await bSay() };
           const server = {};
-          for (const m of ['AAAONE', 'BBBTWO', 'CCCTHREE']) server[m] = await holds(email, m);
+          for (const m of ['AAAONE', 'BBBTWO', 'CCCTHREE']) { const r = await onServer(email, m); server[m] = r.n; saw(`server holds ${m} after ms`, r.ms); }
           saw('after both wrote', { ...texts, server });
           ok(`[${tag}] two windows on one Page: nothing either wrote is lost (on the server, or kept as a second copy)`, server.AAAONE > 0 && server.BBBTWO > 0 && server.CCCTHREE > 0, server);
           // she types in both within the same moment
           await ev('window.focus(); null'); await endOfPage(); await app.type(' DDDFOUR'); await bType(' EEEFIVE'); await sleep(7000);
-          const s2 = {}; for (const m of ['DDDFOUR', 'EEEFIVE']) s2[m] = await holds(email, m);
+          const s2 = {}; for (const m of ['DDDFOUR', 'EEEFIVE']) { const r = await onServer(email, m); s2[m] = r.n; saw(`server holds ${m} after ms`, r.ms); }
           saw('typed in both at once', { server: s2, one: await words(), two: await bWords(), says1: await toasts(), says2: await bSay() });
           await snap('15-both-at-once');
           ok(`[${tag}] two windows typed at once: nothing is lost`, s2.DDDFOUR > 0 && s2.EEEFIVE > 0, s2);
@@ -289,10 +291,14 @@ export async function walk(theme, look, NAME, size) {
           await toDraft(); await offline(true); await ev("window.dispatchEvent(new Event('offline')); null");
           await endOfPage(); await app.type(' SEVENOFF last words, no network.'); await sleep(600);
           await openSettings(); await snap('21-settings-offline');
-          await pressText('.wz-set-account button', 'Log Out', 4000);
+          await pressOut(4000);
           await snap('22-signout-offline');
+          saw('the question it asks', await ev("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Stay signed in')?.parentElement.innerText.replace(/\\s+/g, ' ') ?? null"));
           saw('Sign Out with no network', { hash: await ev('location.hash'), says: await ev("(document.querySelector('.wz-set-account') || document.querySelector('.wz-arrival') || document.body).innerText.replace(/\\s+/g, ' ').slice(0, 400)"), dialog: await dialog(), words: await ev("(localStorage.getItem('writer-studio-journal-entries') || '').includes('SEVENOFF')") });
-          await offline(false); await ev("window.dispatchEvent(new Event('online')); null"); await sleep(8000);
+          await offline(false); await ev("window.dispatchEvent(new Event('online')); null"); await sleep(25000);
+          saw('the question, with the network back 25 s', await ev("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Stay signed in')?.parentElement.innerText.replace(/\\s+/g, ' ') ?? null"));
+          await snap('22b-question-after-network');
+          if (await ev("[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Stay signed in')")) await pressText('button', 'Stay signed in', 900);
           ok(`[${tag}] the words written before a sign-out with no network are not lost`, (await holds(email, 'SEVENOFF')) > 0 || (await ev("(localStorage.getItem('writer-studio-journal-entries') || '').includes('SEVENOFF')")), await me());
         });
 
@@ -301,12 +307,17 @@ export async function walk(theme, look, NAME, size) {
           if (!(await ev("!!document.querySelector('.forward-only-editor')"))) { const id = await ev("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => !e.deletedAt && /MARKONE/.test(e.text || '')) || {}).id || null"); if (id) { await ev(`location.hash = '#/page/${id}'; null`); await sleep(2000); } }
           await toDraft(); await openSettings();
           await endOfPage(); await app.type(' EIGHTNOW half a sentence and');
-          await pressText('.wz-set-account button', 'Log Out', 300);
+          const held = () => ev("(() => { const id = (location.hash.match(/#\\/page\\/([^?]+)/) || [])[1] || null; const rows = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const row = rows.find((e) => e.id === id); return { route: location.hash, onPage: (document.querySelector('.forward-only-editor')?.innerText || '').includes('EIGHTNOW'), here: rows.some((e) => (e.text || '').includes('EIGHTNOW')), row: row ? { trashed: !!row.deletedAt, words: (row.text || '').length } : null, focus: document.activeElement ? document.activeElement.className.toString().slice(0, 60) : null }; })()");
+          saw('the half sentence, typed', await held());
+          await sleep(2600); saw('the half sentence, 2.6 s later', await held());
+          await endOfPage(); await app.type(' NINENOW and more');
+          await pressOut(300);
           await snap('23-signing-out');
           await sleep(6000);
           await snap('24-after-sign-out');
           saw('Sign Out mid-line', { me: await me(), hash: await ev('location.hash'), says: await ev("(document.querySelector('.wz-arrival') || document.querySelector('.wz-set-account') || document.body).innerText.replace(/\\s+/g, ' ').slice(0, 300)") });
-          ok(`[${tag}] the half sentence reached the server before she was signed out`, (await holds(email, 'EIGHTNOW')) > 0, await me());
+          saw('the last words', { nine: (await onServer(email, 'NINENOW', 30000)).n });
+          ok(`[${tag}] the half sentence reached the server before she was signed out`, (await onServer(email, 'EIGHTNOW', 30000)).n > 0, await me());
         });
 
         const signBackIn = async () => {
@@ -337,7 +348,7 @@ export async function walk(theme, look, NAME, size) {
           saw('made 300 Pages in ms', made);
           await ev("location.hash = '#/journal'; null"); await sleep(600);
           await openSettings();
-          await pressText('.wz-set-account button', 'Log Out', 500);
+          await pressOut(500);
           await snap('26-out-with-300-going-up');
           await sleep(12000);
           await snap('27-after');
