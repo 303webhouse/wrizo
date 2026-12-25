@@ -202,3 +202,6 @@
    the ring to a sign; to a word it brings a line, and the one in hand keeps an orange line under it, which the shade cannot take away */
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] :is(.wz-edge .wz-edge-btn:not([aria-pressed='true']), .wz-map-tools > button, .desk-frame-stage--board .board-zoom > button, .wz-studio-north, .wz-dice-mark, .wz-strip-foot .wz-strip-glyph){ color:var(--nomad-ink); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-map-tools > button, .wz-edge:not(.named) .wz-edge-btn:is([data-board-edge='card'], [data-board-edge='line'], [data-board-edge='picture'])):is(:hover, :focus-visible):not([aria-pressed='true']){ text-decoration:underline 1.5px; text-underline-offset:6px; }
+/* FIND AND REPLACE on the land (Fable, Dec 25): the found word in the color of what is chosen, never the browser's yellow; each field on one thin line */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search mark{ background:none; color:var(--nomad-act); font-weight:600; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search .reorg-search-field{ border-bottom:1px solid color-mix(in srgb, currentColor 45%, transparent); }
