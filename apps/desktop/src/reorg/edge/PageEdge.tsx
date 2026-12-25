@@ -92,7 +92,7 @@ export function PageEdge({ side, items, value, label, idPrefix, open, named, onC
 
   return (
     <div ref={host} className={`wz-pe wz-pe--${side} chrome-fade desk-dissolve`} data-out={standing ? 'true' : 'false'} data-open={open ? 'true' : 'false'} data-named={named ? '' : undefined}>
-      <DrawerTabs items={items} value={value} onChange={onChange} onPress={onPress} marks={draw} label={label} idPrefix={idPrefix} />
+      <DrawerTabs items={items} value={value} onChange={onChange} onPress={onPress} passing={!open} marks={draw} label={label} idPrefix={idPrefix} />
     </div>
   );
 }

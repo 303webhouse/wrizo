@@ -41,17 +41,20 @@ interface Props<T extends string> {
   /** THE EDGE (reorg/edge/PageEdge.tsx): the row stands as icons on the Page's edge. `marks` draws one before the tab's word; `onPress` takes a press, which there also opens and shuts the menu. */
   marks?: (id: T) => ReactNode;
   onPress?: (id: T) => void;
+  /** The menu is shut: the arrows only move among the icons, and Enter opens. (They chose each one as they passed it, and passing Ink put the pen in her hand.) */
+  passing?: boolean;
 }
 
-export function DrawerTabs<T extends string>({ items, notes, value, onChange, label, idPrefix, marks, onPress }: Props<T>) {
+export function DrawerTabs<T extends string>({ items, notes, value, onChange, label, idPrefix, marks, onPress, passing }: Props<T>) {
   const refs = useRef(new Map<T, HTMLButtonElement>());
   const ids = items.filter(i => !i.locked).map(i => i.id);
   const onKeyDown = (e: React.KeyboardEvent) => {
-    const next = nextTab(ids, value, e.key);
+    const at = passing ? ids.find((id) => refs.current.get(id) === document.activeElement) ?? value : value;
+    const next = nextTab(ids, at, e.key);
     if (next === null) return;
     e.preventDefault();
     if (items.find(i => i.id === next)?.disabled) return;
-    onChange(next);
+    if (!passing) onChange(next);
     refs.current.get(next)?.focus();
   };
   const hasNotes = !!notes && items.some(it => notes[it.id] != null);

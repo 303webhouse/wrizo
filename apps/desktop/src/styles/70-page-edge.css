@@ -8,7 +8,7 @@
 :root:not(#_):not(#_) .wz-pe{ position:absolute; top:var(--pe-top); z-index:6; width:var(--wz-edge-w); pointer-events:none; }
 :root:not(#_):not(#_) .wz-pe--left{ right:0; }
 :root:not(#_):not(#_) .wz-pe--right{ left:0; }
-:root:not(#_):not(#_) .wz-pe[data-out='false']{ opacity:0; }
+:root:not(#_):not(#_) .wz-pe[data-out='false']{ opacity:0; transition:opacity .12s ease; }   /* they go at once: the bars' slow fade is for her writing */
 :root:not(#_):not(#_) .desk-frame:not([data-writing='true']) .wz-pe[data-out='true']{ opacity:1; transition:opacity .12s ease; }
 :root:not(#_):not(#_) .desk-frame:not([data-writing='true']) .wz-pe[data-out='true'] .wz-drawer-tab{ pointer-events:auto; }
 :root:not(#_):not(#_) .wz-pe .wz-drawer-tabbar{ position:static; inset:auto; margin:0; padding:0; border:0; }
@@ -28,7 +28,7 @@
 :root:not(#_):not(#_) .wz-pe--left .wz-pe-name{ right:calc(100% + 12px); }
 :root:not(#_):not(#_) .wz-pe--right .wz-pe-name{ left:calc(100% + 12px); }
 :root:not(#_):not(#_) .wz-pe .wz-drawer-tab:is(:hover, :focus-visible) .wz-pe-name{ opacity:1; }
-:root:not(#_):not(#_) .wz-pe[data-named] .wz-pe-name{ position:static; translate:none; max-width:100%; padding:0; overflow:hidden; text-overflow:ellipsis; background:none; box-shadow:none; color:inherit; line-height:15px; opacity:1; }
+:root:not(#_):not(#_) .wz-pe[data-named] .wz-pe-name{ position:static; translate:none; max-width:100%; padding:0; white-space:normal; text-align:center; background:none; box-shadow:none; color:inherit; line-height:15px; opacity:1; }   /* two words may take two lines (Story Bible) */
 
 /* the handle: the marked tab at rest */
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip){ box-sizing:border-box; top:var(--pe-top); width:30px; height:60px; margin:0; padding:0; border:0; border-radius:0; clip-path:none; background:var(--pe-ground); box-shadow:inset 0 0 0 1px var(--pe-line); color:var(--text-hi); opacity:1; pointer-events:auto; transition:opacity .12s ease; }
