@@ -96,3 +96,6 @@
 :root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind-from:not(:focus-visible){ outline:0; }
 :root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind-story{ justify-content:flex-start; gap:10px; }
 :root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind-world{ font-family:var(--font-contentLabel); font-size:12px; letter-spacing:normal; text-transform:none; }
+/* one arrow everywhere: a row that opens wears ›, turned down when it is open (Fable, Dec 25, 4:31 am) */
+.reorg-turn{ display:inline-block; }
+.reorg-turn[data-turned]{ transform:rotate(90deg); }

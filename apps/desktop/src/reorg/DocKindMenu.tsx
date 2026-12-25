@@ -164,7 +164,7 @@ export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }:
                 </div>
               {/* the foot, under the list's one line: what fills the Page that is open (rule 5) */}
               <button type="button" className="reorg-dockind-from" data-doc-kind="" aria-expanded={presets ? 'true' : 'false'} onClick={() => setPresets((o) => !o)}>
-                <span>{t('partsFromPreset')}</span><span className="reorg-dockind-caret" aria-hidden="true">{presets ? '⌄' : '›'}</span>
+                <span>{t('partsFromPreset')}</span><span className="reorg-dockind-caret reorg-turn" data-turned={presets ? '' : undefined} aria-hidden="true">›</span>
               </button>
               {presets && (
                 <div className="reorg-dockind-sub" data-doc-sub="presets">
