@@ -34,19 +34,24 @@ function heading(text: string): string {
   return line.startsWith('.') ? `.\\${line}` : `.${line}`;
 }
 
-function cue(text: string): string {
+function cue(text: string, spoken: boolean): string {
   const line = words(oneLine(text)).replace(/\^$/, '\\^');           // a trailing "^" would make it dual dialogue
-  return !/\p{L}/u.test(line) || HEADING.test(line) || /^[.!>~#=]/.test(line) ? `@${line}` : line;
+  // a name with nothing said under it is forced too, or it is read as Action
+  return !spoken || !/\p{L}/u.test(line) || HEADING.test(line) || /^[.!>~#=]/.test(line) ? `@${line}` : line;
 }
 
-const paren = (text: string): string => {
-  let line = words(oneLine(text));
-  if (!line.startsWith('(')) line = `(${line}`;
-  return line.endsWith(')') ? line : `${line})`;
+const bracketed = (line: string): string => {
+  const open = line.startsWith('(') ? line : `(${line}`;
+  return open.endsWith(')') ? open : `${open})`;
 };
+const paren = (text: string): string => bracketed(words(oneLine(text)));
 
 // an empty line inside a speech is two spaces, or the speech ends there
 const speech = (text: string): string => words(text).split('\n').map((line) => (line.trim() ? line : '  ')).join('\n');
+
+// Fountain has no word for a Shot or a General line, nor for a speech with no name over it: a comment (every Fountain app ignores it) says which, on each of its lines, and Wrizo's own import
+// reads it back (store/importFile/script)
+const marked = (block: string, kind: 'shot' | 'general' | 'paren' | 'dialogue'): string => block.split('\n').map((line) => (line.trim() ? `${line} /*${kind}*/` : line)).join('\n');
 
 function transition(text: string): string {
   const line = words(oneLine(text)).replace(/<$/, '\\<');            // "> … <" is a centred line
@@ -63,6 +68,12 @@ function fountainTitle(t: TitleSheetFields | null): string {
   return out.join('\n');
 }
 
+/** Whether a speech stands under the cue: a name with nothing said is written forced. */
+const spokenUnder = (elements: ScriptEl[], cued: ScriptEl): boolean => {
+  const next = elements.slice(elements.indexOf(cued) + 1).find((el) => el.text.trim())?.t;
+  return next === 'paren' || next === 'dialogue';
+};
+
 export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | null): string {
   const blocks: string[] = [];
   for (const elements of sections) {
@@ -75,7 +86,11 @@ export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | n
         continue;
       }
       speaking = el.t === 'character';
-      blocks.push(el.t === 'scene' ? heading(text) : el.t === 'character' ? cue(text) : el.t === 'transition' ? transition(text) : action(text));
+      blocks.push(el.t === 'scene' ? heading(text)
+        : el.t === 'character' ? cue(text, spokenUnder(elements, el))
+        : el.t === 'transition' ? transition(text)
+        : el.t === 'action' ? action(text)
+        : marked(action(el.t === 'paren' ? bracketed(oneLine(text)) : text), el.t));
     }
   }
   const body = blocks.join('\n\n');
