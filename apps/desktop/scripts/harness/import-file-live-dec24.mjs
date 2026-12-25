@@ -114,16 +114,15 @@ await withHarness(async (app) => {
     //> await press('[data-reorg-rail] [data-category="reorg-projects"]');
     //> if (!(await until("!!document.querySelector('[data-import-draft]')", 'the row', 8000))) unreached.push('row');
     //> await press('[data-import-draft]');
-    // Nomad keeps its old doors while its switch is off
-    if (await ev("document.documentElement.dataset.theme === 'nomad'")) {
+    // by what stands there, not by the theme: a look whose rail holds the one list makes its imports from New; an older one from its Projects list
+    await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
+    if (await until("!!document.querySelector('[data-onelist] [data-new=window]')", 'the list', 5000)) {
+      await press('[data-onelist] [data-new="window"]', 700);
+      await press('[data-new-window] [data-new-import]', 700);
+    } else {
       await press('[data-reorg-rail] [data-category="reorg-projects"]');
       if (!(await until("!!document.querySelector('[data-import-draft]')", 'the row', 8000))) unreached.push('row');
       await press('[data-import-draft]');
-    } else {
-      await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
-      if (!(await until("!!document.querySelector('[data-onelist] [data-new=window]')", 'the list', 8000))) unreached.push('list');
-      await press('[data-onelist] [data-new="window"]', 700);
-      await press('[data-new-window] [data-new-import]', 700);
     }
     await pick(title);
   };
