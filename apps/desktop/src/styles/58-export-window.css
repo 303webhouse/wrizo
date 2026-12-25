@@ -354,19 +354,8 @@
 .wz-export-sheets li b{ flex:none; min-width:2.2em; text-align:right; color:var(--text-mid); font-variant-numeric:tabular-nums; }
 .wz-export-sheets li span{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
-/* Print (reorg/printPages.tsx): the printer beside the PDF's Export; the pages in a layer of their own that only the printer sees, black on white whatever the room */
+/* Print (reorg/printPages.tsx): the printer beside the PDF's Export. The pages go to a frame of their own, which carries its own paper and ink */
 .wz-export-gorow{ display:flex; gap:10px; align-self:stretch; }
 .wz-export-goone{ display:contents; }   /* every other way: the button stands where it did, as wide as it was */
 .wz-export-gorow .wz-export-go{ flex:1; width:auto; }
 .wz-export-gorow .wz-export-print{ width:56px; height:auto; align-self:stretch; }
-.wz-print-pages{ position:fixed; left:-12000px; top:0; visibility:hidden; }
-.wz-print-sheet{ display:block; width:8.5in; height:10.99in; }
-.wz-print-sheet text{ font-family:'wz-print-courier', 'Courier Prime', monospace; fill:#000; text-transform:none; letter-spacing:normal; font-variant-ligatures:none; }
-.wz-print-sheet line{ stroke:#000; stroke-width:.7; }
-@media print{
-  body.wz-printing > :not(.wz-print-pages), body.wz-printing::before, body.wz-printing::after{ display:none !important; }
-  html:has(> body.wz-printing), body.wz-printing{ display:block !important; height:auto !important; min-height:0 !important; margin:0 !important; padding:0 !important; overflow:visible !important; background:#fff !important; }
-  body.wz-printing .wz-print-pages{ position:static; visibility:visible; }
-  body.wz-printing .wz-print-sheet{ break-after:page; }
-  body.wz-printing .wz-print-sheet:last-child{ break-after:auto; }
-}

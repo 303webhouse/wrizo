@@ -1,11 +1,12 @@
 // EXPORT: PRINT, beside the PDF's Export (Fable, Dec 24, wave four: "One icon on the PDF way: Print. The same pages as the PDF go to the computer's own print window. Nothing is saved to do it.").
-// The computer's print window cannot be driven, so window.print is stood in for: what the page holds at that moment is read, and the browser's own print-to-PDF (the same print rules) is counted.
+// The computer's print window cannot be driven, so the print window of the pages' own frame is stood in for: what the frame holds at that moment is read and kept, and at the
+// end the browser's own print-to-PDF of exactly that document is counted. Her app is never the thing printed: at paper width it would change its layout.
 //   PR1  a prose Page: no printer on Word; on PDF one printer icon, named Print, beside the Export button, which keeps the rest of the row
-//   PR2  pressed: the pages the window shows are in a layer only the printer sees, the app is still there on screen
+//   PR2  pressed: the pages the window shows are in a frame off the screen, and it is that frame that is printed; her Page and the window are the same ones, untouched
 //   PR3  printed, the computer gets exactly that many US Letter pages
 //   PR4  on paper: only those pages, black on white in a dark room
 //   PR5  her italics print in Courier Prime's own italic, from the PDF's own file
-//   PR6  the print window done: the layer and its rules are gone, the window is where it was
+//   PR6  the print window done: the frame is gone, and her Page and the window are still the same ones
 //   PR7  nothing was saved or downloaded; pressed again, it prints again
 //   PR8  As a Submission: the manuscript's pages print, in Times
 //   PR9  a screenplay's PDF has the printer, and prints its sheets
@@ -48,20 +49,35 @@ await withHarness(async (app) => {
     await app.reload();
     return until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);
   };
-  // the computer's print window stood in for: it notes what the page holds, and says nothing more until the check says it is done
-  const spy = () => ev(`window.__prints = []; window.__dl = []; window.__blobs = [];
-    window.print = () => { window.__prints.push({ printing: document.body.classList.contains('wz-printing'), sheets: document.querySelectorAll('body > .wz-print-pages > svg').length, paper: [...document.head.querySelectorAll('style')].some((s) => s.textContent.includes('size:letter')) }); };
+  // the frame's print window stood in for: it notes and keeps what the frame holds, and says nothing more until the check says it is done
+  const spy = () => ev(`(() => { window.__prints = []; window.__dl = []; window.__blobs = []; window.__appPrinted = 0;
+    if (window.__spied) return null; window.__spied = 1;   // once a page: a screen changed is the same page
+    window.print = () => { window.__appPrinted += 1; };
+    new MutationObserver((list) => { for (const m of list) for (const n of m.addedNodes) {
+      if (n.nodeName !== 'IFRAME' || !n.hasAttribute('data-print-frame')) continue;
+      n.contentWindow.print = () => { const d = n.contentDocument;
+        window.__prints.push({ sheets: d.querySelectorAll('svg[data-print-sheet]').length, paper: [...d.querySelectorAll('style')].some((s) => s.textContent.includes('size:letter')), html: '<!doctype html>' + d.documentElement.outerHTML }); };
+    } }).observe(document.body, { childList: true });
     HTMLAnchorElement.prototype.click = function () { window.__dl.push(this.download); };
-    const keep = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = keep(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; null`);
-  const done = () => ev("window.dispatchEvent(new Event('afterprint')); null").then(() => sleep(400));
+    const real = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { const u = real(b); if (b instanceof Blob) window.__blobs.push(b); return u; }; return null; })()`);
+  const done = () => ev("document.querySelector('iframe[data-print-frame]')?.contentWindow.dispatchEvent(new Event('afterprint')); null").then(() => sleep(400));
+  /** The same Page and the same window as when they were marked: nothing was taken down and put up again. */
+  const mark = () => ev("window.__ed = document.querySelector('.forward-only-editor, .script-sequence, .board-sheet-canvas'); window.__win = document.querySelector('[data-export-window]'); null");
+  const same = () => ev("!!window.__ed && !!window.__win && window.__ed.isConnected && window.__win.isConnected");
   const printNow = async (label) => {
     const n = await ev('window.__prints.length');
     if (!(await press('[data-export-window] [data-export-print]', 300))) return null;
     if (!(await until(`window.__prints.length > ${n}`, `${label} printed`, 40000))) { unreached.push(`${label} print`); return null; }
-    return ev('window.__prints[window.__prints.length - 1]');
+    return ev('(() => { const p = window.__prints[window.__prints.length - 1]; return { sheets: p.sheets, paper: p.paper }; })()');
   };
-  /** What the computer would get: the browser's own print-to-PDF of the page as it stands, under the print rules. */
-  const onPaper = async () => {
+  const held = () => ev('window.__prints[window.__prints.length - 1]?.html ?? null');
+  /** What the computer would get: the frame's own document, as it was when printed, put on the screen and printed to PDF by the browser. */
+  const onPaper = async (html, name) => {
+    if (!html) return { pages: 0, letter: false, boxes: [], size: 0 };
+    await ev(`document.open(); document.write(${J(html)}); document.close(); null`);
+    await ev('document.fonts.ready.then(() => null)');
+    await sleep(800);
+    await frame(name);
     const r = await app.cdp('Page.printToPDF', { preferCSSPageSize: true, printBackground: false });
     const s = Buffer.from(r.data ?? r.result?.data ?? '', 'base64').toString('latin1');
     const boxes = [...s.matchAll(/\/MediaBox\s*\[([^\]]*)\]/g)].map((m) => m[1].trim().split(/\s+/).map((n) => Math.round(+n)).join(' '));
@@ -115,29 +131,26 @@ await withHarness(async (app) => {
 
   // PR2, PR3 - pressed
   const before = await stored();
+  await mark();
   const first = await printNow('the Page');
-  const screen = await ev(`(() => { const l = document.querySelector('body > .wz-print-pages'); return { layer: !!l, seen: l ? getComputedStyle(l).visibility : null, window: !!document.querySelector('[data-export-window]'), app: !!document.querySelector('.forward-only-editor') }; })()`);
-  ok('PR2', pdf?.of > 1 && first?.printing && first.sheets === pdf.of && first.paper && screen.layer && screen.seen === 'hidden' && screen.window && screen.app, { pages: pdf?.of, first, screen });
-  const paper = await onPaper();
-  ok('PR3', paper.pages === pdf?.of && paper.letter, { paper, want: pdf?.of });
+  const screen = await ev(`(() => { const f = document.querySelector('iframe[data-print-frame]'), r = f?.getBoundingClientRect(); return { frame: !!f, off: r ? r.right < 0 : null, appPrinted: window.__appPrinted, rules: [...document.head.querySelectorAll('style')].some((s) => s.textContent.includes('size:letter')) }; })()`);
+  const kept1 = await same();
+  ok('PR2', pdf?.of > 1 && first?.sheets === pdf.of && first.paper && screen.frame && screen.off && screen.appPrinted === 0 && !screen.rules && kept1, { pages: pdf?.of, first, screen, same: kept1 });
+  const paged = await held();
 
-  // PR4, PR5 - under the print rules
-  await app.cdp('Emulation.setEmulatedMedia', { media: 'print' });
-  await sleep(500);
-  const printed = await ev(`(() => { const l = document.querySelector('body > .wz-print-pages'), sheet = l?.querySelector('svg'), rect = sheet?.querySelector('rect'), line = sheet?.querySelector('text');
-    const italic = [...(l?.querySelectorAll('text') ?? [])].find((t) => t.textContent.includes('meant'));
-    return { others: [...document.body.children].filter((e) => e !== l && getComputedStyle(e).display !== 'none').map((e) => e.className || e.tagName), layer: l ? getComputedStyle(l).visibility : null,
-      paper: rect ? getComputedStyle(rect).fill : null, ink: line ? getComputedStyle(line).fill : null, face: line ? getComputedStyle(line).fontFamily : null,
-      italic: italic ? getComputedStyle(italic).fontStyle : null, loaded: [...document.fonts].filter((f) => f.family.replace(/"/g, '') === 'wz-print-courier' && f.style === 'italic' && f.status === 'loaded').length }; })()`);
-  await frame('print-media-page1');
-  await app.cdp('Emulation.setEmulatedMedia', { media: '' });
-  ok('PR4', printed.others.length === 0 && printed.layer === 'visible' && printed.paper === 'rgb(255, 255, 255)' && printed.ink === 'rgb(0, 0, 0)', printed);
-  ok('PR5', printed.italic === 'italic' && /wz-print-courier/.test(printed.face) && printed.loaded > 0, printed);
+  // PR4, PR5 - what the frame holds
+  const printed = await ev(`(() => { const d = document.querySelector('iframe[data-print-frame]')?.contentDocument; if (!d) return null; const w = d.defaultView, sheet = d.querySelector('svg'), rect = sheet?.querySelector('rect'), line = sheet?.querySelector('text');
+    const italic = [...d.querySelectorAll('text')].find((t) => t.textContent.includes('meant'));
+    return { others: [...d.body.children].filter((e) => e.nodeName !== 'svg').map((e) => e.nodeName), paper: rect ? w.getComputedStyle(rect).fill : null, ink: line ? w.getComputedStyle(line).fill : null, face: line ? w.getComputedStyle(line).fontFamily : null,
+      italic: italic ? w.getComputedStyle(italic).fontStyle : null, loaded: [...d.fonts].filter((f) => f.family.replace(/["']/g, '') === 'wz-print-courier' && f.style === 'italic' && f.status === 'loaded').length }; })()`);
+  ok('PR4', printed?.others.length === 0 && printed.paper === 'rgb(255, 255, 255)' && printed.ink === 'rgb(0, 0, 0)', printed);
+  ok('PR5', printed?.italic === 'italic' && /wz-print-courier/.test(printed.face) && printed.loaded > 0, printed);
 
   // PR6 - done
   await done();
-  const after = await ev(`(() => ({ layer: !!document.querySelector('.wz-print-pages'), printing: document.body.classList.contains('wz-printing'), rules: [...document.head.querySelectorAll('style')].some((s) => s.textContent.includes('size:letter')), way: document.querySelector('[data-export-window]')?.getAttribute('data-way') }))()`);
-  ok('PR6', !after.layer && !after.printing && !after.rules && after.way === 'pdf', after);
+  const after = await ev(`(() => ({ frame: !!document.querySelector('iframe[data-print-frame]'), way: document.querySelector('[data-export-window]')?.getAttribute('data-way') }))()`);
+  const kept2 = await same();
+  ok('PR6', !after.frame && after.way === 'pdf' && kept2, { ...after, same: kept2 });
 
   // PR7 - nothing saved, and a second print
   const kept = await stored();
@@ -153,12 +166,10 @@ await withHarness(async (app) => {
   await sleep(600);
   const man = await see();
   const subbed = await printNow('the manuscript');
-  const times = await ev(`(() => { const t = [...document.querySelectorAll('body > .wz-print-pages text')]; return { families: [...new Set(t.map((x) => x.style.fontFamily || 'courier'))], end: t.some((x) => x.textContent === 'END') }; })()`);
-  const manPaper = await onPaper();
-  await frame('print-2560-submission');
+  const times = await ev(`(() => { const d = document.querySelector('iframe[data-print-frame]')?.contentDocument; const t = [...(d?.querySelectorAll('text') ?? [])]; return { families: [...new Set(t.map((x) => x.style.fontFamily || 'courier'))], end: t.some((x) => x.textContent === 'END'), loaded: [...(d?.fonts ?? [])].filter((f) => f.family.replace(/["']/g, '') === 'Tinos' && f.status === 'loaded').length }; })()`);
+  const manHeld = await held();
   await done();
   await press('[data-switch="exportSubmission"]', 500);
-  ok('PR8', man?.of > 1 && subbed?.sheets === man.of && manPaper.pages === man.of && times.families.length === 1 && /Tinos/.test(times.families[0]) && times.end, { man: man?.of, subbed, times, manPaper });
   await close();
 
   // PR9 - a screenplay
@@ -169,10 +180,8 @@ await withHarness(async (app) => {
   await preview('the script pages');
   const sc = await see();
   const scripted = await printNow('the script');
-  const scPaper = await onPaper();
-  await frame('print-2560-script');
+  const scHeld = await held();
   await done();
-  ok('PR9', sc?.prints === 1 && sc.of > 1 && scripted?.sheets === sc.of && scPaper.pages === sc.of && scPaper.letter, { sc, scripted, scPaper });
   await close();
 
   // PR10 - a Board
@@ -184,11 +193,9 @@ await withHarness(async (app) => {
   await preview('the Board pages');
   const bd = await see();
   const boarded = await printNow('the Board');
-  const bdPaper = await onPaper();
-  await frame('print-2560-board');
+  const bdHeld = await held();
   await done();
   const bdPages = bd?.of || bd?.sheets || 0;
-  ok('PR10', bd?.prints === 1 && bdPages >= 1 && boarded?.sheets === bdPages && bdPaper.pages === bdPages, { word: boardWord?.prints, bd, boarded, bdPaper });
   await close();
 
   // PR11 - a smaller screen
@@ -203,6 +210,17 @@ await withHarness(async (app) => {
   await close();
 
   ok('PR0', unreached.length === 0 && shut.length === 0, { unreached, shut });
+
+  // the paper, last: each document a frame held is printed by the browser in the app's place
+  await app.emulateDpr(1, 2560, 1250);
+  const paper = await onPaper(paged, 'print-paper-page');
+  ok('PR3', paper.pages === pdf?.of && paper.letter, { paper, want: pdf?.of });
+  const manPaper = await onPaper(manHeld, 'print-paper-submission');
+  ok('PR8', man?.of > 1 && subbed?.sheets === man.of && manPaper.pages === man.of && manPaper.letter && times.families.length === 1 && /Tinos/.test(times.families[0]) && times.loaded > 0 && times.end, { man: man?.of, subbed, times, manPaper });
+  const scPaper = await onPaper(scHeld, 'print-paper-script');
+  ok('PR9', sc?.prints === 1 && sc.of > 1 && scripted?.sheets === sc.of && scPaper.pages === sc.of && scPaper.letter, { sc, scripted, scPaper });
+  const bdPaper = await onPaper(bdHeld, 'print-paper-board');
+  ok('PR10', bd?.prints === 1 && bdPages >= 1 && boarded?.sheets === bdPages && bdPaper.pages === bdPages && bdPaper.letter, { word: boardWord?.prints, bd, boarded, bdPaper });
 });
 
 for (const name of NAMES) {
