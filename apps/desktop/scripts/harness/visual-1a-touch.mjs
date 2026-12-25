@@ -50,7 +50,9 @@ await withHarness(async (app) => {
     await touch(app, true);
     if (n === 1) ok('T0: the emulated touch screen answers (pointer: coarse)', await run(app, "return matchMedia('(pointer: coarse)').matches;"));
     await (surface === 'page' ? page : board)(app, theme);
-    await app.penStroke(surface === 'page' ? '.wz-ink-sheet' : '.wz-board-ink-sheet', [{ x: 0.3, y: 0.4 }, { x: 0.4, y: 0.45 }, { x: 0.5, y: 0.4 }]);
+    // PARKED (INK, Dec 25: a Board's Ink menu stands over its left side, so the finger draws clear of it). As it stood, verbatim:
+    //> await app.penStroke(surface === 'page' ? '.wz-ink-sheet' : '.wz-board-ink-sheet', [{ x: 0.3, y: 0.4 }, { x: 0.4, y: 0.45 }, { x: 0.5, y: 0.4 }]);
+    await app.penStroke(surface === 'page' ? '.wz-ink-sheet' : '.wz-board-ink-sheet', (surface === 'page' ? [{ x: 0.3, y: 0.4 }, { x: 0.4, y: 0.45 }, { x: 0.5, y: 0.4 }] : [{ x: 0.6, y: 0.4 }, { x: 0.7, y: 0.45 }, { x: 0.8, y: 0.4 }]));
     await sleep(900);
     const r = await run(app, `return window.__vit.walk(${JSON.stringify(surface)});`);
     ok(`S${n}: every INK tool is at least 44 x 44 on a touch screen ${tag}`, r.seen >= 20 && r.undo && r.small.length === 0, { seen: r.seen, undo: r.undo, small: r.small.slice(0, 12) });
@@ -78,7 +80,9 @@ await withHarness(async (app) => {
   await app.penStroke('.wz-ink-sheet', [{ x: 0.3, y: 0.4 }, { x: 0.5, y: 0.4 }]);
   await sleep(900);
   const m = await run(app, 'return window.__vit.mouse();');
-  ok('M1: with a mouse the tab is what it was', m.coarse === false && m.down.h === 24 && m.down.w < 30 && m.dot.w === 20 && m.dot.h === 20 && m.studio.h < 40 && m.undo.w < 40 && m.undo.h < 40, m);
+  // PARKED (INK, Dec 25: piece N drew the mouse's presses anew). As it stood, verbatim:
+  //> ok('M1: with a mouse the tab is what it was', m.coarse === false && m.down.h === 24 && m.down.w < 30 && m.dot.w === 20 && m.dot.h === 20 && m.studio.h < 40 && m.undo.w < 40 && m.undo.h < 40, m);
+  ok('M1 [successor, Dec 25]: with a mouse the tab keeps piece N\'s drawn sizes', m.coarse === false && m.down.h === 36 && m.down.w === 30 && m.dot.w === 26 && m.dot.h === 26 && m.studio.h < 40 && m.undo.w < 40 && m.undo.h < 40, m);
   return checks;
 });
 

@@ -83,7 +83,9 @@ await withHarness(async (app) => {
     // PARKED (TRUST, Dec 19; Nick, 12:54 pm: a Recent Page's list also holds Move, Copy To and, in a Project, Add to This Project): the list is no longer three rows. Successor below, same claim (the right-click opens the SAME list as the button), the new list.
     // PARKED (was "M2 [${name}]: a right-click opens the same list as the button (open, pin, trash)"): ok(`M2 [${name}]: a right-click opens the same list as the button (open, pin, trash)`, byButton.length === 3 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^(Un)?[Pp]in/.test(byButton[1]) && /^Trash/.test(byButton[2]), { byButton, byRight });
     //> ok(`M2 [${name}]: a right-click opens the same list as the button (open, pin, move, copy to, [add to this project], trash)`, byButton.length >= 5 && byButton.length <= 6 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^(Un)?[Pp]in/.test(byButton[1]) && /^Move/.test(byButton[2]) && /^Copy/.test(byButton[3]) && /^Trash/.test(byButton[byButton.length - 1]), { byButton, byRight });
-    ok(`M2-2 [${name}]: a right-click opens the same list as the button (open, pin, move, copy to ... trash)`, byButton.length >= 5 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^(Un)?[Pp]in/.test(byButton[1]) && /^Move/.test(byButton[2]) && /^Copy/.test(byButton[3]) && /^Trash/.test(byButton[byButton.length - 1]), { byButton, byRight });
+    //> ok(`M2-2 [${name}]: a right-click opens the same list as the button (open, pin, move, copy to ... trash)`, byButton.length >= 5 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^(Un)?[Pp]in/.test(byButton[1]) && /^Move/.test(byButton[2]) && /^Copy/.test(byButton[3]) && /^Trash/.test(byButton[byButton.length - 1]), { byButton, byRight });
+    // (FIX, Dec 25: the list's menu has its own order - the same lines, read by name)
+    ok(`M2-4 [${name}]: a right-click opens the same list as the button: Open first, Pin, Move, Copy To, Trash last`, same(byButton, byRight) && /^Open/.test(byButton[0]) && byButton.some((x) => /^(Un)?[Pp]in/.test(x)) && byButton.some((x) => /^Move/.test(x)) && byButton.some((x) => /^Copy/.test(x)) && /^Trash/.test(byButton[byButton.length - 1]), { byButton, byRight });
 
     await menuKey(app, `${rowSel} .wz-reorg-list-open`, 'key'); await sleep(400);
     const byKey = await app.evalJs(LIST);
@@ -103,10 +105,13 @@ await withHarness(async (app) => {
     // the first Page is pinned for her at the start (FIX's pin menu), so the row may say Unpin first: the press must flip it, and a second press flip it back
     const flip = async () => {
       await click(app, btn); await sleep(400);
-      const was = (await app.evalJs(LIST))[1] || '';
-      await app.evalJs("document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')[1]?.click(); null"); await sleep(600);
+      //> const was = (await app.evalJs(LIST))[1] || '';
+      const was = (await app.evalJs(LIST)).find((x) => /^(Un)?[Pp]in/.test(x)) || '';
+      //> await app.evalJs("document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')[1]?.click(); null"); await sleep(600);
+      await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^(Un)?[Pp]in/.test((b.textContent || '').trim()))?.click(); null"); await sleep(600);
       await click(app, btn); await sleep(400);
-      const now = (await app.evalJs(LIST))[1] || '';
+      //> const now = (await app.evalJs(LIST))[1] || '';
+      const now = (await app.evalJs(LIST)).find((x) => /^(Un)?[Pp]in/.test(x)) || '';
       await esc(app); await sleep(300);
       return { was, now };
     };
@@ -121,7 +126,8 @@ await withHarness(async (app) => {
     const shelf = await app.evalJs(LIST);
     await esc(app); await sleep(300);
     //> ok(`M2 [${name}]: the Shelf's row holds the same, with "Add to a project" between pin and trash`, shelf.length === 4 && /^Open/.test(shelf[0]) && /^(Un)?[Pp]in/.test(shelf[1]) && /project/i.test(shelf[2]) && /^Trash/.test(shelf[3]), shelf);
-    ok(`M2-3 [${name}]: the Shelf tab's row holds its menu: open, pin, a way into a Project, trash at the foot`, shelf.length >= 4 && /^Open/.test(shelf[0]) && /^(Un)?[Pp]in/.test(shelf[1]) && shelf.some((x) => /project|move/i.test(x)) && /^Trash/.test(shelf[shelf.length - 1]), shelf);
+    //> ok(`M2-3 [${name}]: the Shelf tab's row holds its menu: open, pin, a way into a Project, trash at the foot`, shelf.length >= 4 && /^Open/.test(shelf[0]) && /^(Un)?[Pp]in/.test(shelf[1]) && shelf.some((x) => /project|move/i.test(x)) && /^Trash/.test(shelf[shelf.length - 1]), shelf);
+    ok(`M2-5 [${name}]: the Shelf tab's row holds its menu: Open first, Pin, a way into a Project, Trash at the foot`, shelf.length >= 4 && /^Open/.test(shelf[0]) && shelf.some((x) => /^(Un)?[Pp]in/.test(x)) && shelf.some((x) => /project/i.test(x)) && /^Trash/.test(shelf[shelf.length - 1]), shelf);
   }
   ok('M6: not a word of any stored page changed', same(await app.evalJs(TEXTS), before));
 });

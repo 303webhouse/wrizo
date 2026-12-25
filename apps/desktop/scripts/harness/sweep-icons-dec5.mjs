@@ -147,12 +147,14 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     const pairs = (sel) => ev(`(${PAIRWORDS})(document.querySelector(${J(sel)}))`);
 
     // the Session, on the rail's Settings
+    // (FIX, Dec 25: at 1366 her open left menu lies over the rail (Nick, Nov 25) - it is shut first, as she would)
+    await app.key('Escape'); await sleep(500);
+    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) { await press(q('.wz-sliver-grip'), 700); }
     await press(q('[data-reorg-rail] [data-category="settings"]'), 900);
     // (FIX, Dec 25: the new menus' pane is only as tall as what it holds and scrolls inside: the fold is brought into view before the press)
     await ev("document.querySelector('[data-reorg-group=\"session\"]')?.scrollIntoView({ block: 'center' }); null"); await sleep(300);
     if (await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.getAttribute('aria-expanded') !== 'true'")) await press(q('[data-reorg-group="session"] [data-session-fold]'));
     await ev("document.querySelector('[data-session-row=\"progress\"]')?.scrollIntoView({ block: 'nearest' }); null"); await sleep(300);
-    console.log('  session ' + await ev("JSON.stringify({ panel: document.querySelector('.wz-cascade-panel')?.getAttribute('data-category') ?? null, group: !!document.querySelector('[data-reorg-group=\"session\"]'), open: document.querySelector('[data-session-fold]')?.getAttribute('aria-expanded') ?? null, rows: [...document.querySelectorAll('[data-session-row]')].map((r) => r.getAttribute('data-session-row') + (r.getClientRects().length ? '' : '!')), hash: location.hash })"));
     for (const row of ['tracker', 'timer', 'progress']) {
       const f = await flips(`[data-session-row="${row}"] [role="switch"]`);
       ok(`S1 [${name}] Session, ${row}: the app's switch, on and back`, f.ok, f);
