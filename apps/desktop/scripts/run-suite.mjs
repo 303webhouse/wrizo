@@ -403,6 +403,8 @@ say('');
 say(`SUITE DONE HARNESS_PARKED=${PARKED ? '1' : 'unset'} — ${results.length - bad.length}/${results.length} of ${files.length} returned a passing verdict`
   + `${contaminated ? ' [CONTAMINATED: foreign browsers present at start]' : ''}`);
 for (const r of bad) say(`  ${r.status}: ${r.file} — full output at ${r.outFile}`);
+// THROWAWAY (TUTOR-B's triage): each red's own failing lines, in the log
+for (const r of bad) { try { const t = (await import('node:fs')).readFileSync(r.outFile, 'utf8'); for (const l of t.split('\n').filter((x) => /^(FAIL|✗)|^\s*(Error|TypeError|ReferenceError)\b|timed out|waitFor/i.test(x)).slice(0, 14)) say(`  [why ${r.file}] ${l.slice(0, 420)}`); } catch (e) { say(`  [why ${r.file}] (unreadable: ${e.message})`); } }
 const clean = bad.length === 0 && !contaminated && !abortedAt && !sleptAt && results.length === files.length;
 // ITEM 135 — a suspension reads VOID, and it is tested BEFORE `bad.length`, so a
 // slept run can never be reported as NOT CLEAN. Calling it red would blame the
