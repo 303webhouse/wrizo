@@ -3,7 +3,7 @@
 //   - A Section begins at a Heading 1, at a line reading Chapter, Part, Prologue or Epilogue after a page break, or where the app's own marks say (a file Wrizo wrote).
 //   - "No word is lost and none is made": every line is checked back with the page's own reader, and a look it cannot write exactly is left plain rather than change a letter.
 import { makePicture, makeTable } from '../figures';
-import { numberToken, readEscapes, readMarks, type MarkRun, type NumberKind } from '../markRuns';
+import { KIND_LEVELS, numberToken, readEscapes, readMarks, type MarkRun, type NumberKind } from '../markRuns';
 import { writeNotes, type Note as PageNote } from '../../reorg/footnotes';
 import { wordCount } from '../wordCount';
 import { Refusal, type Behind, type Block, type Bullet, type Para, type Picture, type ReadFile, type Run, type Table } from './types';
@@ -200,9 +200,16 @@ function figuresOfOurs(blocks: readonly Block[]): { blocks: Block[]; taken: Set<
 
 // ---- a Section's text ---------------------------------------------------------------------------------------------------------------------------------------------------
 const BULLET: Record<Bullet, string> = { bullet: '- ', 'bullet-circle': '-+ ', 'bullet-square': '-= ', 'bullet-dash': '-_ ', 'bullet-arrow': '-} ', 'bullet-tick': '-% ' };
+/** A run that starts below the first level takes the kind whose marks at that depth look like the file's: "a." under a bullet stays "a.", not "i.". */
+function kindAt(kind: NumberKind, level: number): NumberKind {
+  if (!level || kind === 'outline') return kind;
+  const want = KIND_LEVELS[kind][0];
+  return (['decimal-dot', 'lower-alpha', 'upper-alpha', 'lower-roman', 'upper-roman'] as const).find((k) => KIND_LEVELS[k][level % KIND_LEVELS[k].length] === want) ?? kind;
+}
 interface Made { text: string; pictures: PlanPicture[]; tables: number; notes: number }
 function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures: boolean, used: Set<number>, ours: boolean): Made {
-  const chunks: Array<{ list: string | null; lines: string[] }> = [];
+  // `open`: the lists of a run of list lines that are still open, the outermost first. A list nested under another, even one the file counts as another list (the app's Word writer makes one of each mark), is the same run of lines
+  const chunks: Array<{ list: string | null; lines: string[]; open?: Array<{ list: string; depth: number }> }> = [];
   const pictures: PlanPicture[] = [], notes: PageNote[] = [], labels = new Map<string, string>();
   let tables = 0, feet = 0, ends = 0;
   const label = (key: string): string | null => {
@@ -265,12 +272,18 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
     }
     if (b.item) {
       const it = b.item, tabs = '\t'.repeat(Math.min(5, it.level + (ours && it.bullet ? it.indented ?? 0 : 0)));
-      const together = chunks[chunks.length - 1]?.list === it.list;
+      const depth = tabs.length, open = chunks[chunks.length - 1]?.open ?? [], before = open[open.length - 1];
+      while (open.length && open[open.length - 1].depth > depth) open.pop();
+      const under = open[open.length - 1];
+      // the line goes on with the one before when it is of the same list, stands under it, or comes back to a list still open at its depth
+      // (a count that goes on after the lines nested under it is that list too: the app's Word writer starts a new Word list there)
+      const together = !!before && (before.list === it.list || (!!under && (depth > under.depth || under.list === it.list
+        || (!!it.num && before.depth > depth && it.num.n === (counters[it.level] ?? 0) + 1))));
       let token: string;
       if (it.num) {
         counters.length = Math.min(counters.length, it.level + 1);
         const goesOn = together && inRun && (counters[it.level] ?? 0) + 1 === it.num.n;
-        if (!goesOn) { counters = []; runKind = it.num.kind; }
+        if (!goesOn) { counters = []; runKind = kindAt(it.num.kind, it.level); }
         counters[it.level] = it.num.n;
         token = numberToken(runKind, goesOn ? {} : { start: it.num.n });
         // a count that starts again inside one list needs a blank line to end the count above
@@ -281,7 +294,10 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
         if (!together) chunks.push({ list: it.list, lines: [] });
         inRun = false;
       }
-      chunks[chunks.length - 1].lines.push(`${tabs}${token}${said(b.runs)}`);
+      const run = chunks[chunks.length - 1], still = (run.open ??= []);
+      while (still.length && still[still.length - 1].depth >= depth) still.pop();
+      still.push({ list: it.list, depth });
+      run.lines.push(`${tabs}${token}${said(b.runs)}`);
       continue;
     }
     inRun = false;

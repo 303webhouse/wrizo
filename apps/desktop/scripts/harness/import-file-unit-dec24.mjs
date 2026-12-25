@@ -36,7 +36,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const FIX = path.join(HERE, 'fixtures', 'import');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21'];
+const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'D22'];
 const checks = new Map();
 const ok = (name, pass, detail) => { checks.set(name, !!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 900))); };
 const check = async (name, run) => { try { await run(); } catch (e) { ok(name, false, String((e && e.message) || e)); } };
@@ -191,6 +191,17 @@ await check('D8', async () => {
   const where = at >= 0 && got[at] ? [...want[at][2]].findIndex((c, i) => got[at][2][i] !== c) : -1;
   ok('D8', plan.title === 'The Tide Table' && got.length === want.length && at < 0,
     { title: plan.title, sections: got.map((g) => [g[0], g[1]]), at, got: got[at]?.[2]?.slice(Math.max(0, where - 60), where + 60), want: want[at]?.[2]?.slice(Math.max(0, where - 60), where + 60) });
+});
+
+// D22 lists of different marks nested in each other come back through the app's own Word writer as one run of lines, no blank line put between them (the writer makes one Word list of each mark)
+await check('D22', async () => {
+  const W = src('store/proseDocx.ts');
+  const n = (k, o) => M.numberToken(k, o);
+  const texts = ['- top\n\t#. a number under a bullet\n- after', `${n('decimal-dot')}first\n\t${n('decimal-dot')}inner\n${n('decimal-dot')}second`, '- one\n- two\n\t-+ two, inside\n\t-+ two, again\n- three', '- a lamp\n\t-= its glass\n\t\t-_ its crack\n- her coat', `${n('decimal-dot')}first\n\t- under the first\n${n('decimal-dot', { start: 2 })}second`, 'Words.\n\n- alone\n\n-+ another list after a gap'];
+  const made = texts.map((text, k) => ({ id: `n${k}`, name: `Part ${k + 1}`, level: 0, md: text, txt: text, src: text, html: '', notes: [] }));
+  const { plan } = await open('wrizo.docx', new Uint8Array(W.proseDocx('Lists', made, null)));
+  const got = plan.sections.map((s) => s.text);
+  ok('D22', J(got) === J(texts), { got, want: texts });
 });
 
 await check('D9', async () => {
