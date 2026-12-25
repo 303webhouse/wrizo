@@ -70,9 +70,13 @@ await withHarness(async (app) => {
 //   const row = await app.evalJs(ROW);
 //   ok('SS1 the styling row holds B I U S and then Superscript and Subscript, in that order',
 //     !!row && JSON.stringify(row.slice(0, 6)) === JSON.stringify(['B', 'I', 'U', 'S', 'sup', 'sub']), { row });
-  const row = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-v2-more-row] button')].map((x) => x.getAttribute('data-style-pick') || (x.textContent || '').trim())");
-  ok('SS1 [successor] More\'s styling row holds S and then Superscript and Subscript, in that order',
-    !!row && JSON.stringify(row.slice(0, 3)) === JSON.stringify(['S', 'sup', 'sub']), { row });
+// PARKED (EXPORT, Dec 25: the Text menu (reorg/TextMenu.tsx, Fable) keeps S, superscript and subscript under More Tools). SS1 as it stood, verbatim:
+//   const row = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-v2-more-row] button')].map((x) => x.getAttribute('data-style-pick') || (x.textContent || '').trim())");
+//   ok('SS1 [successor] More\'s styling row holds S and then Superscript and Subscript, in that order',
+//     !!row && JSON.stringify(row.slice(0, 3)) === JSON.stringify(['S', 'sup', 'sub']), { row });
+  const row = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-text-fold-body=\"more\"] .reorg-tm-tools button')].map((x) => x.getAttribute('data-style-pick') || (x.textContent || '').trim()).filter((x) => x === 'S' || x === 'sup' || x === 'sub')");
+  ok('SS1 [successor 2] More Tools holds S and then Superscript and Subscript, in that order',
+    JSON.stringify(row) === JSON.stringify(['S', 'sup', 'sub']), { row });
 
   const mark = await app.evalJs("document.querySelector('.forward-only-editor').__ssMark = 1; " + PAGE);
   await app.evalJs(selectIn('H2O', 1, 2)); await sleep(300);
