@@ -1,6 +1,11 @@
+import { Fragment } from 'react';
+import { CELLS, type GridKind } from '../../store/inkGuides';
+import { setGuides, turnPoints, turnRuler, useGuides } from './guideTool';
+import { GUIDE_ICONS } from './inkGuideIcons';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
-import { INKS, NIBS, SIZE_MAX, SIZE_MIN, TIPS, darkSheetInk, nibWidth } from '../../store/ink';
+import { BRUSH_GROUPS, INKS, NIBS, SIZE_MAX, SIZE_MIN, TIPS, darkSheetInk, loadBrushes, nibWidth } from '../../store/ink';
+import { BrushSample } from './BrushSample';
 import { isHexColour } from '../../reorg/parts';
 import { customVars, inkOn } from '../../reorg/colourScheme';
 import type { LetterKind, SheetShape, StrokeInk, StrokeNib, StrokeShapeKind, StrokeTip } from '../../types';
@@ -11,7 +16,7 @@ import type { ArrangeAct } from '../../store/inkArrange';
 import { SHAPE_KINDS } from '../../store/inkShape';
 import type { InkPen } from '../InkStratum';
 import { ERASER_ICON, SELECT_ICON, TIP_ICONS } from './inkIcons';
-import { ARRANGE_ICONS, CATCH_ICONS, CUT_ICON, GUTTER_ICONS, LETTER_ICONS, NIB_ICONS, SCREEN_ICONS, SHAPE_ICONS, SHEET_ICONS, UPRIGHT_ICON } from './inkChoiceIcons';
+import { ALONG_ICON, ARRANGE_ICONS, CATCH_ICONS, CUT_ICON, GUTTER_ICONS, LETTER_ICONS, NIB_ICONS, SCREEN_ICONS, SHAPE_ICONS, SHEET_ICONS, UPRIGHT_ICON } from './inkChoiceIcons';
 import { InkTip } from './InkTip';
 import { inkDrawing, setInkTool, useInkTool, type SelectShape } from './inkTool';
 import type { ExportKind, ExportPaper } from '../../store/inkExport';
@@ -43,13 +48,15 @@ export interface InkOpts {
   onSheet?: boolean;
   /** the Lettering row (VISUAL 2.3): an open Sheet, and a Board's own drawing. */
   lettering?: boolean;
+  /** a Map Board's drawing: a name may stand along a line she draws (MAPS) */
+  names?: boolean;
   /** the sheet she is drawing on, so a chip shows the colour the stroke will have there (a dark sheet's default ink) */
   sheet?: () => Element | null;
   /** I2a: whose colours these are: the Page or Board she is drawing on (and the Card, on a Sheet that belongs to one). Absent = no Mine row. */
   swatchEntry?: { entryId: string; boxId?: string };
 }
 
-type Row = 'brushes' | 'colour' | 'shapes' | 'sheets' | 'frames' | 'lettering';
+type Row = 'brushes' | 'colour' | 'shapes' | 'sheets' | 'frames' | 'lettering' | 'guides';
 /** What a brush was last set to, this sitting. */
 type BrushSet = Pick<InkPen, 'nib' | 'size' | 'alpha'>;
 interface Sitting { studio: boolean; row: Row | null; recent: StrokeTip[]; byTip: Partial<Record<StrokeTip, BrushSet>>; lastHex: string | null }
@@ -60,7 +67,9 @@ const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listen
 const read = () => sitting;
 const set = (next: Partial<Sitting>) => { sitting = { ...sitting, ...next }; listeners.forEach((fn) => fn()); };
 
-const TIP_TERM: Record<StrokeTip, DeskTermId> = { pen: 'inkTipPen', pencil: 'inkTipPencil', marker: 'inkTipMarker' };
+const TIP_TERM: Record<StrokeTip, DeskTermId> = { pen: 'inkTipPen', pencil: 'inkTipPencil', marker: 'inkTipMarker', fineliner: 'inkTipFineLiner', brushpen: 'inkTipBrushPen', flat: 'inkTipFlat', wash: 'inkTipWash', airbrush: 'inkTipAirbrush', charcoal: 'inkTipCharcoal', crayon: 'inkTipCrayon', dottone: 'inkTipDotTone', hatching: 'inkTipHatching', broadnib: 'inkTipBroadNib', signpen: 'inkTipSignPen' };
+// the Brushes row's five groups, named for a screen reader; on the screen each brush is a stroke it made
+const GROUP_TERM: readonly DeskTermId[] = ['inkBrushLine', 'inkBrushPaint', 'inkBrushDry', 'inkBrushTone', 'inkBrushLetter'];
 const NIB_TERM: Record<StrokeNib, DeskTermId> = { fine: 'inkNibFine', regular: 'inkNibRegular', broad: 'inkNibBroad' };
 const INK_TERM: Record<StrokeInk, DeskTermId> = { walnut: 'inkWalnut', iron: 'inkIron', oxblood: 'inkOxblood', sea: 'inkSea' };
 
@@ -85,12 +94,16 @@ const FORM_TERM: Record<StrokeShapeKind, DeskTermId> = { line: 'inkShapeLine', a
 const LETTER_TERM: Record<LetterKind, DeskTermId> = { text: 'inkLetterText', speech: 'inkLetterSpeech', thought: 'inkLetterThought', caption: 'inkLetterCaption', sound: 'inkLetterSound', label: 'inkLetterLabel' };
 const GUTTER_TERM: Record<Gutter, DeskTermId> = { narrow: 'inkGutterNarrow', medium: 'inkGutterMedium', wide: 'inkGutterWide' };
 
+// GUIDES: the four grids and the three perspectives, by their names
+const GRIDS: readonly { id: GridKind; term: DeskTermId }[] = [{ id: 'square', term: 'inkGuideSquare' }, { id: 'dots', term: 'inkGuideDots' }, { id: 'slanted', term: 'inkGuideSlanted' }, { id: 'hex', term: 'inkGuideHex' }];
+const POINTS: readonly { n: 1 | 2 | 3; term: DeskTermId }[] = [{ n: 1, term: 'inkGuideOne' }, { n: 2, term: 'inkGuideTwo' }, { n: 3, term: 'inkGuideThree' }];
+
 const SHEET_WORD: Record<SheetShape, DeskTermId> = { page: 'inkSheetPage', frame: 'inkSheetFrame', spread: 'inkSheetSpread' };
 
 const SHAPES: readonly { id: SelectShape; term: DeskTermId }[] = [{ id: 'box', term: 'inkSelectBox' }, { id: 'loop', term: 'inkSelectLoop' }];
 
 // VISUAL 5.3 - the rest of Select, in Select's own row: each is quiet until it has something to do with what she has taken
-const ACTS: readonly { id: ArrangeAct | 'line'; term: DeskTermId }[] = [{ id: 'turn', term: 'inkTurn' }, { id: 'flip', term: 'inkFlip' }, { id: 'back', term: 'inkBack' }, { id: 'forward', term: 'inkForward' }, { id: 'line', term: 'inkLineUp' }];
+const ACTS: readonly { id: ArrangeAct | 'line'; term: DeskTermId }[] = [{ id: 'turn', term: 'inkTurn' }, { id: 'flip', term: 'inkFlip' }, { id: 'back', term: 'inkBack' }, { id: 'forward', term: 'inkForward' }, { id: 'line', term: 'inkLineUp' }, { id: 'group', term: 'inkGroupMake' }];
 const EDGES: readonly { id: ArrangeAct; term: DeskTermId }[] = [{ id: 'left', term: 'inkLineLeft' }, { id: 'center', term: 'inkLineCenter' }, { id: 'right', term: 'inkLineRight' }, { id: 'top', term: 'inkLineTop' }, { id: 'middle', term: 'inkLineMiddle' }, { id: 'bottom', term: 'inkLineBottom' }];
 const DIE_ICON = <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.300" strokeLinejoin="round" aria-hidden="true"><rect x="2.500" y="2.500" width="11" height="11" rx="2" /><circle cx="5.500" cy="5.500" r=".9" fill="currentColor" /><circle cx="8" cy="8" r=".9" fill="currentColor" /><circle cx="10.500" cy="10.500" r=".9" fill="currentColor" /></svg>;
 
@@ -153,6 +166,10 @@ const ROWS: readonly { id: Row; term: DeskTermId; icon: React.ReactNode }[] = [
       </svg>
     ),
   },
+  {
+    id: 'guides', term: 'inkRowGuides',
+    icon: GUIDE_ICONS.guides,
+  },
 ];
 
 const Arrow = ({ open }: { open: boolean }) => <span className="wz-ink-arrow" aria-hidden="true">{open ? '▴' : '▾'}</span>;
@@ -161,7 +178,8 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const { t } = useDeskLexicon();
   const { studio, row: openRow, recent, byTip, lastHex } = useSyncExternalStore(subscribe, read, read);
   // the open row is one setting for every ink tab: one this tab does not offer counts as none, or its Studio would list nothing
-  const rows = ROWS.filter((r) => (r.id !== 'sheets' || opts.onNewSheet) && ((r.id !== 'frames' || opts.onSheet) && (r.id !== 'lettering' || opts.lettering)));
+  const rows = ROWS.filter((r) => (r.id !== 'sheets' || opts.onNewSheet) && ((r.id !== 'frames' || opts.onSheet) && (r.id !== 'lettering' || opts.lettering)) && (r.id !== 'guides' || opts.onSheet));
+  const guides = useGuides();   // for as long as she is on this Sheet (ink/guideTool.ts)
   const row = rows.some((r) => r.id === openRow) ? openRow : null;
   const [brushes, setBrushes] = useState(false);
   const [custom, setCustom] = useState(false);
@@ -178,6 +196,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const { pen } = opts;
   const named = (name: string) => ({ 'aria-label': name, 'data-tip': name });
+  useEffect(() => { void loadBrushes(); }, []);   // the brush library comes when the tab first opens
   const tool = useInkTool();
   const [lining, setLining] = useState(false);   // VISUAL 5.3: Line Up's six edges stand open until she presses it again
   const can = (act: string) => ` ${tool.picked} `.includes(` ${act} `);
@@ -210,11 +229,18 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const cutButton = held('cut', tool.form === 'cut', t('inkFrameCut'), CUT_ICON, () => hold('cut'), { 'data-form': 'cut' });
   // VISUAL 2.3 - LETTERING: a kind in hand, a drag places one and its words open; pressing the one in hand puts it down. Upright stays as she left it.
   const takeLetter = (kind: LetterKind) => {
-    if (tool.form === 'letter' && tool.letter === kind) { setInkTool({ form: null }); return; }
+    if (tool.form === 'letter' && !(tool.along && opts.names) && tool.letter === kind) { setInkTool({ form: null }); return; }
     if (opts.eraserArmed) opts.onToggleEraser();
-    setInkTool({ form: 'letter', letter: kind, select: false });
+    setInkTool({ form: 'letter', letter: kind, along: false, select: false });
   };
-  const letters = LETTER_KINDS.map((kind) => held(kind, tool.form === 'letter' && tool.letter === kind, t(LETTER_TERM[kind]), LETTER_ICONS[kind], () => takeLetter(kind), { 'data-letter': kind }));
+  const takeAlong = () => {
+    if (tool.form === 'letter' && tool.along) { setInkTool({ form: null }); return; }
+    if (opts.eraserArmed) opts.onToggleEraser();
+    setInkTool({ form: 'letter', letter: 'text', along: true, select: false });
+  };
+  const naming = !!opts.names && tool.along;   // a name along a line is armed only on a map's drawing; elsewhere the same choice is plain Text
+  const letters = LETTER_KINDS.map((kind) => held(kind, tool.form === 'letter' && !naming && tool.letter === kind, t(LETTER_TERM[kind]), LETTER_ICONS[kind], () => takeLetter(kind), { 'data-letter': kind }));
+  const alongChip = opts.names ? held('along', tool.form === 'letter' && naming, t('inkLetterAlong'), ALONG_ICON, takeAlong, { 'data-letter': 'along' }) : null;
   const dark = darkSheetInk(opts.sheet?.() ?? null);
   const chip = (ink: StrokeInk) => (dark && ink === INKS[0] ? dark : `var(--ink-${ink})`);   // the chip and the stroke never disagree
   const list = brushList(pen.tip, recent);
@@ -373,12 +399,16 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               ))}
             </div>
             <span className="wz-ink-sep" aria-hidden="true" />
-            {ACTS.map((a) => (
-              <button key={a.id} type="button" className="mode-tbtn wz-ink-act wz-ink-glyph" data-act={a.id} disabled={!can(a.id)} aria-expanded={a.id === 'line' ? lining && can('line') : undefined} {...named(t(a.term))}
-                onClick={() => { if (a.id === 'line') setLining((v) => !v); else inkDrawing()?.arrange(a.id); }}>
-                {ARRANGE_ICONS[a.id]}
-              </button>
-            ))}
+            {ACTS.map((a) => {
+              // Group reads Take Apart while what she holds is one group
+              const id = a.id === 'group' && can('ungroup') ? 'ungroup' as const : a.id;
+              return (
+                <button key={a.id} type="button" className="mode-tbtn wz-ink-act wz-ink-glyph" data-act={id} disabled={!can(id)} aria-expanded={id === 'line' ? lining && can('line') : undefined} {...named(t(id === 'ungroup' ? 'inkUngroup' : a.term))}
+                  onClick={() => { if (id === 'line') setLining((v) => !v); else inkDrawing()?.arrange(id); }}>
+                  {ARRANGE_ICONS[id]}
+                </button>
+              );
+            })}
           </div>
         )}
         {tool.select && lining && can('line') && (
@@ -394,7 +424,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
           <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowShapes')}>{forms}</div>
         )}
         {tool.form === 'letter' && opts.lettering && (
-          <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}</div>
+          <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}{alongChip}</div>
         )}
         {framing && opts.onSheet && (
           <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowFrames')}>
@@ -413,21 +443,51 @@ export function InkTab({ opts }: { opts: InkOpts }) {
         <div className="wz-ink-studio-body">
           {row === null && <div className="wz-ink-group">{t('inkGroupDraw')}</div>}
           {rows.filter((r) => row === null || r.id === row).map((r) => (
-            <button key={r.id} type="button" className="wz-ink-row" data-ink-row={r.id} aria-expanded={row === r.id} onClick={() => set({ row: row === r.id ? null : r.id })}>
-              {r.icon}
-              <span className="wz-ink-row-word">{t(r.term)}</span>
-              <Arrow open={row === r.id} />
-            </button>
+            <Fragment key={r.id}>
+              {r.id === 'guides' && row === null && <div className="wz-ink-group">{t('inkGroupArrange')}</div>}
+              <button type="button" className="wz-ink-row" data-ink-row={r.id} aria-expanded={row === r.id} onClick={() => set({ row: row === r.id ? null : r.id })}>
+                {r.icon}
+                <span className="wz-ink-row-word">{t(r.term)}</span>
+                <Arrow open={row === r.id} />
+              </button>
+            </Fragment>
           ))}
+
+          {row === 'guides' && opts.onSheet && (
+            <div className="wz-ink-row-body" data-ink-row-body="guides">
+              <div className="wz-ink-forms" role="group" aria-label={t('inkRowGuides')}>
+                {held('ruler', !!guides.set.ruler, t('inkGuideRuler'), GUIDE_ICONS.ruler, turnRuler, { 'data-guide-act': 'ruler' })}
+                {held('mirror', guides.set.mirror, t('inkGuideMirror'), GUIDE_ICONS.mirror, () => setGuides({ mirror: !guides.set.mirror }), { 'data-guide-act': 'mirror' })}
+                <button type="button" className="mode-tbtn wz-ink-form wz-ink-glyph" data-guide-act="ghost" aria-pressed={guides.set.ghost} data-on={guides.set.ghost ? 'true' : 'false'} disabled={!guides.before} {...named(t('inkGuideGhost'))} onClick={() => setGuides({ ghost: !guides.set.ghost })}>{GUIDE_ICONS.ghost}</button>
+              </div>
+              <div className="wz-ink-forms" role="group" aria-label={t('inkGuideGrid')}>
+                {GRIDS.map((g) => held(g.id, guides.set.grid === g.id, t(g.term), GUIDE_ICONS[g.id], () => setGuides({ grid: guides.set.grid === g.id ? null : g.id }), { 'data-guide-act': g.id }))}
+              </div>
+              {guides.set.grid && (
+                <div className="wz-ink-forms" role="group" aria-label={t('inkGuideGrid')}>
+                  <button type="button" className="mode-tbtn wz-ink-form" data-guide-act="smaller" {...named(t('inkGuideSmaller'))} disabled={CELLS.indexOf(guides.set.cell) <= 0} onClick={() => setGuides({ cell: CELLS[CELLS.indexOf(guides.set.cell) - 1] })}>&minus;</button>
+                  <button type="button" className="mode-tbtn wz-ink-form" data-guide-act="larger" {...named(t('inkGuideLarger'))} disabled={CELLS.indexOf(guides.set.cell) >= CELLS.length - 1} onClick={() => setGuides({ cell: CELLS[CELLS.indexOf(guides.set.cell) + 1] })}>+</button>
+                  {held('snap', guides.set.snap, t('inkGuideSnap'), GUIDE_ICONS.snap, () => setGuides({ snap: !guides.set.snap }), { 'data-guide-act': 'snap' })}
+                </div>
+              )}
+              <div className="wz-ink-forms" role="group" aria-label={t('inkGuidePerspective')}>
+                {POINTS.map((p) => held(`p${p.n}`, guides.set.points.length === p.n, t(p.term), GUIDE_ICONS[`p${p.n}` as 'p1'], () => turnPoints(p.n), { 'data-guide-act': `p${p.n}` }))}
+              </div>
+            </div>
+          )}
 
           {row === 'brushes' && (
             <div className="wz-ink-row-body" data-ink-row-body="brushes">
               <div className="wz-ink-tips" role="radiogroup" aria-label={t('inkTip')}>
-                {TIPS.map((tip) => (
-                  <button key={tip} type="button" role="radio" className="mode-tbtn wz-ink-tip" aria-checked={pen.tip === tip} data-on={pen.tip === tip ? 'true' : 'false'}
-                    {...named(t(TIP_TERM[tip]))} onClick={() => pickTip(tip)}>
-                    {TIP_ICONS[tip]}
-                  </button>
+                {BRUSH_GROUPS.map((group, i) => (
+                  <div key={i} className="wz-ink-tip-group" role="group" aria-label={t(GROUP_TERM[i])}>
+                    {group.map((tip) => (
+                      <button key={tip} type="button" role="radio" className="mode-tbtn wz-ink-tip" data-tip-kind={tip} aria-checked={pen.tip === tip} data-on={pen.tip === tip ? 'true' : 'false'}
+                        {...named(t(TIP_TERM[tip]))} onClick={() => pickTip(tip)}>
+                        <BrushSample tip={tip} />
+                      </button>
+                    ))}
+                  </div>
                 ))}
               </div>
               <label className="wz-ink-slide">
@@ -461,6 +521,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
             <div className="wz-ink-row-body" data-ink-row-body="lettering">
               <div className="wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}</div>
               <div className="wz-ink-forms">
+                {alongChip}
                 {held('upright', tool.upright, t('inkLetterUpright'), UPRIGHT_ICON, () => setInkTool({ upright: !tool.upright }), { 'data-upright': '' })}
               </div>
             </div>
@@ -608,6 +669,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                 </button>
               ))}
             </div>
+            {tool.textured && <p className="wz-ink-note" data-svg-pictures="">{t('inkSvgPictures')}</p>}
             <div className="wz-ink-export-kinds">
               {KINDS.map((k) => (
                 <button key={k.id} type="button" className="mode-tbtn wz-ink-export-kind" data-kind={k.id} onClick={() => send(out.paper, k.id)}>{t(k.term)}</button>

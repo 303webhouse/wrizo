@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import type { DeskTermId } from '../store/deskLexicon';
-import { renderStroke } from '../store/ink';
+import { onBrushes, renderStroke } from '../store/ink';
 import type { Stroke, StrokePoint } from '../types';
 import { Icon, Sign } from './icons';
 import { openPage } from './sendNote';
@@ -35,7 +35,8 @@ function watch(canvas: HTMLCanvasElement | null, draw: () => void): () => void {
   const light = window.matchMedia('(prefers-color-scheme: light)');
   light.addEventListener?.('change', draw);
   draw();
-  return () => { size.disconnect(); dress.disconnect(); light.removeEventListener?.('change', draw); };
+  const library = onBrushes(draw);
+  return () => { library(); size.disconnect(); dress.disconnect(); light.removeEventListener?.('change', draw); };
 }
 
 const round = (n: number, places: number): number => Math.round(n * places) / places;

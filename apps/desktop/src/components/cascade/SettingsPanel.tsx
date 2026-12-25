@@ -26,6 +26,7 @@ import { downloadEverything } from '../../store/accountExport';
 import { saveHerWords } from '../../store/saveHerWords';
 import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
 import { AppSwitch } from '../settings/Seg';
+import { ShortcutsFold } from '../settings/ShortcutsFold';
 
 // ---------------------------------------------------------------------------
 // Settings (site-wide) — "what exists today ... invent nothing" (S3's own
@@ -282,7 +283,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
         <>
           {shadeRow}{soundRow}{fadeRow}{more.names}{air}
           {askRow}{dictateRow}{noAiRows}{shareRows}{totalsRows}{air}
-          {more.folds}{air}
+          {more.folds}<ShortcutsFold />{air}
           {fullRow}{syncRow}{downloadRow}{supportRows}{staffRow}{presetsNote}{air}
           {legalRow}{air}
           {signOutRow}{air}

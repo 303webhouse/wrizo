@@ -190,6 +190,7 @@ export default function PersonWindow({ t, who, open, value, name, panel, closer 
     return (
       <label key={term} className="wz-p3-row"><span onDoubleClick={back}>{t(term)}</span>
         <input type="range" min={lo} max={hi} step={0.01} value={get} data-p3-slider={term} data-moved={mine ? '' : undefined} aria-label={t(term)} style={{ '--a': at(a), '--b': at(b) } as React.CSSProperties}
+          onKeyDown={(e) => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); back(); } }}
           onChange={(e) => { if (!(term in moved.current)) moved.current[term] = get; change(part, (p) => set(p, Number(e.target.value))); }} />
       </label>
     );
@@ -254,6 +255,23 @@ export default function PersonWindow({ t, who, open, value, name, panel, closer 
     a.click();
   };
 
+  // HER AS A 3D FILE, for Blender or Unity (Nick's studio plan): made on this computer at her press; nothing is kept and nothing is sent
+  const [making, setMaking] = useState(false);
+  const saveFile = () => {
+    const v = view.current;
+    if (!v || making) return;
+    setMaking(true);
+    window.setTimeout(() => {   // the button says it is busy before the making begins
+      try {
+        const a = document.createElement('a'), at = URL.createObjectURL(new Blob([v.file(name) as BlobPart], { type: 'model/gltf-binary' }));
+        a.download = `${(name.trim() || 'person').replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 60)}.glb`;
+        a.href = at;
+        a.click();
+        window.setTimeout(() => URL.revokeObjectURL(at), 20000);
+      } finally { setMaking(false); }
+    }, 40);
+  };
+
   return (
     <>
       <div className={`wz-p3-stage${open ? '' : ' still'}`} data-p3-stage={ready} data-p3-look={s.picture} data-p3-seen-view={seen}>
@@ -277,7 +295,9 @@ export default function PersonWindow({ t, who, open, value, name, panel, closer 
               ? <span className="wz-p3-kept" data-p3-kept="">{t('diceSilKept')} · <button type="button" data-p3-undo="" onClick={() => { kept.undo(); setKept(null); }}>{t('diceUndo')}</button></span>
               : <button type="button" className="wz-p3-use" data-p3-use="" disabled={ready !== 'here'} onClick={() => setKept({ key, undo: onUse({ e: '', p3: { v: P3_VERSION, n: toNumbers(state.current) } }) })}>{t('p3Use')}</button>}
             <button type="button" className="wz-p3-save" data-p3-save="" disabled={ready !== 'here'} onClick={save}>{t('p3Save')}</button>
+            <button type="button" className="wz-p3-save" data-p3-file="" disabled={ready !== 'here' || making} aria-busy={making} onClick={saveFile}>{t('p3File')}</button>
           </div>
+          <p className="wz-p3-note" data-p3-file-note="">{t('p3FileNote')}</p>
         </div>, panel,
       )}
     </>

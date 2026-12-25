@@ -28,6 +28,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   themesMenusOnPageHint: 'the menus open from the page\'s edges; the stars and glints stop being doors',
   themesMenusLaidOutHint: 'each menu stands beside the page, its folds in the same places, top to bottom',
   walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
+  animPlayBoard: 'Play the Board',   // a Board that plays (PRESETS-B)
   // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
   walkPlace: { a: 'Place a Page…', f: '[PLACE PAGE]', m: 'Place a Page…' },   // Flux keeps its brackets; the act keeps its one word (Fable, Dec 4, 10:41 pm)
   graftPlaceSearchPages: 'Search pages…',
@@ -506,6 +507,11 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   visualEkonteMakes: "Four upright Sheets, five frames down the left of each, and a notes Card beside it.",
   visualLoopMakes: "Three lanes of Cards: every minute, every session, the whole game.",
   visualLoopDoes: "Write one action on each Card in its lane: what happens every minute, what happens in a sitting, and what carries across the whole game. Add Cards as you go.",
+  visualSplashMakes: "Full-size page Sheets: one big panel over two strips.",
+  visualMangaMakes: "Full-size page Sheets with five panels each, set out right to left.",
+  visualMangaDoes: "Read each Sheet from its top right panel. The Sheets stand right to left on the Board too. In Frames, a drag across a panel cuts it in two.",
+  visualYonkomaMakes: "Full-size page Sheets with four equal panels down each, set out right to left.",
+  visualYonkomaDoes: "Draw from the top down. The first two panels build the moment, the third turns it and the fourth lands it. The Sheets stand right to left on the Board.",
   // THE LAST OLD NAMES OUTSIDE THE BOARD'S PICKER (Fable, Dec 4, 5:41 pm): a Preset is a Preset and the Guide is the Guide, in every theme. The picker's own rows are PRESETS-B's.
   sectionsPresets: 'Presets',
   railTemplates: 'Presets',

@@ -4,7 +4,7 @@
 import '@fontsource-variable/eb-garamond';
 import '@fontsource-variable/eb-garamond/wght-italic.css';
 import InlineWorker from './worker.ts?worker&inline';
-import { renderStroke, strokeWidth } from '../../../store/ink';
+import { brushesFor, renderStroke, strokeWidth } from '../../../store/ink';
 import type { Stroke } from '../../../types';
 import { windowOf } from '../ground';
 import { ROSE_R } from '../arbor/spots';
@@ -68,6 +68,7 @@ export async function pageMap(wish: PageMapWish): Promise<PageMapPicture | null>
     const [, meter] = sheet(1, 1);
     const wide = (text: string, font: string): number => { if (!text) return 0; meter.font = font; return meter.measureText(text).width; };
     const drawing = inkStrokes(wish.drawing);
+    await brushesFor(drawing);
     const page: PageAsk = {
       u,
       places: places.map((p) => ({ x: p.x, y: p.y, w: wide(p.name, nameFont) })),

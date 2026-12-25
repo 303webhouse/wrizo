@@ -1,5 +1,5 @@
 // nomad-walk-l116-dec24.mjs - WHAT A WALK THROUGH L116 FOUND IN NOMAD (Fable, Dec 24, 1:59 pm; NOMAD). Read from the screen, by night and by day, at 1366:
-//   L1  Dictate is a word that is a button: a capsule with no line at rest, in the act's ring while it listens, read at 4.5; the line about the speech pack has no line round it and its buttons are capsules
+//   L1  Dictate is a word that is a button: a capsule with no line at rest, by night on a breath of the ground (the horizon's line ran through it on a laptop), in the act's ring while it listens, read at 4.5; the line about the speech pack has no line round it and its buttons are capsules
 //   L2  Build Index: the label is bare, the buttons are capsules in the window and on her Page, the fields are fills, nothing in it is green, every word is read at 4.5
 //   L3  the way back from a Board is a glyph in a circle
 // Verdict: `NOMAD-WALK-L116 VERIFY: PASS|FAIL`.
@@ -25,7 +25,7 @@ await withHarness(async (app) => {
 
   const act = () => ev("gk.rgba(getComputedStyle(document.documentElement).getPropertyValue('--nomad-act')).slice(0, 3)"), near = (a, b) => !!a && !!b && a.every((v, i) => Math.abs(v - b[i]) <= 2);
   const hover = async (sel) => { const p = await spot(sel); if (p) await app.mouseMove(p.x, p.y); await sleep(450); return !!p; }, away = async () => { await app.mouseMove(683, 300); await sleep(350); };
-  const LOOK = (sel) => `(() => { const e = document.querySelector(${J(sel)}); if (!e || !e.getBoundingClientRect().width) return null; const s = getComputedStyle(e), r = e.getBoundingClientRect(); return { line: gk.line(e), ink: gk.rgba(s.borderTopColor).slice(0, 3), round: parseFloat(s.borderTopLeftRadius) >= Math.min(r.height / 2 - 1, 12) || s.borderTopLeftRadius === '50%', read: gk.read(e) }; })()`;
+  const LOOK = (sel) => `(() => { const e = document.querySelector(${J(sel)}); if (!e || !e.getBoundingClientRect().width) return null; const s = getComputedStyle(e), r = e.getBoundingClientRect(); return { line: gk.line(e), ink: gk.rgba(s.borderTopColor).slice(0, 3), round: parseFloat(s.borderTopLeftRadius) >= Math.min(r.height / 2 - 1, 12) || s.borderTopLeftRadius === '50%', read: gk.read(e), ground: Math.round(gk.rgba(s.backgroundColor)[3] * 100) / 100 }; })()`;
 
   // L1: a stand-in for the browser's own speech, as dictate-live has it
   await fresh('nomad', `${project} ${page('dc-p', 'Start.')} ${mode('dc-p', 'journal')}`, 'dc-p', '.forward-only-editor', 1366, 768);
@@ -33,7 +33,7 @@ await withHarness(async (app) => {
   const words = [], pack = [], BTN = '[data-dictate-button]', openDictate = async () => { await ev("location.hash = '#/page/dc-p'; null"); const there = await soft(`!!document.querySelector('${BTN}')`, 12000); await sleep(1000); return there; }, SHOWN = "(() => { const d = document.querySelector('.desk-frame'); if (d) d.setAttribute('data-writing', 'false'); return null; })()";
   await openDictate(); for (const room of ['dark', 'light']) { await turn(room); await ev(SHOWN); await away(); const rest = await ev(LOOK(BTN)); await press(BTN, 600); await away(); words.push([room, rest, await ev(LOOK(BTN)), await act()]); await press(BTN, 600); }
   await ev("window.__avail = 'downloadable'; location.hash = '#/'; null"); await sleep(500); await openDictate(); await press(BTN, 900); for (const room of ['dark', 'light']) { await turn(room); await away(); pack.push([room, await ev("(() => { const w = document.querySelector('.wz-dictate-ask'); return w ? [gk.line(w), [...w.querySelectorAll('button')].map((b) => [gk.line(b), parseFloat(getComputedStyle(b).borderTopLeftRadius) >= 10, gk.read(b)])] : null; })()")]); }
-  ok('L1 Dictate is a capsule, ringed while it listens; the pack’s line and its buttons have no lines', words.every(([, a, b, want]) => a && b && a.line === 0 && a.round && a.read >= 4.5 && b.line > 0 && b.round && near(b.ink, want) && b.read >= 4.5) && pack.every(([, w]) => w && w[0] === 0 && w[1].length >= 1 && w[1].every((x) => x[0] === 0 && x[1] && x[2] >= 4.5)), J({ words, pack }));
+  ok('L1 Dictate is a capsule, ringed while it listens; the pack’s line and its buttons have no lines', words.every(([room, a, b, want]) => a && b && (room === 'light' || (a.ground >= 0.7 && b.ground >= 0.7)) && a.line === 0 && a.round && a.read >= 4.5 && b.line > 0 && b.round && near(b.ink, want) && b.read >= 4.5) && pack.every(([, w]) => w && w[0] === 0 && w[1].length >= 1 && w[1].every((x) => x[0] === 0 && x[1] && x[2] >= 4.5)), J({ words, pack }));
 
   // L2
   const person = { id: 'maren', kind: 'text', x: 0.05, y: 0.05, w: 0.2, h: 0.1, z: 1, cardKind: 'person', text: 'Maren\nHarbourmaster of Varn.', updatedAt: T };

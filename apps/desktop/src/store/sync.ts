@@ -1,8 +1,9 @@
-import { dropSyncBase, getSyncBase, noteCursor, setBoardBase, setSyncBase } from './persistence/syncBase';
+import { dropSyncBase, getSyncBase, noteCursor, noteStamp, setBoardBase, setSyncBase, storedStamps, type Stamps } from './persistence/syncBase';
 import { getDirtyRecords, markClean, applyRemoteRecords, markAllJournalEntriesDirty, getJournalEntries, getSystemKind, applyAcknowledgedPurged, type DirtyRecords } from './persistence';
 import { getClientBuild, buildIsStale } from './clientBuild';
 import { isStaleClient, markStaleClient } from './staleClient';
 import { apiSync, SyncHttpError, type SyncResponse } from './api';
+import type { JournalEntry } from '../types';
 import { boardName } from './entryText';
 import { subscribeStorageFailureEvent } from './storageHealth';
 
@@ -164,10 +165,13 @@ function titleFor(item: PushItem): string {
   return 'Untitled';
 }
 
-function collect(dirty: DirtyRecords): PushItem[] {
+// A Page or Board goes with `baseAt`, the stamp of the account's copy its change started from (persistence/syncBase.ts): the account then takes it only if that is still what it holds. A Page with no base kept says none.
+function collect(dirty: DirtyRecords, stamps?: ReadonlyMap<string, Stamps>): PushItem[] {
   const items: PushItem[] = [];
   for (const coll of COLLS) {
-    for (const rec of dirty[coll] as unknown as PushItem['rec'][]) {
+    for (const own of dirty[coll] as unknown as PushItem['rec'][]) {
+      const baseAt = coll === 'journalEntries' && getSyncBase(own.id) !== null ? stamps?.get(own.id)?.from : undefined;
+      const rec = baseAt ? { ...own, baseAt } : own;
       items.push({ coll, rec, bytes: encoder.encode(JSON.stringify(rec)).length + 1 }); // +1: the comma between records
     }
   }
@@ -214,7 +218,7 @@ function cleanBatch(batch: PushItem[], rejectedIds: ReadonlySet<string> = EMPTY_
     return clean;
   }).map(i => ({ collection: i.coll, id: i.rec.id })));
   // #79 - after a push landed: a page that is clean again no longer needs its base; a page the writer kept typing in while the push was out still has unsynced words, and the server now holds the text that was pushed, which is its new base
-  for (const p of pages) { if (p.stillDirty) { setSyncBase(p.id, p.text); setBoardBase(p.rec as Parameters<typeof setBoardBase>[0]); } else dropSyncBase(p.id); }
+  for (const p of pages) { if (p.stillDirty) { setSyncBase(p.id, p.text, p.rec.updatedAt); setBoardBase(p.rec as Parameters<typeof setBoardBase>[0]); } else dropSyncBase(p.id); }
 }
 const EMPTY_SET: ReadonlySet<string> = new Set();
 
@@ -364,12 +368,21 @@ async function runSync(fullPull: boolean): Promise<SyncRun> {
       applyRemoteRecords(pre.pull);
       dirtyNow = getDirtyRecords();   // the merge changed the pages: what is pushed is what they are now
     }
-    const items = collect(dirtyNow);
+    // from the store: another window of the app may have sent since (nothing is waited for where no Page keeps a base: a first pull is asked at once)
+    const based = (dirtyNow.journalEntries ?? []).filter((e) => getSyncBase(e.id) !== null).map((e) => e.id);
+    const stamps = based.length ? await storedStamps(based) : undefined;
+    live();
+    const items = collect(dirtyNow, stamps);
     const big = items.filter(isTooLarge);
     const sendable = items.filter(i => !isTooLarge(i));
     // Named before any network: the writer is told even if this sync then fails for another reason.
     setTooLarge(big.map(i => ({ id: i.rec.id, title: titleFor(i), bytes: i.bytes })));
     const quarantined: PushItem[] = [];
+    // rows another write reached first: the account wrote nothing of ours for these (they stay dirty)
+    const refused = new Map<string, JournalEntry>();
+    const notTaken = (answer: SyncResponse, keys: Set<string>): Set<string> => { for (const row of answer.stale?.journalEntries ?? []) { refused.set(row.id, row); keys.add(recordKey('journalEntries', row.id)); } return keys; };
+    // the stamp of what is about to be sent is kept first: a send whose answer is lost is then known as her own when it comes back
+    const noteSent = (batch: PushItem[]): void => { for (const i of batch) if (i.coll === 'journalEntries') noteStamp(i.rec.id, { sent: i.rec.updatedAt }); };
     // ITEM 224(a) — looked up by id as each response names its own rejected
     // ids, so the notice can carry each one's own title (the server only
     // ever names an id; it has no reason to know a record's display title).
@@ -398,10 +411,11 @@ async function runSync(fullPull: boolean): Promise<SyncRun> {
       // The limit may have been learned since this batch was planned.
       if (batch.length === 1 && isTooLarge(batch[0])) { quarantined.push(batch[0]); return; }
       try {
+        noteSent(batch);
         const r = await apiSync({ lastSyncAt: null, push: payloadOf(batch), pull: false });
         live();
         checkBuild(r);
-        cleanBatch(batch, noteRejections(r.rejected));
+        cleanBatch(batch, notTaken(r, noteRejections(r.rejected)));
         applyAcknowledgedPurged(r.acknowledgedPurged);   // DELETE FOR GOOD: refused onto a shell - take it, stop retrying
       } catch (e) {
         if (e instanceof SyncHttpError && e.status === 413) { live(); await onRefused(batch); return; }
@@ -414,12 +428,13 @@ async function runSync(fullPull: boolean): Promise<SyncRun> {
     if (chunks.length === 1) {
       // The common case, and byte-for-byte the old shape: ONE request carries the push AND the pull.
       try {
+        noteSent(chunks[0]);
         resp = await apiSync({ lastSyncAt: cursor, push: payloadOf(chunks[0]) });
         live();
         checkBuild(resp);
         applyRemoteRecords(resp.pull);
         maybeBackfillJournal(resp.pull);
-        cleanBatch(chunks[0], noteRejections(resp.rejected));
+        cleanBatch(chunks[0], notTaken(resp, noteRejections(resp.rejected)));
         applyAcknowledgedPurged(resp.acknowledgedPurged);   // DELETE FOR GOOD: refused onto a shell - take it, stop retrying
       } catch (e) {
         if (!(e instanceof SyncHttpError && e.status === 413)) throw e;
@@ -437,6 +452,17 @@ async function runSync(fullPull: boolean): Promise<SyncRun> {
       checkBuild(resp);
       applyRemoteRecords(resp.pull);
       maybeBackfillJournal(resp.pull);
+    }
+
+    // ANOTHER WRITE GOT THERE FIRST (Fable, Dec 24): merge what the account holds into ours and send once more; refused again, it waits for the next sync
+    if (refused.size > 0) {
+      const rows = [...refused.values()], ids = new Set(refused.keys());
+      applyRemoteRecords({ journalEntries: rows }, true);
+      const again = getDirtyRecords();
+      const fresh = await storedStamps([...ids]);
+      live();
+      const more = collect({ projects: [], storyPlans: [], sessions: [], drafts: [], drawers: [], journalEntries: again.journalEntries.filter((e) => ids.has(e.id)) }, fresh).filter((i) => !isTooLarge(i));
+      for (const chunk of pack(more)) { await pushOnly(chunk); live(); }
     }
 
     live();

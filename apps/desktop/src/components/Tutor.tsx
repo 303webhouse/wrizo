@@ -53,6 +53,7 @@ import { AnalyzeProject, analyzeOn, useAnalyzeKept } from '../reorg/backMenu/Ana
 import { MarksList } from '../reorg/backMenu/MarksList';
 import { SaidSwitch, WhereSaidDoor } from '../reorg/WhereSaid';
 import { ReadAloudMark } from '../reorg/ReadAloudMark';
+import { TrackList } from '../reorg/TrackChanges';
 import { saidCarried, shutSaid, useSaidSummon } from '../reorg/whereSaidState';
 import { CcSwitch } from '../reorg/ContinuityCheck';
 import { ccOnPage } from '../reorg/continuityState';
@@ -244,6 +245,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const setRightTab = (v: RightTab | 'plan' | 'export'): void => { if (promptsOnly) return; if (v === 'export') { setExportOn(true); return; } setExportOn(false); if (v === 'plan') setPlanOn(true); else { setPlanOn(false); setTabState(v); } };
   // Before You Export's "Sources Going Out" (SCRIPT, Dec 22) is a press: it asks for the Sources tab
   useEffect(() => { const show = () => setRightTab('links'); window.addEventListener('wz-show-sources', show); return () => window.removeEventListener('wz-show-sources', show); });
+  // Track Changes' line in the Text tab ("Since December 24, 7 Changes") is a press: the drawer opens on Feedback, where the list is
+  useEffect(() => { const show = () => { setRightTab('tutor'); setOpen(true); }; window.addEventListener('wz-show-track', show); return () => window.removeEventListener('wz-show-track', show); });
   // the Export window's "Plan Rows With No Section" (EXPORT, Dec 23) is a press too: it asks for The Plan, with the drawer open
   useEffect(() => { const show = () => { setRightTab('plan'); setOpen(true); }; window.addEventListener('wz-show-plan', show); return () => window.removeEventListener('wz-show-plan', show); });
   // the Back menu opens on ASSETS (the drawer is closed at mount, so nothing shows of the first render)
@@ -1034,6 +1037,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const marksCard = marksHere ? <MarksList t={t} entryId={entry.id} onGo={(id) => navigate(`/page/${id}`)} /> : null;
   // READ ALOUD (TRUST, Dec 24; reorg/ReadAloudMark.tsx): a loudspeaker at the head of Feedback on a Page in Draft or Revise (a screenplay: Table Read); it uses no AI, and is not offered on a Board
   const readCard = marksHere ? <ReadAloudMark key={entry.id} entryId={entry.id} script={pageKind === 'screenplay'} /> : null;
+  // TRACK CHANGES (TRUST, Dec 24): its two groups stand under her Comments, on a Page of words in Draft or Revise
+  const trackCard = marksHere && pageKind === 'prose' ? <TrackList key={entry.id} entryId={entry.id} open={open} /> : null;
   const analyzeCard = analyzeHere ? (
     <AnalyzeProject t={t} entryId={entry.id} noAi={noAi} late={mode === 'revise' || publishing} inDraft={!inWorkshop} menuOpen={open}
       kept={analyzeKept} onKeep={keepAnalyze} onAsk={stageOwn} onShowPlan={() => setRightTab('plan')} />
@@ -1090,6 +1095,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
             </>) : noAiHere ? (<>
               {readCard}
               {marksCard}
+              {trackCard}
               {analyzeCard}
               {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head />}
               {saidHere && <WhereSaidDoor entryId={entry.id} />}
@@ -1120,6 +1126,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 is the only scrollbar in this whole subtree. */}
             {readCard}
             {marksCard}
+            {trackCard}
             {analyzeCard}
             {lensFrame && <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />}
             {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}

@@ -1,15 +1,16 @@
 // VISUAL 5.3 - THE REST OF SELECT (Fable, Dec 24, next wave two, part 7): Turn, Flip, Forward and Back, Line Up. Pure, like inkSelection.ts: no DOM, the sheet's width passed in, points normalized by it.
-// Nothing new is kept: each act answers with the same strokes, moved, or in another order. Group is not here: it would need something saved on a stroke.
+// Each act here answers with the same strokes, moved, or in another order. Group (store/inkGroup.ts) is the one that keeps something: a short id on a stroke.
 import { letterOf, shapeOf, strokeBox, strokeWidth, mapStroke, translateGroup } from './ink';
 import { letterStroke } from './inkLetter';
 import { shapeStroke } from './inkShape';
+import { groupOf, oneGroup } from './inkGroup';
 import { along, meets, selectionBox, type Pt, type SelBox } from './inkSelection';
 import type { Letter, Stroke } from '../types';
 
 export type Way = 'turn' | 'flip';
 export type Order = 'back' | 'forward';
 export type Edge = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom';
-export type ArrangeAct = Way | Order | Edge;
+export type ArrangeAct = Way | Order | Edge | 'group' | 'ungroup';
 /** The paper's edges in the stroke frame, and the drawing's foot. */
 export interface Paper { minX: number; maxX: number; minY: number; maxY: number }
 
@@ -146,6 +147,9 @@ export function piecesOf(strokes: Stroke[], indices: number[], sheetW: number): 
   ink.forEach((a, k) => ink.slice(k + 1).forEach((b) => {
     if (over(a, b)) join(a, b);
   }));
+  // what she made one is one thing, however far apart it lies
+  const first = new Map<string, number>();
+  ink.forEach((i) => { const g = groupOf(strokes[i]); if (!g) return; const had = first.get(g); if (had === undefined) first.set(g, i); else join(i, had); });
   const rode: [number, number][] = [];
   for (const r of rubs) {
     const bitten = ink.filter((i) => i < r && meet(strokes[i], strokes[r], sheetW));
@@ -187,5 +191,6 @@ export function canArrange(strokes: Stroke[], indices: number[], sheetW: number,
   }
   for (const way of ['back', 'forward'] as const) if (stepOrder(strokes, indices, way, sheetW)) out.push(way);
   if (piecesOf(strokes, indices, sheetW).length > 1) out.push('line');
+  if (oneGroup(strokes, indices)) out.push('ungroup'); else if (ink.length > 1) out.push('group');
   return out.join(' ');
 }

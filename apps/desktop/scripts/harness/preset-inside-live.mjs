@@ -140,7 +140,9 @@ await withHarness(async (app) => {
   await myProjects(app);
   const onProject = await pick(app, 'Kingdom Starter');
   ok('I1: Board and Project cards carry the "What’s in" icon button, named for the preset; a Page card does not',
-    onBoard.inside && onBoard.icon && onBoard.words === '' && onBoard.acts[0] === 'What’s in “Court Starter”' && !onPage.inside && onPage.acts.length === 3
+    // PARKED (PRESETS-B, Dec 24: Save as File beside Duplicate on a preset card; Fable, wave four 5.3). The former line, verbatim:
+    //>onBoard.inside && onBoard.icon && onBoard.words === '' && onBoard.acts[0] === 'What’s in “Court Starter”' && !onPage.inside && onPage.acts.length === 3
+    onBoard.inside && onBoard.icon && onBoard.words === '' && onBoard.acts[0] === 'What’s in “Court Starter”' && !onPage.inside && onPage.acts.length === 4
     && onProject.inside && onProject.acts[0] === 'What’s in “Kingdom Starter”', J({ onBoard, onPage, onProject }));
 
   // ---------------------------------------------------------------- the Project, all ticked

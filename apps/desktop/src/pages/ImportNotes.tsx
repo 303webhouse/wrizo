@@ -85,11 +85,11 @@ export default function ImportNotes() {
       const notes = out.filter((n) => n.path.startsWith(root) && NOTE.test(n.path)).map((n) => ({ path: n.path.slice(root.length), text: n.text }));
       const pictures = new Map(files.map((f): [string, File] => [within(f), f]).filter(([p]) => p.startsWith(`${root}${PICTURES}/`)).map(([p, f]) => [p.slice(root.length), f]));
       const plan = { ...planNotes(side.title, notes), title: side.title, left: [], dangling: [] };
-      set({ at: 'plan', plan, fits: roomFor(plan), world: { side, notes, pictures } });
+      set({ at: 'plan', plan, fits: await roomFor(plan), world: { side, notes, pictures } });
       return;
     }
     const plan = planNotes(top, out);
-    set(plan.notes.length ? { at: 'plan', plan, fits: roomFor(plan) } : { at: 'choose', said: 'folderNone' });
+    set(plan.notes.length ? { at: 'plan', plan, fits: await roomFor(plan) } : { at: 'choose', said: 'folderNone' });
   };
 
   const make = async (plan: NotesPlan, world?: World) => {

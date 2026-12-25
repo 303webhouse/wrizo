@@ -57,7 +57,9 @@ await withHarness(async (app) => {
     await app.reload();
     return until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);
   };
-  const stored = () => ev("(() => { const p = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((x) => x.title === 'Bread and Brine'); const e = JSON.parse(localStorage.getItem('writer-studio-journal') || '[]').filter((x) => x.projectId === p.id).map((x) => x.text); return { index: p.docSettings.index, words: e }; })()");
+  //> const stored = () => ev("(() => { const p = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((x) => x.title === 'Bread and Brine'); const e = JSON.parse(localStorage.getItem('writer-studio-journal') || '[]').filter((x) => x.projectId === p.id).map((x) => x.text); return { index: p.docSettings.index, words: e }; })()");
+  // PARKED (EXPORT, Dec 24: 'writer-studio-journal' is no key, so her words were compared as [] with []; the successor reads the real one and I2 asks that they be there):
+  const stored = () => ev("(() => { window.wrizoFlushNow(); const p = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]').find((x) => x.title === 'Bread and Brine'); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((x) => x.projectId === p.id).map((x) => x.text); return { index: p.docSettings.index, words: e }; })()");
 
   await app.emulateDpr(1, 2560, 1250);
   await ev("location.hash = '#/'; null"); await sleep(400);
@@ -112,10 +114,15 @@ await withHarness(async (app) => {
   const files = file ? unzip(file) : {};
   const all = instr(files['word/document.xml'] ?? '');
   const count = (s) => all.split('\n').filter((l) => l === s).length;
+  //> ok('I2 the file holds Word’s mark after every mention, the Index inside one INDEX field, and asks Word to fill it; her stored Index and words are unchanged',
+  //>   count('XE "brine"') === 3 && count('XE "Maren"') === 3 && count('XE "Gdańsk"') === 1 && count('XE "cod"') === 1 && count('XE "cod:herring"') === 1 && count('XE "salt"') === 1
+  //>   && count('INDEX \\h "A" \\c "2"') === 1 && /XE "pickle" \\t "/.test(all) && /updateFields w:val="true"/.test(files['word/settings.xml'] ?? '') && J(before) === J(after),
+  //>   { all, same: J(before) === J(after) });
+  // PARKED (EXPORT, Dec 24: it would pass with no words read at all; the successor asks that all four Sections were read, and her words with them):
   ok('I2 the file holds Word’s mark after every mention, the Index inside one INDEX field, and asks Word to fill it; her stored Index and words are unchanged',
     count('XE "brine"') === 3 && count('XE "Maren"') === 3 && count('XE "Gdańsk"') === 1 && count('XE "cod"') === 1 && count('XE "cod:herring"') === 1 && count('XE "salt"') === 1
-    && count('INDEX \\h "A" \\c "2"') === 1 && /XE "pickle" \\t "/.test(all) && /updateFields w:val="true"/.test(files['word/settings.xml'] ?? '') && J(before) === J(after),
-    { all, same: J(before) === J(after) });
+    && count('INDEX \\h "A" \\c "2"') === 1 && /XE "pickle" \\t "/.test(all) && /updateFields w:val="true"/.test(files['word/settings.xml'] ?? '') && before.words.length === 4 && before.words.join('').length > 1000 && J(before) === J(after),
+    { all, read: before.words.map((w) => w.length), same: J(before) === J(after) });
 
   // I3: the Index left out (its tick in What Goes In), as she would
   await click('.wz-export label[data-export-part="ix"] input', 1200);

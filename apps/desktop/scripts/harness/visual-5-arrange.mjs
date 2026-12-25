@@ -3,6 +3,7 @@
 //   V2  a tap on a line that another crosses: Turn, Flip and Bring Forward are ready, Send Back and Line Up are not
 //   V3  Turn: the line stands upright about the same middle; one Undo puts it back
 //   V4  Bring Forward and Send Back change which lies over which, and nothing else
+//   V8  Group (Nick's yes of Dec 24): two far things made one are caught by a tap on either, move as one, and are taken apart again; the word is all that is kept
 //   V5  Line Up opens six edges; the top one brings the things to one line, the crossed pair moving as one; one Undo puts it back
 //   V6  Flip mirrors a slanted line where it stands
 //   V7  nothing new is kept on a stroke
@@ -75,7 +76,8 @@ await withHarness(async (app) => {
     await click('.wz-ink-shape[data-shape="box"]');
     let r = await row();
     const named = r.acts.every((a) => a.name && a.tip === a.name && !a.words && a.icon);
-    ok('V1 the row: two ways of catching, then Turn, Flip, Send Back, Bring Forward, Line Up; icons that name themselves; quiet with nothing taken', base.length === 3 && r.catches === 2 && same(r.acts.map((a) => a.act), ['turn', 'flip', 'back', 'forward', 'line']) && named && r.acts.every((a) => a.quiet) && r.edges.length === 0, { n: base.length, acts: r.acts.map((a) => `${a.act}:${a.name}:${a.quiet ? 'quiet' : 'ready'}`) });
+    // PARKED (Dec 24, Group): the row was ['turn', 'flip', 'back', 'forward', 'line'], five
+    ok('V1 the row: two ways of catching, then Turn, Flip, Send Back, Bring Forward, Line Up, Group; icons that name themselves; quiet with nothing taken', base.length === 3 && r.catches === 2 && same(r.acts.map((a) => a.act), ['turn', 'flip', 'back', 'forward', 'line', 'group']) && named && r.acts.every((a) => a.quiet) && r.edges.length === 0, { n: base.length, acts: r.acts.map((a) => `${a.act}:${a.name}:${a.quiet ? 'quiet' : 'ready'}`) });
     ok('V1 all inside the tab, none over another, at 1366', r.acts.every((a) => a.inside) && apart(r.acts), r.acts.map((a) => a.r));
 
     // the tap takes the level line, left of the crossing
@@ -138,11 +140,31 @@ await withHarness(async (app) => {
     const had = [...new Set(base.flatMap((k) => Object.keys(k)))].sort();
     ok('V7 nothing new is kept on a stroke', same(keys, had), { keys, had });
 
+    // V8: take the pair and the slanted line, make them one; a tap on the slanted line takes all three; drag them; take them apart
+    b = await box();
+    await drag([[b.x + 10, b.y + b.h * 0.3 - 80], [X + 420, Y + 260]]);
+    const loose = await strokes();
+    await click('.wz-ink-act[data-act="group"]');
+    s = await strokes();
+    const oneId = s.length === 3 && !!s[0].group && s.every((k) => k.group === s[0].group) && same(s.map(({ group, ...k }) => k), loose);
+    await drag([[b.x + b.w - 20, b.y + b.h - 20]]);                                   // a tap on bare paper lets go
+    const on2 = on(s[2], await box());
+    await drag([[(on2.x0 + on2.x1) / 2, (on2.y0 + on2.y1) / 2]]);                     // one tap on one of them
+    now = await ready();
+    const grouped = s;
+    await drag([[(on2.x0 + on2.x1) / 2, (on2.y0 + on2.y1) / 2], [(on2.x0 + on2.x1) / 2 + 30, (on2.y0 + on2.y1) / 2 + 24]]);
+    s = await strokes();
+    const moved = s.length === 3 && s.every((k, i) => k.group === grouped[i].group && Math.abs(k.points[0].x - grouped[i].points[0].x) > 0.01);
+    await frame(`${theme}-grouped`);
+    await click('.wz-ink-act[data-act="ungroup"]');
+    s = await strokes();
+    ok('V8 Group makes them one (a tap on one takes all, they move as one) and Take Apart frees them; the short id is all that is kept, and it goes', oneId && now.ungroup === true && now.group === undefined && moved && s.length === 3 && s.every((k) => !('group' in k)), { oneId, now, moved, keys: [...new Set(s.flatMap((k) => Object.keys(k)))] });
+
     await app.emulateDpr(1, 2560, 1250);
     await sleep(900);
     r = await row();
     await frame(`${theme}-2560`);
-    ok('V1 all inside the tab, none over another, at 2560', r.acts.length === 5 && r.acts.every((a) => a.inside) && apart(r.acts), r.acts.map((a) => a.r));
+    ok('V1 all inside the tab, none over another, at 2560', r.acts.length === 6 && r.acts.every((a) => a.inside) && apart(r.acts), r.acts.map((a) => a.r));
     ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
   }
 });

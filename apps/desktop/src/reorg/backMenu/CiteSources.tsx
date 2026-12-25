@@ -68,7 +68,7 @@ export function CiteSources({ pageId, sectionIds, linked, canCite, paper, t }: {
   const list = (which: 'cited' | 'not', items: Row[]) => (
     <ul className="wz-cite-list" data-cite-list={which}>
       {items.map((row) => (
-        <li key={row.id} className="wz-cite-row" data-source-card={row.id}>
+        <li key={row.id} className="wz-cite-row" data-source-card={row.id} tabIndex={0}>
           <span className="wz-cite-words">
             <span className="wz-cite-who" data-cite-who="">{row.head}</span>
             {row.title && <span className="wz-cite-title">{row.title}</span>}

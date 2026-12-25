@@ -41,6 +41,8 @@ export interface Edit { start: number; removed: number; added: string; swap?: bo
 export const MARK_CAP = 200;
 /** A note on a mark: 500 characters. */
 export const NOTE_CAP = 500;
+/** Read back whole: two wordings kept one under the other (mergeMarks) can be longer than one typed. */
+const NOTE_READ = 4 * NOTE_CAP;
 /** How much of the words either side a mark remembers. */
 export const SIDE = 24;
 /** A highlight longer than this keeps its first 200 characters, its last 200 and its length. */
@@ -64,7 +66,7 @@ export function readPageMarks(v: unknown): Stored[] {
     if (typeof r.q !== 'string' || r.q.length === 0) continue;
     seen.add(r.id);
     const m = { /*UNKNOWN*/ ...r, id: r.id, q: r.q, pre: typeof r.pre === 'string' ? r.pre.slice(-SIDE) : '', post: typeof r.post === 'string' ? r.post.slice(0, SIDE) : '', c: colour(r.c), at: r.at } as Mark;
-    if (typeof r.note === 'string' && r.note.length > 0) m.note = r.note.slice(0, NOTE_CAP); else delete m.note;
+    if (typeof r.note === 'string' && r.note.length > 0) m.note = r.note.slice(0, NOTE_READ); else delete m.note;
     if (typeof r.qe === 'string' && r.qe.length > 0 && typeof r.n === 'number' && r.n > LONG) { m.qe = r.qe.slice(-KEEP); m.n = r.n; } else { delete m.qe; delete m.n; }
     if (typeof r.h === 'number' && Number.isFinite(r.h)) m.h = r.h; else delete m.h;
     delete m.gone;
@@ -230,8 +232,19 @@ export function afterEdit(oldText: string, newText: string, marks: readonly Stor
   return { marks: out, placed: next, cut };
 }
 
+/** Is this wording of a Comment other than it was when the two copies last met? undefined: nothing was kept to say. */
+export type Since = (id: string, note: string) => boolean | undefined;
+/** Both wordings, the older first; a wording that already holds the other stands as it is (so a second join adds nothing). */
+function bothWords(x: Mark, y: Mark): string {
+  const a = x.note ?? '', b = y.note ?? '';
+  const holds = (big: string, small: string): boolean => !small || `\n${big}\n`.includes(`\n${small}\n`);
+  if (holds(a, b)) return a;
+  if (holds(b, a)) return b;
+  return x.at < y.at || (x.at === y.at && a < b) ? `${a}\n${b}` : `${b}\n${a}`;
+}
+
 /** Two lists of one Page, made apart: every mark from either side, and for one id the newer stamp wins (a tie goes to the delete). On an EQUAL stamp between two live marks, given the joined words: the one whose words stand in them. Order: the first list's, then the second's new ones. */
-export function mergeMarks(a: readonly Stored[], b: readonly Stored[], text?: string): Stored[] {
+export function mergeMarks(a: readonly Stored[], b: readonly Stored[], text?: string, since?: Since): Stored[] {
   const out = new Map<string, Stored>();
   for (const s of [...a, ...b]) {
     const had = out.get(s.id);
@@ -240,6 +253,22 @@ export function mergeMarks(a: readonly Stored[], b: readonly Stored[], text?: st
       /*TIE*/
       const sStands = find(text, s as Mark) !== null, hadStands = find(text, had as Mark) !== null;
       if ((sStands && !hadStands) || (sStands === hadStands && JSON.stringify(s) < JSON.stringify(had))) out.set(s.id, s);
+    }
+  }
+  // HER WORDS ON A COMMENT ARE NEVER DROPPED (Fable, Dec 24, 8:21 pm): changed on both sides since the two last met, both wordings stay, one under the other; changed on one side, that wording stands alone, whatever
+  // else (a colour) was newer on the other. `since` says whether a wording is other than it was when they met; where it can't say, the newer mark's wording stands, as before. The mark made is stamped after both.
+  if (since) {
+    const second = new Map(b.map((m) => [m.id, m]));
+    for (const x of a) {
+      const y = second.get(x.id), w = out.get(x.id)!;
+      if (!y || x.gone || y.gone || w.gone) continue;
+      const xs = x as Mark, ys = y as Mark, xc = since(x.id, xs.note ?? ''), yc = since(x.id, ys.note ?? '');
+      if (xc === undefined || yc === undefined) continue;
+      const note = xc && yc ? bothWords(xs, ys) : xc ? xs.note ?? '' : yc ? ys.note ?? '' : (w as Mark).note ?? '';
+      if (note === ((w as Mark).note ?? '')) continue;
+      const m = { ...(w as Mark), at: new Date(Math.max(Date.parse(x.at), Date.parse(y.at)) + 1).toISOString() };
+      if (note) m.note = note; else delete m.note;
+      out.set(x.id, m);
     }
   }
   return [...out.values()];
