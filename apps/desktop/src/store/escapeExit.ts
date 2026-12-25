@@ -33,10 +33,19 @@ export const POPUP_SETTLE_MS = 60;
 export function escapeFromEditor(e: KeyboardEvent, editor: HTMLElement): boolean {
   if (e.key !== 'Escape' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return false;
   const before = openPopupCount();
+  // her next key or press is hers: nothing is moved after it
+  let hers = false;
+  const stop = (): void => { hers = true; };
+  window.setTimeout(() => { for (const n of ['keydown', 'pointerdown']) window.addEventListener(n, stop, { once: true, capture: true }); }, 0);
+  // (on a Page just born her menus are still away while she writes, and a tab that is not drawn takes no keyboard: it is asked again while they come back - the walk with no mouse, Dec 25)
+  const go = (tries: number): void => {
+    if (hers || !editor.contains(document.activeElement)) return;  // focus already moved (a popup's own handler, or the writer)
+    currentModeTab()?.focus();
+    if (editor.contains(document.activeElement) && tries > 0) window.setTimeout(() => go(tries - 1), 150);
+  };
   window.setTimeout(() => {
     if (before > 0 && openPopupCount() < before) return;          // this Esc closed a popup; the next one leaves
-    if (!editor.contains(document.activeElement)) return;          // focus already moved (a popup's own handler, or the writer)
-    currentModeTab()?.focus();
+    go(6);
   }, POPUP_SETTLE_MS);
   return true;
 }

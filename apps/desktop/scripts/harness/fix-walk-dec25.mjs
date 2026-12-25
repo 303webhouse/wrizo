@@ -1,5 +1,6 @@
 // THE WALK'S MENDS, FIX (one who never touches the mouse; Fable, Dec 25, 1:38).
 //   K1  in the list, a row's menu lives under the keyboard: Down, Down, Up and Tab move inside it, the menu and the list stand; Escape shuts the menu alone and the keyboard is back on the row's mark
+//   K2  after her first words on a new Page, one Escape puts the keyboard on the mode she is in (a Tab there moves on; before, it indented her words)
 // Machina, Nomad, Flux at 1366. Run: node scripts/harness/fix-walk-dec25.mjs   (the Actions harness, or a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -36,9 +37,18 @@ try {
       const after = await state();
       ok(`K1 ${T} a row's menu lives under the keyboard: arrows and Tab stay in it, menu and list stand; Escape shuts the menu alone, back on the row's mark`,
         up.list && up.menu && walk.every(([, s]) => s.list && s.menu && s.inMenu) && after.list && !after.menu && after.onMark, { up, walk, after });
+      await js("history.replaceState(null, '', '/?reorg=1#/page/new'); null");
+      await app.reload();
+      await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'a new page', timeout: 25000 });
+      await sleep(1200);
+      await js("document.querySelector('.forward-only-editor').focus(); null");
+      await app.cdp('Input.insertText', { text: 'The boats came in. ' }); await sleep(1500);
+      await app.key('Escape'); await sleep(1400);
+      const left = await js("(() => ({ onTab: !!document.activeElement?.matches?.('.desk-mode-tab.active'), words: document.querySelector('.forward-only-editor')?.textContent?.trim() ?? '' }))()");
+      ok(`K2 ${T} after her first words on a new Page, one Escape puts the keyboard on the mode she is in, and her words are as she wrote them`, left.onTab && left.words === 'The boats came in.', left);
     }
   });
 } catch (e) { count += 1; fails += 1; console.log('HARNESS ERROR ' + String((e && e.stack) || e).slice(0, 900)); }
-const EXPECTED = 3;
+const EXPECTED = 6;
 console.log(!fails && count === EXPECTED ? `\nFIX-WALK VERIFY: PASS (${count} checks)` : `\nFIX-WALK VERIFY: FAIL - ${fails}/${count} failed (of ${EXPECTED})`);
 process.exit(!fails && count === EXPECTED ? 0 : 1);
