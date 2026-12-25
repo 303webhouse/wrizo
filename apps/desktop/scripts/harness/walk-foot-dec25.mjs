@@ -1,5 +1,5 @@
 // THE WALK (PRESETS-B; Fable, Dec 25, 1:38 pm). In Free Write, when the pointer brought the buttons up, the Dictate microphone lay over the word count: "129 words" read as "9 words" with a picture across it
-// (Arbor, at 1366 and at 2560). The mic stands clear of the count and of the bar now. CHECK FIRST. Real keys and a real pointer; an empty account.
+// (Arbor, at 1366 and at 2560). The mic stands clear of the count and of the bar now, with the look's own tracker and with the plain one (the look's tracker turned off). CHECK FIRST. A real pointer; an empty account.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const path = await import('node:path');
@@ -13,11 +13,11 @@ try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     await app.emulateDpr(1, 1366, 768);
-    for (const [theme, name] of [['plateau', 'arbor'], ['flux', 'flux'], ['machina', 'machina']]) for (const [W, H] of [[1366, 768], [2560, 1250]]) {
-      const tag = `[${name} ${W}]`;
+    for (const [theme, name] of [['plateau', 'arbor'], ['flux', 'flux'], ['machina', 'machina']]) for (const [W, H] of [[1366, 768], [2560, 1250]]) for (const own of [true, false]) {
+      const tag = `[${name} ${W}${own ? '' : ' plain'}]`;
       await app.emulateDpr(1, W, H);
       await app.goto('/');
-      await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme', ${J(theme)}); true`);
+      await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme', ${J(theme)}); ${own ? '' : `localStorage.setItem('wrizo-writing-settings', ${J(JSON.stringify({ instrumentsOn: true, progress: 'words', themeTracker: false }))});`} true`);
       await app.reload();
       await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'seams', timeout: 25000 });
       // a page she is free writing on
@@ -31,10 +31,12 @@ try {
         const box = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
         const mic = document.querySelector('[data-dictate-button]'), foot = document.querySelector('.desk-frame-instrument');
         // the foot's words: the instrument's (the bar's label), and Machina's own count under its strip
-        const words = [...document.querySelectorAll('.desk-frame-instrument *, .machina-run-count, .machina-run-count *')].filter((e) => !e.children.length && e.textContent.trim() && e.getClientRects().length).map((e) => [e.textContent.trim().slice(0, 24), box(e)]);
-        const bar = foot ? [...foot.querySelectorAll('.mode-progress, [role="progressbar"]')].filter((e) => e.getClientRects().length).map((e) => box(e)) : [];
-        return { mic: mic ? box(mic) : null, words, bar, w: innerWidth, h: innerHeight };
+        const words = [...document.querySelectorAll('.desk-frame-instrument *, .machina-run-count, .machina-run-count *, .plain-tracker *')].filter((e) => !e.children.length && e.textContent.trim() && e.getClientRects().length).map((e) => [e.textContent.trim().slice(0, 24), box(e)]);
+        const bar = [...document.querySelectorAll('.desk-frame-instrument .mode-progress, .desk-frame-instrument [role="progressbar"], .plain-tracker-track')].filter((e) => e.getClientRects().length).map((e) => box(e));
+        const plain = !!document.querySelector('.plain-tracker');
+        return { mic: mic ? box(mic) : null, words, bar, plain, w: innerWidth, h: innerHeight };
       })()`);
+      if (!own) ok(`${tag} F0 the plain tracker is the one drawn`, seen.plain, seen);
       const over = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
       const m = seen.mic;
       ok(`${tag} F1 the microphone is there, inside the window`, !!m && m[0] >= 0 && m[1] >= 0 && m[2] <= seen.w && m[3] <= seen.h, seen.mic);
