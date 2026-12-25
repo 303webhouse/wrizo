@@ -80,6 +80,8 @@ const CENSUS = {
   'store/persistence/journal.ts': [3, 'saveJournalEntry\'s guard (the carry) and two NEW pages born with their own settings'],
   'store/persistence/syncApply.ts': [4, 'the four places two devices meet: each writes what carryPageSettings returned'],
   'store/unbornPage.ts': [3, 'a page that is not born yet: no marks'],
+  // (EXPORT, Dec 24: Import a Draft opens a file)
+  'store/importFile/make.ts': [1, 'a NEW Section made from a file she opened: bornPageSettings(), with its name and level; a new Page has no marks to drop'],
 };
 function scanWriters(files) {
   const out = {};
