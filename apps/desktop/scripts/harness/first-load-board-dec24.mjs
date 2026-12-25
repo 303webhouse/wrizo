@@ -5,6 +5,7 @@
 //   F4  and then, with no connection, a Board still opens
 //   F5  with no way to get it: a press shows one plain line and "Try Again", never a white screen, and her words are kept; with the way back, the press opens the Board
 //   F6  a release that has moved on: she is told the app was updated
+//   F7  the time to the first letter's surface, four fresh loads with nothing cached, on this machine and on a slow line (a number to lay beside main's, not a gate)
 // Run: node scripts/harness/first-load-board-dec24.mjs   (from apps/desktop, built)
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
@@ -52,6 +53,27 @@ try {
     };
     const toBoard = async () => { await ev("location.hash = '#/page/fl-board'; null"); await sleep(300); };
     await app.cdp('Network.enable');
+
+    // F7: nothing cached, a Page to write on; how long until there is a surface to type into (printed, not judged)
+    await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "new MutationObserver((_, o) => { if (document.querySelector('.forward-only-editor')) { window.__firstSurface = Math.round(performance.now()); o.disconnect(); } }).observe(document, { childList: true, subtree: true });" });
+    const timed = async (slow) => {
+      await app.goto('/');
+      await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); history.replaceState(null, '', '/#/page/new'); null");
+      await app.cdp('Network.setCacheDisabled', { cacheDisabled: true });
+      if (slow) await app.cdp('Network.emulateNetworkConditions', { offline: false, latency: 80, downloadThroughput: 500 * 1024, uploadThroughput: 250 * 1024 });
+      await app.reload();
+      await soft('!!window.__firstSurface', 'the surface', 60000);
+      const at = await ev('window.__firstSurface ?? null');
+      await online(true);
+      await app.cdp('Network.setCacheDisabled', { cacheDisabled: false });
+      return at;
+    };
+    for (const slow of [false, true]) {
+      const times = [];
+      for (let i = 0; i < 4; i += 1) times.push(await timed(slow));
+      const sorted = [...times].sort((a, b) => a - b);
+      ok(`F7 the first surface to type on, ${slow ? 'on a slow line (500 KB/s, 80 ms)' : 'on this machine'}: median ${Math.round((sorted[1] + sorted[2]) / 2)} ms`, times.every((x) => typeof x === 'number'), times);
+    }
 
     await up();
     const byItself = await soft(`performance.getEntriesByType('resource').some((e) => e.name.includes(${q(boardFile)}))`, "the Board's file, by itself", 15000);
