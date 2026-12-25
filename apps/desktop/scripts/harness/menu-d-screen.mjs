@@ -58,7 +58,10 @@ async function run(app) {
   const text = (sel) => ev(`document.querySelector(${J(sel)})?.innerText.replace(/\\s+/g, ' ').trim() ?? ''`);
   const isOpen = () => ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'");
   // on the Edge the menu's icons stand out as the pointer nears the handle, and they open it
+  // PARKED, NOT DELETED (NOMAD, Dec 25: a Board has two squares at its right and no handle). It stood as
+  //> const openPanel = async () => {
   const openPanel = async () => {
+    if (!(await isOpen()) && await has('[data-board-edge="feedback"]')) { await press('[data-board-edge="feedback"]'); await sleep(900); return; }
     if (!(await isOpen())) {
       const g = await ev("(() => { const r = document.querySelector('.wz-tutor-grip').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
       await app.mouseMove(g.x, g.y); await sleep(500);
