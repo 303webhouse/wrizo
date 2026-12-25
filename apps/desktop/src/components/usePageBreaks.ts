@@ -72,7 +72,8 @@ export function framesOf(title: string | null, parts: readonly DocPart[], texts:
   let prev: PageSetup | null = null, alone = false;   // alone: the picture before stands on a page of its own
   return parts.map((p, i) => {
     const turned = !!p.map?.turned;
-    const newPage = prev !== null && (alone || turned || !sameSetup(prev, p.setup));
+    // A POEM BEGINS A PAGE (Fable, Dec 25, 4:36 pm): by the kind of the Page, no switch; the Word file and the PDF have the same rule (store/proseDoc.ts)
+    const newPage = prev !== null && (alone || turned || !!p.poem || !sameSetup(prev, p.setup));
     const flowGap = prev !== null && !newPage;
     let lead = 0;
     if (title !== null && prev === null) lead += headingPitch(1, WORD_FACE, p.setup);
