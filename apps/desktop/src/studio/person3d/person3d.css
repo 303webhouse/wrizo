@@ -53,6 +53,7 @@
 .wz-p3-use{ border:0; background:var(--orange, #FF9900); color:#1B1B1B; }
 .wz-p3-save{ border:1px solid var(--who-rule, currentColor); background:none; color:inherit; }
 .wz-p3-use:disabled, .wz-p3-save:disabled{ opacity:.45; cursor:default; }
+.wz-p3-note{ margin:6px 0 0; font-size:13px; opacity:.75; }
 .wz-p3-kept{ min-height:44px; display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:16px; }
 .wz-p3-kept button{ padding:0; border:0; background:none; color:inherit; font:inherit; text-decoration:underline; cursor:pointer; }
 .wz-p3-panel button:focus-visible, .wz-p3-panel input:focus-visible{ outline:2px solid currentColor; outline-offset:2px; }

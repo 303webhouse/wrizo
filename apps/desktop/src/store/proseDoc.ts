@@ -53,7 +53,7 @@ export const xeNumber = (c: string): number => (c.codePointAt(0) ?? 0) - XE_BASE
 const CM_SPLIT = /([\u000E\u0010][\uE000-\uF8FF])/;
 
 /** A stretch of one look (`cm`: one end of a Comment, with no words of its own). `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
-export interface Seg { cm?: CommentEnd; text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number } }
+export interface Seg { cm?: CommentEnd; text: string; bold?: boolean; italic?: boolean; underline?: boolean; strike?: boolean; sup?: boolean; sub?: boolean; font?: string; points?: number; /** a real note's reference (Word): the stretch has no text of its own */ note?: { kind: NoteKind; id: number }; /** her changes shown (Word only, store/trackedDoc.ts): added, or taken out */ change?: 'ins' | 'del' }
 type NoteKind = 'footnote' | 'endnote';
 /** One end of one of her Comments: a stretch with no words of its own. */
 export interface CommentEnd { k: number; end: boolean }
@@ -86,6 +86,8 @@ export interface Block {
   size?: number;
   /** the first block of this Section (the PDF reads its page) */
   section?: string;
+  /** where the Word file marks her Sections, so it comes back as the same ones (store/importFile/docx.ts): 'Title', 'Name0'..'Name2' on a Section's name, 'Start0'..'Start2' on an unnamed Section's first block */
+  mark?: string;
   /** which setup group of the document it sits in (DocWithNotes.pages); absent: the first, and the only one when no Section differs from the one before */
   sec?: number;
   lines: Seg[][];
@@ -106,6 +108,8 @@ export interface Block {
   /** the PDF's own room above it and line pitch, in points, where they are not the page's */
   drop?: number;
   step?: number;
+  /** her changes shown (Word only, store/trackedDoc.ts): the paragraph's own mark, or the whole figure, was added or taken out */
+  change?: 'ins' | 'del';
 }
 export interface LaidFigure { above: Seg[][]; head: Seg[][]; rows: Seg[][][]; below: Seg[][]; right: boolean[]; /** its image: a picture, or a chart as drawn */ art?: LaidArt; /** a person with their portrait: the lines that stand beside the picture (`art`; none: its place, empty) */ beside?: Seg[][]; /** her Map turned: it stands alone on its page, this big in inches */ sheet?: { w: number; h: number } }
 export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: number; alt: string; /** her Family Tree stands in the middle of her words' width, as on her Page */ center?: true }
@@ -274,7 +278,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const base = title === null ? 1 : 2;
   const head = (name: string, level: number, font?: string, size?: number): Block => ({ heading: Math.min(6, level), lines: [[seg(name, { font })]], ...(size ? { size } : {}) });
   const big = chosen.reduce((m, p) => Math.max(m, p.headSize ?? 0), 0);
-  if (title !== null) body.push(head(title, 1, undefined, big ? big + 3 : undefined));
+  if (title !== null) body.push({ ...head(title, 1, undefined, big ? big + 3 : undefined), mark: 'Title' });
   if (plan && plan.rows.length > 0) {
     body.push(head(plan.label, base));
     for (const r of plan.rows) body.push({ list: true, ...(r.depth ? { depth: r.depth } : {}), lines: [[seg(`${r.number} ${r.title}`, {})]] });
@@ -311,14 +315,17 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       const after = words[i + 1];
       b.lead = after && !after.heading && !opens(after) ? 'next' : 'self';
     });
-    if (name) body.push(head(name, base + Math.max(0, Math.min(2, p.level)), p.face, p.headSize));
+    const deep = Math.max(0, Math.min(2, p.level));
+    if (name) body.push({ ...head(name, base + deep, p.face, p.headSize), mark: `Name${deep}` });
     if (p.wordIndex && words.length > 0) {
       // Word lays its two columns under a break of its own: a mark of hers in the field's own first paragraph leaves a blank line over the first letter (seen in Word), so it goes in the paragraph above
       const above = body[body.length - 1];
       if (above && !above.figure) above.loose = 'after'; else words[0].loose = 'before';
       words[0].fieldStart = true; words[words.length - 1].fieldEnd = true;
     }
-    body.push(...words, ...foot);
+    // a Heading 1 of her own, inside the words, is marked too: a reader would take an unmarked one for a new chapter added in Word
+    body.push(...words.map((w) => (w.heading === 1 ? { ...w, mark: 'Keep' } : w)), ...foot);
+    if (!name && body.length > from) body[from] = { ...body[from]!, mark: `Start${deep}` };
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
     if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh ? { fresh: true } : {}) };
   }

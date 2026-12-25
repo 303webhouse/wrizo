@@ -153,6 +153,10 @@ export const VISUAL_SEARCH: Readonly<Record<string, readonly string[]>> = {
   "visual-chart": ["chart", "graph", "data visualization", "sketch"],
   "visual-graphic": ["infographic", "layout", "figure", "data journalism"],
   "visual-loop": ["game loop", "core loop", "game design", "loops"],
+  "visual-splash": ["splash", "splash page", "strips", "panels"],
+  "visual-manga": ["manga", "right to left", "japanese comic"],
+  "visual-yonkoma": ["yonkoma", "4koma", "four panel", "gag strip"],
+  "visual-scroll": ["webtoon", "vertical comic", "scroll", "webcomic"],
 };
 
 const TABLE: Record<SearchKind, Readonly<Record<string, readonly string[]>>> = { preset: PRESET_SEARCH, structure: STRUCTURE_SEARCH, deck: DECK_SEARCH };

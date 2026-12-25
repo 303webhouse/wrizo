@@ -12,6 +12,7 @@
 // to those same defaults at paint time (the read boundary IS the validation —
 // see the note above tipOf below).
 import type { Letter, Stroke, StrokeInk, StrokeNib, StrokeShape, StrokeTip } from '../types';
+import { isAlong, onName, paintAlong } from './inkAlong';
 import { MAP_LINES, paintMapLine, type MapLine } from './mapLines';
 
 export const INK_LINE_WIDTH = 1.4; // thin
@@ -20,7 +21,16 @@ export const ERASER_WIDTH = 22; // S25 pass tunes this
 // the read-side defaults ARE the migration: a stroke with no tip/nib/ink renders as pen, regular, the theme's default ink - exactly as before; nothing is written to an old stroke [ink §1]
 export const TIP_DEFAULT: StrokeTip = 'pen';
 export const NIB_DEFAULT: StrokeNib = 'regular';
-export const TIPS: readonly StrokeTip[] = ['pen', 'pencil', 'marker'];
+/** The brushes, in the five groups her Brushes row shows them in (Line, Paint, Dry, Tone, Letter). */
+export const BRUSH_GROUPS: readonly (readonly StrokeTip[])[] = [['pen', 'fineliner', 'brushpen'], ['marker', 'flat', 'wash', 'airbrush'], ['pencil', 'charcoal', 'crayon'], ['dottone', 'hatching'], ['broadnib', 'signpen']];
+export const TIPS: readonly StrokeTip[] = BRUSH_GROUPS.flat();
+// the library's eleven are painted by inkBrushes.ts; the first three are painted here
+const FIRST: readonly StrokeTip[] = ['pen', 'pencil', 'marker'];
+export const inLibrary = (tip: StrokeTip): boolean => !FIRST.includes(tip);
+// the brushes a pen's pressure shapes
+export const PRESSABLE: readonly StrokeTip[] = ['pen', 'pencil', 'brushpen', 'charcoal', 'crayon'];
+// painted dot by dot, with a layer or a grain: an SVG file takes each of these as a picture
+export const RASTER_TIPS: readonly StrokeTip[] = ['flat', 'wash', 'airbrush', 'charcoal', 'crayon', 'dottone', 'hatching'];
 export const NIBS: readonly StrokeNib[] = ['fine', 'regular', 'broad'];
 // The desk's four inks, in the order they sit on the desk (item83-ink-pass.md
 // §0.5). Order is the swatch order; the array IS the enum's roster, so a fifth
@@ -267,6 +277,9 @@ const NIB_WIDTHS: Record<StrokeTip, Record<StrokeNib, number>> = {
   pen:    { fine: 0.9, regular: INK_LINE_WIDTH, broad: 2.4 },
   pencil: { fine: 0.8, regular: 1.15,           broad: 2.0 },
   marker: { fine: 3.2, regular: 5.4,            broad: 8.6 },
+  fineliner: { fine: 0.8, regular: 1.2, broad: 2 }, brushpen: { fine: 3, regular: 6, broad: 12 }, flat: { fine: 6, regular: 12, broad: 20 }, wash: { fine: 14, regular: 24, broad: 36 },
+  airbrush: { fine: 16, regular: 28, broad: 40 }, charcoal: { fine: 6, regular: 12, broad: 22 }, crayon: { fine: 5, regular: 9, broad: 14 }, dottone: { fine: 10, regular: 18, broad: 28 },
+  hatching: { fine: 10, regular: 18, broad: 28 }, broadnib: { fine: 3, regular: 5, broad: 9 }, signpen: { fine: 4, regular: 7, broad: 11 },
 };
 
 // How each tip lays its ink down. Alpha and composite only — the COLOUR is
@@ -280,6 +293,7 @@ export const TIP_ALPHA: Record<StrokeTip, number> = {
   pencil: 0.62,
   // A marker is translucent by nature — that translucency IS the overlap.
   marker: 0.4,
+  fineliner: 1, brushpen: 1, flat: 0.92, wash: 0.35, airbrush: 0.9, charcoal: 0.85, crayon: 0.95, dottone: 1, hatching: 1, broadnib: 1, signpen: 1,
 };
 
 /**
@@ -300,7 +314,7 @@ export const nearestNib = (tip: StrokeTip, width: number): StrokeNib => NIBS.red
 
 // VISUAL 1b.1 - PEN PRESSURE (data D1). A stroke with `press` was drawn with a real pen: half pressure is the tip's own width, a feather touch about 0.4 of it, the hardest 1.6. A marker is a flat nib
 // and an eraser a flat rubber, whatever a row says.
-export const pressedOf = (stroke: Stroke): boolean => stroke.press === true && !stroke.eraser && tipOf(stroke) !== 'marker';
+export const pressedOf = (stroke: Stroke): boolean => stroke.press === true && !stroke.eraser && PRESSABLE.includes(tipOf(stroke));
 const pressWidth = (width: number, p: number | undefined): number => width * (0.4 + 1.2 * (typeof p === 'number' && p >= 0 && p <= 1 ? p : 0.5));
 
 // one filled shape (a round end at every sample, joined by quads, all wound the same way), so a see-through ink never paints a joint twice. It follows the same curve the flat line does.
@@ -319,6 +333,11 @@ function fillPressed(ctx: CanvasRenderingContext2D, P: { x: number; y: number }[
   for (let i = 1; i < P.length - 1; i++) curve(P[i], { x: (P[i].x + P[i + 1].x) / 2, y: (P[i].y + P[i + 1].y) / 2 }, (r[i] + r[i + 1]) / 2);
   const end = P[P.length - 1], from = dots[dots.length - 1];
   if (P.length > 1) curve({ x: (from.x + end.x) / 2, y: (from.y + end.y) / 2 }, end, r[r.length - 1]);
+  fillDots(ctx, dots);
+}
+
+/** One filled shape through round places of their own widths (a pressed line; the Brush Pen and Charcoal). */
+export function fillDots(ctx: CanvasRenderingContext2D, dots: readonly { x: number; y: number; r: number }[]): void {
   ctx.beginPath();
   for (let i = 0; i < dots.length; i++) {
     const b = dots[i];
@@ -433,7 +452,10 @@ export function strokeAt(strokes: Stroke[], x: number, y: number, sheetW: number
     const pts = st.points;
     if (!pts || pts.length === 0) continue;
     // VISUAL 2.3: lettering is taken anywhere within it, not only on its outline
-    if (letterOf(st)) { const b = strokeBox(st); if (b && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) return i; }
+    if (letterOf(st)) {
+      if (isAlong(st)) { if (onName(st, x, y)) return i; continue; }   // a name along a line is taken on its line, not anywhere in the box round it (MAPS)
+      const b = strokeBox(st); if (b && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) return i;
+    }
     const tol = strokeWidth(st) / 2 + HIT_SLOP_PX;
     const tol2 = tol * tol;
     if (pts.length === 1) {
@@ -576,6 +598,19 @@ export function clampDelta(box: { x0: number; y0: number; x1: number; y1: number
   return { dx: cx, dy: cy };
 }
 
+// THE BRUSH LIBRARY'S DOOR: its painting is a piece of its own, fetched when one of the eleven is first wanted (or the Ink tab first opens)
+let brushes: ((job: import('./inkBrushes').BrushJob) => void) | null = null;
+let coming: Promise<void> | null = null;
+const painters = new Set<() => void>();
+export function loadBrushes(): Promise<void> {
+  coming ??= import('./inkBrushes').then((m) => { brushes = m.paintBrush; painters.forEach((paint) => paint()); }).catch(() => { coming = null; });
+  return coming;
+}
+/** A painter that drew while the library was on its way paints again when it has come. */
+export function onBrushes(paint: () => void): () => void { painters.add(paint); return () => { painters.delete(paint); }; }
+/** Before a file is made: the library, if these strokes want it. */
+export const brushesFor = (strokes: readonly Stroke[]): Promise<void> => (strokes.some((s) => !s.eraser && inLibrary(tipOf(s))) ? loadBrushes() : Promise.resolve());
+
 // Render one stroke. Points are stored normalized (0..1 by the sheet's width);
 // denormalize by the current sheet width — the same scale on both axes — so a
 // circle stays a circle at any width. Smoothing: quadratic midpoints through the
@@ -622,7 +657,13 @@ export function renderStroke(
   }
 
   const letter = letterOf(stroke);   // VISUAL 2.3: lettering paints its balloon and her words
+  if (letter && isAlong(stroke)) { paintAlong(ctx, stroke, sheetW, paint, look); ctx.restore(); return; }   // a name along its line (MAPS)
   if (letter) { paintLetter(ctx, letter, pts, sheetW, paint, lineWidth); ctx.restore(); return; }
+  // the brush library: fetched the first time it is wanted, and every painter told to paint again when it has come; until then the stroke stands as a pen's
+  if (!stroke.eraser && inLibrary(tip) && !(MAP_LINES.includes(stroke.line as MapLine))) {
+    if (brushes) { brushes({ ctx, stroke, tip, P: pts.map((p) => ({ x: p.x * sheetW, y: p.y * sheetW })), paint, width: lineWidth, unit: lineWidth / (strokeWidth(stroke) || 1), alpha: alphaOf(stroke), pressed: pressedOf(stroke) }); ctx.restore(); return; }
+    void loadBrushes();
+  }
   // a map's river, road or border (TUTOR-B); an erase has no such mark
   if (!stroke.eraser && MAP_LINES.includes(stroke.line as MapLine)) { paintMapLine(ctx, stroke.line as MapLine, pts.map((p) => ({ x: p.x * sheetW, y: p.y * sheetW })), sheetW, paint, !!darkInk, look); ctx.restore(); return; }
 

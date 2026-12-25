@@ -13,7 +13,8 @@ export function inkMark(strokes: Stroke[]): string {
   for (const s of strokes) {
     const a = s.points[0], z = s.points[s.points.length - 1];
     mark += `;${s.points.length}${s.eraser ? 'e' : ''}${a ? `,${a.x.toFixed(5)},${a.y.toFixed(5)},${z.x.toFixed(5)},${z.y.toFixed(5)}` : ''}`;
-    if (s.letter) mark += JSON.stringify(s.letter.text);   // VISUAL 2.3: words changed elsewhere are changed ink too
+    if (s.letter) mark += JSON.stringify(s.letter.text) + (s.along ?? '');   // VISUAL 2.3: words changed elsewhere are changed ink too (and a name's capitals, MAPS)
+    if (s.group) mark += `g${s.group}`;   // and so is grouping done elsewhere
   }
   return mark;
 }

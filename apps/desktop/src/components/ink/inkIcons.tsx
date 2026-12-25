@@ -1,3 +1,4 @@
+import { BrushSample } from './BrushSample';
 import type { StrokeTip } from '../../types';
 
 // ITEM 121 I4 — THE TIPS, as inline SVG (R8: the desk's glyphs are drawn, not
@@ -28,6 +29,18 @@ export const TIP_ICONS: Record<StrokeTip, React.ReactNode> = {
       <path d="M2.6 13.4 4.8 11.2" strokeLinecap="round" />
     </svg>
   ),
+  // the library's eleven: a short stroke made with the brush itself (BrushSample.tsx)
+  fineliner: <BrushSample tip="fineliner" w={18} h={16} />,
+  brushpen: <BrushSample tip="brushpen" w={18} h={16} />,
+  flat: <BrushSample tip="flat" w={18} h={16} />,
+  wash: <BrushSample tip="wash" w={18} h={16} />,
+  airbrush: <BrushSample tip="airbrush" w={18} h={16} />,
+  charcoal: <BrushSample tip="charcoal" w={18} h={16} />,
+  crayon: <BrushSample tip="crayon" w={18} h={16} />,
+  dottone: <BrushSample tip="dottone" w={18} h={16} />,
+  hatching: <BrushSample tip="hatching" w={18} h={16} />,
+  broadnib: <BrushSample tip="broadnib" w={18} h={16} />,
+  signpen: <BrushSample tip="signpen" w={18} h={16} />,
 };
 
 // Select: a dashed catch with a corner held.

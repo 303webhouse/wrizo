@@ -196,7 +196,9 @@ async function checks(src) {
   //> const OUT = ['store/commentAnchors.ts'];
   //> const OUT = ['store/commentAnchors.ts', 'mobile/phonePage.ts'];
   // (Fable, Dec 24, L116: the phone shows her highlights and comments over her words, read only: mobile/phoneMarks.ts finds them with the engine's own locate and makes none.)
-  const OUT = ['store/commentAnchors.ts', 'mobile/phonePage.ts', 'mobile/phoneMarks.ts'];
+  //> const OUT = ['store/commentAnchors.ts', 'mobile/phonePage.ts', 'mobile/phoneMarks.ts'];
+  // (Fable, Dec 24, L118: she highlights and Comments on the phone, mobile/PhoneMarking.tsx, by the desk's own markOps: it makes none itself; store/carryPageSettings.ts names one type.)
+  const OUT = ['store/commentAnchors.ts', 'mobile/phonePage.ts', 'mobile/phoneMarks.ts', 'mobile/PhoneMarking.tsx', 'store/carryPageSettings.ts'];
   const strangers = readers.filter((r) => ![...TIP0, ...TIP1, ...OUT].includes(r.split(path.sep).join('/')));
   const makers = readers.filter((r) => /\b(makeMark|addMark)\b/.test(lf(fs.readFileSync(path.join(SRC, r), 'utf8')))).map((r) => r.split(path.sep).join('/'));
   ok('P3: a mark is made in ONE place, a press she makes (store/markOps.ts paint): only tip 0\'s five files and tip 1\'s three (markOps, markDraw, markState) read the module or `pageSettings.marks`, and nothing else calls makeMark or addMark', strangers.length === 0 && makers.length === 1 && makers[0] === 'store/markOps.ts', { strangers, makers }); void readers;
@@ -272,7 +274,9 @@ async function checks(src) {
 
   // R  READ
   const rd = M.readPageMarks([{ id: 'a', q: 'x y', pre: 'p', post: 'q', c: 2, at: T(1), note: 'n'.repeat(900) }, { id: 'b', q: '', pre: '', post: '', c: 1, at: T(1) }, { id: 'a', q: 'dup', pre: '', post: '', c: 1, at: T(1) }, { id: 'c', q: 'ok', pre: '', post: '', c: 7, at: T(1) }, 'junk', null, { id: 'g', q: 'gone', pre: '', post: '', c: 1, at: T(1), gone: true }]);
-  ok('R1: a stored list read safely: junk dropped, an empty q dropped, a repeated id dropped, a colour outside the three made the first, a note cut at 500, a delete kept', J(rd.map((m) => m.id)) === J(['a', 'c', 'g']) && rd[0].note.length === 500 && rd[1].c === 1 && rd[2].gone === true && J(M.readPageMarks('x')) === '[]' && J(M.readPageMarks(undefined)) === '[]', rd);
+  //> ok('R1: a stored list read safely: junk dropped, an empty q dropped, a repeated id dropped, a colour outside the three made the first, a note cut at 500, a delete kept', J(rd.map((m) => m.id)) === J(['a', 'c', 'g']) && rd[0].note.length === 500 && rd[1].c === 1 && rd[2].gone === true && J(M.readPageMarks('x')) === '[]' && J(M.readPageMarks(undefined)) === '[]', rd);
+  // SUCCESSOR (MOBILE-B; Fable, Dec 24, 8:21 pm: two wordings kept one under the other are longer than one typed)
+  ok('R1: a stored list read safely: junk dropped, an empty q dropped, a repeated id dropped, a colour outside the three made the first, a long note read back whole (two wordings kept together), a delete kept', J(rd.map((m) => m.id)) === J(['a', 'c', 'g']) && rd[0].note.length === 900 && rd[1].c === 1 && rd[2].gone === true && J(M.readPageMarks('x')) === '[]' && J(M.readPageMarks(undefined)) === '[]', rd);
   ok('R2: pre and post are cut to 24 characters, the side that touches the words', (() => { const m = M.makeMark('x'.repeat(40) + 'WORDS' + 'y'.repeat(40), 40, 45, 1, 'z', T(1)); return m.pre === 'x'.repeat(24) && m.post === 'y'.repeat(24) && m.q === 'WORDS'; })());
   let lst = []; for (let i = 0; i < 200; i++) lst = M.addMark(lst, M.makeMark(big, i * 20 + 3, i * 20 + 9, 1, 'c' + i, T(1)));
   const full = M.addMark(lst, M.makeMark(big, 5000, 5006, 1, 'extra', T(1)));

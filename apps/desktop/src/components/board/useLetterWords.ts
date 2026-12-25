@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { letterOf } from '../../store/ink';
 import { inkForget, inkTyped } from '../../store/inkHistory';
+import { isAlong } from '../../store/inkAlong';
 import { plainWords } from '../../store/inkLetter';
 import type { Stroke } from '../../types';
 
@@ -51,10 +52,22 @@ export function useLetterWords(strokes: Stroke[], onStrokes: (next: Stroke[]) =>
     at.stepped = true;
     put(next);
   };
+  // a name along a line (MAPS): the map's capitals, or hers
+  const setCaps = (map: boolean) => {
+    const at = wordsRef.current;
+    const before = strokesRef.current;
+    const stroke = at ? before[at.i] : undefined;
+    const along = map ? 'look' as const : 'typed' as const;
+    if (!at || !stroke || !isAlong(stroke) || stroke.along === along) return;
+    const next = before.map((s, j) => (j === at.i ? { ...stroke, along } : s));
+    inkTyped(historyKey, next, at.fresh || at.stepped ? undefined : before);
+    at.stepped = true;
+    put(next);
+  };
   // taken away by another road (Delete, an Undo, another device): its words close
   useEffect(() => {
     const at = wordsRef.current;
     if (at && !(strokes[at.i] && letterOf(strokes[at.i]))) { wordsRef.current = null; setWords(null); }
   }, [strokes]);
-  return { words, wordsRef, strokesRef, endWords, openWords, typeWords };
+  return { words, wordsRef, strokesRef, endWords, openWords, typeWords, setCaps };
 }

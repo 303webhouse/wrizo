@@ -3,6 +3,7 @@ import type { NavigateFunction } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { requestOpen, noteClosed, registerDrawer } from '../store/menusDrawers';
 import { onePanelAt } from '../store/pageScale';
+import { OPEN_SHORTCUTS } from '../store/shortcuts';
 import { distractionFreeMarked } from '../store/ambianceDial';
 import { CascadeSurvey } from './CascadeSurvey';
 import { PlaceBlock } from './PlaceBlock';
@@ -231,6 +232,13 @@ export function useCascade({ subject, project, navigate }: CascadeProps): { stri
   // ARBOR (the Wrizors' rail NIT): while a pop-out is open, the room beside the page for it (reorg/railRoom.ts; under the switch only)
   useRailRoom(reorg, state.category);
   const currentEntryId = subject.entry.id;
+
+  // the "?" in the More menu: Settings opens, and its Keyboard Shortcuts fold with it (components/settings/ShortcutsFold.tsx)
+  useEffect(() => {
+    const show = () => setState({ category: 'settings', survey: null, docked: false });
+    window.addEventListener(OPEN_SHORTCUTS, show);
+    return () => window.removeEventListener(OPEN_SHORTCUTS, show);
+  }, []);
 
   // the two-drawer law: this drawer registers its close path, so an exclusion handoff shuts it exactly as a click would [Cascade §4]
   useEffect(() => registerDrawer('cascade', () => setState(REST)), []);

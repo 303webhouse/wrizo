@@ -26,6 +26,8 @@ import { MarksBar } from '../components/MarksBar';
 import { NameOffer } from '../components/NameOffer';
 import { FillNotice } from '../components/FillNotice';
 import { MarkNumbers } from '../components/MarkNumbers';
+import { TrackSigns } from '../reorg/TrackSigns';
+import { trackMenu } from '../reorg/TrackChanges';
 import { MarkBox } from '../components/MarkBox';
 import { ModeSwitcher } from '../components/ModeSwitcher';
 import { ModeStage, PEN_INKS } from '../components/ModeStage';
@@ -1137,6 +1139,20 @@ function PageEditorView({ id }: { id: string }) {
     document.addEventListener('keydown', onKey, true);
     return () => { document.removeEventListener('contextmenu', onCtx, true); document.removeEventListener('keydown', onKey, true); };
   }, []);
+  // TRACK CHANGES (TRUST, Dec 24; reorg/TrackChanges.tsx): Give Back and Take Out come in here, so they are an ordinary edit of her Page: one undo step, saved as her typing is, drawn through the rows
+  const trackWrite = useRef<(next: string, caret: number) => void>(() => {});
+  trackWrite.current = (next, caret) => {
+    const el = editorRef.current;
+    if (!el || (mode !== 'drafting' && mode !== 'revise')) return;
+    getRegisteredUndoStack(el)?.record({ text: next, caret }, 'atomic');
+    onTextChange(next);
+    if (!writeRows(el, next, caret, null)) decorateEditorFor(el, next, caret, setCaretOffset, t => decorateMarkdownForCard(t, null));
+  };
+  useEffect(() => {
+    const on = (e: Event) => { const d = (e as CustomEvent<{ id: string; text: string; caret: number }>).detail; if (d?.id === id) trackWrite.current(d.text, d.caret); };
+    window.addEventListener('wz-track-write', on);
+    return () => window.removeEventListener('wz-track-write', on);
+  }, [id]);
   if (!realEntry) return <Navigate to="/" replace />;
 
   // The template picker (Sliver, Templates; Draft and later strips, never Free Write): Blank, Screenplay, Outline, Title Page, Bibliography. The host owns the act: an EMPTY page (no words, no ink) takes the choice in place; a page WITH words or ink never moves, and the choice opens a NEW page in the same home, whose chip reads "Opened as a new page · Back". Pressing the current choice changes nothing. A template is a lens set through patchPageSettings, as `kind` is; on an unborn page it rides the address. [PageEditor §13]
@@ -1254,7 +1270,7 @@ function PageEditorView({ id }: { id: string }) {
       {/* after Fill This Space: what moved, with one Undo (MOBILE-B) */}
       <FillNotice entryId={id} />
       {/* HER MARKS (Marks tip 1): the small bar over selected words, a portal over the page, never in it; none of it while Publish lies over the Page */}
-      {realEntry && !unborn && !titleSheet && !layoutPick && !publishing && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} index={mode === 'revise' ? selIndex : undefined} /><MarkNumbers entryId={id} /><MarkBox entryId={id} /></>}
+      {realEntry && !unborn && !titleSheet && !layoutPick && !publishing && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} index={mode === 'revise' ? selIndex : undefined} /><MarkNumbers entryId={id} /><TrackSigns key={id} entryId={id} press={mode === 'revise'} /><MarkBox entryId={id} /></>}
       {/* a Card's name as she types it, offered under her caret; in Revise, the steel line under a connected one (MOBILE-B) */}
       {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <NameOffer entryId={id} editorRef={editorRef} mode={mode} epoch={remount} />}
       {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}
@@ -1514,10 +1530,13 @@ function PageEditorView({ id }: { id: string }) {
   // Nothing else opens it: a caret, a single word or a click off the selection keeps the browser's own menu (its spelling suggestions); Free Write and a held Typewriter have no format at all (pages/pageMenu.ts).
   pageMenuRef.current = (x, y) => {
     const el = editorRef.current;
-    if (mode !== 'drafting' || !el || typewriterForPage(id, textRef.current.trim().length === 0)) return false;
+    // Draft as before; in Revise the menu opens only for Track Changes' two lines (TRUST, Dec 24)
+    if ((mode !== 'drafting' && mode !== 'revise') || !el || (mode === 'drafting' && typewriterForPage(id, textRef.current.trim().length === 0))) return false;
     const r = wordsSelectedIn(el);
     if (!r || (x !== null && y !== null && !pointOnRange(r, x, y))) return false;
     const at = r.getBoundingClientRect();
+    const changes = trackMenu(id, getSelectionOffsets(el), dt);
+    if (mode === 'revise') { if (!changes.length) return false; openContextMenu(x ?? at.left, y ?? at.bottom, changes); return true; }
     openContextMenu(x ?? at.left, y ?? at.bottom, [
       { group: dt('stylingHeading'), picks: [
         { id: 'bold', label: dt('stylingBold'), mark: 'B', onSelect: () => applyRailFormat('bold') },
@@ -1526,6 +1545,7 @@ function PageEditorView({ id }: { id: string }) {
         // Copy All, last on the same line (on a second line, B's name tip stands on top of it as the menu opens); it copies the whole page, as the Front menu's icon does
         { id: 'copy-all', label: dt('actionCopy'), mark: <CopyIcon />, onSelect: () => { void doCopy('words'); } },
       ] },
+      ...(changes.length ? [null, ...changes] : []),
     ]);
     return true;
   };

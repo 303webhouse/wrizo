@@ -4,8 +4,10 @@
 // and NOTHING SAVED (the session keeps a board's scale when she leaves and comes back; a reload reads 1.00). The board's pointer maths already carries the scale (getBoardScale, 1 everywhere else).
 // THE BAR: out, the readout, in, laid OVER the frame's lower-left corner (an overlay: it takes no room, so neither the frame nor any card moves). The readout is the way home (a click is Ctrl + 0).
 // Its words are the lexicon's existing keys (Zoom, Zoom Out, Zoom In, Reset zoom (Ctrl + 0)); the figure is each theme's own: Arbor a whole percent, Machina two decimals and a times sign.
-// Flux keeps its own (the Schema mounts the camera under ?flux3=1), so this is gated to the two themes and never mounts twice.
-import type { RefObject } from 'react';
+// Flux keeps its own (the Schema mounts the camera under ?flux3=1), so this is gated to the themes named below and never mounts twice.
+// NOMAD (NOMAD; Fable, Dec 24, 3:40 pm: "Nomad's Board is the only one with no zoom of its own. Give it what the others have"): the same camera and the same bar, dressed in styles/nomad-board.css. Its points of light stand
+// clear of her Cards, so they are told when a zoom has come to rest.
+import { useEffect, type RefObject } from 'react';
 import { useTheme } from '../store/theme';
 import { useAmbianceDial } from '../store/ambianceDial';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -23,15 +25,16 @@ interface Props {
 
 export function BoardZoom(props: Props) {
   const theme = useTheme();
-  const on = theme === 'plateau' || theme === 'machina';
-  return on ? <Camera {...props} machina={theme === 'machina'} /> : null;
+  const on = theme === 'plateau' || theme === 'machina' || theme === 'nomad';
+  return on ? <Camera {...props} machina={theme === 'machina'} nomad={theme === 'nomad'} /> : null;
 }
 
-function Camera({ wrapRef, canvasRef, boardId, zTop, machina }: Props & { machina: boolean }) {
+function Camera({ wrapRef, canvasRef, boardId, zTop, machina, nomad }: Props & { machina: boolean; nomad: boolean }) {
   const dial = useAmbianceDial();
   const { t } = useDeskLexicon();
   const s = useBoardScale();
   useFluxCamera({ wrapRef, canvasRef, boardId, active: true, motion: dial > 0 });
+  useEffect(() => { if (!nomad) return undefined; const rest = window.setTimeout(() => document.dispatchEvent(new Event('wz-board-moved')), 180); return () => window.clearTimeout(rest); }, [nomad, s]);
   const figure = machina ? `${s.toFixed(2)}×` : `${Math.round(s * 100)}%`;
   // the bar takes its own presses only: a press on it never reaches the board (no card made, no selection dropped)
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();

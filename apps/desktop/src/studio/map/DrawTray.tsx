@@ -210,7 +210,7 @@ export default function DrawTray({ canvas, area, held, cover, look, night, width
         <div role="group" aria-label={words.place} style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
           {PLACE_KINDS.map((k) => (
             <button key={k} type="button" data-draw-kind={k} aria-pressed={kind === k} title={words.kinds[k]} aria-label={words.kinds[k]} onClick={() => setKind(k)}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: kindPx, height: kindPx, padding: 0, margin: 0, cursor: 'pointer', background: filled, color: 'var(--text-hi)', border: 0, outline: kind === k ? '2px solid var(--brass)' : 'none' }}>
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: kindPx, height: kindPx, padding: 0, margin: 0, cursor: 'pointer', background: filled, color: 'var(--text-hi)', border: 0, outline: kind === k ? '2px solid var(--brass)' : undefined }}>
               <Sign kind={k} />
             </button>
           ))}

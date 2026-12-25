@@ -43,7 +43,7 @@ export function selectionBox(strokes: Stroke[], indices: number[]): SelBox | nul
 }
 
 // the erase clause (as a move's, ink.ts strokeGroupAt): a rub that touches the taken ink goes where it goes, or the rubbed-out parts would come back
-function withErasers(strokes: Stroke[], ink: number[]): number[] {
+export function withErasers(strokes: Stroke[], ink: number[]): number[] {
   const all = selectionBox(strokes, ink);
   if (!all) return [];
   const out = new Set(ink);

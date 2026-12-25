@@ -97,15 +97,18 @@ try {
     await frame('page');
     const seen = await js("(() => { const p = document.querySelector('.mc-page'); const of = (c) => Array.from(p.querySelectorAll('.wz-mk-' + c), (e) => e.textContent).join(''); const bg = (c) => { const e = p.querySelector('.wz-mk-' + c); return e ? getComputedStyle(e).backgroundColor : null; }; return { one: of(1), two: of(2), grounds: [bg(1), bg(2)], words: p.innerText }; })()");
     ok('M1 her highlight and her comment stand over her words in their colors', seen.one === 'Maren Oake' && seen.two === 'down before the boats' && seen.grounds[0] !== seen.grounds[1] && !!seen.grounds[0] && seen.words.includes('Maren Oake came down before the boats and counted twice.') && !seen.words.includes('**') && !seen.words.includes('on the computer'), { seen });
-    const sheet = () => js("document.querySelector('[data-mc-mark]')?.innerText ?? null");
+    const sheet = () => js("(() => { const s = document.querySelector('[data-mc-mark]'); return s ? s.innerText + ' ' + (s.querySelector('textarea')?.value ?? '') : null; })()");
     await js("document.querySelector('.wz-mk-1')?.click(); null"); await sleep(300);
     const onPlain = await sheet();
+    await js("document.querySelector('[data-mc-mark] [data-mc-markshut]')?.click(); null"); await sleep(300);
     await js("document.querySelector('.wz-mk-2')?.click(); null"); await sleep(400);
     await frame('comment');
     const onComment = await sheet();
     await js("document.querySelector('[data-mc-mark] [data-mc-markshut]')?.click(); null"); await sleep(300);
     const shut = await sheet();
-    ok('M2 a press on a comment opens it at the foot, and it shuts; a highlight opens nothing', onPlain === null && (onComment || '').includes('Say how early.') && (onComment || '').includes('down before the boats') && shut === null, { onPlain, onComment, shut });
+    //> ok('M2 a press on a comment opens it at the foot, and it shuts; a highlight opens nothing', onPlain === null && (onComment || '').includes('Say how early.') && (onComment || '').includes('down before the boats') && shut === null, { onPlain, onComment, shut });
+    // SUCCESSOR (MOBILE-B; Fable, Dec 24, 8:06 pm: a press on any mark of hers opens it, to change or remove it)
+    ok('M2 a press on a mark opens it at the foot, its Comment in it, and it shuts', onPlain !== null && !onPlain.includes('Say how early.') && (onComment || '').includes('Say how early.') && (onComment || '').includes('down before the boats') && shut === null, { onPlain, onComment, shut });
     const moved = await js("document.querySelector('[data-mc-marksmoved]')?.innerText ?? ''");
     ok('M3 a comment whose words changed is listed at the foot with its words', moved.includes('the tide was low') && moved.includes('Was it?') && !moved.includes('Say how early.'), { moved });
   });

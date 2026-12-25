@@ -21,6 +21,7 @@ import { cardFacts } from './phonePage';
 import { PRINTS_OTHERWISE, shown } from './phoneMarks';
 import { PhoneLand } from './PhoneLand';
 import { wantLine } from './wantLine';
+import { scrolledTo, scrollPageTo } from './panes';
 
 type T = (term: DeskTermId) => string;
 
@@ -105,7 +106,7 @@ export function PhonePerson({ t, kind, boardId, boxes, card, untitled, photo, op
   const [said, setSaid] = useState<Said | null>(null);
   useEffect(() => {
     setSaid(null);
-    if (!left.has(card.id)) window.scrollTo(0, 0);
+    if (!left.has(card.id)) scrollPageTo(0);
     const read = () => setSaid(saidOf(boardId, card.id, untitled));
     const soon = window.setTimeout(read, 30);   // the figure and the facts stand first
     const off = subscribe(read);
@@ -115,7 +116,7 @@ export function PhonePerson({ t, kind, boardId, boxes, card, untitled, photo, op
     const y = said ? left.get(card.id) : undefined;
     if (y === undefined) return;
     left.delete(card.id);
-    window.scrollTo(0, y);
+    scrollPageTo(y);
   }, [said, card.id]);
 
   const facts = cardFacts(boxes, card, untitled);
@@ -155,7 +156,7 @@ export function PhonePerson({ t, kind, boardId, boxes, card, untitled, photo, op
             {said.lines.map((line, i) => (
               <li key={`${line.section} ${line.element ?? ''} ${line.from}`}>
                 {(i === 0 || said.lines[i - 1].where !== line.where) && <h3 className="mc-said-where">{line.where}</h3>}
-                <button type="button" data-mc-line="" onClick={() => { left.set(card.id, window.scrollY); wantLine(line.section, line.sentence, line.marks[0]); open('doc', line.section, 'read', line.section); }}><Sentence line={line} /></button>
+                <button type="button" data-mc-line="" onClick={() => { left.set(card.id, scrolledTo()); wantLine(line.section, line.sentence, line.marks[0]); open('doc', line.section, 'read', line.section); }}><Sentence line={line} /></button>
               </li>
             ))}
           </ol>

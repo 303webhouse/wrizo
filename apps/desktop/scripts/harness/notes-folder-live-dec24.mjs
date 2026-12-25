@@ -21,7 +21,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N0'];
+const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N9a', 'N10', 'N11', 'N0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  ' + c.detail.slice(0, 1200)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -191,17 +191,30 @@ await withHarness(async (app) => {
   }
   ok('N8 at 1366 x 768 the whole foot is on screen, in every theme', feet.every((f) => f.on === f.theme && f.go && f.cancel && f.says), feet);
   ok('N11 the window\'s words are its own size: large at 2560, as before at 1366', big.title >= 30 && big.sentence >= 20 && big.row >= 17 && big.sub >= 14.5 && !!small && small.title === 19 && small.row === 12 && small.sub === 11, { big, small });
-  // the device all but full: 2.4 million letters of another's, at two bytes a letter, past nine tenths of 5 MB
+  // PARKED (EXPORT, Dec 24; Fable, 5:32 pm: since her work moved into the browser's large store, the small one says nothing about the room, and filling it no longer fills the device). As it stood:
+  //> // the device all but full: 2.4 million letters of another's, at two bytes a letter, past nine tenths of 5 MB
+  //> await ev("localStorage.setItem('zz-filler', 'x'.repeat(2400000)); null");
+  //> const full = ...the plan screen's line, its press and its other chooser
+  //> ok('N9 a folder that would not fit says so before she presses, and the press is off', full.says === 'This is more than this device can hold. Choose a smaller folder.' && full.off === true && full.other === true, full);
+  const planAgain = async () => {
+    await openWindow();
+    await give(path.join(base, 'Vellmar'));
+    await until("!!document.querySelector('[data-folder-go]')", 'the plan', 15000);
+    await sleep(300);
+    return ev(`({ says: document.querySelector('[data-folder-says]')?.textContent, off: document.querySelector('[data-folder-go]')?.disabled, other: !!document.querySelector('[data-folder-choose]') })`);
+  };
+  // the browser says its store is all but full
+  await boot('machina');
+  await ev("navigator.storage.estimate = () => Promise.resolve({ usage: 9999990, quota: 10000000 }); null");
+  const full = await planAgain();
+  await frame('notes-toobig-machina-1366');
+  ok('N9 a folder that would not fit in the room the browser says is left says so before she presses, and the press is off', full.says === 'This is more than this device can hold. Choose a smaller folder.' && full.off === true && full.other === true, full);
+  // the small store filled as it was before, and the browser with room: it fits, and the press is on
   await boot('machina');
   await ev("localStorage.setItem('zz-filler', 'x'.repeat(2400000)); null");
-  await openWindow();
-  await give(path.join(base, 'Vellmar'));
-  await until("!!document.querySelector('[data-folder-go]')", 'the plan', 15000);
-  await sleep(300);
-  const full = await ev(`({ says: document.querySelector('[data-folder-says]')?.textContent, off: document.querySelector('[data-folder-go]')?.disabled, other: !!document.querySelector('[data-folder-choose]') })`);
-  await frame('notes-toobig-machina-1366');
+  const roomy = await planAgain();
   await ev("localStorage.removeItem('zz-filler'); null");
-  ok('N9 a folder that would not fit says so before she presses, and the press is off', full.says === 'This is more than this device can hold. Choose a smaller folder.' && full.off === true && full.other === true, full);
+  ok('N9a a full small store no longer holds a folder back where the browser has room for it', roomy.says !== 'This is more than this device can hold. Choose a smaller folder.' && roomy.off === false, roomy);
   ok('N0 every page and control was reached', unreached.length === 0, unreached);
   report();
 

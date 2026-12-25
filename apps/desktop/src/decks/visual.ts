@@ -29,6 +29,11 @@ export const VISUAL_PRESETS: readonly VisualRow[] = [
   row('map', 'visualMapName', 'visualMapMakes', { line: 'visualMapLine', does: 'visualMapDoes', eg: 'visualMapEg' }, 'visualMapPrompt'),
   row('thumbnail', 'visualThumbName', 'visualThumbMakes', { line: 'visualThumbLine', does: 'visualThumbDoes', eg: 'visualThumbEg' }, 'visualThumbPrompt'),
   row('comic', 'visualComicName', 'visualComicMakes', { line: 'visualComicLine', does: 'visualComicDoes', eg: 'visualComicEg', must: 'visualComicMust' }),
+  // the other page grids, beside Comic Pages (Fable, Dec 24, wave four)
+  row('splash', 'visualSplashName', 'visualSplashMakes', { line: 'visualSplashLine', does: 'visualSplashDoes', eg: 'visualSplashEg' }),
+  row('manga', 'visualMangaName', 'visualMangaMakes', { line: 'visualMangaLine', does: 'visualMangaDoes', eg: 'visualMangaEg' }),
+  row('yonkoma', 'visualYonkomaName', 'visualYonkomaMakes', { line: 'visualYonkomaLine', does: 'visualYonkomaDoes', eg: 'visualYonkomaEg' }),
+  row('scroll', 'visualScrollName', 'visualScrollMakes', { line: 'visualScrollLine', does: 'visualScrollDoes', eg: 'visualScrollEg' }),
   row('storyboard', 'visualStoryName', 'visualStoryMakes', { line: 'visualStoryLine', does: 'visualStoryDoes', eg: 'visualStoryEg' }, 'visualStoryPrompt'),
   row('character', 'visualCharacterName', 'visualCharacterMakes', { line: 'visualCharacterLine', does: 'visualCharacterDoes', eg: 'visualCharacterEg' }, 'visualCharacterPrompt'),
   row('beats', 'visualBeatsName', 'visualBeatsMakes', { line: 'visualBeatsLine', does: 'visualBeatsDoes', eg: 'visualBeatsEg' }, 'visualBeatsPrompt'),
