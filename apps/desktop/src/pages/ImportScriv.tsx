@@ -54,7 +54,8 @@ export default function ImportScriv({ given, projectId, onClose, onAnother }: { 
   const signedIn = !!getCurrentUser();
 
   useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
-  useEffect(() => { box.current?.focus(); }, []);
+  // the keys stay the window's: a button she pressed goes when the window changes under it (Make It, Undo), and they would be left on nothing
+  useEffect(() => { const b = box.current; if (b && !b.contains(document.activeElement)) b.focus(); }, [step.at]);
   useEffect(() => {
     let stale = false;
     const now = (s: Step) => { if (!stale) set(s); };
