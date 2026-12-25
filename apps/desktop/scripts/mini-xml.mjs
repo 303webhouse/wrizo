@@ -14,6 +14,9 @@ class El {
     this.parts = [];
   }
   get textContent() { return this.parts.map((p) => (typeof p === 'string' ? p : p.textContent)).join(''); }
+  // odt.ts reads a paragraph's words between its elements, as the browser gives them
+  get childNodes() { return this.parts.map((p) => (typeof p === 'string' ? { nodeType: 3, textContent: p } : p)); }
+  get nodeType() { return 1; }
   getAttribute(q) { return this.attrs.has(q) ? this.attrs.get(q) : null; }
   hasAttribute(q) { return this.attrs.has(q); }
   find(ns, local) {

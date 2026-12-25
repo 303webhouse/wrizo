@@ -17,6 +17,8 @@
 //   D15 the habits of Google Docs' and Word's web pages (classes, sibling lists, page breaks, notes, typed marks, tracked words), and a page that asks for things: nothing is asked, the words come
 //   D16 story.rtf (LibreOffice's Rich Text): the same story, its tracked change taken, notes, table, picture, lists and looks; what stays behind
 //   D17 Rich Text's own habits (code pages, Japanese, \uc, a list with no table, hidden and deleted words, a contents field, a linked picture), and a file cut short
+//   D20 story.odt (OpenDocument): the same story, its tracked change taken, notes, table, picture, lists and looks; what stays behind
+//   D21 OpenDocument's own habits (a captioned picture in a box, runs of spaces, tabs, line breaks, a contents list, a list that goes on, hidden words, a linked picture, a locked file, a spreadsheet)
 //   D19 several files at once: the first draft is opened, its pictures go with it, and the rest are counted, never dropped without a word
 //   D18 traps: a contents list whose headings link back is not notes; a footnote list's rule is no scene break; a floating picture in Rich Text comes; a nest without end is refused; 20,000 notes read at once
 // Run: node scripts/harness/import-file-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn). IMPORT_SRC=<a src folder> reads another tree's code (the red run).
@@ -34,7 +36,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const FIX = path.join(HERE, 'fixtures', 'import');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19'];
+const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21'];
 const checks = new Map();
 const ok = (name, pass, detail) => { checks.set(name, !!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 900))); };
 const check = async (name, run) => { try { await run(); } catch (e) { ok(name, false, String((e && e.message) || e)); } };
@@ -346,6 +348,69 @@ await check('D19', async () => {
   const of = (...names) => { const s = O_.sortFiles(names.map((name) => ({ name }))); return [s.draft?.name ?? null, s.pictures.map((p) => p.name), s.more]; };
   const many = of('harbor.png', 'one.md', 'two.docx', 'three.txt', 'notes.pdf'), one = of('one.md', 'harbor.png'), none = of('harbor.png');
   ok('D19', J(many) === J(['one.md', ['harbor.png'], 3]) && J(one) === J(['one.md', ['harbor.png'], 0]) && J(none) === J([null, ['harbor.png'], 0]), { many, one, none });
+});
+
+const odtWhy = async (name, bytes) => { try { await webPage(name, bytes); return 'made'; } catch (e) { return e && e.why ? e.why : 'threw ' + String((e && e.message) || e); } };
+await check('D20', async () => {
+  const w = expected['story.odt'], plan = await webPage('story.odt'), v = against(plan, w), n = notesOf(v), words = v.got.flatMap((g) => g.lines).join(' ');
+  const notes = J(n.footnotes) === J(w.footnotes) && J(n.endnotes) === J(w.endnotes);
+  const lists = v.bullets === w.lists.bullets && v.numbered.length === w.lists.numbered && v.numbered[0] === w.lists.numberedStartsAt;
+  const looks = Object.entries(w.styles).every(([k, list]) => list.every((s) => v.looks[k].includes(s))) && !v.looks.bold.includes('What She Kept') && !v.looks.italic.includes('The hours of the harbor');
+  const pics = plan.sections.flatMap((s) => s.pictures), pic = pics[0];
+  const picture = pics.length === 1 && pic.type === 'image/png' && pic.w > 280 && pic.w < 320 && pic.h > 170 && pic.h < 200 && pic.data.length > 1000;
+  ok('D20', v.wrong.length === 0 && notes && lists && looks && plan.tables === w.tables && picture && plan.tracked === true && !words.includes('slowly') && sorted(behindOf(plan)) === sorted(wantBehind(w)),
+    { wrong: v.wrong, notes: n, bullets: v.bullets, numbered: v.numbered, looks: v.looks, pics: pics.map((p) => [p.type, p.w, p.h]), tables: plan.tables, tracked: plan.tracked, behind: plan.behind });
+});
+/** A zip of stored parts, made here (the reader checks no sum). */
+function zipOf(files) {
+  const locals = [], cens = [];
+  let at = 0;
+  for (const [name, content] of Object.entries(files)) {
+    const data = Buffer.from(content), n = Buffer.from(name);
+    const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt32LE(data.length, 18); local.writeUInt32LE(data.length, 22); local.writeUInt16LE(n.length, 26);
+    const cen = Buffer.alloc(46); cen.writeUInt32LE(0x02014b50, 0); cen.writeUInt16LE(20, 4); cen.writeUInt16LE(20, 6); cen.writeUInt32LE(data.length, 20); cen.writeUInt32LE(data.length, 24); cen.writeUInt16LE(n.length, 28); cen.writeUInt32LE(at, 42);
+    locals.push(local, n, data); cens.push(cen, n); at += 30 + n.length + data.length;
+  }
+  const dir = Buffer.concat(cens), end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(Object.keys(files).length, 8); end.writeUInt16LE(Object.keys(files).length, 10); end.writeUInt32LE(dir.length, 12); end.writeUInt32LE(at, 16);
+  return new Uint8Array(Buffer.concat([...locals, dir, end]));
+}
+const ODF = ['office', 'style', 'text', 'table', 'draw'].map((n) => `xmlns:${n}="urn:oasis:names:tc:opendocument:xmlns:${n === 'draw' ? 'drawing' : n}:1.0"`).join(' ')
+  + ' xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink"';
+const odtOf = (body, auto = '', named = '', extra = {}) => zipOf({
+  mimetype: 'application/vnd.oasis.opendocument.text',
+  'content.xml': `<?xml version="1.0"?><office:document-content ${ODF}><office:automatic-styles>${auto}</office:automatic-styles><office:body><office:text>${body}</office:text></office:body></office:document-content>`,
+  'styles.xml': `<?xml version="1.0"?><office:document-styles ${ODF}><office:styles><style:style style:name="Standard" style:family="paragraph"/>${named}</office:styles></office:document-styles>`,
+  ...extra,
+});
+await check('D21', async () => {
+  const auto = '<style:style style:name="P1" style:family="paragraph" style:parent-style-name="Heading_20_1"><style:paragraph-properties fo:break-before="page"/></style:style>'
+    + '<style:style style:name="T1" style:family="text"><style:text-properties text:display="none"/></style:style>'
+    + '<style:style style:name="T2" style:family="text"><style:text-properties style:text-position="super 58%"/></style:style>'
+    + '<text:list-style style:name="L1"><text:list-level-style-number text:level="1" style:num-format="1" style:num-suffix=")"/><text:list-level-style-number text:level="2" style:num-format="a" style:num-suffix="."/></text:list-style>';
+  const named = '<style:style style:name="Heading_20_1" style:display-name="Heading 1" style:family="paragraph"><style:text-properties fo:font-weight="bold"/></style:style>'
+    + '<style:style style:name="Caption" style:family="paragraph"><style:text-properties fo:font-style="italic"/></style:style><style:style style:name="Illustration" style:family="paragraph" style:parent-style-name="Caption"/>'
+    + '<style:style style:name="Quotations" style:family="paragraph"><style:text-properties fo:font-style="italic"/></style:style>';
+  const item = (t) => `<text:list-item><text:p>${t}</text:p></text:list-item>`;
+  const body = '<text:table-of-content><text:index-body><text:p>Chapter One ...... 1</text:p></text:index-body></text:table-of-content>'
+    + '<text:h text:style-name="P1" text:outline-level="1">Chapter One</text:h>'
+    + '<text:p>Spaces<text:s text:c="3"/>and<text:tab/>a tab,<text:line-break/>a new\n      line.<text:span text:style-name="T1"> secret words</text:span> Done 2<text:span text:style-name="T2">nd</text:span>.</text:p>'
+    + '<text:p text:style-name="Quotations">A quoted line.</text:p>'
+    + `<text:list text:style-name="L1" xml:id="list1">${item('first')}<text:list-item><text:p>second</text:p><text:list>${item('inner')}</text:list></text:list-item></text:list>`
+    + '<text:p>Between.</text:p>'
+    + `<text:list text:style-name="L1" text:continue-list="list1">${item('third')}</text:list>`
+    + '<text:p><draw:frame svg:width="2in" svg:height="1in"><draw:text-box><text:p text:style-name="Illustration"><draw:frame svg:width="5.08cm" svg:height="2.54cm"><draw:image xlink:href="Pictures/p.png"/><svg:title>A lamp</svg:title></draw:frame>Illustration <text:sequence>1</text:sequence>: The lamp</text:p></draw:text-box></draw:frame></text:p>'
+    + '<text:p>Linked:<draw:frame><draw:image xlink:href="https://example.com/x.png"/></draw:frame><draw:frame><draw:object xlink:href="./Object 1"/></draw:frame><office:annotation><text:p>a comment</text:p></office:annotation></text:p>';
+  const png = bytesOf('harbor.png');
+  const made = await webPage('habits.odt', odtOf(body, auto, named, { 'Pictures/p.png': png }));
+  const v = against(made, { sections: [{ name: 'Chapter One', lines: ['Spaces   and\ta tab,\na new line. Done 2nd.', 'A quoted line.', 'first', 'second', 'inner', 'Between.', 'third', '[PICTURE] The lamp', 'Linked:'] }] });
+  const text = made.sections[0]?.text ?? '';
+  const habits = v.wrong.length === 0 && J(v.numbered) === J([1, 2, 1, 3]) && /\^nd\^/.test(text) && /> \*A quoted line\.\*/.test(text) && made.pictures === 1
+    && sorted(behindOf(made)) === sorted({ contents: 1, hiddenText: 1, linkedPictures: 1, objects: 1, comments: 1 }) && made.sections[0].pictures[0]?.w === 192 && made.sections[0].pictures[0]?.alt === 'A lamp';
+  const locked = await odtWhy('locked.odt', odtOf('<text:p>x</text:p>', '', '', { 'META-INF/manifest.xml': '<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="content.xml"><manifest:encryption-data/></manifest:file-entry></manifest:manifest>' }));
+  const sheet = await odtWhy('sheet.odt', zipOf({ mimetype: 'application/vnd.oasis.opendocument.spreadsheet', 'content.xml': '<a/>' }));
+  const bare = await odtWhy('bare.odt', odtOf('<text:p> </text:p>'));
+  ok('D21', habits && locked === 'importLocked' && sheet === 'importUnread' && bare === 'importNoWords', { wrong: v.wrong, numbered: v.numbered, text, behind: made.behind, pics: made.sections.flatMap((s) => s.pictures).map((p) => [p.w, p.h, p.alt, p.caption]), locked, sheet, bare });
 });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;

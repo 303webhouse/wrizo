@@ -1,13 +1,14 @@
 // IMPORT A DRAFT OPENS A FILE: WHICH READER (EXPORT). By the file's ending, and for a name that says nothing, by its first bytes. The other files she opened with a draft are its pictures.
 import { readDocx, type ParseXml } from './docx';
 import { readHtml, type ParseHtml } from './html';
+import { readOdt } from './odt';
 import { readRtf } from './rtf';
 import { readMarkdown, readText, type Beside } from './text';
 import { MAX_FILE } from './zipRead';
 import { Refusal, type ReadFile } from './types';
 
-export type DraftKind = 'docx' | 'md' | 'txt' | 'html' | 'rtf';
-const ENDINGS: Record<string, DraftKind> = { docx: 'docx', docm: 'docx', dotx: 'docx', doc: 'docx', md: 'md', markdown: 'md', mdown: 'md', mkd: 'md', txt: 'txt', text: 'txt', html: 'html', htm: 'html', xhtml: 'html', rtf: 'rtf' };
+export type DraftKind = 'docx' | 'odt' | 'md' | 'txt' | 'html' | 'rtf';
+const ENDINGS: Record<string, DraftKind> = { docx: 'docx', docm: 'docx', dotx: 'docx', doc: 'docx', odt: 'odt', ott: 'odt', md: 'md', markdown: 'md', mdown: 'md', mkd: 'md', txt: 'txt', text: 'txt', html: 'html', htm: 'html', xhtml: 'html', rtf: 'rtf' };
 /** What the file chooser asks for: her draft, and any pictures that belong beside it. */
 export const ACCEPT = `${Object.keys(ENDINGS).map((e) => `.${e}`).join(',')},image/png,image/jpeg,image/webp,image/gif`;
 export const endingOf = (name: string): string => /\.([A-Za-z0-9]{1,8})$/.exec(name)?.[1].toLowerCase() ?? '';
@@ -31,6 +32,7 @@ export async function readDraft(name: string, bytes: Uint8Array, opts: { beside?
   const rich = /^(?:\u00ef\u00bb\u00bf)?\s*\{\\rtf/.test(new TextDecoder('latin1').decode(bytes.subarray(0, 64)));
   const kind = rich ? 'rtf' : draftKind(name) ?? (office ? 'docx' : page ? 'html' : null);
   if (kind === 'docx') return readDocx(bytes, { parse: opts.parse, progress: opts.progress });
+  if (kind === 'odt') return readOdt(bytes, { parse: opts.parse, progress: opts.progress });
   if (kind === 'md') return readMarkdown(bytes, opts.beside);
   if (kind === 'txt') return readText(bytes);
   if (kind === 'html') return readHtml(bytes, { beside: opts.beside, parse: opts.parseHtml });

@@ -15,6 +15,7 @@
 //   F14 the four looks at 2560 and at 1366: the whole foot on screen
 //   F15 story.html, read by the browser's own page reader: the chapters as the Word file's, its table and picture, and what stays behind
 //   F16 story.rtf: its chapters, the tracked change taken, and what stays behind
+//   F17 story.odt: the Word file's Sections word for word, the tracked change taken
 //   F0  every page and control was reached
 // Run: node scripts/harness/import-file-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -31,7 +32,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fix = (name) => path.join(HERE, 'fixtures', 'import', name);
 const EXPECTED = JSON.parse(fs.readFileSync(fix('expected.json'), 'utf8'));
-const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F0'];
+const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  :: ' + c.detail.slice(0, 900)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -130,7 +131,7 @@ await withHarness(async (app) => {
   await sleep(200);
   const pasteOn = await ev("document.querySelector('.import-go')?.disabled === false");
   await frame('import-door-machina-2560');
-  ok('F1 the door: Open a File with its kinds and the drop line, and the paste box as before', screen.open === 'Open a File' && screen.types === 'Word, Markdown, Plain Text, Web Page, Rich Text' && /Or drop it anywhere on this screen\./.test(screen.drop ?? '') && screen.input && screen.box && screen.go === true && screen.framed && pasteOn, { screen, pasteOn });
+  ok('F1 the door: Open a File with its kinds and the drop line, and the paste box as before', screen.open === 'Open a File' && screen.types === 'Word, OpenDocument, Markdown, Plain Text, Web Page, Rich Text' && /Or drop it anywhere on this screen\./.test(screen.drop ?? '') && screen.input && screen.box && screen.go === true && screen.framed && pasteOn, { screen, pasteOn });
 
   // F2, F3, F4: story.docx into her Project: a new Doc, then taken back
   const want = EXPECTED['story.docx'];
@@ -236,6 +237,15 @@ await withHarness(async (app) => {
   ok('F16 story.rtf: its chapters, the tracked change taken, and what stays behind',
     J(rtfPlan?.sections.map((s) => s[0])) === J(names(EXPECTED['story.rtf'])) && J(rtfPlan?.behind) === J(BEHIND) && J(wordsOf(rtfPlan).slice(1)) === J(wordsOf(plan).slice(1))
     && !!(await ev("!!document.querySelector('[data-file-tracked]')")), { rtf: rtfPlan, word: wordsOf(plan) });
+  await close();
+
+  // F17: OpenDocument
+  await scoped(ids.auto);
+  await give(fix('story.odt'));
+  await planReady('odt plan');
+  const odtPlan = await readPlan();
+  ok('F17 story.odt: the Word file’s Sections word for word, the tracked change taken, and what stays behind',
+    J(odtPlan?.sections) === J(plan.sections) && J(odtPlan?.behind) === J(BEHIND) && !!(await ev("!!document.querySelector('[data-file-tracked]')")), { odt: odtPlan, word: plan.sections });
   await close();
 
   // F9: files that cannot come in

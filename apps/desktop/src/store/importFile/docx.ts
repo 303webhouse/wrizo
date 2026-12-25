@@ -170,7 +170,7 @@ const STYLE_OF: Record<string, NumberStyle> = { decimal: 'decimal', decimalZero:
 const BULLETS: ReadonlyArray<readonly [RegExp, Bullet]> = [
   [/^[○◦oºo]$/, 'bullet-circle'], [/^[▪■□◾▫]$/, 'bullet-square'], [/^[–—‒-]$/, 'bullet-dash'], [/^[→➔➢➤⇒]$/, 'bullet-arrow'], [/^[✓✔✅]$/, 'bullet-tick'],
 ];
-const bulletOf = (mark: string): Bullet => BULLETS.find(([re]) => re.test(mark))?.[1] ?? 'bullet';
+export const bulletOf = (mark: string): Bullet => BULLETS.find(([re]) => re.test(mark))?.[1] ?? 'bullet';
 /** The app's kind of numbered list for Word's way of writing its numbers. */
 export function kindOf(fmt: string, text: string): NumberKind {
   if ((text.match(/%\d/g) ?? []).length > 1) return 'outline';
@@ -216,7 +216,7 @@ interface Ctx {
 }
 const skipping = (ctx: Ctx): boolean => ctx.fields.some((f) => f.toc || !f.result);
 const PICTURE_TYPES: ReadonlyArray<readonly [string, number[]]> = [['image/png', [0x89, 0x50, 0x4e, 0x47]], ['image/jpeg', [0xff, 0xd8, 0xff]], ['image/gif', [0x47, 0x49, 0x46, 0x38]], ['image/bmp', [0x42, 0x4d]]];
-const pictureType = (b: Uint8Array): string => PICTURE_TYPES.find(([, sig]) => sig.every((v, k) => b[k] === v))?.[0] ?? (b.length > 12 && b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57 && b[9] === 0x45 ? 'image/webp' : '');
+export const pictureType = (b: Uint8Array): string => PICTURE_TYPES.find(([, sig]) => sig.every((v, k) => b[k] === v))?.[0] ?? (b.length > 12 && b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57 && b[9] === 0x45 ? 'image/webp' : '');
 
 async function picture(ctx: Ctx, out: Piece[], id: string | null, w: number, h: number, alt: string): Promise<void> {
   if (!id) return;
@@ -321,9 +321,9 @@ function mark(el: Element, ctx: Ctx): void {
   else ctx.marks.push(m[1] === 'Title' ? { at: 'title', level: 0 } : m[1] === 'Keep' ? { at: 'keep', level: 0 } : m[1].startsWith('Name') ? { at: 'name', level: Number(m[2]) } : { at: 'start', level: Number(m[3]) });
 }
 
-const hasWords = (runs: readonly Run[]): boolean => runs.some((r) => r.note !== undefined || r.t.trim() !== '');
+export const hasWords = (runs: readonly Run[]): boolean => runs.some((r) => r.note !== undefined || r.t.trim() !== '');
 /** The runs with the spaces and tabs before her first word taken off (a tab or a first-line indent at a paragraph's start is the page's own). */
-function trimStart(runs: Run[]): Run[] {
+export function trimStart(runs: Run[]): Run[] {
   const out = runs.slice();
   while (out.length && out[0].note === undefined) {
     const t = out[0].t.replace(/^[\t\n ]+/, '');

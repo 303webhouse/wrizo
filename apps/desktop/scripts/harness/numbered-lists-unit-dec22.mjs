@@ -69,6 +69,7 @@ const ROADS = {
   'store/importFile/docx.ts': 'N-2: Word in: a list in her file (its own, or marks typed by hand) becomes a list item of its kind and level',
   'store/importFile/text.ts': 'N-2: Markdown and plain text in: typed list marks become list items of their kind and level',
   'store/importFile/html.ts': 'N-2: Web Page in: a list in her page (or Word\'s typed marks) becomes a list item of its kind and level',
+  'store/importFile/odt.ts': 'N-2: OpenDocument in: a list in her file becomes a list item of its kind and level, its numbers as the file counts them',
   'store/importFile/rtf.ts': 'N-2: Rich Text in: a list in her file becomes a list item of its kind and level, counted as its own mark says',
   'store/importFile/plan.ts': 'N-2: a file in: writes the lead tokens (bullets, "#." with Start At) at a line\'s start, counted as the page counts them',
   'store/wordCount.ts': 'N-2: a list\'s marker (a bullet, a number, a letter at a line\'s head) is not one of her words: the page\'s count reads the lead through markRuns.withoutListMarkers (the server states the same grammar; marker-words-unit-dec23)',
