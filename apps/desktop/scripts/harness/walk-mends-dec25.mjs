@@ -3,6 +3,7 @@
 //   W2  a person kept from the Silhouettes lands clear of the squares on the Board's edges
 //   W3  Trace Over says itself with a sign, and puts the pen in her hand, the picture dimmed
 //   W4  an open Sheet's tools stay where they are when her first stroke brings Undo and Redo
+//   W5  two drawings pinned on a Board are told apart: each card draws its own (MOBILE-B's walk, 8)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,7 +16,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
-const EXPECTED = 7;
+const EXPECTED = 8;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = (app, code) => { return app.evalJs(code); };   // braced: the seam guard (item141) reads a helper from its own braces
 const one = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, String((e && e.message) || e).slice(0, 400)); } };
@@ -115,6 +116,24 @@ await withHarness(async (app) => {
     const after = await top();
     const undo = await js(app, "!!document.querySelector('.wz-sheet-tools .wz-ink-turns button')");
     ok('W4: an open Sheet\'s tools stay where they are when her first stroke brings Undo and Redo', undo && Math.abs(after - before) <= 2, { before, after, undo });
+  });
+
+  await one('W5', async () => {
+    await js(app, `(() => {
+      const W = window, at = '2026-01-01T00:00:00.000Z';
+      W.wrizoCreateJournalPage({ id: 'wm-pins', text: 'Pinned', pageType: 'board', boxes: [], strokes: [], createdAt: at, source: 'page', origin: 'loose' });
+      const line = (pts) => [{ points: pts.map(([x, y]) => ({ x, y })) }];
+      W.wrizoCreateJournalPage({ id: 'wm-d1', text: '', createdAt: at, source: 'page', origin: 'loose' });
+      W.wrizoCreateJournalPage({ id: 'wm-d2', text: '', createdAt: at, source: 'page', origin: 'loose' });
+      W.wrizoPatchEntry('wm-d1', { strokes: line([[0.2, 0.2], [0.5, 0.5], [0.8, 0.2]]) });
+      W.wrizoPatchEntry('wm-d2', { strokes: line([[0.2, 0.5], [0.8, 0.5]]) });
+      W.wrizoPinPageToBoard('wm-d1', 'wm-pins'); W.wrizoPinPageToBoard('wm-d2', 'wm-pins'); W.wrizoFlushNow(); return true;
+    })()`);
+    await js(app, "location.hash = '#/page/wm-pins'; null");
+    await app.waitFor("document.querySelectorAll('.board-box').length >= 2", { label: 'the two pins', timeout: 20000 });
+    await sleep(2000);
+    const got = await js(app, "(() => [...document.querySelectorAll('.board-box')].map((b) => { const c = b.querySelector('[data-sketch-thumb]'); if (!c) return { thumb: false, words: b.textContent.trim().slice(0, 30) }; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, sum = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) { n += 1; sum += (i % (c.width * 4)) + Math.floor(i / (c.width * 4)) * 7; } return { thumb: true, painted: n, mark: sum }; }))()");
+    ok('W5: two drawings pinned on a Board each draw their own', got.length === 2 && got.every((g) => g.thumb && g.painted > 30) && got[0].mark !== got[1].mark, got);
   });
 });
 

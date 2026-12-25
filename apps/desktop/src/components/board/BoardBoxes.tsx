@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { getJournalEntryIncludingDeleted, getTombstonedBox } from '../../store/persistence';
 import { boardDrawerLine } from '../../store/pageHome';
-import { darkSheetInk, inkColor, onBrushes, renderStroke } from '../../store/ink';
+import { darkSheetInk, inkColor, onBrushes, renderStroke, strokeWidth } from '../../store/ink';
 import { SHEET_PX, sheetOf } from '../../store/inkSheet';
 import { decorateMarkdownForCard } from '../../store/draftDecoration';
 import { useLexicon } from '../../store/themeLexicon';
@@ -85,6 +85,24 @@ export function BoardInkBox({ box, pageWidthPx }: { box: Box; pageWidthPx: numbe
   return <canvas ref={ref} aria-hidden="true" className={sheetOf(box) ? 'board-ink-canvas board-sheet-canvas' : 'board-ink-canvas'} style={{ width: '100%', height: '100%', display: 'block' }} />;
 }
 
+/** A pin whose Page is a drawing and no words says which drawing: the drawing itself, made small (MOBILE-B's walk, 8: two cards both read "A sketch") */
+function SketchThumb({ strokes }: { strokes: Stroke[] }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current, ctx = canvas?.getContext('2d');
+    const points = strokes.filter((s) => !s.eraser).flatMap((s) => s.points);
+    if (!canvas || !ctx || !points.length || !canvas.clientWidth || !canvas.clientHeight) return undefined;
+    const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1, sheet = 760;
+    const xs = points.map((p) => p.x), ys = points.map((p) => p.y), x0 = Math.min(...xs), y0 = Math.min(...ys);
+    const k = Math.min((w - 6) / (Math.max(Math.max(...xs) - x0, 0.05) * sheet), (h - 6) / (Math.max(Math.max(...ys) - y0, 0.05) * sheet), 1);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    const paint = () => { ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (3 - x0 * sheet * k), dpr * (3 - y0 * sheet * k)); ctx.clearRect(x0 * sheet - 3 / k, y0 * sheet - 3 / k, w / k, h / k); for (const s of strokes) renderStroke(ctx, s, sheet, inkColor(), s.eraser ? strokeWidth(s) : Math.max(strokeWidth(s), 1.2 / k), darkSheetInk(canvas)); };
+    paint();
+    return onBrushes(paint);
+  }, [strokes]);
+  return <canvas ref={ref} aria-hidden="true" className="board-pin-sketch" data-sketch-thumb="" />;
+}
+
 // a page-pin reads its entry LIVE each render, deleted-inclusive so a Trash card shows its real title (travel stays live-only); a board-card's drawer line comes from store/pageHome.ts [BoardEditor §5]
 
 export function BoardPinBox({ box }: { box: Box }) {
@@ -127,6 +145,7 @@ export function BoardPinBox({ box }: { box: Box }) {
       <div className="board-pin-badge">{lex('board')} pin</div>
       <div className="board-pin-title">{title}</div>
       {excerpt && <div className="board-pin-excerpt">{excerpt}</div>}
+      {!rawTitle && !excerpt && hasInk && <SketchThumb strokes={entry.strokes ?? []} />}
     </div>
   );
 }
