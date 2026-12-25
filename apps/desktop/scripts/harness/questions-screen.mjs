@@ -86,7 +86,8 @@ async function run(app) {
     await ev(SPY);
   };
   const openFeedback = async () => {
-    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }
+    // (menus, Dec 25: a Board opens its menus from its own strip)
+    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press((await has('[data-board-edge="feedback"]')) ? '[data-board-edge="feedback"]' : '.wz-tutor-grip'); await sleep(900); }
     if (await has('#wz-tutor-tab-tutor')) { await press('#wz-tutor-tab-tutor'); await sleep(700); }
   };
   const openCard = async (id) => {
