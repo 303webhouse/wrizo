@@ -8,7 +8,7 @@
 //   W7  a screenplay's top Export says "Download PDF or Final Draft"
 //   W8  a Page in no Project is offered no This Project
 //   W9  a Board with Sheets has Export on its row and it opens the window; a Board with none has no Export
-//   W10 one tick everywhere: Publish's ticks and the window's wear one colour, the app's colour for "on"
+//   W10 one tick everywhere: Publish's ticks and the window's are the same tick (in Machina the colour of "on"); W11 asks it of the other looks too
 //   W11 at 1920 x 970 and 1366 x 768, and in Arbor and Flux: the icon stands clear on the row, Publish's two ways on share a line, This Project stands whole
 //   W0  every page opened and every control was reached
 // Run: node scripts/harness/export-way-out-dec25.mjs (from apps/desktop, after pnpm build:web)
@@ -94,7 +94,8 @@ await withHarness(async (app) => {
     await sleep(1200);
     return ids;
   };
-  const tickColour = (sel) => ev(`(() => { const i = document.querySelector(${J(sel)}); return i ? getComputedStyle(i).accentColor : null; })()`);
+  // a ticked box as it is drawn: a native tick by its colour, a drawn one by its fill, edge and mark
+  const tickColour = (sel) => ev(`(() => { const i = [...document.querySelectorAll(${J(sel)})].find((x) => x.checked); if (!i) return null; const c = getComputedStyle(i); return c.appearance === 'none' ? JSON.stringify([c.backgroundColor, c.borderTopColor, c.borderTopLeftRadius, getComputedStyle(i, '::after').borderRightColor]) : c.accentColor; })()`);
   const boxes = (sels) => ev(`(${J(sels)}).map((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] : null; })`);
   const footLine = () => ev("(() => { const v = document.querySelector('[data-reorg-pub]'); if (!v) return null; const out = v.querySelector('[data-pub-window]')?.getBoundingClientRect(), back = v.querySelector('[data-pub-back]')?.getBoundingClientRect(), none = v.querySelector('[data-pub-none]')?.getBoundingClientRect(); return out && back ? { line: Math.abs(out.top - back.top) < 4, apart: out.left > back.right, right: none ? Math.abs(out.right - none.right) < 4 : true } : null; })()");
   const isOpen = () => ev("!!document.querySelector('[data-export-window]')");
@@ -145,7 +146,7 @@ await withHarness(async (app) => {
   await frame('L-3b-export-this-project-word-machina-2560');
   const winTick = await tickColour('[data-export-project] .wz-export-world input:not([disabled])');
   const on = await ev("(() => { const p = document.createElement('i'); p.style.color = 'var(--choice)'; document.querySelector('[data-export-window]').appendChild(p); const c = getComputedStyle(p).color; p.remove(); return c; })()");
-  ok('W10 one tick everywhere: Publish\'s ticks and the window\'s wear one colour, the app\'s colour for "on"', !!pubTick && pubTick === winTick && winTick === on, { pubTick, winTick, on });
+  ok('W10 one tick everywhere: Publish\'s ticks and the window\'s are one tick, in Machina the app\'s colour for "on"', !!pubTick && pubTick === winTick && winTick === on, { pubTick, winTick, on });
   ok('W3 This Project lists her Pages in order, the screenplay left out with its reason, and the head counts Pages and words',
     J(picks.map((p) => p[0])) === J(['page', 'project']) && picks[1][1] === 'This Project' && pages.length === 4 && J(pages.map((p) => p.name)) === J(['Nobody in Corrow agreed on what the ninth boat had carried home that winter.', 'The Ninth Boat', 'Low Tide', 'Harbour Scenes'])
     && pages[0].on && pages[1].on && pages[2].on && !pages[3].on && pages[3].off && pages[1].note === '3 Sections' && /Screenplay/.test(pages[3].note) && /^3 Pages · [\d,]+ Words$/.test(head || ''),
