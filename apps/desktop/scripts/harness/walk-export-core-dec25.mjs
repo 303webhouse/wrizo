@@ -120,9 +120,11 @@ export async function walk(look, sizes) {
       await tap('.forward-only-editor', { wait: 400 });
       await type(firstWords, 2500);
       await see('first-hundred-words');
-      await tap('.wz-intake-pick', { wait: 3000 });
-      await see('theme-tiles');
-      await tap(`[data-tile="${look}"]`, { wait: 4000 });
+      if (await ev("!!document.querySelector('.wz-intake-pick')")) {
+        await tap('.wz-intake-pick', { wait: 3000 });
+        await see('theme-tiles');
+        await tap(`[data-tile="${look}"]`, { wait: 4000 });
+      }
       await ev("window.machina2Clock?.('23:00'); null");
       await mark();
       await see('after-theme');
@@ -253,7 +255,30 @@ export async function walk(look, sizes) {
       await tapName(/MLA/, { quiet: true, wait: 1500 });
       await see('paper-mla');
       await app.key('Escape'); await sleep(700);
-      const paperNow = (await entries()).filter((e) => e.pageType !== 'script').slice(-1)[0];
+      // what a student does next: a source, a cite where her caret stands, and a footnote at the end
+      const body = () => ev("document.querySelector('.forward-only-editor')?.focus(); null");
+      await body(); await app.keyCombo('End'); await body(); await app.key('End'); await type(' ');
+      await aa('[data-text-cite]');
+      await see('paper-cite-drawer');
+      if (await tap('[data-cite-new]', { wait: 1800 })) {
+        await see('paper-source-new');
+        const fields = await ev("[...document.querySelectorAll('[data-card-field]')].filter((e) => e.offsetParent).map((e) => (e.querySelector('dt')?.textContent || '').trim())");
+        console.log(`FIELDS ${J(fields)}`);
+        for (const [name, value] of [['Author', 'Ada Bell'], ['Title', 'The Keeper at Night'], ['Year', '1874']]) {
+          const p = await ev(`(() => { const row = [...document.querySelectorAll('[data-card-field]')].find((e) => e.offsetParent && (e.querySelector('dt')?.textContent || '').trim().toLowerCase().startsWith(${J(name.toLowerCase())})); const input = row?.querySelector('input, textarea, [contenteditable="true"]'); if (!input) return null; input.scrollIntoView({ block: 'nearest' }); const r = input.getBoundingClientRect(); return { x: r.left + Math.min(40, r.width / 2), y: r.top + r.height / 2 }; })()`);
+          if (p) { await clickAt(p); await sleep(400); await type(value, 500); } else console.log(`MISS field ${name}`);
+        }
+        await see('paper-source-filled');
+        await app.key('Escape'); await sleep(900);
+        await see('paper-source-closed');
+        if (await tap('[data-cite-do]', { wait: 1500 })) await see('paper-cited');
+      }
+      await body(); await app.keyCombo('End'); await body(); await app.key('End');
+      await aa('[data-text-first] [data-note-pick="footnote"]');
+      await type('Keeper logs are held in the county archive.', 1200);
+      await see('paper-footnote');
+      await sleep(800);
+      const paperNow = (await entries()).filter((e) => e.pageType === 'paper' || e.pageSettings?.guide || /Lighthouse keepers/.test(e.text || '')).slice(-1)[0];
       console.log(`PAPER ${J({ name: paperNow?.pageSettings?.name ?? null, settings: paperNow?.pageSettings ?? null, text: paperNow?.text ?? null, marks: paperNow?.marks ?? null })}`);
 
       // ---- out: Word and PDF ----
