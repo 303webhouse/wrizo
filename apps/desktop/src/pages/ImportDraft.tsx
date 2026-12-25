@@ -1,13 +1,14 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { getJournalEntries, getJournalEntry, getProject, getProjects, getSystemKind, importDraft } from '../store/persistence';
+import { getDrawer, getJournalEntries, getJournalEntry, getProject, getProjects, getSystemKind, importDraft, isAutoSet } from '../store/persistence';
+import { isDefaultRoot } from '../store/place';
 import { useLexicon } from '../store/themeLexicon';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { DeskFrame, useDeskFrameViewport } from '../components/DeskFrame';
 import { useCascade } from '../components/Cascade';
 import { routeForEntry } from '../store/routeForEntry';
 import { askReturn, getWayBack } from '../store/wayBack';
-import type { JournalEntry } from '../types';
+import type { JournalEntry, Project } from '../types';
 import type { DroppedEntry, ScrivGiven } from '../store/importFile/scrivFolder';
 
 // VW — the Import door. A plain paste surface (a real <textarea> — intentionally
@@ -58,6 +59,13 @@ export function standIn(fromId: string | undefined): JournalEntry | null {
 }
 
 const nothing = (): void => {};
+
+/** A Project's name as her lists show it. The set the app made (Top Drawer's, or an empty Drawer's) is never shown by its own title: it wears its Drawer's name,
+ *  and the first Drawer wears the theme's word for it while it keeps its born-with name. */
+export function shownName(p: Project | null | undefined, t: (k: DeskTermId) => string): string {
+  const d = p && isAutoSet(p) && p.drawerId ? getDrawer(p.drawerId) : null;
+  return d ? (isDefaultRoot(d) ? t('placeRootName') : d.name) : p?.title ?? '';
+}
 
 /** Today's rail and its pop-outs round the screen (a tag's view does the same): a DeskFrame mounts, so the old DeskRail does not. */
 export function Framed({ entry, children }: { entry: JournalEntry; children: ReactNode }) {
@@ -154,7 +162,7 @@ export function ImportDraft() {
         {(files || scriv) && <p className="import-sub" data-import-held>{fill(t('importFileHeld'), { name: files ? files[0].name : givenName(scriv!) })}</p>}
         <div className="import-binders">
           {projects.map(p => (
-            <button key={p.id} type="button" className="import-binder" onClick={() => setBinderId(p.id)}>{p.title}</button>
+            <button key={p.id} type="button" className="import-binder" onClick={() => setBinderId(p.id)}>{shownName(p, t)}</button>
           ))}
           {projects.length === 0 && <span className="import-empty">{fill(t('importPickNone'), { nouns: lexMany('binder').toLowerCase(), noun })}</span>}
         </div>
@@ -162,7 +170,7 @@ export function ImportDraft() {
     );
   }
 
-  const targetTitle = getProject(binderId)?.title ?? 'this binder';
+  const targetTitle = shownName(getProject(binderId), t) || 'this binder';
 
   return wrap(
     <>

@@ -16,7 +16,7 @@ import { makeScript, roomForScript, scriptInto } from '../store/importFile/scrip
 import { Refusal } from '../store/importFile/types';
 import { getJournalEntry, getProject } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
-import { KIND_CHOICES } from './ImportDraft';
+import { KIND_CHOICES, shownName } from './ImportDraft';
 
 type Step =
   | { at: 'reading'; done: number; of: number }
@@ -179,7 +179,7 @@ export default function ImportFile({ files, projectId, firstKind, onClose, onAno
         </section>
         <section>
           <h3>{t('importFileWillMake')}</h3>
-          <p className="wz-file-where" data-file-where><DocIcon /><span>{fresh ? say('importFileNewDoc', { name: p.title ?? p.fileName }) : say('importFileInto', { name: target?.title ?? '' })}</span></p>
+          <p className="wz-file-where" data-file-where><DocIcon /><span>{fresh ? say('importFileNewDoc', { name: p.title ?? p.fileName }) : say('importFileInto', { name: shownName(target, t) })}</span></p>
           <ol className="wz-file-sections" data-file-sections>
             {p.sections.map((s, i) => (
               <li key={i} data-level={s.level}><span>{s.name ?? (one ? t('importFileOnePage') : t('importFileFirst'))}</span><i>{count(s.words, 'importFileWordsOne', 'importFileWords')}</i></li>
@@ -249,7 +249,7 @@ export default function ImportFile({ files, projectId, firstKind, onClose, onAno
     const { made } = step;
     body = (
       <div className="wz-folder-done">
-        <p className="wz-folder-said" role="status" data-file-done><TickIcon /> {say('importFileDone', { name: getProject(made.projectId)?.title ?? '' })}</p>
+        <p className="wz-folder-said" role="status" data-file-done><TickIcon /> {say('importFileDone', { name: shownName(getProject(made.projectId), t) })}</p>
         {made.lostPictures > 0 && <p className="wz-folder-quiet" data-file-lost>{count(made.lostPictures, 'importFileLostOne', 'importFileLost')}</p>}
       </div>
     );
