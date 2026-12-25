@@ -232,7 +232,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
   };
 
   const renderRow = (group: SectionGroup, e: JournalEntry, i: number) => (
-    <div key={e.id} data-row-host="" className={`wz-section-row wz-open-pages-row${drag?.id === e.id ? ' dragging' : ''}${drag && drag.id !== e.id && drag.over === i ? ' drop-here' : ''}`}
+    <div key={e.id} data-row-host={inList ? '' : undefined} className={`wz-section-row wz-open-pages-row${drag?.id === e.id ? ' dragging' : ''}${drag && drag.id !== e.id && drag.over === i ? ' drop-here' : ''}`}
       role="listitem" data-entry-id={e.id} data-page-id={e.id} data-link-entry={e.id}>
       <button type="button" className="wz-section-grip" data-reorder-grip="true" aria-label={t('sectionsReorder')} title={t('sectionsReorder')}
         onPointerDown={(ev) => startDrag(ev, group, i)} onKeyDown={(ev) => nudge(ev, group, i)}>{'⠿'}</button>
