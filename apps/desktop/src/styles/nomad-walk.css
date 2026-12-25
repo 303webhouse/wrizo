@@ -270,12 +270,18 @@
 :root[data-nomad][data-theme='nomad'] .wz-tbox{ border:0; background:var(--chrome-surface); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-tbox-acts .wz-tbox-main, :root[data-nomad][data-theme='nomad'] .wz-tbox-acts .wz-tbox-main:is(:hover, :focus-visible){ background:var(--nomad-ink); color:var(--nomad-ground); }
 :root[data-nomad][data-theme='nomad'] .wz-tsign-lit{ --pencil:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-track-row{ --choice:var(--nomad-act); }
 /* FOLLOW A PERSON: its mark in a circle, lit as every mark is; its line a window with no line */
 :root[data-nomad][data-theme='nomad'] .wz-follow-door > button:not(.wz-who-tool){ border:0; border-radius:50%; }
 :root[data-nomad][data-theme='nomad'] .wz-follow-door > button:not(.wz-who-tool):is(:hover, :focus-visible){ background:var(--nomad-tone); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-follow-door > button:not(.wz-who-tool)[aria-pressed='true']{ border-radius:50%; background:var(--nomad-lit); box-shadow:0 0 0 1.5px var(--nomad-act); color:var(--nomad-act-word); }
 :root[data-nomad][data-theme='nomad'] .wz-follow-door > button:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
 :root[data-nomad][data-theme='nomad'] .wz-follow-line, :root[data-nomad][data-theme='nomad'] .wz-follow-line .wz-follow-off > ul{ border-radius:0; background:var(--chrome-surface); color:var(--nomad-ink); }
+/* while somebody is followed the Map's head holds two marks, and the zoom, which stands 34 px from its end, lay under them: its + could not be pressed. It steps aside */
+:root[data-nomad][data-theme='nomad'] .wz-world-host .wz-world:has(.wz-follow-door > button + button) .wz-split-board-bar{ right:74px; }
+/* the followed person: a ring of the road's color round the portrait (the bar at the row's edge lay behind it) */
+:root[data-nomad][data-theme='nomad'] .wz-world .wz-world-row[data-followed]{ box-shadow:none; }
+:root[data-nomad][data-theme='nomad'] .wz-world .wz-world-row[data-followed] .wz-world-portrait{ box-shadow:0 0 0 2.5px var(--wz-follow-row, var(--nomad-act)); }
 /* KEYBOARD SHORTCUTS: a key is a small fill, not a box */
 :root[data-nomad][data-theme='nomad'] .wz-keys kbd{ border:0; border-radius:5px; line-height:19px; background:var(--nomad-tone-over); color:var(--nomad-ink); }
 /* IMPORT A DRAFT OPENS A FILE */
