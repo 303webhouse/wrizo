@@ -15,6 +15,8 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes): the Pages pop-out is the one list and its door cards give way to + New (the one window): Story's presets under its mark, the Guide
+// behind Not Sure?. Each old line is kept verbatim (//>) with its successor.
 
 const PAGES = ['./visual-ink/page.js', './visual-ink/page-1a3.js'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
 const WORDS = 'The train was late and the coat stayed on the seat.';
@@ -32,7 +34,8 @@ const PAGE_A = `(() => {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const box = () => { const p = q('.mode-page'); if (!p) return null; const r = p.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
   window.__a = {
-    openDocs: async () => { if (!q('.desk-frame-cascade-anchor .wz-reorg-docs')) { q('[data-reorg-rail] [data-category="reorg-docs"]').click(); await sleep(700); } return !!q('[data-new-doors]'); },
+    //> openDocs: async () => { if (!q('.desk-frame-cascade-anchor .wz-reorg-docs')) { q('[data-reorg-rail] [data-category="reorg-docs"]').click(); await sleep(700); } return !!q('[data-new-doors]'); },
+    openDocs: async () => { if (!q('[data-new-window]')) { if (!q('[data-onelist]')) { q('[data-reorg-rail] [data-category="reorg-docs"]').click(); await sleep(700); } q('[data-onelist] [data-new="window"]')?.click(); await sleep(600); } return !!q('[data-new-window]'); },
     watch: () => { const w = (window.__w = { t0: null, first: null, last: null, shot: null, boxes: [] });
       document.addEventListener('click', () => { if (w.t0 === null) w.t0 = performance.now(); }, { capture: true, once: true });
       const tick = () => { if (w.t0 !== null) { const t = performance.now() - w.t0; const o = q('[data-preset-arrival]');
@@ -73,7 +76,8 @@ const ready = async (app, theme, door) => {
   await run(app, `return await window.__vi3.buildPage(${J(theme)}, ${J(WORDS)});`);
   await sleep(700);
   await read(app, 'await window.__a.openDocs()');
-  if (door) { await run(app, `document.querySelector('[data-door="${door}"]').click();`); await sleep(600); }
+  //> if (door) { await run(app, `document.querySelector('[data-door="${door}"]').click();`); await sleep(600); }
+  if (door) { await run(app, `document.querySelector('[data-new-window] [data-new-more="${door}"]').click();`); await sleep(600); }
 };
 const pressAndWatch = async (app, selector) => { await read(app, 'window.__a.watch()'); await press(app, selector); await sleep(2300); return read(app, 'window.__a.seen()'); };
 
@@ -82,7 +86,8 @@ async function suite(app, theme) {
   const tag = ` [${theme}]`;
   await boot(app);
   await ready(app, theme, 'story');
-  const s = await pressAndWatch(app, '[data-door-preset="novel"]');
+  //> const s = await pressAndWatch(app, '[data-door-preset="novel"]');
+  const s = await pressAndWatch(app, '[data-new-preset="novel"]');
   ok('PLAYS: pressing Novel shows its mark on the new page, with one named line for each of its four Parts' + tag,
     s.shot?.mark === 'threeAct' && J(s.shot.parts) === J(NOVEL) && s.shot.lines === 4 && s.shot.markW > 40 && s.shot.editor && s.caret, s);
   ok('QUIET: it takes no pointer and is not read aloud' + tag, s.shot?.hidden === 'true' && s.shot.pointer === 'none', s.shot);
@@ -90,7 +95,8 @@ async function suite(app, theme) {
 
   await ready(app, theme, 'story');
   await read(app, 'window.__a.watch()');
-  await press(app, '[data-door-preset="memoir"]');
+  //> await press(app, '[data-door-preset="memoir"]');
+  await press(app, '[data-new-preset="memoir"]');
   await sleep(450);
   await app.typeKeys('Zebra'); await sleep(300);
   const mid = await read(app, '({ now: window.__a.seen().now, typed: window.__a.typed() })');
@@ -98,14 +104,17 @@ async function suite(app, theme) {
   await sleep(1500);
 
   await ready(app, theme, 'script');
-  const none = await pressAndWatch(app, '[data-door-preset="short-film"]');
+  //> const none = await pressAndWatch(app, '[data-door-preset="short-film"]');
+  const none = await pressAndWatch(app, '[data-new-preset="short-film"]');
   ok('NEVER: a preset with no drawn mark plays nothing' + tag, none.first === null && none.caret !== undefined, none);
   await ready(app, theme);
-  const blank = await pressAndWatch(app, '[data-new-kind="blank"]');
+  //> const blank = await pressAndWatch(app, '[data-new-kind="blank"]');
+  const blank = await pressAndWatch(app, '[data-new-tile="blank"]');
   ok('NEVER: Blank plays nothing' + tag, blank.first === null, blank);
 
   await ready(app, theme);
-  await run(app, "document.querySelector('[data-new-kind=\"guide\"]').click();"); await sleep(600);
+  //> await run(app, "document.querySelector('[data-new-kind=\"guide\"]').click();"); await sleep(600);
+  await run(app, "document.querySelector('[data-new-tile=\"unsure\"]').click();"); await sleep(600);
   for (const id of ['story', 'book', 'person']) { await run(app, `document.querySelector('[data-guide-option="${id}"]').click();`); await sleep(350); }
   await frame(app, `arrival-${theme}-guide-landing`);
   const g = await pressAndWatch(app, '[data-guide-start-writing]');
@@ -117,7 +126,8 @@ async function never(app, theme) {
   await boot(app);
   await app.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await ready(app, theme, 'story');
-  const s = await pressAndWatch(app, '[data-door-preset="novel"]');
+  //> const s = await pressAndWatch(app, '[data-door-preset="novel"]');
+  const s = await pressAndWatch(app, '[data-new-preset="novel"]');
   ok(`NEVER: with reduced motion the Doc simply appears [${theme}]`, s.first === null && s.caret, s);
   await app.cdp('Emulation.setEmulatedMedia', { features: [] });
 }

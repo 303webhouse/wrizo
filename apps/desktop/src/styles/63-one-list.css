@@ -33,14 +33,19 @@
 .wz-one-icon{ display:flex; flex:none; color:var(--one-quiet); }
 .wz-one-text{ flex:1; display:flex; flex-direction:column; min-width:0; }
 .wz-one-name{ display:flex; align-items:center; gap:6px; min-width:0; }
-.wz-one-name > .wz-reorg-list-title, .wz-one-project .wz-one-name, button.wz-one-open > .wz-one-name{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.wz-one-name > .wz-reorg-list-title{ display:block; min-width:0; }
+.wz-one-project .wz-one-name, button.wz-one-open > .wz-one-name{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+/* a long name keeps as many whole words as two lines hold (reorg/panels/TitleWords.tsx; Fable, Dec 23) */
+:root .wz-onelist .wz-one-name > .wz-reorg-list-title{ display:block; flex:1; min-width:0; max-height:2.6em; overflow:hidden; white-space:normal; line-height:1.3; }
 .wz-onelist .wz-one-meta, .wz-onelist .wz-one-right{ font-size:13px; font-weight:400; color:var(--one-quiet); }
+.wz-onelist .wz-one-meta{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .wz-one-right{ margin-left:auto; white-space:nowrap; }
 .wz-one-chev{ flex:none; width:16px; text-align:center; color:var(--one-quiet); }
 /* the ⋯ on every row, always faintly there (the brief) */
 :root .wz-cascade-panel[data-category] .wz-onelist .wz-row-more{ flex:none; width:32px; height:32px; margin:0; padding:0; border:0; background:none; box-shadow:none; color:inherit; opacity:.5; }
+:root .wz-cascade-panel[data-category] .wz-onelist li.wz-one-row:hover > .wz-row-more{ opacity:1; }
 :root .wz-cascade-panel[data-category] .wz-onelist .wz-row-more:is(:hover, :focus-visible, [aria-expanded='true']){ opacity:1; background:var(--one-fill); }
+/* a screen only a finger works has no hover: the ⋯ is whole there */
+@media (hover:none) and (pointer:coarse){ :root .wz-cascade-panel[data-category] .wz-onelist .wz-row-more{ opacity:1; } }
 .wz-one-pinned{ display:flex; color:var(--one-quiet); }
 .wz-one-folds{ border-top:1px solid var(--one-hair); }
 .wz-one-folds:empty{ display:none; }

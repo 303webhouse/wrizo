@@ -107,8 +107,10 @@ await withHarness(async (app) => {
   };
   // the Project's list, "+ New board": the rail's own presses
   const newBoardFromProject = async () => {
-    await press('[data-reorg-rail] [data-category="reorg-projects"]');
-    await press(`[data-reorg-project="${ids.drawer}"] .wz-reorg-row-open`);
+    //> await press('[data-reorg-rail] [data-category="reorg-projects"]');
+    // SUPERSEDED (FIX, Dec 25: the menu review's piece E - a Project's row in the list unfolds its Pages; her own Project's list opens from its box at the head of the rail)
+    await press('[data-reorg-rail] .wz-reorg-where-item');
+    //> await press(`[data-reorg-project="${ids.drawer}"] .wz-reorg-row-open`);
     await press('.wz-reorg-list [data-new="board"]', 900);
   };
   const hashId = () => app.evalJs("(location.hash.match(/#\\/page\\/([^?]+)/) || [])[1] || null");

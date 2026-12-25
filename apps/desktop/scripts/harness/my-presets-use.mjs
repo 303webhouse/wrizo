@@ -25,6 +25,9 @@
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/my-presets-use.mjs
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
+// and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
+import { newMine, newMineDoor, newHasMine, shutNew } from './one-list/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 700)}]` : ''}`); };
@@ -102,7 +105,8 @@ await withHarness(async (app) => {
 
   // ---------------------------------------------------------------- OFF
   await open(app, p0, { plans: '0' });
-  const o1 = { docs: await openDocs(app), door: await has(app, '[data-new-kind="mine"]'), more: await has(app, '[data-new-kind="more"]') };
+  //> const o1 = { docs: await openDocs(app), door: await has(app, '[data-new-kind="mine"]'), more: await has(app, '[data-new-kind="more"]') };
+  const o1 = { docs: await openDocs(app), door: await newHasMine(app), more: await has(app, '[data-new-kind="more"]') };
   await openPlan(app, p0, { plans: '0' });
   await openList(app);
   ok('O1: switch OFF - no "My Presets" under the New Page doors and none in the Plan tab\'s Presets list', o1.docs && o1.more && !o1.door && await has(app, '[data-plan-preset-list]') && !await has(app, '[data-plan-my-presets]'), J(o1));
@@ -126,9 +130,11 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- the New Page door
   await open(app, p0);
   await openDocs(app);
-  const door = await app.evalJs("(() => { const b = document.querySelector('[data-new-kind=\"mine\"]'); const more = document.querySelector('[data-new-kind=\"more\"]'); return b ? { word: b.querySelector('span')?.textContent.trim(), count: b.querySelector('[data-mine-count]')?.textContent, under: !!more && b.getBoundingClientRect().top >= more.getBoundingClientRect().bottom } : null; })()");
+  //> const door = await app.evalJs("(() => { const b = document.querySelector('[data-new-kind=\"mine\"]'); const more = document.querySelector('[data-new-kind=\"more\"]'); return b ? { word: b.querySelector('span')?.textContent.trim(), count: b.querySelector('[data-mine-count]')?.textContent, under: !!more && b.getBoundingClientRect().top >= more.getBoundingClientRect().bottom } : null; })()");
+  const door = await newMineDoor(app);
   const before = J(await app.evalJs(allJs()));
-  await press(app, '[data-new-kind="mine"]');
+  //> await press(app, '[data-new-kind="mine"]');
+  await newMine(app);
   const box = await app.evalJs(`(() => { const d = document.querySelector('[data-my-presets]'); if (!d) return null; const t = (e) => (e ? e.textContent.trim() : null);
     return { title: t(d.querySelector('.wz-pfs-title')), search: d.querySelector('[data-mine-search]')?.placeholder, doors: [...d.querySelectorAll('[data-mine-door]')].map(t), here: t(d.querySelector('[data-mine-here]')),
       cards: [...d.querySelectorAll('[data-mine-card]')].map((c) => [t(c.querySelector('.wz-mine-name')), t(c.querySelector('[data-mine-kind]')), t(c.querySelector('[data-mine-asks]')), t(c.querySelector('[data-mine-made]')), c.getAttribute('aria-pressed')]),
@@ -150,14 +156,17 @@ await withHarness(async (app) => {
   ok('D3: search finds by name, says when none does, and typing there leaves the panel behind it open', J(found) === J([COLUMN]) && none === 'No preset by that name.' && behind === true && await has(app, '[data-my-presets]'), J({ found, none, behind }));
   await app.key('Escape'); await sleep(400);
   const gone1 = !await has(app, '[data-my-presets]');
-  await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-close]');
+  //> await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-close]');
+  await openDocs(app); await newMine(app); await press(app, '[data-mine-close]');
   ok('D4: looking, Escape and × write nothing', gone1 && !await has(app, '[data-my-presets]') && J(await app.evalJs(allJs())) === before);
-  await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-door="story"]');
+  //> await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-door="story"]');
+  await openDocs(app); await newMine(app); await press(app, '[data-mine-door="story"]');
   // PARKED (PRESETS-B, Dec 15; Fable, 2:16 pm: My Presets as one picker, mockup A1). The line as it stood, verbatim:
   // const listed = !await has(app, '[data-my-presets]') && await has(app, '[data-door-list="story"]');
   const listed = await has(app, '[data-my-presets] [data-mine-builtins="story"]') && !await has(app, '[data-door-list="story"]');
   await press(app, '[data-mine-close]');
-  await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-door="guide"]');
+  //> await openDocs(app); await press(app, '[data-new-kind="mine"]'); await press(app, '[data-mine-door="guide"]');
+  await openDocs(app); await newMine(app); await press(app, '[data-mine-door="guide"]');
   const guided = !await has(app, '[data-my-presets]') && await has(app, '.guide-backdrop');
   await app.key('Escape'); await sleep(500);
   // PARKED (the same order). The name as it stood, verbatim:
@@ -167,7 +176,8 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- Make Page
   const idsBefore = (await app.evalJs(allJs())).map((e) => e.id);
   const mineBefore = J((await app.evalJs(allJs())).filter((e) => parts.includes(e.id) || e.id === boardId));
-  await openDocs(app); await press(app, '[data-new-kind="mine"]'); await pickCard(app, MYSTERY); await press(app, '[data-mine-use]'); await sleep(1500);
+  //> await openDocs(app); await press(app, '[data-new-kind="mine"]'); await pickCard(app, MYSTERY); await press(app, '[data-mine-use]'); await sleep(1500);
+  await openDocs(app); await newMine(app); await pickCard(app, MYSTERY); await press(app, '[data-mine-use]'); await sleep(1500);
   const born = (await app.evalJs(allJs())).filter((e) => !idsBefore.includes(e.id));
   const bornPages = born.filter((e) => e.pageType !== 'board');
   const docId = bornPages[0]?.projectId;
@@ -236,7 +246,8 @@ await withHarness(async (app) => {
 
   // ---------------------------------------------------------------- Delete
   await open(app, p0);
-  await openDocs(app); await press(app, '[data-new-kind="mine"]');
+  //> await openDocs(app); await press(app, '[data-new-kind="mine"]');
+  await openDocs(app); await newMine(app);
   const target = await pickCard(app, MYSTERY);
   const had = await app.evalJs(listJs());
   const entriesWere = J(await app.evalJs(allJs()));
@@ -284,7 +295,8 @@ await withHarness(async (app) => {
   for (const theme of ['plateau', 'flux']) {
     await open(app, p0, { theme });
     const docs = await openDocs(app);
-    const inDocs = await has(app, '[data-new-kind="mine"]');
+    //> const inDocs = await has(app, '[data-new-kind="mine"]');
+    const inDocs = await newHasMine(app);
     await openPlan(app, p0, { theme });
     await openList(app);
     // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor has the My Presets door; Flux does not yet). The former line, verbatim:
