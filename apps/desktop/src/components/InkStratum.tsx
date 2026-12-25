@@ -186,7 +186,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
   // VISUAL 2.7: while she can draw here, the INK tab may ask for this drawing (Export); whether it holds ink is all the tab is told until she presses
   useEffect(() => {
     if (permission !== 'edit') return;
-    return holdInkDrawing({ sheet: () => sheetRef.current, strokes: () => strokesRef.current, selection: () => selectRef.current?.taken() ?? [], arrange: (act) => selectRef.current?.arrange(act) });
+    return holdInkDrawing({ sheet: () => sheetRef.current, strokes: () => strokesRef.current, selection: () => selectRef.current?.taken() ?? [], arrange: (act) => selectRef.current?.arrange(act), turn: (way) => keysRef.current.turn(way) });
   }, [permission, sheetRef, historyKey]);
   useEffect(() => { if (permission === 'edit') setInkTool({ drawn: strokes.some((s) => !s.eraser), textured: strokes.some((s) => !s.eraser && RASTER_TIPS.includes(tipOf(s))) }); }, [permission, strokes, historyKey]);
 
@@ -492,6 +492,8 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     onCommitRef.current(next);
   };
   const canUndo = !!historyRef.current?.undo.length, canRedo = !!historyRef.current?.redo.length;
+  // the INK tab's Undo and Redo (piece N) are quiet by these; the same steps as the arrows on the page (a set that changes nothing redraws nothing)
+  useEffect(() => { if (permission === 'edit') setInkTool({ canUndo, canRedo }); }, [permission, canUndo, canRedo]);
 
   // VISUAL 2.8: the drawing's keys, only while the pen is on and no text holds the caret (ink/inkKeys.ts). Heard in capture, so a Board's own Ctrl+Z is not run as well; never mid-stroke.
   const keysRef = useRef({ turn, onToggleEraser, letterKeys });

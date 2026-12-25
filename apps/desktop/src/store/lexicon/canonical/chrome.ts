@@ -2584,6 +2584,7 @@ export const CANONICAL_CHROME = {
   reorgEyeShown: '{n} Shown',
   // THE FIGURES TAB (Figures tip 1b, Dec 23)
   figuresHead: "Figures",
+  figuresOnPage: "On This Page",
   figuresNone: "A picture, a table or a chart you add shows here.",
   figuresPicture: "Picture",
   figuresAnother: "Another Picture",

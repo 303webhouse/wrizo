@@ -98,9 +98,13 @@ await withHarness(async (app) => {
   // E: no figure
   at = await open({ width: 1366, height: 768, one: PLAIN, two: PLAIN });
   await press('#wz-sliver-tab-figures', 900);
-  await until("!!document.querySelector('[data-figures-empty]')", 'the empty line', 8000);
-  const e = await ev(ROWS);
-  ok('E a Paper with no figure says so and has no rows', e.there && e.empty && e.rows.length === 0, e);
+  // PARKED (INK, Dec 25, the menus' piece N: an empty place shows the blank thing and one press, never "nothing yet"). As it stood, verbatim:
+  //> await until("!!document.querySelector('[data-figures-empty]')", 'the empty line', 8000);
+  //> const e = await ev(ROWS);
+  //> ok('E a Paper with no figure says so and has no rows', e.there && e.empty && e.rows.length === 0, e);
+  await until("Number(document.querySelector('[data-figures]')?.dataset.counts) > 0", 'the list counted', 8000);
+  const e = await ev("(() => { const w = document.querySelector('[data-figures]'); return { there: !!w, makes: Array.from(w?.querySelectorAll('[data-figure-make]') ?? []).map((b) => b.getAttribute('data-figure-make')), heading: !!w?.querySelector('[data-figures-title]'), rows: w?.querySelectorAll('[data-figure-row]').length ?? -1, words: w?.textContent.trim() ?? '' }; })()");
+  ok('E a Paper with no figure shows the three things she can make and nothing else: no list, no heading, no line about there being none', e.there && J(e.makes) === J(['table', 'chart', 'picture']) && !e.heading && e.rows === 0 && e.words === '', e);
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 

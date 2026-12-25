@@ -4507,3 +4507,4 @@ reorgAaQuote=Quote
 settingsNoErasing=No Erasing in Free Write
 menuConnectPage=Connect to a Page
 menuFromPreset=From a Preset
+figuresOnPage=On This Page

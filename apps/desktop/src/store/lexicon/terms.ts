@@ -425,7 +425,7 @@ export type DeskTermId =
   // THE TEXT MENU (EXPORT, Dec 25)
   | 'reorgMoreTools' | 'reorgMoreLists' | 'reorgMoreCount' | 'reorgPageLetter' | 'reorgSceneBreak' | 'reorgAaQuote' | 'settingsNoErasing'
   // HER MARKS (Marks tip 1, Dec 23): the list at the head of Feedback, its colours and its eye
-  | 'figuresHead' | 'figuresNone'
+  | 'figuresHead' | 'figuresOnPage' | 'figuresNone'
   | 'figuresPicture' | 'figuresAnother' | 'figuresCaption' | 'figuresAlt' | 'figuresAltFor' | 'figuresAltHint' | 'figuresNote' | 'figuresNoteHint' | 'figuresWidth' | 'figuresFull' | 'figuresTwoThirds' | 'figuresHalf' | 'figuresBack' | 'figuresUp' | 'figuresDown' | 'figuresRemove' | 'figuresOpen'
   | 'figuresTable' | 'figuresRow' | 'figuresColumn' | 'figuresHeadRow' | 'figuresRowAbove' | 'figuresRowBelow' | 'figuresColLeft' | 'figuresColRight' | 'figuresDeleteRow' | 'figuresDeleteCol' | 'figuresTableHint' | 'figuresNoteTableHint'
   | 'figuresMoved' | 'figuresMovedSay' | 'figuresMovedSayOne' | 'figuresChangeAll' | 'figuresLeave'
