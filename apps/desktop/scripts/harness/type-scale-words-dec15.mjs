@@ -61,7 +61,8 @@ await withHarness(async (app) => {
 console.log(JSON.stringify(checks, null, 2));
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '  ' + c.detail}`);
 const bad = checks.filter((c) => !c.pass).length;
-const EXPECTED = 4;
+//> const EXPECTED = 4;
+const EXPECTED = 3;   // FIX, Dec 25 (the one list): TW4 retired above
 if (checks.length !== EXPECTED) { console.log(`\nTYPE-SCALE-WORDS-DEC15 VERIFY: FAIL - ${checks.length}/${EXPECTED} checks ran`); process.exit(1); }
 console.log(bad ? `\nTYPE-SCALE-WORDS-DEC15 VERIFY: FAIL - ${bad}/${checks.length} failed` : `\nTYPE-SCALE-WORDS-DEC15 VERIFY: PASS (${checks.length} checks)`);
 process.exit(bad ? 1 : 0);

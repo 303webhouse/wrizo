@@ -112,9 +112,8 @@ await withHarness(async (app) => {
     // SUPERSEDED (FIX, Dec 25: the menu review's piece E - a Project's row in the list unfolds its Pages; her own Project's list opens from its box at the head of the rail)
     // (her Project's own list is opened from its pin on the rail: the list's Project rows unfold in place)
     // (she is in this Project, so its own list is opened from its box at the head of the rail)
-    await press('[data-reorg-rail] .wz-reorg-where-item');
+    if (!(await app.evalJs("!!document.querySelector('.wz-reorg-list')"))) await press('[data-reorg-rail] .wz-reorg-where-item');   // (its box toggles: pressed only where the list isn't standing)
     await sleep(600);
-    console.log('  project list: ' + await app.evalJs("JSON.stringify({ cat: document.querySelector('.wz-cascade-panel')?.getAttribute('data-category') ?? null, where: document.querySelector('.wz-reorg-where-item')?.getAttribute('data-reorg-where') ?? null, off: document.querySelector('.wz-reorg-where-item')?.getAttribute('aria-disabled') ?? null, list: !!document.querySelector('.wz-reorg-list'), hash: location.hash })"));
     //> await press(`[data-reorg-project="${ids.drawer}"] .wz-reorg-row-open`);
     await press('.wz-reorg-list [data-new="board"]', 900);
   };
