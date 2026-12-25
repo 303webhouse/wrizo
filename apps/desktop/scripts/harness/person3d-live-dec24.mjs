@@ -8,6 +8,7 @@
 //   P7  kept: after a reload the person stands on the screen, still, with no sliders; their small picture stands in the Cast, the others their initials
 //   P8  Save as Picture gives a PNG; leaving the screen takes the canvas with it
 //   P9  in Nomad the window stands with the screen's own words, whole
+//   P12 (Fable, Dec 24, 5:18 pm) Save as 3D File gives her name as a .glb that a reader opens (the file itself is person3d-file-unit-dec24.mjs's)
 //   P11 (Fable, Dec 24, 3:48 pm) the one she is making waits for her (the cube again, the next person); the first of the six is hers; the tabs bring the picture near; a slider is gray until she moves it, and its word twice puts it back; Keep
 //   P10 (Fable, Dec 24, 2:53 pm) at Half the head stands near the top; at rest it is drawn twice as fine; the marks at the foot are solid; in Nomad the floor's shadow shows only with the feet, and the cut fades
 // THE REAL APP, a real mouse; Chrome's software renderer draws (WS_WEBGL). Run: node scripts/harness/person3d-live-dec24.mjs (from apps/desktop; a box turn, or Actions). Frames go to WS_FRAMES, or beside a hosted run's logs.
@@ -118,6 +119,12 @@ await withHarness(async (app) => {
   await ev("window.__saved = []; const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__saved.push({ name: this.download, head: this.href.slice(0, 22), size: this.href.length }); return; } return click.call(this); }; null");
   await press('[data-p3-save]');
   const file = await ev('window.__saved');
+  // P12: her as a 3D file: the download's own bytes begin as a glTF file does, and the window says what goes into it
+  await ev("window.__glb = null; const make = URL.createObjectURL.bind(URL); URL.createObjectURL = (x) => { window.__glb = x; return make(x); }; window.__saved = []; null");
+  await press('[data-p3-file]', 500);
+  await soft('window.__saved.length === 1', 'the 3D file', 30000);
+  const three = await ev("(async () => { const x = window.__glb; if (!x) return null; const d = new DataView(await x.slice(0, 20).arrayBuffer()); return { name: window.__saved[0]?.name, magic: d.getUint32(0, true), size: x.size, whole: d.getUint32(8, true) === x.size, note: document.querySelector('[data-p3-file-note]')?.textContent ?? null }; })()");
+  ok('P12 Save as 3D File gives a .glb under their name, whole, and the window says what goes into it', !!three && three.name === 'Maren Oake.glb' && three.magic === 0x46546c67 && three.whole && three.size > 200000 && /3D file/.test(three.note ?? ''), three);
   await open('jory');
   const gone = await ev(`({ canvas: document.querySelectorAll('[data-p3-canvas]').length, figure: document.querySelector('[data-who-figure]')?.getAttribute('data-who-figure') ?? null })`);
   ok('P8 Save as Picture gives a PNG; another person\'s screen has no canvas left over', file.length === 1 && file[0].head === 'data:image/png;base64,' && file[0].size > 5000 && file[0].name === 'Maren Oake.png' && gone.canvas === 0 && gone.figure === 'initial', { file, gone });

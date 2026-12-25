@@ -3123,6 +3123,8 @@ export const CANONICAL_CHROME = {
   p3Anyone: 'Random Person',
   p3Use: 'Keep',
   p3Save: 'Save as Picture',
+  p3File: 'Save as 3D File',
+  p3FileNote: 'Shape and colors go into the 3D file. The drawn looks stay here.',
   p3Wait: 'Drawing them…',
   p3No: 'This computer cannot draw in 3D.',
   p3Head: 'Head',
