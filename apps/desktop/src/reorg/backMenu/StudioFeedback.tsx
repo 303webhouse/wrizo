@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AiMark } from '../../components/AiMark';
 import type { JournalEntry } from '../../types';
 import { generateId, getJournalEntry, saveJournalEntry, stashDeletedBoxes, subscribe } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
@@ -291,7 +292,7 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
           <div className="wz-studio-foot">
             <span className="wz-studio-line" data-studio-travels="">{view.ask === 'find' ? COPY.travels : COPY.travelsMissing}</span>
             <button type="button" className="wz-studio-btn" onClick={() => setView({ s: 'idle' })}>{COPY.cancel}</button>
-            <button type="button" className="wz-studio-btn wz-studio-go" data-studio-go="" disabled={listed.every((p) => !chosen.has(p.id))} onClick={() => void press(view.ask)}>{view.ask === 'find' ? COPY.go : COPY.goMissing}</button>
+            <button type="button" className="wz-studio-btn wz-studio-go" data-studio-go="" disabled={listed.every((p) => !chosen.has(p.id))} onClick={() => void press(view.ask)}>{view.ask === 'find' ? COPY.go : COPY.goMissing} <AiMark /></button>
           </div>
         </div>
       )}
