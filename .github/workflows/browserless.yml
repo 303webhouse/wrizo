@@ -114,6 +114,7 @@ jobs:
             scripts/harness/reorg-arbor-split-css-unit.mjs \
             scripts/harness/reorg-arbor-tags-css-unit.mjs \
             scripts/harness/reorg-arbor-no-stage-has-unit.mjs \
+            scripts/harness/nomad-old-look-unit.mjs \
             scripts/harness/nomad-s1.mjs \
             scripts/harness/nomad-s2.mjs \
             scripts/harness/nomad-s2b.mjs \
