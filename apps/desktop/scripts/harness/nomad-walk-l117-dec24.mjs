@@ -1,5 +1,5 @@
 // nomad-walk-l117-dec24.mjs - WHAT THE WALK OF L117 AND L118 SHOWED IN NOMAD, AND THEIR NEW SCREENS IN ITS DRESS (NOMAD; Fable, Dec 24, 9:51 and 10:06 pm):
-//   W1  People in 3D: words in capsules, colors in circles, no lines, heads as Nomad's; what she chose wears her act's color, by day the day's; every word read at 4.5, and a slider's ink too (it was black on the night)
+//   (W1 was the panel of People in 3D; it went with them, Nick, Dec 24, 11:36 pm)
 //   W2  Track Changes: a row's presses are capsules, and the box over her Page has no line
 //   W3  Import a Draft: its presses are capsules, its kinds fills, no line and no glow; the chosen one is ringed
 //   W4  by day a switch that is on, and the chosen land in the Map's tray, wear the day's act color (they wore the night's, 2 to 1)
@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
 
 if (process.env.HARNESS_PARKED === '1') { console.log('NOMAD-WALK-L117 PARKED: PASS (0 records)'); process.exit(0); }
-Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1', WS_WEBGL: '1' });
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1' });
 const checks = [], ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 1600) });
 const FRAMES = process.env.WS_FRAMES || '';
 const TOOLS = `window.gk = { rgba: (c) => { const k = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d'); k.fillStyle = c; k.fillRect(0, 0, 1, 1); const d = k.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; }, lum: (c) => { const f = (x) => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); }, ratio: (a, b) => { const [x, y] = [gk.lum(a), gk.lum(b)].sort((p, q) => q - p); return Math.round((x + .05) / (y + .05) * 100) / 100; },
@@ -50,7 +50,6 @@ await withHarness(async (app) => {
   const V = (s) => J(s), L = (b) => ({ e: 'ppl', b }), pc = (id, i, kind, text, fields) => ({ id, kind: 'text', x: 0.04 + (i % 4) * 0.24, y: 0.05 + Math.floor(i / 4) * 0.18, w: 0.2, h: 0.12, z: i + 1, cardKind: kind, text, updatedAt: T, ...(fields ? { fields } : {}) });
   const el = (id, t, text) => ({ id, t, text }), SCRIPT = { v: 1, scenes: [{ id: 's1', heading: el('s1', 'scene', 'INT. LIGHTHOUSE - NIGHT'), body: [el('a1', 'action', 'The lamp turns. Maren counts the hulls.'), el('c1', 'character', 'maren'), el('p1', 'paren', 'quietly'), el('d1', 'dialogue', 'Seven. There were eight.'), el('a2', 'action', 'She takes the tide book.'), el('h1', 'shot', 'close on the key')] }, { id: 's2', heading: el('s2', 'scene', 'EXT. HARBOUR - DAWN'), body: [el('a3', 'action', 'Gulls on the empty slip.')] }] };
   const whoGo = async (id) => { await ev(`location.hash = '#/who/ppl/${id}'; null`); await soft(`!!document.querySelector('[data-who="${id}"]')`, 15000); await sleep(1300); };
-  const p3Ready = async () => { const yes = await soft("document.querySelector('[data-p3-stage]')?.getAttribute('data-p3-stage') === 'here'", 90000); await sleep(2500); return yes; };
   const synth = "(() => { const v = [{ name: 'Zira', lang: 'en-US', localService: true, voiceURI: 'z', default: true }, { name: 'David', lang: 'en-US', localService: true, voiceURI: 'd' }], s = { speaking: false, paused: false, pending: false, getVoices: () => v, speak(u) { this.speaking = true; setTimeout(() => u.onstart && u.onstart({}), 30); }, cancel() { this.speaking = false; }, pause() { this.paused = true; }, resume() { this.paused = false; }, addEventListener() {}, removeEventListener() {} }; Object.defineProperty(window, 'speechSynthesis', { configurable: true, get: () => s }); window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } addEventListener() {} }; return null; })()";
   const whoWorld = () => `${project} const mk = (r, i) => W.wrizoCreateJournalPage({ createdAt: '2026-04-01T00:00:0' + i + '.000Z', origin: 'project', source: 'page', projectId: p.id, ...r }); mk({ id: 'ch-1', text: 'Maren crossed at the ford.', orderIndex: 0, pageType: 'manuscript' }, 0); mk({ id: 'ppl', pageType: 'board', text: 'People', boxes: ${V([def('person', 'Person', [{ id: 'parent', name: 'Parent', type: 'link', to: 'person' }, { id: 'house', name: 'House', type: 'link', to: 'house' }, { id: 'born', name: 'Born', type: 'text' }, ...PORT]), pc('maren', 0, 'person', 'Maren Oake\nHarbormaster of Varn.', { portrait: KEPT }), pc('tam', 1, 'person', 'Tam', {}), pc('oake', 2, 'house', 'Oake')])} }, 1); mk({ id: 'map', pageType: 'board', text: 'The Salt Road', boxes: ${V([meta({ boardKind: 'map', land: { held: LAND(), at: T } }), def('studio-place', 'Place'), spot4('varn', 'Varn', 0.62, 0.3), spot4('tern', 'Tern Light', 0.75, 0.22), spot4('abbey', 'Glass Abbey', 0.45, 0.18)])} }, 2); mk({ id: 'time', pageType: 'board', text: 'Timeline', boxes: ${V([def('event', 'Event', [{ id: 'when', name: 'When', type: 'text' }]), pc('e1', 0, 'event', 'Maren sails from Tern Light.', { when: 'Day 1' }), pc('e2', 1, 'event', 'Tam waits at Glass Abbey.', { when: 'Day 2' }), pc('e3', 2, 'event', 'Maren and Tam meet at Varn.', { when: 'Day 4' })])} }, 3); W.wrizoPatchEntry('ch-1', { orderIndex: 0 }); ${mode('ch-1', 'drafting')}`;
   const frame = async (name) => { if (!FRAMES) return; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
@@ -60,13 +59,8 @@ await withHarness(async (app) => {
   const both = async (sel) => { const out = []; for (const room of ['dark', 'light']) { await turn(room); await app.mouseMove(4, 400); await sleep(300); out.push([room, await ev(LOOK(sel))]); } return out; };
   const plain = (all, min = 1) => all.every(([, x]) => x && x.all.length >= min && x.all.every((e) => e.line === 0 && e.round && e.read >= 4.5));
 
-  // W1
-  await size(1366, 768); await fresh(whoWorld(), 'ch-1'); await whoGo('maren'); const door = await press('[data-who-p3]', 1500), stood = door && await p3Ready();
-  await press('[data-p3-tab="hair"]', 1200); await press('[data-p3-chip="bun"]', 1500); const p3 = await both('.wz-p3-tabs button, .wz-p3-chip, .wz-p3-save, .wz-p3-use'), heads = await ev(LOOK('.wz-p3-group h3')); await frame('p3-light'); const slide = []; for (const room of ['dark', 'light']) { await turn(room); slide.push([room, await ev("[...document.querySelectorAll('.wz-p3-row input[type=range]')].map((e) => gk.read(e))")]); }
-  const chosen = p3.map(([room, x]) => [room, x.act, x.all.filter((e) => e.on).map((e) => e.ring)]);
-  ok('W1 People in 3D in capsules, no lines, the chosen in her act’s color', stood && plain(p3, 6) && chosen.every(([, act, rings]) => rings.length >= 2 && rings.every((r) => near(r, act))) && heads.all.length > 0 && heads.all.every((h) => !h.upper && h.read >= 4.5) && slide.every(([, r]) => r.length >= 4 && r.every((x) => x >= 4.5)), { slide: slide.map(([r, x]) => [r, x.slice(0, 3)]), door, stood, chosen, bad: p3.map(([r, x]) => [r, x.all.length, x.all.filter((e) => e.line || !e.round || e.read < 4.5).slice(0, 4)]), heads: heads.all.slice(0, 3) });
-
-  // W8, on the same person
+  await size(1366, 768); await fresh(whoWorld(), 'ch-1');
+  // W8
   await whoGo('tam'); await whoGo('maren'); await press('[data-who-sil]', 2500); const lie = await ev("(() => { const w = document.querySelector('.nomad-here-word')?.getBoundingClientRect(), t = document.querySelector('.wz-who-tray')?.getBoundingClientRect(); return w && t ? { gap: Math.round(t.left - w.right), low: Math.round(t.bottom - w.top) } : null; })()"); await frame('tray'); await press('[data-who-sil]', 900);
   ok('W8 the tray clear of World', lie && (lie.gap >= 2 || lie.low <= 0), lie);
 
@@ -101,6 +95,6 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);
-const failed = checks.filter((c) => !c.pass).length + (checks.length === 9 ? 0 : 1);
+const failed = checks.filter((c) => !c.pass).length + (checks.length === 8 ? 0 : 1);
 console.log(failed ? `NOMAD-WALK-L117 VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-WALK-L117 VERIFY: PASS (${checks.length} checks)`);
 process.exitCode = failed ? 1 : 0;
