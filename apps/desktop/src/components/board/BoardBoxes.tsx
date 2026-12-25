@@ -90,11 +90,12 @@ function SketchThumb({ strokes }: { strokes: Stroke[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current, ctx = canvas?.getContext('2d');
-    const points = strokes.filter((s) => !s.eraser).flatMap((s) => s.points);
-    if (!canvas || !ctx || !points.length || !canvas.clientWidth || !canvas.clientHeight) return undefined;
+    // gone through in a loop: a drawing has more points than Math.min takes at once (Fable, Dec 25, 3:29)
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const s of strokes) if (!s.eraser) for (const p of s.points) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+    if (!canvas || !ctx || x1 < x0 || !canvas.clientWidth || !canvas.clientHeight) return undefined;
     const w = canvas.clientWidth, h = canvas.clientHeight, dpr = window.devicePixelRatio || 1, sheet = 760;
-    const xs = points.map((p) => p.x), ys = points.map((p) => p.y), x0 = Math.min(...xs), y0 = Math.min(...ys);
-    const k = Math.min((w - 6) / (Math.max(Math.max(...xs) - x0, 0.05) * sheet), (h - 6) / (Math.max(Math.max(...ys) - y0, 0.05) * sheet), 1);
+    const k = Math.min((w - 6) / (Math.max(x1 - x0, 0.05) * sheet), (h - 6) / (Math.max(y1 - y0, 0.05) * sheet), 1);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     const paint = () => { ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (3 - x0 * sheet * k), dpr * (3 - y0 * sheet * k)); ctx.clearRect(x0 * sheet - 3 / k, y0 * sheet - 3 / k, w / k, h / k); for (const s of strokes) renderStroke(ctx, s, sheet, inkColor(), s.eraser ? strokeWidth(s) : Math.max(strokeWidth(s), 1.2 / k), darkSheetInk(canvas)); };
     paint();

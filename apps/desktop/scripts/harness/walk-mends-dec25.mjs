@@ -4,6 +4,8 @@
 //   W3  Trace Over says itself with a sign, and puts the pen in her hand, the picture dimmed
 //   W4  an open Sheet's tools stay where they are when her first stroke brings Undo and Redo
 //   W5  two drawings pinned on a Board are told apart: each card draws its own (MOBILE-B's walk, 8)
+//   W6  a very large drawing (160,000 points) draws its card, and the Board stands (Fable, 3:29)
+//   W7  Frames opens with the plain rectangle in hand: a drag makes a panel, and pressing it again keeps it (Fable, 3:29)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -16,7 +18,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
-const EXPECTED = 8;
+const EXPECTED = 10;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = (app, code) => { return app.evalJs(code); };   // braced: the seam guard (item141) reads a helper from its own braces
 const one = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, String((e && e.message) || e).slice(0, 400)); } };
@@ -134,6 +136,42 @@ await withHarness(async (app) => {
     await sleep(2000);
     const got = await js(app, "(() => [...document.querySelectorAll('.board-box')].map((b) => { const c = b.querySelector('[data-sketch-thumb]'); if (!c) return { thumb: false, words: b.textContent.trim().slice(0, 30) }; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, sum = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) { n += 1; sum += (i % (c.width * 4)) + Math.floor(i / (c.width * 4)) * 7; } return { thumb: true, painted: n, mark: sum }; }))()");
     ok('W5: two drawings pinned on a Board each draw their own', got.length === 2 && got.every((g) => g.thumb && g.painted > 30) && got[0].mark !== got[1].mark, got);
+  });
+
+  await one('W6', async () => {
+    await js(app, `(() => {
+      const W = window, at = '2026-01-01T00:00:00.000Z';
+      W.wrizoCreateJournalPage({ id: 'wm-big', text: 'Big', pageType: 'board', boxes: [], strokes: [], createdAt: at, source: 'page', origin: 'loose' });
+      W.wrizoCreateJournalPage({ id: 'wm-d3', text: '', createdAt: at, source: 'page', origin: 'loose' });
+      W.wrizoPatchEntry('wm-d3', { strokes: Array.from({ length: 4000 }, (_, i) => ({ points: Array.from({ length: 40 }, (_, k) => ({ x: 0.1 + 0.8 * ((k / 40 + i * 0.013) % 1), y: 0.05 + 0.9 * ((i * 0.0071) % 1) })) })) });
+      W.wrizoPinPageToBoard('wm-d3', 'wm-big'); W.wrizoFlushNow(); return true;
+    })()`);
+    await js(app, "location.hash = '#/page/wm-big'; null");
+    await app.waitFor("document.querySelectorAll('.board-box').length >= 1", { label: 'the big pin', timeout: 30000 });
+    await sleep(3000);
+    const got = await js(app, "(() => { const c = document.querySelector('[data-sketch-thumb]'); if (!c) return { thumb: false, words: document.body.innerText.slice(0, 80) }; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n += 1; return { thumb: true, painted: n }; })()");
+    ok('W6: a drawing of 160,000 points draws its card, and the Board stands', got.thumb && got.painted > 30, got);
+  });
+
+  await one('W7', async () => {
+    await js(app, "window.wrizoCreateJournalPage({ id: 'wm-f', text: 'Frames', pageType: 'board', boxes: [], strokes: [], createdAt: '2026-01-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); location.hash = '#/page/wm-f'; null");
+    await app.waitFor("!!document.querySelector('[data-board-edge=\"draw\"]')", { label: 'the Draw square', timeout: 20000 });
+    await sleep(1500);
+    await press(app, q('[data-board-edge="draw"]'));
+    await app.waitFor("!!document.querySelector('.wz-sliver-panel .wz-ink-face')", { label: 'the Ink tools', timeout: 15000 });
+    if (await js(app, "document.querySelector('.wz-sliver-panel .wz-ink-studio')?.getAttribute('aria-expanded') === 'false'")) await press(app, q('.wz-sliver-panel .wz-ink-studio'));
+    await press(app, q('.wz-sliver-panel [data-ink-row="sheets"]'));
+    await press(app, q('.wz-sliver-panel .wz-sheet-new[data-sheet="page"]'));
+    await app.waitFor("!!document.querySelector('.wz-sheet-pop .wz-sheet-draw') && !!document.querySelector('.wz-sheet-tools [data-ink-row=\"frames\"]')", { label: 'the Sheet', timeout: 15000 });
+    await sleep(1500);
+    await press(app, q('.wz-sheet-tools [data-ink-row="frames"]'));
+    const armed = await js(app, "document.querySelector('.wz-sheet-tools [data-screen=\"free\"]')?.getAttribute('aria-pressed') === 'true'");
+    await press(app, q('.wz-sheet-tools [data-screen="free"]'));
+    const still = await js(app, "document.querySelector('.wz-sheet-tools [data-screen=\"free\"]')?.getAttribute('aria-pressed') === 'true'");
+    await app.penStroke('.wz-sheet-draw', [{ x: 0.2, y: 0.2 }, { x: 0.5, y: 0.3 }, { x: 0.8, y: 0.45 }]);
+    await sleep(2500);
+    const kinds = await js(app, "(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'wm-f'); return (e?.boxes || []).filter((b) => b.sheet).flatMap((b) => (b.strokes || []).map((s) => s.shape?.kind || 'line')); })()");
+    ok('W7: Frames opens with the plain rectangle in hand; pressing it keeps it; a drag makes a panel', armed && still && kinds.length === 1 && kinds[0] === 'frame', { armed, still, kinds });
   });
 });
 
