@@ -55,3 +55,12 @@
 @media (hover:none) and (pointer:coarse){
   :root .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set :is(.wz-cascade-switch, .wz-set-door, .wz-reorg-group-head, .wz-reorg-session-fold, .wz-cascade-action:not(.wz-cascade-delete-box .wz-cascade-action), .wz-fullscreen-toggle, .wz-cascade-legal > a){ min-height:44px !important; }
 }
+
+/* above 1600 the Page keeps its marked tab beside an open panel, and the panel stops before it, as the one list does (63-one-list.css): at 1920 Settings and Themes lay over the tab and left a sliver of it showing */
+@media (min-width:1601px){
+  :root[data-theme] .wz-cascade-panel.wz-cascade-panel.wz-cascade-panel:is([data-category='settings'], [data-category='theme'], [data-category='journal']):not([data-visible='false']){ width:min(400px, max(min(320px, var(--wz-rail-room, 320px)), var(--wz-rail-room, 446px) - 46px)); max-width:min(400px, max(min(320px, var(--wz-rail-room, 320px)), var(--wz-rail-room, 446px) - 46px)); }
+}
+/* from 1601 to 1863 there is no room for both: the tab waits, unseen, while the panel is open, as on a laptop (13-desk-frame.css) */
+@media (min-width:1601px) and (max-width:1863px){
+  .desk-frame-stage--prose:has(.wz-cascade-panel[data-visible='true']:not([data-leaving])) :is(.wz-sliver-grip, .wz-pgedge--left){ visibility:hidden; }
+}

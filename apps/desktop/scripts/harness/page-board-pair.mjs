@@ -30,7 +30,9 @@ const row = (all, id) => all.find((e) => e.id === id) || null;
 const live = (b) => ((b && b.boxes) || []).filter((x) => !x.deletedAt && !x.purgedAt && x.kind !== 'board-meta');
 const hash = (app) => app.evalJs('location.hash');
 const soft = async (app, expr, label) => { try { await app.waitFor(expr, { label, timeout: 12000 }); return true; } catch { return false; } };
-const press = async (app, sel) => { const done = await app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`); await sleep(900); return done; };
+// SUPERSEDED (Dec 25, piece H: a Board's own doors (Pages, Start Pages) stand under More), verbatim:
+//> const press = async (app, sel) => { const done = await app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`); await sleep(900); return done; };
+const press = async (app, sel) => { if (sel === DOOR) { await app.evalJs("(() => { if (!document.querySelector('.board-door[data-board-door=\"page\"]')) document.querySelector('[data-board-more]')?.click(); return true; })()"); await sleep(400); } const done = await app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`); await sleep(900); return done; };
 const openBoard = async (app, id) => { await app.evalJs(`location.hash = '#/page/${id}'; null`); await soft(app, "!!document.querySelector('.board-canvas')", 'the board'); await sleep(900); };
 const word = async (app, text) => {
   await soft(app, "!!document.querySelector('.forward-only-editor')", 'the page');

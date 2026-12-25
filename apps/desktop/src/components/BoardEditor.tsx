@@ -158,7 +158,7 @@ const BOARD_H_LOOKS: readonly string[] = ['machina', 'plateau', 'flux'];
 
 export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
-import { useBoardBox, clearOfMenu } from './board/useBoardBox';
+import { useBoardBox, clearOfMenu, freeInView } from './board/useBoardBox';
 import { notesIn } from '../store/notesGate';
 import { cardMatches, filtering, isCard, NO_FILTER, tagsOnCards, type BoardFilter } from '../store/boardFilter';
 import { BoardFilterRow } from './board/BoardFilter';
@@ -949,11 +949,13 @@ export function BoardEditor({ id }: { id: string }) {
   // FX4 S5 — "opens it straight into edit mode" now means the popup
   // (inline editing retired whole).
   const onAddCard = () => {
-    const y = maxBottom(boxesRef.current) + ADD_CARD_GAP;
+    // where she is looking, else under her Cards; a Timeline's order is where its events stand, so there it always goes last
+    const free = boardMode === 'open' && !holdsEvents ? freeInView(boxesRef.current, boardStrokes, NEW_CARD_W, NEW_CARD_H) : null;
+    const y = free ? free.y : maxBottom(boxesRef.current) + ADD_CARD_GAP;
     const maxZ = boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0);
     // W1 - ADDING FOLLOWS THE VIEW SHOWN: Open places a card at a position; Storyboard, Outline and the Walk append it to the order (`seq`, after the last).
     const placement = addPlacement(boardMode, boxesRef.current);
-    const box: Box = { id: generateId(), kind: 'text', x: clearOfMenu(NEW_CARD_W), y, w: NEW_CARD_W, h: NEW_CARD_H, z: maxZ + 1, text: '', ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
+    const box: Box = { id: generateId(), kind: 'text', x: free ? free.x : clearOfMenu(NEW_CARD_W), y, w: NEW_CARD_W, h: NEW_CARD_H, z: maxZ + 1, text: '', ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
     setBoxes(prev => [...prev, box]);
     setSelectedId(box.id);
     if (boardMode === 'walk') setWalkJumpId(box.id);
@@ -965,6 +967,7 @@ export function BoardEditor({ id }: { id: string }) {
     // card affordances (OUTLINE edits text inline; STORYBOARD orders), so the card
     // simply arrives there.
     if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart' || boardMode === 'web') setPopupBoxId(box.id);
+    if (!free && boardMode === 'open') showFrom(box.id);
   };
 
   // New page card: a real loose page, pinned here in one act; the pin is APPENDED to this component's live boxes (never replaced by the store's copy), so the unmount save neither erases it nor drops unsaved cards [BoardEditor §33]
@@ -975,7 +978,8 @@ export function BoardEditor({ id }: { id: string }) {
     const updated = pinPageToBoard(page.id, id, { display: true });
     const pin = liveBoxes(updated?.boxes).find(b => b.kind === 'page-pin' && b.entryId === page.id);
     if (pin) {
-      const next = [...boxesRef.current, pin];
+      const free = boardMode === 'open' && !holdsEvents ? freeInView(boxesRef.current, boardStrokes, pin.w, pin.h) : null;   // where she was looking, as a new Card
+      const next = [...boxesRef.current, free ? { ...pin, ...free } : pin];
       setBoxes(next);
       boxesRef.current = next;
     }
@@ -987,9 +991,11 @@ export function BoardEditor({ id }: { id: string }) {
   const onPagePlaced = (board: JournalEntry | null, pageId: string) => {
     const pin = liveBoxes(board?.boxes).find(b => b.kind === 'page-pin' && b.entryId === pageId);
     if (!pin || boxesRef.current.some(b => b.id === pin.id)) return;
-    const next = [...boxesRef.current, pin];
+    const free = boardMode === 'open' && !holdsEvents ? freeInView(boxesRef.current, boardStrokes, pin.w, pin.h) : null;   // where she is looking, as a new Card
+    const next = [...boxesRef.current, free ? { ...pin, ...free } : pin];
     setBoxes(next);
     boxesRef.current = next;
+    if (!free && boardMode === 'open') showFrom(pin.id);
   };
 
   // B3 S3 — door 2's own click: opt-in, only ever reached by the writer's
@@ -1480,7 +1486,7 @@ export function BoardEditor({ id }: { id: string }) {
   // yet kept is left as it is: its first box keeps it, and nothing is kept before she does something
   bornCardRef.current = () => {
     const justMade = !unborn && Date.now() - Date.parse(initialEntry.createdAt) < 6000;
-    if (!boardH || !justMade || namedKind === 'map' || deckWizardOpen || boxesRef.current.some((b) => b.kind !== 'board-meta' && b.kind !== 'connection') || !canvasRef.current) return;
+    if (!boardH || !justMade || namedKind === 'map' || cameToDraw || deckWizardOpen || boxesRef.current.some((b) => b.kind !== 'board-meta' && b.kind !== 'connection') || !canvasRef.current) return;
     bornCardRef.current = null; bornDone.current = true;
     const r = canvasRef.current.getBoundingClientRect();
     newCardAt(r.left + r.width * 0.38, r.top + Math.min(r.height, window.innerHeight - r.top) * 0.28);
@@ -2416,7 +2422,7 @@ export function BoardEditor({ id }: { id: string }) {
       {pinOpen && <PinToBoardSheet entryId={id} onClose={() => setPinOpen(false)} />}
       {shelfPinEntryId && <PinToBoardSheet entryId={shelfPinEntryId} onClose={() => setShelfPinEntryId(null)} />}
       {swatchPicture && <PictureSwatch home={swatchHomeOf(id)} source={swatchPicture} returnTo={swatchReturn.current} onClose={() => setSwatchPicture(null)} />}
-      {existingPageOpen && <ExistingPagePicker byName={boardH} boardId={id} onClose={() => setExistingPageOpen(false)} onPlaced={onPagePlaced}
+      {existingPageOpen && <ExistingPagePicker byName={boardH} boardId={id} onClose={() => setExistingPageOpen(false)} onPlaced={onPagePlaced} onNew={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); onAddPageCard(); }}
         beforePick={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); }} />}
     </>
   );

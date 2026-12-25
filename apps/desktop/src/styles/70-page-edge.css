@@ -32,6 +32,7 @@
 :root:not(#_):not(#_) .wz-pgedge--left .wz-pgedge-name{ right:calc(100% + 12px); }
 :root:not(#_):not(#_) .wz-pgedge--right .wz-pgedge-name{ left:calc(100% + 12px); }
 :root:not(#_):not(#_) .wz-pgedge .wz-drawer-tab:is(:hover, :focus-visible) .wz-pgedge-name{ opacity:1; }
+:root:not(#_):not(#_) .wz-pgedge[data-open='true']:not([data-named]) .wz-drawer-tab[data-on='true'] .wz-pgedge-name{ opacity:0; }   /* the open one's name stands at its menu's head: over it, the pop-up lay on the word and on the first row until her hand moved (Fable, Dec 25) */
 :root:not(#_):not(#_) .wz-pgedge[data-named] .wz-pgedge-name{ position:static; translate:none; max-width:100%; padding:0; white-space:normal; text-align:center; background:none; box-shadow:none; color:inherit; line-height:15px; opacity:1; }   /* two words may take two lines (Story Bible) */
 
 /* the handle: the marked tab at rest */
@@ -97,14 +98,14 @@
 :root:not(#_):not(#_)[data-theme='machina'][data-machina2-room='light'] [data-edge]{ --pe-on:#23272B; --pe-on-ink:#F4F5F6; }
 
 /* ARBOR: each tab its own cloth, a hair apart; the menu wears the open one's along its top and round it. Her one color for every tab (Themes, Customize) still wins */
-:root:not(#_):not(#_)[data-theme='plateau'] [data-edge]{ --pe-face:var(--arbor2-chrome-face, var(--font-prose)); --pe-menu:var(--chrome-surface); --pe-green:#56632E; --pe-red:#9A352A; --pe-blue:#7E9FC4; }
+:root:not(#_):not(#_)[data-theme='plateau'] [data-edge]{ --pe-face:var(--arbor2-chrome-face, var(--font-prose)); --pe-menu:var(--chrome-surface); --pe-green:#56632E; --pe-red:#A8392F; --pe-blue:#7FA0BC; }   /* the folders' own madder and cold blue, so a square and the frame of the menu it opens are one cloth (TRUST's eye, Dec 25) */
 :root:not(#_):not(#_)[data-theme='plateau'][data-tc-tabs] [data-edge]{ --pe-green:var(--tc-tab); --pe-red:var(--tc-tab); --pe-blue:var(--tc-tab); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tabs{ gap:4px; background:none; box-shadow:none; }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab.wz-drawer-tab, :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab.wz-drawer-tab:is(:hover, :focus-visible, [data-on]){ background:var(--pe-cloth); color:var(--pe-thread, #F4ECDD); }   /* cream on green and red, dark on blue, open or not (Fable, Dec 25, 2:59 am) */
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab:is(#wz-sliver-tab-text, #wz-tutor-tab-tutor, #wz-tutor-tab-export){ --pe-cloth:var(--pe-green); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab:is(#wz-sliver-tab-names, #wz-sliver-tab-ink, #wz-sliver-tab-figures, #wz-tutor-tab-plan){ --pe-cloth:var(--pe-red); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab:is(#wz-sliver-tab-parts, #wz-tutor-tab-links){ --pe-cloth:var(--pe-blue); --pe-thread:#16100A; }
-:root:not(#_):not(#_)[data-theme='plateau'][data-tc-tabs] .wz-pgedge .wz-drawer-tab.wz-drawer-tab{ --pe-thread:var(--tc-tab-ink); }
+:root:not(#_):not(#_)[data-theme='plateau'][data-tc-tabs] .wz-pgedge .wz-drawer-tab:not(#_){ --pe-thread:var(--tc-tab-ink); }   /* as strong as the blue pair's own dark ink, three lines up: Sections and Notes kept it on her cloth, 2.89 to 1 on the olive (colour-pickers T1-C, Dec 25) */
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge[data-open='true'] .wz-drawer-tab:not([data-on='true']):not(:hover){ filter:brightness(.88); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge-name{ background:var(--chrome-surface); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge[data-named] .wz-pgedge-name{ background:none; }

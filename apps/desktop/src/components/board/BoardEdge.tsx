@@ -25,7 +25,7 @@ const MARK: Record<string, ReactNode> = {
 
 function Square({ id, word, on, onPress, drag, named }: { id: string; word: DeskTermId; on?: boolean; onPress: () => void; drag?: string; named: boolean }) {
   const { t } = useDeskLexicon();
-  const tip = useIconTip();
+  const tip = useIconTip(id === 'bring' || id === 'feedback' ? 'left' : 'right');
   return (
     <button type="button" className="wz-edge-btn" data-board-edge={id} aria-pressed={on === undefined ? undefined : on} {...(named ? {} : tip.names(t(word)))} onClick={() => { tip.hide(); onPress(); }}
       draggable={drag ? true : undefined} onDragStart={drag ? (e: DragEvent) => { e.dataTransfer.setData(drag, '1'); e.dataTransfer.effectAllowed = 'copy'; } : undefined}>

@@ -40,6 +40,11 @@ await withHarness(async (app) => {
     const d = W.wrizoCreateDrawer('Grants');
     const p = W.wrizoCreateProject('Budget'); W.wrizoSetProjectDrawer(p.id, d.id);
     ['fs-a', 'fs-b', 'fs-c'].forEach((id, i) => W.wrizoCreateJournalPage({ id, text: 'Page ' + id, createdAt: '2026-04-0' + (i + 1) + 'T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: i }));
+    // THE TALLEST RAIL (MOBILE-B, Dec 25): a box with nothing to count wears no number now, so the rail above was shorter than the one this file reads for and M1
+    // could not go red. Something in each counted place (a Board, a Note, a page on the Shelf) gives every box its number back
+    W.wrizoCreateJournalPage({ id: 'fs-board', pageType: 'board', text: 'People', boxes: [], createdAt: '2026-04-04T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id });
+    W.wrizoCreateJournalPage({ id: 'fs-loose', text: 'A loose page', createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'project' });
+    W.wrizoNotes.add('A note');
     W.wrizoFlushNow();
     return true;
   })()`);
