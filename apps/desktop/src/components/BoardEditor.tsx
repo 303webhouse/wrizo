@@ -1431,7 +1431,8 @@ export function BoardEditor({ id }: { id: string }) {
     if (!isSystemBoard) items.push({ label: t('menuCopy'), group_: 'change', icon: 'copy', onSelect: () => copyCardHere(box.id) });
     if (sheetOf(box) && !isSystemBoard) items.push({ label: t('boardSheetOpen'), onSelect: () => setPopupBoxId(box.id) });
     if (box.groupId) items.push({ label: t('ctxUngroup'), onSelect: ungroup });
-    if (isPictureCard(box) && !isSystemBoard) items.push({ label: t(traced.includes(box.id) ? 'boardTraceStop' : 'boardTraceOver'), onSelect: () => toggleTrace(box.id) });
+    // Trace Over puts the pen in her hand, since tracing is drawing, and says itself with the pencil like every line here (the walk, Dec 25)
+    if (isPictureCard(box) && !isSystemBoard) items.push({ label: t(traced.includes(box.id) ? 'boardTraceStop' : 'boardTraceOver'), icon: 'edit', onSelect: () => { const starts = !traced.includes(box.id); toggleTrace(box.id); if (starts && canInk) { setSelectedId(null); takePen(); } } });
     if (isPictureCard(box) && !isSystemBoard && box.file) { const ref = box.file; items.push({ label: t('inkPictureMake'), onSelect: () => { void fileUrl(ref).then((url) => setSwatchPicture(url ? { url } : { failed: true }), () => setSwatchPicture({ failed: true })); } }); }
     if (box.kind === 'text' && box.sourceEntryId) items.push({ label: t('boardEditCopy'), onSelect: () => setPopupBoxId(box.id) });
     // W5 - the writer's finished-mark, on a Deck's text cards: "Mark lit" / "Unmark" (Flux [LOCK] / [UNLOCK]) - the same door as the Walk's, last of the card's own acts

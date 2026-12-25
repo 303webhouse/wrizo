@@ -48,6 +48,9 @@ const tool = (id: string, word: DeskTermId, home: readonly DeskTermId[], icon: F
 const flip = (id: string, word: DeskTermId, everyday: readonly string[], light: string, more: Partial<FindTool> = {}): FindTool => tool(id, word, ['stripSettings'], 'gear', everyday, { press: SETTING, light, ...more });
 const row = (id: string, word: DeskTermId, looks: readonly string[], everyday: readonly string[], light = `[data-tc-row="${id}"]`, more: Partial<FindTool> = {}): FindTool => tool(`look-${id}`, word, ['stripChangeTheme'], 'look', everyday, { press: LOOK_ROW, light, looks, ...more });
 
+// what New holds, asked for as she would ask (Fable, Dec 25, 3:54 pm): "new board", "add a map", "make a story"
+const making = (...things: string[]): string[] => things.flatMap((x) => ['new', 'add a', 'add', 'make a', 'make', 'start a', 'start'].map((v) => `${v} ${x}`));
+
 export const FIND_TOOLS: readonly FindTool[] = [
   tool('export', 'exportTitle', ['findTopRow'], 'export', ['download', 'word', 'pdf', 'save as', 'send', 'print', 'docx'], { go: 'export', needs: 'out' }),
   tool('margins', 'findMargins', ['inkLetterText', 'findPageSettings'], 'lines', ['margin', 'page size', 'paper', 'indent the page'], { press: SETUP, needs: 'prose' }),
@@ -80,10 +83,11 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('worldbeside', 'findWorldBeside', ['drawerPlaceNotes'], 'board', ['split', 'beside', 'side by side', 'your world', 'world beside'], { press: [back('links')], light: '[data-world-beside]', needs: 'world' }),
   tool('starchart', 'terrainKindStars', ['findMap'], 'board', ['star chart', 'stars', 'constellation', 'sky'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="stars"]'], needs: 'map' }),
   tool('town', 'terrainKindTown', ['findMap'], 'board', ['town', 'city', 'streets', 'village'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="town"]'], needs: 'map' }),
-  tool('family', 'findFamilyTree', ['findNewBoard'], 'board', ['family', 'family tree', 'genealogy', 'ancestors', 'relations'], { go: 'family' }),
-  tool('timeline', 'findTimeline', ['findNewBoard'], 'board', ['timeline', 'dates', 'history', 'when'], { go: 'timeline' }),
-  tool('map', 'findMap', ['findNewBoard'], 'board', ['map', 'land', 'places', 'world', 'star chart', 'town'], { go: 'map' }),
-  tool('page', 'findNewPage', ['findLeftRail'], 'page', ['new page', 'new story', 'start', 'write something'], { go: 'new' }),
+  tool('family', 'findFamilyTree', ['findNewBoard'], 'board', ['family', 'family tree', 'genealogy', 'ancestors', 'relations', ...making('family', 'family tree')], { go: 'family' }),
+  tool('timeline', 'findTimeline', ['findNewBoard'], 'board', ['timeline', 'dates', 'history', 'when', ...making('timeline')], { go: 'timeline' }),
+  tool('map', 'findMap', ['findNewBoard'], 'board', ['map', 'land', 'places', 'world', 'star chart', 'town', ...making('map')], { go: 'map' }),
+  tool('page', 'findNewPage', ['findLeftRail'], 'page', ['start', 'write something', ...making('page', 'story')], { go: 'new' }),
+  tool('board', 'findNewBoard', ['findLeftRail'], 'board', making('board'), { go: 'new' }),
   // FABLE'S LIST (Dec 25, 2:23 am): each a thing a writer types
   tool('track', 'trackChanges', ['inkLetterText'], 'check', ['track changes', 'revisions', 'redline', 'suggestions'], { press: ['[data-mode-key="revise"]', front('text')], light: '[data-track-switch]', needs: 'prose' }),
   tool('comment', 'marksComment', ['findFeedback'], 'note', ['comment', 'note in the margin', 'annotate'], { go: 'comment', needs: 'prose' }),

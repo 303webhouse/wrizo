@@ -8,20 +8,24 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 400)}`}`); };
 const WORDS = 'I do not know what to write yet, so I will write about not knowing. The morning is grey and the kettle is slow. I keep opening drawers looking for something to say and finding rubber bands, a dead battery, a key that fits nothing I own. My grandmother kept every key. She said one of them would matter some day, and I laughed at her for it, and now I have her tin of them on the shelf and no door I know of. Maybe the story is the keys. Maybe it is the laughing. I do not have to decide yet.';
+// every look, both sizes, the look's own tracker and the plain one; and in Arbor, whose count stands at the left, a long page too (a four-figure count is wider)
+const CASES = [];
+for (const [theme, name] of [['plateau', 'arbor'], ['flux', 'flux'], ['machina', 'machina']]) for (const [W, H] of [[1366, 768], [2560, 1250]]) for (const own of [true, false]) CASES.push([theme, name, W, H, own, WORDS, own ? '' : ' plain']);
+for (const [W, H] of [[1366, 768], [2560, 1250]]) CASES.push(['plateau', 'arbor', W, H, true, Array(12).fill(WORDS).join(' '), ' long']);
 
 try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
     await app.emulateDpr(1, 1366, 768);
-    for (const [theme, name] of [['plateau', 'arbor'], ['flux', 'flux'], ['machina', 'machina']]) for (const [W, H] of [[1366, 768], [2560, 1250]]) for (const own of [true, false]) {
-      const tag = `[${name} ${W}${own ? '' : ' plain'}]`;
+    for (const [theme, name, W, H, own, words, say] of CASES) {
+      const tag = `[${name} ${W}${say}]`;
       await app.emulateDpr(1, W, H);
       await app.goto('/');
       await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-theme', ${J(theme)}); ${own ? '' : `localStorage.setItem('wrizo-writing-settings', ${J(JSON.stringify({ instrumentsOn: true, progress: 'words', themeTracker: false }))});`} true`);
       await app.reload();
       await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'seams', timeout: 25000 });
       // a page she is free writing on
-      const id = await ev(`(() => { const p = window.wrizoCreateJournalPage({ text: ${J(WORDS)}, origin: 'loose' }); localStorage.setItem('wrizo-mode-page-' + p.id, 'journal'); window.wrizoFlushNow(); return p.id; })()`);
+      const id = await ev(`(() => { const p = window.wrizoCreateJournalPage({ text: ${J(words)}, origin: 'loose' }); localStorage.setItem('wrizo-mode-page-' + p.id, 'journal'); window.wrizoFlushNow(); return p.id; })()`);
       await ev(`location.hash = '#/page/${id}'; true`);
       await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'the page', timeout: 25000 });
       await sleep(1200);
@@ -29,7 +33,7 @@ try {
       await sleep(1600);
       const seen = await ev(`(() => {
         const box = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)]; };
-        const mic = document.querySelector('[data-dictate-button]'), foot = document.querySelector('.desk-frame-instrument');
+        const mic = document.querySelector('[data-dictate-button]');
         // the foot's words: the instrument's (the bar's label), and Machina's own count under its strip
         const words = [...document.querySelectorAll('.desk-frame-instrument *, .machina-run-count, .machina-run-count *, .plain-tracker *')].filter((e) => !e.children.length && e.textContent.trim() && e.getClientRects().length).map((e) => [e.textContent.trim().slice(0, 24), box(e)]);
         const bar = [...document.querySelectorAll('.desk-frame-instrument .mode-progress, .desk-frame-instrument [role="progressbar"], .plain-tracker-track')].filter((e) => e.getClientRects().length).map((e) => box(e));
