@@ -107,7 +107,12 @@ const openTutor = async (app) => {
   await until(app, "!document.querySelector('.wz-splash')", 'splash gone', 15000);
   await sleep(1200);
   await app.evalJs(SPY);
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+  // PARKED (TRUST, Dec 25; the Edge: the pointer on the resting tab brings the menus' squares out over it), the old line verbatim:
+  //>if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) {
+    const g = await app.evalJs("(() => { const r = document.querySelector('.wz-tutor-grip').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+    await app.mouseMove(g.x, g.y); await sleep(600); await press(app, '#wz-tutor-tab-tutor'); await sleep(900);
+  }
   // PARKED (TRUST, Dec 25; piece A: a press on the open menu's own tab shuts it), the old line verbatim:
   //>if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor')")) { await press(app, '#wz-tutor-tab-tutor'); await sleep(600); }
   if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor:not([aria-selected=\"true\"])')")) { await press(app, '#wz-tutor-tab-tutor'); await sleep(600); }

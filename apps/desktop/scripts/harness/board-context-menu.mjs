@@ -424,11 +424,14 @@ const click = async (app, x, y) => { await app.mouseMove(x, y); await mouse(app,
 // a Board goes to the Trash from its own row in Boards (the rail's Boards, the row's ⋯, Trash)
 const trashByRow = async (app, id) => {
   await app.evalJs("(() => { if (!document.querySelector('[data-onelist]')) document.querySelector('[data-reorg-rail] [data-category=\"plan\"]')?.click(); return null; })()");
-  await sleep(800);
+  await waitSoft(app, "!!document.querySelector('[data-onelist] [data-row-more]')", { label: 'the list', timeout: 9000 }); await sleep(400);
   const got = await rowMenu(app, id);
-  await pick(app, 'Trash'); await sleep(350);
+  const lines = await menuItems(app);
+  const hit = await pick(app, 'Trash'); await sleep(350);
+  trashed = { got, lines, hit, list: await app.evalJs("({ list: document.querySelector('[data-onelist]')?.getAttribute('data-onelist') ?? null, rows: [...document.querySelectorAll('[data-onelist] [data-row-more]')].map((e) => e.getAttribute('data-row-more')).slice(0, 12) })") };
   return got;
 };
+let trashed = null;
 const rightClick = async (app, x, y) => {
   await app.mouseMove(x, y);
   await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'right', buttons: 2, clickCount: 1, pointerType: 'mouse' });
@@ -600,7 +603,7 @@ await withHarness(async (app) => {
     const db = await dialog(app);
     // PARKED (TRUST, Dec 25; Fable, 2:51 am: Delete Board left the right-click; a Board goes to the Trash from its own row in Boards), the old line verbatim:
     //>ok('K11: Delete board asks "Send to Trash?" first', !!db && db.title === 'Send to Trash?', JSON.stringify(db));
-    ok('K11 [its row]: Trash on the Board\'s row asks "Send to Trash?" first', !!db && db.title === 'Send to Trash?', JSON.stringify(db));
+    ok('K11 [its row]: Trash on the Board\'s row asks "Send to Trash?" first', !!db && db.title === 'Send to Trash?', JSON.stringify({ db, trashed }));
     await dlgClick(app, 'go'); await sleep(700);
     const row = await app.evalJs(`(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${JSON.stringify(f.id)}) || {})`);
     ok('K11: after Delete the board is soft-deleted (deletedAt stamped, its cards untouched) and the writer has LEFT it', !!row.deletedAt && (row.boxes || []).length === 6 && !(await app.evalJs("!!document.querySelector('.board-canvas')")), JSON.stringify({ deletedAt: row.deletedAt, n: (row.boxes || []).length }));
