@@ -9,6 +9,7 @@
 //   A6  the view's Close is the quiet kind: no fill, with the edge, the ink and the height of the Search button beside it (Fable, Dec 17, 4:05 am)
 //   F   frames for the read: the Board, the picker, the filter, Search's tab and the view
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+import { OPEN_PANEL } from './find-panel-door.mjs';
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
 import os from 'node:os';
@@ -117,7 +118,9 @@ try {
       // A4
       await open('/page/n-page', "!!document.querySelector('[data-top-search]')");
       worn = await room(attr);
-      const search = await press('[data-top-search]');
+      // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+      //> const search = await press('[data-top-search]');
+      const search = await app.evalJs(OPEN_PANEL);
       const tab = await press('[data-search-menu] [data-search-tags]');
       const open4 = await at('[data-tag-row="odren"] [data-tag-open]');
       const nameReads = await reads('[data-tag-row="odren"] .reorg-tag-name');

@@ -53,7 +53,11 @@ const FACT = "(() => { for (let i = 0; i < localStorage.length; i += 1) { try { 
 function listJs() { return '(() => (window.wrizoMyPresets ? window.wrizoMyPresets.list() : null))()'; }
 
 // a REAL pointer press, after showing the control is seen and reached
-async function press(app, sel) {
+const trace = [];   // every press asked for, and why one was refused (printed with D3)
+async function press(app, sel) { const r = await pressed(app, sel); trace.push([sel, r?.why ?? 'pressed']); return r; }
+async function pressed(app, sel) {
+  // the pointer first (NOMAD, Dec 25): the right menu stays while she types now, faded with the rest, and comes back when the pointer moves; a control looked for before that was "covered"
+  const to = await app.evalJs(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`); if (to) { await app.mouseMove(to.x, to.y - 3); await sleep(60); await app.mouseMove(to.x, to.y); await sleep(320); }
   const at = await app.evalJs(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return { why: 'absent' }; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return { why: 'no box' }; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : { why: 'covered by ' + (hit && hit.className) }; })()`);
   if (!at || at.why) return at || { why: 'null' };
   await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(500);
@@ -153,13 +157,13 @@ await withHarness(async (app) => {
     && J(box.behind) === J([['Your words in every Section', '1,222 words stay on this Page only'], ['Sources and Cards', null], ['Feedback and its history', null]])
     && box.lines.length === 11 && box.foot === 'Lands in My Presets. Private to you.' && box.saveOff === true && box.focus === true && box.x[0] === 'Cancel' && box.x[1] === 'Cancel', J({ door, box: box && { ...box, all: undefined } }));
   await press(app, '[data-save-preset-cancel]');
-  await openBox(app); await type(app, 'not kept'); await app.key('Escape'); await sleep(500);
+  await openBox(app); trace.push(['box', await has(app, '[data-save-preset]')]); await type(app, 'not kept'); await app.key('Escape'); await sleep(500);
   ok('D2: looking, Cancel and Escape save nothing', !await has(app, '[data-save-preset]') && (await app.evalJs(FACT)) === null && J(await app.evalJs(listJs())) === '[]', J(await app.evalJs(listJs())));
 
   await saveNamed(app, NAME);
   const list = (await app.evalJs(listJs())) || [];
   const line = await app.evalJs("(() => { const u = document.querySelector('[data-graft-undo]'); return u ? [u.querySelector('span')?.textContent.trim(), u.querySelector('button')?.textContent.trim()] : []; })()");
-  ok('D3: a name typed with real keys and Save Preset - one preset of that name, and the Plan says so with Undo', list.length === 1 && list[0].preset.name === NAME && list[0].preset.kind === 'page' && !await has(app, '[data-save-preset]') && line.includes(`“${NAME}” saved to My Presets.`) && line.includes('Undo'), J({ n: list.length, line }));
+  ok('D3: a name typed with real keys and Save Preset - one preset of that name, and the Plan says so with Undo', list.length === 1 && list[0].preset.name === NAME && list[0].preset.kind === 'page' && !await has(app, '[data-save-preset]') && line.includes(`“${NAME}” saved to My Presets.`) && line.includes('Undo'), J({ n: list.length, line, trace: trace.slice(-8), menu: await app.evalJs("({ open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), list: !!document.querySelector('[data-plan-preset-list]'), box: !!document.querySelector('[data-save-preset]'), on: document.activeElement?.className ?? null })") }));
   const seenUndo = await app.evalJs("(() => { const open = document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'; const b = document.querySelector('[data-graft-undo] button'); if (!b) return { open, why: 'no button' }; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const hit = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)); return { open, reached: !!r.width && hit === b }; })()");
   ok('D4: she typed a name and the side panel is still open behind the box, so the Undo line is seen and can be pressed', !!seenUndo && seenUndo.open === true && seenUndo.reached === true, J(seenUndo));
   const preset = list[0] ? list[0].preset : { sections: [], rows: [] };

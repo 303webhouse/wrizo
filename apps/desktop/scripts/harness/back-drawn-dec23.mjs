@@ -63,7 +63,10 @@ const LIB = `window.__bd = (() => {
       for (const e of root?.querySelectorAll('.wz-graft-gh, .wz-tutor-h, .wz-sb-head, .wz-marks-title, .wz-lens-head') ?? []) { if (!seen(e)) continue; const c = getComputedStyle(e); out[e.textContent.trim().slice(0, 18)] = [c.fontSize, c.fontFamily.split(',')[0], c.fontWeight].join(' '); }
       return out;
     },
-    front() { const e = [...document.querySelectorAll('.wz-sliver-h')].find(seen); if (!e) return null; const c = getComputedStyle(e); return [c.fontSize, c.fontFamily.split(',')[0], c.fontWeight].join(' '); },
+    // PARKED (EXPORT, Dec 25: the Front menu's Text tab is the Text menu and draws no heading (menu-review brief, piece B). The head kind is still the one its heads wear (Nomad, a Paper's guide, Lists): where none is in sight it is read from a head put in the open menu and taken away again). As the lines stood, verbatim:
+    //   front() { const e = [...document.querySelectorAll('.wz-sliver-h')].find(seen); if (!e) return null; const c = getComputedStyle(e); return [c.fontSize, c.fontFamily.split(',')[0], c.fontWeight].join(' '); },
+    front() { const shown = [...document.querySelectorAll('.wz-sliver-h')].find(seen); let probe = null; if (!shown) { const body = [...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body')].find(seen); if (body) { probe = document.createElement('div'); probe.className = 'wz-sliver-h'; probe.textContent = 'head'; body.appendChild(probe); } }
+      const e = shown || probe; if (!e) return null; const c = getComputedStyle(e); const out = [c.fontSize, c.fontFamily.split(',')[0], c.fontWeight].join(' '); probe?.remove(); return out; },
     faint() {
       const out = {};
       for (const e of P()?.querySelectorAll('*') ?? []) {

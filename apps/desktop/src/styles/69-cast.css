@@ -53,7 +53,11 @@ button.wz-cast-lines:hover{ text-decoration-color:currentColor; }
 .wz-cast .wz-cast-places .wz-cast-place, .wz-cast-places .wz-name-row.wz-cast-place{ flex-direction:row; align-items:center; gap:8px; min-height:36px; }
 .wz-cast-places .wz-name{ flex:1; display:flex; align-items:center; gap:10px; min-height:36px; margin:0; padding:0; background:none; border:0; border-radius:0; text-align:left; }
 .wz-cast-places .wz-cast-marks{ grid-column:auto; grid-row:auto; }
-.wz-cast-num{ min-width:28px; min-height:28px; margin:0; padding:0 4px; background:none; border:0; border-radius:0; font-variant-numeric:tabular-nums; color:var(--text-mid); text-align:right; }
+/* a place's marks take their room only while the row is pointed at or has the keyboard: unseen, they were squeezing its name (a narrow menu, Nomad at 1366) */
+.wz-cast .wz-cast-places .wz-name-row:not(:hover):not(:focus-within) .wz-cast-marks{ display:none; }
+.wz-cast-num{ display:flex; align-items:center; justify-content:flex-end; min-width:28px; min-height:36px; margin:0; padding:0 4px; background:none; border:0; border-radius:0; font-variant-numeric:tabular-nums; color:var(--text-mid); }
+/* a place's name and its count stand on one line: the same height of line in the same height of row */
+.wz-cast .wz-cast-places .wz-name, .wz-cast .wz-cast-places .wz-cast-num{ line-height:20px; }
 
 /* the foot: the two rare things, under the menu's one line */
 .wz-cast-foot{ margin-top:32px; padding-top:8px; border-top:1px solid color-mix(in srgb, currentColor 18%, transparent); }
@@ -68,6 +72,17 @@ button.wz-cast-lines:hover{ text-decoration-color:currentColor; }
 .wz-sliver-body > .wz-names.wz-cast > .wz-cast-here:first-child{ margin:calc(-1 * max(16px, var(--sz-menu-pad, 0px))) calc(-1 * max(12px, var(--sz-menu-pad, 0px))) 0; }
 [data-edge] .wz-cast-add{ top:var(--pe-head-top, 12px); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-sliver[data-edge]:has(.wz-cast-here:not([data-blank])) .wz-sliver-grip[aria-expanded='true']{ color:#F4ECDD; }   /* the cross reads cream on the red */
+
+/* on a laptop those who are here stand side by side, about 104 wide each, under the + and the cross (Fable, Dec 25, 4:39 am: one under the other they pushed everything off the menu) */
+@media (max-width:1599px){
+  .wz-cast-here{ padding-top:52px; }
+  .wz-cast-here ul{ gap:16px 12px; padding-right:0; }
+  .wz-cast-here .wz-cast-one, .wz-cast-here .wz-cast-pic, .wz-cast-blank{ width:104px; }
+  .wz-cast-here .wz-cast-pic, .wz-cast-blank{ height:139px; }
+}
+
+/* the menu's cross stands over the top right corner: what a rename says, with its Undo, stands under it (it lay on Undo, and Undo could not be pressed) */
+[data-edge] .wz-names.wz-cast > :is(.wz-rn-done, .wz-rn-said):first-child{ margin-top:44px; }
 
 @media (hover:none) and (pointer:coarse){
   .wz-cast-add, .wz-cast-row, .wz-cast-chip, .wz-cast-places .wz-name, .wz-cast-num, .wz-cast-lines, .wz-cast-input{ min-height:44px; }

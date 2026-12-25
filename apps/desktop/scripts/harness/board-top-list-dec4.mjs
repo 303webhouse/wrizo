@@ -11,6 +11,7 @@ import { bothRooms } from './helpers/both-rooms.mjs';
 await bothRooms(import.meta.url);
 Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
+import { shutBox } from './find-box/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'} ${name}${pass || !detail ? '' : '\n     ' + JSON.stringify(detail).slice(0, 900)}`); };
@@ -114,9 +115,13 @@ await withHarness(async (app) => {
           // const s = await ev(`(() => { const e = document.querySelector('.reorg-top-soon'); if (!e) return null; const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { hit: !!at && (at === e || e.contains(at)), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);
           // ok(`S  ${at}: the search note on a Board is seen`, asked && !!s && s.hit, { asked, s });
           await sleep(1100);
-          const s = await ev(`(() => { const e = document.querySelector('[data-search-menu] [data-search-q]'); if (!e) return null; const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { hit: !!at && (at === e || e.contains(at)), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);
-          ok(`S  ${at}: the search opens on a Board and its field is seen`, asked && !!s && s.hit, { asked, s });
-          await ev("document.querySelector('[data-search-back]')?.click(); null"); await sleep(500);
+          // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"). As the lines stood, verbatim:
+          //   const s = await ev(`(() => { const e = document.querySelector('[data-search-menu] [data-search-q]'); if (!e) return null; const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { hit: !!at && (at === e || e.contains(at)), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);
+          //   ok(`S  ${at}: the search opens on a Board and its field is seen`, asked && !!s && s.hit, { asked, s });
+          //   await ev("document.querySelector('[data-search-back]')?.click(); null"); await sleep(500);
+          const s = await ev(`(() => { const e = document.querySelector('[data-find-or-do] [data-find-q]'); if (!e) return null; const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { hit: !!at && (at === e || e.contains(at)), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);
+          ok(`S  ${at}: the box opens on a Board and its field is seen`, asked && !!s && s.hit, { asked, s });
+          await shutBox(app);
         } else {
           const hit = await press('[data-top-parts-drop] [data-part-row]', true);
           const went = hit && await soft("location.hash.includes('tl-s6')", 5000);

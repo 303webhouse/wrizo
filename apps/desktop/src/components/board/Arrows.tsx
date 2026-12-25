@@ -5,6 +5,7 @@
 import { useMemo, type ClipboardEvent, type DragEvent, type SyntheticEvent } from 'react';
 import type { Box } from '../../types/board';
 import { useDeskLexicon } from '../../store/deskLexicon';
+import { NEW_LAND } from '../../nomad/newLand';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../../store/voiceWall';
 
 export const WORD_MAX = 40;
@@ -75,13 +76,16 @@ export function drawn(pts: readonly Pt[], head: boolean, words: string) {
 export const routeOf = (conn: Box, a: Rect, b: Rect): Pt[] => (conn.arrow === 'a' ? route(b, a) : route(a, b));
 
 export function ArrowLine({ conn, a, b, label, selected, onPick }: { conn: Box; a: Rect; b: Rect; label: string; selected: boolean; onPick: (id: string) => void }) {
-  const d = drawn(routeOf(conn, a, b), !!conn.arrow, conn.word ?? '');
+  // on Nomad's new land a line runs straight, with a point of light at each end that wears no head (Fable's redraw brief: "A Board")
+  const lit = NEW_LAND && document.documentElement.getAttribute('data-theme') === 'nomad', whole = routeOf(conn, a, b), pts = lit ? [whole[0]!, whole[whole.length - 1]!] : whole;
+  const d = drawn(pts, !!conn.arrow, conn.word ?? '');
   return (
     <g className="wz-arrow" data-connection-id={conn.id} data-arrow={conn.arrow ?? ''} data-word={conn.word ? '' : undefined} data-selected={selected ? 'true' : undefined} tabIndex={0} role="button" aria-label={label} aria-pressed={selected}
       onClick={() => onPick(conn.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(conn.id); } }}>
       <path className="board-connection-hit wz-arrow-hit" d={d.full} style={{ pointerEvents: 'stroke', cursor: 'pointer' }} />
       <path className="wz-arrow-line" d={d.line} />
       {d.head && <path className="wz-arrow-head" d={d.head} />}
+      {lit && pts.slice(0, conn.arrow ? 1 : 2).map((p, i) => <g key={i} className="nomad-point"><circle cx={p[0]} cy={p[1]} r={7} /><circle cx={p[0]} cy={p[1]} r={2.4} /></g>)}
       {conn.word && <text className="wz-arrow-word" x={d.at[0]} y={d.at[1]} textAnchor="middle" dominantBaseline="central" style={{ pointerEvents: 'all', cursor: 'pointer' }}>{conn.word}</text>}
     </g>
   );

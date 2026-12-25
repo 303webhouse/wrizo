@@ -12,6 +12,7 @@ import { setCast, useCast } from '../../store/themeCast';
 import type { ThemeId } from '../../store/theme';
 // Nomad's two small bridges: neither imports anything but React, so the other themes load nothing more of Nomad's
 import { calmMode, setCalmMode, type CalmMode } from '../../nomad/calm';
+import { NEW_LAND } from '../../nomad/newLand';
 import { askClearSky, askLookUp, askUndoClear, useCanUndoClear, useFinishedGoals, useSkyKept } from '../../nomad/lookUp';
 
 // THE THEMES PANEL BELOW ITS THEMES (Nick's Nov 30 review §7; themes-panel-v1.png and nov30-frames §3): DISTRACTION FREE, shared by every theme, with a box that
@@ -179,6 +180,8 @@ function NomadRows({ t, quiet }: { t: T; quiet: boolean }) {
   const pickCalm = (next: CalmMode) => { setCalmMode(next); setCalm(next); };
   const laidOut = useMenusLaidOut();   // round 2, D's second switch: off unless she picks it
   const onPage = useMenusOnPage();   // round 2, D: off unless she picks it (on from the start on a touch-only screen); where her menus open is not a flourish, so Distraction Free leaves it alone
+  // drawn again, its doors and menus are every look's and the old horizon is not drawn (nomad/newLand.ts): what is left to choose is whether her words bring out the stars and the walk
+  if (NEW_LAND) return <Switch id="sky" off={quiet} name={t('themesSky')} hint={t('themesSkyHint')} on={sky} onPick={(v) => setFlourishOff('nomad', !v)} />;
   return (
     <>
       <Switch id="menusOnPage" name={t('themesMenusOnPage')} hint={t('themesMenusOnPageHint')} on={onPage} onPick={(v) => setMenusOnPage(v)} />

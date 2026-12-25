@@ -23,8 +23,8 @@ try {
     };
     const row = () => js("(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'tc-page'); })()");
     const words = () => js("document.querySelector('.forward-only-editor').textContent.replace(/\\u200b/g, '')");
-    const front = async () => { if (!(await js("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await click('.wz-sliver-grip', 900); await click('#wz-sliver-tab-text', 600); };
-    const back = async () => { if (!(await js("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await click('.wz-tutor-grip', 900); await js("document.getElementById('wz-tutor-tab-tutor')?.click(); null"); await soft("!!document.querySelector('[data-track]')", 8000); await sleep(1300); };
+    const front = async () => { if (!(await js("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await click('.wz-sliver-grip', 900); await click('#wz-sliver-tab-text:not([aria-selected="true"])', 600); };   // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+    const back = async () => { if (!(await js("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await click('.wz-tutor-grip', 900); await js("document.querySelector('#wz-tutor-tab-tutor:not([data-on=\"true\"])')?.click(); null"); await soft("!!document.querySelector('[data-track]')", 8000); await sleep(1300); };
     const list = () => js("(() => { const l = document.querySelector('[data-track]'); if (!l) return null; return [...l.querySelectorAll('[data-track-row]')].map((r) => [r.getAttribute('data-track-row'), r.querySelector('.wz-marks-words')?.textContent ?? '', r.querySelector('[data-track-now]')?.textContent ?? '']); })()");
     const shot = async (name) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
     const select = (find, atEnd = false) => js(`(() => { const ed = document.querySelector('.forward-only-editor'); const walk = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); const nodes = []; let all = ''; for (let n = walk.nextNode(); n; n = walk.nextNode()) { nodes.push([n, all.length]); all += n.textContent; }
@@ -35,7 +35,9 @@ try {
     await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); null");
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 });
-    await js(`window.wrizoCreateJournalPage(${J({ id: 'tc-page', text: PAGE, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page', pageType: 'manuscript' })}); window.wrizoFlushNow(); window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-tc-page', 'drafting'); location.hash = '#/page/tc-page'; null`);
+    // PARKED (EXPORT, Dec 25: Fable, 2:44 am, "Track Changes' switch only in Revise, tracking on in Draft": the walk's Page opens in Revise, where the switch stands). The line as it stood, verbatim:
+    // await js(`window.wrizoCreateJournalPage(${J({ id: 'tc-page', text: PAGE, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page', pageType: 'manuscript' })}); window.wrizoFlushNow(); window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-tc-page', 'drafting'); location.hash = '#/page/tc-page'; null`);
+    await js(`window.wrizoCreateJournalPage(${J({ id: 'tc-page', text: PAGE, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page', pageType: 'manuscript' })}); window.wrizoFlushNow(); window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-tc-page', 'revise'); location.hash = '#/page/tc-page'; null`);
     await app.reload();
     await app.waitFor("typeof window.wrizoFlushNow === 'function'", { label: 'the seams again', timeout: 30000 });
     await soft("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')"); await sleep(1300);

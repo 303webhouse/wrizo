@@ -1,0 +1,8 @@
+﻿L119 - train-l119-2 31e5a4b36ad2a2f31006c57842821e94654879a5 (tree 4784e71384e826c4164b7ed2c8cf7c07da81b71a)
+utc 2026-12-25 13:41:39
+HEAD = origin/train-l119-2; origin/main 813c62bfd (already contained: merge-tree = HEAD tree); tracked tree clean. Live a3b5c35a0.
+diff vs live, server: index.ts, noAiGate.ts, questionDrops.ts (new), questions.ts (new), studioDrops.ts, studioWords.ts + tutor-eval scripts. No lock or package change, new env name or database statement.
+local web bundle index-DpY1Drft.js (= the hosted bundle for this sha); server build exit 0; smoke before 6/6
+checks on this tree: 51777801577 (27 files, default) 27/27; 51777804150 (5 files, parked) 5/5; browserless 51777798928 green
+typing (Arbor, Draft 50,000 words, L118 five passes / L119-2 six): letter 36.0 / 34.0, Enter 35.1 / 36.4, space 26.5 / 27.9 ms; all inside L118's spread. Sixth L118 pass cut off by the runner's planning limit, re-sent (51777896382); it can only widen that spread.
+Fable, Dec 25, 4:26 and 4:48 am: cleared on (a) files and (c) typing, no further word. Shipped on Nick's standing yes. CHAT 1 holds the PC's turn for this deploy. No roll-back below 59adf1c9b (storage).

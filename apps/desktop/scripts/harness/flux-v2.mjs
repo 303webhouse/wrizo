@@ -123,6 +123,8 @@ const KEEP = {
   pageActsHere: 'the Pages pop-out, the reorg\'s one word set: "This Page" (Nick\'s own word)', pageActAskMoveParts: 'the ask before a Move, the reorg\'s one word set: "and its n Sections"', pageActAskCopyParts: 'the ask before a Copy, the reorg\'s one word set: "and its n Sections"', pageActAskAddParts: 'the ask before an Add, the reorg\'s one word set: "and its n Sections"',
   // (TRUST, Dec 25: the bin's ask counts the Sections as the Move's and the Copy's do)
   pageActTrashAskParts: 'the ask before the Trash takes a Page, the reorg\'s one word set: "and its n Sections"',
+  // (TRUST, Dec 25: the box's tool for the search panel; one set of words in every look, Fable 2:44 am)
+  findInPage: 'Find or Do\'s tool for the search panel: "Find in This Page"',
   // L115 (Fable, Dec 24; one set of words in every theme since Nov 30): the Export window's This Page, its World Pack's two lines about her Boards, and the sheet's "… starts the next page."
   exportScopePage: 'the Export window, one set of words: "This Page"', exportPackNone: 'the Export window, one set of words: "Nothing on These Boards Yet"', exportPackSecrets: 'the Export window, one set of words: "Everything on these Boards goes in"', fillLine: 'the printed page: which paragraph starts the next one',
   // L116 (Fable, Dec 24): the same one set of words: This Board as a file, and the counts on the way out past a Board

@@ -116,7 +116,9 @@ await withHarness(async (app) => {
   await press('[data-plan-switcher]', 500);
   const menu = await app.evalJs(`(() => { const m = document.querySelector('[data-plan-switch-menu]'); if (!m) return null; const ids = (s) => [...m.querySelectorAll(s)].map((i) => i.getAttribute('data-plan-choice'));
     return { head: (m.querySelector('[data-plan-switch-head]')?.textContent || '').trim(), from: (m.querySelector('[data-plan-switch-project-head]')?.textContent || '').trim(), mine: ids('[data-plan-choice]:not([data-plan-project])'), project: ids('[data-plan-choice][data-plan-project]') }; })()`);
-  ok('V1: the switcher lists this Page\'s Plans, then "From the Project" with the series Plan', !!menu && menu.head === 'Plans for this Page' && menu.from === 'From the Project' && J(menu.mine) === J(['ss-own']) && J(menu.project) === J(['ss-series']), J(menu));
+  // PARKED (Fable, Dec 25: a Plan is the Page's, not a Section's, so the other Section's is listed too), the old line verbatim:
+  // ok('V1: the switcher lists this Page\'s Plans, then "From the Project" with the series Plan', !!menu && menu.head === 'Plans for this Page' && menu.from === 'From the Project' && J(menu.mine) === J(['ss-own']) && J(menu.project) === J(['ss-series']), J(menu));
+  ok('V1: the switcher lists this Page\'s Plans, each Section\'s in turn, then "From the Project" with the series Plan', !!menu && menu.head === 'Plans for this Page' && menu.from === 'From the Project' && J(menu.mine) === J(['ss-own', 'ss-first']) && J(menu.project) === J(['ss-series']), J(menu));
   await press('[data-plan-choice="ss-series"]', 800);
   const v = await app.evalJs(SHOWN);
   const ALL = ['Book One', 'The crown is found', 'Ilse learns', 'Book Two', 'The wells fail', 'Threads', 'Who rings the bell'];

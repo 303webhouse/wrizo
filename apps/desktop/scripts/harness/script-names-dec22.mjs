@@ -62,14 +62,16 @@ await withHarness(async (app) => {
   //>   const count = (head) => Number(document.querySelector('[data-names-head="' + head + '"] [data-names-count]')?.textContent || -1);
   //>   return { characters: list('characters'), locations: list('locations'), heads: [count('characters'), count('locations')], cols: [...document.querySelectorAll('[data-names-col]')].map((c) => c.textContent.trim()) }; })()`);
   const names = () => ev(`(() => { const rows = (h) => [...document.querySelectorAll('[data-script-names] ' + h + ' [data-name-row]')].map((r) => [r.getAttribute('data-name-row'), Number(r.dataset.mentions)]);
-    return { here: [...document.querySelectorAll('[data-script-names] [data-cast-here] [data-name-row]')].map((r) => [r.getAttribute('data-name-row'), r.querySelector('.wz-cast-lines')?.textContent]), rest: rows('[data-names-head="characters"]'), locations: rows('[data-names-head="locations"]') }; })()`);
+    return { here: [...document.querySelectorAll('[data-script-names] [data-cast-here] [data-name-row]')].map((r) => [r.getAttribute('data-name-row'), r.querySelector('.wz-cast-lines')?.textContent]), rest: rows('.wz-cast-rest'), locations: rows('[data-names-head="locations"]') }; })()`);
   const counts = () => ev("Number(document.querySelector('[data-script-names]')?.getAttribute('data-counts') || 0)");
   const marks = (name) => ev(`(() => { const r = document.querySelector('[data-name-row="${name}"]'); if (!r) return null; return { marks: [...r.querySelectorAll('[data-mark]')].filter((m) => m.getClientRects().length && getComputedStyle(m).visibility !== 'hidden').map((m) => m.dataset.mark), counts: [...r.querySelectorAll('[data-name-scenes], [data-name-speeches]')].filter((c) => c.getClientRects().length && getComputedStyle(c).visibility !== 'hidden').length }; })()`);
   const sheet = () => ev("(() => { const r = document.querySelector('.script-sheet')?.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width)] : null; })()");
   // NOMAD'S SCRIPT PAGE HAS NO EDGE HANDLES (NOMAD's script-page; Fable, Dec 22, 10:34 pm): its menus open from the points of light. Whichever door the page shows is the one pressed.
   const door = () => ev("(() => { const g = document.querySelector('.wz-sliver-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-sliver-grip' : '.nomad-door[data-side=\"left\"]'; })()");
   const openMenu = async () => { if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900); };
-  const namesTab = async () => { await openMenu(); await press('#wz-sliver-tab-names', 800); };
+  // PARKED 2026-12-25 (MOBILE-B: a press on the open menu's own tab shuts it now, piece A, meant). As it stood, verbatim; the live successor below:
+  //> const namesTab = async () => { await openMenu(); await press('#wz-sliver-tab-names', 800); };
+  const namesTab = async () => { await openMenu(); if (await ev("document.querySelector('#wz-sliver-tab-names')?.getAttribute('aria-selected') !== 'true'")) await press('#wz-sliver-tab-names', 800); else await sleep(300); };
 
   // A LOOK STARTS ON A DOCUMENT OF ITS OWN, AND IS SEEDED ONLY ONCE THAT DOCUMENT HAS SIGNED IN. goto() only sleeps, so a reload() after it could take goto's late load for its own and seed a document about to be replaced.
   // Every boot leaves a line (its address, the Pages storage held, whether it had signed in), printed with a page that did not open.
@@ -210,7 +212,9 @@ await withHarness(async (app) => {
       console.log(`NAMES-AT-REST ${tag} ${J(rested)}`);
       // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces; no columns, no counts beside a name). As it stood, verbatim; the live successor below:
       //> if (!(rested.least >= 60) || rested.heavy || !bold || !(rested.apart >= 12) || rested.cut || !rested.find) thin.push(`${tag}: ${J({ ...rested, bold })}`);
-      if (!(rested.least >= 60) || rested.cut || !rested.find) thin.push(`${tag}: ${J(rested)}`);
+      // PARKED 2026-12-25 (MOBILE-B: the Front menu's magnifier is gone, piece A). As it stood, verbatim; the live successor below:
+      //> if (!(rested.least >= 60) || rested.cut || !rested.find) thin.push(`${tag}: ${J(rested)}`);
+      if (!(rested.least >= 60) || rested.cut) thin.push(`${tag}: ${J(rested)}`);
       await ev(MEASURE);
       // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces; no columns, no counts beside a name). As it stood, verbatim; the live successor below:
       //> const bad = await ev("(() => [...document.querySelectorAll('#wz-sliver-tab-names, [data-script-names] [data-name], [data-script-names] [data-name-scenes], [data-script-names] [data-name-speeches], [data-script-names] [data-names-col], [data-script-names] [data-names-title]')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => [e.textContent.trim().slice(0, 14), window.__ratio(e)]).filter(([, r]) => !(r >= 4.5)))()");
@@ -223,7 +227,7 @@ await withHarness(async (app) => {
   ok('NM10b opening Names moves nothing on the page', moved.length === 0, moved);
   // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces; no columns, no counts beside a name). As it stood, verbatim; the live successor below:
   //> ok('NM11 at rest every name has 60 px or more, in ordinary weight, bold under the pointer; the heads stand whole, 12 px or more apart; Find stands at the foot', thin.length === 0, thin);
-  ok('NM11 at rest every name has 60 px or more and none is cut; Find stands at the foot', thin.length === 0, thin);
+  ok('NM11 at rest every name has 60 px or more and none is cut', thin.length === 0, thin);
 
   ok('NM0 every page opened and every control pressed was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 6), shut });
 }, { label: 'script-names' });
