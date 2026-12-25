@@ -68,7 +68,7 @@
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .desk-rail-label{ font-size:max(11px, var(--s4b-label)); }
 
   /* a Section's foot, on the page: it was painted as large as her words (11 px x the page's zoom, 19.6 at 2560). At 1366 it keeps what it was (11 px x the zoom); at 2560 it paints 15, and slides between */
-  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-part-foot{ font-size:calc(11px + (15px / var(--wz-k, 1) - 11px) * var(--wz-t)); }
+  :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-part-foot{ font-size:max(calc(11px / var(--wz-k, 1)), calc(11px + (15px / var(--wz-k, 1) - 11px) * var(--wz-t))); }   /* never painted under 11 where the page gives way for a menu (FIX, Dec 25; Fable, 6:59 am) */
   :root:root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .reorg-part-foot .reorg-part-foot-end{ font-size:1em; }   /* "end of Section n": the type scale gave it 11 px of its own, painted 19.6; it paints with its foot */
 }
 

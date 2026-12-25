@@ -57,21 +57,28 @@ await withHarness(async (app) => {
       const before = await ev(SAVED);
       // PARKED, NOT DELETED (NOMAD, Dec 23: in Nomad a Board is the window and its menus open from a point of light; a side with no clear place keeps its handle). The former, verbatim:
       //>if (!(await ev("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
-      if (!(await ev("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) await press(await opener());
-      await sleep(600);
-      const first = await ev(FRONT);
-      const seen = [];
-      // Arbor's Board has no tab row: its open menu is then its one face; Machina's and Flux's have two
-      if (first && !first.tabs.length) seen.push({ id: null, hit: true, ...first });
-      for (const id of first?.tabs ?? []) {
-        const hit = await press(`#${id}`);
-        await sleep(300);
-        seen.push({ id, hit, ...(await ev(FRONT)) });
-      }
-      const good = (s) => s.hit && s.open && (s.id === null || s.on.includes(s.id)) && s.tools > 0 && s.progress.length === 0 && s.words.length === 0;
-      ok(`N ${at}: the Board's Front menu holds no Progress Tracking, on each of its tabs`, seen.length >= (theme === 'plateau' ? 1 : 2) && seen.every(good), { first, seen: seen.filter((s) => !good(s)) });
+      // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+      //> if (!(await ev("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) await press(await opener());
+      //> await sleep(600);
+      //> const first = await ev(FRONT);
+      //> const seen = [];
+      //> // Arbor's Board has no tab row: its open menu is then its one face; Machina's and Flux's have two
+      //> if (first && !first.tabs.length) seen.push({ id: null, hit: true, ...first });
+      //> for (const id of first?.tabs ?? []) {
+      //> const hit = await press(`#${id}`);
+      //> await sleep(300);
+      //> seen.push({ id, hit, ...(await ev(FRONT)) });
+      //> }
+      //> const good = (s) => s.hit && s.open && (s.id === null || s.on.includes(s.id)) && s.tools > 0 && s.progress.length === 0 && s.words.length === 0;
+      //> ok(`N ${at}: the Board's Front menu holds no Progress Tracking, on each of its tabs`, seen.length >= (theme === 'plateau' ? 1 : 2) && seen.every(good), { first, seen: seen.filter((s) => !good(s)) });
+      // a Board's ways in are its squares: Draw at the left, Bring In and Feedback at the right (Nomad's old look keeps its own)
+      const seen = [], squares = await ev("[...document.querySelectorAll('[data-board-edge]')].map((e) => e.getAttribute('data-board-edge'))");
+      for (const q of ['draw', 'bring', 'feedback'].filter((x) => squares.includes(x))) { const hit = await press(`[data-board-edge="${q}"]`); await sleep(900); seen.push({ id: q, hit, ...(await ev(q === 'draw' ? FRONT : FRONT.replace('.wz-sliver-panel', '.wz-tutor-panel'))) }); await press(`[data-board-edge="${q}"]`); await sleep(500); }
+      if (!squares.length) { await press(await opener()); await sleep(600); const first = await ev(FRONT); if (first && !first.tabs.length) seen.push({ id: null, hit: true, ...first }); for (const id of first?.tabs ?? []) { const hit = await press(`#${id}`); await sleep(300); seen.push({ id, hit, ...(await ev(FRONT)) }); } }
+      const good = (s) => s.hit && s.open && s.tools > 0 && s.progress.length === 0 && s.words.length === 0;
+      ok(`N [successor] ${at}: none of a Board's menus holds Progress Tracking`, seen.length >= (squares.length ? 3 : 1) && seen.every(good), { squares, seen: seen.filter((s) => !good(s)) });
       // back to the first tab, so the next theme finds the menu as a Board gives it
-      if (seen[0]?.id) await press(`#${seen[0].id}`);
+      //> if (seen[0]?.id) await press(`#${seen[0].id}`);
       ok(`W ${at}: nothing saved changed`, (await ev(SAVED)) === before);
     }
     await app.emulateDpr(1, 1366, 768);
@@ -83,6 +90,8 @@ await withHarness(async (app) => {
     const dots = await ev("!!document.querySelector('.wz-sliver-panel .wz-sliver-instruments-btn')");
     // Nomad folds its rail away on a Page: a press on the cairn opens it
     if (theme === 'nomad') await press('.nomad-here');
+    // on a laptop the open menu lies over the rail (Nick, Nov 25): it is shut before the rail is pressed
+    if (await ev("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'")) { await press('.wz-sliver-grip'); await sleep(600); }
     const door = await press('[data-reorg-rail] [data-category="settings"]');
     await sleep(600);
     if (await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.getAttribute('aria-expanded') === 'false'")) await press('[data-reorg-group="session"] [data-session-fold]');

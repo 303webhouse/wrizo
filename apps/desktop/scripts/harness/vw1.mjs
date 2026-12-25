@@ -117,6 +117,9 @@ const LAWFUL = [
     re: /^(?!.*\.wz-strip-item(?!\.active\b|\[data-category=))(?!.*:nth-)(?!.*querySelectorAll\([^)]*\.wz-strip-item[^)]*\)\s*\[)(?!.*\.wz-strip-item[^'"`]*['"`]\s*\)\s*\]\s*\[).*\.wz-strip-item\.active\b/ },
   { why: "this instrument's own source — it must name the thing it forbids",
     re: /OFFENDER|LAWFUL|data-category=\$\{cat\}|getAttribute\('data-category'\)/ },
+  // MOBILE-B, Dec 25 (Fable, 8:41 am: "The eye is no category; name it on the exemptions")
+  { why: "the whole RAIL read in order, brackets in its selector and all (rail-grows-dec25): every item but the Trash's held square, to say which stand. The rail's eye and that square wear .wz-strip-item and are no category",
+    re: /\[\s*\.\.\.document\.querySelectorAll\('\[data-reorg-rail\] \.wz-strip-item:not\(\[data-rail-hold\]\)'\)\s*\]\s*\.\s*(map|every|some|filter)\b/ },
 ];
 
 // A COLLECTION ASSIGNED TO A VARIABLE is the one exemption that cannot be
@@ -170,7 +173,8 @@ ok('VW1 check 7 (INVERTED): every live reference to .wz-strip-item is either a d
 {
   const LAWFUL_STATE = ["const l = document.querySelector('.desk-frame-strip .wz-strip-item.active .wz-strip-label');", "st.textContent = \":root[data-arbor2] .desk-frame-strip .wz-strip-item.active .wz-strip-label{ font-weight:400 !important; }\";"];
   const POSITION = ["document.querySelectorAll('.wz-strip-item')[2].click();", "document.querySelector('.wz-strip-item:nth-child(3)').click();", "document.querySelectorAll('.wz-strip-item.active')[1].click();",
-    "const a = document.querySelector('.wz-strip-item.active'), b = document.querySelector('.desk-frame-strip .wz-strip-item:nth-child(4)');", "document.querySelector('.wz-strip-item.active:nth-child(2)');", "[...document.querySelectorAll('.wz-strip-item.active')][0];"];
+    "const a = document.querySelector('.wz-strip-item.active'), b = document.querySelector('.desk-frame-strip .wz-strip-item:nth-child(4)');", "document.querySelector('.wz-strip-item.active:nth-child(2)');", "[...document.querySelectorAll('.wz-strip-item.active')][0];",
+    "[...document.querySelectorAll('[data-reorg-rail] .wz-strip-item:not([data-rail-hold])')][2].click();"];   // MOBILE-B, Dec 25: the rail's exemption admits no index
   const admitted = LAWFUL_STATE.filter((l) => !offends(l, l)), caught = POSITION.filter((l) => offends(l, l));
   ok(`MUT VW1 check 7: the state exemption admits the lit item by state (${admitted.length}/${LAWFUL_STATE.length}) and every position shape still goes RED (${caught.length}/${POSITION.length}: an index, :nth-child, an index into the active set, a mixed line)`,
     admitted.length === LAWFUL_STATE.length && caught.length === POSITION.length, JSON.stringify({ notAdmitted: LAWFUL_STATE.filter((l) => offends(l, l)), notCaught: POSITION.filter((l) => !offends(l, l)) }));

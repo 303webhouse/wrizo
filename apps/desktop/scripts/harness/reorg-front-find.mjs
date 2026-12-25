@@ -71,42 +71,63 @@ async function openAt(app, id, key) {
 await withHarness(async (app) => {
   const ids = await seed(app);
 
-  // ---- BUILD ------------------------------------------------------------------------------------------------------------------------------
+  // PARKED (TRUST, Dec 25; piece A: the Text menu lost its magnifier; Find is Find or Do's "Find in This Page"), the old lines verbatim:
+  //>// ---- BUILD ------------------------------------------------------------------------------------------------------------------------------
+  //>await openAt(app, 't-1', 'draft');
+  //>const f1a = await app.evalJs(FIND);
+  //>const r0 = await app.evalJs(PAGE);
+  //>await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__ffMark = 1; return null; })()");
+  //>await app.evalJs(click('.wz-sliver [data-front-find]')); await sleep(900);
+  //>const f1 = await app.evalJs(SEARCH);
+  //>const r1 = await app.evalJs(PAGE);
+  //>const kept = await app.evalJs("!!(document.querySelector('.forward-only-editor') || {}).__ffMark");
+  //>// SUPERSEDED (Fable, Dec 4, 8:32 pm: Find at the menu's foot is the glass). As it stood, verbatim:
+  //>//  ok('F1 BUILD: the TEXT tab carries Find (a button, "Find"); pressed, the search menu opens on This Doc with the field focused',
+  //>//  !!f1a && f1a.tag === 'BUTTON' && f1a.words === 'Find' && f1.menu && f1.field && f1.focused && JSON.stringify(f1.reach) === '["doc"]', { ids, f1a, f1 });
+  //>ok('F1 [successor] BUILD: the TEXT tab carries Find (a button, the glass, named "Find"); pressed, the search menu opens on This Doc with the field focused',
+  //>  !!f1a && f1a.tag === 'BUTTON' && f1a.words === '' && f1a.name === 'Find' && f1a.glass && f1.menu && f1.field && f1.focused && JSON.stringify(f1.reach) === '["doc"]', { ids, f1a, f1 });
+  //>ok('P1 the page\'s rects and editor node are the same across the press (the search having opened)', !!r0 && r0 === r1 && kept && f1.menu, { r0, r1, kept });
+
+  //>// ---- EDIT -------------------------------------------------------------------------------------------------------------------------------
+  //>await openAt(app, 't-1', 'revise');
+  //>const f2a = await app.evalJs(FIND);
+  //>// PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+  //>//> await app.evalJs(click('[data-top-search]')); await sleep(700);
+  //>await app.evalJs(OPEN_PANEL); await sleep(700);
+  //>await app.evalJs(click('[data-search-reach="all"]')); await sleep(400);
+  //>const before = await app.evalJs(SEARCH);
+  //>await app.evalJs(click('.wz-sliver [data-front-find]')); await sleep(900);
+  //>const f2 = await app.evalJs(SEARCH);
+  //>// SUPERSEDED (Fable, Dec 4, 8:32 pm: Find at the menu's foot is the glass). As it stood, verbatim:
+  //>//  ok('F2 EDIT: Find is there too; with the search already open on All, pressing Find brings it back to This Doc',
+  //>//  !!f2a && f2a.words === 'Find' && before.menu && JSON.stringify(before.reach) === '["all"]' && f2.menu && JSON.stringify(f2.reach) === '["doc"]', { f2a, before, f2 });
+  //>ok('F2 [successor] EDIT: the glass is there too; with the search already open on All, pressing Find brings it back to This Doc',
+  //>  !!f2a && f2a.words === '' && f2a.name === 'Find' && f2a.glass && before.menu && JSON.stringify(before.reach) === '["all"]' && f2.menu && JSON.stringify(f2.reach) === '["doc"]', { f2a, before, f2 });
+
+  //>// ---- SPRINT -----------------------------------------------------------------------------------------------------------------------------
+  //>await openAt(app, 't-1', 'freewrite');
+  //>const f3 = { find: await app.evalJs(FIND), sliver: await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') ?? null") };
+  //>ok('F3 Free Write\'s TEXT tab has no Find (the drawer having been opened)', f3.find === null && !!f2a, f3);
+  // SUCCESSOR: the same guards by the new door.
+  const door = async () => { await app.evalJs(OPEN_PANEL); await sleep(900); return app.evalJs(SEARCH); };
   await openAt(app, 't-1', 'draft');
-  const f1a = await app.evalJs(FIND);
   const r0 = await app.evalJs(PAGE);
   await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__ffMark = 1; return null; })()");
-  await app.evalJs(click('.wz-sliver [data-front-find]')); await sleep(900);
-  const f1 = await app.evalJs(SEARCH);
+  const f1 = await door();
   const r1 = await app.evalJs(PAGE);
   const kept = await app.evalJs("!!(document.querySelector('.forward-only-editor') || {}).__ffMark");
-  // SUPERSEDED (Fable, Dec 4, 8:32 pm: Find at the menu's foot is the glass). As it stood, verbatim:
-  //  ok('F1 BUILD: the TEXT tab carries Find (a button, "Find"); pressed, the search menu opens on This Doc with the field focused',
-  //  !!f1a && f1a.tag === 'BUTTON' && f1a.words === 'Find' && f1.menu && f1.field && f1.focused && JSON.stringify(f1.reach) === '["doc"]', { ids, f1a, f1 });
-  ok('F1 [successor] BUILD: the TEXT tab carries Find (a button, the glass, named "Find"); pressed, the search menu opens on This Doc with the field focused',
-    !!f1a && f1a.tag === 'BUTTON' && f1a.words === '' && f1a.name === 'Find' && f1a.glass && f1.menu && f1.field && f1.focused && JSON.stringify(f1.reach) === '["doc"]', { ids, f1a, f1 });
-  ok('P1 the page\'s rects and editor node are the same across the press (the search having opened)', !!r0 && r0 === r1 && kept && f1.menu, { r0, r1, kept });
-
-  // ---- EDIT -------------------------------------------------------------------------------------------------------------------------------
+  ok('F1 [new door] BUILD: "Find in This Page" stands the search menu on This Page with the field focused', f1.menu && f1.field && f1.focused && JSON.stringify(f1.reach) === '["doc"]', { ids, f1 });
+  ok('P1 [new door] the page\'s rects and editor node are the same across it', !!r0 && r0 === r1 && kept && f1.menu, { r0, r1, kept });
   await openAt(app, 't-1', 'revise');
-  const f2a = await app.evalJs(FIND);
-  // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
-  //> await app.evalJs(click('[data-top-search]')); await sleep(700);
-  await app.evalJs(OPEN_PANEL); await sleep(700);
+  await door();
   await app.evalJs(click('[data-search-reach="all"]')); await sleep(400);
   const before = await app.evalJs(SEARCH);
-  await app.evalJs(click('.wz-sliver [data-front-find]')); await sleep(900);
-  const f2 = await app.evalJs(SEARCH);
-  // SUPERSEDED (Fable, Dec 4, 8:32 pm: Find at the menu's foot is the glass). As it stood, verbatim:
-  //  ok('F2 EDIT: Find is there too; with the search already open on All, pressing Find brings it back to This Doc',
-  //  !!f2a && f2a.words === 'Find' && before.menu && JSON.stringify(before.reach) === '["all"]' && f2.menu && JSON.stringify(f2.reach) === '["doc"]', { f2a, before, f2 });
-  ok('F2 [successor] EDIT: the glass is there too; with the search already open on All, pressing Find brings it back to This Doc',
-    !!f2a && f2a.words === '' && f2a.name === 'Find' && f2a.glass && before.menu && JSON.stringify(before.reach) === '["all"]' && f2.menu && JSON.stringify(f2.reach) === '["doc"]', { f2a, before, f2 });
-
-  // ---- SPRINT -----------------------------------------------------------------------------------------------------------------------------
+  const f2 = await door();
+  ok('F2 [new door] EDIT: with the search already open on All, "Find in This Page" brings it back to This Page', before.menu && JSON.stringify(before.reach) === '["all"]' && f2.menu && JSON.stringify(f2.reach) === '["doc"]', { before, f2 });
   await openAt(app, 't-1', 'freewrite');
-  const f3 = { find: await app.evalJs(FIND), sliver: await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') ?? null") };
-  ok('F3 Free Write\'s TEXT tab has no Find (the drawer having been opened)', f3.find === null && !!f2a, f3);
+  await app.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true })); null"); await sleep(600);
+  const f3 = await app.evalJs("!!document.querySelector('[data-find-or-do]')");
+  ok('F3 [new door] Free Write: Ctrl + K opens nothing', f3 === false, { f3 });
 });
 
 // ---- ONE FINDER + WORDS (source) ---------------------------------------------------------------------------------------------------------

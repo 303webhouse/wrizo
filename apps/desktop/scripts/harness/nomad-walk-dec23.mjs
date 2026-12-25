@@ -5,6 +5,7 @@
 //   K4  the left menu opened by its handle, and the right one by its own: their tabs have no boxes and one height, a chosen word stands in a capsule
 //   K5  "Keep" in the terrain tray and "This Page" in Where Did I Say That? are read at 4.5 to 1
 // Verdict: `NOMAD-WALK-DEC23 VERIFY: PASS|FAIL`. Run on Actions (harness.yml).
+import { menuAt } from '../menu-at.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 
 Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_FLOURISH: '1', WS_ANON: '1' });
@@ -62,7 +63,7 @@ await withHarness(async (app) => {
     await press('.wz-sliver-grip', 1100) || await ev("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(500); await ev("document.querySelector('#wz-sliver-tab-figures')?.click(); null"); await sleep(700); await app.mouseMove(w / 2, 4); await sleep(300);
     o.tabs = await ev(TABS("['data-nomad-front-at', 'data-nomad-laid-out']", '.wz-sliver-panel'));
     await go('nk-page', '.forward-only-editor', room); await ev("document.activeElement?.blur?.(); null"); await ev("(() => { const g = document.querySelector('.wz-tutor-grip'); if (document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true') g?.click(); return null; })()"); await sleep(1300);
-    await ev("document.getElementById('wz-tutor-tab-tutor')?.click(); null"); await sleep(900); o.right = await ev(TABS("['data-nomad-back-at']", '.wz-tutor-panel')); await press('[data-said-door]', 1400); await press('[data-said-row]', 1500); o.here = await ev("wk.read(document.querySelector('[data-said-thispage]'))");
+    await menuAt(app, 'right', 'tutor'); /* was: await ev("document.getElementById('wz-tutor-tab-tutor')?.click(); null"); await sleep(900); */ o.right = await ev(TABS("['data-nomad-back-at']", '.wz-tutor-panel')); await press('[data-said-door]', 1400); await press('[data-said-row]', 1500); o.here = await ev("wk.read(document.querySelector('[data-said-thispage]'))");
     await go('nk-bare', '.board-canvas', room); for (let i = 0; i < 3 && !(await ev("!!document.querySelector('[data-terrain-keep]')")); i++) { await soft("!!document.querySelector('[data-beginning=terrain]')", 9000); await press('[data-beginning=terrain]', 1200); await soft("!!document.querySelector('[data-terrain-keep]')", 9000); }   // on a busy machine the offer comes late (Fable's run, Dec 24, 1:06 am)
     o.keep = await ev("wk.read(document.querySelector('[data-terrain-keep]'))");
   }

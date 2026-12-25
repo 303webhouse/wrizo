@@ -10,6 +10,7 @@
 // OUT   C1 no arrow buttons  C2 one grip per row  C3 Alt+Down moves and announces, ticks untouched  C4 a real mouse drag by the grip reorders, with Undo
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/reorg-150-grips.mjs
+import { menuAt } from '../menu-at.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 
 process.env.WS_PLACE = '1';
@@ -59,13 +60,17 @@ async function open(app, theme, id, mode = 'drafting') {
   await sleep(1000);
 }
 const openPlan = async (app) => {
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(800); }
-  await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click(); null"); await sleep(600);
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+  //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(800); }
+  //> await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click(); null"); await sleep(600);
+  await menuAt(app, 'right', 'plan');
 };
 const openFront = async (app) => {
-  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(800); }
-  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('[data-menus-handle]')?.click(); null"); await sleep(800); }
-  await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(500);
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+  //> if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(800); }
+  //> if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('[data-menus-handle]')?.click(); null"); await sleep(800); }
+  //> await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(500);
+  await menuAt(app, 'left', 'parts');
 };
 
 const PLAN = "[data-back-plan] > .wz-back-plan-list";

@@ -18,6 +18,7 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
+const chosen = (list) => ['Cut', 'Copy', 'Paste', 'Bold', 'Italic', 'Underline'].every((w, i) => (list[i] ?? '').startsWith(w)) && list.includes('Comment') && !list.some((x) => /page text/.test(x));
 
 const TEXT_OF = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((e) => e.id === 'pg-1')?.text ?? null; })()";
 const PAGE = "(() => { const e = document.querySelector('.mode-page'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); })()";
@@ -85,8 +86,11 @@ await withHarness(async (app) => {
     // SUPERSEDED (as above). The lines as they stood, verbatim:
     // ok(`P1 [${name}]: a right-click on two selected words opens Bold, Italic, Underline, and the page never moved`,
     //   cancelled && list.length === 3 && /^Bold/.test(list[0]) && /^Italic/.test(list[1]) && /^Underline/.test(list[2]) && same(await app.evalJs(PAGE), page0), { cancelled, list });
-    ok(`P1 [successor] [${name}]: a right-click on two selected words opens Bold, Italic, Underline and Copy All, and the page never moved`,
-      cancelled && list.length === 4 && /^Bold/.test(list[0]) && /^Italic/.test(list[1]) && /^Underline/.test(list[2]) && /^(Copy|Clone) page text/.test(list[3]) && same(await app.evalJs(PAGE), page0), { cancelled, list });
+    // PARKED (TRUST, Dec 25; the one right-click, piece G: chosen words get a bar of Cut, Copy, Paste, B, I, U, then the marks; Copy All stands on bare paper, one-right-click-live C9), the old lines verbatim:
+    //>ok(`P1 [successor] [${name}]: a right-click on two selected words opens Bold, Italic, Underline and Copy All, and the page never moved`,
+    //>cancelled && list.length === 4 && /^Bold/.test(list[0]) && /^Italic/.test(list[1]) && /^Underline/.test(list[2]) && /^(Copy|Clone) page text/.test(list[3]) && same(await app.evalJs(PAGE), page0), { cancelled, list });
+    ok(`P1 [one right-click] [${name}]: two selected words open Cut, Copy, Paste, Bold, Italic, Underline and Comment, with no Copy All, and the page never moved`,
+      cancelled && chosen(list) && same(await app.evalJs(PAGE), page0), { cancelled, list });
     // the same menu, Bold picked (the bar's B through the bar's door)
     // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
     // await app.evalJs("[...document.querySelectorAll('.wz-ctx [role=\"menuitem\"]')].find((b) => /^Bold/.test(b.textContent || ''))?.click(); null");
@@ -120,7 +124,9 @@ await withHarness(async (app) => {
     await esc(app); await sleep(300);
     // SUPERSEDED (as above). The line as it stood, verbatim:
     // ok(`P4 [${name}]: the menu key and Shift+F10 open it for the selection`, k1 && k2 && byKey.length === 3 && same(byKey, byF10), { k1, k2, byKey, byF10 });
-    ok(`P4 [successor] [${name}]: the menu key and Shift+F10 open it for the selection, Copy All last`, k1 && k2 && byKey.length === 4 && /^(Copy|Clone) page text/.test(byKey[3]) && same(byKey, byF10), { k1, k2, byKey, byF10 });
+    // PARKED (TRUST, Dec 25; as at P1), the old line verbatim:
+    //>ok(`P4 [successor] [${name}]: the menu key and Shift+F10 open it for the selection, Copy All last`, k1 && k2 && byKey.length === 4 && /^(Copy|Clone) page text/.test(byKey[3]) && same(byKey, byF10), { k1, k2, byKey, byF10 });
+    ok(`P4 [one right-click] [${name}]: the menu key and Shift+F10 open the same menu for the selection`, k1 && k2 && chosen(byKey) && same(byKey, byF10), { k1, k2, byKey, byF10 });
 
     await open(app, theme, 'journal');
     await app.evalJs("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"freewrite\"]')?.click(); null"); await sleep(1200);
