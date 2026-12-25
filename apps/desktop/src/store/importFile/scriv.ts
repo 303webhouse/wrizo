@@ -249,7 +249,8 @@ export function planScriv(project: ScrivProject, choices: ReadonlyMap<string, Ch
   const draft = project.draft.filter((d, i) => !d.left && !(i === 0 && d.folder && empty(d)));
   const sections = draft.map((d) => ({ ...pageOf(d, keepPictures), level: d.level }));
   for (const d of project.draft) note(d, d.left);
-  const rows = draft.some((d) => d.synopsis) ? draft.map((d) => ({ name: d.name, synopsis: d.synopsis, level: d.level })) : [];
+  // a name that only came from the synopsis says nothing the synopsis does not: that row carries the synopsis alone
+  const rows = draft.some((d) => d.synopsis) ? draft.map((d) => ({ name: d.synopsis && d.name === firstWords(d.synopsis) ? '' : d.name, synopsis: d.synopsis, level: d.level })) : [];
 
   const boards: ScrivPlan['boards'] = [], pages: ScrivPlan['pages'] = [], research: ScrivPlan['research'] = [];
   const page = (d: ScrivDoc, inResearch: boolean): void => {

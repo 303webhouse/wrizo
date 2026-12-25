@@ -150,10 +150,10 @@
 :root[data-flux3][data-theme='flux'] .wz-folder :is(.wz-file-sections span, .wz-file-where span){ text-transform:none; letter-spacing:normal; }
 
 /* A SCRIVENER PROJECT (EXPORT; Fable's scrivener-import-brief-dec24.md): its own button stands on the drop line, so the block over the paste box grows no taller */
-.wz-import-scriv{ display:inline-flex; align-items:center; gap:.35rem; margin-left:.6rem; padding:0 .55rem; border:0; border-radius:4px; background:color-mix(in srgb, var(--text-hi) 12%, transparent); color:var(--text-hi); font:inherit; line-height:inherit; vertical-align:bottom; cursor:pointer; }
+.wz-import-scriv{ display:flex; width:max-content; align-items:center; gap:.35rem; margin:.3rem 0 0; padding:0 .55rem; border:0; border-radius:4px; background:color-mix(in srgb, var(--text-hi) 12%, transparent); color:var(--text-hi); font:inherit; line-height:inherit; cursor:pointer; }
 .wz-import-scriv:hover{ background:color-mix(in srgb, var(--text-hi) 20%, transparent); }
 .wz-import-scriv svg{ width:1.1em; height:1.1em; flex:none; }
-@media (max-width:640px){ .wz-import-scriv{ display:flex; min-height:44px; margin:.35rem 0 0; padding:0 .9rem; } }
+@media (max-width:640px){ .wz-import-scriv{ min-height:44px; padding:0 .9rem; } }
 /* her folders outside the Draft, each with its one choice */
 .wz-folder-cols .wz-scriv-folders{ margin-top:14px; }
 .wz-scriv-folders > li{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:4px 0; }
