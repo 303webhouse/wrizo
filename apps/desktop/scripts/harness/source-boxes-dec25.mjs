@@ -6,6 +6,8 @@
 //   S3  closed, the list names it (Alder (2019)) and Cite puts it at her caret
 //   S4  a source she filled, opened from the list, shows its boxes and leaves her caret in her Page
 //   S5  a Card that is no source stays a reader: no boxes
+//   S6  the card closed, her list stands where it stood when she first opened it, its tab beside it and not on it, the Page clear (found while proving S3: the menu grew over the Page and its own tabs
+//       lay across the source's name, on the tree without this work too)
 //
 // Run (from apps/desktop, a box turn, or Actions): node scripts/harness/source-boxes-dec25.mjs
 import fs from 'node:fs';
@@ -19,7 +21,7 @@ fs.mkdirSync(FRAMES, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 const THEMES = ['machina', 'plateau'];
-const EXPECTED = THEMES.length * 5;
+const EXPECTED = THEMES.length * 6;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 600))); };
 const LIVE = "[...document.querySelectorAll('.forward-only-editor')].find((e) => !e.closest('.wz-letter-measure'))";
@@ -60,7 +62,8 @@ for (const theme of THEMES) {
       await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoDocSettings", { label: 'the seams', timeout: 30000 });
       await js(`window.wrizoTheme && window.wrizoTheme.set(${J(theme)}); window.wrizoCreateJournalPage({ id: 'sb', source: 'page', origin: 'loose', createdAt: '2026-04-01T00:00:00.000Z', text: 'Keepers stayed for the light.' }); window.wrizoDocSettings.set('sb', { menuType: 'paper', styleGuide: 'apa' }); window.wrizoFlushNow(); null`);
       await open('sb');
-      console.log(`PLACES ${tag} list, fresh ` + J(await js(PLACES)));
+      const fresh = await js(PLACES);
+      console.log(`PLACES ${tag} list, fresh ` + J(fresh));
       const before = await js(PAGE);
       await press('[data-cite-new]'); await sleep(900);
       const d = await js(DOCK);
@@ -80,7 +83,9 @@ for (const theme of THEMES) {
       await js("document.querySelector('.wz-link-dock-close')?.click(); null"); await sleep(700);
       await caretEnd(); await sources();
       const head = await js("document.querySelector('[data-cite-list=\"not\"] [data-cite-who]')?.textContent ?? null");
-      console.log(`PLACES ${tag} list, after Undock ` + J(await js(PLACES)));
+      const closed = await js(PLACES);
+      console.log(`PLACES ${tag} list, after Undock ` + J(closed));
+      ok(`S6 ${tag} the card closed, her list stands where it first stood, its tab beside it, the Page clear`, !!fresh.panel && !!closed.panel && !!closed.tabs && !!closed.page && Math.abs(closed.panel[0] - fresh.panel[0]) <= 1 && Math.abs(closed.panel[1] - fresh.panel[1]) <= 1 && closed.tabs[1] <= closed.panel[0] + 1 && closed.page[1] <= closed.panel[0] + 1, { fresh, closed });
       await press('[data-cite-list="not"] [data-cite-do]'); await sleep(900);
       const words = await js(`(() => { window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'sb') || {}).text ?? null; })()`);
       await shot('3-cited');
