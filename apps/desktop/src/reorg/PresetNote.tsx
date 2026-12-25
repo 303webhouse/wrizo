@@ -28,9 +28,6 @@ function place(root: HTMLElement) {
   pop.style.left = left / k + 'px';
   pop.style.top = top / k + 'px';
   pop.style.right = 'auto';
-  // a fixed box inside a panel that has been moved is laid out from that panel, not from the window, and came out far off the screen (the Plan's list in the menu's head): set it right by where it landed
-  const at = pop.getBoundingClientRect();
-  if (Math.abs(at.left - left) > 1 || Math.abs(at.top - top) > 1) { pop.style.left = (2 * left - at.left) / k + 'px'; pop.style.top = (2 * top - at.top) / k + 'px'; }
 }
 
 /** A preset's "?" words, line by line: shared by the "?" pop here and by the door cards' note, which opens in place (reorg/doors/NewDoors.tsx). */
