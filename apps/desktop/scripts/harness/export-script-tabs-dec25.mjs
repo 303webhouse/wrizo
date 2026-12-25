@@ -6,6 +6,7 @@
 //   S4  Arbor and Flux read it the same way, in Title Case
 //   S5  at 1366 the row is in the window and nothing of the eight stands under it
 //   S6  Nomad keeps today's fold
+//   S7  at 2560 the eight and the Tags row stand the menu's whole width (in the wide body they shrank to their words: M's own fault, seen in its frames)
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/export-script-tabs-dec25.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -32,6 +33,10 @@ const FOOT = `(() => { const b = document.querySelector('${BAR}'); if (!b) retur
     over: [...b.querySelectorAll('button, input')].filter(vis).filter((e) => { const r = e.getBoundingClientRect(); return r.right > br.right + 0.5 || r.left < br.left - 0.5; }).length,
     old: [...b.querySelectorAll('.reorg-v2-tags .reorg-text-fold-btn')].filter(vis).length }; })()`;
 const SHEET = "(() => { const r = document.querySelector('.script-sheet').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })()";
+const WIDE = `(() => { const b = document.querySelector('${BAR}'); if (!b) return null; const s = getComputedStyle(b), w = (e) => (e ? Math.round(e.getBoundingClientRect().width) : 0);
+  return { wide: b.getAttribute('data-v2'), inner: Math.round(b.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)), rows: [...b.querySelectorAll('[data-script-element]')].map(w), foot: w(b.querySelector('[data-script-foot]')) }; })()`;
+const full = (m) => !!m && m.wide === 'wide' && m.inner > 200 && m.rows.length >= 6 && m.rows.every((x) => x >= m.inner - 8) && m.foot >= m.inner - 8;
+const widths = [];
 const atFoot = (f) => !!f && f.word === 'Tags' && f.caps === 'none' && f.mark === '›' && f.line === 1 && f.fromFoot !== null && f.fromFoot >= 0 && f.fromFoot <= 24 && f.eight >= 6 && f.clear && !f.old && !f.over;
 
 try {
@@ -80,6 +85,7 @@ try {
     const s1 = await ev(FOOT);
     ok('S1 a film script: the eight, then at the foot one row, "Tags 2 ›", one line above it; the old fold under the eight is gone', atFoot(s1) && s1.quiet === '2' && s1.open === 'false', s1);
     await frame('M-machina-2560-elements-film');
+    widths.push(['machina', await ev(WIDE)]);
 
     // ---------------------------------------------------------------- S2
     const sheet = await ev(SHEET);
@@ -104,7 +110,11 @@ try {
       const s4 = await ev(FOOT);
       ok(`S4 ${look}: the same row, in Title Case, with its count`, atFoot(s4) && s4.quiet === '3', s4);
       await frame(`M-${look}-2560-elements-film`);
+      widths.push([look, await ev(WIDE)]);
     }
+
+    // ---------------------------------------------------------------- S7
+    ok('S7 at 2560 the eight and the Tags row stand the menu\'s whole width, in Machina, Arbor and Flux', widths.length === 3 && widths.every(([, m]) => full(m)), widths);
 
     // ---------------------------------------------------------------- S5, and the six tabs at 1366 for a film and a stage play
     await size(1366, 768);
