@@ -1,6 +1,7 @@
 // THE SCREENPLAY'S EXPORT WINDOW (the Wrizors' export-06; Fable, Dec 23): PDF of this Page, PDF of the whole script, Fountain and Final Draft. The files are SCRIPT's writers
 // (store/scriptPdf.ts, store/scriptExport.ts) and this window only calls them. They take no ticks and read no Page Settings, so neither is offered ("a script is offered only what its
 // file reads", Fable, Dec 22): the middle column says what goes out, and why a Section is left out. The preview is what the writer made, so it cannot differ from the file.
+import { scriptFormOf } from '../store/scriptMetrics';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -8,7 +9,7 @@ import { subscribe, flushNow, getBinderPages, getJournalEntry, getProject, isAut
 import { compareSections } from '../store/place';
 import { parseTitlePage } from '../store/titlePage';
 import { hasScriptWords, scriptElements } from '../store/scriptWhole';
-import { scriptPdf, scriptSheets } from '../store/scriptPdf';
+import { playFront, scriptPdf, scriptSheets } from '../store/scriptPdf';
 import { scriptFile } from '../store/scriptExport';
 import { drawnFrames, framesByScene } from './scriptStoryboard';
 import { AppSwitch } from '../components/settings/Seg';
@@ -37,7 +38,7 @@ const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskT
 type Why = 'exportLeftEmpty' | 'exportLeftProse' | 'exportLeftTitle';
 /** What the chosen way's writer made, for the preview and the name: laid PDF sheets, the file's text, or the letters that stop a PDF. */
 type Built =
-  | { way: Way; name: string; pages: PdfPage[]; titled: boolean }
+  | { way: Way; name: string; pages: PdfPage[]; lead: (string | null)[] }
   | { way: Way; name: string; content: string }
   | { way: Way; missing: string[] };
 
@@ -66,7 +67,9 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
     const project = e?.projectId ? getProject(e.projectId) : null;
     const made = !!project && !isAutoSet(project);
     const titleId = made && project ? getBinderPages(project.id).slice().sort(compareSections).find((p) => p.pageType !== 'script' && p.pageSettings?.template === 'title')?.id : undefined;
-    return { made, titleId };
+    const front: ReadonlySet<string> = new Set(made && project ? playFront(project.id).map((p) => p.id) : []);
+    const play = scriptFormOf(e) === 'stage' || front.size > 0 || (made && !!project && getBinderPages(project.id).some((p) => scriptFormOf(p) === 'stage'));
+    return { made, titleId, front, play };
   }, [entryId, sig, wrote]);   // eslint-disable-line react-hooks/exhaustive-deps
   const ways = script.made ? WAYS : WAYS.filter((w) => w.id !== 'pdf-script');
   const [way, setWay] = useState<Way>(() => {
@@ -97,7 +100,7 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
     if (isPdf(way)) {
       void (boardOn ? drawnFrames(frames) : Promise.resolve(undefined)).then((drawn) => scriptPdf(entryId, way === 'pdf-page' ? 'page' : 'script', drawn)).then((r) => {
         if (!live) return;
-        setBuilt('missing' in r ? { way, missing: r.missing } : { way, name: r.filename, pages: r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] })), titled: r.titled });
+        setBuilt('missing' in r ? { way, missing: r.missing } : { way, name: r.filename, pages: r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] })), lead: r.lead });
       }, () => { if (live) setBuilt(null); });
     } else {
       try { const f = scriptFile(entryId, way); setBuilt({ way, name: f.filename, content: f.content }); } catch { setBuilt(null); }
@@ -116,7 +119,8 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
         const f = parseTitlePage(s?.text ?? '');
         return !f ? 'exportLeftTitle' : f.title || f.author || f.contact.some((l) => l.trim()) ? null : 'exportLeftEmpty';
       }
-      if (s?.pageType !== 'script') return 'exportLeftProse';
+      // a play's Characters and Setting go with its whole PDF
+      if (s?.pageType !== 'script') return !(way === 'pdf-script' && script.front.has(id)) ? 'exportLeftProse' : (s?.text ?? '').trim() ? null : 'exportLeftEmpty';
       return hasScriptWords(s) ? null : 'exportLeftEmpty';
     };
     const parts = doc?.parts ?? [];
@@ -128,7 +132,7 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
     // the screenplay Sections with no words, which the whole script leaves out (Before You Export counts them)
     const empties = shown.filter((p) => { const s = entryOf(p.id); return s?.pageType === 'script' && !hasScriptWords(s); }).map((p) => p.id);
     // for the two text files, the script's pages as the screen numbers them (a PDF counts its own sheets)
-    const screen = isPdf(way) ? 0 : going.reduce((n, p) => { const s = entryOf(p.id); return s?.pageType === 'script' ? n + scriptSheets(scriptElements(s)).length : n; }, 0);
+    const screen = isPdf(way) ? 0 : going.reduce((n, p) => { const s = entryOf(p.id); return s?.pageType === 'script' ? n + scriptSheets(scriptElements(s), scriptFormOf(s)).length : n; }, 0);
     return { shown, left, going, empties, screen };
   }, [doc, script, way, entryId]);
 
@@ -141,9 +145,9 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
   const count = script.made && doc.parts.length > 1 ? fill(t('exportSectionsOf'), { n: going.length, m: doc.parts.length }) : undefined;
   const boardOffered = isPdf(way) && going.some((p) => [...frames.keys()].some((k) => k.startsWith(`${p.id}/`)));
   const canMove = (id: string) => script.made && way !== 'pdf-page' && doc.parts.length > 1 && id !== script.titleId;
-  // the head's page count (the Title Page is not one of the script's pages)
-  const pageCount = made && 'pages' in made ? made.pages.length - (made.titled ? 1 : 0) : made && 'content' in made ? screen : 0;
-  const sum = pageCount ? fill(t(pageCount === 1 ? 'exportScreenplayPage' : 'exportScreenplayPages'), { p: pageCount }) : t('exportScreenplay');
+  // the head's page count (the Title Page and a play's front matter are not among the script's pages)
+  const pageCount = made && 'pages' in made ? made.pages.length - made.lead.length : made && 'content' in made ? screen : 0;
+  const sum = pageCount ? fill(t(pageCount === 1 ? (script.play ? 'exportPlayPage' : 'exportScreenplayPage') : script.play ? 'exportPlayPages' : 'exportScreenplayPages'), { p: pageCount }) : t(script.play ? 'exportStagePlay' : 'exportScreenplay');
   const before: BxResult = { blocked: false, blocks: [], notes: empties.length ? [{ kind: 'emptyParts', count: empties.length, partIds: empties }] : [], attached: 0 };
   // what the file is called: her typed name, else the writer's own
   const base = made && 'name' in made ? made.name.slice(0, made.name.lastIndexOf('.')) : own || t('reorgUntitled');
@@ -269,7 +273,7 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
             {made && 'pages' in made && (
               <div className="wz-export-pager" data-export-pager="">
                 <button type="button" className="wz-export-icon" aria-label={t('exportPrev')} title={t('exportPrev')} onClick={() => setAt((n) => Math.max(0, n - 1))}>‹</button>
-                <span>{made.titled && at === 0 ? t('exportTitleSheet') : fill(t('exportPageOf'), { n: at + 1 - (made.titled ? 1 : 0), m: made.pages.length - (made.titled ? 1 : 0) })}</span>
+                <span>{at < made.lead.length ? (made.lead[at] === null ? t('exportTitleSheet') : made.lead[at] || t('reorgUntitled')) : fill(t('exportPageOf'), { n: at + 1 - made.lead.length, m: made.pages.length - made.lead.length })}</span>
                 <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(made.pages.length - 1, n + 1))}>›</button>
               </div>
             )}

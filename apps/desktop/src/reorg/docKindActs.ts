@@ -4,11 +4,11 @@ import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getJournalEntry, getProject, saveJournalEntry, saveProject } from '../store/persistence';
 import { createEmptyScriptDoc } from '../store/scriptDoc';
 import { serializeScriptDoc } from '../store/scriptText';
-import { ensureDoc, newPart, partsOfDoc, renamePart, setPartTemplate } from './parts';
+import { ensureDoc, markPlayPart, newPart, partsOfDoc, renamePart, setPartTemplate } from './parts';
 import { setDocSetting, menuTypeOf, styleGuideOf } from './docSettings';
 import { buildsOf } from '../store/worldSections';
 import {
-  PRESETS, followStyle, pageSetupFor, parseQuickNames, placeSpecial, planPreset, quickPreset, specialName, specialOf, specialTemplate,
+  PRESETS, followStyle, pageSetupFor, parseQuickNames, placeSpecial, planPreset, presetParts, quickPreset, specialName, specialOf, specialTemplate,
   type DocStyle, type PageSetupPatch, type Preset, type SpecialKind,
 } from './docKinds';
 
@@ -123,6 +123,40 @@ export function applyPreset(entryId: string, presetId: string): PresetResult {
   return applyPresetOf(entryId, preset);
 }
 
+/**
+ * A STAGE PLAY'S PRESET (SCRIPT, Dec 24): Characters and Setting are ordinary Sections, the Title Page a Title Page, and the rest a play's script Sections. In an empty Doc its one empty script Section stays the script
+ * (it takes the first act's name, never "Title Page") and the ordinary Sections go ahead of it; in a Doc with words everything goes after hers and nothing of hers changes.
+ */
+function applyPlay(docId: string, preset: Preset): PresetResult {
+  const plain = (name: string) => !!preset.play?.plain.includes(name);
+  const plan = planPreset(preset, 'none', partsOfDoc(docId).map(p => ({ id: p.id, name: p.named ? p.name : '', words: p.words, template: p.template })));
+  const names = presetParts(preset, 'none');
+  const seed = () => {
+    const script = createEmptyScriptDoc();
+    for (let i = 1; i < (preset.play?.scenes ?? 1); i++) script.scenes.push(createEmptyScriptDoc().scenes[0]);
+    return { script, text: serializeScriptDoc(script) };
+  };
+  const hers = plan.reuse, first = hers ? names.find(n => !plain(n)) : undefined;
+  if (hers && first) {
+    renamePart(hers, first);
+    markPlayPart(hers);
+    const e = getJournalEntry(hers);   // empty, or she would not be here: the scenes a one-act opens with
+    if (e && (preset.play?.scenes ?? 1) > 1) saveJournalEntry({ ...e, ...seed() });
+  }
+  const made: string[] = [];
+  let prev: string | null = hers ? null : plan.after;
+  for (const name of names) {
+    if (hers && name === first) { prev = hers; continue; }
+    const s = specialOf({ id: '', name, template: null });
+    const id = newPart(docId, { afterId: prev, name, template: s ? specialTemplate(s) : null, level: 0, seed: plain(name) ? undefined : seed() });
+    if (!id) break;
+    if (!plain(name)) markPlayPart(id);
+    made.push(id);
+    prev = id;
+  }
+  return { ok: true, made, reused: hers };
+}
+
 /** The type a preset leaves on its Page: none for Blank and for a script, which is a script by its structure. */
 export function typeOfPreset(presetId: string): Exclude<PageType, 'blank' | 'script'> | null {
   const type = PRESET_TYPE[presetId];
@@ -151,6 +185,7 @@ function applyPresetOf(entryId: string, preset: Preset): PresetResult {
   if (!doc.ok) return { ok: false, reason: 'no-doc' };
   const isScreenplay = getProject(doc.docId)?.kind === 'screenplay' || e.pageType === 'script';
   if ((preset.kind === 'screenplay') !== isScreenplay) return { ok: false, reason: 'wrong-kind' };
+  if (preset.play) return applyPlay(doc.docId, preset);
   const style = styleOf(entryId);
   const hadWords = partsOfDoc(doc.docId).some(p => p.words > 0);   // read before the preset adds its own: it adds none
   const plan = planPreset(preset, style, partsOfDoc(doc.docId).map(p => ({ id: p.id, name: p.named ? p.name : '', words: p.words, template: p.template })));

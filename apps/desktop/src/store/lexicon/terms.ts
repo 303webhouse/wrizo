@@ -1277,6 +1277,8 @@ export type DeskTermId =
   | 'p3dShoulders' | 'p3dChestAndBack' | 'p3dBelly' | 'p3dHips' | 'p3dLegs' | 'p3dArms' | 'p3dHands' | 'p3dSmile' | 'p3dBrowsDownToUp' | 'p3dEyesNarrowToWide'
   // the screenplay's Elements list (TUTOR-B; reorg/ScriptElements.tsx): the eight kinds of line, in the order of their keys. No word names a Board, a Page or a Card.
   | 'scriptElements' | 'scriptElScene' | 'scriptElAction' | 'scriptElCharacter' | 'scriptElParen' | 'scriptElDialogue' | 'scriptElTransition' | 'scriptElShot' | 'scriptElGeneral'
+  // a stage play's names for four of them
+  | 'scriptElStageScene' | 'scriptElDirection' | 'scriptElBlackout' | 'scriptElAtRise'
   // and its Names tab (reorg/ScriptNamesTab.tsx)
   // a story's Names tab (reorg/StoryNamesTab.tsx)
   | 'storyNamesSectionsCol' | 'storyNamesMentionsCol' | 'storyNamesEmpty'
@@ -1314,6 +1316,8 @@ export type DeskTermId =
   | 'exportMakesTxt' | 'exportCarriesDocx' | 'exportCarriesPdf' | 'exportCarriesHtml' | 'exportCarriesMd' | 'exportCarriesTxt'
   | 'exportLeavesDocx' | 'exportLeavesPdf' | 'exportLeavesHtml' | 'exportLeavesMd' | 'exportLeavesTxt' | 'exportLooksDocx'
   | 'exportLooksPdf' | 'exportLooksHtml' | 'exportLooksMd' | 'exportLooksTxt'
+  | 'exportStagePlay' | 'exportPlayPage' | 'exportPlayPages'
+  | 'reorgPresetGroupStage' | 'planStagePlay' | 'planOneAct' | 'planTenMinute' | 'planStageCharacters' | 'planStageCharactersP' | 'planStageSetting' | 'planStageSettingP' | 'planStageActOne' | 'planStageActTwo' | 'planStageScene1' | 'planStageScene2' | 'planStageScene3' | 'planStageSceneP' | 'planStageThePlay' | 'planStageThePlayP'
   | 'exportKeysN' | 'exportScreenplay' | 'exportScreenplayPage' | 'exportScreenplayPages' | 'exportPdfPage'
   | 'exportPdfPageFor' | 'exportPdfScript' | 'exportPdfScriptFor' | 'exportFountain' | 'exportFountainFor' | 'exportFdx'
   | 'exportFdxFor' | 'exportGoFountain' | 'exportGoFdx' | 'exportTitleSheet' | 'exportLeftEmpty' | 'exportLeftProse'

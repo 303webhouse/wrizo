@@ -151,7 +151,7 @@ export type SliverContent =
       actions?: PageActions;
       // A SCRIPT (TUTOR-B; Fable, Dec 22, 7:26 pm): only ScriptEditor passes this. The first Front tab is then Elements, the eight kinds of line, and the tabs say a script's words (reorg/pageTypes.ts).
       // `onPick` is one unchanging function (the list is memoised on it): a press is the key.
-      script?: { current: ScriptElType | null; onPick: (type: ScriptElType) => void; tags: PageActions['tags']; names: NamesHost };
+      script?: { current: ScriptElType | null; onPick: (type: ScriptElType) => void; form?: 'stage'; tags: PageActions['tags']; names: NamesHost };
       structure: StructureKind;
       onSwitchStructure: (next: StructureKind) => void;
       // ITEM 122 — the Draft rail gains an active state it never had. Optional,
@@ -832,7 +832,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
       {content.inkOptions && allowed('ink') && <InkTabSlot opts={content.inkOptions} />}
 
       {elementsTab && content.kind === 'draft' && content.script && (<>
-        <ScriptElements current={content.script.current} onPick={content.script.onPick} />
+        <ScriptElements current={content.script.current} onPick={content.script.onPick} form={content.script.form} />
         {/* Tags fold under the eight, and no other act of a Page's (the Wrizors' picture menus-r2-01: "No More") */}
         <div className="wz-sliver-section reorg-v2-tags"><TextFold k="tags" on label={t('actionTags')}><TagsArea actions={content.script} /></TextFold></div>
       </>)}

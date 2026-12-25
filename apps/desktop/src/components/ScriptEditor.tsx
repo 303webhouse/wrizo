@@ -1,10 +1,10 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getBinderPages, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet, getOrCreatePlanBoard } from '../store/persistence';
 import { describePageHome } from '../store/pageHome';
 import { flattenScenes, groupIntoScenes, createEmptyScriptDoc, newElement } from '../store/scriptDoc';
 import { serializeScriptDoc, plainScriptWords } from '../store/scriptText';
-import { INDENT_CH } from '../store/scriptMetrics';
+import { indentChFor, roman, sceneHead, scriptFormOf } from '../store/scriptMetrics';
 import { lineLedger } from '../store/scriptLedger';
 import { paginate, type Page } from '../store/scriptPaginate';
 import { setSceneHere } from '../store/scriptHere';
@@ -15,7 +15,7 @@ import { startBoardTrip } from '../reorg/split/fullTrip';
 import { movingToSection } from '../reorg/menuCarry';
 import type { NamesHost } from '../reorg/ScriptNamesTab';
 import { underlineOnSheet } from '../reorg/ScriptRename';
-import { ENTER_MAP, TAB_MAP, TYPE_CYCLE, cycleBackward, tabAfterWritten } from '../store/scriptKeys';
+import { TAB_MAP, TYPE_CYCLE, cycleBackward, enterAfter, tabAfterWritten } from '../store/scriptKeys';
 import { computeAutocomplete, applyAutocomplete } from '../store/scriptAutocomplete';
 import { MORE_MARK, contdCue, shouldPromoteToScene } from '../store/scriptSmartText';
 import { copyText } from '../store/clipboard';
@@ -64,7 +64,7 @@ import { unbornHref } from '../store/unbornPage';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { TEMPLATE_ORDER, type TemplateKey } from './TemplateSketch';
 import { enterPageTypewriter, holdTypewriterPage } from '../store/writingSettings';   // PHASE 1 (S5) / typewriter-scope: per-page typewriter memory
-import type { Scene, ScriptEl, ScriptElType, Project } from '../types';
+import type { Scene, ScriptEl, ScriptElType, Project, JournalEntry } from '../types';
 import { LocationCrumb } from './LocationCrumb';
 import { TopRail, useReorgTop } from '../reorg/TopRail';
 import { useReorgPiece } from '../reorg/themeGate';
@@ -193,6 +193,9 @@ export function ScriptEditor({ id }: { id: string }) {
   const [portOpen, setPortOpen] = useState(false);
   const [pinOpen, setPinOpen] = useState(false); // AB4 S2 — "Pin to a Board…" sheet
 
+  // a stage play or a screenplay: one fact on the Page (store/scriptMetrics.ts), read as it stands: a stage preset gives it to the page she has open
+  const form = useSyncExternalStore(subscribe, () => scriptFormOf((storedRowToken(id).row ?? initialEntry) as JournalEntry | undefined));
+  const commit = (list: ScriptEl[], i: number) => commitElement(list, i, form);
   const elementsRef = useRef(elements);
   elementsRef.current = elements;
   const scenesRef = useRef<Scene[]>(initialDoc.scenes);
@@ -296,10 +299,10 @@ export function ScriptEditor({ id }: { id: string }) {
   // seam for it is the frozen style objects and the delegated activation
   // handler, both already in place above.)
   const pages: Page[] = useMemo(() => {
-    const projected = paginate(lineLedger(elements));
+    const projected = paginate(lineLedger(elements, form));
     // A screenplay is never nought pages: an empty document is one blank sheet.
     return projected.length ? projected : [{ index: 0, placed: [], linesUsed: 0 }];
-  }, [elements]);
+  }, [elements, form]);
 
   // SCRIPT batch 3, item 13: this Page's other screenplay Sections, which its page numbers and suggestions count in. Read when the store changes, never on a key;
   // the state moves only when another Section did, so her own saves redraw nothing.
@@ -338,6 +341,19 @@ export function ScriptEditor({ id }: { id: string }) {
     return m;
   }, [elements]);
   // SCRIPT batch 2, item 2: the cue a broken speech's (CONT'D) repeats — the ledger names the speech by its cue's id
+  // a play's scenes are numbered within their act (this Section), from their place
+  const sceneNo = useMemo(() => {
+    const m = new Map<string, number>();
+    let n = 0;
+    for (const el of elements) if (el.t === 'scene') m.set(el.id, ++n);
+    return m;
+  }, [elements]);
+  // act, scene, page (I-2-14): the scene the page opens in, and the page running on through the play
+  const playPage = (page: Page): string => {
+    const first = page.placed.length ? docIndexById.get(page.placed[0].entry.id) ?? 0 : 0;
+    const scene = Math.max(1, elements.slice(0, first + 1).reduce((n, el) => n + (el.t === 'scene' ? 1 : 0), 0));
+    return `${roman(rest.act)}-${scene}-${rest.before + page.index + 1}`;
+  };
   const cueTextOf = (p: Page['placed'][number]): string => {
     const ci = p.entry.speech === null ? undefined : docIndexById.get(p.entry.speech);
     return ci === undefined ? '' : elements[ci].text;
@@ -350,7 +366,8 @@ export function ScriptEditor({ id }: { id: string }) {
   const activeEl = elements[activeIndex];
   // the whole script's names, in its order, for the two lines that offer them
   const named = activeEl && (activeEl.t === 'scene' || activeEl.t === 'character') && (rest.earlier.length || rest.later.length) ? [...rest.earlier, ...elements, ...rest.later] : elements;
-  const ac = activeEl ? computeAutocomplete(activeEl.t, activeEl.text, named) : null;
+  // a play's heads and Blackout are its own words: no INT., no CUT TO:
+  const ac = activeEl && !(form && (activeEl.t === 'scene' || activeEl.t === 'transition')) ? computeAutocomplete(activeEl.t, activeEl.text, named) : null;
   const acSig = ac ? `${activeIndex}:${ac.kind}:${ac.query}` : null;
   const acVisible = !!ac && acSig !== acDismissed && !zoomed;   // Free Write offers no suggestions
 
@@ -616,17 +633,17 @@ export function ScriptEditor({ id }: { id: string }) {
     if (e.key === 'Enter') {
       e.preventDefault();
       if (text.trim().length === 0) {
-        retype(ENTER_MAP[activeEl.t]);
+        retype(enterAfter(activeEl.t, form));
         return;
       }
       const atEnd = collapsed && offset >= text.length;
       const head = atEnd ? text : text.slice(0, offset);
       const tail = atEnd ? '' : text.slice(selEnd).trim();   // a selection is replaced by the break
-      const nextType = ENTER_MAP[activeEl.t];
+      const nextType = enterAfter(activeEl.t, form);
       const newEl = newElement(tail && activeEl.t === 'dialogue' ? 'dialogue' : nextType, tail);   // SCRIPT #7: the second half of a speech is still the speech
       setElements(prev => {
         const withHead = prev.map((el, i) => (i === activeIndex ? { ...el, text: head } : el));
-        const committed = commitElement(withHead, activeIndex);
+        const committed = commit(withHead, activeIndex);
         const next = [...committed];
         next.splice(activeIndex + 1, 0, newEl);
         return next;
@@ -644,7 +661,7 @@ export function ScriptEditor({ id }: { id: string }) {
       // SCRIPT #2: a written line stays as it is, wherever the caret is in it; the next element opens below it
       const added = newElement(tabAfterWritten(activeEl.t));
       setElements(prev => {
-        const next = [...commitElement(prev.map((el, i) => (i === activeIndex ? { ...el, text } : el)), activeIndex)];
+        const next = [...commit(prev.map((el, i) => (i === activeIndex ? { ...el, text } : el)), activeIndex)];
         next.splice(activeIndex + 1, 0, added);
         return next;
       });
@@ -700,13 +717,13 @@ export function ScriptEditor({ id }: { id: string }) {
     }
     if (e.key === 'ArrowUp' && collapsed && offset === 0 && activeIndex > 0) {
       e.preventDefault();
-      setElements(prev => commitElement(prev.map((el, i) => (i === activeIndex ? { ...el, text } : el)), activeIndex));
+      setElements(prev => commit(prev.map((el, i) => (i === activeIndex ? { ...el, text } : el)), activeIndex));
       moveActive(activeIndex - 1, 'end');
       return;
     }
     if (e.key === 'ArrowDown' && offset >= text.length && activeIndex < elements.length - 1) {
       e.preventDefault();
-      setElements(prev => commitElement(prev.map((el, i) => (i === activeIndex ? { ...el, text } : el)), activeIndex));
+      setElements(prev => commit(prev.map((el, i) => (i === activeIndex ? { ...el, text } : el)), activeIndex));
       moveActive(activeIndex + 1, 'start');
       return;
     }
@@ -737,7 +754,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const activateAt = (index: number, clientX: number, clientY: number, part?: Element) => {
     if (index === activeIndex) return;
     const domText = activeElRef.current ? openLineText(activeElRef.current) : undefined;
-    setElements(prev => commitElement(
+    setElements(prev => commit(
       domText != null ? prev.map((el, i) => (i === activeIndex ? { ...el, text: domText } : el)) : prev,
       activeIndex,
     ));
@@ -764,7 +781,7 @@ export function ScriptEditor({ id }: { id: string }) {
     const domText = activeElRef.current ? openLineText(activeElRef.current) : undefined;
     quietMount.current = false;
     if (at !== activeIndex) {
-      setElements((prev) => commitElement(
+      setElements((prev) => commit(
         domText != null ? prev.map((el, i) => (i === activeIndex ? { ...el, text: domText } : el)) : prev,
         activeIndex,
       ));
@@ -792,7 +809,7 @@ export function ScriptEditor({ id }: { id: string }) {
     const last = elements.length - 1;
     if (last < 0) return;
     const domText = activeElRef.current ? openLineText(activeElRef.current) : undefined;
-    setElements(prev => commitElement(
+    setElements(prev => commit(
       domText != null ? prev.map((el, i) => (i === activeIndex ? { ...el, text: domText } : el)) : prev,
       activeIndex,
     ));
@@ -1014,6 +1031,7 @@ export function ScriptEditor({ id }: { id: string }) {
     script: {
       current: activeEl?.t ?? null,
       onPick: pickElement,
+      form,
       names: namesHost,
       tags: { list: initialEntry.tags ?? [], onAdd: (tag) => { addTag(tag); setTagsShown((n) => n + 1); }, onRemove: (tag) => { removeTag(tag); setTagsShown((n) => n + 1); } },
     },
@@ -1093,7 +1111,7 @@ export function ScriptEditor({ id }: { id: string }) {
         <div className="script-sheet" data-page-index={page.index} style={{ position: 'relative' }} key={page.index}
           data-holds-whole={page.placed.some((p) => p.continues && !p.continuedFrom && docIndexById.get(p.entry.id) === activeIndex) ? 'true' : undefined}>
           {/* the page number lives on the page artifact only (top margin, from the script's page two, "2.", counted across its Sections), never a total anywhere; it is chrome outside the 54-line block, so it costs no counted line [ScriptEditor §13] */}
-          {rest.before + page.index > 0 && <div className="script-page-number">{rest.before + page.index + 1}.</div>}
+          {(form || rest.before + page.index > 0) && <div className="script-page-number">{form ? playPage(page) : `${rest.before + page.index + 1}.`}</div>}
           {page.placed.map((p) => {
             const i = docIndexById.get(p.entry.id);
             const el = i === undefined ? undefined : elements[i];
@@ -1116,8 +1134,10 @@ export function ScriptEditor({ id }: { id: string }) {
               if (p.continuedFrom) return null;
               return (
                 <Fragment key={`${el.id}:${seedNonce}${zoomed ? ':f' : ''}:wrap`}>
-                  {p.contd && <ScriptFurniture kind="contd" text={contdCue(cueTextOf(p))} />}
+                  {form && el.t === 'scene' && <ScriptFurniture kind="scene" form={form} text={sceneHead(sceneNo.get(el.id) ?? 1)} />}
+                  {p.contd && <ScriptFurniture kind="contd" form={form} text={contdCue(cueTextOf(p))} />}
                   <ActiveScriptElement
+                    form={form}
                     key={`${el.id}:${seedNonce}${zoomed ? ':f' : ''}`}
                     el={el}
                     docIndex={i}
@@ -1134,9 +1154,9 @@ export function ScriptEditor({ id }: { id: string }) {
                     forwardLock={forwardLock}
                   />
                   {/* rendered as the active element's flow-sibling, so its absolute position resolves beneath this block wherever it sits [ScriptEditor §14] */}
-                  {acVisible && ac && <AutocompletePopover state={ac} index={acIndex} indentCh={INDENT_CH[el.t]} />}
+                  {acVisible && ac && <AutocompletePopover state={ac} index={acIndex} indentCh={indentChFor(el.t, form)} />}
                   {/* SCRIPT batch 2, item 2: a live speech that the projection splits renders whole, so its own break draws no (MORE) */}
-                  {p.more && !p.continues && <ScriptFurniture kind="more" text={MORE_MARK} />}
+                  {p.more && !p.continues && <ScriptFurniture kind="more" form={form} text={MORE_MARK} />}
                 </Fragment>
               );
             }
@@ -1145,21 +1165,23 @@ export function ScriptEditor({ id }: { id: string }) {
               <StaticScriptElement
                 key={partKey}
                 el={el}
-                text={textOfPart(el, p)}
+                text={textOfPart(el, p, form)}
+                form={form}
                 docIndex={i}
                 continues={p.continues}
                 continuedFrom={p.continuedFrom}
-                charOffset={partStart(el, p)}
+                charOffset={partStart(el, p, form)}
               />
             );
-            if (!p.more && !p.contd) return part;
+            if (!p.more && !p.contd && !(form && el.t === 'scene' && !p.continuedFrom)) return part;   // a play's "SCENE n" stands over every head, her line or not
             // SCRIPT batch 2, item 2: a speech broken across pages wears its furniture, (MORE) under the line before the break and the cue
             // with (CONT'D) over the line after it. Drawn here from the projection, never stored.
             return (
               <Fragment key={`${partKey}:furniture`}>
-                {p.contd && <ScriptFurniture kind="contd" text={contdCue(cueTextOf(p))} />}
+                {form && el.t === 'scene' && !p.continuedFrom && <ScriptFurniture kind="scene" form={form} text={sceneHead(sceneNo.get(el.id) ?? 1)} />}
+                {p.contd && <ScriptFurniture kind="contd" form={form} text={contdCue(cueTextOf(p))} />}
                 {part}
-                {p.more && <ScriptFurniture kind="more" text={MORE_MARK} />}
+                {p.more && <ScriptFurniture kind="more" form={form} text={MORE_MARK} />}
               </Fragment>
             );
           })}

@@ -92,6 +92,8 @@ export interface PageSettings {
   // truth and the template only a lens, so losing this key leaves a readable Draft page. NOT dress: like `kind` it is a fact about THIS
   // page, so store/pageDefaults.ts strips it from the per-user default.
   template?: PageTemplate;
+  // A STAGE PLAY (Fable, Dec 24; Nick's yes, 1:54 pm): the one fact that makes a script Section a play's. Absent on a screenplay. A fact about THIS page, never dress: store/pageDefaults.ts strips it.
+  scriptForm?: 'stage';
   // THE VERSE PAGE (PRESETS 19; Fable, Dec 24; store/verse.ts): line numbers in the margin of a Poem's page. Absent means off, never null. Written by the Page Settings switch on a Poem (Nick's yes, Dec 24, 5:12 pm).
   lineNumbers?: true;
   // BIG PROJECTS STEP 3 (3c) - the plan-board cards this page HIDES from its Grafts list (box ids on its plan board; the cards stay on the

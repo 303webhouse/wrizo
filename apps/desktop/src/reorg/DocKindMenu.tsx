@@ -39,8 +39,8 @@ export interface DocMenuHost {
 export type DocDoor = 'special' | 'presets';
 const DOOR_WORD: Record<DocDoor, 'reorgDocSpecialParts' | 'reorgDocPresets'> = { special: 'reorgDocSpecialParts', presets: 'reorgDocPresets' };
 const SPECIALS: readonly SpecialKind[] = ['title', 'abstract', 'toc', 'ack', 'sources', 'appendix', 'index'];
-const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay'];
-const GROUP_WORD = { academic: 'reorgPresetGroupAcademic', business: 'reorgPresetGroupBusiness', web: 'reorgPresetGroupWeb', creative: 'reorgPresetGroupCreative', screenplay: 'reorgPresetGroupScreenplay' } as const;
+const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay', 'stage'];
+const GROUP_WORD = { academic: 'reorgPresetGroupAcademic', business: 'reorgPresetGroupBusiness', web: 'reorgPresetGroupWeb', creative: 'reorgPresetGroupCreative', stage: 'reorgPresetGroupStage', screenplay: 'reorgPresetGroupScreenplay' } as const;
 
 export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: JournalEntry; docId: string | null; host?: DocMenuHost; beforeWrite: () => void; /** which door is drawn here */ door: DocDoor }) {
   const { t } = useDeskLexicon();

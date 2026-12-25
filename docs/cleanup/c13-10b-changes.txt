@@ -159,6 +159,9 @@
 # (and the Family Tree, a fifth kind, Dec 24)
 # (and the Glossary, a sixth kind, with a Word's three presses, Dec 24)
 +   builds?: { kind: 'characters' | 'places' | 'timeline' | 'map' | 'tree' | 'glossary'; board: { id: string; at: string }; order?: { by: 'first' | 'az'; at: string }; cards?: Record<string, { who?: { in: boolean; at: string }; show?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName' | 'said' | 'means' | 'whose', { on: boolean; at: string }>>; held?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName' | 'said' | 'means' | 'whose', { mine: string; was?: string; at: string }>> } | undefined>; own?: { v: boolean; at: string }; look?: { v: 'ink' | 'board'; at: string }; stands?: { v: 'upright' | 'turned'; at: string }; title?: { v: string; at: string } };
+# A STAGE PLAY'S ONE FACT (SCRIPT, Dec 24): PageSettings.scriptForm, inside the same jsonb, zero schema.
++   // A STAGE PLAY (Fable, Dec 24; Nick's yes, 1:54 pm): the one fact that makes a script Section a play's. Absent on a screenplay. A fact about THIS page, never dress: store/pageDefaults.ts strips it.
++   scriptForm?: 'stage';
 # PEOPLE IN 3D (INK, Dec 24; Nick's yes): the CardValue line above gained an optional `p3`: a person kept in 3D, one version and one list of whole numbers, additive inside the board's `boxes` jsonb; an older copy keeps it whole and shows the initial.
 # (and the verse page's line numbers, Dec 24; Nick's yes, 5:12 pm)
 +   // THE VERSE PAGE (PRESETS 19; Fable, Dec 24; store/verse.ts): line numbers in the margin of a Poem's page. Absent means off, never null. Written by the Page Settings switch on a Poem (Nick's yes, Dec 24, 5:12 pm).
