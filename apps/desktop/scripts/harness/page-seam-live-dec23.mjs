@@ -166,6 +166,9 @@ try {
       await click('[data-text-fold="pagesetup"]', 800);
       const draft = await ev('({ seams: window.__s.seams().length, hint: document.querySelector("[data-seam-hint]")?.textContent ?? null, seen: !!document.querySelector("[data-seam-hint]")?.getClientRects().length })');
       ok(`D1 ${T} Draft has no seam, and Page Settings says where headers, footers and numbers show`, draft.seams === 0 && draft.seen && /Revise/.test(draft.hint ?? ''), draft);
+      // D2 (Fable, Dec 24, 5:32 pm): the line stands clear of the rule under it: the first border below it, as wide as the line
+      const air = await ev(`(() => { const h = document.querySelector('[data-seam-hint]').getBoundingClientRect(); let y = Infinity; for (const el of document.querySelectorAll('*')) { const r = el.getBoundingClientRect(); if (r.width < h.width * 0.8 || r.left > h.left + 2 || r.right < h.right - 2) continue; const cs = getComputedStyle(el); if (parseFloat(cs.borderTopWidth) > 0 && r.top >= h.bottom - 1) y = Math.min(y, r.top); if (parseFloat(cs.borderBottomWidth) > 0 && r.bottom - parseFloat(cs.borderBottomWidth) >= h.bottom - 1) y = Math.min(y, r.bottom - parseFloat(cs.borderBottomWidth)); } return { gap: Math.round((y - h.bottom) * 10) / 10 }; })()`);
+      ok(`D2 ${T} the line stands 10 px clear of the rule under it`, air.gap >= 9.5, air);
     }
   });
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); fails += 1; }
