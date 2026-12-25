@@ -58,6 +58,9 @@ export const ARRANGE_ICONS: Record<ArrangeAct | 'line', React.ReactNode> = {
   back: mark(<><path d="M6 6V2.500h7.500V10H10V6z" {...solid} /><path d="M2.500 6H10v7.500H2.500z" /></>),
   forward: mark(<><path d="M6 6H2.500v7.500H10V10" /><path d="M6 2.500h7.500V10H6z" {...solid} /></>),
   line: mark(<><path d="M2.200 1.800v12.400" /><path d="M4.500 3.500h9v3h-9zM4.500 9.500h5.500v3H4.500z" /></>),
+  // Group: two things inside one dashed frame; Take Apart: the two, drawn away from each other
+  group: mark(<><path d="M1.800 1.800h12.400v12.400H1.800z" strokeDasharray={DASH} /><path d="M4.500 4.500h4.500v4.500H4.500z" /><path d="M7 7h4.500v4.500H7z" {...solid} /></>),
+  ungroup: mark(<><path d="M2 2h5v5H2z" /><path d="M9 9h5v5H9z" {...solid} /><path d="M10 6l3-3M13 6V3h-3M6 10l-3 3M3 10v3h3" /></>),
   left: mark(<><path d="M2.200 1.800v12.400" /><path d="M4.500 3.500h9v3h-9zM4.500 9.500h5.500v3H4.500z" /></>),
   center: mark(<><path d="M8 1.800v1.700M8 6.500v3M8 12.500v1.700" /><path d="M3.500 3.500h9v3h-9zM5.200 9.500h5.600v3H5.200z" /></>),
   right: mark(<><path d="M13.800 1.800v12.400" /><path d="M2.500 3.500h9v3h-9zM6 9.500h5.500v3H6z" /></>),

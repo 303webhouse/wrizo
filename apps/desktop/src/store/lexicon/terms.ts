@@ -31,6 +31,7 @@ export type DeskTermId =
   // VISUAL 1b.3: Select (a tool in the INK tab; Copy and Delete stand by what it caught)
   | 'inkSelect' | 'inkSelectBox' | 'inkSelectLoop' | 'inkSelectCopy' | 'inkSelectDelete' | 'inkUndoStroke' | 'inkRedoStroke'
   // VISUAL 5.3: the rest of Select, icons in its own row; Line Up opens its six edges
+  | 'inkGroupMake' | 'inkUngroup'
   | 'inkTurn' | 'inkFlip' | 'inkBack' | 'inkForward' | 'inkLineUp' | 'inkLineLeft' | 'inkLineCenter' | 'inkLineRight' | 'inkLineTop' | 'inkLineMiddle' | 'inkLineBottom'
   | 'inkRowShapes' | 'inkShapeLine' | 'inkShapeArrow' | 'inkShapeBox' | 'inkShapeCircle'
   | 'inkGroupArrange' | 'inkRowGuides' | 'inkGuideRuler' | 'inkGuideGrid' | 'inkGuideSquare' | 'inkGuideDots' | 'inkGuideSlanted' | 'inkGuideHex' | 'inkGuideSmaller' | 'inkGuideLarger' | 'inkGuideSnap' | 'inkGuidePerspective' | 'inkGuideOne' | 'inkGuideTwo' | 'inkGuideThree' | 'inkGuideMirror' | 'inkGuideGhost' | 'inkGuideEnd' | 'inkGuidePoint'

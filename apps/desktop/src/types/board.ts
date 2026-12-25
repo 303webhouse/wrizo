@@ -45,6 +45,8 @@ export interface Letter { kind: LetterKind; a: { x: number; y: number }; b: { x:
 
 export interface Stroke {
   points: StrokePoint[];
+  // VISUAL 5.3 - Group (Nick's yes of Dec 24): the strokes she made one share a short id (store/inkGroup.ts). Not who, not when, no name. An older copy keeps it and ignores it.
+  group?: string;
   // J2 — an erase IS a stroke: same geometry, painted destination-out (ink.ts).
   // Additive/optional; absent on every ink stroke drawn before this ticket.
   eraser?: true;

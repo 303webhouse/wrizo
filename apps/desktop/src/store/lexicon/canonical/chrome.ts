@@ -210,6 +210,8 @@ export const CANONICAL_CHROME = {
   inkBack: 'Send Back',
   inkForward: 'Bring Forward',
   inkLineUp: 'Line Up',
+  inkGroupMake: 'Group',
+  inkUngroup: 'Ungroup',
   inkLineLeft: 'Line Up Left',
   inkLineCenter: 'Line Up Center',
   inkLineRight: 'Line Up Right',

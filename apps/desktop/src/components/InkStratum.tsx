@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ERASER_WIDTH, clampDelta, darkSheetInk, groupBox, inkColor, renderStroke, strokeGroupAt, translateGroup, onBrushes, RASTER_TIPS, tipOf } from '../store/ink';
 import type { Stroke, StrokeInk, StrokeNib, StrokeTip } from '../types';
 import { useInkKit } from './ink/inkKit';
+import { withGroups } from '../store/inkGroup';
 import { inkHistoryFor, inkMark, inkMeet, inkStep, inkTurn, type InkHistory } from '../store/inkHistory';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { holdInkDrawing, setInkTool, useInkTool } from './ink/inkTool';
@@ -341,7 +342,8 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     // a double-click on ink arms its group; one on bare text does nothing at all, so the browser's word selection stands [InkStratum §15]
     const onDblClick = (e: MouseEvent) => {
       const { x, y, w } = norm(e);
-      const group = strokeGroupAt(strokesRef.current, x, y, w);
+      const near = strokeGroupAt(strokesRef.current, x, y, w);
+      const group = near ? withGroups(strokesRef.current, near) : null;   // a group she made comes whole
       if (!group) { if (armedRef.current) disarm(); return; }
       e.preventDefault();
       e.stopPropagation();

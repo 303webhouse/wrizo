@@ -165,3 +165,6 @@
 + export type StrokeTip = 'pen' | 'pencil' | 'marker'
 +   // the brush library (Nick's yes of Nov 23; Fable, Dec 24): one more word here and nothing else; a copy from before paints these as the pen and hands them back untouched (ink.ts tipOf)
 +   | 'fineliner' | 'brushpen' | 'flat' | 'wash' | 'airbrush' | 'charcoal' | 'crayon' | 'dottone' | 'hatching' | 'broadnib' | 'signpen';
+# Group in Ink (INK, Dec 24; Nick's yes of Dec 24, 5:12 pm): one short id on a stroke; additive inside the stroke's jsonb, an older copy keeps it and ignores it.
++   // VISUAL 5.3 - Group (Nick's yes of Dec 24): the strokes she made one share a short id (store/inkGroup.ts). Not who, not when, no name. An older copy keeps it and ignores it.
++   group?: string;

@@ -101,7 +101,7 @@ const SHEET_WORD: Record<SheetShape, DeskTermId> = { page: 'inkSheetPage', frame
 const SHAPES: readonly { id: SelectShape; term: DeskTermId }[] = [{ id: 'box', term: 'inkSelectBox' }, { id: 'loop', term: 'inkSelectLoop' }];
 
 // VISUAL 5.3 - the rest of Select, in Select's own row: each is quiet until it has something to do with what she has taken
-const ACTS: readonly { id: ArrangeAct | 'line'; term: DeskTermId }[] = [{ id: 'turn', term: 'inkTurn' }, { id: 'flip', term: 'inkFlip' }, { id: 'back', term: 'inkBack' }, { id: 'forward', term: 'inkForward' }, { id: 'line', term: 'inkLineUp' }];
+const ACTS: readonly { id: ArrangeAct | 'line'; term: DeskTermId }[] = [{ id: 'turn', term: 'inkTurn' }, { id: 'flip', term: 'inkFlip' }, { id: 'back', term: 'inkBack' }, { id: 'forward', term: 'inkForward' }, { id: 'line', term: 'inkLineUp' }, { id: 'group', term: 'inkGroupMake' }];
 const EDGES: readonly { id: ArrangeAct; term: DeskTermId }[] = [{ id: 'left', term: 'inkLineLeft' }, { id: 'center', term: 'inkLineCenter' }, { id: 'right', term: 'inkLineRight' }, { id: 'top', term: 'inkLineTop' }, { id: 'middle', term: 'inkLineMiddle' }, { id: 'bottom', term: 'inkLineBottom' }];
 
 /** Her brushes, newest first: the one in her hand, then the ones she used before it this sitting, then the rest. */
@@ -392,12 +392,16 @@ export function InkTab({ opts }: { opts: InkOpts }) {
               ))}
             </div>
             <span className="wz-ink-sep" aria-hidden="true" />
-            {ACTS.map((a) => (
-              <button key={a.id} type="button" className="mode-tbtn wz-ink-act wz-ink-glyph" data-act={a.id} disabled={!can(a.id)} aria-expanded={a.id === 'line' ? lining && can('line') : undefined} {...named(t(a.term))}
-                onClick={() => { if (a.id === 'line') setLining((v) => !v); else inkDrawing()?.arrange(a.id); }}>
-                {ARRANGE_ICONS[a.id]}
-              </button>
-            ))}
+            {ACTS.map((a) => {
+              // Group reads Take Apart while what she holds is one group
+              const id = a.id === 'group' && can('ungroup') ? 'ungroup' as const : a.id;
+              return (
+                <button key={a.id} type="button" className="mode-tbtn wz-ink-act wz-ink-glyph" data-act={id} disabled={!can(id)} aria-expanded={id === 'line' ? lining && can('line') : undefined} {...named(t(id === 'ungroup' ? 'inkUngroup' : a.term))}
+                  onClick={() => { if (id === 'line') setLining((v) => !v); else inkDrawing()?.arrange(id); }}>
+                  {ARRANGE_ICONS[id]}
+                </button>
+              );
+            })}
           </div>
         )}
         {tool.select && lining && can('line') && (

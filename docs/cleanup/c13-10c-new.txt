@@ -3906,3 +3906,5 @@ inkGuideMirror=Mirror
 inkGuideGhost=Ghost of the Sheet Before
 inkGuideEnd=Ruler End
 inkGuidePoint=Vanishing Point
+inkGroupMake=Group
+inkUngroup=Ungroup
