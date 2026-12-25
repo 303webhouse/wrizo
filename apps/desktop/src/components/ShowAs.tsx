@@ -37,7 +37,7 @@ export function ViewIcon({ view }: { view: BoardView }) {
 }
 
 export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick, words }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; chart?: boolean; web?: boolean; current: BoardView; onPick: (view: BoardView) => void;
-  /** the views as words, the daily ones in the row and the rest under More (the menu build brief, piece H); `extra` stands at the foot of More: the Board's own doors and its kind */ words?: { extra?: (close: () => void) => ReactNode } }) {
+  /** the views as words, the daily ones in the row and the rest under More (the menu build brief, piece H); `extra` stands at the foot of More: the Board's own doors and its kind */ words?: { extra?: (close: () => void) => ReactNode; /** the word the Board's own canvas takes where it holds a land or events */ open?: 'map' | 'timeline'; /** it holds a family: its chart stands in the row */ family?: boolean } }) {
   const { t } = useDeskLexicon();
   // a drawing only (the button carries its name for a screen reader), laid over the room: it takes no press and moves nothing. Portalled to <body> so no strip can cut it.
   const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
@@ -61,8 +61,10 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick,
     return () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('keydown', key, true); };
   }, [more]);
   if (words) {
-    const front: BoardView[] = views.filter((v) => v === 'open' || v === 'storyboard' || v === 'chart'), rest = views.filter((v) => !front.includes(v));
-    const said = (v: BoardView) => t(v === 'open' ? 'boardViewCards' : v === 'chart' ? 'boardViewFamily' : WORD[v]);
+    // a word stands only when the Board holds something for it (Fable, Dec 25, 1:58 am): a land or events name its canvas, a family its chart, and they stand first
+    const named = words.open ? 'open' : null, family = words.family && views.includes('chart') ? 'chart' : null;
+    const front = [named, family, named ? null : 'open', 'storyboard'].filter((v): v is BoardView => !!v && views.includes(v as BoardView)), rest = views.filter((v) => !front.includes(v));
+    const said = (v: BoardView) => t(v === 'open' ? (words.open === 'map' ? 'boardViewMap' : words.open === 'timeline' ? 'boardViewTimeline' : 'boardViewCards') : v === 'chart' ? 'boardViewFamily' : WORD[v]);
     const one = (v: BoardView) => (
       <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} onClick={() => { setMore(null); onPick(v); }}><span className="show-as-word">{said(v)}</span></button>
     );

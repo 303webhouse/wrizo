@@ -4159,6 +4159,8 @@ export const CANONICAL_CHROME = {
   boardViewMore: "More",
   cardWriteThis: "Write This",
   boardViewFilter: "Filter Cards",
+  boardViewMap: "Map",
+  boardViewTimeline: "Timeline",
   whoSeatOf: "Seat of {name}",
   // THE TEXT MENU (EXPORT, Fable Dec 25; the brief's words). PROPOSED, the Wrizors dress them.
   reorgMoreTools: 'More Tools',
