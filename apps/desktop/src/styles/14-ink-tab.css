@@ -194,7 +194,7 @@
 .wz-ink-glyph{ display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; min-width:30px; min-height:28px; padding:0 4px; }
 .wz-ink-glyph svg{ display:block; flex:0 0 auto; }
 .wz-ink-brush svg{ flex:0 0 auto; }
-.wz-ink-recent{ min-width:0; }
+.wz-ink-recent{ right:0; min-width:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); }   /* fourteen brushes in one column ran off a laptop's window (Fable, Dec 25): a tray as wide as the menu, her last ones first */
 .wz-ink-recent-item{ justify-content:center; }
 /* the name under (or over) the picture a pointer or the keyboard rests on (components/ink/InkTip.tsx), in the rail pop-up's own look; over it, the rail pop-up's own [data-above] rule (28-menus-clean.css, later in index.css) */
 :root[data-theme] .wz-rail-tip.wz-ink-pop{ transform:translateX(-50%); }

@@ -8,6 +8,7 @@
 //   R7  the ruler's button stands on the zoom's own row, at its right
 //   R8  the question is a panel of the room: its words read, it is 320 wide at 1366, and her line is brass while it is hers
 //   R9  in every theme, by day and by night, the button's mark stands 3 to 1 on its button and her line 3 to 1 on the sheet (Fable, Dec 23, 9:16 pm)
+//   R10 it stands clear of the Board's zoom in every theme (Fable, Dec 25)
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-ruler. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-ruler.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -118,19 +119,23 @@ await withHarness(async (app) => {
   for (const theme of ['machina', 'plateau', 'flux', 'nomad']) for (const [page, room] of [['dark', 'night'], ['light', 'night'], ['light', null]]) {
     await board('map', theme, page, room);
     if (!(await until(`!!document.querySelector(${J(BUTTON)})`, 'the ruler', 8000))) { contrasts.push({ theme, page, room, missing: true }); continue; }
-    const READ = (what, ground) => ev(`(() => { const paint = (v) => { const g = document.createElement('canvas').getContext('2d'); g.fillStyle = v; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); }; const lum = (v) => { const [r, g, b] = paint(v).map((x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const w = ${what}, gr = ${ground}; if (!w || !gr) return null; const a = lum(w), b = lum(gr); return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10; })()`);
+    // (Fable, Dec 25: a see-through ground, Nomad's tone under the pointer, is read over what lies beneath it: every ground from the page down is laid on in order, and the mark on top)
+    const READ = (what, ground) => ev(`(() => { const paint = (v) => { const g = document.createElement('canvas').getContext('2d'); for (const c of [].concat(v)) { g.fillStyle = c; g.fillRect(0, 0, 1, 1); } return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); }; const lum = (v) => { const [r, g, b] = paint(v).map((x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const w = ${what}, gr = ${ground}; if (!w || !gr) return null; const a = lum([].concat(gr, w)), b = lum(gr); return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10; })()`);
     const B = `document.querySelector(${J(BUTTON)})`;
-    const off = await READ(`${B} && getComputedStyle(${B}).color`, `${B} && getComputedStyle(${B}).backgroundColor`);
+    const UNDER = `(() => { const l = []; for (let e = ${B}; e; e = e.parentElement) l.unshift(getComputedStyle(e).backgroundColor); return l; })()`;
+    const off = await READ(`${B} && getComputedStyle(${B}).color`, UNDER);
     await press(BUTTON);
-    const pressed = await READ(`${B} && getComputedStyle(${B}).color`, `${B} && getComputedStyle(${B}).backgroundColor`);
+    const pressed = await READ(`${B} && getComputedStyle(${B}).color`, UNDER);
     const under = await ev(`(() => { const r = document.querySelector('.board-canvas')?.getBoundingClientRect(); if (!r) return null; const e = document.elementFromPoint(r.left + 0.45 * r.width, r.top + 0.3 * r.width); return e ? (e.getAttribute('data-ruler-sheet') !== null ? 'ruler' : String(e.className?.baseVal ?? e.className) + ' ' + e.tagName) : 'nothing'; })()`);
     await drag([0.45, 0.3], [0.55, 0.3]);
     const line = await READ("document.querySelector('[data-ruler-line]') && getComputedStyle(document.querySelector('[data-ruler-line]')).stroke", "document.querySelector('.board-canvas') && getComputedStyle(document.querySelector('.board-canvas')).backgroundColor");
-    contrasts.push({ theme, page, room, off, pressed, line, under });
+    const clear = await ev(`(() => { const r = document.querySelector('[data-board-ruler]')?.getBoundingClientRect(), z = document.querySelector('[data-board-zoom]')?.getBoundingClientRect(); return !!r && (!z || z.width === 0 || r.left >= z.right - 0.5 || r.right <= z.left + 0.5); })()`);
+    contrasts.push({ theme, page, room, off, pressed, line, under, clear });
     await shot(`${theme}-${page}-${room ?? 'day'}`);
     await esc(); await esc();
   }
   ok('R9 the mark on its button and her line on the sheet stand 3 to 1 in every theme, night and day', contrasts.length === 12 && contrasts.every((c) => !c.missing && c.off >= 3 && c.pressed >= 3 && c.line >= 3), contrasts.filter((c) => c.missing || !(c.off >= 3 && c.pressed >= 3 && c.line >= 3)));
+  ok('R10 the ruler stands clear of the zoom in every theme (it lay on the "100%" in Nomad, whose bar hangs from the window)', contrasts.length === 12 && contrasts.every((c) => c.clear === true), contrasts.filter((c) => c.clear !== true).map((c) => [c.theme, c.page, c.room]));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
