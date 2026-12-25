@@ -106,9 +106,9 @@ await withHarness(async (app) => {
       script(ids.empty, words.empty, blank, 1, 'Blank', 6);
       born(ids.board, 'Loose ends', { pageType: 'board', origin: 'project', projectId: boat.id, orderIndex: 9, boxes: [{ id: 'p1', kind: 'text', x: 0.1, y: 0.1, w: 0.3, h: 0.1, z: 1, text: 'Ends' }] }, 7);
       const salt = W.wrizoCreateDrawer('The Salt Road');
+      const saltLoose = W.wrizoParts.autoSet(salt.id);   // made first: asked later, the app hands back the Project's first set, and her prose would land in the screenplay
       const play = W.wrizoCreateBinder('Salt Play', 'screenplay', salt.id);
       script(ids.mixed, words.one, play, 1, 'Only Act', 8);
-      const saltLoose = W.wrizoParts.autoSet(salt.id);
       born(ids.note, 'Nobody in Corrow agreed on what the ninth boat had carried home.', { origin: 'project', projectId: saltLoose.id, orderIndex: 1 }, 9);
       W.wrizoFlushNow();
       return null; })()`);
