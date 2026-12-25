@@ -413,7 +413,7 @@ THE LEFT MENU beside a Page
 THE RIGHT MENU beside a Page
 - Plan (Structure on a script): the Board that plans this Page; New Plan adds another.
 - Notes (Sources on a paper, Story Bible on a script): what is gathered for this Page.
-- Feedback: where she asks this aid, called The Tutor here.
+- Feedback: where she asks this aid, called AI here.
 - Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To Plan or To Sources.
 - Where Did I Say That?: in Feedback, or on a person's or place's card; it finds her own lines.
 - Continuity Check: in Feedback; an AI reads for places in her writing that may not agree.
@@ -473,7 +473,7 @@ THE LEFT MENU beside a Page
 THE RIGHT MENU beside a Page
 - Plan (Structure on a script): the Board that plans this Page; New Plan adds another.
 - Notes (Sources on a paper, Story Bible on a script): what is gathered for this Page.
-- Feedback: where she asks this aid, called The Operator here.
+- Feedback: where she asks this aid, called AI here.
 - Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To Plan or To Sources.
 - Where Did I Say That?: in Feedback, or on a person's or place's card; it finds her own lines.
 - Continuity Check: in Feedback; an AI reads for places in her writing that may not agree.
@@ -533,7 +533,7 @@ THE LEFT MENU beside a Page
 THE RIGHT MENU beside a Page
 - Plan (Structure on a script): the Board that plans this Page; New Plan adds another.
 - Notes (Sources on a paper, Story Bible on a script): what is gathered for this Page.
-- Feedback: where she asks this aid, called The Consultant here.
+- Feedback: where she asks this aid, called AI here.
 - Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To Plan or To Sources.
 - Where Did I Say That?: in Feedback, or on a person's or place's card; it finds her own lines.
 - Continuity Check: in Feedback; an AI reads for places in her writing that may not agree.
@@ -593,7 +593,7 @@ THE LEFT MENU beside a Page
 THE RIGHT MENU beside a Page
 - Plan (Structure on a script): the Board that plans this Page; New Plan adds another.
 - Notes (Sources on a paper, Story Bible on a script): what is gathered for this Page.
-- Feedback: where she asks this aid, called The Tutor here.
+- Feedback: where she asks this aid, called AI here.
 - Only feedback she asked for about her writing is kept with the Page. Other talk is not saved unless she presses Save this talk: To Plan or To Sources.
 - Where Did I Say That?: in Feedback, or on a person's or place's card; it finds her own lines.
 - Continuity Check: in Feedback; an AI reads for places in her writing that may not agree.
