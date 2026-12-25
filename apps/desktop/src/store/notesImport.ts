@@ -11,7 +11,7 @@ import { withPeopleKinds, withPlaces } from './peopleKinds';
 import { createDrawer, createJournalPage, flushNow, generateId, getDrawers, getJournalEntry, saveJournalEntry, softDeleteDrawer, softDeleteEntry, softDeleteProject } from './persistence';
 import { ensureSet } from './place';
 import { freeName } from '../reorg/projects/projectGuideActs';
-import { STORAGE_ASSUMED_QUOTA_BYTES } from './storageHealth';
+import { roomForBytes } from './importRoom';
 import { cardHeight, CARD_GAP, CARD_W, placeKindId } from './studioFind';
 
 export interface Made { drawerId: string; projectId: string; entryIds: string[] }
@@ -19,14 +19,8 @@ export interface Made { drawerId: string; projectId: string; entryIds: string[] 
 /** The name her new Project will have: the folder's, and a number where she has one of that name already. */
 export const projectName = (title: string): string => freeName(title, getDrawers().map((d) => d.name));
 
-/** Whether the plan fits in the room left on this device, measured as her work is kept and against the figure the app warns by. */
-export function roomFor(plan: NotesPlan): boolean {
-  let chars = 0;
-  try {
-    for (let i = 0; i < localStorage.length; i += 1) { const k = localStorage.key(i) ?? ''; chars += k.length + (localStorage.getItem(k)?.length ?? 0); }
-  } catch { return true; }
-  return chars * 2 + planBytes(plan) < STORAGE_ASSUMED_QUOTA_BYTES * 0.9;
-}
+/** Whether the plan fits in the room left on this device (store/importRoom.ts). */
+export const roomFor = (plan: NotesPlan): Promise<boolean> => roomForBytes(planBytes(plan));
 
 const COLUMNS = 4;
 const push = <V>(m: Map<string, V[]>, k: string, v: V) => { const at = m.get(k); if (at) at.push(v); else m.set(k, [v]); };
