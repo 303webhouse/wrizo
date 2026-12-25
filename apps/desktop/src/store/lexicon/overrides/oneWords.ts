@@ -501,6 +501,9 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   visualDummyPrompt: "What makes a reader turn this page?",
   visualSpreadLine: "A single double page to work out.",
   visualSpreadDoes: "Lay out two facing pages as one picture: where the eye starts, where the words sit, what crosses the fold.",
+  visualEkonteMakes: "Four upright Sheets, five frames down the left of each, and a notes Card beside it.",
+  visualLoopMakes: "Three lanes of Cards: every minute, every session, the whole game.",
+  visualLoopDoes: "Write one action on each Card in its lane: what happens every minute, what happens in a sitting, and what carries across the whole game. Add Cards as you go.",
   // THE LAST OLD NAMES OUTSIDE THE BOARD'S PICKER (Fable, Dec 4, 5:41 pm): a Preset is a Preset and the Guide is the Guide, in every theme. The picker's own rows are PRESETS-B's.
   sectionsPresets: 'Presets',
   railTemplates: 'Presets',
