@@ -141,6 +141,7 @@
 .wz-file-where{ display:flex; align-items:center; gap:10px; margin:0 0 10px; overflow-wrap:anywhere; }
 .wz-folder-cols .wz-file-sections{ list-style:none; margin:0; padding:10px 14px; background:color-mix(in srgb, #000 18%, transparent); border-radius:4px; max-height:38vh; overflow-y:auto; }
 .wz-file-sections li{ display:flex; align-items:center; gap:14px; min-height:var(--sz-menu-row-h); }
+.wz-folder-cols .wz-file-sections.wz-file-acts{ margin-top:14px; }   /* a script's acts, under its counts */
 .wz-file-sections li[data-level='1']{ padding-left:24px; }
 .wz-file-sections li[data-level='2']{ padding-left:48px; }
 .wz-file-sections li span{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

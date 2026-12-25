@@ -39,6 +39,6 @@ export interface Behind {
 export const nothingBehind = (): Behind => ({ comments: 0, textBoxes: 0, headers: 0, footers: 0, fonts: false, contents: 0, hiddenText: 0, linkedPictures: 0, pictures: 0, charts: 0, objects: 0, equations: 0, frontMatter: false });
 export interface ReadFile { blocks: Block[]; notes: Map<string, Note>; behind: Behind; tracked: boolean; /** chapters may stand as lines of their own (plain text has no page breaks) */ chaptersAlone?: boolean }
 
-export type RefusalKey = 'importNotWord' | 'importNotWhole' | 'importLocked' | 'importOldWord' | 'importNoWords' | 'importTooBig' | 'importUnread' | 'importUnknownKind' | 'importScrivNot' | 'importScrivBroken' | 'importScrivOld' | 'importScrivAlone';
+export type RefusalKey = 'importNotWord' | 'importNotWhole' | 'importLocked' | 'importOldWord' | 'importNoWords' | 'importTooBig' | 'importUnread' | 'importUnknownKind' | 'importScrivNot' | 'importScrivBroken' | 'importScrivOld' | 'importScrivAlone' | 'importNotScript';
 /** A file that will not be imported, and the one line that says why. */
 export class Refusal extends Error { constructor(public why: RefusalKey) { super(why); } }
