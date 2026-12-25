@@ -116,10 +116,10 @@ try { await withHarness(async (app) => {
   const press = async (k) => { const h = await ev(`window.__z.hit(${JSON.stringify(k)})`); if (!h || !h.hit) return h; await app.mouseMove(h.x, h.y); await mouse('mousePressed', h.x, h.y); await mouse('mouseReleased', h.x, h.y); return h; };
 
   let mutant = null;
-  const landed = {};
+  const landed = {}, landedIn = {};
   await app.cdp('Network.enable');
   await app.cdp('Network.setCacheDisabled', { cacheDisabled: true });
-  await app.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/assets/index-*.js', requestStage: 'Response' }] });
+  await app.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/assets/*.js', requestStage: 'Response' }] });
   app.tap(async (method, p) => {
     if (method !== 'Fetch.requestPaused') return;
     try {
@@ -128,7 +128,7 @@ try { await withHarness(async (app) => {
       if (mutant) {
         const [re, to] = MUTANTS[mutant];
         const n = countOf(re, text);
-        landed[mutant] = n;
+        (landedIn[mutant] ??= {})[p.request.url] = n; landed[mutant] = Object.values(landedIn[mutant]).reduce((a, b) => a + b, 0);   // over every script: since L119 a Board's code has files of its own (first-load); was: landed[mutant] = n, of index-*.js alone
         if (n === 1) text = text.replace(re, to);
       }
       await app.cdp('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: p.responseStatusCode || 200, responseHeaders: p.responseHeaders || [], body: Buffer.from(text, 'utf8').toString('base64') });

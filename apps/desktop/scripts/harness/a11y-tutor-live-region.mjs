@@ -76,7 +76,9 @@ const bodyCond = tutorSrc.indexOf("{rightTab === 'tutor' && (");
 //   JSON.stringify({ panelTagStart, sdStart, liveStart, bodyCond }));
 // SUCCESSOR [Arbor tabs]: the same claim; the tag ends at the first '>' that closes its line (plain or Arbor tab config). A mutant follows.
 const a8b = (src) => {
-  const pTag = src.indexOf('<div className="wz-tutor-panel"');
+  // PARKED (Fable, Dec 25, L119: the menu may stay open while she types, and then the panel fades with the bars, so its class is one of two). The line as it stood, verbatim:
+  //> const pTag = src.indexOf('<div className="wz-tutor-panel"');
+  const pTag = src.search(/<div className=(?:"wz-tutor-panel"|\{[^}\n]*'wz-tutor-panel'\})/);
   const pLine = pTag < 0 ? '' : src.slice(pTag, src.indexOf('\n', pTag));
   const sd = src.indexOf('<SideDrawer side="right"');
   const sdEndM = sd < 0 ? null : /[^\n]*?>\r?\n/.exec(src.slice(sd));

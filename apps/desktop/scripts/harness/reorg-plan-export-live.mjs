@@ -49,6 +49,7 @@ async function seed(app) {
     page('pe-own', 'Own board', { origin: 'loose', pageType: 'board', boxes: ${q([card('c1', 'Alpha', 0, 0.05), card('c2', 'Beta', 1, 0.2), card('c3', 'Gamma', 2, 0.35)])} });
     page('pe-1', 'Opening words.', { origin: 'project', projectId: brief.id, orderIndex: 0 });
     page('pe-2', 'Closing words.', { origin: 'project', projectId: brief.id, orderIndex: 1 });
+    page('pe-lone', 'A Page of its own.', { origin: 'loose' });
     W.wrizoPatchEntry('pe-1', { pageSettings: ${PS}, name: 'Opening', level: 0 }, planBoardId: 'pe-own' });
     W.wrizoPatchEntry('pe-2', { pageSettings: ${PS}, name: 'Close', level: 0 } });
     W.wrizoFlushNow();
@@ -135,12 +136,22 @@ await withHarness(async (app) => {
   geo.w1920 = m2 === (await app.evalJs(PAGE));
   ok('PE4 PAGE IS PRIMARY [1366, 1920]: the column, paper and editor rects are the same before and after the tick and the export; the editor is the same node', geo.w1366 && geo.w1920, { geo, mark, after, m2 });
 
+  // PARKED (Fable, Dec 25: a Plan is the Page's, the same from every Section, and pe-2 is a Section of pe-1's Page), the old lines verbatim:
+  // await open(app, 'pe-2');
+  // await sheet(app, true); await drawer(app); await tab(app, 'plan');
+  // const none = await app.evalJs(BOX);
+  // const file = await exportMd(app);
+  // ok('PE5 a page with no board: the checkbox is there but disabled, and says there is nothing to include; no Plan is added to a file',
+  //   !!none && none.disabled === true && /nothing/i.test(none.text) && file === AS_TODAY, { none, file });
   await open(app, 'pe-2');
+  await sheet(app, true); await drawer(app); await tab(app, 'plan');
+  const other = await app.evalJs(BOX);
+  await open(app, 'pe-lone');
   await sheet(app, true); await drawer(app); await tab(app, 'plan');
   const none = await app.evalJs(BOX);
   const file = await exportMd(app);
-  ok('PE5 a page with no board: the checkbox is there but disabled, and says there is nothing to include; no Plan is added to a file',
-    !!none && none.disabled === true && /nothing/i.test(none.text) && file === AS_TODAY, { none, file });
+  ok('PE5 a Page with no Plan: the checkbox is there but disabled, and says there is nothing to include; no Plan is added to a file; from another Section of the Page that has one it can be ticked',
+    !!none && none.disabled === true && /nothing/i.test(none.text) && typeof file === 'string' && file.includes('A Page of its own.') && !/## Plan/.test(file) && !!other && other.disabled === false, { none, file, other });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
