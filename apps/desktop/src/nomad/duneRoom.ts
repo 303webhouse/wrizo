@@ -144,6 +144,9 @@ function more(): void {
   tell();
 }
 
+/** The marks she has walked so far, as they lie on the window (nomad/goalMoment.tsx runs a line along them once). */
+export const walkedSoFar = (): [number, number][] => (laid && laid.room === 'day' ? laid.spots.slice(0, laid.marks).map((m) => [m[0]!, m[1]!]) : []);
+
 export function initLand(host: HTMLElement): void {
   back = canvas(1, 1); back.className = 'nomad-land-back'; host.appendChild(back);
   void lay();

@@ -6,6 +6,7 @@
 //   no star is a door: the Page's two handles stand, in Nick's glyphs, and open the menus (what Menus on the Page does today);
 //   the old ground is not drawn: the horizon's bar, the ember pool, the ridge and the galaxy's band (nomad/land.ts), the path by day (DoorsLayer.tsx), the crosshair stars and the footprints (SkyLayer.tsx, KeptStars.tsx). What
 //   she has finished is still counted and kept (nomad/progress.ts, nomad/keep.ts); it is only not drawn, until the new stars and the new walk are.
+//   at her goal the figure, by day the line along her walk, lights once in orange and fades (nomad/goalMoment.tsx).
 // ?land=1 in the address turns it on for a look and for the checks. nomad-no-paper-dec25.mjs
 export const LAND_ATTR = 'data-nomad-land';
 const ON = false;
