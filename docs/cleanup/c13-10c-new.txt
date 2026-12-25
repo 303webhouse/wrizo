@@ -4580,3 +4580,4 @@ findInPage=Find in This Page
 keysFindOrDo=Find or Do
 keysAtNotFreeWrite=Everywhere but {freewrite}
 findWorldBeside=Your World Beside
+findTurnSound=Page-Turn Sound

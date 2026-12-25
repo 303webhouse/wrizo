@@ -29,6 +29,9 @@ import type { LibraryItem } from '../doors/doorData';
 import { findInWork, type Found } from './findWork';
 import { opensHere } from './findHere';
 import { noAiOn } from '../../store/noAi';
+import { NEW_LAND } from '../../nomad/newLand';
+import { alphaStore } from '../../store/alphaRecord';
+import { totalsOutStore } from '../../store/totalsOut';
 import './findOrDo.css';
 
 let shown = false;
@@ -174,8 +177,10 @@ export function FindOrDo() {
   const names = presets.length ? newNames(library) : {};
   // a tool whose own name begins with what she typed stands before one that only knows the word ("rename": Rename Everywhere, then Tags)
   const near = (x: FindTool): number => { const w = t(x.word).toLowerCase(); return w.startsWith(word) ? 0 : w.includes(word) ? 1 : x.everyday.some((e) => e.startsWith(word)) ? 2 : 3; };
+  // no press that does nothing: a row of another look, or a switch she is not shown, is not offered
+  const stands = (x: FindTool): boolean => (!x.looks || x.looks.includes(theme)) && !(x.land === 'old' && NEW_LAND) && (x.when !== 'alpha' || alphaStore.get().invited) && (x.when !== 'totals' || totalsOutStore.get().available);
   const tools = !open ? [] : (word.length < 2 ? FIRST.map((id) => FIND_TOOLS.find((x) => x.id === id)!)
-    : FIND_TOOLS.filter((x) => t(x.word).toLowerCase().includes(word) || x.everyday.some((w) => w.includes(word))).sort((a, b) => near(a) - near(b))).filter((x) => opensHere(x, at_, hasWorld) && !(x.ai && noAiOn())).slice(0, 6);
+    : FIND_TOOLS.filter((x) => t(x.word).toLowerCase().includes(word) || x.everyday.some((w) => w.includes(word))).sort((a, b) => near(a) - near(b))).filter((x) => opensHere(x, at_, hasWorld) && !(x.ai && noAiOn()) && stands(x)).slice(0, 6);
   // a tag's own name finds the tag (the panel's Tags holds Rename and merge)
   const tagWord = word.replace(/^#/, '');
   const tags = open && tagWord.length >= 2 && notesIn(theme) && opensHere(FIND_TOOLS.find((x) => x.id === 'tags')!, at_) ? tagList().filter((x) => x.key.includes(tagWord)).slice(0, 3) : [];

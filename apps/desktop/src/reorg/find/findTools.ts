@@ -23,6 +23,11 @@ export interface FindTool {
   elsewhere?: Pick<FindTool, 'press' | 'light'>;
   /** Gone with No AI on. */
   ai?: true;
+  /** A row of Themes stands only in the looks that have it; `old` only with Nomad as it was. */
+  looks?: readonly string[];
+  land?: 'old';
+  /** A Settings switch only some accounts are shown: an invited Alpha writer's, or once the server says the totals switch is there. */
+  when?: 'alpha' | 'totals';
   /** The door a `go` stands for, so the list can be held against the app's doors (find-or-do-unit-dec25 F2). */
   door?: string;
   go?: FindGo;
@@ -35,7 +40,13 @@ const back = (tab: string): string => `#wz-tutor-tab-${tab}`;
 const SETUP = [front('text'), '[data-text-fold="pagesetup"]'];
 const middle = (tab: string): Pick<FindTool, 'press' | 'light'> => ({ press: SETUP, light: `[data-middle-tab="${tab}"]` });
 const SECTIONS_MORE = [front('parts'), '[data-doc-menu-item="special"]'];
+const SETTING = [rail('settings')];
+const ACCOUNT = [rail('settings'), '[data-account-fold]'];
+const LOOK_ROW = [rail('theme'), '[data-tc-fold]'];
 const tool = (id: string, word: DeskTermId, home: readonly DeskTermId[], icon: FindIcon, everyday: readonly string[], more: Partial<FindTool> = {}): FindTool => ({ id, word, home, icon, everyday, ...more });
+// a switch of Settings, and a row of Themes (its name is its word): each opens its panel and is itself lit
+const flip = (id: string, word: DeskTermId, everyday: readonly string[], light: string, more: Partial<FindTool> = {}): FindTool => tool(id, word, ['stripSettings'], 'gear', everyday, { press: SETTING, light, ...more });
+const row = (id: string, word: DeskTermId, looks: readonly string[], everyday: readonly string[], light = `[data-tc-row="${id}"]`, more: Partial<FindTool> = {}): FindTool => tool(`look-${id}`, word, ['stripChangeTheme'], 'look', everyday, { press: LOOK_ROW, light, looks, ...more });
 
 export const FIND_TOOLS: readonly FindTool[] = [
   tool('export', 'exportTitle', ['findTopRow'], 'export', ['download', 'word', 'pdf', 'save as', 'send', 'print', 'docx'], { go: 'export', needs: 'out' }),
@@ -45,7 +56,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('find', 'findInPage', ['findRightMenu'], 'find', ['find', 'search this page', 'find a word', 'step through'], { go: 'find', needs: 'menu' }),
   tool('tags', 'reorgSearchTags', ['findRightMenu'], 'check', ['tags', 'tag', 'rename a tag', 'merge tags'], { go: 'tags', needs: 'menu' }),
   tool('replace', 'findReplace', ['reorgSearch'], 'replace', ['replace', 'change every', 'rename'], { go: 'replace', needs: 'menu' }),
-  tool('themes', 'stripChangeTheme', ['findLeftRail'], 'look', ['dark', 'night', 'light', 'color', 'look', 'theme', 'background', 'font of the app'], { press: [rail('theme')] }),
+  tool('themes', 'stripChangeTheme', ['findLeftRail'], 'look', ['dark', 'night', 'light', 'color', 'look', 'theme', 'background', 'font of the app', 'arbor', 'machina', 'flux'], { press: [rail('theme')] }),
   tool('settings', 'stripSettings', ['findLeftRail'], 'gear', ['settings', 'preferences', 'spelling', 'sound', 'account'], { press: [rail('settings')] }),
   tool('shortcuts', 'keysTitle', ['stripSettings'], 'keys', ['keyboard', 'keys', 'shortcut', 'hotkey'], { go: 'shortcuts' }),
   tool('names', 'reorgMiddleNames', ['inkLetterText'], 'people', ['character', 'person', 'people', 'cast', 'who'], { press: [front('names')], elsewhere: middle('names'), needs: 'names' }),
@@ -101,4 +112,41 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('minimal', 'sessionQuiet', ['stripChangeTheme'], 'look', ['minimal', 'quiet', 'hide everything', 'distraction free'], { press: [rail('theme')], light: '[aria-labelledby="wz-tc-df"]' }),
   tool('privacy', 'findPrivacy', ['stripSettings'], 'gear', ['privacy', 'what you keep', 'terms'], { go: 'privacy' }),
   tool('signout', 'cascadeSettingsSignOut', ['stripSettings'], 'gear', ['sign out', 'log out', 'account'], { press: [rail('settings'), '[data-account-fold]'] }),
+  // EVERY SWITCH IN SETTINGS (Fable, Dec 25, 9:09 am: "type 'names on icons' and nothing comes")
+  flip('fademenus', 'settingsFadeMenus', ['fade the menus', 'fade menus', 'menus fade'], '[data-fade-menus]'),
+  flip('iconnames', 'settingsRailNames', ['names on icons', 'icon names', 'rail names', 'labels'], '[data-rail-names-switch]'),
+  flip('turnsound', 'findTurnSound', ['page turn sound', 'page-turn', 'turning sound'], '.wz-cascade-turnsound'),
+  flip('offernames', 'settingsOfferNames', ['offer to connect', 'name i type', 'connect a name'], '[data-offer-names]'),
+  flip('noerase', 'settingsNoErasing', ['no erasing', 'erasing', 'forward only', 'backspace'], '[data-no-erasing]'),
+  flip('askdelete', 'settingsAskBeforeDelete', ['ask before deleting', 'confirm delete', "don't ask me again"], '[data-ask-delete]'),
+  flip('freeprompts', 'settingsFreePrompts', ['prompts', 'writing prompts', 'sprint prompts'], '[data-sprint-use]', { ai: true }),
+  flip('progressbars', 'reorgProgressBars', ['progress bar', 'progress bars'], '[data-reorg-default="progress"]', { press: [rail('settings'), '[data-defaults-fold]'], needs: 'menu' }),
+  flip('sharedoors', 'settingsShareDoors', ['share which doors', 'alpha'], '[data-share-doors]', { press: ACCOUNT, when: 'alpha' }),
+  flip('totals', 'settingsTotalsOut', ['leave me out', 'totals'], '[data-totals-out]', { press: ACCOUNT, when: 'totals' }),
+  // EVERY ROW IN THEMES, in the looks that have it (components/settings/ThemeCustomize.tsx)
+  row('shade', 'themesShade', ['machina'], ['shade', 'warm', 'cool']),
+  row('runStrip', 'themesRunStrip', ['machina'], ['run strip']),
+  row('pergola', 'themesPergola', ['plateau'], ['pergola']),
+  row('pergolaShadow', 'themesPergolaShadow', ['plateau'], ['pergola shadow', 'shadow']),
+  row('leaves', 'themesLeaves', ['plateau'], ['leaves', 'wind']),
+  row('rhizome', 'themesRhizome', ['plateau'], ['rhizome', 'vines']),
+  row('glitch', 'themesGlitch', ['flux'], ['glitch']),
+  row('flicker', 'footMenuFlicker', ['flux'], ['flicker']),
+  row('tears', 'sessionTears', ['flux'], ['screen tears', 'tears']),
+  row('ground', 'themesGround', ['flux'], ['moving ground']),
+  row('hologram', 'themesHologram', ['flux'], ['hologram', 'corridor']),
+  row('grid', 'themesGrid', ['flux'], ['grid']),
+  row('accent', 'themesAccent', ['machina', 'plateau'], ['accent color', 'accent'], '[data-tc-colour="accent"]'),
+  row('pagecolor', 'themesPagePick', ['machina', 'plateau', 'flux'], ['page color', 'paper color'], '[data-tc-colour="page"]'),
+  row('tabs', 'themesTabs', ['plateau'], ['tab colors'], '[data-tc-colour="tabs"]'),
+  row('glow', 'themesGlow', ['flux'], ['glow'], '[data-tc-colour="glow"]'),
+  row('sky', 'themesSky', ['nomad'], ['stars', 'stars and walk']),
+  row('menusOnPage', 'themesMenusOnPage', ['nomad'], ['menus on the page'], undefined, { land: 'old' }),
+  row('menusLaidOut', 'themesMenusLaidOut', ['nomad'], ['menus laid out'], undefined, { land: 'old' }),
+  row('horizon', 'themesHorizon', ['nomad'], ['horizon', 'clock'], undefined, { land: 'old' }),
+  row('ember', 'themesEmber', ['nomad'], ['ember'], undefined, { land: 'old' }),
+  row('calm', 'themesCalm', ['nomad'], ['calm lifts'], undefined, { land: 'old' }),
+  row('lookUp', 'themesLastGoal', ['nomad'], ['last finished goal', 'look up'], undefined, { land: 'old' }),
+  row('clearEach', 'themesClearEach', ['nomad'], ['clear the sky at each goal'], undefined, { land: 'old' }),
+  row('clear', 'themesClearSky', ['nomad'], ['clear the sky'], undefined, { land: 'old' }),
 ];

@@ -540,6 +540,7 @@ export const CANONICAL_CHROME = {
   findNewBoard: 'New Board',
   findFamilyTree: 'Family Tree',
   findWorldBeside: 'Your World Beside',
+  findTurnSound: 'Page-Turn Sound',
   findTimeline: 'Timeline',
   findMap: 'Map',
   findNewPage: 'New Page',
