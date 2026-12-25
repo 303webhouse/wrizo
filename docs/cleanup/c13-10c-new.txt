@@ -4481,6 +4481,13 @@ castLinesHere={n} lines here
 castForge=Name Forge
 pageActTrashAskParts=Send “{name}” and its {n} Sections to the Trash?
 # GONE Dec 25 (INK): People in 3D left the app, and its 184 words with it. They were added after the base, so the --gone files (held to the base) cannot name them: they are only taken out of this list.
+menuCut=Cut
+menuCopy=Copy
+menuPaste=Paste
+menuOpenName=Open {name}
+menuEveryLine=Every Line That Names Them
+menuSectionFromHere=New Section From Here
+menuHighlight=Highlight
 castRenamePlaces={n} places in this story.
 castRenamePlaceOne=1 place in this story.
 # THE EDGE (NOMAD, Dec 25; piece A): the marked tab at rest, with names on the icons.
@@ -4493,3 +4500,4 @@ reorgPageLetter=Letter
 reorgSceneBreak=Scene Break
 reorgAaQuote=Quote
 settingsNoErasing=No Erasing in Free Write
+menuConnectPage=Connect to a Page
