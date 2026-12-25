@@ -27,6 +27,8 @@ try {
     const esc = async () => { await app.key('Escape'); await sleep(700); };
     const state = () => js("(() => ({ list: !!document.querySelector('.wz-cascade-panel:not([data-leaving]) [data-onelist]'), menu: !!document.querySelector('.wz-ctx'), box: !!document.querySelector('[data-onelist] [data-box-settings]'), find: document.querySelector('[data-onelist] [data-one-find]')?.value ?? null, editor: !!document.activeElement?.closest?.('.forward-only-editor') }))()");
     const RAIL = (c) => `[data-reorg-rail] [data-category="${c}"]`;
+    // each line starts with no list standing (a door pressed again would shut the one a failed line left open)
+    const shut = async () => { if (await js("!!document.querySelector('.wz-cascade-panel:not([data-leaving])')")) await click('.wz-cascade-panel:not([data-leaving]) .wz-cascade-dock-btn', 600); };
     await app.emulateDpr(1, 1920, 1080);
     await app.goto('/');
     await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
@@ -46,6 +48,7 @@ try {
       await open();
       const seen = [];
       for (const door of DOORS) {
+        await shut();
         await press('.forward-only-editor', 300);
         await press(RAIL(door), 900);
         const up = await state();
@@ -55,23 +58,23 @@ try {
       }
       ok(`E1 ${T} each of the five doors: one Escape shuts the list and the keyboard is back on her Page`, seen.every(([, up, shut, back]) => up && shut && back), seen);
 
-      await press(RAIL('reorg-docs'), 900);
+      await shut(); await press(RAIL('reorg-docs'), 900);
       await click('[data-onelist] [data-row-more]', 500);
       const m0 = await state(); await esc(); const m1 = await state(); await esc(); const m2 = await state();
       ok(`E2 ${T} with a row's menu open: the first Escape shuts the menu alone, the next the list`, m0.menu && !m1.menu && m1.list && !m2.list, { m0, m1, m2 });
 
-      await press(RAIL('reorg-docs'), 900);
+      await shut(); await press(RAIL('reorg-docs'), 900);
       await app.setText('kit', '[data-onelist] [data-one-find]'); await sleep(500);
       const f0 = await state(); await esc(); const f1 = await state(); await esc(); const f2 = await state();
       ok(`E3 ${T} with words in Find: the first Escape clears them and the list stands; the next shuts it`, f0.find === 'kit' && f1.list && f1.find === '' && !f2.list, { f0, f1, f2 });
 
-      await press(RAIL('reorg-docs'), 900);
+      await shut(); await press(RAIL('reorg-docs'), 900);
       await click('[data-onelist] .wz-one-project [data-row-more]', 500);
       await js("(() => { [...document.querySelectorAll('.wz-ctx .wz-ctx-item')].find((x) => x.textContent.trim() === 'Box Settings')?.click(); return null; })()"); await sleep(700);
       const b0 = await state(); await esc(); const b1 = await state(); await esc(); const b2 = await state();
       ok(`E4 ${T} with Box Settings open: the first Escape shuts the box, the next the list`, b0.box && b1.list && !b1.box && !b2.list, { b0, b1, b2 });
 
-      await press(RAIL('reorg-docs'), 900);
+      await shut(); await press(RAIL('reorg-docs'), 900);
       await press('[data-onelist] [data-tab="projects"]', 900);
       const t0 = await state(); await esc(); const t1 = await state();
       ok(`E5 ${T} from a tab inside the list: one Escape shuts it`, t0.list && !t1.list, { t0, t1 });
