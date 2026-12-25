@@ -22,3 +22,20 @@
 :root .wz-map-tools > button[data-map-tool='card']{ border-top:1px solid var(--ink-border-strong); }
 @media (max-width:1366px){ :root .wz-map-tools > button{ width:36px; height:36px; } }
 @media (pointer:coarse){ :root .wz-map-tools > button{ min-width:44px; min-height:44px; } }
+/* ONE DRESS FOR EVERY BOARD'S TOOLS: the strip wears what a Board's own wears in each look (69-board-edge.css), and takes its sizes under 1600 */
+@media (max-width:1599px){
+  .board-area:has(> .wz-map-tools){ padding-left:36px; } .board-area:has(> .wz-map-tools[data-named]){ padding-left:56px; }
+  :root .wz-map-tools > button{ width:36px; height:36px; } :root .wz-map-tools[data-named] > button{ width:56px; height:50px; gap:3px; }
+}
+@media (pointer:coarse) and (max-width:1599px){ .board-area:has(> .wz-map-tools:not([data-named])){ padding-left:44px; } }
+:root:not(#_)[data-theme='plateau'] .wz-map-tools{ gap:4px; background:none; box-shadow:none; }
+:root:not(#_)[data-theme='plateau'] .wz-map-tools > button{ --cloth:#56632E; --thread:#F4ECDD; background:var(--cloth); color:var(--thread); font-family:var(--arbor2-chrome-face, var(--font-prose)); }
+:root:not(#_)[data-theme='plateau'][data-tc-tabs] .wz-map-tools > button{ --cloth:var(--tc-tab); --thread:var(--tc-tab-ink); }
+:root:not(#_)[data-theme='plateau'] .wz-map-tools > button:is(:hover, :focus-visible){ filter:brightness(1.12); }
+:root:not(#_)[data-theme='plateau'] .wz-map-tools > button[aria-pressed='true']{ outline:2px solid #F4ECDD; outline-offset:-4px; }
+:root:not(#_)[data-theme='plateau'] .wz-map-tools > button[data-map-tool='card']{ margin-top:8px; border-top:0; }
+@media (max-width:1599px){ :root:not(#_)[data-theme='plateau'] .wz-map-tools{ gap:2px; } :root:not(#_)[data-theme='plateau'] .wz-map-tools > button[data-map-tool='card']{ margin-top:6px; } }
+:root:not(#_)[data-theme='flux'] .wz-map-tools{ background:#04141A; box-shadow:inset 0 0 0 1px var(--f3-box-edge, #1F4A52), 0 6px 18px rgba(0,0,0,.3); }
+:root:not(#_)[data-theme='flux'] .wz-map-tools > button{ color:#A9C9D1; font-family:var(--font-contentLabel); }
+:root:not(#_)[data-theme='flux'] .wz-map-tools > button:is(:hover, :focus-visible){ color:#EAF6F9; }
+:root:not(#_)[data-theme='flux'] .wz-map-tools > button[aria-pressed='true']{ background:var(--flux-glow); color:#04141A; }
