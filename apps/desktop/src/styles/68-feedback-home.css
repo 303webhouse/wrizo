@@ -1,0 +1,54 @@
+/* FEEDBACK ON A PAGE (menus piece D, Dec 25; fable-orders/menu-review "4 Feedback"): the head, what is pointed at, Ask, and the two rows at the foot. Only the room's tokens, so each look dresses it in its own. */
+.wz-fb-head{ display:flex; align-items:center; gap:4px; margin:0 0 16px; }
+.wz-fb-title{ flex:1 1 auto; margin:0; font-family:var(--font-ui); font-size:22px; font-weight:600; color:var(--text-hi); }
+.wz-fb-read:empty{ display:none; }
+.wz-fb-x{ width:36px; height:36px; background:none; border:0; color:var(--text-hi); font-size:20px; cursor:pointer; }
+.wz-fb-x:hover, .wz-fb-x:focus-visible{ background:var(--hover-wash, rgba(127,127,127,.16)); outline:none; }
+/* On this Page: her comments by their words, the colour down the side */
+.wz-fb-page .wz-marks-title{ font-size:var(--sz-menu-row-words, 13px); letter-spacing:0; text-transform:none; font-weight:600; color:var(--text-hi); }
+.wz-fb-page .wz-marks-said{ flex-direction:column-reverse; }
+.wz-fb-page .wz-marks-said .wz-marks-words{ font-style:italic; }
+.wz-fb-page .wz-marks-row{ border-bottom:1px solid var(--ink-border, rgba(127,127,127,.25)); padding:4px 0; }
+/* Ask: three ready questions and her own, each with the two letters */
+.wz-fb-askhead{ display:flex; flex-direction:column; gap:6px; }
+.wz-fb-h{ color:var(--text-mid); font-size:var(--sz-menu-row-words, 13px); margin:20px 0 2px; }
+.wz-fb-h strong{ color:var(--text-hi); display:block; }
+.wz-fb-h span{ display:block; margin-top:2px; }
+.wz-fb-ready{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:calc(36px + 8px * var(--wz-t, 0)); padding:6px 12px; text-align:left; background:var(--ask-fill, rgba(127,127,127,.12)); border:0; color:var(--text-hi); font:inherit; font-size:var(--sz-menu-row-words, 14px); cursor:pointer; }
+.wz-fb-ready:hover, .wz-fb-ready:focus-visible{ background:var(--hover-wash, rgba(127,127,127,.22)); outline:none; }
+.wz-ai-mark{ flex:none; align-self:center; font-family:var(--font-ui); font-size:10px; letter-spacing:.06em; color:var(--text-mid); opacity:.85; }
+/* the foot: two rows that open where they stand */
+.wz-fb-foot{ margin-top:auto; padding-top:24px; }
+.wz-fb-foot-row{ border-top:1px solid var(--ink-border, rgba(127,127,127,.25)); }
+.wz-fb-foot-head{ display:flex; align-items:center; gap:10px; width:100%; min-height:calc(36px + 8px * var(--wz-t, 0)); padding:0 4px; background:none; border:0; color:var(--text-hi); font:inherit; cursor:pointer; text-align:left; }
+.wz-fb-foot-head:hover, .wz-fb-foot-head:focus-visible{ background:var(--hover-wash, rgba(127,127,127,.16)); outline:none; }
+.wz-fb-foot-sub{ margin-left:auto; color:var(--text-mid); font-size:var(--sz-menu-label, 12px); }
+.wz-fb-chev{ width:12px; color:var(--text-mid); }
+.wz-fb-foot-body{ padding:4px 0 12px; }
+.wz-fb-travels{ color:var(--text-mid); font-size:var(--sz-menu-label, 12px); line-height:1.4; }
+/* On this Page on one line: the word, the eye, the three colours and Comment; round dots, as drawn */
+.wz-fb-page .wz-marks{ display:flex; flex-wrap:wrap; align-items:center; column-gap:6px; }
+.wz-fb-page .wz-marks-head{ flex:1 1 auto; justify-content:flex-start; gap:8px; padding-right:0; }
+.wz-fb-page .wz-marks-colours{ margin:0; gap:2px; }
+.wz-fb-page .wz-marks > :not(.wz-marks-head):not(.wz-marks-colours){ flex-basis:100%; }
+.wz-fb-page .wz-marks-colour:not(.wz-marks-comment){ width:28px; height:28px; min-width:0; padding:0; background:transparent; border-color:transparent; }
+.wz-fb-page .wz-marks-colour .wz-marks-chip{ display:block; flex:none; box-sizing:border-box; width:18px; height:18px; min-width:0; margin:auto; padding:0; border-radius:50%; font-size:0; line-height:0; border:0; }
+.wz-tutor-body.wz-fb-body{ display:flex; flex-direction:column; flex:1 0 auto; min-height:0; box-sizing:border-box; }
+/* the drawer that holds it stops short of the panel's foot otherwise: it takes the panel's whole height, and scrolls inside */
+:root[data-theme] .wz-tutor-panel > .wz-drawer-slide:has(.wz-fb-body){ display:flex; flex-direction:column; height:100%; min-height:0; box-sizing:border-box; }
+:root[data-theme] .wz-tutor-panel > .wz-drawer-slide:has(.wz-fb-body) > .wz-drawer-body{ flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; display:flex; flex-direction:column; }
+.wz-fb-body > *{ flex-shrink:0; }
+/* Fable, Dec 25, 1:15 and 1:42 am: one letter in the whole menu; headings in Title Case, quiet, no capitals in any look; the Checks' rows are the brief's one row with no line under each.
+   In Machina that letter is IBM Plex Sans; the typewriter letter stays for numbers and the count. */
+/* (61-back-drawn.css holds these headings in capitals at an id's weight: these stand one class above it) */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-fb-body :is(.wz-marks-title, .wz-tutor-h, .wz-lens-head){ text-transform:none; font-variant-caps:normal; letter-spacing:0; font-size:var(--sz-menu-row-words, 13px); color:var(--text-hi); font-family:inherit; }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-fb-body :is(.wz-marks-title, .wz-tutor-h){ font-weight:600; }
+.wz-fb-foot-body .wz-lens{ border:0; }
+.wz-fb-foot-body .wz-lens-head{ border:0; min-height:calc(36px + 8px * var(--wz-t, 0)); font-size:var(--sz-menu-row-words, 13px); }
+.wz-fb-foot-body .wz-tutor-section{ border:0; }
+[data-theme='machina'] .wz-tutor-body.wz-fb-body, [data-theme='machina'] .wz-fb-body :is(button, input, select, textarea, div, span, p, li, ul, h2, summary, label){ font-family:'IBM Plex Sans', system-ui, sans-serif; }
+[data-theme='machina'] .wz-fb-body :is(.wz-marks-num, .wz-fb-count){ font-family:var(--font-ui); }
+/* Fable, Dec 25, 2:59 am: her comment wraps in the menu; one arrow, turned down when open */
+.wz-fb-page :is(.wz-marks-comment-words, .wz-marks-words){ white-space:normal; overflow:visible; text-overflow:clip; }
+.wz-fb-chev, .wz-lens-chev{ display:inline-block; }
+.wz-fb-chev[data-open], .wz-lens-chev[data-open]{ transform:rotate(90deg); }

@@ -20,6 +20,7 @@ import { useTagPicker, type TagCardRef } from './TagPicker';
 import { tickEnter } from '../../store/tickLines';
 import { notesIn } from '../../store/notesGate';
 import { useTheme } from '../../store/theme';
+import { edgeHere } from '../../store/pageEdge';
 import { rewriteTag, type TagAt } from '../../store/cardTags';
 import { escapeTyped } from '../../store/hiddenMarks';
 
@@ -515,6 +516,20 @@ export function BoardCardPopup({
       {tagList}
     </>);
   }
+  const inHead = edgeHere(worn);
+  const dockGrip = (
+    <button
+      type="button"
+      className="board-popup-dock-grip"
+      aria-label={dockOpen ? dt('stylingClose') : dt('stylingOpen')}
+      title={dockOpen ? dt('stylingClose') : dt('stylingOpen')}
+      aria-expanded={dockOpen}
+      onMouseDown={e => e.preventDefault()}
+      onClick={() => setDockOpen(o => !o)}
+    >
+      <span className="board-popup-dock-grip-glyph" aria-hidden="true">{inHead ? 'Aa' : dockOpen ? '\u203a' : '\u2039'}</span>
+    </button>
+  );
   return createPortal(
     <div className={beside ? (beside.bottom !== undefined ? 'board-popup-backdrop wz-pc-beside wz-card-aside' : 'board-popup-backdrop wz-pc-beside') : 'board-popup-backdrop'} role="presentation" onClick={onClose}
       style={beside ? ({ '--pc-top': `${beside.top}px`, '--pc-right': `${beside.right}px`, '--pc-card': `${beside.width}px`, '--pc-bottom': beside.bottom !== undefined ? `${beside.bottom}px` : undefined } as CSSProperties) : undefined}>
@@ -546,17 +561,8 @@ export function BoardCardPopup({
             the dock's own is: a card's Bold acts on the EDITOR's selection, and
             a mousedown that moved focus would collapse the very selection the
             next click is about to style. */}
-        <button
-          type="button"
-          className="board-popup-dock-grip"
-          aria-label={dockOpen ? dt('stylingClose') : dt('stylingOpen')}
-          title={dockOpen ? dt('stylingClose') : dt('stylingOpen')}
-          aria-expanded={dockOpen}
-          onMouseDown={e => e.preventDefault()}
-          onClick={() => setDockOpen(o => !o)}
-        >
-          <span className="board-popup-dock-grip-glyph" aria-hidden="true">{dockOpen ? '\u203a' : '\u2039'}</span>
-        </button>
+        {/* THE LITTLE HANDLE LEAVES THE CARD'S SIDE (Fable, Dec 25, 4:00 am): in Machina, Arbor and Flux the same button stands at the window's head beside its ×, marked Aa, and opens the same tools. Nomad keeps it on the side */}
+        {!inHead && dockGrip}
         {dockOpen && (
         <div className="board-popup-dock" onMouseDown={e => { if (!(e.target instanceof Element && e.target.closest('input'))) e.preventDefault(); }}>   {/* TOOLS #14-r2: a press on the size box must reach it (it was swallowed here, so the box could never take focus); every other press keeps the card's caret */}
           <div className="board-popup-dock-h">{dt('stylingHeading')}</div>
@@ -571,6 +577,7 @@ export function BoardCardPopup({
         )}
         <div className="board-popup-strip">
           <span className="eyebrow board-popup-eyebrow">{where ? `Card · ${where}` : 'Card'}</span>
+          {inHead && dockGrip}
           {/* the pop-up closes from an X at the strip's right end; it keeps the old Close button's class, board-popup-done, so every driver still finds it; Esc and the backdrop are unchanged [BoardEditor §19] */}
           <button type="button" className="board-popup-close board-popup-done" aria-label={dt('boardPopupClose')} title={dt('boardPopupClose')} onClick={onClose}>
             <span aria-hidden="true">{'\u00d7'}</span>

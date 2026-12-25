@@ -112,7 +112,10 @@ await withHarness(async (app) => {
       await onLine(1);
       const v = await ev(LOOK);
       const want = ROWS.map(([id, name], i) => [id, name, `Ctrl ${i + 1}`, 'option']);
-      if (!(v.list === 1 && v.label === 'Elements' && J(v.rows) === J(want) && (await lit()) === 'action' && v.tags === 1 && v.setup === 0 && v.kinds === 0 && v.presets === 0 && v.note === 0)) lists.push(`${tag}: ${J({ ...v, rows: v.rows.length, lit: await lit() })}`);
+      const foot = await ev("[...document.querySelectorAll('.wz-sliver [data-script-foot] [data-text-fold=\"tags\"]')].filter((e) => e.getClientRects().length).length");
+      // PARKED (EXPORT, Dec 25: Fable, 4:19 am, a script's Tags is the menu's foot row under the eight (reorg/ScriptFoot.tsx); Nomad keeps the fold). The line as it stood, verbatim:
+      // if (!(v.list === 1 && v.label === 'Elements' && J(v.rows) === J(want) && (await lit()) === 'action' && v.tags === 1 && v.setup === 0 && v.kinds === 0 && v.presets === 0 && v.note === 0)) lists.push(`${tag}: ${J({ ...v, rows: v.rows.length, lit: await lit() })}`);
+      if (!(v.list === 1 && v.label === 'Elements' && J(v.rows) === J(want) && (await lit()) === 'action' && v.tags === (theme === 'nomad' ? 1 : 0) && foot === (theme === 'nomad' ? 0 : 1) && v.setup === 0 && v.kinds === 0 && v.presets === 0 && v.note === 0)) lists.push(`${tag}: ${J({ ...v, rows: v.rows.length, lit: await lit() })}`);
       if (theme === 'nomad') {
         const size = await ev("(() => { const r = document.querySelector('[data-script-element]'); if (!r) return null; return [Math.round(r.getBoundingClientRect().height), getComputedStyle(r.firstElementChild).fontSize]; })()");
         if (J(size) !== J([44, width === 2560 ? '15.5px' : '13px'])) nomad.push(`${tag}: ${J(size)}`);

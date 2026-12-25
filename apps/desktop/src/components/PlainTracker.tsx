@@ -3,6 +3,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { useWritingSettings } from '../store/writingSettings';
 import { goalCount, useWritingGoal } from '../store/writingGoal';
 import { wordCount } from '../store/wordCount';
+import { sessionDoor } from '../store/sessionDoor';
 
 // THE PLAIN PROGRESS TRACKER (the Wrizors' spec draft 2, approved by Nick Nov 20, 3:57 pm; Fable's 5:25 pm rulings). When the session's "Use Theme
 // Progress Tracker" switch is off (writingSettings.themeTracker false), every theme shows this ONE row under the page, where its own tracker sits
@@ -43,7 +44,7 @@ export function PlainTracker({ text, end }: { text: string; end?: React.ReactNod
 
   return (
     <div className="plain-tracker" data-plain-tracker data-state={state}>
-      <span className="plain-tracker-count">{words}</span>
+      <span className="plain-tracker-count" {...sessionDoor(t('reorgSession'))}>{words}</span>
       {goal && (
         <span className="plain-tracker-track" aria-hidden="true">
           <span className="plain-tracker-fill" style={{ width: `${(frac * 100).toFixed(2)}%` }} />

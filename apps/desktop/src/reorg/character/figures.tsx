@@ -2,7 +2,7 @@
 // cut at the head; else the person she kept (INK's figures, drawn by INK's own engine); else her initial, standing on the line. The drawing engine loads once, when a kept person is on the screen.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useFileUrl } from '../../store/useFileUrl';
-import { isKept, keptOf } from '../../store/keptPerson';
+import { isKept } from '../../store/keptPerson';
 import type { Person } from '../../studio/people/types';
 
 export const GROUND = 690;
@@ -60,7 +60,7 @@ export function BigFigure({ who, tried, w, h, foot, air, side, ask }: { who: Lik
     <>
       <svg className="wz-who-big" width={w} height={h} data-who-figure={picture ? 'picture' : 'initial'} role="img" aria-label={who.name}>
         {floor}
-        {!picture && !keptOf(who.kept) && e && (() => {
+        {!picture && e && (() => {
           // nobody yet: the shape at a grown person's height, the question over its head (the shape keeps the initial's class: sheets that placed their things by the initial still find them)
           const [, t] = nobodyBox(e), over = air > 100 ? air : air + (h > 600 ? 44 : 20), k = (h - foot - over) / (GROUND - t);
           return <><g className="wz-who-nobody wz-who-initial" transform={`translate(${w / 2} ${h - foot}) scale(${k}) translate(${-MID} ${-GROUND})`} dangerouslySetInnerHTML={nobodyDrawing(e, 'who-nobody')} />{ask && <text x={w / 2} y={over - (h > 600 ? 30 : 16)} textAnchor="middle" className="wz-who-shape">{ask}</text>}</>;

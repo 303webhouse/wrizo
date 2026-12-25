@@ -57,9 +57,12 @@ await withHarness(async (app) => {
     await mouse(p.x, p.y); await sleep(350); return true;
   };
   const where = () => ev("(() => { const e = document.querySelector('.script-el-active'); return e ? { page: location.hash.replace('#/page/', ''), i: Number(e.dataset.docIndex), text: e.textContent, focused: document.activeElement === e } : null; })()");
-  const names = () => ev(`(() => { const list = (head) => [...document.querySelectorAll('[data-names-head="' + head + '"] [data-name-row]')].map((r) => [r.getAttribute('data-name-row'), ...[...r.querySelectorAll('[data-name-scenes], [data-name-speeches]')].map((c) => Number(c.textContent))]);
-    const count = (head) => Number(document.querySelector('[data-names-head="' + head + '"] [data-names-count]')?.textContent || -1);
-    return { characters: list('characters'), locations: list('locations'), heads: [count('characters'), count('locations')], cols: [...document.querySelectorAll('[data-names-col]')].map((c) => c.textContent.trim()) }; })()`);
+  // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces; no columns, no counts beside a name). As it stood, verbatim; the live successor below:
+  //> const names = () => ev(`(() => { const list = (head) => [...document.querySelectorAll('[data-names-head="' + head + '"] [data-name-row]')].map((r) => [r.getAttribute('data-name-row'), ...[...r.querySelectorAll('[data-name-scenes], [data-name-speeches]')].map((c) => Number(c.textContent))]);
+  //>   const count = (head) => Number(document.querySelector('[data-names-head="' + head + '"] [data-names-count]')?.textContent || -1);
+  //>   return { characters: list('characters'), locations: list('locations'), heads: [count('characters'), count('locations')], cols: [...document.querySelectorAll('[data-names-col]')].map((c) => c.textContent.trim()) }; })()`);
+  const names = () => ev(`(() => { const rows = (h) => [...document.querySelectorAll('[data-script-names] ' + h + ' [data-name-row]')].map((r) => [r.getAttribute('data-name-row'), Number(r.dataset.mentions)]);
+    return { here: [...document.querySelectorAll('[data-script-names] [data-cast-here] [data-name-row]')].map((r) => [r.getAttribute('data-name-row'), r.querySelector('.wz-cast-lines')?.textContent]), rest: rows('[data-names-head="characters"]'), locations: rows('[data-names-head="locations"]') }; })()`);
   const counts = () => ev("Number(document.querySelector('[data-script-names]')?.getAttribute('data-counts') || 0)");
   const marks = (name) => ev(`(() => { const r = document.querySelector('[data-name-row="${name}"]'); if (!r) return null; return { marks: [...r.querySelectorAll('[data-mark]')].filter((m) => m.getClientRects().length && getComputedStyle(m).visibility !== 'hidden').map((m) => m.dataset.mark), counts: [...r.querySelectorAll('[data-name-scenes], [data-name-speeches]')].filter((c) => c.getClientRects().length && getComputedStyle(c).visibility !== 'hidden').length }; })()`);
   const sheet = () => ev("(() => { const r = document.querySelector('.script-sheet')?.getBoundingClientRect(); return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width)] : null; })()");
@@ -106,7 +109,9 @@ await withHarness(async (app) => {
   ok('NM1 a script\'s Front tabs read Elements, Names, Scenes', J(tabWords) === J(['Elements', 'Names', 'Scenes']), tabWords);
   await namesTab();
   const v = await names();
-  ok('NM2 characters by most speeches, places by most scenes, heads counted, Scenes and Speeches columns, ties in the order met, all three Sections', J(v.characters) === J(CHARS) && J(v.locations) === J(PLACES) && J(v.heads) === J([4, 3]) && J(v.cols) === J(['Scenes', 'Speeches', 'Scenes']), v);
+  // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces; no columns, no counts beside a name). As it stood, verbatim; the live successor below:
+  //> ok('NM2 characters by most speeches, places by most scenes, heads counted, Scenes and Speeches columns, ties in the order met, all three Sections', J(v.characters) === J(CHARS) && J(v.locations) === J(PLACES) && J(v.heads) === J([4, 3]) && J(v.cols) === J(['Scenes', 'Speeches', 'Scenes']), v);
+  ok('NM2 who speaks in this Section stands with their lines, the rest wait; places by most scenes; all three Sections counted', J(v.here) === J([['MARA', '2 lines here'], ['JORY', '1 line here'], ['HARBOURMASTER', '1 line here']]) && J(v.rest) === J([['OSSE', 1]]) && J(v.locations) === J(PLACES), v);
   const c0 = await counts();
   await onLine(11);
   for (const ch of ' And the tally on the glass says nine again, whatever she was told on the quay this morning.') await app.cdp('Input.insertText', { text: ch });
@@ -149,12 +154,17 @@ await withHarness(async (app) => {
   const over = await marks('MARA');
   // PARKED (SCRIPT, Dec 23; a third mark, Rename Everywhere), the old line verbatim:
   // ok('NM7 at 1366 the marks take the counts\' place: counts at rest, marks and no counts under the pointer', rest?.counts === 2 && rest.marks.length === 0 && over?.counts === 0 && over.marks.length === 2, { rest, over });
-  ok('NM7 at 1366 the marks take the counts\' place: counts at rest, marks and no counts under the pointer', rest?.counts === 2 && rest.marks.length === 0 && over?.counts === 0 && over.marks.length === 3, { rest, over });
+  // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces; no columns, no counts beside a name). As it stood, verbatim; the live successor below:
+  //> ok('NM7 at 1366 the marks take the counts\' place: counts at rest, marks and no counts under the pointer', rest?.counts === 2 && rest.marks.length === 0 && over?.counts === 0 && over.marks.length === 3, { rest, over });
+  ok('NM7 at 1366 a face at rest shows no mark, and under the pointer its three', rest?.marks.length === 0 && over?.marks.length === 3, { rest, over });
 
   // ---- NM8 ----
   await open({ rows: [['scene', ''], ['action', 'Nothing has a name yet.']] });
   await namesTab();
-  ok('NM8 a script with no names says so', (await ev("document.querySelector('[data-names-empty]')?.textContent.trim()")) === 'No names yet. Characters and locations list themselves here as you write them.', await ev("document.querySelector('[data-script-names]')?.textContent"));
+  // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces; no columns, no counts beside a name). As it stood, verbatim; the live successor below:
+  //> ok('NM8 a script with no names says so', (await ev("document.querySelector('[data-names-empty]')?.textContent.trim()")) === 'No names yet. Characters and locations list themselves here as you write them.', await ev("document.querySelector('[data-script-names]')?.textContent"));
+  const blank = await ev("({ blank: !!document.querySelector('[data-script-names] [data-cast-blank]'), add: !!document.querySelector('[data-script-names] [data-cast-add]'), rows: document.querySelectorAll('[data-script-names] [data-name-row]').length, words: document.querySelector('[data-script-names] [data-cast-here]')?.textContent.trim() })");
+  ok('NM8 a script with no names shows the blank figure and one press, and no "nothing yet"', blank.blank && blank.add && blank.rows === 0 && blank.words === '+', blank);
 
   // ---- NM9 ----
   const big = [];
@@ -183,24 +193,37 @@ await withHarness(async (app) => {
       const before = await sheet();
       await press('#wz-sliver-tab-names', 900);
       if (J(await sheet()) !== J(before)) moved.push(tag);
-      const rested = await ev(`(() => { const names = [...document.querySelectorAll('[data-script-names] [data-name]')]; const heads = [...document.querySelectorAll('[data-names-head="characters"] [data-names-col]')];
-        const words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+      // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces; no columns, no counts beside a name). As it stood, verbatim; the live successor below:
+      //> const rested = await ev(`(() => { const names = [...document.querySelectorAll('[data-script-names] [data-name]')]; const heads = [...document.querySelectorAll('[data-names-head="characters"] [data-names-col]')];
+      //>   const words = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+      //>   const find = document.querySelector('[data-front-find]'); const box = document.querySelector('.wz-sliver-panel')?.getBoundingClientRect(); const f = find?.getBoundingClientRect();
+      //>   return { menu: Math.round(document.querySelector('[data-script-names]')?.getBoundingClientRect().width || 0), least: Math.round(Math.min(...names.map((e) => e.getBoundingClientRect().width))), heavy: names.filter((e) => Number(getComputedStyle(e).fontWeight) >= 600).length,
+      //> apart: heads.length === 2 ? Math.round(words(heads[1]).left - words(heads[0]).right) : -1, cut: heads.filter((e) => words(e).width > e.getBoundingClientRect().width + 1).length, find: !!f && f.width > 0 && !!box && f.bottom <= box.bottom + 1 && box.bottom - f.bottom < 48 }; })()`);
+      const rested = await ev(`(() => { const names = [...document.querySelectorAll('[data-script-names] [data-name]')];
         const find = document.querySelector('[data-front-find]'); const box = document.querySelector('.wz-sliver-panel')?.getBoundingClientRect(); const f = find?.getBoundingClientRect();
-        return { menu: Math.round(document.querySelector('[data-script-names]')?.getBoundingClientRect().width || 0), least: Math.round(Math.min(...names.map((e) => e.getBoundingClientRect().width))), heavy: names.filter((e) => Number(getComputedStyle(e).fontWeight) >= 600).length,
-          apart: heads.length === 2 ? Math.round(words(heads[1]).left - words(heads[0]).right) : -1, cut: heads.filter((e) => words(e).width > e.getBoundingClientRect().width + 1).length, find: !!f && f.width > 0 && !!box && f.bottom <= box.bottom + 1 && box.bottom - f.bottom < 48 }; })()`);
+        return { menu: Math.round(document.querySelector('[data-script-names]')?.getBoundingClientRect().width || 0), least: Math.round(Math.min(...names.map((e) => e.getBoundingClientRect().width))),
+          cut: [...document.querySelectorAll('[data-script-names] .wz-cast-name')].filter((e) => e.scrollWidth > e.clientWidth + 1).length, find: !!f && f.width > 0 && !!box && f.bottom <= box.bottom + 1 && box.bottom - f.bottom < 48 }; })()`);
       await hover('[data-name-row="MARA"] [data-name]');
-      const bold = await ev("Number(getComputedStyle(document.querySelector('[data-name-row=\"MARA\"] [data-name]')).fontWeight) >= 600");
+      // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces; no columns, no counts beside a name). As it stood, verbatim; the live successor below:
+      //> const bold = await ev("Number(getComputedStyle(document.querySelector('[data-name-row=\"MARA\"] [data-name]')).fontWeight) >= 600");
+      // (no weight that changes under the pointer on a face: nothing to read here)
       console.log(`NAMES-AT-REST ${tag} ${J(rested)}`);
-      if (!(rested.least >= 60) || rested.heavy || !bold || !(rested.apart >= 12) || rested.cut || !rested.find) thin.push(`${tag}: ${J({ ...rested, bold })}`);
+      // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces; no columns, no counts beside a name). As it stood, verbatim; the live successor below:
+      //> if (!(rested.least >= 60) || rested.heavy || !bold || !(rested.apart >= 12) || rested.cut || !rested.find) thin.push(`${tag}: ${J({ ...rested, bold })}`);
+      if (!(rested.least >= 60) || rested.cut || !rested.find) thin.push(`${tag}: ${J(rested)}`);
       await ev(MEASURE);
-      const bad = await ev("(() => [...document.querySelectorAll('#wz-sliver-tab-names, [data-script-names] [data-name], [data-script-names] [data-name-scenes], [data-script-names] [data-name-speeches], [data-script-names] [data-names-col], [data-script-names] [data-names-title]')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => [e.textContent.trim().slice(0, 14), window.__ratio(e)]).filter(([, r]) => !(r >= 4.5)))()");
+      // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces; no columns, no counts beside a name). As it stood, verbatim; the live successor below:
+      //> const bad = await ev("(() => [...document.querySelectorAll('#wz-sliver-tab-names, [data-script-names] [data-name], [data-script-names] [data-name-scenes], [data-script-names] [data-name-speeches], [data-script-names] [data-names-col], [data-script-names] [data-names-title]')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => [e.textContent.trim().slice(0, 14), window.__ratio(e)]).filter(([, r]) => !(r >= 4.5)))()");
+      const bad = await ev("(() => [...document.querySelectorAll('#wz-sliver-tab-names, [data-script-names] .wz-cast-name, [data-script-names] .wz-cast-places .wz-name span, [data-script-names] .wz-cast-lines, [data-script-names] h4, [data-script-names] .wz-cast-num, [data-script-names] .wz-cast-row span:first-child')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => [e.textContent.trim().slice(0, 14), window.__ratio(e)]).filter(([, r]) => !(r >= 4.5)))()");
       const any = await ev("document.querySelectorAll('[data-script-names] [data-name]').length");
       if (!any || bad.length) low.push(`${tag}: ${any ? bad.slice(0, 3).map(([w, r]) => `${w} ${r}`).join(', ') : 'no words'}`);
     }
   }
   ok('NM10a the words read 4.5 to 1 or better, every theme by day and by night, at both widths', low.length === 0, low.slice(0, 6));
   ok('NM10b opening Names moves nothing on the page', moved.length === 0, moved);
-  ok('NM11 at rest every name has 60 px or more, in ordinary weight, bold under the pointer; the heads stand whole, 12 px or more apart; Find stands at the foot', thin.length === 0, thin);
+  // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces; no columns, no counts beside a name). As it stood, verbatim; the live successor below:
+  //> ok('NM11 at rest every name has 60 px or more, in ordinary weight, bold under the pointer; the heads stand whole, 12 px or more apart; Find stands at the foot', thin.length === 0, thin);
+  ok('NM11 at rest every name has 60 px or more and none is cut; Find stands at the foot', thin.length === 0, thin);
 
   ok('NM0 every page opened and every control pressed was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 6), shut });
 }, { label: 'script-names' });

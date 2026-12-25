@@ -98,14 +98,16 @@ async function stage(app, key) {
 const L = "document.querySelector('.wz-sliver [data-reorg-parts]')";
 // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
 //> const KIND = `(() => { const l = ${L}; if (!l) return null; const k = l.querySelector('[data-doc-kind]'); const h = l.querySelector('.reorg-parts-head');
-const KIND = `(() => { const l = ${L}; if (!l) return null; const k = l.querySelector('[data-doc-menu-item="special"]'); const h = l.querySelector('.reorg-parts-head');
+const KIND = `(() => { const l = ${L}; if (!l) return null; const k = document.querySelector('.wz-sliver [data-doc-menu-item="special"]'); const h = l.querySelector('.reorg-parts-head');
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> return { kind: k ? ${txt('k')} : null, expanded: k ? k.getAttribute('aria-expanded') : null, menu: !!l.querySelector('[data-doc-menu]'), head: ${txt('h')},
-  return { kind: k ? k.getAttribute('aria-label') : null, expanded: k ? k.getAttribute('aria-expanded') : null, menu: !!l.querySelector('[data-doc-menu]'), head: ${txt('h')},
+  return { kind: k ? k.getAttribute('aria-label') : null, expanded: k ? k.getAttribute('aria-expanded') : null, menu: !!document.querySelector('[data-doc-menu]'), head: ${txt('h')},
     kindAbove: !!k && !!h && !!(k.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) }; })()`;
+// SUPERSEDED (PRESETS-B, Dec 25: the + and its mark stand in the menu's head, outside [data-reorg-parts] (Fable, Dec 25, 3:47 am)), the last line of STRUCT. As it stood:
+//> newInside: !!s.querySelector('[data-parts-new]'), newOutside: !!l.querySelector('[data-parts-new]') } : null; })()`;
 const STRUCT = `(() => { const l = ${L}; if (!l) return null; const s = l.querySelector('[data-parts-structure]'); const b = s && s.querySelector('[data-parts-structure-toggle]');
   return s ? { expanded: b ? b.getAttribute('aria-expanded') : null, acts: [...s.querySelectorAll('[data-structure-act]')].map((x) => [x.getAttribute('data-structure-act'), ${txt('x')}]),
-    newInside: !!s.querySelector('[data-parts-new]'), newOutside: !!l.querySelector('[data-parts-new]') } : null; })()`;
+    newInside: !!s.querySelector('[data-parts-new]'), newOutside: !!document.querySelector('.wz-sliver [data-parts-new]') } : null; })()`;
 
 await withHarness(async (app) => {
   const ids = await seed(app);
@@ -132,14 +134,14 @@ await withHarness(async (app) => {
 
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> await app.evalJs(`(() => { const k = ${L}?.querySelector('[data-doc-kind]'); if (k) { k.focus(); k.click(); } return null; })()`); await sleep(300);
-  await app.evalJs(`(() => { const k = ${L}?.querySelector('[data-doc-menu-item="special"]'); if (k) { k.focus(); k.click(); } return null; })()`); await sleep(300);
+  await app.evalJs(`(() => { const k = document.querySelector('.wz-sliver [data-doc-menu-item="special"]'); if (k) { k.focus(); k.click(); } return null; })()`); await sleep(300);
   const items = await app.evalJs(`(() => { const m = document.querySelector('[data-doc-menu]'); return m ? [...m.querySelectorAll('[data-doc-menu-item]')].map((b) => [b.getAttribute('data-doc-menu-item'), ${txt('b')}, b.getAttribute('aria-expanded')]) : null; })()`);
   await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="style"]')); await sleep(250);
   const guides = await app.evalJs(`(() => { const m = document.querySelector('[data-doc-menu] [data-doc-sub="style"]'); return m ? [...m.querySelectorAll('[data-style-pick]')].map((b) => [b.getAttribute('data-style-pick'), ${txt('b')}, b.getAttribute('aria-checked')]) : null; })()`);
   await app.evalJs("document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); null"); await sleep(250);
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> const esc = await app.evalJs(`(() => ({ menu: !!document.querySelector('[data-doc-menu]'), focusBack: document.activeElement === ${L}?.querySelector('[data-doc-kind]') }))()`);
-  const esc = await app.evalJs(`(() => ({ menu: !!document.querySelector('[data-doc-menu]'), focusBack: document.activeElement === ${L}?.querySelector('[data-doc-menu-item="special"]') }))()`);
+  const esc = await app.evalJs(`(() => ({ menu: !!document.querySelector('[data-doc-menu]'), focusBack: document.activeElement === document.querySelector('.wz-sliver [data-doc-menu-item="special"]') }))()`);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
   // const want = [['style', 'Style Guide'], ['setup', 'Page Setup'], ['special', 'Special Parts'], ['presets', 'Presets']];
   const want = [['style', 'Style Guide'], ['setup', 'Page Setup'], ['special', 'Special Sections'], ['presets', 'Presets']];
@@ -161,12 +163,12 @@ await withHarness(async (app) => {
   const doors = await app.evalJs(`(() => { const l = ${L}; const s = l?.querySelector('[data-doc-menu-item="special"]'); return { special: s ? [(s.textContent || '').trim(), s.getAttribute('aria-expanded')] : null }; })()`);
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-kind]')?.click(); return null; })()`); await sleep(250);
-  await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-menu-item="special"]')?.click(); return null; })()`); await sleep(250);
+  await app.evalJs(`(() => { document.querySelector('.wz-sliver [data-doc-menu-item="special"]')?.click(); return null; })()`); await sleep(250);
   await app.evalJs(`(() => { document.querySelector('[data-doc-menu] [data-doc-kind]')?.click(); return null; })()`); await sleep(250);
   const list = await app.evalJs("(() => { const m = document.querySelector('[data-doc-menu]'); return m ? { presets: !!m.querySelector('[data-doc-sub=presets]'), style: !!m.querySelector('[data-doc-menu-item=style]'), picks: m.querySelectorAll('[data-preset-pick]').length } : null; })()");
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-kind]')?.click(); return null; })()`); await sleep(250);
-  await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-menu-item="special"]')?.click(); return null; })()`); await sleep(250);
+  await app.evalJs(`(() => { document.querySelector('.wz-sliver [data-doc-menu-item="special"]')?.click(); return null; })()`); await sleep(250);
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> ok('K2 two doors: Presets opens its list at once, Special Sections stands closed beside New Section, no Style Guide entry; Escape closes and gives the focus back',
   ok('K2 [successor] one + beside New Section, closed until pressed; From a Preset opens the list inside it, no Style Guide entry; Escape closes and gives the focus back',
@@ -212,13 +214,17 @@ await withHarness(async (app) => {
   // SUPERSEDED (Fable, Dec 22, 8:26 pm; picture 09: the box is gone; Presets is a button on the Sections heading, Special Sections a button beside New Section, the Style Guide is Page Settings' row here). As it stood:
   // await app.evalJs(click(`.wz-sliver [data-reorg-parts] [data-doc-kind]`)); await sleep(250);
   // await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="special"]')); await sleep(250);
-  await app.evalJs(click('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]')); await sleep(250);
+  // SUPERSEDED (PRESETS-B, Dec 25: the + and its mark stand in the menu's head, outside [data-reorg-parts] (Fable, Dec 25, 3:47 am)). As it stood:
+  //> await app.evalJs(click('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]')); await sleep(250);
+  await app.evalJs(click('.wz-sliver [data-doc-menu-item="special"]')); await sleep(250);
   const specials = await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-special-pick]')].map((b) => [b.getAttribute('data-special-pick'), (b.textContent || '').trim()])");
   await app.evalJs(click('[data-doc-menu] [data-special-pick="title"]')); await settle(app);
   // SUPERSEDED (Fable, Dec 22, 8:26 pm; picture 09: the box is gone; Presets is a button on the Sections heading, Special Sections a button beside New Section, the Style Guide is Page Settings' row here). As it stood:
   // await app.evalJs(click(`.wz-sliver [data-reorg-parts] [data-doc-kind]`)); await sleep(250);
   // await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="special"]')); await sleep(250);
-  await app.evalJs(click('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]')); await sleep(250);
+  // SUPERSEDED (PRESETS-B, Dec 25: the + and its mark stand in the menu's head, outside [data-reorg-parts] (Fable, Dec 25, 3:47 am)). As it stood:
+  //> await app.evalJs(click('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]')); await sleep(250);
+  await app.evalJs(click('.wz-sliver [data-doc-menu-item="special"]')); await sleep(250);
   await app.evalJs(click('[data-doc-menu] [data-special-pick="sources"]')); await settle(app);   // the sources Part is one pick now, named by the style guide (APA: References)
   const order = await app.evalJs(ORDER(ids.novel));
   const t4b = await app.evalJs(TEXTS);
@@ -244,7 +250,9 @@ await withHarness(async (app) => {
   const t5a = await app.evalJs(TEXTS);
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> await app.evalJs(click(`.wz-sliver [data-reorg-parts] [data-doc-kind]`)); await sleep(250);
-  await app.evalJs(click('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]')); await sleep(250);
+  // SUPERSEDED (PRESETS-B, Dec 25: the + and its mark stand in the menu's head, outside [data-reorg-parts] (Fable, Dec 25, 3:47 am)). As it stood:
+  //> await app.evalJs(click('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]')); await sleep(250);
+  await app.evalJs(click('.wz-sliver [data-doc-menu-item="special"]')); await sleep(250);
   await app.evalJs(click('[data-doc-menu] [data-doc-kind]')); await sleep(250);
   await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="presets"]')); await sleep(250);
   const groups = await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-preset-group]')].map((g) => [g.getAttribute('data-preset-group'), g.querySelectorAll('[data-preset-pick]').length])");

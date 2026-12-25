@@ -28,6 +28,7 @@ import { NameOffer } from '../components/NameOffer';
 import { FillNotice } from '../components/FillNotice';
 import { MarkNumbers } from '../components/MarkNumbers';
 import { TrackSigns } from '../reorg/TrackSigns';
+import { TrackOnSign } from '../reorg/TrackOnSign';
 import { trackMenu } from '../reorg/TrackChanges';
 import { MarkBox } from '../components/MarkBox';
 import { ModeSwitcher } from '../components/ModeSwitcher';
@@ -95,7 +96,6 @@ import type { Stroke } from '../types';
 import { projectMilestones } from '../store/milestones';
 import { copyText } from '../store/clipboard';
 import { buildPageActions } from '../store/pageActions';
-import { CopyIcon } from '../components/DrawerIcons';
 import { later } from '../components/later';
 import { getSystemKind } from '../store/persistence';
 import { ScriptEditor } from '../components/ScriptEditor';
@@ -124,7 +124,7 @@ import { PinToBoardSheet } from '../components/PinToBoardSheet';
 import { useForwardLock, setForwardLock } from '../store/forwardLock';
 import { listsForPlain } from '../store/listFile';
 import { listInfoAt, type ListInfo } from '../store/listKeys';
-import { applyFormat, marksAt, headingLevelAt, stripMarkdownConventions, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../store/draftFormat';
+import { applyFormat, marksAt, lineLeadAt, stripMarkdownConventions, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../store/draftFormat';
 import { hiddenMarkEditingFor } from '../store/hiddenMarksEditing';
 import { createTabChord, type TabAct } from '../store/tabChord';
 import { escapeFromEditor, ESC_HINT_ID } from '../store/escapeExit';
@@ -158,6 +158,13 @@ import { mapCaretThrough, mergeText } from '../store/textMerge';
 import { throughArrival } from '../store/undoRebase';
 import { CARET_HOME, CARET_PLACED } from '../store/caretPlaced';
 import { lightPressed } from '../reorg/search/searchLight';
+import { personNamed } from '../components/menu/personNamed';
+import { MenuIcon } from '../components/menu/MenuIcon';
+import { wantCard } from '../reorg/cardJump';
+import { runSearch } from '../reorg/search/searchFind';
+import { openSearch, setSearchQ, setSearchReach } from '../reorg/search/searchStore';
+import type { ContextMenuItem } from '../store/contextMenu';
+import { askMarks } from '../store/markEvents';
 
 /** W5 - the glow for a page born from a step: a STABLE ref callback (one function for the module), so a re-render never re-fires it; celebrateReturnChip itself is once-per-element. */
 const glowStepChip = (el: HTMLElement | null): void => { if (el) celebrateReturnChip(el); };
@@ -480,6 +487,8 @@ function PageEditorView({ id }: { id: string }) {
   const [draftMarks, setDraftMarks] = useState({ bold: false, italic: false, underline: false, strike: false, sup: false, sub: false });
   // the caret line's heading level, and where the small floating +/- sits while a heading is selected [PageEditor §5]
   const [headingLevel, setHeadingLevel] = useState<number | null>(null);
+  // the caret line is a quote: the Text menu's Quote Aa wears its line (EXPORT, Dec 25)
+  const [quoteOn, setQuoteOn] = useState(false);
   // the lists' box reads the caret line's list: its kind, its start and whether it carries on (store/listKeys.ts listInfoAt); kept by value so a caret that stays in the same list does not draw the page again
   const [listInfo, setListInfo] = useState<ListInfo | null>(null);
   const [headingPop, setHeadingPop] = useState<{ x: number; y: number } | null>(null);
@@ -584,8 +593,10 @@ function PageEditorView({ id }: { id: string }) {
       // card-held-italic: a style pressed OFF at its run's end is unlit while the caret waits there (the next letter will be plain)
       if (held && held.exit && offset === held.at) { const k = MARK_KIND[held.mark]; if (k) lit[k] = false; }
       setDraftMarks(lit);
-      const level = offset == null ? null : headingLevelAt(plain, offset);
+      const lead = offset == null ? null : lineLeadAt(plain, offset);
+      const level = lead?.level ?? null;
       setHeadingLevel(level);
+      setQuoteOn(!!lead?.quote);
       { const li = offset == null ? null : listInfoAt(plain, offset); setListInfo((prev) => (JSON.stringify(prev) === JSON.stringify(li) ? prev : li)); }
       // FONT-SPAN: a highlight on the page, and the face of its words (the same selectionchange that lights B and I)
       {
@@ -1276,7 +1287,7 @@ function PageEditorView({ id }: { id: string }) {
       {/* after Fill This Space: what moved, with one Undo (MOBILE-B) */}
       <FillNotice entryId={id} />
       {/* HER MARKS (Marks tip 1): the small bar over selected words, a portal over the page, never in it; none of it while Publish lies over the Page */}
-      {realEntry && !unborn && !titleSheet && !layoutPick && !publishing && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} index={mode === 'revise' ? selIndex : undefined} /><MarkNumbers entryId={id} /><TrackSigns key={id} entryId={id} press={mode === 'revise'} /><MarkBox entryId={id} /></>}
+      {realEntry && !unborn && !titleSheet && !layoutPick && !publishing && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} index={mode === 'revise' ? selIndex : undefined} /><MarkNumbers entryId={id} /><TrackOnSign key={`on ${id}`} entryId={id} /><TrackSigns key={id} entryId={id} press={mode === 'revise'} /><MarkBox entryId={id} /></>}
       {/* a Card's name as she types it, offered under her caret; in Revise, the steel line under a connected one (MOBILE-B) */}
       {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <NameOffer entryId={id} editorRef={editorRef} mode={mode} epoch={remount} />}
       {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}
@@ -1549,14 +1560,33 @@ function PageEditorView({ id }: { id: string }) {
     const at = r.getBoundingClientRect();
     const changes = trackMenu(id, getSelectionOffsets(el), dt);
     if (mode === 'revise') { if (!changes.length) return false; openContextMenu(x ?? at.left, y ?? at.bottom, changes); return true; }
+    // ONE RIGHT-CLICK (TRUST; piece G): the small bar of chosen words gains Cut, Copy and Paste; a name gains Open and Every Line That Names Them; a Section can begin here
+    const keep = r.cloneRange();
+    const again = () => { el.focus({ preventScroll: true }); const s = window.getSelection(); s?.removeAllRanges(); s?.addRange(keep); };
+    const paste = () => { again(); void navigator.clipboard?.readText().then((words) => { if (words) { again(); document.execCommand('insertText', false, words); } }); };
+    const who = personNamed(keep.toString());
+    const here = getJournalEntry(id);
+    const naming: ContextMenuItem[] = who && here ? [
+      { label: dt('menuOpenName').replace('{name}', () => who.name), group_: 'open', icon: 'person', onSelect: () => { wantCard(who.boardId, who.boxId); navigate(`/page/${who.boardId}`); } },
+      { label: dt('menuEveryLine'), group_: 'open', icon: 'find', hint: String(runSearch(here, who.name, 'project').total || ''), onSelect: () => { openSearch('bar'); setSearchReach('project'); setSearchQ(who.name); } },
+    ] : [];
+    const section: ContextMenuItem[] = mode === 'drafting' && here && here.pageType !== 'script' ? [{ label: dt('menuSectionFromHere'), group_: 'make', icon: 'section', onSelect: () => { again(); splitRef.current(); } }] : [];
     openContextMenu(x ?? at.left, y ?? at.bottom, [
-      { group: dt('stylingHeading'), picks: [
+      { bar: true, group: dt('stylingHeading'), picks: [
+        { id: 'cut', label: dt('menuCut'), mark: <MenuIcon name="cut" />, onSelect: () => { again(); document.execCommand('cut'); } },
+        { id: 'copy', label: dt('menuCopy'), mark: <MenuIcon name="copy" />, onSelect: () => { again(); document.execCommand('copy'); } },
+        { id: 'paste', label: dt('menuPaste'), mark: <MenuIcon name="paste" />, onSelect: paste },
         { id: 'bold', label: dt('stylingBold'), mark: 'B', onSelect: () => applyRailFormat('bold') },
         { id: 'italic', label: dt('stylingItalic'), mark: 'I', onSelect: () => applyRailFormat('italic') },
         { id: 'underline', label: dt('stylingUnderline'), mark: 'U', onSelect: () => applyRailFormat('underline') },
-        // Copy All, last on the same line (on a second line, B's name tip stands on top of it as the menu opens); it copies the whole page, as the Front menu's icon does
-        { id: 'copy-all', label: dt('actionCopy'), mark: <CopyIcon />, onSelect: () => { void doCopy('words'); } },
+        // Copy All left this line (Fable, Dec 25, 2:51 am: two copy icons in one row): the Front menu's icon copies the whole page
       ] },
+      null,
+      // the marks of her words (store/markEvents.ts), as the small bar over them has them
+      { label: dt('marksComment'), icon: 'comment', onSelect: () => { again(); askMarks(id, { op: 'comment' }); } },
+      { group: dt('menuHighlight'), word: dt('menuHighlight'), icon: 'highlight', picks: ([[1, 'marksBlue'], [2, 'marksRose'], [3, 'marksStone']] as const).map(([c, term]) => ({ id: `mark-${c}`, label: dt(term), colour: `mark-${c}`, onSelect: () => { again(); askMarks(id, { op: 'paint', c }); } })) },
+      ...(naming.length ? [null, ...naming] : []),
+      ...(section.length ? [null, ...section] : []),
       ...(changes.length ? [null, ...changes] : []),
     ]);
     return true;
@@ -1687,6 +1717,7 @@ function PageEditorView({ id }: { id: string }) {
               boldOn: draftMarks.bold, italicOn: draftMarks.italic,
               underlineOn: draftMarks.underline, strikeOn: draftMarks.strike, supOn: draftMarks.sup, subOn: draftMarks.sub,
               headingLevel,
+              quoteOn,
               listInfo,
             },
             // read through the default, never written at birth: a page that never chose has no `kind` key, reads 'normal', and stays byte-identical on disk [PageEditor §30]

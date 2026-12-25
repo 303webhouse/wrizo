@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 
@@ -21,6 +21,28 @@ export function TextFold({ k, on, label, children, onToggle, aside, after }: { k
       {/* A heading with a note (the Page Setup fold's "?") is a row: the button, then the note beside it; the note stands wholly outside the button's box, so no control crosses another (arbor-129-overlaps, Dec 20) */}
       {aside ? <div className="reorg-text-fold-head">{button}<span className="reorg-text-fold-aside">{aside}</span></div> : button}
       <div className="reorg-text-fold-body" data-text-fold-body={k} hidden={!open}>{children}</div>
+    </div>
+  );
+}
+
+/** A ROW AT THE FOOT OF THE TEXT MENU (EXPORT; Fable, Dec 25, 1:58 am; visual-rules: "› opens, and turns down when open"; "folds in the foot open upward"). Its word at the left, what it holds quiet at
+ *  the right; its inside opens ABOVE the row, so the rows under it keep their places. The menu's own body scrolls to show it, and nothing else moves. */
+export function FootFold({ k, label, quiet, children, onToggle }: { k: string; label: string; quiet?: string; children: ReactNode; onToggle?: (open: boolean) => void }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = wrap.current, body = el?.closest<HTMLElement>('.wz-drawer-body');
+    if (!open || !el || !body) return;
+    const r = el.getBoundingClientRect(), b = body.getBoundingClientRect();
+    if (r.bottom > b.bottom) body.scrollTop += Math.min(r.bottom - b.bottom, r.top - b.top);
+  }, [open]);
+  return (
+    <div className="reorg-text-fold reorg-foot-fold" data-text-fold-wrap={k} ref={wrap}>
+      <div className="reorg-text-fold-body reorg-foot-inside" data-text-fold-body={k} hidden={!open}>{children}</div>
+      <button type="button" className="reorg-text-fold-btn reorg-foot-row" data-text-fold={k} aria-expanded={open ? 'true' : 'false'}
+        onMouseDown={(e) => e.preventDefault()} onClick={() => { onToggle?.(!open); setOpen((o) => !o); }}>
+        <span className="reorg-text-fold-word reorg-foot-word">{label}</span>{quiet ? <span className="reorg-foot-quiet">{quiet}</span> : null}<span className="reorg-text-fold-mark reorg-foot-mark" aria-hidden="true">›</span>
+      </button>
     </div>
   );
 }
