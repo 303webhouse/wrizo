@@ -141,10 +141,12 @@ await withHarness(async (app) => {
 
   await press('[data-map-look-door]');
   await drawn();
+  const s7 = { opened: !!(await strip()), at: await at('[data-map-pick="theme"]') };   // what the press is about to meet
+  if (s7.at) s7.hit = await q(`(() => { const e = document.elementFromPoint(${s7.at.x}, ${s7.at.y}); return e ? (e.closest('[data-map-pick]')?.getAttribute('data-map-pick') ?? e.tagName.toLowerCase() + '.' + String(e.getAttribute('class') || '')) : null; })()`);
   await press('[data-map-pick="theme"]');
   const bareAgain = await lines();
   const follows = await soon('ms-board', (v) => !('look' in v.land));
-  ok('S7: Follows the Theme takes the pick away', bareAgain && !('look' in follows.land) && follows.land.held === before.land.held, { bareAgain, look: follows.land.look ?? null, sameLand: follows.land.held === before.land.held, view: follows.land.view ?? null });
+  ok('S7: Follows the Theme takes the pick away', bareAgain && !('look' in follows.land) && follows.land.held === before.land.held, { bareAgain, look: follows.land.look ?? null, sameLand: follows.land.held === before.land.held, view: follows.land.view ?? null, s7 });
   const errors = await q('window.__errors || []');
 
   // ---- the World room, at 2560 ----
