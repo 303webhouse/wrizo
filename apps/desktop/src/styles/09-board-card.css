@@ -174,8 +174,8 @@
   white-space:pre-wrap; color:var(--ink-on-card);
 }
 /* ITEM 207 - the card's Type control inside the styling dock: a column, no wider than the dock needs. */
-.board-popup-dock .wz-type{ flex-direction:column; align-items:stretch; width:9.5rem; }
-.board-popup-dock .wz-type-size{ justify-content:center; }
+.board-popup-dock:not([data-text-lines]) .wz-type{ flex-direction:column; align-items:stretch; width:9.5rem; }
+.board-popup-dock:not([data-text-lines]) .wz-type-size{ justify-content:center; }
 /* the close X sits at the strip's right end, the card's top-right corner, in the card's own ink (it sits on the cream stock, not the page); the editor's bottom padding takes the room a foot used to give [board-card §6] */
 .board-popup-editor{ padding-bottom:18px; }
 .board-popup-close{
