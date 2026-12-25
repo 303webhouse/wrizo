@@ -309,6 +309,9 @@
 :root[data-theme='nomad'] .wz-export-over{ --brass:var(--nomad-act); }
 :root[data-theme='nomad'][data-nomad-room='light'] .wz-export-over{ background:rgba(0,0,0,.28); }
 :root[data-theme='nomad'] .wz-export{ height:min(1110px, calc(100vh - 68px)); border-radius:0; }
+/* (EXPORT, Dec 24; Fable, 11:29 pm) the windows that open her files stand as tall as what they hold, as in the other looks, and their plates are square and of one tone */
+:root[data-theme='nomad'] .wz-export.wz-folder{ height:auto; }
+:root[data-nomad][data-theme='nomad'] .wz-folder :is(.wz-folder-tree, .wz-file-sections){ border-radius:0; background:var(--nomad-tone); }
 :root[data-theme='nomad'] .wz-export-mark{ width:22px; height:22px; }
 :root[data-theme='nomad'] .wz-export-title{ font-size:calc(var(--sz-menu-row-words) + 6px); font-weight:700; letter-spacing:0; text-transform:none; }
 :root[data-theme='nomad'] .wz-export-head b{ font-size:var(--sz-menu-label); letter-spacing:.14em; text-transform:uppercase; }

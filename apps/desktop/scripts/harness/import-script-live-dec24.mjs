@@ -9,6 +9,7 @@
 //   G7  a .fdx that is another XML: one plain line, nothing made
 //   G8  Escape closes the window; the screen is as it was
 //   G9  the four looks, night and day, at 2560, 1920 and 1366: the whole foot on screen
+//   GS  in Nomad the window is as tall as what it holds, and its plates are square and of one tone
 //   G0  every page and control was reached
 // Run: node scripts/harness/import-script-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -23,7 +24,7 @@ const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fix = (name) => path.join(HERE, 'fixtures', 'import', name);
-const NAMES = ['G1', 'G2', 'G3', 'GN', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G0'];
+const NAMES = ['G1', 'G2', 'G3', 'GN', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'GS', 'G0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  :: ' + c.detail.slice(0, 900)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -201,6 +202,10 @@ await withHarness(async (app) => {
 
   // G9: the four looks, night and day
   const shots = [];
+  // the room left empty under what the window holds, and each plate's corner and tone
+  const shape = () => ev(`(() => { const w = document.querySelector('[data-import-file] .wz-export'), b = w?.querySelector('.wz-folder-body'), c = b?.firstElementChild; if (!b || !c) return null; const s = getComputedStyle(b);
+    return { spare: Math.round(b.clientHeight - c.getBoundingClientRect().height - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom)),
+      plates: [...w.querySelectorAll('.wz-folder-tree, .wz-file-sections')].map((p) => { const q = getComputedStyle(p); return [q.borderTopLeftRadius, q.backgroundColor]; }) }; })()`);
   for (const [w, h] of [[2560, 1250], [1920, 970], [1366, 768]]) {
     await app.emulateDpr(1, w, h);
     for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
@@ -212,13 +217,16 @@ await withHarness(async (app) => {
         await planReady(`${theme} ${tone} ${w}`);
         await sleep(700);
         const f = await feet();
-        shots.push({ theme, tone, w, ...(f ?? { on: false }) });
+        shots.push({ theme, tone, w, ...(f ?? { on: false }), shape: theme === 'nomad' ? await shape() : null });
         await frame(`script-plan-${theme}-${tone === 'dark' ? 'night' : 'day'}-${w}`);
         await close();
       }
     }
   }
   ok('G9 the four looks, night and day, at 2560, 1920 and 1366: the whole foot on screen', shots.length === 24 && shots.every((s) => s.on), shots.filter((s) => !s.on));
+  const nomad = shots.filter((s) => s.theme === 'nomad');
+  ok('GS in Nomad the window is as tall as what it holds, and its plates are square and of one tone',
+    nomad.length === 6 && nomad.every((s) => s.shape && s.shape.spare <= 2 && s.shape.plates.length === 3 && s.shape.plates.every(([r, tone]) => r === '0px' && tone === s.shape.plates[0][1])), nomad.map((s) => [s.tone, s.w, s.shape]));
   ok('G0 every page and control was reached', unreached.length === 0, unreached);
 
   const green = checks.every((c) => c.pass) && checks.length === NAMES.length;
