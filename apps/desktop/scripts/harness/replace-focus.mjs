@@ -7,6 +7,7 @@
 // In Machina (?reorg=1) and Arbor (?reorg=1&arbor2=1 with the preview door ?reorglift=plateau.*).
 // Run: node scripts/harness/replace-focus.mjs (from apps/desktop; a box turn or Actions)
 import { withHarness } from '../runtime-verify.mjs';
+import { findAndReplace } from './find-box/doors.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -42,8 +43,10 @@ try { await withHarness(async (app) => {
       await ev(`location.hash = '#/page/${id}'`);
       await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the page and the door', timeout: 20000 });
       await sleep(1500);
-      await ev("document.querySelector('[data-top-search]').click()");
-      await app.waitFor("!!document.querySelector('[data-search-q]')", { label: 'the search field', timeout: 8000 }).catch(() => {});
+      // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:
+      //   await ev("document.querySelector('[data-top-search]').click()");
+      //   await app.waitFor("!!document.querySelector('[data-search-q]')", { label: 'the search field', timeout: 8000 }).catch(() => {});
+      await findAndReplace(app);
       await sleep(700);
       await ev("(() => { const q = document.querySelector('[data-search-q]'); if (q) { q.focus(); q.select(); } return true; })()");
       await app.typeKeys('toll'); await app.key('Enter'); await sleep(900);
