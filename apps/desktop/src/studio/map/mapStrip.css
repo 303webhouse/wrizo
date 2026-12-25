@@ -12,7 +12,8 @@
 /* Nomad's Board is the window and its rail lies over the left edge: the strip stands right of the rail and takes no room (she is being drawn again; this only keeps it whole) */
 :root[data-nomad-board] .board-area:has(> .wz-map-tools){ padding-left:0; }
 :root[data-nomad-board] .wz-map-tools{ transform:none; margin-left:92px; }
-.wz-map-tools{ position:absolute; transform:translateX(-100%); z-index:64; display:flex; flex-direction:column; background:var(--chrome-surface); color:var(--text-mid); box-shadow:0 2px 12px rgba(0,0,0,.22); user-select:none; }
+/* under the side menus (55): an open menu lies over the map and its tools */
+.wz-map-tools{ position:absolute; transform:translateX(-100%); z-index:54; display:flex; flex-direction:column; background:var(--chrome-surface); color:var(--text-mid); box-shadow:0 2px 12px rgba(0,0,0,.22); user-select:none; }
 :root .wz-map-tools > button{ box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:46px; height:46px; min-width:0; margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; color:inherit; font-family:var(--font-chromeLabel, var(--font-ui)); font-size:13px; line-height:1; letter-spacing:0; text-transform:none; cursor:pointer; }
 :root .wz-map-tools[data-named] > button{ width:72px; height:66px; }
 :root .wz-map-tools[data-tight] > button{ height:52px; gap:4px; }

@@ -144,7 +144,7 @@ await withHarness(async (app) => {
   await press('[data-map-pick="theme"]');
   const bareAgain = await lines();
   const follows = await soon('ms-board', (v) => !('look' in v.land));
-  ok('S7: Follows the Theme takes the pick away', bareAgain && !('look' in follows.land) && follows.land.held === before.land.held, follows.land);
+  ok('S7: Follows the Theme takes the pick away', bareAgain && !('look' in follows.land) && follows.land.held === before.land.held, { bareAgain, look: follows.land.look ?? null, sameLand: follows.land.held === before.land.held, view: follows.land.view ?? null });
   const errors = await q('window.__errors || []');
 
   // ---- the World room, at 2560 ----

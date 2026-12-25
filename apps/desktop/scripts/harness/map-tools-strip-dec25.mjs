@@ -9,6 +9,7 @@
 //   S8  in 3D, where 3D stands the ground up (Ink and Wash), a brush lays it flat and it stands up again as she puts the tool away, her saved view untouched; 3D pressed with a brush in hand puts it down;
 //       where 3D only lights the ground, it stays raised
 //   S9  Rail Names off: a tip names a square on the keyboard's focus; on: each square wears its word
+//   S10 the side menu, opened, lies over the strip: none of its squares is drawn over the menu
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-tools-strip-dec25. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-tools-strip-dec25.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -151,9 +152,18 @@ await withHarness(async (app) => {
   await shot('named-1366');
   await ev("window.wrizoPrefs.set('railNames', { on: false }); null");
   ok('S9 Rail Names off: a tip names a square on the keyboard\'s focus; on: each square wears its word', tip.focus === 'shape' && tip.tip === 'Shape' && !tip.named && words.named && words.tips === 0 && words.words.join('|') === 'Land|Shape|River|Place|Road|Border|Name|Pen|Ruler|New Card|A Page', { tip, words });
+
+  // a menu lies over the map and its tools: never under them
+  await board('map');
+  await press('.wz-sliver-grip', 1400);
+  const over = await ev(`(() => { const m = document.querySelector('.wz-sliver-panel')?.getBoundingClientRect(); if (!m) return null;
+    const under = [...document.querySelectorAll('[data-map-tool]')].map((b) => { const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return x > m.left && x < m.right && y > m.top && y < m.bottom ? { tool: b.dataset.mapTool, menu: !!document.elementFromPoint(x, y)?.closest('.wz-sliver') } : null; }).filter(Boolean);
+    return { open: document.querySelector('.wz-sliver')?.getAttribute('data-open'), squares: under.length, onTop: under.filter((u) => !u.menu).map((u) => u.tool) }; })()`);
+  await shot('menu-open-1366');
+  ok('S10 the side menu, opened, lies over the strip: none of its squares is drawn over the menu', over && over.open === 'true' && over.squares > 0 && over.onTop.length === 0, over);
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
 const fails = checks.filter((c) => !c.pass).length;
-console.log(fails || checks.length !== 9 ? `\nMAP-TOOLS-STRIP-DEC25 VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nMAP-TOOLS-STRIP-DEC25 VERIFY: PASS (${checks.length} checks)`);
-process.exit(fails || checks.length !== 9 ? 1 : 0);
+console.log(fails || checks.length !== 10 ? `\nMAP-TOOLS-STRIP-DEC25 VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nMAP-TOOLS-STRIP-DEC25 VERIFY: PASS (${checks.length} checks)`);
+process.exit(fails || checks.length !== 10 ? 1 : 0);
