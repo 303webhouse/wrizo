@@ -1,8 +1,8 @@
 /* FIND OR DO (TRUST; piece J): the box in the middle. Rows 36 px, 15 px, one quiet heading in Title Case (menu-review/visual-rules.md). */
 .wz-find-scrim{ position:fixed; inset:0; z-index:9400; background:rgba(0,0,0,.45); display:flex; justify-content:center; align-items:flex-start; padding-top:19vh; }
-.wz-find{ width:min(880px, calc(100vw - 48px)); max-height:62vh; display:flex; flex-direction:column; background:var(--desk-ground); border:1px solid var(--ink-border-strong); box-shadow:0 24px 80px rgba(0,0,0,.55); font-family:var(--font-ui); }
+.wz-find{ width:min(880px, calc(100vw - 48px)); max-height:62vh; display:flex; flex-direction:column; background:var(--desk-ground); border:1px solid var(--ink-border-strong); box-shadow:0 24px 80px rgba(0,0,0,.55); font-family:var(--font-contentLabel); }
 .wz-find-field{ display:flex; align-items:center; gap:16px; padding:0 22px; min-height:76px; border-bottom:1px solid var(--ink-border-strong); color:var(--text-mid); }
-.wz-find-field input{ flex:1; min-width:0; background:none; border:0; outline:none; color:var(--text-hi); font-family:var(--font-ui); font-size:22px; caret-color:var(--accent-rest); }
+.wz-find-field input{ flex:1; min-width:0; background:none; border:0; outline:none; color:var(--text-hi); font-family:var(--font-contentLabel); font-size:22px; caret-color:var(--accent-rest); }
 .wz-find-hint{ font-size:13px; color:var(--text-low); white-space:nowrap; }
 .wz-find-body{ overflow-y:auto; padding:0 0 12px; }
 .wz-find-head{ margin:24px 0 8px; padding:0 18px; font-size:13px; font-weight:400; color:var(--text-low); }

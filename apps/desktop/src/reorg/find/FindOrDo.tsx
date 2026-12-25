@@ -61,6 +61,10 @@ function openHome(tool: FindTool): void {
   const next = (): void => {
     const sel = steps[0];
     if (sel) {
+      // a tab of a shut menu: its handle opens it first
+      const side = sel.startsWith('#wz-sliver-tab-') ? '.wz-sliver-grip' : sel.startsWith('#wz-tutor-tab-') ? '.wz-tutor-grip' : null;
+      const handle = side ? document.querySelector<HTMLElement>(`${side}[aria-expanded="false"]`) : null;
+      if (handle) { handle.click(); window.setTimeout(next, 220); return; }
       const el = document.querySelector<HTMLElement>(sel);
       if (el) { if (el.getAttribute('aria-pressed') !== 'true' && el.getAttribute('aria-selected') !== 'true') el.click(); steps.shift(); }
       else if ((tries += 1) > 20) return;
