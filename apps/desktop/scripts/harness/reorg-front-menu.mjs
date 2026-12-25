@@ -153,12 +153,12 @@ const MENU = "(() => { const d = document.querySelector('.wz-sliver'); if (!d) r
 const BOARD = "(() => { const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; return { squares: [...document.querySelectorAll('[data-board-edge]')].filter(seen).map((b) => b.getAttribute('data-board-edge')), handle: seen(document.querySelector('.wz-sliver-grip')), parts: seen(document.querySelector('[data-reorg-parts]')), setup: seen(document.querySelector('.wz-sliver .wz-page-setup')), theme: document.documentElement.dataset.theme, here: location.search + location.hash, drawn: document.querySelectorAll('[data-board-edge]').length, area: !!document.querySelector('.board-area') }; })()";
 const SQUARES = ['card', 'line', 'draw', 'picture', 'page', 'preset', 'bring'];
 // [EXPORT, Dec 25] the switch-ON cases open the looks a writer has (no ?arbor2=0, no ?flux3=0): those two are rollbacks no door leads to, and the new menus stand on the looks of today
-async function openNow(app, theme, id, w = 1366) {
+async function openNow(app, theme, id, w = 1366, ready = null) {
   await app.emulateDpr(1, w, 768);
   await app.evalJs(`window.wrizoTheme.set('${theme}'); null`);
   await app.evalJs(`history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
   await app.reload();
-  await app.waitFor("!!document.querySelector('.wz-sliver-grip') || !!document.querySelector('[data-board-edge]')", { label: `the surface ${id}`, timeout: 15000 }).catch(() => {});
+  await app.waitFor(ready ? `!!document.querySelector(${JSON.stringify(ready)})` : "!!document.querySelector('.wz-sliver-grip') || !!document.querySelector('[data-board-edge]')", { label: `the surface ${id}`, timeout: 15000 }).catch(() => {});
   await sleep(900);
 }
 const PARTS = "(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!l) return null; return [...l.querySelectorAll('[data-part-row]')].map((b) => ({ id: b.getAttribute('data-part-row'), n: b.querySelector('.reorg-parts-num')?.textContent, name: b.querySelector('.reorg-parts-name')?.textContent, words: b.querySelector('.reorg-parts-words')?.textContent, here: b.getAttribute('aria-current') === 'true' })); })()";
@@ -233,9 +233,14 @@ await withHarness(async (app) => {
         const b = await app.evalJs(BOARD);
         ok(`O2 [successor, Dec 25] [${theme}.board]: switch ON - the Board's tools stand on the Board as squares, with no old handle`, !b.handle && SQUARES.every((x) => b.squares.includes(x)), JSON.stringify(b));
       } else if (s === 'freewrite') {
-        await openNow(app, theme, id); await openDrawer(app);
-        const o = await app.evalJs(MENU);
-        ok(`O2 [successor, Dec 25] [${theme}.freewrite]: switch ON - the drawer is the new menu, with its Text tab`, !!o && o.edge && o.tabs.includes('text'), JSON.stringify(o));
+        // SUPERSEDED (EXPORT, Dec 25: my own first successor was wrong. In Free Write the new look draws NO Front menu at all, by Nick's ruling of Nov 20 ("Sprint has no menus"), for every theme it has
+        // reached, Arbor with it). As it stood:
+        //> await openNow(app, theme, id); await openDrawer(app);
+        //> const o = await app.evalJs(MENU);
+        //> ok(`O2 [successor, Dec 25] [${theme}.freewrite]: switch ON - the drawer is the new menu, with its Text tab`, !!o && o.edge && o.tabs.includes('text'), JSON.stringify(o));
+        await openNow(app, theme, id, 1366, '.forward-only-editor');
+        const gone = await app.evalJs("(() => ({ editor: !!document.querySelector('.forward-only-editor'), drawer: !!document.querySelector('.wz-sliver'), grip: !!document.querySelector('.wz-sliver-grip') }))()");
+        ok(`O2 [successor 2, Dec 25] [${theme}.freewrite]: switch ON - Free Write draws no Front menu at all: no drawer, no handle`, gone.editor && !gone.drawer && !gone.grip, JSON.stringify(gone));
       } else {
         await openNow(app, 'machina', id); await openDrawer(app);
         const m = await app.evalJs(MENU);

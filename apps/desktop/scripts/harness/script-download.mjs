@@ -46,11 +46,11 @@ await withHarness(async (app) => {
     await app.waitFor(script ? "!!document.querySelector('.script-sheet .script-el')" : "!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 15000 }).catch(() => {});
     await sleep(900);
   };
-  // press the button, then wait for one finished file whose size holds across two reads (`then`: a second press inside what the first opened)
-  const download = async (sel, then) => {
+  // press the button, then wait for one finished file whose size holds across two reads (`then`: a second press inside what the first opened; `door`: what opens it, else the Page's Publish)
+  const download = async (sel, then, door) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'script-download-'));
     await app.enableDownloads(dir);
-    const tab = await press('[data-mode-key="publish"]');
+    const tab = door ? await door() : await press('[data-mode-key="publish"]');
     await app.waitFor(`!!document.querySelector(${q(sel)})`, { label: sel, timeout: 6000 }).catch(() => {});
     let pressed = tab && await press(sel);
     if (pressed && then) { await app.waitFor(`!!document.querySelector(${q(then)})`, { label: then, timeout: 6000 }).catch(() => {}); pressed = await press(then); }
@@ -127,8 +127,16 @@ await withHarness(async (app) => {
 
   // ---- EVERYTHING
   await openPage('a2', true);
-  const all = await download('.publish-download-everything');
-  ok('E1 (control): the Everything backup is unchanged: creation order, first line as heading', inOrder(all.text, ['# INT. KITCHEN - DAY', '# EXT. STREET - NIGHT', '# INT. ROOF - DAWN']), { pressed: all.pressed, name: all.name, headings: headings(all.text).slice(0, 10) });
+  // SUPERSEDED (EXPORT, Dec 25: the old publish box is gone with its "Download Everything". Its one door is Settings > Your Account, and it writes a .zip whose words are stored as they are). As they stood:
+  //> const all = await download('.publish-download-everything');
+  //> ok('E1 (control): the Everything backup is unchanged: creation order, first line as heading', inOrder(all.text, ['# INT. KITCHEN - DAY', '# EXT. STREET - NIGHT', '# INT. ROOF - DAWN']), { pressed: all.pressed, name: all.name, headings: headings(all.text).slice(0, 10) });
+  const all = await download('button[data-download-everything]', null, async () => {
+    const opened = await press('[data-reorg-rail] [data-category="settings"]');
+    await sleep(900);
+    if (opened && !(await app.evalJs("!!document.querySelector('[data-account]')"))) { await press('[data-account-fold]'); await sleep(400); }
+    return opened;
+  });
+  ok('E1 [successor, Dec 25] (control): the Everything backup, from Settings, is one .zip with every act in it: creation order, first line as heading', /\.zip$/.test(all.name || '') && inOrder(all.text, ['# INT. KITCHEN - DAY', '# EXT. STREET - NIGHT', '# INT. ROOF - DAWN']), { pressed: all.pressed, name: all.name, headings: headings(all.text).slice(0, 10) });
   return checks;
 });
 
