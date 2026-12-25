@@ -1325,7 +1325,7 @@ export type DeskTermId =
   | 'exportLeavesPdfScript' | 'exportLeavesFountain' | 'exportLeavesFdx' | 'exportLooksScriptPdf' | 'exportLooksFountain' | 'exportLooksFdx'
   | 'figOutPicture' | 'figOutMissing'
   // your world in the Export window (EXPORT; reorg/ExportWorldPack.tsx)
-  | 'exportScopeProject' | 'exportProjectHeadOne' | 'exportProjectHead' | 'exportProjectOf' | 'exportProjectSections' | 'exportProjectScript' | 'exportProjectSettings' | 'exportTickAllPages'
+  | 'exportScopeProject' | 'exportProjectHeadOne' | 'exportProjectHead' | 'exportProjectOf' | 'exportProjectSections' | 'exportProjectScript' | 'exportProjectSettings' | 'exportProjectZip' | 'exportTickAllPages'
   | 'topNoteWord' | 'exportTopTip' | 'exportTopTipScript' | 'publishNothingPosted'
   | 'exportScopePage' | 'exportScopeWorld' | 'exportWorldName' | 'exportPackIn' | 'exportPackCard' | 'exportPackCards' | 'exportPackNone' | 'exportPackSecrets' | 'exportNotesFolder' | 'exportNotesFolderFor' | 'exportGoNotes' | 'exportNotesPicture' | 'exportPackConnected' | 'exportPackChart'
   // this Board, its Sheets (EXPORT; reorg/ExportBoard.tsx)

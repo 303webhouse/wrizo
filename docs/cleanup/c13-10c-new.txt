@@ -4581,3 +4581,4 @@ keysFindOrDo=Find or Do
 keysAtNotFreeWrite=Everywhere but {freewrite}
 findWorldBeside=Your World Beside
 findTurnSound=Page-Turn Sound
+exportProjectZip=One File Each, Together In One .zip

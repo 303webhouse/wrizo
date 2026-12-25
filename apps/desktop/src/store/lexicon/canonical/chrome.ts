@@ -3933,6 +3933,7 @@ export const CANONICAL_CHROME = {
   exportProjectSections: '{n} Sections',
   exportProjectScript: 'A Screenplay: Export It From Its Own Page',
   exportProjectSettings: 'Each Page Keeps Its Own Page Settings',
+  exportProjectZip: 'One File Each, Together In One .zip',
   exportTickAllPages: 'Tick Every Page',
   topNoteWord: 'Note',
   exportTopTip: 'Download Word or PDF',
