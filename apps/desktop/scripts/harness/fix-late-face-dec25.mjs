@@ -31,7 +31,7 @@ try {
       await app.waitFor("!!window.wrizoPageBreaks && window.wrizoPageBreaks().breaks.length > 0", { label: 'the breaks', timeout: 20000 }).catch(() => {});
       await sleep(2000);
       // the breaks are the FILE's: they are laid in a hidden copy that wears the file's own face, not the screen's - so the late face is given that name
-      const read = () => ev("(() => { const s = window.wrizoPageBreaks ? window.wrizoPageBreaks() : { breaks: [] }; const host = [...document.querySelectorAll('.wz-letter-measure, .wz-letter-measure *')].find((e) => e.style.fontFamily); const family = host ? getComputedStyle(host).fontFamily : null; let wide = null; if (family) { const p = document.createElement('span'); p.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:pre;font-size:100px'; p.style.fontFamily = family; p.textContent = 'iiiiiiiiii'; document.body.appendChild(p); wide = Math.round(p.getBoundingClientRect().width); p.remove(); } return { breaks: s.breaks, family, wide }; })()");
+      const read = () => ev("(() => { const s = window.wrizoPageBreaks ? window.wrizoPageBreaks() : { breaks: [] }; const host = [...document.querySelectorAll('.wz-letter-measure, .wz-letter-measure *')].find((e) => e.style.fontFamily); const family = host ? getComputedStyle(host).fontFamily : null; let wide = null; if (family) { const p = document.createElement('span'); p.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:pre;font-size:100px'; p.style.fontFamily = family; p.textContent = 'iiiiiiiiii'; document.body.appendChild(p); wide = Math.round(p.getBoundingClientRect().width); p.remove(); } return { breaks: s.breaks, family, wide, copy: host ? Math.round(host.scrollHeight) : null }; })()");
       const before = await read();
       ok(`L1 ${T} the Page has its breaks`, before.breaks.length > 0, before);
       // a wide face, late, under the name the Page is set in (a face of the app's set wins over the machine's own of that name)
@@ -40,11 +40,11 @@ try {
         let src = null; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules) { if (!src && r instanceof CSSFontFaceRule && /mono|courier/i.test(r.style.getPropertyValue('font-family'))) { const m = /url\\((["']?)([^"')]+)\\1\\)/.exec(r.style.getPropertyValue('src')); if (m && /-latin-400-normal/.test(m[2])) src = new URL(m[2], sh.href || location.href).href; } } }
         if (!src) return { name, error: 'no monospace face among the app files' };
         window.__faces = 0; document.fonts.addEventListener('loadingdone', () => { window.__faces += 1; });
-        const f = new FontFace(name, 'url("' + src + '?late")');
+        const f = new FontFace(name, 'url("' + src + '?late")', { weight: '100 900' });   // (every weight: the copy may be laid at any)
         document.fonts.add(f); try { await f.load(); } catch (e) { return { name, src, error: String(e) }; } await new Promise((r) => setTimeout(r, 300)); return { name, status: f.status, said: window.__faces, src: src.split('/').pop() }; })()`);
       await sleep(3500);
       const after = await read();
-      ok(`L2 ${T} the late face is the file's own face now: ten thin letters draw wider`, late.status === 'loaded' && after.wide > before.wide * 1.5, { late, before: before.wide, after: after.wide, family: before.family });
+      ok(`L2 ${T} the late face is the file's own face now: ten thin letters draw wider`, late.status === 'loaded' && after.wide > before.wide * 1.5 && after.copy > before.copy * 1.05, { late, before: before.wide, after: after.wide, copy: [before.copy, after.copy], family: before.family });
       ok(`L3 ${T} the breaks are measured again: the first falls earlier, the Page not opened again`, after.breaks.length >= before.breaks.length && after.breaks[0] < before.breaks[0] - 20, { before: before.breaks, after: after.breaks });
     }
   });
