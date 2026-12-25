@@ -12,6 +12,7 @@
 //   H11 Line goes down by Esc; A Page shows her Pages by name and Esc shuts it
 //   H12 Arbor and Flux: the same words, each once; Arbor's six tools green, Bring In blue, Feedback green; no word of Flux's own for Storyboard
 //   H13 in Flux, a view chosen in the row leaves the Stack
+//   H14 sent from a Page to draw, the Board comes with the pen and no Card over it
 //   C0  every page and control was reached
 // Run: node scripts/harness/board-h-dec25.mjs (from apps/desktop; a box turn, or Actions)
 import fs from 'node:fs';
@@ -28,7 +29,7 @@ const L = await import('data:text/javascript;base64,' + Buffer.from(made.outputF
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'C0'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'C0'];
 const checks = [], unreached = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -195,6 +196,12 @@ await withHarness(async (app) => {
   await press('.wz-view-words:not(.wz-view-menu) [data-view="open"]', 'Cards, the view she is in'); await sleep(900);
   const left = await inStack();
   ok('H13 in Flux a view chosen in the row leaves the Stack', stacked && !left, { stacked, left });
+  await ev("window.wrizoTheme.set('machina'); null"); await sleep(1200);
+  await ev("location.hash = '#/'; null"); await sleep(500); await ev("location.hash = '#/page/bh-page'; null"); await sleep(1500);
+  await ev("window.wrizoOpenMenuAt('ink'); null"); await soft("!!document.querySelector('.wz-ink-door')", 'Draw on a Board'); await sleep(500);
+  await press('.wz-ink-door', 'Draw on a Board'); await sleep(2000);
+  const drawn = await ev("({ hash: location.hash, popup: !!document.querySelector('.board-popup-backdrop'), pen: document.querySelector('[data-board-edge=\"draw\"]')?.getAttribute('aria-pressed') ?? null })");
+  ok('H14 sent from a Page to draw, the Board comes with the pen and no Card over it', drawn.hash !== '#/page/bh-page' && !drawn.popup && drawn.pen === 'true', drawn);
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
 

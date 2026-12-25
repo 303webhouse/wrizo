@@ -204,11 +204,16 @@ for (const T of THEMES) {
           if (!nr) missed.push('the rail');
           // 6 the "..." menu (Full Screen, Sign Out)
           await goTo(`#/page/${ids[0]}`);
-          if (await click('.wz-rail-more, .gh-corner-glyph', 0, 900)) await take('more-menu'); else missed.push('the "..." menu');
+          // SUCCESSOR (POLISH, Dec 25: the "..." menu is put away before the Board, so it cannot lie over the top row). As it stood:
+          //> if (await click('.wz-rail-more, .gh-corner-glyph', 0, 900)) await take('more-menu'); else missed.push('the "..." menu');
+          if (await click('.wz-rail-more, .gh-corner-glyph', 0, 900)) { await take('more-menu'); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(400); } else missed.push('the "..." menu');
           // 7 a Board: the board, its Connect list, an open Card
           await goTo('#/page/wr-board', '.board-canvas');
           await take('board');
-          if (await click('[data-top-connect], .reorg-top-connect')) { await take('connect-list'); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300); } else missed.push('the Connect list');
+          //> (the same line, saying what stood there when it is missed)
+          //> if (await click('[data-top-connect], .reorg-top-connect')) { await take('connect-list'); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300); } else missed.push('the Connect list');
+          // SUCCESSOR (POLISH, Dec 25: a Board whose views are words keeps the top row's Connect unseen; her right-click and Bring In press it for her, and so does the walk. The list itself must still stand).
+          if (await click('[data-top-connect], .reorg-top-connect')) { await take('connect-list'); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300); } else if (await ev("(() => { const b = document.querySelector('[data-top-connect]'); if (!b) return false; b.click(); return true; })()")) { await sleep(700); if (await ev("(() => { const l = document.querySelector('[data-top-connect-list]'); if (!l) return false; const r = l.getBoundingClientRect(); return r.width > 100 && r.height > 40 && r.right <= innerWidth && getComputedStyle(l).visibility === 'visible'; })()")) { await take('connect-list'); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300); } else missed.push('the Connect list (pressed, and no list stands)'); } else missed.push('the Connect list (no button)');
           await ev("(() => { const b = document.querySelector('.board-box'); if (!b) return false; b.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true })); return true; })()"); await sleep(900);
           await take('open-card');
         });
