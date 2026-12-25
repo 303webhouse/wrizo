@@ -355,7 +355,7 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 /* the name at the top of a shared picture of a person or a place */
 .mc-shot-name{ margin:0 0 8px; font-size:22px; font-weight:700; line-height:1.25; }
 /* HAND OVER (Fable, Dec 24): Show, then the piece alone. Nothing in the reader's page can be picked, held or opened. */
-.mc-shell .mc-top .mc-showbtn{ flex:none; min-height:44px; margin:0 12px 0 8px; }   /* at the right end of the title's line, as Done stands (Fable, the L118 join: alone on a line of its own it lay against the screen's edge) */
+.mc-shell .mc-top .mc-showbtn{ flex:none; margin:0 12px 0 8px; }   /* at the right end of the title's line, as Done stands (Fable, the L118 join: alone on a line of its own it lay against the screen's edge) */
 .mc-show{ display:flex; flex-direction:column; gap:10px; }
 .mc-pick{ display:flex; align-items:center; gap:12px; min-height:48px; }
 .mc-pick input{ width:22px; height:22px; flex:none; }
