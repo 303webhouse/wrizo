@@ -57,13 +57,13 @@ export function makeTyped(m: Making, type: Typed): void {
   m.navigate(unbornHref({ ...at, menu: type, openText: true } as Partial<UnbornDescriptor>), backTo());
 }
 /** A Board of a kind, unborn until she does something on it: Cards is today's; a Map, Storyboard or World wears its kind; Timeline and Family are their presets dealt on a new Board. */
-export function makeBoard(m: Making, kind: 'cards' | 'timeline' | 'family' | 'map' | 'storyboard' | 'world'): void {
+export function makeBoard(m: Making, kind: 'cards' | 'timeline' | 'family' | 'map' | 'storyboard' | 'world', answers?: string): void {
   const at = where(m);
   if (!at) return;
   flushAll(); flushNow();
   const back = backTo();
   if (kind === 'cards') { m.navigate(unbornHref({ ...at, kind: 'board' }), back); return; }
-  if (kind === 'timeline' || kind === 'family') { m.navigate(unbornHref({ ...at, kind: 'board', deck: kind === 'timeline' ? 'timeline' : 'people-and-houses' } as Partial<UnbornDescriptor>), back); return; }
+  if (kind === 'timeline' || kind === 'family') { m.navigate(unbornHref({ ...at, kind: 'board', ...(answers ? { deckAnswers: answers } : {}), deck: kind === 'timeline' ? 'timeline' : 'people-and-houses' } as Partial<UnbornDescriptor>), back); return; }
   m.navigate(unbornHref({ ...at, kind: 'board', named: kind } as Partial<UnbornDescriptor>), back);
 }
 /** A preset, a structure or a deck: the Guide's own Start with that one pick; a deck on a new Board. */

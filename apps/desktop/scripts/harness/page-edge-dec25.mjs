@@ -4,11 +4,11 @@
 //   E3  a press on an icon opens its menu beyond the icons: it covers neither them nor the Page; they stay; one is lit; its word is the menu's head, 22 px, and the handle is the × there
 //   E4  another icon changes the menu; the open one's icon, the × and Esc each shut it
 //   E5  a press on the closed tab opens the last menu used on that side
-//   E6  by keyboard: focus brings the icons, the arrows move among them, Enter opens
+//   E6  by keyboard: focus brings the icons, the arrows move among them and choose nothing (Ink is not picked up in passing), Enter opens the one they stand on
 //   E7  Ctrl + [ and Ctrl + ] open and shut
 //   E8  they fade while she writes and come back with the pointer
 //   E9  openMenuAt opens at a named tab, and says no to one that is not there
-//   E10 names on the icons: 72 by 66 with the word at 13 px (56 by 50 on a laptop), and the tab at rest wears Tools and Plan
+//   E10 names on the icons: 72 by 66 with the word at 13 px (64 by 54 on a laptop), and the tab at rest wears Tools and Plan
 //   E11 the Front menu's magnifier is gone; nothing of the Edge is drawn on a Board or in Nomad
 //   E12 the right side starts on Plan, as its mark says, and after that on the last one used, on the next Page too (Fable, Dec 25, 2:59 am)
 //   E13 the open Front menu is the upper one over its whole width: on a laptop it lies over the rail's side, and nothing of the rail is left standing round it; shut, the rail is back
@@ -54,7 +54,7 @@ try {
     const open = async (id, sel) => { await ev(`history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`); await app.reload(); await app.waitFor(`!document.querySelector('.wz-splash') && !!document.querySelector(${J(sel)})`, { label: id, timeout: 25000 }).catch(() => {}); await sleep(1800); };
 
     for (const [W, H] of SIZES) for (const [theme, look] of THEMES) {
-      const tag = `[${look} ${W}]`, sq = W < 1600 ? 36 : 46, nw = W < 1600 ? 56 : 72, nh = W < 1600 ? 50 : 66, gap = theme === 'plateau' ? 4 : 0;
+      const tag = `[${look} ${W}]`, sq = W < 1600 ? 36 : 46, nw = W < 1600 ? 64 : 72, nh = W < 1600 ? 54 : 66, gap = theme === 'plateau' ? 4 : 0;
       try {
         await seed(theme, W, H); await away(W, H);
         const r = await see();
@@ -100,8 +100,8 @@ try {
         ok(`${tag} E12 the right side starts on Plan, and after that on the last one used, on the next Page too`, plan.R.open && onId(plan) === 'wz-tutor-tab-plan' && onId(fresh) === 'wz-tutor-tab-plan' && next.R.open && onId(next) === 'wz-tutor-tab-links', [onId(plan), onId(fresh), next.R.open, onId(next)]);
         await away(W, H);
         await ev("(() => { const t = document.querySelector('.wz-pgedge--left [role=tab][tabindex=\"0\"]'); document.body.focus(); t.focus({ focusVisible: true }); return true; })()"); await sleep(400); const kf = await see();
-        await ev("document.querySelector('.wz-pgedge--left #wz-sliver-tab-text').focus({ focusVisible: true }); null"); await key('ArrowDown', 'ArrowDown'); const ka = await ev("document.activeElement?.id"); await key('Enter', 'Enter'); await sleep(900); const ke = await see();
-        ok(`${tag} E6 by keyboard: focus brings the icons, the arrow moves among them, Enter opens`, kf.L.seen > 0.9 && /^wz-sliver-tab-/.test(ka) && ka !== 'wz-sliver-tab-text' && ke.L.open && ke.L.tabs.find((x) => x.id === ka)?.on, { seen: kf.L.seen, ka, open: ke.L.open });
+        await ev("document.querySelector('.wz-pgedge--left #wz-sliver-tab-text').focus({ focusVisible: true }); null"); await key('ArrowDown', 'ArrowDown'); const ka = await ev("document.activeElement?.id"), passed6 = await see(); await key('ArrowDown', 'ArrowDown'); const kb = await ev("document.activeElement?.id"); await key('Enter', 'Enter'); await sleep(900); const ke = await see();
+        ok(`${tag} E6 by keyboard: focus brings the icons, the arrow moves among them, Enter opens`, kf.L.seen > 0.9 && /^wz-sliver-tab-/.test(ka) && ka !== 'wz-sliver-tab-text' && passed6.L.tabs.find((x) => x.on)?.id !== ka && !passed6.L.open && kb === 'wz-sliver-tab-parts' && ke.L.open && ke.L.tabs.find((x) => x.on)?.id === kb, { seen: kf.L.seen, ka, kb, chosen: passed6.L.tabs.find((x) => x.on)?.id, open: ke.L.open });
         await key('Escape', 'Escape'); await sleep(500);
         await ev("document.querySelector('.forward-only-editor').focus(); null");
         const keys = []; for (const [k, code] of [['[', 'BracketLeft'], ['[', 'BracketLeft'], [']', 'BracketRight'], [']', 'BracketRight']]) { await key(k, code, 2); await sleep(700); const v = await see(); keys.push([v.L.open, v.R.open]); }

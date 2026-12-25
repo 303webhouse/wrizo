@@ -251,7 +251,7 @@ export type DeskTermId =
   // THE WEB, a view of a Board (VISUAL-B, Dec 24; studio/web/; links-web-index-brief-dec24.md, A)
   | 'boardModeWeb' | 'webEmpty' | 'webTieOne' | 'webTies' | 'webNamedNone' | 'webNamedOne' | 'webNamed' | 'webOpenCard' | 'webOnly' | 'webAll'
   // THE CHARACTER SCREEN (VISUAL-B, Dec 24; reorg/character/; character-screen-brief-dec24.md)
-  | 'whoFull' | 'whoAbout' | 'whoNoLines' | 'whoNoEvents' | 'whoParent' | 'whoPartner' | 'whoChild' | 'whoAt' | 'arrowName' | 'arrowTurn' | 'arrowWord' | 'arrowRemove' | 'boardEdgeTools' | 'boardEdgeAbout' | 'boardEdgeCard' | 'boardEdgeLine' | 'boardEdgeDraw' | 'boardEdgePicture' | 'boardEdgePage' | 'boardEdgePreset' | 'boardEdgeBring' | 'boardEdgeFeedback' | 'boardViewCards' | 'boardViewFamily' | 'boardViewMore' | 'cardWriteThis' | 'boardViewFilter' | 'whoSeatOf'
+  | 'whoFull' | 'whoAbout' | 'whoNoLines' | 'whoNoEvents' | 'whoParent' | 'whoPartner' | 'whoChild' | 'whoAt' | 'arrowName' | 'arrowTurn' | 'arrowWord' | 'arrowRemove' | 'boardEdgeTools' | 'boardEdgeAbout' | 'boardEdgeCard' | 'boardEdgeLine' | 'boardEdgeDraw' | 'boardEdgePicture' | 'boardEdgePage' | 'boardEdgePreset' | 'boardEdgeBring' | 'boardEdgeFeedback' | 'boardViewCards' | 'boardViewFamily' | 'boardViewMore' | 'cardWriteThis' | 'boardViewFilter' | 'boardViewMap' | 'boardViewTimeline' | 'whoSeatOf'
   // THE SCRIPT CHANGED (VISUAL-B, Dec 24; components/board/SheetDot.tsx)
   | 'sheetChanged'
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a)
@@ -338,6 +338,7 @@ export type DeskTermId =
   // the disclosure's v3 body: v2 plus the writer's Bible as a third traveler [deskLexicon §10]
   | 'tutorDisclosureBodyV3'
   // the disclosure's v4 body, rendered above v3 (v3 stands verbatim beneath it, unedited) [deskLexicon §11]
+  | 'settingsFreePrompts' | 'fbOnPage' | 'fbTitle' | 'fbAsk' | 'fbAskNote' | 'fbReadyReader' | 'fbReadyFacts' | 'fbReadySlow' | 'fbOwn' | 'fbChecks' | 'fbChecksSub' | 'fbKeeps' | 'fbFactsOne' | 'fbFactsMany'
   | 'tutorDisclosureBodyV4'
   // the agreement before her first send, and the line under Ask [components/TutorAgree.tsx]
   | 'tutorAgreeLine' | 'tutorAgreeYes' | 'tutorMadeByAi'

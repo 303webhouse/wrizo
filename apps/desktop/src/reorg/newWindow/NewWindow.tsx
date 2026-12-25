@@ -171,6 +171,10 @@ function Window({ ask }: { ask: NewAsk }) {
           <button type="button" className="wz-new-link" data-new-import="" onClick={() => { const from = pageInAddress(); closeNew(); navigate('/import', from ? { state: { importFrom: from } } : undefined); }}>
             <Art d="M14 20V7M9 12l5-5 5 5M6 5V3h16v2M6 23v2h16v-2" size={16} />{t('reorgImportDraft')}
           </button>
+          {/* it leaves the one list, so it stands here beside the other Import (Fable, Dec 25, 4:05 and 4:11 am) */}
+          <button type="button" className="wz-new-link" data-new-import-notes="" onClick={() => { const from = pageInAddress(); closeNew(); navigate('/import-notes', from ? { state: { importFrom: from } } : undefined); }}>
+            <Art d="M3 7h8l3 3h11v13H3zM14 13v7M10.500 16.500h7" size={16} />{t('reorgImportNotes')}
+          </button>
           {mineCount > 0 && <button type="button" className="wz-new-link" data-new-mine="" onClick={() => setView('mine')}>{t('myPresets')} <span>{mineCount}</span></button>}
         </div>
       </>

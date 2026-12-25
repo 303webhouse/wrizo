@@ -92,6 +92,7 @@
 :root[data-theme='machina']:not(#_) .wz-pgedge-head .reorg-dockind-menu, :root[data-theme='machina']:not(#_) .wz-pgedge-head .reorg-dockind-menu :is(button, input, textarea, label, div, p, span){ font-family:var(--font-contentLabel); }
 /* in the head the + and its mark stand like the × beside them, with no box; From a Preset open wears none either; a story's picture stands beside its name and the groups' heads are in Title Case */
 :root[data-theme]:not(#_) .wz-pgedge-head :is(.reorg-dockind-btn, .reorg-parts-tool):not(:focus-visible){ border:0; background:none; }
+:root[data-theme]:not(#_) .wz-pgedge-head :is(.reorg-dockind-btn, .reorg-parts-tool):is(:hover, [aria-expanded='true']){ background:color-mix(in srgb, var(--text-hi) 9%, transparent); }   /* both fill when pointed at (Fable, 4:11 am) */
 :root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind-from:not(:focus-visible){ outline:0; }
 :root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind-story{ justify-content:flex-start; gap:10px; }
 :root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind-world{ font-family:var(--font-contentLabel); font-size:12px; letter-spacing:normal; text-transform:none; }
