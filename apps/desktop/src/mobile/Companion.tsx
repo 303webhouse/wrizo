@@ -139,6 +139,17 @@ export function Companion(): ReactNode {
     window.addEventListener('storage', other);
     return () => { live = false; document.removeEventListener('visibilitychange', shown); window.removeEventListener('online', back); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
   }, []);
+  // THE WAY BACK ASKS FIRST (public/sw-off.js): a window holding words she has typed, by the same rule as the reload below, answers that it is
+  const holding = useRef(false);
+  holding.current = !!(sheet || adding || toDesk) || route.at === 'write' || route.at === 'sketch';
+  useEffect(() => {
+    const sw = navigator.serviceWorker;
+    if (!sw) return undefined;
+    const ask = (e: MessageEvent) => { if (e.data !== 'wrizo-way-back') return; if (!holding.current) flushForReload(); e.ports[0]?.postMessage(holding.current ? 'holding' : 'clear'); };
+    sw.addEventListener('message', ask);
+    sw.startMessages();
+    return () => sw.removeEventListener('message', ask);
+  }, []);
   // a newer build of Wrizo is out: this one has stopped syncing, so it reloads itself, once nothing is being typed
   useEffect(() => { if (stale && !sheet && !adding && !toDesk && route.at !== 'write' && route.at !== 'sketch') { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk, route.at]);
 
