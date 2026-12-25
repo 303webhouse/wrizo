@@ -13,7 +13,12 @@ import { encodeDeckAnswers } from '../../store/unbornPage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { openShortcuts } from '../../store/shortcuts';
 import { openExportWindow } from '../exportDoor';
-import { openSearch, showTags, toggleReplace } from '../search/searchStore';
+import { openSearch, setTagQ, showTags, toggleReplace } from '../search/searchStore';
+import { useSearchMarks } from '../search/searchMarks';
+import { setCaretOffset } from '../../store/caretOffset';
+import { tagList } from '../../store/tagOps';
+import { notesIn } from '../../store/notesGate';
+import { useTheme } from '../../store/theme';
 import { wantCard } from '../cardJump';
 import { FIND_TOOLS, type FindIcon, type FindTool } from './findTools';
 import { findInWork, type Found } from './findWork';
@@ -48,7 +53,27 @@ export function closeFind(leaving = false): void {
 const useShown = (): boolean => useSyncExternalStore((l) => { subs.add(l); return () => { subs.delete(l); }; }, () => shown);
 
 /** The tools offered before she types (the field seat: "suggests some"). */
-const FIRST = ['export', 'footnote', 'names', 'themes', 'trash', 'shortcuts'];
+const FIRST = ['export', 'footnote', 'names', 'themes', 'tags', 'trash', 'shortcuts'];
+
+/** A FIND GOES THERE AND IS LIT (Fable, Dec 25, 5:13 am): on the Page it is on (hers now, or the one just opened), the word is marked as the Search panel marks it (one code: useSearchMarks) and her caret
+ *  stands after it; the light goes at her next key or press. */
+function FindLight({ word, pos, done }: { word: string; pos: number; done: () => void }) {
+  useSearchMarks(word, pos);
+  useEffect(() => {
+    let caret = 0, tries = 0;
+    const stand = () => {
+      const page = document.querySelector<HTMLElement>('.forward-only-editor');
+      if (!page) { if (tries++ < 60) caret = window.setTimeout(stand, 50); return; }
+      page.focus({ preventScroll: true });
+      setCaretOffset(page, pos + word.length);
+    };
+    caret = window.setTimeout(stand, 80);
+    const off = (e: Event) => { if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes((e as KeyboardEvent).key)) return; done(); };
+    const listen = window.setTimeout(() => { document.addEventListener('keydown', off, true); document.addEventListener('pointerdown', off, true); }, 120);
+    return () => { window.clearTimeout(caret); window.clearTimeout(listen); document.removeEventListener('keydown', off, true); document.removeEventListener('pointerdown', off, true); };
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
 
 const PATHS: Record<FindIcon | 'card' | 'book', ReactNode> = {
   export: <><path d="M12 4v11" /><path d="M7 11l5 4 5-4" /><path d="M5 20h14" /></>,
@@ -112,6 +137,8 @@ export function FindOrDo() {
   const here = /^\/page\/([^/?]+)/.exec(useLocation().pathname)?.[1] ?? null;
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
+  const theme = useTheme();
+  const [found, setFound] = useState<{ entryId: string; word: string; pos: number } | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -131,14 +158,19 @@ export function FindOrDo() {
   const at_ = here ? getJournalEntry(here) ?? null : null;
   const tools = !open ? [] : (word.length < 2 ? FIRST.map((id) => FIND_TOOLS.find((x) => x.id === id)!)
     : FIND_TOOLS.filter((x) => t(x.word).toLowerCase().includes(word) || x.everyday.some((w) => w.includes(word)))).filter((x) => opensHere(x, at_)).slice(0, 6);
-  const rows = work.length + tools.length;
-  if (!open || quiet) return null;
+  // a tag's own name finds the tag (the panel's Tags holds Rename and merge)
+  const tagWord = word.replace(/^#/, '');
+  const tags = open && tagWord.length >= 2 && notesIn(theme) && opensHere(FIND_TOOLS.find((x) => x.id === 'tags')!, at_) ? tagList().filter((x) => x.key.includes(tagWord)).slice(0, 3) : [];
+  const rows = work.length + tools.length + tags.length;
+  const light = found && here === found.entryId ? <FindLight key={`${found.entryId}-${found.pos}`} word={found.word} pos={found.pos} done={() => setFound(null)} /> : null;
+  if (!open || quiet) return light;
 
   const goWork = (f: Found): void => {
     closeFind(true);
     const e = getJournalEntry(f.entryId);
     if (!e) return;
     if (f.boxId) wantCard(f.entryId, f.boxId);
+    else if (f.pos != null) setFound({ entryId: f.entryId, word: q.trim(), pos: f.pos });
     if (f.entryId !== here) navigate(routeForEntry(e));
   };
   const goTool = (x: FindTool): void => {
@@ -165,7 +197,8 @@ export function FindOrDo() {
     if (x.go === 'say') return;   // where it is, said on its own line
     openHome(x);
   };
-  const take = (i: number): void => { if (i < work.length) goWork(work[i]); else if (tools[i - work.length]) goTool(tools[i - work.length]); };
+  const goTag = (tag: string): void => { closeFind(true); openSearch('bar'); showTags(); setTagQ(tag); };
+  const take = (i: number): void => { if (i < work.length) goWork(work[i]); else if (tools[i - work.length]) goTool(tools[i - work.length]); else if (tags[i - work.length - tools.length]) goTag(tags[i - work.length - tools.length].tag); };
   const toolAt = (x: FindTool): number => (word.length < 2 ? -1 : t(x.word).toLowerCase().indexOf(word));
   const row = (i: number, key: string, icon: ReactNode, label: ReactNode, where: string) => (
     <li key={key} role="option" aria-selected={i === at} id={`wz-find-${i}`} className="wz-find-row" data-find-row={key} onMouseMove={() => setAt(i)} onClick={() => take(i)}>
@@ -198,6 +231,7 @@ export function FindOrDo() {
             <h3 className="wz-find-head">{t('findToDo')}</h3>
             <ul role="listbox">{tools.map((x, i) => row(work.length + i, x.id, <Icon of={x.icon} />, <Marked text={t(x.word)} at={toolAt(x)} len={word.length} />, x.home.map((h) => t(h)).join(', ')))}</ul>
           </>}
+          {tags.length > 0 && <ul role="listbox">{tags.map((x, i) => row(work.length + tools.length + i, `tag-${x.key}`, <Icon of="check" />, `#${x.tag.replace(/^#/, '')}`, t('reorgSearchTags')))}</ul>}
           {!rows && word.length >= 2 && <p className="wz-find-none">{t('findNone').replace('{q}', () => q.trim())}</p>}
         </div>
       </div>
