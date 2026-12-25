@@ -280,7 +280,8 @@ export function useChromeDissolve({
   // Own the session lifetime for this surface; tear down so chrome never sticks.
   useEffect(() => {
     beginSession(surface);
-    return () => { clearTimer(); endSession(surface); };
+    // NOR DOES IT STAY WHEN SHE LEAVES THE PAGE (TRUST, Dec 25): gone while the bars are away, or within the 400 ms of a press that brings them back and leaves, the timer above never ran and the length stayed on #root (or in Flux's rule)
+    return () => { clearTimer(); setFadeDur(null); endSession(surface); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
