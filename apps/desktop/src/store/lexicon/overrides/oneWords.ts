@@ -240,6 +240,12 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgProgressBars: 'Progress Bars',
   reorgSessionGoal: 'Goal',
   goalLabel: 'Goal',
+  // Flux's Session says what the other looks say (Fable, Dec 25, 2:08); Wire In and Unplug keep their own
+  reorgSessionTimer: { f: 'Timer' },
+  timerLabel: { f: 'Timer' },
+  reorgSessionProgress: { f: 'Progress' },
+  sessionMeterStyle: { f: 'Progress Style' },
+  progressStyleLabel: 'Progress Style',
   reorgDefaults: 'Page Defaults',
   reorgTypewriter: 'Typewriter mode',
   reorgNoProjectHeading: 'Writing on the Shelf',
