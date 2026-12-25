@@ -152,8 +152,8 @@ export class PersonView {
     const legAt = (up) => { let sum = 0, n = 0; for (let i = 0; i < P0.length; i += 3) if (R[i + 1] < 1.5 && !(this.shellArm[i / 3] > .5) && Math.abs(P0[i + 1] - G - up) < .12) { sum += R[i + 1]; n += 1; } return n ? sum / n : -8.17 + up; };
     const shell = (off, colour, o) => {
       const P = new Float32Array(P0.length); for (let i = 0; i < P.length; i += 3) { const y = R[i + 1], ax = Math.abs(R[i]); const e = off * (o.loose ? 1 + o.loose * ease(1.9, 4.6, ax) * (ax > 1.4 ? 1 : 0) + (o.belly || 0) * ease(4.4, 1.8, y) * (ax < 1.6 ? 1 : 0) : 1) * (o.snug ? 1 - o.snug * ease(-1.3, .1, y) : 1) * (o.taper ? 1 - o.taper * ease(o.hem + 1.6, o.hem + .5, y) : 1); for (let d = 0; d < 3; d++) P[i + d] = P0[i + d] + N0[i + d] * e; }
-      const cut = { hem: o.hem ?? -99, waist: o.waist ?? 99, sleeve: o.sleeve ?? 9, noArms: !!o.noArms, neckY: o.neckY ?? 5.95, neckW: o.neckW ?? .82, neckH: o.neckH ?? .55, trim: o.trim || 0 };
-      const layer = o.layer ?? 2; shells.push({ P, cut, layer, colour, o }); covers.push({ layer, cover: coverOf(keptBy(cut)) });
+      const cut = { hem: o.hem ?? -99, waist: o.waist ?? 99, sleeve: o.sleeve ?? 9, noArms: !!o.noArms, neckY: o.neckY ?? 5.95, neckW: o.neckW ?? .82, neckH: o.neckH ?? .55, trim: o.trim || 0, vee: o.vee, open: o.open };
+      const layer = o.layer ?? 2, cover = coverOf(keptBy(cut)); shells.push({ P, cut, layer, colour, o, cover }); covers.push({ layer, cover });
       if (!o.under) this.outer.push({ p: P, n: N0, keep: (i) => { const a = this.shellArm[i / 3] > .5, y = R[i + 1]; return y >= cut.hem && (a || y <= cut.waist) && !(cut.noArms && a); } });
       return P;
     };
@@ -163,9 +163,12 @@ export class PersonView {
     const sandals = (colour) => this.sandals(out, mesh, fp, G, colour);
     // a skirt covers what is under it from the waist to its hem
     const hung = (layer, from, to) => covers.push({ layer, cover: (v) => (v[9] >= .5 ? -1 : Math.min(from - v[7], v[7] - to)) });
-    const skirt = (topY, botY, off, colour, o = {}) => { const keep = (x, y, z, i) => this.shellArm[i] < .3; const g = reach([{ p: P0, keep }], waist[0], waist[2] + .05, topY, botY, 60, 144); const h = hang(g, { off, rnd, folds: o.folds ?? 15, depth: o.depth ?? .22, when: o.when ?? 1, flare: o.flare ?? .006, gather: o.gather ?? 0, soft: 5, open: o.open }); const M = mesh(h, colour, { ...o, name: o.name || 'Skirt' }); this.skirtP = h; hung(o.layer ?? 2.5, wr + (topY - waist[1]), legAt(botY - G)); return M; };
+    const skirt = (topY, botY, off, colour, o = {}) => { const keep = (x, y, z, i) => this.shellArm[i] < .3; const g = reach([{ p: P0, keep }], waist[0], waist[2] + .05, topY, botY, 60, 144); const h = hang(g, { off, rnd, folds: o.folds ?? 15, depth: o.depth ?? .22, when: o.when ?? 1, flare: o.flare ?? .006, gather: o.gather ?? 0, soft: 5, open: o.open }); const M = mesh(h, colour, { ...o, name: o.name || 'Skirt' }); this.skirtP = h; if (!o.open) hung(o.layer ?? 2.5, wr + (topY - waist[1]), legAt(botY - G)); return M; };   // an open skirt covers nothing: what is under it shows
+    // how far forward the clothes reach at a place, for what is laid on them (a chain, a lapel)
+    const front = (x, y) => { let z = -9; for (const q of this.outer) for (let i = 0; i < q.p.length; i += 3) if (q.p[i + 2] > z && Math.abs(q.p[i] - x) < .14 && Math.abs(q.p[i + 1] - y) < .14 && q.keep(i)) z = q.p[i + 2]; return z; };
+    const dark = (c) => '#' + hex(c).multiplyScalar(.62).getHexString();
     const cloak = (colour, o = {}) => { const topY = neck[1] + .22, pts = [{ p: this.skinP, keep: (x, y, z, i) => this.rest[i * 3 + 1] < 6.45 && this.rest[i * 3 + 1] > 5.2 && Math.abs(x - neck[0]) < 1.1 }, { p: P0 }, ...this.outer.map((q) => ({ p: q.p, keep: (x, y, z, i) => q.keep(i * 3) }))]; const g = reach(pts, neck[0], neck[2] - .18, topY + .18, G + (o.long ?? .5), 84, 180, 1.7); const h = hang(g, { off: .26, lip: .14, rnd, folds: 12, depth: .5, when: .75, flare: .01, soft: 5, even: 4, span: (t) => { const f = (o.front ?? .15) + .012 * Math.sin(t * 7) + .02 * t; return [f, 1 - f - .008 * Math.sin(t * 9 + 1)]; } }); mesh(h, colour, { rough: .95, name: 'Cloak' });
-      const gold = new THREE.MeshStandardMaterial({ color: '#c79a4b', metalness: 1, roughness: .32 }); let row = 0; while (g.at(row) > neck[1] - .55) row++; const NA = 181, l = [0, 1, 2].map((d) => h.P[(row * NA) * 3 + d]), r = [0, 1, 2].map((d) => h.P[(row * NA + 180) * 3 + d]); const front = (x, y) => { let z = -9; for (const q of this.outer) for (let i = 0; i < q.p.length; i += 3) if (q.p[i + 2] > z && Math.abs(q.p[i] - x) < .14 && Math.abs(q.p[i + 1] - y) < .14 && q.keep(i)) z = q.p[i + 2]; return z; }; const cp = []; for (let i = 0; i <= 14; i++) { const t = i / 14, x = lerp(l[0], r[0], t), y = lerp(l[1], r[1], t) - .32 * Math.sin(Math.PI * t); cp.push(new THREE.Vector3(x, y, i === 0 ? l[2] : i === 14 ? r[2] : Math.max(lerp(l[2], r[2], t), front(x, y) + .05))); } const chain = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cp), 90, .028, 8), gold); chain.castShadow = true; chain.name = 'Clasp'; out.add(chain); for (const e of [l, r]) { const b = new THREE.Mesh(new THREE.SphereGeometry(.12, 24, 16), gold); b.scale.set(1, 1, .5); b.position.set(e[0], e[1], e[2] + .05); b.castShadow = true; b.name = 'Clasp'; out.add(b); } };
+      const gold = new THREE.MeshStandardMaterial({ color: '#c79a4b', metalness: 1, roughness: .32 }); let row = 0; while (g.at(row) > neck[1] - .55) row++; const NA = 181, l = [0, 1, 2].map((d) => h.P[(row * NA) * 3 + d]), r = [0, 1, 2].map((d) => h.P[(row * NA + 180) * 3 + d]); const cp = []; for (let i = 0; i <= 14; i++) { const t = i / 14, x = lerp(l[0], r[0], t), y = lerp(l[1], r[1], t) - .32 * Math.sin(Math.PI * t); cp.push(new THREE.Vector3(x, y, i === 0 ? l[2] : i === 14 ? r[2] : Math.max(lerp(l[2], r[2], t), front(x, y) + .05))); } const chain = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cp), 90, .028, 8), gold); chain.castShadow = true; chain.name = 'Clasp'; out.add(chain); for (const e of [l, r]) { const b = new THREE.Mesh(new THREE.SphereGeometry(.12, 24, 16), gold); b.scale.set(1, 1, .5); b.position.set(e[0], e[1], e[2] + .05); b.castShadow = true; b.name = 'Clasp'; out.add(b); } };
     const belt = (y, colour, off = .2, name = 'Belt', wide = .17, buckle = true) => { const g = reach([{ p: P0, keep: (x, yy, z, i) => this.shellArm[i] < .3 }], waist[0], waist[2], y + wide, y - wide, 7, 120); const h = hang(g, { off, rnd: () => .5, folds: 0, depth: 0, flare: 0, soft: 8, even: 0 }); mesh(h, colour, { rough: .5, weave: 0, name }); if (!buckle) return; const r = h.R[3 * 120]; const b = new THREE.Mesh(new THREE.TorusGeometry(.17, .035, 10, 4), new THREE.MeshStandardMaterial({ color: '#c79a4b', metalness: 1, roughness: .32 })); b.rotation.z = Math.PI / 4; b.scale.set(1.15, 1, 1); b.position.set(waist[0], y, waist[2] + r + .04); b.castShadow = true; b.name = 'Buckle'; out.add(b); };
 
     // UNDER EVERYTHING, so nothing ever shows a gap: linen on the trunk, and her own skin on the thighs (the body's skin in the data ends below the knee). Each is cut away wherever something covers it
@@ -181,7 +184,10 @@ export class PersonView {
     else if (legsW.piece === 'shorts') shell(.09, legsW.color, { name: 'Shorts', snug: .45, waist: 2.65, hem: legAt(5.6), under: true, noArms: true, layer: 1 });
     // the trunk
     const linen = '#d8ccb2';
-    if (top.piece === 'shirt') shell(.07, top.color, { name: 'Shirt', sleeve: .97, hem: wr - .6, neckY: 6.0, neckW: .62, neckH: .75, loose: .7 });
+    if (top.piece === 'shirt') { shell(.07, top.color, { name: 'Shirt', sleeve: .97, hem: wr - .6, neckY: 6.0, neckW: .62, neckH: .75, loose: .7 }); if (!(top.fromSet && s.outfit === 'traveller')) this.collar(mesh, neck, top.color); }   // the traveller's shirt had none before the wardrobe, and has none
+    else if (top.piece === 'tshirt') shell(.055, top.color, { name: 'T-Shirt', sleeve: .3, hem: wr - .55, neckY: 6.0, neckW: .68, neckH: .62 });
+    else if (top.piece === 'wrap') shell(.085, top.color, { name: 'Wrap', sleeve: .9, hem: wr - 1.5, neckY: 6.05, neckW: .5, neckH: .4, loose: .9, vee: { y: 4.15, slope: 2.0, x: .18 }, trim: .05, trimC: dark(top.color) });
+    else if (top.piece === 'sweater') shell(.12, top.color, { name: 'Sweater', sleeve: .97, hem: wr - .9, neckY: 6.05, neckW: .5, neckH: .4, loose: .6, trim: .07, trimC: dark(top.color) });
     else if (top.piece === 'tunic') shell(.075, top.color, { name: s.outfit === 'worker' && top.fromSet ? 'Work Shirt' : 'Tunic', sleeve: s.outfit === 'worker' && top.fromSet ? .55 : .7, hem: wr - 1.0, neckY: 5.98, neckW: .7, neckH: .8, loose: .5 });
     else if (top.piece === 'bodice') shell(.05, top.color, { name: 'Bodice', sleeve: .55, hem: wr - .4, neckY: 5.9, neckW: 1.0, neckH: .7, trim: .035, trimC: '#d9b765', rough: .5, weave: .2 });
     else if (top.piece === 'breastplate') { shell(.08, '#5a5146', { name: 'Gambeson', sleeve: .98, hem: wr - .6, neckY: 6.1, neckW: .6, neckH: .4, loose: .4 }); this.plate(shell, wr, top.color); }
@@ -190,10 +196,14 @@ export class PersonView {
     else if (legsW.piece === 'shortskirt') skirt(waist[1] + .05, G + 5.6, .12, legsW.color, { name: 'Short Skirt', folds: 15, depth: .3, flare: .03, layer: 1.5 });
     // over it
     if (over.piece === 'jerkin') { shell(.17, over.color, { name: 'Jerkin', hem: wr - .35, sleeve: .16, neckY: 5.98, neckW: .8, neckH: 1.0, trim: .04, trimC: '#caa564', layer: 3 }); skirt(waist[1] - .1, waist[1] - 3.9, .16, over.color, { folds: 11, depth: .16, layer: 3 }); }
+    else if (over.piece === 'jacket') { shell(.16, over.color, { name: 'Jacket', sleeve: .98, hem: wr - .7, neckY: 6.0, neckW: .56, neckH: .6, loose: .5, open: .1, layer: 3 }); this.collar(mesh, neck, over.color, .17); }
+    else if (over.piece === 'longcoat') { shell(.17, over.color, { name: 'Long Coat', sleeve: 1.0, hem: wr - .35, neckY: 6.05, neckW: .6, neckH: .5, loose: .9, vee: { y: 4.3, slope: 2.2 }, layer: 3 }); skirt(waist[1] + .02, G + 3.0, .19, over.color, { name: 'Coat Skirt', folds: 9, depth: .22, open: (a) => a < .07 || a > .93, layer: 3 }); this.lapels(mesh, front, neck, over.color, { y: 4.3, slope: 2.2 }); }
+    else if (over.piece === 'suitjacket') { shell(.16, over.color, { name: 'Suit Jacket', sleeve: .98, hem: wr - 1.15, neckY: 6.05, neckW: .5, neckH: .4, loose: .35, vee: { y: 3.35, slope: 3.2 }, layer: 3 }); this.lapels(mesh, front, neck, over.color, { y: 3.35, slope: 3.2 }); }
     else if (over.piece === 'robe') { shell(.09, over.color, { name: 'Robe', sleeve: 1.0, hem: wr - .4, neckY: 6.0, neckW: .52, neckH: .95, loose: 2.0, trim: .05, trimC: s.cloth3, layer: 3 }); skirt(waist[1] + .05, G + .18, .13, over.color, { name: 'Robe Skirt', folds: 17, depth: .42, flare: .012, when: .9, layer: 3 }); }
     if (top.piece === 'breastplate') skirt(waist[1], waist[1] - 2.6, .2, s.cloth1, { name: 'Tabard', folds: 14, depth: .2, layer: 3 });
     // waist
-    if (hands.piece === 'belt') belt(waist[1] - (over.piece === 'jerkin' ? .08 : .5), hands.color, over.piece === 'jerkin' ? .27 : .16);
+    const coat = over.piece === 'jacket' || over.piece === 'longcoat' || over.piece === 'suitjacket';
+    if (hands.piece === 'belt') belt(waist[1] - (over.piece === 'jerkin' ? .08 : coat ? .35 : .5), hands.color, over.piece === 'jerkin' ? .27 : coat ? .25 : .16);
     else if (hands.piece === 'sash') belt(waist[1] - (over.piece === 'robe' ? .06 : .05), hands.color, over.piece === 'robe' ? .25 : .2);
     if (top.piece === 'breastplate') belt(waist[1] - .02, '#4a2f1d', .3);
     // feet
@@ -206,6 +216,17 @@ export class PersonView {
     void linen;
 
     // the shells, each cut to its own shape and away where something lies over it
+    // a piece under another lies inside it wherever that one covers it, however thick each is cut: the one below is drawn in, the upper ones first
+    const far = (P, i) => Math.hypot(P[i] - P0[i], P[i + 1] - P0[i + 1], P[i + 2] - P0[i + 2]), layered = [...shells].sort((a, b) => b.layer - a.layer);
+    const corner = (k) => [0, 0, 0, 0, 0, 0, R[k * 3], R[k * 3 + 1], R[k * 3 + 2], this.shellArm[k]];
+    for (const g of layered) for (const h of layered) {
+      if (h.layer <= g.layer) continue;
+      for (let i = 0, k = 0; i < P0.length; i += 3, k++) {
+        const dg = far(g.P, i), dh = far(h.P, i) - .012;
+        if (dg <= dh || h.cover(corner(k)) < -.25) continue;
+        const t = Math.max(0, dh) / dg; for (let d = 0; d < 3; d++) g.P[i + d] = P0[i + d] + (g.P[i + d] - P0[i + d]) * t;
+      }
+    }
     const known = new Map();
     for (const g of shells) {
       const covered = covers.filter((c) => c.layer > g.layer).map((c) => (c.away ??= (v) => TUCK - c.cover(v)));
@@ -232,6 +253,32 @@ export class PersonView {
     const r = new Float32Array(NY * NA); for (const i of idx) { const y = (P[i + 1] - lo) / (hi - lo) * (NY - 1), x = P[i] - cx, z = P[i + 2] - cz, a = ((Math.atan2(x, z) / 6.2832) * NA + NA) % NA, d = Math.hypot(x, z); for (const Y of [Math.floor(y), Math.ceil(y)]) for (const A of [Math.floor(a), Math.ceil(a) % NA]) r[Math.min(NY - 1, Y) * NA + A] = Math.max(r[Math.min(NY - 1, Y) * NA + A], d); }
     for (let pass = 0; pass < 14; pass++) { const w = r.slice(); for (let y = 0; y < NY; y++) for (let a = 0; a < NA; a++) { let s = 0, c = 0; for (const [dy, da] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0, 2], [0, -2]]) { const v = w[Math.min(NY - 1, Math.max(0, y + dy)) * NA + ((a + da + NA) % NA)]; if (v > 0) { s += v; c++; } } r[y * NA + a] = c ? Math.max(pass < 5 ? w[y * NA + a] : 0, s / c) : 0; } }
     for (const i of idx) { const y = (P[i + 1] - lo) / (hi - lo) * (NY - 1), x = P[i] - cx, z = P[i + 2] - cz, a = ((Math.atan2(x, z) / 6.2832) * NA + NA) % NA, d = Math.hypot(x, z); const y0 = Math.min(NY - 2, Math.floor(y)), fy = y - y0, a0 = Math.floor(a), fa = a - a0, g = (Y, A) => r[Y * NA + (A % NA)]; const R0 = (g(y0, a0) * (1 - fa) + g(y0, a0 + 1) * fa) * (1 - fy) + (g(y0 + 1, a0) * (1 - fa) + g(y0 + 1, a0 + 1) * fa) * fy; const edge = ease(5.5, 4.9, R[i + 1]) * ease(wr - .5, wr + .2, R[i + 1]) * ease(.45, .2, this.shellArm[i / 3]); const ridge = .07 * Math.exp(-(x * x) / .02) * (z > 0 ? 1 : 0); const k = 1 + ((R0 + ridge) / Math.max(.2, d) - 1) * edge; P[i] = cx + x * k; P[i + 2] = cz + z * k; }
+  }
+  /** a shirt's or a jacket's collar: a low band about the neck, open in front, its two points folded out */
+  collar(mesh, neck, colour, off = .085) {
+    const P0 = this.skinP, y0 = neck[1] + .02, ring = [];
+    for (let i = 0; i < P0.length; i += 3) if (Math.abs(P0[i + 1] - y0) < .1 && Math.hypot(P0[i] - neck[0], P0[i + 2] - neck[2]) < 1.1) ring.push([P0[i], P0[i + 2]]);
+    if (ring.length < 8) return;
+    const cx = ring.reduce((a, q) => a + q[0], 0) / ring.length, cz = ring.reduce((a, q) => a + q[1], 0) / ring.length, n = 30, gap = .42;
+    const reach = Array.from({ length: n + 1 }, (_, k) => { const a = gap + (Math.PI * 2 - gap * 2) * k / n; let r = 0; for (const [x, z] of ring) { const th = Math.atan2(x - cx, z - cz); if (Math.abs(Math.atan2(Math.sin(th - a), Math.cos(th - a))) < .3) r = Math.max(r, Math.hypot(x - cx, z - cz)); } return [a, r || .5]; });
+    const P = [], I = [];
+    reach.forEach(([a, r]) => { P.push(cx + Math.sin(a) * (r + off), y0 - .06, cz + Math.cos(a) * (r + off), cx + Math.sin(a) * (r + off + .06), y0 + .2, cz + Math.cos(a) * (r + off + .06)); });
+    for (let k = 0; k < n; k++) { const o = k * 2; I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); }
+    for (const end of [0, n]) { const [a, r] = reach[end], side = end ? -1 : 1, at = P.length / 3; P.push(cx + Math.sin(a) * (r + off + .07), y0 + .18, cz + Math.cos(a) * (r + off + .07), cx + side * .5, y0 - .2, cz + Math.cos(a) * (r + off) + .14, cx + side * .12, y0 - .34, cz + Math.cos(a) * (r + off) + .22, cx + Math.sin(a) * (r + off), y0 - .06, cz + Math.cos(a) * (r + off)); I.push(at, at + 1, at + 2, at, at + 2, at + 3); }
+    mesh({ P: Float32Array.from(P), I: Uint32Array.from(I) }, colour, { rough: .8, weave: .4, name: 'Collar' });
+  }
+  /** a coat's lapels, lying along its V */
+  lapels(mesh, front, neck, colour, vee) {
+    for (const side of [1, -1]) {
+      const P = [], I = [], n = 16, top = neck[1] - .1, from = vee.y + .05;
+      for (let k = 0; k <= n; k++) {
+        const t = k / n, y = from + (top - from) * t, x = side * Math.min(.85, (y - vee.y) / vee.slope), wide = .34 * Math.sin(Math.PI * Math.min(1, t * .92 + .06)) + .03;
+        const z = front(x + side * wide * .4, y); if (z < -5) continue;
+        P.push(x, y, z + .05, x + side * wide, y - .03, front(x + side * wide, y) > -5 ? front(x + side * wide, y) + .04 : z);
+      }
+      for (let k = 0; k + 3 < P.length / 3; k += 2) I.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
+      if (I.length) mesh({ P: Float32Array.from(P), I: Uint32Array.from(I) }, colour, { rough: .7, weave: .5, name: 'Lapels' });
+    }
   }
   /** sandals: a sole under each bare foot, two straps over it and one about the ankle */
   sandals(out, mesh, fp, G, colour) {

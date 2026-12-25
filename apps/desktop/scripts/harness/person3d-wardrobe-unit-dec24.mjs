@@ -39,8 +39,8 @@ const seeded = (seed) => () => ((seed = (seed * 1103515245 + 12345) % 2147483648
 /** people in any set, with any of the pieces the window offers on the rows it offers */
 function crowd(M, count) {
   const r = seeded(7), one = (l) => l[Math.floor(r() * l.length)];
-  const offered = { legs: ['set', 'none', 'leggings', 'trousers', 'shorts', 'shortskirt', 'longskirt'], feet: ['set', 'none', 'tallboots', 'ankleboots', 'shoes', 'sandals'] };
-  return Array.from({ length: count }, () => ({ ...M.N.anyone(r, 'painted'), outfit: one(M.N.OUTFITS), legs: one(offered.legs), feet: one(offered.feet) }));
+  const offered = { top: ['set', 'none', 'tunic', 'shirt', 'tshirt', 'bodice', 'wrap', 'sweater', 'breastplate'], over: ['set', 'none', 'jerkin', 'jacket', 'longcoat', 'robe', 'suitjacket'], legs: ['set', 'none', 'leggings', 'trousers', 'shorts', 'shortskirt', 'longskirt'], feet: ['set', 'none', 'tallboots', 'ankleboots', 'shoes', 'sandals'] };
+  return Array.from({ length: count }, () => ({ ...M.N.anyone(r, 'painted'), outfit: one(M.N.OUTFITS), top: one(offered.top), over: one(offered.over), legs: one(offered.legs), feet: one(offered.feet) }));
 }
 
 async function checks(over, people) {
@@ -106,16 +106,19 @@ async function checks(over, people) {
   const old = M.N.toNumbers({ ...M.N.fresh(), sex: 0.8, outfit: 'gown', cloth1: M.N.CLOTHS[4], hair: 'bun' }).slice(0, 80), back = M.N.fromNumbers(old), w = M.worn(back), again = M.N.toNumbers(back);
   ok('W3 a person kept before opens the same, number for number, in her set\'s pieces', again.slice(0, 80).join() === old.join() && again.length === 91 && again.slice(80).every((q) => q === 0) && M.ROWS.every((r) => w[r].fromSet) && w.top.piece === 'bodice' && w.top.color === M.N.CLOTHS[4] && w.legs.piece === 'longskirt' && w.legs.color === M.N.CLOTHS[4] && w.feet.piece === 'shoes' && w.hands.color === '#d9b765', { w, tail: again.slice(80) });
   // W4: the names in her file
-  const NAME = { leggings: ['Leggings'], trousers: ['Trousers'], shorts: ['Shorts'], shortskirt: ['Short Skirt'], longskirt: ['Skirt', 'Gown Skirt'], tallboots: ['Boots', 'Sabatons'], ankleboots: ['Boots', 'Shoes'], shoes: ['Shoes'], sandals: ['Sandals'] };
+  const NAME = { tunic: ['Tunic', 'Work Shirt'], shirt: ['Shirt'], tshirt: ['T-Shirt'], bodice: ['Bodice'], wrap: ['Wrap'], sweater: ['Sweater'], breastplate: ['Breastplate'], jerkin: ['Jerkin'], jacket: ['Jacket'], longcoat: ['Long Coat'], robe: ['Robe'], suitjacket: ['Suit Jacket'], leggings: ['Leggings'], trousers: ['Trousers'], shorts: ['Shorts'], shortskirt: ['Short Skirt'], longskirt: ['Skirt', 'Gown Skirt'], tallboots: ['Boots', 'Sabatons'], ankleboots: ['Boots', 'Shoes'], shoes: ['Shoes'], sandals: ['Sandals'] };
   const wrong = [];
   const ALL = new Set(Object.values(NAME).flat());
-  for (const [who, base] of folk.slice(0, 8).entries()) {
+  // the first eight of the crowd, and one of each piece by name, so no piece goes unasked by the luck of the draw
+  const each = [['top', 'tshirt'], ['top', 'wrap'], ['top', 'sweater'], ['top', 'shirt'], ['over', 'jacket'], ['over', 'longcoat'], ['over', 'suitjacket'], ['legs', 'shorts'], ['legs', 'shortskirt'], ['legs', 'trousers'], ['feet', 'sandals'], ['feet', 'ankleboots']].map(([row, piece]) => ({ ...M.N.fromNumbers(M.N.toNumbers(M.N.fresh())), over: 'none', [row]: piece }));
+  for (const [who, base] of [...folk.slice(0, 8), ...each].entries()) {
     dress(v, base); v.made.hair = null; v.made.beard = null; v.made.brows = null; v.made.lashes = null; v.made.extras = null;
     const names = v.meshes().map((m) => m.name.replace(/ (Trim|\d+)$/, '')), wear = M.worn(base);
-    for (const row of ['legs', 'feet']) {
-      const want = NAME[wear[row].piece] ?? [], has = names.filter((q) => ALL.has(q) && (row === 'legs' ? ['Leggings', 'Trousers', 'Shorts', 'Short Skirt', 'Skirt', 'Gown Skirt'] : ['Boots', 'Sabatons', 'Shoes', 'Sandals']).includes(q));
-      // an over piece's skirt (a jerkin's, a robe's, a tabard) is its own; a legs piece hidden wholly under one is rightly not there
-      const hidden = row === 'legs' && !has.length && ['robe'].includes(wear.over.piece);
+    const OF = { top: ['Tunic', 'Work Shirt', 'Shirt', 'T-Shirt', 'Bodice', 'Wrap', 'Sweater', 'Breastplate'], over: ['Jerkin', 'Jacket', 'Long Coat', 'Robe', 'Suit Jacket'], legs: ['Leggings', 'Trousers', 'Shorts', 'Short Skirt', 'Skirt', 'Gown Skirt'], feet: ['Boots', 'Sabatons', 'Shoes', 'Sandals'] };
+    for (const row of ['top', 'over', 'legs', 'feet']) {
+      const want = NAME[wear[row].piece] ?? [], has = names.filter((q) => ALL.has(q) && OF[row].includes(q));
+      // an over piece's skirt (a jerkin's, a robe's, a tabard) is its own; a piece hidden wholly under one is rightly not there
+      const hidden = (row === 'legs' && !has.length && wear.over.piece === 'robe') || (row === 'top' && !has.length && wear.over.piece !== 'none');
       if (want.length ? !has.some((q) => want.includes(q)) && !hidden : has.filter((q) => !(row === 'legs' && q === 'Skirt')).length) wrong.push({ who, row, piece: wear[row].piece, has });
     }
   }
@@ -125,7 +128,8 @@ async function checks(over, people) {
 
 const mut = (k, from, to) => { if (!SRCS[k].includes(from)) throw new Error('mutant anchor missing: ' + from.slice(0, 70)); return { [k]: SRCS[k].split(from).join(to) }; };
 const MUTANTS = [
-  ['an under shell stands outside', mut('view', "shell(.06, legsW.color, { name: 'Leggings', snug: .4,", "shell(.2, legsW.color, { name: 'Leggings',"), /^W1\b/],
+  // PARKED (Dec 24, step two): mut('view', "shell(.06, legsW.color, { name: 'Leggings', snug: .4,", "shell(.2, legsW.color, { name: 'Leggings',") - a thick under piece is drawn in now, so it takes both: the drawing-in off, and the leggings thick
+  ['an under shell stands outside', (() => { const two = [['if (dg <= dh || h.cover(corner(k)) < -.25) continue;', 'continue;'], ["shell(.06, legsW.color, { name: 'Leggings', snug: .4,", "shell(.2, legsW.color, { name: 'Leggings', snug: .4,"]]; let v = SRCS.view; for (const [a, z] of two) { if (!v.includes(a)) throw new Error('mutant anchor missing: ' + a); v = v.split(a).join(z); } return { view: v }; })(), /^W1\b/],
   ['nothing is cut away under what covers it', mut('view', 'const covered = covers.filter((c) => c.layer > g.layer).map(', 'const covered = [].map('), /^W1\b/],
   ['today\'s traveller as before the mend', (() => { const two = [["name: 'Leggings', snug: .4, waist: 2.6, hem: tall(inBoot)", "name: 'Leggings', snug: .4, waist: 2.6, hem: -5.1"], ['this.uSkin.uFoot.value = legAt(top - .12);', 'this.uSkin.uFoot.value = -8.17 + top - .12;']]; let v = SRCS.view; for (const [a, z] of two) { if (!v.includes(a)) throw new Error('mutant anchor missing: ' + a); v = v.split(a).join(z); } return { view: v }; })(), /^W2\b/],
   ['nothing under a short skirt', mut('view', "shell(0, s.skin, { name: 'Thighs', noArms: true, waist: -1.0,", "shell(0, s.skin, { name: 'Thighs', noArms: true, waist: -9,"), /^W2\b/],

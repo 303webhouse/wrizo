@@ -85,7 +85,7 @@ export function clipShell(g: Shell, keep: ((v: Corner) => number)[], known: Map<
 export const coverOf = (keep: ((v: Corner) => number)[]) => (v: Corner): number => { let m = Infinity; for (const d of keep) { const x = d(v); if (x < m) m = x; } return m; };
 
 /** how a garment is cut, in the body's rest places: the same sums the screen's shader does (view.ts, the cloth material) */
-export interface Cut { hem: number; waist: number; sleeve: number; noArms: boolean; neckY: number; neckW: number; neckH: number; trim: number }
+export interface Cut { hem: number; waist: number; sleeve: number; noArms: boolean; neckY: number; neckW: number; neckH: number; trim: number; /** a V cut down the front, from the point (x, y) up and out; and a front left open, half its width */ vee?: { y: number; slope: number; x?: number }; open?: number }
 const armAlong = (x: number, y: number) => { const sx = 1.55, sy = 5.15, wx = 4.25, wy = 2.75, l = Math.hypot(wx - sx, wy - sy), dx = (wx - sx) / l, dy = (wy - sy) / l; return ((Math.abs(x) - sx) * dx + (y - sy) * dy) / l; };
 /** how far down an arm a place is, -1 on the trunk; with no step between the two, or a sliver is left at the armpit */
 const armOf = (v: Corner) => -1 + (armAlong(v[6], v[7]) + 1) * smooth(0.35, 0.65, v[9]);
@@ -101,6 +101,8 @@ export function keptBy(cut: Cut): ((v: Corner) => number)[] {
     ...(cut.noArms ? [(v: Corner) => 0.42 - v[9]] : []),
     (v) => Math.max(neck(v) - 1, (-0.2 - v[8]) * 10),   // the neck is cut at the front only; with no step between, or a sliver of what lies under shows at the nape
     (v) => 6.02 - (v[8] <= 0 ? 0.1 : 0) - v[7],
+    ...(cut.vee ? [(v: Corner) => Math.max(cut.vee!.y + cut.vee!.slope * Math.abs(v[6] - (cut.vee!.x ?? 0)) - v[7], (-0.2 - v[8]) * 10)] : []),
+    ...(cut.open ? [(v: Corner) => Math.max(Math.abs(v[6]) - cut.open!, (-0.2 - v[8]) * 10)] : []),
   ];
 }
 /** where its trim runs: at the sleeve's end and about the neck */
