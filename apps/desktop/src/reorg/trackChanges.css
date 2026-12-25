@@ -17,6 +17,7 @@
 .wz-track-now{ display:block; margin-top:2px; opacity:.72; font-size:.92em; }
 .wz-track-acts{ display:none; gap:6px; padding:4px 0 6px; }
 .wz-track-row:hover, .wz-track-row:focus-within{ background:var(--track-fill); }
+.wz-track-row[data-lit]{ background:var(--track-lit); }
 .wz-track-row:hover .wz-track-acts, .wz-track-row:focus-within .wz-track-acts{ display:flex; }
 .wz-track-act{ min-height:26px; padding:0 10px; cursor:pointer; background:var(--track-fill); border:1px solid transparent; color:var(--text-hi); font:inherit; }
 .wz-track-act:hover, .wz-track-act:focus-visible{ background:var(--track-lit); outline:none; }

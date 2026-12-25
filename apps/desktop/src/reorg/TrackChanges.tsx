@@ -29,6 +29,42 @@ const settle = (id: string, make: (ps: PageSettings, words: string) => PageSetti
 };
 export const useTracked = (id: string): string => useSyncExternalStore(subscribe, () => { const t = trackOf(id); return t ? `${t.at} ${t.words.length}` : ''; });
 
+// ---- the acts, one set for the list, the box on a sign and the Page's own right-click menu ---------------------------------
+
+/** the changes as they are this moment: she may have typed since one was drawn */
+function standing(id: string, list: readonly Change[]): { kept: string; now: string; found: Change[] } | null {
+  const kept = trackOf(id)?.words;
+  if (kept === undefined) return null;
+  const now = wordsNow(id), found = changesOf(kept, now).filter((x) => list.some((c) => same(x, c)));
+  return found.length ? { kept, now, found } : null;
+}
+const redraw = (): void => { window.setTimeout(() => window.dispatchEvent(new CustomEvent('wz-track-refresh')), 0); };
+const write = (id: string, text: string, caret: number): void => { window.dispatchEvent(new CustomEvent('wz-track-write', { detail: { id, text, caret } })); };
+/** Every change put back, from the last to the first so that each keeps its place: one edit, one Undo. */
+const putBack = (kept: string, now: string, list: readonly Change[]): string => [...list].sort((a, b) => b.from - a.from).reduce((text, c) => giveBack(kept, text, c), now);
+const keep = (id: string, words: string): void => settle(id, (ps) => turnOn(ps, words, today()));
+export function acceptChanges(id: string, list: readonly Change[]): void {
+  const at = standing(id, list);
+  if (at) keep(id, [...at.found].sort((a, b) => b.keptFrom - a.keptFrom).reduce((kept, c) => accept(kept, at.now, c), at.kept));
+  redraw();
+}
+export function putBackChanges(id: string, list: readonly Change[]): void {
+  const at = standing(id, list);
+  if (at) write(id, putBack(at.kept, at.now, at.found), Math.min(...at.found.map((c) => c.from)));
+  redraw();
+}
+/** The two lines the Page's own right-click menu gains over words that hold a change. */
+export function trackMenu(id: string, sel: { start: number; end: number } | null, t: (k: 'trackAcceptOne' | 'trackAcceptMany' | 'trackPutBack') => string): { label: string; onSelect: () => void }[] {
+  const track = trackOf(id);
+  if (!track || !sel || sel.end <= sel.start) return [];
+  const touched = changesOf(track.words, wordsNow(id)).filter((c) => (c.from < sel.end && c.to > sel.start) || (c.from === c.to && c.from >= sel.start && c.from <= sel.end));
+  if (!touched.length) return [];
+  return [
+    { label: touched.length === 1 ? t('trackAcceptOne') : t('trackAcceptMany').replace('{n}', touched.length.toLocaleString('en-US')), onSelect: () => acceptChanges(id, touched) },
+    { label: t('trackPutBack'), onSelect: () => putBackChanges(id, touched) },
+  ];
+}
+
 /** The changes as they are at her last pause, while `open`; `again` compares once more, after a press. */
 function useChanges(entryId: string, open: boolean): { changes: Change[]; again: () => void } {
   const tracked = useTracked(entryId);
@@ -38,8 +74,9 @@ function useChanges(entryId: string, open: boolean): { changes: Change[]; again:
     let timer = 0;
     const later = () => { window.clearTimeout(timer); timer = window.setTimeout(() => setPause((n) => n + 1), 900); };
     document.addEventListener('input', later, true);
+    window.addEventListener('wz-track-refresh', later);
     later();
-    return () => { window.clearTimeout(timer); document.removeEventListener('input', later, true); };
+    return () => { window.clearTimeout(timer); document.removeEventListener('input', later, true); window.removeEventListener('wz-track-refresh', later); };
   }, [!!tracked, open, entryId]);   // eslint-disable-line react-hooks/exhaustive-deps
   const changes = useMemo(() => { const track = tracked && open ? trackOf(entryId) : null; return track ? changesOf(track.words, wordsNow(entryId)) : []; }, [tracked, open, pause, entryId]);
   return { changes, again: () => setPause((n) => n + 1) };
@@ -87,8 +124,6 @@ export function TrackSwitch({ entryId, open }: { entryId: string; open: boolean 
 const shown = (s: string): string => s.split('\n').map((l) => stripLine(l, { lists: true })).join(' ').replace(/\s+/g, ' ').trim().slice(0, 240);
 const same = (a: Change, b: Change) => a.kind === b.kind && a.text === b.text && a.keptFrom === b.keptFrom && a.from === b.from;
 const FOLD = 10;   // rows in a group before it folds: the ten nearest her caret
-/** Every change put back, from the last to the first so that each keeps its place: one edit, one Undo. */
-const putBack = (kept: string, now: string, list: readonly Change[]): string => [...list].sort((a, b) => b.from - a.from).reduce((text, c) => giveBack(kept, text, c), now);
 
 export function TrackList({ entryId, open }: { entryId: string; open: boolean }) {
   const { t } = useDeskLexicon();
@@ -97,16 +132,15 @@ export function TrackList({ entryId, open }: { entryId: string; open: boolean })
   const [asking, setAsking] = useState(false);
   const [all, setAll] = useState<{ out: boolean; added: boolean }>({ out: false, added: false });
   useEffect(() => { setAsking(false); setAll({ out: false, added: false }); }, [entryId]);
+  // the row whose sign she opened on the Page
+  const [litAt, setLitAt] = useState('');
+  useEffect(() => { const on = (e: Event) => { const d = (e as CustomEvent<{ from: number; keptFrom: number } | null>).detail; setLitAt(d ? `${d.keptFrom} ${d.from}` : ''); }; window.addEventListener('wz-track-lit', on); return () => window.removeEventListener('wz-track-lit', on); }, []);
   const track = tracked ? trackOf(entryId) : null;
   if (!track) return null;
 
-  /** the change as it is this moment: she may have typed since the list was drawn */
-  const current = (c: Change) => { const kept = trackOf(entryId)?.words, now = wordsNow(entryId); const found = kept === undefined ? undefined : changesOf(kept, now).find((x) => same(x, c)); return found ? { kept: kept!, now, c: found } : null; };
-  const keep = (words: string) => settle(entryId, (ps) => turnOn(ps, words, today()));
-  const write = (text: string, caret: number) => { window.dispatchEvent(new CustomEvent('wz-track-write', { detail: { id: entryId, text, caret } })); window.setTimeout(again, 0); };
-  const take = (c: Change) => { const at = current(c); if (at) keep(accept(at.kept, at.now, at.c)); again(); };
-  const back = (c: Change) => { const at = current(c); if (at) write(giveBack(at.kept, at.now, at.c), at.c.from + (at.c.keptTo - at.c.keptFrom)); else again(); };
-  const backAll = (out: boolean) => { const kept = trackOf(entryId)?.words; if (kept === undefined) return; const now = wordsNow(entryId), list = changesOf(kept, now).filter((c) => (c.kind !== 'added') === out); if (list.length) write(putBack(kept, now, list), Math.min(...list.map((c) => c.from))); };
+  const take = (c: Change) => { acceptChanges(entryId, [c]); again(); };
+  const back = (c: Change) => { putBackChanges(entryId, [c]); window.setTimeout(again, 0); };
+  const backAll = (out: boolean) => { putBackChanges(entryId, changes.filter((c) => (c.kind !== 'added') === out)); window.setTimeout(again, 0); };
   const show = (c: Change) => {
     const el = editorNow(), range = el ? rangeFromPlainOffsets(el, c.from, Math.max(c.to, c.from + 1)) : null;
     if (!range) return;
@@ -115,7 +149,7 @@ export function TrackList({ entryId, open }: { entryId: string; open: boolean })
     window.setTimeout(unlightGreen, 2200);
   };
   const row = (c: Change) => (
-    <li key={`${c.kind} ${c.keptFrom} ${c.from}`} className="wz-marks-row wz-track-row" data-track-row={c.kind}>
+    <li key={`${c.kind} ${c.keptFrom} ${c.from}`} className="wz-marks-row wz-track-row" data-track-row={c.kind} data-lit={litAt === `${c.keptFrom} ${c.from}` ? 'true' : undefined}>
       <button type="button" className="wz-marks-go" onMouseDown={hold} onClick={() => show(c)}>
         <span className="wz-marks-words">{shown(c.text)}</span>
         {c.kind === 'changed' && <span className="wz-track-now" data-track-now="">{t('trackNow').replace('{w}', shown(c.now ?? ''))}</span>}
@@ -151,7 +185,7 @@ export function TrackList({ entryId, open }: { entryId: string; open: boolean })
       {asking && (
         <div className="wz-track-ask" data-track-ask="">
           <p>{t('trackAcceptAllAsk').replace('{n}', String(changes.length))}</p>
-          <button type="button" data-track-all-yes="" onMouseDown={hold} onClick={() => { setAsking(false); keep(wordsNow(entryId)); again(); }}>{t('trackAcceptAll')}</button>
+          <button type="button" data-track-all-yes="" onMouseDown={hold} onClick={() => { setAsking(false); keep(entryId, wordsNow(entryId)); redraw(); again(); }}>{t('trackAcceptAll')}</button>
           <button type="button" data-track-keep="" onMouseDown={hold} onClick={() => setAsking(false)}>{t('trackKeep')}</button>
         </div>
       )}

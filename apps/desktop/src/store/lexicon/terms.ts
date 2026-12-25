@@ -1239,7 +1239,7 @@ export type DeskTermId =
   // first names (reorg/FirstNameOffer.tsx): what the offer says, and the line after it
   | 'storyNamesOffer' | 'storyNamesOfferOne' | 'storyBibleOffer' | 'storyBibleOfferOne' | 'storyNamesTaken' | 'storyNamesUndo'
   // Track Changes (reorg/TrackChanges.tsx)
-  | 'trackChanges' | 'trackSince' | 'trackTakenOut' | 'trackAdded' | 'trackAccept' | 'trackGiveBack' | 'trackTakeOut' | 'trackAcceptAll' | 'trackAcceptAllAsk' | 'trackNone' | 'trackOffAsk' | 'trackTurnOff' | 'trackKeep' | 'trackTooBig' | 'trackChangesOne' | 'trackChangesMany' | 'trackGiveBackAll' | 'trackTakeOutAll' | 'trackNow' | 'trackShowAll'
+  | 'trackChanges' | 'trackSince' | 'trackTakenOut' | 'trackAdded' | 'trackAccept' | 'trackGiveBack' | 'trackTakeOut' | 'trackAcceptAll' | 'trackAcceptAllAsk' | 'trackNone' | 'trackOffAsk' | 'trackTurnOff' | 'trackKeep' | 'trackTooBig' | 'trackAcceptOne' | 'trackAcceptMany' | 'trackPutBack' | 'trackBoxClose' | 'trackChangesOne' | 'trackChangesMany' | 'trackGiveBackAll' | 'trackTakeOutAll' | 'trackNow' | 'trackShowAll'
   // Where Did I Say That?, in Feedback (reorg/WhereSaid.tsx)
   | 'whereSaid' | 'whereSaidProject' | 'whereSaidBack' | 'whereSaidFind' | 'whereSaidHere' | 'whereSaidLines' | 'whereSaidMore' | 'whereSaidOne' | 'whereSaidMany' | 'whereSaidOnOne' | 'whereSaidOnMany'
   | 'whereSaidThisPage' | 'whereSaidLooks' | 'zoomOutProject' | 'zoomOutAll' | 'zoomOutOneBoard' | 'zoomOutBoards' | 'zoomOutOnePage' | 'zoomOutPages' | 'zoomOutFluxProject' | 'zoomOutFluxAll' | 'fillLine' | 'fillPress' | 'fillMoved' | 'saidCards' | 'saidConnected' | 'saidNotConnected' | 'saidConnect' | 'saidOneCard' | 'saidManyCards' | 'whereSaidAnd' | 'whereSaidNone' | 'whereSaidNoCards'

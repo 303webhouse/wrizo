@@ -3745,3 +3745,7 @@ trackGiveBackAll=Give Back All
 trackTakeOutAll=Take Out All
 trackNow=Now: {w}
 trackShowAll=Show All {n}
+trackAcceptOne=Accept 1 Change
+trackAcceptMany=Accept {n} Changes
+trackPutBack=Put Back as It Was
+trackBoxClose=Close

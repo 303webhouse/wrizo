@@ -5,18 +5,20 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { seenFrom, sheetOf } from '../components/MarkNumbers';
+import { useDeskLexicon } from '../store/deskLexicon';
+import { stripLine } from '../store/markRuns';
 import { editorPlainText, lineOf, rowsFor, rowsRectAt, rowsSelectionOffsets } from '../store/lineRows';
 import { markSubscribe, markView, type MarkCause } from '../store/markState';
 import { subscribe } from '../store/persistence';
 import { changesOf, type Change } from '../store/track';
-import { trackOf, useTracked } from './TrackChanges';
+import { acceptChanges, putBackChanges, trackOf, useTracked } from './TrackChanges';
 import './trackSigns.css';
 
 const editorNow = () => document.querySelector<HTMLElement>('.forward-only-editor');
 const listen = (id: string) => (fn: () => void) => markSubscribe(id, (cause: MarkCause) => { if (cause !== 'text' && cause !== 'sel') fn(); });
 const AFTER = 900;   // her pause
 
-interface Sign { key: string; kind: 'open' | 'shut' | 'over' | 'gone' | 'line'; from: number; left: number; top: number; width: number; height: number }
+interface Sign { key: string; kind: 'open' | 'shut' | 'over' | 'gone' | 'line'; from: number; left: number; top: number; width: number; height: number; /** a sign she may press in Revise: the words that were there */ c?: Change }
 
 /** The words in sight, as offsets: the first and last lines the window shows. */
 function inSight(ed: HTMLElement, top: number, bottom: number): [number, number] {
@@ -45,13 +47,13 @@ function place(ed: HTMLElement, changes: readonly Change[]): Sign[] {
       // under the gap: before the letter that follows it, or after the one that came before, at a line's end
       const next = letter(c.from), prev = next ? null : letter(c.from - 1), r = next ?? prev;
       if (!r) continue;
-      add({ key: `gone ${c.keptFrom} ${c.from}`, kind: 'gone', from: c.from, left: (next ? r.left : r.right) - 0.31 * w, top: baseline(r) + 0.07 * w, width: 0.62 * w, height: 0.35 * w });
+      add({ key: `gone ${c.keptFrom} ${c.from}`, kind: 'gone', c, from: c.from, left: (next ? r.left : r.right) - 0.31 * w, top: baseline(r) + 0.07 * w, width: 0.62 * w, height: 0.35 * w });
       runs.push([lineTop(r), lineTop(r) + line, c.from]);
       continue;
     }
     const first = letter(a), last = letter(b - 1);
     if (first) add({ key: `open ${c.from} ${c.to}`, kind: 'open', from: c.from, left: first.left - 0.19 * w, top: lineTop(first) + 0.1 * line, width: 0.42 * w, height: 0.34 * w });
-    if (last) add({ key: `end ${c.from} ${c.to}`, kind: c.kind === 'changed' ? 'over' : 'shut', from: c.from, left: last.right + 0.16 * w - 0.42 * w, top: baseline(last) + 0.37 * w - 0.34 * w, width: 0.42 * w, height: 0.34 * w });
+    if (last) add({ key: `end ${c.from} ${c.to}`, kind: c.kind === 'changed' ? 'over' : 'shut', ...(c.kind === 'changed' ? { c } : {}), from: c.from, left: last.right + 0.16 * w - 0.42 * w, top: baseline(last) + 0.37 * w - 0.34 * w, width: 0.42 * w, height: 0.34 * w });
     const all = rowsRectAt(ed, a, b);
     if (all) runs.push([all.top - Math.max(0, (line - ink) / 2), all.bottom + Math.max(0, (line - ink) / 2), c.from]);
   }
@@ -66,7 +68,12 @@ function place(ed: HTMLElement, changes: readonly Change[]): Sign[] {
   return out;
 }
 
-export function TrackSigns({ entryId }: { entryId: string }) {
+interface Open { key: string; c: Change; left: number; top: number }
+
+/** `press`: Revise, where a press on a triangle opens the words that were there. In Draft a press puts her caret there, as ever. */
+export function TrackSigns({ entryId, press }: { entryId: string; press: boolean }) {
+  const { t } = useDeskLexicon();
+  const [open, setOpen] = useState<Open | null>(null);
   const tracked = useTracked(entryId);
   const eye = useSyncExternalStore(listen(entryId), () => markView(entryId).show);
   const [found, setFound] = useState<{ n: number; changes: Change[] }>({ n: 0, changes: [] });
@@ -90,9 +97,10 @@ export function TrackSigns({ entryId }: { entryId: string }) {
     };
     document.addEventListener('input', typed, true);
     window.addEventListener('wz-track-write', soon);
+    window.addEventListener('wz-track-refresh', soon);
     const unsubscribe = subscribe(soon);   // a save from another road: undo, a replace, her other window
     timer = window.setTimeout(compare, 60);
-    return () => { window.clearTimeout(timer); document.removeEventListener('input', typed, true); window.removeEventListener('wz-track-write', soon); unsubscribe(); };
+    return () => { window.clearTimeout(timer); document.removeEventListener('input', typed, true); window.removeEventListener('wz-track-write', soon); window.removeEventListener('wz-track-refresh', soon); unsubscribe(); };
   }, [tracked, entryId]);
 
   useEffect(() => {
@@ -109,10 +117,47 @@ export function TrackSigns({ entryId }: { entryId: string }) {
     setPut((was) => (!signs.length && !was.signs.length ? was : { n: found.n, signs }));
   }, [found, tick, eye]);
 
+  // the box on a sign: it shuts at Escape, a press elsewhere, a letter, a scroll, and when the mode changes; her row is lit while it is open
+  useEffect(() => { window.dispatchEvent(new CustomEvent('wz-track-lit', { detail: open ? { from: open.c.from, keptFrom: open.c.keptFrom } : null })); }, [open]);
+  useEffect(() => { setOpen(null); }, [press, tracked, eye]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const shut = () => setOpen(null);
+    const inBox = (e: Event) => e.target instanceof Element && !!e.target.closest('[data-track-box], .wz-tsign-hit');
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); shut(); } };
+    const away = (e: Event) => { if (!inBox(e)) shut(); };
+    document.addEventListener('keydown', key, true);
+    document.addEventListener('mousedown', away, true);
+    document.addEventListener('input', shut, true);
+    document.addEventListener('scroll', away, true);
+    return () => { document.removeEventListener('keydown', key, true); document.removeEventListener('mousedown', away, true); document.removeEventListener('input', shut, true); document.removeEventListener('scroll', away, true); };
+  }, [open]);
+  const openAt = (s: Sign) => {
+    const ed = editorNow();
+    if (!ed || !s.c) return;
+    const column = ed.getBoundingClientRect(), width = window.innerWidth >= 1600 ? 420 : 290;
+    setOpen({ key: s.key, c: s.c, left: Math.max(8, Math.min(Math.max(column.left, s.left - 24), column.right - width)), top: s.top + s.height + 9 });
+  };
+  const words = (s: string) => s.split('\n').map((l) => stripLine(l, { lists: true })).join('\n').trim();
+
   if (!put.signs.length || typeof document === 'undefined') return null;
   return createPortal(
     <div className="wz-tsigns" data-track-signs="" aria-hidden="true" ref={layer}>
-      {put.signs.map((s) => <span key={`${put.n} ${s.key}`} className={`wz-tsign wz-tsign-${s.kind}`} data-sign={s.kind} data-to={s.from} style={{ left: s.left, top: s.top, width: s.width, height: s.height }} />)}
+      {put.signs.map((s) => (press && s.c
+        // a small shape, so a wider place to press round it
+        ? <button key={`${put.n} ${s.key}`} type="button" className={`wz-tsign wz-tsign-hit${open?.key === s.key ? ' wz-tsign-lit' : ''}`} data-sign={s.kind} data-to={s.from} aria-label={t('trackTakenOut')} title={t('trackTakenOut')} style={{ left: s.left - 6, top: s.top - 6, width: s.width + 12, height: s.height + 12 }}
+            onMouseDown={(e) => e.preventDefault()} onClick={() => openAt(s)}><span className={`wz-tsign-${s.kind}`} style={{ position: 'absolute', left: 6, top: 6, width: s.width, height: s.height }} /></button>
+        : <span key={`${put.n} ${s.key}`} className={`wz-tsign wz-tsign-${s.kind}`} data-sign={s.kind} data-to={s.from} style={{ left: s.left, top: s.top, width: s.width, height: s.height }} />))}
+      {open && (
+        <div className="wz-tbox" role="dialog" aria-label={t('trackTakenOut')} data-track-box="" style={{ left: open.left, top: open.top }}>
+          <div className="wz-tbox-head"><span>{t('trackTakenOut')}</span><button type="button" data-track-box-close="" aria-label={t('trackBoxClose')} title={t('trackBoxClose')} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen(null)}>{'×'}</button></div>
+          <div className="wz-tbox-words" data-track-box-words="">{words(open.c.text)}</div>
+          <div className="wz-tbox-acts">
+            <button type="button" className="wz-tbox-main" data-track-back="" onMouseDown={(e) => e.preventDefault()} onClick={() => { putBackChanges(entryId, [open.c]); setOpen(null); }}>{t('trackGiveBack')}</button>
+            <button type="button" data-track-accept="" onMouseDown={(e) => e.preventDefault()} onClick={() => { acceptChanges(entryId, [open.c]); setOpen(null); }}>{t('trackAccept')}</button>
+          </div>
+        </div>
+      )}
     </div>,
     document.body,
   );
