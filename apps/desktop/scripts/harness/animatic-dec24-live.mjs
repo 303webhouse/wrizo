@@ -49,8 +49,8 @@ await withHarness(async (app) => {
   ];
   const TOTAL = 5.5;
   // two comic pages: the first with two panels and words lettered in the lower one, the second without
-  const panel = (x0, y0, x1, y1) => ({ shape: { kind: 'frame', a: { x: x0, y: y0 }, b: { x: x1, y: y1 } }, points: [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }, { x: x0, y: y0 }] });
-  const said = { points: [{ x: 0.15, y: 0.85 }, { x: 0.6, y: 0.85 }], letter: { kind: 'caption', a: { x: 0.15, y: 0.85 }, b: { x: 0.65, y: 0.98 }, text: 'one two three four five six seven eight nine', size: 24 } };
+  const panel = (x0, y0, x1, y1) => ({ shape: { kind: 'frame', a: { x: x0, y: y0 }, b: { x: x1, y: y1 } }, points: [[x0, y0], [x1, y0], [x1, y0], [x1, y1], [x1, y1], [x0, y1], [x0, y1], [x0, y0]].map(([x, y]) => ({ x, y })) });
+  const said = { points: [{ x: 0.15, y: 0.85 }, { x: 0.6, y: 0.85 }], letter: { kind: 'caption', a: { x: 0.15, y: 0.85 }, b: { x: 0.65, y: 0.98 }, text: 'one two three four five six seven eight nine', size: 0.045 } };
   const comic = [
     { id: 'c1', kind: 'ink', sheet: 'page', x: 0.02, y: 0.02, w: 0.3, h: 0.45, z: 1, strokes: [panel(0.05, 0.05, 0.95, 0.68), panel(0.05, 0.74, 0.95, 1.45), line(0.2, 0.2, 0.8, 0.5), said] },
     { id: 'c2', kind: 'ink', sheet: 'page', x: 0.35, y: 0.02, w: 0.3, h: 0.45, z: 1, strokes: [line(0.1, 0.1, 0.9, 1.4)] },
@@ -190,7 +190,7 @@ await withHarness(async (app) => {
   const inPanel = await shotNow(), panelPaper = await paper();
   await shot('panel-1366');
   await key(' ', 'Space', 200); await key('ArrowRight', 'ArrowRight', 400);
-  const second = await shotNow(); await key('ArrowRight', 'ArrowRight', 300); const third = await shotNow();
+  const second = await shotNow(); await shot('panel2-1366'); await key('ArrowRight', 'ArrowRight', 300); const third = await shotNow();
   await wake(); await click('panels', 500);
   const off = await shotNow();
   ok('A8 a comic page is seen whole, then panel by panel for its lettering’s time; the mark turns it off; no panels, no mark',

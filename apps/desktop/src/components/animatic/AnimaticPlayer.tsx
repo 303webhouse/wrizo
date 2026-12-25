@@ -64,6 +64,8 @@ export default function AnimaticPlayer({ cards, from, name, onClose }: { cards: 
   const recording = useRef<Recording | null>(null), shut = useRef(false);
 
   useEffect(() => { void loadPictures(framesOf(cards), pictures, () => drawn.clear()); }, [cards, pictures, drawn]);
+  // lettering drawn before its face had arrived is drawn again once it has
+  useEffect(() => { void document.fonts?.ready.then(() => drawn.clear()); }, [drawn]);
   // the canvas is the size of its stage, in the screen's own pixels
   useEffect(() => {
     const size = (): void => {
