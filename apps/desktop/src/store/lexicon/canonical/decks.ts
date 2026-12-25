@@ -604,7 +604,7 @@ export const CANONICAL_DECKS = {
   visualComicMust: "These are for roughs. Take a page out with Export when you are ready to finish it in your art app.",
   visualComicEg: "The first eight pages of a comic about a night ferry.",
   visualStoryLine: "A film or animation planned shot by shot, one frame for each.",
-  visualStoryDoes: "Each frame is a Sheet in the shape of the screen. You sketch what the camera sees, and write the shot, the action, the dialogue and the time in the note under it. Drag a frame to change the order of the shots.",
+  visualStoryDoes: "Each frame is a Sheet in the shape of the screen. You sketch what the camera sees, and write the shot, the action, the dialogue and the time in the note under it. Drag a frame to change the order of the shots. A time written there, such as 4s, sets how long that frame stands when you press Play.",
   visualStoryEg: "The opening of a short film: a kettle, a hand, a window, a face.",
   visualMapLine: "A Map Board: randomize a land or draw your own, and stand places on it.",
   visualMapDoes: "Randomize Terrain makes you a land. Draw Terrain lets you draw your own coast, rivers and hills. See it flat or standing up, and stand your places on it.",

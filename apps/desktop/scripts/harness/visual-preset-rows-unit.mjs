@@ -52,7 +52,9 @@ const WORDS = {
   visualComicMust: 'These are for roughs. Take a page out with Export when you are ready to finish it in your art app.',
   visualComicEg: 'The first eight pages of a comic about a night ferry.',
   visualStoryLine: 'A film or animation planned shot by shot, one frame for each.',
-  visualStoryDoes: 'Each frame is a Sheet in the shape of the screen. You sketch what the camera sees, and write the shot, the action, the dialogue and the time in the note under it. Drag a frame to change the order of the shots.',
+  // SUPERSEDED (PRESETS-B, Dec 24: a Board plays; its "?" says a written time counts), verbatim:
+  //> visualStoryDoes: 'Each frame is a Sheet in the shape of the screen. You sketch what the camera sees, and write the shot, the action, the dialogue and the time in the note under it. Drag a frame to change the order of the shots.',
+  visualStoryDoes: 'Each frame is a Sheet in the shape of the screen. You sketch what the camera sees, and write the shot, the action, the dialogue and the time in the note under it. Drag a frame to change the order of the shots. A time written there, such as 4s, sets how long that frame stands when you press Play.',
   visualStoryEg: 'The opening of a short film: a kettle, a hand, a window, a face.',
   // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
   //>visualMapLine: 'An open Board to draw a place on, with a compass and a scale to start from.',
