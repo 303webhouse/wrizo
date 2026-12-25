@@ -1,6 +1,7 @@
 import { LEGAL_FACTS as F, dayInWords } from './legalFacts';
 import { NOTES_DOOR_ON } from '../reorg/backMenu/notesDoor';
 import { FILE_IT_ON } from './fileItDoor';
+import { QUESTIONS_ON } from './questionsDoor';
 
 // TRUST T4: THE PRIVACY NOTICE AND THE TERMS, in plain words (Fable, Dec 1, 9:31 pm: "write them in plain words, saying only what the app really does"; they are not read by a lawyer before the Alpha of twelve invited writers, and one reads them
 // before any public launch or any school, D13). Every statement here is a fact checked against the code, EXCEPT the lines marked PROMISE, which are Wrizo's word, not the program's: they need Nick's yes. The numbers come from legalFacts.ts and are
@@ -85,6 +86,8 @@ export const PRIVACY: LegalDoc = {
         FILE_IT_ON
           ? "Studio. When you press File It or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. File It picks out the places, people and dates your words name. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add."
           : "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.",
+        // THE THREE THAT ONLY ASK (Nick's yes, Dec 24, 1:54 pm, his words letter for letter): shown only while their door is open (store/questionsDoor.ts)
+        ...(QUESTIONS_ON ? ["When you press Who's Missing?, What Will a Reader Ask? or Interview, the Cards you are asking about go to DeepSeek, a company in China, with their words and their fields, and it sends back questions. Who's Missing? also sends the Pages you tick. Interview also sends the answers you have typed in that sitting. This happens only at your press, only after you have agreed, and never with No AI on. Nothing is kept from it."] : []),
         // THE CONTINUITY CHECK (Nick's "Yes to both", Dec 23, 7:24 pm; the brief's words, part 2). It goes live only in the change that opens the door (server continuity.ts CONTINUITY_ON).
         'The Continuity Check. When you press Continuity Check, the Page you are on and up to 200 Cards from its Project go to DeepSeek, a company in China, which reads them and answers with AI. The Cards go with their words and their fields. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the pairs you clear with Both Right, which stay with your Project so they do not come back.',
         // FROM MY NOTES (Nick's yes, Dec 24, 1:54 pm, his words): shown only while its door is in the picker (reorg/backMenu/notesDoor.ts)

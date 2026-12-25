@@ -181,6 +181,8 @@ import { DiceDoor } from '../studio/dice/DiceDoor';
 import { useDiceHost, cardAside } from './board/useDiceHost';
 import { STUDIO_GATE } from '../store/studioGate';
 import { NorthMark, NotPlacedBand, placeChip, placeFacts } from '../reorg/backMenu/StudioFeedback';
+import { InterviewOnCard, useSitting } from '../reorg/backMenu/InterviewOnCard';
+import { linkTarget } from '../reorg/CardFields';
 import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
 
@@ -1167,6 +1169,7 @@ export function BoardEditor({ id }: { id: string }) {
   const [diceOpen, setDiceOpen] = useState(false);
   const asideRef = useRef<{ id: string; at: ReturnType<typeof cardAside> }>({ id: '', at: null });
   const [rewrites, setRewrites] = useState(0);
+  const [sitting, changeSitting] = useSitting(popupBoxId);   // Interview's questions and answers, for the Card that is open
   // a Card already open when the tray comes up moves beside it too, and keeps its whole height (its Silhouettes row asks for the tray)
   useEffect(() => {
     if (!diceOpen || !popupBoxId || asideRef.current.at) return undefined;
@@ -1923,7 +1926,7 @@ export function BoardEditor({ id }: { id: string }) {
   // the Card's own box: drawn over the canvas, and over the Table
   const cardBox = popupBox && !sheetOf(popupBox) && (
     <BoardCardPopup
-      key={beside ? `${popupBox.id}:${aside ? rewrites : 0}` : undefined}
+      key={beside ? `${popupBox.id}:${aside ? rewrites : 0}:${sitting.wrote}` : sitting.wrote ? `${popupBox.id}:${sitting.wrote}` : undefined}   // an answer put into its words draws the Card's box again, with them
       beside={beside}
       {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && (hasPlaceCard(boxes) || !placeFacts(id, boxes, popupBox, setBoxes)) ? {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
@@ -1933,7 +1936,10 @@ export function BoardEditor({ id }: { id: string }) {
           <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id}
             connectHere={(a, b) => { const made = addConnectionRef.current(a, b); return made ? () => removeConnectionRef.current(made) : null; }}
             onOpenCard={(board, card) => { const here = board === id ? boxesRef.current.find((b) => b.id === card) : undefined; if (here) openCard(here); else { const to = getJournalEntry(board); if (to) { flushNow(); navigate(routeForEntry(to), { state: { openCardId: card, fromBoardId: id, fromBoardTitle: boardName(getJournalEntry(id)?.text ?? '', '') } }); } } }} />
-          <LeftOpenRow key={`open-${popupBox.id}`} boxes={boxes} card={popupBox} /></>,
+          <LeftOpenRow key={`open-${popupBox.id}`} boxes={boxes} card={popupBox} />
+          <InterviewOnCard key={`interview-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} sitting={sitting} change={changeSitting}
+            addWords={(answer) => commitText(popupBox.id, popupBox.text?.trim() ? `${popupBox.text}\n${answer}` : answer)}
+            linkName={(v) => { const to = linkTarget(boxes, v, id); return to.gone ? null : to.name; }} /></>,
         panel: popupBox.cardKind && !beside ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}

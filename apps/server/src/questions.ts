@@ -1,5 +1,5 @@
 // WHO'S MISSING?, WHAT WILL A READER ASK?, INTERVIEW: the three that only ask (TUTOR-B; Nick's yes, Dec 24, 1:54 pm; reports/TUTOR-B-questions-plan-dec24.md; Fable's answers, 7:22 am: the fields travel, the
-// Timeline's stretch is "from" and "to" on the panel, one notice sentence for all three). The server's three doors, SHUT: `QUESTIONS_ON` is false until the measure has passed its bars, and no screen calls them.
+// Timeline's stretch is "from" and "to" on the panel, one notice sentence for all three). The server's three doors, open since the measure passed its bars; behind the sign-in, the limits and the No AI gate.
 // Each is a writer's own press, never ambient. Only a question ever comes back, and only one that holds (questionDrops.ts). Nothing is kept: no database, no record of the reply.
 import { Router, type Request, type Response } from 'express';
 import { asyncHandler } from './asyncHandler';
@@ -13,7 +13,7 @@ import { QUESTION_DOORS } from './noAiGate';
 import { unasked, verifyAsked, type Asker } from './questionDrops';
 import { MAX_CARDS, MAX_CARD_CHARS, MAX_PAGES, MAX_TOTAL_CHARS, type StudioPage } from './studioDrops';
 
-export const QUESTIONS_ON = false;
+export const QUESTIONS_ON = true;   // Dec 24: the measure passed its bars (reports/TUTOR-B.md) and the buttons came in the same change (desktop store/questionsDoor.ts)
 export const QUESTION_MAX_TOKENS = 600;
 const MAX_TURNS = 20;
 const SHAPE = 'Each question is one line, ends with a question mark, and opens with Who, Whose, What, When, Where, Why, How, Is, Does or Has. Offer no answer and no choice; never write "or". Name no person, place or thing that is not already in the material, and use her own words for it. Reply with the questions only.';

@@ -1,5 +1,5 @@
 // BROWSERLESS CHECK for the three askers' server road (TUTOR-B; reports/TUTOR-B-questions-plan-dec24.md). No key, no box, no AI: the real server files are read and run, and the model is a stand-in.
-//   QS1  as shipped they are off, and off they have no door at all
+//   QS1  they are on; switched off they have no door at all
 //   QS2  each door takes exactly its own parts and refuses anything more (Interview one Card only; no Pages to the reader)
 //   QS3  what goes to the model is the Cards with their fields, the Pages, and her answers, and nothing else
 //   QS4  only questions that hold come back; Interview asks once more when the first reply holds none, and then shows none
@@ -27,7 +27,8 @@ const L = await import(pathToFileURL(path.join(SERVER, 'scripts', 'tutor-eval', 
 const srv = L.loadServer({ files: ['env.ts', 'asyncHandler.ts', 'logSafe.ts', 'tutorPrompts.ts', 'tutorGuard.ts', 'tutorNoteFilter.ts', 'tutorNotes.ts', 'tutorNotesRoutes.ts', 'tutor.ts', 'noAiGate.ts', 'studioWords.ts', 'studioDrops.ts', 'studio.ts', 'questionDrops.ts', 'questions.ts'] });
 const Q = srv.load('questions.ts');
 
-ok(Q.QUESTIONS_ON === false && Q.makeQuestionsRouter({ on: Q.QUESTIONS_ON }).stack.length === 0, 'QS1 as shipped they are off, and off they have no door at all');
+// PARKED (Dec 24, the measure passed and the buttons came with their door), verbatim: ok(Q.QUESTIONS_ON === false && Q.makeQuestionsRouter({ on: Q.QUESTIONS_ON }).stack.length === 0, 'QS1 as shipped they are off, and off they have no door at all');
+ok(Q.QUESTIONS_ON === true && Q.makeQuestionsRouter({ on: false }).stack.length === 0 && Q.makeQuestionsRouter({ on: Q.QUESTIONS_ON }).stack.length > 0, 'QS1 [successor] they are on, and switched off they would have no door at all');
 
 const card = { title: 'Ser Odren', text: 'A warden of the Tern Light.', fields: [['House', 'Varro'], ['Mother', 'unknown']] };
 const page = { id: 'p1', title: 'Chapter 1', text: 'Ilse keeps the Salt Road.' };
