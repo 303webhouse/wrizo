@@ -15,7 +15,7 @@ const DESKTOP = join(here, '..', '..');
 const SRC = join(DESKTOP, 'src');
 const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 let failed = 0, total = 0;
-const EXPECTED = 13;
+const EXPECTED = 14;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 500)}`}`); };
 
 // the store is a stand-in holding the rows handed to it
@@ -129,6 +129,10 @@ try {
   // a menu is called by its name (Feedback, Plan, Notes), never by its side (Fable)
   const sided = tools.filter((x) => x.home.some((h) => /\b(right|left) menu\b/i.test(words[h] ?? ''))).map((x) => x.id);
   ok('F13 no tool says it lives in a "Right menu" or a "Left menu"', sided.length === 0, sided);
+  // WHAT NEW HOLDS, ASKED AS A WRITER ASKS FOR IT (Fable, Dec 25, 3:54 pm): a first new, add, make or start is let go before looking
+  const unmade = [['new board', 'board'], ['new page', 'page'], ['add a map', 'map'], ['make a story', 'page'], ['new timeline', 'timeline'], ['start a family tree', 'family']].filter(([q, id]) => !hits(q, page).includes(id)).map(([q]) => q);
+  const byVerb = { novel: named('make a novel')[0], comic: named('new comic').includes('Comic Pages'), stage: named('add a stage play').includes('Stage Play'), bare: named('novel')[0] };
+  ok('F14 "new board", "new page", "add a map", "make a story" find what New holds, and a preset asked for with a verb is found', unmade.length === 0 && byVerb.novel === 'Novel' && byVerb.bare === 'Novel' && byVerb.comic && byVerb.stage, { unmade, byVerb });
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); failed += 1; }
 console.log(failed === 0 && total === EXPECTED ? `\nFIND-OR-DO-UNIT-DEC25 VERIFY: PASS (${total} checks)` : `\nFIND-OR-DO-UNIT-DEC25 VERIFY: FAIL - ${failed}/${total} failed (of ${EXPECTED})`);
 process.exitCode = failed === 0 && total === EXPECTED ? 0 : 1;

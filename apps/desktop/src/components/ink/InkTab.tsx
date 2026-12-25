@@ -317,7 +317,8 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   // a row of her face's four open: the Studio folds away with the others
   const studioOpen = studio && !(row && DAILY.includes(row));
   const rowButton = (r: (typeof ROWS)[number]) => (
-    <button key={r.id} type="button" className="wz-ink-row" data-ink-row={r.id} aria-expanded={row === r.id} onClick={() => set({ row: row === r.id ? null : r.id })}>
+    // FRAMES OPENS WITH THE PLAIN RECTANGLE IN HAND, so a drag makes a panel (the walk; Fable, Dec 25, 3:29); the pen takes over the moment she picks it
+    <button key={r.id} type="button" className="wz-ink-row" data-ink-row={r.id} aria-expanded={row === r.id} onClick={() => { set({ row: row === r.id ? null : r.id }); if (r.id === 'frames' && row !== r.id && !framing) hold('frame', 'free'); }}>
       {r.icon}
       <span className="wz-ink-row-word">{t(r.term)}</span>
       <Arrow open={row === r.id} />
@@ -474,7 +475,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
         {row === 'frames' && opts.onSheet && (
           <div className="wz-ink-row-body" data-ink-row-body="frames">
             <div className="wz-ink-forms wz-frame-screens" role="group" aria-label={t('inkRowFrames')}>
-              {SCREEN_SHAPES.map((s) => held(s.id, tool.form === 'frame' && tool.screen === s.id, s.ratio ? s.id : t('inkFrameFree'), SCREEN_ICONS[s.id], () => hold('frame', s.id), { 'data-screen': s.id }))}
+              {SCREEN_SHAPES.map((s) => held(s.id, tool.form === 'frame' && tool.screen === s.id, s.ratio ? s.id : t('inkFrameFree'), SCREEN_ICONS[s.id], () => { if (!(tool.form === 'frame' && tool.screen === s.id)) hold('frame', s.id); }, { 'data-screen': s.id }))}
             </div>
             <div className="wz-ink-forms">{cutButton}</div>
             <div className="wz-ink-group">{t('inkFrameGutter')}</div>
