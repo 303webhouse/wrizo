@@ -25,6 +25,16 @@ export async function shutBox(app) {
 /** The box's rows, each with its key and its words. */
 export const boxRows = (app) => app.evalJs("[...document.querySelectorAll('[data-find-or-do] [data-find-row]')].map((r) => ({ key: r.getAttribute('data-find-row'), text: r.textContent.trim() }))");
 
+/** The panel's Tags, by the box's own Tags line (Tags is a tool of the box: Fable, Dec 25, 5:13 am). */
+export async function openTags(app, { press } = {}) {
+  if (!(await openBox(app, press))) return false;
+  const picked = await app.evalJs("(() => { const r = document.querySelector('[data-find-or-do] [data-find-row=\"tags\"]'); if (r) r.click(); return !!r; })()");
+  if (!picked) return false;
+  if (!(await app.waitFor("!!document.querySelector('[data-search-menu] [data-search-tags]')", { label: 'the panel on Tags', timeout: 8000 }).then(() => true, () => false))) return false;
+  await sleep(300);
+  return true;
+}
+
 /** The old panel, by the one door that opens it: the box, then "Find and Replace". `replace: false` shuts its replace line, so it is the plain search the top row opened before. */
 export async function findAndReplace(app, { replace = true, press } = {}) {
   if (!(await openBox(app, press))) return false;
