@@ -76,6 +76,7 @@ for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
           const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y); return t && (t === e || e.contains(t)) ? { x, y } : null; })()`;
         const press = async (sel, pause = 600, text) => { if (!(await ev(`!!(${reach(sel, text)})`))) { await app.mouseMove(600, 400); await app.mouseMove(700, 360); await sleep(700); } if (!(await wait(`!!(${reach(sel, text)})`, sel, 9000))) { saw('cannot reach', `${sel} ${text || ''}`); return false; }
           const p = await ev(reach(sel, text)); await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await sleep(30); await app.mouseUp(p.x, p.y); await sleep(pause); return true; };
+        const pressOut = async (pause) => { await ev("(async () => { const e = [...document.querySelectorAll('.wz-set-account button')].find((x) => /^(sign|log) out$/i.test(x.textContent.trim())); if (!e) return false; e.setAttribute('data-walk-out', ''); return true; })()"); return press('[data-walk-out]', pause); };
         const net = (off) => app.cdp('Network.emulateNetworkConditions', { offline: off, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
         const snap = async (n) => { try { fs.writeFileSync(path.join(FRAMES, `${label}-${scene}-${n}.png`), Buffer.from(await app.screenshot(), 'base64')); } catch { /* no picture */ } };
         const where = () => ev(`({ page: (document.querySelector('.forward-only-editor')?.innerText || '').includes(${J(marker)}), here: (localStorage.getItem('writer-studio-journal-entries') || '').includes(${J(marker)}), signedIn: null })`);
@@ -104,7 +105,7 @@ for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
           if (scene === 'M1') { await openSettings(); await type(); } else { await type(); await openSettings(); }
           saw(`${tag} ${scene} after typing`, await where());
           const t0 = Date.now();
-          const pressed = await press('.wz-set-account button', 50, 'Log Out');
+          const pressed = await pressOut(50);
           saw(`${tag} ${scene} Log Out pressed after ms`, { pressed, ms: Date.now() - t0 });
           await snap('after-press');
           const out = await wait("fetch('/auth/me', { credentials: 'include' }).then((r) => r.status === 401)", 'signed out', 3000).catch(() => false);
@@ -118,7 +119,7 @@ for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
           await net(true); await ev("window.dispatchEvent(new Event('offline')); null");
           await type(); await openSettings();
           saw(`${tag} M3 after typing, no network`, await where());
-          await press('.wz-set-account button', 4000, 'Log Out');
+          await pressOut(4000);
           const q = () => ev("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Stay signed in')?.parentElement.innerText.replace(/\\s+/g, ' ') ?? null");
           saw(`${tag} M3 asked`, await q());
           await net(false); await ev("window.dispatchEvent(new Event('online')); null");
@@ -134,7 +135,7 @@ for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
           await openSettings();
           await net(true); await ev("window.dispatchEvent(new Event('offline')); null");
           await type();
-          await press('.wz-set-account button', 4000, 'Log Out');
+          await pressOut(4000);
           await net(false); await ev("window.dispatchEvent(new Event('online')); null"); await sleep(25000);
           await press('button', 900, 'Stay signed in');
           await openSettings();
@@ -142,7 +143,7 @@ for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
           await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
           await app.type(` ${second} another half and`);
           saw(`${tag} M5 after the second sentence`, { page: await ev(`(document.querySelector('.forward-only-editor')?.innerText || '').includes(${J(second)})`), here: await ev(`(localStorage.getItem('writer-studio-journal-entries') || '').includes(${J(second)})`) });
-          const pressed = await press('.wz-set-account button', 50, 'Log Out');
+          const pressed = await pressOut(50);
           await sleep(9000);
           const me = await ev("fetch('/auth/me', { credentials: 'include' }).then((r) => r.status)");
           const s1 = await onServer(email, marker), s2 = await onServer(email, second);
