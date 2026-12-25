@@ -26,6 +26,7 @@ const LIVE = "[...document.querySelectorAll('.forward-only-editor')].find((e) =>
 const PAGE = "(() => { const p = document.querySelector('.mode-pagecol'); if (!p) return '-'; const r = p.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join(); })()";
 const DOCK = "(() => { const d = document.querySelector('.wz-link-dock'); if (!d) return null; const boxes = [...d.querySelectorAll('[data-card-field] input')]; const r = d.getBoundingClientRect(); return { says: d.innerText.replace(/\\s+/g, ' ').slice(0, 300), boxes: boxes.length, caret: boxes.indexOf(document.activeElement), seen: boxes.filter((b) => b.getClientRects().length && getComputedStyle(b).visibility !== 'hidden').length, kind: !!d.querySelector('[data-kind-row]')?.getClientRects().length, width: Math.round(r.width) }; })()";
 const CARDS = "(() => { window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => e.pageType === 'board').flatMap((e) => e.boxes || []).filter((b) => b.cardKind === 'source' && !b.deletedAt).map((b) => ({ id: b.id, text: b.text || '', f: b.fields || {} })); })()";
+const PLACES = "(() => { const q = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; }; return { panel: q('.wz-tutor-panel'), tabs: q('#wz-tutor-tab-links'), page: q('.mode-page'), docked: document.querySelector('.wz-tutor-panel')?.dataset.docked ?? null }; })()";
 const IN_PAGE = `(() => { const ed = ${LIVE}; return !!ed && !!document.activeElement && ed.contains(document.activeElement); })()`;
 
 for (const theme of THEMES) {
@@ -35,7 +36,7 @@ for (const theme of THEMES) {
       const js = (e) => app.evalJs(e);
       const shot = async (n) => fs.writeFileSync(path.join(FRAMES, `${theme}-${n}.png`), Buffer.from(await app.screenshot(), 'base64'));
       const press = async (sel) => {
-        const row = await js(`(() => { const b = document.querySelector(${J(sel)}); const r0 = b && b.closest('.wz-cite-row'); if (!r0) return null; r0.scrollIntoView({ block: 'nearest' }); const r = r0.getBoundingClientRect(); return [r.left + 20, r.top + r.height / 2]; })()`);
+        const row = await js(`(() => { const b = document.querySelector(${J(sel)}); const r0 = b && b.closest('.wz-cite-row'); if (!r0) return null; r0.scrollIntoView({ block: 'nearest' }); const r = r0.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
         if (row) { await app.mouseMove(row[0], row[1]); await sleep(300); }
         const at = await js(`(() => { const b = document.querySelector(${J(sel)}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
         if (!at) return false;
@@ -59,9 +60,11 @@ for (const theme of THEMES) {
       await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoDocSettings", { label: 'the seams', timeout: 30000 });
       await js(`window.wrizoTheme && window.wrizoTheme.set(${J(theme)}); window.wrizoCreateJournalPage({ id: 'sb', source: 'page', origin: 'loose', createdAt: '2026-04-01T00:00:00.000Z', text: 'Keepers stayed for the light.' }); window.wrizoDocSettings.set('sb', { menuType: 'paper', styleGuide: 'apa' }); window.wrizoFlushNow(); null`);
       await open('sb');
+      console.log(`PLACES ${tag} list, fresh ` + J(await js(PLACES)));
       const before = await js(PAGE);
       await press('[data-cite-new]'); await sleep(900);
       const d = await js(DOCK);
+      console.log(`PLACES ${tag} docked ` + J(await js(PLACES)));
       await shot('1-new-source');
       ok(`S1 ${tag} "+" stands the new source's boxes beside her Paper, her caret in the first; no "Nothing here now"; the Page has not moved`, !!d && d.boxes >= 10 && d.seen === d.boxes && d.caret === 0 && !d.kind && !d.says.includes('Nothing here now') && (await js(PAGE)) === before, { d, before, after: await js(PAGE) });
       // the boxes in the Card's own order: Type, Authors, Editors, Year, Date, Title
@@ -77,6 +80,7 @@ for (const theme of THEMES) {
       await js("document.querySelector('.wz-link-dock-close')?.click(); null"); await sleep(700);
       await caretEnd(); await sources();
       const head = await js("document.querySelector('[data-cite-list=\"not\"] [data-cite-who]')?.textContent ?? null");
+      console.log(`PLACES ${tag} list, after Undock ` + J(await js(PLACES)));
       await press('[data-cite-list="not"] [data-cite-do]'); await sleep(900);
       const words = await js(`(() => { window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === 'sb') || {}).text ?? null; })()`);
       await shot('3-cited');
