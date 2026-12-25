@@ -17,6 +17,8 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes): the Pages pop-out is the one list and its door cards give way to + New (the one window): Story's presets under its mark, the Guide
+// behind Not Sure?. Each old line is kept verbatim (//>) with its successor.
 
 const PAGES = ['./visual-ink/page.js', './visual-ink/page-1a3.js'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
 const WORDS = 'The train was late and the coat stayed on the seat.';
@@ -40,7 +42,8 @@ const PAGE_G = `(() => {
   const ground = (el) => { for (let n = el; n; n = n.parentElement) { const b = parse(getComputedStyle(n).backgroundColor); if (b.a > 0.9) return b; } return { r: 255, g: 255, b: 255, a: 1 }; };
   const ratio = (el) => { const a = lum(parse(getComputedStyle(el).color)), b = lum(ground(el)); return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100; };
   window.__g = {
-    openDocs: async () => { if (!q('.desk-frame-cascade-anchor .wz-reorg-docs')) { q('[data-reorg-rail] [data-category="reorg-docs"]').click(); await sleep(700); } return !!q('[data-new-doors]'); },
+    //> openDocs: async () => { if (!q('.desk-frame-cascade-anchor .wz-reorg-docs')) { q('[data-reorg-rail] [data-category="reorg-docs"]').click(); await sleep(700); } return !!q('[data-new-doors]'); },
+    openDocs: async () => { if (!q('[data-new-window]')) { if (!q('[data-onelist]')) { q('[data-reorg-rail] [data-category="reorg-docs"]').click(); await sleep(700); } q('[data-onelist] [data-new="window"]')?.click(); await sleep(600); } return !!q('[data-new-window]'); },
     head: () => { const h = q('[data-guide-head]'); if (!h) return null; return { variant: h.getAttribute('data-guide-head'), name: text(h.querySelector('.guide-top-name')), count: text(h.querySelector('.guide-top-count')), marks: [...h.querySelectorAll('.guide-marks i')].map((i) => i.getAttribute('data-lit')) }; },
     view: () => q('[data-guide-view]')?.getAttribute('data-guide-view') ?? null,
     question: () => q('[data-guide-question]')?.getAttribute('data-guide-question') ?? null,
@@ -94,7 +97,8 @@ const origin = async (app, theme) => {
   await sleep(700);
   await read(app, 'await window.__g.openDocs()');
 };
-const openGuide = async (app) => { await read(app, 'await window.__g.openDocs()'); await press(app, '[data-new-kind="guide"]'); await sleep(500); };
+//> const openGuide = async (app) => { await read(app, 'await window.__g.openDocs()'); await press(app, '[data-new-kind="guide"]'); await sleep(500); };
+const openGuide = async (app) => { await read(app, 'await window.__g.openDocs()'); await press(app, '[data-new-tile="unsure"]'); await sleep(500); };
 
 // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
 // const HEAD = { machina: 'Guide · Intake', plateau: 'The Guide', flux: 'Guide // Diagnostic' };
@@ -155,7 +159,8 @@ async function suite(app, theme) {
   const fit2 = await read(app, 'window.__g.fit()');
   ok('FIT: the landing stands on the screen at 1366 x 768' + tag, fit2.inside, fit2);
   await app.key('Escape'); await sleep(500);
-  const after = await read(app, '({ open: !!document.querySelector("[data-guide]"), focus: document.activeElement?.getAttribute("data-new-kind") ?? null, made: window.__g.made() })');
+  //> const after = await read(app, '({ open: !!document.querySelector("[data-guide]"), focus: document.activeElement?.getAttribute("data-new-kind") ?? null, made: window.__g.made() })');
+  const after = await read(app, '({ open: !!document.querySelector("[data-guide]"), focus: document.activeElement?.getAttribute("data-new-tile") ?? null, made: window.__g.made() })');
   ok('ESC: Esc closes it, focus returns to the Guide card, and nothing was made' + tag, !after.open && after.focus === 'guide' && after.made === before, { before, after });
 }
 

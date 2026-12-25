@@ -165,6 +165,8 @@ import { runSearch } from '../reorg/search/searchFind';
 import { openSearch, setSearchQ, setSearchReach } from '../reorg/search/searchStore';
 import type { ContextMenuItem } from '../store/contextMenu';
 import { askMarks } from '../store/markEvents';
+import { readClipboardText } from '../store/clipboard';
+import { notePasteBlocked, shadowAllows } from '../store/voiceWall';
 
 /** W5 - the glow for a page born from a step: a STABLE ref callback (one function for the module), so a re-render never re-fires it; celebrateReturnChip itself is once-per-element. */
 const glowStepChip = (el: HTMLElement | null): void => { if (el) celebrateReturnChip(el); };
@@ -1563,7 +1565,8 @@ function PageEditorView({ id }: { id: string }) {
     // ONE RIGHT-CLICK (TRUST; piece G): the small bar of chosen words gains Cut, Copy and Paste; a name gains Open and Every Line That Names Them; a Section can begin here
     const keep = r.cloneRange();
     const again = () => { el.focus({ preventScroll: true }); const s = window.getSelection(); s?.removeAllRanges(); s?.addRange(keep); };
-    const paste = () => { again(); void navigator.clipboard?.readText().then((words) => { if (words) { again(); document.execCommand('insertText', false, words); } }); };
+    // Paste passes the wall as Ctrl+V does: her own words go in, words from outside are held (store/voiceWall.ts)
+    const paste = () => { again(); void readClipboardText().then((words) => { if (!words) return; if (!shadowAllows(words)) { notePasteBlocked(); return; } again(); document.execCommand('insertText', false, words); }); };
     const who = personNamed(keep.toString());
     const here = getJournalEntry(id);
     const naming: ContextMenuItem[] = who && here ? [

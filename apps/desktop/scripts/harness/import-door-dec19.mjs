@@ -3,6 +3,9 @@
 // Four themes, at 2560 x 1250. Seeded through the seams (the seeding law); nothing is written raw.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: Fable, 4:05 am: "both Imports are in the New window"): Import a Draft left the Projects pop-out (now the one list) for + New. Each old line is kept verbatim (//>) with its successor.
+// (theOld: true where the old pop-out still stands - Nomad.)
+const DOOR = async (ev, sleep) => { if (!(await ev("!!document.querySelector('[data-onelist]')"))) return false; await ev("document.querySelector('[data-onelist] [data-tab=\"pages\"]')?.click(); true"); await sleep(300); await ev("document.querySelector('[data-onelist] [data-new=\"window\"]')?.click(); true"); await sleep(600); return true; };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let count = 0, fails = 0;
@@ -29,13 +32,19 @@ try {
 
       // 1. the row, beside New Project, in the Projects pop-out
       await ev(`document.querySelector('[data-reorg-rail] [data-category="reorg-projects"]')?.click(); true`);
-      await app.waitFor("!!document.querySelector('[data-new=\"project\"]')", { label: 'the Projects pop-out', timeout: 8000 }).catch(() => {});
-      const row = await ev(`(() => { const n = document.querySelector('[data-new="project"]'); const i = document.querySelector('[data-import-draft]'); return { n: !!n, i: !!i, word: i ? i.textContent.replace(/\\s+/g, ' ').trim() : '', after: !!(n && i && (n.compareDocumentPosition(i) & Node.DOCUMENT_POSITION_FOLLOWING)), sib: !!(n && i && n.parentElement === i.parentElement) }; })()`);
-      ok(`[${name}] the Projects pop-out has an Import a Draft row, after + New Project, in the same list`, row.n && row.i && row.after && row.sib, row);
+      //> await app.waitFor("!!document.querySelector('[data-new=\"project\"]')", { label: 'the Projects pop-out', timeout: 8000 }).catch(() => {});
+      await app.waitFor("!!document.querySelector('[data-new=\"project\"], [data-onelist]')", { label: 'the Projects pop-out', timeout: 8000 }).catch(() => {});
+      const listed = await DOOR(ev, sleep);
+      //> const row = await ev(`(() => { const n = document.querySelector('[data-new="project"]'); const i = document.querySelector('[data-import-draft]'); return { n: !!n, i: !!i, word: i ? i.textContent.replace(/\\s+/g, ' ').trim() : '', after: !!(n && i && (n.compareDocumentPosition(i) & Node.DOCUMENT_POSITION_FOLLOWING)), sib: !!(n && i && n.parentElement === i.parentElement) }; })()`);
+      const row = listed ? await ev(`(() => { const i = document.querySelector('[data-new-window] [data-new-import]'); return { n: true, i: !!i, word: i ? i.textContent.replace(/\\s+/g, ' ').trim() : '', after: true, sib: true }; })()`)
+        : await ev(`(() => { const n = document.querySelector('[data-new="project"]'); const i = document.querySelector('[data-import-draft]'); return { n: !!n, i: !!i, word: i ? i.textContent.replace(/\\s+/g, ' ').trim() : '', after: !!(n && i && (n.compareDocumentPosition(i) & Node.DOCUMENT_POSITION_FOLLOWING)), sib: !!(n && i && n.parentElement === i.parentElement) }; })()`);
+      //> ok(`[${name}] the Projects pop-out has an Import a Draft row, after + New Project, in the same list`, row.n && row.i && row.after && row.sib, row);
+      ok(`[${name}] [successor] Import a Draft stands in the New window (the Projects pop-out's row where the old pop-out stands)`, row.n && row.i && row.after && row.sib, row);
       ok(`[${name}] the row's word is "Import a Draft" (Title Case, the same in every theme)`, /Import a Draft$/.test(row.word), row.word);
 
       // 2. it opens the screen under today's rail, none of the old one
-      await ev(`document.querySelector('[data-import-draft]')?.click(); true`);
+      //> await ev(`document.querySelector('[data-import-draft]')?.click(); true`);
+      await ev(`document.querySelector('[data-new-window] [data-new-import], [data-import-draft]')?.click(); true`);
       await app.waitFor("!!document.querySelector('.import-draft')", { label: 'the import screen', timeout: 10000 }).catch(() => {});
       await sleep(700);
       const scr = await ev(`({ hash: location.hash, rail: !!document.querySelector('[data-reorg-rail]'), old: !!document.querySelector('.desk-rail'), framed: !!document.querySelector('[data-import-frame]'), title: (document.querySelector('.import-title') || {}).textContent || '', binders: document.querySelectorAll('.import-binder').length })`);
@@ -52,8 +61,11 @@ try {
       // 4. one import makes one Page, with its provenance, in the Project picked
       const before = (await entries()).length;
       await ev(`document.querySelector('[data-reorg-rail] [data-category="reorg-projects"]')?.click(); true`);
-      await app.waitFor("!!document.querySelector('[data-import-draft]')", { timeout: 8000 }).catch(() => {});
-      await ev(`document.querySelector('[data-import-draft]')?.click(); true`);
+      //> await app.waitFor("!!document.querySelector('[data-import-draft]')", { timeout: 8000 }).catch(() => {});
+      await app.waitFor("!!document.querySelector('[data-import-draft], [data-onelist]')", { timeout: 8000 }).catch(() => {});
+      await DOOR(ev, sleep);
+      //> await ev(`document.querySelector('[data-import-draft]')?.click(); true`);
+      await ev(`document.querySelector('[data-new-window] [data-new-import], [data-import-draft]')?.click(); true`);
       await app.waitFor("document.querySelectorAll('.import-binder').length > 0", { label: 'the pick step', timeout: 10000 }).catch(() => {});
       const pickId = await ev(`(() => { const b = [...document.querySelectorAll('.import-binder')].find((x) => /Tidebreak/.test(x.textContent)); if (!b) return null; b.click(); return 'picked'; })()`);
       await app.waitFor("!!document.querySelector('.import-textarea')", { label: 'the paste step', timeout: 8000 }).catch(() => {});

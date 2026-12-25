@@ -284,22 +284,24 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         // PARKED (before S2a): the limit above 1600 was DRAWER_MIN (200): const frontW = small ? ... : DRAWER_MIN;
         const frontW = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : pair ? MENU_MIN : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
         const backW = small ? 320 * ck : pair ? MENU_MIN : DRAWER_MIN;
-        let popLimit: number | null = null;
+        let popLimit: number | null = null, opener = 0;   // the page's left opener, which the one list may not cover
         if (out && rail) {
           from = rail.getBoundingClientRect().left;
           const most = centre + (PAGE_W_BASE * kRest) / 2 - PAGE_W_BASE * Math.min(kRest, YIELD_FLOOR) - RAIL_GAP - from;   // the most the page can give on this side
           // THE ONE LIST (the menu review, piece E) is wider than the other pop-outs: the desk beside the page up to 560, and never under 360 (on a laptop the page gives way for that much; styles/63-one-list.css)
-          const popW = pop?.querySelector(':scope > .wz-onelist') ? Math.round(Math.max(360, Math.min(560, centre - (PAGE_W_BASE * kRest) / 2 - RAIL_GAP - from))) : POPOUT_W;
+          const oneList = !!pop?.querySelector(':scope > .wz-onelist');
+          opener = oneList ? stage.querySelector<HTMLElement>('.wz-sliver-grip')?.offsetWidth ?? 0 : 0;
+          const popW = oneList ? Math.round(Math.max(360, Math.min(560, centre - (PAGE_W_BASE * kRest) / 2 - RAIL_GAP - opener - from))) : POPOUT_W;
           one = !!pop && !!second && most < POPOUT_W + POPOUT_SEAM + SECOND_LEAST;   // no room for both: the second takes the pop-out's place until it is closed
           beside = second && pop && !one ? POPOUT_W + POPOUT_SEAM : 0;
-          popLimit = from + (second ? beside + Math.min(SECOND_W, most - beside) : Math.min(popW, most)) + RAIL_GAP;
+          popLimit = from + (second ? beside + Math.min(SECOND_W, most - beside) : Math.min(popW, most)) + RAIL_GAP + opener;
         }
         const leftLimit = Math.max(tools ? railRight + frontW + lane : -Infinity, popLimit ?? -Infinity);
         const rightLimit = Math.min(tutor ? viewRight - backW - lane : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
         const y = pageYieldFor(centre, kRest, leftLimit === -Infinity ? null : leftLimit, rightLimit === Infinity ? null : rightLimit);
         k = y.k; shift = y.shift;
         if (from != null && rail) {
-          const room = Math.floor(centre + shift - (PAGE_W_BASE * k) / 2 - RAIL_GAP - from);
+          const room = Math.floor(centre + shift - (PAGE_W_BASE * k) / 2 - RAIL_GAP - opener - from);
           rail.style.setProperty('--wz-rail-room', `${room}px`);
           rail.style.setProperty('--wz-second-room', `${room - beside}px`);
         }

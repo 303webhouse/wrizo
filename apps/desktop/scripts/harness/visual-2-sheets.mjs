@@ -43,7 +43,9 @@ await withHarness(async (app) => {
     await load();
     await run(app, `await window.__vi3.buildPage(${JSON.stringify(theme)}, 'The coat stayed on the seat.'); await window.__vi.sleep(1500); await window.__vi3.inkOnPaper(); await window.__vi.sleep(900);`);
     await run(app, 'await window.__vi.setStudio(true); await window.__vi.sleep(300);');
-    const onPage = await run(app, "return [...document.querySelectorAll('.wz-ink-studio-body [data-ink-row]')].map((e) => e.getAttribute('data-ink-row'));");
+    // PARKED (INK, Dec 25: Shapes stands above the Studio: ask the whole tab for its rows). As it stood, verbatim:
+    //> const onPage = await run(app, "return [...document.querySelectorAll('.wz-ink-studio-body [data-ink-row]')].map((e) => e.getAttribute('data-ink-row'));");
+    const onPage = await run(app, "return [...document.querySelectorAll('.wz-ink-tab [data-ink-row]')].map((e) => e.getAttribute('data-ink-row'));");
     const board = await run(app, 'const b = await window.__vi3.throughTheDoor(); await window.__vi.sleep(900); return b;');
     return { board, onPage };
   };
