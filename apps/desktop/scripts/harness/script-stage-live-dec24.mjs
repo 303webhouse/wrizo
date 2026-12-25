@@ -173,7 +173,10 @@ await withHarness(async (app) => {
     && near(direction.left - speech.left, 20 * ch, 3) && direction.italic === 'italic' && near(rise.left, direction.left) && rise.italic === 'italic' && rise.caps === 'none',
     { ch, speech, name, direction, rise, head });
   const f = await furniture();
-  ok('L2 "SCENE 1" stands over the setting, and the page number is I-1-1', J(f.scene) === J(['SCENE 1']) && f.number[0] === 'I-1-1', f);
+  // and when her caret leaves the head, "SCENE 1" still stands over it
+  await caretAtEndOf(2);
+  const fAway = await furniture();
+  ok('L2 "SCENE 1" stands over the setting, with her caret on it or away from it, and the page number is I-1-1', J(f.scene) === J(['SCENE 1']) && J(fAway.scene) === J(['SCENE 1']) && f.number[0] === 'I-1-1', { f, fAway });
   await frame('stage-page-machina-2560');
 
   // ---- L3: the Elements list

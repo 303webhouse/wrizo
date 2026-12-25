@@ -1173,7 +1173,7 @@ export function ScriptEditor({ id }: { id: string }) {
                 charOffset={partStart(el, p, form)}
               />
             );
-            if (!p.more && !p.contd) return part;
+            if (!p.more && !p.contd && !(form && el.t === 'scene' && !p.continuedFrom)) return part;   // a play's "SCENE n" stands over every head, her line or not
             // SCRIPT batch 2, item 2: a speech broken across pages wears its furniture, (MORE) under the line before the break and the cue
             // with (CONT'D) over the line after it. Drawn here from the projection, never stored.
             return (
