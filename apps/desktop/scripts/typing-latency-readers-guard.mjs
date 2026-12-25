@@ -99,6 +99,7 @@ const CLASSIFIED = [
   ['store/importFile/odt.ts', "is(c, 'text', 'section') && at(c, 'text', 'display')", 'the imported file (parsed XML)', "whether a hidden section of her file has words, so What Stays Behind names it"],
   ['store/importFile/odt.ts', "const words = (part.textContent ?? '')", 'the imported file (parsed XML)', "whether a header or footer of her file has anything in it, so What Stays Behind names it"],
   ['store/importFile/docx.ts', 'const visible = (el: Element): boolean =>', 'the imported file (parsed XML)', "whether a header or footer of her file has anything in it, so What Stays Behind names it"],
+  ['store/importFile/scrivx.ts', 'const said = (el: Element | undefined): string =>', 'the imported file (parsed XML)', "a title, a label or a setting in her Scrivener project's list of documents, read once when she opens it; never the page, a row or the editor"],
 ];
 
 const files = [];
