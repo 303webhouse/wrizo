@@ -10,7 +10,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 500)}`}`); };
 const AFTER = '2027-06-01T00:00:00.000Z', BEFORE = '2026-04-01T00:00:00.000Z';   // after and before the day (reorg/railGrows.ts)
-const SEE = `(() => { const w = (s) => (document.querySelector(s)?.textContent || '').trim(); return { L: w('.wz-sliver-grip .wz-pe-rest-word'), R: w('.wz-tutor-grip .wz-pe-rest-word'), rail: document.querySelector('[data-reorg-rail]')?.getAttribute('data-rail-names'), pref: window.wrizoPrefs?.pref('railNames') ?? null }; })()`;
+const SEE = `(() => { const w = (s) => (document.querySelector(s)?.textContent || '').trim(); return { L: w('.wz-sliver-grip .wz-pgedge-rest-word'), R: w('.wz-tutor-grip .wz-pgedge-rest-word'), rail: document.querySelector('[data-reorg-rail]')?.getAttribute('data-rail-names'), pref: window.wrizoPrefs?.pref('railNames') ?? null }; })()`;
 try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js), PAGE = '.forward-only-editor';
