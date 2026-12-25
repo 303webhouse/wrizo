@@ -18,7 +18,8 @@ export function clearOf(name: Ink, need: number, numbers: Ink | null): [number, 
   return covered && name.y + name.h / 2 < 0 ? [0, need - top] : [dx, dy];
 }
 
-const boxOf = (sheet: ParentNode, id: string): HTMLElement | null => sheet.querySelector<HTMLElement>(`.wz-place[data-box-id="${CSS.escape(id)}"], .wz-place[data-place="${CSS.escape(id)}"]`);
+/* a place's box: the Project's room draws its Map with `data-split-box`, a picture being saved with `data-place`, a Board with `data-box-id` */
+const boxOf = (sheet: ParentNode, id: string): HTMLElement | null => sheet.querySelector<HTMLElement>(`.wz-place[data-split-box="${CSS.escape(id)}"], .wz-place[data-box-id="${CSS.escape(id)}"], .wz-place[data-place="${CSS.escape(id)}"]`);
 
 /** moves the name of every stop's place in `sheet`; the same answer however often it is asked, since a place's own layout never counts the move */
 export function stepAside(sheet: ParentNode): void {
