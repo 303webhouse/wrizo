@@ -14,6 +14,7 @@
 //   F13 Escape closes the window and the screen is as it was; Back returns her to her Page
 //   F14 the four looks at 2560 and at 1366: the whole foot on screen
 //   F15 story.html, read by the browser's own page reader: the chapters as the Word file's, its table and picture, and what stays behind
+//   F16 story.rtf: its chapters, the tracked change taken, and what stays behind
 //   F0  every page and control was reached
 // Run: node scripts/harness/import-file-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -30,7 +31,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fix = (name) => path.join(HERE, 'fixtures', 'import', name);
 const EXPECTED = JSON.parse(fs.readFileSync(fix('expected.json'), 'utf8'));
-const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F0'];
+const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  :: ' + c.detail.slice(0, 900)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -116,6 +117,9 @@ await withHarness(async (app) => {
   const inProject = (s, id) => s.entries.filter((e) => e.projectId === id && !e.deletedAt).sort((a, b) => (a.orderIndex ?? 1e9) - (b.orderIndex ?? 1e9) || a.createdAt.localeCompare(b.createdAt));
   const plainPics = (t) => t.replace(/!\[([^\]]*)\]\(file:[^)]*\)\{[^}]*\}/g, '![$1](PICTURE)');
   const names = (want) => want.sections.map((s) => s.name ?? 'Before the first chapter');
+  const livingProjects = (s) => s.projects.filter((p) => !p.deletedAt).length;
+  // what stays behind of the sample story, in every kind of file that keeps them: the comments, the text box, the header and footer, and its own fonts
+  const BEHIND = ['2 comments', '1 text box', 'the header and footer', 'the file’s own fonts'];
 
   await app.emulateDpr(1, 2560, 1250);
   let ids = await boot();
@@ -126,7 +130,7 @@ await withHarness(async (app) => {
   await sleep(200);
   const pasteOn = await ev("document.querySelector('.import-go')?.disabled === false");
   await frame('import-door-machina-2560');
-  ok('F1 the door: Open a File with its kinds and the drop line, and the paste box as before', screen.open === 'Open a File' && screen.types === 'Word, Markdown, Plain Text, Web Page' && /Or drop it anywhere on this screen\./.test(screen.drop ?? '') && screen.input && screen.box && screen.go === true && screen.framed && pasteOn, { screen, pasteOn });
+  ok('F1 the door: Open a File with its kinds and the drop line, and the paste box as before', screen.open === 'Open a File' && screen.types === 'Word, Markdown, Plain Text, Web Page, Rich Text' && /Or drop it anywhere on this screen\./.test(screen.drop ?? '') && screen.input && screen.box && screen.go === true && screen.framed && pasteOn, { screen, pasteOn });
 
   // F2, F3, F4: story.docx into her Project: a new Doc, then taken back
   const want = EXPECTED['story.docx'];
@@ -140,7 +144,7 @@ await withHarness(async (app) => {
   const yours = (plan?.yours ?? []).join(' | ');
   ok('F2 before she presses: her file, what stays behind, its Sections with names and words, nothing written',
     !!plan && /story\.docx/.test(plan.yours[0] ?? '') && /3 notes/.test(yours) && /1 table/.test(yours) && /1 picture/.test(yours)
-    && J(plan.behind) === J(['2 comments', '1 text box', 'the header and footer']) && J(plan.sections.map((s) => s[0])) === J(names(want)) && plan.sections.every((s) => s[1] > 0)
+    && J(plan.behind) === J(BEHIND) && J(plan.sections.map((s) => s[0])) === J(names(want)) && plan.sections.every((s) => s[1] > 0)
     && /^A new Doc: /.test(plan.where ?? '') && /Make 4 Sections$/.test(plan.go ?? '') && plan.says === 'Undo takes all of it back.' && !plan.signin && J(plan.kinds) === J([['manuscript', 'true'], ['research', 'false'], ['note', 'false']])
     && live(unchanged) === live(before) && unchanged.projects.length === before.projects.length, { plan, before: live(before), after: live(unchanged) });
 
@@ -176,7 +180,7 @@ await withHarness(async (app) => {
   const into = await store();
   const inDoc = inProject(into, ids.doc);
   ok('F5 into a Doc she chose, the new Sections stand after the one there', /^Into Salt Road$/.test(txtPlan?.where ?? '') && inDoc.length === 5 && inDoc[0].id === 'old1'
-    && J(inDoc.slice(1).map((e) => e.pageSettings?.name ?? null)) === J([null, ...EXPECTED['story.txt'].sections.slice(1)]) && into.projects.length === before.projects.length, { where: txtPlan?.where, names: inDoc.map((e) => e.pageSettings?.name ?? e.id) });
+    && J(inDoc.slice(1).map((e) => e.pageSettings?.name ?? null)) === J([null, ...EXPECTED['story.txt'].sections.slice(1)]) && livingProjects(into) === livingProjects(before), { where: txtPlan?.where, names: inDoc.map((e) => e.pageSettings?.name ?? e.id) });
   await press('[data-file-open-made]', 1500);
   const at6 = await ev('location.hash');
   ok('F6 Open goes into the first Section made', !!inDoc[1] && at6.includes(inDoc[1].id) && !!(await ev("!!document.querySelector('.forward-only-editor')")), { at6, want: inDoc[1]?.id });
@@ -212,11 +216,20 @@ await withHarness(async (app) => {
   const wordsOf = (p) => (p?.sections ?? []).map((s) => s[1]);
   const [wordFile, webFile] = [wordsOf(plan), wordsOf(webPlan)];
   ok('F15 story.html: the chapters as the Word file has them, its table and picture, and what stays behind',
-    J(webPlan?.sections.map((s) => s[0])) === J(names(EXPECTED['story.html'])) && J(webPlan?.behind) === J(['2 comments', '1 text box', 'the header and footer'])
+    J(webPlan?.sections.map((s) => s[0])) === J(names(EXPECTED['story.html'])) && J(webPlan?.behind) === J(BEHIND)
     && webFile[1] === wordFile[1] && webFile[2] === wordFile[2] && webFile[3] === wordFile[3] + 1 && webSecs.length === 4
     && webSecs.some((e) => e.text.includes('| Monday |')) && webSecs.filter((e) => /\(file:[a-z0-9]+\)/.test(e.text)).length === 1 && webSecs.some((e) => e.text.includes('[^e1]'))
     && webSecs.some((e) => e.text.includes('What She Kept') && !e.text.includes('**What She Kept**')), { plan: webPlan, word: wordFile, made: webSecs.map((e) => e.text.slice(0, 80)) });
   await press('[data-file-undo]', 600);
+  await close();
+  // F16: Rich Text
+  await scoped(ids.auto);
+  await give(fix('story.rtf'));
+  await planReady('rtf plan');
+  const rtfPlan = await readPlan();
+  ok('F16 story.rtf: its chapters, the tracked change taken, and what stays behind',
+    J(rtfPlan?.sections.map((s) => s[0])) === J(names(EXPECTED['story.rtf'])) && J(rtfPlan?.behind) === J(BEHIND) && J(wordsOf(rtfPlan).slice(1)) === J(wordsOf(plan).slice(1))
+    && !!(await ev("!!document.querySelector('[data-file-tracked]')")), { rtf: rtfPlan, word: wordsOf(plan) });
   await close();
 
   // F9: files that cannot come in

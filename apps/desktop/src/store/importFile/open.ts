@@ -1,12 +1,13 @@
 // IMPORT A DRAFT OPENS A FILE: WHICH READER (EXPORT). By the file's ending, and for a name that says nothing, by its first bytes. The other files she opened with a draft are its pictures.
 import { readDocx, type ParseXml } from './docx';
 import { readHtml, type ParseHtml } from './html';
+import { readRtf } from './rtf';
 import { readMarkdown, readText, type Beside } from './text';
 import { MAX_FILE } from './zipRead';
 import { Refusal, type ReadFile } from './types';
 
-export type DraftKind = 'docx' | 'md' | 'txt' | 'html';
-const ENDINGS: Record<string, DraftKind> = { docx: 'docx', docm: 'docx', dotx: 'docx', doc: 'docx', md: 'md', markdown: 'md', mdown: 'md', mkd: 'md', txt: 'txt', text: 'txt', html: 'html', htm: 'html', xhtml: 'html' };
+export type DraftKind = 'docx' | 'md' | 'txt' | 'html' | 'rtf';
+const ENDINGS: Record<string, DraftKind> = { docx: 'docx', docm: 'docx', dotx: 'docx', doc: 'docx', md: 'md', markdown: 'md', mdown: 'md', mkd: 'md', txt: 'txt', text: 'txt', html: 'html', htm: 'html', xhtml: 'html', rtf: 'rtf' };
 /** What the file chooser asks for: her draft, and any pictures that belong beside it. */
 export const ACCEPT = `${Object.keys(ENDINGS).map((e) => `.${e}`).join(',')},image/png,image/jpeg,image/webp,image/gif`;
 export const endingOf = (name: string): string => /\.([A-Za-z0-9]{1,8})$/.exec(name)?.[1].toLowerCase() ?? '';
@@ -25,10 +26,13 @@ export async function readDraft(name: string, bytes: Uint8Array, opts: { beside?
   const office = (bytes[0] === 0x50 && bytes[1] === 0x4b) || (bytes[0] === 0xd0 && bytes[1] === 0xcf);
   // and a web page is known by how it begins, where its name says nothing
   const page = /^(?:\uFEFF)?\s*<(?:!doctype\s+html|html)[\s>]/i.test(new TextDecoder('latin1').decode(bytes.subarray(0, 512)).replace(/^\u00ef\u00bb\u00bf/, ''));
-  const kind = draftKind(name) ?? (office ? 'docx' : page ? 'html' : null);
+  // a file that begins as Rich Text is read as Rich Text, whatever its name says (Word names some of them .doc)
+  const rich = /^(?:\u00ef\u00bb\u00bf)?\s*\{\\rtf/.test(new TextDecoder('latin1').decode(bytes.subarray(0, 64)));
+  const kind = rich ? 'rtf' : draftKind(name) ?? (office ? 'docx' : page ? 'html' : null);
   if (kind === 'docx') return readDocx(bytes, { parse: opts.parse, progress: opts.progress });
   if (kind === 'md') return readMarkdown(bytes, opts.beside);
   if (kind === 'txt') return readText(bytes);
   if (kind === 'html') return readHtml(bytes, { beside: opts.beside, parse: opts.parseHtml });
+  if (kind === 'rtf') return readRtf(bytes, { progress: opts.progress });
   throw new Refusal('importUnknownKind');
 }

@@ -15,6 +15,8 @@
 //   D13 story.txt: plain text with no blank lines, list marks typed: the chapters by their lines
 //   D14 story.html (LibreOffice's web page): the same story, its notes, table, picture, lists and looks; header, footer, text box and comments stay behind
 //   D15 the habits of Google Docs' and Word's web pages (classes, sibling lists, page breaks, notes, typed marks, tracked words), and a page that asks for things: nothing is asked, the words come
+//   D16 story.rtf (LibreOffice's Rich Text): the same story, its tracked change taken, notes, table, picture, lists and looks; what stays behind
+//   D17 Rich Text's own habits (code pages, Japanese, \uc, a list with no table, hidden and deleted words, a contents field, a linked picture), and a file cut short
 // Run: node scripts/harness/import-file-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn). IMPORT_SRC=<a src folder> reads another tree's code (the red run).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +32,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const FIX = path.join(HERE, 'fixtures', 'import');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15'];
+const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17'];
 const checks = new Map();
 const ok = (name, pass, detail) => { checks.set(name, !!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 900))); };
 const check = async (name, run) => { try { await run(); } catch (e) { ok(name, false, String((e && e.message) || e)); } };
@@ -282,6 +284,37 @@ await check('D15', async () => {
   const a = await webPage('a.html', new TextEncoder().encode(asks)), av = against(a, { sections: [{ name: null, lines: ['Words stay.'] }] });
   const aOk = av.wrong.length === 0 && sorted(behindOf(a)) === sorted({ hiddenText: 1, linkedPictures: 1, objects: 1 }) && !a.sections[0].text.includes('not words');
   ok('D15', gOk && wOk && aOk, { google: [gOk, gv.wrong, g.sections.map((s) => s.text), notesOf(gv), g.behind], word: [wOk, wv.wrong, w.sections.map((s) => s.text), notesOf(wv), w.behind], asks: [aOk, av.wrong, a.behind] });
+});
+
+await check('D16', async () => {
+  const w = expected['story.rtf'], plan = await webPage('story.rtf'), v = against(plan, w), n = notesOf(v), words = v.got.flatMap((g) => g.lines).join(' ');
+  const notes = J(n.footnotes) === J(w.footnotes) && J(n.endnotes) === J(w.endnotes);
+  const lists = v.bullets === w.lists.bullets && v.numbered.length === w.lists.numbered && v.numbered[0] === w.lists.numberedStartsAt;
+  const looks = Object.entries(w.styles).every(([k, list]) => list.every((s) => v.looks[k].includes(s))) && !v.looks.bold.includes('What She Kept');
+  const pics = plan.sections.flatMap((s) => s.pictures), pic = pics[0];
+  const picture = pics.length === 1 && pic.type === 'image/png' && pic.w > 280 && pic.w < 320 && pic.h > 170 && pic.h < 200 && pic.data.length > 1000;
+  ok('D16', v.wrong.length === 0 && notes && lists && looks && plan.tables === w.tables && picture && plan.tracked === true && !words.includes('slowly') && sorted(behindOf(plan)) === sorted(wantBehind(w)),
+    { wrong: v.wrong, notes: n, bullets: v.bullets, numbered: v.numbered, looks: v.looks, pics: pics.map((p) => [p.type, p.w, p.h]), tables: plan.tables, tracked: plan.tracked, behind: plan.behind });
+});
+await check('D17', async () => {
+  const bytes = (s) => new Uint8Array(Buffer.from(s, 'latin1'));
+  const file = `{\\rtf1\\ansi\\ansicpg1252\\deff0{\\fonttbl{\\f0\\fcharset0 Times New Roman;}{\\f1\\fcharset128 MS Mincho;}}
+{\\stylesheet{\\s0 Normal;}{\\s1\\b\\fs32 heading 1;}{\\*\\cs10 Default Paragraph Font;}}
+\\pard\\plain\\s1{Chapter One}\\par
+\\pard\\plain\\f0 Caf\\'e9 and {\\f1 \\'82\\'a0\\'82\\'a2} and {\\uc2\\u8212 --}done {\\v unseen }{\\deleted gone }\\{braces\\}\\line again.\\par
+\\pard{\\pntext\\'b7\\tab}{\\*\\pn\\pnlvlblt{\\pntxtb\\'b7}}\\fi-360\\li720 a lamp\\par
+\\pard{\\pntext 2.\\tab}\\fi-360\\li720 the second thing\\par
+\\pard{\\field{\\*\\fldinst TOC \\\\o "1-3"}{\\fldrslt Chapter One\\tab 1\\par}}\\par
+\\pard{\\field{\\*\\fldinst INCLUDEPICTURE "http://example.com/p.png" \\\\d}{\\fldrslt{\\pict\\pngblip 00}}}After the picture.\\par
+\\pard\\page Chapter Two\\par
+\\pard\\qc {\\field{\\*\\fldinst HYPERLINK "http://example.com/"}{\\fldrslt a link}}.\\par
+}`;
+  const plan = await webPage('w.rtf', bytes(file)), v = against(plan, { sections: [{ name: 'Chapter One', lines: ['Café and あい and —done {braces}\nagain.', 'a lamp', 'the second thing', 'After the picture.'] }, { name: 'Chapter Two', lines: ['a link.'] }] });
+  const habits = v.wrong.length === 0 && v.bullets === 1 && v.numbered[0] === 2 && plan.tracked === true && sorted(behindOf(plan)) === sorted({ contents: 1, hiddenText: 1, linkedPictures: 1 });
+  let cut = null;
+  try { await webPage('cut.rtf', bytes(file.slice(0, 300))); } catch (e) { cut = e.why ?? e.message; }
+  const doc = await webPage('old.doc', bytes(file));   // Word names some Rich Text .doc
+  ok('D17', habits && cut === 'importNotWhole' && doc.sections.length === plan.sections.length, { wrong: v.wrong, bullets: v.bullets, numbered: v.numbered, tracked: plan.tracked, behind: plan.behind, cut, doc: doc.sections.length, text: plan.sections.map((s) => s.text) });
 });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;
