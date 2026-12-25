@@ -61,7 +61,7 @@ export function useExportDoor(entryId: string, on: boolean, open: () => void, sa
   }, [entryId, on]);
 }
 
-type WindowProps = { entryId: string; onClose: () => void };
+type WindowProps = { entryId: string; onClose: () => void; /** opened by a screenplay's Publish (Fable, Dec 25): the window says first that nothing is posted */ fromPublish?: boolean };
 
 /** The window itself, fetched only when she opens it: nothing of it loads before. A fetch that fails closes it again, so the page under it stands. */
 export function ExportWindowDoor(props: WindowProps) {

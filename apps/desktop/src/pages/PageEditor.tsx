@@ -7,6 +7,7 @@ import { setPageDress, editorLine } from '../store/pageDress';
 import { setVisitGoal } from '../store/writingGoal';
 import { INTAKE_GATE } from '../store/intakeGate';
 import { pageTypeStyle, ensureFaceLoaded } from '../store/fontRoster';
+import { isStoryKind, STORY_FACE, STORY_FACE_NAME, type StoryKind } from '../store/storyDocs';
 import { PAGE_SIZE_DEFAULT, PAGE_PT_FALLBACK } from '../store/fontSize';
 import { describePageHome } from '../store/pageHome';
 import { LocationCrumb } from '../components/LocationCrumb';
@@ -27,6 +28,7 @@ import { NameOffer } from '../components/NameOffer';
 import { FillNotice } from '../components/FillNotice';
 import { MarkNumbers } from '../components/MarkNumbers';
 import { TrackSigns } from '../reorg/TrackSigns';
+import { TrackOnSign } from '../reorg/TrackOnSign';
 import { trackMenu } from '../reorg/TrackChanges';
 import { MarkBox } from '../components/MarkBox';
 import { ModeSwitcher } from '../components/ModeSwitcher';
@@ -94,9 +96,7 @@ import type { Stroke } from '../types';
 import { projectMilestones } from '../store/milestones';
 import { copyText } from '../store/clipboard';
 import { buildPageActions } from '../store/pageActions';
-import { CopyIcon } from '../components/DrawerIcons';
-import { BoardEditor } from '../components/BoardEditor';
-import { NotesHome } from '../components/notes/NotesHome';
+import { later } from '../components/later';
 import { getSystemKind } from '../store/persistence';
 import { ScriptEditor } from '../components/ScriptEditor';
 import { useLexicon } from '../store/themeLexicon';
@@ -124,7 +124,7 @@ import { PinToBoardSheet } from '../components/PinToBoardSheet';
 import { useForwardLock, setForwardLock } from '../store/forwardLock';
 import { listsForPlain } from '../store/listFile';
 import { listInfoAt, type ListInfo } from '../store/listKeys';
-import { applyFormat, marksAt, headingLevelAt, stripMarkdownConventions, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../store/draftFormat';
+import { applyFormat, marksAt, lineLeadAt, stripMarkdownConventions, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../store/draftFormat';
 import { hiddenMarkEditingFor } from '../store/hiddenMarksEditing';
 import { createTabChord, type TabAct } from '../store/tabChord';
 import { escapeFromEditor, ESC_HINT_ID } from '../store/escapeExit';
@@ -158,6 +158,13 @@ import { mapCaretThrough, mergeText } from '../store/textMerge';
 import { throughArrival } from '../store/undoRebase';
 import { CARET_HOME, CARET_PLACED } from '../store/caretPlaced';
 import { lightPressed } from '../reorg/search/searchLight';
+import { personNamed } from '../components/menu/personNamed';
+import { MenuIcon } from '../components/menu/MenuIcon';
+import { wantCard } from '../reorg/cardJump';
+import { runSearch } from '../reorg/search/searchFind';
+import { openSearch, setSearchQ, setSearchReach } from '../reorg/search/searchStore';
+import type { ContextMenuItem } from '../store/contextMenu';
+import { askMarks } from '../store/markEvents';
 
 /** W5 - the glow for a page born from a step: a STABLE ref callback (one function for the module), so a re-render never re-fires it; celebrateReturnChip itself is once-per-element. */
 const glowStepChip = (el: HTMLElement | null): void => { if (el) celebrateReturnChip(el); };
@@ -229,6 +236,8 @@ function PageEditorView({ id }: { id: string }) {
   const pageFace = entry?.pageSettings?.face;
   const typeStyle = pageTypeStyle(pageFace, entry?.pageSettings?.size);
   useEffect(() => { void ensureFaceLoaded(pageFace?.name); }, [pageFace?.name]);
+  const storyFace = isStoryKind(entry?.pageSettings?.template) ? STORY_FACE_NAME[entry!.pageSettings!.template as StoryKind] : undefined;
+  useEffect(() => { void ensureFaceLoaded(storyFace); }, [storyFace]);
   // M1 — null on any plan-less project (Journal pages never reach this
   // surface at all); ModeStage silently degrades Progress:Project to Words
   // when this is null, per the canon's no-greyed-states rule.
@@ -478,6 +487,8 @@ function PageEditorView({ id }: { id: string }) {
   const [draftMarks, setDraftMarks] = useState({ bold: false, italic: false, underline: false, strike: false, sup: false, sub: false });
   // the caret line's heading level, and where the small floating +/- sits while a heading is selected [PageEditor §5]
   const [headingLevel, setHeadingLevel] = useState<number | null>(null);
+  // the caret line is a quote: the Text menu's Quote Aa wears its line (EXPORT, Dec 25)
+  const [quoteOn, setQuoteOn] = useState(false);
   // the lists' box reads the caret line's list: its kind, its start and whether it carries on (store/listKeys.ts listInfoAt); kept by value so a caret that stays in the same list does not draw the page again
   const [listInfo, setListInfo] = useState<ListInfo | null>(null);
   const [headingPop, setHeadingPop] = useState<{ x: number; y: number } | null>(null);
@@ -582,8 +593,10 @@ function PageEditorView({ id }: { id: string }) {
       // card-held-italic: a style pressed OFF at its run's end is unlit while the caret waits there (the next letter will be plain)
       if (held && held.exit && offset === held.at) { const k = MARK_KIND[held.mark]; if (k) lit[k] = false; }
       setDraftMarks(lit);
-      const level = offset == null ? null : headingLevelAt(plain, offset);
+      const lead = offset == null ? null : lineLeadAt(plain, offset);
+      const level = lead?.level ?? null;
       setHeadingLevel(level);
+      setQuoteOn(!!lead?.quote);
       { const li = offset == null ? null : listInfoAt(plain, offset); setListInfo((prev) => (JSON.stringify(prev) === JSON.stringify(li) ? prev : li)); }
       // FONT-SPAN: a highlight on the page, and the face of its words (the same selectionchange that lights B and I)
       {
@@ -1156,7 +1169,8 @@ function PageEditorView({ id }: { id: string }) {
   if (!realEntry) return <Navigate to="/" replace />;
 
   // The template picker (Sliver, Templates; Draft and later strips, never Free Write): Blank, Screenplay, Outline, Title Page, Bibliography. The host owns the act: an EMPTY page (no words, no ink) takes the choice in place; a page WITH words or ink never moves, and the choice opens a NEW page in the same home, whose chip reads "Opened as a new page · Back". Pressing the current choice changes nothing. A template is a lens set through patchPageSettings, as `kind` is; on an unborn page it rides the address. [PageEditor §13]
-  const currentTemplate: TemplateKey = entry.pageSettings?.template ?? 'blank';
+  // an in-world document is none of the picker's rows (store/storyDocs.ts)
+  const currentTemplate: TemplateKey = isStoryKind(entry.pageSettings?.template) ? 'blank' : (entry.pageSettings?.template as TemplateKey | undefined) ?? 'blank';
   const openTemplatePage = (template: Exclude<TemplateKey, 'blank' | 'screenplay'> | null, structure: 'screenplay' | null = null) => {
     flush(); flushNow();
     const href = unbornHref({
@@ -1243,6 +1257,7 @@ function PageEditorView({ id }: { id: string }) {
         onChange={onTextChange}
         onFormatKey={mode === 'drafting' ? applyRailFormat : undefined}
         lens={lensActive}
+        asks={storyAsks}
         verse={verseOn}
         poem={poem}
         onLensKey={applyLensKey}
@@ -1256,9 +1271,11 @@ function PageEditorView({ id }: { id: string }) {
         forwardLock={mode === 'journal' ? forwardLock : true}
         style={{
           width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)',
-          fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)',
+          // an in-world document wears its own face where she chose none (PRESETS-B)
+          fontFamily: typeStyle.fontFamily ?? (storyKind ? STORY_FACE[storyKind] : 'var(--font-prose)'),
           // scales with --paper-scale so the editor's type grows with the paper (the measure is the constant, not the pixel width); it reaches the contenteditable by inheritance (ForwardOnlyEditor spreads this style on its outer wrap). A page's default is 12 real points in page units (index.css --wz-pt). [PageEditor §14]
-          fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings),
+          // a letter in a hand is set larger than type (Fable, Dec 24)
+          fontSize: typeStyle.fontSize ?? `calc(${storyKind === 'letter' ? 14 : PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings),
         }}
       />
       )}
@@ -1270,7 +1287,7 @@ function PageEditorView({ id }: { id: string }) {
       {/* after Fill This Space: what moved, with one Undo (MOBILE-B) */}
       <FillNotice entryId={id} />
       {/* HER MARKS (Marks tip 1): the small bar over selected words, a portal over the page, never in it; none of it while Publish lies over the Page */}
-      {realEntry && !unborn && !titleSheet && !layoutPick && !publishing && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} index={mode === 'revise' ? selIndex : undefined} /><MarkNumbers entryId={id} /><TrackSigns key={id} entryId={id} press={mode === 'revise'} /><MarkBox entryId={id} /></>}
+      {realEntry && !unborn && !titleSheet && !layoutPick && !publishing && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} index={mode === 'revise' ? selIndex : undefined} /><MarkNumbers entryId={id} /><TrackOnSign key={`on ${id}`} entryId={id} /><TrackSigns key={id} entryId={id} press={mode === 'revise'} /><MarkBox entryId={id} /></>}
       {/* a Card's name as she types it, offered under her caret; in Revise, the steel line under a connected one (MOBILE-B) */}
       {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <NameOffer entryId={id} editorRef={editorRef} mode={mode} epoch={remount} />}
       {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}
@@ -1451,7 +1468,13 @@ function PageEditorView({ id }: { id: string }) {
     else if (isLayout(pick)) setLayout({ id, pick });
     putTemplatesAway(id);
   };
-  const lensActive: 'outline' | 'bibliography' | null = mode !== 'journal' && (entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography') ? entry.pageSettings.template : null;
+  const storyKind = mode !== 'journal' && isStoryKind(entry.pageSettings?.template) ? entry.pageSettings!.template as StoryKind : null;   // an in-world document (store/storyDocs.ts)
+  const lensActive: 'outline' | 'bibliography' | StoryKind | null = mode !== 'journal' && (entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography') ? entry.pageSettings.template : storyKind;
+  const storyAsks: Record<string, string> | undefined = !storyKind ? undefined
+    : storyKind === 'letter' ? { date: dt('storyAskDate'), greeting: dt('storyAskGreeting'), body: dt('storyAskBody'), signoff: dt('storyAskSignoff') }
+    : storyKind === 'newspaper' ? { masthead: dt('storyAskMasthead'), dateline: dt('storyAskDateline'), headline: dt('storyAskHeadline'), body: dt('storyAskStory') }
+    : storyKind === 'log' ? { logdate: dt('storyAskDate'), body: dt('storyAskEntry') }
+    : { to: dt('storyAskGreeting'), strip: dt('storyAskWire'), from: dt('storyAskSender') };
   // THE VERSE PAGE (store/verse.ts): a Page whose type is Poem asks for no capitals, and shows its line numbers in Draft and Revise where they are switched on
   const poem = menuTypeOf(id) === 'poem';
   const verseOn = poem && mode !== 'journal' && lineNumbersOn(entry.id);
@@ -1537,14 +1560,33 @@ function PageEditorView({ id }: { id: string }) {
     const at = r.getBoundingClientRect();
     const changes = trackMenu(id, getSelectionOffsets(el), dt);
     if (mode === 'revise') { if (!changes.length) return false; openContextMenu(x ?? at.left, y ?? at.bottom, changes); return true; }
+    // ONE RIGHT-CLICK (TRUST; piece G): the small bar of chosen words gains Cut, Copy and Paste; a name gains Open and Every Line That Names Them; a Section can begin here
+    const keep = r.cloneRange();
+    const again = () => { el.focus({ preventScroll: true }); const s = window.getSelection(); s?.removeAllRanges(); s?.addRange(keep); };
+    const paste = () => { again(); void navigator.clipboard?.readText().then((words) => { if (words) { again(); document.execCommand('insertText', false, words); } }); };
+    const who = personNamed(keep.toString());
+    const here = getJournalEntry(id);
+    const naming: ContextMenuItem[] = who && here ? [
+      { label: dt('menuOpenName').replace('{name}', () => who.name), group_: 'open', icon: 'person', onSelect: () => { wantCard(who.boardId, who.boxId); navigate(`/page/${who.boardId}`); } },
+      { label: dt('menuEveryLine'), group_: 'open', icon: 'find', hint: String(runSearch(here, who.name, 'project').total || ''), onSelect: () => { openSearch('bar'); setSearchReach('project'); setSearchQ(who.name); } },
+    ] : [];
+    const section: ContextMenuItem[] = mode === 'drafting' && here && here.pageType !== 'script' ? [{ label: dt('menuSectionFromHere'), group_: 'make', icon: 'section', onSelect: () => { again(); splitRef.current(); } }] : [];
     openContextMenu(x ?? at.left, y ?? at.bottom, [
-      { group: dt('stylingHeading'), picks: [
+      { bar: true, group: dt('stylingHeading'), picks: [
+        { id: 'cut', label: dt('menuCut'), mark: <MenuIcon name="cut" />, onSelect: () => { again(); document.execCommand('cut'); } },
+        { id: 'copy', label: dt('menuCopy'), mark: <MenuIcon name="copy" />, onSelect: () => { again(); document.execCommand('copy'); } },
+        { id: 'paste', label: dt('menuPaste'), mark: <MenuIcon name="paste" />, onSelect: paste },
         { id: 'bold', label: dt('stylingBold'), mark: 'B', onSelect: () => applyRailFormat('bold') },
         { id: 'italic', label: dt('stylingItalic'), mark: 'I', onSelect: () => applyRailFormat('italic') },
         { id: 'underline', label: dt('stylingUnderline'), mark: 'U', onSelect: () => applyRailFormat('underline') },
-        // Copy All, last on the same line (on a second line, B's name tip stands on top of it as the menu opens); it copies the whole page, as the Front menu's icon does
-        { id: 'copy-all', label: dt('actionCopy'), mark: <CopyIcon />, onSelect: () => { void doCopy('words'); } },
+        // Copy All left this line (Fable, Dec 25, 2:51 am: two copy icons in one row): the Front menu's icon copies the whole page
       ] },
+      null,
+      // the marks of her words (store/markEvents.ts), as the small bar over them has them
+      { label: dt('marksComment'), icon: 'comment', onSelect: () => { again(); askMarks(id, { op: 'comment' }); } },
+      { group: dt('menuHighlight'), word: dt('menuHighlight'), icon: 'highlight', picks: ([[1, 'marksBlue'], [2, 'marksRose'], [3, 'marksStone']] as const).map(([c, term]) => ({ id: `mark-${c}`, label: dt(term), colour: `mark-${c}`, onSelect: () => { again(); askMarks(id, { op: 'paint', c }); } })) },
+      ...(naming.length ? [null, ...naming] : []),
+      ...(section.length ? [null, ...section] : []),
       ...(changes.length ? [null, ...changes] : []),
     ]);
     return true;
@@ -1675,6 +1717,7 @@ function PageEditorView({ id }: { id: string }) {
               boldOn: draftMarks.bold, italicOn: draftMarks.italic,
               underlineOn: draftMarks.underline, strikeOn: draftMarks.strike, supOn: draftMarks.sup, subOn: draftMarks.sub,
               headingLevel,
+              quoteOn,
               listInfo,
             },
             // read through the default, never written at birth: a page that never chose has no `kind` key, reads 'normal', and stays byte-identical on disk [PageEditor §30]
@@ -2041,6 +2084,10 @@ function PageEditorView({ id }: { id: string }) {
     </div>
   );
 }
+
+// The Board and Notes wait until she opens one (components/later.tsx); the Page never waits.
+const BoardEditor = later(1, () => import('../components/BoardEditor').then((m) => m.BoardEditor));
+const NotesHome = later(5, () => import('../components/notes/NotesHome').then((m) => m.NotesHome));
 
 // Key by id so per-page refs/state re-seed cleanly on page→page navigation.
 // J4 — /page/:id stays the one typed-page route; a pageType:'board' entry

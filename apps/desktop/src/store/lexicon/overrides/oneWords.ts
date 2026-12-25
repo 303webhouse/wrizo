@@ -29,6 +29,9 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   themesMenusLaidOutHint: 'each menu stands beside the page, its folds in the same places, top to bottom',
   walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
   animPlayBoard: 'Play the Board',   // a Board that plays (PRESETS-B)
+  exportComicPage: 'Page {n}',   // a Board's comic pages out (PRESETS-B)
+  exportComicLeft: 'Your notes, Cards off the page and blank pages stay out.',
+  nwBoard: 'Board', nwBoardLine: 'Cards, a map, a family, a timeline', nwCards: 'Cards', nwPage: 'Page',   // the New window (PRESETS-B)
   // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
   walkPlace: { a: 'Place a Page…', f: '[PLACE PAGE]', m: 'Place a Page…' },   // Flux keeps its brackets; the act keeps its one word (Fable, Dec 4, 10:41 pm)
   graftPlaceSearchPages: 'Search pages…',
@@ -220,7 +223,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgReplaceAll: 'Replace all {n} in this Page',
   reorgReplacedMany: 'Replaced {n} in this Page: “{q}” is now “{with}”.',
   plainTrackerSwitch: { f: 'Use the theme\'s meter' },
-  reorgDefaults: 'Page Defaults · Every Page',
+  reorgDefaults: 'Page Defaults',
   reorgTypewriter: 'Typewriter mode',
   reorgNoProjectHeading: 'Writing on the Shelf',
   reorgFile: { a: 'Put {name} in a project…', f: 'File {name} to a project…' },
@@ -304,6 +307,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgSchemeLine: { a: 'Changes every Section\'s colors.', f: 'Changes every Section\'s colors in this Page.', m: 'Changes every Section\'s colors.' },
   reorgColourThisPart: { a: 'This Section', f: 'This section', m: 'This Section' },
   ctxDeleteBoard: 'Delete Board',
+  // the menu build, piece H (VISUAL-B, Dec 25): the Board's edges and views, a Card a Card and a Page a Page in every look
+  boardEdgeTools: 'Board Tools', boardEdgeAbout: 'About This Board', boardEdgeCard: 'Card', boardEdgePage: 'A Page', boardViewCards: 'Cards', boardViewFilter: 'Filter Cards',
   purgedElsewhere: 'This page was deleted for good on another device.',
   samePageElsewhere: { f: 'PAGE OPEN IN ANOTHER WINDOW', m: 'This page is open in another window.' },
   linksRemoveTitle: 'Remove source?',
@@ -599,11 +604,19 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   sectionsNewSet: { a: '＋ New Set', f: '＋ New Cartridge', m: '＋ New Folder' },
   reorgPubBack: 'Back to Writing',
   settingsPrivacy: 'Privacy Notice',
-  settingsRailNames: 'Rail Names',
+  settingsRailNames: 'Names on Icons',   // one switch for the rail, the Edge and a Board's strip (Fable, Dec 25; it read 'Rail Names')
+  settingsOfferNames: 'Offer to Connect a Name I Type',
   settingsFadeMenus: 'Fade the Menus While I Type',
   importPickTitle: 'Which project?',
   importPickNone: 'No projects yet — begin a project first.',
   // her Index: a Card is a Card, and a page of a file is a page, in every theme
+  // THE TEXT MENU (EXPORT; Fable, Dec 25, 2:44 am: "no, one set of words ... Flux says Page Settings and Tags, in Flux's letters"; 2:51: "both capitals in Arbor and Flux"): the words this menu
+  // shows, the same in every look. As the looks had them: Arbor "Page settings" / "Section settings"; Flux "Frame settings" / "Section settings" / "Insert symbol" / "Flags" / "Add a flag".
+  reorgDocPageSetup: 'Page Settings',
+  reorgDocSectionSetup: 'Section Settings',
+  reorgTextSymbols: 'Insert Symbol',
+  actionTags: 'Tags',
+  pageFaceAddTag: 'Add a tag',
   idxFromCards: { a: 'Names From My Cards', f: 'Names From My Cards', m: 'Names From My Cards' },
   idxNoCardNames: { a: 'No name from your Cards stands in these words.', f: 'No name from your Cards stands in these words.', m: 'No name from your Cards stands in these words.' },
   idxPagesNote: { a: 'The app finds the page numbers from the same page breaks your files use.', f: 'The app finds the page numbers from the same page breaks your files use.', m: 'The app finds the page numbers from the same page breaks your files use.' },

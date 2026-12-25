@@ -1,5 +1,5 @@
 // FEEDBACK ON A PAGE (menus piece D; fable-orders/menu-review "4 Feedback"; Nick's yes, Dec 25). One address is stood in; no model, no server.
-//   MD1  the head: "Feedback" with Read Aloud beside the x; the x closes the panel
+//   MD1  the menu's head says "Feedback" once, with Read Aloud in it; the x closes the panel
 //   MD2  On this Page lists her comments by their words, with no count
 //   MD3  Ask: three ready questions marked AI; nothing is sent before she agrees; agreed, a press sends that question once
 //   MD4  "Replies are made by AI." is not on the resting panel and stands under a reply
@@ -72,11 +72,12 @@ async function run(app) {
   await ev(SPY);
   await openPanel();
 
-  const head = await ev("(() => { const h = document.querySelector('[data-fb-head]'); if (!h) return null; const x = h.querySelector('[data-fb-close]').getBoundingClientRect(), read = h.querySelector('.wz-fb-read button')?.getBoundingClientRect(); return { title: h.querySelector('h2').textContent, readBeside: !!read && read.right <= x.left + 2 && Math.abs(read.top + read.height / 2 - (x.top + x.height / 2)) < 12 }; })()");
-  await press('[data-fb-close]');
+  // on the Edge (menus-joined) the menu's head is its own: the word there, Read Aloud beside it, and the handle is the x
+  const head = await ev("(() => { const w = document.querySelector('#wz-tutor-tools')?.closest('.wz-pgedge-head'); return { title: w?.querySelector('.wz-pgedge-word')?.textContent ?? null, read: !!document.querySelector('#wz-tutor-tools button'), own: !!document.querySelector('[data-fb-head]') }; })()");
+  await press('.wz-tutor-grip');
   const closed = !(await isOpen());
   await openPanel();
-  ok('MD1 the head: "Feedback" with Read Aloud beside the x, and the x closes the panel', head?.title === 'Feedback' && head.readBeside && closed, { head, closed });
+  ok('MD1 the menu\'s head says "Feedback" once, Read Aloud stands in it, and the x (the handle) closes the panel', head?.title === 'Feedback' && head.read && !head.own && closed, { head, closed });
 
   const list = await ev("({ title: document.querySelector('.wz-fb-page [data-marks-title]')?.textContent ?? null, rows: [...document.querySelectorAll('.wz-fb-page [data-mark-row]')].map((e) => e.innerText.replace(/\\s+/g, ' ').trim()) })");
   ok('MD2 On this Page lists her comments by their words, with no count', list.title === 'On this Page' && list.rows.length === 1 && /about a hull/.test(list.rows[0]) && /Whose hull\?/.test(list.rows[0]), list);
@@ -96,7 +97,7 @@ async function run(app) {
   const checksIn = { analyze: await has('[data-fb-foot="checks"] [data-analyze-card]'), lenses: await has('[data-fb-foot="checks"] [data-lenses]') };
   await press('[data-fb-foot="keeps"] > button');
   const keeps = await text('[data-fb-foot="keeps"]');
-  ok('MD5 Checks and What the AI Keeps open where they stand', J(foot) === J(['false', 'false']) && checksIn.analyze && checksIn.lenses && /The Book.s Facts/.test(keeps) && /notes on file/.test(keeps), { foot, checksIn, keeps });
+  ok('MD5 Checks and What the AI Keeps open where they stand', J(foot) === J(['false', 'false']) && checksIn.analyze && checksIn.lenses && /The Book.s Facts/.test(keeps) && /notes on file/i.test(keeps), { foot, checksIn, keeps });
 
   const gone = !(await has('.wz-tutor-panel [data-sprint-use]'));
   await press('.desk-frame-strip [data-category="settings"]');

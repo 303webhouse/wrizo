@@ -40,6 +40,7 @@ import { useWorldTrip, worldTrip } from './worldTrip';
 import { landRecord } from '../../store/boardLand';
 import { lookInForce } from '../../studio/map/looks/names';
 import { useArriving } from '../../studio/world/arriving';
+import { useRoomSearch } from '../search/RoomSearch';
 
 // THE WORLD ROOM (PRESETS-B; Fable, Dec 23; world-room-build-brief-dec23.md tip 1; the Wrizors' picture 01). One table with three things on it: People, the Map and the Timeline, each one of her Project's own
 // Boards, live, never a copy. People and the Timeline are lists of her Cards at reading size; only the Map is a Board's canvas. It lays itself out by the width it is GIVEN, never the window's (section 3a):
@@ -84,6 +85,7 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
   const framed = useDeskFrameViewport();   // under 1100 px the frame is not shown at all (its own gate), so the room stands without it
   const project = (entry.projectId ? getProject(entry.projectId) : null) ?? null;
   const cascade = useCascade({ subject: { kind: 'page', entry, homeLabel: firstLine(entry.text), memberships: [], onOpenPortToBoard: () => {}, onOpenPin: () => {} }, project, navigate });
+  const roomSearch = useRoomSearch(entry);   // Search opens here too (reorg/search/RoomSearch.tsx)
   // Pages → and Esc: the Page she left, her caret where it was (the app's own way back, store/wayBack.ts)
   const goBack = () => {
     flushNow();
@@ -132,7 +134,7 @@ function Framed({ drawerId, entry }: { drawerId: string; entry: JournalEntry }) 
       </div>
       <div style={{ height: 16 }} />
       {framed ? (
-        <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers}>
+        <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers} tutor={roomSearch}>
           <Table drawerId={drawerId} />
         </DeskFrame>
       ) : <div className="wz-world-bare"><Table drawerId={drawerId} /></div>}

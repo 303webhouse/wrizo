@@ -42,7 +42,9 @@ function Sign({ kind }: { kind: SignKind }) {
   );
 }
 
-export default function DrawTray({ canvas, area, held, cover, look, night, width, zTop, words, strokes, places, onTry, onKeep, onLine, onPlace, onShut, onRandom }: {
+export default function DrawTray({ canvas, area, held, cover, look, night, width, zTop, words, strokes, places, onTry, onKeep, onLine, onPlace, onShut, onRandom, picked, onPicked, only }: {
+  /** the brush her Map's strip has taken up, and the ones to show with it; without them the tray keeps its own, and shows all */
+  picked?: Brush; onPicked?: (brush: Brush) => void; only?: readonly Brush[];
   canvas: HTMLElement | null;
   /** the Board's area: the column stands beside it */
   area: HTMLElement | null;
@@ -64,7 +66,8 @@ export default function DrawTray({ canvas, area, held, cover, look, night, width
   /** the five random lands, in the brushes' place */
   onRandom: () => void;
 }) {
-  const [brush, setBrush] = useState<Brush>('land');
+  const [own, setOwn] = useState<Brush>('land');
+  const brush = picked ?? own, setBrush = onPicked ?? setOwn;
   const [size, setSize] = useState(40);   // the brush's radius, in the map's own units: 1600 across
   const [over, setOver] = useState<{ x: number; y: number } | null>(null);
   const stroke = useRef<Stroke | null>(null);
@@ -193,7 +196,7 @@ export default function DrawTray({ canvas, area, held, cover, look, night, width
         <button type="button" data-draw-close="" title={words.close} aria-label={words.close} style={{ border: 0, background: 'transparent', color: 'var(--text-hi)', padding: '0 4px', margin: 0, font: 'inherit', cursor: 'pointer' }} onClick={onShut}>×</button>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: `${tw}px ${tw}px`, columnGap: gap, rowGap: rows }}>
-        {BRUSHES.map((b) => {
+        {BRUSHES.filter((b) => !only || only.includes(b)).map((b) => {
           const across = b === 'clear' ? tw * 2 + gap : tw, down_ = b === 'clear' ? Math.round(th / 2) : th;
           return (
             <button key={b} type="button" data-draw-tool={b} aria-pressed={brush === b} onClick={() => setBrush(b)}

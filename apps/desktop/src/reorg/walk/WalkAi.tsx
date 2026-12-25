@@ -81,7 +81,7 @@ export function WalkAi({ pageId, step, steps, structure, note, stepOf, style }: 
           <div className="wz-walk-ai-scroll" ref={endRef}>
             <section className="wz-lens">
               <button type="button" className="wz-lens-head" id="wz-walk-lens-head" aria-expanded={open} aria-controls="wz-walk-lens-body" onClick={() => setOpen((o) => !o)}>
-                <span>{step.title}</span><span className="wz-lens-chev" aria-hidden="true">{open ? '▾' : '▸'}</span>
+                <span>{step.title}</span><span className="wz-lens-chev" data-open={open ? 'true' : undefined} aria-hidden="true">›</span>
               </button>
               {open && (
                 <ul className="wz-lens-prompts" id="wz-walk-lens-body" aria-labelledby="wz-walk-lens-head">

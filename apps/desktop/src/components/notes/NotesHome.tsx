@@ -29,6 +29,7 @@ import { BoardTextBox } from '../board/BoardBoxes';
 import { InkTip } from '../ink/InkTip';
 import { NoteGlyph } from './NoteGlyph';
 import type { JournalEntry } from '../../types';
+import { useRoomSearch } from '../../reorg/search/RoomSearch';
 
 // THE NOTES HOME (INK, slice 2; Fable, Dec 17, 1:51 pm; the picture wrizors-dec16-notes R3). The Notes Board is shown as her notes, newest first, each with its date and the Page it came from: no canvas and none of a Board's doors
 // that add something other than a note. The Cards, the grid and the bar are a tag's view's own (reorg/tags/TagView.tsx and 46-tag-view.css), so every theme dresses them as it dresses those. Nothing is saved for this screen.
@@ -91,13 +92,14 @@ function Framed({ entry, name, views, children }: { entry: JournalEntry; name: s
   const navigate = useNavigate();
   const project = (entry.projectId ? getProject(entry.projectId) : null) ?? null;
   const cascade = useCascade({ subject: { kind: 'page', entry, homeLabel: name, memberships: [], onOpenPortToBoard: () => {}, onOpenPin: () => {} }, project, navigate });
+  const roomSearch = useRoomSearch(entry);   // Search opens here too (reorg/search/RoomSearch.tsx)
   return (
     <div className="desk-frame-host wz-tagview-host wz-noteshome-host">
       <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row="true">
         <TopRail kind="notes" entry={entry} boardName={<span className="crumb-here">{name}</span>} views={views} />
       </div>
       <div style={{ height: 16 }} />
-      <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers}>
+      <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers} tutor={roomSearch}>
         {children}
       </DeskFrame>
     </div>

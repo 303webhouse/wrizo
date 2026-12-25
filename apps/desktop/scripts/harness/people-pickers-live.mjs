@@ -29,7 +29,7 @@ const FAKE_SERVER = `(() => {
   const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
   window.fetch = async (url, init) => {
     const u = String(url);
-    if (u.includes('/auth/me')) return json({ id: 'u-pick', email: 'writer@example.invalid', name: 'Test' });
+    if (u.includes('/auth/me')) return json({ id: 'test-user', email: 'writer@example.invalid', name: 'Test' });
     if (u.includes('/api/sync')) return json({ serverTime: new Date().toISOString(), pull: {} });
     if (u.includes('/api/file/')) throw new TypeError('Failed to fetch');   // the picture waits on the device and shows from the device's own copy: this stand-in serves no files (an upload taken would send the app to an address that 404s)
     if (/\\/api\\/(prefs|rail|page-defaults|proofing|theme-unlock)/.test(u)) return json({}, 404);

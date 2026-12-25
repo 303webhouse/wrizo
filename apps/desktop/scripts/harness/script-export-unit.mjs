@@ -85,11 +85,17 @@ const F1 = [
   '', 'MARA', '(quietly)', 'Not \\*yet\\*.', '  ', 'Not\\_yet.',
   '', '.THE HARBOUR \\#3\\#',
   '', '!INT. is what the sign says.', '!.45 on the table', '!> arrow', '!# one', '!= two', '!~ three', '!! four', '!@ five', '!BANG', 'A [\\[note]\\] and /\\* more \\*/ and a back\\\\slash',
-  '', 'Nobody said this.',
+  // SUPERSEDED (EXPORT, Dec 24: the app now opens its own Fountain files again, and a Shot, a General line and a speech with no name over it came back as Action; a comment says which, and
+  // other Fountain apps ignore it). The original, verbatim:
+  //>  '', 'Nobody said this.',
+  //>  '', '!ANGLE ON THE WATER',
+  //>  '', 'General words.',
+  // SUCCESSOR:
+  '', 'Nobody said this. /*dialogue*/',
   '', 'CUT TO:',
   '', '> FADE OUT.',
-  '', '!ANGLE ON THE WATER',
-  '', 'General words.',
+  '', '!ANGLE ON THE WATER /*shot*/',
+  '', 'General words. /*general*/',
   '', 'R2', 'Beep ^',
   '',
 ].join('\n');

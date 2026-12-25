@@ -126,7 +126,7 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
         {tagsHere && <button type="button" data-search-tags aria-pressed={onTags} onClick={() => { showTags(); field.current?.focus({ preventScroll: true }); }}>{t('reorgSearchTags')}</button>}
       </div>
       {onTags && <TagList s={s} fromId={entry.id} focusField={() => field.current?.focus({ preventScroll: true })} />}
-      {!onTags && (found.here.length > 0 || s.canUndo || !!s.said) && (
+      {!onTags && entry.pageType !== 'board' && (found.here.length > 0 || s.canUndo || !!s.said) && (
         <div className="reorg-replace">
           <button type="button" className="reorg-replace-line" data-replace-toggle aria-expanded={s.replaceOpen} onClick={() => toggleReplace()}>
             {`${t('reorgReplaceLine')} \u00b7 ${t('reorgReplaceInDoc')}`}
@@ -163,7 +163,7 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
                 return (
                   <div key={h.key} className="reorg-search-row">
                     <button type="button" className="reorg-search-hit" data-search-hit data-hit-entry={h.entryId} data-hit-at={h.at} aria-current={here ? 'true' : undefined}
-                      onClick={() => go(h)}>
+                      onClick={() => { go(h); if (h.entryId === entry.id && h.boxId) wantCard(h.entryId, h.boxId); }}>
                       {before}<mark>{word}</mark>{after}
                     </button>
                     {mine && <button type="button" className="reorg-replace-one" data-replace-one={`${h.entryId}|${h.at}`} disabled={!s.repl} onClick={() => { doReplace([h]); keepReplaceFocus(); }}>{t('reorgReplaceOne')}</button>}

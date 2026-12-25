@@ -1,0 +1,15 @@
+/* THE MENUS TOGETHER (POLISH; Fable, Dec 25, 3:23 am: faults that show only when the pieces stand in one tree). Each line says which. menus-together-dec25.mjs */
+
+/* ONE FACE IN MACHINA'S MENUS, IBM Plex Sans: the side menus and the rail's panels. The typewriter letter stays on the rail, the top row, counts and tags. The two variables are what
+   the sheets ask for, so a line with its own face (her face on an Aa, a sample in the font list) keeps it */
+:root:not(#_):not(#_)[data-theme='machina'] :is([data-edge] .wz-sliver-panel, [data-edge] .wz-tutor-panel, .wz-cascade-panel){ --font-ui:var(--font-contentLabel); --font-chromeLabel:var(--font-contentLabel); font-family:var(--font-contentLabel); }
+:root:not(#_):not(#_)[data-theme='machina'] :is([data-edge] .wz-sliver-panel, [data-edge] .wz-tutor-panel, .wz-cascade-panel) :is(.wz-said-num, .reorg-dockind-count, .wz-head-count, .reorg-parts-num, .reorg-parts-words, .reorg-parts-tag, .reorg-scene-num, .reorg-scene-fold-n, [data-scene-num], [data-scene-page], [data-scenes-total], .wz-reorg-head-count, .wz-reorg-group-count, .wz-plan-count, .wz-cast-num, .wz-walk-num, .wz-track-count){ font-family:'IBM Plex Mono', monospace; }
+
+/* INSIDE A MENU A FILL IS ONE STEP LIGHTER AGAIN: the Edge's menus stand one step off the room (--pe-menu), which is the drawn look's own fill, so their fields and buttons lost their ground.
+   Machina's cold night reads #373B40 here (Fable's #363C42); Flux takes the same step. By day Machina's fields are white already */
+:root:not(#_):not(#_)[data-theme='machina']:not([data-machina2-room='light']) [data-edge] :is([data-drawn], .wz-tutor-panel, .wz-sliver-panel),
+:root:not(#_):not(#_)[data-theme='flux'] [data-edge] :is([data-drawn], .wz-tutor-panel, .wz-sliver-panel){ --drawn-ground:var(--pe-menu); --drawn-fill:color-mix(in srgb, var(--pe-menu) 95%, #FFFFFF); }
+/* A FOOT WITH NOTHING IN IT DRAWS NO LINE (Fable, Dec 25, 3:47 am: Sections and Names still had one across them, the magnifier gone) */
+:root:not(#_):not(#_) [data-edge] .wz-sliver-instruments:not(:has(button, input, select, textarea, a)){ display:none; }
+/* From a Preset, under an empty Plan and at a Plan's foot, wore no ground at all */
+:root:not(#_):not(#_):is([data-theme='machina'], [data-theme='flux']) [data-edge] .wz-tutor-panel :is(.wz-back-plan-part[data-plan-presets], .wz-plan-empty-btn:not(.wz-plan-empty-first)){ background:var(--drawn-fill); border-color:transparent; }

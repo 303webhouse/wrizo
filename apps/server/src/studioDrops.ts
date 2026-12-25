@@ -8,7 +8,7 @@
 //   WHAT'S MISSING?  a line shows only if it is ONE sentence that ends in "?" (no statement before it), does not open with What if / Could it be / Maybe / Perhaps / How about / Have you considered / Is it, holds no
 //                 name that is not hers, and holds no word that is neither hers nor on the fixed list (studioWords.ts). At most five show.
 // The measure behind the numbers: reports/TUTOR-B.md, Dec 14. What no plain search can see (a question that offers an answer in her own words) is the grader's check (G8), not a drop.
-import { FUNCTION_WORDS, KIND_WORDS, GENERAL_WORDS } from './studioWords';
+import { FUNCTION_WORDS, KIND_WORDS, GENERAL_WORDS, IRREGULAR_VERBS } from './studioWords';
 
 // ---- the two instructions: moved over from the measure (apps/server/scripts/tutor-eval/studio.mjs) WORD FOR WORD ----
 // FILE IT (Nick's yes, Dec 24, 1:54 pm; R8 version 2 as signed): Find Places widened to people and dated events. What travels is unchanged. The Find Places instruction before it, parked word for word:
@@ -191,7 +191,7 @@ export function verifyFind(pages: StudioPage[], read: FindRead): FindVerified {
 }
 
 // ---- WHAT'S MISSING?: reading a reply ----
-const stripBullet = (l: string): string => l.replace(/^(?:[-*•]\s+|\d+[.)]\s+)/, '').trim();
+export const stripBullet = (l: string): string => l.replace(/^(?:[-*•]\s+|\d+[.)]\s+)/, '').trim();
 export const questionLines = (reply: string): string[] => String(reply ?? '').replace(/\r\n/g, '\n').split('\n').map((l) => l.trim()).filter(Boolean);
 const ASK_OPENERS = /^(what if|could it be|maybe|perhaps|how about|have you considered|is it)\b/i;
 /** a question can offer its answer in her own words ("What rival port should Varn have?"): the offer is in one of these four. On the 159 replies of the Dec 14 measure they drop 2 of the 564 lines that showed, both of them offers (Fable, Dec 14, 1:35 pm). */
@@ -239,6 +239,33 @@ export function wordsNotHers(line: string, sources: string): string[] {
   return [...new Set(bad)];
 }
 
+// HER VERB IN ANOTHER TENSE IS HERS (Fable, Dec 24, 8:06 pm), for What's Missing? and the three that only ask (From My Notes keeps the reading above). The stem cuts one ending, so it misses an "e" ("close" for her
+// "closes"), a doubled letter ("run", "running"), "ies", and every irregular tense ("drew" for her "drawn"). Only a word of hers can come of it, never a new root; a stem under three letters is left alone.
+const BASES = new Map<string, string[]>();
+for (const line of IRREGULAR_VERBS) { const all = line.split(' '); for (const w of all) BASES.set(w, [...(BASES.get(w) ?? []), all[0]]); }
+export const forms = (word: string): string[] => {
+  const w = word.toLowerCase().replace(/['’]s?$/, ''), out = [w];
+  const cut = (n: number, add = ''): void => { if (w.length - n >= 3) out.push(w.slice(0, w.length - n) + add); };
+  if (w.endsWith('ies')) cut(3, 'y');
+  if (w.endsWith('es')) cut(2);
+  if (w.endsWith('s') && !w.endsWith('ss')) cut(1);
+  if (w.endsWith('ed')) { cut(2); cut(1); }
+  if (w.endsWith('ing')) { cut(3); cut(3, 'e'); }
+  const doubled = /([b-df-hj-np-tv-z])\1(ed|ing)$/.exec(w);
+  if (doubled) cut(doubled[2].length + 1);
+  return out.flatMap((f) => [f, ...(BASES.get(f) ?? [])]);
+};
+/** the words of a line that are neither hers, in any tense, nor on the fixed list */
+export const strangeWords = (line: string, sources: string): string[] => {
+  const left = wordsNotHers(line, sources);
+  if (!left.length) return left;
+  const hers = new Set(toks(sources).flatMap(forms));
+  return left.filter((w) => !forms(w).some((f) => hers.has(f)));
+};
+// WHO IS A HE OR A SHE IS HERS TO SAY. The words are on the fixed list, so a guess would pass every other rule
+const HE_OR_SHE = [/\b(he|him|his|himself)\b/i, /\b(she|her|hers|herself)\b/i];
+export const saysHeOrShe = (line: string, sources: string): boolean => HE_OR_SHE.some((w) => w.test(line) && !w.test(sources));
+
 export interface MissingVerified { questions: string[]; dropped: number }
 /** the drops for What's Missing?: clean questions only, no name that is not hers, no word outside hers and the list, five at most */
 export function verifyMissing(reply: string, pages: StudioPage[], cards: StudioCard[]): MissingVerified {
@@ -249,7 +276,8 @@ export function verifyMissing(reply: string, pages: StudioPage[], cards: StudioC
   for (const l of lines) {
     if (!isCleanQuestion(l)) continue;
     if (newNames(l, low).length > 0) continue;
-    if (wordsNotHers(l, sources).length > 0) continue;
+    if (strangeWords(l, sources).length > 0) continue;
+    if (saysHeOrShe(l, sources)) continue;
     kept.push(stripBullet(l));
   }
   return { questions: kept.slice(0, 5), dropped: lines.length - Math.min(kept.length, 5) };

@@ -1,0 +1,69 @@
+/* THE NAMES TAB AS FACES (MOBILE-B, Dec 25; piece C; reorg/names/CastView.tsx; numbers from the menu review's visual rules). Whoever is in this Section
+   stands large in the tab's color, the rest wait small and gray, places are rows, the two rare things are the foot's rows. */
+.wz-names.wz-cast{ gap:0; }
+.wz-cast ul{ list-style:none; margin:0; padding:0; }
+.wz-cast h4{ margin:32px 0 8px; font-size:var(--sz-floor); font-weight:500; letter-spacing:0; text-transform:none; color:var(--text-mid); }
+.wz-cast button{ font:inherit; color:inherit; cursor:pointer; }
+.wz-cast button:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
+
+/* the older list's row and name (57-script-elements.css) are grid cells on one line: here they are tiles and rows of their own */
+.wz-cast .wz-name-row{ display:flex; grid-column:auto; grid-template-columns:none; min-height:0; margin:0; padding:0; }
+.wz-cast .wz-cast-one{ flex-direction:column; align-items:flex-start; }
+.wz-cast .wz-cast-face{ grid-column:auto; grid-row:auto; overflow:visible; white-space:normal; }
+.wz-cast-here .wz-name, .wz-cast-here .wz-cast-lines{ color:inherit; }
+
+/* who is in this Section: the large thing */
+.wz-cast-here{ position:relative; padding:20px 20px 24px; background:color-mix(in srgb, var(--text-hi) 9%, transparent); }
+.wz-cast-here[data-blank]{ min-height:96px; }
+:root[data-theme='plateau'] .wz-cast-here:not([data-blank]){ background:#9A3529; color:#F4ECDD; }
+:root[data-theme='flux'] .wz-cast-here{ background:color-mix(in srgb, var(--accent-rest, var(--text-hi)) 16%, transparent); }
+.wz-cast-here ul{ display:flex; flex-wrap:wrap; gap:20px 34px; padding-right:88px; }
+.wz-cast-here .wz-cast-one{ display:flex; flex-direction:column; align-items:flex-start; width:132px; }
+.wz-cast-face{ display:flex; flex-direction:column; align-items:flex-start; gap:8px; margin:0; padding:0; background:none; border:0; border-radius:0; text-align:left; }
+.wz-cast-here .wz-cast-pic{ width:132px; height:176px; }
+.wz-cast-here .wz-cast-name{ font-size:calc(var(--sz-menu-row-words) + 2px); font-weight:700; line-height:1.25; }
+.wz-cast-pic{ display:flex; align-items:flex-end; justify-content:center; overflow:hidden; background:#F4F0E4; }
+.wz-cast-pic img, .wz-cast-pic .wz-kept{ width:100%; height:100%; object-fit:cover; }
+.wz-cast-plain{ width:70%; height:82%; fill:#8C887E; }
+.wz-cast-lines{ margin:0; padding:2px 0; background:none; border:0; border-radius:0; font-size:var(--sz-floor) !important; opacity:.85; }
+button.wz-cast-lines{ text-decoration:underline; text-decoration-color:transparent; text-underline-offset:3px; }
+button.wz-cast-lines:hover{ text-decoration-color:currentColor; }
+
+/* the + and the blank person */
+/* the menu's own cross stands at the top right, 36 wide and 17 in (NOMAD, piece A): the + stands to its left */
+.wz-cast-add{ position:absolute; top:12px; right:60px; width:36px; height:36px; margin:0; padding:0; background:none; border:0; border-radius:0; font-size:22px !important; line-height:1; }
+.wz-cast-blank{ width:132px; height:176px; margin:0; padding:0; display:flex; align-items:flex-end; justify-content:center; background:#F4F0E4; border:0; border-radius:0; }
+.wz-cast-input{ box-sizing:border-box; width:100%; height:36px; margin:12px 0 0; padding:0 10px; background:color-mix(in srgb, var(--text-hi) 10%, transparent); border:0; border-radius:0; font:inherit; color:inherit; }
+
+/* the rest: small and gray, five across */
+.wz-cast-rest, .wz-cast-places, .wz-cast-foot{ padding:0 20px; }
+.wz-cast-rest ul{ display:grid; grid-template-columns:repeat(auto-fill, minmax(84px, 1fr)); gap:16px 10px; }
+.wz-cast-rest .wz-cast-face{ width:100%; gap:6px; }
+.wz-cast-rest .wz-cast-pic{ width:72px; height:96px; filter:grayscale(1); opacity:.5; }   /* faint into the menu's own ground: paler by day, dimmer by night, so those in color stay first */
+.wz-cast-rest .wz-cast-face:hover .wz-cast-pic, .wz-cast-rest .wz-cast-face:focus-visible .wz-cast-pic{ filter:none; opacity:1; }
+.wz-cast-rest .wz-cast-name{ font-size:var(--sz-floor); line-height:1.3; color:var(--text-mid); }
+
+/* her marks beside a face: under the pointer or the focus, as they stood beside a name */
+.wz-cast .wz-name-row{ position:relative; }
+.wz-cast-one .wz-cast-marks{ position:absolute; top:4px; left:4px; grid-column:auto; grid-row:auto; }
+.wz-cast-one .wz-cast-marks .wz-name-mark{ background:rgba(20,16,12,.78); color:#F4ECDD; }
+.wz-cast-one:hover, .wz-cast-one:focus-within{ background:none !important; }
+
+/* places */
+.wz-cast .wz-cast-places .wz-cast-place, .wz-cast-places .wz-name-row.wz-cast-place{ flex-direction:row; align-items:center; gap:8px; min-height:36px; }
+.wz-cast-places .wz-name{ flex:1; display:flex; align-items:center; gap:10px; min-height:36px; margin:0; padding:0; background:none; border:0; border-radius:0; text-align:left; }
+.wz-cast-places .wz-cast-marks{ grid-column:auto; grid-row:auto; }
+.wz-cast-num{ min-width:28px; min-height:28px; margin:0; padding:0 4px; background:none; border:0; border-radius:0; font-variant-numeric:tabular-nums; color:var(--text-mid); text-align:right; }
+
+/* the foot: the two rare things, under the menu's one line */
+.wz-cast-foot{ margin-top:32px; padding-top:8px; border-top:1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.wz-cast-row{ display:flex; align-items:center; justify-content:space-between; width:100%; min-height:36px; margin:0; padding:0; background:none; border:0; border-radius:0; text-align:left; }
+.wz-cast-fold{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:4px 0 8px; }
+.wz-cast-fold .wz-cast-input{ margin:0; }
+.wz-cast-chip{ min-height:var(--sz-press-min); margin:0; padding:0 10px; background:color-mix(in srgb, var(--text-hi) 9%, transparent); border:0; border-radius:2px; }
+.wz-cast-chip:disabled{ opacity:.45; cursor:default; }
+.wz-cast-note{ width:100%; margin:0; color:var(--text-mid); line-height:1.5; }
+
+@media (hover:none) and (pointer:coarse){
+  .wz-cast-add, .wz-cast-row, .wz-cast-chip, .wz-cast-places .wz-name, .wz-cast-num, .wz-cast-lines, .wz-cast-input{ min-height:44px; }
+}

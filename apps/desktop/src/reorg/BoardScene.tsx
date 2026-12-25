@@ -1,3 +1,4 @@
+import { scriptFormOf } from '../store/scriptMetrics';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -14,7 +15,7 @@ import { flushOpenScript } from './search/openScript';
 export function BoardScene({ sectionId, sceneId, onClose }: { sectionId: string; sceneId: string; onClose: () => void }) {
   const { t } = useDeskLexicon();
   const navigate = useNavigate();
-  const [reading] = useState<SceneReading | null>(() => { flushOpenScript(sectionId); flushNow(); return readScene(getJournalEntry(sectionId)?.script, sceneId); });
+  const [reading] = useState<SceneReading | null>(() => { flushOpenScript(sectionId); flushNow(); const page = getJournalEntry(sectionId); return readScene(page?.script, sceneId, scriptFormOf(page)); });
   const [ticked, setTicked] = useState<ReadonlySet<string>>(() => new Set(reading?.lines.filter((l) => l.ticked).map((l) => l.id)));
   const [done, setDone] = useState<SceneBoarded | null>(null);
   const [undone, setUndone] = useState(false);

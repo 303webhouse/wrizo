@@ -1,0 +1,11 @@
+Shards 2, 3, 7 and 9 of 51714639748.
+parked 3: success lines 119/119 | CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+parked 2: failure lines 118/118 | NOT CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+     FAIL ink-picture-dec21.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; INK-PICTURE-DEC21 VERIFY: FAIL - 3/49 failed
+     FAIL silhouettes-tray-live-dec23.mjs :: SILHOUETTES-TRAY-LIVE-DEC23 VERIFY: FAIL - 4/30 failed
+parked 7: cancelled lines 105/118 | NO RESULT LINE
+     unfinished 13 undo-after-arrival.mjs,visual-2-export-unit.mjs,visual-4-balloon.mjs,visual-trace-over.mjs,w1.mjs,wa-red-65.mjs,wa-red-67.mjs,wa-red-69.mjs,walk-settings-dec23.mjs,web-view-dec24.mjs,where-said-unit.mjs,world-picture-live-dec24.mjs,world-room.mjs
+parked 9: failure lines 119/119 | NOT CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+     FAIL place-signs.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PLACE-SIGNS VERIFY: FAIL - 1/5 failed
+     FAIL visual-2-keys.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; VISUAL-2-KEYS VERIFY: FAIL - 1/42 failed
+     FAIL visual-ink-icons.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; VISUAL-INK-ICONS VERIFY: FAIL - 1/11 failed

@@ -1,3 +1,4 @@
+import { isStoryKind, STORY_FACE_NAME, storyMarks, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
 import { trackedDoc } from '../store/trackedDoc';
 import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
@@ -45,6 +46,7 @@ import { getTheme } from '../store/theme';
 import { proseDocx, DOCX_MIME, type DocxAsset } from '../store/proseDocx';
 import { prosePdf, type PdfPage, type ProsePdf } from '../store/prosePdf';
 import { prosePdfFonts } from '../store/prosePdfFonts';
+import { firstPlanOf } from '../store/planShowing';
 
 // PUBLISHING AS A VIEW, AND EXPORT (reorg-plan-v2 #5 and #6; Fable Nov 20, 11:45 am: "the whole Doc as one read-only scroll, each Part under its heading, as the prototype draws it
 // (stage-table.js, FINALIZE); export the whole Doc or chosen Parts, in order, today's .md and .txt. Red-first; switch-gated; no new saved data"; and 1:27 pm: "FINALIZE = your publish view:
@@ -112,6 +114,15 @@ function viewOf(printed: string, draw: (text: string) => string, noted: boolean)
   if (!read || !read.notes.length) return draw(printed);
   const words = draw(writeMarkers(read.body, read.notes.map((n) => n.label), noteMarker)).replace(/\u0001([\w-]+)\u0002/g, '<sup class="wz-pub-ref" data-note="$1">[^$1]</sup>');
   return `${words}<span class="wz-pub-defs">${decorateMarkdownForCard(printed.slice(read.body.length), null)}</span>`;
+}
+// AN IN-WORLD DOCUMENT on the reading page (store/storyDocs.ts): each of her lines in its place, the Newspaper's words under its head in columns. The same words, so Copy and Find read as ever
+function storyView(kind: StoryKind, text: string, hers: string, figures: readonly OutFigure[]): string {
+  const { roles } = storyRead(kind, hers);   // her own lines say what each place is; the marked ones are what is drawn
+  // each line's own break stands inside its box: nothing lies between the boxes for a theme's pre-wrap to draw as a second, empty line
+  const lines = text.split('\n').map((l, i, all) => `<span class="wz-story-line${l.trim() ? '' : ' is-blank'}"${roles[i] ? ` data-role="${roles[i]}"` : ''}>${decorateMarkdownForCard(l, null)}${i < all.length - 1 ? '\n' : ''}</span>`);
+  const from = kind === 'newspaper' ? roles.findIndex((r) => r === 'body') : -1;
+  const html = from < 0 ? lines.join('') : `${lines.slice(0, from).join('')}<span class="wz-story-columns">${lines.slice(from).join('')}</span>`;
+  return figures.length ? putFigures(html, figures as OutFigure[], 'html', inlineHtml) : html;
 }
 // THE VERSE PAGE on the reading page (store/verse.ts): a mark at the start of every fifth line, drawn in the margin by CSS; it has no text, so Copy and Find never take a number
 function verseMarks(html: string, text: string): string {
@@ -183,7 +194,9 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const carried = said && !builds && !index ? withComments(made0, said) : made0;
     // her Index's marks go in last, into a copy: her Comments are anchored on her own words first (the marks' places are counted without the Comments' ends, store/wordIndex.ts)
     const e = mark ? { ...carried, text: mark(r.id, carried.text ?? '') } : carried;
-    const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !!index || !e.pageSettings?.template);
+    const tpl = e.pageSettings?.template;
+    const story: StoryKind | null = e.pageType !== 'script' && e.pageType !== 'board' && isStoryKind(tpl) ? tpl : null;   // an in-world document (store/storyDocs.ts)
+    const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !!index || !e.pageSettings?.template || !!story);
     // footnotes and endnotes (Nick ruled A, Nov 21): the note lines leave the words, each [^label] in them becomes a private marker the file's own numbering replaces (publishingText.ts layNotes), and the notes go beside the Part already written for the three formats
     // Chicago's cites become notes before hers are read, so the two are numbered together; the others are turned by the file's own words (store/pageExport.ts), so the count leaves them out
     const printed = prose ? citesOut(e.text ?? '', e.id) : e.text ?? '', out = prose && citesAreNotes(e.id) ? printed : e.text ?? '';
@@ -204,7 +217,9 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const tree = family ? treeFigure(hers, figureWords()) : null;
     const sheet = isTitlePage(e) ? parseTitlePage(e.text ?? '') : null;
     const lifted = faced ?? (map || tree ? { text: figureMarker(0), figures: [(map ?? tree)!] } : prose ? liftFigures(body, guideFor(e.id), counters, figureWords()) : { text: body, ...NONE });
-    const files = exportPageFiles({ ...e, text: lifted.text });
+    // an in-world document goes out wearing its dress as the marks every writer of files reads (store/storyDocs.ts)
+    const goes = story ? storyMarks(story, lifted.text) : lifted.text;
+    const files = exportPageFiles({ ...e, text: goes });
     files.bare = stripMarkers(files.bare);   // a figure's marker is not a word either
     const words = builds || index ? 0 : wordCount(files.bare) + (prose && !faced ? wordsInFigures(e.text ?? '') : 0);   // N-2: a number written in the file is not a word she wrote; a built list is not her words. Her figures were lifted out of `bare`: their cells and captions are hers (Fable, Dec 24: one count)
     const web = prose ? markdownToHtml(files.src) : '';
@@ -212,7 +227,8 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
-      view: faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => { const numbered = !!(prose && menuTypeOf(e.id) === 'poem' && lineNumbersOn(e.id)); const draw = (x: string) => (numbered ? verseMarks(decorateMarkdownForCard(x, null), x) : decorateMarkdownForCard(x, null)); return lifted.figures.length === 0 ? draw(t) : putFigures(draw(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text), lifted.figures, 'html', inlineHtml); }, !!nb),
+      ...(story ? { story } : {}),
+      view: story ? storyView(story, goes, lifted.text, lifted.figures) : faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => { const numbered = !!(prose && menuTypeOf(e.id) === 'poem' && lineNumbersOn(e.id)); const draw = (x: string) => (numbered ? verseMarks(decorateMarkdownForCard(x, null), x) : decorateMarkdownForCard(x, null)); return lifted.figures.length === 0 ? draw(t) : putFigures(draw(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text), lifted.figures, 'html', inlineHtml); }, !!nb),
       empty: builds || index ? !e.text : !chart && !family && isEmptyPart(e, words) && lifted.figures.length === 0,
       ...(chart || (family && !tree) ? { bare: true } : {}), ...(tree ? { pictured: true } : {}),
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
@@ -231,7 +247,7 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
         return { md: put(f.md, 'md'), txt: put(f.txt, 'txt'), src: f.src, html: put(held, 'html'), figures: cast.figures, webHeld: held };
       } } : {}),
       ...(index ? { index, builds: (_c: readonly string[], ids: readonly string[]) => fields(indexAs(ids, null, false)), indexPaged: (ids: readonly string[], plan: PubPlan | null) => fields(indexAs(ids, plan, true)) } : {}),
-      ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : {}),
+      ...(e.pageSettings?.face?.name ? { face: e.pageSettings.face.name } : story ? { face: STORY_FACE_NAME[story] } : {}),
       ...(e.pageSettings?.size ? { size: e.pageSettings.size } : {}),
       ...pageKeys(e),
     });
@@ -268,7 +284,8 @@ export function commentsOf(entryId: string, doc: PubDoc, off: ReadonlySet<string
 /** The open page's own Plan as the file carries it (item 5a): the rows of the board its Plan tab shows, hidden cards left out, in her order and indents. Null: no board, or nothing on it. Read at the moment of export, so a row she moved while the sheet was open is as she left it. */
 export function publicationPlan(entryId: string, label: string, untitled: string): PubPlan | null {
   const page = getJournalEntry(entryId);
-  const board = page?.planBoardId ? getJournalEntry(page.planBoardId) : null;
+  const planId = firstPlanOf(entryId);   // the Page's, whichever Section she exports from (store/planShowing.ts)
+  const board = planId ? getJournalEntry(planId) : null;
   if (!page || !board) return null;
   const hidden = new Set<string>(page.pageSettings?.hiddenPlanCards ?? []);
   const rows = planRows(liveBoxes(board.boxes), hidden, (b) => (b.entryId ? titleOfText(getJournalEntry(b.entryId)?.text) : ''));
@@ -292,7 +309,7 @@ function assetOut(a: { entryId: string; boxId?: string }, untitled: string, said
   const found = assetSrc(a, untitled);
   if (!found) return null;
   const s = said && !a.boxId ? { ...found, src: withComments(found.src, said) } : found;
-  const prose = s.src.pageType !== 'script' && s.src.pageType !== 'board' && !s.src.pageSettings?.template;
+  const prose = s.src.pageType !== 'script' && s.src.pageType !== 'board' && (!s.src.pageSettings?.template || isStoryKind(s.src.pageSettings.template));
   const lifted = prose ? liftFigures(s.src.text ?? '', guideFor(s.src.id), { figure: 0, table: 0 }, figureWords()) : { text: s.src.text ?? '', ...NONE };
   const files = exportPageFiles(lifted.figures.length > 0 ? { ...s.src, text: lifted.text } : s.src);
   const web = prose ? markdownToHtml(files.src) : '';
@@ -329,7 +346,7 @@ export function planAgainstParts(entryId: string, shown?: string | null): PlanAg
   const none: PlanAgainst = { rows: 0, bare: [], covered: new Set() };
   const page = getJournalEntry(entryId);
   // Feedback counts the Plan showing (step 4 S2); Before You Export names none and counts the first, as the file carries it
-  const id = shown === undefined ? page?.planBoardId : shown;
+  const id = shown === undefined ? firstPlanOf(entryId) : shown;
   const board = id ? getJournalEntry(id) : null;
   if (!page || !board) return none;
   const hidden = new Set<string>(page.pageSettings?.hiddenPlanCards ?? []);

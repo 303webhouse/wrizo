@@ -35,7 +35,7 @@ export function FootRow({ id, name, sub, children }: { id: string; name: string;
   return (
     <div className="wz-fb-foot-row" data-fb-foot={id}>
       <button type="button" className="wz-fb-foot-head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <span>{name}</span><span className="wz-fb-foot-sub">{sub}</span><span className="wz-fb-chev" aria-hidden="true">{open ? '▾' : '›'}</span>
+        <span>{name}</span><span className="wz-fb-foot-sub">{sub}</span><span className="wz-fb-chev" data-open={open ? 'true' : undefined} aria-hidden="true">›</span>
       </button>
       {open && <div className="wz-fb-foot-body">{children}</div>}
     </div>

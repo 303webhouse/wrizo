@@ -164,7 +164,9 @@ try {
       await ev(`document.querySelector('[data-page-act="trash"]')?.click(); true`);
       await app.waitFor("!!document.querySelector('.wz-delete-dialog')", { label: 'the trash dialog', timeout: 6000 }).catch(() => {});
       const tt = await ev(`(document.querySelector('.wz-delete-title') || {}).textContent || ''`);
-      ok(`[${name}] Trash asks first and names the Page it sends to the Trash`, tt.includes('Tide two') && /Trash/i.test(tt), tt);
+      // SUPERSEDED (TRUST; Fable, Dec 25: the bin takes the Page, asks by its name and says how many Sections go with it), the old line verbatim:
+      // ok(`[${name}] Trash asks first and names the Page it sends to the Trash`, tt.includes('Tide two') && /Trash/i.test(tt), tt);
+      ok(`[${name}] Trash asks first, names the Page and says how many Sections go to the Trash with it`, tt.includes('Tidebreak') && /3 Sections/.test(tt) && /Trash/i.test(tt), tt);
       await ev(`(() => { const b = document.querySelector('.wz-delete-btns .wz-delete-btn:not(.wz-delete-go)'); if (b) b.click(); return true; })()`);
       await sleep(400);
       const kept = (await entries()).find((e) => e.id === 'tide-2');

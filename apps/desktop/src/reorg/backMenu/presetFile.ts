@@ -55,7 +55,7 @@ const opt = <K extends string, V>(o: Rec, key: K, read: (v: unknown) => V): { [P
   return (out === undefined ? {} : { [key]: out }) as { [P in K]?: V };
 };
 
-const FORMS: readonly SectionForm[] = ['script', 'outline', 'title', 'bibliography'];
+const FORMS: readonly SectionForm[] = ['script', 'outline', 'title', 'bibliography', 'letter', 'newspaper', 'log', 'telegram'];
 const TYPES: readonly PresetType[] = ['story', 'poem', 'paper', 'work', 'article'];
 const MAX_LEVEL = 2, MAX_DEPTH = 12, FAR = 100000;
 

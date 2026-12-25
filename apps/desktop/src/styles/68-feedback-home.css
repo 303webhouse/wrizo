@@ -48,3 +48,7 @@
 .wz-fb-foot-body .wz-tutor-section{ border:0; }
 [data-theme='machina'] .wz-tutor-body.wz-fb-body, [data-theme='machina'] .wz-fb-body :is(button, input, select, textarea, div, span, p, li, ul, h2, summary, label){ font-family:'IBM Plex Sans', system-ui, sans-serif; }
 [data-theme='machina'] .wz-fb-body :is(.wz-marks-num, .wz-fb-count){ font-family:var(--font-ui); }
+/* Fable, Dec 25, 2:59 am: her comment wraps in the menu; one arrow, turned down when open */
+.wz-fb-page :is(.wz-marks-comment-words, .wz-marks-words){ white-space:normal; overflow:visible; text-overflow:clip; }
+.wz-fb-chev, .wz-lens-chev{ display:inline-block; }
+.wz-fb-chev[data-open], .wz-lens-chev[data-open]{ transform:rotate(90deg); }
