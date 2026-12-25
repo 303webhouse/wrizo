@@ -17,7 +17,8 @@
 .forward-only-editor[data-template='newspaper'] .wz-row[data-role='dateline']{ text-align:center; font-size:.8em; letter-spacing:.14em; text-transform:uppercase; border-bottom:1px solid currentColor; padding:.3em 0; }
 .forward-only-editor[data-template='newspaper'] .wz-row[data-role='headline']{ text-align:center; font-size:1.75em; font-weight:800; line-height:1.14; padding:.45em 0 .2em; }
 .forward-only-editor[data-template='newspaper'] .wz-row[data-role='subhead']{ text-align:center; font-size:1.1em; font-style:italic; font-weight:500; padding-bottom:.4em; }
-.forward-only-editor[data-template='newspaper'] .wz-row:is([data-role='headline'], [data-role='subhead']) *{ font-size:inherit; font-weight:inherit; }
+/* a heading mark of hers must not size a place of the document a second time; her hidden marks stay hidden */
+.forward-only-editor[data-template='newspaper'] .wz-row:is([data-role='masthead'], [data-role='dateline'], [data-role='headline'], [data-role='subhead']) :is(.md-h1, .md-h2, .md-h3, .md-bold){ font-size:inherit; font-weight:inherit; }
 
 /* ---- PUBLISH: the whole dress on the document's own paper */
 .reorg-pub-words[data-story]{ box-sizing:border-box; padding:2.6em 2.8em; margin:.6em 0; box-shadow:0 2px 14px rgba(0,0,0,.28); white-space:normal; overflow-wrap:break-word; word-break:normal; }
@@ -30,8 +31,8 @@
 .reorg-pub-words[data-story='newspaper'] .wz-story-line[data-role='dateline']{ text-align:center; font-size:.76em; letter-spacing:.16em; text-transform:uppercase; border-bottom:1px solid #171410; padding:.35em 0; }
 .reorg-pub-words[data-story='newspaper'] .wz-story-line[data-role='headline']{ text-align:center; font-size:1.9em; font-weight:800; line-height:1.12; padding:.5em 0 .15em; }
 .reorg-pub-words[data-story='newspaper'] .wz-story-line[data-role='subhead']{ text-align:center; font-size:1.1em; font-style:italic; padding-bottom:.55em; }
-.reorg-pub-words[data-story='newspaper'] .wz-story-line:is([data-role='headline'], [data-role='subhead']) *{ font-size:inherit; font-weight:inherit; }
-.reorg-pub-words[data-story='newspaper'] .wz-story-columns{ display:block; columns:3 34ch; column-gap:1.6em; column-rule:1px solid rgba(23,20,16,.35); font-size:.84em; text-align:justify; hyphens:auto; -webkit-hyphens:auto; }
+.reorg-pub-words[data-story='newspaper'] .wz-story-line:is([data-role='masthead'], [data-role='dateline'], [data-role='headline'], [data-role='subhead']) :is(.md-h1, .md-h2, .md-h3, .md-bold){ font-size:inherit; font-weight:inherit; }
+.reorg-pub-words[data-story='newspaper'] .wz-story-columns{ display:block; columns:3 15.5em; column-gap:1.6em; column-rule:1px solid rgba(23,20,16,.35); font-size:.84em; text-align:justify; hyphens:auto; -webkit-hyphens:auto; }
 .reorg-pub-words[data-story='newspaper'] .wz-story-columns .wz-story-line{ white-space:normal; text-align:justify; }
 .reorg-pub-words[data-story='newspaper'] .wz-story-columns .wz-story-line.is-blank{ display:none; }
 .reorg-pub-words[data-story='newspaper'] .wz-story-columns .wz-story-line + .wz-story-line{ text-indent:1.2em; }

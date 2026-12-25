@@ -118,10 +118,16 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 2560, 1250); await sleep(900);
   await ev(`document.querySelector('[data-reorg-pub] [data-pub-part="${made}"]')?.scrollIntoView({ block: 'start' }); null`); await sleep(500);
   await shot('publish-letter-arbor-2560');
+  // as it is laid: how many columns the words really stand in, the masthead on one line, the headline in the middle of the paper
+  const laid = await ev(`(() => { const e = document.querySelector('[data-reorg-pub] .reorg-pub-words[data-story="newspaper"]'); if (!e) return null; const p = e.getBoundingClientRect(), col = e.querySelector('.wz-story-columns');
+    const lefts = [...col.querySelectorAll('.wz-story-line:not(.is-blank)')].flatMap((l) => [...l.getClientRects()].map((r) => Math.round(r.left / 40))); 
+    const mast = e.querySelector('[data-role="masthead"]'), head = e.querySelector('[data-role="headline"]'); const range = document.createRange(); range.selectNodeContents(head);
+    const words = [...range.getClientRects()].filter((r) => r.width > 4), mid = (Math.min(...words.map((r) => r.left)) + Math.max(...words.map((r) => r.right))) / 2;
+    return { columns: new Set(lefts).size, mastLines: Math.round(mast.getBoundingClientRect().height / parseFloat(getComputedStyle(mast).lineHeight)), off: Math.round(Math.abs(mid - (p.left + p.right) / 2)) }; })()`);
   const gazette = night.find((d) => d.story === 'newspaper'), letter = night.find((d) => d.story === 'letter'), gazetteArbor = arbor.find((d) => d.story === 'newspaper');
   ok('D5 Publish: the Newspaper on its own paper in columns, the Letter on its own, the same in every look',
-    up && gazette && letter && gazette.columns >= 2 && gazette.justify === 'justify' && gazette.bg === 'rgb(243, 239, 228)' && letter.bg === 'rgb(251, 247, 236)' && gazetteArbor?.bg === gazette.bg && gazetteArbor.ink === gazette.ink,
-    { up, night, arbor });
+    up && gazette && letter && laid?.columns >= 2 && laid.mastLines === 1 && laid.off <= 6 && gazette.justify === 'justify' && gazette.bg === 'rgb(243, 239, 228)' && letter.bg === 'rgb(251, 247, 236)' && gazetteArbor?.bg === gazette.bg && gazetteArbor.ink === gazette.ink,
+    { up, night, arbor, laid });
   await ev("window.wrizoTheme.set('machina'); null"); await sleep(600);
   await ev("window.machina2Clock?.('23:00'); null");
 
