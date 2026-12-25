@@ -12,6 +12,12 @@
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/project-preset-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: Fable, 4:05 am: "Box Settings and Save as Preset are in a Project's right-click and its …"): the two left the Projects pop-out's foot for the Project's menu in the one list.
+// Each old line is kept verbatim (//>) with its successor.
+import { rowMenu, pick, shutMenu } from './one-list/doors.mjs';
+// does that Project's menu hold the line? (and the menu is shut again)
+const offers = async (app, id, word) => { if (!(await rowMenu(app, id))) return false; const has = await app.evalJs(`[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].some((b) => b.textContent.trim() === ${JSON.stringify(word)})`); await shutMenu(app); return has; };
+const choose = async (app, id, re) => { await rowMenu(app, id); return pick(app, re); };
 // SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
 // and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
 import { newMine, newMineDoor, newHasMine, shutNew } from './one-list/doors.mjs';
@@ -98,7 +104,8 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- switch off, and a Page with no Project
   await open(app, 'pp-s1', '0');
   await openProjects(app);
-  const offFoot = await has(app, '[data-project-save-preset]');
+  //> const offFoot = await has(app, '[data-project-save-preset]');
+  const offFoot = await offers(app, drawerId, 'Save as Preset');
   //> await press(app, '.wz-reorg-projects [data-new="project"]');
   await press(app, '[data-onelist] [data-new="project"]');
   const offGuide = await app.evalJs("({ guide: !!document.querySelector('[data-guide]'), mine: !!document.querySelector('[data-guide-mine]') })");
@@ -106,19 +113,23 @@ await withHarness(async (app) => {
 
   await open(app, 'pp-loose');
   const panel = await openProjects(app);
-  ok('O2: a loose Page, in no Project: no "Save as Preset"', panel && !await has(app, '[data-project-save-preset]'), J({ panel }));
+  //> ok('O2: a loose Page, in no Project: no "Save as Preset"', panel && !await has(app, '[data-project-save-preset]'), J({ panel }));
+  ok('O2 [successor]: a loose Page, in no Project: no Project\'s menu is hers there, so no "Save as Preset" stands in the list', panel && !await has(app, '[data-project-save-preset], .wz-one-project'), J({ panel }));
 
   // ---------------------------------------------------------------- the box's look, then save
   await open(app, 'pp-s1');
   await openProjects(app);
-  await press(app, '.wz-reorg-box-settings-head');
+  //> await press(app, '.wz-reorg-box-settings-head');
+  await choose(app, drawerId, '/^Box Settings$/'); await sleep(400);
   await app.evalJs("document.querySelector('[data-box-letters]')?.select(); null");
   await press(app, '[data-box-letters]'); await app.evalJs("document.querySelector('[data-box-letters]')?.select(); null"); await type(app, 'KG');
   const colour = await app.evalJs("document.querySelectorAll('[data-box-settings] [data-swatch]')[2]?.getAttribute('data-swatch') || null");
   await press(app, '[data-box-settings] [data-swatch]:nth-of-type(3)');
   const before = (await entries(app)).filter((e) => e.id.startsWith('pp-')).map((e) => [e.id, e.text, e.boxes, e.pageLinks, e.planBoardId, e.projectId]);
-  const door = await text(app, '[data-project-save-preset]');
-  await press(app, '[data-project-save-preset]');
+  //> const door = await text(app, '[data-project-save-preset]');
+  const door = (await offers(app, drawerId, 'Save as Preset')) ? 'Save as Preset' : null;
+  //> await press(app, '[data-project-save-preset]');
+  await choose(app, drawerId, '/^Save as Preset$/'); await sleep(500);
   const s1 = await app.evalJs(`(() => { const d = document.querySelector('[data-save-project-preset]'); if (!d) return null; const t = (e) => (e ? e.textContent.trim() : null);
     return { kind: t(d.querySelector('[data-sap-kind]')), pages: [...d.querySelectorAll('[data-sap-page]')].map((e) => t(e.querySelector('.wz-pfs-name'))),
       boards: [...d.querySelectorAll('[data-sap-board]')].map((g) => [t(g.querySelector('.wz-psap-board')), [...g.querySelectorAll('[data-sap-line]')].map((l) => [t(l.querySelector('.wz-pfs-name')), l.querySelector('input').checked, l.querySelector('input').disabled])]),
@@ -224,7 +235,8 @@ await withHarness(async (app) => {
   const filled = await app.evalJs(`(() => { let n = 0, why = null; for (; window.wrizoProjectPresets && n < 400; n += 1) { const r = window.wrizoProjectPresets.save(${J(drawerId)}, 'Fill ' + n); if (!r.ok) { why = r.why; break; } } let pages = 0, page = null; for (; window.wrizoProjectPresets && pages < 400; pages += 1) { const r = window.wrizoMyPresets.save('pp-s1', 'Page ' + pages); if (!r.ok) { page = r.why; break; } } return { n, why, pages, page }; })()`);
   await open(app, 'pp-s1');
   await openProjects(app);
-  await press(app, '[data-project-save-preset]');
+  //> await press(app, '[data-project-save-preset]');
+  await choose(app, drawerId, '/^Save as Preset$/'); await sleep(500);
   await press(app, '[data-sap-name]'); await type(app, 'No room'); await press(app, '[data-save-preset-save]', 700);
   const said = await text(app, '[data-save-project-preset] [data-sap-foot]');
   const bytes = await app.evalJs('window.wrizoProjectPresets ? window.wrizoProjectPresets.bytes() : 0');

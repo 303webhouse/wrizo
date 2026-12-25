@@ -85,8 +85,11 @@ await withHarness(async (app) => {
     ok(`PLAN an empty Plan says "This Page has no Plan yet." and its first door is a filled button${tag}`, worn === here && head === 'This Page has no Plan yet.' && !!first && first.solid, { worn, tab, head, first });
 
     worn = await open(app, 'pg-1', { room });
-    const boards = await press(app, '[data-reorg-rail] [data-category="plan"]', 1100);
-    const door = await press(app, '.wz-cascade-panel .wz-cascade-action-door', 1100);
+    //> const boards = await press(app, '[data-reorg-rail] [data-category="plan"]', 1100);
+    // SUPERSEDED (FIX, Dec 25: the menu review's piece E - the Boards tab is the list, whose + New makes a Board at once; the dialog that asks stands in her Project's own list, opened from its box)
+    const boards = await press(app, '[data-reorg-rail] .wz-reorg-where-item', 1100);
+    //> const door = await press(app, '.wz-cascade-panel .wz-cascade-action-door', 1100);
+    const door = await press(app, '.wz-reorg-list [data-new="board"]', 1100);
     const scrim = await look(app, '.wz-newboard-scrim'), box = await look(app, '.wz-newboard'), name = await look(app, '.wz-newboard-name'), ui = await uiFace(app);
     ok(`BOARD the New Board door asks first, in a dialog over the screen on a solid ground, the name in Arbor's face${tag}`, worn === here && !!scrim && scrim.position === 'fixed' && !!box && box.solid && box.edge >= 1 && !!name && name.face === ui, { worn, boards, door, scrim, box, name, ui });
 

@@ -61,7 +61,7 @@ export async function newMine(app) {
   await sleep(500);
   const hit = await app.evalJs("(() => { const b = document.querySelector('[data-new-window] [data-new-mine]'); if (b) b.click(); return !!b; })()");
   await sleep(600);
-  return hit;
+  return { pressed: hit };
 }
 
 /** Close an open row menu. */
@@ -127,4 +127,12 @@ export async function roomDoors(app) {
     out.push({ ...r, door: label ? { label, tip: label, words: '' } : null });
   }
   return out;
+}
+
+/** Is `sel` in the New window? It is opened for the look and shut again. */
+export async function newHas(app, sel) {
+  await openNew(app);
+  const got = await app.evalJs(`!!document.querySelector(${J(`[data-new-window] ${sel}`)})`);
+  await shutNew(app);
+  return got;
 }
