@@ -22,7 +22,10 @@ const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
-const BUTTON = '[data-board-ruler] button';
+// PARKED (MAPS, Dec 25, the Map's strip; Fable, 1:15 am: one Ruler, the strip's), verbatim:
+//>const BUTTON = '[data-board-ruler] button';
+const BUTTON = '[data-map-tool="ruler"]';   // the foot's button is unseen where the strip has the Ruler
+const PEN = '[data-map-tool="pen"]';   // and a Map opens with the pen away: she takes it from the strip
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -67,9 +70,13 @@ await withHarness(async (app) => {
 
   const pen = () => ev("document.querySelector('.wz-board-ink-sheet')?.dataset.ink ?? null");
   const tab = (name) => ev(`(() => { const b = [...document.querySelectorAll('button, [role="tab"]')].find((x) => x.textContent.trim().toLowerCase() === ${J(name)} && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()`);
+  await press(PEN);
   const before = await pen();
-  const zoom = await rect('.board-zoom[data-board-zoom]'), own = await rect('[data-board-ruler]');
-  ok('R7 the button stands on the zoom\'s own row, at its right', !!zoom && !!own && Math.abs(zoom.t - own.t) <= 2 && own.l >= zoom.l + zoom.w, { zoom, own });
+  // PARKED (MAPS, Dec 25, the Map's strip; Fable, 1:15 am: one Ruler, the strip's), verbatim:
+  //>const zoom = await rect('.board-zoom[data-board-zoom]'), own = await rect('[data-board-ruler]');
+  //>ok('R7 the button stands on the zoom\'s own row, at its right', !!zoom && !!own && Math.abs(zoom.t - own.t) <= 2 && own.l >= zoom.l + zoom.w, { zoom, own });
+  const own = await ev("(() => { const e = document.querySelector('[data-board-ruler]'); return e ? getComputedStyle(e).visibility : null; })()"), strip = await rect(BUTTON);
+  ok('R7s on a Map the foot\'s Ruler is unseen, and the strip\'s Ruler stands', own === 'hidden' && !!strip, { own, strip });
 
   await press(BUTTON);
   const down = await pen();
@@ -110,7 +117,9 @@ await withHarness(async (app) => {
   ok('R5 pressed again the ruler is away and the pen is back in her hand, so a drag draws; Esc puts it away too', !escaped.sheet && escaped.pressed === 'false' && !off.sheet && back === 'true' && drawn.strokes === had + 1 && drawn.says === null, { escaped: [escaped.sheet, escaped.pressed], off: off.sheet, pen: back, strokes: [had, drawn.strokes] });
 
   await press(BUTTON);
-  const took = await tab('ink'); await sleep(600);
+  // PARKED (MAPS, Dec 25, the Map's strip; Fable, 1:15 am: one Ruler, the strip's): the Map's menu is shut now, so its Ink word is not there to press. Verbatim:
+  //>const took = await tab('ink'); await sleep(600);
+  const took = await press(PEN); await sleep(600);
   const after = await state(), held = await pen();
   ok('R6 one tool at a time: the ruler puts the pen down, and taking the pen puts the ruler away', before === 'true' && down !== 'true' /* with the pen down and nothing drawn yet, there is no ink sheet at all */ && took && held === 'true' && after.pressed === 'false' && !after.sheet, { before, down, took, held, pressed: after.pressed, sheet: after.sheet });
 
@@ -130,12 +139,16 @@ await withHarness(async (app) => {
     await drag([0.45, 0.3], [0.55, 0.3]);
     const line = await READ("document.querySelector('[data-ruler-line]') && getComputedStyle(document.querySelector('[data-ruler-line]')).stroke", "document.querySelector('.board-canvas') && getComputedStyle(document.querySelector('.board-canvas')).backgroundColor");
     const clear = await ev(`(() => { const r = document.querySelector('[data-board-ruler]')?.getBoundingClientRect(), z = document.querySelector('[data-board-zoom]')?.getBoundingClientRect(); return !!r && (!z || z.width === 0 || r.left >= z.right - 0.5 || r.right <= z.left + 0.5); })()`);
-    contrasts.push({ theme, page, room, off, pressed, line, under, clear });
+    // the strip is pressable (nothing lies on it, Nomad's rail least of all) and clear of the zoom
+    const stands = await ev(`(() => { const b = ${B}; if (!b) return false; const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), z = document.querySelector('[data-board-zoom]')?.getBoundingClientRect(); return (hit === b || b.contains(hit)) && (!z || z.width === 0 || r.bottom <= z.top || r.right <= z.left || r.left >= z.right); })()`);
+    contrasts.push({ theme, page, room, off, pressed, line, under, clear, stands });
     await shot(`${theme}-${page}-${room ?? 'day'}`);
     await esc(); await esc();
   }
   ok('R9 the mark on its button and her line on the sheet stand 3 to 1 in every theme, night and day', contrasts.length === 12 && contrasts.every((c) => !c.missing && c.off >= 3 && c.pressed >= 3 && c.line >= 3), contrasts.filter((c) => c.missing || !(c.off >= 3 && c.pressed >= 3 && c.line >= 3)));
-  ok('R10 the ruler stands clear of the zoom in every theme (it lay on the "100%" in Nomad, whose bar hangs from the window)', contrasts.length === 12 && contrasts.every((c) => c.clear === true), contrasts.filter((c) => c.clear !== true).map((c) => [c.theme, c.page, c.room]));
+  // PARKED (MAPS, Dec 25, the Map's strip; Fable, 1:15 am: one Ruler, the strip's): the foot's button is unseen on a Map. Verbatim:
+  //>ok('R10 the ruler stands clear of the zoom in every theme (it lay on the "100%" in Nomad, whose bar hangs from the window)', contrasts.length === 12 && contrasts.every((c) => c.clear === true), contrasts.filter((c) => c.clear !== true).map((c) => [c.theme, c.page, c.room]));
+  ok('R10s the strip\'s Ruler can be pressed and stands clear of the zoom in every theme', contrasts.length === 12 && contrasts.every((c) => c.stands === true), contrasts.filter((c) => c.stands !== true).map((c) => [c.theme, c.page, c.room]));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);

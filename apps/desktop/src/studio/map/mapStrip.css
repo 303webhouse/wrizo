@@ -7,6 +7,9 @@
 /* one Ruler: it stands in the strip, so the foot's button goes (it keeps its place unseen, for the foot's bars are placed from it) and 2D, 3D and Look close up to the zoom */
 .board-area:has(> .wz-map-tools) [data-board-ruler]{ visibility:hidden; pointer-events:none; }
 .board-area:has(> .wz-map-tools) .wz-map-looks--foot{ margin-left:calc(var(--map-foot-shift, 0px) - 44px); }
+/* Nomad's Board is the window and its rail lies over the left edge: the strip stands right of the rail and takes no room (she is being drawn again; this only keeps it whole) */
+:root[data-nomad-board] .board-area:has(> .wz-map-tools){ padding-left:0; }
+:root[data-nomad-board] .wz-map-tools{ transform:none; margin-left:92px; }
 .wz-map-tools{ position:absolute; transform:translateX(-100%); z-index:64; display:flex; flex-direction:column; background:var(--chrome-surface); color:var(--text-mid); box-shadow:0 2px 12px rgba(0,0,0,.22); user-select:none; }
 :root .wz-map-tools > button{ box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:46px; height:46px; min-width:0; margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; color:inherit; font-family:var(--font-chromeLabel, var(--font-ui)); font-size:13px; line-height:1; letter-spacing:0; text-transform:none; cursor:pointer; }
 :root .wz-map-tools[data-named] > button{ width:72px; height:66px; }
