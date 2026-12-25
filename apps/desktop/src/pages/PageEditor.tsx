@@ -28,6 +28,7 @@ import { NameOffer } from '../components/NameOffer';
 import { FillNotice } from '../components/FillNotice';
 import { MarkNumbers } from '../components/MarkNumbers';
 import { TrackSigns } from '../reorg/TrackSigns';
+import { TrackOnSign } from '../reorg/TrackOnSign';
 import { trackMenu } from '../reorg/TrackChanges';
 import { MarkBox } from '../components/MarkBox';
 import { ModeSwitcher } from '../components/ModeSwitcher';
@@ -123,7 +124,7 @@ import { PinToBoardSheet } from '../components/PinToBoardSheet';
 import { useForwardLock, setForwardLock } from '../store/forwardLock';
 import { listsForPlain } from '../store/listFile';
 import { listInfoAt, type ListInfo } from '../store/listKeys';
-import { applyFormat, marksAt, headingLevelAt, stripMarkdownConventions, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../store/draftFormat';
+import { applyFormat, marksAt, lineLeadAt, stripMarkdownConventions, applyFontPick, fontFaceAt, clearFontSpans, applySizePick, fontSizeAt, clearSizeSpans, type FormatAction } from '../store/draftFormat';
 import { hiddenMarkEditingFor } from '../store/hiddenMarksEditing';
 import { createTabChord, type TabAct } from '../store/tabChord';
 import { escapeFromEditor, ESC_HINT_ID } from '../store/escapeExit';
@@ -488,6 +489,8 @@ function PageEditorView({ id }: { id: string }) {
   const [draftMarks, setDraftMarks] = useState({ bold: false, italic: false, underline: false, strike: false, sup: false, sub: false });
   // the caret line's heading level, and where the small floating +/- sits while a heading is selected [PageEditor §5]
   const [headingLevel, setHeadingLevel] = useState<number | null>(null);
+  // the caret line is a quote: the Text menu's Quote Aa wears its line (EXPORT, Dec 25)
+  const [quoteOn, setQuoteOn] = useState(false);
   // the lists' box reads the caret line's list: its kind, its start and whether it carries on (store/listKeys.ts listInfoAt); kept by value so a caret that stays in the same list does not draw the page again
   const [listInfo, setListInfo] = useState<ListInfo | null>(null);
   const [headingPop, setHeadingPop] = useState<{ x: number; y: number } | null>(null);
@@ -592,8 +595,10 @@ function PageEditorView({ id }: { id: string }) {
       // card-held-italic: a style pressed OFF at its run's end is unlit while the caret waits there (the next letter will be plain)
       if (held && held.exit && offset === held.at) { const k = MARK_KIND[held.mark]; if (k) lit[k] = false; }
       setDraftMarks(lit);
-      const level = offset == null ? null : headingLevelAt(plain, offset);
+      const lead = offset == null ? null : lineLeadAt(plain, offset);
+      const level = lead?.level ?? null;
       setHeadingLevel(level);
+      setQuoteOn(!!lead?.quote);
       { const li = offset == null ? null : listInfoAt(plain, offset); setListInfo((prev) => (JSON.stringify(prev) === JSON.stringify(li) ? prev : li)); }
       // FONT-SPAN: a highlight on the page, and the face of its words (the same selectionchange that lights B and I)
       {
@@ -1284,7 +1289,7 @@ function PageEditorView({ id }: { id: string }) {
       {/* after Fill This Space: what moved, with one Undo (MOBILE-B) */}
       <FillNotice entryId={id} />
       {/* HER MARKS (Marks tip 1): the small bar over selected words, a portal over the page, never in it; none of it while Publish lies over the Page */}
-      {realEntry && !unborn && !titleSheet && !layoutPick && !publishing && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} index={mode === 'revise' ? selIndex : undefined} /><MarkNumbers entryId={id} /><TrackSigns key={id} entryId={id} press={mode === 'revise'} /><MarkBox entryId={id} /></>}
+      {realEntry && !unborn && !titleSheet && !layoutPick && !publishing && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} index={mode === 'revise' ? selIndex : undefined} /><MarkNumbers entryId={id} /><TrackOnSign key={`on ${id}`} entryId={id} /><TrackSigns key={id} entryId={id} press={mode === 'revise'} /><MarkBox entryId={id} /></>}
       {/* a Card's name as she types it, offered under her caret; in Revise, the steel line under a connected one (MOBILE-B) */}
       {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <NameOffer entryId={id} editorRef={editorRef} mode={mode} epoch={remount} />}
       {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}
@@ -1715,6 +1720,7 @@ function PageEditorView({ id }: { id: string }) {
               boldOn: draftMarks.bold, italicOn: draftMarks.italic,
               underlineOn: draftMarks.underline, strikeOn: draftMarks.strike, supOn: draftMarks.sup, subOn: draftMarks.sub,
               headingLevel,
+              quoteOn,
               listInfo,
             },
             // read through the default, never written at birth: a page that never chose has no `kind` key, reads 'normal', and stays byte-identical on disk [PageEditor §30]

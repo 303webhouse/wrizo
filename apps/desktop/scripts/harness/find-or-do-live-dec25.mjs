@@ -6,7 +6,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEMES = [['machina', 'machina'], ['plateau', 'arbor'], ['flux', 'flux']];
-const EXPECTED = THEMES.length * 7;
+const EXPECTED = THEMES.length * 8;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 500)}`}`); };
 
@@ -76,6 +76,11 @@ try {
       await sleep(2200);
       const stale = await ev("document.querySelectorAll('.wz-lit-once').length");
       ok(`[${name}] K6 the light goes out`, stale === 0, stale);
+
+      // the Find and Search boxes inside the menus go (build brief, piece J): the Back menu, open, holds no search field
+      await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(1200);
+      const boxes = await ev("({ open: !!document.querySelector('.wz-tutor-panel[data-open=\"true\"]'), field: !!document.querySelector('.wz-tutor-panel [data-search-field]') })");
+      ok(`[${name}] K8 the Back menu, open, holds no search field of its own`, boxes.open && !boxes.field, boxes);
 
       await ev("localStorage.setItem('wrizo-mode-page-s1', 'journal'); null");
       await app.reload();

@@ -61,8 +61,13 @@ button.wz-cast-lines:hover{ text-decoration-color:currentColor; }
 .wz-cast-fold{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:4px 0 8px; }
 .wz-cast-fold .wz-cast-input{ margin:0; }
 .wz-cast-chip{ min-height:var(--sz-press-min); margin:0; padding:0 10px; background:color-mix(in srgb, var(--text-hi) 9%, transparent); border:0; border-radius:2px; }
-.wz-cast-chip:disabled{ opacity:.45; cursor:default; }
+.wz-cast-chip:disabled{ opacity:var(--off-mark); cursor:default; }
 .wz-cast-note{ width:100%; margin:0; color:var(--text-mid); line-height:1.5; }
+
+/* IN THE EDGE'S FRAME (piece A) the band of those who are here is the menu's head: it reaches the top and both sides, and the + stands on the cross's own line */
+.wz-sliver-body > .wz-names.wz-cast > .wz-cast-here:first-child{ margin:calc(-1 * max(16px, var(--sz-menu-pad, 0px))) calc(-1 * max(12px, var(--sz-menu-pad, 0px))) 0; }
+[data-edge] .wz-cast-add{ top:var(--pe-head-top, 12px); }
+:root:not(#_):not(#_)[data-theme='plateau'] .wz-sliver[data-edge]:has(.wz-cast-here:not([data-blank])) .wz-sliver-grip[aria-expanded='true']{ color:#F4ECDD; }   /* the cross reads cream on the red */
 
 @media (hover:none) and (pointer:coarse){
   .wz-cast-add, .wz-cast-row, .wz-cast-chip, .wz-cast-places .wz-name, .wz-cast-num, .wz-cast-lines, .wz-cast-input{ min-height:44px; }

@@ -17,9 +17,13 @@ let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got)}`}`); };
 
 const THEMES = [
-  { id: 'plateau', name: 'arbor', attr: 'data-arbor2-room', day: 'light', first: 'Page settings', word: 'Section settings' },
+  // PARKED (EXPORT, Dec 25: one set of words (Fable, Dec 25, 2:44 am and 2:51: "Flux says Page Settings and Tags"; "both capitals in Arbor and Flux")). The line as it stood, verbatim:
+  // { id: 'plateau', name: 'arbor', attr: 'data-arbor2-room', day: 'light', first: 'Page settings', word: 'Section settings' },
+  { id: 'plateau', name: 'arbor', attr: 'data-arbor2-room', day: 'light', first: 'Page Settings', word: 'Section Settings' },
   { id: 'machina', name: 'machina', attr: 'data-machina2-room', day: 'light', first: 'Page Settings', word: 'Section Settings' },
-  { id: 'flux', name: 'flux', attr: 'data-page', day: 'light', first: 'Frame settings', word: 'Section settings' },
+  // PARKED (EXPORT, Dec 25: one set of words (Fable, Dec 25, 2:44 am and 2:51: "Flux says Page Settings and Tags"; "both capitals in Arbor and Flux")). The line as it stood, verbatim:
+  // { id: 'flux', name: 'flux', attr: 'data-page', day: 'light', first: 'Frame settings', word: 'Section settings' },
+  { id: 'flux', name: 'flux', attr: 'data-page', day: 'light', first: 'Page Settings', word: 'Section Settings' },
   { id: 'nomad', name: 'nomad', attr: 'data-nomad-room', day: 'light', first: 'Page Settings', word: 'Section Settings' },
 ];
 const WORDS = 'The morning light came in low across the table, and she began to write.';

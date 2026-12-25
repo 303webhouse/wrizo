@@ -3,6 +3,7 @@
 //   After: her own lines in pairs under a kind, paper for the Page and card for a Card, each the way to its place. Both Right takes a pair away for good (with its own way back). A line she changes takes its pair away
 //   by itself, two seconds after she stops. The pairs wait while she visits a Card, and go when she opens another Page.
 //   WHAT IS READ AND WHAT MAY COME BACK is store/continuityRead.ts (planRead, guardAnswer); the road and what is kept are TRUST's (store/continuityRoad.ts). PAGE IS PRIMARY: it lives in the Back menu and moves nothing.
+import { AiMark } from '../components/AiMark';
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -350,7 +351,7 @@ function CheckView({ entryId }: { entryId: string }) {
       {why}
       <div className="wz-cc-foot">
         <p>{t('ccNothingChanges')}</p>
-        <button type="button" className="wz-cc-btn wz-cc-go" data-cc-check="" onMouseDown={holdFocus} onClick={() => void send()}><Pairs /> {t('ccCheck')}</button>
+        <button type="button" className="wz-cc-btn wz-cc-go" data-cc-check="" onMouseDown={holdFocus} onClick={() => void send()}><Pairs /> {t('ccCheck')} <AiMark /></button>
       </div>
       <TutorAgree asked={agreeAsked} onAgree={() => void send()} />
     </div>

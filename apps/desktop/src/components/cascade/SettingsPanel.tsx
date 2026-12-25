@@ -1,5 +1,6 @@
 import { useAskBeforeDelete, setAskBeforeDelete } from '../../store/deleteGate';
 import { useNoAi, setNoAi } from '../../store/noAi';
+import { FreePromptsSwitch } from '../FreePromptsSwitch';
 import { useThemePrefs, setThemePrefs } from '../../store/themePrefs';
 import { setOfferNames, useOfferNames } from '../../store/nameOfferPref';
 import type { NavigateFunction } from 'react-router-dom';
@@ -26,6 +27,9 @@ import { downloadEverything } from '../../store/accountExport';
 import { saveHerWords } from '../../store/saveHerWords';
 import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
 import { AppSwitch } from '../settings/Seg';
+import { setForwardLock, useForwardLock } from '../../store/forwardLock';
+import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
+import { SPRINT_CONSULTANT } from '../../reorg/flag';
 import { ShortcutsFold } from '../settings/ShortcutsFold';
 
 // ---------------------------------------------------------------------------
@@ -44,6 +48,9 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const noAi = useNoAi();
   const fadeMenus = useThemePrefs().fade === 'on';   // the old Fade pref, which the dissolve already reads (store/themePrefs.ts); On by default
   const offerNames = useOfferNames();
+  const forwardLock = useForwardLock();
+  const writing = useWritingSettings();
+  const [account, setAccount] = useState(false);   // closed at each opening; nothing is kept
   const theme = useTheme();
   const cast = useCast();
   const casts = useRef<HTMLDivElement>(null);   // the Shade row's two swatches name themselves (InkTip)
@@ -126,9 +133,9 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const downloadRow = (
     <>
       <div className="wz-cascade-row wz-cascade-download" role="group" aria-label={t('settingsDownloadAll')}>
-        <button type="button" className="wz-cascade-action" data-download-everything onClick={runDownload} disabled={download === 'busy'}>{t('settingsDownloadAll')}</button>
+        <button type="button" className="wz-cascade-action" data-download-everything title={t('settingsDownloadAllNote')} onClick={runDownload} disabled={download === 'busy'}>{t('settingsDownloadAll')}</button>
         <span role="status" aria-live="polite" className="wz-cascade-download-note">
-          {download === 'busy' ? t('settingsDownloadBusy') : download === 'done' ? t('settingsDownloadDone') : download === 'failed' ? t('settingsDownloadFailed') : t('settingsDownloadAllNote')}
+          {download === 'busy' ? t('settingsDownloadBusy') : download === 'done' ? t('settingsDownloadDone') : download === 'failed' ? t('settingsDownloadFailed') : more ? null : t('settingsDownloadAllNote')}
         </span>
       </div>
     </>
@@ -149,6 +156,10 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
         <span>{t('settingsFadeMenus')}</span>
         <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
       </button>
+    </>
+  );
+  const offerRow = (
+    <>
       {/* MOBILE-B (Fable, Dec 24): beside it, the offer under her caret when she types a Card's name (components/NameOffer.tsx) */}
       <button type="button" className="wz-cascade-switch" role="switch" data-offer-names aria-checked={offerNames ? 'true' : 'false'} onClick={() => setOfferNames(!offerNames)}>
         <span>{t('settingsOfferNames')}</span>
@@ -167,6 +178,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   );
   const noAiRows = (
     <>
+      <FreePromptsSwitch />
       {/* TUTOR-B D6 (PANEL; Nick, Dec 1, 2:10 pm): "No AI", saved with the account (store/noAi.ts). On, no word of hers goes to any AI and every AI door is gone, not greyed */}
       <button type="button" className="wz-cascade-switch" role="switch" data-no-ai aria-checked={noAi ? 'true' : 'false'} onClick={() => setNoAi(!noAi)}>
         <span>{t('settingsNoAi')}</span>
@@ -180,11 +192,11 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
       {/* TRUST Q5: only for an invited Alpha writer: the doors she opens, on or off (store/alphaRecord.ts). Off deletes what is held, at once. Everyone else sees nothing here */}
       {alpha.invited && (
         <>
-          <button type="button" className="wz-cascade-switch" role="switch" data-share-doors aria-checked={alpha.on ? 'true' : 'false'} onClick={() => { setShareFailed(false); void alphaStore.answer(!alpha.on).then((r) => setShareFailed(r !== 'ok')); }}>
+          <button type="button" className="wz-cascade-switch" role="switch" data-share-doors aria-checked={alpha.on ? 'true' : 'false'} title={t('settingsShareDoorsNote')} onClick={() => { setShareFailed(false); void alphaStore.answer(!alpha.on).then((r) => setShareFailed(r !== 'ok')); }}>
             <span>{t('settingsShareDoors')}</span>
             <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
           </button>
-          <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{shareFailed ? t('alphaCardFailed') : t('settingsShareDoorsNote')}</span></div>
+          <div className="wz-cascade-row"><span className="wz-cascade-download-note" role="status">{shareFailed ? t('alphaCardFailed') : more ? null : t('settingsShareDoorsNote')}</span></div>
         </>
       )}
     </>
@@ -219,7 +231,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const staffRow = (
     <>
       {/* TRUST S7c Q14: what staff did on her account, only once the server says the list is there (store/staffActions.ts): a Settings row, it moves no page and covers none */}
-      {staffList.available && (
+      {staffList.available && !(more && staffList.items.length === 0) && (
         <div className="wz-cascade-row" data-staff-actions role="group" aria-label={t('settingsStaffList')}>
           <span>{t('settingsStaffList')}</span>
           {staffList.items.length === 0
@@ -273,27 +285,47 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
     </>
   );
   // DICTATE (TUTOR-B; FIX's plan: no button where the browser cannot listen on the machine, and Settings says why in one line)
+  // PIECE O (MOBILE-B; the build brief): two switches other pieces hand over, and the account behind one row
+  const eraseRow = (
+    <button type="button" className="wz-cascade-switch" role="switch" data-no-erasing aria-checked={forwardLock ? 'true' : 'false'} onClick={() => setForwardLock(!forwardLock)}>
+      <span>{t('settingsNoErasing')}</span>
+      <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+    </button>
+  );
+  const promptsRow = SPRINT_CONSULTANT && !noAi ? (
+    <button type="button" className="wz-cascade-switch" role="switch" data-prompts-ai aria-checked={writing.consultant ? 'true' : 'false'} onClick={() => setWritingSettings({ consultant: !writing.consultant })}>
+      <span>{t('settingsPromptsByAi')}</span>
+      <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+    </button>
+  ) : null;
   const dictateRow = noDictate ? <div className="wz-cascade-row"><span className="wz-cascade-download-note" data-settings-dictate="">{t('dictateNone')}</span></div> : null;
-  const air = <span className="wz-settings-gap" aria-hidden="true" />;
-  // IN GROUPS, A LITTLE AIR BETWEEN, NO HEADINGS (Fable, Dec 23, 1:57 pm: switch, door, door, switch made her read them all to find one), where the new rail stands: how it looks
-  // and sounds; what she lets happen; the two folds; the doors about her writing and her account; the two legal pages; Sign Out; Delete My Account, alone. The old look keeps its order.
+  // THE RAIL'S SETTINGS (piece O; the build brief, Dec 25): Writing, AI, Pages, and under the panel's one line Your Account, which holds what concerns the
+  // account and not the writing. An explaining line stands only under No AI, Leave me out of the totals and Send this to Wrizo; the others are tips.
+  const accountShown = account || (typeof window !== 'undefined' && !!(window as unknown as { __wrizoAccountOpen?: boolean }).__wrizoAccountOpen);
+  if (more) {
+    return (
+      <div className="wz-cascade-panel-body wz-set">
+        <h4 className="wz-set-head">{t('settingsHeadWriting')}</h4>
+        {fadeRow}{more.names}{soundRow}{offerRow}{eraseRow}{askRow}
+        <h4 className="wz-set-head">{t('settingsHeadAi')}</h4>
+        {noAiRows}{promptsRow}{dictateRow}
+        <h4 className="wz-set-head">{t('settingsHeadPages')}</h4>
+        {more.folds}<ShortcutsFold />{fullRow}
+        <div className="wz-set-foot">
+          <button type="button" className="wz-set-door" data-account-fold aria-expanded={accountShown} onClick={() => setAccount((o) => !o)}>{t('settingsYourAccount')}</button>
+          {accountShown && (
+            <div className="wz-set-account" data-account="">
+              {downloadRow}{totalsRows}{supportRows}{staffRow}{shareRows}{presetsNote}{syncRow}{legalRow}{signOutRow}{deleteRow}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+  // the old look keeps its order
   return (
     <div className="wz-cascade-panel-body">
-      {more ? (
-        <>
-          {shadeRow}{soundRow}{fadeRow}{more.names}{air}
-          {askRow}{dictateRow}{noAiRows}{shareRows}{totalsRows}{air}
-          {more.folds}<ShortcutsFold />{air}
-          {fullRow}{syncRow}{downloadRow}{supportRows}{staffRow}{presetsNote}{air}
-          {legalRow}{air}
-          {signOutRow}{air}
-          {deleteRow}
-        </>
-      ) : (
-        <>
-          {shadeRow}{soundRow}{fullRow}{syncRow}{downloadRow}{legalRow}{fadeRow}{askRow}{dictateRow}{noAiRows}{shareRows}{totalsRows}{supportRows}{staffRow}{presetsNote}{signOutRow}{deleteRow}
-        </>
-      )}
+      {shadeRow}{soundRow}{fullRow}{syncRow}{downloadRow}{legalRow}{fadeRow}{offerRow}{askRow}{dictateRow}{noAiRows}{shareRows}{totalsRows}{supportRows}{staffRow}{presetsNote}{signOutRow}{deleteRow}
     </div>
   );
 }

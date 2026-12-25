@@ -1,4 +1,5 @@
-/* THE BOARD'S EDGES AND ITS VIEWS AS WORDS (components/board/BoardEdge.tsx; the menu build brief, piece H, Dec 25). Machina first. */
+/* THE BOARD'S EDGES AND ITS VIEWS AS WORDS (components/board/BoardEdge.tsx; the menu build brief, piece H, Dec 25). The words, order and places are one in every look; the last parts choose a
+   look's colors and letters, as the Page's edge does (70-page-edge.css). Nomad keeps today's doors. */
 .wz-edge{ position:absolute; z-index:40; display:flex; flex-direction:column; background:var(--chrome-surface, #23272B); box-shadow:0 6px 18px rgba(0,0,0,.22); }
 .wz-edge-left{ left:1px; } .wz-edge-right{ right:1px; }
 .wz-edge-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:46px; height:46px; padding:0; border:0; background:none; color:var(--text-mid, #B9C0C6); font-family:var(--font-prose); font-size:13px; line-height:1; cursor:pointer; }
@@ -29,3 +30,27 @@
 .board-popup-write:is(:hover, :focus-visible){ background:color-mix(in srgb, currentColor 10%, transparent); }
 /* piece H: Connect Page is on the Board's own right-click now; its list still opens from where the button stood */
 .reorg-top[data-reorg-top='board']:has(.wz-view-words) .reorg-top-connect{ visibility:hidden; width:0; padding:0; border:0; margin:0; }
+/* More's word is white when it is open, never the orange of a thing she does (Fable, Dec 25) */
+.wz-view-words .show-as-btn[data-board-more][aria-expanded='true']{ color:var(--text-hi); }
+
+/* ARBOR: each square a cloth of its own, green, red and blue in turn, cream on the first two and dark on blue, as its Page's edges wear them */
+:root:not(#_)[data-theme='plateau'] .wz-edge{ gap:4px; background:none; box-shadow:none; }
+:root:not(#_)[data-theme='plateau'] .wz-edge .wz-edge-btn{ --cloth:#56632E; --thread:#F4ECDD; background:var(--cloth); color:var(--thread); font-family:var(--arbor2-chrome-face, var(--font-prose)); }
+:root:not(#_)[data-theme='plateau'] .wz-edge-left .wz-edge-btn:nth-child(3n+2){ --cloth:#9A352A; }
+:root:not(#_)[data-theme='plateau'] .wz-edge-left .wz-edge-btn:nth-child(3n), :root:not(#_)[data-theme='plateau'] .wz-edge-right .wz-edge-btn:nth-child(1){ --cloth:#7E9FC4; --thread:#16100A; }
+:root:not(#_)[data-theme='plateau'][data-tc-tabs] .wz-edge .wz-edge-btn{ --cloth:var(--tc-tab); --thread:var(--tc-tab-ink); }
+:root:not(#_)[data-theme='plateau'] .wz-edge .wz-edge-btn:is(:hover, :focus-visible){ filter:brightness(1.12); }
+:root:not(#_)[data-theme='plateau'] .wz-edge .wz-edge-btn[aria-pressed='true']{ outline:2px solid #F4ECDD; outline-offset:-4px; }
+/* FLUX: the circuit's dark ground, its hairline, and its glow for what is on */
+:root:not(#_)[data-theme='flux'] .wz-edge{ background:#04141A; box-shadow:inset 0 0 0 1px var(--f3-box-edge, #1F4A52), 0 6px 18px rgba(0,0,0,.3); }
+:root:not(#_)[data-theme='flux'] .wz-edge .wz-edge-btn{ color:#A9C9D1; font-family:var(--font-contentLabel); }
+:root:not(#_)[data-theme='flux'] .wz-edge .wz-edge-btn:is(:hover, :focus-visible){ color:#EAF6F9; }
+:root:not(#_)[data-theme='flux'] .wz-edge .wz-edge-btn[aria-pressed='true']{ background:var(--flux-glow); color:#04141A; }
+/* the views' words take the look's letters and no tab's cloth of their own */
+:root:not(#_) .wz-view-words .show-as-btn{ width:auto; min-width:0; height:32px; padding:0 12px; border:0; border-bottom:2px solid transparent; border-radius:0; background:none; clip-path:none; transform:none; box-shadow:none; }
+:root:not(#_) .wz-view-words .show-as-btn[aria-pressed='true']{ border-bottom-color:var(--orange, #FF9900); }
+:root:not(#_) .wz-view-words .show-as-btn::before, :root:not(#_) .wz-view-words .show-as-btn::after{ content:none; }
+:root:not(#_) .wz-view-words .show-as-btn .show-as-word{ display:inline; position:static; opacity:1; width:auto; }
+:root:not(#_)[data-theme='plateau'] .wz-view-words .show-as-word{ font-family:var(--arbor2-chrome-face, var(--font-prose)); font-size:16px; }
+:root:not(#_)[data-theme='flux'] .wz-view-words .show-as-word{ font-family:var(--font-contentLabel); font-size:14px; letter-spacing:.04em; }
+:root:not(#_) .wz-view-menu .show-as-btn{ display:flex; align-items:center; justify-content:flex-start; height:36px; border-bottom:0; }

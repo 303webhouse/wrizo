@@ -11,7 +11,6 @@ const ROOM_HELP = 'the space around the page; Automatic = light by day, dark by 
 export function MachinaThemeRoomRow() {
   const root = document.documentElement;
   const [, tick] = useState(0);
-  const [help, setHelp] = useState(false);
   useEffect(() => {
     const mo = new MutationObserver(() => tick((x) => x + 1));
     mo.observe(root, { attributes: true, attributeFilter: ['data-room', 'data-machina2-room'] });
@@ -22,12 +21,11 @@ export function MachinaThemeRoomRow() {
     <>
       <div className="mode-crow machina2-theme-room">
         <span>Room</span>
-        <span className="machina2-theme-room-right">
+        {/* piece O: no "?" — its words are the tip of the little pictures */}
+        <span className="machina2-theme-room-right" title={ROOM_HELP}>
           <ToneSeg value={value} opts={[['light', 'Light', SUN_ICON], ['dark', 'Dark', MOON_ICON], ['clock', 'Automatic', CLOCK_ICON]]} onPick={(v) => setRoom(v as Choice)} />
-          <button type="button" className="machina2-room-help" title={ROOM_HELP} aria-label={ROOM_HELP} aria-expanded={help} onClick={() => setHelp((h) => !h)}>?</button>
         </span>
       </div>
-      {help && <div className="machina2-room-help-line" role="note">{ROOM_HELP}</div>}
     </>
   );
 }

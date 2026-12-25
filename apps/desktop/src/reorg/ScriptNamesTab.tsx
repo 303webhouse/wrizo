@@ -9,6 +9,7 @@ import { keepRename, lastRename, undoRename, type Renamed } from './renameEveryw
 import { cardFor } from './renameCard';
 import { addBibleCard, takeFirstName } from '../store/storyBibleStore';
 import { getJournalEntry, flushNow } from '../store/persistence';
+import { liveBoxes } from '../store/boxTombstones';
 import { CastView, type CastFace } from './names/CastView';
 import { saidKept, saidKind, saidPicture } from './whereSaidRead';
 import { summonSaid } from './whereSaidState';
@@ -98,7 +99,7 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
   const section = host.here()?.section ?? host.sections()[0]?.id ?? '';
   const face = (row: NameRow, speaks: boolean): CastFace => {
     const card = cardsNamed(row.name, cards)[0];
-    const boards = card ? [{ id: card.board, name: '', boxes: getJournalEntry(card.board)?.boxes ?? [] }] : [];
+    const boards = card ? [{ id: card.board, name: '', boxes: liveBoxes(getJournalEntry(card.board)?.boxes) }] : [];
     const beside = card && speaks && saidKind(boards, card.board, card.card.id) && screenOn('person', theme) && !splitBlocked(undefined);
     const count = speaks ? row.speeches : row.scenes;
     return {

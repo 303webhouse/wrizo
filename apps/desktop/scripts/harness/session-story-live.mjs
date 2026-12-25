@@ -60,8 +60,8 @@ async function openPresets(app) {
   await openSections(app);
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> const a = await press(app, '.wz-sliver [data-reorg-parts] [data-doc-kind]', 400);
-  await press(app, '.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]', 300);
-  const a = await press(app, '.wz-sliver [data-reorg-parts] [data-doc-kind]', 400);
+  await press(app, '.wz-sliver [data-doc-menu-item="special"]', 300);
+  const a = await press(app, '.wz-sliver [data-doc-kind]', 400);
   // SUPERSEDED (Fable, Dec 22: the kind box is gone; the Presets button opens its list at once). As it stood: const b = await press(app, '[data-doc-menu] [data-doc-menu-item=presets]', 500);
   const b = { pressed: await app.evalJs("!!document.querySelector('[data-doc-menu] [data-doc-sub=presets]')") };
   return [a, b];
@@ -144,9 +144,9 @@ await withHarness(async (app) => {
     await openSections(app);
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> const word = await app.evalJs("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-kind]')?.textContent.trim() ?? null");
-    await app.evalJs("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-menu-item=special]')?.click(); null"); await sleep(300);
-    const word = await app.evalJs("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-kind]')?.textContent.trim() ?? null");
-    await app.evalJs("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-menu-item=special]')?.click(); null"); await sleep(200);
+    await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(300);
+    const word = await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.textContent.trim() ?? null");
+    await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(200);
     await press(app, '.forward-only-editor', 400);
     await app.key('End'); await app.typeKeys(' later'); await sleep(1500);
     await app.evalJs(`window.wrizoParts.newPart(${q(docId)}, { afterId: ${q(id)}, name: 'Another' }); window.wrizoParts.renamePart(${q(id)}, ${q(id === sessionId ? SESSION : 'Renamed')}); window.wrizoFlushNow(); null`);

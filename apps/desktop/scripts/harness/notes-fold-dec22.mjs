@@ -95,7 +95,9 @@ await withHarness(async (app) => {
     await openSections('ns-1');
     const d = await js(DRESS);
     if (w === 2560) {
-      ok('D1 the head is one of the menu\'s labels: capitals, 13, the count beside it', !!d && d.head === 13 && /uppercase|small-caps/.test(d.caps), d);
+      // SUPERSEDED (PRESETS-B, Dec 25: one heading, Title Case, in the new menus (the menu review, rule 2; Fable, Dec 25, 1:42 am)). As it stood:
+      //> ok('D1 the head is one of the menu\'s labels: capitals, 13, the count beside it', !!d && d.head === 13 && /uppercase|small-caps/.test(d.caps), d);
+      ok('D1 [successor] the head is a heading of this tab: Title Case, 13, the count beside it', !!d && d.head === 13 && d.caps === 'none normal', d);
       ok('D2 the switch is two filled buttons side by side, 36 high, words 15', !!d && d.btnH.every((x) => x >= 35 && x <= 37) && d.btnTop[0] === d.btnTop[1] && d.btnFont.every((x) => x === 15) && d.fill.every((c) => c !== 'rgba(0, 0, 0, 0)') && d.fill[0] !== d.fill[1], d);
       // as first written, verbatim: ok('D3 the notes are in the page\'s own face at 15, rows about 30 apart', !!d && d.font === 15 && /Garamond/i.test(d.face) && d.pitch >= 28 && d.pitch <= 34, d);
       // PARKED (Fable, Dec 23: the menus wear the drawn look on every Page now, and its rows stand 36 apart at 2560 and 28 at 1366), verbatim: ok('D3 the notes are in the page\'s own face at 15, rows about 30 apart', !!d && d.font === 15 && !!d.face && d.face === d.page && d.pitch >= 28 && d.pitch <= 34, d);
