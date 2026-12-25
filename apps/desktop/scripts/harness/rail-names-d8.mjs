@@ -78,10 +78,15 @@ await withHarness(async (app) => {
     // PARKED (Dec 13: untouched is icons alone now). The check, verbatim:
     //  ok(`R1 [successor] [${name}]: untouched, every rail name is drawn and Settings has the Rail names switch, on`,
     //  !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail names', { on, sw });
+    // PARKED, NOT DELETED (NOMAD; Fable, Dec 25, piece A: one switch puts the names on the rail, the Edge and a Board's strip, and says "Names on Icons"), verbatim; its successor is the same line with the new word:
+    //> ok(`R1 [successor 2] [${name}]: with the names chosen on, every rail name is drawn and Settings has the Rail names switch, on`,
+    //> // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk, row 10: a Settings row's words are in Title Case). The line as it stood, verbatim:
+    //> //> !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail names', { on, sw });
+    //> !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail Names', { on, sw });
     ok(`R1 [successor 2] [${name}]: with the names chosen on, every rail name is drawn and Settings has the Rail names switch, on`,
       // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk, row 10: a Settings row's words are in Title Case). The line as it stood, verbatim:
       //> !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail names', { on, sw });
-      !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail Names', { on, sw });
+      !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Names on Icons', { on, sw });
 
     const page0 = await app.evalJs(PAGE);
     await click(app, '[data-rail-names-switch]'); await sleep(600);
