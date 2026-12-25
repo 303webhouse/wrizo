@@ -28,8 +28,10 @@ try {
   ok('B3 Tab stops on the Card she last chose or stood on, else the first in reading order; never on one that is gone', stop(null, null) === 'a' && stop('d', null) === 'd' && stop('d', 'c') === 'c' && stop('gone', 'gone') === 'a' && K.tabStop([], null, null) === null, [stop(null, null), stop('d', 'c')]);
   const moved = K.moved(list, new Set(['a', 'b']), -0.2, 0.05, 'T', 1);
   ok('B4 a step moves the Cards named and no other, stops at the Board\'s edge, and stamps them', J(moved.map((b) => [b.id, +b.x.toFixed(2), +b.y.toFixed(2), b.updatedAt ?? null])) === J([['d', 0.6, 0.31, null], ['a', 0, 0.15, 'T'], ['c', 0.1, 0.3, null], ['b', 0.4, 0.16, 'T']]), moved.map((b) => [b.id, b.x, b.y]));
-  const sized = K.sized(list, 'a', -0.5, 0.02, 'T', 0.05, 0.03).find((b) => b.id === 'a');
-  ok('B5 a step sizes one Card, never under the least size, and keeps that size as hers', Math.abs(sized.w - 0.05) < 1e-9 && Math.abs(sized.h - 0.08) < 1e-9 && sized.sizedByHand === true && sized.updatedAt === 'T', sized);
+  const shaped = (b) => ({ ...b, w: 0.05, h: 0.08 });
+  const sized = K.sized(list, 'a', 'T', shaped).find((b) => b.id === 'a');
+  const picture = K.sized(list.map((b) => (b.id === 'a' ? { ...b, kind: 'page-pin' } : b)), 'a', 'T', shaped).find((b) => b.id === 'a');
+  ok('B5 a step sizes one Card to the shape handed in, stamps it, and keeps that size as hers on a text Card alone', sized.w === 0.05 && sized.h === 0.08 && sized.sizedByHand === true && sized.updatedAt === 'T' && picture.w === 0.05 && !('sizedByHand' in picture), [sized, picture]);
 } catch (e) { ok('B0 the module loads', false, String(e.message).slice(0, 300)); }
 const n = checks.filter(Boolean).length;
 console.log(n === checks.length && checks.length === EXPECTED ? `BOARD-KEYS-UNIT VERIFY: PASS - ${n}/${EXPECTED}` : `BOARD-KEYS-UNIT VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`);

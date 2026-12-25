@@ -34,6 +34,6 @@ export function nearest(list: readonly Box[], from: Box, key: Arrow): Box | null
 export const moved = (boxes: readonly Box[], ids: ReadonlySet<string>, dx: number, dy: number, now: string, maxY: number): Box[] =>
   boxes.map((b) => (ids.has(b.id) ? { ...b, x: Math.max(0, b.x + dx), y: Math.max(0, Math.min(maxY, b.y + dy)), updatedAt: now } : b));
 
-/** A step of sizing one Card, never under the least size; a size she gives a Card stays hers, as a drag's does. */
-export const sized = (boxes: readonly Box[], id: string, dw: number, dh: number, now: string, minW: number, minH: number): Box[] =>
-  boxes.map((b) => (b.id === id ? { ...b, w: Math.max(minW, b.w + dw), h: Math.max(minH, b.h + dh), sizedByHand: true, updatedAt: now } : b));
+/** A step of sizing one Card: its new size is `shaped`'s answer. A text Card she sizes is hers to size from then on: the mark the drag leaves, and on text alone. */
+export const sized = (boxes: readonly Box[], id: string, now: string, shaped: (b: Box) => Box): Box[] =>
+  boxes.map((b) => (b.id === id ? { ...shaped(b), ...(b.kind === 'text' ? { sizedByHand: true as const } : {}), updatedAt: now } : b));

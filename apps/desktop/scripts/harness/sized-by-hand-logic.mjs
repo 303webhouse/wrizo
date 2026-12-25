@@ -116,7 +116,9 @@ const be = srcText(SRC, 'components/BoardEditor.tsx').replace(/\r\n/g, '\n');   
 const uses = be.split('\n').map((l, i) => ({ l, i: i + 1 })).filter(({ l }) => /sizedByHand/.test(l) && !/^\s*\/\//.test(l));
 const setLines = uses.filter(({ l }) => /sizedByHand: true/.test(l));
 const clearLines = uses.filter(({ l }) => /const \{ sizedByHand: _s, \.\.\.rest \} = b/.test(l));
-ok('S4: BoardEditor SETS the mark in exactly one place - the resize branch, for a text card only', setLines.length === 1 && /b\.kind === 'text'/.test(setLines[0].l) && /newW/.test(setLines[0].l), JSON.stringify(setLines));
+// SUPERSEDED (TRUST; Fable, Dec 24, 8:35 pm: Alt and Shift with the arrows sizes a Card, so the writer's own resize has two doors), the old line verbatim:
+// ok('S4: BoardEditor SETS the mark in exactly one place - the resize branch, for a text card only', setLines.length === 1 && /b\.kind === 'text'/.test(setLines[0].l) && /newW/.test(setLines[0].l), JSON.stringify(setLines));
+ok('S4: the mark is SET in exactly two places - the drag\'s resize and the keys\' step of sizing - each for a text card only', setLines.length === 2 && setLines.every(({ l }) => /b\.kind === 'text'/.test(l)) && setLines.filter(({ l }) => /newW/.test(l)).length === 1 && setLines.filter(({ l }) => /shaped\(b\)/.test(l)).length === 1, JSON.stringify(setLines));
 // ARCHIVED PARK (#13 step 14): archive/sized-by-hand-logic.mjs.parked.md record 1
 ok('S4d: ... and CLEARS it in exactly two - the resize finish that landed on the content height, and the Fit-to-text icon (fitCard), nowhere else', clearLines.length === 2 && /const fitCard = \(boxId: string\) => \{/.test(be) && /onClick=\{e => \{ e\.stopPropagation\(\); fitCard\(box\.id\); \}\}/.test(be));
 ok('S4c: the reflow never writes the mark (no spread in it adds sizedByHand)', !/\.\.\.b, h: (targetPx|measuredPx) \/ pageWidthPx, sizedByHand/.test(be));

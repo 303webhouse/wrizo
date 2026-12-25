@@ -1346,8 +1346,8 @@ export function BoardEditor({ id }: { id: string }) {
     const ids = !size && box.groupId ? new Set(boxesRef.current.filter((b) => b.groupId === box.groupId).map((b) => b.id)) : new Set([box.id]);
     const now = new Date().toISOString();
     const next = !size ? moved(boxesRef.current, ids, dx, dy, now, BOARD_MAX_Y - BOARD_BREATHING_ROOM)
-      : box.kind === 'text' && !drawnShape(box) ? sized(boxesRef.current, box.id, dx, dy, now, MIN_TEXT_W, MIN_TEXT_H)
-        : boxesRef.current.map((b) => (b.id === box.id ? { ...resizedAsDrawn(b, dx, dy, b.kind === 'page-pin' ? b.h / b.w : null), sizedByHand: true, updatedAt: now } : b));
+      // sized as the drag sizes it (geometry.ts resizedAsDrawn); a drawing keeps its shape, so any arrow of the four can size it
+      : sized(boxesRef.current, box.id, now, (b) => resizedAsDrawn(b, b.kind === 'ink' ? dx || dy : dx, dy, b.kind === 'page-pin' ? b.h / b.w : null));
     const run = `${size ? 'size' : 'move'} ${box.id}`, at = Date.now(), was = keyRun.current;
     if (!(was && was.key === run && at - was.at < 1500 && was.action === lastActionRef.current)) snapshot([...ids], size ? ['w', 'h', 'sizedByHand'] : ['x', 'y'], undefined, true);
     keyRun.current = { key: run, at, action: lastActionRef.current };
@@ -1359,7 +1359,7 @@ export function BoardEditor({ id }: { id: string }) {
   const onCardKey = (e: ReactKeyboardEvent<HTMLDivElement>, box: Box, among: readonly Box[]) => {
     if (e.target !== e.currentTarget || popupBoxIdRef.current || threadArmedFromRef.current != null || e.ctrlKey || e.metaKey) return;
     const mine = () => { e.preventDefault(); e.stopPropagation(); };
-    if (e.altKey) { if (isArrow(e.key)) { mine(); if (!isSystemBoard || systemKind === 'trash') stepCard(box, e.key, e.shiftKey); } return; }
+    if (e.altKey) { if (isArrow(e.key)) { mine(); if ((!isSystemBoard || systemKind === 'trash') && !(e.shiftKey && e.currentTarget.classList.contains('wz-place'))) stepCard(box, e.key, e.shiftKey); } return; }   // a place on a Map moves; it has no size of hers
     if (e.shiftKey) return;
     if (isArrow(e.key)) { mine(); const to = nearest(among, box, e.key); if (to) canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${to.id}"]`)?.focus(); return; }
     if (e.key === 'Enter') { mine(); openCard(box); return; }

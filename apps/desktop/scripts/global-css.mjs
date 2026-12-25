@@ -75,6 +75,7 @@ export const MODULE_PARTS = {
     'components/board/shapeFit.ts',   // NOMAD N3: how large a shape must be for her words
     'components/board/CardTurnHandle.tsx',   // NOMAD N3: the handle that turns a Card
     'components/board/useRailLinkDrag.ts', 'components/board/useBoardGestures.ts', 'components/board/useBoardKeys.ts',
+    'components/board/cardKeys.ts',   // the Board without a mouse: its geometry
     'components/board/useBoardPictures.ts',   // a picture dropped or pasted onto a Board
     'components/board/useDiceHost.ts',   // STUDIO's dice: what the tray at a Board's foot may read and write
     'components/board/PlaceSign.tsx',   // part F: a place on the land stands as a sign and a name
