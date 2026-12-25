@@ -371,7 +371,8 @@ export function ScriptEditor({ id }: { id: string }) {
   // the whole script's names, in its order, for the two lines that offer them
   const named = activeEl && (activeEl.t === 'scene' || activeEl.t === 'character') && (rest.earlier.length || rest.later.length) ? [...rest.earlier, ...elements, ...rest.later] : elements;
   // a play's heads and Blackout are its own words: no INT., no CUT TO:
-  const ac = activeEl && !(form && (activeEl.t === 'scene' || activeEl.t === 'transition')) ? computeAutocomplete(activeEl.t, activeEl.text, named) : null;
+  // on a name line the names are the OTHER lines': what she has typed is a whole name of hers only where another line has it
+  const ac = activeEl && !(form && (activeEl.t === 'scene' || activeEl.t === 'transition')) ? computeAutocomplete(activeEl.t, activeEl.text, activeEl.t === 'character' ? named.filter((e) => e !== activeEl) : named) : null;
   const acSig = ac ? `${activeIndex}:${ac.kind}:${ac.query}` : null;
   const acVisible = !!ac && acSig !== acDismissed && !zoomed;   // Free Write offers no suggestions
 
@@ -611,7 +612,9 @@ export function ScriptEditor({ id }: { id: string }) {
     if (acVisible && ac) {
       if (e.key === 'ArrowDown') { e.preventDefault(); setAcIndex(i => (i + 1) % ac.options.length); return; }
       if (e.key === 'ArrowUp') { e.preventDefault(); setAcIndex(i => (i - 1 + ac.options.length) % ac.options.length); return; }
-      if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); acceptAutocomplete(); return; }
+      if (e.key === 'Tab') { e.preventDefault(); acceptAutocomplete(); return; }   // Tab takes it and stays
+      // Enter takes it and goes on, as on a finished line (below). After INT. or a place more of the heading is still to come, so she stays on it.
+      if (e.key === 'Enter') { e.preventDefault(); acceptAutocomplete(); if (ac.kind === 'slugline' || ac.kind === 'location') return; }
       if (e.key === 'Escape') { e.preventDefault(); setAcDismissed(acSig); return; }
     }
     // A1 (accessibility audit): this surface takes Tab too (it cycles the element type), so it gets the page's exit - Esc moves
