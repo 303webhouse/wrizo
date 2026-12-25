@@ -85,7 +85,10 @@ try {
       await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 25000 }).catch(() => {});
       await sleep(2200);
       if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
+      // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): her Style Guide is one row at the menu's foot, shut until pressed). As the lines stood, verbatim:
+      //   await click('#wz-sliver-tab-text', 600);
       await click('#wz-sliver-tab-text', 600);
+      await click('.wz-sliver [data-text-fold="styleguide"][aria-expanded="false"]', 600);
     };
 
     for (const theme of THEMES) {
@@ -125,8 +128,19 @@ try {
         const ruled = (e) => { const c = getComputedStyle(e); return parseFloat(c.borderTopWidth) > 0 && !/rgba\(.*, 0\)|transparent/.test(c.borderTopColor); };
         const lineRight = (b) => { const h = b.closest('.reorg-text-fold-head'); if (h && getComputedStyle(h).boxShadow !== 'none') return Math.round(h.getBoundingClientRect().right); return ruled(b) ? Math.round(b.getBoundingClientRect().right) : null; };
         return { one, cut, height: Math.round(word.getBoundingClientRect().height), page: lineRight(a), section: lineRight(z) }; })()`);
-      ok(`N3 ${T} with a long Section name "Section Settings" stays on one line and the name gives way`, !!heads && heads.one && heads.cut, heads);
-      ok(`N4 ${T} the rule over Page Settings runs as far as the rule over Section Settings`, !!heads && heads.page === heads.section, heads);
+      // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the foot rows carry a word and a quiet note). As the lines stood, verbatim:
+      //   ok(`N3 ${T} with a long Section name "Section Settings" stays on one line and the name gives way`, !!heads && heads.one && heads.cut, heads);
+      const row = await ev(`(() => { const z = document.querySelector('[data-text-fold="sectionsetup"]'); if (!z) return null; const word = z.querySelector('.reorg-foot-word'), name = z.querySelector('.reorg-foot-quiet'); if (!word || !name) return null;
+        const kept = name.textContent; name.textContent = 'Results, and everything the harbour ledgers say about them in the winter months';
+        const cut = name.scrollWidth > name.clientWidth, one = word.getClientRects().length === 1 && word.getBoundingClientRect().height < parseFloat(getComputedStyle(word).fontSize) * 2;
+        name.textContent = kept; return { one, cut, height: Math.round(word.getBoundingClientRect().height) }; })()`);
+      ok(`N3 ${T} [successor] with a long Section name the row "Section Settings" stays on one line and the name gives way`, !!row && row.one && row.cut, row);
+      // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): no rule stands over either row; the one line above the foot does). As the lines stood, verbatim:
+      //   ok(`N4 ${T} the rule over Page Settings runs as far as the rule over Section Settings`, !!heads && heads.page === heads.section, heads);
+      const rules = await ev(`(() => { const clear = (c) => /rgba\(.*, 0\)|transparent/.test(c); const ruled = (e) => { const c = getComputedStyle(e); return (parseFloat(c.borderTopWidth) > 0 && !clear(c.borderTopColor)) || c.boxShadow !== 'none'; };
+        const foot = document.querySelector('[data-text-foot]'); const rows = ['pagesetup', 'sectionsetup'].map((k) => document.querySelector('[data-text-fold="' + k + '"]'));
+        if (!foot || rows.some((r) => !r)) return null; return { rows: rows.map((b) => ruled(b) || ruled(b.parentElement)), foot: ruled(foot) }; })()`);
+      ok(`N4 ${T} [successor] neither Page Settings' row nor Section Settings' draws a rule of its own; the one line stands above the foot`, !!rules && rules.foot && rules.rows.every((r) => !r), rules);
       ok(`S6 ${T} Page Settings does not repeat the three rows; the rest stay`, !!page && !page.margins && !page.spacing && !page.numbers && page.headers && page.footers && page.apply && page.def, page);
       // SUPERSEDED (Fable, Dec 22, 8:58 pm; picture menus-2-12: Section Settings has its own "Set by APA" line and Change). As it stood:
       // await click('[data-text-fold="sectionsetup"]', 800);

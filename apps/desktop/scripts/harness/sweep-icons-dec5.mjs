@@ -76,31 +76,60 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     await ev("(() => { document.querySelector('.wz-sliver-panel [data-v2-icons]')?.scrollIntoView({ block: 'center' }); return null; })()"); await sleep(300);
     const act = (i) => `[...document.querySelectorAll('.wz-sliver-panel [data-v2-icons] [data-action]')].filter((e) => e.getClientRects().length)[${i}]`;
     const acts = await ev("[...document.querySelectorAll('.wz-sliver-panel [data-v2-icons] [data-action]')].filter((e) => e.getClientRects().length).map((b) => ({ text: b.innerText.trim(), label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg'), title: b.getAttribute('title') }))");
-    ok(`A1 [${name}] the four Actions are drawings: no word on any, each named to a screen reader`, acts.length === 4 && acts.every((a) => a.text === '' && a.icon && !!a.label), acts);
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`A1 [${name}] the four Actions are drawings: no word on any, each named to a screen reader`, acts.length === 4 && acts.every((a) => a.text === '' && a.icon && !!a.label), acts);
+    const gone1 = await ev("document.querySelectorAll('.wz-sliver-panel [data-v2-icons], .wz-sliver-panel [data-action=header-footer], .wz-sliver-panel [data-action=forward-lock], .wz-sliver-panel [data-action=copy], .wz-sliver-panel [data-action=delete]').length");
+    ok('A1 [' + name + "] [successor] the Text menu holds no Actions icons (Header and Footer are Page Settings', the padlock Settings', Copy the right-click menu's, Delete the right-click piece's)", gone1 === 0, gone1);
     const hovered = [];
     for (let i = 0; i < acts.length; i += 1) hovered.push(await hover(act(i)));
-    ok(`A2 [${name}] a pointer resting on each brings out its name, and only one name at a time`, acts.length === 4 && acts.every((a, i) => hovered[i] === a.label && !a.title), { hovered, titles: acts.map((a) => a.title) });
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`A2 [${name}] a pointer resting on each brings out its name, and only one name at a time`, acts.length === 4 && acts.every((a, i) => hovered[i] === a.label && !a.title), { hovered, titles: acts.map((a) => a.title) });
+    const eight = (i) => "[...document.querySelectorAll('.wz-sliver-panel [data-eight] button')][" + i + "]";
+    const named = await ev("[...document.querySelectorAll('.wz-sliver-panel [data-eight] button')].map((b) => ({ label: b.getAttribute('aria-label'), title: b.getAttribute('title') }))");
+    const hov = [];
+    for (let i = 0; i < named.length; i += 1) hov.push(await hover(eight(i)));
+    ok('A2 [' + name + "] [successor] a pointer resting on each of the Text menu's eight brings out its name, and only one name at a time", named.length === 8 && named.every((n, i) => !!n.label && hov[i] === n.label && !n.title), { hov, named });
     await hover(act(1)); await shot('actions');
     await app.mouseMove(5, 5); await sleep(300);
     const gone = await tipWord();
-    ok(`A3 [${name}] the name goes when the pointer leaves`, gone === null, gone);
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`A3 [${name}] the name goes when the pointer leaves`, gone === null, gone);
+    await app.mouseMove(5, 5); await sleep(300);
+    const gone3 = await tipWord();
+    ok('A3 [' + name + '] [successor] the name goes when the pointer leaves', hov.length === 8 && gone3 === null, gone3);
     await ev(`(${act(0)})?.focus(); null`);
     await tab();
     const focused = await ev("document.activeElement?.getAttribute('aria-label') || null");
     const keyed = await tipWord();
-    ok(`A4 [${name}] the keyboard's focus brings the name out too`, !!focused && focused === acts[1]?.label && keyed === focused, { focused, keyed });
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`A4 [${name}] the keyboard's focus brings the name out too`, !!focused && focused === acts[1]?.label && keyed === focused, { focused, keyed });
+    await ev('(' + eight(0) + ')?.focus(); null');
+    await tab();
+    const f4 = await ev("document.activeElement?.getAttribute('aria-label') || null");
+    const k4 = await tipWord();
+    ok('A4 [' + name + "] [successor] the keyboard's focus brings the name out too", !!f4 && f4 === named[1]?.label && k4 === f4, { f4, k4 });
+    await ev("document.activeElement?.blur(); null"); await sleep(300);
     await ev("document.activeElement?.blur(); null"); await sleep(300);
 
     // ---- F: Find ----
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = p.scrollHeight; return true; })()"); await sleep(300);
     const find = await ev("(() => { const b = document.querySelector('.wz-sliver-panel [data-front-find]'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg') } : null; })()");
-    ok(`F1 [${name}] Find is a drawing (the glass), named to a screen reader`, !!find && find.text === '' && find.icon && !!find.label, find);
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`F1 [${name}] Find is a drawing (the glass), named to a screen reader`, !!find && find.text === '' && find.icon && !!find.label, find);
+    const top = await ev("(() => { const b = document.querySelector('.reorg-top-search'); return b ? { text: b.innerText.trim(), label: b.getAttribute('aria-label'), title: b.getAttribute('title'), icon: !!b.querySelector('svg'), front: !!document.querySelector('.wz-sliver-panel [data-front-find]') } : null; })()");
+    ok('F1 [' + name + "] [successor] Find left the menu's foot for the top bar: there it is a drawing named to a screen reader, and no glass stands in the menu", !!top && top.text === '' && top.icon && !!top.label && !top.front, top);
     const findTip = await hover(q('.wz-sliver-panel [data-front-find]'));
     await shot('find');
-    ok(`F2 [${name}] a pointer brings out its name`, !!find && !!find.label && findTip === find.label, { findTip, find });
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`F2 [${name}] a pointer brings out its name`, !!find && !!find.label && findTip === find.label, { findTip, find });
+    ok('F2 [' + name + "] [successor] a pointer brings out its name (the top bar's own pop-up)", !!top && top.title === top.label, top);
     const pressed = await press(q('.wz-sliver-panel [data-front-find]'), 900);
     const finder = await ev("(() => { const i = document.querySelector('[data-search-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
-    ok(`F3 [${name}] pressed, it opens the finder with its field ready`, pressed && finder.field && finder.focused, { pressed, finder });
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
+    //   ok(`F3 [${name}] pressed, it opens the finder with its field ready`, pressed && finder.field && finder.focused, { pressed, finder });
+    const p3 = await press("document.querySelector('.reorg-top-search')", 900);
+    const fdr = await ev("(() => { const i = document.querySelector('[data-search-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
+    ok('F3 [' + name + '] [successor] pressed, it opens the finder with its field ready', p3 && fdr.field && fdr.focused, { p3, fdr });
     await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     await sleep(600);

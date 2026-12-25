@@ -185,7 +185,10 @@ await withHarness(async (app) => {
     // SUPERSEDED (POLISH, Dec 22; Fable, 8:10 pm: "Line Spacing" and "Page Numbers" with capitals everywhere the app says them): the golden's two names are capitalised before it is compared; the golden is untouched. As it stood: const wantNow = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
     const wantThen = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
     const capped = (h) => h && String(h).split('>Line spacing<').join('>Line Spacing<').split('>Page numbers<').join('>Page Numbers<').split('"Line spacing"').join('"Line Spacing"').split('"Page numbers"').join('"Page Numbers"');
-    const wantNow = capped(wantThen);
+    // PARKED (EXPORT, Dec 25: Free Write's switch says "No Erasing in Free Write" now, the words Settings uses (menu-review brief, piece B); the golden is kept and compared with that one label changed). As the lines stood, verbatim:
+    //   const wantNow = capped(wantThen);
+    const unlock = (h) => h && String(h).split('<span class="wz-sliver-toggle-label">Forward lock</span>').join('<span class="wz-sliver-toggle-label">No Erasing in Free Write</span>');
+    const wantNow = unlock(capped(wantThen));
     // SUPERSEDED for [flux.freewrite] only (#147: Wire In has no Front menu): O1 and O2 compared its drawer with the golden; the golden is kept and every other surface is still compared. The originals are the two ok() lines below, which ran for it too.
     if (theme === 'flux' && s === 'freewrite') {
       for (const reorg of [false, true]) {
@@ -231,6 +234,7 @@ await withHarness(async (app) => {
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. ) As it stood, verbatim:
 //   onSections.draft = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP) };
   onSections.draft = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP_ICON) };
+  onSections.draft.menu = await app.evalJs("(() => { const m = document.querySelector('.wz-sliver [data-text-menu]'); if (!m) return null; return { aas: m.querySelectorAll('[data-aa-row] > .mode-tbtn').length, eight: m.querySelectorAll('[data-eight] .mode-tbtn').length, font: !!m.querySelector('[data-font-line] .wz-type-face'), track: !!m.querySelector('.wz-track-switch') }; })()");   // [EXPORT, Dec 25] what the Text menu shows
   await open(app, 'machina', true, 'tr-l-1'); await openDrawer(app);
   tabs = await app.evalJs(TABS);
   onSections.freewrite = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP) };
@@ -308,9 +312,13 @@ await withHarness(async (app) => {
   // && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
   const isTrack = (h) => /wz-track-switch/.test(h);
   const lessTrack = (list) => (Array.isArray(list) ? list.filter((h) => !isTrack(h)) : list);
-  ok('F3 [successor 12]: a Draft Section\'s TEXT holds the switch-off sections in order but the old Presets list, with Page Settings as a fold after Font and Format, and the Track Changes switch once, right after Font; a screenplay\'s holds its eight kinds of line and Tags, no Page Settings and no Track Changes; Find stands at the foot of the menu',
-    !!offActions && Array.isArray(offSections.draft) && JSON.stringify(lessTrack(onSections.draft.sec)) === JSON.stringify(lessPresets(withSetup(tagsWord(offSections.draft)))) && onSections.draft.setup
-      && onSections.draft.sec.filter(isTrack).length === 1 && onSections.draft.sec.findIndex(isTrack) === onSections.draft.sec.indexOf('Font') + 1
+  // PARKED (EXPORT, Dec 25: a Draft Section's TEXT is the Text menu (menu-review brief, piece B): no section heads, Page Settings a row at its foot, and Track Changes stands in Revise only (Fable, Dec 25, 2:44 am)). As the lines stood, verbatim:
+  //   ok('F3 [successor 12]: a Draft Section\'s TEXT holds the switch-off sections in order but the old Presets list, with Page Settings as a fold after Font and Format, and the Track Changes switch once, right after Font; a screenplay\'s holds its eight kinds of line and Tags, no Page Settings and no Track Changes; Find stands at the foot of the menu',
+  //     !!offActions && Array.isArray(offSections.draft) && JSON.stringify(lessTrack(onSections.draft.sec)) === JSON.stringify(lessPresets(withSetup(tagsWord(offSections.draft)))) && onSections.draft.setup
+  //       && onSections.draft.sec.filter(isTrack).length === 1 && onSections.draft.sec.findIndex(isTrack) === onSections.draft.sec.indexOf('Font') + 1
+  //       && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
+  ok('F3 [successor 13]: a Draft Section\'s TEXT is the Text menu (no section heads, no Track Changes switch), Page Settings a row at its foot; a screenplay\'s holds its eight kinds of line and Tags, no Page Settings and no Track Changes; Find stands at the foot of the screenplay\'s menu',
+    !!offActions && Array.isArray(offSections.draft) && !!onSections.draft.menu && onSections.draft.menu.aas === 6 && onSections.draft.menu.eight >= 6 && onSections.draft.menu.font && !onSections.draft.menu.track && onSections.draft.sec.length === 0 && onSections.draft.setup
       && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
 
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. F4 opens Page setup from the icon; its reading is unchanged.) As it stood, verbatim:

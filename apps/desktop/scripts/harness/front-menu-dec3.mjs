@@ -81,56 +81,87 @@ await withHarness(async (app) => {
     await click(app, '#wz-sliver-tab-text'); await sleep(600);
 
     // a long tab (Machina's) is read at its end: the foot stands there
+    // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): no headings, no Find (Search holds it), no command icons; the style picker is the row of Aa's and Page Settings a row at the foot). As the lines stood, verbatim:
+    //   await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = p.scrollHeight; return true; })()"); await sleep(300);
+    //   const foot = await ev(FOOT);
+    //   // SUPERSEDED (POLISH, Dec 13: the three dots draw only where they open something; on a Draft Page they open nothing, so they are not drawn; front-foot-dots-dec13.mjs). As it stood, verbatim:
+    //   //  ok(`M6 [${name}]: Find and the three dots share one line at the foot of the menu, nothing blank below`, foot.find && foot.dots && foot.apart <= 6 && foot.below <= 24, foot);
+    //   ok(`M6 [successor] [${name}]: Find stands at the foot with nothing blank below it`, foot.find && foot.findBottom >= 4 && foot.findBottom <= 40, foot);
+    //   // SUPERSEDED (same reason). As it stood, verbatim:
+    //   //  ok(`M7 [${name}]: Find stands inside the left margin and whole, the three dots at the right`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4 && foot.dotsRight >= 4 && foot.dotsRight <= 28, foot);
+    //   ok(`M7 [successor] [${name}]: Find stands inside the left margin and whole`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4, foot);
+    //   await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = 0; return true; })()"); await sleep(200);
+    //   // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. More is opened first.) As it stood, verbatim:
+    //   //     const ss = await ev(SUPSUB);
+    //   //     ok(`M1 [${name}]: x² and x₂ read as two things`, !!ss && ss.sub - ss.sup >= 3, ss);
+    //   //     const heads = await ev(HEADS);
+    //   //     ok(`M2 [${name}]: the folds' words are drawn as the sections' headings`, !!heads.section && heads.paragraph === heads.section && heads.more === heads.section, heads);
+    //   //
+    //   //     await click(app, `${PANEL} [data-text-fold="paragraph"]`); await sleep(500);
+    //   const heads = await ev(HEADS);
+    //   ok(`M2 [successor] [${name}]: the folds' words (More, Tags) are drawn as the sections' headings`, !!heads.section && heads.tags === heads.section && heads.more === heads.section, heads);
+    //   // x², x₂ and the quote are under More in a narrow menu
+    //   await click(app, `${PANEL} [data-text-fold="more"]`); await sleep(500);
+    //   const ss = await ev(SUPSUB);
+    //   ok(`M1 [${name}]: x² and x₂ read as two things`, !!ss && ss.sub - ss.sup >= 3, ss);
+    //   const plain = await ev(PARA);
+    //   // her caret into the line, then a heading: the two steps come
+    //   await ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const s = getSelection(); s.selectAllChildren(ed); s.collapseToStart(); return true; })()");
+    //   // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The picker is a menu now.) As it stood, verbatim:
+    //   //     await click(app, `${PANEL} [data-para-pick="h2"]`); await sleep(700);
+    //   //     const headed = await ev(PARA);
+    //   //     ok(`M3 [${name}]: no row of its own for "H"; the + and - show only on a heading line, in the picker's row`,
+    //   await click(app, `${PANEL} [data-v2-style]`); await sleep(400);
+    //   await click(app, `${PANEL} [data-para-pick="h2"]`); await sleep(700);
+    //   const headed = await ev(PARA);
+    //   ok(`M3 [successor] [${name}]: no "H" button; the + and - show only on a heading line, in the lit box`,
+    //   // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The box may wrap; what is read is that the two are in it.) As it stood, verbatim:
+    //   //       !!plain && plain.loneH === 0 && plain.steps.length === 0 && headed.loneH === 0 && headed.steps.length === 2 && headed.steps.every((d) => d <= 6), { plain, headed });
+    //     !!plain && plain.loneH === 0 && plain.steps.length === 0 && headed.loneH === 0 && headed.steps.length === 2 && headed.steps.every((d) => d < 999), { plain, headed });
+    //   ok(`M4 [${name}]: the block quote has a drawn mark`, !!plain && plain.quoteDrawn === true, plain);
+    //   // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The picker is a menu now.) As it stood, verbatim:
+    //   //     await click(app, `${PANEL} [data-para-pick="para"]`); await sleep(500);
+    //   //
+    //   //     const cmds
+    //   await click(app, `${PANEL} [data-v2-style]`); await sleep(400);
+    //   await click(app, `${PANEL} [data-para-pick="para"]`); await sleep(500);
+
+    //   const cmds = await ev(COMMANDS);
+    //   // SUPERSEDED (Fable, Dec 4, 8:32 pm: the Text tab's Actions lose their words; Nick's rule, icons before words). As it stood, verbatim:
+    //   //  ok(`M5 [${name}]: the four commands wear their names`, cmds.length === 4 && cmds.every((c) => c.seen && c.says === c.label), cmds);
+    //   // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. They are the new tab's icons.) As it stood, verbatim:
+    //   //     ok(`M5 [successor] [${name}]: the four commands are drawings alone, each named`, cmds.length === 4 && cmds.every((c) => c.says === '' && !!c.label), cmds);
+    //   ok(`M5 [successor 2] [${name}]: the four icons are drawings alone, each named`, cmds.length === 4 && cmds.every((c) => c.icon && c.says === '' && !!c.label), cmds);
+    const MENU = `(() => { const p = document.querySelector('${PANEL}'), m = p && p.querySelector('[data-text-menu]'); if (!m) return null;
+      const vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; const pr = p.getBoundingClientRect();
+      const rows = [...m.querySelectorAll('[data-text-foot] > .reorg-text-fold > .reorg-foot-row')].filter(vis);
+      return { keys: rows.map((r) => r.dataset.textFold), left: rows.map((r) => Math.round(r.getBoundingClientRect().left - pr.left)), over: rows.filter((r) => r.getBoundingClientRect().right > pr.right + 0.5).length,
+        below: rows.length ? Math.round(pr.bottom - rows[rows.length - 1].getBoundingClientRect().bottom) : null,
+        look: rows.map((r) => { const s = getComputedStyle(r.querySelector('.reorg-foot-word')); return [s.textTransform, s.fontVariantCaps, s.fontFamily.split(',')[0], s.fontSize, s.fontWeight].join(' | '); }),
+        heads: [...m.querySelectorAll('.wz-sliver-h')].filter(vis).length, find: [...p.querySelectorAll('[data-front-find]')].filter(vis).length,
+        icons: [...p.querySelectorAll('[data-action="header-footer"], [data-action="forward-lock"], [data-action="copy"], [data-action="delete"]')].filter(vis).length }; })()`;
+    const STEPS = `(() => { const m = document.querySelector('${PANEL} [data-text-menu]'); if (!m) return null; const vis = (e) => e.getClientRects().length > 0;
+      const q = m.querySelector('[data-aa-row] [data-format-glyph="quote"]'), qw = q && q.querySelector('.reorg-aa-word');
+      return { loneH: [...m.querySelectorAll('button')].filter((b) => (b.textContent || '').trim() === 'H').length, steps: [...m.querySelectorAll('[data-heading-step]')].filter(vis).length,
+        quote: qw ? { word: qw.textContent.trim(), italic: getComputedStyle(qw).fontStyle } : null }; })()`;
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = p.scrollHeight; return true; })()"); await sleep(300);
-    const foot = await ev(FOOT);
-    // SUPERSEDED (POLISH, Dec 13: the three dots draw only where they open something; on a Draft Page they open nothing, so they are not drawn; front-foot-dots-dec13.mjs). As it stood, verbatim:
-    //  ok(`M6 [${name}]: Find and the three dots share one line at the foot of the menu, nothing blank below`, foot.find && foot.dots && foot.apart <= 6 && foot.below <= 24, foot);
-    ok(`M6 [successor] [${name}]: Find stands at the foot with nothing blank below it`, foot.find && foot.findBottom >= 4 && foot.findBottom <= 40, foot);
-    // SUPERSEDED (same reason). As it stood, verbatim:
-    //  ok(`M7 [${name}]: Find stands inside the left margin and whole, the three dots at the right`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4 && foot.dotsRight >= 4 && foot.dotsRight <= 28, foot);
-    ok(`M7 [successor] [${name}]: Find stands inside the left margin and whole`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4, foot);
+    const menu = await ev(MENU);
+    ok(`M6 [successor 3] [${name}]: the foot's rows stand at the bottom with nothing blank below, and no Find in the menu`, !!menu && menu.find === 0 && menu.keys.includes('more') && menu.keys.includes('pagesetup') && menu.below >= 0 && menu.below <= 40, menu);
+    ok(`M7 [successor 3] [${name}]: the foot's rows stand on one left edge, inside the menu and whole`, !!menu && menu.keys.length >= 2 && menu.left.every((x) => x >= 4 && x <= 32 && Math.abs(x - menu.left[0]) <= 1) && menu.over === 0, menu);
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = 0; return true; })()"); await sleep(200);
-// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. More is opened first.) As it stood, verbatim:
-//     const ss = await ev(SUPSUB);
-//     ok(`M1 [${name}]: x² and x₂ read as two things`, !!ss && ss.sub - ss.sup >= 3, ss);
-//     const heads = await ev(HEADS);
-//     ok(`M2 [${name}]: the folds' words are drawn as the sections' headings`, !!heads.section && heads.paragraph === heads.section && heads.more === heads.section, heads);
-//
-//     await click(app, `${PANEL} [data-text-fold="paragraph"]`); await sleep(500);
-    const heads = await ev(HEADS);
-    ok(`M2 [successor] [${name}]: the folds' words (More, Tags) are drawn as the sections' headings`, !!heads.section && heads.tags === heads.section && heads.more === heads.section, heads);
-    // x², x₂ and the quote are under More in a narrow menu
+    ok(`M2 [successor 2] [${name}]: no headings; the foot's rows are drawn alike, in Title Case`, !!menu && menu.heads === 0 && menu.look.length >= 2 && menu.look.every((l) => l === menu.look[0] && l.startsWith('none | normal')), menu);
     await click(app, `${PANEL} [data-text-fold="more"]`); await sleep(500);
     const ss = await ev(SUPSUB);
     ok(`M1 [${name}]: x² and x₂ read as two things`, !!ss && ss.sub - ss.sup >= 3, ss);
-    const plain = await ev(PARA);
-    // her caret into the line, then a heading: the two steps come
+    const plain = await ev(STEPS);
     await ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const s = getSelection(); s.selectAllChildren(ed); s.collapseToStart(); return true; })()");
-// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The picker is a menu now.) As it stood, verbatim:
-//     await click(app, `${PANEL} [data-para-pick="h2"]`); await sleep(700);
-//     const headed = await ev(PARA);
-//     ok(`M3 [${name}]: no row of its own for "H"; the + and - show only on a heading line, in the picker's row`,
-    await click(app, `${PANEL} [data-v2-style]`); await sleep(400);
-    await click(app, `${PANEL} [data-para-pick="h2"]`); await sleep(700);
-    const headed = await ev(PARA);
-    ok(`M3 [successor] [${name}]: no "H" button; the + and - show only on a heading line, in the lit box`,
-// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The box may wrap; what is read is that the two are in it.) As it stood, verbatim:
-//       !!plain && plain.loneH === 0 && plain.steps.length === 0 && headed.loneH === 0 && headed.steps.length === 2 && headed.steps.every((d) => d <= 6), { plain, headed });
-      !!plain && plain.loneH === 0 && plain.steps.length === 0 && headed.loneH === 0 && headed.steps.length === 2 && headed.steps.every((d) => d < 999), { plain, headed });
-    ok(`M4 [${name}]: the block quote has a drawn mark`, !!plain && plain.quoteDrawn === true, plain);
-// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The picker is a menu now.) As it stood, verbatim:
-//     await click(app, `${PANEL} [data-para-pick="para"]`); await sleep(500);
-//
-//     const cmds
-    await click(app, `${PANEL} [data-v2-style]`); await sleep(400);
-    await click(app, `${PANEL} [data-para-pick="para"]`); await sleep(500);
+    await click(app, `${PANEL} [data-aa-row] [data-para-pick="h2"]`); await sleep(700);
+    const headed = await ev(STEPS);
+    ok(`M3 [successor 2] [${name}]: no "H" button; the + and - show only on a heading line, among More Tools`, !!plain && !!headed && plain.loneH === 0 && plain.steps === 0 && headed.loneH === 0 && headed.steps === 2, { plain, headed });
+    ok(`M4 [successor] [${name}]: the block quote is the quoted "Aa" in italic among the Aa's, not a bare mark`, !!plain && !!plain.quote && plain.quote.word.includes('Aa') && plain.quote.italic === 'italic', plain);
+    await click(app, `${PANEL} [data-aa-row] [data-para-pick="para"]`); await sleep(500);
 
-    const cmds = await ev(COMMANDS);
-    // SUPERSEDED (Fable, Dec 4, 8:32 pm: the Text tab's Actions lose their words; Nick's rule, icons before words). As it stood, verbatim:
-    //  ok(`M5 [${name}]: the four commands wear their names`, cmds.length === 4 && cmds.every((c) => c.seen && c.says === c.label), cmds);
-// SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. They are the new tab's icons.) As it stood, verbatim:
-//     ok(`M5 [successor] [${name}]: the four commands are drawings alone, each named`, cmds.length === 4 && cmds.every((c) => c.says === '' && !!c.label), cmds);
-    ok(`M5 [successor 2] [${name}]: the four icons are drawings alone, each named`, cmds.length === 4 && cmds.every((c) => c.icon && c.says === '' && !!c.label), cmds);
+    ok(`M5 [successor 3] [${name}]: the Text menu draws no command icons`, !!menu && menu.icons === 0, menu);
   }
 });
 

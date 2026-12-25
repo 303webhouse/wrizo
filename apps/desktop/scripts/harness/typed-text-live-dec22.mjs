@@ -73,21 +73,35 @@ try {
       if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
       await click('#wz-sliver-tab-text', 900);
     };
+    // [EXPORT, Dec 25] the Text menu's own reading: what it shows, what More Tools holds, what the eye brought back, and its layout
+    const READTM = "(() => { const m = document.querySelector('.wz-sliver-panel .wz-sliver-body[data-text-menu]'); if (!m) return null; const names = (root) => root ? [...root.querySelectorAll('[data-tool], [data-eyed]')].map((e) => e.getAttribute('data-tool') || e.getAttribute('data-eyed')) : []; const extra = m.querySelector('[data-typed-extra]'); const eye = m.closest('.wz-sliver-panel').querySelector('[data-eye]'); return { aas: [...m.querySelectorAll('[data-aa-row] > button')].map((b) => b.getAttribute('data-para-pick') || (b.hasAttribute('data-scene-break') ? 'break' : b.getAttribute('data-format-glyph'))), eight: m.querySelectorAll('[data-eight] button').length, font: !!m.querySelector('[data-font-line] .wz-type-face'), first: [...m.querySelectorAll('[data-text-first] button')].map((b) => b.getAttribute('data-note-pick') || (b.hasAttribute('data-text-cite') ? 'cite' : '?')), more: names(m.querySelector('.reorg-tm-tools')), symbols: !!m.querySelector('[data-text-fold=\"symbols\"]'), extra: names(extra), eyes: extra ? extra.querySelectorAll('[data-eyed] .reorg-eyed-mark').length : 0, eye: eye ? eye.textContent : null, on: eye ? eye.getAttribute('aria-pressed') : null, whole: [...m.querySelectorAll('.reorg-tm-run')].every((g) => new Set([...g.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => Math.round(b.getBoundingClientRect().top))).size <= 1) }; })()";
+    const LAYOUT_TM = "(() => { const body = document.querySelector('.wz-sliver-panel .wz-sliver-body[data-text-menu]'); if (!body) return null; const r = (e) => e && e.getBoundingClientRect(); const rows = ['[data-aa-row]', '[data-eight]', '[data-font-line]'].map((s) => r(body.querySelector(s))).filter(Boolean).map((x) => [Math.round(x.left), Math.round(x.width)]); const box = r(body.querySelector('[data-font-line] .wz-type-face')), size = r(body.querySelector('[data-font-line] .wz-type-size')); const folds = [...body.querySelectorAll('[data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].map((x) => r(x).top); const eye = body.querySelector('[data-text-foot] [data-eye]'); const panel = body.closest('.wz-sliver-panel'); return { rows, line: box && size ? Math.round(Math.abs((box.top + box.height / 2) - (size.top + size.height / 2))) : null, pitch: folds.slice(1).map((t, i) => Math.round(t - folds[i])), eye: eye ? { right: Math.round(r(body).right - r(eye).right) } : null, find: !!panel.querySelector('[data-front-find]'), kind: !!body.querySelector('.wz-sliver-page-kind'), icons: !!panel.querySelector('[data-v2-icons]') }; })()";
     for (const k of ['none', 'blank']) {
       await open(k);
       const v = await ev(READ);
-      ok(`U [${k}] a Page ${k === 'none' ? 'with no type' : 'of the Blank type'} keeps today's tab: no typed layout, no eye`, !!v && v.segs.length === 0 && v.eye === null && v.lit, v);
+      // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
+      //   ok(`U [${k}] a Page ${k === 'none' ? 'with no type' : 'of the Blank type'} keeps today's tab: no typed layout, no eye`, !!v && v.segs.length === 0 && v.eye === null && v.lit, v);
+      const u = await ev(READTM);
+      ok('U [' + k + '] [successor] a Page ' + (k === 'none' ? 'with no type' : 'of the Blank type') + " keeps the Text menu as it is: the five Aa's and the break, the row of eight, no eye, no Footnote and Cite first", !!u && u.aas.length === 6 && u.eight === 8 && u.eye === null && u.first.length === 0 && u.extra.length === 0, u);
       console.log(`SIG ${k} ${JSON.stringify(await ev(SIG))}`);
     }
 
     await open('story');
     let v = await ev(READ);
     const STORY = ['heading', 'bold', 'italic', 'underline', 'quote', 'align', 'outdent', 'indent'], HIDDEN = ['bullets', 'endnote', 'footnote', 'subscript', 'superscript'];
-    ok('S1 a Story: Font, then Format as the table orders it; strikethrough, spacing and symbols under More; "5 Hidden"', !!v && same(v.segs.map((s) => s[0]), ['Font', 'Format']) && same(v.segs[1][1], STORY) && same(v.more, ['strike', 'spacing', 'symbols']) && v.eye === '5 Hidden' && v.extra.length === 0, v);
-    ok('G a row never breaks inside a family of buttons', !!v && v.whole, v && v.whole);
+    // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
+    //   ok('S1 a Story: Font, then Format as the table orders it; strikethrough, spacing and symbols under More; "5 Hidden"', !!v && same(v.segs.map((s) => s[0]), ['Font', 'Format']) && same(v.segs[1][1], STORY) && same(v.more, ['strike', 'spacing', 'symbols']) && v.eye === '5 Hidden' && v.extra.length === 0, v);
+    let t = await ev(READTM);
+    ok('S1 [successor] a Story: the Aa\'s, the row of eight and her face; More Tools holds strikethrough, spacing and symbols; "5 Hidden", nothing extra out', !!t && t.aas.length === 6 && t.eight === 8 && t.font && same(t.more, ['strike', 'spacing']) && t.symbols && t.eye === '5 Hidden' && t.extra.length === 0, t);
+    // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
+    //   ok('G a row never breaks inside a family of buttons', !!v && v.whole, v && v.whole);
+    ok('G [successor] a row never breaks inside a family of buttons (B I U; the three alignments; outdent and indent)', !!t && t.whole === true, t && t.whole);
     await click('[data-eye]', 900);
     v = await ev(READ);
-    ok('S2 the eye pressed: "5 Shown", the five on a row of their own, each with its small eye; what she knows has not moved', !!v && v.eye === '5 Shown' && v.on === 'true' && same(sorted(v.extra), HIDDEN) && v.eyes === 5 && same(v.segs[1][1], STORY), v);
+    // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
+    //   ok('S2 the eye pressed: "5 Shown", the five on a row of their own, each with its small eye; what she knows has not moved', !!v && v.eye === '5 Shown' && v.on === 'true' && same(sorted(v.extra), HIDDEN) && v.eyes === 5 && same(v.segs[1][1], STORY), v);
+    t = await ev(READTM);
+    ok('S2 [successor] the eye pressed: "5 Shown", the five on a row of their own, each with its small eye; the menu above has not moved', !!t && t.eye === '5 Shown' && t.on === 'true' && same(sorted(t.extra), HIDDEN) && t.eyes === 5 && t.aas.length === 6 && t.eight === 8, t);
     await open('story');
     v = await ev(READ);
     const kept = await ev("(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'tt-story'); return { shown: e.pageSettings.menuShown ?? null, text: e.text }; })()");
@@ -95,22 +109,36 @@ try {
 
     await open('used');
     v = await ev(READ);
-    ok('K a tool she has used (bullets) stays out, with no eye, and is not counted', !!v && same(v.extra, ['bullets']) && v.eyes === 0 && v.eye === '4 Hidden', v);
+    // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
+    //   ok('K a tool she has used (bullets) stays out, with no eye, and is not counted', !!v && same(v.extra, ['bullets']) && v.eyes === 0 && v.eye === '4 Hidden', v);
+    const kk = await ev(READTM);
+    ok('K [successor] a tool she has used (bullets) is back in More Tools, with no eye, and is not counted', !!kk && kk.more.includes('bullets') && kk.eyes === 0 && kk.eye === '4 Hidden' && kk.extra.length === 0, kk);
 
     await open('poem');
     v = await ev(READ);
-    ok('P a Poem: Lines (alignment, indents, spacing), then Font with B I U under it; "6 Hidden"', !!v && same(v.segs.map((s) => s[0]), ['Lines', 'Font']) && same(v.segs[0][1], ['align', 'outdent', 'indent', 'lineSpacing']) && same(v.segs[1][1], ['bold', 'italic', 'underline']) && v.eye === '6 Hidden', v);
+    // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
+    //   ok('P a Poem: Lines (alignment, indents, spacing), then Font with B I U under it; "6 Hidden"', !!v && same(v.segs.map((s) => s[0]), ['Lines', 'Font']) && same(v.segs[0][1], ['align', 'outdent', 'indent', 'lineSpacing']) && same(v.segs[1][1], ['bold', 'italic', 'underline']) && v.eye === '6 Hidden', v);
+    const pm = await ev(READTM);
+    ok('P [successor] a Poem: the row of eight holds its alignment and indents; More Tools holds strikethrough and spacing; "5 Hidden" (her headings stand in the Aa\'s now, not behind the eye)', !!pm && pm.eight === 8 && pm.font && same(pm.more, ['strike', 'spacing']) && pm.eye === '5 Hidden', pm);
 
     await open('work');
     v = await ev(READ);
-    ok('W a Work: Format first with H1 H2 H3 out front, Font last, no eye', !!v && same(v.segs.map((s) => s[0]), ['Format', 'Font']) && v.segs[0][1][0] === 'bullets' && v.segs[0][1].includes('heading') && v.eye === null && same(v.more, ['endnote', 'spacing', 'symbols']), v);
+    // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
+    //   ok('W a Work: Format first with H1 H2 H3 out front, Font last, no eye', !!v && same(v.segs.map((s) => s[0]), ['Format', 'Font']) && v.segs[0][1][0] === 'bullets' && v.segs[0][1].includes('heading') && v.eye === null && same(v.more, ['endnote', 'spacing', 'symbols']), v);
+    const wk = await ev(READTM);
+    ok('W [successor] a Work: H1, H2, H3 out front in the Aa\'s, bullets in More Tools, her face on its line, no eye', !!wk && same(wk.aas.slice(0, 3), ['h1', 'h2', 'h3']) && wk.more.includes('bullets') && wk.font && wk.eye === null, wk);
     const heads = await ev("[...document.querySelectorAll('.wz-sliver-panel [data-tool=heading] button')].map((b) => b.textContent)");
-    ok('W2 the headings are the three buttons', same(heads, ['H1', 'H2', 'H3']), heads);
+    // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
+    //   ok('W2 the headings are the three buttons', same(heads, ['H1', 'H2', 'H3']), heads);
+    ok('W2 [successor] the headings are three of the Aa\'s, each its own button', !!wk && same(wk.aas.slice(0, 3), ['h1', 'h2', 'h3']), wk && wk.aas);
 
     for (const [k, eye, first] of [['paper', '1 Hidden', 'footnote'], ['article', '4 Hidden', 'heading']]) {
       await open(k);
       v = await ev(READ);
-      ok(`A [${k}] Format above Font, its first tool the table's; "${eye}"`, !!v && same(v.segs.map((s) => s[0]), ['Format', 'Font']) && v.segs[0][1][0] === first && v.eye === eye && v.whole, v);
+      // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
+      //   ok(`A [${k}] Format above Font, its first tool the table's; "${eye}"`, !!v && same(v.segs.map((s) => s[0]), ['Format', 'Font']) && v.segs[0][1][0] === first && v.eye === eye && v.whole, v);
+      const a1 = await ev(READTM);
+      ok('A [' + k + '] [successor] Footnote and Cite first, then the Aa\'s; "' + (k === 'paper' ? '1 Hidden' : '2 Hidden') + '" (indent and outdent stand in the row of eight)', !!a1 && same(a1.first, ['footnote', 'cite']) && a1.aas.length === 6 && a1.eye === (k === 'paper' ? '1 Hidden' : '2 Hidden') && a1.whole, a1);
     }
     // a typed Doc of two Sections, so Section Settings stands among the folds
     await ev(`(() => { const W = window; const d = W.wrizoCreateDrawer('Stories'); const p = W.wrizoCreateProject('Tidebreak'); W.wrizoSetProjectDrawer(p.id, d.id); W.wrizoPatchProject(p.id, { docSettings: { menuType: 'article' } });
@@ -125,9 +153,16 @@ try {
       if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
       await click('#wz-sliver-tab-text', 900);
       const l = await ev(LAYOUT);
-      ok(`C1 [${W}] one column: every block the same left and width; the face box and the size on one line`, !!l && l.column === 'narrow' && l.segs.length === 2 && l.segs[0][0] === l.segs[1][0] && l.segs[0][1] === l.segs[1][1] && l.line !== null && l.line <= 4, l);
-      ok(`C2 [${W}] the folds stand one row each, evenly (${row})`, !!l && l.pitch.length === 3 && l.pitch.every((p) => Math.abs(p - row) <= 1), l && l.pitch);
-      ok(`C3 [${W}] the eye is in the foot bar, right of Find on its row, and not in the part that scrolls; no Page Kind row; the row of four last`, !!l && !l.eyeInBody && !!l.foot && l.foot.dy <= 6 && l.foot.right && !l.kind && l.lastIsFour, l);
+      // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
+      //   ok(`C1 [${W}] one column: every block the same left and width; the face box and the size on one line`, !!l && l.column === 'narrow' && l.segs.length === 2 && l.segs[0][0] === l.segs[1][0] && l.segs[0][1] === l.segs[1][1] && l.line !== null && l.line <= 4, l);
+      const tm = await ev(LAYOUT_TM);
+      ok('C1 [' + W + '] [successor] one column: the Aa\'s, the row of eight and her face the same left and width; the face box and the size on one line', !!tm && tm.rows.length === 3 && tm.rows.every((r) => r[0] === tm.rows[0][0] && r[1] === tm.rows[0][1]) && tm.line !== null && tm.line <= 4, tm);
+      // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
+      //   ok(`C2 [${W}] the folds stand one row each, evenly (${row})`, !!l && l.pitch.length === 3 && l.pitch.every((p) => Math.abs(p - row) <= 1), l && l.pitch);
+      ok('C2 [' + W + '] [successor] the foot\'s rows (Style Guide, More Tools, Page Settings, Section Settings) stand one each, evenly, none under ' + row, !!tm && tm.pitch.length === 3 && tm.pitch.every((p) => Math.abs(p - tm.pitch[0]) <= 1 && p >= row - 0.5), tm && tm.pitch);
+      // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
+      //   ok(`C3 [${W}] the eye is in the foot bar, right of Find on its row, and not in the part that scrolls; no Page Kind row; the row of four last`, !!l && !l.eyeInBody && !!l.foot && l.foot.dy <= 6 && l.foot.right && !l.kind && l.lastIsFour, l);
+      ok('C3 [' + W + '] [successor] the eye stands at the right of the menu\'s foot; no Find, no Page Kind row, no row of icons', !!tm && !!tm.eye && tm.eye.right <= 12 && !tm.find && !tm.kind && !tm.icons, tm);
     }
     await app.emulateDpr(1, 2560, 1250);
     for (const how of ['point', 'laid']) {
