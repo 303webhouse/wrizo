@@ -1,5 +1,5 @@
 // THE WAYS INTO THE EXPORT WINDOW (Nick, Dec 21, his default 3): Publish's Export button (reorg/PublishView.tsx), Export on This Page in the Pages menu
-// (reorg/panels/DocsPanel.tsx), and Ctrl + Shift + E. The window is mounted by the Page's own editor (pages/PageEditor.tsx; a screenplay's, components/ScriptEditor.tsx), which saves what she typed first.
+// (reorg/panels/DocsPanel.tsx), and Ctrl + Shift + E (and Ctrl + P, which prints her Page without opening it). The window is mounted by the Page's own editor (pages/PageEditor.tsx; a screenplay's, components/ScriptEditor.tsx), which saves what she typed first.
 // Nothing here runs on her typing: the listener reads a chord and stops at once on any other key.
 import { createElement, useEffect, useRef, useState, type ComponentType } from 'react';
 import { getJournalEntry } from '../store/persistence';
@@ -19,15 +19,42 @@ export const isExportChord = (e: KeyboardEvent): boolean => {
   return k === 'e' || (e.code === 'KeyE' && !/^[a-z]$/.test(k));
 };
 
-/** The Page's editor answers both ways in while `on` (a theme that has the window). Over an open window neither does anything. */
-export function useExportDoor(entryId: string, on: boolean, open: () => void): void {
+/** Ctrl + P (Cmd on a Mac), by the same rule for other alphabets. */
+export const isPrintChord = (e: KeyboardEvent): boolean => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return false;
+  const k = (e.key || '').toLowerCase();
+  return k === 'p' || (e.code === 'KeyP' && !/^[a-z]$/.test(k));
+};
+
+/**
+ * The Page's editor answers both ways in while `on` (a theme that has the window). Over an open window neither does anything.
+ * With `save` (a Page's editor gives it; a Board's does not) Ctrl + P prints her Page as the window's printer would, where the computer's own print would print the screen.
+ */
+export function useExportDoor(entryId: string, on: boolean, open: () => void, save?: () => void): void {
   const run = useRef(open);
   run.current = open;
+  const keep = useRef(save);
+  keep.current = save;
+  const printing = useRef(false);
   useEffect(() => {
     if (!on) return undefined;
     const go = () => { if (!document.querySelector('[data-export-window]')) run.current(); };
     const asked = (e: Event) => { if ((e as CustomEvent<{ entryId?: string }>).detail?.entryId === entryId) go(); };
-    const chord = (e: KeyboardEvent) => { if (!isExportChord(e)) return; e.preventDefault(); e.stopPropagation(); go(); };
+    // Ctrl + P (Fable, Dec 24): an open window's own printer, where it shows one; else her Page, saved first, its pages built and handed over (reorg/printPage.ts, fetched on the press). Where no pages
+    // can be made the window opens: it says why
+    const print = () => {
+      const button = document.querySelector<HTMLButtonElement>('[data-export-window] [data-export-print]');
+      if (button) { button.click(); return; }
+      if (printing.current) return;
+      printing.current = true;
+      keep.current?.();
+      void import('./printPage').then((m) => m.printPage(entryId)).then((printed) => { if (!printed) go(); }, () => go()).finally(() => { printing.current = false; });
+    };
+    const chord = (e: KeyboardEvent) => {
+      if (keep.current && isPrintChord(e)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) print(); return; }
+      if (!isExportChord(e)) return;
+      e.preventDefault(); e.stopPropagation(); go();
+    };
     window.addEventListener(EXPORT_OPEN, asked);
     window.addEventListener('keydown', chord, true);
     return () => { window.removeEventListener(EXPORT_OPEN, asked); window.removeEventListener('keydown', chord, true); };

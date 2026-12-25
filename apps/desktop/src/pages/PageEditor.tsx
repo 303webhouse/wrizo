@@ -731,7 +731,7 @@ function PageEditorView({ id }: { id: string }) {
   leaveRef.current = () => { flush(); flushNow(); };
   const [leaveStable] = useState(() => () => leaveRef.current());
   // THE EXPORT WINDOW'S OTHER WAYS IN (Nick, Dec 21): Export on This Page in the Pages menu, and Ctrl + Shift + E (reorg/exportDoor.ts). What she typed is saved first.
-  useExportDoor(id, reorgUplink && reorgTop && !!realEntry, () => { leaveRef.current(); setExporting(true); });
+  useExportDoor(id, reorgUplink && reorgTop && !!realEntry, () => { leaveRef.current(); setExporting(true); }, () => leaveRef.current());
   // THE REORG - the Parts tab's "Split here" (Fable, Nov 19 9:20 pm; INK's splitPart): her words are saved first, then the Part is cut at her
   // caret (the editor's own plain offsets, the coordinates its text is stored in). The tail is a new Part directly below; this page keeps the head,
   // which the editor adopts through #76's own path (nothing unsaved here, so the stored head is shown). No caret in the page: nothing is cut.

@@ -2,7 +2,8 @@
 // The way's own PDF pages are built as the download builds them and drawn into a frame of their own, which is all the printer is given. Her app is never laid
 // out for paper: at paper width the desk changes its layout, and the page and this window with it. The frame goes when the print window is done with it.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { useDeskLexicon } from '../store/deskLexicon';
 import type { PdfPage } from '../store/prosePdf';
 import { COURIER_FILES, TINOS_FILES } from '../store/prosePdfFonts';
@@ -50,6 +51,21 @@ async function had(doc: Document, pages: readonly PdfPage[]): Promise<void> {
   await Promise.all([...letters].map(([spec, text]) => doc.fonts.load(spec, text).catch(() => [])));
   await Promise.all([...doc.querySelectorAll('image')].map((pic) => { const img = new Image(); img.src = pic.getAttribute('href') ?? ''; return img.decode().catch(() => undefined); }));
   await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+}
+
+/** The same frame for a press with no window of ours open (Ctrl + P, reorg/printPage.ts): the pages are drawn into it and handed to the print window, and it goes when the print window is done with it. */
+let lastPrint: (() => void) | null = null;
+export async function printSheets(pages: readonly PdfPage[]): Promise<void> {
+  lastPrint?.();   // a frame the computer never said it had done with
+  const frame = blankFrame();
+  const root = createRoot(frame.contentDocument!.body);
+  flushSync(() => root.render(<>{pages.map((p, i) => <PdfSheet key={i} page={p} print />)}</>));
+  const win = frame.contentWindow!;
+  const end = () => { if (lastPrint !== end) return; lastPrint = null; root.unmount(); frame.remove(); };
+  lastPrint = end;
+  win.addEventListener('afterprint', end, { once: true });
+  await had(win.document, pages);
+  if (lastPrint === end) win.print();
 }
 
 /**
