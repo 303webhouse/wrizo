@@ -2,8 +2,7 @@
 // cut at the head; else the person she kept (INK's figures, drawn by INK's own engine); else her initial, standing on the line. The drawing engine loads once, when a kept person is on the screen.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useFileUrl } from '../../store/useFileUrl';
-import { figureNumbers, isKept, keptOf } from '../../store/keptPerson';
-import { useSmall } from '../../studio/person3d/small';
+import { isKept, keptOf } from '../../store/keptPerson';
 import type { Person } from '../../studio/people/types';
 
 export const GROUND = 690;
@@ -76,13 +75,11 @@ export function BigFigure({ who, tried, w, h, foot, air, side, ask }: { who: Lik
 export function Bust({ who, w, h }: { who: Likeness; w: number; h: number }) {
   const e = useEngine(isKept(who.kept));
   const url = useFileUrl(who.file);
-  const three = useSmall(who.file ? null : figureNumbers(who.kept), 'head');
   const drawn = useDrawn(e, who, `who-kin-${who.name.replace(/[^a-zA-Z0-9]/g, '')}`);
   if (drawn && e) {
     const [l, t, r] = e.roomBox(drawn.p), s = h / 268, vw = w / s;
     return <svg viewBox={`${(l + r) / 2 - vw / 2} ${t - 22} ${vw} 268`} width={w} height={h} preserveAspectRatio="xMidYMin slice" aria-hidden="true" dangerouslySetInnerHTML={drawn.drawing} />;
   }
   if (who.file) return url ? <img src={url} alt="" width={w} height={h} style={{ objectFit: 'cover', objectPosition: 'top' }} draggable={false} /> : null;
-  if (three) return <img src={three.url} alt="" width={w} height={h} style={{ objectFit: 'cover', objectPosition: 'top' }} draggable={false} data-who-three="" />;
   return <span className="wz-who-kin-initial" aria-hidden="true">{initialOf(who.name)}</span>;
 }
