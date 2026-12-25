@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 11;
+const EXPECTED = 13;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 const cache = new Map();
@@ -57,6 +57,13 @@ try {
   const with1 = Z.buildExportFiles({ everythingMd: 'now', server: null, tracked: [{ name: 'Chapter One', day: '2026-12-24', words: was }] });
   const file = with1.find((x) => x.name === 'Track Changes copies.md'), body = file ? new TextDecoder().decode(file.data) : '';
   ok('T11 Download Everything carries the copy, labelled, and says so in its read-me; with none tracked there is no such file', body.includes('## Chapter One (since 2026-12-24)') && body.includes(was) && new TextDecoder().decode(with1[0].data).includes('Track Changes copies.md') && !Z.buildExportFiles({ everythingMd: 'now', server: null }).some((x) => x.name.startsWith('Track')), body.slice(0, 200));
+  // EXPORT's find (Fable, Dec 24, 5:32 pm): a style counted as a change, and a bolded word gave two rows reading '**'. Words are compared without their marks
+  const plain = 'The tide was low.\nMaren waited.\n- one rope';
+  const styled = ['The **tide** was low.\nMaren waited.\n- one rope', '# The tide was low.\nMaren *waited*.\none rope', 'The tide was low. Maren waited.\n\n- one rope', 'The tide was\nlow.\nMaren waited.\n#. one rope'];
+  ok('T12 a style, a list mark, a heading, a paragraph broken or joined is no change', styled.every((s2) => T.changesOf(plain, s2).length === 0 && T.changesOf(s2, plain).length === 0), styled.map((s2) => T.changesOf(plain, s2)));
+  const bold = 'The **tide** was low.', gone2 = 'The was low.', back = T.changesOf(bold, gone2), in2 = 'The **tide** turned and was low.';
+  const added2 = T.changesOf(bold, in2);
+  ok('T13 a marked word taken out comes back with its marks, and one added beside a marked word shows its words alone', back.length === 1 && back[0].kind === 'removed' && T.giveBack(bold, gone2, back[0]) === bold && added2.length === 1 && added2[0].kind === 'added' && added2[0].text.trim() === 'turned and' && T.takeOut(bold, in2, added2[0]) === bold && T.changesOf(T.accept(bold, in2, added2[0]), in2).length === 0, [back, added2]);
 } catch (e) { ok('T0 the modules load', false, String(e.stack || e.message).slice(0, 500)); }
 const n = checks.filter(Boolean).length;
 console.log(n === checks.length && checks.length === EXPECTED ? `TRACK-CHANGES-UNIT VERIFY: PASS - ${n}/${EXPECTED}` : `TRACK-CHANGES-UNIT VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`);
