@@ -47,7 +47,10 @@ await withHarness(async (app) => {
     const d = W.wrizoCreateDrawer('Grants');
     const p = W.wrizoCreateProject('Budget'); W.wrizoSetProjectDrawer(p.id, d.id);
     W.wrizoCreateJournalPage({ id: 'mn-a', text: 'A project page.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 0 });
-    W.wrizoCreateJournalPage({ id: 'mn-b', text: 'A second project page.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 1 });
+    //> W.wrizoCreateJournalPage({ id: 'mn-b', text: 'A second project page.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 1 });
+    // (FIX, Dec 25: the list shows one row a Page, its Sections folded in it - so her two Pages are two Pages, not two Sections of one)
+    const p2 = W.wrizoCreateProject('Budget Two'); W.wrizoSetProjectDrawer(p2.id, d.id);
+    W.wrizoCreateJournalPage({ id: 'mn-b', text: 'A second project page.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'project', projectId: p2.id, orderIndex: 0 });
     W.wrizoCreateJournalPage({ id: 'mn-s', text: 'A loose page.', createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: null, shelved: true });
     W.wrizoFlushNow();
     return true;
@@ -58,13 +61,17 @@ await withHarness(async (app) => {
     // Pages: the Recent rows
     await open(app, theme, 'reorg-docs');
     // the row under test is the second project page when the theme lists it (the sort may differ), else any other row
-    const ids = await app.evalJs("[...document.querySelectorAll('.wz-reorg-recent-rows > li')].map((li) => li.getAttribute('data-entry-id'))");
+    //> const ids = await app.evalJs("[...document.querySelectorAll('.wz-reorg-recent-rows > li')].map((li) => li.getAttribute('data-entry-id'))");
+    // SUPERSEDED (FIX, Dec 25; the menu review's piece E: Recent is gone, the one list's Pages tab holds her Project's Pages, the Shelf tab the loose ones; one menu per row, the same three ways in)
+    const ids = await app.evalJs("[...document.querySelectorAll('[data-onelist] [data-this-project] > li:not([data-deep])')].map((li) => li.getAttribute('data-entry-id'))");
     const rid = ids.includes('mn-b') ? 'mn-b' : ids[0];
     const rowSel = ROW(rid);
     const btn = `${rowSel} [data-row-more="${rid}"]`;
-    const n = await app.evalJs(`document.querySelectorAll('.wz-reorg-recent-rows .wz-row-more').length`);
+    //> const n = await app.evalJs(`document.querySelectorAll('.wz-reorg-recent-rows .wz-row-more').length`);
+    const n = await app.evalJs(`document.querySelectorAll('[data-onelist] [data-this-project] > li:not([data-deep]) > .wz-row-more').length`);
     const named = await app.evalJs(`document.querySelector(${JSON.stringify(btn)})?.getAttribute('aria-label') || ''`);
-    ok(`M1 [${name}]: every Recent row has one "more" button, named for its row`, n >= 2 && n === ids.length && /^More for .+/.test(named), { n, ids, named });
+    //> ok(`M1 [${name}]: every Recent row has one "more" button, named for its row`, n >= 2 && n === ids.length && /^More for .+/.test(named), { n, ids, named });
+    ok(`M1-2 [${name}]: every Page row of the list has one "more" button, named for its row`, n >= 2 && n === ids.length && /^More for .+/.test(named), { n, ids, named });
 
     const page0 = await app.evalJs(PAGE);
     await click(app, btn); await sleep(400);
@@ -75,7 +82,8 @@ await withHarness(async (app) => {
     await esc(app); await sleep(300);
     // PARKED (TRUST, Dec 19; Nick, 12:54 pm: a Recent Page's list also holds Move, Copy To and, in a Project, Add to This Project): the list is no longer three rows. Successor below, same claim (the right-click opens the SAME list as the button), the new list.
     // PARKED (was "M2 [${name}]: a right-click opens the same list as the button (open, pin, trash)"): ok(`M2 [${name}]: a right-click opens the same list as the button (open, pin, trash)`, byButton.length === 3 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^(Un)?[Pp]in/.test(byButton[1]) && /^Trash/.test(byButton[2]), { byButton, byRight });
-    ok(`M2 [${name}]: a right-click opens the same list as the button (open, pin, move, copy to, [add to this project], trash)`, byButton.length >= 5 && byButton.length <= 6 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^(Un)?[Pp]in/.test(byButton[1]) && /^Move/.test(byButton[2]) && /^Copy/.test(byButton[3]) && /^Trash/.test(byButton[byButton.length - 1]), { byButton, byRight });
+    //> ok(`M2 [${name}]: a right-click opens the same list as the button (open, pin, move, copy to, [add to this project], trash)`, byButton.length >= 5 && byButton.length <= 6 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^(Un)?[Pp]in/.test(byButton[1]) && /^Move/.test(byButton[2]) && /^Copy/.test(byButton[3]) && /^Trash/.test(byButton[byButton.length - 1]), { byButton, byRight });
+    ok(`M2-2 [${name}]: a right-click opens the same list as the button (open, pin, move, copy to ... trash)`, byButton.length >= 5 && same(byButton, byRight) && /^Open/.test(byButton[0]) && /^(Un)?[Pp]in/.test(byButton[1]) && /^Move/.test(byButton[2]) && /^Copy/.test(byButton[3]) && /^Trash/.test(byButton[byButton.length - 1]), { byButton, byRight });
 
     await menuKey(app, `${rowSel} .wz-reorg-list-open`, 'key'); await sleep(400);
     const byKey = await app.evalJs(LIST);
@@ -84,7 +92,8 @@ await withHarness(async (app) => {
     const byF10 = await app.evalJs(LIST);
     // PARKED (TRUST, Dec 19): as M2 above; successor, same claim, the new list.
     // PARKED (was "M3 [${name}]: the menu key and Shift+F10 open that list too"): ok(`M3 [${name}]: the menu key and Shift+F10 open that list too`, byButton.length === 3 && same(byKey, byButton) && same(byF10, byButton), { byKey, byF10 });
-    ok(`M3 [${name}]: the menu key and Shift+F10 open that list too`, byButton.length >= 5 && byButton.length <= 6 && same(byKey, byButton) && same(byF10, byButton), { byKey, byF10 });
+    //> ok(`M3 [${name}]: the menu key and Shift+F10 open that list too`, byButton.length >= 5 && byButton.length <= 6 && same(byKey, byButton) && same(byF10, byButton), { byKey, byF10 });
+    ok(`M3-2 [${name}]: the menu key and Shift+F10 open that list too`, byButton.length >= 5 && same(byKey, byButton) && same(byF10, byButton), { byKey, byF10 });
 
     const shown = await app.evalJs("!!document.querySelector('.wz-ctx')");
     await esc(app); await sleep(300);
@@ -111,7 +120,8 @@ await withHarness(async (app) => {
     await click(app, sbtn); await sleep(400);
     const shelf = await app.evalJs(LIST);
     await esc(app); await sleep(300);
-    ok(`M2 [${name}]: the Shelf's row holds the same, with "Add to a project" between pin and trash`, shelf.length === 4 && /^Open/.test(shelf[0]) && /^(Un)?[Pp]in/.test(shelf[1]) && /project/i.test(shelf[2]) && /^Trash/.test(shelf[3]), shelf);
+    //> ok(`M2 [${name}]: the Shelf's row holds the same, with "Add to a project" between pin and trash`, shelf.length === 4 && /^Open/.test(shelf[0]) && /^(Un)?[Pp]in/.test(shelf[1]) && /project/i.test(shelf[2]) && /^Trash/.test(shelf[3]), shelf);
+    ok(`M2-3 [${name}]: the Shelf tab's row holds its menu: open, pin, a way into a Project, trash at the foot`, shelf.length >= 4 && /^Open/.test(shelf[0]) && /^(Un)?[Pp]in/.test(shelf[1]) && shelf.some((x) => /project|move/i.test(x)) && /^Trash/.test(shelf[shelf.length - 1]), shelf);
   }
   ok('M6: not a word of any stored page changed', same(await app.evalJs(TEXTS), before));
 });
