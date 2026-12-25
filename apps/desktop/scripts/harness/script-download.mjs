@@ -46,13 +46,14 @@ await withHarness(async (app) => {
     await app.waitFor(script ? "!!document.querySelector('.script-sheet .script-el')" : "!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 15000 }).catch(() => {});
     await sleep(900);
   };
-  // press the button, then wait for one finished file whose size holds across two reads
-  const download = async (sel) => {
+  // press the button, then wait for one finished file whose size holds across two reads (`then`: a second press inside what the first opened)
+  const download = async (sel, then) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'script-download-'));
     await app.enableDownloads(dir);
     const tab = await press('[data-mode-key="publish"]');
     await app.waitFor(`!!document.querySelector(${q(sel)})`, { label: sel, timeout: 6000 }).catch(() => {});
-    const pressed = tab && await press(sel);
+    let pressed = tab && await press(sel);
+    if (pressed && then) { await app.waitFor(`!!document.querySelector(${q(then)})`, { label: then, timeout: 6000 }).catch(() => {}); pressed = await press(then); }
     const deadline = Date.now() + 9000;
     while (pressed && Date.now() < deadline) {
       await sleep(80);
@@ -101,14 +102,18 @@ await withHarness(async (app) => {
 
   // ---- SCREENPLAY (opened on the unnamed act, so nothing about the open page helps)
   await openPage('a2', true);
-  const f = await download('.publish-download-binder');
+  // SUPERSEDED (EXPORT, Dec 25: a screenplay's Publish opens the Export window and the old box with its "Download Folder" is gone (Fable accepted it, Dec 25). Her whole script goes out from
+  // the window as one file, Fountain: the same order, names and words are asked of it). As they stood:
+  //> const f = await download('.publish-download-binder');
+  //> ok('D6: the file is named for the Doc', f.name === 'Feature.md', { name: f.name });
+  const f = await download('[data-export-way="fountain"] .wz-export-pick', '[data-export-go]');
   ok('D1: the acts come out in the writer\'s order (Three, One, Two), not creation order', inOrder(f.text, ['INT. ROOF - DAWN', 'INT. KITCHEN - DAY', 'EXT. STREET - NIGHT']), { pressed: f.pressed, name: f.name, at: ['INT. ROOF - DAWN', 'INT. KITCHEN - DAY', 'EXT. STREET - NIGHT'].map((s) => f.text.indexOf(s)) });
   ok('D2: a named act is headed by its name', headings(f.text).includes('# Act Three') && headings(f.text).includes('# Act One'), { headings: headings(f.text) });
   const slugs = ['INT. ROOF - DAWN', 'INT. KITCHEN - DAY', 'EXT. STREET - NIGHT'].map((s) => count(f.text, s));
   ok('D3: each slugline appears exactly once', slugs.every((n) => n === 1), { slugs });
   ok('D4: an unnamed act gets no invented heading', JSON.stringify(headings(f.text)) === JSON.stringify(['# Act Three', '# Act One']) && !f.text.includes('Untitled'), { headings: headings(f.text) });
   ok('D5: every word of every act is in the file', ['INT. ROOF - DAWN', 'It ends.', 'INT. KITCHEN - DAY', 'Mara waits.', 'EXT. STREET - NIGHT', 'Rain falls.'].every((s) => f.text.includes(s)), { len: f.text.length });
-  ok('D6: the file is named for the Doc', f.name === 'Feature.md', { name: f.name });
+  ok('D6 [successor]: the file is named for the Doc, and is Fountain', f.name === 'Feature.fountain', { name: f.name });
 
   // ---- PROSE
   await openPage('e1', false);
