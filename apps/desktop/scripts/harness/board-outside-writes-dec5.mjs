@@ -9,6 +9,9 @@
 // Run (from apps/desktop): node scripts/harness/board-outside-writes-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; the brief: "The ⋯ on every row"): a row's icons (pin, File, Trash) are lines of its ⋯ and right-click in the list. Each old
+// line is kept verbatim (//>) with its successor.
+import { rowMenu, pick } from './one-list/doors.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
@@ -57,7 +60,8 @@ for (const part of ['U', 'S', 'C', 'D', 'E']) {
       await arrive();
       const worn = await ev("document.documentElement.getAttribute('data-theme')");
       const rail = await press("document.querySelector('.desk-frame-strip [data-category=\"reorg-unfiled\"]')");
-      const file = rail && await press("document.querySelector('[data-unfiled-file=\"ow-p\"]')");
+      //> const file = rail && await press("document.querySelector('[data-unfiled-file=\"ow-p\"]')");
+      const file = rail && !!(await rowMenu(app, 'ow-p')) && await pick(app, '/^Add to a Project…$/');
       const drawer = file && await press(first('.board-sheet .dz-row', '/Case/'));
       const project = drawer && await press(first('.board-sheet .dz-row', '/Plots/'));
       const onto = project && await press(first('.board-sheet .dz-row', '/Open board/'));
