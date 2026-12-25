@@ -73,12 +73,16 @@ await withHarness(async (app) => {
           ok(`${at} ${side} (premise): it opened`, opened && !!panel, { panel, page: s.page });
           if (!panel) continue;
           ok(`${at} ${side} O: neither the menu nor its tab touches the page`, !cross(panel, s.page) && !cross(grip, s.page), { panel, grip, page: s.page });
-          ok(`${at} ${side} B: the open tab stands beside its menu, not on it`, !!grip && !across1(grip, panel), { grip, panel });
+          // PARKED, NOT DELETED (NOMAD, Dec 25: the handle of an open menu is the × in its head (piece A)), verbatim:
+          //> ok(`${at} ${side} B: the open tab stands beside its menu, not on it`, !!grip && !across1(grip, panel), { grip, panel });
+          ok(`${at} ${side} B [successor]: the open menu's handle is the × in its head, whole`, !!grip && grip[0] >= panel[0] && grip[2] <= panel[2] + 1 && grip[1] >= panel[1] - 1 && grip[3] <= panel[1] + 72 && panel[2] - grip[2] <= 40, { grip, panel });
           const gap = side === 'front' ? s.page[0] - panel[2] : panel[0] - s.page[2];
           const width = panel[2] - panel[0];
           const std = side === 'front' ? th.front : BACK;
           // wider than 1600 the menus keep their older widths: they already fit beside the page
-          if (w <= 1600) ok(`${at} ${side} R: it reaches the page and is at least its standard width`, gap <= 24 && width >= std - 8, { gap: Math.round(gap), width: Math.round(width), std });
+          // PARKED, NOT DELETED (NOMAD, Dec 25: the menu's icons stand in a lane between it and the page, 36 px on a small window (piece A)), verbatim:
+          //> if (w <= 1600) ok(`${at} ${side} R: it reaches the page and is at least its standard width`, gap <= 24 && width >= std - 8, { gap: Math.round(gap), width: Math.round(width), std });
+          if (w <= 1600) ok(`${at} ${side} R [successor]: only the lane of its icons stands between it and the page, and it is at least its standard width`, gap >= 30 && gap <= 48 && width >= std - 8, { gap: Math.round(gap), width: Math.round(width), std });
           const away = side === 'front' ? 2 : 0;
           ok(`${at} ${side} E: the page's top and its far edge stay`, Math.abs(s.page[1] - rest.page[1]) <= 1 && Math.abs(s.page[away] - rest.page[away]) <= 1.5, { rest: rest.page, open: s.page });
           ok(`${at} ${side} L: the line breaks do not move`, J(s.lines) === J(rest.lines) && s.lines.length > 3, { rest: rest.lines.slice(0, 4), open: s.lines.slice(0, 4) });

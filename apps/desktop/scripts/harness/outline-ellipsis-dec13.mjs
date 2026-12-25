@@ -5,6 +5,7 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/outline-ellipsis-dec13.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -33,8 +34,10 @@ await withHarness(async (app) => {
   await sleep(1400);
   await ev("document.documentElement.setAttribute('data-room', 'dark'); null");
   await sleep(1800);   // the Plan tab is on the page as the frames open it (no stage set)
-  await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(1100);
-  await ev("document.querySelector('#wz-tutor-tab-plan')?.click(); null"); await sleep(900);
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+  //> await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(1100);
+  //> await ev("document.querySelector('#wz-tutor-tab-plan')?.click(); null"); await sleep(900);
+  await menuAt(app, 'right', 'plan');
   await ev("document.querySelector('[data-plan-add]')?.focus(); null");
   await app.type(LONG); await app.key('Enter'); await sleep(900);
   const r = await ev(`(() => { const i = document.querySelector('input[data-plan-name]'); if (!i) { const a = document.querySelector('[data-plan-add]'); const pnl = document.querySelector('.wz-tutor-panel'); return { found: false, add: a ? { disabled: a.disabled, value: a.value } : null, names: [...document.querySelectorAll('[data-plan-name]')].map((e) => e.tagName), panel: pnl ? (pnl.textContent || '').slice(0, 160) : null, hash: location.hash, active: (document.querySelector('.desk-mode-tab.active') || {}).textContent || null, modeKeys: Object.keys(localStorage).filter((k) => k.indexOf('mode') >= 0), room: document.documentElement.getAttribute('data-room'), theme: document.documentElement.getAttribute('data-theme'), tabs: [...document.querySelectorAll('[id^=wz-tutor-tab-]')].map((e) => e.id) }; } const c = getComputedStyle(i); return { found: true, value: i.value, sw: i.scrollWidth, cw: i.clientWidth, to: c.textOverflow, ov: c.overflow }; })()`);

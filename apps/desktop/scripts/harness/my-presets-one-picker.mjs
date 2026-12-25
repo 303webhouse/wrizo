@@ -156,7 +156,9 @@ await withHarness(async (app) => {
   await press(app, '[data-mine-door="guide"]');
   await sleep(500);
   const guide = { closed: !await has(app, '[data-my-presets]'), open: await has(app, '.guide-backdrop') };
-  ok('P8: Blank Page and Guide still go where they went', blank.closed && blank.hash !== hashWas && guide.closed && guide.open, J({ blank, guide }));
+  //> ok('P8: Blank Page and Guide still go where they went', blank.closed && blank.hash !== hashWas && guide.closed && guide.open, J({ blank, guide }));
+  // SUPERSEDED (FIX, Dec 25: the menu review's piece F - the box stands in the New window; a door in its column brings the window's tiles back, where Blank and the Guide are)
+  ok('P8 [successor]: the Blank Page and Guide doors in the box bring back the New window\'s tiles, and nothing is made', blank.closed && guide.closed && !guide.open && blank.hash === hashWas && await has(app, '[data-new-window] [data-new-tile="blank"]'), J({ blank, guide }));
 
   return checks;
 });

@@ -140,10 +140,12 @@ try {
     await open('machina');
     await js("localStorage.setItem('wrizo-writing-goal-lines', JSON.stringify({ n: 24, unit: 'lines' })); null");   // a goal of hers, so a count stands under the Page
     await open('machina');
-    const door = await until("document.querySelector('[data-session-door]')", 8000);
-    if (door) await press('[data-session-door]', 1200);
+    // (the page keeps a hidden measuring copy of its foot: the door she sees is the one with a box)
+    const door = await until("[...document.querySelectorAll('[data-session-door]')].some((e) => e.getBoundingClientRect().width > 0)", 8000);
+    if (door) { await js("(() => { document.querySelectorAll('[data-one-door]').forEach((e) => e.removeAttribute('data-one-door')); [...document.querySelectorAll('[data-session-door]')].find((e) => e.getBoundingClientRect().width > 0).setAttribute('data-one-door', ''); return null; })()"); await press('[data-one-door]', 1200); }
     const fold = await js("!!document.querySelector('[data-session-fold][aria-expanded=\"true\"]')");
-    ok('L9 a press on the count under the Page opens Settings at its Session fold', door && fold, { door, fold });
+    const hit = await js("(() => { const d = document.querySelector('[data-one-door]'); if (!d) return null; const r = d.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { door: d.className, at: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], hit: h ? (h.tagName + '.' + String(h.className).slice(0, 80)) : null, same: h === d, pe: getComputedStyle(d).pointerEvents, open: document.querySelector('.wz-cascade-panel')?.getAttribute('data-category') ?? null, session: !!document.querySelector('[data-session-fold]') }; })()");
+    ok('L9 a press on the count under the Page opens Settings at its Session fold', door && fold, { door, fold, ...hit });
     await shut();
 
     await open('nomad');

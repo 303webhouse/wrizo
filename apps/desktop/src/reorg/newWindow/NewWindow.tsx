@@ -111,8 +111,7 @@ function Window({ ask }: { ask: NewAsk }) {
   const nameOf = (id: string) => PRESETS.find((p) => p.id === id)?.label ?? id;
 
   let body: ReactNode;
-  if (view === 'guide') body = <div className="wz-new-guide"><GuidePanel onStart={(p) => made(() => startPick(making, p, false))} onStartGuided={(p) => made(() => startPick(making, p, true))} onClose={() => setView('tiles')} /></div>;
-  else if (view === 'every') {
+  if (view === 'every') {
     // what she used lately stands first (rule 1), while she has typed nothing
     const recent = query.trim() || only ? [] : recentUsed().flatMap((u) => items.filter((x) => x.kind === u.kind && x.id === u.id));
     body = (
@@ -180,6 +179,9 @@ function Window({ ask }: { ask: NewAsk }) {
       </>
     );
   }
+
+  // NOT SURE?: the Guide is a window of its own, over the room (GuidePanel.tsx hangs itself on the page): it stands alone, and its Close comes back to the tiles. Inside this one it lay under it, and could not be pressed (Fable, Dec 25)
+  if (view === 'guide') return <GuidePanel onStart={(p) => made(() => startPick(making, p, false))} onStartGuided={(p) => made(() => startPick(making, p, true))} onClose={() => setView('tiles')} />;
 
   if (view === 'mine') {
     return (

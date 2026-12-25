@@ -22,11 +22,15 @@ export async function unfoldTo(app, sel) {
 
 /** Open the ⋯ of the first of these rows that the list holds; the id it opened, or null. */
 export async function rowMenu(app, ...ids) {
-  for (const id of ids) {
-    if (!(await unfoldTo(app, `[data-row-more="${id}"]`))) continue;
-    await app.evalJs(`(() => { document.querySelector(${J(`[data-onelist] [data-row-more="${id}"]`)}).click(); return null; })()`);
-    await sleep(350);
-    return id;
+  // a Page's own row first (it takes the whole Page); a Section's row only where nothing else carries the id
+  for (const own of ['li:not([data-deep]) > ', '']) {
+    for (const id of ids) {
+      const sel = own ? `${own}[data-row-more="${id}"]` : `[data-row-more="${id}"]`;
+      if (!(await unfoldTo(app, sel))) continue;
+      await app.evalJs(`(() => { document.querySelector(${J(`[data-onelist] ${sel}`)}).click(); return null; })()`);
+      await sleep(350);
+      return id;
+    }
   }
   return null;
 }
@@ -61,7 +65,7 @@ export async function newMine(app) {
   await sleep(500);
   const hit = await app.evalJs("(() => { const b = document.querySelector('[data-new-window] [data-new-mine]'); if (b) b.click(); return !!b; })()");
   await sleep(600);
-  return hit;
+  return { pressed: hit };
 }
 
 /** Close an open row menu. */
@@ -72,6 +76,7 @@ export async function shutMenu(app) {
 
 /** The This Page acts the current row's menu holds, in its order: the old buttons' ids (move, copy, export, trash). */
 export async function pageActs(app) {
+  if (!(await listOn(app))) return app.evalJs("[...document.querySelectorAll('[data-page-acts] [data-page-act]')].map((b) => b.getAttribute('data-page-act'))");   // Nomad's own buttons
   if (!(await currentMenu(app))) return [];
   const words = await app.evalJs("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim())");
   await shutMenu(app);
@@ -127,4 +132,12 @@ export async function roomDoors(app) {
     out.push({ ...r, door: label ? { label, tip: label, words: '' } : null });
   }
   return out;
+}
+
+/** Is `sel` in the New window? It is opened for the look and shut again. */
+export async function newHas(app, sel) {
+  await openNew(app);
+  const got = await app.evalJs(`!!document.querySelector(${J(`[data-new-window] ${sel}`)})`);
+  await shutNew(app);
+  return got;
 }

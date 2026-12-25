@@ -27,7 +27,7 @@
 import { withHarness } from '../runtime-verify.mjs';
 // SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
 // and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
-import { newMine, newMineDoor, newHasMine, shutNew } from './one-list/doors.mjs';
+import { newMine, newMineDoor, newHasMine, newHas, shutNew } from './one-list/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 700)}]` : ''}`); };
@@ -106,7 +106,8 @@ await withHarness(async (app) => {
   // ---------------------------------------------------------------- OFF
   await open(app, p0, { plans: '0' });
   //> const o1 = { docs: await openDocs(app), door: await has(app, '[data-new-kind="mine"]'), more: await has(app, '[data-new-kind="more"]') };
-  const o1 = { docs: await openDocs(app), door: await newHasMine(app), more: await has(app, '[data-new-kind="more"]') };
+  //> const o1 = { docs: await openDocs(app), door: await newHasMine(app), more: await has(app, '[data-new-kind="more"]') };
+  const o1 = { docs: await openDocs(app), door: await newHasMine(app), more: await newHas(app, '[data-new-every]') };   // [successor: More is the window's Every Preset]
   await openPlan(app, p0, { plans: '0' });
   await openList(app);
   ok('O1: switch OFF - no "My Presets" under the New Page doors and none in the Plan tab\'s Presets list', o1.docs && o1.more && !o1.door && await has(app, '[data-plan-preset-list]') && !await has(app, '[data-plan-my-presets]'), J(o1));

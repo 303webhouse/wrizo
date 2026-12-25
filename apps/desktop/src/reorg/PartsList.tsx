@@ -685,7 +685,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
                 // a line of its own under the row, never on it: at 1366 the drawer is so narrow that anything else on the row takes the Section's name away
                 <button type="button" className="reorg-scene-fold" data-scene-fold={p.id} aria-expanded={unfolded(p.id) ? 'true' : 'false'}
                   aria-label={fill(t('reorgScenesOf'), { name: shown })} title={fill(t('reorgScenesOf'), { name: shown })} onClick={() => fold(p.id)}>
-                  <span aria-hidden="true">{unfolded(p.id) ? '▾' : '▸'}<span className="reorg-scene-fold-n"> {scenes.get(p.id)!.length}</span></span>
+                  <span aria-hidden="true"><span className="reorg-turn" data-turned={unfolded(p.id) ? '' : undefined}>›</span><span className="reorg-scene-fold-n"> {scenes.get(p.id)!.length}</span></span>
                 </button>
               )}
               {(scenes.get(p.id)?.length ?? 0) > 0 && (unfolded(p.id) || (scriptList && scripts.length === 1)) && (() => {
@@ -700,7 +700,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
       {notes.length > 0 && (
         <div className="wz-notes" data-notes="">
           <button type="button" className="wz-notes-fold" data-notes-fold="" aria-expanded={notesOpen ? 'true' : 'false'} onClick={() => setNotesOpen((o) => !o)}>
-            <span className="reorg-parts-head">{t(allEnd ? 'reorgNotesEnd' : 'reorgNotesFoot')} <span className="wz-notes-count">{notes.length}</span></span><span className="reorg-parts-structure-fold" aria-hidden="true">{notesOpen ? '▾' : '▸'}</span>
+            <span className="reorg-parts-head">{t(allEnd ? 'reorgNotesEnd' : 'reorgNotesFoot')} <span className="wz-notes-count">{notes.length}</span></span><span className="reorg-parts-structure-fold reorg-turn" data-turned={notesOpen ? '' : undefined} aria-hidden="true">›</span>
           </button>
           {notesOpen && (
             <>
@@ -726,7 +726,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
         <div className="reorg-parts-structure" data-parts-structure="">
           <button type="button" className="reorg-parts-structure-btn" data-parts-structure-toggle="" aria-expanded={structOpen ? 'true' : 'false'}
             onClick={() => setStructOpen((o) => !o)}>
-            <span>{t('reorgPartsStructure')}</span><span className="reorg-parts-structure-fold" aria-hidden="true">{structOpen ? '▾' : '▸'}</span>
+            <span>{t('reorgPartsStructure')}</span><span className="reorg-parts-structure-fold reorg-turn" data-turned={structOpen ? '' : undefined} aria-hidden="true">›</span>
           </button>
           <div className="reorg-parts-structure-body" hidden={!structOpen}>
             {canSplit && (
