@@ -61,6 +61,8 @@ import { startSync, stopSync, syncForSignOut, clearLastSyncAt, getRejectedRecord
 import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/files';
 import { forgetThemeUnlock } from './store/themeUnlock';
 import { useDeskFrameMounted, useRailMoreSlot, useRailMoreZig } from './store/deskFrameActive';
+import { openShortcuts } from './store/shortcuts';
+import { useDeskLexicon } from './store/deskLexicon';
 import { useFirstRunGateActive } from './store/firstRunGateActive';
 import { onLogoutRequested, type LogoutAsk } from './store/logoutRequest';
 import { presetsWouldBeLost } from './reorg/prefsSaved';
@@ -187,6 +189,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
   // has — this flag is false there.
   const deskFrameActive = useDeskFrameMounted();
   const theme = useTheme();
+  const { t } = useDeskLexicon();
   // HB1 S3 — the veil's accessibility invariant covers every piece of
   // chrome, not just the component that renders it: while the first-run
   // gate holds, this corner cluster (including Sign out) goes away
@@ -221,6 +224,8 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
     <div className="gh-corner-menu" role="menu" style={inRail ? { position: 'static' } : undefined}>
       <FullscreenToggle />
       <SyncIndicator />
+      {/* the door to Keyboard Shortcuts (wave four, section 7) */}
+      <button type="button" className="gh-corner-keys" data-shortcuts-door aria-label={t('keysTitle')} title={t('keysTitle')} onClick={() => { setMenuOpen(false); openShortcuts(); }}><span aria-hidden="true">?</span></button>
       {authed && <button type="button" onClick={onLogout} disabled={signingOut}>{signingOut ? 'Signing out\u2026' : 'Sign Out'}</button>}
     </div>
   );

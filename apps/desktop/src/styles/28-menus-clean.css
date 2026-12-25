@@ -25,6 +25,19 @@
 /* PAGE DEFAULTS and THE SESSION in Settings (reorg/panels/SettingsMore.tsx): their rows carry the rail's own 14px side padding, and the Settings panel already has it */
 .wz-settings-more{ margin:0 -14px; display:flex; flex-direction:column; }
 
+/* KEYBOARD SHORTCUTS in Settings (components/settings/ShortcutsFold.tsx), in Settings' own dress: a row is what it does, its key caps, and in gray where it answers */
+.wz-keys{ display:flex; flex-direction:column; min-width:0; }
+.wz-keys-head{ margin:12px 0 2px; font:inherit; font-size:var(--drawn-words, 13px); font-weight:600; color:var(--drawn-ink, var(--text-hi)); }
+.wz-keys-list{ margin:0; padding:0; list-style:none; }
+.wz-keys-row{ display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:10px; row-gap:1px; align-items:start; padding:5px 0; }
+.wz-keys-name{ min-width:0; color:var(--drawn-ink, var(--text-hi)); font-size:var(--drawn-words, 13px); line-height:1.35; }
+.wz-keys-ways{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:3px 8px; max-width:160px; }
+.wz-keys-way{ display:inline-flex; gap:2px; white-space:nowrap; }
+.wz-keys-where{ grid-column:1 / -1; color:var(--drawn-quiet, var(--text-low)); font-size:12px; line-height:1.35; }
+.wz-keys kbd{ box-sizing:border-box; min-width:19px; padding:0 5px; border:1px solid var(--ink-border-strong); border-radius:3px; font:inherit; font-size:11px; line-height:17px; text-align:center; color:var(--drawn-ink, var(--text-hi)); }
+/* the "?" in the More menu */
+.gh-corner-menu .gh-corner-keys > span{ display:inline-block; box-sizing:border-box; width:20px; height:20px; border:1px solid currentColor; border-radius:50%; line-height:18px; text-align:center; font-size:12px; }
+
 /* RAIL NAMES (D8, reorg/railNames.ts). Off: her place, the places and the foot show their icons only. The word stays in the button (screen readers read it) but is not drawn;
    RailTip.tsx brings it out beside the rail on hover or keyboard focus. The rail keeps its width, so nothing else moves. Her pins keep their own list-or-boxes switch. */
 :root[data-theme] .wz-reorg-rail[data-rail-names='off'] :is(.wz-reorg-where-item, .wz-reorg-doors > .wz-strip-item, .wz-strip-foot .wz-strip-item) > .wz-strip-label{
