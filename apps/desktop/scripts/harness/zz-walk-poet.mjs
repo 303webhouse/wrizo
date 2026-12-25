@@ -35,7 +35,9 @@ await withHarness(async (app) => {
     await step('desk', async () => 'an empty account');
     await step('new from the desk', async () => press('New', 1600));
     await step('first lines in the blank page written', async () => typeIn(['', ['I do not know yet what this is.']]));
+    const esc = async (n = 1) => { for (let k = 0; k < n; k += 1) { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(500); } return now(); };
     await step('awake', async () => now());
+    await step('left full writing by its x', async () => { const a = await press('css:.wz-free-exit, [data-free-exit], [aria-label^="Leave"], [aria-label^="Close Free"]', 1500); return a.startsWith('not') ? ['by Esc', await esc()] : [a, await now()]; });
     await step('rail pages', async () => first(['css:.wz-reorg-rail [data-category="reorg-docs"]', 'css:[data-reorg-rail] [data-category="reorg-projects"]', 'css:.wz-strip-item[data-category]']));
     await step('plus new', async () => first(['css:[data-one-new]', 'css:.wz-one-new', '+ New', 'New'], 1300));
     await step('what New offers', async () => ev("(document.querySelector('[data-new-window], .wz-newwin, [role=dialog]')?.innerText || '').replace(/\\s+/g, ' ').slice(0, 700)"));
@@ -43,7 +45,7 @@ await withHarness(async (app) => {
     await step('what a poem offers', async () => ev("(document.querySelector('[data-new-window], .wz-newwin, [role=dialog]')?.innerText || '').replace(/\\s+/g, ' ').slice(0, 700)"));
     await step('blank poem', async () => { const a = await first(['Blank Poem', 'Blank', 'Free Verse'], 1500); return [a, await ev('location.hash')]; });
     await step('first poem written', async () => typeIn(POEM[0]));
-    await step('after the poem', async () => now());
+    await step('after the poem', async () => esc());
     await step('draft', async () => press('css:.desk-mode-tab[data-mode-key="draft"]', 1300));
     await step('left menu', async () => menuAt(app, 'left', 'text'));
     await step('page settings', async () => press('css:[data-text-fold="pagesetup"]'));
@@ -59,6 +61,7 @@ await withHarness(async (app) => {
     await step('stop reading', async () => first(['Stop', 'Stop Reading', 'Pause']));
     await step('free write', async () => press('css:.desk-mode-tab[data-mode-key="freewrite"], .desk-mode-tab[data-mode-key="freeWrite"], .desk-mode-tab[data-mode-key="free"]', 1300));
     await step('third stanza in free write', async () => typeIn(['', ['And one lamp more, for the hour.', 'And one lamp less, for the name.']]));
+    await step('out of free write', async () => esc());
     await step('revise', async () => press('css:.desk-mode-tab[data-mode-key="revise"]', 1500));
     await step('publish', async () => press('css:.desk-mode-tab[data-mode-key="publish"]', 2000));
     await step('publish scrolled', async () => ev("(() => { const s = document.querySelector('.reorg-pub-scroll'); if (s) s.scrollTop = s.scrollHeight * 0.45; return s ? [s.scrollTop, s.scrollHeight] : null; })()"));
