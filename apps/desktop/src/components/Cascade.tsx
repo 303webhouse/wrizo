@@ -305,11 +305,27 @@ export function useCascade({ subject, project, navigate }: CascadeProps): { stri
   // because the strip and the layers are two SEPARATE ReactNode outputs
   // DeskFrame mounts in two different places — there is no one shared
   // wrapping element to attach a single ref to.
+  // ONE ESCAPE SHUTS SETTINGS AND THEMES, from their own rows and their rail button too (Fable, Dec 25, 3:47 am: Escape left Settings standing), and her
+  // place is given back: where the keyboard last was outside the rail and its panels, else the button that opened it
+  const cameFrom = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const keep = (e: FocusEvent) => { const t = e.target as HTMLElement | null; if (t && !t.closest?.('.wz-strip, .desk-frame-cascade-anchor')) cameFrom.current = t; };
+    document.addEventListener('focusin', keep);
+    return () => document.removeEventListener('focusin', keep);
+  }, []);
   useEffect(() => {
     if (state.category === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target?.closest?.('.wz-strip, .desk-frame-cascade-anchor')) return;
+      const inside = !!target?.closest?.('.wz-strip, .desk-frame-cascade-anchor');
+      if (e.key === 'Escape' && (state.category === 'settings' || state.category === 'theme')) {
+        if (inside && e.defaultPrevented) return;   // a box of its own took this one
+        const id = state.category;
+        onEscape();
+        (cameFrom.current?.isConnected ? cameFrom.current : document.querySelector<HTMLElement>(`[data-reorg-rail] [data-category="${id}"]`))?.focus({ preventScroll: true });
+        return;
+      }
+      if (inside) return;
       if (e.key === 'Escape') { onEscape(); return; }
       if (state.docked) return; // a docked survey survives keystrokes
       setState(REST);
