@@ -110,7 +110,9 @@ await withHarness(async (app) => {
     // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
     // return { acts: [...m.querySelectorAll('[data-part-act]')].map((b) => [b.getAttribute('data-part-act'), (b.textContent || '').trim()]),
     return { acts: [...m.querySelectorAll('[data-part-act]')].map((b) => [b.getAttribute('data-part-act'), b.getAttribute('aria-label') || (b.textContent || '').trim()]),
-      colours: [...m.querySelectorAll('[data-part-colour]')].map((b) => [b.getAttribute('data-part-colour'), b.getAttribute('title')]) }; })()`);
+      // PARKED (TRUST, Dec 25; Fable, 8:17 am: a Section's row opens the one right-click, each line a sign and a word), the old line verbatim:
+      //>colours: [...m.querySelectorAll('[data-part-colour]')].map((b) => [b.getAttribute('data-part-colour'), b.getAttribute('title')]) }; })()`);
+        colours: [...m.querySelectorAll('[data-part-colour]')].map((b) => [b.getAttribute('data-part-colour'), b.getAttribute('title') ?? b.getAttribute('aria-label')]) }; })()`);
   const wantActs = [['up', 'Move Up'], ['down', 'Move Down'], ['in', 'Nest'], ['out', 'Unnest'], ['join', 'Merge']];
   // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
   //> const wantCols = [['none', 'No Colour'], ['a', 'Outline'], ['b', 'Pale'], ['c', 'Blue'], ['d', 'Yellow'], ['e', 'Mid'], ['f', 'Solid']];

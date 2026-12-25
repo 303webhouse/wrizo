@@ -463,7 +463,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
       { group: t('reorgPartColour'), word: t('reorgPartColour'), icon: 'swatch', picks: [
         { id: 'none', label: t('reorgPartColourNone'), colour: 'none', checked: !p.color && !p.hex, onSelect: () => colour(p, null) },
         ...PART_COLORS.map((c) => ({ id: c as string, label: t(SLOT_WORD[c]), colour: c as string, checked: p.color === c, onSelect: () => colour(p, c) })),
-        { id: 'own', label: t('reorgColourOpen'), mark: '+', data: act('colour'), onSelect: atRow((el) => openPicker(p.id, el)) },
+        // her own colour's picker opens at the row's own left, clear of the Page (the ⋯ stands at the Page's edge)
+        { id: 'own', label: t('reorgColourOpen'), mark: '+', data: act('colour'), onSelect: () => { window.setTimeout(() => { const row = listRef.current?.querySelector(`[data-part-row="${CSS.escape(p.id)}"]`); if (row) openPicker(p.id, row); }, 0); } },
       ] },
       { label: t('reorgTrash'), onSelect: () => trash(p), disabled: !docId, group_: 'trash', icon: 'trash', hint: onlyRun(s, e) ? t('reorgPartTrashOnly') : undefined, data: { 'data-part-trash': '', ...(onlyRun(s, e) ? { 'aria-disabled': 'true' } : {}) } },
     ];

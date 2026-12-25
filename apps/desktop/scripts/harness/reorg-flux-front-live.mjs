@@ -215,11 +215,15 @@ await withHarness(async (app) => {
   await app.evalJs(press('[data-part-more="ff-2"]')); await sleep(300);
   // SUPERSEDED (icons before words, Nick Dec 4; Fable, Dec 5: these menus draw marks and swatches, and each one's name is on it for a screen reader). As it stood, verbatim:
   // const acts = await app.evalJs("[...document.querySelectorAll('[data-part-menu=\"ff-2\"] .reorg-part-acts > button')].map((b) => (b.textContent || '').trim())");
-  const acts = await app.evalJs("[...document.querySelectorAll('[data-part-menu=\"ff-2\"] .reorg-part-acts > button')].map((b) => b.getAttribute('aria-label') || (b.textContent || '').trim())");
+  // PARKED (TRUST, Dec 25; Fable, 8:17 am: a Section's row opens the one right-click, each line a sign and a word), the old line verbatim:
+  //>const acts = await app.evalJs("[...document.querySelectorAll('[data-part-menu=\"ff-2\"] .reorg-part-acts > button')].map((b) => b.getAttribute('aria-label') || (b.textContent || '').trim())");
+  const acts = await app.evalJs("[...document.querySelectorAll('[data-part-menu=\"ff-2\"] .wz-ctx-item')].map((b) => (b.textContent || '').trim())");
   ok('FF16 a Track\'s menu says Merge and Nest, never Join or Level', Array.isArray(acts) && acts.includes('Merge') && acts.includes('Nest') && !acts.some((x) => /join|level/i.test(x)), acts);
   await app.evalJs(press('[data-part-more="ff-2"]')); await sleep(250);
   await app.evalJs(press('[data-part-more="ff-1"]')); await sleep(300);
-  const opened = await app.evalJs(press('.reorg-part-colour-open'));
+  // PARKED (TRUST, Dec 25; Fable, 8:17 am: a Section's row opens the one right-click, each line a sign and a word), the old line verbatim:
+  //>const opened = await app.evalJs(press('.reorg-part-colour-open'));
+  const opened = await app.evalJs(press('[data-part-menu="ff-1"] [data-part-act="colour"]'));
   await sleep(350);
   const custom = await app.evalJs(press('[data-colour-custom]'));
   await sleep(300);
