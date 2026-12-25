@@ -75,28 +75,29 @@ export function InterviewOnCard({ boxes, card, apply, addWords, linkName, sittin
     done(answer, false);
   };
 
+  // DRESSED FOR THE CARD (Fable, Dec 24): the third row under Where Did I Say That? and What Did You Leave Open?, of their make, in the Card's own ink; her answer on a quiet fill, no outlines
   return (
-    <div className="wz-studio wz-interview" data-interview="">
+    <div className="wz-said wz-said-oncard wz-interview" data-interview="">
       {sitting.q !== null && (<>
-        <div className="wz-studio-q" data-interview-question=""><span className="wz-studio-tag">{COPY.asked}</span><span className="wz-studio-q-text">{sitting.q}</span></div>
+        <div className="wz-interview-q" data-interview-question=""><span className="wz-studio-tag">{COPY.asked}</span><span className="wz-interview-words">{sitting.q}</span></div>
         <textarea className="wz-interview-answer" data-interview-answer="" aria-label={COPY.answer} placeholder={COPY.answer} rows={3} value={sitting.answer} onChange={(e) => { const v = e.target.value; change((s) => ({ ...s, answer: v })); }} />
-        <div className="wz-studio-foot">
-          <label className="wz-studio-line">{COPY.into} <select data-interview-into="" value={sitting.into} onChange={(e) => { const v = e.target.value; change((s) => ({ ...s, into: v })); }}>
+        <div className="wz-interview-foot">
+          <label className="wz-interview-into"><span>{COPY.into}</span><select data-interview-into="" value={sitting.into} onChange={(e) => { const v = e.target.value; change((s) => ({ ...s, into: v })); }}>
             <option value={WORDS}>{COPY.words}</option>
             {fields.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
           </select></label>
-          <button type="button" className="wz-studio-btn" data-interview-drop="" onClick={() => done('', false)}>{COPY.drop}</button>
-          <button type="button" className="wz-studio-btn wz-studio-go" data-interview-add="" disabled={!sitting.answer.trim()} onClick={add}>{COPY.add}</button>
+          <button type="button" className="wz-interview-btn" data-interview-drop="" onClick={() => done('', false)}>{COPY.drop}</button>
+          <button type="button" className="wz-interview-btn" data-interview-add="" disabled={!sitting.answer.trim()} onClick={add}>{COPY.add}</button>
         </div>
       </>)}
-      {sitting.busy && <div className="wz-studio-line" role="status">{COPY.busy}</div>}
-      {sitting.note && <div className="wz-studio-line" data-interview-note="" role="status">{sitting.note}</div>}
+      {sitting.busy && <div className="wz-interview-line" role="status">{COPY.busy}</div>}
+      {sitting.note && <div className="wz-interview-line" data-interview-note="" role="status">{sitting.note}</div>}
       {sitting.q === null && !sitting.busy && (<>
         <TutorAgree asked={agreeAsked} newDoor />
-        <div className="wz-studio-foot">
-          <span className="wz-studio-line" data-studio-travels="">{COPY.travels}</span>
-          <button type="button" className="wz-studio-btn" data-interview-ask="" onClick={() => void press()}>{sitting.said.length ? COPY.again : COPY.ask}</button>
-        </div>
+        <button type="button" className="wz-said-door" data-interview-ask="" onClick={() => void press()}>
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="M2 2.500h12v8.500H8L5 13.700V11H2z" /><path d="M6.600 5.300a1.500 1.500 0 1 1 2.100 1.400c-.450.200-.700.450-.700.850" /><path d="M8 9.100v.100" /></svg><span>{sitting.said.length ? COPY.again : COPY.ask}</span>
+        </button>
+        <span className="wz-interview-line" data-studio-travels="">{COPY.travels}</span>
       </>)}
     </div>
   );
