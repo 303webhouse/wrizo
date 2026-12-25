@@ -1328,6 +1328,7 @@ export const CANONICAL_CHROME = {
   animSlower: "Slower",
   animFaster: "Faster",
   animNotes: "Notes",
+  animPanels: "Panel by Panel",
   animRtl: "Right to Left",
   animSaveVideo: "Save as Video",
   animClose: "Close",

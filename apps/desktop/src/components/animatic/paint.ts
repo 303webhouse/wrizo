@@ -5,13 +5,15 @@ import { darkSheetInk, inkColor, renderStroke, setLetterLook } from '../../store
 import { cardTurnOf } from '../../store/cardShape';
 import { fileUrl } from '../../store/files';
 import { bareWords } from '../../store/boardSheets';
-import { frameAt, motionAt, type Frame, type Plan } from '../../store/animatic';
+import { frameAt, motionAt, type Frame, type Plan, type Rect, type Shot } from '../../store/animatic';
 import type { Box } from '../../types';
 
 export const ROOM = '#0a0a0b';
 const NOTE_INK = '#e9e4da';
 const TURNING = 0.5;   // a Dissolve or a Fade takes half a second
-const KEPT = 4;        // drawn Sheets held at once
+const GLIDE = 0.4;     // and the walk from one panel to the next a little less
+const EDGE = 0.012;    // a panel is seen with a hair of its gutter round it, in Sheet widths
+const KEPT = 6;        // drawn Sheets and panels held at once
 
 /** How one Card looks on the Board, in the Board's own pixels (`w` is its width there). */
 interface CardLook { bg: string; ink: string; family: string; size: number; weight: string; style: string; line: number; pad: number; edge: string; edgeW: number; radius: number; w: number; turn: number }
@@ -129,32 +131,35 @@ function card(ctx: CanvasRenderingContext2D, box: Box, look: CardLook, picture: 
   ctx.restore();
 }
 
-/** One Sheet as it is on the Board, drawn `wide` pixels wide: its paper, her ink (an erase takes her ink away, never the paper), then what lies over it. */
-export function drawFrame(frame: Frame, looks: Looks, pictures: Pictures, wide: number): HTMLCanvasElement {
-  const px = SHEET_PX[frame.shape], k = wide / px.w;
-  const make = (): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(wide)); c.height = Math.max(1, Math.round(px.h * k)); return c; };
+/** A Sheet's whole extent, in its own widths. */
+const wholeOf = (frame: Frame): Rect => ({ x: 0, y: 0, w: 1, h: SHEET_PX[frame.shape].h / SHEET_PX[frame.shape].w });
+
+/** One Sheet as it is on the Board, or one stretch of it (`view`, in Sheet widths), drawn `wide` pixels wide: its paper, her ink (an erase takes her ink away, never the paper), then what lies over it. */
+export function drawFrame(frame: Frame, looks: Looks, pictures: Pictures, wide: number, view: Rect = wholeOf(frame)): HTMLCanvasElement {
+  const px = SHEET_PX[frame.shape], unit = wide / view.w, k = unit / px.w;   // canvas pixels to one Sheet width, and to one of its drawing units
+  const make = (): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(wide)); c.height = Math.max(1, Math.round(view.h * unit)); return c; };
   const ink = make(), pen = ink.getContext('2d')!;
-  pen.scale(k, k);
+  pen.setTransform(k, 0, 0, k, -view.x * unit, -view.y * unit);
   setLetterLook(pen, { paper: looks.paper, family: looks.family });
   for (const s of frame.sheet.strokes ?? []) renderStroke(pen, s, px.w, looks.ink, undefined, looks.dark);
   const out = make(), ctx = out.getContext('2d')!;
   ctx.fillStyle = looks.paper;
   ctx.fillRect(0, 0, out.width, out.height);
   ctx.drawImage(ink, 0, 0);
-  const unit = out.width / frame.sheet.w;   // canvas pixels to one Board width
+  const board = unit / frame.sheet.w;   // canvas pixels to one Board width
   for (const b of frame.over) {
     const look = looks.cards.get(b.id);
-    if (look) card(ctx, b, look, pictures.get(b.id), (b.x - frame.sheet.x) * unit, (b.y - frame.sheet.y) * unit, b.w * unit, b.h * unit);
+    if (look) card(ctx, b, look, pictures.get(b.id), (b.x - frame.sheet.x) * board - view.x * unit, (b.y - frame.sheet.y) * board - view.y * unit, b.w * board, b.h * board);
   }
   return out;
 }
 
-export interface Show { frames: readonly Frame[]; plan: Plan; looks: Looks; pictures: Pictures; notes: boolean; motion: boolean; /** the drawn Sheets of this one size of screen, made as they are first needed */ drawn: Map<string, HTMLCanvasElement>; spare: HTMLCanvasElement }
+export interface Show { frames: readonly Frame[]; /** what the camera holds on, in order; the plan is their times */ shots: readonly Shot[]; plan: Plan; looks: Looks; pictures: Pictures; notes: boolean; motion: boolean; /** the drawn Sheets of this one size of screen, made as they are first needed */ drawn: Map<string, HTMLCanvasElement>; spare: HTMLCanvasElement }
 
-/** Where a frame stands on a stage of this size: room for her note below, and round it for the tenth a move takes. */
-export function place(frame: Frame, W: number, H: number, notes: boolean): { x: number; y: number; w: number; h: number; foot: number } {
-  const foot = Math.round(H * (notes ? 0.2 : 0.04)), px = SHEET_PX[frame.shape], aspect = px.w / px.h;
-  const w = Math.min(W * 0.86, (H - foot) * 0.86 * aspect), h = w / aspect;
+/** Where a frame (or a panel of it, filling more of the screen) stands on a stage of this size: room for her note below, and round it for the tenth a move takes. */
+export function place(frame: Frame, W: number, H: number, notes: boolean, view?: Rect | null): { x: number; y: number; w: number; h: number; foot: number } {
+  const foot = Math.round(H * (notes ? 0.2 : 0.04)), px = SHEET_PX[frame.shape], aspect = view ? view.w / view.h : px.w / px.h, share = view ? 0.92 : 0.86;
+  const w = Math.min(W * share, (H - foot) * share * aspect), h = w / aspect;
   return { x: (W - w) / 2, y: (H - foot - h) / 2, w, h, foot };
 }
 
@@ -178,38 +183,59 @@ function note(ctx: CanvasRenderingContext2D, text: string, family: string, W: nu
   for (const line of lines) { ctx.fillText(line, W / 2, y); y += tall; }
 }
 
-/** The whole stage with frame `i` at `p` of its time. */
-function scene(ctx: CanvasRenderingContext2D, W: number, H: number, show: Show, i: number, p: number): void {
-  const frame = show.frames[i]!;
-  ctx.fillStyle = ROOM;
-  ctx.fillRect(0, 0, W, H);
-  const at = place(frame, W, H, show.notes);
-  const key = `${frame.sheet.id} ${Math.round(at.w)}`;
-  let art = show.drawn.get(key);
-  if (!art) {
-    art = drawFrame(frame, show.looks, show.pictures, at.w * 1.1);   // a tenth larger, so a Push In stays sharp
-    show.drawn.set(key, art);
+/** A Sheet (or a stretch of it) drawn for this stage, made when first needed and held while it is in use. */
+function art(show: Show, frame: Frame, wide: number, view?: Rect): HTMLCanvasElement {
+  const key = `${frame.sheet.id} ${Math.round(wide)} ${view ? `${view.x} ${view.y} ${view.w}` : ''}`;
+  let made = show.drawn.get(key);
+  if (!made) {
+    made = drawFrame(frame, show.looks, show.pictures, wide, view);
+    show.drawn.set(key, made);
     for (const old of show.drawn.keys()) { if (show.drawn.size <= KEPT) break; show.drawn.delete(old); }   // a long Board never holds every Sheet at once
   }
-  const move = motionAt(show.motion ? frame.move : null, p);
-  const w = at.w * move.scale, h = at.h * move.scale;
-  ctx.drawImage(art, at.x + (at.w - w) / 2 + move.dx * at.w, at.y + (at.h - h) / 2 + move.dy * at.h, w, h);
+  return made;
+}
+
+const edged = (r: Rect): Rect => ({ x: r.x - EDGE, y: r.y - EDGE, w: r.w + 2 * EDGE, h: r.h + 2 * EDGE });
+const between = <T extends Rect>(a: T, b: T, q: number): Rect => ({ x: a.x + (b.x - a.x) * q, y: a.y + (b.y - a.y) * q, w: a.w + (b.w - a.w) * q, h: a.h + (b.h - a.h) * q });
+
+/** The whole stage with shot `i`, `into` seconds into its time, `p` of the way through it. */
+function scene(ctx: CanvasRenderingContext2D, W: number, H: number, show: Show, i: number, into: number, p: number): void {
+  const shot = show.shots[i]!, frame = show.frames[shot.f]!;
+  ctx.fillStyle = ROOM;
+  ctx.fillRect(0, 0, W, H);
+  const view = shot.view ? edged(shot.view) : null;
+  const at = place(frame, W, H, show.notes, view);
+  const last = show.shots[i - 1];
+  // the camera walks from the last panel of this page to this one
+  const gone = show.motion && last && last.f === shot.f && into < GLIDE ? Math.max(0, into / GLIDE) : 1;
+  if (gone < 1) {
+    const q = gone * gone * (3 - 2 * gone), from = last!.view ? edged(last!.view) : null;
+    const src = between(from ?? wholeOf(frame), view ?? wholeOf(frame), q);
+    const dst = between(place(frame, W, H, show.notes, from), at, q);
+    const page = art(show, frame, place(frame, W, H, show.notes).w * 1.1), unit = page.width;
+    ctx.drawImage(page, src.x * unit, src.y * unit, src.w * unit, src.h * unit, dst.x, dst.y, dst.w, dst.h);
+  } else {
+    const picture = art(show, frame, at.w * 1.1, view ?? undefined);   // a tenth larger, so a Push In stays sharp
+    const move = motionAt(show.motion ? shot.move : null, p);
+    const w = at.w * move.scale, h = at.h * move.scale;
+    ctx.drawImage(picture, at.x + (at.w - w) / 2 + move.dx * at.w, at.y + (at.h - h) / 2 + move.dy * at.h, w, h);
+  }
   if (show.notes && frame.note) note(ctx, frame.note, show.looks.family, W, H, at);
 }
 
 /** The stage at `t` seconds: a Dissolve comes in across the one before, a Fade from black; with less motion asked for, everything cuts. */
 export function paintAt(ctx: CanvasRenderingContext2D, W: number, H: number, show: Show, t: number): void {
   const { i, into, p } = frameAt(show.plan, t);
-  const frame = show.frames[i];
-  if (!frame) { ctx.fillStyle = ROOM; ctx.fillRect(0, 0, W, H); return; }
-  const come = frame.comes && show.motion ? Math.min(1, into / TURNING) : 1;
-  if (come < 1 && frame.comes === 'dissolve' && i > 0) {
-    scene(ctx, W, H, show, i - 1, 1);
+  const shot = show.shots[i];
+  if (!shot) { ctx.fillStyle = ROOM; ctx.fillRect(0, 0, W, H); return; }
+  const come = shot.comes && show.motion ? Math.min(1, into / TURNING) : 1;
+  if (come < 1 && shot.comes === 'dissolve' && i > 0) {
+    scene(ctx, W, H, show, i - 1, GLIDE, 1);
     show.spare.width = W; show.spare.height = H;
-    scene(show.spare.getContext('2d')!, W, H, show, i, p);
+    scene(show.spare.getContext('2d')!, W, H, show, i, into, p);
     ctx.save(); ctx.globalAlpha = come; ctx.drawImage(show.spare, 0, 0); ctx.restore();
     return;
   }
-  scene(ctx, W, H, show, i, p);
+  scene(ctx, W, H, show, i, into, p);
   if (come < 1) { ctx.save(); ctx.globalAlpha = 1 - come; ctx.fillStyle = ROOM; ctx.fillRect(0, 0, W, H); ctx.restore(); }
 }
