@@ -342,3 +342,10 @@
 /* WORDS ON A DRAWING, BY NIGHT (Fable, Dec 24, 8:06 pm): a drawing keeps its cream, and a Card on it has no paper of its own, so the sky's pale ink was about 2 to 1 there (a sound effect in a comic panel). The day room's
    inks, for that Card alone, its caret and its outline with it (store/onDrawing.ts says which; nomad-words-on-drawing-dec24.mjs) */
 :root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .board-box[data-on-drawing]{ --nomad-ink:#1F2415; --nomad-muted:#50573A; --nomad-act:#A65300; --nomad-act-word:#904700; --nomad-bracket:#50573A; --ink-on-card:#1F2415; }
+
+/* A BOARD REACHES THE WINDOW'S FOOT (the walk of L117): the frame it stands in ends some 20 px over it and cut a Map, and a Card, off there. It clips a little further out; nothing scrolls and nothing moves */
+:root[data-nomad][data-theme='nomad'][data-nomad-board] .desk-frame-host{ overflow-clip-margin:40px; }
+/* by day the chosen land and kind in the Map's tray wore the night's orange, 2 to 1 on the sand */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] :is([data-terrain-tray], [data-draw-tray]){ --brass:var(--nomad-act); --choice:var(--nomad-act); --orange:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] :is([data-terrain-land], [data-terrain-kind])[aria-pressed='true']{ outline-color:var(--nomad-act) !important; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] [data-terrain-kind][aria-pressed='true']{ color:var(--nomad-act-word) !important; }

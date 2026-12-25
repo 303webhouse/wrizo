@@ -281,3 +281,34 @@
 :root[data-nomad][data-theme='nomad'] .wz-ink-three-set{ overflow:hidden; padding:4px 9px; border:0; border-radius:999px; background:var(--nomad-tone); }
 :root[data-nomad][data-theme='nomad'] .wz-ink-three-set:hover{ background:var(--nomad-tone-over); }
 :root[data-nomad][data-theme='nomad'] .wz-ink-three-set:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+/* a switch that is on, by day: her act's own color (the night's was 2 to 1 on the menus' ground) */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-cascade-switch[aria-checked='true']{ --choice:var(--nomad-act); }
+/* ======== L118 (Fable, Dec 24, 9:51 pm: "everything in L118 in Nomad") ======== */
+/* TRACK CHANGES: its rows are fills, its presses capsules; the box over her Page is a square window with no line */
+:root[data-nomad][data-theme='nomad'] .wz-track-group{ border-bottom-color:color-mix(in srgb, var(--nomad-muted) 26%, transparent); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-track-act, .wz-track-ask button, .wz-tbox-acts button){ border:0; border-radius:999px; padding:0 13px; background:var(--nomad-tone-over); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-track-act, .wz-track-ask button, .wz-tbox-acts button):is(:hover, :focus-visible){ background:var(--nomad-lit-over, var(--nomad-tone-over)); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-track-act, .wz-track-ask button, .wz-tbox-acts button, .wz-track-every, .wz-track-line, .wz-tbox-head button):focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad'] .wz-tbox{ border:0; background:var(--chrome-surface); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-tbox-acts .wz-tbox-main, :root[data-nomad][data-theme='nomad'] .wz-tbox-acts .wz-tbox-main:is(:hover, :focus-visible){ background:var(--nomad-ink); color:var(--nomad-ground); }
+:root[data-nomad][data-theme='nomad'] .wz-tsign-lit{ --pencil:var(--nomad-act); }
+/* FOLLOW A PERSON: its mark in a circle, lit as every mark is; its line a window with no line */
+:root[data-nomad][data-theme='nomad'] .wz-follow-door > button:not(.wz-who-tool){ border:0; border-radius:50%; }
+:root[data-nomad][data-theme='nomad'] .wz-follow-door > button:not(.wz-who-tool):is(:hover, :focus-visible){ background:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-follow-door > button:not(.wz-who-tool)[aria-pressed='true']{ border-radius:50%; background:var(--nomad-lit); box-shadow:0 0 0 1.5px var(--nomad-act); color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .wz-follow-door > button:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
+:root[data-nomad][data-theme='nomad'] .wz-follow-line, :root[data-nomad][data-theme='nomad'] .wz-follow-line .wz-follow-off > ul{ border-radius:0; background:var(--chrome-surface); color:var(--nomad-ink); }
+/* KEYBOARD SHORTCUTS: a key is a small fill, not a box */
+:root[data-nomad][data-theme='nomad'] .wz-keys kbd{ border:0; border-radius:5px; line-height:19px; background:var(--nomad-tone-over); color:var(--nomad-ink); }
+/* IMPORT A DRAFT OPENS A FILE */
+:root[data-nomad][data-theme='nomad'] .wz-import-file .wz-import-open, :root[data-nomad][data-theme='nomad'] .wz-folder .wz-file-kinds .wz-export-btn{ border-color:transparent; border-radius:999px; background-color:var(--nomad-tone-over); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-export.wz-folder .wz-file-kinds .wz-export-btn[aria-checked='true']{ border-color:transparent; background:var(--nomad-lit); box-shadow:0 0 0 1.5px var(--nomad-act); color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .wz-folder-cols .wz-file-sections{ border-radius:0; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-import-drop span{ border-radius:0; color:var(--nomad-ink); }
+/* THE BRUSHES: their groups stand apart by air, not by lines */
+:root[data-nomad][data-theme='nomad'] .wz-ink-tip-group{ border-left-color:transparent; }
+/* A BOARD THAT PLAYS: its marks in circles */
+:root[data-nomad][data-theme='nomad'] .wz-anim .wz-anim-bar .wz-anim-mark{ width:34px; height:34px; border-radius:50%; }
+:root[data-nomad][data-theme='nomad'] .wz-anim .wz-anim-bar .wz-anim-mark:is(:hover, :focus-visible):not(:disabled){ background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-anim .wz-anim-bar .wz-anim-mark:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-anim{ --choice:var(--nomad-act); }
