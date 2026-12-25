@@ -9,6 +9,7 @@ import type { JournalEntry } from '../../types';
 import { listOf, railProjects, unfiledMembers, projectOfEntry, type RailDoc, type RailProject } from '../railData';
 import { partsOfDoc } from '../parts';
 import { menuTypeOf } from '../docSettings';
+import { TitleWords } from './TitleWords';
 
 // HER PAGES AS THE ONE LIST DRAWS THEM (FIX; the menu review's piece E): this Project first and open, its Pages by name with their kind's icon, words and when, Sections folded inside; then the other
 // Projects, folded; then what is in no Project. OneList.tsx draws them with a ⋯ on every row. PagesPick is the same rows for a window that asks her to pick one (a Board's "A Page"): no menus, Pages only.
@@ -100,7 +101,7 @@ export function Row({ icon, name, meta, right, tag, open, onPress, deep, current
     <li className="wz-one-row wz-reorg-list-row" data-deep={deep ? '' : undefined} data-current={current ? '' : undefined} data-entry-id={entryId} data-doc-row={docId} aria-current={current ? 'page' : undefined}>
       <button type="button" className="wz-one-open wz-reorg-list-open" aria-expanded={open} onClick={onPress}>
         <span className="wz-one-icon"><Mark d={ICON[icon]} /></span>
-        <span className="wz-one-text"><span className="wz-one-name">{tag}<span className="wz-reorg-list-title">{name}</span></span>{meta ? <span className="wz-one-meta wz-reorg-row-meta">{meta}</span> : null}</span>
+        <span className="wz-one-text"><span className="wz-one-name">{tag}<span className="wz-reorg-list-title"><TitleWords text={name} /></span></span>{meta ? <span className="wz-one-meta wz-reorg-row-meta">{meta}</span> : null}</span>
         {right ? <span className="wz-one-right">{right}</span> : null}
         {open !== undefined ? <span className="wz-one-chev" aria-hidden="true">{open ? '⌄' : '›'}</span> : null}
       </button>
