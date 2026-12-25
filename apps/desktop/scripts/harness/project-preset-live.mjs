@@ -12,6 +12,9 @@
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/project-preset-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
+// and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
+import { newMine, newMineDoor, newHasMine, shutNew } from './one-list/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 1400)}]` : ''}`); };
@@ -62,7 +65,8 @@ async function open(app, id, plans = '1') {
   await sleep(1200);
 }
 const openProjects = async (app) => { if (!(await has(app, '.wz-reorg-projects'))) await press(app, '[data-reorg-rail] [data-category=reorg-projects]', 800); return has(app, '.wz-reorg-projects'); };
-const openMine = async (app) => { await open(app, 'pp-loose'); await openProjects(app); await press(app, '.wz-reorg-projects [data-new="project"]'); await press(app, '[data-guide-mine]'); };
+//> const openMine = async (app) => { await open(app, 'pp-loose'); await openProjects(app); await press(app, '.wz-reorg-projects [data-new="project"]'); await press(app, '[data-guide-mine]'); };
+const openMine = async (app) => { await open(app, 'pp-loose'); await openProjects(app); await press(app, '[data-onelist] [data-new="project"]'); await press(app, '[data-guide-mine]'); };
 const BOX = `(() => { const d = document.querySelector('[data-my-presets]'); if (!d) return null; const t = (e) => (e ? e.textContent.trim() : null);
   return { cards: [...d.querySelectorAll('[data-mine-card]')].map((c) => [t(c.querySelector('.wz-mine-name')), t(c.querySelector('[data-mine-kind]')), c.hasAttribute('data-mine-project')]),
     use: t(d.querySelector('[data-mine-use]')), sum: t(d.querySelector('[data-mine-sum]')), acts: [...d.querySelectorAll('.wz-mine-act')].map((a) => a.getAttribute('aria-label')), neu: !!d.querySelector('[data-mine-new]') }; })()`;
@@ -95,7 +99,8 @@ await withHarness(async (app) => {
   await open(app, 'pp-s1', '0');
   await openProjects(app);
   const offFoot = await has(app, '[data-project-save-preset]');
-  await press(app, '.wz-reorg-projects [data-new="project"]');
+  //> await press(app, '.wz-reorg-projects [data-new="project"]');
+  await press(app, '[data-onelist] [data-new="project"]');
   const offGuide = await app.evalJs("({ guide: !!document.querySelector('[data-guide]'), mine: !!document.querySelector('[data-guide-mine]') })");
   ok('O1: switch OFF - no "Save as Preset" in Projects and no "My Presets" in the New Project guide', !offFoot && offGuide.guide && !offGuide.mine, J({ offFoot, offGuide }));
 

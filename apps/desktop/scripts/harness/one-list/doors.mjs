@@ -90,3 +90,18 @@ export async function pinARow(app) {
   }
   return null;
 }
+
+const openNew = async (app) => {
+  await app.evalJs("(() => { if (!document.querySelector('[data-new-window]')) document.querySelector('[data-onelist] [data-new=\"window\"]')?.click(); return null; })()");
+  await sleep(500);
+};
+export const shutNew = async (app) => { await app.evalJs("document.querySelector('[data-new-window] [data-new-close]')?.click(); null"); await sleep(400); };
+
+/** The New window's My Presets line, as the old door read: its word, its count; null where it isn't there. The window is shut again. */
+export async function newMineDoor(app) {
+  await openNew(app);
+  const got = await app.evalJs("(() => { const b = document.querySelector('[data-new-window] [data-new-mine]'); if (!b) return null; const n = b.querySelector('span'); return { word: b.textContent.replace(n ? n.textContent : '', '').trim(), count: n?.textContent.trim() ?? null, under: true }; })()");
+  await shutNew(app);
+  return got;
+}
+export const newHasMine = async (app) => !!(await newMineDoor(app));
