@@ -105,9 +105,9 @@ await withHarness(async (app) => {
   ok('ST5 New Scene opens a heading at the Section\'s end with her caret in it, and it counts once it has words', !!caret && caret.i === 4 && caret.text === '' && caret.focused && !!t3 && t3.head === 'Scenes 5' && t3.rows.some((r) => r[0] === '3' && r[1] === 'INT. LONG ROOM - NIGHT'), { caret, head: t3?.head, rows: t3?.rows });
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> const under = await ev("(() => { const b = document.querySelector('.wz-sliver [data-scenes-foot] [data-parts-new]'); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { at: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], hit: h === b || b.contains(h) ? 'itself' : (h?.tagName + '.' + h?.className + ' ' + (h?.getAttribute('data-scenes-foot') ?? '')) }; })()");
-  await press('.wz-sliver [data-scenes-foot] [data-doc-menu-item="special"]', 500);
   const under = await ev("(() => { const b = document.querySelector('.wz-sliver [data-scenes-foot] [data-parts-new]'); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { at: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], hit: h === b || b.contains(h) ? 'itself' : (h?.tagName + '.' + h?.className + ' ' + (h?.getAttribute('data-scenes-foot') ?? '')) }; })()");
   await app.mouseMove(240, 400); await sleep(700);   // her hand: a menu that faded while she typed comes back before the press lands
+  await press('.wz-sliver [data-scenes-foot] [data-doc-menu-item="special"]', 500);
   const before = await ev('location.hash');
   await press('.wz-sliver [data-scenes-foot] [data-parts-new]', 1500);
   const moved = (await ev('location.hash')) !== before;
