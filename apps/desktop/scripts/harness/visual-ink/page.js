@@ -126,8 +126,13 @@
     // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
     // const nibs = all('.wz-ink-row-body .wz-ink-nibs .wz-ink-nib').map((b) => text(b));
     const nibs = all('.wz-ink-row-body .wz-ink-nibs .wz-ink-nib').map((b) => b.getAttribute('aria-label'));
-    ok('F6: opening Brushes folds the other rows away: only Brushes stands (arrow up) with the three brushes and the three sizes',
-      J(rows()) === J(['brushes']) && rowOpen() === 'brushes' && arrow('[data-ink-row="brushes"]') === '▴' && J(tips) === J(['Pen', 'Pencil', 'Marker']) && J(nibs) === J(['Fine', 'Regular', 'Broad']),
+    // PARKED - SUPERSEDED (VISUAL-B, Dec 24: her brushes are fourteen, not three). The original, verbatim:
+    // ok('F6: opening Brushes folds the other rows away: only Brushes stands (arrow up) with the three brushes and the three sizes',
+    // J(rows()) === J(['brushes']) && rowOpen() === 'brushes' && arrow('[data-ink-row="brushes"]') === '▴' && J(tips) === J(['Pen', 'Pencil', 'Marker']) && J(nibs) === J(['Fine', 'Regular', 'Broad']),
+    // { rows: rows(), tips, nibs });
+    const FOURTEEN = ['Pen', 'Fine Liner', 'Brush Pen', 'Marker', 'Flat Brush', 'Wash', 'Airbrush', 'Pencil', 'Charcoal', 'Crayon', 'Dot Tone', 'Hatching', 'Broad Nib', 'Sign Pen'];
+    ok('F6 [successor, fourteen brushes]: opening Brushes folds the other rows away: only Brushes stands (arrow up) with her fourteen brushes by name and the three sizes',
+      J(rows()) === J(['brushes']) && rowOpen() === 'brushes' && arrow('[data-ink-row="brushes"]') === '▴' && J(tips) === J(FOURTEEN) && J(nibs) === J(['Fine', 'Regular', 'Broad']),
       { rows: rows(), tips, nibs });
     await click('[data-ink-row="brushes"]');
     // PARKED - SUPERSEDED by VISUAL 2.4 (Dec 3: Studio has a third built row, Shapes). The original, verbatim:
@@ -151,14 +156,19 @@
     const word = q('.wz-ink-brush').getAttribute('aria-label');
     await draw([{ x: 0.2, y: 0.3 }, { x: 0.4, y: 0.34 }, { x: 0.6, y: 0.3 }]);
     const s1 = strokesOf(id)[before];
-    ok('F10: the brush button opens a short list; picking Pencil closes it, the face says Pencil, and the next stroke is drawn with it',
-      // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
-      // first.length === 3 && shut && word === 'Pencil' && !!s1 && s1.tip === 'pencil', { first, word, stroke: s1 && { tip: s1.tip, nib: s1.nib, ink: s1.ink } });
-      first.length === 3 && shut && word === 'Brush: Pencil' && !!s1 && s1.tip === 'pencil', { first, word, stroke: s1 && { tip: s1.tip, nib: s1.nib, ink: s1.ink } });
+    // PARKED - SUPERSEDED (VISUAL-B, Dec 24: her brushes are fourteen, not three). The original, verbatim:
+    // ok('F10: the brush button opens a short list; picking Pencil closes it, the face says Pencil, and the next stroke is drawn with it',
+    // // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
+    // // first.length === 3 && shut && word === 'Pencil' && !!s1 && s1.tip === 'pencil', { first, word, stroke: s1 && { tip: s1.tip, nib: s1.nib, ink: s1.ink } });
+    // first.length === 3 && shut && word === 'Brush: Pencil' && !!s1 && s1.tip === 'pencil', { first, word, stroke: s1 && { tip: s1.tip, nib: s1.nib, ink: s1.ink } });
+    ok('F10 [successor, fourteen brushes]: the brush button shows every brush, each once; picking Pencil closes it, the face says Pencil, and the next stroke is drawn with it',
+      first.length === FOURTEEN.length && new Set(first).size === first.length && shut && word === 'Brush: Pencil' && !!s1 && s1.tip === 'pencil', { first, word, stroke: s1 && { tip: s1.tip, nib: s1.nib, ink: s1.ink } });
     await click('.wz-ink-brush'); await click('.wz-ink-recent [data-recent-tip="marker"]'); await click('.wz-ink-brush');
     const order = listed();
     await click('.wz-ink-brush');
-    ok('F11: the list holds her last brushes, newest first', J(order) === J(['marker', 'pencil', 'pen']) && !q('.wz-ink-recent'), { order });
+    // PARKED - SUPERSEDED (VISUAL-B, Dec 24: her brushes are fourteen, not three). The original, verbatim:
+    // ok('F11: the list holds her last brushes, newest first', J(order) === J(['marker', 'pencil', 'pen']) && !q('.wz-ink-recent'), { order });
+    ok('F11 [successor, fourteen brushes]: the list begins with her last brushes, newest first', J(order.slice(0, 3)) === J(['marker', 'pencil', 'pen']) && order.length === FOURTEEN.length && !q('.wz-ink-recent'), { order });
 
     // PARKED - SUPERSEDED by VISUAL 1a.2 (any size): minus and plus step a number, not the three nib words. The original, verbatim:
     // await click('.wz-ink-size-up');

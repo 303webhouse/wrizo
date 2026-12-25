@@ -47,6 +47,8 @@ try { await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.forward-only-editor') || !!(window.__errs && window.__errs.length)", { label: 'the page', timeout: 20000 }).catch(() => {});
     await sleep(1400);
   };
+  // (Fable, Dec 25: what is inside the fold comes on its first opening, over the wire, so the reading waits for it and not for a clock)
+  const stands = () => app.waitFor("[...document.querySelectorAll('.wz-page-setup')].some((e) => e.getClientRects().length > 0)", { label: 'Page Setup inside its fold', timeout: 8000 }).catch(() => {});
   const frontOpen = async () => {
     const shut = await ev("!document.querySelector('.wz-sliver[data-open=\"true\"]')");
     return shut ? press("document.querySelector('.wz-sliver-grip')", 'the Front grip') : true;
@@ -69,6 +71,7 @@ try { await withHarness(async (app) => {
 // SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is a fold on the Text tab, no foot icon). P1, P3 and P4 reached it by the icon and by the kind button's row. As they stood, verbatim:
 //   await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon');
   await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
+  await stands();
   const s1 = await state();
   ok('P1 [Machina]: the TEXT tab opens, Page Setup stands and reads 1.6 and Normal, nothing thrown', reads(s1, 'machina'), J({ grip, tab, ...s1 }));
 
@@ -83,6 +86,8 @@ try { await withHarness(async (app) => {
 //   const narrow = await press("[...document.querySelectorAll('.wz-page-setup [role=\"radio\"]')].find((b) => b.getClientRects().length && b.textContent.trim() === 'Narrow')", 'Narrow');
 // P3 now presses Narrow in SECTION SETUP: it writes this Section only, so the other two Pages of the Doc stay as P5 reads them (Page Setup would dress all three; PS3 in page-section-setup-dec18.mjs reads that)
   await press("document.querySelector('[data-text-fold=\"sectionsetup\"]')", 'the Section Setup fold');
+  // what is inside a fold is fetched when it first opens: wait for its Narrow (Fable, Dec 25)
+  await app.waitFor("[...document.querySelectorAll('[data-text-fold-body=\"sectionsetup\"] .wz-page-setup [role=\"radio\"]')].some((b) => b.getClientRects().length && b.textContent.trim() === 'Narrow')", { label: 'Narrow inside the Section Setup fold', timeout: 8000 }).catch(() => {});
   const narrow = await press("[...document.querySelectorAll('[data-text-fold-body=\"sectionsetup\"] .wz-page-setup [role=\"radio\"]')].find((b) => b.getClientRects().length && b.textContent.trim() === 'Narrow')", 'Narrow');
   const saved = await ev('window.wrizoFlushNow(); true').then(() => app.localJSON('writer-studio-journal-entries')).then((rows) => ((rows || []).find((r) => r.id === 'ps-machina') || {}).pageSettings || null).catch((e) => String(e));
   ok('P3 [Machina]: pressing Narrow saves a whole record, her kind kept', narrow && !!saved && saved.margins === 'narrow' && saved.lineSpacing === 1.6 && saved.kind === 'research' && !!saved.pageNumbers && !!saved.headers && !!saved.footers, J({ narrow, saved }));
@@ -97,6 +102,7 @@ try { await withHarness(async (app) => {
     const kind = true;
     // P3 wrote Narrow to the first Section, which is the Page's reading; each Page here is read in its own Section Setup fold
     const item = await press("document.querySelector('[data-text-fold=\"sectionsetup\"]')", 'the Section Setup fold');
+    await stands();
     const s = await state();
 // SUPERSEDED (POLISH, Dec 18): the name read the kind button's row. As it stood, verbatim:
 // ok(`P4 [${name}]: the kind button's Page Setup stands and reads 1.6 and Normal, nothing thrown`, reads(s, theme), J({ g, sec, kind, item, ...s }));
