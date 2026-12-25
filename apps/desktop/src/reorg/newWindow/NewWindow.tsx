@@ -65,8 +65,8 @@ function Window({ ask }: { ask: NewAsk }) {
   const mineCount = mine.length + myBoards.length;
   const projects = useMemo(() => railProjects(''), []);
   const placeName = place === null ? t('nwOnItsOwn') : projects.find((p) => p.id === place)?.name ?? t('reorgUntitled');
-  // the Board column holds the Visual presets too, as the old Boards list did (Fable, Dec 25, 5:01 am): a press makes the Board from it
-  const items = useMemo(() => [...libraryItems(t, DECKS), ...VISUAL_PRESETS.map((v) => ({ kind: 'deck' as const, id: v.id, name: t(v.nameTerm), family: null, words: [] as string[] }))], [t]);
+  // the Board column holds the Visual presets too, as the old Boards list did (Fable, Dec 25, 5:01 am): a press makes the Board from it; what each makes is searched with its name, so "comic" finds Thumbnail Sheet, Manga Five and Scroll Strip as well
+  const items = useMemo(() => [...libraryItems(t, DECKS), ...VISUAL_PRESETS.map((v) => ({ kind: 'deck' as const, id: v.id, name: t(v.nameTerm), family: null, words: [v.makesTerm, v.note.line].map((k) => t(k).toLowerCase()) }))], [t]);
   // nothing typed: by family, by name inside each. Typed: one flat list, nearest first
   const found = useMemo(() => (query.trim() ? searchLibrary(items, query) : []), [items, query]);
   const groups = useMemo(() => (query.trim() ? [] : GROUPS.filter((g) => !only || g.id === only)
