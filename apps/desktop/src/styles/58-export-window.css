@@ -322,6 +322,12 @@
 :root[data-flux3][data-theme='flux'] :is(.wz-export-icon, .wz-export-btn):hover{ background:#0A2A33; }
 :root[data-flux3][data-theme='flux'] .wz-export-close{ border-color:transparent; background:none; }
 
+/* RAIL NAMES ON THE TOP ROW (Fable, Dec 25, 1:43 am): New Note, Export and Search wear their word beside the icon. A named door takes its word's width; the bar keeps its height */
+:root:root:root[data-theme] .reorg-top :is(.reorg-top-notes, .reorg-top-search)[data-named]{ width:auto; min-width:max(28px, var(--sz-bar-btn, 28px)); padding:0 8px; gap:6px; white-space:nowrap; }
+.reorg-top-word{ font-family:var(--font-ui); font-size:max(11px, var(--sz-bar-words, 11px)); line-height:1; letter-spacing:.08em; text-transform:uppercase; }
+/* Nomad rings a sign on hover: round the icon of a named door, not its word */
+:root[data-nomad][data-theme='nomad'] .reorg-top :is(.reorg-top-notes, .reorg-top-search)[data-named]::after{ left:16px; }
+
 /* NOMAD: square, no edges on the cards, the chosen picture in a circle, his Export glyph in the head, rows of 44, the taller window; its own colours by night and by day. */
 /* Nomad lights its New Note sign while the note's box is open (nomad-notes.css); Export wears the same dress and stays as it was */
 :root[data-nomad][data-theme='nomad']:has(.wz-note-box) .reorg-top-notes.reorg-top-export:not(:hover){ color:var(--text-mid); }

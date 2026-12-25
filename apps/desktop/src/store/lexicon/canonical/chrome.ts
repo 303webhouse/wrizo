@@ -3780,6 +3780,7 @@ export const CANONICAL_CHROME = {
   exportProjectScript: 'A Screenplay: Export It From Its Own Page',
   exportProjectSettings: 'Each Page Keeps Its Own Page Settings',
   exportTickAllPages: 'Tick Every Page',
+  topNoteWord: 'Note',
   exportTopTip: 'Download Word or PDF',
   exportTopTipScript: 'Download PDF or Final Draft',
   publishNothingPosted: 'Nothing is posted. This is how it will look.',

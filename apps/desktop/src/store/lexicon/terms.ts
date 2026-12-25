@@ -1322,7 +1322,7 @@ export type DeskTermId =
   | 'figOutPicture' | 'figOutMissing'
   // your world in the Export window (EXPORT; reorg/ExportWorldPack.tsx)
   | 'exportScopeProject' | 'exportProjectHeadOne' | 'exportProjectHead' | 'exportProjectOf' | 'exportProjectSections' | 'exportProjectScript' | 'exportProjectSettings' | 'exportTickAllPages'
-  | 'exportTopTip' | 'exportTopTipScript' | 'publishNothingPosted'
+  | 'topNoteWord' | 'exportTopTip' | 'exportTopTipScript' | 'publishNothingPosted'
   | 'exportScopePage' | 'exportScopeWorld' | 'exportWorldName' | 'exportPackIn' | 'exportPackCard' | 'exportPackCards' | 'exportPackNone' | 'exportPackSecrets' | 'exportNotesFolder' | 'exportNotesFolderFor' | 'exportGoNotes' | 'exportNotesPicture' | 'exportPackConnected' | 'exportPackChart'
   // this Board, its Sheets (EXPORT; reorg/ExportBoard.tsx)
   | 'exportScopeBoard' | 'exportSheetOne' | 'exportSheets' | 'exportStaysOutOne' | 'exportStaysOut' | 'exportDrawingSheets'
