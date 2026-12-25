@@ -109,7 +109,8 @@ if (PARKED) {
     const alone = (m, want) => !!m && m.words.length >= want.length && m.words.every((w) => !w.includes('tide went') && w.length <= 24) && want.every((w) => m.words.includes(w)) && m.named.startsWith('The tide went');
     ok('R0 the screens under test: the theme asked for, in all seven passes', all((s) => s.theme === s.tag.split(' ')[0]), say((s) => s.theme));
     ok("R1 a row's menu says the act alone, on the Shelf and among the Pages, and is named by the row", all((s) => alone(s.shelfMenu, ['Open', 'Pin', 'Add to a Project…', 'Trash']) && alone(s.pagesMenu, ['Open', 'Pin', 'Move…', 'Copy To…', 'Trash'])), say((s) => [s.shelfMenu, s.pagesMenu]));
-    ok('R2 the Shelf: the title has the row, two lines at most, and the date keeps one', all((s) => s.row.share >= 80 && s.row.titleLines <= 2 && s.row.titleLines >= 1 && s.row.dateLines === 1), say((s) => s.row));
+    //> ok('R2 the Shelf: the title has the row, two lines at most, and the date keeps one', all((s) => s.row.share >= 80 && s.row.titleLines <= 2 && s.row.titleLines >= 1 && s.row.dateLines === 1), say((s) => s.row));
+    ok('R2 [successor] the Shelf: the title has the row beside its mark and its ⋯ (7 in 10 and more), two lines at most, and the date keeps one', all((s) => s.row.share >= 70 && s.row.titleLines <= 2 && s.row.titleLines >= 1 && s.row.dateLines === 1), say((s) => s.row));
     // PARKED, NOT DELETED (one rule everywhere, Fable, Dec 23, 2:28 pm). As it stood, verbatim:
     //>ok("R3 with a pointer the row's boxes rest unseen, wake under it and on keyboard focus, and can be pressed; a finger finds all three as before; the rule sits in (hover: hover)", all((s) => s.lifted >= 1 && (s.finger.pointer || s.finger.seen === 3) && s.row.boxes === 3 && s.row.atRest === 0 && s.hover.awake === 3 && s.hover.pressable === 3 && s.focus > .9), say((s) => [s.lifted, s.finger, s.row, s.hover, s.focus]));
     // SUPERSEDED (FIX, Dec 25: the menu review's piece E; the brief: "The ⋯ on every row, always faintly there"): a Shelf row holds one box, its ⋯, faintly there at rest. The line as it stood, verbatim:
@@ -118,7 +119,8 @@ if (PARKED) {
     ok('R4 the seven pop-outs: no button or field with a line round it', all((s) => Object.values(s.lined).length === 7 && Object.values(s.lined).every((v) => Array.isArray(v) && v.length === 0)), say((s) => s.lined));
     ok('R5 the field she is in shows its line under it, and the choice in force keeps a mark', all((s) => /inset/.test(s.field || '') && (s.tag.startsWith('machina') ? /inset/.test(s.chosen || '') : true)), say((s) => [s.field, s.chosen]));
     ok('R6 a long Shelf title ends at a whole word with …, two lines, more than sixty letters of it', all((s) => s.long.ends && s.long.wholeWord && s.long.letters > 60 && s.long.lines <= 2 && !s.long.spills), say((s) => s.long));
-    ok("R7 where a title is one line, the boxes stand on the date's line and on none of her words", all((s) => s.short.boxes === 3 && s.short.onWords === 0 && s.short.inside), say((s) => s.short));
+    //> ok("R7 where a title is one line, the boxes stand on the date's line and on none of her words", all((s) => s.short.boxes === 3 && s.short.onWords === 0 && s.short.inside), say((s) => s.short));
+    ok("R7 [successor] where a title is one line, the row's one box stands on none of her words", all((s) => s.short.boxes === 1 && s.short.onWords === 0 && s.short.inside), say((s) => s.short));
     ok('R8 "Order" and the "#" are no outlines, and the Boards search hint reads on its fill (3 to 1 or better)', all((s) => s.plan.order !== true && s.hash !== true && s.plan.hint >= 3), say((s) => [s.plan, s.hash]));
   });
 

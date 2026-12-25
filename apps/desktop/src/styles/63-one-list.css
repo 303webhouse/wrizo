@@ -25,7 +25,7 @@
 :root .wz-onelist button.wz-one-new{ display:inline-flex; align-items:center; gap:6px; width:auto; height:40px; margin:0; padding:0 16px; border:0; border-radius:4px; background:var(--drawn-ink, currentColor); color:var(--drawn-ground, var(--desk-ground)); font-size:15px; font-weight:600; cursor:pointer; }
 .wz-one-tabs{ display:flex; flex-wrap:wrap; gap:4px; }
 /* below 1600 the five doors are words without icons, on one line (Fable, 4:39 am); the Trash keeps its mark, having no word */
-@media (max-width:1599px){ :root .wz-onelist .wz-one-tabs{ flex-wrap:nowrap; } :root .wz-onelist .wz-one-tabs button{ padding:0 9px; } :root .wz-onelist .wz-one-tabs button[data-tab]:not([data-tab='trash']) svg{ display:none; } }
+@media (max-width:1599px){ .wz-onelist{ padding-left:14px; padding-right:14px; } :root .wz-onelist button.wz-one-open{ gap:10px; } :root .wz-cascade-panel[data-category]:not(#_) .wz-onelist .wz-row-more{ width:28px; } :root .wz-onelist .wz-one-tabs{ flex-wrap:nowrap; } :root .wz-onelist .wz-one-tabs button{ padding:0 9px; } :root .wz-onelist .wz-one-tabs button[data-tab]:not([data-tab='trash']) svg{ display:none; } }
 :root .wz-onelist .wz-one-tabs button{ display:flex; align-items:center; gap:7px; height:36px; padding:0 12px; border:0; border-radius:4px; background:var(--one-fill); color:var(--drawn-ink, inherit); font-size:14px; cursor:pointer; }
 :root .wz-onelist .wz-one-tabs button[aria-selected='true']{ background:var(--drawn-ink, currentColor); color:var(--drawn-ground, var(--desk-ground)); }
 .wz-one-project{ display:flex; align-items:center; gap:12px; padding:2px 8px; }
