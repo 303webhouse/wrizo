@@ -54,7 +54,7 @@ export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, onN
   // Esc shuts it, and the first row takes the keyboard
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    (root.current?.querySelector<HTMLElement>('.board-dest-row, .btn-quiet') ?? root.current?.querySelector<HTMLElement>('.wz-place-new'))?.focus();
+    root.current?.querySelector<HTMLElement>('.wz-place-new, .board-dest-row, .btn-quiet')?.focus();   // the first row as they stand, as in a menu
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } };
     window.addEventListener('keydown', esc, true);
     return () => window.removeEventListener('keydown', esc, true);
