@@ -321,6 +321,9 @@ export function useCascade({ subject, project, navigate }: CascadeProps): { stri
   const cameFrom = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const keep = (e: FocusEvent) => { const t = e.target as HTMLElement | null; if (t && !t.closest?.('.wz-strip, .desk-frame-cascade-anchor')) cameFrom.current = t; };
+    // her Page may hold the keyboard before this listens (it takes it as it arrives): that place is kept too, or the first Escape of a visit gave the keyboard to the rail
+    const now = document.activeElement as HTMLElement | null;
+    if (now && now !== document.body && !now.closest?.('.wz-strip, .desk-frame-cascade-anchor')) cameFrom.current = now;
     document.addEventListener('focusin', keep);
     return () => document.removeEventListener('focusin', keep);
   }, []);
