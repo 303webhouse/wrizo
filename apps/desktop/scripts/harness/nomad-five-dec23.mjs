@@ -73,7 +73,9 @@ await withHarness(async (app) => {
     // SUPERSEDED (Dec 25, piece H: a Board's own doors (Pages, Start Pages) stand under More), verbatim:
     //> o.none = await ev(DOORS); await ev("[...document.querySelectorAll('.board-door')].find((e) => e.getBoundingClientRect().width > 0)?.click(); null"); await sleep(1600); o.led = await ev("[location.hash, !!document.querySelector('.forward-only-editor, .mode-page')]");
     await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(400);
-    o.none = await ev(DOORS); await ev("[...document.querySelectorAll('.board-door')].find((e) => e.getBoundingClientRect().width > 0)?.click(); null"); await sleep(1600); o.led = await ev("[location.hash, !!document.querySelector('.forward-only-editor, .mode-page')]");
+    // SUCCESSOR (POLISH, Dec 25: the door under More is a row of that menu, not a .board-door). The press as it stood:
+    //> [...document.querySelectorAll('.board-door')].find((e) => e.getBoundingClientRect().width > 0)?.click()
+    o.none = await ev(DOORS); await ev("[...document.querySelectorAll('[data-board-door=page]')].find((e) => e.getBoundingClientRect().width > 0)?.click(); null"); await sleep(1600); o.led = await ev("[location.hash, !!document.querySelector('.forward-only-editor, .mode-page')]");
     await ev("window.wrizoPairPages ? window.wrizoPairPages('fv-board', 'fv-page') : null"); await ev("document.querySelector('.forward-only-editor')?.focus(); null"); await app.typeKeys('The first words of it'); await sleep(2600);
     // SUPERSEDED (Dec 25, piece H: a Board's own doors (Pages, Start Pages) stand under More), verbatim:
     //> await go('fv-board', null, '.board-canvas [data-box-id="f1"]'); o.some = await ev(DOORS); o.paired = await still(); D.push(o);
