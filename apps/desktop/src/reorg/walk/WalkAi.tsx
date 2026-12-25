@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { AiMark } from '../../components/AiMark';
 import { apiTutorWalk } from '../../store/api';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { DrawerNote } from '../../components/DrawerNote';
@@ -80,12 +81,12 @@ export function WalkAi({ pageId, step, steps, structure, note, stepOf, style }: 
           <div className="wz-walk-ai-scroll" ref={endRef}>
             <section className="wz-lens">
               <button type="button" className="wz-lens-head" id="wz-walk-lens-head" aria-expanded={open} aria-controls="wz-walk-lens-body" onClick={() => setOpen((o) => !o)}>
-                <span>{step.title}</span><span className="wz-lens-chev" aria-hidden="true">{open ? '▾' : '▸'}</span>
+                <span>{step.title}</span><span className="wz-lens-chev" data-open={open ? 'true' : undefined} aria-hidden="true">›</span>
               </button>
               {open && (
                 <ul className="wz-lens-prompts" id="wz-walk-lens-body" aria-labelledby="wz-walk-lens-head">
                   {questions.map((q) => (
-                    <li key={q}><button type="button" className="wz-lens-prompt" data-walk-ask={q} aria-disabled={sending} onClick={() => ask(q)}>{q}</button></li>
+                    <li key={q}><button type="button" className="wz-lens-prompt" data-walk-ask={q} aria-disabled={sending} onClick={() => ask(q)}>{q} <AiMark /></button></li>
                   ))}
                 </ul>
               )}
@@ -99,7 +100,7 @@ export function WalkAi({ pageId, step, steps, structure, note, stepOf, style }: 
               {sending && <p className="wz-walk-small">{t('tutorConversationSending')}</p>}
               {thread.status === 'error' && (
                 <p className="wz-walk-small">{t('tutorConversationError')}{' '}
-                  <button type="button" className="wz-walk-ai-retry" data-walk-retry="" onClick={() => { toBox(); void retryWalk(key, apiTutorWalk); }}>{t('tutorConversationRetry')}</button>
+                  <button type="button" className="wz-walk-ai-retry" data-walk-retry="" onClick={() => { toBox(); void retryWalk(key, apiTutorWalk); }}><AiMark /> {t('tutorConversationRetry')}</button>
                 </p>
               )}
             </div>
@@ -108,7 +109,7 @@ export function WalkAi({ pageId, step, steps, structure, note, stepOf, style }: 
           <div className="wz-walk-ai-row">
             <input ref={boxRef} type="text" className="wz-walk-ai-input" data-walk-own="" value={own} maxLength={4000} placeholder={t('guideWalkAskHint')} aria-label={t('guideWalkAskHint')}
               onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); askOwn(); } }} />
-            <button type="button" className="wz-walk-ai-send" data-walk-send="" disabled={!own.trim() || sending} onClick={askOwn}>{t('tutorConversationSend')}</button>
+            <button type="button" className="wz-walk-ai-send" data-walk-send="" disabled={!own.trim() || sending} onClick={askOwn}>{t('tutorConversationSend')} <AiMark /></button>
             <DrawerNote label={t('guideWalkAskTravelsLabel')}>{t('guideWalkAskTravels')}</DrawerNote>
           </div>
           <MadeByAi />

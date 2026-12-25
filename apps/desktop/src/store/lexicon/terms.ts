@@ -338,6 +338,7 @@ export type DeskTermId =
   // the disclosure's v3 body: v2 plus the writer's Bible as a third traveler [deskLexicon §10]
   | 'tutorDisclosureBodyV3'
   // the disclosure's v4 body, rendered above v3 (v3 stands verbatim beneath it, unedited) [deskLexicon §11]
+  | 'settingsFreePrompts' | 'fbOnPage' | 'fbTitle' | 'fbAsk' | 'fbAskNote' | 'fbReadyReader' | 'fbReadyFacts' | 'fbReadySlow' | 'fbOwn' | 'fbChecks' | 'fbChecksSub' | 'fbKeeps' | 'fbFactsOne' | 'fbFactsMany'   // menus piece D
   | 'tutorDisclosureBodyV4'
   // the agreement before her first send, and the line under Ask [components/TutorAgree.tsx]
   | 'tutorAgreeLine' | 'tutorAgreeYes' | 'tutorMadeByAi'
