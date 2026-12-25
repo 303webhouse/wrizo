@@ -80,6 +80,10 @@ try {
   const board = { id: 'b', pageType: 'board', text: 'Ideas', boxes: [] }, notes = { ...board, system: 'notes' }, page = { id: 'p', pageType: 'manuscript', text: 'x' };
   const wrong = [['footnote', board], ['margins', null], ['names', board], ['ink', null], ['plan', notes], ['listen', board], ['feedback', notes], ['export', null]].filter(([id, e]) => H.opensHere(by(id), e)).map(([id]) => id);
   const shut = [['footnote', page], ['feedback', board], ['themes', null], ['trash', notes], ['settings', null]].filter(([id, e]) => !H.opensHere(by(id), e)).map(([id]) => id);
+  // Export on a Board only where it holds a Sheet (Fable, Dec 25, 4:00 am): a plain Board has nothing to go out
+  const sheeted = { ...board, boxes: [{ id: 's', kind: 'ink', sheet: 'wide', strokes: [] }] };
+  if (H.opensHere(by('export'), board)) wrong.push('export on a plain Board');
+  if (!H.opensHere(by('export'), sheeted)) shut.push('export on a Board with a Sheet');
   ok('F7 a tool that opens a menu is offered only where that menu is, and no other is held back', loose.length === 0 && wrong.length === 0 && shut.length === 0, { loose, wrong, shut });
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); failed += 1; }
 console.log(failed === 0 && total === EXPECTED ? `\nFIND-OR-DO-UNIT-DEC25 VERIFY: PASS (${total} checks)` : `\nFIND-OR-DO-UNIT-DEC25 VERIFY: FAIL - ${failed}/${total} failed (of ${EXPECTED})`);
