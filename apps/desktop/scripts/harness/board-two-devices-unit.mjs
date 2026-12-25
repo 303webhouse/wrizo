@@ -184,7 +184,9 @@ await run('B9', async () => {
   await B.edit(rewrite('old', 'the phone says')); await B.sync();
   await settle(A, B);
   const s = all(A, B);
-  ok('B9: both rewrote one Card: the account and both devices end with the same words', s.account === s.desk && s.desk === s.phone && /^(the desk says|the phone says) \+ other$|^other \+ (the desk says|the phone says)$/.test(s.account), s);
+  // PARKED, verbatim: ok('B9: both rewrote one Card: the account and both devices end with the same words', s.account === s.desk && s.desk === s.phone && /^(the desk says|the phone says) \+ other$|^other \+ (the desk says|the phone says)$/.test(s.account), s);
+  // SUCCESSOR (FIX, Dec 24; Fable's yes to line 9, 4:53: one Card changed on both sides keeps both, hers first): the same words everywhere, and neither side's are dropped
+  ok('B9 [successor]: both rewrote one Card: the account and both devices end with the same words, and both sides\u2019 are in it', s.account === s.desk && s.desk === s.phone && s.account.includes('the desk says') && s.account.includes('the phone says') && s.account.split('the desk says').length === 2 && s.account.split('the phone says').length === 2, s);
 });
 await run('B10', async () => {
   const { A, B } = await start();

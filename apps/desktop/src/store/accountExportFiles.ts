@@ -42,7 +42,10 @@ function stripNever(value: unknown): unknown {
 
 const rows = (n: number): string => `${n} ${n === 1 ? 'row' : 'rows'}`;
 
-export function buildExportFiles({ everythingMd, server, at = new Date() }: { everythingMd: string; server: ServerExport | null; at?: Date }): ZipFile[] {
+/** A Page with Track Changes on: its words as they stood when she turned it on or last accepted (store/track.ts). */
+export interface TrackedCopy { name: string; day: string; words: string }
+
+export function buildExportFiles({ everythingMd, server, tracked = [], at = new Date() }: { everythingMd: string; server: ServerExport | null; tracked?: TrackedCopy[]; at?: Date }): ZipFile[] {
   const enc = new TextEncoder();
   const lines: string[] = [
     'Your Wrizo download',
@@ -62,11 +65,14 @@ export function buildExportFiles({ everythingMd, server, at = new Date() }: { ev
   } else {
     lines.push('', 'You were not signed in when this was made, so this holds only what is on this device.', 'Sign in and download again to get a complete copy, including your account and settings.');
   }
+  if (tracked.length) lines.push('', 'Track Changes copies.md', '  For each Page with Track Changes on: its words as they stood when you turned it on, or last accepted.');
   lines.push('');
   const files: ZipFile[] = [
     { name: 'README.txt', data: enc.encode(lines.join('\n')) },
     { name: 'Everything.md', data: enc.encode(everythingMd) },
   ];
+  // labelled, and in this download alone (Nick's yes, Dec 24): no other way out carries the kept copy
+  if (tracked.length) files.push({ name: 'Track Changes copies.md', data: enc.encode(['# Track Changes copies', '', 'The words as they stood when you turned Track Changes on, or last accepted. Everything.md holds your Pages as they are now.', ...tracked.flatMap((c) => ['', `## ${c.name} (since ${c.day})`, '', c.words])].join('\n') + '\n') });
   if (server) {
     const copy = { format: server.format ?? 'wrizo-account-export', version: server.version ?? 1, exportedAt: server.exportedAt ?? at.toISOString(), tables: stripNever(server.tables) };
     files.push({ name: 'account-data.json', data: enc.encode(JSON.stringify(copy, null, 2)) });

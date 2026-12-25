@@ -2,6 +2,7 @@
 // sound effect, label, upright text"). A piece of lettering is a stroke that carries `letter`: where it stands, a balloon's tail, her words and their size. Its points draw the balloon or the box, so every
 // older reader shows the outline; ink.ts paints the words. Pure: no DOM, the sheet's width passed in, points normalized by it.
 import { letterOf, shapeOf } from './ink';
+import { isAlong, onName } from './inkAlong';
 import { moveHandle, shapeHandles, shapePoints, shapeStroke } from './inkShape';
 import { readLead, stripLine } from './markRuns';
 import type { Letter, LetterKind, Stroke, StrokePoint } from '../types';
@@ -59,7 +60,8 @@ export function handlesOf(stroke: Stroke): Pt[] | null {
   const shape = shapeOf(stroke);
   if (shape) return shapeHandles(shape);
   const letter = letterOf(stroke);
-  return letter ? letterHandles(letter) : null;
+  // a name along a line has no corners to pull: its line is hers, and corners would make a box of it (MAPS)
+  return letter && !isAlong(stroke) ? letterHandles(letter) : null;
 }
 
 /** The same stroke with one handle taken to `to`: a corner keeps the corner opposite; the tail moves alone. */
@@ -67,7 +69,7 @@ export function withHandle(stroke: Stroke, handle: number, to: Pt, sheetW: numbe
   const shape = shapeOf(stroke);
   if (shape) return shapeStroke(stroke, moveHandle(shape, handle, to), sheetW);
   const letter = letterOf(stroke);
-  if (!letter) return stroke;
+  if (!letter || isAlong(stroke)) return stroke;
   const end = { x: to.x, y: to.y };
   if (handle === 4) return letterStroke(stroke, { ...letter, tail: end });
   const stays = letterHandles(letter)[(handle + 2) % 4];
@@ -78,6 +80,7 @@ export function withHandle(stroke: Stroke, handle: number, to: Pt, sheetW: numbe
 export function letterAt(strokes: Stroke[], x: number, y: number): number | null {
   for (let i = strokes.length - 1; i >= 0; i--) {
     const l = letterOf(strokes[i]);
+    if (l && isAlong(strokes[i])) { if (onName(strokes[i], x, y)) return i; continue; }   // a name along a line is opened on its line (MAPS)
     if (l && x >= l.a.x && x <= l.b.x && y >= l.a.y && y <= l.b.y) return i;
   }
   return null;

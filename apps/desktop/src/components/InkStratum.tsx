@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ERASER_WIDTH, clampDelta, darkSheetInk, groupBox, inkColor, renderStroke, strokeGroupAt, translateGroup } from '../store/ink';
+import { ERASER_WIDTH, clampDelta, darkSheetInk, groupBox, inkColor, renderStroke, strokeGroupAt, translateGroup, onBrushes, RASTER_TIPS, tipOf } from '../store/ink';
 import type { Stroke, StrokeInk, StrokeNib, StrokeTip } from '../types';
 import { useInkKit } from './ink/inkKit';
+import { withGroups } from '../store/inkGroup';
 import { inkHistoryFor, inkMark, inkMeet, inkStep, inkTurn, type InkHistory } from '../store/inkHistory';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { holdInkDrawing, setInkTool, useInkTool } from './ink/inkTool';
@@ -187,7 +188,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     if (permission !== 'edit') return;
     return holdInkDrawing({ sheet: () => sheetRef.current, strokes: () => strokesRef.current, selection: () => selectRef.current?.taken() ?? [], arrange: (act) => selectRef.current?.arrange(act) });
   }, [permission, sheetRef, historyKey]);
-  useEffect(() => { if (permission === 'edit') setInkTool({ drawn: strokes.some((s) => !s.eraser) }); }, [permission, strokes, historyKey]);
+  useEffect(() => { if (permission === 'edit') setInkTool({ drawn: strokes.some((s) => !s.eraser), textured: strokes.some((s) => !s.eraser && RASTER_TIPS.includes(tipOf(s))) }); }, [permission, strokes, historyKey]);
 
   // Repaint committed ink whenever the stroke set changes. Nothing animates —
   // this is a static repaint, so `prefers-reduced-motion` needs no branch.
@@ -215,6 +216,9 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     return () => ro.disconnect();
   }, [sheetRef]);
 
+  // one of the library's brushes under a painter that drew before the library came: painted again
+  useEffect(() => onBrushes(() => paintCommitted(committedRef.current, sheetRef.current, strokesRef.current)), [sheetRef]);
+
   // the page tone or the theme can change under a drawing: paint it again in this sheet's colours
   useEffect(() => {
     if (typeof MutationObserver === 'undefined') return;
@@ -222,7 +226,7 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     const mo = new MutationObserver(again);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-page', 'data-theme', 'data-arbor2-room', 'data-machina2-room', 'data-nomad-room', 'data-cast'] });
     // a map's rivers, roads and borders are drawn by the look that lies on it: again when the look changes, and when its hand arrives (store/mapLines.ts). A sheet with none of them is left alone
-    const lines = () => { if (strokesRef.current.some((s) => s.line)) again(); };
+    const lines = () => { if (strokesRef.current.some((s) => s.line || s.along)) again(); };   // and a name along a line, when its face arrives (MAPS)
     const board = sheetRef.current?.closest('.board-canvas');   // the look is said on the Board's canvas, and the ink's sheet lies inside it
     if (board) mo.observe(board, { attributes: true, attributeFilter: [LINE_LOOK] });
     // a look's picture brings its own paper, and her ink's colour on it (map-looks.css): painted again, where that changes it, when one is laid on the Board or taken off (MAPS)
@@ -338,7 +342,8 @@ export function InkStratum({ permission, sheetRef, strokes, onCommit, pen, erase
     // a double-click on ink arms its group; one on bare text does nothing at all, so the browser's word selection stands [InkStratum §15]
     const onDblClick = (e: MouseEvent) => {
       const { x, y, w } = norm(e);
-      const group = strokeGroupAt(strokesRef.current, x, y, w);
+      const near = strokeGroupAt(strokesRef.current, x, y, w);
+      const group = near ? withGroups(strokesRef.current, near) : null;   // a group she made comes whole
       if (!group) { if (armedRef.current) disarm(); return; }
       e.preventDefault();
       e.stopPropagation();

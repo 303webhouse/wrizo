@@ -8,16 +8,18 @@ import { newSheet } from './inkSheet';
 import { shapeStroke } from './inkShape';
 import type { Box, SheetShape, Stroke, StrokeShapeKind } from '../types';
 
-export type VisualPreset = 'thumbnail' | 'comic' | 'storyboard' | 'map' | MorePreset | FigurePreset;
+export type VisualPreset = 'thumbnail' | 'comic' | 'storyboard' | 'map' | MorePreset | FigurePreset | GridPreset;
 /** the four more (Fable, Dec 24, next wave two 1c): each an ordinary Board of Sheets and Cards, no new shape of Sheet */
 export type MorePreset = 'character' | 'beats' | 'dummy' | 'spread';
 /** the four of wave three (Fable, Dec 24, 2:30 pm): frames or faint shapes drawn on the Sheets themselves, and a wall of Cards */
 export type FigurePreset = 'ekonte' | 'chart' | 'graphic' | 'loop';
+/** the other page grids (Fable, Dec 24, wave four): page Sheets with their panels drawn, beside Comic Pages */
+export type GridPreset = 'splash' | 'manga' | 'yonkoma' | 'scroll';
 
 /** The answers a preset's deal question may give; none = it asks nothing. */
-export const VISUAL_ANSWERS: Record<VisualPreset, readonly string[]> = { thumbnail: ['8', '16', '24'], comic: ['4', '8', '12'], storyboard: [], map: [], character: [], beats: [], dummy: [], spread: [], ekonte: [], chart: [], graphic: [], loop: [] };
+export const VISUAL_ANSWERS: Record<VisualPreset, readonly string[]> = { thumbnail: ['8', '16', '24'], comic: ['4', '8', '12'], storyboard: [], map: [], character: [], beats: [], dummy: [], spread: [], ekonte: [], chart: [], graphic: [], loop: [], splash: ['4', '8', '12'], manga: ['4', '8', '12'], yonkoma: ['4', '8', '12'], scroll: ['4', '8', '12'] };
 
-const SHEETS: Record<Exclude<VisualPreset, 'map' | MorePreset | FigurePreset>, { shape: SheetShape; across: number; count: number; prompted: boolean }> = {
+const SHEETS: Record<Exclude<VisualPreset, 'map' | MorePreset | FigurePreset | GridPreset>, { shape: SheetShape; across: number; count: number; prompted: boolean }> = {
   thumbnail: { shape: 'page', across: 8, count: 8, prompted: true },
   comic: { shape: 'page', across: 4, count: 4, prompted: false },
   storyboard: { shape: 'frame', across: 4, count: 12, prompted: true },
@@ -36,6 +38,17 @@ const FAINT = 0.3;          // a shape to draw over, seen through
 // Chart Sketch's line and dots, in a frame's own units (x across 0 to 1, y down in the same unit; a frame is 0.5625 tall)
 const TREND: readonly (readonly [number, number])[] = [[0.14, 0.43], [0.34, 0.31], [0.52, 0.35], [0.7, 0.19], [0.88, 0.11]];
 const DOTS: readonly (readonly [number, number])[] = [[0.2, 0.41], [0.3, 0.34], [0.38, 0.38], [0.47, 0.29], [0.55, 0.31], [0.63, 0.21], [0.71, 0.25], [0.8, 0.14], [0.86, 0.18]];
+
+// the panels of the other grids, each [left, top, right, bottom] in a page Sheet's own units (x 0 to 1 across, y 0 to 1.5 down), listed in the order they are read
+type Panel = readonly [number, number, number, number];
+export const GRID_PANELS: Record<GridPreset, readonly Panel[]> = {
+  splash: [[0.05, 0.05, 0.95, 0.75], [0.05, 0.78, 0.485, 1.1], [0.515, 0.78, 0.95, 1.1], [0.05, 1.13, 0.337, 1.45], [0.357, 1.13, 0.643, 1.45], [0.663, 1.13, 0.95, 1.45]],
+  manga: [[0.45, 0.05, 0.95, 0.5], [0.05, 0.05, 0.42, 0.5], [0.05, 0.53, 0.95, 1.0], [0.6, 1.03, 0.95, 1.45], [0.05, 1.03, 0.57, 1.45]],
+  yonkoma: [[0.2, 0.05, 0.8, 0.3775], [0.2, 0.4075, 0.8, 0.735], [0.2, 0.765, 0.8, 1.0925], [0.2, 1.1225, 0.8, 1.45]],
+  scroll: [[0.08, 0.05, 0.92, 0.45], [0.08, 0.6, 0.92, 0.85], [0.08, 1.0, 0.92, 1.45]],
+};
+const RIGHT_TO_LEFT: readonly GridPreset[] = ['manga', 'yonkoma'];   // the Sheets of these two stand right to left
+export const isGrid = (p: VisualPreset): p is GridPreset => p in GRID_PANELS;
 
 export interface VisualPieces { boxes: Box[]; strokes: Stroke[]; firstId: string | null }
 
@@ -159,6 +172,24 @@ export function visualPieces(preset: VisualPreset, answer: string | null, prompt
         made.push({ ...card(x, top, w, LANE_H, ''), text: lane });
         for (let k = 0; k < 4; k += 1) made.push(card(x, top + LANE_H + NOTES_GAP + k * (NOTES_H + NOTES_GAP), w, NOTES_H, promptText));
       });
+    }
+    return { boxes: made, strokes: [], firstId: made[0]?.id ?? null };
+  }
+
+  // ---- the other page grids: a page Sheet with its panels, and a note; four to a row, or one under the next where it is read by scrolling
+  if (isGrid(preset)) {
+    const count = answer !== null && VISUAL_ANSWERS[preset].includes(answer) ? Number(answer) : 4;
+    const scroll = preset === 'scroll', across = scroll ? 1 : 4, cell = (1 - 2 * LEFT) / 4;
+    const w = scroll ? 0.3 : cell - BETWEEN, h = (w * 3) / 2;
+    const made: Box[] = [];
+    for (let i = 0; i < count; i += 1) {
+      const col = RIGHT_TO_LEFT.includes(preset) ? across - 1 - (i % across) : i % across;
+      const x = scroll ? LEFT : LEFT + col * cell + BETWEEN / 2;
+      const y = top + Math.floor(i / across) * (scroll ? h + BETWEEN : h + NOTES_GAP + NOTES_H + ROW_GAP);
+      const groupId = newId();
+      const panels = GRID_PANELS[preset].map(([ax, ay, bx, by]) => shapeStroke({ points: [] }, { kind: 'frame', a: { x: ax, y: ay }, b: { x: bx, y: by } }, 1));
+      made.push({ ...newSheet('page', newId(), y, ++z), x, w, h, strokes: panels, groupId });
+      made.push(scroll ? card(x + w + 2 * NOTES_GAP, y, 0.3, NOTES_H, '', groupId) : card(x, y + h + NOTES_GAP, w, NOTES_H, '', groupId));
     }
     return { boxes: made, strokes: [], firstId: made[0]?.id ?? null };
   }

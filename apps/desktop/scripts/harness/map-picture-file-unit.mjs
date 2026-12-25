@@ -56,7 +56,10 @@ const { pictureName, atDpi } = m.exports;
   const asked = files.filter((f) => /\bimport\('[^']*\/savePicture'\)/.test(lf(fs.readFileSync(new URL(f, SRC), 'utf8'))));
   // SUPERSEDED (Dec 24, EXPORT: Your World's Export window has Save as Picture too, the Look strip's own writer asked for the same way, when she presses), the old line verbatim:
   // ok(files.length > 200 && plain.length === 0 && asked.length === 1 && asked[0] === 'studio/map/looks/MapLooks.tsx', 'F3 the picture\'s code is asked for only when she presses, from the Look strip', J({ read: files.length, plain, asked }));
-  ok(files.length > 200 && plain.length === 0 && asked.length === 2 && asked.includes('studio/map/looks/MapLooks.tsx') && asked.includes('reorg/ExportWorldPack.tsx'), 'F3 the picture\'s code is asked for only when she presses, from the Look strip and from Your World\'s Export window', J({ read: files.length, plain, asked }));
+  // SUPERSEDED (Fable, Dec 24, L118: the 3D file's writer lays the same picture over the land, and is itself asked for only at the press), the old line verbatim:
+  // ok(files.length > 200 && plain.length === 0 && asked.length === 2 && asked.includes('studio/map/looks/MapLooks.tsx') && asked.includes('reorg/ExportWorldPack.tsx'), 'F3 the picture\'s code is asked for only when she presses, from the Look strip and from Your World\'s Export window', J({ read: files.length, plain, asked }));
+  const plain3d = files.filter((f) => /^\s*(import|export)\b(?!\s+type\b)[^;(]*from\s+'[^']*\/save3d'/m.test(lf(fs.readFileSync(new URL(f, SRC), 'utf8'))));
+  ok(files.length > 200 && plain.every((f) => f === 'studio/map/looks/save3d.ts') && plain3d.length === 0 && asked.length === 2 && asked.includes('studio/map/looks/MapLooks.tsx') && asked.includes('reorg/ExportWorldPack.tsx'), 'F3 the picture\'s code is asked for only when she presses, from the Look strip and from Your World\'s Export window', J({ read: files.length, plain, plain3d, asked }));
 }
 
 verdict();

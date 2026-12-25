@@ -1,7 +1,7 @@
 // HER STORYBOARD AS A FILE (EXPORT; Fable, next-wave-2-brief-dec24.md, section 2; VISUAL 4.2): which Sheets of a Board go out, in what order, with which words under each, and how many Cards stay out. Then where
 // each stands on a page: frames two across and three down, upright pages three across and two down, spreads one across and three down; the Board's name at the head of page one, the page's number at the
 // foot. Pure: nothing is drawn and nothing is saved here. The drawing and the three files are reorg/boardSheetsFiles.ts.
-import type { Box, SheetShape } from '../types';
+import type { Box, SheetShape, Stroke } from '../types';
 import { boardStructure, flattenLane } from './boardStructure';
 import { liveBoxes } from './boxTombstones';
 import { sheetOf, SHEET_PX } from './inkSheet';
@@ -30,6 +30,13 @@ export function sheetsOfBoard(boxes: Box[]): BoardSheets {
 }
 
 export { holdsSheets } from './inkSheet';
+
+/** the drawing of the Sheet before this one in the Board's order (Ghost, for a storyboard and a flip book); null on the first, or where that Sheet is empty */
+export function sheetBefore(boxes: Box[], id: string): Stroke[] | null {
+  const all = sheetsOfBoard(boxes).sheets, i = all.findIndex((s) => s.box.id === id);
+  const before = i > 0 ? all[i - 1].box.strokes : null;
+  return before?.length ? before : null;
+}
 
 // ---- on the page ----
 export const SHEET_PAGE = { w: 612, h: 792, margin: 54, foot: 24, gap: 18 } as const;   // US Letter in points, three quarters of an inch all round, the number under the words

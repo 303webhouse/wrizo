@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { getJournalEntryIncludingDeleted, getTombstonedBox } from '../../store/persistence';
 import { boardDrawerLine } from '../../store/pageHome';
-import { darkSheetInk, inkColor, renderStroke } from '../../store/ink';
+import { darkSheetInk, inkColor, onBrushes, renderStroke } from '../../store/ink';
 import { SHEET_PX, sheetOf } from '../../store/inkSheet';
 import { decorateMarkdownForCard } from '../../store/draftDecoration';
 import { useLexicon } from '../../store/themeLexicon';
@@ -41,11 +41,12 @@ export function BoardOwnInk({ strokes, width, height, look }: { strokes: Stroke[
     // a look's picture brings her ink's colour with it (map-looks.css): painted again when one is laid on the Board or taken off (MAPS)
     const again = () => { ctx.clearRect(0, 0, width, height); paint(); }, papered = new MutationObserver(again);
     if (canvas.parentElement) papered.observe(canvas.parentElement, { childList: true });
+    const library = onBrushes(again);   // one of the library's brushes: painted again when it has come
     // a map's lines are in the look's own hand: painted again when it arrives, and when Nomad's room turns
-    if (!strokes.some((s) => s.line)) return () => papered.disconnect();
+    if (!strokes.some((s) => s.line)) return () => { papered.disconnect(); library(); };
     const off = whenLent(again), mo = new MutationObserver(again);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-nomad-room'] });
-    return () => { papered.disconnect(); off(); mo.disconnect(); };
+    return () => { papered.disconnect(); library(); off(); mo.disconnect(); };
   }, [strokes, width, height, look]);
   return <canvas ref={ref} aria-hidden="true" className="wz-board-own-ink" style={{ position: 'absolute', top: 0, left: 0, width, height, zIndex: 99999, pointerEvents: 'none' }} />;
 }
@@ -79,6 +80,7 @@ export function BoardInkBox({ box, pageWidthPx }: { box: Box; pageWidthPx: numbe
     paint();
     // VISUAL 2.3: words painted before their face had arrived are painted again once it has
     if (box.strokes?.some((s) => s.letter) && document.fonts && document.fonts.status !== 'loaded') void document.fonts.ready.then(() => { ctx.clearRect(0, 0, canvas.width, canvas.height); paint(); });
+    return onBrushes(() => { ctx.clearRect(0, 0, canvas.width, canvas.height); paint(); });
   }, [box.strokes, box.w, box.h, box.sheet, pageWidthPx]);
   return <canvas ref={ref} aria-hidden="true" className={sheetOf(box) ? 'board-ink-canvas board-sheet-canvas' : 'board-ink-canvas'} style={{ width: '100%', height: '100%', display: 'block' }} />;
 }

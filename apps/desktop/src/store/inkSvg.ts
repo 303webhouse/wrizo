@@ -1,7 +1,7 @@
 // VISUAL 8.4 - A DRAWING THAT STAYS SHARP AT ANY SIZE (Fable, Dec 24, next wave three, part 3): Export's third kind, SVG. Each stroke a path with its color and see-through, lettering as letters, a line, box,
 // circle or frame as that shape, an erase taking away what was drawn before it. It is painted by the SAME renderStroke she sees, onto a stand-in that writes down what it is told instead of painting it, so the file
 // cannot drift from the screen. Pure: no DOM (the letters are measured by whoever calls).
-import { renderStroke, setLetterLook, shapeOf, strokeColor, strokeWidth, tipOf, alphaOf, TIP_ALPHA } from './ink';
+import { renderStroke, setLetterLook, shapeOf, letterOf, strokeColor, strokeWidth, tipOf, alphaOf, TIP_ALPHA, RASTER_TIPS } from './ink';
 import type { ExportBox } from './inkExport';
 import type { Stroke } from '../types';
 
@@ -11,6 +11,8 @@ export interface SvgLook {
   dark: string | null;                                           // the default ink's color on a dark sheet
   letter: { paper: string; family: string };                     // what a balloon is filled with, and the face her words are set in
   measure: (text: string, font: string) => number;               // the width of her words in a font
+  /** a textured brush's stroke as a picture (an <image>), made by whoever has a canvas */
+  picture?: (stroke: Stroke) => string | null;
 }
 
 const num = (v: number) => String(Math.round(v * 100) / 100);
@@ -88,6 +90,7 @@ export function svgOfDrawing(strokes: Stroke[], sheetW: number, box: ExportBox, 
   const pen = recorder(out, look.measure) as unknown as CanvasRenderingContext2D;
   setLetterLook(pen, look.letter);
   for (const stroke of strokes) {
+    if (look.picture && !stroke.eraser && !letterOf(stroke) && RASTER_TIPS.includes(tipOf(stroke))) { const image = look.picture(stroke); if (image) out.put(image, false); continue; }
     const shape = asShape(stroke, sheetW, look);
     if (shape) out.put(shape, false);
     else renderStroke(pen, stroke, sheetW, look.color, undefined, look.dark);

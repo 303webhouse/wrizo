@@ -82,7 +82,12 @@ const run = async () => {
   const courier = await OLD.prosePdfFonts();
   const docxNow = partSum(OLD.proseDocx('Control', CONTROL, null));
   const pdfNow = sum(OLD.prosePdf('Control', CONTROL, null, courier).bytes);
-  ok('C1', docxNow === 'aff7389f2e1c803c3a5c1bebdc258c222ce092ba1bf959e13d26665e9e24e69e', { docxNow });
+  // SUPERSEDED (EXPORT, Dec 24: a Word file now marks her Sections with hidden bookmarks, so it comes back as the same ones; nothing of them shows in Word). The line as it stood:
+  //> ok('C1', docxNow === 'aff7389f2e1c803c3a5c1bebdc258c222ce092ba1bf959e13d26665e9e24e69e', { docxNow });
+  // successor: the same file, summed with those bookmarks taken out
+  const marked = unzip(OLD.proseDocx('Control', CONTROL, null));
+  const unmarked = sum(Object.keys(marked).sort().map((k) => `${k}\n${marked[k].replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')}`).join('\n'));
+  ok('C1', unmarked === 'aff7389f2e1c803c3a5c1bebdc258c222ce092ba1bf959e13d26665e9e24e69e', { unmarked });
   ok('C2', pdfNow === 'd3063979c11580878bcbad3aeb00f037d8c1f19a3cf0cad8becc2f42fea9d6de', { pdfNow });
 
   let N;
