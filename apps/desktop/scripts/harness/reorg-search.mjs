@@ -37,6 +37,7 @@
 // WORDS  WD  every word the search draws is a lexicon key, and the search's components write none themselves
 //
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/reorg-search.mjs
+import { OPEN_PANEL } from './find-panel-door.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -138,7 +139,9 @@ await withHarness(async (app) => {
   // OPEN, from the top rail with the Back menu shut
   await open(app, 't-1');
   const pageShut = await app.evalJs(PAGE), textShut = await app.evalJs(EDTEXT);
-  await app.evalJs(click('[data-top-search]'));
+  // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+  //> await app.evalJs(click('[data-top-search]'));
+  await app.evalJs(OPEN_PANEL);
   await app.waitFor("!!document.querySelector('[data-search-menu]')", { label: 'the search menu', timeout: 4000 }).catch(() => {});
   await sleep(500);
   const b1 = await app.evalJs(MENU);
@@ -225,25 +228,42 @@ await withHarness(async (app) => {
   // TABS
   await open(app, 't-1');
   await backMenu(app, 'plan');
+  // PARKED (TRUST, Dec 25; piece J: the search field leaves the Back menu's tabs; the top row's box opens the panel), the old lines verbatim:
+  //> const fPlan = await app.evalJs("!!document.querySelector('.wz-tutor-panel [data-search-field]')");
+  //> await app.evalJs(click('#wz-tutor-tab-tutor')); await sleep(300);
+  //> const fTutor = await app.evalJs("!!document.querySelector('.wz-tutor-panel [data-search-field]')");
+  //> await app.evalJs(click('#wz-tutor-tab-plan')); await sleep(300);
+  //> await app.evalJs("(() => { const f = document.querySelector('.wz-tutor-panel [data-search-field]'); if (f) { f.focus(); f.click(); } return null; })()"); await sleep(500);
+  //> const tPlan = await app.evalJs(MENU);
+  //> await key(app, 'Escape');
+  //> await app.evalJs(click('#wz-tutor-tab-links')); await sleep(300);
+  //> const fLinks = await app.evalJs("!!document.querySelector('.wz-tutor-panel [data-search-field]')");
+  //> await app.evalJs("(() => { const f = document.querySelector('.wz-tutor-panel [data-search-field]'); if (f) { f.focus(); f.click(); } return null; })()"); await sleep(500);
+  //> const tAssets = await app.evalJs(MENU);
+  //> ok('T1: each Back menu tab (PLAN, ASSETS, FEEDBACK) has a search field; the ASSETS one opens the search on This Project, PLAN\'s on This Doc',
+  //> fPlan && fTutor && fLinks && tPlan.open && tPlan.reach.find((r) => r[0] === 'doc')?.[2] === 'true' && tAssets.open && tAssets.reach.find((r) => r[0] === 'project')?.[2] === 'true',
+  //> { fPlan, fTutor, fLinks, plan: tPlan.reach, assets: tAssets.reach });
   const fPlan = await app.evalJs("!!document.querySelector('.wz-tutor-panel [data-search-field]')");
   await app.evalJs(click('#wz-tutor-tab-tutor')); await sleep(300);
   const fTutor = await app.evalJs("!!document.querySelector('.wz-tutor-panel [data-search-field]')");
   await app.evalJs(click('#wz-tutor-tab-plan')); await sleep(300);
-  await app.evalJs("(() => { const f = document.querySelector('.wz-tutor-panel [data-search-field]'); if (f) { f.focus(); f.click(); } return null; })()"); await sleep(500);
+  await app.evalJs(OPEN_PANEL); await sleep(500);
   const tPlan = await app.evalJs(MENU);
   await key(app, 'Escape');
   await app.evalJs(click('#wz-tutor-tab-links')); await sleep(300);
   const fLinks = await app.evalJs("!!document.querySelector('.wz-tutor-panel [data-search-field]')");
-  await app.evalJs("(() => { const f = document.querySelector('.wz-tutor-panel [data-search-field]'); if (f) { f.focus(); f.click(); } return null; })()"); await sleep(500);
+  await app.evalJs(OPEN_PANEL); await sleep(500);
   const tAssets = await app.evalJs(MENU);
-  ok('T1: each Back menu tab (PLAN, ASSETS, FEEDBACK) has a search field; the ASSETS one opens the search on This Project, PLAN\'s on This Doc',
-    fPlan && fTutor && fLinks && tPlan.open && tPlan.reach.find((r) => r[0] === 'doc')?.[2] === 'true' && tAssets.open && tAssets.reach.find((r) => r[0] === 'project')?.[2] === 'true',
+  ok('T1 successor: no Back menu tab holds a search field; Find in This Page, from the top row, opens the panel on This Page from PLAN and from ASSETS',
+    !fPlan && !fTutor && !fLinks && tPlan.open && tPlan.reach.find((r) => r[0] === 'doc')?.[2] === 'true' && tAssets.open && tAssets.reach.find((r) => r[0] === 'doc')?.[2] === 'true',
     { fPlan, fTutor, fLinks, plan: tPlan.reach, assets: tAssets.reach });
   await key(app, 'Escape');
   const t2a = await app.evalJs("({ menu: !!document.querySelector('[data-search-menu]'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), tab: document.querySelector('#wz-tutor-tab-links')?.getAttribute('aria-selected') })");
   await app.evalJs(click('.wz-tutor-grip')); await sleep(500);
   const shutFirst = await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open')");
-  await app.evalJs(click('[data-top-search]')); await sleep(600);
+  // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+  //> await app.evalJs(click('[data-top-search]')); await sleep(600);
+  await app.evalJs(OPEN_PANEL); await sleep(600);
   // the search must have been open for its Esc to mean anything (on a tree with no search, both halves below would hold without it)
   const t2open = await app.evalJs("!!document.querySelector('[data-search-menu]')");
   await key(app, 'Escape');
@@ -253,7 +273,9 @@ await withHarness(async (app) => {
 
   // SAVED
   const pref = await app.evalJs(PREF);
-  await app.evalJs(click('[data-top-search]')); await sleep(600);
+  // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+  //> await app.evalJs(click('[data-top-search]')); await sleep(600);
+  await app.evalJs(OPEN_PANEL); await sleep(600);
   const p1 = await app.evalJs(MENU);
   ok('P1: the last search word is the account\'s searchWord (users.prefs, its local copy), and opening the search again starts with it selected in the field',
     !!pref && pref.word === 'toll' && typeof pref.at === 'string' && p1.open && p1.q === 'toll' && q(p1.sel) === q([0, 4]), { pref, q: p1.q, sel: p1.sel });

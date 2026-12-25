@@ -6,6 +6,7 @@
 //   F4  the replace's own Undo brings the plain highlight back under its own id, once, and the Comment finds its words again
 //   F5  RENAME EVERYWHERE: a Story's Names (Rename) are SCRIPT's, written into script lines, which carry no marks until tip 4; on a prose Page there is no such writer, so there is nothing to check here (said in the report)
 // Run: harness.yml files=marks-tip1-replace-dec23.mjs
+import { OPEN_PANEL } from './find-panel-door.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 
 process.env.WS_PLACE = '1';
@@ -41,7 +42,9 @@ try { await withHarness(async (app) => {
   await ev("window.wrizoThemePrefs && window.wrizoThemePrefs.set({ page: 'light' }); null");
   await sleep(2500);
   const spans = () => ev("[...document.querySelectorAll('.forward-only-editor .wz-mk')].map((s) => s.textContent)");
-  await ev(click('[data-top-search]'));
+  // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+  //> await ev(click('[data-top-search]'));
+  await ev(OPEN_PANEL);
   await app.waitFor("!!document.querySelector('[data-search-menu]')", { label: 'the search menu', timeout: 6000 }).catch(() => {});
   await sleep(400);
   await ev(setInput('[data-search-menu] [data-search-q]', 'toll')); await sleep(600);

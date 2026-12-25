@@ -22,6 +22,7 @@
 // WORDS  WD  every word of the replace box is a lexicon key, and the search's components write none themselves
 //
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/reorg-replace.mjs
+import { OPEN_PANEL } from './find-panel-door.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -92,7 +93,9 @@ async function storedIs(app, want) {
 await withHarness(async (app) => {
   await seed(app);
   await open(app, 't-1');
-  await app.evalJs(click('[data-top-search]'));
+  // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+  //> await app.evalJs(click('[data-top-search]'));
+  await app.evalJs(OPEN_PANEL);
   await app.waitFor("!!document.querySelector('[data-search-menu]')", { label: 'the search menu', timeout: 4000 }).catch(() => {});
   await sleep(400);
 

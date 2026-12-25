@@ -10,6 +10,7 @@
 //   MUT the "line is in the sheet" reading goes false when the sheet is scrolled away from the line
 // THE PRODUCT'S OWN LOOKS, as page-small-133.mjs. Run: node scripts/harness/page-small-133-scroll.mjs  (from apps/desktop, dist-web built)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+import { OPEN_PANEL } from './find-panel-door.mjs';
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
@@ -95,7 +96,9 @@ await withHarness(async (app) => {
 
     // S: a search result far down the page
     await app.evalJs(SCROLL_TO(0));
-    const door = await app.evalJs("(() => { const b = document.querySelector('[data-top-search]'); if (!b) return false; b.click(); return true; })()");
+    // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+    //> const door = await app.evalJs("(() => { const b = document.querySelector('[data-top-search]'); if (!b) return false; b.click(); return true; })()");
+    const door = await app.evalJs(OPEN_PANEL);
     await app.waitFor("!!document.querySelector('[data-search-menu] [data-search-q]')", { label: 'the search field', timeout: 5000 }).catch(() => {});
     await sleep(500);
     const field = await app.evalJs(`(() => { const i = document.querySelector('[data-search-menu] [data-search-q]'); if (!i) return false; i.focus();
