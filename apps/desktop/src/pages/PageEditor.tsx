@@ -102,6 +102,7 @@ import { ScriptEditor } from '../components/ScriptEditor';
 import { useLexicon } from '../store/themeLexicon';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { useActionToast } from '../components/ActionToast';
+import { GoneHere } from '../components/PageTrashedLine';
 import { exportPageFiles, exportBinderDocument, exportEverythingDocument } from '../store/pageExport';
 import { triggerDownload } from '../store/download';
 import { DeskFrame, useDeskFrameViewport } from '../components/DeskFrame';
@@ -1170,7 +1171,7 @@ function PageEditorView({ id }: { id: string }) {
     window.addEventListener('wz-track-write', on);
     return () => window.removeEventListener('wz-track-write', on);
   }, [id]);
-  if (!realEntry) return <Navigate to="/" replace />;
+  if (!realEntry) return <GoneHere id={id} />;
 
   // The template picker (Sliver, Templates; Draft and later strips, never Free Write): Blank, Screenplay, Outline, Title Page, Bibliography. The host owns the act: an EMPTY page (no words, no ink) takes the choice in place; a page WITH words or ink never moves, and the choice opens a NEW page in the same home, whose chip reads "Opened as a new page · Back". Pressing the current choice changes nothing. A template is a lens set through patchPageSettings, as `kind` is; on an unborn page it rides the address. [PageEditor §13]
   // an in-world document is none of the picker's rows (store/storyDocs.ts)
@@ -2133,7 +2134,7 @@ export function PageEditor() {
   //
   // Reachable in production: another device deletes a page this one has open,
   // and the tombstone arrives on a sync pull. Reproduced, and red pre-fix.
-  if (!entry) return <Navigate to="/" replace />;
+  if (!entry) return <GoneHere id={id} />;
   return <PageEditorView key={id} id={id} />;
 }
 
@@ -2151,7 +2152,7 @@ export function UnbornPage() {
         // above. On this route `row` is normally the unborn slot, so null here
         // is genuinely exceptional; unmounting is still the right answer, and
         // it keeps both dispatchers honest about the same rule.
-        if (!row) return <Navigate to="/" replace />;
+        if (!row) return <GoneHere id={id} />;
         return <PageEditorView key={id} id={id} />;
       }}
     </UnbornProvider>
