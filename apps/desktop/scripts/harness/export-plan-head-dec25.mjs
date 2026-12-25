@@ -10,7 +10,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['PH1', 'PH2', 'PH3', 'PH4', 'PH0'];
+const NAMES = ['PH1', 'PH2', 'PH3', 'PH4', 'PH5', 'PH0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -38,6 +38,14 @@ await withHarness(async (app) => {
     const hits = (e) => { const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (e === h || e.contains(h)); };
     return { vw: innerWidth, menu: box(panel), x: box(x), word: box(word), tools: tools.map((e) => ({ is: e.hasAttribute('data-plan-presets') ? 'presets' : ['full', 'split', 'walk', 'new'].find((k) => e.hasAttribute('data-plan-' + k)) || '?', box: box(e), hit: e.disabled || hits(e) })) }; })()`);
   const over = (a, b) => !!a && !!b && a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+  // Feedback's head (Fable, Dec 25, 10:06: its word touched the voice button at 209 wide): whole, under no ×, and clear of the word by 6 where they share a line
+  const clear = (h) => !!h && !!h.menu && !!h.word && h.tools.length > 0 && h.tools.every((t) => t.box.l >= h.menu.l && t.box.r <= Math.min(h.menu.r, h.vw) && !over(t.box, h.x) && !over(t.box, h.word) && t.hit
+    && (t.box.t >= h.word.b - 1 || t.box.b <= h.word.t + 1 || t.box.l >= h.word.r + 6 || t.box.r <= h.word.l - 6));
+  const feedbackHead = () => ev(`(() => { const panel = document.querySelector('.wz-tutor-panel'), x = document.querySelector('.wz-tutor-grip[aria-expanded="true"]'), word = panel && panel.querySelector('.wz-pgedge-head .wz-pgedge-word'), tools = [...document.querySelectorAll('#wz-tutor-tools button')].filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden');
+    const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; };
+    const range = word && document.createRange(); if (range) range.selectNodeContents(word);
+    const hits = (e) => { const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (e === h || e.contains(h)); };
+    return { vw: innerWidth, menu: box(panel), x: box(x), word: box(range || null), tools: tools.map((e) => ({ is: e.getAttribute('aria-label') || e.textContent.trim(), box: box(e), hit: e.disabled || hits(e) })) }; })()`);
   const whole = (h, want) => !!h && !!h.menu && !!h.x && h.tools.length >= want.length && want.every((k) => h.tools.some((t) => t.is === k))
     && h.tools.every((t) => t.box.l >= h.menu.l && t.box.r <= Math.min(h.menu.r, h.vw) && !over(t.box, h.x) && !over(t.box, h.word) && t.hit);
 
@@ -65,7 +73,7 @@ await withHarness(async (app) => {
     await ev(`window.wrizoTheme?.set(${J(theme)}); null`); await sleep(400);
   };
 
-  const empty = [], opened = [], full = [];
+  const empty = [], opened = [], full = [], feedback = [];
   for (const theme of ['machina', 'plateau', 'flux']) {
     await open({ theme });
     await planTab();
@@ -80,6 +88,10 @@ await withHarness(async (app) => {
     const h1 = await head();
     await frame(`plan-head-${theme}-1366-rows`);
     full.push({ theme, pass: rows > 5 && whole(h1, ['full', 'split', 'new', 'presets']), h: h1 });
+    await press('#wz-tutor-tab-tutor', 900);
+    const f = await feedbackHead();
+    await frame(`plan-head-${theme}-1366-feedback`);
+    feedback.push({ theme, pass: clear(f), h: f });
   }
   await open({ theme: 'machina', width: 2560, height: 1250 });
   await planTab();
@@ -93,6 +105,7 @@ await withHarness(async (app) => {
   ok('PH2 a press on the head\'s Presets opens the list there, and Three-Act makes its rows', opened.length === 3 && opened.every((e) => e.pass), opened);
   ok('PH3 with a Plan on the Page, the head\'s tools (the walk and + with them) stand whole too', full.length === 3 && full.every((e) => e.pass), full.filter((e) => !e.pass).slice(0, 2));
   ok('PH4 at 2560 the head is one line, as it was', oneLine, wide);
+  ok('PH5 Feedback\'s head there: its button stands whole, under no × and clear of the word', feedback.length === 3 && feedback.every((e) => e.pass), feedback.filter((e) => !e.pass).slice(0, 2));
   ok('PH0 every page opened and every control was reached by a real pointer', unreached.length === 0, { unreached: unreached.slice(0, 8) });
 }, { label: 'export-plan-head' });
 

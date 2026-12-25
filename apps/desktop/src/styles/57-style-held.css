@@ -126,7 +126,7 @@
 
 /* THE PLAN'S HEAD IN A NARROW MENU (EXPORT, Dec 25). A script's right menu on a laptop is 209 px: the word and the Plan's tools cannot stand on one line, so × lay on the split mark and Presets was cut by
    the menu's edge. The head wraps, the tools going under the word; narrower still, their line also takes the room under the ×, and each mark is 32 wide. */
-:root[data-theme] [data-edge] .wz-pgedge-head:not([data-bare]){ container-type:inline-size; flex-wrap:wrap; }
+:root[data-theme] [data-edge] .wz-pgedge-head:not([data-bare]){ container-type:inline-size; flex-wrap:wrap; column-gap:8px; }   /* and a tool never touches the word: Feedback's button goes under it */
 @container (max-width:269px){
   :root[data-theme]:not(#_) .wz-pgedge-tools:has(> .wz-plan-headtools){ flex:0 0 calc(100% + 44px); margin:0 -44px 0 -7px; }
   :root[data-theme]:not(#_) .wz-pgedge-head .wz-plan-headtools{ flex-wrap:wrap; gap:0; }
