@@ -71,17 +71,24 @@ await withHarness(async (app) => {
     return ev('(() => { const p = window.__prints[window.__prints.length - 1]; return { sheets: p.sheets, paper: p.paper }; })()');
   };
   const held = () => ev('window.__prints[window.__prints.length - 1]?.html ?? null');
-  /** What the computer would get: the frame's own document, as it was when printed, put on the screen and printed to PDF by the browser. */
+  /** What the computer would get: the frame's own document, as it was when printed, in a page of the same origin (its font files) with nothing of the app running, printed to PDF by the browser. */
+  let bare = false;
   const onPaper = async (html, name) => {
     if (!html) return { pages: 0, letter: false, boxes: [], size: 0 };
+    if (!bare) {
+      const origin = await ev('location.origin');
+      await app.cdp('Emulation.setScriptExecutionDisabled', { value: true });
+      await app.cdp('Page.navigate', { url: `${origin}/print-paper` });   // the harness answers any unknown path with the app, which now does not start
+      await sleep(2500);
+      bare = true;
+    }
     await ev(`document.open(); document.write(${J(html)}); document.close(); null`);
-    await ev('document.fonts.ready.then(() => null)');
-    await sleep(800);
+    await sleep(2000);
     await frame(name);
     const r = await app.cdp('Page.printToPDF', { preferCSSPageSize: true, printBackground: false });
     const s = Buffer.from(r.data ?? r.result?.data ?? '', 'base64').toString('latin1');
     const boxes = [...s.matchAll(/\/MediaBox\s*\[([^\]]*)\]/g)].map((m) => m[1].trim().split(/\s+/).map((n) => Math.round(+n)).join(' '));
-    return { pages: (s.match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length, letter: boxes.length > 0 && boxes.every((b) => b === '0 0 612 792'), boxes: boxes.slice(0, 2), size: s.length };
+    return { pages: (s.match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length, letter: boxes.length > 0 && boxes.every((b) => b === '0 0 612 792'), boxes: boxes.slice(0, 2), size: s.length, others: await ev("[...document.body.children].filter((e) => e.nodeName !== 'svg').map((e) => e.nodeName + '.' + e.className)") };
   };
   const stored = () => ev("JSON.stringify(Object.fromEntries(Object.entries(localStorage).sort()))");
   const see = () => ev(`(() => { const w = document.querySelector('[data-export-window]'); if (!w) return null; const go = w.querySelector('[data-export-go]'), p = w.querySelector('[data-export-print]');
@@ -221,6 +228,7 @@ await withHarness(async (app) => {
   ok('PR9', sc?.prints === 1 && sc.of > 1 && scripted?.sheets === sc.of && scPaper.pages === sc.of && scPaper.letter, { sc, scripted, scPaper });
   const bdPaper = await onPaper(bdHeld, 'print-paper-board');
   ok('PR10', bd?.prints === 1 && bdPages >= 1 && boarded?.sheets === bdPages && bdPaper.pages === bdPages && bdPaper.letter, { word: boardWord?.prints, bd, boarded, bdPaper });
+  await app.cdp('Emulation.setScriptExecutionDisabled', { value: false });
 });
 
 for (const name of NAMES) {
