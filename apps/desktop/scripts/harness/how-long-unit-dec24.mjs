@@ -35,8 +35,9 @@ const WANT = 15;
 const done = () => { const failed = checks.filter((c) => !c.pass).length, short = checks.length !== WANT; console.log(failed || short ? `\nHOW-LONG-UNIT VERIFY: FAIL - ${Math.max(failed, 1)}/${checks.length} failed` : `\nHOW-LONG-UNIT VERIFY: PASS (${checks.length} checks)`); process.exit(failed || short ? 1 : 0); };
 const WAY = process.env.HOWLONG_WAY ?? path.join(SRC, 'studio', 'map', 'howlong', 'way.ts');
 if (!fs.existsSync(WAY)) { ok('H0 src/studio/map/howlong/way.ts exists', false); done(); }
+const hasLegs = fs.existsSync(path.join(SRC, 'studio', 'map', 'howlong', 'legs.ts'));
 const res = await build({
-  stdin: { contents: "export * from 'the-way'; export { roll, hold, read, heightAt, W, H, SEA } from '../../land/land'; export { holdCover, emptyCover, WOODS } from '../../land/cover'; export { rollTown } from '../worlds/roll'; export { legDays } from '../howlong/legs';", resolveDir: path.join(SRC, 'studio', 'map', 'worlds'), loader: 'ts' },
+  stdin: { contents: "export * from 'the-way'; export { roll, hold, read, heightAt, W, H, SEA } from '../../land/land'; export { holdCover, emptyCover, WOODS } from '../../land/cover'; export { rollTown } from '../worlds/roll';" + (hasLegs ? " export { legDays } from '../howlong/legs';" : ''), resolveDir: path.join(SRC, 'studio', 'map', 'worlds'), loader: 'ts' },
   bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent',
   plugins: [{ name: 'the-way', setup(b) { b.onResolve({ filter: /^the-way$/ }, () => ({ path: WAY, namespace: 'way' })); b.onLoad({ filter: /.*/, namespace: 'way' }, () => ({ contents: fs.readFileSync(WAY, 'utf8'), loader: 'ts', resolveDir: path.join(SRC, 'studio', 'map', 'worlds') })); } }],
 });
@@ -142,8 +143,8 @@ const at = '2026-04-01T00:00:00.000Z', scaled = (words) => ({ id: 's', kind: 'te
 const held = m.hold(two), boardOf = (words) => [{ id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: at, land: { held, at } }, scaled(words)];
 const stroke = [{ points: Array.from({ length: 9 }, (_, i) => ({ x: 0.1 + (0.1 * i) / 8, y: 0.5 })) }];
 const share = (p) => ({ x: p.x / 1600, y: p.y / 1600 }), legs = [{ key: 'open', a: share({ x: 200, y: 500 }), b: share({ x: 600, y: 500 }) }, { key: 'strait', a: share(west), b: share(east) }];
-const timed = (words) => new Promise((done) => { const got = []; m.legDays(boardOf(words), stroke, 1000, legs, (k, d) => got.push([k, d]), () => true); setTimeout(() => done(got), 1500); });
-const miles = await timed('10 miles'), mine = await timed('3 varsts'), stopped = await new Promise((done) => { const got = []; m.legDays(boardOf('10 miles'), stroke, 1000, legs, (k, d) => got.push([k, d]), () => false); setTimeout(() => done(got), 300); });
+const timed = (words) => new Promise((done) => { const got = []; if (!m.legDays) return done(got); m.legDays(boardOf(words), stroke, 1000, legs, (k, d) => got.push([k, d]), () => true); setTimeout(() => done(got), 1500); });
+const miles = await timed('10 miles'), mine = await timed('3 varsts'), stopped = await new Promise((done) => { const got = []; if (!m.legDays) return done(got); m.legDays(boardOf('10 miles'), stroke, 1000, legs, (k, d) => got.push([k, d]), () => false); setTimeout(() => done(got), 300); });
 const legDaysGot = Object.fromEntries(miles);
 ok('H15 a followed road’s legs: each its days from the Map’s own scale and ground, one at a time; a unit of her own says nothing', miles.length === 2 && near(legDaysGot.open, 1.25, 0.05) && legDaysGot.strait === 0.5 && mine.length === 0 && stopped.length === 0, J({ miles, mine, stopped }));
 done();
