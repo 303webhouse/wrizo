@@ -19,6 +19,7 @@
 //   B17 every picture names itself: to a screen reader, and in the small pop-up under a pointer and under the keyboard's focus (no browser tooltip)
 //   B16 every glyph she presses is at least the smallest press (24 at 1366, 28 at 2560), and at 1366 with BOTH menus open, when this one stands narrow, nothing overlaps or
 //       runs past its edge and her face still names itself
+//       (EXPORT, Dec 25: at 1366 only one side panel stands, #133, so the successor reads this menu alone there and that the right one shuts it)
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/export-text-menu-dec25.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -323,10 +324,17 @@ try {
       ok(`B16 ${who} at 2560: every glyph is at least the smallest press, none overlaps another or runs past the menu`, fits(wide) && wide.press >= 27.5, wide);
       await size(1366, 768);
       await open('tx-1');
+      // PARKED (EXPORT, Dec 25: at 1366 one side panel stands at a time (#133), so opening the right menu shuts this one and "both open" cannot be: the glyphs read none). As the lines stood, verbatim:
+      //   await click('.wz-tutor-grip', 1400);
+      //   const both = await ev(FIT);
+      //   ok(`B16 ${who} at 1366, both menus open: the same, in the narrow menu; her face still names itself`, fits(both), both);
+      //   await frame(`B-${who}-1366-both`);
+      //   await click('.wz-tutor-grip', 700);
+      const alone = await ev(FIT);
       await click('.wz-tutor-grip', 1400);
-      const both = await ev(FIT);
-      ok(`B16 ${who} at 1366, both menus open: the same, in the narrow menu; her face still names itself`, fits(both), both);
-      await frame(`B-${who}-1366-both`);
+      const shut = await ev("!document.querySelector('.wz-sliver[data-open=\"true\"]')");
+      ok(`B16 [successor] ${who} at 1366 the same in the laptop's one menu, her face still naming itself; the right menu, opened, shuts this one`, fits(alone) && alone.col <= 321 && shut, { alone, shut });
+      await frame(`B-${who}-1366-one`);
       await click('.wz-tutor-grip', 700);
     }
 
