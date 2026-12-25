@@ -101,7 +101,8 @@ await withHarness(async (app) => {
         await sleep(1100);
       } else await press('.wz-tutor-grip', 1100);
     }
-    await press('#wz-tutor-tab-tutor', 700);
+    // a press on the open menu's own tab shuts it (the joined menus): press it only when Feedback is not already standing
+    if (await ev("document.getElementById('wz-tutor-tab-tutor')?.getAttribute('aria-selected') !== 'true' || document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) await press('#wz-tutor-tab-tutor', 700);
     // menus piece D (Dec 25): on a Page the two doors stand in Feedback's "Checks" row, shut until she opens it
     if (await ev("!!document.querySelector('[data-fb-foot=checks] > button[aria-expanded=false]')")) await press('[data-fb-foot=checks] > button[aria-expanded=false]', 500);
   };

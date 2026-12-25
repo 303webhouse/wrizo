@@ -47,7 +47,8 @@ try { await withHarness(async (app) => {
       if (theme === 'nomad') { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: ']', code: 'BracketRight', windowsVirtualKeyCode: 221, modifiers: 2 }); await sleep(1100); }
       else await press('.wz-tutor-grip', 1100);
     }
-    await press('#wz-tutor-tab-tutor', 900);
+    // a press on the open menu's own tab shuts it (the joined menus): press it only when Feedback is not already standing
+    if (await ev("document.getElementById('wz-tutor-tab-tutor')?.getAttribute('aria-selected') !== 'true' || document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) await press('#wz-tutor-tab-tutor', 900);
     // menus piece D (Dec 25): on a Page the two doors stand in Feedback's "Checks" row, shut until she opens it
     if (await ev("!!document.querySelector('[data-fb-foot=checks] > button[aria-expanded=false]')")) await press('[data-fb-foot=checks] > button[aria-expanded=false]', 500);
     await press('[data-said-door]', 1600);
