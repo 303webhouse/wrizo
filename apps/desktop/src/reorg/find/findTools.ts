@@ -17,6 +17,8 @@ export interface FindTool {
   press?: readonly string[];
   /** Lit once when the home stands open (else the last thing pressed). */
   light?: string;
+  /** The door a `go` stands for, so the list can be held against the app's doors (find-or-do-unit-dec25 F2). */
+  door?: string;
   go?: FindGo;
 }
 
@@ -38,8 +40,15 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('ink', 'railInk', ['inkLetterText'], 'pen', ['draw', 'drawing', 'pen', 'handwriting', 'sketch'], { press: [front('ink')] }),
   tool('plan', 'reorgBackPlan', ['findRightMenu'], 'check', ['plan', 'outline', 'beat', 'structure', 'checklist'], { press: [back('plan')] }),
   tool('listen', 'readAloud', ['findRightMenu'], 'voice', ['listen', 'read to me', 'voice', 'speak', 'hear'], { press: [back('tutor')], light: '[data-read-aloud]' }),
-  tool('notes', 'drawerPlaceNotes', ['findLeftRail'], 'note', ['note', 'idea', 'jot', 'scrap'], { go: 'notes' }),
-  tool('trash', 'drawerPlaceTrash', ['findLeftRail'], 'trash', ['deleted', 'bin', 'recover', 'restore', 'get back', 'undo delete'], { go: 'trash' }),
+  tool('projects', 'findProjects', ['findLeftRail'], 'stack', ['project', 'projects', 'drawer', 'folder', 'series', 'book'], { press: [rail('reorg-projects')] }),
+  tool('pages', 'findPages', ['findLeftRail'], 'page', ['pages', 'documents', 'docs', 'recent', 'my writing'], { press: [rail('reorg-docs')] }),
+  tool('boards', 'stripPlan', ['findLeftRail'], 'board', ['boards', 'cards', 'corkboard', 'index cards'], { press: [rail('plan')] }),
+  tool('unfiled', 'reorgUnfiled', ['findLeftRail'], 'shelf', ['unfiled', 'loose pages', 'no project'], { press: [rail('reorg-unfiled')] }),
+  tool('figures', 'reorgMiddleFigures', ['inkLetterText'], 'board', ['figure', 'table', 'chart', 'picture', 'image'], { press: [front('figures')] }),
+  tool('gathered', 'findPageNotes', ['findRightMenu'], 'note', ['source', 'sources', 'research', 'citation', 'link', 'story bible', 'assets'], { press: [back('links')] }),
+  tool('feedback', 'findFeedback', ['findRightMenu'], 'check', ['feedback', 'ai', 'ask', 'critique', 'review', 'comments', 'continuity'], { press: [back('tutor')] }),
+  tool('notes', 'drawerPlaceNotes', ['findLeftRail'], 'note', ['note', 'idea', 'jot', 'scrap'], { go: 'notes', door: rail('journal') }),
+  tool('trash', 'drawerPlaceTrash', ['findLeftRail'], 'trash', ['deleted', 'delete', 'bin', 'recover', 'restore', 'get back', 'undo delete'], { go: 'trash', door: rail('trash') }),
   tool('shelf', 'drawerPlaceShelf', ['findLeftRail'], 'shelf', ['archive', 'put away', 'later'], { go: 'shelf' }),
   tool('family', 'findFamilyTree', ['findNewBoard'], 'board', ['family', 'family tree', 'genealogy', 'ancestors', 'relations'], { go: 'new' }),
   tool('timeline', 'findTimeline', ['findNewBoard'], 'board', ['timeline', 'dates', 'history', 'when'], { go: 'new' }),

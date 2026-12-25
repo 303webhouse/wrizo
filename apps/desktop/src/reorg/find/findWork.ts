@@ -15,13 +15,20 @@ const inDoc = (e: JournalEntry): string => {
   const set = e.projectId ? getProject(e.projectId) : null;
   return set?.title?.trim() ? `${set.title.trim()}, ${name(e)}` : name(e);
 };
-/** The words round a find, on one line. */
+/** The words round a find, on one line: from the start of a word to the end of one, never inside (Fable, Dec 25, 1:15 am). */
 function around(text: string, at: number, len: number): { text: string; at: number } {
-  const from = Math.max(0, text.lastIndexOf('\n', at) + 1, at - 24);
-  const end = text.indexOf('\n', at + len);
-  const to = Math.min(end < 0 ? text.length : end, at + len + 36);
-  const lead = from > 0 && text[from - 1] !== '\n' ? '…' : '';
-  return { text: lead + text.slice(from, to) + (to < text.length && text[to] !== '\n' ? '…' : ''), at: at - from + lead.length };
+  const start = text.lastIndexOf('\n', at) + 1, stop = text.indexOf('\n', at + len), end = stop < 0 ? text.length : stop;
+  let from = Math.max(start, at - 24), to = Math.min(end, at + len + 36);
+  if (from > start && !/\s/.test(text[from - 1]!)) {   // on to the next word, or back to the start of the one the find is in
+    const next = text.slice(from, at).search(/\s/);
+    from = next >= 0 ? from + next + 1 : start + text.slice(start, from).replace(/\S+$/, '').length;
+  }
+  if (to < end && !/\s/.test(text[to]!)) {   // back to the last whole word, or on to the end of the one the find is in
+    const cut = text.slice(at + len, to).search(/\s\S*$/), on = text.slice(to, end).search(/\s/);
+    to = cut >= 0 ? at + len + cut : on >= 0 ? to + on : end;
+  }
+  const lead = from > start ? '…' : '';
+  return { text: lead + text.slice(from, to) + (to < end ? '…' : ''), at: at - from + lead.length };
 }
 
 export function findInWork(raw: string): Found[] {

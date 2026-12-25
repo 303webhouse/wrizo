@@ -4361,3 +4361,7 @@ findFamilyTree=Family Tree
 findTimeline=Timeline
 findMap=Map
 findNewPage=New Page
+findProjects=Projects
+findPages=Pages
+findPageNotes=Notes for This Page
+findFeedback=Feedback
