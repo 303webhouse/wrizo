@@ -36,7 +36,7 @@
 /* ARBOR: green is the app's, so the six tools are all green, one strip; Bring In is blue and Feedback green, as their menu's tabs are on a Page (Fable, Dec 25, 4:00 am) */
 :root:not(#_)[data-theme='plateau'] .wz-edge{ gap:4px; background:none; box-shadow:none; }
 :root:not(#_)[data-theme='plateau'] .wz-edge .wz-edge-btn{ --cloth:#56632E; --thread:#F4ECDD; background:var(--cloth); color:var(--thread); font-family:var(--arbor2-chrome-face, var(--font-prose)); }
-:root:not(#_)[data-theme='plateau'] .wz-edge-right .wz-edge-btn[data-board-edge='bring']{ --cloth:#7E9FC4; --thread:#16100A; }
+:root:not(#_)[data-theme='plateau'] .wz-edge-right .wz-edge-btn[data-board-edge='bring']{ --cloth:#7FA0BC; --thread:#16100A; }
 :root:not(#_)[data-theme='plateau'][data-tc-tabs] .wz-edge .wz-edge-btn{ --cloth:var(--tc-tab); --thread:var(--tc-tab-ink); }
 :root:not(#_)[data-theme='plateau'] .wz-edge .wz-edge-btn:is(:hover, :focus-visible){ filter:brightness(1.12); }
 :root:not(#_)[data-theme='plateau'] .wz-edge .wz-edge-btn[aria-pressed='true']{ outline:2px solid #F4ECDD; outline-offset:-4px; }
@@ -57,6 +57,7 @@
 :root[data-theme] .reorg-top[data-reorg-top='board']:has(.wz-view-words) .reorg-top-names .reorg-top-board{ min-width:0; }
 /* A Page's window: the Board stays in sight behind it, her Pages by name */
 .wz-place-window .board-sheet-inner{ position:relative; }
+.wz-place-window .wz-place-new{ width:100%; text-align:left; background:none; border:0; color:inherit; font:inherit; cursor:pointer; }
 .wz-place-window .wz-place-x{ position:absolute; top:10px; right:10px; width:36px; height:36px; padding:0; border:0; background:none; color:var(--text-mid); font-size:18px; cursor:pointer; }
 .wz-place-window .wz-place-x:is(:hover, :focus-visible){ color:var(--text-hi); }
 /* Write This takes its room from the Card's words' least height, so an opened Card still ends inside a laptop's window */

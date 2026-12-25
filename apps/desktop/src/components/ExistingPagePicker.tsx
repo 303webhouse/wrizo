@@ -24,7 +24,8 @@ function itemTitle(e: JournalEntry): string {
   return firstLine(e.text).slice(0, 60);   // plain text, through the one reader [ExistingPagePicker §1]
 }
 
-export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, byName }: { boardId: string; onClose: () => void; beforePick?: () => void; onPlaced?: (board: JournalEntry | null, pageId: string) => void;
+export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, onNew, byName }: { boardId: string; onClose: () => void; beforePick?: () => void; onPlaced?: (board: JournalEntry | null, pageId: string) => void;
+  /** a new Page, made and placed in one act: the first row (Fable, Dec 25: the old Front menu's New Page had no door on a Board any more) */ onNew?: () => void;
   /** her Pages by their names, one row a Page as the one list has them (the menu build, piece H); else every page and Board by its first line, as before */ byName?: boolean }) {
   const { t: lex } = useLexicon();
   const { t } = useDeskLexicon();
@@ -53,7 +54,7 @@ export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, byN
   // Esc shuts it, and the first row takes the keyboard
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    root.current?.querySelector<HTMLElement>('.board-dest-row, .btn-quiet')?.focus();
+    (root.current?.querySelector<HTMLElement>('.board-dest-row, .btn-quiet') ?? root.current?.querySelector<HTMLElement>('.wz-place-new'))?.focus();
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } };
     window.addEventListener('keydown', esc, true);
     return () => window.removeEventListener('keydown', esc, true);
@@ -75,7 +76,8 @@ export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, byN
       <div className="board-sheet-inner">
         <div className="board-sheet-title">{head}</div>
         {byName && <button type="button" className="wz-place-x" aria-label={t('partClose')} onClick={onClose}>×</button>}
-        {rows.length === 0 && <p style={{ color: 'var(--text-mid)', marginBottom: 12 }}>Nothing else to add yet.</p>}
+        {byName && onNew && <button type="button" className="dz-row wz-place-new" data-place-new="" onClick={() => { onClose(); onNew(); }}><span className="dz-rowtitle">+ {t('boardNewPageCard')}</span></button>}
+        {rows.length === 0 && !byName && <p style={{ color: 'var(--text-mid)', marginBottom: 12 }}>Nothing else to add yet.</p>}
         <div style={{ maxHeight: 320, overflow: 'auto' }}>
           {rows.map(e => (
             <button key={e.id} type="button" className="dz-row board-dest-row" onClick={() => choose(e.id)}>

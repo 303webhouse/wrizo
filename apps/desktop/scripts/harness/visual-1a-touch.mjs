@@ -33,7 +33,9 @@ const boot = async (app, width, height) => {
   await app.evalJs(PAGE_TOUCH);
 };
 const page = (app, theme) => run(app, `const id = await window.__vi3.buildPage(${JSON.stringify(theme)}, 'The coat stayed on the seat.'); await window.__vi.sleep(1500); await window.__vi3.inkOnPaper(); await window.__vi.sleep(900); return id;`);
-const board = (app, theme) => run(app, `location.hash = '#/'; await window.__vi.sleep(600); window.wrizoTheme.set(${JSON.stringify(theme)}); await window.__vi.sleep(2200); const b = window.wrizoCreateJournalPage({ pageType: 'board', text: 'Touch', boxes: [] }); window.wrizoFlushNow(); location.hash = '#/page/' + b.id; await window.__vi.sleep(2500); await window.__vi.openDrawer(); await window.__vi3.tab('ink'); await window.__vi.sleep(1500); return b.id;`);
+// PARKED (INK, Dec 25: a Board made this moment opens with a Card over everything (piece H), so the fixture is a Board she made earlier). As it stood, verbatim:
+//> const board = (app, theme) => run(app, `location.hash = '#/'; await window.__vi.sleep(600); window.wrizoTheme.set(${JSON.stringify(theme)}); await window.__vi.sleep(2200); const b = window.wrizoCreateJournalPage({ pageType: 'board', text: 'Touch', boxes: [] }); window.wrizoFlushNow(); location.hash = '#/page/' + b.id; await window.__vi.sleep(2500); await window.__vi.openDrawer(); await window.__vi3.tab('ink'); await window.__vi.sleep(1500); return b.id;`);
+const board = (app, theme) => run(app, `location.hash = '#/'; await window.__vi.sleep(600); window.wrizoTheme.set(${JSON.stringify(theme)}); await window.__vi.sleep(2200); const b = window.wrizoCreateJournalPage({ createdAt: '2026-01-01T00:00:00.000Z', pageType: 'board', text: 'Touch', boxes: [] }); window.wrizoFlushNow(); location.hash = '#/page/' + b.id; await window.__vi.sleep(2500); await window.__vi.openDrawer(); await window.__vi3.tab('ink'); await window.__vi.sleep(1500); return b.id;`);
 
 await withHarness(async (app) => {
   let n = 0;

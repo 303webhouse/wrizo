@@ -10,7 +10,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['PH1', 'PH2', 'PH3', 'PH4', 'PH5', 'PH0'];
+const NAMES = ['PH1', 'PH2', 'PH3', 'PH4', 'PH5', 'PH6', 'PH0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -33,7 +33,7 @@ await withHarness(async (app) => {
     if (await ev("document.querySelector('#wz-tutor-tab-plan')?.getAttribute('aria-selected') !== 'true'")) await press('#wz-tutor-tab-plan', 900);   // a press on the open menu's own tab shuts it
   };
   // the head as drawn: the menu, the word, the ×, and each tool, with whether a press at its middle lands on it
-  const head = () => ev(`(() => { const panel = document.querySelector('.wz-tutor-panel'), x = document.querySelector('.wz-tutor-grip[aria-expanded="true"]'), word = panel && panel.querySelector('.wz-pgedge-head .wz-pgedge-word'), tools = [...document.querySelectorAll('#wz-tutor-tools .wz-plan-headtools > button, #wz-tutor-tools .wz-plan-headtools [data-plan-presets]')];
+  const head = () => ev(`(() => { const panel = document.querySelector('.wz-tutor-panel'), x = document.querySelector('.wz-tutor-grip[aria-expanded="true"]'), word = panel && panel.querySelector('.wz-pgedge-head .wz-pgedge-word'), tools = [...document.querySelectorAll('#wz-tutor-tools .wz-plan-headtools :is(.wz-plan-icon, [data-plan-presets])')];
     const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; };
     const hits = (e) => { const r = e.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (e === h || e.contains(h)); };
     return { vw: innerWidth, menu: box(panel), x: box(x), word: box(word), tools: tools.map((e) => ({ is: e.hasAttribute('data-plan-presets') ? 'presets' : ['full', 'split', 'walk', 'new'].find((k) => e.hasAttribute('data-plan-' + k)) || '?', box: box(e), hit: e.disabled || hits(e) })) }; })()`);
@@ -55,7 +55,7 @@ await withHarness(async (app) => {
     return until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);
   };
   let n = 0;
-  const open = async ({ theme = 'machina', width = 1366, height = 768 } = {}) => {
+  const open = async ({ theme = 'machina', width = 1366, height = 768, prose = false } = {}) => {
     const tag = `${Date.now().toString(36)}-${++n}`;
     await app.emulateDpr(1, width, height);
     await ev("location.hash = '#/'; null"); await sleep(400);
@@ -63,18 +63,19 @@ await withHarness(async (app) => {
     await fresh();
     const id = `ph-${tag}`;
     await ev(`(() => { const W = window; const p = W.wrizoCreateProject('The Ninth Boat ${tag}');
-      W.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(S1.map((x) => x[1]).join('\n\n'))}, pageType: 'script', projectId: p.id, origin: 'project', source: 'page', orderIndex: 0 }); W.wrizoPatchEntry(${J(id)}, { script: ${J(docOf(id, S1))} });
+      W.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(S1.map((x) => x[1]).join('\n\n'))}, ${prose ? '' : "pageType: 'script', "}projectId: p.id, origin: 'project', source: 'page', orderIndex: 0 }); ${prose ? '' : `W.wrizoPatchEntry(${J(id)}, { script: ${J(docOf(id, S1))} });`}
       W.wrizoFlushNow(); return null; })()`);
     await ev(`history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
     await fresh();
-    const there = await until("!!document.querySelector('.script-sheet .script-el') && !!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')", 'the script', 60000);
+    const there = await until(`!!document.querySelector(${J(prose ? '.forward-only-editor' : '.script-sheet .script-el')}) && !!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')`, 'the page', 60000);
     if (!there) unreached.push(`${theme} ${width}: the page`);
     await sleep(1500);
     await ev(`window.wrizoTheme?.set(${J(theme)}); null`); await sleep(400);
   };
 
+  const THEMES = ['machina', 'plateau', 'flux', 'nomad'];
   const empty = [], opened = [], full = [], feedback = [];
-  for (const theme of ['machina', 'plateau', 'flux']) {
+  for (const theme of THEMES) {
     await open({ theme });
     await planTab();
     const h0 = await head();
@@ -82,6 +83,7 @@ await withHarness(async (app) => {
     empty.push({ theme, pass: whole(h0, ['full', 'split', 'presets']), h: h0 });
     const pressed = await press('#wz-tutor-tools [data-plan-presets]', 700);
     const listed = await ev("!!document.querySelector('.wz-tutor-panel [data-plan-preset=\"three\"]')");
+    if (listed) await frame(`plan-head-${theme}-1366-list`);
     if (listed) await press('.wz-tutor-panel [data-plan-preset="three"]', 1500);
     const rows = await ev("document.querySelectorAll('[data-back-plan] [data-plan-row]').length");
     opened.push({ theme, pass: pressed && listed && rows > 5, pressed, listed, rows });
@@ -101,11 +103,20 @@ await withHarness(async (app) => {
   const mid = (b) => (b.t + b.b) / 2;
   const oneLine = !!wide && !!wide.word && wide.tools.length >= 3 && wide.tools.every((t) => Math.abs(mid(t.box) - mid(wide.word)) <= 8 && t.box.r <= wide.menu.r && !over(t.box, wide.x));
 
-  ok('PH1 a script on a laptop, Machina, Arbor and Flux: every tool in the Plan\'s head stands whole in the menu, none under the × or on the word', empty.length === 3 && empty.every((e) => e.pass), empty.filter((e) => !e.pass).slice(0, 2));
-  ok('PH2 a press on the head\'s Presets opens the list there, and Three-Act makes its rows', opened.length === 3 && opened.every((e) => e.pass), opened);
-  ok('PH3 with a Plan on the Page, the head\'s tools (the walk and + with them) stand whole too', full.length === 3 && full.every((e) => e.pass), full.filter((e) => !e.pass).slice(0, 2));
+  // a prose Page's menu on the same laptop is 320: its head stays one line, as it was
+  await open({ theme: 'machina', prose: true });
+  await planTab();
+  const prose = await head();
+  await frame('plan-head-machina-1366-prose');
+  const proseLine = !!prose && !!prose.word && !!prose.menu && prose.menu.r - prose.menu.l >= 300 && prose.tools.length >= 2 && prose.tools.every((t) => Math.abs(mid(t.box) - mid(prose.word)) <= 8 && t.box.r <= prose.menu.r && !over(t.box, prose.x) && t.hit);
+
+  const all = THEMES.length;
+  ok('PH1 a script on a laptop, in the four looks: every tool in the Plan\'s head stands whole in the menu, none under the × or on the word', empty.length === all && empty.every((e) => e.pass), empty.filter((e) => !e.pass).slice(0, 2));
+  ok('PH2 a press on the head\'s Presets opens the list there, and Three-Act makes its rows', opened.length === all && opened.every((e) => e.pass), opened);
+  ok('PH3 with a Plan on the Page, the head\'s tools (the walk and + with them) stand whole too', full.length === all && full.every((e) => e.pass), full.filter((e) => !e.pass).slice(0, 2));
   ok('PH4 at 2560 the head is one line, as it was', oneLine, wide);
-  ok('PH5 Feedback\'s head there: its button stands whole, under no × and clear of the word', feedback.length === 3 && feedback.every((e) => e.pass), feedback.filter((e) => !e.pass).slice(0, 2));
+  ok('PH5 Feedback\'s head there: its button stands whole, under no × and clear of the word', feedback.length === all && feedback.every((e) => e.pass), feedback.filter((e) => !e.pass).slice(0, 2));
+  ok('PH6 a prose Page on the same laptop keeps its head on one line', proseLine, prose);
   ok('PH0 every page opened and every control was reached by a real pointer', unreached.length === 0, { unreached: unreached.slice(0, 8) });
 }, { label: 'export-plan-head' });
 

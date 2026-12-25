@@ -88,6 +88,10 @@
 :root:not(#_):not(#_) [data-edge='board'] .wz-tutor-dock-btn{ display:none; }   /* the dot at the head */
 :root:not(#_):not(#_) .wz-edge-right[data-lane]{ right:-39px; }
 :root:not(#_):not(#_) .wz-edge-right[data-lane] .wz-edge-btn{ width:38px; }
+/* the left strip stands inside the view's own room there (the rail is beside it), and the view begins after it */
+:root:not(#_):not(#_) .wz-edge-left[data-lane]{ left:1px; }
+:root:not(#_):not(#_) .board-area[data-lane-strip]{ padding-left:46px; box-sizing:border-box; }
+:root:not(#_):not(#_) .wz-edge-left[data-lane] .wz-edge-btn{ width:38px; }
 @media (max-width:1599px){ :root:not(#_):not(#_) [data-edge='board']{ --wz-board-ink:320px; } }
 
 /* A CARD'S WINDOW: what opens its letters stands at the head, beside the × */
@@ -98,7 +102,7 @@
 :root:not(#_):not(#_)[data-theme='machina'][data-machina2-room='light'] [data-edge]{ --pe-on:#23272B; --pe-on-ink:#F4F5F6; }
 
 /* ARBOR: each tab its own cloth, a hair apart; the menu wears the open one's along its top and round it. Her one color for every tab (Themes, Customize) still wins */
-:root:not(#_):not(#_)[data-theme='plateau'] [data-edge]{ --pe-face:var(--arbor2-chrome-face, var(--font-prose)); --pe-menu:var(--chrome-surface); --pe-green:#56632E; --pe-red:#9A352A; --pe-blue:#7E9FC4; }
+:root:not(#_):not(#_)[data-theme='plateau'] [data-edge]{ --pe-face:var(--arbor2-chrome-face, var(--font-prose)); --pe-menu:var(--chrome-surface); --pe-green:#56632E; --pe-red:#A8392F; --pe-blue:#7FA0BC; }   /* the folders' own madder and cold blue, so a square and the frame of the menu it opens are one cloth (TRUST's eye, Dec 25) */
 :root:not(#_):not(#_)[data-theme='plateau'][data-tc-tabs] [data-edge]{ --pe-green:var(--tc-tab); --pe-red:var(--tc-tab); --pe-blue:var(--tc-tab); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tabs{ gap:4px; background:none; box-shadow:none; }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab.wz-drawer-tab, :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab.wz-drawer-tab:is(:hover, :focus-visible, [data-on]){ background:var(--pe-cloth); color:var(--pe-thread, #F4ECDD); }   /* cream on green and red, dark on blue, open or not (Fable, Dec 25, 2:59 am) */
