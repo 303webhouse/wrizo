@@ -1744,7 +1744,7 @@ export const CANONICAL_CHROME = {
   olScriptMany: '{n} scripts',
   olNotIn: 'Not in a Project',
   olOnShelf: '{pages} on the Shelf',
-  olInTrash: 'In the Trash since {when}',
+  olInTrash: 'In the Trash, {when}',
   olLookWords: 'Look in Your Words',
   olSortChanged: 'Sort by Last Change',
   olSortName: 'Sort by Name',
