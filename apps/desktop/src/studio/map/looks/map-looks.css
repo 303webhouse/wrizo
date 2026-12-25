@@ -61,6 +61,11 @@
   .wz-map-strip .wz-map-strip-saves .wz-map-save-mark svg{ width:18px; height:18px; }
   .wz-map-strip .wz-map-strip-saves .wz-map-save-mark + span{ max-width:4.6em; white-space:normal; }
 }
+/* Narrower still beside a Board's right menu at 1366 (460 wide): the samples draw smaller and a long name takes two lines, so that both saves stay in sight with nothing to scroll */
+@container (max-width:900px){
+  .wz-map-strip canvas{ width:68px; }
+  .wz-map-strip button[data-map-pick] > span, .wz-map-strip .wz-map-strip-note{ max-width:68px; white-space:normal; }
+}
 /* by night Flux's own sample is dark on the dark strip: a thin line of its own glow round it (Fable, Dec 24, 12:40 am) */
 .wz-map-strip[data-dark] canvas[data-drawn^='flux ']{ box-shadow:0 0 0 1px var(--flux-glow, #00C2FF); }
 
