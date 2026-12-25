@@ -978,7 +978,8 @@ export function BoardEditor({ id }: { id: string }) {
     const updated = pinPageToBoard(page.id, id, { display: true });
     const pin = liveBoxes(updated?.boxes).find(b => b.kind === 'page-pin' && b.entryId === page.id);
     if (pin) {
-      const next = [...boxesRef.current, pin];
+      const free = boardMode === 'open' && !holdsEvents ? freeInView(boxesRef.current, boardStrokes, pin.w, pin.h) : null;   // where she was looking, as a new Card
+      const next = [...boxesRef.current, free ? { ...pin, ...free } : pin];
       setBoxes(next);
       boxesRef.current = next;
     }
@@ -990,9 +991,11 @@ export function BoardEditor({ id }: { id: string }) {
   const onPagePlaced = (board: JournalEntry | null, pageId: string) => {
     const pin = liveBoxes(board?.boxes).find(b => b.kind === 'page-pin' && b.entryId === pageId);
     if (!pin || boxesRef.current.some(b => b.id === pin.id)) return;
-    const next = [...boxesRef.current, pin];
+    const free = boardMode === 'open' && !holdsEvents ? freeInView(boxesRef.current, boardStrokes, pin.w, pin.h) : null;   // where she is looking, as a new Card
+    const next = [...boxesRef.current, free ? { ...pin, ...free } : pin];
     setBoxes(next);
     boxesRef.current = next;
+    if (!free && boardMode === 'open') showFrom(pin.id);
   };
 
   // B3 S3 — door 2's own click: opt-in, only ever reached by the writer's
@@ -2419,7 +2422,7 @@ export function BoardEditor({ id }: { id: string }) {
       {pinOpen && <PinToBoardSheet entryId={id} onClose={() => setPinOpen(false)} />}
       {shelfPinEntryId && <PinToBoardSheet entryId={shelfPinEntryId} onClose={() => setShelfPinEntryId(null)} />}
       {swatchPicture && <PictureSwatch home={swatchHomeOf(id)} source={swatchPicture} returnTo={swatchReturn.current} onClose={() => setSwatchPicture(null)} />}
-      {existingPageOpen && <ExistingPagePicker byName={boardH} boardId={id} onClose={() => setExistingPageOpen(false)} onPlaced={onPagePlaced}
+      {existingPageOpen && <ExistingPagePicker byName={boardH} boardId={id} onClose={() => setExistingPageOpen(false)} onPlaced={onPagePlaced} onNew={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); onAddPageCard(); }}
         beforePick={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); }} />}
     </>
   );

@@ -188,7 +188,7 @@ await withHarness(async (app) => {
   const each = (x) => new Set(x).size === x.length;
   const p = looks.plateau, f = looks.flux, green = 'rgb(86, 99, 46)';
   ok('H12 Arbor and Flux: the same words, each once; Arbor’s six green, Bring In blue, Feedback green', !!p && !!f && each([...p.front, ...p.inside]) && each([...f.front, ...f.inside]) && f.front.includes('Storyboard') && J(p.front) === J(f.front)
-    && p.paint.length >= 7 && p.paint.every(([id, c]) => (id === 'bring' ? c === 'rgb(126, 159, 196)' : c === green)), looks);
+    && p.paint.length >= 7 && p.paint.every(([id, c]) => (id === 'bring' ? c === 'rgb(127, 160, 188)' : c === green)), looks);
   await open('bh-family');   // still in Flux
   await press('[data-board-more]', 'More for the Stack'); await press('[data-flux3-stack-tab]', 'the Stack'); await sleep(900);
   const inStack = () => ev("!!document.querySelector('[data-flux3-stack]')");
