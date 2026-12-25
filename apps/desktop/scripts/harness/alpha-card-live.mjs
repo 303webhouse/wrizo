@@ -185,8 +185,15 @@ async function perTheme(app, theme, name) {
   await clearPosts(app);
   await click(app, RAIL('reorg-docs'));
   await sleep(800);
-  const door = await click(app, '[data-new-doors] [data-door="story"]');
+  // SUPERSEDED (PRESETS-B, Dec 25: one New window behind every + New; its Story ▾ is the New card "Story" opening its list, counted under the old name (Fable, 9:30 am)). As it stood:
+  //> const door = await click(app, '[data-new-doors] [data-door="story"]');
+  //> await sleep(700);
+  await click(app, '[data-onelist] [data-new="window"]');
   await sleep(700);
+  const door = await click(app, '[data-new-window] [data-new-more="story"]');
+  await sleep(500);
+  await click(app, '[data-new-window] [data-new-close]');
+  await sleep(500);
   await click(app, RAIL('reorg-docs'));
   await sleep(500);
   const waiting = (await posts(app)).length;
@@ -237,7 +244,7 @@ await withHarness(async (app) => {
     catch (e) { ok(`RUN [${name}]: the scenario ran to the end`, false, String(e && e.message).slice(0, 900)); }
   }
   return checks;
-});
+}, process.env.WR_DIST ? { dist: (await import('node:path')).resolve(process.env.WR_DIST) } : undefined);   // PRESETS-B, Dec 25: a built app other than dist-web may be named, to see a check red first
 
 const pass = checks.length > 0 && checks.every((c) => c.pass);
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}${c.pass ? '' : '  ' + c.detail.slice(0, 900)}`);
