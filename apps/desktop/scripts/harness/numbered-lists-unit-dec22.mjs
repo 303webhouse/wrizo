@@ -64,11 +64,9 @@ const ROADS = {
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
   'store/proseDocx.ts': 'N-2: Word: the counted label, a tab and the words, hung at the line\'s level (not Word\'s own count: Start At, Carry On and 1.2.3. are the page\'s)',
   'store/prosePdf.ts': 'N-2: PDF draws the counted label at a hanging indent, as it draws a bullet',
-<<<<<<< HEAD
   // (EXPORT, Dec 24: As a Submission, her prose in the standard manuscript form.)
   'store/submission.ts': 'not a marker road: it reads only whether a block the walk made is a list line, so that it leaves those as they are when it sets her paragraphs',
   'store/submissionFiles.ts': 'N-2: the manuscript\'s Word file: the counted label through the prose Word writer\'s own paragraph and count',
-=======
   // Import a Draft opens a file (EXPORT, Dec 24): the readers hand the planner list items by kind and level, and the planner writes the lead tokens
   'store/importFile/types.ts': 'not a marker road: the names of the list kinds a file reader hands to the planner',
   'store/importFile/docx.ts': 'N-2: Word in: a list in her file (its own, or marks typed by hand) becomes a list item of its kind and level',
@@ -77,7 +75,6 @@ const ROADS = {
   'store/importFile/odt.ts': 'N-2: OpenDocument in: a list in her file becomes a list item of its kind and level, its numbers as the file counts them',
   'store/importFile/rtf.ts': 'N-2: Rich Text in: a list in her file becomes a list item of its kind and level, counted as its own mark says',
   'store/importFile/plan.ts': 'N-2: a file in: writes the lead tokens (bullets, "#." with Start At) at a line\'s start, counted as the page counts them',
->>>>>>> 0e3cf7e1c
   'store/wordCount.ts': 'N-2: a list\'s marker (a bullet, a number, a letter at a line\'s head) is not one of her words: the page\'s count reads the lead through markRuns.withoutListMarkers (the server states the same grammar; marker-words-unit-dec23)',
   'store/listFile.ts': 'N-2: a file writes the counted number (.md, .txt, Copy My Words, the AI door): the one place a number is written, and only in the file',
   // (EXPORT, Dec 23: her Comments go into a Word file.)

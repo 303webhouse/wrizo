@@ -313,22 +313,17 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       const after = words[i + 1];
       b.lead = after && !after.heading && !opens(after) ? 'next' : 'self';
     });
-<<<<<<< HEAD
-    if (name) body.push(head(name, base + Math.max(0, Math.min(2, p.level)), p.face, p.headSize));
+    const deep = Math.max(0, Math.min(2, p.level));
+    if (name) body.push({ ...head(name, base + deep, p.face, p.headSize), mark: `Name${deep}` });
     if (p.wordIndex && words.length > 0) {
       // Word lays its two columns under a break of its own: a mark of hers in the field's own first paragraph leaves a blank line over the first letter (seen in Word), so it goes in the paragraph above
       const above = body[body.length - 1];
       if (above && !above.figure) above.loose = 'after'; else words[0].loose = 'before';
       words[0].fieldStart = true; words[words.length - 1].fieldEnd = true;
     }
-    body.push(...words, ...foot);
-=======
-    const deep = Math.max(0, Math.min(2, p.level));
-    if (name) body.push({ ...head(name, base + deep, p.face, p.headSize), mark: `Name${deep}` });
     // a Heading 1 of her own, inside the words, is marked too: a reader would take an unmarked one for a new chapter added in Word
     body.push(...words.map((w) => (w.heading === 1 ? { ...w, mark: 'Keep' } : w)), ...foot);
     if (!name && body.length > from) body[from] = { ...body[from]!, mark: `Start${deep}` };
->>>>>>> 0e3cf7e1c
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
     if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh ? { fresh: true } : {}) };
   }
