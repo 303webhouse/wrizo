@@ -12,6 +12,7 @@ import { figureByName, type Figure } from './figures';
 import { goalSeed, seedParts } from './progressMath';
 import { clearDocSky, undoDocSky, type Taken } from './keep';
 import { readAgain } from './progress';
+import { herWords } from './duneRoom';
 import { NEW_LAND } from './newLand';
 
 // ONE PROGRESS, TWO PICTURES, ON THEIR OWN LAYER (S3b; sky spec §0a, §0d, §0e). Behind her words and above the room, taking no pointer. It draws from a reading made at her pause (nomad/progress.ts):
@@ -202,6 +203,10 @@ export function SkyLayer() {
     readAgain(true);
   }), [pageId]);
   useEffect(() => onUndoClear(() => { undoDocSky(taken); setTaken([]); readAgain(false); }), [taken]);
+
+  // THE LAND DRAWN AGAIN (nomad/newLand.ts): its stars and its walk are the land's own (nomad/duneRoom.ts), told her whole Page's words at the same pause
+  const docId = snap?.docId ?? '', docWords = snap?.docWords ?? 0, shows = !df && chosen;
+  useEffect(() => { if (NEW_LAND) herWords(docId, docWords, shows); }, [docId, docWords, shows]);
 
   if (df || !chosen) return null;
   if (!snap || NEW_LAND) return null;   // the land drawn again has its own stars and its own walk (nomad/newLand.ts); what she has finished is still counted and kept, above

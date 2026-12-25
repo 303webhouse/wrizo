@@ -16,7 +16,7 @@ export const PAUSE_MS = 1500;
 
 /** The goal just finished: its number, its seed and the figure it finished (nomad/progressMath.ts). */
 export interface Moment { goal: number; at: number; seed: string; figure: string }
-export interface Snapshot { pageId: string; words: number; state: GoalState; goalKey: string; figure: Figure; section: string; partIds: string[]; partNames: string[]; kept: KeptGoal[]; moment: Moment | null }
+export interface Snapshot { pageId: string; words: number; state: GoalState; goalKey: string; figure: Figure; section: string; partIds: string[]; partNames: string[]; kept: KeptGoal[]; moment: Moment | null; docId: string; docWords: number /* her whole Page's words: the land's (nomad/duneRoom.ts) */ }
 
 let changedAt = 0;
 let pending = false;
@@ -53,7 +53,8 @@ function readNow(pageId: string, goal: WritingGoal | null): Omit<Snapshot, 'mome
   const title = entry.projectId ? getProject(entry.projectId)?.title ?? '' : '';
   const partIds = doc.parts.map((p) => p.id);
   const partNames = doc.parts.map((p) => p.name);
-  return { pageId, words, state, goalKey: goal ? `${goal.n}${goal.unit}` : '0', figure: pickFigure({ sectionName, planRows, title, text, seed: pageId }), section: sectionName, partIds, partNames, kept: skyOf(partIds) };
+  const docWords = doc.parts.reduce((sum, p) => sum + (p.id === pageId ? words : p.words), 0) || words;
+  return { pageId, words, state, goalKey: goal ? `${goal.n}${goal.unit}` : '0', figure: pickFigure({ sectionName, planRows, title, text, seed: pageId }), section: sectionName, partIds, partNames, kept: skyOf(partIds), docId: doc.doc.id || pageId, docWords };
 }
 
 let current: Snapshot | null = null;

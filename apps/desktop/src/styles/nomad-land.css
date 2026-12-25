@@ -5,10 +5,12 @@
     linear-gradient(var(--nomad-corner), var(--nomad-corner)) right top / 14px 1px no-repeat, linear-gradient(var(--nomad-corner), var(--nomad-corner)) right top / 1px 14px no-repeat; }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .mode-page .forward-only-editor{ text-shadow:none; }
 /* by night the land stands in front of the Page's foot. It takes no pointer; the menus (55), the count and the rail are over it */
-:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='dark'] .desk-frame-stage--prose::after{ content:''; position:fixed; inset:0; z-index:2; background:var(--nomad-land, none) center bottom / cover no-repeat; pointer-events:none; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='dark'] .desk-frame-stage--prose::after{ content:''; position:fixed; inset:0; z-index:2; background:var(--nomad-land, none) center bottom / var(--nomad-land-size, cover) no-repeat; filter:brightness(var(--nomad-land-lit, 1)); pointer-events:none; }
 /* a letter she types scrolls by the browser's own hand: it keeps the same foot (store/caretInView.ts keeps it for a cursor the app places). The Page ends some 44 px over the window's foot */
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-scroll{ scroll-padding-bottom:calc((16vh - 44px) / var(--wz-k, 1)); }
 /* the count stands on the land, under the middle of the Page, as in the other looks */
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose > .desk-frame-rhizome-anchor{ z-index:3; }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose > .desk-frame-rhizome-anchor .desk-frame-instrument{ top:auto; bottom:5px; text-align:center; }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose > .desk-frame-rhizome-anchor .desk-frame-instrument .mode-pmeta{ justify-content:center; }
+/* with no paper there is no edge for a line to go under: at the top her words thin out over two lines' height instead of being cut */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-page:not([data-nomad-paper]) .mode-scroll{ -webkit-mask-image:linear-gradient(transparent 0, #000 34px); mask-image:linear-gradient(transparent 0, #000 34px); }

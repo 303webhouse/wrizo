@@ -8,6 +8,7 @@ import '../styles/nomad-plans.css';
 import '../styles/nomad-walk.css';
 import '../styles/nomad-world.css';
 import '../styles/nomad-character.css';
+import '../styles/nomad-dunes.css';
 import '../styles/nomad-land.css';
 import { subscribeTheme } from '../store/theme';
 import { prefersReducedMotion } from '../store/ambianceDial';
@@ -22,6 +23,7 @@ import { initKeys } from './keys';
 import { LAND_ATTR, NEW_LAND } from './newLand';
 import { initTabTip } from './tabTip';
 import { SkyLayer } from './SkyLayer';
+import { initLand } from './duneRoom';
 // CalmPatch (./CalmPatch) is not mounted since the page became a sheet (Fable, Dec 17, 10:32 pm, item 3g): the sheet hides what lies behind her words; the file stays
 import { initCalm } from './calm';
 import { mountScrollReveal } from '../arbor2/scrollReveal';
@@ -70,6 +72,7 @@ function paintHorizon(): void {
 let painted = false;
 const tick = () => { if (painted && (distractionFree() || prefersReducedMotion())) return; painted = true; paintHorizon(); };
 initRoom((explicit) => { if (!painted || explicit) { painted = true; paintHorizon(); } else tick(); });
+if (NEW_LAND) initLand(host);   // the dune sea, its sky and what her words bring to it (nomad/duneRoom.ts; Nick, Dec 25)
 setInterval(tick, 30000);
 // S2: the doors in the margins (nomad/DoorsLayer.tsx), Ctrl+[ / Ctrl+] and a right-click on the ground (nomad/keys.ts). The doors are their own small React root, apart from the page's.
 const doorsHost = document.createElement('div');
