@@ -127,7 +127,7 @@ await withHarness(async (app) => {
   await press(app, '[data-box-settings] [data-swatch]:nth-of-type(3)');
   const before = (await entries(app)).filter((e) => e.id.startsWith('pp-')).map((e) => [e.id, e.text, e.boxes, e.pageLinks, e.planBoardId, e.projectId]);
   //> const door = await text(app, '[data-project-save-preset]');
-  const door = (await offers(app, drawerId, 'Save as Preset')) ? 'Save as Preset' : null;
+  await rowMenu(app, drawerId); const words = await app.evalJs("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim())"); await shutMenu(app); const door = words.includes('Save as Preset') ? 'Save as Preset' : JSON.stringify({ words, list: await app.evalJs("[...document.querySelectorAll('[data-onelist] [data-row-more]')].map((b) => b.getAttribute('data-row-more')).join()"), id: drawerId, gate: await app.evalJs("localStorage.getItem('wrizo-plans')") });
   //> await press(app, '[data-project-save-preset]');
   await choose(app, drawerId, '/^Save as Preset$/'); await sleep(500);
   const s1 = await app.evalJs(`(() => { const d = document.querySelector('[data-save-project-preset]'); if (!d) return null; const t = (e) => (e ? e.textContent.trim() : null);
