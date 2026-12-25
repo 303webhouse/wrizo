@@ -6,6 +6,8 @@
 //   DC4  what is still being heard shows in the foot and not on the page
 //   DC5  a finished phrase goes on the page once, at the tip, with one space; a mark's own character in it stays a character
 //   DC9  and it is kept, as typed words are, when she leaves the page
+//   DC10 while the pack comes down, and when it does not, one line each; a press asks again (Fable, Dec 24, 1:26 pm)
+//   DC11 Settings says why there is no microphone, only where the browser cannot listen on the machine
 //   DC6  Escape stops it; the button stops it
 //   DC7  where the speech pack is not there yet, the first press says so in one line; Get It asks the browser for it and then listens
 //   DC8  nothing new is stored but her words; no call is ever made with processLocally false
@@ -30,7 +32,7 @@ const FAKE = (avail) => `(() => { window.__log = []; window.__avail = ${J(avail)
   window.SpeechRecognition = class {
     constructor() { window.__rec = this; this.processLocally = false; }
     static available(o) { window.__log.push(['available', o.processLocally]); return Promise.resolve(window.__avail); }
-    static install(o) { window.__log.push(['install', o.processLocally]); window.__avail = 'available'; return Promise.resolve(true); }
+    static install(o) { window.__log.push(['install', o.processLocally]); return new Promise((res) => { window.__finishInstall = (ok) => { if (ok) window.__avail = 'available'; res(ok); }; if (!window.__holdInstall) window.__finishInstall(true); }); }
     start() { window.__log.push(['start', this.processLocally]); this.live = true; }
     stop() { this.live = false; if (this.onend) this.onend(); }
     abort() { window.__log.push(['abort', true]); this.live = false; if (this.onend) this.onend(); }
@@ -135,6 +137,32 @@ await withHarness(async (app) => {
 
   const all = [...calls, ...got.log];
   ok('DC8 nothing new is stored but her words, and no call is ever made with processLocally false', stored0 === stored1 && all.length > 3 && all.every((l) => l[1] === true), { stored0, stored1, false_: all.filter((l) => l[1] !== true) });
+
+  // while the pack comes down a line says so; when it does not come down, another, and a press asks again
+  await open({ avail: 'downloadable' });
+  await ev('window.__holdInstall = true; null');
+  await press('[data-dictate-button]', 500); await press('[data-dictate-get]', 700);
+  const coming = await ev("document.querySelector('[data-dictate-note]')?.innerText ?? ''");
+  await ev('window.__finishInstall(false); null'); await sleep(700);
+  const failed = await ev("document.querySelector('[data-dictate-note]')?.innerText ?? ''");
+  await shot('failed-1366');
+  await ev('window.__holdInstall = false; null');
+  await press('[data-dictate-button]', 900);
+  const retried = await ev("({ installs: window.__log.filter((l) => l[0] === 'install').length, on: document.querySelector('[data-dictate]')?.dataset.dictate, note: !!document.querySelector('[data-dictate-note]') })");
+  ok('DC10 while the pack comes down one line says so; if it does not, another; a press asks again and then listens', coming === 'Getting your speech pack…' && failed === 'It did not download. Press to try again.' && retried.installs === 2 && retried.on === 'on' && !retried.note, { coming, failed, retried });
+
+  // Settings says why there is no microphone, where the browser cannot listen here, and says nothing where it can
+  const settingsLine = async (avail) => {
+    await open({ avail, stage: 'drafting' });   // the rail stands on a Draft page
+    await ev("document.querySelector('.desk-frame-strip [data-category=\\\"settings\\\"], .wz-strip-item[data-category=settings]')?.click(); null");
+    await until("!!document.querySelector('.wz-cascade-switch')", 'Settings', 15000);
+    await sleep(700);
+    return ev("document.querySelector('[data-settings-dictate]')?.innerText ?? ''");
+  };
+  const noLine = await settingsLine('none');
+  await shot('settings-1366');
+  const withEngine = await settingsLine('available');
+  ok('DC11 Settings says why there is no microphone where the browser cannot listen here, and nothing where it can', noLine.startsWith('Dictate needs a browser that can listen on your computer itself.') && withEngine === '', { noLine, withEngine });
 
   for (const theme of ['flux', 'plateau', 'nomad']) {
     await open({ theme, w: 2560, h: 1250 });

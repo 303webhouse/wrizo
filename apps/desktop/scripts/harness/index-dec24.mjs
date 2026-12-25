@@ -24,7 +24,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14', 'N0'];
+const NAMES = ['N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'N7', 'N8', 'N9', 'N10', 'N11', 'N12', 'N13', 'N14', 'N15', 'N0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -272,6 +272,18 @@ await withHarness(async (app) => {
   const cost = await ev("({ ms: document.querySelector('[data-index-sheet]')?.getAttribute('data-index-ms') ?? '', lines: document.querySelectorAll('[data-index-sheet] .wz-index-printed').length, first: document.querySelector('[data-index-sheet] .wz-index-printed')?.textContent.slice(0, 80) ?? '' })");
   await frame('index-long-machina-2560');
   console.log(`MEASURE the Index worked out at about 50,000 words, 40 entries: ${cost.ms} ms (${cost.lines} lines; ${cost.first})`);
+  // N15 (NOMAD's walk, Dec 24): Nomad keeps its menus at their laptop numbers at every width; this window's words follow the screen
+  const sizes = () => ev("(() => { const w = document.querySelector('[data-index-window]'); if (!w) return null; return ['.wz-index-term', '[data-index-n]', '.wz-index-foot'].map((s) => parseFloat(getComputedStyle(w.querySelector(s) || w).fontSize)); })()");
+  await ev("window.wrizoTheme.set('nomad'); null");
+  await fresh(); await goto('long-index'); await sleep(1200);
+  await click('[data-index-edit]', 1000);
+  const wide = await sizes();
+  await frame('index-window-nomad-2560');
+  await app.emulateDpr(1, 1366, 768); await sleep(900);
+  const narrow = await sizes();
+  await frame('index-window-nomad-1366');
+  const theme = await ev("document.documentElement.getAttribute('data-theme')");
+  ok('N15 in Nomad the window\'s words follow the screen: 15.5 and 13 at 2560, 12 and 11 on a laptop', theme === 'nomad' && J(wide) === J([15.5, 13, 13]) && J(narrow) === J([12, 11, 11]), { theme, wide, narrow });
   ok('N0 every page and control was reached', unreached.length === 0, unreached);
 });
 

@@ -179,7 +179,11 @@ function helpers(app) {
   const asked = () => ev("!!document.querySelector('[data-kept-words]')");
   const answer = async (which) => { await press(`[data-kept-words] [data-kept-${which}]`); await sleep(900); };
   const inWorking = (marker) => ev(`(localStorage.getItem('writer-studio-journal-entries') || '').includes(${J(marker)})`);
-  const onDevice = (marker) => ev(`Object.keys(localStorage).some((k) => (localStorage.getItem(k) || '').includes(${J(marker)}))`);
+  // PARKED (Fable, Dec 24: storage step 2, what is set aside for another writer is a row of the device database). Was, verbatim:
+  //   const onDevice = (marker) => ev(`Object.keys(localStorage).some((k) => (localStorage.getItem(k) || '').includes(${J(marker)}))`);
+  const onDevice = (marker) => ev(`(async () => { const M = ${J(marker)}; if (Object.keys(localStorage).some((k) => (localStorage.getItem(k) || '').includes(M))) return true;
+    return new Promise((done) => { const o = indexedDB.open('wrizo-store-v1'); o.onerror = () => done(false); o.onsuccess = () => { const db = o.result; if (!db.objectStoreNames.contains('aside')) { db.close(); done(false); return; }
+      const r = db.transaction('aside', 'readonly').objectStore('aside').getAll(); r.onsuccess = () => { db.close(); done(JSON.stringify(r.result).includes(M)); }; r.onerror = () => { db.close(); done(false); }; }; }); })()`);
   const locked = () => ev("!!localStorage.getItem('wz.signedOutHere') && !!document.querySelector('.wz-arrival[data-locked=\"true\"]')");
   const endSession = () => ev("fetch('/auth/logout', { method: 'POST', credentials: 'include' }).then((r) => r.status)");
   return { ev, wait, press, boot, reload, home, write, syncNow, signIn, createAccount, signOut, asked, answer, inWorking, onDevice, locked, endSession };

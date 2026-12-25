@@ -7,11 +7,13 @@ import { useTheme, type ThemeId } from '../../../store/theme';
 import { isThemeOpen, useThemeUnlockStatus, wordsToUnlock } from '../../../store/themeUnlock';
 import { subscribeSyncStatus } from '../../../store/sync';
 import { NOMAD_GATE } from '../../../store/nomadGate';
+import { sceneKind } from '../../../store/sceneKind';
 import { painter, type Painter } from './door';
 import { themeLook, type LookName } from './names';
 import type { Seeing } from './seeing';
 import { keptSmall, smallPicture, SMALL_H, SMALL_W } from './thumbs';
 import type { Made } from './savePicture';
+import { InkTip } from '../../../components/ink/InkTip';
 import './map-looks.css';
 import type { PageMapWish, PageMapPicture } from './pageMap';
 
@@ -66,12 +68,29 @@ export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry,
     } catch { /* it could not be loaded: said below */ }
     setSaving(done ? '' : 'failed');
   };
+  // SAVE AS 3D FILE (next-wave-3-brief-dec24.md): a small window with one line and the button; nothing of it is loaded until she presses
+  const [in3d, setIn3d] = useState<'' | 'open' | 'now' | 'failed'>('');
+  const shut3d = () => { setIn3d(''); door.current?.focus(); };
+  const make3d = async () => {
+    if (!made || in3d === 'now') return;
+    const hers = made();
+    setIn3d('now');
+    let done = false;
+    try {
+      const { save3d } = await import('./save3d');
+      done = await save3d({ held, cover, view, look, theme, ...hers });
+    } catch { /* it could not be loaded: said on the button */ }
+    if (done) shut3d(); else setIn3d((was) => (was ? 'failed' : ''));
+  };
 
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   const buttons = (
     <div className={`wz-map-looks${className ? ` ${className}` : ''}`} style={style} data-map-looks="" onPointerDown={stop} onDoubleClick={stop}>
-      <button type="button" data-map-view="2d" aria-pressed={view !== '3d'} onClick={() => { if (view) onSee({ view: null }); }}>{t('mapView2d')}</button>
-      <button type="button" data-map-view="3d" aria-pressed={view === '3d'} onClick={() => { if (view !== '3d') onSee({ view: '3d' }); }}>{t('mapView3d')}</button>
+      {/* a star chart or a town is flat: no 2D or 3D to choose */}
+      {sceneKind(held) ? null : <>
+        <button type="button" data-map-view="2d" aria-pressed={view !== '3d'} onClick={() => { if (view) onSee({ view: null }); }}>{t('mapView2d')}</button>
+        <button type="button" data-map-view="3d" aria-pressed={view === '3d'} onClick={() => { if (view !== '3d') onSee({ view: '3d' }); }}>{t('mapView3d')}</button>
+      </>}
       <button type="button" ref={door} data-map-look-door="" aria-haspopup="menu" aria-expanded={open} onClick={() => (open ? shut() : setOpen(true))}>{t('mapLook')} <span aria-hidden="true">▾</span></button>
     </div>
   );
@@ -80,9 +99,32 @@ export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry,
     <>
       <span ref={here} hidden />
       {head ? createPortal(buttons, head) : buttons}
-      {at && createPortal(<Strip into={strip} held={held} cover={cover} view={view} look={look} theme={theme} map={at} onTry={onTry} onPick={(pick) => { shut(); onSee({ look: pick }); door.current?.focus(); }} saving={saving} onSave={made ? save : undefined} />, at)}
+      {in3d && mapOf() ? <File3D map={mapOf()!} state={in3d} onSave={make3d} onShut={shut3d} /> : null}
+      {at && createPortal(<Strip into={strip} held={held} cover={cover} view={view} look={look} theme={theme} map={at} onTry={onTry} onPick={(pick) => { shut(); onSee({ look: pick }); door.current?.focus(); }}
+        onSave3d={made && !sceneKind(held) ? () => { shut(); setIn3d('open'); } : undefined} saving={saving} onSave={made ? save : undefined} />, at)}
     </>
   );
+}
+
+/** SAVE AS 3D FILE's window: one line and the button */
+function File3D({ map, state, onSave, onShut }: { map: HTMLElement; state: 'open' | 'now' | 'failed'; onSave: () => void; onShut: () => void }) {
+  const { t } = useDeskLexicon();
+  const box = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    go.current?.focus();
+    const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); onShut(); };
+    const outside = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) onShut(); };
+    document.addEventListener('keydown', esc, true); document.addEventListener('pointerdown', outside, true);
+    return () => { document.removeEventListener('keydown', esc, true); document.removeEventListener('pointerdown', outside, true); };
+  }, []);
+  const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
+  return createPortal(
+    <div ref={box} className="wz-map-3d" data-map-3d="" role="dialog" aria-label={t('mapSave3d')} onPointerDown={stop} onPointerUp={stop} onDoubleClick={stop}>
+      <button type="button" className="wz-map-3d-shut" data-map-3d-shut="" aria-label={t('mapSave3dClose')} data-tip={t('mapSave3dClose')} onClick={onShut}>×</button>
+      <p>{t('mapSave3dNote')}</p>
+      <button type="button" ref={go} className="wz-map-3d-go" data-map-3d-go="" aria-busy={state === 'now'} onClick={onSave}>{t(state === 'now' ? 'mapSaving' : state === 'failed' ? 'mapSaveFailed' : 'mapSave3d')}</button>
+      <InkTip root={box} />
+    </div>, map);
 }
 
 /** what an open menu or the filter's sign takes from each side of the map, where the strip would lie */
@@ -107,10 +149,10 @@ function isDark(el: Element | null): boolean {
   return (0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2]) * k < 100;
 }
 
-function Strip({ into, held, cover, view, look, theme, map, onTry, onPick, saving, onSave }: {
+function Strip({ into, held, cover, view, look, theme, map, onTry, onPick, saving, onSave, onSave3d }: {
   into: React.RefObject<HTMLDivElement>; held: string; cover?: string; view?: '3d'; look?: string; theme: ThemeId; map: HTMLElement;
   onTry: (look: string | null) => void; onPick: (look: LookName | null) => void;
-  saving: '' | 'now' | 'failed'; onSave?: () => void;
+  saving: '' | 'now' | 'failed'; onSave?: () => void; onSave3d?: () => void;
 }) {
   const { t } = useDeskLexicon();
   const status = useThemeUnlockStatus(subscribeSyncStatus);
@@ -186,7 +228,7 @@ function Strip({ into, held, cover, view, look, theme, map, onTry, onPick, savin
         </div>
       ))}
       {built && onSave ? (
-        <div className="wz-map-strip-group" role="none">
+        <div className="wz-map-strip-group wz-map-strip-saves" role="none">
           <button type="button" role="menuitem" data-map-save="" aria-disabled={saving === 'now' || undefined} aria-live="polite" onClick={onSave}>
             {/* a picture on its way down: filled shapes, no line */}
             <span className="wz-map-save-mark" aria-hidden="true">
@@ -194,6 +236,15 @@ function Strip({ into, held, cover, view, look, theme, map, onTry, onPick, savin
             </span>
             <span>{t(saving === 'now' ? 'mapSaving' : saving === 'failed' ? 'mapSaveFailed' : 'mapSavePicture')}</span>
           </button>
+          {onSave3d ? (
+            <button type="button" role="menuitem" data-map-save3d="" onClick={onSave3d}>
+              {/* a solid block, three of its sides: filled shapes, no line */}
+              <span className="wz-map-save-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" width="32" height="32"><path d="M16 2.5 28.5 9.5 16 16.5 3.5 9.5Z" fill="currentColor" /><path d="M3.5 11.8 14.9 18.2V30L3.5 23.6Z" fill="currentColor" opacity=".66" /><path d="M28.5 11.8V23.6L17.1 30V18.2Z" fill="currentColor" opacity=".4" /></svg>
+              </span>
+              <span>{t('mapSave3d')}</span>
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

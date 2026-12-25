@@ -11,13 +11,16 @@ import { parseTitlePage } from '../store/titlePage';
 import { hasScriptWords, scriptElements } from '../store/scriptWhole';
 import { playFront, scriptPdf, scriptSheets } from '../store/scriptPdf';
 import { scriptFile } from '../store/scriptExport';
+import { drawnFrames, framesByScene } from './scriptStoryboard';
+import { AppSwitch } from '../components/settings/Seg';
 import { triggerDownload } from '../store/download';
 import { publicationSignature, readPublication } from './publishing';
+import { PrintWith } from './printPages';
 import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
 import { ExportBefore } from './ExportBefore';
 import { ExportMakes } from './ExportMakes';
 import { ExportSectionList } from './ExportSectionList';
-import { DownIcon, TickIcon, type ScriptKind } from './exportArt';
+import { DownIcon, FramesIcon, TickIcon, type ScriptKind } from './exportArt';
 import { ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
@@ -79,6 +82,10 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
   const [built, setBuilt] = useState<Built | null>(null);
   const [at, setAt] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
+  // WITH ITS STORYBOARD (next wave three, 6, 1): off by itself and nothing kept; offered where the Storyboard beside this script holds a frame of a scene that goes out
+  const [withBoard, setWithBoard] = useState(false);
+  const frames = useMemo(() => framesByScene(entryId), [entryId, sig, wrote]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const boardOn = withBoard && isPdf(way);
   // her world, where this screenplay's Project has one (next-wave brief, section 4), as a prose Page's window offers it
   const [inWorld, setInWorld] = useState(false);
   const worldProject = useMemo(() => hasWorldFor(entryId, { timeline: t('guideProjBoardTimeline'), untitled: t('reorgUntitled'), event: t('eventKind') }), [entryId]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -91,15 +98,15 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
     let live = true;
     setAt(0);
     if (isPdf(way)) {
-      void scriptPdf(entryId, way === 'pdf-page' ? 'page' : 'script').then((r) => {
+      void (boardOn ? drawnFrames(frames) : Promise.resolve(undefined)).then((drawn) => scriptPdf(entryId, way === 'pdf-page' ? 'page' : 'script', drawn)).then((r) => {
         if (!live) return;
-        setBuilt('missing' in r ? { way, missing: r.missing } : { way, name: r.filename, pages: r.pages.map((runs) => ({ runs, rules: [] })), lead: r.lead });
+        setBuilt('missing' in r ? { way, missing: r.missing } : { way, name: r.filename, pages: r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] })), lead: r.lead });
       }, () => { if (live) setBuilt(null); });
     } else {
       try { const f = scriptFile(entryId, way); setBuilt({ way, name: f.filename, content: f.content }); } catch { setBuilt(null); }
     }
     return () => { live = false; };
-  }, [way, entryId, sig, wrote]);
+  }, [way, entryId, sig, wrote, boardOn]);
 
   // what the chosen way's writer does with each Section: read when the way or the script changes, never on a resting pointer
   const view = useMemo(() => {
@@ -136,6 +143,7 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
   const made = built && built.way === way ? built : null;
   const { shown, left, going, empties, screen } = view;
   const count = script.made && doc.parts.length > 1 ? fill(t('exportSectionsOf'), { n: going.length, m: doc.parts.length }) : undefined;
+  const boardOffered = isPdf(way) && going.some((p) => [...frames.keys()].some((k) => k.startsWith(`${p.id}/`)));
   const canMove = (id: string) => script.made && way !== 'pdf-page' && doc.parts.length > 1 && id !== script.titleId;
   // the head's page count (the Title Page and a play's front matter are not among the script's pages)
   const pageCount = made && 'pages' in made ? made.pages.length - made.lead.length : made && 'content' in made ? screen : 0;
@@ -155,7 +163,7 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
     flushNow();
     try {
       if (isPdf(w)) {
-        const r = await scriptPdf(entryId, w === 'pdf-page' ? 'page' : 'script');
+        const r = await scriptPdf(entryId, w === 'pdf-page' ? 'page' : 'script', withBoard ? await drawnFrames(framesByScene(entryId)) : undefined);
         if ('missing' in r) { setSaid(lettersSaid(r.missing)); return; }
         finish(w, triggerDownload(named ? `${named}.pdf` : r.filename, r.bytes, 'application/pdf'), r.titleUnread);
       } else {
@@ -163,6 +171,17 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
         finish(w, triggerDownload(named ? named + f.filename.slice(f.filename.lastIndexOf('.')) : f.filename, f.content, f.mime), f.titleUnread);
       }
     } catch { setSaid(t('publishDownloadFailed')); }
+  };
+  // Print: the chosen PDF's own sheets, built as the download builds them
+  const printed = async (): Promise<PdfPage[] | null> => {
+    setSaid(null);
+    flushNow();
+    try {
+      const r = await scriptPdf(entryId, way === 'pdf-page' ? 'page' : 'script', withBoard ? await drawnFrames(framesByScene(entryId)) : undefined);
+      if ('missing' in r) { setSaid(lettersSaid(r.missing)); return null; }
+      if (r.titleUnread) setSaid(t('exportPrintNoTitle'));
+      return r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] }));
+    } catch { setSaid(t('exportPrintFailed')); return null; }
   };
   const quick = (w: Way) => { choose(w); void run(w); };
   const keepName = () => { rememberExport(entryId, { name }, own); };
@@ -234,6 +253,13 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
                 }}
               </ExportSectionList>
             )}
+            {!closed.has('out') && boardOffered && (
+              <div className="wz-export-setup" data-export-storyboard="">
+                <div className="wz-page-setup"><div className="wz-page-setup-row">
+                  <AppSwitch name="exportWithStoryboard" label={<><FramesIcon />{t('exportWithStoryboard')}</>} labelClass="wz-page-setup-label" on={withBoard} onPick={setWithBoard} />
+                </div></div>
+              </div>
+            )}
             <ExportFold id="layout" title={t('exportScriptLayout')} shut={closed.has('layout')} onToggle={() => toggleFold('layout')} />
             {!closed.has('layout') && <p className="wz-export-note" data-export-note="layout">{t('exportScriptLayoutNote')}</p>}
           </section>
@@ -260,7 +286,7 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
               </span>
             </label>
             {typed && typed !== own && <button type="button" className="wz-export-btn wz-export-rename" data-export-rename="" onClick={rename}>{t('exportRename')}</button>}
-            <button type="button" className="wz-export-go" data-export-go="" onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button>
+            <PrintWith pages={isPdf(way) ? printed : null}><button type="button" className="wz-export-go" data-export-go="" onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button></PrintWith>
             <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
           </section>
         </div>

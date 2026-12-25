@@ -5,6 +5,7 @@
 //   D  LOCK    a padlock belongs to the one pressed; it holds that part's name through every throw, and the other parts are thrown; pressing it again opens it
 //   E  WORLD   a world pressed lets go of a locked part with no place in it (the padlock opens, and says so once); pressed again, all worlds; the next throw is of the worlds pressed
 //   F  QUIET   all seven locked: Roll Again does nothing; one opened: it does
+//   J  MOVES  (Fable, Dec 24, 3:48 pm) a shut padlock opens whoever is or isn't pressed; a world rolls at once; the one she pressed is never rolled away, comes with the arrow, and stands on the large sheet
 //   G  PICK    a press on a part's picture opens that part's shapes (those that still go with the other six); one picked changes the person she pressed, and a locked part follows its pick
 // Run: node scripts/harness/silhouettes-tray-dec23.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
@@ -68,7 +69,10 @@ async function checks(src) {
   const wRoll = R(w1, { t: 'roll' }), ofF = (p) => [p.face, p.hair, p.beard, p.hat, p.clothes, p.item].filter((id) => id !== 'none').every((id, i) => true);
   const inF = wRoll.line.every((p) => { for (const [k, rec] of [['face', 'faces'], ['hair', 'hair'], ['beard', 'beards'], ['hat', 'hats'], ['clothes', 'clothes'], ['item', 'items']]) if (p[k] !== 'none' && !S[rec][p[k]].world.includes('f')) return false; return true; });
   ok('E1 a world pressed lets go of a locked part with no place in it (a hoodie in Fantasy): the padlock opens and says so; a world that has a place for it lets nothing go', withHood.locks.clothes === 'hoodie' && w1.worlds === 'f' && w1.locks.clothes === undefined && J(w1.released) === J(['clothes']) && R(withHood, { t: 'world', letter: 't' }).locks.clothes === 'hoodie' && R(withHood, { t: 'world', letter: 't' }).released.length === 0, { w1: [w1.worlds, w1.locks, w1.released] });
-  ok('E2 pressed again it is no world, which is all of them; a letter that is not one letter is nothing; the next throw is of the worlds pressed, and says nothing more of the padlock', w2.worlds === '' && w3.worlds === 't' && wRoll.line.length === 12 && inF && wRoll.released.length === 0 && wRoll.locks.clothes === undefined, { w2: w2.worlds });
+  // PARKED (Dec 24, the Wrizors): E2 asked every one of the next twelve to be of the worlds pressed. The one she pressed stays first now, whatever the world: she is hers.
+  //   ...wRoll.line.length === 12 && inF && ...
+  const inFrest = wRoll.line.slice(1).every((p) => { for (const [k, rec] of [['face', 'faces'], ['hair', 'hair'], ['beard', 'beards'], ['hat', 'hats'], ['clothes', 'clothes'], ['item', 'items']]) if (p[k] !== 'none' && !S[rec][p[k]].world.includes('f')) return false; return true; });
+  ok('E2 pressed again it is no world, which is all of them; a letter that is not one letter is nothing; the next throw is of the worlds pressed, and says nothing more of the padlock', w2.worlds === '' && w3.worlds === 't' && wRoll.line.length === 12 && inFrest && wRoll.released.length === 0 && wRoll.locks.clothes === undefined, { w2: w2.worlds });
   // F
   const full = (() => { let x = R(T.trayStart(31), { t: 'press', i: 2 }); for (const k of KINDS) x = R(x, { t: 'lock', kind: k }); return x; })();
   const afterQuiet = R(full, { t: 'roll' }), one = R(full, { t: 'lock', kind: 'hat' }), oneRoll = R(one, { t: 'roll' });
@@ -111,10 +115,28 @@ async function checks(src) {
   ok('I6 Roll Again with choices open brings the twelve back with her first and unchanged, the other eleven thrown (all in what she picked by hand, which locked itself), a throw made and the line before kept for the arrow', rr.line.length === 12 && rr.chosen === 0 && rr.opened === null && J(rr.line[0]) === J(pk.line[5]) && rr.line.slice(1).every((p) => p.hat === pk.locks.hat) && rr.count === pk.count + 1 && rr.before.length === pk.before.length + 1 && J(rr.line.slice(1)) !== J(pk.line.filter((_, i) => i !== 5).slice(0, 11)), { n: rr.line.length });
   const clO = R(R(s0, { t: 'press', i: 5 }), { t: 'open', kind: 'clothes' }), clN = T.choicesOf(clO).ids.length;
   const toEnd = [...Array(200)].reduce((st) => R(st, { t: 'arrow', by: 1 }), clO), at2 = R(clO, { t: 'point', i: 2 }), enter2 = R(at2, { t: 'enter' }), press2 = R(clO, { t: 'press', i: 2 });
-  ok('I7 in the choices the arrows walk all of them (not twelve), pointing is trying on that choice (and nobody once she points away), and Enter presses the one pointed at', clN > 12 && toEnd.pointed === clN - 1 && J(T.triedOf(at2)) === J(T.choicesOf(clO).people[2]) && T.triedOf(R(at2, { t: 'point', i: null })) === null && J(enter2.line) === J(press2.line) && enter2.locks.clothes === press2.locks.clothes, { clN, end: toEnd.pointed });
+  // PARKED (Dec 24, the Wrizors): I7 asked that pointing away try nobody on. The one she pressed stands there now.
+  //   ... T.triedOf(R(at2, { t: 'point', i: null })) === null && ...
+  ok('I7 in the choices the arrows walk all of them (not twelve), pointing is trying on that choice (and the one she pressed once she points away), and Enter presses the one pointed at', clN > 12 && toEnd.pointed === clN - 1 && J(T.triedOf(at2)) === J(T.choicesOf(clO).people[2]) && J(T.triedOf(R(at2, { t: 'point', i: null }))) === J(T.choicesOf(clO).people[T.choicesOf(clO).now]) && J(enter2.line) === J(press2.line) && enter2.locks.clothes === press2.locks.clothes, { clN, end: toEnd.pointed });
   ok('I8 In Black closes the colours\' choices and not the shapes\'', R(R(hc, { t: 'open', kind: 'set' }), { t: 'ink' }).opened === null && R(R(hc, { t: 'open', kind: 'hat' }), { t: 'ink' }).opened === 'hat');
   const aw = R(R(s0, { t: 'world', letter: 'w' }), { t: 'anyworld' });
   ok('I9 Any World lets every world go at once (none pressed: nothing changes)', aw.worlds === '' && R(s0, { t: 'anyworld' }) === s0 && R(R(R(s0, { t: 'world', letter: 'w' }), { t: 'world', letter: 'g' }), { t: 'anyworld' }).worlds === '');
+  // J  THE WRIZORS' MOVES
+  const shutAlone = { ...s0, locks: { hat: s0.line[0].hat } }, opened = R(shutAlone, { t: 'lock', kind: 'hat' });
+  ok('J1 a shut padlock opens whoever is or isn\'t pressed (an open one with nobody pressed is still nothing)', opened.locks.hat === undefined && R(s0, { t: 'lock', kind: 'hat' }) === s0, { locks: opened.locks });
+  const jw = R(s0, { t: 'world', letter: 'f' }), jp = R(s0, { t: 'press', i: 4 }), jwp = R(jp, { t: 'world', letter: 'f' }), jany = R(jwp, { t: 'anyworld' });
+  // all seven locked on a person of one world, then that world taken off: nothing is let go, so nothing is thrown
+  const jf = (() => { let x = R(R(s0, { t: 'world', letter: 't' }), { t: 'press', i: 0 }); for (const k of KINDS) x = R(x, { t: 'lock', kind: k }); return x; })(), jq = R(jf, { t: 'world', letter: 't' });
+  const inF4 = (p) => [['face', 'faces'], ['hair', 'hair'], ['beard', 'beards'], ['hat', 'hats'], ['clothes', 'clothes'], ['item', 'items']].every(([k, rec]) => p[k] === 'none' || S[rec][p[k]].world.includes('f'));
+  ok('J2 a world rolls at once: other people, of that world, the line before kept for the arrow; Any World too; with somebody pressed she stays first; with all seven locked and fitting nothing is thrown', J(jw.line) !== J(s0.line) && jw.line.every(inF4) && jw.before.length === 1 && jw.count === s0.count + 1 && J(jwp.line[0]) === J(s0.line[4]) && jwp.chosen === 0 && jwp.line.length === 12 && jwp.line.slice(1).every(inF4) && J(jany.line.slice(1)) !== J(jwp.line.slice(1)) && J(jany.line[0]) === J(s0.line[4]) && T.quiet(jf) === true && jq.count === jf.count && J(jq.line) === J(jf.line) && jq.worlds === '', { a: jw.count, q: [jq.count, jf.count] });
+  const jr = R(jp, { t: 'roll' }), jr2 = R(jr, { t: 'roll' });
+  ok('J3 the one she pressed is never rolled away: Roll Again brings her first, still pressed, and eleven others', J(jr.line[0]) === J(s0.line[4]) && jr.chosen === 0 && jr.line.length === 12 && J(jr2.line[0]) === J(s0.line[4]) && J(jr2.line.slice(1)) !== J(jr.line.slice(1)), { chosen: jr.chosen });
+  const back1 = R(jr, { t: 'back' }), jlater = R(R(s0, { t: 'roll' }), { t: 'press', i: 7 }), back2 = R(jlater, { t: 'back' });
+  ok('J4 the arrow brings the twelve before with her still pressed: in her own place if she stood there, else first', J(back1.line) === J(s0.line) && back1.chosen === 4 && back2.chosen === 0 && back2.line.length === 12 && J(back2.line[0]) === J(jlater.line[7]) && J(back2.line.slice(1)) === J(s0.line.slice(0, 11)), { c: [back1.chosen, back2.chosen] });
+  const bare = ({ colours, ...r }) => r;
+  ok('J5 the one she pressed stands on the large sheet: with nobody pointed at it is her; pointing at another tries that one; pointing away brings her back', J(T.triedOf(jp)) === J(bare(s0.line[4])) && J(T.triedOf(R(jp, { t: 'point', i: 2 }))) === J(bare(s0.line[2])) && J(T.triedOf(R(R(jp, { t: 'point', i: 2 }), { t: 'point', i: null }))) === J(bare(s0.line[4])) && T.triedOf(s0) === null);
+  const twice = R(jp, { t: 'press', i: 4 }), another = R(jp, { t: 'press', i: 2 }), byKey = R(R(jp, { t: 'point', i: 4 }), { t: 'enter' });
+  ok('J6 a second press lets go (by pointer or by Enter); a press on another takes that one; let go, she tries nobody on once pointed away, and Roll Again throws twelve new', twice.chosen === null && another.chosen === 2 && byKey.chosen === null && T.triedOf(R(twice, { t: 'point', i: null })) === null && J(R(twice, { t: 'roll' }).line[0]) !== J(s0.line[4]), { a: twice.chosen, b: another.chosen });
   const ms = []; for (let i = 0; i < 31; i++) { const t0 = performance.now(); R(s0, { t: 'roll' }); ms.push(performance.now() - t0); } ms.sort((a, b) => a - b);
   ok('T1 a throw through the tray takes under 10 ms (the median of 31)', ms[15] < 10, Math.round(ms[15] * 10) / 10);
   return out;
@@ -125,11 +147,11 @@ const MUTANTS = [
   ['the arrow does not keep the line before', mut('before: [...s.before, s.line]', 'before: s.before'), /^B1\b|^B2\b/],
   ['the arrow does not take a throw off', mut('before: s.before.slice(0, -1)', 'before: s.before'), /^B2\b/],
   ['a throw may repeat the line before', mut('thrown(s, keep, s.line, shapes, pal)', 'thrown(s, keep, [], shapes, pal)'), /^B1\b/],
-  ['pointing away still tries somebody on', mut('s.pointed !== null ? standing(s, shapes, pal).people[s.pointed] ?? null : null', 'standing(s, shapes, pal).people[s.pointed ?? 0] ?? null'), /^C1\b/],
+  ['pointing away still tries somebody on', mut('s.chosen === null || st.bar === null ? null : st.people[st.bar] ?? null', 'st.people[st.bar ?? 0] ?? null'), /^C1\b/],
   ['the arrows run off the ends', mut('Math.max(0, Math.min(n - 1, s.pointed + a.by))', 's.pointed + a.by'), /^C2\b/],
-  ['a padlock needs nobody pressed', mut("if (s.chosen === null) return s;                    // a padlock", "if (false) return s;                    // a padlock"), /^D1\b/],
-  ['a padlock holds the wrong name', mut('next[a.kind] = s.line[s.chosen][a.kind];', "next[a.kind] = 'none';"), /^D1\b|^D2\b/],
-  ['a lock is lost in a throw', mut('locks: keep, released: [], chosen: null', 'locks: {}, released: [], chosen: null'), /^D2\b/],
+  ['a padlock needs nobody pressed', mut('if (s.chosen === null && s.locks[a.kind] === undefined) return s;', 'if (false) return s;'), /^D1\b|^J1\b/],
+  ['a padlock holds the wrong name', mut('next[a.kind] = s.line[s.chosen!][a.kind];', "next[a.kind] = 'none';"), /^D1\b|^D2\b/],
+  ['a lock is lost in a throw', mut('locks: keep, released: []', 'locks: {}, released: []'), /^D2\b/],
   ['a world does not let go of a lock', mut('locks: locksFor(worlds || null, s.locks, shapes), released: gone', 'locks: s.locks, released: gone'), /^E1\b/],
   ['a world does not say it let one go', mut('locks: locksFor(worlds || null, s.locks, shapes), released: gone', 'locks: locksFor(worlds || null, s.locks, shapes), released: []'), /^E1\b/],
   ['a world is never taken off again', mut('if (set.has(a.letter)) set.delete(a.letter); else set.add(a.letter);', 'set.add(a.letter);'), /^E2\b/],
@@ -160,7 +182,15 @@ const MUTANTS = [
   ['a being has no beings\' skins', mut('...(shapes.faces[me.face]?.beast ? pal.beings : [])', '...[]'), /^I3\b/],
   ['In Black keeps the colours\' choices', mut('opened: s.colour && s.opened !== null && !isKind(s.opened) ? null : s.opened', 'opened: s.opened'), /^I8\b/],
   ['the arrows walk twelve in the choices', mut('const n = s.opened !== null && s.chosen !== null ? choicesOf(s, shapes, pal)?.ids.length ?? s.line.length : s.line.length;', 'const n = s.line.length;'), /^I7\b/],
-  ['Any World lets nothing go', mut("return { ...s, worlds: '', locks: locksFor(null, s.locks, shapes), released: [] };", 'return s;'), /^I9\b/],
+  ['Any World lets nothing go', mut("return atOnce({ ...s, worlds: '', locks: locksFor(null, s.locks, shapes), released: [] }, shapes, pal);", 'return s;'), /^I9\b/],
+  ['a second press does nothing', mut('chosen: a.i === s.chosen ? null : a.i', 'chosen: a.i'), /^J6\b/],
+  ['a shut padlock cannot be opened with nobody pressed', mut('if (s.chosen === null && s.locks[a.kind] === undefined) return s;', 'if (s.chosen === null) return s;'), /^J1\b/],
+  ['a world does not roll', mut('if (quiet(n, shapes)) return n;', 'return n;'), /^J2\b/],
+  ['a world rolls her away', mut('line: held ? [held, ...line.slice(0, line.length - 1)] : line', 'line: line'), /^J2\b/],
+  ['Roll Again rolls her away', mut('if (s.chosen !== null) return { ...s, before', 'if (s.opened !== null && s.chosen !== null) return { ...s, before'), /^J3\b/],
+  ['the arrow lets her go', mut('chosen: held ? Math.max(0, at) : null', 'chosen: null'), /^J4\b/],
+  ['the arrow loses her when she was not there', mut('!held || at >= 0 ? was : [held, ...was.slice(0, was.length - 1)]', 'was'), /^J4\b/],
+  ['the pressed one does not stand there', mut('s.chosen === null || st.bar === null ? null : st.people[st.bar] ?? null', 'null'), /^J5\b|^I7\b/],
   ['a throw is slow', mut('const line = thrown(s, keep, s.line, shapes, pal);', 'let line = thrown(s, keep, s.line, shapes, pal); for (let i = 0; i < 40; i++) line = thrown({ ...s, count: s.count + i + 1 }, keep, s.line, shapes, pal);'), /^T1\b/],
 ];
 const base = await checks(undefined);

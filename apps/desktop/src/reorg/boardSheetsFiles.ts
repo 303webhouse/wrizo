@@ -1,6 +1,6 @@
 // HER STORYBOARD AS A FILE (EXPORT; Fable, next-wave-2-brief-dec24.md, section 2): her Sheets drawn in ink on white, whatever the theme, and written as a PDF, a Word file or a web page. What goes out and
 // where it stands on a page is store/boardSheets.ts; here the drawing and the three files. Loaded only when she opens the window.
-import { renderStroke, setLetterLook } from '../store/ink';
+import { brushesFor, renderStroke, setLetterLook } from '../store/ink';
 import { SHEET_PX } from '../store/inkSheet';
 import { sheetPages, SHEET_PAGE, SHEET_WORDS, type BoardSheet, type Piece, type SheetPage } from '../store/boardSheets';
 import { readLead } from '../store/markRuns';
@@ -24,6 +24,7 @@ export type Drawings = ReadonlyMap<string, Drawn>;
 export async function drawSheet(sheet: BoardSheet): Promise<Drawn> {
   const strokes = sheet.box.strokes ?? [];
   if (strokes.some((s) => s.letter) && document.fonts) await document.fonts.ready;   // her balloons wait for their face
+  await brushesFor(strokes);   // and her brushes for the library
   const px = SHEET_PX[sheet.shape], k = PIXELS[sheet.shape] / px.w;
   const canvas = (): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = Math.round(px.w * k); c.height = Math.round(px.h * k); return c; };
   const ink = canvas(), pen = ink.getContext('2d')!;
@@ -89,11 +90,15 @@ export function pdfPagesOf(pages: readonly SheetPage[], drawn: Drawings): PdfPag
 }
 
 export async function sheetsPdf(title: string, sheets: readonly BoardSheet[], drawn: Drawings): Promise<Uint8Array<ArrayBuffer> | { missing: string[] }> {
-  const fonts = await prosePdfFonts();
+  const out = await sheetsPrint(title, sheets, drawn);
+  if ('missing' in out) return out;
+  return writePdf(out.pages.map((p) => p.runs), await prosePdfFonts(), out.pages.map((p) => p.rules), out.pages.map((p) => p.images ?? []));
+}
+/** The pages of that PDF, for Print, or the letters the face lacks. */
+export async function sheetsPrint(title: string, sheets: readonly BoardSheet[], drawn: Drawings): Promise<{ pages: PdfPage[] } | { missing: string[] }> {
   const pages = pdfPagesOf(sheetPages(title, sheets), drawn);
-  const missing = missingGlyphs(fonts, pages.flatMap((p) => p.runs.map((r) => r.text)));
-  if (missing.length) return { missing };
-  return writePdf(pages.map((p) => p.runs), fonts, pages.map((p) => p.rules), pages.map((p) => p.images ?? []));
+  const missing = missingGlyphs(await prosePdfFonts(), pages.flatMap((p) => p.runs.map((r) => r.text)));
+  return missing.length ? { missing } : { pages };
 }
 
 // ---- Word: each page a table of its own, the number, the picture and her words in each cell ----

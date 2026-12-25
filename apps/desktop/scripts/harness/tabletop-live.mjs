@@ -97,7 +97,9 @@ await withHarness(async (app) => {
     'Campaign Bible': ['The Pitch', 'Tone and Lines', 'The World in Brief', 'Powers and Factions', 'The Party', 'Open Questions'],
     'Session Notes': ['Session 1'],
     'House Rules': ['Table Rules', 'Rulings So Far', 'Changes to the Game'],
-    'Player Handout': ['What You Know', 'Where You Are', 'Who You Have Met', 'Rumours'],
+    // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+    //> 'Player Handout': ['What You Know', 'Where You Are', 'Who You Have Met', 'Rumours'],
+    'Player Handout': ['What You Know', 'Where You Are', 'Who You Have Met', 'Rumors'],
   };
   ok('ARRIVE-PAGES Start makes one Project "Tabletop Campaign" of four Pages in order (Campaign Bible, Session Notes, House Rules, Player Handout), each with the Sections the brief names',
     !!started.pressed && !!tt && J2(tt.sets.map((p) => p.title)) === J2(pageNames) && pageNames.every((n) => J2(sectionsOf(n)) === J2(wantSections[n])), { started, sets: tt && tt.sets.map((p) => p.title), sections: pageNames.map(sectionsOf) });

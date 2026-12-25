@@ -41,10 +41,14 @@ const KNOWN = [
   // (Dec 3, VISUAL 2.3: lettering on a drawing wraps her words to a balloon's width as it paints them; nothing is counted, and words in a drawing are not the page's words, ruled Dec 3, 7:08 am)
   ['store/ink.ts', "for (const word of line.split(' ')) {", "wrapped: a balloon's words laid in lines as they are painted, not a count"],
   ['store/chartDraw.ts', "const words = name.split(' ');", "wrap: a chart label's words laid in lines under a width, as they are drawn, not a count of any page"],
+  // (Dec 24, PRESETS-B's Board that plays: her note and a Card's words laid in lines as they are drawn on the stage and in the video)
+  ['components/animatic/paint.ts', 'for (const word of para.split(/\\s+/).filter(Boolean)) {', "wrap: words laid in lines under a width, as they are drawn, not a count of any page"],
   // (Dec 23, TRUST's Cite step 3: a cite with no author names the source by its title, cut to its first four words)
   ['store/citeForms.ts', "main(title).replace(/^(a|an|the)\\s+/i, '').split(/\\s+/)", "brief: a source's TITLE cut to four words for a cite with no name, not a count of any page"],
   ['store/fillSpace.ts', "f.label.split(' ')[0]", "figureLabel: the word before a figure's number ('Table 3', 'Figure 2'), not a count of any page"],
   ['store/firstNames.ts', ".split(' ').filter(Boolean)", "wordsOf: a Card's NAME split into the words to look for, not a count of any page"],
+  ['store/submission.ts', "name.replace(/,/g, ' ').trim().split(/\\s+/)", "surname: an author's NAME split for a manuscript's running head, not words of a page"],
+  ['store/submission.ts', 'title.trim().split(/\\s+/)', "headTitle: a TITLE cut to a word or two for a manuscript's running head, not a count of any page"],
   ['store/storyNames.ts', 'm[0].split(/\\s+/)', "the matched name's words, to check their capitals; not a count"],
   ['store/familyTree.ts', 'n.split(/\\s+/).map((w) => w.length)', "a box's width on her Family Tree, from the longest word of a Card's NAME; not a count of any page"],
 ];

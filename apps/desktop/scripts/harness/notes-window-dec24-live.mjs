@@ -1,5 +1,5 @@
 // FROM MY NOTES, THE WINDOW, LIVE (PRESETS-B; Fable, Dec 24: preset-from-notes-brief-dec24.md parts 1 and 4; drawing D14). Machina. The road is a stand-in on the window (TRUST's is not built); real presses, real keys.
-//   N1  with no road there is no door: My Presets offers New Preset alone
+//   N1  as shipped the door is on: From My Notes stands beside New Preset (it was: no road, no door)
 //   N2  with a road, "From My Notes" stands beside New Preset and opens the window: her notes box, Ask waiting for words, the side text, Save waiting for a name and rows
 //   N3  the first Ask shows the agreement and sends nothing; after "I Agree", Ask sends her notes and nothing else
 //   N4  the rows come dashed, coloured, one question each at most; a row she touches turns solid
@@ -71,7 +71,9 @@ await withHarness(async (app) => {
 
   await boot();
   const opened = await openMine();
-  ok('N1: with no road there is no door: My Presets offers New Preset alone', opened && !(await ev("!!document.querySelector('[data-mine-notes]')")) && !!(await ev("!!document.querySelector('[data-mine-new]')")), { opened });
+  // PARKED (PRESETS-B, Dec 24: From My Notes is on; Nick's yes of 1:54 pm, Fable 1:59 pm). The former line, verbatim:
+  //>ok('N1: with no road there is no door: My Presets offers New Preset alone', opened && !(await ev("!!document.querySelector('[data-mine-notes]')")) && !!(await ev("!!document.querySelector('[data-mine-new]')")), { opened });
+  ok('N1 [on successor]: with no stand-in road the door is there as shipped, beside New Preset', opened && !!(await ev("!!document.querySelector('[data-mine-notes]')")) && !!(await ev("!!document.querySelector('[data-mine-new]')")), { opened });
 
   await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: ROAD });
   await boot();

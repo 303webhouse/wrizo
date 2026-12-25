@@ -93,7 +93,7 @@ import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
 import { lookInForce } from '../studio/map/looks/names';
 import { cardSizes, cardSizeVars } from '../store/boardCardSize';
-import { BoardFaceMark, boardFaces, faceFits } from '../reorg/boardFace';
+import { BoardFaceMark, boardFaces, boardMeanings, faceFits } from '../reorg/boardFace';
 import { getNotebookPages } from '../store/persistence';
 import { greyToShow, bodyIsEmpty, pagesOfPlace, kindled, isLit, withLit } from '../store/guided';
 import { fitDealtRows } from '../decks/rowFit';
@@ -120,15 +120,19 @@ import type { JournalEntry, Box, Project, SheetShape, StoredFace, Stroke } from 
 import type { InkPen } from './InkStratum';
 import { InkLayer } from './ink/InkLayer';
 import { SheetPopup } from './board/SheetPopup';
+import { SheetDot } from './board/SheetDot';
 import { PictureSwatch, type PictureSource } from './ink/PictureSwatch';
 import { fileUrl } from '../store/files';
 import { swatchHomeOf } from '../store/inkSwatchHome';
 import { BoardLetterWords } from './board/BoardLetters';
 import { dropBlankNotes, newSheet, notesOf, sheetOf, withNotes } from '../store/inkSheet';
+import { sheetBefore } from '../store/boardSheets';
+import { PlayBoard } from './animatic/PlayBoard';
 import { useReorgPiece } from '../reorg/themeGate';
 import { isNomad } from '../nomad/flag';
 import { NomadThread } from '../nomad/thread';
 import { CardLines, cardLook, ShapeStrip } from '../nomad/cardShapes';
+import { cardsOnDrawings } from '../store/onDrawing';
 import { TurnHandle } from './board/CardTurnHandle';
 import { canShape, canTurn, cardTurnOf, drawnShape, drawnTurn, handlePoint, keptOnBoard, SHAPE_ASPECT, turnedCorners, withCardShape, withCardTurn, type CardShape } from '../store/cardShape';
 import { shapeWidthPx, shapeLeastPx } from './board/shapeFit';
@@ -174,6 +178,7 @@ import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
 import { BoardZoomOut } from './BoardZoomOut';
 import { useMapLand } from '../store/useMapLand';
+import { sceneKind } from '../store/sceneKind';
 import type { Trying } from '../studio/map/DrawTray';
 import { DiceDoor } from '../studio/dice/DiceDoor';
 import { useDiceHost, cardAside } from './board/useDiceHost';
@@ -375,6 +380,7 @@ export function BoardEditor({ id }: { id: string }) {
   // board itself blurs+dims behind it (the mockup's own treatment) while
   // open.
   const [popupBoxId, setPopupBoxId] = useState<string | null>(null);
+  const [besideSection, setBesideSection] = useState<string | null>(null);   // the Sheet's dot opened it with its Section beside (board/SheetDot.tsx)
   // B3 S3 — door 2: the Board's own Add flow gains "From a deck…" beside
   // its existing options. `deckWizardOpen` mounts DeckWizard.tsx (opt-in,
   // ONLY on this click — the anti-solicitation law S1 binds); the wizard's
@@ -1182,11 +1188,15 @@ export function BoardEditor({ id }: { id: string }) {
   const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow, lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
   // the offers fade at the first press on the Board; a Map with no land again, or with its tray shut, offers afresh
   useEffect(() => { setStartersFaded(false); }, [mapLand.held === '', terrainOpen]);
+  // no brushes over a star chart or a town (MAPS), however it came back
+  useEffect(() => { if (mapTool === 'draw' && sceneKind(mapLand.held)) takeMapTool(null); }, [mapTool, mapLand.held]);
   const diceHost = useDiceHost({ id, t, boardMode, fieldsOn: plansOn(theme), boxes, boxesRef, setBoxes, lastSavedRef, selectedId, canvasRef, wrapRef, ...(namedKind === 'map' && boardMode === 'open' ? { terrain: () => {   // over a kept land the eleven stand (Terrain again folds them); over none, the five
-    if (mapLand.held === '') setTerrainOpen(true); else { setTerrainOpen(false); takeMapTool(mapTool === 'draw' ? null : 'draw'); } } } : {}), putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); }, showCard: (boxId) => { setSelectedId(boxId); if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart') setPopupBoxId(boxId); } });
+    if (mapLand.held === '' || sceneKind(mapLand.held)) setTerrainOpen(true); else { setTerrainOpen(false); takeMapTool(mapTool === 'draw' ? null : 'draw'); } } } : {}), putAway: () => { lastActionRef.current = null; setCanUndo(false); } , wrote: (boxId) => { if (asideRef.current.id === boxId) setRewrites((n) => n + 1); }, showCard: (boxId) => { setSelectedId(boxId); if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart') setPopupBoxId(boxId); } });
 
   // a Person's Portrait and a House's mark at the left of their Cards (reorg/boardFace.tsx): read once for the Board's Cards as they stand, never at a drag's every frame
   const faces = useMemo(() => boardFaces(boxes, id), [boxes, id]);
+  const meanings = useMemo(() => boardMeanings(boxes), [boxes]);
+  const onDrawing = useMemo(() => (theme === 'nomad' ? cardsOnDrawings(liveBoxes(boxes)) : null), [boxes, theme]);   // Nomad's Cards have no paper: by night their words take the day's ink on a drawing's cream
 
   if (!initialEntry) return null;
 
@@ -1659,6 +1669,7 @@ export function BoardEditor({ id }: { id: string }) {
               data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined}
               data-sheet={sheetOf(box) ?? undefined}
               data-kind={box.kind}
+              data-on-drawing={onDrawing?.has(box.id) ? '' : undefined}
               {...look.marks}
               data-selected={selected ? 'true' : 'false'}
               data-grouped={box.groupId ? 'true' : 'false'}
@@ -1678,6 +1689,7 @@ export function BoardEditor({ id }: { id: string }) {
               }}
             >
               {look.shape && <CardLines shape={look.shape} w={box.w * pageWidthPx} h={box.h * pageWidthPx} />}
+              {sheetOf(box) && <SheetDot boardId={id} boxes={boxes} sheet={box} onPress={(section) => { setSelectedId(box.id); setBesideSection(section); setPopupBoxId(box.id); }} />}
               {box.kind === 'ink' ? (
                 <BoardInkBox box={box} pageWidthPx={pageWidthPx} />
               ) : box.kind === 'page-pin' ? (
@@ -1694,6 +1706,7 @@ export function BoardEditor({ id }: { id: string }) {
                   typeStyle={cardTypeStyle(box.fontFace, box.fontSize)}
                   fromPage={placeChip(id, boxes, box)}
                   prompt={greyToShow(box)}
+                  means={meanings.get(box.id)}
                   onTick={systemKind === 'trash' || box.sourceEntryId ? undefined : (line) => tickCard(box.id, line)}
                   onTag={openTag}
                   portrait={(() => {
@@ -1839,20 +1852,21 @@ export function BoardEditor({ id }: { id: string }) {
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
       <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
       {/* past the Board's own outer limit: her Project, then every Project (MOBILE-B; fetched at the first step) */}
-      <BoardZoomOut key={`past-${id}`} boardId={id} wrapRef={wrapRef} enabled={!isSystemBoard && theme !== 'nomad'} />
-      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} view={mapLand.view} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
-        words={{ door: t('terrainDoor'), more: t('terrainMore'), keep: t('terrainKeep'), back: t('terrainBack'), tag: t('terrainTag'), close: t('terrainClose'), shapes: { coast: t('terrainCoast'), island: t('terrainIsland'), islands: t('terrainIslands'), inlandSea: t('terrainInlandSea'), headland: t('terrainHeadland') } }}
+      <BoardZoomOut key={`past-${id}`} boardId={id} wrapRef={wrapRef} enabled={!isSystemBoard} />
+      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} start={sceneKind(mapLand.held) ?? 'land'} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} view={mapLand.view} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
+        words={{ door: t('terrainDoor'), more: t('terrainMore'), keep: t('terrainKeep'), back: t('terrainBack'), tag: t('terrainTag'), close: t('terrainClose'), shapes: { coast: t('terrainCoast'), island: t('terrainIsland'), islands: t('terrainIslands'), inlandSea: t('terrainInlandSea'), headland: t('terrainHeadland') },
+          kinds: { land: t('terrainKindLand'), stars: t('terrainKindStars'), town: t('terrainKindTown') }, scenes: { cluster: t('terrainCluster'), arm: t('terrainArm'), rift: t('terrainRift'), chain: t('terrainChain'), ring: t('terrainRing'), harbor: t('terrainHarbor'), river: t('terrainRiver'), crossroads: t('terrainCrossroads'), hill: t('terrainHill'), castle: t('terrainCastle') } }}
         onTry={setTryLand} onKeep={(held) => {   // and the eleven stand where the five stood (the brief, part D)
           const fresh = mapLand.held === '';
           setTryLand(null);
           void mapLand.keep(held).then((kept) => {
-            takeMapTool('draw');
+            if (!sceneKind(held)) takeMapTool('draw');   // a star chart or a town takes no brushes (MAPS)
             // the first land taken back: the brushes go with it, and the Map offers its two doors again
             const la = lastActionRef.current, back = kept && fresh ? la?.land : undefined;
             if (la && back) la.land = (now, at) => { takeMapTool(null); return back(now, at); };
           });
         }} /></Suspense>}
-      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && mapTool === 'draw' && <Suspense fallback={null}><DrawTray key={id} canvas={canvasRef.current} area={areaRef.current} held={mapLand.held} cover={mapLand.cover} look={mapLand.tried ?? mapLand.look} night={!!darkSheetInk(canvasRef.current)} width={pageWidthPx}
+      {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && mapTool === 'draw' && !sceneKind(mapLand.held) && <Suspense fallback={null}><DrawTray key={id} canvas={canvasRef.current} area={areaRef.current} held={mapLand.held} cover={mapLand.cover} look={mapLand.tried ?? mapLand.look} night={!!darkSheetInk(canvasRef.current)} width={pageWidthPx}
         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 5} words={{ door: t('drawDoor'), land: t('drawLand'), water: t('drawWater'), raise: t('drawRaise'), lower: t('drawLower'), woods: t('drawWoods'), marsh: t('drawMarsh'), river: t('drawRiver'), road: t('drawRoad'), border: t('drawBorder'), place: t('drawPlace'), clear: t('drawClear'), size: t('drawSize'), close: t('terrainClose'), random: t('terrainDoor'), name: t('drawName'), kinds: { hamlet: t('drawHamlet'), village: t('drawVillage'), town: t('drawTown'), city: t('drawCity'), tower: t('drawTower'), bridge: t('drawBridge'), ruin: t('drawRuin') } }}
         strokes={boardStrokes} places={sorted.filter((b) => { const at = onLand?.get(b.id); return !!at && at.sign.kind !== 'words'; }).map((b): [number, number] => [b.x * 1600, b.y * 1600])}
         onTry={setDrawing} onShut={() => takeMapTool(null)} onRandom={() => { takeMapTool(null); setTerrainOpen(true); }}
@@ -1973,8 +1987,10 @@ export function BoardEditor({ id }: { id: string }) {
           key={popupBox.id}
           shape={sheetOf(popupBox)!}
           strokes={popupBox.strokes ?? NO_STROKES}
+          ghost={sheetBefore(boxes, popupBox.id)}
           historyKey={`${id}:${popupBox.id}`}
           swatchEntry={{ entryId: id, boxId: popupBox.id }}
+          section={besideSection ? getJournalEntry(besideSection) ?? undefined : undefined}
           onStrokes={(next) => setBoxes(prev => prev.map(b => (b.id === popupBox.id ? { ...b, strokes: next } : b)))}
           pen={boardPen}
           onPick={(n) => setBoardPen((p) => ({ ...p, ...n }))}
@@ -1994,6 +2010,7 @@ export function BoardEditor({ id }: { id: string }) {
             const made = madeNotesRef.current?.id ?? null;
             madeNotesRef.current = null;
             setBoxes(prev => dropBlankNotes(prev, popupBox.id, made));
+            setBesideSection(null);
             setPopupBoxId(null);
           }}
         />
@@ -2086,6 +2103,8 @@ export function BoardEditor({ id }: { id: string }) {
     >
       {/* W1 - "Show as" replaces the three view tabs (components/ShowAs.tsx): icons first, the word on hover; a Board offers four views, a Book (the Journal) two. */}
       {(!isSystemBoard || boardKind === 'book') && <ShowAs kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} web={webHere} current={boardMode} onPick={setBoardMode} />}
+      {/* a Board that plays (PRESETS-B): only where it holds two or more Sheets */}
+      {!isSystemBoard && <PlayBoard key={id} cards={boxes} selectedId={selectedId} name={() => boardName(getJournalEntry(id)?.text, t('reorgUntitled'))} />}
       <button
         type="button"
         className="board-door"
@@ -2233,7 +2252,7 @@ export function BoardEditor({ id }: { id: string }) {
     ? {
         instrument: { value: inkNow, onChange: setBoardInstrument },
         inkOptions: inkNow === 'ink'
-          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet, lettering: true, swatchEntry: { entryId: id } }
+          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet, lettering: true, names: namedKind === 'map', swatchEntry: { entryId: id } }
           : undefined,
       }
     : {};

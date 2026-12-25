@@ -81,8 +81,12 @@ await withHarness(async (app) => {
   const serial = await start(app, [OPT('serial'), OPT('web')]);
   const sr = serial.room;
   ok('SERIAL four things: it arrives with the room up, its line with "new", each card\'s line, no foot',
-    serial.pressed && !!sr && sr.id === serial.id && sr.line === 'Serial · new · for stories told in instalments' && sr.foot === null && sr.tip === null
-      && J(sr.pages) === J([['Episode 1', 'One instalment; each new one is its own Page'], ['Story Bible', 'What stays true: world, cast, timeline, open threads']])
+    // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+    //> serial.pressed && !!sr && sr.id === serial.id && sr.line === 'Serial · new · for stories told in instalments' && sr.foot === null && sr.tip === null
+    serial.pressed && !!sr && sr.id === serial.id && sr.line === 'Serial · new · for stories told in installments' && sr.foot === null && sr.tip === null
+      // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+      //> && J(sr.pages) === J([['Episode 1', 'One instalment; each new one is its own Page'], ['Story Bible', 'What stays true: world, cast, timeline, open threads']])
+      && J(sr.pages) === J([['Episode 1', 'One installment; each new one is its own Page'], ['Story Bible', 'What stays true: world, cast, timeline, open threads']])
       && J(sr.boards) === J([['Series Arc', 'The long question, then one turn an episode'], ['Character Study', 'Who comes back, and what they want across the run']]), serial);
   await shut(app);
 

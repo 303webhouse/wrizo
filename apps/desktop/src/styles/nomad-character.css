@@ -9,7 +9,7 @@
 :root[data-nomad][data-theme='nomad'] .wz-who-host::before{ content:''; position:fixed; inset:0; z-index:0; pointer-events:none; background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27884%27%20height=%27830%27%3E%3Ccircle%20cx=%27131%27%20cy=%2757%27%20r=%271.7%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.12%27/%3E%3Ccircle%20cx=%27194%27%20cy=%27446%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.17%27/%3E%3Ccircle%20cx=%27257%27%20cy=%275%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.22%27/%3E%3Ccircle%20cx=%27320%27%20cy=%27394%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.27%27/%3E%3Ccircle%20cx=%27383%27%20cy=%27783%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.32%27/%3E%3Ccircle%20cx=%27446%27%20cy=%27342%27%20r=%271.7%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.37%27/%3E%3Ccircle%20cx=%27509%27%20cy=%27731%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.42%27/%3E%3Ccircle%20cx=%27572%27%20cy=%27290%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.12%27/%3E%3Ccircle%20cx=%27635%27%20cy=%27679%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.17%27/%3E%3Ccircle%20cx=%27698%27%20cy=%27238%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.22%27/%3E%3Ccircle%20cx=%27761%27%20cy=%27627%27%20r=%271.7%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.27%27/%3E%3Ccircle%20cx=%27824%27%20cy=%27186%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.32%27/%3E%3Ccircle%20cx=%273%27%20cy=%27575%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.37%27/%3E%3Ccircle%20cx=%2766%27%20cy=%27134%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.42%27/%3E%3Ccircle%20cx=%27129%27%20cy=%27523%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.12%27/%3E%3Ccircle%20cx=%27192%27%20cy=%2782%27%20r=%271.7%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.17%27/%3E%3Ccircle%20cx=%27255%27%20cy=%27471%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.22%27/%3E%3Ccircle%20cx=%27318%27%20cy=%2730%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.27%27/%3E%3Ccircle%20cx=%27381%27%20cy=%27419%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.32%27/%3E%3Ccircle%20cx=%27444%27%20cy=%27808%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.37%27/%3E%3Ccircle%20cx=%27507%27%20cy=%27367%27%20r=%271.7%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.42%27/%3E%3Ccircle%20cx=%27570%27%20cy=%27756%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.12%27/%3E%3Ccircle%20cx=%27633%27%20cy=%27315%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.17%27/%3E%3Ccircle%20cx=%27696%27%20cy=%27704%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.22%27/%3E%3Ccircle%20cx=%27759%27%20cy=%27263%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.27%27/%3E%3Ccircle%20cx=%27822%27%20cy=%27652%27%20r=%271.7%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.32%27/%3E%3Ccircle%20cx=%271%27%20cy=%27211%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.37%27/%3E%3Ccircle%20cx=%2764%27%20cy=%27600%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.42%27/%3E%3Ccircle%20cx=%27127%27%20cy=%27159%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.12%27/%3E%3Ccircle%20cx=%27190%27%20cy=%27548%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.17%27/%3E%3Ccircle%20cx=%27253%27%20cy=%27107%27%20r=%271.7%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.22%27/%3E%3Ccircle%20cx=%27316%27%20cy=%27496%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.27%27/%3E%3Ccircle%20cx=%27379%27%20cy=%2755%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.32%27/%3E%3Ccircle%20cx=%27442%27%20cy=%27444%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.37%27/%3E%3Ccircle%20cx=%27505%27%20cy=%273%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.42%27/%3E%3Ccircle%20cx=%27568%27%20cy=%27392%27%20r=%271.7%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.12%27/%3E%3Ccircle%20cx=%27631%27%20cy=%27781%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.17%27/%3E%3Ccircle%20cx=%27694%27%20cy=%27340%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.22%27/%3E%3Ccircle%20cx=%27757%27%20cy=%27729%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.27%27/%3E%3Ccircle%20cx=%27820%27%20cy=%27288%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.32%27/%3E%3Ccircle%20cx=%27883%27%20cy=%27677%27%20r=%271.7%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.37%27/%3E%3Ccircle%20cx=%2762%27%20cy=%27236%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.42%27/%3E%3Ccircle%20cx=%27125%27%20cy=%27625%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.12%27/%3E%3Ccircle%20cx=%27188%27%20cy=%27184%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.17%27/%3E%3Ccircle%20cx=%27251%27%20cy=%27573%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.22%27/%3E%3Ccircle%20cx=%27314%27%20cy=%27132%27%20r=%271.7%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.27%27/%3E%3Ccircle%20cx=%27377%27%20cy=%27521%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.32%27/%3E%3Ccircle%20cx=%27440%27%20cy=%2780%27%20r=%271%27%20fill=%27%23F0E9D6%27%20fill-opacity=%270.37%27/%3E%3C/svg%3E") left top no-repeat, linear-gradient(#0B0405 0, #170809 34%, #2A1014 62%, #4A1C22 100%); }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who-host::before{ background:linear-gradient(#F6F1E0 0, #F5EFDC 40%, #F2E8CF 100%); }
 :root[data-nomad][data-theme='nomad'] .wz-who{ --who-paper:transparent; --who-field:var(--nomad-tone); --who-quiet:var(--nomad-muted); --who-rule:color-mix(in srgb, var(--nomad-muted) 26%, transparent); --who-frame:#E9DEC6;
-  --figw:clamp(440px, 29.7vw, 760px); --cast:262px; --floor:52px; --air:118px; --ask:96px; --tall:calc(100vh - 128px - var(--cast) - 170px); --rise:calc(var(--tall) * .655); --moon:min(calc(var(--figw) * .87), calc(var(--tall) * .957));
+  --figw:clamp(440px, 29.7vw, 760px); --cast:262px; --floor:52px; --air:118px; --ask:96px; --tall:calc(100vh - 128px - var(--cast) - 170px); --mtop:26px; --moon:min(calc(var(--figw) * .87), calc(var(--tall) * .957));
   position:relative; z-index:1; box-sizing:border-box; display:grid; grid-template-columns:var(--figw) minmax(0,1fr) clamp(470px, 30vw, 768px); grid-template-rows:minmax(0,1fr) var(--cast); gap:0 clamp(24px, 1.4vw, 36px); width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 clamp(38px, 2.03vw, 52px) 20px; height:calc(100vh - 108px); min-height:520px; color:var(--nomad-ink); font-family:var(--font-ui); }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who{ --who-frame:#FBF7EA; }
 :root[data-nomad][data-theme='nomad'] .wz-who-bare .wz-who{ width:100%; margin:0; }
@@ -20,19 +20,18 @@
 :root[data-nomad][data-theme='nomad'] .wz-who :is(.wz-who-floor, .wz-who-ground){ display:none; }
 /* the moon, and by day the low sun; and the small shadow at her feet */
 :root[data-nomad][data-theme='nomad'] .wz-who-fig{ overflow:visible; background:none; }
-:root[data-nomad][data-theme='nomad'] .wz-who-fig::before{ content:''; position:absolute; z-index:0; left:calc(50% - var(--moon) * 1.1); bottom:calc(var(--floor) + var(--rise) - var(--moon) * 1.1); width:calc(var(--moon) * 2.2); height:calc(var(--moon) * 2.2); background:var(--who-moon) center / 45.4545% 45.4545% no-repeat, var(--who-glow); pointer-events:none; }
-:root[data-nomad][data-theme='nomad'] .wz-who-fig::after{ content:''; position:absolute; z-index:0; left:calc(50% - var(--moon) * .24); bottom:calc(var(--floor) - 14px); width:calc(var(--moon) * .6); height:22px; border-radius:50%; background:#0B0304; opacity:.5; pointer-events:none; }
+:root[data-nomad][data-theme='nomad'] .wz-who-fig::before{ content:''; position:absolute; z-index:0; left:calc(50% - var(--moon) * 1.1); top:calc(var(--mtop) - var(--moon) * .6); width:calc(var(--moon) * 2.2); height:calc(var(--moon) * 2.2); background:var(--who-moon) center / 45.4545% 45.4545% no-repeat, var(--who-glow); pointer-events:none; }
+:root[data-nomad][data-theme='nomad'] .wz-who-fig::after{ content:''; position:absolute; z-index:0; left:calc(50% - var(--moon) * .32); bottom:calc(var(--floor) - 14px); width:calc(var(--moon) * .64); height:22px; border-radius:50%; background:#0B0304; opacity:.5; pointer-events:none; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who-fig::after{ background:#B89D6A; }
 :root[data-nomad][data-theme='nomad'] .wz-who-fig > :is(svg.wz-who-big, img.wz-who-picture){ z-index:1; }
 :root[data-nomad][data-theme='nomad'] .wz-who-fig > :is(.wz-who-tool, .wz-who-tools, .wz-who-pick){ z-index:2; }
 :root[data-nomad][data-theme='nomad'] svg.wz-who-big{ overflow:visible; }
-:root[data-nomad][data-theme='nomad'] svg.wz-who-big:is([data-who-figure='kept'], [data-who-figure='tried'], [data-who-ghost]) > g{ filter:drop-shadow(2px 0 0 var(--who-rim)) drop-shadow(-2px 0 0 var(--who-rim)) drop-shadow(0 2px 0 var(--who-rim)) drop-shadow(0 -2px 0 var(--who-rim)); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] svg.wz-who-big > g{ filter:drop-shadow(0 0 1.2px rgba(244, 228, 196, .8)) drop-shadow(0 0 7px rgba(244, 214, 160, .38)); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] svg.wz-who-big > g{ filter:drop-shadow(0 0 2px rgba(255, 253, 244, .95)); }
 /* a picture of hers: whole, on a mat, standing on the sand */
 :root[data-nomad][data-theme='nomad'] img.wz-who-picture{ left:0 !important; right:0 !important; width:auto !important; max-width:calc(100% - 120px); margin-inline:auto; box-sizing:border-box; padding:18px; background:#F1E6CF; object-fit:contain; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] img.wz-who-picture{ background:#FFFEF8; }
-:root[data-nomad][data-theme='nomad'] .wz-who-initial{ font-family:var(--font-ui); font-weight:700; font-size:calc(var(--tall) * .8) !important; fill:#8A5A44; stroke:var(--who-rim); stroke-width:2px; paint-order:stroke; }
-:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who-initial{ fill:#CDB78A; }
-:root[data-nomad][data-theme='nomad'] .wz-who-shape{ font-family:var(--font-ui); font-style:italic; fill:#50362A; transform:translateY(calc(var(--air) + var(--tall) - var(--rise) - var(--moon) * .15 - var(--ask))); }
+:root[data-nomad][data-theme='nomad'] .wz-who-shape{ font-family:var(--font-ui); font-style:italic; fill:#50362A; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who-shape{ fill:#50573A; }
 :root[data-nomad][data-theme='nomad'] .wz-who-tool{ width:44px; height:44px; border-radius:50%; background:color-mix(in srgb, var(--nomad-ground) 34%, var(--nomad-tone-over)); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-who-tool:hover{ background:color-mix(in srgb, var(--nomad-ground) 10%, var(--nomad-tone-over)); }
@@ -42,7 +41,8 @@
 :root[data-nomad][data-theme='nomad'] .wz-who-pick button:is(:hover, :focus-visible){ border-color:var(--nomad-act); }
 /* the middle (its 8 px of side room are for the rings, which a column that scrolls would cut) */
 :root[data-nomad][data-theme='nomad'] .wz-who-mid{ padding:2px 8px 0; margin:0 -8px; overflow-x:hidden; }
-:root[data-nomad][data-theme='nomad'] :is(.wz-who-mid, .wz-who-lines, .wz-who.beside){ scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--nomad-muted) 45%, transparent) transparent; }
+/* the app's own bar, thumb only (02-scrollbars.css; #128): `scrollbar-width:thin`, which 67-character.css sets, hands a bar to the browser, and the browser's has arrow buttons */
+:root[data-nomad][data-theme='nomad'] .wz-who.beside, :root[data-nomad][data-theme='nomad'] .wz-who :is(.wz-who-mid, .wz-who-lines, .wz-who-castscroll), :root[data-nomad][data-theme='nomad'] .wz-who .wz-who-family .wz-who-chart{ scrollbar-width:auto; scrollbar-color:auto; --wz-sb-thumb:color-mix(in srgb, var(--nomad-muted) 45%, transparent); --wz-sb-track:transparent; }
 :root[data-nomad][data-theme='nomad'] .wz-who-house{ font-family:var(--font-ui); font-weight:500; font-size:18px; }
 :root[data-nomad][data-theme='nomad'] .wz-who textarea.wz-who-name{ display:block; width:100%; margin:0; padding:0; border:0; background:none; resize:none; overflow:hidden; color:var(--nomad-ink); font-family:var(--font-ui); font-weight:700; font-size:60px; line-height:1.1; letter-spacing:-.012em; field-sizing:content; }
 :root[data-nomad][data-theme='nomad'] .wz-who textarea.wz-who-name.long{ font-size:40px; }
@@ -65,11 +65,10 @@
 :root[data-nomad][data-theme='nomad'] .wz-who h2 small{ font-weight:500; font-size:17px; color:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] .wz-who h2 em{ margin-left:auto; padding:4px 14px; border:0; border-radius:999px; background:var(--nomad-tone); font-style:normal; font-weight:500; font-size:14px; line-height:1.1; color:var(--nomad-muted); }
 /* the family: square frames, the one she is on in the orange ring */
-:root[data-nomad][data-theme='nomad'] .wz-who-kin{ display:flex; flex-direction:column; align-items:center; width:112px; padding:0; border:0; background:none; color:var(--nomad-ink); font-family:var(--font-ui); font-size:16px; line-height:1.3; cursor:pointer; }
+:root[data-nomad][data-theme='nomad'] .wz-who-kin{ display:flex; flex-direction:column; padding:0; border:0; background:none; color:var(--nomad-ink); font-family:var(--font-ui); font-size:16px; line-height:1.3; cursor:pointer; }
 :root[data-nomad][data-theme='nomad'] .wz-who-kin small{ display:block; font-size:15px; color:var(--nomad-muted); }
-:root[data-nomad][data-theme='nomad'] .wz-who-row{ padding:6px 0; margin:-6px 0; }
+:root[data-nomad][data-theme='nomad'] .wz-who .wz-who-family .wz-who-chart{ padding:0 7px; margin-inline:-7px 0; }   /* room for the ring round one of them; at the right it stays inside her column (Fable, Dec 24: 5 px over at 1366) */
 :root[data-nomad][data-theme='nomad'] .wz-who-kinframe{ background:var(--who-frame); }
-:root[data-nomad][data-theme='nomad'] .wz-who-kinframe > :is(svg, img){ width:100%; height:100%; }
 :root[data-nomad][data-theme='nomad'] .wz-who-kin.me .wz-who-kinframe{ box-shadow:none; outline:2px solid var(--nomad-act); outline-offset:4px; }
 :root[data-nomad][data-theme='nomad'] .wz-who-kin:not(.me):is(:hover, :focus-visible) .wz-who-kinframe{ outline:1.5px dashed var(--nomad-act); outline-offset:4px; }
 :root[data-nomad][data-theme='nomad'] .wz-who-kin:focus-visible{ outline:none; }
@@ -88,11 +87,9 @@
 :root[data-nomad][data-theme='nomad'] .wz-who-year:is(:hover, :focus-visible) > span{ color:var(--nomad-act-word); }
 /* the Cast, on the ridge */
 :root[data-nomad][data-theme='nomad'] .wz-who-cast{ background:none; }
-:root[data-nomad][data-theme='nomad'] .wz-who-castscroll{ scrollbar-color:#8A6A48 transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-who .wz-who-castscroll{ --wz-sb-thumb:#8A6A48; }
 :root[data-nomad][data-theme='nomad'] .wz-who-castscroll > svg{ will-change:transform; }
-:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-who-stand > g{ filter:drop-shadow(4.6px 0 0 var(--who-rim)) drop-shadow(-4.6px 0 0 var(--who-rim)) drop-shadow(0 4.6px 0 var(--who-rim)) drop-shadow(0 -4.6px 0 var(--who-rim)); }
-:root[data-nomad][data-theme='nomad'] .wz-who-letter{ font-family:var(--font-ui); fill:#8A6040; }
-:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who-letter{ fill:#B79F6C; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-who-stand > g{ filter:drop-shadow(0 0 3.4px rgba(244, 228, 196, .85)) drop-shadow(0 0 3.4px rgba(244, 228, 196, .85)); }
 :root[data-nomad][data-theme='nomad'] .wz-who-sheet{ fill:#F1E6CF; }
 :root[data-nomad][data-theme='nomad'] .wz-who-onbar{ fill:#A65300; }
 :root[data-nomad][data-theme='nomad'] .wz-who-castname{ font-family:var(--font-ui); font-weight:500; fill:#1A0A08; }
@@ -103,8 +100,9 @@
 :root[data-nomad][data-theme='nomad'] .wz-who .wz-who-tray .wz-dice-body{ flex:1 1 0; min-width:0; padding:6px 10px; }
 :root[data-nomad][data-theme='nomad'] .wz-who .wz-who-tray .wz-dice-end{ flex-direction:row; align-items:center; gap:10px; padding:6px 10px; }
 /* "World", the sign at the foot, stands on the ridge's sand here: by night the orange is not read on it */
-:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .nomad-here[data-on-sand]{ color:#1A0A08; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .nomad-here[data-on-sand='ridge']{ color:#1A0A08; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .nomad-here[data-on-sand]{ color:#7A3B00; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .nomad-here[data-on-sand='land']{ color:#5E2C00; }
 /* the top row's words, and the ways in: the Card's small mark, and in the World the figure */
 :root[data-nomad][data-theme='nomad'] :is(.wz-who-crumb, .wz-who-pages){ padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
 :root[data-nomad][data-theme='nomad'] .wz-who-crumb:is(:hover, :focus-visible){ color:var(--nomad-act-word); }
@@ -124,13 +122,13 @@
   :root[data-nomad][data-theme='nomad'] .wz-who .wz-cf-row dd :is(.wz-cf-linked, .wz-cf-link){ font-size:18px; }
   :root[data-nomad][data-theme='nomad'] .wz-who h2{ margin:0 0 9px; padding:0 0 8px; font-size:19px; }
   :root[data-nomad][data-theme='nomad'] .wz-who-family{ margin-top:18px; }
-  :root[data-nomad][data-theme='nomad'] .wz-who-kin{ width:96px; font-size:15px; } :root[data-nomad][data-theme='nomad'] .wz-who-kin small{ font-size:14px; } :root[data-nomad][data-theme='nomad'] .wz-who-kinframe{ width:78px; height:84px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who-kin{ font-size:15px; } :root[data-nomad][data-theme='nomad'] .wz-who-kin small{ font-size:14px; }
   :root[data-nomad][data-theme='nomad'] .wz-who .wz-said-line{ padding:7px 12px 8px; font-size:17.5px; line-height:1.4; }
   :root[data-nomad][data-theme='nomad'] .wz-who-year{ grid-template-columns:26px 112px minmax(0,1fr) auto; min-height:36px; font-size:17.5px; }
 }
 /* the same widths in a low window (1707 x 830: a 2560 screen at 150%): the family still stands whole */
 @media (min-width:1600px) and (max-width:2199px) and (max-height:899px){
-  :root[data-nomad][data-theme='nomad'] .wz-who{ --cast:178px; --air:92px; --tall:calc(100vh - 128px - var(--cast) - 170px); }
+  :root[data-nomad][data-theme='nomad'] .wz-who{ --cast:178px; --tall:calc(100vh - 128px - var(--cast) - 170px); }
   :root[data-nomad][data-theme='nomad'] .wz-who-house{ height:22px; margin:0 0 2px; }
   :root[data-nomad][data-theme='nomad'] .wz-who textarea.wz-who-name{ font-size:40px; } :root[data-nomad][data-theme='nomad'] .wz-who textarea.wz-who-name.long{ font-size:30px; }
   :root[data-nomad][data-theme='nomad'] .wz-who textarea.wz-who-bio{ margin:5px 0 11px; font-size:17px; }
@@ -141,14 +139,13 @@
   :root[data-nomad][data-theme='nomad'] .wz-who .wz-cf-row dd :is(.wz-cf-linked, .wz-cf-link){ font-size:16.5px; }
   :root[data-nomad][data-theme='nomad'] .wz-who h2{ margin:0 0 7px; padding:0 0 6px; font-size:17.5px; }
   :root[data-nomad][data-theme='nomad'] .wz-who-family{ margin-top:12px; }
-  :root[data-nomad][data-theme='nomad'] .wz-who-kin{ font-size:14px; line-height:1.2; } :root[data-nomad][data-theme='nomad'] .wz-who-kinframe{ width:66px; height:70px; margin-bottom:5px; } :root[data-nomad][data-theme='nomad'] .wz-who-joint{ margin-bottom:38px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who-kin{ font-size:14px; line-height:1.2; }
 }
 /* a laptop and its like */
 @media (max-width:1599px){
-:root[data-nomad][data-theme='nomad'] .wz-who{ --figw:300px; --cast:146px; --floor:22px; --air:70px; --ask:56px; --rise:264px; --tall:calc(100vh - 94px - var(--cast) - 92px); --moon:min(310px, calc(var(--tall) * .74)); grid-template-columns:var(--figw) minmax(0,1fr) 348px; gap:0 24px; padding:0 38px 10px; height:calc(100vh - 84px); min-height:420px; }
+:root[data-nomad][data-theme='nomad'] .wz-who{ --figw:300px; --cast:146px; --floor:22px; --air:70px; --ask:56px; --mtop:30px; --tall:calc(100vh - 94px - var(--cast) - 92px); --moon:min(310px, calc(var(--tall) * .74)); grid-template-columns:var(--figw) minmax(0,1fr) 348px; gap:0 24px; padding:0 38px 10px; height:calc(100vh - 84px); min-height:420px; }
 :root[data-nomad][data-theme='nomad'] .wz-who::before{ height:calc(10px + var(--cast) + var(--floor) + 21px + 90px); background-size:100% 268px; }
 :root[data-nomad][data-theme='nomad'] .wz-who::after{ height:calc(10px + 32px + 6px + 90px); background-size:100% 97px; }
-:root[data-nomad][data-theme='nomad'] .wz-who-initial{ font-size:min(300px, calc(var(--tall) * .7)) !important; }
 :root[data-nomad][data-theme='nomad'] .wz-who-tool{ width:32px; height:32px; }
 :root[data-nomad][data-theme='nomad'] .wz-who-pick{ top:48px; font-size:12.5px; }
 :root[data-nomad][data-theme='nomad'] .wz-who-house{ height:20px; margin:0 0 6px; font-size:13px; }
@@ -163,11 +160,8 @@
 :root[data-nomad][data-theme='nomad'] .wz-who h2 small{ font-size:13px; }
 :root[data-nomad][data-theme='nomad'] .wz-who h2 em{ padding:2px 10px; font-size:11.5px; }
 :root[data-nomad][data-theme='nomad'] .wz-who-family{ margin-top:14px; }
-:root[data-nomad][data-theme='nomad'] .wz-who-kin{ width:84px; font-size:13px; }
+:root[data-nomad][data-theme='nomad'] .wz-who-kin{ font-size:13px; }
 :root[data-nomad][data-theme='nomad'] .wz-who-kin small{ font-size:12px; }
-:root[data-nomad][data-theme='nomad'] .wz-who-kinframe{ width:66px; height:72px; margin:4px auto 7px; }
-:root[data-nomad][data-theme='nomad'] .wz-who-kin-initial{ font-size:32px; }
-:root[data-nomad][data-theme='nomad'] .wz-who-joint{ width:20px; margin-bottom:34px; }
 :root[data-nomad][data-theme='nomad'] .wz-who .wz-said-grouphead{ margin:10px 0 5px; font-size:12px; }
 :root[data-nomad][data-theme='nomad'] .wz-who .wz-said-line{ margin-bottom:4px; padding:6px 10px 7px; font-size:14.5px; line-height:1.35; }
 :root[data-nomad][data-theme='nomad'] .wz-who-quiet{ font-size:14.5px; }
@@ -178,21 +172,20 @@
 :root[data-nomad][data-theme='nomad'] .wz-who .wz-who-tray.wz-dice-tray{ --ppl-h:80px; --ppl-edge:4px; }
 :root[data-nomad][data-theme='nomad'] .wz-who .wz-who-tray :is(.wz-dice-body, .wz-dice-end){ padding:3px 8px; gap:6px; }
 }
-/* IN ONE COLUMN BESIDE HER PAGE (Fable, Dec 24, 12:10 pm; VISUAL-B's .wz-who.beside): the figure on a low piece of the same dune with the moon behind her, then her words on the pane's own ground, and the Cast 90 high on
-   the ridge at the foot, over whatever scrolls. Laptop sizes at any width. */
-:root[data-nomad][data-theme='nomad'] .wz-who.beside{ --figh:min(38vh, 420px); --floor:22px; --air:70px; --ask:56px; --tall:calc(var(--figh) - 92px); --rise:calc(var(--tall) * .655); --moon:calc(var(--tall) * .957); --pane:var(--chrome-surface);
-  display:flex; flex-direction:column; gap:12px; flex:1 1 0; width:100%; height:auto; min-height:0; margin:0; padding:0 2px 0 0; overflow-x:hidden; overflow-y:auto; scroll-padding-bottom:104px; scrollbar-width:thin; }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside::before{ top:calc(var(--figh) - var(--floor) - 36px); bottom:auto; height:104px; background-size:100% 268px; -webkit-mask:linear-gradient(#000 34px, transparent); mask:linear-gradient(#000 34px, transparent); }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside::after{ display:none; }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-fig{ flex:none; height:var(--figh); }
-/* the pane is narrower and lower than the moon's glow: the glow is drawn in, and fades from the moon's top to the pane's, so nothing cuts it in a line (Fable, Dec 24, 1:26 pm) */
-:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-fig::before{ --pane-top:calc(var(--moon) * 1.1 - var(--figh) + var(--floor) + var(--rise)); background:var(--who-moon) center / 45.4545% 45.4545% no-repeat, var(--who-glow) center / 78% 78% no-repeat; -webkit-mask:linear-gradient(transparent var(--pane-top), #000 calc(var(--moon) * .6)); mask:linear-gradient(transparent var(--pane-top), #000 calc(var(--moon) * .6)); }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-mid{ flex:none; overflow:visible; margin-inline:0; padding-inline:0; }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-right{ flex:none; display:flex; flex-direction:column; gap:14px; padding:0; }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-cast{ flex:none; position:sticky; bottom:0; z-index:3; height:90px; margin:0; overflow:hidden; background:var(--who-ridge) left 52px / 100% 97px no-repeat, linear-gradient(transparent, var(--pane) 14px); }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-cast.tray{ height:auto; background:var(--pane); }
-:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-who.beside .wz-who-stand > g{ filter:drop-shadow(9px 0 0 var(--who-rim)) drop-shadow(-9px 0 0 var(--who-rim)) drop-shadow(0 9px 0 var(--who-rim)) drop-shadow(0 -9px 0 var(--who-rim)); }
+/* BESIDE HER PAGE (the Wrizors' round two; Fable, Dec 24, 2:46 pm). The two layouts, by the column's own width, are the ones every look has (67-character.css); here is Nomad's ground for them. Her side of it is a
+   box of any height, so its moon and its sand go by that box (cq): the moon hangs from the top with its glow inside the box, and she stands on a small piece of the dune that fades out all round. The Cast's ridge
+   is under their feet whatever the strip's height. Laptop sizes at any width. */
+:root[data-nomad][data-theme='nomad'] .wz-who.beside{ --pane:var(--chrome-surface); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-who.beside::before, :root[data-nomad][data-theme='nomad'] .wz-who.beside::after{ display:none; }
+:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-fig{ container-type:size; }
+:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-fig::before{ --m:min(78cqw, calc((100cqh - 92px) * .957)); left:0; top:calc(24px + var(--m) / 2 - 50cqw); width:100cqw; height:100cqw; background:var(--who-moon) center / var(--m) var(--m) no-repeat, var(--who-glow); }   /* as wide as her side and no wider: nothing of it makes the column scroll (Fable, Dec 24, 3:46 pm) */
+:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-fig::after{ left:0; bottom:-26px; width:100%; height:67px; border-radius:0; opacity:1; background:radial-gradient(closest-side, rgba(11, 3, 4, .62) 66%, transparent) 50% 13px / 62% 13px no-repeat, var(--who-dune) 12% top / 300% 268px no-repeat; -webkit-mask:linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(#000 44px, transparent); -webkit-mask-composite:source-in; mask:linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) intersect, linear-gradient(#000 44px, transparent); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who.beside > .wz-who-fig::after{ background:radial-gradient(closest-side, rgba(150, 122, 74, .6) 66%, transparent) 50% 13px / 62% 13px no-repeat, var(--who-dune) 12% top / 300% 268px no-repeat; }
+:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-cast{ overflow:hidden; background:var(--who-ridge) left calc(100% + 59px) / 100% 97px no-repeat, linear-gradient(transparent, var(--pane) 14px); }
+:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-cast.tray{ background:var(--pane); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-who.beside .wz-who-stand > g{ filter:drop-shadow(0 0 7px rgba(244, 228, 196, .85)) drop-shadow(0 0 7px rgba(244, 228, 196, .85)); }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-shape{ font-size:13px; }
+:root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-mid{ margin-inline:0; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-tool{ width:32px; height:32px; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-pick{ top:48px; font-size:12.5px; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-house{ height:20px; margin:0 0 6px; font-size:13px; }
@@ -207,17 +200,88 @@
 :root[data-nomad][data-theme='nomad'] .wz-who.beside h2 small{ font-size:13px; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside h2 em{ padding:2px 10px; font-size:11.5px; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-family{ margin-top:14px; }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-kin{ width:84px; font-size:13px; }
+:root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-kin{ font-size:13px; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-kin small{ font-size:12px; }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-kinframe{ width:66px; height:72px; margin:4px auto 7px; }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-kin-initial{ font-size:32px; }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-joint{ width:20px; margin-bottom:34px; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-said-grouphead{ margin:10px 0 5px; font-size:12px; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-said-line{ margin-bottom:4px; padding:6px 10px 7px; font-size:14.5px; line-height:1.35; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-quiet{ font-size:14.5px; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-year{ grid-template-columns:20px 88px minmax(0,1fr) auto; min-height:27px; font-size:14.5px; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-year > :is(i, u){ font-size:12.5px; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside img.wz-who-picture{ max-width:calc(100% - 36px); padding:9px; }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-fig::after{ bottom:calc(var(--floor) - 7px); height:11px; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-tray.wz-dice-tray{ height:auto; --ppl-h:110px; --ppl-edge:4px; }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-tray :is(.wz-dice-body, .wz-dice-end){ padding:3px 8px; gap:6px; }
+@container who-column (min-width:1000px){
+  :root[data-nomad][data-theme='nomad'] .wz-who.beside textarea:is(.wz-who-name, .wz-who-name.long){ font-size:38px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who.beside textarea.wz-who-bio{ max-width:none; margin:8px 0 14px; font-size:17px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-said-line{ padding:7px 12px 8px; font-size:16px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who.beside h2{ font-size:16.5px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-year{ grid-template-columns:22px 96px minmax(0,1fr) auto; min-height:34px; font-size:16px; }
+}
+@container who-column (max-width:999.98px){
+  :root[data-nomad][data-theme='nomad'] .wz-who.beside > .wz-who-fig::before{ --m:min(100cqw, calc((100cqh - 92px) * .957)); }
+  :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-shape{ font-size:11.5px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-tool{ width:28px; height:28px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-cf-facts > .wz-cf-row{ grid-template-columns:96px minmax(0,1fr); }
+  :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-cf-row > dt{ letter-spacing:.04em; }
+}
+
+/* ======== A HOUSE AND A PLACE (house-place-brief-dec24.md; the four drawings reports/NOMAD-house-place, "yes, as drawn, all four": Fable, Dec 24, 6:12 pm). The screen and its places are VISUAL-B's.
+   A HOUSE: one dune from edge to edge carries everybody, names and years on the sand; the sign hangs where the moon does. A PLACE: her picture is the sky over the ridge, and the ground under it is her own Map, from
+   edge to edge and to the window's foot; the land comes up over the picture's foot. nomad-house-place-dec24.mjs reads it. ======== */
+:root[data-nomad][data-theme='nomad']{ --who-crestline:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%202560%2050%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0%2036%20C%20307%200%20717%204%201126%2030%20S%201997%2048%202560%208%27%20fill=%27none%27%20stroke=%27%23E0A184%27%20stroke-width=%272%27%20vector-effect=%27non-scaling-stroke%27/%3E%3C/svg%3E"); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light']{ --who-crestline:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%202560%2050%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0%2036%20C%20307%200%20717%204%201126%2030%20S%201997%2048%202560%208%27%20fill=%27none%27%20stroke=%27%23B99A62%27%20stroke-width=%272%27%20vector-effect=%27non-scaling-stroke%27/%3E%3C/svg%3E"); }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind] .wz-who-fig::after{ display:none; }   /* nobody stands on the sheet: no shadow */
+:root[data-nomad][data-theme='nomad'] .wz-who-fig > .wz-who-sign{ z-index:1; top:calc(var(--mtop) + var(--moon) / 2); width:calc(var(--moon) * .64); height:calc(var(--moon) * .68); }
+:root[data-nomad][data-theme='nomad'] .wz-who-fig > .wz-who-noshape{ z-index:1; inset:auto; left:50%; top:calc(var(--mtop) + var(--moon) / 2); display:block; width:calc(var(--moon) * .74); padding:0; transform:translate(-50%, -50%); font-family:var(--font-ui); color:#50362A; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who-fig > .wz-who-noshape{ color:#50573A; }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind] .wz-who-year > u{ padding-left:12px; }   /* who was there: a name, not a number */
+:root[data-nomad][data-theme='nomad'] .wz-who-castunder{ font-family:var(--font-ui); fill:#3A1E12; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who-castunder{ fill:#4A3A1C; }
+:root[data-nomad][data-theme='nomad'] .wz-who .wz-who-housego:is(:hover, :focus-visible){ color:var(--nomad-act-word); text-decoration:none; }
+/* the House */
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='house']:not(.beside){ --cast:500px; --names:66px; --moon:min(calc(var(--figw) * .73), calc(100vh - 128px - var(--cast) - 52px)); }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='house']:not(.beside)::before{ height:calc(20px + var(--names) + 160px + 90px); }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='house']:not(.beside)::after{ height:calc(20px + var(--names) + 18px + 90px); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-who[data-who-kind='house']:not(.beside) .wz-who-stand > g{ filter:drop-shadow(0 0 1.7px rgba(244, 228, 196, .85)) drop-shadow(0 0 1.7px rgba(244, 228, 196, .85)); }
+/* the Place */
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']{ --crest:50px; }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside){ --pic:690px; --mtop:calc(var(--pic) * .13); --moon:calc(var(--pic) * .66); --who-foot-left:calc(-1 * clamp(38px, 2.03vw, 52px)); --who-foot-right:var(--who-foot-left); --who-foot-bottom:-34px; --who-pic-under:-38px; grid-template-columns:clamp(660px, 36vw, 920px) minmax(0,1fr) clamp(470px, 30vw, 768px); grid-template-rows:var(--pic) minmax(0,1fr); }
+:root[data-nomad][data-theme='nomad'] .wz-who-fig > .wz-who-placepic{ z-index:1; }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place'] > .wz-who-fig:has(> .wz-who-placepic)::before{ display:none; }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place'] > .wz-who-fig:has(> .wz-who-placepic) .wz-who-tool, :root[data-nomad][data-theme='nomad'] .wz-who .wz-who-openmap{ background:color-mix(in srgb, var(--nomad-ground) 74%, transparent); }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place'] > .wz-who-fig:has(> .wz-who-placepic) .wz-who-tool:hover, :root[data-nomad][data-theme='nomad'] .wz-who .wz-who-openmap:hover{ background:var(--nomad-ground); }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside) > .wz-who-cast{ z-index:2; margin-top:0; }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside):has(.wz-who-land)::before, :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside)::after{ display:none; }
+:root[data-nomad][data-theme='nomad'] .wz-who-land{ background:#2A0F12; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%202560%2050%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0%2036%20C%20307%200%20717%204%201126%2030%20S%201997%2048%202560%208%20L%202560%2050%20L%200%2050%20Z%27/%3E%3C/svg%3E") left top / 100% var(--crest) no-repeat, linear-gradient(#000, #000) 0 calc(var(--crest) - 1px) / 100% calc(100% - var(--crest) + 1px) no-repeat; mask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%202560%2050%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0%2036%20C%20307%200%20717%204%201126%2030%20S%201997%2048%202560%208%20L%202560%2050%20L%200%2050%20Z%27/%3E%3C/svg%3E") left top / 100% var(--crest) no-repeat, linear-gradient(#000, #000) 0 calc(var(--crest) - 1px) / 100% calc(100% - var(--crest) + 1px) no-repeat; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who-land{ background:#EAD9B8; }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:has(.wz-who-land) > .wz-who-cast::before{ content:''; position:absolute; z-index:4; left:0; right:0; top:0; height:var(--crest); background:var(--who-crestline) left top / 100% 100% no-repeat; pointer-events:none; }
+:root[data-nomad][data-theme='nomad'] .wz-who-landsheet button.wz-place[data-me] .wz-place-name{ box-shadow:0 3px 0 var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside) .wz-who-openmap{ top:auto; right:clamp(38px, 2.03vw, 52px); bottom:30px; }
+/* a Place on no Map: her picture still stands behind the ridge, and the ground is bare */
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside):not(:has(.wz-who-land))::before{ z-index:2; top:calc(var(--pic) - 40px); bottom:-90px; height:auto; background-size:100% 100%; }
+@media (min-width:1600px) and (max-width:2199px){
+  :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='house']:not(.beside){ --cast:360px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside){ --pic:496px; --crest:40px; --who-pic-under:-32px; grid-template-columns:660px minmax(0,1fr) 520px; }
+}
+@media (min-width:1600px) and (max-width:2199px) and (max-height:900px){
+  :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='house']:not(.beside){ --cast:268px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside){ --pic:372px; grid-template-columns:496px minmax(0,1fr) 440px; }
+}
+@media (max-width:1599px){
+  :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='house']:not(.beside){ --cast:268px; --names:44px; --moon:min(calc(var(--figw) * .9), calc(100vh - 94px - var(--cast) - 40px)); }
+  :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='house']:not(.beside)::before{ height:calc(10px + var(--names) + 84px + 90px); }
+  :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='house']:not(.beside)::after{ height:calc(10px + var(--names) + 14px + 90px); }
+  :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside){ --pic:372px; --crest:30px; --who-foot-left:-38px; --who-foot-bottom:-24px; --who-pic-under:-24px; grid-template-columns:432px minmax(0,1fr) 348px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside):not(:has(.wz-who-land))::before{ top:calc(var(--pic) - 24px); }
+  :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside) .wz-who-openmap{ right:38px; bottom:18px; }
+}
+/* beside her Page: the sign on the moon that hangs there, a small ridge over the land */
+/* by its width alone: a short House leaves its side no height of its own to go by */
+:root[data-nomad][data-theme='nomad'] .wz-who.beside[data-who-kind] > .wz-who-fig::before{ --m:78cqw; }
+:root[data-nomad][data-theme='nomad'] .wz-who.beside[data-who-kind] > .wz-who-fig > :is(.wz-who-sign, .wz-who-noshape){ --m:78cqw; top:calc(24px + var(--m) / 2); width:calc(var(--m) * .66); height:calc(var(--m) * .7); }
+:root[data-nomad][data-theme='nomad'] .wz-who.beside[data-who-kind] > .wz-who-fig > .wz-who-noshape{ width:calc(var(--m) * .84); height:auto; font-size:13px; }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place'].beside{ --crest:16px; }
+:root[data-nomad][data-theme='nomad'] .wz-split-who .wz-who[data-who-kind='place'].beside > .wz-who-cast:has(> .wz-who-land){ background:none; }
+@container who-column (min-width:1000px){ :root[data-nomad][data-theme='nomad'] .wz-split-who .wz-who[data-who-kind='place'].beside > .wz-who-cast:has(> .wz-who-land){ position:relative; } }   /* its ridge line is drawn on it */
+:root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-castscroll{ scrollbar-width:none; }   /* as every bar in a split; the wheel and the finger still move it */
+:root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-openmap{ top:auto; right:8px; bottom:8px; }

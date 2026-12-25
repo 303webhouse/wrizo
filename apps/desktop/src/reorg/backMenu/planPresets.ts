@@ -4,7 +4,7 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 // (twelve steps grouped under three acts), Three-Act Structure. Every heading and every prompt is a LEXICON key, never a string here. A prompt is guidance in grey under its heading, never her text; the Plan hides it once a Part
 // under that heading has words (planPresetOps.ts). A preset is a starting shape, not a rule: she can rename, drop, add and re-order every row.
 export interface PresetRow { depth: 0 | 1; title: DeskTermId; prompt?: DeskTermId }
-export type PlanPresetId = 'stasis' | 'hero' | 'three' | 'circle' | 'seven' | 'freytag' | 'beats' | 'scene' | 'toulmin' | 'rogerian' | 'oration' | 'cars' | 'imrad' | 'answer' | 'inverted' | 'mystery';
+export type PlanPresetId = 'stasis' | 'hero' | 'three' | 'circle' | 'seven' | 'freytag' | 'beats' | 'scene' | 'toulmin' | 'rogerian' | 'oration' | 'cars' | 'imrad' | 'answer' | 'inverted' | 'mystery' | 'romance' | 'fantasy' | 'scifi' | 'thriller' | 'horror' | 'historical';
 export interface PlanPreset { id: PlanPresetId; name: DeskTermId; rows: PresetRow[]; set?: true }
 
 export const PLAN_PRESETS: PlanPreset[] = [
@@ -159,5 +159,66 @@ export const GENRE_SETS: PlanPreset[] = [
     { depth: 0, title: 'planSetMysteryFlaw', prompt: 'planSetMysteryFlawP' },
     { depth: 0, title: 'planSetMysteryClue' },
     { depth: 0, title: 'planSetMysteryFalse', prompt: 'planSetMysteryFalseP' },
+  ] },
+  // the six the words of which are reports\PRESETS-B-genre-sets-dec24.md (PRESETS-B; Fable, Dec 24)
+  { id: 'romance', name: 'planSetRomance', set: true, rows: [
+    { depth: 0, title: 'planSetRomanceApart', prompt: 'planSetRomanceApartP' },
+    { depth: 0, title: 'planSetRomanceMeeting', prompt: 'planSetRomanceMeetingP' },
+    { depth: 0, title: 'planSetRomanceWhyNot', prompt: 'planSetRomanceWhyNotP' },
+    { depth: 0, title: 'planSetRomancePull', prompt: 'planSetRomancePullP' },
+    { depth: 0, title: 'planSetRomanceCrossing', prompt: 'planSetRomanceCrossingP' },
+    { depth: 0, title: 'planSetRomanceBreak', prompt: 'planSetRomanceBreakP' },
+    { depth: 0, title: 'planSetRomanceGiveUp', prompt: 'planSetRomanceGiveUpP' },
+    { depth: 0, title: 'planSetRomanceChoosing', prompt: 'planSetRomanceChoosingP' },
+  ] },
+  { id: 'fantasy', name: 'planSetFantasy', set: true, rows: [
+    { depth: 0, title: 'planSetFantasyWorld', prompt: 'planSetFantasyWorldP' },
+    { depth: 0, title: 'planSetFantasyCost', prompt: 'planSetFantasyCostP' },
+    { depth: 0, title: 'planSetFantasyOutOfPlace', prompt: 'planSetFantasyOutOfPlaceP' },
+    { depth: 0, title: 'planSetFantasyLeaving', prompt: 'planSetFantasyLeavingP' },
+    { depth: 0, title: 'planSetFantasyAllies', prompt: 'planSetFantasyAlliesP' },
+    { depth: 0, title: 'planSetFantasyOldWrong', prompt: 'planSetFantasyOldWrongP' },
+    { depth: 0, title: 'planSetFantasyPrice', prompt: 'planSetFantasyPriceP' },
+    { depth: 0, title: 'planSetFantasyKeeps', prompt: 'planSetFantasyKeepsP' },
+  ] },
+  { id: 'scifi', name: 'planSetScifi', set: true, rows: [
+    { depth: 0, title: 'planSetScifiChange', prompt: 'planSetScifiChangeP' },
+    { depth: 0, title: 'planSetScifiHelps', prompt: 'planSetScifiHelpsP' },
+    { depth: 0, title: 'planSetScifiDaily', prompt: 'planSetScifiDailyP' },
+    { depth: 0, title: 'planSetScifiFails', prompt: 'planSetScifiFailsP' },
+    { depth: 0, title: 'planSetScifiQuestion', prompt: 'planSetScifiQuestionP' },
+    { depth: 0, title: 'planSetScifiLogic', prompt: 'planSetScifiLogicP' },
+    { depth: 0, title: 'planSetScifiChoice', prompt: 'planSetScifiChoiceP' },
+    { depth: 0, title: 'planSetScifiAfter', prompt: 'planSetScifiAfterP' },
+  ] },
+  { id: 'thriller', name: 'planSetThriller', set: true, rows: [
+    { depth: 0, title: 'planSetThrillerStake', prompt: 'planSetThrillerStakeP' },
+    { depth: 0, title: 'planSetThrillerSign', prompt: 'planSetThrillerSignP' },
+    { depth: 0, title: 'planSetThrillerClock', prompt: 'planSetThrillerClockP' },
+    { depth: 0, title: 'planSetThrillerOtherPlan', prompt: 'planSetThrillerOtherPlanP' },
+    { depth: 0, title: 'planSetThrillerTrap', prompt: 'planSetThrillerTrapP' },
+    { depth: 0, title: 'planSetThrillerBetrayal', prompt: 'planSetThrillerBetrayalP' },
+    { depth: 0, title: 'planSetThrillerNoWay', prompt: 'planSetThrillerNoWayP' },
+    { depth: 0, title: 'planSetThrillerLastMove', prompt: 'planSetThrillerLastMoveP' },
+  ] },
+  { id: 'horror', name: 'planSetHorror', set: true, rows: [
+    { depth: 0, title: 'planSetHorrorSafe', prompt: 'planSetHorrorSafeP' },
+    { depth: 0, title: 'planSetHorrorWrong', prompt: 'planSetHorrorWrongP' },
+    { depth: 0, title: 'planSetHorrorRules', prompt: 'planSetHorrorRulesP' },
+    { depth: 0, title: 'planSetHorrorBelieves', prompt: 'planSetHorrorBelievesP' },
+    { depth: 0, title: 'planSetHorrorCloser', prompt: 'planSetHorrorCloserP' },
+    { depth: 0, title: 'planSetHorrorBrought', prompt: 'planSetHorrorBroughtP' },
+    { depth: 0, title: 'planSetHorrorLastNight', prompt: 'planSetHorrorLastNightP' },
+    { depth: 0, title: 'planSetHorrorStays', prompt: 'planSetHorrorStaysP' },
+  ] },
+  { id: 'historical', name: 'planSetHistorical', set: true, rows: [
+    { depth: 0, title: 'planSetHistoricalYear', prompt: 'planSetHistoricalYearP' },
+    { depth: 0, title: 'planSetHistoricalOfTime', prompt: 'planSetHistoricalOfTimeP' },
+    { depth: 0, title: 'planSetHistoricalDoor', prompt: 'planSetHistoricalDoorP' },
+    { depth: 0, title: 'planSetHistoricalPublic', prompt: 'planSetHistoricalPublicP' },
+    { depth: 0, title: 'planSetHistoricalPrivate', prompt: 'planSetHistoricalPrivateP' },
+    { depth: 0, title: 'planSetHistoricalGrain', prompt: 'planSetHistoricalGrainP' },
+    { depth: 0, title: 'planSetHistoricalRecord', prompt: 'planSetHistoricalRecordP' },
+    { depth: 0, title: 'planSetHistoricalAfter', prompt: 'planSetHistoricalAfterP' },
   ] },
 ];

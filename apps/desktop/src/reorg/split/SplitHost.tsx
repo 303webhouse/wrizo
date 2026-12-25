@@ -13,6 +13,7 @@ import { clampFrac, closeSplit, dragSplit, openSplit, setSplitWidth, useSplit, u
 import { SplitBoard } from './SplitBoard';
 import { leaveForWorld } from '../world/worldTrip';
 import { characterPath, goingIn, takeBeside, waitBeside, whoOf } from '../character/door';
+import { faceKind } from '../CardFields';
 import { useIconTip } from '../../components/iconTip';
 
 // the whole World beside her Page (PRESETS-B; the World room brief, 3a): the room's table, fetched only when it is asked for
@@ -135,6 +136,7 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
     shiftRef.current = shift;
     stage.style.setProperty('--wz-split-shift', `${shift}px`);
     stage.setAttribute('data-split', 'true');
+    document.documentElement.setAttribute('data-wz-split', 'true');   // for what stands outside the stage (the corner mark): no rule may look for this with :has()
     setGeo({ left: g.assetLeft, top: sr.top, height: sr.height, width: winW - EDGE - g.assetLeft, min: g.min, max: g.max, roomLeft: railRight, roomW: Math.max(1, winW - railRight) });
   };
 
@@ -149,6 +151,7 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
       window.removeEventListener('resize', measure);
       // closing the split gives the page back exactly: the shift and the mark go, nothing else was ever touched
       stage?.removeAttribute('data-split');
+      document.documentElement.removeAttribute('data-wz-split');
       stage?.style.removeProperty('--wz-split-shift');
       shiftRef.current = 0;
     };
@@ -264,10 +267,12 @@ function SplitReader({ pageId, asset, onFull, onTag }: { pageId: string; asset: 
   const tip = useIconTip();
   const world = worldOfRef(asset), person = whoOf(asset.entryId);
   if (person) {
+    // the column's word is the Card's kind: the same screen stands a House and a Place
+    const boxes = liveBoxes(getJournalEntry(person.board)?.boxes ?? []), card = boxes.find((b) => b.id === person.card), is = card ? faceKind(boxes, card) : null;
     return (
       <div className="wz-split-reader wz-split-who">
         <div className="wz-split-head">
-          <span className="wz-link-dock-kind">{t('peopleKindPerson')}</span>
+          <span className="wz-link-dock-kind">{t(is === 'house' ? 'peopleKindHouse' : is === 'place' ? 'placeKind' : 'peopleKindPerson')}</span>
           <span className="wz-split-head-acts">
             <button type="button" className="wz-split-act" data-split-full="" {...tip.names(t('reorgSplitFull'))} onClick={(ev) => { tip.hide(); onFull(ev.currentTarget); }}><ActIcon d="M3.5 7V3.5H7M11 3.5h3.5V7M14.5 11v3.5H11M7 14.5H3.5V11" /></button>
             <button type="button" className="wz-split-act" data-split-close="" {...tip.names(t('reorgSplitClose'))} onClick={() => { tip.hide(); closeSplit(); }}><ActIcon d="M4.5 4.5l9 9M13.5 4.5l-9 9" /></button>

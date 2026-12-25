@@ -134,3 +134,16 @@ export function backToPage(entryId: string, key: SetupKey): number {
   saveJournalEntry({ ...e, pageSettings: markGone(next, [key], new Date().toISOString()) as unknown as PageSettings, updatedAt: new Date().toISOString() });
   return 1;
 }
+
+// A POEM'S LINE NUMBERS (store/verse.ts; Nick, Dec 24, 5:12 pm: yes). One yes for the whole Page, and no Section has a word of its own in it: a press on writes it on every Section, a press off takes it off every one,
+// and a Section she adds later is numbered as the others are, because one of them says so.
+export const lineNumbersOn = (entryId: string): boolean => sectionIdsOf(entryId).some((id) => peekJournalEntry(id)?.pageSettings?.lineNumbers === true);
+export function writeLineNumbers(entryId: string, on: boolean): void {
+  for (const id of [...sectionIdsOf(entryId).filter((x) => x !== entryId), entryId]) {   // the Section she is on last: it carries the newest stamp, as above
+    const e = getJournalEntry(id);
+    if (!dressable(e, entryId) || (e.pageSettings?.lineNumbers === true) === on) continue;
+    const next: Record<string, unknown> = { ...wholePageSettings(e.pageSettings) };
+    if (on) next.lineNumbers = true; else delete next.lineNumbers;
+    saveJournalEntry({ ...e, pageSettings: next as unknown as PageSettings, updatedAt: new Date().toISOString() });
+  }
+}

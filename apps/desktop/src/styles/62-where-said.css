@@ -82,7 +82,7 @@
 /* BEFORE SHE PRESSES, everything it says stands in sight at once, over Check: with many Boards on a low window the list of them scrolls by itself, and TO and KEEPS never go under the foot (POLISH's walk and NOMAD's, Dec 24) */
 .wz-cc[data-cc='before']{ max-height:max(var(--cc-room, 100vh), 300px); }
 .wz-cc[data-cc='before'] > *{ flex:none; }
-.wz-cc[data-cc='before'] > .wz-said-rows{ flex:0 1 auto; min-height:calc(2.4 * (34px + 8px * var(--wz-t, 0))); overflow-y:auto; scrollbar-width:thin; }
+.wz-cc[data-cc='before'] > .wz-said-rows{ flex:0 1 auto; min-height:calc(2.4 * (34px + 8px * var(--wz-t, 0))); overflow-y:auto; }
 .wz-cc[data-cc='before'] > .wz-said-rows > *{ flex:none; }
 .wz-cc-quiet{ color:var(--said-quiet); }
 .wz-cc-why{ margin:8px 0; color:var(--text-hi); }

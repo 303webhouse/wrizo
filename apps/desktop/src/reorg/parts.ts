@@ -37,6 +37,7 @@ import { wordCount } from '../store/wordCount';   // the ONE word counter (c13-1
 import { readMarks, closeMark } from '../store/markRuns';
 import { liveBoxes } from '../store/boxTombstones';
 import { joinerOf, joinSectionMarks, marksOfSettings, splitSectionMarks, marksPatch, unclash, withMarks } from '../store/partMarks';   // her marks (Marks tip 0): the Section's own list rides a split and a join, and is never inherited
+import { joinTrack, readTrack, splitTrack, type Track } from '../store/track';
 import { joinWithNotes, splitWithNotes } from './footnotes';   // footnotes and endnotes are the last lines of a Part's text: a split and a join carry them (Nick ruled A, Nov 21)
 
 // ---------------------------------------------------------------- the saved keys
@@ -145,6 +146,12 @@ export function partIdsOfDoc(docId: string): string[] {
 }
 
 /** The order `compareSections` already reads, restated here so this file owns its sort (an explicit orderIndex first, then creation order). */
+// Track Changes' copy goes where the words go (TRUST; store/track.ts): put on a Section after its split or join, its other settings as they are. Nothing for a Section that is not tracked.
+function keepTrack(id: string, from: unknown): void {
+  const track = (from as { track?: Track } | null | undefined)?.track, e = track ? getJournalEntry(id) : null;
+  if (e && track) saveJournalEntry({ ...e, pageSettings: { ...e.pageSettings, track } as typeof e.pageSettings });
+}
+
 export function compareParts(a: JournalEntry, b: JournalEntry): number {
   const ai = a.orderIndex, bi = b.orderIndex;
   if (ai !== undefined && bi !== undefined && ai !== bi) return ai - bi;
@@ -548,6 +555,7 @@ export function splitPart(partId: string, offset: number, liveText?: string, bet
   const cutAt = splitWithNotes(text, offset, splitText);
   const { head, tail } = cutAt;
   const sm = splitSectionMarks(text, marksOfSettings(src.pageSettings), cutAt.at);   // the marks below the cut go with their words
+  const st = splitTrack(src.pageSettings ?? {}, text, cutAt.at, (kept, k) => splitWithNotes(kept, k, splitText));   // and Track Changes' kept copy is cut where the words are (TRUST)
   const parts = partsOfDoc(docId);
   const me = parts.find(p => p.id === partId);
   const born = createBinderPage(docId, (src.pageType ?? 'manuscript') as NonNullable<JournalEntry['pageType']>);
@@ -566,6 +574,8 @@ export function splitPart(partId: string, offset: number, liveText?: string, bet
   // second: the source loses the tail
   const again = getJournalEntry(partId);
   if (again) saveJournalEntry({ ...again, text: head, ...marksPatch(again.pageSettings, sm.left) });
+  keepTrack(born.id, st.tail);
+  keepTrack(partId, st.head);
   return { ok: true, tailId: born.id, token: { kind: 'split', docId, sourceId: partId, tailId: born.id, head, tail, whole: text } };
 }
 
@@ -595,6 +605,7 @@ export function joinPart(partId: string, liveTexts?: { above?: string; below?: s
   const before = scriptOf(scenesOf(aboveE));
   if (script) saveScriptDoc(aboveE.id, scriptOf(joinScenes(scenesOf(aboveE), scenesOf(me))));
   else saveJournalEntry({ ...aboveE, text: joined, ...marksPatch(aboveE.pageSettings, joinedMarks) });
+  if (!script) keepTrack(aboveE.id, joinTrack(aboveE.pageSettings, above, me.pageSettings, below, (x, y) => joinWithNotes(x, y, joinText)));
   if (between) between();
   softDeleteEntry(partId);
   const token: JoinToken = script
@@ -612,6 +623,7 @@ export function undoSplit(t: SplitToken): boolean {
   } else {
     if (!src || !tail || src.text !== t.head || tail.text !== t.tail) return false;
     saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText), ...marksPatch(src.pageSettings, joinSectionMarks(t.head, marksOfSettings(src.pageSettings), marksOfSettings(tail.pageSettings), '')) });
+    keepTrack(t.sourceId, joinTrack(src.pageSettings, t.head, tail.pageSettings, t.tail, (x, y) => joinWithNotes(x, y, joinText)));
   }
   softDeleteEntry(t.tailId);   // one delete for either kind, after the words are back in the source
   return true;
@@ -636,6 +648,8 @@ export function undoJoin(t: JoinToken): boolean {
   saveJournalEntry({ ...back, text: t.below, ...marksPatch(back.pageSettings, unclash(apart.right)) });   // a made `~j` id goes home as it was: the Section that came back holds its own mark under that id
   const keepNow = getJournalEntry(t.keepId) as JournalEntry;
   saveJournalEntry({ ...keepNow, text: t.above, ...marksPatch(keepNow.pageSettings, apart.left) });
+  // the Part brought back still holds its own copy; the one above takes back the copy of its own words
+  if (readTrack(back.pageSettings) && readTrack(keepNow.pageSettings)) keepTrack(t.keepId, splitTrack(keepNow.pageSettings ?? {}, keep.text ?? '', t.cut ?? t.above.length).head);
   return true;
 }
 

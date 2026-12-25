@@ -311,7 +311,9 @@ const namesOf = (b) => (b?.places ?? []).map((p) => p.name);
   ok(!stores, 'SW9a M17, SK5 the Studio files import no store, run no query and write no file: nothing is kept on the server', '');
   const a = stub(find(SEVEN)); const r = routerOf(a);
   const res = await post(r, FIND, 'w9', { pages: [pageWB] });
-  ok(JSON.stringify(Object.keys(res.body).sort()) === JSON.stringify(['configured', 'places', 'read', 'relations']), 'SW9b the answer is the drops\' output and nothing more (configured, places, relations, read)', JSON.stringify(Object.keys(res.body)));
+  // SUCCESSOR (TUTOR-B, Dec 24; File It): the answer carries people and events too. The old line, verbatim:
+  // PARKED: ok(JSON.stringify(Object.keys(res.body).sort()) === JSON.stringify(['configured', 'places', 'read', 'relations']), 'SW9b the answer is the drops\' output and nothing more (configured, places, relations, read)', JSON.stringify(Object.keys(res.body)));
+  ok(JSON.stringify(Object.keys(res.body).sort()) === JSON.stringify(['configured', 'events', 'people', 'places', 'read', 'relations']), 'SW9b [successor] the answer is the drops\' output and nothing more (configured, places, relations, people, events, read)', JSON.stringify(Object.keys(res.body)));
   const calls = fs.readFileSync(path.join(SERVER_SRC, 'studio.ts'), 'utf8').match(/messages\.create\(/g)?.length ?? 0;
   ok(calls === 1, 'SW9c one model call in all of studio.ts, behind the one function askModel (the notice check reads it)', String(calls));
 }

@@ -1,4 +1,6 @@
 import { LEGAL_FACTS as F, dayInWords } from './legalFacts';
+import { NOTES_DOOR_ON } from '../reorg/backMenu/notesDoor';
+import { FILE_IT_ON } from './fileItDoor';
 
 // TRUST T4: THE PRIVACY NOTICE AND THE TERMS, in plain words (Fable, Dec 1, 9:31 pm: "write them in plain words, saying only what the app really does"; they are not read by a lawyer before the Alpha of twelve invited writers, and one reads them
 // before any public launch or any school, D13). Every statement here is a fact checked against the code, EXCEPT the lines marked PROMISE, which are Wrizo's word, not the program's: they need Nick's yes. The numbers come from legalFacts.ts and are
@@ -36,7 +38,12 @@ export const PRIVACY: LegalDoc = {
         //   'Your writing, and what goes with it: your drafts, boards and plans, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
         // SUCCESSOR (her highlights and the words she puts on them are on the Page's own row, in no export of a Page, in Download Everything whole):
         'Your writing, and what goes with it: your drafts, boards and plans, your highlights and the words you put on them, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
-        "For drawings and handwriting we keep each line's path and look, the words you letter on them, and how hard you pressed where your pen or device reports it.",
+        // TRACK CHANGES (Nick's yes, Dec 24, 1:54 pm): the copy it keeps (store/track.ts), gone when it is turned off
+        "While Track Changes is on for a page, we also keep that page's words as they stood before.",
+        // PARKED (Fable, Dec 24, L118; Nick's yes of 5:12 pm: which lines she grouped), the old line verbatim:
+        //   "For drawings and handwriting we keep each line's path and look, the words you letter on them, and how hard you pressed where your pen or device reports it.",
+        // SUCCESSOR:
+        "For drawings and handwriting we keep each line's path and look, which lines you grouped, the words you letter on them, and how hard you pressed where your pen or device reports it.",
         // THE FILE STORE (stored_files; store/filesCore.ts): legal-pages-unit L13 fails when a file keeps something new or a picture is sent without being redrawn
         'A picture or file you add is kept in your account, with its name, its kind, its size and when you added it. A JPEG, PNG or WebP picture is redrawn on your device before it is sent. This leaves out what your camera noted in it, such as where it was taken. A photo you add on a phone is redrawn too, whatever kind it is. Any other file is kept just as it is, with whatever is inside it. A file that nothing of yours points to any more is removed after about a week.',
         `A short record of your writing sessions: when you wrote, for how long, how many words, and how soon you started typing. It is part of your account, like the rest.`,
@@ -79,9 +86,14 @@ export const PRIVACY: LegalDoc = {
         // STUDIO (Nick's yes, Dec 15, 2:03 pm: sentence 12; legal-pages-unit L20). It stands before the line below so "If you use none of these" covers it. It goes live only in the change that turns Studio on.
         // PARKED, THE ANTHROPIC WORDS, verbatim, for the day the maker changes:
         //   "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to Anthropic, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add."
-        "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.",
+        // FILE IT (Nick's yes, Dec 24, 1:54 pm, his words): it takes the Studio paragraph's place when its door opens (store/fileItDoor.ts). The paragraph of today stands until then.
+        FILE_IT_ON
+          ? "Studio. When you press File It or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. File It picks out the places, people and dates your words name. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add."
+          : "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.",
         // THE CONTINUITY CHECK (Nick's "Yes to both", Dec 23, 7:24 pm; the brief's words, part 2). It goes live only in the change that opens the door (server continuity.ts CONTINUITY_ON).
         'The Continuity Check. When you press Continuity Check, the Page you are on and up to 200 Cards from its Project go to DeepSeek, a company in China, which reads them and answers with AI. The Cards go with their words and their fields. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the pairs you clear with Both Right, which stay with your Project so they do not come back.',
+        // FROM MY NOTES (Nick's yes, Dec 24, 1:54 pm, his words): shown only while its door is in the picker (reorg/backMenu/notesDoor.ts)
+        ...(NOTES_DOOR_ON ? ['From My Notes. When you press Ask, the notes in that window go to DeepSeek, a company in China, which reads them and answers with AI. Nothing else goes with them. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the preset you save.'] : []),
         `With these go our own instructions to the Tutor, which change a little with your theme. DeepSeek's terms for apps built on it do not say whether it trains its models on what we send, or how long it keeps it. Its privacy policy does not cover what apps like Wrizo send. Its terms are under Chinese law. If you use none of these, nothing is sent to DeepSeek.`,
         // the switch's own word (lexicon settingsNoAi); the promise is the server's gate (noAiGate.ts), which tutor-notice-unit.mjs ties to this line
         'Settings has a No AI switch, and with it on none of this is sent.',

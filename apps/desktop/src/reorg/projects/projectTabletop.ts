@@ -8,7 +8,7 @@ import type { ProjectType } from './projectTypes';
 
 const BIBLE = ['The Pitch', 'Tone and Lines', 'The World in Brief', 'Powers and Factions', 'The Party', 'Open Questions'] as const;
 const RULES = ['Table Rules', 'Rulings So Far', 'Changes to the Game'] as const;
-const HANDOUT = ['What You Know', 'Where You Are', 'Who You Have Met', 'Rumours'] as const;
+const HANDOUT = ['What You Know', 'Where You Are', 'Who You Have Met', 'Rumors'] as const;
 
 export const TABLETOP: ProjectType = {
   id: 'tabletop-campaign', word: 'guideProjAnsTabletop', why: 'guideProjWhyTabletop',

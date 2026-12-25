@@ -5,7 +5,7 @@
 //   - Pure, no store: the time is an argument, as it is for every house rule of this kind. The result does not depend on which copy won: the list is put in id order, so a second run changes nothing and the two orders agree.
 //   - Returns the blob the winner should hold, or null when the winner already holds every mark (nothing to write, no save, no loop).
 //   - What it joins is the LIST; the places are worked out again by `locate` from the words. A copy that does not know the field (an older tab) carries it untouched, so a list it never read comes through it whole.
-import { mergeMarks, pruneMarks, readPageMarks, type Stored } from './marks';
+import { mergeMarks, pruneMarks, readPageMarks, type Since, type Stored } from './marks';
 
 const marksIn = (ps: unknown): Stored[] => readPageMarks(ps && typeof ps === 'object' ? (ps as Record<string, unknown>).marks : undefined);
 const byId = (list: readonly Stored[]): Stored[] => [...list].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -18,21 +18,22 @@ export function withoutMarks<S extends object>(ps: S): S {
 }
 
 /** The marks two copies of one Page hold together, in id order. `text` (the words that will stand) settles a tie between two live marks stamped the same moment. */
-export function joinedMarks(a: readonly Stored[], b: readonly Stored[], now: string, text?: string): Stored[] {
-  return byId(pruneMarks(mergeMarks(a, b, text), now));
+export function joinedMarks(a: readonly Stored[], b: readonly Stored[], now: string, text?: string, since?: Since): Stored[] {
+  return byId(pruneMarks(mergeMarks(a, b, text, since), now));
 }
 
 export function carryMarks<S extends object>(
   winner: { pageSettings?: S | null; purgedAt?: string | null; text?: string | null },
   other: { pageSettings?: S | null },
   now: string = new Date().toISOString(),
+  since?: Since,
 ): S | null {
   if (winner.purgedAt) return null;   // a Page deleted for good gets nothing back
   const mine = winner.pageSettings ?? undefined, theirs = other.pageSettings ?? undefined;
   const brought = marksIn(theirs);
   if (brought.length === 0) return null;
   const had = marksIn(mine);
-  const merged = joinedMarks(had, brought, now, winner.text ?? undefined);
+  const merged = joinedMarks(had, brought, now, winner.text ?? undefined, since);
   if (JSON.stringify(byId(had)) === JSON.stringify(merged)) return null;
   return { ...((mine ?? theirs) as S), marks: merged };
 }

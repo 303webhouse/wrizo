@@ -5,6 +5,7 @@
 //   N4  two Cards with one name both come back, each with its Board; those named by their own name stand before those found in Also Called
 //   N5  only live Cards of words: a Card in the Trash, a purged one, a Card with no words and a connection are not names
 //   N6  reading writes nothing
+//   N7  a picture's caption is not a name: a Card that holds a picture and has no kind; with a kind it is one (Fable, Dec 24, 3:48 pm)
 //
 // Run:  node apps/desktop/scripts/harness/card-names-unit.mjs
 import { createRequire } from 'node:module';
@@ -21,7 +22,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 6;
+const WANT = 7;
 
 if (!fs.existsSync(path.join(SRC, 'store', 'cardNames.ts'))) {
   console.log('FAIL  src/store/cardNames.ts does not exist yet\n\nCARD-NAMES-UNIT VERIFY: FAIL - 1/1 failed');
@@ -86,6 +87,12 @@ run('N6: reading writes nothing', () => {
   const before = J(ONE);
   who('Harbourmaster', ONE);
   return [J(ONE) === before, ''];
+});
+
+run('N7: a picture’s caption is not a name; a picture Card she gave a kind still is', () => {
+  const boards = [board('a', card('photo', 'Varn from the water', { file: 'f1' }), card('place', 'Varn', { cardKind: 'studio-place', file: 'f2' }))];
+  const got = [m.namedCards(boards).map((n) => n.card.id), who('Varn from the water', boards), who('Varn', boards)];
+  return [J(got) === J([['place'], [], ['a/place']]), J(got)];
 });
 
 const passed = checks.filter((c) => c.pass).length;

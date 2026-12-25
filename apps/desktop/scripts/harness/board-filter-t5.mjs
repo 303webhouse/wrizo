@@ -352,10 +352,14 @@ await withHarness(async (app) => {
   }
   // PARKED 2026-12-10 (POLISH, the notes walk as Fable ruled it, Dec 10, 9:25 am: line 10: six plain names for the filter's colours, none of them a view's name). The line as it stood, verbatim; live successor below:
   // ok('P every icon names itself in the pop-up', J(named) === J(['Filter', 'Yellow', 'No Words Yet', 'Dim the Rest', 'Only Matches', 'Close Filter']), named);
-  ok('P every icon names itself in the pop-up', J(named) === J(['Filter', 'Colour D', 'No Words Yet', 'Dim the Rest', 'Only Matches', 'Close Filter']), named);
+  // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+  //> ok('P every icon names itself in the pop-up', J(named) === J(['Filter', 'Colour D', 'No Words Yet', 'Dim the Rest', 'Only Matches', 'Close Filter']), named);
+  ok('P every icon names itself in the pop-up', J(named) === J(['Filter', 'Color D', 'No Words Yet', 'Dim the Rest', 'Only Matches', 'Close Filter']), named);
   const six = await ev("[...document.querySelectorAll('[data-filter-colour]')].map((b) => [b.getAttribute('aria-label'), b.textContent.trim()])");
   const views = await ev("[...document.querySelectorAll('[data-board-mode-tab]')].map((b) => (b.getAttribute('aria-label') || b.textContent).trim().toLowerCase())");
-  ok("P the six colours are named by the letter each draws, and none by a view's name", J(six) === J(['A', 'B', 'C', 'D', 'E', 'F'].map((l) => ['Colour ' + l, l])) && views.length >= 4 && !six.some(([name]) => views.includes(String(name).toLowerCase())), { six, views });
+  // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+  //> ok("P the six colours are named by the letter each draws, and none by a view's name", J(six) === J(['A', 'B', 'C', 'D', 'E', 'F'].map((l) => ['Colour ' + l, l])) && views.length >= 4 && !six.some(([name]) => views.includes(String(name).toLowerCase())), { six, views });
+  ok("P the six colours are named by the letter each draws, and none by a view's name", J(six) === J(['A', 'B', 'C', 'D', 'E', 'F'].map((l) => ['Color ' + l, l])) && views.length >= 4 && !six.some(([name]) => views.includes(String(name).toLowerCase())), { six, views });
   await enterTags();
   await funnel(); await addTag('road');
   const tagNames = [];

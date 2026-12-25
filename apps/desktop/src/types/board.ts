@@ -22,7 +22,9 @@ export interface StrokePoint {
 // backfill, no DDL, no data migration — see docs/menus/item121-s0-survey.md
 // §2 for the proof that `strokes` is an existing jsonb column on the single
 // page table, so growing the shape INSIDE the blob is invisible to Postgres.
-export type StrokeTip = 'pen' | 'pencil' | 'marker';
+export type StrokeTip = 'pen' | 'pencil' | 'marker'
+  // the brush library (Nick's yes of Nov 23; Fable, Dec 24): one more word here and nothing else; a copy from before paints these as the pen and hands them back untouched (ink.ts tipOf)
+  | 'fineliner' | 'brushpen' | 'flat' | 'wash' | 'airbrush' | 'charcoal' | 'crayon' | 'dottone' | 'hatching' | 'broadnib' | 'signpen';
 export type StrokeNib = 'fine' | 'regular' | 'broad';
 // ITEM 121 I1 — the ink is stored BY TOKEN NAME, never as a hex. Themes
 // re-colour their inks; a stored hex would freeze one theme's palette into
@@ -43,6 +45,8 @@ export interface Letter { kind: LetterKind; a: { x: number; y: number }; b: { x:
 
 export interface Stroke {
   points: StrokePoint[];
+  // VISUAL 5.3 - Group (Nick's yes of Dec 24): the strokes she made one share a short id (store/inkGroup.ts). Not who, not when, no name. An older copy keeps it and ignores it.
+  group?: string;
   // J2 — an erase IS a stroke: same geometry, painted destination-out (ink.ts).
   // Additive/optional; absent on every ink stroke drawn before this ticket.
   eraser?: true;
@@ -71,6 +75,9 @@ export interface Stroke {
   letter?: Letter;
   // TUTOR-B (Nick, Dec 23: yes) - a line on a map that is a river, a road or a border (store/mapLines.ts). An older copy paints a plain pen line.
   line?: 'river' | 'road' | 'border';
+  // MAPS (Nick's yes, Dec 24): a name along a line (store/inkAlong.ts): its points are the line she drew, `letter` holds her words; 'look' sets them in the map's capitals, 'typed' as she typed them. An older
+  // copy shows her words in the box round the line.
+  along?: 'look' | 'typed';
 }
 
 // J4 — a Board's positioned content unit (I2/I3 realized): the first
@@ -132,7 +139,7 @@ export type SheetShape = 'page' | 'frame' | 'spread';
 // KINDS AND FIELDS ON A CARD (store/cardKinds.ts; mockup G22a). A kind's definition is its own `connection` entry with no ends, carrying `cardKindDef`; a Card carries `cardKind` and `fields`. All additive inside `boxes`.
 export interface CardFieldDef { id: string; name: string; type: 'text' | 'link'; to?: string; hidden?: true }   // `to`: a kind's id, or 'page'
 export interface CardKindDef { id: string; name: string; fields: CardFieldDef[] }
-export type CardValue = string | { e: string; b?: string; sil?: Record<string, unknown> };   // text, or a link: the Board or Page, and the Card on it; or a kept person: `e` empty and `sil` her seven parts (store/keptPerson.ts)
+export type CardValue = string | { e: string; b?: string; sil?: Record<string, unknown>; p3?: { v: number; n: number[] } };   // text, or a link: the Board or Page, and the Card on it; or a kept person: `e` empty, and `sil` her seven parts (store/keptPerson.ts) or `p3` their numbers in 3D (studio/person3d/numbers.ts)
 
 /** NEW LAND (TUTOR-B; Fable, Dec 23): the land a Map Board keeps. `held` is New Land's own text (studio/land/land.ts hold/read), '' once she has taken it back; `look` the drawing she chose and `view` '3d' when raised;
  *  `at` the land's own time, by which two devices' copies are joined (store/boardLand.ts). */

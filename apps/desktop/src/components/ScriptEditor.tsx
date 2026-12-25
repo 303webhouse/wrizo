@@ -277,7 +277,7 @@ export function ScriptEditor({ id }: { id: string }) {
   const exportHere = reorgUplink && reorgTop;
   const [exporting, setExporting] = useState(false);
   useEffect(() => { setExporting(false); }, [id]);
-  useExportDoor(id, exportHere, () => { flushRef.current(); setExporting(true); });
+  useExportDoor(id, exportHere, () => { flushRef.current(); setExporting(true); }, () => flushRef.current());
   // a join of the Section she was on arrives here, on the one above, as route state (reorg/PartsList.tsx). It runs once this page is up, when the page it deletes is gone; the state is spent first, so a reload never joins again
   const joinFrom = reorgTop ? (location.state as Record<string, unknown> | null)?.[REORG_JOIN_STATE] : undefined;
   useEffect(() => {

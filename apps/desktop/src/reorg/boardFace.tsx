@@ -1,6 +1,6 @@
 import type { Box } from '../types';
 import { liveBoxes } from '../store/boxTombstones';
-import { rowsOfCard } from '../store/cardKinds';
+import { kindsOn, rowsOfCard } from '../store/cardKinds';
 import { isPictureField } from '../store/peoplePickers';
 import { isKept, keptOf } from '../store/keptPerson';
 import { sizeAt } from '../store/sizeAt';
@@ -24,6 +24,19 @@ export function boardFaces(boxes: readonly Box[], boardId: string): Map<string, 
     if (isKept(value)) { if (kind === 'person' && keptOf(value)) out.set(card.id, { kind, kept: value }); continue; }
     const file = value.e === boardId ? live.find((x) => x.id === value.b)?.file : undefined;
     if (file) out.set(card.id, { kind, file });
+  }
+  return out;
+}
+
+// A WORD'S CARD (PRESETS-B; Fable, Dec 24, 3:16 pm): under her word, What It Means, small and cut at two lines, as the Glossary has it. Drawn only: the Card's words stay hers, and nothing new is kept.
+export function boardMeanings(boxes: readonly Box[]): Map<string, string> {
+  const live = liveBoxes(boxes as Box[]), out = new Map<string, string>();
+  for (const card of live) {
+    // the cheap test first: this is read again as she drags, over every Card of the Board
+    const means = (card.fields as Record<string, unknown> | undefined)?.means;
+    if (card.kind !== 'text' || !card.cardKind || typeof means !== 'string' || !means.trim()) continue;
+    if (card.cardKind !== 'word' && kindsOn(live).find((k) => k.id === card.cardKind)?.name.trim().toLowerCase() !== 'word') continue;
+    out.set(card.id, means.replace(/\s+/g, ' ').trim());
   }
   return out;
 }

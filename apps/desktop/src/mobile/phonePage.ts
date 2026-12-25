@@ -3,9 +3,10 @@
 // charts and pictures as figures. Nothing is written.
 import type { Box } from '../types';
 import { liveBoxes } from '../store/boxTombstones';
-import { buildsContents, buildsItself, contentsRows, withBuilt } from '../store/builtSources';
+import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
 import { mapCast, type MapWish } from '../store/worldMap';
 import { buildsOf, buildsWorld } from '../store/worldSections';
+import { isTreeSection, treeFigure, treeStands } from '../store/worldTreeOut';
 import { partsOfDoc } from '../reorg/partsSeam';
 import { fieldsOfKind } from '../store/cardKinds';
 import { citesAreNotes, citesOut } from '../store/citePrinter';
@@ -17,7 +18,7 @@ import { readFigures } from '../store/figures';
 import { stripLine } from '../store/markRuns';
 import { exportPageFiles } from '../store/pageExport';
 import { isPictureField } from '../store/peoplePickers';
-import { isKept } from '../store/keptPerson';
+import { isKept, keptOf } from '../store/keptPerson';
 import { getJournalEntry } from '../store/persistence';
 import { styleGuideOf } from '../reorg/docSettings';
 import { readNotes, writeMarkers } from '../reorg/footnotes';
@@ -39,7 +40,8 @@ function contents(e: Parameters<typeof partsOfDoc>[0], after: readonly string[])
   const levels = new Map(partsOfDoc(e).parts.map((p) => [p.id, p.level]));
   const sections = [e.id, ...after].map((id) => {
     const x = getJournalEntry(id), map = !!x && buildsOf(x)?.kind === 'map' && buildsWorld(x);
-    return { id, name: x?.pageSettings?.name?.trim() ?? '', level: levels.get(id) ?? 0, ...(map ? { bare: true, ...(mapCast(x!) ? { map: true } : {}) } : {}) };
+    const empty = !!x && isTreeSection(x) && !treeStands(x);   // a Family Tree with nobody in it puts nothing on a page either
+    return { id, name: x?.pageSettings?.name?.trim() ?? '', level: levels.get(id) ?? 0, ...(map ? { bare: true, ...(mapCast(x!) ? { map: true } : {}) } : empty ? { bare: true } : {}) };
   });
   const rows = contentsRows(e.id, sections);
   return rows.length ? `<ol class="mc-toc">${rows.map((r) => `<li style="margin-left:${r.level * 16}px">${esc(r.name)}</li>`).join('')}</ol>` : '';
@@ -52,11 +54,16 @@ export function phoneMap(id: string): MapWish | null {
 }
 
 /** The Section's words as markup, every word escaped by the readers Publish uses; '' where there is nothing to read. `before` and `after`: the Sections round it, in her order. */
-export function phonePage(id: string, before: readonly string[], after: readonly string[] = []): string {
+export function phonePage(id: string, before: readonly string[], after: readonly string[] = [], /** the Sections that go (a reader's): a built list is made from them alone, as Publish makes it from the chosen ones */ ids?: readonly string[]): string {
   const hers = getJournalEntry(id);
   if (!hers) return '';
   if (buildsContents(hers)) return contents(hers, after);
-  const builds = buildsItself(hers), e = builds ? withBuilt(hers) : hers;
+  // her Family Tree is the picture her Page and her files use (store/worldTreeOut.ts); with nobody in it the Section says its name
+  if (isTreeSection(hers)) {
+    const tree = treeFigure(hers, { picture: deskTerm('figOutPicture'), missing: deskTerm('figOutMissing') });
+    return tree?.screen ? `<figure class="mc-tree">${tree.screen.svg}</figure>` : '';
+  }
+  const builds = buildsItself(hers), e = builds ? withBuilt(hers, ids?.flatMap((x) => citedBy(getJournalEntry(x)?.text ?? '')), ids) : hers;
   if (!(e.text ?? '').trim()) return '';
   if (e.pageType === 'script') return plainToHtml(e.text ?? '');
   if (!builds && e.pageSettings?.template) return plainToHtml(exportPageFiles(e).txt);
@@ -89,7 +96,7 @@ export function boardElsewhere(boxes: readonly Box[]): DeskTermId[] {
   return out;
 }
 
-export interface PhoneField { id: string; name: string; text: string; file?: string; /** a kept person's initial */ kept?: string }
+export interface PhoneField { id: string; name: string; text: string; file?: string; /** a kept person's initial */ kept?: string; /** kept in 3D: the initial alone, with no line */ bare?: boolean }
 
 /** A Card's filled boxes as words; a picture field (her Portrait) gives the picture's file. A field she removed says nothing, as on her screen. */
 export function cardFacts(boardBoxes: readonly Box[], card: Box, untitled: string): PhoneField[] {
@@ -99,7 +106,8 @@ export function cardFacts(boardBoxes: readonly Box[], card: Box, untitled: strin
     if (!v) return [];
     if (typeof v === 'string') return v.trim() ? [{ id: f.id, name: f.name, text: v.trim() }] : [];
     // a person kept from the Silhouettes tray (store/keptPerson.ts): the drawing's code is 653 KB as it travels, over Fable's 120 KB line, so her initial stands and the phone says where she is drawn. Never a hole
-    if (isKept(v)) return [{ id: f.id, name: f.name, text: '', kept: [...firstPlainLine(card.text ?? '')][0]?.toUpperCase() ?? '' }];
+    // a person kept in 3D is their initial alone on the phone (the trial's edge)
+    if (isKept(v)) return [{ id: f.id, name: f.name, text: '', kept: [...firstPlainLine(card.text ?? '')][0]?.toUpperCase() ?? '', ...(keptOf(v) ? {} : { bare: true }) }];
     const at = getJournalEntry(v.e);
     const to = v.b ? liveBoxes([...(at?.boxes ?? [])]).find((b) => b.id === v.b) : undefined;
     if (!at || at.deletedAt || at.purgedAt || (v.b && !to)) return [];

@@ -106,9 +106,9 @@ export function makeStudioRouter(opts: { on: boolean; ask?: StudioAsk }): Router
         if (!read.ok || r.stop === 'max_tokens') { res.status(502).json({ configured: true, error: 'Studio could not be reached right now.' }); return; }
         reads.push(read);
       }
-      const merged = { ok: true, places: reads.flatMap((x) => x.places), relations: reads.flatMap((x) => x.relations) };
+      const merged = { ok: true, places: reads.flatMap((x) => x.places), relations: reads.flatMap((x) => x.relations), people: reads.flatMap((x) => x.people ?? []), events: reads.flatMap((x) => x.events ?? []) };
       const v = verifyFind(body.pages, merged);
-      res.json({ configured: true, places: v.places, relations: v.relations, read: body.pages.map((p) => ({ id: p.id, title: p.title })) });
+      res.json({ configured: true, places: v.places, relations: v.relations, people: v.people, events: v.events, read: body.pages.map((p) => ({ id: p.id, title: p.title })) });
     } catch (err) {
       logError('studio', err);
       res.status(502).json({ configured: true, error: 'Studio could not be reached right now.' });

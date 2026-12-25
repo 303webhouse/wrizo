@@ -5,7 +5,7 @@
 //   wz.intake  the intake's kept words and theme, before there is an account
 //   wz.claim   a stamp telling this browser's other windows that the records moved (they reload and write nothing)
 // Nothing here deletes writing: what leaves the working store is written to wz.aside FIRST, and if the browser has no room for it, nothing moves.
-import { COLLECTIONS, DIRTY_KEY, KEYS, cache, dirty, flushNow, holdWritesForClaim, notify, persistDirty, scheduleFlush, type CollectionName } from './persistence/core';
+import { COLLECTIONS, DIRTY_KEY, cache, dirty, flushNow, holdWritesForClaim, notify, persistDirty, scheduleFlush, type CollectionName, onIndexedDb, storageReady, sideRows, sideWrite, storedNow, isKept, oldRows, keepDevice, keepCursor, storedMarks } from './persistence/core';
 import { clearWorkingStore } from './persistence/syncApply';
 import { getSyncBase, setSyncBase } from './persistence/syncBase';
 import { createJournalPage } from './persistence/journal';
@@ -48,10 +48,13 @@ const read = (key: string): string | null => { try { return localStorage.getItem
 
 // what was on this device when this page loaded: writing that is not in it was written on this page
 const keyOf = (collection: string, id: string): string => collection + ':' + id;
-const atLoad = new Set<string>(COLLECTIONS.flatMap((c) => (cache[c] as Row[]).map((r) => keyOf(c, r.id))));
+const atLoad = new Set<string>();
+// (read once the device's copy is in the cache: at once on the old path, else when storageReady answers, before anything of the app runs)
+const noteAtLoad = (): void => { for (const c of COLLECTIONS) for (const r of cache[c] as Row[]) atLoad.add(keyOf(c, r.id)); };
+if (onIndexedDb()) void storageReady.then(noteAtLoad, () => {}); else noteAtLoad();
 
 export function readOwner(): string | null { return read(OWNER_KEY); }
-function writeOwner(user: string): void { try { localStorage.setItem(OWNER_KEY, user); } catch { /* blocked: the device simply does not remember */ } }
+function writeOwner(user: string): void { try { localStorage.setItem(OWNER_KEY, user); } catch { /* blocked: the device simply does not remember */ } keepDevice({ owner: user }); }
 
 /** "Has signed in before" (Start Writing's two roads): an account has been used in this browser and its marks are still here. Cleared storage, a private window or another address: never. */
 export function hasSignedInBefore(): boolean {
@@ -66,6 +69,8 @@ export function hasSignedOutWriting(): boolean {
 // ---- what is set aside --------------------------------------------------------------------------------------------------
 
 function readAside(): Aside[] {
+  // on IndexedDB what is set aside is rows of the device database, oldest first (persistence/core.ts)
+  if (onIndexedDb()) return sideRows('aside').sort((a, b) => a.updatedAt.localeCompare(b.updatedAt)).map(({ id: _id, updatedAt: _at, ...a }) => a as unknown as Aside);
   const raw = read(ASIDE_KEY);
   if (!raw) return [];
   try {
@@ -79,8 +84,20 @@ function readAside(): Aside[] {
 
 /** Throws when the browser has no room: the caller must then move nothing. */
 function writeAside(list: Aside[]): void {
+  if (onIndexedDb()) { void putAside(list); return; }
   if (list.length === 0) localStorage.removeItem(ASIDE_KEY);
   else localStorage.setItem(ASIDE_KEY, JSON.stringify(list));
+}
+
+// the whole list as it should stand: true once the database holds it
+function putAside(list: Aside[]): Promise<boolean> {
+  const keep = new Set(list.map((a) => a.key));
+  return sideWrite('aside', list.map((a) => ({ ...a, id: a.key, updatedAt: a.at })), sideRows('aside').map((r) => r.id).filter((id) => !keep.has(id)));
+}
+/** Set one more aside, and answer only when it is held: nothing may be cleared before. Throws where the browser has no room. */
+async function addAside(one: Aside): Promise<void> {
+  if (!onIndexedDb()) { writeAside(readAside().concat([one])); return; }
+  if (!(await putAside(readAside().concat([one])))) throw new Error('no room to set her words aside');
 }
 
 const entry = (owner: string | null, records: Records): Aside => ({ key: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), owner, at: new Date().toISOString(), declined: [], records });
@@ -92,35 +109,37 @@ const writingIn = (records: Records): Array<{ collection: CollectionName; record
 const stored = <T,>(key: string, none: T): T => { try { return (JSON.parse(read(key) ?? 'null') as T | null) ?? none; } catch { return none; } };
 
 /** This window's rows and the store's, the newer copy of each: another window may have written what this one has not heard (a locked window takes nothing in). */
-const rowsOf = (collection: CollectionName): Row[] => {
+const rowsOf = (collection: CollectionName, now?: Partial<Record<CollectionName, Row[]>>): Row[] => {
   const byId = new Map((cache[collection] as Row[]).map((r) => [r.id, r]));
-  for (const r of stored<Row[]>(KEYS[collection], [])) { const mine = byId.get(r.id); if (!mine || mine.updatedAt < r.updatedAt) byId.set(r.id, r); }
+  for (const r of now?.[collection] ?? (oldRows(collection) as Row[])) { const mine = byId.get(r.id); if (!mine || mine.updatedAt < r.updatedAt) byId.set(r.id, r); }
   return [...byId.values()];
 };
 
 /** What no server may hold: the records either registry lists as unsent; on a device that never finished a sync, every record (nothing there is known to be anywhere else). */
-const unsentRecords = (): Records => {
+const unsentRecords = (now?: Partial<Record<CollectionName, Row[]>>, marks?: Partial<Record<CollectionName, string[]>>): Records => {
   const everSynced = read(LAST_SYNC_KEY) !== null;
-  const listed = stored<Partial<Record<CollectionName, string[]>>>(DIRTY_KEY, {});
+  // on the database the marks are the list (the small store's can be a minute old, and each window writes only its own over it)
+  const listed = onIndexedDb() ? marks ?? {} : stored<Partial<Record<CollectionName, string[]>>>(DIRTY_KEY, {});
   return Object.fromEntries(COLLECTIONS.map((c) => {
     const ids = new Set(listed[c] ?? []);
-    return [c, rowsOf(c).filter((r) => !everSynced || dirty[c].has(r.id) || ids.has(r.id)).map((r) => ({ ...r }))];
+    return [c, rowsOf(c, now).filter((r) => !everSynced || dirty[c].has(r.id) || ids.has(r.id)).map((r) => ({ ...r }))];
   })) as Records;
 };
 
 /** Everything unsent, with what goes with it, is written aside; only then is the working store cleared. */
-function setAsideWorkingStore(owner: string | null): void {
-  const records = unsentRecords();
+async function setAsideWorkingStore(owner: string | null): Promise<void> {
+  const records = unsentRecords(onIndexedDb() ? await storedNow() as Partial<Record<CollectionName, Row[]>> : undefined, await storedMarks().catch(() => ({})));
   const bases: Record<string, string> = {};
   for (const e of records.journalEntries ?? []) { const base = getSyncBase(e.id); if (base !== null) bases[e.id] = base; }
   const proofing = read(PROOFING_KEY) ?? undefined;
   const rail = read(RAIL_KEY) ?? undefined;
   const prefs = read(PREFS_LOCAL_KEY) ?? undefined;
   const unsent = COLLECTIONS.some((c) => (records[c] ?? []).length > 0);
-  if (unsent || proofing || rail || prefs) writeAside(readAside().concat([{ ...entry(owner, records), bases, proofing, rail, prefs }]));
+  if (unsent || proofing || rail || prefs) await addAside({ ...entry(owner, records), bases, proofing, rail, prefs });
   try { localStorage.setItem(CLAIM_KEY, Date.now().toString(36)); } catch { /* a second window is then not told */ }
   clearWorkingStore();
   try { localStorage.removeItem(LAST_SYNC_KEY); } catch { /* ignore */ }
+  keepCursor(null);
   notify();
 }
 
@@ -185,8 +204,8 @@ let lastRoad: Road = 'boot';
  * BEFORE anything of the account is loaded or sent: move off the working store what must not go to this account.
  * False: the browser had no room to set it aside; nothing moved, and she must not be signed in.
  */
-export function claimDevice(user: string, road: Road): boolean {
-  const writing = writingIn(unsentRecords());
+export async function claimDevice(user: string, road: Road): Promise<boolean> {
+  const writing = writingIn(unsentRecords(undefined, await storedMarks().catch(() => ({}))));
   const claim = decideClaim({
     owner: readOwner(), user, road,
     syncedBefore: read(LAST_SYNC_KEY) !== null,
@@ -194,14 +213,14 @@ export function claimDevice(user: string, road: Road): boolean {
     writingAllFromThisPage: writing.every((w) => !atLoad.has(keyOf(w.collection, w.record.id))),
   });
   try {
-    if (claim.move) setAsideWorkingStore(claim.owner);
+    if (claim.move) await setAsideWorkingStore(claim.owner);
     // the intake's words, on any road but its own step on the page that took them: they wait for the question like any other signed-out words
     const kept = readIntake();
     if (road !== 'boot' && kept && !intakeGoesStraightIn(road, intakeBornHere)) {
       if (kept.text.trim()) {
         const page = { id: kept.id, text: kept.text, projectId: null, source: 'page', origin: 'loose', createdAt: kept.startedAt, updatedAt: new Date().toISOString() } as JournalEntry;
         newPageSize(page);
-        writeAside(readAside().concat([{ ...entry(null, { journalEntries: [page] }), theme: kept.theme ?? undefined }]));
+        await addAside({ ...entry(null, { journalEntries: [page] }), theme: kept.theme ?? undefined });
       }
       clearIntake();
     }
@@ -225,7 +244,7 @@ export function settleDevice(user: string, road: Road): void {
     // one id from the first word, so a retry cannot make two Pages; the record goes only once the Page is written
     if (!cache.journalEntries.some((e) => e.id === kept.id)) createJournalPage({ id: kept.id, text: kept.text, projectId: null, origin: 'loose', source: 'page', createdAt: kept.startedAt });
     flushNow();
-    if ((read('writer-studio-journal-entries') ?? '').includes(kept.id)) {
+    if (isKept('journalEntries', kept.id)) {   // the store is asked, never the old key (Fable, 8:32)
       if (kept.theme) setTheme(kept.theme as ThemeId);
       clearIntake();
     }

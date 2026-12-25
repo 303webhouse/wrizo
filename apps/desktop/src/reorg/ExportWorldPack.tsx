@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState, type MutableRefObject, type React
 import { useDeskLexicon } from '../store/deskLexicon';
 import { fillPictures } from '../store/figureArt';
 import { publicationText } from './publishingText';
-import { downloadProsePdf, downloadPublication, downloadWord, publicationPages } from './publishing';
+import { downloadProsePdf, downloadPublication, downloadWord, publicationPages, publicationPrint } from './publishing';
+import { PrintWith } from './printPages';
 import { fileNameBase } from './exportMemory';
 import { downloadFolder, drawingsFor, folderInput, folderTree, packDoc, readPack, type Drawings } from './worldPackFiles';
 import { ExportCard, ExportHead, PdfSheet, useRestPlate, MAKES_ID } from './exportShell';
@@ -143,20 +144,35 @@ export default function ExportWorldPack({ drawerId, keysRef, winRef, scope, onCl
     setSaid(t(done ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
   };
   // one press is enough: while her Map is still being drawn, the press waits for it (a window she closed makes no file)
+  const drawnDoc = async () => {
+    if (doc) return doc;
+    setSaid(t('worldDrawing'));
+    const drawn = await (making.current?.of === chosen ? making.current.done : drawingsFor(chosen, drawerId, drawings));
+    if (shut.current) return null;
+    const d = packDoc(read.title, chosen, drawn);
+    if (!d.parts.length) { setSaid(null); return null; }
+    return d;
+  };
   const run = async (w: Way) => {
     if (none || busy.current) return;
     busy.current = true;
     try {
       let d = doc;
-      if (!d && w !== 'md') {
-        setSaid(t('worldDrawing'));
-        const drawn = await (making.current?.of === chosen ? making.current.done : drawingsFor(chosen, drawerId, drawings));
-        if (shut.current) return;
-        d = packDoc(read.title, chosen, drawn);
-        if (!d.parts.length) { setSaid(null); return; }
-      }
+      if (!d && w !== 'md') { d = await drawnDoc(); if (!d) return; }
       await make(w, d);
     } finally { busy.current = false; }
+  };
+  // Print: the PDF's own pages
+  const printed = async () => {
+    if (none) return null;
+    const d = await drawnDoc();
+    if (!d) return null;
+    setSaid(null);
+    const r = await publicationPrint(d, null);
+    if (r && 'pages' in r) return r.pages;
+    const missing = r && 'missing' in r ? r.missing : null;
+    setSaid(missing ? t('publishPdfMissing').replace('{letters}', () => missing.slice(0, 12).join(' ')) : t('exportPrintFailed'));
+    return null;
   };
   // the window's keys: 1 to 4 choose a way, Enter exports (a button under her hand keeps its own press)
   keysRef.current = (key, tag) => {
@@ -242,7 +258,7 @@ export default function ExportWorldPack({ drawerId, keysRef, winRef, scope, onCl
               <i>{picked.ext}</i>
             </span>
           </label>
-          <button type="button" className="wz-export-go" data-export-go="" disabled={none} onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button>
+          <PrintWith pages={way === 'pdf' ? printed : null} disabled={none}><button type="button" className="wz-export-go" data-export-go="" disabled={none} onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button></PrintWith>
           <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
         </section>
       </div>

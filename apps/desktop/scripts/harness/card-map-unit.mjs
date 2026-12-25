@@ -55,7 +55,11 @@ if (!m) {
   const lines = visual.find((v) => v.id === 'visual-map')?.map.lines.length;
   // PARKED (PRESETS-B, Dec 24: four more presets under Visual, and a coast on the Map's card; Fable, next wave two 1c and 10:01 am). The former line, verbatim:
   //>ok('M4 the four Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 4 && off4.length === 0 && lines === 5, { off4, lines });
-  ok('M4 [successor] the eight Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 8 && off4.length === 0 && lines === 5, { off4, lines, n: visual.length });
+  // PARKED (PRESETS-B, Dec 24: four more presets under Visual, wave three; Fable, 2:30 pm). The former line, verbatim:
+  //>ok('M4 [successor] the eight Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 8 && off4.length === 0 && lines === 5, { off4, lines, n: visual.length });
+  // PARKED (PRESETS-B, Dec 24: four page grids beside Comic Pages; Fable, wave four 5.2). The former line, verbatim:
+  //>ok('M4 [successor] the twelve Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 12 && off4.length === 0 && lines === 5, { off4, lines, n: visual.length });
+  ok('M4 [successor] the sixteen Visual Presets map their Sheets, Cards and lines inside the box', visual.length === 16 && off4.length === 0 && lines === 5, { off4, lines, n: visual.length });
 
   const input = dealt[0].cards;
   const was = JSON.stringify(input);

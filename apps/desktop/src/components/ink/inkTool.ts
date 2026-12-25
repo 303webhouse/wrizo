@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import type { ArrangeAct } from '../../store/inkArrange';
 import type { Gutter, ScreenShape } from '../../store/inkFrame';
 import type { LetterKind, Stroke, StrokeShapeKind } from '../../types';
 
@@ -6,18 +7,19 @@ import type { LetterKind, Stroke, StrokeShapeKind } from '../../types';
 export type SelectShape = 'box' | 'loop';
 /** `drawn`: the drawing in front of her holds ink (VISUAL 2.7, so Export can rest when there is nothing to send). */
 /** `form` (VISUAL 2.4): the shape in her hand, which a drag then draws, or `cut` (VISUAL 2.2), which a drag cuts frames with; null is freehand. `screen` and `gutter` are what frames are drawn and cut by. */
-export interface InkTool { select: boolean; shape: SelectShape; drawn: boolean; form: StrokeShapeKind | 'cut' | 'letter' | null; screen: ScreenShape; gutter: Gutter; letter: LetterKind; upright: boolean }
+/** `picked` (VISUAL 5.3): which of Select's acts have something to do with what she has taken, by name (store/inkArrange.ts canArrange). */
+export interface InkTool { select: boolean; shape: SelectShape; drawn: boolean; form: StrokeShapeKind | 'cut' | 'letter' | null; screen: ScreenShape; gutter: Gutter; letter: LetterKind; upright: boolean; picked: string; textured: boolean; /** a map's name along a line she draws (MAPS) */ along: boolean }
 
 // VISUAL 2.7 - the drawing in front of her, as the tab may ask for it: set while she can draw on it. Read only when she presses a button.
-export interface InkDrawing { sheet: () => HTMLElement | null; strokes: () => Stroke[]; selection: () => number[] }
+export interface InkDrawing { sheet: () => HTMLElement | null; strokes: () => Stroke[]; selection: () => number[]; arrange: (act: ArrangeAct) => void }
 let drawing: InkDrawing | null = null;
 export const inkDrawing = (): InkDrawing | null => drawing;
 export function holdInkDrawing(next: InkDrawing): () => void {
   drawing = next;
-  return () => { if (drawing === next) { drawing = null; setInkTool({ drawn: false }); } };
+  return () => { if (drawing === next) { drawing = null; setInkTool({ drawn: false, picked: '' }); } };
 }
 
-let tool: InkTool = { select: false, shape: 'box', drawn: false, form: null, screen: 'free', gutter: 'medium', letter: 'speech', upright: false };
+let tool: InkTool = { select: false, shape: 'box', drawn: false, form: null, screen: 'free', gutter: 'medium', letter: 'speech', upright: false, picked: '', textured: false, along: false };
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 const read = () => tool;

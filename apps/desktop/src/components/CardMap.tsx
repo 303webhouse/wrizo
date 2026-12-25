@@ -1,5 +1,6 @@
 import { cardMap, MAP_H, MAP_W, type CardMapShape } from '../decks/cardMap';
 import { visualArrival, type VisualRow } from '../decks/visual';
+import { isGrid } from '../store/visualPresets';
 import type { DeckDefinition } from '../decks/types';
 import type { DeskTermId } from '../store/deskLexicon';
 
@@ -22,8 +23,12 @@ export function visualMap(row: VisualRow, say: (k: DeskTermId) => string): CardM
   const first = Object.fromEntries(row.questions.map((q) => [q.id, q.options[0]?.id ?? '']));
   let n = 0;
   const made = visualArrival(row, first, [], [], say, () => `map-${n += 1}`);
+  const deal = made.boxes;   // the deal in memory, read once; no stored Board is read here
   const lines = made.strokes.map((s) => s.points);
-  return row.preset === 'map' ? COAST : cardMap(made.boxes, lines);
+  // a page grid is pictured by its first Sheet and its panels, or the four would all look like Comic Pages
+  const sheet = isGrid(row.preset) ? deal.find((b) => b.sheet) : undefined;
+  if (sheet) return cardMap([sheet], (sheet.strokes ?? []).map((s) => s.points.map((p) => ({ x: sheet.x + p.x * sheet.w, y: sheet.y + p.y * sheet.w }))));
+  return row.preset === 'map' ? COAST : cardMap(deal, lines);
 }
 
 export function CardMap({ shape }: { shape: CardMapShape }) {

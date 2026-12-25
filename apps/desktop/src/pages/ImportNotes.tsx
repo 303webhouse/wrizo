@@ -85,11 +85,11 @@ export default function ImportNotes() {
       const notes = out.filter((n) => n.path.startsWith(root) && NOTE.test(n.path)).map((n) => ({ path: n.path.slice(root.length), text: n.text }));
       const pictures = new Map(files.map((f): [string, File] => [within(f), f]).filter(([p]) => p.startsWith(`${root}${PICTURES}/`)).map(([p, f]) => [p.slice(root.length), f]));
       const plan = { ...planNotes(side.title, notes), title: side.title, left: [], dangling: [] };
-      set({ at: 'plan', plan, fits: roomFor(plan), world: { side, notes, pictures } });
+      set({ at: 'plan', plan, fits: await roomFor(plan), world: { side, notes, pictures } });
       return;
     }
     const plan = planNotes(top, out);
-    set(plan.notes.length ? { at: 'plan', plan, fits: roomFor(plan) } : { at: 'choose', said: 'folderNone' });
+    set(plan.notes.length ? { at: 'plan', plan, fits: await roomFor(plan) } : { at: 'choose', said: 'folderNone' });
   };
 
   const make = async (plan: NotesPlan, world?: World) => {
@@ -150,7 +150,8 @@ export default function ImportNotes() {
 
   // a world she is bringing back: what its own file says it holds
   const worldMakes = (w: World) => {
-    const boards = w.side.boards.length, cards = worldCards(w), links = worldLinks(w), pictures = w.pictures.size;
+    // her own pictures, as the world's file names them: a kept Silhouette's picture stands beside them and comes back as the person, not as a picture
+    const boards = w.side.boards.length, cards = worldCards(w), links = worldLinks(w), pictures = Object.values(w.side.pictures).filter((p) => w.pictures.has(p)).length;
     return (
       <ul className="wz-folder-makes" data-folder-makes data-folder-world>
         {row('project', 1, <FolderIcon />, say('folderProjectRow', { name: projectName(w.side.title) }), t('folderProjectWhy'))}
