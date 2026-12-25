@@ -344,7 +344,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           <HeadTool side="right"><span className="wz-plan-headtools" data-plan-head-tools="">
             {planTools}
             {plans && planBoard && !series && !several && <button type="button" className="wz-plan-icon" data-plan-new="" disabled={!canAdd} aria-label={t('planNew')} title={t('planNew')} onClick={newPlan}>+</button>}
-            {!series && <PresetsMenu t={t} mark play={plays} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, sets: GENRE_SETS } : {})} />}
+            {!series && <PresetsMenu t={t} mark kind={menuTypeOf(entry.id)} play={plays} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, sets: GENRE_SETS } : {})} />}
           </span></HeadTool>
         </div>
       )}
@@ -489,7 +489,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           <button type="button" onClick={() => { undo.run(); setUndo(null); }}>{t('graftUndo')}</button>
         </div>
       )}
-      {!series && !drawn && <PresetsMenu t={t} play={plays} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, beside: walk, sets: GENRE_SETS } : {})} />}
+      {!series && !drawn && <PresetsMenu t={t} kind={menuTypeOf(entry.id)} play={plays} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, beside: walk, sets: GENRE_SETS } : {})} />}
       {!emptyBasics && addRow}
       {plans && !series && rows.length > 0 && drawn && <button type="button" className="wz-plan-from" data-plan-from-preset="" onClick={() => setPresetsAsk((n) => n + 1)}>{t('planEmptyPreset')}<span aria-hidden="true">›</span></button>}
       {meeting && <PresetMeets script={script} preset={t(meeting.name)} plan={planName || t('graftPlanBoard')} have={rows.length} adding={meeting.rows.length} onPick={meet} onClose={() => setMeeting(null)} />}
