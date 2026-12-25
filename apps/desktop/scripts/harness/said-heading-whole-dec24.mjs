@@ -48,6 +48,8 @@ try { await withHarness(async (app) => {
       else await press('.wz-tutor-grip', 1100);
     }
     await press('#wz-tutor-tab-tutor', 900);
+    // menus piece D (Dec 25): on a Page the two doors stand in Feedback's "Checks" row, shut until she opens it
+    if (await ev("!!document.querySelector('[data-fb-foot=checks] > button[aria-expanded=false]')")) await press('[data-fb-foot=checks] > button[aria-expanded=false]', 500);
     await press('[data-said-door]', 1600);
     await press('[data-said="list"] [data-said-row]', 1600);
     const read = await ev(`[...document.querySelectorAll('[data-said="card"] [data-said-group]')].map((g) => { const h = g.querySelector('.wz-said-grouphead'), n = g.querySelector('[data-said-pagename]'), num = h.querySelector('.wz-said-num'), here = h.querySelector('[data-said-thispage]');
