@@ -1448,6 +1448,7 @@ export function BoardEditor({ id }: { id: string }) {
   void linkTick;
   const linkPeersByCard = getLinkPeersByCard(id, boxes);
   const connectionsFor = (boxId: string) => connections
+    .filter(c => !isArrow(c))   // an arrow says itself on the Board: it is not said again under its Cards
     .map(c => (c.connA === boxId ? c.connB : c.connB === boxId ? c.connA : null))
     .filter((otherId): otherId is string => !!otherId)
     .map(otherId => boxes.find(b => b.id === otherId))

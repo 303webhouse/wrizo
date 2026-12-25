@@ -45,7 +45,8 @@ await withHarness(async (app) => {
   const spot = (id, f = 0.82) => ev(`(() => { const p = document.querySelector('.wz-arrow[data-connection-id="${id}"] .wz-arrow-hit') || document.querySelector('[data-connection-id="${id}"] line.board-connection-hit'); if (!p) return null;
     const L = p.getTotalLength(), q = p.getPointAtLength(L * ${f}), m = p.getScreenCTM(); return { x: m.a * q.x + m.c * q.y + m.e, y: m.b * q.x + m.d * q.y + m.f }; })()`);
   const pressLine = async (id, f) => { const s = await spot(id, f); if (!s) { unreached.push(`line ${id}`); return false; } await at(s.x, s.y); return true; };
-  const stored = async (id) => { await ev('window.wrizoFlushNow(); null'); await sleep(250); return ev(`(() => { const b = (window.wrizoStoredBoxes('ar-b') || []).find((x) => x.id === ${J(id)}); return b && !b.deletedAt ? { arrow: b.arrow ?? null, word: b.word ?? null } : 'gone'; })()`); };
+  const stored = async (id) => { await sleep(2400); await ev('window.wrizoFlushNow(); null'); await sleep(100);   // a Board saves two seconds after the last change
+    return ev(`(() => { const b = (window.wrizoStoredBoxes('ar-b') || []).find((x) => x.id === ${J(id)}); return b && !b.deletedAt ? { arrow: b.arrow ?? null, word: b.word ?? null } : 'gone'; })()`); };
   const drawnIds = () => ev(`[...document.querySelectorAll('.wz-arrow')].map((g) => g.getAttribute('data-connection-id')).sort()`);
   const boot = async (w, h, theme) => {
     await app.emulateDpr(1, w, h); await app.goto('/');
@@ -58,8 +59,9 @@ await withHarness(async (app) => {
 
   await boot(2560, 1250, 'machina');
   if (!(await soft("document.querySelectorAll('.wz-arrow').length >= 1", 'an arrow', 6000))) { for (const name of NAMES) ok(`${name} no arrow is drawn on this build`, false, await ev('location.hash')); return; }
-  const a1 = { drawn: await drawnIds(), plain: await ev("document.querySelectorAll('line.board-connection-line').length"), heads: await ev("document.querySelectorAll('.wz-arrow-head').length") };
-  ok('A1 a line with a head or a word is drawn all the time; a plain one is not', J(a1.drawn) === J(['c1', 'c2', 'c3', 'c5']) && a1.plain === 0 && a1.heads === 4, a1);
+  const a1 = { drawn: await drawnIds(), plain: await ev("document.querySelectorAll('line.board-connection-line').length"), heads: await ev("document.querySelectorAll('.wz-arrow-head').length"),
+    said: await ev("['gate', 'offer'].map((id) => (document.querySelector('[data-box-id=\"' + id + '\"]')?.textContent.match(/attached to/g) || []).length)") };
+  ok('A1 a line with a head or a word is drawn all the time, and is not said again under its Cards; a plain one is as before', J(a1.drawn) === J(['c1', 'c2', 'c3', 'c5']) && a1.plain === 0 && a1.heads === 4 && J(a1.said) === J([0, 1]), a1);
   const geo = (id, from, to) => ev(`(() => { const svg = document.querySelector('.board-connections').getBoundingClientRect(), box = (i) => { const r = document.querySelector('[data-box-id="' + i + '"]').getBoundingClientRect(); return { x: r.left - svg.left, y: r.top - svg.top, w: r.width, h: r.height }; };
     const g = document.querySelector('.wz-arrow[data-connection-id="${id}"]'), pts = [...g.querySelector('.wz-arrow-hit').getAttribute('d').matchAll(/[ML]([\\d.-]+) ([\\d.-]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
     const a = box(${J(from)}), b = box(${J(to)}), first = pts[0], last = pts[pts.length - 1];
@@ -112,7 +114,7 @@ await withHarness(async (app) => {
 
   // connecting: the corner square, right button
   const hh = await centre('[data-box-id="offer"] .board-handle');
-  if (hh) { await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: hh.x, y: hh.y, button: 'right', buttons: 2, clickCount: 1, pointerType: 'mouse' }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: hh.x, y: hh.y, button: 'right', buttons: 0, clickCount: 1, pointerType: 'mouse' }); }
+  if (hh) { await app.mouseMove(hh.x, hh.y); await sleep(300); await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: hh.x, y: hh.y, button: 'right', buttons: 2, clickCount: 1, pointerType: 'mouse' }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: hh.x, y: hh.y, button: 'right', buttons: 0, clickCount: 1, pointerType: 'mouse' }); }
   await soft("document.querySelector('.board-connections')?.getAttribute('data-thread-armed') === 'true'", 'connection mode');
   await sleep(400);
   const lp = await ev(`(() => { const l = document.querySelector('[data-connection-id="c4"] line.board-connection-hit'); if (!l) return null; const m = l.getScreenCTM(), x = (Number(l.getAttribute('x1')) + Number(l.getAttribute('x2'))) / 2, y = (Number(l.getAttribute('y1')) + Number(l.getAttribute('y2'))) / 2; return { x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f }; })()`);

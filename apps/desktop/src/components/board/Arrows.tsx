@@ -45,7 +45,7 @@ let pen: CanvasRenderingContext2D | null | undefined;
 const wide = (words: string): number => {
   pen ??= document.createElement('canvas').getContext('2d');
   if (!pen) return words.length * 7.5;
-  pen.font = '600 14px "Source Sans 3", sans-serif';
+  pen.font = '600 16px "Source Sans 3", sans-serif';
   return pen.measureText(words).width;
 };
 
