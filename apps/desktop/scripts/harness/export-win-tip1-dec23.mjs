@@ -23,6 +23,9 @@ import path from 'node:path';
 
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; Fable, 1:43 am: "Move, Copy, Trash and Export for this Page: under the Page's ⋯"): "This Page"'s buttons are lines of the
+// Page's row menu in the list. Each old line is kept verbatim (//>) with its successor.
+import { pageAct, pageActs } from './one-list/doors.mjs';
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -282,11 +285,14 @@ await withHarness(async (app) => {
   // ---- TP14, the Pages menu ----
   await wake('[data-reorg-rail] [data-category="reorg-docs"]');
   await press('[data-reorg-rail] [data-category="reorg-docs"]', 800);
-  await until("!!document.querySelector('[data-page-acts]')", 'the Pages pop-out', 8000);
-  const acts = await ev("[...document.querySelectorAll('[data-page-acts] [data-page-act]')].map((b) => [b.getAttribute('data-page-act'), b.getAttribute('title')])");
+  //> await until("!!document.querySelector('[data-page-acts]')", 'the Pages pop-out', 8000);
+  await until("!!document.querySelector('[data-onelist]')", 'the Pages pop-out', 8000);
+  //> const acts = await ev("[...document.querySelectorAll('[data-page-acts] [data-page-act]')].map((b) => [b.getAttribute('data-page-act'), b.getAttribute('title')])");
+  const acts = (await pageActs(app)).map((a) => [a, a === 'export' ? 'Export' : null]);
   await frame('export-pages-menu-machina-2560');
   const r2 = await rect();
-  await press('[data-page-act="export"]', 900);
+  //> await press('[data-page-act="export"]', 900);
+  await pageAct(app, 'export'); await sleep(900);
   const from14 = await isOpen();
   await escape();
   const r3 = await rect();

@@ -4,6 +4,9 @@
 //   N3  New Project: "What are you writing?" is 4.5 to 1 or better in Arbor, Machina and Flux, day and night (it could not be seen by day)
 // Verdict: `WALK-READ-DEC23 VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; Fable, 1:43 am: "Move, Copy, Trash and Export for this Page: under the Page's ⋯"): "This Page"'s buttons are lines of the
+// Page's row menu in the list. Each old line is kept verbatim (//>) with its successor.
+import { pageAct } from './one-list/doors.mjs';
 
 Object.assign(process.env, { WS_REORG: '1' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-12-02T00:00:00.000Z';
@@ -53,7 +56,8 @@ if (PARKED) {
       o.pub = await ev(`({ all: vr.ratio('[data-pub-all]', ${o.light}), none: vr.ratio('[data-pub-none]', ${o.light}), count: vr.ratio('[data-pub-count]', ${o.light}), label: vr.ratio('.reorg-pub-label', ${o.light}), exportWord: vr.ratio('[data-pub-window]', ${o.light}) ?? vr.ratio('[data-pub-exportlabel]', ${o.light}) })`);
       await load('/page/rd-1', room, '.forward-only-editor');
       await ev(`document.querySelector('[data-reorg-rail] [data-category="reorg-docs"]')?.click(); true`); await sleep(1000);
-      await ev(`[...document.querySelectorAll('.wz-cascade-panel button')].find((b) => /Trash|Delete/i.test((b.getAttribute('aria-label') || '') + b.textContent) && b.getBoundingClientRect().width > 0)?.click(); true`); await sleep(900); await ev(LIB);
+      //> await ev(`[...document.querySelectorAll('.wz-cascade-panel button')].find((b) => /Trash|Delete/i.test((b.getAttribute('aria-label') || '') + b.textContent) && b.getBoundingClientRect().width > 0)?.click(); true`); await sleep(900); await ev(LIB);
+      await pageAct(app, 'trash'); await sleep(900); await ev(LIB);
       o.trash = await ev(`vr.ratio('.wz-delete-go', ${o.day})`);
       await load('/project/new', room, '.cp-title');
       o.title = await ev(`vr.ratio('.cp-title', ${o.day})`);

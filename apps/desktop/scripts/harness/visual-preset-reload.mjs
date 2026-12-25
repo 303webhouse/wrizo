@@ -119,43 +119,46 @@ await withHarness(async (app) => {
     !!e && e.strokes.length === 1 && e.boxes.filter((bx) => bx.kind !== 'board-meta').length === 1 && e.boxes.some((bx) => bx.id === HERS.id) && mapOf(await stored(), ['vl-map', 'vl-thumb', 'vl-door']).length === 1,
     { before: unsaved(was, 'vl-map'), saved: e && { strokes: e.strokes.length, boxes: e.boxes.length }, maps: mapOf(await stored(), ['vl-map', 'vl-thumb', 'vl-door']).length });
 
-  // ---- R3 and R4: a new Board from the Boards tab ----
-  const popout = async (theme) => {
-    await go(theme, 'vl-door');
-    await press('.wz-strip [data-category="plan"]', 900);
-    await wait("!!document.querySelector('.wz-sections[data-kind=boards]')", 6000);
-  };
-  const fresh = async (row) => {
-    const had = (await stored()).map((x) => x.id);
-    // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
-    //>const before = await pressAndReload(`.wz-sections [data-visual-id="${row}"]`, 1000);
-    await press('.wz-sections [data-door="visual"]', 700);   // PRESETS-B: the four stand behind the Visual door
-    const before = await pressAndReload(`.wz-sections [data-visual-id="${row}"]`, 1000);
-    const made = (await stored()).filter((x) => !had.includes(x.id));
-    return { had, made, before: before.filter((x) => !had.includes(x.id)).map((x) => ({ boxes: x.boxes.length, strokes: x.strokes.length })), hash: await run(app, 'return location.hash;') };
-  };
+  // RETIRED (FIX, Dec 25: the menu review's piece E - Nick's yes; the brief's rule 5: "Presets" stops being a door word): the rail's Boards tab is the one list and holds no Presets block, so a new Board is
+  // no longer made from a visual preset in one press there. The four stand on a Board (From a Preset): the picker cases above and A1/A5 hold them. The cases as they stood, verbatim (//>):
+  //> // ---- R3 and R4: a new Board from the Boards tab ----
+  //> const popout = async (theme) => {
+  //>   await go(theme, 'vl-door');
+  //>   await press('.wz-strip [data-category="plan"]', 900);
+  //>   await wait("!!document.querySelector('.wz-sections[data-kind=boards]')", 6000);
+  //> };
+  //> const fresh = async (row) => {
+  //>   const had = (await stored()).map((x) => x.id);
+  //>   // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+  //>   //>const before = await pressAndReload(`.wz-sections [data-visual-id="${row}"]`, 1000);
+  //>   await press('.wz-sections [data-door="visual"]', 700);   // PRESETS-B: the four stand behind the Visual door
+  //>   const before = await pressAndReload(`.wz-sections [data-visual-id="${row}"]`, 1000);
+  //>   const made = (await stored()).filter((x) => !had.includes(x.id));
+  //>   return { had, made, before: before.filter((x) => !had.includes(x.id)).map((x) => ({ boxes: x.boxes.length, strokes: x.strokes.length })), hash: await run(app, 'return location.hash;') };
+  //> };
 
-  await popout('plateau');
-  let r = await fresh('visual-storyboard');
-  e = r.made[0];
-  s = await screen(STORY_ASK);
-  ok('R3 Storyboard, a new Board, reloaded 1 s after: twelve frames and twelve cards on screen and saved; one new Board',
-    r.made.length === 1 && sheetsOf(e).length === 12 && sheetsOf(e).every((b) => b.sheet === 'frame') && askedOf(e, STORY_ASK).length === 12 && s.sheets === 12 && s.cards === 12 && s.painted === 12,
-    { before: r.before, made: r.made.length, saved: e && { sheets: sheetsOf(e).length, cards: askedOf(e, STORY_ASK).length }, screen: s, hash: r.hash });
+  //> await popout('plateau');
+  //> let r = await fresh('visual-storyboard');
+  //> e = r.made[0];
+  //> s = await screen(STORY_ASK);
+  //> ok('R3 Storyboard, a new Board, reloaded 1 s after: twelve frames and twelve cards on screen and saved; one new Board',
+  //>   r.made.length === 1 && sheetsOf(e).length === 12 && sheetsOf(e).every((b) => b.sheet === 'frame') && askedOf(e, STORY_ASK).length === 12 && s.sheets === 12 && s.cards === 12 && s.painted === 12,
+  //>   { before: r.before, made: r.made.length, saved: e && { sheets: sheetsOf(e).length, cards: askedOf(e, STORY_ASK).length }, screen: s, hash: r.hash });
 
-  await popout('machina');
-  r = await fresh('visual-map');
-  e = r.made[0];
-  s = await screen(MAP_ASK);
-  ink = e ? await drawn(e.strokes) : [];
-  // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and deals nothing; Fable, next wave two 1a). The former lines, verbatim:
-  //>ok('R4 Map, a new Board, reloaded 1 s after: the card and five lines saved and drawn; one new Board',
-  //>r.made.length === 1 && !!e && e.strokes.length === 5 && askedOf(e, MAP_ASK).length === 1 && s.cards === 1 && s.painted === 1 && ink.length === 5 && ink.every((a) => a > 60),
-  //>{ before: r.before, made: r.made.length, saved: e && { strokes: e.strokes.length, cards: askedOf(e, MAP_ASK).length }, screen: s, ink, hash: r.hash });
-  const waiting = await run(app, "return [!!document.querySelector('[data-beginning=terrain]'), !!document.querySelector('[data-beginning=draw]')];");
-  ok('R4 Map, a new Board, reloaded 1 s after: New Board\u2019s Map Board, saved, nothing dealt on it, its two buttons waiting; one new Board',
-    r.made.length === 1 && !!e && e.boxes.some((bx) => bx.kind === 'board-meta' && bx.boardKind === 'map') && e.strokes.length === 0 && e.boxes.filter((bx) => bx.kind !== 'board-meta').length === 0 && waiting[0] && waiting[1],
-    { before: r.before, made: r.made.length, saved: e && { strokes: e.strokes.length, boxes: e.boxes.map((bx) => bx.kind) }, waiting, hash: r.hash });
+  //> await popout('machina');
+  //> r = await fresh('visual-map');
+  //> e = r.made[0];
+  //> s = await screen(MAP_ASK);
+  //> ink = e ? await drawn(e.strokes) : [];
+  //> // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and deals nothing; Fable, next wave two 1a). The former lines, verbatim:
+  //> //>ok('R4 Map, a new Board, reloaded 1 s after: the card and five lines saved and drawn; one new Board',
+  //> //>r.made.length === 1 && !!e && e.strokes.length === 5 && askedOf(e, MAP_ASK).length === 1 && s.cards === 1 && s.painted === 1 && ink.length === 5 && ink.every((a) => a > 60),
+  //> //>{ before: r.before, made: r.made.length, saved: e && { strokes: e.strokes.length, cards: askedOf(e, MAP_ASK).length }, screen: s, ink, hash: r.hash });
+  //> const waiting = await run(app, "return [!!document.querySelector('[data-beginning=terrain]'), !!document.querySelector('[data-beginning=draw]')];");
+  //> ok('R4 Map, a new Board, reloaded 1 s after: New Board\u2019s Map Board, saved, nothing dealt on it, its two buttons waiting; one new Board',
+  //>   r.made.length === 1 && !!e && e.boxes.some((bx) => bx.kind === 'board-meta' && bx.boardKind === 'map') && e.strokes.length === 0 && e.boxes.filter((bx) => bx.kind !== 'board-meta').length === 0 && waiting[0] && waiting[1],
+  //>   { before: r.before, made: r.made.length, saved: e && { strokes: e.strokes.length, boxes: e.boxes.map((bx) => bx.kind) }, waiting, hash: r.hash });
+
 
   ok('R0 every press was one a pointer could make', unreached.length === 0, unreached.slice(0, 6));
 }, process.env.WR_DIST ? { dist: (await import('node:path')).resolve(process.env.WR_DIST) } : undefined);   // WR_DIST: another built app, for seeing a new check red on the one before

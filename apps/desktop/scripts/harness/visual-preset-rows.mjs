@@ -198,48 +198,52 @@ await withHarness(async (app) => {
     await press('.deck-wizard-close');
   }
 
-  // ---- the Boards tab ----
-  const popout = async (theme) => {
-    await go(theme, '#/page/vr-used', '.board-canvas');
-    await press('.wz-strip [data-category="plan"]', 900);
-    await wait("!!document.querySelector('.wz-sections[data-kind=boards]')", 6000);
-  };
-  // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
-  //>const pressRow = async (id) => { const had = (await stored()).map((e) => e.id); await press(`.wz-sections [data-visual-id="${id}"]`, 1800); return had; };
-  const pressRow = async (id) => { const had = (await stored()).map((e) => e.id); await press('.wz-sections [data-door="visual"]', 700); await press(`.wz-sections [data-visual-id="${id}"]`, 1800); return had; };
-  const born = async (had) => (await stored()).filter((e) => !had.includes(e.id));
+  // RETIRED (FIX, Dec 25: the menu review's piece E - Nick's yes; the brief's rule 5: "Presets" stops being a door word): the rail's Boards tab is the one list and holds no Presets block, so a new Board is
+  // no longer made from a visual preset in one press there. The four stand on a Board (From a Preset): the picker cases above and A1/A5 hold them. The cases as they stood, verbatim (//>):
+  //> // ---- the Boards tab ----
+  //> const popout = async (theme) => {
+  //>   await go(theme, '#/page/vr-used', '.board-canvas');
+  //>   await press('.wz-strip [data-category="plan"]', 900);
+  //>   await wait("!!document.querySelector('.wz-sections[data-kind=boards]')", 6000);
+  //> };
+  //> // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+  //> //>const pressRow = async (id) => { const had = (await stored()).map((e) => e.id); await press(`.wz-sections [data-visual-id="${id}"]`, 1800); return had; };
+  //> const pressRow = async (id) => { const had = (await stored()).map((e) => e.id); await press('.wz-sections [data-door="visual"]', 700); await press(`.wz-sections [data-visual-id="${id}"]`, 1800); return had; };
+  //> const born = async (had) => (await stored()).filter((e) => !had.includes(e.id));
 
-  //>for (const theme of THEMES) {
-  for (const [theme, room] of LOOKS) {
-    const tag = room ? `${theme}, ${room}` : theme;
-    await popout(theme);
-    await choose(room);
-    const w = await worn();
-    const dressed = w === theme && (!room || await roomIs() === room);
-    // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
-    //>const g = await group('.wz-sections[data-kind=boards]', '.wz-sections-heading');
-    //>const hash = await run(app, 'return location.hash;');
-    //>await press(qOf('visual-comic'));
-    //>const n = await note();
-    //>const still = await run(app, 'return location.hash;');
-    //>ok(`B1 [${tag}] the Boards tab's Presets end with "Visual": four rows with "It Makes" and "?"; the "?" shows on top and goes nowhere`, dressed && rowsGood(g) && noteGood(n) && still === hash, { worn: w, g, n, hash, still });
-    const hash = await run(app, 'return location.hash;');
-    await press(`${TAB} [data-door="visual"]`, 700);
-    const p = await picker(TAB);
-    const ratios = await pickerMarks(TAB);
-    await press(qOf('visual-comic', TAB));
-    const n = await note(TAB);
-    const still = await run(app, 'return location.hash;');
-    ok(`B1 [${tag}] [PRESETS successor] in the Boards tab the Visual door opens the four, each with its name and "It Makes" and "?"; the "?" shows on top and goes nowhere`, dressed && pickerGood(p) && noteGood(n) && still === hash, { worn: w, p, n, hash, still });
-    // PARKED (PRESETS-B, Dec 24: four more presets under Visual; Fable, next wave two 1c). The former line, verbatim:
-    //>ok(`B2 [${tag}] in the Boards tab each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 4 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
-    // PARKED (PRESETS-B, Dec 24: four more presets under Visual, wave three; Fable, 2:30 pm). The former line, verbatim:
-    //>ok(`B2 [${tag}] in the Boards tab each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 8 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
-    // PARKED (PRESETS-B, Dec 24: four page grids beside Comic Pages; Fable, wave four 5.2). The former line, verbatim:
-    //>ok(`B2 [${tag}] in the Boards tab each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 12 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
-    ok(`B2 [${tag}] in the Boards tab each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 16 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
-    await escape();
-  }
+  //> //>for (const theme of THEMES) {
+  //> for (const [theme, room] of LOOKS) {
+  //>   const tag = room ? `${theme}, ${room}` : theme;
+  //>   await popout(theme);
+  //>   await choose(room);
+  //>   const w = await worn();
+  //>   const dressed = w === theme && (!room || await roomIs() === room);
+  //>   // PARKED (PRESETS-B, Dec 4: the Boards tab's Presets are the Board's own doors and cards (Fable, Dec 4, 8:32 pm)). The former, verbatim:
+  //>   //>const g = await group('.wz-sections[data-kind=boards]', '.wz-sections-heading');
+  //>   //>const hash = await run(app, 'return location.hash;');
+  //>   //>await press(qOf('visual-comic'));
+  //>   //>const n = await note();
+  //>   //>const still = await run(app, 'return location.hash;');
+  //>   //>ok(`B1 [${tag}] the Boards tab's Presets end with "Visual": four rows with "It Makes" and "?"; the "?" shows on top and goes nowhere`, dressed && rowsGood(g) && noteGood(n) && still === hash, { worn: w, g, n, hash, still });
+  //>   const hash = await run(app, 'return location.hash;');
+  //>   await press(`${TAB} [data-door="visual"]`, 700);
+  //>   const p = await picker(TAB);
+  //>   const ratios = await pickerMarks(TAB);
+  //>   await press(qOf('visual-comic', TAB));
+  //>   const n = await note(TAB);
+  //>   const still = await run(app, 'return location.hash;');
+  //>   ok(`B1 [${tag}] [PRESETS successor] in the Boards tab the Visual door opens the four, each with its name and "It Makes" and "?"; the "?" shows on top and goes nowhere`, dressed && pickerGood(p) && noteGood(n) && still === hash, { worn: w, p, n, hash, still });
+  //>   // PARKED (PRESETS-B, Dec 24: four more presets under Visual; Fable, next wave two 1c). The former line, verbatim:
+  //>   //>ok(`B2 [${tag}] in the Boards tab each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 4 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
+  //>   // PARKED (PRESETS-B, Dec 24: four more presets under Visual, wave three; Fable, 2:30 pm). The former line, verbatim:
+  //>   //>ok(`B2 [${tag}] in the Boards tab each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 8 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
+  //>   // PARKED (PRESETS-B, Dec 24: four page grids beside Comic Pages; Fable, wave four 5.2). The former line, verbatim:
+  //>   //>ok(`B2 [${tag}] in the Boards tab each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 12 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
+  //>   ok(`B2 [${tag}] in the Boards tab each "?" at rest reads 4.5:1 or better on its card`, dressed && ratios.length === 16 && ratios.every((r) => r >= 4.5), { worn: w, ratios });
+  //>   await escape();
+  //> }
+
+  const born = async (had) => (await stored()).filter((e) => !had.includes(e.id));
 
   // ---- A1: onto a Board of hers, from its own deck door ----
   await go('machina', '#/page/vr-used', '.board-canvas');
@@ -262,32 +266,36 @@ await withHarness(async (app) => {
       && sheetsOf(used).length === 16 && cardsOf(used).filter((b) => b.id !== HERS.id && b.prompt === THUMB_ASK && b.text === '').length === 16
       && sheetsOf(used).every((b) => b.y > mine.y + mine.h) && !walked(used) && shown1, { door, sheets: sheetsOf(used).length, cards: cardsOf(used).length, strokes: used?.strokes.length, shown1 });
 
-  // ---- A2 to A4: from the Boards tab, a new Board each ----
-  await popout('plateau');
-  let had = await pressRow('visual-storyboard');
-  const asked2 = await run(app, "return !!document.querySelector('.deck-wizard-dialog');");
-  const shown2 = await canvas();
-  let made = await born(had);
-  ok('A2 Storyboard: no question; one new Board of twelve frames, shown as its canvas, never born into the Walk', !asked2 && made.length === 1 && sheetsOf(made[0]).length === 12 && sheetsOf(made[0]).every((b) => b.sheet === 'frame') && !walked(made[0]) && shown2, { asked2, made: made.length, sheets: sheetsOf(made[0]).length, shown2, wore: await worn() });
+  // RETIRED (FIX, Dec 25: the menu review's piece E - Nick's yes; the brief's rule 5: "Presets" stops being a door word): the rail's Boards tab is the one list and holds no Presets block, so a new Board is
+  // no longer made from a visual preset in one press there. The four stand on a Board (From a Preset): the picker cases above and A1/A5 hold them. The cases as they stood, verbatim (//>):
+  //> // ---- A2 to A4: from the Boards tab, a new Board each ----
+  //> await popout('plateau');
+  //> let had = await pressRow('visual-storyboard');
+  //> const asked2 = await run(app, "return !!document.querySelector('.deck-wizard-dialog');");
+  //> const shown2 = await canvas();
+  //> let made = await born(had);
+  //> ok('A2 Storyboard: no question; one new Board of twelve frames, shown as its canvas, never born into the Walk', !asked2 && made.length === 1 && sheetsOf(made[0]).length === 12 && sheetsOf(made[0]).every((b) => b.sheet === 'frame') && !walked(made[0]) && shown2, { asked2, made: made.length, sheets: sheetsOf(made[0]).length, shown2, wore: await worn() });
 
-  await popout('flux');
-  had = await pressRow('visual-comic');
-  const asked3 = await run(app, "return (document.querySelector('.deck-wizard-question')?.textContent || '').trim();");
-  await press('.deck-wizard-option-btn[data-option-id="4"]', 1500);
-  const shown3 = await canvas();
-  made = await born(had);
-  ok('A3 Comic Pages: asks, and Four makes four page Sheets whose notes carry no grey line, on the canvas', asked3 === 'How many pages?' && made.length === 1 && sheetsOf(made[0]).length === 4 && sheetsOf(made[0]).every((b) => b.sheet === 'page') && cardsOf(made[0]).length === 4 && cardsOf(made[0]).every((b) => !b.prompt) && !walked(made[0]) && shown3, { asked3, made: made.length, sheets: sheetsOf(made[0]).length, shown3 });
+  //> await popout('flux');
+  //> had = await pressRow('visual-comic');
+  //> const asked3 = await run(app, "return (document.querySelector('.deck-wizard-question')?.textContent || '').trim();");
+  //> await press('.deck-wizard-option-btn[data-option-id="4"]', 1500);
+  //> const shown3 = await canvas();
+  //> made = await born(had);
+  //> ok('A3 Comic Pages: asks, and Four makes four page Sheets whose notes carry no grey line, on the canvas', asked3 === 'How many pages?' && made.length === 1 && sheetsOf(made[0]).length === 4 && sheetsOf(made[0]).every((b) => b.sheet === 'page') && cardsOf(made[0]).length === 4 && cardsOf(made[0]).every((b) => !b.prompt) && !walked(made[0]) && shown3, { asked3, made: made.length, sheets: sheetsOf(made[0]).length, shown3 });
 
-  await popout('machina');
-  had = await pressRow('visual-map');
-  const shown4 = await canvas();
-  made = await born(had);
-  // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
-  //>ok('A4 Map: the new Board is saved with its five strokes and its one card, both, on the canvas', made.length === 1 && made[0].strokes.length === 5 && cardsOf(made[0]).length === 1 && cardsOf(made[0])[0].prompt === MAP_ASK && sheetsOf(made[0]).length === 0 && !walked(made[0]) && shown4, { made: made.length, strokes: made[0]?.strokes.length, cards: cardsOf(made[0]).length, shown4 });
-  const meta = made[0]?.boxes.find((b) => b.kind === 'board-meta');
-  const doors = () => run(app, "return [!!document.querySelector('[data-beginning=terrain]'), !!document.querySelector('[data-beginning=draw]')];");
-  const d4 = await doors();
-  ok('A4 Map from the Boards tab: the new Board is New Board\u2019s Map Board, with Randomize Terrain and Draw Terrain waiting and nothing dealt on it', made.length === 1 && meta?.boardKind === 'map' && made[0].strokes.length === 0 && cardsOf(made[0]).length === 0 && sheetsOf(made[0]).length === 0 && d4[0] && d4[1] && shown4, { made: made.length, kind: meta?.boardKind, d4, shown4 });
+  //> await popout('machina');
+  //> had = await pressRow('visual-map');
+  //> const shown4 = await canvas();
+  //> made = await born(had);
+  //> // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
+  //> //>ok('A4 Map: the new Board is saved with its five strokes and its one card, both, on the canvas', made.length === 1 && made[0].strokes.length === 5 && cardsOf(made[0]).length === 1 && cardsOf(made[0])[0].prompt === MAP_ASK && sheetsOf(made[0]).length === 0 && !walked(made[0]) && shown4, { made: made.length, strokes: made[0]?.strokes.length, cards: cardsOf(made[0]).length, shown4 });
+  //> const meta = made[0]?.boxes.find((b) => b.kind === 'board-meta');
+  //> const doors = () => run(app, "return [!!document.querySelector('[data-beginning=terrain]'), !!document.querySelector('[data-beginning=draw]')];");
+  //> const d4 = await doors();
+  //> ok('A4 Map from the Boards tab: the new Board is New Board\u2019s Map Board, with Randomize Terrain and Draw Terrain waiting and nothing dealt on it', made.length === 1 && meta?.boardKind === 'map' && made[0].strokes.length === 0 && cardsOf(made[0]).length === 0 && sheetsOf(made[0]).length === 0 && d4[0] && d4[1] && shown4, { made: made.length, kind: meta?.boardKind, d4, shown4 });
+
+  let had = [];
 
   // ---- A5: the same press on a Board of hers that holds something: it is left as it was, and the Map Board is made beside it ----
   await go('machina', '#/page/vr-used', '.board-canvas');

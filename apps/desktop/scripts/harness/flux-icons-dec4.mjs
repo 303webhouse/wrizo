@@ -8,6 +8,9 @@
 // Frames: view-strip and shelf-row, Flux, both page tones. Run (from apps/desktop): node scripts/harness/flux-icons-dec4.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; the brief: "The ⋯ on every row"): the Shelf row's File and Trash icons are lines of its ⋯ in the list. Each old line is kept
+// verbatim (//>) with its successor.
+import { rowMenu, pick, shutMenu } from './one-list/doors.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -103,51 +106,74 @@ await withHarness(async (app) => {
   await shot('view-strip-light');
 
   // ---- the Shelf's rows ----
-  const ACTS = '.wz-reorg-unfiled-row[data-entry-id="fi-loose"] :is([data-unfiled-file], [data-unfiled-trash])';
+  //> const ACTS = '.wz-reorg-unfiled-row[data-entry-id="fi-loose"] :is([data-unfiled-file], [data-unfiled-trash])';
+  //> const shelf = async (theme, tone) => {
+  //>   await open(theme, 'fi-board', '[data-reorg-rail] [data-category="reorg-unfiled"]', tone);
+  //>   await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-unfiled\"]').click(); null");
+  //>   await app.waitFor(`!!document.querySelector('${ACTS}')`, { label: `the Shelf (${theme})`, timeout: 10000 }).catch(() => {});
+  //>   await sleep(900);
+  //>   const list = await ev(READ(ACTS));
+  //>   if (list.length) await move(list[0].cx - 60, list[0].cy);
+  //>   await sleep(300);
+  //>   return ev(READ(ACTS));
+  //> };
+  //> const rows = await shelf('flux', 'dark');
+  //> await shot('shelf-row-dark');
+  //> const WANT = rows.map((b) => b.name);
+  //> ok('SHELF [Flux] a row\'s two acts are icons with no word drawn, reachable, named with the page\'s title', rows.length === 2 && iconed(rows, WANT) && WANT.every((n) => n.includes('A loose page')), rows);
+  //> const tips = [];
+  //> for (let i = 0; i < rows.length; i += 1) {
+  //>   await move(rows[i].cx, rows[i].cy);
+  //>   const tip = await ev(TIP);
+  //>   if (i === 0) await shot('shelf-row-hover-dark');
+  //>   tips.push({ tip: tip && tip.text, ok: named(tip, rows[i], ['File', 'Trash'][i]) && !rows[i].title });
+  //>   await move(683, 600);
+  //> }
+  //> ok('SHELF [Flux] on hover the name comes out under each icon: File, Trash', tips.length === 2 && tips.every((t) => t.ok) && (await ev(TIP)) === null, tips);
+  //> await ev(`document.querySelector('${ACTS}').focus(); null`);
+  //> await press('Tab', 'Tab', 9);
+  //> await press('Tab', 'Tab', 9);
+  //> await ev(`document.querySelector('${ACTS}').focus(); null`);
+  //> await press('Tab', 'Tab', 9);
+  //> const heldTrash = await ev("document.activeElement && document.activeElement.hasAttribute('data-unfiled-trash')");
+  //> const keyTip = await ev(TIP);
+  //> ok('SHELF [Flux] with the keyboard\'s focus on an act its name is in the pop-up', heldTrash === true && !!keyTip && keyTip.text === 'Trash', { heldTrash, keyTip });
+  //> await ev('document.activeElement && document.activeElement.blur(); null');
+  //> await click(rows[0].cx, rows[0].cy);
+  //> const sheet = await ev("(() => !!document.querySelector('[role=\"dialog\"]'))()");
+  //> ok('SHELF [Flux] a press on File opens the Add to sheet, and no pop-up is left behind', sheet === true && (await ev(TIP)) === null, { sheet });
+  //> await press('Escape', 'Escape', 27);
+  //> const light = await shelf('flux', 'light');
+  //> await shot('shelf-row-light');
+  //> ok('SHELF [Flux, light page] the same two icons', light.length === 2 && iconed(light, WANT), light);
+
+  //> const machina = await shelf('machina');
+  //> // SUPERSEDED (Fable, Dec 5, 12:53 am: "Machina's and Arbor's Shelf icons: yes, the same pop-up there"). The line as it stood, verbatim:
+  //> // ok('OTHERS [Machina] its Shelf rows are as they were: two icons, each with its own native name', machina.length === 2 && machina.every((b) => b.icon && !b.words && !!b.title), machina);
+  //> ok('OTHERS [successor] [Machina] its Shelf rows are two icons, named, with no second native pop-up (shelf-popup-dec5.mjs reads the one they have)', machina.length === 2 && machina.every((b) => b.icon && !b.words && !!b.name && !b.title), machina);
   const shelf = async (theme, tone) => {
     await open(theme, 'fi-board', '[data-reorg-rail] [data-category="reorg-unfiled"]', tone);
     await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-unfiled\"]').click(); null");
-    await app.waitFor(`!!document.querySelector('${ACTS}')`, { label: `the Shelf (${theme})`, timeout: 10000 }).catch(() => {});
+    await app.waitFor("!!document.querySelector('[data-onelist] [data-entry-id=\"fi-loose\"]')", { label: `the Shelf (${theme})`, timeout: 10000 }).catch(() => {});
     await sleep(900);
-    const list = await ev(READ(ACTS));
-    if (list.length) await move(list[0].cx - 60, list[0].cy);
-    await sleep(300);
-    return ev(READ(ACTS));
+    await rowMenu(app, 'fi-loose');
+    const words = await ev("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim())");
+    return words;
   };
   const rows = await shelf('flux', 'dark');
   await shot('shelf-row-dark');
-  const WANT = rows.map((b) => b.name);
-  ok('SHELF [Flux] a row\'s two acts are icons with no word drawn, reachable, named with the page\'s title', rows.length === 2 && iconed(rows, WANT) && WANT.every((n) => n.includes('A loose page')), rows);
-  const tips = [];
-  for (let i = 0; i < rows.length; i += 1) {
-    await move(rows[i].cx, rows[i].cy);
-    const tip = await ev(TIP);
-    if (i === 0) await shot('shelf-row-hover-dark');
-    tips.push({ tip: tip && tip.text, ok: named(tip, rows[i], ['File', 'Trash'][i]) && !rows[i].title });
-    await move(683, 600);
-  }
-  ok('SHELF [Flux] on hover the name comes out under each icon: File, Trash', tips.length === 2 && tips.every((t) => t.ok) && (await ev(TIP)) === null, tips);
-  await ev(`document.querySelector('${ACTS}').focus(); null`);
-  await press('Tab', 'Tab', 9);
-  await press('Tab', 'Tab', 9);
-  await ev(`document.querySelector('${ACTS}').focus(); null`);
-  await press('Tab', 'Tab', 9);
-  const heldTrash = await ev("document.activeElement && document.activeElement.hasAttribute('data-unfiled-trash')");
-  const keyTip = await ev(TIP);
-  ok('SHELF [Flux] with the keyboard\'s focus on an act its name is in the pop-up', heldTrash === true && !!keyTip && keyTip.text === 'Trash', { heldTrash, keyTip });
-  await ev('document.activeElement && document.activeElement.blur(); null');
-  await click(rows[0].cx, rows[0].cy);
+  ok('SHELF [successor] [Flux] a Shelf row\'s ⋯ holds Add to a Project… and Trash', rows.includes('Add to a Project…') && rows.includes('Trash'), rows);
+  await pick(app, '/^Add to a Project…$/'); await sleep(500);
   const sheet = await ev("(() => !!document.querySelector('[role=\"dialog\"]'))()");
-  ok('SHELF [Flux] a press on File opens the Add to sheet, and no pop-up is left behind', sheet === true && (await ev(TIP)) === null, { sheet });
+  ok('SHELF [successor] [Flux] Add to a Project… opens the Add to sheet', sheet === true, { sheet });
   await press('Escape', 'Escape', 27);
   const light = await shelf('flux', 'light');
   await shot('shelf-row-light');
-  ok('SHELF [Flux, light page] the same two icons', light.length === 2 && iconed(light, WANT), light);
-
+  ok('SHELF [successor] [Flux, light page] the same two lines', light.includes('Add to a Project…') && light.includes('Trash'), light);
+  await shutMenu(app);
   const machina = await shelf('machina');
-  // SUPERSEDED (Fable, Dec 5, 12:53 am: "Machina's and Arbor's Shelf icons: yes, the same pop-up there"). The line as it stood, verbatim:
-  // ok('OTHERS [Machina] its Shelf rows are as they were: two icons, each with its own native name', machina.length === 2 && machina.every((b) => b.icon && !b.words && !!b.title), machina);
-  ok('OTHERS [successor] [Machina] its Shelf rows are two icons, named, with no second native pop-up (shelf-popup-dec5.mjs reads the one they have)', machina.length === 2 && machina.every((b) => b.icon && !b.words && !!b.name && !b.title), machina);
+  ok('OTHERS [successor] [Machina] the same list on its Shelf rows', machina.includes('Add to a Project…') && machina.includes('Trash'), machina);
+  await shutMenu(app);
 });
 
 console.log(`\nFLUX-ICONS-DEC4 VERIFY: ${fails ? 'FAIL' : 'PASS'} (${count - fails}/${count} checks)`);

@@ -8,7 +8,10 @@
 /* the head is the × alone, at the top right, at the size and place it has in Settings, with a 36 px press: no line, no stub (Fable, 4:05 am) */
 :root:root:root:root .wz-cascade-panel[data-category]:has(> .wz-onelist) > .wz-cascade-panel-head{ position:absolute; top:4px; right:4px; z-index:4; margin:0; padding:0; border:0; background:none; }
 .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > :not(.wz-cascade-dock-btn){ display:none; }
-:root:root .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > .wz-cascade-dock-btn{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; font-size:14px; }
+/* the menus' own cross (70-page-edge.css): 14 across, 1.4 thick, in a 36 px place to press (Fable, 4:31 am) */
+:root:root:root:root .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > .wz-cascade-dock-btn{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; font-size:0; color:var(--text-mid); }
+.wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > .wz-cascade-dock-btn:is(:hover, :focus-visible){ color:var(--text-hi); }
+.wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > .wz-cascade-dock-btn::before{ content:''; width:14px; height:14px; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1.5 1.5l11 11M12.5 1.5l-11 11' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1.5 1.5l11 11M12.5 1.5l-11 11' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / 14px 14px no-repeat; }
 .wz-onelist{ --one-fill:var(--drawn-fill, color-mix(in srgb, currentColor 6%, transparent)); --one-quiet:var(--drawn-quiet, color-mix(in srgb, currentColor 62%, transparent)); --one-hair:color-mix(in srgb, currentColor 12%, transparent);
   display:flex; flex-direction:column; gap:14px; padding:14px 20px 20px; font-size:15px; font-family:var(--font-contentLabel, 'IBM Plex Sans', sans-serif); }
 :root[data-theme='plateau'] .wz-onelist{ font-family:'Alegreya Sans', var(--font-contentLabel, sans-serif); }
@@ -21,10 +24,13 @@
 :root .wz-onelist .wz-one-find input{ flex:1; min-width:0; min-height:0; height:100%; padding:0; background:transparent; border:0; box-shadow:none; outline:none; color:var(--drawn-ink, inherit); font:inherit; }
 :root .wz-onelist button.wz-one-new{ display:inline-flex; align-items:center; gap:6px; width:auto; height:40px; margin:0; padding:0 16px; border:0; border-radius:4px; background:var(--drawn-ink, currentColor); color:var(--drawn-ground, var(--desk-ground)); font-size:15px; font-weight:600; cursor:pointer; }
 .wz-one-tabs{ display:flex; flex-wrap:wrap; gap:4px; }
+/* below 1600 the five doors are words without icons, on one line (Fable, 4:39 am); the Trash keeps its mark, having no word */
+@media (max-width:1599px){ :root .wz-onelist .wz-one-tabs{ flex-wrap:nowrap; } :root .wz-onelist .wz-one-tabs button{ padding:0 9px; } :root .wz-onelist .wz-one-tabs button[data-tab]:not([data-tab='trash']) svg{ display:none; } }
 :root .wz-onelist .wz-one-tabs button{ display:flex; align-items:center; gap:7px; height:36px; padding:0 12px; border:0; border-radius:4px; background:var(--one-fill); color:var(--drawn-ink, inherit); font-size:14px; cursor:pointer; }
 :root .wz-onelist .wz-one-tabs button[aria-selected='true']{ background:var(--drawn-ink, currentColor); color:var(--drawn-ground, var(--desk-ground)); }
 .wz-one-project{ display:flex; align-items:center; gap:12px; padding:2px 8px; }
-.wz-onelist li.wz-one-row{ position:relative; display:flex; align-items:center; gap:2px; margin:0; padding:0; border:0; background:none; }
+/* one row, no line and no box (rule 2): the old rows' rules in each theme are answered here */
+:root:root:root .wz-onelist:not(#_) li.wz-one-row{ position:relative; display:flex; align-items:center; gap:2px; margin:0; padding:0; border:0; background:none; box-shadow:none; }
 :root .wz-onelist button.wz-one-open{ flex:1; display:flex; flex-direction:row; align-items:center; gap:12px; width:auto; min-width:0; min-height:36px; margin:0; padding:5px 10px; border:0; border-radius:4px; background:transparent; color:inherit; font-size:15px; line-height:1.3; text-align:left; cursor:pointer; box-shadow:none; }
 :root .wz-onelist button.wz-one-open:hover{ background:var(--one-fill); color:inherit; }
 :root .wz-onelist li.wz-one-row[data-current] > button.wz-one-open{ background:var(--one-fill); }
@@ -33,14 +39,19 @@
 .wz-one-icon{ display:flex; flex:none; color:var(--one-quiet); }
 .wz-one-text{ flex:1; display:flex; flex-direction:column; min-width:0; }
 .wz-one-name{ display:flex; align-items:center; gap:6px; min-width:0; }
-.wz-one-name > .wz-reorg-list-title, .wz-one-project .wz-one-name, button.wz-one-open > .wz-one-name{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.wz-one-name > .wz-reorg-list-title{ display:block; min-width:0; }
+.wz-one-project .wz-one-name, button.wz-one-open > .wz-one-name{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+/* a long name keeps as many whole words as two lines hold (reorg/panels/TitleWords.tsx; Fable, Dec 23) */
+:root .wz-onelist .wz-one-name > .wz-reorg-list-title{ display:block; flex:1; min-width:0; max-height:2.6em; overflow:hidden; white-space:normal; line-height:1.3; }
 .wz-onelist .wz-one-meta, .wz-onelist .wz-one-right{ font-size:13px; font-weight:400; color:var(--one-quiet); }
+.wz-onelist .wz-one-meta{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .wz-one-right{ margin-left:auto; white-space:nowrap; }
 .wz-one-chev{ flex:none; width:16px; text-align:center; color:var(--one-quiet); }
 /* the ⋯ on every row, always faintly there (the brief) */
-:root .wz-cascade-panel[data-category] .wz-onelist .wz-row-more{ flex:none; width:32px; height:32px; margin:0; padding:0; border:0; background:none; box-shadow:none; color:inherit; opacity:.5; }
-:root .wz-cascade-panel[data-category] .wz-onelist .wz-row-more:is(:hover, :focus-visible, [aria-expanded='true']){ opacity:1; background:var(--one-fill); }
+:root .wz-cascade-panel[data-category]:not(#_) .wz-onelist .wz-row-more{ flex:none; width:32px; height:32px; min-height:32px; margin:0; padding:0; border:0; background:none; box-shadow:none; color:inherit; opacity:.5; }
+:root .wz-cascade-panel[data-category]:not(#_) .wz-onelist li.wz-one-row:hover > .wz-row-more{ opacity:1; }
+:root .wz-cascade-panel[data-category]:not(#_) .wz-onelist .wz-row-more:is(:hover, :focus-visible, [aria-expanded='true']){ opacity:1; background:var(--one-fill); }
+/* a screen only a finger works has no hover: the ⋯ is whole there */
+@media (hover:none) and (pointer:coarse){ :root .wz-cascade-panel[data-category]:not(#_) .wz-onelist .wz-row-more{ opacity:1; } }
 .wz-one-pinned{ display:flex; color:var(--one-quiet); }
 .wz-one-folds{ border-top:1px solid var(--one-hair); }
 .wz-one-folds:empty{ display:none; }
