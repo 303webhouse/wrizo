@@ -45,10 +45,15 @@ await withHarness(async (app) => {
     await soft("!document.querySelector('.wz-splash')", 15000);
     await sleep(900);
   };
+  // SUPERSEDED (INK, Dec 25: since the Edge a Board's Presets is the square on its edge). As it stood:
+  //> const visualDoor = async () => {
+  //>   if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
+  //>   await ev("(() => { document.querySelectorAll('[data-fp-door]').forEach((e) => e.removeAttribute('data-fp-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/.test(x.textContent || '')); if (b) b.setAttribute('data-fp-door', ''); return !!b; })()");
+  //>   await press('[data-fp-door]', 900);
+  //>   await press('.deck-wizard-dialog [data-door="visual"]', 700);
+  //> };
   const visualDoor = async () => {
-    if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
-    await ev("(() => { document.querySelectorAll('[data-fp-door]').forEach((e) => e.removeAttribute('data-fp-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/.test(x.textContent || '')); if (b) b.setAttribute('data-fp-door', ''); return !!b; })()");
-    await press('[data-fp-door]', 900);
+    await press('[data-board-edge="preset"]', 900);
     await press('.deck-wizard-dialog [data-door="visual"]', 700);
   };
   const pick = async (id) => { await visualDoor(); await press(`.deck-wizard-dialog [data-visual-id="${id}"]`, 1200); };
@@ -86,7 +91,7 @@ await withHarness(async (app) => {
   ok('G4: Loop Wall: three lanes, each with its heading Card and four Cards with the gray question', sheets(l).length === 0 && J(l.filter((x) => x.text).sort((a, b) => a.x - b.x).map((x) => x.text)) === J(['Every Minute', 'Every Session', 'The Whole Game']) && l.filter((x) => !x.text && x.prompt === 'What does the player do again and again?').length === 12, { n: l.length });
 
   await boardAt('b-search');
-  if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
+  //> if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
   await visualDoor();
   await shot('visual-window-1366');
   await ev(`(() => { document.querySelector('.deck-wizard-dialog [data-visual-id="visual-loop"]')?.scrollIntoView({ block: 'end' }); return null; })()`); await sleep(400); await shot('visual-window-end-1366');
