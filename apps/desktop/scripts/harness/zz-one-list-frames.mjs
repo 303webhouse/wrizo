@@ -39,7 +39,7 @@ try {
     const open = async (theme, w, h, room) => {
       await app.emulateDpr(1, w, h);
       await js(`window.wrizoTheme.set('${theme}'); localStorage.setItem('wrizo-mode-page-${ids.page}', 'drafting'); null`);
-      await js(`history.replaceState(null, '', '/#/page/${ids.page}')`);
+      await js(`history.replaceState(null, '', '/?reorg=1&arbor2=1&flux3=1#/page/${ids.page}')`);
       await app.reload();
       await app.waitFor("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')", { label: 'page', timeout: 30000 });
       await js(`document.documentElement.setAttribute('data-room', '${room}'); null`);
