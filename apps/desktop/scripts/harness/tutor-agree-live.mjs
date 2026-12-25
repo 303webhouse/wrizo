@@ -108,7 +108,9 @@ const openTutor = async (app) => {
   await sleep(1200);
   await app.evalJs(SPY);
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
-  if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor')")) { await press(app, '#wz-tutor-tab-tutor'); await sleep(600); }
+  // PARKED (TRUST, Dec 25; piece A: a press on the open menu's own tab shuts it), the old line verbatim:
+  //>if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor')")) { await press(app, '#wz-tutor-tab-tutor'); await sleep(600); }
+  if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor:not([aria-selected=\"true\"])')")) { await press(app, '#wz-tutor-tab-tutor'); await sleep(600); }
   return app.evalJs("document.documentElement.getAttribute('data-theme')");
 };
 const PANEL = '.wz-tutor-panel';
