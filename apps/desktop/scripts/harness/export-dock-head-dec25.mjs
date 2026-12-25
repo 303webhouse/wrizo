@@ -2,11 +2,12 @@
 // with "Undock" half hidden under the menu's × handle. A press there undocked all the same, through the handle; the word read as struck out).
 //   DH1  the card stands beside her Page, and its Undock is its own to press: its middle and both its ends are not under the handle or anything else
 //   DH2  pressed, she has her Sources list back and the menu is still open
-import { withHarness } from '../runtime-verify.mjs';
+// the looks as they are released are set before the harness is read
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 700)}`}`); };
-Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 
 try {
   await withHarness(async (app) => {
