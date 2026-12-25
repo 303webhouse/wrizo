@@ -1,0 +1,333 @@
+// IMPORT A DRAFT OPENS A FILE · what will be made (EXPORT; Fable's import-file-brief-dec24.md). A reader's blocks become Sections of her own words, written as the Page writes them (store/markRuns.ts, the
+// figures of store/figures.ts, the notes of reorg/footnotes.ts). Nothing is made here and nothing is stored: the plan screen shows this, and store/importFile/make.ts makes it.
+//   - A Section begins at a Heading 1, at a line reading Chapter, Part, Prologue or Epilogue after a page break, or where the app's own marks say (a file Wrizo wrote).
+//   - "No word is lost and none is made": every line is checked back with the page's own reader, and a look it cannot write exactly is left plain rather than change a letter.
+import { makePicture, makeTable } from '../figures';
+import { numberToken, readEscapes, readMarks, type MarkRun, type NumberKind } from '../markRuns';
+import { writeNotes, type Note as PageNote } from '../../reorg/footnotes';
+import { wordCount } from '../wordCount';
+import { Refusal, type Behind, type Block, type Bullet, type Para, type Picture, type ReadFile, type Run, type Table } from './types';
+
+export interface PlanPicture { data: Uint8Array; type: string; w: number; h: number; caption: string; note: string; alt: string }
+/** `text` holds a line `\u0001n\u0001` where `pictures[n]` goes (store/importFile/make.ts writes the picture's line there once the file is kept). */
+export interface PlanSection { name: string | null; level: 0 | 1 | 2; text: string; words: number; pictures: PlanPicture[] }
+/** `words`: every word that comes in, Section names included; a Section's own `words` is what its Page will count. */
+export interface ImportPlan { fileName: string; title: string | null; sections: PlanSection[]; words: number; tables: number; pictures: number; notes: number; behind: Behind; tracked: boolean }
+
+const plain = (runs: readonly Run[]): string => runs.map((r) => r.t).join('').replace(/\s+/g, ' ').trim();
+const isPara = (b: Block): b is Para => b.kind === 'p';
+
+const NUMBER_WORD = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred';
+const HEADS = `(?:(?:chapter|part)\\s+(?:\\d{1,4}|[ivxlc]+|(?:${NUMBER_WORD})(?:[- ](?:${NUMBER_WORD}))?)|prologue|epilogue)`;
+/** A line that names a chapter: "Chapter One", "Part 2: The Sea", "Prologue". */
+export const CHAPTER = new RegExp(`^${HEADS}\\b\\s*(?:[:.—–-]\\s*\\S.{0,60})?$`, 'i');
+const BARE = new RegExp(`^${HEADS}\\s*\\.?$`, 'i');   // a chapter with no name of its own on its line
+const SCENE = /^(?:[*#~•⁂-]\s*){1,5}$/;
+const CAPTION = /^(?:table|figure|fig\.|illustration|image|plate)\s*(?:\d{1,4}|[ivxlc]+)(?:[.\-:]\d{1,4})?(?=[\s.:)–—-]|$)\s*[.:)–—-]?\s*/i;
+
+// ---- her words with their looks, written as the page writes them ----------------------------------------------------------------------------------------------------
+const LOOKS = ['u', 's', 'b', 'i', 'sup', 'sub'] as const;
+type Look = (typeof LOOKS)[number];
+const MARK: Record<Look, string> = { b: '**', i: '*', u: '__', s: '~~', sup: '^', sub: '~' };
+const KIND: Record<Look, MarkRun['kind']> = { b: 'bold', i: 'italic', u: 'underline', s: 'strike', sup: 'sup', sub: 'sub' };
+const looksOf = (r: Run): Look[] => LOOKS.filter((k) => r[k] && !(k === 'sub' && r.sup));
+
+/** Her characters as they are: every mark character escaped, as the page escapes what she types (store/hiddenMarks.ts escapeTyped). */
+const literal = (t: string, atStart: boolean): string => {
+  let out = '', start = atStart;
+  for (const c of t) {
+    if ('\\*_~^[]'.includes(c) || (start && (c === '#' || c === '-' || c === '>'))) out += `\\${c}`; else out += c;
+    if (c !== '\t') start = false;
+  }
+  return out;
+};
+
+interface Bit { text: string; looks: Look[]; marker: boolean }
+const written = (bits: readonly Bit[]): string => {
+  let out = '', atStart = true;
+  const open: Look[] = [];
+  const close = (keep: number) => { while (open.length > keep) out += MARK[open.pop()!]; };
+  for (const bit of bits) {
+    const space = !bit.marker && /^\s+$/.test(bit.text);
+    if (space) { close(0); out += bit.text; if (!/^\t+$/.test(bit.text)) atStart = false; continue; }
+    let k = 0;
+    while (k < open.length && bit.looks.includes(open[k])) k += 1;
+    close(k);
+    for (const l of bit.looks) if (!open.includes(l)) { open.push(l); out += MARK[l]; }
+    out += bit.marker ? bit.text : literal(bit.text, atStart && !open.length);
+    atStart = false;
+  }
+  close(0);
+  return out;
+};
+/** What the page shows of a written line, letter by letter, with each letter's looks. */
+function shown(line: string): Array<[string, string]> {
+  const runs = readMarks(line);
+  const cut = new Set<number>(readEscapes(line));
+  for (const r of runs) { for (let k = 0; k < r.mark.length; k += 1) { cut.add(r.open + k); cut.add(r.close + k); } }
+  const out: Array<[string, string]> = [];
+  for (let i = 0; i < line.length; i += 1) {
+    if (cut.has(i)) continue;
+    const looks = runs.filter((r) => r.open + r.mark.length <= i && i < r.close).map((r) => r.kind);
+    out.push([line[i], looks.sort().join(',')]);
+  }
+  return out;
+}
+/** One line of her runs as the page writes it. A look the page cannot write exactly is left off: her letters come first. */
+export function markLine(runs: readonly Run[], label: (note: string) => string | null): string {
+  const bits: Bit[] = [];
+  for (const r of runs) {
+    if (r.note !== undefined) { const l = label(r.note); if (l) bits.push({ text: `[^${l}]`, looks: bits.length ? bits[bits.length - 1].looks : [], marker: true }); continue; }
+    const looks = looksOf(r);
+    // the marks hold no space at their ends: the spaces around a styled stretch stand outside it
+    for (const part of r.t.split(/(^\s+|\s+$)/)) {
+      if (!part) continue;
+      const space = /^\s+$/.test(part);
+      const prev = bits[bits.length - 1];
+      const same = prev && !prev.marker && !space && !/^\s+$/.test(prev.text) && prev.looks.join() === looks.join();
+      if (same) prev.text += part; else bits.push({ text: part, looks: space ? [] : looks, marker: false });
+    }
+  }
+  const line = written(bits);
+  if (!bits.some((b) => b.looks.length)) return line;
+  const want: Array<[string, string]> = [];
+  for (const b of bits) for (const c of b.text) want.push([c, b.looks.map((l) => KIND[l]).sort().join(',')]);
+  const got = shown(line);
+  const right = got.length === want.length && want.every(([c, l], i) => got[i][0] === c && (/\s/.test(c) || got[i][1] === l));
+  return right ? line : written(bits.map((b) => ({ ...b, looks: [] })));
+}
+
+/** A paragraph's runs, cut at its soft breaks. */
+function lines(runs: readonly Run[]): Run[][] {
+  const out: Run[][] = [[]];
+  for (const r of runs) {
+    if (r.note !== undefined) { out[out.length - 1].push(r); continue; }
+    r.t.split('\n').forEach((t, k) => { if (k) out.push([]); if (t) out[out.length - 1].push({ ...r, t }); });
+  }
+  return out.filter((l) => l.some((r) => r.note !== undefined || r.t.trim() !== ''));
+}
+/** The same runs with their soft breaks as spaces (a heading, a list line, a cell). */
+const oneLine = (runs: readonly Run[]): Run[] => runs.map((r) => (r.t.includes('\n') ? { ...r, t: r.t.replace(/\s*\n\s*/g, ' ') } : r));
+/** `n` letters taken off the front of her runs (a figure's number, which the page counts for itself). */
+const cut = (runs: readonly Run[], n: number): Run[] => {
+  const out: Run[] = [];
+  for (const r of runs) { if (n >= r.t.length && r.note === undefined) { n -= r.t.length; continue; } out.push(n > 0 ? { ...r, t: r.t.slice(n) } : r); n = 0; }
+  return out;
+};
+
+// ---- where the Sections begin -----------------------------------------------------------------------------------------------------------------------------------------
+interface Start { name: string | null; level: 0 | 1 | 2 }
+function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number, Start>; dropped: Set<number> } {
+  const blocks = read.blocks;
+  const starts = new Map<number, Start>(), dropped = new Set<number>();
+  let title: string | null = null;
+  const clamp = (n: number): 0 | 1 | 2 => (n <= 0 ? 0 : n >= 2 ? 2 : 1);
+  if (blocks.some((b) => b.mark)) {   // a Word file Wrizo wrote: its marks say (a Heading 1 she added since begins a Section too)
+    blocks.forEach((b, k) => {
+      const m = b.mark;
+      if (!m) { if (isPara(b) && b.heading === 1) { starts.set(k, { name: plain(b.runs), level: 0 }); dropped.add(k); } return; }
+      if (m.at === 'keep') return;   // a Heading 1 she wrote inside a Section
+      if (m.at === 'title' && isPara(b)) { title = plain(b.runs); dropped.add(k); }
+      else if (m.at === 'name' && isPara(b)) { starts.set(k, { name: plain(b.runs), level: clamp(m.level) }); dropped.add(k); }
+      else starts.set(k, { name: null, level: clamp(m.level) });
+    });
+    return { title, starts, dropped };
+  }
+  const paras = blocks.map((b, k) => ({ b, k })).filter((x): x is { b: Para; k: number } => isPara(x.b));
+  const first = paras.findIndex((x) => plain(x.b.runs) !== '');
+  const head = (level: number) => paras.filter((x) => x.b.heading === level);
+  const between = (from: number, to: number) => blocks.slice(from + 1, to).reduce((n, b) => n + (isPara(b) ? wordCount(plain(b.runs)) : 10), 0);
+  // no Heading 1 at all: a Heading 2 that reads "Chapter One" begins a chapter just the same
+  const noTop = !paras.some((x) => x.b.heading === 1);
+  let level = 1, demoted = -1;
+  if (first >= 0 && paras[first].b.heading === 1) {
+    const h1 = head(1), h2 = head(2), top = paras[first].k;
+    // a title over its chapters: one Heading 1 first, then the chapters in Heading 2
+    if (h1.length === 1 && h2.length >= 2 && between(top, h2[0].k) < 30) { title = plain(paras[first].b.runs); dropped.add(top); level = 2; }
+    // a title page set as a Heading 1 before the chapters: it stays a line of the first Section
+    else if (h1.length >= 2 && between(top, h1[1].k) < 30 && !CHAPTER.test(plain(paras[first].b.runs)) && h1.slice(1).some((x) => CHAPTER.test(plain(x.b.runs)))) demoted = top;
+  }
+  for (const { b, k } of paras) {
+    const text = plain(b.runs);
+    if (k === demoted || dropped.has(k) || !text) continue;
+    if (b.heading === level) { starts.set(k, { name: text, level: 0 }); dropped.add(k); }
+    else if (!b.item && CHAPTER.test(text) && ((!b.heading && (b.breakBefore || read.chaptersAlone)) || (noTop && b.heading === 2))) { starts.set(k, { name: text, level: 0 }); dropped.add(k); }
+  }
+  // a chapter's own name on the line under it, centred and short, is part of its name
+  for (const [k, s] of starts) {
+    if (!s.name || !BARE.test(s.name)) continue;
+    const next = paras.find((x) => x.k > k && plain(x.b.runs) !== '');
+    if (!next || next.b.heading || next.b.item || next.b.align !== 'center' || starts.has(next.k)) continue;
+    const t = plain(next.b.runs);
+    if (wordCount(t) <= 8 && !/[.!?,;:"”’']$/.test(t) && !SCENE.test(t) && !CHAPTER.test(t)) { s.name = `${s.name.replace(/\.$/, '')}: ${t}`; dropped.add(next.k); }
+  }
+  return { title, starts, dropped };
+}
+
+// ---- the figures of a file Wrizo wrote: its caption paragraphs go back into the figure ---------------------------------------------------------------------------------
+const LABEL = /^(?:table|figure)\s+\d+\.?$/i;
+const NOTE_WORD = /^(?:note\.|source:)\s*/i;
+/** A line's words without the looks the whole line was given (a citation style sets a caption in italics or bold). */
+const ownLooks = (runs: readonly Run[]): Run[] => {
+  const all = LOOKS.filter((k) => runs.every((r) => r[k] || !r.t.trim()));
+  return all.length ? runs.map((r) => { const out = { ...r }; for (const k of all) delete out[k]; return out; }) : [...runs];
+};
+function figuresOfOurs(blocks: readonly Block[]): { blocks: Block[]; taken: Set<number> } {
+  const out = blocks.slice(), taken = new Set<number>();
+  blocks.forEach((b, k) => {
+    const f = b.figure;
+    if (!f) return;
+    const at = k + f.above, body = blocks[at];
+    if (!body || (body.kind !== 'table' && body.kind !== 'picture')) return;   // the words stay words: nothing is dropped unless the figure is there to take it
+    const caption: Run[] = [], note: Run[] = [];
+    const give = (into: Run[], runs: Run[]) => { if (into.length) into.push({ t: ' ' }); into.push(...runs); };
+    const read = (j: number, under: boolean) => {
+      const p = blocks[j];
+      if (!p || !isPara(p)) return;
+      taken.add(j);
+      const text = p.runs.map((r) => r.t).join('').trim();
+      if (LABEL.test(text)) return;
+      const lead = under ? NOTE_WORD.exec(text) : null, number = lead ? null : CAPTION.exec(text);
+      const words = ownLooks(cut(p.runs, lead ? lead[0].length : number ? number[0].length : 0));
+      give(lead || (under && body.kind === 'table') ? note : caption, words);
+    };
+    for (let j = k; j < at; j += 1) read(j, false);
+    for (let j = at + 1; j <= at + f.below; j += 1) read(j, true);
+    out[at] = { ...body, mark: body.mark ?? b.mark, caption, note };
+  });
+  return { blocks: out, taken };
+}
+
+// ---- a Section's text ---------------------------------------------------------------------------------------------------------------------------------------------------
+const BULLET: Record<Bullet, string> = { bullet: '- ', 'bullet-circle': '-+ ', 'bullet-square': '-= ', 'bullet-dash': '-_ ', 'bullet-arrow': '-} ', 'bullet-tick': '-% ' };
+interface Made { text: string; pictures: PlanPicture[]; tables: number; notes: number }
+function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures: boolean, used: Set<number>, ours: boolean): Made {
+  const chunks: Array<{ list: string | null; lines: string[] }> = [];
+  const pictures: PlanPicture[] = [], notes: PageNote[] = [], labels = new Map<string, string>();
+  let tables = 0, feet = 0, ends = 0;
+  const label = (key: string): string | null => {
+    const had = labels.get(key);
+    if (had) return had;
+    const note = read.notes.get(key);
+    if (!note) return null;
+    const l = note.kind === 'endnote' ? `e${(ends += 1)}` : String((feet += 1));
+    labels.set(key, l);
+    notes.push({ label: l, endnote: note.kind === 'endnote', text: lines(oneLine(note.runs)).map((x) => markLine(x, () => null)).join(' ') });
+    return l;
+  };
+  // the caption of a figure: the caption standing right before it, or right after
+  const captionOf = (i: number, after: boolean): Run[] | null => {
+    for (const j of after ? [i + 1, i - 1] : [i - 1, i + 1]) {
+      const x = at[j];
+      if (!x || used.has(x.k) || !isPara(x.b) || x.b.heading || x.b.item) continue;
+      const text = x.b.runs.map((r) => r.t).join('');
+      const m = CAPTION.exec(text.trimStart());
+      if (x.b.role === 'caption' || m) { used.add(x.k); return cut(x.b.runs, m ? m[0].length + (text.length - text.trimStart().length) : 0); }
+    }
+    return null;
+  };
+  // the captions are found before the words are written, so a caption read before its figure is not written twice
+  const captions = new Map<number, Run[]>();
+  at.forEach((x, i) => {
+    if ((x.b.kind === 'table' || x.b.kind === 'picture') && x.b.caption) captions.set(x.k, x.b.caption);
+    else if (x.b.kind === 'table') { const c = captionOf(i, false); if (c) captions.set(x.k, c); }
+    else if (x.b.kind === 'picture' && keepPictures && x.b.data) { const c = captionOf(i, true); if (c) captions.set(x.k, c); }
+  });
+  const said = (runs: readonly Run[]) => lines(oneLine(runs)).map((x) => markLine(x, label)).join(' ');
+  // a numbered run as the page will count it (store/markRuns.ts listNumbers): where Word's number differs, a new run begins and says where it starts
+  let counters: number[] = [], inRun = false, runKind: NumberKind = 'decimal-dot';
+  const push = (list: string | null, line: string) => {
+    const last = chunks[chunks.length - 1];
+    if (list && last && last.list === list) last.lines.push(line); else chunks.push({ list, lines: [line] });
+  };
+  for (const x of at) {
+    const b = x.b;
+    if (used.has(x.k)) continue;
+    if (b.kind === 'table') {
+      inRun = false;
+      // a header row that is bold all through is the table's own look (the Page draws a header bold): it is not written as her marks
+      const raw = (b as Table).rows, styled = !!raw[0]?.every((c) => c.every((r) => r.b || !r.t.trim()));
+      const rows = raw.map((r, i) => r.map((c) => said(i === 0 && styled ? c.map(({ b: _bold, ...x }) => x) : c)));
+      const note = said((b as Table).note ?? []);
+      const made = rows.length ? makeTable(rows[0], rows.slice(1), said(captions.get(x.k) ?? []), note ? [['note', note]] : undefined) : null;
+      if (made) { chunks.push({ list: null, lines: [made] }); tables += 1; }
+      continue;
+    }
+    if (b.kind === 'picture') {
+      inRun = false;
+      const p = b as Picture;
+      if (!keepPictures || !p.data) { if (p.caption?.length) push(null, said(p.caption)); if (p.note?.length) push(null, said(p.note)); continue; }
+      chunks.push({ list: null, lines: [`\u0001${pictures.length}\u0001`] });
+      // alt text that only says the caption over again is not kept twice (the app's own Word writer describes a picture by its caption)
+      const under = captions.get(x.k) ?? [];
+      pictures.push({ data: p.data, type: p.type, w: p.w, h: p.h, alt: p.alt.trim() === plain(under) ? '' : p.alt.trim(), caption: said(under), note: said(p.note ?? []) });
+      continue;
+    }
+    if (b.item) {
+      const it = b.item, tabs = '\t'.repeat(Math.min(5, it.level + (ours && it.bullet ? it.indented ?? 0 : 0)));
+      const together = chunks[chunks.length - 1]?.list === it.list;
+      let token: string;
+      if (it.num) {
+        counters.length = Math.min(counters.length, it.level + 1);
+        const goesOn = together && inRun && (counters[it.level] ?? 0) + 1 === it.num.n;
+        if (!goesOn) { counters = []; runKind = it.num.kind; }
+        counters[it.level] = it.num.n;
+        token = numberToken(runKind, goesOn ? {} : { start: it.num.n });
+        // a count that starts again inside one list needs a blank line to end the count above
+        if (!together || (!goesOn && inRun)) chunks.push({ list: it.list, lines: [] });
+        inRun = true;
+      } else {
+        token = BULLET[it.bullet ?? 'bullet'];
+        if (!together) chunks.push({ list: it.list, lines: [] });
+        inRun = false;
+      }
+      chunks[chunks.length - 1].lines.push(`${tabs}${token}${said(b.runs)}`);
+      continue;
+    }
+    inRun = false;
+    const lead = `${b.align === 'center' ? '>< ' : b.align === 'right' ? '>> ' : ''}${'>| '.repeat(b.block ?? 0)}${b.quote ? '> ' : ''}`;
+    const heading = b.heading ? `${'#'.repeat(b.heading)} ` : b.role === 'title' ? '# ' : '';
+    const own = heading ? lines(oneLine(b.runs)) : lines(b.runs);
+    if (own.length) push(null, own.map((x2) => `${lead}${heading}${markLine(x2, label)}`).join('\n'));
+  }
+  const body = chunks.filter((c) => c.lines.length).map((c) => c.lines.join('\n')).join('\n\n');
+  return { text: writeNotes(body, notes), pictures, tables, notes: notes.length };
+}
+/** A kept picture's own line on the Page. */
+export const figureLine = (id: string, p: PlanPicture): string => makePicture(id, p.w || 640, p.h || 480, p.caption, [['alt', p.alt], ['note', p.note]]) ?? '';
+/** The words of a Section as the Page will count them (a picture's caption among them). */
+const counted = (text: string, pictures: readonly PlanPicture[]): number =>
+  wordCount(text.replace(/\u0001(\d+)\u0001/g, (_, n: string) => figureLine('0'.repeat(32), pictures[Number(n)])));
+
+/** What the file will make. `keepPictures` false: she is signed out, so a picture cannot be kept (its caption stays, as words). */
+export function planImport(file: ReadFile, fileName: string, opts: { keepPictures?: boolean } = {}): ImportPlan {
+  const keep = opts.keepPictures !== false;
+  const ours = figuresOfOurs(file.blocks);
+  const mine = file.blocks.some((b) => b.mark);   // a Word file Wrizo wrote
+  const read: ReadFile = { ...file, blocks: ours.blocks };
+  const { title, starts, dropped } = sectionsOf(read);
+  const groups: Array<{ name: string | null; level: 0 | 1 | 2; at: Array<{ b: Block; k: number }> }> = [{ name: null, level: 0, at: [] }];
+  read.blocks.forEach((b, k) => {
+    const s = starts.get(k);
+    if (s) groups.push({ name: s.name, level: s.level, at: [] });
+    if (!dropped.has(k) && !ours.taken.has(k)) groups[groups.length - 1].at.push({ b, k });
+    // a note cited in a chapter's heading stands at the head of its Section: no note is lost
+    else if (s && isPara(b) && b.runs.some((r) => r.note !== undefined)) groups[groups.length - 1].at.push({ b: { kind: 'p', runs: b.runs.filter((r) => r.note !== undefined) }, k: -1 - k });
+  });
+  const sections: PlanSection[] = [];
+  const used = new Set<number>();
+  let tables = 0, pictures = 0, notes = 0, gone = 0;
+  for (const g of groups) {
+    const made = textOf(read, g.at, keep, used, mine);
+    if (!keep) gone += g.at.filter((x) => x.b.kind === 'picture' && x.b.data).length;
+    if (!g.name && !made.text.trim()) continue;
+    tables += made.tables; pictures += made.pictures.length; notes += made.notes;
+    sections.push({ name: g.name, level: g.level, text: made.text, words: counted(made.text, made.pictures), pictures: made.pictures });
+  }
+  const inPages = sections.reduce((n, s) => n + s.words, 0);
+  if (!inPages && !pictures && !tables) throw new Refusal('importNoWords');
+  // every word that comes in, the names among them: a chapter's heading is a Section's name now, and a title read from the file is the Doc's
+  const words = inPages + sections.reduce((n, s) => n + (s.name ? wordCount(s.name) : 0), 0) + (title !== null ? wordCount(title) : 0);
+  const name = fileName.replace(/\.[A-Za-z0-9]{1,5}$/, '');
+  return { fileName, title: title ?? name, sections, words, tables, pictures, notes, behind: { ...read.behind, pictures: read.behind.pictures + gone }, tracked: read.tracked };
+}

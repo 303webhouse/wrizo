@@ -73,7 +73,11 @@ try {
   // the files inside, not the zip's own bytes: a zip is stamped with the moment it was written
   const w = crypto.createHash('sha256').update(JSON.stringify(unzip(word.proseDocx('A Title', sample(), null)))).digest('hex');
   const p = crypto.createHash('sha256').update(JSON.stringify(pdf.prosePdf('A Title', sample(), null, FONTS).pages)).digest('hex');
-  ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before', w === WAS.word && p === WAS.pdf, { w, p });
+  // SUPERSEDED (EXPORT, Dec 24: a Word file now marks her Sections with hidden bookmarks, so it comes back as the same ones; nothing of them shows in Word). The line as it stood:
+  //> ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before', w === WAS.word && p === WAS.pdf, { w, p });
+  const files = unzip(word.proseDocx('A Title', sample(), null)), bare = Object.fromEntries(Object.entries(files).map(([n, v]) => [n, v.replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')]));
+  const u = crypto.createHash('sha256').update(JSON.stringify(bare)).digest('hex');
+  ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before, but for the hidden marks of its Sections', u === WAS.word && w !== u && p === WAS.pdf, { w, u, p });
 } catch (e) { ok('O7 (control): a piece with no figure makes the same Word file and the same PDF pages as before', false, String(e)); }
 
 let O = null, figures = null, captions = null, chart = null, html = null;

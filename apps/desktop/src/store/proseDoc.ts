@@ -73,6 +73,8 @@ export interface Block {
   size?: number;
   /** the first block of this Section (the PDF reads its page) */
   section?: string;
+  /** where the Word file marks her Sections, so it comes back as the same ones (store/importFile/docx.ts): 'Title', 'Name0'..'Name2' on a Section's name, 'Start0'..'Start2' on an unnamed Section's first block */
+  mark?: string;
   /** which setup group of the document it sits in (DocWithNotes.pages); absent: the first, and the only one when no Section differs from the one before */
   sec?: number;
   lines: Seg[][];
@@ -239,7 +241,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const base = title === null ? 1 : 2;
   const head = (name: string, level: number, font?: string, size?: number): Block => ({ heading: Math.min(6, level), lines: [[seg(name, { font })]], ...(size ? { size } : {}) });
   const big = chosen.reduce((m, p) => Math.max(m, p.headSize ?? 0), 0);
-  if (title !== null) body.push(head(title, 1, undefined, big ? big + 3 : undefined));
+  if (title !== null) body.push({ ...head(title, 1, undefined, big ? big + 3 : undefined), mark: 'Title' });
   if (plan && plan.rows.length > 0) {
     body.push(head(plan.label, base));
     for (const r of plan.rows) body.push({ list: true, ...(r.depth ? { depth: r.depth } : {}), lines: [[seg(`${r.number} ${r.title}`, {})]] });
@@ -276,8 +278,11 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       const after = words[i + 1];
       b.lead = after && !after.heading && !opens(after) ? 'next' : 'self';
     });
-    if (name) body.push(head(name, base + Math.max(0, Math.min(2, p.level)), p.face, p.headSize));
-    body.push(...words, ...foot);
+    const deep = Math.max(0, Math.min(2, p.level));
+    if (name) body.push({ ...head(name, base + deep, p.face, p.headSize), mark: `Name${deep}` });
+    // a Heading 1 of her own, inside the words, is marked too: a reader would take an unmarked one for a new chapter added in Word
+    body.push(...words.map((w) => (w.heading === 1 ? { ...w, mark: 'Keep' } : w)), ...foot);
+    if (!name && body.length > from) body[from] = { ...body[from]!, mark: `Start${deep}` };
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
     if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh ? { fresh: true } : {}) };
   }

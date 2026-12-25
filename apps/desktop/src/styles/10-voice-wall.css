@@ -123,3 +123,23 @@
 .wz-folder-what > .wz-folder-list{ margin-top:6px; }
 /* Flux sets the window's words in capitals; the names from her folder stay as she wrote them */
 :root[data-flux3][data-theme='flux'] .wz-folder :is(.wz-folder-tree span, .wz-folder-list li, .wz-folder-list em){ text-transform:none; letter-spacing:normal; }
+
+/* IMPORT A DRAFT OPENS A FILE (EXPORT; Fable's import-file-brief-dec24.md): the button over the paste box, the mark while a file is dragged over the screen, and the plan's own lines (the window is the folder import's, above). */
+.wz-import-file{ display:flex; flex-wrap:wrap; align-items:center; gap:.35rem 1rem; margin:0 0 1.6rem; }
+.wz-import-file .wz-import-open{ display:inline-flex; align-items:center; gap:.6rem; min-height:44px; }
+.wz-import-open svg{ width:20px; height:20px; flex:none; }
+.wz-import-types{ margin:0; font-family:var(--font-ui); font-size:.85rem; color:var(--text-mid); }
+.wz-import-drop{ position:fixed; inset:0; z-index:1199; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.55); pointer-events:none; font-family:var(--font-ui); font-size:clamp(18px, 1.2vw, 28px); }
+.wz-import-drop span{ padding:1.2rem 2.4rem; background:var(--chrome-surface); color:var(--text-hi); border-radius:var(--radius-md); }
+.wz-folder-cols h3.wz-file-next{ margin-top:22px; }
+.wz-file-behind li{ display:flex; align-items:center; gap:10px; min-height:var(--sz-menu-row-h); color:var(--text-mid); }
+.wz-file-where{ display:flex; align-items:center; gap:10px; margin:0 0 10px; overflow-wrap:anywhere; }
+.wz-folder-cols .wz-file-sections{ list-style:none; margin:0; padding:10px 14px; background:color-mix(in srgb, #000 18%, transparent); border-radius:4px; max-height:38vh; overflow-y:auto; }
+.wz-file-sections li{ display:flex; align-items:center; gap:14px; min-height:var(--sz-menu-row-h); }
+.wz-file-sections li[data-level='1']{ padding-left:24px; }
+.wz-file-sections li[data-level='2']{ padding-left:48px; }
+.wz-file-sections li span{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.wz-file-sections li i{ margin-left:auto; font-style:normal; white-space:nowrap; color:var(--text-mid); font-variant-numeric:tabular-nums; }
+.wz-file-kinds{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+:root .wz-export.wz-folder .wz-file-kinds .wz-export-btn[aria-checked='true']{ background:var(--text-hi); color:var(--chrome-surface); border-color:var(--text-hi); }   /* the chosen kind, filled, in every theme */
+:root[data-flux3][data-theme='flux'] .wz-folder :is(.wz-file-sections span, .wz-file-where span){ text-transform:none; letter-spacing:normal; }
