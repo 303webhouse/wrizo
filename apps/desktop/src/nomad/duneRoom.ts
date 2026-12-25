@@ -19,13 +19,13 @@ const pic = (name: string): Promise<HTMLImageElement> => {
 };
 
 // what stands on the window that a star keeps clear of: the rail, the names and the modes in the top row, the doors at her Page, the foot
-const SIGNS = '.wz-strip-item, .reorg-top button, .reorg-top [data-top-name], .wz-sliver-grip, .wz-tutor-grip, .wz-edge, .desk-frame-instrument';
-interface Seen { page: { l: number; r: number; t: number } | null; calm: Calm[] }
+const SIGNS = '.wz-strip-item, .reorg-top button, .reorg-top [data-top-name], .wz-sliver-grip, .wz-tutor-grip, .wz-edge, .desk-frame-instrument, .wz-tagview-head > *';
+interface Seen { page: { l: number; r: number; t: number } | null; calm: Calm[]; head: number }
 function look(): Seen {
   const p = document.querySelector('.mode-page, .desk-frame-stage--screenplay .mode-pagecol')?.getBoundingClientRect();   // a script's column is its page
   const calm: Calm[] = [];
   for (const e of document.querySelectorAll(SIGNS)) { const r = e.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.width < 700) calm.push({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, keep: 0.06 }); }
-  return { page: p && p.width > 200 ? { l: p.left, r: p.right, t: p.top } : null, calm };
+  return { page: p && p.width > 200 ? { l: p.left, r: p.right, t: p.top } : null, calm, head: document.querySelector('.wz-tagview-head')?.childElementCount ?? 0 };   // a room with a head of its own (her Notes): coming to it from another room with no Page, the stars are laid again
 }
 
 interface Laid { room: 'day' | 'night'; W: number; H: number; dpr: number; minute: number; page: string; seed: number; stars: number; marks: number; keep: (x: number, y: number) => number; walked: HTMLCanvasElement | null; spots: number[][] }
@@ -33,7 +33,7 @@ let laid: Laid | null = null;
 let land: HTMLCanvasElement | null = null;   // the night's land as it was last painted
 let back: HTMLCanvasElement | null = null;
 let words = 0, seed = 0, earned = true, turn = 0;
-const pageKey = (s: Seen): string => (s.page ? [s.page.l, s.page.r, s.page.t].map((v) => Math.round(v / 8)).join() : '');
+const pageKey = (s: Seen): string => (s.page ? [s.page.l, s.page.r, s.page.t].map((v) => Math.round(v / 8)).join() : '') + (s.head ? `h${s.head}` : '');
 const roomNow = (): 'day' | 'night' => (root.getAttribute('data-nomad-room') === 'light' ? 'day' : 'night');
 
 /** The finest grain, so that a picture kept in 256 steps shows none of them. */
