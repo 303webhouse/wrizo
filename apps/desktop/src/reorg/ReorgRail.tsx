@@ -249,6 +249,8 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   ];
   const waits: Partial<Record<CategoryId, boolean>> = { 'reorg-projects': !has.projects, plan: !has.boards, journal: !has.notes, 'reorg-unfiled': !has.shelf, trash: !has.trash };
   const shown = doors.filter((d) => !waits[d.id] || open === d.id);
+  // A PLACE IS SAID ONCE (Fable, Dec 25, 4:13 pm, the Nov 7 rule of the Journal): where the place she is in is one of the doors below, the door says it and the slot above draws only its icon
+  const saidBy = shown.find((d) => d.id === (here == null ? 'reorg-unfiled' : here === NOTEBOOK ? 'journal' : null) && d.label === hereName)?.id;
   // the break stands before Notes and the Shelf, whichever of them comes first
   const afterBreak = shown.find((d) => d.id === 'journal' || d.id === 'reorg-unfiled')?.id;
   return (
@@ -261,7 +263,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
           aria-disabled={here == null ? 'true' : undefined} aria-pressed={here == null ? undefined : listShown(here)} onClick={here == null ? undefined : () => openListOf(here)}
           aria-label={fill(t('reorgWhereLabel'), hereName)} aria-current="location" title={placeRead?.hint}>
           <RailBox id={here} name={hereName} size="rail" />
-          <span className="wz-strip-label wz-reorg-where-name">{hereName}</span>
+          <span className="wz-strip-label wz-reorg-where-name" style={saidBy ? { display: 'none' } : undefined}>{hereName}</span>
           {placeRead ? <span className="wz-strip-readout" aria-hidden="true">{placeRead.count}</span> : null}
         </button>
       </div>}
@@ -301,7 +303,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   // a place's own button (the Trash is one of them, wherever it stands)
   function placeButton(d: Door, side: 'l' | 'r' | undefined) {
     return (
-      <button key={d.id} type="button" data-category={d.id} data-rail-word={d.label} data-cloth={wood ? undefined : d.cloth} data-zig={side} className={`wz-strip-item${open === d.id ? ' active' : ''}`} aria-pressed={open === d.id} aria-current={logIsHere && d.id === 'journal' ? 'location' : undefined}
+      <button key={d.id} type="button" data-category={d.id} data-rail-word={d.label} data-cloth={wood ? undefined : d.cloth} data-zig={side} className={`wz-strip-item${open === d.id ? ' active' : ''}`} aria-pressed={open === d.id} aria-current={(logIsHere && d.id === 'journal') || d.id === saidBy ? 'location' : undefined}
         aria-disabled={d.lit ? undefined : 'true'} onClick={d.lit ? () => { if (open !== d.id) noteDoor(`rail:${d.id}`); toggle(d.id); } : undefined} title={d.read?.hint}>
         <span className="wz-strip-glyph" aria-hidden="true">{d.icon}</span>
         <span className="wz-strip-label">{d.label}</span>

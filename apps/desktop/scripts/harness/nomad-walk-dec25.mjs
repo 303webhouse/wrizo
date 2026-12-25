@@ -5,6 +5,7 @@
 //   W4  a poem's line number has the full strength of Nomad's quiet words
 //   W5  "5 Hidden" in the Text menu reads at 4.5, night and day
 //   W6  the cross in Find has no blue in it by day
+//   W8  a place is said once in the rail, in all four looks (Fable, Dec 25, 4:13 pm): on a loose Page the Shelf's door says it and the slot above shows its icon alone; on a Page in a Project the slot says the Project
 //   W7  no box is drawn round the title page's address in Nomad
 // Control: in Machina the same press opens the same menu, and Nomad's ring is not drawn.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_RAIL_GROWS: '1' });
@@ -49,6 +50,12 @@ try {
     ok("W4 a poem's line number is as strong as Nomad's quiet words, night and day", w4.length === 2 && w4.every((g) => !!g && /5/.test(g.n) && g.opacity === '1' && g.color === g.quiet), w4);
     ok('W5 "Hidden" in the Text menu reads at 4.5, night and day', w5.length === 2 && w5.every((g) => g.open && g.seen > 0 && g.low.length === 0), w5);
     ok('W6 the cross in Find is drawn, and nothing in it is blue by day', !!w6 && w6.said === 'night' && w6.blue === 0 && w6.dark > 8, w6);
+    // W8
+    const SAID = "(() => { const rail = document.querySelector('.wz-reorg-rail'); if (!rail) return null; const seen = (e) => { if (!e) return false; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 4 && r.height > 4 && s.visibility !== 'hidden' && s.display !== 'none'; }, slot = rail.querySelector('.wz-reorg-where-item'), door = rail.querySelector('[data-category=reorg-unfiled]'), word = door?.querySelector('.wz-strip-label')?.textContent.trim() ?? null; return { theme: document.documentElement.getAttribute('data-theme'), names: rail.getAttribute('data-rail-names') !== 'off', slot: seen(slot), says: seen(slot?.querySelector('.wz-strip-label')) ? slot.querySelector('.wz-strip-label').textContent.trim() : null, heard: slot?.getAttribute('aria-label') ?? null, door: seen(door), word, times: [...rail.querySelectorAll('.wz-strip-label')].filter((e) => seen(e) && e.textContent.trim() === word).length, here: door?.getAttribute('aria-current') ?? null }; })()";
+    for (const theme of ['nomad', 'machina', 'plateau', 'flux']) { const got = []; await app.emulateDpr(1, 1366, 768); await small(app, theme);
+      await app.evalJs("(() => { const p = window.wrizoCreateProject('The Salt Road', 'creative'); window.wrizoCreateJournalPage({ id: 'two', text: 'The water had been in the kitchen.', createdAt: '2026-12-25T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id }); localStorage.setItem('wrizo-mode-page-two', 'drafting'); window.wrizoFlushNow(); return true; })()");
+      for (const id of ['one', 'two']) { await app.evalJs(`history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.wz-reorg-rail')", { label: `${theme} ${id}`, timeout: 25000 }).catch(() => {}); await sleep(2600); got.push(await app.evalJs(SAID)); }
+      const [a, b] = got; ok(`[${theme}] W8 a loose Page: the Shelf's word stands once, on its door; a Project's Page: the slot says the Project`, !!a && !!b && a.theme === theme && a.names && a.slot && a.door && a.says === null && a.times === 1 && a.here === 'location' && !!a.heard?.includes(a.word) && b.names && /Salt Road/i.test(b.says ?? '') && b.here === null, got); }
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
 console.log(`NOMAD-WALK-DEC25 VERIFY: ${fails ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);
