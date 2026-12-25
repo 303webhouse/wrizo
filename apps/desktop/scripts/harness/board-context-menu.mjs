@@ -412,7 +412,7 @@ await withHarness(async (app) => {
   await rightClick(app, pa.x, pa.y);
   const m1 = await menuItems(app); const mr = await R(app, '.wz-ctx');
   ok('K1: a right-click on a plain card opens the small menu AT the pointer with Delete only, and selects the card',
-    JSON.stringify(m1) === JSON.stringify(['Delete']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
+    JSON.stringify(m1) === JSON.stringify(['Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
   const canvas1 = await canvasRect(app);
   ok('K4: the menu is an overlay - the canvas rect is identical with it open (page primacy)', JSON.stringify(canvas0) === JSON.stringify(canvas1), JSON.stringify({ canvas0, canvas1 }));
   await app.key('Escape'); await sleep(200);
@@ -439,34 +439,38 @@ await withHarness(async (app) => {
   const pg = await pointIn(app, '[data-box-id="bcm-g1"]');
   await rightClick(app, pg.x, pg.y);
   const mg = await menuItems(app);
-  ok('K3: a GROUPED card\'s menu leads with Ungroup, then a separator, then Delete', JSON.stringify(mg) === JSON.stringify(['Ungroup', '---', 'Delete']), JSON.stringify(mg));
+  // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+  //> ok('K3: a GROUPED card\'s menu leads with Ungroup, then a separator, then Delete', JSON.stringify(mg) === JSON.stringify(['Ungroup', '---', 'Delete']), JSON.stringify(mg));
+  ok('K3: a GROUPED card\'s menu leads with Ungroup, then a separator, then Trash', JSON.stringify(mg) === JSON.stringify(['Ungroup', '---', 'Trash']), JSON.stringify(mg));
   await pick(app, 'Ungroup'); await sleep(300);
   const grouped = (await app.evalJs('window.wrizoBoard()')).filter((b) => b.groupId).length;
   ok('K3: Ungroup does its act - no card is grouped any more', grouped === 0, String(grouped));
   const pp = await pointIn(app, '[data-box-id="bcm-p"]');
   await rightClick(app, pp.x, pp.y);
   const mp = await menuItems(app);
-  ok('K3: a PORTED text card\'s menu leads with Edit copy, a separator, then Delete', JSON.stringify(mp) === JSON.stringify(['Edit copy', '---', 'Delete']), JSON.stringify(mp));
+  // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+  //> ok('K3: a PORTED text card\'s menu leads with Edit copy, a separator, then Delete', JSON.stringify(mp) === JSON.stringify(['Edit copy', '---', 'Delete']), JSON.stringify(mp));
+  ok('K3: a PORTED text card\'s menu leads with Edit copy, a separator, then Trash', JSON.stringify(mp) === JSON.stringify(['Edit copy', '---', 'Trash']), JSON.stringify(mp));
   await app.key('Escape'); await sleep(200);
 
   // ============================================================ K5 / K6 / K7 the dialog, the tombstone, Ctrl+Z
   f = await fresh(app);
   const a0 = await pointIn(app, '[data-box-id="bcm-a"]');
   const cv0 = await canvasRect(app);
-  await rightClick(app, a0.x, a0.y); await pick(app, 'Delete'); await sleep(350);
+  await rightClick(app, a0.x, a0.y); await pick(app, 'Trash'); await sleep(350);
   const d1 = await dialog(app); const cv1 = await canvasRect(app);
   // OLD (parked; Fable, Dec 22: a press that sends to the Trash says Trash): ok('K5: Delete opens "Send to Trash?" with Cancel / Delete and a "Don\'t ask me again" checkbox, focus on Cancel, and the card is still there', !!d1 && d1.title === 'Send to Trash?' && JSON.stringify(d1.buttons) === JSON.stringify(['Cancel', 'Delete']) && d1.dontAsk === "Don't ask me again" && d1.focused === 'Cancel' && (await liveIds(app)).includes('bcm-a'), JSON.stringify(d1));
   ok('K5: Delete opens "Send to Trash?" with Cancel / Trash and a "Don\'t ask me again" checkbox, focus on Cancel, and the card is still there', !!d1 && d1.title === 'Send to Trash?' && JSON.stringify(d1.buttons) === JSON.stringify(['Cancel', 'Trash']) && d1.dontAsk === "Don't ask me again" && d1.focused === 'Cancel' && (await liveIds(app)).includes('bcm-a'), JSON.stringify(d1));
   ok('K5: the dialog moves nothing behind it (the canvas rect is identical)', JSON.stringify(cv0) === JSON.stringify(cv1), '');
   await dlgClick(app, 'cancel'); await sleep(250);
   ok('K5: Cancel closes it and keeps the card', (await dialog(app)) === null && (await liveIds(app)).includes('bcm-a'), '');
-  await rightClick(app, a0.x, a0.y); await pick(app, 'Delete'); await sleep(300); await app.key('Escape'); await sleep(250);
+  await rightClick(app, a0.x, a0.y); await pick(app, 'Trash'); await sleep(300); await app.key('Escape'); await sleep(250);
   ok('K5: Esc cancels it too', (await dialog(app)) === null && (await liveIds(app)).includes('bcm-a'), '');
-  await rightClick(app, a0.x, a0.y); await pick(app, 'Delete'); await sleep(300);
+  await rightClick(app, a0.x, a0.y); await pick(app, 'Trash'); await sleep(300);
   await click(app, 6, 6); await sleep(250);
   ok('K5: a press on the scrim cancels it', (await dialog(app)) === null && (await liveIds(app)).includes('bcm-a'), '');
   // K6
-  await rightClick(app, a0.x, a0.y); await pick(app, 'Delete'); await sleep(300);
+  await rightClick(app, a0.x, a0.y); await pick(app, 'Trash'); await sleep(300);
   await dlgClick(app, 'go'); await sleep(500);
   const sA = (await stored(app, f.id)).find((b) => b.id === 'bcm-a');
   const toast = await app.evalJs("document.querySelector('.action-toast')?.textContent ?? null");
@@ -528,7 +532,9 @@ await withHarness(async (app) => {
     const me = await menuItems(app);
     // PARKED (PRESETS-B, Dec 22, Arbor's dress: Plans is on in Arbor, so its empty-Board menu holds Save as Preset as Machina's does). The former line, verbatim:
     //>ok('K10: a right-click on empty board offers New Card and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Delete board']), JSON.stringify(me));
-    ok('K10 [plans-arbor successor]: a right-click on empty board offers New Card, Save as Preset and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Save as Preset', 'Delete board']), JSON.stringify(me));
+    // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+    //> ok('K10 [plans-arbor successor]: a right-click on empty board offers New Card, Save as Preset and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Save as Preset', 'Delete board']), JSON.stringify(me));
+    ok('K10 [plans-arbor successor]: a right-click on empty board offers New Card, Save as Preset, then a line and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Save as Preset', '---', 'Delete board']), JSON.stringify(me));
     const before = (await liveIds(app)).length;
     await pick(app, 'New Card'); await sleep(450);
     const nc = (await app.evalJs('window.wrizoBoard()')).find((b) => b.kind === 'text' && !b.text && b.id !== undefined);
@@ -570,7 +576,7 @@ await withHarness(async (app) => {
         // ARCHIVED PARK (#13 step 14): archive/board-context-menu.mjs.parked.md record 2
         bcmK16Menu = m16;
         ok('K16 [delete-for-good successor]: its menu offers Restore, a separator, then Delete (for good - it always asks; delete-for-good.mjs H4 walks it), and Restore clears deletedAt - the board is back, with every card it had',
-          JSON.stringify(m16) === JSON.stringify(['Restore', '---', 'Delete']) && !row16.deletedAt && (row16.boxes || []).length === 6, JSON.stringify({ m16, deletedAt: row16.deletedAt, n: (row16.boxes || []).length }));
+          JSON.stringify(m16) === JSON.stringify(['Restore', '---', 'Delete for Good']) && !row16.deletedAt && (row16.boxes || []).length === 6, JSON.stringify({ m16, deletedAt: row16.deletedAt, n: (row16.boxes || []).length }));
       }
     }
   }
@@ -598,7 +604,9 @@ await withHarness(async (app) => {
     const pt = await pointIn(app, `[data-box-id="${tcard.id}"]`);
     await rightClick(app, pt.x, pt.y);
     const mtr = await menuItems(app);
-    ok('K13: its menu is Restore, a separator, Delete', JSON.stringify(mtr) === JSON.stringify(['Restore', '---', 'Delete']), JSON.stringify(mtr));
+    // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+    //> ok('K13: its menu is Restore, a separator, Delete', JSON.stringify(mtr) === JSON.stringify(['Restore', '---', 'Delete']), JSON.stringify(mtr));
+    ok('K13: its menu is Restore, a separator, Delete for Good', JSON.stringify(mtr) === JSON.stringify(['Restore', '---', 'Delete for Good']), JSON.stringify(mtr));
     await pick(app, 'Restore'); await sleep(600);
     const back = (await stored(app, f.id)).find((b) => b.id === 'bcm-a');
     ok('K13: Restore brings the card back to its board (storage: live, stamped) and it leaves the Trash', !!back && !back.deletedAt && !!back.updatedAt && !(await app.evalJs("(window.wrizoBoard() || []).some((x) => x.trashedFrom)")), JSON.stringify(back));
@@ -617,7 +625,7 @@ await withHarness(async (app) => {
     else {
       const pt2 = await pointIn(app, `[data-box-id="${t2}"]`);
       await rightClick(app, pt2.x, pt2.y);
-      await pick(app, 'Delete'); await sleep(350);
+      await pick(app, 'Delete for Good'); await sleep(350);
       const dp = await dialog(app);
       ok('K13: a PERMANENT delete asks even with asking turned OFF (it is the one that cannot be undone) - and asks "Delete for good?"', !!dp && dp.title === 'Delete for good?' && (await ask(app)) === false, JSON.stringify(dp));
       await dlgClick(app, 'go'); await sleep(600);
@@ -641,7 +649,9 @@ await withHarness(async (app) => {
     const jp = await pointIn(app, `[data-box-id="${jc}"]`);
     await rightClick(app, jp.x, jp.y);
     const mj = await menuItems(app);
-    ok('K14: a derived card on the Journal board has NO Delete (its menu is absent)', mj === null || !mj.includes('Delete'), JSON.stringify(mj));
+    // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+    //> ok('K14: a derived card on the Journal board has NO Delete (its menu is absent)', mj === null || !mj.includes('Delete'), JSON.stringify(mj));
+    ok('K14: a derived card on the Journal board has no Trash and no Delete for Good (its menu is absent)', mj === null || !mj.includes('Delete for Good') && !mj.includes('Trash'), JSON.stringify(mj));
     await app.key('Escape'); await sleep(200);
     await select(app, jc);
     await app.key('Delete'); await sleep(350);
@@ -710,7 +720,7 @@ await withHarness(async (app) => {
         // ARCHIVED PARK (#13 step 14): archive/board-context-menu.mjs.parked.md record 4
         bcmK17Menu = mm;
         ok('K17 [delete-for-good successor]: its menu offers Restore, a separator, then Delete (for good - it always asks), and Restore clears deletedAt - the page is back with every word',
-          JSON.stringify(mm) === JSON.stringify(['Restore', '---', 'Delete']) && !back.deletedAt && back.text === WORDS, JSON.stringify({ mm, deletedAt: back.deletedAt }));
+          JSON.stringify(mm) === JSON.stringify(['Restore', '---', 'Delete for Good']) && !back.deletedAt && back.text === WORDS, JSON.stringify({ mm, deletedAt: back.deletedAt }));
       }
       // with asking turned OFF the same icon sends the page to Trash at once
       await ask(app, false);
@@ -730,7 +740,9 @@ await withHarness(async (app) => {
   if (!fx) ok('K15 fixture: an empty point on the Flux board', false, 'none');
   // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
   //>else { await rightClick(app, fx.x, fx.y); ok('K15: Flux wears its own word - "Delete circuit"', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
-  else { await rightClick(app, fx.x, fx.y); ok('K15 [flux successor]: Flux wears its own word, "Delete circuit", and has Save as Preset', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Save as Preset', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
+  // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+  //> else { await rightClick(app, fx.x, fx.y); ok('K15 [flux successor]: Flux wears its own word, "Delete circuit", and has Save as Preset', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Save as Preset', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
+  else { await rightClick(app, fx.x, fx.y); ok('K15 [flux successor]: Flux wears its own word, "Delete circuit", and has Save as Preset', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Save as Preset', '---', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
 });
 
 // === PARKED - gated behind HARNESS_PARKED=1, skipped by default. First tenants: DELETE FOR GOOD (ledger 107) - three checks, each kept
@@ -741,9 +753,9 @@ if (process.env.HARNESS_PARKED === '1') {
   pok('PARKED (was "S1: every call of softDeleteEntry outside persistence.ts (and a Page\'s own in-page confirm, S3) sits inside requestDelete(...) - the ONE gate: a board (menu, Plan row, Drawers tile) and a card can only be deleted through "Send to Trash?" or with asking turned off") - delete-for-good: window.wrizoDelete.softAll is the one caller outside the dialog, behind its own gate; live successor: S1 [delete-for-good successor]',
     Array.isArray(bcmS1Bad) && bcmS1Bad.length === 1 && bcmS1Bad[0].startsWith('store/deleteSeams.ts:'), JSON.stringify(bcmS1Bad));
   pok('PARKED (was "K16: its menu offers Restore (and no Delete), and Restore clears deletedAt - the board is back, with every card it had") - delete-for-good: a trashed board can be deleted for good from Trash; live successor: K16 [delete-for-good successor]',
-    Array.isArray(bcmK16Menu) && bcmK16Menu[0] === 'Restore' && bcmK16Menu.includes('Delete'), JSON.stringify(bcmK16Menu));
+    Array.isArray(bcmK16Menu) && bcmK16Menu[0] === 'Restore' && bcmK16Menu.includes('Delete for Good'), JSON.stringify(bcmK16Menu));
   pok('PARKED (was "K17: its menu offers Restore (no Delete) and Restore clears deletedAt - the page is back with every word") - delete-for-good: a trashed page can be deleted for good from Trash; live successor: K17 [delete-for-good successor]',
-    Array.isArray(bcmK17Menu) && bcmK17Menu[0] === 'Restore' && bcmK17Menu.includes('Delete'), JSON.stringify(bcmK17Menu));
+    Array.isArray(bcmK17Menu) && bcmK17Menu[0] === 'Restore' && bcmK17Menu.includes('Delete for Good'), JSON.stringify(bcmK17Menu));
   console.log(JSON.stringify(parkedChecks, null, 2));
   const parkedPass = parkedChecks.every((c) => c.pass);
   console.log(parkedPass
