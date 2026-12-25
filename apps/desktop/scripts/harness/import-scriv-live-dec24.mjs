@@ -92,6 +92,8 @@ await withHarness(async (app) => {
     await until("!window.__was && typeof window.wrizoCreateJournalPage === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);
     // no file server answers here: her pictures stay on the device, as they do when she has no connection
     await ev("const real = window.fetch.bind(window); window.fetch = (u, o) => (String(u && u.url ? u.url : u).includes('/api/file') ? Promise.reject(new TypeError('offline')) : real(u, o)); null");
+    // her first Project stands before the seed, so she has two and is asked which (with one there is no question: Fable, Dec 25, on the walk)
+    await app.waitFor("/top-set-/.test(localStorage.getItem('writer-studio-projects') || '')", { label: 'her first Project', timeout: 30000 }).catch(() => {});
     const ids = await ev(`(() => { const W = window; const d = W.wrizoCreateDrawer('Harbor Books'); const now = '2026-05-01T00:00:00.000Z';
       W.wrizoApplyRemoteProject({ id: 'auto-set-' + d.id, title: 'Harbor Books', type: 'creative', storyPlanId: null, drawerId: d.id, createdAt: now, updatedAt: now });
       W.wrizoCreateJournalPage({ id: 'here', text: 'Salt on his coat.', createdAt: new Date().toISOString(), origin: 'loose', source: 'page', pageType: 'manuscript' }); W.wrizoFlushNow(); return { drawer: d.id, auto: 'auto-set-' + d.id }; })()`);
