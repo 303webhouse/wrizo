@@ -157,7 +157,9 @@ await withHarness(async (app) => {
     return { studio: t('.wz-ink-studio'), rows: t('[data-ink-row]'), exportDoor: t('.wz-ink-export'), papers: t('.wz-ink-paper-choice'), kinds: t('.wz-ink-export-kind') };`);
   // parked (INK, Dec 24, VISUAL 8.4: SVG is Export's third kind):
   // ok('K9 what stays words reads as before', wordy.studio.join() === 'Studio' && wordy.rows.join() === 'Brushes,Colour,Shapes,Frames,Lettering' && wordy.exportDoor.join() === 'Export' && wordy.papers.join() === 'As shown,On white,No background' && wordy.kinds.join() === 'PNG,PDF', wordy);
-  ok('K9 what stays words reads as before', wordy.studio.join() === 'Studio' && wordy.rows.join() === 'Brushes,Colour,Shapes,Frames,Lettering' && wordy.exportDoor.join() === 'Export' && wordy.papers.join() === 'As shown,On white,No background' && wordy.kinds.join() === 'PNG,PDF,SVG', wordy);
+  // PARKED (Fable, Dec 24, L117: American spelling in the whole app). As it stood:
+  //>ok('K9 what stays words reads as before', wordy.studio.join() === 'Studio' && wordy.rows.join() === 'Brushes,Colour,Shapes,Frames,Lettering' && wordy.exportDoor.join() === 'Export' && wordy.papers.join() === 'As shown,On white,No background' && wordy.kinds.join() === 'PNG,PDF,SVG', wordy);
+  ok('K9 what stays words reads as before', wordy.studio.join() === 'Studio' && wordy.rows.join() === 'Brushes,Color,Shapes,Frames,Lettering' && wordy.exportDoor.join() === 'Export' && wordy.papers.join() === 'As shown,On white,No background' && wordy.kinds.join() === 'PNG,PDF,SVG', wordy);
 
   const themes = [];
   for (const theme of ['flux', 'machina', 'plateau']) {

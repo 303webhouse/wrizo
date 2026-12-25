@@ -146,7 +146,9 @@ await withHarness(async (app) => {
   ok("PR1 the Presets control lists the live three by the draft's names, then the first slice's twelve (PRESETS-B, Nov 23); it opens and closes",
     // PARKED (PRESETS-B, Dec 16: Plans is on in Machina for everyone, so the list ends with the genre set, Mystery). The former line, verbatim:
     //>    closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid" && shut === false, { closed, names, shut });
-    closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery" && shut === false, { closed, names, shut });
+    // PARKED (Fable, Dec 24, L117: the six genre sets of PRESETS-B close the list after Mystery). As it stood:
+    //>closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery" && shut === false, { closed, names, shut });
+    closed.btn && !closed.list && names.join('|') === "Stasis Theory|The Hero's Journey|Three-Act Structure|Story Circle|Seven-Point|Freytag's Pyramid|Fifteen Beats|Scene–Sequel|Toulmin|Rogerian|Classical Oration|CARS: Create a Research Space|IMRaD|Answer First|Inverted Pyramid|Mystery|Romance|Fantasy|Science Fiction|Thriller|Horror|Historical" && shut === false, { closed, names, shut });
 
   // ---- PR2 ----
   const boardBefore = await planBoard(app, 'pr-e');

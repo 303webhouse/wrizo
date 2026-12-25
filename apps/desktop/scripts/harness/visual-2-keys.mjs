@@ -88,6 +88,8 @@ await withHarness(async (app) => {
 
     await key('e');
     await sleep(1500);
+    // her words reach the store at her pause (up to 2.5 s since storage step 2): wait for them, not for a clock (Fable, Dec 24, L117)
+    await app.waitFor(`((window.__vi3.entry(${JSON.stringify(id)}) || {}).text || '').length > ${WORDS.length}`, { label: 'the letter in the store', timeout: 8000 }).catch(() => {});
     const typed = await page();
     ok('K2 a Page, pen on: a typed "e" still puts the pen down and lands in her words, no stroke changed', (await paper()) !== 'ink' && typed.text.length === WORDS.length + 1 && typed.text.includes('e') && shape(typed.strokes) === shape(two.strokes), { paper: await paper(), text: typed.text });
 
