@@ -120,6 +120,11 @@ export async function walk(look, sizes) {
       await tap('.forward-only-editor', { wait: 400 });
       await type(firstWords, 2500);
       await see('first-hundred-words');
+      // she stays in Free Write after the first words: the way out shows when the mouse moves
+      await app.mouseMove(w / 2, h - 60); await sleep(500); await app.mouseMove(w / 2 + 40, h - 80); await sleep(900);
+      await see('free-write-mouse');
+      if (await tapName(/^Leave Free Write$/i, { quiet: true, wait: 2500 })) await see('left-free-write');
+      else { console.log('NOTE no Leave Free Write to press'); await app.key('Escape'); await sleep(2000); await see('after-escape'); }
       if (await ev("!!document.querySelector('.wz-intake-pick')")) {
         await tap('.wz-intake-pick', { wait: 3000 });
         await see('theme-tiles');
@@ -223,7 +228,8 @@ export async function walk(look, sizes) {
       await tap('.forward-only-editor', { wait: 500 });
       await type('Keeping the Light: Why Keepers Stayed');
       const aa = async (sel) => {
-        if (!(await ev("!!document.querySelector('[data-text-menu]')"))) await tap('.wz-sliver-grip', { wait: 1000 });
+        const p = await at(`[data-text-menu] ${sel}`);
+        if (!p || p.top) await tap('.wz-sliver-grip', { wait: 1500 });
         return tap(`[data-text-menu] ${sel}`, { wait: 900 });
       };
       await tap('.wz-sliver-grip', { wait: 1200 });
@@ -248,8 +254,7 @@ export async function walk(look, sizes) {
       await type('The pay was small, and the stair was long, and they stayed.', 1500);
       await see('paper-typed');
       // the paper's Style Guide, as a student would set it
-      await tap('.wz-sliver-grip', { quiet: true, wait: 400 });
-      if (!(await ev("!!document.querySelector('[data-text-menu]')"))) await tap('.wz-sliver-grip', { wait: 1000 });
+      if (!(await at('[data-text-menu] [data-para-pick="h1"]'))) await tap('.wz-sliver-grip', { wait: 1500 });
       await tapName(/Style Guide/i, { quiet: true, within: '[data-text-menu]', wait: 1200 });
       await see('paper-style-guide');
       await tapName(/MLA/, { quiet: true, wait: 1500 });
