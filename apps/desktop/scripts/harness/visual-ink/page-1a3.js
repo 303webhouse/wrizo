@@ -11,7 +11,16 @@
   const until = async (fn, ms = 6000) => { for (let i = 0; i < ms / 100; i++) { if (fn()) return true; await sleep(100); } return false; };
   // Arbor draws its tabs as folder tabs beside the drawer, outside .wz-sliver; its first tab is Format
   const tabs = () => all('[id^="wz-sliver-tab-"]').map((t) => t.id.replace('wz-sliver-tab-', '').replace('format', 'text'));
-  const tab = async (name) => { const t = q('#wz-sliver-tab-' + name) || (name === 'text' ? q('#wz-sliver-tab-format') : null); if (t) t.click(); await sleep(450); return !!t; };
+  // PARKED (INK, Dec 25: as in page.js: a Board's Draw square is its Ink tab, and the open menu's own icon shuts it). As it stood, verbatim:
+  //> const tab = async (name) => { const t = q('#wz-sliver-tab-' + name) || (name === 'text' ? q('#wz-sliver-tab-format') : null); if (t) t.click(); await sleep(450); return !!t; };
+  const menuOpen = () => !!q('.wz-sliver-panel') && q('.wz-sliver-panel').getAttribute('data-open') === 'true';
+  const tab = async (name) => {
+    const draw = name === 'ink' && q('[data-board-edge="draw"]');
+    if (draw) { if (!menuOpen()) { draw.click(); await sleep(450); } return true; }
+    const t = q('#wz-sliver-tab-' + name) || (name === 'text' ? q('#wz-sliver-tab-format') : null);
+    if (t && !(menuOpen() && t.getAttribute('aria-selected') === 'true')) t.click();
+    await sleep(450); return !!t;
+  };
   const stage = async (mode) => { await v().click(`.desk-mode-tab[data-mode-key="${mode}"]`, 900); };
 
   /** A Doc page open in BUILD with the Front menu out. It is a Journal page unless `home` says where it lives (it needs `words`). */

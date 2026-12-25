@@ -309,10 +309,14 @@ try {
 
     // INK
     await openBoard('ink');
-    const gripAt = await middleOf('.wz-sliver-grip');
+    // PARKED (INK, Dec 25: a Board's Ink is behind its Draw square: one press, no handle and no tab). As it stood, verbatim:
+    //> const gripAt = await middleOf('.wz-sliver-grip');
+    //> if (gripAt) await click(gripAt);
+    //> const tabAt = await js(`(() => { const e = [...document.querySelectorAll('.wz-drawer-tab')].find((b) => /ink/i.test(b.textContent)); if (!e) return null; const r = e.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); return e.contains(document.elementFromPoint(x, y)) ? { x, y } : null; })()`);
+    //> if (tabAt) await click(tabAt);
+    const gripAt = await middleOf('[data-board-edge="draw"]');
     if (gripAt) await click(gripAt);
-    const tabAt = await js(`(() => { const e = [...document.querySelectorAll('.wz-drawer-tab')].find((b) => /ink/i.test(b.textContent)); if (!e) return null; const r = e.getBoundingClientRect(); const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); return e.contains(document.elementFromPoint(x, y)) ? { x, y } : null; })()`);
-    if (tabAt) await click(tabAt);
+    const tabAt = null;
     const penOut = await until("document.querySelector('.wz-board-ink-sheet')?.dataset.ink === 'true'");
     const over = await spot(0.25, 0.2);
     const inked = await dropOn('ink', [F.png], { p: over });

@@ -119,8 +119,10 @@ await withHarness(async (app) => {
     await run(app, `window.wrizoCreateJournalPage(${JSON.stringify({ id: bid, text: 'Board', pageType: 'board', boxes: [], strokes: [], origin: 'loose', source: 'page' })}); window.wrizoFlushNow(); location.hash = '#/page/${bid}';`);
     await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'the Board', timeout: 20000 });
     await sleep(1500);
-    if (await run(app, "return document.querySelector('.wz-sliver-grip')?.getAttribute('aria-expanded') === 'false';")) await press('.wz-sliver-grip', 700);
-    await press('#wz-sliver-tab-ink', 1500);
+    // PARKED (INK, Dec 25: a Board's Ink is behind its Draw square). As it stood, verbatim:
+    //> if (await run(app, "return document.querySelector('.wz-sliver-grip')?.getAttribute('aria-expanded') === 'false';")) await press('.wz-sliver-grip', 700);
+    //> await press('#wz-sliver-tab-ink', 1500);
+    await press('[data-board-edge="draw"]', 1500);
     const entry = (id) => run(app, `await new Promise((r) => setTimeout(r, 2400)); window.wrizoFlushNow(); return window.__vi3.entry(${JSON.stringify(id)});`);
     await surface(`${theme} Board`, '.wz-board-ink-sheet', '.wz-sliver-panel .wz-ink-eraser', async () => (await entry(bid))?.strokes ?? []);
 
