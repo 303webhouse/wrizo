@@ -297,6 +297,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
               <button type="button" className="wz-set-head" aria-expanded={isOpen} onClick={() => setFolded(f => ({ ...f, [set.id]: isOpen }))}>
                 <ThemeIcon id="cartridge" fallback={null} size={14} /><span className="wz-set-name">{set.title}</span>
                 <span className="wz-set-count">{group.items.length}</span>
+                {inList && <span className="wz-one-chev" aria-hidden="true">{isOpen ? '⌄' : '›'}</span>}
               </button>
             )}
             {isOpen && (
@@ -321,11 +322,11 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
       )}
       {place.kind === 'drawer' && place.id !== UNSORTED && (
         naming ? (
-          <input className="wz-sections-newset-input" autoFocus aria-label={t('sectionsNewSetName')} placeholder={t('sectionsNewSetName')}
+          <input className="wz-sections-newset-input" autoFocus aria-label={t(inList ? 'olFolderName' : 'sectionsNewSetName')} placeholder={t(inList ? 'olFolderName' : 'sectionsNewSetName')}
             onKeyDown={(ev) => { if (ev.key === 'Enter') addSet((ev.target as HTMLInputElement).value); else if (ev.key === 'Escape') setNaming(false); }}
             onBlur={() => setNaming(false)} />
         ) : (
-          <button type="button" className="wz-sections-newset wz-cascade-link" onClick={() => setNaming(true)}>{t('sectionsNewSet')}</button>
+          <button type="button" className="wz-sections-newset wz-cascade-link" onClick={() => setNaming(true)}>{t(inList ? 'olNewFolder' : 'sectionsNewSet')}</button>
         )
       )}
       {!inList && <div className="wz-sections-presets">

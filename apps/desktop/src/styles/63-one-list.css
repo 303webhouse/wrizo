@@ -5,10 +5,10 @@
 :root .desk-frame-stage--prose > .desk-frame-cascade-anchor > .wz-cascade-panel[data-category]:has(> .wz-onelist):not([data-visible='false']){
   width:min(560px, 40vw, var(--wz-rail-room, 560px)); max-width:min(560px, 40vw, var(--wz-rail-room, 560px)); min-width:min(300px, 86vw); position:relative;
 }
-/* the head is the × alone, at the top right: the tabs say where she is */
-:root .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head{ position:absolute; top:14px; right:8px; z-index:4; margin:0; padding:0; border:0; background:none; }
+/* the head is the × alone, at the top right, at the size and place it has in Settings, with a 36 px press: no line, no stub (Fable, 4:05 am) */
+:root:root:root:root .wz-cascade-panel[data-category]:has(> .wz-onelist) > .wz-cascade-panel-head{ position:absolute; top:4px; right:4px; z-index:4; margin:0; padding:0; border:0; background:none; }
 .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > :not(.wz-cascade-dock-btn){ display:none; }
-:root .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > .wz-cascade-dock-btn{ width:36px; height:36px; }
+:root:root .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > .wz-cascade-dock-btn{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; font-size:14px; }
 .wz-onelist{ --one-fill:var(--drawn-fill, color-mix(in srgb, currentColor 6%, transparent)); --one-quiet:var(--drawn-quiet, color-mix(in srgb, currentColor 62%, transparent)); --one-hair:color-mix(in srgb, currentColor 12%, transparent);
   display:flex; flex-direction:column; gap:14px; padding:14px 20px 20px; font-size:15px; font-family:var(--font-contentLabel, 'IBM Plex Sans', sans-serif); }
 :root[data-theme='plateau'] .wz-onelist{ font-family:'Alegreya Sans', var(--font-contentLabel, sans-serif); }
@@ -52,6 +52,10 @@
 .wz-one-held > .wz-cascade-panel-body{ padding:0; margin:0; overflow:visible; height:auto; flex:none; }
 .wz-one-held .wz-reorg-row{ display:flex; align-items:center; gap:2px; }
 .wz-one-held .wz-reorg-row-open{ flex:1; min-width:0; }
-.wz-one-foot{ display:flex; flex-direction:column; gap:6px; margin-top:24px; }
+/* one head on every tab: what stands under it is laid out the same way */
+:root .wz-onelist > .wz-one-pages{ display:flex; flex-direction:column; gap:14px; padding:0; margin:0; }
+/* a Page's name above her Boards: at the left, with the small arrow a row has when it can open (Fable, 4:05 am) */
+:root .wz-onelist .wz-one-held .wz-set-head{ justify-content:flex-start; gap:8px; margin:12px 0 4px; padding-left:10px; padding-right:10px; text-align:left; }
+:root .wz-onelist .wz-one-held .wz-set-head .wz-set-name{ flex:1; min-width:0; text-align:left; }
 /* a count under the Page is the door to the Session */
 [data-session-door]{ cursor:pointer; pointer-events:auto; }

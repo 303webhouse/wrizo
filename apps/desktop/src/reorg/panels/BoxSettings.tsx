@@ -13,9 +13,10 @@ const SWATCH_NAMES: DeskTermId[] = ['reorgSwatchPale', 'reorgSwatchGrey', 'reorg
 // ARBOR's six are named by the slots' words (Olive .. Iron in Arbor's table): the same cloths as a Section's tag
 const ARBOR_SWATCH_NAMES: DeskTermId[] = ['reorgTagA', 'reorgTagB', 'reorgTagC', 'reorgTagD', 'reorgTagE', 'reorgTagF'];
 
-export function BoxSettings({ id, name }: { id: string | null; name: string }) {
+// In the one list (piece E) it is asked for from a Project's menu: it comes open (startOpen), and its head puts it away (onClose).
+export function BoxSettings({ id, name, startOpen, onClose }: { id: string | null; name: string; startOpen?: boolean; onClose?: () => void }) {
   const { t } = useDeskLexicon();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!startOpen);
   const look = useBoxes()[id ?? ''] || {};
   const file = useRef<HTMLInputElement>(null);
   const swatches = useSwatches();
@@ -33,7 +34,7 @@ export function BoxSettings({ id, name }: { id: string | null; name: string }) {
   };
   return (
     <section className="wz-reorg-box-settings" data-box-settings={id} data-open={open ? 'true' : 'false'}>
-      <button type="button" className="wz-reorg-box-settings-head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="wz-reorg-box-settings-head" aria-expanded={open} onClick={() => { if (open && onClose) { onClose(); return; } setOpen((o) => !o); }}>
         <span className="wz-reorg-box-settings-caret" aria-hidden="true">{open ? 'v' : '›'}</span>
         <span className="wz-reorg-box-settings-title">{t('reorgBoxSettings')}</span>
         <span className="wz-reorg-box-settings-for">{name}</span>
