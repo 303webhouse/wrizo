@@ -85,7 +85,7 @@ try {
           await at(mid(r[s].grip)); await sleep(420); const o = await see();
           await pressAt(o[s].tabs[first].box, 1300); await away(W, H);
           const v = await see(), m = v[s], lit = m.tabs.filter((x) => x.bg === m.tabs[first]?.bg).length;
-          const beyond = !!m.panel && (s === 'L' ? near(m.panel.r, m.tabs[0].box.l, 2) && m.panel.r <= v.page.l - sq + 2 : near(m.panel.l, m.tabs[0].box.r, 2) && m.panel.l >= v.page.r + sq - 2) && m.panel.l >= -1 && m.panel.r <= W + 1;
+          const beyond = !!m.panel && (s === 'L' ? near(m.panel.r, m.tabs[0].box.l, 2) && m.panel.r <= v.page.l - sq + 2 : near(m.panel.l, m.tabs[0].box.r, 2) && m.panel.l >= v.page.r + sq - 2) && m.panel.l >= -2 && m.panel.r <= W + 2;   // the tabs stand outside the Page's ring now (E1b), so on a laptop, where the menu fills the room to the window's edge, 1.2 px of its own empty margin lie past it
           ok(`${tag} E3 ${name}: the menu opens beyond its icons; they stay; its word at the head, 22 px; the × there`, m.open && beyond && m.seen > 0.85 && m.tabs[first].on && (theme === 'plateau' || lit === 1) && m.head?.word === m.tabs[first].word && near(m.head.fs, 22, 0.1)
             && near(m.grip.w, 36) && near(m.grip.h, 36) && m.grip.r <= m.panel.r + 1 && m.grip.l >= m.panel.l && m.grip.r >= m.panel.r - 30 && m.grip.t <= m.panel.t + 30, { page: v.page, panel: m.panel, icons: m.tabs[0]?.box, x: m.grip, head: m.head, lit, seen: m.seen });
           marks.push(...m.tabs.map((x) => [x.id, x.on, Math.round(contrast(x.ink, x.ground) * 10) / 10, x.aa]));
