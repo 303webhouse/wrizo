@@ -19,8 +19,25 @@ import './findOrDo.css';
 let shown = false;
 const subs = new Set<() => void>();
 const tell = () => subs.forEach((l) => l());
-export function openFind(): void { if (!shown) { shown = true; tell(); } }
-export function closeFind(): void { if (shown) { shown = false; tell(); } }
+// where she was as the box opened: shutting it without picking anything puts her back there, her caret where it stood (the Page is primary)
+let held: { el: HTMLElement | null; ranges: Range[] } | null = null;
+export function openFind(): void {
+  if (shown) return;
+  const sel = window.getSelection();
+  held = { el: document.activeElement as HTMLElement | null, ranges: sel ? Array.from({ length: sel.rangeCount }, (_, i) => sel.getRangeAt(i).cloneRange()) : [] };
+  shown = true; tell();
+}
+export function closeFind(leaving = false): void {
+  if (!shown) return;
+  shown = false; tell();
+  const was = held; held = null;
+  if (leaving || !was?.el?.isConnected) return;
+  window.setTimeout(() => {
+    was.el!.focus({ preventScroll: true });
+    const sel = window.getSelection();
+    if (sel && was.ranges.length && was.ranges.every((r) => r.startContainer.isConnected)) { sel.removeAllRanges(); was.ranges.forEach((r) => sel.addRange(r)); }
+  }, 0);
+}
 const useShown = (): boolean => useSyncExternalStore((l) => { subs.add(l); return () => { subs.delete(l); }; }, () => shown);
 
 /** The tools offered before she types (the field seat: "suggests some"). */
@@ -109,14 +126,14 @@ export function FindOrDo() {
   if (!open || quiet) return null;
 
   const goWork = (f: Found): void => {
-    closeFind();
+    closeFind(true);
     const e = getJournalEntry(f.entryId);
     if (!e) return;
     if (f.boxId) wantCard(f.entryId, f.boxId);
     if (f.entryId !== here) navigate(routeForEntry(e));
   };
   const goTool = (x: FindTool): void => {
-    closeFind();
+    closeFind(x.go !== 'export' && x.go !== 'shortcuts');
     if (x.go === 'export') { if (here) openExportWindow(here); return; }
     if (x.go === 'replace') { openSearch('bar'); toggleReplace(); return; }
     if (x.go === 'notes') { navigate('/journal'); return; }
