@@ -41,7 +41,8 @@
 :root[data-nomad][data-theme='nomad'] .wz-who-pick button:is(:hover, :focus-visible){ border-color:var(--nomad-act); }
 /* the middle (its 8 px of side room are for the rings, which a column that scrolls would cut) */
 :root[data-nomad][data-theme='nomad'] .wz-who-mid{ padding:2px 8px 0; margin:0 -8px; overflow-x:hidden; }
-:root[data-nomad][data-theme='nomad'] :is(.wz-who-mid, .wz-who-lines, .wz-who.beside){ scrollbar-width:thin; scrollbar-color:color-mix(in srgb, var(--nomad-muted) 45%, transparent) transparent; }
+/* the app's own bar, thumb only (02-scrollbars.css; #128): `scrollbar-width:thin`, which 67-character.css sets, hands a bar to the browser, and the browser's has arrow buttons */
+:root[data-nomad][data-theme='nomad'] .wz-who.beside, :root[data-nomad][data-theme='nomad'] .wz-who :is(.wz-who-mid, .wz-who-lines, .wz-who-castscroll), :root[data-nomad][data-theme='nomad'] .wz-who .wz-who-family .wz-who-chart{ scrollbar-width:auto; scrollbar-color:auto; --wz-sb-thumb:color-mix(in srgb, var(--nomad-muted) 45%, transparent); --wz-sb-track:transparent; }
 :root[data-nomad][data-theme='nomad'] .wz-who-house{ font-family:var(--font-ui); font-weight:500; font-size:18px; }
 :root[data-nomad][data-theme='nomad'] .wz-who textarea.wz-who-name{ display:block; width:100%; margin:0; padding:0; border:0; background:none; resize:none; overflow:hidden; color:var(--nomad-ink); font-family:var(--font-ui); font-weight:700; font-size:60px; line-height:1.1; letter-spacing:-.012em; field-sizing:content; }
 :root[data-nomad][data-theme='nomad'] .wz-who textarea.wz-who-name.long{ font-size:40px; }
@@ -86,7 +87,7 @@
 :root[data-nomad][data-theme='nomad'] .wz-who-year:is(:hover, :focus-visible) > span{ color:var(--nomad-act-word); }
 /* the Cast, on the ridge */
 :root[data-nomad][data-theme='nomad'] .wz-who-cast{ background:none; }
-:root[data-nomad][data-theme='nomad'] .wz-who-castscroll{ scrollbar-color:#8A6A48 transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-who .wz-who-castscroll{ --wz-sb-thumb:#8A6A48; }
 :root[data-nomad][data-theme='nomad'] .wz-who-castscroll > svg{ will-change:transform; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-who-stand > g{ filter:drop-shadow(0 0 3.4px rgba(244, 228, 196, .85)) drop-shadow(0 0 3.4px rgba(244, 228, 196, .85)); }
 :root[data-nomad][data-theme='nomad'] .wz-who-sheet{ fill:#F1E6CF; }
