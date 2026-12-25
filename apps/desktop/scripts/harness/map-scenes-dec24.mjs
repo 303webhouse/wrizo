@@ -5,6 +5,7 @@
 //   B4  kept again, it is the same after a reload; the dice tray's Terrain tab brings the tray back at Star Chart, not the brushes
 //   B5  a kept town in Flux, Arbor and Nomad: its picture comes from the worker, in the look in force
 //   B6  the tray at 2560 and at 1366 stands within the Board's window
+//   B7  at 2560 the picture reaches the sheet's right edge: no scroll bar down its side, and the wheel still scrolls the Board
 // RED on the tree without the build (there is no kind to press). Frames go to $RUNNER_TEMP/suite/map-scenes. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-scenes-dec24.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -126,6 +127,22 @@ await withHarness(async (app) => {
     fits[width] = !!tray && !!wrap && !!kind && tray.l >= wrap.l - 1 && tray.r <= wrap.r + 1 && tray.b <= wrap.b + 1 && kind.r <= tray.r + 1;
   }
   ok('B6 the tray with its three kinds stands within the Board\'s window at 2560 and at 1366', fits[2560] && fits[1366], fits);
+
+  await board(null, 2560, 1250);
+  await press('[data-beginning=terrain]', 1500);
+  await press('[data-terrain-kind=town]', 2000);
+  await press('[data-terrain-keep]', 600);
+  await kept(); await sleep(1500);
+  const edge = () => ev(`(() => { const w = document.querySelector('.board-canvas-wrap'), c = w?.querySelector('.board-canvas'); if (!c) return null; const s = getComputedStyle(w);
+    return { bar: Math.round(w.offsetWidth - w.clientWidth - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth)), canvas: Math.round(c.getBoundingClientRect().width), inner: w.clientWidth, tall: w.scrollHeight - w.clientHeight, at: w.scrollTop }; })()`);
+  const top = await edge();
+  const w = await rect('.board-canvas-wrap');
+  if (w) await app.cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: Math.round(w.r - 300), y: Math.round(w.t + w.h / 2), deltaX: 0, deltaY: 160 });
+  await sleep(900);
+  const down = await edge();
+  await shot('edge-2560');
+  ok('B7 at 2560 the picture reaches the sheet\'s right edge: no scroll bar down its side, and the wheel still scrolls the Board',
+    !!top && top.bar === 0 && top.canvas >= top.inner - 1 && top.tall > 0 && !!down && down.at > top.at, { top, down });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
