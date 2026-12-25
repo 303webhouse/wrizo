@@ -10,7 +10,8 @@ import type { GuideNode } from '../presetGuide';
 import { projectTree } from '../projects/projectGuide';
 import { projectType } from '../projects/projectTypes';
 import { presetBar } from './myPresets';
-import { GENRE_SETS, PLAN_PRESETS, type PlanPreset } from './planPresets';
+import { GENRE_SETS, type PlanPreset } from './planPresets';
+import { presetsFor } from './PresetsMenu';
 
 // THE BUILT-INS BESIDE MY PRESETS (PRESETS-B, Dec 15; mockup A1: "the built-in doors down the left, My Presets under them, in one picker"). Each place that opens PresetPicker.tsx hands it its own doors from here:
 // the Plan tab its structures and sets, a Board the doors of its Presets window (all but the Guide, which opens only from its own door in that window), the New Project guide its first answers. (The New Page box's doors are the picker's own.)
@@ -36,7 +37,7 @@ const bar = (i: number, level: number, length: number) => <span key={i} classNam
 
 const GUIDE_PATH = 'M7 1.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11zM9.2 4.8L8 8L4.8 9.2L6 6z';
 
-export function planDoors(t: Say, fill: (preset: PlanPreset) => void): BuiltInDoor[] {
+export function planDoors(t: Say, fill: (preset: PlanPreset) => void, kind = ''): BuiltInDoor[] {
   const door = (id: string, word: DeskTermId, path: string, list: readonly PlanPreset[]): BuiltInDoor => ({
     id, word: t(word), path, action: 'myPresetFill',
     cards: () => list.map((p) => {
@@ -46,7 +47,7 @@ export function planDoors(t: Say, fill: (preset: PlanPreset) => void): BuiltInDo
     use: (cardId) => { const p = list.find((x) => x.id === cardId); if (p) fill(p); },
   });
   return [
-    door('structures', 'myPresetStructures', 'M2 2.5h10M4.5 5.5h7.5M4.5 8.5h7.5M2 11.5h10', PLAN_PRESETS),
+    door('structures', 'myPresetStructures', 'M2 2.5h10M4.5 5.5h7.5M4.5 8.5h7.5M2 11.5h10', presetsFor(kind)),   // the Page's own kind stands first, as in the Plan's list (Fable, Dec 25)
     door('sets', 'planSetHead', 'M2 4h7v8H2zM5 4V2h7v8H9', GENRE_SETS),
   ];
 }
@@ -112,6 +113,6 @@ export function projectDoors(t: Say, o: { start: (typeId: string, pilot: string 
       },
       use: (cardId) => { const [type, pilot] = cardId.split(':'); o.start(type, pilot ?? null); },
     })),
-    { id: 'guide', word: t('guideRow'), path: GUIDE_PATH, go: o.guide },
+    { id: 'guide', word: t('nwNotSure'), path: GUIDE_PATH, go: o.guide },
   ];
 }

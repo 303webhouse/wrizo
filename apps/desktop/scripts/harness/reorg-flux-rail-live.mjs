@@ -335,7 +335,9 @@ await withHarness(async (app) => {
   const meters = await app.evalJs("(() => { const a = document.querySelector('[data-reorg-default=\"progress\"] .wz-reorg-default-label'), b = [...document.querySelectorAll('[data-session-row] .wz-reorg-default-label')].map((e) => e.textContent.trim()); return { doc: a ? a.textContent.trim() : null, session: b }; })()");
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: a "skin" is a "theme"): the original, verbatim:
   // ok('R21 the two meter switches read apart: "Show the meter" and "Use the skin\'s meter"', !!meters && meters.doc === 'Show the meter' && meters.session.includes("Use the skin's meter"), meters);
-  ok('R21 [successor] the two meter switches read apart: "Show the meter" and "Use the theme\'s meter"', !!meters && meters.doc === 'Show the meter' && meters.session.includes("Use the theme's meter"), meters);
+  //> ok('R21 [successor] the two meter switches read apart: "Show the meter" and "Use the theme\'s meter"', !!meters && meters.doc === 'Show the meter' && meters.session.includes("Use the theme's meter"), meters);
+  // SUPERSEDED (FIX, Dec 25; Fable, 12:31: one set of words in Settings, in every look): the line above as it stood
+  ok('R21-2 [successor] the two meter switches read apart, in the one set of words: "Progress Bars" and "Use the Theme\'s Progress Tracker"', !!meters && meters.doc === 'Progress Bars' && meters.session.includes("Use the Theme's Progress Tracker"), meters);
   await openDoor('reorg-unfiled');
   // SUPERSEDED (Nick, Dec 4: icons before words; Fable, 8:32 pm: Flux's Board views and Shelf acts become icons). flux-icons-dec4.mjs reads the pop-up. The line(s) as they stood, verbatim:
   // const named = await app.evalJs("(() => { const f = document.querySelector('[data-unfiled-file]'), t = document.querySelector('[data-unfiled-trash]'); return f && t ? [(f.innerText || '').trim(), (t.innerText || '').trim()] : null; })()");

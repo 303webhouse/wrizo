@@ -1,4 +1,4 @@
-// HAND OVER, READ ONLY: THE TWO SCREENS (MOBILE-B; Fable, hand-over-brief-dec24.md, part 2; MOBILE's screens 7 and 8). Show: her Sections, nothing ticked, a code for this sitting, and the one honest line. Then the
+// HAND OVER, READ ONLY: THE TWO SCREENS (MOBILE-B; Fable, hand-over-brief-dec24.md, part 2; MOBILE's screens 7 and 8). Show: her Sections, nothing ticked (a lone one is), a code for this sitting, and the one honest line. Then the
 // piece alone: a lock, the text smaller or larger, Done Reading. No Library, no Plan, no Board, no way to her other work: Back, a swipe, a typed address and a link all stay here, and nothing can be changed. Her
 // Comments, highlights and struck words are not in it. Leaving takes the code; after a reload or a closed app there is no code (it was in memory), and leaving takes her own sign-in, as the same account.
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
@@ -13,9 +13,9 @@ export interface ShownPart { id: string; name: string }
 const Lock = () => <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M6 11h12v10H6zM9 11V7a3 3 0 0 1 6 0v4" /></svg>;
 const digits = (s: string): string => s.replace(/\D/g, '').slice(0, 4);
 
-/** Which Sections, and the code. Everything starts unticked. */
+/** Which Sections, and the code. Everything starts unticked, but where there is only one Section it is ticked already (Fable, Dec 25). */
 export function ShowPicker({ t, parts, onGo }: { t: T; parts: ShownPart[]; onGo: (ids: string[], code: string) => void }): ReactNode {
-  const [ticked, setTicked] = useState<readonly string[]>([]);
+  const [ticked, setTicked] = useState<readonly string[]>(() => (parts.length === 1 ? [parts[0]!.id] : []));
   const [code, setCode] = useState('');
   const ready = ticked.length > 0 && code.length === 4;
   return (

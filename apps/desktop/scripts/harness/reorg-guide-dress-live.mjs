@@ -102,7 +102,9 @@ const openGuide = async (app) => { await read(app, 'await window.__g.openDocs()'
 
 // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
 // const HEAD = { machina: 'Guide · Intake', plateau: 'The Guide', flux: 'Guide // Diagnostic' };
-const HEAD = { machina: 'Guide', plateau: 'Guide', flux: 'Guide' };
+// SUPERSEDED (PRESETS-B, Dec 25: the window that "Not Sure?" opens is headed "Not Sure?", one name for one thing (Fable, 11:09 am)). As it stood:
+//> const HEAD = { machina: 'Guide', plateau: 'Guide', flux: 'Guide' };
+const HEAD = { machina: 'Not Sure?', plateau: 'Not Sure?', flux: 'Not Sure?' };
 const SIX = ['Story', 'Script', 'Poem', 'Essay or Memoir', 'Paper for School', 'Something for Work'];
 const BRASS = /rgb\((255, 152, 0|179, 95, 0|201, 162, 39)\)/;
 

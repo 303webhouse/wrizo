@@ -17,3 +17,9 @@
 /* ---------- the old New Project page (pages/CreateProject.tsx): only an old link leads there now, but its cream title could not be seen on the sand and its boxes stayed black ---------- */
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .create-picker{ --cp-panel:var(--nomad-card); --cp-line:color-mix(in srgb, var(--nomad-muted) 36%, transparent); --cp-light:var(--nomad-ink); --cp-accent:var(--nomad-act-word); --cp-tan:var(--nomad-muted); --cp-tan-mid:var(--nomad-muted); --cp-tan-faint:var(--nomad-muted); }
 :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .create-picker{ --cp-tan-mid:var(--nomad-ink); --cp-tan-faint:var(--nomad-ink); }
+
+/* ---------- the foot of a Page with a goal (components/PlainTracker.tsx, DictateButton.tsx): the count and its bar had the plain tracker's gray, 1.4 to 1 on the sand by day, and Dictate stood on top of them (a poet's walk, Dec 25) ---------- */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .plain-tracker{ --pt:var(--nomad-muted); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .plain-tracker, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .wz-dictate{ --pt:var(--nomad-ink); color:var(--nomad-ink); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .plain-tracker-tick{ background:var(--nomad-act); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-foottool{ bottom:34px; }
