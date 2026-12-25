@@ -178,3 +178,7 @@
 +   // MAPS (Nick's yes, Dec 24): a name along a line (store/inkAlong.ts): its points are the line she drew, `letter` holds her words; 'look' sets them in the map's capitals, 'typed' as she typed them. An older
 +   // copy shows her words in the box round the line.
 +   along?: 'look' | 'typed';
+# ARROWS BETWEEN CARDS (VISUAL-B, Dec 24; Nick's yes, 5:12 pm): a connection Box may say which end wears the head, and her word; boxes jsonb, zero schema.
++   // ARROWS BETWEEN CARDS (Nick's yes, Dec 24, 5:12 pm): which end of a line wears the head, and her word on it. Both absent on a plain line; no color, kind or date. components/board/Arrows.tsx.
++   arrow?: 'a' | 'b';   // kind 'connection' — 'b': it points at connB
++   word?: string;       // kind 'connection' — her word, 40 characters at most

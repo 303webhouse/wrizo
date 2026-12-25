@@ -3999,5 +3999,9 @@ export const CANONICAL_CHROME = {
   // THE SCRIPT CHANGED (VISUAL-B, Dec 24; the brief's words). PROPOSED, the Wrizors dress them.
   sheetChanged: "The Pages Changed Since You Last Opened This.",
   whoAt: "At {n}",
+  arrowName: "Line from {from} to {to}",
+  arrowTurn: "Turn the Arrowhead",
+  arrowWord: "Word on the Line",
+  arrowRemove: "Remove the Line",
   whoSeatOf: "Seat of {name}",
 } satisfies Partial<Record<DeskTermId, string>>;

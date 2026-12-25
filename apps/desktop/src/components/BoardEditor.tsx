@@ -131,6 +131,7 @@ import { PlayBoard } from './animatic/PlayBoard';
 import { useReorgPiece } from '../reorg/themeGate';
 import { isNomad } from '../nomad/flag';
 import { NomadThread } from '../nomad/thread';
+import { ArrowBar, ArrowLine, isArrow, nextHead } from './board/Arrows';
 import { CardLines, cardLook, ShapeStrip } from '../nomad/cardShapes';
 import { cardsOnDrawings } from '../store/onDrawing';
 import { TurnHandle } from './board/CardTurnHandle';
@@ -488,7 +489,7 @@ export function BoardEditor({ id }: { id: string }) {
   // Delete / Backspace on a selected card removes it (the "Remove" row is gone) - the key handler is a [] effect, so it calls the current render's removeSelected through this ref
   const removeSelectedRef = useRef<() => void>(() => {});
   const removeConnectionRef = useRef<(connId: string) => void>(() => {});
-  const addConnectionRef = useRef<(a: string, b: string) => string | null>(() => null);
+  const addConnectionRef = useRef<(a: string, b: string, had?: Pick<Box, 'arrow' | 'word'>) => string | null>(() => null);
   // CONNECTOR-B: a thumbnail dropped on the board becomes a LINKED COPY - the pointer effect (a []-ish effect) reaches the board's state through this
   const linkedCopyRef = useRef<(entryId: string, x: number, y: number) => void>(() => {});
   const [linkTick, setLinkTick] = useState(0);
@@ -818,11 +819,11 @@ export function BoardEditor({ id }: { id: string }) {
   removeSelectedRef.current = () => { if (isSystemBoard) return; requestDelete(removeSelected); };
   removeConnectionRef.current = (connId: string) => removeConnection(connId);
   // BIG PROJECTS STEP 3: the Grafts picker's same-board pick (and its Undo) makes the SAME connection box the corner gesture makes
-  addConnectionRef.current = (a: string, b: string) => {
+  addConnectionRef.current = (a: string, b: string, had?: Pick<Box, 'arrow' | 'word'>) => {
     const cur = boxesRef.current;
     if (a === b || !cur.some(x => x.id === a) || !cur.some(x => x.id === b)) return null;
     if (cur.some(x => x.kind === 'connection' && ((x.connA === a && x.connB === b) || (x.connA === b && x.connB === a)))) return null;
-    const conn: Box = { id: generateId(), kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: cur.reduce((m, x) => Math.max(m, x.z), 0) + 1, connA: a, connB: b };
+    const conn: Box = { id: generateId(), kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: cur.reduce((m, x) => Math.max(m, x.z), 0) + 1, connA: a, connB: b, ...(had?.arrow ? { arrow: had.arrow } : {}), ...(had?.word ? { word: had.word } : {}) };
     setBoxes(prev => [...prev, conn]);
     return conn.id;
   };
@@ -830,7 +831,7 @@ export function BoardEditor({ id }: { id: string }) {
   // ---- CONNECTOR-B: the Grafts / Links tab (the right drawer) reads the open board through a small seam ----
   useEffect(() => { publishBoardSnapshot({ boardId: id, boxes, selectedId }); }, [id, boxes, selectedId]);
   useEffect(() => {
-    registerBoardActions({ removeConnection: (connId) => removeConnectionRef.current(connId), addConnection: (a, b) => addConnectionRef.current(a, b) });
+    registerBoardActions({ removeConnection: (connId) => removeConnectionRef.current(connId), addConnection: (a, b, had) => addConnectionRef.current(a, b, had) });
     return () => { registerBoardActions(null); publishBoardSnapshot(null); };
   }, []);
   // a link made or removed anywhere redraws this board's footers
@@ -874,6 +875,22 @@ export function BoardEditor({ id }: { id: string }) {
     snapshot([connId], 'gone');
     setBoxes(prev => prev.filter(b => b.id !== connId));
     setSelectedConnectionId(null);
+  };
+
+  // ARROWS (components/board/Arrows.tsx): her head and her word on a line. A run of typing is one Undo.
+  const wordRun = useRef<string | null>(null);
+  useEffect(() => { wordRun.current = null; }, [selectedConnectionId]);
+  const setArrow = (connId: string, patch: Pick<Box, 'arrow' | 'word'>, typing = false) => {
+    if (!typing || wordRun.current !== connId) snapshot([connId], ['arrow', 'word'], undefined, true);
+    wordRun.current = typing ? connId : null;
+    const at = new Date().toISOString();
+    setBoxes(prev => prev.map(b => {
+      if (b.id !== connId) return b;
+      const out: Box = { ...b, ...patch, updatedAt: at };
+      if (!out.arrow) delete out.arrow;
+      if (!out.word) delete out.word;
+      return out;
+    }));
   };
 
   // B1 S4 — Restore, the Trash Board's own selected-card action (a plain
@@ -1274,6 +1291,17 @@ export function BoardEditor({ id }: { id: string }) {
     && !(b.kind === 'page-pin' && b.onCanvas === false));
   const connections = boxes.filter(b => b.kind === 'connection');
   const sorted = visibleBoxes.slice().sort((a, b) => a.z - b.z);
+  // ARROWS: a line with a head or a word is drawn all the time, and so is the one she has chosen outside connection mode; only between Cards that stand on the Board
+  const standing = new Map(sorted.map((b) => [b.id, b]));
+  const ends = (c: Box) => { const a = standing.get(c.connA ?? ''), b = standing.get(c.connB ?? ''); return a && b ? [a, b] as const : null; };
+  const arrows = connections.filter((c) => (isArrow(c) || (c.id === selectedConnectionId && threadArmedFrom == null)) && !!ends(c));
+  const chosen = selectedConnectionId ? connections.find((c) => c.id === selectedConnectionId && !!ends(c)) : undefined;
+  const rectPx = (b: Box) => ({ x: b.x * pageWidthPx, y: b.y * pageWidthPx, w: b.w * pageWidthPx, h: b.h * pageWidthPx });
+  const arrowName = (c: Box) => {
+    const [a, b] = ends(c)!, name = (x: Box) => (x.text ?? '').trim().split('\n')[0]!.slice(0, 60);
+    const [from, to] = c.arrow === 'a' ? [b, a] : [a, b];
+    return t('arrowName').replace('{from}', () => name(from)).replace('{to}', () => name(to)) + (c.word ? `, ${c.word}` : '');
+  };
 
   // BG1 S1 — the board's beginnings. One door table, read per mode; the row
   // itself is BeginningsRow.tsx, shared with the page (S3's "one grammar").
@@ -1420,6 +1448,7 @@ export function BoardEditor({ id }: { id: string }) {
   void linkTick;
   const linkPeersByCard = getLinkPeersByCard(id, boxes);
   const connectionsFor = (boxId: string) => connections
+    .filter(c => !isArrow(c))   // an arrow says itself on the Board: it is not said again under its Cards
     .map(c => (c.connA === boxId ? c.connB : c.connB === boxId ? c.connA : null))
     .filter((otherId): otherId is string => !!otherId)
     .map(otherId => boxes.find(b => b.id === otherId))
@@ -1570,7 +1599,7 @@ export function BoardEditor({ id }: { id: string }) {
             width={pageWidthPx}
             height={canvasHeightPx}
             style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: threadArmedFrom != null ? 100000 : undefined }}
-            aria-hidden="true"
+            aria-hidden={arrows.length ? undefined : 'true'}
           >
             {/* CONNECTOR-A: a line is drawn ONLY in connection mode - this card's own same-board links, corner circle to corner circle - or, for a moment, the one just made.
                 The canvas wrap clips them to the board. */}
@@ -1588,7 +1617,7 @@ export function BoardEditor({ id }: { id: string }) {
                   connections.forEach(conn => {
                     if (conn.connA !== src.id && conn.connB !== src.id) return;
                     const other = boxes.find(b => b.id === (conn.connA === src.id ? conn.connB : conn.connA));
-                    if (!other) return;
+                    if (!other || isArrow(conn)) return;   // an arrow is drawn below, all the time
                     const to = anchor(other);
                     const selected = conn.id === selectedConnectionId;
                     out.push(
@@ -1612,7 +1641,10 @@ export function BoardEditor({ id }: { id: string }) {
               }
               return out;
             })()}
+            {arrows.map((c) => { const [a, b] = ends(c)!; return <ArrowLine key={c.id} conn={c} a={rectPx(a)} b={rectPx(b)} label={arrowName(c)} selected={c.id === selectedConnectionId} onPick={setSelectedConnectionId} />; })}
           </svg>
+          {chosen && (() => { const [a, b] = ends(chosen)!; return <ArrowBar key={chosen.id} conn={chosen} a={rectPx(a)} b={rectPx(b)} onHead={() => setArrow(chosen.id, { arrow: nextHead(chosen.arrow) })}
+            onWord={(word) => setArrow(chosen.id, { word }, true)} onRemove={() => removeConnection(chosen.id)} onClose={() => setSelectedConnectionId(null)} />; })()}
           {/* FX6 S2c — the empty board's own quiet one-line pointer at
               both board-side tools (this canvas carried NO empty-state
               copy at all before this ticket).

@@ -192,6 +192,9 @@ export interface Box {
   entryId?: string;    // kind 'page-pin' — the referenced JournalEntry's id
   connA?: string;      // kind 'connection' — the first endpoint box id
   connB?: string;      // kind 'connection' — the second endpoint box id
+  // ARROWS BETWEEN CARDS (Nick's yes, Dec 24, 5:12 pm): which end of a line wears the head, and her word on it. Both absent on a plain line; no color, kind or date. components/board/Arrows.tsx.
+  arrow?: 'a' | 'b';   // kind 'connection' — 'b': it points at connB
+  word?: string;       // kind 'connection' — her word, 40 characters at most
   canvasW?: number;    // kind 'board-meta' — the canvas's own persisted width, CSS px (NOT normalized)
   canvasH?: number;    // kind 'board-meta' — the canvas's own persisted height, CSS px (NOT normalized)
   // FX5 S5 — the connections-footer's own per-board visibility toggle,
