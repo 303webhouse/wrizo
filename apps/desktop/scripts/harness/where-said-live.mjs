@@ -100,6 +100,8 @@ await withHarness(async (app) => {
       } else await press('.wz-tutor-grip', 1100);
     }
     await press('#wz-tutor-tab-tutor', 700);
+    // menus piece D (Dec 25): on a Page the two doors stand in Feedback's "Checks" row, shut until she opens it
+    if (await ev("!!document.querySelector('[data-fb-foot=checks] > button[aria-expanded=false]')")) await press('[data-fb-foot=checks] > button[aria-expanded=false]', 500);
   };
   const openList = async () => { await openBack(); await press('[data-said-door]', 900); await until("!!document.querySelector('[data-said=\"list\"]')", 'the list', 8000); };
   const openName = async (name) => { await press(`[data-said="list"] [data-said-row="${name}"]`, 900); await tagLines(); };

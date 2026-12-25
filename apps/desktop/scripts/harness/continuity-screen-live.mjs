@@ -102,6 +102,8 @@ await withHarness(async (app) => {
       } else await press('.wz-tutor-grip', 1100);
     }
     await press('#wz-tutor-tab-tutor', 700);
+    // menus piece D (Dec 25): on a Page the two doors stand in Feedback's "Checks" row, shut until she opens it
+    if (await ev("!!document.querySelector('[data-fb-foot=checks] > button[aria-expanded=false]')")) await press('[data-fb-foot=checks] > button[aria-expanded=false]', 500);
   };
   const calls = () => ev("window.wrizoContinuityRoad ? window.wrizoContinuityRoad.calls.length : -1");
   const check = async () => { await press('[data-cc-check]', 500); if (await ev("!!document.querySelector('[data-tutor-agree]')")) await press('[data-tutor-agree-yes]', 1200); else await sleep(700); };
