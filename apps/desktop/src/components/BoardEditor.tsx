@@ -1425,6 +1425,8 @@ export function BoardEditor({ id }: { id: string }) {
     const items: ContextMenuItem[] = [
       { label: t('beginNewCard'), onSelect: () => newCardAt(x, y) },
       ...(plansOn(theme) && !unborn ? [{ label: t('myPresetSave'), onSelect: () => { setSelectedId(null); setSavePresetOpen(true); } }] : []),
+      // piece H: Connect Page leaves the top row for here (the top row's own list opens; its button is only out of sight)
+      ...(boardH ? [{ label: t('reorgTopConnect'), onSelect: () => { document.querySelector<HTMLButtonElement>('[data-top-connect]')?.click(); } }] : []),
       null,   // what makes a Card and what takes the whole Board stand apart, the Board's going last (Fable, Dec 25, from the menu review)
       { label: t('ctxDeleteBoard'), onSelect: () => requestDelete(deleteThisBoard) },
     ];
@@ -2146,10 +2148,14 @@ export function BoardEditor({ id }: { id: string }) {
       style={{ display: 'flex', alignItems: 'center', gap: 4 }}
     >
       {/* W1 - "Show as" replaces the three view tabs (components/ShowAs.tsx): icons first, the word on hover; a Board offers four views, a Book (the Journal) two. */}
-      {(!isSystemBoard || boardKind === 'book') && <ShowAs words={boardH ? { extra: kinds ? <KindChip kind={chipKind} firstPlan={firstPlan} onPick={pickKind} offerSeries={chipKind === 'plan' && hasMadeDoc(initialEntry!.id) && !!projectOf(initialEntry!.id)} /> : undefined } : undefined} kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} web={webHere} current={boardMode} onPick={setBoardMode} />}
+      {(!isSystemBoard || boardKind === 'book') && <ShowAs words={boardH ? { extra: (close) => <>
+        <button type="button" className="show-as-btn" data-board-door="page" data-start={startsPages ? '' : undefined} onClick={() => { close(); travelToPage(); }}><span className="show-as-word">{startsPages ? t('boardPairWithPage') : t('boardPageDoor')}</span></button>
+        {filterHere && <button type="button" className="show-as-btn" data-board-filter-door="" onClick={() => { close(); setFilterOpen(true); }}><span className="show-as-word">{t('boardViewFilter')}</span></button>}
+        {kinds && <KindChip kind={chipKind} firstPlan={firstPlan} onPick={pickKind} offerSeries={chipKind === 'plan' && hasMadeDoc(initialEntry!.id) && !!projectOf(initialEntry!.id)} />}
+      </> } : undefined} kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} web={webHere} current={boardMode} onPick={setBoardMode} />}
       {/* a Board that plays (PRESETS-B): only where it holds two or more Sheets */}
       {!isSystemBoard && <PlayBoard key={id} cards={boxes} selectedId={selectedId} name={() => boardName(getJournalEntry(id)?.text, t('reorgUntitled'))} />}
-      <button
+      {!boardH && <button
         type="button"
         className="board-door"
         data-board-door="page"
@@ -2158,7 +2164,7 @@ export function BoardEditor({ id }: { id: string }) {
       >
         {/* one door (Fable, Dec 23, 2:40 pm): on a Board with no Page "Pages →" and "Start Pages" did the same thing, side by side */}
         {startsPages ? t('boardPairWithPage') : <>{t('boardPageDoor')} <span aria-hidden="true">→</span></>}
-      </button>
+      </button>}
     </div>
   );
   // the telos line is not rendered (its lexicon entry stays): a board's pairing reads from its visible context [BoardEditor §56]
@@ -2435,7 +2441,7 @@ export function BoardEditor({ id }: { id: string }) {
             : { width: 'min(100%, 1100px)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
             {/* W5 - a Deck completes: the theme's existing goal celebration, once (an overlay on the stage's top edge; it takes no room) */}
             <GoalCelebration celebrating={deckRewards.deck} />
-            {filterHere && boardMode !== 'flip' && boardMode !== 'thumbnails' && (
+            {filterHere && (!boardH || filterOpen) && boardMode !== 'flip' && boardMode !== 'thumbnails' && (
               <BoardFilterRow open={filterOpen} onOpen={setFilterOpen} filter={filter} onFilter={setFilter} only={filterOnly} onOnly={setFilterOnly}
                 matched={filterCards.filter(b => !dimmed?.has(b.id)).length} total={filterCards.length} gathers={boardMode === 'open'} tags={filterOpen ? tagsOnCards(filterCards) : []} />
             )}

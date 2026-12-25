@@ -1,17 +1,19 @@
 /* THE BOARD'S EDGES AND ITS VIEWS AS WORDS (components/board/BoardEdge.tsx; the menu build brief, piece H, Dec 25). Machina first. */
 .wz-edge{ position:absolute; z-index:40; display:flex; flex-direction:column; background:var(--chrome-surface, #23272B); box-shadow:0 6px 18px rgba(0,0,0,.22); }
 .wz-edge-left{ left:1px; } .wz-edge-right{ right:1px; }
-.wz-edge-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:72px; height:66px; padding:0; border:0; background:none; color:var(--text-mid, #B9C0C6); font-family:var(--font-prose); font-size:13px; line-height:1; cursor:pointer; }
+.wz-edge-btn{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; width:46px; height:46px; padding:0; border:0; background:none; color:var(--text-mid, #B9C0C6); font-family:var(--font-prose); font-size:13px; line-height:1; cursor:pointer; }
 .wz-edge-btn svg{ fill:none; stroke:currentColor; stroke-width:1.4; stroke-linejoin:round; stroke-linecap:round; }
 .wz-edge-btn:is(:hover, :focus-visible){ color:var(--text-hi, #F2F4F5); background:color-mix(in srgb, currentColor 10%, transparent); }
 .wz-edge-btn[aria-pressed='true']{ background:#E9EBEC; color:#14171A; }
-@media (max-width:1599px){ .wz-edge-btn{ width:56px; height:50px; gap:3px; font-size:13px; } }
+.wz-edge.named .wz-edge-btn{ width:72px; height:66px; }
+@media (max-width:1599px){ .wz-edge-btn{ width:36px; height:36px; } .wz-edge.named .wz-edge-btn{ width:56px; height:50px; gap:3px; } }
+@media (pointer:coarse){ .wz-edge:not(.named) .wz-edge-btn{ width:44px; height:44px; } }
 /* a line with no head and no word is thin and quiet, and stays */
 .wz-arrow:not([data-arrow='a']):not([data-arrow='b']):not([data-word]) .wz-arrow-line{ stroke-width:1; opacity:.45; }
 .wz-arrow:not([data-arrow='a']):not([data-arrow='b']):not([data-word]):is([data-selected], :hover, :focus-visible) .wz-arrow-line{ opacity:1; }
 /* the views, words in the top row; More keeps the rest and the Board's kind */
 .wz-view-words{ gap:4px; }
-.wz-view-words .show-as-btn{ width:auto; min-width:0; height:32px; padding:0 12px; border:0; border-bottom:2px solid transparent; background:none; }
+.wz-view-words .show-as-btn{ width:auto; min-width:0; height:32px; padding:0 12px; border:0; border-bottom:2px solid transparent; background:none; color:var(--text-mid); }   /* the views not chosen take the modes' gray (Fable, Dec 25) */
 .wz-view-words .show-as-btn .show-as-word{ display:inline; position:static; font-family:var(--font-prose); font-size:16px; letter-spacing:0; text-transform:none; }
 .wz-view-words .show-as-btn[aria-pressed='true']{ border-bottom-color:var(--orange, #FF9900); background:none; color:var(--text-hi); }
 .wz-view-menu{ position:fixed; z-index:100002; min-width:200px; display:flex; flex-direction:column; align-items:stretch; padding:6px; background:var(--chrome-surface, #23272B); border:1px solid var(--ink-border); box-shadow:0 12px 30px rgba(0,0,0,.35); color:var(--text-mid); }
@@ -25,3 +27,5 @@
 .wz-view-extra .wz-kind-chip-arrow::after{ content:'\203A'; font-size:18px; }
 .board-popup-write{ align-self:flex-start; margin:10px 16px 14px; padding:7px 14px; border:1px solid color-mix(in srgb, currentColor 40%, transparent); background:none; color:inherit; font-family:var(--font-prose); font-size:15px; cursor:pointer; }
 .board-popup-write:is(:hover, :focus-visible){ background:color-mix(in srgb, currentColor 10%, transparent); }
+/* piece H: Connect Page is on the Board's own right-click now; its list still opens from where the button stood */
+.reorg-top[data-reorg-top='board']:has(.wz-view-words) .reorg-top-connect{ visibility:hidden; width:0; padding:0; border:0; margin:0; }

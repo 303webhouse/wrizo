@@ -248,7 +248,7 @@ export type DeskTermId =
   // THE WEB, a view of a Board (VISUAL-B, Dec 24; studio/web/; links-web-index-brief-dec24.md, A)
   | 'boardModeWeb' | 'webEmpty' | 'webTieOne' | 'webTies' | 'webNamedNone' | 'webNamedOne' | 'webNamed' | 'webOpenCard' | 'webOnly' | 'webAll'
   // THE CHARACTER SCREEN (VISUAL-B, Dec 24; reorg/character/; character-screen-brief-dec24.md)
-  | 'whoFull' | 'whoAbout' | 'whoNoLines' | 'whoNoEvents' | 'whoParent' | 'whoPartner' | 'whoChild' | 'whoAt' | 'arrowName' | 'arrowTurn' | 'arrowWord' | 'arrowRemove' | 'boardEdgeTools' | 'boardEdgeAbout' | 'boardEdgeCard' | 'boardEdgeLine' | 'boardEdgeDraw' | 'boardEdgePicture' | 'boardEdgePage' | 'boardEdgePreset' | 'boardEdgeBring' | 'boardEdgeFeedback' | 'boardViewCards' | 'boardViewFamily' | 'boardViewMore' | 'cardWriteThis' | 'whoSeatOf'
+  | 'whoFull' | 'whoAbout' | 'whoNoLines' | 'whoNoEvents' | 'whoParent' | 'whoPartner' | 'whoChild' | 'whoAt' | 'arrowName' | 'arrowTurn' | 'arrowWord' | 'arrowRemove' | 'boardEdgeTools' | 'boardEdgeAbout' | 'boardEdgeCard' | 'boardEdgeLine' | 'boardEdgeDraw' | 'boardEdgePicture' | 'boardEdgePage' | 'boardEdgePreset' | 'boardEdgeBring' | 'boardEdgeFeedback' | 'boardViewCards' | 'boardViewFamily' | 'boardViewMore' | 'cardWriteThis' | 'boardViewFilter' | 'whoSeatOf'
   // THE SCRIPT CHANGED (VISUAL-B, Dec 24; components/board/SheetDot.tsx)
   | 'sheetChanged'
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a)

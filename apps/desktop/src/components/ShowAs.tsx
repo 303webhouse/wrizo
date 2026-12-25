@@ -37,7 +37,7 @@ export function ViewIcon({ view }: { view: BoardView }) {
 }
 
 export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick, words }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; chart?: boolean; web?: boolean; current: BoardView; onPick: (view: BoardView) => void;
-  /** the views as words, the daily ones in the row and the rest under More (the menu build brief, piece H); `extra` stands at the foot of More (the Board's kind) */ words?: { extra?: ReactNode } }) {
+  /** the views as words, the daily ones in the row and the rest under More (the menu build brief, piece H); `extra` stands at the foot of More: the Board's own doors and its kind */ words?: { extra?: (close: () => void) => ReactNode } }) {
   const { t } = useDeskLexicon();
   // a drawing only (the button carries its name for a screen reader), laid over the room: it takes no press and moves nothing. Portalled to <body> so no strip can cut it.
   const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
@@ -71,7 +71,7 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick,
         {front.map(one)}
         <button ref={moreBtn} type="button" className="show-as-btn board-mode-tab" data-board-more="" aria-haspopup="menu" aria-expanded={!!more} aria-pressed={rest.includes(current)}
           onClick={() => { const r = moreBtn.current!.getBoundingClientRect(); setMore(more ? null : { left: Math.min(r.left, window.innerWidth - 232), top: r.bottom + 6 }); }}><span className="show-as-word">{t('boardViewMore')}</span></button>
-        {more && createPortal(<div ref={moreMenu} className="wz-view-words wz-view-menu" data-board-more-menu="" style={more}>{rest.map(one)}{words.extra && <div className="wz-view-extra">{words.extra}</div>}</div>, document.body)}
+        {more && createPortal(<div ref={moreMenu} className="wz-view-words wz-view-menu" data-board-more-menu="" style={more}>{rest.map(one)}{words.extra && <div className="wz-view-extra">{words.extra(() => setMore(null))}</div>}</div>, document.body)}
       </div>
     );
   }

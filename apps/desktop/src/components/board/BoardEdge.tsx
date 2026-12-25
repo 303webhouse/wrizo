@@ -1,7 +1,10 @@
 // THE BOARD'S EDGES (VISUAL-B; the menu build brief, piece H, Dec 25). Its tools stand on the Board's left edge, always out: Card, Line, Draw, Picture, A Page, a Preset; a press, and for a Card
 // a drag to where she wants it. On the right edge what comes in and what is said back: Bring In, Feedback. A Board has no text to crowd, so nothing here hides.
+// A square wears its word only when Rail Names is on (Fable, Dec 25, 1:15 am: one switch for every strip); off, the word comes out under the pointer, as on the rail.
 import type { DragEvent, ReactNode } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
+import { useRailNames } from '../../reorg/railNames';
+import { useIconTip } from '../iconTip';
 
 /** what a Card's square carries while it is dragged onto the Board */
 export const CARD_DRAG = 'application/x-wrizo-new-card';
@@ -17,13 +20,15 @@ const MARK: Record<string, ReactNode> = {
   feedback: <path d="M3 4.5h14v9H9l-4 3v-3H3z" />,
 };
 
-function Square({ id, word, on, onPress, drag }: { id: string; word: DeskTermId; on?: boolean; onPress: () => void; drag?: string }) {
+function Square({ id, word, on, onPress, drag, named }: { id: string; word: DeskTermId; on?: boolean; onPress: () => void; drag?: string; named: boolean }) {
   const { t } = useDeskLexicon();
+  const tip = useIconTip();
   return (
-    <button type="button" className="wz-edge-btn" data-board-edge={id} aria-pressed={on === undefined ? undefined : on} onClick={onPress}
+    <button type="button" className="wz-edge-btn" data-board-edge={id} aria-pressed={on === undefined ? undefined : on} {...(named ? {} : tip.names(t(word)))} onClick={() => { tip.hide(); onPress(); }}
       draggable={drag ? true : undefined} onDragStart={drag ? (e: DragEvent) => { e.dataTransfer.setData(drag, '1'); e.dataTransfer.effectAllowed = 'copy'; } : undefined}>
       <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true">{MARK[id]}</svg>
-      <span>{t(word)}</span>
+      {named && <span>{t(word)}</span>}
+      {tip.node}
     </button>
   );
 }
@@ -33,19 +38,20 @@ export function BoardEdge({ top, lineOn, drawOn, onCard, onLine, onDraw, onPictu
   onCard: () => void; onLine: () => void; onDraw: () => void; onPicture: () => void; onPage: () => void; onPreset?: () => void; onBringIn: () => void; onFeedback: () => void;
 }) {
   const { t } = useDeskLexicon();
+  const named = useRailNames(), sq = `wz-edge ${named ? 'named ' : ''}`;
   return (
     <>
-      <div className="wz-edge wz-edge-left" data-board-strip="" role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeTools')} style={{ top }}>
-        <Square id="card" word="boardEdgeCard" onPress={onCard} drag={CARD_DRAG} />
-        <Square id="line" word="boardEdgeLine" on={lineOn} onPress={onLine} />
-        <Square id="draw" word="boardEdgeDraw" on={drawOn} onPress={onDraw} />
-        <Square id="picture" word="boardEdgePicture" onPress={onPicture} />
-        <Square id="page" word="boardEdgePage" onPress={onPage} />
-        {onPreset && <Square id="preset" word="boardEdgePreset" onPress={onPreset} />}
+      <div className={`${sq}wz-edge-left`} data-board-strip="" role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeTools')} style={{ top }}>
+        <Square named={named} id="card" word="boardEdgeCard" onPress={onCard} drag={CARD_DRAG} />
+        <Square named={named} id="line" word="boardEdgeLine" on={lineOn} onPress={onLine} />
+        <Square named={named} id="draw" word="boardEdgeDraw" on={drawOn} onPress={onDraw} />
+        <Square named={named} id="picture" word="boardEdgePicture" onPress={onPicture} />
+        <Square named={named} id="page" word="boardEdgePage" onPress={onPage} />
+        {onPreset && <Square named={named} id="preset" word="boardEdgePreset" onPress={onPreset} />}
       </div>
-      <div className="wz-edge wz-edge-right" role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeAbout')} style={{ top }}>
-        <Square id="bring" word="boardEdgeBring" onPress={onBringIn} />
-        <Square id="feedback" word="boardEdgeFeedback" onPress={onFeedback} />
+      <div className={`${sq}wz-edge-right`} role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeAbout')} style={{ top }}>
+        <Square named={named} id="bring" word="boardEdgeBring" onPress={onBringIn} />
+        <Square named={named} id="feedback" word="boardEdgeFeedback" onPress={onFeedback} />
       </div>
     </>
   );
