@@ -34,7 +34,8 @@ export interface MapHands {
   takeTool: (tool: 'ruler' | 'draw' | null) => void;
   /** whether the pen comes back when the tool is put away */
   penWas: { current: boolean };
-  brush: Brush; setBrush: (brush: Brush) => void;
+  /** whose column is open (a shape brush, or one of the lines and the place), and the taking of a brush */
+  column: Brush; setBrush: (brush: Brush) => void;
   terrain: boolean; setTerrain: (open: boolean) => void;
   ink: boolean; setInk: (on: boolean) => void;
   newCard: () => void; addPage: () => void;
@@ -52,7 +53,7 @@ export default function MapStrip({ area, noGround, noInk, board }: {
   const { t } = useDeskLexicon();
   const pen = useInkTool();
   const words: Record<MapTool | 'tools', string> = { tools: t('mapTools'), land: t('drawLand'), shape: t('mapShape'), river: t('drawRiver'), place: t('drawPlace'), road: t('drawRoad'), border: t('drawBorder'), name: t('mapName'), pen: t('modeBarPen'), ruler: t('mapRuler'), card: t('beginNewCard'), page: t('mapAPage') };
-  const held: MapTool | null = board.terrain ? 'land' : board.tool === 'ruler' ? 'ruler' : board.tool === 'draw' ? (LINES.includes(board.brush) ? board.brush as MapTool : 'shape') : !board.ink ? null : pen.form === 'letter' && pen.along ? 'name' : 'pen';
+  const held: MapTool | null = board.terrain ? 'land' : board.tool === 'ruler' ? 'ruler' : board.tool === 'draw' ? (LINES.includes(board.column) ? board.column as MapTool : 'shape') : !board.ink ? null : pen.form === 'letter' && pen.along ? 'name' : 'pen';
   // one tool in her hand at a time; the one in it, pressed again, is put down
   const onPick = (tool: MapTool, down: boolean) => {
     board.setTerrain(tool === 'land' && !down);

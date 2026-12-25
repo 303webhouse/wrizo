@@ -64,11 +64,15 @@ await withHarness(async (app) => {
   const place = await open('mn-place');
   ok('O2 at 1366 a Map with a place and no land opens shut too', place?.open === 'false' && place.handle, J(place));
   const empty = await open('mn-empty');
-  ok('O3 at 1366 an empty Map opens on Ink, as before', empty?.open === 'true', J(empty));
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>ok('O3 at 1366 an empty Map opens on Ink, as before', empty?.open === 'true', J(empty));
+  ok('O3b at 1366 an empty Map opens shut too, its handle in sight and no pen in her hand', empty?.open === 'false' && empty.handle && !empty.pen, J(empty));
   const bare = await pen();
   await open('mn-drawn');
   const drawn = await pen();
-  ok('E2 an empty Map comes in with the pen in hand, and so does a Map she has only drawn on', bare === 'true' && drawn === 'true', J({ empty: bare, drawn }));
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>ok('E2 an empty Map comes in with the pen in hand, and so does a Map she has only drawn on', bare === 'true' && drawn === 'true', J({ empty: bare, drawn }));
+  ok('E2b an empty Map comes in with the pen away, and so does a Map she has only drawn on', bare !== 'true' && drawn !== 'true', J({ empty: bare, drawn }));
   await open('mn-both');
   const came = await pen();
   const hit = await press('.board-box[data-box-id="town"] .wz-place-sign');
@@ -77,11 +81,17 @@ await withHarness(async (app) => {
   ok('E1 at 1366 a press on her place opens its Card and puts no dot on it', hit && came !== 'true' && after.selected === 'true' && after.dots === 0, J({ came, hit, after }));
   await app.emulateDpr(1, 2560, 1250);
   const wide = await open('mn-land');
-  ok('O4 at 2560 a Map with a land opens with the menu out, as before', wide?.open === 'true', J(wide));
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>ok('O4 at 2560 a Map with a land opens with the menu out, as before', wide?.open === 'true', J(wide));
+  ok('O4b at 2560 a Map with a land opens shut too', wide?.open === 'false' && wide.handle, J(wide));
   const down = await pen();
-  const took = await press('#wz-sliver-tab-ink');
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>const took = await press('#wz-sliver-tab-ink');
+  //>const up2 = await pen();
+  //>ok('E3 at 2560 she comes in with an empty hand, the menu out, and one press on Ink takes the pen up', wide?.open === 'true' && down !== 'true' && took && up2 === 'true', J({ down, took, after: up2 }));
+  const took = await press('[data-map-tool="pen"]');
   const up2 = await pen();
-  ok('E3 at 2560 she comes in with an empty hand, the menu out, and one press on Ink takes the pen up', wide?.open === 'true' && down !== 'true' && took && up2 === 'true', J({ down, took, after: up2 }));
+  ok('E3b at 2560 she comes in with an empty hand, and one press on the strip\'s Pen takes the pen up', down !== 'true' && took && up2 === 'true', J({ down, took, after: up2 }));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
