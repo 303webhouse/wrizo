@@ -4,6 +4,7 @@
 // Run (from apps/desktop, after build:web): node scripts/harness/menu-mend-trust-dec25.mjs (a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+import { typeInBox, shutBox } from './find-box/doors.mjs';
 // SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; Fable, 1:43 am: "Move, Copy, Trash and Export for this Page: under the Page's ⋯"): "This Page"'s buttons are lines of the
 // Page's row menu in the list. Each old line is kept verbatim (//>) with its successor.
 import { pageAct, rowMenu, pick } from './one-list/doors.mjs';
@@ -40,15 +41,25 @@ try {
       await sleep(900);
       return opened && done;
     };
+    // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"). As the lines stood, verbatim:
+    //   const search = async (word) => {
+    //     const pressed = await click('.reorg-top [data-top-search]');
+    //     const open = await soft(`!!document.querySelector('[data-search-menu] [data-search-q]')`, 6000);
+    //     const soon = await ev(`!!document.querySelector('.reorg-top-soon')`);
+    //     if (open && word) { await sleep(400); await ev(`(() => { const i = document.querySelector('[data-search-q]'); i.focus(); i.select(); return true; })()`); await app.cdp('Input.insertText', { text: word }); await sleep(800); }
+    //     const hits = open ? await ev(`[...document.querySelectorAll('[data-search-hit]')].map((b) => b.textContent.trim()).slice(0, 6)`) : [];
+    //     return { pressed, open, soon, hits };
+    //   };
+    //   const shut = async () => { await click('[data-search-back]'); await sleep(500); };
     const search = async (word) => {
       const pressed = await click('.reorg-top [data-top-search]');
-      const open = await soft(`!!document.querySelector('[data-search-menu] [data-search-q]')`, 6000);
+      const open = await soft(`!!document.querySelector('[data-find-or-do] [data-find-q]')`, 6000);
       const soon = await ev(`!!document.querySelector('.reorg-top-soon')`);
-      if (open && word) { await sleep(400); await ev(`(() => { const i = document.querySelector('[data-search-q]'); i.focus(); i.select(); return true; })()`); await app.cdp('Input.insertText', { text: word }); await sleep(800); }
-      const hits = open ? await ev(`[...document.querySelectorAll('[data-search-hit]')].map((b) => b.textContent.trim()).slice(0, 6)`) : [];
+      if (open && word) { await sleep(400); await typeInBox(app, word); await sleep(300); }
+      const hits = open ? await ev(`[...document.querySelectorAll('[data-find-or-do] #wz-find-list [data-find-row]')].map((b) => b.textContent.trim()).slice(0, 9)`) : [];   // "In your work": her finds, not the tools
       return { pressed, open, soon, hits };
     };
-    const shut = async () => { await click('[data-search-back]'); await sleep(500); };
+    const shut = async () => { await shutBox(app); };
 
     for (const [theme, name] of THEMES) {
       await app.goto('/');
@@ -104,7 +115,9 @@ try {
       const b = await search('lantern');
       ok(`[${name}] S1 on a Board the search opens, and says nothing about arriving later`, b.pressed && b.open && !b.soon, b);
       ok(`[${name}] S2 it finds the word on her Card`, b.hits.some((h) => /lantern/i.test(h)), b.hits);
-      await click('[data-search-hit]');
+      // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"). As the lines stood, verbatim:
+      //   await click('[data-search-hit]');
+      await click('[data-find-or-do] #wz-find-list [data-find-row*="|"]');   // the first Card among her finds (a Card's key holds its Board and its box)
       const popup = await soft(`!!document.querySelector('.board-popup')`, 5000);
       ok(`[${name}] S3 a press on the find opens that Card`, popup, popup);
       if (popup) { await ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); document.activeElement && document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); true`); await sleep(700); }

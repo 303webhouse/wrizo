@@ -8,6 +8,7 @@
 // Run (from apps/desktop): node scripts/harness/title-case-new-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+import { findAndReplace } from './find-box/doors.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
@@ -72,7 +73,9 @@ for (const theme of ['machina', 'plateau', 'flux']) {
     const sort = await said('[data-assets-sort] [data-sort="project"]');
     ok(`N4 [${theme}] the Sources sort reads "By Project"`, J(sort) === J(['By Project']), { sort });
     await again();
-    const door = await press('[data-top-search]');
+    // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:
+    //   const door = await press('[data-top-search]');
+    const door = await findAndReplace(app, { replace: false, press });
     const reach = await said('[data-search-menu] .reorg-search-scopes button');
     ok(`N5 [${theme}] Search's reach reads "This Project"`, door && reach.includes('This Project'), { door, reach });
   }); } catch (e) { ok(`HARNESS [${theme}] the pass ran to its end`, false, String((e && e.stack) || e).slice(0, 600)); }

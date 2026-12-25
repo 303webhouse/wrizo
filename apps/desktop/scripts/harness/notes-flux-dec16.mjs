@@ -10,6 +10,7 @@
 //   F   frames for the read: the Board, the picker, the filter, Search's tab and the view
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+import { findAndReplace } from './find-box/doors.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -119,7 +120,9 @@ try {
       // A4
       await open('/page/n-page', "!!document.querySelector('[data-top-search]')");
       worn = await room(attr);
-      const search = await press('[data-top-search]');
+      // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:
+      //   const search = await press('[data-top-search]');
+      const search = await findAndReplace(app, { replace: false, press });
       const tab = await press('[data-search-menu] [data-search-tags]');
       const open4 = await at('[data-tag-row="odren"] [data-tag-open]');
       const nameReads = await reads('[data-tag-row="odren"] .reorg-tag-name');
