@@ -23,10 +23,18 @@ try {
     const ev = (js) => app.evalJs(js);
     const at = (sel) => ev(`(() => { const e = [...document.querySelectorAll(${J(sel)})].find((x) => x.getClientRects().length); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
     const press = async (sel, wait = 900) => { let p = null; for (let i = 0; i < 25 && !p; i += 1) { p = await at(sel); if (!p) await sleep(200); } if (!p) return false; await app.mouseMove(p.x, p.y); await sleep(60); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true; };
+    // a new Page begins in Free Write, where the X (its name: Leave Free Write) is her way to the rail
+    const leaveFree = async () => {
+      await app.mouseMove(683, 700); await sleep(300); await app.mouseMove(730, 690); await sleep(900);
+      const p = await ev("(() => { const b = [...document.querySelectorAll('button[aria-label]')].find((x) => /^Leave /.test(x.getAttribute('aria-label')) && x.getClientRects().length); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+      if (!p) return false;
+      await app.mouseMove(p.x, p.y); await sleep(60); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(2000);
+      return true;
+    };
     const openNew = async () => {
-      if (await at('[data-new="window"]')) return press('[data-new="window"]');
-      await press('[data-reorg-rail] [data-category="reorg-docs"]');
-      return press('[data-new="window"]');
+      await leaveFree();
+      if (!(await at('[data-new="window"]'))) await press('[data-reorg-rail] [data-category="reorg-docs"]');
+      return (await press('[data-new="window"]')) && !!(await at('[data-new-window]'));
     };
     const rows = () => ev("(() => { window.wrizoFlushNow?.(); let all = []; try { all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); } catch {} return all.filter((e) => !e.deletedAt && e.pageType !== 'board').map((e) => ({ id: e.id, type: e.pageType ?? null, text: e.text || '', script: (e.script?.scenes ?? []).flatMap((s) => [s.heading, ...s.body].filter(Boolean)).map((x) => x.text).join(' | ') })); })()");
     const waitRow = async (has) => { for (let i = 0; i < 40; i += 1) { const all = await rows(); if (all.some(has)) return all; await sleep(150); } return rows(); };
