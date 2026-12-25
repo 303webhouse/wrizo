@@ -16,17 +16,20 @@ const OFF = {
 };
 const PH = ['UpdateLayoutTree', 'Layout', 'PrePaint', 'Paint', 'Layerize', 'Commit', 'EventDispatch', 'FireAnimationFrame', 'TimerFire', 'HitTest'];
 const TEXT = 'the lamp turned over the water and the wall ';
-async function pass(app, n = 24, gap = 130) {
+// the whole stretch: every bit of work on the page's main thread from the first key to four seconds after the last, shared out over the keys; and what the pieces longer than 12 ms were, typing apart from pausing
+async function pass(app, n = 40, gap = 130) {
   const events = []; const off = app.tap((m, p) => { if (m === 'Tracing.dataCollected' && p?.value) for (const e of p.value) if (e.ph === 'X' || e.name === 'EventDispatch') events.push(e); });
+  const m0 = Object.fromEntries((await app.cdp('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
   await app.cdp('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline', transferMode: 'ReportEvents' });
   for (let i = 0; i < n; i += 1) { await app.typeKeys(TEXT[i % TEXT.length]); await sleep(gap); }
+  const m1 = Object.fromEntries((await app.cdp('Performance.getMetrics')).metrics.map((m) => [m.name, m.value])); await sleep(4000);
+  const m2 = Object.fromEntries((await app.cdp('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
   const done = app.waitEvent('Tracing.tracingComplete', 60000); await app.cdp('Tracing.end'); await done; off();
-  const kd = events.filter((e) => e.name === 'EventDispatch' && e.args?.data?.type === 'keydown'), tid = kd[0]?.tid, pid = kd[0]?.pid, t0s = kd.map((e) => e.ts).sort((a, b) => a - b);
-  const keys = t0s.slice(1, -1).map((t0, k) => ({ t0, t1: t0s[k + 2], total: 0, raster: 0, els: 0, ph: Object.fromEntries(PH.map((p) => [p, 0])) })), at = (ts) => keys.find((k) => ts >= k.t0 && ts < k.t1);
-  const main = events.filter((e) => e.tid === tid && e.pid === pid && e.ph === 'X' && typeof e.dur === 'number').sort((a, b) => a.ts - b.ts || b.dur - a.dur); let end = -1;
-  for (const e of main) { const k = at(e.ts); if (e.ts >= end) { end = e.ts + e.dur; if (k) k.total += e.dur / 1000; } if (k && PH.includes(e.name)) k.ph[e.name] += e.dur / 1000; if (k && e.name === 'UpdateLayoutTree') k.els += e.args?.elementCount ?? 0; }
-  for (const e of events) if (e.pid === pid && e.tid !== tid && /^RasterTask$/.test(e.name)) { const k = at(e.ts); if (k) k.raster += e.dur / 1000; }
-  return { keys: keys.length, total: med(keys.map((k) => k.total)), raster: med(keys.map((k) => k.raster)), els: med(keys.map((k) => k.els)), ph: Object.fromEntries(PH.map((p) => [p, med(keys.map((k) => k.ph[p]))])) };
+  const kd = events.filter((e) => e.name === 'EventDispatch' && e.args?.data?.type === 'keydown'), tid = kd[0]?.tid, pid = kd[0]?.pid, t0 = Math.min(...kd.map((e) => e.ts)), tL = Math.max(...kd.map((e) => e.ts)) + gap * 1000;
+  const main = events.filter((e) => e.tid === tid && e.pid === pid && e.ph === 'X' && typeof e.dur === 'number' && e.ts >= t0).sort((a, b) => a.ts - b.ts || b.dur - a.dur); let end = -1, typing = 0, pause = 0; const tops = [];
+  for (const e of main) if (e.ts >= end) { end = e.ts + e.dur; if (e.ts < tL) typing += e.dur / 1000; else pause += e.dur / 1000; tops.push(e); }
+  const long = tops.filter((e) => e.dur > 12000).map((e) => { const inside = main.filter((x) => x.ts >= e.ts && x.ts + x.dur <= e.ts + e.dur && x !== e && /FunctionCall|TimerFire|EventDispatch|Layout|UpdateLayoutTree|Paint|Commit|FireAnimationFrame|RunMicrotasks|FireIdle/.test(x.name)).sort((a, b) => b.dur - a.dur).slice(0, 3); return { ms: Math.round(e.dur / 1000), when: e.ts < tL ? 'typing' : `+${Math.round((e.ts - tL) / 1000)}`, what: inside.map((x) => `${x.name}${x.args?.data?.type ? ':' + x.args.data.type : ''}${x.args?.data?.functionName ? ':' + x.args.data.functionName : ''} ${Math.round(x.dur / 1000)}`).join(' > ') }; });
+  return { typing: typing / n, pause, whole: (typing + pause) / n, task: ((m1.TaskDuration - m0.TaskDuration) * 1000) / n, taskAll: ((m2.TaskDuration - m0.TaskDuration) * 1000) / n, long, read: await app.evalJs('window.wrizoNomadReadMs ?? null') };
 }
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js); await app.emulateDpr(1, 1920, 1080);
@@ -35,11 +38,12 @@ await withHarness(async (app) => {
     await ev(`(() => { const W = window, p = W.wrizoCreateProject('The Salt Road', 'creative'); W.wrizoCreateJournalPage({ id: 'kc', text: Array.from({ length: 980 }, () => ${J(PARA)}).join('\\n\\n'), createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id }); localStorage.setItem('wrizo-mode-page-kc', 'drafting'); W.wrizoFlushNow(); return true; })()`);
     await ev(`history.replaceState(null, '', '/?reorg=1${land}#/page/kc'); null`); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 60000 }).catch(() => {}); await sleep(5000); };
   const caret = async () => { await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return true; })()"); await sleep(600); for (let i = 0; i < 6; i += 1) { await app.typeKeys(TEXT[i]); await sleep(120); } await sleep(1500); };
-  const say = (what, got) => { const t = got.map((g) => g.total); console.log(`COST ${what} | ${got[0].keys} keys x${got.length} | work ${t.map(r1).join(' ')} median ${r1(med(t))} | raster ${r1(med(got.map((g) => g.raster)))} | els ${med(got.map((g) => g.els))} | ${PH.map((p) => `${p} ${r1(med(got.map((g) => g.ph[p])))}`).join(' ')}`); };
+  await app.cdp('Performance.enable');
+  const say = (what, got) => { const m = (k) => r1(med(got.map((g) => g[k]))); console.log(`COST2 ${what} | per key while typing ${got.map((g) => r1(g.typing)).join(' ')} median ${m('typing')} | in the pause, in all ${got.map((g) => Math.round(g.pause)).join(' ')} | whole per key ${m('whole')} | TaskDuration per key ${m('task')}, with the pause ${m('taskAll')} | Nomad's reading ${r1(got[0].read)} ms`); for (const g of got.slice(0, 2)) console.log(`   LONG ${what} ${JSON.stringify(g.long.filter((l) => l.when !== 'typing').slice(0, 7))} typing over 12: ${g.long.filter((l) => l.when === 'typing').length} ${JSON.stringify(g.long.filter((l) => l.when === 'typing').sort((a, b) => b.ms - a.ms).slice(0, 3))}`); };
   for (const theme of ['machina']) { await start(theme); await caret(); const got = []; for (let i = 0; i < 3; i += 1) got.push(await pass(app)); say(`${theme} words ${await ev("(document.querySelector('.forward-only-editor')?.textContent || '').split(/\\s+/).length")}`, got); }
   for (const room of ['dark', 'light']) {
     await start('nomad'); await ev(`document.documentElement.setAttribute('data-room', '${room}'); null`); await app.waitFor(`document.documentElement.getAttribute('data-nomad-laid') === '${room === 'dark' ? 'night' : 'day'}'`, { label: 'the land', timeout: 30000 }).catch(() => {}); await sleep(2500); await caret();
-    const names = Object.keys(OFF).filter((n) => room === 'dark' || !/Front/.test(n) || n === 'noThree'), got = Object.fromEntries(names.map((n) => [n, []]));
+    const names = ['whole', 'noBack'], got = Object.fromEntries(names.map((n) => [n, []]));
     for (let i = 0; i < 3; i += 1) for (const n of i % 2 ? [...names].reverse() : names) { await ev(`(() => { document.getElementById('zz-off')?.remove(); const s = document.createElement('style'); s.id = 'zz-off'; s.textContent = ${J(OFF[n])}; document.head.appendChild(s); return true; })()`); await sleep(900); got[n].push(await pass(app)); }
     for (const n of names) say(`nomad ${room} ${n}`, got[n]);
   }
