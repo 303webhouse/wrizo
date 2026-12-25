@@ -2,6 +2,8 @@
 .wz-index-over{ position:fixed; inset:0; z-index:1200; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.55); }
 .wz-index{ box-sizing:border-box; width:min(1320px, calc(100vw - 76px)); height:min(1040px, calc(100vh - 68px)); display:flex; flex-direction:column; background:var(--chrome-surface); color:var(--text-hi); border:1px solid var(--ink-border); font-size:var(--sz-menu-row-words); outline:none; }
 .wz-index:focus, .wz-index:focus-visible{ outline:none; box-shadow:none; }
+/* NOMAD keeps its menus at their laptop numbers at every width (nomad-v1.css). This is a window, so its words follow the screen: 12 and 11 at 1366, 15.5 and 13 at 2560 (NOMAD's walk, Dec 24) */
+:root[data-nomad][data-theme='nomad'] .wz-index{ --sz-menu-row-words:round(nearest, calc(12px + 3.5px * var(--wz-t, 0)), .5px); --sz-menu-label:round(nearest, calc(11px + 2px * var(--wz-t, 0)), .5px); }
 .wz-index-head{ display:flex; align-items:center; gap:14px; box-sizing:border-box; height:76px; padding:0 30px; border-bottom:1px solid var(--ink-border); flex:none; }
 .wz-index-head h2{ margin:0; font-size:calc(var(--sz-menu-row-words) + 7px); white-space:nowrap; }
 .wz-index-mark{ display:inline-flex; color:var(--text-mid); }

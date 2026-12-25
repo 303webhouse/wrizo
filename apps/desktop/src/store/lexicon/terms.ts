@@ -27,11 +27,15 @@ export type DeskTermId =
   | 'inkPictureFrom' | 'inkPictureMake' | 'inkPictureTitle' | 'inkPictureHint' | 'inkPictureSuggested' | 'inkPictureKept' | 'inkPictureAlready' | 'inkPictureDone' | 'inkPictureOnly' | 'inkPictureFailed' | 'inkPictureSample'
   // VISUAL 1b.3: Select (a tool in the INK tab; Copy and Delete stand by what it caught)
   | 'inkSelect' | 'inkSelectBox' | 'inkSelectLoop' | 'inkSelectCopy' | 'inkSelectDelete' | 'inkUndoStroke' | 'inkRedoStroke'
+  // VISUAL 5.3: the rest of Select, icons in its own row; Line Up opens its six edges
+  | 'inkTurn' | 'inkFlip' | 'inkBack' | 'inkForward' | 'inkLineUp' | 'inkLineLeft' | 'inkLineCenter' | 'inkLineRight' | 'inkLineTop' | 'inkLineMiddle' | 'inkLineBottom'
+  | 'inkThree' | 'inkThreeAdd'   // Three Colors, beside New Swatch
   | 'inkRowShapes' | 'inkShapeLine' | 'inkShapeArrow' | 'inkShapeBox' | 'inkShapeCircle'
   | 'inkRowSheets' | 'inkSheetPage' | 'inkSheetFrame' | 'inkSheetSpread' | 'inkSheetNotes' | 'boardSheetOpen' | 'boardTraceOver' | 'boardTraceStop'
+  | 'inkScriptDrag'   // VISUAL 4.4: the line over the Script beside a Sheet
   | 'inkRowFrames' | 'inkFrameDraw' | 'inkFrameFree' | 'inkFrameCut' | 'inkFrameGutter' | 'inkGutterNarrow' | 'inkGutterMedium' | 'inkGutterWide'
   | 'inkRowLettering' | 'inkLetterText' | 'inkLetterSpeech' | 'inkLetterThought' | 'inkLetterCaption' | 'inkLetterSound' | 'inkLetterLabel' | 'inkLetterUpright' | 'inkLetterWords' | 'inkLetterDone'
-  | 'inkExport' | 'inkExportShown' | 'inkExportWhite' | 'inkExportClear' | 'inkExportPng' | 'inkExportPdf'
+  | 'inkExport' | 'inkExportShown' | 'inkExportWhite' | 'inkExportClear' | 'inkExportPng' | 'inkExportPdf' | 'inkExportSvg'
   // CD1 S2/S6 — the sliver's goal block (components/Sliver.tsx's foot). The
   // sliver's own keyboard shortcut (Ctrl/Cmd+/, SLIVER_SHORTCUT_LABEL in
   // that file) is a chord constant, not user-facing prose, so it does NOT
@@ -219,6 +223,7 @@ export type DeskTermId =
   | 'planHasPart' | 'planEmptyHead' | 'planEmptyLine' | 'planEmptyType' | 'planEmptyPreset' | 'planEmptySections' | 'tagPickerLabel' | 'tagPickerNew' | 'tagPickerHint' | 'planAddHint' | 'planSecTitle' | 'planSecLeft' | 'planSecLeftOne' | 'planSecRight' | 'planSecRightOne' | 'planSecWords' | 'planSecWordsOne' | 'planSecNoWords' | 'planSecNote' | 'planSecFoot' | 'planSecMake' | 'planSecCancel' | 'planNoSection' | 'planFootCount' | 'planFootCountOne' | 'planSecMade' | 'planSecMadeOne' | 'planSecNone'
   | 'boardKindPlan' | 'boardKindWorld' | 'boardKindMap' | 'boardKindStoryboard' | 'sceneBoardDoor' | 'sceneBoardMake' | 'sceneBoardMakeOne' | 'sceneBoardNone' | 'sceneBoardDone' | 'sceneBoardDoneOne' | 'sceneBoardOpen' | 'sceneBoardUndone' | 'sceneBoardClose' | 'boardKindSources' | 'boardKindBlank' | 'boardKindPlanLine' | 'boardKindWorldLine' | 'boardKindMapLine' | 'boardKindStoryboardLine' | 'boardKindSourcesLine' | 'boardKindBlankLine' | 'boardKindChip' | 'boardKindFoot' | 'newBoardTitle' | 'newBoardName' | 'newBoardKind' | 'newBoardFoot' | 'newBoardCancel' | 'newBoardMake'
   | 'planSetHead' | 'planSetHide' | 'planSetShow' | 'planSetRemove' | 'planSetRemoved' | 'planSetMystery' | 'planSetMysteryCrime' | 'planSetMysteryCrimeP' | 'planSetMysteryFlaw' | 'planSetMysteryFlawP' | 'planSetMysteryClue' | 'planSetMysteryFalse' | 'planSetMysteryFalseP' | 'planNew' | 'planNewName' | 'planSwitchHere' | 'planSwitchHead' | 'planSwitchLabel' | 'planFootShowing'
+  | 'planSetRomance' | 'planSetRomanceApart' | 'planSetRomanceApartP' | 'planSetRomanceMeeting' | 'planSetRomanceMeetingP' | 'planSetRomanceWhyNot' | 'planSetRomanceWhyNotP' | 'planSetRomancePull' | 'planSetRomancePullP' | 'planSetRomanceCrossing' | 'planSetRomanceCrossingP' | 'planSetRomanceBreak' | 'planSetRomanceBreakP' | 'planSetRomanceGiveUp' | 'planSetRomanceGiveUpP' | 'planSetRomanceChoosing' | 'planSetRomanceChoosingP' | 'planSetFantasy' | 'planSetFantasyWorld' | 'planSetFantasyWorldP' | 'planSetFantasyCost' | 'planSetFantasyCostP' | 'planSetFantasyOutOfPlace' | 'planSetFantasyOutOfPlaceP' | 'planSetFantasyLeaving' | 'planSetFantasyLeavingP' | 'planSetFantasyAllies' | 'planSetFantasyAlliesP' | 'planSetFantasyOldWrong' | 'planSetFantasyOldWrongP' | 'planSetFantasyPrice' | 'planSetFantasyPriceP' | 'planSetFantasyKeeps' | 'planSetFantasyKeepsP' | 'planSetScifi' | 'planSetScifiChange' | 'planSetScifiChangeP' | 'planSetScifiHelps' | 'planSetScifiHelpsP' | 'planSetScifiDaily' | 'planSetScifiDailyP' | 'planSetScifiFails' | 'planSetScifiFailsP' | 'planSetScifiQuestion' | 'planSetScifiQuestionP' | 'planSetScifiLogic' | 'planSetScifiLogicP' | 'planSetScifiChoice' | 'planSetScifiChoiceP' | 'planSetScifiAfter' | 'planSetScifiAfterP' | 'planSetThriller' | 'planSetThrillerStake' | 'planSetThrillerStakeP' | 'planSetThrillerSign' | 'planSetThrillerSignP' | 'planSetThrillerClock' | 'planSetThrillerClockP' | 'planSetThrillerOtherPlan' | 'planSetThrillerOtherPlanP' | 'planSetThrillerTrap' | 'planSetThrillerTrapP' | 'planSetThrillerBetrayal' | 'planSetThrillerBetrayalP' | 'planSetThrillerNoWay' | 'planSetThrillerNoWayP' | 'planSetThrillerLastMove' | 'planSetThrillerLastMoveP' | 'planSetHorror' | 'planSetHorrorSafe' | 'planSetHorrorSafeP' | 'planSetHorrorWrong' | 'planSetHorrorWrongP' | 'planSetHorrorRules' | 'planSetHorrorRulesP' | 'planSetHorrorBelieves' | 'planSetHorrorBelievesP' | 'planSetHorrorCloser' | 'planSetHorrorCloserP' | 'planSetHorrorBrought' | 'planSetHorrorBroughtP' | 'planSetHorrorLastNight' | 'planSetHorrorLastNightP' | 'planSetHorrorStays' | 'planSetHorrorStaysP' | 'planSetHistorical' | 'planSetHistoricalYear' | 'planSetHistoricalYearP' | 'planSetHistoricalOfTime' | 'planSetHistoricalOfTimeP' | 'planSetHistoricalDoor' | 'planSetHistoricalDoorP' | 'planSetHistoricalPublic' | 'planSetHistoricalPublicP' | 'planSetHistoricalPrivate' | 'planSetHistoricalPrivateP' | 'planSetHistoricalGrain' | 'planSetHistoricalGrainP' | 'planSetHistoricalRecord' | 'planSetHistoricalRecordP' | 'planSetHistoricalAfter' | 'planSetHistoricalAfterP'
   | 'boardKindSeriesPlan' | 'boardKindSeriesPlanLine' | 'planSwitchProject' | 'planSwitchFromProject' | 'planOtherBook' | 'planSeriesFoot' | 'planSeriesAdd' | 'planRowForBook' | 'planRowForEvery' | 'planRowForUnmade'
   | 'planMeetTitle' | 'planMeetLine' | 'planMeetLineOne' | 'planMeetAdd' | 'planMeetAddLine' | 'planMeetNewLine' | 'planMeetReplace' | 'planMeetReplaceLine' | 'planMeetReplaceLineOne' | 'planMeetFoot' | 'planMeetAdded' | 'planMeetMade' | 'planMeetReplaced'
   // ANALYZE MY PROJECT (build step 5; FIX, Dec 10; behind ?plans=1, Machina)
@@ -237,7 +242,9 @@ export type DeskTermId =
   // THE WEB, a view of a Board (VISUAL-B, Dec 24; studio/web/; links-web-index-brief-dec24.md, A)
   | 'boardModeWeb' | 'webEmpty' | 'webTieOne' | 'webTies' | 'webNamedNone' | 'webNamedOne' | 'webNamed' | 'webOpenCard' | 'webOnly' | 'webAll'
   // THE CHARACTER SCREEN (VISUAL-B, Dec 24; reorg/character/; character-screen-brief-dec24.md)
-  | 'whoFull' | 'whoAbout' | 'whoNoLines' | 'whoNoEvents' | 'whoParent' | 'whoPartner' | 'whoChild'
+  | 'whoFull' | 'whoAbout' | 'whoNoLines' | 'whoNoEvents' | 'whoParent' | 'whoPartner' | 'whoChild' | 'whoAt'
+  // THE SCRIPT CHANGED (VISUAL-B, Dec 24; components/board/SheetDot.tsx)
+  | 'sheetChanged'
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a)
   | 'viewLineage' | 'chartFamily' | 'chartHouses' | 'chartNoParent' | 'chartNoHouse' | 'chartLoop' | 'chartLoopSelf' | 'chartLoopTwo' | 'chartLoopMore' | 'chartPeopleOne' | 'chartPeople' | 'chartGapTrash' | 'chartGapGone' | 'chartGapElsewhere'
   | 'cardKind' | 'cardKindNone' | 'cardFieldPicture' | 'cardFieldPlace' | 'cardFieldOtherBoard' | 'cardFieldNoPictures' | 'cardFieldNoPlaces' | 'cardKindNew' | 'cardKindName' | 'cardFieldPlain' | 'cardFieldsFor' | 'cardFieldsNote' | 'cardFieldAdd' | 'cardFieldName' | 'cardFieldType' | 'cardFieldText' | 'cardFieldLink' | 'cardFieldDoc' | 'cardFieldPick' | 'cardFieldClear' | 'cardFieldRemove' | 'cardFieldMove' | 'cardFieldFull'
@@ -371,7 +378,7 @@ export type DeskTermId =
   // invisible to Flux and to every register after it (§1.4).
   | 'pageSetupHeading' | 'pageSetupMargins' | 'pageSetupMarginsNormal'
   | 'pageSetupMarginsNarrow' | 'pageSetupMarginsWide' | 'pageSetupLineSpacing'
-  | 'pageSetupNumbers' | 'pageSetupNumbersPlacementBottomCenter'
+  | 'pageSetupNumbers' | 'verseLineNumbers' | 'pageSetupNumbersPlacementBottomCenter'
   | 'pageSetupNumbersPlacementBottomRight' | 'pageSetupNumbersPlacementTopRight'
   | 'pageSetupHeaders' | 'pageSetupFooters' | 'pageSetupHeaderText'
   | 'pageSetupFooterText' | 'pageSetupSaveDefaults' | 'pageSetupSavedDefaults'
@@ -1160,7 +1167,7 @@ export type DeskTermId =
   | 'mobileDone'
   | 'mobileSketch' | 'mobilePhoto' | 'mobileAddPhoto' | 'mobileRemovePhoto' | 'mobilePhotoUnreadable' | 'mobilePhotoFailed' | 'mobilePhotoFull'
   | 'boardPictureSignIn' | 'boardPictureTooLarge' | 'boardPictureFull' | 'boardPictureOnly' | 'boardPictureFailed' | 'boardPictureTooMany'
-  | 'mobileCommentsThere' | 'mobileHighlightsThere' | 'mobileMarksThere' | 'mobileDrawingThere' | 'mobileSectionThere' | 'mobileLandThere' | 'mobileKeptThere' | 'mobileMapAlt' | 'mobileMapOpen' | 'mobileComment' | 'mobileMarksMoved'   // what the phone says is on the computer (mobile/phonePage.ts)
+  | 'mobileCommentsThere' | 'mobileHighlightsThere' | 'mobileMarksThere' | 'mobileDrawingThere' | 'mobileSectionThere' | 'mobileLandThere' | 'mobileKeptThere' | 'mobileMapAlt' | 'mobileMapOpen' | 'mobileComment' | 'mobileMarksMoved' | 'mobileShare' | 'mobileShareSome' | 'mobileShareLost'   // what the phone says is on the computer (mobile/phonePage.ts)
   | 'mobileUndo'
   | 'mobileLibrary'
   | 'mobileDocs'
@@ -1207,7 +1214,7 @@ export type DeskTermId =
   | 'mobileHere'
   | 'mobilePart'
   // PRESETS-B: a Board's four Visual presets (decks/visual.ts)
-  | 'visualHeading' | 'visualThumbName' | 'visualComicName' | 'visualStoryName' | 'visualMapName' | 'visualThumbMakes' | 'visualComicMakes' | 'visualStoryMakes' | 'visualMapMakes' | 'visualAskPages' | 'visualCharacterName' | 'visualCharacterMakes' | 'visualCharacterLine' | 'visualCharacterDoes' | 'visualCharacterEg' | 'visualCharacterPrompt' | 'visualBeatsName' | 'visualBeatsMakes' | 'visualBeatsLine' | 'visualBeatsDoes' | 'visualBeatsEg' | 'visualBeatsPrompt' | 'visualDummyName' | 'visualDummyMakes' | 'visualDummyLine' | 'visualDummyDoes' | 'visualDummyEg' | 'visualDummyPrompt' | 'visualSpreadName' | 'visualSpreadMakes' | 'visualSpreadLine' | 'visualSpreadDoes' | 'visualSpreadEg' | 'visualAskPlan' | 'visualEachSection' | 'visualEachSectionOne' | 'visualEachScene' | 'visualEachSceneOne' | 'visualMissingSheets' | 'visualMissingSheetOne' | 'visualMissingFrames' | 'visualMissingFrameOne' | 'visualAskFrames' | 'visualAskMany' | 'visualMakeAll' | 'visualNotNow' | 'visualCount4' | 'visualCount8' | 'visualCount12' | 'visualCount16' | 'visualCount24' | 'visualThumbPrompt' | 'visualStoryPrompt' | 'visualMapPrompt' | 'visualThumbLine' | 'visualThumbDoes' | 'visualThumbEg' | 'visualComicLine' | 'visualComicDoes' | 'visualComicMust' | 'visualComicEg' | 'visualStoryLine' | 'visualStoryDoes' | 'visualStoryEg' | 'visualMapLine' | 'visualMapDoes' | 'visualMapEg'
+  | 'visualHeading' | 'visualThumbName' | 'visualComicName' | 'visualStoryName' | 'visualMapName' | 'visualThumbMakes' | 'visualComicMakes' | 'visualStoryMakes' | 'visualMapMakes' | 'visualAskPages' | 'visualCharacterName' | 'visualCharacterMakes' | 'visualCharacterLine' | 'visualCharacterDoes' | 'visualCharacterEg' | 'visualCharacterPrompt' | 'visualBeatsName' | 'visualBeatsMakes' | 'visualBeatsLine' | 'visualBeatsDoes' | 'visualBeatsEg' | 'visualBeatsPrompt' | 'visualDummyName' | 'visualDummyMakes' | 'visualDummyLine' | 'visualDummyDoes' | 'visualDummyEg' | 'visualDummyPrompt' | 'visualSpreadName' | 'visualSpreadMakes' | 'visualSpreadLine' | 'visualSpreadDoes' | 'visualSpreadEg' | 'visualEkonteName' | 'visualEkonteMakes' | 'visualEkonteLine' | 'visualEkonteDoes' | 'visualEkonteEg' | 'visualEkontePrompt' | 'visualChartName' | 'visualChartMakes' | 'visualChartLine' | 'visualChartDoes' | 'visualChartEg' | 'visualChartPrompt' | 'visualGraphicName' | 'visualGraphicMakes' | 'visualGraphicLine' | 'visualGraphicDoes' | 'visualGraphicEg' | 'visualGraphicPrompt' | 'visualLoopName' | 'visualLoopMakes' | 'visualLoopLine' | 'visualLoopDoes' | 'visualLoopEg' | 'visualLoopPrompt' | 'visualLoopMinute' | 'visualLoopSession' | 'visualLoopGame' | 'visualAskPlan' | 'visualEachSection' | 'visualEachSectionOne' | 'visualEachScene' | 'visualEachSceneOne' | 'visualMissingSheets' | 'visualMissingSheetOne' | 'visualMissingFrames' | 'visualMissingFrameOne' | 'visualAskFrames' | 'visualAskMany' | 'visualMakeAll' | 'visualNotNow' | 'visualCount4' | 'visualCount8' | 'visualCount12' | 'visualCount16' | 'visualCount24' | 'visualThumbPrompt' | 'visualStoryPrompt' | 'visualMapPrompt' | 'visualThumbLine' | 'visualThumbDoes' | 'visualThumbEg' | 'visualComicLine' | 'visualComicDoes' | 'visualComicMust' | 'visualComicEg' | 'visualStoryLine' | 'visualStoryDoes' | 'visualStoryEg' | 'visualMapLine' | 'visualMapDoes' | 'visualMapEg'
   // PEOPLE AND HOUSES (decks/people.ts, store/peopleKinds.ts): the row in a Board's Presets, its two kinds and their fields
   // A SOURCE'S BOXES (store/sourceKind.ts)
   | 'citeMissing' | 'citeNoDetails' | 'citeCited' | 'citeNotCited' | 'citeDo' | 'citeCheck' | 'citeDraftOnly' | 'citeOpenCard' | 'citeImport' | 'citeBoxPage' | 'citeBoxName' | 'citeBoxBrackets' | 'citeBoxSentence' | 'citeNotes' | 'citeNone' | 'citeNotInNote' | 'citeAdd' | 'refsBuildsItself' | 'refsEditYourself' | 'refsUndo' | 'refsBuildAsk' | 'deleteDialogConfirmReplace'
@@ -1218,11 +1225,13 @@ export type DeskTermId =
   // PRESETS-B: a Board's Presets panel (components/BoardPresets.tsx)
   | 'boardPresetsSearch' | 'boardPresetsBack' | 'boardPresetsFoot' | 'boardPresetsFootOne' | 'boardPresetsMakes' | 'boardPresetsMakesRange' | 'boardPresetsMakesPages' | 'boardPresetsCount' | 'boardPresetsVisualHint' | 'boardPresetsGuideHint'
   // Randomize Terrain on a Map Board (TUTOR-B; studio/map/TerrainTray.tsx): the door and the tray. No word names a Board, a Page or a Card.
-  | 'terrainDoor' | 'terrainMore' | 'terrainKeep' | 'terrainBack' | 'terrainTag' | 'terrainClose' | 'terrainCoast' | 'terrainIsland' | 'terrainIslands' | 'terrainInlandSea' | 'terrainHeadland' | 'terrainTab'
+  | 'terrainDoor' | 'terrainMore' | 'terrainKeep' | 'terrainBack' | 'terrainTag' | 'terrainClose' | 'terrainCoast' | 'terrainIsland' | 'terrainIslands' | 'terrainInlandSea' | 'terrainHeadland' | 'terrainTab' | 'terrainKindLand' | 'terrainKindStars' | 'terrainKindTown' | 'terrainCluster' | 'terrainArm' | 'terrainRift' | 'terrainChain' | 'terrainRing' | 'terrainHarbor' | 'terrainRiver' | 'terrainCrossroads' | 'terrainHill' | 'terrainCastle'
+  // FILE IT (TUTOR-B; store/fileIt.ts): the name of the Places Board it makes where the Project has none
+  | 'fileItPlaces'
   // Draw Terrain (TUTOR-B; studio/map/DrawTray.tsx): its door and the first brushes. No word names a Board, a Page or a Card.
   | 'drawDoor' | 'drawLand' | 'drawWater' | 'drawRaise' | 'drawLower' | 'drawSize' | 'drawWoods' | 'drawMarsh' | 'drawClear' | 'drawRiver' | 'drawRoad' | 'drawBorder' | 'drawPlace' | 'drawName' | 'drawHamlet' | 'drawVillage' | 'drawTown' | 'drawCity' | 'drawTower' | 'drawBridge' | 'drawRuin'
   // DICTATE (TUTOR-B; components/DictateButton.tsx): Free Write's microphone, its states and the one line about the speech pack. No word names a Board, a Page or a Card.
-  | 'dictate' | 'dictateListening' | 'dictateHearing' | 'dictatePack' | 'dictateGet' | 'dictateClose'
+  | 'dictate' | 'dictateListening' | 'dictateHearing' | 'dictatePack' | 'dictateGet' | 'dictateClose' | 'dictateGetting' | 'dictateFailed' | 'dictateNone'
   // the Map's ruler (TUTOR-B; studio/map/MapRuler.tsx): its button and the one question a map with no scale asks. No word names a Board, a Page or a Card.
   | 'mapRuler' | 'mapNoScale' | 'mapScaleAsk' | 'mapScaleSet'
   // the Map's 2D, 3D and Look (MAPS; studio/map/looks/MapLooks.tsx). No word names a Board, a Page or a Card.
@@ -1231,6 +1240,20 @@ export type DeskTermId =
   | 'mapSavePicture' | 'mapSaving' | 'mapSaveFailed'
   // STUDIO's dice (TUTOR-B; studio/dice/): the mark at a Board's foot and its tray. None names a Board, a Page or a Card, so one set of words stands in every theme.
   | 'diceDice' | 'diceRoll' | 'diceRoom' | 'diceNames' | 'dicePlace' | 'dicePerson' | 'diceAgain' | 'diceSounds' | 'diceRolled' | 'diceLock' | 'diceUnlock' | 'diceClose' | 'diceUndo' | 'diceNameAdded' | 'diceFilled' | 'diceFill' | 'diceAdd' | 'diceTwo' | 'diceVowel' | 'diceFew' | 'diceSize' | 'diceCondition' | 'diceTerrain' | 'diceWeather' | 'diceRole' | 'diceManner' | 'diceWant' | 'diceTime' | 'diceLight' | 'diceWays' | 'diceSil' | 'diceSilAny' | 'diceSilMany' | 'diceSilColor' | 'diceSilBefore' | 'diceSilSheet' | 'diceSilWorlds' | 'diceSilNone' | 'diceSilFace' | 'diceSilHair' | 'diceSilBeard' | 'diceSilHat' | 'diceSilBuild' | 'diceSilClothes' | 'diceSilItem' | 'diceSilSkin' | 'diceSilLetGo' | 'diceSilKeep' | 'diceSilKeepNew' | 'diceSilKept' | 'diceWorldF' | 'diceWorldA' | 'diceWorldM' | 'diceWorldH' | 'diceWorldW' | 'diceWorldN' | 'diceWorldG' | 'diceWorldP' | 'diceWorldC' | 'diceWorldR' | 'diceWorldK' | 'diceWorldT' | 'diceWorldS'
+  // PEOPLE IN 3D (INK; Nick, Dec 24): the window on the Character screen
+  | 'p3Open' | 'p3People' | 'p3Body' | 'p3Face' | 'p3Hair' | 'p3Clothes' | 'p3Mood' | 'p3Anyone' | 'p3Use' | 'p3Save'
+  | 'p3Wait' | 'p3No' | 'p3Head' | 'p3Half' | 'p3Whole' | 'p3Ink' | 'p3Painted' | 'p3Marble' | 'p3Sex' | 'p3Age'
+  | 'p3Height' | 'p3Weight' | 'p3Muscle' | 'p3Skin' | 'p3Freckles' | 'p3Flush' | 'p3Brow' | 'p3Eyes' | 'p3Nose' | 'p3Mouth'
+  | 'p3Jaw' | 'p3Ears' | 'p3EyeColor' | 'p3Start' | 'p3One' | 'p3Two' | 'p3Three' | 'p3Horns' | 'p3HornsNone' | 'p3HornsSmall'
+  | 'p3HornsTall' | 'p3HornsRam' | 'p3Tusks' | 'p3Style' | 'p3Loose' | 'p3Bob' | 'p3Short' | 'p3Swept' | 'p3Tail' | 'p3Bun'
+  | 'p3Braid' | 'p3Coils' | 'p3Crest' | 'p3Crop' | 'p3Bald' | 'p3Length' | 'p3Volume' | 'p3Curl' | 'p3Part' | 'p3Tuck'
+  | 'p3Gray' | 'p3HairColor' | 'p3Brows' | 'p3Beard' | 'p3BeardNone' | 'p3Stubble' | 'p3Moustache' | 'p3Goatee' | 'p3BeardFull' | 'p3BeardLength'
+  | 'p3Outfit' | 'p3Traveller' | 'p3Robe' | 'p3Gown' | 'p3Plate' | 'p3Worker' | 'p3Main' | 'p3Second' | 'p3Trim' | 'p3Stance'
+  | 'p3Easy' | 'p3Hip' | 'p3Hips' | 'p3Turned' | 'p3Tilted' | 'p3Nod' | 'p3dFullness' | 'p3dLongToRound' | 'p3dTaperedToSquare' | 'p3dOval'
+  | 'p3dForeheadHeight' | 'p3dBrowRidge' | 'p3dBrowTilt' | 'p3dBrowHeight' | 'p3dCheekbones' | 'p3dCheeks' | 'p3dEyeSize' | 'p3dEyesApart' | 'p3dEyeTilt' | 'p3dLids'
+  | 'p3dEyeFold' | 'p3dUnderTheEyes' | 'p3dNoseLength' | 'p3dNoseWidth' | 'p3dNoseReach' | 'p3dBridge' | 'p3dTip' | 'p3dNostrils' | 'p3dMouthWidth' | 'p3dUpperLip'
+  | 'p3dLowerLip' | 'p3dCorners' | 'p3dJaw' | 'p3dChinLength' | 'p3dChinReach' | 'p3dUnderbite' | 'p3dEarSize' | 'p3dPointed' | 'p3dEarsOut' | 'p3dNeck'
+  | 'p3dShoulders' | 'p3dChestAndBack' | 'p3dBelly' | 'p3dHips' | 'p3dLegs' | 'p3dArms' | 'p3dHands' | 'p3dSmile' | 'p3dBrowsDownToUp' | 'p3dEyesNarrowToWide'
   // the screenplay's Elements list (TUTOR-B; reorg/ScriptElements.tsx): the eight kinds of line, in the order of their keys. No word names a Board, a Page or a Card.
   | 'scriptElements' | 'scriptElScene' | 'scriptElAction' | 'scriptElCharacter' | 'scriptElParen' | 'scriptElDialogue' | 'scriptElTransition' | 'scriptElShot' | 'scriptElGeneral'
   // and its Names tab (reorg/ScriptNamesTab.tsx)
@@ -1238,6 +1261,8 @@ export type DeskTermId =
   | 'storyNamesSectionsCol' | 'storyNamesMentionsCol' | 'storyNamesEmpty'
   // first names (reorg/FirstNameOffer.tsx): what the offer says, and the line after it
   | 'storyNamesOffer' | 'storyNamesOfferOne' | 'storyBibleOffer' | 'storyBibleOfferOne' | 'storyNamesTaken' | 'storyNamesUndo'
+  // Read Aloud and Table Read, in Feedback (reorg/ReadAloudMark.tsx)
+  | 'readAloud' | 'tableRead' | 'readNoVoices' | 'readBack' | 'readPause' | 'readGoOn' | 'readForward' | 'readSlower' | 'readFaster' | 'readVoice' | 'readNarrator' | 'readClose'
   // Where Did I Say That?, in Feedback (reorg/WhereSaid.tsx)
   | 'whereSaid' | 'whereSaidProject' | 'whereSaidBack' | 'whereSaidFind' | 'whereSaidHere' | 'whereSaidLines' | 'whereSaidMore' | 'whereSaidOne' | 'whereSaidMany' | 'whereSaidOnOne' | 'whereSaidOnMany'
   | 'whereSaidThisPage' | 'whereSaidLooks' | 'zoomOutProject' | 'zoomOutAll' | 'zoomOutOneBoard' | 'zoomOutBoards' | 'zoomOutOnePage' | 'zoomOutPages' | 'zoomOutFluxProject' | 'zoomOutFluxAll' | 'fillLine' | 'fillPress' | 'fillMoved' | 'saidCards' | 'saidConnected' | 'saidNotConnected' | 'saidConnect' | 'saidOneCard' | 'saidManyCards' | 'whereSaidAnd' | 'whereSaidNone' | 'whereSaidNoCards'
@@ -1269,7 +1294,7 @@ export type DeskTermId =
   | 'exportKeysN' | 'exportScreenplay' | 'exportScreenplayPage' | 'exportScreenplayPages' | 'exportPdfPage'
   | 'exportPdfPageFor' | 'exportPdfScript' | 'exportPdfScriptFor' | 'exportFountain' | 'exportFountainFor' | 'exportFdx'
   | 'exportFdxFor' | 'exportGoFountain' | 'exportGoFdx' | 'exportTitleSheet' | 'exportLeftEmpty' | 'exportLeftProse'
-  | 'exportLeftTitle' | 'exportScriptLayout' | 'exportScriptLayoutNote' | 'exportMakesPdfPage' | 'exportMakesPdfScript' | 'exportMakesFountain'
+  | 'exportLeftTitle' | 'exportScriptLayout' | 'exportScriptLayoutNote' | 'exportWithStoryboard' | 'exportMakesPdfPage' | 'exportMakesPdfScript' | 'exportMakesFountain'
   | 'exportMakesFdx' | 'exportCarriesPdfPage' | 'exportCarriesPdfScript' | 'exportCarriesFountain' | 'exportCarriesFdx' | 'exportLeavesPdfPage'
   | 'exportLeavesPdfScript' | 'exportLeavesFountain' | 'exportLeavesFdx' | 'exportLooksScriptPdf' | 'exportLooksFountain' | 'exportLooksFdx'
   | 'figOutPicture' | 'figOutMissing'
@@ -1282,10 +1307,15 @@ export type DeskTermId =
   // the Event Card (store/eventKind.ts)
   | 'eventKind' | 'eventFieldWhen'
   // her Index (reorg/IndexWindow.tsx)
-  | 'idxTitle' | 'idxSheetTitle' | 'idxWordOne' | 'idxWordMany' | 'idxClose' | 'idxFromCards' | 'idxAddWord' | 'idxAddHint' | 'idxAdd' | 'idxCancel' | 'idxEntryOne' | 'idxEntryMany' | 'idxMentionOne' | 'idxMentionMany' | 'idxNotSaid' | 'idxRename' | 'idxJoin' | 'idxUnder' | 'idxSee' | 'idxOut' | 'idxJoinWith' | 'idxUnderWhich' | 'idxSeeWhich' | 'idxChoose' | 'idxUnderNone' | 'idxJoined' | 'idxPutUnder' | 'idxOnItsOwn' | 'idxTookOut' | 'idxSeeAlsoLine' | 'idxEmpty' | 'idxUndo' | 'idxListNote' | 'idxPagesNote' | 'idxAll' | 'idxDrop' | 'idxDropped' | 'idxOpen' | 'idxNoCardNames' | 'idxEdit' | 'idxPrintSee' | 'idxPrintSeeAlso'
+  | 'idxTitle' | 'idxSheetTitle' | 'idxWordOne' | 'idxWordMany' | 'idxClose' | 'idxFromCards' | 'idxAddWord' | 'idxAddHint' | 'idxAdd' | 'idxCancel' | 'idxEntryOne' | 'idxEntryMany' | 'idxMentionOne' | 'idxMentionMany' | 'idxNotSaid' | 'idxRename' | 'idxJoin' | 'idxUnder' | 'idxSee' | 'idxOut' | 'idxJoinWith' | 'idxUnderWhich' | 'idxSeeWhich' | 'idxChoose' | 'idxUnderNone' | 'idxJoined' | 'idxPutUnder' | 'idxOnItsOwn' | 'idxTookOut' | 'idxSeeAlsoLine' | 'idxEmpty' | 'idxUndo' | 'idxListNote' | 'idxPagesNote' | 'idxAll' | 'idxDrop' | 'idxDropped' | 'idxOpen' | 'idxNoCardNames' | 'idxEdit' | 'idxPrintSee' | 'idxPrintSeeAlso' | 'idxAddToIndex' | 'idxInIndex' | 'idxSaidAdded'
   // the World room (reorg/world/)
   | 'worldRoom' | 'worldToPages' | 'worldToWorld' | 'worldWhoLives' | 'worldWhatHappened' | 'worldNoWhen' | 'worldAddPerson' | 'worldAddEvent' | 'worldOtherBoard' | 'worldBackNext' | 'worldBuiltIn' | 'leftOpen' | 'leftNothing' | 'openPortrait' | 'openAlsoCalled' | 'openParent' | 'openParent2' | 'openPartner' | 'openHouse' | 'openWhen' | 'openBio' | 'openCrest' | 'openHistoryHouse' | 'openSeat' | 'openPicture' | 'openSize' | 'openCondition' | 'openTerrain' | 'openWeather' | 'openHistoryPlace'
   // and Story Bible beside them (reorg/StoryBible.tsx)
   | 'storyBibleScene' | 'storyBibleScenes' | 'storyBibleMore' | 'storyBibleMoreLoose' | 'storyBibleAddPerson' | 'storyBibleAddPlace' | 'storyBibleName' | 'storyBibleAdded' | 'storyBibleAddedNew' | 'storyBibleNoPeople' | 'storyBibleNoPlaces'
+  // her Index in a Word file (reorg/ExportWindow.tsx)
+  | 'exportIndexAsks'
+  // As a Submission, the standard manuscript (EXPORT, Dec 24; reorg/ExportSettings.tsx)
+  | 'exportSubmission' | 'exportSubFont' | 'exportSubTimes' | 'exportSubCourier' | 'exportSubName' | 'exportSubContact' | 'exportSubOnce' | 'exportSubLeft' | 'exportSubScenes'
+  | 'exportPrint' | 'exportPrintFailed' | 'exportPrintNoTitle'
   | 'helpWhyFeatureStoryInvestigative' | 'modeNoticeOn' | 'modeNoticeTurnOff' | 'modeNoticeOff' | 'modeNoticeBack' | 'modeNoticeWhere' | 'modeNoticeQuiet' | 'sessionQuiet' | 'sessionQuietHint' | 'sessionQuietOn' | 'quietWords' | 'quietWord' | 'fluxGlitchSwitch' | 'fluxGlitchSwitchName';
 

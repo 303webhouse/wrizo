@@ -11,7 +11,7 @@ import type { DeskTermId } from '../store/deskLexicon';
 /** A land's sheet is 1600 by 1000, and a Card stands in the Board's own units (its width): 0 to 0.625 down. */
 const FOOT = 0.625;
 
-export function PhoneLand({ t, boxes }: { t: (term: DeskTermId) => string; boxes: Box[] }): ReactNode {
+export function PhoneLand({ t, boxes, only }: { t: (term: DeskTermId) => string; boxes: Box[]; /** mark this Place alone (a Place's own page) */ only?: string }): ReactNode {
   const land = landRecord(boxes.find((b) => b.kind === 'board-meta' && !!b.land?.held)?.land);
   const theme = useTheme();
   const [src, setSrc] = useState<string | null>(null);
@@ -27,7 +27,7 @@ export function PhoneLand({ t, boxes }: { t: (term: DeskTermId) => string; boxes
   }, [held, cover, look]);
   if (!held) return null;
   if (!src) return <p className="mc-oncomputer" data-mc-oncomputer="">{t('mobileLandThere')}</p>;
-  const places = boxes.flatMap((b) => { const sign = placeSign(boxes, b); return sign && sign.kind !== 'words' && sign.name ? [{ id: b.id, x: b.x, y: b.y, name: sign.name }] : []; });
+  const places = boxes.flatMap((b) => { const sign = placeSign(boxes, b); return sign && sign.kind !== 'words' && sign.name && (!only || b.id === only) ? [{ id: b.id, x: b.x, y: b.y, name: sign.name }] : []; });
   const sheet = (
     <span className="mc-land">
       <img src={src} alt={t('mobileMapAlt')} data-mc-land="" />

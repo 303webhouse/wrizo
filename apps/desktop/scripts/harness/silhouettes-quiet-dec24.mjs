@@ -49,7 +49,8 @@ try { await withHarness(async (app) => {
     await app.mouseMove(4, 4); await sleep(300);
     const quiet = await ev(READ);
     ok(`P ${tag}: the Silhouettes stand with nobody pressed`, !!quiet.sheet && !quiet.keep, J(quiet));
-    ok(`Q ${tag}: the parts, their locks and the colours are not drawn`, quiet.parts === 0 && quiet.locks === 0 && quiet.ink === 0, J({ parts: quiet.parts, locks: quiet.locks, ink: quiet.ink }));
+    // PARKED (Dec 24, the Wrizors: In Color stands beside the world from the first moment): ...the colours are not drawn... quiet.ink === 0
+    ok(`Q ${tag}: the parts and their locks are not drawn; In Color stands beside the world from the first moment`, quiet.parts === 0 && quiet.locks === 0 && quiet.ink === 1, J({ parts: quiet.parts, locks: quiet.locks, ink: quiet.ink }));
     for (const dx of [0, 36, -36, 72, -72]) {
       const at = await ev("(() => { const r = document.querySelector('[data-ppl-sheet]').getBoundingClientRect(); return { x: Math.round(r.left + r.width * 0.5), y: Math.round(r.top + r.height * 0.55) }; })()");
       await app.mouseDown(at.x + dx, at.y); await sleep(50); await app.mouseUp(at.x + dx, at.y); await sleep(700);

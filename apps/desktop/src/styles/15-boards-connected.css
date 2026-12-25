@@ -222,6 +222,16 @@
 .forward-only-editor[data-template='outline'] .wz-row[data-lvl='2']::before{ left:4em; }
 .forward-only-editor[data-template='outline'] .wz-row[data-lvl='0']{ font-weight:500; }
 .forward-only-editor[data-template='bibliography'] .wz-row{ padding-left:2.4em; text-indent:-2.4em; margin-bottom:.6em; }
+/* THE VERSE PAGE (store/verse.ts; store/lineRows.ts applyVerseLens): every fifth line's number in the page's margin, ending 12px short of her words, quieter than any word of hers. Drawn from an attribute,
+   so it is in no text: never selected, copied or counted, and nothing on the page moves. */
+.forward-only-editor[data-verse-numbers] .wz-row[data-verse]{ position:relative; }
+.forward-only-editor[data-verse-numbers] .wz-row[data-verse]::before{ content:attr(data-verse); position:absolute; right:calc(100% + 12px); top:0; }
+.reorg-pub-words{ position:relative; }
+.reorg-pub-words .wz-verse{ position:absolute; left:0; transform:translateX(calc(-100% - 12px)); font-style:normal; }
+.reorg-pub-words .wz-verse::before{ content:attr(data-n); }
+.forward-only-editor[data-verse-numbers] .wz-row[data-verse]::before, .reorg-pub-words .wz-verse::before{ font-size:.68em; line-height:1lh; font-weight:400; font-style:normal; text-indent:0; white-space:nowrap; font-variant-numeric:tabular-nums; color:currentColor; opacity:.5; pointer-events:none; user-select:none; }
+:root[data-theme='machina'] :is(.forward-only-editor[data-verse-numbers] .wz-row[data-verse]::before, .reorg-pub-words .wz-verse::before){ font-family:var(--font-mono); }
+:root[data-theme='flux'] :is(.forward-only-editor[data-verse-numbers] .wz-row[data-verse]::before, .reorg-pub-words .wz-verse::before){ font-family:var(--font-mono); color:var(--flux-glow, currentColor); opacity:.6; }
 /* PAGE TEMPLATES, S5 - THE TITLE PAGE (components/TitlePageSheet.tsx): the standard manuscript sheet, five fields. Contact top-left, the word line top-right, the title, the
    fixed word "by" and the author centred lower (the approved mockup). The fields have no chrome of their own - they take the page's type and ink - so the sheet reads as a page,
    not a form. The title's capitals are drawn here, never stored. Nothing here moves the sheet: it fills the editor's own track. */

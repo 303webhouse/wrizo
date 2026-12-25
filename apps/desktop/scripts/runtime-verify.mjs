@@ -116,6 +116,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // --- static server + auth/sync test-double --------------------------------
 const STORE_SHIM = `(() => {
   if (window.__wzMirror || typeof Storage === 'undefined') return;
+  // a page with no store of its own (a data: page, a sandboxed frame) throws when it is asked for one, and Object.keys asked it for every object: flux3-layer's counter died there at its first frame (Fable, Dec 24)
+  const small = () => { try { return window.localStorage; } catch (e) { return undefined; } };
   const KEYS = ['writer-studio-projects', 'writer-studio-story-plans', 'writer-studio-sessions', 'writer-studio-drafts', 'writer-studio-journal-entries', 'writer-studio-drawers'];
   const get = Storage.prototype.getItem, clear = Storage.prototype.clear;
   window.__wzMirror = { ready: false };
@@ -123,9 +125,9 @@ const STORE_SHIM = `(() => {
   // the CHECKS are answered; a read of the six keys from the app's own files gets the true answer and fails the file (Fable, 8:32: a shim that answers the app too hides an app that still reads them)
   Storage.prototype.getItem = function (k) { const m = window.__wzMirror; if (m.ready && this === window.localStorage && KEYS.indexOf(k) >= 0) { if (String(new Error().stack).indexOf('/assets/') >= 0) { console.error('WZ-APP-READ-OLD-KEY ' + k); return get.call(this, k); } return m[k] === undefined ? null : m[k]; } return get.call(this, k); };
   // and a check that LISTS what the device holds (Object.keys, entries or values of localStorage; its length and key(i)) finds the six where they stood; the app's own files get the true list (Fable, Dec 24: nine checks looked for her words that way and found none)
-  const more = (o) => { const m = window.__wzMirror; if (o !== window.localStorage || !m.ready || String(new Error().stack).indexOf('/assets/') >= 0) return []; return KEYS.filter((k) => m[k] !== undefined && get.call(o, k) === null); };
+  const more = (o) => { const m = window.__wzMirror; if (o !== small() || !m.ready || String(new Error().stack).indexOf('/assets/') >= 0) return []; return KEYS.filter((k) => m[k] !== undefined && get.call(o, k) === null); };
   const listed = Object.keys; window.__wzRawKeys = () => listed(window.localStorage);   // what the small store truly holds, for a check that asks that
-  for (const how of ['keys', 'entries', 'values']) { const own = Object[how]; Object[how] = function (o) { const out = own.call(Object, o); if (o !== window.localStorage) return out; for (const k of more(o)) { const v = window.__wzMirror[k]; out.push(how === 'keys' ? k : how === 'entries' ? [k, v] : v); } return out; }; }
+  for (const how of ['keys', 'entries', 'values']) { const own = Object[how]; Object[how] = function (o) { const out = own.call(Object, o); if (o !== small()) return out; for (const k of more(o)) { const v = window.__wzMirror[k]; out.push(how === 'keys' ? k : how === 'entries' ? [k, v] : v); } return out; }; }
   const count = Object.getOwnPropertyDescriptor(Storage.prototype, 'length'), nth = Storage.prototype.key;
   Object.defineProperty(Storage.prototype, 'length', { configurable: true, enumerable: count.enumerable, get() { return count.get.call(this) + more(this).length; } });
   Storage.prototype.key = function (i) { const n = count.get.call(this); return i < n ? nth.call(this, i) : more(this)[i - n] ?? null; };
@@ -417,6 +419,8 @@ function launchBrowser(browser, udd, url, { headful = process.env.WS_HEADFUL ===
   const proc = spawn(browser, [
     ...(headful ? [] : ['--headless=new']),
     '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+    // PEOPLE IN 3D (INK, Dec 24): a check that draws in 3D asks for Chrome's software renderer (there is no GPU on a hosted runner); no other check is changed
+    ...(process.env.WS_WEBGL === '1' ? ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] : []),
     '--disable-extensions', '--disable-background-networking',
     // GitHub-hosted Linux runners (WS_CI_RUNNER=1, set only by .github/workflows/harness.yml): the sandbox needs user namespaces the runner image denies, and /dev/shm is small. Never on the box.
     ...(process.env.WS_CI_RUNNER === '1' && process.platform === 'linux' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),

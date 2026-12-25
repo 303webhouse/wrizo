@@ -9,11 +9,13 @@ import { useTheme } from '../../store/theme';
 import { lookInForce, pictured } from './looks/names';
 import { paint, pictureOf } from './paint';
 import { inArborsBrown } from './looks/first';
+import { busied } from './worlds/busy';
+import { sceneKind } from '../../store/sceneKind';
 
 const MapPicture = lazy(() => import('./looks/MapPicture'));   // loaded only where a map has a look of its own
 const ArborFrame = lazy(() => import('./arbor/Frame').then((m) => ({ default: memo(m.ArborFrame) })));   // Arbor's border, rose and title, only on her map
 
-export default function MapLand({ held, width, view, look, trying, title, keep, cover: growth, live }: {
+export default function MapLand({ held, width, view: asked, look, trying, title, keep, cover: growth, live }: {
   /** the land under her brush, handed over as it is while she draws: nothing is packed or kept by for it (Fable, Dec 23, 11:19 pm) */
   live?: Land | null; held: string; width: number; view?: '3d'; look?: string; /** `look` is one she is trying on */ trying?: boolean; /** her woods and marshes, where the land keeps them */ cover?: string;
   /** the Board's own name, and her Cards on it, both ways a share of the sheet's width: Arbor's title frame says the one and stands clear of the others */
@@ -30,7 +32,8 @@ export default function MapLand({ held, width, view, look, trying, title, keep, 
     return () => watch.disconnect();
   }, []);
   const name = lookInForce(look, useTheme());
-  const land = useMemo(() => (name === 'arbor' ? read(held) : null), [name, held]);
+  const view = sceneKind(held) ? undefined : asked;   // a star chart or a town is flat, whatever view the Board's record keeps (MAPS)
+  const land = useMemo(() => (name === 'arbor' ? busied(read(held)) : null), [name, held]);   // a star chart or a town says where its drawing is, for the rose and the title (MAPS)
   // her Cards as they lay when her hand last rested (Fable, Dec 23, 10:40 pm): finding the title's place reads the whole land, so nothing is worked out, and the title doesn't hop, while she drags one
   const lying = name === 'arbor' && keep ? keep.map((b) => [b.x, b.y, b.w, b.h].map((v) => v.toFixed(4)).join(',')).join('|') : '';
   const [rested, setRested] = useState(lying);

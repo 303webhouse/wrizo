@@ -1,0 +1,13 @@
+/* READ ALOUD'S ROW AND ITS LIGHT (TRUST; reorg/readAloud/ReadRow.tsx). Loaded with the row, at her press. The row's buttons wear reorg/readAloud.css. */
+.wz-read-row{ display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.wz-read-rate{ min-width:34px; text-align:center; font-variant-numeric:tabular-nums; }
+.wz-read select{ flex:1 1 110px; min-width:0; height:30px; background:var(--read-fill); border:1px solid transparent; color:var(--text-hi); font:inherit; }
+.wz-read select option{ color:#1c1c1c; background:#ffffff; }
+.wz-read-cast{ display:grid; gap:4px; margin-top:6px; }
+.wz-read-cast label{ display:flex; align-items:center; gap:8px; min-width:0; }
+.wz-read-cast label > span{ flex:0 0 38%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* the sentence being read, in the app's own green (never orange: that is hers). Two names, each rule bare with plain colours (a ::highlight() rule that reads var() or an attribute is worked out again for
+   every element a key redraws: reorg/greenLight.ts). */
+::highlight(wz-read){ background-color:rgba(46, 125, 79, .22); text-decoration:underline 1.5px #2E7D4F; }
+::highlight(wz-read-pale){ background-color:rgba(127, 176, 105, .26); text-decoration:underline 1.5px #7fb069; }

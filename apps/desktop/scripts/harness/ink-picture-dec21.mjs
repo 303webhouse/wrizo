@@ -87,7 +87,9 @@ await withHarness(async (app) => {
     const d1 = await run(app, `const q = (s) => document.querySelector(s); const r = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return { l: Math.round(b.left), t: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) }; };
       const p = q('[data-mine-picture]'), grp = q('[data-colour-custom-row]'), a = q('[data-colour-keep]'), bring = q('[data-mine-bring]'), doors = [...document.querySelectorAll('[data-mine-doors] button')].length;
       return { text: p && p.textContent.trim(), cls: p && p.className, doors, same: !!p && !!a && p.className === a.className, inGroup: !!(p && grp && grp.contains(p)), rp: r(p), rg: r(grp), ra: r(a), rb: r(bring), off: !!(p && p.disabled) };`) ?? {};
-    ok('D1: in the New Swatch window, beside Use and Keep, a worded button "From a Picture..." in the same style, on and on screen; Mine still has its two doors', d1.text === 'From a Picture…' && d1.same && d1.inGroup && d1.doors === 2 && d1.off === false && !!d1.rp && !!d1.rg && d1.rp.l >= d1.rg.l - 1 && d1.rp.l + d1.rp.w <= d1.rg.l + d1.rg.w + 2, d1);
+    // PARKED (Fable, Dec 24, L117: Three Colors' die is the third door beside New Swatch). As it stood:
+    //>ok('D1: in the New Swatch window, beside Use and Keep, a worded button "From a Picture..." in the same style, on and on screen; Mine still has its two doors', d1.text === 'From a Picture…' && d1.same && d1.inGroup && d1.doors === 2 && d1.off === false && !!d1.rp && !!d1.rg && d1.rp.l >= d1.rg.l - 1 && d1.rp.l + d1.rp.w <= d1.rg.l + d1.rg.w + 2, d1);
+    ok('D1: in the New Swatch window, beside Use and Keep, a worded button "From a Picture..." in the same style, on and on screen; Mine has its three doors', d1.text === 'From a Picture…' && d1.same && d1.inGroup && d1.doors === 3 && d1.off === false && !!d1.rp && !!d1.rg && d1.rp.l >= d1.rg.l - 1 && d1.rp.l + d1.rp.w <= d1.rg.l + d1.rg.w + 2, d1);
     const before = await pageRect();
     await run(app, "document.querySelector('[data-mine-picture]')?.focus(); return null;");
     const opened = await choose('png');

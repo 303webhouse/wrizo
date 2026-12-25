@@ -7,7 +7,8 @@ import { getJournalEntry } from '../store/persistence';
 import { PageSetupZone } from '../components/cascade/PagePanel';
 import { AppSwitch } from '../components/settings/Seg';
 import { ExportAttach } from './ExportAttach';
-import { FileArt, type ProseKind } from './exportArt';
+import { FileArt, ManuscriptIcon, type ProseKind } from './exportArt';
+import type { SubmissionFace } from '../store/submissionFacts';
 import { ExportSectionList } from './ExportSectionList';
 import { ExportFold } from './exportShell';
 import { hasMadeDoc, setDocSetting } from './docSettings';
@@ -17,6 +18,17 @@ import { attachables, type PubDoc } from './publishing';
 
 /** What stands in the settings' place: the "?" card, or one Section's own settings. */
 export type Panel = null | { kind: 'about' } | { kind: 'section'; id: string };
+
+/** As a Submission (a prose Page, Word and PDF): whether it is offered, her switch, the face, and what this one file needs from her. */
+export interface SubmissionUi {
+  offered: boolean; on: boolean; pick: (on: boolean) => void;
+  face: SubmissionFace; pickFace: (f: SubmissionFace) => void;
+  asks: { name: boolean; contact: boolean };
+  name: string; setName: (v: string) => void;
+  contact: string; setContact: (v: string) => void;
+  /** a story of more than one Section: they run on, a # between */
+  scenes: boolean;
+}
 
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
 
@@ -38,9 +50,10 @@ interface Props {
   panel: Panel;
   setPanel: (p: Panel) => void;
   onWrote: () => void;
+  sub: SubmissionUi;
 }
 
-export function ExportSettings({ entryId, doc, way, off, plan, attached, comments, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote }: Props) {
+export function ExportSettings({ entryId, doc, way, off, plan, attached, comments, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote, sub }: Props) {
   const { t } = useDeskLexicon();
   const many = doc.parts.length > 1;
   const canMove = many && !!doc.docId;
@@ -82,6 +95,14 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
   const chosen = doc.parts.filter((p) => !off.has(p.id)).length;
   const entry = getJournalEntry(entryId)!;
   const paged = way === 'docx' || way === 'pdf';
+  // as a submission, the manuscript's own form goes out: her Page's settings, her Plan, her Comments and her Sources stay behind
+  const ms = paged && sub.offered && sub.on;
+  const who = (key: 'name' | 'contact', label: string, value: string, set: (v: string) => void) => (
+    <label className="wz-export-file wz-export-who">
+      <span>{label}</span>
+      <input type="text" data-export-who={key} autoComplete="off" spellCheck={false} value={value} onChange={(e) => set(e.target.value)} />
+    </label>
+  );
   return (
     <>
       {fold('out', t('exportWhat'), many ? fill(t('exportSectionsOf'), { n: chosen, m: doc.parts.length }) : undefined)}
@@ -97,14 +118,42 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
               )}
             </ExportSectionList>
           )}
+          {paged && sub.offered && (
+            <div className="wz-export-setup" data-export-submission="">
+              <div className="wz-page-setup">
+                <div className="wz-page-setup-row">
+                  <AppSwitch name="exportSubmission" label={<><ManuscriptIcon />{t('exportSubmission')}</>} labelClass="wz-page-setup-label" on={sub.on} onPick={sub.pick} />
+                </div>
+                {sub.on && (
+                  <div className="wz-page-setup-row">
+                    <span className="wz-page-setup-label">{t('exportSubFont')}</span>
+                    <div className="wz-page-setup-seg" role="radiogroup" aria-label={t('exportSubFont')}>
+                      {(['times', 'courier'] as const).map((f) => (
+                        <button key={f} type="button" role="radio" aria-checked={sub.face === f} className="wz-page-setup-chip" data-export-face={f} onClick={() => sub.pickFace(f)}>{t(f === 'times' ? 'exportSubTimes' : 'exportSubCourier')}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+              {sub.on && (
+                <>
+                  {sub.asks.name && who('name', t('exportSubName'), sub.name, sub.setName)}
+                  {sub.asks.contact && who('contact', t('exportSubContact'), sub.contact, sub.setContact)}
+                  {(sub.asks.name || sub.asks.contact) && <p className="wz-export-note" data-export-sub-once="">{t('exportSubOnce')}</p>}
+                  <p className="wz-export-note" data-export-sub-left="">{t('exportSubLeft')}</p>
+                  {sub.scenes && <p className="wz-export-note" data-export-sub-scenes="">{t('exportSubScenes')}</p>}
+                </>
+              )}
+            </div>
+          )}
           {/* the same switch, in the same row, as Page Numbers below (Fable, Dec 23) */}
-          <div className="wz-export-setup" data-export-plan="">
+          {!ms && <div className="wz-export-setup" data-export-plan="">
             <div className="wz-page-setup"><div className="wz-page-setup-row">
               <AppSwitch name="includePlan" label={t('exportPlan')} labelClass="wz-page-setup-label" on={plan} onPick={(on) => { setIncludePlan(entryId, on); setDocSetting(entryId, { export: { includePlan: on } }); }} />
             </div></div>
-          </div>
+          </div>}
           {/* HER COMMENTS (Fable, Dec 23): Word's own comments, each at her words. The other four kinds of file have none, so they show no line. */}
-          {way === 'docx' && comments.any && (
+          {!ms && way === 'docx' && comments.any && (
             <div className="wz-export-setup" data-export-comments="">
               <div className="wz-page-setup"><div className="wz-page-setup-row">
                 <AppSwitch name="exportComments" label={<>{t('exportComments')} <span className="wz-export-n" data-export-comments-n="">{comments.going}</span></>} labelClass="wz-page-setup-label" on={comments.on} onPick={comments.pick} />
@@ -112,7 +161,7 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
             </div>
           )}
           {/* a Page of no made Doc has no Sources to send (docSettings), so none are offered */}
-          {hasMadeDoc(entryId) && (
+          {!ms && hasMadeDoc(entryId) && (
             <>
               <div className="wz-export-row">
                 <span>{t('exportSources')}</span>
@@ -124,7 +173,7 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
           )}
         </>
       )}
-      {paged && (
+      {paged && !ms && (
         <>
           {fold('page', t('reorgDocPageSetup'))}
           {!closed.has('page') && (
@@ -142,7 +191,7 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
           )}
         </>
       )}
-      {way === 'pdf' && (
+      {way === 'pdf' && !ms && (
         <>
           {fold('way', t('exportPdf'))}
           {!closed.has('way') && (

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { generateId } from '../../store/persistence';
 import { useNoAi } from '../../store/noAi';
-import { useTutorDisclosureSeen } from '../../store/tutorDisclosure';
+import { useNewDoorsAgreed } from '../../store/tutorDisclosure';
 import { NOTES_MAX, type NotesDoor } from './notesDoor';
 import { MadeByAi, TutorAgree } from '../../components/TutorAgree';
 import { InkTip } from '../../components/ink/InkTip';
@@ -26,7 +26,7 @@ const SPARK = 'M7 1.5l1.3 4.2L12.5 7l-4.2 1.3L7 12.5 5.7 8.3 1.5 7l4.2-1.3z';
 export function NotesPresetWindow({ road, onSaved, onClose, onNewPreset }: { road: NotesDoor; onSaved: (id: string) => void; onClose: () => void; onNewPreset: () => void }) {
   const { t } = useDeskLexicon();
   const noAi = useNoAi();
-  const agreed = useTutorDisclosureSeen();
+  const agreed = useNewDoorsAgreed();
   const [name, setName] = useState('');
   const [notes, setNotes] = useState(keptNotes);
   const [rows, setRows] = useState<PresetDraftRow[]>([]);
@@ -149,7 +149,7 @@ export function NotesPresetWindow({ road, onSaved, onClose, onNewPreset }: { roa
           <button type="button" className="wz-pfs-btn wz-pe-cancel" data-pn-cancel="" onClick={onClose}>{t('planSecCancel')}</button>
           <button type="button" className="wz-pfs-btn wz-pfs-make" data-pn-save="" disabled={!ready} onClick={save}>{t('myPresetSaveTo')}</button>
         </div>
-        <TutorAgree asked={agreeAsked} onAgree={() => { setAgreeAsked(false); }} />
+        <TutorAgree newDoor asked={agreeAsked} onAgree={() => { setAgreeAsked(false); }} />
         <div className="wz-pe-body">
           <div className="wz-pn-left">
             <div className="wz-pfs-colhead">{t('notesYours')}</div>

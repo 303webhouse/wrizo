@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { askMarks } from '../store/markEvents';
+import { termFromSelection } from '../store/bookIndex';
+import { Icon } from '../reorg/IndexWindow';
 
 const H = 36, GAP = 8;
 type FormatAction = 'bold' | 'italic' | 'underline';
@@ -20,30 +22,37 @@ function figureAlone(range: Range): boolean {
   return !!row && !!row.querySelector('.md-fig');
 }
 
-export function MarksBar({ entryId, onFormat }: { entryId: string; onFormat?: (a: FormatAction) => void }) {
+export function MarksBar({ entryId, onFormat, index, marks = true, host: within = '.forward-only-editor' }: {
+  entryId: string; onFormat?: (a: FormatAction) => void;
+  /** ADD TO INDEX on the selected words (Fable, Dec 24), where her Project can have one */ index?: { has: (term: string) => boolean; add: (term: string) => void };
+  /** false: the bar holds Add to Index alone (Publish, where nothing is marked) */ marks?: boolean; /** where her words are read */ host?: string;
+}) {
   const { t } = useDeskLexicon();
-  const [at, setAt] = useState<{ left: number; top: number; w: number } | null>(null);
+  const [at, setAt] = useState<{ left: number; top: number; w: number; term: string; has: boolean } | null>(null);
   // THE HOST HANDS A NEW `onFormat` AT EVERY DRAW, and a selection draws the page: an effect that hung on it took these listeners off in the middle of each selectionchange, before their turn came, so a drag with a real pointer never showed the bar (Fable, 9:49 am: "your K2 selects by script, once, and passes"). The effect hangs on whether there is a format door, and the function is read from a ref.
   const formats = !!onFormat, format = useRef(onFormat);
   format.current = onFormat;
+  const indexed = !!index, asked = useRef(index);
+  asked.current = index;
   useEffect(() => {
     // IT COMES UP WHEN SHE LETS GO (Fable, 9:41 am: "while she is still dragging it comes up over the line above and gets under her pointer when she drags upward"): the pointer's release, or the last key coming up for a selection made with keys. While she drags or holds such a key, it is down.
     let holding = false;
     const place = () => {
       if (holding) return;
       const sel = document.getSelection();
-      let next: { left: number; top: number; w: number } | null = null;
+      let next: { left: number; top: number; w: number; term: string; has: boolean } | null = null;
       if (sel && !sel.isCollapsed && sel.rangeCount) {
         const range = sel.getRangeAt(0);
-        const host = (range.commonAncestorContainer instanceof Element ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement)?.closest('.forward-only-editor');
+        const host = (range.commonAncestorContainer instanceof Element ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement)?.closest(within);
         const box = host && !figureAlone(range) ? range.getBoundingClientRect() : null;
-        if (box && box.width > 0) {
-          const w = formats ? 7 * 34 + 10 : 4 * 34 + 8;
+        const term = host && asked.current ? termFromSelection(sel.toString()) : '';
+        if (box && box.width > 0 && (marks || term)) {
+          const w = !marks ? 34 + 8 : (formats ? 7 * 34 + 10 : 4 * 34 + 8) + (term ? 34 + 8 : 0);
           const above = box.top - H - GAP;
-          next = { w, left: Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, box.left + box.width / 2 - w / 2))), top: Math.round(above >= 8 ? above : box.bottom + GAP) };
+          next = { w, term, has: !!term && !!asked.current?.has(term), left: Math.round(Math.max(8, Math.min(window.innerWidth - w - 8, box.left + box.width / 2 - w / 2))), top: Math.round(above >= 8 ? above : box.bottom + GAP) };
         }
       }
-      setAt((was) => (was?.left === next?.left && was?.top === next?.top && was?.w === next?.w ? was : next));
+      setAt((was) => (was?.left === next?.left && was?.top === next?.top && was?.w === next?.w && was?.term === next?.term && was?.has === next?.has ? was : next));
     };
     const down = (e: Event) => { const el = e.target instanceof Element ? e.target : null; if (el && !el.closest('.wz-marksbar')) { holding = true; setAt(null); } };
     const up = () => { if (!holding) return; holding = false; requestAnimationFrame(place); };
@@ -61,23 +70,32 @@ export function MarksBar({ entryId, onFormat }: { entryId: string; onFormat?: (a
       document.removeEventListener('keydown', keyDown, true); document.removeEventListener('keyup', up, true);
       document.removeEventListener('selectionchange', place); window.removeEventListener('resize', place); document.removeEventListener('scroll', place, true);
     };
-  }, [entryId, formats]);
+  }, [entryId, formats, indexed, marks, within]);
   if (!at || typeof document === 'undefined') return null;
   const paint = (c: 1 | 2 | 3) => askMarks(entryId, { op: 'paint', c });
   return createPortal(
     <div className="wz-marksbar" data-marks-bar="" role="toolbar" style={{ left: at.left, top: at.top }} onMouseDown={(e) => e.preventDefault()}>
-      {formats && (<>
+      {marks && formats && (<>
         <button type="button" data-format="bold" aria-label={t('stylingBold')} title={t('stylingBold')} onClick={() => format.current?.('bold')}><b>B</b></button>
         <button type="button" data-format="italic" aria-label={t('stylingItalic')} title={t('stylingItalic')} onClick={() => format.current?.('italic')}><i>I</i></button>
         <button type="button" data-format="underline" aria-label={t('stylingUnderline')} title={t('stylingUnderline')} onClick={() => format.current?.('underline')}><u>U</u></button>
         <span className="wz-marksbar-rule" aria-hidden="true" />
       </>)}
+      {marks && (<>
       {([[1, 'marksBlue'], [2, 'marksRose'], [3, 'marksStone']] as const).map(([c, term]) => (
         <button key={c} type="button" className={`wz-marks-${c}`} data-mark-colour={c} aria-label={t(term)} title={t(term)} onClick={() => paint(c)}><span className="wz-marks-swatch" aria-hidden="true" /></button>
       ))}
       <button type="button" data-mark-comment="" aria-label={t('marksComment')} title={t('marksComment')} onClick={() => askMarks(entryId, { op: 'comment' })}>
         <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z" /></svg>
       </button>
+      </>)}
+      {index && at.term && (<>
+        {marks && <span className="wz-marksbar-rule" aria-hidden="true" />}
+        <button type="button" data-mark-index="" aria-pressed={at.has} aria-label={t(at.has ? 'idxInIndex' : 'idxAddToIndex')} title={t(at.has ? 'idxInIndex' : 'idxAddToIndex')}
+          onClick={() => { if (at.has) return; index.add(at.term); setAt((was) => was && { ...was, has: true }); }}>
+          <Icon of={at.has ? 'done' : 'book'} />
+        </button>
+      </>)}
     </div>,
     document.body,
   );

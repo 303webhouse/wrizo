@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
+import { balloonStroke } from '../../store/inkBalloon';
 import { readingOrder } from '../../store/inkFrame';
+import { inkTyped } from '../../store/inkHistory';
 import { letterAt } from '../../store/inkLetter';
 import { SHEET_PX } from '../../store/inkSheet';
-import type { SheetShape, Stroke, TextMark } from '../../types';
+import type { JournalEntry, SheetShape, Stroke, TextMark } from '../../types';
 import type { InkPen } from '../InkStratum';
 import { InkLayer } from '../ink/InkLayer';
 import { InkTabSlot } from '../ink/InkTabSlot';
 import { holdWordsDoor, inkToolNow, useInkTool } from '../ink/inkTool';
 import { BoardCardPopup } from './BoardCardPopup';
-import { besideScripts, SheetScript } from './SheetScript';
+import { besideScripts, SheetScript, SheetSection } from './SheetScript';
+import { seenSheet } from '../../store/sheetSeen';
 import { useLetterWords } from './useLetterWords';
 
 // VISUAL 2.1 - A SHEET OPENED LARGE, in the place the text pop-up opens (data B1). The drawing keeps its own units (SHEET_PX) and is scaled to fit, so the ink code sees one sheet on every screen. Her
@@ -22,12 +25,14 @@ const BESIDE = 438;   // VISUAL 2.6: what a Script beside the Sheet takes (its c
 
 const fit = (shape: SheetShape, beside = 0) => Math.min(LARGEST, Math.max(0.2, Math.min((window.innerWidth - AROUND.w - beside) / SHEET_PX[shape].w, (window.innerHeight - AROUND.h) / SHEET_PX[shape].h)));
 
-export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes, pen, onPick, eraserArmed, onToggleEraser, notes, hint, onNotes, onType, onClose }: {
+export function SheetPopup({ shape, strokes, historyKey, swatchEntry, section, onStrokes, pen, onPick, eraserArmed, onToggleEraser, notes, hint, onNotes, onType, onClose }: {
   shape: SheetShape;
   strokes: Stroke[];
   historyKey: string;
   /** whose colours the Sheet's Ink tab keeps (I2a): the Board and the Card */
   swatchEntry?: { entryId: string; boxId?: string };
+  /** the Section to read beside it, when its dot opened it (VISUAL 4.3; SheetDot.tsx) */
+  section?: JournalEntry;
   onStrokes: (next: Stroke[]) => void;
   pen: InkPen;
   onPick: (next: Partial<InkPen>) => void;
@@ -42,7 +47,9 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
   const { t } = useDeskLexicon();
   const sheetRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [k, setK] = useState(() => fit(shape));
+  const [k, setK] = useState(() => fit(shape, section ? BESIDE : 0));
+  // THE SCRIPT CHANGED (VISUAL 4.3): opening the Sheet is what she has seen; kept in this browser only (store/sheetSeen.ts)
+  useEffect(() => { if (swatchEntry?.boxId) seenSheet(swatchEntry.entryId, swatchEntry.boxId); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   // VISUAL 2.6: her Scripts as they stand when the Sheet opens; whether one shows beside it is this opening's alone, never saved
   const [scripts] = useState(besideScripts);
   const [script, setScript] = useState(false);
@@ -51,11 +58,11 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
   const { form } = useInkTool();
   const numbered = form === 'frame' || form === 'cut' ? readingOrder(strokes) : [];
   useEffect(() => {
-    const size = () => setK(fit(shape, script ? BESIDE : 0));
+    const size = () => setK(fit(shape, script || section ? BESIDE : 0));
     size();
     window.addEventListener('resize', size);
     return () => window.removeEventListener('resize', size);
-  }, [shape, script]);
+  }, [shape, script, section]);
   // VISUAL 2.3 - HER WORDS IN THE DRAWING are typed in the card editor, in the notes' place, so the paste wall and the pen rules are the card's own. One pointer on the sheet ends them first.
   const { words, wordsRef, strokesRef, endWords, openWords, typeWords } = useLetterWords(strokes, onStrokes, historyKey);
   const fitRef = useRef<HTMLDivElement>(null);
@@ -78,6 +85,22 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
     if (!rect?.width || !(tool.select || tool.form === 'letter')) return;
     const i = letterAt(strokesRef.current, (e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.width);
     if (i !== null) openWords(i, false);
+  };
+  // VISUAL 4.4 - WORDS DRAGGED FROM THE SCRIPT BESIDE BECOME A BALLOON where she drops them: a step of the drawing's own Undo. Only a drag that began in that column is taken, so no words come in from outside.
+  const carried = useRef('');
+  const over = (e: React.DragEvent) => { if (!carried.current) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; };
+  const dropped = (e: React.DragEvent) => {
+    const words = carried.current, rect = sheetRef.current?.getBoundingClientRect();
+    if (!words || !rect?.width) return;
+    e.preventDefault();
+    e.stopPropagation();
+    carried.current = '';
+    endWords();
+    const before = strokesRef.current;
+    const next = [...before, balloonStroke(words, { x: (e.clientX - rect.left) / rect.width, y: (e.clientY - rect.top) / rect.width }, SHEET_PX[shape], pen, before)];
+    strokesRef.current = next;
+    inkTyped(historyKey, next, before);
+    onStrokes(next);
   };
   const close = () => { endWords(); onClose(); };
 
@@ -115,7 +138,7 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
               <span aria-hidden="true">{'×'}</span>
             </button>
           </div>
-          <div ref={fitRef} className="wz-sheet-fit" tabIndex={-1} style={{ width: w * k, height: h * k }} onDoubleClick={reopen}>
+          <div ref={fitRef} className="wz-sheet-fit" tabIndex={-1} style={{ width: w * k, height: h * k }} onDoubleClick={reopen} onDragEnter={over} onDragOver={over} onDrop={dropped}>
             <div ref={sheetRef} className="wz-sheet-draw" data-ink-paint="layout" data-ink-whole="" style={{ width: w, height: h, transform: `scale(${k})`, '--wz-k': k } as React.CSSProperties}>
               <InkLayer permission="edit" sheetRef={sheetRef} strokes={strokes} onCommit={onStrokes} pen={pen} eraserArmed={eraserArmed} onToggleEraser={onToggleEraser} historyKey={historyKey} />
               {numbered.map((i, n) => {
@@ -139,7 +162,7 @@ export function SheetPopup({ shape, strokes, historyKey, swatchEntry, onStrokes,
             </div>
           )}
         </div>
-        {script && <SheetScript scripts={scripts} />}
+        {script ? <SheetScript scripts={scripts} onCarry={(words) => { carried.current = words; }} /> : section ? <SheetSection part={section} /> : null}
       </div>
     </div>,
     document.body,

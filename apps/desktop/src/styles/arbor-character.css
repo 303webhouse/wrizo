@@ -4,7 +4,7 @@
    on a key or a scroll). One orange, for the one she is on. Loaded by src/arbor2/mount.tsx, every rule under Arbor's own flag and theme. arbor-character-dec24.mjs reads it. */
 :root[data-arbor2][data-theme='plateau'] .wz-who-host{ --frame-max:100vw; }
 :root[data-arbor2][data-theme='plateau'] .wz-who{ --who-paper:#EBDDB9; --who-line:#3A2917; --who-letter:#EDE6DA; --who-head:#F6EEDD; --who-quiet:#B9AA8C; --who-field:#1B120B; --who-panel:#0E0704; --who-edge:#2E2115; --who-slip:#FBF6EA; --who-slipink:#241A10; --who-wall:radial-gradient(120% 130% at 50% 0, #3A2618, #1B110A 70%, #0E0704); --who-wood:linear-gradient(#A67C52 0 1.6px, #6B4730 0, #4C3020 14%, #2B1A10); --who-cut:#F4EAD0; --who-fall:rgba(0,0,0,.62); --who-castname:#E8DAB8; --who-castnameon:#FFFFFF; --who-cutletter:#CDB582; --who-green:#B4C77E;
-  position:relative; box-sizing:border-box; display:grid; grid-template-columns:clamp(440px, 29.7vw, 760px) minmax(0,1fr) clamp(480px, 31.7vw, 812px); grid-template-rows:minmax(0,1fr) 254px; gap:0 44px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 32px 62px calc(var(--strip-width) + 52px); height:calc(100vh - 108px); min-height:520px; color:var(--who-letter); font-family:var(--font-prose); }
+  position:relative; box-sizing:border-box; display:grid; grid-template-columns:clamp(440px, 29.7vw, 760px) minmax(0,1fr) clamp(480px, 31.7vw, 812px); grid-template-rows:minmax(0,1fr) 314px; gap:0 44px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 32px 62px calc(var(--strip-width) + 52px); height:calc(100vh - 108px); min-height:520px; color:var(--who-letter); font-family:var(--font-prose); }
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .wz-who{ --who-letter:#26331A; --who-head:#26331A; --who-quiet:#474D2B; --who-field:#E3DCC4; --who-panel:#DAD2B6; --who-edge:#BDB38F; --who-slip:#FFFDF5; --who-wall:radial-gradient(120% 130% at 50% 0, #E4D6B2, #CDB98B 70%, #B39C6C); --who-wood:linear-gradient(#D9B98A 0 1.6px, #9A7049 0, #7A5335 14%, #553822); --who-cut:#FFFDF4; --who-fall:rgba(60,40,10,.42); --who-castname:#FFF6E0; --who-cutletter:#8C6F3A; --who-green:#3A5514; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-bare .wz-who{ width:100%; margin:0; padding-left:32px; }
 
@@ -16,9 +16,8 @@
     radial-gradient(78% 78% at 50% 44%, #F5ECD3, #EBDDB9 60%, #C6A96F); box-shadow:0 10px 30px rgba(0,0,0,.55); }
 :root[data-arbor2][data-theme='plateau'][data-arbor2-room='day'] .wz-who-fig{ box-shadow:0 8px 22px rgba(60,48,20,.35); }
 /* the degree border: a thin line, a band of dark and light steps (always whole ones, the corners always dark), a heavier line */
-:root[data-arbor2][data-theme='plateau'] .wz-who-fig::before{ content:''; position:absolute; z-index:0; inset:16px; box-sizing:border-box; border:1.4px solid var(--who-line); pointer-events:none;
-  background:linear-gradient(90deg, #2B1D10 25%, transparent 0 75%, #2B1D10 0) 0 2.5px / 92px 6px round no-repeat, linear-gradient(90deg, #2B1D10 25%, transparent 0 75%, #2B1D10 0) 0 calc(100% - 2.5px) / 92px 6px round no-repeat, linear-gradient(#2B1D10 25%, transparent 0 75%, #2B1D10 0) 2.5px 0 / 6px 92px no-repeat round, linear-gradient(#2B1D10 25%, transparent 0 75%, #2B1D10 0) calc(100% - 2.5px) 0 / 6px 92px no-repeat round; }
-:root[data-arbor2][data-theme='plateau'] .wz-who-fig::after{ content:''; position:absolute; z-index:0; inset:28px; box-sizing:border-box; border:2.4px solid var(--who-line); pointer-events:none; }
+:root[data-arbor2][data-theme='plateau'] .wz-who-fig::before{ content:''; position:absolute; z-index:0; inset:18px; box-sizing:border-box; border:1.4px solid var(--who-line); pointer-events:none; }
+:root[data-arbor2][data-theme='plateau'] .wz-who-fig::after{ content:''; position:absolute; z-index:0; inset:23px; box-sizing:border-box; border:2px solid var(--who-line); pointer-events:none; }
 /* the floor: the ground line, engraved lines under it, a soft shadow at the feet */
 :root[data-arbor2][data-theme='plateau'] .wz-who-big .wz-who-floor{ fill:none; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-big .wz-who-ground{ stroke:none; }
@@ -60,20 +59,19 @@
 :root[data-arbor2][data-theme='plateau'] .wz-who h2 small{ font-weight:400; font-size:17px; color:var(--who-quiet); }
 :root[data-arbor2][data-theme='plateau'] .wz-who h2 em{ margin-left:auto; font-style:normal; font-weight:500; font-size:14.5px; line-height:1; color:var(--who-green); }
 :root[data-arbor2][data-theme='plateau'] .wz-who-family{ margin-top:26px; }
-:root[data-arbor2][data-theme='plateau'] .wz-who-row{ gap:0; padding:3px; margin:-3px 0 -3px -3px; }
-:root[data-arbor2][data-theme='plateau'] .wz-who-kin{ display:flex; flex-direction:column; align-items:center; width:118px; padding:0; border:0; background:none; color:var(--who-letter); font-family:var(--font-prose); font-size:18px; line-height:1.2; cursor:pointer; }
+:root[data-arbor2][data-theme='plateau'] .wz-who-kin{ display:flex; flex-direction:column; padding:0; border:0; background:none; color:var(--who-letter); font-family:var(--font-prose); font-size:18px; line-height:1.2; cursor:pointer; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-kin small{ display:block; font-size:16px; color:var(--who-quiet); }
-:root[data-arbor2][data-theme='plateau'] .wz-who-kinframe{ width:104px; height:120px; margin-bottom:8px; background:#EADBB6; box-shadow:0 3px 8px rgba(0,0,0,.45); }
+:root[data-arbor2][data-theme='plateau'] .wz-who-kinframe{ background:#EADBB6; box-shadow:0 3px 8px rgba(0,0,0,.45); }
 :root[data-arbor2][data-theme='plateau'] .wz-who-kin.me .wz-who-kinframe{ box-shadow:0 0 0 2px var(--orange, #FF9800), 0 3px 8px rgba(0,0,0,.45); }
 :root[data-arbor2][data-theme='plateau'] .wz-who-kin:not(.me):is(:hover, :focus-visible) .wz-who-kinframe{ box-shadow:0 0 0 2px var(--who-letter), 0 3px 8px rgba(0,0,0,.45); }
 :root[data-arbor2][data-theme='plateau'] .wz-who-kin:focus-visible{ outline:none; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-kin-initial{ font-family:var(--font-prose); font-style:italic; font-size:58px; color:#A98C55; }
-:root[data-arbor2][data-theme='plateau'] .wz-who-joint{ position:relative; z-index:1; width:44px; margin:0 -7px 104px; background:#8A7350; }
-:root[data-arbor2][data-theme='plateau'] .wz-who-joint.double{ background:none; border-color:#8A7350; }
+
+:root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-family .wz-who-chart{ --who-tie:#8A7350; }
 
 /* ---- the right: slips of paper in a tray, and the years on the World room's strip ---- */
 :root[data-arbor2][data-theme='plateau'] .wz-who-right{ gap:22px; padding-right:0; }
-:root[data-arbor2][data-theme='plateau'] .wz-who-lines{ flex:0 1 auto; box-sizing:border-box; padding:14px 16px 0; border:2px solid var(--who-edge); border-radius:3px; background:var(--who-panel); scrollbar-color:var(--who-quiet) transparent; }
+:root[data-arbor2][data-theme='plateau'] .wz-who-lines{ flex:0 1 auto; box-sizing:border-box; padding:14px 16px 12px; border:2px solid var(--who-edge); border-radius:3px; background:var(--who-panel); --wz-sb-thumb:var(--who-quiet); --wz-sb-track:transparent; }
 :root[data-arbor2][data-theme='plateau'] .wz-who .wz-said-grouphead{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; margin:16px 0 8px; padding:0 2px; border:0; background:none; color:var(--who-quiet); font-family:var(--font-chromeLabel, var(--font-ui)); font-weight:500; font-size:16px; line-height:1.2; letter-spacing:normal; text-transform:none; cursor:pointer; }
 :root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-lines > :first-child .wz-said-grouphead{ margin-top:0; }
 :root[data-arbor2][data-theme='plateau'] .wz-who .wz-said-pagename{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
@@ -83,6 +81,7 @@
 :root[data-arbor2][data-theme='plateau'] .wz-who .wz-said-line :is(mark, b){ background:none; box-shadow:inset 0 -.42em 0 #CFE0A6; color:inherit; font-weight:600; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-quiet{ margin:0 0 16px; font-size:21px; font-style:italic; color:var(--who-quiet); }
 :root[data-arbor2][data-theme='plateau'] .wz-who-years > .wz-who-quiet{ margin:0; }
+:root[data-arbor2][data-theme='plateau'] .wz-who-years{ margin-top:6px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-year{ position:relative; display:grid; grid-template-columns:42px 132px minmax(0,1fr) auto; align-items:center; width:100%; min-height:42px; padding:0 4px 0 0; border:0; color:var(--who-letter); font-family:var(--font-prose); font-size:21px; text-align:left; cursor:pointer;
   background:radial-gradient(circle at 9px 5px, #120A06 2.6px, transparent 3.2px) 6px 0 / 18px 21px repeat-y, linear-gradient(#3A291B, #3A291B) 6px 0 / 18px 100% no-repeat; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-year::before{ align-self:center; width:14px; height:14px; margin-left:8px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #F58A74, #C33A2C 55%, #7C1D16); box-shadow:0 2px 3px rgba(0,0,0,.6); }
@@ -95,7 +94,7 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='40' preserveAspectRatio='none'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045 .32' numOctaves='3' seed='8'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .03 0 0 0 0 .01 0 0 0 1.2 -.5'/%3E%3C/filter%3E%3Crect width='1200' height='40' filter='url(%23w)'/%3E%3C/svg%3E") left bottom / 100% 48px no-repeat,
     var(--who-wood) left bottom / 100% 48px no-repeat, var(--who-wall); }
 :root[data-arbor2][data-theme='plateau'] .wz-who-cast .wz-who-ground{ stroke:none; }
-:root[data-arbor2][data-theme='plateau'] .wz-who-castscroll{ scrollbar-color:var(--who-quiet) transparent; }
+:root[data-arbor2][data-theme='plateau'] .wz-who-castscroll{ --wz-sb-thumb:var(--who-quiet); --wz-sb-track:transparent; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-castscroll > svg{ will-change:transform; }
 :root[data-arbor2][data-theme='plateau'] .wz-who-stand > g{ filter:drop-shadow(4.8px 0 0 var(--who-cut)) drop-shadow(-4.8px 0 0 var(--who-cut)) drop-shadow(0 4.8px 0 var(--who-cut)) drop-shadow(0 -4.8px 0 var(--who-cut)) drop-shadow(16px 8px 9px var(--who-fall)); }
 :root[data-arbor2][data-theme='plateau'] .wz-who-sheet{ fill:#F5ECD3; }
@@ -126,7 +125,7 @@
   :root[data-arbor2][data-theme='plateau'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ height:34px; font-size:19px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who .wz-cf-row dd :is(.wz-cf-linked, .wz-cf-link){ font-size:19px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-family{ margin-top:12px; }
-  :root[data-arbor2][data-theme='plateau'] .wz-who-kin{ width:98px; font-size:16px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kin small{ font-size:14.5px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kinframe{ width:78px; height:84px; margin-bottom:5px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kinframe > :is(svg, img){ width:84px; height:88px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kin-initial{ font-size:44px; } :root[data-arbor2][data-theme='plateau'] .wz-who-joint{ width:34px; margin:0 -10px 78px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who-kin{ font-size:16px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kin small{ font-size:14.5px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kin-initial{ font-size:36px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who .wz-said-line, :root[data-arbor2][data-theme='plateau'] .wz-who-quiet, :root[data-arbor2][data-theme='plateau'] .wz-who-year, :root[data-arbor2][data-theme='plateau'] .wz-who-year > i{ font-size:19px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-cast{ margin-top:20px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-tray.wz-dice-tray{ --ppl-h:112px; }
@@ -135,8 +134,8 @@
 /* ---- a laptop and its like ---- */
 @media (max-width:1599px){
   :root[data-arbor2][data-theme='plateau'] .wz-who{ grid-template-columns:300px minmax(0,1fr) 380px; grid-template-rows:minmax(0,1fr) 140px; gap:0 20px; padding:0 14px 22px calc(var(--strip-width) + 14px); height:calc(100vh - 119px); min-height:420px; }   /* the room's foot is Arbor's own; the signature stands under the shelf */
-  :root[data-arbor2][data-theme='plateau'] .wz-who-fig::before{ inset:8px; border-width:1px; background-size:44px 3.5px, 44px 3.5px, 3.5px 44px, 3.5px 44px; background-position:0 1.5px, 0 calc(100% - 1.5px), 1.5px 0, calc(100% - 1.5px) 0; }
-  :root[data-arbor2][data-theme='plateau'] .wz-who-fig::after{ inset:15px; border-width:1.6px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who-fig::before{ inset:9px; border-width:1px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who-fig::after{ inset:13px; border-width:1.4px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-stage{ left:22px; right:22px; bottom:17px; height:40px; background-size:62% 13px, 100% 1.3px, 100% 34px; background-position:52% 0, 0 5px, 0 5px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-shape{ font-size:16px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-tool{ width:30px; height:30px; }
@@ -151,7 +150,7 @@
   :root[data-arbor2][data-theme='plateau'] .wz-who .wz-cf-row dd :is(.wz-cf-linked, .wz-cf-link){ font-size:16px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who h2{ margin:0 0 6px; font-size:15px; } :root[data-arbor2][data-theme='plateau'] .wz-who h2 small{ font-size:13px; } :root[data-arbor2][data-theme='plateau'] .wz-who h2 em{ font-size:12px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-family{ margin-top:10px; }
-  :root[data-arbor2][data-theme='plateau'] .wz-who-kin{ width:84px; font-size:14px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kin small{ font-size:12.5px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kinframe{ width:60px; height:70px; margin:0 auto 4px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kin-initial{ font-size:34px; } :root[data-arbor2][data-theme='plateau'] .wz-who-joint{ width:26px; margin:0 -13px 66px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who-kin{ font-size:14px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kin small{ font-size:12.5px; } :root[data-arbor2][data-theme='plateau'] .wz-who-kin-initial{ font-size:34px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who-right{ gap:10px; } :root[data-arbor2][data-theme='plateau'] .wz-who-lines{ padding:8px 8px 0; }
   :root[data-arbor2][data-theme='plateau'] .wz-who .wz-said-grouphead{ margin:9px 0 5px; font-size:13px; }
   :root[data-arbor2][data-theme='plateau'] .wz-who .wz-said-line{ margin-bottom:4px; padding:5px 9px 6px; font-size:15.5px; line-height:1.3; }
@@ -165,10 +164,10 @@
 }
 
 /* ---- in one column beside her Page (VISUAL-B's column, 67-character.css): the laptop's sizes at any width; the Cast stands over the foot, so what has the keys is never under it ---- */
-:root[data-arbor2][data-theme='plateau'] .wz-who.beside{ display:flex; flex-direction:column; gap:12px; flex:1 1 0; width:100%; height:auto; min-height:0; margin:0; padding:0 2px 0 0; overflow-x:hidden; overflow-y:auto; scroll-padding-bottom:104px; scrollbar-width:thin; scrollbar-color:var(--who-quiet) transparent; }
+:root[data-arbor2][data-theme='plateau'] .wz-who.beside{ --wz-sb-thumb:var(--who-quiet); --wz-sb-track:transparent; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-fig{ background-size:600px 600px, cover, 100% 100%, 100% 100%, 100% 100%; }   /* the plate lies on its side here: the stains keep their shape */
-:root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-fig::before{ inset:8px; border-width:1px; background-size:44px 3.5px, 44px 3.5px, 3.5px 44px, 3.5px 44px; background-position:0 1.5px, 0 calc(100% - 1.5px), 1.5px 0, calc(100% - 1.5px) 0; }
-:root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-fig::after{ inset:15px; border-width:1.6px; }
+:root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-fig::before{ inset:8px; border-width:1px; }
+:root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-fig::after{ inset:12px; border-width:1.4px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-stage{ left:22px; right:22px; bottom:17px; height:40px; background-size:62% 13px, 100% 1.3px, 100% 34px; background-position:52% 0, 0 5px, 0 5px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-shape{ font-size:16px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-tool{ width:30px; height:30px; }
@@ -186,13 +185,8 @@
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside h2{ margin:0 0 6px; font-size:15px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside h2 small{ font-size:13px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside h2 em{ font-size:12px; }
-:root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-family{ margin-top:10px; }
-:root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-kin{ width:84px; font-size:14px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-kin small{ font-size:12.5px; }
-:root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-kinframe{ width:60px; height:70px; margin:0 auto 4px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-kin-initial{ font-size:34px; }
-:root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-joint{ width:26px; margin:0 -13px 66px; }
-:root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-right{ gap:10px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-lines{ padding:8px 8px 0; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-said-grouphead{ margin:9px 0 5px; font-size:13px; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-said-line{ margin-bottom:4px; padding:5px 9px 6px; font-size:15.5px; line-height:1.3; }

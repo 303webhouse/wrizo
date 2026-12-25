@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SERVER = path.resolve(here, '..', '..', '..', 'server');
 const SRC = path.join(SERVER, 'src');
-const EXPECTED = 9;
+const EXPECTED = 13;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${JSON.stringify(detail).slice(0, 700)}]`}`); };
 const verdict = () => { const n = checks.filter(Boolean).length; console.log(n === checks.length && checks.length === EXPECTED ? `\nNOTES-PRESET-SERVER VERIFY: PASS (${n} checks)` : `\nNOTES-PRESET-SERVER VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`); process.exit(n === EXPECTED && checks.length === EXPECTED ? 0 : 1); };
@@ -58,7 +58,9 @@ const calls = [];
 let reply = () => ({ text: '{"rows":[]}', stop: 'end_turn' });
 const on = L.makeNotesPresetRouter({ on: true, ask: async (system, user, max) => { calls.push({ system, user, max }); return reply(); } });
 
-ok('N1 it is off as shipped, and off it has no door at all', L.NOTES_PRESET_ON === false && handlerOf(L.makeNotesPresetRouter({ on: false })) === null && !!handlerOf(on), [L.NOTES_PRESET_ON]);
+// PARKED (PRESETS-B, Dec 24: From My Notes is on; Nick's yes of 1:54 pm, Fable 1:59 pm). The former line, verbatim:
+//>ok('N1 it is off as shipped, and off it has no door at all', L.NOTES_PRESET_ON === false && handlerOf(L.makeNotesPresetRouter({ on: false })) === null && !!handlerOf(on), [L.NOTES_PRESET_ON]);
+ok('N1 [on successor] it is on as shipped; and switched off it has no door at all', L.NOTES_PRESET_ON === true && handlerOf(L.makeNotesPresetRouter({ on: false })) === null && !!handlerOf(on), [L.NOTES_PRESET_ON]);
 const bad = [{}, { notes: '' }, { notes: '   ' }, { notes: NOTES, page: 'x' }, { notes: 'y'.repeat(40001) }, { notes: ['a'] }];
 const refused = []; for (const b of bad) refused.push((await press(on, b)).status);
 ok('N2 her notes and nothing else: any other shape, or past 40,000 letters, is refused and no model is called', refused.every((s) => s === 400) && calls.length === 0, [refused, calls.length]);
@@ -90,5 +92,16 @@ const stopped = await through(DOOR, 'off-switch'), slashed = await through('/Tut
 ok('N8 No AI stands in front of the door, however it is spelled', !stopped.passed && stopped.said && stopped.said.configured === false && !slashed.passed && free.passed, [stopped, slashed, free]);
 const index = fs.readFileSync(path.join(SRC, 'index.ts'), 'utf8'), own = ['notesPreset.ts', 'notesPresetDrops.ts'].map((f) => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n');
 ok('N9 mounted behind that gate, with no model call of its own', index.indexOf("app.use('/api', noAiGate);") >= 0 && index.indexOf('makeNotesPresetRouter({ on: NOTES_PRESET_ON })') > index.indexOf("app.use('/api', noAiGate);") && !/messages\.create\(|@anthropic-ai\/sdk/.test(own));
+// THE THREE OF DEC 24, 2:04 pm (Fable, on the first fifteen live runs)
+const owed = async (notes, rows) => { reply = () => ({ stop: 'end_turn', text: JSON.stringify({ rows }) }); return (await press(on, { notes })).body?.rows ?? []; };
+const w = await owed('The offer comes from someone she owes. The money she owed comes second.', [{ name: 'The offer', level: 1, question: 'Who does she owe?' }, { name: 'The money', level: 1, question: 'What money does she owe?' }]);
+ok('N10 a word of hers is hers without its ending: she wrote "owes" and "owed", so a question may say "owe"', w.length === 2 && w[0].question === 'Who does she owe?' && w[1].question === 'What money does she owe?', w);
+const o = await owed('Find the rule nobody says aloud. Which birth and which death.', [{ name: 'the rule', level: 1, question: 'Find the rule nobody says aloud?' }, { name: 'birth', level: 1, question: 'Which birth and which death?' }, { name: 'death', level: 1, question: 'Who says the rule aloud?' }]);
+// PARKED (PRESETS-B, Dec 24, 2:11 pm: Fable let Which, Do, Did, Are, Was, Were and Can in). The former line, verbatim:
+//>ok('N11 a question opens with a question\'s word: an order with a hook on it is dropped, and its row stays', o.length === 3 && o[0].question === undefined && o[1].question === undefined && o[2].question === 'Who says the rule aloud?', o);
+ok('N11 [longer list successor] a question opens with a question\'s word: an order with a hook on it is dropped, and its row stays', o.length === 3 && o[0].question === undefined && o[1].question === 'Which birth and which death?' && o[2].question === 'Who says the rule aloud?', o);
+ok('N12 the instruction says what to do with loose ideas', calls.at(-1).system.includes('If the notes are loose ideas with no order of a story, reply {"rows":[]}'), calls.at(-1).system.slice(-200));
+const h = await owed('Do the flaws save them or sink them. Which clue. Did it. Are they. Was it. Were the clues fair. Can it.', ['Do the flaws save them or sink them?', 'Which clue?', 'Did the clues sink them?', 'Are the clues fair?', 'Was it fair?', 'Were the clues fair?', 'Can the flaws save them?'].map((question, i) => ({ name: ['flaws', 'clue', 'clues', 'fair', 'sink', 'save', 'them'][i], level: 1, question })));
+ok('N13 Which, Do, Did, Are, Was, Were and Can open a question too, and "or" may stand between two of her own words', h.length === 7 && h.every((r) => !!r.question), h.map((r) => [r.name, r.question ?? null]));
 fs.rmSync(tmp, { recursive: true, force: true });
 verdict();

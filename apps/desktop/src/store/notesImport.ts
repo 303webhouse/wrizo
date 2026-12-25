@@ -1,10 +1,11 @@
 // IMPORT A FOLDER OF NOTES, THE MAKING (EXPORT; Fable's links-web-index-brief-dec24.md, section E). What notesFolder.ts planned is made here with her own makers: a Project, a Board for each folder of short
 // notes with a Card a note, a Page for each long one, the connections. Nothing new is saved (Cards, their fields and connections are the ones she makes by hand), and nothing in her folder is touched.
 // Undo puts everything this made in the Trash, the Project with it.
-import type { Box, PageLink } from '../types';
+import type { Box, CardValue, PageLink } from '../types';
 import { deskTerm } from './deskLexicon';
 import { planBytes, planNotes, type NoteFile, type NotesPlan, type PlannedNote } from './notesFolder';
-import { hashOf, isMapWord, noteWords, type Sidecar } from './worldFolder';
+import { hashOf, isMapWord, noteWords, silhouetteOf, type Sidecar } from './worldFolder';
+import { keptOf } from './keptPerson';
 import { cardKey } from './worldPack';
 import { addFile } from './files';
 import { withPeopleKinds, withPlaces } from './peopleKinds';
@@ -100,6 +101,19 @@ export async function makeNotes(plan: NotesPlan, tick: (made: number) => Promise
   return made;
 }
 
+/** The Silhouettes her notes' properties name, by each note's path: never from _wrizo.json. One whose parts this copy has no shape for is left out, so no Card asks for a figure that cannot be drawn.
+ *  The shapes load only when a note names one. */
+async function silhouettesIn(notes: readonly NoteFile[]): Promise<Map<string, CardValue>> {
+  const named = notes.flatMap((n): [string, CardValue][] => { const v = silhouetteOf(n.text); return v ? [[n.path, v]] : []; });
+  if (!named.length) return new Map();
+  const { SHAPES: s } = await import('../studio/people/shapes');
+  const has = (table: object, name: string, none?: string) => name === none || Object.prototype.hasOwnProperty.call(table, name);
+  return new Map(named.filter(([, v]) => {
+    const p = keptOf(v)!;
+    return has(s.builds, p.build) && has(s.faces, p.face) && has(s.clothes, p.clothes, 'body') && has(s.hair, p.hair, 'none') && has(s.beards, p.beard, 'none') && has(s.hats, p.hat, 'none') && has(s.items, p.item, 'none');
+  }));
+}
+
 /** A world that went out comes back the same (store/worldFolder.ts): her Boards with every Card where it stood, its kind and lines and joins, the Map with its land and her drawing, the pictures. A note
  *  she changed outside brings its words; a note she added becomes a Card on its folder's Board. `pictures`: the folder's picture files by their path. */
 export async function makeWorld(side: Sidecar, notes: readonly NoteFile[], pictures: ReadonlyMap<string, File>, tick: (made: number) => Promise<void>): Promise<Made> {
@@ -116,6 +130,7 @@ export async function makeWorld(side: Sidecar, notes: readonly NoteFile[], pictu
   const boardId = new Map(side.boards.map((b) => [b.id, generateId()]));
   const texts = new Map(notes.map((n) => [n.path, n.text]));
   const noteOf = new Map(side.notes.map((n) => [cardKey(n.board, n.box), n]));
+  const faces = await silhouettesIn(notes);
   const moved = (v: string | { e: string; b?: string }) => (typeof v === 'string' || !boardId.has(v.e) ? v : { ...v, e: boardId.get(v.e)! });
 
   // notes she added: a Card on the Board whose folder they are in
@@ -147,6 +162,9 @@ export async function makeWorld(side: Sidecar, notes: readonly NoteFile[], pictu
         out.textMarks = [...(x.textMarks ?? []).filter((m) => m.end <= name.length), ...said.textMarks.map((m) => ({ ...m, start: m.start + head.length, end: m.end + head.length }))];
         if (!out.textMarks?.length) delete out.textMarks;
       }
+      // a kept Silhouette comes back to the Portrait, unless a picture of hers stands there
+      const face = note ? faces.get(note.path) : undefined;
+      if (face && !out.fields?.portrait) out.fields = { ...out.fields, portrait: face };
       return out;
     });
     const extra = added.get(board.id) ?? [];

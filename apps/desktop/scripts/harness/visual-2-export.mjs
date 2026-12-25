@@ -9,6 +9,8 @@
 //   E7  with a selection only what she took goes out
 //   E8  on a dark sheet "On white" paints the default ink dark
 //   E9  exporting changes nothing: her strokes as they were, no new key in storage
+//   E10 SVG (VISUAL 8.4, Fable, Dec 24): a real SVG, named .svg, that paints what the PNG paints (ink, rub, paper)
+//   E11 and so do a circle and an arrow, the circle as a circle
 // THE REAL APP, a real mouse. Run: node scripts/harness/visual-2-export.mjs   (from apps/desktop; dist-web built)
 import fs from 'node:fs';
 process.env.WS_REORG = '1';
@@ -64,6 +66,7 @@ await withHarness(async (app) => {
     await click(`.wz-ink-export-kind[data-kind="${kind}"]`);
     await app.waitFor(`window.__out.length > ${before}`, { label: `${paper} ${kind}`, timeout: 8000 }).catch(() => {});
     return run(app, `const o = window.__out[${before}]; if (!o || !o.blob) return null; const out = { name: o.name, type: o.blob.type, size: o.blob.size };
+      if (${JSON.stringify(kind)} === 'svg') return out;
       if (${JSON.stringify(kind)} === 'pdf') { const t = new TextDecoder('latin1').decode(await o.blob.arrayBuffer()); return { ...out, head: t.slice(0, 7), image: t.includes('/Subtype /Image'), mask: t.includes('/SMask'), end: t.trimEnd().endsWith('%%EOF') }; }
       const bmp = await createImageBitmap(o.blob); const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; const g = c.getContext('2d'); g.drawImage(bmp, 0, 0);
       const px = (x, y) => [...g.getImageData(Math.round(x), Math.round(y), 1, 1).data];
@@ -92,7 +95,9 @@ await withHarness(async (app) => {
 
   await click('.wz-ink-export');
   f = await foot();
-  ok('E2 open: As shown (chosen), On white, No background, then PNG and PDF', f.off === false && f.open === 'true' && f.papers.map((p) => p[0]).join('|') === 'As shown|On white|No background' && f.papers[0][1] === 'true' && f.kinds.join('|') === 'PNG|PDF', f);
+  // parked (INK, Dec 24, VISUAL 8.4: SVG is Export's third kind):
+  // ok('E2 open: As shown (chosen), On white, No background, then PNG and PDF', f.off === false && f.open === 'true' && f.papers.map((p) => p[0]).join('|') === 'As shown|On white|No background' && f.papers[0][1] === 'true' && f.kinds.join('|') === 'PNG|PDF', f);
+  ok('E2 open: As shown (chosen), On white, No background, then PNG, PDF and SVG', f.off === false && f.open === 'true' && f.papers.map((p) => p[0]).join('|') === 'As shown|On white|No background' && f.papers[0][1] === 'true' && f.kinds.join('|') === 'PNG|PDF|SVG', f);
 
   // the line runs 200 px and the picture adds the same margin each side: 0.25 is on the first line, the rub sits at 150 of 200
   const at = (width) => { const pad = (width / 2 - 200) / 2; return [(pad + 50) / (200 + 2 * pad), (pad + 150) / (200 + 2 * pad)]; };
@@ -128,10 +133,36 @@ await withHarness(async (app) => {
   ok('E8 on a dark sheet, On white paints the default ink dark', !!dark && near(dark.corner, [255, 255, 255]) && !!dark.at[0].col && dark.at[0].col.lum < 140, dark);
 
   ok('E9 exporting changes nothing: strokes as they were, no new key', JSON.stringify(await strokes()) === JSON.stringify(base) && base.length === 3 && (await keys()) === keys0, { n: base.length });
+  // the two files of one drawing, painted at the same size and laid over each other: how many of the pixels differ by more than an edge's softness
+  const against = async (paper) => {
+    const png = await take(paper, 'png'), svg = await take(paper, 'svg');
+    const got = png && svg && await run(app, `const o = window.__out, svgBlob = o.at(-1).blob, pngBlob = o.at(-2).blob; const text = await svgBlob.text(); const a = await createImageBitmap(pngBlob);
+      const img = new Image(); img.src = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' })); await img.decode();
+      const read = (src) => { const c = document.createElement('canvas'); c.width = a.width; c.height = a.height; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#ffffff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height); return g.getImageData(0, 0, c.width, c.height).data; };
+      const one = read(a), two = read(img); let differ = 0, inked = 0; for (let i = 0; i < one.length; i += 4) { const x = one[i] + one[i + 1] + one[i + 2], y = two[i] + two[i + 1] + two[i + 2]; if (x < 600) inked++; if (Math.abs(x - y) > 240) differ++; }
+      return { differ: differ / (one.length / 4), inked: inked / (one.length / 4), size: [a.width, a.height], svg: [img.naturalWidth, img.naturalHeight], mask: text.includes('<mask '), ellipse: text.includes('<ellipse '), head: text.slice(0, 5) };`);
+    return { png, svg, got };
+  };
+  const one = await against('white');
+  ok('E10 SVG: a real SVG, named .svg, that paints what the PNG paints: her ink, the rub, the paper', !!one.svg && /^drawing-\d{4}-\d\d-\d\d\.svg$/.test(one.svg.name) && one.svg.type === 'image/svg+xml' && !!one.got && one.got.head === '<?xml' && one.got.mask && one.got.inked > 0.005 && one.got.differ < 0.004 && Math.abs(one.got.svg[0] * 2 - one.got.size[0]) <= 2, one);
+  // the Studio stands open when the tab first opens, so it is pressed only if it is shut (pressed blind, it shut, no shape was taken up, and the two were drawn freehand)
+  const openShapes = async () => {
+    if (await app.evalJs("document.querySelector('.wz-ink-studio')?.getAttribute('aria-expanded') !== 'true'")) await click('.wz-ink-studio');
+    if (await app.evalJs("document.querySelector('[data-ink-row=shapes]')?.getAttribute('aria-expanded') !== 'true'")) await click('[data-ink-row="shapes"]');
+  };
+  await openShapes();
+  await click('[data-ink-row-body="shapes"] .wz-ink-form[data-form="circle"]');
+  await drag([[X + 40, Y + 150], [X + 80, Y + 180], [X + 160, Y + 230]]);
+  await openShapes();
+  await click('[data-ink-row-body="shapes"] .wz-ink-form[data-form="arrow"]');
+  await drag([[X + 200, Y + 220], [X + 240, Y + 180], [X + 300, Y + 130]]);
+  const drawn = (await strokes()).slice(base.length).map((s) => s.shape?.kind ?? 'freehand').join();
+  const two = await against('white');
+  ok('E11 a circle and an arrow paint the same too, the circle as a circle', drawn === 'circle,arrow' && !!two.got && two.got.ellipse && two.got.inked > 0.005 && two.got.differ < 0.006, { drawn, got: two.got });
   ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
   }
 });
 
 const failed = checks.filter((c) => !c.pass).length;
-console.log(`\nVISUAL-2-EXPORT VERIFY: ${failed || checks.length < 33 ? `FAIL - ${failed}/${checks.length} failed` : `PASS - ${checks.length}/${checks.length}`}`);
-process.exit(failed || checks.length < 33 ? 1 : 0);
+console.log(`\nVISUAL-2-EXPORT VERIFY: ${failed || checks.length < 39 ? `FAIL - ${failed}/${checks.length} failed` : `PASS - ${checks.length}/${checks.length}`}`);
+process.exit(failed || checks.length < 39 ? 1 : 0);

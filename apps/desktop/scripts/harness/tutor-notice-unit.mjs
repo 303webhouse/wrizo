@@ -13,6 +13,8 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
+const doorValue = (f, k) => new RegExp(`export const ${k}(?:: boolean)? = true`).test(fs.readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8'));
+const DOORS = { '../reorg/backMenu/notesDoor': { NOTES_DOOR_ON: doorValue('reorg/backMenu/notesDoor.ts', 'NOTES_DOOR_ON') }, './fileItDoor': { FILE_IT_ON: doorValue('store/fileItDoor.ts', 'FILE_IT_ON') } };   // TRUST, Dec 24: the notice reads its two doors
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const lf = (s) => s.split('\r\n').join('\n');
@@ -90,8 +92,12 @@ function words(code) {
 // STUDIO_ON is true, every phrase below must be in the notice. TRUST edits the phrases to match the paragraph it writes into legalText.ts (after Nick's yes to sentence 12); until then they are the proposal.
 // PARKED (TUTOR-B, Dec 16, the turn-on: these were the proposal, and TRUST's sentence 12 says "the Cards on that Board"), verbatim:
 // const STUDIO_SENT = ['Find Places', "What's Missing?", 'the Pages you tick', "this Board's Cards", 'DeepSeek'];
+// TRUST, Dec 24 (Nick's yes, 1:54 pm): with File It's door open the paragraph names File It where it named Find Places
+// PARKED (it used STUDIO_SENT before it was declared), verbatim: if (DOORS['./fileItDoor'].FILE_IT_ON) STUDIO_SENT[0] = STUDIO_SENT[0].replace('Find Places', 'File It');
 // [successor] sentence 12 as Nick read it (Dec 15, 2:03 pm), in the parts that say what goes, to whom, when, and what is kept
 const STUDIO_SENT = ['Studio. When you press Find Places or What\'s Missing? on a Board, the Pages you tick go to DeepSeek, a company in China', "What's Missing? sends the Cards on that Board too.", 'This happens only at that press, only after you have agreed, and never with No AI on.', 'Nothing is kept from it but the Cards you add.'];
+// TUTOR-B, Dec 24: moved under the list it edits (on TRUST's notice tip it stood above it, and threw once File It's door was open):
+if (DOORS['./fileItDoor'].FILE_IT_ON) STUDIO_SENT[0] = STUDIO_SENT[0].replace('Find Places', 'File It');
 
 function suite(code, privacy, terms) {
   const R = {};
@@ -166,7 +172,7 @@ function suite(code, privacy, terms) {
 }
 
 const factsSrc = rd('apps/desktop/src/store/legalFacts.ts'); const textSrc = rd('apps/desktop/src/store/legalText.ts');
-const F = load(factsSrc); const T = load(textSrc, { './legalFacts': F });
+const F = load(factsSrc); const T = load(textSrc, { './legalFacts': F, ...DOORS });
 const joined = (d) => [...d.intro, ...d.sections.flatMap((s) => [s.heading, ...s.body])].join('\n');
 const privacy = joined(T.PRIVACY); const terms = joined(T.TERMS);
 

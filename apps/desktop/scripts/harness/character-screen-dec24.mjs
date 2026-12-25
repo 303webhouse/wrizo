@@ -20,6 +20,11 @@
 //   C11 every word reads at 4.5 to 1, night and day, at 2560 and 1366
 //   C12 nothing under 14 px at 2560, 11.5 at 1366
 //   C13 nothing is written by opening, turning and closing
+//   R1  ROUND TWO (the Wrizors, Dec 24): the Cast at one scale that the tallest of them allows (0.42 at most), each by the middle of their body over their name, names 14 px apart at least
+//   R2  the family is the chart's own line: an elbow from the parents, a stub over every child, head and shoulders in the frames, who is who kept for a screen reader
+//   R3  under the lines, the Names tab's own offer: its press adds the first name to Also Called and its Undo takes it back
+//   R4  Back is the same mark as the World's other ways back; her years follow the lines about them, not the foot of the window
+//   S2  in a narrow column (a laptop) the lines are on the screen when it opens: the figure 150 to 206 wide beside their facts, the Cast 78
 //   C0  every page and control was reached
 // Run: node scripts/harness/character-screen-dec24.mjs (from apps/desktop; a box turn, or Actions)
 import fs from 'node:fs';
@@ -38,7 +43,7 @@ const kept = (world, seed, i) => P.keepValue(P.paintLine(P.throwTwelve({ world, 
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'D1', 'D2', 'D3', 'S1', 'C14', 'C11', 'C12', 'C13', 'C0'];
+const NAMES = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'D1', 'D2', 'D3', 'S1', 'C14', 'C11', 'C12', 'C13', 'R1', 'R2', 'R3', 'R4', 'S2', 'C0'];
 const checks = [], unreached = [], costs = {};
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -69,7 +74,7 @@ const LONE = [PERSON, person('lone', 'Lone Wen', 'Alone on their own Board.', nu
 const TIME = [def('event', 'Event', [{ id: 'when', name: 'When', type: 'text' }]),
   card('flood', 'The flood\nMaren takes the Low Hallow people in.', { cardKind: 'event', fields: { when: 'Ledger 398' } }),
   card('missing', 'The ledger goes missing\nThe hook in the office of Maren Oake is empty.', { cardKind: 'event', fields: { when: 'Ledger 426' } })];
-const PAGE1 = 'Low Water\n\nNobody argued with Mar, the Counter about a hull.\n\nIt was the first night Maren Oake did not walk the wall.';
+const PAGE1 = 'Low Water\n\nNobody argued with Mar, the Counter about a hull.\n\nIt was the first night Maren Oake did not walk the wall.\n\nMaren counted again.';
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -133,10 +138,13 @@ await withHarness(async (app) => {
     name: w.querySelector('[data-who-name]')?.value, words: w.querySelector('[data-who-bio]')?.value, also: f('alsocalled')?.querySelector('input')?.value, born: f('born')?.querySelector('input')?.value,
     parent: f('parent')?.querySelector('[data-card-link]')?.textContent, bio: f('bio')?.querySelector('[data-card-link]')?.textContent, house: w.querySelector('[data-who-house-line]')?.textContent.trim(),
     houseRow: !!f('house') && getComputedStyle(f('house')).display !== 'none', kindRow: [...w.querySelectorAll('[data-kind-row]')].some((e) => getComputedStyle(e).display !== 'none'),
-    kin: [...w.querySelectorAll('[data-who-kin]')].map((e) => e.getAttribute('data-who-kin') + ':' + (e.querySelector('small')?.textContent ?? '')), said: [...w.querySelectorAll('.wz-said-line')].map((e) => e.textContent),
+    kin: [...w.querySelectorAll('[data-who-kin]')].map((e) => e.getAttribute('data-who-kin') + ':' + (e.querySelector('small')?.textContent ?? '') + '/' + (e.querySelector('.wz-sr-only')?.textContent ?? '')), said: [...w.querySelectorAll('.wz-said-line')].map((e) => e.textContent),
     years: [...w.querySelectorAll('[data-who-year]')].map((e) => [...e.children].map((c) => c.textContent).join('|')), builtIn: !!w.querySelector('[data-who-years] em') }; })()`);
+  // SUPERSEDED (the Wrizors' round two, Dec 24: the role word is the line's to say, and ages read "At 7"), verbatim:
+  //> ok('C1 a person with everything stands as their Card says', c1.name === 'Maren Oake' && c1.words === WORDS && c1.also === 'Mar, the Counter' && c1.born === 'Ledger 391' && c1.parent === 'Hesper Oake' && c1.bio === 'Maren, Before the Flood' && c1.house === 'Oake' && !c1.houseRow && !c1.kindRow
+  //> && c1.kin[0] === 'hesper:Parent' && c1.kin.includes('maren:Ledger 391') && c1.kin.includes('jory:Ledger 389') && c1.said.length >= 2 && c1.said.some((l) => l.includes('did not walk the wall')) && c1.years.join(';') === 'Ledger 398|The flood|7;Ledger 426|The ledger goes missing|35' && c1.builtIn, c1);
   ok('C1 a person with everything stands as their Card says', c1.name === 'Maren Oake' && c1.words === WORDS && c1.also === 'Mar, the Counter' && c1.born === 'Ledger 391' && c1.parent === 'Hesper Oake' && c1.bio === 'Maren, Before the Flood' && c1.house === 'Oake' && !c1.houseRow && !c1.kindRow
-    && c1.kin[0] === 'hesper:Parent' && c1.kin.includes('maren:Ledger 391') && c1.kin.includes('jory:Ledger 389') && c1.said.length >= 2 && c1.said.some((l) => l.includes('did not walk the wall')) && c1.years.join(';') === 'Ledger 398|The flood|7;Ledger 426|The ledger goes missing|35' && c1.builtIn, c1);
+    && c1.kin[0] === 'hesper:Ledger 362/Parent' && c1.kin.includes('maren:Ledger 391/') && c1.kin.includes('jory:Ledger 389/') && c1.said.length >= 2 && c1.said.some((l) => l.includes('did not walk the wall')) && c1.years.join(';') === 'Ledger 398|The flood|At 7;Ledger 426|The ledger goes missing|At 35' && c1.builtIn, c1);
   await frame('character-maren-2560');
   // C7: the Cast
   const c7 = await ev(`(() => { const w = ${who('maren')}, items = [...w.querySelectorAll('[data-who-cast]')]; const box = (id) => w.querySelector('[data-who-cast="' + id + '"] > g')?.getBoundingClientRect();
@@ -144,13 +152,29 @@ await withHarness(async (app) => {
       a: box('maren') && { h: box('maren').height, b: box('maren').bottom }, k: box('kit') && { h: box('kit').height, b: box('kit').bottom } }; })()`);
   const rise = (v) => { const [, t] = P.roomBox(P.personOfKept(v)); return 690 - t; }, want = rise(tall) / rise(small), got = c7.a && c7.k ? c7.a.h / c7.k.h : 0;
   ok('C7 the Cast holds everybody once, in order, at one scale on one ground line', J(c7.ids) === J(ORDER) && c7.nameY.length === 1 && Math.abs(got - want) / want < 0.12 && Math.abs(c7.a.b - c7.k.b) < 9, { ...c7, want, got });
+  // R1: the Cast by the body's middle, at the scale the tallest allows; R2: the family's line; R4: Back and the years
+  const g1 = await ev(`(() => { const w = ${who('maren')}, svg = w.querySelector('.wz-who-castscroll > svg'), stands = [...w.querySelectorAll('.wz-who-stand')];
+    const drawn = stands.map((e) => ({ g: e.querySelector(':scope > g'), name: e.querySelector('.wz-who-castname').getBoundingClientRect() })).filter((x) => x.g);
+    const off = drawn.map(({ g, name }) => { const m = g.getScreenCTM(); return Math.abs(m.a * 270 + m.e - (name.left + name.width / 2)); });
+    const names = stands.map((e) => e.querySelector('.wz-who-castname').getBoundingClientRect()), apart = names.slice(1).map((n, i) => n.left - names[i].right);
+    return { scale: drawn.length ? drawn[0].g.getScreenCTM().a : 0, h: svg.getBoundingClientRect().height, off: Math.max(...off), apart: Math.min(...apart) }; })()`);
+  const tops = [tall, kept('p', 11, 3), kept('h', 7, 4), small].map((v) => 690 - P.roomBox(P.personOfKept(v))[1]), allowed = Math.min(0.42, (g1.h - 34 - 14) / Math.max(430, 600, ...tops));
+  ok('R1 the Cast: one scale that the tallest allows, each by the middle of their body over their name, names 14 px apart', Math.abs(g1.scale - allowed) < 0.01 && g1.off < 2 && g1.apart >= 13.5, { ...g1, allowed });
+  const g2 = await ev(`(() => { const w = ${who('maren')}, c = w.querySelector('.wz-who-chart'), bust = c?.querySelector('.wz-who-kinframe svg');
+    return { elbow: !!c?.querySelector('.wz-who-elbow'), stubs: [...(c?.querySelectorAll('.wz-who-kids:not(.plain) > .wz-who-kin') ?? [])].map((k) => getComputedStyle(k, '::before').height), tall: bust?.viewBox.baseVal.height,
+      roles: [...(c?.querySelectorAll('.wz-sr-only') ?? [])].map((e) => e.textContent) }; })()`);
+  ok('R2 the family is the chart\'s own line, head and shoulders, who is who kept for a screen reader', g2.elbow && g2.stubs.length === 2 && g2.stubs.every((h) => h === '14px') && g2.tall === 268 && J(g2.roles) === J(['Parent']), g2);
+  const g4 = await ev(`(() => { const w = ${who('maren')}, b = w.querySelector('[data-who-back] path')?.getAttribute('d'), said = w.querySelector('[data-who-said]').getBoundingClientRect(), years = w.querySelector('[data-who-years]').getBoundingClientRect(); return { b, gap: Math.round(years.top - said.bottom) }; })()`);
+  ok('R4 Back is the World\'s mark, and their years follow the lines', g4.b === 'M14.5 5.5 8 12l6.5 6.5' && g4.gap >= 0 && g4.gap <= 60, g4);
   // C2: a new person
   await open('pell');
   await soft(`(${who('pell')}?.querySelector('[data-who-said]')?.textContent ?? '').includes('No line')`, 'the empty lines of Pell');
   const c2 = await ev(`(() => { const w = ${who('pell')}; const asks = [...w.querySelectorAll('.wz-cf-row[data-card-field] input, .wz-cf-row[data-card-field] select')].map((e) => e.placeholder || e.selectedOptions?.[0]?.textContent || '');
-    return { figure: w.querySelector('[data-who-figure]')?.getAttribute('data-who-figure'), letter: w.querySelector('.wz-who-initial')?.textContent, shape: w.querySelector('.wz-who-shape')?.textContent, asks,
+    return { figure: w.querySelector('[data-who-figure]')?.getAttribute('data-who-figure'), letter: w.querySelector('.wz-who-initial')?.textContent, nobody: !!w.querySelector('[data-who-fig] .wz-who-nobody path') && !!w.querySelector('[data-who-cast="pell"] .wz-who-nobody path'), shape: w.querySelector('.wz-who-shape')?.textContent, asks,
       bio: w.querySelector('[data-who-bio]')?.placeholder, said: w.querySelector('[data-who-said]')?.textContent, years: w.querySelector('[data-who-years]')?.textContent, family: !!w.querySelector('[data-who-family]') }; })()`);
-  ok('C2 a new person: the initial, the questions, the two empty sentences, no Family', c2.figure === 'initial' && c2.letter === 'S' && c2.shape === 'What shape, from far off?' && c2.asks.length >= 5 && c2.asks.every((a) => a.trim().endsWith('?')) && c2.bio === 'Who are they?' && c2.said.includes('No line names them yet.') && c2.years.includes('No event names them yet.') && !c2.family, c2);
+  // SUPERSEDED (round two, 7: somebody with no portrait stands as a plain shape), verbatim:
+  //> ok('C2 a new person: the initial, the questions, the two empty sentences, no Family', c2.figure === 'initial' && c2.letter === 'S' && c2.shape === 'What shape, from far off?' && c2.asks.length >= 5 && c2.asks.every((a) => a.trim().endsWith('?')) && c2.bio === 'Who are they?' && c2.said.includes('No line names them yet.') && c2.years.includes('No event names them yet.') && !c2.family, c2);
+  ok('C2 a new person: a plain shape in a coat, the questions, the two empty sentences, no Family', c2.figure === 'initial' && c2.letter === '' && c2.nobody && c2.shape === 'What shape, from far off?' && c2.asks.length >= 5 && c2.asks.every((a) => a.trim().endsWith('?')) && c2.bio === 'Who are they?' && c2.said.includes('No line names them yet.') && c2.years.includes('No event names them yet.') && !c2.family, c2);
   await frame('character-pell-2560');
   // C3: a picture
   await open('pic');
@@ -272,7 +296,7 @@ await withHarness(async (app) => {
   await press('.wz-split-asset [data-world-card="maren"] .wz-world-portrait', 'the figure beside');
   await soft("!!document.querySelector('.wz-split-who [data-who=\"maren\"] [data-who-figure]')", 'the column'); await sleep(900);
   const col = await ev(`(() => { const w = document.querySelector('.wz-split-who [data-who]'); if (!w) return null; const cast = w.querySelector('[data-who-castline]').getBoundingClientRect(), side = w.getBoundingClientRect(), fig = w.querySelector('[data-who-fig]').getBoundingClientRect();
-    return { cast: Math.round(cast.height), oneColumn: fig.width > side.width - 24, back: !!w.querySelector('[data-who-back]'), hash: location.hash, people: w.querySelectorAll('[data-who-cast]').length }; })()`);
+    return { cast: Math.round(cast.height), fig: Math.round(fig.width), facts: w.querySelector('.wz-who-mid').getBoundingClientRect().left >= fig.right, quiet: [...w.querySelectorAll('.wz-who-stand:not(.on) .wz-who-castname')].every((n) => getComputedStyle(n).visibility === 'hidden'), lines: w.querySelector('.wz-who-said').getBoundingClientRect().top >= fig.bottom, back: !!w.querySelector('[data-who-back]'), hash: location.hash, people: w.querySelectorAll('[data-who-cast]').length }; })()`);
   await press('.wz-split-who .wz-said-line', 'a line of this Page');
   const caret = await ev("(() => { const e = document.querySelector('.forward-only-editor'), r = getSelection(); return { inPage: !!e && !!r.anchorNode && e.contains(r.anchorNode), hash: location.hash, still: !!document.querySelector('.wz-split-who') }; })()");
   await press('.wz-split-who [data-who-cast="jory"] .wz-who-castname', 'Jory in the column');
@@ -289,10 +313,37 @@ await withHarness(async (app) => {
   const full = await soft("!!document.querySelector('[data-who] [data-who-back]')", 'the whole screen'); await sleep(700);
   await press('[data-who-back]', 'Back from the whole screen');
   const again2 = await soft("!!document.querySelector('.wz-split-who [data-who=\"maren\"]')", 'the column after Full Screen');
-  ok('S1 one column beside her Page: it turns, goes where it says, and Back brings the column back', !!col && col.cast === 90 && col.oneColumn && !col.back && /#\/page\/cs-p1/.test(col.hash) && col.people === ORDER.length
+  // SUPERSEDED (round two, 8: at 1,000 px and wider her shape stands 348 wide with their facts beside it, the Cast 120 with a name under the one they are on), verbatim:
+  //> ok('S1 one column beside her Page: it turns, goes where it says, and Back brings the column back', !!col && col.cast === 90 && col.oneColumn && !col.back && /#\/page\/cs-p1/.test(col.hash) && col.people === ORDER.length
+  //> && caret.inPage && caret.still && /#\/page\/cs-p1/.test(caret.hash) && turned && atMaren === 'maren' && /#\/page\/cs-time/.test(toBoard) && again1 && full && again2, { col, caret, turned, atMaren, toBoard, again1, full, again2, now: await whoNow() });
+  ok('S1 beside her Page, by the column\'s width: her shape, facts, then lines and years; it turns, goes where it says, and Back brings the column back', !!col && col.cast === 120 && col.fig === 348 && col.facts && col.quiet && col.lines && !col.back && /#\/page\/cs-p1/.test(col.hash) && col.people === ORDER.length
     && caret.inPage && caret.still && /#\/page\/cs-p1/.test(caret.hash) && turned && atMaren === 'maren' && /#\/page\/cs-time/.test(toBoard) && again1 && full && again2, { col, caret, turned, atMaren, toBoard, again1, full, again2, now: await whoNow() });
   await frame('character-beside-2560');
   await press('.wz-split-who [data-split-close]', 'Close');
+
+  // R3: the Names tab's own offer, pressed here, and its Undo
+  await open('maren');
+  await soft("!!document.querySelector('[data-who-offer]')", 'the offer');
+  const offer = await ev("document.querySelector('[data-who-offer]')?.textContent ?? ''");
+  const alsoNow = async () => (await boxesNow('cs-cast')).find((b) => b.id === 'maren')?.fields?.alsocalled;
+  await press('[data-who-offer]', 'the offer\'s press'); await sleep(900); await ev('window.wrizoFlushNow(); null');
+  const added = await alsoNow();
+  await press('[data-who-taken] button', 'the offer\'s Undo'); await sleep(900); await ev('window.wrizoFlushNow(); null');
+  const undone3 = await alsoNow();
+  ok('R3 the count\'s own offer adds the first name to Also Called, and Undo takes it back', /^“Maren” \d+ Times?\. Count Them Too$/.test(offer.trim()) && added === 'Mar, the Counter, Maren' && undone3 === 'Mar, the Counter', { offer, added, undone3 });
+
+  // S2: a narrow column on a laptop: their lines are there when it opens
+  await boot(1366, 768);
+  await go('#/page/cs-p1'); await soft("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", 'the Page at 1366', 15000); await sleep(900);
+  await ev("document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')?.click(); null"); await sleep(700);
+  await ev("window.wrizoSplit.open('cs-p1', { entryId: 'who:cs-cast:maren' }); null");
+  await soft("!!document.querySelector('.wz-split-who [data-who-figure]') && !!document.querySelector('.wz-split-who .wz-said-line')", 'the narrow column', 12000); await sleep(1200);
+  const thin = await ev(`(() => { const w = document.querySelector('.wz-split-who .wz-who'), fig = w.querySelector('[data-who-fig]').getBoundingClientRect(), cast = w.querySelector('[data-who-castline]').getBoundingClientRect(), line = w.querySelector('.wz-said-line').getBoundingClientRect();
+    return { column: Math.round(w.getBoundingClientRect().width), fig: Math.round(fig.width), cast: Math.round(cast.height), seen: line.bottom <= cast.top + 1 && line.top >= 0 }; })()`);
+  ok('S2 in a narrow column the figure stands beside the facts, the lines are on the screen, the Cast 78', thin.column < 1000 && thin.fig >= 150 && thin.fig <= 207 && thin.cast === 78 && thin.seen, thin);
+  await frame('character-beside-1366');
+  await ev('window.wrizoSplit.close(); null'); await sleep(400);
+  await boot(2560, 1250);
 
   // C6: typed words stand on the Card, on the Board and after a reload
   await open('maren');

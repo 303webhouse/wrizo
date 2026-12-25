@@ -23,8 +23,10 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// PARKED (Fable, Dec 24, L117: the harness's own server signs in 'test-user', and this check's stand-in signed in somebody else on the same device; where the start's emptying met the app's own note late, her Page was set aside for the first account, as it should be, and there was no Page to look at: 11 red lines, one launch in two). As it stood:
+//>if (s.includes('/auth/me')) return Promise.resolve(new Response(JSON.stringify({ id: 'harness-user', email: '' }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
 const ACCOUNT = `(() => { const real = window.fetch.bind(window); window.fetch = (u, o) => { const s = String(u?.url || u);
-  if (s.includes('/auth/me')) return Promise.resolve(new Response(JSON.stringify({ id: 'harness-user', email: '' }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+  if (s.includes('/auth/me')) return Promise.resolve(new Response(JSON.stringify({ id: 'test-user', email: '' }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
   if (s.includes('/api/')) return Promise.reject(new Error('offline (header check)'));
   return real(u, o); }; })()`;
 const PROBE = `(() => {

@@ -41,6 +41,7 @@ function dressOnly(v: PageSettings | null): PageSettings | null {
   const { kind, styleGuide, template, hiddenPlanCards, name, level, color, nomadSky, own, ownGone, menuType, middleTab, menuShown, walk, lengthLimit, builds, ...dress } = v as PageSettings & Record<string, unknown>;
   void menuType; void middleTab; void menuShown;   // the type is a fact about THIS page (Fable, Dec 22), as its style guide is
   void kind; void styleGuide; void template; void hiddenPlanCards; void name; void level; void color; void lengthLimit; void nomadSky; void own; void ownGone; void builds;
+  delete (dress as Record<string, unknown>).lineNumbers;   // a poem's line numbers are a fact about THIS page (store/verse.ts), never dress
   delete (dress as Record<string, unknown>).export;   // the Export window's memory (Nick, Dec 21; reorg/exportMemory.ts) is a fact about THIS page, never dress
   return withoutMarks(dress as PageSettings);   // her marks (Marks tip 0) are about THESE words: "Set as my default" on a marked Page must never put them on every future page (the strip lives in carryMarks.ts: this road names no `marks`, as the egress census wants)
 }

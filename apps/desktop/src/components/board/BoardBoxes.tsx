@@ -131,8 +131,9 @@ export function BoardPinBox({ box }: { box: Box }) {
 
 // a read-only face (a double-click opens BoardCardPopup); a ported card (sourceEntryId) shows the bounded excerpt, so its full stored text cannot inflate the reflow floor [BoardEditor §7]
 export function BoardTextBox({
-  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, fromPage, onTick, onTag, portrait,
+  boxId, initialText, measureRef, sourceEntryId, typeStyle, prompt, textMarks, file, talk, fromPage, onTick, onTag, portrait, means,
 }: {
+  means?: string;   // a Word's Card: What It Means, drawn under her word by CSS as `prompt` is, so it is never her text (reorg/boardFace.tsx)
   portrait?: React.ReactNode;   // her Portrait, a House's mark or a kept person at the Card's left (reorg/boardFace.tsx); absent, the Card is as it always was
   fromPage?: string | null;   // a Place Card's Page (Studio): drawn as a chip under her words by CSS, as `prompt` is, so it is never her text
   onTag?: (tag: string) => void;   // a press on a chip opens that tag's view; absent where a chip is no door
@@ -209,6 +210,7 @@ export function BoardTextBox({
       data-talk-card={talk ? '' : undefined}
       style={typeStyle}
       data-prompt={prompt ?? undefined}
+      data-means={means}
       data-studio-from={fromPage ?? undefined}
       data-marked={textMarks?.length ? '' : undefined}
       dangerouslySetInnerHTML={words()}

@@ -124,9 +124,13 @@ await withHarness(async (app) => {
   const lines = await ev(LINES);
   const who = await ev("[document.querySelector('[data-said-who]')?.textContent, document.querySelector('[data-said-count]')?.textContent, document.querySelector('[data-said-looks]')?.textContent]");
   await frame('machina-2560-name');
+  // PARKED (Fable, Dec 24, L117: the two Pages are made in one breath and the Project lists the later first, so which stands first turned on whether a millisecond fell between them; the lines are what is asked here). As it stood:
+  //>ok('D2 every line by the Page it is on, the name marked, "3 Lines on 2 Pages", This Page, and what was looked for',
+  //>J(who) === J(['Jory Oake', '3 Lines on 2 Pages', 'Looks for Jory Oake and Jory. No AI, and nothing is sent.'])
+  //>&& J(lines) === J([['Chapter One', false, [['Nobody asked Jory where he had been.', ['Jory']], ['Jory Oake was late.', ['Jory Oake']]]], ['Chapter Seven', true, [['Jory came along.', ['Jory']]]]]), { who, lines });
   ok('D2 every line by the Page it is on, the name marked, "3 Lines on 2 Pages", This Page, and what was looked for',
     J(who) === J(['Jory Oake', '3 Lines on 2 Pages', 'Looks for Jory Oake and Jory. No AI, and nothing is sent.'])
-      && J(lines) === J([['Chapter One', false, [['Nobody asked Jory where he had been.', ['Jory']], ['Jory Oake was late.', ['Jory Oake']]]], ['Chapter Seven', true, [['Jory came along.', ['Jory']]]]]), { who, lines });
+      && J([...lines].sort((a, b) => (a[0] < b[0] ? 1 : -1))) === J([['Chapter One', false, [['Nobody asked Jory where he had been.', ['Jory']], ['Jory Oake was late.', ['Jory Oake']]]], ['Chapter Seven', true, [['Jory came along.', ['Jory']]]]].sort((a, b) => (a[0] < b[0] ? 1 : -1))), { who, lines });
   ok('D8 opening the list and a name writes nothing', saved === await ev(SAVED), {});
 
   // SUCCESSORS of D3 and D4 (continuity-build-brief-dec23.md: the caret goes where the line begins, and the name is lit on the page). The former lines, verbatim:

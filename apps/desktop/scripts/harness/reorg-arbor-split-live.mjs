@@ -7,6 +7,7 @@
 //   AS4  both drawers are off in a split, and the page moves only by the reorg's SHIFT: the same top, width and height, left moved by --wz-split-shift (law 1)
 //   AS5  OFF: with the door on only plateau.back (no plateau.split) the split never draws; and the classic Plateau (?arbor2=0) never draws it even through the door
 //   AS6  the count row stands under her page: it ends before the docked half starts and is centred on the page (the Wrizors' pass 1)
+//   AS7  the corner WRIZO mark is not drawn while a split is open, and stands again when it closes (Fable, Dec 24, 3:40 pm)
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/reorg-arbor-split-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
 
@@ -89,6 +90,13 @@ await withHarness(async (app) => {
   const centred = !!cnt && !!cnt.row && !!cnt.page && Math.abs((cnt.row.left + cnt.row.width / 2) - (cnt.page.left + cnt.page.width / 2)) <= 2;
   ok('AS6 the count row stands under her page: it ends before the docked half starts and is centred on the page', centred && cnt.row.right <= cnt.asset.left + 1, cnt);
 
+  // AS7 (Fable, Dec 24): the corner mark lies over the docked half's corner
+  const mark = () => app.evalJs("(() => { const m = document.querySelector('.brand-mark'); if (!m) return null; const c = getComputedStyle(m); return { drawn: c.visibility !== 'hidden' && c.display !== 'none' && Number(c.opacity) > 0.05 }; })()");
+  const whileOpen = await mark();
+  await app.evalJs("window.wrizoSplit.close(); null"); await sleep(1600);
+  const whenShut = await mark();
+  ok('AS7 the corner mark is not drawn while a split is open, and stands again when it closes', !!whileOpen && whileOpen.drawn === false && !!whenShut && whenShut.drawn === true, { whileOpen, whenShut });
+
   // SUPERSEDED (Nov 22, Fable 3:20 pm: all six Arbor cells are on and Arbor is on by default, so the cell is not off without the door): the original AS5, verbatim:
   // await open(app, 'as-1', { lift: 'plateau.back' });
   // await split(app);
@@ -104,7 +112,8 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 6;
+//> const EXPECTED = 6;
+const EXPECTED = 7;   // AS7 (Dec 24)
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nREORG-ARBOR-SPLIT-LIVE VERIFY: PASS (${checks.length} checks)`

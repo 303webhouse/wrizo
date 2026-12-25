@@ -1,0 +1,36 @@
+// A SCRIPT WITH ITS STORYBOARD (EXPORT; Fable's next wave three, part 6, 1; VISUAL's phase two). Which frames of the Storyboard beside this script belong to which scene: a frame's group holds the scene's heading
+// Card and the line it was made from (store/sceneBoard.ts, Board This Scene), in the Board's own order. Read only: nothing is kept, and the Board is not touched.
+import { liveBoxes } from '../store/boxTombstones';
+import { piecesOf, sheetsOfBoard, type BoardSheet } from '../store/boardSheets';
+import { sceneOfCard, storyboardBeside } from '../store/sceneBoard';
+import type { PdfFrame } from '../store/scriptPdf';
+
+export interface SceneFrame { sheet: BoardSheet; line: string }
+
+const plain = (words: string): string => words.split('\n').map((l) => piecesOf(l).map((p) => p.t).join('')).join('\n').trim();
+
+/** The frames of each scene, by `${sectionId}/${sceneId}`. A frame tied to no scene of the script as it stands now is not here. */
+export function framesByScene(sectionId: string): Map<string, SceneFrame[]> {
+  const out = new Map<string, SceneFrame[]>();
+  const board = storyboardBeside(sectionId);
+  if (!board) return out;
+  const boxes = liveBoxes(board.boxes);
+  for (const sheet of sheetsOfBoard(boxes).sheets) {
+    const group = sheet.box.groupId ? boxes.filter((b) => b.kind === 'text' && b.groupId === sheet.box.groupId) : [];
+    const head = group.find((b) => b.sourceEntryId);
+    const at = head ? sceneOfCard(head, boxes) : null;
+    if (!at) continue;
+    const line = group.filter((b) => !b.sourceEntryId).sort((a, b) => a.y - b.y || a.x - b.x).map((b) => plain(b.text ?? '')).filter(Boolean).join('\n');
+    const key = `${at.sectionId}/${at.sceneId}`;
+    out.set(key, [...(out.get(key) ?? []), { sheet, line }]);
+  }
+  return out;
+}
+
+/** The frames as the PDF takes them: each Sheet drawn as her storyboard's own files draw it (the drawing loads only when she ticks the box). */
+export async function drawnFrames(frames: ReadonlyMap<string, SceneFrame[]>): Promise<Map<string, PdfFrame[]>> {
+  if (!frames.size) return new Map();
+  const { drawSheets } = await import('./boardSheetsFiles');
+  const drawn = await drawSheets([...frames.values()].flat().map((f) => f.sheet));
+  return new Map([...frames].map(([key, list]) => [key, list.flatMap((f) => { const d = drawn.get(f.sheet.box.id); return d ? [{ ...d, line: f.line }] : []; })]));
+}

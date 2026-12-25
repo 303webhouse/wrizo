@@ -415,7 +415,9 @@ const PAGE = (id, text = 'hello') => ({ id, text, createdAt: new Date().toISOStr
   // M2 — flush() stops writing the journal before the async commit: must go red (the sync contract breaks).
   await (async () => {
     const persSrc = src('store/persistence/core.ts');
-    const anchor = 'for (const [r, json] of puts) { journalPut(name, r, token); known.set(r.id, json); }';
+    // PARKED (Fable, Dec 24: the line also notes a row the small store would not hold, store/saveHerWords.ts). Was, verbatim:
+    //   const anchor = 'for (const [r, json] of puts) { journalPut(name, r, token); known.set(r.id, json); }';
+    const anchor = 'for (const [r, json] of puts) { if (journalPut(name, r, token)) onlyInMemory.delete(`${name}:${r.id}`); else onlyInMemory.add(`${name}:${r.id}`); known.set(r.id, json); }';
     if (!persSrc.includes(anchor)) { ok('FALSIFICATION M2: the mutation LANDED', false, 'anchor text not found'); return; }
     resetFakeIndexedDB(); installFakeEnv();
     const P = await load(['persistence', 'persistence/core', 'idbStore', 'writeAheadJournal', 'storageHealth', 'storageMigration', 'currentUser'], {

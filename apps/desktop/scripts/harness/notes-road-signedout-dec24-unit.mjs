@@ -14,7 +14,9 @@ const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'P
 const load = () => {
   const out = ts.transpileModule(fs.readFileSync(path.join(SRC, 'store', 'notesRoad.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const m = { exports: {} };
-  new Function('require', 'module', 'exports', out)((p) => ({ './noAi': { noAiOn: () => false }, './tutorDisclosure': { getTutorDisclosureSeen: () => true } })[p], m, m.exports);
+// SUPERSEDED (TRUST, Dec 24: From My Notes asks by the new number). The old, verbatim:
+//   new Function('require', 'module', 'exports', out)((p) => ({ './noAi': { noAiOn: () => false }, './tutorDisclosure': { getTutorDisclosureSeen: () => true } })[p], m, m.exports);
+  new Function('require', 'module', 'exports', out)((p) => ({ './noAi': { noAiOn: () => false }, './tutorDisclosure': { getNewDoorsAgreed: () => true } })[p], m, m.exports);
   return m.exports;
 };
 try {

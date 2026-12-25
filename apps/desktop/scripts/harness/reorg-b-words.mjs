@@ -106,12 +106,16 @@ await withHarness(async (app) => {
     return { acts: [...m.querySelectorAll('[data-part-act]')].map((b) => [b.getAttribute('data-part-act'), b.getAttribute('aria-label') || (b.textContent || '').trim()]),
       colours: [...m.querySelectorAll('[data-part-colour]')].map((b) => [b.getAttribute('data-part-colour'), b.getAttribute('title')]) }; })()`);
   const wantActs = [['up', 'Move Up'], ['down', 'Move Down'], ['in', 'Nest'], ['out', 'Unnest'], ['join', 'Merge']];
-  const wantCols = [['none', 'No Colour'], ['a', 'Outline'], ['b', 'Pale'], ['c', 'Blue'], ['d', 'Yellow'], ['e', 'Mid'], ['f', 'Solid']];
+  // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+  //> const wantCols = [['none', 'No Colour'], ['a', 'Outline'], ['b', 'Pale'], ['c', 'Blue'], ['d', 'Yellow'], ['e', 'Mid'], ['f', 'Solid']];
+  const wantCols = [['none', 'No Color'], ['a', 'Outline'], ['b', 'Pale'], ['c', 'Blue'], ['d', 'Yellow'], ['e', 'Mid'], ['f', 'Solid']];
   // SUPERSEDED (colour B (arbor/colour-b 44cbb0ef, train H; Nick, Nov 21 3:30 pm via Fable 4:56 pm: the picker - SCHEME, six swatches, "+ Custom…") adds the
   // row menu's colour opener after the moves (data-part-act="colour", "Colour…"); the seven colour choices are unchanged (Chat 1's pair 44973956599 on train-h4 3ab78c73)). The original, verbatim:
   // ok('B2 a row\'s menu reads Move Up, Move Down, Nest, Unnest, Merge; its colours are No Colour then the slots a-f named Outline, Pale, Blue, Yellow, Mid, Solid',
   //   !!b2 && JSON.stringify(b2.acts) === JSON.stringify(wantActs) && JSON.stringify(b2.colours) === JSON.stringify(wantCols), b2);
-  const wantActsB = [...wantActs, ['colour', 'Colour\u2026']];
+  // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+  //> const wantActsB = [...wantActs, ['colour', 'Colour\u2026']];
+  const wantActsB = [...wantActs, ['colour', 'Color\u2026']];
   const b2p = (x) => !!x && JSON.stringify(x.acts) === JSON.stringify(wantActsB) && JSON.stringify(x.colours) === JSON.stringify(wantCols);
   ok('B2 [picker successor] a row\'s menu reads Move Up, Move Down, Nest, Unnest, Merge, Colour…; its colours are No Colour then the slots a-f named Outline, Pale, Blue, Yellow, Mid, Solid',
     b2p(b2), b2);
@@ -167,7 +171,9 @@ await withHarness(async (app) => {
     linked: ${txt("document.querySelector('[data-sources] [data-source-group=linked] .wz-source-name')")},
   }))()`);
   ok('B5-S [successor] the Sources tab: "Open Beside" on its rows, the Plan Board is not listed, the linked-pages group reads "Linked Pages", the Colour menu ends "No Colour"',
-    !!b5a && b5a.beside.length > 0 && b5a.beside.every((w) => w === 'Open Beside') && b5s.ownListed === false && b5s.linked === 'Linked Pages' && none === 'No Colour', { b5a, b5s, none });
+    // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+    //> !!b5a && b5a.beside.length > 0 && b5a.beside.every((w) => w === 'Open Beside') && b5s.ownListed === false && b5s.linked === 'Linked Pages' && none === 'No Colour', { b5a, b5s, none });
+    !!b5a && b5a.beside.length > 0 && b5a.beside.every((w) => w === 'Open Beside') && b5s.ownListed === false && b5s.linked === 'Linked Pages' && none === 'No Color', { b5a, b5s, none });
 });
 
 // ---- GONE (source) -----------------------------------------------------------------------------------------------------------------------

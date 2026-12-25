@@ -135,6 +135,7 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
     shiftRef.current = shift;
     stage.style.setProperty('--wz-split-shift', `${shift}px`);
     stage.setAttribute('data-split', 'true');
+    document.documentElement.setAttribute('data-wz-split', 'true');   // for what stands outside the stage (the corner mark): no rule may look for this with :has()
     setGeo({ left: g.assetLeft, top: sr.top, height: sr.height, width: winW - EDGE - g.assetLeft, min: g.min, max: g.max, roomLeft: railRight, roomW: Math.max(1, winW - railRight) });
   };
 
@@ -149,6 +150,7 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
       window.removeEventListener('resize', measure);
       // closing the split gives the page back exactly: the shift and the mark go, nothing else was ever touched
       stage?.removeAttribute('data-split');
+      document.documentElement.removeAttribute('data-wz-split');
       stage?.style.removeProperty('--wz-split-shift');
       shiftRef.current = 0;
     };

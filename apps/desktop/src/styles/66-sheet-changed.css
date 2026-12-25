@@ -1,0 +1,13 @@
+/* THE SCRIPT CHANGED (VISUAL-B; components/board/SheetDot.tsx): one dot at the Sheet's top corner, in each theme's own colour for it, big enough to press. */
+.wz-sheet-changed{ position:absolute; top:4px; right:4px; z-index:3; display:grid; place-items:center; width:24px; height:24px; margin:0; padding:0; border:0; background:none; cursor:pointer; }
+.wz-sheet-changed > i{ display:block; box-sizing:border-box; width:11px; height:11px; border-radius:50%; background:var(--sheet-changed, #3F6183); border:1.5px solid var(--sheet-changed-ring, var(--sheet-changed, #3F6183)); }
+.wz-sheet-changed:focus-visible{ outline:2px solid var(--sheet-changed, #3F6183); outline-offset:-2px; border-radius:50%; }
+/* Machina's guidance blue, Arbor's olive, Flux's cyan, Nomad's own ground colour ringed in its ink */
+:root[data-theme='machina'] .wz-sheet-changed{ --sheet-changed:#3F6183; }
+:root[data-theme='plateau'] .wz-sheet-changed{ --sheet-changed:#6B7A3A; }
+:root[data-theme='flux'] .wz-sheet-changed{ --sheet-changed:var(--flux-glow, #00C2FF); }
+:root[data-theme='nomad'] .wz-sheet-changed{ --sheet-changed:var(--nomad-ground); --sheet-changed-ring:var(--nomad-ink); }
+/* a screenplay's words or prose beside the Sheet, read only */
+.wz-sheet-script > .eyebrow{ padding:10px 14px 8px; border-bottom:1px solid var(--card-hairline); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-sheet-script-text.prose{ font-family:var(--font-prose); font-size:15px; line-height:1.55; }
+.wz-sheet-script-text p{ margin:0 0 .9em; white-space:pre-wrap; }

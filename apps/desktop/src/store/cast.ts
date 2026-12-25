@@ -133,7 +133,10 @@ export interface CastEntry { card: string; text: string; portrait: string | null
 export function castEntries(rows: readonly CastRow[], say: (k: 'worldBorn' | 'worldAlsoCalled') => string): CastEntry[] {
   return rows.filter((r) => r.on).map((r) => {
     if (r.who === 'word') return { card: r.card, text: [`**${r.shown}**`, value(r, 'said'), value(r, 'means'), value(r, 'whose')].filter(Boolean).join(' · '), portrait: null };   // a Glossary's line
-    const house = value(r, 'house'), born = value(r, 'born'), alsoCalled = value(r, 'alsoCalled');
+    const house = value(r, 'house'), born = value(r, 'born');
+    let alsoCalled = value(r, 'alsoCalled');
+    // a place stands under the name her Page says: that one is not said again, and her Card's own name is said with the others (Fable, Dec 24; NOMAD's find)
+    if (r.who === 'place' && alsoCalled) alsoCalled = [r.name, ...alsoCalled.split(', ')].filter((n, i, all) => nameKey(n) !== nameKey(r.shown) && all.findIndex((x) => nameKey(x) === nameKey(n)) === i).join(', ');
     const text = [`**${value(r, 'fullName') || r.shown}**${house ? ` *${house}*` : ''}`, born && say('worldBorn').replace('{v}', born), alsoCalled && say('worldAlsoCalled').replace('{v}', alsoCalled), value(r, 'line')].filter(Boolean).join('\n');
     return { card: r.card, text, portrait: pictureOfRow(r) };
   });

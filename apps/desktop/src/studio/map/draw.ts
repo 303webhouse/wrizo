@@ -8,7 +8,8 @@ import { linesOf, swayed, type Ring, type River } from '../land/lines';
 export type Pt = [number, number];
 export interface Label { x: number; y: number; text: string; size: number }
 /** drawn in order. `fill` fills its paths, leaving a hole wherever one lies inside another; `line` strokes them; `text` writes its labels */
-export interface Layer { what: 'fill' | 'line' | 'text'; name: string; color: string; opacity?: number; width?: number; dash?: number[]; paths?: Pt[][]; labels?: Label[] }
+export interface Layer { what: 'fill' | 'line' | 'text' | 'own'; name: string; color: string; opacity?: number; width?: number; dash?: number[]; paths?: Pt[][]; labels?: Label[];
+  /** `own`: a star chart or a town as it is held, which paint.ts draws by its own lines (worlds/, MAPS); and whether by night */ scene?: string; night?: boolean }
 export interface Drawing { w: number; h: number; layers: Layer[] }
 /** `name`: the look she picked, absent for the theme's own; `view`: '3d' when raised. One this copy cannot draw is drawn as the plain one. */
 export interface Look { name?: string; view?: '3d'; night?: boolean; /** her woods and marshes as the land keeps them; left out, a rolled land grows its own and a drawn one has none */ cover?: string }
@@ -219,6 +220,8 @@ export function drawLand(land: Land, w: number, h: number, look: Look = {}): Dra
   // one look so far: every choice is drawn as Machina's 2D, and kept as she chose it
   const { ink: INK, thin: THIN, thick: THICK, blue: BLUE, paper: PAPER, water: WATER, tree: TREE, leaf: LEAF } = look.night ? BY_NIGHT : BY_DAY;
   const scale = w / 1600, pen = Math.max(0.8, scale);
+  // a star chart or a town (MAPS) is its own drawing, under the same edge, grid and north
+  if (land.scene) return { w, h, layers: [{ what: 'own', name: 'scene', color: '', scene: land.scene, night: !!look.night }, ...sheet(w, h, scale, look.night ? BY_NIGHT : BY_DAY)] };
   // a land she drew has none of the app's streams, here as in every look: her River brush makes hers (Fable, Dec 24, 1:06 am)
   const { coasts, lakes, rivers } = linesOf(land, { streams: land.shape !== 'drawn' }), cover = coverOf(land, look.cover);
   const grown = cover ? marks(cover, w, h, scale) : null;

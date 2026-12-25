@@ -221,8 +221,11 @@ await withHarness(async (app) => {
   // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so the Mystery set closes the list). The former lines, verbatim:
   //>ok('P1 PLAN @' + w + ': the Presets list holds fifteen (the live three, then the twelve); a "?" beside each new one and none beside the live three',
   //>  Array.isArray(planNames) && planNames.length === 15 && planRows.every((r) => (newIds.has(r.id) ? r.note === r.id : r.note === null)) && planRows.filter((r) => r.note).length === 12, { planNames, noted: planRows.filter((r) => r.note).length });
-  ok('P1 [successor] PLAN @' + w + ': the Presets list holds sixteen (the live three, the twelve, then Mystery); a "?" beside each of the twelve and none beside the others',
-    Array.isArray(planNames) && planNames.length === 16 && planNames[15] === 'Mystery' && planRows.every((r) => (newIds.has(r.id) ? r.note === r.id : r.note === null)) && planRows.filter((r) => r.note).length === 12, { planNames, noted: planRows.filter((r) => r.note).length });
+  // PARKED (Fable, Dec 24, L117: the six genre sets of PRESETS-B close the list after Mystery). The former lines, verbatim:
+  //>ok('P1 [successor] PLAN @' + w + ': the Presets list holds sixteen (the live three, the twelve, then Mystery); a "?" beside each of the twelve and none beside the others',
+  //>Array.isArray(planNames) && planNames.length === 16 && planNames[15] === 'Mystery' && planRows.every((r) => (newIds.has(r.id) ? r.note === r.id : r.note === null)) && planRows.filter((r) => r.note).length === 12, { planNames, noted: planRows.filter((r) => r.note).length });
+  ok('P1 [successor] PLAN @' + w + ': the Presets list holds twenty-two (the live three, the twelve, then the seven genre sets, Mystery first); a "?" beside each of the twelve and none beside the others',
+    Array.isArray(planNames) && planNames.length === 22 && planNames.slice(15).join() === 'Mystery,Romance,Fantasy,Science Fiction,Thriller,Horror,Historical' && planRows.every((r) => (newIds.has(r.id) ? r.note === r.id : r.note === null)) && planRows.filter((r) => r.note).length === 12, { planNames, noted: planRows.filter((r) => r.note).length });
   const planWrong = [];
   const planBoxes = [];
   for (const p of NEW_PLAN) {

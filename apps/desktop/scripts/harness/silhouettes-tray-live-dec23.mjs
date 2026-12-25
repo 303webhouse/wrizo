@@ -10,6 +10,7 @@
 //   L8  the line slides in .45 s, and not in Minimal
 //   L9  nothing here is sent: no request of its own is made by any press, and nothing is written to the browser's storage
 //   L10 Escape shuts the tray (and Backspace and Delete never reach the Board's selected Card); back at the Board the tool's last roll is there again at the next press
+//   L12-L14 (the Wrizors' moves; Fable, Dec 24, 3:48 pm) a head's choices stand cut close in two rows, all in sight; the one she pressed stands on her Card's Portrait with the pointer away; shut with the corner's cross, the tray opens as she left it, padlock and all, and a world pressed rolls at once
 // RED on the tree without the build. Run (from apps/desktop; dist-web built; needs a box turn on the PC, or a hosted run):  node scripts/harness/silhouettes-tray-live-dec23.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -86,6 +87,7 @@ async function run(app, width, height) {
   ok('L2 the Board does not move, resize or remount as the tool opens, and the open tray stays inside its frame and clear of the zoom bar', J(frame) === J(board0) && same === true && !!tray && tray.l >= frame.l && tray.r <= frame.r && tray.t >= frame.t && apart(tray, zoom), { board0, frame, tray, zoom, same });
   const persons = await ev(`document.querySelectorAll('${SHEET} [data-person]').length`);
   const ground = await ev(`document.querySelectorAll('${SHEET} .wz-ppl-ground').length`);
+  await app.waitFor(`(() => { const l = document.querySelector('${SHEET} .wz-ppl-line'); return !!l && l.getAnimations().every((x) => x.playState === 'finished'); })()`, { label: 'the line has slid in', timeout: 5000 }).catch(() => {});   // (Fable, Dec 24: on a busy machine the look came while the twelve were still sliding in)
   const inside = await ev(`(() => { const s = document.querySelector(${J(SHEET)}).getBoundingClientRect(); return [...document.querySelectorAll('${SHEET} [data-person]')].every((g) => { const r = g.getBoundingClientRect(); return r.left >= s.left - 2 && r.right <= s.right + 2 && r.top >= s.top - 2 && r.bottom <= s.bottom + 2; }); })()`);
   const tag = await ev("!!document.querySelector('[data-ppl-rolled]') && getComputedStyle(document.querySelector('[data-ppl-rolled]')).display !== 'none'");
   ok('L3 twelve people on one sheet, all inside it, on one ground line, with the Rolled tag; nobody pressed, and the seven small pictures stand empty and cannot be pressed', persons === 12 && ground === 1 && inside === true && tag === true && (await bars()).bar.length === 0 && (await parts()).length === 7 && (await ev("[...document.querySelectorAll('[data-ppl-pic]')].every((b) => b.disabled)")) === true, { persons, ground, inside, tag, sheet });
@@ -94,7 +96,8 @@ async function run(app, width, height) {
   const b4 = await bars();
   await pressPerson(3);
   const b5 = await bars(), p5 = await parts();
-  ok('L4 a press on her feet is a press on her: one brass bar stands under her and only hers, and her seven parts have small pictures (Face, Hair, Beard, Hat, Body, Clothes, In Hand) with a padlock each', b5.bar.length === 1 && Math.abs(b5.bar[0] - b5.feet[3]) <= 6 && p5.length === 7 && p5.every((q) => q.endsWith(':lock')) && J(p5.map((q) => q.split(':')[0])) === J(['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item']), { b4, b5, p5 });
+  // PARKED (Dec 24, the Wrizors: far to near): ... J(p5 order) === J(['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item'])
+  ok('L4 a press on her feet is a press on her: one brass bar stands under her and only hers, and her seven parts have small pictures (Body, Clothes, Face, Hair, Beard, Hat, In Hand) with a padlock each', b5.bar.length === 1 && Math.abs(b5.bar[0] - b5.feet[3]) <= 6 && p5.length === 7 && p5.every((q) => q.endsWith(':lock')) && J(p5.map((q) => q.split(':')[0])) === J(['build', 'clothes', 'face', 'hair', 'beard', 'hat', 'item']), { b4, b5, p5 });
 
   // L5
   const hairBefore = await ev("document.querySelector('[data-ppl-part=\"hair\"] .wz-ppl-pic')?.innerHTML.length ?? -1");
@@ -122,16 +125,19 @@ async function run(app, width, height) {
   await ev(`document.querySelector(${J(SHEET)}).blur(); null`);
   await app.key('Tab');
   const stops = [];
-  for (let i = 0; i < 40; i++) { const on = await ev("document.activeElement === document.querySelector('[data-ppl-sheet]')"); stops.push(on); if (on) break; await app.key('Tab'); }
+  for (let i = 0; i < 120; i++) { const on = await ev("document.activeElement === document.querySelector('[data-ppl-sheet]')"); stops.push(on); if (on) break; await app.key('Tab'); }   // (Fable, Dec 24: 40 before; the one she pressed stays pressed through a throw now, so her fourteen buttons stand between, and Tab goes once round the page)
   const focused = stops[stops.length - 1] === true;
   if (focused) {
     await app.key('Home'); await app.key('ArrowRight'); await app.key('ArrowRight');
     const k1 = await bars();
     await app.key('End');
     const k2 = await bars();
-    await app.key('Home'); await app.key('Enter'); await sleep(250);
+    // PARKED (Dec 24, a second press lets go): Home, Enter - the first one is already the one pressed here, and Enter would let them go
+    await app.key('End'); await app.key('Enter'); await sleep(250);
     const k3 = await bars();
-    ok('L6 the sheet is one stop (Tab reaches it), the arrows move a quiet bar (Home, then two to the right: the third), End goes to the last, and Enter presses the one it stands under', k1.point.length === 1 && Math.abs(k1.point[0] - k1.feet[2]) <= 6 && Math.abs(k2.point[0] - k2.feet[11]) <= 6 && k3.bar.length === 1 && Math.abs(k3.bar[0] - k3.feet[0]) <= 6, { k1, k2, k3 });
+    await app.key('Enter'); await sleep(250);
+    const k4 = await bars();
+    ok('L6 the sheet is one stop (Tab reaches it), the arrows move a quiet bar (Home, then two to the right: the third), End goes to the last, Enter presses the one it stands under, and Enter again lets them go', k1.point.length === 1 && Math.abs(k1.point[0] - k1.feet[2]) <= 6 && Math.abs(k2.point[0] - k2.feet[11]) <= 6 && k3.bar.length === 1 && Math.abs(k3.bar[0] - k3.feet[11]) <= 6 && k4.bar.length === 0, { k1, k2, k3, k4 });
   } else ok('L6 the sheet is one stop (Tab reaches it)', false, { stops });
 
   // L7
@@ -161,12 +167,22 @@ async function run(app, width, height) {
   ok('L8 the line slides in in .45 s, and does not in Minimal', anim === '0.45s' && quietAnim === 'none', { anim, quietAnim });
 
   // L11
-  await pressPerson(6, 400);
-  await press('[data-ppl-pic="hat"]', 500);
+  // (Fable, Dec 24: the twelve are thrown afresh each time, and a wolf or a skull wears no hat; so the first of them who has a choice of hats is asked, and never the hat they have on. The two lines before: pressPerson(6), then a press on her hat)
+  const barOn = () => ev(`(() => { const b = document.querySelector('${SHEET} .wz-ppl-bar'); if (!b) return -1; const r = b.getBoundingClientRect(), x = r.left + r.width / 2, ds = [...document.querySelectorAll('${SHEET} [data-person]')].map((g) => { const q = g.getBoundingClientRect(); return Math.hypot(q.left + q.width / 2 - x, q.bottom - r.top); }); return ds.indexOf(Math.min(...ds)); })()`);
+  const openHats = async () => {
+    for (const i of [6, 4, 3, 1, 0, 8, 9, 10, 11, 2, 5, 7]) {
+      if ((await barOn()) !== i) await pressPerson(i, 400);
+      await press('[data-ppl-pic="hat"]', 500);
+      if ((await countP()) > 12) return true;
+      await app.key('Escape'); await sleep(400);
+    }
+    return false;
+  };
+  await openHats();
   const hatN = await countP(), hatKind = await ev(`document.querySelector('${SHEET}')?.getAttribute('data-ppl-choices')`);
   const scrolls = await ev(`(() => { const e = document.querySelector('${SHEET}'); return e.scrollWidth >= e.clientWidth && getComputedStyle(e).overflowX === 'auto'; })()`);
   const lockBefore = await ev("document.querySelector('[data-ppl-lock=\"hat\"]')?.getAttribute('aria-pressed')");
-  await pressPerson(Math.min(3, hatN - 1), 450);
+  await pressPerson((await barOn()) === 3 ? 5 : 3, 450);
   const lockAfter = await ev("document.querySelector('[data-ppl-lock=\"hat\"]')?.getAttribute('aria-pressed')"), stays = await ev(`document.querySelector('${SHEET}')?.getAttribute('data-ppl-choices')`), hatN2 = await countP();
   await app.key('Escape'); await sleep(450);
   const twelve = await countP(), f2 = await bars(), shutTray = await trayOpen();
@@ -191,6 +207,24 @@ async function run(app, width, height) {
   const again = (await trayOpen()) === true && (await ev("document.querySelector('[data-dice-tool=\"people\"]')?.getAttribute('aria-pressed')")) === 'true';
   const back = await sheetKey();
   ok('L10 Backspace and Delete in the sheet never reach the Board\'s Card; Escape shuts the tray; the next press of the mark opens it on the same tool with the same twelve', cardBefore && cardAfter && shut && again && back === keep, { cardBefore, cardAfter, shut, again, same: back === keep });
+  // L12: the hat's choices, cut close in two rows, all in sight
+  await press('[data-dice-tool="people"]', 300);
+  await openHats(); await sleep(200);
+  const two = await ev(`(() => { const s = document.querySelector(${J(SHEET)}), sb = s.getBoundingClientRect(), c = [...s.querySelectorAll('[data-person]')].map((r) => r.getBoundingClientRect()); return { n: c.length, rows: new Set(c.map((r) => Math.round(r.top))).size, square: c.every((r) => Math.abs(r.width - r.height) < 1 && r.width <= 105), inside: c.every((r) => r.top >= sb.top - 1 && r.bottom <= sb.bottom + 1), across: s.scrollWidth <= s.clientWidth + 1, side: Math.round(c[0].width), rolled: !!document.querySelector('[data-ppl-rolled]') }; })()`);
+  ok('L12 a hat\'s choices are squares cut close, in two rows, all inside the sheet and never over 104; at a wide desk all are in sight across; "Rolled" does not stand over them', two.n > 8 && two.rows === 2 && two.square && two.inside && two.rolled === false && (width < 2000 || two.across), two);
+  await app.key('Escape'); await sleep(300);
+  // L13, L14: shut at the corner and open again: as she left it
+  if ((await ev("document.querySelector('[data-ppl-lock=\"hair\"]')?.getAttribute('aria-pressed')")) !== 'true') await press('[data-ppl-lock="hair"]', 200);   // L5 shut it, and it stays shut: a press here would open it (Fable, Dec 24)
+  const leftLine = await sheetKey(), leftBars = await bars();
+  await press('.wz-ppl-shut', 500);
+  const wasShut = (await trayOpen()) === false;
+  await press('[data-dice-mark]', 900);
+  const openedAgain = await sheetKey(), lockStill = await ev("document.querySelector('[data-ppl-lock=\"hair\"]')?.getAttribute('aria-pressed')");
+  ok('L13 the cross at the sheet\'s corner shuts the tray, and it opens as she left it: the same twelve, the one she pressed, her padlock', wasShut && openedAgain === leftLine && (await bars()).bar.length === leftBars.bar.length && lockStill === 'true', { wasShut, same: openedAgain === leftLine, lockStill, bars: [leftBars.bar.length, (await bars()).bar.length], moved: leftLine.split('|').map((k, i) => [i, k, openedAgain.split('|')[i]]).filter((r) => r[1] !== r[2]).slice(0, 4), many: [leftLine.split('|').length, openedAgain.split('|').length] });
+  await press('[data-ppl-worldbtn]', 300); await press('[data-ppl-world="m"]', 700); await app.key('Escape'); await sleep(300);
+  const rolledAtOnce = await sheetKey(), lockShown = await ev("(() => { const l = document.querySelector('[data-ppl-lock=\"hair\"]'), p = l?.closest('[data-ppl-part]'); return !!p && getComputedStyle(p).visibility === 'visible'; })()");
+  const oneRow = await ev("(() => { const b = document.querySelector('.wz-dice-body.wz-ppl'), kids = [...b.querySelectorAll(':scope > *')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; }); return Math.max(...kids) - Math.min(...kids) < 14; })()");
+  ok('L14 a world pressed rolls at once; her shut padlock stands on the bar; the bar is one row', rolledAtOnce !== openedAgain && lockShown === true && oneRow === true, { rolled: rolledAtOnce !== openedAgain, lockShown, oneRow });
   ok('L0 every control pressed was reached by a real pointer', unreached.length === 0, unreached);
 }
 

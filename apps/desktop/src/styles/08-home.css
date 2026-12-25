@@ -127,6 +127,9 @@
    content's optical centre for no benefit. */
 /* the wrap paints the board surface (--paper), so the bars in its gutter and below it sit on the surface their paper-toned thumb was chosen for; background only, no geometry moves [home §5] */
 .board-canvas-wrap{ scrollbar-gutter:stable; background:var(--paper); }
+/* MAPS (Fable, Dec 24, 3:40 pm: "a strip about 10 px wide down the sheet's right side is not under the map"): the strip was this wrap's own bar, for a map sheet is taller than its window. From 1600 px wide a Map Board
+   has no bar (the wheel, the trackpad, the keys and a finger still scroll it). It goes by the board's kind, not by what is drawn, so the sheet never changes width under her. Narrower it stays: a Board may run past the side there. */
+@media (min-width:1600px){ .board-canvas-wrap:has(> .board-canvas[data-line-look]){ scrollbar-width:none; } }
 .board-canvas{ border-radius:0; }
 /* FX6 S2c — the empty board's own quiet one-line pointer (this canvas
    carried NO empty-state copy at all before this ticket). Centered, quiet

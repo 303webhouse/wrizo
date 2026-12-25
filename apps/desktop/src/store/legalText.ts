@@ -1,4 +1,6 @@
 import { LEGAL_FACTS as F, dayInWords } from './legalFacts';
+import { NOTES_DOOR_ON } from '../reorg/backMenu/notesDoor';
+import { FILE_IT_ON } from './fileItDoor';
 
 // TRUST T4: THE PRIVACY NOTICE AND THE TERMS, in plain words (Fable, Dec 1, 9:31 pm: "write them in plain words, saying only what the app really does"; they are not read by a lawyer before the Alpha of twelve invited writers, and one reads them
 // before any public launch or any school, D13). Every statement here is a fact checked against the code, EXCEPT the lines marked PROMISE, which are Wrizo's word, not the program's: they need Nick's yes. The numbers come from legalFacts.ts and are
@@ -79,9 +81,14 @@ export const PRIVACY: LegalDoc = {
         // STUDIO (Nick's yes, Dec 15, 2:03 pm: sentence 12; legal-pages-unit L20). It stands before the line below so "If you use none of these" covers it. It goes live only in the change that turns Studio on.
         // PARKED, THE ANTHROPIC WORDS, verbatim, for the day the maker changes:
         //   "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to Anthropic, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add."
-        "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.",
+        // FILE IT (Nick's yes, Dec 24, 1:54 pm, his words): it takes the Studio paragraph's place when its door opens (store/fileItDoor.ts). The paragraph of today stands until then.
+        FILE_IT_ON
+          ? "Studio. When you press File It or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. File It picks out the places, people and dates your words name. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add."
+          : "Studio. When you press Find Places or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them and answers with AI. What's Missing? sends the Cards on that Board too. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the Cards you add.",
         // THE CONTINUITY CHECK (Nick's "Yes to both", Dec 23, 7:24 pm; the brief's words, part 2). It goes live only in the change that opens the door (server continuity.ts CONTINUITY_ON).
         'The Continuity Check. When you press Continuity Check, the Page you are on and up to 200 Cards from its Project go to DeepSeek, a company in China, which reads them and answers with AI. The Cards go with their words and their fields. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the pairs you clear with Both Right, which stay with your Project so they do not come back.',
+        // FROM MY NOTES (Nick's yes, Dec 24, 1:54 pm, his words): shown only while its door is in the picker (reorg/backMenu/notesDoor.ts)
+        ...(NOTES_DOOR_ON ? ['From My Notes. When you press Ask, the notes in that window go to DeepSeek, a company in China, which reads them and answers with AI. Nothing else goes with them. This happens only at that press, only after you have agreed, and never with No AI on. Nothing is kept from it but the preset you save.'] : []),
         `With these go our own instructions to the Tutor, which change a little with your theme. DeepSeek's terms for apps built on it do not say whether it trains its models on what we send, or how long it keeps it. Its privacy policy does not cover what apps like Wrizo send. Its terms are under Chinese law. If you use none of these, nothing is sent to DeepSeek.`,
         // the switch's own word (lexicon settingsNoAi); the promise is the server's gate (noAiGate.ts), which tutor-notice-unit.mjs ties to this line
         'Settings has a No AI switch, and with it on none of this is sent.',

@@ -17,7 +17,7 @@ export interface PhoneMark {
 }
 
 /** What of a line shows from `a` to `b`: its emphasis marks, its line marks and its escapes are not words. */
-function shown(line: string, a: number, b: number): string {
+export function shown(line: string, a: number, b: number): string {
   const hide = new Set<number>();
   const lead = readLead(line, { headings: true, numbers: true, lists: true }).length;
   for (let i = 0; i < lead; i += 1) hide.add(i);
@@ -32,7 +32,7 @@ function shown(line: string, a: number, b: number): string {
 }
 
 /** A cite or a note's number prints as something else, so words are looked for on each side of it. */
-const PRINTS_OTHERWISE = /\[@[^\]\n]*\]|\[\^[\w-]+\]/g;
+export const PRINTS_OTHERWISE = /\[@[^\]\n]*\]|\[\^[\w-]+\]/g;
 
 /** Her live marks on a Section, oldest first (the newer is then drawn on top). A mark whose words are no longer there has no pieces. */
 export function phoneMarks(id: string): PhoneMark[] {
@@ -78,35 +78,43 @@ function agree(full: string, at: number, pre: string): number {
   return n;
 }
 
+/** Put a span round these words where they stand on the page (what shows before them on their line choosing between two the same); not a character changes. Empty where they are not there. */
+export function wrapWords(root: HTMLElement, words: string, pre: string, className: string): HTMLSpanElement[] {
+  const nodes = textNodes(root), full = nodes.map((n) => n.data).join('');
+  let best = -1, score = -1;
+  for (let i = full.indexOf(words); i >= 0; i = full.indexOf(words, i + 1)) {
+    const s = agree(full, i, pre);
+    if (s > score) { best = i; score = s; }
+  }
+  if (best < 0) return [];
+  const end = best + words.length, out: HTMLSpanElement[] = [];
+  let off = 0;
+  for (const node of nodes) {
+    const from = off, to = off + node.data.length;
+    off = to;
+    if (to <= best || from >= end) continue;
+    let part = node;
+    if (best > from) part = node.splitText(best - from);
+    const start = Math.max(best, from);
+    if (end < to) part.splitText(end - start);
+    const span = document.createElement('span');
+    span.className = className;
+    part.replaceWith(span);
+    span.appendChild(part);
+    out.push(span);
+  }
+  return out;
+}
+
 /** Put her marks on the page as it stands. Gives back those that found no place on it, to be listed at its foot: nothing of hers goes missing without a word. */
 export function paintPhoneMarks(root: HTMLElement, marks: readonly PhoneMark[]): PhoneMark[] {
   const lost: PhoneMark[] = [];
   for (const m of marks) {
     let put = 0;
     for (const piece of m.pieces) {
-      const nodes = textNodes(root), full = nodes.map((n) => n.data).join('');
-      let best = -1, score = -1;
-      for (let i = full.indexOf(piece.words); i >= 0; i = full.indexOf(piece.words, i + 1)) {
-        const s = agree(full, i, piece.pre);
-        if (s > score) { best = i; score = s; }
-      }
-      if (best < 0) continue;
-      const end = best + piece.words.length;
-      let off = 0;
-      for (const node of nodes) {
-        const from = off, to = off + node.data.length;
-        off = to;
-        if (to <= best || from >= end) continue;
-        let part = node;
-        if (best > from) part = node.splitText(best - from);
-        const start = Math.max(best, from);
-        if (end < to) part.splitText(end - start);
-        const span = document.createElement('span');
-        span.className = `wz-mk wz-mk-${m.c}${m.note ? ' wz-mk-note' : ''}`;
-        span.dataset.mk = m.id;
-        part.replaceWith(span);
-        span.appendChild(part);
-      }
+      const spans = wrapWords(root, piece.words, piece.pre, `wz-mk wz-mk-${m.c}${m.note ? ' wz-mk-note' : ''}`);
+      if (!spans.length) continue;
+      for (const span of spans) span.dataset.mk = m.id;
       put += 1;
     }
     // one dot a comment, after its last stretch (her emphasis cuts a mark into several)

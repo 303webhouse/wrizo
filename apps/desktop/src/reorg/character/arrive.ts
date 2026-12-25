@@ -8,7 +8,7 @@ const EASE = 'cubic-bezier(.2,.7,.2,1)';
 export const ARRIVE_MS = 420, TURN_MS = 320;
 
 /** the drawn figure itself (not its sheet): a kept person, a picture, or the initial */
-export const figureOf = (root: Element): Figure | null => root.querySelector<Figure>('[data-who-fig] svg[data-who-figure="kept"] > g, [data-who-fig] img.wz-who-picture, [data-who-fig] .wz-who-initial');
+export const figureOf = (root: Element): Figure | null => root.querySelector<Figure>('[data-who-fig] svg[data-who-figure="kept"] > g, [data-who-fig] img.wz-who-picture, [data-who-fig] .wz-who-nobody');
 
 /** feet and centre line are what the two places share; the height says the scale */
 const feet = (r: { left: number; width: number; bottom: number }) => ({ x: r.left + r.width / 2, y: r.bottom });
