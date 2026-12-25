@@ -263,10 +263,22 @@ try {
     await ev(`(() => { window.wrizoPatchEntry('tx-1', { text: ${J(BODY)} }); window.wrizoFlushNow(); return true; })()`);
 
     // ---------------------------------------------------------------- B14
+    // PARKED (EXPORT, Dec 25: in the new frame Free Write draws no drawer at all (PageEditor: no sliver when journal and the reorg's top), so its own switch is where it still draws one, with ?reorg=0; Settings carries it (B9)). As the lines stood, verbatim:
+    //   await open('tx-1', 'journal');
+    //   const fw = await ev("(() => { const b = document.querySelector('.wz-sliver-forwardlock'); if (!b) return null; b.scrollIntoView({ block: 'center' }); return b.textContent.trim(); })()");
+    //   await frame('B-machina-2560-freewrite');
+    //   ok('B14 Free Write\'s own switch says the same words as Settings: "No Erasing in Free Write"', fw === 'No Erasing in Free Write', { fw });
     await open('tx-1', 'journal');
-    const fw = await ev("(() => { const b = document.querySelector('.wz-sliver-forwardlock'); if (!b) return null; b.scrollIntoView({ block: 'center' }); return b.textContent.trim(); })()");
+    const newFrame = await ev("!!document.querySelector('.wz-sliver')");
+    await ev(`localStorage.setItem('wrizo-mode-page-tx-1', 'journal'); history.replaceState(null, '', '/?reorg=0#/page/tx-1'); null`);
+    await app.reload();
+    await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip')", { label: 'Free Write, the drawer it keeps', timeout: 25000 }).catch(() => {});
+    await sleep(2000);
+    if (await ev("!document.querySelector('.wz-sliver[data-open=\"true\"]')")) await click('.wz-sliver-grip', 1200);
+    await click('#wz-sliver-tab-text:not([aria-selected="true"])', 900);
+    const fw =await ev("(() => { const b = document.querySelector('.wz-sliver-forwardlock'); if (!b) return null; b.scrollIntoView({ block: 'center' }); return b.textContent.trim(); })()");
     await frame('B-machina-2560-freewrite');
-    ok('B14 Free Write\'s own switch says the same words as Settings: "No Erasing in Free Write"', fw === 'No Erasing in Free Write', { fw });
+    ok('B14 [successor] Free Write draws no drawer in the new frame; where it draws its own switch, it says the same words as Settings: "No Erasing in Free Write"', !newFrame && fw === 'No Erasing in Free Write', { newFrame, fw });
 
     // ---------------------------------------------------------------- the other sizes and looks
     for (const [w, h] of [[1920, 970], [1366, 768]]) {
