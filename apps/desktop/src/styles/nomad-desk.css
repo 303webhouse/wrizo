@@ -184,3 +184,17 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-sliver-panel :is(.wz-ink-size-value, .wz-ink-recent-item, .wz-ink-studio, .wz-ink-row, .wz-ink-colour, .wz-ink-custom-open, .wz-ink-door, .wz-ink-note, .wz-ink-fail, .wz-ink-export){ font-size:max(13px, var(--sz-menu-row-words, 13px)); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-tutor-panel :is(.wz-plan-empty-line, .wz-plan-empty-btn, .wz-marks-eye){ font-size:max(13px, var(--sz-menu-label, 13px)); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-ai-mark{ font-size:13px; letter-spacing:0; opacity:1; color:var(--nomad-muted); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-pgedge-head[data-bare]::before{ background:none; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist .wz-one-find input{ background:none; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cascade-panel[data-category]:not(:has(> .wz-onelist)) > .wz-cascade-panel-head{ padding-left:14px; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here:not([data-blank]) .wz-cast-add{ margin-top:20px; }
+@media (max-width:1599px){ :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here:not([data-blank]){ padding-top:68px; } :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here:not([data-blank]) .wz-cast-add{ margin-top:16px; } }
+/* the Map's tools as a Board's here: no pane, at the same place, and words, for no sign of his is drawn for them */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools{ gap:2px; margin-left:0; transform:translateX(-100%); background:none; box-shadow:none; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-area:has(> .wz-map-tools){ padding-left:66px; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button{ width:64px; height:40px; background:none; color:var(--nomad-muted); font:400 13px/1 var(--font-ui); white-space:nowrap; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button > svg{ display:none; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools:not([data-named]) > button::before{ content:attr(aria-label); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button:is(:hover, :focus-visible){ background:none; color:var(--nomad-ink); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button[aria-pressed='true']{ background:none; color:var(--nomad-act-word); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button[data-map-tool='card']{ margin-top:12px; border-top:0; }
