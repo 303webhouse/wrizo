@@ -77,3 +77,16 @@ export function yearsWithWho(p: Place, kind: ScreenKind, words: Words): Named[] 
   return [...all.values()].sort((a, b) => order.get(a.event.card)! - order.get(b.event.card)!)
     .map((y) => ({ ...y, who: named.filter((n) => n.years.some((q) => q.event.card === y.event.card)).map((n) => calledBy(n.who.name)) }));
 }
+
+/** the House a person's House line leads to, or null (the World room's House name is a door to it) */
+export function houseLinkOf(p: Place): { boardId: string; card: string } | null {
+  for (const v of Object.values(p.card.fields ?? {})) {
+    if (!v || typeof v !== 'object' || !('e' in v) || !('b' in v)) continue;
+    const { e, b } = v as { e: string; b: string };
+    const boxes = liveBoxes(p.boards.find((x) => x.id === e)?.boxes ?? []);
+    const card = boxes.find((x) => x.id === b);
+    if (card && faceKind(boxes, card) === 'house') return { boardId: e, card: b };
+  }
+  return null;
+}
+

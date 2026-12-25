@@ -6,6 +6,7 @@
 //   P1  a Place: its picture 920 by 690 at 2560, "Seat of Oake" over the name, its own lines
 //   P2  along the foot its own Map, this place on the screen with the orange line under its name; a press on another turns to it; the mark at the corner opens the Map
 //   P3  a Place on no Map has no foot
+//   P4  beside her Page: the same two layouts by the column's width, the foot 120 high and 78 on a laptop
 //   C1  every word reads at 4.5 to 1, night and day, at 2560 and 1366
 //   C0  every page and control was reached
 // Run: node scripts/harness/house-place-dec24.mjs (from apps/desktop; a box turn, or Actions)
@@ -24,7 +25,7 @@ const kept = (world, seed, i) => P.keepValue(P.paintLine(P.throwTwelve({ world, 
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'P1', 'P2', 'P3', 'C1', 'C0'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'P1', 'P2', 'P3', 'P4', 'C1', 'C0'];
 const checks = [], unreached = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -66,6 +67,7 @@ await withHarness(async (app) => {
   const who = (id) => `document.querySelector('[data-who="${id}"]')`;
   const open = async (id, board = 'hp-cast') => { await go(`#/who/${board}/${id}`); await soft(`!!${who(id)}`, `the screen for ${id}`); await sleep(1100); };
   const press = async (sel, label) => { const hit = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest', inline: 'nearest' }); const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, top = document.elementFromPoint(x, y); return { x, y, covered: !(top && (e === top || e.contains(top) || e.closest('g')?.contains(top))) }; })()`); if (!hit) { unreached.push(label ?? sel); return false; } if (hit.covered) unreached.push(`${label ?? sel} (covered)`); await app.mouseMove(hit.x, hit.y); await app.mouseDown(hit.x, hit.y); await app.mouseUp(hit.x, hit.y); await sleep(500); return true; };
+  let drawer = '';
   const boot = async (w, h) => {
     await app.emulateDpr(1, w, h); await app.goto('/');
     await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1'); null");
@@ -75,11 +77,11 @@ await withHarness(async (app) => {
     const pic = (paint) => ev(`(async () => { const k = document.createElement('canvas'); k.width = 400; k.height = 300; const g = k.getContext('2d'); ${paint} const blob = await new Promise((res) => k.toBlob(res, 'image/png')); return window.wrizoFiles.addFile(new File([blob], 'p.png', { type: 'image/png' })); })()`);
     const crest = await pic("g.fillStyle = '#5B7F8D'; g.beginPath(); g.moveTo(90, 20); g.lineTo(310, 20); g.lineTo(310, 170); g.quadraticCurveTo(200, 300, 90, 170); g.fill(); g.fillStyle = '#F7F3E8'; g.beginPath(); g.arc(200, 110, 56, 0, 7); g.fill(); g.fillRect(186, 150, 28, 70);");
     const view = await pic("g.fillStyle = '#B9CCCB'; g.fillRect(0, 0, 400, 300); g.fillStyle = '#4A7583'; g.fillRect(0, 170, 400, 130); g.fillStyle = '#C7543F'; for (let i = 0; i < 6; i += 1) g.fillRect(190 + i * 34, 100 + (i % 2) * 20, 28, 80);");
-    await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Draft One', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
+    drawer = await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Draft One', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
       window.wrizoCreateJournalPage({ id: 'hp-p1', text: ${J(PAGE1)}, createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
       window.wrizoCreateJournalPage({ id: 'hp-hist', text: 'The Oakes, Before the Wall\\n\\nThey counted boats before there were any.', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
       for (const [id, text, boxes] of ${J([['hp-cast', 'People', cast(crest?.ref ?? 'file:none')], ['hp-map', 'The Salt Coast', map(view?.ref ?? 'file:none')], ['hp-loose', 'Loose', LOOSE], ['hp-time', 'Timeline', TIME]])}) window.wrizoCreateJournalPage({ id, text, pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id, boxes });
-      window.wrizoFlushNow(); return true; })()`);
+      window.wrizoFlushNow(); return d.id; })()`);
     await sleep(500);
   };
   const room = async (tone) => { await ev(`document.documentElement.setAttribute('data-room', ${J(tone)}); null`); await sleep(400); };
@@ -107,7 +109,10 @@ await withHarness(async (app) => {
   const next = await ev("document.querySelector('[data-who]')?.getAttribute('data-who')");
   await open('oake'); await press('[data-who="oake"] button.wz-cf-go', 'the Seat');
   const m3 = await soft("!!document.querySelector('[data-who=\"varn\"][data-who-kind=\"place\"]')", 'the Seat opens the Place');
-  ok('H4 its people, their House line, the Seat and the arrows all lead where they say', m1 && m2 && next === 'vell' && m3, { m1, m2, next, m3 });
+  await go(`#/world/${drawer}`); await soft("!!document.querySelector('[data-world-card=\"maren\"] .wz-world-house')", 'the World room people'); await sleep(900);
+  await press('[data-world-card="maren"] .wz-world-house', 'the House name in the World room');
+  const m4 = await soft("!!document.querySelector('[data-who=\"oake\"][data-who-kind=\"house\"]')", 'the World room House name opens the House');
+  ok('H4 its people, their House line, the Seat, the arrows and the World room’s House name all lead where they say', m1 && m2 && next === 'vell' && m3 && m4, { m1, m2, next, m3, m4 });
 
   await sleep(1400);
   const p1 = await ev(`(() => { const w = ${who('varn')}, fig = w.querySelector('[data-who-fig]').getBoundingClientRect(), img = w.querySelector('img.wz-who-placepic'); return { w: Math.round(fig.width), h: Math.round(fig.height), pic: !!img && getComputedStyle(img).objectFit,
@@ -124,6 +129,21 @@ await withHarness(async (app) => {
   await open('nowhere', 'hp-loose');
   const p3 = await ev(`(() => { const w = ${who('nowhere')}, f = w.querySelector('[data-who-fig]').getBoundingClientRect(); return { land: !!w.querySelector('[data-who-land]'), ask: w.querySelector('.wz-who-noshape')?.textContent, fig: Math.round(f.height), cast: Math.round(w.querySelector('[data-who-castline]').getBoundingClientRect().height) }; })()`);
   ok('P3 a Place on no Map has no foot, and asks what she sees', !p3.land && p3.ask === 'What do you see first?' && p3.cast < 40 && p3.fig > 700, p3);
+
+  const beside = [];
+  for (const [w, h] of [[2560, 1250], [1366, 768]]) {
+    await boot(w, h);
+    for (const [id, board] of [['oake', 'hp-cast'], ['varn', 'hp-map']]) {
+      await go('#/page/hp-p1'); await sleep(900);
+      await ev(`window.wrizoSplit.open('hp-p1', { entryId: ${J(`who:${board}:${id}`)} }); null`);
+      await soft(`!!document.querySelector('.wz-split-who [data-who="${id}"]')`, `${id} beside her Page`); await sleep(1800);
+      const m = await ev(`(() => { const w = document.querySelector('.wz-split-who [data-who="${id}"]'); if (!w) return null; return { cast: Math.round(w.querySelector('[data-who-castline]').getBoundingClientRect().height), land: !!w.querySelector('[data-who-land]'), people: w.querySelectorAll('[data-who-cast]').length, over: w.scrollWidth - w.clientWidth }; })()`);
+      beside.push({ w, id, ...m });
+      await frame(`${id}-beside-${w}`);
+      await ev('window.wrizoSplit.close?.(); null'); await sleep(300);
+    }
+  }
+  ok('P4 beside her Page: the same two layouts by the column’s width, the foot 120 and 78', beside.length === 4 && beside.every((b) => b.cast === (b.w === 2560 ? 120 : 78) && (b.id === 'oake' ? b.people === 5 : b.land) && b.over <= 1), beside);
 
   const reads = () => ev(`(() => {
     const lum = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };

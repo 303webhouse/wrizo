@@ -156,6 +156,7 @@
 :root[data-theme='machina'] .wz-cf-face > button.wz-cf-full{ position:absolute; top:3px; right:3px; z-index:2; display:grid; place-items:center; width:22px; height:22px; padding:0; border:0; background:var(--ink-900); color:var(--text-mid); cursor:pointer; }
 :root[data-theme='machina'] .wz-cf-face > button.wz-cf-full:hover, :root[data-theme='machina'] .wz-cf-face > button.wz-cf-full:focus-visible{ color:var(--text-hi); outline:1px solid var(--text-hi); }
 :root[data-theme='machina'] :is(.wz-world-host, .wz-split-world) .wz-world-person .wz-world-portrait{ cursor:zoom-in; }
+:root[data-theme='machina'] :is(.wz-world-host, .wz-split-world) .wz-world-person .wz-world-house:hover{ cursor:zoom-in; text-decoration:underline; text-underline-offset:3px; }
 /* in one column beside her Page: figure, name, words, lines, family, the lines about them, their years; the Cast 90 high at the foot. Laptop sizes at any width */
 :root[data-theme='machina'] .wz-who.beside{ display:flex; flex-direction:column; gap:12px; flex:1 1 0; width:100%; height:auto; min-height:0; margin:0; padding:0 2px 0 0; overflow-x:hidden; overflow-y:auto; scroll-padding-bottom:104px; scrollbar-width:thin; }   /* the Cast stands over the foot: what has the keys is never under it */
 .wz-who.beside > .wz-who-fig{ flex:none; height:min(38vh, 420px); }
