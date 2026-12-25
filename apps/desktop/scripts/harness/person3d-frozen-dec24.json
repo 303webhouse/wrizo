@@ -157,7 +157,17 @@
   "#2f2118",
   "#3a2417",
   "#d9b765",
-  "#8d9197"
+  "#8d9197",
+  "#c8ad7f",
+  "#9c8660",
+  "#6b5236",
+  "#b5653b",
+  "#2b3550",
+  "#1f1b18",
+  "#3a3c42",
+  "#4a4f57",
+  "#6b2737",
+  "#3b2750"
  ],
  "styles": [
   "loose",
@@ -184,7 +194,15 @@
   "robe",
   "gown",
   "plate",
-  "worker"
+  "worker",
+  "jeans",
+  "suit",
+  "longcoat",
+  "uniform",
+  "space",
+  "desert",
+  "winter",
+  "court"
  ],
  "horns": [
   "none",

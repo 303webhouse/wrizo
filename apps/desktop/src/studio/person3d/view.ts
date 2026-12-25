@@ -205,7 +205,7 @@ export class PersonView {
     // waist
     const coat = over.piece === 'jacket' || over.piece === 'longcoat' || over.piece === 'suitjacket';
     if (hands.piece === 'belt') belt(waist[1] - (over.piece === 'jerkin' ? .08 : coat ? .35 : .5), hands.color, over.piece === 'jerkin' ? .27 : coat ? .25 : .16);
-    else if (hands.piece === 'sash') belt(waist[1] - (over.piece === 'robe' ? .06 : .05), hands.color, over.piece === 'robe' ? .25 : .2);
+    else if (hands.piece === 'sash') belt(waist[1] - (over.piece === 'robe' ? .06 : .05), hands.color, over.piece === 'robe' ? .25 : .2, 'Sash');
     if (top.piece === 'breastplate') belt(waist[1] - .02, '#4a2f1d', .3);
     // feet
     if (feet.piece === 'tallboots') boots(inBoot, feet.color, { name: s.outfit === 'plate' && feet.fromSet ? 'Sabatons' : 'Boots' });
@@ -213,6 +213,7 @@ export class PersonView {
     else if (feet.piece === 'shoes') boots(inBoot, feet.color, { name: 'Shoes' });
     else { this.uSkin.uFoot.value = -99; if (feet.piece === 'sandals') sandals(feet.color); }
     if (hands.piece === 'pauldrons') this.pauldrons(out, hands.color);
+    else if (hands.piece === 'gloves') this.gloves(mesh, out, hands.color);
     if (back.piece === 'cloak' || back.piece === 'hoodcloak') cloak(back.color, { front: s.outfit === 'plate' && back.fromSet ? .24 : .235 });
     if (back.piece === 'hoodcloak' && w.head.piece !== 'hoodup') this.hoodDown(mesh, neck, back.color);   // a hood that is up is not also lying back
     else if (back.piece === 'scarf') this.scarf(mesh, out, front, neck, back.color);
@@ -304,8 +305,10 @@ export class PersonView {
       mesh(sheet([lip, lip.map((q, k) => [q[0], q[1] - .07 * len[k], q[2] + len[k] * .5]), lip.map((q, k) => [q[0] * (1 - .08 * len[k]), q[1] - .2 * len[k], q[2] + len[k] * .9])], false, true), colour, { ...look, name });
     } else if (piece === 'helm') {
       tube(columns.map((col) => point(col, col.from, .02)), true, .075, dark, .9);
+      if (!(gear.fromSet && this.s.outfit === 'space')) {   // a space helmet has no nose bar
       const ahead = { theta: 0, edge: at(shape.from(0)) }, rows = []; for (let k = 0; k <= 8; k++) { const y = lerp(at(shape.from(0)) + .06, at(7.08), k / 8), z = point(ahead, up(0, y), -.02)[2]; rows.push([[-.1, y, z], [.1, y, z]]); }
       mesh(sheet(rows, false, true), dark, { ...look, name });
+      }
     } else if (piece === 'crown') {
       const V = [], I = [];
       for (let k = 0; k < 10; k++) { const mid = k / 10 * Math.PI * 2, side = (da) => { const theta = Math.atan2(Math.sin(mid + da), Math.cos(mid + da)), col = { theta, edge: 0 }; return point(col, up(theta, at(shape.to(theta)))); }; const a = side(-.2), b = side(.2), m2 = side(0), tip = [m2[0] * 1.03, at(8.55), m2[2] * 1.03]; const n0 = V.length / 3; world(a, V); world(b, V); world(tip, V); I.push(n0, n0 + 1, n0 + 2); }
@@ -390,15 +393,15 @@ export class PersonView {
   }
   /** a shirt's or a jacket's collar: a low band about the neck, open in front, its two points folded out */
   collar(mesh, neck, colour, off = .085) {
-    const P0 = this.skinP, y0 = neck[1] + .02, ring = [];
-    for (let i = 0; i < P0.length; i += 3) if (Math.abs(P0[i + 1] - y0) < .1 && Math.hypot(P0[i] - neck[0], P0[i + 2] - neck[2]) < 1.1) ring.push([P0[i], P0[i + 2]]);
-    if (ring.length < 8) return;
-    const cx = ring.reduce((a, q) => a + q[0], 0) / ring.length, cz = ring.reduce((a, q) => a + q[1], 0) / ring.length, n = 30, gap = .42;
-    const reach = Array.from({ length: n + 1 }, (_, k) => { const a = gap + (Math.PI * 2 - gap * 2) * k / n; let r = 0; for (const [x, z] of ring) { const th = Math.atan2(x - cx, z - cz); if (Math.abs(Math.atan2(Math.sin(th - a), Math.cos(th - a))) < .3) r = Math.max(r, Math.hypot(x - cx, z - cz)); } return [a, r || .5]; });
-    const P = [], I = [];
-    reach.forEach(([a, r]) => { P.push(cx + Math.sin(a) * (r + off), y0 - .06, cz + Math.cos(a) * (r + off), cx + Math.sin(a) * (r + off + .06), y0 + .2, cz + Math.cos(a) * (r + off + .06)); });
+    // measured on the neck itself: lower down the shoulders begin, and a band measured there stood out from her like a ring
+    const y0 = neck[1] + .3, ring = this.neckRing(neck, y0), n = 30, gap = .42;
+    const reach = Array.from({ length: n + 1 }, (_, k) => { const a = gap + (Math.PI * 2 - gap * 2) * k / n; return [a, Math.min(.95, ring.at(a))]; });
+    const P = [], I = [], at = (a, r, y) => [ring.cx + Math.sin(a) * r, y, ring.cz + Math.cos(a) * r];
+    // the band stands close at the neck and folds down and out onto the shoulders
+    reach.forEach(([a, r]) => { P.push(...at(a, r + off + .13, y0 - .2), ...at(a, r + off * .5, y0 + .08)); });
     for (let k = 0; k < n; k++) { const o = k * 2; I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); }
-    for (const end of [0, n]) { const [a, r] = reach[end], side = end ? -1 : 1, at = P.length / 3; P.push(cx + Math.sin(a) * (r + off + .07), y0 + .18, cz + Math.cos(a) * (r + off + .07), cx + side * .5, y0 - .2, cz + Math.cos(a) * (r + off) + .14, cx + side * .12, y0 - .34, cz + Math.cos(a) * (r + off) + .22, cx + Math.sin(a) * (r + off), y0 - .06, cz + Math.cos(a) * (r + off)); I.push(at, at + 1, at + 2, at, at + 2, at + 3); }
+    // its two points, turned down in front
+    for (const end of [0, n]) { const [a, r] = reach[end], side = end ? -1 : 1, i = P.length / 3; P.push(...at(a, r + off * .5, y0 + .08), ...at(a, r + off + .13, y0 - .2), ring.cx + side * .3, y0 - .46, ring.cz + Math.cos(a) * (r + off) + .2, ring.cx + side * .08, y0 - .3, ring.cz + Math.cos(a) * (r + off) + .2); I.push(i, i + 1, i + 2, i, i + 2, i + 3); }
     mesh({ P: Float32Array.from(P), I: Uint32Array.from(I) }, colour, { rough: .8, weave: .4, name: 'Collar' });
   }
   /** a coat's lapels, lying along its V */
@@ -430,6 +433,21 @@ export class PersonView {
       for (const at of [.5, .74]) { const r = rows[Math.round(at * (rows.length - 1))], mid = (r.a + r.b) / 2, half = (r.b - r.a) / 2; band([[r.a, G + .1, r.z], [mid - half * .7, r.top + .02, r.z], [mid, r.top + .06, r.z], [mid + half * .7, r.top + .02, r.z], [r.b, G + .1, r.z]], .075); }
       const ankle = pts.filter((q) => Math.abs(q[1] - (G + 1.25)) < .16);
       if (ankle.length > 3) { const cx = ankle.reduce((a, q) => a + q[0], 0) / ankle.length, cz = ankle.reduce((a, q) => a + q[2], 0) / ankle.length, r = Math.max(...ankle.map((q) => Math.hypot(q[0] - cx, q[2] - cz))); band(Array.from({ length: 13 }, (_, i) => [cx + Math.sin(i / 12 * Math.PI * 2) * r, G + 1.25, cz + Math.cos(i / 12 * Math.PI * 2) * r]), .065); }
+    }
+  }
+  /** gloves: her own hands' shape, a little larger, and a cuff at each wrist */
+  gloves(mesh, out, colour) {
+    const P = this.skinP, N = this.skinN, T = this.skinT, B = this.B;
+    const hand = this.hand ??= this.weightOf(['L', 'R'].flatMap((q) => ['wrist', ...[1, 2, 3, 4, 5].flatMap((f) => [1, 2, 3].map((j) => `finger${f}-${j}`))].map((b) => `${b}.${q}`)), this.skin);
+    const at = new Map(), V = [], I = [];
+    const take = (i) => { let k = at.get(i); if (k === undefined) { k = V.length / 3; at.set(i, k); V.push(P[i * 3] + N[i * 3] * .045, P[i * 3 + 1] + N[i * 3 + 1] * .045, P[i * 3 + 2] + N[i * 3 + 2] * .045); } return k; };
+    for (let t = 0; t < T.length; t += 3) if (hand[T[t]] > .5 && hand[T[t + 1]] > .5 && hand[T[t + 2]] > .5) I.push(take(T[t]), take(T[t + 1]), take(T[t + 2]));
+    mesh({ P: Float32Array.from(V), I: Uint32Array.from(I) }, colour, { rough: .6, weave: .15, name: 'Gloves' });
+    const mat = new THREE.MeshStandardMaterial({ color: colour, roughness: .6, metalness: 0 });
+    for (const q of ['L', 'R']) {
+      const W = B.at[B.bi['wrist.' + q]], E = B.at[B.bi['lowerarm01.' + q]], along = unit(sub(W, E));
+      let r = 0; for (let i = 0; i < P.length; i += 3) { const d = [P[i] - W[0], P[i + 1] - W[1], P[i + 2] - W[2]], a = dot(d, along); const off = Math.hypot(...d.map((x, k) => x - along[k] * a)); if (Math.abs(a) < .18 && off < .75) r = Math.max(r, off); }   // only her own wrist: a hip lies on the same plane
+      const M = new THREE.Mesh(new THREE.TorusGeometry(r + .05, .09, 10, 28), mat); M.position.set(...W); M.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...along)); M.name = 'Gloves'; M.castShadow = true; out.add(M);
     }
   }
   pauldrons(out, colour) { const B = this.B; for (const s of ['L', 'R']) { const S = B.at[B.bi['upperarm01.' + s]], E = B.at[B.bi['lowerarm01.' + s]], g = s === 'L' ? 1 : -1; let rr = 0; const dd = unit(sub(E, S)); for (let i = 0; i < this.shellP.length; i += 3) if (this.shellArm[i / 3] > .5 && Math.sign(this.shellP[i] - S[0] + g * 1.2) === g) { const q = [this.shellP[i] - S[0], this.shellP[i + 1] - S[1], this.shellP[i + 2] - S[2]], a = dot(q, dd); if (a > 0 && a < .6) rr = Math.max(rr, Math.hypot(...q.map((x, k) => x - dd[k] * a))); } rr = rr * 1.12 + .22; for (let i = 0; i < 4; i++) { const q = new THREE.SphereGeometry(rr * (1 - i * .05), 40, 20, 0, Math.PI * 2, 0, 1.2 - i * .04); const M = new THREE.Mesh(q, new THREE.MeshStandardMaterial({ color: colour, metalness: 1, roughness: .28, side: THREE.DoubleSide })); const d = unit(sub(S, E)); const t = i * .2; M.position.set(S[0] - d[0] * t + g * (.02 + i * .03), S[1] - d[1] * t - .05, S[2] - d[2] * t); M.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...unit([d[0] * .55 + g * .55, d[1] * .55 + .55, 0]))); M.scale.set(1, .92, 1.02); M.castShadow = M.receiveShadow = true; M.name = 'Pauldrons'; out.add(M); } } }

@@ -19,7 +19,7 @@ export interface PersonState {
 export const SKINS = ['#f1d2bd', '#e6c4a8', '#d9a982', '#c98f6b', '#a86f49', '#8a5638', '#6e4029', '#4e2c1c', '#8f9c6a', '#6f7f4e', '#8c3f3a', '#5f6f86', '#a59ab8', '#c9c4bd'] as const;
 export const HAIRS = ['#120c09', '#2a1a12', '#3a2416', '#5a3a22', '#7a4a26', '#8a3f1a', '#b0702f', '#c9b489', '#e4d9c2', '#8d8a86', '#d8d6d2', '#2f4a5a', '#5a2a4a'] as const;
 export const EYES = ['#3a2413', '#6b4a2b', '#8a6a35', '#5f8f6a', '#5d7f94', '#8fa3b0', '#c08a2a', '#7a2f2f'] as const;
-export const CLOTHS = ['#5b6b4a', '#2f4a46', '#2f4a5a', '#26333f', '#4a3550', '#5a2a22', '#7a2f28', '#a6896a', '#d8ccb2', '#8f6a2f', '#3c352c', '#1f1c1b', '#e9e6df', '#3f5676', '#6f747a', '#3d2819', '#4a2f1d', '#a9adb3', '#2f2c2a', '#33241a', '#2f2118', '#3a2417', '#d9b765', '#8d9197'] as const;   // every color a set wears is here, so a locked row keeps it
+export const CLOTHS = ['#5b6b4a', '#2f4a46', '#2f4a5a', '#26333f', '#4a3550', '#5a2a22', '#7a2f28', '#a6896a', '#d8ccb2', '#8f6a2f', '#3c352c', '#1f1c1b', '#e9e6df', '#3f5676', '#6f747a', '#3d2819', '#4a2f1d', '#a9adb3', '#2f2c2a', '#33241a', '#2f2118', '#3a2417', '#d9b765', '#8d9197', '#c8ad7f', '#9c8660', '#6b5236', '#b5653b', '#2b3550', '#1f1b18', '#3a3c42', '#4a4f57', '#6b2737', '#3b2750'] as const;   // every color a set wears is here, so a locked row keeps it
 // the wardrobe's rows, each a list that only ever grows at its end; the first is 'as the set has it', the second nothing
 export const TOPS = ['set', 'none', 'tunic', 'shirt', 'tshirt', 'bodice', 'wrap', 'sweater', 'breastplate'] as const;
 export const LEGS = ['set', 'none', 'leggings', 'trousers', 'shorts', 'shortskirt', 'longskirt'] as const;
@@ -30,7 +30,7 @@ export const HEADS = ['set', 'none', 'widehat', 'cap', 'hoodup', 'helm', 'crown'
 export const HANDS = ['set', 'none', 'gloves', 'belt', 'sash', 'pauldrons'] as const;
 export const STYLES = ['loose', 'bob', 'short', 'swept', 'tail', 'bun', 'braid', 'coils', 'crest', 'crop', 'bald'] as const;
 export const BEARDS = ['none', 'stubble', 'moustache', 'goatee', 'full'] as const;
-export const OUTFITS = ['traveller', 'robe', 'gown', 'plate', 'worker'] as const;
+export const OUTFITS = ['traveller', 'robe', 'gown', 'plate', 'worker', 'jeans', 'suit', 'longcoat', 'uniform', 'space', 'desert', 'winter', 'court'] as const;   // grows at its end only
 export const HORNS = ['none', 'small', 'tall', 'ram'] as const;
 export const STANCES = ['easy', 'hip', 'hips'] as const;
 export const LOOKS = ['ink', 'painted', 'stone'] as const;   // Pen and Ink is the first she sees: it belongs beside words

@@ -16,6 +16,7 @@ const TOP_WORDS: readonly (readonly [string, DeskTermId])[] = [['none', 'p3wNone
 const OVER_WORDS: readonly (readonly [string, DeskTermId])[] = [['none', 'p3wNone'], ['jerkin', 'p3wJerkin'], ['jacket', 'p3wJacket'], ['longcoat', 'p3wLongCoat'], ['robe', 'p3wRobe'], ['suitjacket', 'p3wSuitJacket']];
 const HEAD_WORDS: readonly (readonly [string, DeskTermId])[] = [['none', 'p3wNone'], ['widehat', 'p3wWideHat'], ['cap', 'p3wCap'], ['hoodup', 'p3wHoodUp'], ['helm', 'p3wHelm'], ['crown', 'p3wCrown'], ['headband', 'p3wHeadband']];
 const BACK_WORDS: readonly (readonly [string, DeskTermId])[] = [['none', 'p3wNone'], ['cloak', 'p3wCloak'], ['hoodcloak', 'p3wHoodCloak'], ['scarf', 'p3wScarf'], ['pack', 'p3wPack']];
+const HANDS_WORDS: readonly (readonly [string, DeskTermId])[] = [['none', 'p3wNone'], ['gloves', 'p3wGloves'], ['belt', 'p3wBelt'], ['sash', 'p3wSash'], ['pauldrons', 'p3wPauldrons']];
 const LEG_WORDS: readonly (readonly [string, DeskTermId])[] = [['none', 'p3wNone'], ['leggings', 'p3wLeggings'], ['trousers', 'p3wTrousers'], ['shorts', 'p3wShorts'], ['shortskirt', 'p3wShortSkirt'], ['longskirt', 'p3wLongSkirt']];
 const FEET_WORDS: readonly (readonly [string, DeskTermId])[] = [['none', 'p3wNone'], ['tallboots', 'p3wTallBoots'], ['ankleboots', 'p3wAnkleBoots'], ['shoes', 'p3wShoes'], ['sandals', 'p3wSandals']];
 const Padlock = ({ shut }: { shut: boolean }) => (
@@ -273,7 +274,7 @@ export default function PersonWindow({ t, who, open, value, name, panel, closer 
     </>,
     clothes: () => <>
       {chips('p3Outfit', OUTFITS, TERMS.outfit, s.outfit, (p, k) => { p.outfit = k; for (const row of ROWS) p[row] = 'set'; p.topColour = 0; p.feetColour = 0; p.headColour = 0; p.handsColour = 0; })}
-      {wear('top', 'p3wTop', TOP_WORDS)}{wear('legs', 'p3wLegs', LEG_WORDS)}{wear('over', 'p3wOver', OVER_WORDS)}{wear('feet', 'p3wFeet', FEET_WORDS)}{wear('back', 'p3wBackRow', BACK_WORDS)}{wear('head', 'p3wHead', HEAD_WORDS)}
+      {wear('top', 'p3wTop', TOP_WORDS)}{wear('legs', 'p3wLegs', LEG_WORDS)}{wear('over', 'p3wOver', OVER_WORDS)}{wear('feet', 'p3wFeet', FEET_WORDS)}{wear('back', 'p3wBackRow', BACK_WORDS)}{wear('head', 'p3wHead', HEAD_WORDS)}{wear('hands', 'p3wHands', HANDS_WORDS)}
       {swatches('p3Main', CLOTHS, s.cloth1, (p, c) => { p.cloth1 = c; })}{swatches('p3Second', CLOTHS, s.cloth2, (p, c) => { p.cloth2 = c; })}{swatches('p3Trim', CLOTHS, s.cloth3, (p, c) => { p.cloth3 = c; })}
     </>,
     mood: () => <>

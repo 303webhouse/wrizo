@@ -170,6 +170,13 @@ await withHarness(async (app) => {
   await press('[data-p3-tab="clothes"]');
   const row = await ev("({ legs: document.querySelector('[data-p3-row=\"legs\"] .wz-p3-chip[aria-pressed=\"true\"]')?.getAttribute('data-p3-piece'), color: document.querySelector('[data-p3-tint=\"legs\"]')?.style.background, lock: document.querySelector('[data-p3-lock=\"legs\"]')?.getAttribute('aria-pressed') })");
   ok('P14 a piece pressed is worn at once; a row she locked keeps its piece and color through Random Person', bare.sum !== dressed.sum && row.legs === 'legs:shorts' && row.lock === 'true' && /63, 86, 118/.test(row.color ?? ''), { row, drawn: [bare.sum, dressed.sum] });
+  // P15 (the wardrobe's steps three to five): one of the thirteen sets dresses every row at one press; a head piece chosen after it is worn at once
+  await press('[data-p3-chip="space"]', 900);
+  const suit = await settled();
+  const rows = await ev("['top','back','head','hands'].map((r) => document.querySelector(`[data-p3-row=\\\"${r}\\\"] .wz-p3-chip[aria-pressed=\\\"true\\\"]`)?.getAttribute('data-p3-piece'))");
+  await press('[data-p3-piece="head:crown"]', 900);
+  const crowned = await settled();
+  ok('P15 a set dresses every row at one press; a head piece chosen after it is worn at once', String(rows) === 'top:sweater,back:pack,head:helm,hands:gloves' && suit.sum !== crowned.sum, { rows, drawn: [suit.sum, crowned.sum] });
   await press('[data-who-p3]', 600);
 
   await boot(2560, 1250, 'machina');

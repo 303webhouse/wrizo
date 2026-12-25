@@ -57,6 +57,6 @@ export const TERMS = {
   horns: of('p3HornsNone', 'p3HornsSmall', 'p3HornsTall', 'p3HornsRam'),
   hair: of('p3Loose', 'p3Bob', 'p3Short', 'p3Swept', 'p3Tail', 'p3Bun', 'p3Braid', 'p3Coils', 'p3Crest', 'p3Crop', 'p3Bald'),
   beard: of('p3BeardNone', 'p3Stubble', 'p3Moustache', 'p3Goatee', 'p3BeardFull'),
-  outfit: of('p3Traveller', 'p3Robe', 'p3Gown', 'p3Plate', 'p3Worker'),
+  outfit: of('p3Traveller', 'p3Robe', 'p3Gown', 'p3Plate', 'p3Worker', 'p3sJeans', 'p3sSuit', 'p3sLongCoat', 'p3sUniform', 'p3sSpace', 'p3sDesert', 'p3sWinter', 'p3sCourt'),
   stance: of('p3Easy', 'p3Hip', 'p3Hips'),
 };
