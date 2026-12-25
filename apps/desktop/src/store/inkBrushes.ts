@@ -67,36 +67,66 @@ function layered(ctx: CanvasRenderingContext2D, box: Box, draw: (g: CanvasRender
 
 // a number from 0 to 1 that a square of the sheet always has
 export const grainAt = (ix: number, iy: number): number => { let n = (Math.imul(ix, 374761393) + Math.imul(iy, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
-// the paper's tooth, as a tile of rubbings laid from the sheet's own corner
-const tiles = new Map<string, HTMLCanvasElement>();
-function tooth(g: CanvasRenderingContext2D, kind: 'charcoal' | 'crayon', box: Box, unit: number): void {
+// THE PAPER'S TOOTH (Fable, Dec 24, 4:01 pm: hard squares of one size read as a printed code): smooth noise at two sizes, about 2 and 5 sheet px, cut with a soft step, laid from the Sheet's own corner and drawn
+// smoothed. Charcoal's runs a little longer along one slant, as paper's laid lines do. Three rubbings from one field: a hard one the stroke's edge keeps (ragged, not a clean line), a middling one inside it, and the body's own.
+const SIDE = 200, FINE = 2;   // the tile: 200 sheet px square, two dots of it to a sheet px; every square of the noise divides it, so it repeats with no seam
+const soft = (from: number, to: number, v: number) => { const x = clamp((v - from) / (to - from)); return x * x * (3 - 2 * x); };
+/** noise that changes smoothly, its squares `a` by `b` sheet px, the same again every SIDE */
+function noise(u: number, v: number, a: number, b: number, seed: number): number {
+  const nu = SIDE / a, nv = SIDE / b, x = u / a, y = v / b, ix = Math.floor(x), iy = Math.floor(y), sx = soft(0, 1, x - ix), sy = soft(0, 1, y - iy);
+  const at = (i: number, j: number) => grainAt((((i % nu) + nu) % nu) + seed, (((j % nv) + nv) % nv) + seed * 7);
+  const top = at(ix, iy) * (1 - sx) + at(ix + 1, iy) * sx, low = at(ix, iy + 1) * (1 - sx) + at(ix + 1, iy + 1) * sx;
+  return top * (1 - sy) + low * sy;
+}
+export type Grain = 'charcoal' | 'crayon';
+/** the paper at a place (sheet px), 0 to 1 */
+export function paperAt(kind: Grain, x: number, y: number): number {
+  if (kind === 'crayon') return 0.55 * noise(x, y, 2, 2, 131) + 0.45 * noise(x, y, 5, 5, 409);
+  const u = x + y, v = x - y;   // across the slant and along it
+  return 0.55 * noise(u, v, 2.5, 5, 11) + 0.45 * noise(u, v, 8, 20, 257);
+}
+/** how much of the stroke the paper takes back there: in the body, at the very edge, and between them */
+export const rubAt = (kind: Grain, n: number): [number, number, number] => (kind === 'charcoal' ? [0.9 * soft(0.4, 0.74, n), soft(0.32, 0.54, n), 0.9 * soft(0.4, 0.64, n)] : [soft(0.52, 0.64, n), soft(0.38, 0.52, n), soft(0.47, 0.6, n)]);
+
+const tiles = new Map<Grain, HTMLCanvasElement[]>();
+function tilesOf(doc: Document, kind: Grain): HTMLCanvasElement[] | null {
+  const made = tiles.get(kind);
+  if (made) return made;
+  const size = SIDE * FINE, three = [0, 1, 2].map(() => doc.createElement('canvas'));
+  const pens = three.map((c) => { c.width = c.height = size; return c.getContext('2d'); });
+  if (pens.some((g) => !g)) return null;
+  const imgs = pens.map((g) => g!.createImageData(size, size));
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const rub = rubAt(kind, paperAt(kind, x / FINE, y / FINE)), at = (y * size + x) * 4 + 3;
+    for (let i = 0; i < 3; i++) imgs[i].data[at] = Math.round(255 * rub[i]);
+  }
+  pens.forEach((g, i) => g!.putImageData(imgs[i], 0, 0));
+  tiles.set(kind, three);
+  return three;
+}
+function tooth(g: CanvasRenderingContext2D, kind: Grain, which: 0 | 1 | 2, box: Box, unit: number): void {
   const doc = (g.canvas as HTMLCanvasElement | undefined)?.ownerDocument;
   if (!doc || typeof DOMMatrix === 'undefined') return;
-  let tile = tiles.get(kind);
-  if (!tile) {
-    tile = doc.createElement('canvas');
-    tile.width = tile.height = 128;
-    const t = tile.getContext('2d');
-    if (!t) return;
-    const img = t.createImageData(128, 128);
-    for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
-      const h = grainAt(x, y + (kind === 'crayon' ? 131 : 0));
-      img.data[(y * 128 + x) * 4 + 3] = Math.round(255 * (kind === 'charcoal' ? (h < 0.5 ? 0.25 + h : 0) : h > 0.68 ? 1 : h > 0.5 ? 0.35 : 0));
-    }
-    t.putImageData(img, 0, 0);
-    tiles.set(kind, tile);
-  }
-  const pattern = g.createPattern(tile, 'repeat');
+  const tile = tilesOf(doc, kind)?.[which];
+  const pattern = tile ? g.createPattern(tile, 'repeat') : null;
   if (!pattern) return;
-  const cell = (kind === 'charcoal' ? 1.6 : 1.3) * unit;
-  pattern.setTransform(new DOMMatrix().scaleSelf(cell, cell));
+  pattern.setTransform(new DOMMatrix().scaleSelf(unit / FINE, unit / FINE));
   g.save();
   g.globalCompositeOperation = 'destination-out';
   g.globalAlpha = 1;
-  g.imageSmoothingEnabled = false;
+  g.imageSmoothingEnabled = true;
   g.fillStyle = pattern;
   g.fillRect(box.x0, box.y0, box.x1 - box.x0, box.y1 - box.y0);
   g.restore();
+}
+/** a grainy stroke: all of it rubbed hard, laid back a little way in and rubbed less, laid back again in its body and rubbed as the body is: the paper bites harder toward the edge */
+function grainy(g: CanvasRenderingContext2D, kind: Grain, box: Box, unit: number, lay: (wide: number) => void): void {
+  lay(1);
+  tooth(g, kind, 1, box, unit);
+  lay(0.8);
+  tooth(g, kind, 2, box, unit);
+  lay(0.55);
+  tooth(g, kind, 0, box, unit);
 }
 
 function line(g: CanvasRenderingContext2D, job: BrushJob, cap: CanvasLineCap, join: CanvasLineJoin): void {
@@ -234,13 +264,12 @@ export function paintBrush(job: BrushJob): void {
     const p = pressures(stroke), hard = pressed ? p.reduce((a, b) => a + b, 0) / p.length : 0.5;
     ctx.globalAlpha *= 0.75 + 0.5 * hard;   // darker when pressed
     layered(ctx, box, (g) => {
-      g.fillStyle = paint;
-      fillDots(g, along(P, Math.max(width * 0.25, unit)).map((d) => ({ x: d.x, y: d.y, r: (width / 2) * (0.72 + 0.4 * (pressed ? mix(p, d.at) : 0.5)) })));
-      tooth(g, 'charcoal', box, unit);
+      const dots = along(P, Math.max(width * 0.25, unit)).map((d) => ({ x: d.x, y: d.y, r: (width / 2) * (0.72 + 0.4 * (pressed ? mix(p, d.at) : 0.5)) }));
+      grainy(g, 'charcoal', box, unit, (wide) => { g.fillStyle = paint; fillDots(g, dots.map((d) => ({ ...d, r: d.r * wide }))); });
     });
     return;
   }
-  if (tip === 'crayon') { layered(ctx, box, (g) => { line(g, job, 'round', 'round'); tooth(g, 'crayon', box, unit); }); return; }
+  if (tip === 'crayon') { layered(ctx, box, (g) => grainy(g, 'crayon', box, unit, (wide) => line(g, { ...job, width: width * wide }, 'round', 'round'))); return; }
   if (tip === 'dottone' || tip === 'hatching') {
     // how see-through sets how big the dots are and how close the lines, not how faint
     ctx.globalAlpha = 1;

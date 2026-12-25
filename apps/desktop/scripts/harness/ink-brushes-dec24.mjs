@@ -53,6 +53,9 @@ await withHarness(async (app) => {
     await openBrushes();
     const row = await run(app, `return [...document.querySelectorAll('.wz-ink-tip-group')].map((g) => [...g.querySelectorAll('.wz-ink-tip')].map((b) => { const c = b.querySelector('canvas'); let inked = 0; if (c) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) inked++; } return { kind: b.getAttribute('data-tip-kind'), name: b.getAttribute('aria-label'), words: b.textContent.trim(), inked }; }));`);
     await frame(`${theme}-brushes`);
+    // a line between two groups only where they share a line: the first group of each line has its own line left of the cut
+    const lines = await run(app, `const row = document.querySelector('.wz-ink-tips'), cut = row.getBoundingClientRect().left + 5; const g = [...row.querySelectorAll('.wz-ink-tip-group')].map((e) => { const r = e.getBoundingClientRect(); return { top: Math.round(r.top), left: r.left, shown: r.left >= cut - 0.5 }; }); return { first: g.filter((a) => !g.some((b) => b.top === a.top && b.left < a.left)).map((a) => a.shown), rest: g.filter((a) => g.some((b) => b.top === a.top && b.left < a.left)).map((a) => a.shown) };`);
+    ok('L2b a little line stands between groups on one line, and none at the start or the end of a line', lines.first.every((v) => !v) && lines.rest.every((v) => v), lines);
     const flat = row.flat();
     ok('L2 fourteen brushes in five groups, each a stroke it made, named, no words', row.length === 5 && flat.length === 14 && flat.every((b) => b.name && !b.words && b.inked > 10), row.map((g) => g.map((b) => `${b.kind}:${b.inked}`)));
 

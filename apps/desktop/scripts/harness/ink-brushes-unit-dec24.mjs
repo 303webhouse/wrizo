@@ -7,6 +7,7 @@
 //   B6  Printed tone stands on one grid of the Sheet: two strokes side by side meet with no seam
 //   B7  every brush paints, and none of them asks a library before it is wanted
 //   B8  SVG takes a textured brush as a picture and the others as paths
+//   B9  the paper (Fable, Dec 24, 4:01 pm): smooth noise on the Sheet's own grid with no seam, no hard squares; the edge is rubbed harder than the body; Charcoal's runs longer along one slant
 //   M*  each mutant turns its own check red
 // Run: node scripts/harness/ink-brushes-unit-dec24.mjs   (from apps/desktop; browserless)
 import fs from 'node:fs';
@@ -126,13 +127,28 @@ function run(E) {
     const want = ['flat', 'wash', 'airbrush', 'charcoal', 'crayon', 'dottone', 'hatching'];
     return { pass: JSON.stringify([...asked].sort()) === JSON.stringify([...want].sort()) && JSON.stringify([...I.RASTER_TIPS].sort()) === JSON.stringify([...want].sort()) && want.every((t) => got.includes(`data-tip="${t}"`)) && (got.match(/<path /g) ?? []).length >= 4, detail: { asked } };
   });
+  ok('B9 the paper is smooth, seamless and on the Sheet\'s own grid; the edge is rubbed harder; Charcoal runs longer along one slant', () => {
+    const kinds = ['charcoal', 'crayon'];
+    const smooth = kinds.every((k) => [...Array(400)].every((_, i) => { const x = (i * 13.7) % 190, y = (i * 7.9) % 190; return Math.abs(B.paperAt(k, x + 0.1, y) - B.paperAt(k, x, y)) < 0.2; }));
+    const seam = kinds.every((k) => [...Array(100)].every((_, i) => { const x = (i * 1.37) % 200, y = (i * 2.11) % 200; return Math.abs(B.paperAt(k, x + 200, y) - B.paperAt(k, x, y)) < 1e-9 && Math.abs(B.paperAt(k, x, y + 200) - B.paperAt(k, x, y)) < 1e-9 && B.paperAt(k, x, y) >= 0 && B.paperAt(k, x, y) <= 1; }));
+    const mean = (k, which) => { let s = 0; for (let i = 0; i < 4000; i++) s += B.rubAt(k, B.paperAt(k, (i * 0.731) % 200, (i * 1.913) % 200))[which]; return s / 4000; };
+    const bites = kinds.every((k) => mean(k, 1) > mean(k, 2) + 0.08 && mean(k, 2) > mean(k, 0) + 0.02 && mean(k, 0) > 0.15 && mean(k, 0) < 0.5);
+    const change = (dx, dy) => { let s = 0; for (let i = 0; i < 3000; i++) { const x = (i * 0.577) % 190, y = (i * 1.307) % 190; s += Math.abs(B.paperAt('charcoal', x + dx, y + dy) - B.paperAt('charcoal', x, y)); } return s / 3000; };
+    const along = change(1.5, -1.5), across = change(1.5, 1.5), slant = across > along * 1.4;
+    return { pass: smooth && seam && bites && slant, detail: { smooth, seam, means: kinds.map((k) => [0, 2, 1].map((w) => Math.round(mean(k, w) * 100) / 100)), along: Math.round(along * 1000) / 1000, across: Math.round(across * 1000) / 1000 } };
+  });
   return results;
 }
 
 const checks = [...run(engine(INK, SRC || 'export {};'))];
 const MUTANTS = [
   ['M1 a brush read back as a pen', 'B1', 'INK', "return TIPS.includes(stroke.tip as StrokeTip) ? (stroke.tip as StrokeTip) : TIP_DEFAULT;", "return ['pen', 'pencil', 'marker'].includes(stroke.tip as string) ? (stroke.tip as StrokeTip) : TIP_DEFAULT;"],
-  ['M2 grain by chance', 'B3', 'SRC', 'const h = grainAt(x, y + (kind === \'crayon\' ? 131 : 0));', 'const h = Math.random();'],
+  // PARKED (Dec 24, the tooth is smooth noise now): ['M2 grain by chance', 'B3', 'SRC', 'const h = grainAt(x, y + (kind === \'crayon\' ? 131 : 0));', 'const h = Math.random();'],
+  ['M2 grain by chance', 'B3', 'SRC', 'const at = (i: number, j: number) => grainAt(', 'const at = (i: number, j: number) => Math.random() + 0 * grainAt('],
+  ['M7 the paper in hard squares', 'B9', 'SRC', 'sx = soft(0, 1, x - ix), sy = soft(0, 1, y - iy);', 'sx = 0, sy = 0;'],
+  ['M8 the paper has a seam', 'B9', 'SRC', '(((i % nu) + nu) % nu) + seed', 'i + seed'],
+  ['M9 the edge is rubbed like the body', 'B9', 'SRC', 'soft(0.32, 0.54, n), 0.9', '0.9 * soft(0.4, 0.74, n), 0.9'],
+  ['M10 charcoal with no slant', 'B9', 'SRC', 'const u = x + y, v = x - y;', 'const u = x, v = y;'],
   ['M3 the brush pen two to one', 'B4', 'SRC', 'r: (width / 2) * (1 / 6 + (5 / 6) * mix(how, d.at))', 'r: (width / 2) * (1 / 2 + (1 / 2) * mix(how, d.at))'],
   ['M4 the flat edge flat on', 'B5', 'SRC', 'const v = { x: Math.cos(rad) * half, y: -Math.sin(rad) * half };', 'const v = { x: half, y: 0 };'],
   ['M5 tone on the stroke\'s own grid', 'B6', 'SRC', 'out.push({ x: i * h, y: j * h })', 'out.push({ x: i * h + box.x0, y: j * h })'],
