@@ -127,9 +127,13 @@ await withHarness(async (app) => {
   ok('CW4 off again when the window opens again, and after another way is chosen', c?.on === 'false' && !c.marked && d?.on === 'false' && !d.marked, { again: c?.on, back: d?.on });
   await close();
 
-  // ---- CW5: nothing saved
+  // ---- CW5: nothing of hers is saved by it. What the window has always kept is the way she last sent the Page out (reorg/exportMemory.ts), which Export Word writes here as anywhere
   const after = await row();
-  ok('CW5 nothing is saved by it: her Page\'s row is what it was', !!before && before !== 'null' && before === after, { before: String(before).slice(0, 300), after: String(after).slice(0, 300) });
+  const A = JSON.parse(before ?? 'null'), B = JSON.parse(after ?? 'null');
+  const differ = Object.keys({ ...A, ...B }).filter((k) => J(A?.[k]) !== J(B?.[k]));
+  const { export: keptWas = null, ...setWas } = A?.pageSettings ?? {}, { export: keptNow = null, ...setNow } = B?.pageSettings ?? {};
+  ok('CW5 nothing is saved by it but the way she last sent it out: her words, her kept copy and her settings are what they were',
+    !!A && !!B && differ.every((k) => k === 'pageSettings' || k === 'updatedAt') && J(setWas) === J(setNow) && Object.keys(keptNow ?? {}).every((k) => k === 'last') && !/change|show/i.test(J(keptNow ?? {})), { differ, keptWas, keptNow });
 
   // ---- CW6: where it isn't
   await open();
