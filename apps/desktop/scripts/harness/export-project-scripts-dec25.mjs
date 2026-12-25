@@ -1,13 +1,13 @@
 // A PROJECT OF SCREENPLAYS AS ONE .ZIP (EXPORT; Fable, Dec 25, 10:42): on a Project that holds only screenplays, This Project gives one file each, in the kind she picks (PDF, Final Draft, Fountain),
 // together in one .zip. Machina at 2560 x 1250 first, then the other looks at 1366 x 768.
-//   PS1  a screenplay's window in such a Project offers This Project; it lists her screenplays in her list's order, the empty one off with its reason, and the three kinds
+//   PS1  a screenplay's window in such a Project offers This Project; it lists her screenplays in her list's order, the empty one off with its reason, and the three kinds; the printer beside Export on PDF alone
 //   PS2  Fountain: one .zip named for the Project, one file for each ticked screenplay, named for its Doc (a second of one name gets " (2)"), each with its own words alone, acts in order
 //        (the preview names the first of them as the .zip will)
 //   PS3  Final Draft: each entry is a .fdx that reads as Final Draft's XML
 //   PS4  PDF: each entry is a PDF
 //   PS5  an unticked screenplay stays out, and her typed name names the .zip
 //   PS6  in a Project with prose beside a screenplay, the screenplay's window offers no This Project, and the prose Page's This Project is as it was
-//   PS7  at 1366, in Arbor, Flux and Nomad, This Project stands whole in the window and its Export is reached
+//   PS7  at 1366, in Arbor, Flux and Nomad (as it was, and drawn again), This Project stands whole in the window and its Export is reached
 //   PS0  every page opened and every control was reached
 // Run: node apps/desktop/scripts/harness/export-project-scripts-dec25.mjs (the hosted harness)
 import fs from 'node:fs';
@@ -81,7 +81,7 @@ await withHarness(async (app) => {
     return until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);
   };
   let n = 0;
-  const open = async (page, { theme = 'machina', width = 2560, height = 1250 } = {}) => {
+  const open = async (page, { theme = 'machina', land = false, width = 2560, height = 1250 } = {}) => {
     const tag = `${Date.now().toString(36)}${++n}`;
     await app.emulateDpr(1, width, height);
     await ev("location.hash = '#/'; null"); await sleep(400);
@@ -113,7 +113,8 @@ await withHarness(async (app) => {
       W.wrizoFlushNow();
       return null; })()`);
     const prose = page === 'note';
-    await ev(`${prose ? `localStorage.setItem('wrizo-mode-page-${ids[page]}', 'drafting'); ` : ''}history.replaceState(null, '', '/?reorg=1#/page/${ids[page]}'); null`);
+    // `land`: Nomad drawn again (nomad/newLand.ts)
+    await ev(`${prose ? `localStorage.setItem('wrizo-mode-page-${ids[page]}', 'drafting'); ` : ''}history.replaceState(null, '', '/?reorg=1${land ? '&land=1' : ''}#/page/${ids[page]}'); null`);
     await fresh();
     if (!(await until(`!!document.querySelector(${J(prose ? '.forward-only-editor' : '.script-sheet .script-el')}) && !!document.querySelector('[data-top-export]') && !document.querySelector('.wz-splash')`, 'the page', 60000))) unreached.push(`${theme} ${width}: the page ${page}`);
     await ev(`window.wrizoTheme?.set(${J(theme)}); window.machina2Clock?.('23:00'); document.documentElement.setAttribute('data-room', 'dark'); null`);
@@ -132,11 +133,15 @@ await withHarness(async (app) => {
   const s = await scope();
   await frame('ps-machina-2560-project');
   const names = s.rows.map((r) => r.name);
+  const printer = () => ev("!!document.querySelector('[data-export-window] [data-export-print]')");
+  const onPdf = await printer();
+  await press('[data-export-way="fountain"] .wz-export-pick', 600);
+  const onFountain = await printer();
   ok('PS1 a screenplay\'s window offers This Project: her screenplays in her list\'s order, the empty one off with its reason, and PDF, Fountain and Final Draft',
     before.project && s.kind === 'scripts' && J(names) === J(['Cold Open', 'The Ninth Boat', 'Harbour Scenes', 'Harbour Scenes', 'Unwritten'])
       && s.rows.slice(0, 4).every((r) => r.on && !r.off) && s.rows[4].off && /No Words/.test(s.rows[4].note) && /2 Sections/.test(s.rows[1].note)
-      && J(s.ways) === J(['pdf-script', 'fountain', 'fdx']) && /\.zip/.test(s.note),
-    { before, s });
+      && J(s.ways) === J(['pdf-script', 'fountain', 'fdx']) && /\.zip/.test(s.note) && onPdf && !onFountain,
+    { before, s, onPdf, onFountain });
 
   // ---- PS2: Fountain ----
   const f = await go('fountain');
@@ -189,13 +194,13 @@ await withHarness(async (app) => {
 
   // ---- PS7: the other looks on a laptop ----
   const looks = [];
-  for (const theme of ['plateau', 'flux', 'nomad']) {
-    ids = await open('one', { theme, width: 1366, height: 768 });
+  for (const [theme, land] of [['plateau', false], ['flux', false], ['nomad', false], ['nomad', true]]) {
+    ids = await open('one', { theme, land, width: 1366, height: 768 });
     await openWindow();
     await press('[data-export-window] [data-export-scope-pick="project"]', 1500);
     const box = await ev("(() => { const w = document.querySelector('[data-export-window]'), go = w?.querySelector('[data-export-go]'); if (!go) return null; const r = w.getBoundingClientRect(), g = go.getBoundingClientRect(); const h = document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2); return { in: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, go: g.right <= r.right && g.bottom <= r.bottom && !!h && (h === go || go.contains(h)), rows: w.querySelectorAll('li[data-export-page]').length }; })()");
-    await frame(`ps-${theme}-1366-project`);
-    looks.push({ theme, box });
+    await frame(`ps-${theme}${land ? '-land' : ''}-1366-project`);
+    looks.push({ theme, land, box });
   }
   ok('PS7 at 1366, in Arbor, Flux and Nomad, This Project stands whole in the window and its Export is reached', looks.every((l) => l.box && l.box.in && l.box.go && l.box.rows === 5), looks);
 

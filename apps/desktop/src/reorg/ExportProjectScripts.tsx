@@ -12,6 +12,7 @@ import { triggerDownload } from '../store/download';
 import type { ProjectScript } from './publishProject';
 import { fileNameBase } from './exportMemory';
 import { ExportMakes } from './ExportMakes';
+import { PrintWith } from './printPages';
 import { DownIcon, type ProseKind, type ScriptKind } from './exportArt';
 import { ExportCard, ExportFold, ExportHead, FdxSheet, MAKES_ID, PdfSheet, useRestPlate } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
@@ -106,6 +107,20 @@ export default function ExportProjectScripts({ title, list, keysRef, winRef, sco
       setSaid(t(ok ? (unread ? 'publishPdfNoTitle' : 'publishDownloadConfirm') : 'publishDownloadFailed'));
     } catch { setSaid(t('publishDownloadFailed')); } finally { setBusy(false); }
   };
+  // the printer beside Export on the PDF way, as the other windows have it (Ctrl + P presses it): every ticked screenplay's pages, in her list's order
+  const printed = async (): Promise<PdfPage[] | null> => {
+    setSaid(null);
+    flushNow();
+    const pages: PdfPage[] = [];
+    try {
+      for (const s of going) {
+        const r = await scriptPdf(s.id, s.made ? 'script' : 'page');
+        if ('missing' in r) { setSaid(lettersSaid(r.missing)); return null; }
+        pages.push(...r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] })));
+      }
+    } catch { setSaid(t('exportPrintFailed')); return null; }
+    return pages;
+  };
   keysRef.current = (key, tag) => {
     if (/^[1-9]$/.test(key) && Number(key) <= WAYS.length) { choose(WAYS[Number(key) - 1].id); return true; }
     if (key === 'Enter' && tag !== 'BUTTON') { void run(way); return true; }
@@ -169,7 +184,7 @@ export default function ExportProjectScripts({ title, list, keysRef, winRef, sco
           </label>
           {none && total > 0
             ? <button type="button" className="wz-export-go" data-export-tickall="" onClick={() => setOff(new Set())}>{t('exportTickAllPages')}</button>
-            : <button type="button" className="wz-export-go" data-export-go="" disabled={none || busy} onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button>}
+            : <PrintWith pages={way === 'pdf-script' ? printed : null} disabled={none}><button type="button" className="wz-export-go" data-export-go="" disabled={none || busy} onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button></PrintWith>}
           <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
         </section>
       </div>
