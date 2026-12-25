@@ -367,8 +367,11 @@ await withHarness(async (app) => {
     await app.evalJs("document.querySelector('.wz-ctx [data-ctx-pick=copy-all]')?.click(); null"); await sleep(500);
     seen.push({ theme, asked: asked2, menu: m, copied: await app.evalJs('window.__copied') });
   }
-  ok('TV16 Copy All is in the right-click menu over the page\'s words, last on the line of B, I, U, with no name tip on top of it as the menu opens, in Arbor, Machina and Flux; it is an icon that names itself, and it copies the whole page, not the highlighted words',
-    seen.every((x) => !!x.menu && JSON.stringify(x.menu.rows) === JSON.stringify(['bold+italic+underline+copy-all']) && x.menu.uncovered && x.menu.icon && x.menu.word === '' && (x.menu.tip || '').length > 2 && x.menu.tip === x.menu.label && /Alpha line/.test(x.copied || '') && /Third line/.test(x.copied || '')), seen);
+  // PARKED (EXPORT, Dec 25: Copy All left the right-click menu (TRUST; Fable, Dec 25, 2:51 am: two copy icons in one row); the whole Page is copied from Export now). As the lines stood, verbatim:
+  //   ok('TV16 Copy All is in the right-click menu over the page\'s words, last on the line of B, I, U, with no name tip on top of it as the menu opens, in Arbor, Machina and Flux; it is an icon that names itself, and it copies the whole page, not the highlighted words',
+  //     seen.every((x) => !!x.menu && JSON.stringify(x.menu.rows) === JSON.stringify(['bold+italic+underline+copy-all']) && x.menu.uncovered && x.menu.icon && x.menu.word === '' && (x.menu.tip || '').length > 2 && x.menu.tip === x.menu.label && /Alpha line/.test(x.copied || '') && /Third line/.test(x.copied || '')), seen);
+  ok('TV16 [successor] the right-click menu over the page\'s words leads with cut, copy, paste, B, I, U and holds no Copy All, in Arbor, Machina and Flux (the whole Page is copied from Export)',
+    seen.every((x) => !!x.menu && x.menu.rows[0] === 'cut+copy+paste+bold+italic+underline' && !x.menu.rows.join().includes('copy-all') && x.copied === null), seen);
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. TV17: there is no switch-off menu.) As it stood, verbatim:
 //   await openAt(app, 'tv-misc', false);
 //   const askedOff = await app.evalJs(RIGHT); await sleep(500);
@@ -387,7 +390,9 @@ await withHarness(async (app) => {
   //     bare.lit === true && bare.old === false && bare.kept === null && !!mBare && JSON.stringify(mBare.rows) === JSON.stringify(['bold+italic+underline+copy-all']), { bare, askedBare, mBare });
   const NEWTAB = "(() => ({ menu: !!document.querySelector('.wz-sliver [data-text-menu]'), old: !!document.querySelector('.wz-sliver [data-text-fold=\"paragraph\"], .wz-sliver [data-v2-style]'), kept: localStorage.getItem('wrizo-textv2') }))()";
   const new18 = await app.evalJs(NEWTAB);
-  ok('TV18 [successor] nothing in the address and nothing kept on the device: the Text menu is drawn, and Copy All is in the right-click menu', new18.menu === true && new18.old === false && bare.kept === null && !!mBare && JSON.stringify(mBare.rows) === JSON.stringify(['bold+italic+underline+copy-all']), { new18, bare, mBare });
+  // PARKED (EXPORT, Dec 25: Copy All left the right-click menu (TRUST; Fable, Dec 25, 2:51 am)). As it stood, verbatim:
+  //   ok('TV18 [successor] nothing in the address and nothing kept on the device: the Text menu is drawn, and Copy All is in the right-click menu', new18.menu === true && new18.old === false && bare.kept === null && !!mBare && JSON.stringify(mBare.rows) === JSON.stringify(['bold+italic+underline+copy-all']), { new18, bare, mBare });
+  ok('TV18 [successor 2] nothing in the address and nothing kept on the device: the Text menu is drawn, and the right-click menu is the one list, B, I, U on its first line and no Copy All', new18.menu === true && new18.old === false && bare.kept === null && !!mBare && mBare.rows[0] === 'cut+copy+paste+bold+italic+underline' && !mBare.rows.join().includes('copy-all'), { new18, bare, mBare });
 
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. TV19: the way back is what this tip removes.) As it stood, verbatim:
 //   // TV19: the way back, kept on the device
@@ -419,7 +424,9 @@ await withHarness(async (app) => {
   await openAt(app, 'tv-misc', false);
   const a22 = await app.evalJs(NEWTAB);
   await app.evalJs("localStorage.removeItem('wrizo-textv2'); null");
-  ok('TV22 [successor] there is no way back: a device that kept ?textv2=0 from before, and ?textv2=0 in the address, draw the Text menu, with Copy All in the right-click menu', k22.menu === true && k22.old === false && a22.menu === true && a22.old === false && !!m0 && JSON.stringify(m0.rows) === JSON.stringify(['bold+italic+underline+copy-all']), { k22, a22, m0 });
+  // PARKED (EXPORT, Dec 25: Copy All left the right-click menu (TRUST; Fable, Dec 25, 2:51 am)). As it stood, verbatim:
+  //   ok('TV22 [successor] there is no way back: a device that kept ?textv2=0 from before, and ?textv2=0 in the address, draw the Text menu, with Copy All in the right-click menu', k22.menu === true && k22.old === false && a22.menu === true && a22.old === false && !!m0 && JSON.stringify(m0.rows) === JSON.stringify(['bold+italic+underline+copy-all']), { k22, a22, m0 });
+  ok('TV22 [successor 2] there is no way back: a device that kept ?textv2=0 from before, and ?textv2=0 in the address, draw the Text menu, and the right-click menu holds no Copy All', k22.menu === true && k22.old === false && a22.menu === true && a22.old === false && !!m0 && m0.rows[0] === 'cut+copy+paste+bold+italic+underline' && !m0.rows.join().includes('copy-all'), { k22, a22, m0 });
 
 
   // TV20: a Journal page's Page Setup (no origin given: the seam's own default is a Journal page)

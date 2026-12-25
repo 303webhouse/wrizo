@@ -135,13 +135,16 @@ try {
         const kept = name.textContent; name.textContent = 'Results, and everything the harbour ledgers say about them in the winter months';
         const cut = name.scrollWidth > name.clientWidth, one = word.getClientRects().length === 1 && word.getBoundingClientRect().height < parseFloat(getComputedStyle(word).fontSize) * 2;
         name.textContent = kept; return { one, cut, height: Math.round(word.getBoundingClientRect().height) }; })()`);
-      ok(`N3 ${T} [successor] with a long Section name the row "Section Settings" stays on one line and the name gives way`, !!row && row.one && row.cut, row);
+      // [EXPORT, Dec 25] Nomad keeps the old Text tab (no Text menu), so there the old line still reads it
+      if (theme.name === 'nomad') ok(`N3 ${T} with a long Section name "Section Settings" stays on one line and the name gives way`, !!heads && heads.one && heads.cut, heads);
+      else ok(`N3 ${T} [successor] with a long Section name the row "Section Settings" stays on one line and the name gives way`, !!row && row.one && row.cut, row);
       // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): no rule stands over either row; the one line above the foot does). As the lines stood, verbatim:
       //   ok(`N4 ${T} the rule over Page Settings runs as far as the rule over Section Settings`, !!heads && heads.page === heads.section, heads);
       const rules = await ev(`(() => { const clear = (c) => /rgba\(.*, 0\)|transparent/.test(c); const ruled = (e) => { const c = getComputedStyle(e); return (parseFloat(c.borderTopWidth) > 0 && !clear(c.borderTopColor)) || c.boxShadow !== 'none'; };
         const foot = document.querySelector('[data-text-foot]'); const rows = ['pagesetup', 'sectionsetup'].map((k) => document.querySelector('[data-text-fold="' + k + '"]'));
         if (!foot || rows.some((r) => !r)) return null; return { rows: rows.map((b) => ruled(b) || ruled(b.parentElement)), foot: ruled(foot) }; })()`);
-      ok(`N4 ${T} [successor] neither Page Settings' row nor Section Settings' draws a rule of its own; the one line stands above the foot`, !!rules && rules.foot && rules.rows.every((r) => !r), rules);
+      if (theme.name === 'nomad') ok(`N4 ${T} the rule over Page Settings runs as far as the rule over Section Settings`, !!heads && heads.page === heads.section, heads);
+      else ok(`N4 ${T} [successor] neither Page Settings' row nor Section Settings' draws a rule of its own; the one line stands above the foot`, !!rules && rules.foot && rules.rows.every((r) => !r), rules);
       ok(`S6 ${T} Page Settings does not repeat the three rows; the rest stay`, !!page && !page.margins && !page.spacing && !page.numbers && page.headers && page.footers && page.apply && page.def, page);
       // SUPERSEDED (Fable, Dec 22, 8:58 pm; picture menus-2-12: Section Settings has its own "Set by APA" line and Change). As it stood:
       // await click('[data-text-fold="sectionsetup"]', 800);

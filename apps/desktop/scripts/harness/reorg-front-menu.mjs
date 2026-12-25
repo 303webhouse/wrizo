@@ -257,6 +257,7 @@ await withHarness(async (app) => {
   onSections.script = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP_ICON) };
   // SCRIPT, Dec 22 (Fable, 12:05 pm: "no Page Settings and no Section Settings on a script"): read on the screenplay itself, for F3's successor below
   onSections.script.eight = await app.evalJs("document.querySelectorAll('.wz-sliver [data-script-element]').length");
+  onSections.script.tagsRow = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-script-foot] [data-text-fold=\"tags\"] .reorg-foot-word')].map((e) => (e.textContent || '').trim())");   // [EXPORT, Dec 25] M: her Tags stands at the foot
   onSections.script.noSetup = await app.evalJs("!document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"], .wz-sliver [data-text-fold=\"sectionsetup\"], .wz-sliver .wz-page-setup')");
   // SUPERSEDED (SPRINT HAS NO MENUS (Nick, Nov 20, 1:13 and 1:20 pm; Fable 5:05 pm: behind the reorg's switch, Machina): with the switch on, a Free Write page draws no Front menu at all, so no TEXT, INK or PARTS tab and no pen: the Free Write page has no TEXT tab to compare). The original, verbatim:
   // ok('F3 [Draft Part, Free Write page, screenplay] TEXT holds exactly the switch-off drawer\'s sections, in order, then Page setup at its foot',
@@ -318,9 +319,13 @@ await withHarness(async (app) => {
   //     !!offActions && Array.isArray(offSections.draft) && JSON.stringify(lessTrack(onSections.draft.sec)) === JSON.stringify(lessPresets(withSetup(tagsWord(offSections.draft)))) && onSections.draft.setup
   //       && onSections.draft.sec.filter(isTrack).length === 1 && onSections.draft.sec.findIndex(isTrack) === onSections.draft.sec.indexOf('Font') + 1
   //       && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
-  ok('F3 [successor 13]: a Draft Section\'s TEXT is the Text menu (no section heads, no Track Changes switch), Page Settings a row at its foot; a screenplay\'s holds its eight kinds of line and Tags, no Page Settings and no Track Changes; Find stands at the foot of the screenplay\'s menu',
+  // PARKED (EXPORT, Dec 25: a script's Tags is the menu's foot row now, not a section (piece M; Fable, Dec 25, 4:19 am), and where the Edge stands the Front menu has no magnifier (Fable, Dec 25, 1:58 am)). As the lines stood, verbatim:
+  //   ok('F3 [successor 13]: a Draft Section\'s TEXT is the Text menu (no section heads, no Track Changes switch), Page Settings a row at its foot; a screenplay\'s holds its eight kinds of line and Tags, no Page Settings and no Track Changes; Find stands at the foot of the screenplay\'s menu',
+  //     !!offActions && Array.isArray(offSections.draft) && !!onSections.draft.menu && onSections.draft.menu.aas === 6 && onSections.draft.menu.eight >= 6 && onSections.draft.menu.font && !onSections.draft.menu.track && onSections.draft.sec.length === 0 && onSections.draft.setup
+  //       && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
+  ok('F3 [successor 14]: a Draft Section\'s TEXT is the Text menu (no section heads, no Track Changes switch), Page Settings a row at its foot; a screenplay\'s holds its eight kinds of line, with Tags as a row at its foot, no Page Settings and no Track Changes; no magnifier stands at the menu\'s foot (Search is on the top row and Ctrl + F)',
     !!offActions && Array.isArray(offSections.draft) && !!onSections.draft.menu && onSections.draft.menu.aas === 6 && onSections.draft.menu.eight >= 6 && onSections.draft.menu.font && !onSections.draft.menu.track && onSections.draft.sec.length === 0 && onSections.draft.setup
-      && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
+      && onSections.script.eight === 8 && onSections.script.sec.length === 0 && JSON.stringify(onSections.script.tagsRow) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === false, { offSections, onSections, offActions, footFind });
 
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. F4 opens Page setup from the icon; its reading is unchanged.) As it stood, verbatim:
 //   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);
