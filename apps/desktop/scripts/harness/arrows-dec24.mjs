@@ -7,6 +7,7 @@
 //   A6  a line is reached by Tab and opened by Enter
 //   A7  Remove takes it, and Undo brings it back with its head and word
 //   A8  a plain line, pressed while connecting, can be given a head there, and stays drawn after
+//   A11 releasing on a Card already joined by an arrow takes the arrow, and Undo brings it back with its word
 //   A9  the arrow follows a Card she drags
 //   A10 every look, 2560 and 1366: the word reads at 4.5 to 1 and the line at 3 to 1
 //   C0  every page and control was reached
@@ -19,7 +20,7 @@ if (process.env.HARNESS_PARKED === '1') { console.log('ARROWS-DEC24 PARKED: PASS
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'C0'];
+const NAMES = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A11', 'A10', 'C0'];
 const checks = [], unreached = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -112,8 +113,10 @@ await withHarness(async (app) => {
   const back = await stored('c1');
   ok('A7 Remove takes it, and Undo brings it back with its head and word', gone === 'gone' && !drawnAfter.includes('c1') && back.arrow === 'b' && back.word === 'Push', { gone, drawnAfter, back });
 
-  // connecting: the corner square, right button
+  // connecting: the Card chosen first (only a chosen Card has its corner square), then the square, right button
+  await at(40, 1200); await press('[data-box-id="offer"]', 'the Card to connect from'); await sleep(500);
   const hh = await centre('[data-box-id="offer"] .board-handle');
+  if (!hh) unreached.push('the corner square');
   if (hh) { await app.mouseMove(hh.x, hh.y); await sleep(300); await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: hh.x, y: hh.y, button: 'right', buttons: 2, clickCount: 1, pointerType: 'mouse' }); await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: hh.x, y: hh.y, button: 'right', buttons: 0, clickCount: 1, pointerType: 'mouse' }); }
   await soft("document.querySelector('.board-connections')?.getAttribute('data-thread-armed') === 'true'", 'connection mode');
   await sleep(400);
@@ -134,6 +137,21 @@ await withHarness(async (app) => {
   await app.mouseUp(card3.x + 160, card3.y + 80); await sleep(700);
   const g3 = await geo('c3', 'gate', 'stall');
   ok('A9 the arrow follows a Card she drags', near(g3.end) && near(g3.tip) && g3.n === 4, g3);
+
+  // the gesture that unlinks: from a joined Card's corner onto the other
+  await at(40, 1200); await press('[data-box-id="gate"]', 'the Card to unlink from'); await sleep(500);
+  const corner = await centre('[data-box-id="gate"] .board-handle'), onto = await ev(`(() => { const r = document.querySelector('[data-box-id="push"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.6 }; })()`);
+  if (corner) {
+    await app.mouseMove(corner.x, corner.y); await sleep(300);
+    await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: corner.x, y: corner.y, button: 'right', buttons: 2, clickCount: 1, pointerType: 'mouse' });
+    for (let i = 1; i <= 6; i += 1) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: corner.x + ((onto.x - corner.x) * i) / 6, y: corner.y + ((onto.y - corner.y) * i) / 6, button: 'right', buttons: 2, pointerType: 'mouse' }); await sleep(40); }
+    await app.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: onto.x, y: onto.y, button: 'right', buttons: 0, clickCount: 1, pointerType: 'mouse' });
+  } else unreached.push('the corner of the Card to unlink from');
+  await sleep(1800);
+  const cut = await stored('c1');
+  await ev('document.activeElement?.blur(); null'); await app.keyCombo('z'); await sleep(500);
+  const mended = await stored('c1');
+  ok('A11 releasing on a Card joined by an arrow takes the arrow, and Undo brings it back with its word', cut === 'gone' && mended.arrow === 'b' && mended.word === 'Push', { cut, mended });
 
   const contrast = () => ev(`(() => {
     const lum = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };

@@ -221,8 +221,9 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       const src = connect.src;
       const existing = pairBox(src, tid);
       if (existing) {
-        if (isArrow(existing)) { lastActionRef.current = { before: boxesRef.current, ids: [existing.id], fields: 'gone' }; setCanUndo(true); }   // her word is not lost to a drag: Undo brings the arrow back
         setBoxes(prev => prev.filter(x => x.id !== existing.id));     // linked already: releasing on it UNLINKS
+        // her word is not lost to a drag: Undo brings an arrow back (the ref still holds the Board as it was)
+        if (isArrow(existing)) { lastActionRef.current = { before: boxesRef.current, ids: [existing.id], fields: 'gone' }; setCanUndo(true); }
       } else {
         const maxZ = boxesRef.current.reduce((m, x) => Math.max(m, x.z), 0);
         const conn: Box = { id: generateId(), kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: maxZ + 1, connA: src, connB: tid };
