@@ -1,9 +1,9 @@
 /* ONE LIST (FIX; the menu review's piece E): 560 wide at 2560; one heading, one row of 36 or two lines, the only fill on what she is on. The colours are the drawn look's own (58-drawn-look.css), so night,
    day and each theme follow. Nomad keeps its own pop-outs. */
-/* (the pop-outs are held to 300 by the rail's room rule: this one is wider; the page gives it the room, DeskFrame) */
+/* (the pop-outs are held to 300 by the rail's room rule: this one takes the desk beside the page up to 560, and 360 at least, the page giving way for that much: DeskFrame) */
 :root .wz-cascade-panel[data-category]:has(> .wz-onelist):not([data-visible='false']),
 :root .desk-frame-stage--prose > .desk-frame-cascade-anchor > .wz-cascade-panel[data-category]:has(> .wz-onelist):not([data-visible='false']){
-  width:min(560px, 40vw, var(--wz-rail-room, 560px)); max-width:min(560px, 40vw, var(--wz-rail-room, 560px)); min-width:min(300px, 86vw); position:relative;
+  width:min(560px, 86vw, var(--wz-rail-room, 560px)); max-width:min(560px, 86vw, var(--wz-rail-room, 560px)); min-width:min(360px, 86vw); position:relative;
 }
 /* the head is the × alone, at the top right, at the size and place it has in Settings, with a 36 px press: no line, no stub (Fable, 4:05 am) */
 :root:root:root:root .wz-cascade-panel[data-category]:has(> .wz-onelist) > .wz-cascade-panel-head{ position:absolute; top:4px; right:4px; z-index:4; margin:0; padding:0; border:0; background:none; }
