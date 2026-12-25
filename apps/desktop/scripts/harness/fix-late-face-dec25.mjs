@@ -36,8 +36,12 @@ try {
       ok(`L1 ${T} the Page has its breaks`, before.breaks.length > 0, before);
       // a wide face, late, under the name the Page is set in (a face of the app's set wins over the machine's own of that name)
       const late = await ev(`(async () => { const name = ${JSON.stringify(before.family)}.split(',').map((x) => x.trim().replace(/^["']|["']$/g, '')).find(Boolean);
-        const f = new FontFace(name, "local('DejaVu Sans Mono'), local('Liberation Mono'), local('Courier New'), local('Consolas')");
-        document.fonts.add(f); try { await f.load(); } catch (e) { return { name, error: String(e) }; } return { name, status: f.status }; })()`);
+        // one of the app's own monospace files, fetched as any face is: the browser then says a face has loaded, as on a cold start (a face read off the machine says nothing)
+        let src = null; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules) { if (!src && r instanceof CSSFontFaceRule && /mono|courier/i.test(r.style.getPropertyValue('font-family'))) { const m = /url\\((["']?)([^"')]+)\\1\\)/.exec(r.style.getPropertyValue('src')); if (m) src = new URL(m[2], sh.href || location.href).href; } } }
+        if (!src) return { name, error: 'no monospace face among the app files' };
+        window.__faces = 0; document.fonts.addEventListener('loadingdone', () => { window.__faces += 1; });
+        const f = new FontFace(name, 'url("' + src + '?late")');
+        document.fonts.add(f); try { await f.load(); } catch (e) { return { name, src, error: String(e) }; } await new Promise((r) => setTimeout(r, 300)); return { name, status: f.status, said: window.__faces, src: src.split('/').pop() }; })()`);
       await sleep(3500);
       const after = await read();
       ok(`L2 ${T} the late face is the file's own face now: ten thin letters draw wider`, late.status === 'loaded' && after.wide > before.wide * 1.5, { late, before: before.wide, after: after.wide, family: before.family });
