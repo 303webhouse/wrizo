@@ -16,6 +16,7 @@
 //   H11 a town's way goes by its streets and roads; among the stars there is the straight line
 //   H15 a followed road's legs (studio/map/howlong/legs.ts): each its days from the Map's own scale and ground, one at a time; a unit of her own says nothing
 //   H16 the grid's own hand is taken out: over open ground and over open sea the way is straight, and its miles are the straight ones (Fable, Dec 24, 10:41 pm)
+//   H17 a place out in open water, no dry ground within reach, is still reached: by ship, there and back, and from one such place to another
 // Run (from apps/desktop): node scripts/harness/how-long-unit-dec24.mjs
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -32,7 +33,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail && !pass ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 16;
+const WANT = 17;
 const done = () => { const failed = checks.filter((c) => !c.pass).length, short = checks.length !== WANT; console.log(failed || short ? `\nHOW-LONG-UNIT VERIFY: FAIL - ${Math.max(failed, 1)}/${checks.length} failed` : `\nHOW-LONG-UNIT VERIFY: PASS (${checks.length} checks)`); process.exit(failed || short ? 1 : 0); };
 const WAY = process.env.HOWLONG_WAY ?? path.join(SRC, 'studio', 'map', 'howlong', 'way.ts');
 if (!fs.existsSync(WAY)) { ok('H0 src/studio/map/howlong/way.ts exists', false); done(); }
@@ -153,4 +154,12 @@ const isle = drawnLand((i, j) => (i >= 40 && i <= 45 && j >= 25 && j <= 30 ? 105
 const offLine = (w, a, b) => Math.max(...w.points.map((p) => Math.abs((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) / Math.hypot(b.x - a.x, b.y - a.y)));
 const walked = way(flat, none, 'foot', from, to), sailed = way(isle, none, 'ship', out, home), dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 ok('H16 over open ground and over open sea the way is straight, and its miles are the straight ones', walked && near(walked.length, dist(from, to), 0.005) && near(walked.effort, walked.length, 0.005) && offLine(walked, from, to) < 4 && sailed && near(sailed.length, dist(out, home), 0.005) && near(sailed.effort, sailed.length, 0.005) && offLine(sailed, out, home) < 4, J({ walked: brief(walked), by: walked && Math.round(offLine(walked, from, to)), sailed: brief(sailed), off: sailed && Math.round(offLine(sailed, out, home)) }));
+// a place in the middle of the strait, a day's sail from any dry ground: she sails to it, and from it
+const rock = { x: 47.5 * cellX, y: 500 }, buoy = { x: 47.5 * cellX, y: 820 };
+const there = m.wayOn(islands, west, rock, 'foot'), back = m.wayOn(islands, rock, east, 'horse'), between = m.wayOn(islands, rock, buoy, 'cart');
+const days = (w) => w && m.daysOf([w], 0.1, 20, 100);
+ok('H17 a place out in open water is reached by ship, there and back, and from one such place to another', there && there.parts.length === 2 && !there.parts[0].water && there.parts[1].water && there.boarded === 1
+  && back && back.parts.length === 2 && back.parts[0].water && !back.parts[1].water && days(back).water > 0
+  && between && between.parts.length === 1 && between.parts[0].water && between.effort === 0 && days(between).own === 0 && near(days(between).water, (between.sea * 0.1) / 100, 0.001),
+  J({ there: brief(there), back: brief(back), between: brief(between), d: between && days(between) }));
 done();

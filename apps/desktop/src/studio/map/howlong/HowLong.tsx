@@ -161,7 +161,7 @@ export default function HowLong({ canvas, boxes, strokes, width, height, zTop, z
   const nameOf = (b: Box): string => (b.text ?? '').split('\n')[0].trim() || t('reorgUntitled');
   const fill = (words: string, what: Record<string, string>): string => words.replace(/\{(\w+)\}/g, (m, k: string) => what[k] ?? m);
 
-  const byShip = mode !== 'ship' && !!way?.some((w) => w.boarded > 0);
+  const byShip = mode !== 'ship' && !!way?.some((w) => w.sea > 0);
   let line = '';
   if (stops.length === 1) line = fill(t('howFrom'), { from: nameOf(stops[0]) });
   else if (stops.length > 1) {
@@ -172,7 +172,8 @@ export default function HowLong({ canvas, boxes, strokes, width, height, zTop, z
       const far = farSaid(way.reduce((sum, w) => sum + w.length, 0) * per, unit);
       const days = march && (!byShip || sail) ? daysOf(way, per, march, sail ?? march) : null;
       if (!days) line = fill(t('howFar'), { from, to, far });
-      else if (!byShip) line = fill(t('howSays'), { from, to, far, days: sayDays(days.own, t), mode: by });
+      // where the whole of it is water, the days are the ship's alone and nothing is said to be on foot
+      else if (!byShip || !days.own) line = fill(t('howSays'), { from, to, far, days: sayDays(byShip ? days.water : days.own, t), mode: byShip ? t(SAID.ship) : by });
       else {
         // in two, each in halves, and the sum of the two is the whole: "9 days: 4 on foot, 5 by ship."
         const part = (n: number): string => { const got = daysSaid(inHalves(n) || n); return got.kind === 'days' ? got.n : sayDays(inHalves(n) || n, t); };

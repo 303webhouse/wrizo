@@ -258,7 +258,9 @@ function fordsOn(c: Country, path: readonly number[], mode: Mode): number {
 
 /** where no way goes by land: to the shore, a ship over the water, and ashore on the far side; at a place of hers on the shore where one is on the way or a short way off it */
 function overWater(c: Country, from: Pt, to: Pt, mode: Exclude<Mode, 'ship'>, w: Weights): Way | null {
-  const NH = c.nh, N = NW * NH, start = nearestSquare(c, from, mode), goal = nearestSquare(c, to, mode);
+  const NH = c.nh, N = NW * NH;
+  // an end out in open water, with no ground of hers within reach, is sailed to or from: the search starts, or ends, aboard
+  const [start, goal] = [from, to].map((p) => { const dry = nearestSquare(c, p, mode), wetOne = dry < 0 ? nearestSquare(c, p, 'ship') : -1; return dry >= 0 ? dry : wetOne >= 0 ? N + wetOne : -1; });
   if (start < 0 || goal < 0) return null;
   const wet = (k: number): boolean => !!(c.flags[k] & SEA);
   // her places on the shore: the land about each of them
@@ -275,7 +277,7 @@ function overWater(c: Country, from: Pt, to: Pt, mode: Exclude<Mode, 'ship'>, w:
   }
   // a square twice: ashore (k) and aboard (N + k)
   const cost = new Float64Array(2 * N).fill(Infinity), back = new Int32Array(2 * N).fill(-1), done = new Uint8Array(2 * N), open = heap();
-  const gx = goal % NW, gy = (goal - gx) / NW, least = Math.min(1 / SHARE[mode].road, w.sea);
+  const gx = (goal % N) % NW, gy = ((goal % N) - gx) / NW, least = Math.min(1 / SHARE[mode].road, w.sea);
   const ahead = (s: number): number => { const k = s % N, x = k % NW; return Math.hypot(x - gx, (k - x) / NW - gy) * CELL * least; };
   const reach = (from: number, s: number, step: number) => { if (!done[s] && cost[from] + step < cost[s]) { cost[s] = cost[from] + step; back[s] = from; open.push(s, cost[s] + ahead(s)); } };
   cost[start] = 0; open.push(start, ahead(start));
@@ -393,7 +395,7 @@ export function farSaid(distance: number, u: Unit): string {
 /** her ways' days, in two: what goes by her own manner (with its fords), and what a ship takes her on (with the going aboard and ashore). `per`: her units to a unit of the sheet; `march`, `ship`: units a day */
 export function daysOf(ways: readonly Way[], per: number, march: number, ship: number): { own: number; water: number } {
   let own = 0, water = 0;
-  for (const w of ways) { own += (w.effort * per) / march + w.fords * FORD_DAYS; if (w.boarded) water += (w.sea * per) / ship + w.boarded * BOARD_DAYS; }
+  for (const w of ways) { own += (w.effort * per) / march + w.fords * FORD_DAYS; if (w.sea) water += (w.sea * per) / ship + w.boarded * BOARD_DAYS; }
   return { own, water };
 }
 /** whole days or halves, whole from ten */

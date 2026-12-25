@@ -15,6 +15,7 @@
 //   H13 at 1366 the line stands inside the Map and over nothing of the Ruler's row
 //   H15 on Flux's dark land the Ruler's own measure shows too, 3 to 1 or better, and its words read (Fable, Dec 24, 11:18 pm)
 //   H14 where there is no way at all (a river her cart cannot cross, no sea to go round) it says so, and no number
+//   H16 a place out in open water, with no dry ground within reach, is reached by ship, and the line says so
 // The frames go to $RUNNER_TEMP/suite/map-how-long-dec24. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-how-long-dec24.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -58,6 +59,7 @@ const map = (held, places, words) => ({ boxes: [{ id: 'meta', kind: 'board-meta'
 const MAIN = [place('varn', 'Varn', 0.2, 0.25), place('ford', "Orrin's Ford", 0.6, 0.25), place('tarn', 'Tarn', 0.6, 0.45), place('east', 'Eastreach', 0.71, 0.3), place('isle', 'Hale', 0.86, 0.3)];
 const BOARDS = {
   'hl-main': map(LAND, MAIN, '10 miles'),
+  'hl-rock': map(LAND, [place('east', 'Eastreach', 0.71, 0.3), place('rock', 'Gull Rock', 0.79, 0.45), place('reef', 'Far Reef', 0.79, 0.3)], '10 miles'),
   // a Map with no land of its own, a river of hers across it from top to bottom
   'hl-wall': (() => { const b = map(LAND, [place('a', 'Varn', 0.2, 0.25), place('b', 'Selle', 0.6, 0.25)], '10 miles'); delete b.boxes[0].land; b.strokes.push({ points: Array.from({ length: 60 }, (_, i) => ({ x: 0.45, y: (2 * i) / 59 })), line: 'river' }); return b; })(),
   'hl-none': map(LAND, [place('varn', 'Varn', 0.2, 0.25), place('ford', "Orrin's Ford", 0.6, 0.25)]),
@@ -276,6 +278,16 @@ await withHarness(async (app) => {
 
   ok('H15 on Flux’s dark land the Ruler’s own measure shows, 3 to 1 or better against the ground under it, and its words read (4.5 to 1)', !!ruled && ruled.median >= 3 && ruled.words >= 4.5, J(ruled));
 
+  // a place out in the strait: she sails to it, and from one such place to another
+  await open('hl-rock'); await ruler();
+  await pick('east'); await pick('rock', 1500);
+  const toRock = await said();
+  await press('[data-howlong-clear]', 500);
+  await pick('rock'); await pick('reef', 1500);
+  const between = await said();
+  ok('H16 a place out in open water is reached by ship, and the line says so', /^Eastreach to Gull Rock: \d+ miles\b.*\bby ship\.$/i.test(toRock.line ?? '') && !!toRock.road
+    && /^Gull Rock to Far Reef: \d+ miles, (a few hours|half a day|1 day|[\d½]+ days) by ship\.$/i.test(between.line ?? ''), J({ toRock: toRock.line, between: between.line }));
+
   await app.emulateDpr(1, 1366, 768);
   await fresh('plateau');
   await open('hl-road'); await ruler();
@@ -287,6 +299,6 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
-const failed = checks.filter((c) => !c.pass).length, short = checks.length !== 15;
+const failed = checks.filter((c) => !c.pass).length, short = checks.length !== 16;
 console.log(failed || short ? `MAP-HOW-LONG VERIFY: FAIL (${failed} of ${checks.length})` : `MAP-HOW-LONG VERIFY: PASS (${checks.length} checks)`);
 process.exit(failed || short ? 1 : 0);
