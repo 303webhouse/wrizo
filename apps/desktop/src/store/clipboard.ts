@@ -60,7 +60,7 @@ export async function readClipboardData(): Promise<DataTransfer | null> {
     const data = new DataTransfer();
     for (const item of await navigator.clipboard.read()) for (const type of item.types) {
       const blob = await item.getType(type);
-      if (type.startsWith('image/')) data.items.add(new File([blob], 'pasted', { type })); else if (type === 'text/plain' || type === 'text/html') data.setData(type, await blob.text());
+      if (type.startsWith('image/')) data.items.add(new File([blob], 'pasted', { type })); else if (type === 'text/plain' || type === 'text/html') data.setData(type, new TextDecoder().decode(await blob.arrayBuffer()));
     }
     return data;
   } catch { return null; }
