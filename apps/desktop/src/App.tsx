@@ -21,7 +21,7 @@ import { DeskRail } from './components/DeskRail';
 import { NewNoteBox } from './components/notes/NewNoteBox';
 import { JournalMoved } from './components/notes/JournalMoved';
 import { getOrCreateNotesBoard } from './store/notes';
-import { TagView } from './reorg/tags/TagView';
+import { comeByThemselves, later } from './components/later';
 import { NOTES_GATE } from './store/notesGate';
 import { CreateProject } from './pages/CreateProject';
 import { LegacyProjectRedirect } from './components/LegacyProjectRedirect';
@@ -55,6 +55,7 @@ import { createStartAsk } from './store/startAsk';
 import { IntakeShelfNote } from './components/IntakeShelfNote';
 import { NewBoardHost } from './reorg/boardKinds/NewBoardDialog';
 import { closeNewBoard } from './reorg/boardKinds/newBoardAsk';
+import { NewWindowHost } from './reorg/newWindow/NewWindow';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
 import { startSync, stopSync, syncForSignOut, clearLastSyncAt, getRejectedRecords, onSessionEnded } from './store/sync';
@@ -90,9 +91,11 @@ import { ProjectRoomHost } from './reorg/room/ProjectRoom';
 const WorldRoom = lazy(() => import('./reorg/world/WorldRoom'));
 const CharacterRoom = lazy(() => import('./reorg/character/CharacterRoom'));   // one person at full size (VISUAL-B)
 const ImportNotes = lazy(() => import('./pages/ImportNotes'));
+const TagView = later(6, () => import('./reorg/tags/TagView').then((m) => m.TagView));
 import { closeRoom } from './reorg/room/roomDoor';
 import { PLANS_GATE } from './store/plansGate';
 import { useSizeT } from './store/sizeT';
+import { FindOrDo } from './reorg/find/FindOrDo';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -205,6 +208,15 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
   const railSlot = deskFrameActive ? slotEl : null;
   const moreRef = useRef<HTMLButtonElement>(null);
   const [menuAt, setMenuAt] = useState<{ left: number; bottom: number } | null>(null);
+  // ONE AT A TIME, BOTH WAYS (piece O; Fable, Dec 25, 2:59 am): on the rail the dots' rows shut on Escape, and on a press anywhere else (another rail door, the page)
+  useEffect(() => {
+    if (!menuOpen || !railSlot) return undefined;
+    const away = (e: Event) => { const to = e.target as Element | null; if (!to?.closest?.('[data-rail-more-menu], .wz-rail-more')) setMenuOpen(false); };
+    const esc = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setMenuOpen(false); moreRef.current?.focus(); } };
+    document.addEventListener('click', away, true);
+    document.addEventListener('keydown', esc, true);
+    return () => { document.removeEventListener('click', away, true); document.removeEventListener('keydown', esc, true); };
+  }, [menuOpen, railSlot]);
   useLayoutEffect(() => {
     if (!menuOpen || !railSlot) { setMenuAt(null); return; }
     const place = () => {
@@ -221,12 +233,13 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
   if (gateActive) return null;
 
   const deskMenu = (inRail: boolean) => (
-    <div className="gh-corner-menu" role="menu" style={inRail ? { position: 'static' } : undefined}>
+    // on the rail (piece O): three rows, an icon and a word each
+    <div className={`gh-corner-menu${inRail ? ' wz-dots' : ''}`} role="menu" style={inRail ? { position: 'static' } : undefined}>
       <FullscreenToggle />
       <SyncIndicator />
       {/* the door to Keyboard Shortcuts (wave four, section 7): where the new rail stands, which is where Settings holds the page (the old look keeps its menu as it was) */}
-      {inRail && <button type="button" className="gh-corner-keys" data-shortcuts-door aria-label={t('keysTitle')} title={t('keysTitle')} onClick={() => { setMenuOpen(false); openShortcuts(); }}><span aria-hidden="true">?</span></button>}
-      {authed && <button type="button" onClick={onLogout} disabled={signingOut}>{signingOut ? 'Signing out\u2026' : 'Sign Out'}</button>}
+      {inRail && <button type="button" className="gh-corner-keys" data-shortcuts-door onClick={() => { setMenuOpen(false); openShortcuts(); }}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M1.500 4h13v8h-13zM4 6.500h1M7.500 6.500h1M11 6.500h1M5 9.500h6" /></svg><span>{t('keysTitle')}</span></button>}
+      {authed && <button type="button" data-dots-signout onClick={onLogout} disabled={signingOut}>{inRail && <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M6 2.500H2.500v11H6M10 5l3 3-3 3M13 8H6" /></svg>}<span>{signingOut ? 'Signing out\u2026' : 'Sign Out'}</span></button>}
     </div>
   );
   if (railSlot) {
@@ -235,7 +248,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
         {createPortal(
           <button ref={moreRef} type="button" className={`gh-corner-glyph wz-strip-item wz-rail-more${menuOpen ? ' active' : ''}`} data-chrome-receded={isWriting ? 'true' : 'false'}
             data-zig={moreZig ?? undefined} data-rail-word="Desk menu"
-            aria-label="Desk menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>
+            aria-label="Desk menu" aria-expanded={menuOpen} onClick={() => { if (!menuOpen) window.dispatchEvent(new Event('wz:close-popout')); setMenuOpen(v => !v); }}>
             <span className="wz-strip-glyph" aria-hidden="true">⋯</span>
           </button>, railSlot)}
         {menuOpen && menuAt && createPortal(
@@ -353,6 +366,8 @@ export function App() {
   useSizeT();   // --wz-t, the size tables' one rule (store/sizeAt.ts, styles/52-size-tokens.css)
   // installed once for the whole session (App.tsx mounts regardless of route or auth state), not tied to SyncIndicator's own mount, which renders in more than one place; see beforeUnloadGuard.ts for the reasoning and the Electron exclusion [App §3]
   useEffect(() => installBeforeUnloadGuard(), []);
+  // the parts that wait (the Board first) come by themselves once the page is up and quiet (components/later.tsx)
+  useEffect(() => comeByThemselves(), []);
 
   useEffect(() => {
     let active = true;
@@ -543,6 +558,7 @@ export function App() {
         {/* BOARD CONTEXT MENU: the one small menu and the one "Send to Trash?" dialog, mounted once - every surface asks for them through store/contextMenu.ts and store/deleteGate.ts */}
         <CoveredPop part="ctx" close={closeContextMenu}><ContextMenuHost /></CoveredPop>
         <CoveredPop part="delete" close={() => { resolveDelete(false); cancelPageAct(); }}><DeleteDialog /><PageActDialog /></CoveredPop>
+      <FindOrDo />
         {/* HELP BUTTONS: the one shared "?" sentence overlay, mounted once - every HelpButton asks for it through store/help.ts. An overlay beside the routes, never inside one: it cannot move or resize the page. */}
         <CoveredPop part="help" close={closeHelp}><HelpPop /></CoveredPop>
         {/* DELETE FOR GOOD: the in-app typed confirmation for the account-wide paths (change 1), and the quiet line when a page open here was
@@ -564,6 +580,8 @@ export function App() {
         <CoveredPop part="kept"><KeptWordsAsk user={authState === 'authed' ? getCurrentUser()?.id ?? null : null} />{INTAKE_GATE && <IntakeShelfNote />}</CoveredPop>
         {/* NEW BOARD (step 4 S1, behind ?plans=1): the one dialog its doors ask for */}
         {PLANS_GATE && <CoveredPop part="newboard" close={closeNewBoard}><NewBoardHost /></CoveredPop>}
+        {/* THE ONE WINDOW BEHIND EVERY + NEW (PRESETS-B; the menu review, piece F) */}
+        <NewWindowHost />
         {/* B10.1 - the stale-client banner: App level, every route and auth state; a portal, so it displaces nothing. */}
         <CoveredPop part="stale"><StaleClientBanner /></CoveredPop>
         <AppMain>

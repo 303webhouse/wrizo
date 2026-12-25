@@ -32,12 +32,14 @@ const MARK: Record<Look, string> = { b: '**', i: '*', u: '__', s: '~~', sup: '^'
 const KIND: Record<Look, MarkRun['kind']> = { b: 'bold', i: 'italic', u: 'underline', s: 'strike', sup: 'sup', sub: 'sub' };
 const looksOf = (r: Run): Look[] => LOOKS.filter((k) => r[k] && !(k === 'sub' && r.sup));
 
+/** A code point Unicode gives to no character: a Scrivener project's comment ends ride in the words as these (store/importFile/scrivRtf.ts) and are taken out again before anything is kept. */
+const unseen = (c: string): boolean => c >= '\uFDD0' && c <= '\uFDEF';
 /** Her characters as they are: every mark character escaped, as the page escapes what she types (store/hiddenMarks.ts escapeTyped). */
 const literal = (t: string, atStart: boolean): string => {
   let out = '', start = atStart;
   for (const c of t) {
     if ('\\*_~^[]'.includes(c) || (start && (c === '#' || c === '-' || c === '>'))) out += `\\${c}`; else out += c;
-    if (c !== '\t') start = false;
+    if (c !== '\t' && !unseen(c)) start = false;
   }
   return out;
 };
@@ -48,6 +50,7 @@ const written = (bits: readonly Bit[]): string => {
   const open: Look[] = [];
   const close = (keep: number) => { while (open.length > keep) out += MARK[open.pop()!]; };
   for (const bit of bits) {
+    if (!bit.marker && /^[\uFDD0-\uFDEF]+$/.test(bit.text)) { out += bit.text; continue; }
     const space = !bit.marker && /^\s+$/.test(bit.text);
     if (space) { close(0); out += bit.text; if (!/^\t+$/.test(bit.text)) atStart = false; continue; }
     let k = 0;
@@ -327,6 +330,9 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
   const body = chunks.filter((c) => c.lines.length).map((c) => c.lines.join('\n')).join('\n\n');
   return { text: writeNotes(body, notes), pictures, tables, notes: notes.length };
 }
+/** One document's blocks as the page writes them, all of them one Section (a Scrivener project's: store/importFile/scriv.ts). */
+export const pageText = (read: ReadFile, keepPictures: boolean): { text: string; pictures: PlanPicture[]; tables: number; notes: number } =>
+  textOf(read, read.blocks.map((b, k) => ({ b, k })), keepPictures, new Set<number>(), false);
 /** A kept picture's own line on the Page. */
 export const figureLine = (id: string, p: PlanPicture): string => makePicture(id, p.w || 640, p.h || 480, p.caption, [['alt', p.alt], ['note', p.note]]) ?? '';
 /** The words of a Section as the Page will count them (a picture's caption among them). */

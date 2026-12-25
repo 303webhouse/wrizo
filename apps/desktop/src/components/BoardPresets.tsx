@@ -12,6 +12,7 @@ import { CardMap, deckMap, visualMap } from './CardMap';
 import { DoorArt } from '../reorg/doors/doorArt';
 import { searchWordsOf, VISUAL_SEARCH, PEOPLE_SEARCH, PLACES_SEARCH, WORLD_SEARCH } from '../reorg/searchWords';
 import type { KindsRow } from '../decks/people';
+import { DOOR_ROOMS } from './boardDoorRooms';
 
 // A BOARD'S PRESETS (PRESETS-B; Fable, Dec 4, 5:05 pm, on Nick's "less overwhelming and 'listy'"): a search field, a few doors (the New list's own cards, art and order, as far as they fit a Board), and the open door's presets as cards.
 // One door open at a time and the others stay in view; the Guide is a door. The same structure in every theme; only the dress differs (styles/26-new-doors.css for the doors, styles/38-board-presets.css for the rest).
@@ -23,10 +24,7 @@ import type { KindsRow } from '../decks/people';
 export type BoardDoor = 'story' | 'script' | 'paper' | 'work' | 'visual';
 type Door = BoardDoor | 'guide';
 
-// which of the deck groups (decks/formCounts.ts) stand behind each door, and the small heading where a door holds two
-export const DOOR_ROOMS: Readonly<Record<Exclude<BoardDoor, 'visual'>, readonly DeckRoom[]>> = {
-  story: ['fiction', 'speculative', 'every'], script: ['screen'], paper: ['academy'], work: ['business', 'newsroom'],
-};
+// the small heading where a door holds two groups (which groups: ./boardDoorRooms.ts)
 const ROOM_HEAD: Partial<Record<DeckRoom, DeskTermId>> = { business: 'deckRoomBusiness', newsroom: 'deckRoomNewsroom' };
 const WORD: Record<Door, DeskTermId> = { story: 'doorStory', script: 'doorScript', paper: 'doorPaper', work: 'doorWork', visual: 'visualHeading', guide: 'guideRow' };
 const HINT: Record<Door, DeskTermId> = { story: 'doorHintStory', script: 'doorHintScript', paper: 'doorHintPaper', work: 'doorHintWork', visual: 'boardPresetsVisualHint', guide: 'doorHintGuide' };

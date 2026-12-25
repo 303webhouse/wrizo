@@ -1,7 +1,7 @@
 // FOLLOW A PERSON ACROSS HER MAP (MAPS; Fable, Dec 24, follow-a-person-brief-dec24.md). In the World room, with a person chosen, one mark on the Map's head: their road draws itself over the Map, stop by
 // stop, in the Timeline's order. What counts as a stop is store/followRoad.ts's, which reads her Cards and writes nothing; so does this. Her Cards are read only once she has chosen a person, and again only
 // when a Board of hers changes. While a road stands, another person's name pressed adds theirs; where one event speaks of two of them at one place, a double ring. Escape or the mark takes it all away.
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { InkTip } from '../../../components/ink/InkTip';
 import { landRecord } from '../../../store/boardLand';
@@ -14,8 +14,11 @@ import type { WorldBoard } from '../../../store/worldRoom';
 import { lookInForce } from '../looks/names';
 import { FollowDoor } from './FollowDoor';
 import { useLift } from './lift';
+import { useLegDays } from './useLegDays';
+import { sayDays } from '../howlong/way';
 import { RoadLegs, RoadStops, stepsOf, type Drawing } from './RoadDrawing';
 import { stand } from './standing';
+import { stepAside, stepBack } from './stepAside';
 import './follow.css';
 
 const STEP_MS = 1100, STILL_MS = 1500;
@@ -173,12 +176,15 @@ export default function WorldFollow({ room, boards, people, map, timeline, chose
     return () => marked.forEach((row) => { delete row.dataset.followed; row.style.removeProperty('--wz-follow-row'); });
   });
 
+  // each leg's days, small beside it (How Long Does It Take?)
+  const legDays = useLegDays(standing ? map : null, f, following, sig, size.w ? Math.ceil((size.h / size.w) * 1600) : 1000);
+  const daysSaidOf = (key: string): string | undefined => { const n = legDays.get(key); return n === undefined ? undefined : sayDays(n, t); };
   const events = useMemo(() => new Map((f?.events ?? []).map((e) => [e.card, e] as const)), [f]);
   const said = (card: string): string => { const e = events.get(card); return e ? [e.when, e.name || t('reorgUntitled')].filter(Boolean).join(' · ') : ''; };
   const tipOf = (cards: readonly string[]): string => cards.map(said).join('; ');
   const drawn = (w: number, h: number, s: number, night: boolean): Drawing => ({
     f: f!, following, steps, upTo: play && !still() ? play.step : steps.length, drawing: play?.running && !still() ? play.step : null,
-    lit: here ? here.events : null, w, h, s, look, night, square, lift,
+    lit: here ? here.events : null, w, h, s, look, night, square, lift, days: daysSaidOf,
   });
 
   // only a picture she saves while the road stands carries it (looks/savePicture.tsx)
@@ -192,6 +198,16 @@ export default function WorldFollow({ room, boards, people, map, timeline, chose
   const marks = useRef<HTMLDivElement>(null);
   const { w, h, s, night } = size;
   const shown = !!(f && standing && canvas && w);
+
+  // where a ring stands, the place's name steps aside; again whenever the Board lays its places afresh, and back when the road is put away
+  useLayoutEffect(() => {
+    if (!shown || !canvas) return undefined;
+    stepAside(canvas);
+    let frame = 0;
+    const laid = new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => stepAside(canvas)); });
+    laid.observe(canvas, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'data-anchor'] });
+    return () => { laid.disconnect(); cancelAnimationFrame(frame); stepBack(canvas); };
+  });
 
   const door = offered && head ? createPortal(
     <FollowDoor name={t('followName').replace('{name}', () => nameOf(following[0] ?? chosenKey!))} on={standing} onPress={() => (standing ? end() : chosenKey && begin(chosenKey))}

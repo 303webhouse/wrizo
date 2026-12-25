@@ -34,6 +34,7 @@
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/my-presets-save.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 700)}]` : ''}`); };
@@ -70,8 +71,10 @@ async function openPlan(app, id, { plans = null, theme = 'machina' } = {}) {
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 20000 }).catch(() => {});
   await sleep(900);
-  if (!await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) { await press(app, '.wz-tutor-grip'); await sleep(700); }
-  await press(app, '#wz-tutor-tab-plan');
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+  //> if (!await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) { await press(app, '.wz-tutor-grip'); await sleep(700); }
+  //> await press(app, '#wz-tutor-tab-plan');
+  await menuAt(app, 'right', 'plan');
   await app.waitFor("!!document.querySelector('[data-back-plan]')", { label: 'the Plan tab', timeout: 10000 }).catch(() => {});
   await sleep(500);
 }

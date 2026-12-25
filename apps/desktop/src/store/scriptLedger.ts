@@ -1,5 +1,5 @@
 import type { ScriptEl, ScriptElType } from '../types';
-import { widthChFor, spaceBeforeFor } from './scriptMetrics';
+import { widthChFor, spaceBeforeFor, headLinesFor, type ScriptForm } from './scriptMetrics';
 import { contdCue } from './scriptSmartText';
 
 // lineLedger: a pure function from a screenplay to the lines it occupies, from scriptMetrics' declared constants (never runtime `ch`), returning a structure the paginator needs, not a count [scriptLedger §1]
@@ -125,22 +125,22 @@ function wrapSegmentLines(segment: string, width: number): string[] {
 }
 
 // one LedgerEntry per element, in document order; pure and synchronous [scriptLedger §7]
-export function lineLedger(elements: ScriptEl[]): LedgerEntry[] {
+export function lineLedger(elements: ScriptEl[], form?: ScriptForm): LedgerEntry[] {
   let speech: string | null = null;
   let contdLines = 0;
   return elements.map((el) => {
     // a speech is a cue and the parentheticals and dialogue that follow it; any other line ends it
-    if (el.t === 'character') { speech = el.id; contdLines = wrappedLines(contdCue(el.text), widthChFor('character')); }
+    if (el.t === 'character') { speech = el.id; contdLines = wrappedLines(contdCue(el.text), widthChFor('character', form)); }
     else if (el.t !== 'paren' && el.t !== 'dialogue') { speech = null; contdLines = 0; }
     // SC2 S2b — through the TOTAL lookups (scriptMetrics.ts). A doc carrying an
     // element type this build has no row for used to produce `undefined` here,
     // and `undefined` in the paginator's arithmetic is NaN, which paginates
     // every element onto a page of its own. Named at the seam, not caught later.
-    const wrapped = wrapToLines(el.text, widthChFor(el.t));
+    const wrapped = wrapToLines(el.text, widthChFor(el.t, form));
     return {
       id: el.id,
       t: el.t,
-      lines: Math.max(1, wrapped.length),
+      lines: Math.max(1, wrapped.length) + headLinesFor(el.t, form),
       spaceBefore: spaceBeforeFor(el.t),
       mayBreak: el.t === 'action' || el.t === 'dialogue',
       speech,

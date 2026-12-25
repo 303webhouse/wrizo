@@ -2,6 +2,8 @@
 // what lies over a Sheet on the Board. Pure: nothing is drawn and nothing is saved here. The screen and the video are components/animatic.
 import type { Box, SheetShape } from '../types';
 import { bareWords } from './boardSheets';
+import { shapeOf } from './ink';
+import { readingOrder } from './inkFrame';
 import { liveBoxes } from './boxTombstones';
 import { sheetOf } from './inkSheet';
 import { wordCount } from './wordCount';
@@ -9,7 +11,7 @@ import { wordCount } from './wordCount';
 export type Move = 'push' | 'pull' | 'left' | 'right' | 'up' | 'down' | 'hold';
 export type Comes = 'dissolve' | 'fade';
 export interface Read { /** her note without the time and the camera words */ note: string; /** the time she wrote, if she wrote one */ seconds: number | null; move: Move | null; comes: Comes | null }
-export interface Frame { sheet: Box; shape: SheetShape; note: string; seconds: number; move: Move | null; comes: Comes | null; /** her pictures and text Cards that lie over it, lowest first */ over: Box[] }
+export interface Frame { sheet: Box; shape: SheetShape; note: string; seconds: number; /** she wrote the time herself */ written: boolean; move: Move | null; comes: Comes | null; /** her pictures and text Cards that lie over it, lowest first */ over: Box[] }
 
 // ---- the order: as she laid them ----
 /** Row by row from the top, each row from the left (from the right for manga). Two Sheets are in one row when their tops differ by less than half the smaller one's height. */
@@ -97,11 +99,10 @@ export const secondsFor = (note: string, written: number | null): number => writ
 
 // ---- what lies on a Sheet ----
 const shared = (a: Box, b: Box): number => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-const drawn = (s: Box): boolean => (s.strokes ?? []).some((k) => !k.eraser);
+export const drawnOn = (s: Box): boolean => (s.strokes ?? []).some((k) => !k.eraser);
 
-/** The frames she sees, in order. A Sheet with nothing drawn on it, nothing over it and an empty note is passed over. */
-export function framesOf(boxes: Box[], rightToLeft = false): Frame[] {
-  const sheets = orderOf(boxes, rightToLeft);
+/** For these Sheets: the Cards that lie over each (most of the Card's area on it), lowest first, and the typed Cards that are its note. */
+export function lyingOn(boxes: Box[], sheets: readonly Box[]): { over: Map<string, Box[]>; typed: Map<string, Box[]> } {
   const over = new Map<string, Box[]>(), typed = new Map<string, Box[]>();
   const put = (map: Map<string, Box[]>, id: string, b: Box) => { const had = map.get(id); if (had) had.push(b); else map.set(id, [b]); };
   for (const card of liveBoxes(boxes)) {
@@ -117,13 +118,21 @@ export function framesOf(boxes: Box[], rightToLeft = false): Frame[] {
     const far = (s: Box): number => Math.hypot(s.x + s.w / 2 - (card.x + card.w / 2), s.y + s.h - card.y);
     put(typed, mine.reduce((a, b) => (far(b) < far(a) ? b : a)).id, card);
   }
+  for (const list of over.values()) list.sort((a, b) => a.z - b.z);
+  return { over, typed };
+}
+
+/** The frames she sees, in order. A Sheet with nothing drawn on it, nothing over it and an empty note is passed over. */
+export function framesOf(boxes: Box[], rightToLeft = false): Frame[] {
+  const sheets = orderOf(boxes, rightToLeft);
+  const { over, typed } = lyingOn(boxes, sheets);
   const out: Frame[] = [];
   for (const sheet of sheets) {
     const words = (typed.get(sheet.id) ?? []).sort((a, b) => a.y - b.y || a.x - b.x).map((b) => b.text!.trim()).join('\n');
-    const lying = (over.get(sheet.id) ?? []).sort((a, b) => a.z - b.z);
-    if (!words && !lying.length && !drawn(sheet)) continue;
+    const lying = over.get(sheet.id) ?? [];
+    if (!words && !lying.length && !drawnOn(sheet)) continue;
     const read = readNote(words);
-    out.push({ sheet, shape: sheetOf(sheet)!, note: read.note, seconds: secondsFor(read.note, read.seconds), move: read.move, comes: read.comes, over: lying });
+    out.push({ sheet, shape: sheetOf(sheet)!, note: read.note, seconds: secondsFor(read.note, read.seconds), written: read.seconds !== null, move: read.move, comes: read.comes, over: lying });
   }
   return out;
 }
@@ -135,6 +144,62 @@ export function startAt(frames: readonly Frame[], boxes: Box[], selectedId: stri
   if (from < 0) return 0;
   const i = frames.findIndex((f) => order.indexOf(f.sheet.id) >= from);
   return i < 0 ? 0 : i;
+}
+
+// ---- panel by panel (Fable, Dec 24, 7:36 pm): on a comic page the camera goes from panel to panel ----
+/** A stretch of a Sheet, in the Sheet's own widths. */
+export interface Rect { x: number; y: number; w: number; h: number }
+const SMALLEST = 0.12;   // a mark smaller than this, either way, is no panel
+const inside = (a: Rect, b: Rect): number => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+
+/** Every frame or rectangle of hers that could be a panel: none too small, none inside another. */
+export function panelRects(sheet: Box): Rect[] {
+  const rects = (sheet.strokes ?? []).flatMap((k) => {
+    const s = k.eraser ? null : shapeOf(k);
+    return s && (s.kind === 'frame' || s.kind === 'box') ? [{ x: Math.min(s.a.x, s.b.x), y: Math.min(s.a.y, s.b.y), w: Math.abs(s.b.x - s.a.x), h: Math.abs(s.b.y - s.a.y) }] : [];
+  }).filter((r) => r.w >= SMALLEST && r.h >= SMALLEST);
+  const kept: Rect[] = [];
+  for (const r of rects.sort((a, b) => b.w * b.h - a.w * a.h)) if (!kept.some((k) => inside(r, k) > 0.8 * r.w * r.h)) kept.push(r);
+  return kept;
+}
+
+/** The panels she drew on a page or a spread Sheet, in the order they are read: her frames (drawn or cut) and rectangles. What stands inside one is part of its picture; fewer than two and the page stands whole. */
+export function panelsOf(frame: Pick<Frame, 'sheet' | 'shape'>, rightToLeft = false): Rect[] {
+  if (frame.shape === 'frame') return [];
+  const kept = panelRects(frame.sheet);
+  if (kept.length < 2) return [];
+  // the order her frames are numbered in (store/inkFrame.ts): tiers from the top, within a tier from the left; for manga the page is read in a mirror
+  const read = readingOrder(kept.map((r) => ({ points: [], shape: { kind: 'frame' as const, a: { x: rightToLeft ? 1 - r.x - r.w : r.x, y: r.y }, b: { x: rightToLeft ? 1 - r.x : r.x + r.w, y: r.y + r.h } } })));
+  return read.map((i) => kept[i]!);
+}
+
+/** The words lettered inside this stretch of the page: her balloons and captions, and the Cards laid there. */
+function letteredIn(frame: Frame, r: Rect): number {
+  const holds = (x: number, y: number) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+  const letters = (frame.sheet.strokes ?? []).flatMap((k) => (k.letter && !k.eraser && holds((k.letter.a.x + k.letter.b.x) / 2, (k.letter.a.y + k.letter.b.y) / 2) ? [k.letter.text] : []));
+  const cards = frame.over.flatMap((b) => (b.text && holds((b.x + b.w / 2 - frame.sheet.x) / frame.sheet.w, (b.y + b.h / 2 - frame.sheet.y) / frame.sheet.w) ? [bareWords([b.text])[0] ?? ''] : []));
+  return wordCount([...letters, ...cards].join('\n'));
+}
+
+/** One thing the camera holds on: a whole frame (`view` null), or one of its panels. */
+export interface Shot { /** the frame it is of */ f: number; view: Rect | null; seconds: number; move: Move | null; comes: Comes | null }
+
+/** What is shown, in order. A page with panels is seen whole for a second, then each panel fills the screen for as long as its lettering takes to read, two seconds at least and twelve at the most;
+ *  a time she wrote on the page is the page's whole time, shared the same way. */
+export function shotsOf(frames: readonly Frame[], opts: { panels: boolean; rightToLeft?: boolean }): Shot[] {
+  return frames.flatMap((frame, f): Shot[] => {
+    const panels = opts.panels ? panelsOf(frame, opts.rightToLeft) : [];
+    const { move, comes } = frame;
+    if (!panels.length) return [{ f, view: null, seconds: frame.seconds, move, comes }];
+    let times = panels.map((r) => Math.min(12, Math.max(2, letteredIn(frame, r) / 3))), whole = 1;
+    if (frame.written) {
+      whole = Math.min(1, frame.seconds / (panels.length + 1));
+      const sum = times.reduce((a, b) => a + b, 0);
+      times = times.map((t) => (t / sum) * (frame.seconds - whole));
+    }
+    // the walk from panel to panel is the camera's move on such a page: her Push or Pan rests
+    return [{ f, view: null, seconds: whole, move: null, comes }, ...panels.map((view, i) => ({ f, view, seconds: times[i]!, move: null, comes: null }))];
+  });
 }
 
 // ---- the clock ----

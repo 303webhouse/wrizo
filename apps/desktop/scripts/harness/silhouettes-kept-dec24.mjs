@@ -64,9 +64,14 @@ async function checks(over = {}) {
   const other = T.PALETTES.sets.find((q) => q.name !== set.name), p2 = T.pressed(sample, { set: T.PALETTES.sets.indexOf(other) }, T.PALETTES);
   const v1 = T.keepValue(sample), v2 = T.keepValue(p2);
   ok('P4 a press on another set after the keep changes nothing of what was kept (it is a value, not a link to her); a new Keep names the new set, and her skin and hair stay', T.personOfKept(v1).colours.main === set.main && v2.sil.colours.set === other.name && v2.sil.colours.skin === sample.colours.skin && v2.sil.colours.hair === sample.colours.hair && T.personOfKept(v2).colours.main === other.main, { was: set.name, now: v2.sil.colours.set });
+  // (INK, Dec 25) a newer release may keep a part this copy has no shape for: before this, drawing her stopped the Character screen ("This part could not be drawn")
+  const v0 = T.keepValue(sample), strange = ['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item'].map((k) => ({ ...v0, sil: { ...v0.sil, [k]: 'made-next-year' } })), was = J(strange);
+  const drawnAs = strange.map((v) => T.personOfKept(v)), plain = T.personOfKept({ ...v0, sil: { ...v0.sil, clothes: 'body', hair: 'none', beard: 'none', hat: 'none', item: 'none' } });
+  ok('P5 a part this copy has no shape for, any of the seven, is no person to draw (her initial stands), her value is as it was, and the body and "none" are still parts', drawnAs.every((x) => x === null) && J(strange) === was && !!plain, drawnAs.map((x) => !!x));
   return out;
 }
 const MUTANTS = [
+  ['a part with no shape is drawn anyway', mutK("if (!k || !drawable(k as Person)) return null;", "if (!k) return null;"), /^P5\b/],
   ['the set is not named', mutK("{ set, skin: c.skin, hair: c.hair }", "{ set: '', skin: c.skin, hair: c.hair }"), /^P1\b|^P2\b|^P4\b/],
   ['the skin is not kept', mutK("const { colours, ...rest } = k, set = colours ? pal.sets.find((q) => q.name === colours.set) : undefined;\n  return set && colours ? { ...rest, colours: { ...coloursOfSet(set), skin: colours.skin, hair: colours.hair } }", "const { colours, ...rest } = k, set = colours ? pal.sets.find((q) => q.name === colours.set) : undefined;\n  return set && colours ? { ...rest, colours: { ...coloursOfSet(set), hair: colours.hair } }"), /^P1\b/],
   ['the hair is not kept', mutK("skin: colours.skin, hair: colours.hair } }", "skin: colours.skin } }"), /^P1\b/],

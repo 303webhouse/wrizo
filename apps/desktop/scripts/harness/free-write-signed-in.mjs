@@ -46,7 +46,7 @@ const FAKE_SERVER = `(() => {
   const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
   window.fetch = async (url, init) => {
     const u = String(url);
-    if (u.includes('/auth/me')) { window.__srv.me += 1; return json({ id: 'u-fws', email: 'writer@example.invalid', name: 'Test' }); }
+    if (u.includes('/auth/me')) { window.__srv.me += 1; return json({ id: 'test-user', email: 'writer@example.invalid', name: 'Test' }); }
     if (u.includes('/api/sync')) {
       const body = JSON.parse((init && init.body) || '{}'); const now = new Date().toISOString(); const since = body.lastSyncAt || '';
       const pushed = (body.push && body.push.journalEntries) || [];

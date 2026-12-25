@@ -17,6 +17,8 @@ export interface PubNote { label: string; endnote: boolean; md: string; txt: str
 
 export interface PubPart {
   id: string;
+  /** an in-world document (store/storyDocs.ts): its view and its Word file wear the document's dress */
+  story?: 'letter' | 'newspaper' | 'log' | 'telegram';
   /** the writer's own name for the Part; '' when she gave none */
   name: string;
   /** 0 to 2: how far under the Part above it sits (the level as DRAWN) */

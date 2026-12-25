@@ -10,11 +10,14 @@ import { plainLines } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
 import { recordCopy } from '../../store/voiceWall';
 import { clampFrac, closeSplit, dragSplit, openSplit, setSplitWidth, useSplit, useSplitWidth, type SplitRef } from './splitStore';
-import { SplitBoard } from './SplitBoard';
+import { later } from '../../components/later';
 import { leaveForWorld } from '../world/worldTrip';
 import { characterPath, goingIn, takeBeside, waitBeside, whoOf } from '../character/door';
 import { faceKind } from '../CardFields';
 import { useIconTip } from '../../components/iconTip';
+
+// a Board beside her Page comes when she asks for one (components/later.tsx)
+const SplitBoard = later(4, () => import('./SplitBoard').then((m) => m.SplitBoard));
 
 // the whole World beside her Page (PRESETS-B; the World room brief, 3a): the room's table, fetched only when it is asked for
 const WorldBeside = lazy(() => import('../world/WorldRoom').then((m) => ({ default: m.WorldBeside })));

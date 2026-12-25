@@ -32,12 +32,12 @@ export type Tool =
   | 'lineSpacing' | 'styleGuide' | 'elements' | 'tags';
 /** TODAY'S WHOLE LIST, with the two the review adds to every ordinary type: Numbers (a tool of its own beside Bullets: having used one never brings back the other) and the Font box. */
 export const TOOLS: readonly Tool[] = ['bold', 'italic', 'underline', 'strike', 'superscript', 'subscript', 'heading', 'headingSteps', 'spacing', 'bullets', 'numbers', 'quote', 'indent', 'outdent', 'align', 'footnote', 'endnote', 'symbols', 'font'];
-/** Every action the formatter knows (store/draftFormat.ts FormatAction), as the tool it is: the check reads the union and fails on an action with no tool here. The symbols are a picker, not an action: they are in TOOLS and in no action. */
+/** Every action the formatter knows (store/draftFormat.ts FormatAction), as the tool it is: the check reads the union and fails on an action with no tool here. The symbols are a picker: its one action is the ⁂, a scene break put on a line of its own (EXPORT, Dec 25). */
 export const TOOL_OF_ACTION: Readonly<Record<string, Tool>> = {
   bold: 'bold', italic: 'italic', underline: 'underline', strike: 'strike', sup: 'superscript', sub: 'subscript', heading: 'heading', 'heading-up': 'headingSteps', 'heading-down': 'headingSteps', spacing: 'spacing',
   para: 'heading', h1: 'heading', h2: 'heading', h3: 'heading', bullet: 'bullets', 'bullet-circle': 'bullets', 'bullet-square': 'bullets', 'bullet-dash': 'bullets', 'bullet-arrow': 'bullets', 'bullet-tick': 'bullets',
   number: 'numbers', 'number-paren': 'numbers', 'number-lower-alpha': 'numbers', 'number-upper-alpha': 'numbers', 'number-lower-roman': 'numbers', 'number-upper-roman': 'numbers', 'number-outline': 'numbers', 'list-start-up': 'numbers', 'list-start-down': 'numbers', 'list-carry': 'numbers', quote: 'quote', indent: 'indent', outdent: 'outdent',
-  'block-indent': 'indent', 'block-outdent': 'outdent', 'align-left': 'align', 'align-center': 'align', 'align-right': 'align', footnote: 'footnote', endnote: 'endnote',
+  'block-indent': 'indent', 'block-outdent': 'outdent', 'align-left': 'align', 'align-center': 'align', 'align-right': 'align', footnote: 'footnote', endnote: 'endnote', 'scene-break': 'symbols',
 };
 /** WHAT IS OUT FRONT AND WHAT IS IN MORE, TYPE BY TYPE (Fable's round 2, Dec 22, 4:21 pm, section 3: "out front, in this order"). Out front is a list of GROUPS, in order (a row of buttons breaks between groups, never inside one); More is a list; what a type HIDES is its rows (below); every tool of the type is in exactly one of the three. Paragraph (the box) and H1 H2 H3 are the one `heading` tool: its look is the type's (`headingLook`). A kept tool (one she has used on the Page) stands out front in a group of its own at the end. */
 export interface Layout { front: readonly (readonly Tool[])[]; more: readonly Tool[]; headingLook: 'box' | 'buttons' }
@@ -83,7 +83,7 @@ const BUTTONS: Readonly<Record<HideRow, readonly Tool[]>> = {
 export const PRESET_TYPE: Readonly<Record<string, PageType>> = {
   'personal-essay': 'blank', 'lyric-essay': 'blank', 'collage-essay': 'blank',
   'poem': 'poem', 'poetry-collection': 'poem',
-  'screenplay-feature': 'script', 'tv-half-hour': 'script', 'tv-hour': 'script', 'short-film': 'script',
+  'screenplay-feature': 'script', 'tv-half-hour': 'script', 'tv-hour': 'script', 'short-film': 'script', 'stage-play': 'script', 'one-act-play': 'script', 'ten-minute-play': 'script',
   'short-story': 'story', 'novel': 'story', 'novella': 'story', 'flash-fiction': 'story', 'linked-stories': 'story', 'memoir': 'story', 'memoir-in-essays': 'story', 'treatment': 'story', 'series-bible': 'story',
   'podcast-episode': 'story', 'session-notes': 'story',
   'class-essay': 'paper', 'argumentative-essay': 'paper', 'academic-research': 'paper', 'literature-review': 'paper', 'thesis-or-dissertation': 'paper', 'lab-report': 'paper', 'research-proposal': 'paper',

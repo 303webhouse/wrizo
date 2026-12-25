@@ -2,8 +2,13 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { JournalEntry, StyleGuide } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow, getProject, subscribe } from '../store/persistence';
-import { applyPreset, applyQuickPreset, addSpecialPart, addWorldSection } from './docKindActs';
+import { flushNow, getJournalEntry, getProject, subscribe } from '../store/persistence';
+import { applyPreset, applyQuickPreset, addSpecialPart, addStorySection, addWorldSection } from './docKindActs';
+import { STORY_KINDS, type StoryKind } from '../store/storyDocs';
+import { useNavigate } from 'react-router-dom';
+import { routeForEntry } from '../store/routeForEntry';
+import { wantPartFocus } from './partFocus';
+import { StoryArt } from './storyArt';
 import { projectOfEntry } from './railData';
 import { worldIn } from './world/worldData';
 import { castOf } from '../store/cast';
@@ -16,6 +21,9 @@ import { PRESET_NOTES } from './presetNotes';
 import { PresetNoteButton } from './PresetNote';
 import { styleGuideOf } from './docSettings';
 
+// ONE PLUS (the menu review, piece F; Nick's yes, Dec 25): "Sections has one +, with the special ones and From a Preset behind it." The Presets button on the heading and the Special Sections button are
+// gone (rule 5: "Presets" and "Special Sections" stop being door words). Where a New button stands (New Section, New Scene) this is the small mark beside it; where none does (Revise) it is the + itself.
+// The history of what it replaces:
 // TWO DOORS IN PLACE OF THE KIND BOX (Fable, Dec 22, 8:26 pm; picture 09; round 2 section 6): PRESETS is a button on the Sections heading, SPECIAL SECTIONS a button beside New Section; the box that wore the
 // Doc's kind is gone, the Style Guide lives on the Text tab (./StyleSection.tsx on a Paper and an Article, ./StyleGuideRow.tsx in Page Settings elsewhere), and the old Presets list at the foot of Text goes for
 // every Page (./frontTabs.ts), so the page's own shapes are the first group of Presets in every theme. What follows is the history of the box these two replace.
@@ -36,16 +44,20 @@ export interface DocMenuHost {
   onPickStyleGuide?: (next: StyleGuide) => void;
   templates?: { key: string; label: string; selected?: boolean; onApply: () => void }[];
 }
-export type DocDoor = 'special' | 'presets';
-const DOOR_WORD: Record<DocDoor, 'reorgDocSpecialParts' | 'reorgDocPresets'> = { special: 'reorgDocSpecialParts', presets: 'reorgDocPresets' };
+const STORY_NAME: Record<StoryKind, 'storyLetter' | 'storyNewspaper' | 'storyLog' | 'storyTelegram'> = { letter: 'storyLetter', newspaper: 'storyNewspaper', log: 'storyLog', telegram: 'storyTelegram' };
+/** A New row the caller lends the list (a script's New Act). */
+export interface DocMenuExtra { key: string; label: string; attrs: Record<string, string>; run: () => void }
 const SPECIALS: readonly SpecialKind[] = ['title', 'abstract', 'toc', 'ack', 'sources', 'appendix', 'index'];
-const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay'];
-const GROUP_WORD = { academic: 'reorgPresetGroupAcademic', business: 'reorgPresetGroupBusiness', web: 'reorgPresetGroupWeb', creative: 'reorgPresetGroupCreative', screenplay: 'reorgPresetGroupScreenplay' } as const;
+const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay', 'stage'];
+const GROUP_WORD = { academic: 'reorgPresetGroupAcademic', business: 'reorgPresetGroupBusiness', web: 'reorgPresetGroupWeb', creative: 'reorgPresetGroupCreative', stage: 'reorgPresetGroupStage', screenplay: 'reorgPresetGroupScreenplay' } as const;
 
-export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: JournalEntry; docId: string | null; host?: DocMenuHost; beforeWrite: () => void; /** which door is drawn here */ door: DocDoor }) {
+export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }: { entry: JournalEntry; docId: string | null; host?: DocMenuHost; beforeWrite: () => void; /** no New button stands beside it */ alone?: boolean; extra?: DocMenuExtra[]; /** special ones not to offer: a script that has its Title Page */ without?: SpecialKind[] }) {
   const { t } = useDeskLexicon();
   const [open, setOpen] = useState(false);
-  const sub = open ? door : null;
+  // From a Preset turns down inside the list, and is shut again each time the list opens
+  const [presets, setPresets] = useState(false);
+  // a script's row stands at the foot of its list: with little room under it the list opens upward
+  const [up, setUp] = useState(false);
   // QUICK PRESET (item 14): the one field's text lives here and nowhere else (never stored); it is gone when the Presets list closes
   const [quickOpen, setQuickOpen] = useState(false);
   const [quickText, setQuickText] = useState('');
@@ -57,7 +69,7 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
   const keepsKind = !!entry.projectId && getProject(entry.projectId)?.kind === 'screenplay';
   const close = (focus: boolean) => { setOpen(false); if (focus) toggle.current?.focus(); };
 
-  useEffect(() => { if (!open || sub !== 'presets') { setQuickOpen(false); setQuickText(''); } }, [open, sub]);
+  useEffect(() => { if (!open) setPresets(false); if (!open || !presets) { setQuickOpen(false); setQuickText(''); } }, [open, presets]);
   useEffect(() => {
     if (!open) return;
     const press = (e: PointerEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false); };
@@ -71,9 +83,16 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
   // the Doc's own style guide (its record, else the page's own), followed live: it names the sources Part
   const guide: DocStyle = useSyncExternalStore(subscribe, () => styleGuideOf(entry.id) ?? 'none');
   const act = (run: () => void) => { beforeWrite(); run(); flushNow(); close(true); };
+  // an in-world document is for writing in: she goes to it (her move, so the menu keeps its place)
+  const navigate = useNavigate();
+  const story = (kind: StoryKind) => act(() => {
+    const made = addStorySection(entry.id, kind, t(STORY_NAME[kind]));
+    const target = made.ok && made.id !== entry.id ? getJournalEntry(made.id) : null;
+    if (target) { flushNow(); wantPartFocus(target.id); navigate(routeForEntry(target)); }
+  });
   // FROM YOUR WORLD (TRUST, Dec 24; store/worldSections.ts): only what her Project has a Board for, and never on a Script
   const fromWorld = ((): { people: { id: string; n: number } | null; time: { id: string; n: number } | null; map: { id: string; n: number } | null; sites: { id: string; n: number } | null; words: { id: string; n: number } | null } => {
-    const scope = open && sub === 'special' && !screenplay ? projectOfEntry(entry) : null;
+    const scope = open && !screenplay ? projectOfEntry(entry) : null;
     if (!scope) return { people: null, time: null, map: null, sites: null, words: null };
     const { boards, room } = worldIn(scope, t);
     const people = boards.find((b) => b.id === room.people.board), time = boards.find((b) => b.id === room.timeline.board);
@@ -89,20 +108,27 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
   const peopleBoard = fromWorld.people, timeBoard = fromWorld.time, mapBoard = fromWorld.map, placeBoard = fromWorld.sites, wordBoard = fromWorld.words;
 
   const onKey = (e: ReactKeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } };
-  const word = t(DOOR_WORD[door]);
+  const word = t('partsMore');
   return (
-    <div className="reorg-dockind" data-door={door} ref={wrap} onKeyDown={onKey}>
-      <button type="button" ref={toggle} className="reorg-dockind-btn" {...(door === 'presets' ? { 'data-doc-kind': '' } : { 'data-doc-menu-item': 'special' })} aria-haspopup="true" aria-expanded={open ? 'true' : 'false'}
-        onClick={() => setOpen((o) => !o)}>
-        <span>{word}</span>{door === 'special' && <span className="reorg-dockind-caret" aria-hidden="true">▾</span>}
+    <div className="reorg-dockind" data-door="more" data-up={up ? '' : undefined} ref={wrap} onKeyDown={onKey}>
+      <button type="button" ref={toggle} className="reorg-dockind-btn" data-doc-menu-item="special" aria-haspopup="true" aria-expanded={open ? 'true' : 'false'} aria-label={word} title={word}
+        onClick={() => { setUp(window.innerHeight - (toggle.current?.getBoundingClientRect().bottom ?? 0) < 260); setOpen((o) => !o); }}>
+        <span aria-hidden="true">{alone ? '+' : '▾'}</span>
       </button>
       {open && (
         <div className="reorg-dockind-menu" data-doc-menu="" data-drawn="" role="group" aria-label={word}>
           <div className="reorg-dockind-item">
-              {sub === 'special' && (
                 <div className="reorg-dockind-sub" data-doc-sub="special">
-                  {SPECIALS.filter((k) => (!screenplay || k === 'title') && specialName(k, guide) !== null).map((k) => (
+                  {extra?.map((x) => <button key={x.key} type="button" {...x.attrs} onClick={() => act(x.run)}>{x.label}</button>)}
+                  {SPECIALS.filter((k) => (!screenplay || k === 'title') && !without?.includes(k) && specialName(k, guide) !== null).map((k) => (
                     <button key={k} type="button" data-special-pick={k} onClick={() => act(() => { addSpecialPart(entry.id, k); })}>{specialName(k, guide)}</button>
+                  ))}
+                  {/* IN THE STORY (PRESETS-B, Dec 24): Sections that look like things out of the story, each a small picture of its page and its name */}
+                  {!screenplay && <div className="reorg-dockind-world" data-story-head="">{t('storyGroup')}</div>}
+                  {!screenplay && STORY_KINDS.map((k) => (
+                    <button key={k} type="button" className="reorg-dockind-story" data-story-pick={k} onClick={() => story(k)}>
+                      <StoryArt kind={k} /><span>{t(STORY_NAME[k])}</span>
+                    </button>
                   ))}
                   {(mapBoard || peopleBoard || timeBoard || placeBoard || wordBoard) && <div className="reorg-dockind-world" data-world-head="">{t('worldFrom')}</div>}
                   {mapBoard && (
@@ -136,8 +162,11 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
                     </button>
                   )}
                 </div>
-              )}
-              {sub === 'presets' && (
+              {/* the foot, under the list's one line: what fills the Page that is open (rule 5) */}
+              <button type="button" className="reorg-dockind-from" data-doc-kind="" aria-expanded={presets ? 'true' : 'false'} onClick={() => setPresets((o) => !o)}>
+                <span>{t('partsFromPreset')}</span><span className="reorg-dockind-caret reorg-turn" data-turned={presets ? '' : undefined} aria-hidden="true">›</span>
+              </button>
+              {presets && (
                 <div className="reorg-dockind-sub" data-doc-sub="presets">
                   {/* QUICK PRESET (PRESETS-B item 14; words PROPOSED): the top of the list. Her own Part names, one per line, added the way a preset's are; the list is not kept. */}
                   <button type="button" data-quick-preset="" aria-expanded={quickOpen ? 'true' : 'false'} onClick={() => setQuickOpen((o) => !o)}>{t('reorgQuickPreset')}</button>

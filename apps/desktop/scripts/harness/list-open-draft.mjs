@@ -21,6 +21,8 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/list-open-draft.mjs
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E - the Pages pop-out is the one list): a row of the list is what a Recent row was; its pin is a line of its ⋯. Each old line is kept verbatim (//>).
+import { rowMenu, pick, unfoldTo } from './one-list/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -35,7 +37,8 @@ const click = (sel) => `(() => { const b = document.querySelector(${q(sel)}); if
 const saved = (id) => `localStorage.getItem(${q(`wrizo-mode-page-${id}`)})`;
 const keep = (id, stage) => (stage ? `localStorage.setItem(${q(`wrizo-mode-page-${id}`)}, ${q(stage)})` : `localStorage.removeItem(${q(`wrizo-mode-page-${id}`)})`);
 const DOCS = '[data-reorg-rail] [data-category="reorg-docs"]';
-const row = (id) => `.wz-reorg-docs [data-reorg-group="recent"] [data-entry-id="${id}"] .wz-reorg-list-open`;
+//> const row = (id) => `.wz-reorg-docs [data-reorg-group="recent"] [data-entry-id="${id}"] .wz-reorg-list-open`;
+const row = (id) => `[data-onelist] [data-entry-id="${id}"] .wz-reorg-list-open`;
 
 // the page she starts from each time: a Project's page left in Draft, so the rail and the top rail stand
 async function home(app) {
@@ -51,14 +54,18 @@ const arrived = async (app, id) => {
   return { hash: await app.evalJs('location.hash'), stage: await app.evalJs(STAGE), saved: await app.evalJs(saved(id)) };
 };
 async function openDocs(app) {
-  if (!(await app.evalJs("!!document.querySelector('.wz-reorg-docs [data-reorg-group=\"recent\"]')"))) await app.evalJs(click(DOCS));
-  await app.waitFor("!!document.querySelector('.wz-reorg-docs [data-reorg-group=\"recent\"]')", { label: 'Docs', timeout: 8000 }).catch(() => {});
+  //> if (!(await app.evalJs("!!document.querySelector('.wz-reorg-docs [data-reorg-group=\"recent\"]')"))) await app.evalJs(click(DOCS));
+  if (!(await app.evalJs("!!document.querySelector('[data-onelist]')"))) await app.evalJs(click(DOCS));
+  //> await app.waitFor("!!document.querySelector('.wz-reorg-docs [data-reorg-group=\"recent\"]')", { label: 'Docs', timeout: 8000 }).catch(() => {});
+  await app.waitFor("!!document.querySelector('[data-onelist]')", { label: 'the list', timeout: 8000 }).catch(() => {});
   await sleep(400);
 }
 async function viaDocs(app, id, stage) {
   await home(app);
   await app.evalJs(`${keep(id, stage)}; null`);
   await openDocs(app);
+  //> const pressed = await app.evalJs(click(row(id)));
+  await unfoldTo(app, `[data-entry-id="${id}"]`);
   const pressed = await app.evalJs(click(row(id)));
   return { pressed, ...(await arrived(app, id)) };
 }
@@ -122,7 +129,8 @@ await withHarness(async (app) => {
   // PIN: pinned from the Docs row, opened from the rail
   await home(app);
   await openDocs(app);
-  const pinned = await app.evalJs(click('.wz-reorg-docs [data-reorg-group="recent"] [data-entry-id="lo-proj"] [data-reorg-pin-toggle="lo-proj"]'));
+  //> const pinned = await app.evalJs(click('.wz-reorg-docs [data-reorg-group="recent"] [data-entry-id="lo-proj"] [data-reorg-pin-toggle="lo-proj"]'));
+  const pinned = !!(await rowMenu(app, 'lo-proj')) && await pick(app, '/^Pin$/');
   await sleep(500);
   await app.evalJs(click(DOCS));
   await sleep(400);

@@ -38,7 +38,11 @@ const bulletOf = (mark: string): Bullet => (/^[o◦○]/.test(mark) ? 'bullet-ci
 
 const sameStyle = (a: Run, b: Style): boolean => !a.note && !!a.b === !!b.b && !!a.i === !!b.i && !!a.u === !!b.u && !!a.s === !!b.s && !!a.sup === !!b.sup && !!a.sub === !!b.sub;
 
-export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: number, of: number) => Promise<void> } = {}): Promise<ReadFile> {
+/** `control`: a word of the caller's own, put into a copy of the file, stands for letters of its own (null: the word is read as any other). `at`: letters to stand at places of the document's text,
+ *  counted as the program that wrote it counts them (a paragraph's end is one). A Scrivener project's comments come in by these (store/importFile/scrivRtf.ts). */
+export interface RtfMarks { control?: (word: string, value: number) => string | null; at?: ReadonlyArray<{ at: number; text: string }> }
+
+export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: number, of: number) => Promise<void> } & RtfMarks = {}): Promise<ReadFile> {
   const n = bytes.length;
   const ascii = new TextDecoder('latin1');   // only ever given bytes under 0x80
   let start = 0;
@@ -133,6 +137,18 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
   let skip = 0;              // characters to pass over after a \u
   let star = false;          // the group just opened began with \*
 
+  // the caller's letters at their places (opts.at): `seen` counts the document's letters, `due` is the next to stand
+  const marks = opts.at ?? [];
+  let seen = 0, due = 0;
+  const placed = (t: string): string => {
+    let out = '', from = 0;
+    while (due < marks.length && marks[due].at < seen + t.length) { const k = Math.max(from, marks[due].at - seen); out += t.slice(from, k) + marks[due].text; from = k; due += 1; }
+    seen += t.length;
+    return out + t.slice(from);
+  };
+  /** a paragraph's end: what is due at it stands before it, and it counts as one letter */
+  const ended = (): void => { while (due < marks.length && marks[due].at <= seen) { push(state.flow, marks[due].text, state.style); due += 1; } seen += 1; };
+
   const words = (t: string): void => {
     if (!t) return;
     switch (state.dest) {
@@ -140,9 +156,9 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
         if (state.deleted) return;
         if (state.hidden) { if (!hiding && t.trim()) { behind.hiddenText += 1; hiding = true; } return; }
         if (t.trim()) hiding = false;
-        push(state.flow, t, state.style);
+        push(state.flow, marks.length ? placed(t) : t, state.style);
         return;
-      case 'listtext': state.flow.mark = (state.flow.mark ?? '') + t; return;
+      case 'listtext': state.flow.mark = (state.flow.mark ?? '') + t; seen += t.length; return;
       case 'sn': property += t; return;
       case 'fldinst': if (state.field) state.field.inst += t; return;
       case 'stylesheet': state.name.push(t); return;
@@ -230,7 +246,7 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
       else if (next === 0x7e) words(' ');
       else if (next === 0x5f) words('-');
       else if (next === 0x2d) words('­');
-      else if ((next === 0x0a || next === 0x0d) && state.dest === 'body') paragraph(state.flow, state.pp);
+      else if ((next === 0x0a || next === 0x0d) && state.dest === 'body') { if (marks.length) ended(); paragraph(state.flow, state.pp); }
       else if (next === 0x09) words('\t');
       continue;
     }
@@ -249,6 +265,10 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
     star = false;
     // ---- destinations
     if (state.dest === 'skip') continue;
+    if (opts.control && value !== null && word.startsWith('wz')) {
+      const own = opts.control(word, value);
+      if (own !== null) { if (state.dest === 'body' && !state.deleted && !state.hidden) push(state.flow, own, state.style); continue; }
+    }
     if (word === 'fonttbl') { state.dest = 'fonttbl'; continue; }
     if (word === 'stylesheet') { state.dest = 'stylesheet'; continue; }
     if (word === 'listtable') { state.dest = 'listtable'; continue; }
@@ -359,6 +379,7 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
     if (state.dest !== 'body') continue;
     const flow = state.flow;
     // ---- where paragraphs, cells and pages end
+    if (marks.length && (word === 'par' || word === 'cell' || word === 'page')) ended();
     if (word === 'par') { if (state.pp.intbl) push(flow, ' ', {}); else paragraph(flow, state.pp); }
     else if (word === 'cell') { flow.row.push(tidy(flow.runs)); flow.runs = []; flow.mark = null; }
     else if (word === 'nestcell') push(flow, ' ', {});
@@ -369,6 +390,7 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
   }
   if (stack.length) throw new Refusal('importNotWhole');
   settle();
+  for (; due < marks.length; due += 1) push(body, marks[due].text, {});
   paragraph(body, state.pp);
   flushTable(body);
   behind.headers = headerWords ? 1 : 0;

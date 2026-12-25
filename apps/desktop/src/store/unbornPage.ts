@@ -4,9 +4,11 @@ import { placeAtEnd } from '../reorg/parts';
 import { addDocAsset } from '../reorg/docSettings';
 import { liveBoxes } from './boxTombstones';
 import type { Box, JournalEntry, PageTemplate } from '../types';
+import { isStoryKind } from './storyDocs';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getUserPageDefaults, bornPageSettings, newPageSize } from './pageDefaults';
 import { landingToken, landingFromToken, type HelpLanding } from '../decks/helpMeChoose';
+import { withNamedKind } from './boardKind';
 
 // born on the first word: the door's descriptor lives in the URL (/page/new + params), reload-safe by construction; nothing is written until `birth` [unbornPage §1]
 
@@ -36,6 +38,11 @@ export interface UnbornDescriptor {
   // every other part of the descriptor (reload-safe, no storage). Unlike Screenplay it does NOT birth the page: a template changes how the text is
   // DRAWN, not what kind of document it is, so PB1 holds - no row until the first word - and the setting is written with that first word.
   template: PageTemplate | null;
+  // THE NEW WINDOW (PRESETS-B; Fable, Dec 25, 2:23 am): a Story, Poem, Paper or Work tile's type. It rides the address like `structure`, the unborn Page wears it (so its menus are the type's from the first
+  // moment), and it is written with the first word; a tile pressed by mistake leaves nothing behind.
+  menu: 'story' | 'poem' | 'paper' | 'work' | null;
+  // and its Board kinds the same way: an unborn Map, Storyboard or World wears its kind, and a press by mistake leaves no empty Board
+  named: 'map' | 'storyboard' | 'world' | null;
   // BIG PROJECTS step 2 - a PRESET on the Boards tab opens a new board with this deck's wizard already on its first question (components/BoardEditor.tsx reads it while the board is unborn). A deck id from decks/library; unknown
   // ids are harmless (the wizard finds no such deck and opens at the library). Rides the address like the rest of the descriptor, so nothing is stored.
   deck: string | null;
@@ -97,7 +104,9 @@ export function readDescriptor(search: string): UnbornDescriptor {
     // Anything unrecognised degrades to "no opinion", not to a guess — the
     // address is a hint about a room that does not exist yet.
     structure: rawStructure === 'screenplay' ? 'screenplay' : rawStructure === 'prose' ? 'prose' : null,
-    template: rawTemplate === 'outline' || rawTemplate === 'title' || rawTemplate === 'bibliography' ? rawTemplate : null,
+    template: rawTemplate === 'outline' || rawTemplate === 'title' || rawTemplate === 'bibliography' || isStoryKind(rawTemplate) ? rawTemplate : null,
+    menu: ((m) => (m === 'story' || m === 'poem' || m === 'paper' || m === 'work' ? m : null))(q.get('menu')),
+    named: ((n) => (n === 'map' || n === 'storyboard' || n === 'world' ? n : null))(q.get('named')),
     deck: rawDeck && rawDeck.trim() ? rawDeck.trim() : null,
     deckAnswers: cleanDeckAnswers(q.get('da')),
     graft: q.get('gb')?.trim() && q.get('gc')?.trim() ? { boardId: q.get('gb')!.trim(), boxId: q.get('gc')!.trim() } : null,
@@ -117,6 +126,8 @@ export function unbornHref(d: Partial<UnbornDescriptor> = {}): string {
   if (d.pairBoardId) q.set('pair', d.pairBoardId);
   if (d.structure && d.structure !== 'prose') q.set('structure', d.structure);
   if (d.template) q.set('template', d.template);
+  if (d.menu) q.set('menu', d.menu);
+  if (d.named) q.set('named', d.named);
   if (d.deck) q.set('deck', d.deck);
   if (d.deck && d.deckAnswers) q.set('da', d.deckAnswers);
   if (d.graft) { q.set('gb', d.graft.boardId); q.set('gc', d.graft.boxId); }
@@ -145,13 +156,14 @@ export function unbornEntry(id: string, d: UnbornDescriptor, createdAt: string):
   } as JournalEntry;
   if (d.kind === 'board') {
     base.pageType = 'board';
-    base.boxes = [];
+    base.boxes = d.named ? withNamedKind([], d.named, generateId) : [];
   }
   // PAGE TEMPLATES - the lens is a page setting, so the unborn slot carries it (the lens can draw before the first word) and birth() keeps it
   // (it spreads this entry). A page with no settings starts from the writer's defaults or the app's floor, as patchPageSettings does.
   if (d.template) base.pageSettings = { ...(getUserPageDefaults() ?? PAGE_SETTINGS_FALLBACK), size: getUserPageDefaults()?.size ?? newPageSize(), template: d.template };
   // a page is born at 11 pt: the unborn slot already carries it, so the page draws at 11 before the first word and birth() writes it with that word; a board has no page size [unbornPage §3]
   else if (d.kind === 'prose') base.pageSettings = bornPageSettings();
+  if (d.menu && d.kind === 'prose' && base.pageSettings) base.pageSettings = Object.assign({}, base.pageSettings, { menuType: d.menu });
   // a Part born from a Plan row carries the row's name (the `name` key a Part already has; it travels with the page like the rest of its settings)
   if (d.partName && d.kind === 'prose' && base.pageSettings) base.pageSettings = { ...base.pageSettings, name: d.partName };
   return base;

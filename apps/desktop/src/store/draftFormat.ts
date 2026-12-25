@@ -19,7 +19,9 @@ export type FormatAction =
   | 'quote' | 'indent' | 'outdent' | 'block-indent' | 'block-outdent'
   | 'align-left' | 'align-center' | 'align-right'
   // reorg, More ▸ Footnote / Endnote (reorg/footnotes.ts): a [^1] marker after the caret's words, an empty note line at the Part's end, the caret on it
-  | 'footnote' | 'endnote';
+  | 'footnote' | 'endnote'
+  // the Text menu's ⁂ (EXPORT, Fable Dec 25): a centred `* * *` on a line of its own
+  | 'scene-break';
 export type StructureKind = 'prose' | 'screenplay';
 
 // FORMAT_MARK: one source for the marker characters (bold, italic, `__underline__`, `~~strike~~`), so forward-only insertion and a Draft wrap never drift; plain-text honest, export-stripped [draftFormat §2]
@@ -325,6 +327,13 @@ function setHeadingLines(text: string, start: number, end: number, level: number
 export function headingLevelAt(text: string, at: number): number | null {
   return headingAt(text, at).tok?.level ?? null;
 }
+/** The caret line's heading level and whether it is a quote, read once: what lights the Text menu's Aa's. */
+export function lineLeadAt(text: string, at: number): { level: number | null; quote: boolean } {
+  const { start: ls, end: le } = lineBounds(text, at);
+  const tokens = readLead(text.slice(ls, le), { lists: true }).tokens;
+  const h = tokens.find(x => x.kind === 'heading');
+  return { level: h ? h.text.length - 1 : null, quote: tokens.some(x => x.kind === 'quote') };
+}
 
 
 // Spacing inserts a paragraph break (a blank line) at the caret — the
@@ -335,6 +344,16 @@ function insertSpacing(text: string, start: number, end: number): FormatResult {
   const next = `${before}\n\n${after}`;
   const caret = start + 2;
   return { text: next, start: caret, end: caret };
+}
+
+// A SCENE BREAK is a centred `* * *` on a line of its own: the mark every file already reads as a break (store/submission.ts BREAK). Her line empty: the break takes it. Her caret at the line's start:
+// the break goes above it. Else under it. Her caret goes to the line after the break, one added where her words end there.
+function insertSceneBreak(text: string, at: number): FormatResult {
+  const { start: ls, end: le } = lineBounds(text, at);
+  const [head, tail] = le === ls ? [text.slice(0, ls), text.slice(le)] : at === ls ? [text.slice(0, ls), `\n${text.slice(ls)}`] : [`${text.slice(0, le)}\n`, text.slice(le)];
+  const scene = `${LINE_DIRECTIVE['align-center']}* * *`;
+  const caret = head.length + scene.length + 1;
+  return { text: `${head}${scene}${tail || '\n'}`, start: caret, end: caret };
 }
 
 // line-prefix directives (`>< ` centre, `>> ` right, a leading tab indents), not metadata: entry.text stays plain text with conventions; metadata would need a span model and a column [draftFormat §5]
@@ -609,6 +628,7 @@ function applyFormatCore(text: string, selStart: number, selEnd: number, action:
   if (action === 'bullet-dash' || action === 'bullet-arrow' || action === 'bullet-tick') return toggleLines(text, start, end, LINE_DIRECTIVE[action], BULLET_PREFIXES);
   if (action in NUMBER_ACTION) return toggleNumbers(text, start, end, NUMBER_ACTION[action]);
   if (action === 'quote') return toggleLines(text, start, end, LINE_DIRECTIVE.quote);
+  if (action === 'scene-break') return insertSceneBreak(text, end);
   // paragraph-scoped and repeatable (see indentParagraphs) [draftFormat §13]
   if (action === 'indent') return indentParagraphs(text, start, end);
   if (action === 'outdent') return outdentParagraphs(text, start, end);

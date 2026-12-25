@@ -176,10 +176,15 @@ tutorBibleTitle@none=The Book's Facts
 tutorBibleTitle@plateau=The Book's Facts
 tutorBibleTitle@flux=The Book's Facts
 tutorBibleTitle@machina=The Book's Facts
-tutorDisclosureBodyV4@none=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
-tutorDisclosureBodyV4@plateau=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
-tutorDisclosureBodyV4@flux=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
-tutorDisclosureBodyV4@machina=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
+# the menu mend (TUTOR-B; Fable, Dec 25, 12:28 am): the line behind the ? also names the notes on file. The lines as they stood, verbatim:
+# tutorDisclosureBodyV4@none=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
+# tutorDisclosureBodyV4@plateau=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
+# tutorDisclosureBodyV4@flux=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
+# tutorDisclosureBodyV4@machina=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
+tutorDisclosureBodyV4@none=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.
+tutorDisclosureBodyV4@plateau=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.
+tutorDisclosureBodyV4@flux=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.
+tutorDisclosureBodyV4@machina=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, your Facts, and your notes on file. A counsel that reads more names it on its button, and sends only that, only when pressed.
 # Dec 24 (Fable, 1:29 pm): American spelling in every word she reads.
 pageSetupNumbersPlacementBottomCenter@none=Bottom center
 pageSetupNumbersPlacementBottomCenter@plateau=Bottom center
@@ -189,3 +194,8 @@ draftAlignCenter@none=Align center
 draftAlignCenter@plateau=Align center
 draftAlignCenter@flux=Align center
 draftAlignCenter@machina=Align center
+# THE MENU MEND (VISUAL-B, Dec 25; Fable, from the menu review): a right-click that sends a Card to the Trash says Trash, in every look.
+ctxDelete@none=Trash
+ctxDelete@plateau=Trash
+ctxDelete@flux=Trash
+ctxDelete@machina=Trash

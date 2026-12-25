@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AiMark } from '../../components/AiMark';
 import type { JournalEntry } from '../../types';
 import { generateId, getJournalEntry, saveJournalEntry, stashDeletedBoxes, subscribe } from '../../store/persistence';
 import { liveBoxes } from '../../store/boxTombstones';
@@ -13,7 +14,9 @@ import { cardsNamed } from '../../store/cardNames';
 import { deskTerm } from '../../store/deskLexicon';
 import { getProject } from '../../store/persistence';
 import { STUDIO_GATE } from '../../store/studioGate';
-import { apiStudioFind, apiStudioMissing, studioPlain, type StudioSentPage } from '../../store/studioApi';
+import { apiQuestions, apiStudioFind, apiStudioMissing, studioPlain, type StudioSentPage } from '../../store/studioApi';
+import { QUESTIONS_ON } from '../../store/questionsDoor';
+import { eventCards, personCards, ruleCards, stretch, type LinkName } from '../../store/questionsSend';
 import { sealEvents } from '../../store/studioFind';
 import {
   placeKindId, STUDIO_FIELD_ID, STUDIO_FIELD_NAME, STUDIO_KIND_ID, STUDIO_KIND_NAME, STUDIO_WHERE_ID, STUDIO_WHERE_NAME, cardsToSend, disagreementLine, disagreements, fits, holdsPlaced, onThisBoard, planCards, sealRelations, sealRows, startTicks, waitingCards, withPlaceKind,
@@ -73,15 +76,26 @@ const COPY = {
   limit: 'The Tutor has reached its limit for now. Try again later.',
   off: 'This is not turned on yet.',
   back: 'Back',
+  // THE TWO OF THE THREE ASKERS THAT STAND ON A BOARD (Dec 24; the third, Interview, is on an opened Person Card: InterviewOnCard.tsx). Placeholders, as the rest of this table.
+  who: "Who's Missing?",
+  reader: 'What Will a Reader Ask?',
+  stretch: 'Which Stretch?',
+  rulesHere: 'The Rules on This Board',
+  from: 'From',
+  to: 'To',
+  travelsWho: "The Person Cards on this Board, with their fields, and the Pages you tick go to DeepSeek, a company in China, when you press Who's Missing? Nothing is kept.",
+  travelsReader: 'The Rule Cards on this Board, with their fields, go to DeepSeek, a company in China, when you press What Will a Reader Ask? Nothing is kept.',
+  travelsStretch: 'The events in this stretch go to DeepSeek, a company in China, when you press What Will a Reader Ask? Nothing is kept.',
+  noneAsked: 'No question this time.',
 };
 
-type Ask = 'find' | 'missing';
+type Ask = 'find' | 'missing' | 'who' | 'reader';
 type View =
   | { s: 'idle' }
   | { s: 'pick'; ask: Ask }
   | { s: 'busy'; ask: Ask }
   | { s: 'find'; read: string[]; found: Filing; had: number; near: Record<string, string>; rels: StudioRelation[]; titles: Record<string, string> }
-  | { s: 'missing'; read: string[]; cards: number; questions: string[] }
+  | { s: 'missing'; ask: 'missing' | 'who' | 'reader'; read: string[]; cards: number; questions: string[] }
   | { s: 'note'; text: string; ask: Ask };
 
 /** the Pages the Board sits under: the Pages linked to it, as a link of the whole Page (either end), among the Pages this place lists */
@@ -165,10 +179,11 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
   const [rowTicks, setRowTicks] = useState<Set<string>>(new Set());
   const [added, setAdded] = useState<Filed | null>(null);
   const [agreeAsked, setAgreeAsked] = useState(false);
+  const [span, setSpan] = useState<{ from: string; to: string }>({ from: '', to: '' });
   const [, bump] = useState(0);
   const flight = useRef(0);
   // a Board of hers is another visit: nothing carries over
-  useEffect(() => { setView({ s: 'idle' }); setTicks(null); setRowTicks(new Set()); setAdded(null); flight.current += 1; }, [entry.id]);
+  useEffect(() => { setView({ s: 'idle' }); setTicks(null); setRowTicks(new Set()); setAdded(null); setSpan({ from: '', to: '' }); flight.current += 1; }, [entry.id]);
   useEffect(() => subscribe(() => bump((n) => n + 1)), []);
   // No AI came on: an answer in flight is dropped and the buttons go
   useEffect(() => { if (noAi) { flight.current += 1; setView({ s: 'idle' }); } }, [noAi]);
@@ -188,13 +203,33 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
   const titleOf = (id: string): string => listed.find((p) => p.id === id)?.title ?? '';
   const chosen = ticks ?? new Set(startTicks(linkedPageIds(entry.id, new Set(listed.map((p) => p.id)))));
 
+  // what the two Board askers would be sent, if anything here is theirs: Person Cards; Rule Cards, or else a stretch of her events
+  const mine = liveBoxes(board.boxes);
+  const linkName: LinkName = (v) => { const to = linkTarget(mine, v, entry.id); return to.gone ? null : to.name; };
+  const people = QUESTIONS_ON ? personCards(mine, deskTerm, linkName) : [];
+  const rules = QUESTIONS_ON ? ruleCards(mine, deskTerm, linkName) : [];
+  const events = QUESTIONS_ON && rules.length === 0 ? eventCards(mine, deskTerm) : [];
+  const from = events.some((e) => e.id === span.from) ? span.from : events[0]?.id ?? '', to = events.some((e) => e.id === span.to) ? span.to : events[events.length - 1]?.id ?? '';
+
   const toggle = (id: string) => { const n = new Set(chosen); if (n.has(id)) n.delete(id); else n.add(id); setTicks(n); };
   const openPick = (ask: Ask) => { setAdded(null); setView({ s: 'pick', ask }); };
 
   const press = async (ask: Ask) => {
-    // File It is asked by the new words' number (its paragraph names it for the first time); What's Missing? as before
-    if (!(ask === 'find' ? getNewDoorsAgreed() : getTutorDisclosureSeen())) { setAgreeAsked(true); return; }   // nothing is sent before "I Agree"
+    // File It and the askers are asked by the new words' number (their paragraphs name them); What's Missing? as before
+    if (!(ask === 'missing' ? getTutorDisclosureSeen() : getNewDoorsAgreed())) { setAgreeAsked(true); return; }   // nothing is sent before "I Agree"
     const sent: StudioSentPage[] = listed.filter((p) => chosen.has(p.id)).map((p) => ({ id: p.id, title: p.title, text: p.text }));
+    if (ask === 'who' || ask === 'reader') {
+      // Who's Missing? sends her Person Cards and any Pages ticked; a reader is asked of Cards alone
+      const cards = ask === 'who' ? people : rules.length ? rules : stretch(events, from, to);
+      if (cards.length === 0) return;
+      const mine = ++flight.current;
+      setView({ s: 'busy', ask });
+      const a = await apiQuestions(ask === 'who' ? 'who-missing' : 'reader-asks', ask === 'who' ? { cards, pages: sent } : { cards });
+      if (mine !== flight.current) return;
+      if (a.kind !== 'ok') { setView({ s: 'note', ask, text: a.kind === 'busy' ? COPY.limit : a.kind === 'off' ? COPY.off : COPY.tryLater }); return; }
+      setView({ s: 'missing', ask, read: ask === 'who' ? sent.map((p) => p.title) : [], cards: cards.length, questions: a.questions });
+      return;
+    }
     if (sent.length === 0) return;
     const cards = ask === 'missing' ? cardsToSend(liveBoxes(board.boxes)) : null;
     const fit = fits(sent, cards);
@@ -225,7 +260,7 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
       const a = await apiStudioMissing(sent, cards ?? []);
       if (mine !== flight.current) return;
       if (a.kind !== 'ok') { setView({ s: 'note', ask, text: a.kind === 'busy' ? COPY.limit : a.kind === 'off' ? COPY.off : COPY.tryLater }); return; }
-      setView({ s: 'missing', read, cards: (cards ?? []).length, questions: a.questions });
+      setView({ s: 'missing', ask: 'missing', read, cards: (cards ?? []).length, questions: a.questions });
     }
   };
 
@@ -252,6 +287,8 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
     <div className="wz-studio-buttons" data-studio-buttons="">
       <button type="button" className="wz-studio-btn" data-studio-find="" onClick={() => openPick('find')}>{COPY.find}</button>
       <button type="button" className="wz-studio-btn" data-studio-missing="" onClick={() => openPick('missing')}>{COPY.missing}</button>
+      {people.length > 0 && <button type="button" className="wz-studio-btn" data-studio-who="" onClick={() => openPick('who')}>{COPY.who}</button>}
+      {(rules.length > 0 || events.length > 1) && <button type="button" className="wz-studio-btn" data-studio-reader="" onClick={() => openPick('reader')}>{COPY.reader}</button>}
     </div>
   );
 
@@ -272,9 +309,18 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
 
       {view.s === 'pick' && (
         <div className="wz-studio-step" data-studio-step="pick">
-          <div className="wz-studio-over">{view.ask === 'find' ? COPY.find : COPY.missing}</div>
-          <div className="wz-studio-h">{COPY.pick}</div>
-          {listed.length === 0 ? <div className="wz-studio-line">{COPY.none}</div> : (
+          <div className="wz-studio-over">{COPY[view.ask]}</div>
+          <div className="wz-studio-h">{view.ask !== 'reader' ? COPY.pick : rules.length ? COPY.rulesHere : COPY.stretch}</div>
+          {view.ask === 'reader' && rules.length === 0 && (
+            <div className="wz-studio-stretch">
+              {([['from', from], ['to', to]] as const).map(([end, value]) => (
+                <label key={end} className="wz-studio-line">{end === 'from' ? COPY.from : COPY.to} <select data-studio-stretch={end} value={value} onChange={(e) => setSpan({ from, to, [end]: e.target.value })}>
+                  {events.map((x) => <option key={x.id} value={x.id}>{`${x.when} · ${x.title}`.slice(0, 80)}</option>)}
+                </select></label>
+              ))}
+            </div>
+          )}
+          {view.ask === 'reader' ? null : listed.length === 0 ? <div className="wz-studio-line">{COPY.none}</div> : (
             <ul className="wz-studio-pages">
               {listed.map((p) => (
                 <li key={p.id}>
@@ -287,11 +333,11 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
               ))}
             </ul>
           )}
-          <TutorAgree asked={agreeAsked} newDoor={view.ask === 'find'} />
+          <TutorAgree asked={agreeAsked} newDoor={view.ask !== 'missing'} />
           <div className="wz-studio-foot">
-            <span className="wz-studio-line" data-studio-travels="">{view.ask === 'find' ? COPY.travels : COPY.travelsMissing}</span>
+            <span className="wz-studio-line" data-studio-travels="">{view.ask === 'find' ? COPY.travels : view.ask === 'missing' ? COPY.travelsMissing : view.ask === 'who' ? COPY.travelsWho : rules.length ? COPY.travelsReader : COPY.travelsStretch}</span>
             <button type="button" className="wz-studio-btn" onClick={() => setView({ s: 'idle' })}>{COPY.cancel}</button>
-            <button type="button" className="wz-studio-btn wz-studio-go" data-studio-go="" disabled={listed.every((p) => !chosen.has(p.id))} onClick={() => void press(view.ask)}>{view.ask === 'find' ? COPY.go : COPY.goMissing}</button>
+            <button type="button" className="wz-studio-btn wz-studio-go" data-studio-go="" disabled={(view.ask === 'find' || view.ask === 'missing') && listed.every((p) => !chosen.has(p.id))} onClick={() => void press(view.ask)}>{view.ask === 'find' ? COPY.go : COPY.goMissing} <AiMark /></button>
           </div>
         </div>
       )}
@@ -352,9 +398,9 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
 
       {view.s === 'missing' && (
         <div className="wz-studio-step" data-studio-step="missing">
-          <button type="button" className="wz-studio-over wz-studio-back" onClick={() => setView({ s: 'idle' })}>{COPY.missing}</button>
-          <div className="wz-studio-line">{view.questions.length > 0 && <strong>{view.questions.length} {view.questions.length === 1 ? 'question' : 'questions'}. </strong>}Read: this Board's {view.cards} {view.cards === 1 ? 'Card' : 'Cards'} · {view.read.join(' · ')}</div>
-          {view.questions.length === 0 && <div className="wz-studio-line" data-studio-empty="" role="status">{COPY.noQuestions}</div>}
+          <button type="button" className="wz-studio-over wz-studio-back" onClick={() => setView({ s: 'idle' })}>{COPY[view.ask]}</button>
+          <div className="wz-studio-line">{view.questions.length > 0 && <strong>{view.questions.length} {view.questions.length === 1 ? 'question' : 'questions'}. </strong>}Read: this Board's {view.cards} {view.cards === 1 ? 'Card' : 'Cards'}{view.read.length ? ` · ${view.read.join(' · ')}` : ''}</div>
+          {view.questions.length === 0 && <div className="wz-studio-line" data-studio-empty="" role="status">{view.ask === 'missing' ? COPY.noQuestions : COPY.noneAsked}</div>}
           <ul className="wz-studio-questions">
             {view.questions.map((q) => (
               <li key={q} className="wz-studio-q" data-studio-question=""><span className="wz-studio-tag">{COPY.asked}</span><span className="wz-studio-q-text">{q}</span></li>
@@ -362,7 +408,7 @@ export function StudioFeedback({ entry, onStep }: { entry: JournalEntry; onStep?
           </ul>
           <div className="wz-studio-foot">
             <span className="wz-studio-line">{view.questions.length > 0 ? COPY.notKept : ''}</span>
-            <button type="button" className="wz-studio-btn" data-studio-again="" onClick={() => openPick('missing')}>{COPY.again}</button>
+            <button type="button" className="wz-studio-btn" data-studio-again="" onClick={() => openPick(view.ask)}>{COPY.again}</button>
           </div>
         </div>
       )}

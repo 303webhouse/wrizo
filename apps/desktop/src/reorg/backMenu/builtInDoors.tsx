@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { CardMap, deckMap, visualMap } from '../../components/CardMap';
-import { DOOR_ROOMS } from '../../components/BoardPresets';
+import { DOOR_ROOMS } from '../../components/boardDoorRooms';
 import { FORMS_GROUPS, cardRange, coverTermKey } from '../../decks/formCounts';
 import type { DeckDefinition, DeckRoom } from '../../decks/types';
 import type { VisualRow } from '../../decks/visual';

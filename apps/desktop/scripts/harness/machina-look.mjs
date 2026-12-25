@@ -228,8 +228,10 @@ await withHarness(async (app) => {
   const themes = await openThemes();
   // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
   // return { words: [...rr.querySelectorAll('.mode-seg button')].map((b) => (b.textContent || '').trim()), label: (rr.firstElementChild && rr.firstElementChild.textContent || '').trim(), prev: prev ? (prev.textContent || '').trim().slice(0, 12) : null, help: !!rr.querySelector('.machina2-room-help') }; })()`);
+  // PARKED 2026-12-25 (MOBILE-B, piece O: the build brief; the "?" is gone; its words are the tip of the pictures). As it stood, verbatim; the live successor below:
+  //> return { words: [...rr.querySelectorAll('.mode-seg button')].map((b) => b.getAttribute('aria-label')), label: (rr.firstElementChild && rr.firstElementChild.textContent || '').trim(), prev: prev ? (prev.textContent || '').trim().slice(0, 12) : null, help: !!rr.querySelector('.machina2-room-help') }; })()`);
   const row = await app.evalJs(`(() => { const rr = document.querySelector('.wz-theme-picker .machina2-theme-room'); if (!rr) return null; const prev = rr.previousElementSibling;
-    return { words: [...rr.querySelectorAll('.mode-seg button')].map((b) => b.getAttribute('aria-label')), label: (rr.firstElementChild && rr.firstElementChild.textContent || '').trim(), prev: prev ? (prev.textContent || '').trim().slice(0, 12) : null, help: !!rr.querySelector('.machina2-room-help') }; })()`);
+    return { words: [...rr.querySelectorAll('.mode-seg button')].map((b) => b.getAttribute('aria-label')), label: (rr.firstElementChild && rr.firstElementChild.textContent || '').trim(), prev: prev ? (prev.textContent || '').trim().slice(0, 12) : null, help: !!rr.querySelector('.machina2-theme-room-right')?.getAttribute('title') }; })()`);
   const rows = {};
   for (const [word, want] of [['Light', 'light'], ['Dark', 'dark']]) {
     const did = await pickRoom(word);

@@ -39,14 +39,14 @@ function otherSections(entryId: string): { total: number; rows: Array<{ id: stri
   return { total: rows.reduce((a, r) => a + r.n, 0), rows };
 }
 
-export function MarksList({ t, entryId, onGo }: { t: (k: DeskTermId) => string; entryId: string; onGo?: (id: string) => void }) {
+export function MarksList({ t, entryId, onGo, heading }: { t: (k: DeskTermId) => string; entryId: string; onGo?: (id: string) => void; /** in Feedback on a Page: this word over the list, with no count and no "none yet" line */ heading?: string }) {
   const snap = useSyncExternalStore(listen(entryId), () => markView(entryId));
   const others = useMemo(() => otherSections(entryId), [entryId, snap]);   // eslint-disable-line react-hooks/exhaustive-deps
   const selected = useSyncExternalStore(listen(entryId), () => markSelected(entryId));
   return (
     <div className="wz-marks" data-marks="" data-drawn="" data-marks-count={snap.count}>
       <div className="wz-marks-head">
-        <span className="wz-marks-title" data-marks-title="">{t('marksHead')} {snap.count}</span>
+        <span className="wz-marks-title" data-marks-title="">{heading ?? `${t('marksHead')} ${snap.count}`}</span>
         <button type="button" className="wz-marks-eye drawn-btn" data-marks-eye="" aria-pressed={snap.show} aria-label={t(snap.show ? 'marksHide' : 'marksShow')} title={t(snap.show ? 'marksHide' : 'marksShow')}
           onMouseDown={keep} onClick={() => askMarks(entryId, { op: 'eye' })}><Eye on={snap.show} /><span className="wz-marks-word" aria-hidden="true">{t(snap.show ? 'marksHide' : 'marksShow')}</span></button>
       </div>
@@ -62,7 +62,7 @@ export function MarksList({ t, entryId, onGo }: { t: (k: DeskTermId) => string; 
         </button>
       </div>
       {snap.atCap && <p className="wz-marks-note" data-marks-cap="">{t('marksAtCap')}</p>}
-      {snap.count === 0 && !snap.atCap && <p className="wz-marks-note" data-marks-none="">{t('marksNone')}</p>}
+      {snap.count === 0 && !snap.atCap && !heading && <p className="wz-marks-note" data-marks-none="">{t('marksNone')}</p>}
       {snap.count > 0 && (
         <ul className="wz-marks-rows" data-marks-rows="">
           {snap.rows.map((r) => (

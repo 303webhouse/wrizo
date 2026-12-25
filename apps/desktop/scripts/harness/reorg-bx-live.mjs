@@ -119,10 +119,14 @@ await withHarness(async (app) => {
   await app.evalJs("document.querySelector('[data-pub-none]').click(); null"); await sleep(400);
   const nothing = await app.evalJs(BX);
   const sh2 = await app.evalJs(SHEET);
-  ok('BX5 nothing ticked: the block line says so, the export and copy buttons are disabled, and the empty-Parts line is gone',
+  const noCopies = await app.evalJs("document.querySelectorAll('[data-reorg-pub] [data-pub-copy]').length === 0");
+  // SUPERSEDED (EXPORT; Fable, Dec 25, the way out: the two Copies stand in the Export window), the old lines verbatim:
+  // ok('BX5 nothing ticked: the block line says so, the export and copy buttons are disabled, and the empty-Parts line is gone',
+  //   !!nothing && !!nothing.block && /ticked|tick/i.test(nothing.block) && nothing.note === null && !!sh2 && sh2.copyOff === true, { nothing, sh2 });
+  ok('BX5 nothing ticked: the block line says so, Publish has no Copy button of its own, and the empty-Parts line is gone',
     // PARKED (SCRIPT, Dec 23; Machina's Publish sheet gave its five buttons to the Export window, Fable), the old line verbatim:
     // !!nothing && !!nothing.block && /ticked|tick/i.test(nothing.block) && nothing.note === null && !!sh2 && sh2.mdOff === true && sh2.copyOff === true, { nothing, sh2 });
-    !!nothing && !!nothing.block && /ticked|tick/i.test(nothing.block) && nothing.note === null && !!sh2 && sh2.copyOff === true, { nothing, sh2 });
+    !!nothing && !!nothing.block && /ticked|tick/i.test(nothing.block) && nothing.note === null && !!sh2 && noCopies, { nothing, sh2, noCopies });
   await app.evalJs("document.querySelector('[data-pub-all]').click(); null"); await sleep(300);
 
   const after = await app.evalJs(PAGE);

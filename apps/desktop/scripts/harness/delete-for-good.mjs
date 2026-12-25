@@ -98,8 +98,10 @@ await withHarness(async (app) => {
   if (at) {
     await rightClick(app, Math.round(at.l + at.w * 0.4), Math.round(at.t + at.h * 0.4));
     const m4 = await menu(app);
-    ok('H4: a trashed page\'s card menu offers Restore, then Delete', JSON.stringify((m4 || []).map((x) => (x === '---' ? x : x.label))) === JSON.stringify(['Restore', '---', 'Delete']), JSON.stringify(m4));
-    await pick(app, 'Delete');
+    // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+    //> ok('H4: a trashed page\'s card menu offers Restore, then Delete', JSON.stringify((m4 || []).map((x) => (x === '---' ? x : x.label))) === JSON.stringify(['Restore', '---', 'Delete']), JSON.stringify(m4));
+    ok('H4: a trashed page\'s card menu offers Restore, then Delete for Good', JSON.stringify((m4 || []).map((x) => (x === '---' ? x : x.label))) === JSON.stringify(['Restore', '---', 'Delete for Good']), JSON.stringify(m4));
+    await pick(app, 'Delete for Good');
     await sleep(300);
     const d4 = await dialog(app);
     ok('H4: it always asks, in the purge words: "Delete for good?"', !!d4 && /for good/i.test(d4.title || ''), JSON.stringify(d4));

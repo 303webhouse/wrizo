@@ -3,6 +3,7 @@
 import type { JournalEntry, ScriptEl } from '../types';
 import { flattenScenes } from './scriptDoc';
 import { lineLedger } from './scriptLedger';
+import { scriptFormOf } from './scriptMetrics';
 import { paginate } from './scriptPaginate';
 import { compareSections } from './place';
 import { getBinderPages, getJournalEntry, getProject, isAutoSet } from './persistence';
@@ -18,6 +19,8 @@ export const scriptSections = (projectId: string): JournalEntry[] => getBinderPa
 export interface ScriptRest {
   /** The sheets of the Sections before it: its first sheet is page `before + 1`. A Section with no words adds none, as in the PDF. */
   before: number;
+  /** This Section's place among the script Sections, from 1: a play's act. */
+  act: number;
   /** The sheets of the Sections after it. */
   after: number;
   /** The scene headings and character cues of the other Sections, which the suggestions read: those before it, and those after. */
@@ -26,7 +29,7 @@ export interface ScriptRest {
   /** Changes only when another Section does. */
   key: string;
 }
-const ALONE: ScriptRest = { before: 0, after: 0, earlier: [], later: [], key: '' };
+const ALONE: ScriptRest = { before: 0, act: 1, after: 0, earlier: [], later: [], key: '' };
 
 // one Section's sheets, names and scene pages, kept until it is saved again: the count wraps and paginates the whole Section
 type Read = { at: string; sheets: number; names: ScriptEl[]; scenes: [string, number][] };
@@ -35,7 +38,7 @@ function read(e: JournalEntry): Read {
   const was = kept.get(e.id);
   if (was && was.at === e.updatedAt) return was;
   const elements = scriptElements(e);
-  const pages = hasScriptWords(e) ? paginate(lineLedger(elements)) : [];
+  const pages = hasScriptWords(e) ? paginate(lineLedger(elements, scriptFormOf(e))) : [];
   const now: Read = {
     at: e.updatedAt,
     sheets: hasScriptWords(e) ? Math.max(1, pages.length) : 0,
@@ -74,6 +77,7 @@ export function restOfScript(entryId: string): ScriptRest {
   const later = others.slice(at).map(read);
   return {
     before: earlier.reduce((n, s) => n + s.sheets, 0),
+    act: at + 1,
     after: later.reduce((n, s) => n + s.sheets, 0),
     earlier: earlier.flatMap((s) => s.names),
     later: later.flatMap((s) => s.names),

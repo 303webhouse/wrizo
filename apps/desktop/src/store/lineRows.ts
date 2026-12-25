@@ -1,5 +1,6 @@
 // each logical line is its own inline-block row (`wz-row`, contain: layout style) with the '\n' left between rows, so textContent, innerText and copied text are byte-identical to one block while a keystroke lays out one row [lineRows §1]
 // a long page holds its rows in chunks (`wz-chunk`), one more inline-block around them and nothing else: see [lineRows §3] below
+import { isStoryKind, storyRead } from './storyDocs';
 import { decorateLineForCard, EOF_GUARD, HAS_NUMBER, readEditorPlainText } from './draftDecoration';
 import { listNumbers, readLead } from './markRuns';
 import { outlineNumbers, outlineRows } from './outlineText';
@@ -31,6 +32,7 @@ export interface Rows {
   lensDrawn: boolean;
   /** THE VERSE PAGE: line numbers are on some rows (so numbers switched off are cleared). */
   verseDrawn?: boolean;
+  storyDrawn?: boolean;
   /** N-1: some row carries a counted number (so a page that stopped being a list knows to look once more). */
   /** the rows that wore a counted number the last time it was drawn: the next draw visits these and the rows that have a number now, and no other (N-1, Fable's 9:10 pm 5) */
   numberedRows: HTMLElement[];
@@ -319,6 +321,7 @@ export function mountRows(el: HTMLElement, text: string, caret: number | null): 
   ROWS.set(el, R);
   applyOutlineLens(R);
   applyVerseLens(R);
+  applyStoryLens(R);
   applyListNumbers(R);
   placeSeams(el, R.rows, R.starts);
   verifyRows(R);
@@ -365,6 +368,26 @@ export function applyVerseLens(R: Rows): void {
   R.verseDrawn = true;
 }
 
+/** AN IN-WORLD DOCUMENT (PRESETS-B; store/storyDocs.ts): while the editor carries data-template="letter" or "newspaper", every row wears its place in the document as an attribute, dressed by
+ *  styles/68-story-docs.css, and the places still empty are asked under her words from the host's data-q-* (never in her text). Nothing on any other page; an attribute is touched only where it differs. */
+export function applyStoryLens(R: Rows): void {
+  const kind = R.el.dataset.template;
+  if (!isStoryKind(kind)) {
+    if (R.storyDrawn) { for (const row of R.rows) if (row) delete row.dataset.role; delete R.el.dataset.ask; R.storyDrawn = false; }
+    return;
+  }
+  const { roles, missing } = storyRead(kind, R.text);
+  R.rows.forEach((row, i) => {
+    if (!row) return;
+    const want = roles[i] ?? undefined;
+    if (row.dataset.role === want) return;
+    if (want === undefined) delete row.dataset.role; else row.dataset.role = want;
+  });
+  const ask = missing.map((m) => R.el.dataset[`q${m[0]!.toUpperCase()}${m.slice(1)}`] ?? '').filter(Boolean).join('\n');
+  if ((R.el.dataset.ask ?? '') !== ask) R.el.dataset.ask = ask;
+  R.storyDrawn = true;
+}
+
 /** N-1: after a write, a numbered row below the changed lines may need a different counted number though its own text did not change (a line inserted above, a list that ended). Only the number's attribute is set (the row's words, its caret and its markup are untouched), and only where it differs; a page with no numbered line costs one look. */
 export function applyListNumbers(R: Rows): void {
   if (!HAS_NUMBER.test(R.text) && R.numberedRows.length === 0) return;
@@ -386,7 +409,7 @@ export function applyListNumbers(R: Rows): void {
 }
 
 /** The host switched a page's template under a mounted editor (the picker): draw or clear the lens now, without waiting for the next write. */
-export function refreshLens(el: HTMLElement): void { const R = ROWS.get(el); if (R) { applyOutlineLens(R); applyVerseLens(R); } }
+export function refreshLens(el: HTMLElement): void { const R = ROWS.get(el); if (R) { applyOutlineLens(R); applyVerseLens(R); applyStoryLens(R); } }
 
 export function detachRows(el: HTMLElement): void { const R = ROWS.get(el); if (R && R.tidy !== null) window.clearTimeout(R.tidy); ROWS.delete(el); }
 
@@ -499,6 +522,7 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
   }
   applyFigureFiles(el, touched);   // the pictures the words just written name (store/figureFiles.ts)
   applyVerseLens(R);
+  applyStoryLens(R);
   R.revealLine = at;
   applyOutlineLens(R);
   applyListNumbers(R);

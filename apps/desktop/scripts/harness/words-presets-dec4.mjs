@@ -4,6 +4,8 @@
 // PLACE (Fable, Dec 4, 8:32 pm): putting chosen Pages on a Board as Cards is "Place" - the empty Board's third button, the Front menu's door and a Step's Card door; "Connect Page" is the top bar's alone.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes): the Pages pop-out is the one list and its door cards give way to + New: the Guide is "Not Sure?" there, the presets' search is
+// Every Preset's. Each old line is kept verbatim (//>) with its successor.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -82,7 +84,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     ok(`W1 [${T}] the Text tab has no templates section of its own`, opened && head === null, { opened, head, helpName });
 
     await visit('/page/wp-1');
-    const kind = (await front('parts')) && await press(q('.wz-sliver [data-doc-kind]'));
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> const kind = (await front('parts')) && await press(q('.wz-sliver [data-doc-kind]'));
+    const kind = (await front('parts')) && await press(q('.wz-sliver [data-doc-menu-item="special"]')) && await press(q('.wz-sliver [data-doc-kind]'));
     const items = await ev("[...document.querySelectorAll('[data-doc-menu] [data-doc-menu-item]')].map((b) => b.textContent.replace(/[▸▾]/g, '').trim())");
     // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone and the old Presets list left the foot of Text for every Page). As it stood:
     // const presetsOpen = kind && await press(q('[data-doc-menu] [data-doc-menu-item="presets"]'));
@@ -94,8 +98,12 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const setupRow = await ev("!!document.querySelector('[data-doc-menu] [data-doc-menu-item=\"setup\"]')");
     // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone and the old Presets list left the foot of Text for every Page). As it stood:
     // ok(`W2 [${T}] Sections' drop-down has one "Presets" row and no "Templates" row, and (one place) three rows with no Page Setup row`, presetsOpen && items.filter((w) => w === 'Presets').length === 1 && !items.includes('Templates') && items.length === 3 && setupRow === false, { kind, items, setupRow });
-    const presetsDoor = await ev("(document.querySelector('.wz-sliver [data-doc-kind]')?.textContent || '').trim()");
-    ok(`W2 [${T}] Sections' head has a "Presets" button that opens its list at once, with no "Templates" row and no Page Setup row`, presetsOpen && presetsDoor === 'Presets' && !items.includes('Templates') && setupRow === false, { kind, presetsDoor, items, setupRow });
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> const presetsDoor = await ev("(document.querySelector('.wz-sliver [data-doc-kind]')?.textContent || '').trim()");
+    const presetsDoor = await ev("(document.querySelector('.wz-sliver [data-doc-kind] span')?.textContent || '').trim()");
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> ok(`W2 [${T}] Sections' head has a "Presets" button that opens its list at once, with no "Templates" row and no Page Setup row`, presetsOpen && presetsDoor === 'Presets' && !items.includes('Templates') && setupRow === false, { kind, presetsDoor, items, setupRow });
+    ok(`W2 [successor] [${T}] "From a Preset", behind the one + beside New Section, opens its list, with no "Templates" row and no Page Setup row`, presetsOpen && presetsDoor === 'From a Preset' && !items.includes('Templates') && setupRow === false, { kind, presetsDoor, items, setupRow });
     // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone and the old Presets list left the foot of Text for every Page). Every theme now holds the four page shapes in its Presets list. As it stood: if (theme === 'plateau' || theme === 'flux') {   // Flux too (Fable, Dec 4, 8:32 pm: "give Flux Arbor's place") ... } else ok(`W2b [${T}] [successor] its Presets list holds no page-shape rows (Machina keeps them on Text)`, presetsOpen && shapes.length === 0, { shapes });
     {
       const reach = [];
@@ -143,15 +151,19 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     // ---- the Guide, and the New search ----
     await visit('/page/wp-1');
     const rail = () => press(q('.desk-frame-strip [data-category="reorg-docs"]'));
-    const g = (await rail()) && await press(q('[data-new-kind="guide"]'));
+    //> const g = (await rail()) && await press(q('[data-new-kind="guide"]'));
+    const g = (await rail()) && await press(q('[data-onelist] [data-new="window"]')) && await press(q('[data-new-tile="unsure"]'));
     const guideName = await ev("document.querySelector('[data-guide-head] .guide-top-name')?.textContent.trim() ?? null");
     await shot('guide');
     ok(`W6 [${T}] the Guide is headed "Guide"`, g && guideName === 'Guide', { g, guideName });
     await visit('/page/wp-1');
-    const more = (await rail()) && await press(q('[data-new-kind="more"]'));
-    const search = await ev("(() => { const i = document.querySelector('[data-more-search]'); return i ? [i.getAttribute('placeholder'), i.getAttribute('aria-label')] : null; })()");
+    //> const more = (await rail()) && await press(q('[data-new-kind="more"]'));
+    const more = (await rail()) && await press(q('[data-onelist] [data-new="window"]')) && await press(q('[data-new-every]'));
+    //> const search = await ev("(() => { const i = document.querySelector('[data-more-search]'); return i ? [i.getAttribute('placeholder'), i.getAttribute('aria-label')] : null; })()");
+    const search = await ev("(() => { const i = document.querySelector('[data-new-search]'); return i ? [i.getAttribute('placeholder'), i.getAttribute('aria-label')] : null; })()");
     await shot('search');
-    ok(`W7 [${T}] the New search reads "Search Presets…"`, more && J(search) === J(['Search Presets…', 'Search Presets…']), { more, search });
+    //> ok(`W7 [${T}] the New search reads "Search Presets…"`, more && J(search) === J(['Search Presets…', 'Search Presets…']), { more, search });
+    ok(`W7 [successor] [${T}] the New window's search reads "Search every preset"`, more && J(search) === J(['Search every preset', 'Search every preset']), { more, search });
 
     // ---- the new-project door ----
     await visit('/project/new', 'button');

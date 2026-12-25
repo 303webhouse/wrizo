@@ -7,6 +7,9 @@
 //   M5  Find, at the Front menu's foot, is a fill with no line, as its neighbours are
 // Verdict: `WALK-MACHINA-DEC23 VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; Fable, 1:43 am: "Move, Copy, Trash and Export for this Page: under the Page's ⋯"): "This Page"'s buttons are lines of the
+// Page's row menu in the list. Each old line is kept verbatim (//>) with its successor.
+import { pageAct } from './one-list/doors.mjs';
 
 Object.assign(process.env, { WS_REORG: '1', WS_FLOURISH: '1' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-12-02T00:00:00.000Z';
@@ -66,7 +69,8 @@ if (PARKED) {
 
       await load('/page/wm-1', tone, '.forward-only-editor');
       await tap('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(900);
-      o.asked = await tap('.wz-cascade-panel button', 'Trash|Delete'); await sleep(900); await ev(LIB);
+      //> o.asked = await tap('.wz-cascade-panel button', 'Trash|Delete'); await sleep(900); await ev(LIB);
+      o.asked = await pageAct(app, 'trash'); await sleep(900); await ev(LIB);
       o.del = await ev(`(() => { const g = vw.all('.wz-delete-go')[0]; return g ? { ratio: vw.ratio(g) } : null; })()`);
 
       // the signed-out front door, then its sign-in face: on the device that knew her, and as a first visitor (the links differ)
@@ -97,7 +101,9 @@ if (PARKED) {
     const all = (f) => S.every((s) => { try { return !!f(s); } catch { return false; } }), say = (f) => J(S.map((s) => [s.tag, f(s)]));
     ok('M0 the screens under test: Machina, and the room asked for, in all four passes', all((s) => s.theme === 'machina' && s.room === (s.tag.endsWith('night') ? 'dark' : 'light')), say((s) => [s.theme, s.room]));
     ok('M1 sign-in: links that share a line have 12 px between them, none is broken in two, all inside the box, on both ways in', all((s) => s.sign.every((f) => f.n >= 2 && f.gaps.every((g) => g >= 12) && f.broken.length === 0 && f.inside)), say((s) => s.sign));
-    ok("M2 Publish's row: every button a fill with no line, its words 4.5 or better", all((s) => s.pub.n >= 6 && s.pub.filled === s.pub.n && s.pub.low >= 4.5), say((s) => s.pub));
+    // PARKED (EXPORT, Dec 25; Fable's way out: where the window is, Publish's two Copies stand in it, so its row holds four buttons). The line as it stood, verbatim:
+    // ok("M2 Publish's row: every button a fill with no line, its words 4.5 or better", all((s) => s.pub.n >= 6 && s.pub.filled === s.pub.n && s.pub.low >= 4.5), say((s) => s.pub));
+    ok("M2 Publish's row: every button a fill with no line, its words 4.5 or better", all((s) => s.pub.n >= 4 && s.pub.filled === s.pub.n && s.pub.low >= 4.5), say((s) => s.pub));
     ok('M3 the delete question: "Trash" 4.5 to 1 or better on its own ground', all((s) => s.asked && s.del.ratio >= 4.5), say((s) => s.del));
     ok("M4 the Run Strip line wears the room's tone, words 4.5, \"Turn Off\" a fill with no line", all((s) => (s.tag.endsWith('night') ? s.strip.light < .2 : s.strip.light > .6) && s.strip.words >= 4.5 && s.strip.button && s.strip.ratio >= 4.5), say((s) => s.strip));
     ok('M5 Find at the Front menu\'s foot: a fill with no line, 4.5', all((s) => s.find.fill && !s.find.line && s.find.ratio >= 4.5), say((s) => s.find));

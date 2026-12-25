@@ -1,4 +1,5 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
+import { OPEN_SESSION, takeSessionAsk } from '../../store/sessionDoor';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
 import { DEFAULT_GOAL_LINES, setWritingGoal, useSavedWritingGoal, type GoalUnit } from '../../store/writingGoal';
@@ -70,7 +71,13 @@ export function SessionGroup({ stage }: { stage: PageStage }) {
   const theme = useTheme();
   useFlourish('machina');   // the tracker row also says whether Machina's Run is hers (store/flourish.ts)
   const quiet = useDistractionFree();   // while it is on, the rows under it are greyed; each keeps her choice (the flourish spec §7.1)
-  const [open, setOpen] = useState(false);
+  // the count under the Page asks for this fold (store/sessionDoor.ts), whether it is mounted yet or not
+  const [open, setOpen] = useState(() => takeSessionAsk());
+  useEffect(() => {
+    const show = () => { takeSessionAsk(); setOpen(true); };
+    window.addEventListener(OPEN_SESSION, show);
+    return () => window.removeEventListener(OPEN_SESSION, show);
+  }, []);
   const [unit, setUnit] = useState<GoalUnit>(() => goal?.unit ?? 'lines');
   const [draft, setDraft] = useState(() => String(goal?.n ?? DEFAULT_GOAL_LINES));
   // the goal's number is written as the goal box in the foot wrote it: a whole number above nothing, else the goal is cleared

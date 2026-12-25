@@ -1,5 +1,5 @@
 import type { ScriptDoc } from '../../types';
-import { UPPERCASE_TYPES } from '../../store/scriptMetrics';
+import { upperFor, type ScriptForm } from '../../store/scriptMetrics';
 import { scriptTextSpans } from '../../store/scriptText';
 import { findAll } from './searchFind';
 
@@ -8,7 +8,7 @@ import { findAll } from './searchFind';
 // was rendered from and the LINE is what changes. Pure: it builds a new document and writes nothing.
 
 /** Replace the finds at these offsets of the document's derived text. Lines keep their ids and types. A line the app draws in capitals stores the replacement in capitals. A find whose letters are no longer there is left alone. */
-export function replaceInScript(doc: ScriptDoc, ats: number[], q: string, put: string, capital: (found: string, put: string) => string): { doc: ScriptDoc; n: number } {
+export function replaceInScript(doc: ScriptDoc, ats: number[], q: string, put: string, capital: (found: string, put: string) => string, form?: ScriptForm): { doc: ScriptDoc; n: number } {
   const spans = scriptTextSpans(doc);
   const next: ScriptDoc = { ...doc, scenes: doc.scenes.map((s) => ({ ...s, heading: { ...s.heading }, body: s.body.map((el) => ({ ...el })) })) };
   const lineOf = (scene: number, el: number) => (el === 0 ? next.scenes[scene].heading : next.scenes[scene].body[el - 1]);
@@ -27,7 +27,7 @@ export function replaceInScript(doc: ScriptDoc, ats: number[], q: string, put: s
     if (found.toLowerCase() !== q.toLowerCase()) continue;
     const line = lineOf(span.sceneIndex, span.elIndex);
     const word = capital(found, put);
-    line.text = line.text.slice(0, rawAt) + (UPPERCASE_TYPES.has(line.t) ? word.toUpperCase() : word) + line.text.slice(rawAt + q.length);
+    line.text = line.text.slice(0, rawAt) + (upperFor(line.t, form) ? word.toUpperCase() : word) + line.text.slice(rawAt + q.length);
     n += 1;
   }
   return { doc: next, n };
