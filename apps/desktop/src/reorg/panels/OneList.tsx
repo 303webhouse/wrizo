@@ -83,7 +83,8 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
 
   const exportLine = (e: JournalEntry): ContextMenuItem[] => (canExport && (e.pageType !== 'board' || holdsSheets(e)) ? [{ label: t('exportTitle'), onSelect: () => openExportWindow(e.id) }] : []);
   const boardsOf = (id: string): JournalEntry[] => { const l = listOf(id); return [...l.docs.flatMap((d) => d.boards), ...l.boards.map((b) => b.board)].sort(newest); };
-  const entryMenu = (e: JournalEntry, name: string) => <RowMenu entry={e} name={name} open={() => go(e)} file={() => setFiling(e.id)} extra={() => exportLine(e)} />;
+  // what is in no Project is a Page too: Move and Copy To stand in its ⋯ as for any other (a Board has neither)
+  const entryMenu = (e: JournalEntry, name: string) => <RowMenu entry={e} name={name} open={() => go(e)} file={() => setFiling(e.id)} acts={e.pageType === 'board' ? undefined : { here }} extra={() => exportLine(e)} />;
   const entryRow = (e: JournalEntry) => {
     const name = w.titleOf(e), board = e.pageType === 'board', words = board ? 0 : wordsInTotal(e);
     return (
