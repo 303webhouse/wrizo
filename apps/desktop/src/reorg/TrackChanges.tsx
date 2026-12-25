@@ -20,14 +20,14 @@ const today = (): string => { const d = new Date(), two = (n: number) => String(
 const editorNow = () => document.querySelector<HTMLElement>('.forward-only-editor');
 /** her words as they stand: the page's own, which a save may not have caught up with */
 const wordsNow = (id: string): string => { const el = editorNow(); return el ? editorPlainText(el) : getJournalEntry(id)?.text ?? ''; };
-const trackOf = (id: string) => readTrack(getJournalEntry(id)?.pageSettings);
+export const trackOf = (id: string) => readTrack(getJournalEntry(id)?.pageSettings);
 const settle = (id: string, make: (ps: PageSettings, words: string) => PageSettings): void => {
   const e = getJournalEntry(id);
   if (!e) return;
   const words = wordsNow(id);
   patchJournalEntry(id, words, { pageSettings: make({ ...PAGE_SETTINGS_FALLBACK, ...e.pageSettings }, words) });
 };
-const useTracked = (id: string): string => useSyncExternalStore(subscribe, () => { const t = trackOf(id); return t ? `${t.at} ${t.words.length}` : ''; });
+export const useTracked = (id: string): string => useSyncExternalStore(subscribe, () => { const t = trackOf(id); return t ? `${t.at} ${t.words.length}` : ''; });
 
 /** The changes as they are at her last pause, while `open`; `again` compares once more, after a press. */
 function useChanges(entryId: string, open: boolean): { changes: Change[]; again: () => void } {

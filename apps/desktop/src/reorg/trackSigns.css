@@ -1,0 +1,11 @@
+/* TRACK CHANGES ON HER PAGE (TRUST; reorg/TrackSigns.tsx; the Wrizors' track-changes-look-dec24.md). Beside the words, never in them; no press is taken. A change is in pencil: orange is hers, green the app's,
+   blue, rose and stone her Marks, so a change is told by its shape. The pencil by the page's tone (3.4 to 1 or better on both: their measure). */
+.wz-tsigns{ position:fixed; left:0; top:0; width:0; height:0; z-index:39; pointer-events:none; --pencil:#55616B; --line:2px; }
+[data-page="dark"] .wz-tsigns{ --pencil:#AEB9C2; }
+@media (max-width: 1599px){ .wz-tsigns{ --line:1.6px; } }
+.wz-tsign{ position:fixed; box-sizing:border-box; }
+.wz-tsign-open{ border-top:var(--line) solid var(--pencil); border-left:var(--line) solid var(--pencil); }
+.wz-tsign-shut{ border-bottom:var(--line) solid var(--pencil); border-right:var(--line) solid var(--pencil); }
+.wz-tsign-over{ background:var(--pencil); clip-path:polygon(100% 0, 100% 100%, 0 100%); }
+.wz-tsign-gone{ background:var(--pencil); clip-path:polygon(50% 0, 100% 100%, 0 100%); }
+.wz-tsign-line{ background:var(--pencil); }
