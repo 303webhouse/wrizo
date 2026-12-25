@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { CascadeContext } from '../../components/cascade/shared';
 import { useDeskLexicon } from '../../store/deskLexicon';
@@ -10,6 +10,7 @@ import { RailBox } from '../RailBox';
 import { useTheme } from '../../store/theme';
 import { useWhereSheIs } from '../ReorgRail';
 import { BoxSettings } from './BoxSettings';
+import { MoreMenu } from './MoreMenu';
 import { PinMark as PinIcon } from '../pinIcons';
 import { GuidePanel } from '../GuidePanel';
 import { startEmptyProject, startProject, type ProjectStart } from '../projects/projectGuideActs';
@@ -59,7 +60,9 @@ export function ProjectsCount() {
   return <span className="wz-reorg-head-count" data-reorg-count="">{flux ? rows.length : rows.filter((r) => r.id !== NOTEBOOK).length}</span>;
 }
 
-export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }: CascadeContext) {
+// IN THE ONE LIST (FIX; the menu review's piece E; reorg/panels/OneList.tsx): `inList` is this same panel under the list's Find, + New and tabs. The list's + New asks for a Project (newTick), a row
+// opens that Project in the list (onPick), its ⋯ holds what its icons held (the pin, the room), and the two imports stand at the foot. Without them, the panel is as it was.
+export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, inList, newTick, onPick }: CascadeContext & { inList?: boolean; newTick?: number; onPick?: (id: string) => void }) {
   const { t } = useDeskLexicon();
   const rows = useRows();
   const memory = useRailMemory();
@@ -74,6 +77,8 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
   const [saving, setSaving] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const asked = useRef(newTick ?? 0);
+  useEffect(() => { if (newTick && newTick !== asked.current) { asked.current = newTick; setGuideOpen(true); } }, [newTick]);
   const pinned = memory.pins.map((id) => rows.find((r) => r.id === id)).filter((r): r is RailProject => !!r);
   const rest = rows.filter((r) => !memory.pins.includes(r.id));
   // THE PROJECTS GUIDE (Nick, Nov 30, 5:42 pm: "wherever the Pages guide is, the Projects guide is too"): "+" opens it; Start makes the Project and takes her to what it opens on, with one tap back to what she left
@@ -110,13 +115,20 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
     return (
       <li key={r.id} className="wz-reorg-row" data-reorg-project={r.id} data-notebook={r.id === NOTEBOOK ? 'true' : undefined} aria-current={r.id === here ? 'location' : undefined}>
         <button type="button" className="wz-reorg-row-open" aria-label={fillName(t('reorgBoxOpen'), r.name)}
-          onClick={() => { setOpenList(r.id); openCategory?.('reorg-list'); }}>
+          onClick={() => { if (onPick) { onPick(r.id); return; } setOpenList(r.id); openCategory?.('reorg-list'); }}>
           <RailBox id={r.id} name={r.name} size="row" />
           <span className="wz-reorg-row-text">
             <span className="wz-reorg-row-name">{r.name}</span>
             <span className="wz-reorg-row-meta" data-reorg-docs={r.docs}>{fillN(t(r.docs === 1 ? 'reorgDocOne' : 'reorgDocMany'), r.docs)}</span>
           </span>
         </button>
+        {inList ? (<>
+          {pinnedNow && <span className="wz-one-pinned" aria-hidden="true"><PinIcon filled /></span>}
+          <MoreMenu id={r.id} name={r.name} items={() => [
+            { label: t(pinnedNow ? 'rowActUnpin' : 'rowActPin'), onSelect: () => togglePin(r.id) },
+            ...(roomOn && r.drawer ? [{ label: fillName(t('reorgRoomOpen'), r.name), onSelect: () => showRoom(r.id) }] : []),
+          ]} />
+        </>) : (<>
         {roomOn && r.drawer && (
           <button type="button" className="wz-reorg-row-room" data-room-door={r.id} aria-label={fillName(t('reorgRoomOpen'), r.name)} data-tip={fillName(t('reorgRoomOpen'), r.name)} onClick={() => showRoom(r.id)}>
             <RoomMark />
@@ -127,22 +139,26 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
           onClick={() => togglePin(r.id)}>
           <PinIcon filled={pinnedNow} />
         </button>
+        </>)}
       </li>
     );
   };
+  const imports = (<>
+    {/* THE IMPORT DOOR (TRUST, Dec 19; Nick approved it): beside New Project. A departure: the Page she is on keeps its way back (scroll and caret), and Back on the screen brings her to it */}
+    <button type="button" className="wz-reorg-new" data-import-draft onClick={() => { closeCascade?.(); navigate('/import', { state: { importFrom: subject.entry.id } }); }}>
+      <span aria-hidden="true">↓</span> {t('reorgImportDraft')}
+    </button>
+    {/* A FOLDER OF NOTES (EXPORT; Fable's brief E): beside the draft door, and left the same way */}
+    <button type="button" className="wz-reorg-new" data-import-notes onClick={() => { closeCascade?.(); navigate('/import-notes', { state: { importFrom: subject.entry.id } }); }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z" /></svg> {t('reorgImportNotes')}
+    </button>
+  </>);
   return (
     <div ref={bodyRef} className="wz-cascade-panel-body wz-reorg-projects">
-      <button type="button" className="wz-reorg-new" data-new="project" onClick={() => setGuideOpen(true)}>
+      {!inList && <button type="button" className="wz-reorg-new" data-new="project" onClick={() => setGuideOpen(true)}>
         <span aria-hidden="true">+</span> {t('reorgNewProject')}
-      </button>
-      {/* THE IMPORT DOOR (TRUST, Dec 19; Nick approved it): beside New Project. A departure: the Page she is on keeps its way back (scroll and caret), and Back on the screen brings her to it */}
-      <button type="button" className="wz-reorg-new" data-import-draft onClick={() => { closeCascade?.(); navigate('/import', { state: { importFrom: subject.entry.id } }); }}>
-        <span aria-hidden="true">↓</span> {t('reorgImportDraft')}
-      </button>
-      {/* A FOLDER OF NOTES (EXPORT; Fable's brief E): beside the draft door, and left the same way */}
-      <button type="button" className="wz-reorg-new" data-import-notes onClick={() => { closeCascade?.(); navigate('/import-notes', { state: { importFrom: subject.entry.id } }); }}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z" /></svg> {t('reorgImportNotes')}
-      </button>
+      </button>}
+      {!inList && imports}
       {guideOpen && <GuidePanel onStart={() => {}} onClose={() => setGuideOpen(false)}
         projects={{ onStart: (id, structure, pilot) => arrive(startProject(id, structure, readTicksNow().plan, t, pilot), id), onEmpty: () => arrive(startEmptyProject(t)),
           ...(ownOn ? { mine: { count: mineCount, open: () => { setGuideOpen(false); setMineOpen(true); } } } : {}) }} />}
@@ -150,17 +166,18 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade }:
       {saving && <SaveProjectPreset drawerId={saving} onClose={() => setSaving(null)} onSaved={(name) => { setSaving(null); setSaved(name); }} />}
       {pinned.length > 0 && (
         <section className="wz-reorg-group" data-reorg-group="pinned" aria-label={t('reorgPinnedGroup')}>
-          <div className="wz-reorg-group-head" aria-hidden="true"><PinIcon filled /> {pinned.length}</div>
+          {!inList && <div className="wz-reorg-group-head" aria-hidden="true"><PinIcon filled /> {pinned.length}</div>}
           <ul className="wz-reorg-rows">{pinned.map(row)}</ul>
         </section>
       )}
       <section className="wz-reorg-group" data-reorg-group="rest" aria-label={t('reorgUnpinnedGroup')}>
-        {pinned.length > 0 && <div className="wz-reorg-group-head" aria-hidden="true"><PinIcon filled={false} /> {rest.length}</div>}
+        {!inList && pinned.length > 0 && <div className="wz-reorg-group-head" aria-hidden="true"><PinIcon filled={false} /> {rest.length}</div>}
         <ul className="wz-reorg-rows">{rest.map(row)}</ul>
       </section>
       <BoxSettings id={here} name={here == null ? '' : rows.find((r) => r.id === here)?.name ?? ''} />
       {hers && <button type="button" className="wz-reorg-chip wz-save-project" data-project-save-preset="" onClick={() => { setSaved(null); setSaving(hers); }}>{t('myPresetSave')}</button>}
       {saved && <p className="wz-save-project-done" role="status" data-project-saved="">{t('myPresetSaved').replace('{name}', () => saved)}</p>}
+      {inList && <div className="wz-one-foot">{imports}</div>}
       {roomOn && <InkTip root={bodyRef} />}
     </div>
   );

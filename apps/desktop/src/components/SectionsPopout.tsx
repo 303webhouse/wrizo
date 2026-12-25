@@ -13,6 +13,10 @@ import { ThemeIcon } from './ThemeIcon';
 import { unbornHref, encodeDeckAnswers } from '../store/unbornPage';
 import { useBoardKinds } from '../reorg/boardKinds/useBoardKinds';
 import { askNewBoard } from '../reorg/boardKinds/newBoardAsk';
+import { RowMenu } from '../reorg/panels/RowMenu';
+import { openExportWindow } from '../reorg/exportDoor';
+import { holdsSheets } from '../store/inkSheet';
+import { AddToSheet } from './AddToSheet';
 import { HelpMeChoose } from './HelpMeChoose';
 import type { HelpLanding } from '../decks/helpMeChoose';
 import { routeForEntry } from '../store/routeForEntry';
@@ -53,7 +57,7 @@ function targetSetId(place: Place): string | null {
   return place.id === UNSORTED ? null : ensureSet(place.id)?.id ?? null;
 }
 
-export function SectionsPopout({ view, currentId, navigate, boardId, journalLabel, zone }: {
+export function SectionsPopout({ view, currentId, navigate, boardId, journalLabel, zone, inList }: {
   /** pages: the Pages tab. boards: the Boards tab. */
   view?: 'pages' | 'boards';
   currentId: string;
@@ -63,6 +67,8 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
   journalLabel: string;
   /** Boards mode only, until step 3 gives it a home in Grafts: the boards this page is connected to (PW1), shown above the sections when there are any. */
   zone?: ReactNode;
+  /** IN THE ONE LIST (FIX; piece E; reorg/panels/OneList.tsx): the list's head, + New and tabs stand above; New Board and the presets are + New's, Notes has its own door, and a row's pin and Take Out stand in its ⋯. */
+  inList?: boolean;
 }) {
   const { t } = useDeskLexicon();
   const kinds = useBoardKinds();
@@ -71,6 +77,8 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
   const [, setTick] = useState(0);
   const force = () => setTick(n => n + 1);
   const [undo, setUndo] = useState<{ token: MoveToken; title: string } | null>(null);
+  const [filing, setFiling] = useState<string | null>(null);
+  const canExport = useReorgPiece('uplink');
   const undoTimer = useRef<number | null>(null);
   const [folded, setFolded] = useState<Record<string, boolean>>({});
   const [naming, setNaming] = useState(false);
@@ -224,7 +232,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
   };
 
   const renderRow = (group: SectionGroup, e: JournalEntry, i: number) => (
-    <div key={e.id} className={`wz-section-row wz-open-pages-row${drag?.id === e.id ? ' dragging' : ''}${drag && drag.id !== e.id && drag.over === i ? ' drop-here' : ''}`}
+    <div key={e.id} data-row-host="" className={`wz-section-row wz-open-pages-row${drag?.id === e.id ? ' dragging' : ''}${drag && drag.id !== e.id && drag.over === i ? ' drop-here' : ''}`}
       role="listitem" data-entry-id={e.id} data-page-id={e.id} data-link-entry={e.id}>
       <button type="button" className="wz-section-grip" data-reorder-grip="true" aria-label={t('sectionsReorder')} title={t('sectionsReorder')}
         onPointerDown={(ev) => startDrag(ev, group, i)} onKeyDown={(ev) => nudge(ev, group, i)}>{'⠿'}</button>
@@ -241,7 +249,14 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
         ) : <span className="wz-place-page-title">{titleOf(e)}</span>}
       </button>
       {/* Boards are pinnable (Nick, Nov 30): their rows carry the rail's pin */}
-      {mode === 'boards' && newRail && <RowPin id={e.id} kind="board" name={planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)} />}
+      {mode === 'boards' && newRail && !inList && <RowPin id={e.id} kind="board" name={planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)} />}
+      {mode === 'boards' && inList && (
+        <RowMenu row="[data-row-host]" entry={e} name={planName(e, t('cascadePlanOwnSuffix')) ?? titleOf(e)} open={() => open(e)} file={() => setFiling(e.id)}
+          extra={() => [
+            ...(holdsSheets(e) && canExport ? [{ label: t('exportTitle'), onSelect: () => openExportWindow(e.id) }] : []),
+            ...(!isJournal ? [{ label: t('sectionsTakeOut'), onSelect: () => takeOut(e) }] : []),
+          ]} />
+      )}
       {mode === 'pages' && boardId && (
         <button type="button" className="wz-open-pages-more" aria-label={t('openPagesMore')} aria-haspopup="menu" aria-expanded={menuFor === e.id}
           onClick={() => setMenuFor(menuFor === e.id ? null : e.id)}>{'⋯'}</button>
@@ -251,7 +266,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
           <button type="button" role="menuitem" className="wz-open-pages-place" onClick={() => placeOnBoard(e.id)}>{t('openPagesPlace')}</button>
         </div>
       )}
-      {!isJournal && (
+      {!isJournal && !inList && (
         <button type="button" className="wz-section-x" aria-label={t('sectionsTakeOut')} title={t('sectionsTakeOut')} onClick={() => takeOut(e)}>{'×'}</button>
       )}
     </div>
@@ -259,20 +274,20 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
 
   return (
     <div className={`wz-cascade-panel-body wz-sections${mode === 'pages' ? ' wz-open-pages' : ''}`} data-kind={mode}>
-      <div className="wz-sections-place">{drawer ? <ThemeIcon id="rack" fallback={null} size={14} /> : isJournal ? <ThemeIcon id="log" fallback={null} size={14} /> : null}<span className="wz-sections-place-name">{placeHead}</span></div>
-      <button type="button" className="wz-cascade-action wz-cascade-action-door" onClick={mode === 'boards' ? newBoard : newPage}>{mode === 'boards' ? t('sectionsNewBoard') : t('cascadePageNewPage')}</button>
+      {!inList && <div className="wz-sections-place">{drawer ? <ThemeIcon id="rack" fallback={null} size={14} /> : isJournal ? <ThemeIcon id="log" fallback={null} size={14} /> : null}<span className="wz-sections-place-name">{placeHead}</span></div>}
+      {!inList && <button type="button" className="wz-cascade-action wz-cascade-action-door" onClick={mode === 'boards' ? newBoard : newPage}>{mode === 'boards' ? t('sectionsNewBoard') : t('cascadePageNewPage')}</button>}
       {mode === 'boards' && zone}
-      <div className="wz-sections-bar">
+      {!inList && <div className="wz-sections-bar">
         <span className="wz-sections-heading">{t('sectionsHeading')}</span>
         <span className="wz-sections-sort" aria-label={`${t('openPagesSort')}: ${t('sectionsOrder')}`}>{t('sectionsOrder')}</span>
-      </div>
+      </div>}
       {undo && (
         <div className="wz-sections-undo" role="status">
           <span>{`“${undo.title}” — ${t('sectionsMoved')}`}</span>
           <button type="button" onClick={undoTake}>{t('sectionsUndo')}</button>
         </div>
       )}
-      {groups.length === 0 && <p className="wz-page-setup-note">{mode === 'boards' ? t('sectionsEmptyBoards') : t('sectionsEmpty')}</p>}
+      {!inList && groups.length === 0 && <p className="wz-page-setup-note">{mode === 'boards' ? t('sectionsEmptyBoards') : t('sectionsEmpty')}</p>}
       {groups.map((group, gi) => {
         const set = group.set;
         const isOpen = !headings || !set || (folded[set.id] === undefined ? (set.id === currentSet || (currentSet == null && gi === 0)) : !folded[set.id]);
@@ -292,7 +307,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
           </div>
         );
       })}
-      {mode === 'boards' && (
+      {mode === 'boards' && !inList && (
         <div className="wz-set" data-set-id="journal-book">
           <div className="wz-sections-rows wz-place-page-list" role="list">
             <div className="wz-journal-row" role="listitem" data-journal-book="true">{/* NOT a .wz-section-row: that class is a BOARD's row (data-entry-id, the grip, the drag reorder, the X) and every reader of the list counts it - the Journal is no board in this list */}
@@ -313,7 +328,7 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
           <button type="button" className="wz-sections-newset wz-cascade-link" onClick={() => setNaming(true)}>{t('sectionsNewSet')}</button>
         )
       )}
-      <div className="wz-sections-presets">
+      {!inList && <div className="wz-sections-presets">
         <div className="wz-sections-heading">{t('sectionsPresets')}</div>
         {mode === 'boards' ? (
           // the same doors and cards as a Board's own Presets (components/BoardPresets.tsx); a press makes a new Board in her place
@@ -325,7 +340,8 @@ export function SectionsPopout({ view, currentId, navigate, boardId, journalLabe
             <span>{t(TEMPLATE_TERM[k])}</span>
           </button>
         ))}
-      </div>
+      </div>}
+      {filing && <AddToSheet sourceIds={[filing]} onClose={() => setFiling(null)} onDone={() => { setFiling(null); force(); }} />}
       {helpOpen && <HelpMeChoose onBegin={helpBegin} onBrowse={helpBrowse} onClose={() => setHelpOpen(false)} returnFocusTo={helpDoorRef.current} />}
     </div>
   );
