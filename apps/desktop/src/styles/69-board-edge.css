@@ -62,3 +62,5 @@
 /* Write This takes its room from the Card's words' least height, so an opened Card still ends inside a laptop's window */
 .board-popup:has(.board-popup-write) .board-popup-editor{ min-height:118px; padding-bottom:6px; }
 .board-popup .board-popup-write{ margin:6px 16px 12px; }
+/* beside the chart, where the pop-up hangs from the Card, a tall one scrolls inside the window */
+.board-popup-backdrop.wz-pc-beside > .board-popup.board-popup:has(.board-popup-write){ max-height:calc(100vh - var(--pc-top, 0px) - 16px); overflow-y:auto; }
