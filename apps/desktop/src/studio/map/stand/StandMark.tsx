@@ -9,9 +9,9 @@ import './stand.css';
 
 export interface MarkSign { left: number; top: number; width: number; height: number }
 
-export default function StandMark({ sign, nameAbove, zoom, zTop, onStand, onLeave }: {
-  /** the sign's own box on the canvas */
-  sign: MarkSign; nameAbove: boolean; zoom: number; zTop: number; onStand: () => void; onLeave: (to: EventTarget | null) => void;
+export default function StandMark({ sign, name, wide, zoom, zTop, onStand, onLeave }: {
+  /** the sign's own box on the canvas; where its name stands (none for a place with no name shown); the canvas's width */
+  sign: MarkSign; name?: { anchor: string; dy: number }; wide: number; zoom: number; zTop: number; onStand: () => void; onLeave: (to: EventTarget | null) => void;
 }) {
   const { t } = useDeskLexicon();
   const wrap = useRef<HTMLSpanElement>(null);
@@ -19,11 +19,15 @@ export default function StandMark({ sign, nameAbove, zoom, zTop, onStand, onLeav
   const own = useCallback((el: HTMLButtonElement | null) => { el?.addEventListener('pointerdown', (e) => e.stopPropagation()); }, []);
   if (!has3d()) return null;
   const z = zoom || 1, size = (36 * signScale()) / z, gap = 5 / z;
-  const above = !nameAbove && sign.top - size - gap > 0;
+  // above the sign; where her name stands there, or the Map's edge does, the next side that is free
+  const across = sign.left + sign.width / 2 - size / 2, level = sign.top + sign.height / 2 - size / 2;
+  const sides = { above: { left: across, top: sign.top - size - gap }, below: { left: across, top: sign.top + sign.height + gap }, right: { left: sign.left + sign.width + gap, top: level }, left: { left: sign.left - size - gap, top: level } };
+  const taken = !name ? '' : name.anchor === 'start' ? 'right' : name.anchor === 'end' ? 'left' : name.dy < 0 ? 'above' : 'below';
+  const spot = (['above', 'below', 'right', 'left'] as const).filter((s) => s !== taken).map((s) => sides[s]).find((s) => s.top >= 0 && s.left >= 0 && s.left + size <= wide) ?? sides.below;
   return (
     <span ref={wrap} className="wz-stand-markwrap">
       <button ref={own} type="button" className="wz-stand-mark" data-stand-here="" aria-label={t('standHere')} data-tip={t('standHere')}
-        style={{ left: sign.left + sign.width / 2 - size / 2, top: above ? sign.top - size - gap : sign.top + sign.height + gap, width: size, height: size, zIndex: zTop }}
+        style={{ ...spot, width: size, height: size, zIndex: zTop }}
         onDoubleClick={(e) => e.stopPropagation()} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}
         onBlur={(e) => onLeave(e.relatedTarget)} onClick={(e) => { e.stopPropagation(); onStand(); }}>
         <svg viewBox="0 0 24 24" width="72%" height="72%" fill="currentColor" aria-hidden="true">

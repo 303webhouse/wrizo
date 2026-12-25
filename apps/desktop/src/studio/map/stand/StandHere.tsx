@@ -108,7 +108,7 @@ export default function StandHere({ held, cover, look, theme, name, boxes, strok
     const it = live.current;
     if (!it) return;
     if (now - last.current < 1000 / 30 - 2) { raf.current = requestAnimationFrame(frame); return; }
-    const dt = Math.min(0.1, (now - last.current) / 1000), h = her.current, m = moving.current, { walk } = it;
+    const dt = Math.min(0.25, (now - last.current) / 1000), h = her.current, m = moving.current, { walk } = it;   // a slow machine walks as fast, in longer steps
     last.current = now;
     if (m.keys.has('ArrowLeft')) { h.yaw -= TURN * dt; m.turn = null; }
     if (m.keys.has('ArrowRight')) { h.yaw += TURN * dt; m.turn = null; }

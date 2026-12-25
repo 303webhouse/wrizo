@@ -10,7 +10,7 @@
 //   S8  morning, noon, evening and night are four different skies, the night the darkest
 //   S9  Save as Picture gives a PNG of the window's size, named for the Map, the place and the day
 //   S10 Escape takes her back to the Map as she left it, with the keyboard where it was; the mark again brings her back
-//   S11 by the keyboard: a place reached by Tab has its mark next, and Enter on it stands her there; Tab stays among the view's marks
+//   S11 by the keyboard: a place reached by Tab has its mark next, and Enter on it stands her there; Tab stays among the view's marks; Escape gives the keyboard back to the mark
 //   S12 a star chart and a town have no mark, nor has a Board with the Ruler in hand
 //   S13 in all four themes it stands and draws, and at 1366 its row is inside the window
 // The frames go to $RUNNER_TEMP/suite/map-stand-here-dec24. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-stand-here-dec24.mjs
@@ -23,7 +23,8 @@ import zlib from 'node:zlib';
 import { withHarness } from '../runtime-verify.mjs';
 
 if (process.env.HARNESS_PARKED === '1') { console.log('MAP-STAND-HERE PARKED: PASS (0 records)'); process.exit(0); }
-Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_ANON: '1' });
+// a box with no GPU draws 3D in software here, and only for a check that asks (runtime-verify, WS_WEBGL); without it there is no mark at all
+Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_ANON: '1', WS_WEBGL: '1' });
 const OUT = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'map-stand-here-dec24');
 fs.mkdirSync(OUT, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-04-01T00:00:00.000Z';
@@ -143,7 +144,7 @@ await withHarness(async (app) => {
   const dragged = await png(), near = turned.row[0], gaps = async () => (await view()).row.map((r) => miles(r.words)), moved = (a, b) => a.some((x, i) => Math.abs(x - b[i]) >= 0.5);
   await press(`[data-stand-face="${near.id}"]`, 1500);
   const a = await gaps();
-  await key('ArrowUp', 38, 2500); await sleep(400);
+  await key('ArrowUp', 38, 4000); await sleep(600);
   const walked = await gaps();
   const facing = await png(); await key('ArrowLeft', 37, 700); await sleep(500); const swung = await png();
   ok('S6 a drag looks round; the arrows walk her and turn her', differ(still, dragged) > 0.1 && moved(a, walked) && differ(facing, swung) > 0.1, J({ drag: differ(still, dragged), before: a, walked, turn: differ(facing, swung) }));
@@ -191,8 +192,9 @@ await withHarness(async (app) => {
   kb.came = await here(); await sleep(600);
   const stops = [];
   for (let i = 0; i < 12; i += 1) { await key('Tab', 9); await sleep(80); stops.push(await ev("(() => { const e = document.activeElement; return document.querySelector('[data-stand]')?.contains(e) ? (e.dataset.standFace ?? e.dataset.standTime ?? (e.dataset.standBack !== undefined ? 'back' : e.dataset.standSave !== undefined ? 'save' : e.tagName)) : 'OUT'; })()")); }
-  ok('S11 by the keyboard: a place reached by Tab has its mark next, and Enter on it stands her there; Tab stays among the view’s marks', kb.mark && kb.next && kb.came && !stops.includes('OUT') && stops.includes('back') && stops.includes('save') && stops.includes('night'), J({ kb, stops }));
   await key('Escape', 27); await sleep(700);
+  kb.back = await ev("document.activeElement?.dataset?.standHere !== undefined");
+  ok('S11 by the keyboard: a place reached by Tab has its mark next, and Enter on it stands her there; Tab stays among the view’s marks; Escape gives the keyboard back to the mark', kb.mark && kb.next && kb.came && kb.back && !stops.includes('OUT') && stops.includes('back') && stops.includes('save') && stops.includes('night'), J({ kb, stops }));
 
   // where there is no mark
   const none = {};

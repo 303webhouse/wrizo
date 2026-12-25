@@ -1673,8 +1673,8 @@ export function BoardEditor({ id }: { id: string }) {
                   <span className="board-tcircle" data-solid={circleSolid ? 'true' : 'false'} aria-hidden="true" />
                 </div>
                 {/* STAND HERE (MAPS): one mark beside the place in hand */}
-                {marked && <Suspense fallback={null}><StandMark sign={at} nameAbove={!!place.name && place.name.anchor === 'middle' && place.name.dy < 0} zoom={boardZoomNow} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3}
-                  onStand={() => setStand({ board: id, at: box.id })} onLeave={(to) => { if (!(to as Element | null)?.closest(`[data-box-id="${box.id}"]`)) setKeyAt(null); }} /></Suspense>}
+                {marked && <Suspense fallback={null}><StandMark sign={at} name={place.name} wide={pageWidthPx} zoom={boardZoomNow} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3}
+                  onStand={() => setStand({ board: id, at: box.id })} onLeave={(to) => { if (!(to as Element | null)?.closest(`[data-box-id="${box.id}"], [data-stand]`)) setKeyAt(null); }} /></Suspense>}
               </Fragment>
             );
           }
