@@ -3729,3 +3729,6 @@ scriptElStageScene=Scene
 scriptElDirection=Stage Direction
 scriptElBlackout=Blackout
 scriptElAtRise=At Rise
+exportStagePlay=Stage Play
+exportPlayPage=Stage Play · 1 Page
+exportPlayPages=Stage Play · {p} Pages

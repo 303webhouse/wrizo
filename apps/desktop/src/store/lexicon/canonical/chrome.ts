@@ -3288,6 +3288,9 @@ export const CANONICAL_CHROME = {
   exportLooksTxt: 'Your Words, Plain',
   // THE SCREENPLAY'S WINDOW (EXPORT, Dec 23; reorg/ExportScript.tsx; the Wrizors' export-06)
   exportKeysN: '1–{n} Choose · Enter Exports · Esc Returns',
+  exportStagePlay: 'Stage Play',
+  exportPlayPage: 'Stage Play · 1 Page',
+  exportPlayPages: 'Stage Play · {p} Pages',
   exportScreenplay: 'Screenplay',
   exportScreenplayPage: 'Screenplay · 1 Page',
   exportScreenplayPages: 'Screenplay · {p} Pages',

@@ -4,7 +4,8 @@
 //   L2  "SCENE 1" stands over the setting she typed, and the page number is act-scene-page
 //   L3  Elements: Scene, Stage Direction, Character, Parenthetical, Dialogue, Blackout, At Rise, General; no Shot, no Transition
 //   L4  Enter after a speech gives a name; a direction she leaves takes its brackets
-//   L5  the PDF is the page: SCENE 1, the centered name, the full-width speech, act-scene-page, each act on a new page
+//   L5  the PDF is the page: Characters and Setting ahead of it unnumbered, SCENE 1, the centered name, the full-width speech, italic directions, act-scene-page, each act on a new page
+//   L7  the Export window calls it a Stage Play, ticks Characters and Setting and turns to them; Fountain and Final Draft keep her capitals in At Rise
 //   L6  a screenplay Page is as it was
 //   L0  every page opened and every control was reached
 // Run: node scripts/harness/script-stage-live-dec24.mjs (from apps/desktop, after pnpm build:web)
@@ -17,7 +18,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L0'];
+const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -52,7 +53,7 @@ function readPdf(buf) {
       const text = (m[4].match(/.{4}/g) || []).map((g) => map[g] ?? '?').join('');
       const col = Math.round((Number(m[2]) - 108) / 7.2), row = Math.floor((720 - Number(m[3])) / 12);
       const line = rows.get(row) || [];
-      line.push([col, text]);
+      line.push([col, text, m[1]]);
       rows.set(row, line);
     }
     return [...rows.entries()].sort((a, b) => a[0] - b[0]).map(([row, parts]) => {
@@ -60,7 +61,7 @@ function readPdf(buf) {
       const start = parts[0][0];
       let text = '';
       for (const [col, t] of parts) text = text.padEnd(col - start) + t;
-      return [row, start + (text.length - text.trimStart().length), text.trim()];
+      return [row, start + (text.length - text.trimStart().length), text.trim(), parts[0][2]];
     }).filter((l) => l[2]);
   });
 }
@@ -180,17 +181,34 @@ await withHarness(async (app) => {
   await until("!!document.querySelector('[data-export-window]')", 'the Export window', 10000);
   await press('[data-export-way="pdf-script"] .wz-export-pick', 700);
   await frame('stage-export-machina-2560');
+  const windowNow = () => ev(`(() => { const w = document.querySelector('[data-export-window]'); if (!w) return null; return { text: w.textContent.replace(/\\s+/g, ' '), rows: [...w.querySelectorAll('[data-export-row]')].map((r) => [r.querySelector('.wz-export-rowname')?.textContent.trim(), !!r.querySelector('[data-export-goes]')]), pager: w.querySelector('[data-export-pager] span')?.textContent ?? null }; })()`);
+  const atStart = await windowNow();
+  await press('[data-export-pager] button:last-child', 500);
+  const turned = await windowNow();
   const got = await download(() => press('[data-export-go]', 300));
   const pages = got.buf ? readPdf(got.buf) : [];
   const all = pages.map((pg) => pg.map((l) => l[2]));
   const one = pages.find((pg) => pg.some((l) => l[2] === 'THE HARBOUR KITCHEN')) || [];
   const two = pages.find((pg) => pg.some((l) => l[2] === 'THE QUAY, LATER')) || [];
   const row = (pg, text) => pg.find((l) => l[2] === text) || null;
+  const cast = pages[1] || [], set = pages[2] || [];
+  const front = !!row(cast, 'CHARACTERS') && cast.some((l) => l[2].startsWith('ADA, who mends nets.')) && !!row(set, 'SETTING') && !!row(set, 'A kitchen over the harbour.') && !cast.concat(set).some((l) => /^I+-\d+-\d+$/.test(l[2]));
   const speechRows = one.filter((l) => SPEECH.startsWith(l[2]) || SPEECH.includes(l[2]) && l[2].length > 12);
-  ok('L5 the PDF is the page: SCENE 1 over the setting, the name centered, a full-width speech in three lines, I-1-1 and II-1-2, each act on its own page',
-    !!row(one, 'SCENE 1') && !!row(one, 'ADA') && near(row(one, 'ADA')[1], 29, 1) && speechRows.length === 3 && speechRows.every((l) => l[1] === 0)
+  ok('L5 the PDF is the page: Characters and Setting ahead of it, SCENE 1 over the setting, the name centered, a full-width speech in three lines, italic directions, I-1-1 and II-1-2, each act on its own page',
+    front && !!row(one, '(She does not look up.)') && row(one, '(She does not look up.)')[3] === 'F5' && !!row(one, 'ADA') && row(one, 'ADA')[3] === 'F1' && !!row(one, 'SCENE 1') && !!row(one, 'ADA') && near(row(one, 'ADA')[1], 29, 1) && speechRows.length === 3 && speechRows.every((l) => l[1] === 0)
     && !!row(one, '(She does not look up.)') && row(one, '(She does not look up.)')[1] === 20 && one.some((l) => l[2] === 'I-1-1') && two.some((l) => l[2] === 'II-1-2') && !!row(two, 'SCENE 1') && one !== two,
     { name: got.name, pages: all.map((p) => p.slice(0, 12)), speechRows });
+
+  // ---- L7: the window's words and the two text files
+  await press('[data-export-way="fountain"] .wz-export-pick', 700);
+  const fountain = await download(() => press('[data-export-go]', 300));
+  await press('[data-export-way="fdx"] .wz-export-pick', 700);
+  const fdx = await download(() => press('[data-export-go]', 300));
+  const goes = Object.fromEntries(atStart?.rows ?? []);
+  ok('L7 the Export window says Stage Play with its 2 pages, ticks Characters and Setting and turns to them; At Rise keeps her capitals in Fountain and Final Draft',
+    !!atStart && atStart.text.includes('Stage Play · 2 Pages') && goes.Characters === true && goes.Setting === true && atStart.pager === 'Title Page' && turned?.pager === 'Characters'
+    && !!fountain.buf && fountain.buf.toString('utf8').includes('AT RISE: Ada mends a net.') && !!fdx.buf && /<Paragraph Type="Action">\s*<Text>AT RISE: Ada mends a net\.</.test(fdx.buf.toString('utf8')),
+    { atStart, turned, fountain: fountain.buf?.toString('utf8').slice(0, 300), fdx: fdx.name });
 
   // ---- L4: the keys
   await open({ at: 'a1' });

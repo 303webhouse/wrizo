@@ -3,10 +3,14 @@
 // Reads the store and writes none of it.
 import latinUrl from '@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff?url';
 import latinExtUrl from '@fontsource/courier-prime/files/courier-prime-latin-ext-400-normal.woff?url';
+import italicUrl from '@fontsource/courier-prime/files/courier-prime-latin-400-italic.woff?url';
+import italicExtUrl from '@fontsource/courier-prime/files/courier-prime-latin-ext-400-italic.woff?url';
+import { stripLine } from './markRuns';
+import { stripCites } from './citeMarks';
 import type { JournalEntry, ScriptEl, ScriptElType } from '../types';
 import { lineLedger, wrapToLines } from './scriptLedger';
 import { paginate } from './scriptPaginate';
-import { PAGE_LINES, WIDTH_CH, widthChFor, indentChFor, alignFor, upperFor, headLinesFor, sceneHead, roman, scriptFormOf, type ScriptForm } from './scriptMetrics';
+import { PAGE_LINES, WIDTH_CH, widthChFor, indentChFor, alignFor, upperFor, italicFor, headLinesFor, sceneHead, roman, scriptFormOf, type ScriptForm } from './scriptMetrics';
 import { contdCue, MORE_MARK } from './scriptSmartText';
 import { parseTitlePage, type TitleSheetFields } from './titlePage';
 import { CHAR_PT, missingGlyphs, readWoff, writePdf, type PdfFont, type PdfRun } from './pdfWriter';
@@ -16,7 +20,7 @@ import { hasScriptWords, restOfScript, scriptElements, scriptSections } from './
 import { getBinderPages, getJournalEntry, getProject } from './persistence';
 
 /** One printed line. Row 0 is the first line under the top margin (the page number sits above it, at row -3); column 0 is the left margin. */
-export interface SheetLine { row: number; col: number; text: string; /** a play's scene head: its number */ scene?: number }
+export interface SheetLine { row: number; col: number; text: string; /** a play's scene head: its number */ scene?: number; /** a play's direction */ italic?: boolean }
 
 const COLUMNS = WIDTH_CH.action;                 // 60 characters: the text's whole measure
 const NUMBER_ROW = -3;                           // 0.5in under the paper's top edge
@@ -32,7 +36,7 @@ function setLines(out: SheetLine[], lines: string[], t: ScriptElType, row: numbe
     if (!text) return;
     const align = alignFor(t, form);
     const col = align === 'right' ? COLUMNS - text.length : align === 'center' ? Math.floor((COLUMNS - text.length) / 2) : indentChFor(t, form);
-    out.push({ row: row + i, col, text });
+    out.push({ row: row + i, col, text, ...(italicFor(t, form) ? { italic: true } : {}) });
   });
 }
 
@@ -85,9 +89,38 @@ function titleSheet(f: TitleSheetFields): SheetLine[] {
   return out;
 }
 
-// the whole file's sheets: the title page unnumbered, then the Parts' sheets, numbered as the screen numbers them: `before` counts the script's sheets ahead of the
+/** A play's front matter: the prose Sections that stand before its first act (Characters, Setting), in order. The ones with words go into the whole play's PDF. */
+export function playFront(projectId: string): JournalEntry[] {
+  const all = getBinderPages(projectId).slice().sort(compareSections);
+  const first = all.findIndex((e) => e.pageType === 'script');
+  if (first < 0 || !all.some((e) => scriptFormOf(e) === 'stage')) return [];
+  return all.slice(0, first).filter((e) => e.pageSettings?.template !== 'title');
+}
+
+// a front Section on its own sheets: its name centred, her lines under it as she wrote them
+function frontSheets(name: string, text: string): SheetLine[][] {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n').map((l) => stripLine(stripCites(l).trimStart(), { lists: true }).trimEnd());
+  while (lines.length && !lines[0]) lines.shift();
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  const sheets: SheetLine[][] = [[]];
+  let row = 0;
+  if (name) {
+    const head = drawn(name.toUpperCase());
+    sheets[0].push({ row, col: Math.max(0, Math.floor((COLUMNS - head.length) / 2)), text: head });
+    row = 2;
+  }
+  for (const raw of lines.flatMap((l) => wrapToLines(l, COLUMNS))) {
+    if (row >= PAGE_LINES) { sheets.push([]); row = 0; }
+    const line = drawn(raw);
+    if (line) sheets[sheets.length - 1].push({ row, col: 0, text: line });
+    row += 1;
+  }
+  return sheets;
+}
+
+// the whole file's sheets: the title page and a play's front matter unnumbered, then the Parts' sheets, numbered as the screen numbers them: `before` counts the script's sheets ahead of the
 // first of these, and page one alone prints no number
-function numbered(title: SheetLine[], parts: { elements: ScriptEl[]; form?: ScriptForm; act: number }[], before: number): SheetLine[][] {
+function numbered(title: SheetLine[], front: SheetLine[][], parts: { elements: ScriptEl[]; form?: ScriptForm; act: number }[], before: number): SheetLine[][] {
   // a play's page reads act, scene, page (I-2-14), from its first; each act starts a new sheet, as each Section does
   const all = parts.flatMap((part) => {
     let scene = 1;
@@ -103,25 +136,32 @@ function numbered(title: SheetLine[], parts: { elements: ScriptEl[]; form?: Scri
     const text = form ? `${roman(act)}-${scene}-${before + i + 1}` : `${before + i + 1}.`;
     return [{ row: NUMBER_ROW, col: COLUMNS - text.length, text }, ...lines];
   });
-  return title.length ? [title, ...body] : body;
+  return [...(title.length ? [title] : []), ...front, ...body];
 }
 
-// 1.5in from the left, 12pt lines under a 1in top margin, the baseline 9pt down its line
-const toRun = (l: SheetLine): PdfRun => ({ x: 108 + l.col * CHAR_PT, y: 792 - 72 - l.row * 12 - 9, text: l.text });
+// 1.5in from the left, 12pt lines under a 1in top margin, the baseline 9pt down its line. An italic line names the italic faces (two to a face, as the prose PDF's runs do)
+const ITALIC = [4, 5] as const;
+const toRun = (l: SheetLine): PdfRun => ({ x: 108 + l.col * CHAR_PT, y: 792 - 72 - l.row * 12 - 9, text: l.text, ...(l.italic ? { fonts: ITALIC } : {}) });
 
-let fonts: Promise<PdfFont[]> | null = null;
-function loadFonts(): Promise<PdfFont[]> {
-  fonts ??= Promise.all([latinUrl, latinExtUrl].map(async (url) => {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`font ${res.status}`);
-    return readWoff(new Uint8Array(await res.arrayBuffer()));
-  })).catch((e) => { fonts = null; throw e; });
-  return fonts;
+const loaded = new Map<string, Promise<PdfFont>>();
+function face(url: string): Promise<PdfFont> {
+  let f = loaded.get(url);
+  if (!f) {
+    f = fetch(url).then(async (res) => { if (!res.ok) throw new Error(`font ${res.status}`); return readWoff(new Uint8Array(await res.arrayBuffer())); });
+    loaded.set(url, f);
+    f.catch(() => loaded.delete(url));
+  }
+  return f;
+}
+// a screenplay takes the two plain faces; a play adds the italic, at the places an italic run names (the bold places are never named, and an unused face is not written)
+async function loadFonts(play: boolean): Promise<PdfFont[]> {
+  const plain = await Promise.all([face(latinUrl), face(latinExtUrl)]);
+  return play ? [...plain, ...plain, ...await Promise.all([face(italicUrl), face(italicExtUrl)])] : plain;
 }
 
 /** The file to save, or the characters that stop it (`missing`): one or the other. */
 export type ScriptPdf =
-  | { filename: string; bytes: Uint8Array<ArrayBuffer>; titleUnread: boolean; pages: PdfRun[][]; titled: boolean }
+  | { filename: string; bytes: Uint8Array<ArrayBuffer>; titleUnread: boolean; pages: PdfRun[][]; titled: boolean; /** the sheets ahead of page one, each by its name (null: the Title Page) */ lead: (string | null)[] }
   | { missing: string[] };
 
 /**
@@ -151,11 +191,13 @@ export async function scriptPdf(entryId: string, scope: 'page' | 'script'): Prom
   }
   const rest = scope === 'page' ? restOfScript(entryId) : null;
   const acts = scope === 'script' && project ? scriptSections(project.id).map((p) => p.id) : [];
-  const sheets = numbered(title, parts.map((p) => ({ elements: scriptElements(p), form: scriptFormOf(p), act: rest ? rest.act : acts.indexOf(p.id) + 1 })), rest?.before ?? 0);
-  const loaded = await loadFonts();
-  const missing = missingGlyphs(loaded, sheets.flat().map((l) => l.text));
+  const front = scope === 'script' && project ? playFront(project.id).filter((e) => (e.text ?? '').trim())
+    .flatMap((e) => frontSheets(e.pageSettings?.name?.trim() ?? '', e.text ?? '').map((lines) => ({ name: e.pageSettings?.name?.trim() ?? '', lines }))) : [];
+  const sheets = numbered(title, front.map((f) => f.lines), parts.map((p) => ({ elements: scriptElements(p), form: scriptFormOf(p), act: rest ? rest.act : acts.indexOf(p.id) + 1 })), rest?.before ?? 0);
+  const faces = await loadFonts(parts.some((x) => scriptFormOf(x) === 'stage'));
+  const missing = missingGlyphs(faces, sheets.flat().map((l) => l.text));
   if (missing.length) return { missing };
   // the sheets as laid, for the Export window's preview (EXPORT, Dec 23): what the file holds, and nothing of it changes
   const pages = (sheets.length ? sheets : [[]]).map((s) => s.map(toRun));
-  return { filename: `${name}.pdf`, bytes: writePdf(pages, loaded), titleUnread, pages, titled: title.length > 0 };
+  return { filename: `${name}.pdf`, bytes: writePdf(pages, faces), titleUnread, pages, titled: title.length > 0, lead: [...(title.length ? [null] : []), ...front.map((f) => f.name)] };
 }

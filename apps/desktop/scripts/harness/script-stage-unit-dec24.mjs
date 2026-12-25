@@ -19,7 +19,7 @@ const load = (rel, mods = {}) => {
   new Function('require', 'exports', 'module', out)((p) => { if (p in mods) return mods[p]; throw new Error('unstubbed import ' + p); }, module.exports, module);
   return module.exports;
 };
-const NAMES = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'];
+const NAMES = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8'];
 const checks = [];
 const J = (v) => JSON.stringify(v);
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: J(detail) });
@@ -73,6 +73,25 @@ step('P6 never dress', () => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 700)}]`}`);
+step('P7 Fountain and Final Draft keep her capitals in At Rise, and FDX calls it Action; a screenplay\'s Shot is as it was', () => {
+  const X = load('../../src/store/scriptExport.ts', { './scriptMetrics': M, './titlePage': load('../../src/store/titlePage.ts'), './scriptWhole': {}, './pageExport': {}, './place': {}, './persistence': {} });
+  const rise = [[el('r', 'shot', 'AT RISE: Ada mends a net.')]];
+  const play = [X.fountainText(rise, null, ['stage']), X.fdxText(rise, null, ['stage'])], film = [X.fountainText(rise, null), X.fdxText(rise, null)];
+  ok('P7 Fountain and Final Draft keep her capitals in At Rise, and FDX calls it Action; a screenplay\'s Shot is as it was',
+    play[0].includes('AT RISE: Ada mends a net.') && play[1].includes('Type="Action"') && play[1].includes('AT RISE: Ada mends a net.')
+    && film[0].includes('AT RISE: ADA MENDS A NET.') && film[1].includes('Type="Shot"') && film[1].includes('AT RISE: ADA MENDS A NET.'), { play, film });
+});
+step('P8 Replace keeps her case in At Rise', () => {
+  const T = load('../../src/store/scriptText.ts');
+  const F = { findAll: (text, q) => { const out = []; for (let at = text.toLowerCase().indexOf(q.toLowerCase()); at >= 0; at = text.toLowerCase().indexOf(q.toLowerCase(), at + q.length)) out.push(at); return out; } };
+  const R = load('../../src/reorg/search/replaceScript.ts', { '../../store/scriptMetrics': M, '../../store/scriptText': T, './searchFind': F });
+  const doc = { v: 1, scenes: [{ id: 'h', heading: el('h', 'scene', 'the quay'), body: [el('r', 'shot', 'AT RISE: Ada mends a net.')] }] };
+  const at = [T.serializeScriptDoc(doc).toLowerCase().indexOf('net')];
+  const play = R.replaceInScript(doc, at, 'net', 'sail', (f, p) => p, 'stage').doc.scenes[0].body[0].text;
+  const film = R.replaceInScript(doc, at, 'net', 'sail', (f, p) => p).doc.scenes[0].body[0].text;
+  ok('P8 Replace keeps her case in At Rise', play === 'AT RISE: Ada mends a sail.' && film === 'AT RISE: Ada mends a SAIL.', { play, film });
+});
+
 const passed = checks.filter((c) => c.pass).length;
 console.log(passed === checks.length && checks.length === NAMES.length ? `\nSCRIPT-STAGE-UNIT-DEC24 VERIFY: PASS (${checks.length} checks)` : `\nSCRIPT-STAGE-UNIT-DEC24 VERIFY: FAIL - ${NAMES.length - passed}/${NAMES.length} failed`);
 process.exit(passed === checks.length && checks.length === NAMES.length ? 0 : 1);
