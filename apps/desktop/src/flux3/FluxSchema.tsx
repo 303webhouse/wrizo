@@ -9,6 +9,7 @@
 // Page pref.
 // S2: the Stack and the hologram (FluxStack.tsx) are rendered here too, on the same nodes; while the Stack is open the layer holds its still frame
 // and the level readout names the Stack or the hologram.
+import { isArrow } from '../components/board/Arrows';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import type { Box } from '../types/board';
 import { useTheme } from '../store/theme';
@@ -100,7 +101,7 @@ function Schema({ wrapRef, canvasRef, boxes, nodes, connections, selectedId, pag
     const ids = new Set(nodes.map((n) => n.id));
     return {
       nodes: nodes.map((n) => ({ id: n.id, x: n.x * pageWidthPx, y: n.y * pageWidthPx, w: n.w * pageWidthPx, h: n.h * pageWidthPx })),
-      links: connections.filter((c) => c.connA && c.connB && ids.has(c.connA) && ids.has(c.connB)).map((c) => ({ a: c.connA as string, b: c.connB as string })),
+      links: connections.filter((c) => !isArrow(c) && c.connA && c.connB && ids.has(c.connA) && ids.has(c.connB)).map((c) => ({ a: c.connA as string, b: c.connB as string })),
       selected: selectedId,
     };
   }, [nodes, connections, selectedId, pageWidthPx]);
