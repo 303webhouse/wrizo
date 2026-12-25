@@ -16,6 +16,7 @@ import { bothRooms } from './helpers/both-rooms.mjs';
 await bothRooms(import.meta.url);
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');   // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -105,7 +106,7 @@ try { await withHarness(async (app) => {
 //     }
     // PARKED for a screenplay - SUPERSEDED (SCRIPT, Dec 22): S0 to S2 below asked a screenplay's menu for Page Setup too. They stand verbatim and now run on the prose Page alone; the screenplay's successors are here.
     if (kind === 'screenplay') {
-      await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
+      await menuAt(app, 'left', 'text', 700);
       await sleep(900);
       const s = await ev(MEASURE_SCRIPT);
       await shot(`${theme}-${w}-${kind}`);
@@ -120,7 +121,7 @@ try { await withHarness(async (app) => {
       if (w === 1366) parked.push({ name: `PARKED (was "S4 [${tag}]: the page stays where it was ...") - the page now gives the menu its room; live successor: S4-B`, pass: !!shut.col && !!s.col && J(shut.col) !== J(s.col) });
       continue;
     }
-    await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab'); await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
+    await menuAt(app, 'left', 'text', 700); await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
     await sleep(900);
     const m = await ev(MEASURE);
     if (!m.setup) {

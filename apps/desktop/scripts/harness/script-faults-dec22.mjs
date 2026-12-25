@@ -13,6 +13,7 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/script-faults-dec22.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';   // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it
 
 process.env.WS_PLACE = '1';
 process.env.WS_REORG = '1';
@@ -44,10 +45,10 @@ await withHarness(async (app) => {
     if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 900);
     return ev("document.documentElement.getAttribute('data-theme')");
   };
-  const textTab = async () => { await click('#wz-sliver-tab-text'); return ev(TEXT); };
+  const textTab = async () => { await menuAt(app, 'left', 'text', 500); return ev(TEXT); };
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> const head = async () => { await click('#wz-sliver-tab-parts'); return ev("(document.querySelector('.wz-sliver [data-doc-kind] span')?.textContent || '').trim()"); };
-  const head = async () => { await click('#wz-sliver-tab-parts'); await click('.wz-sliver [data-doc-menu-item="special"]', 300); const word = await ev("(document.querySelector('.wz-sliver [data-doc-kind] span')?.textContent || '').trim()"); await click('.wz-sliver [data-doc-menu-item="special"]', 200); return word; };
+  const head = async () => { await menuAt(app, 'left', 'parts', 500); await click('.wz-sliver [data-doc-menu-item="special"]', 300); const word = await ev("(document.querySelector('.wz-sliver [data-doc-kind] span')?.textContent || '').trim()"); await click('.wz-sliver [data-doc-menu-item="special"]', 200); return word; };
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> const openPresets = async () => { await click('.wz-sliver [data-doc-kind]', 300); await click('.wz-sliver [data-doc-menu-item="presets"]', 400); return ev("[...document.querySelectorAll('.wz-sliver [data-preset-group]')].map((g) => g.dataset.presetGroup)"); };
   const openPresets = async () => { await click('.wz-sliver [data-doc-menu-item="special"]', 300); await click('.wz-sliver [data-doc-kind]', 300); await click('.wz-sliver [data-doc-menu-item="presets"]', 400); return ev("[...document.querySelectorAll('.wz-sliver [data-preset-group]')].map((g) => g.dataset.presetGroup)"); };
@@ -73,14 +74,20 @@ await withHarness(async (app) => {
     const wornPlain = await open(theme, 'sf-prose');
     const plain = await textTab();
     const plainHead = await head();
-    if (hasKind) ok(`KIND ${theme}: Page Kind offers Normal and Research, and no Screenplay`, wornPlain === theme && plain.on && same(plain.kinds, ['normal', 'research']) && same(plain.checked, ['normal']), { worn: wornPlain, plain });
+    // PARKED (EXPORT, Dec 25: the Text menu draws no Page Kind chips in the new frame (menu-review brief, piece B: Type in Page Settings is the one place); Nomad keeps them). As it stood, verbatim:
+    //   if (hasKind) ok(`KIND ${theme}: Page Kind offers Normal and Research, and no Screenplay`, wornPlain === theme && plain.on && same(plain.kinds, ['normal', 'research']) && same(plain.checked, ['normal']), { worn: wornPlain, plain });
+    if (hasKind && theme === 'nomad') ok(`KIND ${theme}: Page Kind offers Normal and Research, and no Screenplay`, wornPlain === theme && plain.on && same(plain.kinds, ['normal', 'research']) && same(plain.checked, ['normal']), { worn: wornPlain, plain });
+    if (hasKind && theme !== 'nomad') ok(`KIND ${theme} [successor]: the Text menu draws no Page Kind chips, and no Screenplay`, wornPlain === theme && plain.on && plain.page === 1 && plain.kinds.length === 0, { worn: wornPlain, plain });
     ok(`PROSE ${theme} (control): an ordinary Section draws Page Settings and Section Settings`, wornPlain === theme && plain.on && plain.page === 1 && plain.section === 1, { worn: wornPlain, plain });
 
     const wornLabel = await open(theme, 'sf-label');
     const labelled = await textTab();
     if (hasKind) {
       const stored = await kindOf('sf-label');
-      ok(`LABEL ${theme}: an ordinary Page already labelled Screenplay reads Normal, and the saved value is as it was`, wornLabel === theme && labelled.on && same(labelled.checked, ['normal']) && stored === 'screenplay', { worn: wornLabel, labelled, stored });
+      // PARKED (EXPORT, Dec 25: the same: no chips to read in the new frame's Text menu; Nomad keeps them). As it stood, verbatim:
+      //   ok(`LABEL ${theme}: an ordinary Page already labelled Screenplay reads Normal, and the saved value is as it was`, wornLabel === theme && labelled.on && same(labelled.checked, ['normal']) && stored === 'screenplay', { worn: wornLabel, labelled, stored });
+      if (theme === 'nomad') ok(`LABEL ${theme}: an ordinary Page already labelled Screenplay reads Normal, and the saved value is as it was`, wornLabel === theme && labelled.on && same(labelled.checked, ['normal']) && stored === 'screenplay', { worn: wornLabel, labelled, stored });
+      else ok(`LABEL ${theme} [successor]: an ordinary Page already labelled Screenplay shows no Page Kind to read, and the saved value is as it was`, wornLabel === theme && labelled.on && labelled.page === 1 && labelled.kinds.length === 0 && stored === 'screenplay', { worn: wornLabel, labelled, stored });
     }
     const labelHead = await head();
     const labelGroups = await openPresets();
