@@ -20,6 +20,7 @@ process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
 const { presser } = await import('./visual-ink/press.mjs');
+const { openBoardPresets } = await import('./presets-b/board-door.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail).slice(0, 900)}]` : ''}`); };
@@ -248,11 +249,13 @@ await withHarness(async (app) => {
   // ---- A1: onto a Board of hers, from its own deck door ----
   await go('machina', '#/page/vr-used', '.board-canvas');
   const before = (await stored()).find((e) => e.id === 'vr-used');
-  await press('.wz-sliver-grip', 900);
+  // SUPERSEDED (PRESETS-B, Dec 25: a Board with squares on its edges (piece H) has its Presets on the preset square; it has no Tools to open first). As it stood:
+  //> await press('.wz-sliver-grip', 900);
   // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
   // const door = await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a deck…'); if (b) b.setAttribute('data-vp-door', ''); return !!b;");
-  const door = await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)…$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vp-door', ''); return !!b;");
-  await press('[data-vp-door]', 900);
+  //> const door = await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)…$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vp-door', ''); return !!b;");
+  //> await press('[data-vp-door]', 900);
+  const door = await openBoardPresets(app, press);
   //>await press('[data-visual-group] [data-visual-id="visual-thumbnail"]', 700);
   await press(`${PICKER} [data-door="visual"]`, 700);
   await press(`${PICKER} [data-visual-id="visual-thumbnail"]`, 700);
@@ -301,9 +304,11 @@ await withHarness(async (app) => {
   await go('machina', '#/page/vr-used', '.board-canvas');
   const held = (await stored()).find((e) => e.id === 'vr-used');
   had = (await stored()).map((e) => e.id);
-  await press('.wz-sliver-grip', 900);
-  await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)\u2026$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vp-door2', ''); return !!b;");
-  await press('[data-vp-door2]', 900);
+  // SUPERSEDED (PRESETS-B, Dec 25: a Board with squares on its edges (piece H) has its Presets on the preset square; it has no Tools to open first). As it stood:
+  //> await press('.wz-sliver-grip', 900);
+  //> await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)\u2026$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vp-door2', ''); return !!b;");
+  //> await press('[data-vp-door2]', 900);
+  await openBoardPresets(app, press);
   await press(`${PICKER} [data-door="visual"]`, 700);
   await press(`${PICKER} [data-visual-id="visual-map"]`, 1800);
   const there = await run(app, 'return location.hash;');

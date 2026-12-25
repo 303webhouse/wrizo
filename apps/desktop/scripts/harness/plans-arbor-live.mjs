@@ -58,8 +58,10 @@ async function open(app, id, { theme = 'plateau', room = 'night', plans = null }
 const look = (app, sel) => app.evalJs(`(() => { const e = document.querySelector(${q(sel)}); if (!e) return null; const s = getComputedStyle(e), r = e.getBoundingClientRect(); const a = (s.backgroundColor.match(/[\\d.]+/g) || []).map(Number); return { position: s.position, display: s.display, solid: a.length === 3 || (a.length === 4 && a[3] > 0.9), edge: parseFloat(s.borderTopWidth) || 0, face: s.fontFamily, w: Math.round(r.width), h: Math.round(r.height) }; })()`);
 const uiFace = (app) => app.evalJs("(() => { const p = document.createElement('i'); p.style.fontFamily = 'var(--font-ui)'; document.body.appendChild(p); const f = getComputedStyle(p).fontFamily; p.remove(); return f; })()");
 const back = async (app, tab) => {
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-tutor-grip', 900);
-  return press(app, `#wz-tutor-tab-${tab}`, 900);
+  // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+  //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-tutor-grip', 900);
+  //> return press(app, `#wz-tutor-tab-${tab}`, 900);
+  return { pressed: await menuAt(app, 'right', tab) };
 };
 //> const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
 const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-onelist], [data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
@@ -154,7 +156,9 @@ await withHarness(async (app) => {
     worn = await open(app, 'pg-1', { theme: id, plans: 1 });
     // PARKED, NOT DELETED (as above: a press on a folded control reaches nothing, and what is asked now is that they are there), verbatim:
     //>await back(app, 'plan');
-    await tap("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' ? null : document.querySelector('.wz-tutor-grip')"); await tap("document.querySelector('#wz-tutor-tab-plan')");
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+    //> await tap("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true' ? null : document.querySelector('.wz-tutor-grip')"); await tap("document.querySelector('#wz-tutor-tab-plan')");
+    await menuAt(app, 'right', 'plan');
     const h = await planHead(app);
     worn = await open(app, 'pg-1', { theme: id, plans: 1 });
     //>await docs(app);

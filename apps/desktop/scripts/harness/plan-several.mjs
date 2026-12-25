@@ -95,8 +95,10 @@ await withHarness(async (app) => {
     await planTab();
   };
   const planTab = async () => {
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-    await press('#wz-tutor-tab-plan', 400);
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+    //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+    //> await press('#wz-tutor-tab-plan', 400);
+    await menuAt(app, 'right', 'plan'); await sleep(400);
     await wait("!!document.querySelector('[data-back-plan]')");
     await sleep(400);
   };
@@ -175,8 +177,10 @@ await withHarness(async (app) => {
   const feedbackCount = async () => {
     await press('.reorg-top .desk-mode-tab[data-mode-key="workshop"]', 900);
     if (await app.evalJs("!!document.querySelector('[data-workshop-close]')")) await press('[data-workshop-close]', 900);
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-    await press('#wz-tutor-tab-tutor', 800);
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+    //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+    //> await press('#wz-tutor-tab-tutor', 800);
+    await menuAt(app, 'right', 'tutor'); await sleep(800);
     return app.evalJs("(() => (document.querySelector('[data-ws-count=\"planRows\"]')?.textContent || '').trim())()");
   };
   await open(page);
@@ -210,7 +214,9 @@ await withHarness(async (app) => {
 
   // ---------------------------------------------------------------- SOURCES
   await open(page);
-  await press('#wz-tutor-tab-links', 700);
+  // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+  //> await press('#wz-tutor-tab-links', 700);
+  await menuAt(app, 'right', 'links'); await sleep(700);
   const boards = await app.evalJs("[...document.querySelectorAll('[data-sources] [data-back-board]')].map((r) => r.getAttribute('data-back-board'))");
   ok('X1: Sources lists no Plan of this Page as a Board (a joined World is listed)', boards.includes('ps-ctrl') && !boards.includes(second) && !boards.includes('ps-one'), J({ boards, second }));
 

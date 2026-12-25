@@ -45,9 +45,13 @@ async function open(app, theme, id) {
   await sleep(1200);
   await press(app, '.reorg-top [data-mode-key="draft"]');
   await sleep(800);
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+  // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+  //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+  await menuAt(app, 'right', 'plan');
 }
-const notesTab = async (app) => { await press(app, '#wz-tutor-tab-links'); await sleep(600); };
+// SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+//> const notesTab = async (app) => { await press(app, '#wz-tutor-tab-links'); await sleep(600); };
+const notesTab = async (app) => { await menuAt(app, 'right', 'links'); await sleep(600); };
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
@@ -99,11 +103,15 @@ await withHarness(async (app) => {
     ok('N4: the Sources list stands under the group', await app.evalJs("(() => { const g = document.querySelector('[data-notes-here]'), s = document.querySelector('[data-back-assets]'); return !!g && !!s && !!(g.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING); })()"));
 
     await app.evalJs("window.__ed = document.querySelector('.forward-only-editor'); null");
-    await press(app, '#wz-tutor-tab-tutor'); await sleep(500);
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+    //> await press(app, '#wz-tutor-tab-tutor'); await sleep(500);
+    await menuAt(app, 'right', 'tutor'); await sleep(500);
     const r0 = await app.evalJs(RECT);
     await notesTab(app);
     const r1 = await app.evalJs(RECT);
-    await press(app, '#wz-tutor-tab-tutor'); await sleep(500);
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+    //> await press(app, '#wz-tutor-tab-tutor'); await sleep(500);
+    await menuAt(app, 'right', 'tutor'); await sleep(500);
     const r2 = await app.evalJs(RECT);
     ok('P1: changing between Feedback and Notes leaves the Page\'s rect and its editor as they were', !!r0 && same(r0, r1) && same(r0, r2) && (await app.evalJs("window.__ed === document.querySelector('.forward-only-editor')")), { r0, r1, r2 });
 
@@ -178,7 +186,9 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')", { label: 'Nomad page', timeout: 25000 }).catch(() => {});
     await sleep(1500);
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+    //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+    await menuAt(app, 'right', 'plan');
     const t = await app.evalJs("(() => { const one = (id) => { const e = document.querySelector('#wz-tutor-tab-' + id); if (!e) return null; return { text: (e.textContent || '').trim(), size: parseFloat(getComputedStyle(e).fontSize), glyph: getComputedStyle(e, '::before').content }; }; return { theme: document.documentElement.getAttribute('data-theme'), plan: one('plan'), links: one('links'), tutor: one('tutor') }; })()");
     ok('W1: in Nomad the middle tab shows the word Notes and no glyph; Plan and Feedback keep their glyphs', t.theme === 'nomad' && t.links && t.links.text === 'Notes' && t.links.size > 0 && /^(none|normal)$/.test(t.links.glyph) && t.plan.size === 0 && t.tutor.size === 0 && t.plan.glyph !== 'none', t);
   });

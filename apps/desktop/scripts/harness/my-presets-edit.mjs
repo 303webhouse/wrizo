@@ -59,8 +59,10 @@ async function openMine(app) {
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 20000 }).catch(() => {});
   await sleep(900);
-  if (!await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) { await press(app, '.wz-tutor-grip'); await sleep(400); }
-  await press(app, '#wz-tutor-tab-plan');
+  // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+  //> if (!await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) { await press(app, '.wz-tutor-grip'); await sleep(400); }
+  //> await press(app, '#wz-tutor-tab-plan');
+  await menuAt(app, 'right', 'plan');
   await app.waitFor("!!document.querySelector('[data-back-plan]')", { label: 'the Plan tab', timeout: 10000 }).catch(() => {});
   await sleep(300);
   if (!await has(app, '[data-plan-preset-list]')) await press(app, '[data-plan-presets]');

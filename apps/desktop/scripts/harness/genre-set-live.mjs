@@ -74,8 +74,10 @@ await withHarness(async (app) => {
     await wait("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", 20000);
     await wait("!document.querySelector('.wz-splash')", 15000);
     await sleep(900);
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-    await press('#wz-tutor-tab-plan', 400);
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+    //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+    //> await press('#wz-tutor-tab-plan', 400);
+    await menuAt(app, 'right', 'plan'); await sleep(400);
     await wait("!!document.querySelector('[data-back-plan]')");
     await sleep(500);
   };

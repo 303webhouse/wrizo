@@ -63,8 +63,10 @@ async function open(app, id, { plans = '1', theme = 'machina' } = {}) {
 }
 async function openPlan(app, id, opts) {
   await open(app, id, opts);
-  if (!await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) { await press(app, '.wz-tutor-grip'); await sleep(500); }
-  await press(app, '#wz-tutor-tab-plan');
+  // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+  //> if (!await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) { await press(app, '.wz-tutor-grip'); await sleep(500); }
+  //> await press(app, '#wz-tutor-tab-plan');
+  await menuAt(app, 'right', 'plan');
   await app.waitFor("!!document.querySelector('[data-back-plan]')", { label: 'the Plan tab', timeout: 10000 }).catch(() => {});
   await sleep(400);
 }
