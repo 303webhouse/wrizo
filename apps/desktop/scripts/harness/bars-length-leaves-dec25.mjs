@@ -21,7 +21,7 @@ try {
       const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
       if (!p) return false;
       // as a hand does: the mouse goes to it (which brings the bars back) and presses at once, inside the 400 ms
-      await app.mouseMove(p.x + 40, p.y + 60); await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); return true;
+      await app.mouseMove(p.x + 40, p.y + 60); await app.mouseMove(p.x, p.y); await sleep(150); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); return true;
     };
     const page = async (id) => { await ev(`location.hash = '#/page/${id}'; null`); await soft("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')"); await sleep(1200); };
     const write = async () => {
