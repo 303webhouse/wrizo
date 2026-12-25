@@ -47,7 +47,7 @@ export async function walk(look, sizes) {
       const clickAt = async (p) => { await app.mouseMove(p.x, p.y); await sleep(60); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); };
       const tap = async (sel, { wait = 800, nth = 0, quiet = false } = {}) => {
         let p = null;
-        for (let i = 0; i < 20; i += 1) { p = await at(sel, nth); if (p && !p.top) break; await sleep(200); }
+        for (let i = 0; i < 20; i += 1) { p = await at(sel, nth); if (p && !p.top) break; if (p) await app.mouseMove(p.x + (i % 2 ? 6 : -6), p.y); await sleep(300); }
         if (!p) { if (!quiet) { misses.push(`${tag}: ${sel} absent`); console.log(`MISS ${sel}: absent`); } return false; }
         if (p.top) console.log(`UNDER ${sel}: ${p.top}`);
         await clickAt(p);
@@ -136,6 +136,14 @@ export async function walk(look, sizes) {
       await mark();
       await see('after-theme');
 
+      // chrome dissolves while she types and a dissolved press takes no hit: she moves the mouse and waits for it, as these do
+      const atEnd = async () => {
+        await ev("document.querySelector('.forward-only-editor')?.focus(); null");
+        for (const t of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type: t, key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 });
+        await sleep(300);
+      };
+      const got = {};
+      let wrote = [];
       // ---- THE SCREENWRITER: a new script ----
       const openNew = async () => {
         if (await tap('[data-new="window"]', { quiet: true, wait: 1000 })) return true;
@@ -146,6 +154,13 @@ export async function walk(look, sizes) {
         await tapName(/^\+?\s*New\b/i, { quiet: true, wait: 1200 });
         return ev("!!document.querySelector('[data-new-window]')");
       };
+      const bringIn = async () => {
+        await openNew();
+        await tap('[data-new-import]', { wait: 1500 });
+        if (await ev("!!document.querySelector('.import-binder')")) { console.log(`NOTE Bring In asked which project: ${await ev("[...document.querySelectorAll('.import-binder')].map((b) => b.textContent.trim()).join(' | ')")}`); await see('which-project'); await tap('.import-binder', { wait: 1500 }); }
+        return until("!!document.querySelector('[data-import-open]')", 'Bring In', 10000);
+      };
+      if (!process.env.WALK_PAPER_ONLY) {
       await openNew();
       await see('new-window');
       await tap('[data-new-tile="script"]', { wait: 2500 });
@@ -170,7 +185,7 @@ export async function walk(look, sizes) {
       await see('script-typed');
       const after = await entries();
       const script = after.filter((e) => e.pageType === 'script').slice(-1)[0];
-      const wrote = scriptLines(script);
+      wrote = scriptLines(script);
       console.log(`SCRIPT ${J(wrote)}`);
 
       // ---- out: PDF, Final Draft, Fountain (there is no Word way for a screenplay) ----
@@ -182,7 +197,6 @@ export async function walk(look, sizes) {
         await tap('[data-export-window] [data-export-name]', { wait: 300 });
         await app.keyCombo('a'); await type('Lamp House');
       }
-      const got = {};
       for (const way of ['pdf-page', 'fdx', 'fountain']) {
         if (!ways.includes(way)) continue;
         await tap(`[data-export-way="${way}"] .wz-export-pick`, { wait: 1200 });
@@ -196,11 +210,6 @@ export async function walk(look, sizes) {
       await see('script-after-export');
 
       // ---- back in: Final Draft, Fountain, and what she does with the PDF ----
-      const bringIn = async () => {
-        await openNew();
-        await tap('[data-new-import]', { wait: 1500 });
-        return until("!!document.querySelector('[data-import-open]')", 'Bring In', 10000);
-      };
       for (const way of ['fdx', 'fountain', 'pdf-page']) {
         if (!got[way]) continue;
         await bringIn();
@@ -223,6 +232,9 @@ export async function walk(look, sizes) {
         await see(`bring-in-${way}-left`);
       }
 
+      }
+      // THE STUDENT walks in her own file (walk-export-paper-*-dec25.mjs): both journeys in one file would run past the 15 minutes a file has
+      if (process.env.WALK_PAPER_ONLY) {
       // ---- THE STUDENT: a paper ----
       await openNew();
       await tap('[data-new-tile="paper"]', { wait: 2500 });
@@ -238,21 +250,18 @@ export async function walk(look, sizes) {
       await see('paper-aa');
       await aa('[data-para-pick="h1"]');
       await see('paper-title-h1');
-      await ev("document.querySelector('.forward-only-editor')?.focus(); null");
-      await app.key('End'); await enter();
+      await atEnd(); await enter();
       await type('Lighthouse keepers in the nineteenth century were paid badly and watched closely, yet many stayed for decades. This paper asks what held them. ');
       await enter();
       await type('The Work');
       await aa('[data-para-pick="h2"]');
-      await ev("document.querySelector('.forward-only-editor')?.focus(); null");
-      await app.key('End'); await enter();
+      await atEnd(); await enter();
       await type('A keeper trimmed the wick every four hours. One wrote in his log that ');
       await app.keyCombo('i'); await type('the sea does not keep hours'); await app.keyCombo('i'); await type(', and neither could he.');
       await enter();
       await type('A light that is left to itself is a light that goes out.');
       await aa('[data-format-glyph="quote"]');
-      await ev("document.querySelector('.forward-only-editor')?.focus(); null");
-      await app.key('End'); await enter();
+      await atEnd(); await enter();
       await type('The pay was small, and the stair was long, and they stayed.', 1500);
       await see('paper-typed');
       // the paper's Style Guide, as a student would set it
@@ -263,8 +272,7 @@ export async function walk(look, sizes) {
       await see('paper-mla');
       await app.key('Escape'); await sleep(700);
       // what a student does next: a source, a cite where her caret stands, and a footnote at the end
-      const body = () => ev("document.querySelector('.forward-only-editor')?.focus(); null");
-      await body(); await app.keyCombo('End'); await body(); await app.key('End'); await type(' ');
+      await atEnd(); await type(' ');
       await aa('[data-text-cite]');
       await see('paper-cite-drawer');
       if (await tap('[data-cite-new]', { wait: 1800 })) {
@@ -280,7 +288,7 @@ export async function walk(look, sizes) {
         await see('paper-source-closed');
         if (await tap('[data-cite-do]', { wait: 1500 })) await see('paper-cited');
       }
-      await body(); await app.keyCombo('End'); await body(); await app.key('End');
+      await atEnd();
       await aa('[data-text-first] [data-note-pick="footnote"]');
       await type('Keeper logs are held in the county archive.', 1200);
       await see('paper-footnote');
@@ -321,6 +329,7 @@ export async function walk(look, sizes) {
         await tap('[data-file-close]', { quiet: true, wait: 900 });
         await tap('[data-import-back]', { quiet: true, wait: 1500 });
         await see(`bring-in-${way}-left`);
+      }
       }
     }
   }, { label: 'walk-export' });

@@ -61,7 +61,8 @@ await withHarness(async (app) => {
   };
   const bring = async (tag, file) => {
     await ev("location.hash = '#/import'; null");
-    await until("!!document.querySelector('[data-import-open]')", 15000);
+    await until("!!document.querySelector('[data-import-open], .import-binder')", 15000);
+    if (await ev("!!document.querySelector('.import-binder')")) { console.log(`NOTE ${tag} asked which project: ${await ev("[...document.querySelectorAll('.import-binder')].map((b) => b.textContent.trim()).join(' | ')")}`); await press('.import-binder', 1500); }
     await watch();
     const t = Date.now();
     await give(file);
