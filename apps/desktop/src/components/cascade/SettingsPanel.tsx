@@ -167,7 +167,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const askRow = (
     <>
       {/* BOARD CONTEXT MENU: the one setting for every delete - ticking "Don't ask me again" in the dialog turns it off; this turns it back on (per device) */}
-      <button type="button" className="wz-cascade-switch" role="switch" aria-checked={askBeforeDelete ? 'true' : 'false'} onClick={() => setAskBeforeDelete(!askBeforeDelete)}>
+      <button type="button" className="wz-cascade-switch" role="switch" data-ask-delete aria-checked={askBeforeDelete ? 'true' : 'false'} onClick={() => setAskBeforeDelete(!askBeforeDelete)}>
         <span>{t('settingsAskBeforeDelete')}</span>
         <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
       </button>
