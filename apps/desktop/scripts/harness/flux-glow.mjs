@@ -20,6 +20,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+import { findAndReplace } from './find-box/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail)}]` : ''}`); };
@@ -183,8 +184,10 @@ await withHarness(async (app) => {
   const lit = async (tone) => {
     await openPanel(); await toneBtn(tone); await sleep(700); await ev("document.querySelector('.forward-only-editor').focus(); null");
     if (await isOpen()) await press('.wz-reorg-rail [data-category="theme"]');
-    await ev("document.querySelector('[data-top-search]').click(); null");
-    await app.waitFor("!!document.querySelector('.reorg-search-field input')", { label: 'the search menu', timeout: 8000 });
+    // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:
+    //   await ev("document.querySelector('[data-top-search]').click(); null");
+    //   await app.waitFor("!!document.querySelector('.reorg-search-field input')", { label: 'the search menu', timeout: 8000 });
+    await findAndReplace(app, { replace: false });
     await sleep(500);
     await ev("document.querySelector('.reorg-search-field input').focus(); null");
     await app.type('lamp');

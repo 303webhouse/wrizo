@@ -4,6 +4,7 @@
 //   BS3  Esc in her words shuts it, and typing does not open it again
 //   In Machina, Arbor and Flux. Run (from apps/desktop): node scripts/harness/back-stays-dec25.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  [${JSON.stringify(detail).slice(0, 500)}]`}`); };
@@ -30,9 +31,11 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 20000 });
     await sleep(1200);
-    if ((await state())?.open !== 'true') await press('.wz-tutor-grip');
-    await sleep(500);
-    await press('#wz-tutor-tab-plan');
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+    //> if ((await state())?.open !== 'true') await press('.wz-tutor-grip');
+    //> await sleep(500);
+    //> await press('#wz-tutor-tab-plan');
+    await menuAt(app, 'right', 'plan');
     const before = await state();
     await press('.forward-only-editor');
     await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'End', code: 'End', windowsVirtualKeyCode: 35 });

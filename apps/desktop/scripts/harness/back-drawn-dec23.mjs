@@ -7,6 +7,7 @@
 //   BD6                    the count stands beside "Sources" with no brackets, and the sorts are there only when there are two sources to put in order
 // Run:  node apps/desktop/scripts/harness/back-drawn-dec23.mjs   (on the runner; a box turn on this machine)
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -113,9 +114,13 @@ await withHarness(async (app) => {
     await ev(`location.hash = '#/page/${id}'; null`);
     await until("!!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor, .script-sheet')", id, 45000); await sleep(1300);
     await ev(LIB); await mouse();
-    if ((await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open')")) !== 'true') await press('.wz-tutor-grip', 1000);
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+    //> if ((await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open')")) !== 'true') await press('.wz-tutor-grip', 1000);
+    // the tab asked for next opens it (tab, below)
   };
-  const tab = async (t, w, h) => { await press(`#wz-tutor-tab-${t}`, 700); await away(w, h); };
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+  //> const tab = async (t, w, h) => { await press(`#wz-tutor-tab-${t}`, 700); await away(w, h); };
+  const tab = async (t, w, h) => { await menuAt(app, 'right', t, 700); await away(w, h); };
   // the browser here says it has no mouse, so the rules written for one ("wakes under the pointer") are switched on by hand; a real pointer then does the rest
   const mouse = () => ev("(() => { let n = 0; const walk = (rules) => { for (const r of rules) { if (r.media && /hover:\\s*hover|^not all and \\(hover:\\s*none\\)/.test(r.conditionText || r.media.mediaText)) { r.media.mediaText = 'all'; n += 1; } else if (r.cssRules) walk(r.cssRules); } }; for (const s of document.styleSheets) { try { walk(s.cssRules); } catch { /* another's sheet */ } } return n; })()");
   // the light changes slowly (its colours fade over a second or so): read it when it has settled
@@ -147,7 +152,9 @@ await withHarness(async (app) => {
     ok(`BD4 ${at0} a source's name is one line, and its buttons wake under the pointer on that same line`, rows?.length === 2 && rows.every((r) => r.h <= 40 && r.name > r.full * 0.6) && !!hov && hov.h <= 40 && hov.out === 0 && opened === true, { rows, hov, opened });
     if (w === 2560) ok(`BD6 ${at0} "Sources" has its count beside it with no brackets, and two sources can be sorted`, /^Sources\s*\d+$/.test(words || '') && sorts === true, { words, sorts });
     await tab('tutor', w, h); await look('Feedback'); Object.assign(lefts.Feedback, await ev("window.__bd.lefts('.wz-tutor-h, .wz-marks-title, .wz-lens-head')"));
-    const front = theme === 'plateau' ? (await press('.wz-sliver-grip', 1100), await ev('window.__bd.front()')) : null;
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+    //> const front = theme === 'plateau' ? (await press('.wz-sliver-grip', 1100), await ev('window.__bd.front()')) : null;
+    const front = theme === 'plateau' ? (await menuAt(app, 'left', 'text', 1100), await ev('window.__bd.front()')) : null;
     if (theme === 'plateau') await press('.wz-sliver-grip', 700);
     await go(`${tag}-s`); await tab('links', w, h); await until("!!document.querySelector('.wz-sb-head')", 'Story Bible', 8000); await look('Story Bible');
     Object.assign(lefts['Story Bible'], await ev("window.__bd.lefts('.wz-sb-head, .wz-graft-gh')"));
