@@ -1,0 +1,241 @@
+// map-how-long-dec24.mjs - HOW LONG DOES IT TAKE? (MAPS; Fable, Dec 24, how-long-does-it-take-brief-dec24.md): with the Ruler in hand, one place pressed and then another; the way drawn, its line at the Map's
+// foot, on foot, horse, cart and ship; her own unit, no scale, a star chart and a town; nothing kept. Driven by the mouse, on a Map's own Board.
+//   H1  nothing of it is loaded until the Ruler is in hand
+//   H2  two places pressed: the way draws and its line says how far and how long on foot; no Card opens
+//   H3  on a horse and by cart it says their days; by ship, between two places inland, "No way there.", and nothing drawn
+//   H4  a third press goes on from the second; the mark that clears takes it all off
+//   H5  a drag still measures, and leaves the way as it is
+//   H6  over the water: on foot to the shore, by ship, and ashore on the far side, each said and each drawn in its own line; by ship alone the way goes by sea
+//   H7  with no scale it draws the way and asks as the Ruler does; her answer is saved as the Ruler saves it, with one Undo
+//   H8  a unit of her own: the day's march is empty and asked for; typed, the line says days; it goes when the Ruler is put away
+//   H9  a star chart takes the ship alone and draws a straight line; a town has no ship and goes by its streets
+//   H10 the Ruler put away takes the way and the line, and nothing was written
+//   H11 a rolled land: the way stands within 200 ms of the second press
+//   H12 in every theme the line can be read (4.5 to 1) and the way shows
+//   H13 at 1366 the line stands inside the Map and over nothing of the Ruler's row
+//   H14 where there is no way at all (a river her cart cannot cross, no sea to go round) it says so, and no number
+// The frames go to $RUNNER_TEMP/suite/map-how-long-dec24. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-how-long-dec24.mjs
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { withHarness } from '../runtime-verify.mjs';
+
+if (process.env.HARNESS_PARKED === '1') { console.log('MAP-HOW-LONG PARKED: PASS (0 records)'); process.exit(0); }
+Object.assign(process.env, { WS_REORG: '1', WS_PLACE: '1', WS_ANON: '1' });
+const OUT = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'map-how-long-dec24');
+fs.mkdirSync(OUT, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-04-01T00:00:00.000Z';
+const checks = [], ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: String(detail).slice(0, 700) });
+
+// ---- the lands, a star chart and a town, made here by the app's own code
+const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const require = createRequire(path.join(DESKTOP, 'package.json'));
+const { build } = createRequire(require.resolve('vite'))('esbuild');
+const built = await build({ stdin: { contents: "export { hold, read, heightAt, W, H } from '../../land/land'; export { rollStars, rollTown } from './roll'; export { holdScene } from './scene';", resolveDir: path.join(DESKTOP, 'src', 'studio', 'map', 'worlds'), loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
+const m = await import('data:text/javascript;base64,' + Buffer.from(built.outputFiles[0].text).toString('base64'));
+const drawn = (where) => { const z = new Uint8Array(m.W * m.H).fill(60); for (let j = 0; j < m.H; j += 1) for (let i = 0; i < m.W; i += 1) if (where(i, j)) z[j * m.W + i] = 105; return m.hold({ shape: 'drawn', side: 'west', z }); };
+// the mainland and, east of a strait, an island
+const LAND = drawn((i, j) => j >= 5 && j <= 55 && ((i >= 5 && i <= 70) || (i >= 80 && i <= 91)));
+const ARBOR = fs.readFileSync(new URL('../frames/arbor-world-frames.mjs', import.meta.url), 'utf8').match(/^const LAND = '(.*)';/m)[1];
+const STARS = m.holdScene(m.rollStars('cluster', 7)), town = m.rollTown('crossroads', 5), TOWN = m.holdScene(town);
+// two dry places on the rolled land, far apart, and two on its shore
+const rolled = m.read(ARBOR), h = (x, y) => m.heightAt(rolled, x, y / 0.625);
+const dry = (from, to, pick) => { let best = null; for (let y = 0.1; y < 0.55; y += 0.01) for (let x = from; x < to; x += 0.01) { if (h(x, y) < 0.02 || h(x, y) > 0.35) continue; const score = pick(x, y); if (!best || score > best.score) best = { x: Math.round(x * 1000) / 1000, y: Math.round(y * 1000) / 1000, score }; } return best; };
+const wet = (x, y) => [[0.03, 0], [-0.03, 0], [0, 0.03], [0, -0.03]].some(([dx, dy]) => h(x + dx, y + dy) < 0);
+const P = dry(0.05, 0.45, (x, y) => -Math.abs(y - 0.3) - x), Q = dry(0.55, 0.95, (x, y) => -Math.abs(y - 0.35) + x);
+const S = dry(0.05, 0.5, (x, y) => (wet(x, y) ? 1 - Math.abs(y - 0.15) : -9)), T = dry(0.5, 0.95, (x, y) => (wet(x, y) ? 1 - Math.abs(y - 0.45) : -9));
+
+const card = (id, text, x, y, extra = {}) => ({ id, kind: 'text', x, y, w: 0.14, h: 0.06, z: 1, text, updatedAt: AT, ...extra });
+const def = { id: 'kind-place', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id: 'place', name: 'Place', fields: [] } };
+const place = (id, text, x, y) => card(id, text, x, y, { cardKind: 'place' });
+const scaleCard = (words) => card('scale', `${words} #scale`, 0.07, 0.512, { w: 0.16, h: 0.04 });
+const scaleStroke = { points: Array.from({ length: 9 }, (_, i) => ({ x: 0.1 + (0.1 * i) / 8, y: 0.5 })) };
+const map = (held, places, words) => ({ boxes: [{ id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: AT, land: { held, at: AT } }, def, ...places, ...(words ? [scaleCard(words)] : [])], strokes: words ? [scaleStroke] : [] });
+const MAIN = [place('varn', 'Varn', 0.2, 0.25), place('ford', "Orrin's Ford", 0.6, 0.25), place('tarn', 'Tarn', 0.6, 0.45), place('east', 'Eastreach', 0.71, 0.3), place('isle', 'Hale', 0.86, 0.3)];
+const BOARDS = {
+  'hl-main': map(LAND, MAIN, '10 miles'),
+  // a Map with no land of its own, a river of hers across it from top to bottom
+  'hl-wall': (() => { const b = map(LAND, [place('a', 'Varn', 0.2, 0.25), place('b', 'Selle', 0.6, 0.25)], '10 miles'); delete b.boxes[0].land; b.strokes.push({ points: Array.from({ length: 60 }, (_, i) => ({ x: 0.45, y: (2 * i) / 59 })), line: 'river' }); return b; })(),
+  'hl-none': map(LAND, [place('varn', 'Varn', 0.2, 0.25), place('ford', "Orrin's Ford", 0.6, 0.25)]),
+  'hl-own': map(LAND, [place('varn', 'Varn', 0.2, 0.25), place('ford', "Orrin's Ford", 0.6, 0.25)], '3 varsts'),
+  'hl-stars': map(STARS, [place('one', 'Ilo', 0.2, 0.2), place('two', 'Sefe', 0.6, 0.4)], '10 light years'),
+  'hl-town': map(TOWN, (() => { const a = town.streets[0].line[0], b = town.roads[town.roads.length - 1].line.at(-1), c = (p, id, n) => place(id, n, Math.round((p[0] / 1600) * 1000) / 1000, Math.round((p[1] / 1600) * 1000) / 1000); return [c(a, 'gate', 'The Gate'), c(b, 'inn', 'The Inn')]; })(), '100 yards'),
+  'hl-road': (() => { const b = map(ARBOR, [place('p', 'Varn', P.x, P.y), place('q', "Orrin's Ford", Q.x, Q.y), place('s', 'Selle', S.x, S.y), place('t', 'Tern Light', T.x, T.y)], '40 miles');
+    // her own road, bent through the middle of the land
+    const mid = { x: (P.x + Q.x) / 2, y: Math.max(P.y, Q.y) + 0.06 }, leg = (a, z) => Array.from({ length: 30 }, (_, i) => ({ x: a.x + ((z.x - a.x) * i) / 29, y: a.y + ((z.y - a.y) * i) / 29 }));
+    b.strokes.push({ points: [...leg(P, mid), ...leg(mid, Q).slice(1)], line: 'road' }); return b; })(),
+};
+
+const READABLE = `(() => { const rgb = (c) => { const n = (c.match(/[\\d.]+/g) || []).map(Number); return c.startsWith('color(') ? n.slice(0, 3).map((v) => v * 255).concat(n.slice(3)) : n; };
+  const lum = (c) => rgb(c).slice(0, 3).map((v) => { const u = v / 255; return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const said = document.querySelector('[data-howlong-said]'), line = document.querySelector('[data-howlong]'), road = document.querySelector('[data-howlong-road] path');
+  if (!said || !line || !road) return null;
+  const a = lum(getComputedStyle(said).color), under = getComputedStyle(line).backgroundColor, b = lum(under), r = road.getBoundingClientRect();
+  return { ground: rgb(under)[3] === 0 ? 'clear' : 'filled', contrast: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10, stroke: getComputedStyle(road).stroke, wide: Math.round(r.width) }; })()`;
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  const soft = async (e, timeout = 15000) => { try { await app.waitFor(e, { label: e.slice(0, 60), timeout }); return true; } catch { return false; } };
+  const up = () => soft("typeof window.wrizoCreateJournalPage === 'function' && !document.querySelector('.wz-splash')", 45000);
+  const shot = async (name) => fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
+  const rect = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height } : null; })()`);
+  const at = async (x, y) => { await app.mouseMove(Math.round(x), Math.round(y)); await app.mouseDown(Math.round(x), Math.round(y)); await app.mouseUp(Math.round(x), Math.round(y)); };
+  const press = async (sel, wait = 500) => { const r = await rect(sel); if (!r) return false; await at(r.l + r.w / 2, r.t + r.h / 2); await sleep(wait); return true; };
+  const pick = (id, wait = 600) => press(`.board-box[data-box-id="${id}"]`, wait);
+  const esc = async () => { for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(400); };
+  const type = async (sel, words) => { await press(sel, 200); await app.cdp('Input.insertText', { text: words }); await sleep(400); };
+  const drag = async (a, b) => { const r = await rect('.board-canvas'), p = (q) => [Math.round(r.l + q[0] * r.w), Math.round(r.t + q[1] * r.w)], [x0, y0] = p(a), [x1, y1] = p(b);
+    await app.mouseMove(x0, y0); await app.mouseDown(x0, y0); for (let i = 1; i <= 6; i += 1) await app.mouseMove(Math.round(x0 + ((x1 - x0) * i) / 6), Math.round(y0 + ((y1 - y0) * i) / 6)); await app.mouseUp(x1, y1); await sleep(600); };
+  const said = () => ev(`(() => ({ line: document.querySelector('[data-howlong-said]')?.textContent ?? null, road: [...document.querySelectorAll('[data-howlong-road] path')].map((p) => p.getAttribute('d')).join(' ') || null, mode: document.querySelector('[data-howlong-road]')?.dataset.mode ?? null,
+    land: !!document.querySelector('[data-howlong-land]'), water: !!document.querySelector('[data-howlong-water]'), sail: document.querySelector('[data-howlong-march="ship"] input')?.value ?? null,
+    marks: [...document.querySelectorAll('[data-howlong-mode]')].map((b) => b.dataset.howlongMode + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')), ends: document.querySelectorAll('[data-howlong-end]').length,
+    ask: document.querySelector('[data-howlong-ask]')?.textContent ?? null, march: document.querySelector('[data-howlong-march]') ? { value: document.querySelector('[data-howlong-march] input').value, words: document.querySelector('[data-howlong-march]').textContent } : null,
+    popup: !!document.querySelector('.board-popup-backdrop [role="dialog"]') }))()`);
+  const stored = (id) => ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)}); return JSON.stringify([e?.boxes ?? null, e?.strokes ?? null]); })()`);
+  const loaded = () => ev("performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /HowLong-[\\w-]+\\.js/.test(n)).length");
+  const open = async (id) => { await ev(`location.hash = '#/page/${id}'; null`); await soft(`!!document.querySelector('.board-box[data-box-id]') && !!document.querySelector('[data-board-ruler] button')`, 20000); await sleep(1500); };
+  const ruler = async () => { await press('[data-board-ruler] button', 700); await soft("!!document.querySelector('[data-ruler-sheet]')", 8000); await sleep(900); };
+  const fresh = async (theme) => {
+    await app.goto('/?reorg=1');
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-walk-seen', '1'); localStorage.setItem('wrizo-theme', ${J(theme)}); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad', '1');" : ''} null`);
+    await app.reload(); await up();
+    await ev(`(() => { const p = window.wrizoCreateProject('Salt Road', 'creative'); const all = ${J(BOARDS)};
+      for (const [id, b] of Object.entries(all)) window.wrizoCreateJournalPage({ id, text: 'Map', pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: p.id, boxes: b.boxes, strokes: b.strokes });
+      window.wrizoFlushNow(); return true; })()`);
+    await ev(`history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&nomad=1' : ''}#/'); null`); await app.reload(); await up();
+  };
+
+  await app.emulateDpr(1, 2560, 1250);
+  await fresh('plateau');
+  await open('hl-main');
+  const before = await stored('hl-main'), cold = await loaded();
+  await ruler();
+  ok('H1 nothing of it is loaded until the Ruler is in hand', cold === 0 && (await loaded()) === 1, J({ cold, warm: await loaded() }));
+
+  await pick('varn');
+  const one = await said();
+  await pick('ford', 1200);
+  const two = await said();
+  ok('H2 two places pressed: the way draws, its line says how far and how long on foot, and no Card opens', one.line === 'Varn to …' && two.line === "Varn to Orrin's Ford: 40 miles, 2 days on foot." && !!two.road && two.mode === 'foot' && two.marks.join() === 'foot*,horse,cart,ship' && two.march?.value === '20' && !two.popup, J({ one, two: { ...two, road: !!two.road } }));
+  await shot('open-ground-2560');
+
+  await press('[data-howlong-mode="horse"]', 900);
+  const horse = await said();
+  await press('[data-howlong-mode="cart"]', 900);
+  const cart = await said();
+  await press('[data-howlong-mode="ship"]', 900);
+  const ship = await said();
+  ok('H3 on a horse and by cart it says their days; by ship, between two places inland, "No way there.", and nothing drawn', horse.line === "Varn to Orrin's Ford: 40 miles, 1½ days on a horse." && cart.line === "Varn to Orrin's Ford: 40 miles, 3½ days by cart." && ship.line === 'No way there.' && ship.road === null, J({ horse: horse.line, cart: cart.line, ship: [ship.line, !!ship.road] }));
+
+  await press('[data-howlong-mode="foot"]', 700);
+  await pick('tarn', 1200);
+  const three = await said();
+  await press('[data-howlong-clear]', 500);
+  const gone = await said();
+  ok('H4 a third press goes on from the second; the mark that clears takes it all off', three.line === 'Varn to Tarn: 60 miles, 3 days on foot.' && three.ends === 3 && gone.line === null && gone.road === null, J({ three: [three.line, three.ends], gone }));
+
+  await pick('varn'); await pick('ford', 1000);
+  const held = await said();
+  await drag([0.3, 0.55], [0.5, 0.55]);
+  const dragged = await said(), measured = await ev("document.querySelector('[data-ruler-says]')?.textContent ?? null");
+  ok('H5 a drag still measures, and leaves the way as it is', measured === '2 × 10 miles' && dragged.line === held.line && dragged.road === held.road, J({ measured, held: held.line, dragged: dragged.line }));
+  await press('[data-howlong-clear]', 500);
+
+  await pick('east'); await pick('isle', 1200);
+  const over = await said();
+  await shot('crossing-on-foot-2560');
+  await press('[data-howlong-mode="ship"]', 1200);
+  const sea = await said();
+  const SPLIT = /^Eastreach to Hale: \d+ miles\. (half a day|1 day|[\d½]+ days): (a few hours|half a day|[\d½]+) on foot, (half a day|[\d½]+) by ship\.$/;
+  ok('H6 over the water: on foot to the shore, by ship, and ashore on the far side, each said and each drawn in its own line; by ship alone the way goes by sea', SPLIT.test(over.line ?? '') && over.land && over.water && over.sail === '100' && /^Eastreach to Hale: \d+ miles, (a few hours|half a day|1 day|1½ days) by ship\.$/.test(sea.line) && sea.water && !sea.land && sea.sail === null, J({ over: [over.line, over.land, over.water, over.sail], sea: [sea.line, sea.land, sea.water] }));
+  await shot('strait-by-ship-2560');
+  await press('[data-howlong-mode="foot"]', 500);
+  await press('[data-howlong-clear]', 500);
+
+  // H10: put away, everything goes, and nothing was written
+  await pick('varn'); await pick('ford', 900);
+  await esc(); await sleep(500);
+  const away = await said(), after = await stored('hl-main');
+  ok('H10 the Ruler put away takes the way and the line, and nothing was written', away.line === null && away.road === null && (await ev("!document.querySelector('[data-ruler-sheet]')")) && after === before, J({ away, same: after === before }));
+
+  await open('hl-none'); await ruler();
+  const had = await stored('hl-none');
+  await pick('varn'); await pick('ford', 1200);
+  const none = await said();
+  await type('[data-howlong-ask] input', '10 miles');
+  await press('[data-howlong-ask] button', 1200);
+  const set = await said();
+  const saved = await ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'hl-none'); return { labels: (e.boxes || []).filter((b) => /#scale/.test(b.text || '') && !b.deletedAt).map((b) => b.text), strokes: (e.strokes || []).length }; })()`);
+  ok('H7 with no scale it draws the way and asks as the Ruler does; her answer is saved as the Ruler saves it', none.line === "Varn to Orrin's Ford" && !!none.road && /What does this line stand for\?/.test(none.ask ?? '') && set.line === "Varn to Orrin's Ford: 10 miles, half a day on foot." && set.ask === null && J(saved.labels) === J(['10 miles #scale']) && saved.strokes === 1 && had !== '', J({ none: { ...none, road: !!none.road }, set: set.line, saved }));
+
+  await open('hl-own'); await ruler();
+  await pick('varn'); await pick('ford', 1200);
+  const own = await said();
+  await type('[data-howlong-march] input', '6');
+  const walked = await said();
+  await press('[data-board-ruler] button', 700); await ruler();
+  await pick('varn'); await pick('ford', 1200);
+  const again = await said();
+  ok('H8 a unit of her own: the day’s march is empty and asked for; typed, the line says days; it goes when the Ruler is put away', own.line === "Varn to Orrin's Ford: 12 varsts." && own.march?.value === '' && /How far in a day\?/.test(own.march?.words ?? '') && /varsts a day/.test(own.march?.words ?? '') && walked.line === "Varn to Orrin's Ford: 12 varsts, 2 days on foot." && again.march?.value === '' && again.line === own.line, J({ own, walked: walked.line, again: again.march }));
+
+  await open('hl-stars'); await ruler();
+  await pick('one'); await pick('two', 1200);
+  const stars = await said();
+  await shot('star-chart-2560');
+  await open('hl-town'); await ruler();
+  await pick('gate'); await pick('inn', 1200);
+  const lane = await said();
+  await shot('town-2560');
+  ok('H9 a star chart takes the ship alone and draws a straight line; a town has no ship and goes by its streets', stars.marks.join() === 'ship*' && (stars.road?.match(/L/g) ?? []).length >= 1 && /^Ilo to Sefe: /.test(stars.line ?? '') && lane.marks.join() === 'foot*,horse,cart' && !!lane.road && /^The Gate to The Inn: /.test(lane.line ?? ''), J({ stars: [stars.marks, stars.line], town: [lane.marks, lane.line, !!lane.road] }));
+
+  // H11: a rolled land, by the clock of the page: from the second press's lifting to the way's standing
+  await open('hl-road'); await ruler();
+  await pick('p', 1500);
+  await ev(`(() => { window.__hl = {}; window.addEventListener('pointerup', () => { window.__hl.up = performance.now(); }, true); const watch = new MutationObserver(() => { if (document.querySelector('[data-howlong-road]') && !window.__hl.road) { window.__hl.road = performance.now(); watch.disconnect(); } }); watch.observe(document.body, { childList: true, subtree: true }); return true; })()`);
+  await pick('q', 1500);
+  const clock = await ev('window.__hl'), rolledSaid = await said();
+  const took = clock?.road && clock?.up ? Math.round(clock.road - clock.up) : -1;
+  console.log(`      the way on a rolled land stood ${took} ms after the second press: ${rolledSaid.line}`);
+  ok('H11 a rolled land: the way stands within 200 ms of the second press', took >= 0 && took < 200 && !!rolledSaid.road, J({ took, line: rolledSaid.line }));
+  await shot('by-road-arbor-2560');
+  await press('[data-howlong-clear]', 500);
+  await pick('s'); await pick('t', 1500);
+  await press('[data-howlong-mode="ship"]', 1500);
+  await shot('by-ship-arbor-2560');
+  console.log(`      by ship: ${(await said()).line}`);
+
+  await open('hl-wall'); await ruler();
+  await pick('a'); await pick('b', 1200);
+  const forded = await said();
+  await press('[data-howlong-mode="cart"]', 900);
+  const stuck = await said();
+  ok('H14 where there is no way at all (a river her cart cannot cross, no sea to go round) it says so, and no number', /^Varn to Selle: 40 miles, [\d½]+ days on foot\.$/.test(forded.line ?? '') && stuck.line === 'No way there.' && stuck.road === null && stuck.march === null, J({ forded: forded.line, stuck: [stuck.line, !!stuck.road, stuck.march] }));
+
+  // H12: every theme
+  const themes = {};
+  for (const theme of ['plateau', 'machina', 'flux', 'nomad']) {
+    await fresh(theme);
+    await open('hl-road'); await ruler();
+    await pick('p'); await pick('q', 1800);
+    themes[theme] = await ev(READABLE);
+    await shot(`theme-${theme}-2560`);
+    if (theme === 'machina') { await shot('by-road-machina-2560'); await press('[data-howlong-clear]', 500); await pick('s'); await pick('t', 1200); await press('[data-howlong-mode="ship"]', 1500); await shot('by-ship-machina-2560'); }
+  }
+  ok('H12 in every theme the line can be read (4.5 to 1) and the way shows', Object.values(themes).every((x) => x && x.ground === 'filled' && x.contrast >= 4.5 && x.wide > 100 && x.stroke !== 'none'), J(themes));
+
+  await app.emulateDpr(1, 1366, 768);
+  await fresh('plateau');
+  await open('hl-road'); await ruler();
+  await pick('p'); await pick('q', 1800);
+  await shot('by-road-arbor-1366');
+  const small = await ev(`(() => { const r = (s) => document.querySelector(s)?.getBoundingClientRect(); const line = r('[data-howlong]'), canvas = r('.board-canvas'), zoom = r('[data-board-ruler]'), area = document.querySelector('[data-board-ruler]')?.offsetParent?.getBoundingClientRect();
+    return line && area ? { line: [Math.round(line.left), Math.round(line.top), Math.round(line.right), Math.round(line.bottom)], area: [Math.round(area.left), Math.round(area.top), Math.round(area.right), Math.round(area.bottom)], over: !(line.bottom <= zoom.top || line.top >= zoom.bottom || line.right <= zoom.left || line.left >= zoom.right), seen: !!canvas } : null; })()`);
+  ok('H13 at 1366 the line stands inside the Map and over nothing of the Ruler’s row', !!small && small.line[0] >= small.area[0] && small.line[2] <= small.area[2] && small.line[1] >= small.area[1] && !small.over, J(small));
+});
+
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
+const failed = checks.filter((c) => !c.pass).length, short = checks.length !== 14;
+console.log(failed || short ? `MAP-HOW-LONG VERIFY: FAIL (${failed} of ${checks.length})` : `MAP-HOW-LONG VERIFY: PASS (${checks.length} checks)`);
+process.exit(failed || short ? 1 : 0);

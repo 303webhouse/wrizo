@@ -190,6 +190,7 @@ import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circu
 const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
 const PlaceSign = lazy(() => import('./board/PlaceSign'));   // a place on that land stands as a sign and a name (PRESETS-B)
 const MapRuler = lazy(() => import('../studio/map/MapRuler'));   // and its ruler, only on a Map
+const HowLong = lazy(() => import('../studio/map/howlong/HowLong'));   // and, with the Ruler in hand, how long the way takes (MAPS)
 const TerrainTray = lazy(() => import('../studio/map/TerrainTray'));   // and Randomize Terrain
 const DrawTray = lazy(() => import('../studio/map/DrawTray'));   // and Draw Terrain's brushes
 const MapLooks = lazy(() => import('../studio/map/looks/MapLooks'));   // and, once it keeps a land, 2D, 3D and Look (MAPS)
@@ -1898,6 +1899,16 @@ export function BoardEditor({ id }: { id: string }) {
       {(namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><MapRuler key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx}
         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} on={mapTool === 'ruler'} setOn={(yes) => takeMapTool(yes ? 'ruler' : null)} words={{ ruler: t('mapRuler'), none: t('mapNoScale'), ask: t('mapScaleAsk'), set: t('mapScaleSet') }} newId={generateId}
         onSet={(stroke, card) => {   // her line and its label, one Undo: the label goes to the Trash and the line is taken up
+          const had = boardStrokes;
+          lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: (now, at) => { persistBoardStrokes(had); return now.map((b) => (b.id === card.id ? tombstone(b, at) : b)); } };
+          setCanUndo(true);
+          persistBoardStrokes([...had, stroke]);
+          setBoxes((prev) => [...prev, { ...card, z: prev.reduce((m, b) => Math.max(m, b.z), 0) + 1 }]);
+        }} /></Suspense>}
+      {/* MAPS: How Long Does It Take? - beside the Ruler and only while it is in hand: a press on a place (a drag still measures); her scale, where the map has none, saved as the Ruler saves it */}
+      {mapTool === 'ruler' && (namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><HowLong key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx} zoom={boardZoomNow}
+        zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} held={mapLand.held} cover={mapLand.cover} look={lookInForce(mapLand.look, theme)} view={mapLand.view} newId={generateId}
+        onSet={(stroke, card) => {
           const had = boardStrokes;
           lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: (now, at) => { persistBoardStrokes(had); return now.map((b) => (b.id === card.id ? tombstone(b, at) : b)); } };
           setCanUndo(true);
