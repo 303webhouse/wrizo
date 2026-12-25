@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
 import { pointOnLetter, pointOnRange, wordsSelectedIn } from './pageMenu';
-import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom';
 import { subscribe, flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard, isUnborn } from '../store/persistence';
 import { setPageDress, editorLine } from '../store/pageDress';
 import { setVisitGoal } from '../store/writingGoal';
@@ -2139,8 +2139,12 @@ export function PageEditor() {
 
 // /page/new, the unborn surface: a door that opens a blank surface creates no row; it lands here carrying what it meant as query params (the address is reload-safe by construction). The dispatch is the same as /page/:id's, reading the same getJournalEntry, which resolves the unborn slot. There is no unborn script surface: choosing Screenplay births, so a script page has a row by the time ScriptEditor mounts. [PageEditor §37]
 export function UnbornPage() {
+  // EVERY DOOR IS A NEW PAGE (MAPS, the walk, Dec 25). birthWith corrects the address without telling the router, so the next door (New, a template: a push to /page/new) arrived on this same route and
+  // kept the page born here under her hands: what she typed for the new one went into the old. A replace is the same surface: the template picker, a spent state.
+  const { key } = useLocation(), how = useNavigationType(), door = useRef(key);
+  if (how !== 'REPLACE') door.current = key;
   return (
-    <UnbornProvider>
+    <UnbornProvider key={door.current}>
       {(id, descriptor) => {
         // The row outranks the door once it exists: `birthWith` corrects the address with history.replaceState on purpose (a navigate() would unmount mid-keystroke), which never notifies HashRouter, so the descriptor alone would keep a born screenplay row on PageEditorView. The door's intent decides only while there is no row. A prose row has no pageType, so it keeps the same PageEditorView and key: no remount, no dropped keystroke. [PageEditor §38]
         const row = getJournalEntry(id);
