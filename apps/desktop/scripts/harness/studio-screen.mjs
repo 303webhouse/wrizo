@@ -289,7 +289,7 @@ async function run(app, part) {
   await app.keyCombo('0', { ctrl: true }); await sleep(900);
   const size3 = await northSize();
   ok('SC17 the north mark is one readable size on screen, at true size, with the Board zoomed out and back again', !!size1 && !!size2 && !!size3 && size1.zoom === 1 && size2.zoom < 0.75 && size3.zoom === 1 && size1.h >= 20 && Math.abs(size2.h - size1.h) <= 1.5 && Math.abs(size2.w - size1.w) <= 1.5, { size1, size2, size3 });
-  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }
+  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press((await ev("!!document.querySelector('[data-board-edge=feedback]')")) ? '[data-board-edge="feedback"]' : '.wz-tutor-grip'); await sleep(900); }
   // SC7 Undo
   await press('[data-studio-undo]');
   await sleep(1500);
@@ -309,7 +309,7 @@ async function run(app, part) {
   await ev("location.hash = '#/'"); await sleep(1500);
   await ev("location.hash = '#/page/st-b'");
   await until("!!document.querySelector('.board-canvas') && !document.querySelector('.wz-splash')", 'the Board again'); await sleep(1500);
-  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }
+  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press((await ev("!!document.querySelector('[data-board-edge=feedback]')")) ? '[data-board-edge="feedback"]' : '.wz-tutor-grip'); await sleep(900); }
   await press('[data-studio-find]');
   const k5 = keyed(await studioDom());
   const keysOfStorage = await ev("Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])");
@@ -399,7 +399,7 @@ async function run(app, part) {
   if (openedHers) { await press('.board-popup-done'); await sleep(900); }
   ok('SC15b a Card of her own, opened, shows none of it', openedHers && f3 === null, { openedHers, f3 });
 
-  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press('.wz-tutor-grip'); await sleep(900); }   // a drag on the Board shuts the menu; she opens it again
+  if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press((await ev("!!document.querySelector('[data-board-edge=feedback]')")) ? '[data-board-edge="feedback"]' : '.wz-tutor-grip'); await sleep(900); }   // a drag on the Board shuts the menu; she opens it again
   // ---- SC10 What's Missing? ----
   const callsBefore = (await studio()).length;
   await press('[data-studio-missing]');
