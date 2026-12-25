@@ -150,8 +150,17 @@ const SETUP_ICON = "!document.querySelector('.wz-sliver [data-v2-setup]') && !!d
 // [EXPORT, Dec 25] a drawer's new menu in short: is it the new one, its tabs, and on a Page the Text tab's rows
 const MENU = "(() => { const d = document.querySelector('.wz-sliver'); if (!d) return null; return { edge: d.hasAttribute('data-edge'), tabs: [...d.querySelectorAll('[role=\"tab\"]')].map((b) => (b.id || '').replace('wz-sliver-tab-', '')), aas: d.querySelectorAll('[data-text-menu] [data-aa-row] > .mode-tbtn').length, eight: d.querySelectorAll('[data-text-menu] [data-eight] .mode-tbtn').length, face: !!d.querySelector('[data-text-menu] [data-font-line] .wz-type-face') }; })()";
 // the Board's own squares (the new door for a Board's tools), and whether the old handle still stands
-const BOARD = "(() => { const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; return { squares: [...document.querySelectorAll('[data-board-edge]')].filter(seen).map((b) => b.getAttribute('data-board-edge')), handle: seen(document.querySelector('.wz-sliver-grip')), parts: seen(document.querySelector('[data-reorg-parts]')), setup: seen(document.querySelector('.wz-sliver .wz-page-setup')) }; })()";
+const BOARD = "(() => { const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; return { squares: [...document.querySelectorAll('[data-board-edge]')].filter(seen).map((b) => b.getAttribute('data-board-edge')), handle: seen(document.querySelector('.wz-sliver-grip')), parts: seen(document.querySelector('[data-reorg-parts]')), setup: seen(document.querySelector('.wz-sliver .wz-page-setup')), theme: document.documentElement.dataset.theme, here: location.search + location.hash, drawn: document.querySelectorAll('[data-board-edge]').length, area: !!document.querySelector('.board-area') }; })()";
 const SQUARES = ['card', 'line', 'draw', 'picture', 'page', 'preset', 'bring'];
+// [EXPORT, Dec 25] the switch-ON cases open the looks a writer has (no ?arbor2=0, no ?flux3=0): those two are rollbacks no door leads to, and the new menus stand on the looks of today
+async function openNow(app, theme, id, w = 1366) {
+  await app.emulateDpr(1, w, 768);
+  await app.evalJs(`window.wrizoTheme.set('${theme}'); null`);
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
+  await app.reload();
+  await app.waitFor("!!document.querySelector('.wz-sliver-grip') || !!document.querySelector('[data-board-edge]')", { label: `the surface ${id}`, timeout: 15000 }).catch(() => {});
+  await sleep(900);
+}
 const PARTS = "(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!l) return null; return [...l.querySelectorAll('[data-part-row]')].map((b) => ({ id: b.getAttribute('data-part-row'), n: b.querySelector('.reorg-parts-num')?.textContent, name: b.querySelector('.reorg-parts-name')?.textContent, words: b.querySelector('.reorg-parts-words')?.textContent, here: b.getAttribute('aria-current') === 'true' })); })()";
 // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
 const pick = (tab) => `(() => { const b = document.querySelector('#wz-sliver-tab-${tab}'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-sliver[data-open="true"]'))) b.click(); })(); null`;
@@ -220,17 +229,17 @@ await withHarness(async (app) => {
     // Machina's, and a Board's tools stand on the Board). The three lines that ran here, verbatim, are kept below, unrun; their successors follow them.
     if (theme !== 'machina') {
       if (s === 'board') {
-        await open(app, theme, true, id);
+        await openNow(app, theme, id);
         const b = await app.evalJs(BOARD);
         ok(`O2 [successor, Dec 25] [${theme}.board]: switch ON - the Board's tools stand on the Board as squares, with no old handle`, !b.handle && SQUARES.every((x) => b.squares.includes(x)), JSON.stringify(b));
       } else if (s === 'freewrite') {
-        await open(app, theme, true, id); await openDrawer(app);
+        await openNow(app, theme, id); await openDrawer(app);
         const o = await app.evalJs(MENU);
         ok(`O2 [successor, Dec 25] [${theme}.freewrite]: switch ON - the drawer is the new menu, with its Text tab`, !!o && o.edge && o.tabs.includes('text'), JSON.stringify(o));
       } else {
-        await open(app, 'machina', true, id); await openDrawer(app);
+        await openNow(app, 'machina', id); await openDrawer(app);
         const m = await app.evalJs(MENU);
-        await open(app, theme, true, id); await openDrawer(app);
+        await openNow(app, theme, id); await openDrawer(app);
         const o = await app.evalJs(MENU);
         ok(`O2 [successor, Dec 25] [${theme}.${s}]: switch ON - the new menu, with the same tabs and Text rows as Machina's`, !!o && !!m && o.edge && o.tabs.length > 1 && JSON.stringify(o) === JSON.stringify(m), JSON.stringify({ machina: m, [theme]: o }));
       }
