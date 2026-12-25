@@ -26,7 +26,8 @@ await withHarness(async (app) => {
     await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); await sleep(wait); return true;
   };
   const esc = async () => { await app.key('Escape'); await sleep(450); };
-  const openNew = async () => { await press('[data-reorg-rail] [data-category="reorg-docs"]', 900); await press('[data-onelist] [data-new="window"]', 800); };
+  // the list is left standing where it already stands: its rail door would shut it
+  const openNew = async () => { if (!(await ev("!!document.querySelector('[data-onelist] [data-new=window]')?.getClientRects().length"))) await press('[data-reorg-rail] [data-category="reorg-docs"]', 900); await press('[data-onelist] [data-new="window"]', 800); };
 
   await app.emulateDpr(1, 1366, 768); await app.goto('/');
   await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1&plans=1'); null");
@@ -43,7 +44,7 @@ await withHarness(async (app) => {
   const listed = await ev(`[...document.querySelectorAll('[data-plan-preset-list] [data-plan-preset]')].filter((b) => !${J(GENRE)}.includes(b.getAttribute('data-plan-preset'))).map((b) => b.textContent.trim())`);
   await press('[data-plan-my-presets]', 900);
   await press('[data-mine-door="structures"]');
-  const cards = await ev("[...document.querySelectorAll('[data-my-presets] [data-mine-card] .wz-mine-name')].map((e) => e.textContent.trim())");
+  const cards = await ev("[...document.querySelectorAll('[data-my-presets] .wz-mine-card .wz-mine-name')].map((e) => e.textContent.trim())");
   ok('P1 a story Page: My Presets’ Structures stand in the Plan list’s own order, the story ones first', listed.length > 10 && listed[0] === 'The Hero’s Journey'.replace('’', "'") && J(cards) === J(listed), { listed: listed.slice(0, 4), cards: cards.slice(0, 4) });
   await esc(); await esc();
 
