@@ -2258,6 +2258,8 @@ export function BoardEditor({ id }: { id: string }) {
       {(!isSystemBoard || boardKind === 'book') && <ShowAs words={boardH ? { open: holdsLand ? 'map' : holdsEvents ? 'timeline' : undefined, family: holdsFamily, extra: (close) => <>
         <button type="button" className="show-as-btn" data-board-door="page" data-start={startsPages ? '' : undefined} onClick={() => { close(); travelToPage(); }}><span className="show-as-word">{startsPages ? t('boardPairWithPage') : t('boardPageDoor')}</span></button>
         {filterHere && <button type="button" className="show-as-btn" data-board-filter-door="" onClick={() => { close(); setFilterOpen(true); }}><span className="show-as-word">{t('boardViewFilter')}</span></button>}
+        {/* a Plan Board in a book of a Project can be the whole Project's Plan: its door was the kind box beside the Board's name, which is gone (Fable, Dec 25) */}
+        {(chipKind === 'series-plan' || (chipKind === 'plan' && hasMadeDoc(initialEntry.id) && !!projectOf(initialEntry.id))) && <button type="button" className="show-as-btn" data-board-series="" aria-pressed={chipKind === 'series-plan'} title={t('boardKindSeriesPlanLine')} onClick={() => { close(); pickKind(chipKind === 'series-plan' ? 'plan' : 'series-plan'); }}><span className="show-as-word">{t('boardKindSeriesPlan')}</span></button>}
       </> } : undefined} kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} web={webHere} current={boardMode} onPick={setBoardMode} />}
       {/* a Board that plays (PRESETS-B): only where it holds two or more Sheets */}
       {!isSystemBoard && <PlayBoard key={id} cards={boxes} selectedId={selectedId} name={() => boardName(getJournalEntry(id)?.text, t('reorgUntitled'))} />}
