@@ -7,8 +7,9 @@
 //   B2-B, B3-B  Arbor, a screenplay, empty and with words: NO template door (Fable, Nov 23, 7:28 pm, until Convert exists), the four screenplay presets still offered (B2 and B3 parked below)
 //   (parked) B2  Arbor, an empty screenplay: all four can be reached
 //   (parked) B3  Arbor, a screenplay with words: all four can be reached (there a press opens a new page; the words never move)
-//   B4-B  Arbor, a screenplay at 1366 and 1920: the drawer and its controls start past the rail; tabs press at the centre, the kind menu edge to edge (B4 parked below)
+//   B4-C  Arbor, a screenplay at 1366 and 1920: the drawer and its controls start past the rail, or on a laptop it lies over the rail: the upper one, whole, and the rail whole again when it shuts (B4 and B4-B parked below)
 // READ lines print what each walk found, including a Standard page in Arbor (reported, not counted). Frames go to $RUNNER_TEMP/suite/bug116 on Actions.
+import { UPPER, RAIL_WHOLE } from '../menu-over-rail.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -122,14 +123,14 @@ const LAYOUT = `(() => {
   const controls = [...document.querySelectorAll('.wz-sliver [data-doc-kind], .wz-sliver [data-doc-menu-item], #wz-sliver-tab-text, #wz-sliver-tab-parts')];
   return { w: innerWidth, rail: box('.desk-frame-strip'), panel: box('.wz-sliver-panel'), page: box('.mode-page'), controls: controls.map((e) => ({ what: e.getAttribute('data-doc-menu-item') || (e.hasAttribute('data-doc-kind') ? 'kind' : e.id.replace('wz-sliver-tab-', 'tab-')), ...hit(e) })) };
 })()`;
-const ROWS = `(() => [...document.querySelectorAll('[data-doc-menu] button')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(), y = r.top + r.height / 2, at = (x) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
+const ROWS = `(() => [...document.querySelectorAll('[data-doc-menu] button')].filter((e) => { if (!e.getClientRects().length || (e.textContent || '').trim() === '?') return false; const r = e.getBoundingClientRect(), y = r.top + r.height / 2; for (let p = e.parentElement; p; p = p.parentElement) { if (/auto|scroll|hidden/.test(getComputedStyle(p).overflowY)) { const q = p.getBoundingClientRect(); if (y < q.top + 4 || y > q.bottom - 4) return false; } } return y > 0 && y < innerHeight; }).map((e) => { const r = e.getBoundingClientRect(), y = r.top + r.height / 2, at = (x) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
   return { what: 'row:' + (e.textContent || '').trim().slice(0, 20), left: Math.round(r.left), right: Math.round(r.right), leftEdge: at(r.left + 6), centre: at(r.left + r.width / 2), rightEdge: at(r.right - 6) }; }))()`;
 async function layouts(app) {
   const rows = [];
   for (const w of [1366, 1920]) {
     await app.emulateDpr(1, w, w === 1366 ? 768 : 1080);
     await sleep(700);
-    await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(350);
+    await app.evalJs("(() => { const b = document.getElementById('wz-sliver-tab-parts'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true')) b.click(); return null; })()"); await sleep(350);
     // SUPERSEDED (POLISH, Dec 23; Special Sections is a button of its own under the list's head, so Presets' open list lies over it, as an open list does): the doors and tabs are pressed with every list shut, the
     // Presets list's own buttons with it open. As it stood, verbatim:
     // if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
@@ -141,10 +142,13 @@ async function layouts(app) {
     await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(250);
     await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(320);
     row.controls.push(...(await app.evalJs(ROWS)));
+    row.up = await app.evalJs(UPPER);
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(220);
     await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(220);
     rows.push(row);
+    // shut and opened again as she does it: the rail must be whole in between
+    await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700); row.back = await app.evalJs(RAIL_WHOLE); await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700);
   }
   await app.emulateDpr(1, 1366, 768);
   await sleep(500);
@@ -168,7 +172,7 @@ await withHarness(async (app) => {
     console.log(`READ ${name}: ${JSON.stringify(w)}`);
     if (w) { w.layout = await layouts(app); console.log(`LAYOUT ${name}: ${JSON.stringify(w.layout)}`); }
     if (w && w.items.length) {
-      await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(350);
+      await app.evalJs("(() => { const b = document.getElementById('wz-sliver-tab-parts'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true')) b.click(); return null; })()"); await sleep(350);
       // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
       //> if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
       if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(250); await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
@@ -206,13 +210,19 @@ await withHarness(async (app) => {
   // ---- PARKED - SUPERSEDED (Nov 23, the first read after the fix): "edge to edge" also asked it of Arbor's two folder tabs, which overlap by design (the chosen cloth lies over its neighbour, at 1920 too) and stand above the page's top edge. The original, verbatim:
   // const clear = (w) => !!w && w.layout.length === 2 && w.layout.every((r) => !!r.rail && !!r.panel && r.panel[0] >= r.rail[1] && r.controls.length >= 4 && r.controls.every((c) => c.leftEdge && c.centre && c.rightEdge && c.right <= r.panel[1] + 1));
   // ok("B4 Arbor, a screenplay at 1366 and 1920: the drawer starts past the rail, and its tabs, kind menu and the menu's rows can be pressed from edge to edge", clear(got['arbor-empty']) && clear(got['arbor-words']), { empty: got['arbor-empty']?.layout, words: got['arbor-words']?.layout });
-  const clearB = (layout) => !!layout && layout.length === 2 && layout.every((r) => !!r.rail && !!r.panel && r.panel[0] >= r.rail[1] && r.controls.length >= 4
-    && r.controls.every((c) => c.centre && c.left >= r.rail[1] && (c.what.startsWith('tab-') || (c.leftEdge && c.rightEdge && c.right <= r.panel[1] + 1))));
-  ok("B4-B [successor]: Arbor, a screenplay at 1366 and 1920: the drawer starts past the rail, every control starts past it, each tab can be pressed at its centre, and the kind menu and its rows from edge to edge inside the drawer", clearB(got['arbor-empty']?.layout) && clearB(got['arbor-words']?.layout) && [...got['arbor-empty'].layout, ...got['arbor-words'].layout].every((r) => r.controls.some((c) => c.what.startsWith('row:'))), { empty: got['arbor-empty']?.layout, words: got['arbor-words']?.layout });
+  // PARKED, NOT DELETED (Fable, Dec 25, 9:09 am: at 1366 a script's Front menu lies over the rail while it is open, and that is meant: Nick, Nov 25). It stood as
+  //> const clearB = (layout) => !!layout && layout.length === 2 && layout.every((r) => !!r.rail && !!r.panel && r.panel[0] >= r.rail[1] && r.controls.length >= 4
+  //> && r.controls.every((c) => c.centre && c.left >= r.rail[1] && (c.what.startsWith('tab-') || (c.leftEdge && c.rightEdge && c.right <= r.panel[1] + 1))));
+  //> ok("B4-B [successor]: Arbor, a screenplay at 1366 and 1920: the drawer starts past the rail, every control starts past it, each tab can be pressed at its centre, and the kind menu and its rows from edge to edge inside the drawer", clearB(got['arbor-empty']?.layout) && clearB(got['arbor-words']?.layout) && [...got['arbor-empty'].layout, ...got['arbor-words'].layout].every((r) => r.controls.some((c) => c.what.startsWith('row:'))), { empty: got['arbor-empty']?.layout, words: got['arbor-words']?.layout });
+  // past the rail, or (on a laptop) over it as the upper one, whole, with the rail whole again when it shuts; every control pressed where it is drawn
+  const clearC = (layout) => !!layout && layout.length === 2 && layout.every((r) => !!r.up && !!r.back && r.up.whole && r.back.ok && (r.w >= 1600 ? !r.up.over : !r.up.over || r.up.upper) && r.controls.length >= 4
+    && r.controls.every((c) => c.centre && (r.up.over || c.left >= r.rail[1]) && (c.what.startsWith('tab-') || (c.leftEdge && c.rightEdge && c.right <= r.panel[1] + 1))));
+  ok("B4-C [successor]: Arbor, a screenplay at 1366 and 1920: the drawer starts past the rail, or on a laptop lies over it as the upper one, whole, and the rail is whole when it shuts; each tab can be pressed at its centre, the kind menu and its rows from edge to edge", clearC(got['arbor-empty']?.layout) && clearC(got['arbor-words']?.layout) && [...got['arbor-empty'].layout, ...got['arbor-words'].layout].every((r) => r.controls.some((c) => c.what.startsWith('row:'))), { empty: got['arbor-empty']?.layout, words: got['arbor-words']?.layout });
   // the mutant is the live bundle's own reading at 1366 (run 45307844012): the drawer from x=11, the kind menu's centre under the rail
   const under = { rail: [0, 84], panel: [11, 275], controls: [{ what: 'kind', left: 26, right: 107, leftEdge: false, centre: false, rightEdge: true }, { what: 'setup', left: 27, right: 260, leftEdge: false, centre: true, rightEdge: true }, { what: 'presets', left: 27, right: 260, leftEdge: false, centre: true, rightEdge: true }, { what: 'tab-text', left: 25, right: 121, leftEdge: false, centre: false, rightEdge: false }] };
-  ok('MUT-B4-B the drawer under the rail, as the live bundle drew it, goes RED', !clearB([under, under]), '');
-  parked.push({ name: 'PARKED (was "B4 Arbor, a screenplay at 1366 and 1920: ... pressed from edge to edge") - the folder tabs overlap by design; live successor: B4-B', pass: clearB(got['arbor-empty']?.layout) && clearB(got['arbor-words']?.layout), detail: '' });
+  Object.assign(under, { w: 1366, up: { over: true, upper: false, whole: true }, back: { ok: true } });
+  ok('MUT-B4-C the drawer UNDER the rail, as the live bundle drew it, goes RED, and so does a rail still covered when it shuts', !clearC([under, under]) && !clearC([{ ...under, up: { over: true, upper: true, whole: true }, back: { ok: false } }, under]), '');
+  parked.push({ name: 'PARKED (was "B4 Arbor, a screenplay at 1366 and 1920: ... pressed from edge to edge") - the folder tabs overlap by design; live successor: B4-C', pass: clearC(got['arbor-empty']?.layout) && clearC(got['arbor-words']?.layout), detail: '' });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1800)}`);

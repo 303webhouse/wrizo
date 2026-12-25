@@ -52,7 +52,9 @@ await withHarness(async (app) => {
   const open = async (id) => {
     await ev("history.replaceState(null, '', '/?reorg=1#/'); null"); await app.reload(); await up();
     await ev(`window.location.hash = '#/page/${id}'; null`); await soft("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver')"); await sleep(1500);
-    const seen = await ev("(() => { const s = document.querySelector('.wz-sliver'), g = s?.querySelector('.wz-sliver-grip'), r = g?.getBoundingClientRect(); const hit = r && r.width ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null; return s ? { open: s.dataset.open, handle: !!hit && (hit === g || g.contains(hit)), pen: !!s.querySelector('.wz-sliver-grip-mark[data-instrument=\"ink\"]') } : null; })()");
+    // PARKED, NOT DELETED (NOMAD, Dec 25: a Map is a Board, whose ways in are its squares; no handle stands there). It stood as
+    //> const seen = await ev("(() => { const s = document.querySelector('.wz-sliver'), g = s?.querySelector('.wz-sliver-grip'), r = g?.getBoundingClientRect(); const hit = r && r.width ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null; return s ? { open: s.dataset.open, handle: !!hit && (hit === g || g.contains(hit)), pen: !!s.querySelector('.wz-sliver-grip-mark[data-instrument=\"ink\"]') } : null; })()");
+    const seen = await ev("(() => { const s = document.querySelector('.wz-sliver'), g = s?.querySelector('.wz-sliver-grip'), r = g?.getBoundingClientRect(); const hit = r && r.width ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null; return s ? { open: s.dataset.open, handle: (() => { const q = document.querySelector('.wz-edge-right [data-board-edge=bring]'), b = q?.getBoundingClientRect(), h = b && b.width ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null; return !!h && (h === q || q.contains(h)); })(), pen: !!s.querySelector('.wz-sliver-grip-mark[data-instrument=\"ink\"]') } : null; })()");
     fs.writeFileSync(path.join(OUT, `${id}-${await ev('window.innerWidth')}.png`), Buffer.from(await app.screenshot(), 'base64'));
     return seen;
   };

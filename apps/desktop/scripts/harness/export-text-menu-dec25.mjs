@@ -359,7 +359,9 @@ try {
     await ev("window.wrizoTheme.set('nomad'); null");
     await open('tx-1');
     const n = await ev(`(() => { const b = document.querySelector('${BAR}'); return b ? { menu: b.hasAttribute('data-text-menu'), heads: [...b.querySelectorAll('.wz-sliver-h')].map((h) => h.textContent.trim()).filter(Boolean).slice(0, 3) } : null; })()`);
-    ok('B11 Nomad keeps today\'s tab', !!n && !n.menu && n.heads.includes('Font'), n);
+    // PARKED, NOT DELETED (Fable, Dec 25, 7:19 am: Nomad has the common doors and menus; its old look is ?land=0). It stood as
+    //> ok('B11 Nomad keeps today\'s tab', !!n && !n.menu && n.heads.includes('Font'), n);
+    ok('B11b [successor] Nomad has the same menu, with no heading in it', !!n && n.menu && n.heads.length === 0, n);
     await frame('B-nomad-2560-story');
   });
 } catch (e) {

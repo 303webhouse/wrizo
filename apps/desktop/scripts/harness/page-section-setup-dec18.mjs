@@ -8,6 +8,8 @@
 //   PS7  the second fold's word is each theme's own (Section Setup; Arbor "Section setup"; Machina and Nomad "Section Setup"; Flux "Section frame")
 // No new saved field: every write is one of the five keys that were already in `pageSettings`.
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/page-section-setup-dec18.mjs
+// Nomad has what every look has (Fable, Dec 25, 7:19 am). The lines written for its old look stand, and are asked again only of a build that shows it (?land=0): set OLD_LOOK to true there
+const OLD_LOOK = false, oldNomad = (id) => id === 'nomad' && OLD_LOOK;
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
@@ -88,8 +90,8 @@ try {
       //   ok(`PS1 ${T} the Text tab holds More, Page Setup, Section Setup, Tags in that order, both shut; no foot icon; the kind menu has no Page Setup row`,
       //     at('more') >= 0 && at('more') < at('pagesetup') && at('pagesetup') < at('sectionsetup') && at('sectionsetup') < at('tags') && shut.every((x) => x === 'false') && !icon && !setupRow, { folds, shut, icon, menuHad, setupRow });
       const tagsIn = await ev("!!document.querySelector('.wz-sliver-panel [data-text-fold-body=\"more\"] [data-text-fold=\"tags\"]')");
-      const oneAfterMore = theme.id === 'nomad' ? at('sectionsetup') < at('tags') : tagsIn;
-      ok(theme.id === 'nomad' ? `PS1 ${T} the Text tab holds More, Page Setup, Section Setup, Tags in that order, both shut; no foot icon; the kind menu has no Page Setup row`
+      const oneAfterMore = oldNomad(theme.id) ? at('sectionsetup') < at('tags') : tagsIn;
+      ok(oldNomad(theme.id) ? `PS1 ${T} the Text tab holds More, Page Setup, Section Setup, Tags in that order, both shut; no foot icon; the kind menu has no Page Setup row`
         : `PS1 [successor] ${T} More Tools (Tags inside it), then Page Settings, then Section Settings, all shut; no foot icon; the kind menu has no Page Setup row`,
         at('more') >= 0 && at('more') < at('pagesetup') && at('pagesetup') < at('sectionsetup') && oneAfterMore && shut.every((x) => x === 'false') && !icon && !setupRow, { folds, shut, tagsIn, icon, menuHad, setupRow });
       // PS7: the second fold's word
