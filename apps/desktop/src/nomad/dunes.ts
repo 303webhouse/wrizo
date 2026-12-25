@@ -1,5 +1,5 @@
 // NOMAD'S LAND (Nick, Dec 25, 4:35 am, of the picture this draws: "So much better on the background"). A dune sea drawn once by following light (fable-orders/nomad-redraw/dunes.c), carried as pictures; the
-// night sky, the stars and her walk are painted here from the same recipe. Nothing here runs while she types: the layer (DuneLayer.tsx) paints when it opens, when the window or the room changes, when the
+// night sky, the stars and her walk are painted here from the same recipe. Nothing here runs while she types: the layer (duneRoom.ts) paints when it opens, when the window or the room changes, when the
 // hour has moved and she is not writing, and at her pause only the one new star or mark her words have earned.
 //   NIGHT  a sky that follows the hour, painted a row at a time in linear light with the finest grain in it (a gradient this dark shows bands without), and in FRONT of her Page's foot the land.
 //   DAY    the land under her words, its clear pan as wide as her Page (three widths), the hour a warmth laid over it.

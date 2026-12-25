@@ -111,10 +111,13 @@ async function lay(): Promise<void> {
     if (mine !== turn) return;
     land = f; if (f) pen(done).drawImage(f, 0, done.height - f.height);
     back.width = done.width; back.height = done.height; pen(back).drawImage(done, 0, 0);
-    root.setAttribute('data-nomad-laid', room);
+    root.setAttribute('data-nomad-laid', room); tell();
     if (room === 'night') { const p = nightPic(W); root.style.setProperty('--nomad-land', `url("${AT}night-${p.w}.webp")`); root.style.setProperty('--nomad-land-size', `${Math.ceil(p.w * lie(p, W, H, 'foot').k)}px auto`); root.style.setProperty('--nomad-land-lit', litAt(minute).toFixed(3)); }
   } catch { /* a picture that did not come: the ground's own colors stand (styles/nomad-dunes.css) */ }
 }
+
+/** How many of her stars or marks stand, written on the canvas: a picture cannot be counted (nomad-land-dec25.mjs). */
+function tell(): void { if (back && laid) back.dataset.hers = String(laid.room === 'night' ? laid.stars : laid.marks); }
 
 let soon = 0;
 const later = (ms: number): void => { window.clearTimeout(soon); soon = window.setTimeout(() => { void lay(); }, ms); };
@@ -133,6 +136,7 @@ export function herWords(pageId: string, n: number, on: boolean): void {
     const to = marksFor(n, laid.spots.length);
     for (; laid.marks < to; laid.marks += 1) spot(c, laid.walked, laid.spots[laid.marks], origin[0], origin[1], laid.dpr);
   }
+  tell();
 }
 
 export function initLand(host: HTMLElement): void {
