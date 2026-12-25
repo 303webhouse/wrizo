@@ -1588,7 +1588,8 @@ export const CANONICAL_CHROME = {
   nwBack: 'Back',
   nwClose: 'Close',
   nwNew: 'New',
-  nwPlan: 'Plan',
+  nwPlan: 'Plan', nwPage: 'Page',
+  partsMore: 'More to Add', partsFromPreset: 'From a Preset',   // Sections' one plus
   myPresets: "My Presets",
   myPresetNewPage: "New Doc",
   myPresetDelete: "Delete “{name}”",

@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { DECKS } from '../../decks/library';
 import { PRESETS } from '../docKinds';
-import { DOOR_FAMILY, DOOR_LISTS, FAMILY_WORD, libraryItems, searchLibrary, type FamilyId } from '../doors/doorData';
+import { DOOR_FAMILY, DOOR_LISTS, libraryItems, searchLibrary, type FamilyId } from '../doors/doorData';
 import { useMyPresets } from '../backMenu/myPresets';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
 import { makeBoardFromPreset, useMyBoardPresets } from '../backMenu/myBoardPresets';
@@ -59,9 +59,9 @@ function Window({ ask }: { ask: NewAsk }) {
     const all = query.trim() ? searchLibrary(items, query) : [...items].sort((a, b) => a.name.localeCompare(b.name));
     return family && !query.trim() ? all.filter((x) => x.family === family) : all;
   }, [items, query, family]);
-  // two of a name are not the same thing (a Feature for the screen and one for a magazine): a Board and a Plan say so, and a shared preset name says which family
-  const names = useMemo(() => items.reduce<Record<string, number>>((n, x) => (x.kind === 'preset' ? { ...n, [x.name]: (n[x.name] ?? 0) + 1 } : n), {}), [items]);
-  const tagOf = (x: (typeof items)[number]): string => (x.kind === 'deck' ? t('nwBoard') : x.kind === 'structure' ? t('nwPlan') : (names[x.name] ?? 0) > 1 && x.family ? t(FAMILY_WORD[x.family]) : '');
+  // two of a name are not the same thing: the Board one says Board and the Plan one Plan, and then the Page one says Page (Fable, Dec 25, 1:15 am); of two presets for a Page, the screen's says Script
+  const names = useMemo(() => items.reduce<Record<string, number>>((n, x) => ({ ...n, [x.name]: (n[x.name] ?? 0) + 1 }), {}), [items]);
+  const tagOf = (x: (typeof items)[number]): string => (x.kind === 'deck' ? t('nwBoard') : x.kind === 'structure' ? t('nwPlan') : (names[x.name] ?? 0) < 2 ? '' : PRESETS.find((p) => p.id === x.id)?.kind === 'screenplay' ? t('doorScript') : t('nwPage'));
   const making: Making = { place, navigate, t };
   // a press makes and shuts: the window never stands over what it has made
   const made = (act: () => void) => { closeNew(); act(); };

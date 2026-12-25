@@ -4370,3 +4370,6 @@ nwBack=Back
 nwClose=Close
 nwNew=New
 nwPlan=Plan
+nwPage=Page
+partsMore=More to Add
+partsFromPreset=From a Preset
