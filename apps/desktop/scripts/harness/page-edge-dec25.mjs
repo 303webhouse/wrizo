@@ -1,5 +1,7 @@
 // THE EDGE (piece A of the menu build brief; Fable, Dec 25, 1:58 am; reorg/edge/PageEdge.tsx, styles/70-page-edge.css, store/pageEdge.ts). In Machina, Arbor and Flux, at 2560 and at 1366:
 //   E1  at rest one marked tab a side, 30 by 60, 18 px under the Page's top, on the Page's edge; no icon is seen
+//   E1b flush (Nick, Dec 25, 5:39 am: "make sure the tabs are flush against the pages edge, not overlapping it"): at 2560, 1920, 1536, 1440 and 1366, both sides, the tab at rest, and the icons under the pointer, end where the
+//       Page's ring begins (one of the Page's own pixels outside its box in Machina and Arbor; Flux has none) and never lie over it: 0, give or take a third of a pixel
 //   E2b a quick hand: a press on the handle that begins before the icons stand and ends after it opens the menu (POLISH's run of flux-125-overlaps found it opening nothing)
 //   E2  the pointer on it for a tenth of a second brings that side's icons, squares that touch each other and the Page, each a tab with its own word; they go after it leaves; one that only passes brings nothing
 //   E3  a press on an icon opens its menu beyond the icons: it covers neither them nor the Page; they stay; one is lit; its word is the menu's head, 22 px, and the handle is the × there
@@ -133,6 +135,22 @@ try {
         ok(`${tag} E11b nothing of the Edge on a Board`, b.edges === 0, b.edges);
       } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
     }
+    const FLUSH = `(() => { const p = document.querySelector('.mode-page').getBoundingClientRect(), k = parseFloat(getComputedStyle(document.querySelector('.desk-frame-stage--prose')).getPropertyValue('--wz-k')) || 1, ring = document.documentElement.getAttribute('data-theme') === 'flux' ? 0 : k;
+      const seen = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).opacity > 0.5 ? r : null; }, off = (l, r) => [l ? Math.round((p.left - ring - l.right) * 100) / 100 : null, r ? Math.round((r.left - p.right - ring) * 100) / 100 : null];
+      return { ring: Math.round(ring * 100) / 100, rest: off(seen(document.querySelector('.wz-sliver-grip')), seen(document.querySelector('.wz-tutor-grip'))), icons: off(seen(document.querySelector('.wz-pgedge--left[data-out=true] [role=tab]')), seen(document.querySelector('.wz-pgedge--right[data-out=true] [role=tab]'))), at: ['.wz-sliver-grip', '.wz-tutor-grip'].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }) }; })()`;
+    for (const [theme, look] of THEMES) {
+      const got = [];
+      try {
+        await seed(theme, 2560, 1250);
+        for (const [W, H] of [[2560, 1250], [1920, 1080], [1536, 864], [1440, 900], [1366, 768]]) {
+          await app.emulateDpr(1, W, H); await sleep(900); await away(W, H); const r = await ev(FLUSH), icons = [];
+          for (const i of [0, 1]) { await at(r.at[i]); await sleep(420); icons.push((await ev(FLUSH)).icons[i]); await away(W, H); }
+          got.push([W, r.ring, ...r.rest, ...icons]);
+        }
+      } catch (e) { got.push(String(e).slice(0, 200)); }
+      ok(`[${look}] E1b the tabs are flush with the Page's edge and never over it, at five sizes`, got.length === 5 && got.every((g) => Array.isArray(g) && g.slice(2).every((v) => typeof v === 'number' && Math.abs(v) <= 0.34)), got);
+    }
+
     await seed('machina', 2560, 1250); await ev("localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); window.wrizoTheme.set('nomad'); null"); await open('pe-1', '.forward-only-editor');
     const n = await ev("({ theme: document.documentElement.getAttribute('data-theme'), edges: document.querySelectorAll('.wz-pgedge, [data-edge]').length })");
     ok('E11c nothing of the Edge in Nomad', n.theme === 'nomad' && n.edges === 0, n);
