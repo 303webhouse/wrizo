@@ -35,6 +35,7 @@ import { arrive, goBack, type Seed } from './arrive';
 import { characterPath, fromCharacter, goingIn, stageOf, takeSeed, waitBeside } from './door';
 import { useTheme } from '../../store/theme';
 
+const PersonFollow = lazy(() => import('../../studio/map/follow/PersonFollow'));
 const PeopleTray = lazy(() => import('../../studio/people/PeopleTray').catch(() => ({ default: (_: { t: (k: DeskTermId) => string; active: boolean; onShut: () => void }): null => null })));
 const SAVE_MS = 600;
 const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
@@ -226,6 +227,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
         <BigFigure who={likeness} tried={tried} w={fig.w} h={fig.h} foot={stage.foot[at]} air={stage.air[at]} side={stage.side[at]} ask={open?.portrait ?? (!me.picture && !me.kept ? t('openPortrait') : null)} />
         {!beside && <button type="button" className="wz-who-tool wz-who-back" data-who-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onClick={onBack}><BackMark /></button>}
         <span className="wz-who-tools">
+          {!beside && place?.drawerId && <Suspense fallback={null}><PersonFollow drawerId={place.drawerId} boardId={boardId} cardId={cardId} /></Suspense>}
           {portraitRow && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /></button>}
           {portraitRow && <button type="button" className="wz-who-tool" data-who-pic="" aria-label={t('cardFieldPicture')} title={t('cardFieldPicture')} aria-expanded={pick} onClick={() => { setTray(false); setPick((v) => !v); }}><PicMark /></button>}
         </span>
