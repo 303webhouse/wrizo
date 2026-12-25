@@ -6,6 +6,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, getJournalEntry, restoreTogether } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { afterTrash, setPageTrashed, usePageTrashed } from '../store/pageTrashed';
+import { isUndoKey } from '../reorg/trashNote';
 
 /** Drawn where a Page that is in the Trash would have been: she is sent on, and the line is raised. A Page that is not there at all goes to the front door, as before. */
 export function GoneHere({ id }: { id: string }) {
@@ -33,14 +34,24 @@ export function PageTrashedLine() {
     document.addEventListener('input', wrote, true);
     return () => document.removeEventListener('input', wrote, true);
   }, [note]);
-  if (!note || pathname === `/page/${note.id}`) return null;
   const putBack = () => {
+    if (!note) return;
     restoreTogether(note.id);
     flushNow();
     const back = getJournalEntry(note.id);
     setPageTrashed(null);
     if (back) navigate(routeForEntry(back));
   };
+  // while the line stands, Ctrl + Z is its Put It Back (Fable, Dec 25, 4:36 pm): the line is gone once she writes, so her words' undo is never taken from her
+  const putBackRef = useRef(putBack);
+  putBackRef.current = putBack;
+  useEffect(() => {
+    if (!note) return undefined;
+    const key = (e: KeyboardEvent) => { if (!isUndoKey(e)) return; e.preventDefault(); e.stopPropagation(); putBackRef.current(); };
+    document.addEventListener('keydown', key, true);
+    return () => document.removeEventListener('keydown', key, true);
+  }, [note]);
+  if (!note || pathname === `/page/${note.id}`) return null;
   return (
     <div className="action-toast wz-page-trashed" data-shown="true" data-page-trashed="" role="status">
       <span data-page-trashed-said="">{t('reorgPartTrashed').replace('{name}', () => note.name || t('reorgUntitled'))}</span>
