@@ -215,6 +215,7 @@ await withHarness(async (app) => {
     const now = (await stored('bh-plain')).filter((b) => b.kind === 'text').length;
     await press('[data-board-edge="preset"]', `Preset in the ${view}`); const wizard = await soft("!!document.querySelector('.deck-wizard-dialog')", `the presets in the ${view}`); await esc();
     await frame(`board-h-${view}-strip`);
+    await press('.wz-view-words:not(.wz-view-menu) [data-view="open"]', 'back to Cards'); await sleep(600);   // the view is remembered: the next Board opens on its canvas again
     beside.push({ view, had, now, wizard, ...seat });
   }
   ok('H15 in the Storyboard and the Outline a Card and a Preset are still added, from squares clear of the rail and of her Cards', beside.length === 2 && beside.every((b) => J(b.ids) === J(['card', 'page', 'preset']) && b.now === b.had + 1 && b.wizard && b.reached && b.clearOfRail && b.clearOfCards && b.cards > 0), beside);

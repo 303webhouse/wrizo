@@ -8,6 +8,7 @@ import type { ReactNode } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { DrawerTabs, type DrawerTabItem } from '../../components/DrawerTabs';
 import type { DrawerSide } from '../../store/drawerShell';
+import { useTheme } from '../../store/theme';
 
 /** ONE RULE, ONE PLACE (Nick has still to say how the Edge rests): 'tab' is one marked tab a side; 'icons' would leave the three out. */
 export const EDGE_AT_REST: 'tab' | 'icons' = 'tab';
@@ -115,6 +116,8 @@ export function EdgeHead({ idPrefix, word }: { idPrefix: string; word?: ReactNod
 /** One small tool beside the × of a side menu (Feedback's Read Aloud). Where the menu has no such head, it is drawn where it stands. */
 export function HeadTool({ side, children }: { side: DrawerSide; children: ReactNode }) {
   const [at, setAt] = useState<HTMLElement | null>(null);
-  useLayoutEffect(() => { setAt(document.getElementById(side === 'left' ? 'wz-sliver-tools' : 'wz-tutor-tools')); }, [side]);
+  // and again when the look changes: a look with no head takes its place away while this stands, and the tool went with it (PRESETS-B, Dec 25: the Plan's tools on a switch to Nomad)
+  const theme = useTheme();
+  useLayoutEffect(() => { setAt(document.getElementById(side === 'left' ? 'wz-sliver-tools' : 'wz-tutor-tools')); }, [side, theme]);
   return at ? createPortal(children, at) : <>{children}</>;
 }

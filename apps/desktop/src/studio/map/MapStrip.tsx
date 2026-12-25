@@ -108,6 +108,6 @@ export default function MapStrip({ area, noGround, noInk, board }: {
           {spelt ? <span>{words[tool]}</span> : null}
         </button>
       ))}
-      <InkTip root={root} />
+      <InkTip root={root} beside />
     </div>, at.host);
 }
