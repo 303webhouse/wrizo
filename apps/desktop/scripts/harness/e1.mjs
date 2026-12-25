@@ -268,9 +268,12 @@ await withHarness(async (app) => {
   // The file BODY text is unchanged (the suffix lives in the filename only), so
   // the two byte checks that follow keep their original claims verbatim — they
   // merely read whichever .md/.txt now exist rather than a hard-coded old name.
-  ok('S3/E1.1 OFFLINE: "This Page" produced exactly two files (.md + .txt) named with the stable id-suffix — "Round Trip Title (ndtrip).md/.txt" — network fully unavailable throughout',
-    pageFiles.length === 2 && pageFiles.includes('Round Trip Title (ndtrip).md') && pageFiles.includes('Round Trip Title (ndtrip).txt'),
-    JSON.stringify(pageFiles));
+  // SUPERSEDED (EXPORT, Dec 25; Fable: "no code in a name she sends to a producer"; Nick ruled on Dec 21 that the file name starts as the Page's name). As it stood:
+  //> ok('S3/E1.1 OFFLINE: "This Page" produced exactly two files (.md + .txt) named with the stable id-suffix — "Round Trip Title (ndtrip).md/.txt" — network fully unavailable throughout',
+    //> pageFiles.length === 2 && pageFiles.includes('Round Trip Title (ndtrip).md') && pageFiles.includes('Round Trip Title (ndtrip).txt'),
+    //> JSON.stringify(pageFiles));
+  ok('S3 [successor] OFFLINE: "This Page" produced exactly two files, "Round Trip Title.md" and ".txt", her name and no more',
+    pageFiles.length === 2 && pageFiles.includes('Round Trip Title.md') && pageFiles.includes('Round Trip Title.txt'), JSON.stringify(pageFiles));
   const mdName = pageFiles.find((f) => f.endsWith('.md'));
   const txtName = pageFiles.find((f) => f.endsWith('.txt'));
   const mdBytes = mdName ? read(pageDl, mdName) : '';
@@ -294,33 +297,51 @@ await withHarness(async (app) => {
   // draws from the tail (slice(-6): 'alpha6' vs 'beta66'), so it holds. This
   // fixture is what closes the hole the pre-hardening slice(0,6) left open.
   // ==========================================================================
-  const collisionDl = mkDlDir('collision');
+  // SUPERSEDED (EXPORT, Dec 25; Fable: "the code was against one file writing over another, and a browser never does that (it adds a number)"). As it stood:
+  //> const collisionDl = mkDlDir('collision');
   const twoSameTitle = [
     { id: 'dupehead-alpha6', projectId: null, source: 'page', origin: 'loose', pageType: 'note', text: 'Same Title\n\nAlpha body — the first page\'s own words.', createdAt: NOW, updatedAt: NOW },
     { id: 'dupehead-beta66', projectId: null, source: 'page', origin: 'loose', pageType: 'note', text: 'Same Title\n\nBeta body — the second page\'s own words.', createdAt: NOW, updatedAt: NOW },
   ];
-  await app.cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-  await seedAndOpen(app, { entries: twoSameTitle, waitSel: '.forward-only-editor, textarea, [contenteditable]', hash: '#/page/dupehead-alpha6', dlDir: collisionDl });
-  await app.cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
-  await trustedClick(app, 'Publish');
-  await sleep(250);
-  await trustedClick(app, 'Current Pages (.md)'); // ITEM word-diet: publishDownloadPageMd
-  await waitForDownloads(collisionDl, 1);
-  await app.cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-  await seedAndOpen(app, { entries: twoSameTitle, waitSel: '.forward-only-editor, textarea, [contenteditable]', hash: '#/page/dupehead-beta66', dlDir: collisionDl });
-  await app.cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
-  await trustedClick(app, 'Publish');
-  await sleep(250);
-  await trustedClick(app, 'Current Pages (.md)'); // ITEM word-diet: publishDownloadPageMd
-  const collisionFiles = await waitForDownloads(collisionDl, 2);
-  ok('S1/S2 OFFLINE: two same-first-line pages whose ids share their head and differ only in the tail (the same-tick case) download as TWO DISTINCT files ("Same Title (alpha6).md" + "Same Title (beta66).md") — the tail-drawn id-suffix disambiguates; neither overwrites the other on disk',
-    collisionFiles.length === 2 && collisionFiles.includes('Same Title (alpha6).md') && collisionFiles.includes('Same Title (beta66).md'),
-    JSON.stringify(collisionFiles));
-  const aBytes = collisionFiles.includes('Same Title (alpha6).md') ? read(collisionDl, 'Same Title (alpha6).md') : '';
-  const bBytes = collisionFiles.includes('Same Title (beta66).md') ? read(collisionDl, 'Same Title (beta66).md') : '';
-  ok('S1/S2 OFFLINE: each same-titled file carries its OWN page\'s words intact — both pages\' words survive, neither truncated nor overwritten',
-    aBytes.includes('Alpha body — the first page\'s own words.') && bBytes.includes('Beta body — the second page\'s own words.'),
-    JSON.stringify({ aBytes, bBytes }));
+  //> await app.cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  //> await seedAndOpen(app, { entries: twoSameTitle, waitSel: '.forward-only-editor, textarea, [contenteditable]', hash: '#/page/dupehead-alpha6', dlDir: collisionDl });
+  //> await app.cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  //> await trustedClick(app, 'Publish');
+  //> await sleep(250);
+  //> await trustedClick(app, 'Current Pages (.md)'); // ITEM word-diet: publishDownloadPageMd
+  //> await waitForDownloads(collisionDl, 1);
+  //> await app.cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  //> await seedAndOpen(app, { entries: twoSameTitle, waitSel: '.forward-only-editor, textarea, [contenteditable]', hash: '#/page/dupehead-beta66', dlDir: collisionDl });
+  //> await app.cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  //> await trustedClick(app, 'Publish');
+  //> await sleep(250);
+  //> await trustedClick(app, 'Current Pages (.md)'); // ITEM word-diet: publishDownloadPageMd
+  //> const collisionFiles = await waitForDownloads(collisionDl, 2);
+  //> ok('S1/S2 OFFLINE: two same-first-line pages whose ids share their head and differ only in the tail (the same-tick case) download as TWO DISTINCT files ("Same Title (alpha6).md" + "Same Title (beta66).md") — the tail-drawn id-suffix disambiguates; neither overwrites the other on disk',
+    //> collisionFiles.length === 2 && collisionFiles.includes('Same Title (alpha6).md') && collisionFiles.includes('Same Title (beta66).md'),
+    //> JSON.stringify(collisionFiles));
+  //> const aBytes = collisionFiles.includes('Same Title (alpha6).md') ? read(collisionDl, 'Same Title (alpha6).md') : '';
+  //> const bBytes = collisionFiles.includes('Same Title (beta66).md') ? read(collisionDl, 'Same Title (beta66).md') : '';
+  //> ok('S1/S2 OFFLINE: each same-titled file carries its OWN page\'s words intact — both pages\' words survive, neither truncated nor overwritten',
+    //> aBytes.includes('Alpha body — the first page\'s own words.') && bBytes.includes('Beta body — the second page\'s own words.'),
+    //> JSON.stringify({ aBytes, bBytes }));
+  const alphaDl = mkDlDir('same-a'), betaDl = mkDlDir('same-b');   // a folder each: the browser here writes over a file of the same name, hers adds a number
+  for (const [hash, dir] of [['#/page/dupehead-alpha6', alphaDl], ['#/page/dupehead-beta66', betaDl]]) {
+    await app.cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    await seedAndOpen(app, { entries: twoSameTitle, waitSel: '.forward-only-editor, textarea, [contenteditable]', hash, dlDir: dir });
+    await app.cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+    await trustedClick(app, 'Publish');
+    await sleep(250);
+    await trustedClick(app, 'Current Pages (.md)'); // ITEM word-diet: publishDownloadPageMd
+    await waitForDownloads(dir, 1);
+  }
+  const alpha = await waitForDownloads(alphaDl, 1), beta = await waitForDownloads(betaDl, 1);
+  ok('S1/S2 [successor] OFFLINE: two Pages with the same first line each download as "Same Title.md", her name and no code',
+    JSON.stringify(alpha) === '["Same Title.md"]' && JSON.stringify(beta) === '["Same Title.md"]', JSON.stringify({ alpha, beta }));
+  const aBytes = alpha.includes('Same Title.md') ? read(alphaDl, 'Same Title.md') : '';
+  const bBytes = beta.includes('Same Title.md') ? read(betaDl, 'Same Title.md') : '';
+  ok('S1/S2 [successor] OFFLINE: each of the two files carries its OWN Page\'s words',
+    aBytes.includes('Alpha body — the first page\'s own words.') && bBytes.includes('Beta body — the second page\'s own words.'), JSON.stringify({ aBytes, bBytes }));
   await app.cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
 
   // A page carrying hand-drawn ink alongside its text: the ink is never
@@ -722,10 +743,13 @@ if (process.env.HARNESS_PARKED === '1') {
     await sleep(700);
     await trustedClick(app, 'Current Pages (.txt)'); // ITEM word-diet: publishDownloadPageTxt
     const parkPageFiles = await waitForDownloads(parkPageDl, 2);
-    pok('PARKED (was "S3 OFFLINE: \'This Page\' produced exactly two files (.md + .txt), network fully unavailable throughout" — asserting the bare-title names "Round Trip Title.md/.txt") — S1/E1.1: every "This Page" filename now carries the stable id-suffix; the suffixed form "Round Trip Title (ndtrip).md/.txt" supersedes it — live successor: this file\'s own live S3 round-trip section',
-      parkPageFiles.length === 2 && parkPageFiles.includes('Round Trip Title (ndtrip).md') && parkPageFiles.includes('Round Trip Title (ndtrip).txt')
-        && !parkPageFiles.includes('Round Trip Title.md') && !parkPageFiles.includes('Round Trip Title.txt'),
-      JSON.stringify(parkPageFiles));
+    // SUPERSEDED AGAIN (EXPORT, Dec 25; Fable: no code in a name she sends to a producer). The bare names of the ORIGINAL above are the names once more. As this stood:
+    //> pok('PARKED (was "S3 OFFLINE: \'This Page\' produced exactly two files (.md + .txt), network fully unavailable throughout" — asserting the bare-title names "Round Trip Title.md/.txt") — S1/E1.1: every "This Page" filename now carries the stable id-suffix; the suffixed form "Round Trip Title (ndtrip).md/.txt" supersedes it — live successor: this file\'s own live S3 round-trip section',
+      //> parkPageFiles.length === 2 && parkPageFiles.includes('Round Trip Title (ndtrip).md') && parkPageFiles.includes('Round Trip Title (ndtrip).txt')
+        //> && !parkPageFiles.includes('Round Trip Title.md') && !parkPageFiles.includes('Round Trip Title.txt'),
+      //> JSON.stringify(parkPageFiles));
+    pok('PARKED twice (the code is gone, Dec 25): "This Page" produces "Round Trip Title.md" and ".txt", her name and no more',
+      parkPageFiles.length === 2 && parkPageFiles.includes('Round Trip Title.md') && parkPageFiles.includes('Round Trip Title.txt'), JSON.stringify(parkPageFiles));
 
     // ---- Parks 2 & 3: the "Everything" corpus, pre-Trash. -----------------
     // Both re-verified off ONE fresh corpus export.

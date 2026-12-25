@@ -6,12 +6,14 @@ import type { JournalEntry } from '../types';
 // A BOARD PAIRED WITH A PAGE, IN A LIST (Fable, Nov 30 6:12 pm; the Wrizors' Rail · Boards frame): a small flag says it is that Page's Plan Board. Read from the pairing itself; nothing is saved for it.
 export const isPlanBoard = (e: JournalEntry): boolean => e.pageType === 'board' && getPairedPageId(e.id) != null;
 
-/** An untitled Plan Board goes by its Page's name (the rail's own rule since PW1); any other entry has no name from here (null). */
+/** An untitled Plan Board goes by its Page's name (the rail's own rule since PW1): the one she gave it, else its first words, cut at a whole word. Any other entry has no name from here (null). */
 export function planName(e: JournalEntry, suffix: string): string | null {
   if (e.pageType !== 'board' || e.text.trim()) return null;
   const pageId = getPairedPageId(e.id);
   const page = pageId ? getJournalEntry(pageId) : null;
-  return page ? `${firstLine(page.text).slice(0, 60) || 'Untitled'} ${suffix}` : null;
+  if (!page) return null;
+  const words = firstLine(page.text), cut = words.length > 44 ? `${words.slice(0, 44).replace(/\s+\S*$/, '')}…` : words;
+  return `${page.pageSettings?.name?.trim() || cut || 'Untitled'} ${suffix}`;
 }
 
 export function PlanFlag() {

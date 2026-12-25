@@ -389,7 +389,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
     window.addEventListener('resize', apply);
     return () => { ro.disconnect(); window.removeEventListener('resize', apply); };
   }, [pageKind, hands.tools, hands.tutor]);
-  useScriptYield(stageRef, rootRef, pageKind === 'screenplay', hands.tools);   // a screenplay's page gives the Front menu its room (store/scriptYield.ts)
+  useScriptYield(stageRef, rootRef, pageKind === 'screenplay', hands.tools, hands.tutor);   // a screenplay's page gives a menu its room (store/scriptYield.ts)
 
   return (
     <div ref={rootRef} className="desk-frame" data-writing={dissolved ? 'true' : 'false'}>

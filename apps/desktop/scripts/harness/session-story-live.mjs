@@ -290,12 +290,16 @@ await withHarness(async (app) => {
   await open(app, '1', sessionId);
   await openSections(app);
   const more = await press(app, `.wz-sliver [data-part-more=${q(aside)}]`, 600);
-  const row = await app.evalJs("(() => { const b = document.querySelector('[data-part-menu] [data-part-act=story]'); return b ? { words: b.textContent.trim(), label: b.getAttribute('aria-label'), tip: b.getAttribute('data-tip') } : null; })()");
+  // PARKED (TRUST, Dec 25; Fable, 8:17 am: a Section's row opens the one right-click, each line a sign and a word), the old line verbatim:
+  //>const row = await app.evalJs("(() => { const b = document.querySelector('[data-part-menu] [data-part-act=story]'); return b ? { words: b.textContent.trim(), label: b.getAttribute('aria-label'), tip: b.getAttribute('data-tip') } : null; })()");
+  const row = await app.evalJs("(() => { const b = document.querySelector('[data-part-menu] [data-part-act=story]'); return b ? { words: b.textContent.trim(), sign: !!b.querySelector('svg') } : null; })()");
   const pressRow = await press(app, '[data-part-menu] [data-part-act=story]', 700);
   const mbox = await app.evalJs(BOX);
   await app.key('Escape'); await sleep(500);
   ok('MENU the Section menu has the same icon; a Section with another name gives "Chapter · The Aftermath"',
-    !!more.pressed && !!row && row.words === '' && row.label === 'Session to Story' && row.tip === row.label && !!pressRow.pressed && !!mbox && mbox.line === BOX_LINE('Chapter · The Aftermath'), { more, row, pressRow, mbox });
+    // PARKED (TRUST, Dec 25; Fable, 8:17 am: a Section's row opens the one right-click, each line a sign and a word), the old line verbatim:
+    //>!!more.pressed && !!row && row.words === '' && row.label === 'Session to Story' && row.tip === row.label && !!pressRow.pressed && !!mbox && mbox.line === BOX_LINE('Chapter · The Aftermath'), { more, row, pressRow, mbox });
+    !!more.pressed && !!row && row.words === 'Session to Story' && row.sign && !!pressRow.pressed && !!mbox && mbox.line === BOX_LINE('Chapter · The Aftermath'), { more, row, pressRow, mbox });
 
   // ---------------------------------------------------------------- UNNUMBERED (Fable, Dec 9, 5:26 pm: two chapters from unnumbered sessions must not share a Plan's name)
   await app.waitFor('!!window.wrizoParts', { label: 'the parts seam' });

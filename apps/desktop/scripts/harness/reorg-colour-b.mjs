@@ -136,7 +136,9 @@ await withHarness(async (app) => {
 
   // ---- KEYS --------------------------------------------------------------------------------------------------------------------------------
   await app.evalJs(click('.wz-sliver [data-part-more="cb-b"]')); await sleep(300);
-  await app.evalJs(click('.wz-sliver [data-part-menu="cb-b"] [data-part-act="colour"]')); await sleep(500);
+  // PARKED (TRUST, Dec 25; Fable, 8:17 am: a Section's row opens the one right-click, each line a sign and a word; the menu stands over the Front menu, not in it), the old line verbatim:
+  //>await app.evalJs(click('.wz-sliver [data-part-menu="cb-b"] [data-part-act="colour"]')); await sleep(500);
+  await app.evalJs(click('[data-part-menu="cb-b"] [data-part-act="colour"]')); await sleep(500);
   const p7 = await app.evalJs(PICKER);
   for (let i = 0; i < 3; i += 1) { await app.key('ArrowRight'); await sleep(120); }
   await app.key('Enter');

@@ -16,6 +16,7 @@ const SRC = join(here, '..', 'src');
 // [file, a substring of the reading line, the surface, why it is not a save/sync/count/copy/export/Tutor read]
 const CLASSIFIED = [
   // READ ALOUD (TRUST; Fable, Dec 24): loaded at her press alone; what shows is read to her by a voice on her own computer. Never a save, a sync, a count, a copy, an export or a Tutor read
+  ['reorg/panels/TitleWords.tsx', 'r.el.textContent !== r.text', 'a row of the list, its title (no rows of her Page)', 'writeTitles: a title is written only where what stands differs; the element is a list row\'s own, never her Page\'s editor'],
   ['reorg/readAloud/ReadRow.tsx', 'textContent?.length', 'the light on the sentence being read', 'pointIn: the lengths of text nodes, to put the reading light on her sentence; no words are kept'],
   ['reorg/readAloud/ReadRow.tsx', "+ (p.el.textContent ?? '')", 'a screenplay read aloud', 'scriptElements: its lines as they stand on the sheets, to be spoken; they stay in the row and are never saved'],
   ['reorg/readAloud/ReadRow.tsx', "proseSentences(row.textContent ?? ''", 'a built Section read aloud', 'a Section that builds itself has no words stored: what stands on it is what is read'],
@@ -88,7 +89,10 @@ const CLASSIFIED = [
   // ['components/ScriptEditor.tsx', 'const domText = activeElRef.current?.textContent;', 'the screenplay', 'a script element (no rows)'],
   ['components/script/elements.tsx', "node.childNodes.forEach((c) => { if (!isStruck(c)) out += c.textContent ?? ''; });", 'the screenplay', 'the open line\'s words outside a struck run (no rows): every reader of the line - the input, Enter, Tab, a click away - takes this and never the whole node, so struck letters are never saved, counted or copied'],
   // EXPORT, the screenplay's Export window (Dec 23): the .fdx preview reads the writer's own XML
-  ['reorg/ExportScript.tsx', "p.querySelector('Text')?.textContent ?? ''", 'the .fdx preview (parsed XML)',
+  // MOVED (EXPORT, Dec 25): FdxSheet stands in the two windows' shared shell now, for This Project's .fdx preview too. As it stood:
+  //> ['reorg/ExportScript.tsx', "p.querySelector('Text')?.textContent ?? ''", 'the .fdx preview (parsed XML)',
+  //>   "FdxSheet: a paragraph's words in the .fdx STRING scriptFile made, parsed by DOMParser to set the preview; never the page, a row or the editor, never saved, counted, copied or sent"],
+  ['reorg/exportShell.tsx', "p.querySelector('Text')?.textContent ?? ''", 'the .fdx preview (parsed XML)',
     "FdxSheet: a paragraph's words in the .fdx STRING scriptFile made, parsed by DOMParser to set the preview; never the page, a row or the editor, never saved, counted, copied or sent"],
   // EXPORT, Import a Draft opens a file (Dec 24): the Word reader walks the XML of the file she opened, parsed by DOMParser
   ['store/importFile/docx.ts', "f.instr += c.textContent ?? ''", 'the imported file (parsed XML)', "a field's code in her Word file, to tell a link or a page number from her words; the XML of the file, never the page, a row or the editor"],

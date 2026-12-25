@@ -5,7 +5,8 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { fillPictures } from '../store/figureArt';
 import { chosenParts, publicationText } from './publishingText';
 import { copyPublication, downloadEpub, downloadProsePdf, downloadPublication, downloadWord, publicationPages, publicationPrint } from './publishing';
-import { readProject } from './publishProject';
+import { readProject, readScripts } from './publishProject';
+import ExportProjectScripts from './ExportProjectScripts';
 import { fileNameBase } from './exportMemory';
 import { ExportMakes } from './ExportMakes';
 import { CopyIcon, DownIcon, type ProseKind } from './exportArt';
@@ -22,7 +23,13 @@ interface Props {
   keysRef: MutableRefObject<((key: string, tag: string) => boolean) | null>; winRef: RefObject<HTMLDivElement>; scope?: ReactNode; onClose: () => void;
 }
 
-export default function ExportProject({ drawerId, way0, keysRef, winRef, scope, onClose }: Props) {
+// a Project of screenplays alone goes out one file each, in one .zip (Fable, Dec 25); any other as one file
+export default function ExportProject(props: Props) {
+  const scripts = useMemo(() => readScripts(props.drawerId), [props.drawerId]);
+  return scripts ? <ExportProjectScripts {...props} title={scripts.title} list={scripts.list} /> : <ProjectAsOne {...props} />;
+}
+
+function ProjectAsOne({ drawerId, way0, keysRef, winRef, scope, onClose }: Props) {
   const { t } = useDeskLexicon();
   const read = useMemo(() => readProject(drawerId), [drawerId]);
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());   // the Pages she unticked: this window's alone

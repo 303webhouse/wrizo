@@ -49,7 +49,7 @@
 .wz-one-name{ display:flex; align-items:center; gap:6px; min-width:0; }
 .wz-one-project .wz-one-name, button.wz-one-open > .wz-one-name{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 /* a long name keeps as many whole words as two lines hold (reorg/panels/TitleWords.tsx; Fable, Dec 23) */
-:root .wz-onelist .wz-one-name > .wz-reorg-list-title{ display:block; flex:1; min-width:0; max-height:2.6em; overflow:hidden; white-space:normal; line-height:1.3; }
+:root:root .wz-onelist .wz-one-name > .wz-reorg-list-title{ display:block; flex:1; min-width:0; max-height:2.6em; overflow:hidden; white-space:normal; line-height:1.3; }
 .wz-onelist .wz-one-meta, .wz-onelist .wz-one-right{ font-size:13px; font-weight:400; color:var(--one-quiet); }
 .wz-onelist .wz-one-meta{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .wz-one-right{ margin-left:auto; white-space:nowrap; }

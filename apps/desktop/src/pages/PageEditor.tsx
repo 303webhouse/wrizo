@@ -1241,6 +1241,7 @@ function PageEditorView({ id }: { id: string }) {
           key={`${id}-title`}
           text={text}
           autoFocus={offered.length === 0 && initialText.trim() === ''}
+          offered={offered.length > 0}
           onChange={onTextChange}
           onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
           onFocus={() => setFocused(true)}
