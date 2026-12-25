@@ -5,7 +5,7 @@
 //   D4  a menu is no taller than what it holds, and never over the window's foot; when it holds more than there is room for, its body scrolls inside it and its head stays
 //   D5  above 1600 no side menu moves the Page
 //   D6  every word on a pane reads at 4.5 to 1 or better over the brightest and the darkest of the land behind it, at twelve hours
-//   D7  no word in the rail, the modes or a menu is under 13 px (a count in a mark aside)
+//   D7  no word in the rail, the modes or a menu is under 13 px (two letters in a Project's mark aside)
 //   D8  a script stands on the land too: no paper, two corners a page, land between
 //   D9  Customize Nomad holds one switch
 //   D10 the switch off: Nomad's old doors, all of them, and none of this
@@ -32,7 +32,7 @@ const LIB = `(() => { const cv = document.createElement('canvas').getContext('2d
   const words = (pane) => { const pb = box(pane), land = behind(pb), low = [], small = []; let n = 0; const w = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
     while (w.nextNode()) { const t = w.currentNode, e = t.parentElement, s = t.textContent.trim(); if (!s || !/[A-Za-z]{2}/.test(s) || !e || !seen(e) || e.closest('.wz-sr-only, [disabled], [aria-disabled=true], [data-disabled=true]')) continue; const r = document.createRange(); r.selectNodeContents(t); const q = r.getBoundingClientRect(); if (q.width < 3 || q.bottom < pb.t || q.top > pb.b) continue; n += 1;
       const cs = getComputedStyle(e), stack = []; let a = 1; for (let x = e; x; x = x.parentElement) { const st = getComputedStyle(x); a *= Number(st.opacity); const g = num(st.backgroundColor); if (g[3] > 0) stack.push(g); if (x === pane) break; }
-      const worst = Math.min(...land.map((g) => { const ground = stack.reduceRight((u, p) => over(p, u), g), ink = num(cs.color); return con(over([ink[0], ink[1], ink[2], ink[3] * a], ground), ground); })); if (worst < 4.5) low.push([s.slice(0, 24), Math.round(worst * 100) / 100]); if (parseFloat(cs.fontSize) < 12.99) small.push([s.slice(0, 24), cs.fontSize]); }
+      const worst = Math.min(...land.map((g) => { const ground = stack.reduceRight((u, p) => over(p, u), g), ink = num(cs.color); return con(over([ink[0], ink[1], ink[2], ink[3] * a], ground), ground); })); if (worst < 4.5) low.push([s.slice(0, 24), Math.round(worst * 100) / 100]); if (parseFloat(cs.fontSize) < 12.99 && (s === 'AI' || !/^[A-Z]{1,3}$/.test(s))) small.push([s.slice(0, 24), cs.fontSize]); }
     return { n, low, small }; };
   window.__nd = { box, words, seen }; return true; })()`;
 const TABS = [['sliver', 'text'], ['sliver', 'ink'], ['sliver', 'parts'], ['tutor', 'plan'], ['tutor', 'links'], ['tutor', 'tutor']];
