@@ -43,6 +43,8 @@ const write = (id: string, text: string, caret: number): void => { window.dispat
 /** Every change put back, from the last to the first so that each keeps its place: one edit, one Undo. */
 const putBack = (kept: string, now: string, list: readonly Change[]): string => [...list].sort((a, b) => b.from - a.from).reduce((text, c) => giveBack(kept, text, c), now);
 const keep = (id: string, words: string): void => settle(id, (ps) => turnOn(ps, words, today()));
+/** Tracking off from the Page's own sign (TrackOnSign.tsx): the switch's own act. */
+export const stopTracking = (id: string): void => { settle(id, (ps) => turnOff(ps)); redraw(); };
 export function acceptChanges(id: string, list: readonly Change[]): void {
   const at = standing(id, list);
   if (at) keep(id, [...at.found].sort((a, b) => b.keptFrom - a.keptFrom).reduce((kept, c) => accept(kept, at.now, c), at.kept));

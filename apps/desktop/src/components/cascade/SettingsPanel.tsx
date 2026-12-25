@@ -6,6 +6,7 @@ import type { NavigateFunction } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { useNoDictate } from '../DictateButton';
 import { getCurrentUser } from '../../store/currentUser';
+import { useForwardLock, setForwardLock } from '../../store/forwardLock';
 import { requestLogout } from '../../store/logoutRequest';
 import { PresetsHeldNote } from '../../reorg/PresetsHeldNote';
 import { useSigningOut } from '../../store/useSigningOut';
@@ -40,6 +41,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const authed = !!getCurrentUser();
   const signingOut = useSigningOut();
   const askBeforeDelete = useAskBeforeDelete();
+  const forwardLock = useForwardLock();
   const noDictate = useNoDictate();
   const noAi = useNoAi();
   const fadeMenus = useThemePrefs().fade === 'on';   // the old Fade pref, which the dissolve already reads (store/themePrefs.ts); On by default
@@ -165,6 +167,15 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
       </button>
     </>
   );
+  // THE PADLOCK'S SWITCH (EXPORT; Fable, Dec 25: "The padlock becomes 'No Erasing in Free Write' in Settings"): the same saved switch the Text tab's padlock turned (store/forwardLock.ts), on this device
+  const eraseRow = (
+    <>
+      <button type="button" className="wz-cascade-switch" role="switch" data-no-erasing aria-checked={forwardLock ? 'true' : 'false'} onClick={() => setForwardLock(!forwardLock)}>
+        <span>{t('settingsNoErasing')}</span>
+        <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
+      </button>
+    </>
+  );
   const noAiRows = (
     <>
       {/* TUTOR-B D6 (PANEL; Nick, Dec 1, 2:10 pm): "No AI", saved with the account (store/noAi.ts). On, no word of hers goes to any AI and every AI door is gone, not greyed */}
@@ -282,7 +293,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
       {more ? (
         <>
           {shadeRow}{soundRow}{fadeRow}{more.names}{air}
-          {askRow}{dictateRow}{noAiRows}{shareRows}{totalsRows}{air}
+          {askRow}{eraseRow}{dictateRow}{noAiRows}{shareRows}{totalsRows}{air}
           {more.folds}<ShortcutsFold />{air}
           {fullRow}{syncRow}{downloadRow}{supportRows}{staffRow}{presetsNote}{air}
           {legalRow}{air}
@@ -291,7 +302,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
         </>
       ) : (
         <>
-          {shadeRow}{soundRow}{fullRow}{syncRow}{downloadRow}{legalRow}{fadeRow}{askRow}{dictateRow}{noAiRows}{shareRows}{totalsRows}{supportRows}{staffRow}{presetsNote}{signOutRow}{deleteRow}
+          {shadeRow}{soundRow}{fullRow}{syncRow}{downloadRow}{legalRow}{fadeRow}{askRow}{eraseRow}{dictateRow}{noAiRows}{shareRows}{totalsRows}{supportRows}{staffRow}{presetsNote}{signOutRow}{deleteRow}
         </>
       )}
     </div>
