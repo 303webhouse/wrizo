@@ -92,6 +92,18 @@
 .wz-ink-select svg{ display:block; }
 .wz-ink-select[aria-pressed='true'], .wz-ink-shape[aria-checked='true']{ border-color:var(--choice); }
 .wz-ink-shapes{ justify-content:flex-start; }
+/* VISUAL 5.3: the catch's two shapes, a hair, then what Select does with what it caught */
+.wz-ink-catch{ display:flex; gap:6px; }
+.wz-ink-sep{ flex:0 0 1px; align-self:stretch; margin:4px 0; background:currentColor; opacity:.22; }
+.wz-ink-lineup{ justify-content:flex-start; }
+.wz-ink-act:disabled{ opacity:var(--off-word); cursor:default; }
+/* Three Colors: five sets, each a button showing its three */
+.wz-ink-three{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:4px 2px; }
+.wz-ink-three-set{ display:flex; padding:2px; border:1px solid var(--ink-border); background:none; cursor:pointer; }
+.wz-ink-three-set span{ width:16px; height:22px; }
+.wz-ink-three-set:hover{ border-color:var(--choice); }
+.wz-ink-three-set:focus-visible{ outline:2px solid var(--choice); outline-offset:1px; }
+.wz-ink-three-set:disabled{ opacity:var(--off-word); cursor:default; }
 /* VISUAL 2.4 - the shapes, under the face while one is in hand and in Studio's own row */
 .wz-ink-forms{ display:flex; flex-wrap:wrap; justify-content:flex-start; gap:4px; }
 .wz-ink-form[aria-pressed='true']{ border-color:var(--choice); }
@@ -136,9 +148,25 @@
 .wz-letter-box .board-popup-editor{ min-height:46px; max-height:76px; overflow-y:auto; margin-top:4px; padding:6px 8px; border:1px solid var(--card-hairline); }
 .wz-sheet-notes[hidden]{ display:none; }
 .wz-sheet-words-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+/* a name along a line: Capitals stands by Done, filled while the map's capitals are on (MAPS) */
+.wz-letter-caps{ margin-left:auto; }
+.wz-letter-caps[aria-pressed='true']{ border-color:var(--choice); background:color-mix(in srgb, var(--choice) 30%, transparent); }
 .wz-sheet-draw{ position:absolute; top:0; left:0; transform-origin:0 0; background:var(--card-stock); --ink-on-paper:var(--ink-on-card); outline:1px solid var(--card-hairline); touch-action:none; cursor:crosshair; }
 .wz-sheet-draw > :is(.ink-undo, .ink-redo){ position:absolute; left:calc(100% + 4px / var(--wz-k, 1)); top:0; min-width:calc(30px / var(--wz-k, 1)); min-height:calc(30px / var(--wz-k, 1)); }
 .wz-sheet-draw > .ink-redo{ top:calc(34px / var(--wz-k, 1)); }
+
+/* GUIDES (INK; next-wave-4-brief-dec24.md, section 2): laid over the Sheet in the app's green at 40%, never orange; they take no press but on what she drags */
+.wz-guides{ position:absolute; top:0; left:0; transform-origin:0 0; pointer-events:none; }
+.wz-guides > *{ position:absolute; top:0; left:0; }
+.wz-guides > svg{ overflow:hidden; }
+.wz-guides > svg.wz-guides-held{ overflow:visible; }
+.wz-guides line, .wz-guides polygon{ fill:none; stroke:var(--accent-green, #2B6B45); stroke-width:1.2; stroke-opacity:.4; vector-effect:non-scaling-stroke; }
+.wz-guides-dot{ fill:var(--accent-green, #2B6B45); fill-opacity:.6; }
+.wz-guides line.wz-guides-mirror{ stroke-dasharray:6 6; stroke-width:1.6; }
+.wz-guides line.wz-guides-edge{ stroke-width:3; }
+.wz-guides line.wz-guides-grip{ stroke-opacity:.14; vector-effect:none; pointer-events:stroke; cursor:move; touch-action:none; }
+.wz-guides circle.wz-guide-handle{ fill:var(--accent-green, #2B6B45); fill-opacity:.4; stroke:var(--accent-green, #2B6B45); stroke-width:2; vector-effect:non-scaling-stroke; pointer-events:auto; cursor:grab; touch-action:none; }
+.wz-guides-ghost{ width:100%; height:100%; opacity:.22; }
 .wz-sheet-notes{ box-sizing:content-box; padding:8px 44px 10px 12px; }
 .wz-sheet-notes .board-popup-editor{ min-height:46px; max-height:76px; overflow-y:auto; margin-top:4px; padding:6px 8px; border:1px solid var(--card-hairline); }
 .board-ink-canvas.board-sheet-canvas{ --ink-on-paper:var(--ink-on-card); }
@@ -153,6 +181,9 @@
 .wz-sheet-script-list .mode-tbtn{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .wz-sheet-script-text{ flex:1 1 0; min-height:0; overflow:auto; padding:14px; font-family:var(--font-script); font-size:11px; line-height:1.15; --script-line:1.15em; }
 .wz-sheet-script-text > *:first-child{ margin-top:0 !important; }
+/* VISUAL 4.4: her words can be taken here and dragged to the Sheet */
+.wz-sheet-script-text{ user-select:text; -webkit-user-select:text; cursor:text; }
+.wz-sheet-script-hint{ margin:0; padding:6px 14px; font-size:11px; line-height:1.4; color:var(--ink-on-paper-low); border-bottom:1px solid var(--card-hairline); }
 @media (max-width:720px){ .wz-sheet-script{ width:auto; align-self:auto; height:40vh; } }
 @media (max-width:720px){ .wz-sheet-pop{ flex-direction:column; align-items:stretch; } .wz-sheet-tools{ width:auto; max-height:34vh; } }
 @media (pointer: coarse){ .wz-sheet-draw > :is(.ink-undo, .ink-redo){ min-width:calc(44px / var(--wz-k, 1)); min-height:calc(44px / var(--wz-k, 1)); } .wz-sheet-draw > .ink-redo{ top:calc(48px / var(--wz-k, 1)); } }
@@ -183,3 +214,9 @@
 .wz-ink-picture .wz-ink-note{ min-height:1.4em; margin-bottom:8px; }
 /* from 1920 up the window is 720 wide and the picture is drawn bigger (PictureSwatch.tsx draws it at up to 640 on its long side; under 1920, 420 and 480) */
 @media (min-width:1920px){ .board-sheet-inner.wz-ink-picture{ width:min(720px,92vw); } .wz-ink-picture-canvas{ max-height:56vh; } }
+/* the brush library: five groups, a hair between them, each brush a stroke it made */
+/* a line stands between two groups on one line only (Fable, Dec 24, 4:01 pm): each group draws it at its own left, and the first on a line stands left of the row's edge, where it is cut off */
+.wz-ink-tips{ display:flex; flex-wrap:wrap; gap:6px; margin-left:-7px; clip-path:inset(-4px -4px -4px 5px); }
+.wz-ink-tip-group{ display:flex; flex-wrap:wrap; gap:4px; padding-left:6px; border-left:1px solid var(--ink-border); }
+.wz-ink-tip-group .wz-ink-tip{ display:flex; align-items:center; justify-content:center; min-width:48px; min-height:28px; padding:2px; }
+.wz-ink-sample{ display:block; }

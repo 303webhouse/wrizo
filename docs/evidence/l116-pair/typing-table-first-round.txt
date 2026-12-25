@@ -1,0 +1,60 @@
+Typing table, first round: L116 (d5893fef4) against L115 (a9ad72b32). THEME: ARBOR (plateau). Four passes each, GitHub-hosted machines; key-to-frame median, ms.
+
+machine speed (fixed loop, ms; lower is faster): l115-p1 162  l115-p2 162  l115-p3 126  l115-p4 136  l116-p1 142  l116-p2 145  l116-p3 162  l116-p4 162
+mode words kind | L115 passes mid | L116 passes mid | verdict against L115 own spread | p95 mid
+draft 5000 enter | 22.4/22.4/22.6/22.7 mid 22.5 | 22.4/22.3/22.8/22.6 mid 22.5 | within/below | 26.2 -> 25.4
+draft 5000 letter | 22.1/21.1/21.2/22.1 mid 21.6 | 21.6/21.3/22/21.7 mid 21.6 | within/below | 29.0 -> 24.9
+draft 5000 space | 21.9/22/21.8/21.6 mid 21.9 | 21.9/21.9/21.8/22 mid 21.9 | within/below | 23.1 -> 24.0
+draft 20000 enter | 22.8/23.8/22.9/20.4 mid 22.9 | 23.9/23.7/24.3/24.8 mid 24.1 | SLOWER than L115 spread | 37.3 -> 34.7
+draft 20000 letter | 22.4/24.6/22.2/22.6 mid 22.5 | 22/21.8/24.6/22.5 mid 22.2 | within/below | 32.0 -> 37.5
+draft 20000 space | 21.6/22/22/21.8 mid 21.9 | 21.4/21.8/22.1/22.2 mid 22.0 | within/below | 31.3 -> 24.8
+draft 50000 enter | 37.1/36.2/22.6/26.4 mid 31.3 | 36.4/36.1/38.4/36.4 mid 36.4 | within/below | 40.9 -> 41.1
+draft 50000 letter | 35.5/37.4/24.7/24.6 mid 30.1 | 32.7/33/36.7/33.9 mid 33.5 | within/below | 43.7 -> 48.5
+draft 50000 space | 23.7/32.7/22.1/22.1 mid 22.9 | 22.4/23.6/33/24.5 mid 24.1 | within/below | 31.2 -> 37.8
+free 5000 enter | 21.1/21.6/21.8/21.7 mid 21.6 | 21.7/21.8/21.7/21.7 mid 21.7 | within/below | 23.1 -> 23.4
+free 5000 letter | 22.1/22/21.9/21.5 mid 21.9 | 22/21.4/21.7/21.5 mid 21.6 | within/below | 25.6 -> 23.8
+free 5000 space | 21.4/21.5/21.1/7.4 mid 21.2 | 20.9/21/21.3/21 mid 21.0 | within/below | 22.1 -> 21.8
+free 20000 enter | 22.1/21.8/22/21.7 mid 21.9 | 22/22/21.3/22.7 mid 22.0 | within/below | 25.8 -> 28.7
+free 20000 letter | 22.3/21.3/21.7/21.7 mid 21.7 | 21.4/21.3/21.5/21.3 mid 21.4 | within/below | 29.2 -> 24.2
+free 20000 space | 21.5/21.2/21.9/21.8 mid 21.6 | 21.2/21.6/21.3/21.2 mid 21.2 | within/below | 25.6 -> 22.6
+free 50000 enter | 38.5/35.9/22.4/24 mid 29.9 | 22.4/21.5/22/21.8 mid 21.9 | within/below | 39.8 -> 30.5
+free 50000 letter | 32/30.1/23.2/23.4 mid 26.8 | 21.6/21.3/22.1/21.5 mid 21.6 | within/below | 40.0 -> 35.2
+free 50000 space | 22.8/22.7/21.6/21.2 mid 22.1 | 20.5/21.7/20.8/21.4 mid 21.1 | within/below | 37.0 -> 22.9
+revise 5000 enter | 22.1/21.9/22.5/21.9 mid 22.0 | 22.2/22.1/21.7/22.2 mid 22.1 | within/below | 24.0 -> 24.8
+revise 5000 letter | 21.9/21.9/21.5/21.8 mid 21.9 | 21.9/21.6/21.9/22.2 mid 21.9 | within/below | 23.1 -> 23.4
+revise 5000 space | 22.5/22/21.7/22.1 mid 22.1 | 22.1/22.1/22.1/22.3 mid 22.1 | within/below | 22.8 -> 23.3
+revise 20000 enter | 23.3/22.2/22.3/21.5 mid 22.2 | 22.7/22.1/22.6/21.9 mid 22.4 | within/below | 35.7 -> 28.6
+revise 20000 letter | 22.3/22/22.1/22.3 mid 22.2 | 22.1/22.3/22.3/22.6 mid 22.3 | within/below | 36.5 -> 37.6
+revise 20000 space | 21.5/22.1/22/22.2 mid 22.1 | 21.4/22/21.6/22 mid 21.8 | within/below | 23.2 -> 23.0
+revise 50000 enter | 31.5/34.5/33.4/37.7 mid 34.0 | 26.7/38.3/36.7/36.6 mid 36.7 | within/below | 39.5 -> 40.0
+revise 50000 letter | 34.9/37.8/23.9/28.7 mid 31.8 | 27.7/35.6/38/35.3 mid 35.5 | within/below | 44.7 -> 53.1
+revise 50000 space | 29.6/33.5/22.3/22.8 mid 26.2 | 21.7/22/32.7/21.9 mid 21.9 | within/below | 33.1 -> 38.8
+
+FAST MACHINES ONLY (fixed loop at or under 142 ms) | L115 mid (n) | L116 mid (n) | difference
+draft 5000 enter | 22.6 (2) | 22.4 (1) | -0.2
+draft 5000 letter | 21.6 (2) | 21.6 (1) | -0.0
+draft 5000 space | 21.7 (2) | 21.9 (1) | +0.2
+draft 20000 enter | 21.6 (2) | 23.9 (1) | +2.2
+draft 20000 letter | 22.4 (2) | 22.0 (1) | -0.4
+draft 20000 space | 21.9 (2) | 21.4 (1) | -0.5
+draft 50000 enter | 24.5 (2) | 36.4 (1) | +11.9
+draft 50000 letter | 24.6 (2) | 32.7 (1) | +8.1
+draft 50000 space | 22.1 (2) | 22.4 (1) | +0.3
+free 5000 enter | 21.8 (2) | 21.7 (1) | -0.1
+free 5000 letter | 21.7 (2) | 22.0 (1) | +0.3
+free 5000 space | 14.2 (2) | 20.9 (1) | +6.6
+free 20000 enter | 21.9 (2) | 22.0 (1) | +0.1
+free 20000 letter | 21.7 (2) | 21.4 (1) | -0.3
+free 20000 space | 21.9 (2) | 21.2 (1) | -0.7
+free 50000 enter | 23.2 (2) | 22.4 (1) | -0.8
+free 50000 letter | 23.3 (2) | 21.6 (1) | -1.7
+free 50000 space | 21.4 (2) | 20.5 (1) | -0.9
+revise 5000 enter | 22.2 (2) | 22.2 (1) | +0.0
+revise 5000 letter | 21.6 (2) | 21.9 (1) | +0.2
+revise 5000 space | 21.9 (2) | 22.1 (1) | +0.2
+revise 20000 enter | 21.9 (2) | 22.7 (1) | +0.8
+revise 20000 letter | 22.2 (2) | 22.1 (1) | -0.1
+revise 20000 space | 22.1 (2) | 21.4 (1) | -0.7
+revise 50000 enter | 35.5 (2) | 26.7 (1) | -8.8
+revise 50000 letter | 26.3 (2) | 27.7 (1) | +1.4
+revise 50000 space | 22.6 (2) | 21.7 (1) | -0.9

@@ -26,7 +26,7 @@
 :root[data-theme='flux'] :is(.wz-world-other, .wz-world-pick, .wz-world-add):is(:hover, :focus-visible){ color:var(--flux-glow); }
 :root[data-theme='flux'] .wz-world :is(.wz-world-other, .wz-world-pick, .wz-world-add, .wz-world-open, .wz-world-first, .wz-world-between, .wz-world-tag, .wz-world-draw):focus-visible{ outline:2px solid var(--flux-glow); outline-offset:1px; }
 /* ---- the two lists: a line of the glow, and her Cards as plates under it ---- */
-:root[data-theme='flux'] .wz-world-body{ box-sizing:border-box; display:flex; flex:1 1 auto; flex-direction:column; gap:calc(6px + 2px * var(--wt, 0)); min-height:0; overflow-y:auto; padding:calc(8px + 4px * var(--wt, 0)); border-top:2px solid var(--fx-line); background:rgba(15, 25, 38, .72); scrollbar-width:thin; }
+:root[data-theme='flux'] .wz-world-body{ box-sizing:border-box; display:flex; flex:1 1 auto; flex-direction:column; gap:calc(6px + 2px * var(--wt, 0)); min-height:0; overflow-y:auto; padding:calc(8px + 4px * var(--wt, 0)); border-top:2px solid var(--fx-line); background:rgba(15, 25, 38, .72); }
 :root[data-theme='flux'] .wz-world-row{ box-sizing:border-box; display:flex; flex:0 0 auto; align-items:flex-start; gap:12px; width:100%; padding:calc(9px + 6px * var(--wt, 0)) 12px; border:1px solid transparent; border-radius:0; background:var(--fx-plate); color:var(--fx-plate-ink); font:inherit; text-align:left; cursor:pointer; }
 :root[data-theme='flux'] .wz-world-row:hover{ border-color:var(--ink-border-strong); }
 :root[data-theme='flux'] .wz-world-row[data-world-lit]{ border-color:var(--flux-glow); box-shadow:0 0 10px rgba(var(--flux-glow-rgb), .35); }

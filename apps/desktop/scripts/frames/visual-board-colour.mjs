@@ -21,7 +21,7 @@ async function open(app, theme, menu) {
   for (let i = 0; i < 6; i += 1) {
     if (await app.evalJs(`!!document.querySelector('.wz-reorg-list-row[data-entry-id="bf-b${i}"] [data-colour-slot]')`)) continue;
     await click(app, `[data-row-more="bf-b${i}"]`); await sleep(400);
-    await app.evalJs(`[...document.querySelectorAll('.wz-ctx [role="menuitem"]')].filter((b) => /^Colour: /.test(b.textContent.trim()))[${i}]?.click(); null`); await sleep(500);
+    await app.evalJs(`[...document.querySelectorAll('.wz-ctx [role="menuitem"]')].filter((b) => /^Color: /.test(b.textContent.trim()))[${i}]?.click(); null`); await sleep(500);
   }
   if (menu) { await click(app, '[data-row-more="bf-b2"]'); await sleep(600); }
   await app.mouseMove(900, 400); await sleep(300);

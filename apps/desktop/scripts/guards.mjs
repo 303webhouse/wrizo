@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ALL = `harness/new-land-unit c13/c13-standing harness/flux-v2 harness/item141 harness/seed-guard harness/off-one-dec22 harness/egress-census-dec22 harness/box-tombstones harness/figures-engine-dec22 harness/figures-chart-unit-dec23
   harness/ink-swatches-sync-unit-dec21 harness/numbered-lists-unit-dec22 harness/has-rules-unit harness/highlight-rules-unit harness/marks-tip0-dec23 harness/marks-engine-dec22 harness/size-s0-dec18
-  harness/hooks-order harness/hooks-order-ast`.split(/\s+/);
+  harness/hooks-order harness/hooks-order-ast harness/scrollbar-flush-source`.split(/\s+/);
 // flux-v2's second half opens a browser: without a turn it stops there, and that one line is not a red
 const EXPECTED = { 'harness/flux-v2': /^FAIL\s+PART 2 ran to the end/ };
 const want = process.argv.slice(2), list = want.length ? ALL.filter((n) => want.some((w) => n.includes(w))) : ALL;

@@ -92,6 +92,8 @@ export interface PageSettings {
   // truth and the template only a lens, so losing this key leaves a readable Draft page. NOT dress: like `kind` it is a fact about THIS
   // page, so store/pageDefaults.ts strips it from the per-user default.
   template?: PageTemplate;
+  // THE VERSE PAGE (PRESETS 19; Fable, Dec 24; store/verse.ts): line numbers in the margin of a Poem's page. Absent means off, never null. Written by the Page Settings switch on a Poem (Nick's yes, Dec 24, 5:12 pm).
+  lineNumbers?: true;
   // BIG PROJECTS STEP 3 (3c) - the plan-board cards this page HIDES from its Grafts list (box ids on its plan board; the cards stay on the
   // board). A type only: the existing whole-blob page_settings jsonb carries it (schema change: none). A fact about THIS page, never dress:
   // store/pageDefaults.ts strips it from the per-user default. Stale ids are pruned on read (store/grafts.ts), never written back.
@@ -113,6 +115,8 @@ export interface PageSettings {
   export?: { last?: string; name?: string; comments?: true };
   // A SECTION FROM HER WORLD (TRUST, Dec 24; store/worldSections.ts, joined across devices by store/carryBuilds.ts): which Board it reads and her presses, never the words it shows. Nick's yes of Dec 23,
   // 4:08 pm. Absent on every other Page. A fact about THIS Section, never dress: store/pageDefaults.ts strips it from the per-user default.
+  // TRACK CHANGES (TRUST, Dec 24; store/track.ts; Nick's yes, 1:54 pm): her words as they stood when she turned it on or last accepted, and that day's date (the day alone). Absent: never on. Empty: turned off.
+  track?: { at?: string; words?: string };
   builds?: { kind: 'characters' | 'places' | 'timeline' | 'map' | 'tree' | 'glossary'; board: { id: string; at: string }; order?: { by: 'first' | 'az'; at: string }; cards?: Record<string, { who?: { in: boolean; at: string }; show?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName' | 'said' | 'means' | 'whose', { on: boolean; at: string }>>; held?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName' | 'said' | 'means' | 'whose', { mine: string; was?: string; at: string }>> } | undefined>; own?: { v: boolean; at: string }; look?: { v: 'ink' | 'board'; at: string }; stands?: { v: 'upright' | 'turned'; at: string }; title?: { v: string; at: string } };
   // HER MARKS (Marks tip 0, Dec 23; store/marks.ts, joined across devices by store/carryMarks.ts): her highlights and the remarks on them, kept BESIDE the words, by id. Absent until she makes one. A fact about THESE words, never dress: pageDefaults strips it, a split Part does not inherit it.
   marks?: Stored[];

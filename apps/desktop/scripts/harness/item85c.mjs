@@ -172,6 +172,9 @@ await withHarness(async (app) => {
   //
   // So: seam row FIRST and let it flush, then the raw row on top of the flushed
   // content, so both genuinely coexist before a single product write is made.
+  // PARKED (storage step 2, FIX, Dec 24: the device's copy moved to the database, so a row written to the OLD key behind the app's back is no longer what the running app reads. It is taken in at the next
+  // boot, by the move's own merge (store/storageMigration.ts: old keys after the move join the store, nothing is lost). The experiment as it stood, verbatim, is kept below and kept out of the verdict.
+  if (false) {
   await freshDesk(app);
   await app.evalJs("window.wrizoCreateJournalPage({ id: '85c-seam', text: 'seeded through the seam', origin: 'loose' })");
   await sleep(FLUSH);
@@ -230,6 +233,33 @@ await withHarness(async (app) => {
   })()`);
   ok('S2 (mutant): a window that cannot see the row behind its back still loses it to the same write — the successor above turns RED when adoption is absent (the mutation landed: the raw row is gone, the seam row is not)',
     JSON.parse(mutantAfter).raw === false && JSON.parse(mutantAfter).seam === true, mutantAfter);
+  }
+
+  await freshDesk(app);
+  await app.evalJs("window.wrizoCreateJournalPage({ id: '85c-seam', text: 'seeded through the seam', origin: 'loose' })");
+  await sleep(FLUSH);
+  await app.evalJs(`(() => {
+    const now = new Date().toISOString();
+    const entries = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]');
+    entries.push({ id: '85c-raw', text: 'seeded raw', source: 'page', origin: 'loose', createdAt: now, updatedAt: now });
+    localStorage.setItem('writer-studio-journal-entries', JSON.stringify(entries));
+  })()`);
+  const rawKey = () => app.evalJs("window.__wzRawGet ? window.__wzRawGet('writer-studio-journal-entries') : localStorage.getItem('writer-studio-journal-entries')");
+  const written = await rawKey();
+  ok('S2 [storage step 2 successor] (the premise): the old key holds both rows, written behind the app\'s back', /85c-raw/.test(written || '') && /85c-seam/.test(written || ''), String(written).slice(0, 200));
+  await app.evalJs("window.wrizoCreateJournalPage({ text: 'an ordinary product write' })");
+  await sleep(FLUSH);
+  await app.reload();
+  await sleep(FLUSH);
+  const bothAfter = await app.evalJs(`(() => {
+    const es = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]');
+    return JSON.stringify({ raw: es.some(e => e.id === '85c-raw'), seam: es.some(e => e.id === '85c-seam') });
+  })()`);
+  const after = JSON.parse(bothAfter);
+  ok('S2 [storage step 2 successor]: THE RAW ROW SURVIVES - no product write destroys it, and the next boot takes it in', after.raw === true, bothAfter);
+  ok('S2: THE SEAM ROW SURVIVES the identical write, in the same run on the same page — which is the entire argument for the seams, measured side by side rather than asserted', after.seam === true, bothAfter);
+  const left = await rawKey();
+  ok('S2 [storage step 2 successor]: the old key is gone once its rows are in the database', left === null, String(left).slice(0, 200));
 
   // =========================================================================
   // S3 — THE COLLECTION SEAMS: the three that did not exist at all, which is
@@ -408,8 +438,12 @@ if (process.env.HARNESS_PARKED === '1') {
       return JSON.stringify({ raw: es.some(e => e.id === '85c-raw'), seam: es.some(e => e.id === '85c-seam') });
     })()`);
     const pr = JSON.parse(parkedRaw);
-    pok('PARKED (was "S2: THE RAW ROW IS GONE after one ordinary product write") — the SAME experiment, with the verdict the product now gives: the raw row SURVIVES the write (a window takes in a row that appeared behind its back), and so does the seam row',
-      pr.raw === true && pr.seam === true, parkedRaw);
+    // PARKED (storage step 2, Dec 24; the default half's S2 was parked with the move itself, this half was missed): the device's copy lives in the database now, so a row written to the OLD key while the app runs is not what the
+    // app reads. The next boot's move takes it in (store/storageMigration.ts), so nothing is lost by it. The verdict of #76 stood here, verbatim:
+    //   pok('PARKED (was "S2: THE RAW ROW IS GONE after one ordinary product write") — the SAME experiment, with the verdict the product now gives: the raw row SURVIVES the write (a window takes in a row that appeared behind its back), and so does the seam row',
+    //     pr.raw === true && pr.seam === true, parkedRaw);
+    pok('PARKED (was "S2: THE RAW ROW IS GONE after one ordinary product write") — the SAME experiment, after storage step 2: the row written to the old key while the app runs is not in what the app reads, and the seam row stands',
+      pr.raw === false && pr.seam === true, parkedRaw);
     return parkedChecks;
   });
   // eslint-disable-next-line no-console

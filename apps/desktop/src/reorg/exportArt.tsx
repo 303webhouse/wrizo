@@ -48,5 +48,11 @@ const glyph = (d: ReactNode) => (
 export const DownIcon = () => glyph(<path d="M12 4v11M7 11l5 5 5-5M5 20h14" />);
 export const CopyIcon = () => glyph(<><path d="M8 8h11v12H8z" /><path d="M5 16V4h11" /></>);
 export const TickIcon = () => glyph(<path d="M5 12.5l4.5 4.5L19 7" />);
+/** A sheet with its running head at the top right and a title in the middle: the manuscript form. */
+export const ManuscriptIcon = () => glyph(<><path d="M5 3h14v18H5z" /><path d="M12.5 6.5h4M8.5 11.5h7M10.5 14.5h3" /></>);
+/** A printer, its sheet coming out: Print, beside the PDF's Export. */
+export const PrintIcon = () => glyph(<><path d="M7 8V3h10v5" /><path d="M7 17H4V8h16v9h-3" /><path d="M7 13h10v8H7z" /></>);
+/** Three frames, a line under each: the storyboard set into a script's file. */
+export const FramesIcon = () => glyph(<><path d="M2.5 7h5v5h-5zM9.5 7h5v5h-5zM16.5 7h5v5h-5z" /><path d="M3 16h4M10 16h4M17 16h4" /></>);
 export const BackIcon = () => glyph(<><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 010 12h-3" /></>);
 export const GripIcon = () => glyph(<><circle cx="9" cy="6" r=".8" /><circle cx="15" cy="6" r=".8" /><circle cx="9" cy="12" r=".8" /><circle cx="15" cy="12" r=".8" /><circle cx="9" cy="18" r=".8" /><circle cx="15" cy="18" r=".8" /></>);

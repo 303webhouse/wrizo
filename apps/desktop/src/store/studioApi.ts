@@ -16,7 +16,7 @@ export function studioPlain(text: string): string {
 export interface StudioSentPage { id: string; title: string; text: string }
 export interface StudioSentCard { title: string; text: string }
 export type StudioFindAnswer =
-  | { kind: 'ok'; places: Array<{ name: string; sentence: string; pageId: string }>; relations: Array<{ a: string; b: string; sentence: string; pageId: string }> }
+  | { kind: 'ok'; places: Array<{ name: string; sentence: string; pageId: string }>; relations: Array<{ a: string; b: string; sentence: string; pageId: string }>; people: Array<{ name: string; sentence: string; pageId: string }>; events: Array<{ when: string; sentence: string; pageId: string }> }
   | { kind: 'off' } | { kind: 'busy' } | { kind: 'fail' };
 export type StudioMissingAnswer = { kind: 'ok'; questions: string[] } | { kind: 'off' } | { kind: 'busy' } | { kind: 'fail' };
 
@@ -31,7 +31,8 @@ export async function apiStudioFind(pages: StudioSentPage[]): Promise<StudioFind
     if (!res.ok) return { kind: 'fail' };
     const data = (await res.json()) as { configured?: boolean; places?: Array<{ name: string; sentence: string; pageId: string }>; relations?: Array<{ a: string; b: string; sentence: string; pageId: string }> };
     if (data.configured === false) return { kind: 'off' };
-    return { kind: 'ok', places: Array.isArray(data.places) ? data.places : [], relations: Array.isArray(data.relations) ? data.relations : [] };
+    const more = data as { people?: Array<{ name: string; sentence: string; pageId: string }>; events?: Array<{ when: string; sentence: string; pageId: string }> };
+    return { kind: 'ok', places: Array.isArray(data.places) ? data.places : [], relations: Array.isArray(data.relations) ? data.relations : [], people: Array.isArray(more.people) ? more.people : [], events: Array.isArray(more.events) ? more.events : [] };
   } catch {
     return { kind: 'fail' };
   }

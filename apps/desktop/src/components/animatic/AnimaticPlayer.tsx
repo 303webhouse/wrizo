@@ -33,7 +33,7 @@ function Mark({ path, name, onPress, act, pressed, disabled, children }: { path?
   );
 }
 
-export default function AnimaticPlayer({ cards, from, name, onClose }: { cards: Box[]; /** the selected Card, if it is a Sheet */ from: string | null; name: string; onClose: () => void }) {
+export default function AnimaticPlayer({ cards, from, name, onClose, phone = false }: { cards: Box[]; /** the selected Card, if it is a Sheet */ from: string | null; name: string; onClose: () => void; /** on the phone (MOBILE-B; Fable, Dec 24, 7:36 pm): a press on the picture goes on, back or stops, and there is no saving as a video */ phone?: boolean }) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const [rtl, setRtl] = useState(false);   // not kept: off again next time
@@ -186,6 +186,12 @@ export default function AnimaticPlayer({ cards, from, name, onClose }: { cards: 
     go(frameAt(plan, s).i);
   };
   const stopped = (e: { stopPropagation: () => void }) => e.stopPropagation();
+  // the phone's presses: the right of the picture goes on, the left back, the middle stops and starts
+  const tap = (e: MouseEvent<HTMLDivElement>): void => {
+    wake();
+    const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / Math.max(1, r.width);
+    if (x < 1 / 3) go(here() - 1); else if (x > 2 / 3) go(here() + 1); else toggle();
+  };
   const saving = left !== null;
   const share = plan.total ? Math.min(100, (at.t / plan.total) * 100) : 0;
   const page = shots[at.i]?.f ?? 0;   // the frame on the screen
@@ -193,7 +199,7 @@ export default function AnimaticPlayer({ cards, from, name, onClose }: { cards: 
     <div ref={root} className="wz-anim" role="dialog" aria-modal="true" aria-label={t('animPlayBoard')} data-anim="" data-anim-rest={bar || saving ? undefined : ''}
       data-anim-playing={playing && !saving ? '' : undefined} data-anim-frame={page} data-anim-shot={at.i} data-anim-sheet={frames[page]?.sheet.id} data-anim-total={plan.total}
       onPointerMove={wake} onPointerDown={(e) => { e.stopPropagation(); wake(); }} onMouseDown={stopped} onClick={stopped} onDoubleClick={stopped} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} onWheel={stopped}>
-      <div ref={stage} className="wz-anim-stage">
+      <div ref={stage} className="wz-anim-stage" onClick={phone ? (e) => { e.stopPropagation(); tap(e); } : undefined}>
         <canvas ref={canvas} aria-hidden="true" />
         {!frames.length && <p className="wz-anim-empty">{t('animEmpty')}</p>}
       </div>
@@ -225,7 +231,7 @@ export default function AnimaticPlayer({ cards, from, name, onClose }: { cards: 
             {paged && <Mark act="panels" path={PATHS.panels} name={t('animPanels')} pressed={panels} onPress={byPanel} />}
             <Mark act="notes" path={PATHS.notes} name={t('animNotes')} pressed={notes} onPress={() => setNotes((n) => !n)} />
             <Mark act="rtl" path={PATHS.rtl} name={t('animRtl')} pressed={rtl} onPress={turn} />
-            <Mark act="save" path={PATHS.save} name={t('animSaveVideo')} disabled={!frames.length} onPress={() => { void save(); }} />
+            {!phone && <Mark act="save" path={PATHS.save} name={t('animSaveVideo')} disabled={!frames.length} onPress={() => { void save(); }} />}
             <Mark act="close" path={PATHS.close} name={t('animClose')} onPress={onClose} />
           </>
         )}

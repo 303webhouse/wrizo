@@ -77,6 +77,7 @@
 .wz-export-q{ font-size:var(--sz-menu-row-words); }
 /* the switches and Page Settings' rows start at the edge the rows above start at (the panel's own inset is the menu's, not the window's) */
 .wz-export-setup .wz-page-setup{ padding:0; }
+.wz-export-setup :is([data-switch='exportWithStoryboard'], [data-switch='exportSubmission']) .wz-page-setup-label{ display:inline-flex; align-items:center; gap:8px; }
 /* the "?" card and a Section's own settings stand in the column's place */
 .wz-export-backline{ padding:0; background:none; border:0; color:var(--text-mid); font:inherit; cursor:pointer; }
 .wz-export-about-head{ display:flex; align-items:flex-end; gap:40px; margin:28px 0 24px; }
@@ -97,6 +98,9 @@
 .wz-export-sheet line{ stroke:#161616; stroke-width:.7; }
 .wz-export-word{ box-sizing:border-box; overflow:hidden; padding:8% 10%; background:#fbfbf8; color:#1a1a1a; font-size:9px; line-height:1.6; }
 .wz-export-word p{ margin:0 0 .7em; }
+/* her changes shown (reorg/changesOut.ts): what she took out struck and faint, what she added with a line under it, both mixed from the paper's own ink */
+.wz-export-word del{ color:color-mix(in srgb, currentColor 66%, transparent); text-decoration:line-through 1px; }
+.wz-export-word ins{ text-decoration:underline 1px color-mix(in srgb, currentColor 55%, transparent); text-underline-offset:2px; }
 /* the file's own title and Section names, not the window's headings; a plain file in the typewriter face, its lines wrapped */
 .wz-export .wz-export-word :is(h1, h2, h3, h4){ margin:0 0 .6em; padding:0; border:0; color:inherit; font-family:inherit; font-size:1.25em; font-weight:700; letter-spacing:normal; text-transform:none; }
 .wz-export .wz-export-word h1{ font-size:1.7em; }
@@ -153,6 +157,10 @@
 .wz-export-file input::placeholder{ color:var(--text-hi); opacity:1; }
 .wz-export-file input:focus::placeholder{ color:var(--text-mid); }
 .wz-export-file i{ font-style:normal; color:var(--text-mid); }
+/* As a Submission's two lines, her name and address for this one file: drawn as the file's Name box is, the whole box hers to type in */
+.wz-export-who{ margin-top:8px; }
+.wz-export-who > span:first-child{ flex:none; min-width:13em; white-space:nowrap; }   /* both fields start at one edge, and neither label breaks */
+.wz-export-who input{ flex:1 1 auto; width:100%; field-sizing:fixed; }
 .wz-export-rename{ align-self:flex-start; }
 .wz-export-go{ flex:none; display:flex; align-items:center; justify-content:center; gap:12px; width:100%; min-height:56px; background:var(--text-hi); color:var(--chrome-surface); border:2px solid var(--text-hi); font:inherit; font-size:calc(var(--sz-btn-words) + 2px); font-weight:700; cursor:pointer; }
 .wz-export-go:hover{ border-color:var(--brass); }
@@ -197,6 +205,7 @@
   .wz-export-preview{ flex-basis:388px; }
   .wz-export-see{ gap:10px; }
   .wz-export-go{ min-height:40px; }
+  .wz-export-gorow .wz-export-print{ width:40px; }
   .wz-export h3.wz-export-fold{ margin-top:12px; }
   .wz-export-cards--script .wz-export-name{ font-size:var(--sz-menu-row-words); }
   .wz-export-cards--script .wz-export-for{ line-height:1.2; }
@@ -348,3 +357,9 @@
 .wz-export-sheets li{ display:flex; gap:12px; align-items:baseline; min-height:var(--sz-menu-row-h, 28px); }
 .wz-export-sheets li b{ flex:none; min-width:2.2em; text-align:right; color:var(--text-mid); font-variant-numeric:tabular-nums; }
 .wz-export-sheets li span{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* Print (reorg/printPages.tsx): the printer beside the PDF's Export. The pages go to a frame of their own, which carries its own paper and ink */
+.wz-export-gorow{ display:flex; gap:10px; align-self:stretch; }
+.wz-export-goone{ display:contents; }   /* every other way: the button stands where it did, as wide as it was */
+.wz-export-gorow .wz-export-go{ flex:1; width:auto; }
+.wz-export-gorow .wz-export-print{ width:56px; height:auto; align-self:stretch; }

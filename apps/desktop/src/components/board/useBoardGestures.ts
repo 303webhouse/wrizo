@@ -536,6 +536,7 @@ export function useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, box
       // the canvas's own select/drag machinery") — stand down whole, let
       // the click proceed natively to the button's own onClick.
       if (target.closest('.board-layer-toggle, .board-step-help, .board-fit, .board-card-more')) return;   // W3: the step "?" inside a card needs its own untouched click, like the layer toggle
+      if (target.closest('.wz-sheet-changed')) return;   // the Sheet's dot (SheetDot.tsx): its own untouched click too
 
       if (target.closest('.nomad-shape-strip')) return;   // NOMAD N3: the strip of shapes under a Card is buttons of its own
 

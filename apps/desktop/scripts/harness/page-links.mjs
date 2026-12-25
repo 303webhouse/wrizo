@@ -171,7 +171,9 @@ const pinsOf = (m, s) => ({
   mapper: /pageLinks: Array\.isArray\(r\.page_links\) && r\.page_links\.length > 0 \? r\.page_links : undefined,/.test(s),
   insertList: /plan_board_id, page_settings, page_links\)\n\s*values \(\$1,\$2,\$3,\$4,\$5,\$6,\$7,\$8,\$9,\$10,\$11,\$12,\$13::jsonb,\$14::jsonb,\$15,\$16::jsonb,\$17::jsonb,\$18::jsonb,\$19::jsonb,\$20,\$21,\$22,\$23,\$24::jsonb,\$25::jsonb\)/.test(s),
   guard: /page_links = case\n\s*when excluded\.page_links is null or excluded\.page_links = 'null'::jsonb then journal_entries\.page_links\n\s*else excluded\.page_links\n\s*end,/.test(s),
-  params: /JSON\.stringify\(e\.pageSettings \?\? null\), JSON\.stringify\(e\.pageLinks \?\? null\)\],/.test(s),
+  // SUPERSEDED (Fable, Dec 24, L118: FIX's account rule sends the time the change began from, last), the old line verbatim:
+  //   params: /JSON\.stringify\(e\.pageSettings \?\? null\), JSON\.stringify\(e\.pageLinks \?\? null\)\],/.test(s),
+  params: /JSON\.stringify\(e\.pageSettings \?\? null\), JSON\.stringify\(e\.pageLinks \?\? null\), baseAt\],/.test(s),
 });
 {
   const p = pinsOf(mig, syn);
@@ -181,7 +183,7 @@ const pinsOf = (m, s) => ({
     ['mapper', () => pinsOf(mig, syn.replace('r.page_links.length > 0 ? r.page_links : undefined', 'r.page_links'))],
     ['insertList', () => pinsOf(mig, syn.replace('$24::jsonb,$25::jsonb)', '$24::jsonb)'))],
     ['guard', () => pinsOf(mig, syn.replace(/page_links = case[\s\S]*?end,/, 'page_links = excluded.page_links,'))],
-    ['params', () => pinsOf(mig, syn.replace(', JSON.stringify(e.pageLinks ?? null)]', ']'))],
+    ['params', () => pinsOf(mig, syn.replace(', JSON.stringify(e.pageLinks ?? null), baseAt]', ', baseAt]'))],
   ];
   const reds = muts.map(([k, f]) => [k, f()[k] === false]);
   ok('S (mutants): dropping the migration\'s "if not exists", the mapper\'s null-to-absent, the 25th placeholder, the guard (the plain "= excluded.page_links"), or the parameter turns its OWN pin RED (each landed)', reds.every(([, v]) => v), JSON.stringify(reds));

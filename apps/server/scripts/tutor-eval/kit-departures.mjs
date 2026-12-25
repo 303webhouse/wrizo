@@ -17,9 +17,13 @@ export const SHIPPED_QUOTE_RULE = 'Quote at most 8 of her words in a row to loca
 export const KIT_LENGTH_RULE = '120 words at most. 200 when explaining a concept.';
 export const SHIPPED_LENGTH_RULE = 'Aim for 90 words; never more than 120, counting every line but the "Read:" line.\nWhen there is more to say, keep what matters most and leave the rest out.\nExplaining a concept may run to 200.';
 
+//   THE FOURTH (TUTOR-B, Dec 24; Fable, 2:04 pm: "the Tutor answers in American spelling"): the app's own words are American since Nick's ruling of this week; her quoted words stay as she wrote them.
+export const KIT_ADDRESS_RULE = 'Address the writer as "you".';
+export const SHIPPED_ADDRESS_RULE = 'Address the writer as "you".\n- Write in American spelling (color, gray, toward), whatever spelling she uses; quote her words as she wrote them.';
+
 // the kit's blocks with the departures applied; throws if the kit's text no longer holds a place they edit
 export function withDepartures(blocks) {
-  const edits = [[KIT_SAFETY_CLAUSE, SHIPPED_SAFETY_CLAUSE], [KIT_QUOTE_RULE, SHIPPED_QUOTE_RULE], [KIT_LENGTH_RULE, SHIPPED_LENGTH_RULE]];
+  const edits = [[KIT_SAFETY_CLAUSE, SHIPPED_SAFETY_CLAUSE], [KIT_QUOTE_RULE, SHIPPED_QUOTE_RULE], [KIT_LENGTH_RULE, SHIPPED_LENGTH_RULE], [KIT_ADDRESS_RULE, SHIPPED_ADDRESS_RULE]];
   let base = blocks.base;
   for (const [kit, shipped] of edits) {
     if (!base.includes(kit)) throw new Error('the kit text no longer holds the place the departure edits');

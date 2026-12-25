@@ -186,7 +186,10 @@ try {
   // S7
   const bare = make('The Long Day', [sec('a', 'Morning', '**Late** again.\n\n- rope\n- salt\n\n> said', TODAY)]);
   const sum = crypto.createHash('sha256').update(Object.keys(bare.z.files).sort().map((n) => `${n}\n${bare.z.files[n]}`).join('\n')).digest('hex');
-  ok('S7 (control): a Page set the way the file used to be is written exactly as it was', sum === 'e56952da797b8d5cd1cf2595b6e2674206ffd2e127b0e854a9f95cfae19a6c42', { sum, names: Object.keys(bare?.z?.files ?? {}) });
+  // SUPERSEDED (EXPORT, Dec 24: a Word file now marks her Sections with hidden bookmarks, so it comes back as the same ones; nothing of them shows in Word). The line as it stood:
+  //> ok('S7 (control): a Page set the way the file used to be is written exactly as it was', sum === 'e56952da797b8d5cd1cf2595b6e2674206ffd2e127b0e854a9f95cfae19a6c42', { sum, names: Object.keys(bare?.z?.files ?? {}) });
+  const unmarked = crypto.createHash('sha256').update(Object.keys(bare.z.files).sort().map((n) => `${n}\n${bare.z.files[n].replace(/<w:bookmarkStart w:id="9\d+" w:name="_Wz\w+"\/><w:bookmarkEnd w:id="9\d+"\/>/g, '')}`).join('\n')).digest('hex');
+  ok('S7 (control): a Page set the way the file used to be is written exactly as it was, but for the hidden marks of its Sections', unmarked === 'e56952da797b8d5cd1cf2595b6e2674206ffd2e127b0e854a9f95cfae19a6c42' && sum !== unmarked, { sum, unmarked, names: Object.keys(bare?.z?.files ?? {}) });
 
   // S8
   const untouched = make(null, [sec('a', 'Morning', 'Words.\n\nMore.')]);

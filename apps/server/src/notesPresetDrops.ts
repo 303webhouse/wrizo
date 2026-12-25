@@ -5,7 +5,7 @@
 // THE RULE NICK SIGNED ON DEC 14 HOLDS: her words, letter for letter, and the only thing the AI adds is a question. A row's name is one to six words, every one hers or on the small fixed list below; its
 // question passes What's Missing?'s own drops, or the row stands without it. Nothing else of the reply is read: no praise, no summary, no advice.
 import { FUNCTION_WORDS } from './studioWords';
-import { isCleanQuestion, newNames, wordsNotHers } from './studioDrops';
+import { herForms, isCleanQuestion, newNames, wordsNotHers } from './studioDrops';
 
 export const NOTES_MAX = 40_000;
 export const MAX_ROWS = 24;
@@ -22,6 +22,7 @@ export const NOTES_SYSTEM = [
   '2. A row may have one question she could answer there, in her words. A question only: never an answer, never a suggestion, never a name she did not write.',
   '3. level is 1 for a main part and 2 for a part inside it (3 at most). At most 24 rows, no two with one name.',
   '4. Write no other words: no praise, no summary, no advice, never "I".',
+  '5. If the notes are loose ideas with no order of a story, reply {"rows":[]}',
   'Reply with JSON only, in this shape, and nothing else: {"rows":[{"name":"","level":1,"question":""}]}. If her notes give nothing to build from: {"rows":[]}',
 ].join('\n');
 
@@ -41,6 +42,8 @@ export const notesMessage = (b: NotesBody): string => `NOTES:\n${b.notes}`;
 const SMALL = new Set<string>([...FUNCTION_WORDS, ...SHAPE_WORDS].map((w) => w.toLowerCase()));
 const stem = (w: string): string => w.toLowerCase().replace(/['’]s$/, '').replace(/(ing|ed|es|ly|s)$/, '');
 const words = (s: string): string[] => s.toLowerCase().match(/[\p{L}\p{N}'’-]+/gu) ?? [];
+/** a question opens with a question's word: TUTOR-B's list (questionDrops.ts) and, for her notes, seven more (Fable, Dec 24, 2:11 pm). "Find the rule…?" is an order with a hook on it. "or" may stand: both sides are hers */
+const OPENS = /^(who|whose|what|when|where|why|how|is|does|has|which|do|did|are|was|were|can)\b/i;
 
 /** A name is one to six words, each hers (found in her notes, any ending) or on the fixed list. */
 export function isHerName(name: string, have: ReadonlySet<string>): boolean {
@@ -55,7 +58,7 @@ export function readRows(reply: string, notes: string): NotesRow[] | null {
   let raw: unknown;
   try { raw = JSON.parse(reply.slice(from, to + 1)); } catch { return null; }
   if (!isObj(raw) || !Array.isArray(raw.rows)) return null;
-  const have = new Set<string>(words(notes).flatMap((w) => [w, stem(w)]));
+  const have = new Set<string>(words(notes).flatMap(herForms));
   const low = notes.toLowerCase();
   const out: NotesRow[] = [], seen = new Set<string>();
   for (const r of raw.rows) {
@@ -66,7 +69,7 @@ export function readRows(reply: string, notes: string): NotesRow[] | null {
     seen.add(name.toLowerCase());
     const level = r.level === 2 || r.level === 3 ? r.level : 1;
     const q = typeof r.question === 'string' ? r.question.trim() : '';
-    const keep = !!q && !q.includes('\n') && isCleanQuestion(q) && newNames(q, low).length === 0 && wordsNotHers(q, notes).length === 0;
+    const keep = !!q && !q.includes('\n') && OPENS.test(q) && isCleanQuestion(q) && newNames(q, low).length === 0 && wordsNotHers(q, notes).length === 0;
     out.push({ name, level, ...(keep ? { question: q } : {}) });
   }
   return out;

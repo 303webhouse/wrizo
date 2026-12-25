@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { getNotebookPages, setNotebookPosition, flushNow } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { firstLine } from '../store/entryText';
-import { renderThumbnail } from '../store/ink';
+import { onBrushes, renderThumbnail } from '../store/ink';
 import { PortToBoardSheet } from '../components/PortToBoardSheet';
 import { AddToSheet } from '../components/AddToSheet';
 import { useActionToast } from '../components/ActionToast';
@@ -23,7 +23,11 @@ const TOUCH_CANCEL_THRESHOLD = 12; // px of movement before the long-press timer
 // to show), never decorated with placeholder text.
 function SpreadThumb({ strokes }: { strokes: Stroke[] }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
-  useEffect(() => { if (ref.current) renderThumbnail(ref.current, strokes, THUMB_SIZE); }, [strokes]);
+  useEffect(() => {
+    const paint = () => { if (ref.current) renderThumbnail(ref.current, strokes, THUMB_SIZE); };
+    paint();
+    return onBrushes(paint);
+  }, [strokes]);
   return <canvas ref={ref} aria-hidden="true" style={{ width: THUMB_SIZE, height: THUMB_SIZE, display: 'block' }} />;
 }
 

@@ -20,7 +20,7 @@ const anything = () => new Proxy(() => '', { get: (t, k) => (k === '__esModule' 
 function load(src, stubs = {}, loose = false) {
   const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const m = { exports: {} };
-  new Function('require', 'module', 'exports', out)((p) => { if (stubs[p]) return stubs[p]; if (loose) return anything(); if (/\/mapLines$/.test(p)) return mapLines; throw new Error('unstubbed import ' + p); }, m, m.exports);
+  new Function('require', 'module', 'exports', out)((p) => { if (stubs[p]) return stubs[p]; if (loose) return anything(); if (/\/mapLines$/.test(p)) return mapLines; if (/\/inkAlong$/.test(p)) return { isAlong: () => false, onName: () => false, paintAlong: () => {} }; throw new Error('unstubbed import ' + p); }, m, m.exports);
   return m.exports;
 }
 const checks = [];

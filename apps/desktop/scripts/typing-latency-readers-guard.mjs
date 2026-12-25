@@ -15,6 +15,10 @@ const SRC = join(here, '..', 'src');
 
 // [file, a substring of the reading line, the surface, why it is not a save/sync/count/copy/export/Tutor read]
 const CLASSIFIED = [
+  // READ ALOUD (TRUST; Fable, Dec 24): loaded at her press alone; what shows is read to her by a voice on her own computer. Never a save, a sync, a count, a copy, an export or a Tutor read
+  ['reorg/readAloud/ReadRow.tsx', 'textContent?.length', 'the light on the sentence being read', 'pointIn: the lengths of text nodes, to put the reading light on her sentence; no words are kept'],
+  ['reorg/readAloud/ReadRow.tsx', "+ (p.el.textContent ?? '')", 'a screenplay read aloud', 'scriptElements: its lines as they stand on the sheets, to be spoken; they stay in the row and are never saved'],
+  ['reorg/readAloud/ReadRow.tsx', "proseSentences(row.textContent ?? ''", 'a built Section read aloud', 'a Section that builds itself has no words stored: what stands on it is what is read'],
   ['reorg/search/searchLight.ts', 'hers.textContent !== text', 'a style element of its own',
     'writeHers: the text of the <style> it wrote for her own glow, compared so it is not written twice; never her words (Fable, Dec 24)'],
   ['reorg/publishPages.ts', "td.setAttribute('data-a', th.textContent ?? '')", 'the published sheet (drawn)',
@@ -86,6 +90,19 @@ const CLASSIFIED = [
   // EXPORT, the screenplay's Export window (Dec 23): the .fdx preview reads the writer's own XML
   ['reorg/ExportScript.tsx', "p.querySelector('Text')?.textContent ?? ''", 'the .fdx preview (parsed XML)',
     "FdxSheet: a paragraph's words in the .fdx STRING scriptFile made, parsed by DOMParser to set the preview; never the page, a row or the editor, never saved, counted, copied or sent"],
+  // EXPORT, Import a Draft opens a file (Dec 24): the Word reader walks the XML of the file she opened, parsed by DOMParser
+  ['store/importFile/docx.ts', "f.instr += c.textContent ?? ''", 'the imported file (parsed XML)', "a field's code in her Word file, to tell a link or a page number from her words; the XML of the file, never the page, a row or the editor"],
+  ['store/importFile/docx.ts', "const t = c.textContent ?? ''", 'the imported file (parsed XML)', "a run's words in her Word file, to make them her Page's words once, when she presses; never the page, a row or the editor"],
+  ['store/importFile/docx.ts', "findAll(c, 't').map((x) => x.textContent ?? '').join('')", 'the imported file (parsed XML)', "an equation's letters in her Word file, taken in as words and counted under What Stays Behind"],
+  ['store/importFile/odt.ts', "let t = (node.textContent ?? '')", 'the imported file (parsed XML)', "a paragraph's words in her OpenDocument file, to make them her Page's words once, when she presses; never the page, a row or the editor"],
+  ['store/importFile/odt.ts', "if (inner.hide) { if ((c.textContent", 'the imported file (parsed XML)', "whether hidden words stand in a span of her file, so What Stays Behind names them"],
+  ['store/importFile/odt.ts', "if (!is(el, 'draw', 'frame'))", 'the imported file (parsed XML)', "whether a drawn shape of her file holds words, to count it as a box of words or a drawing"],
+  ['store/importFile/odt.ts', "if (inline64) data = bytesFrom(", 'the imported file (parsed XML)', "a picture's bytes written inside her file"],
+  ['store/importFile/odt.ts', "const alt = (kid(el, 'svg', 'desc')", 'the imported file (parsed XML)', "a picture's own description in her file, kept as its alt words"],
+  ['store/importFile/odt.ts', "if (style.look.hide) {", 'the imported file (parsed XML)', "whether a hidden paragraph of her file has words, so What Stays Behind names it"],
+  ['store/importFile/odt.ts', "is(c, 'text', 'section') && at(c, 'text', 'display')", 'the imported file (parsed XML)', "whether a hidden section of her file has words, so What Stays Behind names it"],
+  ['store/importFile/odt.ts', "const words = (part.textContent ?? '')", 'the imported file (parsed XML)', "whether a header or footer of her file has anything in it, so What Stays Behind names it"],
+  ['store/importFile/docx.ts', 'const visible = (el: Element): boolean =>', 'the imported file (parsed XML)', "whether a header or footer of her file has anything in it, so What Stays Behind names it"],
 ];
 
 const files = [];
@@ -154,6 +171,8 @@ const HOST_CLASSIFIED = [
   ['store/draftDecoration.ts', 'const guardText = el.lastElementChild?.firstChild', 'Draft\'s end guard, not Free Write'],
   ['components/MarksBar.tsx', 'const nextRow = (r: Element)', 'the bar over a selection, in Draft: the next row, over a chunk\'s edge too; Free Write has no such bar'],
   ['reorg/character/CharacterScreen.tsx', 'family.children', 'a person\'s children, a list of Cards: not the page at all'],
+  ['reorg/TrackSigns.tsx', 'layer.current?.children', 'Track Changes\' own layer of signs, over the page and never in it; not in Free Write'],
+  ['reorg/readAloud/ReadRow.tsx', "[...built.children] as HTMLElement[]", 'Read Aloud on a Section that builds itself ([data-built-list]): its rows, never the editor; not offered in Free Write'],
 ];
 const hostReads = [];
 for (const f of files) {

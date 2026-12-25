@@ -67,17 +67,26 @@ const CENSUS = {
   'reorg/docKindActs.ts': [2, 'base is the Page\'s settings spread over the floor; and a NEW World Section, its settings spread, builds set'],
   'reorg/docSettings.ts': [3, 'base is the Page\'s settings spread over the floor (each of the three)'],
   'reorg/exportMemory.ts': [1, 'wholePageSettings spreads the Page\'s settings'],
-  'reorg/pageSetupScope.ts': [3, 'next is a spread of base; markOwn / markGone keep the rest'],
-  'reorg/parts.ts': [4, 'baseSettings spreads; a split\'s tail is born with its own marks (withMarks) and inherits none (inheritedSettings strips them)'],
+  //> 'reorg/pageSetupScope.ts': [3, 'next is a spread of base; markOwn / markGone keep the rest'],
+  // (Fable, Dec 24, L117: a poem's line numbers, writeLineNumbers)
+  'reorg/pageSetupScope.ts': [4, 'next is a spread of base; markOwn / markGone keep the rest; writeLineNumbers spreads the settings and sets or takes out one key'],
+  // SUCCESSORS (Fable, Dec 24, the L118 join: each new writer read). The former lines, verbatim:
+  //> 'reorg/parts.ts': [4, 'baseSettings spreads; a split\'s tail is born with its own marks (withMarks) and inherits none (inheritedSettings strips them)'],
+  'reorg/parts.ts': [5, 'baseSettings spreads; a split\'s tail is born with its own marks (withMarks) and inherits none (inheritedSettings strips them); keepTrack spreads the Section\'s settings and puts Track Changes\' copy back on it (TRUST)'],
+  'reorg/TrackChanges.tsx': [1, 'spreads the fallback, then the entry\'s own settings, and changes `track` alone (TRUST)'],
   // SUCCESSOR (TRUST's Both Right, Dec 23; MOBILE-B read both writers: each spreads the settings it was given, so neither can drop `marks`). The former line, verbatim:
   //> 'store/carryPageSettings.ts': [2, 'the one carry itself'],
-  'store/carryPageSettings.ts': [4, 'the one carry itself; the third line is Both Right\'s carry, the fourth a World Section\'s, each run on what the others leave and spreading it (store/carryKept.ts, store/carryBuilds.ts)'],
+  //> 'store/carryPageSettings.ts': [4, 'the one carry itself; the third line is Both Right\'s carry, the fourth a World Section\'s, each run on what the others leave and spreading it (store/carryKept.ts, store/carryBuilds.ts)'],
+  'store/carryPageSettings.ts': [5, 'the one carry itself; the third line is Both Right\'s carry, the fourth a World Section\'s, the fifth Track Changes\' copy, each run on what the others leave and spreading it (store/carryKept.ts, store/carryBuilds.ts, store/track.ts)'],
   'store/continuityKept.ts': [1, 'spreads the Page\'s settings, sets continuityKept (Both Right, on a Page that stands alone)'],
   'store/grafts.ts': [1, 'spreads the entry\'s settings, sets hiddenPlanCards'],
   'store/partMarks.ts': [2, 'sets or removes `marks` and nothing else'],
   'store/persistence/journal.ts': [3, 'saveJournalEntry\'s guard (the carry) and two NEW pages born with their own settings'],
-  'store/persistence/syncApply.ts': [4, 'the four places two devices meet: each writes what carryPageSettings returned'],
+  //> 'store/persistence/syncApply.ts': [4, 'the four places two devices meet: each writes what carryPageSettings returned'],
+  'store/persistence/syncApply.ts': [5, 'the four places two devices meet: each writes what carryPageSettings returned; the fifth (mergePageRest, FIX) takes the account\'s settings one at a time where she changed none here, and the carry then unites the marks of both'],
   'store/unbornPage.ts': [3, 'a page that is not born yet: no marks'],
+  // (EXPORT, Dec 24: Import a Draft opens a file)
+  'store/importFile/make.ts': [1, 'a NEW Section made from a file she opened: bornPageSettings(), with its name and level; a new Page has no marks to drop'],
 };
 function scanWriters(files) {
   const out = {};
@@ -163,7 +172,7 @@ async function checks(over = {}, srcOver = {}) {
     const m1old = mark('m1', 'quick', 1, T(1)), m1new = mark('m1', 'quick', 2, T(6)), m2 = mark('m2', 'lazy', 3, T(4));
     const wins = { text: 'A line above\nThe quick fox lazy', pageSettings: { margins: 'normal', marks: [m1old] } };
     const other = { pageSettings: { margins: 'normal', marks: [m1new, m2] } };
-    const a = carryPageSettings(wins, other, NOW);
+    const a = carryPageSettings(wins, other);
     const ids = (r) => (r?.marks ?? []).map((m) => m.id + ':' + m.c).sort().join();
     ok('D1 a line put above on one device, a mark made and one recoloured on the other: every mark stands, the recoloured one at its newer colour', ids(a) === 'm1:2,m2:3', a);
     const b = carryPageSettings({ text: 'x', pageSettings: { margins: 'normal', marks: [m1new, m2] } }, { pageSettings: { margins: 'normal', marks: [m1old] } });
@@ -215,7 +224,9 @@ async function checks(over = {}, srcOver = {}) {
     ok('C3 saveJournalEntry\'s guard runs the carry on a Page that holds marks (a writer that rebuilds its settings cannot drop them)', /stored\?\.pageSettings\?\.marks(?: \|\| stored\?\.pageSettings\?\.\w+)*\)\s*\{\s*const sky = carryPageSettings\(next, stored\)/.test(journal));   // (Dec 24: others may stand after it in the guard; before, `marks` was the last)
     const carry = files['store/carryPageSettings.ts'] ?? '';
     ok('C4 carryPageSettings runs the marks carry after the other two', /import \{ carryMarks \}/.test(carry) && /carryMarks\(/.test(carry));
-    ok('C5 "Set as my default" never takes a Page\'s marks (its road names none: the strip is carryMarks.ts\'s withoutMarks, and the egress census keeps the roads clean)', /return withoutMarks\(dress as PageSettings\)/.test(files['store/pageDefaults.ts'] ?? '') && !/\bmarks\b/.test((files['store/pageDefaults.ts'] ?? '').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')));
+    // SUCCESSOR (Fable, Dec 24, the L118 join: Track Changes' kept copy is taken off beside the marks). The old line, verbatim:
+    //> ok('C5 "Set as my default" never takes a Page\'s marks (its road names none: the strip is carryMarks.ts\'s withoutMarks, and the egress census keeps the roads clean)', /return withoutMarks\(dress as PageSettings\)/.test(files['store/pageDefaults.ts'] ?? '') && !/\bmarks\b/.test((files['store/pageDefaults.ts'] ?? '').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')));
+    ok('C5 "Set as my default" never takes a Page\'s marks (its road names none: the strip is carryMarks.ts\'s withoutMarks, and the egress census keeps the roads clean)', /return withoutTrack\(withoutMarks\(dress as PageSettings\)\)/.test(files['store/pageDefaults.ts'] ?? '') && !/\bmarks\b/.test((files['store/pageDefaults.ts'] ?? '').replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '')));
     ok('C6 a split-off Part never inherits its source\'s marks', /kind, marks, \.\.\.rest \}/.test(files['reorg/parts.ts'] ?? '') && /void marks;/.test(files['reorg/parts.ts'] ?? ''));
     const parts = files['reorg/parts.ts'] ?? '';
     ok('C7 split, join and the two Undos each call the marks helpers', /splitSectionMarks\(text, marksOfSettings\(src\.pageSettings\), cutAt\.at\)/.test(parts) && /joinSectionMarks\(above, marksOfSettings\(aboveE\.pageSettings\)/.test(parts) && /marksPatch\(src\.pageSettings, joinSectionMarks\(t\.head/.test(parts) && /splitSectionMarks\(keep\.text \?\? '', marksOfSettings\(keep\.pageSettings\)/.test(parts), []);
@@ -292,22 +303,24 @@ const MUTANTS = [
   ['a new act keeps the redo', { 'textUndo.ts': mut('store/textUndo.ts', '      current = { text: current.text, caret: current.caret, act };\n      future.length = 0;', '      current = { text: current.text, caret: current.caret, act };') }, null, /^U11\b/],
   ['a mark does not close its step (typing after it joins the step before)', { 'textUndo.ts': mut('store/textUndo.ts', "lastKind = 'atomic';\n      pendingBoundary = true;\n    },\n    undo() {", "lastKind = 'char';\n      pendingBoundary = false;\n    },\n    undo() {") }, null, /^U1\b|^U12\b/],
   ['the carry brings marks only to a copy that has none', { 'carryMarks.ts': mut('store/carryMarks.ts', 'const had = marksIn(mine);', 'const had = marksIn(mine); if (had.length) return null;') }, null, /^D1\b/],
-  ['the carry keeps the older of two stamps', { 'carryMarks.ts': mut('store/carryMarks.ts', 'return byId(pruneMarks(mergeMarks(a, b, text), now));', 'return byId(pruneMarks(mergeMarks(b, a, text), now).map((m) => (a.find((x) => x.id === m.id) ?? m)));') }, null, /^D1\b|^D5\b/],
-  ['the carry never drops an old delete', { 'carryMarks.ts': mut('store/carryMarks.ts', 'return byId(pruneMarks(mergeMarks(a, b, text), now));', 'return byId(mergeMarks(a, b, text));') }, null, /^D10\b/],
+  ['the carry keeps the older of two stamps', { 'carryMarks.ts': mut('store/carryMarks.ts', 'return byId(pruneMarks(mergeMarks(a, b, text, since), now));', 'return byId(pruneMarks(mergeMarks(b, a, text), now).map((m) => (a.find((x) => x.id === m.id) ?? m)));') }, null, /^D1\b|^D5\b/],
+  ['the carry never drops an old delete', { 'carryMarks.ts': mut('store/carryMarks.ts', 'return byId(pruneMarks(mergeMarks(a, b, text, since), now));', 'return byId(mergeMarks(a, b, text, since));') }, null, /^D10\b/],
   ['the carry returns a list even when nothing changed (a save every time, a loop)', { 'carryMarks.ts': mut('store/carryMarks.ts', 'if (JSON.stringify(byId(had)) === JSON.stringify(merged)) return null;', '') }, null, /^D3\b/],
   // SUCCESSOR (TRUST's Both Right carry rides after the marks' in carryPageSettings, Dec 23: the mutant is planted where the marks' carry is now taken). The former line, verbatim:
   //> ['the carry is left out of carryPageSettings', { 'carryPageSettings.ts': mut('store/carryPageSettings.ts', 'return marks ?? left;', 'return left;') }, null, /^D1\b|^D6\b|^D9\b/],
   ['the carry is left out of carryPageSettings', { 'carryPageSettings.ts': mut('store/carryPageSettings.ts', 'const soFar = marks ?? left;', 'const soFar = left;') }, null, /^D1\b|^D6\b|^D9\b/],
-  ['the carry overwrites the kept goals', { 'carryPageSettings.ts': mut('store/carryPageSettings.ts', 'const marks = carryMarks(left ? { ...winner, pageSettings: left } : winner, other);', 'const marks = carryMarks(winner, other);') }, null, /^D9\b/],
+  ['the carry overwrites the kept goals', { 'carryPageSettings.ts': mut('store/carryPageSettings.ts', 'const marks = carryMarks(left ? { ...winner, pageSettings: left } : winner, other, undefined, since);', 'const marks = carryMarks(winner, other, undefined, since);') }, null, /^D9\b/],
   ['a join drops the lower Section\'s marks', { 'partMarks.ts': mut('store/partMarks.ts', 'return joinMarks(above, keep, back, joiner);', 'return [...aboveMarks];') }, null, /^P3\b|^P4\b|^P5\b/],
   ['a split gives the tail every mark', { 'partMarks.ts': mut('store/partMarks.ts', 'return { left: gone.length ? [...left, ...gone] : left, right };', 'return { left, right: [...left, ...right] };') }, null, /^P1\b/],
   ['an empty list leaves an empty key behind', { 'partMarks.ts': mut('store/partMarks.ts', 'if (!base || had === undefined) return base;\n    const { marks, ...rest } = base; void marks;\n    return rest as unknown as S;', 'return { ...(base ?? {}), marks: [] } as unknown as S;') }, null, /^P8\b/],
   ['a new writer of pageSettings appears unlisted', {}, { 'reorg/newWriter.ts': 'export const w = (e) => { e.pageSettings = { margins: 1 }; };\n' }, /^C1\b/],
   // SUCCESSOR (Fable, Dec 24: a World Section's own settings stand after her marks in the guard). The old line, verbatim:
   //> ['saveJournalEntry\'s guard forgets marks', {}, { 'store/persistence/journal.ts': mut('store/persistence/journal.ts', ' || stored?.pageSettings?.marks) {', ') {') }, /^C3\b/],
-  ['saveJournalEntry\'s guard forgets marks', {}, { 'store/persistence/journal.ts': mut('store/persistence/journal.ts', ' || stored?.pageSettings?.marks || stored?.pageSettings?.builds) {', ' || stored?.pageSettings?.builds) {') }, /^C3\b/],
+  ['saveJournalEntry\'s guard forgets marks', {}, { 'store/persistence/journal.ts': mut('store/persistence/journal.ts', ' || stored?.pageSettings?.marks || stored?.pageSettings?.builds || stored?.pageSettings?.track) {', ' || stored?.pageSettings?.builds || stored?.pageSettings?.track) {') }, /^C3\b/],
   ['a place two devices meet stops running the carry', {}, { 'store/persistence/syncApply.ts': mut('store/persistence/syncApply.ts', 'const sky = carryPageSettings(inc, loc);', 'const sky = null;') }, /^C2\b/],
-  ['"Set as my default" takes the marks', {}, { 'store/pageDefaults.ts': mut('store/pageDefaults.ts', 'return withoutMarks(dress as PageSettings);', 'return dress as PageSettings;') }, /^C5\b/],
+  // SUCCESSOR (Fable, Dec 24, the L118 join: Track Changes' kept copy is taken off beside the marks). The old line, verbatim:
+  //> ['"Set as my default" takes the marks', {}, { 'store/pageDefaults.ts': mut('store/pageDefaults.ts', 'return withoutMarks(dress as PageSettings);', 'return dress as PageSettings;') }, /^C5\b/],
+  ['"Set as my default" takes the marks', {}, { 'store/pageDefaults.ts': mut('store/pageDefaults.ts', 'return withoutTrack(withoutMarks(dress as PageSettings));', 'return withoutTrack(dress as PageSettings);') }, /^C5\b/],
   ['a split-off Part inherits the marks', {}, { 'reorg/parts.ts': mut('reorg/parts.ts', 'kind, marks, ...rest }', 'kind, ...rest }') }, /^C6\b/],
   ['a split leaves no stamp for the marks that went', { 'partMarks.ts': mut('store/partMarks.ts', 'return { left: gone.length ? [...left, ...gone] : left, right };', 'return { left, right };') }, null, /^P1\b|^P3\b/],
   ['an Undo of a join leaves `top~j` as it is (two marks on one word)', { 'partMarks.ts': mut('store/partMarks.ts', "export const unclash = (marks: readonly Stored[]): Stored[] => marks.map((m) => (/(~j)+$/.test(m.id) ? { ...m, id: m.id.replace(/(~j)+$/, '') } : m));", 'export const unclash = (marks: readonly Stored[]): Stored[] => [...marks];') }, null, /^P14\b/],

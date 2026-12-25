@@ -3,7 +3,7 @@
 // and a name and makes an ordinary Place Card; Clear takes away woods, marshes and lines, never land and never a place. What she does is shown as it goes and kept when she lifts: each stroke one Undo. An outline
 // of Land whose ends meet fills. The ring on the land is the brush at its true size. The brushes stand in a column beside the map, two across, each shown as the map will draw it. The Board keeps which tool is in
 // her hand, so that taking the pen or the ruler puts these down.
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { hold, read, type Land } from '../land/land';
 import { add, begin, blank, closes, fill, type P, type Stroke, type Tool } from '../land/hand';
@@ -174,10 +174,18 @@ export default function DrawTray({ canvas, area, held, cover, look, night, width
   const wide = window.innerWidth >= 1900, tw = wide ? 145 : 85, gap = wide ? 15 : 8, font = wide ? 13.5 : 11.5, rows = wide ? 12 : 6, under = wide ? 5 : 2, kindPx = wide ? 46 : 33;
   // the whole column is seen at once: where the Board is short (or a place's kinds stand in it) the pictures give up a little of their height, never their width
   const fixed = 100 + (brush === 'place' ? kindPx * 2 + 34 : 0), tall = wide ? 130 : 73, room = area?.clientHeight ?? 0;
-  const th = room ? Math.max(52, Math.min(tall, Math.floor((room - fixed - 6 * (under + font * 1.25) - 5 * rows) / 5.5))) : tall;
+  const summed = room ? Math.max(52, Math.min(tall, Math.floor((room - fixed - 6 * (under + font * 1.25) - 5 * rows) / 5.5))) : tall;
+  // THE SUM IS A GUESS AT WHAT THE THEMES' TYPE MAKES (Fable, Dec 24: the last button is never cut at the foot): what still runs over is measured, and the pictures give up that much more, down to their least
+  const tray = useRef<HTMLDivElement>(null), of = `${brush} ${room} ${wide}`;
+  const [cut, setCut] = useState({ of: '', by: 0 });
+  const by = cut.of === of ? cut.by : 0, th = Math.max(52, summed - by);
+  useLayoutEffect(() => {
+    const c = tray.current, over = c ? c.scrollHeight - c.clientHeight : 0;
+    if (over > 0 && th > 52) setCut({ of, by: by + Math.ceil(over / 5.5) });
+  });
   const filled = 'color-mix(in srgb, var(--text-hi) 10%, transparent)';
   const column = (
-    <div data-draw-tray="" role="group" aria-label={words.door} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}
+    <div ref={tray} data-draw-tray="" role="group" aria-label={words.door} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}
       style={{ position: 'absolute', top: 0, left: '100%', maxHeight: '100%', overflowY: 'auto', overflowX: 'hidden', width: tw * 2 + gap + 16, boxSizing: 'border-box', padding: 8, zIndex: zTop + 1,
         background: 'var(--chrome-surface)', border: '1px solid var(--ink-border-strong)', color: 'var(--text-mid)', fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: font, userSelect: 'none' }}>
       <div data-draw-head="" style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
@@ -202,7 +210,7 @@ export default function DrawTray({ canvas, area, held, cover, look, night, width
         <div role="group" aria-label={words.place} style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 8 }}>
           {PLACE_KINDS.map((k) => (
             <button key={k} type="button" data-draw-kind={k} aria-pressed={kind === k} title={words.kinds[k]} aria-label={words.kinds[k]} onClick={() => setKind(k)}
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: kindPx, height: kindPx, padding: 0, margin: 0, cursor: 'pointer', background: filled, color: 'var(--text-hi)', border: 0, outline: kind === k ? '2px solid var(--brass)' : 'none' }}>
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: kindPx, height: kindPx, padding: 0, margin: 0, cursor: 'pointer', background: filled, color: 'var(--text-hi)', border: 0, outline: kind === k ? '2px solid var(--brass)' : undefined }}>
               <Sign kind={k} />
             </button>
           ))}

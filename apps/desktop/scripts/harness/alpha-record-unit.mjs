@@ -17,6 +17,8 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
+const doorValue = (f, k) => new RegExp(`export const ${k}(?:: boolean)? = true`).test(fs.readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8'));
+const DOORS = { '../reorg/backMenu/notesDoor': { NOTES_DOOR_ON: doorValue('reorg/backMenu/notesDoor.ts', 'NOTES_DOOR_ON') }, './fileItDoor': { FILE_IT_ON: doorValue('store/fileItDoor.ts', 'FILE_IT_ON') } };   // TRUST, Dec 24: the notice reads its two doors
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const lf = (s) => s.split('\r\n').join('\n');
@@ -139,7 +141,7 @@ const CARD = 'Help us learn how Wrizo is used? You are one of the invited writer
 
 // the notice, run from its real text
 function notice(text) {
-  const F = load(factsSrc); const T = load(text, { './legalFacts': F });
+  const F = load(factsSrc); const T = load(text, { './legalFacts': F, ...DOORS });
   const section = T.PRIVACY.sections.find((s) => s.heading === 'The Alpha record');
   const said = section ? section.body.join('\n') : '';
   const all = [...T.PRIVACY.intro, ...T.PRIVACY.sections.flatMap((s) => s.body)].join('\n');

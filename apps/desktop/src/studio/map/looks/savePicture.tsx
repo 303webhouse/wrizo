@@ -8,10 +8,13 @@ import PlaceSign from '../../../components/board/PlaceSign';
 import { NorthMark } from '../../../reorg/backMenu/StudioFeedback';
 import { liveBoxes } from '../../../store/boxTombstones';
 import { triggerDownload } from '../../../store/download';
-import { darkSheetInk, inkColor, renderStroke } from '../../../store/ink';
+import { brushesFor, darkSheetInk, inkColor, renderStroke } from '../../../store/ink';
 import { planPlaces, signBox, signScale } from '../../../store/placeSigns';
 import type { ThemeId } from '../../../store/theme';
 import { read } from '../../land/land';
+import { busied } from '../worlds/busy';
+import { standingOn } from '../follow/standing';
+import { sceneKind } from '../../../store/sceneKind';
 import { ArborFrame } from '../arbor/Frame';
 import { drawLand } from '../draw';
 import { paint } from '../paint';
@@ -29,7 +32,7 @@ const SHEET = 1600;
 export interface Made { name: string; boxes: readonly Box[]; strokes: readonly Stroke[] }
 export interface Wanted extends Made { held: string; cover?: string; view?: '3d'; look?: string; theme: ThemeId }
 
-const sized = (): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = WIDE; c.height = HIGH; return c; };
+const sized = (wide = WIDE, high = HIGH): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = wide; c.height = high; return c; };
 /** the paper the map lies on: the first ground behind it that is not clear */
 function paper(from: Element | null): string {
   for (let el = from; el; el = el.parentElement) { const c = getComputedStyle(el).backgroundColor; if (c && c !== 'transparent' && !/, 0\)$/.test(c)) return c; }
@@ -48,24 +51,40 @@ function sheetOff(wide: number): { wrap: HTMLElement; sheet: HTMLElement } {
   return { wrap, sheet };
 }
 
-async function landOn(to: CanvasRenderingContext2D, w: Wanted, look: LookName, night: boolean): Promise<boolean> {
+async function landOn(to: CanvasRenderingContext2D, w: Wanted, look: LookName, night: boolean, wide = WIDE, high = HIGH): Promise<boolean> {
   const land = read(w.held);
   if (!land) return false;
-  const drawn = sized(), on = drawn.getContext('2d')!;
+  const drawn = sized(wide, high), on = drawn.getContext('2d')!;
   if (!pictured(look, w.view)) {
-    on.scale(WIDE / SHEET, WIDE / SHEET);
+    on.scale(wide / SHEET, wide / SHEET);
     paint(on, drawLand(land, SHEET, SHEET / 1.6, { night, ...(w.cover === undefined ? {} : { cover: w.cover }) }));
   } else {
     // a painter of its own, so that the pictures kept for the screen are not pushed out by this large one
     const by = painter(undefined, new Map(), 1);
-    const picture = await by.paint({ held: w.held, cover: w.cover, look, view: w.view, night, colours: coloursFor(look), w: WIDE, h: HIGH });
+    const picture = await by.paint({ held: w.held, cover: w.cover, look, view: w.view, night, colours: coloursFor(look), w: wide, h: high });
     by.end();
     if (!picture) return false;
     on.putImageData(picture.image, 0, 0);
-    if (look === 'machina') { on.scale(WIDE / SHEET, WIDE / SHEET); printedOn(on, SHEET, SHEET / 1.6, night); }
+    if (look === 'machina') { on.scale(wide / SHEET, wide / SHEET); printedOn(on, SHEET, SHEET / 1.6, night); }
   }
   to.drawImage(drawn, 0, 0);
   return true;
+}
+
+/** the land alone, as the look in force draws it, on the paper the map lies on: the 3D file's one picture (save3d.ts) */
+export async function landPicture(w: Wanted, wide: number, high: number): Promise<HTMLCanvasElement | null> {
+  const look = lookInForce(w.look, w.theme), stage = sheetOff(SHEET);
+  try {
+    // the page's own rules dress this sheet as they dress hers, so its paper and its night are read, never guessed
+    if (pictured(look, w.view)) { const c = document.createElement('canvas'); c.dataset.mapLook = look; c.dataset.view = w.view ?? '2d'; c.style.display = 'none'; stage.sheet.appendChild(c); }
+    const ink = document.createElement('div');
+    ink.className = 'wz-board-ink-sheet';
+    stage.sheet.appendChild(ink);
+    const under = paper(stage.sheet), night = !!darkSheetInk(ink), out = sized(wide, high), to = out.getContext('2d')!;
+    to.fillStyle = under;
+    to.fillRect(0, 0, wide, high);
+    return (await landOn(to, w, look, night, wide, high)) ? out : null;
+  } finally { stage.wrap.remove(); }
 }
 
 // ---- the drawn pieces: an SVG from the screen's own components, painted with the colours it has in the page ----
@@ -163,24 +182,29 @@ function inkOn(to: CanvasRenderingContext2D, w: Wanted, look: LookName, colour: 
 
 /** the Map as a PNG in her downloads; false where it could not be made */
 export async function savePicture(w: Wanted): Promise<boolean> {
+  if (sceneKind(w.held)) w = { ...w, view: undefined };   // a star chart or a town is flat, whatever view its record keeps
+  await brushesFor(w.strokes);
   const look = lookInForce(w.look, w.theme), px = SHEET * signScale(), at = WIDE / px;
   const boxes = liveBoxes(w.boxes as Box[]), places = planPlaces(boxes, px, 1, look), shown = boxes.filter((b) => places.has(b.id));
   const stage = sheetOff(px), frame = sheetOff(SHEET);
   const signs = createRoot(stage.sheet, { identifierPrefix: 'picture-signs-' }), framed = createRoot(frame.sheet, { identifierPrefix: 'picture-frame-' });
   try {
     // the Board's north mark, where it shows one, and her places as the Board renders them, their names where the plan puts them on a sheet this wide
+    const road = standingOn(w.held)?.draw(px);   // a person's road, only while it stands on the Map
     flushSync(() => signs.render(<>
       {pictured(look, w.view) ? <canvas data-map-look={look} data-view={w.view ?? '2d'} style={{ display: 'none' }} /> : null}
+      {road?.under}
       <NorthMark boxes={boxes} pageWidthPx={px} />
       <div className="wz-board-ink-sheet" />
       {shown.map((b) => (
         <div key={b.id} className="board-box wz-place" data-place={b.id} data-kind={b.kind} data-sign={places.get(b.id)!.sign.kind} data-selected="false"
           style={{ position: 'absolute', ...signBox(places.get(b.id)!.sign, b, px, 1) }}><PlaceSign place={places.get(b.id)!} zoom={1} look={look} view={w.view} /></div>
       ))}
+      {road?.over}
     </>));
     // all that is read from the page is read now: the room may be turned while the land is painted
     const under = paper(stage.sheet), dark = darkSheetInk(stage.sheet.querySelector('.wz-board-ink-sheet') ?? stage.sheet), colour = inkColor();   // as her ink's own layer has it
-    const land = read(w.held);
+    const land = busied(read(w.held));   // a scene says where its drawing is, for Arbor's rose and title
     if (!land) return false;
     const out = sized(), to = out.getContext('2d')!;
     to.fillStyle = under;

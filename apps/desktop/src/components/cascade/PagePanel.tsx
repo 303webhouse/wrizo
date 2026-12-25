@@ -11,7 +11,9 @@ import { SectionsPopout } from '../SectionsPopout';
 import { PlacesPanel } from '../PlacesPanel';
 import type { JournalEntry } from '../../types';
 import { AppSwitch } from '../settings/Seg';
-import { backToPage, departedKeys, hasSections, pageSettingsOf, writePageHere, writePageRest, writeSection, type SetupKey } from '../../reorg/pageSetupScope';
+import { VERSE_SWITCH } from '../../store/verse';
+import { menuTypeOf } from '../../reorg/docSettings';
+import { backToPage, departedKeys, hasSections, lineNumbersOn, pageSettingsOf, writeLineNumbers, writePageHere, writePageRest, writeSection, type SetupKey } from '../../reorg/pageSetupScope';
 import { getJournalEntry } from '../../store/persistence';
 import { reorgFor } from '../../reorg/themeGate';
 
@@ -142,6 +144,14 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
         <span className="wz-page-setup-value">{current.lineSpacing.toFixed(1)}</span>
         {back('lineSpacing')}
       </div>)}
+
+      {/* THE VERSE PAGE (store/verse.ts): a Poem's line numbers. Her choice is kept with the Page's settings (Nick, Dec 24, 5:12 pm: yes) */}
+      {VERSE_SWITCH && scope !== 'section' && menuTypeOf(entry.id) === 'poem' && (
+        <div className="wz-page-setup-row">
+          <AppSwitch name="lineNumbers" label={t('verseLineNumbers')} labelClass="wz-page-setup-label" on={lineNumbersOn(entry.id)}
+            onPick={(on) => { writeLineNumbers(entry.id, on); setSaved(false); onWrote?.(); redraw(); }} />
+        </div>
+      )}
 
       {!hideKeys?.has('pageNumbers') && (<>
       <div className="wz-page-setup-row">

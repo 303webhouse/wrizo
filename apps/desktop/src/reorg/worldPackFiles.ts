@@ -13,8 +13,9 @@ import { worldBoardsOf } from '../store/worldRoomStore';
 import { cardKey, familySvg, mapTitle, packBoards, packSource, type PackBoard, type PackWords } from '../store/worldPack';
 import type { DocxPart } from '../store/proseDoc';
 import { putFigures, type Art, type OutFigure } from '../store/figureOut';
-import { keptWorld, picturesNeeded, PICTURES, SIDECAR, worldNotes, type FolderInput } from '../store/worldFolder';
+import { keptFaces, keptWorld, picturesNeeded, PICTURES, SIDECAR, worldNotes, type FolderInput } from '../store/worldFolder';
 import { fileUrl } from '../store/files';
+import type { CardValue } from '../types';
 import { safeFileName, zipStore } from '../store/zipStore';
 import { triggerDownload } from '../store/download';
 import { stripLine } from '../store/markRuns';
@@ -164,6 +165,28 @@ async function pictureBytes(ref: string): Promise<{ data: Uint8Array; ext: strin
   } catch { return null; }
 }
 
+/** A kept Silhouette as a picture on white, or null where this copy cannot draw it. The drawing's own code loads only now. */
+async function facePicture(value: CardValue): Promise<Uint8Array | null> {
+  try {
+    const [{ lineSvg }, { personOfKept }] = await Promise.all([import('../studio/people/draw'), import('../studio/people/kept')]);
+    const person = personOfKept(value);
+    if (!person) return null;
+    const url = URL.createObjectURL(new Blob([lineSvg([person])], { type: 'image/svg+xml' }));
+    try {
+      const image = new Image();
+      await new Promise<void>((done, fail) => { image.onload = () => done(); image.onerror = () => fail(new Error('silhouette')); image.src = url; });
+      const canvas = document.createElement('canvas');
+      canvas.width = image.naturalWidth * 2; canvas.height = image.naturalHeight * 2;
+      const g = canvas.getContext('2d');
+      if (!g) return null;
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, canvas.width, canvas.height);
+      g.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
+      return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+    } finally { URL.revokeObjectURL(url); }
+  } catch { return null; }
+}
+
 /** The folder, zipped, at her fingers: the notes, the pictures beside them and _wrizo.json. False: the browser would not take it, or a picture could not be had. */
 export async function downloadFolder(input: FolderInput, named: string): Promise<'ok' | 'failed' | 'pictures'> {
   const world = keptWorld(input);
@@ -177,7 +200,17 @@ export async function downloadFolder(input: FolderInput, named: string): Promise
     pictures.push({ name: path, data: got.data });
   }
   if (lost) return 'pictures';
-  const { notes, sidecar } = worldNotes(input, world, paths);
+  // a Silhouette she kept stands beside her pictures too, so another notes app shows it; her note's properties carry it either way
+  const figures = new Map<string, string>();
+  for (const f of keptFaces(input, world)) {
+    const data = await facePicture(f.value);
+    if (!data) continue;
+    let path = `${PICTURES}/${f.name} (Silhouette).png`;
+    for (let n = 2; pictures.some((p) => p.name.toLowerCase() === path.toLowerCase()); n++) path = `${PICTURES}/${f.name} (Silhouette ${n}).png`;
+    figures.set(f.card, path);
+    pictures.push({ name: path, data });
+  }
+  const { notes, sidecar } = worldNotes(input, world, paths, figures);
   const enc = new TextEncoder();
   const zip = zipStore([...notes.map((n) => ({ name: n.path, data: enc.encode(n.text) })), { name: SIDECAR, data: enc.encode(JSON.stringify(sidecar)) }, ...pictures]);
   return triggerDownload(`${safeFileName(named)}.zip`, new Uint8Array(zip), 'application/zip') ? 'ok' : 'failed';

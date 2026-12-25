@@ -11,6 +11,8 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
+const doorValue = (f, k) => new RegExp(`export const ${k}(?:: boolean)? = true`).test(fs.readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8'));
+const DOORS = { '../reorg/backMenu/notesDoor': { NOTES_DOOR_ON: doorValue('reorg/backMenu/notesDoor.ts', 'NOTES_DOOR_ON') }, './fileItDoor': { FILE_IT_ON: doorValue('store/fileItDoor.ts', 'FILE_IT_ON') } };   // TRUST, Dec 24: the notice reads its two doors
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const lf = (s) => s.split('\r\n').join('\n');
@@ -38,13 +40,13 @@ const load = (src, mods = {}) => {
   return m.exports;
 };
 const F = load(srcD('store/legalFacts.ts') || '');
-const N = load(storeSrc, { './legalFacts': F });
+const N = load(storeSrc, { './legalFacts': F, ...DOORS });
 
 const legal = srcD('store/legalText.ts') || '';
 // PARKED (Dec 16: the date is no longer a literal in legalText.ts), the old line verbatim:
 //   const said = /const PRIVACY_UPDATED = 'Last changed: ([A-Z][a-z]+) (\d+), (\d{4})';/.exec(legal);
 // SUCCESSOR, read from the notice as she is shown it:
-const T = load(legal, { './legalFacts': F });
+const T = load(legal, { './legalFacts': F, ...DOORS });
 const said = /^Last changed: ([A-Z][a-z]+) (\d+), (\d{4})$/.exec(T.PRIVACY.updated);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const iso = said ? `${said[3]}-${String(MONTHS.indexOf(said[1]) + 1).padStart(2, '0')}-${said[2].padStart(2, '0')}` : null;

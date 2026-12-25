@@ -270,7 +270,7 @@ export const FLUX_OVERRIDES = {
     guideProjWhyThesis: 'A long project, with its argument on one Circuit and its reading on another.',
     guideProjWhyBlog: 'Every post in one Project, with a Circuit for the ones you haven’t written yet.',
     guideProjWhyNewsletter: 'Every issue in one place, and a Circuit for what goes in the next one.',
-    guideProjWhySerial: 'A story published in instalments, with each episode on its own Doc.',
+    guideProjWhySerial: 'A story published in installments, with each episode on its own Doc.',
     guideProjWhyNovel: 'A novel, with its cast on a Circuit and its shape in the Spine.',
     guideProjWhyMemoir: 'A memoir, with Circuits for what happened and for what you remember of it.',
     guideProjWhyScreenplay: 'A feature script, with its beats and its characters on Circuits.',
@@ -290,7 +290,7 @@ export const FLUX_OVERRIDES = {
     themesGridHint: 'the faint grid round the doc',
     themesRunStripHint: 'the run meter under the doc',
     themesPagePick: 'Doc',
-    themesPageTaken: 'The doc colour in Customize is in use.',
+    themesPageTaken: 'The doc color in Customize is in use.',
     // VISUAL's narrow window (Dec 3): the same line in Flux's word for a Page (flux-v2 LX2b)
     pageInkAway: 'This Doc has a drawing. Widen the window to see it.',
     partToPages: 'Your Docs',

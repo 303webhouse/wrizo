@@ -11,11 +11,12 @@ import { sheetsOfBoard, sheetPages, bareWords } from '../store/boardSheets';
 import { liveBoxes } from '../store/boxTombstones';
 import { triggerDownload } from '../store/download';
 import { fileNameBase } from './exportMemory';
-import { drawSheets, pdfPagesOf, sheetsDocx, sheetsHtml, sheetsPdf, SHEETS_DOCX_MIME, type Drawings } from './boardSheetsFiles';
+import { drawSheets, pdfPagesOf, sheetsDocx, sheetsHtml, sheetsPdf, sheetsPrint, SHEETS_DOCX_MIME, type Drawings } from './boardSheetsFiles';
 import { comicPages } from '../store/comicOut';
 import { jpegUrl } from '../store/figureOut';
 import { CBZ_MIME, comicPictures, comicZip, stripPictures, type ComicPicture } from './boardComic';
 import { ExportCard, ExportHead, PdfSheet, ScopeSwitch, hasWorldFor, tabRound, useHeldFocus, MAKES_ID } from './exportShell';
+import { PrintWith } from './printPages';
 import { DownIcon } from './exportArt';
 import type { DeskTermId } from '../store/lexicon/terms';
 
@@ -115,6 +116,24 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
     } catch { setSaid(t('publishDownloadFailed')); } finally { busy.current = false; }
   };
 
+  // Print: the same sheets the PDF holds, their drawings had first
+  const printed = async () => {
+    if (!sheets.length) return null;
+    setSaid(null);
+    try {
+      let d = drawn;
+      if (!d) {
+        setSaid(t('exportDrawingSheets'));
+        d = await (making.current ?? drawSheets(sheets));
+        if (shut.current) return null;
+        setSaid(null);
+      }
+      const r = await sheetsPrint(title, sheets, d);
+      if ('missing' in r) { setSaid(t('publishPdfMissing').replace('{letters}', () => r.missing.slice(0, 12).join(' '))); return null; }
+      return r.pages;
+    } catch { setSaid(t('exportPrintFailed')); return null; }
+  };
+
   const onKey = (e: KeyboardEvent) => {
     const tag = (e.target as HTMLElement).tagName;
     const typing = tag === 'INPUT' && (e.target as HTMLInputElement).type === 'text';
@@ -176,7 +195,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
                     <i>{picked.ext}</i>
                   </span>
                 </label>
-                <button type="button" className="wz-export-go" data-export-go="" disabled={!sheets.length} onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button>
+                <PrintWith pages={way === 'pdf' ? printed : null} disabled={!sheets.length}><button type="button" className="wz-export-go" data-export-go="" disabled={!sheets.length} onClick={() => { void run(way); }}><DownIcon />{t(picked.go)}</button></PrintWith>
                 <p className="wz-export-said" role="status" data-export-said="">{said ?? ''}</p>
               </section>
             </div>

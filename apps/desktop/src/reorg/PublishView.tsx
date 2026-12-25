@@ -1,7 +1,10 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { numberNotes } from '../store/noteMarks';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { subscribe } from '../store/persistence';
+import { flushForReload, getJournalEntry, subscribe } from '../store/persistence';
+import { MarksBar } from '../components/MarksBar';
+import { addWord, inIndex } from './indexActs';
+import { handOverOn } from '../store/showingMark';
 import { IndexPublished } from '../components/IndexSheet';
 import { readPublication, downloadPublication, downloadWord, downloadProsePdf, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
 import { fillPictures } from '../store/figureArt';
@@ -18,6 +21,7 @@ import type { PubFormat } from './publishingText';
 // PAGE IS PRIMARY: this is a sheet laid over the paper from the paper's own overlay slot (ModeStage's `readouts`), inside .mode-page, absolutely placed. The paper, the column and the editor do not move,
 // resize or unmount; her caret, her scroll and her words are exactly where she left them. The way back is one tap: Back to writing, the Publish tab again, a stage tab, or Escape.
 // It is a READ: it never writes the store (the ticks that choose what goes out are session state, publishPick.ts, shared with the Front menu's PARTS tab and saved nowhere), and it takes no typing.
+// The one press that does write: ADD TO INDEX on words she selected (Fable, Dec 24), which adds to her Project's Index and to none of her words.
 // Out of it (Fable, Nov 20, 1:27 pm): Copy Text, Copy as Formatted, and Export > Markdown, Plain Text, Web (HTML).
 
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
@@ -31,7 +35,8 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
   // read as she opened it (the host flushed the open page's typing first, so this is the newest), and again only when the LIST changes (a Part moved from the Front menu): never on her words
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
   const filled = useSyncExternalStore(subscribeFill, fillVersion);   // Fill This Space moved a figure, or its Undo: her words are read again
-  const doc = useMemo(() => readPublication(entryId), [entryId, sig, filled]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const [added, setAdded] = useState(0);   // words she added to her Index from here: read again, so the Index in this view holds them
+  const doc = useMemo(() => readPublication(entryId), [entryId, sig, filled, added]);   // eslint-disable-line react-hooks/exhaustive-deps
   const off = usePickOff(entryId);
   const [said, setSaid] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -54,6 +59,7 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
     });
   });
   if (!doc) return null;
+  const here = getJournalEntry(entryId), indexDoc = here?.projectId && here.pageType !== 'script' ? here.projectId : null;
   const many = doc.parts.length > 1;
   const chosen = doc.parts.filter((p) => !off.has(p.id)).map((p) => p.id);
   const ids = many ? chosen : null;
@@ -110,6 +116,8 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
         <span className="reorg-pub-break" aria-hidden="true" />
         <button type="button" className="reorg-pub-btn" data-pub-copy="text" disabled={none} onClick={() => { void copy('text'); }}>{t('reorgPubCopyText')}</button>
         <button type="button" className="reorg-pub-btn" data-pub-copy="formatted" disabled={none} onClick={() => { void copy('formatted'); }}>{t('reorgPubCopyFormatted')}</button>
+        {/* SHOW (MOBILE-B; Fable, Dec 24, 4:53 pm: "Publish, in the row with Copy Text and Export"): her tablet handed to someone in the room. A touch screen only, behind the same switch; it leaves for the phone app's Show */}
+        {handOverOn() && window.matchMedia('(pointer: coarse)').matches && <button type="button" className="reorg-pub-btn" data-pub-show onClick={() => { flushForReload(); window.location.assign(`/m/?from=${encodeURIComponent(window.location.hash)}#/show/${encodeURIComponent(entryId)}`); }}>{t('mobileShow')}</button>}
         {/* MACHINA HAS THE WINDOW (Fable, Dec 23): one Export here, not two beside each other; every theme that has this view gives it one (tip 3); the row stays for a host that gives none */}
         {onExport ? <button type="button" className="reorg-pub-btn" data-pub-window title={t('exportOpenTip')} onClick={onExport}><DownIcon />{t('exportTitle')}</button> : (<>
           <span className="reorg-pub-exportlabel" data-pub-exportlabel>{t('reorgPubExport')} <span aria-hidden="true">{'▸'}</span></span>
@@ -120,6 +128,8 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
           <button type="button" className="reorg-pub-btn" data-pub-export="html" disabled={none} onClick={() => { void go('html'); }}>{t('reorgPubHtml')}</button>
         </>)}
       </div>
+      {indexDoc && <MarksBar entryId={entryId} marks={false} host="[data-pub-scroll] .reorg-pub-words" index={{ has: (term) => inIndex(indexDoc, term),
+        add: (term) => { if (addWord(indexDoc, term)) { setAdded((v) => v + 1); setSaid(fill(t('idxSaidAdded'), { word: term })); } } }} />}
     </div>
   );
 }

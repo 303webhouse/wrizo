@@ -21,6 +21,8 @@ export function plainLand(held: string, w: number, h: number, look: LookName, ni
   const { land: ground, sea } = (night && colours.night) || colours;
   const canvas = document.createElement('canvas'), { k, x0, y0 } = windowOf(w, h);
   canvas.width = w; canvas.height = h;
+  // a star chart or a town (MAPS) has no shore to fill: its sheet's own ground, until its picture arrives
+  if (land.scene) { const flat = canvas.getContext('2d')!; flat.fillStyle = look === 'flux' ? sea : ground; flat.fillRect(0, 0, w, h); return canvas; }
   const ctx = canvas.getContext('2d')!, lines = linesOf(land);
   const fill = (rings: Ring[], colour: string) => {
     ctx.beginPath();

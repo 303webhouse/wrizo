@@ -15,12 +15,16 @@ import { initDress } from './dress';
 import { DRESS_FACES } from './dressFaces';
 import { Companion } from './Companion';
 import { installDropGuard } from '../store/dropGuard';
+import { showingKept } from '../store/showingMark';
+import { onStoreSlow, storageReady } from '../store/persistence/core';
+import { storeAnswered, storeUnreadable } from '../storeUnreadable';
+import { installed } from './panes';
 
-export const DESK_MIN_WIDTH = 1100;
+import { DESK_MIN_WIDTH } from './wide';
+export { DESK_MIN_WIDTH };
 
-if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches) {
-  window.location.replace('/');
-} else {
+// STORAGE STEP 2: the companion starts once the device's copy is in the cache, as the desk does (store/persistence/core.ts)
+const start = (): void => {
   installDropGuard();   // a dropped link or file never leaves the companion either
   initTheme();
   initThemePrefs();
@@ -34,4 +38,11 @@ if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches) {
       <Companion />
     </React.StrictMode>,
   );
+};
+
+// (handed to a reader, asked for Show by the desk's own door, or installed, it stays here at any width: mobile/handOver.ts, mobile/panes.ts)
+if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches && !showingKept() && !window.location.hash.startsWith('#/show/') && !installed()) {
+  window.location.replace('/');
+} else {
+  (window as unknown as { wrizoReady?: Promise<void> }).wrizoReady = (onStoreSlow(storeUnreadable), storageReady.then(() => { storeAnswered(); start(); }, storeUnreadable));
 }

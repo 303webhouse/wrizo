@@ -105,7 +105,7 @@ export const DECK_SEARCH: Readonly<Record<string, readonly string[]>> = {
   "literature-map": ["lit review", "themes", "sources", "synthesis"],
   "narrow-my-question": ["research question", "topic", "narrow down", "focus", "choosing a topic"],
   "pitch-story": ["pitch", "presentation", "elevator pitch", "investors"],
-  "logic-model": ["theory of change", "inputs outputs outcomes", "programme plan", "evaluation"],
+  "logic-model": ["theory of change", "inputs outputs outcomes", "programme plan", "program plan", "evaluation"],
   "interview-notes": ["interviews", "sources", "quotes", "reporting"],
   "memory-map": ["memories", "memoir", "remembering", "life events"],
   // THE SECOND WAVE (Dec 1; load-sheet-wave-2.md section 4.2, copied by script)

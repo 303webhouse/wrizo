@@ -81,6 +81,7 @@
 .reorg-pub .wz-toc-row[data-off]{ display:none; }
 /* the line in Draft's Page Settings that says where the edges show: the menu's own size (a note's 10 is under the floor) */
 :root [data-drawn]:not(#_) .wz-page-setup-note[data-seam-hint]{ font-size:var(--drawn-words); line-height:1.4; }
+.wz-page-setup-note[data-seam-hint]{ margin-bottom:10px; }   /* it touched the rule under it, in every look (Fable, Dec 24, 5:32 pm) */
 
 /* FILL THIS SPACE (MOBILE-B; figures-build-brief-dec23.md F2): in the room a figure left at a page's foot, the app's small words and its press. Revise: in the seam; Publish: before the page's foot. The words are CSS content. */
 .forward-only-editor .wz-seam.wz-seam--fill{ height:104.94px; opacity:1; }

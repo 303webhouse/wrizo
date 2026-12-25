@@ -42,8 +42,8 @@
 //
 // Run (from the repo root, no server/grant needed):
 //   node apps/desktop/scripts/harness/scrollbar-flush-source.mjs
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { srcText } from '../global-css.mjs';
 
@@ -129,6 +129,12 @@ const t5c = exceptionBlock.length > 0 && frontBarOnly(outsideException) && front
   && webkitSelectors.length === appWideAll.length + pageAll.length && exceptionRules.some(([x, b]) => x === '::-webkit-scrollbar-button' && /display:\s*none/.test(b));
 ok('T5-C [successor, thin bars]: the webkit mechanism lives inside @supports selector(::-webkit-scrollbar){} (the app-wide bar, no arrows, and the page\'s own, each with its thumb wider under the pointer and while dragged: exactly those selectors) and, outside it, in ONE named place only: styles/36-front-bar.css takes the native bar off the redesigned Front menu (width and height 0)',
   t5c, JSON.stringify({ outside: barRulesIn(outsideException), inside: webkitSelectors }));
+// T7 (Fable, Dec 24; NOMAD found the first): `scrollbar-width:thin`, or any scrollbar-color, on one element hands its bar back to the browser, whose bar has the arrow buttons Nick ruled out in every look (#128). Ten sheets had one. Every
+// sheet is read, the ones a theme fetches later too; a rule that wants another color sets --wz-sb-thumb. The one named: Arbor clears the bar of a page that is not prose while she writes (arbor-v2.css, #119).
+const NATIVE_OK = { 'arbor-v2.css': 1 };
+const sheets = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? sheets(join(dir, e.name)) : e.name.endsWith('.css') && e.name !== '02-scrollbars.css' ? [join(dir, e.name)] : []));
+const handedBack = sheets(SRC).map((f) => [basename(f), (readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').match(/scrollbar-width:\s*thin|scrollbar-color:\s*(?!auto\b)[^;}]+/g) ?? []).length]).filter(([f, n]) => n > (NATIVE_OK[f] ?? 0));
+ok('T7 [#128]: no sheet hands a scroller back to the browser\'s own bar, with its arrow buttons (scrollbar-width:thin or a scrollbar-color outside 02-scrollbars.css)', handedBack.length === 0, JSON.stringify(handedBack));
 const resetRule = exceptionRules.find(([s]) => s === EXC);
 ok('T5 [successor]: the exception RESETS scrollbar-width and scrollbar-color to auto on that element (the pseudo rules are ignored wherever either is set - the dead-code trap this ticket\'s one-mechanism note records)',
   !!resetRule && /scrollbar-width:\s*auto/.test(resetRule[1]) && /scrollbar-color:\s*auto/.test(resetRule[1]), JSON.stringify(resetRule));
@@ -175,7 +181,8 @@ ok('T5-F [#128]: the paper-toned group (.mode-scroll, .desk-frame-scroll-cap, .b
 const wrapRule = css.match(/\n\.board-canvas-wrap\{ scrollbar-gutter:stable; background:var\(--paper\); \}/);
 ok('T6: .board-canvas-wrap paints var(--paper) (the canvas\'s own surface) beside its stable gutter - the paper-toned thumb is not dark-on-dark', !!wrapRule, wrapRule ? 'found' : 'rule not found');
 {
-  const m = css.replace('background:var(--paper); }\n.board-canvas{', ' }\n.board-canvas{');
+  // (was: css.replace('background:var(--paper); }\n.board-canvas{', ' }\n.board-canvas{'); a rule of the Map Board's now stands between the two)
+  const m = css.replace('\n.board-canvas-wrap{ scrollbar-gutter:stable; background:var(--paper); }', '\n.board-canvas-wrap{ scrollbar-gutter:stable; }');
   ok('MUTANT: the wrap loses its paper background (the dark-gutter, invisible-in-Flux-light state) - T6 must go RED', m !== css && !/\n\.board-canvas-wrap\{ scrollbar-gutter:stable; background:var\(--paper\); \}/.test(m), '');
 }
 

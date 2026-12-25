@@ -133,6 +133,10 @@ interface Props {
   // data-template: the Bibliography is pure CSS on it, the Outline's numbers are drawn by store/lineRows.ts applyOutlineLens on the ROWS. `onLensKey` is the host's door
   // for the lens's own keys (the Outline's Tab / Shift+Tab / Enter): it returns true when it handled the key and called preventDefault.
   lens?: 'outline' | 'bibliography' | null;
+  /** THE VERSE PAGE (store/verse.ts; Draft and Revise only): every fifth line wears its number in the margin. */
+  verse?: boolean;
+  /** A Page whose type is Poem: a phone's keyboard is asked not to capitalize (no capital is ever made for her). */
+  poem?: boolean;
   onLensKey?: (e: KeyboardEvent) => boolean;
   // how many notes stand in the Sections before this page's, so its drawn numbers run on (store/noteMarks.ts); absent = none
   noteBase?: NoteBase;
@@ -151,7 +155,7 @@ export interface ForwardGate {
 }
 
 export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function ForwardOnlyEditor(
-  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, speakRef, onFormatKey, lens, onLensKey, gate, marksId },
+  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, speakRef, onFormatKey, lens, verse, poem, onLensKey, gate, marksId },
   ref,
 ) {
   // ITEM 112-A — the branch this flag selects is FREE-EDIT vs FORWARD-ONLY, and
@@ -919,6 +923,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
 
   // PAGE TEMPLATES - a page's template can change under a mounted editor (the picker): draw or clear the Outline's numbers now.
   useEffect(() => { const h = hostRef.current; if (h) refreshLens(h); }, [lens]);
+  useEffect(() => { const h = hostRef.current; if (h) refreshLens(h); }, [verse]);   // the verse page's numbers, switched under a mounted editor
 
   // the re-anchor below leaves a caret the writer just moved (a press, a navigation or select-all key) where they put it, until the next insert clears the note [ForwardOnlyEditor §5]
   useEffect(() => {
@@ -1145,6 +1150,8 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         ref={setRefs}
         className="forward-only-editor"
         data-template={lens ?? undefined}
+        data-verse-numbers={verse ? 'on' : undefined}
+        autoCapitalize={poem ? 'off' : undefined}
         contentEditable={!shut}
         suppressContentEditableWarning
         role="textbox"

@@ -1,0 +1,11 @@
+﻿L116 pre-deploy, 2026-12-24 17:24 MT
+train       train-l116-4 d2340dba52efc2d00660d9462221d07723186498 tree 28a51c71423dfd1ffe0514cff12c5b8c238ee5b1
+            (= d5893fef4, the paired tree, plus Fable's after-pair patch and four-reds patch: sixteen CSS lines and check files)
+live before L115 a9ad72b32, Railway 806e8144-0b86-4bba-93a6-dfb20d42e400, index-DiMzrbmE
+main        cfce85236
+server diff against live: five files (one word count; Preset From Notes' road, shut: NOTES_PRESET_ON=false); no migration, no new variable or package
+local build index-DiC5-KrV.js = the four-file run's bundle on this commit
+pair        default 51667196412 + parked 51667200024 on d5893fef4; cut-off and red files alone 51683094724, 51689165583, 51691429738, all green by their own last line
+typing      docs/evidence/l116-pair/typing-table.txt (Arbor; cleared by Fable)
+smoke before 6/6
+authority   Nick's standing yes (Dec 16); Fable cleared L116-4 (4:48 pm)

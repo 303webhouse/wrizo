@@ -57,6 +57,17 @@ export function sealRows(rows: readonly StudioRow[], pages: readonly StudioPageT
   }
   return out;
 }
+/** an event is kept only if its sentence is one whole sentence of its Page and the words that say when stand in it (FILE IT) */
+export function sealEvents(events: readonly { when: string; sentence: string; pageId: string }[], pages: readonly StudioPageText[]): { when: string; sentence: string; pageId: string }[] {
+  const byId = new Map(pages.map((p) => [p.id, p])), seen = new Set<string>();
+  return events.filter((e) => {
+    const p = byId.get(e.pageId), key = `${e.when}|${e.sentence}`;
+    if (!p || !e.when || !e.sentence.includes(e.when) || !isWholeSentence(p.text, e.sentence) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export function sealRelations(rels: readonly StudioRelation[], pages: readonly StudioPageText[]): StudioRelation[] {
   const byId = new Map(pages.map((p) => [p.id, p]));
   return rels.filter((r) => { const p = byId.get(r.pageId); return !!p && !!r.a && !!r.b && p.text.includes(r.a) && p.text.includes(r.b) && r.sentence.includes(r.a) && r.sentence.includes(r.b) && isWholeSentence(p.text, r.sentence); });
