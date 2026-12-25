@@ -10,5 +10,3 @@
 export const LAND_ATTR = 'data-nomad-land';
 const ON = false;
 export const NEW_LAND: boolean = ON || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('land') === '1');
-/** Nomad as it was, with doors and menus of its own. Drawn again it has the common ones, from the same code as the other looks, in Nick's glyphs (styles/nomad-desk.css): whatever says "not in Nomad" about a door or a menu asks this. */
-export const oldNomad = (theme: string | null | undefined): boolean => theme === 'nomad' && !NEW_LAND;

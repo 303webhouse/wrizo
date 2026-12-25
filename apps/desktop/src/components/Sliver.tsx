@@ -1,4 +1,3 @@
-import { oldNomad } from '../nomad/newLand';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useWriteQuiet } from '../flux3/jackIn';
 import { setFlourishOff, setThemeTracker, themeTrackerOn, useFlourish } from '../store/flourish';
@@ -423,7 +422,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // THE TEXT TAB BY TYPE OF PAGE (Fable, Dec 22, 9:19 pm; reorg/TypedTextTab.tsx): a typed Page in Draft takes its type's layout, and its eye stands in the foot bar (10:13 pm)
   const typed = useTypedMenus(reorgFront && frontTab === 'text' && content.kind === 'draft' && content.structure !== 'screenplay' ? front?.entry?.id : undefined, open);
   // THE TEXT MENU (EXPORT, Fable Dec 25; reorg/TextMenu.tsx): a Page of words in Draft or Revise, in Machina, Arbor and Flux; Nomad keeps the tab below. It draws its own foot, so the drawer's stands empty
-  const textMenu = reorgFront && frontTab === 'text' && !oldNomad(sliverTheme) && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && (content.structure === 'screenplay' || !!content.script))
+  const textMenu = reorgFront && frontTab === 'text' && sliverTheme !== 'nomad' && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && (content.structure === 'screenplay' || !!content.script))
     && !!front?.entry && front.entry.pageType !== 'script' && front.entry.pageType !== 'board';
   // THE ONE SET OF WORDS (Nick, Nov 30): the tabs read Text · Ink · Sections in every theme; with the switch off, a kind-head theme's first tab takes its Format word again
   const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts', names: 'scriptNames', figures: 'reorgMiddleFigures' };
@@ -859,7 +858,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
   const tab: LeftTab = content.instrument ? content.instrument.value : 'text';
   // a script's Elements tab holds the eight kinds and Tags and nothing else: no typeface, no kinds, no presets (her presets are at the head of Scenes)
   const elementsTab = v2 && content.kind === 'draft' && !!content.script;
-  const scriptFoot = elementsTab && !oldNomad(theme);   // M (Fable, Dec 25, 4:19 am): her script's Tags is the menu's foot row, at the body's end; Nomad keeps the fold under the eight
+  const scriptFoot = elementsTab && theme !== 'nomad';   // M (Fable, Dec 25, 4:19 am): her script's Tags is the menu's foot row, at the body's end; Nomad keeps the fold under the eight
   const allowed = (section: Parameters<typeof sectionAllowed>[2]): boolean => (elementsTab ? section === 'actions' : frontTab ? frontSectionAllowed(content.kind as DrawerKind, frontTab, section, frontKindHead(theme))
     : arborTab ? arborSectionAllowed(content.kind as DrawerKind, arborTab, section) : sectionAllowed(content.kind as DrawerKind, tab, section));
   // THE REORG'S FRONT MENU: the PARTS tab is the Parts list and the tools its stage offers (the stage table: Free Write is SPRINT, Draft BUILD,
@@ -871,7 +870,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
   // (it asks the table through can(), and its words sit at the file's foot, so the source reads that find each section's own gate and heading by their first appearance still find the section's: drawers-p1 D2e, I5, M)
   const can = allowed;
   // a typed Page's Text tab is not split (Fable, Dec 22, 11:02 pm): its glyphs would stand over one tab that shows everything
-  const partsHere: NomadPart[] = !oldNomad(theme) || typed ? [] : ([
+  const partsHere: NomadPart[] = theme !== 'nomad' || typed ? [] : ([
     ['font', (content.kind === 'freewrite' || content.kind === 'draft' || content.kind === 'revise') && !!content.type && can('typeface')],
     ['format', content.kind === 'draft' && !!content.format && can('format')],
     ['kind', content.kind === 'draft' && !!content.pageKind && !!content.onPickKind && can('pageKind')],

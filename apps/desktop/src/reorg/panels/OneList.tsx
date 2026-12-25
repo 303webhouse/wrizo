@@ -1,4 +1,3 @@
-import { oldNomad } from '../../nomad/newLand';
 import { useEffect, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { CategoryId, CascadeContext } from '../../components/cascade/shared';
@@ -47,7 +46,7 @@ const onLaptop = (changed: () => void): (() => void) => { const m = window.match
 
 export function OneList({ ctx, at, old }: { ctx: CascadeContext; at: OneTab; old: ReactNode }) {
   const theme = useTheme();
-  if (oldNomad(theme)) return <>{old}</>;
+  if (theme === 'nomad') return <>{old}</>;
   return <OneListBody ctx={ctx} at={at} />;
 }
 

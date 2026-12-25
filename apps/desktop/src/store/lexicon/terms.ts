@@ -253,7 +253,7 @@ export type DeskTermId =
   // THE WEB, a view of a Board (VISUAL-B, Dec 24; studio/web/; links-web-index-brief-dec24.md, A)
   | 'boardModeWeb' | 'webEmpty' | 'webTieOne' | 'webTies' | 'webNamedNone' | 'webNamedOne' | 'webNamed' | 'webOpenCard' | 'webOnly' | 'webAll'
   // THE CHARACTER SCREEN (VISUAL-B, Dec 24; reorg/character/; character-screen-brief-dec24.md)
-  | 'whoFull' | 'whoAbout' | 'whoNoLines' | 'whoNoEvents' | 'whoParent' | 'whoPartner' | 'whoChild' | 'whoAt' | 'arrowName' | 'arrowTurn' | 'arrowWord' | 'arrowRemove' | 'boardEdgeTools' | 'boardEdgeAbout' | 'boardEdgeCard' | 'boardEdgeLine' | 'boardEdgeDraw' | 'boardEdgePicture' | 'boardEdgePage' | 'boardEdgePreset' | 'boardEdgeBring' | 'boardEdgeFeedback' | 'boardViewCards' | 'boardViewFamily' | 'boardViewMore' | 'cardWriteThis' | 'boardViewFilter' | 'boardViewMap' | 'boardViewTimeline' | 'boardViewStoryboard' | 'boardViewOutline' | 'boardViewWalk' | 'boardViewTable' | 'boardViewWeb' | 'boardConnectPage' | 'whoSeatOf'
+  | 'whoFull' | 'whoAbout' | 'whoNoLines' | 'whoNoEvents' | 'whoParent' | 'whoPartner' | 'whoChild' | 'whoAt' | 'arrowName' | 'arrowTurn' | 'arrowWord' | 'arrowRemove' | 'boardEdgeTools' | 'boardEdgeAbout' | 'boardEdgeCard' | 'boardEdgeLine' | 'boardEdgeDraw' | 'boardEdgePicture' | 'boardEdgePage' | 'boardEdgePreset' | 'boardEdgeBring' | 'boardEdgeFeedback' | 'boardViewCards' | 'boardViewFamily' | 'boardViewMore' | 'cardWriteThis' | 'boardViewFilter' | 'boardViewMap' | 'boardViewTimeline' | 'whoSeatOf'
   // THE SCRIPT CHANGED (VISUAL-B, Dec 24; components/board/SheetDot.tsx)
   | 'sheetChanged'
   // KINDS AND FIELDS ON A CARD (reorg/CardFields.tsx; mockup G22a)
@@ -463,7 +463,7 @@ export type DeskTermId =
   // Shelf structurally never has). 'boardPinToBoard' is the Shelf's own
   // selected-card action (reuses PinToBoardSheet verbatim; the label
   // mirrors 'pageFacePin' — same verb, a second doorway to it).
-  | 'boardHomeLabelShelf' | 'shelfBoardEmpty' | 'trashBoardEmpty'
+  | 'boardHomeLabelShelf' | 'shelfBoardEmpty'
   // B2 S5 gave the Board's Add flow "Existing page…" beside FX6's New page
   // card. (The Page pop-out's own "New Journal Entry" action, added here by
   // B2 S5, was RETIRED by FX15 S3 — dead SV6 vocabulary; see CascadePanels.)

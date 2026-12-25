@@ -121,7 +121,7 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, i
           <RailBox id={r.id} name={r.name} size="row" />
           <span className="wz-reorg-row-text">
             <span className="wz-reorg-row-name">{r.name}</span>
-            <span className="wz-reorg-row-meta" data-reorg-docs={r.docs}>{r.docs ? fillN(t(r.docs === 1 ? 'reorgDocOne' : 'reorgDocMany'), r.docs) : null}</span>
+            <span className="wz-reorg-row-meta" data-reorg-docs={r.docs}>{fillN(t(r.docs === 1 ? 'reorgDocOne' : 'reorgDocMany'), r.docs)}</span>
           </span>
         </button>
         {inList ? (<>

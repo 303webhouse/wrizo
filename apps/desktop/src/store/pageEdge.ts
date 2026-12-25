@@ -1,13 +1,12 @@
 // THE EDGE'S SIZES (piece A of the menu build brief; Fable, Dec 25, 1:58 am). Three icons a side stand on the Page's edges, and an open menu stands beyond them, away from the Page. The lane between the Page and an open
 // menu is therefore the icons' own width; it was the old handle's 16. Everything that gives a menu its room asks here: components/DeskFrame.tsx (a Page), store/scriptYield.ts (a script), components/Tutor.tsx (the Back menu).
-// Squares of 46, 36 below a window of 1600, 44 for a finger; with names on the icons 72 by 66, 64 by 54 below 1600 ("Sections" and "Feedback" are 57 wide at 13 px). Nomad has it too since it was drawn again (nomad/newLand.ts).
+// Squares of 46, 36 below a window of 1600, 44 for a finger; with names on the icons 72 by 66, 64 by 54 below 1600 ("Sections" and "Feedback" are 57 wide at 13 px). Nomad keeps its own ways in until it is drawn again.
 import { useSyncExternalStore } from 'react';
-import { oldNomad } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
 import { railNamesOn, watchRailNames } from '../reorg/railNames';
 
 export const HANDLE_LANE = 16;   // .wz-sliver-grip / .wz-tutor-grip as they were: the lane where the Edge does not stand
-export const edgeHere = (theme: string | null | undefined): boolean => !oldNomad(theme) && !!reorgFor(theme ?? null);
+export const edgeHere = (theme: string | null | undefined): boolean => theme !== 'nomad' && !!reorgFor(theme ?? null);
 const finger = (): boolean => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
 /** One square, from the window's width, the names switch and the pointer. */

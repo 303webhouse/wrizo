@@ -526,7 +526,6 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         onChangeRef.current(snap.text);
         mk?.afterStep(snap);
         redecorate(snap.text, snap.caret);
-        window.dispatchEvent(new CustomEvent('wz-track-refresh'));   // no input event comes of an Undo: Track Changes' signs and list, which read her words at a pause, are told (reorg/TrackChanges.tsx)
       };
       // WRITING-SURFACE S0 STEP 2 - Ctrl/Cmd+B/I/U: only where the host supplied a formatter, and always owning the keystroke
       // then (so the browser's own contenteditable bold never runs and gets discarded by the next redecorate).

@@ -28,7 +28,6 @@ import { BoardEditor } from '../BoardEditor';
 import { BoardTextBox } from '../board/BoardBoxes';
 import { InkTip } from '../ink/InkTip';
 import { NoteGlyph } from './NoteGlyph';
-import { BlankNote } from './BlankNote';
 import type { JournalEntry } from '../../types';
 import { useRoomSearch } from '../../reorg/search/RoomSearch';
 
@@ -122,7 +121,6 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
   const [want, setWant] = useState('');
   const [said, setSaid] = useState<{ line: string; undo?: () => boolean } | null>(null);
   const [editing, setEditing] = useState<CardAt | null>(null);
-  const [blank, setBlank] = useState<CardAt | null>(null);   // the note she is typing in the blank one (BlankNote)
   const [limit, setLimit] = useState(BATCH);
   const [end, setEnd] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -136,7 +134,7 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
     return () => watch.disconnect();
   }, [end, limit]);
   const editingRef = useRef(false);
-  editingRef.current = !!editing || !!blank;
+  editingRef.current = !!editing;
   // while a note's editor is open the notes behind it are left as they are, so her typing never re-reads them
   useEffect(() => subscribe(() => { if (!editingRef.current) setTick((n) => n + 1); }), []);
   const foot = useRef<HTMLDivElement>(null);
@@ -262,23 +260,20 @@ function Home({ entry, onBoard }: { entry: JournalEntry; onBoard: () => void }) 
     <div ref={root} className={`wz-tagview wz-noteshome${framed ? ' is-framed' : ''}`} data-notes-home={view} onKeyDown={onKeyDown}>
       <div className="wz-tagview-head">
         {!framed && <h1 className="wz-tagview-tag">{t('drawerPlaceNotes')}</h1>}
-        {/* the count and This Project / Everything come with the first note: with none anywhere there is nothing to count or choose between */}
-        {notes.length > 0 && <span className="wz-tagview-count" data-notes-count>{notes.length === 1 ? t('notesCountOne') : fill(t('notesCount'), { n: notes.length })}</span>}
-        {all.length > 0 && <div className="wz-noteshome-reach" role="group" aria-label={t('reorgSearchReachLabel')}>
+        <span className="wz-tagview-count" data-notes-count>{notes.length === 1 ? t('notesCountOne') : fill(t('notesCount'), { n: notes.length })}</span>
+        <div className="wz-noteshome-reach" role="group" aria-label={t('reorgSearchReachLabel')}>
           {(['project', 'all'] as const).map((r) => (
             <button key={r} type="button" data-notes-reach={r} aria-pressed={effective === r} disabled={r === 'project' && !inProject} onClick={() => { clear(); setLimit(BATCH); setReach(r); }}>{t(r === 'project' ? 'reorgSearchReachProject' : 'reorgSearchReachAll')}</button>
           ))}
-        </div>}
+        </div>
         <div className="wz-noteshome-doors">
           {!framed && views}
           {holdsMore() && <button type="button" data-notes-as-board aria-label={t('notesAsBoard')} title={t('notesAsBoard')} onClick={onBoard}><Icon of="board" /></button>}
           <button type="button" data-notes-add aria-label={t('notesNew')} title={t('notesNew')} onClick={openNewNote}><NoteGlyph size={18} /></button>
         </div>
       </div>
-      <div className={view === 'list' ? 'wz-tagview-grid wz-noteshome-list' : 'wz-tagview-grid'}>
-        {(notes.length === 0 || blank) && <BlankNote key="blank" at={blank} onMade={(at) => { setBlank(at); setTick((n) => n + 1); }} onLeave={() => { setBlank(null); setTick((n) => n + 1); }} />}
-        {notes.slice(0, limit).filter((n) => !blank || keyOf(atOf(n)) !== keyOf(blank)).map(face)}
-      </div>
+      {notes.length === 0 && <div className="wz-tagview-none">{t(effective === 'project' && all.length > 0 ? 'notesNoneHere' : 'notesNone')}</div>}
+      <div className={view === 'list' ? 'wz-tagview-grid wz-noteshome-list' : 'wz-tagview-grid'}>{notes.slice(0, limit).map(face)}</div>
       {limit < notes.length && <div ref={setEnd} className="wz-tagview-more" aria-hidden="true" />}
 
       <div className="wz-tagview-foot" ref={foot}>

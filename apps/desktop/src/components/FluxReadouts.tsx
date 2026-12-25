@@ -50,15 +50,14 @@ export function FluxReadouts({ entry, surface }: { entry: JournalEntry | null; s
 }
 
 // FLUX V2 - the board's frame: the same grid ring and corner brackets the page wears, over the board's own canvas, and the board's own hint line. Flux only.
-/** `bare`: the frame without its hint, for the Trash and the Shelf, which are not Boards she drags and connects on. */
-export function FluxBoardFrame({ bare }: { bare?: boolean }) {
+export function FluxBoardFrame() {
   const theme = useTheme();
   if (theme !== 'flux') return null;
   return (
     <div className="flux-readouts flux-board-frame chrome-fade" data-flux-board-frame="true" aria-hidden="true">
       <div className="flux-frame" />
       <div className="flux-brackets" data-acquire="false" />
-      {!bare && <div className="flux-readout flux-readout-hint">{hintFor('board')}</div>}
+      <div className="flux-readout flux-readout-hint">{hintFor('board')}</div>
     </div>
   );
 }

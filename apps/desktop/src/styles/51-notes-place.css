@@ -76,9 +76,3 @@
   .wz-tagview-host{ --frame-max:2200px; }   /* the frame's own cap (1720 px) is what held the column; this lifts it on these two screens only, and the cascade anchor reads the same token, so its left edge follows */
   :root[data-theme] .wz-cascade-panel.wz-cascade-panel.wz-cascade-panel[data-category='journal']:not([data-visible='false']){ width:min(400px, var(--wz-rail-room, 400px)); max-width:min(400px, var(--wz-rail-room, 400px)); }
 }
-
-/* THE BLANK NOTE (the menus, piece P): with nothing to show, one note to type in at once, in the dress and the letter size of her own */
-.wz-noteshome-blank.wz-noteshome-blank{ cursor:text; }
-.wz-noteshome-blank textarea{ display:block; width:100%; box-sizing:border-box; min-height:84px; margin:0; padding:0; resize:none; overflow:hidden; border:0; outline:none; background:transparent; color:inherit; font-family:var(--font-prose); font-size:13px; line-height:1.5; }
-.wz-noteshome-blank textarea::placeholder{ color:var(--text-mid); }
-.wz-noteshome-blank:focus-within{ border-color:var(--accent-rest); }

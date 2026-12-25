@@ -210,8 +210,8 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
         <NotesHere pageId={page.id} onOpen={(n) => { const pid = page.id; flushNow(); startBoardTrip(pid, n.boardId); navigate(`/page/${n.boardId}`); }} />
       )}
       {/* BRING IN, ON A BOARD (VISUAL-B; the menu build, piece H; Fable, Dec 25, 1:58 am): Connect Page's second home. The top row's own list opens (its button is out of sight there) */}
-      {!!snap && ['machina', 'plateau', 'flux'].includes(document.documentElement.getAttribute('data-theme') ?? '') && (
-        <button type="button" className="wz-graft-add" data-bring-connect="" onClick={() => { document.querySelector<HTMLButtonElement>('[data-top-connect]')?.click(); }}>{t('boardConnectPage')}</button>
+      {!!snap && ['machina', 'plateau', 'flux'].includes(document.documentElement.getAttribute('data-theme') ?? '') && !!back && (
+        <button type="button" className="wz-graft-add" data-bring-connect="" onClick={() => { document.querySelector<HTMLButtonElement>('[data-top-connect]')?.click(); }}>{t('reorgTopConnect')}</button>
       )}
       {boardTabEmpty && <div className="wz-graft-none" data-graft-none="board" data-proposed-words="">{t('graftNoBoards')}</div>}
       {(only !== 'board' || boardTabEmpty) && !(backGroups && page) && (() => { const add = (

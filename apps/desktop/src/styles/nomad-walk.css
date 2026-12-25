@@ -303,7 +303,6 @@
 :root[data-nomad][data-theme='nomad'] .import-draft .import-kind:is(:hover, :focus-visible){ background:var(--nomad-tone-over); }
 :root[data-nomad][data-theme='nomad'] .import-draft .import-kind.sel{ border-color:transparent; background:var(--nomad-lit); box-shadow:0 0 0 1.5px var(--nomad-act); }
 :root[data-nomad][data-theme='nomad'] .import-draft .import-kind.sel .import-kind-label{ color:var(--nomad-act-word); }
-:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .import-draft .import-kind.sel .import-kind-label{ color:var(--nomad-ink); }   /* by day a chosen thing keeps its words in ink and wears the act color on its ring (Fable, Dec 19): the act color read 4.38 here (Fable, Dec 25) */
 :root[data-nomad][data-theme='nomad'] .import-draft .btn-brass{ border:0; border-radius:999px; box-shadow:none; background:var(--nomad-ink); color:var(--nomad-ground); }
 :root[data-nomad][data-theme='nomad'] .import-draft .btn-brass:is(:hover, :active):not(:disabled){ background:color-mix(in srgb, var(--nomad-ink) 86%, var(--nomad-ground)); color:var(--nomad-ground); }
 :root[data-nomad][data-theme='nomad'] .import-draft .btn-brass:disabled{ background:var(--nomad-tone); color:var(--nomad-muted); }
