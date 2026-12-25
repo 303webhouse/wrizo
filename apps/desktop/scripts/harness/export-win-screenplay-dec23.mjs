@@ -212,7 +212,9 @@ await withHarness(async (app) => {
   await choose('pdf-page', 1200);
   const placeholder = await ev("document.querySelector('[data-export-name]')?.getAttribute('placeholder') ?? null");
   const page = await download(() => press('[data-export-quick="pdf-page"]', 300));
-  const pageBase = `Tidebreak - Act One (${ids.a1.slice(-6)})`;
+  // SUPERSEDED (EXPORT, Dec 25; Fable: "no code in a name she sends to a producer"). SW3 asks what it asked, of the name without the code. As it stood:
+  //> const pageBase = `Tidebreak - Act One (${ids.a1.slice(-6)})`;
+  const pageBase = 'Tidebreak - Act One';
   const ftnText = ftn.buf ? ftn.buf.toString('utf8') : '';
   const pagePdf = page.buf ? readPdf(page.buf) : [];
   ok('SW3 each arrow exports its own file at once, under the writer\'s name, which the field shows',
