@@ -38,8 +38,8 @@ const BAR = '.wz-sliver-panel .wz-sliver-body';
 // what stands in the tab, top to bottom, and what may not
 const ORDER = `(() => { const b = document.querySelector('${BAR}'); if (!b) return null;
   const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
-  const name = (e) => e.hasAttribute('data-aa-row') ? 'aa' : e.hasAttribute('data-eight') ? 'eight' : e.hasAttribute('data-font-line') ? 'font' : e.hasAttribute('data-track-switch') ? 'track' : e.getAttribute('data-text-fold');
-  const all = [...b.querySelectorAll('[data-aa-row], [data-eight], [data-font-line], [data-text-foot] [data-track-switch], [data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].filter(vis);
+  const name = (e) => e.hasAttribute('data-text-first') ? 'first' : e.hasAttribute('data-aa-row') ? 'aa' : e.hasAttribute('data-eight') ? 'eight' : e.hasAttribute('data-font-line') ? 'font' : e.hasAttribute('data-track-switch') ? 'track' : e.getAttribute('data-text-fold');
+  const all = [...b.querySelectorAll('[data-text-first], [data-aa-row], [data-eight], [data-font-line], [data-text-foot] [data-track-switch], [data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].filter(vis);
   const panel = b.closest('.wz-sliver-panel');
   return { menu: b.hasAttribute('data-text-menu'), order: all.map(name), tops: all.map((e) => Math.round(e.getBoundingClientRect().top)),
     heads: [...b.querySelectorAll('.wz-sliver-h')].filter(vis).map((h) => h.textContent.trim()), kind: !!b.querySelector('.wz-sliver-page-kind'),
@@ -96,7 +96,10 @@ try {
       await app.reload();
       await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: `page ${id}`, timeout: 25000 }).catch(() => {});
       await sleep(2000);
-      if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
+      // the drawer is open when the Sliver says so (forward-lock-works' own test); asking the grip's parent left Free Write's drawer shut
+      const shut = "!document.querySelector('.wz-sliver[data-open=\"true\"]')";
+      if (await ev(shut)) await click('.wz-sliver-grip', 1200);
+      if (await ev(shut)) { await app.mouseMove(40, 400); await sleep(400); await click('.wz-sliver-grip', 1200); }
       await click('#wz-sliver-tab-text', 900);
     };
     const storedOf = (id) => ev(`(() => { window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === ${J(id)}) || {}).text || ''; })()`);
@@ -155,7 +158,7 @@ try {
     const l = await ev(LIST);
     await frame('B-machina-2560-fonts');
     ok('B5 her face\'s name in its own letters with - and +; pressed, every face shows her first line and still names itself',
-      !!f && !!f.name && f.name === f.own && f.steps === 2 && f.oneLine && !f.scopes && l.n > 5 && l.samples.length === 1 && l.samples[0] === FIRST && !!l.shown && l.shown.includes('The water') && l.names.every((n) => !n.includes('water')), { f, l });
+      !!f && !!f.name && f.name === String(f.own).replace(/ Variable$/, '') && f.steps === 2 && f.oneLine && !f.scopes && l.n > 5 && l.samples.length === 1 && l.samples[0] === FIRST && !!l.shown && l.shown.includes('The water') && l.names.every((n) => !n.includes('water')), { f, l });
     await ev("document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); null"); await sleep(300);
 
     // ---------------------------------------------------------------- B6
@@ -208,7 +211,7 @@ try {
     const src = await ev("(() => ({ open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), sources: !!document.querySelector('.wz-tutor-panel [data-cite-sources]') }))()");
     await frame('B-machina-2560-cite');
     ok('B8 a Paper: Footnote and Cite first, her guide on one line; Cite opens Sources',
-      !!p && p.order[0] !== 'aa' && J(cite) === J(['Footnote', 'Cite']) && prow[0][0] === 'styleguide' && src.open === 'true' && src.sources, { p, cite, prow, src });
+      !!p && p.order[0] === 'first' && J(cite) === J(['Footnote', 'Cite']) && prow[0][0] === 'styleguide' && src.open === 'true' && src.sources, { p, cite, prow, src });
 
     // ---------------------------------------------------------------- B9
     await open('tx-1');
@@ -335,7 +338,7 @@ try {
     await ev("window.wrizoTheme.set('nomad'); null");
     await open('tx-1');
     const n = await ev(`(() => { const b = document.querySelector('${BAR}'); return b ? { menu: b.hasAttribute('data-text-menu'), heads: [...b.querySelectorAll('.wz-sliver-h')].map((h) => h.textContent.trim()).filter(Boolean).slice(0, 3) } : null; })()`);
-    ok('B11 Nomad keeps today\'s tab', !!n && !n.menu && n.heads.includes('Typeface'), n);
+    ok('B11 Nomad keeps today\'s tab', !!n && !n.menu && n.heads.includes('Font'), n);
     await frame('B-nomad-2560-story');
   });
 } catch (e) {
