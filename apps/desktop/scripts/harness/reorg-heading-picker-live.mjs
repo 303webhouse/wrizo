@@ -51,7 +51,8 @@ async function openAt(app, theme, reorg) {
     await app.evalJs("[...document.querySelectorAll('.desk-mode-tab')].find((b) => /draft|build/i.test(b.getAttribute('data-mode-key') || ''))?.click(); null"); await sleep(900);
   }
   if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700); }
-  await app.evalJs("document.getElementById('wz-sliver-tab-text')?.click(); null"); await sleep(300);
+  // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+  await app.evalJs("document.querySelector('#wz-sliver-tab-text:not([aria-selected=\"true\"])')?.click(); null"); await sleep(300);
 }
 const openFold = async (app) => { await app.evalJs(`(() => { const b = document.querySelector('.wz-sliver [data-text-fold="paragraph"]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); return null; })()`); await sleep(300); };
 // the caret in a line (by its first words), or the whole page selected

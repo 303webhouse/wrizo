@@ -91,7 +91,8 @@ try {
         // the Page: the Front menu (Text tab) and the Back menu open, the headers' text field on
         await up(theme, W, H, '/page/w-ch1');
         if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
-        await click('#wz-sliver-tab-text', 600);
+        // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+        await click('#wz-sliver-tab-text:not([aria-selected="true"])', 600);
         await ev(`(() => { const body = document.querySelector('[data-text-fold-body="pagesetup"]'); if (!body || !body.getClientRects().length) { const f = document.querySelector('[data-text-fold-wrap="pagesetup"] .reorg-text-fold-btn'); if (f) f.click(); } return true; })()`);
         await sleep(500);
         await ev(`(() => { const c = document.querySelector('[data-text-fold-body="pagesetup"] [data-switch="headers"][aria-checked="false"]'); if (c) c.click(); return !!c; })()`);

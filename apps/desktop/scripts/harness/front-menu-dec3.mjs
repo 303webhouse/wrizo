@@ -78,7 +78,8 @@ await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
     await sleep(1200);
     await click(app, '.wz-sliver-grip'); await sleep(900);
-    await click(app, '#wz-sliver-tab-text'); await sleep(600);
+    // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+    await click(app, '#wz-sliver-tab-text:not([aria-selected="true"])'); await sleep(600);
 
     // a long tab (Machina's) is read at its end: the foot stands there
     // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): no headings, no Find (Search holds it), no command icons; the style picker is the row of Aa's and Page Settings a row at the foot). As the lines stood, verbatim:

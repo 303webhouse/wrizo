@@ -100,7 +100,8 @@ try {
       const shut = "!document.querySelector('.wz-sliver[data-open=\"true\"]')";
       if (await ev(shut)) await click('.wz-sliver-grip', 1200);
       if (await ev(shut)) { await app.mouseMove(40, 400); await sleep(400); await click('.wz-sliver-grip', 1200); }
-      await click('#wz-sliver-tab-text', 900);
+      // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+      await click('#wz-sliver-tab-text:not([aria-selected="true"])', 900);
     };
     const storedOf = (id) => ev(`(() => { window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === ${J(id)}) || {}).text || ''; })()`);
     const untilStored = async (id, test) => { let t = ''; for (let i = 0; i < 25; i += 1) { t = await storedOf(id); if (test(t)) return t; await sleep(200); } return t; };

@@ -71,7 +71,8 @@ try {
       await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: `page ${k}`, timeout: 25000 }).catch(() => {});
       await sleep(2000);
       if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
-      await click('#wz-sliver-tab-text', 900);
+      // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+      await click('#wz-sliver-tab-text:not([aria-selected="true"])', 900);
     };
     // [EXPORT, Dec 25] the Text menu's own reading: what it shows, what More Tools holds, what the eye brought back, and its layout
     const READTM = "(() => { const m = document.querySelector('.wz-sliver-panel .wz-sliver-body[data-text-menu]'); if (!m) return null; const names = (root) => root ? [...root.querySelectorAll('[data-tool], [data-eyed]')].map((e) => e.getAttribute('data-tool') || e.getAttribute('data-eyed')) : []; const extra = m.querySelector('[data-typed-extra]'); const eye = m.closest('.wz-sliver-panel').querySelector('[data-eye]'); return { aas: [...m.querySelectorAll('[data-aa-row] > button')].map((b) => b.getAttribute('data-para-pick') || (b.hasAttribute('data-scene-break') ? 'break' : b.getAttribute('data-format-glyph'))), eight: m.querySelectorAll('[data-eight] button').length, font: !!m.querySelector('[data-font-line] .wz-type-face'), first: [...m.querySelectorAll('[data-text-first] button')].map((b) => b.getAttribute('data-note-pick') || (b.hasAttribute('data-text-cite') ? 'cite' : '?')), more: names(m.querySelector('.reorg-tm-tools')), symbols: !!m.querySelector('[data-text-fold=\"symbols\"]'), extra: names(extra), eyes: extra ? extra.querySelectorAll('[data-eyed] .reorg-eyed-mark').length : 0, eye: eye ? eye.textContent : null, on: eye ? eye.getAttribute('aria-pressed') : null, whole: [...m.querySelectorAll('.reorg-tm-run')].every((g) => new Set([...g.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => Math.round(b.getBoundingClientRect().top))).size <= 1) }; })()";
@@ -151,7 +152,7 @@ try {
       await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'the Doc', timeout: 25000 }).catch(() => {});
       await sleep(2000);
       if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
-      await click('#wz-sliver-tab-text', 900);
+      await click('#wz-sliver-tab-text:not([aria-selected="true"])', 900);
       const l = await ev(LAYOUT);
       // PARKED (EXPORT, Dec 25: a typed Page's Text tab is the Text menu too (menu-review brief, piece B)). As the lines stood, verbatim:
       //   ok(`C1 [${W}] one column: every block the same left and width; the face box and the size on one line`, !!l && l.column === 'narrow' && l.segs.length === 2 && l.segs[0][0] === l.segs[1][0] && l.segs[0][1] === l.segs[1][1] && l.line !== null && l.line <= 4, l);
@@ -179,7 +180,7 @@ try {
         await sleep(400);
         if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
       }
-      await click('#wz-sliver-tab-text', 900);
+      await click('#wz-sliver-tab-text:not([aria-selected="true"])', 900);
       const n = await ev(NOMAD);
       ok(`N [nomad, ${how}] no splitter over a typed tab; the face box stands, not the open list, on one line with the size`, !!n && n.typed && !n.parts && n.face && !n.list && n.line !== null && n.line <= 4, n);
       ok(`N2 [nomad, ${how}] it is that menu; the face box has its width with the size at its right and nothing lying over anything; the Style Guide, then Format, then Font under its word; the row of four are signs`,

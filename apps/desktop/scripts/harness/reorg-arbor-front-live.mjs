@@ -67,7 +67,8 @@ async function open(app, id, { w = 1366, lift = LIFT, arbor2 = true, room = null
   if (room) { await app.evalJs(`document.documentElement.setAttribute('data-room', ${q(room)}); null`); await sleep(700); }
 }
 const drawer = async (app) => { if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700); } };
-const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-sliver-tab-${id}')?.click(); null`); await sleep(500); };
+// [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+const tab = async (app, id) => { await app.evalJs(`(() => { const b = document.getElementById('wz-sliver-tab-${id}'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-sliver[data-open="true"]'))) b.click(); })(); null`); await sleep(500); };
 const leaveFreeWrite = async (app) => { await app.evalJs("(() => { const el = [...document.querySelectorAll('button, a, [role=tab]')].find((b) => /^\\s*draft\\s*$/i.test(b.textContent || '')); if (el) el.click(); return null; })()"); await sleep(900); };
 const ratioJs = "const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); }; const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };";
 

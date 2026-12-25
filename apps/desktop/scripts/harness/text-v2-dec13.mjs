@@ -74,7 +74,8 @@ async function openAt(app, id, v2, theme = 'machina') {
   await sleep(900);
   await app.evalJs('document.querySelector(\'.reorg-top .desk-mode-tab[data-mode-key="draft"]\')?.click(); null'); await sleep(900);
   if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700); }
-  await app.evalJs("document.getElementById('wz-sliver-tab-text')?.click(); null"); await sleep(400);
+  // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+  await app.evalJs("document.querySelector('#wz-sliver-tab-text:not([aria-selected=\"true\"])')?.click(); null"); await sleep(400);
 }
 const openFolds = (app) => app.evalJs(`(() => { for (const b of document.querySelectorAll('.wz-sliver [data-text-fold]')) if (b.getAttribute('aria-expanded') !== 'true') b.click(); return null; })()`).then(() => sleep(350));
 async function entry(app, id, until) {

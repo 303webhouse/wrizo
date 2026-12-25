@@ -69,7 +69,8 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
 
     // ---- A: the Actions ----
     await menuOpen();
-    await press(q('#wz-sliver-tab-text'), 600);
+    // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+    await press(q('#wz-sliver-tab-text:not([aria-selected="true"])'), 600);
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The four Actions are the new tab's icons; A1 to A4 read them as they read the old four.) As it stood, verbatim:
 //     const act = (i) => `[...document.querySelectorAll('.wz-sliver-panel .wz-actions .wz-action-btn')].filter((e) => e.getClientRects().length)[${i}]`;
 //     const acts = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-actions .wz-action-btn')].filter((e) => e.getClientRects().length).map((b) => ({ text: b.innerText.trim(), label: b.getAttribute('aria-label'), icon: !!b.querySelector('svg'), title: b.getAttribute('title') }))");
@@ -172,7 +173,8 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. Machina opens Page Setup from the foot's icon.) As it stood, verbatim:
 //     await press(q('#wz-sliver-tab-text'), 600);
 //     if (!(await setupThere())) {
-    await press(q('#wz-sliver-tab-text'), 600);
+    // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+    await press(q('#wz-sliver-tab-text:not([aria-selected="true"])'), 600);
     if (await ev("!!document.querySelector('.wz-sliver-panel [data-v2-setup]')")) await press(q('.wz-sliver-panel [data-v2-setup]'), 700);
     // POLISH, Dec 18 (Nick's word of 11:03 am, Fable's order of 12:10 pm): there is no foot icon now; Page Setup is a fold on the Text tab, in every theme. The line above finds no icon and presses nothing.
     if (await ev("!!document.querySelector('.wz-sliver-panel [data-text-fold=\"pagesetup\"]')")) await press(q('.wz-sliver-panel [data-text-fold="pagesetup"]'), 700);

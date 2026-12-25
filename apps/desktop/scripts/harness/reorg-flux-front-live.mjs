@@ -87,7 +87,8 @@ async function open(app, id, { w = 1366, lift = LIFT, flux3 = true, theme = 'flu
   worn.push([theme, await app.evalJs("document.documentElement.getAttribute('data-theme')")]);
 }
 const drawer = async (app) => { if (!(await app.evalJs("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700); } };
-const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-sliver-tab-${id}')?.click(); null`); await sleep(450); };
+// [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+const tab = async (app, id) => { await app.evalJs(`(() => { const b = document.getElementById('wz-sliver-tab-${id}'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-sliver[data-open="true"]'))) b.click(); })(); null`); await sleep(450); };
 // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
 //> const kindMenu = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs(press('[data-doc-kind]')); await sleep(350); } };
 const kindMenu = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs(press('[data-doc-menu-item="special"]')); await sleep(300); await app.evalJs(press('[data-doc-kind]')); await sleep(350); } };

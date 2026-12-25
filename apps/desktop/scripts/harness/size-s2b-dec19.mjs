@@ -62,7 +62,9 @@ try {
         const arbor = theme.id === 'plateau';
         try {
           await up(theme, size);
-          await click('.wz-sliver-grip', 1300); await click('#wz-sliver-tab-text', 600);
+          // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+          if (await ev("!document.querySelector('.wz-sliver[data-open=\"true\"]')")) await click('.wz-sliver-grip', 1300);
+          await click('#wz-sliver-tab-text:not([aria-selected="true"])', 600);
           for (const f of ['[data-text-fold="pagesetup"]', '[data-text-fold="sectionsetup"]']) await click(f, 400);
           await click('.wz-tutor-grip', 1300);
           const m = await ev(MEASURE);
