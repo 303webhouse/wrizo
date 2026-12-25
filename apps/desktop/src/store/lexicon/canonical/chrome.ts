@@ -546,6 +546,14 @@ export const CANONICAL_CHROME = {
   findPages: 'Pages',
   findPageNotes: 'Notes for This Page',
   findFeedback: 'Feedback',
+  findWordGoal: 'Word Goal and Timer',
+  findSession: 'Session',
+  findPageFoot: 'Under the Page',
+  findContents: 'Contents',
+  findShowPhone: 'Show on the Phone',
+  findOnPhone: 'On your phone: Hand Over, then Show',
+  findPrivacy: 'Privacy',
+  findHighlight: 'Highlight',
   pageActCopyWordSet: 'copy',
   // THE IMPORT DOOR (TRUST, Dec 19): the row in the Projects pop-out and the words of the screen it opens, moved out of pages/ImportDraft.tsx whole
   reorgImportDraft: 'Import a Draft',
@@ -2584,6 +2592,7 @@ export const CANONICAL_CHROME = {
   reorgEyeShown: '{n} Shown',
   // THE FIGURES TAB (Figures tip 1b, Dec 23)
   figuresHead: "Figures",
+  figuresOnPage: "On This Page",
   figuresNone: "A picture, a table or a chart you add shows here.",
   figuresPicture: "Picture",
   figuresAnother: "Another Picture",
@@ -4158,5 +4167,4 @@ export const CANONICAL_CHROME = {
   reorgPageLetter: 'Letter',
   reorgSceneBreak: 'Scene Break',
   reorgAaQuote: 'Quote',
-  settingsNoErasing: 'No Erasing in Free Write',
 } satisfies Partial<Record<DeskTermId, string>>;
