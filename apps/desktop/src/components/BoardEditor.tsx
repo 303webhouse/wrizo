@@ -1072,6 +1072,7 @@ export function BoardEditor({ id }: { id: string }) {
       setBoxes(next);
       landingRef.current = null;
       setBoardMode('open');
+      showFrom(made[0].id);
       return;
     }
     const plans = row.preset === 'beats' ? plansHere() : [];
@@ -1083,6 +1084,7 @@ export function BoardEditor({ id }: { id: string }) {
     setBoxes(next);
     landingRef.current = null;
     setBoardMode('open');
+    if (newBoxes[0]) showFrom(newBoxes[0].id);   // under her Cards the new sheets were out of sight, and the press seemed to do nothing (Fable, Dec 25)
   };
 
   // A DEAL LANDS AT THE BOARD'S LEFT, which the open Front menu covers on a Board whose menus open inward: the menu shuts, so she sees what she dealt
