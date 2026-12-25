@@ -65,7 +65,8 @@ await withHarness(async (app) => {
     await ev(`(() => { const W = window; const p = W.wrizoCreateProject('The Ninth Boat ${tag}');
       W.wrizoCreateJournalPage({ id: ${J(id)}, text: ${J(S1.map((x) => x[1]).join('\n\n'))}, ${prose ? '' : "pageType: 'script', "}projectId: p.id, origin: 'project', source: 'page', orderIndex: 0 }); ${prose ? '' : `W.wrizoPatchEntry(${J(id)}, { script: ${J(docOf(id, S1))} });`}
       W.wrizoFlushNow(); return null; })()`);
-    await ev(`history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
+    // Nomad as it was has doors and menus of its own; drawn again (nomad/newLand.ts, ?land=1) it has the common ones, which are what this asks of
+    await ev(`history.replaceState(null, '', '/?reorg=1${theme === 'nomad' ? '&land=1' : ''}#/page/${id}'); null`);
     await fresh();
     const there = await until(`!!document.querySelector(${J(prose ? '.forward-only-editor' : '.script-sheet .script-el')}) && !!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')`, 'the page', 60000);
     if (!there) unreached.push(`${theme} ${width}: the page`);
