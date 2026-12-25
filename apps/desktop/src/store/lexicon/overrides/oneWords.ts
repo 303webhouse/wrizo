@@ -604,6 +604,13 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   importPickTitle: 'Which project?',
   importPickNone: 'No projects yet — begin a project first.',
   // her Index: a Card is a Card, and a page of a file is a page, in every theme
+  // THE TEXT MENU (EXPORT; Fable, Dec 25, 2:44 am: "no, one set of words ... Flux says Page Settings and Tags, in Flux's letters"; 2:51: "both capitals in Arbor and Flux"): the words this menu
+  // shows, the same in every look. As the looks had them: Arbor "Page settings" / "Section settings"; Flux "Frame settings" / "Section settings" / "Insert symbol" / "Flags" / "Add a flag".
+  reorgDocPageSetup: 'Page Settings',
+  reorgDocSectionSetup: 'Section Settings',
+  reorgTextSymbols: 'Insert Symbol',
+  actionTags: 'Tags',
+  pageFaceAddTag: 'Add a tag',
   idxFromCards: { a: 'Names From My Cards', f: 'Names From My Cards', m: 'Names From My Cards' },
   idxNoCardNames: { a: 'No name from your Cards stands in these words.', f: 'No name from your Cards stands in these words.', m: 'No name from your Cards stands in these words.' },
   idxPagesNote: { a: 'The app finds the page numbers from the same page breaks your files use.', f: 'The app finds the page numbers from the same page breaks your files use.', m: 'The app finds the page numbers from the same page breaks your files use.' },

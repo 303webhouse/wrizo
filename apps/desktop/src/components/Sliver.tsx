@@ -875,7 +875,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
         <div className="wz-sliver-section">
           <div className="wz-sliver-h">{t('railControls')}</div>
           <SliverToggle
-            label={t('railForwardLock')}
+            label={t('settingsNoErasing')}
             on={content.forwardLock.on}
             onToggle={() => content.forwardLock!.onToggle(!content.forwardLock!.on)}
             className="wz-sliver-forwardlock"

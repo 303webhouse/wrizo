@@ -16,7 +16,7 @@ import { firstPlainLine } from '../store/entryText';
 import { openDrawerNow } from '../store/menusDrawers';
 import { sectionIdsOf } from './pageSetupScope';
 import { TOOLS, type Tool } from './pageTypes';
-import { FootFold, SymbolPicker, TextFold } from './TextFolds';
+import { FootFold, SymbolPicker } from './TextFolds';
 import { PageSetupFolds } from './PageSetupFolds';
 import { StyleSection } from './StyleSection';
 import { GUIDE_WORD } from './HeldRows';
@@ -142,8 +142,8 @@ export function TextMenu({ mode, entry, open, format, type, typed, actions, list
                 <button type="button" className="mode-tbtn" data-heading-step="down" title={t('draftHeadingDown')} aria-label={t('draftHeadingDown')} onClick={f('heading-down')}>H&minus;</button>
               </>) : null}
             </div>
-            {inMore.includes('symbols') && <TextFold k="symbols" on label={t('reorgTextSymbols')}><SymbolPicker /></TextFold>}
-            {actions && <TextFold k="tags" on label={t('actionTags')}><TagsArea actions={actions} /></TextFold>}
+            {inMore.includes('symbols') && <FootFold k="symbols" label={t('reorgTextSymbols')}><SymbolPicker /></FootFold>}
+            {actions && <FootFold k="tags" label={t('actionTags')}><TagsArea actions={actions} /></FootFold>}
           </FootFold>
         )}
         <PageSetupFolds entryId={entry.id} fallback={entry} seamHint={mode === 'draft'} flush={flush} foot />
