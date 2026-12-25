@@ -23,3 +23,5 @@
 @property --nomad-thin{ syntax:'<length>'; inherits:false; initial-value:0px; }
 @keyframes nomad-thin{ from{ --nomad-thin:0px; } to{ --nomad-thin:34px; } }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-pagecol:not([data-zoom='true']) .mode-page .mode-scroll{ animation:nomad-thin auto linear both; animation-timeline:scroll(self); animation-range:0 34px; }
+/* a room picked by hand while the land still waits for her to finish writing: her ink has changed, the picture has not. Until it is painted again the room's own plain colors stand (nomad-dunes.css), and her words read */
+:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'][data-nomad-laid='night'] .nomad-land-back, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='dark'][data-nomad-laid='day'] .nomad-land-back{ visibility:hidden; }
