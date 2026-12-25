@@ -14,6 +14,8 @@
 // Every press is a trusted pointer event on a control shown to be reached first (no scripted click). Seeding goes through the app's seams.
 // Run (the Actions harness):  node apps/desktop/scripts/harness/project-room-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E - the list's rows carry one ⋯): a Project's room is a line of its row's menu. Each old line is kept verbatim (//>) with its successor.
+import { roomByMenu, roomDoors } from './one-list/doors.mjs';
 
 process.env.WS_PLACE = '1';
 const TOTAL = 10;
@@ -55,7 +57,8 @@ async function openProjects(app) {
 }
 async function openFromRow(app, drawerId) {
   await openProjects(app);
-  return press(app, `[data-room-door=${q(drawerId)}]`, 900);
+  //> return press(app, `[data-room-door=${q(drawerId)}]`, 900);
+  return roomByMenu(app, drawerId);
 }
 async function startFromGuide(app, path) {
   await openProjects(app);
@@ -120,7 +123,8 @@ await withHarness(async (app) => {
 
   // ---------------------------------------------------------------- ROW
   await openProjects(app);
-  const doors = await app.evalJs("(() => [...document.querySelectorAll('.wz-reorg-projects [data-reorg-project]')].map((li) => { const d = li.querySelector('[data-room-door]'); return { row: li.dataset.reorgProject, notebook: li.dataset.notebook === 'true', door: d ? { label: d.getAttribute('aria-label'), tip: d.getAttribute('data-tip'), words: d.textContent.trim() } : null }; }))()");
+  //> const doors = await app.evalJs("(() => [...document.querySelectorAll('.wz-reorg-projects [data-reorg-project]')].map((li) => { const d = li.querySelector('[data-room-door]'); return { row: li.dataset.reorgProject, notebook: li.dataset.notebook === 'true', door: d ? { label: d.getAttribute('aria-label'), tip: d.getAttribute('data-tip'), words: d.textContent.trim() } : null }; }))()");
+  const doors = await roomDoors(app);
   const mine = doors.find((d) => d.row === drawer.id);
   const book = doors.find((d) => d.notebook);
   const rowPress = await openFromRow(app, drawer.id);
@@ -207,11 +211,13 @@ await withHarness(async (app) => {
   for (const [key, plans, theme] of [['off', '0', 'machina'], ['arbor', '1', 'plateau'], ['flux', '1', 'flux']]) {
     await open(app, plans, { theme });
     await openProjects(app);
-    seen[key] = await app.evalJs("({ theme: document.documentElement.dataset.theme, rows: document.querySelectorAll('.wz-reorg-projects [data-reorg-project]').length, doors: document.querySelectorAll('[data-room-door]').length })");
+    //> seen[key] = await app.evalJs("({ theme: document.documentElement.dataset.theme, rows: document.querySelectorAll('.wz-reorg-projects [data-reorg-project]').length, doors: document.querySelectorAll('[data-room-door]').length })");
+    seen[key] = { ...(await app.evalJs("({ theme: document.documentElement.dataset.theme, rows: document.querySelectorAll('[data-onelist] li[data-reorg-project]').length })")), doors: (await roomDoors(app)).filter((d) => d.door).length };
   }
   await open(app, '1');
   await openProjects(app);
-  seen.on = await app.evalJs("({ doors: document.querySelectorAll('[data-room-door]').length })");
+  //> seen.on = await app.evalJs("({ doors: document.querySelectorAll('[data-room-door]').length })");
+  seen.on = { doors: (await roomDoors(app)).filter((d) => d.door).length };
   // PARKED (PRESETS-B, Dec 17, Arbor's dress: Plans is on in Arbor too, as in Machina, so Arbor draws the room doors). The former lines, verbatim:
   //>ok('OFF the switch off, and Arbor and Flux with it on, draw no door on any row (Machina with it on does)',
   //>['off', 'arbor', 'flux'].every((k) => seen[k].rows > 1 && seen[k].doors === 0) && seen.arbor.theme === 'plateau' && seen.flux.theme === 'flux' && seen.on.doors > 1, seen);

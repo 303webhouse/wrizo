@@ -7,6 +7,9 @@
 //   M5  Find, at the Front menu's foot, is a fill with no line, as its neighbours are
 // Verdict: `WALK-MACHINA-DEC23 VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; Fable, 1:43 am: "Move, Copy, Trash and Export for this Page: under the Page's ⋯"): "This Page"'s buttons are lines of the
+// Page's row menu in the list. Each old line is kept verbatim (//>) with its successor.
+import { pageAct } from './one-list/doors.mjs';
 
 Object.assign(process.env, { WS_REORG: '1', WS_FLOURISH: '1' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-12-02T00:00:00.000Z';
@@ -66,7 +69,8 @@ if (PARKED) {
 
       await load('/page/wm-1', tone, '.forward-only-editor');
       await tap('[data-reorg-rail] [data-category="reorg-docs"]'); await sleep(900);
-      o.asked = await tap('.wz-cascade-panel button', 'Trash|Delete'); await sleep(900); await ev(LIB);
+      //> o.asked = await tap('.wz-cascade-panel button', 'Trash|Delete'); await sleep(900); await ev(LIB);
+      o.asked = await pageAct(app, 'trash'); await sleep(900); await ev(LIB);
       o.del = await ev(`(() => { const g = vw.all('.wz-delete-go')[0]; return g ? { ratio: vw.ratio(g) } : null; })()`);
 
       // the signed-out front door, then its sign-in face: on the device that knew her, and as a first visitor (the links differ)

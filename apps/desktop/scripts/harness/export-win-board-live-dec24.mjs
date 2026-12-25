@@ -15,6 +15,9 @@ import path from 'node:path';
 
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; Fable, 1:43 am: "Move, Copy, Trash and Export for this Page: under the Page's ⋯"): "This Page"'s buttons are lines of the
+// Page's row menu in the list. Each old line is kept verbatim (//>) with its successor.
+import { rowMenu, pick } from './one-list/doors.mjs';
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -174,10 +177,13 @@ await withHarness(async (app) => {
 
   // W7 - the Pages menu
   await ev("window.wrizoTheme.set('machina'); null"); await sleep(1200);
-  await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
-  await until("!!document.querySelector('[data-board-acts]')", 'This Board in the Pages menu', 8000);
+  //> await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
+  await press('[data-reorg-rail] [data-category="plan"]', 900);
+  //> await until("!!document.querySelector('[data-board-acts]')", 'This Board in the Pages menu', 8000);
+  await until("!!document.querySelector('[data-onelist]')", 'the Boards tab', 8000); await rowMenu(app, await ev("(location.hash.match(/#\\/page\\/([^?/]+)/) || [])[1] || null"));
   await frame('export-board-menu-machina-2560');
-  await press('[data-board-acts] [data-page-act="export"]', 900);
+  //> await press('[data-board-acts] [data-page-act="export"]', 900);
+  await pick(app, '/^Export$/'); await sleep(900);
   ok('W7', await ev("!!document.querySelector('[data-export-window][data-scope=\"board\"]')"), 'no window');
   await app.emulateDpr(1, 1366, 768); await sleep(900);
   await frame('export-board-machina-1366');

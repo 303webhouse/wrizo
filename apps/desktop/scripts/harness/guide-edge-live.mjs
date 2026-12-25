@@ -14,6 +14,8 @@ process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const PAGES = ['./visual-ink/page.js', './visual-ink/page-1a3.js'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes): the Pages pop-out is the one list and its door cards give way to + New: the Guide is "Not Sure?" there, the presets' search is
+// Every Preset's. Each old line is kept verbatim (//>) with its successor.
 
 const WORDS = 'The train was late and the coat stayed on the seat.';
 const checks = [];
@@ -32,7 +34,8 @@ const PAGE_D = `(() => {
     const slash = c.match(/\\/\\s*([0-9.]+)\\s*\\)$/); if (slash) return Number(slash[1]) === 0 ? 'none' : 'line';
     const m = c.match(/^rgba\\(.*,\\s*([0-9.]+)\\s*\\)$/); return m && Number(m[1]) === 0 ? 'none' : 'line'; };
   window.__e = {
-    openDocs: async () => { if (!q('.desk-frame-cascade-anchor .wz-reorg-docs')) { q('[data-reorg-rail] [data-category="reorg-docs"]').click(); await sleep(700); } return !!q('[data-new-doors]'); },
+    //> openDocs: async () => { if (!q('.desk-frame-cascade-anchor .wz-reorg-docs')) { q('[data-reorg-rail] [data-category="reorg-docs"]').click(); await sleep(700); } return !!q('[data-new-doors]'); },
+    openDocs: async () => { if (!q('[data-new-window]')) { if (!q('[data-onelist]')) { q('[data-reorg-rail] [data-category="reorg-docs"]').click(); await sleep(700); } q('[data-onelist] [data-new="window"]')?.click(); await sleep(600); } return !!q('[data-new-window]'); },
     edges: (sel) => all(sel).map(edge),
     click: async (sel) => { const e = q(sel); if (!e) return false; e.click(); await sleep(700); return true; },
     at: (sel) => { const e = q(sel); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; },
@@ -76,7 +79,8 @@ async function suite(app, theme, tone) {
     const room = await read(app, 'window.__e.room()');
     ok('ROOM: Arbor wears the room this run chose' + tag, room[0] === 'plateau' && room[1] === (tone === 'dark' ? 'night' : 'day'), room);
   }
-  await read(app, "await window.__e.click('[data-new-kind=\"guide\"]')");
+  //> await read(app, "await window.__e.click('[data-new-kind=\"guide\"]')");
+  await read(app, "await window.__e.click('[data-new-tile=\"unsure\"]')");
   await read(app, '(document.activeElement?.blur(), 1)');
   await app.mouseMove(2, 2); await sleep(500);
   const tiles = await read(app, "window.__e.edges('[data-guide-option]')");

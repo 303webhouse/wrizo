@@ -46,6 +46,7 @@ try {
         const feet = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-instruments')].map((f) => ({ drawn: getComputedStyle(f).display !== 'none', holds: f.querySelectorAll('button, input, select, textarea, a').length }))");
         ok(`T6 ${tag} under Sections no line is drawn with nothing under it`, feet.every((f) => !f.drawn || f.holds > 0), feet);
         if (theme === 'machina') {
+          await tab('text');
           const faces = { text: await ev("(() => { const e = document.querySelector('.wz-sliver-panel .reorg-foot-row'); return e ? getComputedStyle(e).fontFamily : null; })()") };
           await tab('parts');
           Object.assign(faces, await ev("(() => { const p = document.querySelector('.wz-sliver-panel'), of = (s) => { const e = p?.querySelector(s); return e ? getComputedStyle(e).fontFamily : null; }; return { sections: of('.reorg-parts button'), count: of('.reorg-parts-words, .reorg-parts-num') }; })()"));

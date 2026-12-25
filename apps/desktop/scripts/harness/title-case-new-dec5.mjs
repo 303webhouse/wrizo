@@ -49,7 +49,9 @@ for (const theme of ['machina', 'plateau', 'flux']) {
 
     const projects = await press('[data-reorg-rail] [data-category="reorg-projects"]');
     const one = await said('[data-new="project"]');
-    ok(`N2 [${theme}] the Projects pop-out reads "+ New Project"`, projects && J(one) === J(['+ New Project']), { projects, one });
+    //> ok(`N2 [${theme}] the Projects pop-out reads "+ New Project"`, projects && J(one) === J(['+ New Project']), { projects, one });
+    // SUPERSEDED (FIX, Dec 25: the menu review's piece E - the list's one door reads "+ New"; on the Projects tab it makes a Project)
+    ok(`N2 [successor] [${theme}] the Projects tab's door reads "+ New"`, projects && J(one) === J(['+ New']), { projects, one });
 
     // a fresh page for each of the three menus, so none stands over the next one's door
     const again = async () => {
