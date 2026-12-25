@@ -130,7 +130,7 @@ await withHarness(async (app) => {
     const lefts = [...col.querySelectorAll('.wz-story-line:not(.is-blank)')].flatMap((l) => [...l.getClientRects()].map((r) => Math.round(r.left / 40))); 
     const mast = e.querySelector('[data-role="masthead"]'), head = e.querySelector('[data-role="headline"]'); const range = document.createRange(); range.selectNodeContents(head);
     const words = [...range.getClientRects()].filter((r) => r.width > 4), mid = (Math.min(...words.map((r) => r.left)) + Math.max(...words.map((r) => r.right))) / 2;
-    return { columns: new Set(lefts).size, wide: Math.round(col.getBoundingClientRect().width), mastLines: Math.round(mast.getBoundingClientRect().height / parseFloat(getComputedStyle(mast).lineHeight)), off: Math.round(Math.abs(mid - (p.left + p.right) / 2)) }; })()`);
+    return { columns: new Set(lefts).size, wide: Math.round(col.getBoundingClientRect().width), mastLines: (() => { const r = document.createRange(); r.selectNodeContents(mast); const tops = [...r.getClientRects()].filter((x) => x.width > 4).map((x) => x.top + x.height / 2).sort((a, b) => a - b), gap = parseFloat(getComputedStyle(mast).fontSize) * 0.6; return tops.filter((t, i) => i === 0 || t - tops[i - 1] > gap).length; })(), off: Math.round(Math.abs(mid - (p.left + p.right) / 2)) }; })()`);
   console.log(`(laid: ${JSON.stringify(laid)})`);
   const gazette = night.find((d) => d.story === 'newspaper'), letter = night.find((d) => d.story === 'letter'), gazetteArbor = arbor.find((d) => d.story === 'newspaper');
   ok('D5 Publish: the Newspaper on its own paper in columns, the Letter on its own, the same in every look',
