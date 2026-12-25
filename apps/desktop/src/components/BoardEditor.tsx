@@ -329,6 +329,9 @@ export function BoardEditor({ id }: { id: string }) {
   const [, setPlacedTick] = useState(0);   // a page was placed: the rail's leaf for the card is read again
   const [walkJumpId, setWalkJumpId] = useState<string | null>(null);   // LIVE boxes only: a deleted card is a tombstone in storage, carried through every save by saveBoardBoxes
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // the Card the keys stand on, and the run of steps one Undo takes back (the board without a mouse, below)
+  const [stood, setStood] = useState<string | null>(null);
+  const keyRun = useRef<{ key: string; at: number; action: LastAction } | null>(null);
   // A FILTER ON THIS BOARD (T5; ?notes=1, Machina): in memory only, never saved; closing the row puts the Board back as it was. Cards that do not match dim where they stand (data-filtered-out).
   const [filterOpen, setFilterOpen] = useState(false);
   const [filter, setFilter] = useState<BoardFilter>(NO_FILTER);
@@ -1333,8 +1336,6 @@ export function BoardEditor({ id }: { id: string }) {
   // the card menu leads with the conditional actions (Ungroup, Edit copy, Restore, Pin to a Board…), then a separator and Delete; a right-click on empty board offers New Card and Delete board [BoardEditor §48]
   // THE BOARD WITHOUT A MOUSE (TRUST; Fable, Dec 24, 8:35 pm; components/board/cardKeys.ts). Tab stops once, on the Card she last stood on; the arrows go to the nearest; Enter opens, Space chooses,
   // Delete sends to the Trash (in the Trash, deletes for good, asking), Escape lets go; Alt with the arrows moves a step and Alt+Shift sizes it, a run of steps being one Undo. The menu key is above.
-  const [stood, setStood] = useState<string | null>(null);
-  const keyRun = useRef<{ key: string; at: number; action: LastAction } | null>(null);
   const stepCard = (box: Box, key: Arrow, size: boolean) => {
     if (pageWidthPx <= 0 || (size && box.groupId)) return;
     const unit = 8 / pageWidthPx, dx = key === 'ArrowLeft' ? -unit : key === 'ArrowRight' ? unit : 0, dy = key === 'ArrowUp' ? -unit : key === 'ArrowDown' ? unit : 0;
