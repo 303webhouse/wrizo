@@ -39,14 +39,15 @@ const seeded = (seed) => () => ((seed = (seed * 1103515245 + 12345) % 2147483648
 /** people in any set, with any of the pieces the window offers on the rows it offers */
 function crowd(M, count) {
   const r = seeded(7), one = (l) => l[Math.floor(r() * l.length)];
-  const offered = { top: ['set', 'none', 'tunic', 'shirt', 'tshirt', 'bodice', 'wrap', 'sweater', 'breastplate'], over: ['set', 'none', 'jerkin', 'jacket', 'longcoat', 'robe', 'suitjacket'], legs: ['set', 'none', 'leggings', 'trousers', 'shorts', 'shortskirt', 'longskirt'], feet: ['set', 'none', 'tallboots', 'ankleboots', 'shoes', 'sandals'], head: ['set', 'none', 'widehat', 'cap', 'hoodup', 'helm', 'crown', 'headband'] };
-  return Array.from({ length: count }, () => ({ ...M.N.anyone(r, 'painted'), outfit: one(M.N.OUTFITS), top: one(offered.top), over: one(offered.over), legs: one(offered.legs), feet: one(offered.feet), head: one(offered.head) }));
+  const offered = { top: ['set', 'none', 'tunic', 'shirt', 'tshirt', 'bodice', 'wrap', 'sweater', 'breastplate'], over: ['set', 'none', 'jerkin', 'jacket', 'longcoat', 'robe', 'suitjacket'], legs: ['set', 'none', 'leggings', 'trousers', 'shorts', 'shortskirt', 'longskirt'], feet: ['set', 'none', 'tallboots', 'ankleboots', 'shoes', 'sandals'], head: ['set', 'none', 'widehat', 'cap', 'hoodup', 'helm', 'crown', 'headband'], back: ['set', 'none', 'cloak', 'hoodcloak', 'scarf', 'pack'] };
+  return Array.from({ length: count }, () => ({ ...M.N.anyone(r, 'painted'), outfit: one(M.N.OUTFITS), top: one(offered.top), over: one(offered.over), legs: one(offered.legs), feet: one(offered.feet), head: one(offered.head), back: one(offered.back) }));
 }
 
 async function checks(over, people, hair = true) {
   const M = await load(over);
   const out = []; const ok = (name, pass, detail) => out.push([name, !!pass, detail]);
-  const v = maker(M), folk = crowd(M, people);
+  // the traveller by name, first: the crowd may or may not draw one in her own leggings and boots, and a mend for her must not hang on that
+  const v = maker(M), folk = [M.N.fromNumbers(M.N.toNumbers(M.N.fresh())), ...crowd(M, people)];
   const through = [], gaps = [];
   for (const [who, base] of folk.entries()) for (const height of [0.1, 0.5, 0.95]) {
     const s = { ...base, height };
@@ -106,17 +107,17 @@ async function checks(over, people, hair = true) {
   const old = M.N.toNumbers({ ...M.N.fresh(), sex: 0.8, outfit: 'gown', cloth1: M.N.CLOTHS[4], hair: 'bun' }).slice(0, 80), back = M.N.fromNumbers(old), w = M.worn(back), again = M.N.toNumbers(back);
   ok('W3 a person kept before opens the same, number for number, in her set\'s pieces', again.slice(0, 80).join() === old.join() && again.length === 91 && again.slice(80).every((q) => q === 0) && M.ROWS.every((r) => w[r].fromSet) && w.top.piece === 'bodice' && w.top.color === M.N.CLOTHS[4] && w.legs.piece === 'longskirt' && w.legs.color === M.N.CLOTHS[4] && w.feet.piece === 'shoes' && w.hands.color === '#d9b765', { w, tail: again.slice(80) });
   // W4: the names in her file
-  const NAME = { widehat: ['Wide Hat'], cap: ['Cap'], hoodup: ['Hood'], helm: ['Helm'], crown: ['Crown'], headband: ['Headband'], tunic: ['Tunic', 'Work Shirt'], shirt: ['Shirt'], tshirt: ['T-Shirt'], bodice: ['Bodice'], wrap: ['Wrap'], sweater: ['Sweater'], breastplate: ['Breastplate'], jerkin: ['Jerkin'], jacket: ['Jacket'], longcoat: ['Long Coat'], robe: ['Robe'], suitjacket: ['Suit Jacket'], leggings: ['Leggings'], trousers: ['Trousers'], shorts: ['Shorts'], shortskirt: ['Short Skirt'], longskirt: ['Skirt', 'Gown Skirt'], tallboots: ['Boots', 'Sabatons'], ankleboots: ['Boots', 'Shoes'], shoes: ['Shoes'], sandals: ['Sandals'] };
+  const NAME = { cloak: ['Cloak'], hoodcloak: ['Cloak Hood'], scarf: ['Scarf'], pack: ['Pack'], widehat: ['Wide Hat'], cap: ['Cap'], hoodup: ['Hood'], helm: ['Helm'], crown: ['Crown'], headband: ['Headband'], tunic: ['Tunic', 'Work Shirt'], shirt: ['Shirt'], tshirt: ['T-Shirt'], bodice: ['Bodice'], wrap: ['Wrap'], sweater: ['Sweater'], breastplate: ['Breastplate'], jerkin: ['Jerkin'], jacket: ['Jacket'], longcoat: ['Long Coat'], robe: ['Robe'], suitjacket: ['Suit Jacket'], leggings: ['Leggings'], trousers: ['Trousers'], shorts: ['Shorts'], shortskirt: ['Short Skirt'], longskirt: ['Skirt', 'Gown Skirt'], tallboots: ['Boots', 'Sabatons'], ankleboots: ['Boots', 'Shoes'], shoes: ['Shoes'], sandals: ['Sandals'] };
   const wrong = [];
   const ALL = new Set(Object.values(NAME).flat());
   // the first eight of the crowd, and one of each piece by name, so no piece goes unasked by the luck of the draw
-  const each = [['top', 'tshirt'], ['top', 'wrap'], ['top', 'sweater'], ['top', 'shirt'], ['over', 'jacket'], ['over', 'longcoat'], ['over', 'suitjacket'], ['legs', 'shorts'], ['legs', 'shortskirt'], ['legs', 'trousers'], ['feet', 'sandals'], ['feet', 'ankleboots'], ['head', 'widehat'], ['head', 'cap'], ['head', 'hoodup'], ['head', 'helm'], ['head', 'crown'], ['head', 'headband']].map(([row, piece]) => ({ ...M.N.fromNumbers(M.N.toNumbers(M.N.fresh())), over: 'none', [row]: piece }));
-  for (const [who, base] of [...folk.slice(0, 8), ...each].entries()) {
+  const each = [['top', 'tshirt'], ['top', 'wrap'], ['top', 'sweater'], ['top', 'shirt'], ['over', 'jacket'], ['over', 'longcoat'], ['over', 'suitjacket'], ['legs', 'shorts'], ['legs', 'shortskirt'], ['legs', 'trousers'], ['feet', 'sandals'], ['feet', 'ankleboots'], ['head', 'widehat'], ['head', 'cap'], ['head', 'hoodup'], ['head', 'helm'], ['head', 'crown'], ['head', 'headband'], ['back', 'cloak'], ['back', 'hoodcloak'], ['back', 'scarf'], ['back', 'pack']].map(([row, piece]) => ({ ...M.N.fromNumbers(M.N.toNumbers(M.N.fresh())), over: 'none', [row]: piece }));
+  for (const [who, base] of [...folk.slice(1, 9), ...each].entries()) {
     dress(v, base); v.made.hair = null; v.made.beard = null; v.made.brows = null; v.made.lashes = null; v.made.extras = null;
     const names = v.meshes().map((m) => m.name.replace(/ (Trim|\d+)$/, '')), wear = M.worn(base);
-    const OF = { top: ['Tunic', 'Work Shirt', 'Shirt', 'T-Shirt', 'Bodice', 'Wrap', 'Sweater', 'Breastplate'], over: ['Jerkin', 'Jacket', 'Long Coat', 'Robe', 'Suit Jacket'], legs: ['Leggings', 'Trousers', 'Shorts', 'Short Skirt', 'Skirt', 'Gown Skirt'], feet: ['Boots', 'Sabatons', 'Shoes', 'Sandals'], head: ['Wide Hat', 'Cap', 'Hood', 'Helm', 'Crown', 'Headband'] };
-    for (const row of ['top', 'over', 'legs', 'feet', 'head']) {
-      const want = NAME[wear[row].piece] ?? [], has = names.filter((q) => ALL.has(q) && OF[row].includes(q));
+    const OF = { top: ['Tunic', 'Work Shirt', 'Shirt', 'T-Shirt', 'Bodice', 'Wrap', 'Sweater', 'Breastplate'], over: ['Jerkin', 'Jacket', 'Long Coat', 'Robe', 'Suit Jacket'], legs: ['Leggings', 'Trousers', 'Shorts', 'Short Skirt', 'Skirt', 'Gown Skirt'], feet: ['Boots', 'Sabatons', 'Shoes', 'Sandals'], head: ['Wide Hat', 'Cap', 'Hood', 'Helm', 'Crown', 'Headband'], back: ['Cloak', 'Cloak Hood', 'Scarf', 'Pack'] };
+    for (const row of ['top', 'over', 'legs', 'feet', 'head', 'back']) {
+      const want = row === 'back' && wear.back.piece === 'hoodcloak' && wear.head.piece === 'hoodup' ? NAME.cloak : NAME[wear[row].piece] ?? [], has = names.filter((q) => ALL.has(q) && OF[row].includes(q));
       // an over piece's skirt (a jerkin's, a robe's, a tabard) is its own; a piece hidden wholly under one is rightly not there
       const hidden = (row === 'legs' && !has.length && wear.over.piece === 'robe') || (row === 'top' && !has.length && wear.over.piece !== 'none');
       if (want.length ? !has.some((q) => want.includes(q)) && !hidden : has.filter((q) => !(row === 'legs' && q === 'Skirt')).length) wrong.push({ who, row, piece: wear[row].piece, has });

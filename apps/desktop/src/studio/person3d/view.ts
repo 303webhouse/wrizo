@@ -213,7 +213,10 @@ export class PersonView {
     else if (feet.piece === 'shoes') boots(inBoot, feet.color, { name: 'Shoes' });
     else { this.uSkin.uFoot.value = -99; if (feet.piece === 'sandals') sandals(feet.color); }
     if (hands.piece === 'pauldrons') this.pauldrons(out, hands.color);
-    if (back.piece === 'cloak') cloak(back.color, { front: s.outfit === 'plate' && back.fromSet ? .24 : .235 });
+    if (back.piece === 'cloak' || back.piece === 'hoodcloak') cloak(back.color, { front: s.outfit === 'plate' && back.fromSet ? .24 : .235 });
+    if (back.piece === 'hoodcloak' && w.head.piece !== 'hoodup') this.hoodDown(mesh, neck, back.color);   // a hood that is up is not also lying back
+    else if (back.piece === 'scarf') this.scarf(mesh, out, front, neck, back.color);
+    else if (back.piece === 'pack') this.pack(mesh, out, front, neck, waist, back.color);
     void linen;
 
     // the shells, each cut to its own shape and away where something lies over it
@@ -311,6 +314,79 @@ export class PersonView {
     } else if (piece === 'hoodup') tube(columns.filter((col) => Math.abs(col.theta) < 1.3).sort((a, b) => a.theta - b.theta).map((col) => point(col, col.from, .02)), false, .07, dark, 0);
     this.hatTop = top;
     this.hatUnder = { C, turn, local, clear: shape.to(0) < 90 ? .14 : 99, under: (q) => { const a = angles(q), r = reach(a.theta, a.phi), y = r * Math.sin(a.phi); if (y < at(shape.from(a.theta)) - .02 || (shape.to(a.theta) < 90 && y > at(shape.to(a.theta)) + .04)) return null; return r - .05; } };
+  }
+  /** how far about her neck reaches, at a height, by the way round: its middle, and a reach for every angle (0 is the front) */
+  neckRing(neck, y0) {
+    const P0 = this.skinP, ring = [];
+    for (let i = 0; i < P0.length; i += 3) if (Math.abs(P0[i + 1] - y0) < .1 && Math.hypot(P0[i] - neck[0], P0[i + 2] - neck[2]) < 1.1) ring.push([P0[i], P0[i + 2]]);
+    const cx = ring.reduce((a, q) => a + q[0], 0) / (ring.length || 1), cz = ring.reduce((a, q) => a + q[1], 0) / (ring.length || 1);
+    const at = (a) => { let r = 0; for (const [x, z] of ring) { const th = Math.atan2(x - cx, z - cz); if (Math.abs(Math.atan2(Math.sin(th - a), Math.cos(th - a))) < .3) r = Math.max(r, Math.hypot(x - cx, z - cz)); } return r || .55; };
+    return { cx, cz, at };
+  }
+  /** how far back, or how high, her clothes reach within a box: what a thing on the back is laid against */
+  outermost(axis, sign, test) {
+    let best = -1e9;
+    for (const q of this.outer) for (let i = 0; i < q.p.length; i += 3) if (q.p[i + axis] * sign > best && test(q.p[i], q.p[i + 1], q.p[i + 2], i / 3) && q.keep(i)) best = q.p[i + axis] * sign;
+    return best * sign;
+  }
+  /** a cloak's hood, laid back: a soft pouch from about her neck down between her shoulders */
+  hoodDown(mesh, neck, colour) {
+    const ring = this.neckRing(neck, neck[1] - .05), behind = this.outermost(2, -1, (x, y) => Math.abs(x - neck[0]) < .7 && y < neck[1] - .5 && y > neck[1] - 1.9);
+    const tip = [neck[0], neck[1] - 1.85, (Math.abs(behind) < 9 ? behind : ring.cz - 1.3) - .75];
+    const NU = 28, NV = 14, P = [], I = [];
+    for (let j = 0; j <= NV; j++) for (let k = 0; k <= NU; k++) {
+      const t = j / NV, u = k / NU * 2 - 1, a = Math.PI + u * 1.75, r = ring.at(a) + .42;
+      const from = [ring.cx + Math.sin(a) * r, neck[1] + .12 - .18 * (1 - Math.abs(u)), ring.cz + Math.cos(a) * r];
+      const to = [tip[0] + (from[0] - ring.cx) * .28, tip[1] + .35 * u * u, tip[2] + .25 * u * u];
+      const bulge = Math.sin(Math.PI * Math.min(1, t * .9)) * (1 - u * u);
+      P.push(from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t + .12 * bulge, from[2] + (to[2] - from[2]) * t - .55 * bulge);
+    }
+    for (let j = 0; j < NV; j++) for (let k = 0; k < NU; k++) { const i = j * (NU + 1) + k, d = i + NU + 1; I.push(i, i + 1, d, i + 1, d + 1, d); }
+    mesh({ P: Float32Array.from(P), I: Uint32Array.from(I) }, colour, { rough: .95, name: 'Cloak Hood' });
+  }
+  /** a scarf: two turns about the neck and one end hanging down the front, lying on what she wears */
+  scarf(mesh, out, front, neck, colour) {
+    const ring = this.neckRing(neck, neck[1] + .05), mat = new THREE.MeshStandardMaterial({ color: colour, roughness: .95, metalness: 0 });
+    for (const [y, far, thick] of [[neck[1] + .2, .12, .17], [neck[1] - .04, .2, .19]]) {
+      const points = Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2, r = ring.at(a) + far; return new THREE.Vector3(ring.cx + Math.sin(a) * r, y - .1 * Math.cos(a) + .03 * Math.sin(a * 3), ring.cz + Math.cos(a) * r); });
+      const M = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, true), 72, thick, 10, true), mat); M.name = 'Scarf'; M.castShadow = M.receiveShadow = true; out.add(M);
+    }
+    const P = [], I = [], n = 18, from = neck[1] - .1, to = neck[1] - 2.7;
+    let z = ring.cz + ring.at(0) + .3;
+    for (let k = 0; k <= n; k++) {
+      const t = k / n, y = from + (to - from) * t, x = neck[0] + .34 + .12 * t, wide = .24 + .1 * t;
+      const under = Math.max(front(x - wide, y), front(x, y), front(x + wide, y));
+      if (under > -5) z = Math.max(under + .14, z - .12);
+      P.push(x - wide, y, z, x + wide, y - .04, z + .01);
+    }
+    for (let k = 0; k < n; k++) { const o = k * 2; I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); }
+    mesh({ P: Float32Array.from(P), I: Uint32Array.from(I) }, colour, { rough: .95, name: 'Scarf' });
+  }
+  /** a pack on her back: the sack, its flap and a strap over each shoulder */
+  pack(mesh, out, front, neck, waist, colour) {
+    const behind = this.outermost(2, -1, (x, y) => Math.abs(x - neck[0]) < .9 && y > waist[1] + .5 && y < neck[1] - .5);
+    const back = Math.abs(behind) < 9 ? behind : neck[2] - 1.2;
+    const high = neck[1] - .75, low = Math.max(waist[1] + .45, high - 2.9), C = [neck[0], (high + low) / 2, back - .55];
+    const dark = '#' + hex(colour).multiplyScalar(.6).getHexString();
+    const bag = (cx, cy, cz, a, b, c, e) => { const NU = 36, NV = 20, P = [], I = [], pow = (v) => Math.sign(v) * Math.abs(v) ** e; for (let j = 0; j <= NV; j++) for (let k = 0; k <= NU; k++) { const v = -Math.PI / 2 + Math.PI * j / NV, u = -Math.PI + Math.PI * 2 * k / NU; P.push(cx + a * pow(Math.cos(v)) * pow(Math.sin(u)), cy + b * pow(Math.sin(v)), cz + c * pow(Math.cos(v)) * pow(Math.cos(u))); } for (let j = 0; j < NV; j++) for (let k = 0; k < NU; k++) { const i = j * (NU + 1) + k, d = i + NU + 1; I.push(i, i + 1, d, i + 1, d + 1, d); } return { P: Float32Array.from(P), I: Uint32Array.from(I) }; };
+    const half = (high - low) / 2;
+    mesh(bag(C[0], C[1], C[2], .98, half, .6, .5), colour, { rough: .9, weave: .7, name: 'Pack' });
+    mesh(bag(C[0], high - half * .34, C[2] - .06, 1.02, half * .4, .64, .5), dark, { rough: .8, weave: .5, name: 'Pack' });
+    const mat = new THREE.MeshStandardMaterial({ color: dark, roughness: .7, metalness: 0 });
+    for (const side of [1, -1]) {
+      // the strap lies ON the shoulder: its height is read from what she wears, step by step from back to front
+      const x = neck[0] + side * .92, lie = (z) => { const y = this.outermost(1, 1, (px, py, pz) => Math.abs(px - x) < .16 && Math.abs(pz - z) < .2 && py < neck[1] + .35 && py > neck[1] - 1.8); return Math.abs(y) < 90 ? y + .08 : neck[1] - .4; };
+      const points = [[x, high - .2, back - .08]];
+      for (const dz of [-.65, -.3, .05, .35]) points.push([x, lie(neck[2] + dz), neck[2] + dz]);
+      const over = points[points.length - 1][1];
+      for (const y of [over - .6, over - 1.25, over - 1.95, low + .75]) { const z = front(x, y); if (z > -5) points.push([x + side * (y < over - 1.5 ? .1 : 0), y, z + .09]); }
+      const last = points[points.length - 1];
+      // and back under her arm to the foot of the pack, round her side and not through it
+      const flank = (y) => { const v = this.outermost(0, side, (px, py, pz, k) => this.shellArm[k] < .3 && Math.abs(py - y) < .2 && Math.abs(pz - neck[2] + .2) < .5); return (Math.abs(v) < 90 ? v : neck[0] + side * 1.5) + side * .1; };
+      const under = flank(low + .4);
+      points.push([(last[0] + under) / 2 + side * .08, low + .55, last[2] - .15], [under, low + .42, neck[2] + .1], [under - side * .1, low + .32, neck[2] - .65], [x, low + .25, back - .08]);
+      const M = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map((q) => new THREE.Vector3(...q)), false, 'centripetal'), 96, .1, 8), mat); M.name = 'Pack'; M.castShadow = true; out.add(M);
+    }
   }
   /** a shirt's or a jacket's collar: a low band about the neck, open in front, its two points folded out */
   collar(mesh, neck, colour, off = .085) {
