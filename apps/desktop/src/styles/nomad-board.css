@@ -321,6 +321,9 @@
 :root[data-nomad][data-theme='nomad'] :is(.wz-zo-cardname, .wz-zo-cardwords){ background:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-zo-ties line{ stroke:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] .wz-zo-sheet{ border-color:transparent; background:var(--nomad-sheet); box-shadow:none; }
+/* by night a Board and a Page lie a shade over the ground: the room's own window and sheet are so near it that a Page was lost at 2560 */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-zo-paper{ background:linear-gradient(var(--nomad-tone), var(--nomad-tone)), var(--chrome-surface); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-zo-sheet{ background:linear-gradient(var(--nomad-tone-over), var(--nomad-tone-over)), var(--nomad-ground); }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-zo-sheet{ box-shadow:0 4px 14px rgba(120, 104, 66, .16); }
 :root[data-nomad][data-theme='nomad'] .wz-zo-line{ background:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-zo-inside{ border-color:transparent; background:linear-gradient(var(--nomad-tone), var(--nomad-tone)), var(--nomad-ground); }   /* whole: no star and no dune runs through a Project */
