@@ -376,3 +376,9 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-nothing-open{ margin:auto; opacity:.35; }
 .mc-noleft{ display:none; }
 .mc-solo{ display:contents; }
+
+/* a Board that plays, on the phone: the player's bar in the phone's own colors (components/animatic/animatic.css) */
+.wz-anim{ --chrome-surface:#1c2227; --choice:#6fa8dc; --ink-border-strong:#5b6772; --text-hi:#e8e8e5; --font-content:var(--mc-ui); --font-prose:var(--mc-prose); color:#e8e8e5; padding-bottom:env(safe-area-inset-bottom); }
+.wz-anim .wz-anim-bar{ flex-wrap:wrap; justify-content:center; }
+.wz-anim .wz-anim-bar .wz-anim-mark{ width:44px; height:44px; }
+.mc-aloud:empty{ display:none; }

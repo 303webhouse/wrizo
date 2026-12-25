@@ -22,6 +22,7 @@ import { keepTheDrawing, ownPage, PhonePerson } from './PhonePerson';
 import { showWanted } from './wantLine';
 import { PhoneAloud, readable } from './PhoneAloud';
 import { PhoneShare } from './PhoneShare';
+import { PhonePlay } from './PhonePlay';
 import { Reader, ShowPicker } from './ShowScreens';
 import { endShowing, handOverOn, showing, startShowing, type Showing } from './handOver';
 import { DESK_MIN_WIDTH } from './wide';
@@ -653,7 +654,7 @@ function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extrac
         </div>
       </Head>
       <div ref={room} className="mc-body mc-boardroom">
-        {cards.length + mine.length > 0 && <div className="mc-aloud"><PhoneShare key={b.id} t={t} whole name={boardName(b, words.untitled)} target={() => room.current} /></div>}
+        <div className="mc-aloud"><PhonePlay key={`play-${b.id}`} t={t} cards={liveBoxes(b.boxes)} name={boardName(b, words.untitled)} />{cards.length + mine.length > 0 && <PhoneShare key={b.id} t={t} whole name={boardName(b, words.untitled)} target={() => room.current} />}</div>
         {mine.length > 0 && <WaitingList t={t} notes={mine} />}
         {/* her land stands as a picture (PhoneLand), which says for itself where it can't be drawn; her drawing is still the computer's */}
         <PhoneLand key={b.id} t={t} boxes={liveBoxes(b.boxes)} />
