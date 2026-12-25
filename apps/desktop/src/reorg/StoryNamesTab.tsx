@@ -120,6 +120,7 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
     if (!done) return;
     setRenamed(done); setRenaming(null); setDraft(''); setSaidLine('');
     count();
+    toTop();   // she pressed at the foot: what was done, and its Undo, stand at the top
   };
   const undoRename = () => {
     if (!renamed) return;
@@ -129,6 +130,8 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
     count();
   };
   const add = (name: string) => { if (addBibleCard(entryId, 'person', name, t)) count(); };
+  // the menu's own scrollers go to their top; the Page is not touched
+  const toTop = () => requestAnimationFrame(() => { for (let n = document.querySelector<HTMLElement>('[data-story-names]'); n && !n.classList.contains('wz-sliver'); n = n.parentElement) n.scrollTop = 0; });
 
   if (!counted) return <div className="wz-names wz-cast" data-story-names="" data-counts={0} />;
   const { view, sections } = counted;

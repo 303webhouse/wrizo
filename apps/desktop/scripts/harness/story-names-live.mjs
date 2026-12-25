@@ -31,7 +31,7 @@ const BOXES = [
 //> const STATE = "(() => { const w = document.querySelector('[data-story-names]'); const of = (h) => Array.from(w ? w.querySelectorAll('[data-names-head=\"' + h + '\"] [data-name-row]') : []).map((li) => [li.dataset.nameRow, li.querySelector('[data-name-sections]')?.textContent, li.querySelector('[data-name-mentions]')?.textContent]);"
 //>   + " return { tabs: Array.from(document.querySelectorAll('[id^=wz-sliver-tab-]')).map((b) => b.textContent.trim()), there: !!w, people: of('characters'), places: of('locations'), heads: w ? Array.from(w.querySelectorAll('[data-names-col]')).map((h) => h.textContent) : [], cut: w ? Array.from(w.querySelectorAll('[data-name]')).filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent) : [], counts: Number(w?.dataset.counts || 0) }; })()";
 const STATE = "(() => { const w = document.querySelector('[data-story-names]'); const rows = (h) => Array.from(w ? w.querySelectorAll(h + ' [data-name-row]') : []);"
-  + " return { tabs: Array.from(document.querySelectorAll('[id^=wz-sliver-tab-]')).map((b) => b.textContent.trim()), there: !!w, here: rows('[data-cast-here]').map((li) => [li.dataset.nameRow, li.querySelector('.wz-cast-lines')?.textContent]), rest: rows('[data-names-head=\"characters\"]').map((li) => li.dataset.nameRow), places: rows('[data-names-head=\"locations\"]').map((li) => li.dataset.nameRow), counts_: Object.fromEntries(Array.from(w ? w.querySelectorAll('[data-name-row]') : []).map((li) => [li.dataset.nameRow, li.dataset.mentions])), people: [...rows('[data-cast-here]'), ...rows('[data-names-head=\"characters\"]')].map((li) => [li.dataset.nameRow]), cut: w ? Array.from(w.querySelectorAll('[data-name]')).filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent) : [], counts: Number(w?.dataset.counts || 0) }; })()";
+  + " return { tabs: Array.from(document.querySelectorAll('[id^=wz-sliver-tab-]')).map((b) => b.textContent.trim()), there: !!w, here: rows('[data-cast-here]').map((li) => [li.dataset.nameRow, li.querySelector('.wz-cast-lines')?.textContent]), rest: rows('.wz-cast-rest').map((li) => li.dataset.nameRow), places: rows('[data-names-head=\"locations\"]').map((li) => li.dataset.nameRow), counts_: Object.fromEntries(Array.from(w ? w.querySelectorAll('[data-name-row]') : []).map((li) => [li.dataset.nameRow, li.dataset.mentions])), people: [...rows('[data-cast-here]'), ...rows('.wz-cast-rest')].map((li) => [li.dataset.nameRow]), cut: w ? Array.from(w.querySelectorAll('[data-name]')).filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent) : [], counts: Number(w?.dataset.counts || 0) }; })()";
 const TABS = "Array.from(document.querySelectorAll('[id^=wz-sliver-tab-]')).map((b) => b.textContent.trim())";
 // the page's words up to her caret, as its text nodes give them
 const BEFORE = "(() => { const ed = document.querySelector('.forward-only-editor'); const s = getSelection(); if (!ed || !s.focusNode || !ed.contains(s.focusNode)) return null; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.focusNode, s.focusOffset); return r.toString(); })()";
@@ -72,7 +72,9 @@ await withHarness(async (app) => {
     await openMenu();
     return { ids, board: `sn-${tag}-b` };
   };
-  const toNames = async () => { await press('#wz-sliver-tab-names', 700); await until("!!document.querySelector('[data-story-names] [data-name-row]')", 'the names'); };
+  // A press on the open menu's own tab shuts it now (piece A, meant: Fable, Dec 25): so a tab is pressed only when it is not the open one
+  const tab = async (sel) => { if (await ev(`document.querySelector(${J(sel)})?.getAttribute('aria-selected') !== 'true' || document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'`)) await press(sel, 700); else await sleep(300); };
+  const toNames = async () => { await tab('#wz-sliver-tab-names'); await until("!!document.querySelector('[data-story-names] [data-name-row]')", 'the names'); };
   const toStart = () => ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); const t = w.nextNode(); getSelection().setBaseAndExtent(t, 0, t, 0); return null; })()");
 
   // PARKED 2026-12-25 (MOBILE-B, piece C: the Names are faces now; who is here, with lines; the rest; places). As it stood, verbatim; the live successor below:
@@ -143,7 +145,7 @@ await withHarness(async (app) => {
 
   // M: Middle Tab
   at = await open({ width: 1366, height: 768 });
-  await press('#wz-sliver-tab-text', 700);
+  await tab('#wz-sliver-tab-text');
   const fold = async () => { if (await ev("!document.querySelector('[data-middle-tab]')?.getClientRects().length")) await press('[data-text-fold="pagesetup"]', 900); };
   await fold();
   await press('.wz-sliver-panel [data-middle-tab="ink"]', 900);
@@ -155,7 +157,7 @@ await withHarness(async (app) => {
 
   // K: a Page with ink
   at = await open({ width: 1366, height: 768, ink: true });
-  await press('#wz-sliver-tab-text', 700);
+  await tab('#wz-sliver-tab-text');
   await fold();
   const chips = () => ev("Array.from(document.querySelectorAll('.wz-sliver-panel [data-middle-tab]')).map((b) => [b.dataset.middleTab, b.getAttribute('aria-checked'), b.disabled])");
   const inkOf = () => ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(at.ids[0])}); return (e?.strokes || []).length; })()`);

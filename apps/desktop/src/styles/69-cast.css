@@ -79,6 +79,9 @@ button.wz-cast-lines:hover{ text-decoration-color:currentColor; }
   .wz-cast-here .wz-cast-pic, .wz-cast-blank{ height:139px; }
 }
 
+/* the menu's cross stands over the top right corner: what a rename says, with its Undo, stands under it (it lay on Undo, and Undo could not be pressed) */
+[data-edge] .wz-names.wz-cast > :is(.wz-rn-done, .wz-rn-said):first-child{ margin-top:44px; }
+
 @media (hover:none) and (pointer:coarse){
   .wz-cast-add, .wz-cast-row, .wz-cast-chip, .wz-cast-places .wz-name, .wz-cast-num, .wz-cast-lines, .wz-cast-input{ min-height:44px; }
 }
