@@ -15,7 +15,7 @@ const DESKTOP = join(here, '..', '..');
 const SRC = join(DESKTOP, 'src');
 const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 let failed = 0, total = 0;
-const EXPECTED = 10;
+const EXPECTED = 12;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 500)}`}`); };
 
 // the store is a stand-in holding the rows handed to it
@@ -31,8 +31,10 @@ const load = async (entry) => {
 const read = (p) => readFileSync(join(SRC, p), 'utf8').replace(/\r\n/g, '\n');
 
 try {
-  const T = await load("export * from './reorg/find/findTools'; export { CANONICAL_CHROME } from './store/lexicon/canonical/chrome'; export { CANONICAL_SETTINGS } from './store/lexicon/canonical/settings'; export { CANONICAL_DECKS } from './store/lexicon/canonical/decks';");
+  const T = await load("export * from './reorg/find/findTools'; export { CANONICAL_CHROME } from './store/lexicon/canonical/chrome'; export { CANONICAL_SETTINGS } from './store/lexicon/canonical/settings'; export { CANONICAL_DECKS } from './store/lexicon/canonical/decks'; export { ONE_WORD_ROWS } from './store/lexicon/overrides/oneWords';");
   const words = { ...T.CANONICAL_CHROME, ...T.CANONICAL_DECKS, ...T.CANONICAL_SETTINGS };
+  // the one set of words lies over the canonical ones on her screen ("Names on Icons")
+  for (const [k, v] of Object.entries(T.ONE_WORD_ROWS)) if (typeof v === 'string') words[k] = v;
   const tools = T.FIND_TOOLS;
   const bad = tools.filter((x) => !words[x.word] || !x.home.length || x.home.some((h) => !words[h]) || !x.everyday.length).map((x) => x.id);
   ok('F1 every tool has its own id, its word and its home in the lexicon, and everyday words', bad.length === 0 && new Set(tools.map((x) => x.id)).size === tools.length, bad);
@@ -112,6 +114,18 @@ try {
   ok('F9 font, split, beside, star chart, stage, comic and novel each find something, and only what opens from there', silent.length === 0, silent);
   const unfound = items.filter((x) => x.name.length >= 3 && !P.presetFinds(items, x.name.toLowerCase()).some((y) => y.kind === x.kind && y.id === x.id)).map((x) => `${x.kind}:${x.name}`);
   ok(`F10 every preset in New's list is found by its own name (${items.length})`, items.length > 60 && unfound.length === 0, { n: items.length, unfound });
+  // EVERY SWITCH AND ROW BY NAME (Fable, Dec 25, 9:09 am): each switch in Settings and each row in Themes is a tool, read from the panels' own source
+  const themeSrc = read('components/settings/ThemeCustomize.tsx');
+  const rowsOf = (fn) => { const a = themeSrc.indexOf(`function ${fn}(`); const b = themeSrc.indexOf('\nfunction ', a + 10); const body = themeSrc.slice(a, b < 0 ? themeSrc.indexOf('export function ThemeCustomize') : b);
+    return [...body.matchAll(/<(?:Switch|CustomRow) id="(\w+)"|data-tc-row="(\w+)"/g)].map((m) => `[data-tc-row="${m[1] ?? m[2]}"]`).concat([...body.matchAll(/<ColourRow theme="\w+" k="(\w+)"/g)].map((m) => `[data-tc-colour="${m[1]}"]`)); };
+  const rows = [['ArborRows', 'plateau'], ['FluxRows', 'flux'], ['MachinaRows', 'machina'], ['NomadRows', 'nomad']].flatMap(([fn, theme]) => rowsOf(fn).map((sel) => [theme, sel]));
+  const unrowed = rows.filter(([theme, sel]) => !tools.some((x) => x.light === sel && (x.looks ?? []).includes(theme))).map(([theme, sel]) => `${theme} ${sel}`);
+  const stray = tools.filter((x) => x.looks).flatMap((x) => x.looks.filter((theme) => !rows.some(([t2, sel]) => t2 === theme && sel === x.light)).map((theme) => `${x.id}:${theme}`));
+  ok(`F11 every row in Themes is a tool, offered in the look that has it (${rows.length})`, rows.length > 25 && unrowed.length === 0 && stray.length === 0, { unrowed, stray });
+  const switched = ['components/cascade/SettingsPanel.tsx', 'reorg/panels/SettingsMore.tsx', 'components/FreePromptsSwitch.tsx'].flatMap((p) => [...read(p).matchAll(/role="switch"[\s\S]{0,420}?<span>\{t\('(\w+)'\)\}/g)].map((m) => m[1])).concat(['reorgProgressBars', 'findTurnSound']);
+  const unswitched = switched.filter((term) => !tools.some((x) => x.word === term));
+  const byName = tools.filter((x) => (words[x.word] ?? '').toLowerCase().includes('names on icons') || x.everyday.some((w) => w.includes('names on icons'))).map((x) => x.id);
+  ok(`F12 every switch in Settings is a tool, and "names on icons" finds one (${switched.length})`, switched.length >= 10 && unswitched.length === 0 && byName.length === 1, { unswitched, byName });
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); failed += 1; }
 console.log(failed === 0 && total === EXPECTED ? `\nFIND-OR-DO-UNIT-DEC25 VERIFY: PASS (${total} checks)` : `\nFIND-OR-DO-UNIT-DEC25 VERIFY: FAIL - ${failed}/${total} failed (of ${EXPECTED})`);
 process.exitCode = failed === 0 && total === EXPECTED ? 0 : 1;

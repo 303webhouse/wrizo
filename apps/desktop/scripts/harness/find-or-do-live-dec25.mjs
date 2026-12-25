@@ -6,7 +6,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEMES = [['machina', 'machina'], ['plateau', 'arbor'], ['flux', 'flux']];
-const EXPECTED = THEMES.length * 15;
+const EXPECTED = THEMES.length * 17;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 500)}`}`); };
 
@@ -150,6 +150,27 @@ try {
       await ev('window.wrizoFlushNow(); null');
       const made = await ev("({ hash: location.hash, n: JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').length })");
       ok(`[${name}] K15 "novel" finds the preset and a press makes one, as New does`, novels.some((r) => /^Novel/.test(r)) && made.n > had && !made.hash.includes('/page/s1') && (await gone()), { novels, had, made });
+      await ev("location.hash = '#/page/s1'; null");
+      await soft("!!document.querySelector('.forward-only-editor')", 20000); await sleep(1000);
+
+      // EVERY SWITCH AND ROW BY NAME (Fable, Dec 25, 9:09 am)
+      await key('k', 'KeyK', 75, CTRL); await box();
+      await type('names on icons');
+      const icons = await rows();
+      await key('Enter', 'Enter', 13);
+      const lamp = await soft("!!document.querySelector('[data-rail-names-switch].wz-lit-once')", 6000);
+      ok(`[${name}] K16 "names on icons" finds its switch, opens Settings and lights it`, icons.some((r) => /^Names on Icons/i.test(r)) && lamp, { icons, lamp });
+      await sleep(2000);
+      await ev("location.hash = '#/page/s1'; null");
+      await soft("!!document.querySelector('.forward-only-editor')", 20000); await sleep(1000);
+      const [rowWord, rowSel] = { machina: ['run strip', '[data-tc-row="runStrip"]'], arbor: ['leaves', '[data-tc-row="leaves"]'], flux: ['glitch', '[data-tc-row="glitch"]'] }[name];
+      await key('k', 'KeyK', 75, CTRL); await box();
+      await type(rowWord);
+      const look = await rows();
+      await key('Enter', 'Enter', 13);
+      const rowLit = await soft(`!!document.querySelector('${rowSel}.wz-lit-once')`, 9000);
+      ok(`[${name}] K17 "${rowWord}" finds that row of Themes, opens it and lights it`, look.length > 0 && rowLit, { look, rowLit });
+      await sleep(2000);
       await ev("location.hash = '#/page/s1'; null");
       await soft("!!document.querySelector('.forward-only-editor')", 20000); await sleep(1000);
 
