@@ -2822,6 +2822,7 @@ export const CANONICAL_CHROME = {
   mobileOnDesk: 'On Your Desk',
   mobileWrite: 'Write',
   mobileDone: 'Done',
+  mobileWriteOn: 'Write at the End',
   mobileSketch: 'Sketch',
   mobilePhoto: 'Photo',
   // a picture dropped or pasted onto a Board (Fable, Dec 4, 11:12 am): one quiet line when it is not added

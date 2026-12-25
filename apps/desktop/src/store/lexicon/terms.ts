@@ -1155,7 +1155,7 @@ export type DeskTermId =
   | 'mobileDesk'
   | 'mobileOnDesk'
   | 'mobileWrite'
-  | 'mobileDone'
+  | 'mobileDone' | 'mobileWriteOn'
   | 'mobileSketch' | 'mobilePhoto' | 'mobileAddPhoto' | 'mobileRemovePhoto' | 'mobilePhotoUnreadable' | 'mobilePhotoFailed' | 'mobilePhotoFull'
   | 'boardPictureSignIn' | 'boardPictureTooLarge' | 'boardPictureFull' | 'boardPictureOnly' | 'boardPictureFailed' | 'boardPictureTooMany'
   | 'mobileCommentsThere' | 'mobileHighlightsThere' | 'mobileMarksThere' | 'mobileDrawingThere' | 'mobileSectionThere' | 'mobileLandThere'   // what the phone says is on the computer (mobile/phonePage.ts)

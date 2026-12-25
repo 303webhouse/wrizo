@@ -281,3 +281,8 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .mc-facts dt { font: 600 12px/1.4 var(--mc-ui); color: var(--mc-cardsub); }
 .mc-facts dd { margin: 0; font-size: 16px; }
 .mc-facts img.mc-card-photo { max-width: 180px; }
+
+/* writing at the end of a Page (Fable, Dec 24): the door under her words; her last lines above the pad */
+.mc-shell .mc-page .mc-writeon{ display:flex; width:100%; gap:10px; margin:18px 0 0; color:var(--mc-pageink); border-color:var(--mc-pageline); }
+.mc-before{ padding:12px 18px 0; color:var(--mc-dim); max-height:30dvh; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; }
+.mc-before p{ margin:0 0 6px; }

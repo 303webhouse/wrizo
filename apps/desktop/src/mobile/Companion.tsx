@@ -28,6 +28,7 @@ import { findMobileBoard, MOBILE_BOARD_NAME } from './mobileBoard';
 import { noteText } from './noteText';
 import { getNotes } from '../store/notes';
 import { Write } from './Write';
+import { PhoneAppend, writable, writeOn } from './PhoneAppend';
 import { Drawing, Sketch } from './Sketch';
 import { allBoardLines, assetsView, boardDocName, boardName, cardColour, docCounts, docLines, docView, findLines, onDeskDoc, partColours, pinnedLines, placesFor, planView, projectContents, projectCounts, projectLines, unfiledLines, type AssetList, type Line } from './shelf';
 
@@ -46,6 +47,7 @@ type Route =
   | { at: 'card'; board: string; box: string }
   | { at: 'notes' }
   | { at: 'write' }
+  | { at: 'append'; id: string }
   | { at: 'sketch' };
 
 // ---- the address: #/desk, #/library/<tab>, #/project/<id>, #/find/<q>, #/doc/<id>/<view>/<part>, #/board/<id>/<as>, #/card/<board>/<box>, #/notes, #/write, #/sketch  (the phone's Back button walks it) ----
@@ -53,6 +55,7 @@ function parse(hash: string): Route {
   const p = hash.replace(/^#\/?/, '').split('/').map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
   if (p[0] === 'notes') return { at: 'notes' };
   if (p[0] === 'write') return { at: 'write' };
+  if (p[0] === 'append' && p[1] && writeOn()) return { at: 'append', id: p[1] };
   if (p[0] === 'sketch') return { at: 'sketch' };
   if (p[0] === 'library') return { at: 'library', tab: p[1] === 'projects' || p[1] === 'unfiled' ? p[1] : 'docs' };
   if (p[0] === 'project' && p[1]) return { at: 'project', id: p[1] };
@@ -137,7 +140,7 @@ export function Companion(): ReactNode {
     return () => { live = false; document.removeEventListener('visibilitychange', shown); window.removeEventListener('online', back); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
   }, []);
   // a newer build of Wrizo is out: this one has stopped syncing, so it reloads itself, once nothing is being typed
-  useEffect(() => { if (stale && !sheet && !adding && !toDesk && route.at !== 'write' && route.at !== 'sketch') { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk, route.at]);
+  useEffect(() => { if (stale && !sheet && !adding && !toDesk && route.at !== 'write' && route.at !== 'sketch' && route.at !== 'append') { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk, route.at]);
 
   if (!who) return <div className="mc-shell" aria-busy="true" />;
   if (who.state === 'anon') {
@@ -161,12 +164,13 @@ export function Companion(): ReactNode {
     <button type="button" className="mc-door" data-door={name} aria-current={here === name ? 'page' : undefined} onClick={to}><Icon name={name} /><span>{word}</span></button>
   );
 
-  const bare = route.at === 'write' || route.at === 'sketch';   // her page and nothing else: no bottom bar
+  const bare = route.at === 'write' || route.at === 'sketch' || route.at === 'append';   // her page and nothing else: no bottom bar
   const leavePage = () => { if (window.history.length > 1) window.history.back(); else go('desk'); };
   return (
     <div className="mc-shell">
       <main className="mc-main" id="mc-main" data-bare={bare || undefined}>
         {route.at === 'write' && <Write t={t} onLeave={leavePage} />}
+        {route.at === 'append' && <PhoneAppend key={route.id} t={t} id={route.id} name={getJournalEntry(route.id)?.pageSettings?.name?.trim() || words.untitled} onLeave={leavePage} />}
         {route.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
         {route.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} />}
         {route.at === 'notes' && <Notes t={t} words={words} waiting={waiting} />}
@@ -432,12 +436,15 @@ function ReadPart({ t, id, before, script, heading }: { t: T; id: string; before
   const head = heading && <div className="mc-ph">{heading}</div>;
   // a page that holds only a drawing is shown as one; with words as well, the words (her ink sits over the desk's own line breaks, which the phone does not have)
   if (!html && drawn?.length) return <article className="mc-page">{head}<Drawing strokes={drawn} label={t('mobileSketch')} /><Elsewhere t={t} what={there} /></article>;
-  if (!html && !there.length) return <Nothing t={t} />;
+  // the door to write at the end of a Page of words (./PhoneAppend.tsx), under them
+  const on = writeOn() && writable(getJournalEntry(id)) && <button type="button" className="mc-btn mc-writeon" data-mc-writeon="" onClick={() => go('append', id)}><Icon name="write" /><span>{t('mobileWriteOn')}</span></button>;
+  if (!html && !there.length) return <><Nothing t={t} />{on}</>;
   return (
     <article className={script ? 'mc-page mc-script' : 'mc-page'}>
       {head}
       <Elsewhere t={t} what={there} />
       <div ref={body} dangerouslySetInnerHTML={{ __html: html }} />
+      {on}
     </article>
   );
 }
