@@ -7,9 +7,10 @@
 //   the old ground is not drawn: the horizon's bar, the ember pool, the ridge and the galaxy's band (nomad/land.ts), the path by day (DoorsLayer.tsx), the crosshair stars and the footprints (SkyLayer.tsx, KeptStars.tsx). What
 //   she has finished is still counted and kept (nomad/progress.ts, nomad/keep.ts); it is only not drawn, until the new stars and the new walk are.
 //   at her goal the figure, by day the line along her walk, lights once in orange and fades (nomad/goalMoment.tsx).
-// ?land=1 in the address turns it on for a look and for the checks. nomad-no-paper-dec25.mjs
+// ?land=1 in the address turns it on for a look and for the checks, ?land=0 the old Nomad back, whatever ON says. nomad-no-paper-dec25.mjs
 export const LAND_ATTR = 'data-nomad-land';
 const ON = false;
-export const NEW_LAND: boolean = ON || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('land') === '1');
+const asked = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('land') : null;
+export const NEW_LAND: boolean = asked === '1' || (ON && asked !== '0');
 /** Nomad as it was, with doors and menus of its own. Drawn again it has the common ones, from the same code as the other looks, in Nick's glyphs (styles/nomad-desk.css): whatever says "not in Nomad" about a door or a menu asks this. */
 export const oldNomad = (theme: string | null | undefined): boolean => theme === 'nomad' && !NEW_LAND;
