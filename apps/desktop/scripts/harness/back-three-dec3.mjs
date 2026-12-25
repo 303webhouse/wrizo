@@ -36,8 +36,8 @@ const ROW = `(() => { const box = document.querySelector('[data-back-box]'), fin
   const modes = [...document.querySelectorAll('.reorg-top-right :is(.desk-mode-tab, .board-door, .page-plan-door:not([data-top-strut]), .show-as-btn)')].filter((e) => e.getBoundingClientRect().width > 1);
   const end = modes.length ? Math.max(...modes.map((e) => e.getBoundingClientRect().right)) : null;
   const b = R(box), s = R(find);
-  const nd = [...document.querySelectorAll('.reorg-top-notes')].find((e) => e.getBoundingClientRect().width > 1), note = nd ? R(nd) : null;
-  return { note, box: b, search: s, gap: Math.round((b[0] - s[2]) * 10) / 10, modesGap: end === null ? null : Math.round((s[0] - end) * 10) / 10, inside: b[2] <= innerWidth, level: Math.abs((b[1] + b[3]) / 2 - (s[1] + s[3]) / 2) <= 3 }; })()`;
+  const nd = [...document.querySelectorAll('.reorg-top-notes')].find((e) => e.getBoundingClientRect().width > 1), note = nd ? R(nd) : null; const ex = [...document.querySelectorAll('[data-top-export]')].find((e) => e.getBoundingClientRect().width > 1), exp = ex ? R(ex) : null;
+  return { note, exp, box: b, search: s, gap: Math.round((b[0] - s[2]) * 10) / 10, modesGap: end === null ? null : Math.round((s[0] - end) * 10) / 10, inside: b[2] <= innerWidth, level: Math.abs((b[1] + b[3]) / 2 - (s[1] + s[3]) / 2) <= 3 }; })()`;
 const MARK = `(() => { const box = document.querySelector('[data-back-box]'); const svg = box && box.querySelector('svg'); if (!svg) return null;
   const d = [...svg.querySelectorAll('path')].map((p) => p.getAttribute('d') || '').join(' '); const w = getComputedStyle(svg.querySelector('path') || svg);
   return { d, curved: /[acqs]/i.test(d.replace(/[^a-z]/gi, '')), typed: /[\\u2190-\\u21ff]/.test(box.textContent || ''), stroke: w.strokeWidth, cap: w.strokeLinecap }; })()`;
@@ -82,7 +82,9 @@ await withHarness(async (app) => {
       ok(`G1 ${tag}: the back box stands the row's ordinary gap from Search, no more`, worn === theme && row.gap !== undefined && row.gap >= 2 && row.gap <= GAP && row.level && row.inside, row);
       // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
       //> ok(`G2 ${tag}: the writing modes still end beside Search at the row's right`, worn === theme && row.modesGap !== null && row.modesGap !== undefined && row.modesGap >= 0 && row.modesGap <= 24, row);
-      ok(`G2 [Notes successor] ${tag}: the writing modes still end beside New Note, and New Note beside Search, at the row's right`, worn === theme && !!row.note && row.modesGap !== null && row.modesGap !== undefined && row.note[0] - (row.search[0] - row.modesGap) >= 0 && row.note[0] - (row.search[0] - row.modesGap) <= 24 && row.search[0] - row.note[2] >= 0 && row.search[0] - row.note[2] <= 24, row);
+      // PARKED 2026-12-25 (POLISH; menus piece L stands Export in the top row, between New Note and Search). The line as it stood, verbatim; live successor below:
+      //> ok(`G2 [Notes successor] ${tag}: the writing modes still end beside New Note, and New Note beside Search, at the row's right`, worn === theme && !!row.note && row.modesGap !== null && row.modesGap !== undefined && row.note[0] - (row.search[0] - row.modesGap) >= 0 && row.note[0] - (row.search[0] - row.modesGap) <= 24 && row.search[0] - row.note[2] >= 0 && row.search[0] - row.note[2] <= 24, row);
+      ok(`G2 [Export successor] ${tag}: the writing modes still end beside New Note, then Export, then Search, at the row's right`, worn === theme && !!row.note && row.modesGap !== null && row.modesGap !== undefined && row.note[0] - (row.search[0] - row.modesGap) >= 0 && row.note[0] - (row.search[0] - row.modesGap) <= 24 && (row.exp ?? row.search)[0] - row.note[2] >= 0 && (row.exp ?? row.search)[0] - row.note[2] <= 24 && (!row.exp || (row.search[0] - row.exp[2] >= 0 && row.search[0] - row.exp[2] <= 24)), row);
       console.log(`MEASURE ${tag} row: ${JSON.stringify(row)} mark: ${JSON.stringify(mark)}`);
 
       const grip = await press(app, '.wz-sliver-grip'); await sleep(1100);

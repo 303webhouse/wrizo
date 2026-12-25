@@ -3,6 +3,9 @@
 // failed move. CHECK FIRST, RED ON MAIN (none of this exists there). Four themes, 2560 x 1250. Seeded through the seams (the seeding law); nothing is written raw.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; Fable's brief and his 1:43 am note: "Move, Copy, Trash and Export for this Page: under the Page's ⋯"). In Arbor, Machina and Flux
+// the pop-out is the list: "This Page"'s buttons and Recent's rows are lines of a row's ⋯ and right-click. Nomad keeps its pop-out. Each old line is kept verbatim (//>) with its successor.
+import { listOn, rowMenu, currentMenu, pick, pageAct, unfoldTo } from './one-list/doors.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let count = 0, fails = 0;
@@ -23,9 +26,11 @@ try {
     const sets = () => read('writer-studio-projects');
     const openPages = async () => {
       // a press on the rail's door TOGGLES the pop-out: press it only when the pop-out is not already standing (the first run pressed it shut under H and I)
-      if (await ev(`!!document.querySelector('[data-reorg-group="recent"]')`)) return;
+      //> if (await ev(`!!document.querySelector('[data-reorg-group="recent"]')`)) return;
+      if (await ev(`!!document.querySelector('[data-onelist], [data-reorg-group="recent"]')`)) return;
       await ev(`document.querySelector('[data-reorg-rail] [data-category="reorg-docs"]')?.click(); true`);
-      await app.waitFor("!!document.querySelector('[data-reorg-group=\"recent\"]')", { label: 'the Pages pop-out', timeout: 8000 }).catch(() => {});
+      //> await app.waitFor("!!document.querySelector('[data-reorg-group=\"recent\"]')", { label: 'the Pages pop-out', timeout: 8000 }).catch(() => {});
+      await app.waitFor("!!document.querySelector('[data-onelist], [data-reorg-group=\"recent\"]')", { label: 'the Pages pop-out', timeout: 8000 }).catch(() => {});
       await sleep(250);
     };
     const gotoPage = async (id) => {
@@ -59,10 +64,13 @@ try {
       // A. the Page she is on: Move, Copy To and Trash STAND in the Pages pop-out, not only behind a right-click
       await openPages();
       const acts = await ev(`(() => { const g = document.querySelector('[data-page-acts]'); if (!g) return null; const v = (k) => { const b = g.querySelector('[data-page-act="' + k + '"]'); if (!b) return null; const r = b.getBoundingClientRect(); return { on: r.width > 0 && r.height > 0, word: (b.getAttribute('aria-label') || b.textContent || '').replace(/\\s+/g, ' ').trim() }; }; return { move: v('move'), copy: v('copy'), trash: v('trash') }; })()`);
-      ok(`[${name}] the Pages pop-out shows Move, Copy To and Trash for the Page she is on, standing in view`, !!acts && !!acts.move && acts.move.on && !!acts.copy && acts.copy.on && !!acts.trash && acts.trash.on && /Move/.test(acts.move.word) && /Copy To/.test(acts.copy.word) && /Trash/.test(acts.trash.word), acts);
+      //> ok(`[${name}] the Pages pop-out shows Move, Copy To and Trash for the Page she is on, standing in view`, !!acts && !!acts.move && acts.move.on && !!acts.copy && acts.copy.on && !!acts.trash && acts.trash.on && /Move/.test(acts.move.word) && /Copy To/.test(acts.copy.word) && /Trash/.test(acts.trash.word), acts);
+      if (await listOn(app)) { await currentMenu(app); const l = await menuTexts(); await closeMenu(); ok(`[${name}] the Page she is on: its row in the list holds Move, Copy To and Trash in its ⋯`, l.some((x) => /^Move…$/.test(x)) && l.some((x) => /^Copy To…$/.test(x)) && l.some((x) => /^Trash$/.test(x)), l); }
+      else ok(`[${name}] the Pages pop-out shows Move, Copy To and Trash for the Page she is on, standing in view`, !!acts && !!acts.move && acts.move.on && !!acts.copy && acts.copy.on && !!acts.trash && acts.trash.on && /Move/.test(acts.move.word) && /Copy To/.test(acts.copy.word) && /Trash/.test(acts.trash.word), acts);
 
       // B. any other Page in Recent: the "..." and the right-click give the same list, with Add to This Project (she is in Kingdom, solo-1 is in Harbour)
-      const soloMore = await ev(`(() => { const b = document.querySelector('[data-reorg-group="recent"] [data-row-more="solo-1"]'); if (!b) return false; b.click(); return true; })()`);
+      //> const soloMore = await ev(`(() => { const b = document.querySelector('[data-reorg-group="recent"] [data-row-more="solo-1"]'); if (!b) return false; b.click(); return true; })()`);
+      const soloMore = (await listOn(app)) ? !!(await rowMenu(app, 'solo-1')) : await ev(`(() => { const b = document.querySelector('[data-reorg-group="recent"] [data-row-more="solo-1"]'); if (!b) return false; b.click(); return true; })()`);
       await sleep(350);
       const viaDots = soloMore ? await menuTexts() : [];
       await closeMenu();
@@ -70,14 +78,17 @@ try {
       //> const hasAll = (l) => l.some((x) => /^Move /.test(x)) && l.some((x) => /^Copy .* To/.test(x)) && l.some((x) => /^Add .* to This Project$/.test(x)) && l.some((x) => /^(Trash|Send)/.test(x) || /Trash/.test(x));
       const hasAll = (l) => l.some((x) => /^Move…$/.test(x)) && l.some((x) => /^Copy To…$/.test(x)) && l.some((x) => /^Add to This Project$/.test(x)) && l.some((x) => /^(Trash|Send)/.test(x) || /Trash/.test(x));
       ok(`[${name}] another Page's "..." lists Move, Copy To, Add to This Project and Trash`, hasAll(viaDots), viaDots);
-      await ev(`(() => { const li = document.querySelector('[data-reorg-group="recent"] [data-entry-id="solo-1"]'); if (!li) return false; const r = li.getBoundingClientRect(); li.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 20, clientY: r.top + 10 })); return true; })()`);
+      //> await ev(`(() => { const li = document.querySelector('[data-reorg-group="recent"] [data-entry-id="solo-1"]'); if (!li) return false; const r = li.getBoundingClientRect(); li.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 20, clientY: r.top + 10 })); return true; })()`);
+      if (await listOn(app)) { await unfoldTo(app, '[data-row-more="solo-1"]'); await ev(`(() => { const li = document.querySelector('[data-onelist] [data-row-more="solo-1"]')?.closest('li'); if (!li) return false; const r = li.getBoundingClientRect(); li.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 20, clientY: r.top + 8 })); return true; })()`); }
+      else await ev(`(() => { const li = document.querySelector('[data-reorg-group="recent"] [data-entry-id="solo-1"]'); if (!li) return false; const r = li.getBoundingClientRect(); li.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 20, clientY: r.top + 10 })); return true; })()`);
       await sleep(350);
       const viaRight = await menuTexts();
       await closeMenu();
       ok(`[${name}] a right-click on the same row opens the same list`, viaRight.length > 0 && JSON.stringify(viaRight) === JSON.stringify(viaDots), { viaDots, viaRight });
 
       // C. a row already in this Project does not offer "Add to This Project"
-      const sameRow = await ev(`(() => { const ids = ['tide-1', 'tide-2', 'tide-3']; for (const id of ids) { if (document.querySelector('[data-reorg-group="recent"] [data-row-more="' + id + '"]')) { document.querySelector('[data-reorg-group="recent"] [data-row-more="' + id + '"]').click(); return id; } } return null; })()`);
+      //> const sameRow = await ev(`(() => { const ids = ['tide-1', 'tide-2', 'tide-3']; for (const id of ids) { if (document.querySelector('[data-reorg-group="recent"] [data-row-more="' + id + '"]')) { document.querySelector('[data-reorg-group="recent"] [data-row-more="' + id + '"]').click(); return id; } } return null; })()`);
+      const sameRow = (await listOn(app)) ? await rowMenu(app, 'tide-1', 'tide-2', 'tide-3') : await ev(`(() => { const ids = ['tide-1', 'tide-2', 'tide-3']; for (const id of ids) { if (document.querySelector('[data-reorg-group="recent"] [data-row-more="' + id + '"]')) { document.querySelector('[data-reorg-group="recent"] [data-row-more="' + id + '"]').click(); return id; } } return null; })()`);
       await sleep(350);
       const sameTexts = await menuTexts();
       await closeMenu();
@@ -88,7 +99,8 @@ try {
       // D. not in a Project (a loose Page open): no "Add to This Project" on any row
       await gotoPage('loose-1');
       await openPages();
-      await ev(`(() => { const b = document.querySelector('[data-reorg-group="recent"] [data-row-more="solo-1"]'); if (b) b.click(); return true; })()`);
+      //> await ev(`(() => { const b = document.querySelector('[data-reorg-group="recent"] [data-row-more="solo-1"]'); if (b) b.click(); return true; })()`);
+      if (await listOn(app)) await rowMenu(app, 'solo-1'); else await ev(`(() => { const b = document.querySelector('[data-reorg-group="recent"] [data-row-more="solo-1"]'); if (b) b.click(); return true; })()`);
       await sleep(350);
       const looseTexts = await menuTexts();
       await closeMenu();
@@ -100,7 +112,8 @@ try {
       await gotoPage('tide-2');
       await openPages();
       const before = await rect();
-      await ev(`document.querySelector('[data-page-act="move"]')?.click(); true`);
+      //> await ev(`document.querySelector('[data-page-act="move"]')?.click(); true`);
+      await pageAct(app, 'move');
       await app.waitFor("!!document.querySelector('[data-page-act-dialog]')", { label: 'the move dialog', timeout: 6000 }).catch(() => {});
       await sleep(300);
       const d1 = await dialog();
@@ -114,7 +127,8 @@ try {
       ok(`[${name}] Esc on the dialog moves nothing`, !!set0 && !!K && set0.drawerId === K.id && !(await dialog()), { set0, K });
 
       // F. Move: pick Harbour, the confirm names the Page and where it goes and says its Sections; confirm moves the whole Doc in one write
-      await ev(`document.querySelector('[data-page-act="move"]')?.click(); true`);
+      //> await ev(`document.querySelector('[data-page-act="move"]')?.click(); true`);
+      await pageAct(app, 'move');
       await app.waitFor("!!document.querySelector('[data-page-act-pick]')", { label: 'the pick step', timeout: 6000 }).catch(() => {});
       await ev(`(() => { const b = [...document.querySelectorAll('[data-page-act-pick]')].find((x) => /Harbour/.test(x.textContent)); if (b) b.click(); return !!b; })()`);
       await app.waitFor("!!document.querySelector('[data-page-act-go]')", { label: 'the confirm step', timeout: 6000 }).catch(() => {});
@@ -131,7 +145,8 @@ try {
       ok(`[${name}] she is still on the same Page, the editor never unmounted, its rect unchanged`, after.hash === '#/page/tide-2' && after.editor && (await rect()) === before, { after, before });
 
       // G. Copy To: a copy of the Doc lands in Kingdom (every Section, her words, its tags and settings; not its importedAt); the original stays
-      await ev(`document.querySelector('[data-page-act="copy"]')?.click(); true`);
+      //> await ev(`document.querySelector('[data-page-act="copy"]')?.click(); true`);
+      await pageAct(app, 'copy');
       await app.waitFor("!!document.querySelector('[data-page-act-pick]')", { label: 'the copy pick step', timeout: 6000 }).catch(() => {});
       await ev(`(() => { const b = [...document.querySelectorAll('[data-page-act-pick]')].find((x) => /Kingdom/.test(x.textContent)); if (b) b.click(); return !!b; })()`);
       await app.waitFor("!!document.querySelector('[data-page-act-go]')", { label: 'the copy confirm', timeout: 6000 }).catch(() => {});
@@ -149,7 +164,8 @@ try {
       // H. Add to This Project: she is in Harbour now; the copy's row (in Kingdom) is added to it, whole, after a confirm that names the Page and Harbour
       await openPages();
       const copyLead = copies[0] ? copies[0].id : 'none';
-      const lead = await ev(`(() => { const ids = ${JSON.stringify(copies.map((e) => e.id))}; for (const id of ids) { const b = document.querySelector('[data-reorg-group="recent"] [data-row-more="' + id + '"]'); if (b) { b.click(); return id; } } return null; })()`);
+      //> const lead = await ev(`(() => { const ids = ${JSON.stringify(copies.map((e) => e.id))}; for (const id of ids) { const b = document.querySelector('[data-reorg-group="recent"] [data-row-more="' + id + '"]'); if (b) { b.click(); return id; } } return null; })()`);
+      const lead = (await listOn(app)) ? await rowMenu(app, ...copies.map((e) => e.id)) : await ev(`(() => { const ids = ${JSON.stringify(copies.map((e) => e.id))}; for (const id of ids) { const b = document.querySelector('[data-reorg-group="recent"] [data-row-more="' + id + '"]'); if (b) { b.click(); return id; } } return null; })()`);
       await sleep(350);
       await ev(`(() => { const b = [...document.querySelectorAll('.wz-ctx .wz-ctx-item')].find((x) => /to This Project$/.test(x.textContent.trim())); if (b) b.click(); return !!b; })()`);
       await app.waitFor("!!document.querySelector('[data-page-act-go]')", { label: 'the add confirm', timeout: 6000 }).catch(() => {});
@@ -161,7 +177,8 @@ try {
       ok(`[${name}] Add to This Project asks first (naming the Page and Harbour), then files the whole Doc into Harbour`, !!lead && !!c3 && /Harbour/.test(c3.text) && !!copySet3 && !!H && copySet3.drawerId === H.id, { lead, copyLead, c3, copySet3 });
 
       // I. Trash: the existing gate, now naming the Page; Cancel keeps it, Delete trashes it
-      await ev(`document.querySelector('[data-page-act="trash"]')?.click(); true`);
+      //> await ev(`document.querySelector('[data-page-act="trash"]')?.click(); true`);
+      await pageAct(app, 'trash');
       await app.waitFor("!!document.querySelector('.wz-delete-dialog')", { label: 'the trash dialog', timeout: 6000 }).catch(() => {});
       const tt = await ev(`(document.querySelector('.wz-delete-title') || {}).textContent || ''`);
       // SUPERSEDED (TRUST; Fable, Dec 25: the bin takes the Page, asks by its name and says how many Sections go with it), the old line verbatim:
@@ -171,7 +188,8 @@ try {
       await sleep(400);
       const kept = (await entries()).find((e) => e.id === 'tide-2');
       ok(`[${name}] Cancel keeps the Page`, !!kept && !kept.deletedAt, kept && { deletedAt: kept.deletedAt });
-      await ev(`document.querySelector('[data-page-act="trash"]')?.click(); true`);
+      //> await ev(`document.querySelector('[data-page-act="trash"]')?.click(); true`);
+      await pageAct(app, 'trash');
       await app.waitFor("!!document.querySelector('.wz-delete-dialog')", { timeout: 6000 }).catch(() => {});
       await ev(`document.querySelector('.wz-delete-go')?.click(); true`);
       await sleep(900);
@@ -183,7 +201,8 @@ try {
         await ev(`(() => { window.__killKey = ${JSON.stringify(key)}; const orig = Storage.prototype.setItem; window.__origSet = orig; Storage.prototype.setItem = function (k, v) { if (k === window.__killKey) throw new Error('killed'); return orig.call(this, k, v); }; return true; })()`);
         await gotoPage('loose-1').catch(() => {});
         await openPages();
-        await ev(`document.querySelector('[data-page-act="move"]')?.click(); true`);
+        //> await ev(`document.querySelector('[data-page-act="move"]')?.click(); true`);
+        await pageAct(app, 'move');
         await app.waitFor("!!document.querySelector('[data-page-act-pick]')", { timeout: 6000 }).catch(() => {});
         await ev(`(() => { const b = [...document.querySelectorAll('[data-page-act-pick]')].find((x) => /Kingdom/.test(x.textContent)); if (b) b.click(); return !!b; })()`);
         await app.waitFor("!!document.querySelector('[data-page-act-go]')", { timeout: 6000 }).catch(() => {});

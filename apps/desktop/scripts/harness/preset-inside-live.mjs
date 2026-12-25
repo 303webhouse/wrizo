@@ -8,6 +8,9 @@
 //
 // Run (the Actions harness):  node apps/desktop/scripts/harness/preset-inside-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
+// and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
+import { newMine, newMineDoor, newHasMine, shutNew } from './one-list/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 1400)}]` : ''}`); };
@@ -67,8 +70,10 @@ const COURT = [
 ];
 
 const clickRail = async (app, category, panel) => { if (!(await has(app, panel))) await press(app, `[data-reorg-rail] [data-category=${category}]`, 800); };
-const myProjects = async (app) => { await open(app, 'pi-loose'); await clickRail(app, 'reorg-projects', '.wz-reorg-projects'); await press(app, '.wz-reorg-projects [data-new="project"]'); await press(app, '[data-guide-mine]'); };
-const myBoards = async (app) => { await open(app, 'pi-loose'); await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(900); await press(app, '[data-new-kind="mine"]'); };
+//> const myProjects = async (app) => { await open(app, 'pi-loose'); await clickRail(app, 'reorg-projects', '.wz-reorg-projects'); await press(app, '.wz-reorg-projects [data-new="project"]'); await press(app, '[data-guide-mine]'); };
+const myProjects = async (app) => { await open(app, 'pi-loose'); await clickRail(app, 'reorg-projects', '.wz-reorg-projects'); await press(app, '[data-onelist] [data-new="project"]'); await press(app, '[data-guide-mine]'); };
+//> const myBoards = async (app) => { await open(app, 'pi-loose'); await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(900); await press(app, '[data-new-kind="mine"]'); };
+const myBoards = async (app) => { await open(app, 'pi-loose'); await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(900); await newMine(app); };
 // pick a card by its name, then read its buttons
 async function pick(app, name) {
   await app.evalJs(`(() => { const c = [...document.querySelectorAll('[data-mine-card]')].find((x) => x.querySelector('.wz-mine-name')?.textContent.trim() === ${J(name)}); c?.click(); return null; })()`);

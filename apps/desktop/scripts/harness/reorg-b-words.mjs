@@ -91,8 +91,10 @@ await withHarness(async (app) => {
   await openBuild(app, 'wb-1');
 
   // ---- PARTS -----------------------------------------------------------------------------------------------------------------------------
+  // SUPERSEDED (PRESETS-B, Dec 25: the + and its mark stand in the menu's head, outside [data-reorg-parts] (Fable, Dec 25, 3:47 am)). As it stood:
+  //> return { head: ${txt("l.querySelector('.reorg-parts-head')")}, neu: ${txt("l.querySelector('[data-parts-new]')")}, split: ${txt("l.querySelector('[data-parts-split]')")}, rows: l.querySelectorAll('[data-part-row]').length }; })()`);
   const b1 = await app.evalJs(`(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!l) return null;
-    return { head: ${txt("l.querySelector('.reorg-parts-head')")}, neu: ${txt("l.querySelector('[data-parts-new]')")}, split: ${txt("l.querySelector('[data-parts-split]')")}, rows: l.querySelectorAll('[data-part-row]').length }; })()`);
+    return { head: ${txt("l.querySelector('.reorg-parts-head')")}, neu: ${txt("document.querySelector('.wz-sliver [data-parts-new]')")}, split: ${txt("l.querySelector('[data-parts-split]')")}, rows: l.querySelectorAll('[data-part-row]').length }; })()`);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
   // ok('B1 BUILD, the Parts tab: the head reads "Parts (4)"; the tools read "New Part" and "Split"',
   //   ids.links && !!b1 && b1.rows === 4 && b1.head === 'Parts (4)' && /(^|\s)New Part$/.test(b1.neu) && b1.split === 'Split', { ids, b1 });

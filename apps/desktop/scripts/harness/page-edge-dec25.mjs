@@ -41,7 +41,7 @@ try {
     const pressAt = async (b, wait = 900) => { const p = mid(b); await at(p); await sleep(25); await app.mouseDown(Math.round(p.x), Math.round(p.y)); await sleep(25); await app.mouseUp(Math.round(p.x), Math.round(p.y)); await sleep(wait); };
     const railSeen = () => ev("(() => { const e = document.querySelector('.desk-frame-strip'); return !!e && getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0.05; })()");
     const away = async (W, H) => { await app.mouseMove(Math.round(W / 2), Math.round(H * 0.72)); await sleep(700); };
-    const key = async (k, code, mods = 0) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: k, code, modifiers: mods, windowsVirtualKeyCode: { Enter: 13, Escape: 27, ArrowDown: 40, BracketLeft: 219, BracketRight: 221 }[code] ?? 0, ...(k === 'Enter' && type === 'rawKeyDown' ? { text: '\r' } : {}) }); await sleep(500); };
+    const key = async (k, code, mods = 0) => { for (const type of [k === 'Enter' ? 'keyDown' : 'rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: k, code, modifiers: mods, windowsVirtualKeyCode: { Enter: 13, Escape: 27, ArrowDown: 40, BracketLeft: 219, BracketRight: 221 }[code] ?? 0, ...(k === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) }); await sleep(500); };
     const seed = async (theme, W, H) => {
       await app.emulateDpr(1, W, H); await app.goto('/');
       await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");

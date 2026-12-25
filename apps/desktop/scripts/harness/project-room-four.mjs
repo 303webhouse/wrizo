@@ -13,6 +13,8 @@
 // OFF      the switch off: a Serial arrives with no room
 // Run (the Actions harness):  node apps/desktop/scripts/harness/project-room-four.mjs
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E - the list's rows carry one ⋯): a Project's room is a line of its row's menu. Each old line is kept verbatim (//>) with its successor.
+import { roomByMenu, roomDoors } from './one-list/doors.mjs';
 
 process.env.WS_PLACE = '1';
 const TOTAL = 10;
@@ -56,7 +58,8 @@ async function start(app, path) {
 }
 async function look(app, drawerId) {
   await openProjects(app);
-  const p = await press(app, `[data-room-door=${q(drawerId)}]`, 900);
+  //> const p = await press(app, `[data-room-door=${q(drawerId)}]`, 900);
+  const p = await roomByMenu(app, drawerId);
   return { pressed: !!p.pressed, room: await app.evalJs(ROOM) };
 }
 const shut = async (app) => { await app.key('Escape'); await sleep(500); };
@@ -143,7 +146,8 @@ await withHarness(async (app) => {
 
   await open(app, '0');
   const off = await start(app, [OPT('serial'), OPT('web')]);
-  ok('OFF the switch off: a Serial arrives with no room', off.pressed && !!off.name && off.room === null && (await app.evalJs("document.querySelectorAll('[data-room-door]').length")) === 0, off);
+  //> ok('OFF the switch off: a Serial arrives with no room', off.pressed && !!off.name && off.room === null && (await app.evalJs("document.querySelectorAll('[data-room-door]').length")) === 0, off);
+  ok('OFF the switch off: a Serial arrives with no room', off.pressed && !!off.name && off.room === null && (await roomDoors(app)).filter((d) => d.door).length === 0, off);
   return checks;
 });
 

@@ -12,6 +12,9 @@
 // Every press is a trusted pointer event on a control shown to be reached first. Seeding goes through the app's seams.
 // Run (the Actions harness):  node apps/desktop/scripts/harness/plans-arbor-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
+// and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
+import { newMine, newMineDoor, newHasMine, shutNew } from './one-list/doors.mjs';
 
 process.env.WS_PLACE = '1';
 const WANT = 17;
@@ -58,7 +61,8 @@ const back = async (app, tab) => {
   if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-tutor-grip', 900);
   return press(app, `#wz-tutor-tab-${tab}`, 900);
 };
-const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
+//> const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
+const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-onelist]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
 const planHead = (app) => app.evalJs("(document.querySelector('.wz-plan-empty-head') || {}).textContent || null");
 
 await withHarness(async (app) => {
@@ -88,7 +92,8 @@ await withHarness(async (app) => {
 
     worn = await open(app, 'pg-1', { room });
     await docs(app);
-    const mineDoor = await press(app, '[data-new-kind="mine"]', 1100);
+    //> const mineDoor = await press(app, '[data-new-kind="mine"]', 1100);
+    const mineDoor = await newMine(app);
     const mine = await look(app, '.wz-mine');
     ok(`MINE the Pages pop-out has My Presets, and it opens a box on a solid ground${tag}`, worn === here && !!mineDoor.pressed && !!mine && mine.solid && mine.edge >= 1 && mine.display === 'flex', { worn, mineDoor, mine });
 
@@ -133,7 +138,8 @@ await withHarness(async (app) => {
   const offHead = await planHead(app);
   worn = await open(app, 'pg-1', { room: 'night', plans: 0 });
   await docs(app);
-  const offMine = await app.evalJs("!!document.querySelector('[data-new-kind=\"mine\"]')");
+  //> const offMine = await app.evalJs("!!document.querySelector('[data-new-kind=\"mine\"]')");
+  const offMine = await newHasMine(app);
   ok('OFF ?plans=0 in Arbor: no three doors on an empty Plan, no My Presets', worn === 'plateau|night' && offHead === null && !offMine, { worn, offHead, offMine });
   const tap = async (what, wait = 1000) => { await app.evalJs(`(() => { const e = ${what}; if (e) e.click(); return !!e; })()`); await sleep(wait); };
   for (const [id, name] of [['flux', 'Flux'], ['nomad', 'Nomad']]) {
@@ -145,8 +151,10 @@ await withHarness(async (app) => {
     const h = await planHead(app);
     worn = await open(app, 'pg-1', { theme: id, plans: 1 });
     //>await docs(app);
-    await tap("document.querySelector('[data-new-doors]') ? null : document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')");
-    const m = await app.evalJs("!!document.querySelector('[data-new-kind=\"mine\"]')");
+    //> await tap("document.querySelector('[data-new-doors]') ? null : document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')");
+    await tap("document.querySelector('[data-onelist]') ? null : document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')");
+    //> const m = await app.evalJs("!!document.querySelector('[data-new-kind=\"mine\"]')");
+    const m = await newHasMine(app);
     // PARKED (PRESETS-B, Dec 22: Flux has Plans now, so it has the three doors' head and My Presets; Nomad's half is as it was). The former line, verbatim:
     //>ok(`OTHERS ${name}, even asked for: no three doors on an empty Plan, no My Presets`, worn === `${id}|-` && h === null && !m, { worn, h, m });
     // PARKED (PRESETS-B, Dec 22; NOMAD's line below stands: Nomad has Plans too). The Flux-only successor, verbatim:

@@ -29,9 +29,9 @@ const MARKS: Record<string, ReactNode> = {
 const draw = (id: string): ReactNode => (id === 'text' ? Aa : <svg viewBox="0 0 20 20" width="19" height="19">{MARKS[id] ?? null}</svg>);
 
 /** What the handle wears: its side's mark at rest, the × while its menu is open. */
-export function EdgeHandleMark({ side, open, word }: { side: DrawerSide; open: boolean; word?: string }) {
+export function EdgeHandleMark({ side, open, word, mark }: { side: DrawerSide; open: boolean; word?: string; /** another mark than its side's own */ mark?: string }) {
   if (open) return <svg className="wz-pgedge-x" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" /></svg>;
-  return <span className="wz-pgedge-mark" aria-hidden="true">{draw(side === 'left' ? 'text' : 'plan')}{word ? <span className="wz-pgedge-rest-word">{word}</span> : null}</span>;
+  return <span className="wz-pgedge-mark" aria-hidden="true">{draw(mark ?? (side === 'left' ? 'text' : 'plan'))}{word ? <span className="wz-pgedge-rest-word">{word}</span> : null}</span>;
 }
 
 interface EdgeProps {
