@@ -6,6 +6,7 @@
 //   P4  where two Sections each had a Plan, neither is lost: the first Section's shows everywhere, the other is in the switcher under its Section's name, and choosing it holds from Section to Section
 // Run (from apps/desktop): node scripts/harness/fix-plan-page-dec25.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 600)}]` : ''}`); };
@@ -75,8 +76,10 @@ async function openPlan(app, id, { plans = null, theme = 'machina' } = {}) {
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 20000 }).catch(() => {});
   await sleep(900);
   const open = await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'");
-  if (!open) { await press(app, '.wz-tutor-grip'); await sleep(700); }
-  await press(app, '#wz-tutor-tab-plan');
+  //> if (!open) { await press(app, '.wz-tutor-grip'); await sleep(700); }
+  //> await press(app, '#wz-tutor-tab-plan');
+  // SUPERSEDED (FIX, Dec 25; the Edge: the right side starts on Plan, so a press on the Plan tab of the menu just opened shut it again): the menu is opened at its tab by the helper every check uses now
+  await menuAt(app, 'right', 'plan');
   await app.waitFor("!!document.querySelector('[data-back-plan]')", { label: 'the Plan tab', timeout: 10000 }).catch(() => {});
   await sleep(500);
 }
