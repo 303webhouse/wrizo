@@ -17,8 +17,10 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail
 const TEXT = 'The toll road ran along the river. She paid the toll at dusk and wrote it down.';
 const LIFT = ['top', 'front', 'back', 'split', 'uplink'].map((p) => `plateau.${p}`).join(',');
 const CFGS = [{ name: 'Machina', theme: 'machina', q: 'reorg=1' }, { name: 'Arbor', theme: 'plateau', q: `reorg=1&arbor2=1&reorglift=${LIFT}` }];
+// PARKED (TRUST, Dec 25; Fable, 11:45: Find and Replace wears the menu's dress, its Replace field at once), the old line verbatim:
+//>const tp = document.querySelector('.wz-tutor-panel'); const q = document.querySelector('[data-search-q]'); const rep = document.querySelector('[data-search-replace-toggle], [data-replace-toggle]');
 const READ = () => `(() => {
-  const tp = document.querySelector('.wz-tutor-panel'); const q = document.querySelector('[data-search-q]'); const rep = document.querySelector('[data-search-replace-toggle], [data-replace-toggle]');
+  const tp = document.querySelector('.wz-tutor-panel'); const q = document.querySelector('[data-search-q]'); const rep = document.querySelector('[data-replace-with]') ?? document.querySelector('[data-search-replace-toggle], [data-replace-toggle]');
   const inside = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); if (r.width <= 0 || r.height <= 0) return false; const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(t && (t === el || el.contains(t) || (tp && tp.contains(t)))); };
   return { open: tp ? tp.getAttribute('data-open') : null, q: q ? q.value : null, qOnScreen: inside(q), repOnScreen: rep ? inside(rep) : null, hasRep: !!rep, qFocused: !!q && document.activeElement === q, active: document.activeElement ? document.activeElement.tagName + '.' + String(document.activeElement.className).slice(0, 24) : null };
 })()`;
