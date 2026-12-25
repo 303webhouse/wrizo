@@ -64,8 +64,13 @@ for (const theme of ['machina', 'plateau', 'flux']) {
     if (theme === 'machina') {
       await again();
       if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
-      const kind = await said('#wz-page-kind-label');
-      ok(`N3 [${theme}] the kinds are headed "Page Kind"`, J(kind) === J(['Page Kind']), { kind });
+      // PARKED (EXPORT, Dec 25: the Text tab is the Text menu; "Page Kind's Normal and Research go (Type in Page Settings is the one place)" (menu-review brief, piece B)). As the lines stood, verbatim:
+      //   const kind = await said('#wz-page-kind-label');
+      //   ok(`N3 [${theme}] the kinds are headed "Page Kind"`, J(kind) === J(['Page Kind']), { kind });
+      await press('.wz-sliver [data-text-fold="pagesetup"][aria-expanded="false"]');
+      const type = await said('label[for="wz-page-type"]');
+      const old = await ev("[...document.querySelectorAll('.wz-sliver-panel *')].filter((e) => !e.children.length && /^pages? kind$/i.test((e.textContent || '').trim())).length");
+      ok(`N3 [successor] [${theme}] Page Settings holds the one "Type" row; no "Page Kind" or "Pages Kind" heads anything`, J(type) === J(['Type']) && old === 0, { type, old });
     }
     await again();
     if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip');
