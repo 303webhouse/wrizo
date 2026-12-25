@@ -160,7 +160,9 @@ await withHarness(async (app) => {
   // ok('K2 [successor 2] pressed, it lists Style Guide, Special Sections, Presets, each folded (no Page Setup: that is the Text tab\'s fold); Style Guide opens None, MLA, APA, Chicago, AP (None marked: the Doc has none yet); Escape closes and gives the focus back',
   // !!items && items.length === 3 && want2.every(([k, w], i) => items[i][0] === k && items[i][1].startsWith(w) && items[i][2] === 'false')
   // && !!guides && guides.map((g) => g[0]).join(',') === 'none,mla,apa,chicago,ap' && guides[0][2] === 'true' && guides.slice(1).every((g) => g[2] === 'false') && !esc.menu && esc.focusBack, { items, guides, esc });
-  const doors = await app.evalJs(`(() => { const l = ${L}; const s = l?.querySelector('[data-doc-menu-item="special"]'); return { special: s ? [(s.textContent || '').trim(), s.getAttribute('aria-expanded')] : null }; })()`);
+  // SUPERSEDED (PRESETS-B, Dec 25: the + and its mark stand in the menu's head, outside [data-reorg-parts] (Fable, Dec 25, 3:47 am)). As it stood:
+  //> const doors = await app.evalJs(`(() => { const l = ${L}; const s = l?.querySelector('[data-doc-menu-item="special"]'); return { special: s ? [(s.textContent || '').trim(), s.getAttribute('aria-expanded')] : null }; })()`);
+  const doors = await app.evalJs(`(() => { const s = document.querySelector('.wz-sliver [data-doc-menu-item="special"]'); return { special: s ? [(s.textContent || '').trim(), s.getAttribute('aria-expanded')] : null }; })()`);
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-kind]')?.click(); return null; })()`); await sleep(250);
   await app.evalJs(`(() => { document.querySelector('.wz-sliver [data-doc-menu-item="special"]')?.click(); return null; })()`); await sleep(250);
