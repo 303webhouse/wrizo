@@ -57,7 +57,12 @@ try { await withHarness(async (app) => {
     await app.typeKeys('z');
     await sleep(900);
     const s2 = await ev(READ());
-    ok(`SD0 [${cfg.name}] PREMISE: the first press opened the drawer on the search and found the word; a click into the page shuts the drawer and the search stays open`, s1.open === 'true' && s1.q === 'toll' && s2.open !== 'true' && s2.q === 'toll', JSON.stringify({ afterFirst: { open: s1.open, q: s1.q }, afterClick: { open: s2.open, q: s2.q } }));
+    // PARKED (Fable, Dec 25: on a Page the right menu stays while she types, so a click into the Page no longer shuts it; her own hand does), the old line verbatim:
+    // ok(`SD0 [${cfg.name}] PREMISE: the first press opened the drawer on the search and found the word; a click into the page shuts the drawer and the search stays open`, s1.open === 'true' && s1.q === 'toll' && s2.open !== 'true' && s2.q === 'toll', JSON.stringify({ afterFirst: { open: s1.open, q: s1.q }, afterClick: { open: s2.open, q: s2.q } }));
+    await app.mouseMove(pt.x + 40, pt.y + 200); await sleep(400);
+    await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(900);
+    const s2b = await ev(READ());
+    ok(`SD0 [${cfg.name}] PREMISE: the first press opened the drawer on the search and found the word; a click into the page and a letter leave both as they are; the drawer's own tab shuts it and the search stays open`, s1.open === 'true' && s1.q === 'toll' && s2.open === 'true' && s2.q === 'toll' && s2b.open !== 'true' && s2b.q === 'toll', JSON.stringify({ afterFirst: { open: s1.open, q: s1.q }, afterClick: { open: s2.open, q: s2.q }, afterTab: { open: s2b.open, q: s2b.q } }));
     // the door again
     await ev("document.querySelector('[data-top-search]').click()");
     await sleep(1200);

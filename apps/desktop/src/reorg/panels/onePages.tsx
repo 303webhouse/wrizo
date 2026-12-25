@@ -86,6 +86,7 @@ export function useOneWords() {
   // a Project's count in its own words: "12 poems" where every Page there is one, else Pages
   const countLine = (id: string): string => {
     const docs = listOf(id).docs, kinds = new Set(docs.map(kindOfDoc));
+    if (!docs.length) return '';   // an empty Project says its name and nothing about a zero
     const one = docs.length > 0 && kinds.size === 1 ? [...kinds][0] : '';
     if (one === 'poem') return count(docs.length, 'olPoemOne', 'olPoemMany');
     if (one === 'script') return count(docs.length, 'olScriptOne', 'olScriptMany');

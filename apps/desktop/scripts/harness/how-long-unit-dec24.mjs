@@ -157,9 +157,9 @@ ok('H16 over open ground and over open sea the way is straight, and its miles ar
 // a place in the middle of the strait, a day's sail from any dry ground: she sails to it, and from it
 const rock = { x: 47.5 * cellX, y: 500 }, buoy = { x: 47.5 * cellX, y: 820 };
 const there = m.wayOn(islands, west, rock, 'foot'), back = m.wayOn(islands, rock, east, 'horse'), between = m.wayOn(islands, rock, buoy, 'cart');
-const days = (w) => w && m.daysOf([w], 0.1, 20, 100);
+const daysIn = (w) => w && m.daysOf([w], 0.1, 20, 100);   // (it was `days`, a name H9 has already: two lanes' checks joined, Fable, Dec 25)
 ok('H17 a place out in open water is reached by ship, there and back, and from one such place to another', there && there.parts.length === 2 && !there.parts[0].water && there.parts[1].water && there.boarded === 1
-  && back && back.parts.length === 2 && back.parts[0].water && !back.parts[1].water && days(back).water > 0
-  && between && between.parts.length === 1 && between.parts[0].water && between.effort === 0 && days(between).own === 0 && near(days(between).water, (between.sea * 0.1) / 100, 0.001),
-  J({ there: brief(there), back: brief(back), between: brief(between), d: between && days(between) }));
+  && back && back.parts.length === 2 && back.parts[0].water && !back.parts[1].water && daysIn(back).water > 0
+  && between && between.parts.length === 1 && between.parts[0].water && between.effort === 0 && daysIn(between).own === 0 && near(daysIn(between).water, (between.sea * 0.1) / 100, 0.001),
+  J({ there: brief(there), back: brief(back), between: brief(between), d: between && daysIn(between) }));
 done();

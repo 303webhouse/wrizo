@@ -41,6 +41,7 @@ async function seed(app) {
     page('bp-1', 'Opening words.', { origin: 'project', projectId: brief.id, orderIndex: 0 });
     page('bp-2', 'Closing words.', { origin: 'project', projectId: brief.id, orderIndex: 1 });
     page('bp-3', '', { origin: 'project', projectId: brief.id, orderIndex: 2 });
+    page('bp-lone', 'A Page of its own.', { origin: 'loose' });
     W.wrizoPatchEntry('bp-1', { pageSettings: ${PS}, name: 'Opening', level: 0 }, planBoardId: 'bp-own' });
     W.wrizoPatchEntry('bp-2', { pageSettings: ${PS}, name: 'Close', level: 0 } });
     W.wrizoPatchEntry('bp-3', { pageSettings: ${PS}, name: 'Epilogue', level: 0 } });
@@ -101,10 +102,18 @@ await withHarness(async (app) => {
   geo.w1920 = m2 === (await app.evalJs(PAGE));
   ok('BP4 PAGE IS PRIMARY [1366, 1920]: the column, paper and editor rects are the same before and after the tab, the press and the changes; the editor is the same node', geo.w1366 && geo.w1920, { geo, mark, after, m2 });
 
-  await open(app, 'bp-2');
-  await sheet(app, true); await drawer(app); await tab(app, 'export');
-  const n3 = await app.evalJs(NOTES);
-  ok('BP5 a page with no Plan (bp-2): no Plan-rows line', Array.isArray(n3) && !n3.some((n) => n.kind === 'planRows'), n3);
+  // PARKED (Fable, Dec 25: a Plan is the Page's, the same from every Section, and bp-2 is a Section of bp-1's Page), the old lines verbatim:
+  // await open(app, 'bp-2');
+  // await sheet(app, true); await drawer(app); await tab(app, 'export');
+  // const n3 = await app.evalJs(NOTES);
+  // ok('BP5 a page with no Plan (bp-2): no Plan-rows line', Array.isArray(n3) && !n3.some((n) => n.kind === 'planRows'), n3);
+  const said = {};
+  for (const id of ['bp-2', 'bp-lone']) {
+    await open(app, id);
+    await sheet(app, true); await drawer(app); await tab(app, 'export');
+    said[id] = await app.evalJs(NOTES);
+  }
+  ok('BP5 a Page with no Plan (bp-lone): no Plan-rows line; another Section of the Page that has one (bp-2) says it too', Array.isArray(said['bp-lone']) && !said['bp-lone'].some((n) => n.kind === 'planRows') && Array.isArray(said['bp-2']) && said['bp-2'].some((n) => n.kind === 'planRows'), said);
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);

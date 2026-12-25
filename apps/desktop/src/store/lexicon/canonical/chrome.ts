@@ -2776,6 +2776,7 @@ export const CANONICAL_CHROME = {
   boardHomeLabelTrash: 'Trash',
   boardHomeLabelShelf: 'Shelf',
   shelfBoardEmpty: 'Nothing waiting.',
+  trashBoardEmpty: 'What you delete waits here.',   // the Trash's one quiet line (the menus, piece P)
   // opens the same ExistingPagePicker as beginConnectPage: one act, one name [deskLexicon §55]
   boardAddExistingPage: '+ Filed Pages',
   placesTitle: 'Places',
@@ -4210,6 +4211,12 @@ export const CANONICAL_CHROME = {
   boardViewFilter: "Filter Cards",
   boardViewMap: "Map",
   boardViewTimeline: "Timeline",
+  boardViewStoryboard: "Storyboard",
+  boardViewOutline: "Plan",
+  boardViewWalk: "Walk",
+  boardViewTable: "Table",
+  boardViewWeb: "Web",
+  boardConnectPage: "Connect Page",
   whoSeatOf: "Seat of {name}",
   // THE TEXT MENU (EXPORT, Fable Dec 25; the brief's words). PROPOSED, the Wrizors dress them.
   reorgMoreTools: 'More Tools',

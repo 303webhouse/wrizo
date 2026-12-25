@@ -56,7 +56,7 @@ try {
   ({ O, PL, MK, FM, W, P, T, TP, PG, LD } = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64')));
 } catch (e) {
   for (const n of NAMES) ok(n, false, `there is no screenplay reader in ${SRC}: ${String(e.message).slice(0, 300)}`);
-  console.log(`VERDICT FAIL 0/${NAMES.length}`);
+  console.log(`IMPORT-SCRIPT-UNIT VERIFY: FAIL - 0 of ${NAMES.length} checks ran`);
   process.exit(1);
 }
 
@@ -402,5 +402,5 @@ await check('M3', async () => {
 });
 
 const passed = NAMES.filter((x) => checks.get(x)).length;
-console.log(`VERDICT ${passed === NAMES.length ? 'PASS' : 'FAIL'} ${passed}/${NAMES.length}`);
+console.log(passed === NAMES.length ? `IMPORT-SCRIPT-UNIT VERIFY: PASS (${passed} checks)` : `IMPORT-SCRIPT-UNIT VERIFY: FAIL - ${NAMES.length - passed} of ${NAMES.length} failed`);   // the suite reads this form of verdict (Fable, Dec 25); it said `VERDICT PASS n/n`
 process.exit(passed === NAMES.length ? 0 : 1);

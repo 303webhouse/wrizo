@@ -308,7 +308,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgColourThisPart: { a: 'This Section', f: 'This section', m: 'This Section' },
   ctxDeleteBoard: 'Delete Board',
   // the menu build, piece H (VISUAL-B, Dec 25): the Board's edges and views, a Card a Card and a Page a Page in every look
-  boardEdgeTools: 'Board Tools', boardEdgeAbout: 'About This Board', boardEdgeCard: 'Card', boardEdgePage: 'A Page', boardViewCards: 'Cards', boardViewFilter: 'Filter Cards',
+  boardEdgeTools: 'Board Tools', boardEdgeAbout: 'About This Board', boardEdgeCard: 'Card', boardEdgePage: 'A Page', boardViewCards: 'Cards', boardViewFilter: 'Filter Cards', boardConnectPage: 'Connect Page',
   purgedElsewhere: 'This page was deleted for good on another device.',
   samePageElsewhere: { f: 'PAGE OPEN IN ANOTHER WINDOW', m: 'This page is open in another window.' },
   linksRemoveTitle: 'Remove source?',

@@ -129,7 +129,9 @@ function partC(sliver = sliverSrc, tutor = tutorSrc) {
     sliverArrow: /drawerArrow\('left', open\)/.test(sliver), tutorArrow: /drawerArrow\('right', open\)/.test(tutor),
     sliverHandWritten: /\{open \? '›' : '‹'\}/.test(sliver), tutorHandWritten: /\{open \? '‹' : '›'\}/.test(tutor),
     sliverInert: /className="wz-sliver-panel chrome-fade desk-dissolve" ref=\{\(el\) => setDrawerInert\(el, !open\)\}/.test(sliver),
-    tutorInert: /className="wz-tutor-panel" ref=\{\(el\) => setDrawerInert\(el, !open\)\}/.test(tutor),
+    // PARKED (Fable, Dec 25: on a Page the right menu stays while she types and fades with the rest, so its panel carries the fade's two classes there), the old line verbatim:
+    // tutorInert: /className="wz-tutor-panel" ref=\{\(el\) => setDrawerInert\(el, !open\)\}/.test(tutor),
+    tutorInert: /className=\{stays && !docked \? 'wz-tutor-panel chrome-fade desk-dissolve' : 'wz-tutor-panel'\} ref=\{\(el\) => setDrawerInert\(el, !open\)\}/.test(tutor),
     sliverLayer: /<div className="wz-drawer-slide wz-drawer-slide--left">/.test(sliver), tutorLayer: /<div className="wz-drawer-slide wz-drawer-slide--right">/.test(tutor),
   };
 }

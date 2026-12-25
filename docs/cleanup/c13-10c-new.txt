@@ -4408,6 +4408,12 @@ cardWriteThis=Write This
 boardViewFilter=Filter Cards
 boardViewMap=Map
 boardViewTimeline=Timeline
+boardViewStoryboard=Storyboard
+boardViewOutline=Plan
+boardViewWalk=Walk
+boardViewTable=Table
+boardViewWeb=Web
+boardConnectPage=Connect Page
 # THE MENU MEND (VISUAL-B, Dec 25): the Trash's own word for what cannot be undone.
 ctxDeleteForGood=Delete for Good
 exportScopeProject=This Project
@@ -4569,3 +4575,4 @@ fbFactsOne=1 fact
 fbFactsMany={n} facts
 settingsFreePrompts=Free Write Prompts by AI
 fbOnPage=On this Page
+trashBoardEmpty=What you delete waits here.

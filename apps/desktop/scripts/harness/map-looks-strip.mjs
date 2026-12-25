@@ -136,15 +136,15 @@ await withHarness(async (app) => {
   await press('[data-map-look-door]');
   await drawn();
   await app.mouseMove(900, 620); await app.mouseDown(900, 620); await sleep(40); await app.mouseUp(900, 620); await sleep(500);
-  const outside = { gone: !(await strip()), ink: await picture('ink') };
-  ok('S6: Esc and a press outside shut the strip and leave the map as it was', J(chosen) === J(['ink']) && esc.gone && esc.ink && outside.gone && outside.ink && (await stored('ms-board')).land.look === 'ink', { chosen, esc, outside });
+  const outside = { gone: !(await strip()), ink: await picture('ink'), card: await q("!!document.querySelector('.board-popup')"), same: (await stored('ms-board')).rest === before.rest };   // and the press that shut it made no Card on her map (L119)
+  ok('S6: Esc and a press outside shut the strip and leave the map as it was', J(chosen) === J(['ink']) && esc.gone && esc.ink && outside.gone && outside.ink && !outside.card && outside.same && (await stored('ms-board')).land.look === 'ink', { chosen, esc, outside });
 
   await press('[data-map-look-door]');
   await drawn();
   await press('[data-map-pick="theme"]');
   const bareAgain = await lines();
   const follows = await soon('ms-board', (v) => !('look' in v.land));
-  ok('S7: Follows the Theme takes the pick away', bareAgain && !('look' in follows.land) && follows.land.held === before.land.held, follows.land);
+  ok('S7: Follows the Theme takes the pick away', bareAgain && !('look' in follows.land) && follows.land.held === before.land.held, { bareAgain, keys: Object.keys(follows.land), look: follows.land.look, same: follows.land.held === before.land.held, now: await q("({ n: document.querySelectorAll('canvas[data-map-look]').length, looks: [...document.querySelectorAll('canvas[data-map-look]')].map((c) => c.dataset.mapLook), op: getComputedStyle(document.querySelector('[data-map-land]')).opacity })") });
   const errors = await q('window.__errors || []');
 
   // ---- the World room, at 2560 ----
