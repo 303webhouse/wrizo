@@ -86,6 +86,7 @@ await withHarness(async (app) => {
   await drag(BOW);
   const asked = await until(`!!document.querySelector('${BOX} .board-popup-editor')`, 'the words', 6000);
   if (asked) await app.type('the salt sea');
+  await sleep(900); await shot('words-1366');
   await sleep(900);
   const made = await strokes();
   const s = made[0];

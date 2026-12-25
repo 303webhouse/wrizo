@@ -76,7 +76,9 @@ export function BoardLetterWords({ sheetRef, strokes, historyKey, onStrokes }: {
   useLayoutEffect(() => {
     const el = sheetRef.current;
     if (!el || !letter) { setPlace(null); return; }
-    const set = () => setPlace(placeBy(el, letter));
+    // a name along a line stands a letter's height about its line: the box keeps clear of the letters, not only of the line (MAPS)
+    const clear = name ? { ...letter, a: { x: letter.a.x, y: letter.a.y - letter.size }, b: { x: letter.b.x, y: letter.b.y + letter.size } } : letter;
+    const set = () => setPlace(placeBy(el, clear));
     const later = () => requestAnimationFrame(set);
     set();
     window.addEventListener('resize', set);

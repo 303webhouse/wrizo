@@ -213,7 +213,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   };
   const naming = !!opts.names && tool.along;   // a name along a line is armed only on a map's drawing; elsewhere the same choice is plain Text
   const letters = LETTER_KINDS.map((kind) => held(kind, tool.form === 'letter' && !naming && tool.letter === kind, t(LETTER_TERM[kind]), LETTER_ICONS[kind], () => takeLetter(kind), { 'data-letter': kind }));
-  if (opts.names) letters.push(held('along', tool.form === 'letter' && naming, t('inkLetterAlong'), ALONG_ICON, takeAlong, { 'data-letter': 'along' }));
+  const alongChip = opts.names ? held('along', tool.form === 'letter' && naming, t('inkLetterAlong'), ALONG_ICON, takeAlong, { 'data-letter': 'along' }) : null;
   const dark = darkSheetInk(opts.sheet?.() ?? null);
   const chip = (ink: StrokeInk) => (dark && ink === INKS[0] ? dark : `var(--ink-${ink})`);   // the chip and the stroke never disagree
   const list = brushList(pen.tip, recent);
@@ -372,7 +372,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
           <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowShapes')}>{forms}</div>
         )}
         {tool.form === 'letter' && opts.lettering && (
-          <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}</div>
+          <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}{alongChip}</div>
         )}
         {framing && opts.onSheet && (
           <div className="wz-ink-face-line wz-ink-forms" role="group" aria-label={t('inkRowFrames')}>
@@ -439,6 +439,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
             <div className="wz-ink-row-body" data-ink-row-body="lettering">
               <div className="wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}</div>
               <div className="wz-ink-forms">
+                {alongChip}
                 {held('upright', tool.upright, t('inkLetterUpright'), UPRIGHT_ICON, () => setInkTool({ upright: !tool.upright }), { 'data-upright': '' })}
               </div>
             </div>
