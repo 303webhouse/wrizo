@@ -34,7 +34,7 @@ export function menuOverRail(stage: Element, frame: Element | null, on: boolean)
 
 const watch = (fn: () => void): (() => void) => { const off = watchRailNames(fn); window.addEventListener('resize', fn); return () => { off(); window.removeEventListener('resize', fn); }; };
 export function useEdgeSquare(): { w: number; h: number } {
-  const key = useSyncExternalStore(watch, () => { const s = now(); return `${s.w} ${s.h}`; });
-  const [w, h] = key.split(' ').map(Number);
+  const key = useSyncExternalStore(watch, () => { const s = now(); return `${s.w}x${s.h}`; });
+  const [w, h] = key.split('x').map(Number);
   return { w, h };
 }
