@@ -100,7 +100,9 @@ await withHarness(async (app) => {
       const clock = 'Automatic';
       await openThemes(); await tag('Room');
       const three = await look('[data-vt^="Room"]');
-      const help = await run("return document.querySelector('.arbor2-theme-room .arbor2-room-help')?.getAttribute('aria-label') ?? null;");   // Arbor's "?" names the same word
+      // PARKED 2026-12-25 (MOBILE-B, piece O: the build brief; the "?" is gone; its words are the tip of the pictures). As it stood, verbatim; the live successor below:
+      //> const help = await run("return document.querySelector('.arbor2-theme-room .arbor2-room-help')?.getAttribute('aria-label') ?? null;");   // Arbor's "?" names the same word
+      const help = await run("return document.querySelector('.arbor2-theme-room .arbor2-theme-room-right')?.getAttribute('title') ?? null;");
       rooms.push({ theme, pass: pictures(three, ['Light', 'Dark', clock]) && oneMarked(three) && (theme !== 'plateau' || help === 'Automatic: day 07:00–19:00'), help, three: brief(three) });
       const h = [];
       for (let i = 0; i < 3; i++) h.push(await hover(`[data-vt="Room${i}"]`));

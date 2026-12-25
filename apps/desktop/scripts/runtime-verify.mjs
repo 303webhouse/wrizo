@@ -69,6 +69,9 @@ function noLandingIndex(body) {
   // THE RAIL THAT GROWS (MOBILE-B, Dec 25): a new writer's rail holds only the places with something in them. A file that does not ask keeps the whole rail it was
   // written against (window.__wrizoRailFull, read by src/reorg/railGrows.ts) unless WS_RAIL_GROWS=1 (scripts/harness/rail-grows-dec25.mjs).
   if (process.env.WS_RAIL_GROWS !== '1') flags += 'window.__wrizoRailFull=true;';
+  // PIECE O (MOBILE-B, Dec 25): Settings keeps the account behind one row, closed. A file that does not ask finds it open, as the rows were written against
+  // (window.__wrizoAccountOpen, read by components/cascade/SettingsPanel.tsx) unless WS_ACCOUNT_FOLD=1.
+  if (process.env.WS_ACCOUNT_FOLD !== '1') flags += 'window.__wrizoAccountOpen=true;';
   // THE FIRST-TIME INTAKE IS ON FOR EVERYONE (FIX, Dec 16; src/store/intakeGate.ts). A file written for the door without it (the sign-up panel from the front, the first-run gate on a Page, a phone's two doors) sets
   // WS_INTAKE=0 and its device holds the way back (wrizo-intake = 0) on every load, after a localStorage.clear() too. Unset = the app as it ships (intake-on-dec16.mjs, intake*.mjs).
   if (process.env.WS_INTAKE === '0') flags += "try{localStorage.setItem('wrizo-intake','0')}catch(e){}";

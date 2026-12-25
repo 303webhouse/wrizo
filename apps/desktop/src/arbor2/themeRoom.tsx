@@ -17,19 +17,17 @@ export function ArborThemeRoomRow() {
   }, [root]);
   // r18 (Fable, Nov 3): the room's "?" comes onto this row - the Seg's own markup (label, then the choices) with the "?" after the choices, and
   // its note under the row when open (the Mood menu's r10 "?", guidance green)
-  const [help, setHelp] = useState(false);
   const value = choiceOf(root.getAttribute('data-room'));
   const pick = (v: Choice) => { const d = dataRoomOf(v); if (d) root.setAttribute('data-room', d); else root.removeAttribute('data-room'); };
   return (
     <>
       <div className="mode-crow arbor2-theme-room">
         <span>Room</span>
-        <span className="arbor2-theme-room-right">
+        {/* piece O: no "?" — its words are the tip of the little pictures */}
+        <span className="arbor2-theme-room-right" title={ROOM_HELP}>
           <ToneSeg value={value} opts={[['day', 'Light', SUN_ICON], ['night', 'Dark', MOON_ICON], ['clock', 'Automatic', CLOCK_ICON]]} onPick={(v) => pick(v as Choice)} />
-          <button type="button" className="arbor2-room-help" title={ROOM_HELP} aria-label={ROOM_HELP} aria-expanded={help} onClick={() => setHelp((h) => !h)}>?</button>
         </span>
       </div>
-      {help && <div className="arbor2-room-help-line arbor2-theme-room-note" role="note">{ROOM_HELP}</div>}
     </>
   );
 }

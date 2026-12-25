@@ -2,8 +2,7 @@
    The menu's own ink and sizes throughout (var(--sz-*) rows, the drawn tokens inside [data-drawn]); nothing here is the figure itself, which is drawn on the page. */
 .wz-figs{ display:flex; flex-direction:column; gap:10px; font-size:var(--sz-menu-row-words, 13px); color:var(--text-hi); }
 .wz-figs-head{ display:flex; align-items:center; min-height:var(--sz-menu-row-h, 28px); }
-.wz-figs-title{ font-family:var(--font-ui); font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
-.wz-figs-empty{ margin:0; color:var(--text-mid); line-height:1.45; }
+.wz-figs-title{ font-family:var(--font-ui); font-size:var(--sz-menu-label, 13px); color:var(--text-mid); }   /* one heading, Title Case, quiet */
 .wz-figs-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; }
 .wz-fig-row{ margin:0; padding:0; }
 .wz-figs-list .wz-fig{ display:flex; align-items:center; gap:12px; width:100%; min-height:calc(var(--sz-menu-row-h, 28px) + 14px); padding:4px 8px; background:none; border:0; border-radius:0; color:inherit; font:inherit; text-align:left; cursor:pointer; }
@@ -68,14 +67,14 @@
 .wz-figs-make{ display:flex; gap:8px; }
 .wz-figs-mk{ flex:1 1 0; display:inline-flex; align-items:center; justify-content:center; height:calc(var(--sz-menu-row-h, 28px) + 18px); padding:0; border:0; border-radius:2px; background:color-mix(in srgb, var(--text-hi) 8%, transparent); color:var(--text-hi); cursor:pointer; }
 .wz-figs-mk:hover, .wz-figs-mk:focus-visible{ background:color-mix(in srgb, var(--text-hi) 14%, transparent); outline:none; }
-.wz-figs-mk svg{ width:26px; height:auto; }
+.wz-figs-mk svg{ width:34px; height:auto; }
 .wz-fig-row{ display:flex; align-items:center; }
 .wz-figs-list .wz-fig-row > .wz-fig{ flex:1 1 auto; min-width:0; }
 .wz-fig-more{ flex:none; width:24px; height:calc(var(--sz-menu-row-h, 28px) + 14px); border:0; background:transparent; color:var(--text-mid); font-size:18px; cursor:pointer; }
 .wz-fig-more:hover, .wz-fig-more:focus-visible{ color:var(--text-hi); outline:none; }
 .wz-figs-tools{ display:flex; flex-direction:column; gap:10px; }
 .wz-figs-bar{ display:flex; align-items:center; gap:6px; }
-.wz-figs-name{ flex:1 1 auto; font-family:var(--font-ui); font-size:var(--sz-menu-label, 11px); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); }
+.wz-figs-name{ flex:1 1 auto; font-family:var(--font-ui); font-size:var(--sz-menu-label, 13px); color:var(--text-mid); }
 .wz-figs-ib{ flex:none; width:28px; height:28px; border:0; border-radius:2px; background:color-mix(in srgb, var(--text-hi) 8%, transparent); color:var(--text-hi); cursor:pointer; font-size:14px; line-height:1; }
 .wz-figs-ib:hover, .wz-figs-ib:focus-visible{ background:color-mix(in srgb, var(--text-hi) 16%, transparent); outline:none; }
 .wz-figs-pic{ display:flex; align-items:center; gap:10px; }
@@ -84,7 +83,7 @@
 .wz-figs-another{ flex:1 1 auto; height:32px; border:0; border-radius:2px; background:color-mix(in srgb, var(--text-hi) 8%, transparent); color:var(--text-hi); font:inherit; cursor:pointer; }
 .wz-figs-another:hover, .wz-figs-another:focus-visible{ background:color-mix(in srgb, var(--text-hi) 16%, transparent); outline:none; }
 .wz-figs-label{ display:flex; flex-direction:column; gap:4px; }
-.wz-figs-label > span{ font-family:var(--font-ui); font-size:var(--sz-menu-label, 11px); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); }
+.wz-figs-label > span{ font-family:var(--font-ui); font-size:var(--sz-menu-label, 13px); color:var(--text-mid); }
 .wz-figs-label em{ font-style:normal; text-transform:none; letter-spacing:0; color:var(--text-low); }
 .wz-figs-in{ width:100%; box-sizing:border-box; padding:6px 8px; border:0; border-bottom:2px solid transparent; border-radius:2px; background:color-mix(in srgb, var(--text-hi) 8%, transparent); color:var(--text-hi); font:inherit; resize:vertical; }
 .wz-figs-in::placeholder{ color:var(--text-low); }

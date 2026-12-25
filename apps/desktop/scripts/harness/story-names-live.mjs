@@ -15,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 12;   // 11 before piece C (Dec 25): B, a press on a person, is new
+const WANT = 14;   // 11 before piece C (Dec 25): B, a press on a person, and R, Rename Everywhere, are new
 
 const ONE = 'Maren Oake watched the harbour from the Anchor.\n\nJonah came late. The Harbourmaster did not wait for him.\n\nShe will not say it.';
 const TWO = "Jonah's boat was gone. Jonah was not in it.";
@@ -210,6 +210,32 @@ await withHarness(async (app) => {
   await toNames();
   const all = (await ev(STATE)).people.map((r) => r[0]);
   ok('J2 a Person on another Page\'s Board, and one on the Project\'s own Board, are listed', all.includes('Dob') && all.includes('Bo Ferrow') && all.includes('Maren Oake'), all);
+  // R: Rename Everywhere: the words and their Card change together, and one Undo puts both back (Fable, Dec 25, 2:20 am)
+  at = await open({ width: 1366, height: 768 });
+  await toNames();
+  const world = () => ev(`(() => { window.wrizoFlushNow(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const of = (id) => all.find((x) => x.id === id); return { words: ${J(at.ids)}.map((id) => of(id)?.text ?? ''), card: of(${J(at.board)})?.boxes.find((b) => b.id === 'jonah')?.text ?? '' }; })()`);
+  const w0 = await world();
+  await press('[data-cast-rename]', 600);
+  await press('[data-cast-rename-name="Jonah"]', 600);
+  await app.type('Silas');
+  await app.key('Enter');
+  await sleep(1500);
+  const w1 = await world();
+  const done = await ev("document.querySelector('[data-renamed]')?.textContent ?? null");
+  await press('[data-rename-undo]', 1500);
+  const w2 = await world();
+  ok('R Rename Everywhere changes the words and their Card, and one Undo puts both back', w0.words.join(' ').includes('Jonah') && !w1.words.join(' ').includes('Jonah') && w1.words.join(' ').split('Silas').length === 4 && w1.card.startsWith('Silas\n') && /Jonah is now Silas/.test(done || '') && J(w2) === J(w0), { w0, w1, w2, done });
+  // R2: a name she has typed on the Card since the rename is hers: Undo leaves it, as it leaves a Section changed since (Fable, Dec 25, 4:11 am)
+  await openMenu();
+  if (!(await ev("!!document.querySelector('[data-cast-rename-name]')"))) await press('[data-cast-rename]', 600);   // the fold stays open after a rename
+  await press('[data-cast-rename-name="Jonah"]', 600);
+  await app.type('Silas');
+  await app.key('Enter');
+  await sleep(1500);
+  await ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(at.board)}); window.wrizoPatchEntry(${J(at.board)}, { boxes: e.boxes.map((b) => (b.id === 'jonah' ? { ...b, text: 'Silas Penn\\nLate.', updatedAt: new Date().toISOString() } : b)) }); window.wrizoFlushNow(); return null; })()`);
+  await press('[data-rename-undo]', 1500);
+  const w3 = await world();
+  ok('R2 Undo leaves a Card she has renamed by hand since, and puts the words back', w3.card.startsWith('Silas Penn\n') && J(w3.words) === J(w0.words), { w3 });
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 

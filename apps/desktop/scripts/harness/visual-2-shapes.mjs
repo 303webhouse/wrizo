@@ -64,12 +64,16 @@ await withHarness(async (app) => {
   const take = async (kind) => { await openShapes(); const on = await pressed(`[data-ink-row-body="shapes"] .wz-ink-form[data-form="${kind}"]`); if (on !== 'true') await click(`[data-ink-row-body="shapes"] .wz-ink-form[data-form="${kind}"]`); await closeStudio(); };
 
   await run(app, 'await window.__vi.setStudio(true); await window.__vi.sleep(300);');
-  const rows = await run(app, "return [...document.querySelectorAll('.wz-ink-studio-body [data-ink-row]')].map((e) => e.getAttribute('data-ink-row'));");
+  // PARKED (INK, Dec 25: the menus' piece N: Shapes stands under the face, above the Studio). As it stood, verbatim:
+  //> const rows = await run(app, "return [...document.querySelectorAll('.wz-ink-studio-body [data-ink-row]')].map((e) => e.getAttribute('data-ink-row'));");
+  const rows = await run(app, "return [...document.querySelectorAll('.wz-ink-tab [data-ink-row]')].map((e) => e.getAttribute('data-ink-row'));");
   await openShapes();
   // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the choice is a picture that carries its name). The original, verbatim:
   // const body = await run(app, "return [...document.querySelectorAll('[data-ink-row-body=\"shapes\"] .wz-ink-form')].map((e) => ({ w: e.textContent.trim(), on: e.getAttribute('aria-pressed') }));");
   const body = await run(app, "return [...document.querySelectorAll('[data-ink-row-body=\"shapes\"] .wz-ink-form')].map((e) => ({ w: e.getAttribute('aria-label'), on: e.getAttribute('aria-pressed') }));");
-  ok('H1 a Shapes row after Colour: Line, Arrow, Box, Circle, none in hand', rows.join() === 'brushes,colour,shapes' && body.map((b) => b.w).join() === 'Line,Arrow,Box,Circle' && body.every((b) => b.on === 'false'), { rows, body });
+  // PARKED (INK, Dec 25: as above). As it stood, verbatim:
+  //> ok('H1 a Shapes row after Colour: Line, Arrow, Box, Circle, none in hand', rows.join() === 'brushes,colour,shapes' && body.map((b) => b.w).join() === 'Line,Arrow,Box,Circle' && body.every((b) => b.on === 'false'), { rows, body });
+  ok('H1 a Shapes row above the Studio\'s Brushes and Colour: Line, Arrow, Box, Circle, none in hand', rows.join() === 'shapes,brushes,colour' && body.map((b) => b.w).join() === 'Line,Arrow,Box,Circle' && body.every((b) => b.on === 'false'), { rows, body });
 
   await take('line');
   let b = await box();

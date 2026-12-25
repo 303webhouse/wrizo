@@ -11,6 +11,7 @@ import { useTheme } from '../../store/theme';
 import { useWhereSheIs } from '../ReorgRail';
 import { BoxSettings } from './BoxSettings';
 import { MoreMenu } from './MoreMenu';
+import type { ContextMenuItem } from '../../store/contextMenu';
 import { PinMark as PinIcon } from '../pinIcons';
 import { GuidePanel } from '../GuidePanel';
 import { startEmptyProject, startProject, type ProjectStart } from '../projects/projectGuideActs';
@@ -61,8 +62,9 @@ export function ProjectsCount() {
 }
 
 // IN THE ONE LIST (FIX; the menu review's piece E; reorg/panels/OneList.tsx): `inList` is this same panel under the list's Find, + New and tabs. The list's + New asks for a Project (newTick), a row
-// opens that Project in the list (onPick), its ⋯ holds what its icons held (the pin, the room), and the two imports stand at the foot. Without them, the panel is as it was.
-export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, inList, newTick, onPick }: CascadeContext & { inList?: boolean; newTick?: number; onPick?: (id: string) => void }) {
+// opens that Project in the list (onPick), its ⋯ and right-click are the list's own menu for a Project (menuFor: the pin, the room, Box Settings, Save as Preset). The list holds only things to open:
+// Box Settings and Save as Preset are in that menu, the two imports in the New window (Fable, 4:05 am). Without them, the panel is as it was.
+export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, inList, newTick, onPick, menuFor }: CascadeContext & { inList?: boolean; newTick?: number; onPick?: (id: string) => void; menuFor?: (p: RailProject) => () => ContextMenuItem[] }) {
   const { t } = useDeskLexicon();
   const rows = useRows();
   const memory = useRailMemory();
@@ -124,10 +126,7 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, i
         </button>
         {inList ? (<>
           {pinnedNow && <span className="wz-one-pinned" aria-hidden="true"><PinIcon filled /></span>}
-          <MoreMenu id={r.id} name={r.name} items={() => [
-            { label: t(pinnedNow ? 'rowActUnpin' : 'rowActPin'), onSelect: () => togglePin(r.id) },
-            ...(roomOn && r.drawer ? [{ label: fillName(t('reorgRoomOpen'), r.name), onSelect: () => showRoom(r.id) }] : []),
-          ]} />
+          {menuFor ? <MoreMenu id={r.id} name={r.name} items={menuFor(r)} /> : null}
         </>) : (<>
         {roomOn && r.drawer && (
           <button type="button" className="wz-reorg-row-room" data-room-door={r.id} aria-label={fillName(t('reorgRoomOpen'), r.name)} data-tip={fillName(t('reorgRoomOpen'), r.name)} onClick={() => showRoom(r.id)}>
@@ -174,10 +173,9 @@ export function ProjectsPanel({ subject, openCategory, navigate, closeCascade, i
         {!inList && pinned.length > 0 && <div className="wz-reorg-group-head" aria-hidden="true"><PinIcon filled={false} /> {rest.length}</div>}
         <ul className="wz-reorg-rows">{rest.map(row)}</ul>
       </section>
-      <BoxSettings id={here} name={here == null ? '' : rows.find((r) => r.id === here)?.name ?? ''} />
-      {hers && <button type="button" className="wz-reorg-chip wz-save-project" data-project-save-preset="" onClick={() => { setSaved(null); setSaving(hers); }}>{t('myPresetSave')}</button>}
+      {!inList && <BoxSettings id={here} name={here == null ? '' : rows.find((r) => r.id === here)?.name ?? ''} />}
+      {hers && !inList && <button type="button" className="wz-reorg-chip wz-save-project" data-project-save-preset="" onClick={() => { setSaved(null); setSaving(hers); }}>{t('myPresetSave')}</button>}
       {saved && <p className="wz-save-project-done" role="status" data-project-saved="">{t('myPresetSaved').replace('{name}', () => saved)}</p>}
-      {inList && <div className="wz-one-foot">{imports}</div>}
       {roomOn && <InkTip root={bodyRef} />}
     </div>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { AiMark } from '../../components/AiMark';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { generateId } from '../../store/persistence';
@@ -145,7 +146,7 @@ export function NotesPresetWindow({ road, onSaved, onClose, onNewPreset }: { roa
           <input className="wz-pe-name" data-pn-name="" type="text" maxLength={NAME_MAX} autoComplete="off" value={name} placeholder={t('myPresetName')} aria-label={t('myPresetName')}
             onChange={(e) => { setFull(false); setName(e.target.value); }} onPaste={wall} onDrop={wall} />
           <span className="wz-pe-kind" data-pe-kind="">{t('myPresetDocKind')}</span>
-          <button type="button" className="wz-pfs-btn wz-pn-ask" data-pn-ask="" disabled={asking || !notes.trim()} onClick={() => { void ask(); }}><Glyph d={SPARK} />{t(asking ? 'notesAsking' : asked ? 'notesAskAgain' : 'notesAsk')}</button>
+          <button type="button" className="wz-pfs-btn wz-pn-ask" data-pn-ask="" disabled={asking || !notes.trim()} onClick={() => { void ask(); }}><Glyph d={SPARK} />{t(asking ? 'notesAsking' : asked ? 'notesAskAgain' : 'notesAsk')} <AiMark /></button>
           <button type="button" className="wz-pfs-btn wz-pe-cancel" data-pn-cancel="" onClick={onClose}>{t('planSecCancel')}</button>
           <button type="button" className="wz-pfs-btn wz-pfs-make" data-pn-save="" disabled={!ready} onClick={save}>{t('myPresetSaveTo')}</button>
         </div>
