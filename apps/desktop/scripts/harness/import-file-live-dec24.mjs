@@ -17,6 +17,7 @@
 //   F16 story.rtf: its chapters, the tracked change taken, and what stays behind
 //   F17 story.odt: the Word file's Sections word for word, the tracked change taken
 //   F18 the door at 2560 and at 1366: the paste box's button is on the screen without scrolling, in the four looks
+//   F19 after the press and Undo the keys are still the window's: Escape closes it
 //   F0  every page and control was reached
 // Run: node scripts/harness/import-file-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -33,7 +34,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fix = (name) => path.join(HERE, 'fixtures', 'import', name);
 const EXPECTED = JSON.parse(fs.readFileSync(fix('expected.json'), 'utf8'));
-const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F0'];
+const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  :: ' + c.detail.slice(0, 900)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -174,6 +175,9 @@ await withHarness(async (app) => {
   ok('F4 Undo takes back all of it: the Sections and the Doc to the Trash, the picture too',
     !!(await ev("!!document.querySelector('[data-file-undone]')")) && secs.every((e) => !!undone.entries.find((x) => x.id === e.id)?.deletedAt) && !!undone.projects.find((p) => p.id === doc?.id)?.deletedAt && !String(stillHeld).startsWith('blob:'),
     { stillHeld, live: live(undone), was: live(before) });
+  await app.key('Escape');
+  await sleep(500);
+  ok('F19 after the press and Undo the keys are still the window’s: Escape closes it', !(await ev("!!document.querySelector('[data-import-file]')")), await ev("document.activeElement?.tagName + ' ' + String(document.activeElement?.className).slice(0, 60)"));
   await close();
 
   // F5, F6: into a Doc of hers, after what is there; Open goes into it

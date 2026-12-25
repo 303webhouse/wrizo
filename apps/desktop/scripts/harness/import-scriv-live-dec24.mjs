@@ -9,6 +9,7 @@
 //   L7  a zip that is not a project, and a .scrivx alone: one line each, nothing made
 //   L8  the four looks at 2560 and at 1366: the whole foot on screen, and the paste box's button still on the door
 //   L9  a project of 1,500 documents and 300,000 words: read and planned in seconds
+//   L10 after Make It and Undo the keys are still the window's: Escape closes it
 //   L0  every page and control was reached
 // Run: node scripts/harness/import-scriv-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -21,7 +22,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L0'];
+const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L10', 'L6', 'L7', 'L8', 'L9', 'L0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  :: ' + c.detail.slice(0, 900)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -173,6 +174,9 @@ await withHarness(async (app) => {
     !!(await ev("!!document.querySelector('[data-file-undone]')")) && fresh.every((e) => !!undone.entries.find((x) => x.id === e.id)?.deletedAt) && !!undone.projects.find((p) => p.id === doc?.id)?.deletedAt
     && !undone.entries.find((e) => e.id === 'here')?.deletedAt && !undone.drawers.find((d) => d.id === ids.drawer)?.deletedAt,
     { left: liveOf(undone).map((e) => e.id) });
+  await app.key('Escape');
+  await sleep(500);
+  ok('L10 after Make It and Undo the keys are still the window’s: Escape closes it', !(await ev("!!document.querySelector('[data-import-scriv]')")), await ev("document.activeElement?.tagName + ' ' + String(document.activeElement?.className).slice(0, 60)"));
   await close();
 
   await give('[data-import-file-input]', ZIP);
