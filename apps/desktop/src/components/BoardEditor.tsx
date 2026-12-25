@@ -133,7 +133,7 @@ import { isNomad } from '../nomad/flag';
 import { NomadThread } from '../nomad/thread';
 import { ArrowBar, ArrowLine, isArrow, nextHead } from './board/Arrows';
 import { BoardEdge, CARD_DRAG } from './board/BoardEdge';
-import { openDrawerNow } from '../store/menusDrawers';
+import { openMenuAt } from '../store/menusDrawers';
 import { CardLines, cardLook, ShapeStrip } from '../nomad/cardShapes';
 import { cardsOnDrawings } from '../store/onDrawing';
 import { TurnHandle } from './board/CardTurnHandle';
@@ -197,6 +197,7 @@ import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
 import { colourPicks } from '../reorg/menuMarks';
 import { isColourSlot, type ColourSlot } from '../reorg/colourSlots';
+import { readClipboardData } from '../store/clipboard';
 
 const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
 const PlaceSign = lazy(() => import('./board/PlaceSign'));   // a place on that land stands as a sign and a name (PRESETS-B)
@@ -1447,15 +1448,10 @@ export function BoardEditor({ id }: { id: string }) {
   };
   // Paste: what is on her clipboard goes through the Board's own paste (useBoardPictures: a picture or a link becomes a Card; words from outside meet the wall)
   const pasteOnto = async () => {
-    try {
-      const data = new DataTransfer();
-      for (const item of await navigator.clipboard.read()) for (const type of item.types) {
-        const blob = await item.getType(type);
-        if (type.startsWith('image/')) data.items.add(new File([blob], 'pasted', { type })); else if (type === 'text/plain' || type === 'text/html') data.setData(type, await blob.text());
-      }
-      (document.activeElement as HTMLElement | null)?.blur?.();
-      document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-    } catch { /* her browser keeps the clipboard to itself: Ctrl+V does the same */ }
+    const data = await readClipboardData();   // store/clipboard.ts
+    if (!data) return;   // her browser keeps the clipboard to itself: Ctrl+V does the same
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
   };
   const newCardAt = (x: number, y: number) => {
     const cv = canvasRef.current;
@@ -1474,7 +1470,7 @@ export function BoardEditor({ id }: { id: string }) {
   // piece H: a new Board (not yet kept, or made this moment) opens with one Card in the middle and her cursor in it; a Map opens on its land instead, and an empty Card closed goes again
   bornCardRef.current = () => {
     const justMade = unborn || Date.now() - Date.parse(initialEntry.createdAt) < 6000;
-    if (!boardH || !justMade || namedKind === 'map' || boxesRef.current.some((b) => b.kind !== 'board-meta') || !canvasRef.current) return;
+    if (!boardH || !justMade || namedKind === 'map' || deckWizardOpen || boxesRef.current.some((b) => b.kind !== 'board-meta' && b.kind !== 'connection') || !canvasRef.current) return;
     bornCardRef.current = null; bornDone.current = true;
     const r = canvasRef.current.getBoundingClientRect();
     newCardAt(r.left + r.width * 0.38, r.top + Math.min(r.height, window.innerHeight - r.top) * 0.28);
@@ -1750,6 +1746,7 @@ export function BoardEditor({ id }: { id: string }) {
           {/* BOARD CLICK-TO-CREATE - the ghost outline of the card being made; moved imperatively (no render per pointermove), never takes the pointer */}
           {!isSystemBoard && <div ref={ghostRef} className="board-create-ghost" aria-hidden="true" style={{ display: 'none' }} />}
           {sorted.length === 0 && systemKind === 'shelf' && <div className="board-canvas-empty" aria-hidden="true">{t('shelfBoardEmpty')}</div>}
+          {sorted.length === 0 && systemKind === 'trash' && <div className="board-canvas-empty" data-trash-empty="">{t('trashBoardEmpty')}</div>}
           {sorted.map(box => {
           const selected = selectedIds.has(box.id);
           const boxConnections = footerOn ? connectionsFor(box.id) : [];
@@ -1967,9 +1964,9 @@ export function BoardEditor({ id }: { id: string }) {
         onPointerUp={onCanvasHandleUp}
         onPointerCancel={onCanvasHandleUp}
       />
-      {FLUX3 && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
+      {FLUX3 && !isSystemBoard && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
-      <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
+      {!isSystemBoard && <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />}
       {/* past the Board's own outer limit: her Project, then every Project (MOBILE-B; fetched at the first step) */}
       <BoardZoomOut key={`past-${id}`} boardId={id} wrapRef={wrapRef} enabled={!isSystemBoard} />
       {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} start={sceneKind(mapLand.held) ?? 'land'} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} view={mapLand.view} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
@@ -2113,7 +2110,7 @@ export function BoardEditor({ id }: { id: string }) {
       <div className={`board-canvas-blur-wrap${((popupBox && !aside) || deckWizardOpen) ? ' board-canvas-blurred' : ''}`}>
         <div className="board-canvas-dim">
           {boardCanvas}
-          <FluxBoardFrame />
+          <FluxBoardFrame bare={isSystemBoard} />
         </div>
       </div>
       {/* VISUAL 2.3 on a Board: the words of lettering on its own drawing, while the pen is on and nothing stands open over it */}
@@ -2535,15 +2532,13 @@ export function BoardEditor({ id }: { id: string }) {
                 matched={filterCards.filter(b => !dimmed?.has(b.id)).length} total={filterCards.length} gathers={boardMode === 'open'} tags={filterOpen ? tagsOnCards(filterCards) : []} />
             )}
             {boardContent}
-            {boardH && boardMode === 'open' && <BoardEdge strip={!holdsLand} top={(wrapRef.current?.offsetTop ?? 0) + 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
+            {boardH && <BoardEdge strip={!holdsLand && boardMode === 'open'} lane={boardMode !== 'open'} top={boardMode === 'open' ? (wrapRef.current?.offsetTop ?? 0) + 14 : 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
               onCard={onAddCard}
               onLine={() => { if (selectedIdRef.current && lineRef.current.from) lineRef.current.from(selectedIdRef.current); else { lineRef.current.wait = !lineRef.current.wait; setLineWaits(lineRef.current.wait); } }}
-              onDraw={() => { if (inkNow === 'ink') setBoardInstrument('text'); else { setBoardInstrument('ink'); openDrawerNow('tools'); } }}
+              onDraw={() => { if (inkNow === 'ink') setBoardInstrument('text'); else openMenuAt('ink'); }}
               onPicture={() => pictureFile.current?.click()}
               onPage={() => setExistingPageOpen(true)}
-              onPreset={onAddFromDeck}
-              onBringIn={() => { openDrawerNow('tutor'); }}
-              onFeedback={() => { openDrawerNow('tutor'); }} />}
+              onPreset={onAddFromDeck} />}
             {<input ref={pictureFile} type="file" accept="image/*" multiple hidden onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; const wrap = wrapRef.current, W = canvasRef.current?.getBoundingClientRect().width || 1;
               if (files.length && wrap) pictureDrop.pick(files, (wrap.scrollLeft + wrap.clientWidth * 0.35) / W, (wrap.scrollTop + wrap.clientHeight * 0.3) / W); }} />}
             {presetsWindow}

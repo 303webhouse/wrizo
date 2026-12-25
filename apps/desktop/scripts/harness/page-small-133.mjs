@@ -58,7 +58,11 @@ const PROBE = `(() => {
 const across = (a, b) => !!a && !!b && a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1;
 const coversText = (s) => Object.entries(s.panels).filter(([, p]) => across(p, s.text)).map(([k]) => k);
 // an opener stands beside its own panel and beside every other: never across a border; and an open panel's own opener is what a press there hits
-const crossed = (s) => { const out = []; for (const [o, box] of Object.entries(s.openers)) for (const [p, panel] of Object.entries(s.panels)) if (across(box, panel)) out.push(`${o} opener across ${p}`); return out.concat(s.dead.map((o) => `${o} opener takes no press`)); };
+// PARKED, NOT DELETED (NOMAD, Dec 25: the handle of an open menu is the × in its head (piece A)), verbatim:
+//> const crossed = (s) => { const out = []; for (const [o, box] of Object.entries(s.openers)) for (const [p, panel] of Object.entries(s.panels)) if (across(box, panel)) out.push(`${o} opener across ${p}`); return out.concat(s.dead.map((o) => `${o} opener takes no press`)); };
+// an open menu's own handle is the × in its head: whole inside it, and never across another's
+const within = (a, b) => a[0] >= b[0] - 1 && a[2] <= b[2] + 1 && a[1] >= b[1] - 1 && a[3] <= b[3] + 1;
+const crossed = (s) => { const out = []; for (const [o, box] of Object.entries(s.openers)) for (const [p, panel] of Object.entries(s.panels)) if (across(box, panel) && !(o === p && within(box, panel))) out.push(`${o} opener across ${p}`); return out.concat(s.dead.map((o) => `${o} opener takes no press`)); };
 const same = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 1);
 
 const click = (app, expr) => app.evalJs(`(() => { const el = ${expr}; if (!el) return false; el.click(); return true; })()`);

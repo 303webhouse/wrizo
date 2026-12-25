@@ -21,6 +21,7 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/list-open-draft.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { openBox, typeInBox } from './find-box/doors.mjs';
 // SUPERSEDED (FIX, Dec 25: the menu review's piece E - the Pages pop-out is the one list): a row of the list is what a Recent row was; its pin is a line of its ⋯. Each old line is kept verbatim (//>).
 import { rowMenu, pick, unfoldTo } from './one-list/doors.mjs';
 
@@ -113,17 +114,24 @@ await withHarness(async (app) => {
   // SEARCH: the top rail's door, everywhere, one word only the Journal page holds
   await home(app);
   await app.evalJs(`${keep('lo-jfree', 'journal')}; null`);
-  await app.evalJs(click('[data-top-search]'));
-  await app.waitFor("!!document.querySelector('[data-search-menu]')", { label: 'the search menu', timeout: 6000 }).catch(() => {});
-  await app.evalJs(click('[data-search-menu] [data-search-reach="all"]'));
-  await sleep(500);
-  await app.evalJs(`(() => { const i = document.querySelector('[data-search-menu] [data-search-q]'); if (!i) return false; i.focus();
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'marmalade'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
-  await sleep(900);
-  const hit = await app.evalJs(click('[data-search-menu] [data-search-hit][data-hit-entry="lo-jfree"]'));
+  // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"). As the lines stood, verbatim:
+  //   await app.evalJs(click('[data-top-search]'));
+  //   await app.waitFor("!!document.querySelector('[data-search-menu]')", { label: 'the search menu', timeout: 6000 }).catch(() => {});
+  //   await app.evalJs(click('[data-search-menu] [data-search-reach="all"]'));
+  //   await sleep(500);
+  //   await app.evalJs(`(() => { const i = document.querySelector('[data-search-menu] [data-search-q]'); if (!i) return false; i.focus();
+  //     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'marmalade'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+  //   await sleep(900);
+  //   const hit = await app.evalJs(click('[data-search-menu] [data-search-hit][data-hit-entry="lo-jfree"]'));
+  //   const l6 = { pressed: hit, ...(await arrived(app, 'lo-jfree')) };
+  //   ok('L6 [Search] a hit on a Journal page she left in Free Write opens in Draft', opened(l6, 'lo-jfree', 'draft', 'drafting'), l6);
+  //   await app.evalJs(click('[data-search-back]'));
+  await openBox(app);
+  await typeInBox(app, 'marmalade');
+  await sleep(400);
+  const hit = await app.evalJs(click('[data-find-or-do] [data-find-row="lo-jfree"]'));
   const l6 = { pressed: hit, ...(await arrived(app, 'lo-jfree')) };
   ok('L6 [Search] a hit on a Journal page she left in Free Write opens in Draft', opened(l6, 'lo-jfree', 'draft', 'drafting'), l6);
-  await app.evalJs(click('[data-search-back]'));
   await sleep(500);
 
   // PIN: pinned from the Docs row, opened from the rail

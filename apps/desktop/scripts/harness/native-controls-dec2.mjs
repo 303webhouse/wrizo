@@ -8,6 +8,7 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/native-controls-dec2.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { findAndReplace } from './find-box/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -74,7 +75,9 @@ await withHarness(async (app) => {
 
     // the search, with a match and its replace line open
     await open('nc-a');
-    await click(app, '[data-top-search]'); await sleep(900);
+    // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:
+    //   await click(app, '[data-top-search]'); await sleep(900);
+    await findAndReplace(app, { replace: false, press: (sel) => click(app, sel) }); await sleep(900);
     await ev("(() => { const i = document.querySelector('[data-search-q]'); if (!i) return false; const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, 'rain'); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()"); await sleep(900);
     await sweep('search');
     seen.replace = await there(app, '[data-replace-toggle]');

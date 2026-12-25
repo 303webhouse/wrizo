@@ -13,6 +13,7 @@ import path from 'node:path';
 
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -31,8 +32,10 @@ await withHarness(async (app) => {
   const fresh = async () => { await ev('window.__was = 1; null'); await app.reload(); return until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateJournalPage === 'function' && !!localStorage.getItem('wz.owner')", 'a new document', 45000); };
   const door = () => ev("(() => { const g = document.querySelector('.wz-tutor-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-tutor-grip' : '.nomad-door[data-side=\"right\"]'; })()");
   const planTab = async () => {
-    if (await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
-    await press('#wz-tutor-tab-plan', 900);
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+    //> if (await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
+    //> await press('#wz-tutor-tab-plan', 900);
+    await menuAt(app, 'right', 'plan');
   };
   const tab = () => ev(`(() => { const p = document.querySelector('[data-back-plan]'); if (!p) return null; const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; const txt = (s) => p.querySelector(s)?.textContent.trim() ?? null;
     return { theme: document.documentElement.getAttribute('data-theme'), headName: txt('[data-plan-head] [data-plan-board-name]'), head: ['[data-plan-full]', '[data-plan-split]', '[data-plan-walk]', '[data-plan-new]', '[data-plan-presets]'].map((s) => !!p.querySelector('[data-plan-head] ' + s)), presets: p.querySelectorAll('[data-plan-presets]').length, card: !!p.querySelector('.wz-plan-board'),

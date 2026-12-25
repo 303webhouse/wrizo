@@ -184,8 +184,12 @@ const KEEP = {
   ...Object.fromEntries('importFileTypes importFileOnePage importFileMakeOne importFileMake'.split(' ').map((id) => [id, 'Import a Draft, a file: Page and Section, in the one set of words in every theme (oneWords.ts), and "web page" in the web sense'])),
   ...Object.fromEntries('importScriptTitlePage importScriptPageOne importScriptPages importScriptLocked importScriptBreakOne importScriptBreaks importScriptTitleStays'.split(' ').map((id) => [id, "Import a Draft, a screenplay file: the sheets of a script and its Title Page, in the one set of words in every theme"])),
   ...Object.fromEntries('importScrivPages importScrivPdfOne importScrivPdfs importScrivPageOne importScrivPageMany'.split(' ').map((id) => [id, 'Open a Scrivener Project: Page, in the one set of words in every theme (oneWords.ts), and "web page" in the web sense'])),
-  // THE ONE LIST (FIX, Dec 25; the menu review's piece E; Fable, 5:30 am): it says Page, Board and Shelf in every theme, the one set of words (oneWords.ts, Nick, Nov 30), and its menu's Box Settings is the box's own name.
-  ...Object.fromEntries('olFind olBoxSettings olOnShelf olPage olPages olPageOne olPageMany olBoard olBoards olBoardOne olBoardMany olShelf'.split(' ').map((id) => [id, 'the one list: Page, Board and Shelf in the one set of words in every theme (oneWords.ts), and Box Settings by its own name'])),
+  // THE NEW MENUS (POLISH, Dec 25; pieces D, F, G, J, L, O): they say Page, Board and Section in every theme, the one set of words (Nick, Nov 30; Fable, Dec 25, 2:44: "no, one set of words"; the build brief, rule 8)
+  ...Object.fromEntries('menuSectionFromHere menuConnectPage findPageSettings findNewBoard findNewPage findPages findPageNotes findPageFoot nwBoard settingsSendCopyNote settingsHeadPages fbOnPage fbOwn exportProjectHeadOne exportProjectHead exportProjectOf exportProjectSections exportProjectScript exportProjectSettings exportTickAllPages'.split(' ').map((id) => [id, 'the new menus: one set of words in every theme'])),
+  // THE NEW WINDOW (PRESETS-B, Dec 25; the menu review, piece F): it stands in Flux too, and its Board tile says Board in every theme, the one set of words (oneWords.ts, Nick, Nov 30)
+  nwBoard: 'the New window\'s Board tile: Board, in the one set of words in every theme',
+  // THE ONE LIST (FIX, piece E; Fable, Dec 25, 5:30 am: its words, and its menu's Box Settings by its own name): Page, Board and Shelf in every theme, the one set of words
+  ...Object.fromEntries('olFind olBoxSettings olOnShelf olPage olPages olPageOne olPageMany olBoard olBoards olBoardOne olBoardMany olShelf'.split(' ').map((id) => [id, 'the one list: one set of words in every theme'])),
 };
 const FORBID = /\b(boards?|pages?|links?|grafts?|grafted|shelf|schematics?|drawers?|journals?|settings|themes?|tutor|sections?|binder)\b/i;
 function deskIdsFromSource() {

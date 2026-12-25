@@ -16,6 +16,7 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
 const fs = await import('node:fs');
 const path = await import('node:path');
 // pictures for a person to look at, on a hosted run only (nothing goes on the box's C: drive); a picture is evidence, not a verdict
@@ -102,8 +103,10 @@ async function perTheme(app, theme, name) {
   await until(app, "!!document.querySelector('.wz-tutor-grip') && !!document.querySelector('.reorg-top')", 'the page');
   await sleep(1200);
   await app.evalJs(SPY);
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
-  await press(app, '#wz-tutor-tab-tutor');
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+  //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+  //> await press(app, '#wz-tutor-tab-tutor');
+  await menuAt(app, 'right', 'tutor');
   await until(app, "!!document.querySelector('.wz-tutor-convo-input')", 'the Ask box');
   await sleep(600);
 

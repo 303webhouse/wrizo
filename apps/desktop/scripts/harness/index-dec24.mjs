@@ -112,7 +112,9 @@ await withHarness(async (app) => {
   await goto('ch-1');
   if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
   await click('#wz-sliver-tab-parts', 600);
-  await click('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]', 500);
+  // SUPERSEDED (PRESETS-B, Dec 25: the + and its mark stand in the menu's head, outside [data-reorg-parts] (Fable, Dec 25, 3:47 am)). As it stood:
+  //> await click('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]', 500);
+  await click('.wz-sliver [data-doc-menu-item="special"]', 500);
   const list = await ev("[...document.querySelectorAll('[data-doc-menu] [data-special-pick]')].map((b) => b.textContent.trim())");
   await click('[data-doc-menu] [data-special-pick="index"]', 1500);
   // like every Special Part, picking it leaves her on her Page: the new Section is opened from the Sections list

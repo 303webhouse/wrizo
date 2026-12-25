@@ -4,6 +4,7 @@
    Tags are inline in a Card's words and take their size, and a Card has no title element of its own (a "# " line is the words' own heading), so neither has a rule here. Specificity: `:root:root` + the theme's :is() + the class beats 46-tag-view.css and 51-notes-place.css, which carry no !important. */
 @media (min-width:1366px){
   :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-card .board-text{ font-size:max(13px, var(--sz-card-words)); max-height:max(220px, calc(var(--sz-card-words) * 16.9)); }   /* 220 px is 16.9 of today's 13 px words: a Card still clips at the same number of lines */
+  :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-noteshome-blank textarea{ font-size:max(13px, var(--sz-card-words)); }   /* the Notes room's blank note reads at a Card's size (menus, piece P) */
   :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-card{ padding:max(10px, var(--sz-card-pad)) max(12px, var(--sz-card-pad)); }
   :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview-grid:not(.wz-noteshome-list){ gap:max(14px, var(--sz-card-gap)); grid-template-columns:repeat(auto-fill, minmax(max(260px, var(--sz-card-min)), 1fr)); }
   :root:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-tagview.is-framed{ padding-left:40px; padding-right:16px; }   /* four columns at 1366 need 1104 px at 264 and a 16 px gap; the column held 1086 */

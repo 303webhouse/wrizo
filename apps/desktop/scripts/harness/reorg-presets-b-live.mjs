@@ -107,8 +107,8 @@ async function openParts(app, leg, id, w = leg === 'machina' ? 1920 : 1366) {
 const openPresets = async (app) => {
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> await app.evalJs("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-kind]')?.click(); null"); await sleep(300);
-  await app.evalJs("if (!document.querySelector('.wz-sliver [data-doc-menu]')) document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-menu-item=special]')?.click(); null"); await sleep(300);
-  await app.evalJs("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-kind]')?.click(); null"); await sleep(300);
+  await app.evalJs("if (!document.querySelector('.wz-sliver [data-doc-menu]')) document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(300);
+  await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(300);
   await app.evalJs("document.querySelector('[data-doc-menu] [data-doc-menu-item=\"presets\"]')?.click(); null"); await sleep(300);
 };
 const PICKS = "[...document.querySelectorAll('[data-doc-menu] [data-preset-pick]')].map((b) => b.getAttribute('data-preset-pick'))";
@@ -177,7 +177,7 @@ async function menuLaws(app, leg, tag, w, loads) {
   ok(`${tag}4 ${L}: PAGE IS PRIMARY: the page's rect and the editor's node are unmoved by the menu and twenty notes`, page0 === page1 && same === true && !/-/.test(page0.split('|')[2] || '-'), { page0, page1, same });
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> await app.evalJs("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-kind]')?.click(); null"); await sleep(200);
-  await app.evalJs("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-menu-item=special]')?.click(); null"); await sleep(200);
+  await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(200);
   if (!loads) return;
   // the loads, each in its own empty Doc
   const made = [];
