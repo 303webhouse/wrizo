@@ -132,6 +132,8 @@ import { useReorgPiece } from '../reorg/themeGate';
 import { isNomad } from '../nomad/flag';
 import { NomadThread } from '../nomad/thread';
 import { ArrowBar, ArrowLine, isArrow, nextHead } from './board/Arrows';
+import { BoardEdge, CARD_DRAG } from './board/BoardEdge';
+import { openDrawerNow } from '../store/menusDrawers';
 import { CardLines, cardLook, ShapeStrip } from '../nomad/cardShapes';
 import { cardsOnDrawings } from '../store/onDrawing';
 import { TurnHandle } from './board/CardTurnHandle';
@@ -358,6 +360,12 @@ export function BoardEditor({ id }: { id: string }) {
   const [boardInstrument, setBoardInstrument] = useState<'text' | 'ink'>(startedInInk ? 'ink' : 'text');
   const reorgFrontOn = useReorgPiece('front');   // the switch off (tests only), a Board's drawer stays exactly as it was
   const canInk = reorgFrontOn && framed && !isSystemBoard && boardMode === 'open';
+  // THE MENU BUILD, PIECE H (Dec 25; Machina first): the Board's tools on its edges, its views as words, its lines kept in sight
+  const boardH = theme === 'machina' && reorgFrontOn && framed && !isSystemBoard && boardKind !== 'book';
+  const lineRef = useRef<{ wait: boolean; from?: (id: string) => void; done?: () => void }>({ wait: false });
+  const [lineWaits, setLineWaits] = useState(false);
+  lineRef.current.done = () => setLineWaits(false);
+  const pictureFile = useRef<HTMLInputElement>(null);
   const inkNow: 'text' | 'ink' = canInk ? boardInstrument : 'text';
   useEffect(() => { if (!canInk) setBoardInstrument('text'); }, [canInk]);
   // ONE TOOL AT A TIME (Fable, Dec 23, 7:24 pm): a Map's ruler (and what comes after it) is taken up by putting the pen down, and taking the pen puts it away
@@ -1150,7 +1158,7 @@ export function BoardEditor({ id }: { id: string }) {
     else if (box.kind === 'page-pin') travelToPin(box);
   };
 
-  useBoardGestures({ canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
+  useBoardGestures({ lineRef, canvasRef, previewLineRef, armTipRef, id, boxesRef, threadArmedFromRef, setThreadArmedFrom, setConnectFromKnob, setConnectTarget, setSelectedConnectionId, setConnectFlash, setBoxes, popupBoxIdRef, setSelectedId, ctxActionsRef, pageWidthPx, ghostRef, freshEmptyIdsRef, setPopupBoxId, setIsDragging, activeResizeIdRef, lastActionRef, setCanUndo, lastGestureEndRef, measureEls, touchedRef, setStartersFaded, selectedIdRef, createAllowedRef, connectEndRef, boardMode, tracedRef });
 
   useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
@@ -1294,7 +1302,7 @@ export function BoardEditor({ id }: { id: string }) {
   // ARROWS: a line with a head or a word is drawn all the time, and so is the one she has chosen outside connection mode; only between Cards that stand on the Board
   const standing = new Map(sorted.map((b) => [b.id, b]));
   const ends = (c: Box) => { const a = standing.get(c.connA ?? ''), b = standing.get(c.connB ?? ''); return a && b ? [a, b] as const : null; };
-  const arrows = connections.filter((c) => (isArrow(c) || (c.id === selectedConnectionId && threadArmedFrom == null)) && !!ends(c));
+  const arrows = connections.filter((c) => (isArrow(c) || boardH || (c.id === selectedConnectionId && threadArmedFrom == null)) && !!ends(c));
   const chosen = selectedConnectionId ? connections.find((c) => c.id === selectedConnectionId && !!ends(c)) : undefined;
   const rectPx = (b: Box) => ({ x: b.x * pageWidthPx, y: b.y * pageWidthPx, w: b.w * pageWidthPx, h: b.h * pageWidthPx });
   const arrowName = (c: Box) => {
@@ -1386,6 +1394,20 @@ export function BoardEditor({ id }: { id: string }) {
     if (purgeablePage) items.push({ label: t('ctxDelete'), onSelect: () => requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
     openContextMenu(x, y, items);
   };
+  const newCardAt = (x: number, y: number) => {
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const cr = cv.getBoundingClientRect(), W = cr.width || pageWidthPx;
+    const w = Math.min(NEW_CARD_W, 1), h = NEW_CARD_H;
+    const px = Math.min(Math.max((x - cr.left) / W, 0), Math.max(1 - w, 0));
+    const py = Math.min(Math.max((y - cr.top) / W, 0), Math.max(BOARD_MAX_Y - BOARD_BREATHING_ROOM - h, 0));
+    const maxZ = boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0);
+    const box: Box = { id: generateId(), kind: 'text', x: px, y: py, w, h, z: maxZ + 1, text: '' };
+    freshEmptyIdsRef.current.add(box.id);   // like a click-made card: closed still empty, it is discarded
+    setBoxes(prev => [...prev, box]);
+    setSelectedId(box.id);
+    setPopupBoxId(box.id);
+  };
   const openBoardMenu = (x: number, y: number) => {
     // DELETE FOR GOOD: Trash's own menu - Empty Trash, naming the count, always asking; greyed while Trash is empty. Every other built-in
     // place keeps no board menu, as before.
@@ -1401,20 +1423,7 @@ export function BoardEditor({ id }: { id: string }) {
     }
     if (isSystemBoard) return;
     const items: ContextMenuItem[] = [
-      { label: t('beginNewCard'), onSelect: () => {
-        const cv = canvasRef.current;
-        if (!cv) return;
-        const cr = cv.getBoundingClientRect(), W = cr.width || pageWidthPx;
-        const w = Math.min(NEW_CARD_W, 1), h = NEW_CARD_H;
-        const px = Math.min(Math.max((x - cr.left) / W, 0), Math.max(1 - w, 0));
-        const py = Math.min(Math.max((y - cr.top) / W, 0), Math.max(BOARD_MAX_Y - BOARD_BREATHING_ROOM - h, 0));
-        const maxZ = boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0);
-        const box: Box = { id: generateId(), kind: 'text', x: px, y: py, w, h, z: maxZ + 1, text: '' };
-        freshEmptyIdsRef.current.add(box.id);   // like a click-made card: closed still empty, it is discarded
-        setBoxes(prev => [...prev, box]);
-        setSelectedId(box.id);
-        setPopupBoxId(box.id);
-      } },
+      { label: t('beginNewCard'), onSelect: () => newCardAt(x, y) },
       ...(plansOn(theme) && !unborn ? [{ label: t('myPresetSave'), onSelect: () => { setSelectedId(null); setSavePresetOpen(true); } }] : []),
       { label: t('ctxDeleteBoard'), onSelect: () => requestDelete(deleteThisBoard) },
     ];
@@ -1448,7 +1457,7 @@ export function BoardEditor({ id }: { id: string }) {
   void linkTick;
   const linkPeersByCard = getLinkPeersByCard(id, boxes);
   const connectionsFor = (boxId: string) => connections
-    .filter(c => !isArrow(c))   // an arrow says itself on the Board: it is not said again under its Cards
+    .filter(c => !isArrow(c) && !boardH)   // an arrow says itself on the Board: it is not said again under its Cards (nor, piece H, is any line: they stay in sight)
     .map(c => (c.connA === boxId ? c.connB : c.connB === boxId ? c.connA : null))
     .filter((otherId): otherId is string => !!otherId)
     .map(otherId => boxes.find(b => b.id === otherId))
@@ -1525,7 +1534,8 @@ export function BoardEditor({ id }: { id: string }) {
         </svg>,
         document.body,
       )}
-      <div ref={wrapRef} className="board-canvas-wrap" {...pictureDrop} style={{ overflow: 'auto', maxHeight: availHeightPx != null ? availHeightPx : '78vh', border: '1px solid var(--ink-border)' }}>
+      <div ref={wrapRef} className="board-canvas-wrap" onDragOver={(e) => { if (boardH && e.dataTransfer.types.includes(CARD_DRAG)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; return; } pictureDrop.onDragOver(e); }}
+        onDrop={(e) => { if (boardH && e.dataTransfer.types.includes(CARD_DRAG)) { e.preventDefault(); newCardAt(e.clientX, e.clientY); return; } pictureDrop.onDrop(e); }} style={{ overflow: 'auto', maxHeight: availHeightPx != null ? availHeightPx : '78vh', border: '1px solid var(--ink-border)' }}>
         <div
           ref={canvasRef}
           className="board-canvas"
@@ -1974,6 +1984,7 @@ export function BoardEditor({ id }: { id: string }) {
         panel: popupBox.cardKind && !beside ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}
+      onWrite={boardH && popupBox.kind === 'text' ? () => { const now = boxesRef.current.find(b => b.id === popupBox.id); if (!now) return; freshEmptyIdsRef.current.delete(now.id); setPopupBoxId(null); writeThis(now); } : undefined}
       talk={popupBox.talk}
       tagCard={popupBox.kind === 'text' && !popupBox.sourceEntryId ? { boardId: id, boxId: popupBox.id } : undefined}
       prompt={popupBox.kind === 'text' && !popupBox.sourceEntryId ? popupBox.prompt : undefined}
@@ -2134,7 +2145,7 @@ export function BoardEditor({ id }: { id: string }) {
       style={{ display: 'flex', alignItems: 'center', gap: 4 }}
     >
       {/* W1 - "Show as" replaces the three view tabs (components/ShowAs.tsx): icons first, the word on hover; a Board offers four views, a Book (the Journal) two. */}
-      {(!isSystemBoard || boardKind === 'book') && <ShowAs kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} web={webHere} current={boardMode} onPick={setBoardMode} />}
+      {(!isSystemBoard || boardKind === 'book') && <ShowAs words={boardH ? { extra: kinds ? <KindChip kind={chipKind} firstPlan={firstPlan} onPick={pickKind} offerSeries={chipKind === 'plan' && hasMadeDoc(initialEntry!.id) && !!projectOf(initialEntry!.id)} /> : undefined } : undefined} kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} web={webHere} current={boardMode} onPick={setBoardMode} />}
       {/* a Board that plays (PRESETS-B): only where it holds two or more Sheets */}
       {!isSystemBoard && <PlayBoard key={id} cards={boxes} selectedId={selectedId} name={() => boardName(getJournalEntry(id)?.text, t('reorgUntitled'))} />}
       <button
@@ -2359,7 +2370,7 @@ export function BoardEditor({ id }: { id: string }) {
         <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
             // the Board's own rename control and nest chain, unchanged, in the top rail's name slot; its views stand where a page's stages stand
-            <TopRail kind="board" entry={initialEntry} views={boardModeBar} boardName={boardNameControl} boardAfter={gapsLine} boardChip={kinds ? <KindChip kind={chipKind} firstPlan={firstPlan} onPick={pickKind} offerSeries={chipKind === 'plan' && hasMadeDoc(initialEntry.id) && !!projectOf(initialEntry.id)} /> : undefined} />
+            <TopRail kind="board" entry={initialEntry} views={boardModeBar} boardName={boardNameControl} boardAfter={gapsLine} boardChip={kinds && !boardH ? <KindChip kind={chipKind} firstPlan={firstPlan} onPick={pickKind} offerSeries={chipKind === 'plan' && hasMadeDoc(initialEntry.id) && !!projectOf(initialEntry.id)} /> : undefined} />
           ) : <>
           <div className="sprint-crumb" aria-label="Location" style={{ marginRight: 'auto' }}>
             {drawer && <><span className="crumb-item">{drawer.name}</span><span className="crumb-sep">/</span></>}
@@ -2428,6 +2439,17 @@ export function BoardEditor({ id }: { id: string }) {
                 matched={filterCards.filter(b => !dimmed?.has(b.id)).length} total={filterCards.length} gathers={boardMode === 'open'} tags={filterOpen ? tagsOnCards(filterCards) : []} />
             )}
             {boardContent}
+            {boardH && boardMode === 'open' && <BoardEdge top={(wrapRef.current?.offsetTop ?? 0) + 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
+              onCard={onAddCard}
+              onLine={() => { if (selectedIdRef.current && lineRef.current.from) lineRef.current.from(selectedIdRef.current); else { lineRef.current.wait = !lineRef.current.wait; setLineWaits(lineRef.current.wait); } }}
+              onDraw={() => { if (inkNow === 'ink') setBoardInstrument('text'); else { setBoardInstrument('ink'); openDrawerNow('tools'); } }}
+              onPicture={() => pictureFile.current?.click()}
+              onPage={() => setExistingPageOpen(true)}
+              onPreset={onAddFromDeck}
+              onBringIn={() => { openDrawerNow('tutor'); }}
+              onFeedback={() => { openDrawerNow('tutor'); }} />}
+            {boardH && <input ref={pictureFile} type="file" accept="image/*" multiple hidden onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; const wrap = wrapRef.current, W = canvasRef.current?.getBoundingClientRect().width || 1;
+              if (files.length && wrap) pictureDrop.pick(files, (wrap.scrollLeft + wrap.clientWidth * 0.35) / W, (wrap.scrollTop + wrap.clientHeight * 0.3) / W); }} />}
             {presetsWindow}
             {/* ONLY MATCHES: the matching Cards gathered, for looking, in a layer over the Board. The Board under it is never touched, so no place of hers can be written. */}
             {dimmed && filterOnly && boardMode === 'open' && (

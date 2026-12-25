@@ -77,7 +77,7 @@ export const routeOf = (conn: Box, a: Rect, b: Rect): Pt[] => (conn.arrow === 'a
 export function ArrowLine({ conn, a, b, label, selected, onPick }: { conn: Box; a: Rect; b: Rect; label: string; selected: boolean; onPick: (id: string) => void }) {
   const d = drawn(routeOf(conn, a, b), !!conn.arrow, conn.word ?? '');
   return (
-    <g className="wz-arrow" data-connection-id={conn.id} data-arrow={conn.arrow ?? ''} data-selected={selected ? 'true' : undefined} tabIndex={0} role="button" aria-label={label} aria-pressed={selected}
+    <g className="wz-arrow" data-connection-id={conn.id} data-arrow={conn.arrow ?? ''} data-word={conn.word ? '' : undefined} data-selected={selected ? 'true' : undefined} tabIndex={0} role="button" aria-label={label} aria-pressed={selected}
       onClick={() => onPick(conn.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(conn.id); } }}>
       <path className="board-connection-hit wz-arrow-hit" d={d.full} style={{ pointerEvents: 'stroke', cursor: 'pointer' }} />
       <path className="wz-arrow-line" d={d.line} />

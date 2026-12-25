@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { viewsFor } from '../store/walk';
@@ -36,7 +36,8 @@ export function ViewIcon({ view }: { view: BoardView }) {
   );
 }
 
-export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; chart?: boolean; web?: boolean; current: BoardView; onPick: (view: BoardView) => void }) {
+export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick, words }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; chart?: boolean; web?: boolean; current: BoardView; onPick: (view: BoardView) => void;
+  /** the views as words, the daily ones in the row and the rest under More (the menu build brief, piece H); `extra` stands at the foot of More (the Board's kind) */ words?: { extra?: ReactNode } }) {
   const { t } = useDeskLexicon();
   // a drawing only (the button carries its name for a screen reader), laid over the room: it takes no press and moves nothing. Portalled to <body> so no strip can cut it.
   const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
@@ -48,6 +49,24 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick 
   };
   const hideTip = () => setTip(null);
   const views: BoardView[] = [...viewsFor(kind, narrow, deck), ...(table ? ['table' as const] : []), ...(chart ? ['chart' as const] : []), ...(web ? ['web' as const] : [])];
+  const [more, setMore] = useState(false);
+  if (words) {
+    const front: BoardView[] = views.filter((v) => v === 'open' || v === 'storyboard' || v === 'chart'), rest = views.filter((v) => !front.includes(v));
+    const said = (v: BoardView) => t(v === 'open' ? 'boardViewCards' : v === 'chart' ? 'boardViewFamily' : WORD[v]);
+    const one = (v: BoardView) => (
+      <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} onClick={() => { setMore(false); onPick(v); }}><span className="show-as-word">{said(v)}</span></button>
+    );
+    return (
+      <div className="show-as wz-view-words" role="group" aria-label={t('showAsLabel')} onKeyDown={(e) => { if (e.key === 'Escape' && more) { e.stopPropagation(); setMore(false); } }}
+        onBlur={(e) => { const to = e.relatedTarget as Element | null; if (!to || (!e.currentTarget.contains(to) && !to.closest('.wz-kind-menu'))) setMore(false); }}>
+        {front.map(one)}
+        <span className="wz-view-more">
+          <button type="button" className="show-as-btn board-mode-tab" data-board-more="" aria-expanded={more} aria-pressed={rest.includes(current)} onClick={() => setMore((was) => !was)}><span className="show-as-word">{t('boardViewMore')}</span></button>
+          {more && <div className="wz-view-menu" data-board-more-menu="">{rest.map(one)}{words.extra && <div className="wz-view-extra">{words.extra}</div>}</div>}
+        </span>
+      </div>
+    );
+  }
   if (views.length < 2) return null;
   return (
     <div className="show-as" role="group" aria-label={t('showAsLabel')}>

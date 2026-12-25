@@ -25,7 +25,7 @@ import { escapeTyped } from '../../store/hiddenMarks';
 
 // the card editor reuses Draft's engine (applyFormat, decorateMarkdown) on box.text, bold and italic only; Tab is trapped as in UnlockCeremony, and the paste wall stands [BoardEditor §9]
 export function BoardCardPopup({
-  initialText, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside, face,
+  initialText, onWrite, onCommit, onClose, fontFace, fontSize, onType, prompt, whole, inline, autoFocus, scoped, talk, facts, panel, where, tagCard, beside, face,
 }: {
   // THE FACE of a Person or a House (reorg/CardFields.tsx, CardFace): the portrait or crest at the left, her name large beside it, the fields under both. Absent, the Card is as it was.
   face?: ReactNode;
@@ -50,6 +50,8 @@ export function BoardCardPopup({
   whole?: boolean;
   onCommit: (text: string) => void;
   onClose: () => void;
+  /** Write This, at the foot of an opened Card: its words become a Page to write on (the Walk's own act) */
+  onWrite?: () => void;
   // ITEM 207 - the card's own face/size and the one funnel that writes them (BoardEditor.commitType).
   fontFace?: StoredFace;
   fontSize?: number;
@@ -588,6 +590,7 @@ export function BoardCardPopup({
         />
         {panel}
         {tagList}
+        {onWrite && <button type="button" className="board-popup-write" data-card-write="" onClick={onWrite}>{dt('walkWrite')}</button>}
         {/* CD4.1's foot "Close" button retired by card-close-x: the X in the strip above
             is the close control now (it carries the class board-popup-done). */}
       </div>
