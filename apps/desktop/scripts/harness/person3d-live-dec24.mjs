@@ -56,6 +56,18 @@ await withHarness(async (app) => {
   };
   const open = async (id) => { await ev(`location.hash = ${J(`#/who/p3-cast/${id}`)}; null`); await soft(`!!document.querySelector('[data-who="${id}"] [data-who-figure], [data-who="${id}"] [data-p3-stage]')`, `the screen of ${id}`); await sleep(600); };
 
+  // PARKED WHOLE (Nick, Dec 24, 11:36 pm: the 3D people stop; Fable): everything from P1 on, below, as it stood. What is asked now: the door is away in every look, on a machine that could draw it, and nothing of it is fetched.
+  if (process.env.PEOPLE_3D_CHECKS !== '1') {
+    const away = [];
+    for (const [theme, w, h] of [['machina', 1366, 768], ['plateau', 2560, 1250], ['flux', 2560, 1250], ['nomad', 1366, 768]]) {
+      await boot(w, h, theme); await open('maren');
+      const got = await ev(`({ theme: document.documentElement.getAttribute('data-theme'), draws: !!document.createElement('canvas').getContext('webgl2'), door: !!document.querySelector('[data-who-p3]'), stage: !!document.querySelector('[data-p3-stage]'), figure: !!document.querySelector('[data-who-figure]'), tools: document.querySelectorAll('.wz-who-tool').length })`);
+      away.push({ ...got, fetched: await threeD() }); await frame(`away-${theme}-${w}`);
+    }
+    ok('P0 the 3D people are away: no mark for them on the screen in any look, on a machine that can draw 3D, the figure stands, and nothing of 3D is fetched', away.length === 4 && away.every((a) => a.draws && !a.door && !a.stage && a.figure && a.tools >= 1 && a.fetched.length === 0), away);
+    return;
+  }
+
   await boot(1366, 768, 'machina');
   await open('maren');
   const before = await threeD();
