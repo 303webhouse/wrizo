@@ -36,7 +36,7 @@ interface Props<T extends string> {
   /** Standing furniture that belongs to every tab (the goal foot, the instruments row) - rendered after the body, outside the tab panel. */
   foot?: ReactNode;
   /** THE EDGE (reorg/edge/PageEdge.tsx): the tab row stands on the Page's edge, so the menu keeps only its head: its word (none for `bare`: the tab's own first thing is the head) and the × */
-  edge?: { bare?: boolean };
+  edge?: { bare?: boolean; /** its word, where the row does not say it (a Board's Bring In) */ word?: ReactNode };
 }
 
 export function SideDrawer<T extends string>({ side, idPrefix, tabs, children, foot, edge }: Props<T>) {
@@ -51,7 +51,7 @@ export function SideDrawer<T extends string>({ side, idPrefix, tabs, children, f
   return (
     // data-tabs (Flux only): this layer carries a tab row, so Flux draws its beam level with it (flux3/flux-chrome.css)
     <div className={`wz-drawer-slide wz-drawer-slide--${side}`} data-tabs={flux && hasTabs ? '' : undefined}>
-      {edge && <EdgeHead idPrefix={idPrefix} word={edge.bare ? undefined : tabs?.items.find((i) => i.id === tabs.value)?.label} />}
+      {edge && <EdgeHead idPrefix={idPrefix} word={edge.bare ? undefined : edge.word ?? tabs?.items.find((i) => i.id === tabs.value)?.label} />}
       {hasTabs && tabs && !folderHost && !edge && (
         <DrawerTabs items={tabs.items} notes={tabs.notes} value={tabs.value} onChange={tabs.onChange} label={tabs.label} idPrefix={idPrefix} />
       )}

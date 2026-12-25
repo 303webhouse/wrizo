@@ -68,6 +68,24 @@
 @media (max-width:1599px){ :root:not(#_):not(#_) [data-edge]{ --pe-head-top:14px; } :root:not(#_):not(#_) .wz-pgedge-head{ padding-left:18px; } }
 @media (pointer:coarse){ :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']{ width:44px; } :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']{ width:44px; height:44px; } }
 
+/* A BOARD (Fable, Dec 25, 4:00 am): the same frame over the Board. Its strip and its two right squares (69-board-edge.css) stand at the open menu's edge; the menu lies beyond them, inward; its handle is only the ×, at the menu's right */
+:root:not(#_):not(#_) .desk-frame-stage[data-board-edges] [data-edge='board'] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false'], :root:not(#_):not(#_) .wz-sliver[data-edge='board'] .wz-sliver-grip[aria-expanded='false']{ display:none; }
+:root:not(#_):not(#_) .desk-frame-stage--board .desk-frame-sliver-anchor--board:has(> .wz-sliver[data-edge='board'][data-open='true']){ --sliver-anchor-w:calc(var(--wz-edge-w, 0px) + var(--wz-board-ink, 400px)); width:var(--sliver-anchor-w); }
+:root:not(#_):not(#_) .wz-sliver[data-edge='board'] .wz-sliver-panel{ left:calc(var(--wz-edge-w, 0px) + 1px) !important; right:auto !important; width:var(--wz-board-ink, 400px) !important; }
+:root:not(#_):not(#_) .wz-sliver[data-edge='board'] .wz-sliver-grip[aria-expanded='true']{ left:calc(var(--wz-edge-w, 0px) + var(--wz-board-ink, 400px) - 52px); right:auto; }
+:root:not(#_):not(#_) .desk-frame-tutor-panel-anchor[data-edge='board'] .wz-tutor-panel{ transform:none; left:calc(-1 * var(--wz-edge-w) - 1px); }
+:root:not(#_):not(#_) .desk-frame-stage:not([data-board-edges]) .desk-frame-tutor-panel-anchor[data-edge='board'] .wz-tutor-panel{ left:0; }
+:root:not(#_):not(#_) [data-edge='board'] .wz-tutor-grip[aria-expanded='true']{ left:calc(-1 * var(--wz-edge-w) - 54px); }
+:root:not(#_):not(#_) .desk-frame-stage:not([data-board-edges]) [data-edge='board'] .wz-tutor-grip[aria-expanded='true']{ left:-53px; }
+:root:not(#_):not(#_) [data-edge='board'] .wz-tutor-dock-btn{ display:none; }   /* the dot at the head */
+:root:not(#_):not(#_) .wz-edge-right[data-lane]{ right:-39px; }
+:root:not(#_):not(#_) .wz-edge-right[data-lane] .wz-edge-btn{ width:38px; }
+@media (max-width:1599px){ :root:not(#_):not(#_) [data-edge='board']{ --wz-board-ink:320px; } }
+
+/* A CARD'S WINDOW: what opens its letters stands at the head, beside the × */
+:root:not(#_):not(#_) .board-popup-strip .board-popup-dock-grip{ position:static; transform:none; width:32px; height:32px; margin-left:auto; padding:0; border:0; border-radius:0; background:none; color:var(--text-mid); font:700 15px/1 var(--font-contentLabel); }
+:root:not(#_):not(#_) .board-popup-strip .board-popup-dock-grip:is(:hover, :focus-visible, [aria-expanded='true']){ color:var(--text-hi); }
+
 /* MACHINA */
 :root:not(#_):not(#_)[data-theme='machina'][data-machina2-room='light'] [data-edge]{ --pe-on:#23272B; --pe-on-ink:#F4F5F6; }
 
