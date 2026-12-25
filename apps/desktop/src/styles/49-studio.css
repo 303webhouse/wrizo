@@ -28,6 +28,7 @@
 .wz-studio-page-words{ flex:none; font-size:var(--sz-menu-label, 11px); color:var(--text-low, inherit); }
 .wz-studio-foot{ display:flex; align-items:center; gap:8px; margin-top:4px; padding-top:8px; border-top:1px solid var(--ink-border-strong, currentColor); }
 .wz-studio-foot .wz-studio-line{ flex:1 1 auto; }
+.wz-studio-foot .wz-studio-btn{ flex:none; white-space:nowrap; }
 .wz-studio-rows, .wz-studio-questions{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
 .wz-studio-row{ display:flex; align-items:flex-start; gap:8px; }
 .wz-studio-row[data-on-board='true'] .wz-studio-slip{ opacity:.6; }
@@ -49,6 +50,31 @@
 /* STUDIO's frame 1: the block stands under the talk with a rule above it, the two buttons share the width. A step (the Pages, the list, the questions) takes the panel over, as frames 2 to 6 draw it: while one is open the rest of Feedback is hidden (the panel only; the Board never moves). */
 .wz-studio{ padding:10px 0 0; border-top:1px solid var(--ink-border-strong, currentColor); }
 .wz-studio-buttons .wz-studio-btn{ flex:1 1 0; text-align:left; padding:8px 12px; }
+/* the askers (Dec 24): a third and fourth button wrap under the first two; the stretch's two picks; Interview under an opened Person Card's fields */
+.wz-studio-buttons .wz-studio-btn{ flex-basis:40%; }
+.wz-studio-stretch{ display:flex; gap:8px; flex-wrap:wrap; }
+.wz-studio-stretch select{ max-width:100%; font:inherit; }
+/* INTERVIEW, on the Card (Fable, Dec 24): the third row under the two of 62-where-said.css and 65-left-open.css, the whole width under the portrait, in the Card's own ink. What a panel's tokens say is said again in it,
+   so the agreement and the Asked tag read on a light Card as on a dark one. The app's question is grey with its tag; her answer is in her own face on a quiet fill. */
+.wz-interview{ --text-hi:var(--ink-on-card, currentColor); --text-mid:var(--ink-on-card, currentColor); --ink-border-strong:var(--card-hairline, currentColor); --accent-green:color-mix(in srgb, var(--ink-on-card, #333) 50%, #4f9a3c); gap:8px; }
+.board-popup--face > .wz-said-oncard + .wz-interview{ margin-top:-6px; }
+.wz-said-oncard + .wz-interview{ margin-top:8px; }
+.wz-interview > .wz-said-door{ margin-top:0; }
+.board-popup--fields .wz-interview > .wz-said-door{ min-height:calc(28px + 8px * var(--wz-t, 0)); }
+.wz-interview-q{ display:flex; align-items:baseline; gap:4px; margin-top:4px; }
+.wz-interview-words{ min-width:0; font-size:calc(var(--sz-menu-row-words, 13px) + 1px); line-height:1.45; color:var(--said-quiet); overflow-wrap:anywhere; }
+.wz-interview-answer{ display:block; width:100%; box-sizing:border-box; resize:vertical; padding:10px; background:var(--said-fill); border:1px solid transparent; border-radius:0; color:inherit; font-family:var(--font-prose); font-size:calc(var(--sz-menu-row-words, 13px) + 2px); line-height:1.45; }
+.wz-interview-answer::placeholder{ color:var(--said-quiet); opacity:1; }
+.wz-said-oncard.wz-interview .wz-interview-answer.wz-interview-answer:focus-visible{ outline:none; box-shadow:inset 0 -2px 0 var(--brass, currentColor); }   /* Nomad's own focus ring is heavier */
+.wz-interview-foot{ display:flex; align-items:stretch; gap:8px; }
+.wz-interview-into{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:10px; color:var(--said-quiet); }
+.wz-interview-into > span{ flex:none; }
+.wz-interview-into select, .wz-interview-btn{ position:static; min-width:0; min-height:calc(30px + 8px * var(--wz-t, 0)); padding:0 12px; box-sizing:border-box; background:var(--said-fill); border:1px solid transparent; border-radius:0; color:var(--ink-on-card, inherit); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); cursor:pointer; }
+.wz-interview-into option{ background:var(--card-stock, #fff); color:var(--ink-on-card, #222); }
+.wz-interview-into select:hover, .wz-interview-into select:focus-visible, .wz-interview-btn:hover:not(:disabled), .wz-interview-btn:focus-visible{ background:var(--said-lit); outline:none; }
+.wz-interview-btn[data-interview-add]{ box-shadow:inset 0 -2px 0 var(--brass, currentColor); }
+.wz-interview-btn:disabled{ opacity:var(--off-word); cursor:default; }
+.wz-interview-line{ font-size:calc(var(--sz-menu-row-words, 13px) - 1px); line-height:1.4; color:var(--said-quiet); }
 .wz-tutor-body.wz-studio-step > :not(.wz-studio){ display:none; }
 .wz-tutor-body.wz-studio-step > .wz-studio{ border-top:0; padding-top:0; }
 

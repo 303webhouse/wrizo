@@ -136,7 +136,10 @@ await withHarness(async (app) => {
   await sleep(200);
   const pasteOn = await ev("document.querySelector('.import-go')?.disabled === false");
   await frame('import-door-machina-2560');
-  ok('F1 the door: Open a File with its kinds and the drop line, and the paste box as before', screen.open === 'Open a File' && screen.types === 'Word, OpenDocument, Markdown, Plain Text, Web Page, Rich Text' && /Or drop it anywhere on this screen\./.test(screen.drop ?? '') && screen.input && screen.box && screen.go === true && screen.framed && pasteOn, { screen, pasteOn });
+  // SUPERSEDED (EXPORT, Dec 24: the door opens a screenplay file too). The original's kinds, verbatim:
+  //>  screen.types === 'Word, OpenDocument, Markdown, Plain Text, Web Page, Rich Text' &&
+  // SUCCESSOR:
+  ok('F1 the door: Open a File with its kinds and the drop line, and the paste box as before', screen.open === 'Open a File' && screen.types === 'Word, OpenDocument, Markdown, Plain Text, Web Page, Rich Text, Final Draft, Fountain, Highland, Fade In' && /Or drop it anywhere on this screen\./.test(screen.drop ?? '') && screen.input && screen.box && screen.go === true && screen.framed && pasteOn, { screen, pasteOn });
 
   // F2, F3, F4: story.docx into her Project: a new Doc, then taken back
   const want = EXPECTED['story.docx'];

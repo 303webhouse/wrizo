@@ -1,0 +1,17 @@
+default 1: failure lines 27/27 | NOT CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+     FAIL flux3-layer.mjs :: FLUX3-LAYER VERIFY: FAIL (32 checks, 5 failed)
+     FAIL nomad-walk-l114-dec24.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-WALK-L114 VERIFY: FAIL (1 of 6)
+     FAIL revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REVSPELL VERIFY: FAIL � 2/12 failed
+default 4: failure lines 26/26 | NOT CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+     FAIL header-corner-dec3.mjs :: ROOM VERIFY: PASS (asked night, every Arbor or Machina page wore it: plateau:night machina:night) ;; ROWS-SHADOW VERIFY: PASS (7 renders checked, shadow == DOM on every one) ;; HEADER-CORNER-DEC3 VERIFY: PASS (25 checks)
+default 2: failure lines 27/27 | NOT CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+     FAIL ink-picture-dec21.mjs :: ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; INK-PICTURE-DEC21 VERIFY: FAIL - 3/49 failed
+     FAIL place-signs.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PLACE-SIGNS VERIFY: FAIL - 1/5 failed
+     FAIL reorg-plan-presets.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; REORG-PLAN-PRESETS VERIFY: FAIL - 1/10 failed
+     FAIL reorg-presets-b-live.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; REORG-PRESETS-B-LIVE VERIFY: FAIL - 2/30 failed
+default 3: failure lines 28/28 | NOT CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+     FAIL board-presets.mjs :: BOARD-PRESETS VERIFY: FAIL (61/65)
+     FAIL nomad-character-dec24.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-CHARACTER VERIFY: FAIL (1 of 8)
+     FAIL visual-ink-icons.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; VISUAL-INK-ICONS VERIFY: FAIL - 1/11 failed
+RED 11 default:flux3-layer.mjs default:nomad-walk-l114-dec24.mjs default:revspell.mjs default:header-corner-dec3.mjs default:ink-picture-dec21.mjs default:place-signs.mjs default:reorg-plan-presets.mjs default:reorg-presets-b-live.mjs default:board-presets.mjs default:nomad-character-dec24.mjs default:visual-ink-icons.mjs
+UNFINISHED 0 

@@ -22,8 +22,8 @@
 .wz-follow-ring{ fill:none; stroke:var(--fc); pointer-events:visibleStroke; }
 .wz-follow-badge rect{ fill:var(--fc); pointer-events:visiblePainted; }
 .wz-follow-badge text{ fill:var(--fp); font-weight:700; }
-.wz-follow-name text{ fill:var(--fc); font-weight:700; }
-.wz-follow-name .wz-follow-under{ fill:var(--fp); }
+.wz-follow-name text, .wz-follow-days text{ fill:var(--fc); font-weight:700; }
+.wz-follow-name .wz-follow-under, .wz-follow-days .wz-follow-under{ fill:var(--fp); }
 .wz-follow-stops g[data-lit] .wz-follow-ring{ stroke-width:calc(4px * var(--fz, 1)); }
 .wz-follow-stops g[data-follow-stop]:focus{ outline:none; }
 .wz-follow-stops g[data-follow-stop]:focus-visible .wz-follow-ring{ stroke-width:calc(4px * var(--fz, 1)); }
@@ -51,8 +51,9 @@
 .wz-follow-line .wz-follow-off > ul{ position:absolute; right:0; bottom:28px; width:max-content; max-width:340px; margin:0; padding:8px 12px 8px 26px; border-radius:8px; background:var(--desk-ground, var(--ink-900)); color:var(--text-hi); box-shadow:0 2px 10px rgba(0,0,0,.28); white-space:normal; }
 .wz-follow-line .wz-follow-off{ color:var(--text-mid); }
 
-/* the followed people's rows wear their road's colour, and the event Play stands on is lit (the room's own rows: weighed above its hover) */
-:root[data-theme] .wz-world .wz-world-row[data-followed]{ box-shadow:inset 6px 0 0 var(--wz-follow-row, var(--choice, var(--brass))); }
+/* the followed people's rows wear their road's colour, and the event Play stands on is lit (the room's own rows: weighed above its hover).
+   A look's pale road on a light row could not be seen (Flux's on its white plate, 1.5 to 1): the bar takes an edge in the row's own ink, which every row reads */
+:root[data-theme] .wz-world .wz-world-row[data-followed]{ box-shadow:inset 6px 0 0 var(--wz-follow-row, var(--choice, var(--brass))), inset 7.5px 0 0 currentColor; }
 /* Machina's first road is its dark ink: on its dark row the bar takes a light edge, or it cannot be seen (Fable, Dec 24) */
 :root[data-theme='machina'] .wz-world .wz-world-row[data-followed]{ box-shadow:inset 6px 0 0 var(--wz-follow-row, var(--choice, var(--brass))), inset 7.5px 0 0 rgba(233,236,238,.8); }
 :root[data-theme] .wz-world .wz-world-row[data-follow-lit]{ box-shadow:0 0 0 3px var(--choice, var(--brass)); }

@@ -6,6 +6,8 @@ import { prefersReducedMotion, useAmbianceDial } from '../store/ambianceDial';
 import { useGoalProgress } from './WritingIncentives';
 import { SamePageLine } from './SamePageNotice';
 import { PageCount } from './PageCount';
+import { useDeskLexicon } from '../store/deskLexicon';
+import { sessionDoor } from '../store/sessionDoor';
 import { useFlourish } from '../store/flourish';
 
 // Run, Machina's only progress instrument (not behind the style slot): twenty units, an orange notch on the unit in progress, the whole strip orange at the goal; sparks under NEUTRAL only; fixed counts and angles; a still state under reduced motion [RunStrip §1]
@@ -25,6 +27,7 @@ export function useRunStripActive(text: string): boolean {
 
 export function RunStrip({ text }: { text: string }) {
   const theme = useTheme();
+  const { t } = useDeskLexicon();
   const cast = useCast();
   const settings = useWritingSettings();
   const goal = useWritingGoal();
@@ -52,7 +55,7 @@ export function RunStrip({ text }: { text: string }) {
           </span>
         )}
       </div>
-      <div className="machina-run-count">{shown} / {n}</div>
+      <div className="machina-run-count" {...sessionDoor(t('reorgSession'))}>{shown} / {n}</div>
       <span className="wz-pagecount-div" aria-hidden="true" /><PageCount />   {/* PAGE BREAKS (spec draft 3, section 3): the open page's count, right of the Run's count */}
       <SamePageLine />
     </div>

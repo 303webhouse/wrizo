@@ -10,7 +10,7 @@ import { SLOT_WORD, slotLetter, type ColourSlot } from '../colourSlots';
 import { colourPicks } from '../menuMarks';
 import { togglePinSaved } from '../railSaved';
 import { usePinnedHere } from '../pins';
-import { liveProject, requestPageAct } from '../pageActs';
+import { liveProject, requestPageAct, sectionIds, trashAsk } from '../pageActs';
 import { projectOfEntry } from '../railData';
 
 // ONE MENU PER ROW (Nick, Dec 1, "defaults": every row's right-click opens the same menu as its ⋯; Fable's 10:47 am entry). A rail row (a Page or a Board in
@@ -21,7 +21,7 @@ import { projectOfEntry } from '../railData';
 // The ⋯ is a quiet icon that shows on hover or focus (see 28-menus-clean.css); the list holds what the row's icons held, plus the acts that had no door.
 // THE PAGES POP-OUT'S ROWS (TRUST, Dec 19; Nick approved, 12:54 pm): with `acts`, a Page's list also holds Move, Copy To and, when she is in a Project the Page is not already in, Add to This Project, each asking before it writes
 // (reorg/pageActs.ts, PageActDialog.tsx), and its Trash names the Page. `acts.here` is the Project she is in. A list without `acts` is as it was.
-export function RowMenu({ entry, name, open, file, acts }: { entry: JournalEntry; name: string; open: () => void; file?: () => void; acts?: { here: string | null } }) {
+export function RowMenu({ entry, name, open, file, acts, extra, row }: { entry: JournalEntry; name: string; open: () => void; file?: () => void; acts?: { here: string | null }; extra?: () => ContextMenuItem[]; row?: string }) {
   const { t } = useDeskLexicon();
   const pinned = usePinnedHere(entry.id);
   const kind = entry.pageType === 'board' ? 'board' : 'page';
@@ -43,10 +43,12 @@ export function RowMenu({ entry, name, open, file, acts }: { entry: JournalEntry
     ...(file ? [{ label: t('rowActFile'), onSelect: file } as ContextMenuItem] : []),
     ...(kind === 'board' ? colourItems() : []),
     ...actItems(),
+    ...(extra ? extra() : []),   // the one list's own lines (piece E): Export, Take Out, Move Up and Down
     null,
-    { label: t('rowActTrash'), onSelect: () => requestDelete(() => { softDeleteEntry(entry.id); }, acts && kind !== 'board' ? { title: t('pageActTrashAsk').replace('{name}', name.trim()) } : undefined) },
+    // a Recent row stands for the Page, as its Move and Copy To do, so its Trash takes the Page too (Fable, Dec 25)
+    { label: t('rowActTrash'), onSelect: () => requestDelete(() => { if (acts && kind !== 'board') { const at = new Date().toISOString(); sectionIds(entry.id).forEach((pid) => softDeleteEntry(pid, at)); } else softDeleteEntry(entry.id); }, acts && kind !== 'board' ? { title: trashAsk(entry.id, name, t('pageActTrashAsk'), t('pageActTrashAskParts')) } : undefined) },
   ];
-  return <MoreMenu id={entry.id} name={name} items={items} />;
+  return <MoreMenu id={entry.id} name={name} items={items} row={row} />;
 }
 
 // The slot's tag on a Board's row, as Sources draws it (the letter first, the colour second; its name on hover and for a screen reader). It listens for itself, so a pick shows at once.

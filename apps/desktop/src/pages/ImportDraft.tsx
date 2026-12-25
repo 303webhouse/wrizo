@@ -8,6 +8,7 @@ import { useCascade } from '../components/Cascade';
 import { routeForEntry } from '../store/routeForEntry';
 import { askReturn, getWayBack } from '../store/wayBack';
 import type { JournalEntry } from '../types';
+import type { DroppedEntry, ScrivGiven } from '../store/importFile/scrivFolder';
 
 // VW — the Import door. A plain paste surface (a real <textarea> — intentionally
 // non-generative: no forward-only, no modes, normal paste) for the writer's own
@@ -25,7 +26,16 @@ import type { JournalEntry } from '../types';
 // IMPORT A DRAFT OPENS A FILE (EXPORT; Fable's import-file-brief-dec24.md): the same door takes a file, chosen or dropped anywhere on the screen. The paste box stays as it was, below. The readers and the
 // plan screen (pages/ImportFile.tsx) load only when she opens a file, so the list of endings the chooser asks for is written here too (store/importFile/open.ts holds the readers' own).
 const ImportFile = lazy(() => import('./ImportFile'));
-const ACCEPT = '.docx,.docm,.dotx,.doc,.odt,.ott,.md,.markdown,.mdown,.mkd,.txt,.text,.html,.htm,.xhtml,.rtf,image/png,image/jpeg,image/webp,image/gif';
+const ACCEPT = '.docx,.docm,.dotx,.doc,.odt,.ott,.md,.markdown,.mdown,.mkd,.txt,.text,.html,.htm,.xhtml,.rtf,.fdx,.fountain,.spmd,.highland,.fadein,image/png,image/jpeg,image/webp,image/gif,.zip,.scrivx';
+// A SCRIVENER PROJECT (Fable's scrivener-import-brief-dec24.md) is a folder: she chooses it with its own button, drops it, or gives a zip of it. Its reader and its plan screen load only then.
+const ImportScriv = lazy(() => import('./ImportScriv'));
+/** Files that are a Scrivener project and not a draft: a zip of one, or its .scrivx alone (which is not enough, and is told so). */
+const scrivOf = (files: File[]): ScrivGiven | null => {
+  if (files.some((f) => /\.scrivx$/i.test(f.name))) return { kind: 'alone', name: files[0].name };
+  return files.length === 1 && /\.zip$/i.test(files[0].name) ? { kind: 'zip', file: files[0], name: files[0].name } : null;
+};
+/** The name of what she gave, for the line that says it waits for her to choose where it goes. */
+const givenName = (g: ScrivGiven): string => (g.kind === 'dir' ? g.entry.name : g.kind === 'files' ? (g.files[0] as File & { webkitRelativePath?: string })?.webkitRelativePath?.split('/')[0] ?? '' : g.name);
 
 type ImportKind = Extract<NonNullable<JournalEntry['pageType']>, 'manuscript' | 'research' | 'note'>;
 export const KIND_CHOICES: { key: ImportKind; label: DeskTermId; hint: DeskTermId }[] = [
@@ -76,10 +86,13 @@ export function ImportDraft() {
   const [text, setText] = useState('');
   const [kind, setKind] = useState<ImportKind>('manuscript');
   const [files, setFiles] = useState<File[] | null>(null);
+  const [scriv, setScriv] = useState<ScrivGiven | null>(null);
   const [over, setOver] = useState(false);
   const chooser = useRef<HTMLInputElement | null>(null);
+  const folders = useRef<HTMLInputElement | null>(null);
   const open = useRef(false);
-  open.current = !!files;
+  open.current = !!files || !!scriv;
+  const take = (got: File[]) => { const g = scrivOf(got); if (g) setScriv(g); else setFiles(got); };
   // a file dragged anywhere on this screen is opened here: without this the browser would leave the app to show it
   useEffect(() => {
     let depth = 0;
@@ -91,8 +104,12 @@ export function ImportDraft() {
     const drop = (e: DragEvent) => {
       if (!ofFiles(e)) return;
       e.preventDefault(); end();
+      if (open.current) return;
+      // a folder is read through its entry, which the browser hands over only now
+      const folder = Array.from(e.dataTransfer?.items ?? []).map((i) => i.webkitGetAsEntry?.()).find((x) => x?.isDirectory);
+      if (folder) { setScriv({ kind: 'dir', entry: folder as unknown as DroppedEntry }); return; }
       const got = Array.from(e.dataTransfer?.files ?? []);
-      if (got.length && !open.current) setFiles(got);
+      if (got.length) take(got);
     };
     const on: Array<[string, (e: DragEvent) => void]> = [['dragenter', enter], ['dragleave', out], ['dragover', hold], ['drop', drop]];
     for (const [k, f] of on) window.addEventListener(k, f as EventListener);
@@ -118,7 +135,8 @@ export function ImportDraft() {
   // the chooser and the drop's mark stand on both steps: a file dropped before she has chosen where it goes waits for the choice
   const extras = (
     <>
-      <input ref={chooser} type="file" multiple hidden accept={ACCEPT} data-import-file-input onChange={(e) => { const got = Array.from(e.target.files ?? []); e.target.value = ''; if (got.length) setFiles(got); }} />
+      <input ref={chooser} type="file" multiple hidden accept={ACCEPT} data-import-file-input onChange={(e) => { const got = Array.from(e.target.files ?? []); e.target.value = ''; if (got.length) take(got); }} />
+      <input ref={folders} type="file" multiple hidden data-import-scriv-input {...{ webkitdirectory: '' }} onChange={(e) => { const got = Array.from(e.target.files ?? []); e.target.value = ''; if (got.length) setScriv({ kind: 'files', files: got }); }} />
       {over && <div className="wz-import-drop" data-import-drop><span>{t('importFileDropNow')}</span></div>}
     </>
   );
@@ -133,7 +151,7 @@ export function ImportDraft() {
         <div className="eyebrow import-eyebrow">{t('importEyebrow')}</div>
         <h1 className="import-title">{fill(t('importPickTitle'), { noun })}</h1>
         <p className="import-sub">{t('importPickSub')}</p>
-        {files && <p className="import-sub" data-import-held>{fill(t('importFileHeld'), { name: files[0].name })}</p>}
+        {(files || scriv) && <p className="import-sub" data-import-held>{fill(t('importFileHeld'), { name: files ? files[0].name : givenName(scriv!) })}</p>}
         <div className="import-binders">
           {projects.map(p => (
             <button key={p.id} type="button" className="import-binder" onClick={() => setBinderId(p.id)}>{p.title}</button>
@@ -156,9 +174,16 @@ export function ImportDraft() {
           {t('importFileOpen')}
         </button>
         <p className="wz-import-types" data-import-types>{t('importFileTypes')}</p>
-        <p className="wz-import-types">{t('importFileDrop')}</p>
+        <p className="wz-import-types">
+          {t('importFileDrop')}
+          <button type="button" className="wz-import-scriv" data-import-scriv-open onClick={() => folders.current?.click()}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h6l2 2h10v11H3z" /></svg>
+            {t('importScrivOpen')}
+          </button>
+        </p>
       </div>
       {files && <Suspense fallback={null}><ImportFile files={files} projectId={binderId} firstKind={kind} onClose={() => setFiles(null)} onAnother={() => { setFiles(null); chooser.current?.click(); }} /></Suspense>}
+      {scriv && <Suspense fallback={null}><ImportScriv given={scriv} projectId={binderId} onClose={() => setScriv(null)} onAnother={() => { setScriv(null); folders.current?.click(); }} /></Suspense>}
       <h1 className="import-title">{t('importPasteTitle')}</h1>
       {/* the noun is cut rather than reworded around [ImportDraft §1] */}
       <p className="import-sub">{t('importPasteSub')}</p>

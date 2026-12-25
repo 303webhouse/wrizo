@@ -109,10 +109,14 @@
 @import './styles/64-place-signs.css';
 @import './styles/65-left-open.css';
 @import './styles/67-character.css';
+@import './styles/69-cast.css';
 @import './styles/66-sheet-changed.css';
+@import './styles/68-arrows.css';
+@import './styles/69-board-edge.css';
 @import './styles/65-flux-world.css';
 @import './styles/flux-character.css';
 @import './styles/66-name-offer.css';
 @import './styles/66-index.css';
 @import './styles/66-dictate.css';
+@import './styles/68-story-docs.css';
 @import './styles/63-one-list.css';

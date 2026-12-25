@@ -47,6 +47,8 @@ const PeopleTray = lazy(() => import('../../studio/people/PeopleTray').catch(() 
 const PersonWindow = lazy(() => import('../../studio/person3d/PersonWindow'));
 let threeD: boolean | null = null;
 // a computer that cannot draw it has no mark, and the initial stands (asked once)
+/** PEOPLE IN 3D ARE ON THE SHELF (Nick, Dec 24, 11:36 pm): no mark, no window, nothing of it fetched. The pieces themselves leave the app in a release of their own. */
+const PEOPLE_IN_3D: boolean = false;
 const canDraw3d = (): boolean => (threeD ??= (() => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c; } catch { return false; } })());
 const SAVE_MS = 600;
 const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
@@ -146,7 +148,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
   // the person kept in 3D on this Card, if one is: they stand in the figure's place, still, until In 3D… opens them
   const numbers = figureNumbers(portraitRow?.value);
   const stood = numbers ? fromNumbers(numbers) : null;
-  const in3d = canDraw3d() && !tray && !tried && (p3 || !!stood);
+  const in3d = PEOPLE_IN_3D && canDraw3d() && !tray && !tried && (p3 || !!stood);
   const pictures = card ? picturesOn(boxes, card.id) : [];
 
   // THE LINES ABOUT THEM AND THE YEARS, after the first paint
@@ -288,7 +290,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
         <span className="wz-who-tools">
           {me && !beside && place?.drawerId && <Suspense fallback={null}><PersonFollow drawerId={place.drawerId} boardId={boardId} cardId={cardId} /></Suspense>}
           {portraitRow && me && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setP3(false); setTray((v) => !v); }}><SilMark /></button>}
-          {portraitRow && me && !beside && canDraw3d() && <button type="button" className="wz-who-tool" data-who-p3="" aria-label={t('p3Open')} title={t('p3Open')} aria-pressed={p3} onClick={() => { setPick(false); setTray(false); setP3((v) => !v); }}><CubeMark /></button>}
+          {PEOPLE_IN_3D && portraitRow && me && !beside && canDraw3d() && <button type="button" className="wz-who-tool" data-who-p3="" aria-label={t('p3Open')} title={t('p3Open')} aria-pressed={p3} onClick={() => { setPick(false); setTray(false); setP3((v) => !v); }}><CubeMark /></button>}
           {portraitRow && <button type="button" className="wz-who-tool" data-who-pic="" aria-label={t('cardFieldPicture')} title={t('cardFieldPicture')} aria-expanded={pick} onClick={() => { setTray(false); setP3(false); setPick((v) => !v); }}><PicMark /></button>}
         </span>
         {pick && portraitRow && (

@@ -50,3 +50,18 @@ export async function apiStudioMissing(pages: StudioSentPage[], cards: StudioSen
     return { kind: 'fail' };
   }
 }
+
+/** THE THREE THAT ONLY ASK (server questions.ts): each at her press, and only questions come back */
+export async function apiQuestions(door: 'who-missing' | 'reader-asks' | 'interview', body: unknown): Promise<StudioMissingAnswer> {
+  try {
+    // each address written out: the notice's check reads them (tutor-notice-unit S8)
+    const res = door === 'who-missing' ? await post('/api/tutor/who-missing', body) : door === 'reader-asks' ? await post('/api/tutor/reader-asks', body) : await post('/api/tutor/interview', body);
+    if (res.status === 429) return { kind: 'busy' };
+    if (!res.ok) return { kind: 'fail' };
+    const data = (await res.json()) as { configured?: boolean; questions?: string[] };
+    if (data.configured === false) return { kind: 'off' };
+    return { kind: 'ok', questions: Array.isArray(data.questions) ? data.questions.filter((q) => typeof q === 'string') : [] };
+  } catch {
+    return { kind: 'fail' };
+  }
+}

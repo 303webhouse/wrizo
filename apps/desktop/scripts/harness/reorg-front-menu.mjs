@@ -302,8 +302,15 @@ await withHarness(async (app) => {
   // !!offActions && ['draft', 'script'].every((s) => Array.isArray(offSections[s])) && JSON.stringify(onSections.draft.sec) === JSON.stringify(withSetup(tagsWord(offSections.draft))) && onSections.draft.setup
   // && JSON.stringify(onSections.script.sec) === JSON.stringify(tagsWord(offSections.script)) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
   const lessPresets = (list) => (Array.isArray(list) ? list.filter((w) => !/^(Presets|Forms)/.test(w)) : list);
-  ok('F3 [successor 11]: a Draft Section\'s TEXT holds the switch-off sections in order but the old Presets list, with Page Settings as a fold after Font and Format; a screenplay\'s holds its eight kinds of line and Tags, and no Page Settings; Find stands at the foot of the menu',
-    !!offActions && Array.isArray(offSections.draft) && JSON.stringify(onSections.draft.sec) === JSON.stringify(lessPresets(withSetup(tagsWord(offSections.draft)))) && onSections.draft.setup
+// PARKED - SUPERSEDED (TRUST, Dec 24, Track Changes: its switch stands on a Page of words, between Font and Format; Fable, Dec 25). As it stood, verbatim:
+  // ok('F3 [successor 11]: a Draft Section\'s TEXT holds the switch-off sections in order but the old Presets list, with Page Settings as a fold after Font and Format; a screenplay\'s holds its eight kinds of line and Tags, and no Page Settings; Find stands at the foot of the menu',
+  // !!offActions && Array.isArray(offSections.draft) && JSON.stringify(onSections.draft.sec) === JSON.stringify(lessPresets(withSetup(tagsWord(offSections.draft)))) && onSections.draft.setup
+  // && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
+  const isTrack = (h) => /wz-track-switch/.test(h);
+  const lessTrack = (list) => (Array.isArray(list) ? list.filter((h) => !isTrack(h)) : list);
+  ok('F3 [successor 12]: a Draft Section\'s TEXT holds the switch-off sections in order but the old Presets list, with Page Settings as a fold after Font and Format, and the Track Changes switch once, right after Font; a screenplay\'s holds its eight kinds of line and Tags, no Page Settings and no Track Changes; Find stands at the foot of the menu',
+    !!offActions && Array.isArray(offSections.draft) && JSON.stringify(lessTrack(onSections.draft.sec)) === JSON.stringify(lessPresets(withSetup(tagsWord(offSections.draft)))) && onSections.draft.setup
+      && onSections.draft.sec.filter(isTrack).length === 1 && onSections.draft.sec.findIndex(isTrack) === onSections.draft.sec.indexOf('Font') + 1
       && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
 
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. F4 opens Page setup from the icon; its reading is unchanged.) As it stood, verbatim:

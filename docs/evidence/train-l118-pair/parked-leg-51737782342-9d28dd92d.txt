@@ -1,0 +1,16 @@
+parked 1: failure lines 27/27 | NOT CLEAN � tree=9d28dd92d bundle=index-yfS2Tj6C.js/3181133b
+     FAIL mobile-shell.mjs :: ROWS-SHADOW VERIFY: PASS (5 renders checked, shadow == DOM on every one) ;; PASS  PARKED (was "PLAN a written Part is ticked and named; a row with no Part says so", reading No Part yet) � SUPERSEDED (Fable, Nov 27, 9:55 
+parked 6: success lines 25/25 | CLEAN � tree=9d28dd92d bundle=index-yfS2Tj6C.js/3181133b
+parked 3: success lines 26/26 | CLEAN � tree=9d28dd92d bundle=index-yfS2Tj6C.js/3181133b
+parked 7: success lines 26/26 | CLEAN � tree=9d28dd92d bundle=index-yfS2Tj6C.js/3181133b
+parked 4: success lines 27/27 | CLEAN � tree=9d28dd92d bundle=index-yfS2Tj6C.js/3181133b
+parked 10: success lines 24/24 | CLEAN � tree=9d28dd92d bundle=index-yfS2Tj6C.js/3181133b
+parked 9: failure lines 23/23 | NOT CLEAN � tree=9d28dd92d bundle=index-yfS2Tj6C.js/3181133b
+     FAIL flux3-layer.mjs :: FLUX3-LAYER VERIFY: FAIL (32 checks, 5 failed) ;; FAIL  PARKED (was "D2-DRAG rule 1: ZERO layer draw calls while a node is dragged (press to release)") - SUPERSEDED Nov 4 (Fable): the dragged card's links follow it; live
+     FAIL revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; FAIL  PARKED (was "S1: NO editor host hardcodes spellCheck={false} any more") - the Title Page sheet's three fields (Oct 17) and the phrase inpu
+parked 2: success lines 27/27 | CLEAN � tree=9d28dd92d bundle=index-yfS2Tj6C.js/3181133b
+parked 8: success lines 25/25 | CLEAN � tree=9d28dd92d bundle=index-yfS2Tj6C.js/3181133b
+parked 5: failure lines 26/26 | NOT CLEAN � tree=9d28dd92d bundle=index-yfS2Tj6C.js/3181133b
+     FAIL page-setup-partial.mjs :: ROWS-SHADOW VERIFY: PASS (5 renders checked, shadow == DOM on every one) ;; PAGE-SETUP-PARTIAL PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; PAGE-SETUP-PARTIAL VERIFY: FAIL - 2/8 failed
+RED 4 parked:mobile-shell.mjs parked:flux3-layer.mjs parked:revspell.mjs parked:page-setup-partial.mjs
+UNFINISHED 0 

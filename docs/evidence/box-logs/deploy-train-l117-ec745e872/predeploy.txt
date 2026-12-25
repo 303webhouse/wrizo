@@ -1,0 +1,8 @@
+﻿L117 - train-l117-3 ec745e87247b65b1e7dc1cf90922b605ccc16e94 (tree 823fb77f11418f81ba5a4195e6bbaf8ea9436193)
+utc 2026-12-25 06:57:30
+HEAD = origin/train-l117-3; live 59adf1c9b is an ancestor; origin/main 97655f1a7; tracked tree clean
+diff vs live: apps/server (notes preset open: From My Notes and File It), pnpm-lock.yaml (three 0.188.0, MIT). New env names: none. New database statements: none.
+merge with main changes only box scripts and one check
+local web bundle index-Djf3d-mQ.js (= the hosted bundle for this sha); server build exit 0; smoke before 6/6
+checks green on this tree: 51741757321 (default), 51741759980 (parked), browserless 51741754586; on train-l117-2: 51738920240, 51737762407
+Fable cleared it (Dec 24, 11:42 pm and 11:56 pm). The 3D people are off (Nick's word). Roll-back: none below 59adf1c9b (storage).

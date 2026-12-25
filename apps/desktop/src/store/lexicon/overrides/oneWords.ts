@@ -29,6 +29,9 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   themesMenusLaidOutHint: 'each menu stands beside the page, its folds in the same places, top to bottom',
   walkWrite: { f: '[BOOT PAGE]', m: 'Draft Page' },
   animPlayBoard: 'Play the Board',   // a Board that plays (PRESETS-B)
+  exportComicPage: 'Page {n}',   // a Board's comic pages out (PRESETS-B)
+  exportComicLeft: 'Your notes, Cards off the page and blank pages stay out.',
+  nwBoard: 'Board', nwBoardLine: 'Cards, a map, a family, a timeline', nwCards: 'Cards', nwPage: 'Page',   // the New window (PRESETS-B)
   // PLACE (Fable, Dec 4, 8:32 pm): that act is "Place"; "Connect Page" is the top bar's alone. The row as it stood: walkPlace: { f: '[INPUT PAGE]', m: 'Attach Page…' },
   walkPlace: { a: 'Place a Page…', f: '[PLACE PAGE]', m: 'Place a Page…' },   // Flux keeps its brackets; the act keeps its one word (Fable, Dec 4, 10:41 pm)
   graftPlaceSearchPages: 'Search pages…',
@@ -304,6 +307,8 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgSchemeLine: { a: 'Changes every Section\'s colors.', f: 'Changes every Section\'s colors in this Page.', m: 'Changes every Section\'s colors.' },
   reorgColourThisPart: { a: 'This Section', f: 'This section', m: 'This Section' },
   ctxDeleteBoard: 'Delete Board',
+  // the menu build, piece H (VISUAL-B, Dec 25): the Board's edges and views, a Card a Card and a Page a Page in every look
+  boardEdgeTools: 'Board Tools', boardEdgeAbout: 'About This Board', boardEdgeCard: 'Card', boardEdgePage: 'A Page', boardViewCards: 'Cards', boardViewFilter: 'Filter Cards',
   purgedElsewhere: 'This page was deleted for good on another device.',
   samePageElsewhere: { f: 'PAGE OPEN IN ANOTHER WINDOW', m: 'This page is open in another window.' },
   linksRemoveTitle: 'Remove source?',

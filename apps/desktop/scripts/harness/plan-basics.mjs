@@ -200,7 +200,8 @@ await withHarness(async (app) => {
   const cardIds2 = liveCards(board2).map((c) => c.id);
   const undoLine = await app.evalJs(txt('[data-graft-undo] span'));
   ok('S3e: from the empty Plan "Make the Plan" births the board and makes the four rows in the Sections\' order, each with the board\'s record to its Section (the four Sections), and says so once with ONE Undo line',
-    made.pressed && !!board2 && J(rows2.map((r) => r.name)) === J(NAMES) && cardIds2.length === 4 && links2.length === 4 && links2.every((l) => cardIds2.includes(l.aBoxId) && parts.includes(l.bEntryId) && !l.bBoxId && l.aEntryId === board2.id)
+    made.pressed && !!board2 && J(rows2.map((r) => r.name)) === J(NAMES) && cardIds2.length === 4 && links2.length === 4 && links2.every((l) => cardIds2.includes(l.aBoxId) && other.includes(l.bEntryId) && !l.bBoxId && l.aEntryId === board2.id)   // PARKED, verbatim: parts.includes(l.bEntryId) - the empty Plan is another Doc's now (Fable, Dec 25)
+     
       && J(rows2.map((r) => r.tick)) === J([true, true, false, true]) && undoLine === '4 rows added from your Sections.' && (await app.evalJs("document.querySelectorAll('[data-graft-undo] button').length")) === 1, J({ rows2, links: links2.length, undoLine }));
   const undone = await press(app, '[data-graft-undo] button');
   await sleep(500);

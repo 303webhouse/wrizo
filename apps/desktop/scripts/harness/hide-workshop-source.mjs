@@ -105,7 +105,9 @@ ok('T4: the lexicon KEEPS the term (canonical + Flux\'s Relay) so un-hiding is a
 // T5
 const stripCode = noComments(strip);
 ok('T5: Workshop\'s own "coming soon" flash is gone', !/flashSoon\(t\('modeWorkshop'\)\)/.test(stripCode), '');
-ok('T5: the flash machinery SURVIVES for the other deferred postures (screenplay Free Write / Revise)', /flashSoon\(t\('modeFreeWrite'\)\)/.test(stripCode) && /flashSoon\(t\('modeRevise'\)\)/.test(stripCode), '');
+// ---- PARKED - SUPERSEDED (Fable, Dec 25, from the menu review: Revise is not drawn on a script until it works there, so its flash is gone too). The original, verbatim:
+//>ok('T5: the flash machinery SURVIVES for the other deferred postures (screenplay Free Write / Revise)', /flashSoon\(t\('modeFreeWrite'\)\)/.test(stripCode) && /flashSoon\(t\('modeRevise'\)\)/.test(stripCode), '');
+ok('T5 [revise successor]: the flash machinery survives for the one deferred posture left (a page with no Free Write), and Revise has none: where it is not enabled it is not drawn', /flashSoon\(t\('modeFreeWrite'\)\)/.test(stripCode) && !/flashSoon\(t\('modeRevise'\)\)/.test(stripCode) && /\.\.\.\(reviseEnabled \? \[\{ key: 'revise'/.test(stripCode), '');
 
 // MUTANTS - each re-adds the tab; the matching check must go RED (and the edit must have landed)
 {

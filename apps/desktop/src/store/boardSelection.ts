@@ -7,7 +7,7 @@ import type { Box } from '../types';
 export interface BoardSnapshot { boardId: string; boxes: Box[]; selectedId: string | null }
 // BIG PROJECTS STEP 3: addConnection - a graft picked for a card that lands on ANOTHER card of the same board is a connection box (the one-truth
 // rule), made through the board like its removal; restoring one (Undo) is the same act. Returns the new box's id, or null if the pair is joined.
-export interface BoardActions { removeConnection: (connId: string) => void; addConnection: (a: string, b: string) => string | null }
+export interface BoardActions { removeConnection: (connId: string) => void; addConnection: (a: string, b: string, had?: { arrow?: 'a' | 'b'; word?: string }) => string | null }
 
 let snap: BoardSnapshot | null = null;
 let actions: BoardActions | null = null;

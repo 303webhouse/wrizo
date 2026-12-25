@@ -23,6 +23,7 @@ import { InkTip } from '../../components/ink/InkTip';
 import { toggleTick } from '../../store/tickLines';
 import { useTagViewTrip } from '../split/fullTrip';
 import type { Box, JournalEntry } from '../../types';
+import { useRoomSearch } from '../search/RoomSearch';
 
 // ONE TAG'S CARDS, AS A VIEW (T4; the notes brief of Dec 9, drawing N5; Fable, 4:53 pm: Grid only for now). Every Card that says the tag, from every Board, drawn as a Card and naming its Board. Looking
 // moves and copies nothing. A press selects; the bar's acts are the app's own (store/tagActs.ts); a double press opens the Card's editor. Reached from Search's Tags tab, and Back returns to where she was,
@@ -66,13 +67,14 @@ function Framed({ entry, viewKey, name, count, back, onEscape, children }: { ent
   const navigate = useNavigate();
   const project = (entry.projectId ? getProject(entry.projectId) : null) ?? null;
   const cascade = useCascade({ subject: { kind: 'page', entry, homeLabel: '', memberships: [], onOpenPortToBoard: nothing, onOpenPin: nothing }, project, navigate });
+  const roomSearch = useRoomSearch(entry);   // Search opens here too (reorg/search/RoomSearch.tsx)
   return (
     <div className="desk-frame-host wz-tagview-host" data-tag-view={viewKey} onKeyDown={onEscape}>
       <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row="true">
         <TopRail kind="view" entry={entry} boardName={<span className="crumb-here">{name}</span>} boardAfter={<span data-view-count>{count}</span>} views={back} />
       </div>
       <div style={{ height: 16 }} />
-      <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers}>
+      <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers} tutor={roomSearch}>
         <div className="wz-tagview is-framed">{children}</div>
       </DeskFrame>
     </div>

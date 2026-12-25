@@ -23,6 +23,7 @@
 //   - A re-order, a level, a colour, a name and a limit never write a word: they write `orderIndex` and `pageSettings`, never `text`, `strokes`, `boxes` or `tutor`.
 //   - A join REFUSES a Part that carries ink, cards, links or a Tutor thread, with a reason, rather than dropping them silently.
 //   - "Make it its own Doc": the new set is written FIRST, then the Parts move into it.
+import { scriptFormOf } from '../store/scriptMetrics';
 import type { JournalEntry, PageSettings, PageTemplate, Scene, ScriptDoc } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import {
@@ -267,7 +268,7 @@ export function putBackParts(token: TrashToken): boolean {
 const baseSettings = (e: JournalEntry): PageSettings => ({ ...PAGE_SETTINGS_FALLBACK, ...e.pageSettings });
 
 /** Write one Part's pageSettings keys. A value of `undefined` REMOVES the key (absent, never null). Writes nothing when nothing changes. Never touches the text. */
-function patchKeys(partId: string, patch: Partial<Record<'name' | 'level' | 'color' | 'lengthLimit' | 'template', unknown>>): boolean {
+function patchKeys(partId: string, patch: Partial<Record<'name' | 'level' | 'color' | 'lengthLimit' | 'template' | 'scriptForm', unknown>>): boolean {
   const e = getJournalEntry(partId);
   if (!e) return false;
   const cur = (e.pageSettings ?? {}) as unknown as Record<string, unknown>;
@@ -295,6 +296,11 @@ export function setPartColor(partId: string, color: PartColor | PartHex | null):
 /** The existing template lens, set through here too (null is Blank). */
 export function setPartTemplate(partId: string, template: PageTemplate | null): boolean {
   return patchKeys(partId, { template: template ?? undefined });
+}
+
+/** A stage preset's script Section is a play's page (store/scriptMetrics.ts scriptFormOf): the one fact, on her Section. */
+export function markPlayPart(partId: string): boolean {
+  return patchKeys(partId, { scriptForm: 'stage' });
 }
 
 /** A Part's own length ceiling, or null for none. */
@@ -435,12 +441,14 @@ export function newPart(docIdIn: string | null, opts: NewPartOptions = {}): stri
   if (!docId || !getProject(docId)) return null;
   const parts = partsOfDoc(docId);
   const after = opts.afterId === undefined || opts.afterId === null ? (opts.afterId === null ? null : (parts[parts.length - 1] ?? null)) : (parts.find(p => p.id === opts.afterId) ?? null);
+  // a new act or scene Section of a stage play is a play's page too
+  const play = !!opts.seed && parts.some((p) => scriptFormOf(getJournalEntry(p.id)) === 'stage');
   const born = createBinderPage(docId, opts.seed ? 'script' : 'manuscript');
   if (opts.seed) saveJournalEntry({ ...(getJournalEntry(born.id) as JournalEntry), script: opts.seed.script, text: opts.seed.text });
   const lvl = opts.level !== undefined ? opts.level : after ? after.level : 0;
   const cap = after ? Math.min(MAX_PART_LEVEL, after.level + 1) : 0;
   const level = Math.max(0, Math.min(cap, Math.trunc(lvl)));
-  patchKeys(born.id, { name: opts.name ? cleanName(opts.name) || undefined : undefined, template: opts.template ?? undefined, level: level || undefined });
+  patchKeys(born.id, { name: opts.name ? cleanName(opts.name) || undefined : undefined, template: opts.template ?? undefined, level: level || undefined, scriptForm: play ? 'stage' : undefined });
   // deeper than `after`: its first subsection, right below it. Otherwise it follows `after`'s whole run (the subsections stay with their parent)
   let place: string | null = after ? after.id : null;
   if (after && level <= after.level) { const end = runOf(parts.map(p => p.level), after.index)[1]; place = parts[end - 1].id; }

@@ -8,6 +8,7 @@
 //   F7  two people meet where one event speaks of both; passing through one place in two events is no meeting
 //   F8  reading writes nothing
 //   F9  300 events and 60 people: the road stands within 100 ms
+//   F10 where a ring stands a name moves straight out of it, one already clear stays, and one the numbers would cover goes below the sign (map/follow/stepAside.ts)
 // Run (from apps/desktop): node scripts/harness/follow-unit-dec24.mjs
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -24,7 +25,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail && !pass ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 9;
+const WANT = 10;
 const done = () => { const failed = checks.filter((c) => !c.pass).length, short = checks.length !== WANT; console.log(failed || short ? `\nFOLLOW-UNIT VERIFY: FAIL - ${Math.max(failed, 1)}/${checks.length} failed` : `\nFOLLOW-UNIT VERIFY: PASS (${checks.length} checks)`); process.exit(failed || short ? 1 : 0); };
 if (!fs.existsSync(path.join(SRC, 'store', 'followRoad.ts'))) { ok('F0 src/store/followRoad.ts exists', false); done(); }
 const res = await build({ stdin: { contents: "export * from './store/followRoad';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent' });
@@ -88,4 +89,17 @@ const road = m.roadOf(big, big.cards.get('pp p3'));
 const ms = performance.now() - t0;
 console.log(`      300 events, 60 people, 40 places: ${Math.round(ms)} ms, ${road.stops.length} stops`);
 ok('F9 300 events and 60 people: the road stands within 100 ms', ms < 100 && road.stops.length >= 2, `${Math.round(ms)} ms, ${road.stops.length} stops`);
+
+// F10: the name steps aside. Boxes are told from the sign's own middle; the letters sit 12% inside their line's box
+let step = null;
+if (fs.existsSync(path.join(SRC, 'studio', 'map', 'follow', 'stepAside.ts'))) {
+  const two = await build({ stdin: { contents: "export { clearOf } from './studio/map/follow/stepAside';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'neutral', logLevel: 'silent' });
+  step = (await import('data:text/javascript;base64,' + Buffer.from(two.outputFiles[0].text).toString('base64'))).clearOf;
+}
+const near = (got, want) => Array.isArray(got) && Math.abs(got[0] - want[0]) < 0.05 && Math.abs(got[1] - want[1]) < 0.05;
+const numbers = { x: 9, y: -26, w: 20, h: 17 };
+const moved = step && { right: step({ x: 10, y: -10, w: 60, h: 20 }, 16, numbers), left: step({ x: -70, y: -10, w: 60, h: 20 }, 16, numbers), clear: step({ x: 30, y: -10, w: 60, h: 20 }, 12, numbers),
+  above: step({ x: -30, y: -28, w: 60, h: 20 }, 12, numbers), over: step({ x: -5, y: -10, w: 60, h: 20 }, 12, null) };
+ok('F10 where a ring stands a name moves straight out of it, one already clear stays, and one the numbers would cover goes below the sign',
+  moved && near(moved.right, [6, 0]) && near(moved.left, [-6, 0]) && near(moved.clear, [0, 0]) && near(moved.above, [0, 37.6]) && near(moved.over, [17, 0]), J(moved));
 done();

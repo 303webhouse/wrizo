@@ -109,9 +109,14 @@ await withHarness(async (app) => {
           await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
           await sleep(300);
           const asked = await press('.reorg-top [data-top-search]');
-          await sleep(200);
-          const s = await ev(`(() => { const e = document.querySelector('.reorg-top-soon'); if (!e) return null; const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { hit: !!at && (at === e || e.contains(at)), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);
-          ok(`S  ${at}: the search note on a Board is seen`, asked && !!s && s.hit, { asked, s });
+          // SUPERSEDED (TRUST; Fable, Dec 25: Search opens on a Board, it no longer says it comes later), the old lines verbatim:
+          // await sleep(200);
+          // const s = await ev(`(() => { const e = document.querySelector('.reorg-top-soon'); if (!e) return null; const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { hit: !!at && (at === e || e.contains(at)), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);
+          // ok(`S  ${at}: the search note on a Board is seen`, asked && !!s && s.hit, { asked, s });
+          await sleep(1100);
+          const s = await ev(`(() => { const e = document.querySelector('[data-search-menu] [data-search-q]'); if (!e) return null; const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { hit: !!at && (at === e || e.contains(at)), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })()`);
+          ok(`S  ${at}: the search opens on a Board and its field is seen`, asked && !!s && s.hit, { asked, s });
+          await ev("document.querySelector('[data-search-back]')?.click(); null"); await sleep(500);
         } else {
           const hit = await press('[data-top-parts-drop] [data-part-row]', true);
           const went = hit && await soft("location.hash.includes('tl-s6')", 5000);
