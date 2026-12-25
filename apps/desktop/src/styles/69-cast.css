@@ -6,6 +6,12 @@
 .wz-cast button{ font:inherit; color:inherit; cursor:pointer; }
 .wz-cast button:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
 
+/* the older list's row and name (57-script-elements.css) are grid cells on one line: here they are tiles and rows of their own */
+.wz-cast .wz-name-row{ display:flex; grid-column:auto; grid-template-columns:none; min-height:0; margin:0; padding:0; }
+.wz-cast .wz-cast-one{ flex-direction:column; align-items:flex-start; }
+.wz-cast .wz-cast-face{ grid-column:auto; grid-row:auto; overflow:visible; white-space:normal; }
+.wz-cast-here .wz-name, .wz-cast-here .wz-cast-lines{ color:inherit; }
+
 /* who is in this Section: the large thing */
 .wz-cast-here{ position:relative; padding:20px 20px 24px; background:color-mix(in srgb, var(--text-hi) 9%, transparent); }
 .wz-cast-here[data-blank]{ min-height:96px; }
@@ -43,7 +49,7 @@ button.wz-cast-lines:hover{ text-decoration-color:currentColor; }
 .wz-cast-one:hover, .wz-cast-one:focus-within{ background:none !important; }
 
 /* places */
-.wz-cast-places .wz-cast-place{ display:flex; align-items:center; gap:8px; min-height:36px; margin:0; padding:0; }
+.wz-cast .wz-cast-places .wz-cast-place, .wz-cast-places .wz-name-row.wz-cast-place{ flex-direction:row; align-items:center; gap:8px; min-height:36px; }
 .wz-cast-places .wz-name{ flex:1; display:flex; align-items:center; gap:10px; min-height:36px; margin:0; padding:0; background:none; border:0; border-radius:0; text-align:left; }
 .wz-cast-places .wz-cast-marks{ grid-column:auto; grid-row:auto; }
 .wz-cast-num{ min-width:28px; min-height:28px; margin:0; padding:0 4px; background:none; border:0; border-radius:0; font-variant-numeric:tabular-nums; color:var(--text-mid); text-align:right; }

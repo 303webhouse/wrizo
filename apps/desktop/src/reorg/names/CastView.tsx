@@ -57,7 +57,7 @@ export function CastView({ people, places, elsewhere, onAdd, renames }: {
   };
   const roll = () => { const read = readSamples(sounds); const out = forge(read.names, Math.random); setForged({ names: out.names, line: forgeLine(read, out) }); };
   const person = (p: CastFace, big: boolean) => (
-    <li key={p.key} className="wz-name-row wz-cast-one" data-name-row={p.name} data-here={big ? '' : undefined} data-quiet={p.count === 0 ? '' : undefined}>
+    <li key={p.key} className="wz-name-row wz-cast-one" data-name-row={p.name} data-mentions={p.count} data-here={big ? '' : undefined} data-quiet={p.count === 0 ? '' : undefined}>
       <button type="button" className="wz-name wz-cast-face" data-name="" onMouseDown={holdFocus} onClick={p.onPress}>
         <Portrait face={p} head={!big} />
         <span className="wz-cast-name">{p.name}</span>
@@ -92,7 +92,7 @@ export function CastView({ people, places, elsewhere, onAdd, renames }: {
         <section className="wz-cast-places" data-names-head="locations">
           <h4>{t('castPlaces')}</h4>
           <ul>{places.map((p) => (
-            <li key={p.key} className="wz-name-row wz-cast-place" data-name-row={p.name} data-quiet={p.count === 0 ? '' : undefined}>
+            <li key={p.key} className="wz-name-row wz-cast-place" data-name-row={p.name} data-mentions={p.count} data-quiet={p.count === 0 ? '' : undefined}>
               <button type="button" className="wz-name" data-name="" onMouseDown={holdFocus} onClick={p.onPress}><Tag /><span>{p.name}</span></button>
               {p.marks && <span className="wz-name-marks wz-cast-marks">{p.marks}</span>}
               {p.count > 0 && (p.onCount
