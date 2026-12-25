@@ -58,7 +58,7 @@ const PlaceSign = lazy(() => import('../../components/board/PlaceSign'));   // a
 // the canvas, and the canvas never hears the page or the card editor.
 
 const SPLIT_VIEWS: BoardView[] = ['open', 'storyboard', 'outline'];
-const VIEW_WORD: Record<string, 'boardModeOpen' | 'boardModeStoryboard' | 'boardModeOutline'> = { open: 'boardModeOpen', storyboard: 'boardModeStoryboard', outline: 'boardModeOutline' };
+const VIEW_WORD: Record<string, 'boardViewCards' | 'boardViewStoryboard' | 'boardViewOutline'> = { open: 'boardViewCards', storyboard: 'boardViewStoryboard', outline: 'boardViewOutline' };   // the Board's own row's words
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 4;
 const ZOOM_STEP = 1.25;       // a button press or a key
