@@ -115,6 +115,24 @@ const cut = (runs: readonly Run[], n: number): Run[] => {
   return out;
 };
 
+/** The first `n` letters of her runs. */
+const take = (runs: readonly Run[], n: number): Run[] => {
+  const out: Run[] = [];
+  for (const r of runs) { if (n <= 0) break; out.push(r.t.length > n ? { ...r, t: r.t.slice(0, n) } : r); n -= r.t.length; }
+  return out;
+};
+/** The app's own Word file sets her caption as the guide does (a stop after it, her note behind it on the same line: store/figureCaptions.ts). The picture's description keeps her caption as she wrote
+ *  it, so the two come apart again. Null where they cannot be told apart, and the line stays her caption as it stands. */
+function uncaption(under: readonly Run[], alt: string): { caption: Run[]; note: Run[] } | null {
+  const hers = alt.trim(), all = under.map((r) => r.t).join('');
+  const from = all.length - all.trimStart().length;
+  if (!hers || under.some((r) => r.note !== undefined) || !all.startsWith(hers, from)) return null;
+  const end = from + hers.length, rest = all.slice(end), m = /^(\.?)(\s*)(?:source:\s*)?/i.exec(rest)!;
+  const ownEnd = /[.!?…:]["'”’)\]]*$/.test(hers);   // her caption ends its own way, so the guide set no stop after it
+  if (rest && (ownEnd ? !!m[1] || !m[2] : !m[1])) return null;
+  return { caption: take(under, end), note: cut(under, end + m[0].length) };
+}
+
 // ---- where the Sections begin -----------------------------------------------------------------------------------------------------------------------------------------
 interface Start { name: string | null; level: 0 | 1 | 2 }
 function sectionsOf(read: ReadFile): { title: string | null; starts: Map<number, Start>; dropped: Set<number> } {
@@ -266,8 +284,8 @@ function textOf(read: ReadFile, at: Array<{ b: Block; k: number }>, keepPictures
       if (!keepPictures || !p.data) { if (p.caption?.length) push(null, said(p.caption)); if (p.note?.length) push(null, said(p.note)); continue; }
       chunks.push({ list: null, lines: [`\u0001${pictures.length}\u0001`] });
       // alt text that only says the caption over again is not kept twice (the app's own Word writer describes a picture by its caption)
-      const under = captions.get(x.k) ?? [];
-      pictures.push({ data: p.data, type: p.type, w: p.w, h: p.h, alt: p.alt.trim() === plain(under) ? '' : p.alt.trim(), caption: said(under), note: said(p.note ?? []) });
+      const set = captions.get(x.k) ?? [], parted = ours ? uncaption(set, p.alt) : null, under = parted?.caption ?? set;
+      pictures.push({ data: p.data, type: p.type, w: p.w, h: p.h, alt: p.alt.trim() === plain(under) ? '' : p.alt.trim(), caption: said(under), note: said([...(parted?.note ?? []), ...(p.note ?? [])]) });
       continue;
     }
     if (b.item) {

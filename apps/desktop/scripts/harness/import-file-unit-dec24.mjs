@@ -36,7 +36,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const FIX = path.join(HERE, 'fixtures', 'import');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'D22'];
+const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'D22', 'D23'];
 const checks = new Map();
 const ok = (name, pass, detail) => { checks.set(name, !!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 900))); };
 const check = async (name, run) => { try { await run(); } catch (e) { ok(name, false, String((e && e.message) || e)); } };
@@ -202,6 +202,29 @@ await check('D22', async () => {
   const { plan } = await open('wrizo.docx', new Uint8Array(W.proseDocx('Lists', made, null)));
   const got = plan.sections.map((s) => s.text);
   ok('D22', J(got) === J(texts), { got, want: texts });
+});
+
+// D23 a picture's caption and note come back as she wrote them from the app's own Word file, whatever stop the guide set after them
+await check('D23', async () => {
+  const W = src('store/proseDocx.ts'), O = src('store/figureOut.ts');
+  const wrong = [];
+  const jpeg = bytesOf('harbor.png');
+  const pictures = [['The harbor from the hill', ''], ['The lamp is lit.', ''], ['Who comes?', 'Seen from the wall'], ['The quay', 'Low water'], ['', 'Only a note']];
+  for (const guide of ['None', 'Chicago', 'MLA', 'APA', 'AP']) {
+    const text = pictures.map(([c, n]) => F.makePicture('a'.repeat(32), 300, 200, c, n ? [['note', n]] : [])).join('\n\nAnd then.\n\n');
+    const lifted = O.liftFigures(text, guide, { figure: 0, table: 0 }, { picture: 'Picture', missing: 'This picture isn’t on this device.' });
+    const figures = lifted.figures.map((f) => ({ ...f, art: { jpeg, pw: 300, ph: 200, part: 1, alt: f.alt } }));
+    const { plan } = await open('wrizo.docx', new Uint8Array(W.proseDocx('Pictures', [{ id: 'a', name: 'Part', level: 0, md: lifted.text, txt: lifted.text, src: lifted.text, html: '', notes: [], figures }], null)));
+    const got = plan.sections.flatMap((s) => s.pictures.map((p) => [p.caption, p.note]));
+    // a picture with no caption of hers has only the guide's own words to give back, and none of hers is made of them
+    for (const [k, [caption, note]] of pictures.entries()) {
+      if (!caption) continue;
+      // AP sets no stop between a caption and its note: where hers has none of its own either, the two cannot be told apart, and every word stays in the caption
+      const want = guide === 'AP' && note && !/[.?!]$/.test(caption) ? [`${caption} ${note}`, ''] : [caption, note];
+      if (J(got[k]) !== J(want)) wrong.push([guide, want, got[k]]);
+    }
+  }
+  ok('D23', wrong.length === 0, { wrong });
 });
 
 await check('D9', async () => {
