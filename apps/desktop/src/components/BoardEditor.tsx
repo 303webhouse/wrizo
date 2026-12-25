@@ -400,6 +400,7 @@ export function BoardEditor({ id }: { id: string }) {
   // In the Board's frame the menu and the pen go together: her Map's Pen opens Ink beside the strip, as Draw does on a Board (there is no handle left to open it by)
   const takePen = () => { if (!(boardH && openMenuAt('ink'))) setBoardInstrument('ink'); };
   const takeMapTool = (tool: 'ruler' | 'draw' | null) => {
+    lineDown();   // her Map's tools are "any other tool" to an armed Line, as the Board's are
     setMapTool(tool);
     if (tool) { penWas.current = inkNow === 'ink'; setBoardInstrument('text'); } else if (penWas.current) { penWas.current = false; takePen(); }
   };
