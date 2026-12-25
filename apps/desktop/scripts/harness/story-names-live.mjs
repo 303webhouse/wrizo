@@ -15,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 1200)}]` : ''}`); };
-const WANT = 14;   // 11 before piece C (Dec 25): B, a press on a person, and R, Rename Everywhere, are new
+const WANT = 15;   // 11 before piece C (Dec 25): B, a press on a person, and R, Rename Everywhere, are new
 
 const ONE = 'Maren Oake watched the harbour from the Anchor.\n\nJonah came late. The Harbourmaster did not wait for him.\n\nShe will not say it.';
 const TWO = "Jonah's boat was gone. Jonah was not in it.";
@@ -236,6 +236,9 @@ await withHarness(async (app) => {
   await press('[data-rename-undo]', 1500);
   const w3 = await world();
   ok('R2 Undo leaves a Card she has renamed by hand since, and puts the words back', w3.card.startsWith('Silas Penn\n') && J(w3.words) === J(w0.words), { w3 });
+  // P1: a place's count stands on its name's line (Fable, Dec 25, 5:30 am)
+  const line = await ev("(() => { const r = document.querySelector('[data-story-names] .wz-cast-place'); const box = (e) => { if (!e) return null; const g = document.createRange(); g.selectNodeContents(e); const b = g.getBoundingClientRect(); return (b.top + b.bottom) / 2; }; return r ? [box(r.querySelector('.wz-name span')), box(r.querySelector('.wz-cast-num'))] : null; })()");
+  ok('P1 a place\'s count stands on the line of its name', !!line && line[0] !== null && line[1] !== null && Math.abs(line[0] - line[1]) <= 1.5, { line });
   if (missed.length) console.log(`MISSED PRESSES  ${J(missed)}`);
 });
 
