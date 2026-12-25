@@ -66,7 +66,9 @@ const READ = (tab) => `(() => {
     const rg = document.createRange(); rg.selectNodeContents(t); const rs = rg.getClientRects(); if (!rs.length) continue;
     const r0 = rs[0]; if (r0.width < 2 || r0.height < 2 || r0.right <= 0 || r0.bottom <= 0 || r0.left >= innerWidth || r0.top >= innerHeight) continue;
     const caps = cs.textTransform === 'uppercase' || /small-caps|all-small-caps/.test(cs.fontVariantCaps || '') || /small-caps/.test(cs.fontVariant || '') || (/\\p{Lu}/u.test(s) && !/\\p{Ll}/u.test(s));
-    const kind = icon(e, s) ? 'ICON' : current(e) ? 'CURRENT' : caps ? 'LABEL' : 'TEXT';
+    // PARKED, NOT DELETED (NOMAD, Dec 25: an open menu's head is its label, 22 px in its own case; Fable, 5:30 am: "500 in every look"), verbatim:
+    //> const kind = icon(e, s) ? 'ICON' : current(e) ? 'CURRENT' : caps ? 'LABEL' : 'TEXT';
+    const kind = icon(e, s) ? 'ICON' : current(e) ? 'CURRENT' : caps || e.closest('.wz-pgedge-word') ? 'LABEL' : 'TEXT';
     const cls = e.tagName.toLowerCase() + '.' + ((e.getAttribute('class') || '').split(/\\s+/)[0] || '');
     const base = ${q(tab)} + '|' + reg + '|' + cls + '|' + s.slice(0, 30);
     const n = (seen.get(base) || 0) + 1; seen.set(base, n);

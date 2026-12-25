@@ -115,3 +115,6 @@
 :root:not(#_):not(#_)[data-theme='flux'] [data-edge] .wz-tutor-panel{ background:none; }
 :root:not(#_):not(#_)[data-theme='flux'] [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel)::before, :root:not(#_):not(#_)[data-theme='flux'] [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel)::after{ content:none !important; }
 :root:not(#_):not(#_)[data-theme='flux'] [data-edge] .wz-drawer-slide{ background-image:none; }
+/* MACHINA BY NIGHT: a menu's fields and buttons stand on a fill one step lighter (71-menus-together.css), so its second ink goes one step up with them: the plus, the placeholders and "AI" read 4.1 to 4.3 to 1 (back-drawn-dec23 BD5), now 5 */
+:root:not(#_):not(#_)[data-theme='machina']:not([data-machina2-room='light']) [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel){ --text-mid:#ACB3BA; }
+:root:not(#_):not(#_)[data-theme='machina'][data-cast='neutral']:not([data-machina2-room='light']) [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel){ --text-mid:#B2ACA3; }
