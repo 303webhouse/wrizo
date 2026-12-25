@@ -63,8 +63,8 @@ await withHarness(async (app) => {
     await ev("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(500);
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> await ev("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-kind]')?.click(); null"); await sleep(400);
-    await ev("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-menu-item=special]')?.click(); null"); await sleep(300);
-    await ev("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-kind]')?.click(); null"); await sleep(400);
+    await ev("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(300);
+    await ev("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(400);
     await ev("document.querySelector('[data-doc-menu] [data-doc-menu-item=\"presets\"]')?.click(); null"); await sleep(600);
     const live = await ev(LIVE);
     const r = await ev(READ);

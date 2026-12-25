@@ -6,7 +6,6 @@ import { NAMED_KINDS, withNamedKind, type NamedKind } from '../../store/boardKin
 import { birth, mintUnbornId, readDescriptor, unbornHref } from '../../store/unbornPage';
 import { flushNow, generateId } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
-import { requestBoardInk } from '../../components/ink/boardInkIntent';
 import { KIND_LINE, KIND_WORD, KindMark } from './kindParts';
 import { closeNewBoard, useNewBoardAsk, type NewBoardAsk } from './newBoardAsk';
 
@@ -42,7 +41,6 @@ function Dialog({ ask }: { ask: NewBoardAsk }) {
     flushNow();
     const born = birth(mintUnbornId(), readDescriptor(unbornHref({ ...where, kind: 'board' }).split('?')[1] ?? ''), { text: name.trim(), boxes: withNamedKind([], kind, generateId) });
     flushNow();
-    if (kind === 'map') requestBoardInk(born.id);
     navigate(routeForEntry(born), { state: ask.state });
   };
   // the tiles are one choice: the arrows move it
