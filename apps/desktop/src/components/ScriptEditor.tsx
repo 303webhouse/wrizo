@@ -274,6 +274,10 @@ export function ScriptEditor({ id }: { id: string }) {
   const exportHere = reorgUplink && reorgTop;
   const [exporting, setExporting] = useState(false);
   useEffect(() => { setExporting(false); }, [id]);
+  // PUBLISH ON A SCREENPLAY (Fable, Dec 25, the way out): where this theme has the window, Publish opens it and it says first that nothing is posted; the small box is a host's with no window
+  const [fromPublish, setFromPublish] = useState(false);
+  const publish = () => { if (exportHere) { flushRef.current(); setFromPublish(true); setExporting(true); } else setShowPublish(true); };
+  const shutWindow = () => { setExporting(false); setFromPublish(false); };
   useExportDoor(id, exportHere, () => { flushRef.current(); setExporting(true); }, () => flushRef.current());
   // a join of the Section she was on arrives here, on the one above, as route state (reorg/PartsList.tsx). It runs once this page is up, when the page it deletes is gone; the state is spent first, so a reload never joins again
   const joinFrom = reorgTop ? (location.state as Record<string, unknown> | null)?.[REORG_JOIN_STATE] : undefined;
@@ -1182,7 +1186,7 @@ export function ScriptEditor({ id }: { id: string }) {
         <div className="chrome-fade chrome-top sprint-nav" data-reorg-top-row={reorgTop ? 'true' : undefined}>
           {reorgTop ? (
             <TopRail kind="script" entry={initialEntry} scene={sceneAt} beforeWrite={() => { flushScriptNow(); flushNow(); }}
-              stages={<ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { setWorkshop('off'); switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled reviseEnabled={false}
+              stages={<ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { setWorkshop('off'); switchMode('drafting'); publish(); }} freeWriteEnabled reviseEnabled={false}
                 workshopActive={workshop !== 'off'} onWorkshop={() => { closeSplit(); setWorkshop('side'); }}
                 end={boardsSwitch ? <button type="button" className="btn-quiet page-plan-door" data-page-plan-door onClick={openPlanBoard}>{dt('pagePlanDoor')} <span aria-hidden="true">→</span></button> : undefined} />} />
           ) : <>
@@ -1194,7 +1198,7 @@ export function ScriptEditor({ id }: { id: string }) {
               would be a posture that does nothing when pressed. Revise flashes
               coming-soon here, exactly as Free Write does. The screenplay
               surface is byte-identical to pre-112-A in every other respect. */}
-          <ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { switchMode('drafting'); setShowPublish(true); }} freeWriteEnabled reviseEnabled={false} />
+          <ModeStrip mode={mode} onSwitch={switchMode} onPublish={() => { switchMode('drafting'); publish(); }} freeWriteEnabled reviseEnabled={false} />
           </>}
           <div className="sprint-actions">
             {/* the Pages/Plan toggle sits beside Done: a script page is a Pages view [ScriptEditor §17] */}
@@ -1289,7 +1293,7 @@ export function ScriptEditor({ id }: { id: string }) {
           </div>
         )}
 
-        {exporting && <ExportWindowDoor entryId={id} onClose={() => setExporting(false)} />}
+        {exporting && <ExportWindowDoor entryId={id} onClose={shutWindow} fromPublish={fromPublish} />}
 
         {structureConfirm && (
           <div className="sprint-modal-backdrop structure-confirm-modal" onClick={() => setStructureConfirm(false)}>
@@ -1334,7 +1338,7 @@ export function ScriptEditor({ id }: { id: string }) {
       {/* Draft law only (S1) — no ModeSwitcher/ModeStage on this surface; the
           Screenplay Room's forward-only mode (script Free-write) is S4. */}
       {scriptSheet}
-      {exporting && <ExportWindowDoor entryId={id} onClose={() => setExporting(false)} />}
+      {exporting && <ExportWindowDoor entryId={id} onClose={shutWindow} fromPublish={fromPublish} />}
     </div>
   );
 }

@@ -3771,6 +3771,18 @@ export const CANONICAL_CHROME = {
   // YOUR WORLD IN THE EXPORT WINDOW (EXPORT; Fable's next-wave brief, section 4; reorg/ExportWorldPack.tsx)
   exportScopePage: 'This Page',
   exportScopeWorld: 'Your World',
+  // THIS PROJECT AND THE WAY OUT (EXPORT; Fable, Dec 25, piece L; reorg/ExportProject.tsx, reorg/TopRail.tsx, reorg/PublishView.tsx)
+  exportScopeProject: 'This Project',
+  exportProjectHeadOne: '{p} Page · {w} Words',
+  exportProjectHead: '{p} Pages · {w} Words',
+  exportProjectOf: '{n} of {m} Pages',
+  exportProjectSections: '{n} Sections',
+  exportProjectScript: 'A Screenplay: Export It From Its Own Page',
+  exportProjectSettings: 'Each Page Keeps Its Own Page Settings',
+  exportTickAllPages: 'Tick Every Page',
+  exportTopTip: 'Download Word or PDF',
+  exportTopTipScript: 'Download PDF or Final Draft',
+  publishNothingPosted: 'Nothing is posted. This is how it will look.',
   exportWorldName: '{name} World',
   exportPackIn: 'What Goes In',
   exportPackCard: '{n} Card',

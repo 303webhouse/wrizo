@@ -18,6 +18,8 @@ import { useTheme } from '../store/theme';
 import { REORG } from './flag';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { openSearch } from './search/searchStore';
+import { openExportWindow } from './exportDoor';
+import { useReorgPiece } from './themeGate';
 
 // THE REORG'S TOP RAIL (plan step 2.1, behind ?reorg=1 in Machina; Fable's GO Nov 19, 4:20 pm; built to Cursor's prototype's top bar,
 // docs/mockups/reorg/app.js renderBar and boardBar). It replaces the header row's CONTENT only, in the same row (.sprint-nav), so the page below
@@ -217,6 +219,20 @@ function NoteDoor() {
   );
 }
 
+// THE WAY OUT (Fable, Dec 25): Export beside Search, on a Page and a screenplay. It asks the editor that holds the window (reorg/exportDoor.ts); the press leaves the caret where it is
+function ExportDoorButton({ entry }: { entry: JournalEntry }) {
+  const { t } = useDeskLexicon();
+  const on = useReorgPiece('uplink');
+  // a Page with no word of hers yet is not stored, and there is nothing of it to send
+  if (!on || !getJournalEntry(entry.id)) return null;
+  const tip = t(entry.pageType === 'script' ? 'exportTopTipScript' : 'exportTopTip');
+  return (
+    <button type="button" className="reorg-top-notes reorg-top-export" data-top-export aria-label={tip} title={tip} onMouseDown={(e) => e.preventDefault()} onClick={() => openExportWindow(entry.id)}>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
+    </button>
+  );
+}
+
 // the search door: on a page it opens the reorg's search in the Back menu (reorg/search/, starting on This Doc); a Board has no search yet, so
 // there it still says so
 function SearchDoor({ live = false }: { live?: boolean }) {
@@ -377,7 +393,7 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
         {world?.pageId === entry.id && <button type="button" className="reorg-top-back reorg-top-world" data-top-world="" onClick={() => { stableWrite(); leaveForWorld(entry.id, world.drawerId); navigate(`/world/${world.drawerId}`); }}>{t('worldToWorld')}</button>}
         {stages}
       </div>
-      <NoteDoor /><SearchDoor live />
+      <NoteDoor /><ExportDoorButton entry={entry} /><SearchDoor live />
     </div>
   );
 }
