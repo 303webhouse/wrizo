@@ -1,0 +1,9 @@
+/* THE MAP'S TOOLS (MAPS; piece I of the menus). Fills, no outlines; the room's own colours; the one in her hand stands lit */
+.wz-map-tools{ position:absolute; z-index:64; display:flex; flex-direction:column; background:var(--chrome-surface); color:var(--text-mid); box-shadow:0 2px 12px rgba(0,0,0,.22); user-select:none; }
+:root .wz-map-tools > button{ box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; width:46px; height:46px; min-width:0; margin:0; padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; color:inherit; font-family:var(--font-chromeLabel, var(--font-ui)); font-size:13px; line-height:1; letter-spacing:0; text-transform:none; cursor:pointer; }
+:root .wz-map-tools[data-named] > button{ width:72px; height:66px; }
+:root .wz-map-tools > button:hover, :root .wz-map-tools > button:focus-visible{ background:color-mix(in srgb, var(--text-hi) 12%, transparent); color:var(--text-hi); }
+:root .wz-map-tools > button[aria-pressed='true']{ background:var(--text-hi); color:var(--chrome-surface); }
+:root .wz-map-tools > button[data-map-tool='card']{ border-top:1px solid var(--ink-border-strong); }
+@media (max-width:1366px){ :root .wz-map-tools > button{ width:36px; height:36px; } }
+@media (pointer:coarse){ :root .wz-map-tools > button{ min-width:44px; min-height:44px; } }

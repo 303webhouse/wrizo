@@ -1252,6 +1252,8 @@ export type DeskTermId =
   | 'dictate' | 'dictateListening' | 'dictateHearing' | 'dictatePack' | 'dictateGet' | 'dictateClose' | 'dictateGetting' | 'dictateFailed' | 'dictateNone'
   // the Map's ruler (TUTOR-B; studio/map/MapRuler.tsx): its button and the one question a map with no scale asks. No word names a Board, a Page or a Card.
   | 'mapRuler' | 'mapNoScale' | 'mapScaleAsk' | 'mapScaleSet'
+  // the Map's strip of tools (MAPS; studio/map/MapStrip.tsx): its own name, and the tools no other word says yet
+  | 'mapTools' | 'mapShape' | 'mapName' | 'mapAPage'
   // the Map's 2D, 3D and Look (MAPS; studio/map/looks/MapLooks.tsx). No word names a Board, a Page or a Card.
   | 'mapView2d' | 'mapView3d' | 'mapLook' | 'mapLookTheme' | 'mapLookInk' | 'mapLookChart' | 'mapLookHex' | 'mapLookLocked'
   // and her map saved as a picture (MAPS; studio/map/looks/MapLooks.tsx)

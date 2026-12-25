@@ -4344,3 +4344,8 @@ keysAtExportable=On a Page, a {script}, or a {board} with Sheets
 keysAtExport=In the Export window
 keysAtListRow=On a row in a list
 keysAtOpenWindow=In any window or menu
+# THE MAP'S STRIP (MAPS, Dec 25; the menus, piece I): its name and the tools no other word says yet (studio/map/MapStrip.tsx).
+mapTools=Map Tools
+mapShape=Shape
+mapName=Name
+mapAPage=A Page
