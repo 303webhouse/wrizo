@@ -110,7 +110,11 @@ await withHarness(async (app) => {
     await sliver('parts');
     await press('.wz-sliver [data-doc-kind]', 700);
     const stage = await ev("[...document.querySelectorAll('.wz-sliver [data-preset-group=\"stage\"] [data-preset-pick]')].map((b) => b.textContent.trim())");
-    ok(`P ${name}`, J(stage) === J(['Stage Play', 'One-Act Play', 'Ten-Minute Play']), stage);
+    // and she can get to the last of them: the list scrolls where a panel is short (Nomad's)
+    const reached = await ev(`(() => { const b = document.querySelector('.wz-sliver [data-preset-pick="ten-minute-play"]'); if (!b) return false; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect();
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && (top === b || b.contains(top)); })()`);
+    await sleep(600);
+    ok(`P ${name}`, J(stage) === J(['Stage Play', 'One-Act Play', 'Ten-Minute Play']) && reached, { stage, reached });
     await frame(`stage-presets-${name}-2560`);
 
     await open(theme, 'a1', { width: 1366, height: 768 });
