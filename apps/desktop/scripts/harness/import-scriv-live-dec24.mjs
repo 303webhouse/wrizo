@@ -106,10 +106,17 @@ await withHarness(async (app) => {
     //> await press('[data-reorg-rail] [data-category="reorg-projects"]');
     //> if (!(await until("!!document.querySelector('[data-import-draft]')", 'the row', 8000))) unreached.push('row');
     //> await press('[data-import-draft]');
-    await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
-    if (!(await until("!!document.querySelector('[data-onelist] [data-new=window]')", 'the list', 8000))) unreached.push('list');
-    await press('[data-onelist] [data-new="window"]', 700);
-    await press('[data-new-window] [data-new-import]', 700);
+    // Nomad keeps its old doors while its switch is off
+    if (await ev("document.documentElement.dataset.theme === 'nomad'")) {
+      await press('[data-reorg-rail] [data-category="reorg-projects"]');
+      if (!(await until("!!document.querySelector('[data-import-draft]')", 'the row', 8000))) unreached.push('row');
+      await press('[data-import-draft]');
+    } else {
+      await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
+      if (!(await until("!!document.querySelector('[data-onelist] [data-new=window]')", 'the list', 8000))) unreached.push('list');
+      await press('[data-onelist] [data-new="window"]', 700);
+      await press('[data-new-window] [data-new-import]', 700);
+    }
     if (!(await until("!!document.querySelector('.import-binder')", 'the picker', 10000))) { unreached.push('picker'); return; }
     await ev(`document.querySelectorAll('.import-binder').forEach((b) => b.toggleAttribute('data-pick-me', b.textContent === 'Harbor Books')); null`);
     await press('[data-pick-me]', 500);

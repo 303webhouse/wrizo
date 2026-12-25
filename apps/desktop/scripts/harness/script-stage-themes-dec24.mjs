@@ -11,6 +11,7 @@ import path from 'node:path';
 
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -71,8 +72,10 @@ await withHarness(async (app) => {
   const door = () => ev("(() => { const g = document.querySelector('.wz-sliver-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-sliver-grip' : '.nomad-door[data-side=\"left\"]'; })()");
   const sliver = async (tab) => {
     await app.mouseMove(1000, 600); await sleep(300);
-    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
-    if (await ev(`document.querySelector('#wz-sliver-tab-${tab}')?.getAttribute('aria-selected') !== 'true'`)) await press(`#wz-sliver-tab-${tab}`, 700);
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge (scripts/menu-at.mjs opens a menu at its tab as a hand does)). As it stood:
+    //> if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
+    //> if (await ev(`document.querySelector('#wz-sliver-tab-${tab}')?.getAttribute('aria-selected') !== 'true'`)) await press(`#wz-sliver-tab-${tab}`, 700);
+    await menuAt(app, 'left', tab, 700);
   };
   const near = (a, b, d = 3) => Math.abs(a - b) <= d;
 
