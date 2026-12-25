@@ -10,6 +10,8 @@ import { parseTitlePage } from '../store/titlePage';
 import { hasScriptWords, scriptElements } from '../store/scriptWhole';
 import { scriptPdf, scriptSheets } from '../store/scriptPdf';
 import { scriptFile } from '../store/scriptExport';
+import { plainScriptWords, serializeScriptDoc } from '../store/scriptText';
+import { copyText } from '../store/clipboard';
 import { drawnFrames, framesByScene } from './scriptStoryboard';
 import { AppSwitch } from '../components/settings/Seg';
 import { triggerDownload } from '../store/download';
@@ -19,7 +21,7 @@ import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exp
 import { ExportBefore } from './ExportBefore';
 import { ExportMakes } from './ExportMakes';
 import { ExportSectionList } from './ExportSectionList';
-import { DownIcon, FramesIcon, TickIcon, type ScriptKind } from './exportArt';
+import { CopyIcon, DownIcon, FramesIcon, TickIcon, type ScriptKind } from './exportArt';
 import { ExportCard, ExportFold, ExportHead, MAKES_ID, PdfSheet, ScopeSwitch, hasWorldFor, renameToTyped, tabRound, useHeldFocus, useRestPlate } from './exportShell';
 import type { PdfPage } from '../store/prosePdf';
 import type { DeskTermId } from '../store/lexicon/terms';
@@ -78,6 +80,9 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
   const [said, setSaid] = useState<string | null>(null);
   const [built, setBuilt] = useState<Built | null>(null);
   const [at, setAt] = useState(0);
+  const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
+  const copiedTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(copiedTimer.current), []);
   const ref = useRef<HTMLDivElement>(null);
   // WITH ITS STORYBOARD (next wave three, 6, 1): off by itself and nothing kept; offered where the Storyboard beside this script holds a frame of a scene that goes out
   const [withBoard, setWithBoard] = useState(false);
@@ -180,6 +185,20 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
     } catch { setSaid(t('exportPrintFailed')); return null; }
   };
   const quick = (w: Way) => { choose(w); void run(w); };
+  // THE TWO COPIES (Fable, Dec 25, 12:44 am: they stand in the script's window before Publish's box goes): her lines of the Sections the window says go out, in the file's order,
+  // by the screen's own two writers (store/scriptText.ts), as Publish's box made them for the one Section she stood in
+  const copy = async (kind: 'text' | 'formatted') => {
+    flushNow();
+    const scenes = going.flatMap((p) => { const s = getJournalEntry(p.id); return s?.pageType === 'script' ? s.script?.scenes ?? [] : []; });
+    const had = document.activeElement as HTMLElement | null;
+    const ok = await copyText((kind === 'text' ? plainScriptWords : serializeScriptDoc)({ v: 1, scenes }));
+    // the clipboard's old way takes the focus out to a box of its own: it comes back to what she pressed, so the window's keys still work
+    if (had && had.isConnected && document.activeElement !== had) had.focus({ preventScroll: true });
+    setSaid(t(ok ? 'exportCopied' : 'exportCopyFailed'));
+    window.clearTimeout(copiedTimer.current);
+    setCopied(ok ? kind : null);
+    if (ok) copiedTimer.current = window.setTimeout(() => setCopied(null), 1600);
+  };
   const keepName = () => { rememberExport(entryId, { name }, own); };
   const rename = () => {
     if (!typed || !renameToTyped(entryId, typed)) return;
@@ -231,6 +250,10 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
                 <ExportCard key={w.id} kind={w.id} n={i + 1} ext={w.ext} on={way === w.id} described={rest?.way === w.id} name={t(w.name)} line={`${w.ext} · ${t(w.for)}`}
                   quick={fill(t('exportNow'), { name: t(w.name) })} onPick={() => choose(w.id)} onQuick={() => quick(w.id)} restOn={(card, delay) => restOn(w.id, card, delay)} unrest={unrest} />
               ))}
+              <div className="wz-export-copies">
+                <button type="button" className="wz-export-btn" data-export-copy="text" onClick={() => { void copy('text'); }}><CopyIcon />{t(copied === 'text' ? 'exportCopied' : 'exportCopyText')}</button>
+                <button type="button" className="wz-export-btn" data-export-copy="formatted" onClick={() => { void copy('formatted'); }}><CopyIcon />{t(copied === 'formatted' ? 'exportCopied' : 'exportCopyFormatted')}</button>
+              </div>
             </div>
           </section>
           <section className="wz-export-how" data-drawn="">

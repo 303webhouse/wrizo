@@ -44,6 +44,8 @@
 .wz-export-copies{ display:flex; flex-direction:column; justify-content:center; gap:14px; }
 /* six ways: the two copies take the row under the cards, side by side (EXPORT, Dec 24) */
 .wz-export-cards--page .wz-export-copies{ grid-column:1 / -1; flex-direction:row; justify-content:flex-start; }
+/* (EXPORT, Dec 25) a screenplay's window has the two as well: under four cards they take the row, and beside three they stand in the fourth place */
+.wz-export-cards--script .wz-export-copies:nth-child(odd){ grid-column:1 / -1; flex-direction:row; justify-content:flex-start; }
 .wz-export-btn{ display:inline-flex; align-items:center; justify-content:center; gap:10px; height:var(--sz-btn-h); padding:0 16px; box-sizing:border-box; background:color-mix(in srgb, var(--text-hi) 9%, transparent); border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:var(--sz-btn-words); white-space:nowrap; cursor:pointer; }
 /* what goes out and how: folds, the Sections with their grips and ticks, the Page's own settings, what the way does with them */
 /* (the h3 named here: a bare class loses to `.wz-export h3` above, and the head then sits on the row before it) */
