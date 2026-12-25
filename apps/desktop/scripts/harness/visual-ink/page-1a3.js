@@ -17,6 +17,8 @@
   const tab = async (name) => {
     const draw = name === 'ink' && q('[data-board-edge="draw"]');
     if (draw) { if (!menuOpen()) { draw.click(); await sleep(450); } return true; }
+    const lit = name === 'text' && q('[data-board-edge="draw"][aria-pressed="true"]');
+    if (lit) { lit.click(); await sleep(450); return true; }
     const t = q('#wz-sliver-tab-' + name) || (name === 'text' ? q('#wz-sliver-tab-format') : null);
     if (t && !(menuOpen() && t.getAttribute('aria-selected') === 'true')) t.click();
     await sleep(450); return !!t;
