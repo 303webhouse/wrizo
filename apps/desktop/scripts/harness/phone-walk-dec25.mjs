@@ -6,6 +6,9 @@
 //   W5  Write at the End says the Page's name as its own screen does (her first line where she gave none)
 //   W6  the bar over picked words: Comment stands on one line, the bar inside the screen
 //   W7  Show, on a Page of one Section: that Section is already ticked, and four digits light Hand It Over (Fable, Dec 25, 3:16 pm)
+//   W8  a lot in it: a letter typed in the Library's Find box draws no list again
+//   W9  a lot in it: the companion's 8-second look, with nothing waiting, draws the Desk no more
+// ("Drawn again" is read from the lists' own sorting: every draw of a list compares her dates and names, so the comparisons are counted.)
 // The companion's 8-second look is HELD here and called by the check, so that what clears a mark is what she did, never the clock.
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-walk-<screen>.jpg.
 // Run:  node apps/desktop/scripts/harness/phone-walk-dec25.mjs   (after build:web; on a runner, or a box turn on this machine)
@@ -25,7 +28,7 @@ mkdirSync(FRAMES, { recursive: true });
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 300)}]` : ''}`); };
-const WANT = 7;
+const WANT = 9;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // ---- the stand-in account: empty, and it keeps what it is sent ----
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
@@ -146,6 +149,16 @@ try {
     const lit = await js("!document.querySelector('[data-mc-showgo]').disabled");
     await frame('show-one');
     ok('W7 Show on a Page of one Section: it is already ticked, and four digits light Hand It Over', ticks.length === 1 && ticks[0] === true && lit, { ticks, lit });
+
+    // W8 and W9: what is drawn again, counted by the comparisons the lists make when they are drawn
+    const count = (act) => js(`(async () => { const plain = String.prototype.localeCompare; let n = 0; String.prototype.localeCompare = function (...a) { n += 1; return plain.apply(this, a); }; try { ${act}; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); } finally { String.prototype.localeCompare = plain; } return n; })()`);
+    await js("location.hash = '#/library/docs'"); await until("document.querySelector('.mc-find input') && document.querySelector('.mc-list [data-row]')", 8000); await sleep(1200);
+    const rowsThere = await js("document.querySelectorAll('.mc-list [data-row]').length");
+    const letters = await count("const i = document.querySelector('.mc-find input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, 'k'); i.dispatchEvent(new Event('input', { bubbles: true }))");
+    ok('W8 a letter in the Library\'s Find box draws no list again', rowsThere > 1 && letters === 0 && await js("document.querySelector('.mc-find input').value === 'k'"), { rowsThere, comparisons: letters });
+    await desk(); await gone(); await sleep(1500);
+    const look = await count('window.__look()');
+    ok('W9 the 8-second look with nothing waiting draws the Desk no more', await js("!document.querySelector('[data-waiting]') && document.querySelectorAll('.mc-list [data-row]').length > 1") && look === 0, { comparisons: look });
   });
 } finally { server.close(); }
 
