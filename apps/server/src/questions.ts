@@ -20,6 +20,7 @@ const SHAPE = 'Each question is one line, ends with a question mark, and opens w
 export const SYSTEMS: Record<Asker, string> = {
   who: [
     'You read the writer\'s Cards about the people of her story, each with its fields, and any Pages she ticked. Ask her who is missing: a parent nobody has named, a seat with no one in it, a person a Page speaks of who has no Card.',
+    'Never ask what a Card or a Page already says.',
     `Ask at most five questions. ${SHAPE}`,
   ].join('\n'),
   reader: [
