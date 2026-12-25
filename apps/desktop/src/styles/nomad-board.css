@@ -56,7 +56,6 @@
    round one Card only. The board v2 loop and its wobbling line are gone (nomad-cards-b.mjs reads all of this live). ---------- */
 :root[data-nomad][data-theme='nomad']{ --nomad-bracket:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] .board-box:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))) .board-text{ border-color:transparent; background:transparent; box-shadow:none; color:var(--nomad-muted); text-align:left; }
-:root[data-nomad][data-theme='nomad'] .board-box[data-kind='text'] .board-text::first-line{ color:var(--nomad-first-ink, inherit); font-weight:var(--nomad-first-weight, inherit); }   /* set in nomad-land-board.css and nomad-world.css */
 :root[data-nomad][data-theme='nomad'] .board-box:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card))) :is(.board-pin-badge, .board-pin-title, .board-pin-excerpt){ color:inherit; }
 /* PARKED, NOT DELETED (round 2, N1b: a small orange caret starts each Card, not a line above it; nomad-cards-b.mjs B2b):
 :root[data-nomad][data-theme='nomad'] .board-box:is([data-kind='page-pin'], [data-kind='text']:not(:has(.board-photo-card)))::before{ content:''; position:absolute; left:0; top:-12px; width:28px; height:1.5px; pointer-events:none; background:var(--nomad-loop); }
