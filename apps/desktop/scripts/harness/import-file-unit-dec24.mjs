@@ -17,6 +17,7 @@
 //   D15 the habits of Google Docs' and Word's web pages (classes, sibling lists, page breaks, notes, typed marks, tracked words), and a page that asks for things: nothing is asked, the words come
 //   D16 story.rtf (LibreOffice's Rich Text): the same story, its tracked change taken, notes, table, picture, lists and looks; what stays behind
 //   D17 Rich Text's own habits (code pages, Japanese, \uc, a list with no table, hidden and deleted words, a contents field, a linked picture), and a file cut short
+//   D19 several files at once: the first draft is opened, its pictures go with it, and the rest are counted, never dropped without a word
 //   D18 traps: a contents list whose headings link back is not notes; a footnote list's rule is no scene break; a floating picture in Rich Text comes; a nest without end is refused; 20,000 notes read at once
 // Run: node scripts/harness/import-file-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn). IMPORT_SRC=<a src folder> reads another tree's code (the red run).
 import fs from 'node:fs';
@@ -33,7 +34,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const FIX = path.join(HERE, 'fixtures', 'import');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18'];
+const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19'];
 const checks = new Map();
 const ok = (name, pass, detail) => { checks.set(name, !!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 900))); };
 const check = async (name, run) => { try { await run(); } catch (e) { ok(name, false, String((e && e.message) || e)); } };
@@ -339,6 +340,12 @@ await check('D18', async () => {
   const t0 = performance.now(), n = await webPage('many.rtf', enc(many)), ms = performance.now() - t0;
   ok('D18', floating && tv.wrong.length === 0 && notesOf(tv).footnotes.length === 0 && mv.wrong.length === 0 && J(notesOf(mv)) === J({ footnotes: ['Its note.'], endnotes: [] }) && deep === 'importUnread' && n.notes === 20000 && ms < 8000,
     { float: [f.pictures, f.behind.pictures, f.behind.textBoxes], toc: [tv.wrong, notesOf(tv)], md: [mv.wrong, notesOf(mv), m.sections.map((s) => s.text)], deep, notes: n.notes, ms: Math.round(ms) });
+});
+
+await check('D19', async () => {
+  const of = (...names) => { const s = O_.sortFiles(names.map((name) => ({ name }))); return [s.draft?.name ?? null, s.pictures.map((p) => p.name), s.more]; };
+  const many = of('harbor.png', 'one.md', 'two.docx', 'three.txt', 'notes.pdf'), one = of('one.md', 'harbor.png'), none = of('harbor.png');
+  ok('D19', J(many) === J(['one.md', ['harbor.png'], 3]) && J(one) === J(['one.md', ['harbor.png'], 0]) && J(none) === J([null, ['harbor.png'], 0]), { many, one, none });
 });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;

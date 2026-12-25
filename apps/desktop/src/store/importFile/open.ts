@@ -14,10 +14,11 @@ export const endingOf = (name: string): string => /\.([A-Za-z0-9]{1,8})$/.exec(n
 export const draftKind = (name: string): DraftKind | null => ENDINGS[endingOf(name)] ?? null;
 const PICTURE = /\.(png|jpe?g|webp|gif|bmp)$/i;
 
-/** Of the files she chose or dropped, the draft (the first that is one) and the pictures beside it. */
-export function sortFiles<T extends { name: string }>(files: readonly T[]): { draft: T | null; pictures: T[] } {
+/** Of the files she chose or dropped: the draft (the first that is one), the pictures beside it, and how many others are not opened. */
+export function sortFiles<T extends { name: string }>(files: readonly T[]): { draft: T | null; pictures: T[]; more: number } {
   const draft = files.find((f) => draftKind(f.name)) ?? files.find((f) => !PICTURE.test(f.name)) ?? null;
-  return { draft, pictures: files.filter((f) => f !== draft && PICTURE.test(f.name)) };
+  const pictures = files.filter((f) => f !== draft && PICTURE.test(f.name));
+  return { draft, pictures, more: files.length - pictures.length - (draft ? 1 : 0) };
 }
 
 export async function readDraft(name: string, bytes: Uint8Array, opts: { beside?: Beside; parse?: ParseXml; parseHtml?: ParseHtml; progress?: (done: number, of: number) => Promise<void> } = {}): Promise<ReadFile> {

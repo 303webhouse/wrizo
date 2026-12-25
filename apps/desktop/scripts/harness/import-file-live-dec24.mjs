@@ -197,9 +197,15 @@ await withHarness(async (app) => {
   await planReady('txt plan 2');
   const txt2 = await readPlan();
   await close();
-  ok('F8 story.md with its picture beside it, and story.txt: their chapters',
+  // two drafts at once: the first opens, and the screen says the other was not
+  await give(fix('story.md'), fix('harbor.png'), fix('story.txt'));
+  await planReady('two drafts');
+  const two = await readPlan();
+  await close();
+  ok('F8 story.md with its picture beside it, and story.txt: their chapters; two drafts at once, and the other is counted',
     J(mdPlan?.sections.map((s) => s[0])) === J(names(EXPECTED['story.md'])) && /1 picture/.test((mdPlan?.yours ?? []).join(' ')) && /1 table/.test((mdPlan?.yours ?? []).join(' ')) && (mdPlan?.behind ?? []).length === 0
-    && J(txt2?.sections.map((s) => s[0])) === J(['Before the first chapter', ...EXPECTED['story.txt'].sections.slice(1)]), { md: mdPlan, txt: txt2 });
+    && J(txt2?.sections.map((s) => s[0])) === J(['Before the first chapter', ...EXPECTED['story.txt'].sections.slice(1)])
+    && /story\.md/.test(two?.yours[0] ?? '') && J(two?.behind) === J(['1 other file: open it on its own']), { md: mdPlan, txt: txt2, two });
 
   // F15: a web page, read by the browser's own page reader (the box's check uses a stand-in)
   ids = await boot();

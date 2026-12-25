@@ -45,7 +45,8 @@ export default function ImportFile({ files, projectId, firstKind, onClose, onAno
   const box = useRef<HTMLDivElement | null>(null);
   const live = useRef(true);
   const set = (s: Step) => { if (live.current) setStep(s); };
-  const name = sortFiles(files).draft?.name ?? files[0]?.name ?? '';
+  const { draft: chosen, more } = sortFiles(files);
+  const name = chosen?.name ?? files[0]?.name ?? '';
   const say = (k: DeskTermId, vals: Record<string, string>) => t(k).replace(/\{(\w+)\}/g, (m, v: string) => vals[v] ?? m);
   const count = (n: number, one: DeskTermId, many: DeskTermId) => say(n === 1 ? one : many, { n: num(n) });
 
@@ -101,6 +102,7 @@ export default function ImportFile({ files, projectId, firstKind, onClose, onAno
     n(b.charts, 'importFileChartOne', 'importFileCharts');
     n(b.objects, 'importFileDrawingOne', 'importFileDrawings');
     n(b.equations, 'importFileEquationOne', 'importFileEquations');
+    n(more, 'importFileMoreOne', 'importFileMore');   // she chose several drafts: one is opened at a time
     return out;
   };
 
