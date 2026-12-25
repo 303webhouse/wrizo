@@ -143,10 +143,51 @@ function wordFirst(hunks: Hunk[], a: readonly string[], b: readonly string[]): H
   });
 }
 
+/** The longest run of lines that stand once in each and go forward in both (patience), by what `key` reads of a line. */
+function fixed(a: readonly string[], b: readonly string[], a0: number, a1: number, b0: number, b1: number, key: (line: string) => string): [number, number][] {
+  const once = (list: readonly string[], from: number, to: number) => { const at = new Map<string, number>(); for (let i = from; i < to; i += 1) { const k = key(list[i]!); if (k) at.set(k, at.has(k) ? -1 : i); } return at; };
+  const inB = once(b, b0, b1), pairs: [number, number][] = [];
+  for (const [k, i] of once(a, a0, a1)) { const j = inB.get(k); if (i >= 0 && j !== undefined && j >= 0) pairs.push([i, j]); }
+  if (!pairs.length) return pairs;
+  pairs.sort((x, y) => x[0] - y[0]);
+  const tail: number[] = [], back: number[] = [];
+  pairs.forEach((p, n) => { let lo = 0, hi = tail.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (pairs[tail[mid]!]![1] < p[1]) lo = mid + 1; else hi = mid; } back[n] = lo ? tail[lo - 1]! : -1; tail[lo] = n; });
+  const chain: [number, number][] = [];
+  for (let n = tail[tail.length - 1]!; n >= 0; n = back[n]!) chain.push(pairs[n]!);
+  return chain.reverse();
+}
+const whole = (line: string): string => line;
+const head = (line: string): string => (line.length >= 24 ? line.slice(0, 24) : '');   // how a line begins: a change seldom stands there
+
+/** Which stretches of lines to read word by word. A long book much changed is walked in short stretches: from the lines that are as they were; then from the lines that begin as they did; then line for line
+ *  where the two have as many. The shortest-edit search only ever sees a short stretch, so two thousand changes stay two thousand. */
+function byLines(a: readonly string[], b: readonly string[], a0 = 0, a1 = a.length, b0 = 0, b1 = b.length): Hunk[] {
+  while (a0 < a1 && b0 < b1 && a[a0] === b[b0]) { a0 += 1; b0 += 1; }
+  while (a0 < a1 && b0 < b1 && a[a1 - 1] === b[b1 - 1]) { a1 -= 1; b1 -= 1; }
+  if (a0 === a1 && b0 === b1) return [];
+  if (a0 === a1 || b0 === b1) return [{ a0, a1, b0, b1 }];
+  for (const key of [whole, head]) {
+    const at = fixed(a, b, a0, a1, b0, b1, key);
+    if (!at.length) continue;
+    const out: Hunk[] = [];
+    let i = a0, j = b0;
+    for (const [x, y] of at) {
+      out.push(...byLines(a, b, i, x, j, y));
+      if (a[x] !== b[y]) out.push({ a0: x, a1: x + 1, b0: y, b1: y + 1 });
+      i = x + 1;
+      j = y + 1;
+    }
+    out.push(...byLines(a, b, i, a1, j, b1));
+    return out;
+  }
+  if (a1 - a0 === b1 - b0) return Array.from({ length: a1 - a0 }, (_, n) => ({ a0: a0 + n, a1: a0 + n + 1, b0: b0 + n, b1: b0 + n + 1 }));
+  return diff(a.slice(a0, a1), b.slice(b0, b1)).map((h) => ({ a0: a0 + h.a0, a1: a0 + h.a1, b0: b0 + h.b0, b1: b0 + h.b1 }));
+}
+
 /** The stretches of the bare words that differ: line by line first, then word by word inside the lines that differ. Space is space, however it is broken. */
 function spans(kept: string, now: string): Hunk[] {
   const A = lines(kept), B = lines(now), atA = starts(A, 0), atB = starts(B, 0), out: Hunk[] = [];
-  for (const h of diff(A.map((l) => spaced(l).trim()), B.map((l) => spaced(l).trim()))) {
+  for (const h of byLines(A.map((l) => spaced(l).trim()), B.map((l) => spaced(l).trim()))) {
     const a0 = atA[h.a0]!, a1 = atA[h.a1]!, b0 = atB[h.b0]!, b1 = atB[h.b1]!;
     if (a0 === a1 || b0 === b1) { out.push({ a0, a1, b0, b1 }); continue; }
     const wa = tokens(kept.slice(a0, a1)), wb = tokens(now.slice(b0, b1)), pa = starts(wa, a0), pb = starts(wb, b0);
@@ -162,14 +203,18 @@ function spans(kept: string, now: string): Hunk[] {
   return joined;
 }
 
+let last: { kept: string; now: string; changes: Change[] } | null = null;
 export function changesOf(kept: string, now: string): Change[] {
+  if (last && last.kept === kept && last.now === now) return last.changes;
   const K = bare(kept), N = bare(now);
-  return spans(K.text, N.text).map((h) => {
+  const changes = spans(K.text, N.text).map((h): Change => {
     const whole = wholeLines(K.text, h.a0, h.a1) || wholeLines(N.text, h.b0, h.b1);
     const [keptFrom, keptTo] = inSource(K, h.a0, h.a1, whole), [from, to] = inSource(N, h.b0, h.b1, whole);
     const was = kept.slice(keptFrom, keptTo), is = now.slice(from, to);
     return { kind: !was ? 'added' : !is ? 'removed' : 'changed', text: was || is, ...(was && is ? { now: is } : {}), from, to, keptFrom, keptTo };
   });
+  last = { kept, now, changes };
+  return changes;
 }
 
 // Accept takes what stands now into the copy; Give Back and Take Out put the copy's stretch back into her words. One change at a time, and the same two lines serve all three kinds.
