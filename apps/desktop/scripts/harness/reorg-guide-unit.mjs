@@ -168,7 +168,9 @@ function suite(src) {
     //>return { pass: !now.includes('stage') && !now.includes('audio') && now.length >= 2 && then.includes('stage') && then.includes('audio') && J(back) === J([['stage-play', 'treatment'], ['podcast-episode', 'treatment']]), detail: J({ now, then, back }) };
     // PARKED (SCRIPT, Dec 24: Stage Play is in the app, so "The stage" is shown). As it stood:
     //>return { pass: !now.includes('stage') && now.includes('audio') && now.length >= 2 && then.includes('stage') && then.includes('audio') && J(back) === J([['stage-play', 'treatment'], ['podcast-episode', 'treatment']]), detail: J({ now, then, back }) };
-    return { pass: now.includes('stage') && now.includes('audio') && now.length >= 2 && then.includes('stage') && then.includes('audio') && J(back) === J([['stage-play', 'treatment'], ['podcast-episode', 'treatment']]), detail: J({ now, then, back }) };
+    // and in an app without Stage Play the answer is still held back: the rule the last mutant below breaks
+    const before = ids({ presets: new Set([...m.LIVE.presets].filter((id) => id !== 'stage-play')), structures: m.LIVE.structures });
+    return { pass: !before.includes('stage') && now.includes('stage') && now.includes('audio') && now.length >= 2 && then.includes('stage') && then.includes('audio') && J(back) === J([['stage-play', 'treatment'], ['podcast-episode', 'treatment']]), detail: J({ now, then, back }) };
   });
   t('DOOR', () => {
     const d = src.docs.replace(/\/\/.*$/gm, '');
