@@ -1,6 +1,7 @@
 import type { JournalEntry } from '../../types';
 import { cache, generateId } from './core';
 import { saveJournalEntry } from './journal';
+import { getProject } from './projects';
 import { getJournalEntry, getJournalPages, getNotebookPages, getShelfEntries } from './entries';
 import { namedKindOf } from '../boardKind';
 
@@ -100,7 +101,8 @@ export function getOrCreatePlanBoard(pageId: string): JournalEntry | null {
   const board: JournalEntry = {
     id: generateId(),
     text: '',
-    projectId: null,
+    // her Page's Board belongs where the Page does (Nick, Dec 25); a Page in no live Project keeps its Board in none
+    projectId: page.projectId && getProject(page.projectId) ? page.projectId : null,
     pageType: 'board',
     boxes: [],
     source: 'page',
