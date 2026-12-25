@@ -127,7 +127,7 @@ await withHarness(async (app) => {
   await open('bh-plain');
   const lines0 = (await stored('bh-plain')).filter((b) => b.kind === 'connection' && b.connA).length;
   await press('[data-box-id="ledger"]', 'choose a Card'); await press('[data-board-edge="line"]', 'Line'); await press('[data-box-id="quay"]', 'the second Card');
-  await esc(); await at(spot.x, spot.y);
+  await esc(); await esc();   /* Esc lets the chosen Card go: a click on the bare Board would make a Card */
   await press('[data-board-edge="line"]', 'Line again'); await press('[data-box-id="warden"]', 'the first of two'); await press('[data-box-id="quay"]', 'the second of two'); await esc();
   const lines = (await stored('bh-plain')).filter((b) => b.kind === 'connection' && b.connA);
   const thin = await ev("[...document.querySelectorAll('.wz-arrow .wz-arrow-line')].map((p) => [getComputedStyle(p).strokeWidth, getComputedStyle(p).opacity])");
@@ -140,7 +140,7 @@ await withHarness(async (app) => {
   await open('bh-plain');
   await press('[data-board-edge="page"]', 'A Page'); const picker = await ev("!!document.querySelector('[data-place-page]')"); const rows = await ev("[...document.querySelectorAll('[data-place-page] .board-dest-row')].map((b) => b.textContent.trim())"); await esc();
   const shutByEsc = !(await ev("!!document.querySelector('[data-place-page]')"));
-  await at(spot.x, spot.y); await press('[data-board-edge="line"]', 'Line, then Esc'); const armed = await ev("document.querySelector('[data-board-edge=\"line\"]')?.getAttribute('aria-pressed')"); await esc();
+  await open('bh-plain'); await press('[data-board-edge="line"]', 'Line, then Esc'); const armed = await ev("document.querySelector('[data-board-edge=\"line\"]')?.getAttribute('aria-pressed')"); await esc();
   const down = await ev("document.querySelector('[data-board-edge=\"line\"]')?.getAttribute('aria-pressed')");
   await open('bh-plain');
   await press('[data-board-edge="preset"]', 'Preset'); const wizard = await soft("!!document.querySelector('.deck-wizard-dialog')", 'the presets'); await esc();
@@ -154,7 +154,7 @@ await withHarness(async (app) => {
   await soft("!!document.querySelector('[data-card-write]')", 'Write This'); await frame('board-h-card');
   await press('[data-card-write]', 'Write This'); await sleep(1200);
   const went = await ev('location.hash');
-  ok('H7 Write This at the foot of an opened Card opens a Page to write on', !went.includes('bh-plain') && /#\//.test(went), went);
+  ok('H7 Write This at the foot of an opened Card opens a Page to write on', /#\/page\/new\b/.test(went) && went.includes('gc=ledger'), went);
 
   // H3 words for what a Board holds
   await open('bh-family'); const fam = await words();

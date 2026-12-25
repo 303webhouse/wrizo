@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { getJournalEntries, getBoardsPinning, pinPageToBoard, getSystemKind, isPairedPlanBoard } from '../store/persistence';
-import { partsOfDoc } from '../reorg/parts';
+import { partsOfDoc } from '../reorg/partsSeam';
 import { useLexicon } from '../store/themeLexicon';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { useTheme } from '../store/theme';
