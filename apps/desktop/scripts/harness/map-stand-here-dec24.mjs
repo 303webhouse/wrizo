@@ -117,14 +117,16 @@ await withHarness(async (app) => {
   await shot('arbor-map-mark-2560');
   ok('S2 a place pressed: its mark stands by the sign, in the window, over neither the sign nor its name, named for a screen reader', !!lay && lay.in && lay.size >= 28 && !lay.onSign && !lay.onName && lay.said === 'Stand Here', J(lay));
   ok('S1 nothing of the view is loaded until the mark is pressed', cold === 0 && (await loaded()) === 0 && marked, J({ cold, marked, warm: await loaded() }));
+  if (!marked) return;   // without the mark there is nothing further to drive
 
   await press('[data-stand-here]', 300);
   const came = await here();
   await sleep(1200);
   const v = await view(), first = await png(), look = sample(first);
   await shot('arbor-stand-2560');
-  ok('S3 the mark pressed: the view stands over the whole window and draws her land; the Board under it is as it was, nothing written', came && J(v.over) === J([0, 0, 2560, 1250]) && look.colours > 40 && v.focus && (await ev(`!!document.querySelector('.board-box[data-box-id="s"]')`)) && (await stored('sh-main')) === before && (await loaded()) === 1,
+  ok('S3 the mark pressed: the view stands over the whole window and draws her land; the Board under it is as it was, nothing written', came && J(v?.over) === J([0, 0, 2560, 1250]) && look.colours > 40 && v.focus && (await ev(`!!document.querySelector('.board-box[data-box-id="s"]')`)) && (await stored('sh-main')) === before && (await loaded()) === 1,
     J({ came, v: v && { over: v.over, canvas: v.canvas, focus: v.focus }, look }));
+  if (!came) return;
   ok('S4 her places are named where they stand and in a row, each with how far by her ruler', !!v && v.names.length >= 1 && v.row.length === 3 && v.row.every((r) => miles(r.words) > 0) && v.row.some((r) => r.words.startsWith('Varn')), J({ names: v?.names, row: v?.row }));
 
   // turn to the farthest place in the row
