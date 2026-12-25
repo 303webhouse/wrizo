@@ -21,7 +21,9 @@ try {
       const salt = W.wrizoCreateDrawer('The Salt Road').id;
       const boat = W.wrizoCreateBinder('The Ninth Boat', 'book', salt).id;
       const secs = [['Low Water', ${JSON.stringify(words(TEXT, 69))}], ['The Second Count', ${JSON.stringify(words(TEXT, 30))}], ['The Wall', '']].map(([n, t]) => { const id = P.newPart(boat); W.wrizoPatchEntry(id, { text: t }); P.renamePart(id, n); return id; });
-      const one = (title, type, drawer, text, n) => { const d = W.wrizoCreateBinder(title, type, drawer).id; for (let i = 0; i < n; i += 1) { const id = P.newPart(d); W.wrizoPatchEntry(id, { text }); P.renamePart(id, n > 1 ? title + ' ' + (i + 1) : title); } };
+      const kind = (d, menuType) => W.wrizoPatchProject(d, { docSettings: { menuType } });
+      kind(boat, 'story');
+      const one = (title, type, drawer, text, n) => { const d = W.wrizoCreateBinder(title, type, drawer).id; if (type !== 'creative') kind(d, type); for (let i = 0; i < n; i += 1) { const id = P.newPart(d); W.wrizoPatchEntry(id, { text }); P.renamePart(id, n > 1 ? title + ' ' + (i + 1) : title); } };
       one('Counting the Dead at Sea', 'paper', salt, ${JSON.stringify(words(TEXT, 63))}, 1);
       one('Low Water, the Film', 'script', salt, ${JSON.stringify(words(TEXT, 40))}, 1);
       const tide = W.wrizoCreateDrawer('The Tide Table').id; for (let i = 1; i <= 12; i += 1) one('Tide poem ' + i, 'creative', tide, 'low water again', 1);
