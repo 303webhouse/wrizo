@@ -101,3 +101,12 @@
 /* IN 3D HER LINE LIES ON WATER AND SHADE: a hair of the look's own paper goes round it, as round her names (Fable, Dec 24; map-looks-ink-dec24 I4). What she has drawn takes it; the line under her pen is as it was. */
 .board-canvas:has(> canvas[data-map-look='chart'][data-view='3d']) > .wz-board-own-ink, .board-canvas:has(> canvas[data-map-look='chart'][data-view='3d']) > .wz-board-ink-sheet canvas.ink-committed{ filter:drop-shadow(1px 1px 0 #F6F4EA) drop-shadow(-1px -1px 0 #F6F4EA) drop-shadow(1px -1px 0 #F6F4EA) drop-shadow(-1px 1px 0 #F6F4EA); }
 .board-canvas:has(> canvas[data-map-look='arbor'][data-view='3d']) > .wz-board-own-ink, .board-canvas:has(> canvas[data-map-look='arbor'][data-view='3d']) > .wz-board-ink-sheet canvas.ink-committed{ filter:drop-shadow(1px 1px 0 #EADCBB) drop-shadow(-1px -1px 0 #EADCBB) drop-shadow(1px -1px 0 #EADCBB) drop-shadow(-1px 1px 0 #EADCBB); }
+/* SAVE AS 3D FILE: one line and the button, on the map, on the strip's own ground */
+.wz-map-3d{ position:absolute; left:50%; top:clamp(12px, 2vw, 40px); transform:translateX(-50%); z-index:61; display:flex; flex-direction:column; align-items:center; gap:14px; width:max-content; max-width:min(340px, calc(100% - 24px));
+  padding:26px 26px 22px; background:var(--chrome-surface, var(--paper)); color:var(--text-hi); box-shadow:0 10px 26px rgba(0,0,0,.34); text-align:center; cursor:default; }
+.wz-map-3d p{ margin:0; font-size:14px; line-height:1.45; }
+.wz-map-3d button{ border:0; border-radius:0; margin:0; font:inherit; cursor:pointer; }
+.wz-map-3d .wz-map-3d-go{ padding:9px 18px; background:var(--choice, var(--brass)); color:var(--on-brass); }
+.wz-map-3d .wz-map-3d-go[aria-busy='true']{ cursor:progress; }
+.wz-map-3d .wz-map-3d-shut{ position:absolute; top:2px; right:2px; width:26px; height:26px; padding:0; background:none; color:var(--text-mid); font-size:18px; line-height:1; }
+.wz-map-3d .wz-map-3d-shut:hover, .wz-map-3d .wz-map-3d-shut:focus-visible{ color:var(--text-hi); }
