@@ -25,9 +25,9 @@ const SEE = `(() => {
   const alpha = (e) => { let o = 1; for (let x = e; x && x !== document.documentElement; x = x.parentElement) { const cs = getComputedStyle(x); if (cs.visibility === 'hidden' || cs.display === 'none') return 0; o *= Number(cs.opacity); } return Math.round(o * 100) / 100; };
   const side = (grip, row, panel) => { const g = document.querySelector(grip), tabs = [...document.querySelectorAll(row + ' [role=tab]')], p = document.querySelector(panel);
     return { grip: box(g), gripSeen: g ? alpha(g) : 0, open: g?.getAttribute('aria-expanded') === 'true', panel: p && p.getAttribute('data-open') === 'true' ? box(p) : null, seen: tabs.length ? alpha(tabs[0]) : 0,
-      tabs: tabs.map((t) => ({ id: t.id, word: t.textContent.trim(), on: t.getAttribute('aria-selected') === 'true', bg: getComputedStyle(t).backgroundColor, ink: getComputedStyle(t).color, ground: (() => { for (let x = t; x; x = x.parentElement) { const g = getComputedStyle(x).backgroundColor; if (!/, 0\)$|transparent/.test(g)) return g; } return null; })(), aa: (() => { const a = t.querySelector('.wz-pe-aa'); return a ? getComputedStyle(a, '::before').fontFamily : null; })(), box: box(t), svg: !!t.querySelector('svg, .wz-pe-aa'), named: (() => { const n = t.querySelector('.wz-pe-name'); return n ? { seen: alpha(n), fs: parseFloat(getComputedStyle(n).fontSize), cut: n.scrollWidth > n.clientWidth + 1 } : null; })() })),
-      head: (() => { const h = p?.querySelector('.wz-pe-word'); return h ? { word: h.textContent.trim(), fs: parseFloat(getComputedStyle(h).fontSize) } : null; })(), rest: (g?.querySelector('.wz-pe-rest-word')?.textContent || '').trim() }; };
-  return { page: box(document.querySelector('.mode-page')), L: side('.wz-sliver-grip', '.wz-pe--left', '.wz-sliver-panel'), R: side('.wz-tutor-grip', '.wz-pe--right', '.wz-tutor-panel'), find: !!document.querySelector('.wz-sliver-panel [data-front-find]'), edges: document.querySelectorAll('.wz-pe').length };
+      tabs: tabs.map((t) => ({ id: t.id, word: t.textContent.trim(), on: t.getAttribute('aria-selected') === 'true', bg: getComputedStyle(t).backgroundColor, ink: getComputedStyle(t).color, ground: (() => { for (let x = t; x; x = x.parentElement) { const g = getComputedStyle(x).backgroundColor; if (!/, 0\)$|transparent/.test(g)) return g; } return null; })(), aa: (() => { const a = t.querySelector('.wz-pgedge-aa'); return a ? getComputedStyle(a, '::before').fontFamily : null; })(), box: box(t), svg: !!t.querySelector('svg, .wz-pgedge-aa'), named: (() => { const n = t.querySelector('.wz-pgedge-name'); return n ? { seen: alpha(n), fs: parseFloat(getComputedStyle(n).fontSize), cut: n.scrollWidth > n.clientWidth + 1 } : null; })() })),
+      head: (() => { const h = p?.querySelector('.wz-pgedge-word'); return h ? { word: h.textContent.trim(), fs: parseFloat(getComputedStyle(h).fontSize) } : null; })(), rest: (g?.querySelector('.wz-pgedge-rest-word')?.textContent || '').trim() }; };
+  return { page: box(document.querySelector('.mode-page')), L: side('.wz-sliver-grip', '.wz-pgedge--left', '.wz-sliver-panel'), R: side('.wz-tutor-grip', '.wz-pgedge--right', '.wz-tutor-panel'), find: !!document.querySelector('.wz-sliver-panel [data-front-find]'), edges: document.querySelectorAll('.wz-pgedge').length };
 })()`;
 const lum = (c) => { const v = (c || '').match(/[\d.]+/g)?.slice(0, 3).map(Number) ?? [0, 0, 0], k = /^color\(/.test(c || '') ? 1 : 255; return v.map((x) => x / k).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0); };
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
@@ -98,8 +98,8 @@ try {
         const onId = (v) => v.R.tabs.find((x) => x.on)?.id;
         ok(`${tag} E12 the right side starts on Plan, and after that on the last one used, on the next Page too`, plan.R.open && onId(plan) === 'wz-tutor-tab-plan' && onId(fresh) === 'wz-tutor-tab-plan' && next.R.open && onId(next) === 'wz-tutor-tab-links', [onId(plan), onId(fresh), next.R.open, onId(next)]);
         await away(W, H);
-        await ev("(() => { const t = document.querySelector('.wz-pe--left [role=tab][tabindex=\"0\"]'); document.body.focus(); t.focus({ focusVisible: true }); return true; })()"); await sleep(400); const kf = await see();
-        await ev("document.querySelector('.wz-pe--left #wz-sliver-tab-text').focus({ focusVisible: true }); null"); await key('ArrowDown', 'ArrowDown'); const ka = await ev("document.activeElement?.id"); await key('Enter', 'Enter'); await sleep(900); const ke = await see();
+        await ev("(() => { const t = document.querySelector('.wz-pgedge--left [role=tab][tabindex=\"0\"]'); document.body.focus(); t.focus({ focusVisible: true }); return true; })()"); await sleep(400); const kf = await see();
+        await ev("document.querySelector('.wz-pgedge--left #wz-sliver-tab-text').focus({ focusVisible: true }); null"); await key('ArrowDown', 'ArrowDown'); const ka = await ev("document.activeElement?.id"); await key('Enter', 'Enter'); await sleep(900); const ke = await see();
         ok(`${tag} E6 by keyboard: focus brings the icons, the arrow moves among them, Enter opens`, kf.L.seen > 0.9 && /^wz-sliver-tab-/.test(ka) && ka !== 'wz-sliver-tab-text' && ke.L.open && ke.L.tabs.find((x) => x.id === ka)?.on, { seen: kf.L.seen, ka, open: ke.L.open });
         await key('Escape', 'Escape'); await sleep(500);
         await ev("document.querySelector('.forward-only-editor').focus(); null");
@@ -127,7 +127,7 @@ try {
       } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
     }
     await seed('machina', 2560, 1250); await ev("localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); window.wrizoTheme.set('nomad'); null"); await open('pe-1', '.forward-only-editor');
-    const n = await ev("({ theme: document.documentElement.getAttribute('data-theme'), edges: document.querySelectorAll('.wz-pe, [data-edge]').length })");
+    const n = await ev("({ theme: document.documentElement.getAttribute('data-theme'), edges: document.querySelectorAll('.wz-pgedge, [data-edge]').length })");
     ok('E11c nothing of the Edge in Nomad', n.theme === 'nomad' && n.edges === 0, n);
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
