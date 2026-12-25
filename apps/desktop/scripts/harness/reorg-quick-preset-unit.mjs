@@ -74,7 +74,9 @@ function suite(src) {
     const i = m.indexOf('data-doc-sub="presets"');
     const body = m.slice(i, m.indexOf("sub === it && it === 'templates'"));
     const quickAt = body.indexOf('data-quick-preset');
-    const groupAt = body.indexOf('GROUPS.filter');
+    // SUPERSEDED (PRESETS-B, Dec 25: the groups are listed by the Page's own family first (Fable's sections-presets-order patch); Quick Preset still stands ahead of them). As it stood:
+    //> const groupAt = body.indexOf('GROUPS.filter');
+    const groupAt = body.indexOf('groupsFor(menuTypeOf(entry.id)).filter');
     const first = quickAt > 0 && quickAt < groupAt;
     const stateOnly = /useState\(''\)/.test(m) && !/localStorage|sessionStorage/.test(m);
     const addOff = /data-quick-add="" disabled=\{names\.length === 0\}/.test(m);
@@ -104,7 +106,9 @@ const MUTANTS = [
   ['Quick Preset has its own way of adding Parts', 'ACT', (s) => ({ ...s, acts: sub(s.acts, 'return applyPresetOf(entryId, quickPreset(names, isScreenplay ? \'screenplay\' : \'standard\'));', 'return { ok: true, made: [], reused: null };') })],
   ['an empty list still makes the Doc', 'ACT', (s) => ({ ...s, acts: sub(s.acts, "  if (!names.length) return { ok: true, made: [], reused: null };\n  const doc = ensureDoc(entryId);\n  if (!doc.ok) return { ok: false, reason: 'no-doc' };\n  const isScreenplay", "  const doc = ensureDoc(entryId);\n  if (!names.length) return { ok: true, made: [], reused: null };\n  if (!doc.ok) return { ok: false, reason: 'no-doc' };\n  const isScreenplay") })],
   ['the typed list is remembered', 'ACT', (s) => ({ ...s, acts: sub(s.acts, "  const names = parseQuickNames(text);\n", "  const names = parseQuickNames(text);\n  localStorage.setItem('quick', text);\n") })],
-  ['Quick Preset sits below the groups', 'MENU', (s) => ({ ...s, menu: sub(s.menu, '<button type="button" data-quick-preset=""', '{GROUPS.filter(() => false)}<button type="button" data-quick-preset=""') })],
+  // SUPERSEDED (PRESETS-B, Dec 25: the groups are listed by the Page's own family first (Fable's sections-presets-order patch); Quick Preset still stands ahead of them). As it stood:
+  //> ['Quick Preset sits below the groups', 'MENU', (s) => ({ ...s, menu: sub(s.menu, '<button type="button" data-quick-preset=""', '{GROUPS.filter(() => false)}<button type="button" data-quick-preset=""') })],
+  ['Quick Preset sits below the groups', 'MENU', (s) => ({ ...s, menu: sub(s.menu, '<button type="button" data-quick-preset=""', '{groupsFor(menuTypeOf(entry.id)).filter(() => false)}<button type="button" data-quick-preset=""') })],
   ['Add is on with an empty list', 'MENU', (s) => ({ ...s, menu: sub(s.menu, 'disabled={names.length === 0}', '') })],
   ['the text outlives the list', 'MENU', (s) => ({ ...s, menu: sub(s.menu, "setQuickOpen(false); setQuickText('');", 'setQuickOpen(false);') })],
   ['a word is a string in the menu', 'WORDS', (s) => ({ ...s, menu: sub(s.menu, "{t('reorgQuickPresetCancel')}", 'Cancel') })],

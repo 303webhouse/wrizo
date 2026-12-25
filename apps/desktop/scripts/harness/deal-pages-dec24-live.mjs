@@ -8,6 +8,7 @@
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/deal-pages-dec24-live.mjs
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { openBoardPresets } = await import('./presets-b/board-door.mjs');
 const path = await import('node:path'); const fs = await import('node:fs'); const FRAMES = process.env.WR_FRAMES;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -61,9 +62,11 @@ await withHarness(async (app) => {
     await sleep(900);
   };
   const ask = async (preset) => {
-    if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
-    await ev("(() => { document.querySelectorAll('[data-dp-door]').forEach((e) => e.removeAttribute('data-dp-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/.test(x.textContent || '')); if (b) b.setAttribute('data-dp-door', ''); return !!b; })()");
-    await press('[data-dp-door]', 900);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board with squares on its edges (piece H) has its Presets on the preset square; it has no Tools to open first). As it stood:
+    //> if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
+    //> await ev("(() => { document.querySelectorAll('[data-dp-door]').forEach((e) => e.removeAttribute('data-dp-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/.test(x.textContent || '')); if (b) b.setAttribute('data-dp-door', ''); return !!b; })()");
+    //> await press('[data-dp-door]', 900);
+    await openBoardPresets(app, press);
     await press('.deck-wizard-dialog [data-door="visual"]', 700);
     await press(`.deck-wizard-dialog [data-visual-id="${preset}"]`, 900);
     return ev("(() => ({ q: document.querySelector('.deck-wizard-question')?.textContent.trim() ?? null, options: [...document.querySelectorAll('.deck-wizard-option-btn')].map((b) => b.textContent.trim()) }))()");

@@ -91,7 +91,9 @@ async function walkAndInk(app, theme) {
 
   // ---- the same board, by the drawing door ----
   const cards0 = await read(`window.__gw.cards(${board})`);
-  const door = await read('await window.__vi3.throughTheDoor()');
+  // SUPERSEDED (PRESETS-B, Dec 25: a press on the open tab shuts its menu (the Edge), so the tab is pressed only if it is not the one; and a Board takes the pen by its Draw square). As it stood:
+  //> const door = await read('await window.__vi3.throughTheDoor()');
+  const door = await read("await (async () => { const v = window.__vi, w3 = window.__vi3; const tab = document.querySelector('#wz-sliver-tab-ink'); if (tab && tab.getAttribute('aria-selected') !== 'true') { tab.click(); await v.sleep(450); } await w3.until(() => !!document.querySelector('.wz-ink-studio')); await v.setStudio(true); await v.sleep(300); const d = document.querySelector('.wz-ink-studio-body .wz-ink-door') || document.querySelector('.wz-ink-door'); if (!d) return null; d.click(); await w3.until(() => !!document.querySelector('.board-canvas')); await v.sleep(900); return location.hash.split('/page/')[1] || null; })()");
   await run(app, "await window.__vi3.until(() => !!document.querySelector('.wz-board-ink-sheet')); await window.__vi.sleep(900);");
   await app.penStroke('.wz-board-ink-sheet', [{ x: 0.45, y: 0.08 }, { x: 0.55, y: 0.12 }, { x: 0.65, y: 0.08 }]);
   await sleep(900);
@@ -125,8 +127,10 @@ async function walkAndInk(app, theme) {
   await sleep(900);
   await app.key('Escape');   // the end card's walk is still over the page
   await sleep(900);
+  // SUPERSEDED (PRESETS-B, Dec 25: a press on the open tab shuts its menu (the Edge), so the tab is pressed only if it is not the one; and a Board takes the pen by its Draw square). The second line of the script below as it stood:
+  //> await window.__vi.openDrawer(); await window.__vi3.tab('ink'); await window.__vi3.until(() => !!document.querySelector('.wz-board-ink-sheet')); await window.__vi.sleep(900);`);
   await run(app, `location.hash = '#/page/' + ${board}; await window.__vi3.until(() => !!document.querySelector('.board-canvas')); await window.__vi.sleep(1500);
-    await window.__vi.openDrawer(); await window.__vi3.tab('ink'); await window.__vi3.until(() => !!document.querySelector('.wz-board-ink-sheet')); await window.__vi.sleep(900);`);
+    { const d = document.querySelector('[data-board-edge="draw"]'); if (d) { if (d.getAttribute('aria-pressed') !== 'true') d.click(); } else { await window.__vi.openDrawer(); await window.__vi3.tab('ink'); } } await window.__vi3.until(() => !!document.querySelector('.wz-board-ink-sheet')); await window.__vi.sleep(900);`);
   const onBoard = await read(`({ skipped: window.__gw.card(${board}, 'gw-c').planSkipped === true, strokes: window.__gw.strokes(${board}), canvas: window.__gw.onCanvas('gw-b'), painted: window.__gw.painted('.wz-board-ink-sheet .ink-committed') })`);
   ok('G10: Skip keeps the drawing, and on the Board\'s canvas the card draws its bold' + tag,
     onBoard.skipped && onBoard.strokes === 1 && !!onBoard.canvas && J(onBoard.canvas.bold) === J(['the']) && onBoard.painted > 20, onBoard);

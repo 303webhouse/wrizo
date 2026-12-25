@@ -103,7 +103,9 @@ const MUTANTS = [
   ['an unknown structure leaves a column empty', 'PAIR', (s) => ({ ...s, cmp: sub(s.cmp, 'return list.find((p) => p.id === id) ?? list[0];', 'return list.find((p) => p.id === id) as PlanPreset;') })],
   ['the panel writes the Plan itself', 'VIEW', (s) => ({ ...s, panel: sub(s.panel, "import { STRUCTURE_NOTES } from '../presetNotes';", "import { STRUCTURE_NOTES } from '../presetNotes';\nimport { saveBoardBoxes } from '../../store/persistence';") })],
   ['choosing a structure in a column loads it', 'VIEW', (s) => ({ ...s, panel: sub(s.panel, 'onChange={(e) => set(i, e.target.value)}', 'onChange={(e) => { set(i, e.target.value); onPick(structureFor(e.target.value)); }}') })],
-  ['Compare Structures is the first row of the list', 'MENU', (s) => ({ ...s, menu: sub(s.menu, '{PLAN_PRESETS.map((p) => {', '<li><button type="button" data-plan-compare="" onClick={() => setComparing(true)}>x</button></li>{PLAN_PRESETS.map((p) => {').replace(/<li><button type="button" ref=\{compareBtn\}[^\n]*<\/li>\n/, '') })],
+  // SUPERSEDED (PRESETS-B, Dec 25: the list is ordered by the Page's own kind (Fable's plan-presets-order patch)). As it stood:
+  //> ['Compare Structures is the first row of the list', 'MENU', (s) => ({ ...s, menu: sub(s.menu, '{PLAN_PRESETS.map((p) => {', '<li><button type="button" data-plan-compare="" onClick={() => setComparing(true)}>x</button></li>{PLAN_PRESETS.map((p) => {').replace(/<li><button type="button" ref=\{compareBtn\}[^\n]*<\/li>\n/, '') })],
+  ['Compare Structures is the first row of the list', 'MENU', (s) => ({ ...s, menu: sub(s.menu, '{presetsFor(kind).map((p) => {', '<li><button type="button" data-plan-compare="" onClick={() => setComparing(true)}>x</button></li>{presetsFor(kind).map((p) => {').replace(/<li><button type="button" ref=\{compareBtn\}[^\n]*<\/li>\n/, '') })],
   ['the compare panel is drawn under the list, not in its place', 'MENU', (s) => ({ ...s, menu: sub(s.menu, 'open && !comparing &&', 'open &&') })],
   ['a word is a string in the panel', 'WORDS', (s) => ({ ...s, panel: sub(s.panel, "{t('reorgCompareClose')}", 'Back to the list') })],
 ];

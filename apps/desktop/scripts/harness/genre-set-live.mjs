@@ -13,6 +13,7 @@
 //
 // Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/genre-set-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+const { menuAt } = await import('../menu-at.mjs');
 import { presser } from './visual-ink/press.mjs';
 
 const checks = [];
@@ -74,8 +75,10 @@ await withHarness(async (app) => {
     await wait("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", 20000);
     await wait("!document.querySelector('.wz-splash')", 15000);
     await sleep(900);
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-    await press('#wz-tutor-tab-plan', 400);
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge; scripts/menu-at.mjs opens the menu at its tab as a hand does). As it stood:
+    //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+    //> await press('#wz-tutor-tab-plan', 400);
+    await menuAt(app, 'right', 'plan'); await sleep(400);
     await wait("!!document.querySelector('[data-back-plan]')");
     await sleep(500);
   };
@@ -131,7 +134,9 @@ await withHarness(async (app) => {
   const v3 = await shown(), s3 = await app.evalJs(SAVED('gs-plan', 'gs-page'));
   ok('EYE "Hide Set" leaves only her rows on screen, "Show Set" brings the four back; nothing is saved and the foot\'s count does not change',
     J(v2.rows) === J(HERS) && v2.tag === 'Mystery' && v2.eye === 'Show Set' && J(v3.rows) === J([...HERS, ...THEIRS]) && v3.eye === 'Hide Set'
-    && s2.boxes === s1.boxes && s3.boxes === s1.boxes && s2.hidden.length === 0 && s3.hidden.length === 0 && countBefore !== '' && v2.count === countBefore && v3.count === countBefore,
+    // SUPERSEDED (PRESETS-B, Dec 25: no zeros (the menu review, rule 3): the Plan's foot counts from the first row that has its Section, so it says nothing here). As it stood:
+    //> && s2.boxes === s1.boxes && s3.boxes === s1.boxes && s2.hidden.length === 0 && s3.hidden.length === 0 && countBefore !== '' && v2.count === countBefore && v3.count === countBefore,
+    && s2.boxes === s1.boxes && s3.boxes === s1.boxes && s2.hidden.length === 0 && s3.hidden.length === 0 && v2.count === countBefore && v3.count === countBefore,
     J({ v2: v2.rows, eye: v2.eye, counts: [countBefore, v2.count, v3.count], same: [s2.boxes === s1.boxes, s3.boxes === s1.boxes] }));
 
   // ---------------------------------------------------------------- HOLD, REMOVE
