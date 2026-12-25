@@ -215,13 +215,32 @@ await withHarness(async (app) => {
     // An existing goal keeps its old meaning: a bare number in storage is lines.
     await app.goto('/');
     // STAGING (the goal is saved to the account now, store/writingGoalPref.ts): a device from before units existed has never met the account, so it holds no prefs copy; the earlier presses of this run left one (24 words), which would rightly win at boot over a key written behind the app's back
-    await app.evalJs(`localStorage.removeItem('wrizo-reorg-prefs'); localStorage.setItem('${GOAL}', '2')`);
+    //> await app.evalJs(`localStorage.removeItem('wrizo-reorg-prefs'); localStorage.setItem('${GOAL}', '2')`);
+    //> await app.reload();
+    //> await app.evalJs(`location.hash = '#/page/${id}'`);
+    //> await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'page after legacy goal' });
+    //> await sleep(400);
+    //> const legacy = await foot();
+    //> ok('C1: a goal stored before units existed (a bare "2") still reads as 2 LINES', legacy && legacy.target === '2' && legacy.unit === 'lines', JSON.stringify(legacy));
+    // SUPERSEDED (FIX, Dec 25; Fable, 6:11 am: "the account's count wins over an old key kept in the browser"). The lines as they stood are above, verbatim. Their staging removed the account's copy while the
+    // app that holds it in memory was still up, so a sync round could write it back before the reload: red once in a while. Both halves of the law are read here, each staged so it cannot race.
+    await app.evalJs(`localStorage.setItem('${GOAL}', '2')`);
     await app.reload();
+    await app.evalJs(`location.hash = '#/page/${id}'`);
+    await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'page with an old key beside the account\'s goal' });
+    await sleep(400);
+    const held = await foot();
+    ok('C1 [successor]: the account\'s count wins over an old bare key kept in the browser: 24 words, not 2 lines', held && held.target === '24' && held.unit === 'words', JSON.stringify(held));
+    // a device from before units existed has never met the account: the old key is set as the new document starts, before any app script
+    const stage = await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "if (sessionStorage.getItem('wz-old-goal') === '1') { sessionStorage.removeItem('wz-old-goal'); localStorage.removeItem('wrizo-reorg-prefs'); localStorage.setItem('wrizo-writing-goal-lines', '2'); }" });
+    await app.evalJs("sessionStorage.setItem('wz-old-goal', '1')");
+    await app.reload();
+    await app.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: stage.identifier });
     await app.evalJs(`location.hash = '#/page/${id}'`);
     await app.waitFor(`!!document.querySelector('${ED}')`, { label: 'page after legacy goal' });
     await sleep(400);
     const legacy = await foot();
-    ok('C1: a goal stored before units existed (a bare "2") still reads as 2 LINES', legacy && legacy.target === '2' && legacy.unit === 'lines', JSON.stringify(legacy));
+    ok('C1 [successor]: where no account copy is held, a goal stored before units existed (a bare "2") reads as 2 LINES', legacy && legacy.target === '2' && legacy.unit === 'lines', JSON.stringify(legacy));
 
     await app.click('Draft'); await sleep(300);
     await app.evalJs("document.querySelector('.wz-sliver-grip')?.click()"); await sleep(250);

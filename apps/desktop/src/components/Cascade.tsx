@@ -4,7 +4,7 @@ import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { requestOpen, noteClosed, registerDrawer } from '../store/menusDrawers';
 import { onePanelAt } from '../store/pageScale';
 import { OPEN_SHORTCUTS } from '../store/shortcuts';
-import { OPEN_SESSION } from '../store/sessionDoor';
+import { OPEN_SESSION, watchSessionDoor } from '../store/sessionDoor';
 import { distractionFreeMarked } from '../store/ambianceDial';
 import { CascadeSurvey } from './CascadeSurvey';
 import { PlaceBlock } from './PlaceBlock';
@@ -244,7 +244,8 @@ export function useCascade({ subject, project, navigate }: CascadeProps): { stri
   useEffect(() => {
     const show = () => setState({ category: 'settings', survey: null, docked: false });
     window.addEventListener(OPEN_SESSION, show);
-    return () => window.removeEventListener(OPEN_SESSION, show);
+    const unwatch = watchSessionDoor();
+    return () => { window.removeEventListener(OPEN_SESSION, show); unwatch(); };
   }, []);
 
   // the two-drawer law: this drawer registers its close path, so an exclusion handoff shuts it exactly as a click would [Cascade §4]

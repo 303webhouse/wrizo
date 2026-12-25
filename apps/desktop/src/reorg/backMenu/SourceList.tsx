@@ -216,13 +216,13 @@ export function SourceList({ sections, tags, t, kindWord, besideOffered, besideN
       <InkTip root={rootRef} />
       {bare ? (
         <div className="wz-back-assets-headrow">
-          {!sections.some((s) => s.kind === 'boards') && <div className="wz-graft-gh">{t('graftGroupBoards')} <span className="wz-head-count">0</span></div>}
+          {!sections.some((s) => s.kind === 'boards') && <div className="wz-graft-gh">{t('graftGroupBoards')}</div>}
           {plus}
         </div>
       ) : (
         <>
           <div className="wz-back-assets-headrow">
-            <div className="wz-graft-gh wz-back-assets-head" data-back-assets-head="">{t('reorgAssetsHead').replace(/\s*\(\{n\}\)$/, '')} <span className="wz-head-count">{sourceCount(sections)}</span></div>
+            <div className="wz-graft-gh wz-back-assets-head" data-back-assets-head="">{t('reorgAssetsHead').replace(/\s*\(\{n\}\)$/, '')}{sourceCount(sections) > 0 && <> <span className="wz-head-count">{sourceCount(sections)}</span></>}</div>
             {plus}
           </div>
           {sourceCount(sections) > 1 && sortRow /* nothing to sort, no sorts (the drawing) */}

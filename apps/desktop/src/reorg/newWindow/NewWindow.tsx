@@ -65,8 +65,8 @@ function Window({ ask }: { ask: NewAsk }) {
   const mineCount = mine.length + myBoards.length;
   const projects = useMemo(() => railProjects(''), []);
   const placeName = place === null ? t('nwOnItsOwn') : projects.find((p) => p.id === place)?.name ?? t('reorgUntitled');
-  // the Board column holds the Visual presets too, as the old Boards list did (Fable, Dec 25, 5:01 am): a press makes the Board from it
-  const items = useMemo(() => [...libraryItems(t, DECKS), ...VISUAL_PRESETS.map((v) => ({ kind: 'deck' as const, id: v.id, name: t(v.nameTerm), family: null, words: [] as string[] }))], [t]);
+  // the Board column holds the Visual presets too, as the old Boards list did (Fable, Dec 25, 5:01 am): a press makes the Board from it; what each makes is searched with its name, so "comic" finds Thumbnail Sheet, Manga Five and Scroll Strip as well
+  const items = useMemo(() => [...libraryItems(t, DECKS), ...VISUAL_PRESETS.map((v) => ({ kind: 'deck' as const, id: v.id, name: t(v.nameTerm), family: null, words: [v.makesTerm, v.note.line].map((k) => t(k).toLowerCase()) }))], [t]);
   // nothing typed: by family, by name inside each. Typed: one flat list, nearest first
   const found = useMemo(() => (query.trim() ? searchLibrary(items, query) : []), [items, query]);
   const groups = useMemo(() => (query.trim() ? [] : GROUPS.filter((g) => !only || g.id === only)
@@ -212,7 +212,7 @@ function Window({ ask }: { ask: NewAsk }) {
           {view !== 'tiles' && <button type="button" className="wz-new-link" data-new-back="" onClick={() => setView('tiles')}>‹ {t('nwBack')}</button>}
           <h2>{t('nwTitle')}</h2>
           <div className="wz-new-place">
-            <button type="button" data-new-place="" aria-expanded={open === 'place'} aria-haspopup="true" onClick={() => setOpen((o) => (o === 'place' ? null : 'place'))}>{fill(t('nwGoesIn'), { name: placeName })} <span aria-hidden="true">▾</span></button>
+            <button type="button" data-new-place="" aria-expanded={open === 'place'} aria-haspopup="true" onClick={() => setOpen((o) => (o === 'place' ? null : 'place'))}>{place === null ? placeName : fill(t('nwGoesIn'), { name: placeName })} <span aria-hidden="true">▾</span></button>
             {open === 'place' && (
               <ul className="wz-new-list" data-new-places="">
                 {projects.map((p) => <li key={p.id}><button type="button" aria-pressed={p.id === place} onClick={() => { setPlace(p.id); setOpen(null); }}>{p.name || t('reorgUntitled')}</button></li>)}

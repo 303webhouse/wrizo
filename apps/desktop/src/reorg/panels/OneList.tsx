@@ -99,7 +99,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   const projectItems = (p: RailProject, sorts: boolean) => (): ContextMenuItem[] => [
     { label: t(isPinned(p.id) ? 'rowActUnpin' : 'rowActPin'), onSelect: () => { togglePin(p.id); bump((n) => n + 1); } },
     ...(roomOn && p.drawer ? [{ label: fill(t('reorgRoomOpen'), { name: p.name }), onSelect: () => { ctx.closeCascade(); openRoom(p.id, pathname); } }] : []),
-    ...(p.drawer && p.id !== NOTEBOOK ? [{ label: t('reorgBoxSettings'), onSelect: () => { setSaved(null); setBoxFor(p.id); } }] : []),
+    ...(p.drawer && p.id !== NOTEBOOK ? [{ label: t('olBoxSettings'), onSelect: () => { setSaved(null); setBoxFor(p.id); } }] : []),
     ...(p.drawer && p.id !== NOTEBOOK && plansOn(theme) ? [{ label: t('myPresetSave'), onSelect: () => { setSaved(null); setSaving(p.id); } }] : []),
     ...(sorts ? [null, ...(['changed', 'name', 'words'] as Sort[]).filter((s) => s !== sort).map((s): ContextMenuItem => ({ label: t(s === 'changed' ? 'olSortChanged' : s === 'name' ? 'olSortName' : 'olSortWords'), onSelect: () => setSort(s) }))] : []),
   ];
@@ -180,10 +180,10 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
       ) : at === 'boards' ? (
         <div className="wz-one-pages">
           {head(false)}
-          <div className="wz-one-held"><PlanPanel {...ctx} inList /></div>
+          <div className="wz-one-held"><PlanPanel {...ctx} inList zoneOnly={!project} /></div>
           <ul className="wz-one-folds">
             {others.filter((p) => boardsOf(p.id).length).map((p) => <Fold key={p.id} id={p.id} name={p.name} right={w.count(boardsOf(p.id).length, 'olBoardOne', 'olBoardMany')} open={openFold === p.id} onToggle={() => setOpenProject(openFold === p.id ? null : p.id)} projectId={p.id} menu={foldMenu(p)}>{() => boardsOf(p.id).map(entryRow)}</Fold>)}
-            {project && unfiledBoards.length > 0 && <Fold id="none" name={t('olNotIn')} right={w.count(unfiledBoards.length, 'olBoardOne', 'olBoardMany')} open={openFold === 'none'} onToggle={() => setOpenProject(openFold === 'none' ? null : 'none')}>{() => unfiledBoards.map(entryRow)}</Fold>}
+            {unfiledBoards.length > 0 && <Fold id="none" name={t('olNotIn')} right={w.count(unfiledBoards.length, 'olBoardOne', 'olBoardMany')} open={openFold === 'none'} onToggle={() => setOpenProject(openFold === 'none' ? null : 'none')}>{() => unfiledBoards.map(entryRow)}</Fold>}
           </ul>
         </div>
       ) : at === 'shelf' ? (

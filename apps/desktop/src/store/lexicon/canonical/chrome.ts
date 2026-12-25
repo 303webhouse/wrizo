@@ -1730,6 +1730,7 @@ export const CANONICAL_CHROME = {
   // THE ONE LIST (FIX; the menu review's piece E; Fable's brief, Dec 25). One set of words in every look (Fable, 4:05 am)
   olFind: 'Find a Page, a Board, a person',
   olFindShort: 'Find',
+  olBoxSettings: 'Box Settings',
   olJustNow: 'just now',
   olToday: 'today',
   olYesterday: 'yesterday',

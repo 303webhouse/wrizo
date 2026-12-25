@@ -9,7 +9,7 @@
 import { withHarness } from '../runtime-verify.mjs';
 // SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
 // and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
-import { newMine, newMineDoor, newHasMine, shutNew } from './one-list/doors.mjs';
+import { newMine, newMineDoor, newHasMine, shutNew, seedPreset } from './one-list/doors.mjs';
 
 process.env.WS_PLACE = '1';
 const WANT = 18;
@@ -52,7 +52,7 @@ const back = async (app, tab) => {
   return press(app, `#wz-tutor-tab-${tab}`, 900);
 };
 //> const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
-const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-onelist]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
+const docs = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-onelist], [data-new-doors]')"))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 1100); };
 const planHead = (app) => app.evalJs("(document.querySelector('.wz-plan-empty-head') || {}).textContent || null");
 
 await withHarness(async (app) => {
@@ -73,11 +73,14 @@ await withHarness(async (app) => {
     let worn = await open(app, 'pg-1');
     const tab = await back(app, 'plan');
     const head = await planHead(app), first = await look(app, '.wz-plan-empty-first');
-    ok(`PLAN an empty Plan says "This Page has no Plan yet." and its first door is a filled button${tag}`, worn === here && head === 'This Page has no Plan yet.' && !!first && first.solid, { worn, tab, head, first });
+    // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
+    //> ok(`PLAN an empty Plan says "This Page has no Plan yet." and its first door is a filled button${tag}`, worn === here && head === 'This Page has no Plan yet.' && !!first && first.solid, { worn, tab, head, first });
+    ok(`PLAN [successor] an empty Plan is her sentence and a line to type in, with no "nothing yet" head and no filled button${tag}`, worn === here && !head && !first && !!(await look(app, '[data-back-plan] [data-plan-add]')), { worn, tab, head, first });
 
     worn = await open(app, 'pg-1');
     //> const boards = await press(app, '[data-reorg-rail] [data-category="plan"]', 1100);
     // SUPERSEDED (FIX, Dec 25: the menu review's piece E - the Boards tab is the list, whose + New makes a Board at once; the dialog that asks stands in her Project's own list, opened from its box)
+    await app.evalJs("(() => { const W = window; const has = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').some((e) => e.id === 'pg-2'); if (!has) { const d = W.wrizoCreateDrawer('Board drawer'); const p = W.wrizoCreateBinder('A Doc', 'book', d.id); W.wrizoCreateJournalPage({ id: 'pg-2', text: 'A page in a Project', projectId: p.id, origin: 'project', source: 'page' }); W.wrizoFlushNow(); } return null; })()"); await open(app, 'pg-2', { room });
     const boards = await press(app, '[data-reorg-rail] .wz-reorg-where-item', 1100);
     //> const door = await press(app, '.wz-cascade-panel .wz-cascade-action-door', 1100);
     const door = await press(app, '.wz-reorg-list [data-new="board"]', 1100);
@@ -85,6 +88,7 @@ await withHarness(async (app) => {
     ok(`BOARD the New Board door asks first, in a dialog over the screen on a solid ground, the name in the app's face${tag}`, worn === here && !!scrim && scrim.position === 'fixed' && !!box && box.solid && box.edge >= 1 && !!name && name.face === ui, { worn, boards, door, scrim, box, name, ui });
 
     worn = await open(app, 'pg-1');
+    await seedPreset(app);
     await docs(app);
     //> const mineDoor = await press(app, '[data-new-kind="mine"]', 1100);
     const mineDoor = await newMine(app);
@@ -161,9 +165,9 @@ await withHarness(async (app) => {
     worn = await open(app, 'pg-1', { theme: id, plans: 1 });
     //>await docs(app);
     //> await tap("document.querySelector('[data-new-doors]') ? null : document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')");
-    await tap("document.querySelector('[data-onelist]') ? null : document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')");
+    await tap("document.querySelector('[data-onelist], [data-new-doors]') ? null : document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')");
     //> const m = await app.evalJs("!!document.querySelector('[data-new-kind=\"mine\"]')");
-    const m = await newHasMine(app);
+    await seedPreset(app); const m = await newHasMine(app);
     // PARKED, NOT DELETED (NOMAD, Dec 22, Plans in Nomad: Nomad has Plans now, as Machina, Arbor and Flux do). The former line, verbatim:
     //>ok(`OTHERS ${name}, even asked for: no three doors on an empty Plan, no My Presets`, worn.startsWith(`${id}|`) && h === null && !m, { worn, h, m });
     ok(`OTHERS ${name} [successor]: it has Plans too (Dec 22): the three doors on an empty Plan, and My Presets`, worn.startsWith(`${id}|`) && !!h && m, { worn, h, m });

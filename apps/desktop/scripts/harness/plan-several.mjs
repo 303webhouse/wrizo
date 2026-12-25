@@ -30,11 +30,13 @@ const J = (s) => JSON.stringify(s);
 const ENTRIES = "(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); return JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); })()";
 const ENTRY = (id) => `(${ENTRIES}).find((x) => x.id === ${J(id)}) || null`;
 const ROWTEXT = (id) => `((${ENTRY(id)})?.boxes || []).filter((b) => b.kind === 'text' && !b.deletedAt).map((b) => (b.text || '').split('\\n')[0])`;
+// SUPERSEDED (PRESETS-B, Dec 25: the Plan's small tools stand in the menu's head beside the × (Fable, Dec 25, 4:19 am)). As it stood:
+//> walkAt: ((w) => !w ? null : w.closest('[data-plan-presets-menu]') ? 'presets' : w.closest('[data-plan-board]') ? 'card' : 'elsewhere')(document.querySelector('[data-plan-walk]')) }))()`;
 const SHOWN = `(() => ({ rows: [...document.querySelectorAll('[data-back-plan] > .wz-back-plan-list > [data-plan-row]')].map((r) => { const n = r.querySelector('[data-plan-name]'); return (n && 'value' in n ? n.value : n?.textContent || '').trim(); }),
   ticks: document.querySelectorAll('[data-back-plan] [data-plan-tick]').length, count: (document.querySelector('[data-plan-count]')?.textContent || '').trim(),
   switcher: (document.querySelector('[data-plan-switcher] [data-plan-switch-name]')?.textContent || '').trim() || null, where: (document.querySelector('[data-plan-switcher] [data-plan-switch-where]')?.textContent || '').trim(),
   neu: !!document.querySelector('[data-plan-new]'), walk: !!document.querySelector('[data-plan-walk]'),
-  walkAt: ((w) => !w ? null : w.closest('[data-plan-presets-menu]') ? 'presets' : w.closest('[data-plan-board]') ? 'card' : 'elsewhere')(document.querySelector('[data-plan-walk]')) }))()`;
+  walkAt: ((w) => !w ? null : w.closest('[data-plan-presets-menu]') ? 'presets' : w.closest('#wz-tutor-tools') ? 'head' : w.closest('[data-plan-board]') ? 'card' : 'elsewhere')(document.querySelector('[data-plan-walk]')) }))()`;
 
 await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768);
@@ -126,7 +128,9 @@ await withHarness(async (app) => {
   const s1 = await app.evalJs(SHOWN);
   // SUPERSEDED (Fable, Dec 24; SCRIPT's drawn Plan for a Page, my order of Dec 23, 3:47 pm): the Walk stands with the Plan's own tools in its head, where a script's always stood, no longer inside the Presets row. The line as it stood, verbatim:
   //>ok('S1: a Page with one Plan - no switcher, "New Plan" is there, the Walk beside Presets', !s1.switcher && s1.neu && s1.rows.length === 3 && s1.walkAt === 'presets', J(s1));
-  ok('S1 [Dec 24 successor]: a Page with one Plan - no switcher, "New Plan" is there, the Walk in the Plan\'s head', !s1.switcher && s1.neu && s1.rows.length === 3 && s1.walkAt === 'card', J(s1));
+  // SUPERSEDED (PRESETS-B, Dec 25: the Plan's small tools stand in the menu's head beside the × (Fable, Dec 25, 4:19 am)). As it stood:
+  //> ok('S1 [Dec 24 successor]: a Page with one Plan - no switcher, "New Plan" is there, the Walk in the Plan\'s head', !s1.switcher && s1.neu && s1.rows.length === 3 && s1.walkAt === 'card', J(s1));
+  ok('S1 [Dec 25 successor]: a Page with one Plan - no switcher, "New Plan" is there, the Walk in the Plan\'s head', !s1.switcher && s1.neu && s1.rows.length === 3 && s1.walkAt === 'head', J(s1));
   const entries0 = await app.evalJs(`(${ENTRIES}).length`);
   await press('[data-plan-new]', 900);
   const made = await app.evalJs(`(() => { const all = ${ENTRIES}; const b = all.find((e) => e.pageType === 'board' && e.text === 'Plan 2'); if (!b) return null; const p = all.find((e) => e.id === ${J(page)});
@@ -200,7 +204,9 @@ await withHarness(async (app) => {
   //>ok('E1 [successor]: the export\'s line names the first Plan while another is showing; the Walk is offered on the first Plan only, on one line with Presets',
   //>  w1.switcher === 'Three Acts' && w1.walkAt === 'presets' && w1.seen && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
   ok('E1 [Dec 24 successor]: the export\'s line names the first Plan while another is showing; the Walk is offered on the first Plan only, can be pressed, and Presets comes after it',
-    w1.switcher === 'Three Acts' && w1.walkAt === 'card' && w1.seen && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
+    // SUPERSEDED (PRESETS-B, Dec 25: the Plan's small tools stand in the menu's head beside the × (Fable, Dec 25, 4:19 am)). As it stood:
+    //> w1.switcher === 'Three Acts' && w1.walkAt === 'card' && w1.seen && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
+    w1.switcher === 'Three Acts' && w1.walkAt === 'head' && w1.seen && w2.switcher === 'Plan 2' && !w2.walk && e1?.line === 'Include Plan in what goes out: Three Acts' && e1.off === false, J({ w1, w2, e1 }));
 
   // ---------------------------------------------------------------- SOURCES
   await open(page);

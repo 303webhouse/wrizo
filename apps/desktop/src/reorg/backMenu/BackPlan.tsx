@@ -27,6 +27,7 @@ import { PresetMeets } from './PresetMeets';
 import { addPlanRow, indentPlanRow, movePlanRow, outdentPlanRow, placePlanRow, planRows, planShape, renamePlanRow, titleOfText, withPlanShape } from './planOps';
 import { useRowDrag } from '../useRowDrag';
 import { usePublishing, useIncludePlan, setIncludePlan } from '../publishPick';
+import { HeadTool } from '../edge/PageEdge';
 import { menuTypeOf, setDocSetting } from '../docSettings';
 import { openWalk } from '../walk/walkDoor';
 import { walkSteps } from '../walk/stepModel';
@@ -314,6 +315,17 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
     navigate(toPartHref(into, boardId, r.boxId, r.title, getJournalEntry(pageId)?.pageType === 'script' ? 'screenplay' : null, true));
   };
 
+  const emptyBasics = rows.length === 0 && plans && canAdd && !series;
+  const addRow = (
+    <div className="wz-back-plan-add" data-plan-add-wrap={plans ? 'basics' : undefined}>
+      {plans && <span className="wz-back-plan-plus" aria-hidden="true">+</span>}
+      <input ref={addRef} type="text" className="wz-back-plan-input" data-plan-add="" value={adding} disabled={!canAdd}
+        placeholder={series ? t('planSeriesAdd') : plans ? t('planAddHint') : t('reorgPlanAdd')} aria-label={t('reorgPlanAdd')}
+        onChange={(e) => setAdding(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+    </div>
+  );
+
   const planTools = (
       <div className="wz-plan-top" data-plan-top="">
         <button type="button" className="wz-plan-icon" data-plan-full="" disabled={!planBoard} aria-label={t('reorgSplitFull')} title={t('reorgSplitFull')} onClick={openFull}><PlanIcon name="full" /></button>
@@ -327,10 +339,13 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
       {!drawn && planTools}
       {drawn && (
         <div className="wz-plan-head" data-plan-head="" data-plan-board={planBoard?.id}>
-          {several ? <PlanSwitcher t={t} plans={choices} showing={snap.boardId} onChoose={choosePlan} onNew={newPlan} /> : <span className="wz-plan-head-name" data-plan-board-name="">{planName || t(script ? 'scriptStructure' : 'reorgBackPlan')}</span>}
-          {planTools}
-          {plans && planBoard && !series && !several && <button type="button" className="wz-plan-icon" data-plan-new="" disabled={!canAdd} aria-label={t('planNew')} title={t('planNew')} onClick={newPlan}>+</button>}
-          {!series && <PresetsMenu t={t} play={plays} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, sets: GENRE_SETS } : {})} />}
+          {several ? <PlanSwitcher t={t} plans={choices} showing={snap.boardId} onChoose={choosePlan} onNew={newPlan} /> : <span className="wz-plan-head-name" data-plan-board-name="" data-fallback={!planName || planName === t(script ? 'scriptStructure' : 'reorgBackPlan') ? '' : undefined}>{planName || t(script ? 'scriptStructure' : 'reorgBackPlan')}</span>}
+          {/* the window mark, the split mark and the presets stand in the menu's head beside the ×, and the word under it that said the head again goes (Fable, Dec 25, 4:19 am); Nomad has no such head and keeps them here */}
+          <HeadTool side="right"><span className="wz-plan-headtools" data-plan-head-tools="">
+            {planTools}
+            {plans && planBoard && !series && !several && <button type="button" className="wz-plan-icon" data-plan-new="" disabled={!canAdd} aria-label={t('planNew')} title={t('planNew')} onClick={newPlan}>+</button>}
+            {!series && <PresetsMenu t={t} mark kind={menuTypeOf(entry.id)} play={plays} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, sets: GENRE_SETS } : {})} />}
+          </span></HeadTool>
         </div>
       )}
       {planBoard && !several && !drawn && (
@@ -364,12 +379,11 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           </label>
         );
       })()}
-      {rows.length === 0 && plans && canAdd && !series ? (
+      {emptyBasics ? (
+        /* an empty Plan: her sentence, one line to type in, then From a Preset and From My Sections; no "nothing yet" and no button that only does what the line does (Fable, Dec 25, 3:11 am) */
         <div className="wz-plan-empty" data-back-plan-empty="" data-plan-empty-basics="">
-          <svg className="wz-plan-empty-mark" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1"><rect x="2" y="3" width="5" height="5" /><rect x="2" y="14" width="5" height="5" /><path d="M10 5.5h12M10 16.5h12M4.5 8v6" /></svg>
-          <div className="wz-plan-empty-head" data-plan-empty-head="">{t('planEmptyHead')}</div>
           <p className="wz-plan-empty-line" data-plan-empty-line="">{t('planEmptyLine')}</p>
-          <button type="button" className="wz-plan-empty-btn wz-plan-empty-first" data-plan-empty-type="" onClick={() => addRef.current?.focus()}><span aria-hidden="true">+</span>{t('planEmptyType')}</button>
+          {addRow}
           <button type="button" className="wz-plan-empty-btn" data-plan-empty-preset="" onClick={() => setPresetsAsk((n) => n + 1)}>{t('planEmptyPreset')}</button>
           <button type="button" className="wz-plan-empty-btn" data-plan-empty-sections="" disabled={!hasSections} title={hasSections ? undefined : t('planSecNone')} onClick={() => setSectionsOpen(true)}>{t('planEmptySections')}</button>
         </div>
@@ -457,6 +471,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
       {series && <div className="wz-plan-count" data-plan-count="">{t('planSeriesFoot').replace('{project}', project?.name ?? '')}</div>}
       {plans && !series && !script && rows.length > 0 && (() => {
         const have = rows.filter((r) => !r.isPin && !r.isInk && !!partOfRow(snap.boardId, r.boxId, docNow)).length;
+        if (!have) return null;   // no zeros (the menu review, rule 3): the count comes with the first row that has its Section
         const count = (rows.length === 1 ? t('planFootCountOne') : t('planFootCount')).replace('{n}', String(have)).replace('{total}', String(rows.length));
         return <div className="wz-plan-count" data-plan-count="">{several ? t('planFootShowing').replace('{count}', count) : count}</div>;
       })()}
@@ -474,14 +489,9 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           <button type="button" onClick={() => { undo.run(); setUndo(null); }}>{t('graftUndo')}</button>
         </div>
       )}
-      {!series && !drawn && <PresetsMenu t={t} play={plays} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, beside: walk, sets: GENRE_SETS } : {})} />}
-      <div className="wz-back-plan-add" data-plan-add-wrap={plans ? 'basics' : undefined}>
-        {plans && <span className="wz-back-plan-plus" aria-hidden="true">+</span>}
-        <input ref={addRef} type="text" className="wz-back-plan-input" data-plan-add="" value={adding} disabled={!canAdd}
-          placeholder={series ? t('planSeriesAdd') : plans ? t('planAddHint') : t('reorgPlanAdd')} aria-label={t('reorgPlanAdd')}
-          onChange={(e) => setAdding(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
-      </div>
+      {!series && !drawn && <PresetsMenu t={t} kind={menuTypeOf(entry.id)} play={plays} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, beside: walk, sets: GENRE_SETS } : {})} />}
+      {!emptyBasics && addRow}
+      {plans && !series && rows.length > 0 && drawn && <button type="button" className="wz-plan-from" data-plan-from-preset="" onClick={() => setPresetsAsk((n) => n + 1)}>{t('planEmptyPreset')}<span aria-hidden="true">›</span></button>}
       {meeting && <PresetMeets script={script} preset={t(meeting.name)} plan={planName || t('graftPlanBoard')} have={rows.length} adding={meeting.rows.length} onPick={meet} onClose={() => setMeeting(null)} />}
       {plans && sectionsOpen && <PlanFromSections pageId={pageId} onMake={makeFromSections} onClose={() => setSectionsOpen(false)} />}
       {plans && mineOpen && (

@@ -160,14 +160,22 @@ await withHarness(async (app) => {
   await openPlan(app, p2, { plans: '1' });
   const s1 = await app.evalJs(`(() => { const box = document.querySelector('[data-plan-empty-basics]'); return { on: localStorage.getItem('wrizo-plans'), head: ${txt('[data-plan-empty-head]')}, line: ${txt('[data-plan-empty-line]')}, doors: box ? [...box.querySelectorAll('button')].map((b) => (b.textContent || '').replace(/^\\s*\\+\\s*/, '').trim()) : [], oldLine: !!document.querySelector('.wz-back-quiet[data-back-plan-empty]'), theme: document.documentElement.getAttribute('data-theme') }; })()`);
   const page2 = await app.evalJs(ENTRY(p2));
-  ok('S1a: switch ON, an empty Plan on a born Page says "This Page has no Plan yet." and the one line, then three doors in order; looking saves no board', s1.on === '1' && s1.theme === 'machina' && s1.head === W.head && s1.line === W.line && J(s1.doors) === J(W.doors) && !s1.oldLine && !page2.planBoardId, J({ s1, board: page2.planBoardId || null }));
+  // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
+  //> ok('S1a: switch ON, an empty Plan on a born Page says "This Page has no Plan yet." and the one line, then three doors in order; looking saves no board', s1.on === '1' && s1.theme === 'machina' && s1.head === W.head && s1.line === W.line && J(s1.doors) === J(W.doors) && !s1.oldLine && !page2.planBoardId, J({ s1, board: page2.planBoardId || null }));
+  ok('S1a [successor]: switch ON, an empty Plan on a born Page says the one line with no "nothing yet" head, then two doors in order; looking saves no board', s1.on === '1' && s1.theme === 'machina' && !s1.head && s1.line === W.line && J(s1.doors) === J(W.doors.slice(1)) && !s1.oldLine && !page2.planBoardId, J({ s1, board: page2.planBoardId || null }));
   const seen = [];
-  for (const sel of ['[data-plan-empty-type]', '[data-plan-empty-preset]', '[data-plan-empty-sections]']) seen.push(await reached(app, sel));
-  await press(app, '[data-plan-empty-type]');
+  // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
+  //> for (const sel of ['[data-plan-empty-type]', '[data-plan-empty-preset]', '[data-plan-empty-sections]']) seen.push(await reached(app, sel));
+  for (const sel of ['[data-plan-add]', '[data-plan-empty-preset]', '[data-plan-empty-sections]']) seen.push(await reached(app, sel));
+  // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
+  //> await press(app, '[data-plan-empty-type]');
+  await press(app, '[data-plan-add]');
   const caret = await app.evalJs("document.activeElement && document.activeElement.hasAttribute('data-plan-add')");
   await press(app, '[data-plan-empty-preset]');
   const list = await app.evalJs("!!document.querySelector('[data-plan-preset-list]')");
-  ok('S1b: all three doors are seen and reached by a real pointer; Type the First Row puts the caret in the add field and From a Preset opens the Presets list', seen.every(Boolean) && caret === true && list === true, J({ seen, caret, list }));
+  // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
+  //> ok('S1b: all three doors are seen and reached by a real pointer; Type the First Row puts the caret in the add field and From a Preset opens the Presets list', seen.every(Boolean) && caret === true && list === true, J({ seen, caret, list }));
+  ok('S1b [successor]: the line and both doors are seen and reached by a real pointer; a press on the line puts the caret in it and From a Preset opens the Presets list', seen.every(Boolean) && caret === true && list === true, J({ seen, caret, list }));
   await press(app, '[data-plan-presets]');   // the list closed again (the toggle is the Presets button's own; closing it is not under test)
   const s2 = await app.evalJs(`(() => { const w = document.querySelector('[data-plan-add-wrap]'); const plus = w && w.querySelector('.wz-back-plan-plus'); const inp = w && w.querySelector('[data-plan-add]'); if (!plus || !inp) return null; const a = plus.getBoundingClientRect(), b = inp.getBoundingClientRect(); return { ph: inp.getAttribute('placeholder'), plus: plus.textContent, left: a.right <= b.left + 1, sameRow: Math.abs((a.top + a.height / 2) - (b.top + b.height / 2)) < 8, hidden: plus.getAttribute('aria-hidden') }; })()`);
   ok('S2a: the add field has the "+" mark before it (to its left, on its row) and the words "Type a row, Enter for the next"', !!s2 && s2.ph === W.hint && s2.plus === '+' && s2.left && s2.sameRow, J(s2));

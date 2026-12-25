@@ -6,8 +6,11 @@
 //   S5  one Ruler: the strip's lays it, and the foot's is unseen
 //   S6  New Card makes a Card; A Page opens the list of her Pages
 //   S7  the die keeps chance only: no Terrain tab on a Map
-//   S8  in 3D, taking a brush lays the Map flat where 3D moves the ground (Ink and Wash), and leaves it raised where 3D only lights it
+//   S8  in 3D, where 3D stands the ground up (Ink and Wash), a brush lays it flat and it stands up again as she puts the tool away, her saved view untouched; 3D pressed with a brush in hand puts it down;
+//       where 3D only lights the ground, it stays raised
 //   S9  Rail Names off: a tip names a square on the keyboard's focus; on: each square wears its word
+//   S10 where the side menu stands: beside the strip where the Pen opens it (Machina, Arbor, Flux), over it in Nomad
+//   S11 the keys: Ctrl + [ to the first square, arrows along it, Enter takes one
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-tools-strip-dec25. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-tools-strip-dec25.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -33,10 +36,10 @@ await withHarness(async (app) => {
   const state = () => ev(`(() => ({ tools: [...document.querySelectorAll('[data-map-tool]')].map((b) => b.dataset.mapTool).join(), lit: [...document.querySelectorAll('[data-map-tool][aria-pressed="true"]')].map((b) => b.dataset.mapTool).join(),
     column: [...document.querySelectorAll('[data-draw-tool]')].map((b) => b.dataset.drawTool).join(), pen: document.querySelector('.wz-board-ink-sheet')?.dataset.ink === 'true', menu: document.querySelector('.wz-sliver')?.dataset.open ?? null }))()`);
 
-  const board = async (kind, { w = 1366, h = 768, land = false } = {}) => {
+  const board = async (kind, { w = 1366, h = 768, land = false, theme = 'machina' } = {}) => {
     await app.emulateDpr(1, w, h);
     await ev("location.hash = '#/'; null"); await sleep(300);
-    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page: 'dark', fade: 'on' }))}); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1#/'); null`);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page: 'dark', fade: 'on' }))}); localStorage.setItem('wrizo-theme', ${J(theme)}); history.replaceState(null, '', '/?reorg=1#/'); null`);
     await ev('window.__was = 1; null');
     await app.reload();
     await until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateProject === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);
@@ -123,10 +126,21 @@ await withHarness(async (app) => {
   await press('[data-map-pick="ink"]', 2500);
   await press('[data-map-view="3d"]', 2500);
   const raised = await pressed('3d');
+  const saved = () => ev("(() => { window.wrizoFlushNow?.(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'ms-b'); return (e?.boxes ?? []).find((b) => b.kind === 'board-meta')?.land?.view ?? null; })()");
   await press(tool('river'), 1800);
   const flat = await pressed('2d');
-  await shot('flat-again-1366');
-  ok('S8 in 3D a brush lays the Map flat where 3D moves the ground (Ink and Wash), and leaves it raised where 3D only lights it', lit === 'true' && raised === 'true' && flat === 'true', { lit, raised, flat });
+  const kept = await saved();
+  await shot('flat-for-the-river-1366');
+  await press(tool('river'), 1800);
+  const back = await pressed('3d');
+  await press(tool('river'), 1800);
+  await press('[data-map-view="3d"]', 1800);
+  const chosen = { three: await pressed('3d'), lit: (await state()).lit };
+  await press(tool('river'), 1800);
+  await press('[data-map-view="2d"]', 900);   // 2D chosen while the brush holds it flat: hers to keep
+  await press(tool('river'), 1800);
+  chosen.two = { flat: await pressed('2d'), saved: await saved() };
+  ok('S8 where 3D stands the ground up, a brush lays it flat and it stands up again as she puts it away, her saved view untouched; 3D with a brush in hand puts it down; where 3D only lights, it stays raised', lit === 'true' && raised === 'true' && flat === 'true' && kept === '3d' && back === 'true' && chosen.three === 'true' && chosen.lit === '' && chosen.two.flat === 'true' && chosen.two.saved === null, { lit, raised, flat, kept, back, chosen });
 
   await board('map');
   await ev("window.wrizoPrefs.set('railNames', { on: false }); null"); await sleep(600);
@@ -139,9 +153,50 @@ await withHarness(async (app) => {
   await shot('named-1366');
   await ev("window.wrizoPrefs.set('railNames', { on: false }); null");
   ok('S9 Rail Names off: a tip names a square on the keyboard\'s focus; on: each square wears its word', tip.focus === 'shape' && tip.tip === 'Shape' && !tip.named && words.named && words.tips === 0 && words.words.join('|') === 'Land|Shape|River|Place|Road|Border|Name|Pen|Ruler|New Card|A Page', { tip, words });
+
+  // PARKED (MAPS, Dec 25, the menus joined: in the Board's frame a Map's left menu is its Ink; it stands beside the strip, opened by Pen, and there is no handle to open it by), verbatim:
+  //>// a menu lies over the map and its tools: never under them
+  //>await board('map');
+  //>await press('.wz-sliver-grip', 1400);
+  //>const over = await ev(`(() => { const m = document.querySelector('.wz-sliver-panel')?.getBoundingClientRect(); if (!m) return null;
+  //>  const under = [...document.querySelectorAll('[data-map-tool]')].map((b) => { const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return x > m.left && x < m.right && y > m.top && y < m.bottom ? { tool: b.dataset.mapTool, menu: !!document.elementFromPoint(x, y)?.closest('.wz-sliver') } : null; }).filter(Boolean);
+  //>  return { open: document.querySelector('.wz-sliver')?.getAttribute('data-open'), squares: under.length, onTop: under.filter((u) => !u.menu).map((u) => u.tool) }; })()`);
+  //>await shot('menu-open-1366');
+  //>ok('S10 the side menu, opened, lies over the strip: none of its squares is drawn over the menu', over && over.open === 'true' && over.squares > 0 && over.onTop.length === 0, over);
+  // (MAPS) where the menu stands against the strip: in Machina, Arbor and Flux the Pen opens Ink beside it; in Nomad, whose menus are the old ones, the handle's menu lies over it
+  const STAND = `(() => { const s = document.querySelector('.wz-sliver'), m = document.querySelector('.wz-sliver-panel'); if (!s || !m) return null; const r = m.getBoundingClientRect();
+    const squares = [...document.querySelectorAll('[data-map-tool]')].map((b) => { const q = b.getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+      return { tool: b.dataset.mapTool, own: !!t && b.contains(t), menu: !!t && !!t.closest('.wz-sliver'), under: q.right > r.left && q.left < r.right && q.bottom > r.top && q.top < r.bottom }; });
+    return { open: s.dataset.open, n: squares.length, under: squares.filter((x) => x.under).map((x) => x.tool), blocked: squares.filter((x) => !x.own).map((x) => x.tool), onTop: squares.filter((x) => x.under && !x.menu).map((x) => x.tool) }; })()`;
+  const beside = {};
+  for (const theme of ['machina', 'plateau', 'flux']) {
+    await board('map', { theme });
+    await press(tool('pen'), 1600); const open = await ev(STAND), pen = (await state()).pen;
+    if (theme === 'machina') await shot('menu-open-1366');
+    await press(tool('river'), 1600); const tooled = await state();
+    await press(tool('river'), 1600); const back = await state();
+    await press(tool('pen'), 1400); const shut = await state();
+    beside[theme] = { open, pen, tooled: [tooled.menu, tooled.pen], back: [back.menu, back.pen], shut: [shut.menu, shut.pen] };
+  }
+  ok('S10b in Machina, Arbor and Flux the Pen opens Ink beside the strip, on none of its squares; a tool takes the pen and the menu, putting it down gives both back; Pen again shuts it',
+    Object.values(beside).every((b) => b.open && b.open.open === 'true' && b.pen && b.open.n === 11 && b.open.under.length === 0 && b.open.blocked.length === 0 && J(b.tooled) === J(['false', false]) && J(b.back) === J(['true', true]) && J(b.shut) === J(['false', false])), beside);
+  await board('map', { theme: 'nomad' });
+  await press('.wz-sliver-grip', 1400);
+  const over = await ev(STAND);
+  ok('S10c in Nomad the side menu, opened, lies over the strip: none of its squares is drawn over it', !!over && over.open === 'true' && over.under.length > 0 && over.onTop.length === 0, over);
+  // the keys, as on a Board (Fable, Dec 25, 4:00 am: Ctrl + [ puts her on the strip's first square, the arrows move, Enter presses)
+  await board('map');
+  const key = async (key, code, vk, { modifiers = 0, text } = {}) => { await app.cdp('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key, code, windowsVirtualKeyCode: vk, modifiers, text }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, modifiers }); await sleep(300); };
+  const on = () => ev('document.activeElement?.dataset?.mapTool ?? null');
+  await key('[', 'BracketLeft', 219, { modifiers: 2 }); const first = await on();
+  await key('ArrowDown', 'ArrowDown', 40); const second = await on();
+  await key('ArrowUp', 'ArrowUp', 38); await key('ArrowUp', 'ArrowUp', 38); const round = await on();
+  await key('ArrowDown', 'ArrowDown', 40); await key('ArrowDown', 'ArrowDown', 40);
+  await key('Enter', 'Enter', 13, { text: '\r' }); await sleep(1200); const taken = await state();
+  ok('S11 Ctrl + [ puts her on the first square, the arrows move along the strip and round it, Enter takes the one she is on', first === 'land' && second === 'shape' && round === 'page' && taken.lit === 'shape' && taken.column.split(',').length === 7, { first, second, round, taken });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
 const fails = checks.filter((c) => !c.pass).length;
-console.log(fails || checks.length !== 9 ? `\nMAP-TOOLS-STRIP-DEC25 VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nMAP-TOOLS-STRIP-DEC25 VERIFY: PASS (${checks.length} checks)`);
-process.exit(fails || checks.length !== 9 ? 1 : 0);
+console.log(fails || checks.length !== 12 ? `\nMAP-TOOLS-STRIP-DEC25 VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nMAP-TOOLS-STRIP-DEC25 VERIFY: PASS (${checks.length} checks)`);
+process.exit(fails || checks.length !== 12 ? 1 : 0);

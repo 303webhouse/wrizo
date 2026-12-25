@@ -140,7 +140,9 @@ await withHarness(async (app) => {
   // ok('C6-S [successor] the empty-Plan line shows for a Page whose Plan has no row', emptyLine === "Nothing is in this doc's plan.", { emptyLine });
   // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so an empty Plan says so and offers three ways to begin). The former lines, verbatim:
   //>ok('C6-S [successor] the empty-Plan line shows for a Page whose Plan has no row', emptyLine === "Nothing is in this page's plan.", { emptyLine });
-  ok('C6-S [successor 2] the empty Plan shows for a Page whose Plan has no row: it says it has no Plan yet and offers three ways to begin', (emptyLine || '').startsWith('This Page has no Plan yet.') && ['Type the First Row', 'From a Preset', 'From My Sections'].every((w) => (emptyLine || '').includes(w)), { emptyLine });
+  // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+  //> ok('C6-S [successor 2] the empty Plan shows for a Page whose Plan has no row: it says it has no Plan yet and offers three ways to begin', (emptyLine || '').startsWith('This Page has no Plan yet.') && ['Type the First Row', 'From a Preset', 'From My Sections'].every((w) => (emptyLine || '').includes(w)), { emptyLine });
+  ok('C6-S [successor 3] the empty Plan says what a Plan is, gives a line to type in, and offers From a Preset and From My Sections', (emptyLine || '').startsWith('A Plan is what you mean to write.') && ['From a Preset', 'From My Sections'].every((w) => (emptyLine || '').includes(w)) && (await app.evalJs("!!document.querySelector('[data-back-plan-empty] [data-plan-add]')")), { emptyLine });
 
   // PARKED, NOT DELETED (PRESETS-B, Nov 30; Nick's Nov 30 review, section 10, as Fable ordered it at 3:00 pm: "Every Board that isn't the Plan Board is listed in Sources"; the Wrizors' Plan frame shows the Plan Board alone).
   // The Nov 21 ruling these held (other boards' cards as groups below the Plan's rows) is superseded. The old lines, verbatim, then their successors.

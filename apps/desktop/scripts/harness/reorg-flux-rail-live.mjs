@@ -42,6 +42,9 @@
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/reorg-flux-rail-live.mjs
 process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E - the rail's pop-outs are the one list): Box Settings is asked from a Project's menu; Recent and its sort are gone; a Shelf row's acts are its ⋯; the list is 360 to 560 wide.
+// Each old line is kept verbatim (//>) with its successor.
+import { boxHead, rowMenu, shutMenu } from './one-list/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -188,7 +191,8 @@ await withHarness(async (app) => {
   const page1 = await app.evalJs(PAGE);
 
   // ---- Box settings ----
-  await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
+  //> await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
+  await boxHead(app); await sleep(400);
   const bs = await app.evalJs("(() => ({ swatches: [...document.querySelectorAll('.wz-reorg-swatches [data-swatch]')].map((b) => [String(b.getAttribute('data-swatch')).toUpperCase(), (b.textContent || '').trim(), b.getAttribute('title')]), own: (document.querySelector('.wz-reorg-own-colour')?.innerText || '').trim() }))()");
   const codes = await app.evalJs("[...document.querySelectorAll('.wz-reorg-swatches [data-swatch]')].map((b) => { const s = getComputedStyle(b); return [(b.textContent || '').trim(), s.backgroundColor, s.webkitTextFillColor || s.color]; })");
   ok('R14 each swatch\'s code holds 4.5:1 against that swatch\'s own colour', Array.isArray(codes) && codes.length === 6 && codes.every((c) => !!c[0] && contrast(c[2], c[1]) >= 4.5), (codes || []).map((c) => [...c, Math.round(contrast(c[2], c[1]) * 100) / 100]));
@@ -239,7 +243,9 @@ await withHarness(async (app) => {
     && !!x.goal && x.goal.width === '1px' && !!x.goal.ground && contrast(x.goal.edge, x.goal.ground) >= 3
     && x.sort.length >= 2 && x.sort.every((b) => b.bg === 'rgba(0, 0, 0, 0)')
     && Array.isArray(sortSide) && sortSide.filter((b) => b.pressed === 'true').length === 1 && sortSide.every((b) => !/underline/.test(b.line) && b.shadow === 'none' && b.pad >= 5 && b.width >= 2 && (b.pressed === 'true' ? b.left === ORANGE : /rgba\(0, 0, 0, 0\)|transparent/.test(b.left)));
-  ok('R10-3 [successor] in DOCS the Session\'s fold has no button face, its rows read 4.5:1, its Quota field has a 3:1 edge; Recent\'s sort is words, the chosen one\'s own left side orange, none underlined', sided(sess), { sess, sortSide });
+  //> ok('R10-3 [successor] in DOCS the Session\'s fold has no button face, its rows read 4.5:1, its Quota field has a 3:1 edge; Recent\'s sort is words, the chosen one\'s own left side orange, none underlined', sided(sess), { sess, sortSide });
+  //> ok('R10-4 [successor] the Session\'s fold wears the column\'s fill, its rows read 4.5:1, its Quota field has a 3:1 edge (Recent and its sort are gone)', !!sess && sess.open === 'true' && !!sess.foldBg && sess.foldBg !== 'rgba(0, 0, 0, 0)' && sess.foldBorder === '0px' && sess.rows.length >= 2 && sess.rows.every((r) => !!r.ink && !!r.ground && contrast(r.ink, r.ground) >= 4.5) && !!sess.goal && sess.goal.width === '1px' && !!sess.goal.ground && contrast(sess.goal.edge, sess.goal.ground) >= 3, sess);
+  ok('R10-5 [successor] the Session\'s fold opens with rows that read 4.5:1 and a Quota field with a 3:1 edge (the fold\'s own ground is the Settings pane\'s; Recent and its sort are gone)', !!sess && sess.open === 'true' && sess.foldBorder === '0px' && sess.rows.length >= 2 && sess.rows.every((r) => !!r.ink && !!r.ground && contrast(r.ink, r.ground) >= 4.5) && !!sess.goal && sess.goal.width === '1px' && !!sess.goal.ground && contrast(sess.goal.edge, sess.goal.ground) >= 3, sess);
 
   // ---- the two counts the pop-outs' heads state ----
   await app.evalJs(door('reorg-unfiled')); await sleep(700);
@@ -270,7 +276,8 @@ await withHarness(async (app) => {
   ok('R12 [successor] PROJECTS and SHELF carry their true count and hover hint', drivesCount !== null && orphansCount !== null && nD >= 2 && nO >= 1 && !!dr && !!or && dr.reading === pad2(nD) && dr.hint === driveHint && or.reading === pad2(nO) && or.hint === orphanHint, { drivesCount, orphansCount, dr: dr && [dr.reading, dr.hint], or: or && [or.reading, or.hint], driveHint, orphanHint });
 
   // ---- the Wrizors' pass 1: every count against its own list ----
-  const LISTS = { 'reorg-docs': '.wz-reorg-recent-rows > li', 'reorg-projects': '.wz-reorg-row', 'reorg-unfiled': '.wz-reorg-unfiled-row', plan: '.wz-section-row', journal: '.wz-cascade-list-item' };
+  //> const LISTS = { 'reorg-docs': '.wz-reorg-recent-rows > li', 'reorg-projects': '.wz-reorg-row', 'reorg-unfiled': '.wz-reorg-unfiled-row', plan: '.wz-section-row', journal: '.wz-cascade-list-item' };
+  const LISTS = { 'reorg-docs': '[data-onelist] [data-this-project] > li:not([data-deep])', 'reorg-projects': '.wz-reorg-row', 'reorg-unfiled': '[data-onelist] .wz-one-held .wz-one-row', plan: '.wz-section-row', journal: '.wz-cascade-list-item' };   // [successor: Pages lists this Project's rows and folds the rest, each fold saying its count]
   const openDoor = async (cat) => {
     if (!(await app.evalJs(`!!document.querySelector('.wz-cascade-panel[data-visible="true"][data-category="${cat}"]:not([data-leaving="true"])')`))) await app.evalJs(door(cat));
     await sleep(700);
@@ -290,9 +297,11 @@ await withHarness(async (app) => {
   const reads = {};
   for (const cat of Object.keys(LISTS)) {
     await openDoor(cat);
+    // SUPERSEDED (FIX, Dec 25: the one list): the last line of the reading below (inside its quotes, so parked here), verbatim:
+    //> return { where: (p.querySelector('.wz-sections-place-name') || {}).textContent || null, n: folded || p.querySelectorAll(${q(LISTS[cat])}).length, head: h ? Number(h.textContent) : null, reading: o ? o.textContent.trim() : null, hint: b.getAttribute('title'), trash: /in the Trash/.test(p.innerText || '') }; })()`);
     reads[cat] = await app.evalJs(`(() => { const b = document.querySelector('[data-reorg-rail] [data-category="${cat}"]'), p = document.querySelector('.wz-cascade-panel[data-category="${cat}"]:not([data-leaving="true"])'); if (!b || !p) return null; const o = b.querySelector('.wz-strip-readout'), h = p.querySelector('[data-reorg-count]');
       const folded = ${cat === 'plan'} ? [...p.querySelectorAll('.wz-set-count')].reduce((s, e) => s + Number(e.textContent), 0) : 0;   // DRIVER FIX (Nov 23): CIRCUITS folds a set that is not the current one, so its head states the rows. No assertion changes.
-      return { where: (p.querySelector('.wz-sections-place-name') || {}).textContent || null, n: folded || p.querySelectorAll(${q(LISTS[cat])}).length, head: h ? Number(h.textContent) : null, reading: o ? o.textContent.trim() : null, hint: b.getAttribute('title'), trash: /in the Trash/.test(p.innerText || '') }; })()`);
+      return { where: (p.querySelector('.wz-sections-place-name') || {}).textContent || null, n: (folded || p.querySelectorAll(${q(LISTS[cat])}).length) + (${cat === 'reorg-docs'} ? [...p.querySelectorAll('.wz-one-fold-head .wz-one-right')].reduce((s, e) => s + (parseInt(e.textContent, 10) || 0), 0) : 0), head: h ? Number(h.textContent) : null, reading: o ? o.textContent.trim() : null, hint: b.getAttribute('title'), trash: /in the Trash/.test(p.innerText || '') }; })()`);
   }
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: page, project, board, Journal in the hints): the original, verbatim:
   // const hintFor = { 'reorg-docs': (n) => `${n} ${n === 1 ? 'doc' : 'docs'}`, 'reorg-projects': (n) => `${n} ${n === 1 ? 'drive' : 'drives'}`, 'reorg-unfiled': (n) => (n === 1 ? '1 doc or circuit not filed in a drive' : `${n} docs and circuits not filed in a drive`), plan: (n) => `${n} ${n === 1 ? 'circuit' : 'circuits'} in this drive`, journal: (n) => `${n} ${n === 1 ? 'doc' : 'docs'} in the Log` };
@@ -314,7 +323,8 @@ await withHarness(async (app) => {
   //   ok('R17 the pop-out\'s and Recent\'s scrollbar thumb is #5F8F95', Array.isArray(bars) && bars.every((c) => /^rgb\(95, 143, 149\)/.test(c)), bars);
   const bars2 = await app.evalJs(`(() => { const thumb = (e) => { if (!e) return null; const p = document.createElement('i'); p.style.cssText = 'color:var(--wz-sb-thumb);position:absolute;'; e.appendChild(p); const c = getComputedStyle(p).color; p.remove(); return { thumb: c, sc: getComputedStyle(e).scrollbarColor }; };
     return [thumb(document.querySelector('.wz-cascade-panel[data-category="reorg-docs"]')), thumb(document.querySelector('.wz-reorg-recent-rows'))]; })()`);
-  ok('R17-B the pop-out\'s and Recent\'s scrollbar thumb is #5F8F95 (--wz-sb-thumb, drawn by ::-webkit-scrollbar: scrollbar-color auto, no arrows)', Array.isArray(bars2) && bars2.every((b) => !!b && /^rgb\(95, 143, 149\)/.test(b.thumb) && b.sc === 'auto'), bars2);
+  //> ok('R17-B the pop-out\'s and Recent\'s scrollbar thumb is #5F8F95 (--wz-sb-thumb, drawn by ::-webkit-scrollbar: scrollbar-color auto, no arrows)', Array.isArray(bars2) && bars2.every((b) => !!b && /^rgb\(95, 143, 149\)/.test(b.thumb) && b.sc === 'auto'), bars2);
+  ok('R17-C [successor] the list\'s scrollbar thumb is #5F8F95 (--wz-sb-thumb, drawn by ::-webkit-scrollbar: scrollbar-color auto, no arrows)', Array.isArray(bars2) && !!bars2[0] && /^rgb\(95, 143, 149\)/.test(bars2[0].thumb) && bars2[0].sc === 'auto', bars2);
   const recent = await app.evalJs("[...document.querySelectorAll('.wz-reorg-recent-rows > li')].map((li) => ({ title: (li.querySelector('.wz-reorg-list-title')?.textContent || '').trim(), meta: (li.querySelector('.wz-reorg-row-meta')?.textContent || '').trim(), here: li.getAttribute('aria-current') }))");
   // PARKED 2026-12-02 (POLISH, the Pages pop-out move: Page defaults and the Session are SETTINGS' now and "+ New Board" is the Boards pop-out's own door, Nick's yes Nov 30; Fable's Dec 2 12:56 pm entry). The line as they stood, verbatim; live successor below:
   // await app.evalJs("document.querySelector('.wz-cascade-panel [data-session-fold]')?.click(); null"); await sleep(350);
@@ -330,12 +340,17 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nick, Dec 4: icons before words; Fable, 8:32 pm: Flux's Board views and Shelf acts become icons). flux-icons-dec4.mjs reads the pop-up. The line(s) as they stood, verbatim:
   // const named = await app.evalJs("(() => { const f = document.querySelector('[data-unfiled-file]'), t = document.querySelector('[data-unfiled-trash]'); return f && t ? [(f.innerText || '').trim(), (t.innerText || '').trim()] : null; })()");
   // ok('R22 an orphan row\'s two buttons show their names: File, Trash', !!named && named[0] === 'File' && named[1] === 'Trash', named);
-  const named = await app.evalJs("(() => { const f = document.querySelector('[data-unfiled-file]'), t = document.querySelector('[data-unfiled-trash]'); return f && t ? [f, t].map((b) => ({ words: (b.innerText || '').trim(), icon: !!b.querySelector('svg') && b.querySelector('svg').getBoundingClientRect().width >= 10, name: b.getAttribute('aria-label') || '' })) : null; })()");
-  ok('R22 [successor] an orphan row\'s two buttons are icons, named to a screen reader: File ..., Move ... to the Trash', !!named && named.length === 2 && named.every((b) => b.icon && !b.words && !!b.name) && /file/i.test(named[0].name) && /trash/i.test(named[1].name), named);
+  //> const named = await app.evalJs("(() => { const f = document.querySelector('[data-unfiled-file]'), t = document.querySelector('[data-unfiled-trash]'); return f && t ? [f, t].map((b) => ({ words: (b.innerText || '').trim(), icon: !!b.querySelector('svg') && b.querySelector('svg').getBoundingClientRect().width >= 10, name: b.getAttribute('aria-label') || '' })) : null; })()");
+  await rowMenu(app, await app.evalJs("document.querySelector('[data-onelist] .wz-one-held .wz-one-row')?.getAttribute('data-entry-id') ?? null"));
+  const named = await app.evalJs("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim())");
+  await shutMenu(app);
+  //> ok('R22 [successor] an orphan row\'s two buttons are icons, named to a screen reader: File ..., Move ... to the Trash', !!named && named.length === 2 && named.every((b) => b.icon && !b.words && !!b.name) && /file/i.test(named[0].name) && /trash/i.test(named[1].name), named);
+  ok('R22-2 [successor] an orphan row\'s ⋯ holds Add to a Project… and Trash', Array.isArray(named) && named.includes('Add to a Project…') && named.includes('Trash'), named);
   await openDoor('reorg-projects');
   const mine = await app.evalJs("(() => { const r = document.querySelector('.wz-reorg-row[aria-current=\"location\"]'); if (!r) return null; const n = r.querySelector('.wz-reorg-row-name'), d = r.querySelector('[data-reorg-docs]'), s = getComputedStyle(r), b = getComputedStyle(r, '::before'); return { name: n ? n.textContent.trim() : null, docs: d ? Number(d.getAttribute('data-reorg-docs')) : null, edge: s.borderLeftColor, bar: b.content && b.content !== 'none' ? [b.width, b.height, b.backgroundColor] : null }; })()");
   const inRecent = (recent || []).filter((x) => mine && x.meta.startsWith(`${mine.name} `));
-  await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(350);
+  //> await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(350);
+  await boxHead(app); await sleep(350);
   const ring = await app.evalJs("(() => { const s = document.querySelector('.wz-reorg-swatch[aria-checked=\"true\"]'); return s ? getComputedStyle(s).outlineColor : null; })()");
   // SUPERSEDED (Nick, Nov 30, claude/nov30-review-plan.md section 5: drop the orange block and the blue underline; one orange line on the left marks what is selected, and a boxed tab turns only its left side). The original, verbatim:
   // ok('R18 the current row is a cyan edge with the 3 x 24 brass bar; the chosen swatch\'s ring is cyan', !!mine && mine.edge === CYAN && JSON.stringify(mine.bar) === JSON.stringify(['3px', '24px', ORANGE]) && ring === CYAN, { mine, ring });
@@ -348,8 +363,9 @@ await withHarness(async (app) => {
   if (!(await app.evalJs("!!document.querySelector('.wz-cascade-panel[data-category=\"reorg-list\"]:not([data-leaving=\"true\"])')"))) { await app.evalJs("document.querySelector('[data-reorg-rail] .wz-reorg-where-item')?.click(); null"); }
   await sleep(700);
   const held = await app.evalJs("(() => { const p = document.querySelector('.wz-cascade-panel[data-category=\"reorg-list\"]'), w = document.querySelector('[data-reorg-rail] .wz-reorg-where-item .wz-strip-readout'); return p && w ? { docs: p.querySelectorAll('.wz-reorg-doc').length, boards: p.querySelectorAll(\".wz-reorg-list-row[data-kind='board']\").length, reading: w.textContent.trim() } : null; })()");
-  ok('R16 a set of Tracks is one row in Recent under its Doc\'s name, her Drive\'s doc count and Recent agree, her place reads her Drive\'s Docs + Circuits',
-    (recent || []).filter((x) => x.title === 'The Mill').length === 1 && !(recent || []).some((x) => /^Chapter (One|Two)$/.test(x.title)) && (recent || []).find((x) => x.title === 'The Mill')?.here === 'page' && !!mine && mine.docs === inRecent.length && !!held && held.reading === pad2(held.docs + held.boards), { recent, mine, inRecent: inRecent.length, held });
+  //> ok('R16 a set of Tracks is one row in Recent under its Doc\'s name, her Drive\'s doc count and Recent agree, her place reads her Drive\'s Docs + Circuits',
+  //> (recent || []).filter((x) => x.title === 'The Mill').length === 1 && !(recent || []).some((x) => /^Chapter (One|Two)$/.test(x.title)) && (recent || []).find((x) => x.title === 'The Mill')?.here === 'page' && !!mine && mine.docs === inRecent.length && !!held && held.reading === pad2(held.docs + held.boards), { recent, mine, inRecent: inRecent.length, held });
+  ok('R16-2 [successor] a set of Tracks is one Page: her place reads her Drive\'s Pages + Boards (Recent, which listed it, is gone with the list)', !!held && held.docs === 1 && held.reading === '02', { mine, held });
 
   // ---- 1920, Machina ----
   await open(app, `?arbor2=0&reorg=1&flux3=1${DOOR}`, { w: 1920, h: 1080 });
@@ -357,7 +373,8 @@ await withHarness(async (app) => {
   const edge1920 = await app.evalJs(EDGEREAD);
   // SUPERSEDED at 1366 (#133, Nick, Nov 25; docs/rulings/css-desk-frame.md §22: the pop-out lies over the page's margin and its opener is hidden under it), the original verbatim:
   // ok('R8 at 1366 the open pop-out ends before the page\'s left opener and the opener takes a press; at 1920 it keeps its 300 px', !!edge1366 && edge1366.right <= edge1366.gripLeft + 0.5 && edge1366.hit === true && !!edge1920 && Math.abs(edge1920.width - 300) <= 1 && edge1920.right <= edge1920.gripLeft + 0.5, { edge1366, edge1920 });
-  ok('R8-133 at 1366 the open pop-out lies over the page\'s margin, never its text, and the left opener is hidden while it is open; at 1920 it keeps its 300 px', !!edge1366 && edge1366.right <= edge1366.textLeft + 0.5 && edge1366.width >= 200 && edge1366.gripHidden === true && !!edge1920 && Math.abs(edge1920.width - 300) <= 1 && edge1920.right <= edge1920.gripLeft + 0.5, { edge1366, edge1920 });
+  //> ok('R8-133 at 1366 the open pop-out lies over the page\'s margin, never its text, and the left opener is hidden while it is open; at 1920 it keeps its 300 px', !!edge1366 && edge1366.right <= edge1366.textLeft + 0.5 && edge1366.width >= 200 && edge1366.gripHidden === true && !!edge1920 && Math.abs(edge1920.width - 300) <= 1 && edge1920.right <= edge1920.gripLeft + 0.5, { edge1366, edge1920 });
+  ok('R8-133 [successor] the list never lies over the page\'s text: at 1366 it is 360 or more; at 1920 it is 320 to 560 wide, and only where the room is under 320 may it lie over the margin', !!edge1366 && edge1366.right <= edge1366.textLeft + 0.5 && edge1366.width >= 358 && !!edge1920 && edge1920.width >= 318 && edge1920.width <= 562 && edge1920.right <= edge1920.textLeft + 0.5, { edge1366, edge1920 });
   // R23, R24 (Fable, Nov 23, 6:14 pm: the double LOG, fixed on the join): on a Log page the rail says LOG once, and that door is her place
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: the Log is the "Journal", so the rail's door is counted by that word): the original, verbatim:
   // const LOG_RAIL = "(() => { const r = document.querySelector('[data-reorg-rail]'); if (!r) return null; const d = r.querySelector('[data-category=\"journal\"]'); const l = d && d.querySelector('.wz-strip-label'); const s = d && getComputedStyle(d); return { words: [...r.querySelectorAll('.wz-strip-label')].filter((e) => e.textContent.trim().toUpperCase() === 'LOG').length, placeBox: r.querySelectorAll('.wz-reorg-where-item').length, current: d && d.getAttribute('aria-current'), left: s && s.borderLeftColor, word: l && getComputedStyle(l).color }; })()";
@@ -388,7 +405,8 @@ await withHarness(async (app) => {
   await open(app, '?reorg=1&arbor2=0', { theme: 'machina' });
   const dm = await app.evalJs(DOORS);
   await app.evalJs(door('reorg-projects')); await sleep(700);
-  await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
+  //> await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
+  await boxHead(app); await sleep(400);
   const sm = await app.evalJs("[...document.querySelectorAll('.wz-reorg-swatches [data-swatch]')].map((b) => b.getAttribute('title'))");
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Machina's rail takes the one order and gains the Boards, Journal and Trash doors): the original, verbatim:
   // ok('R11 Machina\'s reorg rail is as it was: DOCS · PROJECTS · UNFILED, its five swatches', !!dm && JSON.stringify(dm.doors.map((x) => x.word)) === JSON.stringify(['DOCS', 'PROJECTS', 'UNFILED']) && JSON.stringify(sm) === JSON.stringify(['Pale', 'Grey', 'Blue', 'Brass', 'Orange']), { doors: dm && dm.doors.map((x) => x.word), sm });
