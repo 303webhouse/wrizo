@@ -10,6 +10,7 @@ import '../styles/nomad-world.css';
 import '../styles/nomad-character.css';
 import '../styles/nomad-dunes.css';
 import '../styles/nomad-land.css';
+import '../styles/nomad-desk.css';
 import { subscribeTheme } from '../store/theme';
 import { prefersReducedMotion } from '../store/ambianceDial';
 import { distractionFree } from '../store/flourish';
@@ -78,8 +79,8 @@ setInterval(tick, 30000);
 const doorsHost = document.createElement('div');
 doorsHost.id = 'nomad-doors';
 document.body.appendChild(doorsHost);
-ReactDOM.createRoot(doorsHost).render(<><DoorsLayer /><HereSign /></>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
-initKeys();
+ReactDOM.createRoot(doorsHost).render(<><DoorsLayer />{NEW_LAND ? null : <HereSign />}</>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
+if (!NEW_LAND) initKeys();   // drawn again, its menus open where every look's do, and answer the same keys (Sliver.tsx, Tutor.tsx)
 initTabTip();   // the glyph tabs name themselves in a pop-up (nomad/tabTip.ts)
 // a Page opening lets the horizon catch up, in reduced motion and in Distraction Free (an act of departure, not writing)
 window.addEventListener('hashchange', () => { if (/^#\/page\//.test(location.hash)) { painted = true; paintHorizon(); } });
