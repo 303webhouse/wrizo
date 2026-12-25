@@ -58,7 +58,12 @@ export const SHORTCUTS: readonly Shortcut[] = [
   row('boards', 'zoom-in', ['Mod+='], 'keysZoomIn', 'keysAtBoard'),
   row('boards', 'zoom-out', ['Mod+-'], 'keysZoomOut', 'keysAtBoard'),
   row('boards', 'zoom-true', ['Mod+0'], 'keysZoomTrue', 'keysAtBoard'),
-  row('boards', 'open-card', ['Enter'], 'keysOpenCard', 'keysAtChosenCard'),
+  // the board without a mouse (TRUST; Fable, Dec 24, 8:35 pm): Tab stops once on a Board, and these answer on the Card it stops on (components/BoardEditor.tsx, onCardKey)
+  row('boards', 'card-go', ['Up', 'Down', 'Left', 'Right'], 'keysCardGo', 'keysAtTabCard'),
+  row('boards', 'open-card', ['Enter'], 'keysOpenCard', 'keysAtTabCard'),
+  row('boards', 'card-choose', ['Space'], 'keysCardChoose', 'keysAtTabCard'),
+  row('boards', 'card-move', ['Alt+Up', 'Alt+Down', 'Alt+Left', 'Alt+Right'], 'keysCardMove', 'keysAtTabCard'),
+  row('boards', 'card-size', ['Alt+Shift+Up', 'Alt+Shift+Down', 'Alt+Shift+Left', 'Alt+Shift+Right'], 'keysCardSize', 'keysAtTabCard'),
   row('boards', 'card-menu', ['Shift+F10'], 'keysCardMenu', 'keysAtChosenCard'),
   row('boards', 'card-delete', ['Delete', 'Backspace'], 'keysDeleteChosen', 'keysAtBoard'),
   row('boards', 'let-go', ['Esc'], 'keysLetGo', 'keysAtBoard'),

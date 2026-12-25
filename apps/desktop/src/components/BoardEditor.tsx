@@ -1364,7 +1364,7 @@ export function BoardEditor({ id }: { id: string }) {
     if (e.key === 'Escape') { mine(); if (selectedIdRef.current) setSelectedId(null); else e.currentTarget.blur(); return; }
     if (e.key !== 'Delete' && e.key !== 'Backspace') return;
     mine();
-    if (!isSystemBoard) { setSelectedId(box.id); requestAnimationFrame(() => removeSelectedRef.current()); }
+    if (!isSystemBoard) { setSelectedId(box.id); requestAnimationFrame(() => { if (!deleteHeldRef.current) removeSelectedRef.current(); }); }
     else if (systemKind === 'trash' && box.trashedFrom) requestDelete(() => { purgeDeletedBox(box.trashedFrom!.boardId, box.trashedFrom!.boxId); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true });
     else if (systemKind === 'trash' && box.kind === 'page-pin' && box.entryId) requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true });
   };

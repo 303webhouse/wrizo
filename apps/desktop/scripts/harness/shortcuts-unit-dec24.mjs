@@ -49,7 +49,9 @@ try {
   ok('T3b every other machine reads Ctrl, Alt and Shift and no Mac sign', pc.includes('Ctrl') && pc.includes('Alt') && pc.includes('Shift') && !pc.some((c) => /[⌘⌥⌃⇧⌫↩]/.test(c)) && !pc.includes('Mod'), JSON.stringify([...new Set(pc)]));
   ok('T3c three keys held are three caps, and the plus key is a key', K.keyCaps('Mod+Shift+Z', false).join() === 'Ctrl,Shift,Z' && K.keyCaps('+', false).join() === '+' && K.keyCaps('Alt+Up', true).join() === '⌥,↑');
 
-  const KNOWN = /^(Mod|Ctrl|Alt|Shift|Up|Down|Left|Right|PageUp|PageDown|Enter|Esc|Tab|Delete|Backspace|Click|F\d{1,2}|[A-Z0-9]|[=\-/\[\]+]|1…\d)$/;
+  // PARKED (TRUST; Fable, Dec 24, 8:35 pm: Space chooses a Card), the old line verbatim:
+  // const KNOWN = /^(Mod|Ctrl|Alt|Shift|Up|Down|Left|Right|PageUp|PageDown|Enter|Esc|Tab|Delete|Backspace|Click|F\d{1,2}|[A-Z0-9]|[=\-/\[\]+]|1…\d)$/;
+  const KNOWN = /^(Mod|Ctrl|Alt|Shift|Up|Down|Left|Right|PageUp|PageDown|Enter|Esc|Tab|Space|Delete|Backspace|Click|F\d{1,2}|[A-Z0-9]|[=\-/\[\]+]|1…\d)$/;
   const odd = rows.flatMap((r) => [...r.keys, ...(r.mac ?? [])].flatMap((w) => (w === '+' ? ['+'] : w.split('+')).filter((k) => !KNOWN.test(k)).map((k) => `${r.id}:${k}`)));
   ok('T4 every key named is one the page knows how to draw', odd.length === 0, JSON.stringify(odd));
 
