@@ -1,23 +1,36 @@
 import { useSyncExternalStore } from 'react';
-import { getDeletedEntries, getDrawers, getJournalEntries, getSystemKind, getTrashedCards, isPairedPlanBoard, subscribe } from '../store/persistence';
+import { getDeletedEntries, getDrawers, getJournalEntries, getJournalEntry, getSystemKind, getTrashedCards, isPairedPlanBoard, subscribe } from '../store/persistence';
 import { liveBoxes } from '../store/boxTombstones';
 import { getNotes } from '../store/notes';
 import { isDefaultRoot } from '../store/place';
+import { unfiledMembers } from './railData';
 
 // THE RAIL THAT GROWS (MOBILE-B, Dec 25; the build brief's piece K, Nick's yes of 12:41 am): a new writer's rail holds Pages, Themes, Settings and
-// the three dots. Each other place arrives, in its own spot, when there is something in it: Projects with her second Page, Shelf with her first
-// Project, Boards, Notes and Trash each with their first thing (the World's door already works so). It is READ from what is there, never
+// the three dots. Each other place arrives, in its own spot, when there is something in it: Projects and Trash with her second Page, Shelf with her
+// first Project (or with her second Page, once anything stands on it), Boards and Notes with their first thing (the World's door already works so).
+// A door she has learned does not vanish: what is in the Trash still counts (Fable, Dec 25, 1:07 am). It is READ from what is there, never
 // remembered. The eye at the rail's foot shows every place until the app is opened again; nothing is saved.
 export interface RailHas { projects: boolean; boards: boolean; notes: boolean; shelf: boolean; trash: boolean }
 
+// THE DAY THE RAIL STARTS TO GROW: a writer whose oldest Page was made before it has the whole rail (Fable, Dec 25, 1:07 am). SET IT TO THE DAY
+// THIS GOES LIVE. It is left late on purpose: a late day only delays the growing, an early one would take buttons away.
+const GROWS_SINCE = '2027-01-01T00:00:00.000Z';
+
 function read(): string {
+  const live = getJournalEntries().filter((e) => !e.purgedAt && !getSystemKind(e));
+  const gone = getDeletedEntries();   // in the Trash
+  const had = [...live, ...gone];
+  const pages = had.filter((e) => e.pageType !== 'board');
+  if (pages.some((p) => p.createdAt < GROWS_SINCE)) return '11111';
   const own = getDrawers().some((d) => !isDefaultRoot(d));   // the drawer an account is born with is not a Project she made
-  const entries = getJournalEntries().filter((e) => !e.purgedAt && !getSystemKind(e));
-  const pages = entries.filter((e) => e.pageType !== 'board').length;
+  const second = pages.length > 1;
   // an empty Plan paired with a Page is not yet a Board of hers
-  const board = entries.some((e) => e.pageType === 'board' && (!isPairedPlanBoard(e.id) || liveBoxes(e.boxes ?? []).length > 0));
-  const trash = getDeletedEntries().length > 0 || getTrashedCards().length > 0;
-  return [own || pages > 1, board, getNotes().length > 0, own, trash].map(Number).join('');
+  const board = had.some((e) => e.pageType === 'board' && (!isPairedPlanBoard(e.id) || liveBoxes(e.boxes ?? []).length > 0));
+  const cards = getTrashedCards();
+  const note = getNotes().length > 0 || cards.some((c) => getSystemKind(getJournalEntry(c.boardId)) === 'notes');
+  const shelf = own || (second && unfiledMembers().length > 0);
+  const trash = second || gone.length > 0 || cards.length > 0;
+  return [own || second, board, note, shelf, trash].map(Number).join('');
 }
 
 let memo: string | null = null;
