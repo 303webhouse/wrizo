@@ -1,6 +1,7 @@
 // NOMAD'S LAND, SKY, STARS AND WALK, BEHIND THE SWITCH (Fable's patch and order of Dec 25, 5:30 am; nomad/dunes.ts, nomad/duneRoom.ts, styles/nomad-dunes.css; NOMAD's checks). The hour is set by the check. 2560 by 1250, 1366 by 768.
 //   G1  the land is laid in its room, at every hour read, and her words stand 7 to 1 or better on it, from the Page's top to 84 percent of the window (one pixel in a thousand may be a star or a grain)
 //   G2  what her words bring: stars = 1,000 x (1 - e^(-words / 100,000)) by night, marks by the walk's own law by day, both read from the whole of what she has written there; fewer words draw fewer
+//   G2b opened straight onto a Page she has written, the stars or the marks come by themselves, within eight seconds
 //   G3  nothing is painted while she types; at her pause the new stars come, and only then
 //   G4  the switch off: no canvas, no picture asked for, no mark on the page's root, no length for the Page to run to
 //   G5  the pictures do not come: the ground's own colors stand, her words thin out at the foot, and she can write
@@ -45,9 +46,11 @@ try {
         console.log(`READ ${tag} hours ${J(hours)}`);
         ok(`${tag} G1 her words stand 7 to 1 or better at every hour, in both rooms`, hours.length === 12 && hours.every(([room, , laid, worst]) => laid === (room === 'dark' ? 'night' : 'day') && worst >= 7), hours);
 
-        await go('nl-many', { room: 'dark' }); const nightMany = await ev(READ); await shot(`${W}-many-night`); await go('nl-few', { room: 'dark' }); const nightFew = await ev(READ);
-        await go('nl-many', { room: 'light', minute: 720 }); const dayMany = await ev(READ); await shot(`${W}-many-day`); await go('nl-few', { room: 'light', minute: 720 }); const dayFew = await ev(READ);
-        ok(`${tag} G2 her words bring out stars by night and marks by day, by the law`, nightMany.hers === starsLaw(MANY) && nightFew.hers === starsLaw(FEW) && dayMany.hers > 20 && dayFew.hers < 3, { night: [nightMany.hers, starsLaw(MANY), nightFew.hers], day: [dayMany.hers, dayFew.hers] });
+        const comes = async (enough) => { const t = Date.now(); let r = null; while (Date.now() - t < 8000) { r = await ev(READ); if (r && enough(r.hers)) break; await sleep(250); } return { hers: r?.hers, ms: Date.now() - t }; };
+        await go('nl-many', { room: 'dark' }); const nightMany = await comes((n) => n >= starsLaw(MANY)); await shot(`${W}-many-night`); await go('nl-few', { room: 'dark' }); await sleep(1500); const nightFew = await ev(READ);
+        await go('nl-many', { room: 'light', minute: 720 }); const dayMany = await comes((n) => n > 20); await shot(`${W}-many-day`); await go('nl-few', { room: 'light', minute: 720 }); await sleep(1500); const dayFew = await ev(READ);
+        console.log(`READ ${tag} hers ${J({ nightMany, dayMany })}`);
+        ok(`${tag} G2, G2b her words bring out stars by night and marks by day, by the law, on a Page opened straight onto`, nightMany.hers === starsLaw(MANY) && nightFew.hers === starsLaw(FEW) && dayMany.hers > 20 && dayFew.hers < 3, { night: [nightMany, starsLaw(MANY), nightFew.hers], day: [dayMany, dayFew.hers] });
 
         await go('nl-few', { room: 'dark' });
         await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return true; })()"); await app.cdp('Input.insertText', { text: ' ' + say(900) }); await sleep(120);

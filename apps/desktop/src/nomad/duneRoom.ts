@@ -83,9 +83,9 @@ async function layNight(mine: number, W: number, H: number, dpr: number, minute:
   const s = look(), keep = keeper(s.page, s.calm), scratch = pen(canvas(64 * dpr, 64 * dpr));
   let i = 0;
   for (const st of always()) { drawStar(c, scratch, st, W, H, horizon, dpr, keep); i += 1; if (i % 500 === 0) { await rest(); if (mine !== turn) return null; } }
-  const n = earned ? starsFor(words) : 0;
-  for (let k = 0; k < n; k += 1) { for (const st of hers(seed, k)) drawStar(c, scratch, st, W, H, horizon, dpr, keep); if (k % 70 === 69) { await rest(); if (mine !== turn) return null; } }
-  laid = { room: 'night', W, H, dpr, minute, page: pageKey(s), seed, stars: n, marks: 0, keep, walked: null, spots: [] };
+  const n = earned ? starsFor(words) : 0, own = seed;   // whose: another Page may be opened while these are drawn (more, below, sees it)
+  for (let k = 0; k < n; k += 1) { for (const st of hers(own, k)) drawStar(c, scratch, st, W, H, horizon, dpr, keep); if (k % 70 === 69) { await rest(); if (mine !== turn) return null; } }
+  laid = { room: 'night', W, H, dpr, minute, page: pageKey(s), seed: own, stars: n, marks: 0, keep, walked: null, spots: [] };
   return to;
 }
 
@@ -111,7 +111,7 @@ async function lay(): Promise<void> {
     if (mine !== turn) return;
     land = f; if (f) pen(done).drawImage(f, 0, done.height - f.height);
     back.width = done.width; back.height = done.height; pen(back).drawImage(done, 0, 0);
-    root.setAttribute('data-nomad-laid', room); tell();
+    root.setAttribute('data-nomad-laid', room); tell(); more();   // and what she was told of while it was being painted
     if (room === 'night') { const p = nightPic(W); root.style.setProperty('--nomad-land', `url("${AT}night-${p.w}.webp")`); root.style.setProperty('--nomad-land-size', `${Math.ceil(p.w * lie(p, W, H, 'foot').k)}px auto`); root.style.setProperty('--nomad-land-lit', litAt(minute).toFixed(3)); }
   } catch { /* a picture that did not come: the ground's own colors stand (styles/nomad-dunes.css) */ }
 }
@@ -122,18 +122,23 @@ function tell(): void { if (back && laid) back.dataset.hers = String(laid.room =
 let soon = 0;
 const later = (ms: number): void => { window.clearTimeout(soon); soon = window.setTimeout(() => { void lay(); }, ms); };
 
-/** Her words on this Page, told at her pause (nomad/SkyLayer.tsx): only the stars or the marks they have earned since are added. Fewer words take nothing away until the land is next laid. */
-export function herWords(pageId: string, n: number, on: boolean): void {
-  const s = seedOf(`land|${pageId}`), other = s !== seed || on !== earned;
-  seed = s; words = n; earned = on;
+/** Her words on this Page, told at her pause (nomad/SkyLayer.tsx). Fewer words take nothing away until the land is next laid. */
+export function herWords(pageId: string, n: number, on: boolean): void { seed = seedOf(`land|${pageId}`); words = n; earned = on; more(); }
+
+const FEW = 40;   // more stars than this at once are not one stretch of work: the sky is laid again, a slice at a time
+/** Only the stars or the marks her words have earned since the land was laid are added. Another Page's, or none wanted: it is laid again. */
+function more(): void {
   if (!laid || !back) return;
-  if (other) { later(60); return; }
+  if (laid.stars + laid.marks > 0 && (laid.seed !== seed || !earned)) { later(60); return; }
+  if (!earned) return;
+  laid.seed = seed;
   const c = pen(back);
   if (laid.room === 'night') {
-    const to = starsFor(n), scratch = pen(canvas(64 * laid.dpr, 64 * laid.dpr)), horizon = nightHorizon(laid.W, laid.H);
-    if (laid.stars < to) { for (; laid.stars < to; laid.stars += 1) for (const st of hers(seed, laid.stars)) drawStar(c, scratch, st, laid.W, laid.H, horizon, laid.dpr, laid.keep); if (land) c.drawImage(land, 0, back.height - land.height); }   // a star low in the sky stays behind the dunes
+    const to = starsFor(words), scratch = pen(canvas(64 * laid.dpr, 64 * laid.dpr)), horizon = nightHorizon(laid.W, laid.H);
+    if (to - laid.stars > FEW) { later(60); return; }
+    if (laid.stars < to) { for (; laid.stars < to; laid.stars += 1) for (const st of hers(seed, laid.stars)) drawStar(c, scratch, st, laid.W, laid.H, horizon, laid.dpr, laid.keep); if (land) c.drawImage(land, 0, back.height - land.height); }   // a star low in the sky is behind the land
   } else if (laid.walked) {
-    const to = marksFor(n, laid.spots.length);
+    const to = marksFor(words, laid.spots.length);
     for (; laid.marks < to; laid.marks += 1) spot(c, laid.walked, laid.spots[laid.marks], origin[0], origin[1], laid.dpr);
   }
   tell();
