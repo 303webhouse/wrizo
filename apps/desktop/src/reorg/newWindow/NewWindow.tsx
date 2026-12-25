@@ -4,10 +4,10 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboa
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
-import { DECKS } from '../../decks/library';
 import { VISUAL_PRESETS } from '../../decks/visual';
 import { PRESETS, presetParts } from '../docKinds';
-import { DOOR_LISTS, libraryItems, searchLibrary, type FamilyId } from '../doors/doorData';
+import { DOOR_LISTS, searchLibrary, type FamilyId } from '../doors/doorData';
+import { newList, newNames, newTag } from './newList';
 import { useMyPresets } from '../backMenu/myPresets';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
 import { makeBoardFromPreset, useMyBoardPresets } from '../backMenu/myBoardPresets';
@@ -66,14 +66,14 @@ function Window({ ask }: { ask: NewAsk }) {
   const projects = useMemo(() => railProjects(''), []);
   const placeName = place === null ? t('nwOnItsOwn') : projects.find((p) => p.id === place)?.name ?? t('reorgUntitled');
   // the Board column holds the Visual presets too, as the old Boards list did (Fable, Dec 25, 5:01 am): a press makes the Board from it; what each makes is searched with its name, so "comic" finds Thumbnail Sheet, Manga Five and Scroll Strip as well
-  const items = useMemo(() => [...libraryItems(t, DECKS), ...VISUAL_PRESETS.map((v) => ({ kind: 'deck' as const, id: v.id, name: t(v.nameTerm), family: null, words: [v.makesTerm, v.note.line].map((k) => t(k).toLowerCase()) }))], [t]);
+  const items = useMemo(() => newList(t), [t]);   // reorg/newWindow/newList.ts: Find or Do offers these too
   // nothing typed: by family, by name inside each. Typed: one flat list, nearest first
   const found = useMemo(() => (query.trim() ? searchLibrary(items, query) : []), [items, query]);
   const groups = useMemo(() => (query.trim() ? [] : GROUPS.filter((g) => !only || g.id === only)
     .map((g) => ({ g, rows: items.filter((x) => groupOf(x) === g.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((x) => x.rows.length)), [items, query, only]);
   // two of a name are not the same thing: the Board one says Board and the Plan one Plan, and then the Page one says Page (Fable, Dec 25, 1:15 am); of two presets for a Page, the screen's says Script
-  const names = useMemo(() => items.reduce<Record<string, number>>((n, x) => ({ ...n, [x.name]: (n[x.name] ?? 0) + 1 }), {}), [items]);
-  const tagOf = (x: (typeof items)[number]): string => (x.kind === 'deck' ? t('nwBoard') : x.kind === 'structure' ? t('nwPlan') : (names[x.name] ?? 0) < 2 ? '' : PRESETS.find((p) => p.id === x.id)?.kind === 'screenplay' ? t('doorScript') : t('nwPage'));
+  const names = useMemo(() => newNames(items), [items]);
+  const tagOf = (x: (typeof items)[number]): string => newTag(t, names, x);
   const making: Making = { place, navigate, t };
   // a preset, a Plan or a Board from the lists: it stands first under Recent next time (the door list's own memory), and a preset keeps its "?" beside it
   const pick = (kind: (typeof items)[number]['kind'], id: string) => made(() => { rememberUsed({ kind, id }); makePreset(making, kind, id); });

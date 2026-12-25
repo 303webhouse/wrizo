@@ -4579,3 +4579,4 @@ trashBoardEmpty=What you delete waits here.
 findInPage=Find in This Page
 keysFindOrDo=Find or Do
 keysAtNotFreeWrite=Everywhere but {freewrite}
+findWorldBeside=Your World Beside

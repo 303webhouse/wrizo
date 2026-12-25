@@ -4,8 +4,8 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 
 export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find';
 export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say' | 'find' | 'tags';
-/** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names. */
-export type FindNeeds = 'page' | 'prose' | 'script' | 'map' | 'names' | 'menu' | 'out';
+/** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names, a Page in a Project with a World. */
+export type FindNeeds = 'page' | 'prose' | 'script' | 'map' | 'names' | 'menu' | 'out' | 'world';
 
 export interface FindTool {
   id: string;
@@ -51,14 +51,20 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('boards', 'stripPlan', ['findLeftRail'], 'board', ['boards', 'cards', 'corkboard', 'index cards'], { press: [rail('plan')] }),
   tool('unfiled', 'reorgUnfiled', ['findLeftRail'], 'shelf', ['unfiled', 'loose pages', 'no project'], { press: [rail('reorg-unfiled')] }),
   tool('figures', 'reorgMiddleFigures', ['inkLetterText'], 'board', ['figure', 'table', 'chart', 'picture', 'image'], { press: [front('figures')], needs: 'prose' }),
-  tool('gathered', 'findPageNotes', ['drawerPlaceNotes'], 'note', ['source', 'sources', 'research', 'citation', 'link', 'story bible', 'assets'], { press: [back('links')], needs: 'menu' }),
+  tool('gathered', 'findPageNotes', ['drawerPlaceNotes'], 'note', ['source', 'sources', 'research', 'citation', 'link', 'story bible', 'assets', 'split', 'beside', 'side by side'], { press: [back('links')], needs: 'menu' }),
   tool('feedback', 'findFeedback', ['findRightMenu'], 'check', ['feedback', 'ai', 'ask', 'critique', 'review', 'comments', 'continuity'], { press: [back('tutor')], needs: 'menu' }),
   tool('notes', 'drawerPlaceNotes', ['findLeftRail'], 'note', ['note', 'idea', 'jot', 'scrap'], { go: 'notes', door: rail('journal') }),
   tool('trash', 'drawerPlaceTrash', ['findLeftRail'], 'trash', ['deleted', 'delete', 'bin', 'recover', 'restore', 'get back', 'undo delete'], { go: 'trash', door: rail('trash') }),
   tool('shelf', 'drawerPlaceShelf', ['findLeftRail'], 'shelf', ['archive', 'put away', 'later'], { go: 'shelf' }),
+  // THE WORDS THAT FOUND NOTHING (Fable, Dec 25, 7:49 am)
+  tool('typeface', 'typeFace', ['inkLetterText'], 'look', ['font', 'typeface', 'serif', 'lettering'], { press: [front('text')], light: '[data-font-line] .wz-type-face, .wz-sliver-type .wz-type-face', needs: 'prose' }),
+  tool('size', 'typeSizeWord', ['inkLetterText'], 'look', ['font size', 'text size', 'type size', 'bigger', 'smaller', 'larger'], { press: [front('text')], light: '[data-font-line] .wz-type-num, .wz-sliver-type .wz-type-num', needs: 'prose' }),
+  tool('worldbeside', 'findWorldBeside', ['drawerPlaceNotes'], 'board', ['split', 'beside', 'side by side', 'your world', 'world beside'], { press: [back('links')], light: '[data-world-beside]', needs: 'world' }),
+  tool('starchart', 'terrainKindStars', ['findMap'], 'board', ['star chart', 'stars', 'constellation', 'sky'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="stars"]'], needs: 'map' }),
+  tool('town', 'terrainKindTown', ['findMap'], 'board', ['town', 'city', 'streets', 'village'], { press: ['[data-map-tool="land"]', '[data-terrain-kind="town"]'], needs: 'map' }),
   tool('family', 'findFamilyTree', ['findNewBoard'], 'board', ['family', 'family tree', 'genealogy', 'ancestors', 'relations'], { go: 'family' }),
   tool('timeline', 'findTimeline', ['findNewBoard'], 'board', ['timeline', 'dates', 'history', 'when'], { go: 'timeline' }),
-  tool('map', 'findMap', ['findNewBoard'], 'board', ['map', 'land', 'places', 'world'], { go: 'map' }),
+  tool('map', 'findMap', ['findNewBoard'], 'board', ['map', 'land', 'places', 'world', 'star chart', 'town'], { go: 'map' }),
   tool('page', 'findNewPage', ['findLeftRail'], 'page', ['new page', 'new story', 'start', 'write something'], { go: 'new' }),
   // FABLE'S LIST (Dec 25, 2:23 am): each a thing a writer types
   tool('track', 'trackChanges', ['inkLetterText'], 'check', ['track changes', 'revisions', 'redline', 'suggestions'], { press: [front('text')], light: '[data-track-switch]', needs: 'prose' }),

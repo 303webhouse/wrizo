@@ -6,10 +6,12 @@ import { holdsSheets } from '../../store/inkSheet';
 import type { JournalEntry } from '../../types';
 import type { FindTool } from './findTools';
 
-export function opensHere(x: FindTool, e: JournalEntry | null): boolean {
+/** `world`: her Page's Project has a World (reorg/world/worldData.ts; the caller asks, since it reads the lexicon). */
+export function opensHere(x: FindTool, e: JournalEntry | null, world = false): boolean {
   if (!x.needs) return true;
   if (!e || getSystemKind(e)) return false;
   const on = e.pageType === 'board' ? (namedKindOf(e) === 'map' ? 'map' : 'board') : e.pageType === 'script' ? 'script' : 'prose';
+  if (x.needs === 'world') return world && (on === 'prose' || on === 'script');
   if (x.needs === 'menu') return true;   // a Page or a Board: each has its right menu
   if (x.needs === 'out') return on === 'prose' || on === 'script' || holdsSheets(e);   // a Board goes out only where it holds a Sheet
   return x.needs === 'page' || x.needs === 'names' ? on === 'prose' || on === 'script' : x.needs === on;

@@ -539,6 +539,7 @@ export const CANONICAL_CHROME = {
   findReplace: 'Find and Replace',
   findNewBoard: 'New Board',
   findFamilyTree: 'Family Tree',
+  findWorldBeside: 'Your World Beside',
   findTimeline: 'Timeline',
   findMap: 'Map',
   findNewPage: 'New Page',
