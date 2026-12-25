@@ -21,15 +21,18 @@ const colour = (c: Rgb) => new THREE.Color(c[0] / 255, c[1] / 255, c[2] / 255);
 export function skyOf(theme: string, time: Time, tones: Tones) {
   const night = time === 'night', evening = time === 'evening', morning = time === 'morning';
   let horizon: Rgb, zenith: Rgb;
-  if (theme === 'flux') { zenith = mix(tones.desk, [4, 8, 20], 0.55); horizon = mix(tones.desk, tones.accent, morning ? 0.3 : night ? 0.12 : 0.22); }
-  else if (theme === 'nomad') { zenith = night ? mix(tones.desk, [8, 6, 18], 0.55) : mix(tones.paper, [110, 140, 180], 0.65); horizon = night ? mix(tones.desk, [120, 62, 52], 0.45) : mix(tones.paper, [226, 150, 96], evening ? 0.55 : 0.25); }
-  else if (theme === 'machina') { const paper = gray(tones.paper), lift: Rgb = night ? [38, 38, 40] : [190, 190, 192]; horizon = mix(paper, lift, 0.75); zenith = mix(horizon, night ? [10, 10, 12] : [128, 130, 134], 0.7); }
-  else { horizon = mix(tones.paper, morning ? [250, 208, 176] : evening ? [236, 168, 122] : [232, 232, 224], 0.45); zenith = mix(tones.paper, evening ? [96, 100, 148] : [112, 150, 190], 0.72); }
+  // each hour its own sky in every theme: a peach morning, a clear noon, an amber evening
+  const by = <T,>(a: T, b: T, c: T, d: T): T => (morning ? a : evening ? c : night ? d : b);
+  if (theme === 'flux') { zenith = mix(tones.desk, by<Rgb>([22, 14, 44], [14, 40, 68], [4, 8, 20], [4, 8, 20]), 0.6); horizon = mix(tones.desk, by<Rgb>([160, 66, 132], tones.accent, tones.accent, tones.accent), by(0.42, 0.44, 0.22, 0.12)); }
+  else if (theme === 'nomad') { zenith = night ? mix(tones.desk, [8, 6, 18], 0.55) : mix(tones.paper, by<Rgb>([128, 130, 176], [92, 142, 198], [96, 92, 140], [0, 0, 0]), 0.68); horizon = night ? mix(tones.desk, [120, 62, 52], 0.45) : mix(tones.paper, by<Rgb>([244, 166, 130], [210, 214, 212], [222, 126, 76], [0, 0, 0]), by(0.55, 0.4, 0.62, 0)); }
+  else if (theme === 'machina') { const paper = gray(tones.paper); horizon = mix(paper, by<Rgb>([182, 182, 186], [224, 224, 226], [138, 138, 142], [38, 38, 40]), 0.75); zenith = mix(horizon, by<Rgb>([112, 114, 120], [146, 148, 154], [72, 74, 80], [10, 10, 12]), 0.7); }
+  else { horizon = mix(tones.paper, by<Rgb>([252, 184, 148], [204, 222, 238], [236, 150, 98], [232, 232, 224]), 0.58); zenith = mix(tones.paper, by<Rgb>([108, 134, 184], [82, 138, 204], [96, 100, 148], [112, 150, 190]), 0.74); }
   if (night && theme !== 'nomad' && theme !== 'machina') { horizon = mix(horizon, [38, 42, 66], 0.82); zenith = mix(zenith, [10, 12, 28], 0.85); }
-  const sun: Rgb = night ? [214, 222, 240] : evening ? [255, 182, 122] : morning ? [255, 226, 188] : [255, 250, 236];
-  const dir: Rgb = night ? [0.35, 0.5, -0.65] : evening ? [-0.85, 0.17, 0.2] : morning ? [0.82, 0.24, 0.28] : [0.25, 0.88, 0.38];
-  const amb = night ? 0.34 : evening ? 0.58 : morning ? 0.66 : 0.72, lit = night ? 0.22 : evening ? 0.56 : morning ? 0.52 : 0.42;
-  const tint: Rgb = theme === 'machina' ? [255, 255, 255] : night ? [150, 164, 214] : evening ? [255, 232, 214] : [255, 255, 255];
+  const sun = by<Rgb>([255, 214, 170], [255, 252, 240], [255, 172, 108], [214, 222, 240]);
+  const dir = by<Rgb>([0.84, 0.16, 0.3], [0.25, 0.88, 0.38], [-0.85, 0.17, 0.2], [0.35, 0.5, -0.65]);
+  // the ground facing the sun comes to a little over its own colour, never to white: amb + 1.25 × lit stays about 1.05
+  const amb = by(0.58, 0.66, 0.5, 0.34), lit = by(0.4, 0.33, 0.44, 0.22);
+  const tint: Rgb = theme === 'machina' ? [255, 255, 255] : by<Rgb>([255, 238, 226], [255, 255, 255], [255, 226, 202], [150, 164, 214]);
   return { horizon, zenith, sun, dir, amb, lit, tint, stars: night && theme !== 'machina', moon: night && theme !== 'machina', grid: theme === 'flux' ? tones.accent : null };
 }
 
@@ -37,6 +40,8 @@ const COMMON = `
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
 uniform vec3 uHaze, uSun, uSunColour, uTint; uniform float uAmb, uLit;
+// her map's picture, its pen lines softened into colour where the ground is near her (a stroke a few units long would lie there as a stripe)
+vec3 painted(sampler2D map, vec2 at, float d){ return mix(texture(map, at).rgb, textureLod(map, at, 4.3).rgb, 1.0 - smoothstep(90.0, 520.0, d)); }
 vec3 lit(vec3 c, vec3 n){ return c * uTint * (uAmb + uLit * max(dot(normalize(n), uSun), 0.0) * uSunColour * 1.25); }
 vec3 faded(vec3 c, float d){ return mix(c, uHaze, clamp(1.0 - exp(-pow(d / 620.0, 1.4)), 0.0, 0.93)); }`;
 const PLACED = `varying vec3 vW, vN; varying vec2 vUv; void main(){ vUv = uv; vec4 p = vec4(position, 1.0); vec3 n = normal;
@@ -82,7 +87,7 @@ function trees(land: Land, cover: string | undefined, walk: Walk, clear: readonl
     const x = mx + (rand(k) - 0.5) * 5.5, y = my + (rand(k + 0.3) - 0.5) * 5.5;
     if (woods[Math.min(LAND_H - 1, Math.round((y / HIGH) * (LAND_H - 1))) * LAND_W + Math.min(LAND_W - 1, Math.round((x / WIDE) * (LAND_W - 1)))] !== WOODS || rand(k + 0.6) > 0.72) continue;
     if (wetAt(walk, x, y) || clear.some((c) => Math.hypot(x - c.x, y - c.y) < c.r)) continue;
-    out.push({ x, y, tall: 5 + rand(k + 0.9) * 4 });
+    out.push({ x, y, tall: 3.6 + rand(k + 0.9) * 3 });
   }
   return out;
 }
@@ -189,9 +194,9 @@ export class View {
     this.sky.renderOrder = -1;
 
     add(ground(walk), shader(PLACED, `uniform sampler2D uPicture; varying vec3 vW, vN; varying vec2 vUv;
-      void main(){ float d = distance(vW, cameraPosition); vec3 c = texture2D(uPicture, vUv).rgb;
+      void main(){ float d = distance(vW, cameraPosition); vec3 c = painted(uPicture, vUv, d);
         float near = exp(-d / 70.0), grain = noise(vW.xz * 1.9) * 0.6 + noise(vW.xz * 6.3) * 0.4, tuft = smoothstep(0.62, 0.9, noise(vW.xz * 3.1)) * noise(vW.xz * 11.0);
-        c *= 1.0 + (grain - 0.5) * 0.26 * near; c = mix(c, c * vec3(0.74, 0.76, 0.58), tuft * near * 0.8);
+        c *= 1.0 + (grain - 0.5) * 0.32 * near; c = mix(c, c * vec3(0.74, 0.76, 0.58), tuft * near * 0.8);
         c = mix(c, c * vec3(0.84, 0.78, 0.72), smoothstep(0.08, 0.42, 1.0 - normalize(vN).y));
         gl_FragColor = vec4(faded(lit(c, vN), d), 1.0); }`));
 
@@ -199,7 +204,7 @@ export class View {
     water.rotateX(-Math.PI / 2); water.translate(0, -0.2, 0);
     add(water, shader(PLACED, `uniform sampler2D uPicture; uniform vec3 uSea; varying vec3 vW, vN; varying vec2 vUv;
       void main(){ float d = distance(vW, cameraPosition); vec2 at = vec2((vW.x + 800.0) / 1600.0, (vW.z + 500.0) / 1000.0);
-        vec3 c = (at.x > 0.0 && at.x < 1.0 && at.y > 0.0 && at.y < 1.0) ? texture2D(uPicture, at).rgb : uSea;
+        vec3 c = (at.x > 0.0 && at.x < 1.0 && at.y > 0.0 && at.y < 1.0) ? painted(uPicture, at, d) : uSea;
         c = c * uTint * (uAmb + uLit * 0.6) + vec3(smoothstep(0.55, 0.8, noise(vec2(vW.x * 0.35, vW.z * 1.6))) * exp(-d / 180.0) * 0.08);
         vec3 v = normalize(vW - cameraPosition); c += uSunColour * pow(max(dot(reflect(v, vec3(0.0, 1.0, 0.0)), uSun), 0.0), 48.0) * 0.4;
         gl_FragColor = vec4(faded(c, d), 1.0); }`));

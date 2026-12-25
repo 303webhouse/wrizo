@@ -41,7 +41,7 @@ const near = (a, b, by) => Math.abs(a - b) <= by;
 
 let p = { x: 500, y: 500 }, under = 0, eyes = [];
 for (let k = 0; k < 140; k += 1) { p = m.step(g, p, 0, 5); const eye = m.eyeAt(g, p); eyes.push(eye - m.heightAt(g, p.x, p.y)); if (eye - m.heightAt(g, p.x, p.y) < m.EYE - 0.01) under += 1; }
-ok('W1 walking over the ridge her eye keeps a person’s height over the ground, never under it', near(p.x, 1200, 3) && under === 0 && m.heightAt(g, 1000, 500) > 70 && near(Math.min(...eyes), m.EYE, 0.6), J({ p, under, ridge: m.heightAt(g, 1000, 500), least: Math.min(...eyes) }));
+ok('W1 walking over the ridge her eye keeps a person’s height over the ground, never under it', near(p.x, 1200, 3) && under === 0 && near(m.heightAt(g, 1000, 500), 60 * m.TALL, 1) && near(Math.min(...eyes), m.EYE, 0.6), J({ p, under, ridge: m.heightAt(g, 1000, 500), least: Math.min(...eyes) }));
 
 const shore = m.step(g, { x: 440, y: 500 }, Math.PI, 300);
 const slid = m.step(g, shore, Math.PI * 0.75, 100);   // south-west: she cannot go west, so she goes south along the shore

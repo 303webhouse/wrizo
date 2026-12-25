@@ -82,7 +82,8 @@ await withHarness(async (app) => {
   const rect = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height } : null; })()`);
   const at = async (x, y) => { await app.mouseMove(Math.round(x), Math.round(y)); await app.mouseDown(Math.round(x), Math.round(y)); await app.mouseUp(Math.round(x), Math.round(y)); };
   const press = async (sel, wait = 500) => { const r = await rect(sel); if (!r) return false; await at(r.l + r.w / 2, r.t + r.h / 2); await sleep(wait); return true; };
-  const shutMenu = async () => { if (await ev(`!!document.querySelector('.wz-sliver[data-open="true"]')`)) await press('.wz-sliver-grip', 800); };
+  // a Map opens with the pen in her hand, and a place cannot be pressed until she puts it down: she shuts the menu (Nomad's has its own mark)
+  const shutMenu = async () => { if (await ev(`!!document.querySelector('.wz-sliver[data-open="true"]')`)) await press('.wz-sliver-grip', 800); if (await rect('.nomad-menu-close')) await press('.nomad-menu-close', 800); };
   const reach = (id) => ev(`(() => { const el = document.querySelector('.board-box[data-box-id="${id}"]'); if (!el) return false; el.scrollIntoView({ block: 'center' }); return true; })()`);
   const pick = async (id, wait = 700) => { await reach(id); await sleep(250); return press(`.board-box[data-box-id="${id}"]`, wait); };
   const key = async (name, code, hold = 0) => { await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: name, code: name, windowsVirtualKeyCode: code }); if (name === 'Enter') await app.cdp('Input.dispatchKeyEvent', { type: 'char', text: '\r' }); await sleep(hold); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code }); };

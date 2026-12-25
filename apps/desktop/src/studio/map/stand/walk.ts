@@ -3,8 +3,8 @@
 import type { LandGrid } from '../looks/landGrid';
 
 export const WIDE = 1600, HIGH = 1000;
-/** how much of its height the 3D view shows (looks/ink.ts, looks/glbLand.ts) */
-export const TALL = 1.22;
+/** how much of its height she sees: the 3D view draws it 1.22 to be read from above, and at a person's height that makes a wall of every hill */
+export const TALL = 0.6;
 /** a person's eyes over the ground, beside trees of five to nine and houses of five */
 export const EYE = 2.4;
 /** how near the sheet's edge she may stand */
