@@ -212,7 +212,7 @@ function Window({ ask }: { ask: NewAsk }) {
           {view !== 'tiles' && <button type="button" className="wz-new-link" data-new-back="" onClick={() => setView('tiles')}>‹ {t('nwBack')}</button>}
           <h2>{t('nwTitle')}</h2>
           <div className="wz-new-place">
-            <button type="button" data-new-place="" aria-expanded={open === 'place'} aria-haspopup="true" onClick={() => setOpen((o) => (o === 'place' ? null : 'place'))}>{fill(t('nwGoesIn'), { name: placeName })} <span aria-hidden="true">▾</span></button>
+            <button type="button" data-new-place="" aria-expanded={open === 'place'} aria-haspopup="true" onClick={() => setOpen((o) => (o === 'place' ? null : 'place'))}>{place === null ? placeName : fill(t('nwGoesIn'), { name: placeName })} <span aria-hidden="true">▾</span></button>
             {open === 'place' && (
               <ul className="wz-new-list" data-new-places="">
                 {projects.map((p) => <li key={p.id}><button type="button" aria-pressed={p.id === place} onClick={() => { setPlace(p.id); setOpen(null); }}>{p.name || t('reorgUntitled')}</button></li>)}
