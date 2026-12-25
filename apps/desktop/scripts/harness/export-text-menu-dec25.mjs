@@ -49,7 +49,7 @@ const EIGHT = `(() => { const row = document.querySelector('${BAR} [data-eight]'
 const FONT = `(() => { const l = document.querySelector('${BAR} [data-font-line]'); if (!l) return null; const face = l.querySelector('.wz-type-face'), num = l.querySelector('.wz-type-num'), steps = [...l.querySelectorAll('.wz-type-step')];
   const mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
   return { name: face && face.textContent.trim(), own: face && getComputedStyle(face).fontFamily.split(',')[0].replace(/["']/g, '').trim(), size: num && num.value, steps: steps.length,
-    oneLine: !!face && !!num && Math.abs(mid(face) - mid(num)) <= 3, scopes: l.querySelectorAll('[data-scope]').length }; })()`;
+    oneLine: !!face && !!num && Math.abs(mid(face) - mid(num)) <= 3, scopes: [...l.querySelectorAll('[data-scope]')].filter((e) => e.getClientRects().length).length }; })()`;
 const LIST = `(() => { const rows = [...document.querySelectorAll('${BAR} [data-font-line] .wz-type-row')].filter((e) => e.getClientRects().length);
   return { n: rows.length, samples: [...new Set(rows.map((r) => r.getAttribute('data-sample')))], shown: rows.length ? getComputedStyle(rows[1] || rows[0], '::before').content : null, names: rows.slice(0, 4).map((r) => r.textContent.trim()) }; })()`;
 const ROWS = `[...document.querySelectorAll('${BAR} [data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].map((x) => [x.getAttribute('data-text-fold'), (x.querySelector('.reorg-foot-word') || {}).textContent || null, (x.querySelector('.reorg-foot-quiet') || {}).textContent || ''])`;
@@ -73,7 +73,7 @@ try {
       W.wrizoCreateJournalPage({ id: 'tx-paper', text: 'The harbour keeps two calendars.', createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'loose' }); W.wrizoPatchEntry('tx-paper', { pageSettings: { menuType: 'paper' } });
       W.wrizoFlushNow(); return true; })()`);
     const open = async (id, mode = null) => {
-      await ev(`${mode ? `localStorage.setItem('wrizo-mode-page-${id}', '${mode}')` : `localStorage.removeItem('wrizo-mode-page-${id}')`}; history.replaceState(null, '', '/?reorg=1&plans=1#/page/${id}'); null`);
+      await ev(`localStorage.setItem('wrizo-mode-page-${id}', '${mode || 'drafting'}'); history.replaceState(null, '', '/?reorg=1&plans=1#/page/${id}'); null`);
       await app.reload();
       await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: `page ${id}`, timeout: 25000 }).catch(() => {});
       await sleep(2000);

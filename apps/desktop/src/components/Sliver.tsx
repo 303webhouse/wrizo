@@ -56,6 +56,7 @@ import { SymbolPicker, TextFold } from '../reorg/TextFolds';
 import { PageSetupFolds } from '../reorg/PageSetupFolds';
 import { StyleSection } from '../reorg/StyleSection';
 import { TrackSwitch } from '../reorg/TrackChanges';
+import { TextMenu } from '../reorg/TextMenu';
 import { EyeFoot, TypedTools, useTypedMenus, type TypedMenus } from '../reorg/TypedTextTab';
 // PARKED (POLISH, Dec 18): import { PageSetupZone } from './cascade/PagePanel';   (the foot icon's pop-up, see V2PageSetup below)
 import { liveQuery } from '../store/liveDom';
@@ -162,6 +163,8 @@ export type SliverContent =
         boldOn?: boolean; italicOn?: boolean; underlineOn?: boolean; strikeOn?: boolean; supOn?: boolean; subOn?: boolean;
         // the caret line's heading level (1-6), or null: H lights on a heading line [Sliver §3]
         headingLevel?: number | null;
+        // the caret line is a quote (the Text menu's Quote Aa)
+        quoteOn?: boolean;
         // the caret line's list (store/listKeys.ts listInfoAt): the lists' box lights what she has and shows Start At and Carry On From Above
         listInfo?: ListInfo | null;
       };
@@ -405,6 +408,9 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   useLayoutEffect(() => { noteFrontMenu(open, frontTab ?? ''); }, [open, frontTab]);
   // THE TEXT TAB BY TYPE OF PAGE (Fable, Dec 22, 9:19 pm; reorg/TypedTextTab.tsx): a typed Page in Draft takes its type's layout, and its eye stands in the foot bar (10:13 pm)
   const typed = useTypedMenus(reorgFront && frontTab === 'text' && content.kind === 'draft' && content.structure !== 'screenplay' ? front?.entry?.id : undefined, open);
+  // THE TEXT MENU (EXPORT, Fable Dec 25; reorg/TextMenu.tsx): a Page of words in Draft or Revise, in Machina, Arbor and Flux; Nomad keeps the tab below. It draws its own foot, so the drawer's stands empty
+  const textMenu = reorgFront && frontTab === 'text' && sliverTheme !== 'nomad' && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && (content.structure === 'screenplay' || !!content.script))
+    && !!front?.entry && front.entry.pageType !== 'script' && front.entry.pageType !== 'board';
   // THE ONE SET OF WORDS (Nick, Nov 30): the tabs read Text · Ink · Sections in every theme; with the switch off, a kind-head theme's first tab takes its Format word again
   const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts', names: 'scriptNames', figures: 'reorgMiddleFigures' };
   // the Page's own type may give a tab its word (reorg/pageTypes.ts tabWordFor: only where its inside is built); a Page with no type keeps the theme's word
@@ -452,7 +458,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         style={sheetHeight && boardInk?.value === 'ink' ? { maxHeight: sheetHeight } : undefined}>
         {/* PHASE 1 - the sliding layer: the panel above is the clip and the scroller; <SideDrawer> is what slides in from behind the tab,
             with the TEXT | INK tab row when this surface has an instrument. The goal foot and the instruments row ride every tab. */}
-        <SideDrawer side="left" idPrefix="wz-sliver" tabs={(frontTabs ?? arborTabs ?? sideTabs) as DrawerTabsConfig<string> | undefined} foot={content.kind === 'board' ? undefined : (<>
+        <SideDrawer side="left" idPrefix="wz-sliver" tabs={(frontTabs ?? arborTabs ?? sideTabs) as DrawerTabsConfig<string> | undefined} foot={content.kind === 'board' || textMenu ? undefined : (<>
         {/* A BOARD HAS NO PROGRESS TRACKING (Nick, Dec 4): no goal foot, no switch, no menu, on either tab; the foot is empty there, and nothing saved changes */}
         {/* THE REORG: the session (the goal, what it counts, the timer, progress) is DOCS' last group (reorg/panels/DocsPanel.tsx; Fable, Nov 20),
             so the Front menu's foot no longer carries it: no goal foot, no Progress switch, no Progress block; the Typewriter's block stays */}
@@ -486,7 +492,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
           onPopoutHold={setPopoutHold}
         />
         </>)}>
-        <SliverToolsBody content={content} menuOpen={open} arborTab={arborTab} frontTab={frontTab} frontEntry={reorgFront ? front?.entry : undefined} frontHost={reorgFront ? front?.host : undefined} frontPublishing={reorgFront && !!front?.publishing} typed={typed} />
+        <SliverToolsBody content={content} menuOpen={open} arborTab={arborTab} frontTab={frontTab} frontEntry={reorgFront ? front?.entry : undefined} frontHost={reorgFront ? front?.host : undefined} frontPublishing={reorgFront && !!front?.publishing} typed={typed} textMenu={textMenu} />
         </SideDrawer>
       </div>
       {reorgFront && <FrontBar />}
@@ -762,7 +768,7 @@ const TEMPLATE_HELP_KEYS: Record<TemplateKey, DeskTermId> = {
   bibliography: 'helpTemplateBibliography',
 };
 
-function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, frontHost, frontPublishing, typed }: { content: SliverContent; menuOpen: boolean; arborTab?: ArborToolTab; frontTab?: FrontTab; frontEntry?: JournalEntry; frontHost?: PartsHost; frontPublishing?: boolean; typed?: TypedMenus | null }) {
+function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, frontHost, frontPublishing, typed, textMenu }: { content: SliverContent; menuOpen: boolean; arborTab?: ArborToolTab; frontTab?: FrontTab; frontEntry?: JournalEntry; frontHost?: PartsHost; frontPublishing?: boolean; typed?: TypedMenus | null; textMenu?: boolean }) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   // while Typewriter is on the whole Format group is greyed; the hook is called above the early return (hook order), and its result is only the fallback to this page's own typewriterForPage [Sliver §18]
@@ -780,7 +786,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
     read();
     const ro = new ResizeObserver(read); ro.observe(el);
     return () => ro.disconnect();
-  }, [v2, content.kind]);
+  }, [v2, content.kind, textMenu]);
   // NOMAD'S PARTS ROW (round 2, B; picture 04a; Fable, Dec 21, 7:32 am, N2 item 3): under the tabs, a second row of his glyphs, one for each part of the tab; the part pressed is the one shown
   const [nomadPart, setNomadPart] = useState<NomadPart>('font');
   if (content.kind === 'empty') return null;
@@ -816,6 +822,16 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
   if (frontTab === 'names' && content.kind === 'draft' && content.script) return <div className="wz-sliver-body" data-drawn=""><ScriptNamesTab host={content.script.names} open={menuOpen} /></div>;
   if (frontTab === 'names' && frontEntry) return <div className="wz-sliver-body" data-drawn=""><StoryNamesTab entryId={frontEntry.id} open={menuOpen} /></div>;
   if (frontTab === 'figures' && frontEntry) return <div className="wz-sliver-body" data-drawn=""><FiguresTab entryId={frontEntry.id} open={menuOpen} /></div>;
+  // THE TEXT MENU: the same presses, the same gates (typeface, format, actions) the tab below asks
+  if (textMenu && frontEntry && (content.kind === 'draft' || content.kind === 'revise')) {
+    const format = content.kind === 'draft' && allowed('format') ? content.format : undefined;
+    return (
+      <TextMenu key={frontEntry.id} mode={content.kind} entry={frontEntry} open={menuOpen} format={format} type={content.type && allowed('typeface') ? content.type : undefined} typed={typed}
+        actions={content.kind === 'draft' && allowed('actions') ? content.actions : undefined}
+        lists={format ? <ListsBox onFormat={format.onFormat} t={t} info={format.listInfo} /> : null} mark={(kind) => <FormatMark kind={kind} />}
+        flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} />
+    );
+  }
 
   return (
     // THE DRAWN LOOK ON EVERY PAGE'S TEXT TAB, typed or not (Fable, Dec 22: two looks from Page to Page is worse than either). Kept above the element: spaces and a comment on the tag's own line became a

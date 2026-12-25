@@ -4000,4 +4000,12 @@ export const CANONICAL_CHROME = {
   sheetChanged: "The Pages Changed Since You Last Opened This.",
   whoAt: "At {n}",
   whoSeatOf: "Seat of {name}",
+  // THE TEXT MENU (EXPORT, Fable Dec 25; the brief's words). PROPOSED, the Wrizors dress them.
+  reorgMoreTools: 'More Tools',
+  reorgMoreLists: 'Lists',
+  reorgMoreCount: '{n} more',
+  reorgPageLetter: 'Letter',
+  reorgSceneBreak: 'Scene Break',
+  reorgAaQuote: 'Quote',
+  settingsNoErasing: 'No Erasing in Free Write',
 } satisfies Partial<Record<DeskTermId, string>>;

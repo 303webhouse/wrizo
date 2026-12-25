@@ -419,6 +419,8 @@ export type DeskTermId =
   | 'kindNormal' | 'kindScreenplay' | 'kindResearch'
   | 'styleGuideMla' | 'styleGuideApa' | 'styleGuideChicago' | 'styleGuideAp'
   | 'reorgTextLines' | 'reorgEyeHidden' | 'reorgEyeShown'
+  // THE TEXT MENU (EXPORT, Dec 25)
+  | 'reorgMoreTools' | 'reorgMoreLists' | 'reorgMoreCount' | 'reorgPageLetter' | 'reorgSceneBreak' | 'reorgAaQuote' | 'settingsNoErasing'
   // HER MARKS (Marks tip 1, Dec 23): the list at the head of Feedback, its colours and its eye
   | 'figuresHead' | 'figuresNone'
   | 'figuresPicture' | 'figuresAnother' | 'figuresCaption' | 'figuresAlt' | 'figuresAltFor' | 'figuresAltHint' | 'figuresNote' | 'figuresNoteHint' | 'figuresWidth' | 'figuresFull' | 'figuresTwoThirds' | 'figuresHalf' | 'figuresBack' | 'figuresUp' | 'figuresDown' | 'figuresRemove' | 'figuresOpen'
