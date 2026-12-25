@@ -16,7 +16,7 @@
 .wz-fb-h span{ display:block; margin-top:2px; }
 .wz-fb-ready{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:calc(36px + 8px * var(--wz-t, 0)); padding:6px 12px; text-align:left; background:var(--ask-fill, rgba(127,127,127,.12)); border:0; color:var(--text-hi); font:inherit; font-size:var(--sz-menu-row-words, 14px); cursor:pointer; }
 .wz-fb-ready:hover, .wz-fb-ready:focus-visible{ background:var(--hover-wash, rgba(127,127,127,.22)); outline:none; }
-.wz-ai-mark{ flex:none; align-self:center; font-family:var(--font-ui); font-size:10px; letter-spacing:.06em; color:var(--text-mid); opacity:.85; }
+.wz-ai-mark{ flex:none; align-self:center; font-family:var(--font-ui); font-size:10px; letter-spacing:.06em; color:var(--text-mid); }
 /* the foot: two rows that open where they stand */
 .wz-fb-foot{ margin-top:auto; padding-top:24px; }
 .wz-fb-foot-row{ border-top:1px solid var(--ink-border, rgba(127,127,127,.25)); }
