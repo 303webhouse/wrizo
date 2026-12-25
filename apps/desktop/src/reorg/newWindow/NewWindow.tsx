@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { DECKS } from '../../decks/library';
-import { PRESETS } from '../docKinds';
+import { PRESETS, presetParts } from '../docKinds';
 import { DOOR_LISTS, libraryItems, searchLibrary, type FamilyId } from '../doors/doorData';
 import { useMyPresets } from '../backMenu/myPresets';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
@@ -73,11 +73,13 @@ function Window({ ask }: { ask: NewAsk }) {
   const making: Making = { place, navigate, t };
   // a preset, a Plan or a Board from the lists: it stands first under Recent next time (the door list's own memory), and a preset keeps its "?" beside it
   const pick = (kind: (typeof items)[number]['kind'], id: string) => made(() => { rememberUsed({ kind, id }); makePreset(making, kind, id); });
+  // the Sections a preset makes, as a tip on the pointer (the old door list showed them on a plate)
+  const makesOf = (id: string): string | undefined => { const p = PRESETS.find((x) => x.id === id); return p ? `${t('doorItMakes')}: ${presetParts(p, 'none').join(' · ')}` : undefined; };
   const noteOf = (id: string, name: string) => { const note = PRESET_NOTES[id]; return note ? <PresetNoteButton id={id} name={name} note={note} /> : null; };
   // under a family's heading only a Plan needs saying; in the flat list, where two of a name stand side by side, each says what it is
   const row = (x: (typeof items)[number], key: string, tag: string) => (
     <li key={key}>
-      <button type="button" data-new-preset={x.id} onClick={() => pick(x.kind, x.id)}><span>{x.name}</span>{tag && <i>{tag}</i>}</button>
+      <button type="button" data-new-preset={x.id} title={x.kind === 'preset' ? makesOf(x.id) : undefined} onClick={() => pick(x.kind, x.id)}><span>{x.name}</span>{tag && <i>{tag}</i>}</button>
       {x.kind === 'preset' && noteOf(x.id, x.name)}
     </li>
   );
@@ -158,7 +160,7 @@ function Window({ ask }: { ask: NewAsk }) {
                 <ul className="wz-new-list" data-new-list={tile.id}>
                   {tile.id === 'board'
                     ? BOARD_KINDS.map((k) => <li key={k.id}><button type="button" data-new-kind={k.id} onClick={() => made(() => makeBoard(making, k.id === 'cards' ? 'cards' : k.id))}>{t(k.word)}</button></li>)
-                    : listOf(tile.id).map((id) => <li key={id}><button type="button" data-new-preset={id} onClick={() => pick('preset', id)}>{nameOf(id)}</button>{noteOf(id, nameOf(id))}</li>)}
+                    : listOf(tile.id).map((id) => <li key={id}><button type="button" data-new-preset={id} title={makesOf(id)} onClick={() => pick('preset', id)}>{nameOf(id)}</button>{noteOf(id, nameOf(id))}</li>)}
                   {tile.id !== 'board' && <li><button type="button" className="wz-new-further" data-new-further={tile.id} onClick={() => toEvery(GROUPS.find((g) => g.id === tile.id)?.id ?? null)}>{t('nwMore')}</button></li>}
                 </ul>
               )}
