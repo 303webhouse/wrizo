@@ -166,6 +166,13 @@ try {
       const salt = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === '${ids.page}').projectId;
       W.wrizoCreateJournalPage({ id: 'l14-board', text: 'A board in the Project', createdAt: at, source: 'page', origin: null, projectId: salt, pageType: 'board', boxes: [] });
       W.wrizoCreateJournalPage({ id: 'l14-loose', text: 'A board in none', createdAt: at, source: 'page', origin: 'loose', pageType: 'board', boxes: [] });
+      // a Page's own Board (a Plan of its own), in her Project and in none: it stays listed among the Boards (Fable, Dec 25, 11:55)
+      W.wrizoCreateJournalPage({ id: 'l14-own', text: '', createdAt: at, source: 'page', origin: null, projectId: salt, pageType: 'board', boxes: [] });
+      W.wrizoCreateJournalPage({ id: 'l14-ownpage', text: 'A page with a board of its own', createdAt: at, source: 'page', origin: null, projectId: salt });
+      W.wrizoPatchEntry('l14-ownpage', { planBoardId: 'l14-own' });
+      W.wrizoCreateJournalPage({ id: 'l14-own2', text: '', createdAt: at, source: 'page', origin: 'loose', pageType: 'board', boxes: [] });
+      W.wrizoCreateJournalPage({ id: 'l14-ownpage2', text: 'A loose page with a board of its own', createdAt: at, source: 'page', origin: 'loose' });
+      W.wrizoPatchEntry('l14-ownpage2', { planBoardId: 'l14-own2' });
       W.wrizoFlushNow(); return null; })()`);
     await open('machina');
     const listed = new Set();
@@ -178,9 +185,9 @@ try {
         if (!opened) break;
       }
     }
-    const mine = await js("(() => { const es = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const paired = new Set(es.map((e) => e.planBoardId).filter(Boolean)); return es.map((e) => ({ id: e.id, live: !e.deletedAt && !e.purgedAt, hidden: paired.has(e.id) || (e.pageType === 'board' && JSON.stringify(e.boxes || []).includes('\"systemKind\"')) })); })()");
+    const mine = await js("(() => { const es = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); return es.map((e) => ({ id: e.id, live: !e.deletedAt && !e.purgedAt, hidden: (e.pageType === 'board' && JSON.stringify(e.boxes || []).includes('\"systemKind\"')) })); })()");
     const missing = mine.filter((e) => e.live && !e.hidden && !listed.has(e.id)).map((e) => e.id), ghosts = mine.filter((e) => !e.live && listed.has(e.id)).map((e) => e.id);
-    ok('L14 every live Page and Board of hers stands somewhere in the list, and none that is gone', mine.filter((e) => e.live && !e.hidden).length >= 8 && !missing.length && !ghosts.length, { live: mine.filter((e) => e.live).length, missing, ghosts, listed: listed.size });
+    ok('L14 every live Page and Board of hers stands somewhere in the list, and none that is gone', mine.filter((e) => e.live && !e.hidden).length >= 12 && !missing.length && !ghosts.length && mine.some((e) => e.id === 'l14-own' && !e.hidden) && listed.has('l14-own') && listed.has('l14-own2'), { live: mine.filter((e) => e.live).length, missing, ghosts, listed: listed.size });
 
     await open('nomad');
     await click(RAIL('reorg-docs'), 1500);   // (Nomad's rail: the door is asked, wherever its sky draws it)

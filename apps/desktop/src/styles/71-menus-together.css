@@ -18,7 +18,7 @@
 :root:not(#_):not(#_)[data-theme='plateau'] [data-edge]:has(.wz-cast-here:not([data-blank])) .wz-pgedge-head[data-bare]::before{ background:#9A3529; }
 :root:not(#_):not(#_)[data-theme='flux'] [data-edge]:has(.wz-cast-here:not([data-blank])) .wz-pgedge-head[data-bare]::before{ background:color-mix(in srgb, var(--accent-rest, var(--text-hi)) 16%, var(--pe-menu)); }
 /* Your World stood 14 px left of the head over it and of Sources under it */
-:root:not(#_):not(#_):not([data-theme='nomad']) [data-edge] .wz-links-pane > .wz-world-besiderow{ margin-left:14px; margin-right:14px; }
+:root:not(#_):not(#_):not([data-theme='nomad']) [data-edge] .wz-links-pane > .wz-world-besiderow{ margin-left:var(--back-in, 14px); margin-right:var(--back-in, 14px); }
 /* THE RAIL'S PANELS WEAR THE MENUS' OWN HEAD: Themes and Settings said their name in small capitals with an × of 11, beside menus whose word is 22 and whose × is 14 in a place of 36 */
 :root:not(#_):not(#_) .wz-cascade-panel[data-category]{ --pe-face:var(--font-contentLabel); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-cascade-panel[data-category]{ --pe-face:var(--arbor2-chrome-face, var(--font-prose)); }

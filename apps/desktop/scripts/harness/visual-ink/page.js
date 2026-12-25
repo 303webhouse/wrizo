@@ -41,6 +41,8 @@
   const instrument = async (which) => {
     const draw = which === 'ink' && q('[data-board-edge="draw"]');
     if (draw) { if (!menuOpen()) await click(draw, 450); return; }
+    const lit = which === 'text' && q('[data-board-edge="draw"][aria-pressed="true"]');
+    if (lit) { await click(lit, 450); return; }
     const t = q('#wz-sliver-tab-' + which) || (which === 'text' ? q('#wz-sliver-tab-format') : null);
     if (t && menuOpen() && t.getAttribute('aria-selected') === 'true') return;
     await click(t, 450);
