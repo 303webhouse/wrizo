@@ -10,6 +10,7 @@
 //   W9  a Board with Sheets has Export on its row and it opens the window; a Board with none has no Export
 //   W10 one tick everywhere: Publish's ticks and the window's are the same tick (in Machina the colour of "on"); W11 asks it of the other looks too
 //   W11 at 1920 x 970 and 1366 x 768, and in Arbor and Flux: the icon stands clear on the row, Publish's two ways on share a line, This Project stands whole
+//   W12 with Rail Names on, New Note, Export and Search each wear their word (Note, Export, Search) on a Page and a Board, on one line, the bar no taller and the page where it was; off, icons alone
 //   W0  every page opened and every control was reached
 // Run: node scripts/harness/export-way-out-dec25.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -21,7 +22,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'W0'];
+const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'W12', 'W0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -244,6 +245,39 @@ await withHarness(async (app) => {
     seen.push({ look, clear, foot: !!foot && foot.line && foot.apart && foot.right, whole, tick: !!tickA && tickA === tickB, ticks: [tickA, tickB], row, win });
   }
   ok('W11 at 1920 x 970 and 1366 x 768 and in Arbor and Flux the icon stands clear, Publish\'s two ways on share a line, This Project stands whole, and the ticks match', seen.length === 4 && seen.every((x) => x.clear && x.foot && x.whole && x.tick), seen);
+
+  // ---- W12, Rail Names (Fable, Dec 25, 1:43 am) ----
+  const words = () => ev("(() => ['[data-top-notes]', '[data-top-export]', '[data-top-search]'].map((s) => { const b = document.querySelector('.reorg-top ' + s); if (!b || !b.getBoundingClientRect().width) return null; const r = b.getBoundingClientRect(), w = b.querySelector('.reorg-top-word'), wr = w ? w.getBoundingClientRect() : null; return { word: w ? w.textContent : '', whole: !w || (wr.width > 0 && wr.left >= r.left - 1 && wr.right <= r.right + 1 && w.scrollWidth <= w.clientWidth + 1), icon: !!b.querySelector('svg'), at: [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.height)], said: b.getAttribute('aria-label') || '' }; }))()");
+  const barAt = () => ev("(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return b.width ? [Math.round(b.left), Math.round(b.top), Math.round(b.right), Math.round(b.bottom)] : null; }; return { bar: r('.reorg-top'), page: r('.mode-page'), names: r('.reorg-top-names'), right: r('.reorg-top-right'), wide: document.documentElement.scrollWidth <= innerWidth }; })()");
+  const rename = async (on) => { await ev(`window.wrizoPrefs.set('railNames', { on: ${on} }); null`); await sleep(900); };
+  const worded = (w, b) => !!w && w.every(Boolean) && J(w.map((x) => x.word)) === J(['Note', 'Export', 'Search']) && w.every((x) => x.whole && x.icon && x.said.includes(x.word)) && w[0].at[2] <= w[1].at[0] && w[1].at[2] <= w[2].at[0] && !!b && b.wide && (!b.right || w[0].at[0] >= b.right[2] - 1) && (!b.names || !b.right || b.names[2] <= b.right[0] + 1);
+  const bare2 = (w) => !!w && w.every(Boolean) && w.every((x) => x.word === '' && x.icon);
+  const named = [];
+  try {
+    for (const [look, theme, width, height] of [['machina-2560', 'machina', 2560, 1250], ['machina-1366', 'machina', 1366, 768], ['arbor-1366', 'plateau', 1366, 768], ['flux-1366', 'flux', 1366, 768]]) {
+      await open('boat', { theme, width, height });
+      await rename(false);
+      const off = await words(), was = await barAt();
+      await rename(true);
+      const on = await words(), now = await barAt();
+      await frame(`L-6-top-words-${look}`);
+      const still = !!was && !!now && was.bar[1] === now.bar[1] && was.bar[3] === now.bar[3] && !!was.page && !!now.page && was.page[1] === now.page[1] && was.page[3] === now.page[3] && off.every(Boolean) && on.every(Boolean) && off.every((x, i) => x.at[3] === on[i].at[3]);
+      named.push({ look, off: bare2(off), on: worded(on, now), still, row: on, was, now });
+    }
+    // a Board's row, which holds its views too, at the laptop's size
+    const ids2 = await open('boat', { width: 1366, height: 768 });
+    await rename(true);
+    await ev(`history.replaceState(null, '', '/?reorg=1#/page/${ids2.story}'); null`);
+    await fresh();
+    if (!(await until("!!document.querySelector('.reorg-top [data-top-search]') && !!document.querySelector('.board-sheet-canvas')", 'the Board again', 45000))) shut.push('story 1366');
+    await sleep(900);
+    const onBoard = await words(), boardBar = await barAt();
+    await frame('L-6-board-words-machina-1366');
+    named.push({ look: 'board-1366', off: true, on: worded(onBoard, boardBar), still: true, row: onBoard, now: boardBar });
+    await rename(false);
+    named.push({ look: 'board-off', off: bare2(await words()), on: true, still: true });
+  } finally { await rename(false); }
+  ok('W12 with Rail Names on, New Note, Export and Search each wear their word beside the icon, on one line, the bar and the page where they were; off, icons alone', named.length === 6 && named.every((x) => x.off && x.on && x.still), named);
 
   ok('W0 every page opened and every control was reached', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 10), shut });
 }, { label: 'export-way-out' });
