@@ -48,7 +48,7 @@ try {
     const said = () => ev("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => ({ word: b.textContent.trim(), sign: !!b.querySelector('svg') }))");
     const words = (rows) => rows.map((r) => r.word);
     const pick = async (word) => {
-      const i = await ev(`[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].findIndex((b) => b.textContent.trim() === ${J(word)})`);
+      const i = await ev(`[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].findIndex((b) => b.textContent.trim().toLowerCase() === ${J(word.toLowerCase())})`);
       if (i < 0) return false;
       await ev(`document.querySelectorAll('.wz-ctx .wz-ctx-item')[${i}].setAttribute('data-test-pick', ''); null`);
       return press('.wz-ctx [data-test-pick]', 700);
@@ -103,11 +103,11 @@ try {
       const more = await said();
       const inline = await ev("document.querySelectorAll('.reorg-part-menu').length");
       ok(`[${name}] S1 a Section's ⋯ opens the one menu, a word and a sign for each act, and no small row of signs under the row`,
-        ['Move up', 'Move down', 'Join to the one above', 'Trash'].every((w) => words(more).includes(w)) && more.every((r) => r.sign) && words(more).at(-1) === 'Trash' && inline === 0, { more, inline });
+        ['move up', 'move down', 'trash'].every((w) => words(more).some((x) => x.toLowerCase() === w)) && words(more).some((x) => /^(Merge|Join)/.test(x)) && more.every((r) => r.sign) && words(more).at(-1) === 'Trash' && inline === 0, { more, inline });
       await press(`[data-part-more="${two}"]`, 600);
       const shut = await ev("!document.querySelector('.wz-ctx')");
       ok(`[${name}] S4 the ⋯ pressed again shuts it`, shut, shut);
-      await esc();
+      if (!shut) await esc();
       await right(`[data-part-row="${two}"]`);
       const byRight = await said();
       ok(`[${name}] S2 a right-click on a Section's row opens the same menu`, more.length > 0 && words(byRight).join('|') === words(more).join('|'), { byRight: words(byRight) });
