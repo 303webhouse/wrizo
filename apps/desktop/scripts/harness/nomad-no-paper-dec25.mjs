@@ -2,6 +2,7 @@
 //   L1  the switch off: Nomad as it was. Its sheet, the old ground and the path are drawn, and nothing of the new
 //   L2  the switch on (?land=1): in Draft and Free Write the Page has no fill, no line and no shadow, and two corners at its top; Revise keeps its sheet
 //   L3  the old ground is not drawn: no horizon bar, ember, ridge or galaxy band; no path by day; no crosshair star and no footprint
+//   L3b no star is a door there: the Page's two handles stand, and each opens its menu
 //   L4  by night the land stands in front of the Page's foot: a line of her words that has scrolled under the crest is under it, one above is not; it takes no pointer; the count stands on it, and an open menu over it. By day nothing does
 //   L5  her cursor is kept above 84 percent of the window's height: when a long Page opens, when Enter puts it there, and when a typed line wraps
 //   L6  what she finished is still counted and kept: a goal reached with the switch on is in her record
@@ -19,7 +20,7 @@ const PARA = 'Nobody argued with Mar, the Counter about a hull. Jory Oake had le
 const LONG = Array.from({ length: 26 }, (_, i) => `${i + 1}. ${PARA}`).join('\n\n'), SHORT = 'The water had been in the kitchen before it was in the street.\n\nIt was the first night she did not walk the wall.';
 const SEE = `(() => { const p = document.querySelector('.mode-page'), s = getComputedStyle(p), clear = (c) => c === 'transparent' || c.endsWith(', 0)'), draw = (q) => [...document.querySelectorAll(q)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).display !== 'none'; }).length;
   return { on: document.documentElement.hasAttribute('data-nomad-land'), fill: !clear(s.backgroundColor), images: (s.backgroundImage.match(/linear-gradient/g) || []).length, line: ['Top', 'Right', 'Bottom', 'Left'].some((d) => parseFloat(s['border' + d + 'Width']) > 0 && !clear(s['border' + d + 'Color'])), shadow: s.boxShadow !== 'none',
-    old: { bar: draw('.nomad-horizon'), ember: draw('.nomad-ember'), land: draw('svg.nomad-land'), path: draw('.nomad-paths line'), sky: draw('.nomad-sky circle, .nomad-sky path, .nomad-sky ellipse') } }; })()`;
+    old: { bar: draw('.nomad-horizon'), ember: draw('.nomad-ember'), land: draw('svg.nomad-land'), path: draw('.nomad-paths line'), sky: draw('.nomad-sky circle, .nomad-sky path, .nomad-sky ellipse') }, stars: draw('.nomad-door'), handles: draw('.wz-sliver-grip') + draw('.wz-tutor-grip') }; })()`;
 try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
@@ -42,6 +43,8 @@ try {
         await go('np-s', 'drafting', true, 'light'); const day = await ev(SEE); await shot(`${W}-drafting-day`);
         const gone = (v) => Object.values(v.old).every((n) => n === 0);
         ok(`${tag} L3 the old ground, the path, the crosshair stars and the footprints are not drawn`, gone(seen.drafting) && gone(day), [seen.drafting.old, day.old]);
+        const opens = []; for (const [g, p] of [['.wz-sliver-grip', '.wz-sliver-panel'], ['.wz-tutor-grip', '.wz-tutor-panel']]) { const at = await ev(`(() => { const r = document.querySelector('${g}').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`); await app.mouseMove(at.x, at.y); await sleep(60); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(1100); opens.push(await ev(`document.querySelector('${p}').getAttribute('data-open') === 'true'`)); if (g === '.wz-tutor-grip') await shot(`${W}-menu-day`); await app.key('Escape'); await sleep(600); }
+        ok(`${tag} L3b no star is a door: the two handles stand and open the menus`, off.stars > 0 && seen.drafting.stars === 0 && day.stars === 0 && seen.drafting.handles === 2 && day.handles === 2 && opens.every(Boolean), { stars: [off.stars, seen.drafting.stars, day.stars], handles: [seen.drafting.handles, day.handles], opens });
 
         await go('np-l', 'drafting', true, 'dark');
         const crest = await ev(`(() => { const st = document.querySelector('.desk-frame-stage--prose'), a = getComputedStyle(st, '::after'), sc = document.querySelector('.mode-scroll'); sc.scrollTop = 200; const r = sc.getBoundingClientRect(), x = Math.round(r.left + r.width / 2), at = (y) => { const e = document.elementFromPoint(x, y); return !!e && sc.contains(e); }; const c = document.querySelector('.desk-frame-rhizome-anchor'); return { drawn: a.content !== 'none' && a.backgroundImage.includes('svg'), z: Number(a.zIndex), pointer: a.pointerEvents, foot: Math.round(r.bottom), H: innerHeight, words: [at(Math.round(innerHeight * 0.5)), at(Math.round(r.bottom - 12))], count: Number(getComputedStyle(c).zIndex), menu: Number(getComputedStyle(document.querySelector('.desk-frame-sliver-anchor')).zIndex) }; })()`); await sleep(400); await shot(`${W}-long-night`);

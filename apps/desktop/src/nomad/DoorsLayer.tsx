@@ -190,7 +190,7 @@ export function DoorsLayer() {
   // AN OPEN MENU NEEDS NO HANDLE (the walk, Dec 23: Search, opened from the top row, takes the margin, and the old handle came back at its edge): it has its own ×, or its Close. Menus laid out as in Arbor and Machina keep theirs
   const held = (s: 'left' | 'right'): boolean => (s === 'left' ? hands.tools : hands.tutor) && !document.documentElement.hasAttribute('data-nomad-laid-out');
   // PARKED, NOT DELETED: const doorSides = !here || !box || box.scenery ? '' : (['left', 'right'] as const).filter((s) => (clear ? clear.some((d) => d.side === s) : roomy(box, s))).join(' ');
-  const doorSides = !here || !box || box.scenery ? '' : (['left', 'right'] as const).filter((s) => (clear ? clear.some((d) => d.side === s) : roomy(box, s)) || held(s)).join(' ');
+  const doorSides = !here || !box || box.scenery || NEW_LAND ? '' : (['left', 'right'] as const).filter((s) => (clear ? clear.some((d) => d.side === s) : roomy(box, s)) || held(s)).join(' ');
   useEffect(() => {
     const root = document.documentElement;
     if (doorSides) root.setAttribute('data-nomad-doors', doorSides); else root.removeAttribute('data-nomad-doors');
@@ -242,7 +242,7 @@ export function DoorsLayer() {
     return () => { timers.forEach((n) => window.clearTimeout(n)); setIntro(null); };
   }, [showing, onPage]);
 
-  if (quiet) return null;
+  if (quiet || NEW_LAND) return null;   // on the land drawn again no star is a door: the Page's own two handles are, in his glyphs (nomad/newLand.ts, store/themeCustom.ts)
   const id = pageIdOf(hash);
   if (!id || !box) return null;
   const lane = lanesOf(box);
