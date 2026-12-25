@@ -109,7 +109,7 @@ await withHarness(async (app) => {
     await press(app, q('[data-board-edge="draw"]'));
     await app.waitFor("!!document.querySelector('.wz-sliver-panel .wz-ink-face')", { label: 'the Ink tools', timeout: 15000 });
     if (await js(app, "document.querySelector('.wz-sliver-panel .wz-ink-studio')?.getAttribute('aria-expanded') === 'false'")) await press(app, q('.wz-sliver-panel .wz-ink-studio'));
-    await press(app, q('.wz-sliver-panel [data-ink-row="sheets"]'));
+    if (await js(app, "document.querySelector('.wz-sliver-panel [data-ink-row=\"sheets\"]')?.getAttribute('aria-expanded') !== 'true'")) await press(app, q('.wz-sliver-panel [data-ink-row="sheets"]'));   // the row may stand open from the Board before
     await press(app, q('.wz-sliver-panel .wz-sheet-new[data-sheet="page"]'));
     await app.waitFor("!!document.querySelector('.wz-sheet-pop .wz-sheet-draw') && !!document.querySelector('.wz-sheet-tools [data-ink-row]')", { label: 'the Sheet', timeout: 15000 });
     await sleep(1500);
@@ -162,7 +162,7 @@ await withHarness(async (app) => {
     await press(app, q('[data-board-edge="draw"]'));
     await app.waitFor("!!document.querySelector('.wz-sliver-panel .wz-ink-face')", { label: 'the Ink tools', timeout: 15000 });
     if (await js(app, "document.querySelector('.wz-sliver-panel .wz-ink-studio')?.getAttribute('aria-expanded') === 'false'")) await press(app, q('.wz-sliver-panel .wz-ink-studio'));
-    await press(app, q('.wz-sliver-panel [data-ink-row="sheets"]'));
+    if (await js(app, "document.querySelector('.wz-sliver-panel [data-ink-row=\"sheets\"]')?.getAttribute('aria-expanded') !== 'true'")) await press(app, q('.wz-sliver-panel [data-ink-row="sheets"]'));   // the row may stand open from the Board before
     await press(app, q('.wz-sliver-panel .wz-sheet-new[data-sheet="page"]'));
     await app.waitFor("!!document.querySelector('.wz-sheet-pop .wz-sheet-draw') && !!document.querySelector('.wz-sheet-tools [data-ink-row=\"frames\"]')", { label: 'the Sheet', timeout: 15000 });
     await sleep(1500);
@@ -186,7 +186,7 @@ await withHarness(async (app) => {
     await press(app, q('.wz-ink-door'));
     await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-panel [data-ink-row=\"sheets\"]')", { label: 'the Board', timeout: 20000 });
     await sleep(1500);
-    await press(app, q('.wz-sliver-panel [data-ink-row="sheets"]'));
+    if (await js(app, "document.querySelector('.wz-sliver-panel [data-ink-row=\"sheets\"]')?.getAttribute('aria-expanded') !== 'true'")) await press(app, q('.wz-sliver-panel [data-ink-row="sheets"]'));   // the row may stand open from the Board before
     await press(app, q('.wz-sliver-panel .wz-sheet-new[data-sheet="page"]'));
     await app.waitFor("!!document.querySelector('.wz-sheet-pop .board-popup-done')", { label: 'the Sheet', timeout: 15000 });
     await sleep(1000);
