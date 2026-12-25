@@ -4,6 +4,9 @@
 // Run (from apps/desktop, after build:web): node scripts/harness/menu-mend-trust-dec25.mjs (a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; Fable, 1:43 am: "Move, Copy, Trash and Export for this Page: under the Page's ⋯"): "This Page"'s buttons are lines of the
+// Page's row menu in the list. Each old line is kept verbatim (//>) with its successor.
+import { pageAct, rowMenu, pick } from './one-list/doors.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEMES = [['plateau', 'arbor'], ['machina', 'machina'], ['flux', 'flux'], ['nomad', 'nomad']];
@@ -21,9 +24,11 @@ try {
     const at = (hash, ready) => ev(`location.hash = '${hash}'; true`).then(() => soft(`${ready} && !document.querySelector('.wz-splash')`, 25000)).then(async (r) => { await sleep(900); return r; });
     const click = (sel) => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`);
     const openPages = async () => {
-      if (await ev(`!!document.querySelector('[data-reorg-group="recent"]')`)) return;
+      //> if (await ev(`!!document.querySelector('[data-reorg-group="recent"]')`)) return;
+      if (await ev(`!!document.querySelector('[data-onelist], [data-reorg-group="recent"]')`)) return;
       await click('[data-reorg-rail] [data-category="reorg-docs"]');
-      await soft(`!!document.querySelector('[data-reorg-group="recent"]')`);
+      //> await soft(`!!document.querySelector('[data-reorg-group="recent"]')`);
+      await soft(`!!document.querySelector('[data-onelist], [data-reorg-group="recent"]')`);
       await sleep(300);
     };
     const askTitle = () => ev(`(document.querySelector('.wz-delete-title') || {}).textContent || ''`);
@@ -64,7 +69,8 @@ try {
 
       // (a) the bin under This Page
       await openPages();
-      await click('[data-page-act="trash"]');
+      //> await click('[data-page-act="trash"]');
+      await pageAct(app, 'trash');
       await soft(`!!document.querySelector('.wz-delete-dialog')`);
       const t1 = await askTitle();
       ok(`[${name}] B1 the bin under This Page names the Page and says how many Sections go with it`, /Tidebreak/.test(t1) && /3 Sections/.test(t1), t1);
@@ -80,7 +86,8 @@ try {
       // the Trash on a Recent row takes the Page too
       await at('#/page/bd-1', "!!document.querySelector('.board-canvas [data-box-id]')");
       await openPages();
-      const rowPressed = await ev(`(() => { const b = [...document.querySelectorAll('[data-reorg-group="recent"] [data-row-more]')].find((x) => /^tide-/.test(x.getAttribute('data-row-more'))); if (!b) return false; b.click(); return true; })()`);
+      //> const rowPressed = await ev(`(() => { const b = [...document.querySelectorAll('[data-reorg-group="recent"] [data-row-more]')].find((x) => /^tide-/.test(x.getAttribute('data-row-more'))); if (!b) return false; b.click(); return true; })()`);
+      const rowPressed = (await ev("!!document.querySelector('[data-onelist]')")) ? !!(await rowMenu(app, 'tide-1', 'tide-2', 'tide-3')) : await ev(`(() => { const b = [...document.querySelectorAll('[data-reorg-group="recent"] [data-row-more]')].find((x) => /^tide-/.test(x.getAttribute('data-row-more'))); if (!b) return false; b.click(); return true; })()`);
       await sleep(500);
       await ev(`(() => { const i = [...document.querySelectorAll('.wz-ctx .wz-ctx-item')].find((x) => x.textContent.trim() === 'Trash'); if (i) i.click(); return !!i; })()`);
       await soft(`!!document.querySelector('.wz-delete-dialog')`);

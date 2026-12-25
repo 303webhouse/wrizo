@@ -9,6 +9,9 @@
 import { bothRooms } from './helpers/both-rooms.mjs';
 await bothRooms(import.meta.url);
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; the brief: "The ⋯ on every row"): a row's icons (pin, File, Trash) are lines of its ⋯ and right-click in the list. Each old
+// line is kept verbatim (//>) with its successor.
+import { pinARow } from './one-list/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -60,7 +63,8 @@ await withHarness(async (app) => {
         const have = await app.evalJs("document.querySelectorAll('[data-reorg-rail] [data-reorg-pin]').length");
         if (have >= 3) break;
         await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(700);
-        await app.evalJs("document.querySelector('.wz-cascade-panel .wz-reorg-row-pin[aria-pressed=\"false\"]')?.click(); null"); await sleep(500);
+        //> await app.evalJs("document.querySelector('.wz-cascade-panel .wz-reorg-row-pin[aria-pressed=\"false\"]')?.click(); null"); await sleep(500);
+        await pinARow(app); await sleep(500);
         await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-docs\"]')?.click(); null"); await sleep(500);
       }
       await sleep(400);

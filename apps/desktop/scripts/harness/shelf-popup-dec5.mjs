@@ -7,6 +7,9 @@
 // Frames: the Shelf row with its pop-up, each theme. Run (from apps/desktop): node scripts/harness/shelf-popup-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; the brief: "The ⋯ on every row"): a row's icons (pin, File, Trash) are lines of its ⋯ and right-click in the list. Each old
+// line is kept verbatim (//>) with its successor.
+import { rowMenu, pick, shutMenu } from './one-list/doors.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -56,32 +59,50 @@ await withHarness(async (app) => {
     const worn = await ev("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-arbor2-room')]");
     ok(`THEME [${label}] the page wears ${theme}${theme === 'plateau' ? ', in the day room' : ''}`, worn[0] === theme && (theme !== 'plateau' || worn[1] === 'day'), worn);
     await ev("document.querySelector('[data-reorg-rail] [data-category=\"reorg-unfiled\"]').click(); null");
-    await app.waitFor(`!!document.querySelector('${ACTS}')`, { label: `the Shelf (${theme})`, timeout: 10000 }).catch(() => {});
+    //> await app.waitFor(`!!document.querySelector('${ACTS}')`, { label: `the Shelf (${theme})`, timeout: 10000 }).catch(() => {});
+    //> await sleep(900);
+    //> const first = await ev(READ(ACTS));
+    //> if (first.length) await move(first[0].cx - 60, first[0].cy);
+    //> await sleep(300);
+    //> const rows = await ev(READ(ACTS));
+    //> const names = rows.map((b) => b.name);
+    //> ok(`ICONS [${label}] a row's two acts are icons, reachable, named with the page's title, with no native title`, rows.length === 2 && iconed(rows, names) && names.every((n) => n.includes('A loose page')) && rows.every((b) => !b.title), rows);
+    //> const tips = [];
+    //> for (let i = 0; i < rows.length; i += 1) {
+      //> await move(rows[i].cx, rows[i].cy);
+      //> const tip = await ev(TIP);
+      //> if (i === 0) await shot(`${theme}-shelf-hover`);
+      //> tips.push({ tip: tip && tip.text, ok: named(tip, rows[i], ['File', 'Trash'][i]) });   // one act, one word in all three themes (Fable, Dec 5, 2:31 am: "Add" reads as making something new)
+      //> await move(683, 600);
+    //> }
+    //> ok(`HOVER [${label}] File and Trash come out under their icons, take no press, and leave with the pointer`, tips.length === 2 && tips.every((t) => t.ok) && (await ev(TIP)) === null, tips);
+    //> await ev(`document.querySelector('${ACTS}').focus(); null`);
+    //> await press('Tab', 'Tab', 9);
+    //> const held = await ev("document.activeElement && document.activeElement.hasAttribute('data-unfiled-trash')");
+    //> const keyTip = await ev(TIP);
+    //> ok(`KEY [${label}] with the keyboard's focus on an act its name is in the pop-up`, held === true && !!keyTip && keyTip.text === 'Trash', { held, keyTip });
+    //> await ev('document.activeElement && document.activeElement.blur(); null');
+    //> if (rows.length) await click(rows[0].cx, rows[0].cy);
+    //> const sheet = await ev("(() => !!document.querySelector('[role=\"dialog\"]'))()");
+    //> ok(`PRESS [${label}] a press on File opens the Add to sheet, and no pop-up is left behind`, sheet === true && (await ev(TIP)) === null, { sheet });
+    await app.waitFor("!!document.querySelector('[data-onelist] [data-entry-id=\"fi-loose\"]')", { label: `the Shelf (${theme})`, timeout: 10000 }).catch(() => {});
     await sleep(900);
-    const first = await ev(READ(ACTS));
-    if (first.length) await move(first[0].cx - 60, first[0].cy);
-    await sleep(300);
-    const rows = await ev(READ(ACTS));
-    const names = rows.map((b) => b.name);
-    ok(`ICONS [${label}] a row's two acts are icons, reachable, named with the page's title, with no native title`, rows.length === 2 && iconed(rows, names) && names.every((n) => n.includes('A loose page')) && rows.every((b) => !b.title), rows);
-    const tips = [];
-    for (let i = 0; i < rows.length; i += 1) {
-      await move(rows[i].cx, rows[i].cy);
-      const tip = await ev(TIP);
-      if (i === 0) await shot(`${theme}-shelf-hover`);
-      tips.push({ tip: tip && tip.text, ok: named(tip, rows[i], ['File', 'Trash'][i]) });   // one act, one word in all three themes (Fable, Dec 5, 2:31 am: "Add" reads as making something new)
-      await move(683, 600);
-    }
-    ok(`HOVER [${label}] File and Trash come out under their icons, take no press, and leave with the pointer`, tips.length === 2 && tips.every((t) => t.ok) && (await ev(TIP)) === null, tips);
-    await ev(`document.querySelector('${ACTS}').focus(); null`);
-    await press('Tab', 'Tab', 9);
-    const held = await ev("document.activeElement && document.activeElement.hasAttribute('data-unfiled-trash')");
-    const keyTip = await ev(TIP);
-    ok(`KEY [${label}] with the keyboard's focus on an act its name is in the pop-up`, held === true && !!keyTip && keyTip.text === 'Trash', { held, keyTip });
-    await ev('document.activeElement && document.activeElement.blur(); null');
-    if (rows.length) await click(rows[0].cx, rows[0].cy);
+    const WORDS = "[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim())";
+    const more = await ev("(() => { const b = document.querySelector('[data-onelist] [data-entry-id=\"fi-loose\"] > [data-row-more]'); if (!b) return null; const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), name: b.getAttribute('aria-label'), x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
+    ok(`ICONS [successor] [${label}] a Shelf row's ⋯ stands on it, pressable, named with the page's title`, !!more && more.w >= 24 && more.h >= 24 && more.name.includes('A loose page'), more);
+    await rowMenu(app, 'fi-loose');
+    const words = await ev(WORDS);
+    ok(`HOVER [successor] [${label}] its list holds Add to a Project… and Trash`, words.includes('Add to a Project…') && words.includes('Trash'), words);
+    await shutMenu(app);
+    await ev("document.querySelector('[data-onelist] [data-entry-id=\"fi-loose\"] > button').focus(); null");
+    await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'F10', code: 'F10', windowsVirtualKeyCode: 121, modifiers: 8 });
+    await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'F10', code: 'F10', windowsVirtualKeyCode: 121, modifiers: 8 });
+    await sleep(500);
+    const keyed = await ev(WORDS);
+    ok(`KEY [successor] [${label}] Shift+F10 on the row opens the same list`, JSON.stringify(keyed) === JSON.stringify(words), keyed);
+    await pick(app, '/^Add to a Project…$/'); await sleep(500);
     const sheet = await ev("(() => !!document.querySelector('[role=\"dialog\"]'))()");
-    ok(`PRESS [${label}] a press on File opens the Add to sheet, and no pop-up is left behind`, sheet === true && (await ev(TIP)) === null, { sheet });
+    ok(`PRESS [successor] [${label}] Add to a Project… opens the Add to sheet`, sheet === true, { sheet });
     await press('Escape', 'Escape', 27);
   }
 });
