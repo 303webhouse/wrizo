@@ -41,6 +41,8 @@ const KNOWN = [
   // (Dec 3, VISUAL 2.3: lettering on a drawing wraps her words to a balloon's width as it paints them; nothing is counted, and words in a drawing are not the page's words, ruled Dec 3, 7:08 am)
   ['store/ink.ts', "for (const word of line.split(' ')) {", "wrapped: a balloon's words laid in lines as they are painted, not a count"],
   ['store/chartDraw.ts', "const words = name.split(' ');", "wrap: a chart label's words laid in lines under a width, as they are drawn, not a count of any page"],
+  // (Dec 24, PRESETS-B's Board that plays: her note and a Card's words laid in lines as they are drawn on the stage and in the video)
+  ['components/animatic/paint.ts', 'for (const word of para.split(/\\s+/).filter(Boolean)) {', "wrap: words laid in lines under a width, as they are drawn, not a count of any page"],
   // (Dec 23, TRUST's Cite step 3: a cite with no author names the source by its title, cut to its first four words)
   ['store/citeForms.ts', "main(title).replace(/^(a|an|the)\\s+/i, '').split(/\\s+/)", "brief: a source's TITLE cut to four words for a cite with no name, not a count of any page"],
   ['store/fillSpace.ts', "f.label.split(' ')[0]", "figureLabel: the word before a figure's number ('Table 3', 'Figure 2'), not a count of any page"],

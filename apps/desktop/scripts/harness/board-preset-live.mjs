@@ -134,7 +134,9 @@ await withHarness(async (app) => {
   ok('M1: New Page, My Presets: a Board card, "Board · 3 Cards", "Make Board", with Rename, Duplicate and Delete',
     !!m1 && m1.cards.length === 1 && J(m1.cards[0].slice(0, 3)) === J(['Kingdom Starter', 'Board · 3 Cards', true]) && m1.use === 'Make Board'
     // [WHAT'S IN IT, Fable Dec 10 11:29 pm: a fourth button; SUCCESSOR below] && J(m1.acts) === J(['Rename “Kingdom Starter”', 'Duplicate “Kingdom Starter”', 'Delete “Kingdom Starter”']) && /1 first line of yours/.test(m1.sum || ''), J(m1));
-    && J(m1.acts) === J(['What’s in “Kingdom Starter”', 'Rename “Kingdom Starter”', 'Duplicate “Kingdom Starter”', 'Delete “Kingdom Starter”']) && /1 first line of yours/.test(m1.sum || ''), J(m1));
+    // PARKED (PRESETS-B, Dec 24: Save as File beside Duplicate on a preset card; Fable, wave four 5.3). The former line, verbatim:
+    //>&& J(m1.acts) === J(['What’s in “Kingdom Starter”', 'Rename “Kingdom Starter”', 'Duplicate “Kingdom Starter”', 'Delete “Kingdom Starter”']) && /1 first line of yours/.test(m1.sum || ''), J(m1));
+    && J(m1.acts) === J(['What’s in “Kingdom Starter”', 'Rename “Kingdom Starter”', 'Save “Kingdom Starter” as a File', 'Duplicate “Kingdom Starter”', 'Delete “Kingdom Starter”']) && /1 first line of yours/.test(m1.sum || ''), J(m1));
 
   await press(app, '[data-mine-rename]'); await app.evalJs("document.querySelector('[data-mine-rename-field]')?.select(); null"); await type(app, 'Realm'); await key(app, 'Enter', 13);
   const named = (await live(app))[0]?.[1].name;
