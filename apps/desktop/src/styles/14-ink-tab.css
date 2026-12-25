@@ -148,9 +148,25 @@
 .wz-letter-box .board-popup-editor{ min-height:46px; max-height:76px; overflow-y:auto; margin-top:4px; padding:6px 8px; border:1px solid var(--card-hairline); }
 .wz-sheet-notes[hidden]{ display:none; }
 .wz-sheet-words-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+/* a name along a line: Capitals stands by Done, filled while the map's capitals are on (MAPS) */
+.wz-letter-caps{ margin-left:auto; }
+.wz-letter-caps[aria-pressed='true']{ border-color:var(--choice); background:color-mix(in srgb, var(--choice) 30%, transparent); }
 .wz-sheet-draw{ position:absolute; top:0; left:0; transform-origin:0 0; background:var(--card-stock); --ink-on-paper:var(--ink-on-card); outline:1px solid var(--card-hairline); touch-action:none; cursor:crosshair; }
 .wz-sheet-draw > :is(.ink-undo, .ink-redo){ position:absolute; left:calc(100% + 4px / var(--wz-k, 1)); top:0; min-width:calc(30px / var(--wz-k, 1)); min-height:calc(30px / var(--wz-k, 1)); }
 .wz-sheet-draw > .ink-redo{ top:calc(34px / var(--wz-k, 1)); }
+
+/* GUIDES (INK; next-wave-4-brief-dec24.md, section 2): laid over the Sheet in the app's green at 40%, never orange; they take no press but on what she drags */
+.wz-guides{ position:absolute; top:0; left:0; transform-origin:0 0; pointer-events:none; }
+.wz-guides > *{ position:absolute; top:0; left:0; }
+.wz-guides > svg{ overflow:hidden; }
+.wz-guides > svg.wz-guides-held{ overflow:visible; }
+.wz-guides line, .wz-guides polygon{ fill:none; stroke:var(--accent-green, #2B6B45); stroke-width:1.2; stroke-opacity:.4; vector-effect:non-scaling-stroke; }
+.wz-guides-dot{ fill:var(--accent-green, #2B6B45); fill-opacity:.6; }
+.wz-guides line.wz-guides-mirror{ stroke-dasharray:6 6; stroke-width:1.6; }
+.wz-guides line.wz-guides-edge{ stroke-width:3; }
+.wz-guides line.wz-guides-grip{ stroke-opacity:.14; vector-effect:none; pointer-events:stroke; cursor:move; touch-action:none; }
+.wz-guides circle.wz-guide-handle{ fill:var(--accent-green, #2B6B45); fill-opacity:.4; stroke:var(--accent-green, #2B6B45); stroke-width:2; vector-effect:non-scaling-stroke; pointer-events:auto; cursor:grab; touch-action:none; }
+.wz-guides-ghost{ width:100%; height:100%; opacity:.22; }
 .wz-sheet-notes{ box-sizing:content-box; padding:8px 44px 10px 12px; }
 .wz-sheet-notes .board-popup-editor{ min-height:46px; max-height:76px; overflow-y:auto; margin-top:4px; padding:6px 8px; border:1px solid var(--card-hairline); }
 .board-ink-canvas.board-sheet-canvas{ --ink-on-paper:var(--ink-on-card); }
@@ -178,7 +194,7 @@
 .wz-ink-glyph{ display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; min-width:30px; min-height:28px; padding:0 4px; }
 .wz-ink-glyph svg{ display:block; flex:0 0 auto; }
 .wz-ink-brush svg{ flex:0 0 auto; }
-.wz-ink-recent{ min-width:0; }
+.wz-ink-recent{ right:0; min-width:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); }   /* fourteen brushes in one column ran off a laptop's window (Fable, Dec 25): a tray as wide as the menu, her last ones first */
 .wz-ink-recent-item{ justify-content:center; }
 /* the name under (or over) the picture a pointer or the keyboard rests on (components/ink/InkTip.tsx), in the rail pop-up's own look; over it, the rail pop-up's own [data-above] rule (28-menus-clean.css, later in index.css) */
 :root[data-theme] .wz-rail-tip.wz-ink-pop{ transform:translateX(-50%); }
@@ -198,3 +214,9 @@
 .wz-ink-picture .wz-ink-note{ min-height:1.4em; margin-bottom:8px; }
 /* from 1920 up the window is 720 wide and the picture is drawn bigger (PictureSwatch.tsx draws it at up to 640 on its long side; under 1920, 420 and 480) */
 @media (min-width:1920px){ .board-sheet-inner.wz-ink-picture{ width:min(720px,92vw); } .wz-ink-picture-canvas{ max-height:56vh; } }
+/* the brush library: five groups, a hair between them, each brush a stroke it made */
+/* a line stands between two groups on one line only (Fable, Dec 24, 4:01 pm): each group draws it at its own left, and the first on a line stands left of the row's edge, where it is cut off */
+.wz-ink-tips{ display:flex; flex-wrap:wrap; gap:6px; margin-left:-7px; clip-path:inset(-4px -4px -4px 5px); }
+.wz-ink-tip-group{ display:flex; flex-wrap:wrap; gap:4px; padding-left:6px; border-left:1px solid var(--ink-border); }
+.wz-ink-tip-group .wz-ink-tip{ display:flex; align-items:center; justify-content:center; min-width:48px; min-height:28px; padding:2px; }
+.wz-ink-sample{ display:block; }

@@ -216,6 +216,9 @@
 /* Dictate is a word that is a button: a capsule, in the act's ring while it listens; the line about the speech pack is a window, whose ground is its edge */
 :root[data-nomad][data-theme='nomad'] .wz-dictate-mic{ padding:0 12px; border:1.5px solid transparent; border-radius:999px; }
 :root[data-nomad][data-theme='nomad'] .wz-dictate-mic:is(:hover, :focus-visible):not(:disabled){ border-color:transparent; background:var(--nomad-tone); }
+/* by night on a laptop the horizon's line ran through the word itself, at rest and while it listens: it stands on a breath of the ground, as what it hears does */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-dictate-mic, :root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-dictate-mic:is(:hover, :focus-visible):not(:disabled){ background-color:color-mix(in srgb, var(--nomad-ground) 78%, transparent); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-dictate-mic:is(:hover, :focus-visible):not(:disabled){ background-image:linear-gradient(var(--nomad-tone), var(--nomad-tone)); }
 :root[data-nomad][data-theme='nomad'] .wz-dictate-mic:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
 :root[data-nomad][data-theme='nomad'] .wz-dictate[data-dictate='on'] .wz-dictate-mic{ border-color:var(--nomad-act); color:var(--nomad-act-word); }
 :root[data-nomad][data-theme='nomad'] .wz-dictate-ask{ border-color:transparent; }

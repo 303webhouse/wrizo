@@ -26,6 +26,8 @@ export interface SyncResponse {
   // DELETE FOR GOOD - absent in the ordinary case: the pushed ids the server REFUSED because their record was deleted for good elsewhere.
   // Acknowledged, never rejected: the client takes the shell and clears the dirty flag (persistence.ts applyAcknowledgedPurged).
   acknowledgedPurged?: { journalEntries?: string[]; projects?: string[]; drawers?: string[]; storyPlans?: string[] };
+  // Absent in the ordinary case: Pages another write reached first (their `baseAt` no longer matched). Nothing of the sender's was written for them; these are the stored rows, to merge and send again.
+  stale?: { journalEntries?: RemoteRecords['journalEntries'] };
   pull: RemoteRecords;
 }
 

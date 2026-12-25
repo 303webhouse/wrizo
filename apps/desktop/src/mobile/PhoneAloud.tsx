@@ -10,6 +10,7 @@ import { scriptElements } from '../store/scriptWhole';
 import { isTreeSection } from '../store/worldTreeOut';
 import { castVoices, narratorOf, onVoices, voicesNow } from '../reorg/readVoices';
 import { proseSentences, scriptSentences } from '../reorg/readAloud/spoken';
+import { scrollPageBy } from './panes';
 
 type T = (term: DeskTermId) => string;
 interface Item { text: string; heading?: boolean; speaker: string | null }
@@ -82,7 +83,7 @@ function light(range: Range | null): void {
   const pale = document.documentElement.getAttribute('data-dress') === 'flux' && !window.matchMedia('(prefers-color-scheme: light)').matches;
   lit.set(pale ? NAMES[1] : NAMES[0], new Lit(range));
   const r = range.getBoundingClientRect();
-  if (r.height && (r.top < 130 || r.bottom > window.innerHeight - 100)) window.scrollBy(0, r.top - window.innerHeight * 0.3);
+  if (r.height && (r.top < 130 || r.bottom > window.innerHeight - 100)) scrollPageBy(r.top - window.innerHeight * 0.3);
 }
 
 // ---- the mark and its row ----------------------------------------------------------------------------------------------------------

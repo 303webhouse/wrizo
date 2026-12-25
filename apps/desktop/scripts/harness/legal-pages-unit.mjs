@@ -154,7 +154,10 @@ const migrateSrc = srcR('apps/server/src/migrate.ts') || '';
 // SUCCESSOR:
 // SUPERSEDED (Fable, Dec 24, L114: a line on her map may be a river, a road or a border, Nick's yes of Dec 23; it says how the line is drawn, so it is part of "each line's path and look"). The former line, verbatim:
 //   const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'press', 'shape', 'letter'];
-const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'press', 'shape', 'letter', 'line'];
+// SUPERSEDED (Fable, Dec 24, L118; Nick's yeses of Dec 24): `along`, whether a name's letters lie along the line she drew (the look of the words she letters), and `group`, which lines belong together (the notice says
+// it now). The former line, verbatim:
+//   const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'press', 'shape', 'letter', 'line'];
+const STROKE_LOOK = ['eraser', 'tip', 'nib', 'ink', 'size', 'hex', 'alpha', 'press', 'shape', 'letter', 'line', 'along', 'group'];
 const boardSrc = srcD('types/board.ts') || '';
 const fieldsOf = (src, name) => { const m = new RegExp(`export interface ${name} \\{([\\s\\S]*?)\\n\\}`).exec(src); return m ? [...m[1].replace(/\/\/[^\n]*/g, '').matchAll(/^\s*(\w+)\??:/gm)].map((x) => x[1]) : []; };
 
@@ -222,7 +225,9 @@ function suite(factsSrc, textSrc, typesSrc = boardSrc, schemaSrc = migrateSrc, l
     // PARKED (Dec 3: VISUAL's lettering saves her words inside a drawing, so the sentence now says so), the old line verbatim:
     //   const named = p.includes('your drawings and handwriting') && p.includes("For drawings and handwriting we keep each line's path and look, and how hard you pressed where your pen or device reports it.");
     // SUCCESSOR:
-    const named = p.includes('your drawings and handwriting') && p.includes("For drawings and handwriting we keep each line's path and look, the words you letter on them, and how hard you pressed where your pen or device reports it.");
+    // SUPERSEDED (Fable, Dec 24, L118: the notice says which lines she grouped, and Track Changes' copy), the old line verbatim:
+    //   const named = p.includes('your drawings and handwriting') && p.includes("For drawings and handwriting we keep each line's path and look, the words you letter on them, and how hard you pressed where your pen or device reports it.");
+    const named = p.includes('your drawings and handwriting') && p.includes("While Track Changes is on for a page, we also keep that page's words as they stood before.") && p.includes("For drawings and handwriting we keep each line's path and look, which lines you grouped, the words you letter on them, and how hard you pressed where your pen or device reports it.");
     const point = fieldsOf(typesSrc, 'StrokePoint'); const stroke = fieldsOf(typesSrc, 'Stroke');
     const pointOk = J([...point].sort()) === J(['p', 'x', 'y']);
     const unnamed = stroke.filter((f) => f !== 'points' && !STROKE_LOOK.includes(f));
@@ -397,7 +402,7 @@ if (!factsSrc || !textSrc || !contactSrc) {
   ok('ML10 (mutant) a file that starts keeping a new thing: L13 turns red (LANDED)', wide !== migrateSrc && suite(factsSrc, textSrc, boardSrc, wide).L13.detail.includes('"columns":false'), J({ turnedRed: 'L13' }));
   const slow = filesServerSrc.replace('export const SWEEP_AFTER_DAYS = 7;', 'export const SWEEP_AFTER_DAYS = 30;');
   ok('ML11 (mutant) a sweep that waits a month: L14 turns red (LANDED)', slow !== filesServerSrc && suite(factsSrc, textSrc, boardSrc, migrateSrc, authSrc, tablesSrc, filesCoreSrc, slow).L14.detail.includes('"days":false'), J({ turnedRed: 'L14' }));
-  await mut('ML12 (mutant) a notice that leaves out the lettered words: L9 turns red (LANDED)', 'text', 'the words you letter on them, ', '', 'L9');
+  await mut('ML12 (mutant) a notice that leaves out the lettered words: L9 turns red (LANDED)', 'text', 'which lines you grouped, the words you letter on them, ', 'which lines you grouped, ', 'L9');
   const asIs = 'export async function redrawPhoto(file) { return { blob: file }; }';
   ok('ML13 (mutant) a phone photo handed over as it is: L15 turns red (LANDED)', suite(factsSrc, textSrc, boardSrc, migrateSrc, authSrc, tablesSrc, filesCoreSrc, filesServerSrc, asIs).L15.detail.includes('"redrawn":false'), J({ turnedRed: 'L15' }));
   await mut('ML14 (mutant) a notice that says the maker does not train: L16 turns red (LANDED)', 'text', 'do not say whether it trains its models on what we send', 'say it does not train its models on what we send', 'L16');

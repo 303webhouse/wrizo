@@ -154,6 +154,8 @@ export function NameOffer({ entryId, editorRef, mode, epoch }: { entryId: string
       const bare = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing;
       if (was.kind === 'offer' && e.key === 'Tab' && bare) { e.preventDefault(); e.stopImmediatePropagation(); swallowTab = true; acts.current.connect(); return; }
       if (was.kind === 'offer' && e.key === 'Escape' && bare) { e.preventDefault(); e.stopImmediatePropagation(); letGo(); return; }
+      // the line's Undo is a button a key cannot reach without leaving her words: Ctrl+Z does what it does while the line stands (TRUST, the walk with no mouse)
+      if (was.kind === 'done' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopImmediatePropagation(); acts.current.undo(); return; }
       letGo();   // she goes on
     };
     const onKeyUp = (e: KeyboardEvent) => { if (swallowTab && e.key === 'Tab') { swallowTab = false; e.preventDefault(); e.stopImmediatePropagation(); } };

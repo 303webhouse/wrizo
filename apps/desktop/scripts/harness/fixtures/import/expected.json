@@ -1,0 +1,651 @@
+{
+ "about": "What each file must become. A Section's lines are its words letter for letter, without marks; [TABLE] and [PICTURE] stand where a Figure goes. The first Section holds what comes before the first chapter. \"behind\" is what the plan screen must say stays behind.",
+ "story.docx": {
+  "sections": [
+   {
+    "name": null,
+    "lines": [
+     "The Tide Table",
+     "A story in three chapters",
+     "Maren Oake"
+    ]
+   },
+   {
+    "name": "Chapter One: The Quay",
+    "lines": [
+     "The boats came in under the quay one by one until the light went. Maren counted them twice, and wrote the second number down.",
+     "“Eleven,” she said. “There were twelve this morning.”",
+     "Jory looked at the water—not at her—and said nothing. The harbor kept its own list, and it was never wrong.",
+     "* * *",
+     "What She Kept",
+     "By the door hung three things:",
+     "the tide table, oiled against the wet",
+     "a lamp",
+     "its glass, cracked",
+     "its key",
+     "her mother’s coat",
+     "The letter from Gdańsk was older than the coat. It was signed in a hand she knew: Zoë Müller-Åkesson, café owner, “friend of the house”."
+    ]
+   },
+   {
+    "name": "Chapter Two: Low Water",
+    "lines": [
+     "Low water came at four. Nobody walked the stones at four but the two of them.",
+     "Bring the lamp.",
+     "Say nothing on the stair.",
+     "Not even to the dog.",
+     "Be back before the bell.",
+     "The old book had it in three alphabets: 潮汐表, Расписание приливов, جدول المد. Somebody had drawn a wave beside them 🌊 in blue pencil.",
+     "[TABLE] The hours of the harbor",
+     "She read the hours aloud and he said them after her, a line behind, the way a child learns a prayer."
+    ]
+   },
+   {
+    "name": "Chapter Three: The Bell",
+    "lines": [
+     "The bell rang at the turn of the tide. It rang again.",
+     "[PICTURE] The harbor from the hill",
+     "For the ones who did not come in",
+     "“Twelve,” said Jory, and at last she wrote it down.",
+     "#",
+     "She put the pencil in the coat, and the coat on the hook, and left the lamp lit."
+    ]
+   }
+  ],
+  "footnotes": [
+   "He says so himself, in the last chapter.",
+   "It has rung every night since the flood of 1902."
+  ],
+  "endnotes": [
+   "The almanac gives ten past."
+  ],
+  "tables": 1,
+  "pictures": 1,
+  "lists": {
+   "bullets": 5,
+   "numbered": 4,
+   "numberedStartsAt": 3
+  },
+  "styles": {
+   "bold": [
+    "second"
+   ],
+   "italic": [
+    "one by one",
+    "oiled against the wet"
+   ],
+   "boldItalic": [
+    "never"
+   ],
+   "underline": [
+    "Nobody"
+   ]
+  },
+  "behind": {
+   "comments": 2,
+   "textBoxes": 1,
+   "header": 1,
+   "footer": 1
+  },
+  "trackedChanges": "taken: \"at last\" is in, \"slowly\" is out",
+  "trap": "the text box is written twice in the file (mc:Choice and mc:Fallback): count it once"
+ },
+ "story.odt": {
+  "sections": [
+   {
+    "name": null,
+    "lines": [
+     "The Tide Table",
+     "A story in three chapters",
+     "Maren Oake"
+    ]
+   },
+   {
+    "name": "Chapter One: The Quay",
+    "lines": [
+     "The boats came in under the quay one by one until the light went. Maren counted them twice, and wrote the second number down.",
+     "“Eleven,” she said. “There were twelve this morning.”",
+     "Jory looked at the water—not at her—and said nothing. The harbor kept its own list, and it was never wrong.",
+     "* * *",
+     "What She Kept",
+     "By the door hung three things:",
+     "the tide table, oiled against the wet",
+     "a lamp",
+     "its glass, cracked",
+     "its key",
+     "her mother’s coat",
+     "The letter from Gdańsk was older than the coat. It was signed in a hand she knew: Zoë Müller-Åkesson, café owner, “friend of the house”."
+    ]
+   },
+   {
+    "name": "Chapter Two: Low Water",
+    "lines": [
+     "Low water came at four. Nobody walked the stones at four but the two of them.",
+     "Bring the lamp.",
+     "Say nothing on the stair.",
+     "Not even to the dog.",
+     "Be back before the bell.",
+     "The old book had it in three alphabets: 潮汐表, Расписание приливов, جدول المد. Somebody had drawn a wave beside them 🌊 in blue pencil.",
+     "[TABLE] The hours of the harbor",
+     "She read the hours aloud and he said them after her, a line behind, the way a child learns a prayer."
+    ]
+   },
+   {
+    "name": "Chapter Three: The Bell",
+    "lines": [
+     "The bell rang at the turn of the tide. It rang again.",
+     "[PICTURE] The harbor from the hill",
+     "For the ones who did not come in",
+     "“Twelve,” said Jory, and at last she wrote it down.",
+     "#",
+     "She put the pencil in the coat, and the coat on the hook, and left the lamp lit."
+    ]
+   }
+  ],
+  "footnotes": [
+   "He says so himself, in the last chapter.",
+   "It has rung every night since the flood of 1902."
+  ],
+  "endnotes": [
+   "The almanac gives ten past."
+  ],
+  "tables": 1,
+  "pictures": 1,
+  "lists": {
+   "bullets": 5,
+   "numbered": 4,
+   "numberedStartsAt": 3
+  },
+  "styles": {
+   "bold": [
+    "second"
+   ],
+   "italic": [
+    "one by one",
+    "oiled against the wet"
+   ],
+   "boldItalic": [
+    "never"
+   ],
+   "underline": [
+    "Nobody"
+   ]
+  },
+  "behind": {
+   "comments": 2,
+   "textBoxes": 1,
+   "header": 1,
+   "footer": 1
+  }
+ },
+ "story.rtf": {
+  "sections": [
+   {
+    "name": null,
+    "lines": [
+     "The Tide Table",
+     "A story in three chapters",
+     "Maren Oake"
+    ]
+   },
+   {
+    "name": "Chapter One: The Quay",
+    "lines": [
+     "The boats came in under the quay one by one until the light went. Maren counted them twice, and wrote the second number down.",
+     "“Eleven,” she said. “There were twelve this morning.”",
+     "Jory looked at the water—not at her—and said nothing. The harbor kept its own list, and it was never wrong.",
+     "* * *",
+     "What She Kept",
+     "By the door hung three things:",
+     "the tide table, oiled against the wet",
+     "a lamp",
+     "its glass, cracked",
+     "its key",
+     "her mother’s coat",
+     "The letter from Gdańsk was older than the coat. It was signed in a hand she knew: Zoë Müller-Åkesson, café owner, “friend of the house”."
+    ]
+   },
+   {
+    "name": "Chapter Two: Low Water",
+    "lines": [
+     "Low water came at four. Nobody walked the stones at four but the two of them.",
+     "Bring the lamp.",
+     "Say nothing on the stair.",
+     "Not even to the dog.",
+     "Be back before the bell.",
+     "The old book had it in three alphabets: 潮汐表, Расписание приливов, جدول المد. Somebody had drawn a wave beside them 🌊 in blue pencil.",
+     "[TABLE] The hours of the harbor",
+     "She read the hours aloud and he said them after her, a line behind, the way a child learns a prayer."
+    ]
+   },
+   {
+    "name": "Chapter Three: The Bell",
+    "lines": [
+     "The bell rang at the turn of the tide. It rang again.",
+     "[PICTURE] The harbor from the hill",
+     "For the ones who did not come in",
+     "“Twelve,” said Jory, and at last she wrote it down.",
+     "#",
+     "She put the pencil in the coat, and the coat on the hook, and left the lamp lit."
+    ]
+   }
+  ],
+  "footnotes": [
+   "He says so himself, in the last chapter.",
+   "It has rung every night since the flood of 1902."
+  ],
+  "endnotes": [
+   "The almanac gives ten past."
+  ],
+  "tables": 1,
+  "pictures": 1,
+  "lists": {
+   "bullets": 5,
+   "numbered": 4,
+   "numberedStartsAt": 3
+  },
+  "styles": {
+   "bold": [
+    "second"
+   ],
+   "italic": [
+    "one by one",
+    "oiled against the wet"
+   ],
+   "boldItalic": [
+    "never"
+   ],
+   "underline": [
+    "Nobody"
+   ]
+  },
+  "behind": {
+   "comments": 2,
+   "textBoxes": 1,
+   "header": 1,
+   "footer": 1
+  }
+ },
+ "story.html": {
+  "sections": [
+   {
+    "name": null,
+    "lines": [
+     "The Tide Table",
+     "A story in three chapters",
+     "Maren Oake"
+    ]
+   },
+   {
+    "name": "Chapter One: The Quay",
+    "lines": [
+     "The boats came in under the quay one by one until the light went. Maren counted them twice, and wrote the second number down.",
+     "“Eleven,” she said. “There were twelve this morning.”",
+     "Jory looked at the water—not at her—and said nothing. The harbor kept its own list, and it was never wrong.",
+     "* * *",
+     "What She Kept",
+     "By the door hung three things:",
+     "the tide table, oiled against the wet",
+     "a lamp",
+     "its glass, cracked",
+     "its key",
+     "her mother’s coat",
+     "The letter from Gdańsk was older than the coat. It was signed in a hand she knew: Zoë Müller-Åkesson, café owner, “friend of the house”."
+    ]
+   },
+   {
+    "name": "Chapter Two: Low Water",
+    "lines": [
+     "Low water came at four. Nobody walked the stones at four but the two of them.",
+     "Bring the lamp.",
+     "Say nothing on the stair.",
+     "Not even to the dog.",
+     "Be back before the bell.",
+     "The old book had it in three alphabets: 潮汐表, Расписание приливов, جدول المد. Somebody had drawn a wave beside them 🌊 in blue pencil.",
+     "[TABLE] The hours of the harbor",
+     "She read the hours aloud and he said them after her, a line behind, the way a child learns a prayer."
+    ]
+   },
+   {
+    "name": "Chapter Three: The Bell",
+    "lines": [
+     "The bell rang at the turn of the tide. It rang again.",
+     "[PICTURE] The harbor from the hill",
+     "For the ones who did not come in",
+     "“Twelve,” said Jory, and at last she wrote it down.",
+     "#",
+     "She put the pencil in the coat, and the coat on the hook, and left the lamp lit."
+    ]
+   }
+  ],
+  "footnotes": [
+   "He says so himself, in the last chapter.",
+   "It has rung every night since the flood of 1902."
+  ],
+  "endnotes": [
+   "The almanac gives ten past."
+  ],
+  "tables": 1,
+  "pictures": 1,
+  "lists": {
+   "bullets": 5,
+   "numbered": 4,
+   "numberedStartsAt": 3
+  },
+  "styles": {
+   "bold": [
+    "second"
+   ],
+   "italic": [
+    "one by one",
+    "oiled against the wet"
+   ],
+   "boldItalic": [
+    "never"
+   ],
+   "underline": [
+    "Nobody"
+   ]
+  },
+  "trap": "LibreOffice writes its own page of notes at the foot; the picture is inside the file"
+ },
+ "story.md": {
+  "sections": [
+   {
+    "name": null,
+    "lines": [
+     "The Tide Table",
+     "A story in three chapters",
+     "Maren Oake"
+    ]
+   },
+   {
+    "name": "Chapter One: The Quay",
+    "lines": [
+     "The boats came in under the quay one by one until the light went. Maren counted them twice, and wrote the second number down.",
+     "“Eleven,” she said. “There were twelve this morning.”",
+     "Jory looked at the water—not at her—and said nothing. The harbor kept its own list, and it was never wrong.",
+     "* * *",
+     "What She Kept",
+     "By the door hung three things:",
+     "the tide table, oiled against the wet",
+     "a lamp",
+     "its glass, cracked",
+     "its key",
+     "her mother’s coat",
+     "The letter from Gdańsk was older than the coat. It was signed in a hand she knew: Zoë Müller-Åkesson, café owner, “friend of the house”."
+    ]
+   },
+   {
+    "name": "Chapter Two: Low Water",
+    "lines": [
+     "Low water came at four. Nobody walked the stones at four but the two of them.",
+     "Bring the lamp.",
+     "Say nothing on the stair.",
+     "Not even to the dog.",
+     "Be back before the bell.",
+     "The old book had it in three alphabets: 潮汐表, Расписание приливов, جدول المد. Somebody had drawn a wave beside them 🌊 in blue pencil.",
+     "[TABLE] The hours of the harbor",
+     "She read the hours aloud and he said them after her, a line behind, the way a child learns a prayer."
+    ]
+   },
+   {
+    "name": "Chapter Three: The Bell",
+    "lines": [
+     "The bell rang at the turn of the tide. It rang again.",
+     "[PICTURE] The harbor from the hill",
+     "For the ones who did not come in",
+     "“Twelve,” said Jory, and at last she wrote it down.",
+     "#",
+     "She put the pencil in the coat, and the coat on the hook, and left the lamp lit."
+    ]
+   }
+  ],
+  "footnotes": [
+   "He says so himself, in the last chapter.",
+   "It has rung every night since the flood of 1902."
+  ],
+  "endnotes": [
+   "The almanac gives ten past."
+  ],
+  "tables": 1,
+  "pictures": 1,
+  "lists": {
+   "bullets": 5,
+   "numbered": 4,
+   "numberedStartsAt": 3
+  },
+  "styles": {
+   "bold": [
+    "second"
+   ],
+   "italic": [
+    "one by one",
+    "oiled against the wet"
+   ],
+   "boldItalic": [
+    "never"
+   ],
+   "underline": [
+    "Nobody"
+   ]
+  },
+  "behind": {
+   "pictures": 1
+  },
+  "trap": "the picture is a file beside it: the words come, the picture is counted as staying behind unless she opens both"
+ },
+ "story.txt": {
+  "trap": "plain text as LibreOffice writes it: no notes, no styles, list marks typed, the struck word still in it. The chapters are lines that read \"Chapter One: ...\"",
+  "sections": [
+   null,
+   "Chapter One: The Quay",
+   "Chapter Two: Low Water",
+   "Chapter Three: The Bell"
+  ]
+ },
+ "google-docs.docx": {
+  "sections": [
+   {
+    "name": null,
+    "lines": [
+     "The Tide Table",
+     "A story in three chapters",
+     "Maren Oake"
+    ]
+   },
+   {
+    "name": "Chapter One: The Quay",
+    "lines": [
+     "The boats came in under the quay one by one until the light went. Maren counted them twice, and wrote the second number down.",
+     "“Eleven,” she said. “There were twelve this morning.”",
+     "Jory looked at the water—not at her—and said nothing. The harbor kept its own list, and it was never wrong.",
+     "* * *",
+     "What She Kept",
+     "By the door hung three things:",
+     "the tide table, oiled against the wet",
+     "a lamp",
+     "its glass, cracked",
+     "its key",
+     "her mother’s coat",
+     "The letter from Gdańsk was older than the coat. It was signed in a hand she knew: Zoë Müller-Åkesson, café owner, “friend of the house”."
+    ]
+   },
+   {
+    "name": "Chapter Two: Low Water",
+    "lines": [
+     "Low water came at four. Nobody walked the stones at four but the two of them.",
+     "Bring the lamp.",
+     "Say nothing on the stair.",
+     "Not even to the dog.",
+     "Be back before the bell.",
+     "The old book had it in three alphabets: 潮汐表, Расписание приливов, جدول المد. Somebody had drawn a wave beside them 🌊 in blue pencil.",
+     "[TABLE] The hours of the harbor",
+     "She read the hours aloud and he said them after her, a line behind, the way a child learns a prayer."
+    ]
+   },
+   {
+    "name": "Chapter Three: The Bell",
+    "lines": [
+     "The bell rang at the turn of the tide. It rang again.",
+     "[PICTURE] The harbor from the hill",
+     "For the ones who did not come in",
+     "“Twelve,” said Jory, and at last she wrote it down.",
+     "#",
+     "She put the pencil in the coat, and the coat on the hook, and left the lamp lit."
+    ]
+   }
+  ],
+  "footnotes": [
+   "He says so himself, in the last chapter.",
+   "The almanac gives ten past.",
+   "It has rung every night since the flood of 1902."
+  ],
+  "endnotes": [],
+  "tables": 1,
+  "pictures": 1,
+  "lists": {
+   "bullets": 5,
+   "numbered": 4,
+   "numberedStartsAt": 3
+  },
+  "styles": {
+   "bold": [
+    "second"
+   ],
+   "italic": [
+    "one by one",
+    "oiled against the wet"
+   ],
+   "boldItalic": [
+    "never"
+   ],
+   "underline": [
+    "Nobody"
+   ]
+  },
+  "trap": "every run says w:b w:val=\"0\" when it is not bold; notes are numbered from 0 with no separators; an empty line stands between paragraphs; page breaks are runs"
+ },
+ "scrivener.docx": {
+  "sections": [
+   {
+    "name": null,
+    "lines": [
+     "The Tide Table",
+     "A story in three chapters",
+     "Maren Oake"
+    ],
+    "orName": null
+   },
+   {
+    "name": "Chapter One",
+    "lines": [
+     "The boats came in under the quay one by one until the light went. Maren counted them twice, and wrote the second number down.",
+     "“Eleven,” she said. “There were twelve this morning.”",
+     "Jory looked at the water—not at her—and said nothing. The harbor kept its own list, and it was never wrong.",
+     "* * *",
+     "What She Kept",
+     "By the door hung three things:",
+     "the tide table, oiled against the wet",
+     "a lamp",
+     "its glass, cracked",
+     "its key",
+     "her mother’s coat",
+     "The letter from Gdańsk was older than the coat. It was signed in a hand she knew: Zoë Müller-Åkesson, café owner, “friend of the house”."
+    ],
+    "orName": "Chapter One: The Quay"
+   },
+   {
+    "name": "Chapter Two",
+    "lines": [
+     "Low water came at four. Nobody walked the stones at four but the two of them.",
+     "Bring the lamp.",
+     "Say nothing on the stair.",
+     "Not even to the dog.",
+     "Be back before the bell.",
+     "The old book had it in three alphabets: 潮汐表, Расписание приливов, جدول المد. Somebody had drawn a wave beside them 🌊 in blue pencil.",
+     "[TABLE] The hours of the harbor",
+     "She read the hours aloud and he said them after her, a line behind, the way a child learns a prayer."
+    ],
+    "orName": "Chapter Two: Low Water"
+   },
+   {
+    "name": "Chapter Three",
+    "lines": [
+     "The bell rang at the turn of the tide. It rang again.",
+     "[PICTURE] The harbor from the hill",
+     "For the ones who did not come in",
+     "“Twelve,” said Jory, and at last she wrote it down.",
+     "#",
+     "She put the pencil in the coat, and the coat on the hook, and left the lamp lit."
+    ],
+    "orName": "Chapter Three: The Bell"
+   }
+  ],
+  "footnotes": [
+   "He says so himself, in the last chapter.",
+   "The almanac gives ten past.",
+   "It has rung every night since the flood of 1902."
+  ],
+  "trap": "no styles at all: a chapter is a centered bold line after a page break (\"Chapter One\"), its name in italics on the line under it. Either name is right; losing the line is not. List marks and first-line tabs are typed."
+ },
+ "word-habits.docx": {
+  "sections": [
+   {
+    "name": null,
+    "lines": []
+   },
+   {
+    "name": "One",
+    "lines": [
+     "A word can be cut in three runs, with a link in it.",
+     "Twenty-one is one word, and harbor is another. This line\nbreaks here, and \tstops here.",
+     "This was moved here.",
+     "Before. After.",
+     "A box to fill in holds words too.",
+     "SMALL CAPS ARE A LOOK and so is a struck word."
+    ]
+   },
+   {
+    "name": "Two",
+    "lines": [
+     "A field shows its last answer: December 24, 2026."
+    ]
+   }
+  ],
+  "behind": {
+   "contents": 1,
+   "hiddenText": 1
+  },
+  "trap": "the table of contents is not her words; \"moved here\" stands once; a hyphen Word keeps together is a hyphen, a soft one is nothing"
+ },
+ "linked-picture.docx": {
+  "sections": [
+   {
+    "name": null,
+    "lines": [
+     "One line.",
+     "Another."
+    ]
+   }
+  ],
+  "behind": {
+   "linkedPictures": 1
+  },
+  "trap": "nothing may be asked for at the address"
+ },
+ "novel-150000-words.docx": {
+  "sections": 40,
+  "words": 150000,
+  "trap": "the screen must stay alive while it is read"
+ },
+ "refused": {
+  "no-words.docx": "There are no words in this file.",
+  "cut-short.docx": "This file is not whole.",
+  "not-a-word-file.docx": "This is not a Word file.",
+  "locked.docx": "This file is locked with a password.",
+  "old-word-97.doc": "This is an old kind of Word file. Open it in Word and save it as .docx.",
+  "entities.docx": "refused",
+  "unpacks-to-600-mb.docx": "refused, and quickly"
+ }
+}

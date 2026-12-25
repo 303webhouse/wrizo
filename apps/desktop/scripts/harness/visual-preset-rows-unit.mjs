@@ -52,7 +52,9 @@ const WORDS = {
   visualComicMust: 'These are for roughs. Take a page out with Export when you are ready to finish it in your art app.',
   visualComicEg: 'The first eight pages of a comic about a night ferry.',
   visualStoryLine: 'A film or animation planned shot by shot, one frame for each.',
-  visualStoryDoes: 'Each frame is a Sheet in the shape of the screen. You sketch what the camera sees, and write the shot, the action, the dialogue and the time in the note under it. Drag a frame to change the order of the shots.',
+  // SUPERSEDED (PRESETS-B, Dec 24: a Board plays; its "?" says a written time counts), verbatim:
+  //> visualStoryDoes: 'Each frame is a Sheet in the shape of the screen. You sketch what the camera sees, and write the shot, the action, the dialogue and the time in the note under it. Drag a frame to change the order of the shots.',
+  visualStoryDoes: 'Each frame is a Sheet in the shape of the screen. You sketch what the camera sees, and write the shot, the action, the dialogue and the time in the note under it. Drag a frame to change the order of the shots. A time written there, such as 4s, sets how long that frame stands when you press Play.',
   visualStoryEg: 'The opening of a short film: a kettle, a hand, a window, a face.',
   // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim:
   //>visualMapLine: 'An open Board to draw a place on, with a compass and a scale to start from.',
@@ -115,12 +117,37 @@ const WORDS = {
   visualLoopMinute: 'Every Minute',
   visualLoopSession: 'Every Session',
   visualLoopGame: 'The Whole Game',
+  // the other page grids (Fable, Dec 24, wave four)
+  visualSplashName: "Splash and Strips",
+  visualSplashMakes: "Full-size page Sheets: one big panel over two strips.",
+  visualSplashLine: "A big opening picture, then two rows of smaller ones.",
+  visualSplashDoes: "Each Sheet has a wide panel at the top and two strips under it. Draw in the panels, or drag across one in Frames to cut it in two.",
+  visualSplashEg: "The start of a chase: the harbor from above, then five quick looks.",
+  visualMangaName: "Manga Five",
+  visualMangaMakes: "Full-size page Sheets with five panels each, set out right to left.",
+  visualMangaLine: "Five panels in a manga layout, read from the right.",
+  visualMangaDoes: "Read each Sheet from its top right panel. The Sheets stand right to left on the Board too. In Frames, a drag across a panel cuts it in two.",
+  visualMangaEg: "Two friends argue on a train, and the last panel is the window.",
+  visualYonkomaName: "Yonkoma (Four Panels Down)",
+  visualYonkomaMakes: "Full-size page Sheets with four equal panels down each, set out right to left.",
+  visualYonkomaLine: "A four-panel strip: set it up, carry it on, turn it, land it.",
+  visualYonkomaDoes: "Draw from the top down. The first two panels build the moment, the third turns it and the fourth lands it. The Sheets stand right to left on the Board.",
+  visualYonkomaEg: "A cat, a full cup, a long look, a wet floor.",
+  visualScrollName: "Scroll Strip",
+  visualScrollMakes: "Tall panels with room between them, one Sheet under the next.",
+  visualScrollLine: "A comic read by scrolling down, with the pauses drawn as space.",
+  visualScrollDoes: "Draw down the column. The space between panels is time passing, so leave more where the reader should wait. A note stands beside each Sheet.",
+  visualScrollEg: "A girl climbs a tower, one floor at a time.",
 };
 const ROWS = [
   // PARKED (PRESETS-B, Dec 24, one Map: Visual's Map makes New Board's Map Board and stands first; Fable, next wave two 1a). The former line, verbatim: it stood last
   { id: 'visual-map', preset: 'map', name: 'visualMapName', makes: 'visualMapMakes', prompt: 'visualMapPrompt', note: { line: 'visualMapLine', does: 'visualMapDoes', eg: 'visualMapEg' }, answers: [] },
   { id: 'visual-thumbnail', preset: 'thumbnail', name: 'visualThumbName', makes: 'visualThumbMakes', prompt: 'visualThumbPrompt', note: { line: 'visualThumbLine', does: 'visualThumbDoes', eg: 'visualThumbEg' }, answers: [['8', 'visualCount8'], ['16', 'visualCount16'], ['24', 'visualCount24']] },
   { id: 'visual-comic', preset: 'comic', name: 'visualComicName', makes: 'visualComicMakes', prompt: null, note: { line: 'visualComicLine', does: 'visualComicDoes', eg: 'visualComicEg', must: 'visualComicMust' }, answers: [['4', 'visualCount4'], ['8', 'visualCount8'], ['12', 'visualCount12']] },
+  { id: 'visual-splash', preset: 'splash', name: 'visualSplashName', makes: 'visualSplashMakes', prompt: null, note: { line: 'visualSplashLine', does: 'visualSplashDoes', eg: 'visualSplashEg' }, answers: [['4', 'visualCount4'], ['8', 'visualCount8'], ['12', 'visualCount12']] },
+  { id: 'visual-manga', preset: 'manga', name: 'visualMangaName', makes: 'visualMangaMakes', prompt: null, note: { line: 'visualMangaLine', does: 'visualMangaDoes', eg: 'visualMangaEg' }, answers: [['4', 'visualCount4'], ['8', 'visualCount8'], ['12', 'visualCount12']] },
+  { id: 'visual-yonkoma', preset: 'yonkoma', name: 'visualYonkomaName', makes: 'visualYonkomaMakes', prompt: null, note: { line: 'visualYonkomaLine', does: 'visualYonkomaDoes', eg: 'visualYonkomaEg' }, answers: [['4', 'visualCount4'], ['8', 'visualCount8'], ['12', 'visualCount12']] },
+  { id: 'visual-scroll', preset: 'scroll', name: 'visualScrollName', makes: 'visualScrollMakes', prompt: null, note: { line: 'visualScrollLine', does: 'visualScrollDoes', eg: 'visualScrollEg' }, answers: [['4', 'visualCount4'], ['8', 'visualCount8'], ['12', 'visualCount12']] },
   { id: 'visual-storyboard', preset: 'storyboard', name: 'visualStoryName', makes: 'visualStoryMakes', prompt: 'visualStoryPrompt', note: { line: 'visualStoryLine', does: 'visualStoryDoes', eg: 'visualStoryEg' }, answers: [] },
   { id: 'visual-character', preset: 'character', name: 'visualCharacterName', makes: 'visualCharacterMakes', prompt: 'visualCharacterPrompt', note: { line: 'visualCharacterLine', does: 'visualCharacterDoes', eg: 'visualCharacterEg' }, answers: [] },
   { id: 'visual-beats', preset: 'beats', name: 'visualBeatsName', makes: 'visualBeatsMakes', prompt: 'visualBeatsPrompt', note: { line: 'visualBeatsLine', does: 'visualBeatsDoes', eg: 'visualBeatsEg' }, answers: [] },
@@ -144,6 +171,10 @@ const SEARCH = {
   'visual-chart': ['chart', 'graph', 'data visualization', 'sketch'],
   'visual-graphic': ['infographic', 'layout', 'figure', 'data journalism'],
   'visual-loop': ['game loop', 'core loop', 'game design', 'loops'],
+  'visual-splash': ['splash', 'splash page', 'strips', 'panels'],
+  'visual-manga': ['manga', 'right to left', 'japanese comic'],
+  'visual-yonkoma': ['yonkoma', '4koma', 'four panel', 'gag strip'],
+  'visual-scroll': ['webtoon', 'vertical comic', 'scroll', 'webcomic'],
 };
 // every word above that names a Page, a Board or a Card
 const NAMING = Object.keys(WORDS).filter((k) => /\b(pages?|boards?|cards?)\b|-page\b/i.test(WORDS[k]));
@@ -205,7 +236,9 @@ function suite(M) {
     //>keep('LIST', rows.length === 4 && same(flat(got), flat(ROWS)) && same(asks, ['', 'pages:visualAskPages:', 'pages:visualAskPages:', '']) && none && M.V.visualRowOf('visual-map') === rows[0] && M.V.visualRowOf('three-act') === undefined, { got: got.map((g) => g.id), asks, none });
     // PARKED (PRESETS-B, Dec 24: four more presets under Visual, wave three; Fable, 2:30 pm). The former line, verbatim:
     //>keep('LIST', rows.length === 8 && same(flat(got), flat(ROWS)) && same(asks, ['', 'pages:visualAskPages:', 'pages:visualAskPages:', '', '', '', '', '']) && none && M.V.visualRowOf('visual-map') === rows[0] && M.V.visualRowOf('three-act') === undefined, { got: got.map((g) => g.id), asks, none });
-    keep('LIST', rows.length === 12 && same(flat(got), flat(ROWS)) && same(asks, ['', 'pages:visualAskPages:', 'pages:visualAskPages:', '', '', '', '', '', '', '', '', '']) && none && M.V.visualRowOf('visual-map') === rows[0] && M.V.visualRowOf('three-act') === undefined, { got: got.map((g) => g.id), asks, none });
+    // PARKED (PRESETS-B, Dec 24: four page grids beside Comic Pages; Fable, wave four 5.2). The former line, verbatim:
+    //>keep('LIST', rows.length === 12 && same(flat(got), flat(ROWS)) && same(asks, ['', 'pages:visualAskPages:', 'pages:visualAskPages:', '', '', '', '', '', '', '', '', '']) && none && M.V.visualRowOf('visual-map') === rows[0] && M.V.visualRowOf('three-act') === undefined, { got: got.map((g) => g.id), asks, none });
+    keep('LIST', rows.length === 16 && same(flat(got), flat(ROWS)) && same(asks, ['', 'pages:visualAskPages:', 'pages:visualAskPages:', 'pages:visualAskPages:', 'pages:visualAskPages:', 'pages:visualAskPages:', 'pages:visualAskPages:', '', '', '', '', '', '', '', '', '']) && none && M.V.visualRowOf('visual-map') === rows[0] && M.V.visualRowOf('three-act') === undefined, { got: got.map((g) => g.id), asks, none });
   });
   guard('APART', () => {
     const ids = M.DECKS.map((d) => d.id);
@@ -214,7 +247,9 @@ function suite(M) {
     //>keep('APART', ids.length === 28 && rows.length === 4 && ids.every((id) => !id.startsWith('visual-')) && grouped.every((id) => !id.startsWith('visual-')), { decks: ids.length, rows: rows.length });
     // PARKED (PRESETS-B, Dec 24: four more presets under Visual, wave three; Fable, 2:30 pm). The former line, verbatim:
     //>keep('APART', ids.length === 28 && rows.length === 8 && ids.every((id) => !id.startsWith('visual-')) && grouped.every((id) => !id.startsWith('visual-')), { decks: ids.length, rows: rows.length });
-    keep('APART', ids.length === 28 && rows.length === 12 && ids.every((id) => !id.startsWith('visual-')) && grouped.every((id) => !id.startsWith('visual-')), { decks: ids.length, rows: rows.length });
+    // PARKED (PRESETS-B, Dec 24: four page grids beside Comic Pages; Fable, wave four 5.2). The former line, verbatim:
+    //>keep('APART', ids.length === 28 && rows.length === 12 && ids.every((id) => !id.startsWith('visual-')) && grouped.every((id) => !id.startsWith('visual-')), { decks: ids.length, rows: rows.length });
+    keep('APART', ids.length === 28 && rows.length === 16 && ids.every((id) => !id.startsWith('visual-')) && grouped.every((id) => !id.startsWith('visual-')), { decks: ids.length, rows: rows.length });
   });
   guard('ARRIVE', () => {
     const hers = [{ id: 'hers', kind: 'text', x: 0.1, y: 0.2, w: 0.3, h: 0.1, z: 1, text: 'Hers' }];
@@ -236,7 +271,9 @@ function suite(M) {
     //>const want = [['map', null, 0, m, 5, false, true], ['thumbnail', '8', 8, t, 0, false, true], ['thumbnail', '16', 16, t, 0, false, true], ['thumbnail', '24', 24, t, 0, false, true], ['comic', '4', 4, '', 0, false, true], ['comic', '8', 8, '', 0, false, true], ['comic', '12', 12, '', 0, false, true], ['storyboard', null, 12, s, 0, false, true]];
     // PARKED (PRESETS-B, Dec 24: four more presets under Visual, wave three; Fable, 2:30 pm). The former line, verbatim:
     //>const want = [['map', null, 0, m, 5, false, true], ['thumbnail', '8', 8, t, 0, false, true], ['thumbnail', '16', 16, t, 0, false, true], ['thumbnail', '24', 24, t, 0, false, true], ['comic', '4', 4, '', 0, false, true], ['comic', '8', 8, '', 0, false, true], ['comic', '12', 12, '', 0, false, true], ['storyboard', null, 12, s, 0, false, true], ['character', null, 9, WORDS.visualCharacterPrompt, 0, false, true], ['beats', null, 12, WORDS.visualBeatsPrompt, 0, false, true], ['dummy', null, 17, WORDS.visualDummyPrompt, 0, false, true], ['spread', null, 1, '', 0, false, true]];
-    const want = [['map', null, 0, m, 5, false, true], ['thumbnail', '8', 8, t, 0, false, true], ['thumbnail', '16', 16, t, 0, false, true], ['thumbnail', '24', 24, t, 0, false, true], ['comic', '4', 4, '', 0, false, true], ['comic', '8', 8, '', 0, false, true], ['comic', '12', 12, '', 0, false, true], ['storyboard', null, 12, s, 0, false, true], ['character', null, 9, WORDS.visualCharacterPrompt, 0, false, true], ['beats', null, 12, WORDS.visualBeatsPrompt, 0, false, true], ['dummy', null, 17, WORDS.visualDummyPrompt, 0, false, true], ['spread', null, 1, '', 0, false, true], ['ekonte', null, 4, WORDS.visualEkontePrompt, 0, false, true], ['chart', null, 4, WORDS.visualChartPrompt, 0, false, true], ['graphic', null, 1, WORDS.visualGraphicPrompt, 0, false, true], ['loop', null, 0, `|${WORDS.visualLoopPrompt}`, 0, false, true]];
+    // PARKED (PRESETS-B, Dec 24: four page grids beside Comic Pages; Fable, wave four 5.2). The former line, verbatim:
+    //>const want = [['map', null, 0, m, 5, false, true], ['thumbnail', '8', 8, t, 0, false, true], ['thumbnail', '16', 16, t, 0, false, true], ['thumbnail', '24', 24, t, 0, false, true], ['comic', '4', 4, '', 0, false, true], ['comic', '8', 8, '', 0, false, true], ['comic', '12', 12, '', 0, false, true], ['storyboard', null, 12, s, 0, false, true], ['character', null, 9, WORDS.visualCharacterPrompt, 0, false, true], ['beats', null, 12, WORDS.visualBeatsPrompt, 0, false, true], ['dummy', null, 17, WORDS.visualDummyPrompt, 0, false, true], ['spread', null, 1, '', 0, false, true], ['ekonte', null, 4, WORDS.visualEkontePrompt, 0, false, true], ['chart', null, 4, WORDS.visualChartPrompt, 0, false, true], ['graphic', null, 1, WORDS.visualGraphicPrompt, 0, false, true], ['loop', null, 0, `|${WORDS.visualLoopPrompt}`, 0, false, true]];
+    const want = [['map', null, 0, m, 5, false, true], ['thumbnail', '8', 8, t, 0, false, true], ['thumbnail', '16', 16, t, 0, false, true], ['thumbnail', '24', 24, t, 0, false, true], ['comic', '4', 4, '', 0, false, true], ['comic', '8', 8, '', 0, false, true], ['comic', '12', 12, '', 0, false, true], ['splash', '4', 4, '', 0, false, true], ['splash', '8', 8, '', 0, false, true], ['splash', '12', 12, '', 0, false, true], ['manga', '4', 4, '', 0, false, true], ['manga', '8', 8, '', 0, false, true], ['manga', '12', 12, '', 0, false, true], ['yonkoma', '4', 4, '', 0, false, true], ['yonkoma', '8', 8, '', 0, false, true], ['yonkoma', '12', 12, '', 0, false, true], ['scroll', '4', 4, '', 0, false, true], ['scroll', '8', 8, '', 0, false, true], ['scroll', '12', 12, '', 0, false, true], ['storyboard', null, 12, s, 0, false, true], ['character', null, 9, WORDS.visualCharacterPrompt, 0, false, true], ['beats', null, 12, WORDS.visualBeatsPrompt, 0, false, true], ['dummy', null, 17, WORDS.visualDummyPrompt, 0, false, true], ['spread', null, 1, '', 0, false, true], ['ekonte', null, 4, WORDS.visualEkontePrompt, 0, false, true], ['chart', null, 4, WORDS.visualChartPrompt, 0, false, true], ['graphic', null, 1, WORDS.visualGraphicPrompt, 0, false, true], ['loop', null, 0, `|${WORDS.visualLoopPrompt}`, 0, false, true]];
     keep('ARRIVE', same(out, want) && JSON.stringify(hers) === kept, out);
   });
   guard('SEARCH', () => {

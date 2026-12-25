@@ -1,4 +1,5 @@
 import { countDoc, startPages } from './countDoc';
+import { trackedDoc } from '../store/trackedDoc';
 import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
 import { indexLines, isIndexSection } from '../store/bookIndex';
 import { indexOf, indexPrint, indexWords } from './indexActs';
@@ -392,13 +393,17 @@ export async function withArt(doc: PubDoc, ids: readonly string[] | null, attach
 }
 
 /** Word (.docx), D7: the same Sections, Plan and attachments as the other formats (store/proseDocx.ts writes the file). False when nothing was chosen or the download could not start. */
-export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string): Promise<boolean> {
+export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, named?: string, /** her words as Track Changes kept them (reorg/changesOut.ts): the file then shows her changes */ was: PubDoc | null = null): Promise<boolean> {
   const own = wordsOwnIndex(doc, ids), out = own?.doc ?? doc;
   await withArt(out, ids, attach);
+  // her words as kept are walked the way her words as they stand are: the Index she asked for is Word's one field in both, or the whole list would show as taken out and put back
+  if (was) await withArt(was, ids, null);
+  const fields = new Set(out.parts.filter((p) => p.wordIndex).map((p) => p.id));
+  const before = was?.parts.map((p) => (fields.has(p.id) ? { ...p, wordIndex: true as const } : p)) ?? null;
   // her Contents takes each Section's page from the one count (reorg/countDoc.ts); with none to count it names the Sections
   const chosen = chosenParts(out.parts, ids);
   const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id)) : null;
-  const bytes = proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null);
+  const bytes = proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null, before ? { parts: before, merge: trackedDoc } : null);
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
 }
 

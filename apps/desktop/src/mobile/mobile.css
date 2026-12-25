@@ -7,6 +7,7 @@
   --mc-page: #f7f7f5; --mc-solid: #e8e8e5; --mc-solidtx: #14181c; --mc-focus: #6fa8dc; --mc-ring: transparent;
   --mc-brass: #ff9800; --mc-bar: #0e1114;
   --mc-ui: 'IBM Plex Sans', system-ui, sans-serif; --mc-read: 'IBM Plex Mono', ui-monospace, monospace; --mc-prose: 'Lora Variable', Lora, Georgia, serif;
+  --font-prose: var(--mc-prose);   /* what the Board that plays sets her notes in (components/animatic/paint.ts); the desk's own name for it is not known here */
   --mc-pageink: #23272b; --mc-pagedim: #525252; --mc-pageline: #c9ced3;
   --mc-wallbg: #f3f4f5; --mc-wallink: #23272b; --mc-walldim: #3b4248; --mc-wallline: #c9ced3; --mc-wallfocus: #1f5fa8;
   --mc-cardbg: #fff; --mc-cardink: #23272b; --mc-cardsub: #3b4248; --mc-cardline: #c9ced3; --mc-cardtop: #6b747c;
@@ -353,3 +354,48 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 
 /* the name at the top of a shared picture of a person or a place */
 .mc-shot-name{ margin:0 0 8px; font-size:22px; font-weight:700; line-height:1.25; }
+/* HAND OVER (Fable, Dec 24): Show, then the piece alone. Nothing in the reader's page can be picked, held or opened. */
+.mc-shell .mc-top .mc-showbtn{ flex:none; min-height:48px; margin:0 12px 0 8px; }   /* at the right end of the title's line, as Done stands (Fable, the L118 join: alone on a line of its own it lay against the screen's edge) */
+.mc-show{ display:flex; flex-direction:column; gap:10px; }
+.mc-show .mc-pick{ display:flex; align-items:center; gap:12px; min-height:48px; }   /* Hand Over's own rows only: .mc-pick is the place list in Send To as well, and it had become a row (Fable, Dec 25) */
+.mc-show .mc-pick input{ width:22px; height:22px; flex:none; }
+.mc-code{ -webkit-text-security:disc; letter-spacing:.3em; max-width:9em; }
+.mc-reader{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.mc-reader input{ -webkit-user-select:text; user-select:text; }
+.mc-shell .mc-readerbar{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:4px; padding:6px 10px; }
+.mc-readerbar .mc-h{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:16px; }
+.mc-shell .mc-readerbar .mc-btn{ margin:0; }
+.mc-reader .mc-page{ font-size:calc(17px * var(--mc-zoom, 1)); margin-bottom:12px; }
+
+/* on a wide screen (a tablet), Show and the reader stand in one column */
+.mc-shell .mc-show, .mc-shell.mc-reader > .mc-body{ width:100%; max-width:680px; margin-left:auto; margin-right:auto; box-sizing:border-box; }
+
+/* writing at the end of a Page (Fable, Dec 24): the door under her words; her last lines above the pad */
+.mc-shell .mc-page .mc-writeon{ display:flex; width:100%; gap:10px; margin:18px 0 0; color:var(--mc-pageink); border-color:var(--mc-pageline); }
+.mc-before{ padding:12px 18px 0; color:var(--mc-dim); max-height:30dvh; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; }
+.mc-before p{ margin:0 0 6px; }
+
+/* a tablet's two panes (Fable, Dec 24): the lists at the left, what she opened at the right, each scrolling by itself */
+.mc-shell.mc-two{ flex-direction:row; height:100dvh; overflow:hidden; }
+.mc-two > .mc-pane{ height:100dvh; overflow-y:auto; display:flex; flex-direction:column; }
+.mc-two > .mc-left{ flex:none; width:320px; box-sizing:border-box; border-right:1px solid var(--mc-line); }
+.mc-two > .mc-right{ flex:1; min-width:0; }
+.mc-two > .mc-right > .mc-main{ max-width:720px; padding-bottom:env(safe-area-inset-bottom); }
+.mc-two > .mc-bar{ right:auto; width:320px; box-sizing:border-box; border-right:1px solid var(--mc-line); }
+.mc-nothing-open{ margin:auto; opacity:.35; }
+.mc-noleft{ display:none; }
+.mc-solo{ display:contents; }
+
+/* a Board that plays, on the phone: the player's bar in the phone's own colors (components/animatic/animatic.css) */
+.wz-anim{ --chrome-surface:#1c2227; --choice:#6fa8dc; --ink-border-strong:#5b6772; --text-hi:#e8e8e5; --font-content:var(--mc-ui); --font-prose:var(--mc-prose); color:#e8e8e5; padding-bottom:env(safe-area-inset-bottom); }
+.wz-anim .wz-anim-bar{ flex-wrap:wrap; justify-content:center; }
+.wz-anim .wz-anim-bar .wz-anim-mark{ width:44px; height:44px; }
+.mc-aloud:empty{ display:none; }
+
+/* highlight and Comment (Fable, Dec 24): the bar over the foot while words are picked, and the three colors */
+.mc-markbar{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(96px + env(safe-area-inset-bottom)); z-index:6; display:flex; align-items:center; gap:10px; padding:8px 12px; background:var(--mc-surf); border:1px solid var(--mc-line2); border-radius:6px; }
+.mc-shell .mc-markbar .mc-btn{ margin:0; }
+.mc-shell button.mc-swatch{ width:40px; height:40px; flex:none; padding:0; border-radius:50%; border:1px solid var(--mc-line2); border-bottom-width:3px; cursor:pointer; }
+.mc-shell button.mc-swatch[aria-pressed='true']{ outline:2px solid var(--mc-focus); outline-offset:2px; }
+.mc-swatches{ display:flex; gap:12px; margin:8px 0; }
+.mc-shell .mc-sheet .mc-swatch{ color:transparent; }

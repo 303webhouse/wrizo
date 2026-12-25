@@ -39,9 +39,16 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 // (INK, Dec 24, People in 3D: studio/person3d/open.ts fetches the app's own file of shapes and sends nothing; studio/person3d/PersonWindow.tsx hands the browser's own download one picture of the person on her screen, at her press, named by the name on the Card.)
 // (MOBILE-B, Dec 24: mobile/PhoneShare.tsx. At her press it hands a picture of what she has open, made on the phone from what the screen shows with her marks and Comments off (mobile/shareShot.ts), to the phone's
 // own share sheet, or saves it where files can't be shared. The app sends nothing itself, and asks nothing about where it went.)
+// (EXPORT, Dec 24, Import a Draft opens a file: store/importFile/zipRead.ts unpacks the file she opened, on this computer; store/importFile/picture.ts makes one of its pictures ready for her own file store.
+// Neither reads a Page, its settings or an entry, and neither sends anything.)
+// (PRESETS-B, Dec 24: components/animatic/record.ts, the Board that plays. At her press it records the stage into a video she downloads (store/download.ts); the stage holds her drawings and, painted by
+// components/animatic/paint.ts, her Cards' words. It reads no Page, no pageSettings and no entry, and sends nothing: blind by this list's rule, as store/figureArt.ts is.)
 const BLIND = [
   'studio/person3d/PersonWindow.tsx', 'studio/person3d/open.ts',
   'mobile/PhoneShare.tsx',
+  'store/importFile/picture.ts',
+  'store/importFile/zipRead.ts',
+  'components/animatic/record.ts',
   'mobile/landPicture.ts',
   'store/notesRoad.ts',
   'arbor2/pergola.ts', 'components/RhizomeField.tsx', 'components/ink/PictureSwatch.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',
@@ -92,6 +99,7 @@ const SETTINGS = {
   // (Fable, Dec 24, L117: the yes is asked of reorg/pageSetupScope.ts, lineNumbersOn, which reads that one key and hands on a yes or a no)
   'reorg/publishing.ts': ['face', 'footers', 'headers', 'hiddenPlanCards', 'lineSpacing', 'margins', 'name', 'pageNumbers', 'size', 'template'],
   'reorg/worldPackFiles.ts': ['name'],               // the name a Page linked to a Card goes by
+  'mobile/Companion.tsx': ['name'],                  // (MOBILE-B, Dec 24; Fable, the L118 join) the Page's own name, at the head of the pad she writes on
   'store/pageExport.ts': ['name', 'template'],
   'store/scriptExport.ts': ['template'],
   'store/scriptPdf.ts': ['template'],
@@ -166,6 +174,15 @@ function checks(files, door) {
   ok('E5: her remarks leave by one road, store/commentAnchors.ts, which only reorg/publishing.ts calls: no other sink and no road, for the words or the settings, names `marks`', J(named) === J(['store/commentAnchors.ts']) && J(doors) === J(['reorg/publishing.ts']), { named, doors });
   const whole = Object.fromEntries(Object.keys(SETTINGS).map((f) => [f, wholeUses(files.get(f) ?? '')]).filter(([, u]) => u.length > 0));
   ok('E5: no road passes the whole `pageSettings` object out (a spread, an argument, a stringify): only named keys, and the one alias read in publishing.ts', J(whole) === '{}', whole);
+  // TRUST (Nick's yes, Dec 24, 1:54 pm: Track Changes' kept copy is in Download Everything, labelled, and nowhere else)
+  const copyDoor = [...files].filter(([, t]) => /from '[^']*\/trackCopies'/.test(noComments(t))).map(([f]) => f).sort();
+  const readsCopy = [...new Set([...sinks, ...Object.keys(ROADS)])].filter((f) => !INSIDE[f] && /readTrack|\.track\b/.test(noComments(files.get(f) ?? '')));   // the Parts writer cuts and joins the copy with her words, inside the app
+  // PARKED (EXPORT, Dec 24; the Wrizors' picture 4, "Export, Word only: With Changes Shown"): her kept copy now leaves by a second door she opens herself. The line as it stood, verbatim:
+  //> ok('E6: Track Changes\' kept copy leaves by Download Everything alone: only store/trackCopies.ts gathers it, only store/accountExport.ts calls that, and no sink or words\' road reads it', J(copyDoor) === J(['store/accountExport.ts']) && readsCopy.length === 0, { copyDoor, readsCopy });
+  // EXPORT (the Wrizors' picture 4): and by the Word file she asks for with her changes shown, off each time the window opens
+  const shownDoor = [...files].filter(([, t]) => /from '[^']*\/changesOut'/.test(noComments(t))).map(([f]) => f).sort();
+  const readers = [...files].filter(([, t]) => /\breadTrack\b/.test(noComments(t))).map(([f]) => f).sort();
+  ok('E6: Track Changes\' kept copy leaves by two doors alone: Download Everything (store/trackCopies.ts, which only store/accountExport.ts calls) and the Word file with changes shown (reorg/changesOut.ts, which only the Export window calls); no sink or words\' road reads it, and no other file does', J(copyDoor) === J(['store/accountExport.ts']) && J(shownDoor) === J(['reorg/ExportWindow.tsx']) && J(readers) === J(['reorg/TrackChanges.tsx', 'reorg/changesOut.ts', 'reorg/parts.ts', 'store/track.ts', 'store/trackCopies.ts']) && readsCopy.length === 0, { copyDoor, shownDoor, readers, readsCopy });
   return out;
 }
 
@@ -185,6 +202,8 @@ const MUTANTS = [
   ['a second file opens the door for her remarks', () => [append('store/pageExport.ts', "import { commentCount } from './commentAnchors';"), door0], /^E5: her remarks/],
   ['a road passes the whole settings object out', () => [patch('store/scriptExport.ts', 'e.pageSettings?.template', 'e.pageSettings?.template && JSON.stringify(e.pageSettings) && e.pageSettings?.template'), door0], /^E5: no road passes/],
   ['a road that read nothing of the settings starts to', () => [append('store/proseDocx.ts', 'export const leakSettings = (e: { pageSettings?: { name?: string } }) => e.pageSettings?.name;'), door0], /^E5: the settings' roads are/],
+  ['an export road reads Track Changes\' copy', () => [append('store/pageExport.ts', 'export const leakCopy = (e: { pageSettings?: unknown }) => readTrack(e.pageSettings);'), door0], /^E6/],
+  ['another road asks the window\'s door for her changes', () => [append('store/pageExport.ts', "export { keptDoc } from '../reorg/changesOut';"), door0], /^E6/],
   ['the door stops being the identity', () => [FILES, { forEgress: (t) => t + ' ' }], /^E1/],
 ];
 

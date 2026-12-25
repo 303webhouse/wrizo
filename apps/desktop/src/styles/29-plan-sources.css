@@ -40,6 +40,8 @@
 :root[data-theme='flux'] .wz-cite-check{ color:var(--sage); }   /* Flux's one green is its lime */
 .wz-cite-count{ flex:none; font-family:var(--font-ui); font-size:max(11px, calc(var(--drawn-words, 13px) - 2px)); color:var(--text-mid); }
 .wz-cite-acts{ display:none; flex:none; gap:2px; }
+/* the row takes the focus, so that its two buttons come up for the keys as they do for the pointer (TRUST, the walk with no mouse, Dec 24) */
+.wz-cite-row:focus-visible{ outline:1px solid var(--text-low); outline-offset:-1px; }
 .wz-cite-row:hover .wz-cite-acts, .wz-cite-row:focus-within .wz-cite-acts{ display:flex; }
 .wz-cite-row:hover .wz-cite-count, .wz-cite-row:focus-within .wz-cite-count{ display:none; }
 @media (hover:none) and (pointer:coarse){ .wz-cite-acts{ display:flex; } }

@@ -38,7 +38,12 @@ export const PRIVACY: LegalDoc = {
         //   'Your writing, and what goes with it: your drafts, boards and plans, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
         // SUCCESSOR (her highlights and the words she puts on them are on the Page's own row, in no export of a Page, in Download Everything whole):
         'Your writing, and what goes with it: your drafts, boards and plans, your highlights and the words you put on them, your drawings and handwriting, the pictures you add, and your settings. This is what makes it your account.',
-        "For drawings and handwriting we keep each line's path and look, the words you letter on them, and how hard you pressed where your pen or device reports it.",
+        // TRACK CHANGES (Nick's yes, Dec 24, 1:54 pm): the copy it keeps (store/track.ts), gone when it is turned off
+        "While Track Changes is on for a page, we also keep that page's words as they stood before.",
+        // PARKED (Fable, Dec 24, L118; Nick's yes of 5:12 pm: which lines she grouped), the old line verbatim:
+        //   "For drawings and handwriting we keep each line's path and look, the words you letter on them, and how hard you pressed where your pen or device reports it.",
+        // SUCCESSOR:
+        "For drawings and handwriting we keep each line's path and look, which lines you grouped, the words you letter on them, and how hard you pressed where your pen or device reports it.",
         // THE FILE STORE (stored_files; store/filesCore.ts): legal-pages-unit L13 fails when a file keeps something new or a picture is sent without being redrawn
         'A picture or file you add is kept in your account, with its name, its kind, its size and when you added it. A JPEG, PNG or WebP picture is redrawn on your device before it is sent. This leaves out what your camera noted in it, such as where it was taken. A photo you add on a phone is redrawn too, whatever kind it is. Any other file is kept just as it is, with whatever is inside it. A file that nothing of yours points to any more is removed after about a week.',
         `A short record of your writing sessions: when you wrote, for how long, how many words, and how soon you started typing. It is part of your account, like the rest.`,

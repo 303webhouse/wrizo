@@ -153,25 +153,13 @@ export function holderOfCaller(table = readProcessTable()) {
 // `time` is informational only — nothing reads it to decide anything, because
 // there is no expiry. `holder` ({ pid, start }) is optional: when present the grant is bound to
 // that process tree (see above).
-function grantBody(lane, token, holder) {
+export function writeGrantAt(grantPath, lane, token, holder) {
   if (typeof lane !== 'string' || lane.length === 0) throw new Error('writeGrant: lane required');
   if (typeof token !== 'string' || token.length === 0) throw new Error('writeGrant: token required');
+  mkdirSync(path.dirname(grantPath), { recursive: true });
   const rec = { lane, tokenHash: hashToken(token), time: new Date().toISOString() };
   if (holder && Number.isInteger(holder.pid)) { rec.holderPid = holder.pid; rec.holderStart = holder.start || ''; }
-  return JSON.stringify(rec, null, 2);
-}
-
-// A LANE'S TAKE (NOMAD's find; Fable, Dec 24): the file is made only if it is not there, in one act ('wx'). Asking first and writing after let two takes in one second both say yes. False: somebody holds it.
-export function takeGrant(lane, token, holder) {
-  const body = grantBody(lane, token, holder);
-  mkdirSync(path.dirname(GRANT_PATH), { recursive: true });
-  try { writeFileSync(GRANT_PATH, body, { encoding: 'utf8', flag: 'wx' }); return true; }
-  catch (error) { if (error && error.code === 'EEXIST') return false; throw error; }
-}
-
-export function writeGrantAt(grantPath, lane, token, holder) {
-  const body = grantBody(lane, token, holder);
-  mkdirSync(path.dirname(grantPath), { recursive: true });
+  const body = JSON.stringify(rec, null, 2);
   // Written whole and replaced, so a reader never sees half a grant. A partial
   // read is treated as unreadable below and refuses, but the cheaper fix is not
   // to produce one.

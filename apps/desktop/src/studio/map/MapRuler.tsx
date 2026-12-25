@@ -33,7 +33,7 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
   const scale = on ? scaleOf(boxes, strokes) : null;
   // green for what the ruler answers, brass while her line is hers to name, each dark enough for the sheet or the button it lies on: a light sheet in a dark room kept the room's pale ones (Fable, Dec 23, 9:16 pm)
   const onLight = !darkSheetInk(canvas), green = onLight ? '#256238' : '#7FB069', brass = onLight ? '#8A5300' : '#FFB347';
-  const button = useRef<HTMLButtonElement>(null);
+  const button = useRef<HTMLButtonElement>(null), bar = useRef<HTMLDivElement>(null);
   const [lightButton, setLightButton] = useState(false);
   // read when the ruler is first drawn and when the theme or the room changes (Fable, Dec 23, 9:32 pm), not at every drawing
   const [turned, setTurned] = useState(0);
@@ -42,16 +42,23 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
     watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-page', 'data-room', 'data-nomad-room'] });
     return () => watch.disconnect();
   }, []);
-  useEffect(() => { if (!button.current) return; const [r = 0, g = 0, b = 0] = (getComputedStyle(button.current).backgroundColor.match(/[\d.]+/g) ?? []).map(Number); const top = Math.max(r, g, b) <= 1 ? 1 : 255; setLightButton((0.2126 * r + 0.7152 * g + 0.0722 * b) / top > 0.45); }, [turned]);
+  // a button with no ground of its own (Nomad's) stands on the room: the room is light where its words are dark, and those are what the bar is lettered in below
+  useEffect(() => {
+    if (!button.current || !bar.current) return;
+    const lum = (c: string): [number, number] => { const [r = 0, g = 0, b = 0, a = 1] = (c.match(/[\d.]+/g) ?? []).map(Number); return [(0.2126 * r + 0.7152 * g + 0.0722 * b) / (Math.max(r, g, b) <= 1 ? 1 : 255), a]; };
+    const [own, solid] = lum(getComputedStyle(button.current).backgroundColor);
+    setLightButton(solid < 0.5 ? lum(getComputedStyle(bar.current).color)[0] < 0.5 : own > 0.45);
+  }, [turned]);
   const mark = lightButton ? '#256238' : '#7FB069';
   // beside the zoom; where an open side menu reaches down over that place (Flux's does), just past the menu
-  const bar = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState(132);
   useEffect(() => {
-    const at = bar.current, within = at?.offsetParent, menu = document.querySelector('.wz-drawer-slide--left');
+    // Nomad hangs the zoom and the ruler from the window itself (a fixed bar has no offset parent), and its zoom stands further along: the ruler lay on its "100%" (Fable, Dec 25)
+    const at = bar.current, within = at?.offsetParent ?? at?.parentElement, menu = document.querySelector('.wz-drawer-slide--left');
     if (!at || !within) return;
-    const m = menu?.parentElement?.getAttribute('data-open') === 'true' ? menu.getBoundingClientRect() : null, box = within.getBoundingClientRect(), mine = at.getBoundingClientRect();
-    const next = m && m.bottom > mine.top + 2 && m.right > box.left + 132 ? Math.round(m.right - box.left) + 8 : 132;
+    const m = menu?.parentElement?.getAttribute('data-open') === 'true' ? menu.getBoundingClientRect() : null, x0 = at.offsetParent ? within.getBoundingClientRect().left : 0, mine = at.getBoundingClientRect();
+    const zoom = at.parentElement?.querySelector('[data-board-zoom]')?.getBoundingClientRect(), beside = Math.max(132, zoom?.width ? Math.round(zoom.right - x0) + 8 : 0);
+    const next = m && m.bottom > mine.top + 2 && m.right > x0 + beside ? Math.round(m.right - x0) + 8 : beside;
     // 2D, 3D and Look stand beside the ruler: when it moves past a menu they move with it, or it would lie under them (VISUAL-B's walk, Dec 24)
     (within as HTMLElement).style.setProperty('--map-foot-shift', `${next - 132}px`);
     if (next !== left) setLeft(next);
@@ -79,7 +86,7 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
   const end = line && px(line.b);
   return (
     <>
-      <div ref={bar} className="board-zoom" data-board-ruler="" style={{ zIndex: zTop, left }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+      <div ref={bar} className="board-zoom" data-board-ruler="" style={{ zIndex: zTop, left, color: 'var(--text-hi)' }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
         <button ref={button} type="button" title={words.ruler} aria-label={words.ruler} aria-pressed={on} style={on ? { color: mark, borderColor: mark } : { color: lightButton ? 'var(--ink-on-paper, #1B1E21)' : 'var(--text-hi)' }} onClick={() => setOn(!on)}>
           <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M1.5 11 11 1.5 14.5 5 5 14.5Z M4.5 8l1.6 1.6 M6.5 6l1.6 1.6 M8.5 4l1.6 1.6" /></svg>
         </button>

@@ -41,6 +41,8 @@ interface Props {
   attached: number;
   /** her Comments: whether this Doc has any, how many go out, and her tick (Word alone carries them) */
   comments: { any: boolean; going: number; on: boolean; pick: (on: boolean) => void };
+  /** her Track Changes: whether this Doc has changes, how many go out, and her tick (Word alone shows them) */
+  changes: { any: boolean; going: number; on: boolean; pick: (on: boolean) => void };
   choosing: boolean;
   setChoosing: (on: boolean) => void;
   applyAll: boolean;
@@ -53,7 +55,7 @@ interface Props {
   sub: SubmissionUi;
 }
 
-export function ExportSettings({ entryId, doc, way, off, plan, attached, comments, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote, sub }: Props) {
+export function ExportSettings({ entryId, doc, way, off, plan, attached, comments, changes, choosing, setChoosing, applyAll, setApplyAll, closed, toggleFold, panel, setPanel, onWrote, sub }: Props) {
   const { t } = useDeskLexicon();
   const many = doc.parts.length > 1;
   const canMove = many && !!doc.docId;
@@ -158,6 +160,15 @@ export function ExportSettings({ entryId, doc, way, off, plan, attached, comment
               <div className="wz-page-setup"><div className="wz-page-setup-row">
                 <AppSwitch name="exportComments" label={<>{t('exportComments')} <span className="wz-export-n" data-export-comments-n="">{comments.going}</span></>} labelClass="wz-page-setup-label" on={comments.on} onPick={comments.pick} />
               </div></div>
+            </div>
+          )}
+          {/* HER CHANGES (the Wrizors' picture 4): Word's own ins and del. Off each time the window opens, and it says what goes with the file */}
+          {!ms && way === 'docx' && changes.any && (
+            <div className="wz-export-setup" data-export-changes="">
+              <div className="wz-page-setup"><div className="wz-page-setup-row">
+                <AppSwitch name="exportChanges" label={<>{t('exportChanges')} <span className="wz-export-n" data-export-changes-n="">{changes.going}</span></>} labelClass="wz-page-setup-label" on={changes.on} onPick={changes.pick} />
+              </div></div>
+              {changes.on && <p className="wz-export-note" data-export-changes-note="">{t('exportChangesNote')}</p>}
             </div>
           )}
           {/* a Page of no made Doc has no Sources to send (docSettings), so none are offered */}
