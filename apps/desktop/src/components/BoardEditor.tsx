@@ -8,7 +8,6 @@ import { keepPlace, takePlace } from './board/tagDoor';
 import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
-import { getResumeTarget } from '../store/resume';
 import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { DRAWER_MIN, closeDrawer, useStandingHands } from '../store/menusDrawers';
 import { createPortal } from 'react-dom';
@@ -18,7 +17,7 @@ import {
   getJournalEntry, saveBoardBoxes, flushNow, getDrawer, getProject,
   patchJournalEntry, getBoardsConnecting, generateId, createLooseHomePage, pinPageToBoard,
   getSystemKind, reconcileSystemBoard, restoreTogether, getJournalEntryIncludingDeleted, subscribe,
-  stashDeletedBoxes, restoreDeletedBox, purgeDeletedBox, getTombstonedBox, softDeleteEntry,
+  stashDeletedBoxes, restoreDeletedBox, purgeDeletedBox, getTombstonedBox,
   purgeEntry, emptyTrash, getDeletedEntries, getTrashedCards,
   getPairedPageId,
   getFirstPlanPageId,
@@ -900,14 +899,6 @@ export function BoardEditor({ id }: { id: string }) {
   useRailLinkDrag({ canvasRef, linkedCopyRef, threadArmedFromRef, popupBoxIdRef, id });
   // a picture dropped or pasted from outside (Fable, Dec 4, 11:12 am): the Add Photo Card
   const pictureDrop = useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, popupBoxIdRef, setBoxes, say: (line) => actionToast.show(t(line)) });
-
-  // the board itself: soft-delete (the Trash lists it; Restore brings it back), then leave it the way a Page's own delete does
-  const deleteThisBoard = () => {
-    if (isSystemBoard) return;
-    softDeleteEntry(id);
-    flushNow();
-    navigate(getResumeTarget()?.route ?? '/', { replace: true });
-  };
 
   // AB4 S3 — thread deletion: confirm-free (a thread is cheap; re-drawing is
   // one gesture, the brief's own words).

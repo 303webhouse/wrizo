@@ -29,7 +29,7 @@
 :root .wz-cascade-panel[data-drawn]:not(#_) .wz-one-find input[type='search'],
 :root .wz-onelist .wz-one-find input{ flex:1; min-width:0; min-height:0; height:100%; padding:0; background:var(--one-fill); border:0; box-shadow:none; outline:none; color:var(--drawn-ink, inherit); font:inherit; }   /* (the field's own fill: a reader of its hint finds its ground) */
 /* the hint reads on its fill, by day too (3 to 1 at the least) */
-:root .wz-onelist .wz-one-find input::placeholder{ color:color-mix(in srgb, var(--drawn-ink, currentColor) 68%, transparent); opacity:1; }
+:root .wz-onelist .wz-one-find input::placeholder{ color:color-mix(in srgb, var(--drawn-ink, currentColor) 76%, transparent); opacity:1; }   /* 68% read 4.14 by day in Machina (words-readable C0) */
 :root .wz-onelist button.wz-one-new{ display:inline-flex; align-items:center; gap:6px; width:auto; height:40px; margin:0; padding:0 16px; border:0; border-radius:4px; background:var(--drawn-ink, currentColor); color:var(--drawn-ground, var(--desk-ground)); font-size:15px; font-weight:600; cursor:pointer; }
 .wz-one-tabs{ display:flex; flex-wrap:wrap; gap:4px; }
 /* below 1600 the five doors are words without icons, on one line (Fable, 4:39 am); the Trash keeps its mark, having no word */
@@ -65,6 +65,10 @@
 .wz-one-folds:empty{ display:none; }
 .wz-one-fold{ border-bottom:1px solid var(--one-hair); }
 .wz-one-fold-head{ display:flex; align-items:center; gap:2px; }
+/* a fold's own name ends in three dots where it must, never in half a letter; "Not in a Project" is always whole, and what it holds gives way (Nomad at 1920: "Not in a Projec") */
+:root .wz-onelist .wz-one-fold-head > button.wz-one-open > .wz-one-name{ display:block; flex:0 1 auto; }
+:root .wz-onelist .wz-one-fold[data-fold='none'] > .wz-one-fold-head > button.wz-one-open > .wz-one-name{ flex-shrink:0; }
+:root .wz-onelist .wz-one-fold-head > button.wz-one-open > .wz-one-right{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
 :root .wz-onelist .wz-one-fold-head > button.wz-one-open{ min-height:44px; }
 :root .wz-onelist button.wz-one-trashdoor{ align-self:flex-start; width:auto; }
 /* what the other pop-outs held, under the list's head: one scroll, the list's own margins */

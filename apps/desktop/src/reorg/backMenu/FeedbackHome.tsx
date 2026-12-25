@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { DeskTermId } from '../../store/lexicon/terms';
 import { AiMark } from '../../components/AiMark';
 
@@ -30,8 +30,13 @@ export function ReadyAsks({ t, busy, onAsk, questions = true }: { t: (k: DeskTer
   );
 }
 
+// a door in a row hands the whole menu to its own screen (Where Did I Say That?, the Continuity Check): her way back finds the row open, as she left it
+let again = '';
+export const openFootAgain = (id: string): void => { again = id; };
+
 export function FootRow({ id, name, sub, children }: { id: string; name: string; sub: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(() => again === id);
+  useEffect(() => { if (again === id) again = ''; }, [id]);
   return (
     <div className="wz-fb-foot-row" data-fb-foot={id}>
       <button type="button" className="wz-fb-foot-head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
