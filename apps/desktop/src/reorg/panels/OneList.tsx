@@ -73,6 +73,18 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   // an act in a row's menu (Trash, Move, a pin, a colour) shows at once
   useEffect(() => subscribe(() => bump((n) => n + 1)), []);
   useEffect(() => { setBoxFor(null); setSaved(null); }, [at]);
+  // ESCAPE, FROM WHEREVER THE KEYBOARD IS (Fable, Dec 25, 10:59): a box open inside the list goes first, then the words in Find; with neither, the list's own Escape shuts it (components/Cascade.tsx). A menu takes its own
+  // before this is asked, and a box over the whole window is that box's
+  useEffect(() => {
+    if (!boxFor && !saving && !q) return undefined;
+    const esc = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('.wz-delete-dialog, [aria-modal="true"]')) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (boxFor || saving) { setBoxFor(null); setSaving(null); } else setQ('');
+    };
+    document.addEventListener('keydown', esc, true);
+    return () => document.removeEventListener('keydown', esc, true);
+  }, [boxFor, saving, q]);
 
   const projects = useProjects();
   const project = projects.find((p) => p.id === here);
