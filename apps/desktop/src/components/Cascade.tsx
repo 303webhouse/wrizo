@@ -187,6 +187,8 @@ function cascadeExitMs(): number {
 
 // the rail's lists (the one list's tabs, and a Project's own): Escape shuts them as it shuts Settings
 const LISTS: readonly string[] = ['reorg-projects', 'reorg-docs', 'plan', 'reorg-unfiled', 'trash', 'reorg-list'];
+// what is the rail's own: its strip, its panels, and a row's menu, which is drawn at the window but is the list's (a key in it is not a key on the Page: an arrow there shut the list and the menu with it)
+const OWN_PLACES = '.wz-strip, .desk-frame-cascade-anchor, .wz-ctx';
 
 export function useCascade({ subject, project, navigate }: CascadeProps): { strip: ReactNode; layers: ReactNode } {
   const { t } = useDeskLexicon();
@@ -320,10 +322,10 @@ export function useCascade({ subject, project, navigate }: CascadeProps): { stri
   // place is given back: where the keyboard last was outside the rail and its panels, else the button that opened it
   const cameFrom = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    const keep = (e: FocusEvent) => { const t = e.target as HTMLElement | null; if (t && !t.closest?.('.wz-strip, .desk-frame-cascade-anchor')) cameFrom.current = t; };
+    const keep = (e: FocusEvent) => { const t = e.target as HTMLElement | null; if (t && !t.closest?.(OWN_PLACES)) cameFrom.current = t; };
     // her Page may hold the keyboard before this listens (it takes it as it arrives): that place is kept too, or the first Escape of a visit gave the keyboard to the rail
     const now = document.activeElement as HTMLElement | null;
-    if (now && now !== document.body && !now.closest?.('.wz-strip, .desk-frame-cascade-anchor')) cameFrom.current = now;
+    if (now && now !== document.body && !now.closest?.(OWN_PLACES)) cameFrom.current = now;
     document.addEventListener('focusin', keep);
     return () => document.removeEventListener('focusin', keep);
   }, []);
@@ -331,7 +333,7 @@ export function useCascade({ subject, project, navigate }: CascadeProps): { stri
     if (state.category === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      const inside = !!target?.closest?.('.wz-strip, .desk-frame-cascade-anchor');
+      const inside = !!target?.closest?.(OWN_PLACES);
       // AND THE LISTS (Fable, Dec 25, 10:59: Escape after Pages, Projects, Boards or Shelf on the rail left the list standing). A menu or a box open inside the list takes the first one, then the words in Find, then the list
       const list = LISTS.includes(state.category);
       if (e.key === 'Escape' && (list || state.category === 'settings' || state.category === 'theme')) {

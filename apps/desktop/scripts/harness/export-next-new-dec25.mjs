@@ -8,6 +8,7 @@
 //   NN5  New → Script: an empty screenplay, not the prose she was on
 //   NN6  New → Script after a written script: an empty one, the written one unchanged
 //   NN7  and after a reload every row holds what it held
+//   NN8  from a Page with nothing on it yet each door still opens its own kind (Fable, 3:35 pm: a Board stayed a Board under New → Blank, and prose stayed prose under New → Script)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
@@ -91,6 +92,13 @@ try {
         await sleep(1500);
         const kept = await rows();
         ok(`${tag} NN7 after a reload every row holds what it held`, kept.length === after.length && after.every((r) => kept.some((k) => k.id === r.id && k.text === r.text && k.script === r.script)), { after, kept });
+
+        const kindNow = () => ev("document.querySelector('.script-el') ? 'script' : document.querySelector('.wz-edge') ? 'board' : document.querySelector('.forward-only-editor') ? 'page' : 'none'");
+        await app.goto('/page/new'); await sleep(1500);
+        const seen = [];
+        for (const [tile, want] of [['board', 'board'], ['blank', 'page'], ['board', 'board'], ['paper', 'page'], ['board', 'board'], ['blank', 'page']]) { const o = await openNew(); const pr = o && await press(`[data-new-tile="${tile}"]`, 1800); seen.push([tile, want, pr ? await kindNow() : 'not pressed']); }
+        const o7 = await openNew(); const pr7 = o7 && await press('[data-new-tile="script"]', 2200); seen.push(['script', 'script', pr7 ? await kindNow() : 'not pressed']);
+        ok(`${tag} NN8 from a Page with nothing on it yet each door still opens its own kind`, seen.every(([, want, got]) => want === got), { seen });
       } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
     }
   }, { label: 'export-next-new-dec25' });

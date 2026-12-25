@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigationType } from 'react-router-dom';
 import { getJournalEntry, setUnbornEntry } from '../store/persistence';
 import {
   birth, mintUnbornId, readDescriptor, unbornEntry,
@@ -27,17 +27,16 @@ export function useUnborn(id: string): UnbornHandle | null {
 type Inside = (id: string, descriptor: UnbornDescriptor) => ReactNode;
 
 /** EACH DOOR OPENS A PAGE OF ITS OWN. At birth only the address is corrected and the router is not told (see `birthWith`), so it still stands at /page/new; the next door she took from that Page is /page/new again, and it found
- *  this same surface with her first Page in it: the new Page never opened, and what she typed went into the old one (VISUAL-B's walk, Dec 25). A door taken after a birth is a new surface. One taken before it (a template, a
- *  Section's name) stays on the surface it is chosen for. */
+ *  this same surface with her first Page in it: the new Page never opened, and what she typed went into the old one (VISUAL-B's walk, Dec 25). And a Page with nothing on it yet stayed what it was: New, Script opened prose.
+ *  So a door she takes is a new surface, always. An address that is only replaced (a template, a Section's name, a landing's words taken off) stays on the surface it is for. */
 export function UnbornProvider({ children }: { children: Inside }) {
-  const { key } = useLocation();
-  const door = useRef({ key, n: 0, born: false });
-  if (door.current.key !== key) door.current = { key, n: door.current.n + (door.current.born ? 1 : 0), born: false };
-  const onBorn = useCallback(() => { door.current.born = true; }, []);
-  return <OneDoor key={door.current.n} onBorn={onBorn}>{children}</OneDoor>;
+  const at = useLocation(), how = useNavigationType();
+  const door = useRef({ at, n: 0 });
+  if (door.current.at !== at) door.current = { at, n: door.current.n + (how === 'REPLACE' ? 0 : 1) };
+  return <OneDoor key={door.current.n}>{children}</OneDoor>;
 }
 
-function OneDoor({ children, onBorn }: { children: Inside; onBorn: () => void }) {
+function OneDoor({ children }: { children: Inside }) {
   const location = useLocation();
   // Set once, at birth. From then on the context yields null, so every child
   // takes the ordinary born path — WITHOUT the surface ever unmounting. See the
@@ -137,9 +136,8 @@ function OneDoor({ children, onBorn }: { children: Inside; onBorn: () => void })
     // return to a door that has already been walked through.
     try { window.history.replaceState(null, '', `#/page/${row.id}`); } catch { /* address is cosmetic; the row is the truth */ }
     setBorn(true);
-    onBorn();
     return row;
-  }, [id, descriptor, onBorn]);
+  }, [id, descriptor]);
 
   // Withdrawn at birth: `useUnborn` returns null from here on, so way-back
   // re-joins, Star and tags return, the Tutor and the instrument mount, and the
