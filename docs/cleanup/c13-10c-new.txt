@@ -4351,3 +4351,5 @@ castPlaces=Places
 castLineHere=1 line here
 castLinesHere={n} lines here
 castForge=Name Forge
+castRenamePlaces={n} places in this story.
+castRenamePlaceOne=1 place in this story.

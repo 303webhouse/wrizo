@@ -29,19 +29,21 @@ const holdFocus = (e: MouseEvent) => e.preventDefault();
 const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
 
 const Plain = () => (<svg className="wz-cast-plain" viewBox="0 0 60 80" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMax meet"><circle cx="30" cy="30" r="11" /><path d="M12 80c0-23 7-35 18-35s18 12 18 35z" /></svg>);
-const Tag = () => (<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M2.5 2.5H8l5.5 5.5L8 13.500 2.500 8z" /><circle cx="5.500" cy="5.500" r=".9" /></svg>);
+const Pin = () => (<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M8 14.5s-4.5-4.600-4.500-8a4.500 4.500 0 0 1 9 0c0 3.400-4.500 8-4.500 8z" /><circle cx="8" cy="6.500" r="1.600" /></svg>);
 
 function Portrait({ face, head = false }: { face: CastFace; head?: boolean }) {
   const url = useFileUrl(face.picture);
   return <span className="wz-cast-pic" aria-hidden="true">{url ? <img src={url} alt="" draggable={false} /> : <KeptFigure value={face.kept} head={head} fallback={<Plain />} />}</span>;
 }
 
-export function CastView({ people, places, elsewhere, onAdd, renames }: {
+export function CastView({ people, places, elsewhere, onAdd, renames, renameBox }: {
   people: CastFace[]; places: CastFace[]; elsewhere: string;
   /** makes a person's Card by this name (her own word, typed or forged) */
   onAdd: (name: string) => void;
   /** Rename Everywhere: one press for each name */
   renames: { key: string; name: string; onPress: () => void }[];
+  /** what a story asks under its names once one is picked: the new name */
+  renameBox?: ReactNode;
 }) {
   const { t } = useDeskLexicon();
   const [adding, setAdding] = useState(false);
@@ -93,7 +95,7 @@ export function CastView({ people, places, elsewhere, onAdd, renames }: {
           <h4>{t('castPlaces')}</h4>
           <ul>{places.map((p) => (
             <li key={p.key} className="wz-name-row wz-cast-place" data-name-row={p.name} data-mentions={p.count} data-quiet={p.count === 0 ? '' : undefined}>
-              <button type="button" className="wz-name" data-name="" onMouseDown={holdFocus} onClick={p.onPress}><Tag /><span>{p.name}</span></button>
+              <button type="button" className="wz-name" data-name="" onMouseDown={holdFocus} onClick={p.onPress}><Pin /><span>{p.name}</span></button>
               {p.marks && <span className="wz-name-marks wz-cast-marks">{p.marks}</span>}
               {p.count > 0 && (p.onCount
                 ? <button type="button" className="wz-cast-num" data-said-mentions="" data-name-mentions={p.count} aria-label={t('whereSaid')} title={t('whereSaid')} onMouseDown={holdFocus} onClick={p.onCount}>{p.count}</button>
@@ -105,7 +107,7 @@ export function CastView({ people, places, elsewhere, onAdd, renames }: {
       )}
       <div className="wz-cast-foot">
         {renames.length > 0 && <button type="button" className="wz-cast-row" data-cast-rename="" aria-expanded={fold === 'rename'} onMouseDown={holdFocus} onClick={() => setFold(fold === 'rename' ? null : 'rename')}><span>{t('scriptRename')}</span><span aria-hidden="true">{fold === 'rename' ? '⌄' : '›'}</span></button>}
-        {fold === 'rename' && <div className="wz-cast-fold">{renames.map((r) => <button key={r.key} type="button" className="wz-cast-chip" data-cast-rename-name={r.name} onMouseDown={holdFocus} onClick={r.onPress}>{r.name}</button>)}</div>}
+        {fold === 'rename' && <div className="wz-cast-fold">{renames.map((r) => <button key={r.key} type="button" className="wz-cast-chip" data-cast-rename-name={r.name} onMouseDown={holdFocus} onClick={r.onPress}>{r.name}</button>)}{renameBox}</div>}
         <button type="button" className="wz-cast-row" data-cast-forge="" aria-expanded={fold === 'forge'} onMouseDown={holdFocus} onClick={() => setFold(fold === 'forge' ? null : 'forge')}><span>{t('castForge')}</span><span aria-hidden="true">{fold === 'forge' ? '⌄' : '›'}</span></button>
         {fold === 'forge' && (
           <div className="wz-cast-fold" data-cast-forge-open="">
