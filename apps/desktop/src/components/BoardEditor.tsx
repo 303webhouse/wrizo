@@ -194,6 +194,8 @@ const HowLong = lazy(() => import('../studio/map/howlong/HowLong'));   // and, w
 const TerrainTray = lazy(() => import('../studio/map/TerrainTray'));   // and Randomize Terrain
 const DrawTray = lazy(() => import('../studio/map/DrawTray'));   // and Draw Terrain's brushes
 const MapLooks = lazy(() => import('../studio/map/looks/MapLooks'));   // and, once it keeps a land, 2D, 3D and Look (MAPS)
+const StandMark = lazy(() => import('../studio/map/stand/StandMark'));   // the mark beside a place on a land (MAPS: Stand Here)
+const StandHere = lazy(() => import('../studio/map/stand/StandHere'));   // and the view from it, three.js and all, at the press
 const WebView = lazy(() => import('../studio/web/WebView'));   // the Web, one more view of a Board (VISUAL-B)
 
 // J4 — the Board: a canvas of positioned boxes (I2/I3 realized). Boxes only
@@ -1184,9 +1186,13 @@ export function BoardEditor({ id }: { id: string }) {
   const strokesRef = useRef<Stroke[]>([]);   // her pen's strokes as they are now, for a brush's Undo
   strokesRef.current = boardStrokes;
   const [terrainOpen, setTerrainOpen] = useState(false);   // Randomize Terrain's tray
+  const [stand, setStand] = useState<{ board: string; at: string } | null>(null);   // the place she is standing at (MAPS), and the one the keyboard is on
+  const [keyAt, setKeyAt] = useState<string | null>(null);
   const boardZoomNow = useBoardScale();   // a place's sign keeps its size on the screen (part F)
   const mapLand = useMapLand({ boxes, boxesRef, setBoxes, kept: (back) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: back }; setCanUndo(true); } });
   const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow, lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
+  // Stand Here: on a land (not a star chart or a town), in the open view, with no map tool or pen in hand
+  const canStand = mapLand.held !== '' && !sceneKind(mapLand.held) && !isSystemBoard && boardMode === 'open' && mapTool === null && tryLand === null && drawing === null && inkNow !== 'ink';
   // the offers fade at the first press on the Board; a Map with no land again, or with its tray shut, offers afresh
   useEffect(() => { setStartersFaded(false); }, [mapLand.held === '', terrainOpen]);
   // no brushes over a star chart or a town (MAPS), however it came back
@@ -1652,16 +1658,26 @@ export function BoardEditor({ id }: { id: string }) {
           const look = cardLook(box);   // NOMAD N3: its shape and its turn; nothing at all on any other Card, or in any other theme
           const place = onLand?.get(box.id), sign = place?.sign;   // a place on the land is a sign and a name (PRESETS-B)
           // the Card's own box, centred on its x, y: her press, drag, links and keys stay the Card's
-          if (place && sign) return (
-            <div key={box.id} className="board-box wz-place" data-box-id={box.id} data-kind={box.kind} data-sign={sign.kind} data-selected={selected ? 'true' : 'false'}
-              data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined} data-target={isTarget || isFlashB ? 'true' : 'false'} data-peer={isPeer ? 'true' : 'false'}
-              tabIndex={0} role="button" aria-label={sign.size ? `${sign.name}, ${sign.size}` : sign.name}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openCard(box); } }}
-              style={{ position: 'absolute', ...signBox(sign, box, pageWidthPx, boardZoomNow), zIndex: box.z }}>
-              <Suspense fallback={null}><PlaceSign place={place} zoom={boardZoomNow} look={lookInForce(mapLand.tried ?? mapLand.look, theme)} view={mapLand.view} /></Suspense>
-              <span className="board-tcircle" data-solid={circleSolid ? 'true' : 'false'} aria-hidden="true" />
-            </div>
-          );
+          if (place && sign) {
+            const at = signBox(sign, box, pageWidthPx, boardZoomNow), marked = canStand && sign.kind !== 'words' && (box.id === selectedId || box.id === keyAt) && !isDragging && !popupBoxId;
+            return (
+              <Fragment key={box.id}>
+                <div className="board-box wz-place" data-box-id={box.id} data-kind={box.kind} data-sign={sign.kind} data-selected={selected ? 'true' : 'false'}
+                  data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined} data-target={isTarget || isFlashB ? 'true' : 'false'} data-peer={isPeer ? 'true' : 'false'}
+                  tabIndex={0} role="button" aria-label={sign.size ? `${sign.name}, ${sign.size}` : sign.name}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openCard(box); } }}
+                  onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setKeyAt(box.id); }}
+                  onBlur={(e) => { if (!(e.relatedTarget as Element | null)?.closest('[data-stand-here]')) setKeyAt((was) => (was === box.id ? null : was)); }}
+                  style={{ position: 'absolute', ...at, zIndex: box.z }}>
+                  <Suspense fallback={null}><PlaceSign place={place} zoom={boardZoomNow} look={lookInForce(mapLand.tried ?? mapLand.look, theme)} view={mapLand.view} /></Suspense>
+                  <span className="board-tcircle" data-solid={circleSolid ? 'true' : 'false'} aria-hidden="true" />
+                </div>
+                {/* STAND HERE (MAPS): one mark beside the place in hand */}
+                {marked && <Suspense fallback={null}><StandMark sign={at} nameAbove={!!place.name && place.name.anchor === 'middle' && place.name.dy < 0} zoom={boardZoomNow} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3}
+                  onStand={() => setStand({ board: id, at: box.id })} onLeave={(to) => { if (!(to as Element | null)?.closest(`[data-box-id="${box.id}"]`)) setKeyAt(null); }} /></Suspense>}
+              </Fragment>
+            );
+          }
           return (
             <div
               key={box.id}
@@ -1919,6 +1935,9 @@ export function BoardEditor({ id }: { id: string }) {
       {mapLand.held !== '' && tryLand === null && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><MapLooks key={id} held={mapLand.held} cover={mapLand.cover} view={mapLand.view} look={mapLand.look} className="wz-map-looks--foot" style={{ left: 176, zIndex: sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3 }}
         mapOf={() => wrapRef.current?.parentElement ?? null} onSee={(choice) => { void mapLand.see(choice); }} onTry={mapLand.tryLook}
         made={() => ({ name: boardName(getJournalEntry(id)?.text ?? '', ''), boxes, strokes: boardStrokes })} /></Suspense>}
+      {/* STAND HERE (MAPS): the view from a place, over the whole window; the Board stays under it */}
+      {stand?.board === id && mapLand.held !== '' && <Suspense fallback={null}><StandHere held={mapLand.held} cover={mapLand.cover} look={mapLand.look} theme={theme} name={boardName(getJournalEntry(id)?.text ?? '', '')}
+        boxes={boxes} strokes={boardStrokes} at={stand.at} onBack={() => setStand(null)} /></Suspense>}
       {/* STUDIO's dice (TUTOR-B; Fable, Dec 22, 12:05 pm): one small mark at the foot of every Board she writes Cards on, and its tray; laid over, as the zoom bar is. ?studio=0 takes it off a device */}
       {STUDIO_GATE && !isSystemBoard && <DiceDoor key={id} host={diceHost} onOpen={setDiceOpen} cardOpen={popupBoxId} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 2} />}
     </div>
