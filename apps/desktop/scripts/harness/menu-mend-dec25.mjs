@@ -8,6 +8,7 @@
 Object.assign(process.env, { WS_REORG: '1', WS_MACHINA2: 'default', WS_PLACE: '1' });
 if (process.env.HARNESS_PARKED === '1') { console.log('MENU-MEND-DEC25 PARKED: PASS (0 records)'); process.exit(0); }
 const { withHarness } = await import('../runtime-verify.mjs');
+const { rowMenu } = await import('./one-list/doors.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
 const checks = [], unreached = [];
@@ -37,7 +38,16 @@ await withHarness(async (app) => {
     W.wrizoFlushNow(); location.hash = '#/page/mm-board'; return true; })()`);
   await soft("!!document.querySelector('[data-box-id=\"mm-card\"]')", 'the Board'); await sleep(1400);
   const b = await menuAt('.board-canvas', 0.75, 0.6, 'the Board’s menu');
-  ok('M1 a Board’s right-click: New Card first, a line, Delete Board last', b[0] === 'New Card' && b.at(-1) === 'Delete Board' && b.at(-2) === '---', b);
+  // PARKED (TRUST, Dec 25; Fable, 2:51 am: Delete Board left the right-click; a Board goes to the Trash from its own row in Boards), the old line verbatim:
+  //>ok('M1 a Board’s right-click: New Card first, a line, Delete Board last', b[0] === 'New Card' && b.at(-1) === 'Delete Board' && b.at(-2) === '---', b);
+  // SUCCESSOR: no Delete in the Board's own menu, and its row in the list ends on Trash.
+  await app.key('Escape');
+  await ev("(() => { const b = document.querySelector('[data-reorg-rail] [data-category=\"plan\"]'); if (b && !document.querySelector('[data-onelist]')) b.click(); return null; })()");
+  await soft("!!document.querySelector('[data-onelist]')", 'the list');
+  const rowOpened = await rowMenu(app, 'mm-board');
+  const row = await menu();
+  await app.key('Escape');
+  ok('M1 [successor] a Board’s right-click: New Card in it and no Delete; its row in the list ends on Trash', b.includes('New Card') && !b.some((x) => /^Delete/.test(x)) && rowOpened === 'mm-board' && row.at(-1) === 'Trash', { board: b, row, rowOpened });
   const c = await menuAt('[data-box-id="mm-card"]', 0.5, 0.5, 'the Card’s menu');
   ok('M2 a Card’s right-click says Trash, and no Delete', c.includes('Trash') && !c.some((x) => /^Delete/.test(x)), c);
   await app.key('Escape');

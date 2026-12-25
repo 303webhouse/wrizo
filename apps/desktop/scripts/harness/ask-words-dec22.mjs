@@ -67,7 +67,9 @@ const CENSUS = {
   // SUCCESSOR (Fable, Dec 24): a Section from her World asks the same question before it builds itself again. The old line, verbatim:
   // 'pages/PageEditor.tsx': ['replace' /* her words in a References Section, replaced by the list that builds itself (Dec 23) */],
   'pages/PageEditor.tsx': ['replace' /* her words in a Characters or Timeline Section, replaced by the one that builds itself (TRUST, Dec 24) */, 'replace' /* her words in a References Section, likewise (Dec 23) */],
-  'components/BoardEditor.tsx': ['trash' /* a card (menu Delete, Delete key) */, 'delete' /* one card out of the Trash */, 'delete' /* one Page out of the Trash */, 'delete' /* Empty Trash */, 'trash' /* Delete Board */],
+  // PARKED (TRUST, Dec 25; Delete Board left the right-click, Fable 2:51 am, and its dead code went with it), the old line verbatim:
+  //>'components/BoardEditor.tsx': ['trash' /* a card (menu Delete, Delete key) */, 'delete' /* one card out of the Trash */, 'delete' /* one Page out of the Trash */, 'delete' /* Empty Trash */, 'trash' /* Delete Board */],
+  'components/BoardEditor.tsx': ['trash' /* a card (menu Delete, Delete key) */, 'delete' /* one card out of the Trash */, 'delete' /* one Page out of the Trash */, 'delete' /* Empty Trash */],
   'components/cascade/PlanPanel.tsx': ['trash' /* a Board row */],
   'components/ConnectionsDrawerPanel.tsx': ['remove' /* remove a link or graft */, 'remove' /* remove a doc asset */],
   'components/DrawerActions.tsx': ['trash' /* a Page, from the Actions row and the Text tab */],

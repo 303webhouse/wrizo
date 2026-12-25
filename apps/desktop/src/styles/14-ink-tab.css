@@ -203,6 +203,7 @@
 .wz-ink-recent-item{ justify-content:center; }
 /* the name under (or over) the picture a pointer or the keyboard rests on (components/ink/InkTip.tsx), in the rail pop-up's own look; over it, the rail pop-up's own [data-above] rule (28-menus-clean.css, later in index.css) */
 :root[data-theme] .wz-rail-tip.wz-ink-pop{ transform:translateX(-50%); }
+:root[data-theme] .wz-rail-tip.wz-ink-pop[data-beside]{ transform:translateY(-50%); }
 
 /* I2a - the Colour row's built-in rows and her own swatches (Nick's Flux review, Dec 21). The chips are the Studio's own .mode-swatch (22 px), wrapped; no size, type or width is added. Arbor's inks are round pots, so its chips are round. */
 .wz-ink-chips{ display:flex; flex-wrap:wrap; gap:6px; padding:2px; }
@@ -236,3 +237,9 @@
 .wz-ink-face .wz-ink-face-line--ink :is(.wz-ink-swatch, .wz-ink-last){ flex:0 1 26px; width:auto; min-width:18px; height:auto; aspect-ratio:1; }
 .wz-ink-face .wz-ink-face-line--ink .wz-sliver-inks :is(.wz-ink-eraser, .wz-ink-select){ flex:0 1 36px; min-width:22px; }
 .wz-ink-face .wz-ink-turns .mode-tbtn{ min-width:28px; }
+/* ON A TOUCH SCREEN THEY ARE 44 (the kit's §9; visual-1a-touch S1 to S7): the smaller presses above are the mouse's, and the colors' line may wrap */
+@media (pointer: coarse){
+  .wz-ink-face .wz-ink-face-line .mode-tbtn, .wz-ink-face .wz-ink-face-line .wz-ink-size .mode-tbtn, .wz-ink-face .wz-ink-turns .mode-tbtn{ min-width:44px; height:44px; }
+  .wz-ink-face .wz-ink-face-line--ink .wz-sliver-inks{ flex-wrap:wrap; }
+  .wz-ink-face .wz-ink-face-line--ink :is(.wz-ink-swatch, .wz-ink-last), .wz-ink-face .wz-ink-face-line--ink .wz-sliver-inks :is(.wz-ink-eraser, .wz-ink-select){ flex:0 0 44px; min-width:44px; height:44px; aspect-ratio:auto; }
+}
