@@ -4158,5 +4158,4 @@ export const CANONICAL_CHROME = {
   reorgPageLetter: 'Letter',
   reorgSceneBreak: 'Scene Break',
   reorgAaQuote: 'Quote',
-  settingsNoErasing: 'No Erasing in Free Write',
 } satisfies Partial<Record<DeskTermId, string>>;

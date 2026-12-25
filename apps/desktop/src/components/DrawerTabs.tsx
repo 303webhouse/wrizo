@@ -77,7 +77,7 @@ export function DrawerTabs<T extends string>({ items, notes, value, onChange, la
           {...(it.disabled ? { 'data-disabled': 'true', 'aria-disabled': true, title: it.title } : {})}
           onClick={() => { if (!it.locked && !it.disabled) (onPress ?? onChange)(it.id); }}
         >
-          {marks ? <><span className="wz-pe-mark" aria-hidden="true">{marks(it.id)}</span><span className="wz-pe-name">{it.label}</span></> : it.label}
+          {marks ? <><span className="wz-pgedge-mark" aria-hidden="true">{marks(it.id)}</span><span className="wz-pgedge-name">{it.label}</span></> : it.label}
         </button>
       ))}
     </div>

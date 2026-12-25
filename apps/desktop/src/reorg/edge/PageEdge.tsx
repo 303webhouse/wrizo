@@ -14,7 +14,7 @@ export const EDGE_AT_REST: 'tab' | 'icons' = 'tab';
 const IN_MS = 100, OUT_MS = 333;
 
 // Aa is written by the stylesheet, so a tab's text is still its word and nothing else
-const Aa = <span className="wz-pe-aa" />;
+const Aa = <span className="wz-pgedge-aa" />;
 const MARKS: Record<string, ReactNode> = {
   text: Aa,
   names: <><circle cx="7.4" cy="7" r="2.7" /><path d="M2.6 16.4c.3-3.1 2.1-4.8 4.8-4.8s4.5 1.7 4.8 4.8" /><circle cx="14" cy="7.8" r="2" /><path d="M14 11.7c2.1 0 3.3 1.2 3.5 3.5" /></>,
@@ -30,8 +30,8 @@ const draw = (id: string): ReactNode => (id === 'text' ? Aa : <svg viewBox="0 0 
 
 /** What the handle wears: its side's mark at rest, the × while its menu is open. */
 export function EdgeHandleMark({ side, open, word }: { side: DrawerSide; open: boolean; word?: string }) {
-  if (open) return <svg className="wz-pe-x" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" /></svg>;
-  return <span className="wz-pe-mark" aria-hidden="true">{draw(side === 'left' ? 'text' : 'plan')}{word ? <span className="wz-pe-rest-word">{word}</span> : null}</span>;
+  if (open) return <svg className="wz-pgedge-x" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" /></svg>;
+  return <span className="wz-pgedge-mark" aria-hidden="true">{draw(side === 'left' ? 'text' : 'plan')}{word ? <span className="wz-pgedge-rest-word">{word}</span> : null}</span>;
 }
 
 interface EdgeProps {
@@ -91,7 +91,7 @@ export function PageEdge({ side, items, value, label, idPrefix, open, named, onC
   }, [standing]);
 
   return (
-    <div ref={host} className={`wz-pe wz-pe--${side} chrome-fade desk-dissolve`} data-out={standing ? 'true' : 'false'} data-open={open ? 'true' : 'false'} data-named={named ? '' : undefined}>
+    <div ref={host} className={`wz-pgedge wz-pgedge--${side} chrome-fade desk-dissolve`} data-out={standing ? 'true' : 'false'} data-open={open ? 'true' : 'false'} data-named={named ? '' : undefined}>
       <DrawerTabs items={items} value={value} onChange={onChange} onPress={onPress} marks={draw} label={label} idPrefix={idPrefix} />
     </div>
   );
@@ -100,9 +100,9 @@ export function PageEdge({ side, items, value, label, idPrefix, open, named, onC
 /** The head of an open menu: its word, and a place at its right for one small tool, beside the × (the handle). A tab whose own first thing is the head (Names: her people) passes no word. */
 export function EdgeHead({ idPrefix, word }: { idPrefix: string; word?: ReactNode }) {
   return (
-    <div className="wz-pe-head" data-bare={word ? undefined : ''}>
-      {word ? <h2 className="wz-pe-word">{word}</h2> : null}
-      <div className="wz-pe-tools" id={`${idPrefix}-tools`} />
+    <div className="wz-pgedge-head" data-bare={word ? undefined : ''}>
+      {word ? <h2 className="wz-pgedge-word">{word}</h2> : null}
+      <div className="wz-pgedge-tools" id={`${idPrefix}-tools`} />
     </div>
   );
 }

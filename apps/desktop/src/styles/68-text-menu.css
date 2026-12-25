@@ -6,6 +6,8 @@
 :root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has([data-text-menu]){ display:flex; flex-direction:column; height:100%; min-height:0; }
 :root[data-theme] .wz-sliver-panel > .wz-drawer-slide:has([data-text-menu]) > .wz-drawer-body{ flex:1 1 0; min-height:0; overflow-y:auto; overflow-x:hidden; }
 :root:root:root[data-theme] .wz-sliver-body[data-text-menu]{ box-sizing:border-box; min-height:100%; gap:round(nearest, calc(20px + 12px * var(--wz-t, 0)), 1px); padding-bottom:12px; }
+/* and inside the Edge's frame too: styles/70-page-edge.css holds a drawer's body to its content, which let More Tools and the two folds ride up under the font (Fable, Dec 25, 3:23 am) */
+:root:not(#_):not(#_) [data-edge] .wz-sliver-panel > .wz-drawer-slide:has([data-text-menu]) > .wz-drawer-body{ flex:1 1 0; min-height:0; }
 
 /* A PAPER AND AN ARTICLE: Footnote and Cite first */
 [data-text-menu] .reorg-tm-first{ display:flex; gap:8px; }
