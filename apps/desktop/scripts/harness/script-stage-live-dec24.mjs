@@ -7,6 +7,8 @@
 //   L5  the PDF is the page: Characters and Setting ahead of it unnumbered, SCENE 1, the centered name, the full-width speech, italic directions, act-scene-page, each act on a new page
 //   L7  the Export window calls it a Stage Play, ticks Characters and Setting and turns to them; Fountain and Final Draft keep her capitals in At Rise
 //   L6  a screenplay Page is as it was
+//   L8  a preset makes the play: Stage Play's Sections and One-Act Play's three scenes, the open page a play's at once, and her typing keeps them
+//   L9  a play's Structure tab offers the three plays with their questions; a screenplay's does not
 //   L0  every page opened and every control was reached
 // Run: node scripts/harness/script-stage-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -18,7 +20,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L0'];
+const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8', 'L9', 'L0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -104,7 +106,7 @@ await withHarness(async (app) => {
     await ev("location.hash = '#/'; null"); await sleep(400);
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page: 'dark', fade: 'on' }))}); localStorage.setItem('wrizo-theme', 'machina'); null`);
     await fresh();
-    const ids = Object.fromEntries(['title', 'cast', 'set', 'a1', 'a2', 'solo'].map((k) => [k, `stage-${tag}-${k}`]));
+    const ids = Object.fromEntries(['title', 'cast', 'set', 'a1', 'a2', 'solo', 'blank', 'one'].map((k) => [k, `stage-${tag}-${k}`]));
     await ev(`(() => { const W = window, ids = ${J(ids)};
       const el = (id, t, text) => ({ id, t, text });
       const p = W.wrizoCreateProject('The Net');
@@ -123,6 +125,12 @@ await withHarness(async (app) => {
       script(ids.a1, 'Act One', 3, [el('h1', 'scene', 'the harbour kitchen'), el('r1', 'shot', 'AT RISE: Ada mends a net.'), el('x1', 'action', '(She does not look up.)'), el('c1', 'character', 'ada'), el('d1', 'dialogue', ${J(SPEECH)}), el('t1', 'transition', 'blackout.')], 4, 'stage');
       script(ids.a2, 'Act Two', 4, [el('h2', 'scene', 'the quay, later'), el('x2', 'action', '(Night.)'), el('c2', 'character', 'odran'), el('d2', 'dialogue', 'Nine.')], 5, 'stage');
       script(ids.solo, null, null, [el('h3', 'scene', 'int. shed - day'), el('c3', 'character', 'odran'), el('d3', 'dialogue', 'Nine.'), el('a3', 'action', 'He goes.')], 6, null);
+      for (const [id, name] of [[ids.blank, 'Harbor'], [ids.one, 'Harbor One']]) {
+        const q = W.wrizoCreateProject(name);
+        W.wrizoPatchProject(q.id, { kind: 'screenplay' });
+        born(id, '', { pageType: 'script', origin: 'project', projectId: q.id, orderIndex: 0 }, 7);
+        W.wrizoPatchEntry(id, { script: { v: 1, scenes: [{ id: id + '-h', heading: el(id + '-h', 'scene', ''), body: [] }] } });
+      }
       W.wrizoFlushNow(); return null; })()`);
     await ev(`localStorage.setItem('wrizo-mode-page-${ids[page]}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/${ids[page]}'); null`);
     await fresh();
@@ -238,6 +246,65 @@ await withHarness(async (app) => {
     !!fName && !!fSpeech && !!fHead && !!fAct && fName.align !== 'center' && fName.left - fHead.left > 40 && fSpeech.width < fHead.width - 40 && fAct.italic !== 'italic'
     && ff.scene.length === 0 && ff.number.length === 0 && filmWords.includes('Shot') && filmWords.includes('Transition') && filmWords.includes('Action') && filmWords.includes('Scene Heading'),
     { fName, fSpeech, fHead, fAct, ff, filmWords });
+
+  // ---- L8: a preset makes the play
+  const docOf = (id) => ev(`(() => { window.wrizoFlushNow(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const me = all.find((e) => e.id === ${J(id)});
+    return all.filter((e) => !e.deletedAt && me && e.projectId === me.projectId).sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
+      .map((e) => [e.pageSettings?.name ?? '', e.pageType === 'script' ? 'script' : 'page', e.pageSettings?.template ?? null, e.pageSettings?.scriptForm ?? null, (e.script?.scenes || []).length, e.id === ${J(id)}]); })()`);
+  const presetsOpen = async () => {
+    await app.mouseMove(1000, 600); await sleep(300);
+    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
+    if (await ev("document.querySelector('#wz-sliver-tab-parts')?.getAttribute('aria-selected') !== 'true'")) await press('#wz-sliver-tab-parts', 600);
+    await press('.wz-sliver [data-doc-kind]', 600);
+  };
+  const plain = (name, template = null) => [name, 'page', template, null, 0, false];
+  const ahead = [plain('Title Page', 'title'), plain('Characters'), plain('Setting')];
+  const ids8 = await open({ at: 'blank' });
+  await presetsOpen();
+  const groups = await ev("[...document.querySelectorAll('.wz-sliver [data-preset-group]')].map((g) => [g.dataset.presetGroup, [...g.querySelectorAll('[data-preset-pick]')].map((b) => b.textContent.trim())])");
+  await frame('stage-presets-menu-machina-2560');
+  await press('.wz-sliver [data-preset-pick="stage-play"]', 2500);
+  const stageDoc = await docOf(ids8.blank);
+  const headStage = await furniture();
+  const wordsStage = await elementWords();
+  await frame('stage-preset-machina-2560');
+  const ids1 = await open({ at: 'one' });
+  await presetsOpen();
+  await press('.wz-sliver [data-preset-pick="one-act-play"]', 3500);
+  const oneDoc = await docOf(ids1.one);
+  const headOne = await furniture();
+  await caretAtEndOf(0);
+  await type('A kitchen');
+  await sleep(1500);
+  const typed = await docOf(ids1.one);
+  const headTyped = await furniture();
+  await frame('stage-oneact-machina-2560');
+  ok('L8 Stage Play and One-Act Play make their Sections (her empty one becomes the act, a one-act opens with three scenes), the open page reads as a play at once, and her typing keeps the three',
+    J((groups.find((g) => g[0] === 'stage') || [])[1]) === J(['Stage Play', 'One-Act Play', 'Ten-Minute Play'])
+    && J(stageDoc) === J([...ahead, ['Act One', 'script', null, 'stage', 1, true], ['Act Two', 'script', null, 'stage', 1, false]]) && J(headStage.scene) === J(['SCENE 1']) && wordsStage.includes('At Rise')
+    && J(oneDoc) === J([...ahead, ['The Play', 'script', null, 'stage', 3, true]]) && J(headOne.scene) === J(['SCENE 1', 'SCENE 2', 'SCENE 3']) && J(typed) === J(oneDoc) && J(headTyped.scene) === J(headOne.scene),
+    { groups, stageDoc, headStage, wordsStage, oneDoc, headOne, typed, headTyped });
+
+  // ---- L9: the questions, on a play's Structure tab
+  const doorRight = () => ev("(() => { const g = document.querySelector('.wz-tutor-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-tutor-grip' : '.nomad-door[data-side=\"right\"]'; })()");
+  const structures = async () => {
+    await app.mouseMove(1000, 600); await sleep(300);
+    if (await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) await press(await doorRight(), 900);
+    await press('#wz-tutor-tab-plan', 900);
+    await press('[data-back-plan] [data-plan-presets]', 700);
+    return ev("[...document.querySelectorAll('[data-back-plan] [data-plan-preset]')].map((b) => b.dataset.planPreset)");
+  };
+  await open({ at: 'a1' });
+  const onPlay = await structures();
+  await frame('stage-structures-list-machina-2560');
+  await press('[data-back-plan] [data-plan-preset="tenminute"]', 1800);
+  const planText = await ev("(document.querySelector('[data-back-plan]')?.innerText || '').replace(/\\s+/g, ' ')");
+  await frame('stage-structure-machina-2560');
+  await open({ at: 'solo' });
+  const onFilm = await structures();
+  ok('L9 a play\'s Structure tab offers Stage Play, One-Act Play and Ten-Minute Play first and lays the questions under their names; a screenplay\'s offers none of them',
+    J(onPlay.slice(0, 3)) === J(['stageplay', 'oneact', 'tenminute']) && planText.includes('Who are they to each other before the play begins?') && planText.includes('Who is on stage when the lights come up, and what do they want from each other?')
+    && onFilm.length > 3 && !onFilm.some((id) => ['stageplay', 'oneact', 'tenminute'].includes(id)), { onPlay, planText: planText.slice(0, 500), onFilm });
 
   ok('L0 every page opened and every control was reached', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 10), shut });
 }, { label: 'script-stage-live' });

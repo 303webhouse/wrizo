@@ -6,6 +6,8 @@
 //   P4  leaving a line: a stage direction and a parenthetical get brackets; At Rise gets "AT RISE:" once and keeps her capitals; a screenplay's action gets none
 //   P5  Enter after a speech gives a name in a play, a direction on a screenplay; nothing else moves
 //   P6  the fact is never dress: "Set as my default" on a play does not make the next Page a play
+//   P9  the three presets, as the brief lists them
+//   P10 their questions, word for word, on structures of their own
 // Run: node scripts/harness/script-stage-unit-dec24.mjs   (from apps/desktop; browserless)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -19,7 +21,7 @@ const load = (rel, mods = {}) => {
   new Function('require', 'exports', 'module', out)((p) => { if (p in mods) return mods[p]; throw new Error('unstubbed import ' + p); }, module.exports, module);
   return module.exports;
 };
-const NAMES = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8'];
+const NAMES = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10'];
 const checks = [];
 const J = (v) => JSON.stringify(v);
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: J(detail) });
@@ -90,6 +92,27 @@ step('P8 Replace keeps her case in At Rise', () => {
   const play = R.replaceInScript(doc, at, 'net', 'sail', (f, p) => p, 'stage').doc.scenes[0].body[0].text;
   const film = R.replaceInScript(doc, at, 'net', 'sail', (f, p) => p).doc.scenes[0].body[0].text;
   ok('P8 Replace keeps her case in At Rise', play === 'AT RISE: Ada mends a sail.' && film === 'AT RISE: Ada mends a SAIL.', { play, film });
+});
+
+step('P9 the three presets', () => {
+  const K2 = load('../../src/reorg/docKinds.ts');
+  const got = K2.PRESETS.filter((p) => p.group === 'stage').map((p) => [p.label, p.kind, p.parts, p.play?.plain, p.play?.scenes ?? 1]);
+  const plain = ['Title Page', 'Characters', 'Setting'];
+  ok('P9 the three presets as the brief lists them: Title Page, Characters and Setting are ordinary Sections; a one-act opens with three scenes',
+    J(got) === J([['Stage Play', 'screenplay', ['Title Page', 'Characters', 'Setting', 'Act One', 'Act Two'], plain, 1],
+      ['One-Act Play', 'screenplay', ['Title Page', 'Characters', 'Setting', 'The Play'], plain, 3], ['Ten-Minute Play', 'screenplay', ['Title Page', 'Characters', 'The Play'], plain, 1]]), got);
+});
+step('P10 their questions, word for word', () => {
+  const P = load('../../src/reorg/backMenu/planPresets.ts');
+  const chrome = read('../../src/store/lexicon/canonical/chrome.ts');
+  const say = (key) => (chrome.match(new RegExp('^  ' + key + ": '(.*)',$", 'm')) || [])[1] ?? null;
+  const got = (P.STAGE_PLANS || []).map((p) => [say(p.name), p.rows.filter((r) => r.prompt).map((r) => [say(r.title), say(r.prompt)])]);
+  const who = ['Characters', 'Who are they to each other before the play begins?'], where = ['Setting', 'What does the audience see before anyone speaks?'];
+  const sc = (n) => ['Scene ' + n, 'What changes between these people before the scene ends?'];
+  ok('P10 each preset has a structure of its own with the brief\'s questions under its names, and none of them is offered among the others',
+    J(got) === J([['Stage Play', [who, where, sc(1), sc(1)]], ['One-Act Play', [who, where, sc(1), sc(2), sc(3)]],
+      ['Ten-Minute Play', [who, ['The Play', 'Who is on stage when the lights come up, and what do they want from each other?']]]])
+    && !P.PLAN_PRESETS.some((p) => P.STAGE_PLANS.includes(p)), got);
 });
 
 const passed = checks.filter((c) => c.pass).length;

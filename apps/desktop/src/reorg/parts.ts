@@ -298,6 +298,11 @@ export function setPartTemplate(partId: string, template: PageTemplate | null): 
   return patchKeys(partId, { template: template ?? undefined });
 }
 
+/** A stage preset's script Section is a play's page (store/scriptMetrics.ts scriptFormOf): the one fact, on her Section. */
+export function markPlayPart(partId: string): boolean {
+  return patchKeys(partId, { scriptForm: 'stage' });
+}
+
 /** A Part's own length ceiling, or null for none. */
 export function setPartLimit(partId: string, limit: PartLengthLimit | null): boolean {
   if (limit && !(Number.isFinite(limit.max) && limit.max > 0 && (limit.unit === 'words' || limit.unit === 'characters'))) return false;

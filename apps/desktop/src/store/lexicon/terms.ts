@@ -1316,6 +1316,7 @@ export type DeskTermId =
   | 'exportLeavesDocx' | 'exportLeavesPdf' | 'exportLeavesHtml' | 'exportLeavesMd' | 'exportLeavesTxt' | 'exportLooksDocx'
   | 'exportLooksPdf' | 'exportLooksHtml' | 'exportLooksMd' | 'exportLooksTxt'
   | 'exportStagePlay' | 'exportPlayPage' | 'exportPlayPages'
+  | 'reorgPresetGroupStage' | 'planStagePlay' | 'planOneAct' | 'planTenMinute' | 'planStageCharacters' | 'planStageCharactersP' | 'planStageSetting' | 'planStageSettingP' | 'planStageActOne' | 'planStageActTwo' | 'planStageScene1' | 'planStageScene2' | 'planStageScene3' | 'planStageSceneP' | 'planStageThePlay' | 'planStageThePlayP'
   | 'exportKeysN' | 'exportScreenplay' | 'exportScreenplayPage' | 'exportScreenplayPages' | 'exportPdfPage'
   | 'exportPdfPageFor' | 'exportPdfScript' | 'exportPdfScriptFor' | 'exportFountain' | 'exportFountainFor' | 'exportFdx'
   | 'exportFdxFor' | 'exportGoFountain' | 'exportGoFdx' | 'exportTitleSheet' | 'exportLeftEmpty' | 'exportLeftProse'

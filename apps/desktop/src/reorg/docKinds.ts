@@ -108,7 +108,7 @@ export function quickPreset(names: readonly string[], kind: 'standard' | 'screen
 
 // ---------------------------------------------------------------- the presets (the draft's list, as approved)
 
-export type PresetGroup = 'academic' | 'business' | 'web' | 'creative' | 'screenplay';
+export type PresetGroup = 'academic' | 'business' | 'web' | 'creative' | 'stage' | 'screenplay';
 export interface Preset {
   id: string;
   group: PresetGroup;
@@ -121,6 +121,8 @@ export interface Preset {
   variants?: Partial<Record<DocStyle, readonly string[]>>;
   /** the kind the preset gives the Doc it is applied to (Session Notes only: Nick, Dec 9); every other preset leaves the Doc's kind alone */
   docKind?: 'session-notes';
+  /** a stage play's (Fable, Dec 24; the next-wave-2 brief): its script Sections are a play's pages; the names in `plain` are ordinary Sections ahead of them; `scenes` is how many empty scenes its script Section opens with (one) */
+  play?: { plain: readonly string[]; scenes?: number };
 }
 const S = '{sources}';
 const std = (id: string, group: PresetGroup, label: string, parts: readonly string[], variants?: Preset['variants']): Preset => ({ id, group, label, kind: 'standard', parts, ...(variants ? { variants } : {}) });
@@ -198,7 +200,14 @@ const SECOND_WAVE_PRESETS: readonly Preset[] = [
   std('press-release', 'business', 'Press Release', ['Headline', 'Dateline and Lead', 'Body', 'Quote', 'About', 'Contact']),
   std('faq', 'business', 'FAQ', ['Question 1', 'Question 2', 'Question 3', 'Question 4', 'Question 5']),
 ];
-export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS];
+// THE STAGE PLAYS (SCRIPT; Fable, Dec 24, the next-wave-2 brief, section 4): the way she makes a play. Their questions stand on a play's Structure tab (backMenu/planPresets.ts STAGE_PLANS).
+const play = (id: string, label: string, parts: readonly string[], scenes?: number): Preset => ({ id, group: 'stage', label, kind: 'screenplay', parts, play: { plain: ['Title Page', 'Characters', 'Setting'], ...(scenes ? { scenes } : {}) } });
+const STAGE_PRESETS: readonly Preset[] = [
+  play('stage-play', 'Stage Play', ['Title Page', 'Characters', 'Setting', 'Act One', 'Act Two']),
+  play('one-act-play', 'One-Act Play', ['Title Page', 'Characters', 'Setting', 'The Play'], 3),
+  play('ten-minute-play', 'Ten-Minute Play', ['Title Page', 'Characters', 'The Play']),
+];
+export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...STAGE_PRESETS];
 
 /** SESSION NOTES (build step 3, slice S2): behind the Plan's switch, so it is not in the list above; reorg/story/storyGate.ts adds it. */
 export const SESSION_NOTES_PRESET: Preset = { ...std('session-notes', 'creative', 'Session Notes', ['Session 1']), docKind: 'session-notes' };

@@ -89,7 +89,9 @@ await withHarness(async (app) => {
       wornLabel === theme && !!plainHead && labelHead === plainHead && labelGroups.includes('creative') && !labelGroups.includes('screenplay') && storedAfter === 'screenplay',
       { plainHead, labelHead, labelGroups, storedAfter });
     // SUPERSEDED (Fable, Dec 22: the box that wore the Page's kind is gone; the door reads Presets on every Page). As it stood: ok(`SCRIPT ${theme} (control): a real script reads as a screenplay at that head, not as a plain Page, and offers a script's presets`, wornScript === theme && !!scriptHead && scriptHead !== plainHead && same(scriptGroups, ['screenplay']), { worn: wornScript, scriptHead, scriptGroups });
-    ok(`SCRIPT ${theme} (control): a real script's Presets offer a script's presets alone`, wornScript === theme && same(scriptGroups, ['screenplay']), { worn: wornScript, scriptHead, scriptGroups });
+    // PARKED (SCRIPT, Dec 24: a script's Presets offer the stage plays too, under Stage). As it stood:
+    //>ok(`SCRIPT ${theme} (control): a real script's Presets offer a script's presets alone`, wornScript === theme && same(scriptGroups, ['screenplay']), { worn: wornScript, scriptHead, scriptGroups });
+    ok(`SCRIPT ${theme} (control): a real script's Presets offer a script's presets alone`, wornScript === theme && same(scriptGroups, ['screenplay', 'stage']), { worn: wornScript, scriptHead, scriptGroups });
     ok(`SETUP ${theme}: a script's Front menu draws no Page Settings and no Section Settings`, wornScript === theme && script.on && script.sections > 0 && script.page === 0 && script.section === 0 && script.zones === 0, { worn: wornScript, script });
     // PARKED (TUTOR-B; Fable, Dec 22, 7:26 pm: a script's first tab is Elements, the eight kinds of line; the "nothing to set here" line goes; her presets are at the head of Scenes), the old lines verbatim:
     //   if (hasKind) ok(`NOTE ${theme}: a script's tab keeps its Presets and draws no line about them`, wornScript === theme && script.note === '' && script.sections > 0, script);

@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getJournalEntry, saveScriptDoc, saveJournalEntry, patchJournalEntry, flushNow, getBinderPages, getDrawer, getProject, getBoardsConnecting, subscribe, isAutoSet, getOrCreatePlanBoard } from '../store/persistence';
 import { describePageHome } from '../store/pageHome';
@@ -193,8 +193,8 @@ export function ScriptEditor({ id }: { id: string }) {
   const [portOpen, setPortOpen] = useState(false);
   const [pinOpen, setPinOpen] = useState(false); // AB4 S2 — "Pin to a Board…" sheet
 
-  // a stage play or a screenplay: one fact on the Page, set at its birth (store/scriptMetrics.ts)
-  const form = scriptFormOf(initialEntry);
+  // a stage play or a screenplay: one fact on the Page (store/scriptMetrics.ts), read as it stands: a stage preset gives it to the page she has open
+  const form = useSyncExternalStore(subscribe, () => scriptFormOf((storedRowToken(id).row ?? initialEntry) as JournalEntry | undefined));
   const commit = (list: ScriptEl[], i: number) => commitElement(list, i, form);
   const elementsRef = useRef(elements);
   elementsRef.current = elements;
