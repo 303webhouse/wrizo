@@ -22,6 +22,8 @@
 .wz-one-find:focus-within{ box-shadow:inset 0 -2px 0 var(--drawn-line, currentColor); }
 :root .wz-cascade-panel[data-drawn]:not(#_) .wz-one-find input[type='search'],
 :root .wz-onelist .wz-one-find input{ flex:1; min-width:0; min-height:0; height:100%; padding:0; background:transparent; border:0; box-shadow:none; outline:none; color:var(--drawn-ink, inherit); font:inherit; }
+/* the hint reads on its fill, by day too (3 to 1 at the least) */
+:root .wz-onelist .wz-one-find input::placeholder{ color:color-mix(in srgb, var(--drawn-ink, currentColor) 68%, transparent); opacity:1; }
 :root .wz-onelist button.wz-one-new{ display:inline-flex; align-items:center; gap:6px; width:auto; height:40px; margin:0; padding:0 16px; border:0; border-radius:4px; background:var(--drawn-ink, currentColor); color:var(--drawn-ground, var(--desk-ground)); font-size:15px; font-weight:600; cursor:pointer; }
 .wz-one-tabs{ display:flex; flex-wrap:wrap; gap:4px; }
 /* below 1600 the five doors are words without icons, on one line (Fable, 4:39 am); the Trash keeps its mark, having no word */
@@ -47,7 +49,7 @@
 .wz-one-right{ margin-left:auto; white-space:nowrap; }
 .wz-one-chev{ flex:none; width:16px; text-align:center; color:var(--one-quiet); }
 /* the ⋯ on every row, always faintly there (the brief) */
-:root .wz-cascade-panel[data-category]:not(#_) .wz-onelist .wz-row-more{ flex:none; width:32px; height:32px; min-height:32px; margin:0; padding:0; border:0; background:none; box-shadow:none; color:inherit; opacity:.5; }
+:root .wz-cascade-panel[data-category]:not(#_) .wz-onelist .wz-row-more{ flex:none; width:32px; height:32px; min-height:32px; margin:0; padding:0; border:0; background:none; box-shadow:none; color:inherit; opacity:.5; transition:none; }
 :root .wz-cascade-panel[data-category]:not(#_) .wz-onelist li.wz-one-row:hover > .wz-row-more{ opacity:1; }
 :root .wz-cascade-panel[data-category]:not(#_) .wz-onelist .wz-row-more:is(:hover, :focus-visible, [aria-expanded='true']){ opacity:1; background:var(--one-fill); }
 /* a screen only a finger works has no hover: the ⋯ is whole there */
