@@ -160,6 +160,8 @@ function checks(files, door) {
   // TRUST (Nick's yes, Dec 24, 1:54 pm: Track Changes' kept copy is in Download Everything, labelled, and nowhere else)
   const copyDoor = [...files].filter(([, t]) => /from '[^']*\/trackCopies'/.test(noComments(t))).map(([f]) => f).sort();
   const readsCopy = [...new Set([...sinks, ...Object.keys(ROADS)])].filter((f) => !INSIDE[f] && /readTrack|\.track\b/.test(noComments(files.get(f) ?? '')));   // the Parts writer cuts and joins the copy with her words, inside the app
+  // PARKED (EXPORT, Dec 24; the Wrizors' picture 4, "Export, Word only: With Changes Shown"): her kept copy now leaves by a second door she opens herself. The line as it stood, verbatim:
+  //> ok('E6: Track Changes\' kept copy leaves by Download Everything alone: only store/trackCopies.ts gathers it, only store/accountExport.ts calls that, and no sink or words\' road reads it', J(copyDoor) === J(['store/accountExport.ts']) && readsCopy.length === 0, { copyDoor, readsCopy });
   // EXPORT (the Wrizors' picture 4): and by the Word file she asks for with her changes shown, off each time the window opens
   const shownDoor = [...files].filter(([, t]) => /from '[^']*\/changesOut'/.test(noComments(t))).map(([f]) => f).sort();
   const readers = [...files].filter(([, t]) => /\breadTrack\b/.test(noComments(t))).map(([f]) => f).sort();
