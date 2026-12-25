@@ -3,6 +3,7 @@ import { fitScaleFor, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFo
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, useStandingHands } from '../store/menusDrawers';
 import { menuWidthFor, MENU_MIN } from '../store/sizeAt';
+import { edgeHere, menuLane } from '../store/pageEdge';
 import { chromeK } from '../reorg/chromeScale';
 import { setDeskFrameMounted } from '../store/deskFrameActive';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -259,7 +260,10 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         // S2a: above 1600 with the redesign on, the menus use the desk beside the page out to the rail and out to the window's edge, not only the stage (which stops at 1720 wide: at 2560 it left a menu 288)
         // PARKED (before S2a): const railRight = strip && strip.width > 0 ? Math.max(strip.right, s.left) : s.left;
         const wideMenus = pair && !small;
-        const railRight = strip && strip.width > 0 ? (wideMenus ? strip.right : Math.max(strip.right, s.left)) : s.left;
+        // THE EDGE (Fable, Dec 25, 1:58 am): the lane between the Page and an open menu is the icons' width (store/pageEdge.ts), the old handle's 16 where they do not stand; and "where a laptop has no room" the Front menu
+        // "lies over the rail side, never over the icons", so at 1600 and narrower its room begins at the window's edge and the Page gives up that much less
+        const themeNow = root.getAttribute('data-theme'), lane = menuLane(themeNow);
+        const railRight = small && edgeHere(themeNow) ? 0 : strip && strip.width > 0 ? (wideMenus ? strip.right : Math.max(strip.right, s.left)) : s.left;
         const viewRight = wideMenus ? Math.max(s.right, document.documentElement.clientWidth) : s.right;
         // each menu with its 16 px tab. At 1600 and narrower: the Front menu's own width (Arbor 264, others 184, by the chrome scale), the Back menu's 320.
         // Wider, the menus already fit beside the page (they narrow down to DRAWER_MIN there), so the page keeps its size
@@ -271,12 +275,12 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         // PARKED (before S2a): const backOpen = Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
         // BOTH MENUS ARE EQUAL (Fable, Dec 19, 7:01 pm; Nick's Nov 30 rule stands): each takes the narrower of the two widths the window allows, the table's, the room on the page's left (rail to page) and the room on its right (page to window), never under MENU_MIN. Published for the Back menu (Tutor.tsx) to read.
         // PARKED (S2a as first built, the Back wider than the Front from 1680 to 1920): const backOpen = pair && !small ? menuWidthFor(window.innerWidth) : Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
-        const roomL = centre - (PAGE_W_BASE * kRest) / 2 - railRight - 16, roomR = viewRight - (centre + (PAGE_W_BASE * kRest) / 2) - 16;
+        const roomL = centre - (PAGE_W_BASE * kRest) / 2 - railRight - lane, roomR = viewRight - (centre + (PAGE_W_BASE * kRest) / 2) - lane;
         const common = pair && !small ? Math.max(MENU_MIN, Math.round(Math.min(menuWidthFor(window.innerWidth), roomL, roomR))) : 0;
         if (common && root.style.getPropertyValue('--wz-menu-common') !== `${common}px`) { root.style.setProperty('--wz-menu-common', `${common}px`); window.dispatchEvent(new Event('wz-menu-common')); }
         else if (!common && root.style.getPropertyValue('--wz-menu-common')) { root.style.removeProperty('--wz-menu-common'); window.dispatchEvent(new Event('wz-menu-common')); }
         const backOpen = common || Math.max(320 * ck, Math.min(0.34 * window.innerWidth, 460 * ck));
-        const pairW = !pair ? 0 : small ? 320 * ck : Math.max(MENU_MIN, Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + backOpen) - 16 : backOpen));
+        const pairW = !pair ? 0 : small ? 320 * ck : Math.max(MENU_MIN, Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, lane + backOpen) - lane : backOpen));
         // PARKED (before S2a): the limit above 1600 was DRAWER_MIN (200): const frontW = small ? ... : DRAWER_MIN;
         const frontW = small ? pairW || (root.hasAttribute('data-arbor2') ? 264 : root.hasAttribute('data-machina2') ? 200 * ck - 16 : 184 * ck) : pair ? MENU_MIN : DRAWER_MIN;   // what the page gives up for it; Machina's: 200 by the chrome scale, less its tab
         const backW = small ? 320 * ck : pair ? MENU_MIN : DRAWER_MIN;
@@ -288,8 +292,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           beside = second && pop && !one ? POPOUT_W + POPOUT_SEAM : 0;
           popLimit = from + (second ? beside + Math.min(SECOND_W, most - beside) : Math.min(POPOUT_W, most)) + RAIL_GAP;
         }
-        const leftLimit = Math.max(tools ? railRight + frontW + 16 : -Infinity, popLimit ?? -Infinity);
-        const rightLimit = Math.min(tutor ? viewRight - backW - 16 : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
+        const leftLimit = Math.max(tools ? railRight + frontW + lane : -Infinity, popLimit ?? -Infinity);
+        const rightLimit = Math.min(tutor ? viewRight - backW - lane : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
         const y = pageYieldFor(centre, kRest, leftLimit === -Infinity ? null : leftLimit, rightLimit === Infinity ? null : rightLimit);
         k = y.k; shift = y.shift;
         if (from != null && rail) {
@@ -297,7 +301,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
           rail.style.setProperty('--wz-rail-room', `${room}px`);
           rail.style.setProperty('--wz-second-room', `${room - beside}px`);
         }
-        if (tools && (small || pairW)) frontRoom = Math.floor(Math.min(pairW || Infinity, centre + shift - (PAGE_W_BASE * k) / 2 - railRight - 16));
+        if (tools && (small || pairW)) frontRoom = Math.floor(Math.min(pairW || Infinity, centre + shift - (PAGE_W_BASE * k) / 2 - railRight - lane));
       }
       rail?.toggleAttribute('data-one-layer', one);
       if (rail && from == null && rail.style.getPropertyValue('--wz-second-room')) { rail.style.removeProperty('--wz-rail-room'); rail.style.removeProperty('--wz-second-room'); }
@@ -364,7 +368,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       if (!((hands.tools && !floats('data-nomad-front-at')) || (hands.tutor && !floats('data-nomad-back-at'))) || !col) return;
       const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
       const cr = col.getBoundingClientRect(), centre = cr.left + cr.width / 2;
-      const roomL = centre - w / 2 - (strip && strip.width > 0 ? strip.right : s.left) - 16, roomR = Math.max(s.right, root.clientWidth) - (centre + w / 2) - 16;
+      const roomL = centre - w / 2 - (strip && strip.width > 0 ? strip.right : s.left) - menuLane(root.getAttribute('data-theme')), roomR = Math.max(s.right, root.clientWidth) - (centre + w / 2) - menuLane(root.getAttribute('data-theme'));
       const common = reorgFor(root.getAttribute('data-theme')) && !onePanelAt(winW) ? Math.max(MENU_MIN, Math.round(Math.min(menuWidthFor(winW), roomL, roomR))) : 0;
       if (common && root.style.getPropertyValue('--wz-menu-common') !== `${common}px`) { root.style.setProperty('--wz-menu-common', `${common}px`); window.dispatchEvent(new Event('wz-menu-common')); }
       else if (!common && root.style.getPropertyValue('--wz-menu-common')) { root.style.removeProperty('--wz-menu-common'); window.dispatchEvent(new Event('wz-menu-common')); }

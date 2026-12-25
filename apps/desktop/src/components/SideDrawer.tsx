@@ -6,6 +6,7 @@ import { useTheme } from '../store/theme';
 import type { DrawerSide } from '../store/drawerShell';
 import { closeDrawer } from '../store/menusDrawers';
 import { useDeskLexicon } from '../store/deskLexicon';
+import { EdgeHead } from '../reorg/edge/PageEdge';
 
 // PHASE 1 - THE SHARED DRAWER FRAME, one component for both hands (and, in S4, the card).
 //
@@ -34,9 +35,11 @@ interface Props<T extends string> {
   children: ReactNode;
   /** Standing furniture that belongs to every tab (the goal foot, the instruments row) - rendered after the body, outside the tab panel. */
   foot?: ReactNode;
+  /** THE EDGE (reorg/edge/PageEdge.tsx): the tab row stands on the Page's edge, so the menu keeps only its head: its word (none for `bare`: the tab's own first thing is the head) and the × */
+  edge?: { bare?: boolean };
 }
 
-export function SideDrawer<T extends string>({ side, idPrefix, tabs, children, foot }: Props<T>) {
+export function SideDrawer<T extends string>({ side, idPrefix, tabs, children, foot, edge }: Props<T>) {
   const hasTabs = !!tabs && tabs.items.length > 1;
   const theme = useTheme();
   const flux = theme === 'flux';
@@ -44,11 +47,12 @@ export function SideDrawer<T extends string>({ side, idPrefix, tabs, children, f
   const nomad = theme === 'nomad';
   const { t } = useDeskLexicon();
   // ARBOR v2 MOCKUP r17: Nick's C2 folder tabs stand off the drawer, so under the flag the row is drawn beside the opener (../arbor2/folderTabs.ts)
-  const folderHost = useFolderTabsHost(side, idPrefix, hasTabs);
+  const folderHost = useFolderTabsHost(side, idPrefix, hasTabs && !edge);
   return (
     // data-tabs (Flux only): this layer carries a tab row, so Flux draws its beam level with it (flux3/flux-chrome.css)
     <div className={`wz-drawer-slide wz-drawer-slide--${side}`} data-tabs={flux && hasTabs ? '' : undefined}>
-      {hasTabs && tabs && !folderHost && (
+      {edge && <EdgeHead idPrefix={idPrefix} word={edge.bare ? undefined : tabs?.items.find((i) => i.id === tabs.value)?.label} />}
+      {hasTabs && tabs && !folderHost && !edge && (
         <DrawerTabs items={tabs.items} notes={tabs.notes} value={tabs.value} onChange={tabs.onChange} label={tabs.label} idPrefix={idPrefix} />
       )}
       {hasTabs && tabs && folderHost && createPortal(

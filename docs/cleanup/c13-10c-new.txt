@@ -4572,3 +4572,5 @@ storyAskSender=Who sends it?
 # THE MENU MEND (VISUAL-B, Dec 25): the Trash's own word for what cannot be undone.
 ctxDeleteForGood=Delete for Good
 pageActTrashAskParts=Send “{name}” and its {n} Sections to the Trash?
+# THE EDGE (NOMAD, Dec 25; piece A): the marked tab at rest, with names on the icons.
+edgeTools=Tools
