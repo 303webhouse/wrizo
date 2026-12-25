@@ -495,7 +495,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
       {meeting && <PresetMeets script={script} preset={t(meeting.name)} plan={planName || t('graftPlanBoard')} have={rows.length} adding={meeting.rows.length} onPick={meet} onClose={() => setMeeting(null)} />}
       {plans && sectionsOpen && <PlanFromSections pageId={pageId} onMake={makeFromSections} onClose={() => setSectionsOpen(false)} />}
       {plans && mineOpen && (
-        <PresetPicker title="reorgPlanPresets" action="myPresetFill" builtInDoors={planDoors(t, (preset) => { setMineOpen(false); fill(preset); })} onClose={() => setMineOpen(false)} onUse={(preset) => {
+        <PresetPicker title="reorgPlanPresets" action="myPresetFill" builtInDoors={planDoors(t, (preset) => { setMineOpen(false); fill(preset); }, menuTypeOf(entry.id))} onClose={() => setMineOpen(false)} onUse={(preset) => {
           setMineOpen(false);
           const made = fillPlanFromPreset(pageId, preset);
           if (made) setUndo({ line: (made.cardIds.length === 1 ? t('myPresetFilledOne') : t('myPresetFilled').replace('{n}', String(made.cardIds.length))).replace('{name}', () => preset.name), run: () => undoPlanFromSections(made) });

@@ -165,7 +165,7 @@ export function GuidePanel({ onStart, onStartGuided, onClose, returnFocusTo, pro
   const lit = q ? q.asked : said.length;
   const head = (
     <div className="guide-top" data-guide-head={variant}>
-      <span className="guide-top-name">{projects ? t('guideProjHead') : t('guideHead')}</span>
+      <span className="guide-top-name">{projects ? t('guideProjHead') : t('nwNotSure')}</span>
       {variant === 'intake'
         ? <span className="guide-top-count">{q ? `${pad(q.asked)} / ${pad(q.of)}` : t('guideHeadResult')}</span>
         : <span className="guide-marks" aria-hidden="true">{Array.from({ length: of }, (_, i) => <i key={i} data-lit={i < lit} />)}</span>}
