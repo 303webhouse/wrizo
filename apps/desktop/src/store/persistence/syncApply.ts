@@ -225,10 +225,11 @@ function joinBy<T>(mine: readonly T[], theirs: readonly T[], id: (x: T) => strin
 // a stroke has no id: it is what it is. A rubbing-out is a stroke too and rubs what lies under it, so where both sides drew, the side that rubbed out goes first (Fable): it never takes a line the other has just drawn
 function joinStrokes(mine: readonly Stroke[], theirs: readonly Stroke[], was: ReadonlySet<string>): Stroke[] {
   const m = new Set(mine.map(markOf)), t = new Set(theirs.map(markOf));
-  const kept = mine.filter((s) => was.has(markOf(s)) && t.has(markOf(s)));
-  const here = mine.filter((s) => !was.has(markOf(s))), there = theirs.filter((s) => !was.has(markOf(s)) && !m.has(markOf(s)));
-  const theirsFirst = there.some((s) => s.eraser) && !here.some((s) => s.eraser);
-  return [...kept, ...(theirsFirst ? [...there, ...here] : [...here, ...there])].map((s) => clone(s));
+  // hers keep her own order: a line she re-colored here must not come up over the rubbing that crossed it (Fable, Dec 24)
+  const held = mine.filter((s) => !was.has(markOf(s)) || t.has(markOf(s))), there = theirs.filter((s) => !was.has(markOf(s)) && !m.has(markOf(s)));
+  const theirsFirst = there.some((s) => s.eraser) && !held.some((s) => s.eraser && !was.has(markOf(s)));
+  const cut = theirsFirst ? held.reduce((at, s, i) => (was.has(markOf(s)) ? i + 1 : at), 0) : held.length;   // theirs go in before the lines she drew since
+  return [...held.slice(0, cut), ...there, ...held.slice(cut)].map((s) => clone(s));
 }
 
 // one Card's words changed on both sides: where one holds the other whole, the longer stays; else both, hers first, theirs under a blank line (Fable, Dec 24)

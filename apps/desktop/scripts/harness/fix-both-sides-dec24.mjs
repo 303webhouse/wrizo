@@ -178,6 +178,21 @@ await inked('SHE RUBBED OUT HERE, a line was drawn there: the rubbing goes first
 await inked('A LINE DRAWN HERE, rubbed out there: the other side\u2019s rubbing goes first', 'r2', (st) => [...st, line(3)], (st) => [...st, line(4, { eraser: true })], 'line1,line2,rub4,line3');
 await inked('TAKEN BACK THERE (a stroke removed), drawn here: it stays removed, hers is kept', 'r3', (st) => [...st, line(3)], (st) => st.slice(0, 1), 'line1,line3');
 
+// ---- her own order (Fable, Dec 24): a line she re-colored here stays under the rubbing that crossed it, whatever the other side did ------------------
+const recolored = (st) => st.map((x, i) => (i === 0 ? { ...x, color: '#aa0000' } : x));
+const ordered = async (name, id, strokes, theirsChange, want) => {
+  fresh();
+  const A = await boot(); A.createJournalPage({ id, text: BASE, origin: 'loose', source: 'page', strokes }); await sync(A);
+  const e = A.getJournalEntry(id); A.saveJournalEntry({ ...e, strokes: recolored(e.strokes) }); A.flushNow(); await sleep(AFTER_COMMIT);
+  account.before = () => other(id, theirsChange);
+  await sync(A); await sync(A);
+  const got = [names(account.rows.get(id).rec.strokes), names(A.getJournalEntry(id)?.strokes)];
+  ok(name, got.every((g) => g === want), JSON.stringify(got));
+};
+await ordered('ORDER: a line re-colored here, a tag set there: the lines stay in her order', 'o1', [line(1), line(2, { eraser: true }), line(3)], () => ({ tags: ['x'] }), 'line1,rub2,line3');
+await ordered('ORDER: a line re-colored here, a line drawn there: hers in her order, theirs after', 'o2', [line(1), line(2, { eraser: true }), line(3)], (h) => ({ strokes: [...h.strokes, line(4)] }), 'line1,rub2,line3,line4');
+await ordered('ORDER: a line re-colored here, rubbed out there: the rubbing still lies over it', 'o3', [line(1), line(2)], (h) => ({ strokes: [...h.strokes, line(4, { eraser: true })] }), 'line1,line2,rub4');
+
 const pass = checks.every((c) => c.pass);
 if (process.env.HARNESS_PARKED === '1') console.log('\nFIX-BOTH-SIDES PARKED: PASS (0 checks) — HARNESS_PARKED=1 armed; nothing parked');   // new: it falsifies no prior assertion
 console.log(pass ? `\nFIX-BOTH-SIDES VERIFY: PASS (${checks.length} checks)` : `\nFIX-BOTH-SIDES VERIFY: FAIL — ${checks.filter((c) => !c.pass).length}/${checks.length} failed`);
