@@ -25,6 +25,23 @@ const last: { left: string; right: string } = { left: 'text', right: 'plan' };
 export const lastMenu = (side: 'left' | 'right'): string => last[side];
 export function noteLastMenu(side: 'left' | 'right', id: string): void { last[side] = id; }
 
+/** WHAT STANDS OPEN, AND WHAT A SIDE HAS (Fable, Dec 25, 4:00 am: a Board's own squares are its menus' tabs). Each menu says here which of its tabs is open (none while it is shut) and which it has on this surface; a Board's strip
+ *  (components/board/BoardEdge.tsx) lights the open one and draws no square that would open nothing. In memory only. */
+type Side = 'left' | 'right';
+const openTab: Record<Side, string | null> = { left: null, right: null };
+const hasTabs: Record<Side, string> = { left: '', right: '' };
+const told = new Set<() => void>();
+export function noteOpenTab(side: Side, tab: string | null, has: readonly string[]): void {
+  const row = has.join(' ');
+  if (openTab[side] === tab && hasTabs[side] === row) return;
+  openTab[side] = tab; hasTabs[side] = row; told.forEach((fn) => fn());
+}
+const listenTabs = (fn: () => void): (() => void) => { told.add(fn); return () => { told.delete(fn); }; };
+export const useOpenTab = (side: Side): string | null => useSyncExternalStore(listenTabs, () => openTab[side]);
+export const useHasTab = (side: Side, tab: string): boolean => useSyncExternalStore(listenTabs, () => ` ${hasTabs[side]} `.includes(` ${tab} `));
+/** A Board's strip, or a Map's: what stands between the Board's left edge and its open menu. */
+export const boardStrip = (): HTMLElement | null => (typeof document === 'undefined' ? null : document.querySelector<HTMLElement>('[data-board-strip], [data-map-tools]'));
+
 /** ON A LAPTOP THE OPEN FRONT MENU LIES OVER THE RAIL'S SIDE, AND THE RAIL GOES WITH IT (Fable, Dec 25, 3:11 am: a stump of its ground showed under the menu's foot). The stage is the upper one and the rail is not drawn,
  *  both until the menu has gone. Told by components/DeskFrame.tsx (a Page) and store/scriptYield.ts (a script); styles/70-page-edge.css draws it. */
 export function menuOverRail(stage: Element, frame: Element | null, on: boolean): void {

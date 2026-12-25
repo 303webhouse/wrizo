@@ -133,7 +133,7 @@ import { isNomad } from '../nomad/flag';
 import { NomadThread } from '../nomad/thread';
 import { ArrowBar, ArrowLine, isArrow, nextHead } from './board/Arrows';
 import { BoardEdge, CARD_DRAG } from './board/BoardEdge';
-import { openDrawerNow } from '../store/menusDrawers';
+import { openMenuAt } from '../store/menusDrawers';
 import { CardLines, cardLook, ShapeStrip } from '../nomad/cardShapes';
 import { cardsOnDrawings } from '../store/onDrawing';
 import { TurnHandle } from './board/CardTurnHandle';
@@ -2535,15 +2535,13 @@ export function BoardEditor({ id }: { id: string }) {
                 matched={filterCards.filter(b => !dimmed?.has(b.id)).length} total={filterCards.length} gathers={boardMode === 'open'} tags={filterOpen ? tagsOnCards(filterCards) : []} />
             )}
             {boardContent}
-            {boardH && boardMode === 'open' && <BoardEdge strip={!holdsLand} top={(wrapRef.current?.offsetTop ?? 0) + 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
+            {boardH && <BoardEdge strip={!holdsLand && boardMode === 'open'} lane={boardMode !== 'open'} top={boardMode === 'open' ? (wrapRef.current?.offsetTop ?? 0) + 14 : 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
               onCard={onAddCard}
               onLine={() => { if (selectedIdRef.current && lineRef.current.from) lineRef.current.from(selectedIdRef.current); else { lineRef.current.wait = !lineRef.current.wait; setLineWaits(lineRef.current.wait); } }}
-              onDraw={() => { if (inkNow === 'ink') setBoardInstrument('text'); else { setBoardInstrument('ink'); openDrawerNow('tools'); } }}
+              onDraw={() => { if (inkNow === 'ink') setBoardInstrument('text'); else openMenuAt('ink'); }}
               onPicture={() => pictureFile.current?.click()}
               onPage={() => setExistingPageOpen(true)}
-              onPreset={onAddFromDeck}
-              onBringIn={() => { openDrawerNow('tutor'); }}
-              onFeedback={() => { openDrawerNow('tutor'); }} />}
+              onPreset={onAddFromDeck} />}
             {<input ref={pictureFile} type="file" accept="image/*" multiple hidden onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; const wrap = wrapRef.current, W = canvasRef.current?.getBoundingClientRect().width || 1;
               if (files.length && wrap) pictureDrop.pick(files, (wrap.scrollLeft + wrap.clientWidth * 0.35) / W, (wrap.scrollTop + wrap.clientHeight * 0.3) / W); }} />}
             {presetsWindow}
