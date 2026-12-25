@@ -158,13 +158,13 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
               </section>
               <section className="wz-export-see">
                 <div className="wz-export-preview" data-export-preview="">
-                  {comic && pictures?.[at] ? <img className="wz-export-comic" data-export-comic={comic} src={jpegUrl(pictures[at]!.jpeg)} alt={fill(t('exportPageOf'), { n: at + 1, m: count })} />
+                  {comic && pictures?.[at] ? <img className="wz-export-comic" data-export-comic={comic} src={jpegUrl(pictures[at]!.jpeg)} alt={fill(t(comic === 'strip' ? 'exportStripOf' : 'exportPageOf'), { n: at + 1, m: count })} />
                     : !comic && pages?.[at] ? <PdfSheet page={pages[at]!} /> : <div className="wz-export-sheet wz-export-none" data-export-drawing=""><p>{t('exportDrawingSheets')}</p></div>}
                 </div>
                 {count > 1 && (
                   <div className="wz-export-pager" data-export-pager="">
                     <button type="button" className="wz-export-icon" aria-label={t('exportPrev')} title={t('exportPrev')} onClick={() => setAt((n) => Math.max(0, n - 1))}>‹</button>
-                    <span>{fill(t('exportPageOf'), { n: Math.min(at, count - 1) + 1, m: count })}</span>
+                    <span>{fill(t(comic === 'strip' ? 'exportStripOf' : 'exportPageOf'), { n: Math.min(at, count - 1) + 1, m: count })}</span>
                     <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(count - 1, n + 1))}>›</button>
                   </div>
                 )}

@@ -114,9 +114,10 @@ await withHarness(async (app) => {
   await press('[data-export-way="strip"] .wz-export-pick', 900);
   await until("!!document.querySelector('[data-export-window] img[data-export-comic=\"strip\"]')", 'the strip preview', 30000);
   await shot('export-strip-2560');
+  const counted = await text('[data-export-window] [data-export-pager] span');
   const strip = unzip(await out('strip', 'application/zip'));
   const pieces = Object.keys(strip).map((n) => sizeOf(strip[n]));
-  ok('C4 the Webtoon Strip is pictures 800 wide, none over 1280 tall, cut between the pages', J(Object.keys(strip)) === J(['001.jpg', '002.jpg']) && J(pieces) === J([[800, 1240], [800, 1200]]), { names: Object.keys(strip), pieces });
+  ok('C4 the Webtoon Strip is pictures 800 wide, none over 1280 tall, cut between the pages', J(Object.keys(strip)) === J(['001.jpg', '002.jpg']) && J(pieces) === J([[800, 1240], [800, 1200]]) && counted === 'Picture 1 of 2', { names: Object.keys(strip), pieces, counted });
   await app.emulateDpr(1, 1366, 768); await sleep(700);
   await shot('export-strip-1366');
 

@@ -1279,7 +1279,7 @@ export type DeskTermId =
   | 'exportScopePage' | 'exportScopeWorld' | 'exportWorldName' | 'exportPackIn' | 'exportPackCard' | 'exportPackCards' | 'exportPackNone' | 'exportPackSecrets' | 'exportNotesFolder' | 'exportNotesFolderFor' | 'exportGoNotes' | 'exportNotesPicture' | 'exportPackConnected' | 'exportPackChart'
   // this Board, its Sheets (EXPORT; reorg/ExportBoard.tsx)
   | 'exportScopeBoard' | 'exportSheetOne' | 'exportSheets' | 'exportStaysOutOne' | 'exportStaysOut' | 'exportDrawingSheets'
-  | 'exportCbz' | 'exportCbzFor' | 'exportGoCbz' | 'exportStrip' | 'exportStripFor' | 'exportGoStrip' | 'exportComicPage' | 'exportComicLeft'
+  | 'exportCbz' | 'exportCbzFor' | 'exportGoCbz' | 'exportStrip' | 'exportStripFor' | 'exportGoStrip' | 'exportComicPage' | 'exportStripOf' | 'exportComicLeft'
   | 'scriptRename' | 'scriptRenameBack' | 'scriptRenameOld' | 'scriptRenameNew' | 'scriptRenamePlaces' | 'scriptRenamePlaceOne' | 'scriptRenameScene' | 'scriptRenameStands' | 'scriptRenameGo' | 'scriptRenameCancel' | 'scriptRenameNothing'
   | 'scriptRenameDone' | 'scriptRenameDonePlaces' | 'scriptRenameDonePlaceOne' | 'scriptRenameLeft' | 'scriptRenameLeftOne' | 'scriptRenameUndo' | 'scriptRenameCardAsk' | 'scriptRenameCardAdd' | 'scriptRenameCardDone' | 'scriptRenameUndone' | 'scriptRenameUndoLeft'
   // the Event Card (store/eventKind.ts)

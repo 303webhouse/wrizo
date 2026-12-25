@@ -3377,6 +3377,7 @@ export const CANONICAL_CHROME = {
   exportStripFor: 'To Scroll on a Phone',
   exportGoStrip: 'Export Webtoon Strip',
   exportComicPage: 'Page {n}',
+  exportStripOf: 'Picture {n} of {m}',
   exportComicLeft: 'Your notes, Cards off the page and blank pages stay out.',
   // RENAME EVERYWHERE (SCRIPT, Dec 23; reorg/ScriptRename.tsx; the Wrizors' menus-r2 06 and menus-2 11)
   scriptRename: "Rename Everywhere",
