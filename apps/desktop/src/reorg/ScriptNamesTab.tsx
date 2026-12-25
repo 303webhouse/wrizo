@@ -104,6 +104,13 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
     const count = speaks ? row.speeches : row.scenes;
     return {
       key: row.name, name: row.name, count, here: row.places.filter((p) => p.section === section).length,
+      // her row's right-click: the marks' own acts, each a tick later (the menu gives the focus back as it shuts)
+      menu: () => [
+        { label: t('scriptNextPlace'), onSelect: () => { window.setTimeout(() => go(row), 0); }, group_: 'open' as const, icon: 'move' as const },
+        card ? { label: t('scriptHerCard'), onSelect: () => { window.setTimeout(() => host.openCard(card.board, card.card.id), 0); }, group_: 'open' as const, icon: 'card' as const } : null,
+        card && count ? { label: t('whereSaid'), onSelect: () => { window.setTimeout(() => summonSaid({ board: card.board, card: card.card.id }), 0); }, group_: 'open' as const, icon: 'find' as const } : null,
+        { label: t('scriptRename'), onSelect: () => { window.setTimeout(() => { setSaid(null); setRenaming(row.name); }, 0); }, group_: 'change' as const, icon: 'edit' as const },
+      ],
       picture: card ? saidPicture(boards, card.board, card.card.id) : undefined, kept: card ? saidKept(boards, card.board, card.card.id) : undefined,
       onPress: beside ? () => { flushNow(); openSplit(section, { entryId: fromCharacter(card.board, card.card.id) }); } : () => go(row),
       onCount: card && count ? () => summonSaid({ board: card.board, card: card.card.id }) : undefined,

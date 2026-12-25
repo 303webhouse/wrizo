@@ -31,6 +31,10 @@ const PATHS: Record<MenuIconName, ReactNode> = {
   gear: <><path d="M4 8h9M19 8h1M4 16h1M11 16h9" /><circle cx="16" cy="8" r="2.4" /><circle cx="8" cy="16" r="2.4" /></>,
   sort: <path d="M5 7h14M5 12h9M5 17h5" />,
   out: <><path d="M3 7h7l2 2h9v10H3z" /><path d="M9 14h6" /></>,
+  up: <><path d="M12 19V5" /><path d="M7 10l5-5 5 5" /></>,
+  down: <><path d="M12 5v14" /><path d="M7 14l5 5 5-5" /></>,
+  indent: <><path d="M4 6h16M11 12h9M11 18h9" /><path d="M4 11l3 2.5L4 16" /></>,
+  outdent: <><path d="M4 6h16M11 12h9M11 18h9" /><path d="M7 11l-3 2.5L7 16" /></>,
 };
 
 export const MenuIcon = ({ name }: { name?: MenuIconName }) => (

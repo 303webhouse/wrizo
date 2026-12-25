@@ -11,11 +11,11 @@ import { titleOffers } from '../store/titleTemplates';
 import { layoutStyleFor } from '../store/references';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { DragEvent } from 'react';
+import { closeContextMenu, openContextMenu, useOpenContextMenu, type ContextMenuItem } from '../store/contextMenu';
 import { InkTip } from '../components/ink/InkTip';
 import { useStoryOn } from './story/storyGate';
 import { isSessionSection } from './story/sessionStory';
 import { askStory } from './story/storyStore';
-import { StoryMark } from './story/StoryViews';
 import { MoveMark, TrashMark } from './menuMarks';
 import { WhatShows } from './WhatShows';
 import { SHOW_SECTIONS } from './worldDoor';
@@ -128,13 +128,13 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const [boarding, setBoarding] = useState<{ sectionId: string; sceneId: string } | null>(null);   // Board This Scene's window
   const latest = getJournalEntry(entry.id) ?? entry;
   const { doc, parts, here } = partsOfDoc(latest);
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const partMenuRef = useRef<HTMLDivElement>(null);   // the one open Section menu, for its icons' name pop-ups
+  const ctx = useOpenContextMenu();   // a row's menu is the one right-click (rowMenu below)
+  const pressedOpen = useRef<string | null>(null);   // the ⋯ pressed while its own menu stood: that press shuts it
   const foldRef = useRef<HTMLSpanElement>(null);      // the Structure fold's four moves, the same
   // COLOUR B (Nick, Nov 21 3:30 pm): the picker, open on one Part (./ColourPicker.tsx); the scheme, in memory (./colourScheme.ts)
   const [picker, setPicker] = useState<{ id: string; at: { left: number; top: number } } | null>(null);
   const scheme = useDocScheme(entry.id);
-  const openPicker = (id: string, el: Element) => { const r = el.getBoundingClientRect(); setOpenMenu(null); setPicker({ id, at: { left: Math.round(r.left), top: Math.round(r.bottom + 4) } }); };
+  const openPicker = (id: string, el: Element) => { const r = el.getBoundingClientRect(); closeContextMenu(); setPicker({ id, at: { left: Math.round(r.left), top: Math.round(r.bottom + 4) } }); };
   const [said, setSaid] = useState<string | null>(null);
   const sceneHere = useSceneHere(entry.id);
   const [undo, setUndo] = useState<{ kind: 'split'; token: SplitToken } | { kind: 'join'; token: JoinToken } | { kind: 'order'; shape: OrderShape } | { kind: 'scene'; token: SceneMove } | { kind: 'notes'; texts: NoteTexts } | null>(null);
@@ -148,16 +148,6 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const save = () => { if (host) host.flush(); else flushNow(); };
   const trashNote = useTrashNote(docId);   // the line after a Section went to the Trash (./trashNote.ts); it outlives this list when the page swaps
   const say = (s: string | null, u: typeof undo = null) => { setSaid(s); setUndo(u); setTrashNote(null); };
-
-  // a row's menu closes on Escape and on a press outside it
-  useEffect(() => {
-    if (!openMenu) return;
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpenMenu(null); } };
-    const press = (e: PointerEvent) => { const m = listRef.current?.querySelector(`[data-part-li="${CSS.escape(openMenu)}"]`); if (m && !m.contains(e.target as Node)) setOpenMenu(null); };
-    document.addEventListener('keydown', key, true);
-    document.addEventListener('pointerdown', press, true);
-    return () => { document.removeEventListener('keydown', key, true); document.removeEventListener('pointerdown', press, true); };
-  }, [openMenu]);
 
   const open = (id: string) => {
     if (id === latest.id) return;
@@ -228,7 +218,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     e.dataTransfer.setData(PART_DRAG, p.id);
     e.dataTransfer.effectAllowed = 'move';
     dragRef.current = p.id; dwellRef.current = null;
-    setOpenMenu(null);
+    closeContextMenu();
   };
   // the pointer's dwell on one row's middle: armed once it has held there DWELL_MS (a real drag sends dragover every few tens of ms while it holds)
   const dwell = (id: string, band: Band): boolean => {
@@ -347,14 +337,14 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     save();
     movePart(docId, p.id, s + by);
     flushNow();
-    setOpenMenu(null);
+    closeContextMenu();
   };
   const level = (p: PartRow, by: -1 | 1) => {
     if (!docId) return;
     save();
     setPartLevel(docId, p.id, p.level + by);
     flushNow();
-    setOpenMenu(null);
+    closeContextMenu();
   };
   // #150 - THE KEYBOARD'S MOVE: the same writes as the row menu's, said with where the row now is, and undone from that line
   const keepFocus = useRef<string | null>(null);
@@ -375,7 +365,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const rowKey = (p: PartRow) => (e: ReactKeyboardEvent<HTMLLIElement>) => {
     if (mineNow && p.id === latest.id) return;   // the new Section has no menu and no moves until it has a word
     // the menu key and Shift+F10 open the row's one menu, the same list as its three dots (Nick, Dec 1: one menu, not two)
-    if (menus && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); e.stopPropagation(); setOpenMenu(p.id); return; }
+    if (menus && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) { e.preventDefault(); e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); rowMenu(p, p.n - 1, r.left + 24, r.bottom); return; }
     if (!canDrag || !e.altKey || e.ctrlKey || e.metaKey || !/^Arrow(Up|Down|Left|Right)$/.test(e.key)) return;
     e.preventDefault();
     e.stopPropagation();
@@ -393,12 +383,12 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     const at = now.findIndex((x) => x.id === p.id);
     if (JSON.stringify(now) === JSON.stringify(shape)) return;
     keepFocus.current = p.id;
-    setOpenMenu(null);
+    closeContextMenu();
     say(nesting ? fill(t('reorgRowLevel'), { n: now[at].level + 1 }) : fill(t('reorgRowMoved'), { n: at + 1, total: now.length }), { kind: 'order', shape });
   };
   const join = (p: PartRow) => {
     save();
-    setOpenMenu(null);
+    closeContextMenu();
     // the Part she is on: deleting the open page while it is mounted lets the page's own not-found guard send her to the Desk. INK's refusals
     // are read first; then she goes to the Part above CARRYING the join (route state), and that page runs it once it has mounted, when this one
     // is gone (pages/PageEditor.tsx, REORG_JOIN_STATE): it adopts the joined words through #76
@@ -420,7 +410,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   // the Doc's only Section cannot go from here. When it is the Section she is on, she is taken to the one above (the one below when it was first) the way a move between Sections goes, and then it is trashed, so the page never sits on a Page in the Trash.
   const onlyRun = (a: number, b: number): boolean => b - a >= parts.length;
   const trash = (p: PartRow) => {
-    setOpenMenu(null);
+    closeContextMenu();
     const f = trashFacts(p.id);
     if (!docId || !f) return;
     if (f.run.length >= parts.length) { say(t('reorgPartTrashOnly')); return; }
@@ -452,7 +442,34 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     flushNow();
     say(t(ok ? 'reorgPartPutBackDone' : 'reorgPartPutBackNo'));
   };
-  const colour = (p: PartRow, c: PartColor | null) => { setPartColor(p.id, c); flushNow(); setOpenMenu(null); };
+  const colour = (p: PartRow, c: PartColor | null) => { setPartColor(p.id, c); flushNow(); closeContextMenu(); };
+  // A ROW'S MENU IS THE ONE RIGHT-CLICK (TRUST; Fable, Dec 25, 8:17 am: its ⋯ opened a small row of signs): every act its word and its sign, Trash alone at the foot. It answers to the names the row's own menu
+  // had (data-part-menu, data-part-act, data-part-colour, data-part-trash). What opens at the row (her own colour, Session to Story) stands by its ⋯.
+  const rowMenu = (p: PartRow, i: number, x: number, y: number): void => {
+    const [s, e] = run(i);
+    const cap = i === 0 ? 0 : Math.min(MAX_PART_LEVEL, parts[i - 1].level + 1);
+    const shown = parts.length > 1 ? p.name || t('reorgUntitled') : fill(t('reorgPartN'), { n: p.n });
+    const act = (id: string) => ({ 'data-part-act': id });
+    const atRow = (go: (el: HTMLElement) => void) => () => { window.setTimeout(() => { const el = listRef.current?.querySelector<HTMLElement>(`[data-part-more="${CSS.escape(p.id)}"]`); if (el) go(el); }, 0); };
+    const items: ContextMenuItem[] = [
+      { label: t('rowActOpen'), onSelect: () => open(p.id), group_: 'open', icon: 'open' },
+      storyOn && isSessionSection(p.id) ? { label: t('reorgStoryOpen'), onSelect: atRow((el) => askStory(p.id, el)), group_: 'make', icon: 'page', data: act('story') } : null,
+      p.words === 0 && offersTemplates(p) ? { label: t('templShow'), onSelect: () => { askTemplates(p.id); open(p.id); }, group_: 'make', icon: 'preset', data: act('templates') } : null,   // her way back to an empty Special Section's buttons (components/TitleTemplates.tsx)
+      { label: t('reorgPartUp'), onSelect: () => move(p, -1), disabled: !docId || s === 0, group_: 'change', icon: 'up', data: act('up') },
+      { label: t('reorgPartDown'), onSelect: () => move(p, 1), disabled: !docId || e >= parts.length, group_: 'change', icon: 'down', data: act('down') },
+      stage === 'build' ? { label: t('reorgPartIn'), onSelect: () => level(p, 1), disabled: !docId || p.level >= cap, group_: 'change', icon: 'indent', data: act('in') } : null,
+      stage === 'build' ? { label: t('reorgPartOut'), onSelect: () => level(p, -1), disabled: !docId || p.level === 0, group_: 'change', icon: 'outdent', data: act('out') } : null,
+      { label: t('reorgPartJoin'), onSelect: () => join(p), disabled: i === 0, group_: 'change', icon: 'section', data: act('join') },
+      { group: t('reorgPartColour'), word: t('reorgPartColour'), icon: 'swatch', picks: [
+        { id: 'none', label: t('reorgPartColourNone'), colour: 'none', checked: !p.color && !p.hex, onSelect: () => colour(p, null) },
+        ...PART_COLORS.map((c) => ({ id: c as string, label: t(SLOT_WORD[c]), colour: c as string, checked: p.color === c, onSelect: () => colour(p, c) })),
+        // her own colour's picker opens at the row's own left, clear of the Page (the ⋯ stands at the Page's edge)
+        { id: 'own', label: t('reorgColourOpen'), mark: '+', data: act('colour'), onSelect: () => { window.setTimeout(() => { const row = listRef.current?.querySelector(`[data-part-row="${CSS.escape(p.id)}"]`); if (row) openPicker(p.id, row); }, 0); } },
+      ] },
+      { label: t('reorgTrash'), onSelect: () => trash(p), disabled: !docId, group_: 'trash', icon: 'trash', hint: onlyRun(s, e) ? t('reorgPartTrashOnly') : undefined, data: { 'data-part-trash': '', ...(onlyRun(s, e) ? { 'aria-disabled': 'true' } : {}) } },
+    ];
+    openContextMenu(x, y, items, fill(t('reorgPartMenu'), { part: shown }), { 'data-part-menu': p.id });
+  };
   const back = () => {
     if (!undo) return;
     save();
@@ -599,12 +616,10 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           const on = p.n === here;
           const label = p.name || t('reorgUntitled');
           const shown = parts.length > 1 ? label : fill(t('reorgPartN'), { n: p.n });
-          const [s, e] = run(i);
-          const cap = i === 0 ? 0 : Math.min(MAX_PART_LEVEL, parts[i - 1].level + 1);
-          const menuOpen = openMenu === p.id;
+          const menuOpen = ctx?.data?.['data-part-menu'] === p.id;
           const assets = assetCountOf(p.id);
           return (
-            <li key={p.id} className={canDrag ? 'wz-grip-row' : undefined} data-part-li={p.id} data-part-level={p.level} onContextMenu={menus && !(mineNow && p.id === latest.id) ? (e) => { e.preventDefault(); setOpenMenu(p.id); } : undefined} data-drop={drop && drop.id === p.id ? drop.kind : undefined} style={{ ['--part-level' as string]: p.level, ['--grip-at' as string]: `${p.level * 14}px` } as CSSProperties} onKeyDown={rowKey(p)}>
+            <li key={p.id} className={canDrag ? 'wz-grip-row' : undefined} data-part-li={p.id} data-part-level={p.level} onContextMenu={menus && !(mineNow && p.id === latest.id) ? (e) => { e.preventDefault(); rowMenu(p, i, e.clientX, e.clientY); } : undefined} data-drop={drop && drop.id === p.id ? drop.kind : undefined} style={{ ['--part-level' as string]: p.level, ['--grip-at' as string]: `${p.level * 14}px` } as CSSProperties} onKeyDown={rowKey(p)}>
               {mineNow && p.id === latest.id ? (
                 // THE NEW SECTION'S ROW: a place to say its name, not a button (nothing is written yet, so nothing here opens, moves or joins)
                 <div className="reorg-parts-row is-here" data-part-row={p.id} data-new-section="" aria-current="true"
@@ -648,38 +663,10 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
               {menus && !(mineNow && p.id === latest.id) && (
                 <button type="button" className={`reorg-parts-more${menuOpen ? ' is-open' : ''}`} data-part-more={p.id} aria-expanded={menuOpen}
                   aria-label={fill(t('reorgPartMore'), { part: shown })} title={fill(t('reorgPartMore'), { part: shown })}
-                  onClick={() => setOpenMenu(menuOpen ? null : p.id)}>
+                  onPointerDown={() => { pressedOpen.current = menuOpen ? p.id : null; }}
+                  onClick={(ev) => { const shut = menuOpen || pressedOpen.current === p.id; pressedOpen.current = null; if (shut) { closeContextMenu(); return; } const r = ev.currentTarget.getBoundingClientRect(); rowMenu(p, i, r.left, r.bottom + 2); }}>
                   <span aria-hidden="true">⋯</span>
                 </button>
-              )}
-              {menus && menuOpen && (
-                <div className="reorg-part-menu" ref={partMenuRef} data-part-menu={p.id} role="group" aria-label={fill(t('reorgPartMenu'), { part: shown })}>
-                  <div className="reorg-part-acts">
-                    <button type="button" data-part-act="up" className="reorg-part-move" data-tip={t('reorgPartUp')} aria-label={t('reorgPartUp')} disabled={!docId || s === 0} onClick={() => move(p, -1)}><MoveMark way="up" /></button>
-                    <button type="button" data-part-act="down" className="reorg-part-move" data-tip={t('reorgPartDown')} aria-label={t('reorgPartDown')} disabled={!docId || e >= parts.length} onClick={() => move(p, 1)}><MoveMark way="down" /></button>
-                    {stage === 'build' && <button type="button" data-part-act="in" className="reorg-part-move" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || p.level >= cap} onClick={() => level(p, 1)}><MoveMark way="in" /></button>}
-                    {stage === 'build' && <button type="button" data-part-act="out" className="reorg-part-move" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || p.level === 0} onClick={() => level(p, -1)}><MoveMark way="out" /></button>}
-                    <button type="button" data-part-trash="" className="reorg-part-trash" data-tip={onlyRun(s, e) ? t('reorgPartTrashOnly') : t('reorgTrash')} aria-label={onlyRun(s, e) ? `${t('reorgTrash')}. ${t('reorgPartTrashOnly')}` : t('reorgTrash')} aria-disabled={onlyRun(s, e) ? 'true' : undefined} disabled={!docId} onClick={() => trash(p)}><TrashMark /></button>
-                    <button type="button" data-part-act="join" disabled={i === 0} onClick={() => join(p)}>{t('reorgPartJoin')}</button>
-                    {storyOn && isSessionSection(p.id) && (
-                      <button type="button" data-part-act="story" className="reorg-part-move" data-tip={t('reorgStoryOpen')} aria-label={t('reorgStoryOpen')} aria-haspopup="dialog" onClick={(ev) => { askStory(p.id, ev.currentTarget); setOpenMenu(null); }}><StoryMark /></button>
-                    )}
-                    {p.words === 0 && offersTemplates(p) && (
-                      // her way back to an empty Special Section's buttons (components/TitleTemplates.tsx)
-                      <button type="button" data-part-act="templates" onClick={() => { setOpenMenu(null); askTemplates(p.id); open(p.id); }}>{t('templShow')}</button>
-                    )}
-                  </div>
-                  <div className="reorg-part-colours" role="group" aria-label={t('reorgPartColour')}>
-                    <button type="button" className="reorg-part-swatch" data-part-colour="none" aria-pressed={!p.color && !p.hex} aria-label={t('reorgPartColourNone')} title={t('reorgPartColourNone')}
-                      onClick={() => colour(p, null)} />
-                    {PART_COLORS.map((c) => (
-                      <button key={c} type="button" className="reorg-part-swatch" data-part-colour={c} data-colour={c} aria-pressed={p.color === c} aria-label={t(SLOT_WORD[c])} title={t(SLOT_WORD[c])}
-                        onClick={() => colour(p, c)} />
-                    ))}
-                    <button type="button" className="reorg-part-colour-open" data-part-act="colour" data-tip={t('reorgColourOpen')} aria-label={t('reorgColourOpen')} onClick={(e) => openPicker(p.id, e.currentTarget)}>+</button>
-                  </div>
-                  <InkTip root={partMenuRef} />
-                </div>
               )}
               {(scenes.get(p.id)?.length ?? 0) > 0 && (
                 // a line of its own under the row, never on it: at 1366 the drawer is so narrow that anything else on the row takes the Section's name away
