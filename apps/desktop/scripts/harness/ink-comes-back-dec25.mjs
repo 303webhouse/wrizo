@@ -1,8 +1,13 @@
 // INK COMES BACK (Fable, Dec 25, 11:45 am: "when your piece is loaded late, its check comes to the place, leaves, and comes back, with no reload"). Ink's code is loaded late (InkTabSlot), and a second
 // place is another road through it than the first. One load; a Page, a Board, a second Board, a second Page, and each of them again. At every visit: the tools stand, a pen stroke lands and is saved.
 //   V1..V8  P1, B1, B2, P2, B1, B2, P1, B1
-import { withHarness } from '../runtime-verify.mjs';
 import { menuAt } from '../menu-at.mjs';
+// the looks she has now: the driver pins the old ones unless a file asks, so ask before the driver loads
+process.env.WS_REORG = '1';
+process.env.WS_ARBOR2 = 'default';
+process.env.WS_MACHINA2 = 'default';
+process.env.WS_FLUX3 = 'default';
+const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
