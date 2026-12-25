@@ -74,7 +74,13 @@ try { await withHarness(async (app) => {
   const q3 = await ev("(() => { const b = document.createElement('button'); b.className = 'wz-glitch-switch'; document.body.appendChild(b); const hid = (e) => !!e && getComputedStyle(e).visibility === 'hidden'; const search = document.querySelector('.reorg-search-door input'); const tabs = [...document.querySelectorAll('.desk-mode-tab')]; const take = tabs.filter((e) => { e.focus(); const got = document.activeElement === e; if (got) e.blur(); return got; }).length; const out = { search: hid(search), glitch: hid(b), tabs: tabs.length, tabsTake: take }; b.remove(); return out; })()");
   // SUPERSEDED (#149, Nick, Nov 28, 10:28 am "Yes, remove them in Flux too": the faded top bar and its mode tabs are gone in Wire In; her ways out are the X and Esc). The original, verbatim, parked:
   //  ok('M4 Search and the Glitch switch are out of the Tab order in Wire In (hidden); the mode tabs still take focus', q3.search === true && q3.glitch === true && q3.tabs > 0 && q3.tabsTake > 0, J(q3));
-  ok('M4 Search, the Glitch switch and the mode tabs are all out of the Tab order in Wire In', q3.search === true && q3.glitch === true && q3.tabs > 0 && q3.tabsTake === 0, J(q3));
+  // PARKED (J: Find or Do took the Back menu's search box, Dec 25), verbatim:
+  // ok('M4 Search, the Glitch switch and the mode tabs are all out of the Tab order in Wire In', q3.search === true && q3.glitch === true && q3.tabs > 0 && q3.tabsTake === 0, J(q3));
+  // [successor] the Back menu's search box left with J (reorg/search/SearchField.tsx draws nothing): search is the top row's button and Ctrl+K now; neither answers in Wire In
+  const find = await ev("(() => { const b = document.querySelector('.reorg-top-search'); if (b) b.focus(); const took = !!b && document.activeElement === b; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true })); return { button: !!b, took }; })()");
+  await sleep(400);
+  const findOpened = await ev("!!document.querySelector('[data-find-or-do]')");
+  ok('M4 Search, the Glitch switch and the mode tabs are all out of reach in Wire In: the top row\'s search takes no Tab, Ctrl+K opens nothing', find.took === false && !findOpened && q3.glitch === true && q3.tabs > 0 && q3.tabsTake === 0, J({ ...q3, find, findOpened }));
 
   await ev("document.querySelector('.forward-only-editor').focus({ preventScroll: true }); true");
   await chord('/', 'Slash', 191);

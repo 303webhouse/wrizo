@@ -246,7 +246,9 @@ await withHarness(async (app) => {
   // D14: a name never lies over what she is using
   const states = [
     ['a pop-out', 'drafting', 'wr-a', async () => { await press(door('reorg-docs'), 1100); }],
-    ['the Front menu', 'drafting', 'wr-a', async () => { if (!(await app.evalJs("!!document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-panel')"))) await press(".wz-sliver-grip[data-front='true']", 1100); }],
+    // SUPERSEDED (MOBILE-B, Dec 25, for NOMAD's row: the Edge's squares open the Front menu; its handle is not shown while it is shut). The line as it stood, verbatim:
+    //> ['the Front menu', 'drafting', 'wr-a', async () => { if (!(await app.evalJs("!!document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-panel')"))) await press(".wz-sliver-grip[data-front='true']", 1100); }],
+    ['the Front menu', 'drafting', 'wr-a', async () => { if (!(await app.evalJs("!!document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-panel')"))) await press('#wz-sliver-tab-text', 1100); }],
     ['a Board', 'drafting', 'wr-b', async () => {}],
     ['Free Write', 'journal', 'wr-a', async () => {}],
   ];

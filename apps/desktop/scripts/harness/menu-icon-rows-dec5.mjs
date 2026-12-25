@@ -44,6 +44,7 @@ for (const theme of ['plateau', 'flux', 'machina']) {
       return true;
     };
     const rest = async (sel) => { const p = await at(sel); if (p) { await app.mouseMove(p.x, p.y); await sleep(500); } return !!p; };
+    const tab = async (sel, wait) => ((await ev(`document.querySelector(${J(sel)})?.getAttribute('aria-selected') === 'true' && !!document.querySelector(${J(sel)}).closest('[data-open="true"]')`)) ? true : press(sel, wait));
     const tip = () => ev(`(() => { const t = document.querySelector('.wz-ink-pop'); if (!t) return null; const m = document.querySelector('.wz-ctx'); return { text: t.textContent, over: !m || Number(getComputedStyle(t).zIndex) > Number(getComputedStyle(m).zIndex) }; })()`);
     const line = (sel) => ev(`(() => { const bs = [...document.querySelectorAll(${J(sel)})]; return bs.map((b) => { const r = b.getBoundingClientRect(); return { name: b.getAttribute('aria-label'), words: (b.textContent || '').trim(), top: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), checked: b.getAttribute('aria-checked') }; }); })()`);
     const oneLine = (l) => l.length > 0 && l.every((b) => b.top === l[0].top && b.w >= 14 && b.h >= 14 && !!b.name);
@@ -114,7 +115,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const menu = await ev(`(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const n = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT).nextNode(); const r = document.createRange(); r.setStart(n, 0); r.setEnd(n, 10); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
       const b = r.getClientRects()[0]; return !ed.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: b.left + b.width / 2, clientY: b.top + b.height / 2, button: 2 })); })()`);
     await sleep(500);
-    const biu = await line('.wz-ctx .wz-ctx-picks .wz-ctx-pick');
+    // PARKED (TRUST, Dec 25; piece G: Cut, Copy and Paste stand in the same bar before B, I, U), the old line verbatim:
+    //>const biu = await line('.wz-ctx .wz-ctx-picks .wz-ctx-pick');
+    const biu = await line('.wz-ctx .wz-ctx-picks [data-ctx-pick="bold"], .wz-ctx .wz-ctx-picks [data-ctx-pick="italic"], .wz-ctx .wz-ctx-picks [data-ctx-pick="underline"]');
     ok(`B1 [${theme}] the menu over selected words is one line, B I U, each named with its keys`, menu && oneLine(biu) && biu.map((b) => b.words).join('') === 'BIU' && /Ctrl\+B/.test(biu[0].name) && /Ctrl\+I/.test(biu[1].name) && /Ctrl\+U/.test(biu[2].name), { menu, biu });
     await rest('.wz-ctx [data-ctx-pick="italic"]');
     await shot('page-menu');
@@ -127,7 +130,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     // ---- a Section's menu
     await go('#/page/mi-1', '.forward-only-editor');
     if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
-    await press('#wz-sliver-tab-parts');
+    // PARKED (TRUST, Dec 25; piece A: a press on the open menu's own tab shuts it), the old line verbatim:
+    //>await press('#wz-sliver-tab-parts');
+    await tab('#wz-sliver-tab-parts');
     const ids = await ev("[...document.querySelectorAll('.wz-sliver [data-part-li]')].map((l) => l.getAttribute('data-part-li'))");
     const first = ids[0];
     const more = await press(`.wz-sliver [data-part-more="${first}"]`);
@@ -151,7 +156,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const ORDER = "[...document.querySelectorAll('.wz-sliver [data-part-li]')].map((l) => l.getAttribute('data-part-li'))";
     await go('#/page/mi-1', '.forward-only-editor');
     if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
-    await press('#wz-sliver-tab-parts');
+    // PARKED (TRUST, Dec 25; piece A: a press on the open menu's own tab shuts it), the old line verbatim:
+    //>await press('#wz-sliver-tab-parts');
+    await tab('#wz-sliver-tab-parts');
     if (!(await ev("document.querySelector('.wz-sliver [data-parts-structure-toggle]')?.getAttribute('aria-expanded') === 'true'"))) await press('.wz-sliver [data-parts-structure-toggle]');
     const fold = await line('.wz-sliver [data-parts-structure] .reorg-part-move');
     const was = await ev(ORDER);
@@ -165,7 +172,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     // ---- a Sources row's menu
     await go('#/page/mi-1', '.forward-only-editor');
     if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 1200);
-    await press('#wz-tutor-tab-links', 1000);
+    // PARKED (TRUST, Dec 25; piece A: a press on the open menu's own tab shuts it), the old line verbatim:
+    //>await press('#wz-tutor-tab-links', 1000);
+    await tab('#wz-tutor-tab-links', 1000);
     const SRC = '[data-sources] [data-back-asset][data-graft-entry="mi-2"]';
     await rest(SRC);
     const sOpen = await press(`${SRC} [data-row-more]`);
@@ -180,7 +189,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     // ---- the row's own Colour button (the row wears slot c from Q1)
     await go('#/page/mi-1', '.forward-only-editor');
     if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 1200);
-    await press('#wz-tutor-tab-links', 1000);
+    // PARKED (TRUST, Dec 25; piece A: a press on the open menu's own tab shuts it), the old line verbatim:
+    //>await press('#wz-tutor-tab-links', 1000);
+    await tab('#wz-tutor-tab-links', 1000);
     const BTN = `${SRC} [data-asset-colour]`;
     const face = () => ev(`(() => { const b = document.querySelector(${J(BTN)}); if (!b) return null; const r = b.getBoundingClientRect(); return { words: b.textContent.trim(), w: Math.round(r.width), h: Math.round(r.height), wears: b.getAttribute('data-part-colour'), name: b.getAttribute('aria-label') }; })()`);
     await rest(SRC);

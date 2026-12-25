@@ -67,10 +67,17 @@ await withHarness(async (app) => {
     out.push([w, a, await ev(top), none && await ev(undo)]); } return out; };
   for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
     const o = { theme }; await start(theme, 1366, 768); o.still = await still(); await go('fv-board', null, '.board-canvas [data-box-id="f1"]');
-    const DOORS = "[...document.querySelectorAll('.chrome-top button, .chrome-top a')].filter((e) => e.getBoundingClientRect().width > 0 && /start pages|^pages/i.test(e.textContent.trim())).map((e) => e.textContent.trim().replace(/\\s+/g, ' '))";
+    // SUPERSEDED (Dec 25, piece H: a Board's own doors (Pages, Start Pages) stand under More), verbatim:
+    //> const DOORS = "[...document.querySelectorAll('.chrome-top button, .chrome-top a')].filter((e) => e.getBoundingClientRect().width > 0 && /start pages|^pages/i.test(e.textContent.trim())).map((e) => e.textContent.trim().replace(/\\s+/g, ' '))";
+    const DOORS = "[...document.querySelectorAll('.chrome-top button, .chrome-top a, [data-board-more-menu] button, [data-board-more-menu] a')].filter((e) => e.getBoundingClientRect().width > 0 && /start pages|^pages/i.test(e.textContent.trim())).map((e) => e.textContent.trim().replace(/\\s+/g, ' '))";
+    // SUPERSEDED (Dec 25, piece H: a Board's own doors (Pages, Start Pages) stand under More), verbatim:
+    //> o.none = await ev(DOORS); await ev("[...document.querySelectorAll('.board-door')].find((e) => e.getBoundingClientRect().width > 0)?.click(); null"); await sleep(1600); o.led = await ev("[location.hash, !!document.querySelector('.forward-only-editor, .mode-page')]");
+    await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(400);
     o.none = await ev(DOORS); await ev("[...document.querySelectorAll('.board-door')].find((e) => e.getBoundingClientRect().width > 0)?.click(); null"); await sleep(1600); o.led = await ev("[location.hash, !!document.querySelector('.forward-only-editor, .mode-page')]");
     await ev("window.wrizoPairPages ? window.wrizoPairPages('fv-board', 'fv-page') : null"); await ev("document.querySelector('.forward-only-editor')?.focus(); null"); await app.typeKeys('The first words of it'); await sleep(2600);
-    await go('fv-board', null, '.board-canvas [data-box-id="f1"]'); o.some = await ev(DOORS); o.paired = await still(); D.push(o);
+    // SUPERSEDED (Dec 25, piece H: a Board's own doors (Pages, Start Pages) stand under More), verbatim:
+    //> await go('fv-board', null, '.board-canvas [data-box-id="f1"]'); o.some = await ev(DOORS); o.paired = await still(); D.push(o);
+    await go('fv-board', null, '.board-canvas [data-box-id="f1"]'); await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(400); o.some = await ev(DOORS); o.paired = await still(); D.push(o);
   }
   const all = (f, list = S) => list.length > 0 && list.every((s) => { try { return !!f(s); } catch { return false; } }), say = (f, list = S) => J(list.map((s) => { try { return [s.tag || s.theme, f(s)]; } catch (e) { return [s.tag || s.theme, String(e).slice(0, 60)]; } }));
   ok('K1 on a Board, by key, at the window\'s side; from the point on a press', all((s) => s.front.l <= 20 + (s.front.vw > 0 ? 84 : 0) && s.front.t >= s.bar && s.front.t <= s.bar + 40 && s.front.t >= s.funnel && s.back.r >= s.back.vw - 20 && s.back.t >= s.bar && s.back.t <= s.bar + 40 && s.from && s.point && s.from.l <= s.point.x + 14 && s.from.r >= s.point.x - 14), say((s) => [s.bar, s.funnel, s.front, s.back, s.point, s.from]));

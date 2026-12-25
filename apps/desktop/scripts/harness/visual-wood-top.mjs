@@ -101,22 +101,23 @@ await withHarness(async (app) => {
       !!on && quiet.length >= 2 && (room === 'day' ? quiet.every((q) => lum(on.color) > lum(q.color) || (rgb(q.color)?.[3] ?? 1) < 1) && lum(on.color) > 0.75 : on.color === 'rgb(255, 192, 103)' && on.glow === 'none' && clear(on.bg)),
       { on: on && [on.color, on.glow], quiet: quiet.map((q) => q.color) });
 
-    const shut = [];
-    for (const [name, sel, side] of GRIPS) shut.push([name, await grip(app, sel, side)]);
-    ok(`W5 [${room}]: shut handles are wood and their arrows read`, shut.every(([, g]) => !!g && g.bg === WOOD[room] && g.img === 'none' && contrast(g.ink, g.bg) >= 4.5), shut);
-    ok(`W6 [${room}]: each handle is cut at its outer bottom corner, and only there`, shut.every(([, g]) => !!g && g.outerFoot === false && g.innerFoot && g.outerHead && g.middle), shut);
+    // PARKED (TRUST, Dec 25; the Edge, Nick, Dec 25, 5:39 am: the wooden handles are the Edge's tabs now; flush and never over the Page is page-edge-dec25 E1b, their cloth and names visual-wood-menus C, F, N), the old lines verbatim:
+    //>const shut = [];
+    //>for (const [name, sel, side] of GRIPS) shut.push([name, await grip(app, sel, side)]);
+    //>ok(`W5 [${room}]: shut handles are wood and their arrows read`, shut.every(([, g]) => !!g && g.bg === WOOD[room] && g.img === 'none' && contrast(g.ink, g.bg) >= 4.5), shut);
+    //>ok(`W6 [${room}]: each handle is cut at its outer bottom corner, and only there`, shut.every(([, g]) => !!g && g.outerFoot === false && g.innerFoot && g.outerHead && g.middle), shut);
 
-    const open = [];
-    for (const [name, sel, side] of GRIPS) {
-      await press(sel, 1400);
-      await app.mouseMove(700, 420); await sleep(500);
-      open.push([name, await grip(app, sel, side)]);
-      await press(sel, 1400);
-    }
-    // PARKED (Nick, Dec 16, 12:33 am: "I don't want any of the tabs to have an orange tab or outline"). The line, verbatim:
-    //  ok(`W7 [${room}]: pressed open, a handle is flat brass with dark lettering, still cut`, open.every(([, g]) => !!g && g.bg === BRASS && g.img === 'none' && contrast(g.ink, g.bg) >= 4.5 && g.outerFoot === false && g.middle), open);
-    const CLOTHS = ['rgb(86, 99, 46)', 'rgb(168, 57, 47)', 'rgb(127, 160, 188)'];
-    ok(`W7-B [${room}]: pressed open, a handle is its open tab's colour and not brass, its arrow readable, still cut`, open.every(([, g]) => !!g && CLOTHS.includes(g.bg) && g.img === 'none' && contrast(g.ink, g.bg) >= 4.5 && g.outerFoot === false && g.middle), open);
+    //>const open = [];
+    //>for (const [name, sel, side] of GRIPS) {
+    //>  await press(sel, 1400);
+    //>  await app.mouseMove(700, 420); await sleep(500);
+    //>  open.push([name, await grip(app, sel, side)]);
+    //>  await press(sel, 1400);
+    //>}
+    //>// PARKED (Nick, Dec 16, 12:33 am: "I don't want any of the tabs to have an orange tab or outline"). The line, verbatim:
+    //>//  ok(`W7 [${room}]: pressed open, a handle is flat brass with dark lettering, still cut`, open.every(([, g]) => !!g && g.bg === BRASS && g.img === 'none' && contrast(g.ink, g.bg) >= 4.5 && g.outerFoot === false && g.middle), open);
+    //>const CLOTHS = ['rgb(86, 99, 46)', 'rgb(168, 57, 47)', 'rgb(127, 160, 188)'];
+    //>ok(`W7-B [${room}]: pressed open, a handle is its open tab's colour and not brass, its arrow readable, still cut`, open.every(([, g]) => !!g && CLOTHS.includes(g.bg) && g.img === 'none' && contrast(g.ink, g.bg) >= 4.5 && g.outerFoot === false && g.middle), open);
   }
 
   // W9: what hangs below the bar. The probe is the check's own: any card or menu the bar grows near an end stands where it stands. Each point is read as the bar
