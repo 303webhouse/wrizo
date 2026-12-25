@@ -1,5 +1,6 @@
 // FROM THE RAIL'S LIST TO THE LEFT MENU, AS A HAND GOES (NOMAD, Dec 25; page-small-133's own line read the menu "not open" in Machina on a laptop while the Page had given it room). Machina, Arbor and Flux, 1366, 1536 and 1920.
-//   L1  the list open, a press on the left menu's tab at the Page shuts the list and opens the menu, seen whole within a second; the Page has given it room
+//   L1  at 1920 the list open, a press on the left menu's tab at the Page shuts the list and opens the menu, seen whole within a second
+//   L1b on a laptop, where both do not fit, the tab waits unseen while the list stands (Fable, Dec 25, 10:06 am says the same of 1601 to 1863); Esc shuts the list, the tab is back, and a press on it opens the menu
 //   L2  and back: with the menu open, a press on Pages in the rail (where the rail can be seen) opens the list and shuts the menu
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 import fs from 'node:fs';
@@ -28,9 +29,12 @@ try {
         await ev("history.replaceState(null, '', '/?reorg=1#/page/lm'); null"); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip')", { label: 'the page', timeout: 25000 }).catch(() => {}); await sleep(1800);
         const rest = await ev(SEE), door = await ev("(() => { const e = [...document.querySelectorAll('.desk-frame-strip .wz-strip-item[data-category]')].find((x) => x.getAttribute('data-category') === 'pages') || [...document.querySelectorAll('.desk-frame-strip button')].find((b) => /pages/i.test(b.textContent + (b.getAttribute('aria-label') || ''))); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })()");
         await hand(...mid(door)); await sleep(1100); const list = await ev(SEE);
-        await hand(...mid(list.grip)); const by = {}; for (const ms of [250, 600, 1000, 2000]) { await sleep(ms - (by.last ?? 0)); by.last = ms; by[ms] = await ev(SEE); } await shot(`${theme}-${W}`);
+        const small = W < 1600; let back = null; if (small) { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(1100); back = await ev(SEE); }
+        await hand(...mid((back ?? list).grip)); const by = {}; for (const ms of [250, 600, 1000, 2000]) { await sleep(ms - (by.last ?? 0)); by.last = ms; by[ms] = await ev(SEE); } await shot(`${theme}-${W}`);
         const good = (s) => s.menu && s.seen >= 0.95 && s.top && !s.list;
-        ok(`${tag} L1 the list open, a press on the left tab shuts it and opens the menu, seen within a second`, list.list && !list.menu && list.gripSeen > 0.5 && good(by[1000]), { rest: rest.page, list: [list.list, list.page, list.grip, list.gripSeen], 250: by[250], 1000: by[1000], 2000: [by[2000].menu, by[2000].seen, by[2000].own, by[2000].top] });
+const told = { rest: rest.page, list: [list.list, list.page, list.grip, list.gripSeen], back: back && [back.list, back.page, back.gripSeen], 1000: by[1000], 2000: [by[2000].menu, by[2000].seen, by[2000].own, by[2000].top] };
+        if (small) ok(`${tag} L1b the tab waits unseen while the list stands; Esc brings it back, and a press on it opens the menu`, list.list && list.gripSeen === 0 && !back.list && back.gripSeen > 0.5 && good(by[1000]), told);
+        else ok(`${tag} L1 the list open, a press on the left tab shuts it and opens the menu, seen within a second`, list.list && !list.menu && list.gripSeen > 0.5 && good(by[1000]), told);
         // Pages again, where the rail shows beside the open menu (on a laptop the menu lies over it: Nick, Nov 25)
         const free = await ev(`(() => { const h = document.elementFromPoint(${mid(door)[0]}, ${mid(door)[1]}); return !!h && !!h.closest('.desk-frame-strip'); })()`);
         if (free) { await hand(...mid(door)); await sleep(1100); const b = await ev(SEE); ok(`${tag} L2 Pages opens the list again and the menu gives way`, b.list && !b.menu, { list: b.list, menu: b.menu }); }

@@ -71,6 +71,7 @@ await withHarness(async (app) => {
     await press('.wz-sliver [data-doc-menu-item="special"]', 400);
     await press('.wz-sliver [data-doc-kind]', 500);
     await press('[data-doc-menu] [data-doc-menu-item="presets"]', 600);
+    await ev(`document.querySelector('[data-doc-menu] [data-preset-pick=${J(id)}]')?.scrollIntoView({ block: 'center' }); null`); await sleep(300);
     return press(`[data-doc-menu] [data-preset-pick=${J(id)}]`, 1500);
   };
 
