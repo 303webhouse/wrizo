@@ -43,7 +43,7 @@ export function journalClearId(collection: string, id: string, token?: string): 
   try { localStorage.removeItem(key); } catch { /* unavailable */ }
 }
 
-export const journalPeek = <T>(collection: string, id: string): PendingRecord<T> | undefined => read(keyOf(collection, id)) as PendingRecord<T> | undefined;
+export const journalPeek = <T,>(collection: string, id: string): PendingRecord<T> | undefined => read(keyOf(collection, id)) as PendingRecord<T> | undefined;
 
 /** Everything still pending, for boot replay. */
 export function journalReadAll(): Record<string, Record<string, PendingRecord<unknown>>> {
