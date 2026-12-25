@@ -210,10 +210,6 @@ export function ConnectionsDrawerPanel({ only, help: asked, back, mode, beside }
         // NOTES, slice 3: From This Page leads the tab (the old "+ Source…" row above the Sources head is gone, Fable Dec 17 5:25 pm: the head's + is the one way to add; the one "?" stands beside it). A row opens the Notes Board by the Board trip, so its Back brings her to this Page whole (caret, scroll, stage)
         <NotesHere pageId={page.id} places={docParts} onOpen={(n) => { const pid = page.id; flushNow(); startBoardTrip(pid, n.boardId); navigate(`/page/${n.boardId}`); }} />
       )}
-      {/* BRING IN, ON A BOARD (VISUAL-B; the menu build, piece H; Fable, Dec 25, 1:58 am): Connect Page's second home. The top row's own list opens (its button is out of sight there) */}
-      {!!snap && ['machina', 'plateau', 'flux'].includes(document.documentElement.getAttribute('data-theme') ?? '') && (
-        <button type="button" className="wz-graft-add" data-bring-connect="" onClick={() => { document.querySelector<HTMLButtonElement>('[data-top-connect]')?.click(); }}>{t('boardConnectPage')}</button>
-      )}
       {boardTabEmpty && <div className="wz-graft-none" data-graft-none="board" data-proposed-words="">{t('graftNoBoards')}</div>}
       {(only !== 'board' || boardTabEmpty) && !(backGroups && page) && (() => { const add = (
       <button ref={addRef} type="button" className="wz-graft-add" data-graft-add="" disabled={!subject} aria-expanded={pickerOpen ? 'true' : 'false'}
@@ -226,6 +222,10 @@ export function ConnectionsDrawerPanel({ only, help: asked, back, mode, beside }
           onClick={() => { setPickerOpen(false); setPlaceOpen((o) => !o); }}>
           {t('graftPlaceThis')}
         </button>
+      )}
+      {/* BRING IN, ON A BOARD (VISUAL-B; the menu build, piece H; Fable, Dec 25, 1:58 am): Connect Page's second home. The top row's own list opens (its button is out of sight there) */}
+      {!!snap && ['machina', 'plateau', 'flux'].includes(document.documentElement.getAttribute('data-theme') ?? '') && (
+        <button type="button" className="wz-graft-add" data-bring-connect="" onClick={() => { document.querySelector<HTMLButtonElement>('[data-top-connect]')?.click(); }}>{t('boardConnectPage')}</button>
       )}
       {backGroups && page && madeDoc && <ExportAttach pageId={page.id} />}
       {/* the World stands at the head of what she can open beside her Page (reorg/world/; its brief, 3a) */}
