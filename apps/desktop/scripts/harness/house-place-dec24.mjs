@@ -115,7 +115,7 @@ await withHarness(async (app) => {
   const m4 = await soft("!!document.querySelector('[data-who=\"oake\"][data-who-kind=\"house\"]')", 'the World room House name opens the House');
   ok('H4 its people, their House line, the Seat, the arrows and the World room’s House name all lead where they say', m1 && m2 && next === 'vell' && m3 && m4, { m1, m2, next, m3, m4 });
 
-  await sleep(1400);
+  await open('varn', 'hp-map'); await sleep(1400);   // the World room's door left the screen on the House
   const p1 = await ev(`(() => { const w = ${who('varn')}, fig = w.querySelector('[data-who-fig]').getBoundingClientRect(), img = w.querySelector('img.wz-who-placepic'); return { w: Math.round(fig.width), h: Math.round(fig.height), pic: !!img && getComputedStyle(img).objectFit,
     over: w.querySelector('[data-who-house-line]').textContent.trim(), name: w.querySelector('[data-who-name]').value, rows: [...w.querySelectorAll('.wz-cf-row[data-card-field]')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getAttribute('data-card-field')) }; })()`);
   ok('P1 a Place: its picture 920 by 690, "Seat of Oake", its own lines', p1.w === 920 && p1.h === 690 && p1.pic === 'cover' && p1.over === 'Seat of Oake' && p1.name === 'Varn' && J(p1.rows) === J(['alsocalled', 'size', 'condition', 'terrain', 'weather', 'history']), p1);
