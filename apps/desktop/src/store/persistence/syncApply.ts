@@ -75,6 +75,7 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
         const idx = collection.findIndex(r => r.id === rec.id);
         if (idx >= 0) {
           const loc = collection[idx] as unknown as JournalEntry, rem = rec as unknown as JournalEntry;
+          const met = sinceMet(rec.id);   // (read before the joins below move the base on)
           const board = mergeBoardInto(loc, rem);
           if (board ? board.changed : mergeBoxesInto(loc, loc, rem)) changed = true;
           if (!board && newer && mergePageRest(loc, rem)) changed = true;
@@ -86,7 +87,7 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
           }
           if (board && stampAhead(loc, rem, board.base)) changed = true;
           // the goals unite; the words and who wins them stay as above. The time moves only when this copy already beats the pulled one, so a push already on its way cannot leave the goals behind.
-          const sky = carryPageSettings(loc, rem);
+          const sky = carryPageSettings(loc, rem, met);
           if (sky) { loc.pageSettings = sky; if (loc.updatedAt > rem.updatedAt) loc.updatedAt = new Date(Date.parse(loc.updatedAt) + 1).toISOString(); changed = true; }
           noteStamp(rec.id, { from: rec.updatedAt });   // this copy is taken in: what goes next starts from it
         }
@@ -178,6 +179,12 @@ function mergeRemoteTextInto(loc: JournalEntry, rem: JournalEntry, inTrashToo = 
   loc.updatedAt = now > rem.updatedAt ? now : new Date(Date.parse(rem.updatedAt) + 1).toISOString();
   if (r.kept) announceKeptBoth(loc.id);
   return true;
+}
+
+/** Whether a Comment's words are other than at the last meeting, from the Page's kept base; undefined where nothing was kept. */
+function sinceMet(id: string): ((mark: string, note: string) => boolean | undefined) | undefined {
+  const notes = getBoardBase(id)?.notes;
+  return notes ? (mark, note) => (mark in notes ? markOf(note) !== notes[mark] : undefined) : undefined;
 }
 
 // WHAT SHE HASN'T TOUCHED HERE IS TAKEN FROM THE ACCOUNT (Fable, Dec 24). A Page with words waiting here kept its whole older self: a drawing, a tag, a link, a setting or a move made on another device was written over.

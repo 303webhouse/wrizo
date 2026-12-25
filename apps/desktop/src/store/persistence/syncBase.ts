@@ -138,7 +138,7 @@ export function syncBaseIds(): string[] { return db ? db.all().sort((a, b) => a.
 // made" look the same. Kept beside the Page's text base, above ( device-local, never sent, dropped when the Board is clean, cleared at sign-out) and as MARKS only, a short hash per Card and per field: none of her words.
 // (Fable, Dec 24) `words`: a mark of each Card's words, so both sides changing them is known. A PAGE keeps marks too: of each field, each Page setting, each link and each stroke as it stood when her change began, so
 // what she has not touched here can be taken from another copy (persistence/syncApply.ts).
-export interface BoardBase { cards: Record<string, string>; fields: Record<string, string>; words?: Record<string, string>; settings?: Record<string, string>; links?: Record<string, string>; strokes?: string[] }
+export interface BoardBase { cards: Record<string, string>; fields: Record<string, string>; words?: Record<string, string>; settings?: Record<string, string>; links?: Record<string, string>; strokes?: string[]; notes?: Record<string, string> }
 
 /** Fields the merge handles by name; every other field of the record is merged whole, by who changed it. */
 export const BOARD_OWN: ReadonlySet<string> = new Set(['id', 'updatedAt', 'boxes', 'text']);
@@ -180,7 +180,10 @@ export function setBoardBase(rec: JournalEntry | undefined): void {
     return;
   }
   const settings = marksOf(rec.pageSettings ?? {}), links = Object.fromEntries((rec.pageLinks ?? []).map((l) => [l.id, markOf(l)])), strokes = (rec.strokes ?? []).map(markOf);
-  setSyncBase(keyOf(rec.id), JSON.stringify({ cards, fields, settings, links, strokes }));
+  // each Comment's words as they stood (a mark of them, not the words): so a later join can tell which side changed them (store/marks.ts mergeMarks)
+  const kept = (rec.pageSettings as { marks?: { id?: unknown; note?: unknown; gone?: unknown }[] } | null | undefined)?.marks;
+  const notes = Object.fromEntries((Array.isArray(kept) ? kept : []).filter((m) => m && typeof m.id === 'string' && !m.gone).map((m) => [m.id as string, markOf(typeof m.note === 'string' ? m.note : '')]));
+  setSyncBase(keyOf(rec.id), JSON.stringify({ cards, fields, settings, links, strokes, notes }));
 }
 
 export function getBoardBase(id: string): BoardBase | null {
