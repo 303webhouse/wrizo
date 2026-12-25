@@ -200,7 +200,7 @@ function walk(el: Element, style: Style, ctx: Ctx): void {
     const where = `${attr(c, 'title').toLowerCase()}|${own.toLowerCase()}`;
     if (tag === 'div' && /^header\||mso-element:\s*header/.test(where)) { if (words(c).trim()) ctx.behind.headers += 1; continue; }
     if (tag === 'div' && /^footer\||mso-element:\s*footer/.test(where)) { if (words(c).trim()) ctx.behind.footers += 1; continue; }
-    if (tag === 'hr' && /mso-element:\s*[a-z]+-list/i.test(attr(el, 'style'))) continue;   // the rule Word draws over its notes
+    if (tag === 'hr' && /mso-element:\s*[a-z]+-list|foot-?notes|end-?notes/i.test(`${attr(el, 'style')} ${attr(el, 'class')} ${attr(el, 'role')}`)) continue;   // the rule drawn over the notes
     if (tag === 'br') { add(ctx, '\n', style); continue; }
     if (tag === 'img') { picture(c, ctx); continue; }
     // tracked changes: every one taken (a page of another make keeps <del> as words struck through, which is what it shows)
@@ -261,12 +261,15 @@ function findNotes(root: Element): { refs: Map<Element, string>; blocks: Map<str
   };
   const hasLink = (within: Element, to: string[]) => { let found = false; const look = (e: Element) => { if (tagOf(e) === 'a' && to.includes(attr(e, 'href').slice(1))) found = true; }; look(within); walkAll(within, look); return found; };
   const refs = new Map<Element, string>(), blocks = new Map<string, Element>(), comments = new Set<Element>();
+  // a note's mark is a number, a letter or a sign; a contents line that links to a heading that links back is not one
+  const MARK = /^[\[(]?\s*(?:\d{1,4}|[a-z]{1,2}\d{0,4}|[ivxlc]{1,7}|[*†‡§]{1,3}|[↑↩])\s*[\])]?$/i;
+  const headed = (within: Element) => { let found = false; walkAll(within, (e) => { if (/^h[1-6]$/.test(tagOf(e))) found = true; }); return found; };
   for (const a of links) {
     const target = byId.get(attr(a, 'href').slice(1));
-    if (!target || !names(a).length) continue;
+    if (!target || !names(a).length || !MARK.test(words(a).trim())) continue;
     const block = blockOf(target);
     // the note stands after what cites it
-    if (!block || (order.get(block) ?? 0) <= (order.get(a) ?? 0) || !hasLink(block, names(a))) continue;
+    if (!block || (order.get(block) ?? 0) <= (order.get(a) ?? 0) || !hasLink(block, names(a)) || headed(block)) continue;
     const said = `${attr(a, 'href')} ${names(a).join(' ')} ${attr(a, 'class')}`.toLowerCase();
     // the little sup around the mark goes with it
     const mark = a.parentNode && isEl(a.parentNode) && tagOf(a.parentNode) === 'sup' && words(a.parentNode).trim() === words(a).trim() ? a.parentNode : a;
@@ -309,7 +312,8 @@ export async function readHtml(bytes: Uint8Array, opts: { beside?: Beside; parse
     flush(ctx);
     const runs: Run[] = [];
     for (const b of ctx.blocks) if (b.kind === 'p') { if (runs.length) runs.push({ t: ' ' }); runs.push(...b.runs); }
-    if (runs.length) runs[0] = { ...runs[0], t: runs[0].t.replace(/^[\s ]+/, '') };
+    if (runs.length) runs[0] = { ...runs[0], t: runs[0].t.replace(/^[\s\u00a0]+/, '') };
+    if (runs.length) runs[runs.length - 1] = { ...runs[runs.length - 1], t: runs[runs.length - 1].t.replace(/[\s\u00a0]+$/, '') };
     notes.set(key, { kind: key.startsWith('e') ? 'endnote' : 'footnote', runs });
     ctx.blocks = held;
   }

@@ -16,7 +16,11 @@ interface State {
   flow: Flow; field: Field | null; pict: Picture_ | null;
   /** a stylesheet entry being read */
   name: string[]; styleNo: number | null;
+  /** the note whose group this is */
+  note: string | null;
 }
+/** Groups within groups: a real file stays far under this; one that does not is not read. */
+const DEPTH = 400;
 const newFlow = (): Flow => ({ blocks: [], runs: [], row: [], rows: [], mark: null, breakNext: false, after: [] });
 
 const CHARSET: Record<number, string> = { 0: 'windows-1252', 77: 'macintosh', 128: 'shift_jis', 129: 'euc-kr', 134: 'gbk', 136: 'big5', 161: 'windows-1253', 162: 'windows-1254', 163: 'windows-1258', 177: 'windows-1255', 178: 'windows-1256', 186: 'windows-1257', 204: 'windows-1251', 222: 'windows-874', 238: 'windows-1250' };
@@ -123,7 +127,7 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
   };
 
   // ---- the file, byte by byte ---------------------------------------------------------------------------------------------------------------------------------------------
-  let state: State = { dest: 'body', style: {}, pp: {}, uc: 1, font: null, hidden: false, deleted: false, flow: body, field: null, pict: null, name: [], styleNo: null };
+  let state: State = { dest: 'body', style: {}, pp: {}, uc: 1, font: null, hidden: false, deleted: false, flow: body, field: null, pict: null, name: [], styleNo: null, note: null };
   const stack: State[] = [];
   let held: number[] = [];   // bytes of the file's own code page, waiting to be read together
   let skip = 0;              // characters to pass over after a \u
@@ -164,8 +168,7 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
       paragraph(done.flow, done.pp);
       const runs: Run[] = [];
       for (const b of done.flow.blocks) if (b.kind === 'p') { if (runs.length) runs.push({ t: ' ' }); runs.push(...b.runs); }
-      const key = [...notes.keys()].pop()!;
-      notes.get(key)!.runs = tidy(runs);
+      notes.get(done.note!)!.runs = tidy(runs);
     }
     if (done.dest === 'stylesheet' && done.styleNo !== null && up.dest === 'stylesheet') {
       const name = done.name.join('').replace(/;.*$/s, '').trim().toLowerCase();
@@ -180,6 +183,7 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
     const c = bytes[i];
     if (c === 0x7b) {   // {
       settle(); skip = 0;
+      if (stack.length >= DEPTH) throw new Refusal('importUnread');
       stack.push(state);
       state = { ...state, style: { ...state.style }, pp: { ...state.pp }, name: [], styleNo: null };
       star = false;
@@ -260,10 +264,10 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
       const kind = 'footnote' as const, key = `f${(noteNo += 1)}`;
       notes.set(key, { kind, runs: [] });
       if (!state.deleted && !state.hidden) state.flow.runs.push({ t: '', note: key });
-      state.flow = newFlow(); state.style = {}; state.pp = {};
+      state.flow = newFlow(); state.style = {}; state.pp = {}; state.note = key;
       continue;
     }
-    if (word === 'ftnalt') { const last = [...notes.values()].pop(); if (last) last.kind = 'endnote'; continue; }
+    if (word === 'ftnalt') { const own = state.note ? notes.get(state.note) : undefined; if (own) own.kind = 'endnote'; continue; }
     if (word === 'field') { state.field = { inst: '' }; continue; }
     if (word === 'fldinst') { state.dest = 'fldinst'; continue; }
     if (word === 'fldrslt') {

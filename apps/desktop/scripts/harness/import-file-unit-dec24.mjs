@@ -17,6 +17,7 @@
 //   D15 the habits of Google Docs' and Word's web pages (classes, sibling lists, page breaks, notes, typed marks, tracked words), and a page that asks for things: nothing is asked, the words come
 //   D16 story.rtf (LibreOffice's Rich Text): the same story, its tracked change taken, notes, table, picture, lists and looks; what stays behind
 //   D17 Rich Text's own habits (code pages, Japanese, \uc, a list with no table, hidden and deleted words, a contents field, a linked picture), and a file cut short
+//   D18 traps: a contents list whose headings link back is not notes; a footnote list's rule is no scene break; Rich Text nested without end is refused; 20,000 notes read at once
 // Run: node scripts/harness/import-file-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn). IMPORT_SRC=<a src folder> reads another tree's code (the red run).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -32,7 +33,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const FIX = path.join(HERE, 'fixtures', 'import');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17'];
+const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15', 'D16', 'D17', 'D18'];
 const checks = new Map();
 const ok = (name, pass, detail) => { checks.set(name, !!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 900))); };
 const check = async (name, run) => { try { await run(); } catch (e) { ok(name, false, String((e && e.message) || e)); } };
@@ -315,6 +316,20 @@ await check('D17', async () => {
   try { await webPage('cut.rtf', bytes(file.slice(0, 300))); } catch (e) { cut = e.why ?? e.message; }
   const doc = await webPage('old.doc', bytes(file));   // Word names some Rich Text .doc
   ok('D17', habits && cut === 'importNotWhole' && doc.sections.length === plan.sections.length, { wrong: v.wrong, bullets: v.bullets, numbered: v.numbered, tracked: plan.tracked, behind: plan.behind, cut, doc: doc.sections.length, text: plan.sections.map((s) => s.text) });
+});
+
+await check('D18', async () => {
+  const toc = `<html><body><p><a id="toc1" href="#s1">Chapter One</a></p><p><a id="toc2" href="#s2">Chapter Two</a></p><div id="s1"><h1><a href="#toc1">Chapter One</a></h1><p>The first words.</p></div><div id="s2"><h1><a href="#toc2">Chapter Two</a></h1><p>The second words.</p></div></body></html>`;
+  const md = `<html><body><p>A claim.<sup><a href="#fn1" id="fnref1">1</a></sup></p><section class="footnotes" role="doc-endnotes"><hr><ol><li id="fn1"><p>Its note.&#160;<a href="#fnref1" class="footnote-back">&#8617;</a></p></li></ol></section></body></html>`;
+  const t = await webPage('t.html', new TextEncoder().encode(toc)), tv = against(t, { sections: [{ name: null, lines: ['Chapter One', 'Chapter Two'] }, { name: 'Chapter One', lines: ['The first words.'] }, { name: 'Chapter Two', lines: ['The second words.'] }] });
+  const m = await webPage('m.html', new TextEncoder().encode(md)), mv = against(m, { sections: [{ name: null, lines: ['A claim.'] }] });
+  const enc = (s) => new Uint8Array(Buffer.from(s, 'latin1'));
+  let deep = null;
+  try { await webPage('deep.rtf', enc(`{\\rtf1 ${'{'.repeat(2000000)}`)); } catch (e) { deep = e.why ?? e.message; }
+  const many = `{\\rtf1\\ansi ${'word{\\footnote\\chftn A note.}\\par\n'.repeat(20000)}}`;
+  const t0 = performance.now(), n = await webPage('many.rtf', enc(many)), ms = performance.now() - t0;
+  ok('D18', tv.wrong.length === 0 && notesOf(tv).footnotes.length === 0 && mv.wrong.length === 0 && J(notesOf(mv)) === J({ footnotes: ['Its note.'], endnotes: [] }) && deep === 'importUnread' && n.notes === 20000 && ms < 8000,
+    { toc: [tv.wrong, notesOf(tv)], md: [mv.wrong, notesOf(mv), m.sections.map((s) => s.text)], deep, notes: n.notes, ms: Math.round(ms) });
 });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;
