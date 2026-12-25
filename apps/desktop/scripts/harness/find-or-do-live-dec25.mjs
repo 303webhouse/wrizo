@@ -97,7 +97,7 @@ try {
       const byWord = await rows();
       await type('salt');
       const byName = await rows();
-      await ev("(() => { const r = [...document.querySelectorAll('[data-find-row]')].find((x) => /#salt/.test(x.textContent)); if (r) r.click(); return !!r; })()"); await sleep(900);
+      await ev("(() => { const r = document.querySelector('[data-find-row^=\"tag-\"]'); if (r) r.click(); return !!r; })()"); await sleep(900);
       const panel = await ev("({ tags: !!document.querySelector('[data-search-menu] [data-tag-row=\"salt\"]'), rows: [...document.querySelectorAll('[data-search-menu] [data-tag-row]')].map((e) => e.getAttribute('data-tag-row')) })");
       ok(`[${name}] K11 Tags has its own line, a tag's own name finds it, and it opens the panel's Tags on it`, byWord.some((r) => /^Tags/.test(r)) && byName.some((r) => /#salt/.test(r)) && panel.tags && panel.rows.length === 1, { byWord, byName, panel });
       await ev("document.querySelector('[data-search-back]')?.click(); location.hash = '#/page/s1'; true");
