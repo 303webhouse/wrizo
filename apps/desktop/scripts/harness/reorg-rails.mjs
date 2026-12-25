@@ -681,7 +681,8 @@ await withHarness(async (app) => {
   const makeBoard = async () => {
     const asked = await app.evalJs("!!document.querySelector('[data-new-board]')");
     await click('[data-new-board-make]'); await sleep(1500);
-    const made = await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? { id: e.id, pageType: e.pageType ?? null, projectId: e.projectId ?? null } : null; })()`);
+    // (FIX, Dec 25: only a board this press made is read - never the page she was on, which the clean-up below would put in the Trash and every line after it would read a page that is gone)
+    const made = await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && m[1] !== 'rr-top-1' && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? { id: e.id, pageType: e.pageType ?? null, projectId: e.projectId ?? null } : null; })()`);
     return { asked, made };
   };
   const trash = (b) => (b.made ? app.evalJs(`window.wrizoPatchEntry(${q(b.made.id)}, { deletedAt: new Date().toISOString() }); window.wrizoFlushNow(); true`) : null);
@@ -759,6 +760,7 @@ await withHarness(async (app) => {
     return { id: s?.dataset.boxSettings ?? null, open: s?.dataset.open ?? null, body: !!s?.querySelector('.wz-reorg-box-settings-body'), where: cs(w), row: cs(r) }; })()`;
   const b1closed = await app.evalJs(BOX);
   await click('.wz-reorg-box-settings-head'); await sleep(200);
+  const b1open = await app.evalJs(BOX);
   await app.evalJs("(() => { const i = document.querySelector('[data-box-letters]'); i?.focus(); i?.select(); })()");
   await app.typeKeys('xy'); await sleep(200);
   const bLetters = await app.evalJs(BOX);
@@ -774,11 +776,17 @@ await withHarness(async (app) => {
   const bPic = await app.evalJs(BOX);
   await click('[data-box-remove-picture]'); await sleep(150);
   const bNoPic = await app.evalJs(BOX);
-  ok('B1: Box settings is one closed drop-down at the foot of PROJECTS, for Top Drawer; open, it sets the letters (XY on the rail and the row), No letters, brass, her own colour, a picture (the box shows it) and Remove the picture',
-    b1closed.id === ids.topDrawer && b1closed.open === 'false' && !b1closed.body
-    && bLetters.where?.text === 'XY' && bLetters.row?.text === 'XY' && bNone.where?.text === '' && bBrass.where?.bg === 'rgb(185, 160, 58)' && bOwn.where?.bg === 'rgb(119, 119, 119)'
-    && bPic.where?.pic === true && bPic.row?.pic === true && bNoPic.where?.pic === false && bNoPic.where?.bg === 'rgb(119, 119, 119)',
-    JSON.stringify({ b1closed, bLetters: bLetters.where, bNone: bNone.where, bBrass: bBrass.where, bOwn: bOwn.where, bPic: bPic.where, bNoPic: bNoPic.where }));
+  //> ok('B1: Box settings is one closed drop-down at the foot of PROJECTS, for Top Drawer; open, it sets the letters (XY on the rail and the row), No letters, brass, her own colour, a picture (the box shows it) and Remove the picture',
+  //>   b1closed.id === ids.topDrawer && b1closed.open === 'false' && !b1closed.body
+  //>   && bLetters.where?.text === 'XY' && bLetters.row?.text === 'XY' && bNone.where?.text === '' && bBrass.where?.bg === 'rgb(185, 160, 58)' && bOwn.where?.bg === 'rgb(119, 119, 119)'
+  //>   && bPic.where?.pic === true && bPic.row?.pic === true && bNoPic.where?.pic === false && bNoPic.where?.bg === 'rgb(119, 119, 119)',
+  //>   JSON.stringify({ b1closed, bLetters: bLetters.where, bNone: bNone.where, bBrass: bBrass.where, bOwn: bOwn.where, bPic: bPic.where, bNoPic: bNoPic.where }));
+  // SUPERSEDED (FIX, Dec 25: the menu review's piece E - Box Settings is a line of the Project's menu in the list, open as it arrives). The line as it stood is above, verbatim.
+  ok('B1-2 [successor]: Box Settings is asked from her Project\'s menu in the list, for Top Drawer; open, it sets the letters (XY on the rail), No letters, brass, her own colour, a picture (the box shows it) and Remove the picture',
+    b1closed.id === null && b1open.id === ids.topDrawer && b1open.body
+    && bLetters.where?.text === 'XY' && bNone.where?.text === '' && bBrass.where?.bg === 'rgb(185, 160, 58)' && bOwn.where?.bg === 'rgb(119, 119, 119)'
+    && bPic.where?.pic === true && bNoPic.where?.pic === false && bNoPic.where?.bg === 'rgb(119, 119, 119)',
+    JSON.stringify({ b1closed, b1open, bLetters: bLetters.where, bNone: bNone.where, bBrass: bBrass.where, bOwn: bOwn.where, bPic: bPic.where, bNoPic: bNoPic.where }));
   const store4b = await app.evalJs(STORE);
   const boxMem = await app.evalJs(`JSON.stringify(window.wrizoRailMemory && window.wrizoRailMemory.boxes && window.wrizoRailMemory.boxes()[${q(ids.topDrawer)}])`);
   // SUPERSEDED (Nick's ruling Nov 18: each Project's box - letters, colour, picture - is SAVED WITH THE ACCOUNT; red by design in run 44408993606,
