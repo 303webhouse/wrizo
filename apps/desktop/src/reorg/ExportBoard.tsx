@@ -19,6 +19,7 @@ import { ExportCard, ExportHead, PdfSheet, ScopeSwitch, hasWorldFor, tabRound, u
 import { PrintWith } from './printPages';
 import { DownIcon } from './exportArt';
 import type { DeskTermId } from '../store/lexicon/terms';
+import { planName } from '../components/PlanFlag';
 
 const ExportWorldPack = lazy(() => import('./ExportWorldPack'));
 
@@ -41,7 +42,8 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
   // what stands on the Board now, a drawing still waiting to be saved with it (read once: the window covers the Board)
   const entry = useMemo(() => { flushAll(); flushNow(); return getJournalEntry(entryId); }, [entryId]);
   const { sheets, left } = useMemo(() => sheetsOfBoard(liveBoxes(entry?.boxes ?? [])), [entry]);
-  const title = boardName(entry?.text, t('reorgUntitled'));
+  // a Page's own Board with no name of its own goes by its Page's, as the lists and the Board's crumb call it (the walk, Dec 25: her comic left as "Untitled")
+  const title = (entry && planName(entry, t('cascadePlanOwnSuffix'))) || boardName(entry?.text, t('reorgUntitled'));
   const ref = useRef<HTMLDivElement>(null);
   const [way, setWay] = useState<Way>('pdf');
   const [name, setName] = useState('');

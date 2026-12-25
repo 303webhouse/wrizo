@@ -6,6 +6,7 @@
 //   W5  two drawings pinned on a Board are told apart: each card draws its own (MOBILE-B's walk, 8)
 //   W6  a very large drawing (160,000 points) draws its card, and the Board stands (Fable, 3:29)
 //   W7  Frames opens with the plain rectangle in hand: a drag makes a panel, and pressing it again keeps it (Fable, 3:29)
+//   W8  the Board she was sent to from a Page leaves by Export under that Page's name, not as "Untitled"
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,10 +16,11 @@ process.env.WS_ARBOR2 = 'default';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
-const EXPECTED = 10;
+const EXPECTED = 11;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = (app, code) => { return app.evalJs(code); };   // braced: the seam guard (item141) reads a helper from its own braces
 const one = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, String((e && e.message) || e).slice(0, 400)); } };
@@ -172,6 +174,28 @@ await withHarness(async (app) => {
     await sleep(2500);
     const kinds = await js(app, "(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'wm-f'); return (e?.boxes || []).filter((b) => b.sheet).flatMap((b) => (b.strokes || []).map((s) => s.shape?.kind || 'line')); })()");
     ok('W7: Frames opens with the plain rectangle in hand; pressing it keeps it; a drag makes a panel', armed && still && kinds.length === 1 && kinds[0] === 'frame', { armed, still, kinds });
+  });
+
+  await one('W8', async () => {
+    await js(app, "window.wrizoCreateJournalPage({ id: 'wm-exp', text: 'Low water at the third step', createdAt: '2026-01-01T00:00:00.000Z', source: 'page', origin: 'loose' }); localStorage.setItem('wrizo-mode-page-wm-exp', 'drafting'); window.wrizoFlushNow(); location.hash = '#/page/wm-exp'; null");
+    await app.waitFor("!!document.querySelector('.forward-only-editor')", { label: 'the Page', timeout: 20000 });
+    await sleep(1500);
+    await menuAt(app, 'left', 'ink');
+    await app.waitFor("!!document.querySelector('.wz-sliver-panel .wz-ink-face')", { label: 'the Ink tools', timeout: 15000 });
+    if (await js(app, "document.querySelector('.wz-sliver-panel .wz-ink-studio')?.getAttribute('aria-expanded') === 'false'")) await press(app, q('.wz-sliver-panel .wz-ink-studio'));
+    await press(app, q('.wz-ink-door'));
+    await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-panel [data-ink-row=\"sheets\"]')", { label: 'the Board', timeout: 20000 });
+    await sleep(1500);
+    await press(app, q('.wz-sliver-panel [data-ink-row="sheets"]'));
+    await press(app, q('.wz-sliver-panel .wz-sheet-new[data-sheet="page"]'));
+    await app.waitFor("!!document.querySelector('.wz-sheet-pop .board-popup-done')", { label: 'the Sheet', timeout: 15000 });
+    await sleep(1000);
+    await press(app, q('.wz-sheet-pop .board-popup-done'));
+    await sleep(2500);
+    await press(app, "document.querySelector('[aria-label^=\"Download\"]')");
+    await app.waitFor("!!document.querySelector('[data-export-doc]')", { label: 'the Export window', timeout: 15000 });
+    const name = await js(app, "document.querySelector('[data-export-doc]').textContent");
+    ok('W8: the Board she was sent to from a Page leaves under that Page\'s name, not as Untitled', /Low water at the third step/.test(name) && !/Untitled/.test(name), { name });
   });
 });
 
