@@ -36,7 +36,7 @@
 /* ARBOR: green is the app's, so the six tools are all green, one strip; Bring In is blue and Feedback green, as their menu's tabs are on a Page (Fable, Dec 25, 4:00 am) */
 :root:not(#_)[data-theme='plateau'] .wz-edge{ gap:4px; background:none; box-shadow:none; }
 :root:not(#_)[data-theme='plateau'] .wz-edge .wz-edge-btn{ --cloth:#56632E; --thread:#F4ECDD; background:var(--cloth); color:var(--thread); font-family:var(--arbor2-chrome-face, var(--font-prose)); }
-:root:not(#_)[data-theme='plateau'] .wz-edge-right .wz-edge-btn[data-board-edge='bring']{ --cloth:#7E9FC4; --thread:#16100A; }
+:root:not(#_)[data-theme='plateau'] .wz-edge-right .wz-edge-btn[data-board-edge='bring']{ --cloth:#7FA0BC; --thread:#16100A; }
 :root:not(#_)[data-theme='plateau'][data-tc-tabs] .wz-edge .wz-edge-btn{ --cloth:var(--tc-tab); --thread:var(--tc-tab-ink); }
 :root:not(#_)[data-theme='plateau'] .wz-edge .wz-edge-btn:is(:hover, :focus-visible){ filter:brightness(1.12); }
 :root:not(#_)[data-theme='plateau'] .wz-edge .wz-edge-btn[aria-pressed='true']{ outline:2px solid #F4ECDD; outline-offset:-4px; }
