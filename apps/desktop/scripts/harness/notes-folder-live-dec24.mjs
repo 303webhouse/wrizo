@@ -164,8 +164,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (PRESETS-B, Dec 25: Import a Draft and Import a Folder of Notes left the Projects list for the New window (the menu review, piece F)). As it stood:
   //> await press('[data-reorg-rail] [data-category="reorg-projects"]', 900);
   await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
-  const listed = await ev("[...document.querySelectorAll('[data-reorg-project]')].map((r) => ({ name: r.querySelector('.wz-reorg-row-name')?.textContent, docs: Number(r.querySelector('[data-reorg-docs]')?.dataset.reorgDocs), here: r.getAttribute('aria-current') === 'location' }))");
-  ok('N10 what was made is a Project in her Projects list, two Pages as two Docs, and it is where she is', listed.some((r) => r.name === 'Vellmar' && r.docs === 2 && r.here), listed);
+  // SUPERSEDED (PRESETS-B, Dec 25: one list: the Project she is in stands as its heading, its Pages under it (the menu review, piece E)). As it stood:
+  //> const listed = await ev("[...document.querySelectorAll('[data-reorg-project]')].map((r) => ({ name: r.querySelector('.wz-reorg-row-name')?.textContent, docs: Number(r.querySelector('[data-reorg-docs]')?.dataset.reorgDocs), here: r.getAttribute('aria-current') === 'location' }))");
+  //> ok('N10 what was made is a Project in her Projects list, two Pages as two Docs, and it is where she is', listed.some((r) => r.name === 'Vellmar' && r.docs === 2 && r.here), listed);
+  const listed = await ev("({ name: document.querySelector('[data-onelist] .wz-one-project .wz-one-name')?.textContent.trim() ?? null, rows: document.querySelectorAll('[data-onelist] li[data-doc-row]').length, here: !!document.querySelector('[data-onelist] li[data-entry-id][aria-current]') })");
+  ok('N10 what was made is a Project in her Projects list, two Pages as two Docs, and it is where she is', listed.name === 'Vellmar' && listed.rows === 2 && listed.here, listed);
   await frame('notes-project-machina-2560');
   await app.key('Escape');
 

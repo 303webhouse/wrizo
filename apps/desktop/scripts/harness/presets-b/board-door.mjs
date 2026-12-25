@@ -26,3 +26,6 @@ export const openBoardPresets = async (app, press) => {
   if (found) await press('[data-bd-door]', 900);
   return !!found;
 };
+
+// PRESETS-B (Dec 25; piece H): the way in for a deal that only passes through (clicks, no pointer): the Board's preset square; where none is drawn, the Tools' From a Preset, as before. A script for the page.
+export const CLICK_PRESETS = "(async () => { const s = document.querySelector('[data-board-edge=\"preset\"]'); if (s) { s.click(); return true; } if (document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true') { document.querySelector('.wz-sliver-grip')?.click(); await new Promise((r) => setTimeout(r, 500)); } const b = [...document.querySelectorAll('.wz-sliver-item-btn, button')].find((x) => /^\\s*From a Preset/i.test(x.textContent || '')); b?.click(); return !!b; })()";
