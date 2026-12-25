@@ -723,7 +723,7 @@ export type DeskTermId =
   | 'keysRowMove' | 'keysRowNest' | 'keysRowHandle' | 'keysStep' | 'keysFindNext' | 'keysFindBack' | 'keysNameCard' | 'keysLeavePage'
   | 'keysZoomIn' | 'keysZoomOut' | 'keysZoomTrue' | 'keysOpenCard' | 'keysCardMenu' | 'keysDeleteChosen' | 'keysLetGo' | 'keysPen'
   | 'keysEraser' | 'keysSelect' | 'keysTurn' | 'keysTurnFar' | 'keysSplitZoom' | 'keysFrontMenu' | 'keysBackMenu' | 'keysExport'
-  | 'keysPrint' | 'keysExportChoose' | 'keysRowMenu' | 'keysClose' | 'keysAtPageOrCard' | 'keysAtWalkNote' | 'keysAtPage' | 'keysAtDraft'
+  | 'keysPrint' | 'keysExportChoose' | 'keysRowMenu' | 'keysClose' | 'keysAtPageOrCard' | 'keysAtWalkNote' | 'keysAtPage' | 'keysAtPageOrScript' | 'keysAtDraft'
   | 'keysAtScript' | 'keysAtOffer' | 'keysAtAnywhere' | 'keysAtPlainRail' | 'keysAtNewNote' | 'keysAtQuickForm' | 'keysAtFreeWrite' | 'keysAtRows'
   | 'keysAtNestRows' | 'keysAtHandles' | 'keysAtWalk' | 'keysAtFind' | 'keysAtName' | 'keysAtBoardOrMap' | 'keysAtPenOn' | 'keysAtBoard'
   | 'keysAtChosenCard' | 'keysAtTurnHandle' | 'keysAtSplitBoard' | 'keysAtFrontMenu' | 'keysAtNomad' | 'keysAtExportable' | 'keysAtExport' | 'keysAtListRow'

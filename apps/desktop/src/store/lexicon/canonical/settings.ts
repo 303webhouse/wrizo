@@ -276,6 +276,7 @@ export const CANONICAL_SETTINGS = {
   keysAtPageOrCard: 'On a Page or a Card',
   keysAtWalkNote: 'In a walk’s note',
   keysAtPage: 'On a Page',
+  keysAtPageOrScript: 'On a Page or a {script}',
   keysAtDraft: 'In Draft',
   keysAtScript: 'In a {script}',
   keysAtOffer: 'While a name is offered',

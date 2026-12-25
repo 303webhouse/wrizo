@@ -1,6 +1,7 @@
 // SHORTCUTS-LIVE-DEC24. Keyboard Shortcuts in Settings (wave four, section 7; Fable, Dec 24, 4:14 pm), in the four looks.
 //   K1  the "?" in the More menu opens Settings with the page open: its four groups and every row of the table, in the table's order
-//   K2  her page is where it was and is the same page (nothing moved, nothing mounted again)
+//   K2  her page is the same page (nothing mounted again), and the list moves it no further than Settings itself does: at 1600 and under a rail pop-out may take the rail's side
+//       from the page (the ruled exception), so it is held against Settings with the list shut; wider, it does not move at all; and it comes back when the pop-out closes
 //   K3  nothing spills out of the pop-out, and the page's head stands at the top of it
 //   K4  Settings' own row shuts it and opens it
 //   K5  on a Mac the caps are a Mac's
@@ -58,17 +59,24 @@ try {
         await ev(`document.querySelector('.forward-only-editor').__kept = true; null`);
         const before = await place();
         const menu = await click('[aria-label="Desk menu"]', 500);
+        await shot(`${theme}-${w}-more`);
         const door = await click('[data-shortcuts-door]', 1100);
         const got = await seen();
         ok(`K1 ${T} the "?" in the More menu opens Settings with every row, in four groups`, menu && door && got?.category === 'settings' && got.open === 'true' && got.groups.join() === 'writing,moving,boards,windows' && JSON.stringify(got.rows) === JSON.stringify(ids) && got.caps.includes('Ctrl'), { menu, door, got: got && { ...got, rows: got.rows.length, caps: got.caps.length } });
         const after = await place();
-        ok(`K2 ${T} her page is where it was and is the same page`, after.same && JSON.stringify(after.at) === JSON.stringify(before.at), { before, after });
         ok(`K3 ${T} nothing spills, and the page's head stands at the top of the pop-out`, !!got && got.out === 0 && got.head >= -2 && got.head < got.tall / 2, got && { out: got.out, head: got.head, tall: got.tall });
         await shot(`${theme}-${w}`);
         await click('[data-shortcuts-fold]', 500);
         const shut = await seen();
         await click('[data-shortcuts-fold]', 500);
         const again = await seen();
+        await shot(`${theme}-${w}-end`);
+        await click('[data-shortcuts-fold]', 500);
+        const bare = await place();
+        await click('.wz-strip-item[data-category="settings"]', 900);
+        const gone = await place();
+        const same = (a, b) => JSON.stringify(a.at) === JSON.stringify(b.at);
+        ok(`K2 ${T} her page is the same page, the list moves it no further than Settings does, and it comes back`, after.same && bare.same && gone.same && same(after, bare) && (w <= 1600 || same(after, before)) && same(gone, before), { before, after, bare, gone });
         ok(`K4 ${T} Settings' own row shuts it and opens it`, shut?.open === 'false' && shut.rows.length === 0 && again?.open === 'true' && again.rows.length === ids.length, { shut: shut?.open, again: again?.open });
       }
     }

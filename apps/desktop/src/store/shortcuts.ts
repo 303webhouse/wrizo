@@ -73,7 +73,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   row('windows', 'nomad-front', ['Mod+['], 'keysFrontMenu', 'keysAtNomad'),
   row('windows', 'nomad-back', ['Mod+]'], 'keysBackMenu', 'keysAtNomad'),
   row('windows', 'export', ['Mod+Shift+E'], 'keysExport', 'keysAtExportable'),
-  row('windows', 'print', ['Mod+P'], 'keysPrint', 'keysAtPage'),
+  row('windows', 'print', ['Mod+P'], 'keysPrint', 'keysAtPageOrScript'),
   row('windows', 'export-choose', ['1…9', 'Enter'], 'keysExportChoose', 'keysAtExport'),
   row('windows', 'row-menu', ['Shift+F10'], 'keysRowMenu', 'keysAtListRow'),
   row('windows', 'close', ['Esc'], 'keysClose', 'keysAtOpenWindow'),
