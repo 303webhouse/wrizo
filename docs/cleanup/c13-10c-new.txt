@@ -1576,9 +1576,9 @@ themesDfMachina=The Run strip and its close|Progress meters, goals and timers|De
 themesDfNomad=The horizon’s slow change by the clock|The ember pool’s breathing|Progress meters, goals and timers|The moving splash and corner mark
 themesDfStays=Stays: your page, your words, the rail and top bar, and one still count line.
 themesDfStays@flux=Stays: your doc, your words, the rail and top bar, and one still count line.
-themesPergolaShadow=Pergola shadow
+themesPergolaShadow=Pergola Shadow
 themesPergolaShadowHint=on the floor, light room only
-themesLeaves=Leaves in the wind
+themesLeaves=Leaves in the Wind
 themesLeavesHint=only while you aren’t typing
 themesHorizon=Horizon by the clock
 themesHorizonHint=dusk, midnight, dawn, noon, late sun
@@ -1601,7 +1601,7 @@ themesGridHint@flux=the faint grid round the doc
 themesShade=Shade
 themesShadeCool=Cool
 themesShadeWarm=Warm
-themesRunStrip=Run strip
+themesRunStrip=Run Strip
 themesRunStripHint=the run meter under the page
 themesRunStripHint@flux=the run meter under the doc
 
@@ -1630,7 +1630,7 @@ publishFdx=Final Draft (.fdx)
 gateInstruction=Write {n} words to open the menus
 
 # The colour pickers (VISUAL-B, Dec 1; Nick's Nov 30 review section 7; Fable, Dec 1 10:26 am)
-themesTabs=Tab colors
+themesTabs=Tab Colors
 themesPagePick=Page
 themesPagePick@flux=Doc
 themesAccent=Accent
@@ -2426,8 +2426,6 @@ staffWhatAlphaInvited=Invited to the Alpha
 # TRUST S7d, send this to Wrizo (Q15): its proposed words, declared in the open
 settingsSendCopy=Send this to Wrizo
 settingsSendCopyNote=Sends one copy of the Page or Board you have open, so we can look into what went wrong. We keep it 30 days at most.
-settingsSendCopyNote@flux=Sends one copy of the Doc or Circuit you have open, so we can look into what went wrong. We keep it 30 days at most.
-settingsSendCopyNote@machina=Sends one copy of the Doc or Plan you have open, so we can look into what went wrong. We keep it 30 days at most.
 supportCopySent=Sent. We keep it 30 days at most.
 supportCopyLimit=You have sent five today. Try again tomorrow.
 supportCopyTooBig=This is too large to send.
@@ -4264,6 +4262,13 @@ keysAtExportable=On a Page, a {script}, or a {board} with Sheets
 keysAtExport=In the Export window
 keysAtListRow=On a row in a list
 keysAtOpenWindow=In any window or menu
+# PIECE O (MOBILE-B, Dec 25)
+settingsHeadWriting=Writing
+settingsHeadAi=AI
+settingsHeadPages=Pages
+settingsYourAccount=Your Account
+settingsPromptsByAi=Free Write Prompts by AI
+settingsNoErasing=No Erasing in Free Write
 exportCbz=Comic Book File
 exportCbzFor=For a Comic Reader
 exportGoCbz=Export Comic Book File

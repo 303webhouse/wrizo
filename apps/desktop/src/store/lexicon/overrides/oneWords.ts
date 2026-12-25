@@ -223,7 +223,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgReplaceAll: 'Replace all {n} in this Page',
   reorgReplacedMany: 'Replaced {n} in this Page: “{q}” is now “{with}”.',
   plainTrackerSwitch: { f: 'Use the theme\'s meter' },
-  reorgDefaults: 'Page Defaults · Every Page',
+  reorgDefaults: 'Page Defaults',
   reorgTypewriter: 'Typewriter mode',
   reorgNoProjectHeading: 'Writing on the Shelf',
   reorgFile: { a: 'Put {name} in a project…', f: 'File {name} to a project…' },
@@ -605,6 +605,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgPubBack: 'Back to Writing',
   settingsPrivacy: 'Privacy Notice',
   settingsRailNames: 'Names on Icons',   // one switch for the rail, the Edge and a Board's strip (Fable, Dec 25; it read 'Rail Names')
+  settingsOfferNames: 'Offer to Connect a Name I Type',
   settingsFadeMenus: 'Fade the Menus While I Type',
   importPickTitle: 'Which project?',
   importPickNone: 'No projects yet — begin a project first.',
