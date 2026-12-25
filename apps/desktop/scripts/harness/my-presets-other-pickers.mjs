@@ -19,6 +19,8 @@
 // Run (the Actions harness):  node apps/desktop/scripts/harness/my-presets-other-pickers.mjs
 process.env.WS_REORG = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
+const { openBoardPresets } = await import('./presets-b/board-door.mjs');
 // SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
 // and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
 import { newMine, newMineDoor, newHasMine, shutNew } from './one-list/doors.mjs';
@@ -74,8 +76,10 @@ const shut = async (app) => { if (await has(app, '[data-my-presets]')) { await a
 // ---- the Plan tab
 async function openPlanList(app, id) {
   await open(app, id);
-  if (!await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) { await press(app, '.wz-tutor-grip'); await sleep(500); }
-  await press(app, '#wz-tutor-tab-plan');
+  // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge (scripts/menu-at.mjs), and a Board with squares on its edges has its Presets on the preset square). As it stood:
+  //> if (!await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) { await press(app, '.wz-tutor-grip'); await sleep(500); }
+  //> await press(app, '#wz-tutor-tab-plan');
+  await menuAt(app, 'right', 'plan');
   await app.waitFor("!!document.querySelector('[data-back-plan]')", { label: 'the Plan tab', timeout: 10000 }).catch(() => {});
   await sleep(400);
   if (!await has(app, '[data-plan-preset-list]')) await press(app, '[data-plan-presets]');
@@ -93,9 +97,11 @@ const BOARD_READY = "!!document.querySelector('.board-canvas')";
 async function openWindow(app, id) {
   await open(app, id, BOARD_READY);
   if ((await app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || 'open'")) !== 'open') { await press(app, '.show-as-btn[data-view="open"]'); await open(app, id, BOARD_READY); }
-  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip');
-  await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); b?.setAttribute('data-op-presets', ''); return null; })()");
-  await press(app, '[data-op-presets]', 900);
+  // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge (scripts/menu-at.mjs), and a Board with squares on its edges has its Presets on the preset square). As it stood:
+  //> if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip');
+  //> await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); b?.setAttribute('data-op-presets', ''); return null; })()");
+  //> await press(app, '[data-op-presets]', 900);
+  await openBoardPresets(app, (sel, ms) => press(app, sel, ms));
   return has(app, '[data-board-presets]');
 }
 const openBoardBox = async (app, id) => { await openWindow(app, id); await press(app, '[data-bp-mine]', 900); return has(app, '[data-my-presets]'); };

@@ -50,11 +50,20 @@ await withHarness(async (app) => {
     await wait("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.board-canvas')", 20000);
     await wait("!document.querySelector('.wz-splash')", 15000);
     await sleep(700);
-    const from = await ev("[...document.querySelectorAll('.wz-sliver-grip')].some((e) => e.getBoundingClientRect().width > 0) ? '.wz-sliver-grip' : \".nomad-door[data-side='left']\"");
-    if (from !== '.wz-sliver-grip') await wait(`!!document.querySelector(${J(from)})`, 6000);
-    if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(from, 900);
-    await ev("(() => { const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-keys-door', ''); return !!b; })()");
-    await press('[data-keys-door]', 900);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board with squares on its edges has its Presets on the preset square; where none is drawn, the lines as they stood). As they stood:
+    //> const from = await ev("[...document.querySelectorAll('.wz-sliver-grip')].some((e) => e.getBoundingClientRect().width > 0) ? '.wz-sliver-grip' : \".nomad-door[data-side='left']\"");
+    //> if (from !== '.wz-sliver-grip') await wait(`!!document.querySelector(${J(from)})`, 6000);
+    //> if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(from, 900);
+    //> await ev("(() => { const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-keys-door', ''); return !!b; })()");
+    //> await press('[data-keys-door]', 900);
+    if (await ev("!!document.querySelector('[data-board-edge=preset]')")) await press('[data-board-edge="preset"]', 900);
+    else {
+      const from = await ev("[...document.querySelectorAll('.wz-sliver-grip')].some((e) => e.getBoundingClientRect().width > 0) ? '.wz-sliver-grip' : \".nomad-door[data-side='left']\"");
+      if (from !== '.wz-sliver-grip') await wait(`!!document.querySelector(${J(from)})`, 6000);
+      if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(from, 900);
+      await ev("(() => { const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-keys-door', ''); return !!b; })()");
+      await press('[data-keys-door]', 900);
+    }
     if (!(await ev(`!!document.querySelector(${J(CARD)})`))) await press('.deck-wizard-dialog [data-door="script"]', 700);
     return (await up()) && (await ev(`!!document.querySelector(${J(CARD)})`));
   };

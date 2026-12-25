@@ -120,7 +120,9 @@ await withHarness(async (app) => {
   const born = await ev(ROWS);
   const board = await ev(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((x) => x.pageType === 'board' && x.text === 'People'); return e.map((b) => b.boxes.filter((c) => c.kind === 'text').map((c) => [c.text, c.cardKind])); })()`);
   ok('N with no Board the empty words say what makes one show; + beside Characters makes a Board named People, says so, and lists the Card',
-    bare.people.length === 0 && bare.empty.length === 2 && J(board) === J([[['Mara', 'person']]]) && /Added to People, a new Board\./.test(born.said) && J(born.people) === J([['Mara', '', '2 Scenes']]), { bare: bare.empty, board, born: { said: born.said, people: born.people }, missed });
+    // SUPERSEDED (PRESETS-B, Dec 25: an empty list says nothing now, its + is the way in (the menu review, rule 3; piece Q)). As it stood:
+    //> bare.people.length === 0 && bare.empty.length === 2 && J(board) === J([[['Mara', 'person']]]) && /Added to People, a new Board\./.test(born.said) && J(born.people) === J([['Mara', '', '2 Scenes']]), { bare: bare.empty, board, born: { said: born.said, people: born.people }, missed });
+    bare.people.length === 0 && bare.empty.length === 0 && J(board) === J([[['Mara', 'person']]]) && /Added to People, a new Board\./.test(born.said) && J(born.people) === J([['Mara', '', '2 Scenes']]), { bare: bare.empty, board, born: { said: born.said, people: born.people }, missed });
   // her Project holds another set: a Page with its own Board, and a Board of the Project's own (Fable, Dec 23, 8:41 pm: the Names tab and a script's Facts read every Board of the Project)
   const elsewhere = (first) => ev(`(() => { const W = window; const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === ${J(first)}); const d = W.wrizoCreateDrawer('Harbour'); W.wrizoSetProjectDrawer(e.projectId, d.id);
     const other = W.wrizoCreateProject('Side Story'); W.wrizoSetProjectDrawer(other.id, d.id);

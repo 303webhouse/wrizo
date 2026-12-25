@@ -6,7 +6,9 @@
 //   ROWS  a card never lands on another: no two dealt cards of one deal overlap (a taller card must push the row under it down)
 // A deal goes through the app's own door: a board's sliver, "From a deck...", the deck's row, the count option. Browser: needs a box turn (or Actions).
 // Run: node scripts/harness/reorg-presets-b-cards-fit.mjs   (from apps/desktop; WS_BOX_TURN required, or a hosted runner)
-import { openDoorFor } from './presets-b/board-door.mjs';
+// SUPERSEDED (PRESETS-B, Dec 25: the way in stands in the helper too). As it stood:
+//> import { openDoorFor } from './presets-b/board-door.mjs';
+import { openDoorFor, CLICK_PRESETS } from './presets-b/board-door.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
@@ -49,10 +51,12 @@ const deal = async (app, theme, deckId, optionId) => {
   await app.reload();
   try { await app.waitFor("!!document.querySelector('.board-canvas')", { label: 'the board', timeout: 15000 }); } catch { return false; }
   await sleep(900);
-  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(500); }
+  // SUPERSEDED (PRESETS-B, Dec 25: a Board has no Tools handle now; its Presets is the square on its edge (Fable, 9:22 am)). As it stood:
+  //> if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(500); }
   // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
   // await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn, button')].find((x) => /^\\s*From a deck/i.test(x.textContent || '')); if (b) b.click(); return null; })()"); await sleep(600);
-  await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn, button')].find((x) => /^\\s*From a Preset/i.test(x.textContent || '')); if (b) b.click(); return null; })()"); await sleep(600);
+  //> await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn, button')].find((x) => /^\\s*From a Preset/i.test(x.textContent || '')); if (b) b.click(); return null; })()"); await sleep(600);
+  await app.evalJs(CLICK_PRESETS); await sleep(600);
   try { await app.waitFor("!!document.querySelector('.deck-wizard-dialog')", { label: 'the deck wizard', timeout: 8000 }); } catch { return false; }
   await sleep(500);
   await app.evalJs(openDoorFor(deckId));   // PRESETS-B, Dec 4: a Board's picker stands as doors (Fable, Dec 4, 5:05 pm), so a card is there only once its door is open

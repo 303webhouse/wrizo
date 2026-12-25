@@ -15,6 +15,7 @@ process.env.WS_MACHINA2 = 'default';
 process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
 const { presser } = await import('./visual-ink/press.mjs');
+const { openBoardPresets } = await import('./presets-b/board-door.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${typeof detail === 'string' ? detail : JSON.stringify(detail).slice(0, 900)}]` : ''}`); };
@@ -74,11 +75,13 @@ await withHarness(async (app) => {
     return out;
   };
   const deckDoor = async () => {
-    await press('.wz-sliver-grip', 900);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board with squares on its edges (piece H) has its Presets on the preset square; it has no Tools to open first). As it stood:
+    //> await press('.wz-sliver-grip', 900);
     // SUPERSEDED (Fable, Dec 4, 5:41 pm: the last old names read Presets, Guide and Card): the line as it stood, verbatim:
     // await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => x.textContent.trim() === 'From a deck…'); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
-    await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)…$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
-    await press('[data-vl-door]', 900);
+    //> await run(app, "const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^From a (deck|Preset)…$/.test(x.textContent.trim())); if (b) b.setAttribute('data-vl-door', ''); return !!b;");
+    //> await press('[data-vl-door]', 900);
+    await openBoardPresets(app, press);
     await press('.deck-wizard-dialog [data-door="visual"]', 500);   // PRESETS-B, Dec 4: the four stand behind the Visual door
   };
   // the last press of a preset, then the reload `after` ms later; returns what storage held between the two

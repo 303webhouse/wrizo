@@ -13,6 +13,7 @@
 //
 // Run:  node apps/desktop/scripts/harness/people-preset-live.mjs   (on the runner; a box turn on this machine)
 import { withHarness } from '../runtime-verify.mjs';
+const { hasPresetSquare } = await import('./presets-b/board-door.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
@@ -41,7 +42,9 @@ await withHarness(async (app) => {
     return true;
   };
 
-  const boot = async (theme, { size = [1366, 768], room = null, noAi = false } = {}) => {
+  // SUPERSEDED (PRESETS-B, Dec 25: the other looks are read as she gets them; with their old looks asked for, a Board has neither squares nor a handle). As it stood:
+  //> const boot = async (theme, { size = [1366, 768], room = null, noAi = false } = {}) => {
+  const boot = async (theme, { size = [1366, 768], room = null, noAi = false, asSheGets = false } = {}) => {
     await app.emulateDpr(1, size[0], size[1]);
     await app.goto('/');
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4');`
@@ -49,7 +52,9 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 20000 });
     await ev(`window.wrizoCreateJournalPage(${J({ id: 'pp-board', text: 'People of Corrow', createdAt: AT, source: 'page', origin: 'loose', pageType: 'board', boxes: BOXES })}); window.wrizoCreateJournalPage(${J({ id: 'pg-1', text: 'A page', createdAt: AT, source: 'page', origin: 'loose' })}); window.wrizoFlushNow && window.wrizoFlushNow(); null`);
-    await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/pp-board'); null`);
+    // SUPERSEDED (PRESETS-B, Dec 25: the other looks are read as she gets them; with their old looks asked for, a Board has neither squares nor a handle). As it stood:
+    //> await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/pp-board'); null`);
+    await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/?reorg=1${asSheGets ? '' : '&arbor2=0&flux3=0'}&plans=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/pp-board'); null`);
     await app.reload();
     // PARKED (PRESETS-B, Dec 22: the same: a Nomad Board may stand with its points and no handle). The former line, verbatim:
     //>await soft("!!document.querySelector('.board-canvas [data-box-id=\"h\"]') && !!document.querySelector('.wz-sliver-grip')", 20000);
@@ -61,6 +66,8 @@ await withHarness(async (app) => {
   };
   const toolsOpen = () => ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'");
   const openPresets = async () => {
+    // PRESETS-B, Dec 25: a Board with squares on its edges (piece H) has its Presets on the preset square; it has no Tools to open first: the press on the square, with no Tools under it (o.edge says which door it was)
+    if (await hasPresetSquare(app)) { const pressed = await press('[data-board-edge="preset"]', 900); const panel = await soft(`!!document.querySelector('${PANEL}')`, 8000); return { before: false, edge: true, pressed, panel, after: await toolsOpen() }; }
     // PARKED (PRESETS-B, Dec 22: Nomad's wide Board has no handle; the menu opens from its left point). The handle where there is one, the point where there is not. The former line, verbatim:
     //>if (!(await toolsOpen())) await press('.wz-sliver-grip', 700);
     if (!(await toolsOpen()) && !(await press('.wz-sliver-grip', 700))) await press(".nomad-door[data-side='left']", 900);
@@ -101,7 +108,9 @@ await withHarness(async (app) => {
       const did = await takeIt();
       const boxes = await saved();
       ok(`L [${tag}] the Board's menu closes under Presets; People and Houses stands in the Story door; pressing it adds the two kinds and no Card, and says so`,
-        worn.theme === 'machina' && worn.room === (room === 'day' ? 'light' : 'dark') && worn.w === size[0] && o.before && o.pressed && o.panel && !o.after
+        // SUPERSEDED (PRESETS-B, Dec 25: a Board with squares on its edges (piece H) has its Presets on the preset square; it has no Tools to open first). As it stood:
+        //> worn.theme === 'machina' && worn.room === (room === 'day' ? 'light' : 'dark') && worn.w === size[0] && o.before && o.pressed && o.panel && !o.after
+        worn.theme === 'machina' && worn.room === (room === 'day' ? 'light' : 'dark') && worn.w === size[0] && (o.before || o.edge) && o.pressed && o.panel && !o.after
         && !!c && c.name === 'People and Houses' && c.line === 'A Person Card and a House Card, linked into a family.' && c.makes === 'Adds two kinds of Card' && c.map === 5
         // PARKED (PRESETS-B, Dec 22: a Person has eight fields with Also Called). The former line, verbatim:
         //>&& did.shut && did.line === 'Person and House are ready: open a Card and choose its Kind.' && J(kinds(boxes)) === J(['house:House:3', 'person:Person:7']) && boxes.filter((b) => b.kind === 'text').length === 3 && (await cardsShown()) === was,
@@ -153,7 +162,9 @@ await withHarness(async (app) => {
   }
 
   for (const theme of ['flux', 'plateau', 'nomad']) {
-    const worn = await boot(theme);
+    // SUPERSEDED (PRESETS-B, Dec 25: the other looks are read as she gets them; with their old looks asked for, a Board has neither squares nor a handle). As it stood:
+    //> const worn = await boot(theme);
+    const worn = await boot(theme, { asSheGets: true });
     const o = await openPresets();
     await storyDoor();
     const n = await ev(`({ cards: document.querySelectorAll('${PANEL} .wz-bp-card').length, people: !!document.querySelector('${PANEL} [data-kinds-preset]') })`);
@@ -161,7 +172,9 @@ await withHarness(async (app) => {
     //>ok(`O [${theme}] the Board's menu closes under Presets, and there is no People and Houses`, worn.theme === theme && o.before && o.panel && !o.after && n.cards >= 8 && !n.people, { worn: worn.theme, o, n });
     // PARKED (PRESETS-B, Dec 22: Nomad has Plans now). The former line, verbatim:
     //>ok(`O [${theme}] [successor] the Board's menu closes under Presets; People and Houses stands where Plans does (Flux and Arbor), and not in Nomad`, worn.theme === theme && o.before && o.panel && !o.after && n.cards >= 8 && n.people === (theme !== 'nomad'), { worn: worn.theme, o, n });
-    ok(`O [${theme}] [Nomad successor] the Board's menu closes under Presets; People and Houses stands where Plans does (Flux, Arbor, and Nomad since Plans came to it)`, worn.theme === theme && o.before && o.panel && !o.after && n.cards >= 8 && n.people === true, { worn: worn.theme, o, n });
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board with squares on its edges (piece H) has its Presets on the preset square; it has no Tools to open first). As it stood:
+    //> ok(`O [${theme}] [Nomad successor] the Board's menu closes under Presets; People and Houses stands where Plans does (Flux, Arbor, and Nomad since Plans came to it)`, worn.theme === theme && o.before && o.panel && !o.after && n.cards >= 8 && n.people === true, { worn: worn.theme, o, n });
+    ok(`O [${theme}] [Nomad successor] the Board's menu closes under Presets; People and Houses stands where Plans does (Flux, Arbor, and Nomad since Plans came to it)`, worn.theme === theme && (o.before || o.edge) && o.panel && !o.after && n.cards >= 8 && n.people === true, { worn: worn.theme, o, n });
   }
 
   const project = async (theme) => {
