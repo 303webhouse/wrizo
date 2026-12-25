@@ -303,9 +303,6 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
   const open = (p: DocxPart): number => { const s = pageSetupOf(p.page); if (!pages.length || !sameSetup(pages[pages.length - 1], s)) pages.push(s); return pages.length - 1; };
   const ends: Block[] = [];
   const footnotes: Seg[][] = [], endnotes: Seg[][] = [];
-  // A POEM BEGINS A PAGE (Fable, Dec 25, 4:36 pm), as the count at the Page's foot has it (components/usePageBreaks.ts framesOf); the first Section stays under the title. A Section with a setup of its own begins one already
-  const poems = chosen.some((p) => p.poem);
-  let before = -1;
   for (const p of chosen) {
     const face = { font: p.face, points: p.size };
     const n = numbered(p, counters, real);
@@ -346,8 +343,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     body.push(...words.map((w) => (w.heading === 1 ? { ...w, mark: 'Keep' } : w)), ...foot);
     if (!name && body.length > from) body[from] = { ...body[from]!, mark: `Start${deep}` };
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
-    if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh || (poems && before === group && (p.poem || p.titlePage)) ? { fresh: true } : {}) };
-    if (body.length > from) before = group;
+    if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh ? { fresh: true } : {}) };
   }
   const tail = body.length;
   body.push(...ends);
