@@ -45,6 +45,12 @@
 .wz-p3-swatches, .wz-p3-chips{ display:flex; flex-wrap:wrap; gap:8px; }
 .wz-p3-swatch{ width:30px; height:30px; padding:0; border:1px solid var(--who-rule, rgba(0,0,0,.35)); border-radius:50%; cursor:pointer; }
 .wz-p3-swatch[aria-pressed='true']{ outline:3px solid var(--orange, #FF9900); outline-offset:2px; }
+.wz-p3-wear h3{ display:flex; align-items:center; gap:8px; }
+.wz-p3-lock{ display:grid; place-items:center; width:26px; height:26px; padding:0; border:0; background:none; color:inherit; cursor:pointer; opacity:.6; }
+.wz-p3-lock[aria-pressed='true']{ color:var(--orange, #FF9900); opacity:1; }   /* a shut padlock is her act */
+.wz-p3-tint{ align-self:center; margin-left:4px; }
+.wz-p3-tint[aria-expanded='true']{ outline:2px solid currentColor; outline-offset:2px; }
+.wz-p3-tints{ margin-top:8px; }
 .wz-p3-chip{ padding:8px 12px; border:1px solid var(--who-rule, currentColor); background:none; color:inherit; font:inherit; font-size:16px; cursor:pointer; }
 .wz-p3-chip[aria-pressed='true']{ border-color:var(--orange, #FF9900); box-shadow:inset 0 0 0 1px var(--orange, #FF9900); }
 .wz-p3-big{ display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:52px; border:1px solid var(--who-green, currentColor); background:none; color:inherit; font-family:var(--font-mono); font-weight:600; font-size:18px; cursor:pointer; }

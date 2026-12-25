@@ -158,6 +158,18 @@ await withHarness(async (app) => {
   ok('P11 the one she is making waits for her; the first of the six is hers; the tabs bring the picture near until she picks; a slider is gray until moved and its word puts it back; Keep',
     face.seen === 'head' && skin && rest.seen === 'whole' && rest.moved === false && rest.keep === 'Keep' && shaped.moved === true && shaped.weight === '0.9' && again.weight === '0.9' && again.moved === true && back.weight === '0.9' && put.weight === rest.weight && put.moved === false && stays === 'half' && own === 'true',
     { face, rest, shaped, again, back, put, stays, own });
+  // P14 (the wardrobe, Fable 6:15 pm): Legs and Feet rows; a piece pressed is worn; a row she locked stays through Random Person
+  await press('[data-p3-tab="clothes"]');
+  const bare = await settled();
+  await press('[data-p3-piece="legs:shorts"]'); await press('[data-p3-piece="feet:sandals"]');
+  const dressed = await settled();
+  await press('[data-p3-lock="legs"]'); await press('[data-p3-tint="legs"]'); await press('[data-p3-row="legs"] [data-p3-color="#3f5676"]');
+  await press('[data-p3-tab="people"]'); await press('[data-p3-anyone]', 500);
+  await soft("document.querySelectorAll('[data-p3-one] img').length >= 3", 'six, one locked', 60000);
+  await press('[data-p3-one="1"]', 900);
+  await press('[data-p3-tab="clothes"]');
+  const row = await ev("({ legs: document.querySelector('[data-p3-row=\"legs\"] .wz-p3-chip[aria-pressed=\"true\"]')?.getAttribute('data-p3-piece'), color: document.querySelector('[data-p3-tint=\"legs\"]')?.style.background, lock: document.querySelector('[data-p3-lock=\"legs\"]')?.getAttribute('aria-pressed') })");
+  ok('P14 a piece pressed is worn at once; a row she locked keeps its piece and color through Random Person', bare.sum !== dressed.sum && row.legs === 'legs:shorts' && row.lock === 'true' && /63, 86, 118/.test(row.color ?? ''), { row, drawn: [bare.sum, dressed.sum] });
   await press('[data-who-p3]', 600);
 
   await boot(2560, 1250, 'machina');

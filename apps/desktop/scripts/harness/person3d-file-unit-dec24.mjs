@@ -105,14 +105,17 @@ const MUTANTS = [
   ['the buffer is called by an address', mut('glb', 'buffers: [{ byteLength: length }] };', "buffers: [{ byteLength: length, uri: 'x.bin' }] };"), /^F1\b|^F5\b/],
   ['the whole has no name', mut('glb', '{ name: plainName(name), children:', "{ name: 'Person', children:"), /^F2\b/],
   ['two skins', mut('view', "colored(name, S, { rough: .6 });", "colored(name, S, { rough: .6, stuff: name === 'Hair' ? 'Skin' : name });"), /^F2\b/],
-  ['a garment with no name', mut('view', "shell(.17, s.cloth1, { name: 'Jerkin', ", 'shell(.17, s.cloth1, { '), /^F2\b/],
+  // PARKED (Dec 24, the wardrobe): mut('view', "shell(.17, s.cloth1, { name: 'Jerkin', ", 'shell(.17, s.cloth1, { ')
+  ['a garment with no name', mut('view', "shell(.17, over.color, { name: 'Jerkin', ", 'shell(.17, over.color, { '), /^F2\b/],
   ['in the body\'s own numbers, not meters', mut('parts', ') * 0.1;\n  const painted', ');\n  const painted'), /^F3\b/],
   ['her feet not at zero', mut('parts', '(i % 3 === 1 ? ground : 0)', '0'), /^F3\b/],
   ['a place with no way it faces', mut('parts', 's.positions.push(p[0], p[1], p[2]); s.normals.push(...u);', 's.positions.push(p[0], p[1], p[2]); s.normals.push(0, 0, 0);'), /^F4\b/],
   ['a date in the file', mut('glb', "asset: { version: '2.0', generator: 'Wrizo' }", "asset: { version: '2.0', generator: 'Wrizo', copyright: new Date().toISOString() }"), /^F5\b/],
-  ['nothing is cut', mut('view', 'cut ? keptBy(cut) : []', '[]'), /^F6\b/],
+  // PARKED (Dec 24, the wardrobe: shells are cut as they are made): mut('view', 'cut ? keptBy(cut) : []', '[]')
+  ['nothing is cut', mut('view', 'const own = keptBy(g.cut), N', 'const own = [], N'), /^F6\b/],
   ['zero is the body\'s ground, not the sole', mut('view', 'meshOf(S, name, low, look)', 'meshOf(S, name, this.ground, look)'), /^F3\b/],
-  ['the leggings end at a number of their own', mut('view', 'hem: legAt(3.4 - .08)', 'hem: -5.1'), /^F7\b/],
+  // PARKED (Dec 24, the wardrobe): mut('view', 'hem: legAt(3.4 - .08)', 'hem: -5.1')
+  ['the leggings end at a number of their own', mut('view', "name: 'Leggings', snug: .4, waist: 2.6, hem: tall(inBoot)", "name: 'Leggings', snug: .4, waist: 2.6, hem: -5.1"), /^F7\b/],
 ];
 const base = await checks();
 for (const [name, pass, detail] of base) { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}  [${JSON.stringify(detail ?? {}).slice(0, 600)}]`); }

@@ -1,5 +1,6 @@
 // PEOPLE IN 3D, THE WINDOW (INK; Fable's brief people-3d-brief-dec24.md §1). On the Character screen: the person stands where the figure stands, and the sliders come in at the right, over the lines and the
 // Timeline, in six tabs. Drawn only when something changed; nothing loops behind her writing; the graphics memory is given back when she leaves. Nothing is written until she presses Use as Portrait.
+import { OWN, ROWS, worn, type Row } from './wardrobe';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { DeskTermId } from '../../store/deskLexicon';
@@ -10,6 +11,15 @@ import { openView, type PersonView } from './open';
 import { DETAIL_TERM, TERMS } from './words';
 
 type Tab = 'people' | 'body' | 'face' | 'hair' | 'clothes' | 'mood';
+type TintKey = 'topColour' | 'feetColour' | 'headColour' | 'handsColour';
+const LEG_WORDS: readonly (readonly [string, DeskTermId])[] = [['none', 'p3wNone'], ['leggings', 'p3wLeggings'], ['trousers', 'p3wTrousers'], ['shorts', 'p3wShorts'], ['shortskirt', 'p3wShortSkirt'], ['longskirt', 'p3wLongSkirt']];
+const FEET_WORDS: readonly (readonly [string, DeskTermId])[] = [['none', 'p3wNone'], ['tallboots', 'p3wTallBoots'], ['ankleboots', 'p3wAnkleBoots'], ['shoes', 'p3wShoes'], ['sandals', 'p3wSandals']];
+const Padlock = ({ shut }: { shut: boolean }) => (
+  <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+    <rect x="3" y="7" width="10" height="7.5" rx="1" fill={shut ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.4" />
+    <path d={shut ? 'M5.5 7V5a2.5 2.5 0 0 1 5 0v2' : 'M5.5 7V5a2.5 2.5 0 0 1 5 0'} fill="none" stroke="currentColor" strokeWidth="1.4" />
+  </svg>
+);
 // far to near, so the picture comes in once (the Wrizors; Fable, Dec 24, 3:48 pm)
 const TABS: readonly Tab[] = ['people', 'body', 'clothes', 'face', 'hair', 'mood'];
 // THE PICTURE COMES AS NEAR AS THE TAB NEEDS; once she has picked a view herself it stays
@@ -170,7 +180,7 @@ export default function PersonWindow({ t, who, open, value, name, panel, closer 
       const own = small.current;
       if (turn !== round.current || !own) return;
       // THE FIRST IS ALWAYS HER OWN, so a press on another never loses the one she was shaping (as the tray keeps hers first)
-      const one = i === 0 ? copy(state.current) : anyone(Math.random, state.current.picture);
+      const one = i === 0 ? copy(state.current) : locked(anyone(Math.random, state.current.picture));
       const mine = i === 0 ? { ...moved.current } : undefined;
       own.view.make(one, 'all'); own.view.dress(one.picture); own.view.fine(true); own.view.look('half', { angle: 0.36 }); own.view.draw();
       const url = own.canvas.toDataURL('image/png');
@@ -208,6 +218,30 @@ export default function PersonWindow({ t, who, open, value, name, panel, closer 
   // somebody else altogether, in the look she is seeing them in
   const whole = (next: PersonState, mine: Record<string, number> = {}) => { moved.current = { ...mine }; change('all', (p) => { Object.assign(p, copy(next), { picture: p.picture }); if (next.grey === undefined) delete p.grey; }); };
 
+  // THE WARDROBE, row by row (Fable's wardrobe-3d-brief-dec24.md): None first, the row's color at its end, and a padlock as in the tray, so Random Person changes the rest
+  const [locks, setLocks] = useState<ReadonlySet<Row>>(new Set());
+  const [tinting, setTinting] = useState<Row | null>(null);
+  const colorRow = (row: Row, c: string) => change('all', (p) => { const now = worn(p)[row]; p[row] = now.piece; const own = OWN[row]; if (own) p[own] = c; else p[`${row}Colour` as TintKey] = (CLOTHS as readonly string[]).indexOf(c) + 1; });
+  const wear = (row: Row, term: DeskTermId, list: readonly (readonly [string, DeskTermId])[]) => {
+    const now = worn(s)[row], shut = locks.has(row);
+    return (
+      <div key={row} className="wz-p3-group wz-p3-wear" role="group" aria-label={t(term)} data-p3-row={row}>
+        <h3>{t(term)}<button type="button" className="wz-p3-lock" data-p3-lock={row} aria-pressed={shut} aria-label={`${t(shut ? 'diceUnlock' : 'diceLock')}: ${t(term)}`} title={`${t(shut ? 'diceUnlock' : 'diceLock')}: ${t(term)}`} onClick={() => setLocks((was) => { const next = new Set(was); if (!next.delete(row)) next.add(row); return next; })}><Padlock shut={shut} /></button></h3>
+        <div className="wz-p3-chips">
+          {list.map(([piece, word]) => <button key={piece} type="button" className="wz-p3-chip" data-p3-piece={`${row}:${piece}`} aria-pressed={now.piece === piece} onClick={() => change('all', (p) => { p[row] = piece; })}>{t(word)}</button>)}
+          {now.piece !== 'none' && <button type="button" className="wz-p3-swatch wz-p3-tint" data-p3-tint={row} style={{ background: now.color }} aria-expanded={tinting === row} aria-label={`${t('p3wColor')}: ${t(term)}`} title={`${t('p3wColor')}: ${t(term)}`} onClick={() => setTinting((v) => (v === row ? null : row))} />}
+        </div>
+        {tinting === row && <div className="wz-p3-swatches wz-p3-tints">{CLOTHS.map((c, i) => <button key={c} type="button" className="wz-p3-swatch" data-p3-color={c} style={{ background: c }} aria-label={`${t('p3wColor')} ${i + 1}`} title={`${t('p3wColor')} ${i + 1}`} aria-pressed={now.color === c} onClick={() => colorRow(row, c)} />)}</div>}
+      </div>
+    );
+  };
+  /** somebody new keeps what she has locked: the same piece in the same color */
+  const locked = (next: PersonState): PersonState => {
+    const mine = worn(state.current);
+    for (const row of locks) { next[row] = mine[row].piece; const own = OWN[row], c = mine[row].color; if (own) next[own] = c; else next[`${row}Colour` as TintKey] = (CLOTHS as readonly string[]).indexOf(c) + 1; }
+    return next;
+  };
+
   const tabs: Record<Tab, () => ReactNode> = {
     people: () => <>
       <button type="button" className="wz-p3-big" data-p3-anyone="" onClick={() => { void lay(); }}><Die /><span>{t('p3Anyone')}</span></button>
@@ -234,7 +268,8 @@ export default function PersonWindow({ t, who, open, value, name, panel, closer 
       {chips('p3Beard', BEARDS, TERMS.beard, s.beard, (p, k) => { p.beard = k; })}{slider('p3BeardLength', s.beardLength, (p, v) => { p.beardLength = v; }, 0, 1, 'all')}
     </>,
     clothes: () => <>
-      {chips('p3Outfit', OUTFITS, TERMS.outfit, s.outfit, (p, k) => { p.outfit = k; })}
+      {chips('p3Outfit', OUTFITS, TERMS.outfit, s.outfit, (p, k) => { p.outfit = k; for (const row of ROWS) p[row] = 'set'; p.topColour = 0; p.feetColour = 0; p.headColour = 0; p.handsColour = 0; })}
+      {wear('legs', 'p3wLegs', LEG_WORDS)}{wear('feet', 'p3wFeet', FEET_WORDS)}
       {swatches('p3Main', CLOTHS, s.cloth1, (p, c) => { p.cloth1 = c; })}{swatches('p3Second', CLOTHS, s.cloth2, (p, c) => { p.cloth2 = c; })}{swatches('p3Trim', CLOTHS, s.cloth3, (p, c) => { p.cloth3 = c; })}
     </>,
     mood: () => <>

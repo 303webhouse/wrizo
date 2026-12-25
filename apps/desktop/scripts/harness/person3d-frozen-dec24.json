@@ -79,7 +79,18 @@
   "Hands",
   "Smile",
   "Brows Down to Up",
-  "Eyes Narrow to Wide"
+  "Eyes Narrow to Wide",
+  "top",
+  "legs",
+  "over",
+  "feet",
+  "back",
+  "head",
+  "hands",
+  "topColour",
+  "feetColour",
+  "headColour",
+  "handsColour"
  ],
  "skins": [
   "#f1d2bd",
@@ -134,7 +145,19 @@
   "#d8ccb2",
   "#8f6a2f",
   "#3c352c",
-  "#1f1c1b"
+  "#1f1c1b",
+  "#e9e6df",
+  "#3f5676",
+  "#6f747a",
+  "#3d2819",
+  "#4a2f1d",
+  "#a9adb3",
+  "#2f2c2a",
+  "#33241a",
+  "#2f2118",
+  "#3a2417",
+  "#d9b765",
+  "#8d9197"
  ],
  "styles": [
   "loose",
@@ -178,5 +201,68 @@
   "ink",
   "painted",
   "stone"
+ ],
+ "tops": [
+  "set",
+  "none",
+  "tunic",
+  "shirt",
+  "tshirt",
+  "bodice",
+  "wrap",
+  "sweater",
+  "breastplate"
+ ],
+ "legs": [
+  "set",
+  "none",
+  "leggings",
+  "trousers",
+  "shorts",
+  "shortskirt",
+  "longskirt"
+ ],
+ "overs": [
+  "set",
+  "none",
+  "jerkin",
+  "jacket",
+  "longcoat",
+  "robe",
+  "suitjacket"
+ ],
+ "feet": [
+  "set",
+  "none",
+  "tallboots",
+  "ankleboots",
+  "shoes",
+  "sandals"
+ ],
+ "backs": [
+  "set",
+  "none",
+  "cloak",
+  "hoodcloak",
+  "scarf",
+  "pack"
+ ],
+ "heads": [
+  "set",
+  "none",
+  "widehat",
+  "cap",
+  "hoodup",
+  "helm",
+  "crown",
+  "headband"
+ ],
+ "hands": [
+  "set",
+  "none",
+  "gloves",
+  "belt",
+  "sash",
+  "pauldrons"
  ]
 }

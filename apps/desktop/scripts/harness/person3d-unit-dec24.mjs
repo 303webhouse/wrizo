@@ -36,7 +36,7 @@ const data = (() => {
   } catch { return null; }
 })();
 
-const listsOf = (N) => ({ places: N.PLACES.map((p) => p.name), skins: N.SKINS, hairs: N.HAIRS, eyes: N.EYES, cloths: N.CLOTHS, styles: N.STYLES, beards: N.BEARDS, outfits: N.OUTFITS, horns: N.HORNS, stances: N.STANCES, looks: N.LOOKS });
+const listsOf = (N) => ({ places: N.PLACES.map((p) => p.name), skins: N.SKINS, hairs: N.HAIRS, eyes: N.EYES, cloths: N.CLOTHS, styles: N.STYLES, beards: N.BEARDS, outfits: N.OUTFITS, horns: N.HORNS, stances: N.STANCES, looks: N.LOOKS, tops: N.TOPS, legs: N.LEGS, overs: N.OVERS, feet: N.FEET, backs: N.BACKS, heads: N.HEADS, hands: N.HANDS });
 if (process.argv.includes('--freeze')) { fs.writeFileSync(FROZEN, JSON.stringify(listsOf(load(SRC)), null, 1) + '\n'); console.log('frozen'); process.exit(0); }
 const frozen = (() => { try { return JSON.parse(fs.readFileSync(FROZEN, 'utf8')); } catch { return null; } })();
 

@@ -12,12 +12,22 @@ export interface PersonState {
   hair: string; hairColour: string; hairLength: number; curl: number; volume: number; part: number; tuck: number; grey?: number; brows: number;
   beard: string; beardLength: number; outfit: string; cloth1: string; cloth2: string; cloth3: string; horns: string; tusks: number;
   stance: Stance; yaw: number; tilt: number; nod: number; picture: Look; seed: number;
+  /** THE WARDROBE (Fable, Dec 24, 6:15 pm): a piece for each row ('set': as the outfit has it), and a color for the four rows that have none of their own (0: the set's; else a place in CLOTHS, counted from 1) */
+  top: string; legs: string; over: string; feet: string; back: string; head: string; hands: string; topColour: number; feetColour: number; headColour: number; handsColour: number;
 }
 
 export const SKINS = ['#f1d2bd', '#e6c4a8', '#d9a982', '#c98f6b', '#a86f49', '#8a5638', '#6e4029', '#4e2c1c', '#8f9c6a', '#6f7f4e', '#8c3f3a', '#5f6f86', '#a59ab8', '#c9c4bd'] as const;
 export const HAIRS = ['#120c09', '#2a1a12', '#3a2416', '#5a3a22', '#7a4a26', '#8a3f1a', '#b0702f', '#c9b489', '#e4d9c2', '#8d8a86', '#d8d6d2', '#2f4a5a', '#5a2a4a'] as const;
 export const EYES = ['#3a2413', '#6b4a2b', '#8a6a35', '#5f8f6a', '#5d7f94', '#8fa3b0', '#c08a2a', '#7a2f2f'] as const;
-export const CLOTHS = ['#5b6b4a', '#2f4a46', '#2f4a5a', '#26333f', '#4a3550', '#5a2a22', '#7a2f28', '#a6896a', '#d8ccb2', '#8f6a2f', '#3c352c', '#1f1c1b'] as const;
+export const CLOTHS = ['#5b6b4a', '#2f4a46', '#2f4a5a', '#26333f', '#4a3550', '#5a2a22', '#7a2f28', '#a6896a', '#d8ccb2', '#8f6a2f', '#3c352c', '#1f1c1b', '#e9e6df', '#3f5676', '#6f747a', '#3d2819', '#4a2f1d', '#a9adb3', '#2f2c2a', '#33241a', '#2f2118', '#3a2417', '#d9b765', '#8d9197'] as const;   // every color a set wears is here, so a locked row keeps it
+// the wardrobe's rows, each a list that only ever grows at its end; the first is 'as the set has it', the second nothing
+export const TOPS = ['set', 'none', 'tunic', 'shirt', 'tshirt', 'bodice', 'wrap', 'sweater', 'breastplate'] as const;
+export const LEGS = ['set', 'none', 'leggings', 'trousers', 'shorts', 'shortskirt', 'longskirt'] as const;
+export const OVERS = ['set', 'none', 'jerkin', 'jacket', 'longcoat', 'robe', 'suitjacket'] as const;
+export const FEET = ['set', 'none', 'tallboots', 'ankleboots', 'shoes', 'sandals'] as const;
+export const BACKS = ['set', 'none', 'cloak', 'hoodcloak', 'scarf', 'pack'] as const;
+export const HEADS = ['set', 'none', 'widehat', 'cap', 'hoodup', 'helm', 'crown', 'headband'] as const;
+export const HANDS = ['set', 'none', 'gloves', 'belt', 'sash', 'pauldrons'] as const;
 export const STYLES = ['loose', 'bob', 'short', 'swept', 'tail', 'bun', 'braid', 'coils', 'crest', 'crop', 'bald'] as const;
 export const BEARDS = ['none', 'stubble', 'moustache', 'goatee', 'full'] as const;
 export const OUTFITS = ['traveller', 'robe', 'gown', 'plate', 'worker'] as const;
@@ -42,6 +52,7 @@ export const fresh = (): PersonState => ({
   sex: 0.5, age: 0.25, muscle: 0.5, weight: 0.5, height: 0.5, eth: [1, 1, 1], d: {}, skin: SKINS[3], lips: 0.5, flush: 0.5, freckles: 0, eye: EYES[1],
   hair: 'loose', hairColour: HAIRS[2], hairLength: 1, curl: 0, volume: 0.5, part: 0.22, tuck: 0, brows: 0.6, beard: 'none', beardLength: 0.4, outfit: 'traveller',
   cloth1: CLOTHS[0], cloth2: CLOTHS[10], cloth3: CLOTHS[6], horns: 'none', tusks: 0, stance: 'easy', yaw: 0.1, tilt: 0.03, nod: 0, picture: 'ink', seed: 3,
+  top: 'set', legs: 'set', over: 'set', feet: 'set', back: 'set', head: 'set', hands: 'set', topColour: 0, feetColour: 0, headColour: 0, handsColour: 0,
 });
 
 // one place in the list: how it is read out of a person and put back. Numbers are kept as hundredths; a choice as its place in its list.
@@ -56,6 +67,7 @@ const pick = (name: string, key: keyof PersonState, list: readonly string[]): Pl
   get: (s) => Math.max(0, list.indexOf(s[key] as string)),
   set: (s, v) => { if (list[v] !== undefined) (s as unknown as Record<string, string>)[key] = list[v]; },
 });
+const tint = (name: string, key: 'topColour' | 'feetColour' | 'headColour' | 'handsColour'): Place => ({ name, get: (s) => s[key], set: (s, v) => { if (v >= 0 && v <= CLOTHS.length) s[key] = v; } });
 const eth = (i: 0 | 1 | 2): Place => ({ name: `eth${i + 1}`, get: (s) => Math.round(s.eth[i] * 100), set: (s, v) => { s.eth[i] = Math.min(1, Math.max(0.01, v / 100)); } });
 const detail = (i: number): Place => ({
   name: DETAILS[i][0],
@@ -74,6 +86,9 @@ export const PLACES: readonly Place[] = [
   pick('stance', 'stance', STANCES), num('yaw', 'yaw', -0.6, 0.6), num('tilt', 'tilt', -0.3, 0.3), num('nod', 'nod', -0.35, 0.35), pick('look', 'picture', LOOKS),
   { name: 'seed', get: (s) => s.seed, set: (s, v) => { s.seed = Math.min(999, Math.max(1, v)); } },
   ...DETAILS.map((_, i) => detail(i)),
+  // the wardrobe (Fable, Dec 24, 6:15 pm): a person kept before it opens with all eleven fresh, which is 'as the outfit has it'
+  pick('top', 'top', TOPS), pick('legs', 'legs', LEGS), pick('over', 'over', OVERS), pick('feet', 'feet', FEET), pick('back', 'back', BACKS), pick('head', 'head', HEADS), pick('hands', 'hands', HANDS),
+  tint('topColour', 'topColour'), tint('feetColour', 'feetColour'), tint('headColour', 'headColour'), tint('handsColour', 'handsColour'),
   // NEW PLACES GO HERE, at the end, and nowhere else
 ];
 
