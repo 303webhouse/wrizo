@@ -13,6 +13,7 @@
 // WORDS   W1  "Find" is a lexicon key used in the source
 //
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/reorg-front-find.mjs
+import { OPEN_PANEL } from './find-panel-door.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -89,7 +90,9 @@ await withHarness(async (app) => {
   // ---- EDIT -------------------------------------------------------------------------------------------------------------------------------
   await openAt(app, 't-1', 'revise');
   const f2a = await app.evalJs(FIND);
-  await app.evalJs(click('[data-top-search]')); await sleep(700);
+  // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+  //> await app.evalJs(click('[data-top-search]')); await sleep(700);
+  await app.evalJs(OPEN_PANEL); await sleep(700);
   await app.evalJs(click('[data-search-reach="all"]')); await sleep(400);
   const before = await app.evalJs(SEARCH);
   await app.evalJs(click('.wz-sliver [data-front-find]')); await sleep(900);

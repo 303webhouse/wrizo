@@ -4575,3 +4575,6 @@ fbFactsMany={n} facts
 settingsFreePrompts=Free Write Prompts by AI
 fbOnPage=On this Page
 trashBoardEmpty=What you delete waits here.
+findInPage=Find in This Page
+keysFindOrDo=Find or Do
+keysAtNotFreeWrite=Everywhere but {freewrite}
