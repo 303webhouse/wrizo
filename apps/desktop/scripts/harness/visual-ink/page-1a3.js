@@ -158,7 +158,9 @@
     // ok('B2 [successor, 2.4]: the INK tab on a Board is the face and the whole Studio that is built (Brushes, Colour, Shapes), with no "Draw on a Board" door', J(rows()) === J(['brushes', 'colour', 'shapes']) && !q('.wz-ink-door'), { rows: rows() });
     // PARKED - SUPERSEDED (Fable, Dec 4, 11:12 am: a Board's Studio also has the Lettering row). The 2.1 successor, verbatim:
     // ok('B2 [successor, 2.1]: the INK tab on a Board is the face and the whole Studio that is built (Brushes, Colour, Shapes, Sheets), with no "Draw on a Board" door', J(rows()) === J(['brushes', 'colour', 'shapes', 'sheets']) && !q('.wz-ink-door'), { rows: rows() });
-    ok('B2 [successor, Dec 4]: the INK tab on a Board is the face and the whole Studio that is built (Brushes, Colour, Shapes, Lettering, Sheets), with no "Draw on a Board" door', J(rows()) === J(['brushes', 'colour', 'shapes', 'lettering', 'sheets']) && !q('.wz-ink-door'), { rows: rows() });
+    // PARKED (INK, Dec 25: Shapes and Lettering are rows she draws with, above the Studio). As it stood, verbatim:
+    //> ok('B2 [successor, Dec 4]: the INK tab on a Board is the face and the whole Studio that is built (Brushes, Colour, Shapes, Lettering, Sheets), with no "Draw on a Board" door', J(rows()) === J(['brushes', 'colour', 'shapes', 'lettering', 'sheets']) && !q('.wz-ink-door'), { rows: rows() });
+    ok('B2 [successor, Dec 25]: the INK tab on a Board is the face and the whole Studio that is built (Brushes, Colour, Shapes, Lettering, Sheets), with no "Draw on a Board" door', J(rows()) === J(['shapes', 'lettering', 'brushes', 'colour', 'sheets']) && !q('.wz-ink-door'), { rows: rows() });
     await v().setStudio(false);
 
     const sheet = q('.wz-board-ink-sheet'), canvas = q('.board-canvas');
