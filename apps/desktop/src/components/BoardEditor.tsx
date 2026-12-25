@@ -966,7 +966,10 @@ export function BoardEditor({ id }: { id: string }) {
     // it open on the next flip back to OPEN. Those two projections have their own
     // card affordances (OUTLINE edits text inline; STORYBOARD orders), so the card
     // simply arrives there.
-    if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart' || boardMode === 'web') setPopupBoxId(box.id);
+    // (Fable, Dec 25: it arrived as "Untitled" with no way to write in it, her place still on the button. The Storyboard holds the Card's window now, and in the Plan and the Walk her place is in the new one.)
+    if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart' || boardMode === 'web' || boardMode === 'storyboard') setPopupBoxId(box.id);
+    const into = boardMode === 'outline' ? `[data-outline-input="${box.id}"]` : boardMode === 'walk' ? '.walk-card [contenteditable], .walk-card textarea' : '';
+    if (into) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector<HTMLElement>(into)?.focus()));
     if (!free && boardMode === 'open') showFrom(box.id);
   };
 
@@ -2382,10 +2385,10 @@ export function BoardEditor({ id }: { id: string }) {
       </>
     )
     : boardMode === 'storyboard'
-      ? <StoryboardProjection dimmed={dimmed ?? undefined} boxes={boxes} setBoxes={setBoxes} labelFor={boxLabel} onEditText={commitText}
+      ? <><StoryboardProjection dimmed={dimmed ?? undefined} boxes={boxes} setBoxes={setBoxes} labelFor={boxLabel} onEditText={commitText}
           sceneWord={deckBoard ? sceneWordOf : undefined} onAddScenes={addScenes}
-          onAddLane={onAddLane}
-          beginnings={<BeginningsRow surface="projection" doors={beginningDoors} />} />
+          onAddLane={onAddLane} onOpen={(cardId) => { const b = boxesRef.current.find((x) => x.id === cardId); if (!b) return; if (b.sourceEntryId) travelToEntry(b.sourceEntryId); else setPopupBoxId(b.id); }}
+          beginnings={<BeginningsRow surface="projection" doors={beginningDoors} />} />{cardBox}</>
       : <OutlineProjection dimmed={dimmed ?? undefined} boxes={boxes} setBoxes={setBoxes} labelFor={boxLabel} onEditText={commitText}
           sceneWord={deckBoard ? sceneWordOf : undefined} onAddScenes={addScenes}
           presets={planPresets ? <PresetsMenu t={t} onPick={(p) => setBoxes((prev) => presetBoxes(prev, p, (k) => t(k), generateId).next)} /> : undefined}
@@ -2539,7 +2542,7 @@ export function BoardEditor({ id }: { id: string }) {
               .board-canvas-wrap rendered at ~2px. legacy's own
               board-page container caps at maxWidth:1100 (board wants more
               room than prose's 720/760 measure); mirrored here. */}
-          <div ref={areaRef} className="board-area" data-lane-strip={boardH && !holdsLand && boardMode !== 'open' ? '' : undefined} style={boardBox
+          <div ref={areaRef} className="board-area" data-lane-strip={boardH && boardMode !== 'open' ? '' : undefined} style={boardBox
             ? { width: boardBox.w - brushColumnPx, marginLeft: boardBox.l, marginRight: boardBox.r + brushColumnPx, flex: '0 0 auto', display: 'flex', flexDirection: 'column', position: 'relative' }
             : { width: 'min(100%, 1100px)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
             {/* W5 - a Deck completes: the theme's existing goal celebration, once (an overlay on the stage's top edge; it takes no room) */}
@@ -2549,7 +2552,7 @@ export function BoardEditor({ id }: { id: string }) {
                 matched={filterCards.filter(b => !dimmed?.has(b.id)).length} total={filterCards.length} gathers={boardMode === 'open'} tags={filterOpen ? tagsOnCards(filterCards) : []} />
             )}
             {boardContent}
-            {boardH && <BoardEdge strip={!holdsLand} lane={boardMode !== 'open'} top={boardMode === 'open' ? (wrapRef.current?.offsetTop ?? 0) + 14 : 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
+            {boardH && <BoardEdge strip={!holdsLand || boardMode !== 'open'} lane={boardMode !== 'open'} top={boardMode === 'open' ? (wrapRef.current?.offsetTop ?? 0) + 14 : 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
               onCard={() => { lineDown(); onAddCard(); }}
               onLine={() => { if (lineWaits || threadArmedFrom != null) lineDown(); else if (selectedIdRef.current && lineRef.current.from) lineRef.current.from(selectedIdRef.current); else { lineRef.current.wait = true; setLineWaits(true); } }}
               onDraw={() => { lineDown(); if (inkNow === 'ink') setBoardInstrument('text'); else openMenuAt('ink'); }}
