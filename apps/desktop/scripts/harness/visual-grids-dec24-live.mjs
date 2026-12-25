@@ -91,8 +91,8 @@ await withHarness(async (app) => {
   const mg = await grid('visual-manga', 'b-manga', 'Eight', 'manga-five');
   ok('G2: Manga Five: eight Sheets of five panels, two rows of four, the first at the right', mg.s.length === 8 && all(mg.panels, 5) && mg.c.length === 8 && mg.rows.length === 2 && right(mg.first), shape(mg));
   const yk = await grid('visual-yonkoma', 'b-yonkoma', 'Four', 'yonkoma');
-  const tall = (s) => inked(s).map((k) => Math.abs(k.shape.b.y - k.shape.a.y).toFixed(3));
-  ok('G3: Yonkoma: four Sheets of four equal panels down, the first at the right', yk.s.length === 4 && all(yk.panels, 4) && new Set(yk.s.flatMap(tall)).size === 1 && right(yk.first), shape(yk));
+  const tall = (s) => inked(s).map((k) => Math.abs(k.shape.b.y - k.shape.a.y));
+  ok('G3: Yonkoma: four Sheets of four equal panels down, the first at the right', yk.s.length === 4 && all(yk.panels, 4) && Math.max(...yk.s.flatMap(tall)) - Math.min(...yk.s.flatMap(tall)) < 0.001 && right(yk.first), { ...shape(yk), tall: yk.s.length ? tall(yk.s[0]) : [] });
   const sc = await grid('visual-scroll', 'b-scroll', 'Four', 'scroll-strip');
   ok('G4: Scroll Strip: four Sheets of three panels, one under the next, a note beside each', sc.s.length === 4 && all(sc.panels, 3) && sc.rows.length === 4 && new Set(sc.s.map((x) => x.x.toFixed(3))).size === 1 && sc.c.length === 4 && sc.c.every((n, i) => n.x > sc.s[i].x + sc.s[i].w && Math.abs(n.y - sc.s[i].y) < 0.001), shape(sc));
 
