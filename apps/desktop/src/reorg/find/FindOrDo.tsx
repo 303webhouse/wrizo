@@ -28,6 +28,7 @@ import { drawerOfEntry, worldHas, worldOn } from '../world/worldData';
 import type { LibraryItem } from '../doors/doorData';
 import { findInWork, type Found } from './findWork';
 import { opensHere } from './findHere';
+import { noAiOn } from '../../store/noAi';
 import './findOrDo.css';
 
 let shown = false;
@@ -110,8 +111,9 @@ const Marked = ({ text, at, len }: { text: string; at: number; len: number }) =>
 
 /** Press the way to a tool's home, then light it once. */
 function openHome(tool: FindTool): void {
-  const steps = [...(tool.press ?? [])];
-  const light = tool.light ?? steps[steps.length - 1];
+  const way = tool.elsewhere && tool.press && !document.querySelector(tool.press[0]) ? tool.elsewhere : tool;
+  const steps = [...(way.press ?? [])];
+  const light = way.light ?? steps[steps.length - 1];
   let tries = 0;
   const next = (): void => {
     const sel = steps[0];
@@ -121,13 +123,16 @@ function openHome(tool: FindTool): void {
       const handle = side ? document.querySelector<HTMLElement>(`${side}[aria-expanded="false"]`) : null;
       if (handle) { handle.click(); window.setTimeout(next, 220); return; }
       const el = document.querySelector<HTMLElement>(sel);
-      if (el) { if (el.getAttribute('aria-pressed') !== 'true' && el.getAttribute('aria-selected') !== 'true') el.click(); steps.shift(); }
+      if (el) { if (!['aria-pressed', 'aria-selected', 'aria-expanded'].some((a) => el.getAttribute(a) === 'true')) el.click(); steps.shift(); }
       else if ((tries += 1) > 20) return;
       window.setTimeout(next, 120);
       return;
     }
-    const lit = light ? document.querySelector<HTMLElement>(light) : null;
+    // not on this Page's menu as it stands (a story keeps five of its tools behind the eye at the foot): the eye is lit, and she opens it herself
+    const lit = light ? document.querySelector<HTMLElement>(light) ?? (tries > 8 ? document.querySelector<HTMLElement>('.wz-sliver-panel [data-eye][aria-pressed="false"]') : null) : null;
     if (!lit) { if ((tries += 1) <= 30) window.setTimeout(next, 120); return; }
+    const shut = lit.closest<HTMLElement>('[data-text-fold-body][hidden]');   // inside a shut fold: the fold opens first
+    if (shut) { steps.push(`[data-text-fold="${shut.dataset.textFoldBody}"]`); next(); return; }
     lit.classList.add('wz-lit-once');
     window.setTimeout(() => lit.classList.remove('wz-lit-once'), 1800);
   };
@@ -167,8 +172,10 @@ export function FindOrDo() {
   const library = useMemo(() => newList(t), [t]);
   const presets = open ? presetFinds(library, word) : [];
   const names = presets.length ? newNames(library) : {};
+  // a tool whose own name begins with what she typed stands before one that only knows the word ("rename": Rename Everywhere, then Tags)
+  const near = (x: FindTool): number => { const w = t(x.word).toLowerCase(); return w.startsWith(word) ? 0 : w.includes(word) ? 1 : x.everyday.some((e) => e.startsWith(word)) ? 2 : 3; };
   const tools = !open ? [] : (word.length < 2 ? FIRST.map((id) => FIND_TOOLS.find((x) => x.id === id)!)
-    : FIND_TOOLS.filter((x) => t(x.word).toLowerCase().includes(word) || x.everyday.some((w) => w.includes(word)))).filter((x) => opensHere(x, at_, hasWorld)).slice(0, 6);
+    : FIND_TOOLS.filter((x) => t(x.word).toLowerCase().includes(word) || x.everyday.some((w) => w.includes(word))).sort((a, b) => near(a) - near(b))).filter((x) => opensHere(x, at_, hasWorld) && !(x.ai && noAiOn())).slice(0, 6);
   // a tag's own name finds the tag (the panel's Tags holds Rename and merge)
   const tagWord = word.replace(/^#/, '');
   const tags = open && tagWord.length >= 2 && notesIn(theme) && opensHere(FIND_TOOLS.find((x) => x.id === 'tags')!, at_) ? tagList().filter((x) => x.key.includes(tagWord)).slice(0, 3) : [];

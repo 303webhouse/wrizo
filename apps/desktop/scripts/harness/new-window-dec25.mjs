@@ -8,6 +8,7 @@
 //   N7  Poem has its own door and is not in Story's list
 //   N8  Not Sure?: the Guide stands alone, and the point in the middle of each answer belongs to that answer, step after step (Fable, 6:02 am)
 //   N9  the Guide's Close comes back to New, and Escape shuts New
+//   N10 after Every Preset, and after Not Sure?, the first Esc goes back to the tiles and the second shuts the window (Fable, 6:50 am)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
@@ -98,10 +99,19 @@ await withHarness(async (app) => {
   await ev("document.querySelector('[data-new-tile=\"blank\"]')?.focus(); null");
   await app.key('Escape'); await sleep(600);
   ok('N9 the Guide\'s Close comes back to New, and Escape shuts New', closer && back && !(await ev("!!document.querySelector('[data-new-window]')")), { closer, back });
+  const esc = [];
+  for (const way of ['[data-new-every]', '[data-new-tile="unsure"]']) {
+    await openNew(); await press(way, 1200);
+    await app.key('Escape'); await sleep(700);
+    const first = await ev("!!document.querySelector('[data-new-window] [data-new-tile=blank]') && !document.querySelector('[data-guide-option]') && !document.querySelector('[data-new-search]')");
+    await app.key('Escape'); await sleep(700);
+    esc.push({ way, first, shut: !(await ev("!!document.querySelector('[data-new-window]')")) });
+  }
+  ok('N10 after Every Preset, and after Not Sure?, the first Esc goes back to the tiles and the second shuts the window', esc.every((e) => e.first && e.shut), esc);
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 700)}]`}`);
 const passed = checks.filter((c) => c.pass).length;
-const all = checks.length === 9 && passed === checks.length;
+const all = checks.length === 10 && passed === checks.length;
 console.log(all ? `NEW-WINDOW-DEC25 VERIFY: PASS (${checks.length} checks)` : `NEW-WINDOW-DEC25 VERIFY: FAIL - ${checks.length - passed}/${checks.length} failed`);
 process.exit(all ? 0 : 1);

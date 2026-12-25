@@ -22,6 +22,8 @@ import { routeForEntry } from '../../store/routeForEntry';
 import { getJournalEntry } from '../../store/persistence';
 import { closeNew, useNewAsk, type NewAsk } from './newAsk';
 import { backTo, makeBlank, makeBoard, makePreset, makeScript, makeTyped, pageInAddress, placeNow, startPick, where, type Making } from './make';
+import { plansOn } from '../../store/plansGate';
+import { useTheme } from '../../store/theme';
 import '../../styles/69-new-window.css';
 
 type Tile = 'blank' | 'story' | 'script' | 'poem' | 'paper' | 'work' | 'board' | 'unsure';
@@ -63,6 +65,8 @@ function Window({ ask }: { ask: NewAsk }) {
   const [only, setOnly] = useState<Group | null>(null);   // a tile's "More…" shows its own family alone
   const mine = useMyPresets(), myBoards = useMyBoardPresets();
   const mineCount = mine.length + myBoards.length;
+  // My Presets goes with the Plans switch (a device that asked for ?plans=0 has neither, as at the old doors)
+  const mineOn = plansOn(useTheme());
   const projects = useMemo(() => railProjects(''), []);
   const placeName = place === null ? t('nwOnItsOwn') : projects.find((p) => p.id === place)?.name ?? t('reorgUntitled');
   // the Board column holds the Visual presets too, as the old Boards list did (Fable, Dec 25, 5:01 am): a press makes the Board from it; what each makes is searched with its name, so "comic" finds Thumbnail Sheet, Manga Five and Scroll Strip as well
@@ -125,7 +129,7 @@ function Window({ ask }: { ask: NewAsk }) {
       <div className="wz-new-every">
         <input type="search" className="wz-new-search" data-new-search="" value={query} placeholder={t('nwSearch')} aria-label={t('nwSearch')} onChange={(e) => { setOnly(null); setQuery(e.target.value); }} />
         {/* My Presets stands here always, with its own door for bringing in a preset file, even when she has none (Fable, Dec 25, 5:30 am) */}
-        {!query.trim() && !only && (
+        {mineOn && !query.trim() && !only && (
           <div className="wz-new-mine" data-new-mine-row="">
             <button type="button" className="wz-new-link" data-new-mine="" onClick={() => setView('mine')}>{t('myPresets')}{mineCount > 0 && <span> {mineCount}</span>}</button>
             <button type="button" className="wz-new-link" data-new-bring="" onClick={() => { setBring(true); setView('mine'); }}>{t('myPresetBringIn')}</button>
@@ -188,7 +192,7 @@ function Window({ ask }: { ask: NewAsk }) {
           <button type="button" className="wz-new-link" data-new-import-notes="" onClick={() => { const from = pageInAddress(); closeNew(); navigate('/import-notes', from ? { state: { importFrom: from } } : undefined); }}>
             <Art d="M3 7h8l3 3h11v13H3zM14 13v7M10.500 16.500h7" size={16} />{t('reorgImportNotes')}
           </button>
-          {mineCount > 0 && <button type="button" className="wz-new-link" data-new-mine="" onClick={() => setView('mine')}>{t('myPresets')} <span>{mineCount}</span></button>}
+          {mineOn && mineCount > 0 && <button type="button" className="wz-new-link" data-new-mine="" onClick={() => setView('mine')}>{t('myPresets')} <span>{mineCount}</span></button>}
         </div>
       </>
     );
