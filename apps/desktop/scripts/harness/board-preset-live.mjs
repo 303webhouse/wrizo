@@ -89,9 +89,11 @@ const BOX = `(() => { const d = document.querySelector('[data-my-presets]'); if 
 async function openPresets(app, plans = '1') {
   await open(app, 'bl-board', plans);
   if ((await app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || 'open'")) !== 'open') { await press(app, '.show-as-btn[data-view="open"]'); await open(app, 'bl-board', plans); }
-  if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip');
-  await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); b?.setAttribute('data-bl-presets', ''); return null; })()");
-  await press(app, '[data-bl-presets]');
+  // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+  //> if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(app, '.wz-sliver-grip');
+  //> await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); b?.setAttribute('data-bl-presets', ''); return null; })()");
+  //> await press(app, '[data-bl-presets]');
+  await press(app, '[data-board-edge="preset"]');
 }
 const boardsNow = async (app) => (await app.evalJs(allJs())).filter((e) => e.pageType === 'board' && !e.deletedAt);
 

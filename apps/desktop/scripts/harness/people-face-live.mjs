@@ -206,6 +206,9 @@ await withHarness(async (app) => {
       const unkinded = await saved('hesper');
       ok('E: typing in the name is still the Card’s words, and the kind still changes (the face goes with it)', end && typed?.text === 'Hesper Oake the Elder' && gone && !unkinded?.cardKind, { typed: typed?.text, gone, kind: unkinded?.cardKind });
 
+      // SUPERSEDED (Dec 25, piece H: a Board's views are words; the Walk, the Outline, the Table and the Web stand under More), verbatim:
+      //> await press('.show-as-btn[data-view="table"]', 1100);
+      await ev("(() => { if (!document.querySelector('.show-as-btn[data-view=\"table\"]')) document.querySelector('[data-board-more]')?.click(); return true; })()"); await sleep(300);
       await press('.show-as-btn[data-view="table"]', 1100);
       await press('[data-table-row="jory"] .wz-ct-name', 1300);
       const table = await FACE();
