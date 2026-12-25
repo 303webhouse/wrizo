@@ -341,5 +341,5 @@ try {
 } catch (e) {
   ok('the run reached its end', false, String(e && e.message || e));
 }
-console.log(`${fails ? 'FAIL' : 'PASS'}  export-text-menu-dec25: ${count - fails}/${count}`);
+console.log(fails ? `\nEXPORT-TEXT-MENU-DEC25 VERIFY: FAIL - ${fails}/${count} failed` : `\nEXPORT-TEXT-MENU-DEC25 VERIFY: PASS (${count} checks)`);
 process.exit(fails ? 1 : 0);
