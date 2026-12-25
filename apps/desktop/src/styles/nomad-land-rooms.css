@@ -23,3 +23,8 @@
 :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .plain-tracker, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .wz-dictate{ --pt:var(--nomad-ink); color:var(--nomad-ink); }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .plain-tracker-tick{ background:var(--nomad-act); }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-foottool{ bottom:34px; }
+
+/* ---------- the rail's ring stood 1.6 px into the word under it, and the open sign's word went paler than its neighbors' (a poet's walk, Dec 25) ---------- */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-reorg-rail.wz-reorg-rail:not([data-rail-names='off']) .wz-strip-item:is(:hover, :focus-visible, .active, [aria-expanded='true']) > .wz-strip-glyph::after{ scale:.86; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-reorg-rail.wz-reorg-rail:not([data-rail-names='off']) .wz-strip-item > .wz-strip-label{ translate:0 1px; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-reorg-rail.wz-reorg-rail:not([data-rail-names='off']) .wz-strip-item:is(.active, [aria-expanded='true']) > .wz-strip-label{ color:var(--nomad-ink); }
