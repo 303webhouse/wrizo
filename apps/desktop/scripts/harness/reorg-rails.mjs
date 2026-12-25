@@ -316,7 +316,9 @@ await withHarness(async (app) => {
   for (const theme of THEMES) {
     await openPage(app, theme, false);
     const got = await captureSurfaces(app);
-    const bad = diffOf(got, theme);
+    // RETIRED 2026-12-25 (Fable, 6:50 am: the old look's Settings pop-out, which nobody has, draws the new rows; the Settings surface leaves O1 and O2). The line as it stood, verbatim; live successor below:
+    //> const bad = diffOf(got, theme);
+    const bad = diffOf(got, theme).filter((k) => k !== 'settings');
     // PARKED - SUPERSEDED (Nick, Dec 4: icons before words; the tone is a picture that carries its name). The original, verbatim:
     // ok(`O1 [${theme}]: switch OFF - the strip and its ${CATEGORIES.length} pop-outs are main's DOM exactly`, golden && bad.length === 0 && Object.keys(golden.surfaces[theme] || {}).length === CATEGORIES.length + 1, bad.join(','));
     ok(`O1 [${theme}]: switch OFF - the strip and its ${CATEGORIES.length} pop-outs are main's DOM exactly`, golden && bad.length === 0 && /class="mode-seg wz-tone-seg"/.test(String(got.theme)) && !/>(Light|Dark)<\/button>/.test(String(got.theme)) && Object.keys(golden.surfaces[theme] || {}).length === CATEGORIES.length + 1, bad.join(','));
@@ -333,7 +335,9 @@ await withHarness(async (app) => {
       // PARKED 2026-12-17 (TRUST, Notes slice 1: Notes replaced the Journal). The check as it stood, verbatim; live successor below:
       //> const badOn = diffOf(on, theme);
       // One ruled difference in Flux with the switch on: the switcher's last place is called by the Shelf door's own name, which is Orphans there and Unfiled with the switch off.
-      const badOn = diffOf(theme === 'flux' ? { ...on, drawers: String(on.drawers).split('data-place-id="journal">Orphans</button>').join('data-place-id="journal">Unfiled</button>') } : on, theme, true);
+      // RETIRED 2026-12-25 (Fable, 6:50 am: the old look's Settings pop-out, which nobody has, draws the new rows; the Settings surface leaves O1 and O2). The line as it stood, verbatim; live successor below:
+      //> const badOn = diffOf(theme === 'flux' ? { ...on, drawers: String(on.drawers).split('data-place-id="journal">Orphans</button>').join('data-place-id="journal">Unfiled</button>') } : on, theme, true);
+      const badOn = diffOf(theme === 'flux' ? { ...on, drawers: String(on.drawers).split('data-place-id="journal">Orphans</button>').join('data-place-id="journal">Unfiled</button>') } : on, theme, true).filter((k) => k !== 'settings');
       ok(`O2 [${theme}]: switch ON in ${theme} - still main's DOM exactly (the rail is Machina's alone)`, golden && badOn.length === 0, badOn.join(','));
     }
   }
