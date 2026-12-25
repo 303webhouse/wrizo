@@ -233,7 +233,9 @@ await withHarness(async (app) => {
   await press(app, '[data-guide-mine]', 900);
   const r1 = await look(app);
   ok('R1: the Projects guide\'s "My Presets" opens the one picker - the guide\'s first answers down the left, then Guide, My Presets under them and marked',
-    !!r1 && r1.title === 'Presets' && answers >= 6 && r1.doors.length >= answers + 1 && r1.doors[0] === 'Worldbuilding' && r1.doors.includes('Research') && r1.doors[r1.doors.length - 1] === 'Guide' && r1.mine && J(r1.current) === J(['mine']), J({ answers, r1 }));
+    // SUPERSEDED (PRESETS-B, Dec 25: "Guide" is "Not Sure?" in My Presets’ column, one name for one thing (Fable, 11:09 am)). As it stood:
+    //> !!r1 && r1.title === 'Presets' && answers >= 6 && r1.doors.length >= answers + 1 && r1.doors[0] === 'Worldbuilding' && r1.doors.includes('Research') && r1.doors[r1.doors.length - 1] === 'Guide' && r1.mine && J(r1.current) === J(['mine']), J({ answers, r1 }));
+    !!r1 && r1.title === 'Presets' && answers >= 6 && r1.doors.length >= answers + 1 && r1.doors[0] === 'Worldbuilding' && r1.doors.includes('Research') && r1.doors[r1.doors.length - 1] === 'Not Sure?' && r1.mine && J(r1.current) === J(['mine']), J({ answers, r1 }));
 
   before = J(await app.evalJs(ALL));
   await press(app, '[data-mine-door="research"]');

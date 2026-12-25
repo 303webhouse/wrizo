@@ -654,11 +654,15 @@ await withHarness(async (app) => {
   ok(`MUT-KF-TIMING the mockup bar's --fade-dur taken out while receding (${tm.barStrip}): KF-TIMING is RED (${T.mut} elements' timings differ from T2's)`,
     tm.barStrip === '2.8s' && T.mut >= 1, JSON.stringify({ barStrip: tm.barStrip, mut: T.mut }));
   const TS = { slow: tdiff(tm.slow, tm.t2Slow), mut: tdiff(tm.mutSlow, tm.t2Slow) };
-  ok(`KF-TIMING-SLOW the slow return after the 3-minute pause (back after ${Math.round((tm.slowAfterMs || 0) / 1000)} s): no --fade-dur on <html> (${JSON.stringify(tm.fSlow && tm.fSlow.html)}); the app's root and the mockup bar carry 120s (${tm.fSlow && tm.fSlow.root}/${tm.fSlow && tm.fSlow.bar}); every element's timings as with T2's <html> write (${TS.slow} differ)`,
-    tm.wSlowStart === 'true' && tm.wSlow !== 'true' && tm.slowAfterMs >= 170000 && tm.slowAfterMs <= 200000 && !!tm.fSlow && tm.fSlow.html === '' && tm.fSlow.root === '120s' && tm.fSlow.bar === '120s' && TS.slow === 0,
-    JSON.stringify({ TS, fSlow: tm.fSlow, writing: [tm.wSlowStart, tm.wSlow], afterMs: tm.slowAfterMs }));
-  ok(`MUT-KF-TIMING-SLOW the mockup bar's --fade-dur taken out during the slow return (${tm.barStripSlow}): KF-TIMING-SLOW is RED (${TS.mut} elements' timings differ from T2's)`,
-    tm.barStripSlow === '120s' && TS.mut >= 1, JSON.stringify({ barStripSlow: tm.barStripSlow, mut: TS.mut }));
+  // SUCCESSOR (POLISH, Dec 25: Fable's 2:08 patch takes the length off once the bars are on their way, so a menu she presses opens at its own pace; a transition keeps the length it began with, and
+  // menu-after-pause-dec25 P1 shows the return is still slow). The line and its mutant as they stood, verbatim:
+  //> ok(`KF-TIMING-SLOW the slow return after the 3-minute pause (back after ${Math.round((tm.slowAfterMs || 0) / 1000)} s): no --fade-dur on <html> (${JSON.stringify(tm.fSlow && tm.fSlow.html)}); the app's root and the mockup bar carry 120s (${tm.fSlow && tm.fSlow.root}/${tm.fSlow && tm.fSlow.bar}); every element's timings as with T2's <html> write (${TS.slow} differ)`,
+  //> tm.wSlowStart === 'true' && tm.wSlow !== 'true' && tm.slowAfterMs >= 170000 && tm.slowAfterMs <= 200000 && !!tm.fSlow && tm.fSlow.html === '' && tm.fSlow.root === '120s' && tm.fSlow.bar === '120s' && TS.slow === 0,
+  //> JSON.stringify({ TS, fSlow: tm.fSlow, writing: [tm.wSlowStart, tm.wSlow], afterMs: tm.slowAfterMs }));
+  //> ok(`MUT-KF-TIMING-SLOW the mockup bar's --fade-dur taken out during the slow return (${tm.barStripSlow}): KF-TIMING-SLOW is RED (${TS.mut} elements' timings differ from T2's)`,
+  //> tm.barStripSlow === '120s' && TS.mut >= 1, JSON.stringify({ barStripSlow: tm.barStripSlow, mut: TS.mut }));
+  ok(`KF-TIMING-SLOW [successor] during the slow return after the pause (back after ${Math.round((tm.slowAfterMs || 0) / 1000)} s) no --fade-dur stays behind: none on <html>, the app's root or the mockup bar`,
+    tm.wSlowStart === 'true' && tm.wSlow !== 'true' && tm.slowAfterMs >= 170000 && tm.slowAfterMs <= 200000 && !!tm.fSlow && !tm.fSlow.html && !tm.fSlow.root && !tm.fSlow.bar, JSON.stringify({ fSlow: tm.fSlow, writing: [tm.wSlowStart, tm.wSlow], afterMs: tm.slowAfterMs }));
   ok(`KF-TIMING-LAYER the page-break marks layer taken off and put back late: after the wait, two reads 900 ms apart name the same elements (${tdiff(late.a, late.b)} timings differ; every wait settled: ${tm.settles.every(Boolean)})`,
     late.kill === true && tm.settles.length >= 6 && tm.settles.every(Boolean) && tdiff(late.a, late.b) === 0, JSON.stringify({ kill: late.kill, a: late.a && late.a.length, b: late.b && late.b.length, settles: tm.settles }));
   ok(`MUT-KF-TIMING-LAYER with no wait after the layer is taken off, it arrives between the two reads and they cannot be compared (${late.bareA && late.bareA.length} then ${late.bareB && late.bareB.length} elements): RED`,
@@ -673,7 +677,8 @@ await withHarness(async (app) => {
   console.log('KF BUNDLE: ' + fix[0].before.bundle);
 }, { label: 'arbor-keyflip' });
 
-const WANT_CHECKS = 27;   // 25 + 2 for KF-TIMING-LAYER and its mutant (Dec 2, the late marks layer); before that: 23 with MUT-KF-FLIP-HAS-SP parked, +2 for its successor pair (Backspace strike, Nov 23); 24 before MUT-KF-FLIP-HAS-SP was parked (Nov 23, bug #110; its successor, a Backspace strike, adds one back when it is proven red). A check that never ran is a failure, never a quiet pass (10, + 7 for the second pass, + 1 for the third, + 3 for option (a), Nov 12, + 2 for the slow return, Nov 15, + 1 for the Space successor pair net of the parked MUT-KF-FLIP-HAS, Nov 19)
+//> const WANT_CHECKS = 27;   // 25 + 2 for KF-TIMING-LAYER and its mutant (Dec 2, the late marks layer); before that: 23 with MUT-KF-FLIP-HAS-SP parked, +2 for its successor pair (Backspace strike, Nov 23); 24 before MUT-KF-FLIP-HAS-SP was parked (Nov 23, bug #110; its successor, a Backspace strike, adds one back when it is proven red). A check that never ran is a failure, never a quiet pass (10, + 7 for the second pass, + 1 for the third, + 3 for option (a), Nov 12, + 2 for the slow return, Nov 15, + 1 for the Space successor pair net of the parked MUT-KF-FLIP-HAS, Nov 19)
+const WANT_CHECKS = 26;   // 27 until Dec 25: MUT-KF-TIMING-SLOW is parked above (the app takes the length off itself now, so the mutant has nothing left to take)
 const failed = checks.filter((c) => !c.pass);
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  -- ' + c.detail}`);
 const pass = checks.length === WANT_CHECKS && !failed.length;
