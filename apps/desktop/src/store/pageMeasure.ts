@@ -187,6 +187,8 @@ export class LetterPage {
   }
 
   destroy(): void { this.root.remove(); this.rows = []; this.units = []; this.lines = []; }
+  /** The family its lines are laid in, as her browser resolves it. */
+  get family(): string { return getComputedStyle(this.host).fontFamily; }
 
   /** Make the copy hold `lines`: only the rows between the unchanged head and tail are rebuilt, and only their units are forgotten. */
   setLines(lines: string[]): void {

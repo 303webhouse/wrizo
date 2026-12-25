@@ -380,7 +380,17 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     ro.observe(scroll);
     // a face that arrives after the breaks were measured (a cold start: they fell letters off until the Page was opened again; Fable, Dec 25): everything kept is forgotten and the walk runs again
     let faceT = 0;
-    const onFace = () => { clearTimeout(faceT); faceT = window.setTimeout(() => { if (dead) return; forgetLaid(); page?.destroy(); page = null; clear.at = -1; settle(); }, PAUSE_MS); };
+    // only for a face her Page wears (Fable, 12:34): the typeface list loads eleven at once, and a long draft is not walked again for those
+    const names = (s: string): string[] => s.split(',').map((x) => x.trim().replace(/^["']|["']$/g, '').toLowerCase()).filter((x) => x && !['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui'].includes(x) && !x.startsWith('var('));
+    const onFace = (e: Event) => {
+      const hers = new Set<string>();
+      if (page) for (const n of names(page.family)) hers.add(n);
+      for (const p of id ? docRun(id).parts : []) for (const n of names(familyOf(p.face))) hers.add(n);
+      const landed = (e as FontFaceSetLoadEvent).fontfaces;
+      if (landed && !landed.some((f) => names(f.family).some((n) => hers.has(n)))) return;
+      clearTimeout(faceT);
+      faceT = window.setTimeout(() => { if (dead) return; forgetLaid(); page?.destroy(); page = null; clear.at = -1; settle(); }, PAUSE_MS);
+    };
     document.fonts?.addEventListener('loadingdone', onFace);
     // a head, a foot or a number moves no line on screen, so no observer above sees it: the Page's dress says when its settings change
     const unsubscribe = subscribePageDress(onChange);
