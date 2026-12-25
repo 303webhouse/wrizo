@@ -10,6 +10,7 @@
 //       where 3D only lights the ground, it stays raised
 //   S9  Rail Names off: a tip names a square on the keyboard's focus; on: each square wears its word
 //   S10 where the side menu stands: beside the strip where the Pen opens it (Machina, Arbor, Flux), over it in Nomad
+//   S11 the keys: Ctrl + [ to the first square, arrows along it, Enter takes one
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-tools-strip-dec25. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-tools-strip-dec25.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -183,9 +184,19 @@ await withHarness(async (app) => {
   await press('.wz-sliver-grip', 1400);
   const over = await ev(STAND);
   ok('S10c in Nomad the side menu, opened, lies over the strip: none of its squares is drawn over it', !!over && over.open === 'true' && over.under.length > 0 && over.onTop.length === 0, over);
+  // the keys, as on a Board (Fable, Dec 25, 4:00 am: Ctrl + [ puts her on the strip's first square, the arrows move, Enter presses)
+  await board('map');
+  const key = async (key, code, vk, { modifiers = 0, text } = {}) => { await app.cdp('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key, code, windowsVirtualKeyCode: vk, modifiers, text }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, modifiers }); await sleep(300); };
+  const on = () => ev('document.activeElement?.dataset?.mapTool ?? null');
+  await key('[', 'BracketLeft', 219, { modifiers: 2 }); const first = await on();
+  await key('ArrowDown', 'ArrowDown', 40); const second = await on();
+  await key('ArrowUp', 'ArrowUp', 38); await key('ArrowUp', 'ArrowUp', 38); const round = await on();
+  await key('ArrowDown', 'ArrowDown', 40); await key('ArrowDown', 'ArrowDown', 40);
+  await key('Enter', 'Enter', 13, { text: '\r' }); await sleep(1200); const taken = await state();
+  ok('S11 Ctrl + [ puts her on the first square, the arrows move along the strip and round it, Enter takes the one she is on', first === 'land' && second === 'shape' && round === 'page' && taken.lit === 'shape' && taken.column.split(',').length === 7, { first, second, round, taken });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
 const fails = checks.filter((c) => !c.pass).length;
-console.log(fails || checks.length !== 11 ? `\nMAP-TOOLS-STRIP-DEC25 VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nMAP-TOOLS-STRIP-DEC25 VERIFY: PASS (${checks.length} checks)`);
-process.exit(fails || checks.length !== 11 ? 1 : 0);
+console.log(fails || checks.length !== 12 ? `\nMAP-TOOLS-STRIP-DEC25 VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nMAP-TOOLS-STRIP-DEC25 VERIFY: PASS (${checks.length} checks)`);
+process.exit(fails || checks.length !== 12 ? 1 : 0);

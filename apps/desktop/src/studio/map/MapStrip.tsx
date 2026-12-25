@@ -2,6 +2,7 @@
 // then under a line New Card and A Page. Each is one press; the one in her hand is lit, and pressed again it is put down. With Rail Names on each wears its word, else a tip on hover and focus.
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { nextTab } from '../../components/DrawerTabs';
 import { InkTip } from '../../components/ink/InkTip';
 import { setInkTool, useInkTool } from '../../components/ink/inkTool';
 import { useRailNames } from '../../reorg/railNames';
@@ -13,6 +14,14 @@ export type MapTool = 'land' | 'shape' | 'river' | 'place' | 'road' | 'border' |
 const ORDER: readonly MapTool[] = ['land', 'shape', 'river', 'place', 'road', 'border', 'name', 'pen', 'ruler', 'card', 'page'];
 /** a star chart and a town take no brushes, the place brush among them */
 const GROUND: readonly MapTool[] = ['shape', 'river', 'place', 'road', 'border'];
+/** the arrows move along the strip and Enter presses: Ctrl + [ puts her on its first square, as on a Board (Fable, Dec 25, 4:00 am) */
+const along = (e: React.KeyboardEvent<HTMLElement>): void => {
+  const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button')], at = all.indexOf(document.activeElement as HTMLButtonElement);
+  const to = at < 0 ? null : nextTab(all.map((_, i) => String(i)), String(at), e.key);
+  if (to === null) return;
+  e.preventDefault(); e.stopPropagation();
+  all[Number(to)].focus();
+};
 
 const PICTURE: Record<MapTool, React.ReactNode> = {
   land: <><path d="M3.5 10.5c1.5-4 4.5-6 7.5-5s2.5 3.5 4.5 4 .5 4-2.5 4.5-5 1-7.5-.5-2.5-2-2-3Z" /><path d="M3 17.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0" /></>,
@@ -91,7 +100,7 @@ export default function MapStrip({ area, noGround, noInk, board }: {
   const spelt = named && at.room >= shown.length * 52, tight = spelt && at.room < shown.length * 66 + 1;
   return createPortal(
     <div ref={root} className="wz-map-tools" data-map-tools="" data-named={spelt || undefined} data-tight={tight || undefined} role="toolbar" aria-orientation="vertical" aria-label={words.tools} style={{ top: at.top, left: at.left }}
-      onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
+      onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onKeyDown={along}>
       {shown.map((tool) => (
         <button key={tool} type="button" data-map-tool={tool} aria-pressed={tool === 'card' || tool === 'page' ? undefined : held === tool} aria-label={words[tool]} data-tip={spelt ? undefined : words[tool]}
           onClick={() => onPick(tool, held === tool)}>
