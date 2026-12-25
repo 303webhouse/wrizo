@@ -12,7 +12,8 @@
 }
 /* the head is the × alone, at the top right, at the size and place it has in Settings, with a 36 px press: no line, no stub (Fable, 4:05 am) */
 :root:root:root:root .wz-cascade-panel[data-category]:has(> .wz-onelist) > .wz-cascade-panel-head{ position:absolute; top:4px; right:4px; z-index:4; margin:0; padding:0; border:0; background:none; }
-.wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > :not(.wz-cascade-dock-btn){ display:none; }
+/* its title and count, each by name: a rule with :has() that ends in a part without a name (:not(...), *) makes every change that any :has() looks at restyle the whole page (arbor-keyflip KF-FLIP-BS: 1197 of 1990 against 92; Fable, Dec 25) */
+.wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > :is(.wz-cascade-panel-title, .wz-reorg-head-count){ display:none; }
 /* the menus' own cross (70-page-edge.css): 14 across, 1.4 thick, in a 36 px place to press (Fable, 4:31 am) */
 :root:root:root:root .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > .wz-cascade-dock-btn{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; font-size:0; color:var(--text-mid); }
 .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > .wz-cascade-dock-btn:is(:hover, :focus-visible){ color:var(--text-hi); }

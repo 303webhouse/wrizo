@@ -200,7 +200,7 @@ export const CANONICAL_DECKS = {
   deckNameArgumentEssay: 'Argumentative Essay',
   deckNameResearchPaper: 'Research Paper (IMRaD)',
   deckNameBusinessProposal: 'Business Proposal',
-  deckNameFromMyPages: 'From my pages',
+  deckNameFromMyPages: 'From My Pages',
   deckRoomEvery: 'Every Room',
   deckHeroQPrompt: 'What are you writing?',
   deckHeroOptNovel: 'Novel',

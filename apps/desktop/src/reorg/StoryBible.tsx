@@ -108,10 +108,10 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
       ))}
     </ul>
   );
-  const group = (kind: 'person' | 'place', title: string, rows: BibleRow[], rest: BibleRow[], addWord: string, none: string) => (
+  const group = (kind: 'person' | 'place', title: string, rows: BibleRow[], addWord: string) => (
     <section className="wz-sb-group" data-sb-head={kind}>
       <div className="wz-sb-head">
-        <span>{title} <span data-sb-count="">{rows.length}</span></span>
+        <span>{title}{rows.length > 0 && <> <span data-sb-count="">{rows.length}</span></>}</span>
         <button type="button" className="wz-sb-add" data-sb-add={kind} aria-label={addWord} title={addWord} onMouseDown={holdFocus} onClick={() => { setSaid(''); setDraft(''); setAdding(adding === kind ? null : kind); }}>+</button>
       </div>
       {adding === kind && (
@@ -119,7 +119,7 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
           <input className="wz-sb-input" autoFocus aria-label={addWord} placeholder={t('storyBibleName')} value={draft} maxLength={60} onChange={(e) => setDraft(e.target.value)} onKeyDown={boxKey} onPaste={wall} onDrop={wall} />
         </div>
       )}
-      {rows.length > 0 ? list(rows) : rest.length === 0 && waiting(kind).length === 0 && <p className="wz-sb-empty" data-sb-empty="">{none}</p>}
+      {rows.length > 0 && list(rows)}
       {waiting(kind).length > 0 && (
         <ul className="wz-sb-list wz-sb-waiting">
           {waiting(kind).map((n) => (
@@ -135,7 +135,7 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
   const fold = (name: 'houses' | 'more', title: string, open_: boolean, set: (v: boolean) => void, rows: BibleRow[], counted: boolean) => rows.length > 0 && (
     <section className="wz-sb-group" data-sb-fold={name}>
       <button type="button" className="wz-sb-head wz-sb-fold" aria-expanded={open_} onMouseDown={holdFocus} onClick={() => set(!open_)}>
-        <span>{title}{counted && <> <span data-sb-count="">{rows.length}</span></>}</span><span aria-hidden="true">{open_ ? '▾' : '▸'}</span>
+        <span>{title}{counted && <> <span data-sb-count="">{rows.length}</span></>}</span><span className="reorg-turn" data-turned={open_ ? '' : undefined} aria-hidden="true">›</span>
       </button>
       {open_ && list(rows)}
     </section>
@@ -144,9 +144,9 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
   return (
     <div className="wz-sb" data-story-bible="" data-counts={data.n}>
       {said && <p className="wz-sb-said" data-sb-said="" role="status">{said}</p>}
-      {group('person', t('scriptCharacters'), characters, others, t('storyBibleAddPerson'), t('storyBibleNoPeople'))}
+      {group('person', t('scriptCharacters'), characters, t('storyBibleAddPerson'))}
       {taken && <TakenLine line={t('storyNamesTaken').replace('{word}', () => taken.word).replace('{name}', () => taken.name)} undoWord={t('storyNamesUndo')} onUndo={() => { taken.undo(); setTaken(null); count(); }} />}
-      {group('place', t('scriptLocations'), bible.locations, bible.otherLocations, t('storyBibleAddPlace'), t('storyBibleNoPlaces'))}
+      {group('place', t('scriptLocations'), bible.locations, t('storyBibleAddPlace'))}
       {fold('houses', t('chartHouses'), houses, setHouses, bible.houses, true)}
       {fold('more', data.project ? t('storyBibleMore').replace('{project}', () => data.project as string) : t('storyBibleMoreLoose'), more, setMore, [...others, ...bible.otherLocations], false)}
     </div>

@@ -6,6 +6,7 @@ import type { BoardKind, BoardView } from '../store/boardKind';
 // FLUX3 S2 - the Stack's button, a mount point only: it exists under ?flux3=1 in Flux (src/flux3/FluxStack.tsx), and Show as is unchanged without it
 import { FLUX3 } from '../flux3/flag';
 import { FluxStackTab } from '../flux3/FluxStack';
+import { setStackView } from '../flux3/stackView';
 
 // Show As replaces the view tabs: icons, olive at rest, brass for the chosen view [ShowAs §1]. NOTHING GROWS UNDER A POINTER (Nick, Dec 4: the words that opened beside the
 // icons moved them): the view's name comes out in the rail's small pop-up under its icon, while a pointer or the keyboard's focus rests on it. Flux's Stack too.
@@ -64,9 +65,11 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick,
     // a word stands only when the Board holds something for it (Fable, Dec 25, 1:58 am): a land or events name its canvas, a family its chart, and they stand first
     const named = words.open ? 'open' : null, family = words.family && views.includes('chart') ? 'chart' : null;
     const front = [named, family, named ? null : 'open', 'storyboard'].filter((v): v is BoardView => !!v && views.includes(v as BoardView)), rest = views.filter((v) => !front.includes(v));
-    const said = (v: BoardView) => t(v === 'open' ? (words.open === 'map' ? 'boardViewMap' : words.open === 'timeline' ? 'boardViewTimeline' : 'boardViewCards') : v === 'chart' ? 'boardViewFamily' : WORD[v]);
+    // one set of words in every look (Fable, Dec 25, 4:00 am): a look's own name for a view is not used here
+    const said = (v: BoardView) => t(v === 'open' ? (words.open === 'map' ? 'boardViewMap' : words.open === 'timeline' ? 'boardViewTimeline' : 'boardViewCards') : v === 'chart' ? 'boardViewFamily'
+      : v === 'storyboard' ? 'boardViewStoryboard' : v === 'outline' ? 'boardViewOutline' : v === 'walk' ? 'boardViewWalk' : v === 'table' ? 'boardViewTable' : v === 'web' ? 'boardViewWeb' : WORD[v]);
     const one = (v: BoardView) => (
-      <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} onClick={() => { setMore(null); onPick(v); }}><span className="show-as-word">{said(v)}</span></button>
+      <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} onClick={() => { setMore(null); setStackView({ on: false }); onPick(v); }}><span className="show-as-word">{said(v)}</span></button>
     );
     return (
       <div className="show-as wz-view-words" role="group" aria-label={t('showAsLabel')}>

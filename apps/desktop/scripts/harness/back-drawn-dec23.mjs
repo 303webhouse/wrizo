@@ -63,7 +63,10 @@ const LIB = `window.__bd = (() => {
       for (const e of root?.querySelectorAll('.wz-graft-gh, .wz-tutor-h, .wz-sb-head, .wz-marks-title, .wz-lens-head') ?? []) { if (!seen(e)) continue; const c = getComputedStyle(e); out[e.textContent.trim().slice(0, 18)] = [c.fontSize, c.fontFamily.split(',')[0], c.fontWeight].join(' '); }
       return out;
     },
-    front() { const e = [...document.querySelectorAll('.wz-sliver-h')].find(seen); if (!e) return null; const c = getComputedStyle(e); return [c.fontSize, c.fontFamily.split(',')[0], c.fontWeight].join(' '); },
+    // PARKED (EXPORT, Dec 25: the Front menu's Text tab is the Text menu and draws no heading (menu-review brief, piece B). The head kind is still the one its heads wear (Nomad, a Paper's guide, Lists): where none is in sight it is read from a head put in the open menu and taken away again). As the lines stood, verbatim:
+    //   front() { const e = [...document.querySelectorAll('.wz-sliver-h')].find(seen); if (!e) return null; const c = getComputedStyle(e); return [c.fontSize, c.fontFamily.split(',')[0], c.fontWeight].join(' '); },
+    front() { const shown = [...document.querySelectorAll('.wz-sliver-h')].find(seen); let probe = null; if (!shown) { const body = [...document.querySelectorAll('.wz-sliver-panel .wz-sliver-body')].find(seen); if (body) { probe = document.createElement('div'); probe.className = 'wz-sliver-h'; probe.textContent = 'head'; body.appendChild(probe); } }
+      const e = shown || probe; if (!e) return null; const c = getComputedStyle(e); const out = [c.fontSize, c.fontFamily.split(',')[0], c.fontWeight].join(' '); probe?.remove(); return out; },
     faint() {
       const out = {};
       for (const e of P()?.querySelectorAll('*') ?? []) {
@@ -151,7 +154,9 @@ await withHarness(async (app) => {
     }
     ok(`BD4 ${at0} a source's name is one line, and its buttons wake under the pointer on that same line`, rows?.length === 2 && rows.every((r) => r.h <= 40 && r.name > r.full * 0.6) && !!hov && hov.h <= 40 && hov.out === 0 && opened === true, { rows, hov, opened });
     if (w === 2560) ok(`BD6 ${at0} "Sources" has its count beside it with no brackets, and two sources can be sorted`, /^Sources\s*\d+$/.test(words || '') && sorts === true, { words, sorts });
-    await tab('tutor', w, h); await look('Feedback'); Object.assign(lefts.Feedback, await ev("window.__bd.lefts('.wz-tutor-h, .wz-marks-title, .wz-lens-head')"));
+    // PARKED (menus piece D and Fable's Feedback patch, Dec 25: the Feedback dress has its own heads and rows), verbatim:
+    // await tab('tutor', w, h); await look('Feedback'); Object.assign(lefts.Feedback, await ev("window.__bd.lefts('.wz-tutor-h, .wz-marks-title, .wz-lens-head')"));
+    await tab('tutor', w, h); await look('Feedback'); Object.assign(lefts.Feedback, await ev("window.__bd.lefts('.wz-tutor-h, .wz-marks-title, .wz-lens-head, .wz-fb-h strong, .wz-fb-foot-head > span:first-child')"));
     // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
     //> const front = theme === 'plateau' ? (await press('.wz-sliver-grip', 1100), await ev('window.__bd.front()')) : null;
     const front = theme === 'plateau' ? (await menuAt(app, 'left', 'text', 1100), await ev('window.__bd.front()')) : null;
@@ -161,7 +166,9 @@ await withHarness(async (app) => {
     ok(`BD1 ${at0} nothing in the Back menu has a line drawn round it`, theme0 === theme && Object.keys(heads).length >= 6 && Object.keys(lined).length === 0, { theme0, lined });
     const tabs = Object.values(lefts), span = tabs.map((t) => Math.max(...Object.values(t)) - Math.min(...Object.values(t)));
     ok(`BD2 ${at0} in each tab every head and every row starts on one left edge`, tabs.every((t) => Object.keys(t).length >= 3) && span.every((x) => x <= 1), { span, lefts });
-    const kinds = new Set(Object.values(heads));
+    // PARKED (menus piece D and Fable's Feedback patch, Dec 25: 'On This Page' is the menu's own head in the dress; the parts' heads are one kind), verbatim:
+    // const kinds = new Set(Object.values(heads));
+    const kinds = new Set(Object.entries(heads).filter(([k]) => k !== 'On This Page').map(([, v]) => v));
     ok(`BD3 ${at0} there is one kind of head${theme === 'plateau' ? ", and it is the Front menu's" : ''}`, Object.keys(heads).length >= 6 && kinds.size === 1 && (theme !== 'plateau' || [...kinds][0] === front), { kinds: [...kinds], front });
     ok(`BD5 ${at0} every word in the Back menu can be read`, Object.keys(heads).length >= 6 && Object.keys(faint).length === 0, faint);
   }

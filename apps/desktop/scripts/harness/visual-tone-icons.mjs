@@ -147,13 +147,16 @@ await withHarness(async (app) => {
 
   await visit('machina', 'day');
   await press(".wz-strip-item[data-category='settings']", 900);
-  const cast = '[data-cast-option]';
-  const ca = await look(cast);
-  const caRow = await run("const r = document.querySelector('.wz-cascade-cast'); return r ? [r.querySelector('span')?.textContent ?? null, r.getAttribute('aria-label')] : null;");
-  const caPop = await hover('[data-cast-option="cool"]');
-  await press('[data-cast-option="cool"]', 900);
-  const cool = (await state()).cast;
-  ok('S2 Machina\'s Settings carries the same row under the same words: Shade, Cool and Warm, as the same two swatches, and a press takes', swatches(ca, ['Cool', 'Warm']) && oneMarked(ca) && caRow?.join() === 'Shade,Shade' && caPop.on?.text === 'Cool' && caPop.on?.seen && cool !== 'neutral', { cast: brief(ca), row: caRow, pop: caPop.on?.text ?? null, cool });
+  // PARKED 2026-12-25 (MOBILE-B, piece O: the build brief moved Shade into Themes' Customize, where S1 asks for it). As it stood, verbatim; the live successor below:
+  //> const cast = '[data-cast-option]';
+  //> const ca = await look(cast);
+  //> const caRow = await run("const r = document.querySelector('.wz-cascade-cast'); return r ? [r.querySelector('span')?.textContent ?? null, r.getAttribute('aria-label')] : null;");
+  //> const caPop = await hover('[data-cast-option="cool"]');
+  //> await press('[data-cast-option="cool"]', 900);
+  //> const cool = (await state()).cast;
+  //> ok('S2 Machina\'s Settings carries the same row under the same words: Shade, Cool and Warm, as the same two swatches, and a press takes', swatches(ca, ['Cool', 'Warm']) && oneMarked(ca) && caRow?.join() === 'Shade,Shade' && caPop.on?.text === 'Cool' && caPop.on?.seen && cool !== 'neutral', { cast: brief(ca), row: caRow, pop: caPop.on?.text ?? null, cool });
+  const inSettings = await run("return { row: !!document.querySelector('.wz-cascade-cast'), picks: document.querySelectorAll('[data-cast-option]').length, panel: !!document.querySelector('.wz-cascade-panel[data-category=\"settings\"]') };");
+  ok('S2 Machina\'s Settings carries no Shade row any more: it stands in Themes\' Customize alone', inSettings.panel && !inSettings.row && inSettings.picks === 0, inSettings);
 
   const has = (theme, room, name) => labels.find((l) => l.theme === theme && l.room === room)?.rows.includes(name);
   ok('W the rows\' own labels stay words', !!has('flux', 'day', 'Page') && !!has('machina', 'day', 'Page') && !!has('machina', 'day', 'Room') && !!has('plateau', 'day', 'Room') && !!has('plateau', 'night', 'Page'), labels);

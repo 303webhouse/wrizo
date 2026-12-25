@@ -5,20 +5,28 @@ import { STRUCTURE_NOTES } from '../presetNotes';
 import { PresetNoteButton } from '../PresetNote';
 import { CompareStructures } from './CompareStructures';
 import { PresetsHeldNote } from '../PresetsHeldNote';
+import { familyOf, type FamilyId } from '../doors/doorData';
+
+// Her Page's own kind of structure stands first, the rest after it, each in the order it had: a novelist's list opened on Stasis Theory (Fable, Dec 25)
+const LEAD: Readonly<Record<string, readonly FamilyId[]>> = { script: ['script', 'fiction'], paper: ['academic'], work: ['business', 'journalism'], article: ['journalism', 'business'] };
+const presetsFor = (kind = ''): PlanPreset[] => {
+  const lead: readonly (FamilyId | null)[] = LEAD[kind] ?? ['fiction', 'script'], place = (p: PlanPreset) => { const i = lead.indexOf(familyOf('structure', p.id)); return i < 0 ? lead.length : i; };
+  return [...PLAN_PRESETS].sort((x, y) => place(x) - place(y));
+};
 
 // THE PRESETS CONTROL (planPresets.ts), one for both places a starting shape can be loaded: the Back menu's PLAN tab (BackPlan.tsx) and a Board's Plan (Outline) view (BoardProjection.tsx). A button that opens the
 // three presets by name; a press loads one and closes the list. Whatever loads is the caller's (it writes the rows: planPresetOps.ts presetBoxes).
 // MY PRESETS (PRESETS-B, step 2; BackPlan.tsx under ?plans=1): `onSave` adds "Save as Preset" at the very foot (SaveAsPreset.tsx). It stays a WORD in a list of names: no simple icon says it.
 // `onMine` adds "My Presets" under the built-in structures (PresetPicker.tsx).
 // THE PLAN'S BASICS (?plans=1, BackPlan.tsx): `openNonce` opens the list when the empty Plan's "From a Preset" is pressed, and `onSections` adds "From My Sections" (A Plan From My Sections) at the foot of the list. Neither is passed with the switch off; nor is `beside`, a control on the button's line (the Plan tab's Walk).
-export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectionsDisabled, onSave, onMine, beside, sets, play }: { t: (k: DeskTermId) => string; disabled?: boolean; onPick: (preset: PlanPreset) => void; openNonce?: number; onSave?: () => void; onMine?: () => void; onSections?: () => void; sectionsDisabled?: boolean; beside?: ReactNode; sets?: readonly PlanPreset[]; play?: PlanPreset[]}) {
+export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectionsDisabled, onSave, onMine, beside, sets, play, mark, kind }: { /** her Page's kind: its own structures come first */ kind?: string; /** drawn as the small mark in the menu's head, beside the × */ mark?: boolean; t: (k: DeskTermId) => string; disabled?: boolean; onPick: (preset: PlanPreset) => void; openNonce?: number; onSave?: () => void; onMine?: () => void; onSections?: () => void; sectionsDisabled?: boolean; beside?: ReactNode; sets?: readonly PlanPreset[]; play?: PlanPreset[]}) {
   const [open, setOpen] = useState(false);
   useEffect(() => { if (openNonce) { setOpen(true); setComparing(false); } }, [openNonce]);
   const [comparing, setComparing] = useState(false);   // Compare Structures (item 18): a view of two structures in place of the list; it writes nothing
   const compareBtn = useRef<HTMLButtonElement>(null);
   return (
     <div className="wz-back-plan-presets" data-plan-presets-menu="">
-      <button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-presets="" aria-expanded={open} aria-haspopup="true" disabled={disabled} aria-label={t('reorgPlanPresetsLabel')} onClick={() => setOpen((o) => !o)}>{t('reorgPlanPresets')}</button>
+      <button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-presets="" aria-expanded={open} aria-haspopup="true" disabled={disabled} aria-label={mark ? t('planEmptyPreset') : t('reorgPlanPresetsLabel')} title={mark ? t('planEmptyPreset') : undefined} data-mark={mark ? '' : undefined} onClick={() => setOpen((o) => !o)}>{mark ? <span aria-hidden="true">▾</span> : t('reorgPlanPresets')}</button>
       {beside}
       {open && comparing && (
         <CompareStructures t={t} onPick={(p) => { setComparing(false); setOpen(false); onPick(p); }} onClose={() => { setComparing(false); window.setTimeout(() => compareBtn.current?.focus(), 0); }} />
@@ -28,7 +36,7 @@ export function PresetsMenu({ t, disabled, onPick, openNonce, onSections, sectio
           {/* A PLAY'S OWN, first (SCRIPT, Dec 24): passed by a stage play's Structure tab alone */}
           {play && <li className="wz-plan-set-head" data-plan-play-head="">{t('reorgPresetGroupStage')}</li>}
           {play?.map((p) => <li key={p.id}><button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-preset={p.id} onClick={() => { setOpen(false); onPick(p); }}>{t(p.name)}</button></li>)}
-          {PLAN_PRESETS.map((p) => {
+          {presetsFor(kind).map((p) => {
             const note = STRUCTURE_NOTES[p.id];   // the new structures carry a "?" (presetNotes.ts); the live three stay as they were
             return <li key={p.id}><button type="button" className="wz-back-plan-btn wz-back-plan-part" data-plan-preset={p.id} onClick={() => { setOpen(false); onPick(p); }}>{t(p.name)}</button>{note && <PresetNoteButton id={p.id} name={t(p.name)} note={note} />}</li>;
           })}

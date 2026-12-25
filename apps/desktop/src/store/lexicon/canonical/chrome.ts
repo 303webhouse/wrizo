@@ -554,6 +554,7 @@ export const CANONICAL_CHROME = {
   findOnPhone: 'On your phone: Hand Over, then Show',
   findPrivacy: 'Privacy',
   findHighlight: 'Highlight',
+  findInPage: 'Find in This Page',
   pageActCopyWordSet: 'copy',
   // THE IMPORT DOOR (TRUST, Dec 19): the row in the Projects pop-out and the words of the screen it opens, moved out of pages/ImportDraft.tsx whole
   reorgImportDraft: 'Import a Draft',
@@ -2309,7 +2310,6 @@ export const CANONICAL_CHROME = {
   settingsHeadAi: 'AI',
   settingsHeadPages: 'Pages',
   settingsYourAccount: 'Your Account',
-  settingsPromptsByAi: 'Free Write Prompts by AI',
   settingsNoErasing: 'No Erasing in Free Write',
   nameOfferKeys: 'Tab connects it. Esc keeps typing.',
   settingsNoAiNote: 'When this is on, none of your words go to any AI, and its buttons are gone.',
@@ -4212,6 +4212,12 @@ export const CANONICAL_CHROME = {
   boardViewFilter: "Filter Cards",
   boardViewMap: "Map",
   boardViewTimeline: "Timeline",
+  boardViewStoryboard: "Storyboard",
+  boardViewOutline: "Plan",
+  boardViewWalk: "Walk",
+  boardViewTable: "Table",
+  boardViewWeb: "Web",
+  boardConnectPage: "Connect Page",
   whoSeatOf: "Seat of {name}",
   // THE TEXT MENU (EXPORT, Fable Dec 25; the brief's words). PROPOSED, the Wrizors dress them.
   reorgMoreTools: 'More Tools',

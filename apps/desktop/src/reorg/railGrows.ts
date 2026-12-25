@@ -12,9 +12,9 @@ import { unfiledMembers } from './railData';
 // remembered. The eye at the rail's foot shows every place until the app is opened again; nothing is saved.
 export interface RailHas { projects: boolean; boards: boolean; notes: boolean; shelf: boolean; trash: boolean }
 
-// THE DAY THE RAIL STARTS TO GROW: a writer whose oldest Page was made before it has the whole rail (Fable, Dec 25, 1:07 am). SET IT TO THE DAY
-// THIS GOES LIVE. It is left late on purpose: a late day only delays the growing, an early one would take buttons away.
-const GROWS_SINCE = '2027-01-01T00:00:00.000Z';
+// THE DAY THE RAIL STARTS TO GROW: a writer whose oldest Page was made before it has the whole rail (Fable, Dec 25, 1:07 am). It is the day this goes live
+// (Fable, Dec 25, 6:59 am). The names on the icons start on by the same day (newWriter, below).
+const GROWS_SINCE = '2026-12-25T00:00:00.000Z';
 
 function read(): string {
   const live = getJournalEntries().filter((e) => !e.purgedAt && !getSystemKind(e));
@@ -52,6 +52,8 @@ const whole = (): boolean => typeof window !== 'undefined' && !!(window as unkno
 export const newWriter = (): boolean => !whole() && (memo ??= read())[5] === '1';
 export const watchNewWriter = listen;
 
+/** The harness's own files keep the rail they were written against (runtime-verify.mjs), its pins' two view marks with it. */
+export const railAsBefore = (): boolean => typeof window !== 'undefined' && !!(window as unknown as { __wrizoRailFull?: boolean }).__wrizoRailFull;
 export const showEveryPlace = (on: boolean): void => { all = on; tell(); };
 
 /** What the rail shows. `some`: a place is waiting, so the eye stands. `all`: the eye is pressed. */

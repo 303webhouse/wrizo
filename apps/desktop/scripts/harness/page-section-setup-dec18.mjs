@@ -68,7 +68,8 @@ try {
       await ev(theme.id === 'flux' ? `window.wrizoThemePrefs.set({ page: ${q(theme.day)} }); null` : `document.documentElement.setAttribute('data-room', ${q(theme.day)}); null`);
       await sleep(700);
       if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
-      await click('#wz-sliver-tab-text', 400);
+      // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+      await click('#wz-sliver-tab-text:not([aria-selected="true"])', 400);
     };
 
     for (const theme of THEMES) {
@@ -83,8 +84,14 @@ try {
       const menuHad = await click('[data-doc-kind]', 500);
       const setupRow = await ev("!!document.querySelector('[data-doc-menu-item=\"setup\"]')");
       await click('[data-doc-kind]', 300); await click('#wz-sliver-tab-text', 400);
-      ok(`PS1 ${T} the Text tab holds More, Page Setup, Section Setup, Tags in that order, both shut; no foot icon; the kind menu has no Page Setup row`,
-        at('more') >= 0 && at('more') < at('pagesetup') && at('pagesetup') < at('sectionsetup') && at('sectionsetup') < at('tags') && shut.every((x) => x === 'false') && !icon && !setupRow, { folds, shut, icon, menuHad, setupRow });
+      // PARKED (EXPORT, Dec 25: the Text menu's foot is More Tools (Tags inside it), Page Settings, Section Settings (menu-review brief, piece B); Nomad keeps the old tab). As the lines stood, verbatim:
+      //   ok(`PS1 ${T} the Text tab holds More, Page Setup, Section Setup, Tags in that order, both shut; no foot icon; the kind menu has no Page Setup row`,
+      //     at('more') >= 0 && at('more') < at('pagesetup') && at('pagesetup') < at('sectionsetup') && at('sectionsetup') < at('tags') && shut.every((x) => x === 'false') && !icon && !setupRow, { folds, shut, icon, menuHad, setupRow });
+      const tagsIn = await ev("!!document.querySelector('.wz-sliver-panel [data-text-fold-body=\"more\"] [data-text-fold=\"tags\"]')");
+      const oneAfterMore = theme.id === 'nomad' ? at('sectionsetup') < at('tags') : tagsIn;
+      ok(theme.id === 'nomad' ? `PS1 ${T} the Text tab holds More, Page Setup, Section Setup, Tags in that order, both shut; no foot icon; the kind menu has no Page Setup row`
+        : `PS1 [successor] ${T} More Tools (Tags inside it), then Page Settings, then Section Settings, all shut; no foot icon; the kind menu has no Page Setup row`,
+        at('more') >= 0 && at('more') < at('pagesetup') && at('pagesetup') < at('sectionsetup') && oneAfterMore && shut.every((x) => x === 'false') && !icon && !setupRow, { folds, shut, tagsIn, icon, menuHad, setupRow });
       // PS7: the second fold's word
       const word = await ev("(() => (document.querySelector('[data-text-fold=\"sectionsetup\"] .reorg-text-fold-word') || {}).textContent || null)()");
       // SUPERSEDED (POLISH, Dec 19): read the second fold's word only. As it stood: ok(`PS7 ${T} the second fold is called "${theme.word}"`, word === theme.word, { word });

@@ -1,3 +1,4 @@
+import { oldNomad } from '../../nomad/newLand';
 import { useEffect, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { CategoryId, CascadeContext } from '../../components/cascade/shared';
@@ -46,7 +47,7 @@ const onLaptop = (changed: () => void): (() => void) => { const m = window.match
 
 export function OneList({ ctx, at, old }: { ctx: CascadeContext; at: OneTab; old: ReactNode }) {
   const theme = useTheme();
-  if (theme === 'nomad') return <>{old}</>;
+  if (oldNomad(theme)) return <>{old}</>;
   return <OneListBody ctx={ctx} at={at} />;
 }
 
@@ -97,7 +98,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   const pickProject = (id: string) => { setOpenProject(id === here ? null : id); ctx.openCategory?.('reorg-docs'); };
   const projectItems = (p: RailProject, sorts: boolean) => (): ContextMenuItem[] => [
     { label: t(isPinned(p.id) ? 'rowActUnpin' : 'rowActPin'), onSelect: () => { togglePin(p.id); bump((n) => n + 1); } },
-    ...(roomOn && p.drawer ? [{ label: fill(t('reorgRoomOpen'), { name: p.name }), onSelect: () => { ctx.closeCascade(); openRoom(p.id, pathname); } }] : []),
+    ...(roomOn && p.drawer ? [{ label: fill(t('reorgRoomOpen'), { name: p.name }), group_: 'open' as const, icon: 'open' as const, onSelect: () => { ctx.closeCascade(); openRoom(p.id, pathname); } }] : []),
     ...(p.drawer && p.id !== NOTEBOOK ? [{ label: t('olBoxSettings'), onSelect: () => { setSaved(null); setBoxFor(p.id); } }] : []),
     ...(p.drawer && p.id !== NOTEBOOK && plansOn(theme) ? [{ label: t('myPresetSave'), onSelect: () => { setSaved(null); setSaving(p.id); } }] : []),
     ...(sorts ? [null, ...(['changed', 'name', 'words'] as Sort[]).filter((s) => s !== sort).map((s): ContextMenuItem => ({ label: t(s === 'changed' ? 'olSortChanged' : s === 'name' ? 'olSortName' : 'olSortWords'), onSelect: () => setSort(s) }))] : []),

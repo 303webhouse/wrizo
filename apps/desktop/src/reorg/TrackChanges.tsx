@@ -77,8 +77,9 @@ function useChanges(entryId: string, open: boolean): { changes: Change[]; again:
     const later = () => { window.clearTimeout(timer); timer = window.setTimeout(() => setPause((n) => n + 1), 900); };
     document.addEventListener('input', later, true);
     window.addEventListener('wz-track-refresh', later);
+    const unsubscribe = subscribe(later);   // a save from another road (undo, a replace, her other window): on a Page this menu stays open while she writes, so nothing else would tell the list
     later();
-    return () => { window.clearTimeout(timer); document.removeEventListener('input', later, true); window.removeEventListener('wz-track-refresh', later); };
+    return () => { window.clearTimeout(timer); document.removeEventListener('input', later, true); window.removeEventListener('wz-track-refresh', later); unsubscribe(); };
   }, [!!tracked, open, entryId]);   // eslint-disable-line react-hooks/exhaustive-deps
   const changes = useMemo(() => { const track = tracked && open ? trackOf(entryId) : null; return track ? changesOf(track.words, wordsNow(entryId)) : []; }, [tracked, open, pause, entryId]);
   return { changes, again: () => setPause((n) => n + 1) };

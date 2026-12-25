@@ -7,6 +7,7 @@
 //   G6  a door she has learned stays: her Pages and Board in the Trash, the doors stand
 //   G9  a writer whose oldest Page was made before the day this goes live has the whole rail
 //   G7  the Page stands where it stood, eye pressed or not
+//   G12 her one pin stands centered on the rail, with no list-or-boxes marks under it
 //   G10 the eye stands at one place: a second press at the same point is the eye again (Fable, Dec 25, 2:41 am)
 //   G11 Flux's rail wears no zeros
 //   G8  typing draws the rail no more often than it did (the speed law)
@@ -21,7 +22,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(detail).slice(0, 600)}]`}`); };
-const EXPECTED = 11;
+const EXPECTED = 12;
 const J = JSON.stringify;
 const AFTER = '2027-06-01T00:00:00.000Z', BEFORE = '2026-04-01T00:00:00.000Z';   // after and before the day the rail starts to grow (reorg/railGrows.ts)
 const ORDER = ['reorg-projects', 'reorg-docs', 'plan', 'journal', 'reorg-unfiled', 'trash', 'theme', 'settings'];
@@ -80,6 +81,9 @@ await withHarness(async (app) => {
   await ev(`${page('p2', 'The tide went out further than she had seen.')}; null`); await settle();
   const two = await rail();
   ok('G3 her second Page brings Projects, the Shelf and Trash', ['where', 'reorg-projects', 'reorg-unfiled', 'trash'].every((x) => two.includes(x)) && !two.includes('plan') && !two.includes('journal'), J(two));
+
+  const pin = await ev("(() => { const r = document.querySelector('[data-reorg-rail]')?.getBoundingClientRect(), p = document.querySelector('.wz-reorg-pin-cell')?.getBoundingClientRect(); return r && p ? { off: Math.round((p.x + p.width / 2) - (r.x + r.width / 2)), marks: !!document.querySelector('.wz-reorg-pin-view'), pins: document.querySelectorAll('.wz-reorg-pin-cell').length } : null; })()");
+  ok('G12 her one pin stands centered, with no view marks', !!pin && pin.pins === 1 && Math.abs(pin.off) <= 2 && !pin.marks, J(pin));
 
   const inOrder = (l) => J(l.filter((x) => ORDER.includes(x))) === J(ORDER.filter((x) => l.includes(x)));
   await ev(`window.wrizoCreateJournalPage({ id: 'brd', pageType: 'board', text: 'People', boxes: [], origin: 'project', source: 'page', createdAt: '${AFTER}' }); null`); await settle();

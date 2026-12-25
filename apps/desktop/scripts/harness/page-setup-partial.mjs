@@ -14,6 +14,7 @@
 // Run (repo root; the Actions harness): node apps/desktop/scripts/harness/page-setup-partial.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');   // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -67,7 +68,7 @@ try { await withHarness(async (app) => {
 
   await open('machina', 'ps-machina');
   const grip = await frontOpen();
-  const tab = await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
+  const tab = await menuAt(app, 'left', 'text', 700);
 // SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is a fold on the Text tab, no foot icon). P1, P3 and P4 reached it by the icon and by the kind button's row. As they stood, verbatim:
 //   await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon');
   await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');
@@ -81,7 +82,7 @@ try { await withHarness(async (app) => {
   ok('P2 [Machina]: after a reload on that Page the app draws and nothing is thrown', cold.theme === 'machina' && cold.kids > 0 && cold.errs.length === 0, J(cold));
 
   await frontOpen();
-  await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
+  await menuAt(app, 'left', 'text', 700);
 //   await press("document.querySelector('.wz-sliver [data-v2-setup]')", 'the Page Setup icon');
 //   const narrow = await press("[...document.querySelectorAll('.wz-page-setup [role=\"radio\"]')].find((b) => b.getClientRects().length && b.textContent.trim() === 'Narrow')", 'Narrow');
 // P3 now presses Narrow in SECTION SETUP: it writes this Section only, so the other two Pages of the Doc stay as P5 reads them (Page Setup would dress all three; PS3 in page-section-setup-dec18.mjs reads that)
@@ -98,7 +99,7 @@ try { await withHarness(async (app) => {
 //     const sec = await press("document.querySelector('#wz-sliver-tab-parts')", 'the SECTIONS tab');
 //     const kind = await press("[...document.querySelectorAll('[data-doc-kind]')].find((e) => e.getClientRects().length)", 'the kind button');
 //     const item = await press("document.querySelector('[data-doc-menu-item=\"setup\"]')", 'Page Setup');
-    const sec = await press("document.querySelector('#wz-sliver-tab-text')", 'the TEXT tab');
+    const sec = await menuAt(app, 'left', 'text', 700);
     const kind = true;
     // P3 wrote Narrow to the first Section, which is the Page's reading; each Page here is read in its own Section Setup fold
     const item = await press("document.querySelector('[data-text-fold=\"sectionsetup\"]')", 'the Section Setup fold');

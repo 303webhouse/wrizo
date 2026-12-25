@@ -9,6 +9,9 @@
 //   H8  Filter Cards opens the filter; no funnel stands before she asks
 //   H9  Draw takes up the pen; A Page opens the picker; Preset opens the presets; Picture has its file field
 //   H10 a new Board opens with one Card and her cursor in it
+//   H11 Line goes down by Esc; A Page shows her Pages by name and Esc shuts it
+//   H12 Arbor and Flux: the same words, each once; Arbor's six tools green, Bring In blue, Feedback green; no word of Flux's own for Storyboard
+//   H13 in Flux, a view chosen in the row leaves the Stack
 //   C0  every page and control was reached
 // Run: node scripts/harness/board-h-dec25.mjs (from apps/desktop; a box turn, or Actions)
 import fs from 'node:fs';
@@ -16,7 +19,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-Object.assign(process.env, { WS_REORG: '1', WS_MACHINA2: 'default', WS_PLACE: '1' });
+Object.assign(process.env, { WS_REORG: '1', WS_MACHINA2: 'default', WS_ARBOR2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 if (process.env.HARNESS_PARKED === '1') { console.log('BOARD-H-DEC25 PARKED: PASS (0 records)'); process.exit(0); }
 const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const r = createRequire(path.join(DESKTOP, 'package.json')), { build } = createRequire(r.resolve('vite'))('esbuild');
@@ -25,7 +28,7 @@ const L = await import('data:text/javascript;base64,' + Buffer.from(made.outputF
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'C0'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'C0'];
 const checks = [], unreached = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -48,7 +51,7 @@ await withHarness(async (app) => {
   const press = async (sel, label) => { const c = await centre(sel); if (!c) { unreached.push(label ?? sel); return false; } await at(c.x, c.y); return true; };
   const right = async (x, y) => { await app.mouseMove(x, y); for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1, pointerType: 'mouse' }); await sleep(450); };
   const twice = async (x, y) => { await app.mouseMove(x, y); for (let i = 1; i <= 2; i += 1) { for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: i, pointerType: 'mouse' }); await sleep(80); } await sleep(900); };
-  const open = async (id) => { await ev(`location.hash = '#/page/${id}'; null`); await soft(`!!document.querySelector('.board-canvas [data-box-id]') && location.hash === '#/page/${id}'`, `the Board ${id}`); await sleep(1300); };
+  const open = async (id) => { await ev("location.hash = '#/'; null"); await sleep(500); await ev(`location.hash = '#/page/${id}'; null`); /* from the desk, so nothing of the last Board stays open */ await soft(`!!document.querySelector('.board-canvas [data-box-id]') && location.hash === '#/page/${id}'`, `the Board ${id}`); await sleep(1300); };
   const stored = async (id) => { await sleep(2400); await ev('window.wrizoFlushNow(); null'); await sleep(100); return ev(`window.wrizoStoredBoxes(${J(id)}).filter((b) => !b.deletedAt)`); };
   const words = () => ev("[...document.querySelectorAll('.wz-view-words:not(.wz-view-menu) > .show-as-btn')].map((b) => b.textContent.trim())");
   const esc = async () => { await app.key('Escape'); await sleep(300); };
@@ -104,6 +107,7 @@ await withHarness(async (app) => {
   await soft("!!document.querySelector('[data-bring-connect]')", 'the Bring In row');
   await press('[data-bring-connect]', 'Connect Page under Bring In');
   const listB = await ev("!!document.querySelector('[data-top-connect-list]')"); await esc(); await esc();
+  await press('[data-board-edge="bring"]', 'Bring In, to shut'); await sleep(500);   // the lit square shuts its menu
   ok('H4 Connect Page is off the top row, with no hole, on the right-click and under Bring In, and both open its list', !!hole && hole.shown === 0 && hole.gap !== null && hole.gap <= 16 && rc.includes('Connect Page') && listA && listB, { hole, rc, listA, listB });
 
   // H5 a Card from the strip
@@ -124,7 +128,7 @@ await withHarness(async (app) => {
   await open('bh-plain');
   const lines0 = (await stored('bh-plain')).filter((b) => b.kind === 'connection' && b.connA).length;
   await press('[data-box-id="ledger"]', 'choose a Card'); await press('[data-board-edge="line"]', 'Line'); await press('[data-box-id="quay"]', 'the second Card');
-  await esc(); await at(spot.x, spot.y);
+  await esc(); await esc();   /* Esc lets the chosen Card go: a click on the bare Board would make a Card */
   await press('[data-board-edge="line"]', 'Line again'); await press('[data-box-id="warden"]', 'the first of two'); await press('[data-box-id="quay"]', 'the second of two'); await esc();
   const lines = (await stored('bh-plain')).filter((b) => b.kind === 'connection' && b.connA);
   const thin = await ev("[...document.querySelectorAll('.wz-arrow .wz-arrow-line')].map((p) => [getComputedStyle(p).strokeWidth, getComputedStyle(p).opacity])");
@@ -135,11 +139,15 @@ await withHarness(async (app) => {
   await press('[data-board-edge="draw"]', 'Draw'); const pen = await ev("document.querySelector('[data-board-edge=\"draw\"]')?.getAttribute('aria-pressed')");
   await press('[data-board-edge="draw"]', 'Draw again'); await esc();
   await open('bh-plain');
-  await press('[data-board-edge="page"]', 'A Page'); const picker = await ev("!!document.querySelector('.board-sheet[role=\"dialog\"]')"); await esc();
+  await press('[data-board-edge="page"]', 'A Page'); const picker = await ev("!!document.querySelector('[data-place-page]')"); const rows = await ev("[...document.querySelectorAll('[data-place-page] .board-dest-row')].map((b) => b.textContent.trim())"); await esc();
+  const shutByEsc = !(await ev("!!document.querySelector('[data-place-page]')"));
+  await open('bh-plain'); await press('[data-board-edge="line"]', 'Line, then Esc'); const armed = await ev("document.querySelector('[data-board-edge=\"line\"]')?.getAttribute('aria-pressed')"); await esc();
+  const down = await ev("document.querySelector('[data-board-edge=\"line\"]')?.getAttribute('aria-pressed')");
   await open('bh-plain');
   await press('[data-board-edge="preset"]', 'Preset'); const wizard = await soft("!!document.querySelector('.deck-wizard-dialog')", 'the presets'); await esc();
   const file = await ev("!!document.querySelector('input[type=\"file\"][accept=\"image/*\"]')");
   ok('H9 Draw takes the pen; A Page opens the picker; Preset opens the presets; Picture has its file field', pen === 'true' && picker && wizard && file, { pen, picker, wizard, file });
+  ok('H11 Line goes down by Esc; A Page shows her Pages by name and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && J(rows) === J(['The Ninth Boat']), { armed, down, shutByEsc, rows });
 
   // H7 Write This
   await open('bh-plain');
@@ -147,7 +155,7 @@ await withHarness(async (app) => {
   await soft("!!document.querySelector('[data-card-write]')", 'Write This'); await frame('board-h-card');
   await press('[data-card-write]', 'Write This'); await sleep(1200);
   const went = await ev('location.hash');
-  ok('H7 Write This at the foot of an opened Card opens a Page to write on', !went.includes('bh-plain') && /#\//.test(went), went);
+  ok('H7 Write This at the foot of an opened Card opens a Page to write on', /#\/page\/new\b/.test(went) && went.includes('gc=ledger'), went);
 
   // H3 words for what a Board holds
   await open('bh-family'); const fam = await words();
@@ -163,6 +171,30 @@ await withHarness(async (app) => {
   const born = await ev("({ cursor: document.activeElement?.classList?.contains('board-popup-editor') ?? false, cards: document.querySelectorAll('.board-canvas [data-box-id]').length })");
   await frame('board-h-new');
   ok('H10 a new Board opens with one Card and her cursor in it', born.cursor && born.cards === 1, born);
+  const looks = {};
+  for (const theme of ['plateau', 'flux']) {
+    await ev(`window.wrizoTheme.set(${J(theme)}); null`);
+    await sleep(1500);
+    await open('bh-family');
+    const front = await words();
+    await press('[data-board-more]', `More in ${theme}`);
+    const inside = await ev("[...(document.querySelector('[data-board-more-menu]')?.querySelectorAll('button') ?? [])].map((b) => b.textContent.trim())");
+    await esc();
+    const paint = await ev("[...document.querySelectorAll('[data-board-strip] [data-board-edge], .wz-edge-right [data-board-edge]')].map((b) => [b.getAttribute('data-board-edge'), getComputedStyle(b).backgroundColor])");
+    looks[theme] = { front, inside, paint };
+    await frame(`board-h-${theme}`);
+  }
+  const each = (x) => new Set(x).size === x.length;
+  const p = looks.plateau, f = looks.flux, green = 'rgb(86, 99, 46)';
+  ok('H12 Arbor and Flux: the same words, each once; Arbor’s six green, Bring In blue, Feedback green', !!p && !!f && each([...p.front, ...p.inside]) && each([...f.front, ...f.inside]) && f.front.includes('Storyboard') && J(p.front) === J(f.front)
+    && p.paint.length >= 7 && p.paint.every(([id, c]) => (id === 'bring' ? c === 'rgb(126, 159, 196)' : c === green)), looks);
+  await open('bh-family');   // still in Flux
+  await press('[data-board-more]', 'More for the Stack'); await press('[data-flux3-stack-tab]', 'the Stack'); await sleep(900);
+  const stacked = await ev("!!document.querySelector('.flux3-holo')");
+  await press('.wz-view-words:not(.wz-view-menu) [data-view="open"], .wz-view-words:not(.wz-view-menu) [data-view="storyboard"]', 'a view in the row'); await sleep(600);
+  await press('.wz-view-words:not(.wz-view-menu) [data-view="open"]', 'Cards again'); await sleep(900);
+  const left = await ev("!!document.querySelector('.flux3-holo')");
+  ok('H13 in Flux a view chosen in the row leaves the Stack', stacked && !left, { stacked, left });
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
 

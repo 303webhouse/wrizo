@@ -47,15 +47,21 @@ try { await withHarness(async (app) => {
     await app.reload();
     await soft("!document.querySelector('.wz-splash')");
     await ev("location.hash = '#/page/md-map'; true");
-    const up = await soft(`${DOORS}.length >= 4`, 10000);
+    // PARKED (MAPS, Dec 25, the Map's strip; Fable 1:15 am: an empty Map offers Randomize Terrain and Draw Terrain, both, and the rest stand in the strip), verbatim:
+    //>const up = await soft(`${DOORS}.length >= 4`, 10000);
+    const up = await soft(`${DOORS}.length >= 2`, 10000);
     await app.mouseMove(4, 4);
     await sleep(1500);
     const doors = up ? await ev(READ) : [];
     const got = [];
     for (const d of doors) { const bg = await ground(d); got.push({ word: d.word, words: ratio(d.color, bg), icon: ratio(d.icon, bg), bg }); }
-    ok(`P ${tag}: a Map's doors stand on it`, doors.length >= 4, J({ doors: doors.map((d) => d.word) }));
-    ok(`W ${tag}: every door's words reach 4.5:1`, doors.length >= 4 && got.every((g) => g.words >= 4.5), J(got.map((g) => [g.word, g.words, g.bg])));
-    ok(`I ${tag}: every door's picture reaches 3:1`, doors.length >= 4 && got.every((g) => g.icon >= 3), J(got.map((g) => [g.word, g.icon])));
+    // PARKED (MAPS, Dec 25, the Map's strip; Fable 1:15 am: an empty Map offers Randomize Terrain and Draw Terrain, both, and the rest stand in the strip), verbatim:
+    //>ok(`P ${tag}: a Map's doors stand on it`, doors.length >= 4, J({ doors: doors.map((d) => d.word) }));
+    //>ok(`W ${tag}: every door's words reach 4.5:1`, doors.length >= 4 && got.every((g) => g.words >= 4.5), J(got.map((g) => [g.word, g.words, g.bg])));
+    //>ok(`I ${tag}: every door's picture reaches 3:1`, doors.length >= 4 && got.every((g) => g.icon >= 3), J(got.map((g) => [g.word, g.icon])));
+    ok(`P ${tag}: a Map's two doors stand on it, Randomize Terrain and Draw Terrain`, doors.length === 2, J({ doors: doors.map((d) => d.word) }));
+    ok(`W ${tag}: every door's words reach 4.5:1`, doors.length === 2 && got.every((g) => g.words >= 4.5), J(got.map((g) => [g.word, g.words, g.bg])));
+    ok(`I ${tag}: every door's picture reaches 3:1`, doors.length === 2 && got.every((g) => g.icon >= 3), J(got.map((g) => [g.word, g.icon])));
     if (!up) continue;
     await app.mouseMove(Math.round(doors[1].x + doors[1].w / 2), Math.round(doors[1].y + doors[1].h / 2));
     await sleep(600);

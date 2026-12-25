@@ -23,6 +23,7 @@
 //   V16 the rail lies over nothing of the view, at 1366 and at 1100
 //   V15 the view stands in a Board's frame: the top bar with the tag where a Board's name stands and the count beside it, and the rail; no older rail, no corner links
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+import { OPEN_PANEL } from './find-panel-door.mjs';
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
 import os from 'node:os';
@@ -76,7 +77,9 @@ try {
     const toView = async () => {
       await open('/page/v-page', '&notes=1');
       await app.waitFor("!!document.querySelector('[data-top-search]')", { label: 'the top rail', timeout: 20000 });
-      await press('[data-top-search]');
+      // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+      //> await press('[data-top-search]');
+      await app.evalJs(OPEN_PANEL);
       await app.waitFor("!!document.querySelector('[data-search-menu] [data-search-tags]')", { label: 'Search', timeout: 8000 });
       await press('[data-search-tags]');
       await press('[data-tag-row="idea"] [data-tag-open]');

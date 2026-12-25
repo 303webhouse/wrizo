@@ -13,11 +13,17 @@ import { encodeDeckAnswers } from '../../store/unbornPage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { openShortcuts } from '../../store/shortcuts';
 import { openExportWindow } from '../exportDoor';
-import { openSearch, toggleReplace } from '../search/searchStore';
+import { openSearch, setTagQ, showTags, toggleReplace } from '../search/searchStore';
+import { useSearchMarks } from '../search/searchMarks';
+import { setCaretOffset } from '../../store/caretOffset';
+import { tagList } from '../../store/tagOps';
+import { notesIn } from '../../store/notesGate';
+import { useTheme } from '../../store/theme';
 import { wantCard } from '../cardJump';
 import { FIND_TOOLS, type FindIcon, type FindTool } from './findTools';
 import { findInWork, type Found } from './findWork';
 import { opensHere } from './findHere';
+import { noAiOn } from '../../store/noAi';
 import './findOrDo.css';
 
 let shown = false;
@@ -48,7 +54,27 @@ export function closeFind(leaving = false): void {
 const useShown = (): boolean => useSyncExternalStore((l) => { subs.add(l); return () => { subs.delete(l); }; }, () => shown);
 
 /** The tools offered before she types (the field seat: "suggests some"). */
-const FIRST = ['export', 'footnote', 'names', 'themes', 'trash', 'shortcuts'];
+const FIRST = ['export', 'footnote', 'names', 'themes', 'tags', 'trash', 'shortcuts'];
+
+/** A FIND GOES THERE AND IS LIT (Fable, Dec 25, 5:13 am): on the Page it is on (hers now, or the one just opened), the word is marked as the Search panel marks it (one code: useSearchMarks) and her caret
+ *  stands after it; the light goes at her next key or press. */
+function FindLight({ word, pos, done }: { word: string; pos: number; done: () => void }) {
+  useSearchMarks(word, pos);
+  useEffect(() => {
+    let caret = 0, tries = 0;
+    const stand = () => {
+      const page = document.querySelector<HTMLElement>('.forward-only-editor');
+      if (!page) { if (tries++ < 60) caret = window.setTimeout(stand, 50); return; }
+      page.focus({ preventScroll: true });
+      setCaretOffset(page, pos + word.length);
+    };
+    caret = window.setTimeout(stand, 80);
+    const off = (e: Event) => { if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta'].includes((e as KeyboardEvent).key)) return; done(); };
+    const listen = window.setTimeout(() => { document.addEventListener('keydown', off, true); document.addEventListener('pointerdown', off, true); }, 120);
+    return () => { window.clearTimeout(caret); window.clearTimeout(listen); document.removeEventListener('keydown', off, true); document.removeEventListener('pointerdown', off, true); };
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
 
 const PATHS: Record<FindIcon | 'card' | 'book', ReactNode> = {
   export: <><path d="M12 4v11" /><path d="M7 11l5 4 5-4" /><path d="M5 20h14" /></>,
@@ -80,8 +106,9 @@ const Marked = ({ text, at, len }: { text: string; at: number; len: number }) =>
 
 /** Press the way to a tool's home, then light it once. */
 function openHome(tool: FindTool): void {
-  const steps = [...(tool.press ?? [])];
-  const light = tool.light ?? steps[steps.length - 1];
+  const way = tool.elsewhere && tool.press && !document.querySelector(tool.press[0]) ? tool.elsewhere : tool;
+  const steps = [...(way.press ?? [])];
+  const light = way.light ?? steps[steps.length - 1];
   let tries = 0;
   const next = (): void => {
     const sel = steps[0];
@@ -91,13 +118,16 @@ function openHome(tool: FindTool): void {
       const handle = side ? document.querySelector<HTMLElement>(`${side}[aria-expanded="false"]`) : null;
       if (handle) { handle.click(); window.setTimeout(next, 220); return; }
       const el = document.querySelector<HTMLElement>(sel);
-      if (el) { if (el.getAttribute('aria-pressed') !== 'true' && el.getAttribute('aria-selected') !== 'true') el.click(); steps.shift(); }
+      if (el) { if (!['aria-pressed', 'aria-selected', 'aria-expanded'].some((a) => el.getAttribute(a) === 'true')) el.click(); steps.shift(); }
       else if ((tries += 1) > 20) return;
       window.setTimeout(next, 120);
       return;
     }
-    const lit = light ? document.querySelector<HTMLElement>(light) : null;
+    // not on this Page's menu as it stands (a story keeps five of its tools behind the eye at the foot): the eye is lit, and she opens it herself
+    const lit = light ? document.querySelector<HTMLElement>(light) ?? (tries > 8 ? document.querySelector<HTMLElement>('.wz-sliver-panel [data-eye][aria-pressed="false"]') : null) : null;
     if (!lit) { if ((tries += 1) <= 30) window.setTimeout(next, 120); return; }
+    const shut = lit.closest<HTMLElement>('[data-text-fold-body][hidden]');   // inside a shut fold: the fold opens first
+    if (shut) { steps.push(`[data-text-fold="${shut.dataset.textFoldBody}"]`); next(); return; }
     lit.classList.add('wz-lit-once');
     window.setTimeout(() => lit.classList.remove('wz-lit-once'), 1800);
   };
@@ -112,6 +142,8 @@ export function FindOrDo() {
   const here = /^\/page\/([^/?]+)/.exec(useLocation().pathname)?.[1] ?? null;
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
+  const theme = useTheme();
+  const [found, setFound] = useState<{ entryId: string; word: string; pos: number } | null>(null);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -129,22 +161,31 @@ export function FindOrDo() {
   const word = q.trim().toLowerCase();
   const work = useMemo(() => (open ? findInWork(q) : []), [open, q]);
   const at_ = here ? getJournalEntry(here) ?? null : null;
+  // a tool whose own name begins with what she typed stands before one that only knows the word ("rename": Rename Everywhere, then Tags)
+  const near = (x: FindTool): number => { const w = t(x.word).toLowerCase(); return w.startsWith(word) ? 0 : w.includes(word) ? 1 : x.everyday.some((e) => e.startsWith(word)) ? 2 : 3; };
   const tools = !open ? [] : (word.length < 2 ? FIRST.map((id) => FIND_TOOLS.find((x) => x.id === id)!)
-    : FIND_TOOLS.filter((x) => t(x.word).toLowerCase().includes(word) || x.everyday.some((w) => w.includes(word)))).filter((x) => opensHere(x, at_)).slice(0, 6);
-  const rows = work.length + tools.length;
-  if (!open || quiet) return null;
+    : FIND_TOOLS.filter((x) => t(x.word).toLowerCase().includes(word) || x.everyday.some((w) => w.includes(word))).sort((a, b) => near(a) - near(b))).filter((x) => opensHere(x, at_) && !(x.ai && noAiOn())).slice(0, 6);
+  // a tag's own name finds the tag (the panel's Tags holds Rename and merge)
+  const tagWord = word.replace(/^#/, '');
+  const tags = open && tagWord.length >= 2 && notesIn(theme) && opensHere(FIND_TOOLS.find((x) => x.id === 'tags')!, at_) ? tagList().filter((x) => x.key.includes(tagWord)).slice(0, 3) : [];
+  const rows = work.length + tools.length + tags.length;
+  const light = found && here === found.entryId ? <FindLight key={`${found.entryId}-${found.pos}`} word={found.word} pos={found.pos} done={() => setFound(null)} /> : null;
+  if (!open || quiet) return light;
 
   const goWork = (f: Found): void => {
     closeFind(true);
     const e = getJournalEntry(f.entryId);
     if (!e) return;
     if (f.boxId) wantCard(f.entryId, f.boxId);
+    else if (f.pos != null) setFound({ entryId: f.entryId, word: q.trim(), pos: f.pos });
     if (f.entryId !== here) navigate(routeForEntry(e));
   };
   const goTool = (x: FindTool): void => {
     closeFind(x.go !== 'export' && x.go !== 'shortcuts');
     if (x.go === 'export') { if (here) openExportWindow(here); return; }
     if (x.go === 'replace') { openSearch('bar'); toggleReplace(); return; }
+    if (x.go === 'find') { openSearch('bar'); return; }
+    if (x.go === 'tags') { openSearch('bar'); showTags(); return; }
     if (x.go === 'notes') { navigate('/journal'); return; }
     if (x.go === 'trash') { navigate('/trash'); return; }
     if (x.go === 'shelf') { navigate('/shelf-board'); return; }
@@ -163,7 +204,8 @@ export function FindOrDo() {
     if (x.go === 'say') return;   // where it is, said on its own line
     openHome(x);
   };
-  const take = (i: number): void => { if (i < work.length) goWork(work[i]); else if (tools[i - work.length]) goTool(tools[i - work.length]); };
+  const goTag = (tag: string): void => { closeFind(true); openSearch('bar'); showTags(); setTagQ(tag); };
+  const take = (i: number): void => { if (i < work.length) goWork(work[i]); else if (tools[i - work.length]) goTool(tools[i - work.length]); else if (tags[i - work.length - tools.length]) goTag(tags[i - work.length - tools.length].tag); };
   const toolAt = (x: FindTool): number => (word.length < 2 ? -1 : t(x.word).toLowerCase().indexOf(word));
   const row = (i: number, key: string, icon: ReactNode, label: ReactNode, where: string) => (
     <li key={key} role="option" aria-selected={i === at} id={`wz-find-${i}`} className="wz-find-row" data-find-row={key} onMouseMove={() => setAt(i)} onClick={() => take(i)}>
@@ -176,7 +218,7 @@ export function FindOrDo() {
       <div className="wz-find" role="dialog" aria-modal="true" aria-label={t('findHint')} data-find-or-do="">
         <label className="wz-find-field">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-          <input autoFocus type="text" data-find-q="" value={q} autoComplete="off" spellCheck={false} aria-label={t('findHint')} role="combobox" aria-expanded="true" aria-controls="wz-find-list" aria-activedescendant={rows ? `wz-find-${at}` : undefined}
+          <input autoFocus type="text" data-find-q="" value={q} autoComplete="off" aria-label={t('findHint')} role="combobox" aria-expanded="true" aria-controls="wz-find-list" aria-activedescendant={rows ? `wz-find-${at}` : undefined}
             onChange={(e) => { setQ(e.target.value); setAt(0); }}
             onKeyDown={(e) => {
               if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFind(); }
@@ -196,6 +238,7 @@ export function FindOrDo() {
             <h3 className="wz-find-head">{t('findToDo')}</h3>
             <ul role="listbox">{tools.map((x, i) => row(work.length + i, x.id, <Icon of={x.icon} />, <Marked text={t(x.word)} at={toolAt(x)} len={word.length} />, x.home.map((h) => t(h)).join(', ')))}</ul>
           </>}
+          {tags.length > 0 && <ul role="listbox">{tags.map((x, i) => row(work.length + tools.length + i, `tag-${x.key}`, <Icon of="check" />, `#${x.tag.replace(/^#/, '')}`, t('reorgSearchTags')))}</ul>}
           {!rows && word.length >= 2 && <p className="wz-find-none">{t('findNone').replace('{q}', () => q.trim())}</p>}
         </div>
       </div>

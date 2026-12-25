@@ -16,7 +16,7 @@
 .wz-fb-h span{ display:block; margin-top:2px; }
 .wz-fb-ready{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:calc(36px + 8px * var(--wz-t, 0)); padding:6px 12px; text-align:left; background:var(--ask-fill, rgba(127,127,127,.12)); border:0; color:var(--text-hi); font:inherit; font-size:var(--sz-menu-row-words, 14px); cursor:pointer; }
 .wz-fb-ready:hover, .wz-fb-ready:focus-visible{ background:var(--hover-wash, rgba(127,127,127,.22)); outline:none; }
-.wz-ai-mark{ flex:none; align-self:center; font-family:var(--font-ui); font-size:10px; letter-spacing:.06em; color:var(--text-mid); opacity:.85; }
+.wz-ai-mark{ flex:none; align-self:center; font-family:var(--font-ui); font-size:10px; letter-spacing:.06em; color:var(--text-mid); }
 /* the foot: two rows that open where they stand */
 .wz-fb-foot{ margin-top:auto; padding-top:24px; }
 .wz-fb-foot-row{ border-top:1px solid var(--ink-border, rgba(127,127,127,.25)); }
@@ -52,3 +52,26 @@
 .wz-fb-page :is(.wz-marks-comment-words, .wz-marks-words){ white-space:normal; overflow:visible; text-overflow:clip; }
 .wz-fb-chev, .wz-lens-chev{ display:inline-block; }
 .wz-fb-chev[data-open], .wz-lens-chev[data-open]{ transform:rotate(90deg); }
+/* Fable, Dec 25, 5:45 am. The Edge's frame gives a drawer's body no height of its own (70-page-edge.css): here it fills the menu, so the two rows stand at its foot; a long one still scrolls with the menu */
+:root:not(#_):not(#_) [data-edge] .wz-tutor-panel > .wz-drawer-slide:has(.wz-fb-body) > .wz-drawer-body{ flex:1 0 auto; }
+.wz-fb-foot-head{ font-size:var(--sz-menu-row-words, 13px); white-space:nowrap; }
+.wz-fb-foot-row:last-child{ border-bottom:0; }
+/* A BOARD'S FEEDBACK IN THE SAME DRESS: its two asks are rows, as a Page's three questions are; its name is a head like the others */
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-fb-body .wz-studio-h{ margin:20px 0 6px; font-size:var(--sz-menu-row-words, 13px); font-weight:600; letter-spacing:0; text-transform:none; color:var(--text-hi); }
+.wz-fb-body:not(.wz-studio-step) .wz-studio-buttons{ flex-direction:column; flex-wrap:nowrap; gap:6px; }
+.wz-fb-body:not(.wz-studio-step) .wz-studio-buttons > .wz-studio-btn{ display:flex; align-items:center; min-height:calc(36px + 8px * var(--wz-t, 0)); padding:6px 12px; text-align:left; background:var(--ask-fill, rgba(127,127,127,.12)); border:0; }
+.wz-fb-body:not(.wz-studio-step) .wz-studio-buttons > .wz-studio-btn:is(:hover, :focus-visible){ background:var(--hover-wash, rgba(127,127,127,.22)); }
+.wz-fb-body .wz-tutor-sections:empty{ display:none; }
+/* inside the two rows each part has air over its head */
+.wz-fb-foot-body .wz-tutor-section{ margin-top:0; padding-top:0; }
+.wz-fb-foot-body > * + .wz-tutor-section, .wz-fb-foot-body > .wz-tutor-section + *, .wz-fb-foot-body > * + .wz-fb-travels{ margin-top:16px; }
+.wz-fb-body:not(.wz-studio-step) :is(.wz-tutor-convo, .wz-studio){ border:0; }
+/* with No AI, her Project's facts stand in Notes */
+.wz-fb-facts{ margin-top:24px; }
+/* a laptop's narrow column: each foot row its name alone, on one line; the ask box keeps inside it */
+@media (max-width:1599px){
+  .wz-fb-foot-sub{ display:none; }
+  .wz-fb-foot-head > :first-child{ flex:1 1 auto; }
+  .wz-fb-body .wz-tutor-convo-row{ max-width:100%; box-sizing:border-box; }
+  .wz-fb-body .wz-tutor-convo-input{ min-width:0; }
+}

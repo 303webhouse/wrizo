@@ -28,6 +28,7 @@ interface Entry { key: string; pick: LookName | null; tries: string; shows: Look
 
 export interface MapLooksProps {
   held: string; view?: '3d'; look?: string;
+  /** her saved view is 3D though it lies flat for the tool in her hand: 2D is then still hers to choose */ raised?: boolean;
   /** her woods and marshes, where the land keeps them */ cover?: string;
   /** the map's own area: the strip hangs at its head */
   mapOf: () => HTMLElement | null;
@@ -39,7 +40,7 @@ export interface MapLooksProps {
   className?: string; style?: CSSProperties;
 }
 
-export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry, made, className, style }: MapLooksProps) {
+export default function MapLooks({ held, cover, view, raised, look, mapOf, onSee, onTry, made, className, style }: MapLooksProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const [open, setOpen] = useState(false);
@@ -49,7 +50,13 @@ export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry,
   const shut = () => { setOpen(false); onTry(null); };
   useEffect(() => {
     if (!open) return undefined;
-    const outside = (e: PointerEvent) => { const at = e.target as Node; if (!strip.current?.contains(at) && !door.current?.contains(at)) shut(); };
+    // the press that shuts it does only that: let through, it would make a Card on her map, now that she comes to it with an empty hand (Fable, Dec 25)
+    const outside = (e: PointerEvent) => {
+      const at = e.target as Node;
+      if (strip.current?.contains(at) || door.current?.contains(at)) return;
+      if (mapOf()?.contains(at)) { e.preventDefault(); e.stopPropagation(); }
+      shut();
+    };
     const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); shut(); door.current?.focus(); };
     document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', esc, true);
     return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc, true); };
@@ -88,7 +95,7 @@ export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry,
     <div className={`wz-map-looks${className ? ` ${className}` : ''}`} style={style} data-map-looks="" onPointerDown={stop} onDoubleClick={stop}>
       {/* a star chart or a town is flat: no 2D or 3D to choose */}
       {sceneKind(held) ? null : <>
-        <button type="button" data-map-view="2d" aria-pressed={view !== '3d'} onClick={() => { if (view) onSee({ view: null }); }}>{t('mapView2d')}</button>
+        <button type="button" data-map-view="2d" aria-pressed={view !== '3d'} onClick={() => { if (view || raised) onSee({ view: null }); }}>{t('mapView2d')}</button>
         <button type="button" data-map-view="3d" aria-pressed={view === '3d'} onClick={() => { if (view !== '3d') onSee({ view: '3d' }); }}>{t('mapView3d')}</button>
       </>}
       <button type="button" ref={door} data-map-look-door="" aria-haspopup="menu" aria-expanded={open} onClick={() => (open ? shut() : setOpen(true))}>{t('mapLook')} <span aria-hidden="true">▾</span></button>
@@ -113,7 +120,7 @@ function File3D({ map, state, onSave, onShut }: { map: HTMLElement; state: 'open
   useEffect(() => {
     go.current?.focus();
     const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); onShut(); };
-    const outside = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) onShut(); };
+    const outside = (e: PointerEvent) => { if (box.current?.contains(e.target as Node)) return; if (map.contains(e.target as Node)) { e.preventDefault(); e.stopPropagation(); } onShut(); };
     document.addEventListener('keydown', esc, true); document.addEventListener('pointerdown', outside, true);
     return () => { document.removeEventListener('keydown', esc, true); document.removeEventListener('pointerdown', outside, true); };
   }, []);
@@ -131,8 +138,8 @@ function File3D({ map, state, onSave, onShut }: { map: HTMLElement; state: 'open
 function roomBeside(map: HTMLElement, strip: HTMLElement | null): { left: number; right: number } {
   const box = map.getBoundingClientRect(), foot = box.top + Math.max(strip?.offsetHeight ?? 0, 150);
   let left = 0, right = 0;
-  // an open menu with the tab that shuts it (it stands out past the menu's own edge), the Tutor's likewise, and the filter's sign
-  for (const el of document.querySelectorAll('.wz-sliver[data-open="true"] :is(.wz-sliver-panel, .wz-sliver-grip), .wz-tutor-zone:has(> .wz-tutor-panel[data-open="true"]) > :is(.wz-tutor-panel, .wz-tutor-grip), [data-filter-funnel]')) {
+  // an open menu with the tab that shuts it (it stands out past the menu's own edge), the Tutor's likewise, the Board's two right squares, and the filter's sign
+  for (const el of document.querySelectorAll('.wz-sliver[data-open="true"] :is(.wz-sliver-panel, .wz-sliver-grip), .wz-tutor-zone:has(> .wz-tutor-panel[data-open="true"]) > :is(.wz-tutor-panel, .wz-tutor-grip), .wz-edge-right, [data-filter-funnel]')) {
     const r = el.getBoundingClientRect();
     if (!r.width || r.top >= foot - 1 || r.bottom <= box.top + 1 || r.right <= box.left || r.left >= box.right) continue;   // touching the map's edge is not lying on it
     if (r.left + r.right < box.left + box.right) left = Math.max(left, Math.ceil(r.right - box.left) + 6);

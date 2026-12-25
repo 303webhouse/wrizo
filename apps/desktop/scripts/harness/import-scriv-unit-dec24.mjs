@@ -51,7 +51,7 @@ try {
   S = src('store/importFile/scriv.ts'); D = src('store/importFile/scrivRtf.ts'); M = src('store/markRuns.ts'); F = src('store/figures.ts');
 } catch (e) {
   for (const n of NAMES) ok(n, false, `there is no Scrivener reader in ${SRC}: ${e.message}`);
-  console.log(`VERDICT FAIL 0/${NAMES.length}`);
+  console.log(`IMPORT-SCRIV-UNIT VERIFY: FAIL - 0 of ${NAMES.length} checks ran`);   // the suite reads this form of verdict (Fable, Dec 25); it said `VERDICT FAIL 0/${NAMES.length}`
   process.exit(1);
 }
 
@@ -203,5 +203,5 @@ await check('S13', async () => {
 });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;
-console.log(`VERDICT ${passed === NAMES.length ? 'PASS' : 'FAIL'} ${passed}/${NAMES.length}`);
+console.log(passed === NAMES.length ? `IMPORT-SCRIV-UNIT VERIFY: PASS (${passed} checks)` : `IMPORT-SCRIV-UNIT VERIFY: FAIL - ${NAMES.length - passed} of ${NAMES.length} failed`);   // it said `VERDICT PASS 14/14`
 process.exit(passed === NAMES.length ? 0 : 1);

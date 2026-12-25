@@ -1,37 +1,47 @@
-// nomad-land-frames.mjs - a land kept on her Map, in Nomad: in the World room and on the Board, flat and raised (the Wrizors' 2-both-ways). PRESETS-B's world (people.mjs) with a rolled coast under it. tones=dark,light.
+// nomad-land-frames.mjs - NOMAD'S NEW LAND for the frames job (.github/workflows/frames.yml, "screens_file"): a Board, a Card taken, her World, a person's screen, the first screen, Revise and Publish, each with the switch on (?land=1).
+//   gh workflow run frames.yml --ref ci/actions-harness -f ref=<branch> -f themes=machina -f screens=board,taken,world,person,desk,revise,publish -f tones=dark,light -f widths=1366,1920,2560 -f screens_file=apps/desktop/scripts/frames/nomad-land-frames.mjs
+// The job's two tones are the two rooms (light = day, dark = night).
 import people from './people.mjs';
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const soft = async (app, e, t = 20000) => { try { await app.waitFor(e, { label: e.slice(0, 60), timeout: t }); return true; } catch { return false; } };
-const shoot = (where, w, view, seed = ['coast', 5]) => async (app, ctx) => {
-  process.env.WS_REORG = '1'; process.env.WS_PLACE = '1'; const room = ctx.tone === 'dark' ? 'dark' : 'light';
-  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); localStorage.setItem('wrizo-nomad-doors-named', '1'); localStorage.setItem('wrizo-theme', 'nomad'); null");
-  await people['world-room'](app, { ...ctx, theme: 'nomad', width: w });
-  await app.evalJs("location.hash = '#/page/w-map'"); await soft(app, "typeof window.wrizoKeepLand === 'function' && !!document.querySelector('.board-canvas')"); await sleep(900);
-  const kept = await app.evalJs(`window.wrizoKeepLand('${seed[0]}', ${seed[1]})`); await sleep(1500);
-  await app.evalJs("window.wrizoFlushNow(); location.hash = '#/'; null"); await sleep(1200);
-  if (view) await app.evalJs("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === 'w-map'), at = '2030-01-01T00:00:00.000Z'; window.wrizoPatchEntry('w-map', { boxes: e.boxes.map((b) => (b.kind === 'board-meta' ? { ...b, updatedAt: at, land: { ...b.land, view: '3d', at } } : b)) }); window.wrizoFlushNow(); location.hash = '#/page/w-map'; return null; })()"); else await app.evalJs("location.hash = '#/page/w-map'; null");
-  await sleep(900);
-  await app.reload(); await soft(app, "!!document.querySelector('.board-canvas, .nomad-here') && !document.querySelector('.wz-splash')"); await app.evalJs(`document.documentElement.setAttribute('data-room', '${room}'); null`); await sleep(1500);
-  if (where === 'room') { await app.evalJs("document.querySelector('.nomad-here')?.click(); null"); await sleep(800); await app.evalJs("document.querySelector('[data-world-door]')?.click(); null"); await sleep(1800); }
-  const t = Date.now(), drawn = await soft(app, "!!document.querySelector('[data-map-look]')", 30000), ms = Date.now() - t;
-  await app.evalJs('document.activeElement?.blur(); null'); await app.mouseMove(w / 2, 6); await sleep(1800);
-  console.log('LAND', where, w, view || '2d', room, kept, drawn, ms, await app.evalJs("JSON.stringify([...document.querySelectorAll('.board-canvas > canvas, .board-canvas [data-map-land], .board-canvas [data-map-look]')].map((e) => { const r = e.getBoundingClientRect(); return [Object.keys(e.dataset).join(','), Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), getComputedStyle(e).opacity]; }))"));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
+const K = [['c1', 0.06, 0.06, 'The Ninth Boat\nIt left on time. It was the only one that did.'], ['c2', 0.31, 0.035, 'Two Ledgers\nTwo numbers a night, one of them hers.'], ['c3', 0.6, 0.075, 'What the Warden Knows\nHe has seen the second book. He has not said so.'], ['c4', 0.16, 0.22, 'The Quay\nTar, rope, and the bell that nobody rings.'], ['c5', 0.43, 0.2, 'Jory’s Debt\nNine years old. Nineteen. It was never about the boat.'], ['c6', 0.7, 0.25, 'The Wall\nShe walks it so that no one else has to.']];
+const L = [['c1', 'c2'], ['c2', 'c3'], ['c1', 'c4'], ['c2', 'c5'], ['c4', 'c5'], ['c5', 'c6']];
+const BOXES = [...K.map(([id, x, y, text], i) => ({ id, kind: 'text', x, y, w: 0.175, h: 0.05, z: i + 1, text, seq: i + 1 })), ...L.map(([a, b], i) => ({ id: 'l' + i, kind: 'connection', connA: a, connB: b, x: 0, y: 0, w: 0, h: 0, z: 0, ...(i === 5 ? { arrow: 'b', word: 'owes' } : {}) }))];
+const PARA = ['The water had been in the kitchen before it was in the street. Maren Oake stood on the third stair and counted what was floating.', 'Nobody argued with Mar, the Counter about a hull. Jory Oake had learned that at nine, and again at nineteen, and he did not say anything now about the twelfth.', 'It was the first night she did not walk the wall.'];
+const CLEAR = "localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','9'); localStorage.setItem('wrizo-nomad','1'); localStorage.setItem('wrizo-nomad-doors-named','1'); localStorage.setItem('wrizo-theme','nomad'); null";
+const at = async (app, hash, tone) => {
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1&land=1${hash}'); null`); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash')", { label: hash, timeout: 25000 }).catch(() => {}); await sleep(3000);
+  await app.evalJs(`document.documentElement.setAttribute('data-room', '${tone === 'light' ? 'light' : 'dark'}'); null`); await app.waitFor(`document.documentElement.getAttribute('data-nomad-laid') === '${tone === 'light' ? 'day' : 'night'}'`, { label: 'the land', timeout: 20000 }).catch(() => {}); await sleep(1800);
 };
-// the arrival, held at a moment (ms): the room's own timer is slowed, then everything that moves is set to that moment
-const moment = (ms) => async (app, ctx) => {
-  await shoot('room', 2560, '3d')(app, ctx);
-  await app.evalJs("location.hash = '#/page/w-page'; null"); await sleep(1500);
-  await app.evalJs("(() => { const st = window.setTimeout; window.setTimeout = (f, t, ...a) => st(f, t === 960 || t === 2500 ? 6e5 : t, ...a); document.querySelector('.nomad-here')?.click(); document.querySelector('[data-world-door]')?.click(); return null; })()");
-  await soft(app, "document.querySelector('.wz-world')?.getAttribute('data-arriving') === 'go'", 15000); await sleep(200);
-  await app.evalJs(`(() => { for (const a of document.getAnimations()) if (/^nomad-(uncover|wind|name)$/.test(a.animationName || '')) { a.pause(); a.currentTime = ${ms}; } return null; })()`); await sleep(900);
-  console.log('ARRIVAL', ms, await app.evalJs("JSON.stringify([document.querySelector('.wz-world').getAttribute('data-arriving'), document.querySelector('.wz-world').hasAttribute('data-waited'), document.getAnimations().map((a) => a.animationName).filter(Boolean)])"));
-};
-const machina = (ms, w) => async (app, ctx) => {
+const seeded = async (app) => {
   process.env.WS_REORG = '1'; process.env.WS_PLACE = '1';
-  await app.evalJs("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '5'); localStorage.setItem('wrizo-theme', 'machina'); null");
-  await people['world-room'](app, { ...ctx, theme: 'machina', width: w }); await app.evalJs("location.hash = '#/page/w-page'; null"); await sleep(1500);
-  await app.evalJs("(() => { const st = window.setTimeout; window.setTimeout = (f, t, ...a) => st(f, t === 960 ? 6e5 : t, ...a); document.querySelector('[data-world-door]')?.click(); return null; })()"); await soft(app, "document.querySelector('.wz-world')?.getAttribute('data-arriving') === 'go'", 9000); await sleep(150);
-  await app.evalJs(`(() => { for (const a of document.getAnimations()) if (/^machina-/.test(a.animationName || '')) { a.pause(); a.currentTime = ${ms}; } return null; })()`); await sleep(900);
-  console.log('MACHINA', ms, w, await app.evalJs("JSON.stringify(document.getAnimations().map((a) => a.animationName).filter(Boolean))"));
+  await app.goto('/'); await app.evalJs(CLEAR); await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 }).catch(() => {});
+  await app.evalJs(`(() => { const W = window, p = W.wrizoCreateProject('The Salt Road', 'creative'); W.wrizoCreateJournalPage({ id: 'zb', text: 'Who Knew', pageType: 'board', boxes: ${J(BOXES)}, createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id });
+    W.wrizoCreateJournalPage({ id: 'zp', text: ${J(Array.from({ length: 9 }, () => PARA.join('\n\n')).join('\n\n'))}, createdAt: '2026-04-06T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id }); W.wrizoPatchEntry('zp', { pageSettings: { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: true, text: 'The Ninth Boat' }, footers: { on: false, text: '' } } }); localStorage.setItem('wrizo-mode-page-zp', 'revise'); W.wrizoFlushNow(); return true; })()`);
 };
-export default { 'lay-40': machina(40, 2560), 'lay-140': machina(140, 2560), 'lay-620': machina(620, 2560), 'lay-60-s': machina(60, 1366), 'come-200': moment(200), 'come-380': moment(380), 'come-520': moment(520), 'come-660': moment(660), 'come-820': moment(820), warm: shoot('room', 1366, ''), 'room-2d': shoot('room', 2560, ''), 'room-3d': shoot('room', 2560, '3d'), 'room-3d-s': shoot('room', 1366, '3d'), 'board-3d': shoot('board', 2560, '3d'), 'board-2d-s': shoot('board', 1366, ''), 'isles-3d': shoot('room', 2560, '3d', ['islands', 3]) };
+const away = async (app, w) => { await app.mouseMove(Math.round(w / 2), 6); await sleep(700); };
+const world = async (app, ctx) => { process.env.WS_REORG = '1'; process.env.WS_PLACE = '1'; await app.evalJs(CLEAR); await people['world-room'](app, { ...ctx, theme: 'nomad' }); await sleep(700); };
+const SCENE = (u) => ({ id: 's' + u, heading: { id: 's' + u, t: 'scene', text: u % 2 ? 'EXT. HARBOR - MORNING' : 'INT. KITCHEN - NIGHT' }, body: [['action', 'Water to the third stair. MAREN OAKE counts what floats.'], ['character', 'MAREN'], ['dialogue', 'Eleven.'], ['character', 'JORY'], ['paren', '(from the door)'], ['dialogue', 'Twelve.'], ['action', 'Nobody argues with her about a hull. The sea has gone back to where it is kept.']].map(([t, text], i) => ({ id: `s${u}-${i}`, t, text })) });
+const SCRIPT = { v: 1, scenes: Array.from({ length: 7 }, (_, u) => SCENE(u)) };
+const menu = async (app, ctx, zone, tab) => { await seeded(app); await app.evalJs("localStorage.setItem('wrizo-mode-page-zp', 'drafting'); null"); await at(app, '#/page/zp', ctx.tone); await app.evalJs(`document.getElementById('wz-${zone}-tab-${tab}')?.click(); null`); await sleep(1500); await away(app, ctx.width); };
+export default {
+  board: async (app, ctx) => { await seeded(app); await at(app, '#/page/zb', ctx.tone); await away(app, ctx.width); },
+  taken: async (app, ctx) => { await seeded(app); await at(app, '#/page/zb', ctx.tone); const c = await app.evalJs("(() => { const r = document.querySelector('[data-box-id=\"c2\"]').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.bottom - 12) }; })()"); await app.mouseMove(c.x, c.y); await sleep(100); await app.mouseDown(c.x, c.y); await app.mouseUp(c.x, c.y); await sleep(900); await away(app, ctx.width); },
+  world: async (app, ctx) => { await world(app, ctx); await at(app, await app.evalJs('location.hash'), ctx.tone); await away(app, ctx.width); },
+  person: async (app, ctx) => { await world(app, ctx); await at(app, '#/who/w-cast/maren', ctx.tone); await away(app, ctx.width); },
+  house: async (app, ctx) => { await world(app, ctx); await at(app, '#/who/w-cast/oake', ctx.tone); await away(app, ctx.width); },
+  draft: async (app, ctx) => { await seeded(app); await app.evalJs("localStorage.setItem('wrizo-mode-page-zp', 'drafting'); null"); await at(app, '#/page/zp', ctx.tone); await away(app, ctx.width); },
+  text: async (app, ctx) => { await menu(app, ctx, 'sliver', 'text'); },
+  sections: async (app, ctx) => { await menu(app, ctx, 'sliver', 'parts'); },
+  plan: async (app, ctx) => { await menu(app, ctx, 'tutor', 'plan'); },
+  notes: async (app, ctx) => { await menu(app, ctx, 'tutor', 'links'); },
+  feedback: async (app, ctx) => { await menu(app, ctx, 'tutor', 'tutor'); },
+  list: async (app, ctx) => { await seeded(app); await app.evalJs("localStorage.setItem('wrizo-mode-page-zp', 'drafting'); null"); await at(app, '#/page/zp', ctx.tone); await app.evalJs("document.querySelector('.wz-reorg-rail .wz-strip-item[data-category=reorg-projects]')?.click(); null"); await sleep(1500); },
+  boardmenu: async (app, ctx) => { await seeded(app); await at(app, '#/page/zb', ctx.tone); await app.evalJs("document.querySelector('[data-board-edge=feedback]')?.click(); null"); await sleep(1400); await away(app, ctx.width); },
+  script: async (app, ctx) => { await seeded(app); await app.evalJs(`(() => { const W = window, p = W.wrizoCreateProject('Harbor Scenes', 'creative'); W.wrizoCreateJournalPage({ id: 'zs', text: 'INT. KITCHEN - NIGHT', pageType: 'script', createdAt: '2026-04-07T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id }); W.wrizoPatchEntry('zs', { script: ${J(SCRIPT)} }); localStorage.setItem('wrizo-mode-page-zs', 'drafting'); W.wrizoFlushNow(); return true; })()`); await at(app, '#/page/zs', ctx.tone);
+    console.log('SHEETS', await app.evalJs("(() => { const s = document.querySelectorAll('.script-sheet'), sc = document.querySelector('.desk-frame-scroll-cap'); if (s[1] && sc) sc.scrollTop += s[1].getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientHeight * 0.45; return s.length; })()")); await away(app, ctx.width); },
+  split: async (app, ctx) => { await seeded(app); await app.evalJs("localStorage.setItem('wrizo-mode-page-zp', 'drafting'); null"); await at(app, '#/page/zp', ctx.tone); await app.evalJs("(() => { window.wrizoSplit?.open('zp', { entryId: 'zb' }); return null; })()"); await sleep(1500); await away(app, ctx.width); },
+  workshop: async (app, ctx) => { await seeded(app); await at(app, '#/page/zp', ctx.tone); await app.evalJs("document.querySelector('[data-mode-key=workshop]')?.click(); null"); await sleep(1700); await away(app, ctx.width); },
+  desk: async (app, ctx) => { await seeded(app); await at(app, '#/', ctx.tone); await away(app, ctx.width); },
+  revise: async (app, ctx) => { await seeded(app); await at(app, '#/page/zp', ctx.tone); console.log('SEAMS', await app.evalJs("(() => { const s = document.querySelectorAll('.wz-seam'), sc = document.querySelector('.mode-scroll'); if (s[0]) { const r = s[0].getBoundingClientRect(), k = sc.getBoundingClientRect(); sc.scrollTop += (r.top - k.top - k.height * 0.42) / (k.width / sc.offsetWidth); } return s.length; })()")); await away(app, ctx.width); },
+  publish: async (app, ctx) => { await seeded(app); await at(app, '#/page/zp', ctx.tone); await app.evalJs("document.querySelector('[data-mode-key=publish]')?.click(); null"); await sleep(2000); console.log('EDGES', await app.evalJs("(() => { const s = document.querySelectorAll('.wz-pub-edge'), sc = document.querySelector('.reorg-pub-scroll'); if (s[0] && sc) sc.scrollTop += s[0].getBoundingClientRect().top - sc.getBoundingClientRect().top - sc.clientHeight * 0.45; return s.length; })()")); await away(app, ctx.width); },
+};

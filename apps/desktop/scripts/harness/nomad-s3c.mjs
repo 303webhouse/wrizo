@@ -42,7 +42,9 @@ ok('R2 the calm test switch: both behaviours, nothing saved', /data-tc-row="calm
 ok('R3 "Look up" asks the sky to play her last finished goal again, and waits for one to exist', /data-tc-row="lookUp"/.test(nomadRows) && /askLookUp\(\)/.test(nomadRows) && /useFinishedGoals\(\)/.test(nomadRows) && /disabled=\{[^}]*finished/.test(nomadRows));
 const imported = [...panel.matchAll(/from '\.\.\/\.\.\/nomad\/(\w+)'/g)].map((m) => m[1]).sort();
 const bare = (name) => [...(read(`nomad/${name}.ts`) ?? "from 'missing'").matchAll(/from '([^']+)'/g)].map((m) => m[1]).filter((s) => s !== 'react');
-ok('R4 the shared panel takes only the two small bridges (calm, lookUp), and they import nothing but React', imported.join(',') === 'calm,lookUp' && bare('calm').length === 0 && bare('lookUp').length === 0, imported.join(',') || 'no nomad import');
+// PARKED, NOT DELETED (NOMAD, Dec 25: the new land's one switch is read there too; nomad/newLand.ts imports nothing at all), verbatim:
+//> ok('R4 the shared panel takes only the two small bridges (calm, lookUp), and they import nothing but React', imported.join(',') === 'calm,lookUp' && bare('calm').length === 0 && bare('lookUp').length === 0, imported.join(',') || 'no nomad import');
+ok('R4b [successor] the shared panel takes only the two small bridges (calm, lookUp) and the new land\'s switch, and they import nothing but React', imported.join(',') === 'calm,lookUp,newLand' && ['calm', 'lookUp', 'newLand'].every((n) => bare(n).length === 0), imported.join(',') || 'no nomad import');
 
 // ================= F: THE OLD PROGRESS STYLE =================
 const flourish = read('store/flourish.ts') ?? '';

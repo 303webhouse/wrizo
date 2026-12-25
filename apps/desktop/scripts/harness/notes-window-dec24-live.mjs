@@ -32,6 +32,7 @@ await withHarness(async (app) => {
   const shot = async (name) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
   const soft = async (expr, timeout = 12000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
   const press = async (sel, wait = 450) => {
+    const to = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`); if (to) { await app.mouseMove(to.x, to.y - 3); await sleep(60); await app.mouseMove(to.x, to.y); await sleep(200); }   // the pointer first (NOMAD, Dec 25): a menu faded by typing comes back when it moves
     const at = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return null; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`);
     if (!at) return false;
     await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(wait);
@@ -85,7 +86,9 @@ await withHarness(async (app) => {
   await press('[data-mine-notes]', 800);
   const empty = await win();
   await shot('notes-empty-1366');
-  ok('N2: "From My Notes" stands beside New Preset and opens the window: the notes box, Ask and Save waiting, the side text', door === 'From My Notes' && !!empty && empty.ask === 'Ask' && empty.askOff && empty.saveOff && empty.rows.length === 0
+  // PARKED (menus piece D and Fable's Feedback patch, Dec 25: the two letters on the button that sends), verbatim:
+  // ok('N2: "From My Notes" stands beside New Preset and opens the window: the notes box, Ask and Save waiting, the side text', door === 'From My Notes' && !!empty && empty.ask === 'Ask' && empty.askOff && empty.saveOff && empty.rows.length === 0
+  ok('N2: "From My Notes" stands beside New Preset and opens the window: the notes box, Ask and Save waiting, the side text', door === 'From My Notes' && !!empty && empty.ask === 'Ask AI' && empty.askOff && empty.saveOff && empty.rows.length === 0
     && /From your material only\. It cannot open a book or watch a video\./.test(empty.side) && /Questions only\. No line for your Page\./.test(empty.side) && /No AI\? Build it row by row\./.test(empty.side) && /Replies are made by AI\./.test(empty.side), { door, empty });
 
   const before = await stored();
@@ -105,7 +108,9 @@ await withHarness(async (app) => {
   const dashed = got.rows.every((r) => r.proposed && r.dashed === 'dashed');
   await press(`${rowAt(2)} [data-pe-text]`, 400);
   const touched = await win();
-  ok('N4: the rows come dashed, coloured, a question where there is one; a row she touches turns solid', got.ask === 'Ask Again' && dashed && J(names(got)) === J(FIRST.map((r) => r.name)) && got.rows.map((r) => r.level).join() === 'L1,L2,L1,L2'
+  // PARKED (menus piece D and Fable's Feedback patch, Dec 25: the two letters on the button that sends), verbatim:
+  // ok('N4: the rows come dashed, coloured, a question where there is one; a row she touches turns solid', got.ask === 'Ask Again' && dashed && J(names(got)) === J(FIRST.map((r) => r.name)) && got.rows.map((r) => r.level).join() === 'L1,L2,L1,L2'
+  ok('N4: the rows come dashed, coloured, a question where there is one; a row she touches turns solid', got.ask === 'Ask Again AI' && dashed && J(names(got)) === J(FIRST.map((r) => r.name)) && got.rows.map((r) => r.level).join() === 'L1,L2,L1,L2'
     && got.rows[0].colour !== got.rows[2].colour && got.rows[0].colour === got.rows[1].colour && got.rows[0].ask === FIRST[0].question && got.rows[2].ask === null
     && !touched.rows[1].proposed && touched.rows[1].dashed === 'solid' && touched.rows.filter((r) => r.proposed).length === 3, { got: got.rows, touched: touched.rows.map((r) => [r.name, r.proposed]) });
 
@@ -148,7 +153,9 @@ await withHarness(async (app) => {
   await press('[data-notes-window] [data-pn-notes]', 300);
   await text('Notes about a lighthouse.');
   const said = [];
-  for (const [a, want] of [[{ ok: false, why: 'limit' }, 'The Tutor has reached its limit for now. Try again later.'], [{ ok: false, why: 'off' }, 'This is not turned on yet.'], [{ ok: false, why: 'offline' }, 'You’re offline. Nothing was sent.'], [{ ok: false, why: 'error' }, 'The AI could not answer. Nothing was changed. Try again in a moment.'], [{ ok: true, rows: [] }, 'Nothing to build from in these notes yet.']]) {
+  // PARKED (menus piece D and Fable's Feedback patch, Dec 25: the AI has one name), verbatim:
+  // for (const [a, want] of [[{ ok: false, why: 'limit' }, 'The Tutor has reached its limit for now. Try again later.'], [{ ok: false, why: 'off' }, 'This is not turned on yet.'], [{ ok: false, why: 'offline' }, 'You’re offline. Nothing was sent.'], [{ ok: false, why: 'error' }, 'The AI could not answer. Nothing was changed. Try again in a moment.'], [{ ok: true, rows: [] }, 'Nothing to build from in these notes yet.']]) {
+  for (const [a, want] of [[{ ok: false, why: 'limit' }, 'The AI has reached its limit for now. Try again later.'], [{ ok: false, why: 'off' }, 'This is not turned on yet.'], [{ ok: false, why: 'offline' }, 'You’re offline. Nothing was sent.'], [{ ok: false, why: 'error' }, 'The AI could not answer. Nothing was changed. Try again in a moment.'], [{ ok: true, rows: [] }, 'Nothing to build from in these notes yet.']]) {
     await answer(a);
     await press('[data-pn-ask]', 700);
     const w = await win();
@@ -169,7 +176,7 @@ await withHarness(async (app) => {
   ok('N10: with No AI on there is no door', !(await ev("!!document.querySelector('[data-mine-notes]')")) && !!(await ev("!!document.querySelector('[data-mine-new]')")), {});
 
   await boot({ theme: 'nomad' });
-  await openMine();
+  const nomadDoor = await openMine();
   await press('[data-mine-notes]', 900);
   await press('[data-notes-window] [data-pn-notes]', 300);
   await text(NOTES);
@@ -182,7 +189,7 @@ await withHarness(async (app) => {
   const nomadAfter = await edge();
   await shot('notes-nomad-touched-1366');
   const seenLine = (e) => e[0] === 'dashed' && !/^rgba\(\d+,\d+,\d+,0\)$|^transparent$/.test(e[1]);
-  ok('N11: in Nomad a proposed row has its dashed line over the fill, and loses it when she touches it', nomadBefore.length === 4 && nomadBefore.every(seenLine) && !seenLine(nomadAfter[1]) && nomadAfter.filter(seenLine).length === 3, { before: nomadBefore, after: nomadAfter });
+  ok('N11: in Nomad a proposed row has its dashed line over the fill, and loses it when she touches it', nomadBefore.length === 4 && nomadBefore.every(seenLine) && !seenLine(nomadAfter[1]) && nomadAfter.filter(seenLine).length === 3, { before: nomadBefore, after: nomadAfter, nomadDoor, menu: await ev("({ theme: document.documentElement.getAttribute('data-theme'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), tab: document.querySelector('[id^=wz-tutor-tab-][aria-selected=true]')?.id, list: !!document.querySelector('[data-plan-preset-list]'), mine: !!document.querySelector('[data-mine-notes]'), win: !!document.querySelector('[data-notes-window]') })"), w: await win() });
 }, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);
 
 const passed = checks.filter((c) => c.pass).length;

@@ -6,6 +6,7 @@
 //   S   a Section's foot paints 11 px at 1366 and 15 at 2560 (it painted as large as her words)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');   // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -77,7 +78,7 @@ try {
           if (screen.startsWith('ink:')) console.log(`INFO ${theme} ${W} ${screen} ${JSON.stringify(m)} chips-groups ${await ev("document.querySelectorAll('.wz-ink-chips').length")} chips ${await ev("document.querySelectorAll('.wz-ink-chips [data-chip]').length")} rows ${await ev("JSON.stringify([...document.querySelectorAll('[data-ink-row]')].map((b) => b.getAttribute('data-ink-row') + ':' + b.getAttribute('aria-expanded')))")}`); };
         const front = async () => { if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200); };
         await page();
-        await front(); await click('#wz-sliver-tab-text', 700); await click('[data-text-fold="pagesetup"]', 700);
+        await front(); await menuAt(app, 'left', 'text', 700); await click('[data-text-fold="pagesetup"]', 700);
         await read('text+pagesetup');
         await click('.wz-type-face', 600); await click('.wz-type-add', 600);
         await read('text+fontlist');

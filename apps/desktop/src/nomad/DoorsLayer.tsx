@@ -9,6 +9,7 @@ import { dimSpan, DIM_CAP } from './stars';
 import { useProgress } from './progress';
 import { floatUnasked, openMenu, ringOf } from './keys';
 import { KeptStars } from './KeptStars';
+import { NEW_LAND } from './newLand';
 import { horizonHeight } from './horizon';
 import { useMenusOnPage } from '../store/themeCustom';
 import { useStandingHands } from '../store/menusDrawers';
@@ -189,7 +190,7 @@ export function DoorsLayer() {
   // AN OPEN MENU NEEDS NO HANDLE (the walk, Dec 23: Search, opened from the top row, takes the margin, and the old handle came back at its edge): it has its own ×, or its Close. Menus laid out as in Arbor and Machina keep theirs
   const held = (s: 'left' | 'right'): boolean => (s === 'left' ? hands.tools : hands.tutor) && !document.documentElement.hasAttribute('data-nomad-laid-out');
   // PARKED, NOT DELETED: const doorSides = !here || !box || box.scenery ? '' : (['left', 'right'] as const).filter((s) => (clear ? clear.some((d) => d.side === s) : roomy(box, s))).join(' ');
-  const doorSides = !here || !box || box.scenery ? '' : (['left', 'right'] as const).filter((s) => (clear ? clear.some((d) => d.side === s) : roomy(box, s)) || held(s)).join(' ');
+  const doorSides = !here || !box || box.scenery || NEW_LAND ? '' : (['left', 'right'] as const).filter((s) => (clear ? clear.some((d) => d.side === s) : roomy(box, s)) || held(s)).join(' ');
   useEffect(() => {
     const root = document.documentElement;
     if (doorSides) root.setAttribute('data-nomad-doors', doorSides); else root.removeAttribute('data-nomad-doors');
@@ -242,6 +243,7 @@ export function DoorsLayer() {
   }, [showing, onPage]);
 
   if (quiet) return null;
+  if (NEW_LAND) return null;   // on the land drawn again no star is a door: the Page's own two handles are, in his glyphs (nomad/newLand.ts, store/themeCustom.ts)
   const id = pageIdOf(hash);
   if (!id || !box) return null;
   const lane = lanesOf(box);
@@ -269,10 +271,10 @@ export function DoorsLayer() {
         ))}
       </svg>
   );
-  if (box.scenery) return land ? createPortal(path, land) : null;
+  if (box.scenery) return land && !NEW_LAND ? createPortal(path, land) : null;
   return (
     <div className="nomad-doors" data-still={still ? 'true' : 'false'} data-intro={intro ?? undefined}>
-      {land ? createPortal(path, land) : path}
+      {NEW_LAND ? null : land ? createPortal(path, land) : path}
       {onBoard ? null : !still && <KeptStars snap={progress && progress.pageId === id ? progress : null} w={box.vw} h={box.vh}
         left={[Math.max(box.railRight, box.panelLeft) + 12, box.pageLeft - 12]} right={[box.pageRight + 12, Math.min(box.vw, box.panelRight) - 12]} />}
       {doors.map((d) => {

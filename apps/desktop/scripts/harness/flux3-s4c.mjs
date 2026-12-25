@@ -648,7 +648,9 @@ try { await withHarness(async (app) => {
   const wordsSeen = await ev("(() => { const out = [document.body.innerText]; document.querySelectorAll('[aria-label], [title], [placeholder], [alt]').forEach((e) => { ['aria-label', 'title', 'placeholder', 'alt'].forEach((a) => { const v = e.getAttribute(a); if (v) out.push(v); }); }); return out.join(' || '); })()");
   const exitSeen = await ev('window.__f4.exit.text');
   const lexSrc = ['../../src/store/lexicon/canonical/chrome.ts', '../../src/store/lexicon/overrides/flux.ts'].map((p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
-  const lexJack = lexSrc.flatMap((t) => t.split('\n').filter((l) => !/^\s*\/\//.test(l) && /:\s*['"][^'"]*jack[^'"]*['"]/i.test(l)));
+  // PARKED (Fable, Dec 25: a jacket is clothes, and a figure can wear one), the old line verbatim:
+  // const lexJack = lexSrc.flatMap((t) => t.split('\n').filter((l) => !/^\s*\/\//.test(l) && /:\s*['"][^'"]*jack[^'"]*['"]/i.test(l)));
+  const lexJack = lexSrc.flatMap((t) => t.split('\n').filter((l) => !/^\s*\/\//.test(l) && /:\s*['"][^'"]*jack(?!et)[^'"]*['"]/i.test(l)));
   const noJack = (s) => !/jack/i.test(String(s || ''));
   ok('WIRE-IN-WORDS no string a writer can see in Flux contains "jack" (any case): the page\'s visible text and every label, title and hint while jacked, the entry line, and every value in the lexicon files (' + lexJack.length + ' found)', noJack(wordsSeen) && noJack(exitSeen) && lexJack.length === 0 && /Wired in/.test(String(exitSeen)), JSON.stringify({ exitSeen, lexJack, jackIn: (/.{20}jack.{20}/i.exec(wordsSeen) || [])[0] }));
   ok('MUT-WIRE-IN-WORDS the reader goes RED on the old words (the entry line, the X\'s name, its hint), a planted JACK in capitals, and a lexicon line with the word, and green on the new ones', !noJack('Jacked in · Esc to jack out') && !noJack('Jack out (Esc)') && !noJack('JACK IN') && /:\s*['"][^'"]*jack[^'"]*['"]/i.test("  flux3JackedLeave: 'Jack out',") && noJack('Wired in · Esc to unplug') && noJack('Unplug (Esc)'), '');

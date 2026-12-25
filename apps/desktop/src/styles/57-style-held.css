@@ -99,3 +99,27 @@
 /* one arrow everywhere: a row that opens wears ›, turned down when it is open (Fable, Dec 25, 4:31 am) */
 .reorg-turn{ display:inline-block; }
 .reorg-turn[data-turned]{ transform:rotate(90deg); }
+/* PIECE Q, the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am): the Plan's tools stand in the menu's head beside the ×, as Sections' + does; a blank note first; one column of + in the Story Bible */
+.wz-plan-headtools{ display:flex; align-items:center; gap:2px; }
+[data-edge] .wz-plan-head-name[data-fallback]{ display:none; }
+[data-edge] .wz-plan-head:not(:has(*:not([data-fallback]))){ display:none; }
+[data-edge] .wz-pgedge-head{ position:relative; z-index:3; }
+:root[data-theme]:not(#_) .wz-pgedge-head .wz-plan-headtools :is(.wz-plan-icon, [data-plan-presets]){ box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; min-width:36px; padding:0; margin:0; background:none !important; border:0; border-radius:0; box-shadow:none; color:var(--text-hi); font-size:15px; cursor:pointer; }
+:root[data-theme]:not(#_) .wz-pgedge-head .wz-plan-headtools :is(.wz-plan-icon, [data-plan-presets]):is(:hover, [aria-expanded='true']):not(:disabled){ background:color-mix(in srgb, var(--text-hi) 9%, transparent) !important; }
+:root[data-theme]:not(#_) .wz-pgedge-head .wz-plan-headtools :is(.wz-plan-icon, [data-plan-presets]):disabled{ color:var(--off-mark); cursor:default; }
+:root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-presets{ position:static; }
+:root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-preset-list{ position:absolute; z-index:20; left:14px; right:14px; top:calc(100% - 4px); max-height:60vh; overflow-y:auto; margin:0; padding:6px 0; background:var(--desk-ground); border:0; box-shadow:0 10px 30px rgba(0,0,0,.35); font-family:var(--font-contentLabel); }
+.wz-plan-from{ display:flex; align-items:center; justify-content:space-between; width:100%; min-height:36px; margin-top:8px; padding:0 4px; background:none; border:0; border-top:1px solid var(--ink-border); border-radius:0; font:inherit; font-size:15px; color:var(--text-hi); cursor:pointer; }
+.wz-plan-empty .wz-back-plan-add{ width:100%; }
+.wz-notes-here-blank{ box-sizing:border-box; width:100%; resize:vertical; margin:0 0 8px; padding:10px 12px; background:color-mix(in srgb, var(--text-hi) 7%, transparent); border:0; border-radius:0; font-family:var(--font-contentLabel); font-size:15px; line-height:1.45; color:var(--text-hi); }
+.wz-notes-here-blank::placeholder{ color:var(--text-mid); }
+.wz-notes-here-blank:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
+.wz-sb-waiting .wz-sb-add{ margin-right:8px; }
+/* Notes' and the Story Bible's headings are the new menus' one heading: Title Case, quiet (rule 2) */
+:root:not([data-theme='nomad']) [data-edge] .wz-tutor-panel:not(#_) :is([data-links-pane] .wz-graft-gh, .wz-sb .wz-sb-head){ font-family:var(--font-contentLabel); font-size:13px; font-weight:400; font-variant-caps:normal; letter-spacing:normal; text-transform:none; color:var(--text-mid); }
+/* the presets' list in the head wears the menus' one row (36) and one heading */
+:root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-preset-list li{ display:flex; align-items:center; gap:4px; }
+:root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-preset-list li > button:not(.wz-drawer-note-btn){ flex:1 1 auto; box-sizing:border-box; min-height:36px; margin:0; padding:0 14px; background:none; border:0; border-radius:0; font-family:var(--font-contentLabel); font-size:15px; letter-spacing:normal; text-transform:none; text-align:left; color:var(--text-hi); }
+:root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-preset-list li > button:not(.wz-drawer-note-btn):is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 8%, transparent); }
+:root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-preset-list .wz-plan-set-head{ padding:10px 14px 4px; font-family:var(--font-contentLabel); font-size:13px; font-weight:400; font-variant-caps:normal; letter-spacing:normal; text-transform:none; color:var(--text-mid); }
+.wz-plan-from{ margin-top:4px; }

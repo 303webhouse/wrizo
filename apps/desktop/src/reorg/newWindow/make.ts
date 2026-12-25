@@ -32,7 +32,7 @@ export interface Making { place: string | null; navigate: Go; t: (k: DeskTermId)
 
 export const where = (m: Making): Partial<UnbornDescriptor> | null => (m.place === null ? { origin: 'loose' } : newTargetOf(m.place, m.t('reorgUntitled')));
 // a departure she can walk back from in one tap, when what she left is a page that exists (PAGE IS PRIMARY)
-function backTo(): { state?: unknown } {
+export function backTo(): { state?: unknown } {
   const id = pageInAddress(), e = id ? getJournalEntry(id) : undefined;
   return e?.text.trim() ? { state: { fromBoardId: e.id, fromBoardTitle: firstLine(e.text).slice(0, 60), backHere: true } } : {};
 }

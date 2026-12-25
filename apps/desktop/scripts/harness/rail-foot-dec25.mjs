@@ -66,6 +66,7 @@ await withHarness(async (app) => {
   await press('[data-reorg-rail] [data-category="settings"]', 900);
   await ev("document.querySelector('[data-no-erasing]')?.focus(); null"); await esc();
   ok('F7 one Escape shuts Settings, from its button and from a row', !fromButton && !(await standing()), J({ fromButton }));
+  await press('[data-reorg-rail] [data-category="theme"]', 1500);
   const theme = await ev(`(() => { const p = ${PANEL('theme')}; return p ? { w: Math.round(p.getBoundingClientRect().width), q: [...p.querySelectorAll('button')].filter((b) => ['?', 'i'].includes(b.textContent.trim())).length } : null; })()`);
   ok('F5 Themes stands 400 wide with no "?" and no "i"', !!theme && theme.w === 400 && theme.q === 0, J(theme));
 });
