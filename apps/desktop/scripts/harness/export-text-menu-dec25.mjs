@@ -12,6 +12,10 @@
 //   B9  Settings carries "No Erasing in Free Write", the same switch as before
 //   B10 the eye counts what a Story keeps out of sight; pressed, those come back with their eyes
 //   B11 Nomad keeps today's tab
+//   B12 (Fable, Dec 25, 2:44 am: one set of words) Arbor and Flux read the same words as Machina: Page Settings, Section Settings, Insert Symbol, Tags
+//   B13 (the same) while Track Changes is on the Page itself shows it, in Draft too; its sign asks and turns it off there; not in Free Write
+//   B14 (the same) Free Write's own switch says "No Erasing in Free Write"
+//   B15 (Fable, 2:51 am) inside More Tools the one row: Insert Symbol and Tags are rows with "›", no lines, no capitals; no tool wears a box
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/export-text-menu-dec25.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -146,6 +150,14 @@ try {
     const above = await ev(`(() => { const body = document.querySelector('${BAR} [data-text-fold-body="more"]'), row = document.querySelector('${BAR} [data-text-fold="more"]'); const b = body.getBoundingClientRect(), r = row.getBoundingClientRect();
       return { shown: b.height > 0, above: b.bottom <= r.top + 1, lists: !!body.querySelector('[data-list-pick], [data-format-glyph="bullet"]'), notes: !!body.querySelector('[data-note-pick="footnote"]'), strike: !!body.querySelector('[title="Strikethrough"]'), tags: !!body.querySelector('[data-text-fold="tags"]'), spacing: !!body.querySelector('[data-spacing]'), symbols: !!body.querySelector('[data-text-fold="symbols"]') }; })()`);
     await frame('B-machina-2560-more');
+    const dress = await ev(`(() => { const body = document.querySelector('${BAR} [data-text-fold-body="more"]');
+      const rows = [...body.querySelectorAll('[data-text-fold]')].map((x) => { const cs = getComputedStyle(x), w = x.querySelector('.reorg-text-fold-word');
+        return { k: x.getAttribute('data-text-fold'), lines: ['Top', 'Bottom'].some((s) => parseFloat(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none'), mark: (x.querySelector('.reorg-text-fold-mark') || {}).textContent, caps: w ? getComputedStyle(w).textTransform : null }; });
+      const clear = (c) => c === 'transparent' || c === 'rgba(0, 0, 0, 0)';
+      const boxed = [...body.querySelectorAll('.reorg-tm-tools button')].filter((b) => b.getClientRects().length).filter((b) => { const cs = getComputedStyle(b); return !clear(cs.backgroundColor) || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none' && !clear(cs.borderTopColor)) || cs.boxShadow !== 'none'; }).map((b) => b.getAttribute('data-style-pick') || b.title || b.textContent.trim());
+      return { rows, boxed }; })()`);
+    ok('B15 inside More Tools: Insert Symbol and Tags are the one row (no lines, "›", no capitals) and no tool wears a box',
+      J(dress.rows) === J([{ k: 'symbols', lines: false, mark: '›', caps: 'none' }, { k: 'tags', lines: false, mark: '›', caps: 'none' }]) && !dress.boxed.length, dress);
     await click(`${BAR} [data-text-fold="more"]`, 500);
     await click(`${BAR} [data-text-fold="pagesetup"]`, 900);
     const ps = await ev(`(() => { const body = document.querySelector('${BAR} [data-text-fold-body="pagesetup"]'); return { shown: body.getBoundingClientRect().height > 0, type: !!body.querySelector('[data-page-type]'), headers: /Headers/.test(body.textContent), footers: /Footers/.test(body.textContent), about: !!body.closest('[data-text-fold-wrap]').querySelector('[aria-label="About export and print"]') }; })()`);
@@ -193,6 +205,50 @@ try {
     await click('[data-no-erasing]', 500);
     ok('B9 Settings carries "No Erasing in Free Write", on as before; a press turns the same saved switch', !!lock0 && lock0[0] === 'No Erasing in Free Write' && lock0[1] === 'true' && J(lock1) === J(['false', '0']), { lock0, lock1 });
 
+    // ---------------------------------------------------------------- B13
+    const TRACKED = "(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === 'tx-1'); const t = (e.pageSettings || {}).track; return !!(t && t.at); })()";
+    const SIGN = `(() => { const s = document.querySelector('[data-track-on]'), ed = document.querySelector('.forward-only-editor'); if (!s || !ed) return null; const r = s.getBoundingClientRect();
+      const words = document.createRange(); words.selectNodeContents(ed); const hit = [...words.getClientRects()].some((w) => w.width > 0 && r.left < w.right && r.right > w.left && r.top < w.bottom && r.bottom > w.top);
+      return { title: s.title, at: [Math.round(r.left), Math.round(r.top)], size: [Math.round(r.width), Math.round(r.height)], inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, hit }; })()`;
+    await open('tx-1');
+    const sign0 = await ev(SIGN);
+    const r0 = await ev(RECT);
+    await open('tx-1', 'revise');
+    await click(`${BAR} [data-track-switch] .wz-sliver-toggle`, 900);
+    const onNow = await ev(TRACKED);
+    await open('tx-1');
+    await app.waitFor("!!document.querySelector('[data-track-on]')", { label: 'the sign', timeout: 8000 }).catch(() => {});
+    const sign = await ev(SIGN);
+    const r1 = await ev(RECT);
+    await caretToEndOfFirstLine();
+    await app.cdp('Input.insertText', { text: ' x' });
+    await sleep(1600);
+    const signTyped = await ev(SIGN);
+    await frame('B-machina-2560-track-on');
+    await open('tx-1', 'journal');
+    const signFree = await ev(SIGN);
+    await open('tx-1');
+    await app.waitFor("!!document.querySelector('[data-track-on]')", { label: 'the sign again', timeout: 8000 }).catch(() => {});
+    await click('[data-track-on]', 600);
+    const ask = await ev("(() => { const b = document.querySelector('[data-track-on-ask]'); return b ? [b.querySelector('p').textContent.trim(), [...b.querySelectorAll('button')].map((x) => x.textContent.trim())] : null; })()");
+    await frame('B-machina-2560-track-ask');
+    await click('[data-track-on-ask] [data-track-keep]', 700);
+    const kept = [await ev(TRACKED), await ev("!!document.querySelector('[data-track-on-ask]')"), await ev("!!document.querySelector('[data-track-on]')")];
+    await click('[data-track-on]', 600);
+    await click('[data-track-on-ask] [data-track-off]', 900);
+    const off = [await ev(TRACKED), await ev("!!document.querySelector('[data-track-on]')")];
+    ok('B13 off, the Page shows nothing; on, a small sign stands on the Page in Draft, clear of her words, the Page unmoved, and it holds still while she types; not in Free Write; pressed, it asks in the switch\'s words; Keep keeps, Stop Tracking turns it off and the sign goes',
+      !sign0 && onNow && !!sign && /Track Changes/.test(sign.title) && sign.inside && !sign.hit && J(r0) === J(r1) && !!signTyped && J(signTyped.at) === J(sign.at) && !signFree
+      && J(ask) === J(['Stop tracking? The words you took out will be gone. Your Page stays as it is.', ['Stop Tracking', 'Keep']]) && J(kept) === J([true, false, true]) && J(off) === J([false, false]),
+      { sign0, onNow, sign, r0, r1, signTyped, signFree, ask, kept, off });
+    await ev(`(() => { window.wrizoPatchEntry('tx-1', { text: ${J(BODY)} }); window.wrizoFlushNow(); return true; })()`);
+
+    // ---------------------------------------------------------------- B14
+    await open('tx-1', 'journal');
+    const fw = await ev("(() => { const b = document.querySelector('.wz-sliver-forwardlock'); if (!b) return null; b.scrollIntoView({ block: 'center' }); return b.textContent.trim(); })()");
+    await frame('B-machina-2560-freewrite');
+    ok('B14 Free Write\'s own switch says the same words as Settings: "No Erasing in Free Write"', fw === 'No Erasing in Free Write', { fw });
+
     // ---------------------------------------------------------------- the other sizes and looks
     for (const [w, h] of [[1920, 970], [1366, 768]]) {
       await size(w, h);
@@ -200,6 +256,11 @@ try {
       const s = await ev(ORDER), sf = await ev(FONT), se = await ev(EIGHT);
       ok(`B1 at ${w}: the same order, the font on one line, the eight on one line, nothing past the menu's edge`, !!s && J(s.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && !s.over && sf.oneLine && se.tops === 1, { s, sf, se });
       await frame(`B-machina-${w}-story`);
+      await click(`${BAR} [data-text-fold="more"]`, 700);
+      await frame(`B-machina-${w}-more`);
+      await click(`${BAR} [data-text-fold="more"]`, 400);
+      await open('tx-paper');
+      await frame(`B-machina-${w}-paper`);
     }
     for (const theme of ['plateau', 'flux']) {
       await size(2560, 1250);
@@ -210,6 +271,10 @@ try {
       const sizes = theme === 'plateau' ? [40, 30, 24, 19, 19] : [36, 28, 22, 18, 18];
       ok(`B2 ${theme}: the same order, the Aa's in her face at ${sizes.join('/')}`, !!s && J(s.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && !s.over && !!t && ['h1', 'h2', 'h3', 'para', 'quote'].every((k, i) => Math.abs(tb[k].size - sizes[i]) <= 1 && tb[k].fam === t.page), { s, t });
       await frame(`B-${theme === 'plateau' ? 'arbor' : 'flux'}-2560-story`);
+      const words = (await ev(ROWS)).map((r) => r[1]);
+      const inner = await ev(`[...document.querySelectorAll('${BAR} [data-text-fold-body="more"] [data-text-fold]')].map((x) => [x.getAttribute('data-text-fold'), (x.querySelector('.reorg-text-fold-word') || x).textContent.trim()])`);
+      ok(`B12 ${theme}: the same words as Machina: More Tools, Page Settings, Section Settings; Insert Symbol and Tags`,
+        J(words) === J(['More Tools', 'Page Settings', 'Section Settings']) && J(inner) === J([['symbols', 'Insert Symbol'], ['tags', 'Tags']]), { words, inner });
       await size(1366, 768);
       await open('tx-1');
       const s2 = await ev(ORDER);
