@@ -90,7 +90,14 @@ try {
   const row = K.SHORTCUTS.find((r) => r.keys.includes('Mod+K'));
   ok('F8 Ctrl + K stands in Keyboard Shortcuts, with words for what it does and where', !!row && !!K.CANONICAL_SETTINGS[row.name] && !!K.CANONICAL_SETTINGS[row.where], row ?? null);
   // THE WORDS THAT FOUND NOTHING (Fable, Dec 25, 7:49 am): each finds something from a Page; and every preset is offered by its own name, from New's own list
-  const P = await load("export { newList } from './reorg/newWindow/newList'; export { presetFinds } from './reorg/find/findPresets';").catch(() => null);
+  // New's list reaches further into the store than a stand-in can name, so those two modules answer any name here (nothing of theirs is called but the two below)
+  const loose = { name: 'loose', setup(b) {
+    b.onResolve({ filter: /store\/(persistence|deskLexicon)$/ }, (a) => ({ path: /persistence$/.test(a.path) ? 'p' : 'd', namespace: 'l' }));
+    b.onLoad({ filter: /.*/, namespace: 'l' }, (a) => ({ contents: a.path === 'd' ? 'module.exports = { deskTerm: (k) => k, useDeskLexicon: () => ({}) };' : 'module.exports = { getJournalEntries: () => [], getJournalEntry: () => null, getProject: () => null, getSystemKind: () => null };', loader: 'js' }));
+  } };
+  const P = await build({ plugins: [loose], stdin: { contents: "export { newList } from './reorg/newWindow/newList'; export { presetFinds } from './reorg/find/findPresets';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', loader: { '.css': 'empty' } })
+    .then((r) => import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64')))
+    .catch((e) => { console.log('NEW\'S LIST did not load:', String((e && e.message) || e).slice(0, 700)); return null; });
   const say = (k) => words[k] ?? k;
   const items = P ? P.newList(say) : [];
   const named = (q) => (P ? P.presetFinds(items, q).map((x) => x.name) : []);
