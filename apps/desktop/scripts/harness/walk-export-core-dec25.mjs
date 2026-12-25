@@ -94,6 +94,8 @@ export async function walk(look, sizes) {
         const nodeId = node.nodeId ?? node.result?.nodeId;
         if (!nodeId) { console.log('MISS the file chooser'); misses.push(`${tag}: no file chooser`); return false; }
         await app.cdp('DOM.setFileInputFiles', { nodeId, files: [file] });
+        await sleep(900);
+        if (await ev("!!document.querySelector('.import-binder')")) { console.log(`NOTE asked which project: ${await ev("[...document.querySelectorAll('.import-binder')].map((b) => b.textContent.trim()).join(' | ')")}`); await see('which-project'); await tap('.import-binder', { wait: 1500 }); }
         await until("!!document.querySelector('[data-file-go], [data-file-refused], .wz-import-refused, [role=alert]')", 'a plan or a refusal', 30000);
         await sleep(900);
         return true;

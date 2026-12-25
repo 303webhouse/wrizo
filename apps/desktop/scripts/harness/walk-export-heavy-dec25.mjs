@@ -65,6 +65,8 @@ await withHarness(async (app) => {
     await watch();
     const t = Date.now();
     await give(file);
+    await sleep(900);
+    if (await ev("!!document.querySelector('.import-binder')")) { console.log(`NOTE ${tag} asked which project: ${await ev("[...document.querySelectorAll('.import-binder')].map((b) => b.textContent.trim()).join(' | ')")}`); await press('.import-binder', 1500); }
     const plan = await until("!!document.querySelector('[data-file-go], [data-file-refused]')", 90000);
     console.log(`TIME ${tag} read ${plan} ms, stood still ${J(await longest())}`);
     await shot(`${tag}-plan`);
