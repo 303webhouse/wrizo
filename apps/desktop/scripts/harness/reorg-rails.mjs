@@ -80,6 +80,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+import { listOn, rowMenu, pick, boxHead } from './one-list/doors.mjs';
 // the app's switch (Dec 5): pressed with a real pointer, and only if it does not already read as wanted; false when no pointer can reach it
 async function appSwitch(app, sel, on) {
   const p = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled || (b.getAttribute('aria-checked') === 'true') === ${on}) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
@@ -404,7 +405,19 @@ await withHarness(async (app) => {
   // const RAILPINS = "(() => { const g = document.querySelector('[data-reorg-rail] .wz-reorg-pins'); return g ? { view: g.dataset.pinView, pins: [...g.querySelectorAll('[data-reorg-pin]')].map((b) => b.dataset.reorgPin), named: g.querySelectorAll('.wz-reorg-pin-name').length } : null; })()";
   // SUCCESSOR: the same reading over her PROJECT pins (a Page's or a Board's pin is pin-menu.mjs's).
   const RAILPINS = "(() => { const g = document.querySelector('[data-reorg-rail] .wz-reorg-pins'); if (!g) return null; const of = (s) => [...g.querySelectorAll('.wz-reorg-pin-cell[data-pin-kind=project] ' + s)]; return of('[data-reorg-pin]').length ? { view: g.dataset.pinView, pins: of('[data-reorg-pin]').map((b) => b.dataset.reorgPin), named: of('.wz-reorg-pin-name').length } : null; })()";
-  const click = (sel) => app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
+  //> const click = (sel) => app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
+  // SUPERSEDED (FIX, Dec 25: the menu review's piece E - the list's rows carry one ⋯): where the list stands, a row's pin, File and Trash are lines of that menu and Box Settings is asked from her Project's;
+  // everything else is pressed as before.
+  const click = async (sel) => {
+    if (await listOn(app)) {
+      const pin = /^\[data-reorg-pin-toggle="(.+)"\]$/.exec(sel);
+      if (pin) return !!(await rowMenu(app, pin[1])) && pick(app, '/^(Pin|Unpin)$/');
+      const act = /^\[data-unfiled-(file|trash)="(.+)"\]$/.exec(sel);
+      if (act) return !!(await rowMenu(app, act[2])) && pick(app, act[1] === 'file' ? '/^Add to a Project…$/' : '/^Trash$/');
+      if (sel === '.wz-reorg-box-settings-head') { await boxHead(app); return true; }
+    }
+    return app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
+  };
   await sleep(2500);   // the page settles (a mode's re-persist lands ~1.1 s after the mount) before the store is read
   const storeBefore = await app.evalJs(STORE);
   await sleep(1500);
