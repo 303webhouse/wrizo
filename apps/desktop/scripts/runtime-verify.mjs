@@ -114,7 +114,21 @@ function findBrowser() {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // --- static server + auth/sync test-double --------------------------------
-function startServer(dist) {
+const STORE_SHIM = `(() => {
+  if (window.__wzMirror || typeof Storage === 'undefined') return;
+  const KEYS = ['writer-studio-projects', 'writer-studio-story-plans', 'writer-studio-sessions', 'writer-studio-drafts', 'writer-studio-journal-entries', 'writer-studio-drawers'];
+  const get = Storage.prototype.getItem, clear = Storage.prototype.clear;
+  window.__wzMirror = { ready: false };
+  window.__wzRawGet = (k) => get.call(window.localStorage, k);
+  // the CHECKS are answered; a read of the six keys from the app's own files gets the true answer and fails the file (Fable, 8:32: a shim that answers the app too hides an app that still reads them)
+  Storage.prototype.getItem = function (k) { const m = window.__wzMirror; if (m.ready && this === window.localStorage && KEYS.indexOf(k) >= 0) { if (String(new Error().stack).indexOf('/assets/') >= 0) { console.error('WZ-APP-READ-OLD-KEY ' + k); return get.call(this, k); } return m[k] === undefined ? null : m[k]; } return get.call(this, k); };
+  Storage.prototype.clear = function () { if (this === window.localStorage) { window.__wzMirror.ready = false; try { indexedDB.deleteDatabase('wrizo-store-v1'); } catch (e) { /* none */ } } return clear.call(this); };
+  // a check that FORGETS the account by hand (a device that never signed in) forgets it in the database too: the app keeps the owner and the cursor with the rows and puts them back at a start (Fable, Dec 24). The app's own calls pass untouched.
+  const rm = Storage.prototype.removeItem, FORGET = { 'wz.owner': 'owner', 'writer-studio-last-sync': 'lastSync' };
+  Storage.prototype.removeItem = function (k) { if (this === window.localStorage && FORGET[k] && String(new Error().stack).indexOf('/assets/') < 0) window.__wzForgot = (window.__wzForgot || Promise.resolve()).then(() => new Promise((done) => { const o = indexedDB.open('wrizo-store-v1'); o.onerror = done; o.onsuccess = () => { const db = o.result; if (!db.objectStoreNames.contains('device')) { db.close(); done(); return; } const tx = db.transaction('device', 'readwrite'), s = tx.objectStore('device'), g = s.get('device'); g.onsuccess = () => { if (g.result) { delete g.result[FORGET[k]]; s.put(g.result); } }; tx.oncomplete = tx.onerror = () => { db.close(); done(); }; }; })); return rm.call(this, k); };
+})();`;
+
+function startServer(dist, port = 0) {
   const sendJson = (res, obj) => {
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify(obj));
@@ -348,7 +362,7 @@ function startServer(dist) {
     res.end(noLandingIndex(await readFile(path.join(dist, 'index.html'))));
   });
   return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));
+    server.listen(port, '127.0.0.1', () => resolve({ server, port: server.address().port }));
   });
 }
 
@@ -798,18 +812,23 @@ function makeApp(base, cdp, waitEvent, tap) {
       }
       throw new Error('waitFor timed out: ' + label + '; diag=' + JSON.stringify(await evalJs('__diag()')));
     },
+    /** The app starts once its device store has answered (src/main.tsx; storage step 2): wait for that. */
+    settleStore: async () => { await cdp('Runtime.evaluate', { expression: 'window.wrizoReady', awaitPromise: true }).catch(() => {}); },
     /** Hard reload and wait for the load event + helpers. */
     reload: async () => {
+      await cdp('Runtime.evaluate', { expression: 'window.__wzForgot', awaitPromise: true }).catch(() => {});
       const loaded = waitEvent('Page.loadEventFired');
       await cdp('Page.reload', {});
       await loaded;
       await sleep(150);
       await injectHelpers();
+      await cdp('Runtime.evaluate', { expression: 'window.wrizoReady', awaitPromise: true }).catch(() => {});
     },
     /** Navigate to a hash route (same-document; helpers persist). */
     goto: async (hash) => {
       await cdp('Page.navigate', { url: `${base}${URL_SEARCH}#${hash.replace(/^#/, '')}` });
       await sleep(200);
+      await cdp('Runtime.evaluate', { expression: 'window.wrizoReady', awaitPromise: true }).catch(() => {});
     },
     /**
      * Writer Studio convenience: clear all local data, land on a deterministic
@@ -985,9 +1004,11 @@ export async function withHarness(scenario, opts = {}) {
   }
   const browserPath = findBrowser();
   // (a file that reads both rooms runs each room in its own process: the profile carries the FIRST process's pid, the one run-suite knows and sweeps - helpers/both-rooms.mjs)
-  const udd = path.join(os.tmpdir(), `ws-runtime-verify-${Number(process.env.WS_ROOM_OWNER) || process.pid}`);
+  // opts.profile: a second profile of the same run - a second device (with opts.keepProfile it is the same device opened again)
+  const udd = path.join(os.tmpdir(), `ws-runtime-verify-${Number(process.env.WS_ROOM_OWNER) || process.pid}${opts.profile ? `-${opts.profile}` : ''}`);
 
-  const served = targetUrl ? null : await startServer(dist);
+  // opts.port: the same origin across two runs (IndexedDB and localStorage are per origin). opts.keepProfile: the same browser profile across them - a browser killed by app.killBrowser() and opened again.
+  const served = targetUrl ? null : await startServer(dist, opts.port);
   const base = targetUrl ? targetUrl.replace(/\/+$/, '') : `http://127.0.0.1:${served.port}`;
   let proc;
   let ws;
@@ -1021,7 +1042,8 @@ export async function withHarness(scenario, opts = {}) {
     // precisely what tells the two apart, which is the whole of what item 99
     // adds. This line stays because a dir this process owns is its own to clear
     // whatever the reaper did or did not find.
-    await removeDir(udd);
+    if (opts.keepProfile) rmSync(path.join(udd, 'DevToolsActivePort'), { force: true });   // the killed browser's port file must not be read as this one's
+    else await removeDir(udd);
     proc = launchBrowser(browserPath, udd, `${base}${URL_SEARCH}#/`, { headful: opts.headful ?? (process.env.WS_HEADFUL === '1') });
     const cdpPort = await readCdpPort(udd);
     const wsUrl = await pageWsUrl(cdpPort);
@@ -1034,6 +1056,10 @@ export async function withHarness(scenario, opts = {}) {
     // document: when the initial navigation committed after it, the helpers went to the document that was replaced, and the scenario's first `app.click` threw `__click is not defined` (b2-1's parked leg, intermittently).
     // A full navigation later (goto to a different URL) lost them the same way. Registered for new documents here; the explicit injections below and in reload() stay, and are idempotent.
     await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source: PAGE_HELPERS });
+    // STORAGE STEP 2 - THE CHECKS STILL READ WHAT REACHED THE DEVICE (Fable, Dec 24): the app's copy lives in IndexedDB; the old keys' reads are answered from the rows it has COMMITTED, and a fresh
+    // localStorage.clear() empties the database too. Writes are not shimmed: a raw seed is moved in by the app's own boot (seed through the seams in new files).
+    await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source: STORE_SHIM });
+    await conn.cdp('Runtime.evaluate', { expression: STORE_SHIM }).catch(() => {});
     // THE ROOM PIN (above): for every document of this tab, and for the one already loading.
     const room = opts.room || process.env.WS_ROOM || 'night';
     if (room !== 'clock' && !ROOM_AT[room]) throw new Error(`withHarness: the room is 'night', 'day' or 'clock', not ${JSON.stringify(room)}`);
@@ -1042,7 +1068,11 @@ export async function withHarness(scenario, opts = {}) {
       await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source });
       await conn.cdp('Runtime.evaluate', { expression: source }).catch(() => {});
     }
+    { const got = await conn.cdp('Runtime.evaluate', { expression: 'typeof Storage === "undefined" || !!window.__wzMirror', returnByValue: true }).catch(() => null);
+      if (got && got.result && got.result.value === false) throw new Error('withHarness: the storage shim did not install (STORE_SHIM did not run): every read of what reached the device would be empty'); }
     const app = makeApp(base, conn.cdp, conn.waitEvent, conn.tap);
+    // the hard kill (no unload, no flush, the storage process too): for the survival experiment
+    app.killBrowser = () => { killBrowser(proc, udd); if (process.platform !== 'win32') { try { execFileSync('pkill', ['-9', '-f', path.basename(udd)], { stdio: 'ignore' }); } catch { /* nothing left */ } } };
     // TYPING-LATENCY - THE SHADOW-VS-DOM CHECK UNDER EVERY EDITING HARNESS (Fable, 2026-10-13). The page's row editor
     // (src/store/lineRows.ts) keeps a shadow of its text; in harness mode every render compares it with the DOM, row by row, and a
     // difference is logged as WZ-ROWS-MISMATCH (and resynced, so the scenario carries on). Armed on every page this harness loads,
@@ -1051,6 +1081,13 @@ export async function withHarness(scenario, opts = {}) {
     // never rendered rows prints nothing. opts.verifyRows === false switches it off (the latency profiler: the check reads the whole
     // page per keystroke and would be measured as part of the keystroke).
     const shadowMismatches = [];
+    // a write the device database refused (src/store/persistence/core.ts): the checks read what flush() put there, so a refusal fails the file
+    const refused = [];
+    conn.tap((method, params) => {
+      if (method !== 'Runtime.consoleAPICalled') return;
+      const first = params && params.args && params.args[0] && params.args[0].value;
+      if (typeof first === 'string' && (first.startsWith('WZ-STORE-COMMIT-FAILED') || first.startsWith('WZ-APP-READ-OLD-KEY'))) refused.push(first);
+    });
     const verifyRows = opts.verifyRows !== false;
     if (verifyRows) {
       conn.tap((method, params) => {
@@ -1063,6 +1100,7 @@ export async function withHarness(scenario, opts = {}) {
       await conn.cdp('Runtime.evaluate', { expression: arm }).catch(() => {});
     }
     // Wait for the first authed render, then inject helpers.
+    await app.settleStore();
     await app.injectHelpers().catch(() => {});
     // START RACE (#68, Fable Nov 11; helpers-survive was the first file seen, 15 more share the exposure): the scenario can be handed a page that is still about:blank - the browser's first navigation has not
     // committed - and `localStorage` on that document throws SecurityError ("Access is denied for this document") before any check runs. Every scenario therefore starts on the app's own origin: wait here, once, for it
@@ -1088,12 +1126,17 @@ export async function withHarness(scenario, opts = {}) {
         console.log(`\nROWS-SHADOW VERIFY: PASS (${checked} renders checked, shadow == DOM on every one)`);
       }
     }
+    if (refused.length > 0) {
+      // eslint-disable-next-line no-console
+      console.log(`\nSTORE VERIFY: FAIL - ${refused.length} refused write(s) or app read(s) of an old key: ${refused.slice(0, 3).join(' | ')}`);
+      process.exitCode = 1;
+    }
     return result;
   } finally {
     try { ws && ws.close(); } catch {}
     killBrowser(proc, udd);
     await sleep(300);
-    await removeDir(udd);
+    if (!opts.keepProfile && !opts.leaveProfile) await removeDir(udd);   // leaveProfile: a later run opens it again (keepProfile)
     if (served) served.server.close();
   }
 }

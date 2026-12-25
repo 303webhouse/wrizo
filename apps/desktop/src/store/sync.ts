@@ -1,4 +1,4 @@
-import { dropSyncBase, getSyncBase, setBoardBase, setSyncBase } from './persistence/syncBase';
+import { dropSyncBase, getSyncBase, noteCursor, setBoardBase, setSyncBase } from './persistence/syncBase';
 import { getDirtyRecords, markClean, applyRemoteRecords, markAllJournalEntriesDirty, getJournalEntries, getSystemKind, applyAcknowledgedPurged, type DirtyRecords } from './persistence';
 import { getClientBuild, buildIsStale } from './clientBuild';
 import { isStaleClient, markStaleClient } from './staleClient';
@@ -45,6 +45,7 @@ function getLastSyncAt(): string | null {
 }
 function setLastSyncAt(value: string): void {
   localStorage.setItem(LAST_SYNC_KEY, value);
+  noteCursor(value);   // kept with the rows it covers (persistence/core.ts)
 }
 
 // DRAFTS INTEGRITY - a record is identified by its COLLECTION AND its id. A project draft shares its project's id, so a bare id names
@@ -531,6 +532,7 @@ export function stopSync(): void {
 
 export function clearLastSyncAt(): void {
   localStorage.removeItem(LAST_SYNC_KEY);
+  noteCursor(null);
 }
 
 // when a local write starts failing, push at once (the cache holds the only copy); syncOnce's inFlight guard makes it a no-op if a push is under way [sync §4]
