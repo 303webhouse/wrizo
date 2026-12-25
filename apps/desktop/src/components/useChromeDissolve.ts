@@ -63,7 +63,7 @@ const WAKE_MS = 400;             // ... inside this long (a bumped desk is a few
 export const LIVE_FADE_REFS: React.RefObject<HTMLElement>[] = ['root', 'machina2-mockup'].map((id) => ({ get current() { return typeof document === 'undefined' ? null : document.getElementById(id); } }) as React.RefObject<HTMLElement>);
 
 /** Flux's --fade-dur sits on the elements that READ it, through one rule, never on an ancestor: an inherited property written on #root restyled the whole page at the first key (465 elements; keyflip-live KL-FLIP-flux, Fable's bar 400). A rule, so a reader that mounts later has it too. These are every selector that reads var(--fade-dur) outside Arbor's and Machina's own sheets (KL-REACH-flux reads that none is missed). */
-const FLUX_FADE_READERS = '.chrome-fade, .mode-dissolve, .desk-dissolve, .brand-mark, .chrome-handle, .wz-sliver-panel, .wz-tutor-panel';
+const FLUX_FADE_READERS = '.chrome-fade, .mode-dissolve, .desk-dissolve, .brand-mark, .chrome-handle, .wz-sliver-panel, .wz-tutor-panel, .wz-sliver-grip, .wz-tutor-grip';
 let fluxFadeRule: CSSStyleRule | null = null;
 let fluxFadeValue = '';
 function ensureFluxFadeRule(): CSSStyleRule | null {

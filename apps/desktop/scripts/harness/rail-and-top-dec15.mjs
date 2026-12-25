@@ -118,8 +118,11 @@ await withHarness(async (app) => {
       await sleep(900);
       await move(app, 900, 640); await sleep(300);
       const p = await app.evalJs(PANEL);
-      ok(`A1 [${name}] [${id}]: no box; a 4 px edge on the rail's side, a hairline on the page's side and under the head`,
-        pressed && !!p && p.sides === '0px 1px 0px 0px' && /4px 0px 0px 0px inset/.test(p.shadow) && insets(p.shadow) === 1 && (p.head === null || p.head === '1px'), { pressed, p });
+      //> ok(`A1 [${name}] [${id}]: no box; a 4 px edge on the rail's side, a hairline on the page's side and under the head`,
+      //> pressed && !!p && p.sides === '0px 1px 0px 0px' && /4px 0px 0px 0px inset/.test(p.shadow) && insets(p.shadow) === 1 && (p.head === null || p.head === '1px'), { pressed, p });
+      // SUPERSEDED (FIX, Dec 25; the new menus' heads are words alone - POLISH's heads patch and Fable's 4:05 'no line, no stub'): the head has no line under it in any menu
+      ok(`A1-2 [${name}] [${id}]: no box; a 4 px edge on the rail's side, a hairline on the page's side, and no line under the head`,
+        pressed && !!p && p.sides === '0px 1px 0px 0px' && /4px 0px 0px 0px inset/.test(p.shadow) && insets(p.shadow) === 1 && (p.head === null || p.head === '0px'), { pressed, p });
       const want = theme === 'plateau' ? p?.olive : p?.accent;
       ok(`A2 [${name}] [${id}]: the edge is ${theme === 'plateau' ? "Arbor's olive (--dia-lit)" : "the theme's one accent"}`, !!p && !!want && String(p.shadow).startsWith(want), { want, p });
       if (theme === 'plateau') {

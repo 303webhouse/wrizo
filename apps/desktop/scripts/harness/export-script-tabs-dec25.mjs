@@ -133,7 +133,9 @@ try {
     await size(2560, 1250);
     await open('sc-film', 'nomad'); await front('text');
     const s6 = await ev(FOOT);
-    ok('S6 Nomad keeps today\'s tab: its fold stands as before and there is no foot row', !!s6 && s6.old === 1 && !s6.word, s6);
+    // PARKED, NOT DELETED (Fable, Dec 25, 7:19 am: Nomad has the common doors and menus; its old look is ?land=0). It stood as
+    //> ok('S6 Nomad keeps today\'s tab: its fold stands as before and there is no foot row', !!s6 && s6.old === 1 && !s6.word, s6);
+    ok('S6b [successor] Nomad has the same foot: one row, "Tags", under the eight, clear of them; the old fold is gone', !!s6 && s6.word === 'Tags' && s6.old === 0 && s6.eight === 8 && s6.clear && !s6.over, s6);
   });
 } catch (e) {
   ok('the run reached its end', false, String(e && e.message || e));

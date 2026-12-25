@@ -112,7 +112,8 @@
 .wz-plan-from{ display:flex; align-items:center; justify-content:space-between; width:100%; min-height:36px; margin-top:8px; padding:0 4px; background:none; border:0; border-top:1px solid var(--ink-border); border-radius:0; font:inherit; font-size:15px; color:var(--text-hi); cursor:pointer; }
 .wz-plan-empty .wz-back-plan-add{ width:100%; }
 .wz-notes-here-blank{ box-sizing:border-box; width:100%; resize:vertical; margin:0 0 8px; padding:10px 12px; background:color-mix(in srgb, var(--text-hi) 7%, transparent); border:0; border-radius:0; font-family:var(--font-contentLabel); font-size:15px; line-height:1.45; color:var(--text-hi); }
-.wz-notes-here-blank::placeholder{ color:color-mix(in srgb, var(--text-hi) 40%, var(--text-mid)); opacity:1; }   /* 4.07 to 4.25 by day in Machina and Arbor (words-readable C0) */
+/* over the menus' own quiet-hint rules (61-back-drawn.css, 58-drawn-look.css), which outranked the plain one: the menu's ink at 84% (76%, Find's strength, read 4.24 on this field's tinted ground) */
+:root:not(#_):not(#_) .wz-notes-here-blank::placeholder{ color:color-mix(in srgb, var(--drawn-ink, var(--text-hi)) 84%, transparent); opacity:1; }
 .wz-notes-here-blank:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
 .wz-sb-waiting .wz-sb-add{ margin-right:8px; }
 /* Notes' and the Story Bible's headings are the new menus' one heading: Title Case, quiet (rule 2) */
@@ -123,3 +124,13 @@
 :root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-preset-list li > button:not(.wz-drawer-note-btn):is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 8%, transparent); }
 :root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-preset-list .wz-plan-set-head{ padding:10px 14px 4px; font-family:var(--font-contentLabel); font-size:13px; font-weight:400; font-variant-caps:normal; letter-spacing:normal; text-transform:none; color:var(--text-mid); }
 .wz-plan-from{ margin-top:4px; }
+
+/* THE PLAN'S HEAD IN A NARROW MENU (EXPORT, Dec 25). A script's right menu on a laptop is 209 px: the word and the Plan's tools cannot stand on one line, so × lay on the split mark and Presets was cut by
+   the menu's edge. The head wraps, the tools going under the word; where the head's own room is under 200 (a menu under 280, never the laptop's 320) their line also takes the room under the ×, each mark 32 wide. */
+:root[data-theme] [data-edge] .wz-pgedge-head:not([data-bare]){ container-type:inline-size; flex-wrap:wrap; column-gap:8px; }   /* and a tool never touches the word: Feedback's button goes under it */
+@container (max-width:199px){
+  :root[data-theme]:not(#_) .wz-pgedge-tools:has(> .wz-plan-headtools){ flex:0 0 calc(100% + 52px); margin:0 -52px 0 -7px; }
+  :root[data-theme]:not(#_) .wz-pgedge-head :is(.wz-plan-headtools, .wz-plan-top){ flex-wrap:wrap; gap:0; }
+  :root[data-theme]:not(#_) .wz-pgedge-head .wz-plan-headtools :is(.wz-plan-icon, [data-plan-presets]){ width:32px; min-width:32px; }
+  :root[data-theme]:not(#_) .wz-pgedge-head .wz-plan-headtools .wz-back-plan-presets{ margin-top:0; }
+}

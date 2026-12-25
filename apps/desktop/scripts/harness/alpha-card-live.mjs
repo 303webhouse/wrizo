@@ -185,8 +185,14 @@ async function perTheme(app, theme, name) {
   await clearPosts(app);
   await click(app, RAIL('reorg-docs'));
   await sleep(800);
-  const door = await click(app, '[data-new-doors] [data-door="story"]');
+  // SUCCESSOR (POLISH, Dec 25: the New doors left the rail; the list's + New opens the New window, and Story's presets open from its mark). The three lines as they stood, verbatim:
+  //> const door = await click(app, '[data-new-doors] [data-door="story"]');
+  //> await sleep(700);
+  //> await click(app, RAIL('reorg-docs'));
+  const door = await click(app, '[data-new="window"]') && (await sleep(700), await click(app, '[data-new-more="story"]'));
   await sleep(700);
+  await click(app, '[data-new-close]');
+  await sleep(400);
   await click(app, RAIL('reorg-docs'));
   await sleep(500);
   const waiting = (await posts(app)).length;

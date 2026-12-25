@@ -65,6 +65,10 @@
 .wz-one-folds:empty{ display:none; }
 .wz-one-fold{ border-bottom:1px solid var(--one-hair); }
 .wz-one-fold-head{ display:flex; align-items:center; gap:2px; }
+/* a fold's own name ends in three dots where it must, never in half a letter; "Not in a Project" is always whole, and what it holds gives way (Nomad at 1920: "Not in a Projec") */
+:root .wz-onelist .wz-one-fold-head > button.wz-one-open > .wz-one-name{ display:block; flex:0 1 auto; }
+:root .wz-onelist .wz-one-fold[data-fold='none'] > .wz-one-fold-head > button.wz-one-open > .wz-one-name{ flex-shrink:0; }
+:root .wz-onelist .wz-one-fold-head > button.wz-one-open > .wz-one-right{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
 :root .wz-onelist .wz-one-fold-head > button.wz-one-open{ min-height:44px; }
 :root .wz-onelist button.wz-one-trashdoor{ align-self:flex-start; width:auto; }
 /* what the other pop-outs held, under the list's head: one scroll, the list's own margins */

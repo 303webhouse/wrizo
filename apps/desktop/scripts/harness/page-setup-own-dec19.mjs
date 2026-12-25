@@ -8,6 +8,8 @@
 //   O7  the record: own.margins is stamped on the Section that chose it and on no other; after "back" the key stands in ownGone and no longer in own's lead
 //   O8  PAGE IS PRIMARY: ticking the box and writing do not move or resize the page
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/page-setup-own-dec19.mjs
+// Nomad has what every look has (Fable, Dec 25, 7:19 am). The lines written for its old look stand, and are asked again only of a build that shows it (?land=0): set OLD_LOOK to true there
+const OLD_LOOK = false, oldNomad = (id) => id === 'nomad' && OLD_LOOK;
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 
@@ -81,11 +83,11 @@ try {
       //   ok(`O9 ${T} the "?" note stands on the Page fold's heading line, inside the heading's row and not on a line of its own above "Apply to All Sections"`, !!help && help.has && help.onLine && help.aboveApply, help);
       //   ok(`O11 ${T} the "?" crosses no control: its box is wholly outside the heading button's box (beside it, on its line)`, !!help && help.has && help.onLine && help.beside, help);
       const row = await ev(`(() => { const b = document.querySelector('[data-text-fold="pagesetup"]'); if (!b) return null; const n = b.querySelector('.reorg-foot-word'), q = b.querySelector('.reorg-foot-quiet'); const rb = b.getBoundingClientRect(), rn = n && n.getBoundingClientRect(), rq = q && q.getBoundingClientRect(); return { quiet: q ? q.textContent.trim() : null, notes: document.querySelectorAll('[data-text-fold-wrap="pagesetup"] .wz-drawer-note, [data-text-fold-wrap="sectionsetup"] .wz-drawer-note').length, beside: !!(rn && rq) && rq.left >= rn.right - 0.5, sameLine: !!(rn && rq) && rq.top < rn.bottom && rq.bottom > rn.top, inside: !!rq && rq.right <= rb.right + 0.5 }; })()`);
-      if (theme.id === 'nomad') ok(`O9 ${T} the "?" note stands on the Page fold's heading line, inside the heading's row and not on a line of its own above "Apply to All Sections"`, !!help && help.has && help.onLine && help.aboveApply, help);
+      if (oldNomad(theme.id)) ok(`O9 ${T} the "?" note stands on the Page fold's heading line, inside the heading's row and not on a line of its own above "Apply to All Sections"`, !!help && help.has && help.onLine && help.aboveApply, help);
       else ok(`O9 [successor] ${T} the Page Settings row says what it holds, and neither fold has a "?"`, !!row && /^Letter, \d(\.\d+)?$/.test(row.quiet || '') && row.notes === 0, row);
       ok(`O10 ${T} the fold's body holds no "?" note of its own (it would stand alone on a line above the box)`, !!help && help.inBody === false, help);
       // O11 (POLISH, Dec 20; Fable's 11:46 am: arbor-129-overlaps found the "?" standing over the fold's heading button in Machina, Arbor and Flux at 1366, 1920 and 2560): no control crosses another, so the "?" stands beside the heading's button, wholly outside its box
-      if (theme.id === 'nomad') ok(`O11 ${T} the "?" crosses no control: its box is wholly outside the heading button's box (beside it, on its line)`, !!help && help.has && help.onLine && help.beside, help);
+      if (oldNomad(theme.id)) ok(`O11 ${T} the "?" crosses no control: its box is wholly outside the heading button's box (beside it, on its line)`, !!help && help.has && help.onLine && help.beside, help);
       else ok(`O11 [successor] ${T} what the row holds stands beside its name, on the same line and inside the row`, !!row && row.beside && row.sameLine && row.inside, row);
       // O2: the box
       const box0 = await ev(BOX);

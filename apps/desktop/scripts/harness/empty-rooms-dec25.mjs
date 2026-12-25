@@ -11,12 +11,14 @@
 //   T3  the control: an ordinary Board keeps Connect Page and its zoom
 //   B1  a new Timeline asks its question with no Card window standing over it
 //   B2  a new Family Board opens with its one Card and her cursor in it, as any new Board does
+//   B3  Draw on a Board: the Board opens with her pen out and its tools in reach, and no Card window over them
 //   F1  in Flux the empty Trash has no hint about dragging Cards and no counts of zero
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
-const EXPECTED = 12;
+const EXPECTED = 13;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = (app, code) => { return app.evalJs(code); };   // braced: the seam guard (item141) reads a helper from its own braces
 const go = async (app, hash, ms = 1800) => { await js(app, `location.hash = ${JSON.stringify(hash)}; null`); await sleep(ms); };
@@ -133,6 +135,20 @@ await withHarness(async (app) => {
     await go(app, '#/page/new?kind=board&deck=people-and-houses', 3000);
     const got = await born(app);
     ok('B2: a new Family Board opens with its one Card and her cursor in it', got.card && got.ready && !got.question, got);
+  });
+  await one('B3', async () => {
+    await fresh(app);
+    await js(app, "localStorage.setItem('wrizo-mode-page-er-loose', 'drafting'); null");
+    await app.reload();
+    await app.waitFor("!!document.querySelector('[data-reorg-rail]')", { label: 'the rail', timeout: 20000 }).catch(() => {});
+    await sleep(1200);
+    const press = async (sel) => { const at = await js(app, "(() => { const e = document.querySelector(" + JSON.stringify(sel) + "); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()"); if (!at) return false; await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(700); return true; };
+    const menu = await menuAt(app, 'left', 'ink');
+    if (await js(app, "document.querySelector('.wz-ink-studio')?.getAttribute('aria-expanded') === 'false'")) await press('.wz-ink-studio');
+    const door = await press('.wz-ink-door');
+    await sleep(2500);
+    const got = await js(app, "({ board: !!document.querySelector('.board-canvas'), card: !!document.querySelector('.board-popup-editor'), pen: document.querySelector('.wz-board-ink-sheet')?.getAttribute('data-ink') === 'true', tools: !!document.querySelector('.wz-sliver-panel[data-open=\"true\"] .wz-ink-face') })");
+    ok('B3: Draw on a Board opens the Board with her pen out and its tools in reach, and no Card window over them', door && got.board && got.pen && got.tools && !got.card, { menu, door, ...got });
   });
   await one('F1', async () => {
     await fresh(app);
