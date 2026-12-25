@@ -224,8 +224,8 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
     <div className="gh-corner-menu" role="menu" style={inRail ? { position: 'static' } : undefined}>
       <FullscreenToggle />
       <SyncIndicator />
-      {/* the door to Keyboard Shortcuts (wave four, section 7) */}
-      <button type="button" className="gh-corner-keys" data-shortcuts-door aria-label={t('keysTitle')} title={t('keysTitle')} onClick={() => { setMenuOpen(false); openShortcuts(); }}><span aria-hidden="true">?</span></button>
+      {/* the door to Keyboard Shortcuts (wave four, section 7): where the new rail stands, which is where Settings holds the page (the old look keeps its menu as it was) */}
+      {inRail && <button type="button" className="gh-corner-keys" data-shortcuts-door aria-label={t('keysTitle')} title={t('keysTitle')} onClick={() => { setMenuOpen(false); openShortcuts(); }}><span aria-hidden="true">?</span></button>}
       {authed && <button type="button" onClick={onLogout} disabled={signingOut}>{signingOut ? 'Signing out\u2026' : 'Sign Out'}</button>}
     </div>
   );

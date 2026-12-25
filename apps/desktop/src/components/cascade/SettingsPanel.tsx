@@ -287,7 +287,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
         </>
       ) : (
         <>
-          {shadeRow}{soundRow}{fullRow}{syncRow}{downloadRow}{legalRow}{fadeRow}{askRow}{noAiRows}{shareRows}{totalsRows}{supportRows}{staffRow}{presetsNote}<ShortcutsFold />{signOutRow}{deleteRow}
+          {shadeRow}{soundRow}{fullRow}{syncRow}{downloadRow}{legalRow}{fadeRow}{askRow}{noAiRows}{shareRows}{totalsRows}{supportRows}{staffRow}{presetsNote}{signOutRow}{deleteRow}
         </>
       )}
     </div>
