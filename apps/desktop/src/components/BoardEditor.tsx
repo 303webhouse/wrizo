@@ -1485,9 +1485,10 @@ export function BoardEditor({ id }: { id: string }) {
     setSelectedId(box.id);
     setPopupBoxId(box.id);
   };
-  // piece H: a new Board (not yet kept, or made this moment) opens with one Card in the middle and her cursor in it; a Map opens on its land instead, and an empty Card closed goes again
+  // piece H: a Board made this moment (New Board's own) opens with one Card in the middle and her cursor in it; a Map opens on its land instead, and an empty Card closed goes again. A Board not
+  // yet kept is left as it is: its first box keeps it, and nothing is kept before she does something
   bornCardRef.current = () => {
-    const justMade = unborn || Date.now() - Date.parse(initialEntry.createdAt) < 6000;
+    const justMade = !unborn && Date.now() - Date.parse(initialEntry.createdAt) < 6000;
     if (!boardH || !justMade || namedKind === 'map' || deckWizardOpen || boxesRef.current.some((b) => b.kind !== 'board-meta' && b.kind !== 'connection') || !canvasRef.current) return;
     bornCardRef.current = null; bornDone.current = true;
     const r = canvasRef.current.getBoundingClientRect();
