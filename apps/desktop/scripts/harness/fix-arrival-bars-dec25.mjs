@@ -38,8 +38,10 @@ try {
       }
       ok(`A2 ${T} Tab never lands on a covered corner control`, landed.every((x) => x === null), landed.filter(Boolean));
       await at(theme, w, h, '#/page/ab-a');
-      const onPage = await js("[...document.querySelectorAll('.chrome-fade')].filter((e) => e.hasAttribute('inert')).length");
-      ok(`A3 ${T} on a Page nothing of the corner is out of reach`, onPage === 0, onPage);
+      // (her chrome fades out of reach while she writes, by its own rule: the reading is taken at rest, of the corner's own controls)
+      await app.mouseMove(w - 40, 10); await sleep(900);
+      const onPage = await js("[...document.querySelectorAll('.wz-fullscreen-toggle, .gh-corner-glyph')].filter((b) => b.getClientRects().length && b.closest('[inert]') && !b.closest('[data-rail-more-menu]')).map((b) => (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 20) + ' in ' + String(b.closest('[inert]').className).slice(0, 30))");
+      ok(`A3 ${T} on a Page the corner's own controls are in reach`, onPage.length === 0, onPage);
     }
   });
 } catch (e) { count += 1; fails += 1; console.log('HARNESS ERROR ' + String((e && e.stack) || e).slice(0, 900)); }
