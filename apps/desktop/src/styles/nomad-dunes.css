@@ -3,4 +3,4 @@
 :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] #nomad-room{ background:linear-gradient(#E9E2CC 0, #FBF1DD 14%, #F6E5CB 16%, #FBE9D5 60%); }
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-land-back{ position:absolute; left:0; top:0; width:100%; height:100%; }
 /* in another look the land is put away: its placing, above, is Nomad's alone, and without it the picture stood under the app at its full size, one window's height more to scroll (nomad-visit-dec25.mjs V3) */
-:root[data-nomad-land]:not([data-theme='nomad']) #nomad-room{ display:none; }
+:root[data-nomad-land]:not([data-theme='nomad']) :is(#nomad-room, #nomad-sky){ display:none; }
