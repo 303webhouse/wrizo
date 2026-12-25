@@ -80,6 +80,9 @@
 .wz-board-ink-sheet > :is(.ink-undo, .ink-redo){ position:sticky !important; display:block; width:max-content; margin:4px 4px 0 auto; }
 .wz-board-ink-sheet > .ink-undo{ top:4px; right:4px; }
 .wz-board-ink-sheet > .ink-redo{ top:calc(4px + var(--ink-step, 26px)); right:4px; }
+/* WHERE A BOARD'S SQUARES STAND ON ITS EDGES (piece H), its corner Undo and Redo stand beside the two right ones, never under them (visual-1a3 U2, visual-1a-touch R4) */
+.desk-frame-stage[data-board-edges] .wz-board-ink-sheet > :is(.ink-undo, .ink-redo){ right:52px; margin-right:52px; }
+.desk-frame-stage[data-board-edges]:has(.wz-edge-right.named) .wz-board-ink-sheet > :is(.ink-undo, .ink-redo){ right:78px; margin-right:78px; }
 /* the Page's Undo arrow stands in the right margin, off her words (Fable, Nov 25: the no-overlap rule). `right` is set on the element, hence the !important */
 .wz-ink-sheet > :is(.ink-undo, .ink-redo){ position:absolute; left:calc(100% + 6px); top:4px; }
 .wz-ink-sheet > .ink-redo{ top:calc(4px + var(--ink-step, 26px)); }
@@ -203,6 +206,7 @@
 .wz-ink-recent-item{ justify-content:center; }
 /* the name under (or over) the picture a pointer or the keyboard rests on (components/ink/InkTip.tsx), in the rail pop-up's own look; over it, the rail pop-up's own [data-above] rule (28-menus-clean.css, later in index.css) */
 :root[data-theme] .wz-rail-tip.wz-ink-pop{ transform:translateX(-50%); }
+:root[data-theme] .wz-rail-tip.wz-ink-pop[data-beside]{ transform:translateY(-50%); }
 
 /* I2a - the Colour row's built-in rows and her own swatches (Nick's Flux review, Dec 21). The chips are the Studio's own .mode-swatch (22 px), wrapped; no size, type or width is added. Arbor's inks are round pots, so its chips are round. */
 .wz-ink-chips{ display:flex; flex-wrap:wrap; gap:6px; padding:2px; }
@@ -236,3 +240,9 @@
 .wz-ink-face .wz-ink-face-line--ink :is(.wz-ink-swatch, .wz-ink-last){ flex:0 1 26px; width:auto; min-width:18px; height:auto; aspect-ratio:1; }
 .wz-ink-face .wz-ink-face-line--ink .wz-sliver-inks :is(.wz-ink-eraser, .wz-ink-select){ flex:0 1 36px; min-width:22px; }
 .wz-ink-face .wz-ink-turns .mode-tbtn{ min-width:28px; }
+/* ON A TOUCH SCREEN THEY ARE 44 (the kit's §9; visual-1a-touch S1 to S7): the smaller presses above are the mouse's, and the colors' line may wrap */
+@media (pointer: coarse){
+  .wz-ink-face .wz-ink-face-line .mode-tbtn, .wz-ink-face .wz-ink-face-line .wz-ink-size .mode-tbtn, .wz-ink-face .wz-ink-turns .mode-tbtn{ min-width:44px; height:44px; }
+  .wz-ink-face .wz-ink-face-line--ink .wz-sliver-inks{ flex-wrap:wrap; }
+  .wz-ink-face .wz-ink-face-line--ink :is(.wz-ink-swatch, .wz-ink-last), .wz-ink-face .wz-ink-face-line--ink .wz-sliver-inks :is(.wz-ink-eraser, .wz-ink-select){ flex:0 0 44px; min-width:44px; height:44px; aspect-ratio:auto; }
+}

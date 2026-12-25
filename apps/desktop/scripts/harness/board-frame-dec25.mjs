@@ -4,9 +4,9 @@
 //   B3  Bring In and Feedback are the right menu's tabs: the open one lit at the menu's edge, the other changes it, the lit one shuts it, so do the × and Esc; its word at the head; no tab row, no "?" and no dot at the head
 //   B4  Ctrl + [ puts her on the strip's first square, the arrows move, Enter presses; Ctrl + ] opens the last right menu and shuts it
 //   B5  an opened Card's window has no handle on its side: Aa stands at its head beside the ×, reads on the window's own paper, and opens the same letters
-//   B6  another view of the Board keeps its two right squares, and shows no handle
+//   B6b another view of the Board has Card, A Page and a Preset at its left, keeps its two right squares, and shows no handle (B6, no strip there, is parked)
 //   B7  with No AI on there is no Feedback square, and Bring In still opens
-//   B8  Nomad keeps its own ways in on a Board
+//   B8b Nomad has the same strip, the same two squares and no handle (B8, its own ways in, is parked)
 // Pictures: WS_FRAMES=<folder>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,7 +34,7 @@ try {
     const shot = async (name) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
     const seed = async (theme, W, H, extra = '') => {
       await app.emulateDpr(1, W, H); await app.goto('/');
-      await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null");
+      await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); Storage.prototype.setItem = () => {}; null");   // the page being left writes nothing more: it holds B7's No AI and puts it back when its first sync ends (B1's missing Feedback square)
       await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 }).catch(() => {});
       await ev(`(() => { const W = window; ${extra} W.wrizoTheme.set(${J(theme)}); const d = W.wrizoCreateDrawer('Fiction'), p = W.wrizoCreateProject('The Salt Road', 'creative'); W.wrizoSetProjectDrawer(p.id, d.id); W.wrizoCreateJournalPage({ id: 'bf-1', text: 'Ideas', pageType: 'board', boxes: ${J(CARDS)}, createdAt: '${AT}', source: 'page', origin: 'project', projectId: p.id }); W.wrizoFlushNow(); return true; })()`);
       await ev("history.replaceState(null, '', '/?reorg=1#/page/bf-1'); null"); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('[data-box-id=\"boat\"]')", { label: 'the Board', timeout: 30000 }).catch(() => {}); await sleep(2200);
@@ -72,7 +72,10 @@ try {
         await key('Escape', 'Escape'); await sleep(700);
 
         await ev("(() => { const b = document.querySelector('[data-view=\"storyboard\"], [data-board-mode-tab=\"storyboard\"]') || [...document.querySelectorAll('.show-as-btn')].find((x) => /storyboard|sequence/i.test(x.textContent)); b?.click(); return !!b; })()"); await sleep(1500); await free(W, H); const v = await see(); await shot(name('other-view')); await pressAt(v.bring?.box); const v2 = await see();
-        ok(`${tag} B6 another view keeps the two squares, no handle, and Bring In opens`, !v.strip && !!v.bring?.box && !!v.feedback?.box && v.left.x === null && v.menu.x === null && v2.menu.open && v2.menu.word === 'Bring In', { strip: v.strip, bring: v.bring, handles: [v.left.x, v.menu.x], open: v2.menu.open });
+        // PARKED, NOT DELETED (NOMAD, Dec 25: a Board's other views have Card, A Page and a Preset at their side now; visual-b/h-add, Fable, 11:09 am). It stood as
+        //> ok(`${tag} B6 another view keeps the two squares, no handle, and Bring In opens`, !v.strip && !!v.bring?.box && !!v.feedback?.box && v.left.x === null && v.menu.x === null && v2.menu.open && v2.menu.word === 'Bring In', { strip: v.strip, bring: v.bring, handles: [v.left.x, v.menu.x], open: v2.menu.open });
+        const side = await ev("[...document.querySelectorAll('[data-board-strip] [data-board-edge]')].map((e) => e.getAttribute('data-board-edge'))");
+        ok(`${tag} B6b [successor] another view has three squares at its left (Card, A Page, a Preset) and keeps the two at its right, no handle, and Bring In opens`, !!v.strip && J(side) === J(['card', 'page', 'preset']) && !!v.bring?.box && !!v.feedback?.box && v.left.x === null && v.menu.x === null && v2.menu.open && v2.menu.word === 'Bring In', { side, strip: v.strip, bring: v.bring, handles: [v.left.x, v.menu.x], open: v2.menu.open });
         if (theme === 'machina') {
           await ev("window.wrizoPrefs.set('noAi', { on: true }); null"); await ev("history.replaceState(null, '', '/?reorg=1#/page/bf-1'); null"); await app.reload(); await app.waitFor("!!document.querySelector('[data-box-id=\"boat\"]')", { label: 'the Board', timeout: 30000 }).catch(() => {}); await sleep(2200);
           const n = await see(); await pressAt(n.bring?.box); const n2 = await see();
@@ -81,7 +84,9 @@ try {
       } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
     }
     await seed('nomad', 2560, 1250, "localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1');"); const z = await see();
-    ok('B8 Nomad keeps its own ways in on a Board', z.edges === 0 && z.strip === null, { edges: z.edges, strip: z.strip });
+    // PARKED, NOT DELETED (Fable, Dec 25, 7:19 am: Nomad has the common doors from L121). It stood as
+    //> ok('B8 Nomad keeps its own ways in on a Board', z.edges === 0 && z.strip === null, { edges: z.edges, strip: z.strip });
+    ok('B8b [successor] Nomad has the frame every look has: the strip, two squares on the right, and neither handle', !!z.strip && !!z.bring?.box && !!z.feedback?.box && z.left.x === null && z.menu.x === null, { edges: z.edges, strip: z.strip, bring: z.bring, feedback: z.feedback });
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
 console.log(`BOARD-FRAME-DEC25 VERIFY: ${fails ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);

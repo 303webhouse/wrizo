@@ -24,6 +24,7 @@ import { closeNew, useNewAsk, type NewAsk } from './newAsk';
 import { backTo, makeBlank, makeBoard, makePreset, makeScript, makeTyped, pageInAddress, placeNow, startPick, where, type Making } from './make';
 import { plansOn } from '../../store/plansGate';
 import { useTheme } from '../../store/theme';
+import { noteDoor } from '../../store/alphaRecord';
 import '../../styles/69-new-window.css';
 
 type Tile = 'blank' | 'story' | 'script' | 'poem' | 'paper' | 'work' | 'board' | 'unsure';
@@ -114,7 +115,10 @@ function Window({ ask }: { ask: NewAsk }) {
     const at = all.indexOf(document.activeElement as HTMLElement);
     if (at < 0 || (e.shiftKey ? at === 0 : at === all.length - 1)) { e.preventDefault(); all[e.shiftKey ? all.length - 1 : 0]?.focus(); }
   };
+  // THE TOTALS (TRUST Q5; alpha-card-live A8): the window counts what the old New doors counted, under the same names, for a writer who said yes, and nothing new. Poem and Board were never doors
+  const count = (id: Tile) => { if (id === 'unsure') noteDoor('new:guide'); else if (id === 'blank' || id === 'story' || id === 'script' || id === 'paper' || id === 'work') noteDoor(`new:${id}`); };
   const pressTile = (id: Tile) => {
+    count(id);
     if (id === 'unsure') { setView('guide'); return; }
     made(() => (id === 'blank' ? makeBlank(making) : id === 'script' ? makeScript(making) : id === 'board' ? makeBoard(making, 'cards') : makeTyped(making, id)));
   };
@@ -171,7 +175,7 @@ function Window({ ask }: { ask: NewAsk }) {
               </button>
               {tile.more && (
                 <button type="button" className="wz-new-more" data-new-more={tile.id} aria-expanded={open === tile.id} aria-haspopup="true" aria-label={fill(t('nwPresetsOf'), { name: t(tile.word) })} title={fill(t('nwPresetsOf'), { name: t(tile.word) })}
-                  onClick={() => setOpen((o) => (o === tile.id ? null : tile.id))}>▾</button>
+                  onClick={() => { if (open !== tile.id) count(tile.id); setOpen((o) => (o === tile.id ? null : tile.id)); }}>▾</button>
               )}
               {open === tile.id && (
                 <ul className="wz-new-list" data-new-list={tile.id}>
@@ -201,12 +205,13 @@ function Window({ ask }: { ask: NewAsk }) {
   // NOT SURE?: the Guide is a window of its own, over the room (GuidePanel.tsx hangs itself on the page): it stands alone, and its Close comes back to the tiles. Inside this one it lay under it, and could not be pressed (Fable, Dec 25)
   if (view === 'guide') return <GuidePanel onStart={(p) => made(() => startPick(making, p, false))} onStartGuided={(p) => made(() => startPick(making, p, true))} onClose={() => setView('tiles')} />;
 
+  // My Presets' own column of doors: its Guide opens the Guide and its Blank makes one, as those doors do here (the lists show their presets there and then)
   if (view === 'mine') {
     return (
       <PresetPicker title="myPresetNewPage" action="myPresetMakePage" boards="beside" bring={bring} onClose={() => { setBring(false); setView('tiles'); }}
         onMakeBoard={(preset) => made(() => { const at = where(making), back = backTo(); if (at) navigate(routeForEntry(makeBoardFromPreset(preset, at)), back); })}
         onUse={(preset) => made(() => { const at = where(making), back = backTo(), id = at ? makePageFromPreset(preset, at) : null, page = id ? getJournalEntry(id) : undefined; if (!page) return; if (page.pageType !== 'script') openInText(page.id); navigate(routeForEntry(page), back); })}
-        onDoor={() => setView('tiles')} onMakeBuiltIn={(id) => made(() => makePreset(making, 'preset', id))} />
+        onDoor={(door) => { if (door === 'guide') setView('guide'); else if (door === 'blank') made(() => makeBlank(making)); else setView('tiles'); }} onMakeBuiltIn={(id) => made(() => makePreset(making, 'preset', id))} />
     );
   }
   return createPortal(

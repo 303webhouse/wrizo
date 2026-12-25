@@ -70,7 +70,7 @@ export function NotesPanel({ navigate }: CascadeContext) {
       )}
       {!(tagsOpen && !word) && (
         <div className="wz-cascade-list wz-notes-list">
-          {shown.length === 0 && !asTags && <div className="wz-cascade-empty">{t(word ? 'notesNoMatch' : 'notesNone')}</div>}
+          {!!word && shown.length === 0 && !asTags && <div className="wz-cascade-empty">{t('notesNoMatch')}</div>}
           {asTags && listed.length === 0 && <div className="wz-cascade-empty">{t('notesNoMatch')}</div>}
           {shown.map((n) => (
             <div key={`${n.boardId}:${n.box.id}`} className="wz-cascade-list-item">

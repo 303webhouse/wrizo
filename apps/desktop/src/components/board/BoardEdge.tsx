@@ -25,7 +25,7 @@ const MARK: Record<string, ReactNode> = {
 
 function Square({ id, word, on, onPress, drag, named }: { id: string; word: DeskTermId; on?: boolean; onPress: () => void; drag?: string; named: boolean }) {
   const { t } = useDeskLexicon();
-  const tip = useIconTip();
+  const tip = useIconTip(id === 'bring' || id === 'feedback' ? 'left' : 'right');
   return (
     <button type="button" className="wz-edge-btn" data-board-edge={id} aria-pressed={on === undefined ? undefined : on} {...(named ? {} : tip.names(t(word)))} onClick={() => { tip.hide(); onPress(); }}
       draggable={drag ? true : undefined} onDragStart={drag ? (e: DragEvent) => { e.dataTransfer.setData(drag, '1'); e.dataTransfer.effectAllowed = 'copy'; } : undefined}>
@@ -61,11 +61,12 @@ export function BoardEdge({ strip = true, lane = false, top, lineOn, drawOn, onC
   useLayoutEffect(() => { const stage = right.current?.closest('.desk-frame-stage'); stage?.setAttribute('data-board-edges', ''); return () => stage?.removeAttribute('data-board-edges'); }, []);
   return (
     <>
-      {strip && <div className={`${sq}wz-edge-left`} data-board-strip="" role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeTools')} style={{ top }} onKeyDown={along}>
+      {strip && <div className={`${sq}wz-edge-left`} data-board-strip="" data-lane={lane ? '' : undefined} role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeTools')} style={{ top }} onKeyDown={along}>
         <Square named={named} id="card" word="boardEdgeCard" onPress={onCard} drag={CARD_DRAG} />
-        <Square named={named} id="line" word="boardEdgeLine" on={lineOn} onPress={onLine} />
-        <Square named={named} id="draw" word="boardEdgeDraw" on={drawOn} onPress={onDraw} />
-        <Square named={named} id="picture" word="boardEdgePicture" onPress={onPicture} />
+        {/* Line, Draw and Picture are the canvas's own; a Card, a Page and a Preset are added from any view (to the end of its order) */}
+        {!lane && <><Square named={named} id="line" word="boardEdgeLine" on={lineOn} onPress={onLine} />
+          <Square named={named} id="draw" word="boardEdgeDraw" on={drawOn} onPress={onDraw} />
+          <Square named={named} id="picture" word="boardEdgePicture" onPress={onPicture} /></>}
         <Square named={named} id="page" word="boardEdgePage" onPress={onPage} />
         {onPreset && <Square named={named} id="preset" word="boardEdgePreset" onPress={onPreset} />}
       </div>}

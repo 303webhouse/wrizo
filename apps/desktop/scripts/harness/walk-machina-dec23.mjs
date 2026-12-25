@@ -61,7 +61,9 @@ if (PARKED) {
       o.room = await ev("document.documentElement.getAttribute('data-machina2-room')");
       o.strip = await ev(`(() => { const n = vw.all('.wz-mode-notice')[0]; if (!n) return null; const b = n.querySelector('button'); return { light: Math.round(vw.light(n) * 100) / 100, words: vw.ratio(n), button: !!b && vw.fill(b) && !vw.line(b), ratio: b ? vw.ratio(b) : 0 }; })()`);
       await tap('.wz-sliver-grip'); await sleep(900);
-      o.find = await ev(`(() => { const f = vw.all('.wz-sliver-panel button.wz-front-find')[0]; return f ? { fill: vw.fill(f), line: vw.line(f), ratio: vw.ratio(f) } : null; })()`);
+      // SUPERSEDED (MOBILE-B, Dec 25, for NOMAD's row: Fable, 1:58 am: "the Front menu's magnifier goes"). The line as it stood, verbatim:
+      //> o.find = await ev(`(() => { const f = vw.all('.wz-sliver-panel button.wz-front-find')[0]; return f ? { fill: vw.fill(f), line: vw.line(f), ratio: vw.ratio(f) } : null; })()`);
+      o.find = await ev(`(() => { const m = vw.all('.wz-sliver[data-open="true"] .wz-sliver-panel')[0]; return m ? { magnifier: m.querySelectorAll('button.wz-front-find').length } : null; })()`);
 
       await load('/page/wm-1', tone, '.forward-only-editor');
       await tap('[data-mode-key="publish"]'); await sleep(1600); await ev(LIB);
@@ -106,7 +108,9 @@ if (PARKED) {
     ok("M2 Publish's row: every button a fill with no line, its words 4.5 or better", all((s) => s.pub.n >= 4 && s.pub.filled === s.pub.n && s.pub.low >= 4.5), say((s) => s.pub));
     ok('M3 the delete question: "Trash" 4.5 to 1 or better on its own ground', all((s) => s.asked && s.del.ratio >= 4.5), say((s) => s.del));
     ok("M4 the Run Strip line wears the room's tone, words 4.5, \"Turn Off\" a fill with no line", all((s) => (s.tag.endsWith('night') ? s.strip.light < .2 : s.strip.light > .6) && s.strip.words >= 4.5 && s.strip.button && s.strip.ratio >= 4.5), say((s) => s.strip));
-    ok('M5 Find at the Front menu\'s foot: a fill with no line, 4.5', all((s) => s.find.fill && !s.find.line && s.find.ratio >= 4.5), say((s) => s.find));
+    // SUPERSEDED (MOBILE-B, Dec 25: the button is gone). The line as it stood, verbatim:
+    //>ok('M5 Find at the Front menu\'s foot: a fill with no line, 4.5', all((s) => s.find.fill && !s.find.line && s.find.ratio >= 4.5), say((s) => s.find));
+    ok('M5 [successor] the Front menu is open and holds no magnifier where the Edge stands (Search is in the top row and on Ctrl + F)', all((s) => !!s.find && s.find.magnifier === 0), say((s) => s.find));
   });
 
   for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}  ${c.detail}`);

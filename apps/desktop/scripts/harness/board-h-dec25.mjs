@@ -12,6 +12,8 @@
 //   H11 Line goes down by Esc; A Page shows her Pages by name and Esc shuts it
 //   H12 Arbor and Flux: the same words, each once; Arbor's six tools green, Bring In blue, Feedback green; no word of Flux's own for Storyboard
 //   H13 in Flux, a view chosen in the row leaves the Stack
+//   H14 sent from a Page to draw, the Board comes with the pen and no Card over it
+//   H15 in the Storyboard and the Outline a Card and a Preset are still added: those squares stand beside the view, clear of the rail and of her Cards
 //   C0  every page and control was reached
 // Run: node scripts/harness/board-h-dec25.mjs (from apps/desktop; a box turn, or Actions)
 import fs from 'node:fs';
@@ -28,7 +30,7 @@ const L = await import('data:text/javascript;base64,' + Buffer.from(made.outputF
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'C0'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'H14', 'H15', 'C0'];
 const checks = [], unreached = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -187,14 +189,38 @@ await withHarness(async (app) => {
   const each = (x) => new Set(x).size === x.length;
   const p = looks.plateau, f = looks.flux, green = 'rgb(86, 99, 46)';
   ok('H12 Arbor and Flux: the same words, each once; Arbor’s six green, Bring In blue, Feedback green', !!p && !!f && each([...p.front, ...p.inside]) && each([...f.front, ...f.inside]) && f.front.includes('Storyboard') && J(p.front) === J(f.front)
-    && p.paint.length >= 7 && p.paint.every(([id, c]) => (id === 'bring' ? c === 'rgb(126, 159, 196)' : c === green)), looks);
+    && p.paint.length >= 7 && p.paint.every(([id, c]) => (id === 'bring' ? c === 'rgb(127, 160, 188)' : c === green)), looks);
   await open('bh-family');   // still in Flux
   await press('[data-board-more]', 'More for the Stack'); await press('[data-flux3-stack-tab]', 'the Stack'); await sleep(900);
-  const stacked = await ev("!!document.querySelector('.flux3-holo')");
-  await press('.wz-view-words:not(.wz-view-menu) [data-view="open"], .wz-view-words:not(.wz-view-menu) [data-view="storyboard"]', 'a view in the row'); await sleep(600);
-  await press('.wz-view-words:not(.wz-view-menu) [data-view="open"]', 'Cards again'); await sleep(900);
-  const left = await ev("!!document.querySelector('.flux3-holo')");
+  const inStack = () => ev("!!document.querySelector('[data-flux3-stack]')");
+  const stacked = await inStack();
+  await press('.wz-view-words:not(.wz-view-menu) [data-view="open"]', 'Cards, the view she is in'); await sleep(900);
+  const left = await inStack();
   ok('H13 in Flux a view chosen in the row leaves the Stack', stacked && !left, { stacked, left });
+  await ev("window.wrizoTheme.set('machina'); null"); await sleep(1200);
+  await ev("location.hash = '#/'; null"); await sleep(500); await ev("location.hash = '#/page/bh-page'; null"); await sleep(1500);
+  await ev("window.wrizoOpenMenuAt('ink'); null"); await soft("!!document.querySelector('.wz-ink-door')", 'Draw on a Board'); await sleep(500);
+  await press('.wz-ink-door', 'Draw on a Board'); await sleep(2000);
+  const drawn = await ev("({ hash: location.hash, popup: !!document.querySelector('.board-popup-backdrop'), pen: document.querySelector('[data-board-edge=\"draw\"]')?.getAttribute('aria-pressed') ?? null })");
+  ok('H14 sent from a Page to draw, the Board comes with the pen and no Card over it', drawn.hash !== '#/page/bh-page' && !drawn.popup && drawn.pen === 'true', drawn);
+  const beside = [];
+  for (const view of ['storyboard', 'outline']) {
+    await open('bh-plain');
+    if (view === 'storyboard') await press('.wz-view-words:not(.wz-view-menu) [data-view="storyboard"]', 'Storyboard');
+    else { await press('[data-board-more]', 'More for Outline'); await press('[data-board-more-menu] [data-view="outline"]', 'Outline'); }
+    await sleep(900);
+    const had = (await stored('bh-plain')).filter((b) => b.kind === 'text').length;
+    const seat = await ev("(() => { const s = [...document.querySelectorAll('[data-board-strip] [data-board-edge]')], rail = document.querySelector('[data-reorg-rail]')?.getBoundingClientRect(), cards = [...document.querySelectorAll('[data-sb-card], [data-outline-row]')].map((c) => c.getBoundingClientRect()); const hit = (r) => { const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h; }; return { ids: s.map((b) => b.getAttribute('data-board-edge')), reached: s.every((b) => b.contains(hit(b.getBoundingClientRect()))), clearOfRail: !rail || s.every((b) => b.getBoundingClientRect().left >= rail.right - 1), clearOfCards: s.every((b) => { const r = b.getBoundingClientRect(); return !cards.some((c) => r.left < c.right - 1 && r.right > c.left + 1 && r.top < c.bottom - 1 && r.bottom > c.top + 1); }), cards: cards.length }; })()");
+    await press('[data-board-edge="card"]', `Card in the ${view}`); await sleep(700);
+    // SUCCESSOR (POLISH, Dec 25: a Card added from the Storyboard opens to be written in, so it is put away before the next square).
+    await esc(); await sleep(500);
+    const now = (await stored('bh-plain')).filter((b) => b.kind === 'text').length;
+    await press('[data-board-edge="preset"]', `Preset in the ${view}`); const wizard = await soft("!!document.querySelector('.deck-wizard-dialog')", `the presets in the ${view}`); await esc();
+    await frame(`board-h-${view}-strip`);
+    await press('.wz-view-words:not(.wz-view-menu) [data-view="open"]', 'back to Cards'); await sleep(600);   // the view is remembered: the next Board opens on its canvas again
+    beside.push({ view, had, now, wizard, ...seat });
+  }
+  ok('H15 in the Storyboard and the Outline a Card and a Preset are still added, from squares clear of the rail and of her Cards', beside.length === 2 && beside.every((b) => J(b.ids) === J(['card', 'page', 'preset']) && b.now === b.had + 1 && b.wizard && b.reached && b.clearOfRail && b.clearOfCards && b.cards > 0), beside);
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
 

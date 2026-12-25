@@ -100,6 +100,9 @@ await withHarness(async (app) => {
   const hash2 = await app.evalJs('location.hash');
   ok('SAME: pressing it again opens that same Board, and makes no other', !!now.plan && again.plan === now.plan && hash2 === `#/page/${now.plan}` && again.boards.length === now.boards.length, { again, hash2 });
 
+  // SUPERSEDED (Dec 25, piece H: the Board's Pages door stands under More), verbatim:
+  //> const home = await app.evalJs("(() => { const b = document.querySelector('[data-board-door=\"page\"]'); if (!b) return null; const word = b.textContent.trim(); b.click(); return word; })()");
+  await app.evalJs("document.querySelector('[data-board-more]')?.click(); null"); await new Promise((r) => setTimeout(r, 400));
   const home = await app.evalJs("(() => { const b = document.querySelector('[data-board-door=\"page\"]'); if (!b) return null; const word = b.textContent.trim(); b.click(); return word; })()");
   await app.waitFor("location.hash === '#/page/sc-1'", { label: 'home', timeout: 6000 }).catch(() => {});
   await sleep(700);

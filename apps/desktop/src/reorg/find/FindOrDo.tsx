@@ -13,7 +13,7 @@ import { encodeDeckAnswers } from '../../store/unbornPage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { openShortcuts } from '../../store/shortcuts';
 import { openExportWindow } from '../exportDoor';
-import { openSearch, setTagQ, showTags, toggleReplace } from '../search/searchStore';
+import { getSearch, openSearch, setSearchReach, setTagQ, showTags, toggleReplace } from '../search/searchStore';
 import { useSearchMarks } from '../search/searchMarks';
 import { setCaretOffset } from '../../store/caretOffset';
 import { tagList } from '../../store/tagOps';
@@ -149,6 +149,7 @@ export function FindOrDo() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
         if (quiet) return;   // never in Free Write, Wire In or Sprint
+        if (document.querySelector('.wz-splash')) return;   // the first run's drawing: a chord reaches the page untouched (Fable, Dec 7)
         e.preventDefault();
         openFind();
       }
@@ -183,8 +184,8 @@ export function FindOrDo() {
   const goTool = (x: FindTool): void => {
     closeFind(x.go !== 'export' && x.go !== 'shortcuts');
     if (x.go === 'export') { if (here) openExportWindow(here); return; }
-    if (x.go === 'replace') { openSearch('bar'); toggleReplace(); return; }
-    if (x.go === 'find') { openSearch('bar'); return; }
+    if (x.go === 'replace') { openSearch('bar'); setSearchReach('doc'); if (!getSearch().replaceOpen) toggleReplace(); return; }
+    if (x.go === 'find') { openSearch('bar'); setSearchReach('doc'); return; }   // the Page it names, also where the panel stood open on All
     if (x.go === 'tags') { openSearch('bar'); showTags(); return; }
     if (x.go === 'notes') { navigate('/journal'); return; }
     if (x.go === 'trash') { navigate('/trash'); return; }

@@ -25,3 +25,8 @@
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-pagecol:not([data-zoom='true']) .mode-page .mode-scroll{ animation:nomad-thin auto linear both; animation-timeline:scroll(self); animation-range:0 34px; }
 /* a room picked by hand while the land still waits for her to finish writing: her ink has changed, the picture has not. Until it is painted again the room's own plain colors stand (nomad-dunes.css), and her words read */
 :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'][data-nomad-laid='night'] .nomad-land-back, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='dark'][data-nomad-laid='day'] .nomad-land-back{ visibility:hidden; }
+/* AT HER GOAL (nomad/goalMoment.tsx): the figure, or the line along her walk, once in her act orange, and gone. The two animations are the old sky's own (nomad-v1.css), with less motion where less is asked for */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal{ position:absolute; left:0; top:0; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal :is(.nomad-join, .nomad-leg){ stroke:var(--nomad-act); stroke-linecap:round; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal .nomad-leg{ stroke-width:1.6; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .nomad-goal .nomad-goal-star{ fill:var(--nomad-act); animation:nomad-join 2.6s ease-out 1 both; }

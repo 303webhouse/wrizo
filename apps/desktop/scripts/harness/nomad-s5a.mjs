@@ -5,6 +5,7 @@
 //   T2  one brass route joins them end to end, changing sides at each stage, among dry channels
 //   T3  the drawing stays inside its box
 //   T4  the drawing carries no colour of its own and is hidden from screen readers
+//   (T1 to T5 read the OLD tile, which stands behind ?land=0; T8 the new land's)
 //   T5  the narrow card's own drawing: the same five in one row, left to right, joined by one route (at the tall drawing's size they were specks there)
 //   T6  the narrow pop-out shows the row and hides the tall one; everywhere else the reverse
 //   L1  only a device that shows the tile fetches the drawing, and a fetch that fails breaks nothing
@@ -34,8 +35,9 @@ const attempt = async (fn) => { try { return await fn(); } catch (e) { return St
 // ================= T: THE DRAWING, rendered from the real source =================
 const plateSrc = read('nomad/Plate.tsx');
 const glyphSrc = read('nomad/glyphs.ts');
-async function render(source) {
-  const out = await build({ stdin: { contents: source, loader: 'tsx', resolveDir: path.join(SRC, 'nomad'), sourcefile: 'Plate.tsx' }, bundle: true, write: false, format: 'cjs', platform: 'node', jsx: 'automatic',
+// the old tile stands behind ?land=0, the new land's on every other address (nomad/newLand.ts): each is drawn as it is asked for
+async function render(source, land = '0') {
+  const out = await build({ stdin: { contents: source, loader: 'tsx', resolveDir: path.join(SRC, 'nomad'), sourcefile: 'Plate.tsx' }, bundle: true, write: false, format: 'cjs', platform: 'node', banner: { js: `var location = { search: '?land=${land}' };` }, jsx: 'automatic',
     external: ['react', 'react-dom', 'react/jsx-runtime'], loader: { '.css': 'empty' }, logLevel: 'silent' });
   const mod = { exports: {} };
   new Function('require', 'module', 'exports', out.outputFiles[0].text)(require, mod, mod.exports);
@@ -92,6 +94,11 @@ const LINES = {
   T4: (html) => svgs(html).length > 0 && svgs(html).every((one) => /^<svg [^>]*class="wz-nomad-braid( wz-nomad-braid-row)?"/.test(one) && /^<svg [^>]*aria-hidden="true"/.test(one)) && !/#[0-9a-fA-F]{3,6}\b|rgb\(|rgba\(| fill="(?!none)| stroke="(?!none)/.test(html),
 };
 const html = await attempt(() => render(plateSrc));
+// T8: the tile of the land as it is drawn now (Fable, Dec 25, 9:37 am): one picture for every size of card, a few flat shapes and six stars, all inside its box; no path, no glyph; no color of its own, hidden from screen readers
+const now8 = await attempt(() => render(plateSrc, '1'));
+const T8 = (h) => { if (typeof h !== 'string') return false; const one = h.match(/<svg /g) || [], nums = [...h.matchAll(/ d="([^"]+)"/g)].flatMap((m) => (m[1].match(/-?\d+(\.\d+)?/g) || []).map(Number)); return one.length === 1 && /^<svg [^>]*class="wz-nomad-plate"/.test(h) && /^<svg [^>]*aria-hidden="true"/.test(h) && (h.match(/<circle /g) || []).length === 6 && (h.match(/<path /g) || []).length === 4 && nums.length > 20 && nums.every((n) => n >= 0 && n <= 120) && !/data-stage|class="(go|ch|gl|seat)"/.test(h) && !/#[0-9a-fA-F]{3,6}\b(?![^"]*\))|rgb\(|rgba\(/.test(h.replace(/url\(#[^)]*\)/g, '')); };
+ok('T8 the new tile is the land in a few flat shapes and six stars, inside its box, with no path and no glyph, no color of its own', T8(now8), typeof now8 === 'string' ? now8.slice(0, 400) : String(now8));
+ok('MUT-T8 the old path drawn on the new land turns T8 red', !T8(html), '');
 const reg = await attempt(registry);
 for (const [name, line] of [['T1', 'the five stage glyphs of the registry, receding, under the horizon'], ['T2', 'one route joins them, changing sides, among dry channels'],
   ['T3', 'the drawing stays inside its box'], ['T4', 'no colour of its own, hidden from screen readers'], ['T5', 'the narrow card has its own row of the five, joined by one route']]) {

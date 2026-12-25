@@ -71,8 +71,11 @@ try {
           const wide = W > 1366;
           const tabE = Math.max(arbor ? 12 : 11, arbor ? V(W, 13, 17, 0.5) : V(W, 11, 13, 0.5));
           const labelTok = arbor ? V(W, 13, 17, 0.5) : V(W, 11, 13, 0.5);
-          ok(`[${at}] the Front menu's tabs follow the table (${wide ? tabE : 'as before'})`, near(m.tab, wide ? tabE : (arbor ? 12 : 11)), m.tab);
-          ok(`[${at}] the Back menu's tabs follow the table`, near(m.backTab, wide ? tabE : (arbor ? 12 : 11)), m.backTab);
+          // PARKED (TRUST, Dec 25; the Edge, Nick, Dec 25, 5:39 am: a menu's tabs are squares on the Edge, their names 13 at every size), the old lines verbatim:
+          //>ok(`[${at}] the Front menu's tabs follow the table (${wide ? tabE : 'as before'})`, near(m.tab, wide ? tabE : (arbor ? 12 : 11)), m.tab);
+          //>ok(`[${at}] the Back menu's tabs follow the table`, near(m.backTab, wide ? tabE : (arbor ? 12 : 11)), m.backTab);
+          ok(`[${at}] the Front menu's names on the Edge are 13`, near(m.tab, 13), m.tab);
+          ok(`[${at}] the Back menu's names on the Edge are 13`, near(m.backTab, 13), m.backTab);
           // PARKED (EXPORT, Dec 25: the Front menu's Text tab is the Text menu (menu-review brief, piece B): no heads, and its rows take the drawn look's sizes (--drawn-words, --drawn-h)). As the lines stood, verbatim:
           //   ok(`[${at}] the menu's heads follow the table`, near(m.head, wide ? Math.max(arbor ? 12 : 11, labelTok) : (arbor ? 12 : 11)), m.head);
           ok(`[${at}] the Text menu draws no heads`, m.textMenu === true && m.head === null, m.head);

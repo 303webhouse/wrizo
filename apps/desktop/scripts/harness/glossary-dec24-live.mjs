@@ -3,6 +3,7 @@
 // Run (from apps/desktop): node scripts/harness/glossary-dec24-live.mjs (a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { openBoardPresets } = await import('./presets-b/board-door.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 const EXPECTED = 9;
@@ -39,8 +40,10 @@ try {
       W.wrizoPatchEntry('ch-1', { orderIndex: 0 }); W.wrizoFlushNow(); return true; })()`);
     await js("window.wrizoTheme.set('machina'); null");
     await open('wds', '.board-canvas [data-box-id="a"]');
-    await sliver();
-    const found = await js("(() => { const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent)); if (b) b.click(); return !!b; })()");
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board with squares on its edges (piece H) has its Presets on the preset square; it has no Tools to open first). As it stood:
+    //> await sliver();
+    //> const found = await js("(() => { const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent)); if (b) b.click(); return !!b; })()");
+    const found = await openBoardPresets(app, press);
     await soft(`!!document.querySelector('${PANEL}')`, 8000);
     if ((await js(`document.querySelector('${PANEL} [data-door="story"]')?.getAttribute('aria-expanded')`)) !== 'true') await press(`${PANEL} [data-door="story"]`, 700);
     const row = await js(`(() => { const all = [...document.querySelectorAll('${PANEL} [data-kinds-preset]')]; const c = all.find((x) => x.dataset.kindsPreset === 'words'); return c ? [all.map((x) => x.dataset.kindsPreset).slice(-2), c.querySelector('.wz-bp-name')?.textContent.trim(), c.querySelector('.wz-bp-line')?.textContent.trim()] : null; })()`);
