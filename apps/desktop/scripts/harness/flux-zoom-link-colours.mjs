@@ -63,7 +63,7 @@ try { await withHarness(async (app) => {
   let mutant = null; const landed = {};
   await app.cdp('Network.enable');
   await app.cdp('Network.setCacheDisabled', { cacheDisabled: true });
-  await app.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/assets/index-*.js', requestStage: 'Response' }] });
+  await app.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/assets/*.js', requestStage: 'Response' }] });
   app.tap(async (method, p) => {
     if (method !== 'Fetch.requestPaused') return;
     try {

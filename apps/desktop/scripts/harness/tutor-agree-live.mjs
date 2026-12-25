@@ -31,7 +31,10 @@ const LINE = 'What you ask, and the writing that goes with it, goes to DeepSeek,
 const MADE = 'Replies are made by AI.';
 const KEY = 'wrizo-tutor-disclosure-seen-version';
 // TRUST, Dec 24: what "I Agree" keeps is 6, and 7 once File It's door is open (store/fileItDoor.ts)
-const NOW = /FILE_IT_ON: boolean = true/.test(fs.readFileSync(new URL('../../src/store/fileItDoor.ts', import.meta.url), 'utf8')) ? '7' : '6';
+// PARKED (Fable, Dec 25: 8 once the three that only ask are open, store/questionsDoor.ts), the old line verbatim:
+// const NOW = /FILE_IT_ON: boolean = true/.test(fs.readFileSync(new URL('../../src/store/fileItDoor.ts', import.meta.url), 'utf8')) ? '7' : '6';
+const isOpen = (file, name) => new RegExp(`${name}: boolean = true`).test(fs.readFileSync(new URL(`../../src/store/${file}.ts`, import.meta.url), 'utf8'));
+const NOW = isOpen('questionsDoor', 'QUESTIONS_ON') ? '8' : isOpen('fileItDoor', 'FILE_IT_ON') ? '7' : '6';
 const WALK_PAGES = ['./visual-ink/page.js', './visual-ink/page-1a3.js', './guide-walk/page.js'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
 const ROWS = ['Opening', 'Inciting Incident', 'First Turning Point', 'Rising Complications', 'Midpoint', 'Crisis', 'Second Turning Point', 'Climax', 'Resolution'];
 const checks = [];
@@ -136,7 +139,8 @@ async function ask(app, theme, tag) {
   const after = await sent(app);
 // SUPERSEDED (TRUST, Dec 24: the agreement's number moved to 6 for From My Notes and File It). The old, verbatim:
 //   ok('A3: "I Agree" takes the ask away and saves version 5 with nothing sent; her next Send leaves once' + tag, agreed.gone && agreed.version === '5' && agreed.sent.length === 0 && agreed.box === 'What should I keep?' && J(after) === J(['chat']), { agreed, after });
-  ok('A3: "I Agree" takes the ask away and saves version 6 with nothing sent; her next Send leaves once' + tag, agreed.gone && agreed.version === NOW && agreed.sent.length === 0 && agreed.box === 'What should I keep?' && J(after) === J(['chat']), { agreed, after });
+  // (its name said 6: the number is NOW's, Fable, Dec 25)
+  ok(`A3: "I Agree" takes the ask away and saves version ${NOW} with nothing sent; her next Send leaves once` + tag, agreed.gone && agreed.version === NOW && agreed.sent.length === 0 && agreed.box === 'What should I keep?' && J(after) === J(['chat']), { agreed, after });
   const later = await made(app, PANEL, INPUT);
 // PARKED (menus piece D, Dec 25; Fable, 1:42 am: the line leaves the resting menu, "the AI letters already say the first"). It stays under a reply, which the provider's terms (8.1) ask. The old line, verbatim:
 //  ok('A5: "Replies are made by AI." stands under the Ask box, in view, before she agrees and after' + tag, asMade(before) && asMade(later), { before, later });
@@ -340,7 +344,9 @@ await withHarness(async (app) => {
   const flag = fs.readFileSync(new URL('store/tutorDisclosure.ts', src), 'utf8');
 // SUPERSEDED (TRUST, Dec 24: the agreement's number moved to 6 for From My Notes and File It). The old, verbatim:
 //   ok('G1: the three sends are made from Tutor.tsx and the walk only, and the disclosure version is 5', J(callers.sort()) === J(['components/Tutor.tsx', 'reorg/walk/WalkAi.tsx']) && /CURRENT_DISCLOSURE_VERSION = 5;/.test(flag), callers);
-  ok('G1: the three sends are made from Tutor.tsx and the walk only, and the disclosure version is 6, the older doors asking from 5', J(callers.sort()) === J(['components/Tutor.tsx', 'reorg/walk/WalkAi.tsx']) && /CURRENT_DISCLOSURE_VERSION: number = FILE_IT_ON \? 7 : 6;\r?\nconst OLDER_DOORS_VERSION = 5;/.test(flag), callers);
+// PARKED (Fable, Dec 25: 8 with the three that only ask), the old line verbatim:
+//   ok('G1: the three sends are made from Tutor.tsx and the walk only, and the disclosure version is 6, the older doors asking from 5', J(callers.sort()) === J(['components/Tutor.tsx', 'reorg/walk/WalkAi.tsx']) && /CURRENT_DISCLOSURE_VERSION: number = FILE_IT_ON \? 7 : 6;\r?\nconst OLDER_DOORS_VERSION = 5;/.test(flag), callers);
+  ok('G1: the three sends are made from Tutor.tsx and the walk only, and the disclosure version is 8, 7 or 6 by its doors, the older doors asking from 5', J(callers.sort()) === J(['components/Tutor.tsx', 'reorg/walk/WalkAi.tsx']) && /CURRENT_DISCLOSURE_VERSION: number = QUESTIONS_ON \? 8 : FILE_IT_ON \? 7 : 6;\r?\nconst OLDER_DOORS_VERSION = 5;/.test(flag), callers);
   return checks;
 });
 

@@ -220,7 +220,7 @@ await withHarness(async (app) => {
     board('cy-second', null, 'Plan 2', 'plan', 'Secondword turn');
     W.wrizoPatchEntry('cy-b', { planBoardId: 'cy-first' });
     W.wrizoAddPageLink('cy-b', { bEntryId: 'cy-second' });
-    localStorage.setItem('wrizo-plan-showing-cy-b', 'cy-second');
+    localStorage.setItem('wrizo-plan-showing-' + two.id, 'cy-second');   // PARKED (Fable, Dec 25: a Plan is the Page's, not a Section's, so the choice is kept by the Page): localStorage.setItem('wrizo-plan-showing-cy-b', 'cy-second');
     W.wrizoFlushNow(); return d.id; })()`);
   await app.evalJs(`window.wrizoProjectPresets ? window.wrizoProjectPresets.save(${J(cycleId)}, 'Cycle Starter') : null`);
   const cycle = (await live(app)).map(([, v]) => v).find((v) => v.name === 'Cycle Starter') || null;
