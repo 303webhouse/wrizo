@@ -64,7 +64,8 @@ export async function walk(look, sizes) {
       };
       const type = async (text, wait = 300) => { await app.typeKeys(text); await sleep(wait); };
       const enter = () => app.key('Enter');
-      const entries = () => ev("(() => { window.wrizoFlushNow?.(); let all = []; try { all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); } catch {} return all.filter((e) => !e.deletedAt); })()");
+      // a Page's own save waits two still seconds: read after it
+      const entries = async () => { await sleep(2300); return ev("(() => { window.wrizoFlushNow?.(); let all = []; try { all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); } catch {} return all.filter((e) => !e.deletedAt); })()"); };
       const scriptLines = (e) => (e?.script?.scenes ?? []).flatMap((s) => [s.heading, ...s.body].filter(Boolean)).map((x) => [x.t, x.text]);
       const download = async (name, act) => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'walk-'));
