@@ -290,6 +290,9 @@
 .wz-who-landsheet button.wz-place{ cursor:pointer; }
 .wz-who-landsheet button.wz-place[data-me] .wz-place-name{ box-shadow:0 3px 0 var(--orange, #FF9900); }
 .wz-who .wz-who-openmap{ right:14px; top:14px; z-index:3; }
+/* for a dress that runs the foot to the window's edges and a Place's picture under it (NOMAD asked, Dec 24, 5:33 pm): each is a margin, so a dress gives a negative number */
+.wz-who[data-who-kind]:not(.beside) > .wz-who-cast{ margin-left:var(--who-foot-left, 0px); margin-right:var(--who-foot-right, 0px); margin-bottom:var(--who-foot-bottom, 0px); }
+.wz-who[data-who-kind='place']:not(.beside) > .wz-who-fig{ margin-bottom:var(--who-pic-under, 0px); }
 /* the foot: a House's people stand in a taller band; a Place's picture and its land */
 :root[data-theme='machina'] .wz-who[data-who-kind='house']:not(.beside){ grid-template-rows:minmax(0,1fr) 500px; }
 /* its people's names and years stand in the floor, the ground line on its top edge */

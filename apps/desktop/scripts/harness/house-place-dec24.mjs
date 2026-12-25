@@ -7,6 +7,7 @@
 //   P2  along the foot its own Map, this place on the screen with the orange line under its name; a press on another turns to it; the mark at the corner opens the Map
 //   P3  a Place on no Map has no foot
 //   P4  beside her Page: the same two layouts by the column's width, the foot 120 high and 78 on a laptop
+//   P5  a dress can run the foot to the window's edges, and the Place's picture under it, by four variables
 //   C1  every word reads at 4.5 to 1, night and day, at 2560 and 1366
 //   C0  every page and control was reached
 // Run: node scripts/harness/house-place-dec24.mjs (from apps/desktop; a box turn, or Actions)
@@ -25,7 +26,7 @@ const kept = (world, seed, i) => P.keepValue(P.paintLine(P.throwTwelve({ world, 
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'P1', 'P2', 'P3', 'P4', 'C1', 'C0'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'P1', 'P2', 'P3', 'P4', 'P5', 'C1', 'C0'];
 const checks = [], unreached = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -121,6 +122,11 @@ await withHarness(async (app) => {
   await soft("document.querySelectorAll('.wz-who-land [data-who-place]').length >= 3 && !!document.querySelector('.wz-who-land canvas')", 'the land at the foot', 12000); await sleep(1500);
   const land = await ev(`(() => { const l = document.querySelector('[data-who-land]'), b = l.getBoundingClientRect(), me = l.querySelector('[data-me]'), m = me?.getBoundingClientRect(), name = me?.querySelector('.wz-place-name'); return { h: Math.round(b.height), places: l.querySelectorAll('[data-who-place]').length, seen: !!m && m.top >= b.top && m.bottom <= b.bottom, line: name ? getComputedStyle(name).boxShadow : null }; })()`);
   await frame('place-night-2560');
+  const p5 = await ev(`(() => { const w = ${who('varn')}, c = w.querySelector('[data-who-castline]'), f = w.querySelector('[data-who-fig]'), a = c.getBoundingClientRect(), g = f.getBoundingClientRect();
+    for (const [k, v] of [['--who-foot-left', '-40px'], ['--who-foot-right', '-30px'], ['--who-foot-bottom', '-20px'], ['--who-pic-under', '-42px']]) w.style.setProperty(k, v);
+    const b = c.getBoundingClientRect(), h = f.getBoundingClientRect(); w.removeAttribute('style'); return [a.left - b.left, b.right - a.right, b.bottom - a.bottom, h.bottom - g.bottom].map(Math.round); })()`);
+  ok('P5 a dress can run the foot wider and the picture under it', J(p5) === J([40, 30, 20, 42]), p5);
+  await sleep(800);
   await press('.wz-who-land [data-who-place="abbey"]', 'another place on the land');
   const turned = await soft("!!document.querySelector('[data-who=\"abbey\"]')", 'the land turns the screen');
   await sleep(1200); await press('[data-who="abbey"] [data-who-openmap]', 'the Map mark');
