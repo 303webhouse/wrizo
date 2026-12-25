@@ -5,6 +5,8 @@
 //   - its line says the type's word, "new" and the type's line; every card says its own line (for the nineteen, on the first look from the Project's row)
 // The cards are compared by name and line, in any order. Run (the Actions harness):  node apps/desktop/scripts/harness/project-room-all.mjs
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E - the list's rows carry one ⋯): a Project's room is a line of its row's menu. Each old line is kept verbatim (//>) with its successor.
+import { roomByMenu } from './one-list/doors.mjs';
 
 process.env.WS_PLACE = '1';
 const TYPES = [
@@ -81,7 +83,8 @@ async function start(app, path) {
 }
 async function look(app, drawerId) {
   await openProjects(app);
-  const p = await press(app, `[data-room-door=${q(drawerId)}]`, 900);
+  //> const p = await press(app, `[data-room-door=${q(drawerId)}]`, 900);
+  const p = await roomByMenu(app, drawerId);
   return { pressed: !!p.pressed, room: await app.evalJs(ROOM) };
 }
 const shut = async (app) => { await app.key('Escape'); await sleep(500); };

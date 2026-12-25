@@ -12,10 +12,6 @@ import { openWalk } from '../walk/walkDoor';
 import { playPresetArrival } from '../PresetArrival';
 import { presetMark, structureMark } from '../doors/shapeMarks';
 import { PRESETS, presetParts } from '../docKinds';
-import { planOfPage, walksToContinue } from '../walk/walkData';
-import { structureOfPlan } from '../walk/structureOfPlan';
-import { liveBoxes } from '../../store/boxTombstones';
-import { setDocSetting } from '../docSettings';
 import { openExportWindow } from '../exportDoor';
 import { holdsSheets } from '../../store/inkSheet';
 import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
@@ -31,6 +27,7 @@ import { useMyPresets, type MyPreset } from '../backMenu/myPresets';
 import { makeBoardFromPreset, useMyBoardPresets, type MyBoardPreset } from '../backMenu/myBoardPresets';
 import type { SearchKind } from '../searchWords';
 import { RowPin } from './RowPin';
+import { ContinueGuide } from './ContinueGuide';
 import { RowMenu } from './RowMenu';
 import { requestPageAct, sectionIds, trashAsk } from '../pageActs';
 import { softDeleteEntry } from '../../store/persistence';
@@ -161,16 +158,6 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
     if (!guided && mark) playPresetArrival({ pageId: made.id, mark, parts: preset ? presetParts(preset, pick.style ?? 'none') : [] });
     if (guided) openWalk(made.id);
   };
-  // CONTINUE YOUR GUIDE (the walk's frames, state K): every Doc with a saved place; its x takes the place off (the Plan and every word stay)
-  const [, setForgot] = useState(0);
-  const toContinue = walksToContinue();
-  // the row's second line: the count; in Flux the structure's name before it, and two figures ("Three-Act · step 05/09")
-  const continueLine = (w: (typeof toContinue)[number]): string => {
-    const num = (n: number) => (flux ? String(n).padStart(2, '0') : String(n));
-    const line = fill(fill(t('guideWalkContinueLine'), 'n', num(w.step.number)), 'total', num(w.total));
-    const structure = flux ? structureOfPlan(liveBoxes(planOfPage(w.pageId).board?.boxes), t) : null;
-    return structure ? `${t(structure.name)} · ${line}` : line;
-  };
   // THE DOOR CARDS (PRESETS-B, item 8; reorg/doors/NewDoors.tsx) are NEW DOC now. Every act is one that was already here: Blank and New Board are today's unborn page and board, a preset or a structure is the Guide's own Start with that one pick, a deck is today's deck board.
   const makeFromDoor = (kind: SearchKind, id: string) => {
     if (kind === 'deck') { go({ kind: 'board', deck: id }); return; }
@@ -209,23 +196,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
   };
   return (
     <div className="wz-cascade-panel-body wz-reorg-docs">
-      {toContinue.length > 0 && (
-        <section className="wz-reorg-group" data-reorg-group="guide" aria-label={t('guideWalkContinue')}>
-          <div className="wz-reorg-group-head">{t('guideWalkContinue')}</div>
-          <ul className="wz-reorg-rows">
-            {toContinue.map((w) => (
-              <li key={w.pageId} className="wz-reorg-list-row wz-reorg-continue" data-continue={w.pageId}>
-                <button type="button" className="wz-reorg-list-open wz-reorg-two-line" onClick={() => { closeCascade?.(); openWalk(w.pageId); }}>
-                  <span className="wz-reorg-list-title">{[w.doc, w.step.title].filter(Boolean).join(' · ')}</span>
-                  <span className="wz-reorg-row-meta">{continueLine(w)} ›</span>
-                </button>
-                <button type="button" className="wz-reorg-continue-x" data-continue-forget="" aria-label={t('guideWalkForget')} title={t('guideWalkForget')}
-                  onClick={() => { setDocSetting(w.pageId, { walk: null }); setForgot((n) => n + 1); }}>×</button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <ContinueGuide closeCascade={closeCascade} />
       <NewDoors onBlank={() => go({ openText: true })}onGuide={() => setGuideOpen(true)} onMake={makeFromDoor} ask={doorAsk} mine={minePossible ? { count: mineList.length + myBoards.length, open: () => setMineOpen(true) } : undefined} />
       {minePossible && mineOpen && <PresetPicker title="myPresetNewPage" action="myPresetMakePage" boards="beside" onMakeBoard={makeBoardFromMine} onClose={() => setMineOpen(false)} onUse={makeFromMine} onDoor={mineDoor} onMakeBuiltIn={makeBuiltInFromMine} />}
       {guideOpen && <GuidePanel onStart={(p) => startFromGuide(p)} onStartGuided={(p) => startFromGuide(p, true)} onClose={() => setGuideOpen(false)} />}

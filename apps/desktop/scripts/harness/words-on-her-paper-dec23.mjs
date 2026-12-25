@@ -6,6 +6,9 @@
 // The measure is words-readable-dec22's: the word's colour over the stack of grounds under it, its own and its parents' opacity taken in.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; Fable, 1:43 am: "Move, Copy, Trash and Export for this Page: under the Page's ⋯"): "This Page"'s buttons are lines of the
+// Page's row menu in the list. Each old line is kept verbatim (//>) with its successor.
+import { pageAct } from './one-list/doors.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
@@ -52,7 +55,8 @@ try { await withHarness(async (app) => {
   for (const [name, theme] of [['P3 Arbor by day: the delete question, its Trash too, 4.5 to 1', 'plateau'], ['P4 Machina by day, the control: the same question', 'machina']]) {
     await open(theme, 'light', 'light');
     const pages = await press('.wz-strip-item[data-category="reorg-docs"]', '/^pages$/i'); await sleep(900);
-    const bin = await ev("(() => { const e = [...document.querySelectorAll('[data-page-act=\"trash\"]')].find((x) => x.getClientRects().length); if (!e) return false; e.click(); return true; })()");
+    //> const bin = await ev("(() => { const e = [...document.querySelectorAll('[data-page-act=\"trash\"]')].find((x) => x.getClientRects().length); if (!e) return false; e.click(); return true; })()");
+    const bin = await pageAct(app, 'trash');
     const up = await wait("!!document.querySelector('.wz-delete-dialog')", 'the question');
     await sleep(500);
     const rows = await ev(READ('.wz-delete-dialog'));

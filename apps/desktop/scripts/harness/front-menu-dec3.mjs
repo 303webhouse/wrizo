@@ -11,6 +11,7 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/front-menu-dec3.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -77,18 +78,25 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
     await sleep(1200);
-    await click(app, '.wz-sliver-grip'); await sleep(900);
-    await click(app, '#wz-sliver-tab-text'); await sleep(600);
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu), verbatim:
+    //> await click(app, '.wz-sliver-grip'); await sleep(900);
+    //> await click(app, '#wz-sliver-tab-text'); await sleep(600);
+    await menuAt(app, 'left', 'text');
 
     // a long tab (Machina's) is read at its end: the foot stands there
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = p.scrollHeight; return true; })()"); await sleep(300);
     const foot = await ev(FOOT);
     // SUPERSEDED (POLISH, Dec 13: the three dots draw only where they open something; on a Draft Page they open nothing, so they are not drawn; front-foot-dots-dec13.mjs). As it stood, verbatim:
     //  ok(`M6 [${name}]: Find and the three dots share one line at the foot of the menu, nothing blank below`, foot.find && foot.dots && foot.apart <= 6 && foot.below <= 24, foot);
-    ok(`M6 [successor] [${name}]: Find stands at the foot with nothing blank below it`, foot.find && foot.findBottom >= 4 && foot.findBottom <= 40, foot);
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the magnifier at the menu's foot is gone (Fable, Dec 25, 1:58 am); finding is one box, from the top row or Ctrl + K (piece J)), verbatim:
+    //> ok(`M6 [successor] [${name}]: Find stands at the foot with nothing blank below it`, foot.find && foot.findBottom >= 4 && foot.findBottom <= 40, foot);
+    const topFind = await ev("(() => { const e = document.querySelector('[data-top-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
+    ok(`M6 [successor 2] [${name}]: no Find at the menu's foot`, foot.find === false && !topFind.foot, { foot, topFind });
     // SUPERSEDED (same reason). As it stood, verbatim:
     //  ok(`M7 [${name}]: Find stands inside the left margin and whole, the three dots at the right`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4 && foot.dotsRight >= 4 && foot.dotsRight <= 28, foot);
-    ok(`M7 [successor] [${name}]: Find stands inside the left margin and whole`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4, foot);
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the magnifier at the menu's foot is gone (Fable, Dec 25, 1:58 am); finding is one box, from the top row or Ctrl + K (piece J)), verbatim:
+    //> ok(`M7 [successor] [${name}]: Find stands inside the left margin and whole`, foot.find && foot.findLeft >= 8 && foot.findLeft <= 24 && foot.findBottom >= 4, foot);
+    ok(`M7 [successor 2] [${name}]: its one door stands in the top row, whole`, topFind.door, topFind);
     await ev("(() => { const p = document.querySelector('.wz-sliver-panel'); if (p) p.scrollTop = 0; return true; })()"); await sleep(200);
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. More is opened first.) As it stood, verbatim:
 //     const ss = await ev(SUPSUB);

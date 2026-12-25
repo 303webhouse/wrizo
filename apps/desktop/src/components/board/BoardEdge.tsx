@@ -1,9 +1,12 @@
 // THE BOARD'S EDGES (VISUAL-B; the menu build brief, piece H, Dec 25). Its tools stand on the Board's left edge, always out: Card, Line, Draw, Picture, A Page, a Preset; a press, and for a Card
 // a drag to where she wants it. On the right edge what comes in and what is said back: Bring In, Feedback. A Board has no text to crowd, so nothing here hides.
 // A square wears its word only when Rail Names is on (Fable, Dec 25, 1:15 am: one switch for every strip); off, the word comes out under the pointer, as on the rail.
-import type { DragEvent, ReactNode } from 'react';
+import { useLayoutEffect, useRef, type DragEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { useRailNames } from '../../reorg/railNames';
+import { closeDrawer, openMenuAt } from '../../store/menusDrawers';
+import { useHasTab, useOpenTab } from '../../store/pageEdge';
+import { nextTab } from '../DrawerTabs';
 import { useIconTip } from '../iconTip';
 
 /** what a Card's square carries while it is dragged onto the Board */
@@ -33,16 +36,32 @@ function Square({ id, word, on, onPress, drag, named }: { id: string; word: Desk
   );
 }
 
-export function BoardEdge({ strip = true, top, lineOn, drawOn, onCard, onLine, onDraw, onPicture, onPage, onPreset, onBringIn, onFeedback }: {
+/** The arrows move along a strip of squares, Home and End to its ends; Enter presses, as on any button. Tab leaves it. */
+const along = (e: KeyboardEvent<HTMLElement>): void => {
+  const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button')], ids = all.map((_, i) => String(i)), at = all.indexOf(document.activeElement as HTMLButtonElement);
+  const to = at < 0 ? null : nextTab(ids, String(at), e.key);
+  if (to === null) return;
+  e.preventDefault();
+  all[Number(to)].focus();
+};
+
+export function BoardEdge({ strip = true, lane = false, top, lineOn, drawOn, onCard, onLine, onDraw, onPicture, onPage, onPreset }: {
+  /** the Board's other views (Storyboard, Walk, Table) have no canvas for it to stand on: its two right squares stand in the lane beside them */ lane?: boolean;
   /** a Map has a strip of its own (MAPS's): this one is not drawn there */ strip?: boolean;
   /** where the Board's canvas begins, under whatever stands over it */ top: number; lineOn: boolean; drawOn: boolean;
-  onCard: () => void; onLine: () => void; onDraw: () => void; onPicture: () => void; onPage: () => void; onPreset?: () => void; onBringIn: () => void; onFeedback: () => void;
+  onCard: () => void; onLine: () => void; onDraw: () => void; onPicture: () => void; onPage: () => void; onPreset?: () => void;
 }) {
   const { t } = useDeskLexicon();
-  const named = useRailNames(), sq = `wz-edge ${named ? 'named ' : ''}`;
+  const named = useRailNames() && !lane, sq = `wz-edge ${named ? 'named ' : ''}`;
+  // THE TWO ON THE RIGHT ARE THAT MENU'S TABS (Fable, Dec 25, 4:00 am): the open one is lit, the other changes the menu, the lit one shuts it. One that has nothing to open is not drawn (Feedback, with No AI on)
+  const openRight = useOpenTab('right'), hasFeedback = useHasTab('right', 'tutor');
+  const press = (tab: 'notes' | 'feedback', id: string) => () => { if (openRight === id) closeDrawer('tutor'); else openMenuAt(tab); };
+  // while these stand, a Board's two old handles do not (styles/70-page-edge.css)
+  const right = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { const stage = right.current?.closest('.desk-frame-stage'); stage?.setAttribute('data-board-edges', ''); return () => stage?.removeAttribute('data-board-edges'); }, []);
   return (
     <>
-      {strip && <div className={`${sq}wz-edge-left`} data-board-strip="" role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeTools')} style={{ top }}>
+      {strip && <div className={`${sq}wz-edge-left`} data-board-strip="" role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeTools')} style={{ top }} onKeyDown={along}>
         <Square named={named} id="card" word="boardEdgeCard" onPress={onCard} drag={CARD_DRAG} />
         <Square named={named} id="line" word="boardEdgeLine" on={lineOn} onPress={onLine} />
         <Square named={named} id="draw" word="boardEdgeDraw" on={drawOn} onPress={onDraw} />
@@ -50,9 +69,9 @@ export function BoardEdge({ strip = true, top, lineOn, drawOn, onCard, onLine, o
         <Square named={named} id="page" word="boardEdgePage" onPress={onPage} />
         {onPreset && <Square named={named} id="preset" word="boardEdgePreset" onPress={onPreset} />}
       </div>}
-      <div className={`${sq}wz-edge-right`} role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeAbout')} style={{ top }}>
-        <Square named={named} id="bring" word="boardEdgeBring" onPress={onBringIn} />
-        <Square named={named} id="feedback" word="boardEdgeFeedback" onPress={onFeedback} />
+      <div ref={right} className={`${sq}wz-edge-right`} data-lane={lane ? '' : undefined} role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeAbout')} style={{ top }} onKeyDown={along}>
+        <Square named={named} id="bring" word="boardEdgeBring" on={openRight === 'links'} onPress={press('notes', 'links')} />
+        {hasFeedback && <Square named={named} id="feedback" word="boardEdgeFeedback" on={openRight === 'tutor'} onPress={press('feedback', 'tutor')} />}
       </div>
     </>
   );

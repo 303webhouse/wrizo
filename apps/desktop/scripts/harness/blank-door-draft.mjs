@@ -15,6 +15,8 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/blank-door-draft.mjs
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes): the Pages pop-out is the one list and its door cards give way to + New (the one window): Blank and each kind are tiles, a kind's presets
+// under its mark, My Presets at its foot. Each old line is kept verbatim (//>) with its successor.
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -36,15 +38,18 @@ async function from(app, id) {
   await sleep(900);
 }
 async function openDocs(app) {
-  if (!(await app.evalJs("!!document.querySelector('[data-new-doors]')"))) await app.evalJs(click(DOCS));
-  await app.waitFor("!!document.querySelector('[data-new-doors]')", { label: 'Docs', timeout: 8000 }).catch(() => {});
+  //> if (!(await app.evalJs("!!document.querySelector('[data-new-doors]')"))) await app.evalJs(click(DOCS));
+  if (!(await app.evalJs("!!document.querySelector('[data-new-window]')"))) { if (!(await app.evalJs("!!document.querySelector('[data-onelist]')"))) await app.evalJs(click(DOCS)); await app.waitFor("!!document.querySelector('[data-onelist]')", { label: 'the list', timeout: 8000 }).catch(() => {}); await app.evalJs(click('[data-onelist] [data-new="window"]')); }
+  //> await app.waitFor("!!document.querySelector('[data-new-doors]')", { label: 'Docs', timeout: 8000 }).catch(() => {});
+  await app.waitFor("!!document.querySelector('[data-new-window]')", { label: 'New', timeout: 8000 }).catch(() => {});
   await sleep(400);
 }
 // press the rail's Blank card from a page, and read where she lands
 async function blankFrom(app, id) {
   await from(app, id);
   await openDocs(app);
-  const pressed = await app.evalJs(click('[data-new-kind="blank"]'));
+  //> const pressed = await app.evalJs(click('[data-new-kind="blank"]'));
+  const pressed = await app.evalJs(click('[data-new-tile="blank"]'));
   await app.waitFor("location.hash.includes('/page/new')", { label: 'the new page', timeout: 10000 }).catch(() => {});
   await sleep(1500);
   return { pressed, hash: await app.evalJs('location.hash'), stage: await app.evalJs(STAGE) };
@@ -117,9 +122,11 @@ await withHarness(async (app) => {
     // B6: a Story from the same card (control)
     await from(app, 'bd-proj');
     await openDocs(app);
-    await app.evalJs(click('[data-door="story"]'));
+    //> await app.evalJs(click('[data-door="story"]'));
+    await app.evalJs(click('[data-new-window] [data-new-more="story"]'));
     await sleep(500);
-    const picked = await app.evalJs(click('[data-door-list="story"] [data-door-preset]'));
+    //> const picked = await app.evalJs(click('[data-door-list="story"] [data-door-preset]'));
+    const picked = await app.evalJs(click('[data-new-list="story"] [data-new-preset]'));
     await app.waitFor("location.hash.includes('/page/') && !location.hash.includes('bd-proj')", { label: 'the Story Doc', timeout: 10000 }).catch(() => {});
     await sleep(1500);
     const b6 = { picked, hash: await app.evalJs('location.hash'), stage: await app.evalJs(STAGE) };

@@ -5,7 +5,7 @@
 // Drawn in Machina, Arbor and Flux, on a Page and a script. A Board has its own strip (VISUAL-B), Nomad its own ways in. No key listener of its own, and nothing here runs while she writes.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { createPortal, flushSync } from 'react-dom';
 import { DrawerTabs, type DrawerTabItem } from '../../components/DrawerTabs';
 import type { DrawerSide } from '../../store/drawerShell';
 
@@ -29,9 +29,9 @@ const MARKS: Record<string, ReactNode> = {
 const draw = (id: string): ReactNode => (id === 'text' ? Aa : <svg viewBox="0 0 20 20" width="19" height="19">{MARKS[id] ?? null}</svg>);
 
 /** What the handle wears: its side's mark at rest, the × while its menu is open. */
-export function EdgeHandleMark({ side, open, word }: { side: DrawerSide; open: boolean; word?: string }) {
+export function EdgeHandleMark({ side, open, word, mark }: { side: DrawerSide; open: boolean; word?: string; /** another mark than its side's own */ mark?: string }) {
   if (open) return <svg className="wz-pgedge-x" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" /></svg>;
-  return <span className="wz-pgedge-mark" aria-hidden="true">{draw(side === 'left' ? 'text' : 'plan')}{word ? <span className="wz-pgedge-rest-word">{word}</span> : null}</span>;
+  return <span className="wz-pgedge-mark" aria-hidden="true">{draw(mark ?? (side === 'left' ? 'text' : 'plan'))}{word ? <span className="wz-pgedge-rest-word">{word}</span> : null}</span>;
 }
 
 interface EdgeProps {
@@ -59,10 +59,12 @@ export function PageEdge({ side, items, value, label, idPrefix, open, named, onC
   useEffect(() => {
     const el = host.current, zone = el?.parentElement, grip = zone?.querySelector<HTMLElement>('.wz-sliver-grip, .wz-tutor-grip');
     if (!el || !zone || !grip) return undefined;
-    let timer = 0;
+    let timer = 0, held = false;   // held: a press on the handle is under way. The icons wait for its end: standing up between its down and its up, they took the up, and a quick hand opened nothing
     const mine = (t: EventTarget | null): boolean => t instanceof Node && (el.contains(t) || grip.contains(t));
-    const after = (ms: number, next: boolean): void => { window.clearTimeout(timer); timer = window.setTimeout(() => { if (next || !el.querySelector(':focus-visible')) setOut(next); }, ms); };
-    const over = (e: PointerEvent): void => { if (e.pointerType !== 'touch' && mine(e.target)) { if (state.current.out) window.clearTimeout(timer); else after(IN_MS, true); } };
+    const after = (ms: number, next: boolean): void => { window.clearTimeout(timer); timer = window.setTimeout(() => { if (next ? !held : !el.querySelector(':focus-visible')) flushSync(() => setOut(next)); }, ms); };
+    const down = (e: PointerEvent): void => { if (e.pointerType !== 'touch') { held = true; window.clearTimeout(timer); } };
+    const up = (): void => { held = false; };
+    const over = (e: PointerEvent): void => { if (e.pointerType !== 'touch' && !held && mine(e.target)) { if (state.current.out) window.clearTimeout(timer); else after(IN_MS, true); } };
     const left = (e: PointerEvent): void => { if (e.pointerType !== 'touch' && mine(e.target) && !mine(e.relatedTarget)) after(OUT_MS, false); };
     const focused = (e: FocusEvent): void => { if (mine(e.target) && (e.target as Element).matches(':focus-visible')) { window.clearTimeout(timer); setOut(true); } };
     const blurred = (e: FocusEvent): void => { if (mine(e.target) && !mine(e.relatedTarget)) after(0, false); };
@@ -74,12 +76,16 @@ export function PageEdge({ side, items, value, label, idPrefix, open, named, onC
     zone.addEventListener('focusin', focused);
     zone.addEventListener('focusout', blurred);
     grip.addEventListener('click', tap, true);
+    grip.addEventListener('pointerdown', down);
+    document.addEventListener('pointerup', up, true);
+    document.addEventListener('pointercancel', up, true);
     document.addEventListener('pointerdown', elsewhere, true);
     return () => {
       window.clearTimeout(timer);
       zone.removeEventListener('pointerover', over); zone.removeEventListener('pointerout', left);
       zone.removeEventListener('focusin', focused); zone.removeEventListener('focusout', blurred);
-      grip.removeEventListener('click', tap, true); document.removeEventListener('pointerdown', elsewhere, true);
+      grip.removeEventListener('click', tap, true); grip.removeEventListener('pointerdown', down);
+      document.removeEventListener('pointerup', up, true); document.removeEventListener('pointercancel', up, true); document.removeEventListener('pointerdown', elsewhere, true);
     };
   }, []);
 

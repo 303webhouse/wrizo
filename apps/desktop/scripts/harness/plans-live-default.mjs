@@ -11,6 +11,8 @@
 // Seeding goes through the app's seams. Run (the Actions harness):  node apps/desktop/scripts/harness/plans-live-default.mjs
 process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes): the Pages pop-out is the one list and its door cards give way to + New (the one window): Blank and each kind are tiles, a kind's presets
+// under its mark, My Presets at its foot. Each old line is kept verbatim (//>) with its successor.
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 900)}]` : ''}`); };
@@ -41,8 +43,15 @@ async function open(app, theme, plans) {
 
 // "My Presets" under the New Page doors. `doors` is the control: the doors themselves are drawn.
 async function mine(app) {
-  if (!(await has(app, '[data-new-doors] [data-door="story"]'))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 900);
-  return { doors: await has(app, '[data-new-doors] [data-door="story"]'), mine: await has(app, '[data-new-kind="mine"]') };
+  //> if (!(await has(app, '[data-new-doors] [data-door="story"]'))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 900);
+  if (!(await has(app, '[data-new-window]'))) { if (!(await has(app, '[data-onelist]'))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 900); await press(app, '[data-onelist] [data-new="window"]', 900); }
+  //> return { doors: await has(app, '[data-new-doors] [data-door="story"]'), mine: await has(app, '[data-new-kind="mine"]') };
+  //> const got = { doors: await has(app, '[data-new-window] [data-new-tile="story"]'), mine: await has(app, '[data-new-window] [data-new-mine]') };
+  // [successor] My Presets shows in the window once she has one (the menu review, piece F): she saves one through the app's seam before it is looked for
+  await app.evalJs("(() => { const id = ((/#\\/page\\/([^/?#]+)/).exec(location.hash) || [])[1]; const M = window.wrizoMyPresets; if (M && id && !(M.list?.() ?? []).length) M.save(id, 'Seeded'); return null; })()"); await new Promise((r) => setTimeout(r, 400));
+  const got = { doors: await has(app, '[data-new-window] [data-new-tile="story"]'), mine: await has(app, '[data-new-window] [data-new-mine]') };
+  await press(app, '[data-new-window] [data-new-close]', 500);
+  return got;
 }
 // the "Session Notes" row in a Section's list of presets. `rows` is the control: the list is open.
 async function notes(app) {

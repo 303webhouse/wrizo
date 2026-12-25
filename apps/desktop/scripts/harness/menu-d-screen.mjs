@@ -9,6 +9,7 @@
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/menu-d-screen.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -55,7 +56,9 @@ async function run(app) {
   const has = (sel) => ev(`!!document.querySelector(${J(sel)})`);
   const text = (sel) => ev(`document.querySelector(${J(sel)})?.innerText.replace(/\\s+/g, ' ').trim() ?? ''`);
   const isOpen = () => ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'");
-  const openPanel = async () => { if (!(await isOpen())) await press('.wz-tutor-grip'); if (await has('#wz-tutor-tab-tutor')) await press('#wz-tutor-tab-tutor'); await sleep(700); };
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+  //> const openPanel = async () => { if (!(await isOpen())) await press('.wz-tutor-grip'); if (await has('#wz-tutor-tab-tutor')) await press('#wz-tutor-tab-tutor'); await sleep(700); };
+  const openPanel = async () => { await menuAt(app, 'right', 'tutor'); await sleep(300); };
 
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');

@@ -4,10 +4,14 @@
    Nomad has no data-edge and no .wz-pgedge, so nothing here reaches it. page-edge-dec25.mjs */
 :root:not(#_):not(#_) [data-edge]{ --pe-top:18px; --pe-head-top:24px; --pe-face:var(--font-contentLabel); --pe-ground:var(--chrome-surface); --pe-line:var(--ink-border); --pe-ink:var(--text-mid); --pe-on:#E9EBEC; --pe-on-ink:#14171A; --pe-menu:var(--ink-800); }
 
+/* FLUSH WITH THE PAGE'S EDGE, NEVER OVER IT (Nick, Dec 25, 5:39 am: "make sure the tabs are flush against the pages edge, not overlapping it"). In Machina and Arbor the Page draws a ring one of its own pixels wide outside its box:
+   everything that stands at its side stands outside that ring. Flux's ring is a breath of light, and its drawn edge is the box's own. A Board has no ring at its sides */
+:root:not(#_):not(#_):is([data-theme='machina'], [data-theme='plateau']) [data-edge='']{ --pe-ring:calc(1px * var(--wz-k, 1)); }   /* not rounded: the ring's own edge falls between two pixels, and both land on the same one */
+
 /* the icons */
 :root:not(#_):not(#_) .wz-pgedge{ position:absolute; top:var(--pe-top); z-index:6; width:var(--wz-edge-w); pointer-events:none; }
-:root:not(#_):not(#_) .wz-pgedge--left{ right:0; }
-:root:not(#_):not(#_) .wz-pgedge--right{ left:0; }
+:root:not(#_):not(#_) .wz-pgedge--left{ right:var(--pe-ring, 0px); }
+:root:not(#_):not(#_) .wz-pgedge--right{ left:var(--pe-ring, 0px); }
 :root:not(#_):not(#_) .wz-pgedge[data-out='false']{ opacity:0; transition:opacity .12s ease; }   /* they go at once: the bars' slow fade is for her writing */
 :root:not(#_):not(#_) .desk-frame:not([data-writing='true']) .wz-pgedge[data-out='true']{ opacity:1; transition:opacity .12s ease; }
 :root:not(#_):not(#_) .desk-frame:not([data-writing='true']) .wz-pgedge[data-out='true'] .wz-drawer-tab{ pointer-events:auto; }
@@ -19,7 +23,7 @@
 :root:not(#_):not(#_) .wz-pgedge .wz-drawer-tab:is(:hover, :focus-visible){ color:var(--text-hi); background:color-mix(in srgb, currentColor 10%, transparent); }
 :root:not(#_):not(#_) .wz-pgedge[data-open='true'] .wz-drawer-tab[data-on='true'], :root:not(#_):not(#_) .wz-pgedge[data-open='false'] .wz-drawer-tab:hover{ background:var(--pe-on); color:var(--pe-on-ink); }
 :root:not(#_):not(#_) .wz-pgedge .wz-drawer-tab:focus-visible{ outline:2px solid currentColor; outline-offset:-4px; }
-:root:not(#_):not(#_) .wz-pgedge .wz-drawer-tab:is([data-disabled='true'], [data-locked='true']){ opacity:.45; cursor:default; }
+:root:not(#_):not(#_) .wz-pgedge .wz-drawer-tab:is([data-disabled='true'], [data-locked='true']){ opacity:var(--off-mark); cursor:default; }
 :root:not(#_):not(#_) .wz-pgedge-mark{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; }
 :root:not(#_):not(#_) .wz-pgedge-mark svg{ display:block; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linejoin:round; stroke-linecap:round; }
 :root:not(#_):not(#_) .wz-pgedge-aa::before{ content:'Aa'; font:700 16px/19px var(--pe-face); letter-spacing:0; }   /* in the look's own letters */
@@ -32,8 +36,8 @@
 
 /* the handle: the marked tab at rest */
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip){ box-sizing:border-box; top:var(--pe-top); width:30px; height:60px; margin:0; padding:0; border:0; border-radius:0; clip-path:none; background:var(--pe-ground); box-shadow:inset 0 0 0 1px var(--pe-line); color:var(--text-hi); opacity:1; pointer-events:auto; transition:opacity .12s ease; }
-:root:not(#_):not(#_) [data-edge] .wz-sliver-grip{ right:0; left:auto; }
-:root:not(#_):not(#_) [data-edge] .wz-tutor-grip{ left:0; right:auto; }
+:root:not(#_):not(#_) [data-edge] .wz-sliver-grip{ right:var(--pe-ring, 0px); left:auto; }
+:root:not(#_):not(#_) [data-edge] .wz-tutor-grip{ left:var(--pe-ring, 0px); right:auto; }
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)::after{ content:none; }
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip-glyph, .wz-tutor-grip-glyph){ display:flex; transform:none; }
 :root:not(#_):not(#_) [data-edge] .wz-pgedge-rest-word{ font-family:var(--pe-face); font-size:13px; line-height:15px; letter-spacing:0; }
@@ -42,10 +46,11 @@
 /* and, while its menu is open, the × at the right of the menu's head */
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']{ top:var(--pe-head-top); z-index:7; width:36px; height:36px; background:none; box-shadow:none; color:var(--text-mid); }
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']:is(:hover, :focus-visible){ color:var(--text-hi); }
-:root:not(#_):not(#_) [data-edge] .wz-sliver-grip[aria-expanded='true']{ right:calc(var(--wz-edge-w) + 17px); }
-:root:not(#_):not(#_) [data-edge] .wz-tutor-grip[aria-expanded='true']{ left:calc(var(--wz-edge-w) + var(--wz-back-w, 320px) - 53px); }
+:root:not(#_):not(#_) [data-edge] .wz-sliver-grip[aria-expanded='true']{ right:calc(var(--wz-edge-w) + 17px + var(--pe-ring, 0px)); }
+:root:not(#_):not(#_) [data-edge] .wz-tutor-grip[aria-expanded='true']{ left:calc(var(--wz-edge-w) + var(--wz-back-w, 320px) - 53px + var(--pe-ring, 0px)); }
 :root:not(#_):not(#_) .wz-pgedge-x{ display:block; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; }
 :root:not(#_):not(#_) [data-edge] .wz-sliver-grip-mark{ position:absolute; right:3px; bottom:3px; }
+:root:not(#_):not(#_) [data-edge] .wz-sliver-grip[aria-expanded='true'] .wz-sliver-grip-mark{ display:none; }   /* the tiny pen is the shut handle's: beside the × it says nothing */
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip):focus-visible{ outline:2px solid currentColor; outline-offset:-4px; }
 /* they go with the bars while she writes, and the handle can still be pressed where it stands */
 :root:not(#_):not(#_) .desk-frame[data-writing='true'] [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip){ opacity:var(--fade-min, .08); transition:opacity var(--fade-dur, 1.2s) ease; }
@@ -55,18 +60,36 @@
 :root:not(#_):not(#_) .desk-frame-strip[data-under-menu]{ visibility:hidden; }   /* all of it: its ground showed as a stump under the menu's foot, and Arbor's first diamond over its head */
 
 /* the menu beyond the icons: no outline, one step off the room */
-:root:not(#_):not(#_) .wz-sliver[data-edge] .wz-sliver-panel{ left:auto; right:var(--wz-edge-w); }
-:root:not(#_):not(#_) .desk-frame-tutor-panel-anchor[data-edge] .wz-tutor-panel{ left:0; }
+:root:not(#_):not(#_) .wz-sliver[data-edge] .wz-sliver-panel{ left:auto; right:calc(var(--wz-edge-w) + var(--pe-ring, 0px)); }
+:root:not(#_):not(#_) .desk-frame-tutor-panel-anchor[data-edge] .wz-tutor-panel{ left:var(--pe-ring, 0px); }
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel){ --desk-ground:var(--pe-menu); }
 :root:not(#_):not(#_) [data-edge] .wz-drawer-slide{ display:flex; flex-direction:column; background:var(--pe-menu); border:0 !important; box-shadow:none !important; }
 :root:not(#_):not(#_) [data-edge] .wz-drawer-slide > .wz-drawer-body{ flex:0 0 auto; margin:0; }
 :root:not(#_):not(#_) [data-edge] .wz-drawer-slide--left > .wz-sliver-instruments{ margin-top:auto; padding:8px 14px 10px; }
 :root:not(#_):not(#_) .wz-pgedge-head{ flex:0 0 auto; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; min-height:calc(var(--pe-head-top) + 44px); padding:var(--pe-head-top) 62px 8px 26px; }
 :root:not(#_):not(#_) .wz-pgedge-head[data-bare]{ position:relative; z-index:1; height:0; min-height:0; padding:0; }
-:root:not(#_):not(#_) .wz-pgedge-word{ margin:0; font-family:var(--pe-face); font-size:22px; font-weight:600; line-height:36px; letter-spacing:0; text-transform:none; color:var(--text-hi); }
+:root:not(#_):not(#_) .wz-pgedge-word{ margin:0; font-family:var(--pe-face); font-size:22px; font-weight:500; line-height:36px; letter-spacing:0; text-transform:none; color:var(--text-hi); }
 :root:not(#_):not(#_) .wz-pgedge-tools{ display:flex; align-items:center; gap:4px; }
 @media (max-width:1599px){ :root:not(#_):not(#_) [data-edge]{ --pe-head-top:14px; } :root:not(#_):not(#_) .wz-pgedge-head{ padding-left:18px; } }
 @media (pointer:coarse){ :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']{ width:44px; } :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']{ width:44px; height:44px; } }
+
+/* A BOARD (Fable, Dec 25, 4:00 am): the same frame over the Board. Its strip and its two right squares (69-board-edge.css) stand at the open menu's edge; the menu lies beyond them, inward; its handle is only the ×, at the menu's right */
+:root:not(#_):not(#_) .desk-frame-stage[data-board-edges] [data-edge='board'] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false'], :root:not(#_):not(#_) .wz-sliver[data-edge='board'] .wz-sliver-grip[aria-expanded='false']{ display:none; }
+:root:not(#_):not(#_) .desk-frame-stage--board .desk-frame-sliver-anchor--board:has(> .wz-sliver[data-edge='board'][data-open='true']){ --sliver-anchor-w:calc(var(--wz-edge-w, 0px) + var(--wz-board-ink, 400px)); width:var(--sliver-anchor-w); }
+:root:not(#_):not(#_) .wz-sliver[data-edge='board'] .wz-sliver-panel{ left:calc(var(--wz-edge-w, 0px) + 1px) !important; right:auto !important; width:var(--wz-board-ink, 400px) !important; }
+:root:not(#_):not(#_) .wz-sliver[data-edge='board'] .wz-sliver-grip[aria-expanded='true']{ left:calc(var(--wz-edge-w, 0px) + var(--wz-board-ink, 400px) - 52px); right:auto; }
+:root:not(#_):not(#_) .desk-frame-tutor-panel-anchor[data-edge='board'] .wz-tutor-panel{ position:relative; transform:none; left:calc(-1 * var(--wz-edge-w) - 1px); }
+:root:not(#_):not(#_) .desk-frame-stage:not([data-board-edges]) .desk-frame-tutor-panel-anchor[data-edge='board'] .wz-tutor-panel{ left:0; }
+:root:not(#_):not(#_) [data-edge='board'] .wz-tutor-grip[aria-expanded='true']{ left:calc(-1 * var(--wz-edge-w) - 54px); }
+:root:not(#_):not(#_) .desk-frame-stage:not([data-board-edges]) [data-edge='board'] .wz-tutor-grip[aria-expanded='true']{ left:-53px; }
+:root:not(#_):not(#_) [data-edge='board'] .wz-tutor-dock-btn{ display:none; }   /* the dot at the head */
+:root:not(#_):not(#_) .wz-edge-right[data-lane]{ right:-39px; }
+:root:not(#_):not(#_) .wz-edge-right[data-lane] .wz-edge-btn{ width:38px; }
+@media (max-width:1599px){ :root:not(#_):not(#_) [data-edge='board']{ --wz-board-ink:320px; } }
+
+/* A CARD'S WINDOW: what opens its letters stands at the head, beside the × */
+:root:not(#_):not(#_) .board-popup-strip .board-popup-dock-grip{ position:static; transform:none; width:32px; height:32px; margin-left:auto; padding:0; border:0; border-radius:0; background:none; color:var(--ink-on-card); opacity:.72; font:700 15px/1 var(--font-contentLabel); }   /* the window's own ink: a Card is paper in every look */
+:root:not(#_):not(#_) .board-popup-strip .board-popup-dock-grip:is(:hover, :focus-visible, [aria-expanded='true']){ color:var(--ink-on-card); opacity:1; }
 
 /* MACHINA */
 :root:not(#_):not(#_)[data-theme='machina'][data-machina2-room='light'] [data-edge]{ --pe-on:#23272B; --pe-on-ink:#F4F5F6; }

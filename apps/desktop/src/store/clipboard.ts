@@ -48,3 +48,20 @@ export async function copyText(text: string): Promise<boolean> {
     return false;
   }
 }
+
+// HER PRESS OF PASTE in a right-click (TRUST; piece G): her clipboard is read here and nowhere else, at that press, and what it reads goes only where she pasted it. The caller still holds it to the wall
+// (store/voiceWall.ts), as a keyboard paste is held.
+export async function readClipboardText(): Promise<string> {
+  try { return (await navigator.clipboard?.readText?.()) ?? ''; } catch { return ''; }
+}
+/** The same for a Board, which also takes pictures and links: everything there, as a paste would carry it. Null: her browser keeps it to itself. */
+export async function readClipboardData(): Promise<DataTransfer | null> {
+  try {
+    const data = new DataTransfer();
+    for (const item of await navigator.clipboard.read()) for (const type of item.types) {
+      const blob = await item.getType(type);
+      if (type.startsWith('image/')) data.items.add(new File([blob], 'pasted', { type })); else if (type === 'text/plain' || type === 'text/html') data.setData(type, new TextDecoder().decode(await blob.arrayBuffer()));
+    }
+    return data;
+  } catch { return null; }
+}

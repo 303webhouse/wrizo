@@ -4,6 +4,8 @@
 // PLACE (Fable, Dec 4, 8:32 pm): putting chosen Pages on a Board as Cards is "Place" - the empty Board's third button, the Front menu's door and a Step's Card door; "Connect Page" is the top bar's alone.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes): the Pages pop-out is the one list and its door cards give way to + New: the Guide is "Not Sure?" there, the presets' search is
+// Every Preset's. Each old line is kept verbatim (//>) with its successor.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -149,15 +151,19 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     // ---- the Guide, and the New search ----
     await visit('/page/wp-1');
     const rail = () => press(q('.desk-frame-strip [data-category="reorg-docs"]'));
-    const g = (await rail()) && await press(q('[data-new-kind="guide"]'));
+    //> const g = (await rail()) && await press(q('[data-new-kind="guide"]'));
+    const g = (await rail()) && await press(q('[data-onelist] [data-new="window"]')) && await press(q('[data-new-tile="unsure"]'));
     const guideName = await ev("document.querySelector('[data-guide-head] .guide-top-name')?.textContent.trim() ?? null");
     await shot('guide');
     ok(`W6 [${T}] the Guide is headed "Guide"`, g && guideName === 'Guide', { g, guideName });
     await visit('/page/wp-1');
-    const more = (await rail()) && await press(q('[data-new-kind="more"]'));
-    const search = await ev("(() => { const i = document.querySelector('[data-more-search]'); return i ? [i.getAttribute('placeholder'), i.getAttribute('aria-label')] : null; })()");
+    //> const more = (await rail()) && await press(q('[data-new-kind="more"]'));
+    const more = (await rail()) && await press(q('[data-onelist] [data-new="window"]')) && await press(q('[data-new-every]'));
+    //> const search = await ev("(() => { const i = document.querySelector('[data-more-search]'); return i ? [i.getAttribute('placeholder'), i.getAttribute('aria-label')] : null; })()");
+    const search = await ev("(() => { const i = document.querySelector('[data-new-search]'); return i ? [i.getAttribute('placeholder'), i.getAttribute('aria-label')] : null; })()");
     await shot('search');
-    ok(`W7 [${T}] the New search reads "Search Presets…"`, more && J(search) === J(['Search Presets…', 'Search Presets…']), { more, search });
+    //> ok(`W7 [${T}] the New search reads "Search Presets…"`, more && J(search) === J(['Search Presets…', 'Search Presets…']), { more, search });
+    ok(`W7 [successor] [${T}] the New window's search reads "Search every preset"`, more && J(search) === J(['Search every preset', 'Search every preset']), { more, search });
 
     // ---- the new-project door ----
     await visit('/project/new', 'button');
