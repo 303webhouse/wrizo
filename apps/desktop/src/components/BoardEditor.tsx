@@ -362,6 +362,10 @@ export function BoardEditor({ id }: { id: string }) {
   const canInk = reorgFrontOn && framed && !isSystemBoard && boardMode === 'open';
   // THE MENU BUILD, PIECE H (Dec 25; Machina first): the Board's tools on its edges, its views as words, its lines kept in sight
   const boardH = theme === 'machina' && reorgFrontOn && framed && !isSystemBoard && boardKind !== 'book';
+  const holdsLand = boardH && (namedKind === 'map' || heldLand(boxes) !== '');
+  const eventKinds = boardH ? new Set(['event', ...kindsOn(boxes).filter((k) => k.name.trim().toLowerCase() === 'event').map((k) => k.id)]) : null;
+  const holdsEvents = !!eventKinds && boxes.some((b) => !!b.cardKind && eventKinds.has(b.cardKind) && !b.deletedAt);
+  const holdsFamily = boardH && boxes.some((b) => !b.deletedAt && ['parent', 'parent2', 'partner'].some((f) => !!b.fields?.[f]));
   const lineRef = useRef<{ wait: boolean; from?: (id: string) => void; done?: () => void }>({ wait: false });
   const [lineWaits, setLineWaits] = useState(false);
   lineRef.current.done = () => setLineWaits(false);
@@ -1223,6 +1227,8 @@ export function BoardEditor({ id }: { id: string }) {
   const meanings = useMemo(() => boardMeanings(boxes), [boxes]);
   const onDrawing = useMemo(() => (theme === 'nomad' ? cardsOnDrawings(liveBoxes(boxes)) : null), [boxes, theme]);   // Nomad's Cards have no paper: by night their words take the day's ink on a drawing's cream
 
+  const bornCardRef = useRef<(() => void) | null>(null), bornDone = useRef(false);
+  useEffect(() => { if (!bornDone.current) bornCardRef.current?.(); });
   if (!initialEntry) return null;
 
   // FX4 S4 — "minimums = content extents": the canvas can never be dragged
@@ -1407,6 +1413,14 @@ export function BoardEditor({ id }: { id: string }) {
     setBoxes(prev => [...prev, box]);
     setSelectedId(box.id);
     setPopupBoxId(box.id);
+  };
+  // piece H: a new Board (not yet kept, or made this moment) opens with one Card in the middle and her cursor in it; a Map opens on its land instead, and an empty Card closed goes again
+  bornCardRef.current = () => {
+    const justMade = unborn || Date.now() - Date.parse(initialEntry.createdAt) < 6000;
+    if (!boardH || !justMade || namedKind === 'map' || boxesRef.current.some((b) => b.kind !== 'board-meta') || !canvasRef.current) return;
+    bornCardRef.current = null; bornDone.current = true;
+    const r = canvasRef.current.getBoundingClientRect();
+    newCardAt(r.left + r.width * 0.38, r.top + Math.min(r.height, window.innerHeight - r.top) * 0.28);
   };
   const openBoardMenu = (x: number, y: number) => {
     // DELETE FOR GOOD: Trash's own menu - Empty Trash, naming the count, always asking; greyed while Trash is empty. Every other built-in
@@ -2148,10 +2162,9 @@ export function BoardEditor({ id }: { id: string }) {
       style={{ display: 'flex', alignItems: 'center', gap: 4 }}
     >
       {/* W1 - "Show as" replaces the three view tabs (components/ShowAs.tsx): icons first, the word on hover; a Board offers four views, a Book (the Journal) two. */}
-      {(!isSystemBoard || boardKind === 'book') && <ShowAs words={boardH ? { extra: (close) => <>
+      {(!isSystemBoard || boardKind === 'book') && <ShowAs words={boardH ? { open: holdsLand ? 'map' : holdsEvents ? 'timeline' : undefined, family: holdsFamily, extra: (close) => <>
         <button type="button" className="show-as-btn" data-board-door="page" data-start={startsPages ? '' : undefined} onClick={() => { close(); travelToPage(); }}><span className="show-as-word">{startsPages ? t('boardPairWithPage') : t('boardPageDoor')}</span></button>
         {filterHere && <button type="button" className="show-as-btn" data-board-filter-door="" onClick={() => { close(); setFilterOpen(true); }}><span className="show-as-word">{t('boardViewFilter')}</span></button>}
-        {kinds && <KindChip kind={chipKind} firstPlan={firstPlan} onPick={pickKind} offerSeries={chipKind === 'plan' && hasMadeDoc(initialEntry!.id) && !!projectOf(initialEntry!.id)} />}
       </> } : undefined} kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} web={webHere} current={boardMode} onPick={setBoardMode} />}
       {/* a Board that plays (PRESETS-B): only where it holds two or more Sheets */}
       {!isSystemBoard && <PlayBoard key={id} cards={boxes} selectedId={selectedId} name={() => boardName(getJournalEntry(id)?.text, t('reorgUntitled'))} />}
@@ -2446,7 +2459,7 @@ export function BoardEditor({ id }: { id: string }) {
                 matched={filterCards.filter(b => !dimmed?.has(b.id)).length} total={filterCards.length} gathers={boardMode === 'open'} tags={filterOpen ? tagsOnCards(filterCards) : []} />
             )}
             {boardContent}
-            {boardH && boardMode === 'open' && <BoardEdge top={(wrapRef.current?.offsetTop ?? 0) + 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
+            {boardH && boardMode === 'open' && <BoardEdge strip={!holdsLand} top={(wrapRef.current?.offsetTop ?? 0) + 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
               onCard={onAddCard}
               onLine={() => { if (selectedIdRef.current && lineRef.current.from) lineRef.current.from(selectedIdRef.current); else { lineRef.current.wait = !lineRef.current.wait; setLineWaits(lineRef.current.wait); } }}
               onDraw={() => { if (inkNow === 'ink') setBoardInstrument('text'); else { setBoardInstrument('ink'); openDrawerNow('tools'); } }}

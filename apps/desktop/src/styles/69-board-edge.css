@@ -29,3 +29,5 @@
 .board-popup-write:is(:hover, :focus-visible){ background:color-mix(in srgb, currentColor 10%, transparent); }
 /* piece H: Connect Page is on the Board's own right-click now; its list still opens from where the button stood */
 .reorg-top[data-reorg-top='board']:has(.wz-view-words) .reorg-top-connect{ visibility:hidden; width:0; padding:0; border:0; margin:0; }
+/* More's word is white when it is open, never the orange of a thing she does (Fable, Dec 25) */
+.wz-view-words .show-as-btn[data-board-more][aria-expanded='true']{ color:var(--text-hi); }

@@ -4019,5 +4019,7 @@ export const CANONICAL_CHROME = {
   boardViewMore: "More",
   cardWriteThis: "Write This",
   boardViewFilter: "Filter Cards",
+  boardViewMap: "Map",
+  boardViewTimeline: "Timeline",
   whoSeatOf: "Seat of {name}",
 } satisfies Partial<Record<DeskTermId, string>>;
