@@ -13,7 +13,7 @@ import { encodeDeckAnswers } from '../../store/unbornPage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { openShortcuts } from '../../store/shortcuts';
 import { openExportWindow } from '../exportDoor';
-import { openSearch, toggleReplace } from '../search/searchStore';
+import { openSearch, showTags, toggleReplace } from '../search/searchStore';
 import { wantCard } from '../cardJump';
 import { FIND_TOOLS, type FindIcon, type FindTool } from './findTools';
 import { findInWork, type Found } from './findWork';
@@ -145,6 +145,8 @@ export function FindOrDo() {
     closeFind(x.go !== 'export' && x.go !== 'shortcuts');
     if (x.go === 'export') { if (here) openExportWindow(here); return; }
     if (x.go === 'replace') { openSearch('bar'); toggleReplace(); return; }
+    if (x.go === 'find') { openSearch('bar'); return; }
+    if (x.go === 'tags') { openSearch('bar'); showTags(); return; }
     if (x.go === 'notes') { navigate('/journal'); return; }
     if (x.go === 'trash') { navigate('/trash'); return; }
     if (x.go === 'shelf') { navigate('/shelf-board'); return; }
@@ -176,7 +178,7 @@ export function FindOrDo() {
       <div className="wz-find" role="dialog" aria-modal="true" aria-label={t('findHint')} data-find-or-do="">
         <label className="wz-find-field">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-          <input autoFocus type="text" data-find-q="" value={q} autoComplete="off" spellCheck={false} aria-label={t('findHint')} role="combobox" aria-expanded="true" aria-controls="wz-find-list" aria-activedescendant={rows ? `wz-find-${at}` : undefined}
+          <input autoFocus type="text" data-find-q="" value={q} autoComplete="off" aria-label={t('findHint')} role="combobox" aria-expanded="true" aria-controls="wz-find-list" aria-activedescendant={rows ? `wz-find-${at}` : undefined}
             onChange={(e) => { setQ(e.target.value); setAt(0); }}
             onKeyDown={(e) => {
               if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFind(); }
