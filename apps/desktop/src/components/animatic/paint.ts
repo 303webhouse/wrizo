@@ -19,6 +19,20 @@ export interface Looks { paper: string; ink: string; dark: string | null; family
 export type Pictures = Map<string, HTMLImageElement>;
 
 const clear = (c: string): boolean => !c || c === 'transparent' || /,\s*0\)$/.test(c);
+const PAPER_INK = '#1a1206';
+/** A color's lightness as the eye takes it (0 black, 1 white), whatever way it is written. */
+function lightness(color: string): number {
+  const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!;
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
+/** Words that would not be read on their paper are given the paper's own ink: a look whose Cards are drawn without paper has light words, made for its sky. */
+function readable(ink: string, paper: string): string {
+  const a = lightness(ink), b = lightness(paper);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 3 ? ink : b > 0.18 ? PAPER_INK : NOTE_INK;
+}
 
 /** The looks, read off the Board as it stands (a Board in another view has no Card faces to read: the theme's card tokens stand in). */
 export function readLooks(frames: readonly Frame[], theme: string): Looks {
@@ -27,15 +41,19 @@ export function readLooks(frames: readonly Frame[], theme: string): Looks {
   const family = token('--font-prose', 'Georgia, serif');
   const on = (id: string, sel: string): HTMLElement | null => document.querySelector<HTMLElement>(`.board-box[data-box-id="${CSS.escape(id)}"] ${sel}`);
   const sheetFace = frames.map((f) => on(f.sheet.id, 'canvas.board-sheet-canvas')).find(Boolean) ?? null;
-  const paper = sheetFace ? getComputedStyle(sheetFace).backgroundColor : '';
-  const looks: Looks = { paper: clear(paper) ? token('--card-stock', '#fbf6ea') : paper, ink: inkColor(), dark: darkSheetInk(sheetFace ?? document.querySelector('.board-canvas')), family, cards: new Map() };
+  const face = sheetFace ? getComputedStyle(sheetFace).backgroundColor : '';
+  const paper = clear(face) ? token('--card-stock', '#fbf6ea') : face;
+  // light ink only on dark paper (a look may hand a Sheet its sky's light ink while the paper stays light)
+  const dark = lightness(paper) <= 0.18 ? darkSheetInk(sheetFace ?? document.querySelector('.board-canvas')) ?? NOTE_INK : null;
+  const looks: Looks = { paper, ink: readable(inkColor(), paper), dark, family, cards: new Map() };
   for (const b of frames.flatMap((f) => f.over)) {
     const el = on(b.id, '.board-text');
     const css = el ? getComputedStyle(el) : null;
     const size = css ? parseFloat(css.fontSize) || 15 : 15;
+    const bg = css && !clear(css.backgroundColor) ? css.backgroundColor : '';   // a Card drawn without paper stays so
     looks.cards.set(b.id, {
-      bg: css && !clear(css.backgroundColor) ? css.backgroundColor : looks.paper,
-      ink: css?.color || token('--ink-on-paper', '#1a1206'),
+      bg,
+      ink: readable(css?.color || token('--ink-on-paper', PAPER_INK), bg || looks.paper),
       family: css?.fontFamily || family,
       size, weight: css?.fontWeight || '400', style: css?.fontStyle || 'normal',
       line: css ? parseFloat(css.lineHeight) || size * 1.45 : size * 1.45,
@@ -90,8 +108,7 @@ function card(ctx: CanvasRenderingContext2D, box: Box, look: CardLook, picture: 
   if (look.turn) { ctx.translate(x + w / 2, y + h / 2); ctx.rotate((look.turn * Math.PI) / 180); ctx.translate(-x - w / 2, -y - h / 2); }
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, Math.min(look.radius * k, w / 2, h / 2));
-  ctx.fillStyle = look.bg;
-  ctx.fill();
+  if (look.bg) { ctx.fillStyle = look.bg; ctx.fill(); }
   if (look.edge && !clear(look.edge)) { ctx.strokeStyle = look.edge; ctx.lineWidth = look.edgeW * k; ctx.stroke(); }
   ctx.clip();
   const pad = look.pad * k, wide = Math.max(1, w - 2 * pad);
@@ -141,7 +158,8 @@ export function place(frame: Frame, W: number, H: number, notes: boolean): { x: 
   return { x: (W - w) / 2, y: (H - foot - h) / 2, w, h, foot };
 }
 
-function note(ctx: CanvasRenderingContext2D, text: string, family: string, W: number, H: number, foot: number): void {
+function note(ctx: CanvasRenderingContext2D, text: string, family: string, W: number, H: number, at: { y: number; h: number; foot: number }): void {
+  const foot = at.foot;
   let size = Math.max(12, H * 0.032), lines: string[] = [], most = 1;
   for (;;) {
     ctx.font = `400 ${size}px ${family}`;
@@ -155,7 +173,8 @@ function note(ctx: CanvasRenderingContext2D, text: string, family: string, W: nu
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const tall = size * 1.35;
-  let y = H - foot + Math.max(0, (foot - lines.length * tall) / 2) + tall / 2;
+  // just under the frame, clear of the twentieth a move can take below it, and never off the stage
+  let y = Math.min(at.y + at.h * 1.05 + H * 0.015, H - lines.length * tall) + tall / 2;
   for (const line of lines) { ctx.fillText(line, W / 2, y); y += tall; }
 }
 
@@ -175,7 +194,7 @@ function scene(ctx: CanvasRenderingContext2D, W: number, H: number, show: Show, 
   const move = motionAt(show.motion ? frame.move : null, p);
   const w = at.w * move.scale, h = at.h * move.scale;
   ctx.drawImage(art, at.x + (at.w - w) / 2 + move.dx * at.w, at.y + (at.h - h) / 2 + move.dy * at.h, w, h);
-  if (show.notes && frame.note) note(ctx, frame.note, show.looks.family, W, H, at.foot);
+  if (show.notes && frame.note) note(ctx, frame.note, show.looks.family, W, H, at);
 }
 
 /** The stage at `t` seconds: a Dissolve comes in across the one before, a Fade from black; with less motion asked for, everything cuts. */

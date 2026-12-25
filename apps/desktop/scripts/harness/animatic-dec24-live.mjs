@@ -5,6 +5,7 @@
 //   A4  pause, step, the ends, faster, Right to Left; Escape leaves the Board exactly as it was, nothing written, the mark focused
 //   A5  a Push In grows; with less motion asked for, it stands still
 //   A6  Save as Video: a file of 1920 by 1080 whose length is the plan's within a third of a second, with a picture in its middle; a stopped one makes no file
+//   A7  in Nomad by night, whose Cards and Sheets take their ink from a dark sky, her drawing still reads on the Sheet's light paper
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/animatic-dec24-live.mjs     WR_FRAMES=<dir> for pictures
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -14,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = JSON.stringify;
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : J(detail)).slice(0, 900)}]` : ''}`); };
-const WANT = 6;
+const WANT = 7;
 const AT = '2026-04-01T00:00:00.000Z';
 
 await withHarness(async (app) => {
@@ -30,7 +31,7 @@ await withHarness(async (app) => {
   const key = async (k, code = k, wait = 300) => { await ev(`(document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: ${J(k)}, code: ${J(code)}, bubbles: true, cancelable: true })); null`); await sleep(wait); };
   const player = () => ev("(() => { const a = document.querySelector('[data-anim]'); if (!a) return null; return { frame: +a.dataset.animFrame, sheet: a.dataset.animSheet, total: +a.dataset.animTotal, playing: a.hasAttribute('data-anim-playing'), rest: a.hasAttribute('data-anim-rest'), time: a.querySelector('[data-anim-time]')?.textContent, speed: a.querySelector('[data-anim-speed]')?.textContent || '' }; })()");
   // the paper on the stage: the box of the light pixels above the note
-  const paper = () => ev("(() => { const c = document.querySelector('.wz-anim-stage canvas'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, Math.floor(c.height * 0.8)).data; let l = 1e9, r = 0, n = 0; for (let y = 0; y < Math.floor(c.height * 0.8); y += 3) for (let x = 0; x < c.width; x += 2) { const i = (y * c.width + x) * 4; if (d[i] > 150 && d[i + 1] > 150) { n++; if (x < l) l = x; if (x > r) r = x; } } return { n, wide: r - l, dark: d[0] + d[1] + d[2] < 90 }; })()");
+  const paper = () => ev("(() => { const c = document.querySelector('.wz-anim-stage canvas'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, Math.floor(c.height * 0.8)).data; let l = 1e9, r = 0, n = 0; for (let y = 0; y < Math.floor(c.height * 0.8); y += 3) for (let x = 0; x < c.width; x += 2) { const i = (y * c.width + x) * 4; if (d[i] > 240 && d[i + 1] > 235) { n++; if (x < l) l = x; if (x > r) r = x; } } return { n, wide: r - l, dark: d[0] + d[1] + d[2] < 90 }; })()");
 
   const line = (a, b, c, d) => ({ points: [{ x: a, y: b }, { x: c, y: d }] });
   const sheet = (id, x, y, groupId, strokes) => ({ id, kind: 'ink', sheet: 'frame', x, y, w: 0.3, h: 0.16875, z: 1, groupId, strokes });
@@ -122,7 +123,7 @@ await withHarness(async (app) => {
   // A5
   const grown = async () => {
     await boardAt('b-play'); await open(); await sleep(60);
-    const a = await paper(); await sleep(1200); const b = await paper();
+    const a = await paper(); await sleep(800); const b = await paper();
     await shut();
     return { from: a?.wide, to: b?.wide };
   };
@@ -157,6 +158,15 @@ await withHarness(async (app) => {
   ok('A6 Save as Video makes a file of 1920 by 1080, as long as the plan, with a picture in it; a stopped one makes no file',
     /Keep this window in front/.test(saying) && stoppedFiles === 0 && file && /^b-play\.(mp4|webm)$/.test(file.name) && file.w === 1920 && file.h === 1080 && Math.abs(file.long - TOTAL) < 0.34 && file.light > 1000, { saying, stoppedFiles, file });
   await shut();
+
+  // A7: her lines, counted as dark pixels well inside the paper
+  await ev("window.wrizoTheme.set('nomad'); window.wrizoFlushNow(); null");
+  await boardAt('b-play');
+  await open(); await key(' ', 'Space', 500);
+  const inked = await ev(`(() => { const c = document.querySelector('.wz-anim-stage canvas'); const W = c.width, H = c.height; const d = c.getContext('2d').getImageData(0, 0, W, H).data; let x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0; for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) { const i = (y * W + x) * 4; if (d[i] > 240 && d[i + 1] > 235) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } } let dark = 0; for (let y = y0 + 8; y < y1 - 8; y++) for (let x = x0 + 8; x < x1 - 8; x++) { const i = (y * W + x) * 4; if (d[i] < 130 && d[i + 1] < 130) dark++; } return { dark, wide: x1 - x0 }; })()`);
+  ok('A7 in Nomad by night her drawing still reads on the Sheet’s light paper', inked && inked.wide > 400 && inked.dark > 400, inked);
+  await shut();
+  await ev("window.wrizoTheme.set('machina'); window.wrizoFlushNow(); null");
 
   // the pictures Fable asked for: the play screen in Machina and Nomad
   if (FRAMES) {

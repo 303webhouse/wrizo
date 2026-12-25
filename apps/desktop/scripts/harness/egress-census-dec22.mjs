@@ -36,7 +36,10 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 // (Fable, Dec 24, the L113 join: store/continuityRoad.ts, the Continuity Check's road. It carries only what the screen hands it, at her press, after "I Agree", never with No AI on; her Page's words go through the door first, store/continuityRead.ts pageSent: E2c and E4.)
 // (TRUST, Dec 24: store/notesRoad.ts, From My Notes' road. It carries the words of the notes box, at her press, after "I Agree", never with No AI on; it reads no Page, no settings and no entry.)
 // (Fable, Dec 24, the L116 join: mobile/landPicture.ts. It paints a Board's land on the phone from the land, its cover and its look, which it is handed; its object URL is the img on the phone's screen. Nothing is sent or saved.)
+// (PRESETS-B, Dec 24: components/animatic/record.ts, the Board that plays. At her press it records the stage into a video she downloads (store/download.ts); the stage holds her drawings and, painted by
+// components/animatic/paint.ts, her Cards' words. It reads no Page, no pageSettings and no entry, and sends nothing: blind by this list's rule, as store/figureArt.ts is.)
 const BLIND = [
+  'components/animatic/record.ts',
   'mobile/landPicture.ts',
   'store/notesRoad.ts',
   'arbor2/pergola.ts', 'components/RhizomeField.tsx', 'components/ink/PictureSwatch.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',

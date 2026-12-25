@@ -1,5 +1,6 @@
 /* A BOARD PLAYS (PRESETS-B; Fable, Dec 24, animatic-brief-dec24.md). The room is dark in all four looks, like a picture house; the bar wears each theme's own face and colors. Loaded with the player only. */
-.wz-anim{ position:fixed; inset:0; z-index:210; display:flex; flex-direction:column; background:#0a0a0b; }
+/* above every look's own fixed marks (Machina's nameplate stands at 1000) */
+.wz-anim{ position:fixed; inset:0; z-index:8000; display:flex; flex-direction:column; background:#0a0a0b; }
 .wz-anim[data-anim-rest]{ cursor:none; }
 .wz-anim-stage{ position:relative; flex:1; min-height:0; }
 .wz-anim-stage canvas{ position:absolute; top:0; left:0; width:100%; height:100%; display:block; }
