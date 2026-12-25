@@ -288,9 +288,11 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
         if (out && rail) {
           from = rail.getBoundingClientRect().left;
           const most = centre + (PAGE_W_BASE * kRest) / 2 - PAGE_W_BASE * Math.min(kRest, YIELD_FLOOR) - RAIL_GAP - from;   // the most the page can give on this side
+          // THE ONE LIST (the menu review, piece E) is wider than the other pop-outs: the desk beside the page up to 560, and never under 360 (on a laptop the page gives way for that much; styles/63-one-list.css)
+          const popW = pop?.querySelector(':scope > .wz-onelist') ? Math.round(Math.max(360, Math.min(560, centre - (PAGE_W_BASE * kRest) / 2 - RAIL_GAP - from))) : POPOUT_W;
           one = !!pop && !!second && most < POPOUT_W + POPOUT_SEAM + SECOND_LEAST;   // no room for both: the second takes the pop-out's place until it is closed
           beside = second && pop && !one ? POPOUT_W + POPOUT_SEAM : 0;
-          popLimit = from + (second ? beside + Math.min(SECOND_W, most - beside) : Math.min(POPOUT_W, most)) + RAIL_GAP;
+          popLimit = from + (second ? beside + Math.min(SECOND_W, most - beside) : Math.min(popW, most)) + RAIL_GAP;
         }
         const leftLimit = Math.max(tools ? railRight + frontW + lane : -Infinity, popLimit ?? -Infinity);
         const rightLimit = Math.min(tutor ? viewRight - backW - lane : Infinity, note ? s.right - note.offsetWidth - NOTE_ROOM : Infinity);
