@@ -242,7 +242,8 @@ export function DoorsLayer() {
     return () => { timers.forEach((n) => window.clearTimeout(n)); setIntro(null); };
   }, [showing, onPage]);
 
-  if (quiet || NEW_LAND) return null;   // on the land drawn again no star is a door: the Page's own two handles are, in his glyphs (nomad/newLand.ts, store/themeCustom.ts)
+  if (quiet) return null;
+  if (NEW_LAND) return null;   // on the land drawn again no star is a door: the Page's own two handles are, in his glyphs (nomad/newLand.ts, store/themeCustom.ts)
   const id = pageIdOf(hash);
   if (!id || !box) return null;
   const lane = lanesOf(box);
@@ -274,7 +275,7 @@ export function DoorsLayer() {
   return (
     <div className="nomad-doors" data-still={still ? 'true' : 'false'} data-intro={intro ?? undefined}>
       {NEW_LAND ? null : land ? createPortal(path, land) : path}
-      {onBoard || NEW_LAND ? null : !still && <KeptStars snap={progress && progress.pageId === id ? progress : null} w={box.vw} h={box.vh}
+      {onBoard ? null : !still && <KeptStars snap={progress && progress.pageId === id ? progress : null} w={box.vw} h={box.vh}
         left={[Math.max(box.railRight, box.panelLeft) + 12, box.pageLeft - 12]} right={[box.pageRight + 12, Math.min(box.vw, box.panelRight) - 12]} />}
       {doors.map((d) => {
         const [lo, hi] = lane[d.side];
