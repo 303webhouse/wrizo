@@ -1,10 +1,11 @@
 // THE RAIL THAT GROWS (MOBILE-B; the build brief's piece K, Nick's yes of Dec 25, 12:41 am). A BROWSER check, Machina.
 //   G1  a new writer's rail: Pages, Themes, Settings, the three dots, and the eye; no Project's box, no pin
-//   G2  the eye shows every place in Nick's order; pressed again they wait
-//   G3  her second Page brings Projects and the Project's box, with no reload
-//   G4  her first Project brings Shelf, a Board brings Boards, a note brings Notes, a trashed Page brings Trash: each in its own place
+//   G2  the eye shows every place in Nick's order; pressed again they wait; nothing is saved, so a reload finds it not pressed
+//   G3  her second Page brings Projects and its box, the Shelf (the Page stands on it) and Trash, with no reload
+//   G4  a Board brings Boards and a note brings Notes, each in its own place
 //   G5  with something in every place the eye is gone: the rail as it was
-//   G6  nothing is saved: after a reload the eye is not pressed, and an empty place waits again
+//   G6  a door she has learned stays: her Pages and Board in the Trash, the doors stand
+//   G9  a writer whose oldest Page was made before the day this goes live has the whole rail
 //   G7  the Page stands where it stood, eye pressed or not
 //   G8  typing draws the rail no more often than it did (the speed law)
 // Red on train-l118-3 (eb555f95b).
@@ -17,12 +18,13 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(detail).slice(0, 600)}]`}`); };
-const EXPECTED = 8;
+const EXPECTED = 9;
 const J = JSON.stringify;
+const AFTER = '2027-06-01T00:00:00.000Z', BEFORE = '2026-04-01T00:00:00.000Z';   // after and before the day the rail starts to grow (reorg/railGrows.ts)
 const ORDER = ['reorg-projects', 'reorg-docs', 'plan', 'journal', 'reorg-unfiled', 'trash', 'theme', 'settings'];
 const WHOLE = ['where', ...ORDER, 'more'];
 const RAIL = `[...document.querySelectorAll('[data-reorg-rail] .wz-strip-item')].map((e) => e.dataset.category || (e.hasAttribute('data-rail-eye') ? 'eye' : e.hasAttribute('data-reorg-where') ? 'where' : e.classList.contains('wz-rail-more') ? 'more' : '?'))`;
-const page = (id, text) => `window.wrizoCreateJournalPage(${J({ id, text, origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:00.000Z', pageType: 'manuscript' })})`;
+const page = (id, text) => `window.wrizoCreateJournalPage(${J({ id, text, origin: 'project', source: 'page', createdAt: AFTER, pageType: 'manuscript' })})`;
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js), cdp = app.cdp;
@@ -47,39 +49,40 @@ await withHarness(async (app) => {
   const every = await rail(), open = await rect();
   await press('[data-rail-eye]');
   const shut = await rail();
-  ok('G2 the eye shows every place in order, and pressed again they wait', J(every.filter((x) => ORDER.includes(x))) === J(ORDER) && every.includes('eye') && J(shut) === J(first), J({ every, shut }));
+  await press('[data-rail-eye]'); await app.reload(); await up(); await soft(`!!document.querySelector('${PAGE}')`); await sleep(1200);
+  const pressed = await ev("document.querySelector('[data-rail-eye]')?.getAttribute('aria-pressed') ?? null");
+  ok('G2 the eye shows every place in order, pressed again they wait, and nothing is saved', J(every.filter((x) => ORDER.includes(x))) === J(ORDER) && every.includes('eye') && J(shut) === J(first) && pressed === 'false', J({ every, shut, pressed }));
   ok('G7 the Page stands where it stood', !!before && !!open && before.every((v, i) => Math.abs(v - open[i]) <= 0.5), J({ before, open }));
+
+  // G9: the same one Page, made before the day: nothing waits for her
+  await ev(`window.wrizoPatchEntry('p1', { createdAt: '${BEFORE}' }); window.wrizoFlushNow(); null`); await settle();
+  const old = await rail();
+  ok('G9 a writer from before the day has the whole rail', J(old) === J(WHOLE), J(old));
+  await ev(`window.wrizoPatchEntry('p1', { createdAt: '${AFTER}' }); window.wrizoFlushNow(); null`); await settle();
 
   await ev(`${page('p2', 'The tide went out further than she had seen.')}; null`); await settle();
   const two = await rail();
-  ok('G3 her second Page brings Projects and its box', two.includes('where') && two.includes('reorg-projects') && !two.includes('reorg-unfiled') && !two.includes('plan') && !two.includes('trash'), J(two));
+  ok('G3 her second Page brings Projects, the Shelf and Trash', ['where', 'reorg-projects', 'reorg-unfiled', 'trash'].every((x) => two.includes(x)) && !two.includes('plan') && !two.includes('journal'), J(two));
 
-  const steps = [];
-  await ev("window.wrizoCreateDrawer('The Salt Road'); null"); await settle(); steps.push(['reorg-unfiled', await rail()]);
-  await ev("window.wrizoCreateJournalPage({ id: 'brd', pageType: 'board', text: 'People', boxes: [], origin: 'project', source: 'page', createdAt: '2026-04-01T00:00:00.000Z' }); null"); await settle(); steps.push(['plan', await rail()]);
-  await ev("window.wrizoNotes.add('harbour wall'); null"); await settle(); steps.push(['journal', await rail()]);
-  await ev("window.wrizoPatchEntry('p2', { deletedAt: new Date().toISOString() }); window.wrizoFlushNow(); null"); await settle(); steps.push(['trash', await rail()]);
   const inOrder = (l) => J(l.filter((x) => ORDER.includes(x))) === J(ORDER.filter((x) => l.includes(x)));
-  ok('G4 each place arrives with its first thing, in its own spot', steps.every(([id, l]) => l.includes(id) && inOrder(l)) && !steps[0][1].includes('plan') && !steps[1][1].includes('journal') && !steps[2][1].includes('trash'), J(steps));
+  await ev(`window.wrizoCreateJournalPage({ id: 'brd', pageType: 'board', text: 'People', boxes: [], origin: 'project', source: 'page', createdAt: '${AFTER}' }); null`); await settle();
+  const boards = await rail();
+  await ev("window.wrizoNotes.add('harbour wall'); null"); await settle();
+  const notes = await rail();
+  ok('G4 a Board brings Boards and a note brings Notes, each in its own place', boards.includes('plan') && !boards.includes('journal') && notes.includes('journal') && inOrder(boards) && inOrder(notes), J({ boards, notes }));
+  ok('G5 with something in every place the eye is gone', J(notes) === J(WHOLE), J(notes));
 
-  await ev(`${page('p3', 'She counted the barrels twice.')}; null`); await settle();
-  const full = await rail();
-  ok('G5 with something in every place the eye is gone', J(full) === J(WHOLE), J(full));
+  await ev("for (const id of ['p2', 'brd']) window.wrizoPatchEntry(id, { deletedAt: new Date().toISOString() }); window.wrizoFlushNow(); null"); await settle();
+  const after = await rail();
+  ok('G6 a door she has learned stays, with her Page and Board in the Trash', ['reorg-projects', 'plan', 'journal', 'trash'].every((x) => after.includes(x)), J(after));
 
-  // G8: the speed law, on the page she writes on
+  // G8: the speed law, on the Page she writes on
   await ev(`document.querySelector('${PAGE}')?.focus(); null`); await sleep(600);
   const r0 = await ev('window.wrizoRailRenders ? window.wrizoRailRenders() : null');
   for (const ch of 'and then the tide') await cdp('Input.dispatchKeyEvent', { type: 'char', text: ch });
   await sleep(1200);
   const r1 = await ev('window.wrizoRailRenders ? window.wrizoRailRenders() : null');
   ok('G8 typing does not draw the rail again', r0 !== null && r1 === r0, J({ r0, r1 }));
-
-  // G6: an empty place waits again after the app is opened again
-  await ev("window.wrizoPatchEntry('p2', { deletedAt: undefined }); window.wrizoFlushNow(); null"); await settle();
-  await ev("history.replaceState(null, '', '/?reorg=1#/page/p1'); null"); await app.reload(); await up(); await soft(`!!document.querySelector('${PAGE}')`); await sleep(1200);
-  const again = await rail();
-  const pressed = await ev("document.querySelector('[data-rail-eye]')?.getAttribute('aria-pressed') ?? null");
-  ok('G6 an empty Trash waits again after a reload, and the eye is not pressed', !again.includes('trash') && again.includes('eye') && pressed === 'false', J({ again, pressed }));
 }, process.env.K_DIST ? { dist: process.env.K_DIST } : {});
 
 const failed = checks.filter((c) => !c.pass).length;
