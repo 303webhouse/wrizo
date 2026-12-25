@@ -130,7 +130,8 @@ export function Companion(): ReactNode {
   const lastList = useRef<Route>({ at: 'desk' });
   const lastOpen = useRef<Route | null>(null);
 
-  const refreshWaiting = () => setWaiting(waitingNotes());
+  // the screen is drawn again only when what waits has changed: with many Pages a draw is felt, and the 8-second look comes often
+  const refreshWaiting = () => { const next = waitingNotes(); setWaiting((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next)); };
   // HAND OVER: while her phone is a reader's, nothing but the reader's page is drawn, and no sync runs (no word changes under them)
   const [reading, setReading] = useState<Showing | null>(showing);
   // SHARE INTO WRIZO (store/shareHold.ts): what another app shared opens on the Add sheet. Signed out, it waits in this window for the sign-in; handed over, nothing comes in; kept only until she sends.
@@ -415,15 +416,11 @@ function Notes({ t, words, waiting }: { t: T; words: Words; waiting: WaitingNote
 
 // ---- Library: Find, then Projects · Pages · Shelf, in the desk rail's order (Nick, Dec 4) ----
 function Library({ t, words, tab }: { t: T; words: Words; tab: Tab }): ReactNode {
-  const [q, setQ] = useState('');
   const tabs: Array<[Tab, DeskTermId]> = [['projects', 'mobileProjects'], ['docs', 'mobileDocs'], ['unfiled', 'mobileUnfiled']];
   return (
     <>
       <Head t={t} title={t('mobileLibrary')} back={false}>
-        <form className="mc-find" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) go('find', q.trim()); }}>
-          <Icon name="search" size={20} />
-          <input type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('mobileFind')} aria-label={t('mobileFind')} />
-        </form>
+        <FindBox t={t} />
         <div className="mc-seg mc-thirds" role="tablist">
           {tabs.map(([id, word]) => <button key={id} role="tab" type="button" aria-selected={tab === id} className="mc-tab" data-tab={id} onClick={() => turn('library', id)}>{t(word)}</button>)}
         </div>
@@ -434,6 +431,16 @@ function Library({ t, words, tab }: { t: T; words: Words; tab: Tab }): ReactNode
         {tab === 'unfiled' && <Contents t={t} {...unfiledLines(words.untitled)} />}
       </div>
     </>
+  );
+}
+/** The Find box keeps her letters to itself, so the lists under it are not drawn again for each one. */
+function FindBox({ t }: { t: T }): ReactNode {
+  const [q, setQ] = useState('');
+  return (
+    <form className="mc-find" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) go('find', q.trim()); }}>
+      <Icon name="search" size={20} />
+      <input type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('mobileFind')} aria-label={t('mobileFind')} />
+    </form>
   );
 }
 function DocsList({ t, rows }: { t: T; rows: Line[] }): ReactNode {
