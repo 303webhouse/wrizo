@@ -56,7 +56,11 @@ await withHarness(async (app) => {
   const card = (id) => `.board-canvas [data-box-id="${id}"]`;
   const colour = (s) => press(`[data-filter-colour="${s}"]`);
   const noWords = () => press('[data-filter-nowords]');
-  const funnel = () => press('[data-filter-funnel]');
+  // SUPERSEDED (Dec 25, piece H (Fable, 1:15 and 4:00 am): a Board's views are words, its other views, its page door and its filter stand under More), verbatim:
+  //> const funnel = () => press('[data-filter-funnel]');
+  // the funnel stands only while the row is open; shut, she asks for it by Filter Cards under More
+  const funnel = async () => ((await at('[data-filter-funnel]')) ? press('[data-filter-funnel]') : (await press('[data-board-more]', 300)) && press('[data-board-filter-door]'));
+  const offered = async () => { await press('[data-board-more]', 300); const got = await ev("!!document.querySelector('[data-board-filter-door]')"); await app.key('Escape'); await sleep(300); return got; };
   const enter = async () => {
     await ev("location.hash = '#/'"); await sleep(500);
     await ev("location.hash = '#/page/flt-board'");
@@ -93,7 +97,10 @@ await withHarness(async (app) => {
   await wear('machina', true);
   await enter();
   const on = await S();
-  ok('F1 the switch on, the row shut: the funnel stands and every Card and the Board are where they were', on.funnel && !on.row && rects(on) === rects(off) && J(on.board) === J(off.board), { off: rects(off), on: rects(on), board: [off.board, on.board] });
+  // SUPERSEDED (Dec 25, piece H (Fable, 1:15 and 4:00 am): a Board's views are words, its other views, its page door and its filter stand under More), verbatim:
+  //> ok('F1 the switch on, the row shut: the funnel stands and every Card and the Board are where they were', on.funnel && !on.row && rects(on) === rects(off) && J(on.board) === J(off.board), { off: rects(off), on: rects(on), board: [off.board, on.board] });
+  const inMore = await offered();
+  ok('F1 [successor] the switch on, the row shut: no funnel stands, Filter Cards is under More, and every Card and the Board are where they were', !on.funnel && !on.row && inMore && rects(on) === rects(off) && J(on.board) === J(off.board), { inMore, off: rects(off), on: rects(on), board: [off.board, on.board] });
 
   const opened = await funnel();
   const open = await S();
@@ -394,7 +401,9 @@ await withHarness(async (app) => {
     // PARKED (Dec 16: tags are dressed in Flux), the old line verbatim:
     //   ok(`F7 [${theme}] the switch on: nothing is drawn`, o.theme === theme && !!o.cards.c1 && !o.funnel && !o.row && o.gather === null, o);
     // SUCCESSOR:
-    ok(`F7 [${theme}] the switch on: the funnel stands, and no row is open until she presses it`, o.theme === theme && !!o.cards.c1 && !!o.funnel && !o.row && o.gather === null, o);
+    // SUPERSEDED (Dec 25, piece H (Fable, 1:15 and 4:00 am): a Board's views are words, its other views, its page door and its filter stand under More), verbatim:
+    //> ok(`F7 [${theme}] the switch on: the funnel stands, and no row is open until she presses it`, o.theme === theme && !!o.cards.c1 && !!o.funnel && !o.row && o.gather === null, o);
+    ok(`F7 [${theme}] [successor] the switch on: no funnel and no row until she asks, and Filter Cards is under More`, o.theme === theme && !!o.cards.c1 && !o.funnel && !o.row && o.gather === null && (await offered()), o);
   }
 });
 
