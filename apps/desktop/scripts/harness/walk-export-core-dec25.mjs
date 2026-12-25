@@ -214,7 +214,7 @@ export async function walk(look, sizes) {
           for (const e of born) console.log(`BORN ${way}: ${J({ type: e.pageType, name: e.pageSettings?.name ?? null, lines: e.pageType === 'script' ? scriptLines(e) : (e.text || '').slice(0, 400) })}`);
           const back = born.find((e) => e.pageType === 'script');
           console.log(`SAME ${way} ${J(back ? J(scriptLines(back)) === J(wrote) : false)}`);
-          if (await tap('[data-file-open], [data-file-done]', { quiet: true, wait: 2000 })) await see(`bring-in-${way}-opened`);
+          if (await tap('[data-file-open-made]', { quiet: true, wait: 2000 })) await see(`bring-in-${way}-opened`);
         }
         await tap('[data-file-close]', { quiet: true, wait: 900 });
         await tap('[data-import-back]', { quiet: true, wait: 1500 });
@@ -314,7 +314,7 @@ export async function walk(look, sizes) {
           await see(`bring-in-${way}-made`);
           const born = (await entries()).filter((e) => !before.some((b) => b.id === e.id));
           for (const e of born) console.log(`BORN ${way}: ${J({ type: e.pageType, name: e.pageSettings?.name ?? null, text: e.text, marks: e.marks ?? null, settings: e.pageSettings ?? null })}`);
-          if (await tap('[data-file-open], [data-file-done]', { quiet: true, wait: 2000 })) await see(`bring-in-${way}-opened`);
+          if (await tap('[data-file-open-made]', { quiet: true, wait: 2000 })) await see(`bring-in-${way}-opened`);
         }
         await tap('[data-file-close]', { quiet: true, wait: 900 });
         await tap('[data-import-back]', { quiet: true, wait: 1500 });
