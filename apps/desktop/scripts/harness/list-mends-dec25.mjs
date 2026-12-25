@@ -28,7 +28,8 @@ try {
       const tag = `[${name}]`;
       await app.emulateDpr(1, 1366, 768);
       await ev("location.hash = '#/'; true"); await sleep(300);
-      await ev(`localStorage.clear(); sessionStorage.clear(); for (const [k, v] of ${J([['wrizo-first-run-complete', '1'], ['wrizo-splash-hold', '50'], ['wrizo-tutor-disclosure-seen', '1'], ['wrizo-tutor-disclosure-seen-version', '9'], ['wrizo-nomad', '1'], ['wrizo-nomad-tour-seen', '1'], ['wrizo-nomad-doors-named', '1'], ['wrizo-intake', '0'], ['wrizo-theme', theme]])}) localStorage.setItem(k, v); true`);
+      //> (POLISH, Dec 25: these are the app's own switches, not a collection; written one by one, by name, so the seed guard can read that. The same keys and values as the loop that stood here.)
+      await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version', '9'); localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-tour-seen', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); localStorage.setItem('wrizo-intake', '0'); localStorage.setItem('wrizo-theme', ${J(theme)}); true`);
       await app.reload();
       await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 });
       await ev(`(() => { for (let i = 0; i < 240; i++) window.wrizoCreateJournalPage({ id: 'lm-' + i, text: i + ' ' + (i % 3 ? ${J(LONG)} : 'short'), createdAt: new Date(1770000000000 + i * 60000).toISOString(), origin: 'loose', source: 'page' }); window.wrizoCreateJournalPage({ id: 'lm-gone', text: 'The one she throws away', createdAt: new Date().toISOString(), origin: 'loose', source: 'page' }); window.wrizoFlushNow(); location.hash = '#/page/lm-1'; return true; })()`);
