@@ -10,7 +10,7 @@ import { logError } from './logSafe';
 import { askModel, type StudioAsk } from './studio';
 import { consumeGlobalTutorBudget, consumeTutorBudget } from './tutor';
 import { QUESTION_DOORS } from './noAiGate';
-import { verifyAsked, type Asker } from './questionDrops';
+import { unasked, verifyAsked, type Asker } from './questionDrops';
 import { MAX_CARDS, MAX_CARD_CHARS, MAX_PAGES, MAX_TOTAL_CHARS, type StudioPage } from './studioDrops';
 
 export const QUESTIONS_ON = false;
@@ -20,7 +20,6 @@ const SHAPE = 'Each question is one line, ends with a question mark, and opens w
 export const SYSTEMS: Record<Asker, string> = {
   who: [
     'You read the writer\'s Cards about the people of her story, each with its fields, and any Pages she ticked. Ask her who is missing: a parent nobody has named, a seat with no one in it, a person a Page speaks of who has no Card.',
-    'Never ask what a Card, a field or a Page already says. Before each question, look for its answer in the material; where the answer is there, leave the question out. Fewer good questions are better than five.',
     `Ask at most five questions. ${SHAPE}`,
   ].join('\n'),
   reader: [
@@ -29,7 +28,6 @@ export const SYSTEMS: Record<Asker, string> = {
   ].join('\n'),
   interview: [
     'You read one of the writer\'s Cards about a person, with its fields, and the questions already asked and answered. Ask her one new question about this person, about something her own material leaves unsaid.',
-    'What she has answered is settled: do not ask it again in other words, and do not ask why of it. Turn to another line of the Card that no answer has touched.',
     `Ask exactly one question, of 25 words at most, and never one already asked. ${SHAPE}`,
   ].join('\n'),
 };
@@ -92,6 +90,10 @@ export const questionMessage = (b: QuestionBody): string => [
   ...(b.said.length ? ['=== Already asked ===', ...b.said.map((t) => `${t.q}\n${t.a}`)] : []),
 ].join('\n\n');
 
+/** what the model is sent: the same, but Interview leaves out the Card's lines she has already been asked about (questionDrops.ts). A question is still read against everything of hers */
+export const modelMessage = (b: QuestionBody, asker: Asker): string =>
+  questionMessage(asker === 'interview' && b.said.length ? { ...b, cards: b.cards.map((c) => unasked(c, b.said.map((t) => t.q))) } : b);
+
 export function makeQuestionsRouter(opts: { on: boolean; ask?: StudioAsk }): Router {
   const router = Router();
   if (!opts.on) return router;
@@ -108,12 +110,12 @@ export function makeQuestionsRouter(opts: { on: boolean; ask?: StudioAsk }): Rou
     if (env.tutorDisabled || !env.tutorApiKey) { res.json({ configured: false }); return; }
     const body = readQuestionBody(req.body, asker);
     if (!body) { res.status(400).json({ error: 'Invalid question payload' }); return; }
-    const sent = questionMessage(body);
+    const sent = questionMessage(body), heard = modelMessage(body, asker);
     try {
       // Interview shows one question: where the first reply holds none, it is asked once more, and then "no question this time" (an empty list)
       for (let go = 0; go < (asker === 'interview' ? 2 : 1); go += 1) {
         if (!pay(req, res)) return;
-        const r = await ask(SYSTEMS[asker], sent, QUESTION_MAX_TOKENS);
+        const r = await ask(SYSTEMS[asker], heard, QUESTION_MAX_TOKENS);
         if (r.stop === 'max_tokens') continue;
         const { questions } = verifyAsked(r.text, sent, asker);
         if (questions.length) { res.json({ configured: true, questions }); return; }

@@ -3,6 +3,7 @@
 // no name that is not in what was sent, no word that is neither hers nor on the fixed list), and two things more: each line opens with a plain question word, and none holds "or" (a choice offered is an invention).
 // Nothing here reaches a screen or a model: the road is built separately and stays shut until Nick has read its sentence.
 import { isCleanQuestion, newNames, questionLines, stripBullet, wordsNotHers } from './studioDrops';
+import { FUNCTION_WORDS, GENERAL_WORDS } from './studioWords';
 
 export type Asker = 'who' | 'reader' | 'interview';
 const OPENS = /^(who|whose|what|when|where|why|how|is|does|has)\b/i;
@@ -24,12 +25,27 @@ const forms = (word: string): string[] => {
   if (doubled) cut(doubled[2].length + 1);
   return out;
 };
-const notHers = (q: string, sources: string): boolean => {
+const wordsIn = (s: string): string[] => s.toLowerCase().match(/[a-z][a-z'’-]*/g) ?? [];
+/** the words of a line that are neither hers nor on the fixed list (the measure counts them: the list is widened only by a ruling) */
+export const strangeWords = (q: string, sources: string): string[] => {
   const left = wordsNotHers(q, sources);
-  if (!left.length) return false;
-  const hers = new Set((sources.toLowerCase().match(/[a-z][a-z'’-]*/g) ?? []).flatMap(forms));
-  return left.some((w) => !forms(w).some((f) => hers.has(f)));
+  if (!left.length) return left;
+  const hers = new Set(wordsIn(sources).flatMap(forms));
+  return left.filter((w) => !forms(w).some((f) => hers.has(f)));
 };
+
+// INTERVIEW DOES NOT SEND AGAIN A LINE SHE HAS BEEN ASKED ABOUT (the first measure, Dec 24: with the line still there it asked about it again in 14 of 15 presses; told not to, it was thrown out instead). A sentence of
+// the Card, or a field, has been asked about when an asked question holds one of its words, her Card's name and the little words aside. Where nothing would be left, the whole Card goes.
+const LITTLE = new Set([...FUNCTION_WORDS, ...GENERAL_WORDS].flatMap(forms));
+export function unasked<C extends { title: string; text: string; fields: Array<[string, string]> }>(card: C, asked: readonly string[]): C {
+  const name = new Set(wordsIn(card.title).flatMap(forms));
+  const carried = (s: string): string[] => wordsIn(s).flatMap(forms).filter((w) => w.length >= 3 && !name.has(w) && !LITTLE.has(w));
+  const done = new Set(asked.flatMap(carried));
+  const fresh = (s: string): boolean => !carried(s).some((w) => done.has(w));
+  const text = card.text.split(/(?<=[.!?])\s+|\n+/).filter((s) => s.trim() && fresh(s)).join(' ');
+  const fields = card.fields.filter(([label, value]) => fresh(`${label} ${value}`));
+  return text || fields.length ? { ...card, text, fields } : card;
+}
 
 /** why a line is not shown; '' when it is. `sources` is every word that was sent: the Cards, their fields, the Pages, and her own answers */
 export function whyNot(line: string, sources: string, asker: Asker): string {
@@ -38,7 +54,7 @@ export function whyNot(line: string, sources: string, asker: Asker): string {
   if (!OPENS.test(q)) return 'does not open with a question word';
   if (CHOICE.test(q)) return 'offers a choice';
   if (newNames(q, sources.toLowerCase()).length) return 'names what is not hers';
-  if (notHers(q, sources)) return 'holds a word that is not hers';
+  if (strangeWords(q, sources).length) return 'holds a word that is not hers';
   if (asker === 'interview' && q.split(/\s+/).filter(Boolean).length > INTERVIEW_WORDS) return 'too long';
   return '';
 }

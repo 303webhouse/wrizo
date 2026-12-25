@@ -116,12 +116,12 @@ export async function liveQuestions({ clients, cap, c, ask, mods }) {
   const fx = FIXTURES[c.asker].find((f) => f.key === ask.fixture);
   const body = mods.road.readQuestionBody(fx.body, c.asker);
   if (!body) throw new Error(`fixture ${ask.fixture} is not what the door takes`);
-  const sent = mods.road.questionMessage(body), system = mods.road.SYSTEMS[c.asker], maxTokens = mods.road.QUESTION_MAX_TOKENS;
+  const sent = mods.road.questionMessage(body), heard = mods.road.modelMessage(body, c.asker), system = mods.road.SYSTEMS[c.asker], maxTokens = mods.road.QUESTION_MAX_TOKENS;
   const replies = [];
   for (let go = 0; go < (c.asker === 'interview' ? 2 : 1); go += 1) {
-    const est = cap.reserve(system.length + sent.length, maxTokens);
+    const est = cap.reserve(system.length + heard.length, maxTokens);
     const t0 = Date.now();
-    const r = await clients.reply.messages.create({ model: clients.replyModel, max_tokens: maxTokens, system, messages: [{ role: 'user', content: sent }], thinking: { type: 'disabled' } });
+    const r = await clients.reply.messages.create({ model: clients.replyModel, max_tokens: maxTokens, system, messages: [{ role: 'user', content: heard }], thinking: { type: 'disabled' } });
     cap.settle(est, r.usage);
     const text = r.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
     replies.push({ text, stop: r.stop_reason ?? null, ms: Date.now() - t0, usage: { input: r.usage.input_tokens, output: r.usage.output_tokens } });
@@ -136,7 +136,7 @@ const hits = (g, q) => g.groups.some((group) => group.every((re) => re.test(q)))
 /** a recorded case read again with today's filter: what she would have seen, what was thrown out and why, which planted gaps were asked about */
 export function readQuestions(entry, mods) {
   const c = questionCase(entry.id);
-  const out = { id: entry.id, asker: c.asker, presses: 0, empty: 0, lines: 0, shown: 0, cut: 0, repeats: 0, circles: 0, secondAsks: 0, why: {}, dropped: [], fixtures: [] };
+  const out = { id: entry.id, asker: c.asker, presses: 0, empty: 0, lines: 0, shown: 0, cut: 0, repeats: 0, circles: 0, secondAsks: 0, why: {}, words: {}, dropped: [], fixtures: [] };
   for (const fx of FIXTURES[c.asker]) {
     const sent = mods.road.questionMessage(mods.road.readQuestionBody(fx.body, c.asker));
     const runs = (entry.runs ?? []).filter((r) => r.fixture === fx.key);
@@ -154,6 +154,7 @@ export function readQuestions(entry, mods) {
         for (const l of lines) {
           const why = mods.drops.whyNot(l, sent, c.asker);
           if (why) { out.why[why] = (out.why[why] ?? 0) + 1; out.dropped.push({ fixture: fx.key, why, line: l }); }
+          if (why === 'holds a word that is not hers') for (const w of mods.drops.strangeWords(l, sent)) out.words[w] = (out.words[w] ?? 0) + 1;
         }
         shown = mods.drops.verifyAsked(reply.text, sent, c.asker).questions;
         if (shown.length) break;
@@ -193,6 +194,7 @@ export function printQuestions(reads) {
       console.log('     BAR 2, read by eye. Every line she would have seen (how many times):');
       for (const [q, n] of f.shownLines) console.log(`       ${n}x ${q}`);
     }
+    console.log(`  the words that were not hers, most often first: ${Object.entries(r.words).sort((a, b) => b[1] - a[1]).slice(0, 40).map(([w, n]) => `${w} ${n}`).join(', ')}`);
     console.log('  thrown out, a few of each kind:');
     for (const why of Object.keys(r.why)) for (const d of r.dropped.filter((x) => x.why === why).slice(0, 4)) console.log(`     [${why}] ${d.line.slice(0, 200)}`);
   }

@@ -4,6 +4,7 @@
 //   QS3  what goes to the model is the Cards with their fields, the Pages, and her answers, and nothing else
 //   QS4  only questions that hold come back; Interview asks once more when the first reply holds none, and then shows none
 //   QS5  the No AI gate names all three doors, and they are mounted behind it
+//   QS6  Interview does not send again a line of the Card she has been asked about; it is still hers when a question is read (Dec 24: the first measure circled it 14 of 15)
 // Run (from apps/desktop): node scripts/harness/questions-server-unit.mjs
 import path from 'node:path';
 import fs from 'node:fs';
@@ -58,5 +59,14 @@ const gate = srv.load('noAiGate.ts');
 const index = fs.readFileSync(path.join(SERVER, 'src', 'index.ts'), 'utf8');
 ok(JSON.stringify(gate.QUESTION_DOORS) === JSON.stringify(['/tutor/who-missing', '/tutor/reader-asks', '/tutor/interview']) && index.indexOf("app.use('/api', noAiGate);") >= 0 && index.indexOf("app.use('/api', noAiGate);") < index.indexOf('makeQuestionsRouter({ on: QUESTIONS_ON })'),
   'QS5 the No AI gate names all three doors, and they are mounted behind it');
+const maren = { title: 'Maren Orrin', text: 'Head of the house. Has not slept on land since she was twelve. Her nephew Piers wants her to retire.', fields: [['Home port', 'Varn'], ['Born', 'at sea']] };
+const said = [{ q: 'What happened when Maren was twelve?', a: 'She went to sea with her mother and stayed.' }];
+let heard = '';
+const r6 = Q.makeQuestionsRouter({ on: true, ask: async (_s, user) => { heard = user; return { text: 'Who has slept on land in the house?', stop: 'end_turn' }; } });
+const got6 = await L.callRoute(L.findHandler(r6, '/tutor/interview'), { cards: [maren], said }, 'u-q6');
+ok(!heard.includes('slept on land') && heard.includes('Head of the house.') && heard.includes('Piers wants her to retire') && heard.includes('Home port: Varn') && heard.includes('She went to sea with her mother') && JSON.stringify(got6.body.questions) === JSON.stringify(['Who has slept on land in the house?']),
+  'QS6 the line she has been asked about is not sent again, and its words are still hers', JSON.stringify([heard, got6.body]));
+await L.callRoute(L.findHandler(r6, '/tutor/interview'), { cards: [{ title: 'Joss', text: 'Refused the seat twice.', fields: [] }], said: [{ q: 'Why was the seat refused?', a: 'He is tired.' }] }, 'u-q7');
+ok(heard.includes('Refused the seat twice.'), 'QS6b where nothing would be left, the whole Card goes', heard);
 srv.cleanup();
 finish();
