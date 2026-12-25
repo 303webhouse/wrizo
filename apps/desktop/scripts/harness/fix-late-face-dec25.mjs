@@ -37,7 +37,7 @@ try {
       // a wide face, late, under the name the Page is set in (a face of the app's set wins over the machine's own of that name)
       const late = await ev(`(async () => { const name = ${JSON.stringify(before.family)}.split(',').map((x) => x.trim().replace(/^["']|["']$/g, '')).find(Boolean);
         // one of the app's own monospace files, fetched as any face is: the browser then says a face has loaded, as on a cold start (a face read off the machine says nothing)
-        let src = null; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules) { if (!src && r instanceof CSSFontFaceRule && /mono|courier/i.test(r.style.getPropertyValue('font-family'))) { const m = /url\\((["']?)([^"')]+)\\1\\)/.exec(r.style.getPropertyValue('src')); if (m) src = new URL(m[2], sh.href || location.href).href; } } }
+        let src = null; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules) { if (!src && r instanceof CSSFontFaceRule && /mono|courier/i.test(r.style.getPropertyValue('font-family'))) { const m = /url\\((["']?)([^"')]+)\\1\\)/.exec(r.style.getPropertyValue('src')); if (m && /-latin-400-normal/.test(m[2])) src = new URL(m[2], sh.href || location.href).href; } } }
         if (!src) return { name, error: 'no monospace face among the app files' };
         window.__faces = 0; document.fonts.addEventListener('loadingdone', () => { window.__faces += 1; });
         const f = new FontFace(name, 'url("' + src + '?late")');
