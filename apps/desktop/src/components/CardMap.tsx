@@ -23,11 +23,12 @@ export function visualMap(row: VisualRow, say: (k: DeskTermId) => string): CardM
   const first = Object.fromEntries(row.questions.map((q) => [q.id, q.options[0]?.id ?? '']));
   let n = 0;
   const made = visualArrival(row, first, [], [], say, () => `map-${n += 1}`);
+  const deal = made.boxes;   // the deal in memory, read once; no stored Board is read here
   const lines = made.strokes.map((s) => s.points);
   // a page grid is pictured by its first Sheet and its panels, or the four would all look like Comic Pages
-  const first_ = isGrid(row.preset) ? made.boxes.find((b) => b.sheet) : undefined;
-  if (first_) return cardMap([first_], (first_.strokes ?? []).map((s) => s.points.map((p) => ({ x: first_.x + p.x * first_.w, y: first_.y + p.y * first_.w }))));
-  return row.preset === 'map' ? COAST : cardMap(made.boxes, lines);
+  const sheet = isGrid(row.preset) ? deal.find((b) => b.sheet) : undefined;
+  if (sheet) return cardMap([sheet], (sheet.strokes ?? []).map((s) => s.points.map((p) => ({ x: sheet.x + p.x * sheet.w, y: sheet.y + p.y * sheet.w }))));
+  return row.preset === 'map' ? COAST : cardMap(deal, lines);
 }
 
 export function CardMap({ shape }: { shape: CardMapShape }) {
