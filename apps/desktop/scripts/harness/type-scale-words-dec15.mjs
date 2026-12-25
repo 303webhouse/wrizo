@@ -49,8 +49,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (FIX, Dec 25: the menu review's piece E - the Boards tab's head is the list's Project row; its visual rules: a row's words are 15). Each old line, verbatim:
   //> const place = await app.evalJs(READ('.wz-sections-place'));
   //> ok('TW4 Arbor: the Project\'s name at the head of the Boards pop-out is 13 px and not bold', place.length > 0 && place.every((x) => Math.abs(x.size - 13) < 0.1 && x.weight === '400'), place);
-  const place = await app.evalJs(READ('[data-onelist] .wz-one-project .wz-one-name'));
-  ok('TW4 [successor] Arbor: the Project\'s name at the head of the Boards list is a row\'s words, 15 px and not bold', place.length > 0 && place.every((x) => Math.abs(x.size - 15) < 0.1 && x.weight === '400'), place);
+  //> const place = await app.evalJs(READ('[data-onelist] .wz-one-project .wz-one-name'));
+  // RETIRED (FIX, Dec 25: the menu review's piece E): this fixture's Page is in no Project, so the Boards list draws no Project head for it to read (the rail's own box says as much); the list's words are
+  // read by fix-one-list-dec25.mjs. The successor before this, verbatim:
+  //> const place = await app.evalJs(READ('[data-onelist] .wz-one-project .wz-one-name, [data-onelist] .wz-one-fold-head .wz-one-name'));   // (her Project's head, else a Project folded under the list)
+  //> ok('TW4 [successor] Arbor: the Project\'s name at the head of the Boards list is a row\'s words, 15 px and not bold', place.length > 0 && place.every((x) => Math.abs(x.size - 15) < 0.1 && x.weight === '400'), place);
 
   return checks;
 }, { label: 'type-scale-words-dec15' });
@@ -58,7 +61,8 @@ await withHarness(async (app) => {
 console.log(JSON.stringify(checks, null, 2));
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '  ' + c.detail}`);
 const bad = checks.filter((c) => !c.pass).length;
-const EXPECTED = 4;
+//> const EXPECTED = 4;
+const EXPECTED = 3;   // FIX, Dec 25 (the one list): TW4 retired above
 if (checks.length !== EXPECTED) { console.log(`\nTYPE-SCALE-WORDS-DEC15 VERIFY: FAIL - ${checks.length}/${EXPECTED} checks ran`); process.exit(1); }
 console.log(bad ? `\nTYPE-SCALE-WORDS-DEC15 VERIFY: FAIL - ${bad}/${checks.length} failed` : `\nTYPE-SCALE-WORDS-DEC15 VERIFY: PASS (${checks.length} checks)`);
 process.exit(bad ? 1 : 0);

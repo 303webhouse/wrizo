@@ -4498,6 +4498,7 @@ pageActTrashAskParts=Send “{name}” and its {n} Sections to the Trash?
 # THE ONE LIST (FIX, Dec 25)
 olFind=Find a Page, a Board, a person
 olFindShort=Find
+olBoxSettings=Box Settings
 olJustNow=just now
 olToday=today
 olYesterday=yesterday

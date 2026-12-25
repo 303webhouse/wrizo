@@ -22,6 +22,7 @@
 //
 // Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/plan-kinds.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { rowMenu, pick } from './one-list/doors.mjs';
 import { presser } from './visual-ink/press.mjs';
 
 const checks = [];
@@ -109,7 +110,10 @@ await withHarness(async (app) => {
   const newBoardFromProject = async () => {
     //> await press('[data-reorg-rail] [data-category="reorg-projects"]');
     // SUPERSEDED (FIX, Dec 25: the menu review's piece E - a Project's row in the list unfolds its Pages; her own Project's list opens from its box at the head of the rail)
-    await press('[data-reorg-rail] .wz-reorg-where-item');
+    // (her Project's own list is opened from its pin on the rail: the list's Project rows unfold in place)
+    // (she is in this Project, so its own list is opened from its box at the head of the rail)
+    if (!(await app.evalJs("!!document.querySelector('.wz-reorg-list')"))) await press('[data-reorg-rail] .wz-reorg-where-item');   // (its box toggles: pressed only where the list isn't standing)
+    await sleep(600);
     //> await press(`[data-reorg-project="${ids.drawer}"] .wz-reorg-row-open`);
     await press('.wz-reorg-list [data-new="board"]', 900);
   };
@@ -174,8 +178,10 @@ await withHarness(async (app) => {
   ok('N4: each kind opens its own way - Plan in Outline, Storyboard in Storyboard, Map in Open with the ink tab out, Sources in Open; Blank saves no boardKind', J(made) === J(want), J(made));
 
   await open('pk-page');
-  await press('[data-reorg-rail] [data-category="plan"]', 900);
-  await press('.wz-sections[data-kind="boards"] .wz-cascade-action-door', 700);
+  //> await press('[data-reorg-rail] [data-category="plan"]', 900);
+  //> await press('.wz-sections[data-kind="boards"] .wz-cascade-action-door', 700);
+  // SUPERSEDED (FIX, Dec 25: the menu review's piece E - the Boards tab has no door of its own; the door that asks is her Project's list's)
+  await newBoardFromProject();
   const n5a = !!(await app.evalJs(DIALOG));
   await key('Escape', 27);
   await open('pk-page');

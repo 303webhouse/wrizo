@@ -59,7 +59,7 @@ export function useOneWords() {
     return days < 7 ? d.toLocaleDateString('en-US', { weekday: 'long' }) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   };
   const titleOf = (e: JournalEntry): string => {
-    if (e.text.trim()) return firstLine(e.text).slice(0, 80);
+    if (e.text.trim()) return firstLine(e.text).slice(0, 240);   // (the row cuts at a whole word: TitleWords)
     if (e.pageSettings?.name?.trim()) return e.pageSettings.name.trim();
     if (e.pageType === 'board') return t('reorgUntitledBoard');
     return (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : t('reorgUntitled');

@@ -61,6 +61,7 @@ export async function pageAct(app, verb) {
 
 /** + New in the list, then My Presets in the window: true when the box is asked for. */
 export async function newMine(app) {
+  if (!(await listOn(app))) return { pressed: await app.evalJs("(() => { const b = document.querySelector('[data-new-kind=\"mine\"]'); if (b) b.click(); return !!b; })()").then(async (hit) => { await sleep(600); return hit; }) };   // (Nomad's own door)
   await app.evalJs("(() => { const b = document.querySelector('[data-onelist] [data-new=\"window\"]'); if (b) b.click(); return !!b; })()");
   await sleep(500);
   const hit = await app.evalJs("(() => { const b = document.querySelector('[data-new-window] [data-new-mine]'); if (b) b.click(); return !!b; })()");
@@ -81,7 +82,9 @@ export async function pageActs(app) {
   const words = await app.evalJs("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim())");
   await shutMenu(app);
   const ID = { 'Move…': 'move', 'Copy To…': 'copy', Export: 'export', Trash: 'trash' };
-  return (words || []).map((w) => ID[w]).filter(Boolean);
+  // (in the old buttons' order: the shared row menu groups them its own way)
+  const have = new Set((words || []).map((w) => ID[w]));
+  return ['move', 'copy', 'export', 'trash'].filter((id) => have.has(id));
 }
 
 /** Pin the first thing in the list that is not pinned yet, by its row's ⋯. */
@@ -104,6 +107,7 @@ export const shutNew = async (app) => { await app.evalJs("document.querySelector
 
 /** The New window's My Presets line, as the old door read: its word, its count; null where it isn't there. The window is shut again. */
 export async function newMineDoor(app) {
+  if (!(await listOn(app))) return app.evalJs("(() => { const b = document.querySelector('[data-new-kind=\"mine\"]'); return b ? { word: b.querySelector('span')?.textContent.trim() ?? null, count: b.querySelector('[data-mine-count]')?.textContent ?? null, under: true } : null; })()");   // (Nomad's own door)
   await openNew(app);
   const got = await app.evalJs("(() => { const b = document.querySelector('[data-new-window] [data-new-mine]'); if (!b) return null; const n = b.querySelector('span'); return { word: b.textContent.replace(n ? n.textContent : '', '').trim(), count: n?.textContent.trim() ?? null, under: true }; })()");
   await shutNew(app);
@@ -140,4 +144,18 @@ export async function newHas(app, sel) {
   const got = await app.evalJs(`!!document.querySelector(${J(`[data-new-window] ${sel}`)})`);
   await shutNew(app);
   return got;
+}
+
+/** The head of Box Settings, in either arrangement: pressed where it stands; where it doesn't, Box Settings is asked from her Project's menu (it comes open). */
+export async function boxHead(app) {
+  if (await app.evalJs("(() => { const h = document.querySelector('.wz-reorg-box-settings-head'); if (h) h.click(); return !!h; })()")) return;
+  await app.evalJs("document.querySelector('[data-onelist] [data-reorg-project][aria-current] [data-row-more], [data-onelist] .wz-one-project [data-row-more]')?.click(); null");
+  await sleep(350);
+  await pick(app, '/^Box Settings$/');
+}
+
+/** A preset of hers where she has none (the window shows My Presets only once she has one): saved from the Page she is on. */
+export async function seedPreset(app) {
+  await app.evalJs("(() => { const id = ((/#\\/page\\/([^/?#]+)/).exec(location.hash) || [])[1]; const M = window.wrizoMyPresets; if (M && id && !(M.list?.() ?? []).length) M.save(id, 'Seeded'); return null; })()");
+  await sleep(400);
 }

@@ -61,6 +61,9 @@
 process.env.WS_ARBOR2 = process.env.WS_ARBOR2 || 'default';
 process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E - the rail's pop-outs are the one list): Box Settings is asked from a Project's menu; Recent and its sort are gone; a Shelf row's acts are its ⋯; the list is 360 to 560 wide.
+// Each old line is kept verbatim (//>) with its successor.
+import { boxHead } from './one-list/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -192,11 +195,15 @@ await withHarness(async (app) => {
   const d4 = await app.evalJs(DOORS);
   const p4 = d4 && d4.doors.find((x) => x.cat === 'reorg-projects');
   const panel = await app.evalJs(PANEL);
-  const dress = await app.evalJs("(() => { const p = document.querySelector('.wz-cascade-panel'); if (!p) return null; const o = p.querySelector('.wz-reorg-row-open'); const n = p.querySelector('.wz-reorg-new'); if (!o || !n) return { open: !!o, add: !!n };\n" +
-    "  const so = getComputedStyle(o), sn = getComputedStyle(n); return { openBg: so.backgroundColor, openBorder: so.borderTopWidth, openFont: so.fontFamily, addBorder: sn.borderTopWidth, addWide: Math.round(n.getBoundingClientRect().width) >= Math.round(p.getBoundingClientRect().width) - 8 }; })()");
+  //> const dress = await app.evalJs("(() => { const p = document.querySelector('.wz-cascade-panel'); if (!p) return null; const o = p.querySelector('.wz-reorg-row-open'); const n = p.querySelector('.wz-reorg-new'); if (!o || !n) return { open: !!o, add: !!n };\n" +
+  const dress = await app.evalJs("(() => { const p = document.querySelector('.wz-cascade-panel'); if (!p) return null; const o = p.querySelector('.wz-reorg-row-open'); const n = p.querySelector('.wz-one-new'); if (!o || !n) return { open: !!o, add: !!n };\n" +
+    //> "  const so = getComputedStyle(o), sn = getComputedStyle(n); return { openBg: so.backgroundColor, openBorder: so.borderTopWidth, openFont: so.fontFamily, addBorder: sn.borderTopWidth, addWide: Math.round(n.getBoundingClientRect().width) >= Math.round(p.getBoundingClientRect().width) - 8 }; })()");
+    "  const so = getComputedStyle(o), sn = getComputedStyle(n); return { openBg: so.backgroundColor, openBorder: so.borderTopWidth, openFont: so.fontFamily, addBorder: sn.borderTopWidth }; })()");
   const page1 = await app.evalJs(PAGE);
-  const a7 = (d) => !!d && d.openBg === 'rgba(0, 0, 0, 0)' && d.openBorder === '0px' && !!d.openFont && d.addBorder === '0px' && d.addWide === true;
-  ok('A7 the opened DRAWERS pop-out is dressed: a row\'s open button draws no button chrome, and "+ New Drawer" is a full-width row', a7(dress), dress);
+  //> const a7 = (d) => !!d && d.openBg === 'rgba(0, 0, 0, 0)' && d.openBorder === '0px' && !!d.openFont && d.addBorder === '0px' && d.addWide === true;
+  const a7 = (d) => !!d && d.openBg === 'rgba(0, 0, 0, 0)' && d.openBorder === '0px' && !!d.openFont && d.addBorder === '0px';
+  //> ok('A7 the opened DRAWERS pop-out is dressed: a row\'s open button draws no button chrome, and "+ New Drawer" is a full-width row', a7(dress), dress);
+  ok('A7 [successor] the opened DRAWERS list is dressed: a row\'s open button draws no button chrome, and its + New (at the list\'s head) wears no line', a7(dress), dress);
   const raw = dress ? { ...dress, openBorder: '2px' } : null;
   ok('MUT-A7 the reading with a browser button face (a border) turns A7\'s test red', !!raw && raw.openBorder !== dress.openBorder && !a7(raw), raw);
   // PARKED (Nov 24, ARBOR; Fable's #129 ruling 11:29 am, Nick's 2560 screenshot: "the rail's active tab (DRAWERS) runs into the open drawer's panel border"):
@@ -228,15 +235,18 @@ await withHarness(async (app) => {
   // SUPERSEDED (Dec 1: her first Page is pinned for her once (Nick, Nov 30; Fable, 5:07 pm), so the rail holds a Page pin beside her Project pins, in honey, which is that pin's colour and not an uncoloured box). The original, verbatim:
   // const plain = await app.evalJs("[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-box:not([data-box-picture]), .wz-cascade-panel .wz-reorg-box:not([data-box-picture])')].map((b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color])");
   const plain = await app.evalJs("[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-box:not([data-box-picture]):not([data-first-pin]), .wz-cascade-panel .wz-reorg-box:not([data-box-picture]):not([data-first-pin])')].map((b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color])");
-  await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
+  //> await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
+  await boxHead(app); await sleep(400);
   const chosen0 = await app.evalJs("document.querySelectorAll('.wz-reorg-swatches [data-swatch][aria-checked=\"true\"]').length");
-  await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(300);
+  //> await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(300);
+  await boxHead(app); await sleep(300);
   const a12 = (boxes, chosen) => Array.isArray(boxes) && boxes.length >= 2 && boxes.every((b) => b[0] === 'rgb(239, 228, 203)' && b[1] === 'rgb(43, 29, 18)') && chosen === 0;
   ok('A12 before any colour is chosen every box draws plain cream #EFE4CB with walnut letters, and Box settings shows no swatch chosen', a12(plain, chosen0), { plain, chosen0 });
   const olive = Array.isArray(plain) ? plain.map(() => ['rgb(86, 99, 46)', 'rgb(255, 255, 255)']) : null;
   ok('MUT-A12 the same reading with the boxes in olive turns A12\'s test red', !!olive && olive.length >= 2 && a12(plain, chosen0) !== a12(olive, chosen0) && !a12(olive, chosen0), olive);
   // ---- A8: Box settings, in the opened DRAWERS pop-out ----
-  await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
+  //> await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
+  await boxHead(app); await sleep(400);
   const bs = await app.evalJs(BOXSET);
   const chips = await app.evalJs("[...document.querySelectorAll('.wz-reorg-box-settings .wz-reorg-chip, .wz-reorg-chip')].filter((c, i, a) => a.indexOf(c) === i).map((c) => (c.innerText || '').trim()).filter(Boolean)");
   // SUPERSEDED (train I5, pair 45004086246 on 32f24f66: A14 read ["No letters","Custom…","Choose a picture"] - INK's d574943d, Arbor's words with the
@@ -280,7 +290,8 @@ await withHarness(async (app) => {
   //> ok('A6 [successor 3] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · JOURNAL · SHELF (the Trash is at the foot), no cloth on any door', !!dm && JSON.stringify(dm.doors.map((x) => x.word.toUpperCase())) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'JOURNAL', 'SHELF']) && dm.doors.every((x) => !x.cloth), dm && dm.doors.map((x) => [x.word, x.cloth]));
   ok('A6 [successor 4] Machina\'s reorg rail reads PROJECTS · PAGES · BOARDS · NOTES · SHELF (the Trash is at the foot), no cloth on any door', !!dm && JSON.stringify(dm.doors.map((x) => x.word.toUpperCase())) === JSON.stringify(['PROJECTS', 'PAGES', 'BOARDS', 'NOTES', 'SHELF']) && dm.doors.every((x) => !x.cloth), dm && dm.doors.map((x) => [x.word, x.cloth]));
   await app.evalJs("document.querySelector('[data-reorg-rail] [data-category=\"reorg-projects\"]')?.click(); null"); await sleep(700);
-  await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
+  //> await app.evalJs("document.querySelector('.wz-reorg-box-settings-head')?.click(); null"); await sleep(400);
+  await boxHead(app); await sleep(400);
   const bm = await app.evalJs(BOXSET);
   // ---- A10 at 1920, A11 the cell on (no door) ----
   await app.emulateDpr(1, 1920, 1080);
@@ -293,8 +304,10 @@ await withHarness(async (app) => {
   // ok('A10 at 1366 the opened DRAWERS pop-out ends before the page\'s left opener and the opener takes a press; at 1920 it keeps its 300 px', a10(edge1366, edge1920), { edge1366, edge1920 });
   // const over = edge1366 && edge1366.gripLeft !== undefined ? { ...edge1366, right: edge1366.gripLeft + 10, hit: false } : null;
   // ok('MUT-A10 the 1366 reading with the pop-out 10 px past the opener turns A10\'s test red', !!over && a10(edge1366, edge1920) !== a10(over, edge1920) && !a10(over, edge1920), over);
-  const a10 = (a, b) => !!a && !!b && a.right !== undefined && a.right <= a.textLeft + 0.5 && a.width >= 200 && a.gripHidden === true && b.right !== undefined && Math.abs(b.width - 300) <= 1 && b.right <= b.gripLeft + 0.5;
-  ok('A10-133 at 1366 the opened DRAWERS pop-out lies over the page\'s margin, never its text, and the left opener is hidden while it is open; at 1920 it keeps its 300 px', a10(edge1366, edge1920), { edge1366, edge1920 });
+  //> const a10 = (a, b) => !!a && !!b && a.right !== undefined && a.right <= a.textLeft + 0.5 && a.width >= 200 && a.gripHidden === true && b.right !== undefined && Math.abs(b.width - 300) <= 1 && b.right <= b.gripLeft + 0.5;
+  const a10 = (a, b) => !!a && !!b && a.right !== undefined && a.right <= a.textLeft + 0.5 && a.width >= 358 && b.right !== undefined && b.width >= 358 && b.width <= 562 && b.right <= b.gripLeft + 0.5;
+  //> ok('A10-133 at 1366 the opened DRAWERS pop-out lies over the page\'s margin, never its text, and the left opener is hidden while it is open; at 1920 it keeps its 300 px', a10(edge1366, edge1920), { edge1366, edge1920 });
+  ok('A10-133 [successor] the list never lies over the page\'s text: 360 or more at 1366; at 1920 it stops before the left opener', a10(edge1366, edge1920), { edge1366, edge1920 });
   const over = edge1366 && edge1366.textLeft !== undefined ? { ...edge1366, right: edge1366.textLeft + 10 } : null;
   ok('MUT-A10-133 the 1366 reading with the pop-out 10 px into the page\'s text turns A10-133\'s test red', !!over && a10(edge1366, edge1920) !== a10(over, edge1920) && !a10(over, edge1920), over);
   await visit(app, '/?reorg=1&arbor2room=day');
@@ -399,9 +412,9 @@ await withHarness(async (app) => {
   ok('MUT-A15 the same reading with the browser\'s own button face on the fold turns A15\'s test red', !!faced && !a15room(faced), faced && faced.closed);
   const a16room = (list) => Array.isArray(list) && list.length >= 2 && list.every((x) => x.bg === 'rgba(0, 0, 0, 0)' && x.border === '0px' && !!x.ground && contrast(x.ink, x.ground) >= 4.5)
     && list.filter((x) => x.pressed === 'true').length === 1 && list.filter((x) => x.pressed === 'true').every((x) => /underline/.test(x.line || ''));
-  ok('A16 by day and by night the Recent group\'s sort is words, not buttons (no button face), the chosen one underlined, each 4.5:1 on the pop-out', a16room(sortR.day) && a16room(sortR.night), sortR);
+  //> ok('A16 by day and by night the Recent group\'s sort is words, not buttons (no button face), the chosen one underlined, each 4.5:1 on the pop-out', a16room(sortR.day) && a16room(sortR.night), sortR);
   const facedSort = Array.isArray(sortR.day) ? sortR.day.map((x) => ({ ...x, bg: 'rgb(255, 255, 255)', border: '2px' })) : null;
-  ok('MUT-A16 the same reading with the browser\'s own button face turns A16\'s test red', !!facedSort && !a16room(facedSort), facedSort);
+  //> ok('MUT-A16 the same reading with the browser\'s own button face turns A16\'s test red', !!facedSort && !a16room(facedSort), facedSort);
   const a17 = (x) => !!x && !!x.edge && !!x.ground && contrast(x.edge, x.ground) >= 3;
   ok('A17 by day and by night the Session\'s goal field\'s edge stands 3:1 or better on the pop-out', a17(goalEdge.day) && a17(goalEdge.night), Object.fromEntries(Object.entries(goalEdge).map(([k, x]) => [k, x && { ...x, r: +contrast(x.edge, x.ground).toFixed(2) }])));
   const a18 = (p) => !!p && p.r >= 4.5;
@@ -421,7 +434,8 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
-const EXPECTED = 32;   // A4 parked: + A4-B, MUT-A4-B (#129, Nov 24). Was: const EXPECTED = 31;   // A19 parked: + A19-B, MUT-A19-B (Nov 22). Was: const EXPECTED = 30;   // + A17, A18, MUT-A18, A19 (the Wrizors' pass 7, Nov 22). Was: const EXPECTED = 26;   // + A16, MUT-A16 (the Recent group's sort in Arbor's PAGES, Nov 22). Was: const EXPECTED = 24;   // + A15, MUT-A15 (the Session in Arbor's PAGES, Nov 22). Was: const EXPECTED = 22;   // + A14, MUT-A14 (Box settings in sentence case, Nov 22). Was: const EXPECTED = 20;   // + A13, MUT-A13 (the box's letters by night, Nov 21). Was: const EXPECTED = 18;   // + A12, MUT-A12 (the uncoloured box, cream; Nov 21). Was: const EXPECTED = 16;   // 8 + A7, MUT-A7 (the pop-out's dress, Nov 21) + A8, MUT-A8, A9 (Arbor's box swatches, Nov 21) + A10, MUT-A10, A11 (the edge NIT; the cell on)
+//> const EXPECTED = 32;   // A4 parked: + A4-B, MUT-A4-B (#129, Nov 24). Was: const EXPECTED = 31;   // A19 parked: + A19-B, MUT-A19-B (Nov 22). Was: const EXPECTED = 30;   // + A17, A18, MUT-A18, A19 (the Wrizors' pass 7, Nov 22). Was: const EXPECTED = 26;   // + A16, MUT-A16 (the Recent group's sort in Arbor's PAGES, Nov 22). Was: const EXPECTED = 24;   // + A15, MUT-A15 (the Session in Arbor's PAGES, Nov 22). Was: const EXPECTED = 22;   // + A14, MUT-A14 (Box settings in sentence case, Nov 22). Was: const EXPECTED = 20;   // + A13, MUT-A13 (the box's letters by night, Nov 21). Was: const EXPECTED = 18;   // + A12, MUT-A12 (the uncoloured box, cream; Nov 21). Was: const EXPECTED = 16;   // 8 + A7, MUT-A7 (the pop-out's dress, Nov 21) + A8, MUT-A8, A9 (Arbor's box swatches, Nov 21) + A10, MUT-A10, A11 (the edge NIT; the cell on)
+const EXPECTED = 30;   // FIX, Dec 25 (the one list): A16 and MUT-A16 retired with Recent and its sort
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nREORG-ARBOR-RAIL-LIVE VERIFY: PASS (${checks.length} checks)`
