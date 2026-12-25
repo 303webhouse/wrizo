@@ -1,7 +1,7 @@
 // A FACE THAT ARRIVES LATE (FIX; Fable, Dec 25, 9:51: "on a cold start in Flux the page break is measured before the face has arrived, and falls eleven letters off until the Page is opened again").
 // The breaks are measured; then a much wider face arrives under the very name the Page is set in. She sees her lines wrap anew, so the breaks must be measured again: they move.
 //   L1  premise: the Page has its breaks
-//   L2  premise: the late face really changed how her words stand (the text grew taller)
+//   L2  premise: the late face really is the face the breaks are laid in (ten thin letters draw much wider)
 //   L3  the breaks are measured again: the first break falls earlier, without the Page being opened again
 // Revise, 1366 x 768, Machina and Flux. Run: node scripts/harness/fix-late-face-dec25.mjs   (the Actions harness, or a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
@@ -30,16 +30,17 @@ try {
       await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 25000 });
       await app.waitFor("!!window.wrizoPageBreaks && window.wrizoPageBreaks().breaks.length > 0", { label: 'the breaks', timeout: 20000 }).catch(() => {});
       await sleep(2000);
-      const read = () => ev("(() => { const e = document.querySelector('.forward-only-editor'); const s = window.wrizoPageBreaks ? window.wrizoPageBreaks() : { breaks: [] }; return { breaks: s.breaks, tall: e.scrollHeight, family: getComputedStyle(e).fontFamily }; })()");
+      // the breaks are the FILE's: they are laid in a hidden copy that wears the file's own face, not the screen's - so the late face is given that name
+      const read = () => ev("(() => { const s = window.wrizoPageBreaks ? window.wrizoPageBreaks() : { breaks: [] }; const host = [...document.querySelectorAll('.wz-letter-measure, .wz-letter-measure *')].find((e) => e.style.fontFamily); const family = host ? host.style.fontFamily : null; let wide = null; if (family) { const p = document.createElement('span'); p.style.cssText = 'position:absolute;left:-9999px;top:0;white-space:pre;font-size:100px'; p.style.fontFamily = family; p.textContent = 'iiiiiiiiii'; document.body.appendChild(p); wide = Math.round(p.getBoundingClientRect().width); p.remove(); } return { breaks: s.breaks, family, wide }; })()");
       const before = await read();
       ok(`L1 ${T} the Page has its breaks`, before.breaks.length > 0, before);
       // a wide face, late, under the name the Page is set in (a face of the app's set wins over the machine's own of that name)
-      const late = await ev(`(async () => { const name = ${JSON.stringify(before.family)}.split(',')[0].trim().replace(/^["']|["']$/g, '');
+      const late = await ev(`(async () => { const name = ${JSON.stringify(before.family)}.split(',').map((x) => x.trim().replace(/^["']|["']$/g, '')).find(Boolean);
         const f = new FontFace(name, "local('DejaVu Sans Mono'), local('Liberation Mono'), local('Courier New'), local('Consolas')");
         document.fonts.add(f); try { await f.load(); } catch (e) { return { name, error: String(e) }; } return { name, status: f.status }; })()`);
       await sleep(3500);
       const after = await read();
-      ok(`L2 ${T} the late face changed how her words stand: the text grew taller`, late.status === 'loaded' && after.tall > before.tall + 40, { late, before: before.tall, after: after.tall });
+      ok(`L2 ${T} the late face is the file's own face now: ten thin letters draw wider`, late.status === 'loaded' && after.wide > before.wide * 1.5, { late, before: before.wide, after: after.wide, family: before.family });
       ok(`L3 ${T} the breaks are measured again: the first falls earlier, the Page not opened again`, after.breaks.length >= before.breaks.length && after.breaks[0] < before.breaks[0] - 20, { before: before.breaks, after: after.breaks });
     }
   });
