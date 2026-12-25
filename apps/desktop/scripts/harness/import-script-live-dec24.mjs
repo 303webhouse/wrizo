@@ -2,6 +2,7 @@
 //   G1  script.fountain from her Project: the file, what stays behind counted, two speaking at once said, "A new Doc", scenes, pages, who speaks most; nothing written before the press
 //   G2  one press makes a screenplay Doc with its Title Page and one script Section, each line its own kind
 //   G3  Open goes to the script's own editor, her lines on the sheet
+//   GN  her Names tab is full the moment it opens: who speaks, from her own lines
 //   G4  Undo takes all of it back
 //   G5  into a screenplay she chose: "Into" it, its Title Page kept (and said so), the new Section after hers
 //   G6  a Final Draft file with two acts: a row for each, "Make 2 Sections"
@@ -22,7 +23,7 @@ const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fix = (name) => path.join(HERE, 'fixtures', 'import', name);
-const NAMES = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G0'];
+const NAMES = ['G1', 'G2', 'G3', 'GN', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  :: ' + c.detail.slice(0, 900)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -124,6 +125,15 @@ await withHarness(async (app) => {
   await sleep(900);
   await frame('script-opened-machina-night-2560');
   ok('G3 Open goes to the script’s own editor, her lines on the sheet', onSheet && J(shown.map((x) => x.trim().toUpperCase())) === J(['FADE IN:', 'EXT. QUAY - DUSK', 'THE BOATS COME IN ONE BY ONE. MAREN (40S) COUNTS THEM.']), { shown, hash: await ev('location.hash') });
+
+  // GN (the brief: "Her Names tab is full the moment it opens")
+  const door = await ev("(() => { const g = document.querySelector('.wz-sliver-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-sliver-grip' : '.nomad-door[data-side=\"left\"]'; })()");
+  if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(door, 900);
+  await press('#wz-sliver-tab-names', 900);
+  await until("!!document.querySelector('[data-names-head=\"characters\"] [data-name-row]')", 'the names', 8000);
+  const names = await ev("[...document.querySelectorAll('[data-names-head=\"characters\"] [data-name-row]')].map((e) => e.getAttribute('data-name-row')).sort()");
+  await frame('script-names-machina-night-2560');
+  ok('GN her Names tab is full the moment it opens', J(names) === J(['JORY', 'MAREN']), { names });
 
   // G4: again, and Undo
   ids = await boot();
