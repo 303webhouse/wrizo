@@ -305,9 +305,12 @@ await withHarness(async (app) => {
   // const over = edge1366 && edge1366.gripLeft !== undefined ? { ...edge1366, right: edge1366.gripLeft + 10, hit: false } : null;
   // ok('MUT-A10 the 1366 reading with the pop-out 10 px past the opener turns A10\'s test red', !!over && a10(edge1366, edge1920) !== a10(over, edge1920) && !a10(over, edge1920), over);
   //> const a10 = (a, b) => !!a && !!b && a.right !== undefined && a.right <= a.textLeft + 0.5 && a.width >= 200 && a.gripHidden === true && b.right !== undefined && Math.abs(b.width - 300) <= 1 && b.right <= b.gripLeft + 0.5;
-  const a10 = (a, b) => !!a && !!b && a.right !== undefined && a.right <= a.textLeft + 0.5 && a.width >= 358 && b.right !== undefined && b.width >= 358 && b.width <= 562 && b.right <= b.gripLeft + 0.5;
+  //> const a10 = (a, b) => !!a && !!b && a.right !== undefined && a.right <= a.textLeft + 0.5 && a.width >= 358 && b.right !== undefined && b.width >= 358 && b.width <= 562 && b.right <= b.gripLeft + 0.5;
+  // SUPERSEDED (FIX, Dec 25; Fable, 6:11 am: above 1600 the page never moves for a menu; the list is 320 to 560 and only under 320 may lie over the margin)
+  const a10 = (a, b) => !!a && !!b && a.right !== undefined && a.right <= a.textLeft + 0.5 && a.width >= 358 && b.right !== undefined && b.width >= 318 && b.width <= 562 && b.right <= b.textLeft + 0.5;
   //> ok('A10-133 at 1366 the opened DRAWERS pop-out lies over the page\'s margin, never its text, and the left opener is hidden while it is open; at 1920 it keeps its 300 px', a10(edge1366, edge1920), { edge1366, edge1920 });
-  ok('A10-133 [successor] the list never lies over the page\'s text: 360 or more at 1366; at 1920 it stops before the left opener', a10(edge1366, edge1920), { edge1366, edge1920 });
+  //> ok('A10-133 [successor] the list never lies over the page\'s text: 360 or more at 1366; at 1920 it stops before the left opener', a10(edge1366, edge1920), { edge1366, edge1920 });
+  ok('A10-134 [successor] the list never lies over the page\'s text: 360 or more at 1366; 320 to 560 at 1920', a10(edge1366, edge1920), { edge1366, edge1920 });
   const over = edge1366 && edge1366.textLeft !== undefined ? { ...edge1366, right: edge1366.textLeft + 10 } : null;
   ok('MUT-A10-133 the 1366 reading with the pop-out 10 px into the page\'s text turns A10-133\'s test red', !!over && a10(edge1366, edge1920) !== a10(over, edge1920) && !a10(over, edge1920), over);
   await visit(app, '/?reorg=1&arbor2room=day');
