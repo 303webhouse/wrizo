@@ -142,8 +142,12 @@ await check('D3', async () => {
   const { plan } = await open('story.docx'), want = expected['story.docx'], v = against(plan, want);
   const looks = Object.entries(want.styles).every(([k, list]) => list.every((s) => v.looks[k].includes(s)));
   const lists = v.bullets === want.lists.bullets && v.numbered.length === want.lists.numbered && v.numbered[0] === want.lists.numberedStartsAt;
-  ok('D3', plan.tables === want.tables && plan.pictures === want.pictures && lists && looks && sorted(behindOf(plan)) === sorted(wantBehind(want)),
-    { tables: plan.tables, pictures: plan.pictures, bullets: v.bullets, numbered: v.numbered, looks: v.looks, behind: plan.behind });
+  // signed out she cannot keep a picture: it is counted as staying behind, and its caption still comes as words
+  const out = P.planImport((await open('story.docx')).read, 'story.docx', { keepPictures: false });
+  const said = out.sections.flatMap((s) => view(s).lines).join('\n'), had = plan.sections.flatMap((s) => s.pictures).flatMap((p) => p.caption ? [p.caption] : []);
+  const unkept = out.pictures === 0 && out.behind.pictures === plan.behind.pictures + plan.pictures && had.length > 0 && had.every((c) => said.includes(seen(c))) && !out.sections.some((s) => /\u0001/.test(s.text));
+  ok('D3', unkept && plan.tables === want.tables && plan.pictures === want.pictures && lists && looks && sorted(behindOf(plan)) === sorted(wantBehind(want)),
+    { tables: plan.tables, pictures: plan.pictures, bullets: v.bullets, numbered: v.numbered, looks: v.looks, behind: plan.behind, out: [out.pictures, out.behind.pictures, had] });
 });
 for (const [id, name] of [['D4', 'google-docs.docx'], ['D5', 'scrivener.docx']]) {
   await check(id, async () => {
