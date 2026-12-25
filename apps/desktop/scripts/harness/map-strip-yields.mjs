@@ -59,7 +59,11 @@ await withHarness(async (app) => {
     await until("!!document.querySelector('.board-canvas') && !!document.querySelector('[data-map-look-door]') && !document.querySelector('.wz-splash')", 'the Board', 30000);
     await sleep(1400);   // the Map opens its own menu a moment after it is on the screen
   };
-  const menuOpen = () => q("!!document.querySelector('.wz-sliver[data-open=\"true\"]')");
+  // PARKED (MAPS, Dec 25, the menus joined: on a Board in Machina, Arbor and Flux the menus are opened by the Board's own squares and the old handle is gone; Fable, 9:22 am), verbatim:
+  //>const menuOpen = () => q("!!document.querySelector('.wz-sliver[data-open=\"true\"]')");
+  const menuOpen = () => q("!!document.querySelector('.wz-sliver[data-open=\"true\"], .wz-tutor-panel[data-open=\"true\"]')");
+  // one menu opened as she would: the Bring In square on the right where the Board has its squares, the old handle where it has none
+  const openMenu = async () => { if (await at('[data-board-edge="bring"]')) await press('[data-board-edge="bring"]'); else await press('.wz-sliver-grip'); await sleep(700); };
   // what is laid over the map from outside it, and the filter's sign: read over the strip's own band of the map, before the strip is there
   const over = () => q(`(() => { const wrap = document.querySelector('.board-canvas-wrap'), map = wrap.parentElement, b = map.getBoundingClientRect(), band = Math.min(190, b.height), found = new Map();
     for (let y = b.top + 2; y < b.top + band; y += 8) for (let x = b.left + 2; x < Math.min(b.right, innerWidth) - 2; x += 8) {
@@ -80,7 +84,7 @@ await withHarness(async (app) => {
   const lum = async (s) => { const png = await app.screenshot(); return q(`(async () => { const i = new Image(); i.src = 'data:image/png;base64,${png}'; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0);
     const d = x.getImageData(${Math.round(s.l + 4)}, ${Math.round(s.t + 4)}, 1, 1).data; return Math.round(0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2]); })()`); };
   // the Board's menu shut by whatever the theme gives: its grip, then Esc, then the grip's own press
-  const shutMenu = async () => { if (await menuOpen()) { await press('.wz-sliver-grip'); await sleep(600); } if (await menuOpen()) { await app.key('Escape'); await sleep(600); } if (await menuOpen()) { await q("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(600); } return !(await menuOpen()); };
+  const shutMenu = async () => { if (await q("!!document.querySelector('.wz-tutor-panel[data-open=\"true\"]')")) { await press('[data-board-edge="bring"]'); await sleep(600); } if (await menuOpen()) { await press('.wz-sliver-grip'); await sleep(600); } if (await menuOpen()) { await app.key('Escape'); await sleep(600); } if (await menuOpen()) { await q("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(600); } return !(await menuOpen()); };
   const edgesOf = (s) => ({ lit: (s?.edges || []).filter((e) => e.shadow && e.shadow !== 'none').map((e) => `${e.key}:${e.shows}`), flux: (s?.edges || []).filter((e) => e.shows === 'flux').map((e) => `${e.key}:${e.shows}`) });
   const crosses = (a, b) => a.l < b.r - 1 && a.r > b.l + 1 && a.t < b.b - 1 && a.b > b.t + 1;
 
@@ -90,7 +94,9 @@ await withHarness(async (app) => {
   for (const theme of themes) for (const [w, h] of sizes) {
     const tag = `${theme}-${w}`;
     await fresh(theme, w, h);
-    if (!(await menuOpen())) { await press('.wz-sliver-grip'); await sleep(700); }
+    // PARKED (MAPS, Dec 25, the same), verbatim:
+    //>if (!(await menuOpen())) { await press('.wz-sliver-grip'); await sleep(700); }
+    if (!(await menuOpen())) await openMenu();
     const menu = await menuOpen(), was = await over();
     await press('[data-map-look-door]');
     await drawn();
@@ -112,7 +118,11 @@ await withHarness(async (app) => {
     const full = await stripNow();
     const sign = await q(`(() => { const f = document.querySelector('[data-filter-funnel]'), s = document.querySelector('[data-map-strip]'); if (!f || !s) return null; const a = f.getBoundingClientRect(), m = s.parentElement.getBoundingClientRect(); return a.bottom > m.top + 1 && a.right > m.left ? { r: a.right - m.left } : null; })()`);
     const lead = full ? full.l - full.mapL : null;
-    Y3.push({ tag, shut, sign: sign && Math.round(sign.r), left: full && Math.round(lead), right: full && Math.round(full.mapR - full.r), pass: shut && !!full && (sign ? lead >= sign.r && lead <= sign.r + 10 : Math.abs(lead) <= 1) && full.mapR - full.r >= -1 && full.mapR - full.r <= 4 });
+    // PARKED (MAPS, Dec 25: the row of looks gives way to the Board's two right squares now; Fable's map-looks-room patch and his 9:22 am line), verbatim:
+    //>Y3.push({ tag, shut, sign: sign && Math.round(sign.r), left: full && Math.round(lead), right: full && Math.round(full.mapR - full.r), pass: shut && !!full && (sign ? lead >= sign.r && lead <= sign.r + 10 : Math.abs(lead) <= 1) && full.mapR - full.r >= -1 && full.mapR - full.r <= 4 });
+    const squares = await q("(() => { const e = document.querySelector('.wz-edge-right'); const r = e && e.getBoundingClientRect(); return r && r.width ? r.left : null; })()");
+    const short = full ? (squares !== null && squares < full.mapR ? squares - full.r : full.mapR - full.r) : null;
+    Y3.push({ tag, shut, sign: sign && Math.round(sign.r), left: full && Math.round(lead), right: full && Math.round(full.mapR - full.r), squares: squares && Math.round(squares), pass: shut && !!full && (sign ? lead >= sign.r && lead <= sign.r + 10 : Math.abs(lead) <= 1) && short >= -1 && short <= (squares !== null ? 8 : 4) });
     await app.key('Escape'); await sleep(400);
     await q("document.documentElement.setAttribute('data-room', 'light'); null");
     await sleep(500);
@@ -138,7 +148,9 @@ await withHarness(async (app) => {
   const of = (list) => list.filter((x) => !x.pass);
   ok('Y1: with a menu open, nothing laid over the map from outside it lies under the strip, nor the filter\'s sign (four themes, two sizes)', Y1.length === 8 && of(Y1).length === 0, of(Y1));
   ok('Y2: the strip is still whole - every sample in it or a scroll away - and the menu stays open beside it', Y2.length === 8 && of(Y2).length === 0, of(Y2));
-  ok('Y3: with no menu open the strip spans the map as before, short only of the filter\'s sign where it lies on the map', Y3.length === 8 && of(Y3).length === 0, of(Y3));
+  // PARKED (MAPS, Dec 25), verbatim:
+  //>ok('Y3: with no menu open the strip spans the map as before, short only of the filter\'s sign where it lies on the map', Y3.length === 8 && of(Y3).length === 0, of(Y3));
+  ok('Y3b: with no menu open the strip spans the map, short only of the filter\'s sign and the Board\'s own two squares', Y3.length === 8 && of(Y3).length === 0, of(Y3));
   ok('Y4: on a dark strip Flux\'s sample has a line of its own glow round it and no other sample has one; on a light strip none has', Y4.length === 16 && of(Y4).length === 0 && Y4.filter((x) => x.lum < 100).length >= 6 && Y4.filter((x) => x.lum >= 100).length >= 2, of(Y4).length ? of(Y4) : Y4.map((x) => `${x.tag}:${x.lum}:${x.lit}`));
   ok('Y5: with Flux open to her, the pixel drawn beside its sample on a dark strip is Flux\'s own cyan (Machina and Nomad)', Y5.length === 2 && of(Y5).length === 0, of(Y5).length ? of(Y5) : Y5.map((x) => `${x.tag}:${x.beside.join('/')}`));
   fs.writeFileSync(path.join(OUT, 'readings.json'), JSON.stringify({ Y1, Y2, Y3, Y4, Y5 }, null, 1));
@@ -146,6 +158,7 @@ await withHarness(async (app) => {
 
 let fails = 0;
 for (const c of checks) { if (!c.pass) fails += 1; console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 1400)}]`}`); }
-if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-STRIP-YIELDS PARKED: PASS (0 records) - a new file; it parks nothing of its own');
+// PARKED (MAPS, Dec 25, Y3 parked above), verbatim: if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-STRIP-YIELDS PARKED: PASS (0 records) - a new file; it parks nothing of its own');
+if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-STRIP-YIELDS PARKED: PASS (1 record) - Y3 as first written, kept above Y3b; it no longer runs');
 console.log(fails === 0 ? `\nMAP-STRIP-YIELDS VERIFY: PASS (${checks.length} checks)` : `\nMAP-STRIP-YIELDS VERIFY: FAIL - ${fails}/${checks.length} failed`);
 process.exit(fails === 0 && checks.length === 5 ? 0 : 1);

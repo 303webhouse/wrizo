@@ -61,7 +61,9 @@ async function open(app, id, { w = 1366, lift = 'plateau.back', arbor2 = true } 
   await sleep(900);
 }
 const drawer = async (app) => { if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); } };
-const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click(); null`); await sleep(500); };
+// PARKED, NOT DELETED (NOMAD, Dec 25: a press on the open menu's own icon shuts it). It stood as
+//> const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click(); null`); await sleep(500); };
+const tab = async (app, id) => { await app.evalJs(`(() => { const b = document.getElementById('wz-tutor-tab-${id}'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true')) b.click(); })(); null`); await sleep(500); };
 const rgb = (id) => CS('#wz-tutor-tab-' + id, ['background-color', 'z-index']);
 
 await withHarness(async (app) => {
