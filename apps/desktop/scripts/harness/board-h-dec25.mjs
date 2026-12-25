@@ -212,6 +212,8 @@ await withHarness(async (app) => {
     const had = (await stored('bh-plain')).filter((b) => b.kind === 'text').length;
     const seat = await ev("(() => { const s = [...document.querySelectorAll('[data-board-strip] [data-board-edge]')], rail = document.querySelector('[data-reorg-rail]')?.getBoundingClientRect(), cards = [...document.querySelectorAll('[data-sb-card], [data-outline-row]')].map((c) => c.getBoundingClientRect()); const hit = (r) => { const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h; }; return { ids: s.map((b) => b.getAttribute('data-board-edge')), reached: s.every((b) => b.contains(hit(b.getBoundingClientRect()))), clearOfRail: !rail || s.every((b) => b.getBoundingClientRect().left >= rail.right - 1), clearOfCards: s.every((b) => { const r = b.getBoundingClientRect(); return !cards.some((c) => r.left < c.right - 1 && r.right > c.left + 1 && r.top < c.bottom - 1 && r.bottom > c.top + 1); }), cards: cards.length }; })()");
     await press('[data-board-edge="card"]', `Card in the ${view}`); await sleep(700);
+    // SUCCESSOR (POLISH, Dec 25: a Card added from the Storyboard opens to be written in, so it is put away before the next square).
+    await esc(); await sleep(500);
     const now = (await stored('bh-plain')).filter((b) => b.kind === 'text').length;
     await press('[data-board-edge="preset"]', `Preset in the ${view}`); const wizard = await soft("!!document.querySelector('.deck-wizard-dialog')", `the presets in the ${view}`); await esc();
     await frame(`board-h-${view}-strip`);
