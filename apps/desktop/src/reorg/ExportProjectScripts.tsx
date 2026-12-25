@@ -6,7 +6,8 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow } from '../store/persistence';
 import { scriptPdf } from '../store/scriptPdf';
 import { scriptFile } from '../store/scriptExport';
-import { safeFileName, uniqueNames, zipStore } from '../store/zipStore';
+import { uniqueNames, zipStore } from '../store/zipStore';
+import { safeFilenameBase } from '../store/pageExport';
 import { triggerDownload } from '../store/download';
 import type { ProjectScript } from './publishProject';
 import { fileNameBase } from './exportMemory';
@@ -24,6 +25,9 @@ const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskT
 ];
 const SHEETFUL = 6000;   // characters: more than one drawn sheet ever shows
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
+
+/** A screenplay's file in the .zip wears its Doc's name, as her list says it, with the writer's own extension. */
+const entryName = (s: ProjectScript, writers: string, untitled: string): string => `${safeFilenameBase(s.name, untitled)}${writers.slice(writers.lastIndexOf('.'))}`;
 
 /** One screenplay's file in the chosen way, or the letters that stop its PDF. */
 type Made = { name: string; data: Uint8Array; titleUnread: boolean } | { missing: string[] };
@@ -44,10 +48,10 @@ interface Props {
   keysRef: MutableRefObject<((key: string, tag: string) => boolean) | null>; winRef: RefObject<HTMLDivElement>; scope?: ReactNode; onClose: () => void;
 }
 
-export default function ExportProjectScripts({ title, list, way0, keysRef, winRef, scope, onClose }: Props) {
+export default function ExportProjectScripts({ title, list, keysRef, winRef, scope, onClose }: Props) {
   const { t } = useDeskLexicon();
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());   // the screenplays she unticked
-  const [way, setWay] = useState<Way>(way0 === 'pdf' ? 'pdf-script' : 'fountain');
+  const [way, setWay] = useState<Way>('pdf-script');
   const [name, setName] = useState('');
   const [shut, setShut] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
@@ -68,10 +72,10 @@ export default function ExportProjectScripts({ title, list, way0, keysRef, winRe
     flushNow();
     if (way === 'pdf-script') {
       void scriptPdf(first.id, first.made ? 'script' : 'page').then((r) => {
-        if (live) setShown('missing' in r ? { way, name: '', missing: r.missing } : { way, name: r.filename, pages: r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] })) });
+        if (live) setShown('missing' in r ? { way, name: '', missing: r.missing } : { way, name: entryName(first, r.filename, t('reorgUntitled')), pages: r.pages.map((runs, i) => ({ runs, rules: [], images: r.images[i] })) });
       }, () => { if (live) setShown(null); });
     } else {
-      try { const f = scriptFile(first.id, way); setShown({ way, name: f.filename, content: f.content }); } catch { setShown(null); }
+      try { const f = scriptFile(first.id, way); setShown({ way, name: entryName(first, f.filename, t('reorgUntitled')), content: f.content }); } catch { setShown(null); }
     }
     return () => { live = false; };
   }, [way, first?.id]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -94,9 +98,9 @@ export default function ExportProjectScripts({ title, list, way0, keysRef, winRe
         const r = await make(s, w);
         if ('missing' in r) { setSaid(lettersSaid(r.missing)); return; }
         unread = unread || r.titleUnread;
-        made.push(r);
+        made.push({ name: entryName(s, r.name, t('reorgUntitled')), data: r.data });
       }
-      const names = uniqueNames(made.map((m) => safeFileName(m.name)));
+      const names = uniqueNames(made.map((m) => m.name));
       const zip = new Uint8Array(zipStore(made.map((m, i) => ({ name: names[i], data: m.data }))));
       const ok = triggerDownload(`${fileNameBase(typed, own, own)}.zip`, zip, 'application/zip');
       setSaid(t(ok ? (unread ? 'publishPdfNoTitle' : 'publishDownloadConfirm') : 'publishDownloadFailed'));

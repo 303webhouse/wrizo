@@ -2,6 +2,7 @@
 // together in one .zip. Machina at 2560 x 1250 first, then the other looks at 1366 x 768.
 //   PS1  a screenplay's window in such a Project offers This Project; it lists her screenplays in her list's order, the empty one off with its reason, and the three kinds
 //   PS2  Fountain: one .zip named for the Project, one file for each ticked screenplay, named for its Doc (a second of one name gets " (2)"), each with its own words alone, acts in order
+//        (the preview names the first of them as the .zip will)
 //   PS3  Final Draft: each entry is a .fdx that reads as Final Draft's XML
 //   PS4  PDF: each entry is a PDF
 //   PS5  an unticked screenplay stays out, and her typed name names the .zip
@@ -142,14 +143,15 @@ await withHarness(async (app) => {
   const fz = unzip(f.buf).map((e) => ({ name: e.name, method: e.method, text: e.data.toString('utf8') }));
   const by = (name) => fz.find((e) => e.name === name)?.text ?? '';
   const only = (text, mine, others) => mine.every((x, i) => text.includes(x) && (i === 0 || text.indexOf(mine[i - 1]) < text.indexOf(x))) && others.every((x) => !text.includes(x));
-  const cold = fz.find((e) => e.text.includes('A lamp goes out.'));
+  const shown = await ev("document.querySelector('[data-export-first-file]')?.getAttribute('data-export-first-file') ?? null");
   ok('PS2 Fountain: one .zip named for the Project, a file for each ticked screenplay named for its Doc, each with its own words alone, acts in order',
-    f.name === 'The Tide Plays.zip' && fz.length === 4 && fz.every((e) => e.method === 0 && e.name.endsWith('.fountain'))
+    f.name === 'The Tide Plays.zip' && shown === 'Cold Open.fountain' && fz.every((e) => e.method === 0)
+      && J(fz.map((e) => e.name)) === J(['Cold Open.fountain', 'The Ninth Boat.fountain', 'Harbour Scenes.fountain', 'Harbour Scenes (2).fountain'])
       && only(by('The Ninth Boat.fountain'), ['# Act One', 'Mara counts the hulls.', '# Act Two', 'Jory comes along the quay.'], ['Salt on every beam.', 'A lamp goes out.'])
       && only(by('Harbour Scenes.fountain'), ['INT. NET LOFT - DAY', 'Salt on every beam.'], ['The bell is wrapped', 'Mara'])
       && only(by('Harbour Scenes (2).fountain'), ['The bell is wrapped in cloth.'], ['Salt on every beam.'])
-      && !!cold && only(cold.text, ['EXT. SEA WALL - NIGHT', 'A lamp goes out.'], ['Mara', 'Jory']),
-    { name: f.name, entries: fz.map((e) => e.name), boat: by('The Ninth Boat.fountain').slice(0, 300) });
+      && only(by('Cold Open.fountain'), ['EXT. SEA WALL - NIGHT', 'A lamp goes out.'], ['Mara', 'Jory']),
+    { name: f.name, shown, entries: fz.map((e) => e.name), boat: by('The Ninth Boat.fountain').slice(0, 300) });
 
   // ---- PS3: Final Draft ----
   const x = await go('fdx');
