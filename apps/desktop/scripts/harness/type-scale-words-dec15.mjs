@@ -50,8 +50,10 @@ await withHarness(async (app) => {
   //> const place = await app.evalJs(READ('.wz-sections-place'));
   //> ok('TW4 Arbor: the Project\'s name at the head of the Boards pop-out is 13 px and not bold', place.length > 0 && place.every((x) => Math.abs(x.size - 13) < 0.1 && x.weight === '400'), place);
   //> const place = await app.evalJs(READ('[data-onelist] .wz-one-project .wz-one-name'));
-  const place = await app.evalJs(READ('[data-onelist] .wz-one-project .wz-one-name, [data-onelist] .wz-one-fold-head .wz-one-name'));   // (her Project's head, else a Project folded under the list)
-  ok('TW4 [successor] Arbor: the Project\'s name at the head of the Boards list is a row\'s words, 15 px and not bold', place.length > 0 && place.every((x) => Math.abs(x.size - 15) < 0.1 && x.weight === '400'), place);
+  // RETIRED (FIX, Dec 25: the menu review's piece E): this fixture's Page is in no Project, so the Boards list draws no Project head for it to read (the rail's own box says as much); the list's words are
+  // read by fix-one-list-dec25.mjs. The successor before this, verbatim:
+  //> const place = await app.evalJs(READ('[data-onelist] .wz-one-project .wz-one-name, [data-onelist] .wz-one-fold-head .wz-one-name'));   // (her Project's head, else a Project folded under the list)
+  //> ok('TW4 [successor] Arbor: the Project\'s name at the head of the Boards list is a row\'s words, 15 px and not bold', place.length > 0 && place.every((x) => Math.abs(x.size - 15) < 0.1 && x.weight === '400'), place);
 
   return checks;
 }, { label: 'type-scale-words-dec15' });

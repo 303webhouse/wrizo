@@ -110,7 +110,7 @@ function BoardConnectedRow({ row, onOpenContents, onTravel }: { row: ConnectedBo
   );
 }
 
-export function PlanPanel({ subject, project, navigate, openSurvey, travelFromCascade, inList }: CascadeContext & { inList?: boolean }) {
+export function PlanPanel({ subject, project, navigate, openSurvey, travelFromCascade, inList, zoneOnly }: CascadeContext & { inList?: boolean; zoneOnly?: boolean }) {
   const { t } = useDeskLexicon();
 
   // the connections are computed before the no-project fork so both branches render them; no connections means no zone at all, never an empty one [CascadePanels §11]
@@ -140,6 +140,7 @@ export function PlanPanel({ subject, project, navigate, openSurvey, travelFromCa
 
   // the Boards tab mirrors the Pages pop-out (SectionsPopout in boards mode); the connected-boards zone stays here as a bridge, and is absent when there is nothing to show [CascadePanels §14]
   void project;
+  if (zoneOnly) return <>{zone}</>;   // (the one list, for a Page in no Project: the boards stand in the list's own folds)
   return (
     <SectionsPopout view="boards" inList={inList} currentId={subject.entry.id} navigate={navigate} journalLabel={t('drawerPlaceJournal')} zone={zone} />
   );

@@ -179,10 +179,10 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
       ) : at === 'boards' ? (
         <div className="wz-one-pages">
           {head(false)}
-          <div className="wz-one-held"><PlanPanel {...ctx} inList /></div>
+          <div className="wz-one-held"><PlanPanel {...ctx} inList zoneOnly={!project} /></div>
           <ul className="wz-one-folds">
             {others.filter((p) => boardsOf(p.id).length).map((p) => <Fold key={p.id} id={p.id} name={p.name} right={w.count(boardsOf(p.id).length, 'olBoardOne', 'olBoardMany')} open={openFold === p.id} onToggle={() => setOpenProject(openFold === p.id ? null : p.id)} projectId={p.id} menu={foldMenu(p)}>{() => boardsOf(p.id).map(entryRow)}</Fold>)}
-            {project && unfiledBoards.length > 0 && <Fold id="none" name={t('olNotIn')} right={w.count(unfiledBoards.length, 'olBoardOne', 'olBoardMany')} open={openFold === 'none'} onToggle={() => setOpenProject(openFold === 'none' ? null : 'none')}>{() => unfiledBoards.map(entryRow)}</Fold>}
+            {unfiledBoards.length > 0 && <Fold id="none" name={t('olNotIn')} right={w.count(unfiledBoards.length, 'olBoardOne', 'olBoardMany')} open={openFold === 'none'} onToggle={() => setOpenProject(openFold === 'none' ? null : 'none')}>{() => unfiledBoards.map(entryRow)}</Fold>}
           </ul>
         </div>
       ) : at === 'shelf' ? (
