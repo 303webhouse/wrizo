@@ -1,0 +1,26 @@
+parked 12: success lines 111/111 | CLEAN — tree=192bb32c1 bundle=index-DiMzrbmE.js/2908778b
+parked 5: failure lines 111/111 | NOT CLEAN — tree=192bb32c1 bundle=index-DiMzrbmE.js/2908778b
+     FAIL marks-tip0-dec23.mjs :: MARKS-TIP0-DEC23 VERIFY: FAIL - 1/75 failed
+     FAIL nomad-land-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-LAND VERIFY: FAIL (1 of 6)
+     FAIL size-s0-dec18.mjs :: SIZE-S0-DEC18 VERIFY: FAIL (1 of 27)
+parked 10: failure lines 111/111 | NOT CLEAN — tree=192bb32c1 bundle=index-DiMzrbmE.js/2908778b
+     FAIL flux-icons-dec4.mjs :: FLUX-ICONS-DEC4 VERIFY: FAIL (18/21 checks)
+     FAIL silhouettes-tray-live-dec23.mjs :: SILHOUETTES-TRAY-LIVE-DEC23 VERIFY: FAIL - 1/24 failed
+parked 6: success lines 111/111 | CLEAN — tree=192bb32c1 bundle=index-DiMzrbmE.js/2908778b
+parked 3: success lines 110/110 | CLEAN — tree=192bb32c1 bundle=index-DiMzrbmE.js/2908778b
+parked 8: failure lines 111/111 | NOT CLEAN — tree=192bb32c1 bundle=index-DiMzrbmE.js/2908778b
+     FAIL card-table-live.mjs :: CARD-TABLE-LIVE VERIFY: FAIL - 2/18 failed
+parked 9: success lines 111/111 | CLEAN — tree=192bb32c1 bundle=index-DiMzrbmE.js/2908778b
+parked 11: cancelled lines 108/111 | NO RESULT LINE
+     FAIL reorg-rails.mjs :: ROWS-SHADOW VERIFY: PASS (36 renders checked, shadow == DOM on every one) ;; REORG-RAILS VERIFY: FAIL - 5/54 failed
+     unfinished 3 wirein-open-line.mjs,wirein-tunnel-stop.mjs,world-card-words-dec24.mjs
+parked 1: cancelled lines 109/111 | NO RESULT LINE
+     unfinished 2 writing-r3.mjs,wrizo-guide-unit.mjs
+parked 4: failure lines 110/110 | NOT CLEAN — tree=192bb32c1 bundle=index-DiMzrbmE.js/2908778b
+     FAIL flux-v2.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; FLUX-V2 VERIFY: FAIL - 1/162 failed
+parked 7: success lines 111/111 | CLEAN — tree=192bb32c1 bundle=index-DiMzrbmE.js/2908778b
+parked 2: cancelled lines 105/110 | NO RESULT LINE
+     FAIL silhouettes-dec23.mjs :: SILHOUETTES-DEC23 VERIFY: FAIL - 1/98 failed
+     unfinished 5 wirein-signal-follows.mjs,words-card-dec3.mjs,world-room-unit.mjs,world-tags.mjs,write-quiet.mjs
+RED 9 parked:marks-tip0-dec23.mjs parked:nomad-land-dec23.mjs parked:size-s0-dec18.mjs parked:flux-icons-dec4.mjs parked:silhouettes-tray-live-dec23.mjs parked:card-table-live.mjs parked:reorg-rails.mjs parked:flux-v2.mjs parked:silhouettes-dec23.mjs
+UNFINISHED 10 parked:wirein-open-line.mjs parked:wirein-tunnel-stop.mjs parked:world-card-words-dec24.mjs parked:writing-r3.mjs parked:wrizo-guide-unit.mjs parked:wirein-signal-follows.mjs parked:words-card-dec3.mjs parked:world-room-unit.mjs parked:world-tags.mjs parked:write-quiet.mjs

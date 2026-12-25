@@ -211,3 +211,25 @@
 :root[data-nomad][data-theme='nomad'] .wz-name-offer-keys{ color:var(--nomad-muted); }
 :root[data-nomad][data-theme='nomad'] .wz-name-offer-done{ box-shadow:none; }
 :root[data-nomad][data-theme='nomad'] .wz-name-offer-done button{ border-radius:999px; background:var(--nomad-tone-over); }
+
+/* ---------- THE WALK THROUGH L116 (Fable, Dec 24, 1:59 pm): Places, the Family Tree, Board This Scene, the Glossary, the e-book and This Board stood right; these had boxes. nomad-walk-l116-dec24.mjs ---------- */
+/* Dictate is a word that is a button: a capsule, in the act's ring while it listens; the line about the speech pack is a window, whose ground is its edge */
+:root[data-nomad][data-theme='nomad'] .wz-dictate-mic{ padding:0 12px; border:1.5px solid transparent; border-radius:999px; }
+:root[data-nomad][data-theme='nomad'] .wz-dictate-mic:is(:hover, :focus-visible):not(:disabled){ border-color:transparent; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-dictate-mic:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad'] .wz-dictate[data-dictate='on'] .wz-dictate-mic{ border-color:var(--nomad-act); color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .wz-dictate-ask{ border-color:transparent; }
+/* on a laptop the night's horizon runs behind this row: what it hears stands on a breath of the ground's own colour */
+:root[data-nomad][data-theme='nomad'] .wz-dictate-hearing{ padding:1px 6px; border-radius:6px; background:color-mix(in srgb, var(--nomad-ground) 78%, transparent); }
+:root[data-nomad][data-theme='nomad'] .wz-dictate-ask button{ border-color:transparent; border-radius:999px; background:var(--nomad-tone-over); }
+/* Build Index: its label is a bare label, its buttons are capsules (on her Page too), its fields are fills; a found word in the act's tint, and Undo not green */
+:root[data-nomad][data-theme='nomad'] .wz-index-doc{ padding:4px 0; border-color:transparent; }
+:root[data-nomad][data-theme='nomad'] .wz-index-btn{ border-color:transparent; border-radius:999px; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-index-btn:is(:hover, :focus-visible):not(:disabled){ border-color:transparent; background:var(--nomad-tone-over); }
+:root[data-nomad][data-theme='nomad'] .wz-index :is(input, select){ border-color:transparent; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-index-said-at mark{ background:var(--nomad-lit); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-index-foot .wz-index-link{ color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .wz-index :is(button, input, select):focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+/* the way back from a Board, in the top row: a glyph in a circle */
+:root[data-nomad][data-theme='nomad'] .btn-quiet.wz-back-box{ border-color:transparent; border-radius:50%; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .btn-quiet.wz-back-box:is(:hover, :focus-visible){ border-color:transparent; background:var(--nomad-tone-over); }

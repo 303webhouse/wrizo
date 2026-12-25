@@ -25,7 +25,12 @@ function frontMatter(src: string): { fields: [string, string[]][]; loose: string
   if (lines[0]?.trim() !== '---') return none;
   const end = lines.findIndex((l, i) => i > 0 && /^(---|\.\.\.)\s*$/.test(l));
   if (end < 0) return none;
-  const unquote = (v: string) => v.trim().replace(/^"(.*)"$/s, '$1').replace(/^'(.*)'$/s, '$1');
+  // a quoted word as YAML writes one: in double quotes with backslashes, in single quotes with the quote doubled
+  const unquote = (v: string) => {
+    const t = v.trim();
+    if (/^".*"$/s.test(t)) { try { return String(JSON.parse(t)); } catch { return t.slice(1, -1); } }
+    return t.replace(/^'(.*)'$/s, (_, inner: string) => inner.replace(/''/g, "'"));
+  };
   const fields: [string, string[]][] = [], loose: string[] = [];
   let at: [string, string[]] | null = null;
   for (const line of lines.slice(1, end)) {
@@ -36,7 +41,7 @@ function frontMatter(src: string): { fields: [string, string[]][]; loose: string
     if (pair) {
       const raw = (pair[2] ?? '').trim();
       const list = /^\[(.*)\]$/s.exec(raw);
-      at = [pair[1].trim(), list ? list[1].split(',').map(unquote).filter(Boolean) : raw && raw !== '|' && raw !== '>' ? [unquote(raw)] : []];
+      at = [unquote(pair[1]), list ? list[1].split(',').map(unquote).filter(Boolean) : raw && raw !== '|' && raw !== '>' ? [unquote(raw)] : []];
       fields.push(at);
       continue;
     }

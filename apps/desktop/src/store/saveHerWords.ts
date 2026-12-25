@@ -3,6 +3,7 @@
 import { flushOpenScripts } from '../reorg/search/openScript';
 import { flushAllSaying } from './flushRegistry';
 import { flushNow } from './persistence';
+import { keptNowhereYet } from './persistence/core';
 import { isStaleClient } from './staleClient';
 import { getStorageFailedCollections } from './storageHealth';
 
@@ -13,5 +14,5 @@ export function saveHerWords(): boolean {
     flushOpenScripts();              // a screenplay keeps its own
     flushNow();
   } catch { done = false; }
-  return done && !isStaleClient() && getStorageFailedCollections().length === 0;
+  return done && !isStaleClient() && !keptNowhereYet() && getStorageFailedCollections().length === 0;
 }

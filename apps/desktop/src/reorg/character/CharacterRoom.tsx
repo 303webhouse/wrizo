@@ -48,7 +48,7 @@ function Room({ boardId, cardId }: { boardId: string; cardId: string }) {
   return (
     <div className="desk-frame-host wz-who-host">
       <div className="chrome-fade chrome-top sprint-nav" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 12 }} data-reorg-top-row="true">
-        <TopRail kind="view" entry={entry} boardName={<>{place.drawerId && <><button type="button" className="wz-who-crumb" data-who-world="" onClick={() => navigate(`/world/${place.drawerId}`)}>{t('worldRoom')}</button><span className="reorg-top-sep"> / </span></>}<span className="crumb-here" data-who-crumb="">{name}</span></>} views={toPage ? <button type="button" className="reorg-top-back wz-who-pages" data-who-pages="" onClick={goPages}>{t('worldToPages')}</button> : null} />
+        <TopRail kind="view" entry={entry} boardName={<span className="wz-who-trail">{place.drawerId && <><button type="button" className="wz-who-crumb" data-who-world="" onClick={() => navigate(`/world/${place.drawerId}`)}>{t('worldRoom')}</button><span className="reorg-top-sep"> / </span></>}<span className="crumb-here" data-who-crumb="">{name}</span></span>} views={toPage ? <button type="button" className="reorg-top-back wz-who-pages" data-who-pages="" onClick={goPages}>{t('worldToPages')}</button> : null} />
       </div>
       <div className="wz-who-gap" />
       {framed ? <DeskFrame pageKind="board" strip={cascade.strip} cascadeLayers={cascade.layers}>{screen}</DeskFrame> : <div className="wz-who-bare">{screen}</div>}

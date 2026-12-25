@@ -92,6 +92,18 @@
 .wz-ink-select svg{ display:block; }
 .wz-ink-select[aria-pressed='true'], .wz-ink-shape[aria-checked='true']{ border-color:var(--choice); }
 .wz-ink-shapes{ justify-content:flex-start; }
+/* VISUAL 5.3: the catch's two shapes, a hair, then what Select does with what it caught */
+.wz-ink-catch{ display:flex; gap:6px; }
+.wz-ink-sep{ flex:0 0 1px; align-self:stretch; margin:4px 0; background:currentColor; opacity:.22; }
+.wz-ink-lineup{ justify-content:flex-start; }
+.wz-ink-act:disabled{ opacity:var(--off-word); cursor:default; }
+/* Three Colors: five sets, each a button showing its three */
+.wz-ink-three{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:4px 2px; }
+.wz-ink-three-set{ display:flex; padding:2px; border:1px solid var(--ink-border); background:none; cursor:pointer; }
+.wz-ink-three-set span{ width:16px; height:22px; }
+.wz-ink-three-set:hover{ border-color:var(--choice); }
+.wz-ink-three-set:focus-visible{ outline:2px solid var(--choice); outline-offset:1px; }
+.wz-ink-three-set:disabled{ opacity:var(--off-word); cursor:default; }
 /* VISUAL 2.4 - the shapes, under the face while one is in hand and in Studio's own row */
 .wz-ink-forms{ display:flex; flex-wrap:wrap; justify-content:flex-start; gap:4px; }
 .wz-ink-form[aria-pressed='true']{ border-color:var(--choice); }
@@ -153,6 +165,9 @@
 .wz-sheet-script-list .mode-tbtn{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .wz-sheet-script-text{ flex:1 1 0; min-height:0; overflow:auto; padding:14px; font-family:var(--font-script); font-size:11px; line-height:1.15; --script-line:1.15em; }
 .wz-sheet-script-text > *:first-child{ margin-top:0 !important; }
+/* VISUAL 4.4: her words can be taken here and dragged to the Sheet */
+.wz-sheet-script-text{ user-select:text; -webkit-user-select:text; cursor:text; }
+.wz-sheet-script-hint{ margin:0; padding:6px 14px; font-size:11px; line-height:1.4; color:var(--ink-on-paper-low); border-bottom:1px solid var(--card-hairline); }
 @media (max-width:720px){ .wz-sheet-script{ width:auto; align-self:auto; height:40vh; } }
 @media (max-width:720px){ .wz-sheet-pop{ flex-direction:column; align-items:stretch; } .wz-sheet-tools{ width:auto; max-height:34vh; } }
 @media (pointer: coarse){ .wz-sheet-draw > :is(.ink-undo, .ink-redo){ min-width:calc(44px / var(--wz-k, 1)); min-height:calc(44px / var(--wz-k, 1)); } .wz-sheet-draw > .ink-redo{ top:calc(48px / var(--wz-k, 1)); } }

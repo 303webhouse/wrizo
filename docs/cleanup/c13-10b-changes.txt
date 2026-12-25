@@ -107,7 +107,7 @@
 + // KINDS AND FIELDS ON A CARD (store/cardKinds.ts; mockup G22a). A kind's definition is its own `connection` entry with no ends, carrying `cardKindDef`; a Card carries `cardKind` and `fields`. All additive inside `boxes`.
 + export interface CardFieldDef { id: string; name: string; type: 'text' | 'link'; to?: string; hidden?: true }   // `to`: a kind's id, or 'page'
 + export interface CardKindDef { id: string; name: string; fields: CardFieldDef[] }
-+ export type CardValue = string | { e: string; b?: string; sil?: Record<string, unknown> };   // text, or a link: the Board or Page, and the Card on it; or a kept person: `e` empty and `sil` her seven parts (store/keptPerson.ts)
++ export type CardValue = string | { e: string; b?: string; sil?: Record<string, unknown>; p3?: { v: number; n: number[] } };   // text, or a link: the Board or Page, and the Card on it; or a kept person: `e` empty, and `sil` her seven parts (store/keptPerson.ts) or `p3` their numbers in 3D (studio/person3d/numbers.ts)
 +   cardKind?: string;
 +   fields?: Record<string, CardValue>;
 +   cardKindDef?: CardKindDef;   // kind 'connection' with no ends
@@ -159,3 +159,7 @@
 # (and the Family Tree, a fifth kind, Dec 24)
 # (and the Glossary, a sixth kind, with a Word's three presses, Dec 24)
 +   builds?: { kind: 'characters' | 'places' | 'timeline' | 'map' | 'tree' | 'glossary'; board: { id: string; at: string }; order?: { by: 'first' | 'az'; at: string }; cards?: Record<string, { who?: { in: boolean; at: string }; show?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName' | 'said' | 'means' | 'whose', { on: boolean; at: string }>>; held?: Partial<Record<'line' | 'portrait' | 'house' | 'born' | 'alsoCalled' | 'fullName' | 'said' | 'means' | 'whose', { mine: string; was?: string; at: string }>> } | undefined>; own?: { v: boolean; at: string }; look?: { v: 'ink' | 'board'; at: string }; stands?: { v: 'upright' | 'turned'; at: string }; title?: { v: string; at: string } };
+# PEOPLE IN 3D (INK, Dec 24; Nick's yes): the CardValue line above gained an optional `p3`: a person kept in 3D, one version and one list of whole numbers, additive inside the board's `boxes` jsonb; an older copy keeps it whole and shows the initial.
+# (and the verse page's line numbers, Dec 24; Nick's yes, 5:12 pm)
++   // THE VERSE PAGE (PRESETS 19; Fable, Dec 24; store/verse.ts): line numbers in the margin of a Poem's page. Absent means off, never null. Written by the Page Settings switch on a Poem (Nick's yes, Dec 24, 5:12 pm).
++   lineNumbers?: true;

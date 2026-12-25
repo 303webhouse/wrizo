@@ -187,6 +187,28 @@ const notesBypass = (raw) => {
   if (/purge(?:Entry|Project|Drawer)?\(/.test(text)) bad.push('notesImport.ts purges');
   return bad;
 };
+// Board This Scene (PRESETS-B; Fable, Dec 24): the Undo of a press that made a Storyboard sends that new Board, and only that, to the Trash; it purges nothing
+const sceneBypass = (raw) => {
+  const text = live(noCR(raw));
+  const bad = [];
+  const calls = text.split('\n').filter((l) => /softDeleteEntry\(/.test(l) && !/^\s*import\b/.test(l));
+  const a = text.indexOf('export function unboardScene('), e = text.indexOf('\n}\n', a), un = a < 0 || e < 0 ? null : text.slice(a, e);
+  if (calls.length !== 1) bad.push('softDeleteEntry calls in sceneBoard.ts: ' + calls.length);
+  if (!un) { bad.push('unboardScene not found'); return bad; }
+  if (!/if \(done\.made\) \{ softDeleteEntry\(done\.boardId\); return true; \}/.test(un)) bad.push('unboardScene does not take back the Board the press made, and only that');
+  if (/purge(?:Entry|Project|Drawer)?\(/.test(text)) bad.push('sceneBoard.ts purges');
+  return bad;
+};
+// File It (TUTOR-B; Fable, Dec 24): the Undo of a filing sends the Boards that press made, and only those, to the Trash; the Cards it put on a Board of hers go to that Board's own stash. It purges nothing
+const fileBypass = (raw) => {
+  const text = live(noCR(raw));
+  const bad = [];
+  const calls = text.split('\n').filter((l) => /softDeleteEntry\(/.test(l) && !/^\s*import\b/.test(l));
+  if (calls.length !== 1) bad.push('softDeleteEntry calls in fileIt.ts: ' + calls.length);
+  if (!/undo: \(\) => \{ for \(const p of parts\) \{ if \(p\.made\) softDeleteEntry\(p\.boardId\); else stashDeletedBoxes\(p\.boardId, p\.ids\); \} \}/.test(text)) bad.push('File It\'s undo does not take back the Boards the press made, and only those');
+  if (/purge(?:Entry|Project|Drawer)?\(/.test(text)) bad.push('fileIt.ts purges');
+  return bad;
+};
 {
   const be = noCR(srcText(SRC, 'components/BoardEditor.tsx'));   // #13 step 10g: the module and its parts, joined
   const app = noCR(fs.readFileSync(path.join(SRC, 'App.tsx'), 'utf8'));
@@ -196,7 +218,11 @@ const notesBypass = (raw) => {
   //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:'));   // (Session to Story's one call is read by storyBypass)
   // PARKED (the L114 pair, Fable, Dec 24: Import a Folder of Notes adds one named bypass, notesBypass above). The line as it stood, verbatim:
   //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:'));   // (their one call each is read by storyBypass and meetBypass)
-  bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:'));   // (their one call each is read by storyBypass, meetBypass and notesBypass)
+  // PARKED (L116, Fable, Dec 24: Board This Scene adds one named bypass, sceneBypass above). The line as it stood, verbatim:
+  //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:'));   // (their one call each is read by storyBypass, meetBypass and notesBypass)
+  // PARKED (L117, Fable, Dec 24: File It adds one named bypass, fileBypass above). The line as it stood, verbatim:
+  //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:') && !x.startsWith('store/sceneBoard.ts:'));   // (their one call each is read by storyBypass, meetBypass, notesBypass and sceneBypass)
+  bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:') && !x.startsWith('store/sceneBoard.ts:') && !x.startsWith('store/fileIt.ts:'));   // (their one call each is read by storyBypass, meetBypass, notesBypass, sceneBypass and fileBypass)
   const ds = noCR(fs.readFileSync(path.join(SRC, 'store/deleteSeams.ts'), 'utf8'));
   const seamBad = bad.filter((x) => x.startsWith('store/deleteSeams.ts:'));
   const seamGated = /softAll: \(\) => \{\n\s*gate\(\);/.test(ds) && (live(ds).match(/softDeleteEntry\(/g) || []).length === 1 && /if \(!isDestructiveUnlocked\(\)\) throw/.test(ds);
@@ -223,8 +249,26 @@ const notesBypass = (raw) => {
   const notesBad = bad.filter((x) => x.startsWith('store/notesImport.ts:'));
   const NOTES_RAW = noCR(fs.readFileSync(path.join(SRC, 'store/notesImport.ts'), 'utf8'));
   const notesReal = notesBypass(NOTES_RAW);
-  ok('S1 [notes successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except SIX named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts and undoNotes in store/notesImport.ts (each of the last three is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the import purges nothing)',
-    seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && bad.length === 4 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal }));
+  const sceneBad = bad.filter((x) => x.startsWith('store/sceneBoard.ts:'));
+  const SCENE_RAW = noCR(fs.readFileSync(path.join(SRC, 'store/sceneBoard.ts'), 'utf8'));
+  const sceneReal = sceneBypass(SCENE_RAW);
+  // PARKED (L116, Fable, Dec 24: a seventh named bypass, the Undo of Board This Scene). The original, verbatim:
+  //>ok('S1 [notes successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except SIX named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts and undoNotes in store/notesImport.ts (each of the last three is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the import purges nothing)',
+  //>seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && bad.length === 4 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal }));
+  const fileBad = bad.filter((x) => x.startsWith('store/fileIt.ts:'));
+  const FILE_RAW = noCR(fs.readFileSync(path.join(SRC, 'store/fileIt.ts'), 'utf8'));
+  const fileReal = fileBypass(FILE_RAW);
+  // PARKED (L117, Fable, Dec 24: an eighth named bypass, the Undo of File It). The original, verbatim:
+  //>ok('S1 [scene successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except SEVEN named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts, undoNotes in store/notesImport.ts and unboardScene in store/sceneBoard.ts (each of the last four is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the last two purge nothing)',
+  //>seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && sceneBad.length === 1 && bad.length === 5 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0 && sceneReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal, sceneReal }));
+  ok('S1 [file successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except EIGHT named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts, undoNotes in store/notesImport.ts, unboardScene in store/sceneBoard.ts and the undo File It answers with in store/fileIt.ts (each of the last five is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the last three purge nothing)',
+    seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && sceneBad.length === 1 && fileBad.length === 1 && bad.length === 6 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0 && sceneReal.length === 0 && fileReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal, sceneReal, fileReal }));
+  const fm = (name, fn) => { const m = fn(FILE_RAW); const r = m !== FILE_RAW ? fileBypass(m) : null; ok('S1 (file mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== FILE_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== FILE_RAW, problems: r })); };
+  fm('a second delete in the file', (t) => t + '\nfunction sneak(id: string) { softDeleteEntry(id); }\n');
+  fm('Undo that trashes a Board she already had', (t) => t.replace('if (p.made) softDeleteEntry(p.boardId);', 'if (p.boardId) softDeleteEntry(p.boardId);'));
+  const bm = (name, fn) => { const m = fn(SCENE_RAW); const r = m !== SCENE_RAW ? sceneBypass(m) : null; ok('S1 (scene mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== SCENE_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== SCENE_RAW, problems: r })); };
+  bm('a second delete in the file', (t) => t + '\nfunction sneak(id: string) { softDeleteEntry(id); }\n');
+  bm('Undo that trashes an old Storyboard too', (t) => t.replace('if (done.made) { softDeleteEntry(done.boardId); return true; }', 'if (done.boardId) { softDeleteEntry(done.boardId); return true; }'));
   const nm = (name, fn) => { const m = fn(NOTES_RAW); const r = m !== NOTES_RAW ? notesBypass(m) : null; ok('S1 (notes mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== NOTES_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== NOTES_RAW, problems: r })); };
   nm('a second delete in the file', (t) => t + '\nfunction sneak(id: string) { softDeleteEntry(id); }\n');
   nm('Undo that takes back more than the import made', (t) => t.replace('for (const id of made.entryIds) softDeleteEntry(id);', 'for (const id of getJournalEntries().map((e) => e.id)) softDeleteEntry(id);'));

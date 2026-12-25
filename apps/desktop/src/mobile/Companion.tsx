@@ -18,6 +18,10 @@ import { titleOfText } from '../reorg/backMenu/planOps';
 import { boardElsewhere, cardFacts, pageElsewhere, phoneMap, phonePage } from './phonePage';
 import { PhoneLand } from './PhoneLand';
 import { commentAt, paintPhoneMarks, phoneMarks, type PhoneMark } from './phoneMarks';
+import { keepTheDrawing, ownPage, PhonePerson } from './PhonePerson';
+import { showWanted } from './wantLine';
+import { PhoneAloud, readable } from './PhoneAloud';
+import { PhoneShare } from './PhoneShare';
 import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
 import { Icon, Sign, type IconName } from './icons';
@@ -84,7 +88,7 @@ function when(t: T, iso: string): string {
   if (Number.isNaN(days)) return '';
   if (days <= 0) return t('mobileToday');
   if (days === 1) return t('mobileYesterday');
-  return then.toLocaleDateString('en-GB', days < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'short', ...(then.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
+  return then.toLocaleDateString('en-US', days < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'short', ...(then.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
 }
 
 const cardsOf = (boxes: Box[] | undefined): Box[] => liveBoxes(boxes).filter((b) => b.kind === 'text' || b.kind === 'page-pin').sort((a, b) => a.y - b.y || a.x - b.x);
@@ -94,7 +98,8 @@ export function Companion(): ReactNode {
   const { t } = useDeskLexicon();
   const lex = useLexicon();
   const words: Words = { untitled: t('reorgUntitled'), notebook: t('drawerPlaceNotes'), root: t('placeRootName') };
-  const [, bump] = useReducer((n: number) => n + 1, 0);
+  const [rev, bump] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => { keepTheDrawing(); }, [rev]);
   const [who, setWho] = useState<Who | null>(null);
   const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
   const [sheet, setSheet] = useState(false);
@@ -445,6 +450,8 @@ function ReadPart({ t, id, before, after, name, script, heading }: { t: T; id: s
     if (!root || root.querySelector('[data-mk]')) return;
     setLost(marked ? paintPhoneMarks(root, JSON.parse(marked) as PhoneMark[]) : []);
   }, [html, marked]);
+  // a line she pressed on a person's page: lit, and brought to the middle (./wantLine.ts)
+  useEffect(() => { if (body.current) showWanted(id, body.current); }, [id, html, marked]);
   // her pictures, asked for once the words stand; one that cannot be had says so in its place
   useEffect(() => {
     let live = true;
@@ -454,13 +461,18 @@ function ReadPart({ t, id, before, after, name, script, heading }: { t: T; id: s
     return () => { live = false; };
   }, [html, marked]);
   const head = heading && <div className="mc-ph">{heading}</div>;
+  // Share takes what she has open: this Section's page (./PhoneShare.tsx)
+  const sheet = useRef<HTMLElement | null>(null);
+  const share = <PhoneShare key={id} t={t} name={name || heading} target={() => sheet.current} />;
   // a page that holds only a drawing is shown as one; with words as well, the words (her ink sits over the desk's own line breaks, which the phone does not have)
   if (!html && drawn?.length) return <article className="mc-page">{head}<Drawing strokes={drawn} label={t('mobileSketch')} /><Elsewhere t={t} what={there} /></article>;
   // a Section the phone has no reader for says its name and nothing else
   if (!html && !map && !there.length && !marks.length && buildsOf(getJournalEntry(id))) return <article className="mc-page"><div className="mc-ph">{heading ? heading : name}</div></article>;
   if (!html && !map && !there.length && !marks.length) return <Nothing t={t} />;
   return (
-    <article className={script ? 'mc-page mc-script' : 'mc-page'}>
+    <article ref={sheet} className={script ? 'mc-page mc-script' : 'mc-page'}>
+      {/* Share, and Read Aloud where there are words to say (./PhoneAloud.tsx); keyed by the Section, so leaving it stops the reading */}
+      {html && readable(id) ? <PhoneAloud key={id} t={t} id={id} root={body} beside={share} /> : (html || map) && <div className="mc-aloud">{share}</div>}
       {head}
       <Elsewhere t={t} what={there} />
       {/* keyed by her marks: a mark that changes gets fresh words to stand on */}
@@ -549,6 +561,7 @@ function CardPhoto({ t, file }: { t: T; file: string }): ReactNode {
 const cardEdge = (boardId: string, boxId: string) => { const c = cardColour(boardId, boxId); return c ? { borderTopColor: c } : undefined; };
 
 function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extract<Route, { at: 'board' }>; waiting: WaitingNote[] }): ReactNode {
+  const room = useRef<HTMLDivElement | null>(null);
   const b = getJournalEntry(route.id);
   if (!b || b.pageType !== 'board' || b.purgedAt) return <><Head t={t} title={words.untitled} /><div className="mc-body"><Nothing t={t} /></div></>;
   const mine = waiting.filter((n) => n.to.kind === 'board' && n.to.id === b.id);
@@ -563,7 +576,8 @@ function Board({ t, words, route, waiting }: { t: T; words: Words; route: Extrac
           <button role="tab" type="button" aria-selected={route.as === 'list'} className="mc-tab mc-tipped" data-as="list" aria-label={t('mobileList')} onClick={() => turn('board', b.id, 'list')}><Sign icon="list" name={t('mobileList')} /></button>
         </div>
       </Head>
-      <div className="mc-body mc-boardroom">
+      <div ref={room} className="mc-body mc-boardroom">
+        {cards.length + mine.length > 0 && <div className="mc-aloud"><PhoneShare key={b.id} t={t} whole name={boardName(b, words.untitled)} target={() => room.current} /></div>}
         {mine.length > 0 && <WaitingList t={t} notes={mine} />}
         {/* her land stands as a picture (PhoneLand), which says for itself where it can't be drawn; her drawing is still the computer's */}
         <PhoneLand key={b.id} t={t} boxes={liveBoxes(b.boxes)} />
@@ -582,13 +596,24 @@ function Facts({ t, facts }: { t: T; facts: ReturnType<typeof cardFacts> }): Rea
   if (!facts.length) return null;
   return (
     <dl className="mc-facts">
-      {facts.map((f) => <div key={f.id}><dt>{f.name}</dt><dd>{f.file ? <CardPhoto t={t} file={f.file} /> : f.kept !== undefined ? <><span className="mc-kept" data-mc-kept="" aria-hidden="true">{f.kept}</span><span className="mc-oncomputer">{t('mobileKeptThere')}</span></> : f.text}</dd></div>)}
+      {facts.map((f) => <div key={f.id}><dt>{f.name}</dt><dd>{f.file ? <CardPhoto t={t} file={f.file} /> : f.kept !== undefined ? <><span className="mc-kept" data-mc-kept="" aria-hidden="true">{f.kept}</span>{!f.bare && <span className="mc-oncomputer">{t('mobileKeptThere')}</span>}</> : f.text}</dd></div>)}
     </dl>
   );
 }
 function Card({ t, words, board, box }: { t: T; words: Words; board: string; box: string }): ReactNode {
   const b = getJournalEntries().find((e) => e.id === board);
   const c = cardsOf(liveBoxes(b?.boxes)).find((x) => x.id === box);
+  const own = b && c?.kind === 'text' ? ownPage(board, liveBoxes(b.boxes), box) : null;
+  if (b && c && own) {
+    return (
+      <>
+        <Head t={t} title={own.name} sub={boardName(b, words.untitled)} />
+        <div className="mc-body mc-boardroom">
+          <div className="mc-card mc-card-open mc-person-card" data-mc-own="" style={cardEdge(board, box)}><div className="mc-aloud"><PhoneShare key={box} t={t} titled name={own.name} target={() => document.querySelector<HTMLElement>('[data-mc-own]')} /></div><PhonePerson key={box} t={t} kind={own.kind} boardId={board} boxes={liveBoxes(b.boxes)} card={c} untitled={words.untitled} photo={(file) => (file ? <CardPhoto t={t} file={file} /> : null)} open={go} /></div>
+        </div>
+      </>
+    );
+  }
   return (
     <>
       <Head t={t} title={t('mobileCard')} sub={b ? boardName(b, words.untitled) : undefined} />

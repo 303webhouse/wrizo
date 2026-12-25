@@ -94,7 +94,9 @@ await withHarness(async (app) => {
   };
   // a pull from another device through the app's own path; the base is the text this device last synced
   const pull = async (id, rows, baseRows) => {
-    await app.evalJs(`(() => { localStorage.setItem('wrizo-sync-base:' + ${q(id)}, ${q(textOf(baseRows))}); const row = ${ROW(id)}; window.wrizoApplyRemoteBoard({ ...row, script: ${q(docOf(id, rows))}, text: ${q(textOf(rows))}, updatedAt: new Date(Date.now() + 60000).toISOString() }); return true; })()`);
+    // PARKED (storage step 2: the base is a row of the device database, so it is set through its seam). The line as it stood, verbatim:
+    //> await app.evalJs(`(() => { localStorage.setItem('wrizo-sync-base:' + ${q(id)}, ${q(textOf(baseRows))}); const row = ${ROW(id)}; window.wrizoApplyRemoteBoard({ ...row, script: ${q(docOf(id, rows))}, text: ${q(textOf(rows))}, updatedAt: new Date(Date.now() + 60000).toISOString() }); return true; })()`);
+    await app.evalJs(`(() => { window.wrizoSetSyncBase(${q(id)}, ${q(textOf(baseRows))}); const row = ${ROW(id)}; window.wrizoApplyRemoteBoard({ ...row, script: ${q(docOf(id, rows))}, text: ${q(textOf(rows))}, updatedAt: new Date(Date.now() + 60000).toISOString() }); return true; })()`);
   };
   const shownAs = async (pred) => { await app.waitFor(`(${pred})(${LINES})`, { label: 'the page', timeout: 6000 }).catch(() => {}); return lines(); };
   const storedAs = async (id, pred) => { await app.waitFor(`(() => { const r = ${STORED(id)}; return !!r && (${pred})(r); })()`, { label: 'the store', timeout: 7000 }).catch(() => {}); return stored(id); };

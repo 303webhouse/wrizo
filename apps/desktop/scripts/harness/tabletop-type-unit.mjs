@@ -57,7 +57,9 @@ const WANT = {
     //>{ name: 'guideProjPageSessionNotes', sections: ['Session 1'] },
     { name: 'guideProjPageSessionNotes', preset: 'session-notes' },
     { name: 'guideProjPageHouseRules', sections: ['Table Rules', 'Rulings So Far', 'Changes to the Game'] },
-    { name: 'guideProjPagePlayerHandout', sections: ['What You Know', 'Where You Are', 'Who You Have Met', 'Rumours'] },
+    // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+    //> { name: 'guideProjPagePlayerHandout', sections: ['What You Know', 'Where You Are', 'Who You Have Met', 'Rumours'] },
+    { name: 'guideProjPagePlayerHandout', sections: ['What You Know', 'Where You Are', 'Who You Have Met', 'Rumors'] },
   ],
   boards: [
     { name: 'guideProjBoardTtWorld', deck: 'worldbuilding' }, { name: 'guideProjBoardTtPeople', deck: 'character-study' }, { name: 'guideProjBoardTtPlaces' },

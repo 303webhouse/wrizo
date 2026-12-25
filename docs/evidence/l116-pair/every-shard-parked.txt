@@ -1,0 +1,24 @@
+parked 3: failure lines 114/114 | NOT CLEAN — tree=d5893fef4 bundle=index-Buk8v93e.js/3020644b
+     FAIL arbor-front-door.mjs :: ARBOR-FRONT-DOOR PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; ARBOR-FRONT-DOOR VERIFY: FAIL - 1/5 failed
+parked 1: cancelled lines 102/115 | NO RESULT LINE
+     unfinished 13 title-case-new-dec5.mjs,tp1.mjs,tu5.mjs,tutor-notice-unit.mjs,tutor-prompts.mjs,walk-read-dec23.mjs,wirein-quiet.mjs,world-ages-unit.mjs,world-room-unit.mjs,world-tags.mjs,writing-r1.mjs,wrizo-guide-unit.mjs,zz-rhizome-rects.mjs
+parked 7: failure lines 115/115 | NOT CLEAN — tree=d5893fef4 bundle=index-Buk8v93e.js/3020644b
+     FAIL flux-zoom1.mjs :: FLUX-ZOOM1 VERIFY: FAIL - 1/34 failed
+parked 12: success lines 114/114 | CLEAN — tree=d5893fef4 bundle=index-Buk8v93e.js/3020644b
+parked 11: success lines 115/115 | CLEAN — tree=d5893fef4 bundle=index-Buk8v93e.js/3020644b
+parked 5: cancelled lines 100/114 | NO RESULT LINE
+     unfinished 14 type-add-dec4.mjs,typed-text-live-dec22.mjs,typewriter-open-settles.mjs,typewriter-scope-source.mjs,visual-2-tiles.mjs,visual-3-lettering.mjs,visual-ink-strokes-unit.mjs,visual-wood-menus.mjs,where-said-unit.mjs,wirein-df-blocks.mjs,wirein-open-line.mjs,wirein-tunnel-stop.mjs,world-card-words-dec24.mjs,world-pack-wait-live-dec24.mjs
+parked 8: success lines 114/114 | CLEAN — tree=d5893fef4 bundle=index-Buk8v93e.js/3020644b
+parked 2: success lines 114/114 | CLEAN — tree=d5893fef4 bundle=index-Buk8v93e.js/3020644b
+parked 10: failure lines 115/115 | NOT CLEAN — tree=d5893fef4 bundle=index-Buk8v93e.js/3020644b
+     FAIL board-context-menu.mjs :: "name": "PARKED (was \"S1: every call of softDeleteEntry outside persistence.ts (and a Page's own in-page confirm, S3) sits inside requestDelete(...) - the ONE gate: a board (menu, Plan row, Drawers tile) and a card can 
+parked 4: cancelled lines 113/114 | NO RESULT LINE
+     FAIL board-presets-window-views.mjs :: BOARD-PRESETS-WINDOW-VIEWS VERIFY: FAIL - 1/35 failed
+     unfinished 1 writing-r3.mjs
+parked 9: success lines 114/114 | CLEAN — tree=d5893fef4 bundle=index-Buk8v93e.js/3020644b
+parked 6: cancelled lines 107/114 | NO RESULT LINE
+     FAIL board-presets.mjs :: BOARD-PRESETS VERIFY: FAIL (61/65)
+     FAIL flux-glow.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; FLUX-GLOW VERIFY: FAIL - 1/18 failed
+     unfinished 7 visual-wood-top.mjs,vw1.mjs,wa-red-74.mjs,web-hand-unit.mjs,wirein-signal-follows.mjs,world-map-foot-dec24.mjs,write-quiet.mjs
+RED 6 parked:arbor-front-door.mjs parked:flux-zoom1.mjs parked:board-context-menu.mjs parked:board-presets-window-views.mjs parked:board-presets.mjs parked:flux-glow.mjs
+UNFINISHED 35 parked:title-case-new-dec5.mjs parked:tp1.mjs parked:tu5.mjs parked:tutor-notice-unit.mjs parked:tutor-prompts.mjs parked:walk-read-dec23.mjs parked:wirein-quiet.mjs parked:world-ages-unit.mjs parked:world-room-unit.mjs parked:world-tags.mjs parked:writing-r1.mjs parked:wrizo-guide-unit.mjs parked:zz-rhizome-rects.mjs parked:type-add-dec4.mjs parked:typed-text-live-dec22.mjs parked:typewriter-open-settles.mjs parked:typewriter-scope-source.mjs parked:visual-2-tiles.mjs parked:visual-3-lettering.mjs parked:visual-ink-strokes-unit.mjs parked:visual-wood-menus.mjs parked:where-said-unit.mjs parked:wirein-df-blocks.mjs parked:wirein-open-line.mjs parked:wirein-tunnel-stop.mjs parked:world-card-words-dec24.mjs parked:world-pack-wait-live-dec24.mjs parked:writing-r3.mjs parked:visual-wood-top.mjs parked:vw1.mjs parked:wa-red-74.mjs parked:web-hand-unit.mjs parked:wirein-signal-follows.mjs parked:world-map-foot-dec24.mjs parked:write-quiet.mjs

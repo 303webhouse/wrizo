@@ -67,7 +67,9 @@ const CENSUS = {
   'reorg/docKindActs.ts': [2, 'base is the Page\'s settings spread over the floor; and a NEW World Section, its settings spread, builds set'],
   'reorg/docSettings.ts': [3, 'base is the Page\'s settings spread over the floor (each of the three)'],
   'reorg/exportMemory.ts': [1, 'wholePageSettings spreads the Page\'s settings'],
-  'reorg/pageSetupScope.ts': [3, 'next is a spread of base; markOwn / markGone keep the rest'],
+  //> 'reorg/pageSetupScope.ts': [3, 'next is a spread of base; markOwn / markGone keep the rest'],
+  // (Fable, Dec 24, L117: a poem's line numbers, writeLineNumbers)
+  'reorg/pageSetupScope.ts': [4, 'next is a spread of base; markOwn / markGone keep the rest; writeLineNumbers spreads the settings and sets or takes out one key'],
   'reorg/parts.ts': [4, 'baseSettings spreads; a split\'s tail is born with its own marks (withMarks) and inherits none (inheritedSettings strips them)'],
   // SUCCESSOR (TRUST's Both Right, Dec 23; MOBILE-B read both writers: each spreads the settings it was given, so neither can drop `marks`). The former line, verbatim:
   //> 'store/carryPageSettings.ts': [2, 'the one carry itself'],

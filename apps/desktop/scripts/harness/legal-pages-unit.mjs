@@ -349,8 +349,6 @@ if (!factsSrc || !textSrc || !contactSrc) {
       react: { ...React, useState: () => [contact, () => {}], useEffect: () => {} },
       'react/jsx-runtime': require('react/jsx-runtime'),
       '../store/deskLexicon': { useDeskLexicon: () => ({ t: (k) => k }) },
-      // TUTOR-B, Dec 24: mended on TRUST's notice tip, where it threw (DOORS is a record, and the facts are read from their source). The line as it stood, verbatim:
-      // PARKED: '../store/legalText': load(textSrc, { './legalFacts': load, ...DOORS(factsSrc) }),
       '../store/legalText': load(textSrc, { './legalFacts': load(factsSrc), ...DOORS }),
       '../store/contact': C,
     };
@@ -407,7 +405,10 @@ if (!factsSrc || !textSrc || !contactSrc) {
   await mut('ML16 (mutant) the maker named without its country: L16 turns red (LANDED)', 'text', 'it goes to DeepSeek, a company in China, which writes the reply.', 'it goes to DeepSeek, which writes the reply.', 'L16');
   await mut('ML19 (mutant) sentence 4 without its clause about the storage total: L19 turns red (LANDED)', 'text', ', and the storage total measures our own disk, so those are kept whole', '', 'L19');
   // the words changed here must be found in the LIVE sentence first: the Anthropic words parked in a comment beside it share most of the sentence, and a mutant of the comment proves nothing
-  await mut('ML20 (mutant) Studio with its maker named without its country: L20 turns red (LANDED)', 'text', 'the Pages you tick go to DeepSeek, a company in China, which reads them', 'the Pages you tick go to DeepSeek, which reads them', 'L20');
+  // PARKED (PRESETS-B, Dec 24, on TRUST's notice tip: two Studio paragraphs stand in the source now, one per door, and the mutant's first match was the one not shown). The former line, verbatim:
+  //>await mut('ML20 (mutant) Studio with its maker named without its country: L20 turns red (LANDED)', 'text', 'the Pages you tick go to DeepSeek, a company in China, which reads them', 'the Pages you tick go to DeepSeek, which reads them', 'L20');
+  const STUDIO_BTN = DOORS['./fileItDoor'].FILE_IT_ON ? 'File It' : 'Find Places';
+  await mut('ML20 (mutant) Studio with its maker named without its country: L20 turns red (LANDED)', 'text', `${STUDIO_BTN} or What's Missing? on a Board, the Pages you tick go to DeepSeek, a company in China, which reads them`, `${STUDIO_BTN} or What's Missing? on a Board, the Pages you tick go to DeepSeek, which reads them`, 'L20');
   // ML3 on the contact reader
   if (!contactSrc.includes('return isAddress(raw) ? raw : null;')) ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged (LANDED)', false, 'mutation point not found');
   else { let rm; try { rm = await contactSuite(load(contactSrc.replace('return isAddress(raw) ? raw : null;', 'return (raw as string) ?? null;'))); } catch (e) { rm = { pass: false }; } ok('ML3 (mutant) a contact reader that returns whatever it is given is flagged: L6 turns red (LANDED)', rm.pass === false, ''); }

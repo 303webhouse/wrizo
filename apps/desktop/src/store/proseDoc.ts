@@ -8,7 +8,7 @@ import type { OutFigure } from './figureOut';
 // Her marks are read by the one reader of marks (store/markRuns.ts), the same one the page paints from, so what is not a mark on the page is not one here. Pure: no store, no React.
 
 /** A Section as a document takes it: `plain` for a screenplay, a board or a template that is not prose (its characters go as they are); `face` and `size` are the page's own, when she chose them. */
-export type DocxPart = PubPart & { plain?: boolean; face?: string; size?: number; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
+export type DocxPart = PubPart & { /** its Page's type is Poem: a stanza is kept whole on a page */ poem?: true; /** she has line numbers on there: the number beside each line of `src` (store/verse.ts, counted by the caller: this file imports nothing for it) */ verse?: readonly (number | null)[]; plain?: boolean; face?: string; size?: number; /** her Index, to be written as Word's own (store/wordIndex.ts) */ wordIndex?: boolean; /** her Page Setup for this Section, as stored (any key she never wrote is the app's own default) */ page?: Partial<PageSetup>; /** its figures, each held in `src` by a marker line (store/figureOut.ts) */ figures?: readonly OutFigure[]; /** the World Pack's Board: it begins a page */ fresh?: boolean; /** ...and no Card's name stands at a page's foot away from its lines */ lead?: boolean; /** ...and its name is set this big in the PDF, its title three points bigger */ headSize?: number };
 export type DocxAsset = PubAsset & { plain?: boolean; figures?: readonly OutFigure[] };
 
 // PAGE SETUP IN THE EXPORT (Nick, Dec 19, 12:54 pm: "the export must honour Page Setup"; Fable, 1:32 pm: literal). The five keys the panel writes, read as the panel shows them: her line spacing as it stands, a page number only when the switch is on.
@@ -39,6 +39,17 @@ export const CM_OPEN = '\u000E', CM_CLOSE = '\u0010';
 const CM_FIRST = 0xe000;
 export const commentTag = (k: number, end: boolean): string => (end ? CM_CLOSE : CM_OPEN) + String.fromCharCode(CM_FIRST + k);
 export const CM_TAGS = /[\u000E\u0010][\uE000-\uF8FF]/g;
+
+// her Index in a Word file (store/wordIndex.ts puts these, store/proseDocx.ts writes them): a place in her words is one private code point in a copy of them
+/** One of Word's XE marks, its words already safe inside their quotes. `see`: printed where the page number would be. `none`: an entry with no place, listed all the same. */
+export interface XeMark { main: string; sub?: string; see?: { lead: string; to: string }; none?: boolean }
+/** `xes`: one for each place in her words, by the number its character carries. `loose`: those with no place, written before the index. */
+export interface WordIndexPlan { xes: readonly XeMark[]; loose: readonly XeMark[] }
+const XE_BASE = 0xf0000;
+export const XE_CHARS = /[\u{F0000}-\u{FFFFD}]/gu;
+export const XE_SPLIT = /([\u{F0000}-\u{FFFFD}])/u;
+export const xeChar = (n: number): string => String.fromCodePoint(XE_BASE + n);
+export const xeNumber = (c: string): number => (c.codePointAt(0) ?? 0) - XE_BASE;
 const CM_SPLIT = /([\u000E\u0010][\uE000-\uF8FF])/;
 
 /** A stretch of one look (`cm`: one end of a Comment, with no words of its own). `font` and `points` are hers (Word names them; the PDF keeps its own one face). A `\n` or `\t` inside `text` is a break or a tab. */
@@ -69,6 +80,8 @@ export interface Block {
   fresh?: boolean;
   /** a name that never stands at a page's foot away from what it names: 'next' keeps it with the block after it, 'self' keeps its own lines together */
   lead?: 'next' | 'self';
+  /** THE VERSE PAGE (store/verse.ts): the number that stands beside each of `lines` (null: none). Present only where she has line numbers on. */
+  verse?: (number | null)[];
   /** a heading's size in the PDF, in points, where it is not the text's own */
   size?: number;
   /** the first block of this Section (the PDF reads its page) */
@@ -78,6 +91,21 @@ export interface Block {
   lines: Seg[][];
   /** a figure: one block of its own, its caption, column names, cells and note (Figures tip 7a) */
   figure?: LaidFigure;
+  /** the first and the last paragraph of her Index's words, where Word's own index opens and closes (Word only) */
+  fieldStart?: boolean;
+  fieldEnd?: boolean;
+  /** her Index's marks with no place (its See lines): in this paragraph, after its words or before the field it opens */
+  loose?: 'after' | 'before';
+  /** AS A SUBMISSION (store/submission.ts): where it stands on its page (the title in the middle, a chapter a third down, one blank line above), and a block set single */
+  place?: 'title' | 'chapter' | 'gap';
+  single?: true;
+  /** the widest its lines may run, in points (the PDF), and Word's own spacing and right tab, as the manuscript's writer set them */
+  room?: number;
+  spacing?: string;
+  tabStop?: number;
+  /** the PDF's own room above it and line pitch, in points, where they are not the page's */
+  drop?: number;
+  step?: number;
 }
 export interface LaidFigure { above: Seg[][]; head: Seg[][]; rows: Seg[][][]; below: Seg[][]; right: boolean[]; /** its image: a picture, or a chart as drawn */ art?: LaidArt; /** a person with their portrait: the lines that stand beside the picture (`art`; none: its place, empty) */ beside?: Seg[][]; /** her Map turned: it stands alone on its page, this big in inches */ sheet?: { w: number; h: number } }
 export interface LaidArt { jpeg: Uint8Array; pw: number; ph: number; part: number; alt: string; /** her Family Tree stands in the middle of her words' width, as on her Page */ center?: true }
@@ -149,16 +177,17 @@ function laidFigure(f: OutFigure, face: Face, labels: ReadonlyMap<string, Cite>)
 }
 
 // the page's text block by block, as the web export reads it (reorg/publishingHtml.ts): a blank line ends a paragraph, lines of one look are one paragraph
-function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figures: readonly OutFigure[] = []): Block[] {
-  const blocks: Array<{ key: string; block: Block; rests: string[] }> = [];
+function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figures: readonly OutFigure[] = [], how: { poem?: boolean; numbers?: readonly (number | null)[] } = {}): Block[] {
+  const blocks: Array<{ key: string; block: Block; rests: string[]; nums: (number | null)[]; apart: boolean }> = [];
   let gap = true;
   const all = text.split('\n');
+  const nums = how.numbers ?? null;   // THE VERSE PAGE: the number beside each of these lines
   const counted = text.includes('#') ? listNumbers(all) : [];   // N-2: the page's own count, once
   let run = 0;   // the run of numbered lines a line is in (a line that is not numbered ends it)
   for (let at = 0; at < all.length; at++) {
     const line = all[at];
     const held = /^\u0003(\d+)\u0004$/.exec(line.trim()), figure = held ? figures[Number(held[1])] : undefined;
-    if (figure) { blocks.push({ key: 'figure', block: { lines: [], figure: laidFigure(figure, face, labels) }, rests: [] }); gap = true; continue; }
+    if (figure) { blocks.push({ key: 'figure', block: { lines: [], figure: laidFigure(figure, face, labels) }, rests: [], nums: [], apart: true }); gap = true; continue; }
     const lead = readLead(line, { lists: true });
     const rest = line.slice(lead.length).replace(/\r$/, '');
     if (!rest.trim() && lead.tokens.every((t) => t.kind === 'tab')) { gap = true; continue; }
@@ -180,11 +209,17 @@ function prose(text: string, face: Face, labels: ReadonlyMap<string, Cite>, figu
     const key = JSON.stringify(block);
     const prev = blocks[blocks.length - 1];
     const alone = (b: Block) => !b.heading && !b.bullet && !b.num;
-    if (!gap && prev && prev.key === key && alone(block)) prev.rests.push(rest);
-    else blocks.push({ key, block, rests: [rest] });
+    if (!gap && prev && prev.key === key && alone(block)) { prev.rests.push(rest); prev.nums.push(nums?.[at] ?? null); }
+    else blocks.push({ key, block, rests: [rest], nums: [nums?.[at] ?? null], apart: gap });
     gap = false;
   }
-  return blocks.map((b) => ({ ...b.block, lines: b.rests.map((r) => inline(r, b.block.heading ? { font: face.font } : face, labels)) }));
+  return blocks.map((b, i) => {
+    const out: Block = { ...b.block, lines: b.rests.map((r) => inline(r, b.block.heading ? { font: face.font } : face, labels)) };
+    if (nums && !b.block.figure) out.verse = b.nums;
+    // A STANZA IS NOT BROKEN ACROSS TWO PAGES unless it is longer than one: its blocks keep their lines together, and each keeps with the next of the same stanza
+    if (how.poem && !b.block.figure && !b.block.heading) { const next = blocks[i + 1]; out.lead = next && !next.apart && !next.block.figure ? 'next' : 'self'; }
+    return out;
+  });
 }
 
 // text that is not prose: its characters exactly as they are, a blank line between paragraphs
@@ -255,7 +290,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     // her Contents: a row a Section, the face of the page it stands on, its page set where the file knows it
     const words: Block[] = p.toc
       ? p.toc.map((r, k) => ({ lines: [[seg(r.name, face)]], toc: { id: r.id, level: r.level, ...(starts?.has(r.id) ? { page: starts.get(r.id) } : {}), ...(k === p.toc!.length - 1 ? { last: true } : {}) } }))
-      : p.plain ? literal(p.txt, face) : prose((p.src ?? p.md).replace(/\s+$/, ''), face, n.labels, p.figures);
+      : p.plain ? literal(p.txt, face) : prose((p.src ?? p.md).replace(/\s+$/, ''), face, n.labels, p.figures, { poem: !!p.poem, numbers: p.verse });
     let foot: Block[];
     if (real) {
       // a note's words take Word's own note size, in the Section's face
@@ -277,6 +312,12 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
       b.lead = after && !after.heading && !opens(after) ? 'next' : 'self';
     });
     if (name) body.push(head(name, base + Math.max(0, Math.min(2, p.level)), p.face, p.headSize));
+    if (p.wordIndex && words.length > 0) {
+      // Word lays its two columns under a break of its own: a mark of hers in the field's own first paragraph leaves a blank line over the first letter (seen in Word), so it goes in the paragraph above
+      const above = body[body.length - 1];
+      if (above && !above.figure) above.loose = 'after'; else words[0].loose = 'before';
+      words[0].fieldStart = true; words[words.length - 1].fieldEnd = true;
+    }
     body.push(...words, ...foot);
     for (let i = from; i < body.length; i += 1) body[i].sec = group;
     if (body.length > from) body[from] = { ...body[from]!, section: p.id, ...(p.fresh ? { fresh: true } : {}) };

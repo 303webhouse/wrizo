@@ -79,7 +79,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const opened = await press(`${ROW} [data-row-more="mi-b"]`);
     const sw = await line('.wz-ctx .wz-ctx-picks .wz-ctx-pick');
     const words = await ev("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim())");
-    ok(`R1 [${theme}] one line of seven named swatches, and no "Colour: ..." line`, opened && sw.length === 7 && oneLine(sw) && new Set(sw.map((b) => b.name)).size === 7 && !words.some((w) => /^Colour:/.test(w)), { opened, sw, words });
+    // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+    //> ok(`R1 [${theme}] one line of seven named swatches, and no "Colour: ..." line`, opened && sw.length === 7 && oneLine(sw) && new Set(sw.map((b) => b.name)).size === 7 && !words.some((w) => /^Colour:/.test(w)), { opened, sw, words });
+    ok(`R1 [${theme}] one line of seven named swatches, and no "Colour: ..." line`, opened && sw.length === 7 && oneLine(sw) && new Set(sw.map((b) => b.name)).size === 7 && !words.some((w) => /^Color:/.test(w)), { opened, sw, words });
     const hair = (sel, ink) => ev(`(() => { const t = document.querySelector(${J(ink)}); const bs = [...document.querySelectorAll(${J(sel)})]; if (!t || !bs.length) return null; const want = getComputedStyle(t).color; const got = bs.map((b) => getComputedStyle(b).boxShadow); return { want, n: bs.length, all: got.every((g) => g.includes(want) && g.includes('0px 0px 0px 1px')), got: got[1] }; })()`);
     const h1 = await hair('.wz-ctx .reorg-part-swatch', '.wz-ctx .wz-ctx-item');
     await rest('.wz-ctx [data-ctx-pick="c"]');
@@ -186,7 +188,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const k1 = await face();
     const kt = await tip();
     await shot('sources-colour-button');
-    ok(`K1 [${theme}] the Colour button is a small swatch wearing the Source's colour, no word on it, and its pop-up says "Colour"`, !!k1 && k1.words === '' && k1.w >= 14 && k1.w <= 22 && k1.h >= 14 && k1.h <= 22 && k1.wears === 'c' && !!k1.name && kt?.text === 'Colour', { k1, kt });
+    // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+    //> ok(`K1 [${theme}] the Colour button is a small swatch wearing the Source's colour, no word on it, and its pop-up says "Colour"`, !!k1 && k1.words === '' && k1.w >= 14 && k1.w <= 22 && k1.h >= 14 && k1.h <= 22 && k1.wears === 'c' && !!k1.name && kt?.text === 'Colour', { k1, kt });
+    ok(`K1 [${theme}] the Colour button is a small swatch wearing the Source's colour, no word on it, and its pop-up says "Colour"`, !!k1 && k1.words === '' && k1.w >= 14 && k1.w <= 22 && k1.h >= 14 && k1.h <= 22 && k1.wears === 'c' && !!k1.name && kt?.text === 'Color', { k1, kt });
     const kOpen = await press(BTN);
     const ksw = await line('[data-asset-colour-menu] [data-colour-pick]');
     const k3 = await reach('[data-asset-colour-menu] [data-colour-pick]');

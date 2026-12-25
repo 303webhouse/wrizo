@@ -115,4 +115,33 @@
 .wz-dice-tray .wz-ppl-keep{ height:var(--sz-btn-h); padding:0 12px; background:none; border:1px solid var(--brass); border-radius:2px; color:var(--brass); white-space:nowrap; }
 .wz-dice-tray .wz-ppl-keep:hover:not(:disabled){ background:var(--dice-fill-lit); }
 .wz-dice-tray .wz-ppl-keep:disabled{ opacity:var(--off-word); cursor:default; border-color:var(--ink-border-strong); color:var(--text-mid); }
-.wz-ppl-parts[data-ppl-waiting], .wz-ppl-colours[data-ppl-waiting]{ visibility:hidden; }   /* nobody stands yet (Fable, Dec 24): the room is kept, so nothing moves when she picks */
+.wz-ppl-part[data-ppl-waiting], .wz-ppl-colours[data-ppl-waiting]{ visibility:hidden; }   /* nobody stands yet (Fable, Dec 24): the room is kept, so nothing moves when she picks */
+
+/* THE WRIZORS' MOVES (INK; Fable, Dec 24, 3:48 pm; tray-and-3d-brief-dec24.md, part B) */
+/* one row, whatever stands on it (in the World the bar broke in two); the seven give way inside their own box */
+.wz-dice-body.wz-ppl{ flex:1 1 0; min-width:0; flex-wrap:nowrap; container-type:inline-size; }
+.wz-ppl-parts{ flex:0 1 auto; min-width:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; padding:2px; }
+.wz-ppl .wz-ppl-letgo{ flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@container (max-width:760px){ .wz-ppl-parts{ gap:3px; } .wz-ppl-colours, .wz-ppl-swatches{ gap:3px; } }
+/* each picture is a square of paper; its word stands beside it where there is room for seven words, pictures alone on a laptop */
+.wz-dice-tray .wz-ppl-partpic{ width:auto; gap:6px; padding:0; background:none; color:var(--text-mid); }
+.wz-ppl-thumb{ flex:none; display:flex; align-items:center; justify-content:center; width:var(--ppl-pic, 44px); height:var(--ppl-pic, 44px); padding:2px; box-sizing:border-box; background:#FCFBF8; border-radius:2px; color:#14171A; }
+.wz-dice-tray .wz-ppl-partpic[aria-pressed='true']{ box-shadow:none; color:var(--text-hi); }
+.wz-dice-tray .wz-ppl-partpic[aria-pressed='true'] .wz-ppl-thumb{ box-shadow:0 0 0 2px var(--brass); }
+.wz-ppl-word{ display:none; white-space:nowrap; }
+@container (min-width:1250px){ .wz-ppl-word{ display:inline; } }
+.wz-dice-tray .wz-ppl-lock[aria-pressed='true']{ color:var(--brass) !important; }   /* a shut padlock is her act */
+/* the sheet keeps one height whatever stands on it; the choices are centered, as the twelve are; two rows of a head cut close */
+.wz-ppl-sheetwrap{ height:calc(var(--ppl-h, 286px) + 2 * var(--ppl-edge, 18px)); }
+.wz-ppl-sheet{ scrollbar-width:auto; }
+.wz-ppl-line.wz-ppl-wide{ margin:0 auto; }
+.wz-ppl-line.wz-ppl-wide.wz-ppl-grid{ margin:auto; }
+/* "Rolled" on paper reads 6.2 to 1; the cross stands at the sheet's own corner, away from the arrow */
+.wz-dice-tag.wz-ppl-tag{ color:#2B6B45; border-color:#2B6B45; }
+.wz-ppl-sheetwrap .wz-dice-shut.wz-ppl-shut{ position:absolute; top:2px; right:4px; z-index:1; color:#3A4148 !important; }
+/* on the Character screen of a wide desk the strip is 322 while the tray is up, and 240 of it is paper */
+@media (min-width:2200px) and (min-height:900px){
+  :root .wz-who.wz-who:not(.beside):has(> .wz-who-cast.tray){ grid-template-rows:minmax(0,1fr) 322px; }
+  :root .wz-who.wz-who:not(.beside) > .wz-who-cast.tray{ margin-top:14px; }
+  :root .wz-who.wz-who:not(.beside) .wz-who-tray.wz-who-tray.wz-dice-tray{ --ppl-h:224px; --ppl-edge:8px; }
+}

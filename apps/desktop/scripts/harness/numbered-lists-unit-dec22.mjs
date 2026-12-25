@@ -64,15 +64,21 @@ const ROADS = {
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
   'store/proseDocx.ts': 'N-2: Word: the counted label, a tab and the words, hung at the line\'s level (not Word\'s own count: Start At, Carry On and 1.2.3. are the page\'s)',
   'store/prosePdf.ts': 'N-2: PDF draws the counted label at a hanging indent, as it draws a bullet',
+  // (EXPORT, Dec 24: As a Submission, her prose in the standard manuscript form.)
+  'store/submission.ts': 'not a marker road: it reads only whether a block the walk made is a list line, so that it leaves those as they are when it sets her paragraphs',
+  'store/submissionFiles.ts': 'N-2: the manuscript\'s Word file: the counted label through the prose Word writer\'s own paragraph and count',
   'store/wordCount.ts': 'N-2: a list\'s marker (a bullet, a number, a letter at a line\'s head) is not one of her words: the page\'s count reads the lead through markRuns.withoutListMarkers (the server states the same grammar; marker-words-unit-dec23)',
   'store/listFile.ts': 'N-2: a file writes the counted number (.md, .txt, Copy My Words, the AI door): the one place a number is written, and only in the file',
   // (EXPORT, Dec 23: her Comments go into a Word file.)
   'store/commentAnchors.ts': 'not a marker road: it reads a line\'s lead only so that a Comment\'s two ends stay off it; it writes no number and draws no marker',
   // (the L114 join, Fable, Dec 24: her Timeline on her Page, and the phone's Page.)
   'store/worldTimeline.ts': 'not a marker road: an event stands on her Page by its Card\'s first line as it shows, and a marker is not words; it writes no number',
+  // (EXPORT, Dec 24: her Index goes into Word as Word's own.)
+  'store/wordIndex.ts': 'not a marker road: it reads a line\'s lead only so that one of Word\'s index marks stays off it; it writes no number and draws no marker',
   'store/boardSheets.ts': 'not a marker road: This Board\'s files read a line\'s lead to take its marks off and set a heading bold, as the Card shows it; no number is written',   // (EXPORT, Dec 24)
   'reorg/boardSheetsFiles.ts': 'not a marker road: the web page of This Board reads a line\'s lead to set a heading bold; no number is written and no marker drawn',
   'mobile/phoneMarks.ts': 'N-0: the phone finds a mark by the words that show: it leaves a line\'s lead out of them, the number too, since the phone\'s page draws a numbered list with numbers of its own (Fable, Dec 24, L116)',
+  'reorg/readAloud/spoken.ts': 'N-0: Read Aloud says her words, so it leaves a line\'s lead out of what is said, the number\'s marker too (TRUST; Fable, Dec 24, L117)',
   'mobile/phonePage.ts': 'not a marker road: the phone takes a note\'s words as Publish does (stripLine); it writes no number and draws no marker',
   'reorg/worldPackFiles.ts': 'not a marker road: the World Pack takes a line\'s plain words for its word count and for a picture\'s own words; its files are Word, PDF, a web page and notes, and each of those reads the lists itself',
 };
@@ -176,7 +182,8 @@ const censusChecks = () => {
   const askers = walk(SRC).filter((f) => /numbers:\s*true/.test(fs.readFileSync(f, 'utf8'))).map(rel);
   // PARKED (Fable, Dec 24, L116: the phone's marks leave a line's number out of the words they look for; nothing she sees on the desk changes). The line as it stood:
   //> ok('C: until a road is moved (N-1, N-2) no road but the table asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts'].includes(f)), askers);
-  ok('C: until a road is moved (N-1, N-2) no road but the table (and the phone, to leave a number out of a mark) asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts', 'mobile/phoneMarks.ts'].includes(f)), askers);
+  //> parked (Fable, Dec 24, L117: Read Aloud): ok('C: until a road is moved (N-1, N-2) no road but the table (and the phone, to leave a number out of a mark) asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts', 'mobile/phoneMarks.ts'].includes(f)), askers);
+  ok('C: until a road is moved (N-1, N-2) no road but the table (and the phone, to leave a number out of a mark, and Read Aloud, to leave it out of what is said) asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts', 'mobile/phoneMarks.ts', 'reorg/readAloud/spoken.ts'].includes(f)), askers);
   return out;
 };
 

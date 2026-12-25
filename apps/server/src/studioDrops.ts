@@ -229,9 +229,11 @@ export function newNames(line: string, sourceLower: string): string[] {
 const stem = (w: string): string => w.toLowerCase().replace(/['’]s$/, '').replace(/(ing|ed|es|ly|s)$/, '');
 const toks = (s: string): string[] => (String(s).toLowerCase().match(/[a-z][a-z'’-]*/g) ?? []);
 const FIXED = new Set<string>([...FUNCTION_WORDS, ...KIND_WORDS, ...GENERAL_WORDS].flatMap((w) => [w, stem(w)]));
+/** the forms a word of hers also stands as: itself, its stem, and it without a last "s" or the "d" of "-ed" ("owes" and "owed" are "owe" too: the stem alone reads them "ow"; Fable, Dec 24) */
+export const herForms = (w: string): string[] => [w, stem(w), w.replace(/s$/, ''), w.replace(/(?<=e)d$/, '')];
 /** the words of a line that are neither in her material nor on the fixed list (empty = the line passes) */
 export function wordsNotHers(line: string, sources: string): string[] {
-  const have = new Set<string>(toks(sources).flatMap((w) => [w, stem(w)]));
+  const have = new Set<string>(toks(sources).flatMap(herForms));
   const bad: string[] = [];
   for (const w of toks(stripBullet(line))) if (!(have.has(w) || have.has(stem(w)) || FIXED.has(w) || FIXED.has(stem(w)))) bad.push(w);
   return [...new Set(bad)];

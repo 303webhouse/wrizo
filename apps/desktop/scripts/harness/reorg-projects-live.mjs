@@ -86,7 +86,9 @@ await withHarness(async (app) => {
   // ok('G3 Serial, Web Serial lands on Serial with It Makes, and "?" shows its line',
   //   !!card && card.pick === 'serial' && card.name === 'Serial' && card.makes.join('|') === 'Episode 1|Story Bible|Series Arc|Character Study' && why === 'A story published in instalments, with each episode on its own Doc.', { card, why });
   ok('G3 [one-words successor] Serial, Web Serial lands on Serial with It Makes, and "?" shows its line, which says Page',
-    !!card && card.pick === 'serial' && card.name === 'Serial' && card.makes.join('|') === 'Episode 1|Story Bible|Series Arc|Character Study' && why === 'A story published in instalments, with each episode on its own Page.', { card, why });
+    // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+    //> !!card && card.pick === 'serial' && card.name === 'Serial' && card.makes.join('|') === 'Episode 1|Story Bible|Series Arc|Character Study' && why === 'A story published in instalments, with each episode on its own Page.', { card, why });
+    !!card && card.pick === 'serial' && card.name === 'Serial' && card.makes.join('|') === 'Episode 1|Story Bible|Series Arc|Character Study' && why === 'A story published in installments, with each episode on its own Page.', { card, why });
 
   await start(app);
   let s = await app.evalJs(STORE);

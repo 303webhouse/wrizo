@@ -4,6 +4,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { hold, type Land, type Shape } from '../land/land';
 import { five } from './randomize';
+import { sceneOf, type SceneShape } from './worlds/scene';
+import type { SceneKind } from '../../store/sceneKind';
+import { InkTip } from '../../components/ink/InkTip';
 import { pictureOf } from './paint';
 import { painter, type Painter, type Picture } from './looks/door';
 import { lookInForce, type LookName } from './looks/names';
@@ -12,7 +15,16 @@ import { plainLand } from './looks/plain';
 import { useTheme } from '../../store/theme';
 import { useClearOfMenus } from '../useClearOfMenus';
 
-export interface TerrainWords { door: string; more: string; keep: string; back: string; tag: string; close: string; shapes: Record<Shape, string> }
+export interface TerrainWords { door: string; more: string; keep: string; back: string; tag: string; close: string; shapes: Record<Shape, string>;
+  kinds: Record<TrayKind, string>; scenes: Record<SceneShape, string> }
+
+// beside the lands, star charts and towns (MAPS; Fable, Dec 24, 1:59 pm): their marks, filled, before any word; their roller comes when one is first asked for
+export type TrayKind = 'land' | SceneKind;
+const KINDS: readonly (readonly [TrayKind, string])[] = [
+  ['land', 'M2 18 8 8l3.5 5.2L14 10l8 8zM3 20h18v1.6H3z'],
+  ['stars', 'M11 3l1.9 6.1L19 11l-6.1 1.9L11 19l-1.9-6.1L3 11l6.1-1.9zM19 3a2 2 0 1 0 .01 0zM18 16.5a1.5 1.5 0 1 0 .01 0z'],
+  ['town', 'M3 21V8h2v2h1.5V8h2v3L12 7l3.5 4V8h2v2H19V8h2v13h-7v-4a2 2 0 0 0-4 0v4z'],
+];
 
 // the small pictures made in the theme's own looks, kept while this window lives: the arrow back shows a five again at once
 const shelf = new Map<string, Picture>();
@@ -38,8 +50,10 @@ function Small({ land, wide, night, look, drawn }: { land: Land; wide: number; n
   return <canvas ref={canvas} data-terrain-small="" aria-hidden="true" style={{ display: 'block', width: wide, height: tall }} />;
 }
 
-export default function TerrainTray({ open, night, look, view, zTop, words, onShut, onTry, onKeep }: {
+export default function TerrainTray({ open, start, night, look, view, zTop, words, onShut, onTry, onKeep }: {
   open: boolean;
+  /** the kind kept on this map: the five it opens with */
+  start: TrayKind;
   /** the look picked for this map, if one is */
   look?: string;
   /** and whether its land stands up: the five are small pictures of what she would get */
@@ -55,7 +69,10 @@ export default function TerrainTray({ open, night, look, view, zTop, words, onSh
   const [lands, setLands] = useState<Land[] | null>(null);
   const [pick, setPick] = useState(0);
   const [over, setOver] = useState<number | null>(null);
-  const before = useRef<{ lands: Land[]; pick: number }[]>([]);
+  const [kind, setKind] = useState<TrayKind>('land');
+  const asked = useRef(0);
+  const kinds = useRef<HTMLSpanElement>(null);
+  const before = useRef<{ lands: Land[]; pick: number; kind: TrayKind }[]>([]);
   const seed = useRef(0);
   // the room the tray has: the Board's width less whatever side menu lies open over it
   const tray = useRef<HTMLDivElement>(null);
@@ -63,11 +80,20 @@ export default function TerrainTray({ open, night, look, view, zTop, words, onSh
   const shown = open && lands ? lands[over ?? pick] : null;
   useEffect(() => { onTry(shown ? hold(shown) : null); }, [shown]);
   useEffect(() => () => onTry(null), []);
-  const fresh = () => { if (!seed.current) seed.current = (Date.now() % 2147480000) | 1; seed.current += 1; return five(seed.current); };
-  useEffect(() => { if (open && !lands) { setLands(fresh()); setPick(0); } }, [open]);
-  const shut = () => { setLands(null); setOver(null); onShut(); };
-  const more = () => { if (lands) before.current.push({ lands, pick }); setLands(fresh()); setPick(0); setOver(null); };
-  const back = () => { const last = before.current.pop(); if (last) { setLands(last.lands); setPick(last.pick); setOver(null); } };
+  const show = (k: TrayKind, made: Land[]) => { setKind(k); setLands(made); setPick(0); setOver(null); };
+  /** five new ones of a kind; a later ask wins over one still on its way */
+  const deal = (k: TrayKind) => {
+    if (!seed.current) seed.current = (Date.now() % 2147480000) | 1;
+    seed.current += 1;
+    const n = seed.current, mine = (asked.current += 1);
+    if (k === 'land') show(k, five(n));
+    else void import('./worlds/five').then((m) => { if (mine === asked.current) show(k, m.fiveScenes(k, n)); });
+  };
+  useEffect(() => { if (open && !lands) deal(start); }, [open]);
+  const shut = () => { asked.current += 1; setLands(null); setOver(null); onShut(); };
+  const more = () => { if (lands) before.current.push({ lands, pick, kind }); deal(kind); };
+  const turn = (k: TrayKind) => { if (k !== kind) { if (lands) before.current.push({ lands, pick, kind }); deal(k); } };
+  const back = () => { const last = before.current.pop(); if (last) { asked.current += 1; setKind(last.kind); setLands(last.lands); setPick(last.pick); setOver(null); } };
   const wide = window.innerWidth >= 1900 ? 183 : 135, size = window.innerWidth >= 1900 ? 15 : 13;
   // the five in the look in force (Fable, Dec 24, 12:40 am): one painter, one land at a time
   const name = lookInForce(look, useTheme());
@@ -96,16 +122,28 @@ export default function TerrainTray({ open, night, look, view, zTop, words, onSh
       style={{ position: 'absolute', left: `calc(50% + ${(room.left - room.right) / 2}px)`, transform: 'translateX(-50%)', width: 'max-content', maxWidth: `calc(100% - ${room.left + room.right + 20}px)`, bottom: 56, zIndex: zTop,
         background: 'var(--chrome-surface)', border: '1px solid var(--ink-border-strong)', color: 'var(--text-mid)', fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: size, userSelect: 'none', boxShadow: '0 8px 24px rgba(0,0,0,.35)' }}>
       <div style={{ display: 'flex', gap: 10, padding: 10, overflowX: 'auto' }} onPointerLeave={() => setOver(null)}>
-        {lands.map((land, i) => (
-          <button key={i} type="button" data-terrain-land={land.shape} aria-pressed={pick === i} title={words.shapes[land.shape as Shape]} aria-label={words.shapes[land.shape as Shape]}
+        {lands.map((land, i) => {
+          const scene = land.scene ? sceneOf(land.scene)?.shape : undefined, says = scene ? words.scenes[scene] : words.shapes[land.shape as Shape];
+          return (
+          <button key={i} type="button" data-terrain-land={scene ?? land.shape} aria-pressed={pick === i} title={says} aria-label={says}
             style={{ flex: 'none', padding: 0, margin: 0, border: 0, background: 'transparent', cursor: 'pointer', outline: pick === i ? '2px solid var(--brass)' : '1px solid var(--ink-border-strong)', outlineOffset: 0 }}
             onPointerEnter={() => setOver(i)} onFocus={() => setOver(i)} onBlur={() => setOver(null)} onClick={() => setPick(i)}>
             <Small land={land} wide={wide} night={night} look={name} drawn={drawn.of === of ? drawn.images[i] ?? null : null} />
           </button>
-        ))}
+          );
+        })}
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderTop: '1px solid var(--ink-border-strong)' }}>
         <span data-terrain-tag="" style={{ border: '1px solid var(--accent-green)', color: 'var(--accent-green)', padding: '1px 8px', letterSpacing: '.08em', textTransform: 'uppercase' }}>{words.tag}</span>
+        <span ref={kinds} style={{ display: 'inline-flex', gap: 2 }}>
+          {KINDS.map(([k, d]) => (
+            <button key={k} type="button" data-terrain-kind={k} aria-pressed={kind === k} data-tip={words.kinds[k]} aria-label={words.kinds[k]} onClick={() => turn(k)}
+              style={{ display: 'inline-flex', border: 0, borderRadius: 4, margin: 0, padding: '3px 7px', cursor: 'pointer', background: kind === k ? 'var(--ink-border-strong)' : 'transparent', color: kind === k ? 'var(--brass)' : 'var(--text-mid)' }}>
+              <svg viewBox="0 0 24 24" width={20} height={20} aria-hidden="true"><path fill="currentColor" d={d} /></svg>
+            </button>
+          ))}
+        </span>
+        <InkTip root={kinds} />
         <span style={{ flex: 1 }} />
         <button type="button" data-terrain-back="" title={words.back} aria-label={words.back} disabled={!before.current.length} style={{ ...button, opacity: before.current.length ? 1 : 0.4 }} onClick={back}>↺</button>
         <button type="button" data-terrain-more="" style={button} onClick={more}>{words.more}</button>

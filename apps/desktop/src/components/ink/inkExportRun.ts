@@ -3,6 +3,7 @@
 import { darkSheetInk, inkColor, inkColorOf, renderStroke, setLetterLook } from '../../store/ink';
 import { exportBox, exportName, exportPick, exportScale, pdfOfImage, type ExportKind, type ExportPaper } from '../../store/inkExport';
 import { triggerDownload } from '../../store/download';
+import { svgOfDrawing } from '../../store/inkSvg';
 import { paintBox } from '../InkStratum';
 import type { InkDrawing } from './inkTool';
 
@@ -27,6 +28,19 @@ export async function exportDrawing(drawing: InkDrawing, paper: ExportPaper, kin
   const whole = !drawing.selection().length && sheet.hasAttribute('data-ink-whole');
   const box = whole ? { x0: 0, y0: 0, w: sheetW, h: paintBox(sheet).height } : exportBox(strokes, sheetW);
   if (!box) return false;
+  const name = exportName(kind, new Date());
+  // VISUAL 8.4: SVG is written from the strokes themselves, with no canvas and no scale
+  if (kind === 'svg') {
+    const shown = paper === 'shown';
+    const family = getComputedStyle(sheet).getPropertyValue('--ink-letter-face').trim();
+    const ruler = document.createElement('canvas').getContext('2d');
+    if (!ruler) return false;
+    const svg = svgOfDrawing(strokes, sheetW, box, {
+      paper: paper === 'clear' ? null : shown ? paperOf(sheet) : '#ffffff', color: shown ? inkColor() : inkColorOf('walnut'), dark: shown ? darkSheetInk(sheet) : null,
+      letter: { paper: shown ? paperOf(sheet) : '#ffffff', family: family || 'serif' }, measure: (text, font) => { ruler.font = font; return ruler.measureText(text).width; },
+    });
+    return triggerDownload(name, new TextEncoder().encode(svg), 'image/svg+xml');
+  }
   const scale = exportScale(box.w, box.h);
   const w = Math.max(1, Math.round(box.w * scale)), h = Math.max(1, Math.round(box.h * scale));
 
@@ -49,7 +63,6 @@ export async function exportDrawing(drawing: InkDrawing, paper: ExportPaper, kin
   if (!ctx) return false;
   if (paper !== 'clear') { ctx.fillStyle = shown ? paperOf(sheet) : '#ffffff'; ctx.fillRect(0, 0, w, h); }
   ctx.drawImage(layer, 0, 0);
-  const name = exportName(kind, new Date());
 
   if (kind === 'png') {
     const blob = await new Promise<Blob | null>((done) => out.toBlob(done, 'image/png'));

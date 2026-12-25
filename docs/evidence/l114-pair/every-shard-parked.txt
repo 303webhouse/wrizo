@@ -1,0 +1,25 @@
+parked 1: success lines 107/107 | CLEAN — tree=a614bdebf bundle=index-LD-Smr8P.js/2861710b
+parked 3: cancelled lines 104/107 | NO RESULT LINE
+     NOVERDICT page-templates-r2.mjs :: (no verdict — see /home/runner/work/_temp/suite/page-templates-r2.mjs.parked.txt)
+     unfinished 3 writing-r3.mjs,zoom-plan-unit.mjs,zz-rhizome-rects-intake.mjs
+parked 12: success lines 107/107 | CLEAN — tree=a614bdebf bundle=index-LD-Smr8P.js/2861710b
+parked 5: success lines 108/108 | CLEAN — tree=a614bdebf bundle=index-LD-Smr8P.js/2861710b
+parked 6: failure lines 108/108 | NOT CLEAN — tree=a614bdebf bundle=index-LD-Smr8P.js/2861710b
+     FAIL arbor-front-door.mjs :: ARBOR-FRONT-DOOR PARKED: PASS (0 records) - a new file; it parks nothing of its own ;; ARBOR-FRONT-DOOR VERIFY: FAIL - 1/5 failed
+     FAIL notes-raised-dec22.mjs :: ROWS-SHADOW VERIFY: PASS (31 renders checked, shadow == DOM on every one) ;; NOTES-RAISED-DEC22 VERIFY: FAIL - 1/30 failed
+     FAIL reorg-parts-ui.mjs :: ROWS-SHADOW VERIFY: PASS (30 renders checked, shadow == DOM on every one) ;; REORG-PARTS-UI VERIFY: FAIL - 1/22 failed
+parked 11: failure lines 108/108 | NOT CLEAN — tree=a614bdebf bundle=index-LD-Smr8P.js/2861710b
+     NOVERDICT visual-presets.mjs :: (no verdict — see /home/runner/work/_temp/suite/visual-presets.mjs.parked.txt)
+parked 9: success lines 108/108 | CLEAN — tree=a614bdebf bundle=index-LD-Smr8P.js/2861710b
+parked 8: failure lines 108/108 | NOT CLEAN — tree=a614bdebf bundle=index-LD-Smr8P.js/2861710b
+     FAIL board-context-menu.mjs :: "name": "PARKED (was \"S1: every call of softDeleteEntry outside persistence.ts (and a Page's own in-page confirm, S3) sits inside requestDelete(...) - the ONE gate: a board (menu, Plan row, Drawers tile) and a card can 
+     FAIL reorg-parts-unit.mjs :: REORG-PARTS-UNIT VERIFY: FAIL - 1/57 failed
+parked 4: success lines 108/108 | CLEAN — tree=a614bdebf bundle=index-LD-Smr8P.js/2861710b
+parked 10: cancelled lines 105/108 | NO RESULT LINE
+     unfinished 3 wirein-open-line.mjs,wirein-tunnel-stop.mjs,words-on-her-paper-dec23.mjs
+parked 2: success lines 106/106 | CLEAN — tree=a614bdebf bundle=index-LD-Smr8P.js/2861710b
+parked 7: cancelled lines 92/108 | NO RESULT LINE
+     FAIL cite-readers-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; CITE-READERS-DEC23 VERIFY: FAIL - 1/6 failed (of 6)
+     unfinished 16 talk-paste-live.mjs,th-machina.mjs,th1.mjs,tick-lines-unit.mjs,tutor-notes-screen.mjs,type-add-field-dec4.mjs,underline.mjs,undo-after-arrival.mjs,unknown-mark-unit.mjs,visual-2-sheets-unit.mjs,visual-trace-over.mjs,wa-red-65.mjs,wa-red-67.mjs,wa-red-69.mjs,walk-settings-dec23.mjs,world-room.mjs
+RED 8 parked:page-templates-r2.mjs parked:arbor-front-door.mjs parked:notes-raised-dec22.mjs parked:reorg-parts-ui.mjs parked:visual-presets.mjs parked:board-context-menu.mjs parked:reorg-parts-unit.mjs parked:cite-readers-dec23.mjs
+UNFINISHED 22 parked:writing-r3.mjs parked:zoom-plan-unit.mjs parked:zz-rhizome-rects-intake.mjs parked:wirein-open-line.mjs parked:wirein-tunnel-stop.mjs parked:words-on-her-paper-dec23.mjs parked:talk-paste-live.mjs parked:th-machina.mjs parked:th1.mjs parked:tick-lines-unit.mjs parked:tutor-notes-screen.mjs parked:type-add-field-dec4.mjs parked:underline.mjs parked:undo-after-arrival.mjs parked:unknown-mark-unit.mjs parked:visual-2-sheets-unit.mjs parked:visual-trace-over.mjs parked:wa-red-65.mjs parked:wa-red-67.mjs parked:wa-red-69.mjs parked:walk-settings-dec23.mjs parked:world-room.mjs

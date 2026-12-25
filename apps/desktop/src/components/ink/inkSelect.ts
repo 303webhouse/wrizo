@@ -2,6 +2,7 @@ import type { MutableRefObject } from 'react';
 import { clampDelta, translateGroup } from '../../store/ink';
 import { boxShape, copySelection, deleteSelection, pickAt, pickInShape, scaleSelection, selectionBox, type Pt, type SelBox } from '../../store/inkSelection';
 import { handlesOf, withHandle } from '../../store/inkLetter';
+import { canArrange, lineUp, stepOrder, turnSelection, type ArrangeAct, type Paper } from '../../store/inkArrange';
 import type { Stroke } from '../../types';
 import { inkOriginY, paintBox, paintCommitted, syncCanvas } from '../InkStratum';
 import { inMargin, paintMargins, paperBounds, paperOf } from './inkMargins';
@@ -12,8 +13,9 @@ import type { SelectShape } from './inkTool';
 // VISUAL 2.4: one shape taken alone is held by its own ends or corners instead (round handles), and dragging one changes the shape; its width on the page stays.
 
 /** Where the selection stands, in the sheet's own layout px, and how many ink strokes are in it: what the Copy and Delete buttons are placed by. */
-export interface SelInfo { left: number; top: number; right: number; bottom: number; count: number }
-export interface SelectApi { detach: () => void; copy: () => void; remove: () => void; drop: () => void; taken: () => number[] }
+/** `can` (VISUAL 5.3): the acts that have something to do with it, by name. */
+export interface SelInfo { left: number; top: number; right: number; bottom: number; count: number; can: string }
+export interface SelectApi { detach: () => void; copy: () => void; remove: () => void; drop: () => void; taken: () => number[]; arrange: (act: ArrangeAct) => void }
 
 export interface SelectHost {
   sheet: HTMLElement;
@@ -102,12 +104,14 @@ export function attachSelect(h: SelectHost): SelectApi {
     }
     ctx.restore();
   };
+  // the paper a turned drawing must stand on: the paper's edges on a Page, the sheet's own on a Board
+  const room = (w: number): Paper => ({ ...(paperBounds(sheet) ?? { minX: 0, maxX: 1, minY: 0 }), maxY: sheet.offsetHeight / w });
   const tell = () => {
     const box = gesture ? null : selectionBox(strokesRef.current, chosen);
     if (!box) { onSelection(null); return; }
     const w = sheet.offsetWidth || 1;
     const pad = parseFloat(getComputedStyle(sheet).paddingTop) || 0;
-    onSelection({ left: box.x0 * w, right: box.x1 * w, top: box.y0 * w + pad, bottom: box.y1 * w + pad, count: chosen.filter((i) => !strokesRef.current[i].eraser).length });
+    onSelection({ left: box.x0 * w, right: box.x1 * w, top: box.y0 * w + pad, bottom: box.y1 * w + pad, count: chosen.filter((i) => !strokesRef.current[i].eraser).length, can: canArrange(strokesRef.current, chosen, w, room(w)) });
   };
   const show = () => { paintCommitted(committedRef.current, sheet, preview()); paintOver(); tell(); };
   const drop = () => {
@@ -254,6 +258,14 @@ export function attachSelect(h: SelectHost): SelectApi {
     },
     drop,
     taken: () => [...chosen],
+    // VISUAL 5.3: one act on what is taken, a step of the drawing's Undo like any other
+    arrange: (act) => {
+      if (!chosen.length || gesture) return;
+      const strokes = strokesRef.current, w = sheet.offsetWidth || 1;
+      if (act === 'back' || act === 'forward') { const to = stepOrder(strokes, chosen, act, w); if (to) commit(to.next, to.indices); return; }
+      const next = act === 'turn' || act === 'flip' ? turnSelection(strokes, chosen, act, w, room(w)) : lineUp(strokes, chosen, act, w);
+      if (next) commit(next, chosen);
+    },
     detach: () => {
       sheet.removeEventListener('pointerdown', onDown, opts);
       paper?.removeEventListener('pointerdown', onPaperDown, opts);

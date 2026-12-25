@@ -6,6 +6,7 @@ import { outlineNumbers, outlineRows } from './outlineText';
 import { joinCuts, moveSeams, placeSeams, SEAM } from './seams';
 import { paintRow, type Piece } from './markDraw';
 import { figureBoundsAt, figureLineAt, figureRowHtml, figureSnap } from './figureDraw';
+import { verseNumbers } from './verse';
 import { applyFigureFiles } from './figureFiles';
 
 export interface Rows {
@@ -28,6 +29,8 @@ export interface Rows {
   keep: number | null;
   /** PAGE TEMPLATES: the Outline's number / level attributes are on some rows (so a lens that goes off knows to clear them). */
   lensDrawn: boolean;
+  /** THE VERSE PAGE: line numbers are on some rows (so numbers switched off are cleared). */
+  verseDrawn?: boolean;
   /** N-1: some row carries a counted number (so a page that stopped being a list knows to look once more). */
   /** the rows that wore a counted number the last time it was drawn: the next draw visits these and the rows that have a number now, and no other (N-1, Fable's 9:10 pm 5) */
   numberedRows: HTMLElement[];
@@ -315,6 +318,7 @@ export function mountRows(el: HTMLElement, text: string, caret: number | null): 
   hearComposition(el);
   ROWS.set(el, R);
   applyOutlineLens(R);
+  applyVerseLens(R);
   applyListNumbers(R);
   placeSeams(el, R.rows, R.starts);
   verifyRows(R);
@@ -344,6 +348,23 @@ export function applyOutlineLens(R: Rows): void {
   R.lensDrawn = true;
 }
 
+/** THE VERSE PAGE (store/verse.ts): while the editor carries data-verse-numbers, every fifth of her lines wears its number as an attribute on its row, drawn in the margin by CSS, so it is in no text and no
+ *  typed letter's row looks changed (the Outline lens's own reasons). It touches an attribute only where it differs, and does nothing at all on any other page. */
+export function applyVerseLens(R: Rows): void {
+  if (R.el.dataset.verseNumbers !== 'on') {
+    if (R.verseDrawn) { for (const row of R.rows) if (row) delete row.dataset.verse; R.verseDrawn = false; }
+    return;
+  }
+  const nums = verseNumbers(R.text);
+  R.rows.forEach((row, i) => {
+    if (!row) return;
+    const want = nums[i] == null ? undefined : String(nums[i]);
+    if (row.dataset.verse === want) return;
+    if (want === undefined) delete row.dataset.verse; else row.dataset.verse = want;
+  });
+  R.verseDrawn = true;
+}
+
 /** N-1: after a write, a numbered row below the changed lines may need a different counted number though its own text did not change (a line inserted above, a list that ended). Only the number's attribute is set (the row's words, its caret and its markup are untouched), and only where it differs; a page with no numbered line costs one look. */
 export function applyListNumbers(R: Rows): void {
   if (!HAS_NUMBER.test(R.text) && R.numberedRows.length === 0) return;
@@ -365,7 +386,7 @@ export function applyListNumbers(R: Rows): void {
 }
 
 /** The host switched a page's template under a mounted editor (the picker): draw or clear the lens now, without waiting for the next write. */
-export function refreshLens(el: HTMLElement): void { const R = ROWS.get(el); if (R) applyOutlineLens(R); }
+export function refreshLens(el: HTMLElement): void { const R = ROWS.get(el); if (R) { applyOutlineLens(R); applyVerseLens(R); } }
 
 export function detachRows(el: HTMLElement): void { const R = ROWS.get(el); if (R && R.tidy !== null) window.clearTimeout(R.tidy); ROWS.delete(el); }
 
@@ -477,6 +498,7 @@ export function writeRows(el: HTMLElement, text: string, caret: number | null, r
     if (row) writeRow(row, lineHtml(R.lines, i, i === at ? localCaret(R, i, revealAt) : null, R));
   }
   applyFigureFiles(el, touched);   // the pictures the words just written name (store/figureFiles.ts)
+  applyVerseLens(R);
   R.revealLine = at;
   applyOutlineLens(R);
   applyListNumbers(R);

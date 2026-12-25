@@ -1,0 +1,30 @@
+default 2: success lines 114/114 | CLEAN — tree=d5893fef4 bundle=index-Buk8v93e.js/3020644b
+default 4: cancelled lines 108/114 | NO RESULT LINE
+     FAIL board-presets-window-views.mjs :: BOARD-PRESETS-WINDOW-VIEWS VERIFY: FAIL - 1/35 failed
+     unfinished 6 wirein-note-foot.mjs,wirein-tunnel-ramp.mjs,words-on-her-paper-dec23.mjs,world-map-whole-dec24.mjs,writing-r2.mjs,writing-r3.mjs
+default 8: cancelled lines 109/114 | NO RESULT LINE
+     unfinished 5 wa-red-70.mjs,walk-title-dec23.mjs,web-unit-dec24.mjs,width-gate.mjs,world-kinds-dec24-live.mjs
+default 3: cancelled lines 110/114 | NO RESULT LINE
+     unfinished 4 wa-red-popout.mjs,workshop-feedback-dec5.mjs,world-pack-unit-dec24.mjs,zoom-plan-unit.mjs
+default 12: cancelled lines 111/114 | NO RESULT LINE
+     unfinished 3 world-files-dec24.mjs,zoom-out-live-dec24.mjs,zz-rhizome-rects-intake.mjs
+default 11: cancelled lines 110/115 | NO RESULT LINE
+     unfinished 5 visual-presets.mjs,wa-red-76.mjs,world-beside-zoom-dec24.mjs,world-beside.mjs,world-picture-live-dec24.mjs
+default 5: cancelled lines 100/114 | NO RESULT LINE
+     unfinished 14 type-add-dec4.mjs,typed-text-live-dec22.mjs,typewriter-open-settles.mjs,typewriter-scope-source.mjs,visual-2-tiles.mjs,visual-3-lettering.mjs,visual-ink-strokes-unit.mjs,visual-wood-menus.mjs,where-said-unit.mjs,wirein-df-blocks.mjs,wirein-open-line.mjs,wirein-tunnel-stop.mjs,world-card-words-dec24.mjs,world-pack-wait-live-dec24.mjs
+default 7: cancelled lines 112/115 | NO RESULT LINE
+     FAIL flux-zoom1.mjs :: FLUX-ZOOM1 VERIFY: FAIL - 1/34 failed
+     unfinished 3 wa-red-66.mjs,world-pack-live-dec24.mjs,zz-rhizome-rects-pages.mjs
+default 6: cancelled lines 107/114 | NO RESULT LINE
+     FAIL board-presets.mjs :: BOARD-PRESETS VERIFY: FAIL (61/65)
+     FAIL flux-glow.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; FLUX-GLOW VERIFY: FAIL - 1/18 failed
+     unfinished 7 visual-wood-top.mjs,vw1.mjs,wa-red-74.mjs,web-hand-unit.mjs,wirein-signal-follows.mjs,world-map-foot-dec24.mjs,write-quiet.mjs
+default 1: cancelled lines 108/115 | NO RESULT LINE
+     unfinished 7 wirein-quiet.mjs,world-ages-unit.mjs,world-room-unit.mjs,world-tags.mjs,writing-r1.mjs,wrizo-guide-unit.mjs,zz-rhizome-rects.mjs
+default 9: cancelled lines 112/114 | NO RESULT LINE
+     unfinished 2 words-readable-dec22.mjs,world-folder-unit-dec24.mjs
+default 10: cancelled lines 109/115 | NO RESULT LINE
+     FAIL board-context-menu.mjs :: BOARD-CONTEXT-MENU VERIFY: FAIL - 1/74 failed
+     unfinished 6 wa-red-78.mjs,wa-red-79.mjs,walk-machina-dec23.mjs,wirein-tunnel-pace.mjs,workshop-gate-dec2.mjs,world-pack-pages-unit-dec24.mjs
+RED 5 default:board-presets-window-views.mjs default:flux-zoom1.mjs default:board-presets.mjs default:flux-glow.mjs default:board-context-menu.mjs
+UNFINISHED 62 default:wirein-note-foot.mjs default:wirein-tunnel-ramp.mjs default:words-on-her-paper-dec23.mjs default:world-map-whole-dec24.mjs default:writing-r2.mjs default:writing-r3.mjs default:wa-red-70.mjs default:walk-title-dec23.mjs default:web-unit-dec24.mjs default:width-gate.mjs default:world-kinds-dec24-live.mjs default:wa-red-popout.mjs default:workshop-feedback-dec5.mjs default:world-pack-unit-dec24.mjs default:zoom-plan-unit.mjs default:world-files-dec24.mjs default:zoom-out-live-dec24.mjs default:zz-rhizome-rects-intake.mjs default:visual-presets.mjs default:wa-red-76.mjs default:world-beside-zoom-dec24.mjs default:world-beside.mjs default:world-picture-live-dec24.mjs default:type-add-dec4.mjs default:typed-text-live-dec22.mjs default:typewriter-open-settles.mjs default:typewriter-scope-source.mjs default:visual-2-tiles.mjs default:visual-3-lettering.mjs default:visual-ink-strokes-unit.mjs default:visual-wood-menus.mjs default:where-said-unit.mjs default:wirein-df-blocks.mjs default:wirein-open-line.mjs default:wirein-tunnel-stop.mjs default:world-card-words-dec24.mjs default:world-pack-wait-live-dec24.mjs default:wa-red-66.mjs default:world-pack-live-dec24.mjs default:zz-rhizome-rects-pages.mjs default:visual-wood-top.mjs default:vw1.mjs default:wa-red-74.mjs default:web-hand-unit.mjs default:wirein-signal-follows.mjs default:world-map-foot-dec24.mjs default:write-quiet.mjs default:wirein-quiet.mjs default:world-ages-unit.mjs default:world-room-unit.mjs default:world-tags.mjs default:writing-r1.mjs default:wrizo-guide-unit.mjs default:zz-rhizome-rects.mjs default:words-readable-dec22.mjs default:world-folder-unit-dec24.mjs default:wa-red-78.mjs default:wa-red-79.mjs default:walk-machina-dec23.mjs default:wirein-tunnel-pace.mjs default:workshop-gate-dec2.mjs default:world-pack-pages-unit-dec24.mjs

@@ -1,0 +1,11 @@
+﻿L115 pre-deploy, 2026-12-24 13:47 MT
+train       train-l115-4 a9ad72b327aadfc73243cb8952ca3e2bb24a8518 tree d0c50d4c488d8a6f51d6279731981f0c933a4fdd
+            (= 192bb32c1, the paired tree, plus check files only)
+live before L114 fd9897a4b, Railway 695fb18a-c2a2-4291-b376-f39169b801c4, index-LD-Smr8P
+main        b86691410
+server diff against live: apps/server/src/tutor.ts, tutorPrompts.ts (the Tutor's words about today's menus); no migration, no new variable or package
+local build index-DiMzrbmE.js = the hosted pair's bundle
+pair        default 51634631884 + parked 51634635654 on 192bb32c1; cut-off and red files alone on c4175aca3 and a9ad72b32, all green by their own last line
+typing      docs/evidence/l115-pair/typing-table.txt (Arbor)
+smoke before 6/6
+authority   Nick's standing yes (Dec 16); Fable cleared L115 (1:35 and 1:42 pm)

@@ -120,8 +120,8 @@ async function run(app, part) {
       const at = '2026-04-01T00:00:00.000Z';
       window.wrizoCreateJournalPage({ id: 'st-wb', text: ${J(`World Bible\n${WB}`)}, projectId: p.id, pageType: 'manuscript', origin: 'project', source: 'page', createdAt: at });
       window.wrizoCreateJournalPage({ id: 'st-c2', text: ${J(`Chapter 2\n${C2}`)}, projectId: p.id, pageType: 'manuscript', origin: 'project', source: 'page', createdAt: '2026-04-02T00:00:00.000Z' });
+      // the 'st-kind' row below: File It files places on her Places Board, the one that holds the Place kind, and this is hers; no Card of hers takes the kind, so what the checks count of her two Cards stands
       window.wrizoCreateJournalPage({ id: 'st-b', text: 'Saltwater board', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', createdAt: '2026-04-03T00:00:00.000Z',
-        // File It files places on her Places Board (the one that holds the Place kind): this is hers. No Card of hers takes the kind, so what the checks count of her two Cards stands
         boxes: [{ id: 'st-kind', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, cardKindDef: { id: 'studio-place', name: 'Place', fields: [] } }, { id: 'st-varn', kind: 'text', text: 'Varn\\nA harbour town. Tide tables in every kitchen.', x: 0.42, y: 0.4, w: 0.2, h: 0.12, z: 1 }, { id: 'st-tax', kind: 'text', text: 'Who taxes the harbour?', x: 0.7, y: 0.1, w: 0.2, h: 0.08, z: 2 }],
       });
       window.wrizoPatchEntry('st-b', { pageLinks: [{ id: 'st-l1', aEntryId: 'st-b', bEntryId: 'st-wb', createdAt: at, updatedAt: at }] });
