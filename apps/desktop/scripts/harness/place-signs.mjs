@@ -104,7 +104,9 @@ await withHarness(async (app) => {
   const marks = await q("Object.fromEntries([...document.querySelectorAll('.wz-world [data-sign]')].map((b) => [b.dataset.splitBox, b.querySelectorAll('.wz-place-sign rect').length]))");
   await shot('signs-room-out');
   const byId = Object.fromEntries(far.signs.map((s) => [s.id, s]));
-  ok('B5: zoomed out, the tower is a dot with no name and the town keeps its name, at its own size', scale <= 0.64 && byId.tern?.name === null && marks.tern === 1 && byId.varn?.name === 'Varn' && marks.varn === 6 && Math.abs(byId.varn.font - 16) < 0.8, J({ scale, far, marks }));
+  // PARKED (Fable, Dec 24, L117: the World's map opens whole, and whole is as far out as it goes: .782 at this size). As it stood:
+  //>ok('B5: zoomed out, the tower is a dot with no name and the town keeps its name, at its own size', scale <= 0.64 && byId.tern?.name === null && marks.tern === 1 && byId.varn?.name === 'Varn' && marks.varn === 6 && Math.abs(byId.varn.font - 16) < 0.8, J({ scale, far, marks }));
+  ok('B5: zoomed out, the tower is a dot with no name and the town keeps its name, at its own size', scale <= 0.8 && byId.tern?.name === null && marks.tern === 1 && byId.varn?.name === 'Varn' && marks.varn === 6 && Math.abs(byId.varn.font - 16) < 0.8, J({ scale, far, marks }));
 });
 
 const failed = checks.filter((c) => !c.pass);

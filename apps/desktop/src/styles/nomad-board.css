@@ -275,10 +275,10 @@
 :root[data-nomad][data-theme='nomad'] .wz-folder-tree{ background:var(--nomad-tone); }
 /* the Export window on a laptop: its rows are 34 high there, not the large screen's 44, so that Page Settings stand to their last line */
 @media (max-width:1599px){
-  :root[data-nomad][data-theme='nomad'] .wz-export-how :is(.wz-export-parts li, .wz-export-parts label, .wz-export-row){ min-height:34px; }
-  :root[data-nomad][data-theme='nomad'] .wz-export-how .wz-export-grip{ height:34px; }
+  :root[data-nomad][data-theme='nomad'] .wz-export-how :is(.wz-export-parts li, .wz-export-parts label, .wz-export-row){ min-height:30px; }   /* 34 until As a Submission took a line of its own (Fable, Dec 24) */
+  :root[data-nomad][data-theme='nomad'] .wz-export-how .wz-export-grip{ height:30px; }
   :root[data-nomad][data-theme='nomad'] .wz-export-how[data-drawn]{ --drawn-h:36px; }   /* Margins, the number's places, the two fields and Make Default with them (the column was 34 too long) */
-  :root[data-nomad][data-theme='nomad'] .wz-export h3.wz-export-fold{ margin-top:10px; }
+  :root[data-nomad][data-theme='nomad'] .wz-export h3.wz-export-fold{ margin-top:6px; }
   :root[data-nomad][data-theme='nomad'] .wz-export-head{ height:62px; }
   :root[data-nomad][data-theme='nomad'] .wz-export-cols{ padding-top:18px; padding-bottom:12px; }
 }
