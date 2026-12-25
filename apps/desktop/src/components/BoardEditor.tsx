@@ -1476,7 +1476,7 @@ export function BoardEditor({ id }: { id: string }) {
   // piece H: a new Board (not yet kept, or made this moment) opens with one Card in the middle and her cursor in it; a Map opens on its land instead, and an empty Card closed goes again
   bornCardRef.current = () => {
     const justMade = unborn || Date.now() - Date.parse(initialEntry.createdAt) < 6000;
-    if (!boardH || !justMade || namedKind === 'map' || boxesRef.current.some((b) => b.kind !== 'board-meta') || !canvasRef.current) return;
+    if (!boardH || !justMade || namedKind === 'map' || deckWizardOpen || boxesRef.current.some((b) => b.kind !== 'board-meta' && b.kind !== 'connection') || !canvasRef.current) return;
     bornCardRef.current = null; bornDone.current = true;
     const r = canvasRef.current.getBoundingClientRect();
     newCardAt(r.left + r.width * 0.38, r.top + Math.min(r.height, window.innerHeight - r.top) * 0.28);
@@ -1752,6 +1752,7 @@ export function BoardEditor({ id }: { id: string }) {
           {/* BOARD CLICK-TO-CREATE - the ghost outline of the card being made; moved imperatively (no render per pointermove), never takes the pointer */}
           {!isSystemBoard && <div ref={ghostRef} className="board-create-ghost" aria-hidden="true" style={{ display: 'none' }} />}
           {sorted.length === 0 && systemKind === 'shelf' && <div className="board-canvas-empty" aria-hidden="true">{t('shelfBoardEmpty')}</div>}
+          {sorted.length === 0 && systemKind === 'trash' && <div className="board-canvas-empty" data-trash-empty="">{t('trashBoardEmpty')}</div>}
           {sorted.map(box => {
           const selected = selectedIds.has(box.id);
           const boxConnections = footerOn ? connectionsFor(box.id) : [];
@@ -1970,9 +1971,9 @@ export function BoardEditor({ id }: { id: string }) {
         onPointerUp={onCanvasHandleUp}
         onPointerCancel={onCanvasHandleUp}
       />
-      {FLUX3 && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
+      {FLUX3 && !isSystemBoard && <FluxSchema wrapRef={wrapRef} canvasRef={canvasRef} boxes={boxes} nodes={sorted} connections={connections} selectedId={selectedId} pageWidthPx={pageWidthPx} boardId={id} labelFor={boxLabel} />}
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
-      <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
+      {!isSystemBoard && <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />}
       {/* past the Board's own outer limit: her Project, then every Project (MOBILE-B; fetched at the first step) */}
       <BoardZoomOut key={`past-${id}`} boardId={id} wrapRef={wrapRef} enabled={!isSystemBoard} />
       {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} start={sceneKind(mapLand.held) ?? 'land'} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} view={mapLand.view} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
@@ -2116,7 +2117,7 @@ export function BoardEditor({ id }: { id: string }) {
       <div className={`board-canvas-blur-wrap${((popupBox && !aside) || deckWizardOpen) ? ' board-canvas-blurred' : ''}`}>
         <div className="board-canvas-dim">
           {boardCanvas}
-          <FluxBoardFrame />
+          <FluxBoardFrame bare={isSystemBoard} />
         </div>
       </div>
       {/* VISUAL 2.3 on a Board: the words of lettering on its own drawing, while the pen is on and nothing stands open over it */}

@@ -13,6 +13,7 @@
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/flux-dec2-search.mjs
 Object.assign(process.env, { WS_PLACE: '1', WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });   // the live defaults
 const { withHarness } = await import('../runtime-verify.mjs');
+import { findAndReplace } from './find-box/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -49,8 +50,10 @@ async function open(app, tone, theme = 'flux') {
   await wear(theme, (js) => app.evalJs(js));
   await sleep(1400);
   if (theme === 'machina') { await app.evalJs(`document.documentElement.setAttribute('data-room', ${q(tone)}); null`); await sleep(900); }   // her Room row: Always day / Always night
-  await app.evalJs("document.querySelector('[data-top-search]').click(); null");
-  await app.waitFor("!!document.querySelector('.reorg-search-field input')", { label: 'the search menu', timeout: 8000 }).catch(() => {});
+  // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:
+  //   await app.evalJs("document.querySelector('[data-top-search]').click(); null");
+  //   await app.waitFor("!!document.querySelector('.reorg-search-field input')", { label: 'the search menu', timeout: 8000 }).catch(() => {});
+  await findAndReplace(app, { replace: false });
   await sleep(700);
   await app.evalJs("document.querySelector('.reorg-search-field input').focus(); null");
   await app.type('river');
