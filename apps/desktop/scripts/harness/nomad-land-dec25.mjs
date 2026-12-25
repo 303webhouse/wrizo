@@ -5,6 +5,7 @@
 //   G3  nothing is painted while she types; at her pause the new stars come, and only then
 //   G4  the switch off: no canvas, no picture asked for, no mark on the page's root, no length for the Page to run to
 //   G5  the pictures do not come: the ground's own colors stand, her words thin out at the foot, and she can write
+//   G7  a room picked while she is still writing: her ink changes at once, and the old picture is not seen under it; the new one is painted when she stops
 //   G6  another look: the switch changes nothing there
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 import fs from 'node:fs';
@@ -58,6 +59,12 @@ try {
         for (let i = 0; i < 90; i += 1) { const ch = 'the lamp turned '[i % 16]; await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }); await sleep(35); if (i % 30 === 29) held.push(await ev("[window.__pens, Number(document.querySelector('.nomad-land-back').dataset.hers)]")); }
         await sleep(9000); const after = await ev("[window.__pens, Number(document.querySelector('.nomad-land-back').dataset.hers)]");
         ok(`${tag} G3 nothing is painted while she types; the new stars come at her pause`, held.length === 3 && held.every((v) => v[0] === before && v[1] === starsLaw(FEW)) && after[0] > before && after[1] >= starsLaw(FEW + 900), { before, held, after });
+
+        await go('nl-few', { room: 'dark' }); await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return true; })()"); await app.cdp('Input.insertText', { text: ' and' });
+        for (const ch of ' on it went') { await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }); await sleep(30); }
+        await ev("document.documentElement.setAttribute('data-room', 'light'); null"); await sleep(300); const amid = await ev("({ writing: document.documentElement.getAttribute('data-wz-writing') === 'true', laid: document.documentElement.getAttribute('data-nomad-laid'), seen: getComputedStyle(document.querySelector('.nomad-land-back')).visibility !== 'hidden' })");
+        await app.mouseMove(300, 300); await app.mouseMove(340, 330); await app.waitFor("document.documentElement.getAttribute('data-nomad-laid') === 'day'", { label: 'the day', timeout: 20000 }).catch(() => {}); await sleep(400); const then = await ev("({ laid: document.documentElement.getAttribute('data-nomad-laid'), seen: getComputedStyle(document.querySelector('.nomad-land-back')).visibility !== 'hidden' })");
+        ok(`${tag} G7 a room picked mid-sentence never leaves her new ink on the old picture`, (amid.laid === 'day' || !amid.seen) && then.laid === 'day' && then.seen, { amid, then });
 
         const OFF = "({ canvas: document.querySelectorAll('.nomad-land-back').length, asked: performance.getEntriesByType('resource').filter((r) => r.name.includes('/nomad/land/')).length, root: ['data-nomad-land', 'data-nomad-laid'].filter((a) => document.documentElement.hasAttribute(a)), run: document.querySelector('.desk-frame-stage--prose')?.style.getPropertyValue('--wz-page-run') ?? null, paper: !/, 0\\)$|transparent/.test(getComputedStyle(document.querySelector('.mode-page')).backgroundColor), theme: document.documentElement.getAttribute('data-theme') })";
         await go('nl-few', { land: false, room: 'dark' }); const off = await ev(OFF); await shot(`${W}-off-night`); await go('nl-few', { land: false, room: 'light', minute: 720 }); const offDay = await ev(OFF); await shot(`${W}-off-day`);
