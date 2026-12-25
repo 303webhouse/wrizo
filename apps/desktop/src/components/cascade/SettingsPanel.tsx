@@ -229,7 +229,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const staffRow = (
     <>
       {/* TRUST S7c Q14: what staff did on her account, only once the server says the list is there (store/staffActions.ts): a Settings row, it moves no page and covers none */}
-      {staffList.available && (
+      {staffList.available && !(more && staffList.items.length === 0) && (
         <div className="wz-cascade-row" data-staff-actions role="group" aria-label={t('settingsStaffList')}>
           <span>{t('settingsStaffList')}</span>
           {staffList.items.length === 0

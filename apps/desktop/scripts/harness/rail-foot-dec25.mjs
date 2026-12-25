@@ -4,6 +4,7 @@
 //   F3  Your Account is shut at each opening; it opens to Download Everything, the Privacy Notice, Terms, Sign Out and Delete My Account
 //   F4  the three dots are three rows with a word each, and opening them shuts Settings
 //   F5  Themes stands 400 wide, with no "?" and no "i"
+//   F6  one at a time, both ways: the dots shut on Escape, and when she opens Themes
 // Red on train-l119-1 (5815799fe).
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_REORG = '1';
@@ -13,7 +14,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(detail).slice(0, 600)}]`}`); };
-const EXPECTED = 5;
+const EXPECTED = 6;
 const J = JSON.stringify;
 
 await withHarness(async (app) => {
@@ -47,9 +48,13 @@ await withHarness(async (app) => {
   await press('[data-reorg-rail] .wz-rail-more', 900);
   const dots = await ev("(() => { const m = document.querySelector('.gh-corner-menu.wz-dots'); return m ? { rows: [...m.querySelectorAll('button')].map((b) => b.textContent.trim()), settings: !!document.querySelector('.wz-cascade-panel[data-category=\"settings\"]:not([data-visible=\"false\"]):not([data-leaving=\"true\"])') } : null; })()");
   ok('F4 the three dots are three rows with words, and Settings is shut', !!dots && J(dots.rows) === J(['Full Screen', 'Keyboard Shortcuts', 'Sign Out']) && !dots.settings, J(dots));
+  const open = () => ev("!!document.querySelector('.gh-corner-menu.wz-dots')");
+  await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(600);
+  const afterEsc = await open();
   await press('[data-reorg-rail] .wz-rail-more', 700);
-
+  const again = await open();
   await press('[data-reorg-rail] [data-category="theme"]', 1500);
+  ok('F6 the dots shut on Escape, and when she opens Themes', !afterEsc && again && !(await open()), J({ afterEsc, again }));
   const theme = await ev(`(() => { const p = ${PANEL('theme')}; return p ? { w: Math.round(p.getBoundingClientRect().width), q: [...p.querySelectorAll('button')].filter((b) => ['?', 'i'].includes(b.textContent.trim())).length } : null; })()`);
   ok('F5 Themes stands 400 wide with no "?" and no "i"', !!theme && theme.w === 400 && theme.q === 0, J(theme));
 });

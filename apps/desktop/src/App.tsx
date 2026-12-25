@@ -206,6 +206,15 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
   const railSlot = deskFrameActive ? slotEl : null;
   const moreRef = useRef<HTMLButtonElement>(null);
   const [menuAt, setMenuAt] = useState<{ left: number; bottom: number } | null>(null);
+  // ONE AT A TIME, BOTH WAYS (piece O; Fable, Dec 25, 2:59 am): on the rail the dots' rows shut on Escape, and on a press anywhere else (another rail door, the page)
+  useEffect(() => {
+    if (!menuOpen || !railSlot) return undefined;
+    const away = (e: Event) => { const to = e.target as Element | null; if (!to?.closest?.('[data-rail-more-menu], .wz-rail-more')) setMenuOpen(false); };
+    const esc = (e: globalThis.KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setMenuOpen(false); moreRef.current?.focus(); } };
+    document.addEventListener('click', away, true);
+    document.addEventListener('keydown', esc, true);
+    return () => { document.removeEventListener('click', away, true); document.removeEventListener('keydown', esc, true); };
+  }, [menuOpen, railSlot]);
   useLayoutEffect(() => {
     if (!menuOpen || !railSlot) { setMenuAt(null); return; }
     const place = () => {
