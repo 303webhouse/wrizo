@@ -112,7 +112,7 @@ export const ScriptNamesTab = memo(function ScriptNamesTab({ host, open }: { hos
         {card && <button type="button" className="wz-name-mark" data-mark="card" aria-label={t('scriptHerCard')} title={t('scriptHerCard')} onMouseDown={holdFocus} onClick={() => host.openCard(card.board, card.card.id)}><Card /></button>}
         <button type="button" className="wz-name-mark" data-mark="rename" aria-label={t('scriptRename')} title={t('scriptRename')} onMouseDown={holdFocus} onClick={() => { setSaid(null); setRenaming(row.name); }}><Pen /></button>
       </>,
-      extra: made.includes(row.name) ? <span data-made="" /> : undefined,
+      made: made.includes(row.name),
     };
   };
   const people = view.characters.map((r) => face(r, true)), places = view.locations.map((r) => face(r, false));
