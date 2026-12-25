@@ -122,7 +122,7 @@ try {
   const unrowed = rows.filter(([theme, sel]) => !tools.some((x) => x.light === sel && (x.looks ?? []).includes(theme))).map(([theme, sel]) => `${theme} ${sel}`);
   const stray = tools.filter((x) => x.looks).flatMap((x) => x.looks.filter((theme) => !rows.some(([t2, sel]) => t2 === theme && sel === x.light)).map((theme) => `${x.id}:${theme}`));
   ok(`F11 every row in Themes is a tool, offered in the look that has it (${rows.length})`, rows.length > 25 && unrowed.length === 0 && stray.length === 0, { unrowed, stray });
-  const switched = ['components/cascade/SettingsPanel.tsx', 'reorg/panels/SettingsMore.tsx', 'components/FreePromptsSwitch.tsx'].flatMap((p) => [...read(p).matchAll(/role="switch"[\s\S]{0,420}?<span>\{t\('(\w+)'\)\}/g)].map((m) => m[1])).concat(['reorgProgressBars', 'findTurnSound']);
+  const switched = ['components/cascade/SettingsPanel.tsx', 'reorg/panels/SettingsMore.tsx', 'components/FreePromptsSwitch.tsx'].flatMap((p) => [...read(p).matchAll(/role="switch"[\s\S]{0,800}?<span>\{t\('(\w+)'\)\}/g)].map((m) => m[1])).concat(['reorgProgressBars', 'findTurnSound']);
   const unswitched = switched.filter((term) => !tools.some((x) => x.word === term));
   const byName = tools.filter((x) => (words[x.word] ?? '').toLowerCase().includes('names on icons') || x.everyday.some((w) => w.includes('names on icons'))).map((x) => x.id);
   ok(`F12 every switch in Settings is a tool, and "names on icons" finds one (${switched.length})`, switched.length >= 10 && unswitched.length === 0 && byName.length === 1, { unswitched, byName });
