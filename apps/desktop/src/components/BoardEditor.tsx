@@ -181,7 +181,6 @@ import { useMapLand } from '../store/useMapLand';
 import { sceneKind } from '../store/sceneKind';
 import type { Trying } from '../studio/map/DrawTray';
 import type { Brush } from '../studio/map/BrushPicture';
-import { setInkTool, useInkTool } from './ink/inkTool';
 import { DiceDoor } from '../studio/dice/DiceDoor';
 import { useDiceHost, cardAside } from './board/useDiceHost';
 import { STUDIO_GATE } from '../store/studioGate';
@@ -373,9 +372,7 @@ export function BoardEditor({ id }: { id: string }) {
     if (tool) { penWas.current = inkNow === 'ink'; setBoardInstrument('text'); } else if (penWas.current) { penWas.current = false; setBoardInstrument('ink'); }
   };
   useEffect(() => { if (inkNow === 'ink') { setMapTool(null); penWas.current = false; } }, [inkNow]);
-  // the brush her strip has taken up, and the pen's form, for the strip to light what is in her hand (studio/map/MapStrip.tsx)
-  const [mapBrush, setMapBrush] = useState<Brush>('land');
-  const inkToolNow = useInkTool();
+  const [mapBrush, setMapBrush] = useState<Brush>('land');   // the brush her Map's strip has taken up (studio/map/MapStrip.tsx)
   useEffect(() => { if (inkNow === 'ink') setSelectedId(null); }, [inkNow]);   // no card stays selected under the pen (Delete would remove it)
   const [boardStrokes, setBoardStrokes] = useState<Stroke[]>(() => initialEntry?.strokes ?? []);
   const [boardPen, setBoardPen] = useState<InkPen>(INK_DEFAULT_PEN);
@@ -1874,24 +1871,7 @@ export function BoardEditor({ id }: { id: string }) {
           });
         }} /></Suspense>}
       {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><MapStrip key={id} area={areaRef} noGround={!!sceneKind(mapLand.held)} noInk={!canInk}
-        held={terrainOpen ? 'land' : mapTool === 'ruler' ? 'ruler' : mapTool === 'draw' ? (mapBrush === 'river' || mapBrush === 'road' || mapBrush === 'border' || mapBrush === 'place' ? mapBrush : 'shape') : inkNow !== 'ink' ? null : inkToolNow.form === 'letter' && inkToolNow.along ? 'name' : 'pen'}
-        words={{ tools: t('mapTools'), land: t('drawLand'), shape: t('mapShape'), river: t('drawRiver'), place: t('drawPlace'), road: t('drawRoad'), border: t('drawBorder'), name: t('mapName'), pen: t('modeBarPen'), ruler: t('mapRuler'), card: t('beginNewCard'), page: t('mapAPage') }}
-        onPick={(tool, down) => {   // one tool in her hand at a time; the one in it, pressed again, is put down
-          setTerrainOpen(tool === 'land' && !down);
-          if (tool === 'card' || tool === 'page' || tool === 'land' || tool === 'name' || tool === 'pen') {   // these take no map tool: the pen is in hand only where she asks for it
-            penWas.current = false;
-            takeMapTool(null);
-            setBoardInstrument(!down && (tool === 'name' || tool === 'pen') ? 'ink' : 'text');
-            if (tool === 'name' || tool === 'pen') setInkTool(tool === 'name' && !down ? { form: 'letter', letter: 'text', along: true, select: false } : { form: null, select: false });
-            if (tool === 'card') onAddCard();
-            if (tool === 'page') setExistingPageOpen(true);
-            return;
-          }
-          if (tool !== 'ruler') setMapBrush(tool === 'shape' ? 'land' : tool);
-          const kept = penWas.current;
-          takeMapTool(down ? null : tool === 'ruler' ? 'ruler' : 'draw');
-          if (!down && mapTool) penWas.current = kept;   // from one tool to another: the pen she had before the first still waits for her
-        }} /></Suspense>}
+        board={{ tool: mapTool, takeTool: takeMapTool, penWas, brush: mapBrush, setBrush: setMapBrush, terrain: terrainOpen, setTerrain: setTerrainOpen, ink: inkNow === 'ink', setInk: (on) => setBoardInstrument(on ? 'ink' : 'text'), newCard: onAddCard, addPage: () => setExistingPageOpen(true) }} /></Suspense>}
       {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && mapTool === 'draw' && !sceneKind(mapLand.held) && <Suspense fallback={null}><DrawTray key={id} canvas={canvasRef.current} area={areaRef.current} held={mapLand.held} cover={mapLand.cover} look={mapLand.tried ?? mapLand.look} night={!!darkSheetInk(canvasRef.current)} width={pageWidthPx}
         picked={mapBrush} onPicked={setMapBrush} only={mapBrush === 'river' || mapBrush === 'road' || mapBrush === 'border' || mapBrush === 'place' ? [mapBrush, 'clear'] : SHAPE_BRUSHES}
         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 5} words={{ door: t('drawDoor'), land: t('drawLand'), water: t('drawWater'), raise: t('drawRaise'), lower: t('drawLower'), woods: t('drawWoods'), marsh: t('drawMarsh'), river: t('drawRiver'), road: t('drawRoad'), border: t('drawBorder'), place: t('drawPlace'), clear: t('drawClear'), size: t('drawSize'), close: t('terrainClose'), random: t('terrainDoor'), name: t('drawName'), kinds: { hamlet: t('drawHamlet'), village: t('drawVillage'), town: t('drawTown'), city: t('drawCity'), tower: t('drawTower'), bridge: t('drawBridge'), ruin: t('drawRuin') } }}

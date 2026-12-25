@@ -3,7 +3,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { InkTip } from '../../components/ink/InkTip';
+import { setInkTool, useInkTool } from '../../components/ink/inkTool';
 import { useRailNames } from '../../reorg/railNames';
+import { useDeskLexicon } from '../../store/deskLexicon';
+import type { Brush } from './BrushPicture';
 import './mapStrip.css';
 
 export type MapTool = 'land' | 'shape' | 'river' | 'place' | 'road' | 'border' | 'name' | 'pen' | 'ruler' | 'card' | 'page';
@@ -25,17 +28,48 @@ const PICTURE: Record<MapTool, React.ReactNode> = {
   page: <><path d="M5 2.5h7l4 4V17.5H5Z" /><path d="M12 2.5v4h4" /></>,
 };
 
-export default function MapStrip({ area, held, noGround, noInk, words, onPick }: {
+/** what the strip takes up lives on the Board (BoardEditor): its one map tool, the brush, the pen, the land's tray, and its two ways to add */
+export interface MapHands {
+  tool: 'ruler' | 'draw' | null;
+  takeTool: (tool: 'ruler' | 'draw' | null) => void;
+  /** whether the pen comes back when the tool is put away */
+  penWas: { current: boolean };
+  brush: Brush; setBrush: (brush: Brush) => void;
+  terrain: boolean; setTerrain: (open: boolean) => void;
+  ink: boolean; setInk: (on: boolean) => void;
+  newCard: () => void; addPage: () => void;
+}
+const LINES: readonly string[] = ['river', 'road', 'border', 'place'];
+
+export default function MapStrip({ area, noGround, noInk, board }: {
   /** the Board's area: the strip stands on the canvas's left edge, and stays there while the Map is scrolled */
   area: React.RefObject<HTMLElement | null>;
-  held: MapTool | null;
   noGround: boolean;
   /** where her pen cannot be taken up */
   noInk: boolean;
-  words: Record<MapTool | 'tools', string>;
-  /** `down`: it was in her hand already */
-  onPick: (tool: MapTool, down: boolean) => void;
+  board: MapHands;
 }) {
+  const { t } = useDeskLexicon();
+  const pen = useInkTool();
+  const words: Record<MapTool | 'tools', string> = { tools: t('mapTools'), land: t('drawLand'), shape: t('mapShape'), river: t('drawRiver'), place: t('drawPlace'), road: t('drawRoad'), border: t('drawBorder'), name: t('mapName'), pen: t('modeBarPen'), ruler: t('mapRuler'), card: t('beginNewCard'), page: t('mapAPage') };
+  const held: MapTool | null = board.terrain ? 'land' : board.tool === 'ruler' ? 'ruler' : board.tool === 'draw' ? (LINES.includes(board.brush) ? board.brush as MapTool : 'shape') : !board.ink ? null : pen.form === 'letter' && pen.along ? 'name' : 'pen';
+  // one tool in her hand at a time; the one in it, pressed again, is put down
+  const onPick = (tool: MapTool, down: boolean) => {
+    board.setTerrain(tool === 'land' && !down);
+    if (tool === 'card' || tool === 'page' || tool === 'land' || tool === 'name' || tool === 'pen') {   // these take no map tool: the pen is in hand only where she asks for it
+      board.penWas.current = false;
+      board.takeTool(null);
+      board.setInk(!down && (tool === 'name' || tool === 'pen'));
+      if (tool === 'name' || tool === 'pen') setInkTool(tool === 'name' && !down ? { form: 'letter', letter: 'text', along: true, select: false } : { form: null, select: false });
+      if (tool === 'card') board.newCard();
+      if (tool === 'page') board.addPage();
+      return;
+    }
+    if (tool !== 'ruler') board.setBrush(tool === 'shape' ? 'land' : tool);
+    const kept = board.penWas.current;
+    board.takeTool(down ? null : tool === 'ruler' ? 'ruler' : 'draw');
+    if (!down && board.tool) board.penWas.current = kept;   // from one tool to another: the pen she had before the first still waits for her
+  };
   const named = useRailNames();
   const root = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ host: HTMLElement; top: number; left: number } | null>(null);
