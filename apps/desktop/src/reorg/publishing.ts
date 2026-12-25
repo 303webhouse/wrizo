@@ -45,6 +45,7 @@ import { getTheme } from '../store/theme';
 import { proseDocx, DOCX_MIME, type DocxAsset } from '../store/proseDocx';
 import { prosePdf, type PdfPage, type ProsePdf } from '../store/prosePdf';
 import { prosePdfFonts } from '../store/prosePdfFonts';
+import { firstPlanOf } from '../store/planShowing';
 
 // PUBLISHING AS A VIEW, AND EXPORT (reorg-plan-v2 #5 and #6; Fable Nov 20, 11:45 am: "the whole Doc as one read-only scroll, each Part under its heading, as the prototype draws it
 // (stage-table.js, FINALIZE); export the whole Doc or chosen Parts, in order, today's .md and .txt. Red-first; switch-gated; no new saved data"; and 1:27 pm: "FINALIZE = your publish view:
@@ -268,7 +269,8 @@ export function commentsOf(entryId: string, doc: PubDoc, off: ReadonlySet<string
 /** The open page's own Plan as the file carries it (item 5a): the rows of the board its Plan tab shows, hidden cards left out, in her order and indents. Null: no board, or nothing on it. Read at the moment of export, so a row she moved while the sheet was open is as she left it. */
 export function publicationPlan(entryId: string, label: string, untitled: string): PubPlan | null {
   const page = getJournalEntry(entryId);
-  const board = page?.planBoardId ? getJournalEntry(page.planBoardId) : null;
+  const planId = firstPlanOf(entryId);   // the Page's, whichever Section she exports from (store/planShowing.ts)
+  const board = planId ? getJournalEntry(planId) : null;
   if (!page || !board) return null;
   const hidden = new Set<string>(page.pageSettings?.hiddenPlanCards ?? []);
   const rows = planRows(liveBoxes(board.boxes), hidden, (b) => (b.entryId ? titleOfText(getJournalEntry(b.entryId)?.text) : ''));
@@ -329,7 +331,7 @@ export function planAgainstParts(entryId: string, shown?: string | null): PlanAg
   const none: PlanAgainst = { rows: 0, bare: [], covered: new Set() };
   const page = getJournalEntry(entryId);
   // Feedback counts the Plan showing (step 4 S2); Before You Export names none and counts the first, as the file carries it
-  const id = shown === undefined ? page?.planBoardId : shown;
+  const id = shown === undefined ? firstPlanOf(entryId) : shown;
   const board = id ? getJournalEntry(id) : null;
   if (!page || !board) return none;
   const hidden = new Set<string>(page.pageSettings?.hiddenPlanCards ?? []);

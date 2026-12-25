@@ -6,6 +6,7 @@ import { firstLine } from '../../store/entryText';
 import { walkPlaceOf } from '../docSettings';
 import { docOfPage, partOfRow } from '../backMenu/planPart';
 import { walkSteps, type WalkStep } from './stepModel';
+import { firstPlanOf } from '../../store/planShowing';
 
 // WHAT THE WALK READS (PRESETS-B, Nov 25): a page's own Plan board, read from the store's cache (never cloned on a keystroke), and where she has a walk to continue. Reads only.
 
@@ -14,7 +15,7 @@ const live = (id: string | null | undefined): JournalEntry | undefined => (id ? 
 export interface PlanOfPage { boardId: string | null; board: JournalEntry | undefined; hiddenKey: string }
 export function planOfPage(pageId: string): PlanOfPage {
   const page = live(pageId);
-  const board = live(page?.planBoardId);
+  const board = live(firstPlanOf(pageId));   // the Plan is the Page's, whichever Section she walks from
   return { boardId: board ? board.id : null, board, hiddenKey: (page?.pageSettings?.hiddenPlanCards ?? []).join(',') };
 }
 
