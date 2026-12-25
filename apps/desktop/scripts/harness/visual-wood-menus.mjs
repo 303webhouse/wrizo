@@ -141,13 +141,17 @@ await withHarness(async (app) => {
       const left = menu.name === 'Front';
       await app.evalJs(`document.getElementById('${left ? 'wz-sliver-tab-text' : 'wz-tutor-tab-tutor'}')?.click(); null`); await sleep(1500);
       await app.mouseMove(700, 420); await sleep(400);
+      const FAMILY = { 'wz-sliver-tab-text': '--pe-green', 'wz-tutor-tab-tutor': '--pe-green', 'wz-sliver-tab-ink': '--pe-red', 'wz-sliver-tab-names': '--pe-red', 'wz-sliver-tab-figures': '--pe-red', 'wz-tutor-tab-plan': '--pe-red', 'wz-sliver-tab-parts': '--pe-blue', 'wz-tutor-tab-links': '--pe-blue' };
       const seen = await app.evalJs(`(() => { const side = document.querySelector('.wz-pgedge--${left ? 'left' : 'right'}'), pg = document.querySelector('.mode-page')?.getBoundingClientRect(), slide = document.querySelector('${menu.slide}');
         const solid = (c) => !!c && c !== 'transparent' && !/,\\s*0\\)$/.test(c);
         const tabs = [...(side?.querySelectorAll('[role=tab]') ?? [])].map((t) => { const s = getComputedStyle(t), bf = getComputedStyle(t, '::before'), r = t.getBoundingClientRect(), n = t.querySelector('.wz-pgedge-name');
           return { id: t.id, bg: solid(s.backgroundColor) ? s.backgroundColor : bf.backgroundColor, l: r.left, r: r.right, name: n ? n.textContent.trim() : null, fs: n ? parseFloat(getComputedStyle(n).fontSize) : 0, whole: !!n && n.clientWidth > 0 && n.scrollWidth <= n.clientWidth + 1 }; });
+        const fam = ${JSON.stringify(FAMILY)};
+        for (const x of tabs) { const d = document.createElement('i'); d.style.background = 'var(' + fam[x.id] + ')'; side.appendChild(d); x.want = getComputedStyle(d).backgroundColor; d.remove(); }
         return { tabs, page: pg ? { l: pg.left, r: pg.right } : null, ground: slide ? getComputedStyle(slide).backgroundColor : null }; })()`);
       const three = !!seen && seen.tabs.length === 3 && !!seen.page;
-      ok(`C [${room}] ${menu.name}: each square wears its menu's cloth`, three && seen.tabs.every((t) => t.bg === CLOTH[t.id]), seen);
+      // the cloth as the Edge declares it (70-page-edge.css: --pe-green, --pe-red, --pe-blue), a few shades off the old folders' for red and blue
+      ok(`C [${room}] ${menu.name}: each square wears its menu's cloth, three cloths apart`, three && seen.tabs.every((t) => !!t.want && t.bg === t.want) && new Set(seen.tabs.map((t) => t.bg)).size === 3, seen);
       ok(`F [${room}] ${menu.name}: the squares are flush with the Page and never over it`, three && seen.tabs.every((t) => (left ? Math.abs(t.r - seen.page.l) <= 1.5 : Math.abs(t.l - seen.page.r) <= 1.5)), seen);
       ok(`N [${room}] ${menu.name}: each square's name is whole at 13`, three && seen.tabs.every((t) => !!t.name && t.fs === 13 && t.whole), seen);
       if (left) frontGround = seen.ground; else backGround = seen.ground;
@@ -171,9 +175,13 @@ await withHarness(async (app) => {
     await visit(app, theme, 'day');
     const seen = [];
     for (const menu of MENUS) {
-      await press(menu.grip, 1400);
+      // PARKED (TRUST, Dec 25; the Edge: the handle gives way to the squares under the pointer), the old line verbatim:
+      //>await press(menu.grip, 1400);
+      await app.evalJs(`document.getElementById('${menu.name === 'Front' ? 'wz-sliver-tab-text' : 'wz-tutor-tab-tutor'}')?.click(); null`); await sleep(1400);
       seen.push(await app.evalJs(`[...document.querySelectorAll('.wz-drawer-tab[data-on="true"]')].map((t) => [t.id, getComputedStyle(t).backgroundColor, getComputedStyle(t, '::before').backgroundColor])`));
-      await press(menu.grip, 1400);
+      // PARKED (TRUST, Dec 25; as above), the old line verbatim:
+      //>await press(menu.grip, 1400);
+      await app.key('Escape'); await sleep(900);
     }
     ok(`M8 [${theme}]: none of Arbor's frame`, seen.flat().length >= 2 && seen.flat().every((t) => !t.slice(1).some((x) => Object.values(CLOTH).includes(x))), seen);
   }

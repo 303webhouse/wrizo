@@ -423,6 +423,10 @@ const mouse = (app, type, x, y, o = {}) => app.cdp('Input.dispatchMouseEvent', {
 const click = async (app, x, y) => { await app.mouseMove(x, y); await mouse(app, 'mousePressed', x, y); await mouse(app, 'mouseReleased', x, y); };
 // a Board goes to the Trash from its own row in Boards (the rail's Boards, the row's ⋯, Trash)
 const trashByRow = async (app, id) => {
+  // this check runs the old strip elsewhere; the Board's row and its ⋯ are the look she has
+  await app.evalJs(`history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`);
+  await app.reload();
+  await waitSoft(app, "!!document.querySelector('.board-canvas [data-box-id]') && !!document.querySelector('[data-reorg-rail]')", { label: 'the board in the new look', timeout: 12000 }); await sleep(900);
   await app.evalJs("(() => { if (!document.querySelector('[data-onelist]')) document.querySelector('[data-reorg-rail] [data-category=\"plan\"]')?.click(); return null; })()");
   await waitSoft(app, "!!document.querySelector('[data-onelist] [data-row-more]')", { label: 'the list', timeout: 9000 }); await sleep(400);
   const got = await rowMenu(app, id);
