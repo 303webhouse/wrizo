@@ -28,7 +28,9 @@
   /** The Back menu's PLAN tab, where the walk's door is. */
   const toDoor = async () => {
     if (q('.wz-tutor-panel')?.getAttribute('data-open') !== 'true') { q('.wz-tutor-grip')?.click(); await sleep(700); }
-    q('#wz-tutor-tab-plan')?.click();
+    // PARKED (TRUST, Dec 25; piece A: a press on the open menu's own tab shuts it), the old line verbatim:
+    //>q('#wz-tutor-tab-plan')?.click();
+    q('#wz-tutor-tab-plan:not([aria-selected="true"])')?.click();
     await v3().until(() => !!q('[data-plan-walk]'));
   };
   /** The Back menu's PLAN tab, then its "Walk the Plan" door, as she presses them. */
