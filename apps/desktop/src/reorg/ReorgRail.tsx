@@ -189,8 +189,10 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const worldHere = worldOn(theme) && here != null && here !== NOTEBOOK && worldHas(here, t) ? here : null;
+  // "Show All" says every place: the World's room can open empty, so its door stands under the eye too, wherever she is in a Project (a world belongs to one)
+  const worldDoor = worldHere ?? (has.all && worldOn(theme) && here != null && here !== NOTEBOOK ? here : null);
   // the room's own file is fetched once the door stands, so her press opens it without waiting for it
-  useEffect(() => { if (worldHere) void import('./world/WorldRoom'); }, [worldHere]);
+  useEffect(() => { if (worldDoor) void import('./world/WorldRoom'); }, [worldDoor]);
   const inWorld = pathname.startsWith('/world/');
   // ARBOR'S WOOD (Nick, Nov 30; nov30-frames.md section 2): with "Pergola" on (themeCustom, on by default) the rail is a crosscut of diamonds
   // (styles/36-arbor-diamonds.css): the places before her pins, the Trash at the foot, neighbours standing to either side in turn (data-zig). Off, the plain rail.
@@ -209,16 +211,16 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const hintWords = { doc: t('drawerPage'), circuit: t('stripPlan'), rack: t('drawerPlaceDrawers'), log: t('drawerPlaceNotes') };
   const place = usePlace();
   const counts = flux && reads ? railCounts(place, here, memory.pins) : null;
-  const placeRead: RailRead | null = counts ? { count: railReadout(counts.held.docs + counts.held.boards), hint: railHint('place', counts.held.docs + counts.held.boards, here != null && here !== NOTEBOOK ? 'drawer' : 'journal', hintWords) } : null;
+  const placeRead: RailRead | null = counts && counts.held.docs + counts.held.boards ? { count: railReadout(counts.held.docs + counts.held.boards), hint: railHint('place', counts.held.docs + counts.held.boards, here != null && here !== NOTEBOOK ? 'drawer' : 'journal', hintWords) } : null;
   const drivesHint = counts ? `${railHint('drives', counts.drives, 'journal', hintWords)}${counts.logPinned ? ` and the ${hintWords.log}` : ''}` : '';
   const doors: Door[] = flux
     // FLUX'S PLACES (flux-reorg-spec.md section 2): the redesign's command boxes (flux3/flux-v3.css L2), each with its true count and hover hint
     ? [
-      { id: 'reorg-projects', label: lex.tMany('drawer'), icon: <ProjectsIcon />, lit: true, read: counts ? { count: railReadout(counts.drives + (counts.logPinned ? 1 : 0)), hint: drivesHint } : undefined },
-      { id: 'reorg-docs', label: lex.tMany('page'), icon: <SetIcon id="docs" fallback={<DocsIcon />} />, lit: true, read: counts ? { count: railReadout(counts.docs), hint: railHint('recent', counts.docs, 'journal', hintWords, counts.docsAll) } : undefined },
-      { id: 'plan', label: t('stripPlan'), icon: <SetIcon id="circuits" fallback={<ArborPlanIcon />} />, lit: true, read: counts ? { count: railReadout(counts.circuits), hint: railHint('circuits', counts.circuits, place.kind === 'drawer' ? 'drawer' : 'journal', hintWords) } : undefined },
-      { id: 'journal', label: t('drawerPlaceNotes'), icon: <NoteGlyph />, lit: true, read: counts ? { count: railReadout(counts.log), hint: railHint('notes', counts.log, 'journal', hintWords) } : undefined },
-      { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true, read: counts ? { count: railReadout(counts.orphans), hint: railHint('place', counts.orphans, 'journal', hintWords) } : undefined },
+      { id: 'reorg-projects', label: lex.tMany('drawer'), icon: <ProjectsIcon />, lit: true, read: counts && counts.drives + (counts.logPinned ? 1 : 0) ? { count: railReadout(counts.drives + (counts.logPinned ? 1 : 0)), hint: drivesHint } : undefined },
+      { id: 'reorg-docs', label: lex.tMany('page'), icon: <SetIcon id="docs" fallback={<DocsIcon />} />, lit: true, read: counts?.docs ? { count: railReadout(counts.docs), hint: railHint('recent', counts.docs, 'journal', hintWords, counts.docsAll) } : undefined },
+      { id: 'plan', label: t('stripPlan'), icon: <SetIcon id="circuits" fallback={<ArborPlanIcon />} />, lit: true, read: counts?.circuits ? { count: railReadout(counts.circuits), hint: railHint('circuits', counts.circuits, place.kind === 'drawer' ? 'drawer' : 'journal', hintWords) } : undefined },
+      { id: 'journal', label: t('drawerPlaceNotes'), icon: <NoteGlyph />, lit: true, read: counts?.log ? { count: railReadout(counts.log), hint: railHint('notes', counts.log, 'journal', hintWords) } : undefined },
+      { id: 'reorg-unfiled', label: t('reorgUnfiled'), icon: <UnfiledIcon />, lit: true, read: counts?.orphans ? { count: railReadout(counts.orphans), hint: railHint('place', counts.orphans, 'journal', hintWords) } : undefined },
       // the Trash carries no count: a place, not a nag (TrashPanel's own law)
       { id: 'trash', label: t('drawerPlaceTrash'), icon: <SetIcon id="trash" fallback={<ArborTrashIcon />} />, lit: true },
     ]
@@ -278,6 +280,10 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
         <div className="wz-strip-sep" role="separator" aria-orientation="horizontal" />
         <div className="wz-strip-section wz-rail-foot-trash">
           {shown.filter((d) => d.id === 'trash').map((d) => placeButton(d, zig(0)))}
+          {/* THE EYE STANDS AT ONE PLACE (Fable, Dec 25, 2:41 am: her second press opened the Trash): while the Trash waits, its place is held, unseen */}
+          {has.some && !shown.some((d) => d.id === 'trash') && <button type="button" className="wz-strip-item" data-rail-hold="" data-zig={zig(0)} disabled tabIndex={-1} aria-hidden="true" style={{ visibility: 'hidden' }}>
+            {doors.filter((d) => d.id === 'trash').map((d) => [<span key="g" className="wz-strip-glyph">{d.icon}</span>, <span key="l" className="wz-strip-label">{d.label}</span>])}
+          </button>}
         </div>
         <div className="wz-strip-section wz-rail-foot-group" ref={setRailMoreSlot}>
           {foot.map((f, i) => (
@@ -307,7 +313,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   function worldButton(side: 'l' | 'r' | undefined) {
     return (
       <button key="world" type="button" data-world-door="" data-rail-word={t('worldRoom')} data-zig={side} className={`wz-strip-item${inWorld ? ' active' : ''}`} aria-current={inWorld ? 'page' : undefined}
-        onClick={() => { if (inWorld || !worldHere) return; noteDoor('rail:world'); if (entry.pageType !== 'board') leaveForWorld(entry.id, worldHere); navigate(`/world/${worldHere}`); }}>
+        onClick={() => { if (inWorld || !worldDoor) return; noteDoor('rail:world'); if (entry.pageType !== 'board') leaveForWorld(entry.id, worldDoor); navigate(`/world/${worldDoor}`); }}>
         <span className="wz-strip-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg></span>
         <span className="wz-strip-label">{t('worldRoom')}</span>
       </button>
@@ -322,7 +328,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
         {shown.filter((d) => d.id !== 'trash').flatMap((d) => [
           ...(d.id === afterBreak ? [<div key="break" className="wz-rail-break" role="separator" aria-orientation="horizontal" />] : []),
           placeButton(d, zig(n++)),
-          ...(d.id === 'plan' && worldHere ? [worldButton(zig(n++))] : []),
+          ...(d.id === 'plan' && worldDoor ? [worldButton(zig(n++))] : []),
         ])}
       </div>
     );
@@ -330,7 +336,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
 
   /* 2. her pins (none on day one, frame R3), as boxes or as a list, with the small switch under them */
   function pinsSection() {
-    const before = shown.filter((d) => d.id !== 'trash').length + (worldHere ? 1 : 0);   // the places above the pins on the diamonds: the zigzag carries on from them
+    const before = shown.filter((d) => d.id !== 'trash').length + (worldDoor ? 1 : 0);   // the places above the pins on the diamonds: the zigzag carries on from them
     if (!pinsShown) return null;
     return (
         <div key="pins" className="wz-strip-section wz-reorg-pins" data-pin-view={memory.pinView} role="group" aria-label={t('reorgPinsLabel')}>
