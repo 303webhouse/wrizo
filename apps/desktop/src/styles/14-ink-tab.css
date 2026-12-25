@@ -136,6 +136,9 @@
 .wz-letter-box .board-popup-editor{ min-height:46px; max-height:76px; overflow-y:auto; margin-top:4px; padding:6px 8px; border:1px solid var(--card-hairline); }
 .wz-sheet-notes[hidden]{ display:none; }
 .wz-sheet-words-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+/* a name along a line: Capitals stands by Done, filled while the map's capitals are on (MAPS) */
+.wz-letter-caps{ margin-left:auto; }
+.wz-letter-caps[aria-pressed='true']{ border-color:var(--choice); background:color-mix(in srgb, var(--choice) 30%, transparent); }
 .wz-sheet-draw{ position:absolute; top:0; left:0; transform-origin:0 0; background:var(--card-stock); --ink-on-paper:var(--ink-on-card); outline:1px solid var(--card-hairline); touch-action:none; cursor:crosshair; }
 .wz-sheet-draw > :is(.ink-undo, .ink-redo){ position:absolute; left:calc(100% + 4px / var(--wz-k, 1)); top:0; min-width:calc(30px / var(--wz-k, 1)); min-height:calc(30px / var(--wz-k, 1)); }
 .wz-sheet-draw > .ink-redo{ top:calc(34px / var(--wz-k, 1)); }

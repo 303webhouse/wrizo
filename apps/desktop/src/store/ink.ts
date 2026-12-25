@@ -12,6 +12,7 @@
 // to those same defaults at paint time (the read boundary IS the validation —
 // see the note above tipOf below).
 import type { Letter, Stroke, StrokeInk, StrokeNib, StrokeShape, StrokeTip } from '../types';
+import { isAlong, onName, paintAlong } from './inkAlong';
 import { MAP_LINES, paintMapLine, type MapLine } from './mapLines';
 
 export const INK_LINE_WIDTH = 1.4; // thin
@@ -433,7 +434,10 @@ export function strokeAt(strokes: Stroke[], x: number, y: number, sheetW: number
     const pts = st.points;
     if (!pts || pts.length === 0) continue;
     // VISUAL 2.3: lettering is taken anywhere within it, not only on its outline
-    if (letterOf(st)) { const b = strokeBox(st); if (b && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) return i; }
+    if (letterOf(st)) {
+      if (isAlong(st)) { if (onName(st, x, y)) return i; continue; }   // a name along a line is taken on its line, not anywhere in the box round it (MAPS)
+      const b = strokeBox(st); if (b && x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1) return i;
+    }
     const tol = strokeWidth(st) / 2 + HIT_SLOP_PX;
     const tol2 = tol * tol;
     if (pts.length === 1) {
@@ -622,6 +626,7 @@ export function renderStroke(
   }
 
   const letter = letterOf(stroke);   // VISUAL 2.3: lettering paints its balloon and her words
+  if (letter && isAlong(stroke)) { paintAlong(ctx, stroke, sheetW, paint, look); ctx.restore(); return; }   // a name along its line (MAPS)
   if (letter) { paintLetter(ctx, letter, pts, sheetW, paint, lineWidth); ctx.restore(); return; }
   // a map's river, road or border (TUTOR-B); an erase has no such mark
   if (!stroke.eraser && MAP_LINES.includes(stroke.line as MapLine)) { paintMapLine(ctx, stroke.line as MapLine, pts.map((p) => ({ x: p.x * sheetW, y: p.y * sheetW })), sheetW, paint, !!darkInk, look); ctx.restore(); return; }

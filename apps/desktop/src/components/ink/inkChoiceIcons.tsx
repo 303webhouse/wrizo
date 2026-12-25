@@ -47,6 +47,8 @@ export const LETTER_ICONS: Record<LetterKind, React.ReactNode> = {
 };
 
 // lettering that stands in a column: the writer's own mark for vertical text, a T beside a downward arrow
+/** a name along a line: the line, and three letters' stems standing on it (MAPS) */
+export const ALONG_ICON: React.ReactNode = mark(<path d="M1.5 12.5c3.5-4 9.5-4 13 0M3.6 8.6 2.4 5.2M8 7.4V3.6M12.4 8.6l1.2-3.4" />);
 export const UPRIGHT_ICON: React.ReactNode = mark(<path d="M2 3.500h7M5.500 3.500v9.500M12.500 3v10M10.500 11l2 2.500 2-2.500" />);
 
 export const CATCH_ICONS: Record<SelectShape, React.ReactNode> = {

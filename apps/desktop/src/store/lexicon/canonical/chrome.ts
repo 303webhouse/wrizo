@@ -224,6 +224,8 @@ export const CANONICAL_CHROME = {
   inkLetterUpright: 'Upright',
   inkLetterWords: 'Words',
   inkLetterDone: 'Done',
+  inkLetterAlong: 'Name Along a Line',
+  inkLetterCapitals: 'Capitals',
   // VISUAL 2.7: Export at the INK tab's foot (ink-tab-plan's own words)
   inkExport: 'Export',
   inkExportShown: 'As shown',

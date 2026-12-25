@@ -71,6 +71,9 @@ export interface Stroke {
   letter?: Letter;
   // TUTOR-B (Nick, Dec 23: yes) - a line on a map that is a river, a road or a border (store/mapLines.ts). An older copy paints a plain pen line.
   line?: 'river' | 'road' | 'border';
+  // MAPS (Nick's yes, Dec 24): a name along a line (store/inkAlong.ts): its points are the line she drew, `letter` holds her words; 'look' sets them in the map's capitals, 'typed' as she typed them. An older
+  // copy shows her words in the box round the line.
+  along?: 'look' | 'typed';
 }
 
 // J4 — a Board's positioned content unit (I2/I3 realized): the first

@@ -10,7 +10,9 @@ export const MAP_LINES: readonly MapLine[] = ['river', 'road', 'border'];
 // a Page never loads one; until it is there, and for a look that lends none, the plain lines below stand. The Board says which look lies on it (LINE_LOOK), and whoever has painted is told when a hand arrives.
 export type LineHand = (ctx: CanvasRenderingContext2D, line: MapLine, P: readonly { x: number; y: number }[], sheetW: number, night: boolean) => void;
 const hands = new Map<string, LineHand>(), waiting = new Set<() => void>();
-export const lendHand = (look: string, hand: LineHand): void => { hands.set(look, hand); waiting.forEach((again) => again()); };
+/** a map's drawing is painted again: a look's hand has come, or the face a name is set in (inkAlong.ts) */
+export const paintAgain = (): void => { waiting.forEach((again) => again()); };
+export const lendHand = (look: string, hand: LineHand): void => { hands.set(look, hand); paintAgain(); };
 export const whenLent = (again: () => void): (() => void) => { waiting.add(again); return () => { waiting.delete(again); }; };
 export const LINE_LOOK = 'data-line-look';
 export const lineLookOn = (sheet: Element | null): string | undefined => sheet?.closest(`[${LINE_LOOK}]`)?.getAttribute(LINE_LOOK) ?? undefined;

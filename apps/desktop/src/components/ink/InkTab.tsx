@@ -10,7 +10,7 @@ import { GUTTERS, SCREEN_SHAPES, type Gutter, type ScreenShape } from '../../sto
 import { SHAPE_KINDS } from '../../store/inkShape';
 import type { InkPen } from '../InkStratum';
 import { ERASER_ICON, SELECT_ICON, TIP_ICONS } from './inkIcons';
-import { CATCH_ICONS, CUT_ICON, GUTTER_ICONS, LETTER_ICONS, NIB_ICONS, SCREEN_ICONS, SHAPE_ICONS, SHEET_ICONS, UPRIGHT_ICON } from './inkChoiceIcons';
+import { ALONG_ICON, CATCH_ICONS, CUT_ICON, GUTTER_ICONS, LETTER_ICONS, NIB_ICONS, SCREEN_ICONS, SHAPE_ICONS, SHEET_ICONS, UPRIGHT_ICON } from './inkChoiceIcons';
 import { InkTip } from './InkTip';
 import { inkDrawing, setInkTool, useInkTool, type SelectShape } from './inkTool';
 import type { ExportKind, ExportPaper } from '../../store/inkExport';
@@ -41,6 +41,8 @@ export interface InkOpts {
   onSheet?: boolean;
   /** the Lettering row (VISUAL 2.3): an open Sheet, and a Board's own drawing. */
   lettering?: boolean;
+  /** a Map Board's drawing: a name may stand along a line she draws (MAPS) */
+  names?: boolean;
   /** the sheet she is drawing on, so a chip shows the colour the stroke will have there (a dark sheet's default ink) */
   sheet?: () => Element | null;
   /** I2a: whose colours these are: the Page or Board she is drawing on (and the Card, on a Sheet that belongs to one). Absent = no Mine row. */
@@ -200,11 +202,18 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const cutButton = held('cut', tool.form === 'cut', t('inkFrameCut'), CUT_ICON, () => hold('cut'), { 'data-form': 'cut' });
   // VISUAL 2.3 - LETTERING: a kind in hand, a drag places one and its words open; pressing the one in hand puts it down. Upright stays as she left it.
   const takeLetter = (kind: LetterKind) => {
-    if (tool.form === 'letter' && tool.letter === kind) { setInkTool({ form: null }); return; }
+    if (tool.form === 'letter' && !(tool.along && opts.names) && tool.letter === kind) { setInkTool({ form: null }); return; }
     if (opts.eraserArmed) opts.onToggleEraser();
-    setInkTool({ form: 'letter', letter: kind, select: false });
+    setInkTool({ form: 'letter', letter: kind, along: false, select: false });
   };
-  const letters = LETTER_KINDS.map((kind) => held(kind, tool.form === 'letter' && tool.letter === kind, t(LETTER_TERM[kind]), LETTER_ICONS[kind], () => takeLetter(kind), { 'data-letter': kind }));
+  const takeAlong = () => {
+    if (tool.form === 'letter' && tool.along) { setInkTool({ form: null }); return; }
+    if (opts.eraserArmed) opts.onToggleEraser();
+    setInkTool({ form: 'letter', letter: 'text', along: true, select: false });
+  };
+  const naming = !!opts.names && tool.along;   // a name along a line is armed only on a map's drawing; elsewhere the same choice is plain Text
+  const letters = LETTER_KINDS.map((kind) => held(kind, tool.form === 'letter' && !naming && tool.letter === kind, t(LETTER_TERM[kind]), LETTER_ICONS[kind], () => takeLetter(kind), { 'data-letter': kind }));
+  if (opts.names) letters.push(held('along', tool.form === 'letter' && naming, t('inkLetterAlong'), ALONG_ICON, takeAlong, { 'data-letter': 'along' }));
   const dark = darkSheetInk(opts.sheet?.() ?? null);
   const chip = (ink: StrokeInk) => (dark && ink === INKS[0] ? dark : `var(--ink-${ink})`);   // the chip and the stroke never disagree
   const list = brushList(pen.tip, recent);
