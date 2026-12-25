@@ -2013,7 +2013,8 @@ export const CANONICAL_CHROME = {
   flux3JackedLeaveHint: 'Unplug ({key})',
   // #149: the X's name in Free Write and Sprint ({mode} is the theme's own word for the mode)
   writeLeave: 'Leave {mode}',
-  ctxDelete: 'Delete',
+  ctxDelete: 'Trash',
+  ctxDeleteForGood: 'Delete for Good',
   ctxDeleteBoard: 'Delete board',
   ctxUngroup: 'Ungroup',
   deleteDialogTitle: 'Send to Trash?',

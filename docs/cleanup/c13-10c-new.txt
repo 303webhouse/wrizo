@@ -4344,3 +4344,5 @@ keysAtExportable=On a Page, a {script}, or a {board} with Sheets
 keysAtExport=In the Export window
 keysAtListRow=On a row in a list
 keysAtOpenWindow=In any window or menu
+# THE MENU MEND (VISUAL-B, Dec 25): the Trash's own word for what cannot be undone.
+ctxDeleteForGood=Delete for Good
