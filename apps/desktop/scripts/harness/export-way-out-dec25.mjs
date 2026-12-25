@@ -7,6 +7,7 @@
 //   W6  a screenplay's Publish opens the window at once, saying the same first line, with the two Copies; the small box is gone
 //   W7  a screenplay's top Export says "Download PDF or Final Draft"
 //   W8  a Page in no Project is offered no This Project
+//   W9  a Board with Sheets has Export on its row and it opens the window; a Board with none has no Export
 //   W0  every page opened and every control was reached
 // Run: node scripts/harness/export-way-out-dec25.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -18,7 +19,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W0'];
+const NAMES = ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -62,7 +63,7 @@ await withHarness(async (app) => {
     await ev("location.hash = '#/'; null"); await sleep(400);
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page: 'dark', fade: 'on' }))}); localStorage.setItem('wrizo-theme', 'machina'); null`);
     await fresh();
-    const ids = Object.fromEntries(['boat', 'water', 'wall', 'tide', 'act', 'solo', 'loose'].map((k) => [k, `wo-${tag}-${k}`]));
+    const ids = Object.fromEntries(['boat', 'water', 'wall', 'tide', 'act', 'solo', 'loose', 'story', 'plain'].map((k) => [k, `wo-${tag}-${k}`]));
     await ev(`(() => { const W = window, ids = ${J(ids)};
       const born = (id, text, extra, k) => W.wrizoCreateJournalPage({ id, text, source: 'page', createdAt: '2026-04-01T00:00:0' + k + '.000Z', ...extra });
       const drawer = W.wrizoCreateDrawer('The Salt Road');
@@ -78,6 +79,9 @@ await withHarness(async (app) => {
       W.wrizoPatchEntry(ids.act, { script: { v: 1, scenes: [{ id: ids.act + 'h', heading: { id: ids.act + 'h', t: 'scene', text: 'EXT. CORROW QUAY - DAWN' }, body: [{ id: ids.act + 'a', t: 'action', text: 'The tide is out further than anyone can remember.' }] }] } });
       born(ids.solo, 'A line that lives in no Project.', { origin: 'loose' }, 6);
       born(ids.loose, 'Nobody in Corrow agreed on what the ninth boat had carried home that winter.\\n\\nSome said salt.', { origin: 'project', projectId: W.wrizoParts.autoSet(drawer.id).id, orderIndex: 1 }, 7);   // a loose Page of the Project: no name of its own
+      const sheet = (i) => ({ id: 's' + i, kind: 'ink', sheet: 'frame', x: 0.1, y: 0.05 + i * 0.25, w: 0.3, h: 0.169, z: i, groupId: 'g' + i, seq: i, strokes: [{ points: [{ x: 0.1, y: 0.2, p: 0.5 }, { x: 0.9, y: 0.4, p: 0.5 }] }] });
+      born(ids.story, 'Storyboard', { pageType: 'board', origin: 'project', projectId: boat.id, orderIndex: 4, boxes: [sheet(1), sheet(2)] }, 8);
+      born(ids.plain, 'Loose ends', { pageType: 'board', origin: 'project', projectId: boat.id, orderIndex: 5, boxes: [{ id: 'p1', kind: 'text', x: 0.1, y: 0.1, w: 0.3, h: 0.1, z: 1, text: 'No Sheet here' }] }, 9);
       W.wrizoFlushNow();
       return null; })()`);
     await ev(`localStorage.setItem('wrizo-mode-page-${ids[page]}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/${ids[page]}'); null`);
@@ -181,6 +185,23 @@ await withHarness(async (app) => {
   const alone = await ev("({ scope: document.querySelectorAll('[data-export-scope-pick=\"project\"]').length })");
   ok('W8 a Page in no Project is offered no This Project', alone.scope === 0, alone);
   await escape();
+
+  // ---- W9, a Board ----
+  ids = await open('boat');
+  await ev(`history.replaceState(null, '', '/?reorg=1#/page/${ids.story}'); null`);
+  await fresh();
+  if (!(await until("!!document.querySelector('.reorg-top [data-top-search]') && !!document.querySelector('.board-sheet-canvas')", 'the Board with Sheets', 45000))) shut.push('story');
+  await sleep(800);
+  const sheetsDoor = await ev("document.querySelector('[data-top-export]')?.getAttribute('title') ?? null");
+  await openFromTop();
+  const boardWin = await isOpen();
+  await frame('L-5-board-export-machina-2560');
+  await escape();
+  await ev(`location.hash = '#/page/${ids.plain}'; null`);
+  if (!(await until("!!document.querySelector('.board-box[data-box-id=\"p1\"]') && !!document.querySelector('.reorg-top [data-top-search]')", 'the Board with no Sheet', 45000))) shut.push('plain');
+  await sleep(800);
+  const bare = await ev("!!document.querySelector('[data-top-export]')");
+  ok('W9 a Board with Sheets has Export on its row and it opens the window; a Board with none has no Export', sheetsDoor === 'Download Word or PDF' && boardWin && !bare, { sheetsDoor, boardWin, bare });
 
   ok('W0 every page opened and every control was reached', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 10), shut });
 }, { label: 'export-way-out' });
