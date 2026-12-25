@@ -26,6 +26,13 @@ const last: { left: string; right: string } = { left: 'text', right: 'plan' };
 export const lastMenu = (side: 'left' | 'right'): string => last[side];
 export function noteLastMenu(side: 'left' | 'right', id: string): void { last[side] = id; }
 
+/** ON A LAPTOP THE OPEN FRONT MENU LIES OVER THE RAIL'S SIDE, AND THE RAIL GOES WITH IT (Fable, Dec 25, 3:11 am: a stump of its ground showed under the menu's foot). The stage is the upper one and the rail is not drawn,
+ *  both until the menu has gone. Told by components/DeskFrame.tsx (a Page) and store/scriptYield.ts (a script); styles/70-page-edge.css draws it. */
+export function menuOverRail(stage: Element, frame: Element | null, on: boolean): void {
+  stage.toggleAttribute('data-menu-over', on);
+  frame?.querySelector('.desk-frame-strip')?.toggleAttribute('data-under-menu', on);
+}
+
 const watch = (fn: () => void): (() => void) => { const off = subscribePrefs(fn); window.addEventListener('resize', fn); return () => { off(); window.removeEventListener('resize', fn); }; };
 export function useEdgeSquare(): { w: number; h: number } {
   const key = useSyncExternalStore(watch, () => { const s = now(); return `${s.w} ${s.h}`; });

@@ -7,7 +7,7 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { reorgFor } from '../reorg/flag';
 import { chromeK } from '../reorg/chromeScale';
 import { onePanelAt, YIELD_FLOOR } from './pageScale';
-import { edgeHere, menuLane } from './pageEdge';
+import { edgeHere, menuLane, menuOverRail } from './pageEdge';
 import { DRAWER_MIN, fadeLeftMs } from './menusDrawers';
 
 export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef: RefObject<HTMLElement | null>, screenplay: boolean, toolsOpen: boolean): void {
@@ -27,7 +27,7 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
     const narrow = col.offsetWidth;
     for (const v of ['--wz-script-give', '--wz-script-half-l', '--wz-front-yield']) stage.style.removeProperty(v);
     stage.removeAttribute('data-yield');
-    stage.removeAttribute('data-menu-over');
+    menuOverRail(stage, rootRef.current, false);
     // every measure of the sheet follows its width, so a scroll she moved herself scales with it
     cap.scrollTop = untouched && place.current ? place.current.rest : narrow > 0 ? cap.scrollTop * ((narrow + given.current) / narrow) : cap.scrollTop;
     given.current = 0;
@@ -80,11 +80,11 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
           stage.style.setProperty('--wz-script-half-l', `${half.toFixed(2)}px`);
           stage.style.setProperty('--wz-front-yield', `${room}px`);
           stage.setAttribute('data-yield', 'l');
-          stage.toggleAttribute('data-menu-over', onePanelAt(window.innerWidth) && edgeHere(document.documentElement.getAttribute('data-theme')));   // as a prose Page's (DeskFrame.tsx)
+          menuOverRail(stage, rootRef.current, onePanelAt(window.innerWidth) && edgeHere(document.documentElement.getAttribute('data-theme')));
         } else {
           for (const v of ['--wz-script-give', '--wz-script-half-l', '--wz-front-yield']) stage.style.removeProperty(v);
           stage.removeAttribute('data-yield');
-          stage.removeAttribute('data-menu-over');
+          menuOverRail(stage, rootRef.current, false);
         }
       };
       if (give === given.current) set();
