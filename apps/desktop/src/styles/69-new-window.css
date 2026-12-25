@@ -32,7 +32,7 @@
 .wz-new-search{ width:100%; box-sizing:border-box; height:44px; padding:0 14px; margin-bottom:12px; background:color-mix(in srgb, var(--text-hi) 6%, transparent); border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:16px; }
 .wz-new-found{ columns:3 300px; margin:0; padding:0; list-style:none; }
 .wz-new-none{ color:var(--text-mid); padding:8px 14px; }
-.wz-new .wz-new-found button{ display:flex; justify-content:space-between; gap:12px; break-inside:avoid; }
+.wz-new .wz-new-found button{ display:flex; align-items:center; justify-content:space-between; gap:12px; break-inside:avoid; }
 .wz-new-found button i{ font-style:normal; color:var(--text-mid); font-size:13px; }
 .wz-new-guide{ max-width:640px; }
 @media (max-width:1500px){

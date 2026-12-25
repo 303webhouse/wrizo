@@ -14,6 +14,7 @@ import {
   DOORS, DOOR_FAMILY, DOOR_LISTS, TICK_IDS, familyOrder, isListed, libraryItems, partCount, presetBrings, searchLibrary, ticksHaveAJob,
   type DoorId, type FamilyId, type LibraryItem, type ListedDoor, type Ticks,
 } from './doorData';
+import { FAMILY_WORD } from './doorData';
 import { recentUsed, rememberUsed, toggleTick, useTicks } from './doorMemory';
 import { DoorArt } from './doorArt';
 import { ShapeMark, presetMark, structureMark } from './shapeMarks';
@@ -38,9 +39,6 @@ const REST_MS = 220;   // how long the pointer rests on a preset before its plat
 const WORD: Record<DoorId, DeskTermId> = { blank: 'doorBlank', story: 'doorStory', script: 'doorScript', paper: 'doorPaper', work: 'doorWork', guide: 'guideRow' };
 const HINT: Record<DoorId, DeskTermId> = { blank: 'doorHintBlank', story: 'doorHintStory', script: 'doorHintScript', paper: 'doorHintPaper', work: 'doorHintWork', guide: 'doorHintGuide' };
 const MORE_WORD: Record<ListedDoor, DeskTermId> = { story: 'doorMoreStory', script: 'doorMoreScript', paper: 'doorMorePaper', work: 'doorMoreWork' };
-const FAMILY_WORD: Record<FamilyId, DeskTermId> = {
-  fiction: 'doorFamFiction', script: 'doorFamScript', poetry: 'doorFamPoetry', nonfiction: 'doorFamNonfiction', academic: 'doorFamAcademic', business: 'doorFamBusiness', journalism: 'doorFamJournalism', game: 'doorFamGame',
-};
 const TICK_WORD: Record<keyof Ticks, DeskTermId> = { questions: 'doorTickQuestions', plan: 'doorTickPlan', board: 'doorTickBoard' };
 const two = (n: number) => String(n).padStart(2, '0');
 const nameOf = (presetId: string) => PRESETS.find((p) => p.id === presetId)?.label ?? presetId;
