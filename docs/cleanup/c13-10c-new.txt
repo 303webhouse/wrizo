@@ -4344,3 +4344,10 @@ keysAtExportable=On a Page, a {script}, or a {board} with Sheets
 keysAtExport=In the Export window
 keysAtListRow=On a row in a list
 keysAtOpenWindow=In any window or menu
+# THE NAMES AS FACES (MOBILE-B, Dec 25)
+castElsewhere=Elsewhere in the Book
+castElsewhereScript=Elsewhere in the Script
+castPlaces=Places
+castLineHere=1 line here
+castLinesHere={n} lines here
+castForge=Name Forge

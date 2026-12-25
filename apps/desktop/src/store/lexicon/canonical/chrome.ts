@@ -3605,6 +3605,13 @@ export const CANONICAL_CHROME = {
   storyBibleOfferOne: "“{word}” in 1 Scene. Count It Too",
   storyNamesTaken: "“{word}” is on {name}'s Card now.",
   storyNamesUndo: "Undo",
+  // THE NAMES AS FACES (MOBILE-B, Dec 25; reorg/names/CastView.tsx)
+  castElsewhere: 'Elsewhere in the Book',
+  castElsewhereScript: 'Elsewhere in the Script',
+  castPlaces: 'Places',
+  castLineHere: '1 line here',
+  castLinesHere: '{n} lines here',
+  castForge: 'Name Forge',
   // THE EXPORT WINDOW (SCRIPT, Dec 23; reorg/ExportWindow.tsx; the Wrizors' export-01)
   // A FIGURE IN A FILE (SCRIPT, Dec 23; store/figureOut.ts): a picture's name where a file holds no image, and the line for one whose file is not on this device
   figOutPicture: "Picture",
