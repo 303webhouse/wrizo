@@ -192,7 +192,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
       {/* TRUST Q5: only for an invited Alpha writer: the doors she opens, on or off (store/alphaRecord.ts). Off deletes what is held, at once. Everyone else sees nothing here */}
       {alpha.invited && (
         <>
-          <button type="button" className="wz-cascade-switch" role="switch" data-share-doors title={t('settingsShareDoorsNote')} aria-checked={alpha.on ? 'true' : 'false'} onClick={() => { setShareFailed(false); void alphaStore.answer(!alpha.on).then((r) => setShareFailed(r !== 'ok')); }}>
+          <button type="button" className="wz-cascade-switch" role="switch" data-share-doors aria-checked={alpha.on ? 'true' : 'false'} title={t('settingsShareDoorsNote')} onClick={() => { setShareFailed(false); void alphaStore.answer(!alpha.on).then((r) => setShareFailed(r !== 'ok')); }}>
             <span>{t('settingsShareDoors')}</span>
             <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
           </button>
