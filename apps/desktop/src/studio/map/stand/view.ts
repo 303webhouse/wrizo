@@ -89,8 +89,8 @@ function trees(land: Land, cover: string | undefined, walk: Walk, clear: readonl
 
 /** how much of the map's units a sign's pixel stands for */
 const PIXEL = 0.62;
-/** how far round its middle a sign stands */
-export const signReach = (kind: SignKind): number => Math.max(5, ...signShapes(kind).map((s) => (s.what === 'path' ? 16 : Math.max(Math.abs(s.x ?? 0), Math.abs(s.y ?? 0), Math.abs((s.x ?? 0) + (s.w ?? 0)), Math.abs((s.y ?? 0) + (s.h ?? 0)))) * PIXEL * 1.25));
+/** how far round its middle a sign stands, its walls' corners and all */
+export const signReach = (kind: SignKind): number => Math.max(5, ...signShapes(kind).map((s) => (s.what === 'path' ? 16 : Math.max(Math.abs(s.x ?? 0), Math.abs(s.y ?? 0), Math.abs((s.x ?? 0) + (s.w ?? 0)), Math.abs((s.y ?? 0) + (s.h ?? 0))) * PIXEL * 2)));
 
 /** her places as their signs, standing: each square a house, a frame a wall (broken for a ruin), the bridge's two lines a deck with its rails */
 function signs(walk: Walk, places: readonly Standing[], wall: THREE.Color, roof: THREE.Color): THREE.BufferGeometry | null {
@@ -152,7 +152,7 @@ function seaColour(walk: Walk, picture: HTMLCanvasElement, or: Rgb): Rgb {
 export class View {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(46, 1, 0.2, 12000);
+  readonly camera = new THREE.PerspectiveCamera(46, 1, 0.5, 12000);
   private sky: THREE.Mesh;
   private uniforms: Record<string, THREE.IUniform>;
   private made: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];
