@@ -46,6 +46,9 @@ async function mine(app) {
   //> if (!(await has(app, '[data-new-doors] [data-door="story"]'))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 900);
   if (!(await has(app, '[data-new-window]'))) { if (!(await has(app, '[data-onelist]'))) await press(app, '[data-reorg-rail] [data-category="reorg-docs"]', 900); await press(app, '[data-onelist] [data-new="window"]', 900); }
   //> return { doors: await has(app, '[data-new-doors] [data-door="story"]'), mine: await has(app, '[data-new-kind="mine"]') };
+  //> const got = { doors: await has(app, '[data-new-window] [data-new-tile="story"]'), mine: await has(app, '[data-new-window] [data-new-mine]') };
+  // [successor] My Presets shows in the window once she has one (the menu review, piece F): she saves one through the app's seam before it is looked for
+  await app.evalJs("(() => { const id = ((/#\\/page\\/([^/?#]+)/).exec(location.hash) || [])[1]; const M = window.wrizoMyPresets; if (M && id && !(M.list?.() ?? []).length) M.save(id, 'Seeded'); return null; })()"); await new Promise((r) => setTimeout(r, 400));
   const got = { doors: await has(app, '[data-new-window] [data-new-tile="story"]'), mine: await has(app, '[data-new-window] [data-new-mine]') };
   await press(app, '[data-new-window] [data-new-close]', 500);
   return got;

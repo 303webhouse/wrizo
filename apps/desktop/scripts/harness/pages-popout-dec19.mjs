@@ -134,7 +134,9 @@ try {
       await app.waitFor("!!document.querySelector('[data-page-act-go]')", { label: 'the confirm step', timeout: 6000 }).catch(() => {});
       await sleep(250);
       const c1 = await dialog();
-      ok(`[${name}] the confirm names the Page, where it goes (Harbour) and that its 3 Sections go with it`, !!c1 && c1.go && c1.text.includes('Tide two') && /Harbour/.test(c1.text) && /3/.test(c1.text), c1);
+      //> ok(`[${name}] the confirm names the Page, where it goes (Harbour) and that its 3 Sections go with it`, !!c1 && c1.go && c1.text.includes('Tide two') && /Harbour/.test(c1.text) && /3/.test(c1.text), c1);
+      // [successor, FIX Dec 25: from the list's row the confirm names the Page ("Tidebreak"), as the Trash question does, not the Section she is on]
+      ok(`[${name}] the confirm names the Page, where it goes (Harbour) and that its 3 Sections go with it`, !!c1 && c1.go && (c1.text.includes('Tide two') || c1.text.includes('Tidebreak')) && /Harbour/.test(c1.text) && /3/.test(c1.text), c1);
       await ev(`document.querySelector('[data-page-act-go]')?.click(); true`);
       await sleep(900);
       const es = await entries(); const ss = await sets();
