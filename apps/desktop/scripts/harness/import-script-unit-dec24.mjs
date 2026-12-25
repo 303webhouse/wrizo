@@ -203,7 +203,10 @@ await check('S5', async () => {
   const want = [[null, [['scene', 'INT. ROOM - DAY'], ['action', 'Loud.'], ['character', 'ADA'], ['dialogue', 'Go.'], ['character', 'BO'], ['dialogue', 'STAY.'], ['transition', 'CUT TO:'], ['shot', 'CLOSE ON BO'], ['general', 'A note to self.']]],
     ['ACT TWO', [['scene', 'EXT. STREET - DAY']]]];
   const title = { contact: ['14 Quay Street'], words: '', title: 'Noise', author: 'Bo Lind' };
-  ok('S5', same(named(got), want) && same(got.title, title) && got.dual === 1 && same(counted(got.behind), { notes: 1, synopses: 1, emphasis: 1, revisions: 1, pageBreaks: 1, sceneNumbers: 1 }), { sections: parts(named(got), want), title: got.title, dual: got.dual, behind: counted(got.behind) });
+  // two places one after the other, both columns marked in each: two places, not one
+  const cue = (name, both) => `<para><style basestylename="Character"${both ? ' dualdialogue="1"' : ''}/><text>${name}</text></para><para><style basestylename="Dialogue"/><text>Yes.</text></para>`;
+  const pairs = await read('two.fadein', zipOf({ 'document.xml': `<?xml version="1.0"?><document><paragraphs>${cue('A', true)}${cue('B', true)}${cue('C', true)}${cue('D', true)}${cue('E', false)}${cue('F', true)}</paragraphs></document>` }));
+  ok('S5', same(named(got), want) && same(got.title, title) && got.dual === 1 && same(counted(got.behind), { notes: 1, synopses: 1, emphasis: 1, revisions: 1, pageBreaks: 1, sceneNumbers: 1 }) && pairs.dual === 3, { sections: parts(named(got), want), title: got.title, dual: got.dual, pairs: pairs.dual, behind: counted(got.behind) });
 });
 
 await check('S6', async () => {

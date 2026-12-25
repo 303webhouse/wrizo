@@ -27,12 +27,12 @@ export async function readFadeIn(bytes: Uint8Array, parse: ParseXml = browserPar
   const based = new Map(everyone(root, 'style').filter((s) => s.getAttribute('name')).map((s) => [s.getAttribute('name')!, s.getAttribute('basestylename') ?? s.getAttribute('basestyle') ?? '']));
   const styleOf = (para: Element): string => {
     const s = named(para, 'style')[0];
-    const named_ = s?.getAttribute('style') ?? s?.getAttribute('stylename') ?? s?.getAttribute('name') ?? '';
-    return (s?.getAttribute('basestyle') || s?.getAttribute('basestylename') || based.get(named_) || named_).trim().toLowerCase();
+    const own = s?.getAttribute('style') ?? s?.getAttribute('stylename') ?? s?.getAttribute('name') ?? '';
+    return (s?.getAttribute('basestyle') || s?.getAttribute('basestylename') || based.get(own) || own).trim().toLowerCase();
   };
   const textOfPara = (para: Element): string => named(para, 'text').map((t) => t.textContent ?? '').join('').replace(/\r\n?|[\u2028\u2029]/g, '\n');
   const items: ScriptItem[] = [];
-  let dual = 0, lastDual = -2, spoken = 0;
+  let dual = 0, marks = 0;   // names marked in a row: both columns may carry the mark, or only the first
   for (const para of named(named(root, 'paragraphs')[0], 'para')) {
     const s = named(para, 'style')[0], type = styleOf(para), text = textOfPara(para);
     if ((para.getAttribute('note') ?? '').trim()) behind.notes += 1;
@@ -49,9 +49,8 @@ export async function readFadeIn(bytes: Uint8Array, parse: ParseXml = browserPar
     if (type === 'new act' || type === 'act break' || type === 'act') { items.push({ depth: 1, name: text }); continue; }
     const kind = KIND[type] ?? 'general';
     if (kind === 'character') {
-      spoken += 1;
-      // both columns may carry the mark, or only the first: two marked speeches in a row are one place where two speak
-      if (on(s?.getAttribute('dualdialogue') ?? null)) { if (spoken - lastDual > 1) dual += 1; lastDual = spoken; }
+      marks = on(s?.getAttribute('dualdialogue') ?? null) ? marks + 1 : 0;
+      if (marks % 2 === 1) dual += 1;
     }
     if (kind === 'scene' && (para.getAttribute('number') ?? para.getAttribute('sceneNumber') ?? '').trim()) behind.sceneNumbers += 1;
     items.push({ t: kind, text });
