@@ -12,7 +12,7 @@ const checks = [], unreached = [], EXPECTED = 3;
 const ok = (name, pass, detail = '') => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${typeof detail === 'string' ? detail : J(detail)}]`}`); };
 
 const ONCE = { e: '', p3: { v: 1, n: [3, 1, 4, 1, 5] } };
-const TRAY = { e: '', sil: { v: 1, face: 'plain', hair: 'short', beard: 'none', hat: 'cap', build: 'broad', clothes: 'coat', item: 'none' } };
+const TRAY = { e: '', sil: { v: 1, face: 'plain', hair: 'none', beard: 'none', hat: 'none', build: 'even', clothes: 'overcoat', item: 'none' } };   // names the drawing has
 const def = { id: 'kind-person', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 0, updatedAt: AT, cardKindDef: { id: 'person', name: 'Person', fields: [{ id: 'born', name: 'Born', type: 'text' }, { id: 'portrait', name: 'Portrait', type: 'link', to: 'picture' }] } };
 const person = (id, text, k, portrait) => ({ id, kind: 'text', x: 0.02 + (k * 0.2), y: 0.04, w: 0.14, h: 0.12, z: 1, text, cardKind: 'person', fields: { portrait }, updatedAt: AT });
 const BOXES = [def, person('maren', 'Maren Oake\nHarbormaster of Varn.', 0, ONCE), person('jory', 'Jory Oake', 1, TRAY)];
