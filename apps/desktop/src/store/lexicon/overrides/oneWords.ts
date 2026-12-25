@@ -504,6 +504,11 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   visualEkonteMakes: "Four upright Sheets, five frames down the left of each, and a notes Card beside it.",
   visualLoopMakes: "Three lanes of Cards: every minute, every session, the whole game.",
   visualLoopDoes: "Write one action on each Card in its lane: what happens every minute, what happens in a sitting, and what carries across the whole game. Add Cards as you go.",
+  visualSplashMakes: "Full-size page Sheets: one big panel over two strips.",
+  visualMangaMakes: "Full-size page Sheets with five panels each, set out right to left.",
+  visualMangaDoes: "Read each Sheet from its top right panel. The Sheets stand right to left on the Board too. In Frames, a drag across a panel cuts it in two.",
+  visualYonkomaMakes: "Full-size page Sheets with four equal panels down each, set out right to left.",
+  visualYonkomaDoes: "Draw from the top down. The first two panels build the moment, the third turns it and the fourth lands it. The Sheets stand right to left on the Board.",
   // THE LAST OLD NAMES OUTSIDE THE BOARD'S PICKER (Fable, Dec 4, 5:41 pm): a Preset is a Preset and the Guide is the Guide, in every theme. The picker's own rows are PRESETS-B's.
   sectionsPresets: 'Presets',
   railTemplates: 'Presets',
