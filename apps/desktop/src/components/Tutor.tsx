@@ -490,6 +490,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (showDisclosure) return; // the disclosure has no Escape-dismiss, by design (hb1.1's own UnlockCeremony precedent)
+      // a key held for another (Ctrl, before Ctrl + ]) is not typing, and Ctrl + ] shuts this menu itself, below: on a Board, where typing puts the menu away, it shut here and that key opened it again (NOMAD, Dec 25)
+      if (e.key === 'Control' || e.key === 'Meta' || e.key === 'Alt' || e.key === 'Shift' || ((e.ctrlKey || e.metaKey) && e.key === ']')) return;
       const target = e.target as HTMLElement | null;
       // Esc closes the drawer from inside it too, unless a control already handled it; focus returns to the PAGE's editor (her caret where it was) when it was in the drawer, the tab when the page has no editor [Tutor §18, bug-list #49]
       if (e.key === 'Escape' && !e.defaultPrevented) {

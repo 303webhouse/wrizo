@@ -46,6 +46,7 @@
 :root:not(#_):not(#_) [data-edge] .wz-tutor-grip[aria-expanded='true']{ left:calc(var(--wz-edge-w) + var(--wz-back-w, 320px) - 53px); }
 :root:not(#_):not(#_) .wz-pgedge-x{ display:block; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; }
 :root:not(#_):not(#_) [data-edge] .wz-sliver-grip-mark{ position:absolute; right:3px; bottom:3px; }
+:root:not(#_):not(#_) [data-edge] .wz-sliver-grip[aria-expanded='true'] .wz-sliver-grip-mark{ display:none; }   /* the tiny pen is the shut handle's: beside the × it says nothing */
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip):focus-visible{ outline:2px solid currentColor; outline-offset:-4px; }
 /* they go with the bars while she writes, and the handle can still be pressed where it stands */
 :root:not(#_):not(#_) .desk-frame[data-writing='true'] [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip){ opacity:var(--fade-min, .08); transition:opacity var(--fade-dur, 1.2s) ease; }
@@ -73,7 +74,7 @@
 :root:not(#_):not(#_) .desk-frame-stage--board .desk-frame-sliver-anchor--board:has(> .wz-sliver[data-edge='board'][data-open='true']){ --sliver-anchor-w:calc(var(--wz-edge-w, 0px) + var(--wz-board-ink, 400px)); width:var(--sliver-anchor-w); }
 :root:not(#_):not(#_) .wz-sliver[data-edge='board'] .wz-sliver-panel{ left:calc(var(--wz-edge-w, 0px) + 1px) !important; right:auto !important; width:var(--wz-board-ink, 400px) !important; }
 :root:not(#_):not(#_) .wz-sliver[data-edge='board'] .wz-sliver-grip[aria-expanded='true']{ left:calc(var(--wz-edge-w, 0px) + var(--wz-board-ink, 400px) - 52px); right:auto; }
-:root:not(#_):not(#_) .desk-frame-tutor-panel-anchor[data-edge='board'] .wz-tutor-panel{ transform:none; left:calc(-1 * var(--wz-edge-w) - 1px); }
+:root:not(#_):not(#_) .desk-frame-tutor-panel-anchor[data-edge='board'] .wz-tutor-panel{ position:relative; transform:none; left:calc(-1 * var(--wz-edge-w) - 1px); }
 :root:not(#_):not(#_) .desk-frame-stage:not([data-board-edges]) .desk-frame-tutor-panel-anchor[data-edge='board'] .wz-tutor-panel{ left:0; }
 :root:not(#_):not(#_) [data-edge='board'] .wz-tutor-grip[aria-expanded='true']{ left:calc(-1 * var(--wz-edge-w) - 54px); }
 :root:not(#_):not(#_) .desk-frame-stage:not([data-board-edges]) [data-edge='board'] .wz-tutor-grip[aria-expanded='true']{ left:-53px; }
@@ -83,8 +84,8 @@
 @media (max-width:1599px){ :root:not(#_):not(#_) [data-edge='board']{ --wz-board-ink:320px; } }
 
 /* A CARD'S WINDOW: what opens its letters stands at the head, beside the × */
-:root:not(#_):not(#_) .board-popup-strip .board-popup-dock-grip{ position:static; transform:none; width:32px; height:32px; margin-left:auto; padding:0; border:0; border-radius:0; background:none; color:var(--text-mid); font:700 15px/1 var(--font-contentLabel); }
-:root:not(#_):not(#_) .board-popup-strip .board-popup-dock-grip:is(:hover, :focus-visible, [aria-expanded='true']){ color:var(--text-hi); }
+:root:not(#_):not(#_) .board-popup-strip .board-popup-dock-grip{ position:static; transform:none; width:32px; height:32px; margin-left:auto; padding:0; border:0; border-radius:0; background:none; color:var(--ink-on-card); opacity:.72; font:700 15px/1 var(--font-contentLabel); }   /* the window's own ink: a Card is paper in every look */
+:root:not(#_):not(#_) .board-popup-strip .board-popup-dock-grip:is(:hover, :focus-visible, [aria-expanded='true']){ color:var(--ink-on-card); opacity:1; }
 
 /* MACHINA */
 :root:not(#_):not(#_)[data-theme='machina'][data-machina2-room='light'] [data-edge]{ --pe-on:#23272B; --pe-on-ink:#F4F5F6; }
