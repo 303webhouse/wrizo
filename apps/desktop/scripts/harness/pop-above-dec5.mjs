@@ -38,6 +38,9 @@ await withHarness(async (app) => {
     await app.evalJs(PAGE); await app.evalJs(PAGE3);
     await run(`await window.__vi3.buildPage(${q(theme)}, 'The coat stayed on the seat.'); await window.__vi.sleep(1500); await window.__vi3.inkOnPaper(); await window.__vi.sleep(900); await window.__vi.setStudio(true); await window.__vi.sleep(300);`);
     await run('await window.__vi3.throughTheDoor(); await window.__vi.sleep(900);');
+    // MOBILE-B, Dec 25: a Board has no handle now; its Ink stands behind the Draw square (menus joined)
+    if (await run(`return document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true';`)) await press('[data-board-edge="draw"]');
+    if (!(await run(`return !!document.querySelector('.wz-sliver-panel .wz-ink-face');`))) await press('#wz-sliver-tab-ink');
     await run('await window.__vi.setStudio(true); await window.__vi.sleep(400);');
     const studio = `${panel} .wz-ink-studio`;
     if (await run(`return document.querySelector(${q(studio)})?.getAttribute('aria-expanded') !== 'true';`)) await press(studio);
