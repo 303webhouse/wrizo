@@ -3,6 +3,7 @@
 //   V1  in three looks, every view word in the row is seen, reached and carries no second, native pop-up; the same under More
 //   V2  ...and the pointer on a word moves nothing: the top row keeps its height and no pop-up opens
 //   V3  ...the view she is in is marked, and in Arbor and Machina its word is not the colour of the others
+//   F1  in Flux, the filter's row stands under every button of the top row
 //   L1  the one list's + New (Boards) stands with no line and one fill, day and night in Arbor
 //   C0  every page and control was reached
 // Run: node scripts/harness/l120-look-visual-b.mjs (from apps/desktop; a box turn, or Actions)
@@ -13,7 +14,7 @@ Object.assign(process.env, { WS_REORG: '1', WS_MACHINA2: 'default', WS_ARBOR2: '
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['A1', 'V1', 'V2', 'V3', 'L1', 'C0'];
+const NAMES = ['A1', 'V1', 'V2', 'V3', 'F1', 'L1', 'C0'];
 let fails = 0, count = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}  ${J(got).slice(0, 1400)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -62,6 +63,12 @@ await withHarness(async (app) => {
   ok('V2 the pointer on a word moves nothing and opens no pop-up', all.every(([, s]) => !s.moved.length), all.map(([t, s]) => [t, s.before.h, s.moved]));
   ok('V3 the view she is in is marked, and in Machina and Arbor no other word, at rest or under the pointer, takes its colour', all.every(([t, s]) => { const on = s.row.find((w) => w.on === 'true'), off = s.row.find((w) => w.on !== 'true' && w.view); return !!on && on.view === 'open' && !!off && (t === 'flux' || (on.ink !== off.ink && s.hovered.every((h) => h.ink !== on.ink))); }), all.map(([t, s]) => [t, s.row.map((w) => [w.word, w.on, w.ink]), s.hovered]));
 
+  await ev("window.wrizoTheme.set('flux'); localStorage.setItem('wrizo-notes', '1'); null"); await sleep(900);
+  await open();
+  await press('[data-board-more]', 'More for the filter', 400); await press('[data-board-filter-door]', 'Filter Cards', 700);
+  const under = await ev("(() => { const t = document.querySelector('.reorg-top'), row = document.querySelector('.board-filter'); if (!t || !row) return null; const low = [...t.querySelectorAll('button')].map((b) => { const r = b.getBoundingClientRect(); return [r.width && r.height ? r.bottom : 0, (b.textContent || b.getAttribute('aria-label') || '').trim().slice(0, 24), Math.round(r.height)]; }).sort((a, b) => b[0] - a[0]).slice(0, 3); return { row: row.getBoundingClientRect().top, low }; })()");
+  await frame('look-flux-filter');
+  ok('F1 in Flux the filter\'s row stands under every button of the top row', !!under && under.low[0][0] <= under.row + 0.5, under);
   // the one list's + New at its Boards tab (where "New Board" stood)
   const door = [];
   await ev("window.wrizoTheme.set('plateau'); null"); await sleep(900);

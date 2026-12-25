@@ -59,7 +59,9 @@ await withHarness(async (app) => {
   // SUPERSEDED (Dec 25, piece H: a Board's views are words; the Walk, the Outline, the Table and the Web stand under More), verbatim:
   //> const offered = await ev("(() => { const b = document.querySelector('.show-as-btn[data-view=\"web\"]'); return b ? b.getAttribute('aria-label') : null; })()");
   await ev("(() => { if (!document.querySelector('.show-as-btn[data-view=\"web\"]')) document.querySelector('[data-board-more]')?.click(); return true; })()"); await sleep(300);
-  const offered = await ev("(() => { const b = document.querySelector('.show-as-btn[data-view=\"web\"]'); return b ? b.getAttribute('aria-label') : null; })()");
+  // SUPERSEDED (Dec 25, piece H: a view is a word, named by its own text), verbatim:
+  //> const offered = await ev("(() => { const b = document.querySelector('.show-as-btn[data-view=\"web\"]'); return b ? b.getAttribute('aria-label') : null; })()");
+  const offered = await ev("(() => { const b = document.querySelector('.show-as-btn[data-view=\"web\"]'); return b ? b.getAttribute('aria-label') || b.textContent.trim() : null; })()");
   await open('machina', 'wv-map', 2560, 1250);
   const onMap = await ev("!!document.querySelector('.show-as-btn[data-view=\"web\"]')");
   ok('V1 a Board offers the Web by its own icon; a Map does not', offered === 'Web' && !onMap, J({ offered, onMap }));

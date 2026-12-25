@@ -211,7 +211,9 @@ await withHarness(async (app) => {
   await view(app, 'table');
   await press(app, '[data-table-sort="name"]');
   await choose(app, 'Person');
-  await press(app, '[data-filter-funnel]');
+  // SUPERSEDED (Dec 25, piece H: no funnel stands until she asks; the filter is Filter Cards, under More), verbatim:
+  //> await press(app, '[data-filter-funnel]');
+  await press(app, '[data-board-more]'); await press(app, '[data-board-filter-door]');
   await press(app, '[data-filter-tag-add]');
   await press(app, '[data-filter-tag="guild"]');
   const tagged = await screen(app);
