@@ -117,7 +117,9 @@ await withHarness(async (app) => {
     await sleep(500);
     const typed = await ev("document.querySelector('.forward-only-editor')?.textContent.slice(9, 12) ?? null");
     ok(`${key} ${name}: Publish has one Export for the row; it, Export on This Page and Ctrl + Shift + E open the window, and her caret comes back`,
-      !!foot && foot.row === 0 && foot.one === 'Export' && foot.copies === 2 && fromPub && acts.includes('export') && fromPages && c0 === 10 && keyed && c1 === 10 && typeof typed === 'string' && typed[1] === 'Q', { foot, fromPub, acts, fromPages, c0, keyed, c1, typed });
+      // SUPERSEDED (Fable, Dec 25, the way out: the two Copies stand in the window), the old line verbatim:
+      // !!foot && foot.row === 0 && foot.one === 'Export' && foot.copies === 2 && fromPub && acts.includes('export') && fromPages && c0 === 10 && keyed && c1 === 10 && typeof typed === 'string' && typed[1] === 'Q', { foot, fromPub, acts, fromPages, c0, keyed, c1, typed });
+      !!foot && foot.row === 0 && foot.one === 'Export' && foot.copies === 0 && fromPub && acts.includes('export') && fromPages && c0 === 10 && keyed && c1 === 10 && typeof typed === 'string' && typed[1] === 'Q', { foot, fromPub, acts, fromPages, c0, keyed, c1, typed });
   }
 
   // ---- TH4, Arbor's alcove ----
@@ -171,20 +173,32 @@ await withHarness(async (app) => {
   ok('TH6 Nomad: square, no card edges, the chosen picture in a circle, his Export glyph, rows of 44, 1840 × 1110, its own colours by night and by day', squared(nomad.dark) && squared(nomad.light), nomad);
 
   // ---- TH7, a screenplay in each ----
+  // SUPERSEDED (Fable, Dec 25, the way out: a screenplay's Publish opens the window and the box is gone), the old lines verbatim:
+  // const scripts = {};
+  // for (const [theme, name] of THEMES) {
+  //   await open({ theme, script: true });
+  //   if (!(await ev("!!document.querySelector('.sprint-modal')"))) await toPublish();
+  //   await until("!!document.querySelector('.sprint-modal')", 'the script Publish sheet', 10000);
+  //   const sheet = await ev("(() => { const m = document.querySelector('.sprint-modal'); if (!m) return null; return { one: m.querySelector('[data-script-export]')?.textContent.trim() ?? null, old: m.querySelectorAll('.publish-pdf-page, .publish-pdf-script, .publish-fountain, .publish-fdx').length }; })()");
+  //   await press('[data-script-export]', 900);
+  //   await until("!!document.querySelector('[data-export-window]')", 'the script window', 10000);
+  //   await sleep(500);
+  //   await frame(`export-${name}-script-2560`);
+  //   scripts[name] = { sheet, ways: await ev("[...document.querySelectorAll('[data-export-way]')].map((c) => c.getAttribute('data-export-way'))") };
+  //   await escape();
+  // }
+  // ok('TH7 a screenplay in each: one Export in Publish, and the four cards', Object.values(scripts).every((s) => s.sheet?.one === 'Export' && s.sheet.old === 0 && J(s.ways) === J(['pdf-page', 'pdf-script', 'fountain', 'fdx'])), scripts);
   const scripts = {};
   for (const [theme, name] of THEMES) {
     await open({ theme, script: true });
-    if (!(await ev("!!document.querySelector('.sprint-modal')"))) await toPublish();
-    await until("!!document.querySelector('.sprint-modal')", 'the script Publish sheet', 10000);
-    const sheet = await ev("(() => { const m = document.querySelector('.sprint-modal'); if (!m) return null; return { one: m.querySelector('[data-script-export]')?.textContent.trim() ?? null, old: m.querySelectorAll('.publish-pdf-page, .publish-pdf-script, .publish-fountain, .publish-fdx').length }; })()");
-    await press('[data-script-export]', 900);
-    await until("!!document.querySelector('[data-export-window]')", 'the script window', 10000);
+    if (!(await ev("!!document.querySelector('[data-export-window]')"))) await toPublish();
+    await until("!!document.querySelector('[data-export-window]')", 'the script window from Publish', 10000);
     await sleep(500);
     await frame(`export-${name}-script-2560`);
-    scripts[name] = { sheet, ways: await ev("[...document.querySelectorAll('[data-export-way]')].map((c) => c.getAttribute('data-export-way'))") };
+    scripts[name] = await ev("(() => { const w = document.querySelector('[data-export-window]'); return { box: !!document.querySelector('.sprint-modal'), first: !!w?.querySelector('[data-export-first]'), ways: [...(w?.querySelectorAll('[data-export-way]') ?? [])].map((c) => c.getAttribute('data-export-way')), copies: w?.querySelectorAll('[data-export-copy]').length ?? 0 }; })()");
     await escape();
   }
-  ok('TH7 a screenplay in each: one Export in Publish, and the four cards', Object.values(scripts).every((s) => s.sheet?.one === 'Export' && s.sheet.old === 0 && J(s.ways) === J(['pdf-page', 'pdf-script', 'fountain', 'fdx'])), scripts);
+  ok('TH7 a screenplay in each: Publish opens the window straight, its first line, the four cards and the two Copies', Object.values(scripts).every((s) => !s.box && s.first && J(s.ways) === J(['pdf-page', 'pdf-script', 'fountain', 'fdx']) && s.copies === 2), scripts);
 
   // ---- TH8, at 1366 × 768 ----
   const small = {};
