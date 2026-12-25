@@ -11,6 +11,7 @@
 //   S9  Rail Names off: a tip names a square on the keyboard's focus; on: each square wears its word
 //   S10 where the side menu stands: beside the strip where the Pen opens it (Machina, Arbor, Flux), over it in Nomad
 //   S11 the keys: Ctrl + [ to the first square, arrows along it, Enter takes one
+//   S12 loaded late and come back to in one visit, with no reload: a second Map has its strip, and so has each Map she returns to
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-tools-strip-dec25. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-tools-strip-dec25.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -180,10 +181,36 @@ await withHarness(async (app) => {
   }
   ok('S10b in Machina, Arbor and Flux the Pen opens Ink beside the strip, on none of its squares; a tool takes the pen and the menu, putting it down gives both back; Pen again shuts it',
     Object.values(beside).every((b) => b.open && b.open.open === 'true' && b.pen && b.open.n === 11 && b.open.under.length === 0 && b.open.blocked.length === 0 && J(b.tooled) === J(['false', false]) && J(b.back) === J(['true', true]) && J(b.shut) === J(['false', false])), beside);
+  // PARKED (MAPS, Dec 25: Nomad is drawn anew and has the common doors, so its Map has no handle: the Pen opens Ink there as in the other three), verbatim:
+  //>await board('map', { theme: 'nomad' });
+  //>await press('.wz-sliver-grip', 1400);
+  //>const over = await ev(STAND);
+  //>ok('S10c in Nomad the side menu, opened, lies over the strip: none of its squares is drawn over it', !!over && over.open === 'true' && over.under.length > 0 && over.onTop.length === 0, over);
   await board('map', { theme: 'nomad' });
-  await press('.wz-sliver-grip', 1400);
-  const over = await ev(STAND);
-  ok('S10c in Nomad the side menu, opened, lies over the strip: none of its squares is drawn over it', !!over && over.open === 'true' && over.under.length > 0 && over.onTop.length === 0, over);
+  await press(tool('pen'), 1800);
+  // where a square and the menu meet (Nomad's words reach its edge), the point in the middle of where they meet is the menu's
+  const over = await ev(`(() => { const s = document.querySelector('.wz-sliver'), m = document.querySelector('.wz-sliver-panel'); if (!s || !m) return null; const r = m.getBoundingClientRect();
+    const squares = [...document.querySelectorAll('[data-map-tool]')].map((b) => { const q = b.getBoundingClientRect(), x0 = Math.max(q.left, r.left), x1 = Math.min(q.right, r.right), y0 = Math.max(q.top, r.top), y1 = Math.min(q.bottom, r.bottom);
+      const meets = x1 > x0 && y1 > y0, t = meets ? document.elementFromPoint((x0 + x1) / 2, (y0 + y1) / 2) : null; return { tool: b.dataset.mapTool, wide: meets ? Math.round((x1 - x0) * 10) / 10 : 0, drawnOver: meets && !(t && t.closest('.wz-sliver')) }; });
+    return { open: s.dataset.open, n: squares.length, meets: squares.filter((x) => x.wide).map((x) => x.tool + ':' + x.wide), onTop: squares.filter((x) => x.drawnOver).map((x) => x.tool) }; })()`), nomadPen = (await state()).pen;
+  await shot('nomad-ink-1366');
+  await press(tool('pen'), 1400);
+  const nomadShut = await state();
+  ok('S10c in Nomad drawn anew the Pen opens Ink as in the other three: no square of the strip is drawn over the menu, and Pen again shuts it', !!over && over.open === 'true' && over.n === 11 && over.onTop.length === 0 && nomadPen && !nomadShut.pen && nomadShut.menu === 'false', { over, nomadPen, shut: [nomadShut.menu, nomadShut.pen] });
+  // (MAPS, Dec 25; Fable, 11:45: a piece that is loaded late is come to, left and come back to in one visit, with no reload. The second Map of a visit stood with no strip until c47a0ed7e)
+  await board('map');
+  await ev(`(() => { const at = '2026-04-01T00:00:00.000Z'; window.wrizoCreateJournalPage({ id: 'ms-c', text: 'The Other Shore', pageType: 'board', source: 'page', origin: null, createdAt: at, boxes: [
+      { id: 'ms-meta-c', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: at }, { id: 'ms-card-c', kind: 'text', text: 'Hollin', x: 0.6, y: 0.1, w: 0.14, h: 0.05, z: 1 } ] });
+    window.wrizoFlushNow(); return null; })()`);
+  const visit = async (id, card) => {
+    await ev("location.hash = '#/'; null"); await sleep(900);
+    await ev(`location.hash = ${J(`#/page/${id}`)}; null`);
+    await until(`!!document.querySelector('.board-box[data-box-id="${card}"]')`, 'the Map again'); await sleep(1800);
+    return ev(`[...document.querySelectorAll('[data-map-tool]')].filter((b) => { const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.width > 0 && !!hit && b.contains(hit); }).length`);
+  };
+  const visits = [await visit('ms-c', 'ms-card-c'), await visit('ms-b', 'ms-card'), await visit('ms-c', 'ms-card-c')];
+  await shot('second-map-1366');
+  ok('S12 in one visit a second Map has its strip, and so has each Map she comes back to: eleven squares that take a press, with no reload', J(visits) === J([11, 11, 11]), { visits });
   // the keys, as on a Board (Fable, Dec 25, 4:00 am: Ctrl + [ puts her on the strip's first square, the arrows move, Enter presses)
   await board('map');
   const key = async (key, code, vk, { modifiers = 0, text } = {}) => { await app.cdp('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key, code, windowsVirtualKeyCode: vk, modifiers, text }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: vk, modifiers }); await sleep(300); };
@@ -198,5 +225,8 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
 const fails = checks.filter((c) => !c.pass).length;
-console.log(fails || checks.length !== 12 ? `\nMAP-TOOLS-STRIP-DEC25 VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nMAP-TOOLS-STRIP-DEC25 VERIFY: PASS (${checks.length} checks)`);
-process.exit(fails || checks.length !== 12 ? 1 : 0);
+// PARKED (MAPS, Dec 25: S12 is one more), verbatim:
+//>console.log(fails || checks.length !== 12 ? `\nMAP-TOOLS-STRIP-DEC25 VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nMAP-TOOLS-STRIP-DEC25 VERIFY: PASS (${checks.length} checks)`);
+//>process.exit(fails || checks.length !== 12 ? 1 : 0);
+console.log(fails || checks.length !== 13 ? `\nMAP-TOOLS-STRIP-DEC25 VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nMAP-TOOLS-STRIP-DEC25 VERIFY: PASS (${checks.length} checks)`);
+process.exit(fails || checks.length !== 13 ? 1 : 0);
