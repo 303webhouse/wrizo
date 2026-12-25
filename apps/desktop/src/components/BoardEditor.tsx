@@ -154,6 +154,8 @@ import { WhereSaidOnCard } from '../reorg/WhereSaid';
 import { LeftOpenRow } from '../reorg/LeftOpenRow';
 import { plansOn } from '../store/plansGate';
 import { boardDoors } from '../reorg/backMenu/builtInDoors';
+const BOARD_H_LOOKS: readonly string[] = ['machina', 'plateau', 'flux'];
+
 export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
 import { useBoardBox, clearOfMenu } from './board/useBoardBox';
@@ -371,7 +373,7 @@ export function BoardEditor({ id }: { id: string }) {
   const reorgFrontOn = useReorgPiece('front');   // the switch off (tests only), a Board's drawer stays exactly as it was
   const canInk = reorgFrontOn && framed && !isSystemBoard && boardMode === 'open';
   // THE MENU BUILD, PIECE H (Dec 25; Machina first): the Board's tools on its edges, its views as words, its lines kept in sight
-  const boardH = theme === 'machina' && reorgFrontOn && framed && !isSystemBoard && boardKind !== 'book';
+  const boardH = BOARD_H_LOOKS.includes(theme) && reorgFrontOn && framed && !isSystemBoard && boardKind !== 'book';   // Nomad keeps today's doors until its redraw
   const holdsLand = boardH && (namedKind === 'map' || heldLand(boxes) !== '');
   const eventKinds = boardH ? new Set(['event', ...kindsOn(boxes).filter((k) => k.name.trim().toLowerCase() === 'event').map((k) => k.id)]) : null;
   const holdsEvents = !!eventKinds && boxes.some((b) => !!b.cardKind && eventKinds.has(b.cardKind) && !b.deletedAt);
@@ -1328,7 +1330,8 @@ export function BoardEditor({ id }: { id: string }) {
   // ARROWS: a line with a head or a word is drawn all the time, and so is the one she has chosen outside connection mode; only between Cards that stand on the Board
   const standing = new Map(sorted.map((b) => [b.id, b]));
   const ends = (c: Box) => { const a = standing.get(c.connA ?? ''), b = standing.get(c.connB ?? ''); return a && b ? [a, b] as const : null; };
-  const arrows = connections.filter((c) => (isArrow(c) || boardH || (c.id === selectedConnectionId && threadArmedFrom == null)) && !!ends(c));
+  // Flux's circuit already keeps a plain line in sight (flux3/FluxSchema.tsx): no second one is drawn over it there
+  const arrows = connections.filter((c) => (isArrow(c) || (boardH && theme !== 'flux') || (c.id === selectedConnectionId && threadArmedFrom == null)) && !!ends(c));
   const chosen = selectedConnectionId ? connections.find((c) => c.id === selectedConnectionId && !!ends(c)) : undefined;
   const rectPx = (b: Box) => ({ x: b.x * pageWidthPx, y: b.y * pageWidthPx, w: b.w * pageWidthPx, h: b.h * pageWidthPx });
   const arrowName = (c: Box) => {

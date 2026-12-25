@@ -73,7 +73,7 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick,
         {front.map(one)}
         <button ref={moreBtn} type="button" className="show-as-btn board-mode-tab" data-board-more="" aria-haspopup="menu" aria-expanded={!!more} aria-pressed={rest.includes(current)}
           onClick={() => { const r = moreBtn.current!.getBoundingClientRect(); setMore(more ? null : { left: Math.min(r.left, window.innerWidth - 232), top: r.bottom + 6 }); }}><span className="show-as-word">{t('boardViewMore')}</span></button>
-        {more && createPortal(<div ref={moreMenu} className="wz-view-words wz-view-menu" data-board-more-menu="" style={more}>{rest.map(one)}{words.extra && <div className="wz-view-extra">{words.extra(() => setMore(null))}</div>}</div>, document.body)}
+        {more && createPortal(<div ref={moreMenu} className="wz-view-words wz-view-menu" data-board-more-menu="" style={more}>{rest.map(one)}{FLUX3 && kind === 'board' && views.includes('open') && <FluxStackTab current={current} onPick={(v) => { setMore(null); onPick(v); }} showTip={showTip} hideTip={hideTip} />}{words.extra && <div className="wz-view-extra">{words.extra(() => setMore(null))}</div>}</div>, document.body)}
       </div>
     );
   }
