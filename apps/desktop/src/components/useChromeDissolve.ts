@@ -81,7 +81,7 @@ function writeFluxFade(value: string): boolean {
   if (value === fluxFadeValue) return true;   // noteWrite runs on every key: only a real change touches the sheet
   const rule = ensureFluxFadeRule();
   if (!rule) return false;
-  rule.style.setProperty('--fade-dur', value);
+  if (value) rule.style.setProperty('--fade-dur', value); else rule.style.removeProperty('--fade-dur');
   fluxFadeValue = value;
   return true;
 }
@@ -121,31 +121,45 @@ export function useChromeDissolve({
   // the rule exists before the first key, so that key does not also add a stylesheet
   useEffect(() => { if (theme === 'flux') ensureFluxFadeRule(); }, [theme]);
 
-  const setFadeDur = useCallback((seconds: number) => {
-    if (document.documentElement.getAttribute('data-theme') === 'flux' && writeFluxFade(`${seconds}s`)) return;
+  const setFadeDur = useCallback((seconds: number | null) => {   // null: taken off again
+    if (document.documentElement.getAttribute('data-theme') === 'flux' && writeFluxFade(seconds === null ? '' : `${seconds}s`)) return;
     const refs = Array.isArray(rootRef) ? rootRef : [rootRef];
     const targets = refs.map(r => r?.current).filter((el): el is HTMLElement => !!el);
     for (const el of targets.length ? targets : [document.documentElement]) {
-      el.style.setProperty('--fade-dur', `${seconds}s`);
+      if (seconds === null) el.style.removeProperty('--fade-dur'); else el.style.setProperty('--fade-dur', `${seconds}s`);
     }
   }, [rootRef]);
 
+  const slow = useRef(false);   // the two-minute return is on its way
+  const lengthTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearTimer = () => {
     if (returnTimer.current) { clearTimeout(returnTimer.current); returnTimer.current = null; }
+    if (lengthTimer.current) { clearTimeout(lengthTimer.current); lengthTimer.current = null; }
   };
 
   const resurface = useCallback((quick = false) => {
     clearTimer();
-    setFadeDur(quick ? QUICK_S : FADE_IN_S);
+    const away = dissolvedRef.current || slow.current;
     setDissolved(false);
+    if (!away) return;   // the bars are all there: nothing comes back
+    dissolvedRef.current = false;
+    setFadeDur(quick ? QUICK_S : FADE_IN_S);
+    // she is back before the slow return has ended: what is still on its way comes now
+    if (quick && slow.current) for (const a of document.getAnimations()) { const ms = Number(a.effect?.getTiming().duration); if (a instanceof CSSTransition && a.transitionProperty === 'opacity' && ms > 5000) a.updatePlaybackRate(ms / (QUICK_S * 1000)); }
+    slow.current = !quick;
+    // THE LENGTH IS FOR THE BARS THAT COME BACK, NOT FOR WHAT SHE OPENS NEXT (Fable, Dec 25). It stayed on the desk after they were back, and a menu's own opening reads it: every menu took 0.7 s, and after three
+    // minutes without a key two minutes, so that a menu she pressed did not seem to open at all. A transition keeps the length it began with, so once they are on their way it is taken off.
+    lengthTimer.current = setTimeout(() => { lengthTimer.current = null; setFadeDur(null); }, 400);
   }, [setFadeDur]);
 
   // A forward keystroke means writing: recede fast, then arm the 3-minute return.
   const noteWrite = useCallback(() => {
     if (fade === 'off') return; // Fade:off — chrome stays fully surfaced, always
+    clearTimer();
+    slow.current = false;
+    dissolvedRef.current = true;
     setFadeDur(fadeOutSeconds(theme, FADE_OUT_S));
     setDissolved(true);
-    clearTimer();
     returnTimer.current = setTimeout(() => { returnTimer.current = null; resurface(false); }, WAIT_MS);
   }, [fade, theme, setFadeDur, resurface]);
 
@@ -171,7 +185,7 @@ export function useChromeDissolve({
     const onMove = (e: PointerEvent) => {
       const px = lx, py = ly;
       lx = e.clientX; ly = e.clientY;
-      if (e.pointerType !== 'mouse' || !dissolvedRef.current) { at = 0; return; }   // a finger's drag and a pen's hover while she inks are not a mouse waking the bars
+      if (e.pointerType !== 'mouse' || !(dissolvedRef.current || slow.current)) { at = 0; return; }   // a finger's drag and a pen's hover while she inks are not a mouse waking the bars
       if (!at || e.timeStamp - at > WAKE_MS) { at = e.timeStamp; ax = px < 0 ? e.clientX : px; ay = px < 0 ? e.clientY : py; }
       if (Math.hypot(e.clientX - ax, e.clientY - ay) >= WAKE_PX) { at = 0; resurface(true); }
     };
@@ -240,13 +254,13 @@ export function useChromeDissolve({
 //>     };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { clearDwell(); resurface(true); } };
     const onDown = (e: PointerEvent) => {
-      if (!dissolvedRef.current) return;
+      if (!(dissolvedRef.current || slow.current)) return;
       const t = e.target as Element | null;
       if (!t || !t.closest || !t.closest(editorSelector)) { clearDwell(); resurface(true); } // deliberate tap off the text
     };
     // keyboard focus outside the text restores the chrome, as a pointer reaching it does [useChromeDissolve §3]
     const onFocusIn = (e: FocusEvent) => {
-      if (!dissolvedRef.current) return;
+      if (!(dissolvedRef.current || slow.current)) return;
       const t = e.target as Element | null;
       if (t && t.closest && !t.closest(editorSelector)) { clearDwell(); resurface(true); }
     };
