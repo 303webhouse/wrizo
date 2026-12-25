@@ -6,7 +6,7 @@
 //   S5  one Ruler: the strip's lays it, and the foot's is unseen
 //   S6  New Card makes a Card; A Page opens the list of her Pages
 //   S7  the die keeps chance only: no Terrain tab on a Map
-//   S8  with the Map in 3D, taking a brush lays it flat again
+//   S8  in 3D, taking a brush lays the Map flat where 3D moves the ground (Ink and Wash), and leaves it raised where 3D only lights it
 //   S9  Rail Names off: a tip names a square on the keyboard's focus; on: each square wears its word
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-tools-strip-dec25. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-tools-strip-dec25.mjs
 import fs from 'node:fs';
@@ -113,12 +113,20 @@ await withHarness(async (app) => {
   await press('[data-terrain-keep]', 1800);
   if (await rect('[data-draw-close]')) await press('[data-draw-close]', 900);
   await until("!!document.querySelector('[data-map-view=\"3d\"]')", '2D and 3D', 20000);
+  const pressed = (v) => ev(`document.querySelector('[data-map-view="${v}"]')?.getAttribute('aria-pressed')`);
   await press('[data-map-view="3d"]', 1800);
-  const three = await ev("document.querySelector('[data-map-view=\"3d\"]')?.getAttribute('aria-pressed')");
+  await press(tool('shape'), 1800);
+  const lit = await pressed('3d');
+  await press(tool('shape'), 900);
+  await press('[data-map-view="2d"]', 900);
+  await press('[data-map-look-door]', 900);
+  await press('[data-map-pick="ink"]', 2500);
+  await press('[data-map-view="3d"]', 2500);
+  const raised = await pressed('3d');
   await press(tool('river'), 1800);
-  const flat = await ev("document.querySelector('[data-map-view=\"2d\"]')?.getAttribute('aria-pressed')");
+  const flat = await pressed('2d');
   await shot('flat-again-1366');
-  ok('S8 with the Map in 3D, taking a brush lays it flat again', three === 'true' && flat === 'true', { three, flat });
+  ok('S8 in 3D a brush lays the Map flat where 3D moves the ground (Ink and Wash), and leaves it raised where 3D only lights it', lit === 'true' && raised === 'true' && flat === 'true', { lit, raised, flat });
 
   await board('map');
   await ev("window.wrizoPrefs.set('railNames', { on: false }); null"); await sleep(600);

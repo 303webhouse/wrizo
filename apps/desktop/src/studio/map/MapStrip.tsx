@@ -39,7 +39,7 @@ export interface MapHands {
   terrain: boolean; setTerrain: (open: boolean) => void;
   ink: boolean; setInk: (on: boolean) => void;
   newCard: () => void; addPage: () => void;
-  /** a Map seen in 3D goes back flat: a brush, a line, a name or the ruler is laid on the flat sheet */
+  /** where 3D moves the ground (Ink and Wash, Hex, Flux: follow/lift.ts), she goes back flat before a brush, a line, a name or the ruler: her stroke lands where she points */
   flat: () => void;
 }
 const LINES: readonly string[] = ['river', 'road', 'border', 'place'];
