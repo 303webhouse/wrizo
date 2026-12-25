@@ -1,0 +1,12 @@
+parked 2: failure lines 16/16 | NOT CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+     FAIL board-presets.mjs :: BOARD-PRESETS VERIFY: FAIL (61/65)
+     FAIL reorg-presets-b-live.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; REORG-PRESETS-B-LIVE VERIFY: FAIL - 2/30 failed
+parked 4: failure lines 17/17 | NOT CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+     FAIL revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; FAIL  PARKED (was "S1: NO editor host hardcodes spellCheck={false} any more") - the Title Page sheet's three fields (Oct 17) and the phrase inpu
+parked 1: failure lines 17/17 | NOT CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+     FAIL flux3-layer.mjs :: FLUX3-LAYER VERIFY: FAIL (32 checks, 5 failed) ;; FAIL  PARKED (was "D2-DRAG rule 1: ZERO layer draw calls while a node is dragged (press to release)") - SUPERSEDED Nov 4 (Fable): the dragged card's links follow it; live
+     FAIL reorg-plan-presets.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; REORG-PLAN-PRESETS VERIFY: FAIL - 1/10 failed
+parked 3: failure lines 17/17 | NOT CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+     FAIL where-said-live.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; WHERE-SAID-LIVE VERIFY: FAIL - 1/22 failed
+RED 6 parked:board-presets.mjs parked:reorg-presets-b-live.mjs parked:revspell.mjs parked:flux3-layer.mjs parked:reorg-plan-presets.mjs parked:where-said-live.mjs
+UNFINISHED 0 
