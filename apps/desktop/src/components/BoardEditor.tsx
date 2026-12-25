@@ -1353,6 +1353,9 @@ export function BoardEditor({ id }: { id: string }) {
     keyRun.current = { key: run, at, action: lastActionRef.current };
     setBoxes(next);
   };
+  // in the Trash one thing goes for good by either door, its menu's Delete or the Delete key, asked the one way
+  const purgeCardAsk = (box: Box) => requestDelete(() => { purgeDeletedBox(box.trashedFrom!.boardId, box.trashedFrom!.boxId); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true });
+  const purgePageAsk = (box: Box) => requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true });
   const onCardKey = (e: ReactKeyboardEvent<HTMLDivElement>, box: Box, among: readonly Box[]) => {
     if (e.target !== e.currentTarget || popupBoxIdRef.current || threadArmedFromRef.current != null || e.ctrlKey || e.metaKey) return;
     const mine = () => { e.preventDefault(); e.stopPropagation(); };
@@ -1365,8 +1368,8 @@ export function BoardEditor({ id }: { id: string }) {
     if (e.key !== 'Delete' && e.key !== 'Backspace') return;
     mine();
     if (!isSystemBoard) { setSelectedId(box.id); requestAnimationFrame(() => { if (!deleteHeldRef.current) removeSelectedRef.current(); }); }
-    else if (systemKind === 'trash' && box.trashedFrom) requestDelete(() => { purgeDeletedBox(box.trashedFrom!.boardId, box.trashedFrom!.boxId); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true });
-    else if (systemKind === 'trash' && box.kind === 'page-pin' && box.entryId) requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true });
+    else if (systemKind === 'trash' && box.trashedFrom) purgeCardAsk(box);
+    else if (systemKind === 'trash' && box.kind === 'page-pin' && box.entryId) purgePageAsk(box);
   };
 
   const openCardMenu = (x: number, y: number, boxId: string) => {
@@ -1394,8 +1397,8 @@ export function BoardEditor({ id }: { id: string }) {
     if (items.length > 0 && (deletable || purgeable || purgeablePage)) items.push(null);
     if (deletable) items.push({ label: t('ctxDelete'), onSelect: () => removeSelectedRef.current() });
     // Trash only: a permanent delete of a trashed CARD leaves an id-only marker. It always asks - it is the one delete that cannot be undone.
-    if (purgeable) items.push({ label: t('ctxDelete'), onSelect: () => requestDelete(() => { purgeDeletedBox(box.trashedFrom!.boardId, box.trashedFrom!.boxId); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
-    if (purgeablePage) items.push({ label: t('ctxDelete'), onSelect: () => requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
+    if (purgeable) items.push({ label: t('ctxDelete'), onSelect: () => purgeCardAsk(box) });
+    if (purgeablePage) items.push({ label: t('ctxDelete'), onSelect: () => purgePageAsk(box) });
     openContextMenu(x, y, items);
   };
   const emptyTrashAsk = () => {
