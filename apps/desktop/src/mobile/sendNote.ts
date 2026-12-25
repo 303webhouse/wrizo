@@ -156,6 +156,7 @@ export function sendWaiting(): Promise<unknown> {
   };
   running = q.flush(send, (note) => writing.has(note.id)).finally(() => {
     running = null;
+    globalThis.window?.dispatchEvent?.(new Event('wz-notes-sent'));   // the screen looks again at what still waits
     if (again) { again = false; void sendWaiting(); }
   });
   return running;
