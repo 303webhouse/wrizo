@@ -3755,3 +3755,4 @@ mobileShowNoSignal=No signal. Try again when there is one.
 mobileShowBadPassword=That isn’t the password.
 mobileShowSmaller=Smaller Text
 mobileShowLarger=Larger Text
+mobileShareCant=That can’t be added.

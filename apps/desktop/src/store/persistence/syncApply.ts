@@ -10,6 +10,7 @@ import { carryProjectSwatches } from '../carrySwatches';
 import { carryProjectKept } from '../carryKept';
 import { carryProjectIndex } from '../carryIndex';
 import { mergeText } from '../textMerge';
+import { dropShared } from '../shareHold';
 import { mergeScriptDocs } from '../scriptMerge';
 import { announceKeptBoth, noteMerge } from '../mergeNotice';
 import { isSignedOutHere } from '../signedOutHere';
@@ -321,6 +322,7 @@ export function resetLocalData(leaving?: string | null): void {
   clearWorkingStore();
   // MOBILE (the companion's waiting notes, src/mobile/noteQueue.ts): a note she wrote and has not sent is hers alone and never survives sign-out
   try { if (leaving) wipeWaitingOf(localStorage, leaving); else wipeAllWaiting(localStorage); } catch { /* storage unavailable: nothing was kept */ }
+  void dropShared();   // and anything another app shared into the phone that she has not taken up (store/shareHold.ts)
   notify();
 }
 

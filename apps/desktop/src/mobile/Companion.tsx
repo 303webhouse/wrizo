@@ -25,6 +25,7 @@ import { PhoneShare } from './PhoneShare';
 import { Reader, ShowPicker } from './ShowScreens';
 import { endShowing, handOverOn, showing, startShowing, type Showing } from './handOver';
 import { DESK_MIN_WIDTH } from './wide';
+import { dropShared, sharedNote, takeShared } from '../store/shareHold';
 import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
 import { Icon, Sign, type IconName } from './icons';
@@ -117,6 +118,26 @@ export function Companion(): ReactNode {
   const refreshWaiting = () => setWaiting(waitingNotes());
   // HAND OVER: while her phone is a reader's, nothing but the reader's page is drawn, and no sync runs (no word changes under them)
   const [reading, setReading] = useState<Showing | null>(showing);
+  // SHARE INTO WRIZO (store/shareHold.ts): what another app shared opens on the Add sheet. Signed out, it waits in this window for the sign-in; handed over, nothing comes in; kept only until she sends.
+  const [shared, setShared] = useState<Given | null>(null);
+  const lookedForShared = useRef(false);
+  useEffect(() => {
+    if (!who || lookedForShared.current) return;
+    const arrived = window.location.hash.startsWith('#/share');
+    if (showing()) { void dropShared(); return; }
+    let mine = false;
+    try { mine = sessionStorage.getItem(SHARE_MINE) === '1'; } catch { /* blocked storage: only what has just arrived */ }
+    if (who.state === 'anon') { if (arrived) try { sessionStorage.setItem(SHARE_MINE, '1'); } catch { /* it is not held past the sign-in */ } return; }
+    lookedForShared.current = true;   // once a sitting: a later word on who she is must not sweep what is being taken
+    if (!arrived && !mine) { void dropShared(); return; }   // left from a window she closed
+    try { sessionStorage.removeItem(SHARE_MINE); } catch { /* nothing kept */ }
+    void takeShared().then((all) => {
+      if (arrived) turn('desk');
+      const photos = all.flatMap((s) => s.files).filter((f) => f.type.startsWith('image/'));
+      const words = sharedNote(all);
+      setShared({ ...words, photos, cant: !photos.length && !words.text });
+    });
+  }, [who]);
   useEffect(() => subscribe(bump), []);
   useEffect(() => {
     const on = () => { setRoute(parse(window.location.hash)); window.scrollTo(0, 0); };
@@ -152,7 +173,7 @@ export function Companion(): ReactNode {
     return () => { live = false; document.removeEventListener('visibilitychange', shown); window.removeEventListener('online', back); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
   }, []);
   // a newer build of Wrizo is out: this one has stopped syncing, so it reloads itself, once nothing is being typed
-  useEffect(() => { if (stale && !reading && !sheet && !adding && !toDesk && route.at !== 'write' && route.at !== 'sketch') { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk, route.at]);
+  useEffect(() => { if (stale && !reading && !shared && !sheet && !adding && !toDesk && route.at !== 'write' && route.at !== 'sketch') { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk, route.at]);
 
   if (reading) {
     const doc = docView(reading.doc, words.untitled);
@@ -222,7 +243,7 @@ export function Companion(): ReactNode {
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
       </nav>}
-      {(sheet || adding || toDesk) && <AddSheet t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); refreshWaiting(); }} />}
+      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} given={shared ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
     </div>
   );
 }
@@ -658,11 +679,15 @@ function Card({ t, words, board, box }: { t: T; words: Words; board: string; box
 // ---- The + : a Note, in two taps (type, Send). Send To is filled in: the Board she is on, else the last Board she used since opening the companion, else the Journal (a new Page there). ----
 let lastPlace: NoteTarget | null = null;   // kept in memory only: nothing new is saved on the phone
 
-function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSent }: { t: T; words: Words; defaultBoard: string | null; defaultDoc: string | null; onSketch?: () => void; onClose: () => void; onSent: () => void }): ReactNode {
+/** What another app shared: words for the note, and pictures. `cant`: nothing of it could be taken. */
+interface Given { title: string; text: string; photos: File[]; cant: boolean }
+const SHARE_MINE = 'wz.shareMine';   // this window's share is waiting for the sign-in (session storage: gone with the window)
+
+function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSent, given }: { t: T; words: Words; defaultBoard: string | null; defaultDoc: string | null; onSketch?: () => void; onClose: () => void; onSent: () => void; given?: Given }): ReactNode {
   // opened by Send To on On Your Desk: that Doc is the place. One Board lands at once; several are listed; none says so (the same as choosing a Doc from the list below).
   const deskPlaces = useMemo(() => (defaultDoc ? placesFor(defaultDoc) : null), [defaultDoc]);
-  const [text, setText] = useState('');
-  const [title, setTitle] = useState('');
+  const [text, setText] = useState(given?.text ?? '');
+  const [title, setTitle] = useState(given?.title ?? '');
   const body = useRef<HTMLTextAreaElement | null>(null);
   const [place, setPlace] = useState<NoteTarget>(deskPlaces?.kind === 'one' ? { kind: 'board', id: deskPlaces.board.id } : defaultBoard ? { kind: 'board', id: defaultBoard } : lastPlace && (lastPlace.kind !== 'board' || getJournalEntry(lastPlace.id)) ? lastPlace : { kind: 'unfiled' });
   const [choosing, setChoosing] = useState(!!deskPlaces && deskPlaces.kind !== 'one');
@@ -672,17 +697,34 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
   const sent = useRef(false);
   // A PHOTO (step 4): redrawn here before anything else, shown, and always a Card: on the Board she picks, else her Mobile Board (a Journal Page has nowhere to keep it)
   const picker = useRef<HTMLInputElement | null>(null);
-  const [photo, setPhoto] = useState<(Photo & { url: string }) | null>(null);
+  // (one from the picker; several when another app shared them: one place for all, in the order they came)
+  const [photos, setPhotos] = useState<(Photo & { url: string })[]>([]);
+  const photo = photos[0] ?? null;
   const [photoSays, setPhotoSays] = useState<DeskTermId | null>(null);
-  useEffect(() => () => { if (photo) URL.revokeObjectURL(photo.url); }, [photo]);
+  const urls = useRef<string[]>([]);
+  useEffect(() => () => { for (const u of urls.current) URL.revokeObjectURL(u); urls.current = []; }, []);
+  const made = (drawn: Photo) => { const url = URL.createObjectURL(drawn.blob); urls.current.push(url); return { ...drawn, url }; };
   const toMobile = !!photo && place.kind !== 'board';
   const picked = async (file: File | undefined) => {
     if (!file) return;
     setPhotoSays(null);
     const drawn = await redrawPhoto(file);
-    if (!drawn) { setPhoto(null); setPhotoSays('mobilePhotoUnreadable'); return; }
-    setPhoto({ ...drawn, url: URL.createObjectURL(drawn.blob) });
+    if (!drawn) { setPhotos([]); setPhotoSays('mobilePhotoUnreadable'); return; }
+    setPhotos([made(drawn)]);
   };
+  // shared pictures are redrawn as her own are, before anything else
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      for (const file of given?.photos ?? []) {
+        const drawn = await redrawPhoto(file);
+        if (!live) return;
+        if (!drawn) { setPhotoSays('mobilePhotoUnreadable'); continue; }
+        setPhotos((all) => [...all, made(drawn)]);
+      }
+    })();
+    return () => { live = false; };
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- given once, with the sheet
   const boards = choosing ? allBoardLines(words.untitled).filter((b) => !b.plan) : [];   // a Plan is read only on the phone: a note is never sent to one
   const docs = choosing ? docLines(words.untitled) : [];
   const docPlaces = inDoc ? placesFor(inDoc) : null;
@@ -703,10 +745,18 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
     const notKeptHere = () => { sent.current = false; setNotKept(true); };   // not kept: her words stay on the screen
     if (!photo) { if (writeNote(note, place)) kept(); else notKeptHere(); return; }
     setPhotoSays(null);
-    const refused = await sendPhoto(photo.blob, PHOTO_NAME, note, place, photo.height / photo.width);
-    if (!refused) kept();
-    else if (refused === 'not-kept') notKeptHere();
-    else { sent.current = false; setPhotoSays(refused === 'full' ? 'mobilePhotoFull' : refused === 'unreadable' ? 'mobilePhotoUnreadable' : 'mobilePhotoFailed'); }
+    // her words go with the first picture; a picture that has gone is off the sheet, so a second press sends only what is left
+    for (let i = 0; i < photos.length; i += 1) {
+      const one = photos[i]!;
+      const refused = await sendPhoto(one.blob, PHOTO_NAME, i === 0 ? note : '', place, one.height / one.width);
+      if (!refused) continue;
+      setPhotos(photos.slice(i));
+      if (i > 0) { setText(''); setTitle(''); }
+      if (refused === 'not-kept') notKeptHere();
+      else { sent.current = false; setPhotoSays(refused === 'full' ? 'mobilePhotoFull' : refused === 'unreadable' ? 'mobilePhotoUnreadable' : 'mobilePhotoFailed'); }
+      return;
+    }
+    kept();
   };
   const boardRow = (id: string) => <li key={id}><button type="button" className="mc-row mc-line" data-place={id} aria-pressed={place.kind === 'board' && place.id === id} onClick={() => choose({ kind: 'board', id })}><Icon name="board" /><Named name={nameOf(id)} /></button></li>;
   return (
@@ -723,8 +773,9 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
             onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); body.current?.focus(); } }} />
           <textarea ref={body} id="mc-note" className="mc-text" rows={5} value={text} onChange={(e) => setText(e.target.value)} autoFocus aria-label={t('mobileNoteLabel')} />
           <input ref={picker} type="file" accept="image/*" data-photo-input hidden onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ''; void picked(file); }} />
+          {given?.cant && <p role="alert" data-share-cant>{t('mobileShareCant')}</p>}
           {photo
-            ? <div className="mc-photo"><img data-photo-preview src={photo.url} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => setPhoto(null)}>{t('mobileRemovePhoto')}</button></div>
+            ? photos.map((p) => <div key={p.url} className="mc-photo"><img data-photo-preview src={p.url} alt={t('mobilePhoto')} /><button type="button" className="mc-btn" data-photo-remove onClick={() => setPhotos((all) => all.filter((x) => x.url !== p.url))}>{t('mobileRemovePhoto')}</button></div>)
             : <button type="button" className="mc-btn mc-iconbtn mc-photo-door mc-tipped" data-tip-start data-photo aria-label={t('mobileAddPhoto')} onClick={() => picker.current?.click()}><Sign icon="camera" name={t('mobileAddPhoto')} /></button>}
           {photoSays && <p role="alert">{t(photoSays)}</p>}
           <div className="mc-h2">{t('mobileSendTo')}</div>

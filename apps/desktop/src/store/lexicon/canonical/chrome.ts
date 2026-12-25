@@ -2915,6 +2915,7 @@ export const CANONICAL_CHROME = {
   mobileShare: 'Share',
   mobileShareSome: '{n} of {all} pictures will go.',
   mobileShareLost: 'A picture could not be had, so it is not in this.',
+  mobileShareCant: 'That can’t be added.',
   mobileShow: 'Show',
   mobileShowWhich: 'Which Sections will they read?',
   mobileShowCode: 'A code for this time (four digits)',
