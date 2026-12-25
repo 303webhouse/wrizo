@@ -70,7 +70,7 @@ export function UnbornProvider({ children }: { children: (id: string, descriptor
     // a NEW SECTION's name rides the address like the template does (the Front menu's row for it rewrites `?pn=` with a replace-navigation), so the slot follows that too
     const curName = (cur?.pageSettings as { name?: unknown } | undefined)?.name;
     const wantName = descriptor.kind === 'prose' ? (descriptor.partName ?? '') : '';
-    if (!cur || (cur.pageSettings?.template ?? null) !== descriptor.template || (typeof curName === 'string' ? curName : '') !== wantName) {
+    if (!cur || (cur.pageSettings?.template ?? null) !== descriptor.template || ((cur.pageSettings as { menuType?: unknown } | undefined)?.menuType ?? null) !== descriptor.menu || (typeof curName === 'string' ? curName : '') !== wantName) {
       setUnbornEntry(unbornEntry(id, descriptor, createdAt));
     }
   }

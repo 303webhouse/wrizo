@@ -72,7 +72,9 @@ await withHarness(async (app) => {
     ok(`H1 [${name}]: untouched, no rail name is drawn, every door still holds its word, the switch reads off, and nothing is saved`,
       // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk, row 10: a Settings row's words are in Title Case). The line as it stood, verbatim:
       //> !!rest && rest.items.length >= 8 && rest.items.every((i) => !i.drawn) && rest.items.every((i) => i.kept) && !!sw && sw.role === 'switch' && sw.on === 'false' && sw.word === 'Rail names' && fact === null, { rest, sw, fact });
-      !!rest && rest.items.length >= 8 && rest.items.every((i) => !i.drawn) && rest.items.every((i) => i.kept) && !!sw && sw.role === 'switch' && sw.on === 'false' && sw.word === 'Rail Names' && fact === null, { rest, sw, fact });
+      // PARKED 2026-12-25 (MOBILE-B, piece O: the build brief; the switch is Names on Icons). As it stood, verbatim; the live successor below:
+      //> !!rest && rest.items.length >= 8 && rest.items.every((i) => !i.drawn) && rest.items.every((i) => i.kept) && !!sw && sw.role === 'switch' && sw.on === 'false' && sw.word === 'Rail Names' && fact === null, { rest, sw, fact });
+      !!rest && rest.items.length >= 8 && rest.items.every((i) => !i.drawn) && rest.items.every((i) => i.kept) && !!sw && sw.role === 'switch' && sw.on === 'false' && sw.word === 'Names on Icons' && fact === null, { rest, sw, fact });
 
     const shelf = await point(app, door('reorg-unfiled'));
     const word = rest?.items.find((i) => i.id === 'reorg-unfiled')?.word;

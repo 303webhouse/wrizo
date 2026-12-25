@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import type { Box, JournalEntry } from '../../types';
 import { useScriptT } from './scriptPlanWords';
 import { actCounts, actSections } from './scriptActs';
-import { flushNow, generateId, getJournalEntry, getPagePlanIds, getPlanBoardId, isUnborn, saveBoardBoxes } from '../../store/persistence';
+import { flushNow, generateId, getJournalEntry, isUnborn, saveBoardBoxes } from '../../store/persistence';
 import { routeForEntry } from '../../store/routeForEntry';
 import { liveBoxes } from '../../store/boxTombstones';
 import { cache } from '../../store/persistence/core';
@@ -14,7 +14,8 @@ import { REORG } from '../flag';
 import { ensureDoc } from '../parts';
 import { docOfPage, partOfRow, toPartHref } from './planPart';
 import { openInText } from '../pageStage';
-import { GENRE_SETS, type PlanPreset } from './planPresets';
+import { GENRE_SETS, STAGE_PLANS, type PlanPreset } from './planPresets';
+import { scriptFormOf } from '../../store/scriptMetrics';
 import { PlanSetTag } from './PlanSetTag';
 import { planSetOf } from '../../store/planSet';
 import { PresetsMenu } from './PresetsMenu';
@@ -41,7 +42,8 @@ import { removePreset } from './myPresets';
 import { StoryPlanHead } from '../story/StoryPlanHead';
 import { storySourceOf } from '../story/sessionStory';
 import { makePlanFromSections, sectionsForPlan, undoPlanFromSections } from './planSections';
-import { newPlanFor, planToFill, severalPlansOn, showPlan, shownPlanId, subscribePlans } from '../../store/planShowing';
+import { firstPlanOf, newPlanFor, pagePlanIds, pageSections, planSection, planToFill, severalPlansOn, showPlan, shownPlanId, subscribePlans } from '../../store/planShowing';
+import { partById } from '../parts';
 import { PlanSwitcher } from './PlanSwitcher';
 import { BOOK_NOT_MADE, booksOfProject, projectOf, rowBooks, seriesPlanIds, withRowBook } from '../../store/seriesPlan';
 
@@ -70,12 +72,17 @@ function planSnapshot(pageId: string): PlanSnap {
   const page = cache.journalEntries.find((e) => e.id === pageId && !e.deletedAt);
   const boardId = shownPlanId(pageId);
   const board = boardId ? cache.journalEntries.find((e) => e.id === boardId && !e.deletedAt) : undefined;
-  const hiddenKey = (page?.pageSettings?.hiddenPlanCards ?? []).join(',');
+  // the Plan is the Page's: a row she took out of it in one Section is out in all of them
+  const hiddenKey = [...new Set([page, ...pageSections(pageId)].flatMap((s) => s?.pageSettings?.hiddenPlanCards ?? []))].join(',');
   // the board is compared by IDENTITY: every save replaces the cache's row, so two saves inside one millisecond (a board born and a row added in one act) still read as two
   // the Page's Plans as one string (each id and its name's first line), so the switcher follows a new or renamed Plan; empty off the switch
   const named = (id: string): [string, string] => [id, titleOfText(cache.journalEntries.find((e) => e.id === id)?.text)];
   const ofProject = severalPlansOn() ? seriesPlanIds(pageId) : [];   // one of them may be this Page's own first Plan: it is listed once, as the Project's
-  const plansKey = severalPlansOn() ? JSON.stringify([...getPagePlanIds(pageId).filter((id) => !ofProject.includes(id)).map(named), ...ofProject.map((id) => [...named(id), 1])]) : '';
+  // a Plan hanging from another Section than the first Plan's is listed under that Section's name (Fable, Dec 25)
+  const own = severalPlansOn() ? pagePlanIds(pageId).filter((id) => !ofProject.includes(id)) : [];
+  const home = own.length > 1 ? planSection(pageId, own[0])?.id : undefined;
+  const listed = (id: string): [string, string] => { const at = own.length > 1 && id !== own[0] ? planSection(pageId, id)?.id : undefined; return at && at !== home ? [id, partById(at)?.name ?? named(id)[1]] : named(id); };
+  const plansKey = severalPlansOn() ? JSON.stringify([...own.map(listed), ...ofProject.map((id) => [...named(id), 1])]) : '';
   const key = `${board ? boardId : ''}|${hiddenKey}|${plansKey}`;
   if (planMemo && planMemo.pageId === pageId && planMemo.key === key && planMemo.board === board) return planMemo;
   planMemo = { pageId, key, board, boardId: board ? boardId : null, cards: liveBoxes(board?.boxes), hiddenKey, plansKey };
@@ -99,6 +106,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   planRenders += 1;
   // A SCREENPLAY'S TAB IS ITS STRUCTURE (Fable, Dec 23; the Wrizors' menus-r2 02): its own words, acts that say their scenes, numbered beats with her words under them
   const script = menuTypeOf(entry.id) === 'script';
+  const plays = script && scriptFormOf(getJournalEntry(entry.id)) === 'stage' ? STAGE_PLANS : undefined;   // a stage play's own structures
   const t = useScriptT(script);
   // THE PLAN'S BASICS are Machina's alone (Fable, Dec 7: "Arbor and Flux draw this tab too"): the switch and the theme, so Arbor and Flux read the Plan as it was
   const theme = useTheme();
@@ -174,7 +182,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
 
   const remove = (boxId: string, title: string): void => {
     hidePlanCard(pageId, boxId);
-    setUndo({ line: t('graftHiddenLine').replace('{title}', title || t('reorgUntitled')), run: () => unhidePlanCard(pageId, boxId) });
+    setUndo({ line: t('graftHiddenLine').replace('{title}', title || t('reorgUntitled')), run: () => pageSections(pageId).forEach((s) => unhidePlanCard(s.id, boxId)) });
   };
   const add = (): void => {
     const text = adding.trim();
@@ -193,7 +201,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
   // the series Plan showing; the switcher stands whenever it is, so she can see it is the Project's
   const series = plans && choices.some((c) => c.project && c.id === snap.boardId);
   const several = plans && (choices.length > 1 || series);
-  const firstId = getPlanBoardId(pageId);
+  const firstId = firstPlanOf(pageId);
   const onFirst = !several || snap.boardId === firstId;
   const newPlan = (): void => { if (newPlanFor(pageId, (n) => t('planNewName').replace('{n}', String(n)))) { setUndo(null); setSaid(null); } };
   const choosePlan = (id: string): void => { setUndo(null); setSaid(null); showPlan(pageId, id); };
@@ -322,7 +330,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           {several ? <PlanSwitcher t={t} plans={choices} showing={snap.boardId} onChoose={choosePlan} onNew={newPlan} /> : <span className="wz-plan-head-name" data-plan-board-name="">{planName || t(script ? 'scriptStructure' : 'reorgBackPlan')}</span>}
           {planTools}
           {plans && planBoard && !series && !several && <button type="button" className="wz-plan-icon" data-plan-new="" disabled={!canAdd} aria-label={t('planNew')} title={t('planNew')} onClick={newPlan}>+</button>}
-          {!series && <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, sets: GENRE_SETS } : {})} />}
+          {!series && <PresetsMenu t={t} play={plays} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, sets: GENRE_SETS } : {})} />}
         </div>
       )}
       {planBoard && !several && !drawn && (
@@ -466,7 +474,7 @@ function BackPlanImpl({ entry, mode }: { entry: JournalEntry; mode?: string }) {
           <button type="button" onClick={() => { undo.run(); setUndo(null); }}>{t('graftUndo')}</button>
         </div>
       )}
-      {!series && !drawn && <PresetsMenu t={t} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, beside: walk, sets: GENRE_SETS } : {})} />}
+      {!series && !drawn && <PresetsMenu t={t} play={plays} disabled={!canAdd} onPick={fill} {...(plans ? { openNonce: presetsAsk, onSections: () => setSectionsOpen(true), onSave: () => setSaveOpen(true), onMine: () => setMineOpen(true), sectionsDisabled: !hasSections, beside: walk, sets: GENRE_SETS } : {})} />}
       <div className="wz-back-plan-add" data-plan-add-wrap={plans ? 'basics' : undefined}>
         {plans && <span className="wz-back-plan-plus" aria-hidden="true">+</span>}
         <input ref={addRef} type="text" className="wz-back-plan-input" data-plan-add="" value={adding} disabled={!canAdd}

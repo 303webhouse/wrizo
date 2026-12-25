@@ -84,8 +84,12 @@ await withHarness(async (app) => {
           await sleep(300);
           r = await app.evalJs(READ_STRIP);
         }
-        const live = !!r && KEYS.every((k) => r.keys.includes(k)) && r.theme === theme && r.tone === tone
-          && !!opened && KEYS.every((k) => opened.keys.includes(k)) && opened.theme === theme;
+        // PARKED (Fable, Dec 25, from the menu review: Revise is not drawn on a script until it works there). The original, verbatim:
+        //>const live = !!r && KEYS.every((k) => r.keys.includes(k)) && r.theme === theme && r.tone === tone
+        //>&& !!opened && KEYS.every((k) => opened.keys.includes(k)) && opened.theme === theme;
+        const keys = surface === 'script' ? KEYS.filter((k) => k !== 'revise') : KEYS;
+        const live = !!r && keys.every((k) => r.keys.includes(k)) && r.theme === theme && r.tone === tone
+          && !!opened && keys.every((k) => opened.keys.includes(k)) && opened.theme === theme;
         ok(`N1 [${cell}] the stage strip has no "?" (and it is live: the four stage keys, theme ${theme}, tone ${tone})`, live && clean(r) && clean(opened), JSON.stringify(surface === 'page' ? { opened, draft: r } : r));
         if (!mounted || !r) { ok(`MUT [${cell}] a planted "?" is seen by the reader`, false, 'no strip to plant into'); continue; }
         await app.evalJs(PLANT);

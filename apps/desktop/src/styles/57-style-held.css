@@ -6,8 +6,17 @@
 /* The Sections heading with its Presets button, and Special Sections beside New Section (picture 09): each door's list opens across the row it stands on */
 .reorg-parts-headrow{ position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .reorg-parts-tools{ position:relative; }
-:root[data-theme]:not(#_) :is(.reorg-parts-headrow, .reorg-parts-tools) .reorg-dockind{ position:static; margin:0; }
-:root[data-theme]:not(#_) :is(.reorg-parts-headrow, .reorg-parts-tools) .reorg-dockind-sub{ margin-left:0; border-left:0; padding:0 0 4px 12px; }
+:root[data-theme]:not(#_) :is(.reorg-parts-headrow, .reorg-parts-tools, .wz-pgedge-head) .reorg-dockind{ position:static; margin:0; }
+/* ONE PLUS (PRESETS-B; the menu review, piece F): the list behind it opens across the row; a script's row stands at the foot, so its list opens upward */
+.reorg-head-add{ display:flex; align-items:center; column-gap:2px; }
+:root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-head-add .reorg-parts-tool{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; font-size:18px; }
+:root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-head-add .reorg-dockind-btn{ display:inline-flex; align-items:center; justify-content:center; height:36px; min-width:28px; }
+:root[data-nomad][data-theme='nomad']:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-head-add .reorg-parts-tool{ width:auto; min-width:44px; }   /* Nomad's capsule keeps its own padding */
+.reorg-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+:root[data-theme]:not(#_) .reorg-parts .reorg-parts-structure{ margin-top:8px; border-bottom:0; border-top:1px solid var(--ink-border); }
+:root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind[data-up] .reorg-dockind-menu{ top:auto; bottom:calc(100% + 4px); }
+:root[data-theme]:not(#_) .reorg-dockind-from{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:36px; padding:0 12px 0 24px; background:none; border:0; border-top:1px solid var(--ink-border-strong); border-radius:0; text-align:left; font:inherit; font-size:var(--drawn-words, 12px); color:var(--text-hi); cursor:pointer; }
+:root[data-theme]:not(#_) :is(.reorg-parts-headrow, .reorg-parts-tools, .wz-pgedge-head) .reorg-dockind-sub{ margin-left:0; border-left:0; padding:0 0 4px 12px; }
 .reorg-guide, .reorg-held{ display:flex; flex-direction:column; gap:0; }
 .reorg-style-guides{ flex-wrap:wrap; }
 .reorg-style-guides .wz-page-setup-chip{ flex:1 1 auto; }
@@ -67,3 +76,23 @@
 /* NOMAD: a typed tab has no folds, so its Font heading is a word as Format's and Lines' are, laid out too (nomad-glyphs.css drew his glyph for the fold and took the word away) */
 :root[data-nomad][data-theme='nomad']:not(#_):not(#_) .wz-sliver-body[data-typed] > .wz-sliver-type > .wz-sliver-h{ font-size:round(nearest, calc(11px + 1.5px * var(--wz-t, 0)), .5px) !important; letter-spacing:2px; }
 :root[data-nomad][data-theme='nomad']:not(#_):not(#_) .wz-sliver-body[data-typed] > .wz-sliver-type > .wz-sliver-h::before{ content:none; display:none; }
+
+/* THE SECTIONS TAB IN THE NEW MENUS' LETTERS (Fable, Dec 25, 1:42 am: "the same letter as above, no line round the list of special Sections, and "SECTIONS (1)" is just "Sections"). One quiet heading in Title Case; in
+   Machina every row, button and line speaks IBM Plex Sans, the typewriter letter stays for numbers and counts; the list behind the + has no line round it and keeps one line, over From a Preset */
+:root[data-theme]:not(#_) .reorg-parts :is(.reorg-parts-headrow, .wz-notes-fold) .reorg-parts-head{ font-family:var(--font-contentLabel); font-size:13px; font-weight:400; letter-spacing:normal; text-transform:none; }
+:root[data-theme='machina']:not(#_) .reorg-parts, :root[data-theme='machina']:not(#_) .reorg-parts :is(button, input, textarea, label, div, li, p, span){ font-family:var(--font-contentLabel); }
+:root[data-theme='machina']:not(#_) .reorg-parts :is(.reorg-parts-num, .reorg-parts-words, .reorg-scene-num, .reorg-scene-fold-n, [data-scene-num], [data-scene-page], [data-scenes-total], .reorg-dockind-count){ font-family:var(--font-chromeLabel, monospace); }
+:root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind-menu{ border:0; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+:root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind-group + .reorg-dockind-group{ border-top:0; margin-top:6px; padding-top:0; }
+:root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind-grouphead{ font-family:var(--font-contentLabel); font-size:12px; letter-spacing:normal; text-transform:none; }
+/* IN THE MENU'S HEAD (the Edge; Fable, Dec 25, 3:47 am): the + and its mark stand beside the ×, the small word under the head goes, and the list behind the mark opens across the head */
+.wz-sliver[data-edge] .reorg-parts-headrow .reorg-parts-head{ display:none; }
+.wz-sliver[data-edge] .wz-pgedge-head{ position:relative; z-index:3; }
+:root[data-theme]:not(#_) .wz-pgedge-head .reorg-dockind-menu{ left:14px; right:14px; top:calc(100% - 4px); }
+:root[data-theme='machina']:not(#_) .wz-pgedge-head .reorg-dockind-menu, :root[data-theme='machina']:not(#_) .wz-pgedge-head .reorg-dockind-menu :is(button, input, textarea, label, div, p, span){ font-family:var(--font-contentLabel); }
+/* in the head the + and its mark stand like the × beside them, with no box; From a Preset open wears none either; a story's picture stands beside its name and the groups' heads are in Title Case */
+:root[data-theme]:not(#_) .wz-pgedge-head :is(.reorg-dockind-btn, .reorg-parts-tool):not(:focus-visible){ border:0; background:none; }
+:root[data-theme]:not(#_) .wz-pgedge-head :is(.reorg-dockind-btn, .reorg-parts-tool):is(:hover, [aria-expanded='true']){ background:color-mix(in srgb, var(--text-hi) 9%, transparent); }   /* both fill when pointed at (Fable, 4:11 am) */
+:root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind-from:not(:focus-visible){ outline:0; }
+:root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind-story{ justify-content:flex-start; gap:10px; }
+:root[data-theme]:not(#_) :is(.reorg-parts, .wz-pgedge-head) .reorg-dockind-world{ font-family:var(--font-contentLabel); font-size:12px; letter-spacing:normal; text-transform:none; }

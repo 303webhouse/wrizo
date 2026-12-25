@@ -12,6 +12,9 @@ import { liveBoxes } from '../store/boxTombstones';
 import { triggerDownload } from '../store/download';
 import { fileNameBase } from './exportMemory';
 import { drawSheets, pdfPagesOf, sheetsDocx, sheetsHtml, sheetsPdf, sheetsPrint, SHEETS_DOCX_MIME, type Drawings } from './boardSheetsFiles';
+import { comicPages } from '../store/comicOut';
+import { jpegUrl } from '../store/figureOut';
+import { CBZ_MIME, comicPictures, comicZip, stripPictures, type ComicPicture } from './boardComic';
 import { ExportCard, ExportHead, PdfSheet, ScopeSwitch, hasWorldFor, tabRound, useHeldFocus, MAKES_ID } from './exportShell';
 import { PrintWith } from './printPages';
 import { DownIcon } from './exportArt';
@@ -19,11 +22,16 @@ import type { DeskTermId } from '../store/lexicon/terms';
 
 const ExportWorldPack = lazy(() => import('./ExportWorldPack'));
 
-type Way = 'docx' | 'pdf' | 'html';
+type Way = 'docx' | 'pdf' | 'html' | 'cbz' | 'strip';
 const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskTermId }[] = [
   { id: 'pdf', ext: '.pdf', name: 'exportPdf', for: 'exportPdfFor', go: 'exportGoPdf' },
   { id: 'docx', ext: '.docx', name: 'exportWord', for: 'exportWordFor', go: 'exportGoDocx' },
   { id: 'html', ext: '.html', name: 'exportWeb', for: 'exportWebFor', go: 'exportGoHtml' },
+];
+// a Board with comic pages has two ways more (Fable, Dec 24)
+const COMIC_WAYS: typeof WAYS = [
+  { id: 'cbz', ext: '.cbz', name: 'exportCbz', for: 'exportCbzFor', go: 'exportGoCbz' },
+  { id: 'strip', ext: '.zip', name: 'exportStrip', for: 'exportStripFor', go: 'exportGoStrip' },
 ];
 const fill = (s: string, vals: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vals ? String(vals[k]) : m));
 const stop = (e: SyntheticEvent) => e.stopPropagation();
@@ -58,19 +66,45 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
 
   const pages = useMemo(() => (drawn ? pdfPagesOf(sheetPages(title, sheets), drawn) : null), [title, sheets, drawn]);
   const own = fileNameBase('', title, t('reorgUntitled'));
-  const picked = WAYS.find((w) => w.id === way)!;
-  const choose = (w: Way) => { setWay(w); setSaid(null); };
+  const comics = useMemo(() => comicPages(liveBoxes(entry?.boxes ?? [])), [entry]);
+  const ways = comics.length ? [...WAYS, ...COMIC_WAYS] : WAYS;
+  const picked = ways.find((w) => w.id === way)!;
+  const comic = way === 'cbz' || way === 'strip' ? way : null;
+  // each comic way's pictures are drawn when she first picks it, and kept while the window stands
+  const kept = useRef(new Map<'cbz' | 'strip', Promise<ComicPicture[]>>());
+  const picturesOf = (w: 'cbz' | 'strip'): Promise<ComicPicture[]> => {
+    let made = kept.current.get(w);
+    if (!made) { made = w === 'cbz' ? comicPictures(comics) : stripPictures(comics); kept.current.set(w, made); }
+    return made;
+  };
+  const [shown, setShown] = useState<{ way: 'cbz' | 'strip'; pictures: ComicPicture[] } | null>(null);
+  useEffect(() => {
+    if (!comic) return;
+    let live = true;
+    void picturesOf(comic).then((pictures) => { if (live) setShown({ way: comic, pictures }); }, () => { kept.current.delete(comic); });
+    return () => { live = false; };
+  }, [comic, comics]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const pictures = comic && shown?.way === comic ? shown.pictures : null;
+  const count = comic ? pictures?.length ?? 0 : pages?.length ?? 0;
+  const choose = (w: Way) => { setWay(w); setSaid(null); setAt(0); };
   const run = async (w: Way) => {
     if (!sheets.length || busy.current) return;
     busy.current = true;
     try {
+      const named = name.trim() ? fileNameBase(name.trim(), own, name.trim()) : own;
+      if (w === 'cbz' || w === 'strip') {
+        setSaid(t('exportDrawingSheets'));
+        const zip = new Uint8Array(comicZip(await picturesOf(w)));
+        if (shut.current) return;
+        setSaid(t((w === 'cbz' ? triggerDownload(`${named}.cbz`, zip, CBZ_MIME) : triggerDownload(`${named}.zip`, zip, 'application/zip')) ? 'publishDownloadConfirm' : 'publishDownloadFailed'));
+        return;
+      }
       let d = drawn;
       if (!d) {
         setSaid(t('exportDrawingSheets'));
         d = await (making.current ?? drawSheets(sheets));
         if (shut.current) return;
       }
-      const named = name.trim() ? fileNameBase(name.trim(), own, name.trim()) : own;
       let done = false;
       if (w === 'pdf') {
         const made = await sheetsPdf(title, sheets, d);
@@ -108,7 +142,7 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
     if (e.key === 'Tab') { tabRound(e, ref.current); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (inWorld) { if (worldKeys.current?.(e.key, tag)) e.preventDefault(); return; }
-    if (/^[1-3]$/.test(e.key)) { e.preventDefault(); choose(WAYS[Number(e.key) - 1].id); }
+    if (/^[1-9]$/.test(e.key) && ways[Number(e.key) - 1]) { e.preventDefault(); choose(ways[Number(e.key) - 1]!.id); }
     else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); void run(way); }
   };
   const scope = worldProject ? <ScopeSwitch board world={inWorld} onPick={setInWorld} /> : undefined;
@@ -118,12 +152,12 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
       <div ref={ref} className="wz-export" data-export-window="" data-scope={inWorld ? 'world' : 'board'} data-way={way} role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
         {inWorld && worldProject ? <Suspense fallback={null}><ExportWorldPack drawerId={worldProject} keysRef={worldKeys} winRef={ref} scope={scope} onClose={onClose} /></Suspense> : (
           <>
-            <ExportHead name={title} sum={fill(t(sheets.length === 1 ? 'exportSheetOne' : 'exportSheets'), { n: sheets.length })} keys={fill(t('exportKeysN'), { n: WAYS.length })} onClose={onClose} scope={scope} />
+            <ExportHead name={title} sum={fill(t(sheets.length === 1 ? 'exportSheetOne' : 'exportSheets'), { n: sheets.length })} keys={fill(t('exportKeysN'), { n: ways.length })} onClose={onClose} scope={scope} />
             <div className="wz-export-cols" data-export-board-side="">
               <section className="wz-export-ways" aria-label={t('exportWaysOut')}>
                 <h3>{t('exportWaysOut')}</h3>
                 <div className="wz-export-cards wz-export-cards--board">
-                  {WAYS.map((w, i) => (
+                  {ways.map((w, i) => (
                     <ExportCard key={w.id} kind={w.id} n={i + 1} ext={w.ext} on={way === w.id} described={false} name={<>{t(w.name)} <i>{w.ext}</i></>} line={t(w.for)}
                       quick={fill(t('exportNow'), { name: t(w.name) })} onPick={() => choose(w.id)} onQuick={() => { choose(w.id); void run(w.id); }} restOn={() => {}} unrest={() => {}} />
                   ))}
@@ -132,7 +166,9 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
               <section className="wz-export-how" data-drawn="">
                 <h3>{t('exportPackIn')}</h3>
                 <ol className="wz-export-parts wz-export-sheets">
-                  {sheets.map((s) => (
+                  {comic ? comics.map((p, i) => (
+                    <li key={p.sheet.id} data-export-comic-row={p.sheet.id}><b>{i + 1}</b><span>{fill(t('exportComicPage'), { n: i + 1 })}</span></li>
+                  )) : sheets.map((s) => (
                     <li key={s.box.id} data-export-sheet-row={s.box.id}>
                       <b>{s.n}</b><span>{bareWords(s.words).join(' ').replace(/\s+/g, ' ').slice(0, 90)}</span>
                     </li>
@@ -141,16 +177,17 @@ export function ExportBoardWindow({ entryId, onClose }: { entryId: string; onClo
               </section>
               <section className="wz-export-see">
                 <div className="wz-export-preview" data-export-preview="">
-                  {pages?.[at] ? <PdfSheet page={pages[at]!} /> : <div className="wz-export-sheet wz-export-none" data-export-drawing=""><p>{t('exportDrawingSheets')}</p></div>}
+                  {comic && pictures?.[at] ? <img className="wz-export-comic" data-export-comic={comic} src={jpegUrl(pictures[at]!.jpeg)} alt={fill(t(comic === 'strip' ? 'exportStripOf' : 'exportPageOf'), { n: at + 1, m: count })} />
+                    : !comic && pages?.[at] ? <PdfSheet page={pages[at]!} /> : <div className="wz-export-sheet wz-export-none" data-export-drawing=""><p>{t('exportDrawingSheets')}</p></div>}
                 </div>
-                {pages && pages.length > 1 && (
+                {count > 1 && (
                   <div className="wz-export-pager" data-export-pager="">
                     <button type="button" className="wz-export-icon" aria-label={t('exportPrev')} title={t('exportPrev')} onClick={() => setAt((n) => Math.max(0, n - 1))}>‹</button>
-                    <span>{fill(t('exportPageOf'), { n: at + 1, m: pages.length })}</span>
-                    <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(pages.length - 1, n + 1))}>›</button>
+                    <span>{fill(t(comic === 'strip' ? 'exportStripOf' : 'exportPageOf'), { n: Math.min(at, count - 1) + 1, m: count })}</span>
+                    <button type="button" className="wz-export-icon" aria-label={t('exportNext')} title={t('exportNext')} onClick={() => setAt((n) => Math.min(count - 1, n + 1))}>›</button>
                   </div>
                 )}
-                {left > 0 && <p className="wz-export-secrets" data-export-left="">{fill(t(left === 1 ? 'exportStaysOutOne' : 'exportStaysOut'), { n: left })}</p>}
+                {comic ? <p className="wz-export-secrets" data-export-left="">{t('exportComicLeft')}</p> : left > 0 && <p className="wz-export-secrets" data-export-left="">{fill(t(left === 1 ? 'exportStaysOutOne' : 'exportStaysOut'), { n: left })}</p>}
                 <label className="wz-export-file">
                   <span>{t('exportName')}</span>
                   <span className="wz-export-filename">

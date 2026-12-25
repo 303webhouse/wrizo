@@ -34,7 +34,7 @@ export const PRESETS_CAP = 64 * 1024;
 export const NAME_MAX = 120;
 export const HINT_MAX = 600;
 
-export type SectionForm = 'script' | 'outline' | 'title' | 'bibliography';
+export type SectionForm = 'script' | 'outline' | 'title' | 'bibliography' | 'letter' | 'newspaper' | 'log' | 'telegram';
 export interface PresetSection { name?: string; level: number; colour?: string; form?: SectionForm }
 export interface PresetSetup {
   margins?: 'normal' | 'narrow' | 'wide'; lineSpacing?: number; pageNumbers?: { on: boolean; placement: 'bottom-center' | 'bottom-right' | 'top-right' };

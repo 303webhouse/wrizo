@@ -43,7 +43,7 @@ export function FeedbackLenses({ t, stage, onPress }: { t: (k: DeskTermId) => st
         return (
           <section key={l.id} className="wz-lens" data-lens={l.id}>
             <button type="button" className="wz-lens-head" id={`wz-lens-head-${l.id}`} aria-expanded={isOpen} aria-controls={`wz-lens-body-${l.id}`} onClick={() => toggle(l.id)}>
-              <span>{t(l.name)}</span><span className="wz-lens-chev" aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+              <span>{t(l.name)}</span><span className="wz-lens-chev" data-open={isOpen ? 'true' : undefined} aria-hidden="true">›</span>
             </button>
             {isOpen && (
               <ul className="wz-lens-prompts" id={`wz-lens-body-${l.id}`} aria-labelledby={`wz-lens-head-${l.id}`}>

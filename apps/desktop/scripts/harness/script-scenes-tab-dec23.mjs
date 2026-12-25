@@ -44,12 +44,17 @@ await withHarness(async (app) => {
     await mouse(p.x, p.y); await sleep(500); return true;
   };
   const frame = async (name) => { if (!FRAMES) return; const shot = await app.cdp('Page.captureScreenshot', { format: 'png' }); const data = shot.data ?? shot.result?.data; fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(data, 'base64')); };
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood: (the last line of this reader)
+  //> foot: [...s.querySelectorAll('[data-scenes-foot] button')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim()) }; })()`);
+  // SUPERSEDED (PRESETS-B, Dec 25: the + and its mark stand in the menu's head, outside [data-reorg-parts] (Fable, Dec 25, 3:47 am)). As it stood:
+  //> return { head: s.querySelector('.reorg-parts-head')?.textContent.replace(/\\s+/g, ' ').trim(), presets: /Presets/.test(s.querySelector('.reorg-parts-headrow')?.textContent || ''), newSection: [...s.querySelectorAll('button')].filter(seen).map((b) => b.textContent.trim()).filter((t) => /New Section|Special Sections|New Part/.test(t)),
+  //> foot: [...s.querySelectorAll('[data-scenes-foot] button')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim()), plus: !!s.querySelector('[data-scenes-foot] [data-doc-menu-item=special]') }; })()`);
   const tab = () => ev(`(() => { const s = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!s) return null; const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
-    return { head: s.querySelector('.reorg-parts-head')?.textContent.replace(/\\s+/g, ' ').trim(), presets: /Presets/.test(s.querySelector('.reorg-parts-headrow')?.textContent || ''), newSection: [...s.querySelectorAll('button')].filter(seen).map((b) => b.textContent.trim()).filter((t) => /New Section|Special Sections|New Part/.test(t)),
+    return { head: s.querySelector('.reorg-parts-head')?.textContent.replace(/\\s+/g, ' ').trim(), presets: /Presets/.test(s.querySelector('.reorg-parts-headrow')?.textContent || ''), newSection: [...document.querySelectorAll('.wz-sliver button')].filter(seen).map((b) => b.textContent.trim()).filter((t) => /New Section|Special Sections|New Part/.test(t)),
       acts: [...s.querySelectorAll('.reorg-parts-list [data-part-row]')].filter(seen).map((r) => [r.querySelector('.reorg-parts-name')?.textContent.trim(), r.querySelector('.reorg-parts-words')?.textContent.trim()]),
       rows: [...s.querySelectorAll('.reorg-scenes > li')].filter(seen).map((li) => [li.querySelector('[data-scene-num]')?.textContent || '', li.querySelector('.reorg-scene').textContent, li.querySelector('[data-scene-page]')?.textContent || '']),
       here: [...s.querySelectorAll('.reorg-scenes > li[data-here]')].map((li) => li.querySelector('.reorg-scene').textContent),
-      foot: [...s.querySelectorAll('[data-scenes-foot] button')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim()) }; })()`);
+      foot: [...document.querySelectorAll('.wz-sliver [data-scenes-foot] button')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim()), plus: !!document.querySelector('.wz-sliver [data-scenes-foot] [data-doc-menu-item=special]') }; })()`);
   const door = () => ev("(() => { const g = document.querySelector('.wz-sliver-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-sliver-grip' : '.nomad-door[data-side=\"left\"]'; })()");
   const scenesTab = async () => {
     if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
@@ -86,7 +91,9 @@ await withHarness(async (app) => {
   await scenesTab();
   const t1 = await tab();
   await frame('scenes-tab-machina-2560');
-  ok('ST1 the head reads "Scenes 4" with Presets; no New Section, no Special Sections', !!t1 && t1.head === 'Scenes 4' && t1.presets && t1.newSection.length === 0, t1);
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> ok('ST1 the head reads "Scenes 4" with Presets; no New Section, no Special Sections', !!t1 && t1.head === 'Scenes 4' && t1.presets && t1.newSection.length === 0, t1);
+  ok('ST1 [successor] the head reads "Scenes 4"; the one + stands beside New Scene; no Presets button on the head, no New Section, no Special Sections', !!t1 && t1.head === 'Scenes 4' && !t1.presets && t1.plus && t1.newSection.length === 0, t1);
   ok('ST2 each Section is an act with its count; each scene a row with number, heading and page', !!t1 && J(t1.acts) === J([['Act One', '2 Scenes'], ['Act Two', '2 Scenes']]) && J(t1.rows) === J([['1', 'INT. HARBOUR OFFICE - NIGHT', 'p. 1'], ['2', 'EXT. QUAY - DAWN', 'p. 1'], ['3', 'INT. FERRY DECK - DAY', 'p. 2'], ['4', 'EXT. QUAY - NIGHT', 'p. 2']]), t1 && { acts: t1.acts, rows: t1.rows });
   await onLine(3);
   const t2 = await tab();
@@ -99,25 +106,42 @@ await withHarness(async (app) => {
   await sleep(2500);
   const t3 = await tab();
   ok('ST5 New Scene opens a heading at the Section\'s end with her caret in it, and it counts once it has words', !!caret && caret.i === 4 && caret.text === '' && caret.focused && !!t3 && t3.head === 'Scenes 5' && t3.rows.some((r) => r[0] === '3' && r[1] === 'INT. LONG ROOM - NIGHT'), { caret, head: t3?.head, rows: t3?.rows });
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const under = await ev("(() => { const b = document.querySelector('.wz-sliver [data-scenes-foot] [data-parts-new]'); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { at: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], hit: h === b || b.contains(h) ? 'itself' : (h?.tagName + '.' + h?.className + ' ' + (h?.getAttribute('data-scenes-foot') ?? '')) }; })()");
   const under = await ev("(() => { const b = document.querySelector('.wz-sliver [data-scenes-foot] [data-parts-new]'); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { at: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], hit: h === b || b.contains(h) ? 'itself' : (h?.tagName + '.' + h?.className + ' ' + (h?.getAttribute('data-scenes-foot') ?? '')) }; })()");
   await app.mouseMove(240, 400); await sleep(700);   // her hand: a menu that faded while she typed comes back before the press lands
+  await press('.wz-sliver [data-scenes-foot] [data-doc-menu-item="special"]', 500);
   const before = await ev('location.hash');
   await press('.wz-sliver [data-scenes-foot] [data-parts-new]', 1500);
   const moved = (await ev('location.hash')) !== before;
   await scenesTab();   // on a screenplay the new Section opens with the menu shut, as New Section always has here: opened again, it lists the three
   const acts = await ev("document.querySelectorAll('.wz-sliver .reorg-parts-list [data-part-row]').length");
   const made = await ev("({ hash: location.hash.slice(0, 80), naming: !!document.querySelector('.wz-sliver [data-new-section]'), open: document.querySelector('.wz-sliver')?.getAttribute('data-open'), tab: document.querySelector('.wz-sliver [role=tab][aria-selected=true]')?.id || null })");
-  ok('ST6 New Act starts a new Section', J(t1?.foot) === J(['+ New Scene', '+ New Act', '+ Title Page']) && moved && acts === 3, { foot: t1?.foot, moved, acts, made, under });
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> ok('ST6 New Act starts a new Section', J(t1?.foot) === J(['+ New Scene', '+ New Act', '+ Title Page']) && moved && acts === 3, { foot: t1?.foot, moved, acts, made, under });
+  ok('ST6 [successor] New Act, behind the one +, starts a new Section', J(t1?.foot) === J(['+ New Scene', '▾']) && moved && acts === 3, { foot: t1?.foot, moved, acts, made, under });
 
   // ---- ST10 to ST12, Fable's additions (Dec 23): the Title Page door, the empty cases, New Scene keeping the menu where it is ----
   await open();
   await onLine(1);
   await scenesTab();
-  const door1 = await ev("!!document.querySelector('.wz-sliver [data-scenes-title]')");
-  await press('.wz-sliver [data-scenes-title]', 1500);
-  const titled = await ev("(() => { const rows = [...document.querySelectorAll('.wz-sliver .reorg-parts-list [data-part-row]')]; const r = rows[0]; return { n: rows.length, name: r?.querySelector('.reorg-parts-name')?.textContent.trim(), words: r?.querySelector('.reorg-parts-words')?.textContent.trim(), notAct: r?.hasAttribute('data-not-act'), door: !!document.querySelector('.wz-sliver [data-scenes-title]'), head: document.querySelector('.wz-sliver .reorg-parts-head')?.textContent.replace(/\\s+/g, ' ').trim() }; })()");
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const door1 = await ev("!!document.querySelector('.wz-sliver [data-scenes-title]')");
+  await press('.wz-sliver [data-scenes-foot] [data-doc-menu-item="special"]', 500);
+  const door1 = await ev("!!document.querySelector('[data-doc-menu] [data-special-pick=title]')");
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> await press('.wz-sliver [data-scenes-title]', 1500);
+  await press('[data-doc-menu] [data-special-pick="title"]', 1500);
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const titled = await ev("(() => { const rows = [...document.querySelectorAll('.wz-sliver .reorg-parts-list [data-part-row]')]; const r = rows[0]; return { n: rows.length, name: r?.querySelector('.reorg-parts-name')?.textContent.trim(), words: r?.querySelector('.reorg-parts-words')?.textContent.trim(), notAct: r?.hasAttribute('data-not-act'), door: !!document.querySelector('.wz-sliver [data-scenes-title]'), head: document.querySelector('.wz-sliver .reorg-parts-head')?.textContent.replace(/\\s+/g, ' ').trim() }; })()");
+  const titled = await ev("(() => { const rows = [...document.querySelectorAll('.wz-sliver .reorg-parts-list [data-part-row]')]; const r = rows[0]; return { n: rows.length, name: r?.querySelector('.reorg-parts-name')?.textContent.trim(), words: r?.querySelector('.reorg-parts-words')?.textContent.trim(), notAct: r?.hasAttribute('data-not-act'), head: document.querySelector('.wz-sliver .reorg-parts-head')?.textContent.replace(/\\s+/g, ' ').trim() }; })()");
+  await press('.wz-sliver [data-scenes-foot] [data-doc-menu-item="special"]', 500);
+  titled.door = await ev("!!document.querySelector('[data-doc-menu] [data-special-pick=title]')");
+  await press('.wz-sliver [data-scenes-foot] [data-doc-menu-item="special"]', 300);
   await frame('scenes-tab-title-machina-2560');
-  ok('ST10 "+ Title Page" adds it at the head of the list as no act, and the door goes', door1 && titled.n === 3 && titled.name === 'Title Page' && titled.words === '' && titled.notAct && !titled.door && titled.head === 'Scenes 4', { door1, titled });
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> ok('ST10 "+ Title Page" adds it at the head of the list as no act, and the door goes', door1 && titled.n === 3 && titled.name === 'Title Page' && titled.words === '' && titled.notAct && !titled.door && titled.head === 'Scenes 4', { door1, titled });
+  ok('ST10 [successor] "Title Page", behind the one +, adds it at the head of the list as no act, and is not offered again', door1 && titled.n === 3 && titled.name === 'Title Page' && titled.words === '' && titled.notAct && !titled.door && titled.head === 'Scenes 4', { door1, titled });
   await open({ secs: [[['action', 'No heading here yet.']]] });
   await scenesTab();
   const none1 = await ev("document.querySelector('.wz-sliver [data-scenes-none]')?.textContent || null");
@@ -141,7 +165,9 @@ await withHarness(async (app) => {
   await open({ prose: true });
   await scenesTab();
   const prose = await tab();
-  ok('ST8 a prose Doc\'s list still reads "Sections (2)" with New Section', !!prose && /^Sections \(2\)$/.test(prose.head) && prose.newSection.some((w) => /New Section/.test(w)) && prose.foot.length === 0, prose);
+  // SUPERSEDED (PRESETS-B, Dec 25: the heading is "Sections", with no count (Fable, Dec 25, 1:42 am)). As it stood:
+  //> ok('ST8 a prose Doc\'s list still reads "Sections (2)" with New Section', !!prose && /^Sections \(2\)$/.test(prose.head) && prose.newSection.some((w) => /New Section/.test(w)) && prose.foot.length === 0, prose);
+  ok('ST8 [successor] a prose Doc\'s list reads "Sections" with New Section', !!prose && prose.head === 'Sections' && prose.newSection.some((w) => /New Section/.test(w)) && prose.foot.length === 0, prose);
 
   const themed = [];
   for (const [theme, width, height] of [['plateau', 2560, 1250], ['flux', 2560, 1250], ['nomad', 2560, 1250], ['machina', 1366, 768], ['nomad', 1366, 768]]) {

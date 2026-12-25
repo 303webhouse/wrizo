@@ -58,7 +58,10 @@ await withHarness(async (app) => {
   const usePreset = async (id) => {
     if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 700);
     await press('#wz-sliver-tab-parts', 700);
-    await press('.wz-sliver [data-reorg-parts] [data-doc-kind]', 500);
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> await press('.wz-sliver [data-reorg-parts] [data-doc-kind]', 500);
+    await press('.wz-sliver [data-doc-menu-item="special"]', 400);
+    await press('.wz-sliver [data-doc-kind]', 500);
     await press('[data-doc-menu] [data-doc-menu-item="presets"]', 600);
     return press(`[data-doc-menu] [data-preset-pick=${J(id)}]`, 1500);
   };

@@ -83,7 +83,7 @@ const BUTTONS: Readonly<Record<HideRow, readonly Tool[]>> = {
 export const PRESET_TYPE: Readonly<Record<string, PageType>> = {
   'personal-essay': 'blank', 'lyric-essay': 'blank', 'collage-essay': 'blank',
   'poem': 'poem', 'poetry-collection': 'poem',
-  'screenplay-feature': 'script', 'tv-half-hour': 'script', 'tv-hour': 'script', 'short-film': 'script',
+  'screenplay-feature': 'script', 'tv-half-hour': 'script', 'tv-hour': 'script', 'short-film': 'script', 'stage-play': 'script', 'one-act-play': 'script', 'ten-minute-play': 'script',
   'short-story': 'story', 'novel': 'story', 'novella': 'story', 'flash-fiction': 'story', 'linked-stories': 'story', 'memoir': 'story', 'memoir-in-essays': 'story', 'treatment': 'story', 'series-bible': 'story',
   'podcast-episode': 'story', 'session-notes': 'story',
   'class-essay': 'paper', 'argumentative-essay': 'paper', 'academic-research': 'paper', 'literature-review': 'paper', 'thesis-or-dissertation': 'paper', 'lab-report': 'paper', 'research-proposal': 'paper',

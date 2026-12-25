@@ -23,6 +23,9 @@ export const CONTINUITY_DOORS: readonly string[] = ['/tutor/continuity'];
 /** FROM MY NOTES' door (notesPreset.ts; TRUST, Dec 24): it exists only while NOTES_PRESET_ON is true, and the gate stands in front of it always. */
 export const NOTES_DOORS: readonly string[] = ['/tutor/notes-preset'];
 
+/** WHO'S MISSING?, WHAT WILL A READER ASK? and INTERVIEW (questions.ts; TUTOR-B, Dec 24): they exist only while questions.ts's QUESTIONS_ON is true, and the gate stands in front of them always. */
+export const QUESTION_DOORS: readonly string[] = ['/tutor/who-missing', '/tutor/reader-asks', '/tutor/interview'];
+
 /** The door a request path names, the way Express's own router reads it: case does not matter and one trailing slash makes no difference, so the gate must not either (Fable, Dec 1, 10:19 pm: "/tutor/chat/" reached the route past an exact compare). */
 export const doorOf = (path: string): string => path.toLowerCase().replace(/\/+$/, '');
 
@@ -39,7 +42,7 @@ export interface NoAiStore {
 
 export function makeNoAiGate(store: NoAiStore) {
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    if (req.method !== 'POST' || !(NO_AI_DOORS.includes(doorOf(req.path)) || STUDIO_DOORS.includes(doorOf(req.path)) || CONTINUITY_DOORS.includes(doorOf(req.path)) || NOTES_DOORS.includes(doorOf(req.path)))) { next(); return; }
+    if (req.method !== 'POST' || !(NO_AI_DOORS.includes(doorOf(req.path)) || STUDIO_DOORS.includes(doorOf(req.path)) || CONTINUITY_DOORS.includes(doorOf(req.path)) || NOTES_DOORS.includes(doorOf(req.path)) || QUESTION_DOORS.includes(doorOf(req.path)))) { next(); return; }
     const userId = req.session?.userId;
     if (!userId) { next(); return; }
     let said = true;   // closed until her record has been read

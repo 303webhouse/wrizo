@@ -74,6 +74,7 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
   if (b.bullet) p.push(`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${b.bullet}"/></w:numPr>`);
   if (b.num && real !== null) p.push(`<w:numPr><w:ilvl w:val="${b.num.level}"/><w:numId w:val="${real}"/></w:numPr>`);   // Word's own list: Word writes the number, at the level, in the face of the paragraph's mark
   if (quiet) p.push('<w:suppressLineNumbers/>');   // a heading, or a paragraph that is no line of a poem, takes no line number (store/verse.ts)
+  if (b.rule) p.push(`<w:pBdr><w:bottom w:val="${b.rule}" w:sz="${b.rule === 'double' ? 12 : 6}" w:space="4" w:color="auto"/></w:pBdr>`);   // a Newspaper's rules
   // a row of her Contents, as a book sets it: the name, a line of dots, its page at the right edge; the rows stand close and the last keeps the paragraph's gap
   if (b.toc) p.push(`<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${room}"/></w:tabs>`);
   if (b.tabStop) p.push(`<w:tabs><w:tab w:val="right" w:pos="${b.tabStop}"/></w:tabs>`);
@@ -86,6 +87,7 @@ export function para(b: Block, line: number, sect = '', real: number | null = nu
   else if (b.bullet && (b.tabs || b.block)) p.push(`<w:ind w:left="${(b.tabs ?? 0) * 720 + (b.block ?? 0) * 720 + 720}" w:hanging="360"/>`);   // a bullet half an inch (720) in for each level, its mark hung with it
   else if (left || first) p.push(`<w:ind${left ? ` w:left="${left}"` : ''}${first ? ` w:firstLine="${first}"` : ''}/>`);
   if (b.align) p.push(`<w:jc w:val="${b.align}"/>`);
+  else if (b.cols) p.push('<w:jc w:val="both"/>');
   const face = b.lines[0]?.[0];
   // a real list's number is written by Word in the paragraph mark's face: her font and size go there (the mark's properties come after the justification and before a section's break, as the schema says)
   const numbered = b.num && real !== null && (face?.font || face?.points != null) ? plainRun({ text: 'x', ...(face?.font ? { font: face.font } : {}), ...(face?.points != null ? { points: face.points } : {}) }).match(/<w:rPr>(.*?)<\/w:rPr>/)?.[1] ?? '' : '';
@@ -237,7 +239,7 @@ function edge(kind: 'head' | 'foot', s: PageSetup): string | null {
   const tag = kind === 'head' ? 'hdr' : 'ftr';
   return `${HEAD}<w:${tag} ${W}>${ps.join('')}</w:${tag}>`;
 }
-const sectPr = (s: PageSetup, refs: string, endnotes: boolean, how: { flows?: boolean; lines?: boolean } = {}): string => `<w:sectPr>${refs}${endnotes ? '<w:endnotePr><w:numFmt w:val="lowerRoman"/></w:endnotePr>' : ''}${how.flows ? '<w:type w:val="continuous"/>' : ''}<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="${WORD_MARGIN_TWIPS[s.margins]}" w:right="${WORD_MARGIN_TWIPS[s.margins]}" w:bottom="${WORD_MARGIN_TWIPS[s.margins]}" w:left="${WORD_MARGIN_TWIPS[s.margins]}" w:header="${WORD_EDGE_TWIPS}" w:footer="${WORD_EDGE_TWIPS}" w:gutter="0"/>${how.lines ? '<w:lnNumType w:countBy="5" w:distance="240" w:restart="newSection"/>' : ''}</w:sectPr>`;
+const sectPr = (s: PageSetup, refs: string, endnotes: boolean, how: { flows?: boolean; lines?: boolean; cols?: number } = {}): string => `<w:sectPr>${refs}${endnotes ? '<w:endnotePr><w:numFmt w:val="lowerRoman"/></w:endnotePr>' : ''}${how.flows ? '<w:type w:val="continuous"/>' : ''}<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="${WORD_MARGIN_TWIPS[s.margins]}" w:right="${WORD_MARGIN_TWIPS[s.margins]}" w:bottom="${WORD_MARGIN_TWIPS[s.margins]}" w:left="${WORD_MARGIN_TWIPS[s.margins]}" w:header="${WORD_EDGE_TWIPS}" w:footer="${WORD_EDGE_TWIPS}" w:gutter="0"/>${how.lines ? '<w:lnNumType w:countBy="5" w:distance="240" w:restart="newSection"/>' : ''}${how.cols ? `<w:cols w:num="${how.cols}" w:space="360" w:sep="1"/>` : ''}</w:sectPr>`;
 export const documentXml = (body: string, last: string): string => `${HEAD}<w:document ${W}><w:body>${body}${last}</w:body></w:document>`;
 export const WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
 export const TYPES = `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${WORD}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${WORD}.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${WORD}.numbering+xml"/></Types>`;
@@ -277,18 +279,20 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
   const where = own.map((o) => ({ foot: slot(feet, o.foot), head: slot(heads, o.head) }));
   const rid = (kind: 'foot' | 'head', i: number): string => `rId${3 + i + (kind === 'head' ? feet.length : 0)}`;
   const refs = doc.pages.map((_, k) => `${where[k].head >= 0 ? `<w:headerReference w:type="default" r:id="${rid('head', where[k].head)}"/>` : ''}${where[k].foot >= 0 ? `<w:footerReference w:type="default" r:id="${rid('foot', where[k].foot)}"/>` : ''}`);
-  const sect = (k: number, last: boolean, how: { flows?: boolean; lines?: boolean } = {}): string => sectPr(doc.pages[k], refs[k], last && doc.endnotes.length > 0, how);
+  const sect = (k: number, last: boolean, how: { flows?: boolean; lines?: boolean; cols?: number } = {}): string => sectPr(doc.pages[k], refs[k], last && doc.endnotes.length > 0, how);
   // a setup's last paragraph carries the break to the next (Word's own section break, on a new page); the document's last setup ends the body
   const lastOf = (k: number): number => { let at = -1; doc.blocks.forEach((b, i) => { if ((b.sec ?? 0) === k) at = i; }); return at; };
   // THE VERSE PAGE (store/verse.ts): Word's own line numbering, every fifth, restarting in each Word section, so with numbers on each poem is a section of its own, flowing on where the setup is the same
   const numberedLines = doc.blocks.some((b) => !!b.verse);
   const starts_ = [0];
-  if (numberedLines) doc.blocks.forEach((b, i) => { const p = doc.blocks[i - 1]; if (p && ((b.sec ?? 0) !== (p.sec ?? 0) || (!!b.section && (!!b.verse || !!p.verse)))) starts_.push(i); });
-  const runs_ = starts_.map((from, n) => { const to = (starts_[n + 1] ?? doc.blocks.length) - 1; return { to, sec: doc.blocks[from]?.sec ?? 0, flows: n > 0 && (doc.blocks[from]?.sec ?? 0) === (doc.blocks[from - 1]?.sec ?? 0), lines: doc.blocks.slice(from, to + 1).some((b) => !!b.verse) }; });
-  const breaks = numberedLines ? new Map<number, string>(runs_.slice(0, -1).map((r) => [r.to, sect(r.sec, false, r)]))
+  // a Newspaper's columns are a section of their own too, flowing on from its head
+  const split = numberedLines || doc.blocks.some((b) => !!b.cols);
+  if (split) doc.blocks.forEach((b, i) => { const p = doc.blocks[i - 1]; if (p && ((b.sec ?? 0) !== (p.sec ?? 0) || (b.cols ?? 0) !== (p.cols ?? 0) || (!!b.section && (!!b.verse || !!p.verse)))) starts_.push(i); });
+  const runs_ = starts_.map((from, n) => { const to = (starts_[n + 1] ?? doc.blocks.length) - 1; return { to, sec: doc.blocks[from]?.sec ?? 0, flows: n > 0 && (doc.blocks[from]?.sec ?? 0) === (doc.blocks[from - 1]?.sec ?? 0), lines: doc.blocks.slice(from, to + 1).some((b) => !!b.verse), cols: doc.blocks[from]?.cols }; });
+  const breaks = split ? new Map<number, string>(runs_.slice(0, -1).map((r) => [r.to, sect(r.sec, false, r)]))
     : new Map<number, string>(doc.pages.slice(0, -1).map((_, k) => [lastOf(k), sect(k, false)]));
   const lastRun = runs_[runs_.length - 1]!;
-  const lastSect = (): string => (numberedLines ? sect(lastRun.sec, true, lastRun) : sect(doc.pages.length - 1, true));
+  const lastSect = (): string => (split ? sect(lastRun.sec, true, lastRun) : sect(doc.pages.length - 1, true));
   const lists = wordLists(doc.blocks);
   const images: Uint8Array[] = [];
   const written = (b: Block, i: number): string => {

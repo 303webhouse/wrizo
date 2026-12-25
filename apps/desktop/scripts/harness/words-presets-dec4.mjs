@@ -82,7 +82,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     ok(`W1 [${T}] the Text tab has no templates section of its own`, opened && head === null, { opened, head, helpName });
 
     await visit('/page/wp-1');
-    const kind = (await front('parts')) && await press(q('.wz-sliver [data-doc-kind]'));
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> const kind = (await front('parts')) && await press(q('.wz-sliver [data-doc-kind]'));
+    const kind = (await front('parts')) && await press(q('.wz-sliver [data-doc-menu-item="special"]')) && await press(q('.wz-sliver [data-doc-kind]'));
     const items = await ev("[...document.querySelectorAll('[data-doc-menu] [data-doc-menu-item]')].map((b) => b.textContent.replace(/[▸▾]/g, '').trim())");
     // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone and the old Presets list left the foot of Text for every Page). As it stood:
     // const presetsOpen = kind && await press(q('[data-doc-menu] [data-doc-menu-item="presets"]'));
@@ -94,8 +96,12 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const setupRow = await ev("!!document.querySelector('[data-doc-menu] [data-doc-menu-item=\"setup\"]')");
     // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone and the old Presets list left the foot of Text for every Page). As it stood:
     // ok(`W2 [${T}] Sections' drop-down has one "Presets" row and no "Templates" row, and (one place) three rows with no Page Setup row`, presetsOpen && items.filter((w) => w === 'Presets').length === 1 && !items.includes('Templates') && items.length === 3 && setupRow === false, { kind, items, setupRow });
-    const presetsDoor = await ev("(document.querySelector('.wz-sliver [data-doc-kind]')?.textContent || '').trim()");
-    ok(`W2 [${T}] Sections' head has a "Presets" button that opens its list at once, with no "Templates" row and no Page Setup row`, presetsOpen && presetsDoor === 'Presets' && !items.includes('Templates') && setupRow === false, { kind, presetsDoor, items, setupRow });
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> const presetsDoor = await ev("(document.querySelector('.wz-sliver [data-doc-kind]')?.textContent || '').trim()");
+    const presetsDoor = await ev("(document.querySelector('.wz-sliver [data-doc-kind] span')?.textContent || '').trim()");
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> ok(`W2 [${T}] Sections' head has a "Presets" button that opens its list at once, with no "Templates" row and no Page Setup row`, presetsOpen && presetsDoor === 'Presets' && !items.includes('Templates') && setupRow === false, { kind, presetsDoor, items, setupRow });
+    ok(`W2 [successor] [${T}] "From a Preset", behind the one + beside New Section, opens its list, with no "Templates" row and no Page Setup row`, presetsOpen && presetsDoor === 'From a Preset' && !items.includes('Templates') && setupRow === false, { kind, presetsDoor, items, setupRow });
     // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone and the old Presets list left the foot of Text for every Page). Every theme now holds the four page shapes in its Presets list. As it stood: if (theme === 'plateau' || theme === 'flux') {   // Flux too (Fable, Dec 4, 8:32 pm: "give Flux Arbor's place") ... } else ok(`W2b [${T}] [successor] its Presets list holds no page-shape rows (Machina keeps them on Text)`, presetsOpen && shapes.length === 0, { shapes });
     {
       const reach = [];

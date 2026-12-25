@@ -33,9 +33,29 @@ export const SPACE_BEFORE: Record<ScriptElType, number> = {
 };
 
 // the lookups are total: an unknown element type (stored jsonb from other builds) must never reach the paginator as NaN or a throw [scriptMetrics §2]
-export function widthChFor(t: ScriptElType): number {
-  return WIDTH_CH[t] ?? WIDTH_CH.action;
+export function widthChFor(t: ScriptElType, form?: ScriptForm): number {
+  return (form ? STAGE_WIDTH[t] : undefined) ?? WIDTH_CH[t] ?? WIDTH_CH.action;
 }
 export function spaceBeforeFor(t: ScriptElType): number {
   return SPACE_BEFORE[t] ?? 0;
+}
+
+// A STAGE PLAY (Fable, Dec 24, 2:40 pm): one fact on a Page, pageSettings.scriptForm 'stage'; absent is a screenplay, whose numbers above are untouched. The play's page on the same paper: a name centred
+// over a speech the full width; directions, parentheticals and At Rise indented 20 and in italic; a scene's head takes a "SCENE n" line of its own above her setting.
+export type ScriptForm = 'stage';
+export function scriptFormOf(page: { pageSettings?: unknown } | null | undefined): ScriptForm | undefined {
+  return (page?.pageSettings as { scriptForm?: unknown } | undefined)?.scriptForm === 'stage' ? 'stage' : undefined;
+}
+const STAGE_INDENT: Partial<Record<ScriptElType, number>> = { character: 0, dialogue: 0, action: 20, paren: 20, shot: 20 };
+const STAGE_WIDTH: Partial<Record<ScriptElType, number>> = { character: 60, dialogue: 60, action: 40, paren: 40, shot: 40 };
+export const indentChFor = (t: ScriptElType, form?: ScriptForm): number => (form ? STAGE_INDENT[t] : undefined) ?? INDENT_CH[t] ?? 0;
+export const alignFor = (t: ScriptElType, form?: ScriptForm): 'left' | 'center' | 'right' => (RIGHT_ALIGN_TYPES.has(t) ? 'right' : form && t === 'character' ? 'center' : 'left');
+export const italicFor = (t: ScriptElType, form?: ScriptForm): boolean => !!form && (t === 'action' || t === 'paren' || t === 'shot');
+export const upperFor = (t: ScriptElType, form?: ScriptForm): boolean => UPPERCASE_TYPES.has(t) && !(form && t === 'shot');
+export const headLinesFor = (t: ScriptElType, form?: ScriptForm): number => (form && t === 'scene' ? 1 : 0);
+export const sceneHead = (n: number): string => `SCENE ${n}`;
+export function roman(n: number): string {
+  let out = '', left = Math.max(1, Math.floor(n));
+  for (const [v, r] of [[40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']] as const) while (left >= v) { out += r; left -= v; }
+  return out;
 }

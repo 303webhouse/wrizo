@@ -102,10 +102,14 @@ export function runSearch(entry: JournalEntry, rawQ: string, reachIn: Reach): Fo
   if (!q) return found;
   const parts = partsOfDoc(entry);
   // the Doc she is in, Part by Part, read from the store (the open Part's newest words reach it within the page's own save)
-  for (const p of parts.parts) { const e = getJournalEntry(p.id); if (e) found.here.push(...pageHits(e, q)); }
+  // on a Board, what she is in is the Board: its name and its Cards (Fable, Dec 25)
+  const board = entry.pageType === 'board' ? getJournalEntry(entry.id) : null;
+  if (board) found.here.push(...boardHits(board, q));
+  else for (const p of parts.parts) { const e = getJournalEntry(p.id); if (e) found.here.push(...pageHits(e, q)); }
   const hereDoc = parts.doc.id;
   if (reach === 'doc') {
-    for (const p of parts.parts) {
+    if (board && found.here.length) found.groups.push({ id: board.id, kind: 'board', name: boardName(board), n: found.here.length, rows: found.here, here: true });
+    else if (!board) for (const p of parts.parts) {
       const rows = found.here.filter((h) => h.entryId === p.id);
       if (rows.length) found.groups.push({ id: p.id, kind: 'part', name: String(p.n), n: rows.length, rows, here: p.id === entry.id });
     }

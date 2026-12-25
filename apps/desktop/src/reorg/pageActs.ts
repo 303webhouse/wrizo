@@ -92,6 +92,19 @@ export function copyDoc(entryId: string, drawerId: string, untitled: string, cop
   return mine;
 }
 
+/** THE BIN TAKES THE PAGE (Fable, Dec 25): the ids of every Section of it. The two bins trash them themselves, at one moment and inside the gate's own ask, so the Trash brings the Page back whole.
+ *  One Section is trashed from its own row in Sections (reorg/PartsList.tsx). */
+export function sectionIds(entryId: string): string[] {
+  return docOfPage(entryId)?.parts.map((p) => p.id) ?? [];
+}
+
+/** What that ask names: the Page by its name, and how many Sections go with it. */
+export function trashAsk(entryId: string, name: string, one: string, many: string): string {
+  const doc = docOfPage(entryId), n = doc?.parts.length ?? 1;
+  const called = doc?.set?.title.trim() || name.trim();
+  return (n > 1 ? many : one).replace('{name}', () => called).replace('{n}', String(n));
+}
+
 // ---- the one held request (the deleteGate's own shape) ----
 let pending: PageActRequest | null = null;
 const listeners = new Set<() => void>();

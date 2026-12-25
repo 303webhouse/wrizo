@@ -1,6 +1,6 @@
 import type { Box, JournalEntry, ScriptDoc, ScriptEl } from '../types';
 import { flattenScenes, groupIntoScenes } from './scriptDoc';
-import { UPPERCASE_TYPES } from './scriptMetrics';
+import { upperFor, scriptFormOf, type ScriptForm } from './scriptMetrics';
 import { scriptSections } from './scriptWhole';
 import { sceneRows } from './scriptScenes';
 import { boardName } from './entryText';
@@ -20,14 +20,14 @@ export interface PanelLine { id: string; text: string; ticked: boolean }
 export interface SceneReading { heading: string; lines: PanelLine[] }
 
 /** her line as the screen draws it: capitals where the script draws capitals */
-const said = (el: ScriptEl): string => {
+const said = (el: ScriptEl, form?: ScriptForm): string => {
   const text = el.text.replace(/\r\n?/g, '\n').trim();
-  return UPPERCASE_TYPES.has(el.t) ? text.toUpperCase() : text;
+  return upperFor(el.t, form) ? text.toUpperCase() : text;
 };
 const bracketed = (s: string): string => `${s.startsWith('(') ? '' : '('}${s}${s.endsWith(')') ? '' : ')'}`;
 
 /** The scene's heading and its lines, or null where there is no such scene. Action and shot lines stand ticked; a speech is one line, her cue before it, and is not ticked; the rest is not ticked. */
-export function readScene(doc: ScriptDoc | undefined, sceneId: string): SceneReading | null {
+export function readScene(doc: ScriptDoc | undefined, sceneId: string, form?: ScriptForm): SceneReading | null {
   if (!doc) return null;
   const scene = groupIntoScenes(flattenScenes(doc.scenes), doc.scenes).find((s) => s.heading.id === sceneId && s.heading.t === 'scene');
   if (!scene) return null;
@@ -35,14 +35,14 @@ export function readScene(doc: ScriptDoc | undefined, sceneId: string): SceneRea
   let cue: { id: string; name: string; said: string[] } | null = null;
   const endSpeech = () => { if (cue && cue.said.length) lines.push({ id: cue.id, text: `${cue.name}: ${cue.said.join(' ')}`, ticked: false }); cue = null; };
   for (const el of scene.body) {
-    const text = el.struck ? '' : said(el);
+    const text = el.struck ? '' : said(el, form);
     if (el.t === 'character') { endSpeech(); if (text) cue = { id: el.id, name: text, said: [] }; continue; }
     if (cue && (el.t === 'paren' || el.t === 'dialogue')) { if (text) cue.said.push(el.t === 'paren' ? bracketed(text) : text); continue; }
     endSpeech();
     if (text) lines.push({ id: el.id, text, ticked: el.t === 'action' || el.t === 'shot' });
   }
   endSpeech();
-  return { heading: said(scene.heading).replace(/\s+/g, ' '), lines };
+  return { heading: said(scene.heading, form).replace(/\s+/g, ' '), lines };
 }
 
 // ---------------------------------------------------------------------------- the frames
@@ -108,7 +108,8 @@ export function sceneOfCard(card: Box, boxes: Box[]): { sectionId: string; scene
   if (rows.length === 1) return { sectionId, sceneId: rows[0].id };
   const live = liveBoxes(boxes);
   const line = live.find((b) => b.kind === 'text' && !!card.groupId && b.groupId === card.groupId && !b.sourceEntryId)?.text;
-  const byLine = line ? rows.find((r) => readScene(script, r.id)?.lines.some((l) => l.text === line)) : undefined;
+  const form = scriptFormOf(getJournalEntry(sectionId));
+  const byLine = line ? rows.find((r) => readScene(script, r.id, form)?.lines.some((l) => l.text === line)) : undefined;
   if (byLine) return { sectionId, sceneId: byLine.id };
   const same = live.filter((b) => b.kind === 'text' && b.sourceEntryId === sectionId && first(b) === heading).sort((a, c) => a.y - c.y || a.x - c.x);
   return { sectionId, sceneId: (rows[same.findIndex((b) => b.id === card.id)] ?? rows[0]).id };
@@ -117,7 +118,7 @@ export function sceneOfCard(card: Box, boxes: Box[]): { sectionId: string; scene
 /** Make the frames: onto the Storyboard the script has, or onto a new one joined to it. `name` names a new Board. Null: nothing ticked, or no such scene. */
 export function boardScene(sectionId: string, sceneId: string, ticked: ReadonlySet<string>, name: string): SceneBoarded | null {
   const page = getJournalEntry(sectionId);
-  const scene = readScene(page?.script, sceneId);
+  const scene = readScene(page?.script, sceneId, scriptFormOf(page));
   const lines = scene?.lines.filter((l) => ticked.has(l.id)).map((l) => l.text) ?? [];
   if (!page || !scene || !lines.length) return null;
   const now = new Date().toISOString();

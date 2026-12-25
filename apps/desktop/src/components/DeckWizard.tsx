@@ -140,14 +140,30 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
     onClose();
   };
 
-  // MACHINA: Esc closes the panel on a question too. The Presets view hears its own keys (components/BoardPresets.tsx)
+  // Esc closes the panel on a question too, in every look (PRESETS-B, Dec 24: the walk without a mouse; it was Machina's and Nomad's alone). The Presets view hears its own keys (components/BoardPresets.tsx)
   const asking = step.kind === 'question';
   useEffect(() => {
-    if (!oneLayer || !asking) return undefined;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } };
+    if (!asking) return undefined;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); } };
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
-  }, [oneLayer, asking, onClose]);
+  }, [asking, onClose]);
+  // the focus goes where her next press is: a question's answer (the one she chose, coming back), a note's Continue, or on Back from the first question the preset she came from (PRESETS-B, Dec 24)
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const askedAt = step.kind === 'question' ? `${step.deck.id} ${step.index} ${step.note ? 'note' : ''}` : '';
+  const cameFrom = useRef('');
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!d) return;
+    const first = (...sels: string[]) => sels.map((sel) => d.querySelector<HTMLElement>(sel)).find(Boolean);
+    if (step.kind === 'question') {
+      cameFrom.current = step.deck.id;
+      first('.deck-wizard-note .deck-wizard-continue', '.deck-wizard-option-btn[aria-pressed="true"]', '.deck-wizard-option-btn, .deck-wizard-page-btn')?.focus({ preventScroll: true });
+    } else if (cameFrom.current) {
+      first(`.wz-bp-card[data-deck-id="${CSS.escape(cameFrom.current)}"]`)?.focus();
+      cameFrom.current = '';
+    }
+  }, [askedAt]);   // eslint-disable-line react-hooks/exhaustive-deps -- once a question or a note comes up
   const asksForPages = (d: DeckDefinition) => d.questions.some(q => q.kind === 'pages');
   const visibleDecks = decks.filter(d => !asksForPages(d) || (pagesFor ? pagesFor().length > 0 : false));
 
@@ -155,6 +171,7 @@ export function DeckWizard({ decks, onDeal, onClose, onLanding, startDeckId, sta
   return createPortal(
     <div className={step.kind === 'library' ? 'deck-wizard-backdrop deck-wizard-backdrop--presets' : 'deck-wizard-backdrop'} role="presentation" onClick={onClose}>
       <div
+        ref={dialogRef}
         className={step.kind === 'library' ? 'deck-wizard-dialog deck-wizard-dialog--presets' : 'deck-wizard-dialog'}
         role="dialog"
         aria-modal="true"

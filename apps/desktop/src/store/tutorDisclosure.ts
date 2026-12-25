@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FILE_IT_ON } from './fileItDoor';
+import { QUESTIONS_ON } from './questionsDoor';
 
 // TU1 S5 → TU2 S3 — the Tutor's one-time disclosure, now VERSIONED. TU1's
 // flag was a bare '1'/'0' boolean, fine when the disclosure's wording never
@@ -43,7 +44,8 @@ const LEGACY_BOOLEAN_KEY = 'wrizo-tutor-disclosure-seen';
 // changes with the privacy notice and this number goes up, so she is asked again.
 // 6 (Dec 24; From My Notes and File It, Nick's yes): whoever agreed before is asked again before either of those two buttons works. The older doors send what they sent under 5, so they do not ask again.
 // 7 with File It's door (Fable, Dec 24, 2:22 pm: the words she agrees to must be the words she has seen, and they name File It for the first time): the number moves by itself in the change that turns it on.
-export const CURRENT_DISCLOSURE_VERSION: number = FILE_IT_ON ? 7 : 6;
+// 8 with the three that only ask (Dec 24; Who's Missing?, What Will a Reader Ask?, Interview): the same rule, by their door.
+export const CURRENT_DISCLOSURE_VERSION: number = QUESTIONS_ON ? 8 : FILE_IT_ON ? 7 : 6;
 const OLDER_DOORS_VERSION = 5;
 
 function load(): number {

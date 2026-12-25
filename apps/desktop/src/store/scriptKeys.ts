@@ -13,6 +13,11 @@ export const ENTER_MAP: Record<ScriptElType, ScriptElType> = {
   general: 'action',
 };
 
+// a stage play: after a speech comes the next name, not a direction
+export function enterAfter(t: ScriptElType, form?: 'stage'): ScriptElType {
+  return form && t === 'dialogue' ? 'character' : ENTER_MAP[t];
+}
+
 export const TAB_MAP: Record<ScriptElType, ScriptElType> = {
   scene: 'action',
   action: 'character',

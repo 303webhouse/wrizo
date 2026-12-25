@@ -5,6 +5,7 @@ import { effectiveAmbianceDial, useAmbianceDial } from '../../store/ambianceDial
 import { useDistractionFree } from '../../store/flourish';
 import { noteDoor } from '../../store/alphaRecord';
 import { DECKS } from '../../decks/library';
+import { askNew } from '../newWindow/newAsk';
 import { PRESETS, presetParts } from '../docKinds';
 import { PRESET_NOTES } from '../presetNotes';
 import { emph } from '../PresetNote';
@@ -363,6 +364,8 @@ export function NewDoors({ onBlank, onGuide, onMake, mine, ask }: NewDoorsProps)
 
   return (
     <>
+      {/* + New: the one window behind every + New (the menu review, piece F; reorg/newWindow). The door cards below give way to it */}
+      <button type="button" className="wz-reorg-new" data-new="window" onClick={() => askNew()}><span aria-hidden="true">+</span> {t('nwNew')}</button>
       <section ref={root} className="wz-doors" data-reorg-group="new" data-new-doors="" data-still={still ? '' : undefined} aria-label={t('reorgNewDocHeading')} onKeyDown={onKeyDown}>
         {card ? noteCard(card) : (
         <>

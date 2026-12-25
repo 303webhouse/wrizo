@@ -44,6 +44,18 @@ export function getFirstPlanPageId(boardId: string): string | null {
   return page ? page.id : null;
 }
 
+/** The Plans of a Page's Sections, in the Sections' order: each one's first Plan, then the Plan Boards joined to it. One look at the Boards for them all (the Plan is the Page's: store/planShowing.ts). */
+export function getSectionsPlanIds(sections: readonly JournalEntry[]): string[] {
+  const boards = cache.journalEntries.filter(e => !e.deletedAt && e.pageType === 'board').sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+  const out: string[] = [];
+  for (const page of sections) {
+    const first = page.planBoardId && boards.some(b => b.id === page.planBoardId) ? [page.planBoardId] : [];
+    const joined = boards.filter(e => (wholeLinkTo(page, e.id) || wholeLinkTo(e, page.id)) && isPlanKind(e)).map(e => e.id);
+    for (const id of [...first, ...joined]) if (!out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
 // A Page's Plans, the first one first, then the others by the day each was made. One pass over the store.
 export function getPagePlanIds(pageId: string): string[] {
   const page = liveRow(pageId);
