@@ -173,6 +173,7 @@ import { presetBoxes } from '../reorg/backMenu/planPresetOps';
 import { docOfPage, partOfRow } from '../reorg/backMenu/planPart';
 import { getBoardScale, useBoardScale } from '../flux3/boardZoom';
 import { heldLand, planPlaces, signBox } from '../store/placeSigns';
+import { useRoomTurns } from '../studio/map/useRoomTurns';
 import { placesOn } from '../store/peoplePickers';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
@@ -1183,6 +1184,7 @@ export function BoardEditor({ id }: { id: string }) {
   const strokesRef = useRef<Stroke[]>([]);   // her pen's strokes as they are now, for a brush's Undo
   strokesRef.current = boardStrokes;
   const [terrainOpen, setTerrainOpen] = useState(false);   // Randomize Terrain's tray
+  useRoomTurns(terrainOpen || mapTool === 'draw');   // a turn of the room draws the Board again, and so the trays' small pictures (MAPS)
   const boardZoomNow = useBoardScale();   // a place's sign keeps its size on the screen (part F)
   const mapLand = useMapLand({ boxes, boxesRef, setBoxes, kept: (back) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: back }; setCanUndo(true); } });
   const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow, lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
