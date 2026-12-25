@@ -101,7 +101,9 @@ const SETTINGS = {
   'reorg/worldPackFiles.ts': ['name'],               // the name a Page linked to a Card goes by
   'mobile/Companion.tsx': ['name'],                  // (MOBILE-B, Dec 24; Fable, the L118 join) the Page's own name, at the head of the pad she writes on
   'store/pageExport.ts': ['name', 'template'],
-  'store/scriptExport.ts': ['template'],
+  // PARKED (EXPORT, Dec 24; Fable, 10:55 pm: her Fountain file carries each named Section's name, on a section line that never prints, so it comes back named). As it stood:
+  //>'store/scriptExport.ts': ['template'],
+  'store/scriptExport.ts': ['name', 'template'],
   // PARKED (SCRIPT, Dec 24: a play's PDF heads Characters and Setting with each Section's own name). As it stood:
   //>'store/scriptPdf.ts': ['template'],
   'store/scriptPdf.ts': ['name', 'template'],

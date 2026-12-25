@@ -74,9 +74,12 @@ function fountainTitle(t: TitleSheetFields | null): string {
   return out.join('\n');
 }
 
-export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | null, forms: (ScriptForm | undefined)[] = []): string {
+export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | null, forms: (ScriptForm | undefined)[] = [], names: (string | undefined)[] = []): string {
   const blocks: string[] = [];
+  // where a Section has a name, each goes under Fountain's own section line, which never prints (a bare "#" for one with none), so they come back apart and named
+  const named = names.some((n) => n?.trim());
   for (const [at, elements] of sections.entries()) {
+    if (named) blocks.push(`# ${words(oneLine(names[at] ?? ''))}`.trimEnd());
     let speaking = false;                                            // inside a cue's speech: no blank line before its parentheticals and dialogue
     for (const el of elements) {
       const text = said(el, forms[at]);
@@ -157,6 +160,6 @@ export function scriptFile(entryId: string, format: 'fountain' | 'fdx'): ScriptF
   }
   const sections = parts.map(scriptElements), forms = parts.map(scriptFormOf);
   return format === 'fountain'
-    ? { filename: `${name}.fountain`, content: fountainText(sections, title, forms), mime: 'text/plain', titleUnread }
+    ? { filename: `${name}.fountain`, content: fountainText(sections, title, forms, parts.map((p) => p.pageSettings?.name)), mime: 'text/plain', titleUnread }
     : { filename: `${name}.fdx`, content: fdxText(sections, title, forms), mime: 'application/xml', titleUnread };
 }
