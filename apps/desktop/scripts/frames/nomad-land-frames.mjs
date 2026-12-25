@@ -20,7 +20,7 @@ const seeded = async (app) => {
 };
 const away = async (app, w) => { await app.mouseMove(Math.round(w / 2), 6); await sleep(700); };
 const world = async (app, ctx) => { process.env.WS_REORG = '1'; process.env.WS_PLACE = '1'; await app.evalJs(CLEAR); await people['world-room'](app, { ...ctx, theme: 'nomad' }); await sleep(700); };
-const SCENE = (u) => ({ id: 's' + u, heading: { id: 's' + u, t: 'scene', text: u % 2 ? 'EXT. HARBOR - MORNING' : 'INT. KITCHEN - NIGHT' }, body: [['action', 'Water to the third stair. MAREN OAKE counts what floats.'], ['character', 'MAREN'], ['dialogue', 'Eleven.'], ['character', 'JORY'], ['parenthetical', '(from the door)'], ['dialogue', 'Twelve.'], ['action', 'Nobody argues with her about a hull. The sea has gone back to where it is kept.']].map(([t, text], i) => ({ id: `s${u}-${i}`, t, text })) });
+const SCENE = (u) => ({ id: 's' + u, heading: { id: 's' + u, t: 'scene', text: u % 2 ? 'EXT. HARBOR - MORNING' : 'INT. KITCHEN - NIGHT' }, body: [['action', 'Water to the third stair. MAREN OAKE counts what floats.'], ['character', 'MAREN'], ['dialogue', 'Eleven.'], ['character', 'JORY'], ['paren', '(from the door)'], ['dialogue', 'Twelve.'], ['action', 'Nobody argues with her about a hull. The sea has gone back to where it is kept.']].map(([t, text], i) => ({ id: `s${u}-${i}`, t, text })) });
 const SCRIPT = { v: 1, scenes: Array.from({ length: 7 }, (_, u) => SCENE(u)) };
 const menu = async (app, ctx, zone, tab) => { await seeded(app); await app.evalJs("localStorage.setItem('wrizo-mode-page-zp', 'drafting'); null"); await at(app, '#/page/zp', ctx.tone); await app.evalJs(`document.getElementById('wz-${zone}-tab-${tab}')?.click(); null`); await sleep(1500); await away(app, ctx.width); };
 export default {
