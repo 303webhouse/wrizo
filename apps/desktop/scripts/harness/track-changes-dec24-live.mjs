@@ -35,7 +35,9 @@ try {
     await js("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); null");
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 });
-    await js(`window.wrizoCreateJournalPage(${J({ id: 'tc-page', text: PAGE, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page', pageType: 'manuscript' })}); window.wrizoFlushNow(); window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-tc-page', 'drafting'); location.hash = '#/page/tc-page'; null`);
+    // PARKED (EXPORT, Dec 25: Fable, 2:44 am, "Track Changes' switch only in Revise, tracking on in Draft": the walk's Page opens in Revise, where the switch stands). The line as it stood, verbatim:
+    // await js(`window.wrizoCreateJournalPage(${J({ id: 'tc-page', text: PAGE, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page', pageType: 'manuscript' })}); window.wrizoFlushNow(); window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-tc-page', 'drafting'); location.hash = '#/page/tc-page'; null`);
+    await js(`window.wrizoCreateJournalPage(${J({ id: 'tc-page', text: PAGE, createdAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page', pageType: 'manuscript' })}); window.wrizoFlushNow(); window.wrizoTheme.set('machina'); localStorage.setItem('wrizo-mode-page-tc-page', 'revise'); location.hash = '#/page/tc-page'; null`);
     await app.reload();
     await app.waitFor("typeof window.wrizoFlushNow === 'function'", { label: 'the seams again', timeout: 30000 });
     await soft("!!document.querySelector('.forward-only-editor') && !document.querySelector('.wz-splash')"); await sleep(1300);
