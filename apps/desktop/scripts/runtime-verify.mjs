@@ -1076,6 +1076,8 @@ export async function withHarness(scenario, opts = {}) {
     // STORAGE STEP 2 - THE CHECKS STILL READ WHAT REACHED THE DEVICE (Fable, Dec 24): the app's copy lives in IndexedDB; the old keys' reads are answered from the rows it has COMMITTED, and a fresh
     // localStorage.clear() empties the database too. Writes are not shimmed: a raw seed is moved in by the app's own boot (seed through the seams in new files).
     await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source: STORE_SHIM });
+    // THROWAWAY (TUTOR-B's triage; never committed): the two new foot rows of Feedback are opened as they appear, so an older check reads what now stands in them
+    await conn.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "new MutationObserver(() => { document.querySelectorAll('[data-fb-foot] > button[aria-expanded=false]:not([data-shim])').forEach((b) => { b.setAttribute('data-shim', ''); b.click(); }); }).observe(document, { subtree: true, childList: true });" });
     await conn.cdp('Runtime.evaluate', { expression: STORE_SHIM }).catch(() => {});
     // THE ROOM PIN (above): for every document of this tab, and for the one already loading.
     const room = opts.room || process.env.WS_ROOM || 'night';
