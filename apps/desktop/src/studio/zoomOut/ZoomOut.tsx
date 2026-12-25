@@ -60,8 +60,11 @@ export default function ZoomOut({ boardId, wrapRef, onClose }: { boardId: string
   useLayoutEffect(() => {
     const measure = () => { const r = wrapRef.current?.getBoundingClientRect(); if (r) setRect({ left: r.left, top: r.top, width: r.width, height: r.height }); };
     measure();
+    // her Board is away while this stands: Nomad's ground fades in from the sky, and the Board's own Cards and filter must not show through the fade (nomad-board.css)
+    const stage = wrapRef.current?.closest('.desk-frame-stage');
+    stage?.setAttribute('data-board-away', '');
     window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    return () => { window.removeEventListener('resize', measure); stage?.removeAttribute('data-board-away'); };
   }, [wrapRef]);
 
   const headH = step === 2 ? HEAD_H : 0;

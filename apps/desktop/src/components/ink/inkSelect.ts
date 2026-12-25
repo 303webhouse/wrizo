@@ -1,6 +1,7 @@
 import type { MutableRefObject } from 'react';
 import { clampDelta, translateGroup } from '../../store/ink';
-import { boxShape, copySelection, deleteSelection, pickAt, pickInShape, scaleSelection, selectionBox, type Pt, type SelBox } from '../../store/inkSelection';
+import { boxShape, copySelection, deleteSelection, pickAt, pickInShape, scaleSelection, selectionBox, withErasers, type Pt, type SelBox } from '../../store/inkSelection';
+import { groupStrokes, regrouped, ungroupStrokes, withGroups } from '../../store/inkGroup';
 import { handlesOf, withHandle } from '../../store/inkLetter';
 import { canArrange, lineUp, stepOrder, turnSelection, type ArrangeAct, type Paper } from '../../store/inkArrange';
 import type { Stroke } from '../../types';
@@ -50,6 +51,11 @@ export function attachSelect(h: SelectHost): SelectApi {
     const rect = sheet.getBoundingClientRect();
     const w = rect.width || 1;
     return { x: (e.clientX - rect.left) / w, y: (e.clientY - rect.top - inkOriginY(sheet, rect)) / w, w, h: rect.height };
+  };
+  // GROUP: a catch of any of a group takes all of it, and the rubs that lie over the whole
+  const whole = (found: number[]): number[] => {
+    const ink = found.filter((i) => !strokesRef.current[i].eraser), all = withGroups(strokesRef.current, ink);
+    return all.length === ink.length ? found : withErasers(strokesRef.current, all);
   };
   const preview = (): Stroke[] => {
     const g = gesture;
@@ -217,8 +223,8 @@ export function attachSelect(h: SelectHost): SelectApi {
       gesture = null;
       const from = g.path[0];
       const span = Math.max(...g.path.map((q) => Math.hypot(q.x - from.x, q.y - from.y))) * p.w;
-      if (span < TAP) chosen = pickAt(strokesRef.current, from.x, from.y, p.w);
-      else chosen = pickInShape(strokesRef.current, shapeRef.current === 'box' ? boxShape(from, { x: p.x, y: p.y }) : g.path, p.w);
+      if (span < TAP) chosen = whole(pickAt(strokesRef.current, from.x, from.y, p.w));
+      else chosen = whole(pickInShape(strokesRef.current, shapeRef.current === 'box' ? boxShape(from, { x: p.x, y: p.y }) : g.path, p.w));
       show();
       return;
     }
@@ -250,7 +256,7 @@ export function attachSelect(h: SelectHost): SelectApi {
     copy: () => {
       if (!chosen.length || gesture) return;
       const made = copySelection(strokesRef.current, chosen, sheet.getBoundingClientRect().width);
-      commit(made.next, made.indices);
+      commit(regrouped(made.next, made.indices), made.indices);   // a copy of a group is a group of its own
     },
     remove: () => {
       if (!chosen.length || gesture) return;
@@ -262,6 +268,7 @@ export function attachSelect(h: SelectHost): SelectApi {
     arrange: (act) => {
       if (!chosen.length || gesture) return;
       const strokes = strokesRef.current, w = sheet.offsetWidth || 1;
+      if (act === 'group' || act === 'ungroup') { const to = act === 'group' ? groupStrokes(strokes, chosen) : ungroupStrokes(strokes, chosen); if (to) commit(to, chosen); return; }
       if (act === 'back' || act === 'forward') { const to = stepOrder(strokes, chosen, act, w); if (to) commit(to.next, to.indices); return; }
       const next = act === 'turn' || act === 'flip' ? turnSelection(strokes, chosen, act, w, room(w)) : lineUp(strokes, chosen, act, w);
       if (next) commit(next, chosen);

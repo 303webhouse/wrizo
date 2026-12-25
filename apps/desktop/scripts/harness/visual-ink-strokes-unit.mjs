@@ -24,7 +24,7 @@ const J = (v) => JSON.stringify(v);
 function load(src) {
   const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const m = { exports: {} };
-  new Function('require', 'module', 'exports', out)((p) => { if (/\/mapLines$/.test(p)) return mapLines; throw new Error('unstubbed import ' + p); }, m, m.exports);
+  new Function('require', 'module', 'exports', out)((p) => { if (/\/mapLines$/.test(p)) return mapLines; if (/\/inkAlong$/.test(p)) return { isAlong: () => false, onName: () => false, paintAlong: () => {} }; throw new Error('unstubbed import ' + p); }, m, m.exports);
   return m.exports;
 }
 

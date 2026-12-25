@@ -126,10 +126,13 @@ import { fileUrl } from '../store/files';
 import { swatchHomeOf } from '../store/inkSwatchHome';
 import { BoardLetterWords } from './board/BoardLetters';
 import { dropBlankNotes, newSheet, notesOf, sheetOf, withNotes } from '../store/inkSheet';
+import { sheetBefore } from '../store/boardSheets';
+import { PlayBoard } from './animatic/PlayBoard';
 import { useReorgPiece } from '../reorg/themeGate';
 import { isNomad } from '../nomad/flag';
 import { NomadThread } from '../nomad/thread';
 import { CardLines, cardLook, ShapeStrip } from '../nomad/cardShapes';
+import { cardsOnDrawings } from '../store/onDrawing';
 import { TurnHandle } from './board/CardTurnHandle';
 import { canShape, canTurn, cardTurnOf, drawnShape, drawnTurn, handlePoint, keptOnBoard, SHAPE_ASPECT, turnedCorners, withCardShape, withCardTurn, type CardShape } from '../store/cardShape';
 import { shapeWidthPx, shapeLeastPx } from './board/shapeFit';
@@ -1193,6 +1196,7 @@ export function BoardEditor({ id }: { id: string }) {
   // a Person's Portrait and a House's mark at the left of their Cards (reorg/boardFace.tsx): read once for the Board's Cards as they stand, never at a drag's every frame
   const faces = useMemo(() => boardFaces(boxes, id), [boxes, id]);
   const meanings = useMemo(() => boardMeanings(boxes), [boxes]);
+  const onDrawing = useMemo(() => (theme === 'nomad' ? cardsOnDrawings(liveBoxes(boxes)) : null), [boxes, theme]);   // Nomad's Cards have no paper: by night their words take the day's ink on a drawing's cream
 
   if (!initialEntry) return null;
 
@@ -1665,6 +1669,7 @@ export function BoardEditor({ id }: { id: string }) {
               data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined}
               data-sheet={sheetOf(box) ?? undefined}
               data-kind={box.kind}
+              data-on-drawing={onDrawing?.has(box.id) ? '' : undefined}
               {...look.marks}
               data-selected={selected ? 'true' : 'false'}
               data-grouped={box.groupId ? 'true' : 'false'}
@@ -1847,7 +1852,7 @@ export function BoardEditor({ id }: { id: string }) {
       {/* Board zoom in Arbor and Machina (Nov 24): Flux's camera and a small bar over the frame's corner; it renders nothing in any other theme */}
       <BoardZoom wrapRef={wrapRef} canvasRef={canvasRef} boardId={id} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 1} />
       {/* past the Board's own outer limit: her Project, then every Project (MOBILE-B; fetched at the first step) */}
-      <BoardZoomOut key={`past-${id}`} boardId={id} wrapRef={wrapRef} enabled={!isSystemBoard && theme !== 'nomad'} />
+      <BoardZoomOut key={`past-${id}`} boardId={id} wrapRef={wrapRef} enabled={!isSystemBoard} />
       {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><TerrainTray key={id} open={terrainOpen} start={sceneKind(mapLand.held) ?? 'land'} night={!!darkSheetInk(canvasRef.current)} look={mapLand.tried ?? mapLand.look} view={mapLand.view} onShut={() => setTerrainOpen(false)} zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 4}
         words={{ door: t('terrainDoor'), more: t('terrainMore'), keep: t('terrainKeep'), back: t('terrainBack'), tag: t('terrainTag'), close: t('terrainClose'), shapes: { coast: t('terrainCoast'), island: t('terrainIsland'), islands: t('terrainIslands'), inlandSea: t('terrainInlandSea'), headland: t('terrainHeadland') },
           kinds: { land: t('terrainKindLand'), stars: t('terrainKindStars'), town: t('terrainKindTown') }, scenes: { cluster: t('terrainCluster'), arm: t('terrainArm'), rift: t('terrainRift'), chain: t('terrainChain'), ring: t('terrainRing'), harbor: t('terrainHarbor'), river: t('terrainRiver'), crossroads: t('terrainCrossroads'), hill: t('terrainHill'), castle: t('terrainCastle') } }}
@@ -1982,6 +1987,7 @@ export function BoardEditor({ id }: { id: string }) {
           key={popupBox.id}
           shape={sheetOf(popupBox)!}
           strokes={popupBox.strokes ?? NO_STROKES}
+          ghost={sheetBefore(boxes, popupBox.id)}
           historyKey={`${id}:${popupBox.id}`}
           swatchEntry={{ entryId: id, boxId: popupBox.id }}
           section={besideSection ? getJournalEntry(besideSection) ?? undefined : undefined}
@@ -2097,6 +2103,8 @@ export function BoardEditor({ id }: { id: string }) {
     >
       {/* W1 - "Show as" replaces the three view tabs (components/ShowAs.tsx): icons first, the word on hover; a Board offers four views, a Book (the Journal) two. */}
       {(!isSystemBoard || boardKind === 'book') && <ShowAs kind={boardKind} deck={deckBoard} narrow={narrowBoard} table={tableHere} chart={chartHere} web={webHere} current={boardMode} onPick={setBoardMode} />}
+      {/* a Board that plays (PRESETS-B): only where it holds two or more Sheets */}
+      {!isSystemBoard && <PlayBoard key={id} cards={boxes} selectedId={selectedId} name={() => boardName(getJournalEntry(id)?.text, t('reorgUntitled'))} />}
       <button
         type="button"
         className="board-door"
@@ -2244,7 +2252,7 @@ export function BoardEditor({ id }: { id: string }) {
     ? {
         instrument: { value: inkNow, onChange: setBoardInstrument },
         inkOptions: inkNow === 'ink'
-          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet, lettering: true, swatchEntry: { entryId: id } }
+          ? { pen: boardPen, onPick: (n: Partial<InkPen>) => setBoardPen((p) => ({ ...p, ...n })), eraserArmed: boardEraser, onToggleEraser: () => setBoardEraser((a) => !a), sheet: () => boardInkRef.current ?? canvasRef.current, onNewSheet, lettering: true, names: namedKind === 'map', swatchEntry: { entryId: id } }
           : undefined,
       }
     : {};

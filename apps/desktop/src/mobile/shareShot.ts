@@ -13,7 +13,7 @@ export interface Shot { files: File[]; /** how many pictures it came to, before 
 interface Op { top: number; bottom: number; whole?: boolean; paint: (ctx: CanvasRenderingContext2D) => void }
 
 // (and what stays home: `.mc-noshare`, the lines from her Pages on a person's or a place's page. They are her manuscript; a friend who asks what someone looks like is not handed them. Fable, Dec 24, 4:24 pm)
-const CONTROLS = '.mc-aloud, .mc-share, .mc-seg, .mc-showas, .mc-oncomputer, .mc-marksmoved, .mc-sheet, .mc-noshare';
+const CONTROLS = '.mc-aloud, .mc-share, .mc-seg, .mc-showas, .mc-oncomputer, .mc-marksmoved, .mc-sheet, .mc-noshare, .mc-markbar';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Her pictures may still be on their way: wait for them (a while), and count those that never come. */

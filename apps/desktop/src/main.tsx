@@ -56,6 +56,7 @@ import { installDropGuard } from './store/dropGuard';
 // NOMAD'S ROOM (src/nomad/mount.tsx; Fable's build brief, Dec 1): loaded only on a device that asked for Nomad (?nomad=1, store/nomadGate.ts), at boot when Nomad is the theme or the first time she switches to it.
 // On every other device this chunk is never fetched and nothing of Nomad runs.
 import { NOMAD_GATE } from './store/nomadGate';
+import { showingKept } from './store/showingMark';
 import { isNomad } from './nomad/flag';
 // STORAGE STEP 2: nothing of the app starts, and nothing is drawn, before the device's copy is in the cache (store/persistence/core.ts). The first boot after the move never shows an empty app.
 import { onStoreSlow, storageReady } from './store/persistence/core';
@@ -90,4 +91,6 @@ const start = (): void => {
   );
 };
 
-(window as unknown as { wrizoReady?: Promise<void> }).wrizoReady = (onStoreSlow(storeUnreadable), storageReady.then(() => { storeAnswered(); start(); }, storeUnreadable));
+// HAND OVER (MOBILE-B; Fable, Dec 24, 4:14 pm: "a few lines, read before anything is drawn"): while this phone is in a reader's hands, the front door goes back to the reader's page (mobile/handOver.ts). Nothing of hers is opened first.
+if (showingKept()) window.location.replace('/m/');
+else (window as unknown as { wrizoReady?: Promise<void> }).wrizoReady = (onStoreSlow(storeUnreadable), storageReady.then(() => { storeAnswered(); start(); }, storeUnreadable));

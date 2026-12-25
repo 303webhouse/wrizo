@@ -201,7 +201,7 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
                 </button>
                 {r.kind === 'table' && r.section === entryId && (
                   <button type="button" className="wz-fig-more" data-figure-open="" aria-label={t('figuresOpen')} title={t('figuresOpen')} onMouseDown={holdFocus}
-                    onClick={() => { const nth = tableNthAt(r.start); if (nth !== null) setCell({ nth, r: -1, c: 0, editing: false }); else go(r); }}>›</button>
+                    onClick={(e) => { const nth = tableNthAt(r.start); if (nth !== null) setCell({ nth, r: -1, c: 0, editing: e.detail === 0 }); else go(r); }}>›</button>
                 )}
                 {r.kind === 'chart' && r.section === entryId && (
                   <button type="button" className="wz-fig-more" data-figure-open="" aria-label={t('figuresOpen')} title={t('figuresOpen')} onMouseDown={holdFocus}

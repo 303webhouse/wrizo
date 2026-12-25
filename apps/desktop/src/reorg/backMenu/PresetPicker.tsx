@@ -12,6 +12,8 @@ import { NotesPresetWindow } from './NotesPresetWindow';
 import { notesDoor } from './notesDoor';
 import { useNoAi } from '../../store/noAi';
 import { INSIDE_GLYPH, PresetInside } from './PresetInside';
+import { triggerDownload } from '../../store/download';
+import type { Brought } from './presetFile';
 import { noteDoor } from '../../store/alphaRecord';
 import { DECKS } from '../../decks/library';
 import { PRESETS, presetParts } from '../docKinds';
@@ -40,6 +42,8 @@ const DOORS: [PickerDoor, DeskTermId, string][] = [
 const Glyph = ({ d }: { d: string }) => <svg className="wz-pfs-glyph" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.1"><path d={d} /></svg>;
 const SHOWN_LINES = 7;
 
+const FILE_OUT = 'M7 2v7M4 6.5L7 9.5l3-3M2.5 12h9';
+const FILE_IN = 'M7 9.5v-7M4 5l3-3l3 3M2.5 12h9';
 const MineGlyph = () => <Glyph d="M2 1.5h10v11H2zM4.5 4.5h5M4.5 7h5M4.5 9.5h2.5" />;
 
 const linesOf = (p: MyPreset): { level: number; length: number; colour?: string }[] =>
@@ -109,13 +113,19 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
   const insideRef = useRef(inside);
   insideRef.current = inside;
   const [full, setFull] = useState(false);   // a Duplicate that found no room
+  // A PRESET AS A FILE (Fable, Dec 24, wave four 5.3): the file read, shown whole, and added only on her press; a refusal or an arrival is said in one line
+  const [coming, setComing] = useState<Brought | null>(null);
+  const comingRef = useRef(coming);
+  comingRef.current = coming;
+  const [said, setSaid] = useState<string | null>(null);
+  const filed = useRef<HTMLInputElement | null>(null);
   const field = useRef<HTMLInputElement | null>(null);
   const root = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const was = document.activeElement as HTMLElement | null;
     field.current?.focus();
     const key = (e: KeyboardEvent): void => {
-      if (editingRef.current || insideRef.current) return;
+      if (editingRef.current || insideRef.current || comingRef.current) return;
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (renamingRef.current) { renamingRef.current = null; setRenaming(null); } else onClose(); return; }
       if (e.key !== 'Tab' || !root.current) return;
       const items = [...root.current.querySelectorAll<HTMLElement>('input, button:not(:disabled)')];
@@ -211,8 +221,28 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
     setRenaming(null);
   };
   const named = (word: DeskTermId, name: string): string => t(word).replace('{name}', () => name);
+  const saveFile = async (x: Shown): Promise<void> => {
+    const file = await import('./presetFile');
+    triggerDownload(file.presetFileName(nameOf(x)), file.presetFileText(x.project ? 'project' : x.board ? 'board' : 'page', nameOf(x), x.project ?? x.board ?? x.preset), 'application/json');
+  };
+  const takeIn = async (input: HTMLInputElement): Promise<void> => {
+    const chosenFile = input.files?.[0];
+    input.value = '';   // the same file may be chosen again
+    if (!chosenFile) return;
+    const file = await import('./presetFile');
+    if (chosenFile.size > file.FILE_MAX) { setSaid(t('myPresetTooBig')); return; }
+    const got = file.readPresetFile(await chosenFile.text());
+    if (got) setComing(got); else setSaid(t('myPresetNotOne'));
+  };
+  const addComing = (): void => {
+    if (!coming) return;
+    const done = coming.kind === 'page' ? savePreset(coming.name, coming.shape) : coming.kind === 'board' ? saveBoardPreset(coming.name, coming.shape) : saveProjectPreset(coming.name, coming.shape);
+    setComing(null);
+    if (!done.ok) { setFull(true); return; }
+    setPicked(done.id); setGone(null); setQuery(''); setSaid(named('myPresetBrought', coming.name));
+  };
   const act = (what: string, word: DeskTermId, name: string, path: string, id: string, run: () => void) => (
-    <button type="button" className={`wz-mine-act wz-mine-act--${what}`} {...{ [`data-mine-${what}`]: id }} aria-label={named(word, name)} data-tip={named(word, name)} onClick={() => { setFull(false); run(); }}>
+    <button type="button" className={`wz-mine-act wz-mine-act--${what}`} {...{ [`data-mine-${what}`]: id }} aria-label={named(word, name)} data-tip={named(word, name)} onClick={() => { setFull(false); setSaid(null); run(); }}>
       <Glyph d={path} />
     </button>
   );
@@ -262,6 +292,8 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
           <div className="wz-mine-main">
             <div className="wz-mine-headrow">
               <div className="wz-pfs-colhead">{t('myPresets')}</div>
+              <button type="button" className="wz-pfs-btn wz-mine-new" data-mine-bring="" style={{ marginLeft: 'auto' }} onClick={() => { setFull(false); setSaid(null); filed.current?.click(); }}><Glyph d={FILE_IN} />{t('myPresetBringIn')}</button>
+              <input ref={filed} type="file" accept=".wrizo-preset" hidden data-mine-chooser="" onChange={(e) => { void takeIn(e.currentTarget); }} />
               {!projects && boards !== 'only' && <button type="button" className="wz-pfs-btn wz-mine-new" data-mine-new="" onClick={() => { setFull(false); setEditing({ id: null, preset: null }); }}><Glyph d="M7 2.5v9M2.5 7h9" />{t('myPresetNew')}</button>}
               {!projects && boards !== 'only' && road && <button type="button" className="wz-pfs-btn wz-mine-new" data-mine-notes="" onClick={() => { setFull(false); setEditing({ id: null, preset: null, notes: true }); }}><Glyph d="M7 1.5l1.3 4.2L12.5 7l-4.2 1.3L7 12.5 5.7 8.3 1.5 7l4.2-1.3z" />{t('notesDoor')}</button>}
             </div>
@@ -289,6 +321,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
                         <span className="wz-mine-acts">
                           {act('inside', 'myPresetInside', project.name, INSIDE_GLYPH, id, () => setInside(x))}
                           {act('rename', 'myPresetRename', project.name, 'M9.5 2l2.5 2.5L5 11.5H2.5V9z', id, () => setRenaming({ id, name: project.name }))}
+                          {act('file', 'myPresetSaveFile', project.name, FILE_OUT, id, () => void saveFile(x))}
                           {act('copy', 'myPresetCopy', project.name, 'M4.5 4.5h8v8h-8zM2 9.5V2h7.5', id, () => duplicate(x))}
                           {act('delete', 'myPresetDelete', project.name, 'M2.5 3.5h9M5.5 3.5v-2h3v2M3.5 3.5l.6 9h5.8l.6-9M5.8 6v4M8.2 6v4', id, () => remove(x))}
                         </span>
@@ -320,6 +353,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
                         <span className="wz-mine-acts">
                           {act('inside', 'myPresetInside', board.name, INSIDE_GLYPH, id, () => setInside(x))}
                           {act('rename', 'myPresetRename', board.name, 'M9.5 2l2.5 2.5L5 11.5H2.5V9z', id, () => setRenaming({ id, name: board.name }))}
+                          {act('file', 'myPresetSaveFile', board.name, FILE_OUT, id, () => void saveFile(x))}
                           {act('copy', 'myPresetCopy', board.name, 'M4.5 4.5h8v8h-8zM2 9.5V2h7.5', id, () => duplicate(x))}
                           {act('delete', 'myPresetDelete', board.name, 'M2.5 3.5h9M5.5 3.5v-2h3v2M3.5 3.5l.6 9h5.8l.6-9M5.8 6v4M8.2 6v4', id, () => remove(x))}
                         </span>
@@ -345,6 +379,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
                   {chosen?.id === id && (
                     <span className="wz-mine-acts">
                       {act('edit', 'myPresetEdit', preset.name, 'M9.5 2l2.5 2.5L5 11.5H2.5V9z', id, () => setEditing({ id, preset }))}
+                      {act('file', 'myPresetSaveFile', preset.name, FILE_OUT, id, () => void saveFile(x))}
                       {act('copy', 'myPresetCopy', preset.name, 'M4.5 4.5h8v8h-8zM2 9.5V2h7.5', id, () => duplicate(x))}
                       {act('delete', 'myPresetDelete', preset.name, 'M2.5 3.5h9M5.5 3.5v-2h3v2M3.5 3.5l.6 9h5.8l.6-9M5.8 6v4M8.2 6v4', id, () => remove(x))}
                     </span>
@@ -360,6 +395,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
               </div>
             )}
             {full && <p className="wz-mine-held" role="alert" data-mine-full="">{t('myPresetFull')}</p>}
+            {said && <p className="wz-mine-held" role="status" data-mine-said="">{said}</p>}
             <PresetsHeldNote className="wz-mine-held" />
             <div className="wz-pfs-foot wz-mine-foot">
               <span className="wz-pfs-footnote" data-mine-sum="">{chosen ? (chosen.project ? projectSentence(chosen.project) : chosen.board ? boardSentence(chosen.board) : sentence(chosen.preset)) : ''}</span>
@@ -374,6 +410,9 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
     document.body,
   )}
   {inside && (inside.project || inside.board) && <PresetInside project={inside.project} board={inside.board} line={inside.project ? projectLine(inside.project) : cardsLine(inside.board!)} onClose={() => setInside(null)} />}
+  {coming?.kind === 'page' && <PresetInside page={{ kind: 'page', name: coming.name, made: '', ...coming.shape }} line={kindLine({ kind: 'page', name: coming.name, made: '', ...coming.shape })} onClose={() => setComing(null)} onAdd={addComing} />}
+  {coming?.kind === 'board' && <PresetInside board={{ kind: 'board', name: coming.name, made: '', ...coming.shape }} line={cardsLine({ kind: 'board', name: coming.name, made: '', ...coming.shape })} onClose={() => setComing(null)} onAdd={addComing} />}
+  {coming?.kind === 'project' && <PresetInside project={{ kind: 'project', name: coming.name, made: '', ...coming.shape }} line={projectLine({ kind: 'project', name: coming.name, made: '', ...coming.shape })} onClose={() => setComing(null)} onAdd={addComing} />}
   {editing && !editing.notes && <PresetEditor id={editing.id} preset={editing.preset} onClose={() => setEditing(null)} onSaved={(id) => { setEditing(null); setPicked(id); setGone(null); setQuery(''); }} />}
   {editing?.notes && road && <NotesPresetWindow road={road} onClose={() => setEditing(null)} onSaved={(id) => { setEditing(null); setPicked(id); setGone(null); setQuery(''); }} onNewPreset={() => setEditing({ id: null, preset: null })} />}
   </>);

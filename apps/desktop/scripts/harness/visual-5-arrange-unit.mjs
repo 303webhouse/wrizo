@@ -22,7 +22,7 @@ const read = (p) => { try { return fs.readFileSync(new URL(p, import.meta.url), 
 function load(src, stubs = {}) {
   const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
   const m = { exports: {} };
-  new Function('require', 'module', 'exports', out)((p) => { if (stubs[p]) return stubs[p]; throw new Error('unstubbed import ' + p); }, m, m.exports);
+  new Function('require', 'module', 'exports', out)((p) => { if (stubs[p]) return stubs[p]; if (/\/inkAlong$/.test(p)) return { isAlong: () => false, onName: () => false, paintAlong: () => {} }; throw new Error('unstubbed import ' + p); }, m, m.exports);
   return m.exports;
 }
 
@@ -32,7 +32,8 @@ const marks = { readLead: () => ({ tokens: [], length: 0 }), stripLine: (s) => s
 const L = load(read('../../src/store/inkLetter.ts'), { './ink': I, './inkShape': Sh, './markRuns': marks });
 const S = load(read('../../src/store/inkSelection.ts'), { './ink': I });
 const SRC = read('../../src/store/inkArrange.ts');
-const stubs = { './ink': I, './inkShape': Sh, './inkLetter': L, './inkSelection': S };
+const G = load(read('../../src/store/inkGroup.ts'));   // Group (Dec 24): what she made one lines up as one
+const stubs = { './ink': I, './inkShape': Sh, './inkLetter': L, './inkSelection': S, './inkGroup': G };
 
 const W = 1000;
 const PAPER = { minX: 0, maxX: 1, minY: 0, maxY: 1.4 };
@@ -222,7 +223,8 @@ function run(A) {
       lone: q([a], [0]), under: q([a, b], [0]), over: q([a, b], [1]), apart: q([a, c], [0, 1]), caption: q([letter('caption', 0.2, 0.2, 0.5, 0.3)], [0]),
       box: q([shape('box', 0.2, 0.2, 0.5, 0.3)], [0]), tall: q([line(0.1, 0.05, 0.1, 1.3)], [0]), none: q([a], []),
     };
-    const want = { lone: 'turn flip', under: 'turn flip forward', over: 'turn flip back', apart: 'turn flip line', caption: '', box: 'turn', tall: 'flip', none: '' };
+    // PARKED (Dec 24, Group): ... apart: 'turn flip line' - two things taken can now be made one
+    const want = { lone: 'turn flip', under: 'turn flip forward', over: 'turn flip back', apart: 'turn flip line group', caption: '', box: 'turn', tall: 'flip', none: '' };
     const wrong = Object.keys(want).filter((k) => got[k] !== want[k]);
     return { pass: !wrong.length, detail: wrong.length ? Object.fromEntries(wrong.map((k) => [k, got[k]])) : '' };
   });

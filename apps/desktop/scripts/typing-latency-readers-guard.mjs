@@ -172,6 +172,7 @@ const HOST_CLASSIFIED = [
   ['store/draftDecoration.ts', 'const guardText = el.lastElementChild?.firstChild', 'Draft\'s end guard, not Free Write'],
   ['components/MarksBar.tsx', 'const nextRow = (r: Element)', 'the bar over a selection, in Draft: the next row, over a chunk\'s edge too; Free Write has no such bar'],
   ['reorg/character/CharacterScreen.tsx', 'family.children', 'a person\'s children, a list of Cards: not the page at all'],
+  ['reorg/TrackSigns.tsx', 'layer.current?.children', 'Track Changes\' own layer of signs, over the page and never in it; not in Free Write'],
   ['reorg/readAloud/ReadRow.tsx', "[...built.children] as HTMLElement[]", 'Read Aloud on a Section that builds itself ([data-built-list]): its rows, never the editor; not offered in Free Write'],
 ];
 const hostReads = [];

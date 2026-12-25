@@ -15,7 +15,7 @@ import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/vo
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTheme } from '../store/theme';
 import { flushNow } from '../store/persistence';
-import { characterOn, characterPath, fromCharacter, goingIn } from './character/door';
+import { characterPath, fromCharacter, goingIn, screenOn } from './character/door';
 import { openSplit, splitPageNow } from './split/splitStore';
 import type { Box, CardFieldDef } from '../types';
 
@@ -31,6 +31,8 @@ export interface CardFieldsProps {
   boards?: () => OtherBoard[];
   /** a question for each empty line, where the screen asks them all (the Character screen) */
   asks?: Readonly<Record<string, string>>;
+  /** a Seat that opens the Place's own screen (the Character screen's House; house-place-brief-dec24.md) */
+  go?: (boardId: string, cardId: string) => void;
 }
 
 const NEW = ' new';
@@ -69,7 +71,7 @@ function NameInput({ name, label, onName, className, onFocus, onDone }: { name: 
   );
 }
 
-export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, asks }: CardFieldsProps & { boardId: string; face?: boolean }) {
+export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, asks, go }: CardFieldsProps & { boardId: string; face?: boolean }) {
   const rolled = !!useTriedShape() && faceKind(boxes, card) === 'person';
   const { t } = useDeskLexicon();
   const kinds = kindsOn(boxes);
@@ -114,8 +116,8 @@ export function CardFacts({ boxes, card, apply, pages, boards, boardId, face, as
             : <dt>{row.name}</dt>}
           <dd>
             {face && row.type === 'link' && !(row.value && typeof row.value === 'object')
-              ? <span className="wz-cf-empty"><CardMark mark={markOf(row, boxes)} /><FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} asks={asks} /></span>
-              : <FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} asks={asks} />}
+              ? <span className="wz-cf-empty"><CardMark mark={markOf(row, boxes)} /><FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} asks={asks} go={go} /></span>
+              : <FieldValue row={row} boxes={boxes} card={card} apply={apply} pages={pages} boards={boards} boardId={boardId} face={face} asks={asks} go={go} />}
           </dd>
         </div>
       ))}
@@ -183,7 +185,7 @@ function PlacePick({ row, boxes, card, apply, boards, boardId, name, ask }: Card
   );
 }
 
-function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face, asks }: CardFieldsProps & { row: CardFieldRow; boardId: string; face?: boolean }) {
+function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face, asks, go }: CardFieldsProps & { row: CardFieldRow; boardId: string; face?: boolean }) {
   const { t } = useDeskLexicon();
   const name = row.name ?? t('cardFieldPlain');
   const asked = useAsked(card.id, row.id), ask = asks?.[row.id] ?? asked;   // What Did You Leave Open? (reorg/LeftOpenRow.tsx): a grey question in an empty line, never her words
@@ -208,7 +210,9 @@ function FieldValue({ row, boxes, card, apply, pages, boards, boardId, face, ask
         {picture && !target.gone && <Thumb file={picture} label={target.name} />}
         {isKept(row.value) && <span className="wz-cf-kept"><KeptFigure value={row.value} head /></span>}
         <span className="wz-cf-line">
-          <span className="wz-cf-link" data-card-link="" data-gone={target.gone ? '' : undefined} title={face ? target.name : undefined}>{picture && target.name === '—' ? t('cardFieldPicture') : target.name}</span>
+          {go && row.id === 'seat' && !target.gone && 'b' in row.value && row.value.b
+            ? <button type="button" className="wz-cf-link wz-cf-go" data-card-link="" title={target.name} onClick={() => go((row.value as { e: string }).e, (row.value as { b: string }).b)}>{target.name}</button>
+            : <span className="wz-cf-link" data-card-link="" data-gone={target.gone ? '' : undefined} title={face ? target.name : undefined}>{picture && target.name === '—' ? t('cardFieldPicture') : target.name}</span>}
           {words !== null && <span className="wz-cf-length"><span aria-hidden="true">· </span><span data-cf-words="">{t(words === 1 ? 'reorgWordsOne' : 'reorgWordsMany').replace('{n}', () => words.toLocaleString('en-US'))}</span></span>}
         </span>
         <button type="button" className="wz-cf-icon" aria-label={t('cardFieldClear').replace('{name}', () => name)} title={t('cardFieldClear').replace('{name}', () => name)}
@@ -277,7 +281,7 @@ export function CardFace({ boxes, card, apply, boardId }: { boxes: Box[]; card: 
   const tried = useTriedShape();   // a shape tried on from the tray (Silhouettes): her own picture is back the moment she points away
   // the way to her whole screen (reorg/character/): a small mark at the portrait's corner, where the theme is dressed for it
   const theme = useTheme(), navigate = useNavigate(), { pathname } = useLocation();
-  const full = kind === 'person' && characterOn(theme) && (
+  const full = !!kind && screenOn(kind, theme) && (
     <button type="button" className="wz-cf-full" data-card-full="" aria-label={t('whoFull')} title={t('whoFull')} onClick={(e) => { flushNow(); const at = splitPageNow(); if (at) { openSplit(at, { entryId: fromCharacter(boardId, card.id) }); return; } goingIn(pathname, e.currentTarget.parentElement); navigate(characterPath(boardId, card.id)); }}>
       <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.500 2.500h4v4M13.500 2.500 9 7M6.500 13.500h-4v-4M2.500 13.500 7 9" /></svg>
     </button>

@@ -1,0 +1,24 @@
+/* TRACK CHANGES ON HER PAGE (TRUST; reorg/TrackSigns.tsx; the Wrizors' track-changes-look-dec24.md). Beside the words, never in them; no press is taken. A change is in pencil: orange is hers, green the app's,
+   blue, rose and stone her Marks, so a change is told by its shape. The pencil by the page's tone (3.4 to 1 or better on both: their measure). */
+.wz-tsigns{ position:fixed; left:0; top:0; width:0; height:0; z-index:39; pointer-events:none; --pencil:#55616B; --line:2px; }
+[data-page="dark"] .wz-tsigns{ --pencil:#AEB9C2; }
+@media (max-width: 1599px){ .wz-tsigns{ --line:1.6px; } }
+.wz-tsign{ position:fixed; box-sizing:border-box; }
+.wz-tsign-open{ border-top:var(--line) solid var(--pencil); border-left:var(--line) solid var(--pencil); }
+.wz-tsign-shut{ border-bottom:var(--line) solid var(--pencil); border-right:var(--line) solid var(--pencil); }
+.wz-tsign-over{ background:var(--pencil); clip-path:polygon(100% 0, 100% 100%, 0 100%); }
+.wz-tsign-gone{ background:var(--pencil); clip-path:polygon(50% 0, 100% 100%, 0 100%); }
+.wz-tsign-line{ background:var(--pencil); }
+
+/* in Revise a press on ▲ or ◢ opens the words that were there; the one open is in orange, as an open Comment is */
+.wz-tsign-hit{ pointer-events:auto; padding:0; border:0; background:none; cursor:pointer; }
+.wz-tsign-hit > span{ pointer-events:none; }
+.wz-tsign-lit{ --pencil:#C4761A; }
+.wz-tbox{ position:fixed; box-sizing:border-box; z-index:72; width:420px; max-width:calc(100vw - 16px); padding:10px 12px 12px; pointer-events:auto; background:var(--desk-ground); border:1px solid var(--ink-border-strong); box-shadow:0 8px 24px rgba(0,0,0,.4); color:var(--text-hi); font-family:var(--font-ui); font-size:15px; }
+.wz-tbox-head{ display:flex; align-items:center; justify-content:space-between; color:var(--text-mid); letter-spacing:.06em; }
+.wz-tbox-head button{ padding:0 4px; background:none; border:0; color:var(--text-mid); font-size:1.2em; cursor:pointer; }
+.wz-tbox-words{ max-height:40vh; overflow:auto; margin:6px 0 10px; white-space:pre-wrap; font-size:18px; line-height:1.45; }
+.wz-tbox-acts{ display:flex; gap:8px; }
+.wz-tbox-acts button{ min-height:30px; padding:0 12px; cursor:pointer; font:inherit; color:var(--text-hi); background:color-mix(in srgb, var(--text-hi) 10%, transparent); border:1px solid transparent; }
+.wz-tbox-acts .wz-tbox-main{ color:var(--desk-ground); background:var(--text-hi); }
+@media (max-width: 1599px){ .wz-tbox{ width:290px; font-size:12px; } .wz-tbox-words{ font-size:14px; } }

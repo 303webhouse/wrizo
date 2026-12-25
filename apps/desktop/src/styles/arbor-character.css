@@ -198,3 +198,44 @@
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-cast{ margin:0; background-size:100% 34px, 100% 34px, auto; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-tray.wz-dice-tray{ --ppl-h:110px; --ppl-edge:4px; height:auto; }
 :root[data-arbor2][data-theme='plateau'] .wz-who.beside .wz-who-tray :is(.wz-dice-body, .wz-dice-end){ padding:3px 8px; gap:6px; }
+
+/* ======== A HOUSE AND A PLACE IN ARBOR (house-place-brief-dec24.md; POLISH): the House stands along one long plate with a plain rule, its sign on the sheet's own plate; a Place's foot is the parchment map unrolled ======== */
+:root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='house']:not(.beside){ grid-template-rows:minmax(0,1fr) 500px; }
+:root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='place']:not(.beside){ grid-template-columns:clamp(660px, 36vw, 920px) minmax(0,1fr) clamp(440px, 31.7vw, 812px); grid-template-rows:690px minmax(0,1fr); }
+:root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='place']:not(.beside):not(:has(.wz-who-land)){ grid-template-rows:minmax(0,1fr) 0; }
+/* the long plate: the sheet's parchment, one ruled line where everybody stands, their names and years on it */
+:root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='house'] > .wz-who-cast{ --floor:74px; border:1px solid #6B4F2C; border-radius:3px; box-shadow:0 8px 22px rgba(0,0,0,.45); background:
+    linear-gradient(#5A4128, #5A4128) 18px calc(100% - var(--floor)) / calc(100% - 36px) 2px no-repeat, linear-gradient(#F3E8CB, #E6D4AA); }
+:root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='house'].beside > .wz-who-cast{ --floor:34px; }
+:root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='house'] .wz-who-castname{ fill:#2A1C0E; }
+:root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='house'] .wz-who-castunder{ font-family:var(--font-chromeLabel, var(--font-ui)); fill:#4A3820; }
+/* the sign on the plate; a picture to every edge, its two tools on their own ground; the empty place's question */
+:root[data-arbor2][data-theme='plateau'] .wz-who-sign{ z-index:1; }
+:root[data-arbor2][data-theme='plateau'] .wz-who-fig:has(> .wz-who-placepic)::before, :root[data-arbor2][data-theme='plateau'] .wz-who-fig:has(> .wz-who-placepic)::after{ display:none; }
+:root[data-arbor2][data-theme='plateau'] .wz-who-fig:has(> .wz-who-placepic) .wz-who-tool, :root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-openmap{ background:#F3E8CB; color:#3B2A18; }
+:root[data-arbor2][data-theme='plateau'] .wz-who-noshape{ z-index:1; font-size:25px; color:#4A3820; }
+/* the map unrolled: a roll at each end */
+:root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='place']:not(.beside) > .wz-who-cast{ margin-top:18px; background:none; }
+:root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-land{ box-shadow:0 10px 24px rgba(0,0,0,.45); }
+:root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-land::before, :root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-land::after{ content:''; position:absolute; z-index:2; top:0; bottom:0; width:22px; pointer-events:none; background:linear-gradient(90deg, #7A5B33, #F3E2B8 42%, #D9C089 66%, #8C6F3A); box-shadow:0 0 14px rgba(0,0,0,.5); }
+:root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-land::before{ left:0; }
+:root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-land::after{ right:0; }
+:root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-openmap{ right:34px; }
+@media (min-width:1600px) and (max-width:2199px){
+  :root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='house']:not(.beside){ grid-template-rows:minmax(0,1fr) 360px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='place']:not(.beside){ grid-template-columns:660px minmax(0,1fr) 520px; grid-template-rows:496px minmax(0,1fr); }
+}
+@media (max-width:1599px){
+  :root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='house']:not(.beside){ grid-template-rows:minmax(0,1fr) 268px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='place']:not(.beside){ grid-template-columns:432px minmax(0,1fr) 360px; grid-template-rows:372px minmax(0,1fr); }
+  :root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='house']:not(.beside) > .wz-who-cast{ --floor:52px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='place']:not(.beside) > .wz-who-cast{ margin-top:12px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who-noshape{ font-size:14px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-land::before, :root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-land::after{ width:14px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who .wz-who-openmap{ right:22px; }
+}
+/* a low window (1707 x 830) keeps room for the words */
+@media (min-width:1600px) and (max-width:2199px) and (max-height:900px){
+  :root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='house']:not(.beside){ grid-template-rows:minmax(0,1fr) 268px; }
+  :root[data-arbor2][data-theme='plateau'] .wz-who[data-who-kind='place']:not(.beside){ grid-template-columns:496px minmax(0,1fr) 440px; grid-template-rows:372px minmax(0,1fr); }
+}

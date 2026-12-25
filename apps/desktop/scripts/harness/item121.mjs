@@ -708,8 +708,11 @@ await withHarness(async (app) => {
     drawerInInkFace.tips === 0 && drawerInInkFace.nibs === 0 && drawerInInkFace.eraser === 1
       && JSON.stringify(drawerInInkFace.swatches) === JSON.stringify(['Walnut', 'Iron', 'Oxblood', 'Sea']),
     JSON.stringify(drawerInInkFace));
-  ok('S10 successor [VISUAL 1a.1]: and the Brushes row of Studio holds the three brushes as drawn glyphs and the three sizes by name',
-    JSON.stringify(drawerInInk.tips) === JSON.stringify(['Pen', 'Pencil', 'Marker'])
+  // PARKED - SUPERSEDED (INK, Dec 24, the brush library: fourteen brushes in five groups; Fable's wave four). The original, verbatim:
+  // ok('S10 successor [VISUAL 1a.1]: and the Brushes row of Studio holds the three brushes as drawn glyphs and the three sizes by name',
+  //   JSON.stringify(drawerInInk.tips) === JSON.stringify(['Pen', 'Pencil', 'Marker'])
+  ok('S10 successor [the brush library]: the Brushes row of Studio holds the fourteen brushes, Line, Paint, Dry, Tone and Letter, each naming itself, and the three sizes by name',
+    JSON.stringify(drawerInInk.tips) === JSON.stringify(['Pen', 'Fine Liner', 'Brush Pen', 'Marker', 'Flat Brush', 'Wash', 'Airbrush', 'Pencil', 'Charcoal', 'Crayon', 'Dot Tone', 'Hatching', 'Broad Nib', 'Sign Pen'])
       && JSON.stringify(drawerInInk.nibs) === JSON.stringify(['Fine', 'Regular', 'Broad']),
     JSON.stringify(drawerInInk));
   // PARKED - SUPERSEDED by VISUAL 1a.2 (Nov 25, [DATA] D1 ruled yes: any size, any colour, see-through): the Brushes row has a size slider and a see-through slider. The original, verbatim:

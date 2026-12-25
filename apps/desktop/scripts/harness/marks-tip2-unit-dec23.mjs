@@ -147,7 +147,7 @@ const MUTANTS = [
   ['the words show in every theme', { '59-marks.css': mut('styles/59-marks.css', '\n.wz-marks-word{ display:none; }\n', '\n.wz-marks-word{ display:inline; }\n') }, /^S10\b/],
   ['the numbers read --wz-t from the page again', { 'MarkNumbers.tsx': mut('components/MarkNumbers.tsx', 'const wz = sizeT(window.innerWidth);', "const wz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--wz-t')) || 0; void sizeT;") }, /^S9\b/],
   ['a Comment\'s words are kept when empty (the key becomes \'\')', { 'markOps.ts': mut('store/markOps.ts', "if (next === '') delete now.note; else now.note = next;", 'now.note = next;') }, /^C2\b/],
-  ['her words are not cut', { 'markOps.ts': mut('store/markOps.ts', 'const next = note.slice(0, NOTE_CAP);', 'const next = note;') }, /^C4\b/],
+  ['her words are not cut', { 'markOps.ts': mut('store/markOps.ts', 'const typed = note.slice(0, NOTE_CAP);', 'const typed = note;') }, /^C4\b/],
   ['the same words write a newer stamp', { 'markOps.ts': mut('store/markOps.ts', "if (!was || (was.note ?? '') === next) return", 'if (!was) return') }, /^C3\b/],
   ['a plain highlight is numbered too', { 'markOps.ts': mut('store/markOps.ts', 'if (isComment(m) && placed[m.id]) out[m.id] = (n += 1);', 'if (placed[m.id]) out[m.id] = (n += 1);') }, /^N1\b|^N4\b/],
   ['a Comment with its words gone keeps its number', { 'markOps.ts': mut('store/markOps.ts', 'if (isComment(m) && placed[m.id]) out[m.id] = (n += 1);', 'if (isComment(m)) out[m.id] = (n += 1);') }, /^N2\b/],

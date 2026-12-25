@@ -40,6 +40,10 @@ const deepFreeze = (o) => { if (o && typeof o === 'object') { Object.values(o).f
 
 // THE CENSUS: every file of src that reads a line's lead (readLead / stripLine) or names a list marker, and the slice that moves it. A file not named here turns the census red.
 const ROADS = {
+  // (TRUST, Dec 24: Track Changes.) It compares her words without their lead, shows a stretch and a Page's name plain, and writes no number and draws no marker
+  'store/track.ts': 'not a marker road: the lead is left out of the words being compared',
+  'reorg/TrackChanges.tsx': 'not a marker road: a row of the list shows a stretch of her words as plain reading (stripLine)',
+  'store/trackCopies.ts': 'not a marker road: a kept copy takes its name from its first words as plain reading (stripLine)',
   'store/markRuns.ts': 'N-0: the reader and the count (this file)',
   'store/listKeys.ts': 'N-1: the keys (the typed "1. ", Enter, Tab and Shift Tab, Start At and Carry On): pure, and the one place the editor asks',
   'store/lineRows.ts': 'N-1: a row\'s counted number is found from the lines above it (numberLabelAt) and set after every write (applyListNumbers)',
@@ -60,6 +64,7 @@ const ROADS = {
   'reorg/TypedTextTab.tsx': 'N-1: the typed Text tab draws the bullets tool where the table puts it (BulletControl, handed in by the Sliver); Numbers is not drawn until the lists\' box (INK)',
   'reorg/pageTypes.ts': 'N-0: round 2 asks for the marker now: a numbered line is a use of the Numbers row, so a type that hides Numbers keeps the tool (the one road that asks before N-1)',
   'reorg/publishing.ts': 'N-2: plain-text and Markdown export write the counted number (the one place a number is written, and only in the file)',
+  'reorg/changesOut.ts': 'N-2: the Export window\'s small page with her changes shown: a numbered line says the label the walk counted, a bulleted one a plain dot',
   'reorg/publishingHtml.ts': 'N-2: the web page builds ol / li, nested by level',
   'store/proseDoc.ts': 'N-2: the document model (blocks) carries a list level for Word and PDF',
   'store/proseDocx.ts': 'N-2: Word: the counted label, a tab and the words, hung at the line\'s level (not Word\'s own count: Start At, Carry On and 1.2.3. are the page\'s)',
@@ -88,6 +93,9 @@ const ROADS = {
   'mobile/phoneMarks.ts': 'N-0: the phone finds a mark by the words that show: it leaves a line\'s lead out of them, the number too, since the phone\'s page draws a numbered list with numbers of its own (Fable, Dec 24, L116)',
   'reorg/readAloud/spoken.ts': 'N-0: Read Aloud says her words, so it leaves a line\'s lead out of what is said, the number\'s marker too (TRUST; Fable, Dec 24, L117)',
   'mobile/phonePage.ts': 'not a marker road: the phone takes a note\'s words as Publish does (stripLine); it writes no number and draws no marker',
+  'mobile/PhoneAppend.tsx': 'not a marker road: the phone shows her last few lines plain over the pad she writes on; it writes no number and draws no marker',   // (Fable, Dec 24, L118)
+  'reorg/TrackSigns.tsx': 'not a marker road: the box over a change says the words that were there, a list\'s dash left out; no number is written and no marker drawn',   // (Fable, Dec 24, L118)
+  'store/track.ts': 'N-0: Track Changes compares her words, so it leaves a line\'s lead out of them, the number\'s marker too: a list renumbered is no change of hers (TRUST; Fable, Dec 24, L118)',
   'reorg/worldPackFiles.ts': 'not a marker road: the World Pack takes a line\'s plain words for its word count and for a picture\'s own words; its files are Word, PDF, a web page and notes, and each of those reads the lists itself',
 };
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : /\.(ts|tsx)$/.test(e.name) ? [path.join(dir, e.name)] : []));
@@ -191,7 +199,8 @@ const censusChecks = () => {
   // PARKED (Fable, Dec 24, L116: the phone's marks leave a line's number out of the words they look for; nothing she sees on the desk changes). The line as it stood:
   //> ok('C: until a road is moved (N-1, N-2) no road but the table asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts'].includes(f)), askers);
   //> parked (Fable, Dec 24, L117: Read Aloud): ok('C: until a road is moved (N-1, N-2) no road but the table (and the phone, to leave a number out of a mark) asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts', 'mobile/phoneMarks.ts'].includes(f)), askers);
-  ok('C: until a road is moved (N-1, N-2) no road but the table (and the phone, to leave a number out of a mark, and Read Aloud, to leave it out of what is said) asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts', 'mobile/phoneMarks.ts', 'reorg/readAloud/spoken.ts'].includes(f)), askers);
+  //> parked (Fable, Dec 24, L118: Track Changes): ok('C: until a road is moved (N-1, N-2) no road but the table (and the phone, to leave a number out of a mark, and Read Aloud, to leave it out of what is said) asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts', 'mobile/phoneMarks.ts', 'reorg/readAloud/spoken.ts'].includes(f)), askers);
+  ok('C: until a road is moved (N-1, N-2) no road but the table (and the phone, to leave a number out of a mark, Read Aloud, to leave it out of what is said, and Track Changes, to leave it out of what is compared) asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts', 'mobile/phoneMarks.ts', 'reorg/readAloud/spoken.ts', 'store/track.ts'].includes(f)), askers);
   return out;
 };
 

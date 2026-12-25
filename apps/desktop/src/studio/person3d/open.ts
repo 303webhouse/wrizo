@@ -14,6 +14,8 @@ export interface PersonView {
   size(w: number, h: number): void;
   draw(): void;
   dress(look: PersonState['picture']): void;
+  /** her as one .glb file, in meters, with her name on it and nothing else (glb.ts) */
+  file(name: string): Uint8Array;
   dispose(): void;
   orbit: { addEventListener(type: 'change', fn: () => void): void; update(): boolean };
 }
