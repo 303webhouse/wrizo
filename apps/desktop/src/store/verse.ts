@@ -3,7 +3,7 @@
 import { readFigures } from './figures';
 
 /** The switch in Page Settings: built and shut. Saving her choice is the one new thing kept (pageSettings.lineNumbers), and it waits for Nick's yes (Fable, Dec 24, 2:04 pm). */
-export const VERSE_SWITCH = false;
+export const VERSE_SWITCH = true;
 
 /** Every how many of her lines a number stands. */
 export const VERSE_EVERY = 5;

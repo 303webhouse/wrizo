@@ -149,7 +149,7 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
       {VERSE_SWITCH && scope !== 'section' && menuTypeOf(entry.id) === 'poem' && (
         <div className="wz-page-setup-row">
           <AppSwitch name="lineNumbers" label={t('verseLineNumbers')} labelClass="wz-page-setup-label" on={current.lineNumbers === true}
-            onPick={(_on) => { /* on Nick's yes, one line: patch({ lineNumbers: _on ? true : undefined }); */ }} />
+            onPick={(_on) => patch({ lineNumbers: _on ? true : undefined })} />
         </div>
       )}
 
