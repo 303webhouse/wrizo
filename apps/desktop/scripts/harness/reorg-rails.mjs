@@ -145,6 +145,7 @@ const q = (s) => JSON.stringify(s);
 let ids = null;   // name -> id, so a captured DOM reads the same in every run (generated ids are swapped for their names)
 async function seed(app) {
   await app.emulateDpr(1, 1366, 768);
+  await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "window.__wzIso = []; window.__wzEv = []; const o = Date.prototype.toISOString; Date.prototype.toISOString = function () { const s = o.call(this); window.__wzIso.push([s, String(new Error().stack).split(String.fromCharCode(10)).slice(1, 18).map((x) => x.trim().replace(/https?:[^ )]*[/]/, '')).join(' < ')]); if (window.__wzIso.length > 6000) window.__wzIso.splice(0, 3000); return s; }; for (const t of ['click', 'keydown']) document.addEventListener(t, (e) => { const el = (e.target.closest && e.target.closest('button,a,[role]')) || e.target; window.__wzEv.push(t + ' ' + (e.key || '') + ' ' + String(el.outerHTML || '').slice(0, 150)); if (window.__wzEv.length > 40) window.__wzEv.shift(); }, true);" });
   await app.goto('/');
   await app.evalJs(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4');`);
   await app.reload();
@@ -180,6 +181,7 @@ async function seed(app) {
 
 // open the fixture's first page under a theme, with or without the switch (a reload re-reads the address, as the app does once at load)
 async function openPage(app, theme, reorg) {
+  { const dead = await app.evalJs("(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'rr-top-1'); if (!e || !e.deletedAt) return ''; return JSON.stringify({ at: e.deletedAt, hash: location.hash, stack: (window.__wzIso || []).filter((x) => x[0] === e.deletedAt).map((x) => x[1]).slice(0, 2), events: (window.__wzEv || []).slice(-10) }); })()"); if (dead && !globalThis.__seenDead) { globalThis.__seenDead = 1; console.log('  probe DEAD at openPage ' + dead); process.exit(1); } }
   await app.evalJs(`window.wrizoTheme.set('${theme}')`);
   // (the Arbor redesign is on by default since Nov 15; this file was written for today's Arbor, so its own address carries the harness's pin, ?arbor2=0 -
   // FABLE RULED, Nov 15, 10:40 pm. It wrote its own address and so skipped the driver's pin: O1/O2 read the redesign's strip against today's golden.)
@@ -408,7 +410,11 @@ await withHarness(async (app) => {
   //> const click = (sel) => app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
   // SUPERSEDED (FIX, Dec 25: the menu review's piece E - the list's rows carry one ⋯): where the list stands, a row's pin, File and Trash are lines of that menu and Box Settings is asked from her Project's;
   // everything else is pressed as before.
-  const click = async (sel) => {
+  let lastDead = false;
+  const topNow = async (label) => { const s = await app.evalJs("(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'rr-top-1'); if (!e || !e.deletedAt) return JSON.stringify({ dead: false }); return JSON.stringify({ dead: true, at: e.deletedAt, hash: location.hash, stack: (window.__wzIso || []).filter((x) => x[0] === e.deletedAt).map((x) => x[1]).slice(0, 2), events: (window.__wzEv || []).slice(-8) }); })()"); const d = JSON.parse(s); if (d.dead && !lastDead) { lastDead = true; console.log('  probe DEAD ' + label + ' ' + s); process.exit(1); } };
+  const key0 = app.key; app.key = async (...a) => { const r = await key0(...a); await topNow('after key ' + a[0]); return r; };
+  const click = async (sel) => { await topNow('before ' + sel); const r = await clickIt(sel); await topNow('after ' + sel); return r; };
+  const clickIt = async (sel) => {
     if (await listOn(app)) {
       const pin = /^\[data-reorg-pin-toggle="(.+)"\]$/.exec(sel);
       if (pin) return !!(await rowMenu(app, pin[1])) && pick(app, '/^(Pin|Unpin)$/');
