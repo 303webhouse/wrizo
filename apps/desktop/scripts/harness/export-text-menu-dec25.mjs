@@ -16,6 +16,8 @@
 //   B13 (the same) while Track Changes is on the Page itself shows it, in Draft too; its sign asks and turns it off there; not in Free Write
 //   B14 (the same) Free Write's own switch says "No Erasing in Free Write"
 //   B15 (Fable, 2:51 am) inside More Tools the one row: Insert Symbol and Tags are rows with "›", no lines, no capitals; no tool wears a box
+//   B16 every glyph she presses is at least the smallest press (24 at 1366, 28 at 2560), and at 1366 with BOTH menus open, when this one stands narrow, nothing overlaps or
+//       runs past its edge and her face still names itself
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/export-text-menu-dec25.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -57,6 +59,18 @@ const FONT = `(() => { const l = document.querySelector('${BAR} [data-font-line]
 const LIST = `(() => { const rows = [...document.querySelectorAll('${BAR} [data-font-line] .wz-type-row')].filter((e) => e.getClientRects().length);
   return { n: rows.length, samples: [...new Set(rows.map((r) => r.getAttribute('data-sample')))], shown: rows.length ? getComputedStyle(rows[1] || rows[0], '::before').content : null, names: rows.slice(0, 4).map((r) => r.textContent.trim()) }; })()`;
 const ROWS = `[...document.querySelectorAll('${BAR} [data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].map((x) => [x.getAttribute('data-text-fold'), (x.querySelector('.reorg-foot-word') || {}).textContent || null, (x.querySelector('.reorg-foot-quiet') || {}).textContent || ''])`;
+// each glyph of the two rows and the size's - and +: overlaps, anything past the menu's edge or spilling its own box, anything under the smallest press; and her face's box
+const FIT = `(() => { const b = document.querySelector('${BAR}'); if (!b) return null;
+  const vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const br = b.getBoundingClientRect(), one = (x) => Math.round(x * 10) / 10;
+  const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--sz-press-min)'; document.body.appendChild(probe); const press = probe.getBoundingClientRect().width; probe.remove();
+  const got = [...b.querySelectorAll('[data-aa-row] button, [data-eight] button, [data-font-line] .wz-type-step')].filter(vis).map((e) => { const r = e.getBoundingClientRect();
+    return { n: (e.title || e.textContent).split(' (')[0], l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height, spill: e.scrollWidth > e.clientWidth + 1 }; });
+  const overlap = []; for (let i = 0; i < got.length; i += 1) for (let j = i + 1; j < got.length; j += 1) { const A = got[i], B = got[j]; if (A.l < B.r - 0.5 && B.l < A.r - 0.5 && A.t < B.b - 0.5 && B.t < A.b - 0.5) overlap.push([A.n, B.n]); }
+  const face = b.querySelector('[data-font-line] .wz-type-face');
+  return { col: one(br.width), press: one(press), n: got.length, overlap, past: got.filter((x) => x.l < br.left - 0.5 || x.r > br.right + 0.5).map((x) => x.n), spill: got.filter((x) => x.spill).map((x) => x.n),
+    small: got.filter((x) => x.w < press - 0.5 || x.h < press - 0.5).map((x) => [x.n, one(x.w), one(x.h)]), face: face ? one(face.getBoundingClientRect().width) : 0, sideways: b.scrollWidth > b.clientWidth + 1 }; })()`;
+const fits = (f) => !!f && f.n >= 14 && f.press >= 23.5 && !f.overlap.length && !f.past.length && !f.spill.length && !f.small.length && f.face >= 90 && !f.sideways;
 const RECT = "(() => { const r = document.querySelector('.forward-only-editor').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })()";
 
 try {
@@ -280,6 +294,23 @@ try {
       const s2 = await ev(ORDER);
       ok(`B1 ${theme} at 1366: the same order, nothing past the menu's edge`, !!s2 && J(s2.order) === J(['aa', 'eight', 'font', 'more', 'pagesetup', 'sectionsetup']) && !s2.over, s2);
       await frame(`B-${theme === 'plateau' ? 'arbor' : 'flux'}-1366-story`);
+    }
+
+    // ---------------------------------------------------------------- B16
+    for (const theme of ['machina', 'plateau', 'flux']) {
+      const who = theme === 'plateau' ? 'arbor' : theme;
+      await ev(`window.wrizoTheme.set(${J(theme)}); null`);
+      await size(2560, 1250);
+      await open('tx-1');
+      const wide = await ev(FIT);
+      ok(`B16 ${who} at 2560: every glyph is at least the smallest press, none overlaps another or runs past the menu`, fits(wide) && wide.press >= 27.5, wide);
+      await size(1366, 768);
+      await open('tx-1');
+      await click('.wz-tutor-grip', 1400);
+      const both = await ev(FIT);
+      ok(`B16 ${who} at 1366, both menus open: the same, in the narrow menu; her face still names itself`, fits(both), both);
+      await frame(`B-${who}-1366-both`);
+      await click('.wz-tutor-grip', 700);
     }
 
     // ---------------------------------------------------------------- B11
