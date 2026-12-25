@@ -120,13 +120,22 @@ export async function walk(look, sizes) {
       await tap('.forward-only-editor', { wait: 400 });
       await type(firstWords, 2500);
       await see('first-hundred-words');
+      await tap('.wz-intake-pick', { wait: 3000 });
+      await see('theme-tiles');
+      await tap(`[data-tile="${look}"]`, { wait: 4000 });
+      await ev("window.machina2Clock?.('23:00'); null");
+      await mark();
+      await see('after-theme');
 
       // ---- THE SCREENWRITER: a new script ----
       const openNew = async () => {
         if (await tap('[data-new="window"]', { quiet: true, wait: 1000 })) return true;
         await tap('[data-reorg-rail] [data-category="reorg-docs"]', { quiet: true, wait: 1000 });
-        if (!(await ev("!!document.querySelector('[data-new=\"window\"]')"))) await tapName(/^Pages$|^Docs$|^Documents$|^Your Writing$/i, { quiet: true });
-        return tap('[data-new="window"]', { wait: 1000 });
+        if (await tap('[data-new="window"]', { quiet: true, wait: 1000 })) return true;
+        const rail = await ev("[...document.querySelectorAll('[data-reorg-rail] [data-category]')].map((e) => e.getAttribute('data-category') + ':' + (e.getAttribute('aria-label') || e.textContent.trim()))");
+        console.log(`RAIL ${J(rail)}`);
+        await tapName(/^\+?\s*New\b/i, { quiet: true, wait: 1200 });
+        return ev("!!document.querySelector('[data-new-window]')");
       };
       await openNew();
       await see('new-window');
