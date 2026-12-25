@@ -2,6 +2,7 @@
 // Every menu is opened by a real pointer, its folds opened, and every word she can see there that wears the brass is measured against the ground it stands on. Night is read too: it passes today and must stay.
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');   // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -86,7 +87,8 @@ for (const room of ['day', 'night']) {
       if (!(await ev(`!!document.querySelector('${open}')`)) && !(await press(`document.querySelector('${grip}')`))) { missed.push(`${id} ${which} menu`); return; }
       const ids = await ev(`[...document.querySelectorAll('.wz-drawer-tabbar [role="tab"]')].filter((e) => e.getBoundingClientRect().width > 1 && (e.id.startsWith('wz-tutor') === ${which === 'back'})).map((e) => e.id)`);
       for (const tab of (ids.length ? ids : [null])) {
-        if (tab && !(await press(`document.getElementById(${J(tab)})`))) continue;
+        // [EXPORT, Dec 25] the Edge: the open menu's own tab is not pressed again (that shuts it)
+        if (tab && !(await ev(`(() => { const t = document.getElementById(${J(tab)}); const p = document.querySelector(${J(which === 'back' ? '.wz-tutor-panel' : '.wz-sliver')}); return !!t && !!p && p.getAttribute('data-open') === 'true' && t.getAttribute('aria-selected') === 'true'; })()`)) && !(await press(`document.getElementById(${J(tab)})`))) continue;
         const name = `${id}-${which}-${tab ? tab.replace(/^.*-tab-/, '') : 'only'}`;
         await read(name);
         await folds(which === 'front' ? '.wz-sliver-panel' : '.wz-tutor-panel');
@@ -100,7 +102,7 @@ for (const room of ['day', 'night']) {
     await side('front', 'page');
     // the chosen face's own name, in the list
     await visit('ac-1');
-    if ((await press("document.querySelector('.wz-sliver-grip')")) && (await press(q('#wz-sliver-tab-text')))) {
+    if (await menuAt(app, 'left', 'text', 900)) {
       await folds('.wz-sliver-panel');
       face = await ev("(() => { const r = [...document.querySelectorAll('.wz-type-row[data-current=\"true\"]')].find((e) => e.getClientRects().length); if (!r) return null; r.scrollIntoView({ block: 'center' }); return r.textContent.trim().slice(0, 30); })()");
       await sleep(300); await read('page-face');
@@ -111,7 +113,7 @@ for (const room of ['day', 'night']) {
     // Sections' drop-down, each of its lists
     for (const item of ['style', 'setup', 'special', 'presets']) {
       await visit('ac-1');
-      if (!((await press("document.querySelector('.wz-sliver-grip')")) && (await press(q('#wz-sliver-tab-parts'))) && (await press(q('.wz-sliver [data-doc-kind]'))) && (await press(q(`[data-doc-menu] [data-doc-menu-item="${item}"]`))))) { missed.push(`Sections ${item}`); continue; }
+      if (!((await menuAt(app, 'left', 'parts', 900)) && (await press(q('.wz-sliver [data-doc-kind]'))) && (await press(q(`[data-doc-menu] [data-doc-menu-item="${item}"]`))))) { missed.push(`Sections ${item}`); continue; }
       await read(`sections-${item}`);
       const note = await press(`[...document.querySelectorAll('[data-doc-menu] .wz-drawer-note-btn')].find((e) => e.getClientRects().length)`);
       if (note) await read(`sections-${item}-note`);

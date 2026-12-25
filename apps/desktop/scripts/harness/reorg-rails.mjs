@@ -311,7 +311,13 @@ await withHarness(async (app) => {
     const OFFER = /<button (?=[^>]*data-offer-names)[^>]*>(?:(?!<\/button>).)*<\/button>/g;
     const noOffer = (k, h) => (k === 'settings' ? String(h).replace(OFFER, '') : h);
     const offers = (k) => k === 'settings' && (String(liveOf(k)).match(OFFER) ?? []).length !== 1;
-    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || named(k, lift(k, held(k, unroomed(noOffer(k, liveOf(k)))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
+    // PARKED (EXPORT, Dec 25; Fable: "The padlock becomes 'No Erasing in Free Write' in Settings": Settings gained one switch). The line as it stood, verbatim:
+    // return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || named(k, lift(k, held(k, unroomed(noOffer(k, liveOf(k)))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
+    // SUCCESSOR: that one switch too is lifted out of today's Settings, exactly one of it; every other byte is held as before
+    const ERASE = /<button (?=[^>]*data-no-erasing)[^>]*>(?:(?!<\/button>).)*<\/button>/g;
+    const noErase = (k, h) => (k === 'settings' ? String(h).replace(ERASE, '') : h);
+    const erases = (k) => k === 'settings' && (String(liveOf(k)).match(ERASE) ?? []).length !== 1;
+    return Object.keys(golden.surfaces[theme] || {}).filter((k) => noBlock(k) || keepsSetup(k) || offers(k) || erases(k) || named(k, lift(k, held(k, unroomed(noErase(k, noOffer(k, liveOf(k))))))) !== named(k, lift(k, held(k, unroomed(capped(k === 'settings' ? shaded(wantOf(k)) : wantOf(k)))))));
   };
   for (const theme of THEMES) {
     await openPage(app, theme, false);
