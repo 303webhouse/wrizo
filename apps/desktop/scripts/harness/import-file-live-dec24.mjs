@@ -352,7 +352,10 @@ await withHarness(async (app) => {
   const s2 = d2 ? inProject(r2, d2.id) : [];
   const second = s2.map((e) => ({ name: e.pageSettings?.name ?? null, level: e.pageSettings?.level ?? 0, text: plainPics(e.text) }));
   const before7 = s1.map((e) => ({ name: e.pageSettings?.name ?? null, level: e.pageSettings?.level ?? 0, text: plainPics(e.text) }));
-  ok('F7 the round trip: out by the Export window as Word and dropped back: the same Sections, the same words', before7.length === 4 && J(second) === J(before7), { before: before7, after: second, plan: back?.sections, behind: back?.behind });
+  // both sides and the file itself go with the run's pictures, to be read when they differ; the printed line says where they first part
+  if (FRAMES) { fs.mkdirSync(FRAMES, { recursive: true }); fs.writeFileSync(path.join(FRAMES, 'round.json'), J({ before: before7, after: second })); if (fs.existsSync(round)) fs.copyFileSync(round, path.join(FRAMES, 'round.docx')); }
+  const parted = () => { for (let i = 0; i < Math.max(before7.length, second.length); i += 1) { const a = before7[i] ?? {}, b = second[i] ?? {}; if (J(a) === J(b)) continue; let k = 0; while (k < (a.text ?? '').length && a.text[k] === b.text?.[k]) k += 1; return { at: i, name: [a.name, b.name], level: [a.level, b.level], was: (a.text ?? '').slice(Math.max(0, k - 40), k + 80), now: (b.text ?? '').slice(Math.max(0, k - 40), k + 80) }; } return null; };
+  ok('F7 the round trip: out by the Export window as Word and dropped back: the same Sections, the same words', before7.length === 4 && J(second) === J(before7), { count: [before7.length, second.length], parted: parted(), behind: back?.behind });
   await close();
 
   // F13: Escape, then Back
