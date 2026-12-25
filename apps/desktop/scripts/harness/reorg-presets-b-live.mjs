@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+const { menuAt } = await import('../menu-at.mjs');
 
 process.env.WS_PLACE = '1';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -216,8 +217,10 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 15000 }).catch(() => {});
     await sleep(900);
-    if ((await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) !== true) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); }
-    await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click(); null"); await sleep(500);
+    // SUPERSEDED (PRESETS-B, Dec 25: the old handle leaves the menu slid out of sight since the Edge; scripts/menu-at.mjs opens it as a hand does). As they stood:
+    //> if ((await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'")) !== true) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(700); }
+    //> await app.evalJs("document.getElementById('wz-tutor-tab-plan')?.click(); null"); await sleep(500);
+    await menuAt(app, 'right', 'plan');
     await app.evalJs("document.querySelector('[data-plan-presets]')?.click(); null"); await sleep(300);
   };
   for (const w of [1920, 1366]) {
