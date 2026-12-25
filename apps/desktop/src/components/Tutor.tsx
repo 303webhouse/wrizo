@@ -57,6 +57,7 @@ import { TrackList } from '../reorg/TrackChanges';
 import { saidCarried, shutSaid, useSaidSummon } from '../reorg/whereSaidState';
 import { CcSwitch } from '../reorg/ContinuityCheck';
 import { ccOnPage } from '../reorg/continuityState';
+import { carryPlan, takeCarriedPlan } from '../reorg/backMenu/planCarry';
 import { docIdOf, saidOffered } from '../reorg/whereSaidRead';
 import { docOfPage } from '../reorg/backMenu/planPart';
 import { SplitHost } from '../reorg/split/SplitHost';
@@ -280,6 +281,9 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   }), [back, inJournal]);
   // SESSION TO STORY (?plans=1; mockup C13): the chapter just made opens with this drawer on The Plan, once
   useEffect(() => { if (back && takeStoryOpen(entry.id)) { setExportOn(false); setPlanOn(true); setOpen(true); } }, [back, entry.id]);
+  // THE PLAN IS THE PAGE'S (Fable, Dec 25): open on The Plan, it stays open as she moves to another Section of this Page (backMenu/planCarry.ts)
+  const planOpen = useRef(false); planOpen.current = back && open && rightTab === 'plan';
+  useEffect(() => { if (back && takeCarriedPlan(docIdOf(entry))) { setExportOn(false); setPlanOn(true); setOpen(true); } const page = docIdOf(entry); return () => { if (planOpen.current) carryPlan(page); }; }, [back, entry.id]);   // eslint-disable-line react-hooks/exhaustive-deps
   // ARBOR v2 MOCKUP (?arbor2=1, Arbor only; spec §9, Fable's ruling 3): a third cloth tab, BOARD - "connect this page to a board". It is a
   // VIEW of the Grafts pane (rightTab stays 'links'), showing only its board parts and the same "+ Graft..." picker: no new behaviour, no
   // new state beyond this in-session flag. Off the flag the drawer is byte-for-byte today's.
