@@ -21,7 +21,9 @@ try {
       await sleep(wait);
     };
     const lines = () => js("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim())");
-    const rows = () => js("[...document.querySelectorAll('[data-onelist=\"trash\"] li[data-entry-id]')].map((r) => r.getAttribute('data-entry-id'))");
+    // a thrown row carries its id on its mark
+    // null where the Trash tab is not standing: a list that shut itself is not an empty Trash
+    const rows = () => js("document.querySelector('[data-onelist=\"trash\"]') ? [...document.querySelectorAll('[data-onelist=\"trash\"] [data-row-more]')].map((r) => r.getAttribute('data-row-more')) : null");
     const gone = (ids) => js(`(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const es = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); return ${J(ids)}.filter((id) => { const e = es.find((x) => x.id === id); return !e || !!e.deletedAt; }); })()`);
     await app.emulateDpr(1, 1366, 768);
     for (const theme of ['machina', 'nomad', 'flux']) {
@@ -48,16 +50,16 @@ try {
       ok(`P1 ${T} a thrown-away thing's menu holds "Put It Back" and "Open the Trash"`, held.includes('Put It Back') && held.includes('Open the Trash'), held);
       await js("(() => { [...document.querySelectorAll('.wz-ctx .wz-ctx-item')].find((x) => x.textContent.trim() === 'Put It Back')?.click(); return null; })()"); await sleep(900);
       const r2 = await rows(), g2 = await gone(['tp-note']);
-      ok(`P2 ${T} pressed with the mouse: it is back and leaves the Trash tab`, !r2.includes('tp-note') && g2.length === 0, { rows: r2, gone: g2 });
-      const whole = (await rows()).find((id) => ids.secs.includes(id));
+      ok(`P2 ${T} pressed with the mouse: it is back and leaves the Trash tab`, Array.isArray(r2) && !r2.includes('tp-note') && g2.length === 0, { rows: r2, gone: g2 });
+      const whole = ((await rows()) ?? []).find((id) => ids.secs.includes(id));
       await js(`(() => { document.querySelector('[data-onelist="trash"] [data-row-more="${whole}"]')?.focus(); return null; })()`);
       await enter(); const up = await lines(); await enter(1000);
       const g3 = await gone(ids.secs), r3 = await rows();
-      ok(`P3 ${T} with keys alone, a Page thrown away whole comes back whole`, up[0] === 'Put It Back' && g3.length === 0 && !r3.some((id) => ids.secs.includes(id)), { whole, up, gone: g3, rows: r3 });
+      ok(`P3 ${T} with keys alone, a Page thrown away whole comes back whole`, up[0] === 'Put It Back' && g3.length === 0 && Array.isArray(r3) && !r3.some((id) => ids.secs.includes(id)), { whole, up, gone: g3, rows: r3 });
       await js("(() => { document.querySelector('[data-onelist=\"trash\"] [data-row-more=\"tp-board\"]')?.focus(); return null; })()");
       await enter(); await enter(1000);
-      const g4 = await gone(['tp-board']);
-      ok(`P4 ${T} a Board comes back the same way`, g4.length === 0 && !(await rows()).includes('tp-board'), { gone: g4, rows: await rows() });
+      const g4 = await gone(['tp-board']), r4 = await rows();
+      ok(`P4 ${T} a Board comes back the same way`, g4.length === 0 && Array.isArray(r4) && !r4.includes('tp-board'), { gone: g4, rows: r4 });
     }
   });
 } catch (e) { count += 1; fails += 1; console.log('HARNESS ERROR ' + String((e && e.stack) || e).slice(0, 900)); }
