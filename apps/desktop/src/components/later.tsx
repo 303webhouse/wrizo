@@ -74,7 +74,7 @@ let asked = false;
 export function comeByThemselves(): void {
   if (asked) return;
   asked = true;
-  const quiet = (then: () => void) => { if ('requestIdleCallback' in window) window.requestIdleCallback(then, { timeout: 4000 }); else window.setTimeout(then, 800); };
+  const quiet = (then: () => void) => { if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(then, { timeout: 4000 }); else window.setTimeout(then, 800); };
   let line: typeof waiting | null = null, at = 0;
   const next = (): void => { line ??= [...waiting].sort((a, b) => a.rank - b.rank); const part = line[at++]; if (part) void part.come().catch(() => { /* asked for again at her press */ }).then(() => quiet(next)); };
   window.setTimeout(() => quiet(next), 1200);
