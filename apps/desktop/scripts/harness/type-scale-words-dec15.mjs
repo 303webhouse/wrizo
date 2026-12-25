@@ -49,7 +49,8 @@ await withHarness(async (app) => {
   // SUPERSEDED (FIX, Dec 25: the menu review's piece E - the Boards tab's head is the list's Project row; its visual rules: a row's words are 15). Each old line, verbatim:
   //> const place = await app.evalJs(READ('.wz-sections-place'));
   //> ok('TW4 Arbor: the Project\'s name at the head of the Boards pop-out is 13 px and not bold', place.length > 0 && place.every((x) => Math.abs(x.size - 13) < 0.1 && x.weight === '400'), place);
-  const place = await app.evalJs(READ('[data-onelist] .wz-one-project .wz-one-name'));
+  //> const place = await app.evalJs(READ('[data-onelist] .wz-one-project .wz-one-name'));
+  const place = await app.evalJs(READ('[data-onelist] .wz-one-project .wz-one-name, [data-onelist] .wz-one-fold-head .wz-one-name'));   // (her Project's head, else a Project folded under the list)
   ok('TW4 [successor] Arbor: the Project\'s name at the head of the Boards list is a row\'s words, 15 px and not bold', place.length > 0 && place.every((x) => Math.abs(x.size - 15) < 0.1 && x.weight === '400'), place);
 
   return checks;

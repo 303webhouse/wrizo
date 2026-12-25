@@ -141,3 +141,11 @@ export async function newHas(app, sel) {
   await shutNew(app);
   return got;
 }
+
+/** The head of Box Settings, in either arrangement: pressed where it stands; where it doesn't, Box Settings is asked from her Project's menu (it comes open). */
+export async function boxHead(app) {
+  if (await app.evalJs("(() => { const h = document.querySelector('.wz-reorg-box-settings-head'); if (h) h.click(); return !!h; })()")) return;
+  await app.evalJs("document.querySelector('[data-onelist] [data-reorg-project][aria-current] [data-row-more], [data-onelist] .wz-one-project [data-row-more]')?.click(); null");
+  await sleep(350);
+  await pick(app, '/^Box Settings$/');
+}

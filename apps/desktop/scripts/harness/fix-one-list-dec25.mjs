@@ -149,8 +149,8 @@ try {
     await shut();
 
     await open('nomad');
-    await press(RAIL('reorg-docs'), 1200);
-    const nomad = await js("({ worn: document.documentElement.getAttribute('data-theme'), list: !!document.querySelector('[data-onelist]'), recent: !!document.querySelector('[data-reorg-group=\"recent\"]') })");
+    await click(RAIL('reorg-docs'), 1500);   // (Nomad's rail: the door is asked, wherever its sky draws it)
+    const nomad = await js("({ worn: document.documentElement.getAttribute('data-theme'), list: !!document.querySelector('[data-onelist]'), recent: !!document.querySelector('[data-reorg-group=\"recent\"]'), open: document.querySelector('.wz-cascade-panel')?.getAttribute('data-category') ?? null, doors: [...document.querySelectorAll('[data-reorg-rail] [data-category]')].map((b) => b.getAttribute('data-category')).join() })");
     ok('L10 Nomad keeps its own pop-out', nomad.worn === 'nomad' && !nomad.list && nomad.recent, nomad);
   });
 } catch (e) { console.log('HARNESS ERROR ' + ((e && e.stack) || e)); ok('the walk finished', false, String((e && e.message) || e)); }
