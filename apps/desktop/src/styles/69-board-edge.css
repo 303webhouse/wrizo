@@ -15,8 +15,13 @@
 .wz-view-words .show-as-btn .show-as-word{ display:inline; position:static; font-family:var(--font-prose); font-size:16px; letter-spacing:0; text-transform:none; }
 .wz-view-words .show-as-btn[aria-pressed='true']{ border-bottom-color:var(--orange, #FF9900); background:none; color:var(--text-hi); }
 .wz-view-menu{ position:fixed; z-index:100002; min-width:200px; display:flex; flex-direction:column; align-items:stretch; padding:6px; background:var(--chrome-surface, #23272B); border:1px solid var(--ink-border); box-shadow:0 12px 30px rgba(0,0,0,.35); color:var(--text-mid); }
-.wz-view-menu .show-as-btn{ justify-content:flex-start; height:36px; color:inherit; cursor:pointer; }
+.wz-view-menu .show-as-btn{ display:flex; align-items:center; justify-content:flex-start; height:36px; color:inherit; cursor:pointer; }
 .wz-view-menu .show-as-btn:is(:hover, :focus-visible){ color:var(--text-hi); background:color-mix(in srgb, currentColor 10%, transparent); }
-.wz-view-extra{ margin-top:6px; padding:8px 6px 2px; border-top:1px solid var(--ink-border); }
-.board-popup-write{ align-self:flex-start; margin:10px 0 0; padding:7px 14px; border:1px solid color-mix(in srgb, currentColor 40%, transparent); background:none; color:inherit; font-family:var(--font-prose); font-size:15px; cursor:pointer; }
+.wz-view-extra{ margin-top:6px; padding-top:6px; border-top:1px solid var(--ink-border); }
+/* the Board's kind is a row here, not a box in the top row: its mark, its word, and the mark that opens */
+.wz-view-extra .wz-kind-chip{ display:flex; align-items:center; gap:10px; width:100%; height:36px; padding:0 12px; border:0; background:none; box-shadow:none; color:inherit; font-family:var(--font-prose); font-size:16px; letter-spacing:0; text-transform:none; cursor:pointer; }
+.wz-view-extra .wz-kind-chip:is(:hover, :focus-visible){ color:var(--text-hi); background:color-mix(in srgb, currentColor 10%, transparent); }
+.wz-view-extra .wz-kind-chip-arrow{ margin-left:auto; font-size:0; }
+.wz-view-extra .wz-kind-chip-arrow::after{ content:'\203A'; font-size:18px; }
+.board-popup-write{ align-self:flex-start; margin:10px 16px 14px; padding:7px 14px; border:1px solid color-mix(in srgb, currentColor 40%, transparent); background:none; color:inherit; font-family:var(--font-prose); font-size:15px; cursor:pointer; }
 .board-popup-write:is(:hover, :focus-visible){ background:color-mix(in srgb, currentColor 10%, transparent); }

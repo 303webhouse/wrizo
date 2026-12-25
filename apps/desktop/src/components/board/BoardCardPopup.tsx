@@ -590,7 +590,7 @@ export function BoardCardPopup({
         />
         {panel}
         {tagList}
-        {onWrite && <button type="button" className="board-popup-write" data-card-write="" onClick={onWrite}>{dt('walkWrite')}</button>}
+        {onWrite && <button type="button" className="board-popup-write" data-card-write="" onClick={onWrite}>{dt('cardWriteThis')}</button>}
         {/* CD4.1's foot "Close" button retired by card-close-x: the X in the strip above
             is the close control now (it carries the class board-popup-done). */}
       </div>

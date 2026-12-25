@@ -4362,3 +4362,4 @@ boardEdgeFeedback=Feedback
 boardViewCards=Cards
 boardViewFamily=Family
 boardViewMore=More
+cardWriteThis=Write This
