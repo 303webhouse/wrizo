@@ -6,8 +6,12 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { useWriteQuiet } from '../../flux3/jackIn';
 import { getJournalEntry } from '../../store/persistence';
+import { namedKindOf } from '../../store/boardKind';
+import { askMarks } from '../../store/markEvents';
+import { askNew } from '../newWindow/newAsk';
+import { makeBoard, placeNow } from '../newWindow/make';
+import type { JournalEntry } from '../../types';
 import { routeForEntry } from '../../store/routeForEntry';
-import { unbornHref } from '../../store/unbornPage';
 import { openShortcuts } from '../../store/shortcuts';
 import { openExportWindow } from '../exportDoor';
 import { openSearch, toggleReplace } from '../search/searchStore';
@@ -46,6 +50,14 @@ const useShown = (): boolean => useSyncExternalStore((l) => { subs.add(l); retur
 /** The tools offered before she types (the field seat: "suggests some"). */
 const FIRST = ['export', 'footnote', 'names', 'themes', 'trash', 'shortcuts'];
 
+/** Whether a tool opens from where she is (findTools.ts, `needs`). */
+export function opensHere(x: FindTool, e: JournalEntry | null): boolean {
+  if (!x.needs) return true;
+  if (!e) return false;
+  const on = e.pageType === 'board' ? (namedKindOf(e) === 'map' ? 'map' : 'board') : e.pageType === 'script' ? 'script' : 'prose';
+  return x.needs === 'page' || x.needs === 'names' ? on === 'prose' || on === 'script' : x.needs === on;
+}
+
 const PATHS: Record<FindIcon | 'card' | 'book', ReactNode> = {
   export: <><path d="M12 4v11" /><path d="M7 11l5 4 5-4" /><path d="M5 20h14" /></>,
   lines: <><path d="M4 6h16" /><path d="M4 10h10" /><path d="M4 14h16" /><path d="M4 18h10" /></>,
@@ -60,6 +72,7 @@ const PATHS: Record<FindIcon | 'card' | 'book', ReactNode> = {
   trash: <><path d="M5 7h14" /><path d="M9 7V5h6v2" /><path d="M7 7l1 13h8l1-13" /></>,
   shelf: <><path d="M4 13h5l1 2h4l1-2h5" /><path d="M4 13l3-8h10l3 8v6H4z" /></>,
   keys: <><path d="M3 7h18v10H3z" /><path d="M7 11h1M11 11h1M15 11h1M8 14h8" /></>,
+  find: <><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></>,
   voice: <><path d="M5 10v4h3l4 4V6L8 10z" /><path d="M16 9c1.5 1.5 1.5 4.5 0 6" /></>,
   board: <><path d="M4 5h6v6H4z" /><path d="M14 5h6v6h-6z" /><path d="M9 14h6v5H9z" /></>,
   page: <><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /></>,
@@ -123,8 +136,9 @@ export function FindOrDo() {
 
   const word = q.trim().toLowerCase();
   const work = useMemo(() => (open ? findInWork(q) : []), [open, q]);
-  const tools = !open ? [] : word.length < 2 ? FIRST.map((id) => FIND_TOOLS.find((x) => x.id === id)!)
-    : FIND_TOOLS.filter((x) => t(x.word).toLowerCase().includes(word) || x.everyday.some((w) => w.includes(word))).slice(0, 6);
+  const at_ = here ? getJournalEntry(here) ?? null : null;
+  const tools = !open ? [] : (word.length < 2 ? FIRST.map((id) => FIND_TOOLS.find((x) => x.id === id)!)
+    : FIND_TOOLS.filter((x) => t(x.word).toLowerCase().includes(word) || x.everyday.some((w) => w.includes(word)))).filter((x) => opensHere(x, at_)).slice(0, 6);
   const rows = work.length + tools.length;
   if (!open || quiet) return null;
 
@@ -143,7 +157,18 @@ export function FindOrDo() {
     if (x.go === 'trash') { navigate('/trash'); return; }
     if (x.go === 'shelf') { navigate('/shelf-board'); return; }
     if (x.go === 'shortcuts') { openShortcuts(); return; }
-    if (x.go === 'new') { navigate(unbornHref(x.id === 'page' ? {} : { kind: 'board' })); return; }
+    if (x.go === 'new') { askNew(); return; }
+    if (x.go === 'family' || x.go === 'timeline' || x.go === 'map') { makeBoard({ place: placeNow(), navigate, t }, x.go); return; }
+    if (x.go === 'import') { navigate('/import'); return; }
+    if (x.go === 'privacy') { navigate('/privacy'); return; }
+    if (x.go === 'full') { void document.documentElement.requestFullscreen?.(); return; }
+    if (x.go === 'comment') {
+      const sel = window.getSelection();
+      if (here && sel && !sel.isCollapsed) window.setTimeout(() => askMarks(here, { op: 'comment' }), 30);
+      else openHome({ ...x, press: ['#wz-tutor-tab-tutor'] });
+      return;
+    }
+    if (x.go === 'say') return;   // where it is, said on its own line
     openHome(x);
   };
   const take = (i: number): void => { if (i < work.length) goWork(work[i]); else if (tools[i - work.length]) goTool(tools[i - work.length]); };

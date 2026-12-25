@@ -2,8 +2,10 @@
 // A new tool is named here, or it cannot be found (a check will hold that). Nothing is saved.
 import type { DeskTermId } from '../../store/lexicon/terms';
 
-export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page';
-export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new';
+export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find';
+export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say';
+/** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names. */
+export type FindNeeds = 'page' | 'prose' | 'script' | 'map' | 'names';
 
 export interface FindTool {
   id: string;
@@ -20,6 +22,7 @@ export interface FindTool {
   /** The door a `go` stands for, so the list can be held against the app's doors (find-or-do-unit-dec25 F2). */
   door?: string;
   go?: FindGo;
+  needs?: FindNeeds;
 }
 
 const rail = (id: string): string => `[data-reorg-rail] [data-category="${id}"]`;
@@ -50,8 +53,36 @@ export const FIND_TOOLS: readonly FindTool[] = [
   tool('notes', 'drawerPlaceNotes', ['findLeftRail'], 'note', ['note', 'idea', 'jot', 'scrap'], { go: 'notes', door: rail('journal') }),
   tool('trash', 'drawerPlaceTrash', ['findLeftRail'], 'trash', ['deleted', 'delete', 'bin', 'recover', 'restore', 'get back', 'undo delete'], { go: 'trash', door: rail('trash') }),
   tool('shelf', 'drawerPlaceShelf', ['findLeftRail'], 'shelf', ['archive', 'put away', 'later'], { go: 'shelf' }),
-  tool('family', 'findFamilyTree', ['findNewBoard'], 'board', ['family', 'family tree', 'genealogy', 'ancestors', 'relations'], { go: 'new' }),
-  tool('timeline', 'findTimeline', ['findNewBoard'], 'board', ['timeline', 'dates', 'history', 'when'], { go: 'new' }),
-  tool('map', 'findMap', ['findNewBoard'], 'board', ['map', 'land', 'places', 'world'], { go: 'new' }),
+  tool('family', 'findFamilyTree', ['findNewBoard'], 'board', ['family', 'family tree', 'genealogy', 'ancestors', 'relations'], { go: 'family' }),
+  tool('timeline', 'findTimeline', ['findNewBoard'], 'board', ['timeline', 'dates', 'history', 'when'], { go: 'timeline' }),
+  tool('map', 'findMap', ['findNewBoard'], 'board', ['map', 'land', 'places', 'world'], { go: 'map' }),
   tool('page', 'findNewPage', ['findLeftRail'], 'page', ['new page', 'new story', 'start', 'write something'], { go: 'new' }),
+  // FABLE'S LIST (Dec 25, 2:23 am): each a thing a writer types
+  tool('track', 'trackChanges', ['inkLetterText'], 'check', ['track changes', 'revisions', 'redline', 'suggestions'], { press: [front('text')], light: '[data-track-switch]', needs: 'prose' }),
+  tool('comment', 'marksComment', ['findRightMenu'], 'note', ['comment', 'note in the margin', 'annotate'], { go: 'comment', needs: 'prose' }),
+  tool('highlight', 'findHighlight', ['findRightMenu'], 'pen', ['highlight', 'mark the words', 'color the words'], { press: [back('tutor')], needs: 'prose' }),
+  tool('tableread', 'tableRead', ['findRightMenu'], 'voice', ['table read', 'read the script', 'voices', 'listen'], { press: [back('tutor')], light: '[data-read-aloud]', needs: 'script' }),
+  tool('print', 'exportPrint', ['exportTitle'], 'export', ['print', 'printer', 'paper copy'], { go: 'export', needs: 'page' }),
+  tool('import', 'reorgImportDraft', ['findNewPage'], 'page', ['import', 'open a file', 'bring in', 'word file', 'scrivener', 'final draft'], { go: 'import' }),
+  tool('numbers', 'pageSetupNumbers', ['inkLetterText', 'findPageSettings'], 'lines', ['page numbers', 'numbering'], { press: [front('text')], needs: 'prose' }),
+  tool('spacing', 'pageSetupLineSpacing', ['inkLetterText', 'findPageSettings'], 'lines', ['line spacing', 'double space', 'leading'], { press: [front('text')], needs: 'prose' }),
+  tool('goal', 'findWordGoal', ['stripSettings', 'findSession'], 'check', ['word goal', 'goal', 'timer', 'word count', 'sprint', 'progress'], { press: [rail('settings')] }),
+  tool('rename', 'scriptRename', ['reorgMiddleNames'], 'replace', ['rename', 'rename everywhere', 'change a name'], { press: [front('names')], needs: 'names' }),
+  tool('forge', 'castForge', ['reorgMiddleNames'], 'people', ['name forge', 'name ideas', 'make up a name'], { press: [front('names')], needs: 'names' }),
+  tool('silhouettes', 'diceSil', ['reorgMiddleNames'], 'people', ['silhouettes', 'portrait', 'figure of a person'], { press: [front('names')], needs: 'names' }),
+  tool('terrain', 'terrainDoor', ['findMap'], 'board', ['terrain', 'randomize', 'land', 'mountains', 'coast'], { light: '[data-map-tool="land"]', needs: 'map' }),
+  tool('dictate', 'dictate', ['findPageFoot'], 'voice', ['dictate', 'speak', 'voice typing', 'talk to type'], { light: '.wz-dictate', needs: 'page' }),
+  tool('analyze', 'analyzeName', ['findFeedback'], 'check', ['analyze', 'analyse', 'my project', 'report'], { press: [back('tutor')], needs: 'page' }),
+  tool('said', 'whereSaid', ['reorgMiddleNames'], 'find', ['where did i say', 'who said', 'mentions'], { press: [front('names')], needs: 'names' }),
+  tool('continuity', 'ccName', ['findFeedback'], 'check', ['continuity', 'consistency', 'contradiction'], { press: [back('tutor')], light: '[data-cc-door]', needs: 'prose' }),
+  tool('index', 'idxTitle', ['sectionsHeading'], 'stack', ['index', 'build index', 'back of the book'], { press: [front('parts')], needs: 'prose' }),
+  tool('contents', 'findContents', ['sectionsHeading'], 'stack', ['contents', 'table of contents', 'toc'], { press: [front('parts')], needs: 'prose' }),
+  tool('bibliography', 'reorgSpecialBibliography', ['sectionsHeading'], 'stack', ['bibliography', 'works cited', 'references'], { press: [front('parts')], needs: 'prose' }),
+  tool('phone', 'findShowPhone', ['findOnPhone'], 'page', ['phone', 'show on my phone', 'hand over', 'mobile'], { go: 'say' }),
+  tool('download', 'settingsDownloadAll', ['stripSettings'], 'export', ['download everything', 'backup', 'export all', 'my data'], { press: [rail('settings')] }),
+  tool('noai', 'settingsNoAi', ['stripSettings'], 'gear', ['no ai', 'turn off ai', 'private'], { press: [rail('settings')] }),
+  tool('full', 'reorgSplitFull', ['findTopRow'], 'look', ['full screen', 'fullscreen', 'maximize'], { go: 'full' }),
+  tool('minimal', 'sessionQuiet', ['stripSettings'], 'look', ['minimal', 'quiet', 'hide everything', 'distraction free'], { press: [rail('settings')] }),
+  tool('privacy', 'findPrivacy', ['stripSettings'], 'gear', ['privacy', 'what you keep', 'terms'], { go: 'privacy' }),
+  tool('signout', 'cascadeSettingsSignOut', ['stripSettings'], 'gear', ['sign out', 'log out', 'account'], { press: [rail('settings')] }),
 ];
