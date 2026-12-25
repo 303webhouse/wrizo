@@ -136,7 +136,11 @@ async function run(app, part) {
     await ev(SPY);
     await ev(`window.__places = ${J(PLACES)}; window.__rels = ${J([...RELS, REL_C2])}; window.__questions = ${J(QUESTIONS)}; null`);
     // (menus, Dec 25: a Board opens its menus from its own strip)
-    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press((await ev("!!document.querySelector('[data-board-edge=feedback]')")) ? '[data-board-edge="feedback"]' : '.wz-tutor-grip'); await sleep(900); }
+    // (a Board with No AI on has no Feedback door today, so there is nothing to press)
+    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) {
+      const door = (await ev("!!document.querySelector('[data-board-edge=feedback]')")) ? '[data-board-edge="feedback"]' : (await ev("(() => { const g = document.querySelector('.wz-tutor-grip'); return !!g && !g.disabled && g.getBoundingClientRect().width > 0; })()")) ? '.wz-tutor-grip' : null;
+      if (door) { await press(door); await sleep(900); }
+    }
     if (await ev("!!document.querySelector('#wz-tutor-tab-tutor')")) { await press('#wz-tutor-tab-tutor'); await sleep(500); }
   };
   const tick = async (sel) => { await press(sel); await sleep(250); };
