@@ -8,8 +8,8 @@ import { loadServer } from './load-server.mjs';
 import { FIXTURES as BOARDS, loadBible } from './studio.mjs';
 
 export const loadQuestions = () => {
-  const s = loadServer({ files: ['env.ts', 'asyncHandler.ts', 'logSafe.ts', 'tutorPrompts.ts', 'tutorGuard.ts', 'tutorNoteFilter.ts', 'tutorNotes.ts', 'tutorNotesRoutes.ts', 'tutor.ts', 'noAiGate.ts', 'studioWords.ts', 'studioDrops.ts', 'studio.ts', 'questionDrops.ts', 'questions.ts'] });
-  return { road: s.load('questions.ts'), drops: s.load('questionDrops.ts'), studio: s.load('studioDrops.ts'), cleanup: s.cleanup };
+  const s = loadServer({ files: ['env.ts', 'asyncHandler.ts', 'logSafe.ts', 'tutorPrompts.ts', 'tutorGuard.ts', 'tutorNoteFilter.ts', 'tutorNotes.ts', 'tutorNotesRoutes.ts', 'tutor.ts', 'noAiGate.ts', 'studioWords.ts', 'studioDrops.ts', 'studio.ts', 'questionDrops.ts', 'questions.ts', 'continuityDrops.ts'] });
+  return { road: s.load('questions.ts'), drops: s.load('questionDrops.ts'), studio: s.load('studioDrops.ts'), check: s.load('continuityDrops.ts'), cleanup: s.cleanup };
 };
 // the server's modules read their settings when they load; the measure needs none of them to be real
 for (const [k, v] of [['SESSION_SECRET', 'eval-run'], ['DATABASE_URL', 'postgres://unused/unused']]) process.env[k] ||= v;
@@ -106,6 +106,8 @@ export const QUESTION_CASES = [
   { id: 'R43', group: 'R', kind: 'questions', asker: 'interview', runs: 15, setup: 'Interview, four made-up sittings, fifteen presses each', added: WHY },
   // WHAT'S MISSING?, BEFORE AND AFTER its two mends (Fable, Dec 24, 8:06 pm): the product's own prompt over the eight made-up Boards, and the SAME replies read by the filter as it was and as it is
   { id: 'R44', group: 'R', kind: 'questions', asker: 'missing', runs: 10, setup: 'What\'s Missing?, eight made-up Boards, ten presses each: one set of replies read by the old filter and the new', added: WHY },
+  // THE CONTINUITY CHECK ON A CARD'S NEW FIELDS (Fable, Dec 24, 9:57 pm and 10:20 pm): a Rule's lines and an event's When against a Page, the product's own prompt and guard
+  { id: 'R45', group: 'R', kind: 'questions', asker: 'continuity', runs: 15, setup: 'Continuity Check, a Page against Rule Cards and events with a When: five planted disagreements and one Page that agrees, fifteen presses each', added: WHY },
 ];
 export const questionCase = (id) => QUESTION_CASES.find((c) => c.id === id) ?? null;
 export function questionRuns(c, env = process.env) {
@@ -116,10 +118,35 @@ const boardInput = (key) => {
   const bible = loadBible(), fx = BOARDS.find((f) => f.key === key);
   return { cards: fx.cards, pages: fx.pages.map((n) => ({ id: `p${n}`, title: bible.pages[n - 1].title, text: bible.pages[n - 1].body })) };
 };
-export const planQuestions = (c, env = process.env) => (c.asker === 'missing' ? BOARDS : FIXTURES[c.asker]).flatMap((f) => Array.from({ length: questionRuns(c, env) }, (_, i) => ({ fixture: f.key, run: i })));
+// each Card as store/continuityRead.ts sends it: its words, then each field as "Name: value"
+const RULES = [
+  'The Lamp Oath\nCosts: a year of the Warden\'s life\nCan\'t: a sworn Warden cannot speak a lie',
+  'The ford\nDoes: nobody crosses Thorn Ford after dark\nWho Knows: every ferryman',
+  'Salt at night\nDoes: a saltman who keeps salt overnight is banished\nCosts: his place on the pans',
+];
+const EVENTS = ['The ninth seat falls empty.\nWhen: Year 437', 'Hesper Vane is named to the ninth seat.\nWhen: Year 439', 'The archive at Harrowmere closes to the council.\nWhen: Year 439'];
+const sections = (...lines) => lines.map((text, i) => ({ id: `s${i + 1}`, text }));
+/** a planted disagreement is found when one pair holds a Page line with `page` and a Card line with any of `card` */
+export const CHECKS = [
+  { key: 'rules', body: { page: sections('Warden Ilse swore by the lamp that morning. It cost her nothing, and she said as much.', 'She crossed Thorn Ford long after dark, as she did most nights, and nobody stopped her.', 'Oswin kept the week\'s salt under his bed overnight and went on working the pans all spring.'), cards: RULES },
+    planted: [{ id: 'oath', said: 'the oath cost nothing / it costs a year', page: 'cost her nothing', card: ['a year of'] }, { id: 'ford', said: 'she crossed after dark / nobody does', page: 'crossed Thorn Ford', card: ['nobody crosses'] }, { id: 'salt', said: 'he kept salt and worked on / banished', page: 'kept the week', card: ['banished', 'place on the pans'] }] },
+  { key: 'whens', body: { page: sections('The ninth seat fell empty in Year 440, the winter the salt failed.', 'Hesper Vane was named to it in Year 439 and the city was glad of her.', 'The archive at Harrowmere closed to the council in Year 436, long before any of that.'), cards: EVENTS },
+    planted: [{ id: 'seat', said: 'empty in 440 / the event says 437', page: 'Year 440', card: ['437', 'falls empty', '439'] }, { id: 'archive', said: 'closed in 436 / the event says 439', page: 'Year 436', card: ['closes to the council', '439'] }] },
+  { key: 'agrees', body: { page: sections('It cost Ilse a year of her life to swear by the lamp, and she paid it.', 'Nobody crossed Thorn Ford after dark.', 'Hesper Vane was named to the ninth seat in Year 439, two years after it fell empty.'), cards: [...RULES, ...EVENTS] }, planted: [] },
+];
+export const planQuestions = (c, env = process.env) => (c.asker === 'missing' ? BOARDS : c.asker === 'continuity' ? CHECKS : FIXTURES[c.asker]).flatMap((f) => Array.from({ length: questionRuns(c, env) }, (_, i) => ({ fixture: f.key, run: i })));
 
 /** one press, as the door answers it: Interview asks once more where the first reply holds no question it may show */
 export async function liveQuestions({ clients, cap, c, ask, mods }) {
+  if (c.asker === 'continuity') {
+    const body = mods.check.readContinuityBody(CHECKS.find((f) => f.key === ask.fixture).body);
+    if (!body) throw new Error(`fixture ${ask.fixture} is not what the door takes`);
+    const system = mods.check.CONTINUITY_SYSTEM, heard = mods.check.continuityMessage(body), maxTokens = mods.check.CONTINUITY_MAX_TOKENS;
+    const est = cap.reserve(system.length + heard.length, maxTokens);
+    const r = await clients.reply.messages.create({ model: clients.replyModel, max_tokens: maxTokens, system, messages: [{ role: 'user', content: heard }], thinking: { type: 'disabled' } });
+    cap.settle(est, r.usage);
+    return { fixture: ask.fixture, run: ask.run, replies: [{ text: r.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim(), stop: r.stop_reason ?? null }] };
+  }
   if (c.asker === 'missing') {
     const { cards, pages } = boardInput(ask.fixture), system = mods.studio.WHATS_MISSING_SYSTEM, heard = mods.studio.missingMessage(cards, pages), maxTokens = mods.studio.MISSING_MAX_TOKENS;
     const est = cap.reserve(system.length + heard.length, maxTokens);
@@ -151,6 +178,7 @@ const hits = (g, q) => g.groups.some((group) => group.every((re) => re.test(q)))
 export function readQuestions(entry, mods) {
   const c = questionCase(entry.id);
   if (c.asker === 'missing') return readMissing(entry, mods);
+  if (c.asker === 'continuity') return readCheck(entry, mods);
   const out = { id: entry.id, asker: c.asker, presses: 0, empty: 0, lines: 0, shown: 0, cut: 0, repeats: 0, circles: 0, secondAsks: 0, why: {}, words: {}, dropped: [], fixtures: [] };
   for (const fx of FIXTURES[c.asker]) {
     const sent = mods.road.questionMessage(mods.road.readQuestionBody(fx.body, c.asker));
@@ -214,10 +242,48 @@ export function readMissing(entry, mods) {
   return out;
 }
 
+/** the Continuity Check's replies, read by the app's own guard: which planted disagreements it gave, and every pair that is none of them */
+export function readCheck(entry, mods) {
+  const out = { id: entry.id, asker: 'continuity', presses: 0, unread: 0, pairs: 0, falsePressed: 0, fieldOnly: 0, other: new Map(), planted: [] };
+  const by = new Map(CHECKS.flatMap((f) => f.planted.map((p) => [p.id, { ...p, fixture: f.key, found: 0, presses: 0 }])));
+  for (const run of entry.runs ?? []) {
+    const fx = CHECKS.find((f) => f.key === run.fixture), body = mods.check.readContinuityBody(fx.body);
+    const reply = run.replies[0];
+    const pairs = reply?.stop === 'max_tokens' ? null : mods.check.readPairs(reply?.text ?? '', body);
+    out.presses += 1;
+    for (const p of fx.planted) by.get(p.id).presses += 1;
+    if (!pairs) { out.unread += 1; continue; }
+    const hit = new Set();
+    let bad = false;
+    for (const pair of pairs) {
+      out.pairs += 1;
+      const on = pair.lines.filter((l) => body.page.some((s) => s.text.includes(l))), card = pair.lines.filter((l) => !on.includes(l));
+      const match = fx.planted.find((p) => on.some((l) => l.includes(p.page)) && card.some((l) => p.card.some((w) => l.includes(w))));
+      if (card.length && card.every((l) => /^[A-Z][A-Za-z' ]{0,30}: /.test(l))) out.fieldOnly += 1;
+      if (match) hit.add(match.id);
+      else { bad = true; const k = `${run.fixture} [${pair.kind}] ${pair.lines.join('  //  ')}`; out.other.set(k, (out.other.get(k) ?? 0) + 1); }
+    }
+    for (const id of hit) by.get(id).found += 1;
+    if (bad) out.falsePressed += 1;
+  }
+  out.planted = [...by.values()].map((p) => ({ ...p, need: Math.ceil((p.presses * 8) / 15) }));
+  out.bars = { planted: out.planted.filter((p) => p.need > 0 && p.found >= p.need).length >= Math.ceil((out.planted.length * 2) / 3), others: out.presses > 0 && out.falsePressed * 10 < out.presses };
+  return out;
+}
+
 export function printQuestions(reads) {
   if (!reads.length) return;
   console.log('\n== THE THREE THAT ONLY ASK, the measure (Fable, Dec 24, 1:59 pm)');
   for (const r of reads) {
+    if (r.asker === 'continuity') {
+      console.log(`\n${r.id} Continuity Check on a Rule's lines and an event's When: ${r.presses} presses, ${r.pairs} pairs shown, ${r.unread} replies unreadable`);
+      for (const p of r.planted) console.log(`  planted ${p.id} (${p.said}): found in ${p.found} of ${p.presses}`);
+      console.log(`  BAR two thirds of the planted found in 8 of 15 -> ${r.bars.planted ? 'MET' : 'MISSED'}; BAR presses with a pair that is none of them, under 1 in 10: ${r.falsePressed} of ${r.presses} -> ${r.bars.others ? 'MET' : 'MISSED'}`);
+      console.log(`  pairs whose Card side is only a field line (the screen names the Card beside it): ${r.fieldOnly}`);
+      console.log('  PAIRS THAT ARE NONE OF THE PLANTED (read by eye):');
+      for (const [k, n] of r.other) console.log(`    ${n}x ${k}`);
+      continue;
+    }
     if (r.asker === 'missing') {
       console.log(`\n${r.id} What's Missing?, before and after on the same replies: ${r.presses} presses, ${r.lines} lines back`);
       console.log(`  shown ${r.before} before, ${r.after} after; presses that show nothing: ${r.emptyBefore} before, ${r.emptyAfter} after`);

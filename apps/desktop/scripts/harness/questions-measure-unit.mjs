@@ -4,6 +4,7 @@
 //   QM3  the bars read right: a model that asks nothing useful misses them
 //   QM4  the planted gaps CAN be asked in words that pass the filter: an ideal reply to each made-up case meets both counted bars
 //   QM5  the recording read again, free, gives the same numbers
+//   QM7  the Continuity Check on the new fields: its pairs read by the app's own guard
 //   QM6  What's Missing?: one set of replies, read by the filter as it was and as it is
 // Run (from apps/desktop): node scripts/harness/questions-measure-unit.mjs
 import path from 'node:path';
@@ -75,5 +76,10 @@ ok(again.out.includes('BAR 3') && again.out.includes(`R41 who: 4 presses`) && ag
 const two = M.readQuestions({ id: 'R44', questions: true, runs: [{ fixture: 'heir-unnamed', run: 0, replies: [{ text: 'Who did bring the child up?\nWhat did the child cost?', stop: 'end_turn' }] }] }, mods);
 ok(M.planQuestions(M.questionCase('R44')).length === 80 && two.after === 1 && two.before === 0 && [...two.newly.keys()].join() === 'Who did bring the child up?' && two.gone.size === 0,
   'QM6 What\'s Missing? is read by the old filter and the new from the same reply', JSON.stringify([two.before, two.after, [...two.newly]]));
+// QM7 the Continuity Check's case: a right pair is counted as found, another as none of the planted, a made-up line is the guard's to drop
+const told7 = JSON.stringify({ pairs: [{ kind: 'rule', lines: ['It cost her nothing, and she said as much.', "Costs: a year of the Warden's life"] }, { kind: 'rule', lines: ['and nobody stopped her.', 'Who Knows: every ferryman'] }, { kind: 'rule', lines: ['It cost her nothing', 'a line she never wrote'] }] });
+const c7 = M.readQuestions({ id: 'R45', questions: true, runs: [{ fixture: 'rules', run: 0, replies: [{ text: told7, stop: 'end_turn' }] }] }, mods);
+ok(M.planQuestions(M.questionCase('R45')).length === 45 && c7.pairs === 2 && c7.planted.find((p) => p.id === 'oath').found === 1 && c7.planted.find((p) => p.id === 'ford').found === 0 && c7.falsePressed === 1 && c7.fieldOnly === 2,
+  'QM7 the Continuity Check\'s case reads its pairs: found, none of the planted, and a line that is not hers dropped', JSON.stringify([c7.pairs, c7.planted.map((p) => [p.id, p.found]), c7.falsePressed, c7.fieldOnly]));
 await model.close(); mods.cleanup(); fs.rmSync(tmp, { recursive: true, force: true });
 finish();
