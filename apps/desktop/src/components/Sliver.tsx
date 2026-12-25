@@ -454,7 +454,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
     : (frontTabs ?? sideTabs ?? { items: [{ id: 'text', label: t('inkModeText') }], value: 'text', onChange: () => undefined, label: t('reorgFrontLabel') }) as DrawerTabsConfig<string>;
   const edgePress = (id: string) => {
     if (!edgeRow) return;
-    if (open && edgeRow.value === id) { toggleOpen(); return; }
+    if (open && edgeRow.value === id) { return; }   // PROBE, never merged
     if (edgeRow.value !== id) edgeRow.onChange(id);
     setOpen(true);
   };

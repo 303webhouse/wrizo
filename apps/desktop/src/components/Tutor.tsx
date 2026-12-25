@@ -1087,7 +1087,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const edgeVars = edge || boardFrame ? { '--wz-edge-w': `${square.w}px`, '--wz-edge-h': `${square.h}px`, ...(panelWidthPx != null ? { '--wz-back-w': `${panelWidthPx}px` } : {}) } as CSSProperties : undefined;
   const edgePress = (id: string) => {
     if (searching) { searchSeen.current = false; closeSearch(); setRightTab(id as RightTab | 'plan' | 'export'); setOpen(true); return; }   // Search lies over the menu: a press on an icon leaves it for that tab
-    if (open && !docked && rightTab === id) { setOpen(false); return; }
+    if (open && !docked && rightTab === id) { return; }   // PROBE, never merged
     setRightTab(id as RightTab | 'plan' | 'export');
     setOpen(true);
   };
