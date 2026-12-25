@@ -4448,6 +4448,13 @@ keysAtExportable=On a Page, a {script}, or a {board} with Sheets
 keysAtExport=In the Export window
 keysAtListRow=On a row in a list
 keysAtOpenWindow=In any window or menu
+# PIECE O (MOBILE-B, Dec 25)
+settingsHeadWriting=Writing
+settingsHeadAi=AI
+settingsHeadPages=Pages
+settingsYourAccount=Your Account
+settingsPromptsByAi=Free Write Prompts by AI
+settingsNoErasing=No Erasing in Free Write
 exportCbz=Comic Book File
 exportCbzFor=For a Comic Reader
 exportGoCbz=Export Comic Book File

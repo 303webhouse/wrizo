@@ -1,0 +1,39 @@
+/* PIECE O, THE RAIL'S FOOT (MOBILE-B, Dec 25; the build brief): Themes and Settings stand 400 wide in every look; one row, one switch (Minimal's round one),
+   one heading. Under the panel's one line stands Your Account. */
+:root[data-theme] .wz-cascade-panel.wz-cascade-panel.wz-cascade-panel:is([data-category='settings'], [data-category='theme']):not([data-visible='false']){ width:min(400px, var(--wz-rail-room, 400px)); max-width:min(400px, var(--wz-rail-room, 400px)); }
+
+.wz-set{ display:flex; flex-direction:column; gap:0; font-size:var(--sz-menu-row-words); }
+.wz-set .wz-set-head{ margin:32px 0 8px; font-size:var(--sz-floor); font-weight:500; letter-spacing:0; text-transform:none; color:var(--text-mid); }
+.wz-set > .wz-set-head:first-child{ margin-top:0; }
+
+/* one row: its words at the left, its value at the right, 36 high, no box */
+.wz-set :is(.wz-cascade-switch, .wz-set-door, .wz-reorg-group-head, .wz-cascade-legal > a, .wz-cascade-delete > .wz-cascade-action, .wz-set-account > .wz-cascade-action, .wz-cascade-download > .wz-cascade-action, [data-support-copy]),
+.wz-set .wz-cascade-row .wz-fullscreen-toggle{ display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:36px; margin:0; padding:0; background:none; border:0; border-radius:0; box-shadow:none; font:inherit; font-weight:400; letter-spacing:0; text-transform:none; text-align:left; text-decoration:none !important; color:inherit; cursor:pointer; }
+.wz-set :is(.wz-cascade-switch, .wz-set-door, .wz-reorg-group-head, .wz-cascade-legal > a, .wz-set-account .wz-cascade-action, .wz-fullscreen-toggle):is(:hover, :focus-visible){ color:var(--text-hi); }
+.wz-set :is(.wz-cascade-switch, .wz-set-door, .wz-reorg-group-head):focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
+.wz-set .wz-cascade-row{ margin:0; padding:0; border:0; }
+.wz-set .wz-cascade-legal{ display:block; }
+.wz-set .wz-reorg-group, .wz-set .wz-settings-more{ margin:0; padding:0; border:0; }
+.wz-set :is(.wz-reorg-group-head, .wz-set-door)::after{ content:'›'; margin-left:auto; }
+.wz-set :is(.wz-reorg-group-head, .wz-set-door)[aria-expanded='true']::after{ content:'⌄'; }
+.wz-set .wz-reorg-group-head::before{ content:none; }
+.wz-set .wz-cascade-download-note{ display:block; padding:0 0 8px; color:var(--text-mid); line-height:1.5; }
+.wz-set .wz-cascade-download-note:empty{ display:none; }
+
+/* one switch: the round one */
+.wz-set .wz-cascade-switch-track{ position:relative; flex:none; box-sizing:border-box; width:30px; height:16px; border:1px solid var(--text-mid); border-radius:8px; }
+.wz-set .wz-cascade-switch-track i{ position:absolute; top:2px; left:2px; width:10px; height:10px; border-radius:50%; background:var(--text-mid); }
+.wz-set .wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track{ border-color:var(--accent-rest); }
+.wz-set .wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track i{ left:16px; background:var(--accent-rest); }
+
+/* the panel's one line, and the account under it */
+.wz-set .wz-set-foot{ margin-top:32px; padding-top:8px; border-top:1px solid color-mix(in srgb, currentColor 18%, transparent); }
+
+/* the three dots: three rows, an icon and a word each */
+.gh-corner-menu.wz-dots{ display:flex; flex-direction:column; min-width:220px; }
+.gh-corner-menu.wz-dots :is(button){ display:flex; align-items:center; gap:10px; width:100%; min-height:36px; text-decoration:none !important; }
+.gh-corner-menu.wz-dots .wz-fullscreen-toggle::before{ content:''; width:16px; height:16px; flex:none; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4'/%3E%3C/svg%3E") center / contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+@media (hover:none) and (pointer:coarse){
+  .wz-set :is(.wz-cascade-switch, .wz-set-door, .wz-reorg-group-head, .wz-cascade-action, .wz-cascade-legal > a, .wz-fullscreen-toggle){ min-height:44px; }
+}

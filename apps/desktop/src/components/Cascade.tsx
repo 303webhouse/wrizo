@@ -336,6 +336,8 @@ export function useCascade({ subject, project, navigate }: CascadeProps): { stri
     navigate(routeForEntry(entry), { state: { fromBoardId: subject.entry.id, fromBoardTitle: originTitle(subject.entry) } });
   };
 
+  // the rail's three dots shut an open pop-out, so the two never lie over each other (piece O, App.tsx)
+  useEffect(() => { const shut = () => setState(REST); window.addEventListener('wz:close-popout', shut); return () => window.removeEventListener('wz:close-popout', shut); }, []);
   const ctx: CascadeContext = { subject, project, navigate, openSurvey, closeSurvey, travelFromCascade, closeCascade: () => setState(REST),
     ...(reorg ? { openCategory: (id: CategoryId) => setState({ category: id, survey: null, docked: false }) } : {}) };
 

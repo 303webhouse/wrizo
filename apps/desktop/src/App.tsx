@@ -222,12 +222,13 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
   if (gateActive) return null;
 
   const deskMenu = (inRail: boolean) => (
-    <div className="gh-corner-menu" role="menu" style={inRail ? { position: 'static' } : undefined}>
+    // on the rail (piece O): three rows, an icon and a word each
+    <div className={`gh-corner-menu${inRail ? ' wz-dots' : ''}`} role="menu" style={inRail ? { position: 'static' } : undefined}>
       <FullscreenToggle />
       <SyncIndicator />
       {/* the door to Keyboard Shortcuts (wave four, section 7): where the new rail stands, which is where Settings holds the page (the old look keeps its menu as it was) */}
-      {inRail && <button type="button" className="gh-corner-keys" data-shortcuts-door aria-label={t('keysTitle')} title={t('keysTitle')} onClick={() => { setMenuOpen(false); openShortcuts(); }}><span aria-hidden="true">?</span></button>}
-      {authed && <button type="button" onClick={onLogout} disabled={signingOut}>{signingOut ? 'Signing out\u2026' : 'Sign Out'}</button>}
+      {inRail && <button type="button" className="gh-corner-keys" data-shortcuts-door onClick={() => { setMenuOpen(false); openShortcuts(); }}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M1.500 4h13v8h-13zM4 6.500h1M7.500 6.500h1M11 6.500h1M5 9.500h6" /></svg><span>{t('keysTitle')}</span></button>}
+      {authed && <button type="button" data-dots-signout onClick={onLogout} disabled={signingOut}>{inRail && <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M6 2.500H2.500v11H6M10 5l3 3-3 3M13 8H6" /></svg>}<span>{signingOut ? 'Signing out\u2026' : 'Sign Out'}</span></button>}
     </div>
   );
   if (railSlot) {
@@ -236,7 +237,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
         {createPortal(
           <button ref={moreRef} type="button" className={`gh-corner-glyph wz-strip-item wz-rail-more${menuOpen ? ' active' : ''}`} data-chrome-receded={isWriting ? 'true' : 'false'}
             data-zig={moreZig ?? undefined} data-rail-word="Desk menu"
-            aria-label="Desk menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}>
+            aria-label="Desk menu" aria-expanded={menuOpen} onClick={() => { if (!menuOpen) window.dispatchEvent(new Event('wz:close-popout')); setMenuOpen(v => !v); }}>
             <span className="wz-strip-glyph" aria-hidden="true">⋯</span>
           </button>, railSlot)}
         {menuOpen && menuAt && createPortal(
