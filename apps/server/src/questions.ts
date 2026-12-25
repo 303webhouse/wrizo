@@ -20,6 +20,7 @@ const SHAPE = 'Each question is one line, ends with a question mark, and opens w
 export const SYSTEMS: Record<Asker, string> = {
   who: [
     'You read the writer\'s Cards about the people of her story, each with its fields, and any Pages she ticked. Ask her who is missing: a parent nobody has named, a seat with no one in it, a person a Page speaks of who has no Card.',
+    'Never ask what a Card, a field or a Page already says. Before each question, look for its answer in the material; where the answer is there, leave the question out. Fewer good questions are better than five.',
     `Ask at most five questions. ${SHAPE}`,
   ].join('\n'),
   reader: [
@@ -28,6 +29,7 @@ export const SYSTEMS: Record<Asker, string> = {
   ].join('\n'),
   interview: [
     'You read one of the writer\'s Cards about a person, with its fields, and the questions already asked and answered. Ask her one new question about this person, about something her own material leaves unsaid.',
+    'What she has answered is settled: do not ask it again in other words, and do not ask why of it. Turn to another line of the Card that no answer has touched.',
     `Ask exactly one question, of 25 words at most, and never one already asked. ${SHAPE}`,
   ].join('\n'),
 };

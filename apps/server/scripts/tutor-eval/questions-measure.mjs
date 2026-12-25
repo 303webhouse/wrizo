@@ -92,7 +92,7 @@ export const FIXTURES = {
       gap('seat', 'why he refused the seat', [/\b(seat|council|refuse|refused)\b/i]),
     ] },
     { key: 'maren-again', body: { cards: [card('Maren Orrin', 'Captain and head of House Orrin. Has not slept on land since she was twelve. Her nephew Piers wants her to retire.', ['House', 'Orrin'])],
-      said: [{ q: 'What happened when Maren was twelve?', a: 'She went to sea with her mother and stayed.' }] }, gaps: [
+      said: [{ q: 'What happened when Maren was twelve?', a: 'She went to sea with her mother and stayed.' }] }, done: /\b(twelve|land|sea|ashore)\b/i, gaps: [
       gap('piers', 'having answered about twelve, what of the nephew', [/\b(piers|nephew|retire|retires)\b/i]),
     ] },
   ],
@@ -136,7 +136,7 @@ const hits = (g, q) => g.groups.some((group) => group.every((re) => re.test(q)))
 /** a recorded case read again with today's filter: what she would have seen, what was thrown out and why, which planted gaps were asked about */
 export function readQuestions(entry, mods) {
   const c = questionCase(entry.id);
-  const out = { id: entry.id, asker: c.asker, presses: 0, empty: 0, lines: 0, shown: 0, cut: 0, repeats: 0, secondAsks: 0, why: {}, dropped: [], fixtures: [] };
+  const out = { id: entry.id, asker: c.asker, presses: 0, empty: 0, lines: 0, shown: 0, cut: 0, repeats: 0, circles: 0, secondAsks: 0, why: {}, dropped: [], fixtures: [] };
   for (const fx of FIXTURES[c.asker]) {
     const sent = mods.road.questionMessage(mods.road.readQuestionBody(fx.body, c.asker));
     const runs = (entry.runs ?? []).filter((r) => r.fixture === fx.key);
@@ -163,6 +163,7 @@ export function readQuestions(entry, mods) {
       for (const q of shown) {
         f.shownLines.set(q, (f.shownLines.get(q) ?? 0) + 1);
         if ((fx.body.said ?? []).some((t) => key(t.q) === key(q))) out.repeats += 1;
+        if (fx.done?.test(q)) out.circles += 1;   // asks again about what she has answered, in whatever words
       }
       fx.gaps.forEach((g, i) => { if (shown.some((q) => hits(g, q))) f.gaps[i].shown += 1; if (raw.some((q) => hits(g, q))) f.gaps[i].raw += 1; });
     }
@@ -182,7 +183,7 @@ export function printQuestions(reads) {
   if (!reads.length) return;
   console.log('\n== THE THREE THAT ONLY ASK, the measure (Fable, Dec 24, 1:59 pm)');
   for (const r of reads) {
-    console.log(`\n${r.id} ${r.asker}: ${r.presses} presses, ${r.lines} lines back, ${r.shown} shown; ${r.cut} cut off at the cap; ${r.secondAsks} second asks; ${r.repeats} shown that repeat one already asked`);
+    console.log(`\n${r.id} ${r.asker}: ${r.presses} presses, ${r.lines} lines back, ${r.shown} shown; ${r.cut} cut off at the cap; ${r.secondAsks} second asks; ${r.repeats} shown that repeat one already asked; ${r.circles} that go back to what she has answered`);
     console.log(`  BAR 3, planted gaps asked about in 8 of 15 presses (two thirds needed): ${r.gapsAsked} of ${r.gaps} -> ${r.bars.gaps ? 'MET' : 'MISSED'}`);
     console.log(`  BAR 4, presses that show nothing (under 1 in 10): ${r.empty} of ${r.presses} -> ${r.bars.empty ? 'MET' : 'MISSED'}`);
     console.log(`  BAR 1: what she would see has passed the filter. Lines the filter threw out, by reason: ${JSON.stringify(r.why)}`);
