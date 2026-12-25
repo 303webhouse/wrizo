@@ -18,7 +18,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-Object.assign(process.env, { WS_REORG: '1', WS_MACHINA2: 'default', WS_PLACE: '1' });
+Object.assign(process.env, { WS_REORG: '1', WS_MACHINA2: 'default', WS_ARBOR2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 if (process.env.HARNESS_PARKED === '1') { console.log('BOARD-H-DEC25 PARKED: PASS (0 records)'); process.exit(0); }
 const DESKTOP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const r = createRequire(path.join(DESKTOP, 'package.json')), { build } = createRequire(r.resolve('vite'))('esbuild');
@@ -171,8 +171,8 @@ await withHarness(async (app) => {
   ok('H10 a new Board opens with one Card and her cursor in it', born.cursor && born.cards === 1, born);
   const looks = {};
   for (const theme of ['plateau', 'flux']) {
-    await ev(`window.wrizoTheme ? window.wrizoTheme.set(${J(theme)}) : (localStorage.setItem('wrizo-theme', ${J(theme)}), location.reload()); null`);
-    await sleep(2500); await soft("typeof window.wrizoCreateJournalPage === 'function'", `the seams in ${theme}`, 30000);
+    await ev(`window.wrizoTheme.set(${J(theme)}); null`);
+    await sleep(1500);
     await open('bh-family');
     const front = await words();
     await press('[data-board-more]', `More in ${theme}`);
