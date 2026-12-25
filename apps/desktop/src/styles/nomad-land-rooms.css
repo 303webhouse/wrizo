@@ -10,7 +10,7 @@
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .wz-noteshome .wz-tagview-grid.wz-noteshome-list{ gap:calc(10px + 4px * var(--wz-t, 0)); }
 
 /* ---------- by day the shade of a dune can lie under any word: what stands on the land itself is in full ink there, not in the quiet one (2.6 to 1 on the shade) ---------- */
-:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .board-zoom > button, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .wz-reorg-rail .wz-strip-item[data-world-door] .wz-strip-label, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .desk-rail .desk-rail-label{ color:var(--nomad-ink); }
+:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .desk-frame-instrument, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .desk-frame-instrument span, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .board-zoom > button, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .wz-reorg-rail .wz-strip-item[data-world-door] .wz-strip-label, :root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] .desk-rail .desk-rail-label{ color:var(--nomad-ink); }
 /* the act's orange as a WORD by day is the darker one (nomad-v1.css, --nomad-act-word) */
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .dz-new, :root[data-nomad][data-nomad-land][data-theme='nomad'] .dz-more{ color:var(--nomad-act-word); }
 

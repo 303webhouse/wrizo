@@ -3,6 +3,7 @@
 //   R1  her Notes: every word, and a note stands on a pane of its own
 //   R2  a Board, its strips, its zoom and its views
 //   R3  the Shelf, Trash, a tag's notes and Import a Draft
+//   R5  a Page beside Workshop, where the count stands further left, over the shade of a dune
 //   R4  the two old pages an old link still opens: Projects and New Project
 // A person's own screen is not read here: it waits for the land Nick picks (Fable, Dec 25, 7:19 am).
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1' });
@@ -13,16 +14,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 1100)}`}`); };
 // [line, room, address, words it must show at least]
-const ROOMS = [['R1', 'her Notes', '#/page/nn-notes', 40], ['R2', 'a Board', '#/page/zb', 20], ['R3', 'the Shelf', '#/shelf-board', 12], ['R3', 'Trash', '#/trash', 6], ['R3', "a tag's notes", '#/tags/ch3', 10], ['R3', 'Import a Draft', '#/import', 10], ['R4', 'the old Projects page', '#/drawers', 10], ['R4', 'the old New Project page', '#/project/new', 20]];
+const ROOMS = [['R1', 'her Notes', '#/page/nn-notes', 40], ['R2', 'a Board', '#/page/zb', 20], ['R3', 'the Shelf', '#/shelf-board', 12], ['R3', 'Trash', '#/trash', 6], ['R3', "a tag's notes", '#/tags/ch3', 10], ['R3', 'Import a Draft', '#/import', 10], ['R4', 'the old Projects page', '#/drawers', 10], ['R4', 'the old New Project page', '#/project/new', 20], ['R5', 'a Page beside Workshop', '#/page/zp', 14, '[data-mode-key=workshop]']];
 try {
   await withHarness(async (app) => {
     for (const [W, H] of [[2560, 1250], [1366, 768]]) {
       await app.emulateDpr(1, W, H); await rooms(app);
-      for (const [line, name, hash, least] of ROOMS) {
+      for (const [line, name, hash, least, press] of ROOMS) {
         const got = [];
         for (const tone of ['dark', 'light']) {
           try {
-            await at(app, hash, tone); await app.evalJs("(() => { const b = document.querySelector('[data-notes-reach=\"all\"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return true; })()"); await app.mouseMove(Math.round(W / 2), 6); await sleep(900);
+            await at(app, hash, tone); if (press) { await app.evalJs(`document.querySelector('${press}')?.click(); null`); await sleep(1700); } await app.evalJs("(() => { const b = document.querySelector('[data-notes-reach=\"all\"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return true; })()"); await app.mouseMove(Math.round(W / 2), 6); await sleep(900);
             const w = await readWords(app), look = await app.evalJs("({ theme: document.documentElement.getAttribute('data-theme'), land: document.documentElement.hasAttribute('data-nomad-land'), laid: document.documentElement.getAttribute('data-nomad-laid') })");
             const pane = line !== 'R1' || await app.evalJs("[...document.querySelectorAll('[data-note-card]')].length > 8 && [...document.querySelectorAll('[data-note-card]')].every((e) => { const c = getComputedStyle(e).backgroundColor, m = c.match(/[\\d.]+/g).map(Number), a = m.length > 3 ? m[3] : 1; return a >= 0.8; })");
             const read = Array.isArray(w); got.push({ tone, look, words: read ? w.length : w, low: read ? under(w).slice(0, 6).map((q) => [q.word, q.cls, q.y, q.most]) : null, pane });
