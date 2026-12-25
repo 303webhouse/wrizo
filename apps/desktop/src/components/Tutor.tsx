@@ -526,7 +526,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       wait = window.setTimeout(gone, 0);
       return () => window.clearTimeout(wait);
     }
-    if (docked && !linkDock) { setPanelWidthPx(null); setPanelOffsetPx(0); return; }
+    // Undock in the reorg's looks: the list is measured as it was when she opened it (the CSS docked width grew over the Page, its own tabs across the list)
+    if (docked && !linkDock && !reorgFor(document.documentElement.getAttribute('data-theme'))) { setPanelWidthPx(null); setPanelOffsetPx(0); return; }
     const measure = () => {
       const stage = tutorStage();
       // PAGE-SIZE - the prose page is PAINTED larger than its column by a transform, so the margin is measured from the painted page itself
