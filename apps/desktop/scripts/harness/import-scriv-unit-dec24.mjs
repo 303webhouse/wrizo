@@ -119,7 +119,9 @@ await check('S6', async () => {
 });
 await check('S7', async () => {
   const got = p3.rows.map((r) => [r.name, r.synopsis]);
-  const want = [['Chapter One', SYNOPSES.chapter], ['The Letter', SYNOPSES.letter], [SYNOPSES.untitled, SYNOPSES.untitled], ['Unwritten', ''], ['Typed Notes', '']];
+  // PARKED (EXPORT, Dec 24: a row whose name only came from its synopsis carries the synopsis once). The line as it stood, verbatim:
+  //> const want = [['Chapter One', SYNOPSES.chapter], ['The Letter', SYNOPSES.letter], [SYNOPSES.untitled, SYNOPSES.untitled], ['Unwritten', ''], ['Typed Notes', '']];
+  const want = [['Chapter One', SYNOPSES.chapter], ['The Letter', SYNOPSES.letter], ['', SYNOPSES.untitled], ['Unwritten', ''], ['Typed Notes', '']];
   ok('S7', J(got) === J(want) && J(p3.notes.map((n) => [n.name, n.text])) === J([['The Letter', NOTES.letterNote], ['Tide Tables', SYNOPSES.tide]]), { got, notes: p3.notes });
 });
 await check('S8', async () => {

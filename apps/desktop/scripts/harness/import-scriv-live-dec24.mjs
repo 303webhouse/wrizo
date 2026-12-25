@@ -22,7 +22,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L10', 'L6', 'L7', 'L8', 'L9', 'L0'];
+const NAMES = ['L1', 'L2', 'L3', 'L4', 'L5', 'L10', 'L6', 'L7', 'L8', 'L11', 'L9', 'L0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  :: ' + c.detail.slice(0, 900)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -210,7 +210,7 @@ await withHarness(async (app) => {
   ok('L7 a zip that is not a project, and a .scrivx alone, say so in one line, and nothing is made',
     refusals[0]?.refused === 'importScrivNot' && refusals[1]?.refused === 'importScrivAlone' && refusals.every((r) => r.says && !r.go) && liveOf(after).length === liveOf(clean).length, refusals);
 
-  const feet = [], doors = [];
+  const feet = [], doors = [], lines = [];
   for (const [w, h] of [[2560, 1250], [1366, 768]]) {
     await app.emulateDpr(1, w, h);
     for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
@@ -218,6 +218,8 @@ await withHarness(async (app) => {
       await openDoor();
       await sleep(300);
       doors.push({ theme, w, ...(await ev("(() => { const c = document.querySelector('.import-draft'), b = document.querySelector('.import-go'); if (!c || !b) return { button: false }; c.scrollTop = 0; const a = c.getBoundingClientRect(), r = b.getBoundingClientRect(); return { button: true, foot: Math.round(r.bottom), edge: Math.round(Math.min(a.bottom, innerHeight)) }; })()")) });
+      // the Scrivener door against the words above it: how far its left edge is from theirs, and whether any of them shares its line
+      lines.push({ theme, w, ...(await ev("(() => { const d = document.querySelector('[data-import-scriv-open]'), p = d && d.closest('p'); if (!p) return { words: 0 }; const range = document.createRange(); const rects = [...p.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).flatMap((n) => { range.selectNodeContents(n); return [...range.getClientRects()]; }); const b = d.getBoundingClientRect(), a = p.getBoundingClientRect(); return { words: rects.length, left: Math.round((b.left - a.left) * 10) / 10, beside: rects.some((r) => r.top < b.bottom - 2 && r.bottom > b.top + 2) }; })()")) });
       await frame(`scriv-door-${theme}-${w}`);
       await give('[data-import-scriv-input]', FOLDER);
       await planReady(`plan ${theme} ${w}`);
@@ -230,6 +232,9 @@ await withHarness(async (app) => {
   }
   ok('L8 the four looks at 2560 and 1366: the plan’s foot on screen, and the paste box’s button still on the door',
     feet.length === 8 && feet.every((f) => f.on === f.theme && f.go && f.cancel && f.says) && doors.every((d) => d.button && d.foot <= d.edge), { feet, doors });
+
+  ok('L11 the Scrivener door stands on its own line under the words, flush with them, in the four looks at both sizes',
+    lines.length === 8 && lines.every((l) => l.words > 0 && l.beside === false && Math.abs(l.left) <= 1), lines);
 
   await app.emulateDpr(1, 2560, 1250);
   const BIG = path.join(TMP, 'big');

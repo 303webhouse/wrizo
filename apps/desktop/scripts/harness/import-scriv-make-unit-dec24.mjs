@@ -92,7 +92,9 @@ await check('M3', async () => {
   const board = byId(boardId);
   const boxes = (board?.boxes ?? []).filter((b) => b.kind === 'text').sort((a, b) => a.seq - b.seq);
   const ties = boxes.map((b) => board.pageLinks.find((l) => l.aBoxId === b.id)?.bEntryId);
-  ok('M3', J(boxes.map((b) => b.text)) === J([`Chapter One\n${SYNOPSES.chapter}`, `The Letter\n${SYNOPSES.letter}`, `${SYNOPSES.untitled}\n${SYNOPSES.untitled}`, 'Unwritten', 'Typed Notes'])
+  // PARKED (EXPORT, Dec 24: an untitled document's card says its synopsis once). The line as it stood, verbatim:
+  //> ok('M3', J(boxes.map((b) => b.text)) === J([`Chapter One\n${SYNOPSES.chapter}`, `The Letter\n${SYNOPSES.letter}`, `${SYNOPSES.untitled}\n${SYNOPSES.untitled}`, 'Unwritten', 'Typed Notes'])
+  ok('M3', J(boxes.map((b) => b.text)) === J([`Chapter One\n${SYNOPSES.chapter}`, `The Letter\n${SYNOPSES.letter}`, SYNOPSES.untitled, 'Unwritten', 'Typed Notes'])
     && J(ties) === J(secs.map((s) => s.id)) && boxes[1].parentId === boxes[0].id && boxes[2].parentId === boxes[0].id && !boxes[3].parentId,
   { rows: boxes.map((b) => [b.text, b.parentId]), ties });
 });
