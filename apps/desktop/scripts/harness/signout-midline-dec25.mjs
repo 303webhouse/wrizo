@@ -63,7 +63,7 @@ let nth = 0;
 const ONLY = ['M1', 'M2', 'M3', 'M5'];
 for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
   for (const scene of ONLY) {
-    const email = `mid-${label}-${scene}-${Date.now()}-${(nth += 1)}@example.test`;
+    const email = `mid-${label}-${scene}-${Date.now()}-${(nth += 1)}@example.test`.toLowerCase();
     const marker = `ZZ${scene}${label.toUpperCase()}`;
     const tag = `[${label}]`;
     try {
@@ -72,7 +72,7 @@ for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
       await withHarness(async (app) => {
         const ev = (js) => app.evalJs(js);
         const wait = (expr, what, timeout = 20000) => app.waitFor(expr, { label: what, timeout }).then(() => true, () => false);
-        const reach = (sel, text) => `(() => { const e = [...document.querySelectorAll(${J(sel)})].find((x) => x.getClientRects().length && (${text ? `x.textContent.trim() === ${J(text)}` : 'true'})); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'nearest' });
+        const reach = (sel, text) => `(() => { const e = [...document.querySelectorAll(${J(sel)})].find((x) => x.getClientRects().length && (${text ? `x.textContent.trim() === ${J(text)}` : 'true'})); if (!e || e.disabled) return null; e.scrollIntoView({ block: 'center' });
           const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y); return t && (t === e || e.contains(t)) ? { x, y } : null; })()`;
         const press = async (sel, pause = 600, text) => { if (!(await ev(`!!(${reach(sel, text)})`))) { await app.mouseMove(600, 400); await app.mouseMove(700, 360); await sleep(700); } if (!(await wait(`!!(${reach(sel, text)})`, sel, 9000))) { saw('cannot reach', `${sel} ${text || ''}`); return false; }
           const p = await ev(reach(sel, text)); await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await sleep(30); await app.mouseUp(p.x, p.y); await sleep(pause); return true; };
@@ -97,6 +97,7 @@ for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
         if (await ev("!!document.querySelector('.reorg-top .desk-mode-tab[data-mode-key=\"draft\"]')")) await press('.reorg-top .desk-mode-tab[data-mode-key="draft"]', 1500);
         const up0 = await onServer(email, 'already hers');
         saw(`${tag} ${scene} the Page is on the server`, up0);
+        if (!up0.n) { ok(`${tag} ${scene} this check can see the server at all (her earlier Page is there)`, false, up0); return; }
         const type = async () => { await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()"); await app.type(` ${marker} half a sentence and`); };
 
         if (scene === 'M1' || scene === 'M2') {
