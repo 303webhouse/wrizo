@@ -1,0 +1,29 @@
+/* ONE LIST (FIX; the menu review's piece E): 560 wide at 2560; one heading, one row, the only fill on what she is on. Machina's words and colours; the other looks come after Fable has looked. */
+.wz-cascade-panel:has(> .wz-onelist){ width:min(560px, 40vw); max-width:min(560px, 40vw); }
+.wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head{ display:none; }
+.wz-onelist{ display:flex; flex-direction:column; gap:14px; padding:20px 24px; font-size:15px; }
+.wz-onelist ul{ list-style:none; margin:0; padding:0; }
+.wz-one-top{ display:flex; gap:8px; }
+.wz-one-find{ flex:1; display:flex; align-items:center; gap:10px; height:44px; padding:0 14px; background:rgba(255,255,255,.05); border-radius:4px; color:var(--ink-muted, #9aa0a6); }
+.wz-one-find input{ flex:1; min-width:0; background:transparent; border:0; outline:none; color:inherit; font:inherit; }
+.wz-one-new{ height:44px; padding:0 18px; border:0; border-radius:4px; background:#e8eaed; color:#1c1f22; font:600 15px/1 inherit; cursor:pointer; }
+.wz-one-tabs{ display:flex; gap:4px; }
+.wz-one-tabs button{ display:flex; align-items:center; gap:8px; height:40px; padding:0 14px; border:0; border-radius:4px; background:rgba(255,255,255,.05); color:inherit; font:inherit; cursor:pointer; }
+.wz-one-tabs button[aria-selected='true']{ background:#e8eaed; color:#1c1f22; }
+.wz-one-project{ display:flex; align-items:center; gap:12px; padding:6px 8px; }
+.wz-one-row{ position:relative; display:flex; align-items:center; }
+.wz-one-open{ flex:1; display:flex; align-items:center; gap:12px; min-width:0; min-height:40px; padding:8px 12px; border:0; border-radius:4px; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.wz-one-open:hover{ background:rgba(255,255,255,.05); }
+.wz-one-row[data-current] > .wz-one-open{ background:rgba(255,255,255,.07); }
+.wz-one-row[data-deep] > .wz-one-open{ padding-left:56px; min-height:36px; }
+.wz-one-row[data-current]:not([data-deep]) .wz-one-name{ font-weight:600; }
+.wz-one-icon{ display:flex; color:var(--ink-muted, #9aa0a6); }
+.wz-one-text{ flex:1; display:flex; flex-direction:column; min-width:0; }
+.wz-one-name{ overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.wz-one-meta, .wz-one-right{ font-size:13px; color:var(--ink-muted, #9aa0a6); }
+.wz-one-right{ margin-left:auto; white-space:nowrap; }
+.wz-one-chev{ width:16px; text-align:center; color:var(--ink-muted, #9aa0a6); }
+.wz-one-more{ padding:0 8px; color:var(--ink-muted, #9aa0a6); }
+.wz-one-folds{ border-top:1px solid rgba(255,255,255,.08); }
+.wz-one-fold{ border-bottom:1px solid rgba(255,255,255,.08); }
+.wz-one-fold > .wz-one-open{ width:100%; min-height:48px; }

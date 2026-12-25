@@ -3,6 +3,7 @@ import { renderCategoryPanel, type CategoryId, type CascadeContext } from '../..
 import { ProjectsCount, ProjectsPanel } from './ProjectsPanel';
 import { ProjectListHead, ProjectListPanel } from './ProjectListPanel';
 import { DocsPanel } from './DocsPanel';
+import { OneList } from './OneList';
 import { CascadeSettingsPanel } from '../../components/cascade/SettingsPanel';
 import { RailNamesRow, SettingsFolds } from './SettingsMore';
 import { UnfiledCount, UnfiledPanel } from './UnfiledPanel';
@@ -10,10 +11,12 @@ import { UnfiledCount, UnfiledPanel } from './UnfiledPanel';
 // The rail's pop-out bodies (the reorg, behind ?reorg=1 in Machina). Its own doors render here; THEME and SETTINGS are today's panels, unchanged.
 export function renderReorgPanel(category: CategoryId, ctx: CascadeContext): ReactNode {
   switch (category) {
-    case 'reorg-docs': return <DocsPanel {...ctx} />;
-    case 'reorg-projects': return <ProjectsPanel {...ctx} />;
+    case 'reorg-docs': return <OneList ctx={ctx} at="pages" old={<DocsPanel {...ctx} />} />;
+    case 'reorg-projects': return <OneList ctx={ctx} at="projects" old={<ProjectsPanel {...ctx} />} />;
     case 'reorg-list': return <ProjectListPanel {...ctx} />;
-    case 'reorg-unfiled': return <UnfiledPanel {...ctx} />;
+    case 'reorg-unfiled': return <OneList ctx={ctx} at="shelf" old={<UnfiledPanel {...ctx} />} />;
+    case 'plan': return <OneList ctx={ctx} at="boards" old={renderCategoryPanel(category, ctx)} />;
+    case 'trash': return <OneList ctx={ctx} at="trash" old={renderCategoryPanel(category, ctx)} />;
     case 'settings': return <CascadeSettingsPanel navigate={ctx.navigate} more={{ names: <RailNamesRow />, folds: <SettingsFolds entry={ctx.subject.entry} /> }} />;
     default: return renderCategoryPanel(category, ctx);
   }
