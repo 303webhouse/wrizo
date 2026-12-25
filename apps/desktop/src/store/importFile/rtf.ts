@@ -6,7 +6,7 @@ import type { NumberKind } from '../markRuns';
 
 interface Para_ { align?: 'center' | 'right'; heading?: number; role?: 'title' | 'subtitle' | 'caption'; intbl?: boolean; ls?: number; ilvl?: number; pagebb?: boolean; quote?: boolean }
 /** Where the words of the group being read go. */
-type Dest = 'body' | 'skip' | 'fonttbl' | 'stylesheet' | 'listtable' | 'listoverride' | 'pict' | 'listtext' | 'fldinst' | 'header' | 'footer';
+type Dest = 'body' | 'skip' | 'fonttbl' | 'stylesheet' | 'listtable' | 'listoverride' | 'pict' | 'listtext' | 'fldinst' | 'header' | 'footer' | 'sn';   // sn: a shape property's name
 interface Field { inst: string }
 interface Picture_ { type: string; hex: number[]; w: number; h: number; goalW: number; goalH: number; scaleX: number; scaleY: number; unreadable: boolean }
 /** A run of paragraphs being gathered: the page's own, or a note's. */
@@ -27,7 +27,7 @@ const CHARSET: Record<number, string> = { 0: 'windows-1252', 77: 'macintosh', 12
 const PAGE: Record<number, string> = { 874: 'windows-874', 932: 'shift_jis', 936: 'gbk', 949: 'euc-kr', 950: 'big5', 1250: 'windows-1250', 1251: 'windows-1251', 1252: 'windows-1252', 1253: 'windows-1253', 1254: 'windows-1254', 1255: 'windows-1255', 1256: 'windows-1256', 1257: 'windows-1257', 1258: 'windows-1258', 10000: 'macintosh', 65001: 'utf-8' };
 const WORDS: Record<string, string> = { emdash: '—', endash: '–', lquote: '‘', rquote: '’', ldblquote: '“', rdblquote: '”', bullet: '•', emspace: ' ', enspace: ' ', qmspace: ' ', tab: '\t', line: '\n' };
 /** Destinations read past: nothing in them is her words. */
-const SKIPPED = new Set(['colortbl', 'info', 'pgdsctbl', 'generator', 'xmlnstbl', 'themedata', 'colorschememapping', 'datastore', 'latentstyles', 'revtbl', 'rsidtbl', 'userprops', 'docvar', 'fchars', 'lchars', 'atnid', 'atnauthor', 'atntime', 'atndate', 'atnref', 'atrfstart', 'atrfend', 'bkmkstart', 'bkmkend', 'nonshppict', 'shprslt', 'objdata', 'objclass', 'objname', 'nonesttables', 'pn', 'pntxta', 'pntxtb', 'falt', 'panose', 'blipuid', 'picprop', 'listpicture', 'sn', 'ftnsep', 'ftnsepc', 'aftnsep', 'aftnsepc', 'formfield', 'datafield', 'mmathPr', 'wgrffmtfilter', 'filetbl', 'template', 'private', 'xe', 'tc', 'txe', 'rxe']);
+const SKIPPED = new Set(['colortbl', 'info', 'pgdsctbl', 'generator', 'xmlnstbl', 'themedata', 'colorschememapping', 'datastore', 'latentstyles', 'revtbl', 'rsidtbl', 'userprops', 'docvar', 'fchars', 'lchars', 'atnid', 'atnauthor', 'atntime', 'atndate', 'atnref', 'atrfstart', 'atrfend', 'bkmkstart', 'bkmkend', 'nonshppict', 'shprslt', 'objdata', 'objclass', 'objname', 'nonesttables', 'pn', 'pntxta', 'pntxtb', 'falt', 'panose', 'blipuid', 'picprop', 'listpicture', 'ftnsep', 'ftnsepc', 'aftnsep', 'aftnsepc', 'formfield', 'datafield', 'mmathPr', 'wgrffmtfilter', 'filetbl', 'template', 'private', 'xe', 'tc', 'txe', 'rxe']);
 /** `\*` groups that are read into, not past. */
 const ENTERED = new Set(['shppict', 'listtable', 'listoverridetable', 'fldinst', 'shpinst', 'footnote', 'annotation', 'ud', 'nesttableprops', 'moMath']);
 
@@ -52,7 +52,7 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
   const lists = new Map<number, Array<{ nfc: number; start: number }>>(), overrides = new Map<number, number>();
   let level: { nfc: number; start: number } | null = null, levels: Array<{ nfc: number; start: number }> = [], override: { id?: number; ls?: number } = {};
   const body = newFlow();
-  let codepage = 'windows-1252', tracked = false, hiding = false, font = 0, noteNo = 0, headerWords = false, footerWords = false;
+  let codepage = 'windows-1252', tracked = false, hiding = false, font = 0, noteNo = 0, headerWords = false, footerWords = false, property = '';
 
   const decoders = new Map<string, TextDecoder>();
   const decode = (label: string, b: number[]): string => {
@@ -143,6 +143,7 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
         push(state.flow, t, state.style);
         return;
       case 'listtext': state.flow.mark = (state.flow.mark ?? '') + t; return;
+      case 'sn': property += t; return;
       case 'fldinst': if (state.field) state.field.inst += t; return;
       case 'stylesheet': state.name.push(t); return;
       case 'header': if (t.trim()) headerWords = true; return;
@@ -282,7 +283,9 @@ export async function readRtf(bytes: Uint8Array, opts: { progress?: (done: numbe
       state.pict = { type: '', hex: [], w: 0, h: 0, goalW: 0, goalH: 0, scaleX: 100, scaleY: 100, unreadable: false };
       continue;
     }
-    if (word === 'sv') { state.dest = 'skip'; continue; }
+    // a shape's properties: only a picture kept there (Word's floating pictures) is read
+    if (word === 'sn') { state.dest = 'sn'; property = ''; continue; }
+    if (word === 'sv') { if (property.trim() !== 'pib') state.dest = 'skip'; continue; }
     if (SKIPPED.has(word)) { state.dest = 'skip'; continue; }
     if (starred && !ENTERED.has(word)) { state.dest = 'skip'; continue; }
 

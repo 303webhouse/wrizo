@@ -17,7 +17,7 @@
 //   D15 the habits of Google Docs' and Word's web pages (classes, sibling lists, page breaks, notes, typed marks, tracked words), and a page that asks for things: nothing is asked, the words come
 //   D16 story.rtf (LibreOffice's Rich Text): the same story, its tracked change taken, notes, table, picture, lists and looks; what stays behind
 //   D17 Rich Text's own habits (code pages, Japanese, \uc, a list with no table, hidden and deleted words, a contents field, a linked picture), and a file cut short
-//   D18 traps: a contents list whose headings link back is not notes; a footnote list's rule is no scene break; Rich Text nested without end is refused; 20,000 notes read at once
+//   D18 traps: a contents list whose headings link back is not notes; a footnote list's rule is no scene break; a floating picture in Rich Text comes; a nest without end is refused; 20,000 notes read at once
 // Run: node scripts/harness/import-file-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn). IMPORT_SRC=<a src folder> reads another tree's code (the red run).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -326,10 +326,15 @@ await check('D18', async () => {
   const enc = (s) => new Uint8Array(Buffer.from(s, 'latin1'));
   let deep = null;
   try { await webPage('deep.rtf', enc(`{\\rtf1 ${'{'.repeat(2000000)}`)); } catch (e) { deep = e.why ?? e.message; }
+  // Word keeps a floating picture inside a shape's properties, with a drawing of it beside for older programs
+  const hex = Buffer.from(bytesOf('harbor.png')).toString('hex');
+  const float = `{\\rtf1\\ansi{\\shp{\\*\\shpinst\\shpleft0{\\sp{\\sn shapeType}{\\sv 75}}{\\sp{\\sn pib}{\\sv {\\pict\\pngblip\\picwgoal4500\\pichgoal3000 ${hex}}}}}{\\shprslt{\\pict\\wmetafile8 0100}}}Words beside it.\\par}`;
+  const f = await webPage('float.rtf', enc(float));
+  const floating = f.pictures === 1 && f.behind.pictures === 0 && f.behind.textBoxes === 0 && f.sections.flatMap((s) => view(s).lines).join('|').includes('Words beside it.');
   const many = `{\\rtf1\\ansi ${'word{\\footnote\\chftn A note.}\\par\n'.repeat(20000)}}`;
   const t0 = performance.now(), n = await webPage('many.rtf', enc(many)), ms = performance.now() - t0;
-  ok('D18', tv.wrong.length === 0 && notesOf(tv).footnotes.length === 0 && mv.wrong.length === 0 && J(notesOf(mv)) === J({ footnotes: ['Its note.'], endnotes: [] }) && deep === 'importUnread' && n.notes === 20000 && ms < 8000,
-    { toc: [tv.wrong, notesOf(tv)], md: [mv.wrong, notesOf(mv), m.sections.map((s) => s.text)], deep, notes: n.notes, ms: Math.round(ms) });
+  ok('D18', floating && tv.wrong.length === 0 && notesOf(tv).footnotes.length === 0 && mv.wrong.length === 0 && J(notesOf(mv)) === J({ footnotes: ['Its note.'], endnotes: [] }) && deep === 'importUnread' && n.notes === 20000 && ms < 8000,
+    { float: [f.pictures, f.behind.pictures, f.behind.textBoxes], toc: [tv.wrong, notesOf(tv)], md: [mv.wrong, notesOf(mv), m.sections.map((s) => s.text)], deep, notes: n.notes, ms: Math.round(ms) });
 });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;
