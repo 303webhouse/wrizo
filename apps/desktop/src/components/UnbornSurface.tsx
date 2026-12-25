@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getJournalEntry, setUnbornEntry } from '../store/persistence';
 import {
@@ -24,7 +24,20 @@ export function useUnborn(id: string): UnbornHandle | null {
   return handle && handle.id === id ? handle : null;
 }
 
-export function UnbornProvider({ children }: { children: (id: string, descriptor: UnbornDescriptor) => ReactNode }) {
+type Inside = (id: string, descriptor: UnbornDescriptor) => ReactNode;
+
+/** EACH DOOR OPENS A PAGE OF ITS OWN. At birth only the address is corrected and the router is not told (see `birthWith`), so it still stands at /page/new; the next door she took from that Page is /page/new again, and it found
+ *  this same surface with her first Page in it: the new Page never opened, and what she typed went into the old one (VISUAL-B's walk, Dec 25). A door taken after a birth is a new surface. One taken before it (a template, a
+ *  Section's name) stays on the surface it is chosen for. */
+export function UnbornProvider({ children }: { children: Inside }) {
+  const { key } = useLocation();
+  const door = useRef({ key, n: 0, born: false });
+  if (door.current.key !== key) door.current = { key, n: door.current.n + (door.current.born ? 1 : 0), born: false };
+  const onBorn = useCallback(() => { door.current.born = true; }, []);
+  return <OneDoor key={door.current.n} onBorn={onBorn}>{children}</OneDoor>;
+}
+
+function OneDoor({ children, onBorn }: { children: Inside; onBorn: () => void }) {
   const location = useLocation();
   // Set once, at birth. From then on the context yields null, so every child
   // takes the ordinary born path — WITHOUT the surface ever unmounting. See the
@@ -124,8 +137,9 @@ export function UnbornProvider({ children }: { children: (id: string, descriptor
     // return to a door that has already been walked through.
     try { window.history.replaceState(null, '', `#/page/${row.id}`); } catch { /* address is cosmetic; the row is the truth */ }
     setBorn(true);
+    onBorn();
     return row;
-  }, [id, descriptor]);
+  }, [id, descriptor, onBorn]);
 
   // Withdrawn at birth: `useUnborn` returns null from here on, so way-back
   // re-joins, Star and tags return, the Tutor and the instrument mount, and the
