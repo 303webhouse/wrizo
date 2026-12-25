@@ -104,7 +104,7 @@
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab:is(#wz-sliver-tab-text, #wz-tutor-tab-tutor, #wz-tutor-tab-export){ --pe-cloth:var(--pe-green); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab:is(#wz-sliver-tab-names, #wz-sliver-tab-ink, #wz-sliver-tab-figures, #wz-tutor-tab-plan){ --pe-cloth:var(--pe-red); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab:is(#wz-sliver-tab-parts, #wz-tutor-tab-links){ --pe-cloth:var(--pe-blue); --pe-thread:#16100A; }
-:root:not(#_):not(#_)[data-theme='plateau'][data-tc-tabs] .wz-pgedge .wz-drawer-tab.wz-drawer-tab{ --pe-thread:var(--tc-tab-ink); }
+:root:not(#_):not(#_)[data-theme='plateau'][data-tc-tabs] .wz-pgedge .wz-drawer-tab:not(#_){ --pe-thread:var(--tc-tab-ink); }   /* as strong as the blue pair's own dark ink, three lines up: Sections and Notes kept it on her cloth, 2.89 to 1 on the olive (colour-pickers T1-C, Dec 25) */
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge[data-open='true'] .wz-drawer-tab:not([data-on='true']):not(:hover){ filter:brightness(.88); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge-name{ background:var(--chrome-surface); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge[data-named] .wz-pgedge-name{ background:none; }

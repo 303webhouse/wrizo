@@ -123,14 +123,14 @@ const LAYOUT = `(() => {
   const controls = [...document.querySelectorAll('.wz-sliver [data-doc-kind], .wz-sliver [data-doc-menu-item], #wz-sliver-tab-text, #wz-sliver-tab-parts')];
   return { w: innerWidth, rail: box('.desk-frame-strip'), panel: box('.wz-sliver-panel'), page: box('.mode-page'), controls: controls.map((e) => ({ what: e.getAttribute('data-doc-menu-item') || (e.hasAttribute('data-doc-kind') ? 'kind' : e.id.replace('wz-sliver-tab-', 'tab-')), ...hit(e) })) };
 })()`;
-const ROWS = `(() => [...document.querySelectorAll('[data-doc-menu] button')].filter((e) => e.getClientRects().length).map((e) => { const r = e.getBoundingClientRect(), y = r.top + r.height / 2, at = (x) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
+const ROWS = `(() => [...document.querySelectorAll('[data-doc-menu] button')].filter((e) => { if (!e.getClientRects().length || (e.textContent || '').trim() === '?') return false; const r = e.getBoundingClientRect(), y = r.top + r.height / 2; for (let p = e.parentElement; p; p = p.parentElement) { if (/auto|scroll|hidden/.test(getComputedStyle(p).overflowY)) { const q = p.getBoundingClientRect(); if (y < q.top + 4 || y > q.bottom - 4) return false; } } return y > 0 && y < innerHeight; }).map((e) => { const r = e.getBoundingClientRect(), y = r.top + r.height / 2, at = (x) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
   return { what: 'row:' + (e.textContent || '').trim().slice(0, 20), left: Math.round(r.left), right: Math.round(r.right), leftEdge: at(r.left + 6), centre: at(r.left + r.width / 2), rightEdge: at(r.right - 6) }; }))()`;
 async function layouts(app) {
   const rows = [];
   for (const w of [1366, 1920]) {
     await app.emulateDpr(1, w, w === 1366 ? 768 : 1080);
     await sleep(700);
-    await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(350);
+    await app.evalJs("(() => { const b = document.getElementById('wz-sliver-tab-parts'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true')) b.click(); return null; })()"); await sleep(350);
     // SUPERSEDED (POLISH, Dec 23; Special Sections is a button of its own under the list's head, so Presets' open list lies over it, as an open list does): the doors and tabs are pressed with every list shut, the
     // Presets list's own buttons with it open. As it stood, verbatim:
     // if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
@@ -172,7 +172,7 @@ await withHarness(async (app) => {
     console.log(`READ ${name}: ${JSON.stringify(w)}`);
     if (w) { w.layout = await layouts(app); console.log(`LAYOUT ${name}: ${JSON.stringify(w.layout)}`); }
     if (w && w.items.length) {
-      await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(350);
+      await app.evalJs("(() => { const b = document.getElementById('wz-sliver-tab-parts'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true')) b.click(); return null; })()"); await sleep(350);
       // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
       //> if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
       if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(250); await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
