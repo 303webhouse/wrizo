@@ -1,6 +1,6 @@
 // THE DESK'S DOOR TO SHOW (MOBILE-B; Fable, Dec 24, 4:53 pm: Publish, in the row with Copy Text and Export; a touch screen only; behind the same switch). A wide tablet: the same Show and reader as the phone, in one
 // column, and back to the Page on the desk. Against a stand-in account. Nothing of hers is written.
-//   D0  switch shut: no door
+//   D0  the door stands (the switch opened, Dec 24)
 //   D1  the door beside Copy Text
 //   D2  Show and the reader, on a wide screen
 //   D3  back to the Page on the desk
@@ -100,7 +100,9 @@ try {
     const publish = async () => { await boot('/?reorg=1#/page/s-one'); await until("document.querySelector('.reorg-top .desk-mode-strip [data-mode-key=\"publish\"]') && !document.querySelector('.wz-splash')", 60000); await sleep(800); await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 1200); await until("document.querySelector('[data-reorg-pub]')", 15000); };
     const door = () => js("(() => { const b = document.querySelector('[data-pub-show]'); return b ? { words: b.textContent.trim(), beside: !!b.parentElement.querySelector('[data-pub-copy]') } : null; })()");
     await publish();
-    ok('D0 with the switch shut there is no door on the desk', await door() === null);
+    //> ok('D0 with the switch shut there is no door on the desk', await door() === null);
+    // SUCCESSOR (MOBILE-B; Nick's yes, Dec 24, 5:12 pm: the switch is open)
+    ok('D0 the door stands in Publish on a touch screen', !!(await door()));
     await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'window.wrizoHandOver = true;' });
     await publish();
     await frame('publish');

@@ -1,5 +1,5 @@
 // HAND OVER, WHAT IS HELD (MOBILE-B; Fable, hand-over-brief-dec24.md, part 2). The code is held in memory only: never saved, never sent, never in a log. The mark that keeps the reader's page across a reload or a
-// closed app is kept on the device (store/showingMark.ts). THE SWITCH IS SHUT until Nick says whether that may be kept (store/showingMark.ts, where the desk's door reads it too): no door is drawn and no mark written.
+// closed app is kept on the device (store/showingMark.ts). The switch is there too, open on Nick's yes (Dec 24): shut, no door is drawn and no mark written.
 import { handOverOn, SHOWING_KEY, showingKept } from '../store/showingMark';
 
 export { handOverOn };

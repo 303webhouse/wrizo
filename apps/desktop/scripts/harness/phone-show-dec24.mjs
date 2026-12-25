@@ -1,6 +1,6 @@
 // HAND OVER, READ ONLY (MOBILE-B; Fable, hand-over-brief-dec24.md, part 2, and 4:14 pm): Show, the Sections she ticks, a code; the phone is then a plain reader of those and nothing else. The door is behind a switch
 // that is shut until Nick says whether a mark may be kept on the device; the check opens it with window.wrizoHandOver. 390 x 844, the built phone at /m/ against a stand-in account. Nothing of hers is written.
-//   H0  shut: no door
+//   H0  the door stands (the switch opened, Dec 24)
 //   H1  Show: her Sections, none ticked, and the honest line
 //   H2  the reader gets the ticked Sections and nothing else
 //   H3  Back, a typed address, a long press; larger text
@@ -98,7 +98,9 @@ try {
     const type = (sel, value) => js(`(() => { const i = document.querySelector(${JSON.stringify(sel)}); if (!i) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, ${JSON.stringify(value)}); i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
     const reader = () => js("({ on: !!document.querySelector('[data-mc-reader]'), words: document.querySelector('[data-mc-reader]')?.innerText ?? '', bars: document.querySelectorAll('.mc-bar, .mc-tab, [data-mc-share], [data-mc-aloud]').length, marks: document.querySelectorAll('[data-mk], .wz-mk').length })");
     await goto('#/doc/s-one/read', "document.querySelector('.mc-body')");
-    ok('H0 with the switch shut there is no door', await js("!document.querySelector('[data-mc-show]')"));
+    //> ok('H0 with the switch shut there is no door', await js("!document.querySelector('[data-mc-show]')"));
+    // SUCCESSOR (MOBILE-B; Nick's yes, Dec 24, 5:12 pm: the switch is open)
+    ok('H0 her Doc has the door', await js("!!document.querySelector('[data-mc-show]')"));
     await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: 'window.wrizoHandOver = true;' });
     const boot = async (at) => { await app.cdp('Page.navigate', { url: url + at }); await sleep(1500); };
     await boot('/m/?on#/doc/s-one/read');
