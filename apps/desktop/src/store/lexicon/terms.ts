@@ -1328,7 +1328,7 @@ export type DeskTermId =
   | 'exportCbz' | 'exportCbzFor' | 'exportGoCbz' | 'exportStrip' | 'exportStripFor' | 'exportGoStrip' | 'exportComicPage' | 'exportStripOf' | 'exportComicLeft'
   | 'storyGroup' | 'storyLetter' | 'storyNewspaper' | 'storyAskDate' | 'storyAskGreeting' | 'storyAskBody' | 'storyAskSignoff' | 'storyAskMasthead' | 'storyAskDateline' | 'storyAskHeadline' | 'storyAskStory' | 'storyLog' | 'storyTelegram' | 'storyAskEntry' | 'storyAskWire' | 'storyAskSender'
   | 'scriptRename' | 'scriptRenameBack' | 'scriptRenameOld' | 'scriptRenameNew' | 'scriptRenamePlaces' | 'scriptRenamePlaceOne' | 'scriptRenameScene' | 'scriptRenameStands' | 'scriptRenameGo' | 'scriptRenameCancel' | 'scriptRenameNothing'
-  | 'castElsewhere' | 'castElsewhereScript' | 'castPlaces' | 'castLineHere' | 'castLinesHere' | 'castForge'
+  | 'castElsewhere' | 'castElsewhereScript' | 'castPlaces' | 'castLineHere' | 'castLinesHere' | 'castForge' | 'castRenamePlaces' | 'castRenamePlaceOne'
   | 'scriptRenameDone' | 'scriptRenameDonePlaces' | 'scriptRenameDonePlaceOne' | 'scriptRenameLeft' | 'scriptRenameLeftOne' | 'scriptRenameUndo' | 'scriptRenameCardAsk' | 'scriptRenameCardAdd' | 'scriptRenameCardDone' | 'scriptRenameUndone' | 'scriptRenameUndoLeft'
   // the Event Card (store/eventKind.ts)
   | 'eventKind' | 'eventFieldWhen'

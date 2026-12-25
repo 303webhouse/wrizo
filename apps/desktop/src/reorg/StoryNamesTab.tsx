@@ -2,7 +2,8 @@
 // Places from her People and Places Cards (store/storyNames.ts); a name with no Card is not guessed at. Whoever is in this Section stands at the top with how many of its lines name them. A press on a person opens
 // their page beside hers; the count opens every line that names them; the arrow mark goes to the next mention from her caret, on into the later Sections and round; the Card mark opens her Card.
 // COUNTED when the tab opens, when she moves to another Section and two seconds after she stops: never on a key, never while the menu is shut.
-import { memo, useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type MouseEvent } from 'react';
+import { extractIncomingText, notePasteBlocked, shadowAllows } from '../store/voiceWall';
 import { useNavigate } from 'react-router-dom';
 import { getCaretOffset, rangeFromPlainOffsets, setCaretOffset } from '../store/caretOffset';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -18,7 +19,7 @@ import { CastView, type CastFace } from './names/CastView';
 import { useTheme } from '../store/theme';
 import { fromCharacter, screenOn } from './character/door';
 import { openSplit, splitBlocked } from './split/splitStore';
-import { openSearch, setSearchReach, setSearchQ, toggleReplace } from './search/searchStore';
+import { renameInStory, type StoryRenamed } from './names/storyRename';
 import { readNotes } from './footnotes';
 import { movingToSection } from './menuCarry';
 import { partsOfDoc } from './partsSeam';
@@ -26,6 +27,8 @@ import { startBoardTrip } from './split/fullTrip';
 import { lightPressed } from './search/searchLight';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
+// the paste wall stands in the new name's box as it does in a Card's words: only her own ink goes in
+const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
 const AFTER_MS = 2000;
 const LOOK_FRAMES = 90;
 
@@ -40,7 +43,11 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
   const times = useRef(0);
   const last = useRef<{ section: string; at: number } | null>(null);   // where the last press took her, for a page with no caret to read
   const [taken, setTaken] = useState<TakenName | null>(null);
-  useEffect(() => { if (!open) setTaken(null); }, [open]);
+  const [renaming, setRenaming] = useState<StoryRow | null>(null);
+  const [draft, setDraft] = useState('');
+  const [renamed, setRenamed] = useState<StoryRenamed | null>(null);
+  const [said, setSaidLine] = useState('');
+  useEffect(() => { if (!open) { setTaken(null); setRenaming(null); setRenamed(null); setSaidLine(''); } }, [open]);
   const untitled = t('reorgUntitled');   // a word, not `t`: `t` is new at every draw, and a count that hung on it counted again at every draw
   const boards = useCallback((sections: readonly { id: string }[]) => bibleBoards(entryId, untitled, sections.map((s) => s.id)), [entryId, untitled]);
   const count = useCallback(() => {
@@ -107,8 +114,20 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
     flushNow();
     openSplit(entryId, { entryId: fromCharacter(row.board, row.card) });
   };
-  // Rename Everywhere on a story: Find and Replace, on that name, in this Doc
-  const rename = (name: string) => { openSearch('bar'); setSearchReach('doc'); setSearchQ(name); toggleReplace(); };
+  // Rename Everywhere on a story (./names/storyRename.ts): the words and their Card, one Undo
+  const rename = () => {
+    const done = renaming && renameInStory(storySections(entryId).map((s) => s.id), renaming.board, renaming.card, renaming.name, draft);
+    if (!done) return;
+    setRenamed(done); setRenaming(null); setDraft(''); setSaidLine('');
+    count();
+  };
+  const undoRename = () => {
+    if (!renamed) return;
+    const left = renamed.undo();
+    setSaidLine(left ? t('scriptRenameUndoLeft').replace('{n}', String(left)) : t('scriptRenameUndone'));
+    setRenamed(null);
+    count();
+  };
   const add = (name: string) => { if (addBibleCard(entryId, 'person', name, t)) count(); };
 
   if (!counted) return <div className="wz-names wz-cast" data-story-names="" data-counts={0} />;
@@ -130,8 +149,20 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
   const people = view.characters.map((r) => face(r, 'person')), places = view.locations.map((r) => face(r, 'place'));
   return (
     <div className="wz-names wz-cast" data-story-names="" data-counts={counted.n} data-ms={counted.ms}>
+      {renamed && (
+        <div className="wz-rn-done" data-renamed="">
+          <p>
+            <b>{t('scriptRenameDone').replace('{old}', () => renamed.from).replace('{new}', () => renamed.to)}</b>
+            <span>{(renamed.places === 1 ? t('castRenamePlaceOne') : t('castRenamePlaces')).replace('{n}', String(renamed.places))}</span>
+          </p>
+          <button type="button" data-rename-undo="" onClick={undoRename}>{t('scriptRenameUndo')}</button>
+        </div>
+      )}
+      {said && <p className="wz-rn-said" role="status" data-rename-said="">{said}</p>}
       <CastView people={people} places={places} elsewhere={t('castElsewhere')} onAdd={add}
-        renames={[...view.characters, ...view.locations].map((r) => ({ key: `${r.board} ${r.card}`, name: r.name, onPress: () => rename(r.name) }))} />
+        renames={[...view.characters, ...view.locations].map((r) => ({ key: `${r.board} ${r.card}`, name: r.name, onPress: () => { setRenaming(r); setDraft(''); setRenamed(null); setSaidLine(''); } }))}
+        renameBox={renaming && <input className="wz-cast-input" data-cast-newname="" autoFocus aria-label={t('scriptRenameNew')} placeholder={`${renaming.name}: ${t('scriptRenameNew')}`} value={draft} maxLength={60} onChange={(e) => setDraft(e.target.value)} onPaste={wall} onDrop={wall}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); rename(); } if (e.key === 'Escape') { e.stopPropagation(); setRenaming(null); } }} />} />
       {taken && <TakenLine line={t('storyNamesTaken').replace('{word}', () => taken.word).replace('{name}', () => taken.name)} undoWord={t('storyNamesUndo')} onUndo={() => { taken.undo(); setTaken(null); count(); }} />}
     </div>
   );
