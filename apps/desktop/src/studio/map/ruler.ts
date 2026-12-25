@@ -48,12 +48,17 @@ export function reading(dist: number, scale: Scale): string {
   return `${n < 9.95 ? Number(n.toFixed(1)) : Math.round(n)} × ${scale.unit}`;
 }
 
-/** her first measure, once she has said what it stands for: a straight stroke, and a Card under it */
+/** her first measure, once she has said what it stands for: a straight stroke, and a Card beside the line's middle, just clear of it, on its under side (to the right of an upright line), and on the other side
+ *  where the sheet ends. Under the lower end, where it once lay, a slanting line was too far off to be found again by scaleOf (MAPS; Fable, Dec 24) */
 export function makeScale(a: Pt, b: Pt, unit: string, now: string, newId: () => string): { stroke: Stroke; card: Box } | null {
   const words = unit.replace(/\s+/g, ' ').trim();
   if (!words || long(b.x - a.x, b.y - a.y) <= 0.004) return null;
   const stroke: Stroke = { points: Array.from({ length: 9 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / 8, y: a.y + ((b.y - a.y) * i) / 8 })) };
-  const w = 0.16, h = 0.04;
-  const card: Box = { id: newId(), kind: 'text', text: `${words} #scale`, x: Math.max(0, Math.min(1 - w, (a.x + b.x) / 2 - w / 2)), y: Math.max(a.y, b.y) + 0.012, w, h, z: 1, updatedAt: now };
+  const w = 0.16, h = 0.04, len = long(b.x - a.x, b.y - a.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  let nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+  if (ny < 0 || (ny === 0 && nx < 0)) { nx = -nx; ny = -ny; }
+  const off = Math.abs(nx) * (w / 2) + Math.abs(ny) * (h / 2) + 0.012;
+  if (Math.abs(nx) > 0.3 && (mx + nx * off + w / 2 > 1 || mx + nx * off - w / 2 < 0) && my - ny * off - h / 2 >= 0) { nx = -nx; ny = -ny; }
+  const card: Box = { id: newId(), kind: 'text', text: `${words} #scale`, x: Math.max(0, Math.min(1 - w, mx + nx * off - w / 2)), y: Math.max(0, my + ny * off - h / 2), w, h, z: 1, updatedAt: now };
   return { stroke, card };
 }

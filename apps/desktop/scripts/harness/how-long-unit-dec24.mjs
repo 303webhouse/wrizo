@@ -15,6 +15,7 @@
 //   H12 a Map with no land of its own is all open ground, however tall its sheet; her roads count there too
 //   H11 a town's way goes by its streets and roads; among the stars there is the straight line
 //   H15 a followed road's legs (studio/map/howlong/legs.ts): each its days from the Map's own scale and ground, one at a time; a unit of her own says nothing
+//   H16 the grid's own hand is taken out: over open ground and over open sea the way is straight, and its miles are the straight ones (Fable, Dec 24, 10:41 pm)
 // Run (from apps/desktop): node scripts/harness/how-long-unit-dec24.mjs
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -31,7 +32,7 @@ const { build } = createRequire(require.resolve('vite'))('esbuild');
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail && !pass ? `  [${String(detail).slice(0, 900)}]` : ''}`); };
 const J = (v) => JSON.stringify(v);
-const WANT = 15;
+const WANT = 16;
 const done = () => { const failed = checks.filter((c) => !c.pass).length, short = checks.length !== WANT; console.log(failed || short ? `\nHOW-LONG-UNIT VERIFY: FAIL - ${Math.max(failed, 1)}/${checks.length} failed` : `\nHOW-LONG-UNIT VERIFY: PASS (${checks.length} checks)`); process.exit(failed || short ? 1 : 0); };
 const WAY = process.env.HOWLONG_WAY ?? path.join(SRC, 'studio', 'map', 'howlong', 'way.ts');
 if (!fs.existsSync(WAY)) { ok('H0 src/studio/map/howlong/way.ts exists', false); done(); }
@@ -147,4 +148,9 @@ const timed = (words) => new Promise((done) => { const got = []; if (!m.legDays)
 const miles = await timed('10 miles'), mine = await timed('3 varsts'), stopped = await new Promise((done) => { const got = []; if (!m.legDays) return done(got); m.legDays(boardOf('10 miles'), stroke, 1000, legs, (k, d) => got.push([k, d]), () => false); setTimeout(() => done(got), 300); });
 const legDaysGot = Object.fromEntries(miles);
 ok('H15 a followed road’s legs: each its days from the Map’s own scale and ground, one at a time; a unit of her own says nothing', miles.length === 2 && near(legDaysGot.open, 1.25, 0.05) && legDaysGot.strait === 0.5 && mine.length === 0 && stopped.length === 0, J({ miles, mine, stopped }));
+// a walker across open ground on a slant, and a ship across open sea past an island: straight, within half of one in a hundred
+const isle = drawnLand((i, j) => (i >= 40 && i <= 45 && j >= 25 && j <= 30 ? 105 : 0)), from = { x: 300, y: 300 }, to = { x: 1300, y: 650 }, out = { x: 100, y: 100 }, home = { x: 1500, y: 600 };
+const offLine = (w, a, b) => Math.max(...w.points.map((p) => Math.abs((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) / Math.hypot(b.x - a.x, b.y - a.y)));
+const walked = way(flat, none, 'foot', from, to), sailed = way(isle, none, 'ship', out, home), dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+ok('H16 over open ground and over open sea the way is straight, and its miles are the straight ones', walked && near(walked.length, dist(from, to), 0.005) && near(walked.effort, walked.length, 0.005) && offLine(walked, from, to) < 4 && sailed && near(sailed.length, dist(out, home), 0.005) && near(sailed.effort, sailed.length, 0.005) && offLine(sailed, out, home) < 4, J({ walked: brief(walked), by: walked && Math.round(offLine(walked, from, to)), sailed: brief(sailed), off: sailed && Math.round(offLine(sailed, out, home)) }));
 done();

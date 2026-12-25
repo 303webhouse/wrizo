@@ -154,7 +154,9 @@ export default function HowLong({ canvas, boxes, strokes, width, height, zTop, z
   const d = paths.d;
 
   const id = useId().replace(/\W/g, '');
-  const onLight = !darkSheetInk(canvas), green = onLight ? '#256238' : '#7FB069', brass = onLight ? '#8A5300' : '#FFB347';
+  // the ground under the way: a look with its own paper keeps it by day and by night (looks/names.ts), and Flux's is dark; Nomad's sand and Machina's lines turn with the room, as a Map with no land does
+  const night = darkSheetInk(canvas), onDark = held && look !== 'sand' && look !== 'machina' ? look === 'flux' : night;
+  const green = onDark ? '#7FB069' : '#256238', brass = onDark ? '#FFB347' : '#8A5300';
   const asking = !scale && stops.length > 1 && !!way;
   const nameOf = (b: Box): string => (b.text ?? '').split('\n')[0].trim() || t('reorgUntitled');
   const fill = (words: string, what: Record<string, string>): string => words.replace(/\{(\w+)\}/g, (m, k: string) => what[k] ?? m);
@@ -174,7 +176,8 @@ export default function HowLong({ canvas, boxes, strokes, width, height, zTop, z
       else {
         // in two, each in halves, and the sum of the two is the whole: "9 days: 4 on foot, 5 by ship."
         const part = (n: number): string => { const got = daysSaid(inHalves(n) || n); return got.kind === 'days' ? got.n : sayDays(inHalves(n) || n, t); };
-        line = `${fill(t('howFar'), { from, to, far })} ${fill(t('howSplit'), { days: sayDays(together(days), t), own: part(days.own), mode: by, water: part(days.water) })}`;
+        const split = fill(t('howSplit'), { days: sayDays(together(days), t), own: part(days.own), mode: by, water: part(days.water) });
+        line = `${fill(t('howFar'), { from, to, far })} ${split.charAt(0).toLocaleUpperCase()}${split.slice(1)}`;
       }
     }
   }
@@ -184,8 +187,7 @@ export default function HowLong({ canvas, boxes, strokes, width, height, zTop, z
     const a = { x: points[0].x / 1600, y: points[0].y / 1600 }, b = { x: points[1].x / 1600, y: points[1].y / 1600 };
     const made = makeScale(a, b, unitWords, new Date().toISOString(), newId);
     if (!made) return;
-    // its Card under the line's middle, where the Ruler looks for it (under the line's lower end a slanting line would be lost to it)
-    onSet(made.stroke, { ...made.card, y: (a.y + b.y) / 2 + 0.012 });
+    onSet(made.stroke, made.card);
     setUnitWords('');
   };
   const px = (p: Pt) => ({ x: (p.x * width) / 1600, y: (p.y * width) / 1600 });
@@ -193,7 +195,7 @@ export default function HowLong({ canvas, boxes, strokes, width, height, zTop, z
   return (
     <>
       {canvas && stops.length > 0 && createPortal(
-        <svg className="wz-howlong-way" data-howlong-way="" data-look={look} data-night={onLight ? undefined : ''} width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+        <svg className="wz-howlong-way" data-howlong-way="" data-look={look} data-night={night ? '' : undefined} width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
           {asking ? <line x1={px(points[0]).x} y1={px(points[0]).y} x2={px(points[1]).x} y2={px(points[1]).y} stroke={brass} strokeWidth={1.6 / s} data-howlong-hers="" /> : null}
           {d ? (
             <g key={`${mode} ${where}`} mask={`url(#${id})`}>

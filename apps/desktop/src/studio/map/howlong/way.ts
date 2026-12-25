@@ -163,6 +163,55 @@ const lengthOf = (P: readonly Pt[]): number => P.reduce((sum, p, i) => (i ? sum 
 
 const oneStretch = (points: Pt[], length: number, effort: number, fords: number, water: boolean): Way => ({ points, length, effort, fords, sea: 0, boarded: 0, parts: [{ points, water }] });
 
+/** the square a point lies on */
+const under = (x: number, y: number, NH: number): number => Math.max(0, Math.min(NH - 1, Math.round(y / CELL))) * NW + Math.max(0, Math.min(NW - 1, Math.round(x / CELL)));
+/** whether the straight line from `a` to `b` lies wholly on squares that cost `share`, crossing no river she would have to ford; the ground within a square of the way's two `ends` is theirs */
+function sees(c: Country, a: Pt, b: Pt, mode: Mode, share: number, ends: readonly Pt[]): boolean {
+  const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / (CELL / 4));
+  let last = -1;
+  for (let s = 0; s <= n; s += 1) {
+    const x = a.x + ((b.x - a.x) * s) / (n || 1), y = a.y + ((b.y - a.y) * s) / (n || 1), k = under(x, y, c.nh);
+    if (!ends.some((e) => Math.hypot(e.x - x, e.y - y) < CELL)) {
+      if (shareOf(c.flags[k], mode) !== share) return false;
+      if (last >= 0 && last !== k) {
+        const dx = (k % NW) - (last % NW), dy = Math.floor(k / NW) - Math.floor(last / NW), d = STEPS.findIndex(([px, py]) => px === dx && py === dy);
+        if (mode !== 'ship' && d >= 0 && c.ford[last] & (1 << d)) return false;
+        if (dx && dy && !shareOf(c.flags[last + dx], mode) && !shareOf(c.flags[k - dx], mode)) return false;
+      }
+    }
+    last = k;
+  }
+  return true;
+}
+/** THE GRID'S OWN HAND IS TAKEN OUT (Fable, Dec 24: a ship sails straight, and so does a walker over open ground): from each point of a way, straight to the farthest one it can see over squares that cost the
+ *  same. What runs along her road, or up her river, keeps that line's own shape. `P`: the way's points; `on`: the square of each */
+function pull(c: Country, P: readonly Pt[], on: readonly number[], mode: Mode): Pt[] {
+  const kind = on.map((k) => (c.flags[k] & ROAD || (mode === 'ship' && !(c.flags[k] & SEA)) ? 0 : shareOf(c.flags[k], mode))), ends = [P[0], P[P.length - 1]], out: Pt[] = [P[0]];
+  for (let a = 0; a < P.length - 1;) {
+    let b = a + 1;
+    for (let j = a + 1, missed = 0; kind[a] && j < P.length && kind[j] === kind[a] && missed < 12; j += 1) {
+      const d = STEPS.findIndex(([px, py]) => on[j - 1] + px + py * NW === on[j]);
+      if (mode !== 'ship' && d >= 0 && fords(c, on[j - 1], on[j], d)) break;
+      if (sees(c, P[a], P[j], mode, kind[a], ends)) { b = j; missed = 0; } else missed += 1;
+    }
+    out.push(P[b]);
+    a = b;
+  }
+  return straighten(out, 2);
+}
+/** what a drawn way costs as so much open ground: each bit of it by the square it lies on; a bit no traveller of this kind can stand on (a place a little way into the sea) counts as what led to it */
+function costOf(c: Country, P: readonly Pt[], mode: Mode): number {
+  let effort = 0, share = 1;
+  for (let i = 1; i < P.length; i += 1) {
+    const a = P[i - 1], b = P[i], far = Math.hypot(b.x - a.x, b.y - a.y), n = Math.ceil(far / (CELL / 4));
+    for (let s = 0; s < n; s += 1) {
+      share = shareOf(c.flags[under(a.x + ((b.x - a.x) * (s + 0.5)) / n, a.y + ((b.y - a.y) * (s + 0.5)) / n, c.nh)], mode) || share;
+      effort += far / n / share;
+    }
+  }
+  return effort;
+}
+
 /** the quickest way from one place to another by one manner alone, or null where there is none */
 function alone(c: Country, from: Pt, to: Pt, mode: Mode, ford: number): Way | null {
   const NH = c.nh, start = nearestSquare(c, from, mode), goal = nearestSquare(c, to, mode);
@@ -192,25 +241,19 @@ function alone(c: Country, from: Pt, to: Pt, mode: Mode, ford: number): Way | nu
   if (!done[goal]) return null;
   const path: number[] = [];
   for (let k = goal; k >= 0; k = back[k]) path.unshift(k);
-  const walked = stretch(c, path, mode);
-  const points = straighten([from, ...path.map((k) => ({ x: c.on[2 * k], y: c.on[2 * k + 1] })), to], 5);
-  // eight ways of stepping overstate a slanting way by up to a twelfth: the drawn line's length is the true one, and the effort is scaled by the same
-  const length = lengthOf(points), squares = lengthOf([from, ...path.map((k) => squareAt(k)), to]);
-  return oneStretch(points, length, squares ? walked.effort * (length / squares) : 0, walked.fords, mode === 'ship');
+  // eight ways of stepping overstate a slanting way by up to a twelfth: the way is pulled straight where it may be, and its length and effort are the drawn line's own
+  const points = pull(c, [from, ...path.map((k) => ({ x: c.on[2 * k], y: c.on[2 * k + 1] })), to], [start, ...path, goal], mode);
+  return oneStretch(points, lengthOf(points), costOf(c, points, mode), fordsOn(c, path, mode), mode === 'ship');
 }
 
 const squareAt = (k: number): Pt => ({ x: (k % NW) * CELL, y: Math.floor(k / NW) * CELL });
 /** a river (or the land's stream) runs between two squares, and no road goes over it */
 const fords = (c: Country, k: number, n: number, d: number): boolean => !!(c.ford[k] & (1 << d)) && !(c.flags[k] & ROAD && c.flags[n] & ROAD);
-/** what a run of squares costs on foot, on a horse or by cart, as open ground */
-function stretch(c: Country, path: readonly number[], mode: Mode): { effort: number; fords: number } {
-  let effort = 0, count = 0;
-  for (let s = 1; s < path.length; s += 1) {
-    const k = path[s - 1], n = path[s], d = STEPS.findIndex(([dx, dy]) => k + dx + dy * NW === n);
-    effort += (CELL * (d & 1 ? Math.SQRT2 : 1) * (1 / shareOf(c.flags[k], mode) + 1 / shareOf(c.flags[n], mode))) / 2;
-    if (mode !== 'ship' && fords(c, k, n, d)) count += 1;
-  }
-  return { effort, fords: count };
+/** the rivers a run of squares fords on foot, on a horse or by cart */
+function fordsOn(c: Country, path: readonly number[], mode: Mode): number {
+  let count = 0;
+  for (let s = 1; mode !== 'ship' && s < path.length; s += 1) if (fords(c, path[s - 1], path[s], STEPS.findIndex(([dx, dy]) => path[s - 1] + dx + dy * NW === path[s]))) count += 1;
+  return count;
 }
 
 /** where no way goes by land: to the shore, a ship over the water, and ashore on the far side; at a place of hers on the shore where one is on the way or a short way off it */
@@ -270,10 +313,9 @@ function overWater(c: Country, from: Pt, to: Pt, mode: Exclude<Mode, 'ship'>, w:
   const parts = runs.map((run, i) => {
     const before = runs[i - 1], after = runs[i + 1];
     const head = before ? edge(before.squares[before.squares.length - 1], run.squares[0]) : from, tail = after ? edge(run.squares[run.squares.length - 1], after.squares[0]) : to;
-    const points = straighten([head, ...run.squares.map((k) => (run.water ? squareAt(k) : { x: c.on[2 * k], y: c.on[2 * k + 1] })), tail], 5), length = lengthOf(points);
-    if (run.water) { sea += length; if (before) boarded += 1; return { points, water: true }; }
-    const walked = stretch(c, run.squares, mode), squares = lengthOf([head, ...run.squares.map(squareAt), tail]);
-    effort += squares ? (walked.effort || lengthOf([head, tail])) * (length / squares) : 0; count += walked.fords;
+    const by = run.water ? 'ship' : mode, points = pull(c, [head, ...run.squares.map((k) => (run.water ? squareAt(k) : { x: c.on[2 * k], y: c.on[2 * k + 1] })), tail], [run.squares[0], ...run.squares, run.squares[run.squares.length - 1]], by);
+    if (run.water) { sea += lengthOf(points); if (before) boarded += 1; return { points, water: true }; }
+    effort += costOf(c, points, mode); count += fordsOn(c, run.squares, mode);
     return { points, water: false };
   });
   const points = parts.flatMap((p, i) => (i ? p.points.slice(1) : p.points));

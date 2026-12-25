@@ -11,7 +11,7 @@
 //   H9  a star chart takes the ship alone and draws a straight line; a town has no ship and goes by its streets
 //   H10 the Ruler put away takes the way and the line, and nothing was written
 //   H11 a rolled land: the way stands within 200 ms of the second press
-//   H12 in every theme the line can be read (4.5 to 1) and the way shows
+//   H12 in every theme the line can be read (4.5 to 1) and the way shows, 3 to 1 or better against the drawn ground under it
 //   H13 at 1366 the line stands inside the Map and over nothing of the Ruler's row
 //   H14 where there is no way at all (a river her cart cannot cross, no sea to go round) it says so, and no number
 // The frames go to $RUNNER_TEMP/suite/map-how-long-dec24. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-how-long-dec24.mjs
@@ -20,6 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import zlib from 'node:zlib';
 import { withHarness } from '../runtime-verify.mjs';
 
 if (process.env.HARNESS_PARKED === '1') { console.log('MAP-HOW-LONG PARKED: PASS (0 records)'); process.exit(0); }
@@ -75,6 +76,17 @@ const READABLE = `(() => { const rgb = (c) => { const n = (c.match(/[\\d.]+/g) |
   const a = lum(getComputedStyle(said).color), under = getComputedStyle(line).backgroundColor, b = lum(under), r = road.getBoundingClientRect();
   return { ground: rgb(under)[3] === 0 ? 'clear' : 'filled', contrast: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10, stroke: getComputedStyle(road).stroke, wide: Math.round(r.width) }; })()`;
 
+// a screenshot's pixels (8-bit RGB or RGBA, not interlaced), and the lightness of one colour
+const pixels = (b64) => { const buf = Buffer.from(b64, 'base64'); let off = 8, w = 0, h = 0, bpp = 0; const idat = [];
+  while (off < buf.length) { const len = buf.readUInt32BE(off), kind = buf.toString('latin1', off + 4, off + 8), body = buf.subarray(off + 8, off + 8 + len); if (kind === 'IHDR') { w = body.readUInt32BE(0); h = body.readUInt32BE(4); bpp = body[9] === 6 ? 4 : 3; } else if (kind === 'IDAT') idat.push(body); else if (kind === 'IEND') break; off += 12 + len; }
+  const raw = zlib.inflateSync(Buffer.concat(idat)), wide = w * bpp, data = Buffer.alloc(wide * h);
+  for (let y = 0; y < h; y += 1) { const f = raw[y * (wide + 1)], from = y * (wide + 1) + 1, row = y * wide;
+    for (let i = 0; i < wide; i += 1) { const a = i >= bpp ? data[row + i - bpp] : 0, b = y ? data[row - wide + i] : 0, c = y && i >= bpp ? data[row - wide + i - bpp] : 0, pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c);
+      data[row + i] = (raw[from + i] + (f === 1 ? a : f === 2 ? b : f === 3 ? (a + b) >> 1 : f === 4 ? (pa <= pb && pa <= pc ? a : pb <= pc ? b : c) : 0)) & 255; } }
+  return (x, y) => [...data.subarray(y * wide + x * bpp, y * wide + x * bpp + 3)]; };
+const light = (rgb) => rgb.map((v) => { const u = v / 255; return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+const against = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
   const soft = async (e, timeout = 15000) => { try { await app.waitFor(e, { label: e.slice(0, 60), timeout }); return true; } catch { return false; } };
@@ -83,10 +95,28 @@ await withHarness(async (app) => {
   const rect = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height } : null; })()`);
   const at = async (x, y) => { await app.mouseMove(Math.round(x), Math.round(y)); await app.mouseDown(Math.round(x), Math.round(y)); await app.mouseUp(Math.round(x), Math.round(y)); };
   const press = async (sel, wait = 500) => { const r = await rect(sel); if (!r) return false; await at(r.l + r.w / 2, r.t + r.h / 2); await sleep(wait); return true; };
-  const pick = (id, wait = 600) => press(`.board-box[data-box-id="${id}"]`, wait);
+  // as she would: her open side menu shut, and a place out of the window scrolled to before it is pressed
+  const shutMenu = async () => { if (await ev(`!!document.querySelector('.wz-sliver[data-open="true"]')`)) await press('.wz-sliver-grip', 800); };
+  const reach = (id) => ev(`(() => { const el = document.querySelector('.board-box[data-box-id="${id}"]'); if (!el) return false; let s = el.parentElement; while (s && !(s.scrollHeight > s.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
+    if (s) { const r = el.getBoundingClientRect(), o = s.getBoundingClientRect(); s.scrollTop += r.top + r.height / 2 - (o.top + o.height / 2); } return true; })()`);
+  const pick = async (id, wait = 600) => { await reach(id); await sleep(200); return press(`.board-box[data-box-id="${id}"]`, wait); };
+  /** the way against the ground drawn under it: the ground just beside the way's line, read from the screen with the way hidden */
+  const wayOnGround = async () => {
+    const got = await ev(`(() => { const p = document.querySelector('[data-howlong-road] path'); if (!p) return null; const m = p.getScreenCTM(), long = p.getTotalLength(), points = [];
+      for (let i = 1; i < 60; i += 1) { const at = (long * i) / 60, q = p.getPointAtLength(at), r = p.getPointAtLength(Math.min(long, at + 3)), n = Math.hypot(r.x - q.x, r.y - q.y) || 1;
+        for (const side of [-12, 12]) { const x = q.x - ((r.y - q.y) / n) * side, y = q.y + ((r.x - q.x) / n) * side, sx = Math.round(m.a * x + m.c * y + m.e), sy = Math.round(m.b * x + m.d * y + m.f); if (sx > 0 && sy > 0 && sx < innerWidth - 1 && sy < innerHeight - 1) points.push([sx, sy]); } }
+      const stroke = getComputedStyle(p).stroke; document.querySelector('[data-howlong-way]').style.visibility = 'hidden'; return { points, stroke }; })()`);
+    if (!got?.points.length) return null;
+    await sleep(300);
+    const at = pixels(await app.screenshot());
+    await ev("document.querySelector('[data-howlong-way]').style.visibility = ''; null");
+    const line = light((got.stroke.match(/[\d.]+/g) || []).slice(0, 3).map(Number)), each = got.points.map(([x, y]) => against(line, light(at(x, y)))).sort((a, b) => a - b);
+    return { stroke: got.stroke, points: each.length, median: Math.round(each[Math.floor(each.length / 2)] * 10) / 10 };
+  };
   const esc = async () => { for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(400); };
   const type = async (sel, words) => { await press(sel, 200); await app.cdp('Input.insertText', { text: words }); await sleep(400); };
-  const drag = async (a, b) => { const r = await rect('.board-canvas'), p = (q) => [Math.round(r.l + q[0] * r.w), Math.round(r.t + q[1] * r.w)], [x0, y0] = p(a), [x1, y1] = p(b);
+  // a drag across the sheet: x as shares of its width, y in the window, so that it is never past the window's edge
+  const drag = async (a, b) => { const r = await rect('.board-canvas'), y = await ev('Math.round(innerHeight * 0.45)'), p = (q) => [Math.round(r.l + q * r.w), y], [x0, y0] = p(a), [x1, y1] = p(b);
     await app.mouseMove(x0, y0); await app.mouseDown(x0, y0); for (let i = 1; i <= 6; i += 1) await app.mouseMove(Math.round(x0 + ((x1 - x0) * i) / 6), Math.round(y0 + ((y1 - y0) * i) / 6)); await app.mouseUp(x1, y1); await sleep(600); };
   const said = () => ev(`(() => ({ line: document.querySelector('[data-howlong-said]')?.textContent ?? null, road: [...document.querySelectorAll('[data-howlong-road] path')].map((p) => p.getAttribute('d')).join(' ') || null, mode: document.querySelector('[data-howlong-road]')?.dataset.mode ?? null,
     land: !!document.querySelector('[data-howlong-land]'), water: !!document.querySelector('[data-howlong-water]'), sail: document.querySelector('[data-howlong-march="ship"] input')?.value ?? null,
@@ -95,7 +125,7 @@ await withHarness(async (app) => {
     popup: !!document.querySelector('.board-popup-backdrop [role="dialog"]') }))()`);
   const stored = (id) => ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)}); return JSON.stringify([e?.boxes ?? null, e?.strokes ?? null]); })()`);
   const loaded = () => ev("performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /HowLong-[\\w-]+\\.js/.test(n)).length");
-  const open = async (id) => { await ev(`location.hash = '#/page/${id}'; null`); await soft(`!!document.querySelector('.board-box[data-box-id]') && !!document.querySelector('[data-board-ruler] button')`, 20000); await sleep(1500); };
+  const open = async (id) => { await ev(`location.hash = '#/page/${id}'; null`); await soft(`!!document.querySelector('.board-box[data-box-id]') && !!document.querySelector('[data-board-ruler] button')`, 20000); await sleep(1500); await shutMenu(); };
   const ruler = async () => { await press('[data-board-ruler] button', 700); await soft("!!document.querySelector('[data-ruler-sheet]')", 8000); await sleep(900); };
   const fresh = async (theme) => {
     await app.goto('/?reorg=1');
@@ -138,7 +168,7 @@ await withHarness(async (app) => {
 
   await pick('varn'); await pick('ford', 1000);
   const held = await said();
-  await drag([0.3, 0.55], [0.5, 0.55]);
+  await drag(0.3, 0.5);
   const dragged = await said(), measured = await ev("document.querySelector('[data-ruler-says]')?.textContent ?? null");
   ok('H5 a drag still measures, and leaves the way as it is', measured === '2 × 10 miles' && dragged.line === held.line && dragged.road === held.road, J({ measured, held: held.line, dragged: dragged.line }));
   await press('[data-howlong-clear]', 500);
@@ -148,7 +178,7 @@ await withHarness(async (app) => {
   await shot('crossing-on-foot-2560');
   await press('[data-howlong-mode="ship"]', 1200);
   const sea = await said();
-  const SPLIT = /^Eastreach to Hale: \d+ miles\. (half a day|1 day|[\d½]+ days): (a few hours|half a day|[\d½]+) on foot, (half a day|[\d½]+) by ship\.$/;
+  const SPLIT = /^Eastreach to Hale: \d+ miles\. (Half a day|1 day|[\d½]+ days): (a few hours|half a day|[\d½]+) on foot, (half a day|[\d½]+) by ship\.$/;
   ok('H6 over the water: on foot to the shore, by ship, and ashore on the far side, each said and each drawn in its own line; by ship alone the way goes by sea', SPLIT.test(over.line ?? '') && over.land && over.water && over.sail === '100' && /^Eastreach to Hale: \d+ miles, (a few hours|half a day|1 day|1½ days) by ship\.$/.test(sea.line) && sea.water && !sea.land && sea.sail === null, J({ over: [over.line, over.land, over.water, over.sail], sea: [sea.line, sea.land, sea.water] }));
   await shot('strait-by-ship-2560');
   await press('[data-howlong-mode="foot"]', 500);
@@ -167,6 +197,8 @@ await withHarness(async (app) => {
   await type('[data-howlong-ask] input', '10 miles');
   await press('[data-howlong-ask] button', 1200);
   const set = await said();
+  // a Board's Cards reach the store at its pause: wait for the store, not for a clock
+  await soft("(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'hl-none'); return (e?.boxes || []).some((b) => /#scale/.test(b.text || '') && !b.deletedAt); })()", 10000);
   const saved = await ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'hl-none'); return { labels: (e.boxes || []).filter((b) => /#scale/.test(b.text || '') && !b.deletedAt).map((b) => b.text), strokes: (e.strokes || []).length }; })()`);
   ok('H7 with no scale it draws the way and asks as the Ruler does; her answer is saved as the Ruler saves it', none.line === "Varn to Orrin's Ford" && !!none.road && /What does this line stand for\?/.test(none.ask ?? '') && set.line === "Varn to Orrin's Ford: 10 miles, half a day on foot." && set.ask === null && J(saved.labels) === J(['10 miles #scale']) && saved.strokes === 1 && had !== '', J({ none: { ...none, road: !!none.road }, set: set.line, saved }));
 
@@ -219,11 +251,12 @@ await withHarness(async (app) => {
     await fresh(theme);
     await open('hl-road'); await ruler();
     await pick('p'); await pick('q', 1800);
-    themes[theme] = await ev(READABLE);
+    themes[theme] = { ...(await ev(READABLE)), ground_under: await wayOnGround() };
     await shot(`theme-${theme}-2560`);
     if (theme === 'machina') { await shot('by-road-machina-2560'); await press('[data-howlong-clear]', 500); await pick('s'); await pick('t', 1200); await press('[data-howlong-mode="ship"]', 1500); await shot('by-ship-machina-2560'); }
   }
-  ok('H12 in every theme the line can be read (4.5 to 1) and the way shows', Object.values(themes).every((x) => x && x.ground === 'filled' && x.contrast >= 4.5 && x.wide > 100 && x.stroke !== 'none'), J(themes));
+  console.log(`      the way against its ground: ${J(Object.fromEntries(Object.entries(themes).map(([k, v]) => [k, v?.ground_under?.median ?? null])))}`);
+  ok('H12 in every theme the line can be read (4.5 to 1) and the way shows, 3 to 1 or better against the ground under it', Object.values(themes).every((x) => x && x.ground === 'filled' && x.contrast >= 4.5 && x.wide > 100 && x.stroke !== 'none' && x.ground_under?.median >= 3), J(themes));
 
   await app.emulateDpr(1, 1366, 768);
   await fresh('plateau');
