@@ -24,7 +24,7 @@ export function HereSign() {
   const template = t('reorgWhereLabel');
   const [place, setPlace] = useState('');
   const [world, setWorld] = useState(false);   // the World room has no glyph of Nick's, so its sign is the word itself (his rule of Dec 16; the Wrizors' picture 01)
-  const [sand, setSand] = useState<'' | 'ridge' | 'land'>('');   // a person's own screen (#/who/): the sign stands on the ridge the Cast stands on, and a Place's on its own Map (styles/nomad-character.css)
+  const [sand, setSand] = useState<'' | 'ridge' | 'land'>('');   // a person's own screen (#/who/): the sign stands on the ridge the Cast stands on, and a Place's on its land (styles/nomad-character.css)
   const [rail, setRail] = useState(false);
   const [open, setOpen] = useState(false);
   const wasOpen = useRef(false);
@@ -32,7 +32,7 @@ export function HereSign() {
 
   // is there a rail on this surface, and what is the place called? read on arrival, on each route and every two seconds (no key, no frame loop)
   useEffect(() => {
-    const look = () => { const el = document.querySelector('.wz-reorg-rail'); setRail(!!el); const inWorld = /^#\/(world|who)\//.test(location.hash); setWorld(inWorld); setSand(!location.hash.startsWith('#/who/') ? '' : document.querySelector('.wz-who-land') ? 'land' : 'ridge'); if (el) setPlace(inWorld ? t('worldRoom') : placeName(template)); setOpen(document.documentElement.getAttribute(HERE_ATTR) === 'open'); };
+    const look = () => { const el = document.querySelector('.wz-reorg-rail'); setRail(!!el); const inWorld = /^#\/(world|who)\//.test(location.hash); setWorld(inWorld); setSand(!location.hash.startsWith('#/who/') ? '' : document.querySelector('.wz-who[data-who-kind="place"]') ? 'land' : 'ridge'); if (el) setPlace(inWorld ? t('worldRoom') : placeName(template)); setOpen(document.documentElement.getAttribute(HERE_ATTR) === 'open'); };
     const later = () => { foldAll(); window.setTimeout(look, 150); window.setTimeout(look, 700); };
     look();
     window.addEventListener('hashchange', later);

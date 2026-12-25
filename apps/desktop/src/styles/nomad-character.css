@@ -102,6 +102,7 @@
 /* "World", the sign at the foot, stands on the ridge's sand here: by night the orange is not read on it */
 :root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .nomad-here[data-on-sand='ridge']{ color:#1A0A08; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .nomad-here[data-on-sand]{ color:#7A3B00; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .nomad-here[data-on-sand='land']{ color:#5E2C00; }
 /* the top row's words, and the ways in: the Card's small mark, and in the World the figure */
 :root[data-nomad][data-theme='nomad'] :is(.wz-who-crumb, .wz-who-pages){ padding:0; border:0; background:none; color:inherit; font:inherit; cursor:pointer; }
 :root[data-nomad][data-theme='nomad'] .wz-who-crumb:is(:hover, :focus-visible){ color:var(--nomad-act-word); }
@@ -233,6 +234,7 @@
 :root[data-nomad][data-theme='nomad'] .wz-who-fig > .wz-who-sign{ z-index:1; top:calc(var(--mtop) + var(--moon) / 2); width:calc(var(--moon) * .64); height:calc(var(--moon) * .68); }
 :root[data-nomad][data-theme='nomad'] .wz-who-fig > .wz-who-noshape{ z-index:1; inset:auto; left:50%; top:calc(var(--mtop) + var(--moon) / 2); display:block; width:calc(var(--moon) * .74); padding:0; transform:translate(-50%, -50%); font-family:var(--font-ui); color:#50362A; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who-fig > .wz-who-noshape{ color:#50573A; }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind] .wz-who-year > u{ padding-left:12px; }   /* who was there: a name, not a number */
 :root[data-nomad][data-theme='nomad'] .wz-who-castunder{ font-family:var(--font-ui); fill:#3A1E12; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who-castunder{ fill:#4A3A1C; }
 :root[data-nomad][data-theme='nomad'] .wz-who .wz-who-housego:is(:hover, :focus-visible){ color:var(--nomad-act-word); text-decoration:none; }
@@ -243,12 +245,12 @@
 :root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .wz-who[data-who-kind='house']:not(.beside) .wz-who-stand > g{ filter:drop-shadow(0 0 1.7px rgba(244, 228, 196, .85)) drop-shadow(0 0 1.7px rgba(244, 228, 196, .85)); }
 /* the Place */
 :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']{ --crest:50px; }
-:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside){ --pic:690px; --mtop:calc(var(--pic) * .13); --moon:calc(var(--pic) * .66); --who-foot-left:calc(-1 * clamp(38px, 2.03vw, 52px)); --who-foot-right:var(--who-foot-left); --who-foot-bottom:-20px; --who-pic-under:-38px; grid-template-columns:clamp(660px, 36vw, 920px) minmax(0,1fr) clamp(470px, 30vw, 768px); grid-template-rows:var(--pic) minmax(0,1fr); }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside){ --pic:690px; --mtop:calc(var(--pic) * .13); --moon:calc(var(--pic) * .66); --who-foot-left:calc(-1 * clamp(38px, 2.03vw, 52px)); --who-foot-right:var(--who-foot-left); --who-foot-bottom:-34px; --who-pic-under:-38px; grid-template-columns:clamp(660px, 36vw, 920px) minmax(0,1fr) clamp(470px, 30vw, 768px); grid-template-rows:var(--pic) minmax(0,1fr); }
 :root[data-nomad][data-theme='nomad'] .wz-who-fig > .wz-who-placepic{ z-index:1; }
 :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place'] > .wz-who-fig:has(> .wz-who-placepic)::before{ display:none; }
 :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place'] > .wz-who-fig:has(> .wz-who-placepic) .wz-who-tool, :root[data-nomad][data-theme='nomad'] .wz-who .wz-who-openmap{ background:color-mix(in srgb, var(--nomad-ground) 74%, transparent); }
 :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place'] > .wz-who-fig:has(> .wz-who-placepic) .wz-who-tool:hover, :root[data-nomad][data-theme='nomad'] .wz-who .wz-who-openmap:hover{ background:var(--nomad-ground); }
-:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside) > .wz-who-cast{ z-index:2; }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside) > .wz-who-cast{ z-index:2; margin-top:0; }
 :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside):has(.wz-who-land)::before, :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside)::after{ display:none; }
 :root[data-nomad][data-theme='nomad'] .wz-who-land{ background:#2A0F12; -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%202560%2050%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0%2036%20C%20307%200%20717%204%201126%2030%20S%201997%2048%202560%208%20L%202560%2050%20L%200%2050%20Z%27/%3E%3C/svg%3E") left top / 100% var(--crest) no-repeat, linear-gradient(#000, #000) 0 calc(var(--crest) - 1px) / 100% calc(100% - var(--crest) + 1px) no-repeat; mask:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%202560%2050%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0%2036%20C%20307%200%20717%204%201126%2030%20S%201997%2048%202560%208%20L%202560%2050%20L%200%2050%20Z%27/%3E%3C/svg%3E") left top / 100% var(--crest) no-repeat, linear-gradient(#000, #000) 0 calc(var(--crest) - 1px) / 100% calc(100% - var(--crest) + 1px) no-repeat; }
 :root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-who-land{ background:#EAD9B8; }
@@ -256,7 +258,7 @@
 :root[data-nomad][data-theme='nomad'] .wz-who-landsheet button.wz-place[data-me] .wz-place-name{ box-shadow:0 3px 0 var(--nomad-act); }
 :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside) .wz-who-openmap{ top:auto; right:clamp(38px, 2.03vw, 52px); bottom:30px; }
 /* a Place on no Map: her picture still stands behind the ridge, and the ground is bare */
-:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside):not(:has(.wz-who-land))::before{ z-index:2; top:calc(var(--pic) - 40px); bottom:-90px; height:auto; }
+:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside):not(:has(.wz-who-land))::before{ z-index:2; top:calc(var(--pic) - 40px); bottom:-90px; height:auto; background-size:100% 100%; }
 @media (min-width:1600px) and (max-width:2199px){
   :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='house']:not(.beside){ --cast:360px; }
   :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside){ --pic:496px; --crest:40px; --who-pic-under:-32px; grid-template-columns:660px minmax(0,1fr) 520px; }
@@ -269,14 +271,17 @@
   :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='house']:not(.beside){ --cast:268px; --names:44px; --moon:min(calc(var(--figw) * .9), calc(100vh - 94px - var(--cast) - 40px)); }
   :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='house']:not(.beside)::before{ height:calc(10px + var(--names) + 84px + 90px); }
   :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='house']:not(.beside)::after{ height:calc(10px + var(--names) + 14px + 90px); }
-  :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside){ --pic:372px; --crest:30px; --who-foot-left:-38px; --who-foot-bottom:-10px; --who-pic-under:-24px; grid-template-columns:432px minmax(0,1fr) 348px; }
+  :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside){ --pic:372px; --crest:30px; --who-foot-left:-38px; --who-foot-bottom:-24px; --who-pic-under:-24px; grid-template-columns:432px minmax(0,1fr) 348px; }
   :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside):not(:has(.wz-who-land))::before{ top:calc(var(--pic) - 24px); }
   :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place']:not(.beside) .wz-who-openmap{ right:38px; bottom:18px; }
 }
 /* beside her Page: the sign on the moon that hangs there, a small ridge over the land */
-:root[data-nomad][data-theme='nomad'] .wz-who.beside[data-who-kind] > .wz-who-fig{ --m:min(78cqw, calc((100cqh - 92px) * .957)); }
-:root[data-nomad][data-theme='nomad'] .wz-who.beside[data-who-kind] > .wz-who-fig > :is(.wz-who-sign, .wz-who-noshape){ --m:min(78cqw, calc((100cqh - 92px) * .957)); top:calc(24px + var(--m) / 2); width:calc(var(--m) * .66); height:calc(var(--m) * .7); }
+/* by its width alone: a short House leaves its side no height of its own to go by */
+:root[data-nomad][data-theme='nomad'] .wz-who.beside[data-who-kind] > .wz-who-fig::before{ --m:78cqw; }
+:root[data-nomad][data-theme='nomad'] .wz-who.beside[data-who-kind] > .wz-who-fig > :is(.wz-who-sign, .wz-who-noshape){ --m:78cqw; top:calc(24px + var(--m) / 2); width:calc(var(--m) * .66); height:calc(var(--m) * .7); }
 :root[data-nomad][data-theme='nomad'] .wz-who.beside[data-who-kind] > .wz-who-fig > .wz-who-noshape{ width:calc(var(--m) * .84); height:auto; font-size:13px; }
 :root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place'].beside{ --crest:16px; }
-:root[data-nomad][data-theme='nomad'] .wz-who[data-who-kind='place'].beside > .wz-who-cast:has(> .wz-who-land){ background:none; }
+:root[data-nomad][data-theme='nomad'] .wz-split-who .wz-who[data-who-kind='place'].beside > .wz-who-cast:has(> .wz-who-land){ background:none; }
+@container who-column (min-width:1000px){ :root[data-nomad][data-theme='nomad'] .wz-split-who .wz-who[data-who-kind='place'].beside > .wz-who-cast:has(> .wz-who-land){ position:relative; } }   /* its ridge line is drawn on it */
+:root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-castscroll{ scrollbar-width:none; }   /* as every bar in a split; the wheel and the finger still move it */
 :root[data-nomad][data-theme='nomad'] .wz-who.beside .wz-who-openmap{ top:auto; right:8px; bottom:8px; }
