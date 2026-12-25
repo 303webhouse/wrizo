@@ -17,11 +17,11 @@ export function FeedbackHead({ t, read, onClose }: { t: (k: DeskTermId) => strin
 
 export const READY_QUESTIONS: readonly DeskTermId[] = ['fbReadyReader', 'fbReadyFacts', 'fbReadySlow'];
 
-export function ReadyAsks({ t, busy, onAsk }: { t: (k: DeskTermId) => string; busy: boolean; onAsk: (text: string) => void }) {
+export function ReadyAsks({ t, busy, onAsk, questions = true }: { t: (k: DeskTermId) => string; busy: boolean; onAsk: (text: string) => void; /** a Page's three; a Board asks by its own two (StudioFeedback.tsx) */ questions?: boolean }) {
   return (
     <div className="wz-fb-askhead">
       <div className="wz-fb-h"><strong>{t('fbAsk')}</strong> <span>{t('fbAskNote')}</span></div>
-      {READY_QUESTIONS.map((q) => (
+      {questions && READY_QUESTIONS.map((q) => (
         <button key={q} type="button" className="wz-fb-ready" data-fb-ready={q} aria-disabled={busy} onClick={() => { if (!busy) onAsk(t(q)); }}>
           <span>{t(q)}</span><AiMark />
         </button>
