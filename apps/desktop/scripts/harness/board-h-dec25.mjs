@@ -9,6 +9,8 @@
 //   H8  Filter Cards opens the filter; no funnel stands before she asks
 //   H9  Draw takes up the pen; A Page opens the picker; Preset opens the presets; Picture has its file field
 //   H10 a new Board opens with one Card and her cursor in it
+//   H11 Line goes down by Esc; A Page shows her Pages by name and Esc shuts it
+//   H12 Arbor and Flux: the same words, each once; Arbor's six tools green, Bring In blue, Feedback green; no word of Flux's own for Storyboard
 //   C0  every page and control was reached
 // Run: node scripts/harness/board-h-dec25.mjs (from apps/desktop; a box turn, or Actions)
 import fs from 'node:fs';
@@ -25,7 +27,7 @@ const L = await import('data:text/javascript;base64,' + Buffer.from(made.outputF
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'C0'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'C0'];
 const checks = [], unreached = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -135,11 +137,15 @@ await withHarness(async (app) => {
   await press('[data-board-edge="draw"]', 'Draw'); const pen = await ev("document.querySelector('[data-board-edge=\"draw\"]')?.getAttribute('aria-pressed')");
   await press('[data-board-edge="draw"]', 'Draw again'); await esc();
   await open('bh-plain');
-  await press('[data-board-edge="page"]', 'A Page'); const picker = await ev("!!document.querySelector('.board-sheet[role=\"dialog\"]')"); await esc();
+  await press('[data-board-edge="page"]', 'A Page'); const picker = await ev("!!document.querySelector('[data-place-page]')"); const rows = await ev("[...document.querySelectorAll('[data-place-page] .board-dest-row')].map((b) => b.textContent.trim())"); await esc();
+  const shutByEsc = !(await ev("!!document.querySelector('[data-place-page]')"));
+  await at(spot.x, spot.y); await press('[data-board-edge="line"]', 'Line, then Esc'); const armed = await ev("document.querySelector('[data-board-edge=\"line\"]')?.getAttribute('aria-pressed')"); await esc();
+  const down = await ev("document.querySelector('[data-board-edge=\"line\"]')?.getAttribute('aria-pressed')");
   await open('bh-plain');
   await press('[data-board-edge="preset"]', 'Preset'); const wizard = await soft("!!document.querySelector('.deck-wizard-dialog')", 'the presets'); await esc();
   const file = await ev("!!document.querySelector('input[type=\"file\"][accept=\"image/*\"]')");
   ok('H9 Draw takes the pen; A Page opens the picker; Preset opens the presets; Picture has its file field', pen === 'true' && picker && wizard && file, { pen, picker, wizard, file });
+  ok('H11 Line goes down by Esc; A Page shows her Pages by name and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && rows.includes('Low Water'), { armed, down, shutByEsc, rows });
 
   // H7 Write This
   await open('bh-plain');
@@ -163,6 +169,23 @@ await withHarness(async (app) => {
   const born = await ev("({ cursor: document.activeElement?.classList?.contains('board-popup-editor') ?? false, cards: document.querySelectorAll('.board-canvas [data-box-id]').length })");
   await frame('board-h-new');
   ok('H10 a new Board opens with one Card and her cursor in it', born.cursor && born.cards === 1, born);
+  const looks = {};
+  for (const theme of ['plateau', 'flux']) {
+    await ev(`window.wrizoTheme ? window.wrizoTheme.set(${J(theme)}) : (localStorage.setItem('wrizo-theme', ${J(theme)}), location.reload()); null`);
+    await sleep(2500); await soft("typeof window.wrizoCreateJournalPage === 'function'", `the seams in ${theme}`, 30000);
+    await open('bh-family');
+    const front = await words();
+    await press('[data-board-more]', `More in ${theme}`);
+    const inside = await ev("[...(document.querySelector('[data-board-more-menu]')?.querySelectorAll('button') ?? [])].map((b) => b.textContent.trim())");
+    await esc();
+    const paint = await ev("[...document.querySelectorAll('[data-board-strip] [data-board-edge], .wz-edge-right [data-board-edge]')].map((b) => [b.getAttribute('data-board-edge'), getComputedStyle(b).backgroundColor])");
+    looks[theme] = { front, inside, paint };
+    await frame(`board-h-${theme}`);
+  }
+  const each = (x) => new Set(x).size === x.length;
+  const p = looks.plateau, f = looks.flux, green = 'rgb(86, 99, 46)';
+  ok('H12 Arbor and Flux: the same words, each once; Arbor’s six green, Bring In blue, Feedback green', !!p && !!f && each([...p.front, ...p.inside]) && each([...f.front, ...f.inside]) && f.front.includes('Storyboard') && J(p.front) === J(f.front)
+    && p.paint.length >= 7 && p.paint.every(([id, c]) => (id === 'bring' ? c === 'rgb(126, 159, 196)' : c === green)), looks);
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
 

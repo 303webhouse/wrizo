@@ -211,7 +211,7 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
       )}
       {/* BRING IN, ON A BOARD (VISUAL-B; the menu build, piece H; Fable, Dec 25, 1:58 am): Connect Page's second home. The top row's own list opens (its button is out of sight there) */}
       {!!snap && ['machina', 'plateau', 'flux'].includes(document.documentElement.getAttribute('data-theme') ?? '') && !!back && (
-        <button type="button" className="wz-graft-add" data-bring-connect="" onClick={() => { document.querySelector<HTMLButtonElement>('[data-top-connect]')?.click(); }}>{t('reorgTopConnect')}</button>
+        <button type="button" className="wz-graft-add" data-bring-connect="" onClick={() => { document.querySelector<HTMLButtonElement>('[data-top-connect]')?.click(); }}>{t('boardConnectPage')}</button>
       )}
       {boardTabEmpty && <div className="wz-graft-none" data-graft-none="board" data-proposed-words="">{t('graftNoBoards')}</div>}
       {(only !== 'board' || boardTabEmpty) && !(backGroups && page) && (() => { const add = (
