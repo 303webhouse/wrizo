@@ -4363,3 +4363,5 @@ boardViewCards=Cards
 boardViewFamily=Family
 boardViewMore=More
 cardWriteThis=Write This
+# THE MENU MEND (VISUAL-B, Dec 25): the Trash's own word for what cannot be undone.
+ctxDeleteForGood=Delete for Good

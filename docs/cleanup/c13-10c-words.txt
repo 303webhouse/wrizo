@@ -189,3 +189,8 @@ draftAlignCenter@none=Align center
 draftAlignCenter@plateau=Align center
 draftAlignCenter@flux=Align center
 draftAlignCenter@machina=Align center
+# THE MENU MEND (VISUAL-B, Dec 25; Fable, from the menu review): a right-click that sends a Card to the Trash says Trash, in every look.
+ctxDelete@none=Trash
+ctxDelete@plateau=Trash
+ctxDelete@flux=Trash
+ctxDelete@machina=Trash

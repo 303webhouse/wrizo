@@ -1390,8 +1390,8 @@ export function BoardEditor({ id }: { id: string }) {
     if (items.length > 0 && (deletable || purgeable || purgeablePage)) items.push(null);
     if (deletable) items.push({ label: t('ctxDelete'), onSelect: () => removeSelectedRef.current() });
     // Trash only: a permanent delete of a trashed CARD leaves an id-only marker. It always asks - it is the one delete that cannot be undone.
-    if (purgeable) items.push({ label: t('ctxDelete'), onSelect: () => requestDelete(() => { purgeDeletedBox(box.trashedFrom!.boardId, box.trashedFrom!.boxId); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
-    if (purgeablePage) items.push({ label: t('ctxDelete'), onSelect: () => requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
+    if (purgeable) items.push({ label: t('ctxDeleteForGood'), onSelect: () => requestDelete(() => { purgeDeletedBox(box.trashedFrom!.boardId, box.trashedFrom!.boxId); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
+    if (purgeablePage) items.push({ label: t('ctxDeleteForGood'), onSelect: () => requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
     openContextMenu(x, y, items);
   };
   const newCardAt = (x: number, y: number) => {
@@ -1425,6 +1425,7 @@ export function BoardEditor({ id }: { id: string }) {
     const items: ContextMenuItem[] = [
       { label: t('beginNewCard'), onSelect: () => newCardAt(x, y) },
       ...(plansOn(theme) && !unborn ? [{ label: t('myPresetSave'), onSelect: () => { setSelectedId(null); setSavePresetOpen(true); } }] : []),
+      null,   // what makes a Card and what takes the whole Board stand apart, the Board's going last (Fable, Dec 25, from the menu review)
       { label: t('ctxDeleteBoard'), onSelect: () => requestDelete(deleteThisBoard) },
     ];
     openContextMenu(x, y, items);

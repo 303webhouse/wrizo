@@ -270,7 +270,9 @@ await withHarness(async (app) => {
   // ARCHIVED PARK (#13 step 14): archive/b2.mjs.parked.md record 1
   await rightClickAt(app, `[data-box-id="${cardToPin.id}"]`);
   const shelfMenuLabels = await app.evalJs("[...document.querySelectorAll('.wz-ctx-item')].map((b) => b.textContent.trim())");
-  ok('S2 [context-menu successor]: a Shelf card offers "Pin to a Board…" in its right-click menu (the existing PinToBoardSheet - nothing new invented), and no Delete (a derived card)', shelfMenuLabels.includes('Pin to a Board…') && !shelfMenuLabels.includes('Delete'), JSON.stringify(shelfMenuLabels));
+  // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+  //> ok('S2 [context-menu successor]: a Shelf card offers "Pin to a Board…" in its right-click menu (the existing PinToBoardSheet - nothing new invented), and no Delete (a derived card)', shelfMenuLabels.includes('Pin to a Board…') && !shelfMenuLabels.includes('Delete'), JSON.stringify(shelfMenuLabels));
+  ok('S2 [context-menu successor]: a Shelf card offers "Pin to a Board…" in its right-click menu (the existing PinToBoardSheet - nothing new invented), and no Trash and no Delete for Good (a derived card)', shelfMenuLabels.includes('Pin to a Board…') && !shelfMenuLabels.includes('Trash') && !shelfMenuLabels.includes('Delete for Good'), JSON.stringify(shelfMenuLabels));
   await ctxPick(app, 'Pin to a Board…');
   await app.waitFor("!!document.querySelector('.board-sheet')", { label: 'Pin sheet open (Shelf)' });
   // ---------------------------------------------------------------------------
