@@ -1,6 +1,6 @@
 // THE EDGE'S SIZES (piece A of the menu build brief; Fable, Dec 25, 1:58 am). Three icons a side stand on the Page's edges, and an open menu stands beyond them, away from the Page. The lane between the Page and an open
 // menu is therefore the icons' own width; it was the old handle's 16. Everything that gives a menu its room asks here: components/DeskFrame.tsx (a Page), store/scriptYield.ts (a script), components/Tutor.tsx (the Back menu).
-// Squares of 46, 36 below a window of 1600, 44 for a finger; with names on the icons 72 by 66, 56 by 50 below 1600: the Board's own squares (styles/69-board-edge.css). Nomad keeps its own ways in until it is drawn again.
+// Squares of 46, 36 below a window of 1600, 44 for a finger; with names on the icons 72 by 66, 64 by 54 below 1600 ("Sections" and "Feedback" are 57 wide at 13 px). Nomad keeps its own ways in until it is drawn again.
 import { useSyncExternalStore } from 'react';
 import { reorgFor } from '../reorg/flag';
 import { railNamesOn, watchRailNames } from '../reorg/railNames';
@@ -12,7 +12,7 @@ const finger = (): boolean => typeof matchMedia === 'function' && matchMedia('(p
 /** One square, from the window's width, the names switch and the pointer. */
 export function edgeSquare(winW: number, named: boolean, coarse: boolean): { w: number; h: number } {
   const small = winW > 0 && winW < 1600;
-  if (named) return small ? { w: 56, h: 50 } : { w: 72, h: 66 };
+  if (named) return small ? { w: 64, h: 54 } : { w: 72, h: 66 };
   const side = small ? (coarse ? 44 : 36) : 46;
   return { w: side, h: side };
 }
