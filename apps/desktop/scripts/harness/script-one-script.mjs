@@ -162,6 +162,9 @@ await withHarness(async (app) => {
 
   await openPage('pz1');
   await sectionsTab();
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> await press('.wz-sliver [data-doc-kind]'); await sleep(300);
+  await press('.wz-sliver [data-doc-menu-item="special"]'); await sleep(300);
   await press('.wz-sliver [data-doc-kind]'); await sleep(300);
   await press('[data-doc-menu] [data-doc-menu-item="presets"]'); await sleep(300);
   const picked = await app.evalJs("(() => { const b = document.querySelector('[data-doc-menu] [data-preset-pick=\"short-film\"]'); if (!b) return false; b.click(); return true; })()");

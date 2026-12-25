@@ -53,6 +53,10 @@ await withHarness(async (app) => {
   const newPart = async () => {
     if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await press('.wz-sliver-grip'); await sleep(450); }
     await press('#wz-sliver-tab-parts'); await sleep(300);
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> const pressed = await press('[data-parts-new]');
+    // on a script New Act stands behind New Scene's mark
+    if (!(await app.evalJs("!!document.querySelector('.wz-sliver [data-parts-new]')"))) { await press('.wz-sliver [data-doc-menu-item="special"]'); await sleep(300); }
     const pressed = await press('[data-parts-new]');
     await sleep(1300);
     return pressed;

@@ -45,8 +45,12 @@ await withHarness(async (app) => {
     return ev("document.documentElement.getAttribute('data-theme')");
   };
   const textTab = async () => { await click('#wz-sliver-tab-text'); return ev(TEXT); };
-  const head = async () => { await click('#wz-sliver-tab-parts'); return ev("(document.querySelector('.wz-sliver [data-doc-kind] span')?.textContent || '').trim()"); };
-  const openPresets = async () => { await click('.wz-sliver [data-doc-kind]', 300); await click('.wz-sliver [data-doc-menu-item="presets"]', 400); return ev("[...document.querySelectorAll('.wz-sliver [data-preset-group]')].map((g) => g.dataset.presetGroup)"); };
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const head = async () => { await click('#wz-sliver-tab-parts'); return ev("(document.querySelector('.wz-sliver [data-doc-kind] span')?.textContent || '').trim()"); };
+  const head = async () => { await click('#wz-sliver-tab-parts'); await click('.wz-sliver [data-doc-menu-item="special"]', 300); const word = await ev("(document.querySelector('.wz-sliver [data-doc-kind] span')?.textContent || '').trim()"); await click('.wz-sliver [data-doc-menu-item="special"]', 200); return word; };
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const openPresets = async () => { await click('.wz-sliver [data-doc-kind]', 300); await click('.wz-sliver [data-doc-menu-item="presets"]', 400); return ev("[...document.querySelectorAll('.wz-sliver [data-preset-group]')].map((g) => g.dataset.presetGroup)"); };
+  const openPresets = async () => { await click('.wz-sliver [data-doc-menu-item="special"]', 300); await click('.wz-sliver [data-doc-kind]', 300); await click('.wz-sliver [data-doc-menu-item="presets"]', 400); return ev("[...document.querySelectorAll('.wz-sliver [data-preset-group]')].map((g) => g.dataset.presetGroup)"); };
   const kindOf = (id) => ev(`(window.wrizoFlushNow(), ((${rows}.find((e) => e.id === '${id}') || {}).pageSettings || {}).kind ?? null)`);
   const docOf = (id) => ev(`(() => { window.wrizoFlushNow(); const all = ${rows}; const me = all.find((e) => e.id === '${id}') || {}; return all.filter((e) => !e.deletedAt && me.projectId && e.projectId === me.projectId).map((e) => ({ id: e.id, type: e.pageType || null, name: (e.pageSettings || {}).name || null })); })()`);
 

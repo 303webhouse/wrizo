@@ -45,7 +45,7 @@ const SPECIALS: readonly SpecialKind[] = ['title', 'abstract', 'toc', 'ack', 'so
 const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay'];
 const GROUP_WORD = { academic: 'reorgPresetGroupAcademic', business: 'reorgPresetGroupBusiness', web: 'reorgPresetGroupWeb', creative: 'reorgPresetGroupCreative', screenplay: 'reorgPresetGroupScreenplay' } as const;
 
-export function DocKindMenu({ entry, host, beforeWrite, alone, extra }: { entry: JournalEntry; docId: string | null; host?: DocMenuHost; beforeWrite: () => void; /** no New button stands beside it */ alone?: boolean; extra?: DocMenuExtra[] }) {
+export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }: { entry: JournalEntry; docId: string | null; host?: DocMenuHost; beforeWrite: () => void; /** no New button stands beside it */ alone?: boolean; extra?: DocMenuExtra[]; /** special ones not to offer: a script that has its Title Page */ without?: SpecialKind[] }) {
   const { t } = useDeskLexicon();
   const [open, setOpen] = useState(false);
   // From a Preset turns down inside the list, and is shut again each time the list opens
@@ -107,7 +107,7 @@ export function DocKindMenu({ entry, host, beforeWrite, alone, extra }: { entry:
           <div className="reorg-dockind-item">
                 <div className="reorg-dockind-sub" data-doc-sub="special">
                   {extra?.map((x) => <button key={x.key} type="button" {...x.attrs} onClick={() => act(x.run)}>{x.label}</button>)}
-                  {SPECIALS.filter((k) => (!screenplay || k === 'title') && specialName(k, guide) !== null).map((k) => (
+                  {SPECIALS.filter((k) => (!screenplay || k === 'title') && !without?.includes(k) && specialName(k, guide) !== null).map((k) => (
                     <button key={k} type="button" data-special-pick={k} onClick={() => act(() => { addSpecialPart(entry.id, k); })}>{specialName(k, guide)}</button>
                   ))}
                   {(mapBoard || peopleBoard || timeBoard || placeBoard || wordBoard) && <div className="reorg-dockind-world" data-world-head="">{t('worldFrom')}</div>}

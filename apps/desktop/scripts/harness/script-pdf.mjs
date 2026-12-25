@@ -248,7 +248,9 @@ await withHarness(async (app) => {
   await openPage('short1');
   if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(800); }
   for (const t of ['parts', 'text']) {
-    if (await app.evalJs("!!document.querySelector('.wz-sliver [data-doc-kind]')")) break;
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> if (await app.evalJs("!!document.querySelector('.wz-sliver [data-doc-kind]')")) break;
+    if (await app.evalJs("!!document.querySelector('.wz-sliver [data-doc-menu-item=special]')")) break;
     await app.evalJs(`document.getElementById('wz-sliver-tab-${t}')?.click(); null`); await sleep(400);
   }
   // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Special Sections is a button beside New Section). As it stood:
@@ -262,13 +264,25 @@ await withHarness(async (app) => {
   const FOOT = "[...document.querySelectorAll('.wz-sliver [data-scenes-foot] button')].filter((b) => b.getClientRects().length).map((b) => (b.textContent || '').replace(/\\s+/g, ' ').trim())";
   await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(500);
   const foot = await app.evalJs(FOOT);
-  const special = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-doc-menu-item=special]')].filter((b) => b.getClientRects().length).length");
-  ok('M1-S: a screenplay\'s Sections tab offers a Title Page at its foot, and no Special Sections button', foot.filter((x) => /Title Page$/.test(x)).length === 1 && special === 0, { foot, special });
-  await app.evalJs("document.querySelector('.wz-sliver [data-scenes-title]')?.click(); null"); await sleep(700);
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const special = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-doc-menu-item=special]')].filter((b) => b.getClientRects().length).length");
+  await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(400);
+  const special = await app.evalJs("({ picks: [...document.querySelectorAll('[data-doc-menu] [data-special-pick]')].map((b) => (b.textContent || '').trim()), door: [...document.querySelectorAll('.wz-sliver button')].some((b) => /Special Sections/.test(b.textContent || '')) })");
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> ok('M1-S: a screenplay\'s Sections tab offers a Title Page at its foot, and no Special Sections button', foot.filter((x) => /Title Page$/.test(x)).length === 1 && special === 0, { foot, special });
+  ok('M1-S [successor]: a screenplay\'s Sections tab offers a Title Page behind the one + beside New Scene, and no Special Sections button', same(special.picks, ['Title Page']) && special.door === false, { foot, special });
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> await app.evalJs("document.querySelector('.wz-sliver [data-scenes-title]')?.click(); null"); await sleep(700);
+  await app.evalJs("document.querySelector('[data-doc-menu] [data-special-pick=title]')?.click(); null"); await sleep(700);
   const parts = await app.evalJs(`(() => { window.wrizoFlushNow(); const all = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const me = all.find((e) => e.id === 'short1'); return all.filter((e) => e.projectId === me.projectId && !e.deletedAt && e.pageType !== 'board').sort((a, b) => (a.orderIndex ?? 1e9) - (b.orderIndex ?? 1e9)).map((e) => [e.id === 'short1' ? 'short1' : (e.pageSettings || {}).name || '', (e.pageSettings || {}).template || null]); })()`);
   ok('M2: pressing it puts a Title Page Part first in the Doc', same(parts, [['Title Page', 'title'], ['short1', null]]), { parts });
-  const footAfter = await app.evalJs(FOOT);
-  ok('M3: with one there, the foot no longer offers it', !footAfter.some((x) => /Title Page$/.test(x)), { footAfter });
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const footAfter = await app.evalJs(FOOT);
+  await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(400);
+  const footAfter = await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-special-pick]')].map((b) => (b.textContent || '').trim())");
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> ok('M3: with one there, the foot no longer offers it', !footAfter.some((x) => /Title Page$/.test(x)), { footAfter });
+  ok('M3 [successor]: with one there, the list behind the + no longer offers it', !footAfter.some((x) => /Title Page$/.test(x)), { footAfter });
   return checks;
 });
 

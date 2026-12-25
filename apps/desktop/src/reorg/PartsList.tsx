@@ -554,6 +554,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     );
   }
 
+  // a script that has its Title Page is not offered another (as the foot's button went once there was one)
+  const hasTitle = scriptList && parts.some((p) => getJournalEntry(p.id)?.pageSettings?.template === 'title');
   return (
     <section ref={listRef} className="reorg-parts" data-reorg-parts data-script-scenes={scriptList ? '' : undefined} data-one-act={scriptList && parts.filter((p) => p.kind === 'script').length === 1 ? '' : undefined} aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
       {/* ONE PLUS (the menu review, piece F): New Section, with the special ones and From a Preset behind the mark beside it (./DocKindMenu.tsx). The heading is a heading */}
@@ -723,7 +725,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
         <div className="reorg-scenes-foot" data-scenes-foot="">
           {host?.newScene && <button type="button" className="reorg-parts-tool" data-scene-new="" onMouseDown={(e) => e.preventDefault()} onClick={() => host.newScene?.()}><span aria-hidden="true">+</span> {t('scriptNewScene')}</button>}
           {/* one +: New Scene, with New Act, the Title Page and From a Preset behind it (the menu review, piece F) */}
-          {menus && <DocKindMenu entry={latest} docId={docId} host={docMenu} beforeWrite={save} alone={!host?.newScene}
+          {menus && <DocKindMenu entry={latest} docId={docId} host={docMenu} beforeWrite={save} alone={!host?.newScene} without={hasTitle ? ['title'] : undefined}
             extra={canNew ? [{ key: 'act', label: t('scriptNewAct'), attrs: { 'data-parts-new': '' }, run: fresh }] : undefined} />}
         </div>
       )}

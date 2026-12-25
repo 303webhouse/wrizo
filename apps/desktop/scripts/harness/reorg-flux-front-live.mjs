@@ -88,7 +88,9 @@ async function open(app, id, { w = 1366, lift = LIFT, flux3 = true, theme = 'flu
 }
 const drawer = async (app) => { if (!(await app.evalJs("document.querySelector('.wz-sliver-panel')?.getAttribute('data-open') === 'true'"))) { await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700); } };
 const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-sliver-tab-${id}')?.click(); null`); await sleep(450); };
-const kindMenu = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs(press('[data-doc-kind]')); await sleep(350); } };
+// SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+//> const kindMenu = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs(press('[data-doc-kind]')); await sleep(350); } };
+const kindMenu = async (app) => { if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs(press('[data-doc-menu-item="special"]')); await sleep(300); await app.evalJs(press('[data-doc-kind]')); await sleep(350); } };
 const RAW = "(() => { const bad = []; const root = document.querySelector('.wz-sliver-panel'); if (!root) return null; const els = [...root.querySelectorAll('button, input, select')]; for (const b of els) { const c = getComputedStyle(b); const m = /rgba?\\((\\d+), (\\d+), (\\d+)(?:, ([\\d.]+))?/.exec(c.backgroundColor); if (!m) continue; const [r, g, b2] = [+m[1], +m[2], +m[3]]; const a = m[4] === undefined ? 1 : +m[4]; if (a > 0.5 && r === g && g === b2 && r >= 200) bad.push((b.className || b.tagName) + ' ' + c.backgroundColor); } return { n: els.length, bad: bad.slice(0, 6) }; })()";
 
 await withHarness(async (app) => {
@@ -175,11 +177,19 @@ await withHarness(async (app) => {
   // SUPERSEDED (Fable, Dec 22, 8:26 pm; picture 09: the kind box is gone; Presets is a button on the Sections heading that opens its list at once, Special Sections a button beside New Section, the Style Guide is in Page Settings). As it stood:
   // ok('FF3 [successor 2] SECTIONS\' head menu holds Style guide, Special sections and Presets, in node dress, and no Frame row: the page setup is the Text tab\'s fold',
   // !!menu && ['Style guide', 'Special sections', 'Presets'].every((x) => menu.items.includes(x)) && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup });
-  const doors = await app.evalJs("(() => ({ list: !!document.querySelector('[data-doc-menu] [data-doc-sub=presets]'), special: (document.querySelector('[data-doc-menu-item=special]')?.textContent || '').replace(/[▸▾]/g, '').trim() }))()");
-  ok('FF3 [successor 3] SECTIONS: the Presets list opens in node dress with no Frame row, and Special Sections stands beside New Track: the page setup is the Text tab\'s fold',
-    !!menu && doors.list && doors.special === 'Special Sections' && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup, doors });
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const doors = await app.evalJs("(() => ({ list: !!document.querySelector('[data-doc-menu] [data-doc-sub=presets]'), special: (document.querySelector('[data-doc-menu-item=special]')?.textContent || '').replace(/[▸▾]/g, '').trim() }))()");
+  const doors = await app.evalJs("(() => ({ list: !!document.querySelector('[data-doc-menu] [data-doc-sub=presets]'), special: document.querySelector('[data-doc-menu-item=special]')?.getAttribute('aria-label') || '' }))()");
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> ok('FF3 [successor 3] SECTIONS: the Presets list opens in node dress with no Frame row, and Special Sections stands beside New Track: the page setup is the Text tab\'s fold',
+  ok('FF3 [successor 4] SECTIONS: From a Preset opens in node dress with no Frame row, behind the one + beside New Track: no Presets or Special Sections button',
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> !!menu && doors.list && doors.special === 'Special Sections' && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup, doors });
+    !!menu && doors.list && doors.special === 'More to Add' && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup, doors });
   const inMenu = await app.evalJs(PAGE);
-  await app.evalJs(press('[data-doc-kind]')); await sleep(300);
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> await app.evalJs(press('[data-doc-kind]')); await sleep(300);
+  await app.evalJs(press('[data-doc-menu-item="special"]')); await sleep(300);
   await tab(app, 'text');
   const after = await app.evalJs(PAGE);
   const same = await app.evalJs("!!document.querySelector('.forward-only-editor')?.__ffMark");
@@ -187,7 +197,9 @@ await withHarness(async (app) => {
   const b2 = await app.evalJs(PAGE);
   await drawer(app); await tab(app, 'parts'); await kindMenu(app);
   const m2 = await app.evalJs(PAGE);
-  await app.evalJs(press('[data-doc-kind]')); await sleep(300); await tab(app, 'text');
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> await app.evalJs(press('[data-doc-kind]')); await sleep(300); await tab(app, 'text');
+  await app.evalJs(press('[data-doc-menu-item="special"]')); await sleep(300); await tab(app, 'text');
   const a2 = await app.evalJs(PAGE);
   // SUPERSEDED at 1600 and narrower (#138, Nick Nov 26: an open menu never covers the page - the page gives from that menu's side only, its top and far edge stay), the original verbatim of its test: before !== '-|-|-' && !before.includes('-|') && before === mid && before === inMenu && before === after && same === true && b2 === m2 && b2 === a2
   ok('FF7 [#138 successor] PAGE IS PRIMARY [1366, 1920]: at 1366 the paper gives only from its left side and holds through the menu (1920: the rects hold through) the menu, both tabs and the kind menu, and the editor is the same node',
