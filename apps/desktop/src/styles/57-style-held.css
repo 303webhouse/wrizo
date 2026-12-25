@@ -123,3 +123,12 @@
 :root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-preset-list li > button:not(.wz-drawer-note-btn):is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 8%, transparent); }
 :root[data-theme]:not(#_) .wz-pgedge-head .wz-back-plan-preset-list .wz-plan-set-head{ padding:10px 14px 4px; font-family:var(--font-contentLabel); font-size:13px; font-weight:400; font-variant-caps:normal; letter-spacing:normal; text-transform:none; color:var(--text-mid); }
 .wz-plan-from{ margin-top:4px; }
+
+/* THE PLAN'S HEAD IN A NARROW MENU (EXPORT, Dec 25). A script's right menu on a laptop is 209 px: the word and the Plan's tools cannot stand on one line, so × lay on the split mark and Presets was cut by
+   the menu's edge. The head wraps, the tools going under the word; narrower still, their line also takes the room under the ×, and each mark is 32 wide. */
+:root[data-theme] [data-edge] .wz-pgedge-head:not([data-bare]){ container-type:inline-size; flex-wrap:wrap; }
+@container (max-width:269px){
+  :root[data-theme]:not(#_) .wz-pgedge-tools:has(> .wz-plan-headtools){ flex:0 0 calc(100% + 44px); margin:0 -44px 0 -7px; }
+  :root[data-theme]:not(#_) .wz-pgedge-head .wz-plan-headtools{ flex-wrap:wrap; gap:0; }
+  :root[data-theme]:not(#_) .wz-pgedge-head .wz-plan-headtools :is(.wz-plan-icon, [data-plan-presets]){ width:32px; min-width:32px; }
+}
