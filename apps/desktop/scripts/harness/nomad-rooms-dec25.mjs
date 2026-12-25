@@ -5,6 +5,7 @@
 //   R3  the Shelf, Trash, a tag's notes and Import a Draft
 //   R5  a Page beside Workshop, where the count stands further left, over the shade of a dune
 //   R4  the two old pages an old link still opens: Projects and New Project
+//   R6  the foot of a Page with a goal, in Draft and in Free Write: the count, its bar and Dictate read, and none lies on another
 // A person's own screen is not read here: it waits for the land Nick picks (Fable, Dec 25, 7:19 am).
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -31,6 +32,15 @@ try {
         }
         ok(`[${W}] ${line} every word reads: ${name}, night and day`, got.length === 2 && got.every((g) => g.look?.theme === 'nomad' && g.look.land && g.look.laid === (g.tone === 'dark' ? 'night' : 'day') && g.words >= least && g.low?.length === 0 && g.pane), got);
       }
+    }
+    // R6: every new writer has a goal of 250 words; the rooms above had none
+    for (const [W, H] of [[2560, 1250], [1366, 768]]) {
+      await app.emulateDpr(1, W, H); await rooms(app); await app.evalJs("localStorage.setItem('wrizo-writing-goal-lines', JSON.stringify({ n: 5000, unit: 'words' })); window.wrizoCreateJournalPage({ id: 'zfw', text: 'It was the first night.', createdAt: '2026-04-08T00:00:00.000Z', source: 'page', origin: 'loose' }); localStorage.setItem('wrizo-mode-page-zfw', 'journal'); localStorage.setItem('wrizo-mode-page-zp', 'drafting'); window.wrizoFlushNow(); null");
+      for (const [name, hash] of [['Draft', '#/page/zp'], ['Free Write', '#/page/zfw']]) { const got = [];
+        for (const tone of ['dark', 'light']) { try { await at(app, hash, tone); await app.mouseMove(Math.round(W / 2), 40); await sleep(60); await app.mouseMove(Math.round(W / 2) - 40, 20); await sleep(1200);
+          const w = await readWords(app), foot = await app.evalJs("(() => { const b = (q) => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && +getComputedStyle(e).opacity > 0.05 ? { l: r.left, t: r.top, r: r.right, b: r.bottom } : null; }; return { count: b('.plain-tracker'), dictate: b('.wz-dictate') }; })()");
+          const on = (a, b) => !!a && !!b && a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t; got.push({ tone, words: Array.isArray(w) ? w.length : w, low: Array.isArray(w) ? under(w).slice(0, 6).map((q) => [q.word, q.cls, q.y, q.most]) : null, foot, over: on(foot.count, foot.dictate) }); } catch (e) { got.push({ tone, threw: String(e).slice(0, 160) }); } }
+        ok(`[${W}] R6 the foot of a Page with a goal, in ${name}: the count${name === 'Free Write' ? ' and Dictate read, neither on the other' : ' reads'}, night and day`, got.length === 2 && got.every((g) => !!g.foot?.count && (name !== 'Free Write' || !!g.foot.dictate) && !g.over && g.low?.length === 0), got); }
     }
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
