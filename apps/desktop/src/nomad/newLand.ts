@@ -1,6 +1,6 @@
 // NOMAD'S LAND, DRAWN AGAIN: THE ONE SWITCH (Fable, Dec 25, 5:01 am: "behind one switch in code that I flip when my patch lands"; Nick, 4:35 am, of the redrawn day: "So much better on the background"). Off, Nomad is as it was, to the
 // byte. On, <html data-nomad-land> stands and:
-//   the Page has no paper: no slab, no edge, no shadow, two thin corners (styles/nomad-land.css), in every mode; in Revise and Publish each page has its own two, and the gap between two pages is land (nomad-land-pages.css);
+//   the Page has no paper: no slab, no edge, no shadow, two thin corners (styles/nomad-land.css), in Draft and Free Write;
 //   by night the land stands in front of the Page's foot, and her words go down behind the crest as they scroll: --nomad-land on the root is that picture's url(...), drawn from the window's foot;
 //   her cursor never goes there: it is kept above FOOT of the window's height (store/caretInView.ts);
 //   no star is a door: the Page's two handles stand, in Nick's glyphs, and open the menus (what Menus on the Page does today);

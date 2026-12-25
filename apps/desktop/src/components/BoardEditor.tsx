@@ -130,7 +130,6 @@ import { sheetBefore } from '../store/boardSheets';
 import { PlayBoard } from './animatic/PlayBoard';
 import { useReorgPiece } from '../reorg/themeGate';
 import { isNomad } from '../nomad/flag';
-import { NEW_LAND } from '../nomad/newLand';
 import { NomadThread } from '../nomad/thread';
 import { ArrowBar, ArrowLine, isArrow, nextHead } from './board/Arrows';
 import { BoardEdge, CARD_DRAG } from './board/BoardEdge';
@@ -375,7 +374,7 @@ export function BoardEditor({ id }: { id: string }) {
   const reorgFrontOn = useReorgPiece('front');   // the switch off (tests only), a Board's drawer stays exactly as it was
   const canInk = reorgFrontOn && framed && !isSystemBoard && boardMode === 'open';
   // THE MENU BUILD, PIECE H (Dec 25; Machina first): the Board's tools on its edges, its views as words, its lines kept in sight
-  const boardH = (BOARD_H_LOOKS.includes(theme) || (NEW_LAND && theme === 'nomad')) && reorgFrontOn && framed && !isSystemBoard && boardKind !== 'book';   // Nomad keeps its old doors until the new land is on (nomad/newLand.ts)
+  const boardH = BOARD_H_LOOKS.includes(theme) && reorgFrontOn && framed && !isSystemBoard && boardKind !== 'book';   // Nomad keeps today's doors until its redraw
   const holdsLand = boardH && (namedKind === 'map' || heldLand(boxes) !== '');
   const eventKinds = boardH ? new Set(['event', ...kindsOn(boxes).filter((k) => k.name.trim().toLowerCase() === 'event').map((k) => k.id)]) : null;
   const holdsEvents = !!eventKinds && boxes.some((b) => !!b.cardKind && eventKinds.has(b.cardKind) && !b.deletedAt);
