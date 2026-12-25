@@ -91,7 +91,7 @@ import { hasMadeDoc } from '../reorg/docSettings';
 import { KIND_PRESETS } from '../reorg/boardKinds/kindPresets';
 import { addPlacement, viewsFor, walkOrder, setWalkPos } from '../store/walk';
 import { useTheme } from '../store/theme';
-import { lookInForce } from '../studio/map/looks/names';
+import { drawsNorth, lookInForce } from '../studio/map/looks/names';
 import { cardSizes, cardSizeVars } from '../store/boardCardSize';
 import { BoardFaceMark, boardFaces, boardMeanings, faceFits } from '../reorg/boardFace';
 import { getNotebookPages } from '../store/persistence';
@@ -1834,7 +1834,8 @@ export function BoardEditor({ id }: { id: string }) {
         )}
         {/* STUDIO (behind ?studio=1): NOT PLACED YET, a band under the Cards that wait; nothing at all without the switch or without such Cards */}
         {!isSystemBoard && <NotPlacedBand boxes={liveBoxes(boxes)} pageWidthPx={pageWidthPx} />}
-        {!isSystemBoard && <NorthMark boxes={liveBoxes(boxes)} pageWidthPx={pageWidthPx} />}
+        {/* one North: where the land draws its own, the Board's is not drawn */}
+        {!isSystemBoard && !((tryLand ?? mapLand.held) !== '' && drawsNorth(lookInForce(mapLand.tried ?? mapLand.look, theme), !!sceneKind(tryLand ?? mapLand.held))) && <NorthMark boxes={liveBoxes(boxes)} pageWidthPx={pageWidthPx} />}
         {/* VISUAL 1a.3 - the drawing over the Board: nothing at all until this Board has ink or the INK tab is out. In ink it takes the pointer, and nothing reaches the cards or the canvas under it */}
         {!isSystemBoard && (boardStrokes.length > 0 || inkNow === 'ink') && (
           <div ref={boardInkRef} className="wz-board-ink-sheet" data-ink={inkNow === 'ink' ? 'true' : 'false'} data-ink-paint="layout"

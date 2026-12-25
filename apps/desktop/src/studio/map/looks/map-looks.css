@@ -74,6 +74,11 @@
 .board-canvas:has(> canvas[data-map-look='arbor']) :is(.wz-place-name, .wz-place-words){ color:#241A10; text-shadow:.1em 0 0 #D5D3A6, -.1em 0 0 #D5D3A6, 0 .1em 0 #D5D3A6, 0 -.1em 0 #D5D3A6, .07em .07em 0 #D5D3A6, -.07em .07em 0 #D5D3A6, .07em -.07em 0 #D5D3A6, -.07em -.07em 0 #D5D3A6, 0 0 .3em #D5D3A6, 0 0 .45em #D5D3A6; }
 .board-canvas:has(> canvas[data-map-look='arbor']) .wz-place-sign{ filter:drop-shadow(1px 0 0 #D5D3A6) drop-shadow(-1px 0 0 #D5D3A6) drop-shadow(0 1px 0 #D5D3A6) drop-shadow(0 -1px 0 #D5D3A6); }   /* and her sign, dark on the same slopes */
 .board-canvas:has(> canvas[data-map-look='flux']) :is(.wz-place-name, .wz-place-words){ color:#FFFFFF; text-shadow:0 0 2px #0B1624, 0 0 4px #0B1624, 0 0 6px #0B1624; }
+/* on the Flux sheet the foot's 2D, 3D and Look, and the Board's N, wear the sheet's own colours, not white (Fable, Dec 25, 2:20 am) */
+.board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='flux']) ~ .wz-map-looks--foot{ background:#0B1B2A; border-color:#1F5878; }
+.board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='flux']) ~ .wz-map-looks--foot button{ color:#7FB8D8; }
+.board-canvas-wrap:has(> .board-canvas > canvas[data-map-look='flux']) ~ .wz-map-looks--foot button:is([aria-pressed='true'], [aria-expanded='true'], :hover, :focus-visible){ color:#A9ECFF; border-bottom-color:#A9ECFF; }
+.board-canvas:has(> canvas[data-map-look='flux']) > .wz-studio-north{ color:#7FB8D8; }
 /* standing in Machina's model a place is a block on the card, and throws its shadow (MAPS, Dec 24, the Wrizors' 3D) */
 .board-canvas:has(> canvas[data-map-look='machina'][data-view='3d']) .wz-place-sign{ filter:drop-shadow(3px 4px 2px rgba(38,50,59,.42)); }
 /* under a look the sheet takes that look's paper, so that no white shows round a torn or a clear edge (Fable, Dec 23, 9:16 pm): looks/names.ts's LOOK_COLOURS, held to them by map-looks-unit L13 */
