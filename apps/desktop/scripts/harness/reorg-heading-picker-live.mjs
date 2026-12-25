@@ -33,7 +33,7 @@ async function seed(app) {
   await app.waitFor("(JSON.parse(localStorage.getItem('writer-studio-drawers') || '[]')).some((d) => /^top-drawer-/.test(d.id))", { label: 'Top Drawer', timeout: 30000 });
   await app.evalJs("window.wrizoCreateJournalPage({ id: 'hp-1', text: 'Alpha line\\nSecond line\\nThird line', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null");
 }
-async function openAt(app, theme, reorg) {
+async function openAt(app, theme, reorg, look = 'arbor2=0') {
   await app.emulateDpr(1, 1920, 1080);
   await app.waitFor('!!window.wrizoTheme', { label: 'the theme seam', timeout: 20000 });
   await app.evalJs(`window.wrizoTheme.set('${theme}'); null`);
@@ -41,7 +41,7 @@ async function openAt(app, theme, reorg) {
 // await app.evalJs(`history.replaceState(null, '', '/?${reorg ? 'reorg=1&' : ''}arbor2=0#/page/hp-1'); null`);
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. The address.) As it stood, verbatim:
 //   await app.evalJs(`history.replaceState(null, '', '/?${reorg ? 'reorg=1&' : ''}arbor2=0&textv2=0#/page/hp-1'); null`);
-  await app.evalJs(`history.replaceState(null, '', '/?${reorg ? 'reorg=1&' : ''}arbor2=0#/page/hp-1'); null`);
+  await app.evalJs(`history.replaceState(null, '', '/?${reorg ? 'reorg=1&' : ''}${look}#/page/hp-1'); null`);
   await app.reload();
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip')", { label: 'the page', timeout: 15000 }).catch(() => {});
   await sleep(900);
@@ -136,7 +136,11 @@ await withHarness(async (app) => {
   const off = await app.evalJs("!!document.querySelector('.wz-sliver [data-text-menu] [data-aa-row]')");
   await openAt(app, 'plateau', true);
   const plateau = await app.evalJs("!!document.querySelector('.wz-sliver [data-text-menu] [data-aa-row]')");
-  ok('PK5 [successor] with ?reorg off in Machina the Aa row is not there; with it on in Arbor (plateau) it is', off === false && plateau === true, { off, plateau });
+  // PARKED (EXPORT, Dec 25: this opens the CLASSIC Arbor (?arbor2=0), which never has the new frame (reorg/themeGate.ts), so "it is there" could not hold). As it stood, verbatim:
+  //   ok('PK5 [successor] with ?reorg off in Machina the Aa row is not there; with it on in Arbor (plateau) it is', off === false && plateau === true, { off, plateau });
+  await openAt(app, 'plateau', true, '');
+  const arbor = await app.evalJs("!!document.querySelector('.wz-sliver [data-text-menu] [data-aa-row]')");
+  ok('PK5 [successor 2] the Aa row is not there with ?reorg off in Machina, nor in the classic Arbor (?arbor2=0, which never has the new frame); in Arbor it is', off === false && plateau === false && arbor === true, { off, plateau, arbor });
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
