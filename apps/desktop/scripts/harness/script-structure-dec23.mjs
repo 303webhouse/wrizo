@@ -105,7 +105,16 @@ await withHarness(async (app) => {
   };
   // SUPERSEDED (PRESETS-B, Dec 25: the Plan's small tools stand in the menu's head beside the × (Fable, Dec 25, 4:19 am)). As it stood:
   //> const threeAct = async () => { await press('[data-back-plan] [data-plan-presets]', 700); await press('[data-back-plan] [data-plan-preset="three"]', 1500); };
-  const threeAct = async () => { await press('.wz-tutor-panel [data-plan-presets]', 700); await press('.wz-tutor-panel [data-plan-preset="three"]', 1500); };
+  // [EXPORT, Dec 25] when the list does not show, what stood there is written down, with a picture
+  const diag = [];
+  const threeAct = async () => {
+    await press('.wz-tutor-panel [data-plan-presets]', 700);
+    if (!(await at('.wz-tutor-panel [data-plan-preset="three"]'))) {
+      diag.push(await ev(`(() => { const b = document.querySelector('.wz-tutor-panel [data-plan-presets]'); const r = b && b.getBoundingClientRect(); const hit = r && r.width ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null; return { vw: innerWidth, theme: document.documentElement.dataset.theme, presets: document.querySelectorAll('[data-plan-presets]').length, list: !!document.querySelector('[data-plan-preset-list]'), expanded: b ? b.getAttribute('aria-expanded') : null, disabled: b ? b.disabled : null, at: r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width)] : null, hit: hit ? (hit.getAttribute('class') || hit.tagName) : null, panel: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), tab: document.querySelector('#wz-tutor-tab-plan')?.getAttribute('aria-selected') }; })()`));
+      await frame(`structure-nolist-${diag.length}`);
+    }
+    await press('.wz-tutor-panel [data-plan-preset="three"]', 1500);
+  };
 
   const ids = await open();
   await planTab();
@@ -127,6 +136,8 @@ await withHarness(async (app) => {
   ok('SS5 no "no Section" mark, no count at the foot, no ticks, and every row still offers to be opened as an act', !!w && w.rows.filter((r) => r.act).length === 3 && w.rows.filter((r) => !r.act).length > 5 && w.nosec === 0 && w.count === null && w.rows.every((r) => r.door === '→ Act'), w && { nosec: w.nosec, count: w.count, doors: w.rows.map((r) => [r.act, r.door]) });
   await app.mouseMove(5, 600); await ev('document.activeElement?.blur?.(); null'); await sleep(500);
   const g = await geo();
+  // [EXPORT, Dec 25] the Plan's small tools stand in the menu's head now (Fable, Dec 25, 4:19 am): read there
+  const headTools = await ev("[...document.querySelectorAll('#wz-tutor-tools [data-plan-head-tools] :is(.wz-plan-icon, [data-plan-presets])')].filter((e) => e.getClientRects().length > 0).map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); })");
   const gb = (g?.rows || []).filter((r) => !r.act), ga = (g?.rows || []).filter((r) => r.act);
   const mine = gb.findIndex((r) => r.words && !r.words.hint), her = gb[mine], next = gb[mine + 1], asked = gb.find((r) => r.words?.hint);
   const n1 = her && next ? { under: Math.round(her.words.top - her.nameTop), next: Math.round(next.nameTop - her.nameTop), field: Math.round(her.nameH - her.line) } : null;
@@ -139,7 +150,9 @@ await withHarness(async (app) => {
   ok('N6b no act wears a tick, with scenes or without', ga.length === 3 && ga.every((r) => !r.done), ga.map((r) => [r.title, r.count?.n, r.done]));
   const n7 = ga.map((r) => r.count && r.fold && { gap: Math.round(r.count.left - r.nameRight), line: r.count.top < r.nameTop + r.line && r.count.top + r.count.h > r.nameTop, fold: r.fold.mid > r.nameTop - 4 && r.fold.mid < r.nameTop + r.line + 4 });
   ok('N7 the count stands 12 after the act\'s name, on its line, with the fold', n7.length === 3 && n7.every((x) => x && x.gap >= 9 && x.gap <= 15 && x.line && x.fold), n7);
-  ok('N9 the head is one row at 2560: the name, the three marks, +, Presets', !!g && g.head.length === 6 && Math.max(...g.head) - Math.min(...g.head) <= 8, g?.head);
+  // SUPERSEDED (EXPORT, Dec 25: the Plan's tools are in the menu's head beside the × and the word that said the head again is gone (Fable, Dec 25, 4:19 am)). As it stood:
+  //> ok('N9 the head is one row at 2560: the name, the three marks, +, Presets', !!g && g.head.length === 6 && Math.max(...g.head) - Math.min(...g.head) <= 8, g?.head);
+  ok('N9 [successor] the head is one row at 2560: the three marks, +, Presets, in the menu\'s head', headTools.length === 5 && Math.max(...headTools) - Math.min(...headTools) <= 8, headTools);
   // the pointer on an act's name, then on its fold: what is under the fold must be the fold
   const nameAt = await at('[data-back-plan] [data-plan-row][data-act] [data-plan-name]');
   let folded = null;
@@ -178,7 +191,9 @@ await withHarness(async (app) => {
   //> ok('SS8 a prose Page\'s Plan tab is as it was', !!p0 && p0.word === 'Plan' && p0.head === 'This Page has no Plan yet.' && p0.doors[2] === 'From My Sections' && !!p1 && p1.nosec > 0 && /rows have Sections/.test(p1.count || '') && p1.rows.every((r) => !r.act && !r.scenes) && p1.headName === null, p1 && { p0: [p0.word, p0.head, p0.doors], nosec: p1.nosec, count: p1.count });
   // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
   //> ok('SS8 [successor, Fable Dec 23]: a prose Page\'s Plan: its empty words as they were; its head named "Plan", no scene counts, no "no Section", the foot\'s count as it was', !!p0 && p0.word === 'Plan' && p0.head === 'This Page has no Plan yet.' && p0.doors[2] === 'From My Sections' && !!p1 && p1.nosec === 0 && /rows have Sections/.test(p1.count || '') && p1.rows.every((r) => !r.scenes) && p1.headName === 'Plan', p1 && { p0: [p0.word, p0.head, p0.doors], nosec: p1.nosec, count: p1.count, headName: p1.headName });
-  ok('SS8 [successor, Fable Dec 25]: a prose Page\'s Plan: its empty words as they were; its head named "Plan", no scene counts, no "no Section", the foot\'s count as it was', !!p0 && p0.word === 'Plan' && !p0.head && p0.doors[1] === 'From My Sections' && !!p1 && p1.nosec === 0 && /rows have Sections/.test(p1.count || '') && p1.rows.every((r) => !r.scenes) && p1.headName === 'Plan', p1 && { p0: [p0.word, p0.head, p0.doors], nosec: p1.nosec, count: p1.count, headName: p1.headName });
+  // SUPERSEDED (EXPORT, Dec 25: no zeros - the foot's count comes with the first row that has its Section (menu review, rule 3; Fable, Dec 25)). As it stood:
+  //> ok('SS8 [successor, Fable Dec 25]: a prose Page\'s Plan: its empty words as they were; its head named "Plan", no scene counts, no "no Section", the foot\'s count as it was', !!p0 && p0.word === 'Plan' && !p0.head && p0.doors[1] === 'From My Sections' && !!p1 && p1.nosec === 0 && /rows have Sections/.test(p1.count || '') && p1.rows.every((r) => !r.scenes) && p1.headName === 'Plan', p1 && { p0: [p0.word, p0.head, p0.doors], nosec: p1.nosec, count: p1.count, headName: p1.headName });
+  ok('SS8 [successor 2]: a prose Page\'s Plan: its empty words as they were; its head named "Plan", no scene counts, no "no Section", and no count at the foot until a row has its Section', !!p0 && p0.word === 'Plan' && !p0.head && p0.doors[1] === 'From My Sections' && !!p1 && p1.rows.length > 5 && p1.nosec === 0 && p1.count === null && p1.rows.every((r) => !r.scenes) && p1.headName === 'Plan', p1 && { p0: [p0.word, p0.head, p0.doors], rows: p1.rows.length, nosec: p1.nosec, count: p1.count, headName: p1.headName });
 
   const themed = [];
   for (const [theme, width, height] of [['plateau', 2560, 1250], ['flux', 2560, 1250], ['nomad', 2560, 1250], ['machina', 1366, 768], ['nomad', 1366, 768]]) {
@@ -209,6 +224,7 @@ await withHarness(async (app) => {
   if (!checks.find((c) => c.name.startsWith('N3')).pass) checks.find((c) => c.name.startsWith('N3')).detail += J({ lap: lapBeats.slice(0, 3).map((r) => [r.numLeft, r.nameLeft, r.words?.left, r.words?.cut]) });
   ok('SS9 Arbor, Flux, Nomad and 1366×768: every act\'s count stands on screen', themed.every((x) => x.data === x.theme && J(x.acts) === J([['Act One', '2 Scenes'], ['Act Two', '1 Scene'], ['Act Three', 'No Scenes Yet']]) && x.seen && x.cut.length === 0 && x.beats > 5 && !x.headCut), themed);
 
+  console.log(`DIAG ${J(diag)}`);
   ok('SS0 every page opened and every control was reached by a real pointer', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 8), shut });
 }, { label: 'script-structure' });
 

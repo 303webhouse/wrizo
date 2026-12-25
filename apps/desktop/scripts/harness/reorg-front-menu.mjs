@@ -147,6 +147,11 @@ const SETUP = "!!document.querySelector('.wz-sliver .wz-page-setup')";
 // SUPERSEDED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is a fold on the Text tab, no foot icon). As it stood, verbatim:
 // const SETUP_ICON = "!!document.querySelector('.wz-sliver-instruments [data-v2-setup]') && !document.querySelector('.wz-sliver .wz-page-setup')";   // Page Setup is the foot's icon, shut until pressed
 const SETUP_ICON = "!document.querySelector('.wz-sliver [data-v2-setup]') && !!document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"][aria-expanded=\"false\"]') && ![...document.querySelectorAll('.wz-sliver .wz-page-setup')].some((z) => z.getClientRects().length)";   // Page Setup is the Text tab's fold, shut until pressed, and no icon at the foot
+// [EXPORT, Dec 25] a drawer's new menu in short: is it the new one, its tabs, and on a Page the Text tab's rows
+const MENU = "(() => { const d = document.querySelector('.wz-sliver'); if (!d) return null; return { edge: d.hasAttribute('data-edge'), tabs: [...d.querySelectorAll('[role=\"tab\"]')].map((b) => (b.id || '').replace('wz-sliver-tab-', '')), aas: d.querySelectorAll('[data-text-menu] [data-aa-row] > .mode-tbtn').length, eight: d.querySelectorAll('[data-text-menu] [data-eight] .mode-tbtn').length, face: !!d.querySelector('[data-text-menu] [data-font-line] .wz-type-face') }; })()";
+// the Board's own squares (the new door for a Board's tools), and whether the old handle still stands
+const BOARD = "(() => { const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; return { squares: [...document.querySelectorAll('[data-board-edge]')].filter(seen).map((b) => b.getAttribute('data-board-edge')), handle: seen(document.querySelector('.wz-sliver-grip')), parts: seen(document.querySelector('[data-reorg-parts]')), setup: seen(document.querySelector('.wz-sliver .wz-page-setup')) }; })()";
+const SQUARES = ['card', 'line', 'draw', 'picture', 'page', 'preset', 'bring'];
 const PARTS = "(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!l) return null; return [...l.querySelectorAll('[data-part-row]')].map((b) => ({ id: b.getAttribute('data-part-row'), n: b.querySelector('.reorg-parts-num')?.textContent, name: b.querySelector('.reorg-parts-name')?.textContent, words: b.querySelector('.reorg-parts-words')?.textContent, here: b.getAttribute('aria-current') === 'true' })); })()";
 // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
 const pick = (tab) => `(() => { const b = document.querySelector('#wz-sliver-tab-${tab}'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-sliver[data-open="true"]'))) b.click(); })(); null`;
@@ -211,6 +216,26 @@ await withHarness(async (app) => {
     // else ok(`O1 [successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle)`, !!wantTw && h === wantTw, h === wantTw ? '' : `got ${String(h).slice(0, 300)}`);
     else ok(`O1 [the false Screenplay successor] [${theme}.${s}]: switch OFF - the drawer is the successor golden's DOM exactly (main's, but for the Typewriter toggle and, on a Draft Part, the Screenplay chip)`, !!wantNow && (await same(h, wantNow)), (await same(h, wantNow)) ? '' : `got ${String(h).slice(0, 300)}`);
     { const L = await listsOf(h); if (L.old || L.lists) O3.push({ at: `${theme}.${s}`, ...L }); }
+    // SUPERSEDED (EXPORT, Dec 25: the new menus are on in Arbor and Flux too (L120), so "the Front menu is Machina's alone" is over. With the switch on their drawer is the same new menu as
+    // Machina's, and a Board's tools stand on the Board). The three lines that ran here, verbatim, are kept below, unrun; their successors follow them.
+    if (theme !== 'machina') {
+      if (s === 'board') {
+        await open(app, theme, true, id);
+        const b = await app.evalJs(BOARD);
+        ok(`O2 [successor, Dec 25] [${theme}.board]: switch ON - the Board's tools stand on the Board as squares, with no old handle`, !b.handle && SQUARES.every((x) => b.squares.includes(x)), JSON.stringify(b));
+      } else if (s === 'freewrite') {
+        await open(app, theme, true, id); await openDrawer(app);
+        const o = await app.evalJs(MENU);
+        ok(`O2 [successor, Dec 25] [${theme}.freewrite]: switch ON - the drawer is the new menu, with its Text tab`, !!o && o.edge && o.tabs.includes('text'), JSON.stringify(o));
+      } else {
+        await open(app, 'machina', true, id); await openDrawer(app);
+        const m = await app.evalJs(MENU);
+        await open(app, theme, true, id); await openDrawer(app);
+        const o = await app.evalJs(MENU);
+        ok(`O2 [successor, Dec 25] [${theme}.${s}]: switch ON - the new menu, with the same tabs and Text rows as Machina's`, !!o && !!m && o.edge && o.tabs.length > 1 && JSON.stringify(o) === JSON.stringify(m), JSON.stringify({ machina: m, [theme]: o }));
+      }
+    }
+    /* AS THEY STOOD (superseded Dec 25, above):
     if (theme !== 'machina') {
       await open(app, theme, true, id); await openDrawer(app);
       const hOn = await app.evalJs(DRAWER());
@@ -221,6 +246,7 @@ await withHarness(async (app) => {
       // else ok(`O2 [successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly (the Front menu is Machina's alone)`, !!wantTw && hOn === wantTw, hOn === wantTw ? '' : `got ${String(hOn).slice(0, 300)}`);
       else ok(`O2 [the false Screenplay successor] [${theme}.${s}]: switch ON - still the successor golden's DOM exactly, a Draft Part's less the Screenplay chip (the Front menu is Machina's alone)`, !!wantNow && (await same(hOn, wantNow)), (await same(hOn, wantNow)) ? '' : `got ${String(hOn).slice(0, 300)}`);
     }
+    */
   }
 
   // ---- FRAME ---------------------------------------------------------------------------------------------------------------------------
@@ -354,8 +380,15 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 25, VISUAL 1a.3: INK joins BUILD, EDIT and a Board, VISUAL's kit §3), the original, verbatim:
   // ok('F5 a Board in Machina, switch ON, keeps today\'s drawer: no tab row, no Parts list, no Page setup, one section as off (the reorg names it Board)',
   //   boardOn.tabs === 0 && !boardOn.parts && !boardOn.setup && Array.isArray(boardOn.sections) && boardOn.sections.length === 1 && Array.isArray(boardOff) && boardOff.length === 1, { boardOn, boardOff });
-  ok("F5 [VISUAL 1a.3 successor] a Board in Machina, switch ON: its own tools and INK are its two tabs (Board first, open); no Parts list, no Page setup, one section as off (the reorg names it Board)",
-    boardOn.tabs === 2 && !boardOn.parts && !boardOn.setup && Array.isArray(boardOn.sections) && boardOn.sections.length === 1 && Array.isArray(boardOff) && boardOff.length === 1, { boardOn, boardOff });
+  // SUPERSEDED (EXPORT, Dec 25: a Board has no drawer of its own now; its tools and the pen stand on it as squares (the Board's frame, L120)). As it stood, verbatim:
+  //> ok("F5 [VISUAL 1a.3 successor] a Board in Machina, switch ON: its own tools and INK are its two tabs (Board first, open); no Parts list, no Page setup, one section as off (the reorg names it Board)",
+  //>   boardOn.tabs === 2 && !boardOn.parts && !boardOn.setup && Array.isArray(boardOn.sections) && boardOn.sections.length === 1 && Array.isArray(boardOff) && boardOff.length === 1, { boardOn, boardOff });
+  await open(app, 'machina', true, 'tr-g-b');
+  const onIt = await app.evalJs(BOARD);
+  await app.evalJs("document.querySelector('[data-board-edge=\"draw\"]')?.click(); null"); await sleep(600);
+  const pen = await app.evalJs("document.querySelector('[data-board-edge=\"draw\"]')?.getAttribute('aria-pressed')");
+  ok('F5 [successor, Dec 25] a Board in Machina, switch ON: its tools stand on it as squares, Draw takes up the pen, and it has no Parts list and no Page setup',
+    !onIt.handle && SQUARES.every((x) => onIt.squares.includes(x)) && pen === 'true' && !onIt.parts && !onIt.setup, { onIt, pen });
 
   // ---- PARTS ---------------------------------------------------------------------------------------------------------------------------
   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);
