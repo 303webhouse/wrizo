@@ -13,6 +13,7 @@
 //   L11  from Pages, a press on the rail's Projects door shows Projects (the list never keeps the first door's tab)
 //   L12  the Project's ⋯ sorts its Pages: by Name (A to Z) and by Words (most first); Last Change brings the newest back to the top
 //   L13  Box Settings from her Project's ⋯: the letters she sets stand on the rail's box, and still do after a reload
+//   L14  nothing of hers is out of reach: every live Page and Board stands somewhere in the list (Pages, Boards, Shelf, every fold unfolded), and none is listed that is gone
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
@@ -161,6 +162,26 @@ try {
     const kept = await js(RAILBOX);
     ok('L13 Box Settings from her Project\'s ⋯: the letters stand on the rail\'s box, and still do after a reload', set === 'QZ' && kept === 'QZ', { set, kept });
 
+    await js(`(() => { const W = window, at = '2026-05-01T00:00:00.000Z';
+      const salt = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === '${ids.page}').projectId;
+      W.wrizoCreateJournalPage({ id: 'l14-board', text: 'A board in the Project', createdAt: at, source: 'page', origin: null, projectId: salt, pageType: 'board', boxes: [] });
+      W.wrizoCreateJournalPage({ id: 'l14-loose', text: 'A board in none', createdAt: at, source: 'page', origin: 'loose', pageType: 'board', boxes: [] });
+      W.wrizoFlushNow(); return null; })()`);
+    await open('machina');
+    const listed = new Set();
+    for (const [door, tab] of [['reorg-docs', 'pages'], ['plan', 'boards'], ['reorg-unfiled', 'shelf']]) {
+      await shut(); await press(RAIL(door), 900);
+      for (let i = 0; i < 12; i += 1) {
+        const opened = await js("(() => { const b = [...document.querySelectorAll('[data-onelist] [data-fold] > .wz-one-fold-head > .wz-one-open')].find((x) => x.getAttribute('aria-expanded') !== 'true'); if (!b) return false; b.click(); return true; })()");
+        await sleep(300);
+        for (const id of await js("[...document.querySelectorAll('[data-onelist] [data-row-more], [data-onelist] [data-entry-id]')].map((e) => e.getAttribute('data-row-more') || e.getAttribute('data-entry-id'))")) listed.add(id);
+        if (!opened) break;
+      }
+    }
+    const mine = await js("(() => { const es = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]'); const paired = new Set(es.map((e) => e.planBoardId).filter(Boolean)); return es.map((e) => ({ id: e.id, live: !e.deletedAt && !e.purgedAt, hidden: paired.has(e.id) || (e.pageType === 'board' && JSON.stringify(e.boxes || []).includes('\"systemKind\"')) })); })()");
+    const missing = mine.filter((e) => e.live && !e.hidden && !listed.has(e.id)).map((e) => e.id), ghosts = mine.filter((e) => !e.live && listed.has(e.id)).map((e) => e.id);
+    ok('L14 every live Page and Board of hers stands somewhere in the list, and none that is gone', mine.filter((e) => e.live && !e.hidden).length >= 8 && !missing.length && !ghosts.length, { live: mine.filter((e) => e.live).length, missing, ghosts, listed: listed.size });
+
     await open('nomad');
     await click(RAIL('reorg-docs'), 1500);   // (Nomad's rail: the door is asked, wherever its sky draws it)
     const nomad = await js("({ worn: document.documentElement.getAttribute('data-theme'), list: !!document.querySelector('[data-onelist]'), recent: !!document.querySelector('[data-reorg-group=\"recent\"]'), open: document.querySelector('.wz-cascade-panel')?.getAttribute('data-category') ?? null, doors: [...document.querySelectorAll('[data-reorg-rail] [data-category]')].map((b) => b.getAttribute('data-category')).join() })");
@@ -168,7 +189,7 @@ try {
   });
 } catch (e) { console.log('HARNESS ERROR ' + ((e && e.stack) || e)); ok('the walk finished', false, String((e && e.message) || e)); }
 
-const EXPECTED = 13;
+const EXPECTED = 14;
 const bad = checks.filter((c) => !c).length;
 console.log(!bad && checks.length === EXPECTED ? `\nFIX-ONE-LIST VERIFY: PASS (${checks.length} checks)` : `\nFIX-ONE-LIST VERIFY: FAIL - ${bad}/${checks.length} failed (of ${EXPECTED})`);
 process.exit(!bad && checks.length === EXPECTED ? 0 : 1);
