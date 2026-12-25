@@ -32,6 +32,7 @@
 :root:not(#_):not(#_) .wz-pgedge--left .wz-pgedge-name{ right:calc(100% + 12px); }
 :root:not(#_):not(#_) .wz-pgedge--right .wz-pgedge-name{ left:calc(100% + 12px); }
 :root:not(#_):not(#_) .wz-pgedge .wz-drawer-tab:is(:hover, :focus-visible) .wz-pgedge-name{ opacity:1; }
+:root:not(#_):not(#_) .wz-pgedge[data-open='true']:not([data-named]) .wz-drawer-tab[data-on='true'] .wz-pgedge-name{ opacity:0; }   /* the open one's name stands at its menu's head: over it, the pop-up lay on the word and on the first row until her hand moved (Fable, Dec 25) */
 :root:not(#_):not(#_) .wz-pgedge[data-named] .wz-pgedge-name{ position:static; translate:none; max-width:100%; padding:0; white-space:normal; text-align:center; background:none; box-shadow:none; color:inherit; line-height:15px; opacity:1; }   /* two words may take two lines (Story Bible) */
 
 /* the handle: the marked tab at rest */

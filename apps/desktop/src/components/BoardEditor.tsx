@@ -158,7 +158,7 @@ const BOARD_H_LOOKS: readonly string[] = ['machina', 'plateau', 'flux'];
 
 export { BoardCardPopup } from './board/BoardCardPopup';
 import { useBoardMeasure } from './board/useBoardMeasure';
-import { useBoardBox, clearOfMenu } from './board/useBoardBox';
+import { useBoardBox, clearOfMenu, freeInView } from './board/useBoardBox';
 import { notesIn } from '../store/notesGate';
 import { cardMatches, filtering, isCard, NO_FILTER, tagsOnCards, type BoardFilter } from '../store/boardFilter';
 import { BoardFilterRow } from './board/BoardFilter';
@@ -949,11 +949,13 @@ export function BoardEditor({ id }: { id: string }) {
   // FX4 S5 — "opens it straight into edit mode" now means the popup
   // (inline editing retired whole).
   const onAddCard = () => {
-    const y = maxBottom(boxesRef.current) + ADD_CARD_GAP;
+    // where she is looking, else under her Cards; a Timeline's order is where its events stand, so there it always goes last
+    const free = boardMode === 'open' && !holdsEvents ? freeInView(boxesRef.current, boardStrokes, NEW_CARD_W, NEW_CARD_H) : null;
+    const y = free ? free.y : maxBottom(boxesRef.current) + ADD_CARD_GAP;
     const maxZ = boxesRef.current.reduce((m, b) => Math.max(m, b.z), 0);
     // W1 - ADDING FOLLOWS THE VIEW SHOWN: Open places a card at a position; Storyboard, Outline and the Walk append it to the order (`seq`, after the last).
     const placement = addPlacement(boardMode, boxesRef.current);
-    const box: Box = { id: generateId(), kind: 'text', x: clearOfMenu(NEW_CARD_W), y, w: NEW_CARD_W, h: NEW_CARD_H, z: maxZ + 1, text: '', ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
+    const box: Box = { id: generateId(), kind: 'text', x: free ? free.x : clearOfMenu(NEW_CARD_W), y, w: NEW_CARD_W, h: NEW_CARD_H, z: maxZ + 1, text: '', ...(placement.mode === 'append' ? { seq: placement.seq } : {}) };
     setBoxes(prev => [...prev, box]);
     setSelectedId(box.id);
     if (boardMode === 'walk') setWalkJumpId(box.id);
@@ -965,6 +967,7 @@ export function BoardEditor({ id }: { id: string }) {
     // card affordances (OUTLINE edits text inline; STORYBOARD orders), so the card
     // simply arrives there.
     if (boardMode === 'open' || boardMode === 'table' || boardMode === 'chart' || boardMode === 'web') setPopupBoxId(box.id);
+    if (!free && boardMode === 'open') showFrom(box.id);
   };
 
   // New page card: a real loose page, pinned here in one act; the pin is APPENDED to this component's live boxes (never replaced by the store's copy), so the unmount save neither erases it nor drops unsaved cards [BoardEditor §33]
