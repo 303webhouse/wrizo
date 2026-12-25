@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 13;
+const EXPECTED = 14;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 const cache = new Map();
@@ -64,6 +64,10 @@ try {
   const bold = 'The **tide** was low.', gone2 = 'The was low.', back = T.changesOf(bold, gone2), in2 = 'The **tide** turned and was low.';
   const added2 = T.changesOf(bold, in2);
   ok('T13 a marked word taken out comes back with its marks, and one added beside a marked word shows its words alone', back.length === 1 && back[0].kind === 'removed' && T.giveBack(bold, gone2, back[0]) === bold && added2.length === 1 && added2[0].kind === 'added' && added2[0].text.trim() === 'turned and' && T.takeOut(bold, in2, added2[0]) === bold && T.changesOf(T.accept(bold, in2, added2[0]), in2).length === 0, [back, added2]);
+  // a change begins at a word (Fable, Dec 24, 7:00 pm: ". The chairs were already on it" should read "The chairs were already on it.")
+  const stood = 'The table stood.', sat = 'The table stood. The chairs were already on it.';
+  const came = T.changesOf(stood, sat), went = T.changesOf(sat, stood);
+  ok('T14 a change begins at a word, added or taken out, and still gives back exactly', came.length === 1 && came[0].text.trim() === 'The chairs were already on it.' && went.length === 1 && went[0].text.trim() === 'The chairs were already on it.' && T.takeOut(stood, sat, came[0]) === stood && T.giveBack(sat, stood, went[0]) === sat, [came, went]);
 } catch (e) { ok('T0 the modules load', false, String(e.stack || e.message).slice(0, 500)); }
 const n = checks.filter(Boolean).length;
 console.log(n === checks.length && checks.length === EXPECTED ? `TRACK-CHANGES-UNIT VERIFY: PASS - ${n}/${EXPECTED}` : `TRACK-CHANGES-UNIT VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`);
