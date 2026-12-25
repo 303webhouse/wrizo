@@ -3,6 +3,10 @@
 // Run (from apps/desktop, after build:web): node scripts/harness/find-or-do-live-dec25.mjs (a box turn)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'find-or-do');
+fs.mkdirSync(FRAMES, { recursive: true });
+const WIDTHS = [[1366, 768], [1920, 970], [2560, 1300]];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEMES = [['machina', 'machina'], ['plateau', 'arbor'], ['flux', 'flux']];
@@ -173,6 +177,17 @@ try {
       await sleep(2000);
       await ev("location.hash = '#/page/s1'; null");
       await soft("!!document.querySelector('.forward-only-editor')", 20000); await sleep(1000);
+
+      // the frames she is shown (no verdict of their own): the box with tools, and with a preset, at three widths
+      for (const [w, h] of WIDTHS) {
+        await app.emulateDpr(1, w, h); await sleep(600);
+        for (const [tag, word] of [['tools', 'name'], ['preset', 'novel']]) {
+          await key('k', 'KeyK', 75, CTRL); await box(); await type(word);
+          fs.writeFileSync(path.join(FRAMES, `${name}-${tag}-${w}.png`), Buffer.from(await app.screenshot(), 'base64'));
+          await key('Escape', 'Escape', 27); await gone(); await sleep(300);
+        }
+      }
+      await app.emulateDpr(1, 1920, 970); await sleep(600);
 
       await ev("localStorage.setItem('wrizo-mode-page-s1', 'journal'); null");
       await app.reload();
