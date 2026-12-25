@@ -6,6 +6,7 @@ import { bornPageSettings } from '../../pageDefaults';
 import { createSet } from '../../place';
 import { roomForBytes } from '../../importRoom';
 import { groupIntoScenes } from '../../scriptDoc';
+import { scriptFormOf } from '../../scriptMetrics';
 import { serializeScriptDoc } from '../../scriptText';
 import { serializeTitlePage } from '../../titlePage';
 import { specialName } from '../../../reorg/docKinds';
@@ -30,6 +31,8 @@ export async function makeScript(plan: ScriptPlan, projectId: string, tick: (mad
   if (!into) saveProject({ ...(getProject(home.id) as Project), kind: 'screenplay' });
   const made: Made = { projectId: home.id, newProject: !into, entryIds: [], refs: [], lostPictures: 0 };
   const there = getBinderPages(home.id);
+  // into a stage play, each new Section is a play's page too, as the app's own new Sections are
+  const play = !!into && there.some((e) => scriptFormOf(e) === 'stage');
   const numbered = there.every((e) => e.orderIndex !== undefined);
   let next = numbered ? there.reduce((m, e) => Math.max(m, e.orderIndex! + 1), 0) : 0;
   const start = Date.now();
@@ -47,7 +50,8 @@ export async function makeScript(plan: ScriptPlan, projectId: string, tick: (mad
   for (const [i, s] of plan.sections.entries()) {
     const script: ScriptDoc = { v: 1, scenes: groupIntoScenes(s.elements) };
     // an act's name is the Section's; an unnamed script Page has no settings of its own, as a new script has none
-    made.entryIds.push(put({ pageType: 'script', script, text: serializeScriptDoc(script), ...(s.name ? { pageSettings: { ...bornPageSettings(), name: s.name } } : {}) }));
+    const own = s.name || play ? { pageSettings: { ...bornPageSettings(), ...(s.name ? { name: s.name } : {}), ...(play ? { scriptForm: 'stage' as const } : {}) } } : {};
+    made.entryIds.push(put({ pageType: 'script', script, text: serializeScriptDoc(script), ...own }));
     await tick(i + 1);
   }
   if (title) made.entryIds.push(title);   // last, so Open goes to the script and not to its Title Page

@@ -1,5 +1,5 @@
 // EXPORT: IMPORT A DRAFT OPENS A SCREENPLAY, ON SCREEN (Fable's next-wave-5-brief-dec24.md). Her file goes in by the screen's own input; the window says what it will make; one press makes it, one takes it back.
-//   G1  script.fountain from her Project: the file, what stays behind counted, two speaking at once said, "A new Doc", scenes, pages at 55 lines, who speaks most; nothing written before the press
+//   G1  script.fountain from her Project: the file, what stays behind counted, two speaking at once said, "A new Doc", scenes, pages, who speaks most; nothing written before the press
 //   G2  one press makes a screenplay Doc with its Title Page and one script Section, each line its own kind
 //   G3  Open goes to the script's own editor, her lines on the sheet
 //   G4  Undo takes all of it back
@@ -101,7 +101,7 @@ await withHarness(async (app) => {
   const yours = (plan?.yours ?? []).join(' | ');
   ok('G1 her file, what stays behind counted, two at once said, where, the counts and who speaks most; nothing written',
     !!plan && /script\.fountain/.test(yours) && /a title page/.test(yours) && J(plan.behind) === J(['1 note in the margins', '3 scene numbers', 'the italics of 1 line of song', 'the centering of 1 line'])
-    && plan.where === 'A new Doc: The Quay' && J(plan.counts) === J(['3 scenes', '1 page at 55 lines']) && J(plan.speaks) === J([['MAREN', '3'], ['JORY', '3']]) && /^One place where two speak at once/.test(plan.dual ?? '')
+    && plan.where === 'A new Doc: The Quay' && J(plan.counts) === J(['3 scenes', '1 page']) && J(plan.speaks) === J([['MAREN', '3'], ['JORY', '3']]) && /^One place where two speak at once/.test(plan.dual ?? '')
     && /Make the Script$/.test(plan.go ?? '') && liveRows(unchanged).length === liveRows(before).length && livingProjects(unchanged).length === livingProjects(before).length, plan);
 
   // G2

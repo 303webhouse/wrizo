@@ -12,8 +12,10 @@
 //   S11 180 pages: read and planned in under two seconds, both ways, line for line
 //   R1  there and back in Fountain: her script, written by the app's writer, made again, and written again, is the same file
 //   R2  there and back in Final Draft
+//   R3  Section names go out in Fountain as lines that never print, and come back; an unnamed script gets none
 //   M1  made: a screenplay Doc in her Project's Drawer, its Title Page first, a script Section for each act; Undo takes it all back
 //   M2  made into the screenplay she chose: more Sections after hers, her Title Page kept
+//   M3  made into a stage play: the new Sections are a play's pages too
 // Run: node scripts/harness/import-script-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn). IMPORT_SRC=<a src folder> reads another tree's code (the red run).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,7 +29,7 @@ const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path
 const FIX = path.join(HERE, 'fixtures', 'import');
 const esbuild = createRequire(createRequire(path.join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 const J = JSON.stringify;
-const NAMES = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'S11', 'R1', 'R2', 'M1', 'M2'];
+const NAMES = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'S11', 'R1', 'R2', 'R3', 'M1', 'M2', 'M3'];
 const checks = new Map();
 const ok = (name, pass, detail) => { checks.set(name, !!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 1400))); };
 const check = async (name, run) => { try { await run(); } catch (e) { ok(name, false, String((e && e.stack) || e).slice(0, 900)); } };
@@ -41,17 +43,17 @@ globalThis.document = { documentElement: { setAttribute() {}, removeAttribute() 
 globalThis.addEventListener ??= () => {};
 globalThis.removeEventListener ??= () => {};
 
-let O, PL, MK, FM, W, P, T, TP;
+let O, PL, MK, FM, W, P, T, TP, PG, LD;
 try {
   const res = await esbuild.build({
     stdin: {
-      contents: "export * as O from './store/importFile/script/open'; export * as PL from './store/importFile/script/plan'; export * as MK from './store/importFile/script/make'; export * as FM from './store/importFile/make'; export * as W from './store/scriptExport'; export * as P from './store/persistence'; export * as T from './store/scriptDoc'; export * as TP from './store/titlePage';",
+      contents: "export * as O from './store/importFile/script/open'; export * as PL from './store/importFile/script/plan'; export * as MK from './store/importFile/script/make'; export * as FM from './store/importFile/make'; export * as W from './store/scriptExport'; export * as P from './store/persistence'; export * as T from './store/scriptDoc'; export * as TP from './store/titlePage'; export * as PG from './store/scriptPaginate'; export * as LD from './store/scriptLedger';",
       resolveDir: SRC, loader: 'ts',
     },
     bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')], loader: { '.css': 'empty' }, external: ['@fontsource/*'],
     define: { 'import.meta.env.DEV': 'false', 'import.meta.env.PROD': 'true', 'import.meta.env.MODE': '"production"' },
   });
-  ({ O, PL, MK, FM, W, P, T, TP } = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64')));
+  ({ O, PL, MK, FM, W, P, T, TP, PG, LD } = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64')));
 } catch (e) {
   for (const n of NAMES) ok(n, false, `there is no screenplay reader in ${SRC}: ${String(e.message).slice(0, 300)}`);
   console.log(`VERDICT FAIL 0/${NAMES.length}`);
@@ -271,7 +273,7 @@ const HERS = () => [
     el('character', '7'), el('dialogue', 'Seven.'), el('shot', 'insert - the /*shot*/ book'), el('action', '/*general*/'), el('action', 'TITLE: not a key'), el('transition', 'smash to:'), el('action', '> not centred <'), el('action', 'THE END')],
 ];
 /** A screenplay Doc of hers in the store, with its Title Page. */
-const make = (title) => {
+const make = (title, names = [], play = false) => {
   const drawer = P.createDrawer(title);
   const doc = P.createProject(title, 'creative');
   P.saveProject({ ...doc, kind: 'screenplay', drawerId: drawer.id });
@@ -279,7 +281,8 @@ const make = (title) => {
   P.saveJournalEntry({ id: `${doc.id}-t`, text: TP.serializeTitlePage({ contact: ['Bo Lind, agent', '14 Quay Street'], words: '', title: 'The Late Ferry', author: 'Ada Marsh' }), projectId: doc.id, pageType: 'manuscript', source: 'page', origin: 'project', pageSettings: { template: 'title', name: 'Title Page' }, orderIndex: 0, createdAt: at(0), updatedAt: at(0) });
   HERS().forEach((elements, i) => {
     const script = { v: 1, scenes: T.groupIntoScenes(elements) };
-    P.saveJournalEntry({ id: `${doc.id}-s${i}`, text: 'x', script, projectId: doc.id, pageType: 'script', source: 'page', origin: 'project', orderIndex: i + 1, createdAt: at(i + 1), updatedAt: at(i + 1) });
+    const settings = names[i] || play ? { pageSettings: { ...(names[i] ? { name: names[i] } : {}), ...(play ? { scriptForm: 'stage' } : {}) } } : {};
+    P.saveJournalEntry({ id: `${doc.id}-s${i}`, text: 'x', script, projectId: doc.id, pageType: 'script', source: 'page', origin: 'project', ...settings, orderIndex: i + 1, createdAt: at(i + 1), updatedAt: at(i + 1) });
   });
   P.flushNow();
   return { doc: P.getProject(doc.id), drawer, first: `${doc.id}-s0` };
@@ -290,10 +293,11 @@ const lines = (elements) => elements.flatMap((e) => {
   const text = up ? e.text.toUpperCase() : e.text;
   return text.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => [e.t, e.t === 'paren' && !l.startsWith('(') ? `(${l})` : l]);
 });
+const namesOfDoc = (projectId) => P.getBinderPages(projectId).filter((e) => e.pageType === 'script').sort((a, b) => a.orderIndex - b.orderIndex).map((e) => e.pageSettings?.name ?? null);
 const linesOfDoc = (projectId) => P.getBinderPages(projectId).filter((e) => e.pageType === 'script').sort((a, b) => a.orderIndex - b.orderIndex).flatMap((e) => lines(T.flattenScenes(e.script.scenes)));
 
-const thereAndBack = async (name, format) => {
-  const hers = make(`Ferry ${format}`);
+const thereAndBack = async (name, format, names) => {
+  const hers = make(`Ferry ${format}`, names);
   const first = W.scriptFile(hers.first, format);
   const got = await read(first.filename, enc(first.content));
   const plan = PL.planScript(got, first.filename);
@@ -305,10 +309,24 @@ const thereAndBack = async (name, format) => {
   const want = linesOfDoc(hers.doc.id), back = linesOfDoc(made.projectId);
   const titlePart = P.getBinderPages(made.projectId).find((e) => e.pageSettings?.template === 'title');
   // the file's own name is the Doc's name, so only the words inside are compared
-  ok(name, same(back, want) && second.content === first.content && !!titlePart && P.getProject(made.projectId).kind === 'screenplay', { lines: parts(back, want), file: second.content === first.content ? 'same' : parts(second.content.split('\n'), first.content.split('\n')), title: titlePart?.text });
+  // Fountain carries her Sections' names (lines that never print); Final Draft has no such line (New Act prints), so there they come back as one
+  const sectionsBack = format === 'fountain' ? names.map((n) => n ?? null) : [null];
+  const namesBack = namesOfDoc(made.projectId);
+  ok(name, same(back, want) && same(namesBack, sectionsBack) && second.content === first.content && !!titlePart && P.getProject(made.projectId).kind === 'screenplay', { lines: parts(back, want), names: namesBack, file: second.content === first.content ? 'same' : parts(second.content.split('\n'), first.content.split('\n')), title: titlePart?.text });
 };
-await check('R1', () => thereAndBack('R1', 'fountain'));
-await check('R2', () => thereAndBack('R2', 'fdx'));
+await check('R1', () => thereAndBack('R1', 'fountain', ['The Kitchen: #1', undefined]));
+await check('R2', () => thereAndBack('R2', 'fdx', ['The Kitchen: #1', undefined]));
+await check('R3', async () => {
+  // names Fountain could misread, and a Section with none between two that have one
+  const hers = make('Odd Names', ['*Act* one [[x]]', undefined]);
+  const odd = W.scriptFile(hers.first, 'fountain');
+  const got = await read(odd.filename, enc(odd.content));
+  const lone = make('One Name', ['Only']);
+  const one = await read('one.fountain', enc(W.scriptFile(lone.first, 'fountain').content));
+  const none = make('No Names', []);
+  const plain = W.scriptFile(none.first, 'fountain').content;
+  ok('R3', same(got.sections.map((s) => s.name), ['*Act* one [[x]]', null]) && got.behind.notes === 0 && same(one.sections.map((s) => s.name), ['Only', null]) && !/^#/m.test(plain), { odd: got.sections.map((s) => s.name), behind: counted(got.behind), one: one.sections.map((s) => s.name), hashes: plain.split('\n').filter((l) => l.startsWith('#')) });
+});
 
 // ---- 180 pages ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 const long = () => {
@@ -329,9 +347,14 @@ await check('S11', async () => {
   for (const [format, content] of Object.entries(files)) {
     const started = Date.now();
     const plan = PL.planScript(await read(`long.${format}`, enc(content)), `long.${format}`);
-    out[format] = { ms: Date.now() - started, pages: plan.pages, same: same(lines(plan.sections[0].elements), lines(elements)), lines: plan.lines, size: content.length };
+    // the pages the app's own pager counts, the one number in the whole app
+    out[format] = { ms: Date.now() - started, pages: plan.pages, app: PG.paginate(LD.lineLedger(plan.sections[0].elements)).length, same: same(lines(plan.sections[0].elements), lines(elements)), lines: plan.lines, size: content.length };
   }
-  ok('S11', Object.values(out).every((o) => o.ms < 2000 && o.same && o.pages >= 180), out);
+  // one-line actions, where one line more on a sheet is one more line of hers on it: the window and the Page must still agree
+  const short = Array.from({ length: 1000 }, (_, i) => el('action', `Line ${i + 1}.`));
+  const shortPlan = PL.planScript(await read('short.fountain', enc(W.fountainText([short], null))), 'short.fountain');
+  out.short = { pages: shortPlan.pages, app: PG.paginate(LD.lineLedger(shortPlan.sections[0].elements)).length };
+  ok('S11', Object.values(out).every((o) => (o.ms === undefined || (o.ms < 2000 && o.same && o.pages >= 180)) && o.pages === o.app), out);
 });
 
 await check('M1', async () => {
@@ -364,6 +387,18 @@ await check('M2', async () => {
   const after = P.getBinderPages(hers.doc.id).map((e) => J(e));
   ok('M2', !made.newProject && made.projectId === hers.doc.id && pages.length === 4 && pages[3].id === made.entryIds[0] && titles === 1 && untouched && same(after.sort(), before.sort()) && !!P.getProject(hers.doc.id),
     { newProject: made.newProject, pages: pages.map((e) => [e.id, e.orderIndex]), titles, untouched, restored: same(after.sort(), before.sort()) });
+});
+
+await check('M3', async () => {
+  // into a stage play: a new Section there is a play's page too, as the app's own new Sections are
+  const hers = make('The Play', ['Act One'], true);
+  const plan = PL.planScript(await read('the-ferry.fdx', enc(FDX)), 'the-ferry.fdx');
+  const made = await MK.makeScript(plan, hers.doc.id, async () => {});
+  const added = made.entryIds.map((id) => P.getJournalEntry(id)).map((e) => [e.pageSettings?.name ?? null, e.pageSettings?.scriptForm ?? null]);
+  const fresh = await MK.makeScript(plan, P.createProject('Elsewhere', 'creative').id, async () => {});
+  const plainForms = P.getBinderPages(fresh.projectId).filter((e) => e.pageType === 'script').map((e) => e.pageSettings?.scriptForm ?? null);
+  await FM.undoFile(made); await FM.undoFile(fresh);
+  ok('M3', same(added, [['ACT ONE', 'stage'], ['ACT TWO', 'stage']]) && same(plainForms, [null, null]), { added, plainForms });
 });
 
 const passed = NAMES.filter((x) => checks.get(x)).length;

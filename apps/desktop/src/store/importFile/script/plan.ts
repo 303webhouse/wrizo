@@ -1,4 +1,4 @@
-// What a script file will make (EXPORT; Fable's next-wave-5-brief-dec24.md): a Section for each act (else one), its Title Page, and what the window counts: scenes, pages at 55 lines, who speaks most.
+// What a script file will make (EXPORT; Fable's next-wave-5-brief-dec24.md): a Section for each act (else one), its Title Page, and what the window counts: scenes, pages, who speaks most.
 // Nothing is made or stored here: the window shows this and make.ts beside it makes it.
 import type { ScriptEl } from '../../../types';
 import { newElement } from '../../scriptDoc';
@@ -9,8 +9,6 @@ import type { TitleSheetFields } from '../../titlePage';
 import { QUICK_MAX } from '../../../reorg/docKinds';
 import type { ScriptBehind, ScriptRead, ScriptSection } from './types';
 
-/** Fable's brief: pages at 55 lines. */
-export const PAGE_AT = 55;
 /** The most Sections an import makes at once (as Quick Preset makes); acts past it stand in the last. */
 export const MOST_SECTIONS = QUICK_MAX;
 
@@ -43,8 +41,8 @@ export function planScript(read: ScriptRead, fileName: string): ScriptPlan {
     fileName, name, title: read.title, sections, behind: read.behind, dual: read.dual, merged,
     lines: sections.reduce((n, s) => n + s.elements.length, 0),
     scenes: sections.reduce((n, s) => n + s.scenes, 0),
-    // each Section starts a page of its own, as the script's page count does
-    pages: sections.reduce((n, s) => n + (s.elements.length ? Math.max(1, paginate(lineLedger(s.elements), PAGE_AT).length) : 0), 0),
+    // counted by the app's own pager, so the window and the Page say one number; each Section starts a page of its own
+    pages: sections.reduce((n, s) => n + (s.elements.length ? Math.max(1, paginate(lineLedger(s.elements)).length) : 0), 0),
     speakers: [...spoken].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([who, speeches]) => ({ name: who, speeches })),
   };
 }
