@@ -5,7 +5,7 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find';
 export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say';
 /** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names. */
-export type FindNeeds = 'page' | 'prose' | 'script' | 'map' | 'names' | 'menu';
+export type FindNeeds = 'page' | 'prose' | 'script' | 'map' | 'names' | 'menu' | 'out';
 
 export interface FindTool {
   id: string;
@@ -31,7 +31,7 @@ const back = (tab: string): string => `#wz-tutor-tab-${tab}`;
 const tool = (id: string, word: DeskTermId, home: readonly DeskTermId[], icon: FindIcon, everyday: readonly string[], more: Partial<FindTool> = {}): FindTool => ({ id, word, home, icon, everyday, ...more });
 
 export const FIND_TOOLS: readonly FindTool[] = [
-  tool('export', 'exportTitle', ['findTopRow'], 'export', ['download', 'word', 'pdf', 'save as', 'send', 'print', 'docx'], { go: 'export', needs: 'menu' }),
+  tool('export', 'exportTitle', ['findTopRow'], 'export', ['download', 'word', 'pdf', 'save as', 'send', 'print', 'docx'], { go: 'export', needs: 'out' }),
   tool('margins', 'findMargins', ['inkLetterText', 'findPageSettings'], 'lines', ['margin', 'page size', 'paper', 'indent the page'], { press: [front('text')], needs: 'prose' }),
   tool('footnote', 'reorgNoteFootnote', ['inkLetterText'], 'note', ['footnote', 'endnote', 'note at the bottom', 'cite'], { press: [front('text')], light: '[data-note-pick="footnote"]', needs: 'prose' }),
   tool('replace', 'findReplace', ['reorgSearch'], 'replace', ['replace', 'change every', 'rename'], { go: 'replace', needs: 'menu' }),

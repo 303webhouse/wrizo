@@ -2,6 +2,7 @@
 // A room with no menus of its own (the Notes home, the World, a person's room, Trash, Shelf) offers only the tools the rail or the whole app opens.
 import { getSystemKind } from '../../store/persistence';
 import { namedKindOf } from '../../store/boardKind';
+import { holdsSheets } from '../../store/inkSheet';
 import type { JournalEntry } from '../../types';
 import type { FindTool } from './findTools';
 
@@ -10,5 +11,6 @@ export function opensHere(x: FindTool, e: JournalEntry | null): boolean {
   if (!e || getSystemKind(e)) return false;
   const on = e.pageType === 'board' ? (namedKindOf(e) === 'map' ? 'map' : 'board') : e.pageType === 'script' ? 'script' : 'prose';
   if (x.needs === 'menu') return true;   // a Page or a Board: each has its right menu
+  if (x.needs === 'out') return on === 'prose' || on === 'script' || holdsSheets(e);   // a Board goes out only where it holds a Sheet
   return x.needs === 'page' || x.needs === 'names' ? on === 'prose' || on === 'script' : x.needs === on;
 }

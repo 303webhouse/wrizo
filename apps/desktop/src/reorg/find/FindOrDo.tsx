@@ -9,6 +9,7 @@ import { getJournalEntry } from '../../store/persistence';
 import { askMarks } from '../../store/markEvents';
 import { askNew } from '../newWindow/newAsk';
 import { makeBoard, placeNow } from '../newWindow/make';
+import { encodeDeckAnswers } from '../../store/unbornPage';
 import { routeForEntry } from '../../store/routeForEntry';
 import { openShortcuts } from '../../store/shortcuts';
 import { openExportWindow } from '../exportDoor';
@@ -149,7 +150,7 @@ export function FindOrDo() {
     if (x.go === 'shelf') { navigate('/shelf-board'); return; }
     if (x.go === 'shortcuts') { openShortcuts(); return; }
     if (x.go === 'new') { askNew(); return; }
-    if (x.go === 'family' || x.go === 'timeline' || x.go === 'map') { makeBoard({ place: placeNow(), navigate, t }, x.go); return; }
+    if (x.go === 'family' || x.go === 'timeline' || x.go === 'map') { makeBoard({ place: placeNow(), navigate, t }, x.go, x.go === 'timeline' ? encodeDeckAnswers({ count: 'five' }) ?? undefined : undefined); return; }
     if (x.go === 'import') { navigate('/import'); return; }
     if (x.go === 'privacy') { navigate('/privacy'); return; }
     if (x.go === 'full') { void document.documentElement.requestFullscreen?.(); return; }
