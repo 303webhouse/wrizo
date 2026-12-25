@@ -367,10 +367,17 @@ const scrivBypass = (raw) => {
   ok('S1 (parts mutant): a raw softDeleteEntry in a sibling file in the Parts area (reorg/panels/UnfiledPanel.tsx) turns the gate rule RED - the skip is for reorg/parts.ts alone', sib.some((x) => x.startsWith('reorg/panels/UnfiledPanel.tsx')), JSON.stringify(sib));
   // successor: the callee-following path has its own mutant - deleteThisBoard reached WITHOUT requestDelete must be RED, and the
   // mutation must have LANDED (the text really changed), else a green here would mean nothing
-  const gateLine = 'onSelect: () => requestDelete(deleteThisBoard)';
-  ok('S1 (callee mutant, setup): BoardEditor.tsx still opens its board menu through the gate, once, by name', be.split(gateLine).length === 2, String(be.split(gateLine).length - 1));
-  const mut2 = callers2(SRC, { 'components/BoardEditor.tsx': (t) => t.replace(gateLine, 'onSelect: () => deleteThisBoard()') });
-  ok('S1 (callee mutant): deleteThisBoard reached without requestDelete turns the guard RED, whatever the distance (the mutation landed)', mut2.some((x) => x.startsWith('components/BoardEditor.tsx')), JSON.stringify(mut2));
+  // PARKED (TRUST, Dec 25; Fable, 2:51 am and 8:45: Delete Board left the right-click, so deleteThisBoard was dead code and is gone), the old lines verbatim:
+  //>const gateLine = 'onSelect: () => requestDelete(deleteThisBoard)';
+  //>ok('S1 (callee mutant, setup): BoardEditor.tsx still opens its board menu through the gate, once, by name', be.split(gateLine).length === 2, String(be.split(gateLine).length - 1));
+  //>const mut2 = callers2(SRC, { 'components/BoardEditor.tsx': (t) => t.replace(gateLine, 'onSelect: () => deleteThisBoard()') });
+  //>ok('S1 (callee mutant): deleteThisBoard reached without requestDelete turns the guard RED, whatever the distance (the mutation landed)', mut2.some((x) => x.startsWith('components/BoardEditor.tsx')), JSON.stringify(mut2));
+  // SUCCESSOR: the same road, on a delete planted for it in the board's own file: named, reached only through the gate it is GREEN; reached without, RED, whatever the distance.
+  const planted = (call) => (t) => t + '\nconst trashPlanted = () => {\n  softDeleteEntry("x");\n};\n' + '// far off\n'.repeat(20) + 'menu({ onSelect: () => ' + call + ' });\n';
+  const gated2 = callers2(SRC, { 'components/BoardEditor.tsx': planted('requestDelete(trashPlanted)') });
+  ok('S1 (callee mutant, setup): a delete planted in BoardEditor.tsx, reached only through the gate by name, is GREEN, and the board has no delete of its own', !/softDeleteEntry/.test(be) && !gated2.some((x) => x.startsWith('components/BoardEditor.tsx')), JSON.stringify(gated2));
+  const mut2 = callers2(SRC, { 'components/BoardEditor.tsx': planted('trashPlanted()') });
+  ok('S1 (callee mutant): the planted delete reached without requestDelete turns the guard RED, whatever the distance (the mutation landed)', mut2.some((x) => x.startsWith('components/BoardEditor.tsx')), JSON.stringify(mut2));
   const da = noCR(fs.readFileSync(path.join(SRC, 'components/DrawerActions.tsx'), 'utf8'));
   const pa = noCR(fs.readFileSync(path.join(SRC, 'store/pageActions.ts'), 'utf8'));
   const s3 = { viaGate: /onClick=\{\(\) => requestDelete\(\(\) => actions\.onDelete\(\)\)\}/.test(da), noInPageConfirm: !/data-confirm="delete"|role="alertdialog"/.test(da), oneCall: (da.match(/actions\.onDelete\(\)/g) || []).length === 1, pageActionsPlain: !/requestDelete/.test(pa) && /softDeleteEntry\(entry\.id\);\n\s*flushNow\(\);/.test(pa) };
