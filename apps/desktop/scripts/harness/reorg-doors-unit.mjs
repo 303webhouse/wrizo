@@ -118,7 +118,9 @@ function suite(src) {
     //>return { pass: items.length === 38 + 15 + 22 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
     // PARKED (PRESETS-B, Dec 1, the second wave: six decks join the 22; Fable, Dec 1 8:52 pm). The original, verbatim:
     //>return { pass: items.length === 54 + 15 + 22 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
-    return { pass: items.length === 54 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
+    // PARKED (Fable, Dec 24, the L119 join: SCRIPT's three plays join the 54). As it stood:
+    //>return { pass: items.length === 54 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
+    return { pass: items.length === 57 + 15 + 28 && bySearchWord && byName && none && kinds.has('preset') && kinds.has('deck') && !reads, detail: J({ n: items.length, bySearchWord, byName, none, kinds: [...kinds], reads }) };
   });
   t('TICKS', () => {
     const { kinds, data } = modules(src);

@@ -1,0 +1,16 @@
+/* ARROWS BETWEEN CARDS (components/board/Arrows.tsx; Fable, Dec 24, 5:18 pm): the line, its head and her word, each look in its own ink; the three small things by a chosen line's middle. */
+.wz-arrow{ --arrow-ink:var(--ink-on-paper, #3A4148); outline:none; }
+.wz-arrow-line{ fill:none; stroke:var(--arrow-ink); stroke-width:1.6; stroke-linejoin:miter; }
+.wz-arrow-head{ fill:var(--arrow-ink); stroke:none; }
+.wz-arrow-word{ fill:var(--arrow-ink); font-family:var(--font-prose); font-weight:600; font-size:16px; }
+.wz-arrow[data-selected] .wz-arrow-line, .wz-arrow:is(:hover, :focus-visible) .wz-arrow-line{ stroke-width:2.6; }
+.wz-arrow:focus-visible .wz-arrow-hit{ stroke:color-mix(in srgb, var(--arrow-ink) 22%, transparent); }
+.wz-arrow-bar{ position:absolute; z-index:100001; transform:translate(-50%, calc(-100% - 16px)); display:flex; align-items:center; gap:2px; padding:4px; background:var(--card-stock, #FFFFFF); color:var(--ink-on-card, #1C1F22);
+  border:1px solid color-mix(in srgb, var(--ink-on-card, #1C1F22) 32%, transparent); box-shadow:0 6px 18px rgba(0,0,0,.28); }
+.wz-arrow-bar > button{ display:grid; place-items:center; width:30px; height:30px; padding:0; border:0; background:none; color:inherit; font-size:20px; cursor:pointer; }
+.wz-arrow-bar > button:is(:hover, :focus-visible){ background:color-mix(in srgb, currentColor 12%, transparent); }
+.wz-arrow-bar > button svg{ fill:none; stroke:currentColor; stroke-width:1.6; }
+.wz-arrow-bar > input{ width:190px; height:30px; padding:0 8px; border:0; border-bottom:1px solid color-mix(in srgb, currentColor 45%, transparent); background:none; color:inherit; font-family:var(--font-prose); font-size:15px; }
+[data-theme='flux'] .wz-arrow{ --arrow-ink:#5CC3DD; }
+[data-theme='flux'][data-page='light'] .wz-arrow{ --arrow-ink:#1F5F73; }   /* a light page is a light Board */
+:root[data-nomad][data-theme='nomad'] .wz-arrow{ --arrow-ink:var(--nomad-ink); }

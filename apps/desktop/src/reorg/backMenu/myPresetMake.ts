@@ -1,3 +1,4 @@
+import { isStoryKind } from '../../store/storyDocs';
 import type { Box, JournalEntry, PageSettings } from '../../types';
 import { PAGE_SETTINGS_FALLBACK } from '../../types';
 import { addPageLink, flushNow, generateId, getJournalEntry, saveBoardBoxes, saveJournalEntry } from '../../store/persistence';
@@ -65,7 +66,7 @@ export function makePageFromPreset(preset: MyPreset, target: Partial<UnbornDescr
   const born: JournalEntry = birth(mintUnbornId(), readDescriptor(unbornHref(target).split('?')[1] ?? ''), first?.form === 'script' ? { pageType: 'script', ...scriptSeed() } : {});
   const doc = ensureDoc(born.id);
   if (!doc.ok) { flushNow(); return born.id; }
-  const templateOf = (form: string | undefined) => (form === 'outline' || form === 'title' || form === 'bibliography' ? form : null);
+  const templateOf = (form: string | undefined) => (form === 'outline' || form === 'title' || form === 'bibliography' || isStoryKind(form) ? form : null);
   const ids: string[] = [born.id];
   if (first) {
     if (first.name) renamePart(born.id, first.name);

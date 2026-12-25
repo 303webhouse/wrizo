@@ -29,6 +29,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 const FOUR = ['freewrite', 'draft', 'revise', 'publish'];
 const FIVE = ['freewrite', 'draft', 'revise', 'workshop', 'publish'];
+// Fable, Dec 25, from the menu review: Revise is not drawn on a script until it works there: a screenplay's row has the other four. The three lines that asked for five on both stand parked below, verbatim
+const stagesOf = (kind) => (kind === 'screenplay' ? FIVE.filter((k) => k !== 'revise') : FIVE);
 
 const READ = `(() => ({ tabs: [...document.querySelectorAll('.reorg-top .desk-mode-tab[data-mode-key]')].map((b) => b.getAttribute('data-mode-key')),
   side: !!document.querySelector('[data-workshop-side]'), soon: (document.querySelector('[data-workshop-soon]')?.textContent || '').trim(),
@@ -84,8 +86,10 @@ await withHarness(async (app) => {
       await open(app, theme, '', id);
       const never = await app.evalJs(READ);
       const worn = await app.evalJs("document.documentElement.getAttribute('data-theme')");
-      ok(`W1 ${tag}: a device that never asked has the five stages in order, and keeps nothing`,
-        worn === theme && JSON.stringify(never.tabs) === JSON.stringify(FIVE) && !never.side && never.kept === null && never.account === null, { worn, never });
+      //>ok(`W1 ${tag}: a device that never asked has the five stages in order, and keeps nothing`,
+      //>worn === theme && JSON.stringify(never.tabs) === JSON.stringify(FIVE) && !never.side && never.kept === null && never.account === null, { worn, never });
+      ok(`W1 ${tag}: a device that never asked has its stages in order (five on a Page; four on a screenplay, no Revise), and keeps nothing`,
+        worn === theme && JSON.stringify(never.tabs) === JSON.stringify(stagesOf(kind)) && !never.side && never.kept === null && never.account === null, { worn, never });
 
       const fit = {};
       for (const [w, h] of [[1100, 720], [1366, 768]]) {
@@ -93,8 +97,10 @@ await withHarness(async (app) => {
         fit[w] = await app.evalJs(FIT);
         if (kind === 'Page') fs.writeFileSync(path.join(FRAMES, `${theme}-${w}-top-row.png`), Buffer.from(await app.screenshot(), 'base64'));
       }
+      //>ok(`W3 ${tag}: at 1100 and 1366 every top-row button is reached and no two overlap`,
+      //>[1100, 1366].every((w) => !!fit[w] && fit[w].stages === 5 && fit[w].unreached.length === 0 && fit[w].overlaps.length === 0 && fit[w].outside.length === 0), fit);
       ok(`W3 ${tag}: at 1100 and 1366 every top-row button is reached and no two overlap`,
-        [1100, 1366].every((w) => !!fit[w] && fit[w].stages === 5 && fit[w].unreached.length === 0 && fit[w].overlaps.length === 0 && fit[w].outside.length === 0), fit);
+        [1100, 1366].every((w) => !!fit[w] && fit[w].stages === stagesOf(kind).length && fit[w].unreached.length === 0 && fit[w].overlaps.length === 0 && fit[w].outside.length === 0), fit);
 
       await app.emulateDpr(1, 1366, 768); await sleep(600);
       const pressed = await press('.reorg-top [data-mode-key="workshop"]'); await sleep(900);
@@ -103,7 +109,8 @@ await withHarness(async (app) => {
 
       await open(app, theme, '&workshop=0', id);
       const off = await app.evalJs(READ);
-      ok(`W4 ${tag}: ?workshop=0 takes nothing away`, JSON.stringify(off.tabs) === JSON.stringify(FIVE), off);
+      //>ok(`W4 ${tag}: ?workshop=0 takes nothing away`, JSON.stringify(off.tabs) === JSON.stringify(FIVE), off);
+      ok(`W4 ${tag}: ?workshop=0 takes nothing away`, JSON.stringify(off.tabs) === JSON.stringify(stagesOf(kind)), off);
     }
   }
   for (const [theme, name] of THEMES) {

@@ -13,6 +13,7 @@
 //   SW11 a typed name names the file; "Rename the Page to This" renames the Doc
 //   SW12 at 1366 × 768 it stands whole in the window
 //   SW13 at both sizes a row's two cards name their ways on one line each, level with each other, and every tick stands in one column
+//   SW14 (Dec 25) Copy Text and Copy Formatted take what the window says goes out: the whole script in the file's order, or this Section alone
 //   SW0  every page opened and every control was reached
 // Run: node scripts/harness/export-win-screenplay-dec23.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -24,7 +25,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const NAMES = ['SW1', 'SW2', 'SW3', 'SW4', 'SW5', 'SW6', 'SW7', 'SW8', 'SW9', 'SW10', 'SW11', 'SW12', 'SW13', 'SW0'];
+const NAMES = ['SW1', 'SW2', 'SW3', 'SW4', 'SW5', 'SW6', 'SW7', 'SW8', 'SW9', 'SW10', 'SW11', 'SW12', 'SW13', 'SW14', 'SW0'];
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -190,11 +191,14 @@ await withHarness(async (app) => {
     pdf.length > 3 && seen.length === pdf.length && J(seen.map((s) => s.lines)) === J(pdf) && seen[0].label === 'Title Page' && seen[1].label === `Page 1 of ${pdf.length - 1}`,
     { pdf: pdf.length, seen: seen.length, labels: seen.map((s) => s.label), first: seen.find((s, i) => J(s.lines) !== J(pdf[i])) ?? null });
 
-  ok('SW1 four ways with their pictures, the whole script chosen, no Copies, keys 1 to 4, the head counting its pages',
+  // PARKED (EXPORT, Dec 25: the two Copies stand in the script's window before Publish's box goes; Fable, Dec 25, 12:44 am), the old name and the old line verbatim:
+  // ok('SW1 four ways with their pictures, the whole script chosen, no Copies, keys 1 to 4, the head counting its pages',
+  // && cards.copies === 0 && /1–4 Choose/.test(cards.keys || '') && pdf.length > 3 && cards.sum === `Screenplay · ${pdf.length - 1} Pages` && cards.doc === 'Tidebreak' && !!cards.size && Math.abs(cards.size[0] - 300) <= 1 && Math.abs(cards.size[1] - 196) <= 1, cards);
+  ok('SW1 four ways with their pictures, the whole script chosen, the two Copies under them, keys 1 to 4, the head counting its pages',
     !!cards && cards.way === 'pdf-script' && J(cards.ways) === J([['pdf-page', 'pdf-page', 'PDF · This Page', '.pdf · One Section'], ['pdf-script', 'pdf-script', 'PDF · Whole Script', '.pdf · Every Section'], ['fountain', 'fountain', 'Fountain', '.fountain · Other Script Apps'], ['fdx', 'fdx', 'Final Draft', '.fdx · For Final Draft']])
     // PARKED (EXPORT, Dec 23: the first column is 300 wide so a screenplay's longer names stand on one line, SW13), the old line verbatim:
     // && cards.copies === 0 && /1–4 Choose/.test(cards.keys || '') && pdf.length > 3 && cards.sum === `Screenplay · ${pdf.length - 1} Pages` && cards.doc === 'Tidebreak' && !!cards.size && Math.abs(cards.size[0] - 268) <= 1 && Math.abs(cards.size[1] - 196) <= 1, cards);
-    && cards.copies === 0 && /1–4 Choose/.test(cards.keys || '') && pdf.length > 3 && cards.sum === `Screenplay · ${pdf.length - 1} Pages` && cards.doc === 'Tidebreak' && !!cards.size && Math.abs(cards.size[0] - 300) <= 1 && Math.abs(cards.size[1] - 196) <= 1, cards);
+    && cards.copies === 2 && /1–4 Choose/.test(cards.keys || '') && pdf.length > 3 && cards.sum === `Screenplay · ${pdf.length - 1} Pages` && cards.doc === 'Tidebreak' && !!cards.size && Math.abs(cards.size[0] - 300) <= 1 && Math.abs(cards.size[1] - 196) <= 1, cards);
 
   // ---- SW3, the files ----
   const names = { whole: whole.name };
@@ -337,6 +341,24 @@ await withHarness(async (app) => {
     !!fit && J(fit.window) === J([1290, 700]) && fit.miss.length === 0 && fit.cols.length === 3 && fit.cols[0].r <= fit.cols[1].l + 0.5 && fit.cols[1].r <= fit.cols[2].l + 0.5 && fit.cols.every((c) => c.side <= 1), fit);
 
   ok('SW13 at both sizes a row\'s two cards name their ways on one line, level, and every tick stands in one column', levelled(level2560) && levelled(level1366), { level2560, level1366 });
+
+  // ---- SW14, the two Copies: what the window says goes out ----
+  await escape();
+  ({ ids } = await open());
+  await openWindow();
+  const copied = async (kind) => { await ev("window.__wzLastCopy = null; null"); await press(`[data-export-copy="${kind}"]`, 500); return (await ev('window.__wzLastCopy')) || ''; };
+  const all = await copied('text');
+  const after = await ev("({ label: document.querySelector('[data-export-copy=\"text\"]')?.textContent.trim() ?? null, said: document.querySelector('[data-export-said]')?.textContent.trim() ?? null, inside: !!document.activeElement?.closest('[data-export-window]') })");
+  const laid = await copied('formatted');
+  await choose('pdf-page', 500);
+  const one = await copied('text');
+  const rowsOf = (s) => s.split('\n');
+  ok('SW14 Copy Text and Copy Formatted take what goes out: the whole script in order, then this Section alone; "Copied" is said and the focus stays',
+    rowsOf(all).length === 60 && rowsOf(all)[0].toLowerCase() === 'ext. corrow quay - dawn' && rowsOf(all)[59] === 'It will come back.' && !/Ada Marsh|harbour master/.test(all)
+    && !!after && after.label === 'Copied' && after.said === 'Copied' && after.inside
+    && laid.startsWith('EXT. CORROW QUAY - DAWN\n\n') && laid.includes('ODREN\n(under his breath)\nNine.\n\nCUT TO:\n\nEXT. THE FLATS - CONTINUOUS') && laid.endsWith('GIRL\nIt will come back.')
+    && rowsOf(one).length === 56 && one.toLowerCase().startsWith('ext. corrow quay - dawn') && !one.includes('Mud to the ankle.'),
+    { all: [rowsOf(all).length, all.slice(0, 80), all.slice(-60)], after, laid: [laid.slice(0, 80), laid.slice(-120)], one: [rowsOf(one).length, one.slice(-60)] });
 
   ok('SW0 every page opened and every control was reached', unreached.length === 0 && shut.length === 0, { unreached: unreached.slice(0, 10), shut });
 }, { label: 'export-win-screenplay' });

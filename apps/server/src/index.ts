@@ -24,6 +24,7 @@ import { tutorRouter, setTutorCounter } from './tutor';
 import { TUTOR_COUNT_ON, noteTutorCount } from './tutorCount';
 import { makeStudioRouter, STUDIO_ON } from './studio';
 import { makeContinuityRouter, CONTINUITY_ON } from './continuity';
+import { makeQuestionsRouter, QUESTIONS_ON } from './questions';
 import { makeNotesPresetRouter, NOTES_PRESET_ON } from './notesPreset';
 import { logError } from './logSafe';
 import { getServerBuild } from './build';
@@ -160,6 +161,8 @@ app.use('/api', tutorRouter);
 app.use('/api', makeStudioRouter({ on: STUDIO_ON }));
 // THE CONTINUITY CHECK (TRUST, Dec 23): one door, an EMPTY router while CONTINUITY_ON is false (continuity.ts); behind the same No AI gate.
 app.use('/api', makeContinuityRouter({ on: CONTINUITY_ON }));
+// THE THREE THAT ONLY ASK (TUTOR-B, Dec 24): an EMPTY router while QUESTIONS_ON is false (questions.ts); behind the same No AI gate, which already names their doors.
+app.use('/api', makeQuestionsRouter({ on: QUESTIONS_ON }));
 // FROM MY NOTES (TRUST, Dec 24): one door, an EMPTY router while NOTES_PRESET_ON is false (notesPreset.ts), until Nick's yes on its two sentences; behind the same No AI gate.
 app.use('/api', makeNotesPresetRouter({ on: NOTES_PRESET_ON }));
 

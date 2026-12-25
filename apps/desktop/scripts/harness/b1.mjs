@@ -339,7 +339,7 @@ await withHarness(async (app) => {
   // ARCHIVED PARK (#13 step 14): archive/b1.mjs.parked.md record 2
   b1TrashMenu = trashMenuLabels;
   ok('S4 [delete-for-good successor]: a Trash card for a deleted Page offers Restore, then Delete - Delete for good, which always asks (delete-for-good.mjs H4 walks it); Restore is still first',
-    JSON.stringify(trashMenuLabels) === JSON.stringify(['Restore', 'Delete']), JSON.stringify(trashMenuLabels));
+    JSON.stringify(trashMenuLabels) === JSON.stringify(['Restore', 'Delete for Good']), JSON.stringify(trashMenuLabels));
   await ctxPick(app, 'Restore');
   await sleep(400);
 
@@ -865,7 +865,7 @@ if (process.env.HARNESS_PARKED === '1') {
       JSON.stringify(stripShapeParkedTrash));
     // DELETE FOR GOOD (2026-10-18) - S4's "no Delete on a deleted Page", parked; its record asserts the new truth from the default leg's reading
     pok('PARKED (was "S4 [context-menu successor]: a Trash card offers Restore in its right-click menu (and no Delete: a deleted Page is restored here, not purged)") - delete-for-good: a deleted Page can be deleted for good from Trash; live successor: S4 [delete-for-good successor]',
-      Array.isArray(b1TrashMenu) && b1TrashMenu[0] === 'Restore' && b1TrashMenu.includes('Delete'), JSON.stringify(b1TrashMenu));
+      Array.isArray(b1TrashMenu) && b1TrashMenu[0] === 'Restore' && b1TrashMenu.includes('Delete for Good'), JSON.stringify(b1TrashMenu));
     return parkedChecks;
   });
   // eslint-disable-next-line no-console

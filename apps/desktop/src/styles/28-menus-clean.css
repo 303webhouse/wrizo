@@ -69,3 +69,6 @@
 :root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='d']::after{ content:var(--reorg-tag-d-num); font-size:10px; }
 :root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='e']::after{ content:var(--reorg-tag-e-num); font-size:10px; }
 :root[data-flux3][data-theme='flux'] .wz-row-tag[data-colour-slot='f']::after{ content:var(--reorg-tag-f-num); font-size:10px; }
+
+/* a part of the app that did not arrive when she pressed for it (components/later.tsx): one line and a way to ask again, where it would have stood */
+.wz-later{ display:flex; flex-direction:column; align-items:center; gap:14px; max-width:30em; margin:28vh auto 0; padding:0 20px; text-align:center; font-size:15px; color:var(--text-mid); }

@@ -57,7 +57,9 @@ function suite(src) {
     const listed = k.PRESETS.some((p) => p.id === 'quick');
     // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
     //>return { pass: q.id === 'quick' && q.kind === 'screenplay' && q.group === 'screenplay' && s.kind === 'standard' && J(q.parts) === J(['A', 'B']) && !listed && k.PRESETS.length === 38, detail: J({ n: k.PRESETS.length, listed }) };
-    return { pass: q.id === 'quick' && q.kind === 'screenplay' && q.group === 'screenplay' && s.kind === 'standard' && J(q.parts) === J(['A', 'B']) && !listed && k.PRESETS.length === 54, detail: J({ n: k.PRESETS.length, listed }) };
+    // PARKED (SCRIPT, Dec 24: three stage play presets join, in a group of their own). As it stood:
+    //>return { pass: q.id === 'quick' && q.kind === 'screenplay' && q.group === 'screenplay' && s.kind === 'standard' && J(q.parts) === J(['A', 'B']) && !listed && k.PRESETS.length === 54, detail: J({ n: k.PRESETS.length, listed }) };
+    return { pass: q.id === 'quick' && q.kind === 'screenplay' && q.group === 'screenplay' && s.kind === 'standard' && J(q.parts) === J(['A', 'B']) && !listed && k.PRESETS.length === 57, detail: J({ n: k.PRESETS.length, listed }) };
   });
   t('ACT', () => {
     const a = noComments(src.acts);

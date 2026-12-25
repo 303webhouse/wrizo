@@ -65,6 +65,9 @@ export interface Block {
   bullet?: 1 | 2 | 3 | 4 | 5 | 6;
   /** N-2: a numbered line: the number the page counts for it ("1.", "b)", "iii.", "1.2.3.") and the level it sits at (tabs before its marker). Drawn as written, so a file and the page can never disagree. */
   num?: { label: string; level: number; /** which kind of list, the count the page made for this line, and which run of numbered lines it is in (one list is one run): Word's own list is written from these and checked against the label */ kind: NumberKind; n: number; run: number };
+  /** a Newspaper's words under its head, in two columns (store/storyDocs.ts), and the rule under its masthead or its date line */
+  cols?: 2;
+  rule?: 'double' | 'single';
   /** a Plan row: set tight, as a list is */
   list?: boolean;
   align?: 'center' | 'right';
@@ -271,6 +274,18 @@ export function proseDocWithNotes(title: string | null, parts: readonly DocxPart
   return walk(title, parts, ids, plan, attach, true, starts);
 }
 
+// THE NEWSPAPER AS A FILE (store/storyDocs.ts): its head is what she centred (or the dress centred for her); a double rule under the masthead, a single one under the date line, the words after the head in columns
+function dressNewspaper(words: Block[]): void {
+  const centred = words.map((b, i) => (b.align === 'center' ? i : -1)).filter((i) => i >= 0);
+  if (!centred.length) return;
+  words[centred[0]!]!.rule = 'double';
+  const date = centred.find((i) => i > centred[0]! && !words[i]!.heading);
+  if (date !== undefined) words[date]!.rule = 'single';
+  let last = centred[0]!;
+  while (words[last + 1]?.align === 'center') last += 1;
+  for (const b of words.slice(last + 1)) b.cols = 2;
+}
+
 function walk(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, real: boolean, starts?: ReadonlyMap<string, number>): DocWithNotes | null {
   const chosen = chosenParts(parts, ids) as DocxPart[];
   if (chosen.length === 0) return null;
@@ -307,6 +322,7 @@ function walk(title: string | null, parts: readonly DocxPart[], ids: readonly st
     }
     const name = p.bare ? '' : p.name.trim();
     if (words.length === 0 && !name && foot.length === 0) continue;
+    if (p.story === 'newspaper') dressNewspaper(words);
     const from = body.length, group = open(p);
     if (p.lead) words.forEach((b, i) => {
       // a Card's name opens its block in bold; a person with a portrait is one figure already

@@ -99,7 +99,9 @@ function suite(src) {
     }
     // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
     //>return { pass: bad.length === 0 && k.PRESETS.length === 38, detail: J({ n: k.PRESETS.length, bad: bad.slice(0, 3) }) };
-    return { pass: bad.length === 0 && k.PRESETS.length === 54, detail: J({ n: k.PRESETS.length, bad: bad.slice(0, 3) }) };
+    // PARKED (SCRIPT, Dec 24: three stage play presets join, in a group of their own). As it stood:
+    //>return { pass: bad.length === 0 && k.PRESETS.length === 54, detail: J({ n: k.PRESETS.length, bad: bad.slice(0, 3) }) };
+    return { pass: bad.length === 0 && k.PRESETS.length === 57, detail: J({ n: k.PRESETS.length, bad: bad.slice(0, 3) }) };
   });
   t('GROUPS', () => {
     const k = K();
@@ -112,7 +114,9 @@ function suite(src) {
     });
     // PARKED (PRESETS-B, Dec 1, the second wave: 16 presets join the 38, Fable, Dec 1 8:52 pm). The original, verbatim:
     //>return { pass: J(groups) === J({ academic: 7, business: 9, web: 7, creative: 11, screenplay: 4 }) && liveFirst, detail: J({ groups, liveFirst }) };
-    return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4 }) && liveFirst, detail: J({ groups, liveFirst }) };
+    // PARKED (SCRIPT, Dec 24: three stage play presets join, in a group of their own). As it stood:
+    //>return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4 }) && liveFirst, detail: J({ groups, liveFirst }) };
+    return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4, stage: 3 }) && liveFirst, detail: J({ groups, liveFirst }) };
   });
   t('LIVE', () => {
     const k = K();
