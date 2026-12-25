@@ -5,6 +5,7 @@
 //   W4  a drawing with no words is "A sketch", as the computer's lists name it
 //   W5  Write at the End says the Page's name as its own screen does (her first line where she gave none)
 //   W6  the bar over picked words: Comment stands on one line, the bar inside the screen
+//   W7  Show, on a Page of one Section: that Section is already ticked, and four digits light Hand It Over (Fable, Dec 25, 3:16 pm)
 // The companion's 8-second look is HELD here and called by the check, so that what clears a mark is what she did, never the clock.
 // FRAMES: $RUNNER_TEMP/suite/mobile-b-frames (else the OS temp): MOBILE-B-walk-<screen>.jpg.
 // Run:  node apps/desktop/scripts/harness/phone-walk-dec25.mjs   (after build:web; on a runner, or a box turn on this machine)
@@ -24,7 +25,7 @@ mkdirSync(FRAMES, { recursive: true });
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 300)}]` : ''}`); };
-const WANT = 6;
+const WANT = 7;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // ---- the stand-in account: empty, and it keeps what it is sent ----
 const COLLECTIONS = ['projects', 'storyPlans', 'sessions', 'drafts', 'journalEntries', 'drawers'];
@@ -137,6 +138,14 @@ try {
     const bar = await js("(() => { const b = document.querySelector('[data-mc-markbar]').getBoundingClientRect(); const c = document.querySelector('[data-mc-newcomment]').getBoundingClientRect(); return { bar: [Math.round(b.left), Math.round(b.width), Math.round(b.height)], comment: [Math.round(c.width), Math.round(c.height)], vw: innerWidth }; })()");
     await frame('mark-bar');
     ok('W6 the bar over picked words: Comment on one line, the bar inside the screen', !!bar && bar.comment[1] <= 56 && bar.comment[0] > bar.comment[1] && bar.bar[0] >= 0 && bar.bar[0] + bar.bar[1] <= bar.vw, bar);
+
+    // W7: Show a Page of one Section
+    await js("getSelection().removeAllRanges(); location.hash = '#/show/walk-log'"); await until("document.querySelector('[data-mc-pick]')", 8000); await sleep(500);
+    const ticks = await js("Array.from(document.querySelectorAll('[data-mc-pick]'), (i) => i.checked)");
+    await fill('[data-mc-newcode]', '4821');
+    const lit = await js("!document.querySelector('[data-mc-showgo]').disabled");
+    await frame('show-one');
+    ok('W7 Show on a Page of one Section: it is already ticked, and four digits light Hand It Over', ticks.length === 1 && ticks[0] === true && lit, { ticks, lit });
   });
 } finally { server.close(); }
 
