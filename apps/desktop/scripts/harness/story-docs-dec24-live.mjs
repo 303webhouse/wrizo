@@ -83,6 +83,7 @@ await withHarness(async (app) => {
   for (let i = 0; i < LETTER.length; i++) { if (LETTER[i]) await app.type(LETTER[i]); if (i < LETTER.length - 1) await app.key('Enter'); }
   await sleep(900);
   const typed = await editor();
+  await ev('document.activeElement?.blur(); null'); await sleep(1200);   // her words are saved as she leaves the Page's writing
   const roles = typed.rows.filter((r) => r.text.trim()).map((r) => [r.role, r.align]);
   const kept = await textOf(made);
   await shot('letter-machina-2560');

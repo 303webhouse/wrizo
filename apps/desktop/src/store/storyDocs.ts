@@ -58,3 +58,18 @@ function newspaper(lines: readonly string[]): StoryRead {
 }
 
 export const storyRead = (kind: StoryKind, text: string): StoryRead => (kind === 'letter' ? letter : newspaper)(text.split('\n'));
+
+const ALIGNED = /^\s*(?:>>|><|>\|)/;
+/** For the files that go out (Word, the PDF, the web page, Markdown): the document's dress as the marks they already read, set only where she set none. Her words are unchanged, and nothing is kept. */
+export function storyMarks(kind: StoryKind, text: string): string {
+  const { roles } = storyRead(kind, text);
+  return text.split('\n').map((l, i) => {
+    const role = roles[i];
+    if (!role || role === 'body' || role === 'greeting') return l;
+    if (kind === 'letter') return ALIGNED.test(l) ? l : `>> ${l}`;
+    const centre = ALIGNED.test(l) ? '' : '>< ';
+    if (role === 'masthead' && !ALIGNED.test(l) && !/^\s*#/.test(l)) return `>< # **${l}**`;
+    if (role === 'headline' && !/^\s*#/.test(l)) return `${centre}# ${l}`;
+    return centre + l;
+  }).join('\n');
+}

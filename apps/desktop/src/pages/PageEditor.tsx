@@ -1264,7 +1264,8 @@ function PageEditorView({ id }: { id: string }) {
           // an in-world document wears its own face where she chose none (PRESETS-B)
           fontFamily: typeStyle.fontFamily ?? (storyKind ? STORY_FACE[storyKind] : 'var(--font-prose)'),
           // scales with --paper-scale so the editor's type grows with the paper (the measure is the constant, not the pixel width); it reaches the contenteditable by inheritance (ForwardOnlyEditor spreads this style on its outer wrap). A page's default is 12 real points in page units (index.css --wz-pt). [PageEditor §14]
-          fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings),
+          // a letter in a hand is set larger than type (Fable, Dec 24)
+          fontSize: typeStyle.fontSize ?? `calc(${storyKind === 'letter' ? 14 : PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings),
         }}
       />
       )}

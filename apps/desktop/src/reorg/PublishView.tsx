@@ -1,3 +1,5 @@
+import { ensureFaceLoaded } from '../store/fontRoster';
+import { STORY_FACE_NAME } from '../store/storyDocs';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { numberNotes } from '../store/noteMarks';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -38,6 +40,8 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
   const [added, setAdded] = useState(0);   // words she added to her Index from here: read again, so the Index in this view holds them
   const doc = useMemo(() => readPublication(entryId), [entryId, sig, filled, added]);   // eslint-disable-line react-hooks/exhaustive-deps
   const off = usePickOff(entryId);
+  // every in-world document in it in its own face, not only the open Section's (store/storyDocs.ts)
+  useEffect(() => { for (const p of doc?.parts ?? []) if (p.story) void ensureFaceLoaded(STORY_FACE_NAME[p.story]); }, [doc]);
   const [said, setSaid] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {

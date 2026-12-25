@@ -5,6 +5,8 @@
 //   PAPER    the masthead, the date line, the headline, a second heading under it, the words
 //   PLAIN    a paper with no date line; a first sentence is never taken for a headline
 //   MISSING  the places still empty, in order; an empty page asks all of them
+//   FILES    going out, the dress is written as the marks Word and the PDF read, where she set none; her words unchanged
+//   WORD     the Newspaper's Word file: a double rule under the masthead, a single under the date line, its words in two columns; the Letter's date at the right
 // VERIFY: STORY-DOCS-DEC24-UNIT VERIFY. Run: node scripts/harness/story-docs-dec24-unit.mjs   (from apps/desktop; browserless)
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +19,7 @@ const require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const J = (s) => JSON.stringify(s);
 const checks = [];
-const WANT = 5;
+const WANT = 7;
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${J(detail).slice(0, 700)}]`}`); };
 const done = () => { const n = checks.filter(Boolean).length; const clean = n === WANT && checks.length === WANT; console.log(clean ? `\nSTORY-DOCS-DEC24-UNIT VERIFY: PASS (${n} checks)` : `\nSTORY-DOCS-DEC24-UNIT VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (${checks.length} of ${WANT} ran)`); process.exit(clean ? 0 : 1); };
 
@@ -46,4 +48,27 @@ ok('PLAIN a paper with no date line; a first sentence is never taken for a headl
 
 const missing = [M.storyRead('letter', '').missing, M.storyRead('newspaper', '').missing, M.storyRead('newspaper', 'The Gazette').missing];
 ok('MISSING the places still empty, in order; an empty page asks all of them', J(missing) === J([['date', 'greeting', 'body', 'signoff'], ['masthead', 'dateline', 'headline', 'body'], ['dateline', 'headline', 'body']]), missing);
+let marked = [];
+try {
+  marked = [M.storyMarks('letter', ['Varn, 1861', '', 'Dear Jory,', 'Come home.', '>< Love,', 'Maren'].join('\n')),
+    M.storyMarks('newspaper', ['The Gazette', 'March 3, 1861', '# Fire on the Quay', '## Nine boats', 'It burned.'].join('\n'))];
+} catch (e) { marked = [String(e.message)]; }
+ok('FILES the dress goes out as marks Word and the PDF read, where she set none; her words unchanged',
+  J(marked) === J([['>> Varn, 1861', '', 'Dear Jory,', 'Come home.', '>< Love,', '>> Maren'].join('\n'), ['>< # **The Gazette**', '>< March 3, 1861', '>< # Fire on the Quay', '>< ## Nine boats', 'It burned.'].join('\n')]), marked);
+let word = null;
+try {
+  const res = await build({ stdin: { contents: "export { proseDocx } from './store/proseDocx'; export { storyMarks } from './store/storyDocs';", resolveDir: SRC, loader: 'ts' }, bundle: true, write: false, format: 'esm', platform: 'node', logLevel: 'silent', nodePaths: [path.join(DESKTOP, 'node_modules')], external: ['@fontsource/*', '@fontsource-variable/*'] });
+  globalThis.window = { addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; }, matchMedia: () => ({ matches: false }) };
+  globalThis.document = { addEventListener() {}, removeEventListener() {}, documentElement: { getAttribute: () => null } };
+  globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {}, clear() {} };
+  const W = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
+  const part = (story, lines) => { const src = W.storyMarks(story, lines.join('\n')); return { id: story, name: '', level: 0, n: 1, heading: '', words: 0, md: src, txt: src, src, html: '', view: '', story, empty: false }; };
+  const xml = (story, lines) => { const bytes = Buffer.from(W.proseDocx(null, [part(story, lines)], null)); const at = bytes.indexOf('word/document.xml'); const from = bytes.indexOf('<w:document', at); return bytes.slice(from, bytes.indexOf('</w:document>', from)).toString('utf8'); };
+  const np = xml('newspaper', ['The Gazette', 'March 3, 1861', '# Fire on the Quay', 'It burned all night.', '', 'No one saw it start.']);
+  const lt = xml('letter', ['Varn, 1861', '', 'Dear Jory,', 'Come home.']);
+  const body = np.slice(np.indexOf('Fire on the Quay'));
+  word = { double: /<w:bottom w:val="double"/.test(np), single: /<w:bottom w:val="single"/.test(np), cols: (np.match(/<w:cols w:num="2"/g) || []).length, after: /w:cols w:num="2"/.test(body), justified: /<w:jc w:val="both"\/>/.test(body), date: /<w:jc w:val="right"\/>[\s\S]{0,400}Varn/.test(lt), noCols: !/w:cols w:num/.test(lt) };
+} catch (e) { word = String(e.message).slice(0, 300); }
+ok('WORD the Newspaper’s Word file keeps its rules and two columns; the Letter’s date stands at the right',
+  word && word.double && word.single && word.cols === 1 && word.after && word.justified && word.date && word.noCols, word);
 done();
