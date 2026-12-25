@@ -21,7 +21,7 @@ try {
     // a signed-in first boot lands on the front door whatever the address says (today's live code does the same): the Page is opened once the app is up
     const openPage = async (label) => { await sleep(600); await js("location.hash = '#/page/pg-one'; null"); await app.waitFor("!!document.querySelector('.forward-only-editor .wz-row') && !document.querySelector('.wz-splash')", { label, timeout: 25000 }).catch(() => {}); await sleep(900); };
     const onScreen = () => js("document.querySelector('.forward-only-editor')?.textContent || ''");
-    const kept = () => js(`Object.keys(localStorage).filter((k) => ${J(KEYS)}.includes(k))`);
+    const kept = () => js(`window.__wzRawKeys().filter((k) => ${J(KEYS)}.includes(k))`);
     const rows = () => js("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').map((e) => [e.id, e.text])");
     await app.goto('/');
     await sleep(800);
@@ -43,7 +43,7 @@ try {
     await app.reload();
     await openPage('after typing');
     ok('M4 words typed, then a reload at once: they are there', (await onScreen()).includes('And one more line.'), await onScreen());
-    const small = await js('Object.keys(localStorage).reduce((n, k) => n + k.length + (window.localStorage[k] || "").length, 0)');
+    const small = await js('window.__wzRawKeys().reduce((n, k) => n + k.length + (window.localStorage[k] || "").length, 0)');
     ok('M5 the small store holds no collection, only small things', (await kept()).length === 0 && small < 100000, small);
   });
 } catch (e) { ok('the walk finished', false, e && e.stack ? e.stack.split('\n').slice(0, 4).join(' | ') : String(e)); }

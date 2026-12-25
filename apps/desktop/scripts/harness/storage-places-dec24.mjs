@@ -4,7 +4,8 @@
 //   P2  the number never leaves: not in a row that is read, not in the stored row a write is handed to compare with
 //   P3  an edit keeps its place, and a row made after a restart stands last
 //   P4  emptied, the places begin again
-//   MUTANT  without the sort P1 is red
+//   P5  what a reload caught before the database had it (src/store/writeAheadJournal.ts) comes back in the order it was written, whatever order the small store lists its keys in
+//   MUTANTS  without the sort P1 is red; without its number P5 is
 // Run: node apps/desktop/scripts/harness/storage-places-dec24.mjs
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -57,6 +58,23 @@ ok('P4 emptied, the places begin again', ids(fourth) === 'mb', ids(fourth));
 const SORT = "rows.sort((a, b) => (a[PLACE] ?? 0) - (b[PLACE] ?? 0) || (a.createdAt ?? '').localeCompare(b.createdAt ?? ''));";
 const mutant = source.includes(SORT) ? ids((await run((s) => s.replace(SORT, ''))).first) : 'anchor missing';
 ok('MUTANT without the sort P1 is red', mutant === 'uvwxyz', mutant);
+
+// P5: a small store that lists its keys as it likes (here by the letter)
+const small = new Map();
+globalThis.localStorage = { getItem: (k) => small.get(k) ?? null, setItem: (k, v) => { small.set(k, String(v)); }, removeItem: (k) => { small.delete(k); }, key: (i) => [...small.keys()].sort()[i] ?? null, get length() { return small.size; } };
+const journal = readFileSync(join(desktop, 'src/store/writeAheadJournal.ts'), 'utf8').split('\r\n').join('\n');
+async function caught(change = (s) => s) {
+  small.clear();
+  const { code } = await transform(`${change(journal)}\nexport const start = ${(nonce += 1)};`, { loader: 'ts', format: 'esm' });
+  const J = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`), one = J.journalToken();
+  for (const i of six) J.journalPut('journalEntries', row(i), one);
+  J.journalPut('journalEntries', row('a'), J.journalToken());
+  return Object.keys(J.journalReadAll().journalEntries).join('');
+}
+const kept = await caught();
+ok('P5 what a reload caught before the database had it comes back in the order it was written', kept === 'zyxwvua', kept);
+const unsorted = await caught((s) => s.split(', n: nth()').join(''));
+ok('MUTANT without its number P5 is red', unsorted === 'auvwxyz', unsorted);
 
 const bad = checks.filter((p) => !p).length;
 if (process.env.HARNESS_PARKED === '1') console.log('\nSTORAGE-PLACES PARKED: PASS (0 checks); HARNESS_PARKED=1 armed; nothing parked');   // new: it falsifies no prior assertion

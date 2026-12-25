@@ -8,12 +8,15 @@
 
 const PREFIX = 'wrizo-waj:';
 
-export type PendingRecord<T> = { record: T; token?: string } | { deleted: true; token?: string };
+export type PendingRecord<T> = { record: T; token?: string; n?: number } | { deleted: true; token?: string; n?: number };
 
 let counter = 0;
 const salt = Math.random().toString(36).slice(2, 8);
 /** A token no other write anywhere holds: a commit clears only the entry it wrote itself. */
 export const journalToken = (): string => `${salt}-${(counter += 1)}`;
+// the order the entries were written in, across starts too: the small store lists its keys in no order, so five Boards made just before a reload came back shuffled (Fable, Dec 24)
+let last = 0;
+const nth = (): number => (last = Math.max(last + 1, Date.now() * 1000));
 
 const keyOf = (collection: string, id: string): string => `${PREFIX}${collection}:${id}`;
 const keys = (): string[] => {
@@ -32,9 +35,9 @@ function write(key: string, value: PendingRecord<unknown>): boolean {
   catch { try { localStorage.removeItem(key); } catch { /* unavailable */ } return false; }   // no older entry may stand for this record: a replay would bring it back over the newer copy
 }
 
-export const journalPut = <T extends { id: string }>(collection: string, record: T, token?: string): boolean => write(keyOf(collection, record.id), { record, ...(token ? { token } : {}) });
+export const journalPut = <T extends { id: string }>(collection: string, record: T, token?: string): boolean => write(keyOf(collection, record.id), { record, ...(token ? { token, n: nth() } : {}) });
 /** A hard delete must be journaled as such, or a crash before the commit would bring the row back. */
-export const journalDelete = (collection: string, id: string, token?: string): boolean => write(keyOf(collection, id), { deleted: true, ...(token ? { token } : {}) });
+export const journalDelete = (collection: string, id: string, token?: string): boolean => write(keyOf(collection, id), { deleted: true, ...(token ? { token, n: nth() } : {}) });
 
 /** Removes an entry once ITS commit is confirmed; with a token, only the entry that token wrote (a newer write of the same record stays). */
 export function journalClearId(collection: string, id: string, token?: string): void {
@@ -45,12 +48,11 @@ export function journalClearId(collection: string, id: string, token?: string): 
 
 export const journalPeek = <T,>(collection: string, id: string): PendingRecord<T> | undefined => read(keyOf(collection, id)) as PendingRecord<T> | undefined;
 
-/** Everything still pending, for boot replay. */
+/** Everything still pending, for boot replay, in the order it was written. */
 export function journalReadAll(): Record<string, Record<string, PendingRecord<unknown>>> {
   const out: Record<string, Record<string, PendingRecord<unknown>>> = {};
-  for (const key of keys()) {
-    const at = key.indexOf(':', PREFIX.length);
-    const v = read(key);
+  const all = keys().map((key) => ({ key, at: key.indexOf(':', PREFIX.length), v: read(key) })).sort((a, b) => (a.v?.n ?? 0) - (b.v?.n ?? 0));
+  for (const { key, at, v } of all) {
     if (at < 0 || !v) continue;
     (out[key.slice(PREFIX.length, at)] ??= {})[key.slice(at + 1)] = v;
   }

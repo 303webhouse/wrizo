@@ -87,7 +87,7 @@ const waitsOn = async (js, id, has, ms = 30000) => { for (let t = 0; t < ms; t +
 const offline = async (app, on) => { await app.cdp('Network.enable'); await app.cdp('Network.emulateNetworkConditions', { offline: on, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); };
 const edit = (js, id, from, to) => js(`(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)}); window.wrizoPatchEntry(${J(id)}, { text: e.text.replace(${J(from)}, ${J(to)}) }); window.wrizoFlushNow(); return null; })()`);
 const FIRST = 'the first line\nthe second line\nthe third line';
-const rawKeys = (js) => js("Object.keys(localStorage).filter((k) => /^writer-studio-(journal-entries|projects|drafts|sessions|drawers|story-plans)$/.test(k))");
+const rawKeys = (js) => js("window.__wzRawKeys().filter((k) => /^writer-studio-(journal-entries|projects|drafts|sessions|drawers|story-plans)$/.test(k))");
 
 await visit('a', 'T1', async (app, js) => {
   await sleep(8000);
