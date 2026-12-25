@@ -21,6 +21,11 @@ const now = (): { w: number; h: number } => (typeof window === 'undefined' ? { w
 /** The lane between the Page and an open menu, in this theme. */
 export const menuLane = (theme: string | null | undefined): number => (edgeHere(theme) ? now().w : HANDLE_LANE);
 
+/** The menu last used on each side, for this sitting only (nothing is saved): a press on the marked tab opens it, on this Page or the next. The right side starts on Plan, as its mark says (Fable, Dec 25, 2:59 am); the left on Text. */
+const last: { left: string; right: string } = { left: 'text', right: 'plan' };
+export const lastMenu = (side: 'left' | 'right'): string => last[side];
+export function noteLastMenu(side: 'left' | 'right', id: string): void { last[side] = id; }
+
 const watch = (fn: () => void): (() => void) => { const off = subscribePrefs(fn); window.addEventListener('resize', fn); return () => { off(); window.removeEventListener('resize', fn); }; };
 export function useEdgeSquare(): { w: number; h: number } {
   const key = useSyncExternalStore(watch, () => { const s = now(); return `${s.w} ${s.h}`; });

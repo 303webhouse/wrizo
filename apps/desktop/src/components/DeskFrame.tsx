@@ -313,6 +313,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       if (frontRoom != null) stage.style.setProperty('--wz-front-yield', `${frontRoom}px`); else stage.style.removeProperty('--wz-front-yield');
       const sides = open ? [tools && frontRoom != null ? 'l' : '', tutor ? 'r' : '', from != null ? 'p' : '', note ? 'b' : ''].filter(Boolean).join(' ') : '';
       if (sides) stage.setAttribute('data-yield', sides); else stage.removeAttribute('data-yield');
+      stage.toggleAttribute('data-menu-over', small && tools && frontRoom != null && edgeHere(document.documentElement.getAttribute('data-theme')));   // THE EDGE: on a laptop the open Front menu lies over the rail's side, and is the upper one (styles/70-page-edge.css)
       const fit = fitScaleFor(s.width, tall, top);
       // #143: zoomed further so her smaller-laid type reads as large as before; in Flux's Wire In only her words must clear the rail, elsewhere the whole page
       const was = zoomFor(s.width, kRest, inset, fit);

@@ -69,7 +69,7 @@ import { SearchField } from '../reorg/search/SearchField';
 import { closeSearch, noteWasOpen, restoreAfterSearch, useSearch } from '../reorg/search/searchStore';
 import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
 import { DRAWER_MIN, fadeLeftMs, menusOpenInward } from '../store/menusDrawers';
-import { edgeHere, menuLane, useEdgeSquare } from '../store/pageEdge';
+import { edgeHere, lastMenu, menuLane, noteLastMenu, useEdgeSquare } from '../store/pageEdge';
 import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge } from '../reorg/edge/PageEdge';
 import { onePanelAt } from '../store/pageScale';
@@ -599,8 +599,12 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // the disclosure modal no longer opens (its text sits behind a "?" by the Ask box); showDisclosure stays declared and is never set, so the guards that read it are dormant [Tutor §25]
   const handleGripClick = () => {
     if (docked) { if (linkDock) setLinkDock(entry.id, null); setDocked(false); return; } // reopening the grip while docked restores the panel; a docked reader is left with it [Tutor §26]
+    // THE EDGE: opened for the first time on this Page, it opens on the menu last used on this side, Plan to begin with (store/pageEdge.ts)
+    if (!open && !openedHere.current && back && edgeHere(tutorTheme) && !searching) setRightTab(lastMenu('right') as RightTab | 'plan' | 'export');
     setOpen((o) => !o);
   };
+  const openedHere = useRef(false);
+  useEffect(() => { if (!open || !back || searching) return; openedHere.current = true; noteLastMenu('right', rightTab); }, [open, back, searching, rightTab]);
 
   // Ctrl + ] in every look, as Ctrl + [ opens and shuts the Front menu (Sliver.tsx; Fable, Dec 25: piece A); Nomad's own is nomad/keys.ts's
   const byKey = useRef(handleGripClick);

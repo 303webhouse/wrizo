@@ -5,7 +5,7 @@ import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { useTheme, type ThemeId } from '../store/theme';
 import { TypeControl, type TypeControlProps } from './TypeControl';
 import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
-import { edgeHere, useEdgeSquare } from '../store/pageEdge';
+import { edgeHere, lastMenu, noteLastMenu, useEdgeSquare } from '../store/pageEdge';
 import { useRailNames } from '../reorg/railNames';
 import { EdgeHandleMark, PageEdge } from '../reorg/edge/PageEdge';
 import { useWritingSettings, setWritingSettings } from '../store/writingSettings';
@@ -271,7 +271,10 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // where the focus stood when she closed it, read BEFORE anything moves it: 'words' (her caret is live, left alone), 'drawer' (on the grip or a control of this menu, which is going away), 'away' (elsewhere)
   const byHandRef = useRef<'words' | 'drawer' | 'away' | null>(null);
   const markByHand = () => { const a = document.activeElement; byHandRef.current = a?.classList.contains('forward-only-editor') ? 'words' : a && rootRef.current?.contains(a) ? 'drawer' : 'away'; };
-  const toggleOpen = () => { markByHand(); setOpen(o => !o); };
+  // THE EDGE: opened for the first time on this Page, it opens on the menu last used on this side (store/pageEdge.ts); Ink is a pen in the hand, never picked up by itself
+  const openedHere = useRef(open);
+  const toLast = useRef<() => void>(() => undefined);
+  const toggleOpen = () => { markByHand(); if (!open && !openedHere.current) toLast.current(); setOpen(o => !o); };
   const wasOpenRef = useRef(open);
   useEffect(() => {
     const was = wasOpenRef.current;
@@ -440,6 +443,9 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
     if (edgeRow.value !== id) edgeRow.onChange(id);
     setOpen(true);
   };
+  toLast.current = () => { const id = lastMenu('left'); if (edgeRow && id !== edgeRow.value && id !== 'ink' && edgeRow.items.some((i) => i.id === id && !i.disabled)) edgeRow.onChange(id); };
+  const edgeValue = edgeRow?.value;
+  useEffect(() => { if (!open || !edgeValue) return; openedHere.current = true; noteLastMenu('left', edgeValue); }, [open, edgeValue]);
   // openMenuAt (store/menusDrawers.ts): the row as it stands on this surface, at the tab asked for; a tab that is not here, or is greyed, opens nothing
   const rowNow = useRef<DrawerTabsConfig<string> | undefined>();
   rowNow.current = (edgeRow ?? frontTabs ?? arborTabs ?? sideTabs) as DrawerTabsConfig<string> | undefined;

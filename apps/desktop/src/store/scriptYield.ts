@@ -27,6 +27,7 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
     const narrow = col.offsetWidth;
     for (const v of ['--wz-script-give', '--wz-script-half-l', '--wz-front-yield']) stage.style.removeProperty(v);
     stage.removeAttribute('data-yield');
+    stage.removeAttribute('data-menu-over');
     // every measure of the sheet follows its width, so a scroll she moved herself scales with it
     cap.scrollTop = untouched && place.current ? place.current.rest : narrow > 0 ? cap.scrollTop * ((narrow + given.current) / narrow) : cap.scrollTop;
     given.current = 0;
@@ -79,9 +80,11 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
           stage.style.setProperty('--wz-script-half-l', `${half.toFixed(2)}px`);
           stage.style.setProperty('--wz-front-yield', `${room}px`);
           stage.setAttribute('data-yield', 'l');
+          stage.toggleAttribute('data-menu-over', onePanelAt(window.innerWidth) && edgeHere(document.documentElement.getAttribute('data-theme')));   // as a prose Page's (DeskFrame.tsx)
         } else {
           for (const v of ['--wz-script-give', '--wz-script-half-l', '--wz-front-yield']) stage.style.removeProperty(v);
           stage.removeAttribute('data-yield');
+          stage.removeAttribute('data-menu-over');
         }
       };
       if (give === given.current) set();

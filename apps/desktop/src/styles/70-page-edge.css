@@ -2,7 +2,7 @@
    pointer, squares that touch each other and the Page; the open menu beyond them, away from the Page, with its word and its × at its head. The words, the order and the places are one for every look: only the last three
    parts of this sheet, a look each, choose colors. Every box here also carries older sheets' rules (the handle, the tab row, the drawer), some with an id in them: hence the two :not(#_) at the head of each line.
    Nomad has no data-edge and no .wz-pe, so nothing here reaches it. page-edge-dec25.mjs */
-:root:not(#_):not(#_) [data-edge]{ --pe-top:18px; --pe-head-top:24px; --pe-face:var(--font-prose); --pe-ground:var(--chrome-surface); --pe-line:var(--ink-border); --pe-ink:var(--text-mid); --pe-on:#E9EBEC; --pe-on-ink:#14171A; --pe-menu:var(--ink-800); }
+:root:not(#_):not(#_) [data-edge]{ --pe-top:18px; --pe-head-top:24px; --pe-face:var(--font-contentLabel); --pe-ground:var(--chrome-surface); --pe-line:var(--ink-border); --pe-ink:var(--text-mid); --pe-on:#E9EBEC; --pe-on-ink:#14171A; --pe-menu:var(--ink-800); }
 
 /* the icons */
 :root:not(#_):not(#_) .wz-pe{ position:absolute; top:var(--pe-top); z-index:6; width:var(--wz-edge-w); pointer-events:none; }
@@ -22,7 +22,7 @@
 :root:not(#_):not(#_) .wz-pe .wz-drawer-tab:is([data-disabled='true'], [data-locked='true']){ opacity:.45; cursor:default; }
 :root:not(#_):not(#_) .wz-pe-mark{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; }
 :root:not(#_):not(#_) .wz-pe-mark svg{ display:block; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linejoin:round; stroke-linecap:round; }
-:root:not(#_):not(#_) .wz-pe-aa::before{ content:'Aa'; font:700 15px/19px Georgia, 'Times New Roman', serif; letter-spacing:0; }
+:root:not(#_):not(#_) .wz-pe-aa::before{ content:'Aa'; font:700 16px/19px var(--pe-face); letter-spacing:0; }   /* in the look's own letters */
 /* the word: beside the icon under the pointer, away from the Page; under it when names stand on the icons */
 :root:not(#_):not(#_) .wz-pe-name{ position:absolute; top:50%; translate:0 -50%; box-sizing:border-box; padding:9px 18px; background:var(--pe-ground); box-shadow:inset 0 0 0 1px var(--pe-line); color:var(--text-hi); -webkit-text-fill-color:currentColor; font-size:13px; line-height:16px; opacity:0; pointer-events:none; transition:opacity .12s ease; }
 :root:not(#_):not(#_) .wz-pe--left .wz-pe-name{ right:calc(100% + 12px); }
@@ -50,6 +50,9 @@
 /* they go with the bars while she writes, and the handle can still be pressed where it stands */
 :root:not(#_):not(#_) .desk-frame[data-writing='true'] [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip){ opacity:var(--fade-min, .08); transition:opacity var(--fade-dur, 1.2s) ease; }
 
+/* on a laptop the open Front menu lies over the rail's side, and is the upper one while it is open (components/DeskFrame.tsx and store/scriptYield.ts mark the stage; the rail is z-index 1, 13-desk-frame.css) */
+:root:not(#_):not(#_) .desk-frame-stage[data-menu-over]{ z-index:2; }
+
 /* the menu beyond the icons: no outline, one step off the room */
 :root:not(#_):not(#_) .wz-sliver[data-edge] .wz-sliver-panel{ left:auto; right:var(--wz-edge-w); }
 :root:not(#_):not(#_) .desk-frame-tutor-panel-anchor[data-edge] .wz-tutor-panel{ left:0; }
@@ -71,12 +74,11 @@
 :root:not(#_):not(#_)[data-theme='plateau'] [data-edge]{ --pe-face:var(--arbor2-chrome-face, var(--font-prose)); --pe-menu:var(--chrome-surface); --pe-green:#56632E; --pe-red:#9A352A; --pe-blue:#7E9FC4; }
 :root:not(#_):not(#_)[data-theme='plateau'][data-tc-tabs] [data-edge]{ --pe-green:var(--tc-tab); --pe-red:var(--tc-tab); --pe-blue:var(--tc-tab); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pe .wz-drawer-tabs{ gap:4px; background:none; box-shadow:none; }
-:root:not(#_):not(#_)[data-theme='plateau'] .wz-pe .wz-drawer-tab{ background:var(--pe-cloth); color:#F4ECDD; }
+:root:not(#_):not(#_)[data-theme='plateau'] .wz-pe .wz-drawer-tab.wz-drawer-tab, :root:not(#_):not(#_)[data-theme='plateau'] .wz-pe .wz-drawer-tab.wz-drawer-tab:is(:hover, :focus-visible, [data-on]){ background:var(--pe-cloth); color:var(--pe-thread, #F4ECDD); }   /* cream on green and red, dark on blue, open or not (Fable, Dec 25, 2:59 am) */
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pe .wz-drawer-tab:is(#wz-sliver-tab-text, #wz-tutor-tab-tutor, #wz-tutor-tab-export){ --pe-cloth:var(--pe-green); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pe .wz-drawer-tab:is(#wz-sliver-tab-names, #wz-sliver-tab-ink, #wz-sliver-tab-figures, #wz-tutor-tab-plan){ --pe-cloth:var(--pe-red); }
-:root:not(#_):not(#_)[data-theme='plateau'] .wz-pe .wz-drawer-tab:is(#wz-sliver-tab-parts, #wz-tutor-tab-links){ --pe-cloth:var(--pe-blue); color:#16100A; }
-:root:not(#_):not(#_)[data-theme='plateau'][data-tc-tabs] .wz-pe .wz-drawer-tab.wz-drawer-tab{ color:var(--tc-tab-ink); }
-:root:not(#_):not(#_)[data-theme='plateau'] .wz-pe .wz-drawer-tab.wz-drawer-tab:is(:hover, :focus-visible, [data-on]){ background:var(--pe-cloth); }
+:root:not(#_):not(#_)[data-theme='plateau'] .wz-pe .wz-drawer-tab:is(#wz-sliver-tab-parts, #wz-tutor-tab-links){ --pe-cloth:var(--pe-blue); --pe-thread:#16100A; }
+:root:not(#_):not(#_)[data-theme='plateau'][data-tc-tabs] .wz-pe .wz-drawer-tab.wz-drawer-tab{ --pe-thread:var(--tc-tab-ink); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pe[data-open='true'] .wz-drawer-tab:not([data-on='true']):not(:hover){ filter:brightness(.88); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pe-name{ background:var(--chrome-surface); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pe[data-named] .wz-pe-name{ background:none; }
@@ -89,7 +91,7 @@
 :root:not(#_):not(#_)[data-theme='plateau'] [data-edge] .wz-drawer-slide{ border:1px solid var(--pe-tone) !important; border-top-width:5px !important; }
 
 /* FLUX: the board's own black, a cyan line; the open one lit */
-:root:not(#_):not(#_)[data-theme='flux'] [data-edge]{ --pe-face:var(--font-contentLabel); --pe-ground:#04141A; --pe-line:var(--f3-box-edge, #1F4A52); --pe-on:var(--flux-glow); --pe-on-ink:#04141A; --pe-menu:#071C23; }
+:root:not(#_):not(#_)[data-theme='flux'] [data-edge]{ --pe-ground:#04141A; --pe-line:var(--f3-box-edge, #1F4A52); --pe-on:var(--flux-glow); --pe-on-ink:#04141A; --pe-menu:#071C23; }
 :root:not(#_):not(#_)[data-theme='flux'] [data-edge] .wz-tutor-panel{ background:none; }
 :root:not(#_):not(#_)[data-theme='flux'] [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel)::before, :root:not(#_):not(#_)[data-theme='flux'] [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel)::after{ content:none !important; }
 :root:not(#_):not(#_)[data-theme='flux'] [data-edge] .wz-drawer-slide{ background-image:none; }
