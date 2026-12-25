@@ -80,7 +80,9 @@ await withHarness(async (app) => {
     worn = await open(app, 'pg-1');
     //> const boards = await press(app, '[data-reorg-rail] [data-category="plan"]', 1100);
     // SUPERSEDED (FIX, Dec 25: the menu review's piece E - the Boards tab is the list, whose + New makes a Board at once; the dialog that asks stands in her Project's own list, opened from its box)
-    await app.evalJs("(() => { const W = window; const has = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').some((e) => e.id === 'pg-2'); if (!has) { const d = W.wrizoCreateDrawer('Board drawer'); const p = W.wrizoCreateBinder('A Doc', 'book', d.id); W.wrizoCreateJournalPage({ id: 'pg-2', text: 'A page in a Project', projectId: p.id, origin: 'project', source: 'page' }); W.wrizoFlushNow(); } return null; })()"); await open(app, 'pg-2', { room });
+    // SUCCESSOR (POLISH, Dec 25: `room` is no name in this file, so the run stopped here and read nothing after it). The call as it stood, on the line below's tail:
+    //> await open(app, 'pg-2', { room });
+    await app.evalJs("(() => { const W = window; const has = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').some((e) => e.id === 'pg-2'); if (!has) { const d = W.wrizoCreateDrawer('Board drawer'); const p = W.wrizoCreateBinder('A Doc', 'book', d.id); W.wrizoCreateJournalPage({ id: 'pg-2', text: 'A page in a Project', projectId: p.id, origin: 'project', source: 'page' }); W.wrizoFlushNow(); } return null; })()"); await open(app, 'pg-2');
     const boards = await press(app, '[data-reorg-rail] .wz-reorg-where-item', 1100);
     //> const door = await press(app, '.wz-cascade-panel .wz-cascade-action-door', 1100);
     const door = await press(app, '.wz-reorg-list [data-new="board"]', 1100);
