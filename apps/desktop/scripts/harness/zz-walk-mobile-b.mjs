@@ -414,6 +414,30 @@ await step('C4 the computer after the phone\'s marks; then the big screen', asyn
   await pc.metrics(1366, 768);
 });
 
+await step('P12 the phone: Plan, Notes, Show', async () => {
+  await phone.press({ sel: '[data-view=plan]' }); await phone.shot('doc-plan');
+  await phone.press({ sel: '[data-view=assets]' }); await phone.shot('doc-notes');
+  await phone.press({ sel: '[data-view=read]' });
+  await phone.press({ sel: '[data-mc-show]' }, 1500); await phone.shot('show-picker');
+  log('   phone buttons: ' + (await phone.names()).join(' | '));
+  await phone.press({ text: 'Start' }, 2500) || await phone.press({ sel: '.mc-body .mc-btn.mc-solid' }, 2500);
+  await phone.shot('show-reader');
+  log('   phone buttons: ' + (await phone.names()).join(' | '));
+  await phone.ev('history.back()'); await sleep(1500); await phone.shot('after-show-back');
+});
+
+await step('C5 the computer: leave Free Write and look for the phone\'s marks', async () => {
+  await pc.ev(`location.hash = '#/journal'`); await sleep(1500);
+  await pc.press({ text: 'PAGES' }, 1800);
+  await pc.press({ text: 'The keeper' }, 3000);
+  await pc.shot('keeper-reopened');
+  log('   pc buttons: ' + (await pc.names()).slice(0, 40).join(' | '));
+  if (await pc.press({ text: 'Leave Free Write' }, 3000)) await pc.shot('keeper-draft');
+  log('   marks on the computer\'s page: ' + JSON.stringify(await pc.ev(`[...document.querySelectorAll('[class*="wz-mk-"]')].map((e) => e.textContent).slice(0, 6)`)));
+  await pc.press({ text: 'Notes' }, 1800); await pc.shot('keeper-notes-menu');
+  await pc.metrics(2560, 1250); await sleep(2500); await pc.shot('keeper-2560'); await pc.metrics(1366, 768);
+});
+
 for (const d of [phone, pc]) await d.shot('end');
 log('\nthe server said:\n' + readFileSync(path.join(OUT, 'server.txt'), 'utf8').split('\n').filter((l) => /error|warn|fail/i.test(l)).slice(0, 20).join('\n'));
 for (const c of children) { try { c.kill('SIGKILL'); } catch {} }
