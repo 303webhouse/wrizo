@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-04-01T00:00:00.000Z', FRAMES = process.env.WS_FRAMES || '';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-04-01T00:00:00.000Z', FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 if (FRAMES) fs.mkdirSync(FRAMES, { recursive: true });
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${J(got).slice(0, 700)}`}`); };
@@ -76,8 +76,9 @@ try {
         await put('Ninth'); await press('.board-popup-dock [data-aa-row] [data-size="h1"]'); const h2 = await see();
         ok(`${tag} CT3 the big Aa makes her line a heading and wears its line; the plain Aa takes it off`, /^# The Ninth Boat/.test(h.text || '') && h.aa === 'h1' && /^The Ninth Boat/.test(p.text || '') && p.aa === 'para' && /^# /.test(h2.text || ''), { h: [h.text?.slice(0, 20), h.aa], p: [p.text?.slice(0, 20), p.aa], again: h2.text?.slice(0, 20) });
 
-        await put('time', true); await press('.board-popup-dock [data-eight] [aria-label="Bold"]'); const b = await see();
-        ok(`${tag} CT4 B marks the highlighted word, and B is lit`, (b.text || '').includes('**time**') && b.on.includes('Bold'), { text: b.text, on: b.on });
+        // the buttons' names carry their keys, "Bold (Ctrl+B)"
+        await put('time', true); await press('.board-popup-dock [data-eight] [aria-label^="Bold"]'); const b = await see();
+        ok(`${tag} CT4 B marks the highlighted word, and B is lit`, (b.text || '').includes('**time**') && b.on.some((n) => n.startsWith('Bold')), { text: b.text, on: b.on });
 
         await put('left'); await press('.board-popup-dock [data-font-line] .wz-type-face'); const list = await ev("(() => [...document.querySelectorAll('.board-popup-dock [data-font-line] .wz-type-row')].map((r) => [r.textContent.trim(), r.getAttribute('data-sample')]))()"); await shot(name('faces'));
         const idx = (list || []).findIndex(([n]) => n === 'Courier Prime');
@@ -90,9 +91,9 @@ try {
         await put('left'); const before = await see(); await press('.board-popup-dock [data-font-line] .wz-type-step', 1, 900); const after = await see();
         ok(`${tag} CT6 + sizes the whole Card when nothing is highlighted`, after.fs > before.fs, [before.fs, after.fs]);
 
-        const bp = await rectOf('.board-popup-dock [data-eight] [aria-label="Italic"]'); if (bp) { await app.mouseMove(bp.x, bp.y); await sleep(500); }
+        const bp = await rectOf('.board-popup-dock [data-eight] [aria-label^="Italic"]'); if (bp) { await app.mouseMove(bp.x, bp.y); await sleep(500); }
         const tip = await ev("document.querySelector('[data-ink-pop]')?.textContent || ''");
-        ok(`${tag} CT7 a picture names itself under the pointer`, tip === 'Italic', tip);
+        ok(`${tag} CT7 a picture names itself under the pointer`, !!bp && tip.startsWith('Italic'), { at: bp, tip });
 
         await esc(); const drawn = await ev("(() => { const e = document.querySelector('[data-box-id=\"boat\"]'); return { h1: !!e?.querySelector('.md-h1'), popup: !!document.querySelector('.board-popup') }; })()");
         ok(`${tag} CT8 the Board behind draws her heading`, drawn.h1 && !drawn.popup, drawn);
