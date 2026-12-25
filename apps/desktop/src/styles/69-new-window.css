@@ -36,7 +36,10 @@
 .wz-new-found li > button, .wz-new-list li > button{ flex:1 1 auto; min-width:0; }
 .wz-new .reorg-preset-note{ flex:none; margin-right:8px; }
 .wz-new .reorg-preset-note .wz-drawer-note-pop{ position:fixed; right:auto; z-index:5; }
-.wz-new-recent h3{ margin:0 14px 4px; font-family:var(--font-contentLabel); font-size:13px; font-weight:400; color:var(--text-mid); text-transform:none; letter-spacing:normal; }
+.wz-new .wz-new-every h3{ margin:0 14px 4px; font-family:var(--font-contentLabel); font-size:13px; font-weight:400; color:var(--text-mid); text-transform:none; letter-spacing:normal; break-after:avoid; }
+.wz-new-groups{ columns:3 300px; column-gap:24px; }
+.wz-new-groups section{ margin-bottom:18px; }
+.wz-new-groups .wz-new-found{ columns:auto; }
 .wz-new-recent{ margin-bottom:12px; }
 .wz-new .wz-new-found button{ display:flex; align-items:center; justify-content:space-between; gap:12px; break-inside:avoid; }
 .wz-new-found button i{ font-style:normal; color:var(--text-mid); font-size:13px; }

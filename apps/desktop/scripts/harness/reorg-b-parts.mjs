@@ -121,10 +121,14 @@ await withHarness(async (app) => {
   // ids.links && !!k1 && /^Standard\b/.test(k1.kind || '') && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections (4)' && k1.kindAbove, { ids, k1 });
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> ok('K1 BUILD: "Sections (4)" heads the tab with a Presets button on it, a closed toggle; no box',
-  ok('K1 [successor] BUILD: "Sections (4)" heads the tab; the one + ("More to Add") is a closed toggle; no box',
+  // SUPERSEDED (PRESETS-B, Dec 25: the heading is "Sections", with no count (Fable, Dec 25, 1:42 am)). As it stood:
+  //> ok('K1 [successor] BUILD: "Sections (4)" heads the tab; the one + ("More to Add") is a closed toggle; no box',
+  ok('K1 [successor 2] BUILD: "Sections" heads the tab; the one + ("More to Add") is a closed toggle; no box',
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> ids.links && !!k1 && /^Presets\b/.test(k1.kind || '') && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections (4)', { ids, k1 });
-    ids.links && !!k1 && k1.kind === 'More to Add' && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections (4)', { ids, k1 });
+    // SUPERSEDED (PRESETS-B, Dec 25: the heading is "Sections", with no count (Fable, Dec 25, 1:42 am)). As it stood:
+    //> ids.links && !!k1 && k1.kind === 'More to Add' && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections (4)', { ids, k1 });
+    ids.links && !!k1 && k1.kind === 'More to Add' && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections', { ids, k1 });
 
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> await app.evalJs(`(() => { const k = ${L}?.querySelector('[data-doc-kind]'); if (k) { k.focus(); k.click(); } return null; })()`); await sleep(300);

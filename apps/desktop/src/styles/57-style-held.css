@@ -74,3 +74,11 @@
 /* NOMAD: a typed tab has no folds, so its Font heading is a word as Format's and Lines' are, laid out too (nomad-glyphs.css drew his glyph for the fold and took the word away) */
 :root[data-nomad][data-theme='nomad']:not(#_):not(#_) .wz-sliver-body[data-typed] > .wz-sliver-type > .wz-sliver-h{ font-size:round(nearest, calc(11px + 1.5px * var(--wz-t, 0)), .5px) !important; letter-spacing:2px; }
 :root[data-nomad][data-theme='nomad']:not(#_):not(#_) .wz-sliver-body[data-typed] > .wz-sliver-type > .wz-sliver-h::before{ content:none; display:none; }
+
+/* THE SECTIONS TAB IN THE NEW MENUS' LETTERS (Fable, Dec 25, 1:42 am: "the same letter as above, no line round the list of special Sections, and "SECTIONS (1)" is just "Sections"). One quiet heading in Title Case; in
+   Machina every row, button and line speaks IBM Plex Sans, the typewriter letter stays for numbers and counts; the list behind the + has no line round it and keeps one line, over From a Preset */
+:root[data-theme]:not(#_) .reorg-parts .reorg-parts-headrow .reorg-parts-head{ font-family:var(--font-contentLabel); font-size:13px; font-weight:400; letter-spacing:normal; text-transform:none; }
+:root[data-theme='machina']:not(#_) .reorg-parts, :root[data-theme='machina']:not(#_) .reorg-parts :is(button, input, textarea, label, div, li, p, span){ font-family:var(--font-contentLabel); }
+:root[data-theme='machina']:not(#_) .reorg-parts :is(.reorg-parts-num, .reorg-parts-words, .reorg-scene-num, .reorg-scene-fold-n, [data-scene-num], [data-scene-page], [data-scenes-total], .reorg-dockind-count){ font-family:var(--font-chromeLabel, monospace); }
+:root[data-theme]:not(#_) .reorg-parts .reorg-dockind-menu{ border:0; box-shadow:0 10px 30px rgba(0,0,0,.35); }
+:root[data-theme]:not(#_) .reorg-parts .reorg-dockind-group + .reorg-dockind-group{ border-top:0; margin-top:6px; padding-top:0; }

@@ -560,7 +560,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     <section ref={listRef} className="reorg-parts" data-reorg-parts data-script-scenes={scriptList ? '' : undefined} data-one-act={scriptList && parts.filter((p) => p.kind === 'script').length === 1 ? '' : undefined} aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
       {/* ONE PLUS (the menu review, piece F): New Section, with the special ones and From a Preset behind the mark beside it (./DocKindMenu.tsx). The heading is a heading */}
       <div className="reorg-parts-headrow">
-        {scriptList ? <div className="reorg-parts-head">{t('scriptScenesCol')} <span data-scenes-total="">{numbers.size}</span></div> : <div className="reorg-parts-head">{fill(t('reorgPartsHead'), { n: parts.length })}</div>}
+        {scriptList ? <div className="reorg-parts-head">{t('scriptScenesCol')} <span data-scenes-total="">{numbers.size}</span></div> : <div className="reorg-parts-head">{t('sectionsHeading')}</div>}
       </div>
       {tools && !scriptList && (
         <div className="reorg-parts-tools" data-parts-tools>

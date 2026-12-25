@@ -174,10 +174,14 @@ await withHarness(async (app) => {
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> ok('AF4 [successor 2] SECTIONS: "Sections (3)" with its Presets button, "New Section" with "Special Sections" beside it, Structure closed by default',
   const plus = await app.evalJs("(() => { const b = document.querySelector('.wz-sliver-panel [data-doc-menu-item=special]'); return b ? { label: b.getAttribute('aria-label'), open: b.getAttribute('aria-expanded') } : null; })()");
-  ok('AF4 [successor 3] SECTIONS: "Sections (3)", "New Section" with the one + beside it ("More to Add"), no Presets or Special Sections button, Structure closed by default',
+  // SUPERSEDED (PRESETS-B, Dec 25: the heading is "Sections", with no count (Fable, Dec 25, 1:42 am)). As it stood:
+  //> ok('AF4 [successor 3] SECTIONS: "Sections (3)", "New Section" with the one + beside it ("More to Add"), no Presets or Special Sections button, Structure closed by default',
+  ok('AF4 [successor 4] SECTIONS: the heading "Sections", "New Section" with the one + beside it ("More to Add"), no Presets or Special Sections button, Structure closed by default',
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> !!sec && sec.kind === 'Presets' && sec.head === 'Sections (3)' && sec.fresh === 'New Section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3 && special === 'Special Sections', { sec, special });
-    !!sec && sec.kind === null && sec.head === 'Sections (3)' && sec.fresh === 'New Section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3 && !!plus && plus.label === 'More to Add' && plus.open === 'false', { sec, plus });
+    // SUPERSEDED (PRESETS-B, Dec 25: the heading is "Sections", with no count (Fable, Dec 25, 1:42 am)). As it stood:
+    //> !!sec && sec.kind === null && sec.head === 'Sections (3)' && sec.fresh === 'New Section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3 && !!plus && plus.label === 'More to Add' && plus.open === 'false', { sec, plus });
+    !!sec && sec.kind === null && sec.head === 'Sections' && sec.fresh === 'New Section' && !!sec.structure && sec.structure.open === 'false' && sec.structure.hidden === true && sec.rows === 3 && !!plus && plus.label === 'More to Add' && plus.open === 'false', { sec, plus });
 
   // AF5: tags, tint, chosen row, by night and by day, measured from the drawn colours
   const measure = (room) => `(() => { ${PARSE} ${ratioJs}

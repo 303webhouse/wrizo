@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { DECKS } from '../../decks/library';
 import { PRESETS } from '../docKinds';
-import { DOOR_FAMILY, DOOR_LISTS, libraryItems, searchLibrary, type FamilyId } from '../doors/doorData';
+import { DOOR_LISTS, libraryItems, searchLibrary, type FamilyId } from '../doors/doorData';
 import { useMyPresets } from '../backMenu/myPresets';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
 import { makeBoardFromPreset, useMyBoardPresets } from '../backMenu/myBoardPresets';
@@ -39,7 +39,13 @@ const BOARD_KINDS: readonly { id: 'cards' | 'map' | 'timeline' | 'family' | 'sto
 ];
 const POEMS: readonly string[] = ['poem', 'poetry-collection'];
 const listOf = (tile: Tile): readonly string[] => (tile === 'poem' ? POEMS : tile === 'story' || tile === 'script' || tile === 'paper' || tile === 'work' ? DOOR_LISTS[tile] : []);
-const familyOfTile = (tile: Tile): FamilyId | null => (tile === 'poem' ? 'poetry' : tile === 'story' || tile === 'script' || tile === 'paper' || tile === 'work' ? DOOR_FAMILY[tile] : null);
+// EVERY PRESET BY FAMILY, under the doors' own names (Fable, Dec 25, 1:42 am: "Story, Script, Poem, Paper, Work, Board, by name inside each; typing in the box gives one flat list"). Each door takes these of the library's families; every Board stands under Board
+type Group = 'story' | 'script' | 'poem' | 'paper' | 'work' | 'board';
+const GROUPS: readonly { id: Group; word: DeskTermId; families: readonly FamilyId[] }[] = [
+  { id: 'story', word: 'doorStory', families: ['fiction', 'nonfiction', 'game'] }, { id: 'script', word: 'doorScript', families: ['script'] }, { id: 'poem', word: 'nwPoem', families: ['poetry'] },
+  { id: 'paper', word: 'doorPaper', families: ['academic'] }, { id: 'work', word: 'doorWork', families: ['business', 'journalism'] }, { id: 'board', word: 'nwBoard', families: [] },
+];
+const groupOf = (x: { kind: string; family: FamilyId | null }): Group => (x.kind === 'deck' ? 'board' : GROUPS.find((g) => x.family !== null && g.families.includes(x.family))?.id ?? 'story');
 const fill = (s: string, vals: Record<string, string>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => vals[k] ?? m);
 const Art = ({ d, size = 30 }: { d: string; size?: number }) => <svg viewBox="0 0 28 28" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={d} /></svg>;
 
@@ -51,17 +57,16 @@ function Window({ ask }: { ask: NewAsk }) {
   const [view, setView] = useState<'tiles' | 'every' | 'guide' | 'mine'>('tiles');
   const [open, setOpen] = useState<Tile | 'place' | null>(null);
   const [query, setQuery] = useState('');
-  const [family, setFamily] = useState<FamilyId | null>(null);
+  const [only, setOnly] = useState<Group | null>(null);   // a tile's "More…" shows its own family alone
   const mine = useMyPresets(), myBoards = useMyBoardPresets();
   const mineCount = mine.length + myBoards.length;
   const projects = useMemo(() => railProjects(''), []);
   const placeName = place === null ? t('nwOnItsOwn') : projects.find((p) => p.id === place)?.name ?? t('reorgUntitled');
   const items = useMemo(() => libraryItems(t, DECKS), [t]);
-  // by name, so a long list can be run down with the eye; a search keeps its own order of nearness
-  const found = useMemo(() => {
-    const all = query.trim() ? searchLibrary(items, query) : [...items].sort((a, b) => a.name.localeCompare(b.name));
-    return family && !query.trim() ? all.filter((x) => x.family === family) : all;
-  }, [items, query, family]);
+  // nothing typed: by family, by name inside each. Typed: one flat list, nearest first
+  const found = useMemo(() => (query.trim() ? searchLibrary(items, query) : []), [items, query]);
+  const groups = useMemo(() => (query.trim() ? [] : GROUPS.filter((g) => !only || g.id === only)
+    .map((g) => ({ g, rows: items.filter((x) => groupOf(x) === g.id).sort((a, b) => a.name.localeCompare(b.name)) })).filter((x) => x.rows.length)), [items, query, only]);
   // two of a name are not the same thing: the Board one says Board and the Plan one Plan, and then the Page one says Page (Fable, Dec 25, 1:15 am); of two presets for a Page, the screen's says Script
   const names = useMemo(() => items.reduce<Record<string, number>>((n, x) => ({ ...n, [x.name]: (n[x.name] ?? 0) + 1 }), {}), [items]);
   const tagOf = (x: (typeof items)[number]): string => (x.kind === 'deck' ? t('nwBoard') : x.kind === 'structure' ? t('nwPlan') : (names[x.name] ?? 0) < 2 ? '' : PRESETS.find((p) => p.id === x.id)?.kind === 'screenplay' ? t('doorScript') : t('nwPage'));
@@ -69,9 +74,10 @@ function Window({ ask }: { ask: NewAsk }) {
   // a preset, a Plan or a Board from the lists: it stands first under Recent next time (the door list's own memory), and a preset keeps its "?" beside it
   const pick = (kind: (typeof items)[number]['kind'], id: string) => made(() => { rememberUsed({ kind, id }); makePreset(making, kind, id); });
   const noteOf = (id: string, name: string) => { const note = PRESET_NOTES[id]; return note ? <PresetNoteButton id={id} name={name} note={note} /> : null; };
-  const row = (x: (typeof items)[number], key: string) => (
+  // under a family's heading only a Plan needs saying; in the flat list, where two of a name stand side by side, each says what it is
+  const row = (x: (typeof items)[number], key: string, tag: string) => (
     <li key={key}>
-      <button type="button" data-new-preset={x.id} onClick={() => pick(x.kind, x.id)}><span>{x.name}</span>{tagOf(x) && <i>{tagOf(x)}</i>}</button>
+      <button type="button" data-new-preset={x.id} onClick={() => pick(x.kind, x.id)}><span>{x.name}</span>{tag && <i>{tag}</i>}</button>
       {x.kind === 'preset' && noteOf(x.id, x.name)}
     </li>
   );
@@ -99,27 +105,38 @@ function Window({ ask }: { ask: NewAsk }) {
     if (id === 'unsure') { setView('guide'); return; }
     made(() => (id === 'blank' ? makeBlank(making) : id === 'script' ? makeScript(making) : id === 'board' ? makeBoard(making, 'cards') : makeTyped(making, id)));
   };
-  const toEvery = (f: FamilyId | null) => { setOpen(null); setFamily(f); setQuery(''); setView('every'); window.setTimeout(() => root.current?.querySelector<HTMLElement>('[data-new-search]')?.focus(), 0); };
+  const toEvery = (g: Group | null) => { setOpen(null); setOnly(g); setQuery(''); setView('every'); window.setTimeout(() => root.current?.querySelector<HTMLElement>('[data-new-search]')?.focus(), 0); };
   const nameOf = (id: string) => PRESETS.find((p) => p.id === id)?.label ?? id;
 
   let body: ReactNode;
   if (view === 'guide') body = <div className="wz-new-guide"><GuidePanel onStart={(p) => made(() => startPick(making, p, false))} onStartGuided={(p) => made(() => startPick(making, p, true))} onClose={() => setView('tiles')} /></div>;
   else if (view === 'every') {
     // what she used lately stands first (rule 1), while she has typed nothing
-    const recent = query.trim() || family ? [] : recentUsed().flatMap((u) => items.filter((x) => x.kind === u.kind && x.id === u.id));
+    const recent = query.trim() || only ? [] : recentUsed().flatMap((u) => items.filter((x) => x.kind === u.kind && x.id === u.id));
     body = (
       <div className="wz-new-every">
-        <input type="search" className="wz-new-search" data-new-search="" value={query} placeholder={t('nwSearch')} aria-label={t('nwSearch')} onChange={(e) => { setFamily(null); setQuery(e.target.value); }} />
+        <input type="search" className="wz-new-search" data-new-search="" value={query} placeholder={t('nwSearch')} aria-label={t('nwSearch')} onChange={(e) => { setOnly(null); setQuery(e.target.value); }} />
         {recent.length > 0 && (
           <div className="wz-new-recent" data-new-recent="">
             <h3>{t('doorRecent')}</h3>
-            <ul className="wz-new-found">{recent.map((x) => row(x, `recent-${x.kind}-${x.id}`))}</ul>
+            <ul className="wz-new-found">{recent.map((x) => row(x, `recent-${x.kind}-${x.id}`, tagOf(x)))}</ul>
           </div>
         )}
-        <ul className="wz-new-found" data-new-found="">
-          {found.map((x) => row(x, `${x.kind}-${x.id}`))}
-          {!found.length && <li className="wz-new-none">{t('nwNothing')}</li>}
-        </ul>
+        {query.trim() ? (
+          <ul className="wz-new-found" data-new-found="">
+            {found.map((x) => row(x, `${x.kind}-${x.id}`, tagOf(x)))}
+            {!found.length && <li className="wz-new-none">{t('nwNothing')}</li>}
+          </ul>
+        ) : (
+          <div className="wz-new-groups" data-new-found="">
+            {groups.map(({ g, rows }) => (
+              <section key={g.id} data-new-group={g.id}>
+                <h3>{t(g.word)}</h3>
+                <ul className="wz-new-found">{rows.map((x) => row(x, `${x.kind}-${x.id}`, x.kind === 'structure' ? t('nwPlan') : ''))}</ul>
+              </section>
+            ))}
+          </div>
+        )}
       </div>
     );
   } else {
@@ -142,7 +159,7 @@ function Window({ ask }: { ask: NewAsk }) {
                   {tile.id === 'board'
                     ? BOARD_KINDS.map((k) => <li key={k.id}><button type="button" data-new-kind={k.id} onClick={() => made(() => makeBoard(making, k.id === 'cards' ? 'cards' : k.id))}>{t(k.word)}</button></li>)
                     : listOf(tile.id).map((id) => <li key={id}><button type="button" data-new-preset={id} onClick={() => pick('preset', id)}>{nameOf(id)}</button>{noteOf(id, nameOf(id))}</li>)}
-                  {tile.id !== 'board' && <li><button type="button" className="wz-new-further" data-new-further={tile.id} onClick={() => toEvery(familyOfTile(tile.id))}>{t('nwMore')}</button></li>}
+                  {tile.id !== 'board' && <li><button type="button" className="wz-new-further" data-new-further={tile.id} onClick={() => toEvery(GROUPS.find((g) => g.id === tile.id)?.id ?? null)}>{t('nwMore')}</button></li>}
                 </ul>
               )}
             </div>

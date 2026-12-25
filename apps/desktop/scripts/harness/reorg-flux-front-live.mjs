@@ -185,7 +185,7 @@ await withHarness(async (app) => {
   ok('FF3 [successor 4] SECTIONS: From a Preset opens in node dress with no Frame row, behind the one + beside New Track: no Presets or Special Sections button',
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> !!menu && doors.list && doors.special === 'Special Sections' && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup, doors });
-    !!menu && doors.list && doors.special === 'More to Add' && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.edge === 'rgb(126, 180, 196)' && menu.w === '1px' && setup === -1, { menu, setup, doors });
+    !!menu && doors.list && doors.special === 'More to Add' && !menu.items.includes('Frame') && menu.bg === 'rgb(4, 20, 26)' && menu.w === '0px' && setup === -1, { menu, setup, doors });
   const inMenu = await app.evalJs(PAGE);
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> await app.evalJs(press('[data-doc-kind]')); await sleep(300);

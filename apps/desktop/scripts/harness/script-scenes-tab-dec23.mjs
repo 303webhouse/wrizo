@@ -162,7 +162,9 @@ await withHarness(async (app) => {
   await open({ prose: true });
   await scenesTab();
   const prose = await tab();
-  ok('ST8 a prose Doc\'s list still reads "Sections (2)" with New Section', !!prose && /^Sections \(2\)$/.test(prose.head) && prose.newSection.some((w) => /New Section/.test(w)) && prose.foot.length === 0, prose);
+  // SUPERSEDED (PRESETS-B, Dec 25: the heading is "Sections", with no count (Fable, Dec 25, 1:42 am)). As it stood:
+  //> ok('ST8 a prose Doc\'s list still reads "Sections (2)" with New Section', !!prose && /^Sections \(2\)$/.test(prose.head) && prose.newSection.some((w) => /New Section/.test(w)) && prose.foot.length === 0, prose);
+  ok('ST8 [successor] a prose Doc\'s list reads "Sections" with New Section', !!prose && prose.head === 'Sections' && prose.newSection.some((w) => /New Section/.test(w)) && prose.foot.length === 0, prose);
 
   const themed = [];
   for (const [theme, width, height] of [['plateau', 2560, 1250], ['flux', 2560, 1250], ['nomad', 2560, 1250], ['machina', 1366, 768], ['nomad', 1366, 768]]) {
