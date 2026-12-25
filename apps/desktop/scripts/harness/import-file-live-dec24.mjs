@@ -113,11 +113,14 @@ await withHarness(async (app) => {
     await press('[data-import-draft]');
     await pick(title);
   };
-  const scoped = async (projectId) => { await ev(`location.hash = '#/project/${projectId}/import'; null`); if (!(await until("!!document.querySelector('[data-import-open]')", 'the screen', 10000))) unreached.push('scoped screen'); await sleep(300); };
+  // (by way of Home: the screen keeps the Project chosen on it for as long as it stays up)
+  const scoped = async (projectId) => { await ev("location.hash = '#/'; null"); await sleep(300); await ev(`location.hash = '#/project/${projectId}/import'; null`); if (!(await until("!!document.querySelector('[data-import-open]')", 'the screen', 10000))) unreached.push('scoped screen'); await sleep(300); };
   const makeNow = async (label = 'made') => { await press('[data-file-go]', 200); if (!(await until("!!document.querySelector('[data-file-done]')", label, 40000))) unreached.push(label); await sleep(400); };
   const inProject = (s, id) => s.entries.filter((e) => e.projectId === id && !e.deletedAt).sort((a, b) => (a.orderIndex ?? 1e9) - (b.orderIndex ?? 1e9) || a.createdAt.localeCompare(b.createdAt));
   const plainPics = (t) => t.replace(/!\[([^\]]*)\]\(file:[^)]*\)\{[^}]*\}/g, '![$1](PICTURE)');
   const names = (want) => want.sections.map((s) => s.name ?? 'Before the first chapter');
+  // the Doc this run's press made: the one that was not there before it (the app keeps Projects of its own)
+  const madeSince = (after, before) => after.projects.find((p) => !p.deletedAt && !before.projects.some((b) => b.id === p.id));
   const livingProjects = (s) => s.projects.filter((p) => !p.deletedAt).length;
   // what stays behind of the sample story, in every kind of file that keeps them: the comments, the text box, the header and footer, and its own fonts
   const BEHIND = ['2 comments', '1 text box', 'the header and footer', 'the file’s own fonts'];
@@ -296,6 +299,7 @@ await withHarness(async (app) => {
   // F12: a novel
   ids = await boot();
   await scoped(ids.auto);
+  const beforeBig = await store();
   await ev("window.__seen = []; new MutationObserver(() => { for (const s of ['[data-file-reading]', '.wz-folder-middle .wz-folder-said']) { const e = document.querySelector(s); if (e && !window.__seen.includes(e.textContent)) window.__seen.push(e.textContent); } }).observe(document.body, { childList: true, subtree: true, characterData: true }); null");
   let t0 = Date.now();
   await give(fix('novel-150000-words.docx'));
@@ -308,7 +312,7 @@ await withHarness(async (app) => {
   const makeMs = Date.now() - t0;
   const seen = await ev('window.__seen');
   const big = await store();
-  const bigDoc = big.projects.find((p) => !p.deletedAt && !String(p.id).startsWith('auto-set-') && p.title !== 'Salt Road');
+  const bigDoc = madeSince(big, beforeBig);
   const bigSecs = bigDoc ? inProject(big, bigDoc.id) : [];
   ok('F12 a 150,000-word novel: read and made quickly, saying how far', novel?.sections.length === 40 && readMs < 15000 && makeMs < 15000 && seen.some((s) => /Reading novel-150000-words\.docx/.test(s)) && seen.some((s) => /Making \d+ of 40/.test(s)) && bigSecs.length === 40,
     { readMs, makeMs, sections: novel?.sections.length, seen: [seen.length, seen.slice(0, 3)], made: bigSecs.length });
@@ -317,11 +321,12 @@ await withHarness(async (app) => {
   // F7: the round trip in the app: the Doc of story.docx out by the Export window, and dropped back
   ids = await boot();
   await scoped(ids.auto);
+  const r0 = await store();
   await give(fix('story.docx'));
   await planReady('round plan');
   await makeNow('round made');
   const r1 = await store();
-  const d1 = r1.projects.find((p) => !p.deletedAt && !String(p.id).startsWith('auto-set-') && p.title !== 'Salt Road');
+  const d1 = madeSince(r1, r0);
   const s1 = d1 ? inProject(r1, d1.id) : [];
   await close();
   await ev(`localStorage.setItem('wrizo-mode-page-' + ${J(s1[0]?.id ?? '')}, 'drafting'); location.hash = '#/page/${s1[0]?.id}'; null`);
@@ -343,7 +348,7 @@ await withHarness(async (app) => {
   const back = await readPlan();
   await makeNow('round made again');
   const r2 = await store();
-  const d2 = r2.projects.find((p) => !p.deletedAt && !String(p.id).startsWith('auto-set-') && p.title !== 'Salt Road' && p.id !== d1?.id);
+  const d2 = madeSince(r2, r1);
   const s2 = d2 ? inProject(r2, d2.id) : [];
   const second = s2.map((e) => ({ name: e.pageSettings?.name ?? null, level: e.pageSettings?.level ?? 0, text: plainPics(e.text) }));
   const before7 = s1.map((e) => ({ name: e.pageSettings?.name ?? null, level: e.pageSettings?.level ?? 0, text: plainPics(e.text) }));
