@@ -22,9 +22,6 @@ export const isListed = (d: DoorId): d is ListedDoor => d in DOOR_LISTS;
 // A family with nothing in it is not shown (NewDoors): nothing of Game and Interactive is in the app yet, and it appears by itself when something is.
 export const FAMILIES = ['fiction', 'script', 'poetry', 'nonfiction', 'academic', 'business', 'journalism', 'game'] as const;
 export type FamilyId = (typeof FAMILIES)[number];
-export const FAMILY_WORD: Record<FamilyId, DeskTermId> = {
-  fiction: 'doorFamFiction', script: 'doorFamScript', poetry: 'doorFamPoetry', nonfiction: 'doorFamNonfiction', academic: 'doorFamAcademic', business: 'doorFamBusiness', journalism: 'doorFamJournalism', game: 'doorFamGame',
-};
 /** "More Stories..." opens More at this family. */
 export const DOOR_FAMILY: Readonly<Record<ListedDoor, FamilyId>> = { story: 'fiction', script: 'script', paper: 'academic', work: 'business' };
 /** Arbor and Flux lead with Fiction, Machina with Academic and Business; the rest keep the approved order. */
