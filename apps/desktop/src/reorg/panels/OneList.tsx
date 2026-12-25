@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import type { CategoryId, CascadeContext } from '../../components/cascade/shared';
 import { openTrashBoard } from '../../components/cascade/shared';
@@ -40,6 +40,9 @@ import { Fold, ICON, Mark, PagesList, Row, fill, newest, useOneWords, useProject
 export type OneTab = 'projects' | 'pages' | 'boards' | 'shelf' | 'trash';
 const CATEGORY: Record<OneTab, CategoryId> = { projects: 'reorg-projects', pages: 'reorg-docs', boards: 'plan', shelf: 'reorg-unfiled', trash: 'trash' };
 const live = (e: JournalEntry): boolean => !e.deletedAt && !e.purgedAt && !getSystemKind(e);
+const LAPTOP = '(max-width: 1599px)';
+const isLaptop = (): boolean => typeof window !== 'undefined' && window.matchMedia(LAPTOP).matches;
+const onLaptop = (changed: () => void): (() => void) => { const m = window.matchMedia(LAPTOP); m.addEventListener('change', changed); return () => m.removeEventListener('change', changed); };
 
 export function OneList({ ctx, at, old }: { ctx: CascadeContext; at: OneTab; old: ReactNode }) {
   const theme = useTheme();
@@ -56,6 +59,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   const here = useWhereSheIs(ctx.subject.entry);
   const { pathname } = useLocation();
   const currentId = ctx.subject.entry.id;
+  const laptop = useSyncExternalStore(onLaptop, isLaptop);   // below 1600 the field says "Find" and the tabs are words without icons (Fable, Dec 25, 4:39 am)
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<Sort>('changed');
   const [openProject, setOpenProject] = useState<string | null | undefined>(undefined);
@@ -142,7 +146,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   return (
     <div className="wz-cascade-panel-body wz-onelist" data-onelist={at} data-theme-list={theme}>
       <div className="wz-one-top">
-        <label className="wz-one-find"><Mark d={ICON.find} /><input type="search" value={q} placeholder={`${t('olFind')}…`} aria-label={t('olFind')} data-one-find="" onChange={(e) => setQ(e.target.value)} onKeyDown={onFindKey} /></label>
+        <label className="wz-one-find"><Mark d={ICON.find} /><input type="search" value={q} placeholder={`${t(laptop ? 'olFindShort' : 'olFind')}…`} aria-label={t('olFind')} data-one-find="" onChange={(e) => setQ(e.target.value)} onKeyDown={onFindKey} /></label>
         {at === 'projects'
           ? <button type="button" className="wz-one-new" data-new="project" onClick={() => setNewTick((n) => n + 1)}><span aria-hidden="true">+</span> {t('nwNew')}</button>
           : <button type="button" className="wz-one-new" data-new="window" onClick={() => askNew()}><span aria-hidden="true">+</span> {t('nwNew')}</button>}
