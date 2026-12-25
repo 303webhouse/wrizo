@@ -59,7 +59,6 @@ const TOUCH_ONLY = '(any-hover: none) and (any-pointer: coarse)';
 const touchOnly = (): boolean => typeof matchMedia === 'function' && matchMedia(TOUCH_ONLY).matches;
 export function menusOnPage(): boolean {
   const v = customValue('nomad', 'menusOnPage');
-  if (typeof document !== 'undefined' && document.documentElement?.hasAttribute?.('data-nomad-land')) return true;   // the land drawn again has no star doors (nomad/newLand.ts): the handles are the doors, whatever was chosen before
   return v === 'on' || (v !== false && touchOnly());
 }
 /** Her act: Menus on the Page on or off. What is kept is only what differs from this screen's own start. */

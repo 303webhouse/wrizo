@@ -584,7 +584,6 @@ export function ModeStage({ mode, words, pageId, surfaceRef, focused, pageTitle,
             ref={surfaceRef}
             className={`mode-page${focused ? ' focused' : ''}`}
             data-page={pageNum}
-            data-nomad-paper={stageTheme === 'nomad' && mode !== 'journal' && mode !== 'drafting' ? '' : undefined}   // Nomad only: Revise keeps its sheet when the land is drawn again (nomad/newLand.ts)
             /* ITEM 121 I3 — which instrument the page currently IS. Additive
                and optional: absent on every host that does not pass it, so the
                attribute simply does not exist on Draft, Revise, the sprint or

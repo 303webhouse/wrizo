@@ -8,10 +8,6 @@ import { paintScaleOf } from './paintScale';
 const PAD = 12;   // px of the sheet left between the line and its edge, so the line is not glued to the edge it was scrolled to
 // The rects below are SCREEN px; the scroller moves in the page's own px. Every distance is divided by the painted scale before it scrolls (store/paintScale.ts, #133).
 
-// NOMAD'S LAND STANDS IN FRONT OF THE PAGE'S FOOT (nomad/newLand.ts; Fable's redraw brief, Dec 25: her words go down behind the crest, "Her cursor never does: the scroller keeps it above 84 percent of the window's height").
-const LAND_FOOT = 0.84;
-const windowFoot = (): number => window.innerHeight * (document.documentElement.hasAttribute('data-nomad-land') && document.documentElement.getAttribute('data-theme') === 'nomad' ? LAND_FOOT : 1);
-
 function scrollerOf(el: HTMLElement): HTMLElement | null {
   for (let p: HTMLElement | null = el.parentElement; p && p !== document.body; p = p.parentElement) {
     const oy = getComputedStyle(p).overflowY;
@@ -46,7 +42,7 @@ export function revealCaret(el: HTMLElement): void {
     const line = caretLine(el);
     if (!line) return;
     const box = scroller.getBoundingClientRect();
-    const top = Math.max(box.top, 0) + PAD, bottom = Math.min(box.bottom, windowFoot()) - PAD;
+    const top = Math.max(box.top, 0) + PAD, bottom = Math.min(box.bottom, window.innerHeight) - PAD;
     if (bottom - top < line.bottom - line.top) return;   // a sheet shorter than one line: nothing sensible to do
     let delta = 0;
     if (line.bottom > bottom) delta = line.bottom - bottom;
@@ -98,7 +94,7 @@ function restOnce(el: HTMLElement): void {
     const line = caretLine(el);
     if (!line) return;
     const box = scroller.getBoundingClientRect();
-    const bottom = Math.min(box.bottom, windowFoot()) - PAD;
+    const bottom = Math.min(box.bottom, window.innerHeight) - PAD;
     // how far from the TOP the page must scroll for the caret's line to show: the scroller may carry a place over from the stage she left (Free Write's landing, the opening cut), so the line's distance below the bottom is added
     // to where the scroller already is. (It was measured as if the scroller sat at 0, and a caret already in view sent the page to the top: page-open-scroll SC3 and flux3-s4b-l4 CLEAR on the J2 tree.) A page that already
     // shows its caret rests on the smallest whole line that still shows it.
