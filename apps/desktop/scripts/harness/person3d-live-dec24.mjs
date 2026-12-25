@@ -42,7 +42,8 @@ await withHarness(async (app) => {
   };
   // the picture as it stands, small: how much of it is drawn, and one number for what it is
   const picture = () => ev(`(() => { const c = document.querySelector('[data-p3-canvas]'); if (!c || !c.width) return null; const s = document.createElement('canvas'); s.width = 160; s.height = 200; const g = s.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 160, 200); const d = g.getImageData(0, 0, 160, 200).data; let on = 0, sum = 0, top = 1, foot = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 40) { on++; if (top === 1) top = Math.floor(i / 640) / 200; if (d[i + 3] > 200) foot = Math.floor(i / 640) / 200; } sum = (sum * 31 + (d[i] >> 3) + (d[i + 1] >> 3) * 33 + (d[i + 2] >> 3) * 1089 + (d[i + 3] >> 6) * 35937) % 1000000007; } return { on: on / 32000, sum, w: c.width, h: c.height, top, foot, fine: c.width / c.clientWidth }; })()`);
-  const settled = async () => { let was = null; for (let i = 0; i < 40; i++) { await sleep(600); const now = await picture(); if (now && was && now.sum === was.sum && now.on > 0) return now; was = now; } return was; };
+  // two pictures alike, and (where it is told what stood there) not the one before the press: a slow machine draws later than it answers (Fable, Dec 24)
+  const settled = async (not) => { let was = null; for (let i = 0; i < 50; i++) { await sleep(600); const now = await picture(); if (now && was && now.sum === was.sum && now.on > 0 && now.sum !== not) return now; was = now; } return was; };
   // what she keeps is written at the pause: sent on first, or a slow machine reads the Card before it (Fable, Dec 24)
   const card = (id = 'maren') => ev(`(() => { window.wrizoFlushNow?.(); const e = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((x) => x.id === 'p3-cast'); const b = e?.boxes.find((x) => x.id === ${J(id)}); return { fields: b?.fields ?? null, text: b?.text ?? null }; })()`);
   const saved = () => ev(`(async () => { await new Promise((r) => setTimeout(r, 800)); window.wrizoFlushNow?.(); return JSON.stringify((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => [e.id, e.text, e.boxes])); })()`);
@@ -112,7 +113,9 @@ await withHarness(async (app) => {
 
   await press('[data-p3-use]', 1200);
   const kept = (await card()).fields?.portrait;
-  const shape = !!kept && kept.e === '' && JSON.stringify(Object.keys(kept).sort()) === '["e","p3"]' && kept.p3.v === 1 && kept.p3.n.length === 80 && kept.p3.n.every((v) => Number.isInteger(v));
+  // SUPERSEDED (Dec 24, L119, the wardrobe: seven rows and four colors after the first eighty numbers), kept verbatim:
+  //>const shape = !!kept && kept.e === '' && JSON.stringify(Object.keys(kept).sort()) === '["e","p3"]' && kept.p3.v === 1 && kept.p3.n.length === 80 && kept.p3.n.every((v) => Number.isInteger(v));
+  const shape = !!kept && kept.e === '' && JSON.stringify(Object.keys(kept).sort()) === '["e","p3"]' && kept.p3.v === 1 && kept.p3.n.length === 91 && kept.p3.n.every((v) => Number.isInteger(v));
   const says = await ev(`document.querySelector('[data-p3-kept]')?.textContent ?? null`);
   await press('[data-p3-undo]', 1200);
   const undone = (await card()).fields?.portrait ?? null;
@@ -170,6 +173,25 @@ await withHarness(async (app) => {
   ok('P11 the one she is making waits for her; the first of the six is hers; the tabs bring the picture near until she picks; a slider is gray until moved and its word puts it back; Keep',
     face.seen === 'head' && skin && rest.seen === 'whole' && rest.moved === false && rest.keep === 'Keep' && shaped.moved === true && shaped.weight === '0.9' && again.weight === '0.9' && again.moved === true && back.weight === '0.9' && put.weight === rest.weight && put.moved === false && stays === 'half' && own === 'true',
     { face, rest, shaped, again, back, put, stays, own });
+  // P14 (the wardrobe, Fable 6:15 pm): Legs and Feet rows; a piece pressed is worn; a row she locked stays through Random Person
+  await press('[data-p3-tab="clothes"]');
+  const bare = await settled();
+  await press('[data-p3-piece="legs:shorts"]'); await press('[data-p3-piece="feet:sandals"]');
+  const dressed = await settled(bare.sum);
+  await press('[data-p3-lock="legs"]'); await press('[data-p3-tint="legs"]'); await press('[data-p3-row="legs"] [data-p3-color="#3f5676"]');
+  await press('[data-p3-tab="people"]'); await press('[data-p3-anyone]', 500);
+  await soft("document.querySelectorAll('[data-p3-one] img').length >= 3", 'six, one locked', 60000);
+  await press('[data-p3-one="1"]', 900);
+  await press('[data-p3-tab="clothes"]');
+  const row = await ev("({ legs: document.querySelector('[data-p3-row=\"legs\"] .wz-p3-chip[aria-pressed=\"true\"]')?.getAttribute('data-p3-piece'), color: document.querySelector('[data-p3-tint=\"legs\"]')?.style.background, lock: document.querySelector('[data-p3-lock=\"legs\"]')?.getAttribute('aria-pressed') })");
+  ok('P14 a piece pressed is worn at once; a row she locked keeps its piece and color through Random Person', bare.sum !== dressed.sum && row.legs === 'legs:shorts' && row.lock === 'true' && /63, 86, 118/.test(row.color ?? ''), { row, drawn: [bare.sum, dressed.sum] });
+  // P15 (the wardrobe's steps three to five): one of the thirteen sets dresses every row at one press; a head piece chosen after it is worn at once
+  await press('[data-p3-chip="space"]', 900);
+  const suit = await settled(dressed.sum);
+  const rows = await ev("['top','back','head','hands'].map((r) => document.querySelector(`[data-p3-row=\\\"${r}\\\"] .wz-p3-chip[aria-pressed=\\\"true\\\"]`)?.getAttribute('data-p3-piece'))");
+  await press('[data-p3-piece="head:crown"]', 900);
+  const crowned = await settled(suit.sum);
+  ok('P15 a set dresses every row at one press; a head piece chosen after it is worn at once', String(rows) === 'top:sweater,back:pack,head:helm,hands:gloves' && suit.sum !== crowned.sum, { rows, drawn: [suit.sum, crowned.sum] });
   await press('[data-who-p3]', 600);
 
   await boot(2560, 1250, 'machina');

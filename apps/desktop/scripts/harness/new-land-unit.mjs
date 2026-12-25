@@ -216,7 +216,9 @@ const ruled = (lines) => {
   //> const loud = early.filter((f) => !(f === 'store/placeSigns.ts' && planOnly));
   //> ok(eager.length === 0 && loud.length === 0, 'N0c [successor] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for the plan of the names, which loads nothing', [...eager, ...loud].join(', '));
   // five small files of studio/map may be loaded plainly, since none of them loads anything but React and types: the plan of the names, the look in force, and the three sets of signs
-  const SMALL = ['zoomPlan.ts', 'looks/names.ts', 'arbor/Sign.tsx', 'flux/Sign.tsx', 'looks/Sign.tsx'];
+  // SUPERSEDED (Fable, Dec 25, the L119 join: a Board draws its map again when the room turns, by useRoomTurns.ts, a few lines that load nothing but React). The former line, verbatim:
+  //>const SMALL = ['zoomPlan.ts', 'looks/names.ts', 'arbor/Sign.tsx', 'flux/Sign.tsx', 'looks/Sign.tsx'];
+  const SMALL = ['zoomPlan.ts', 'looks/names.ts', 'arbor/Sign.tsx', 'flux/Sign.tsx', 'looks/Sign.tsx', 'useRoomTurns.ts'];
   const takes = (f, from) => [...lf(fs.readFileSync(new URL(f, root), 'utf8')).matchAll(/^\s*(?:import|export)(?!\s+type\b)\s[^;]*?from\s+['"]([^'"]+)['"]/gm)].map((m) => m[1]).filter(from);
   const heavy = SMALL.filter((f) => takes('studio/map/' + f, (m) => m !== 'react').length);
   const loud = early.filter((f) => takes(f, (m) => /(studio|\.)\/map\//.test(m)).some((m) => !SMALL.some((small) => m.endsWith('/map/' + small.replace(/\.tsx?$/, '')))));
@@ -231,7 +233,9 @@ const ruled = (lines) => {
   // SUPERSEDED (PRESETS-B, Dec 24: a preset file's Map Board is checked with the land's own readers, and reorg/backMenu/presetFile.ts is loaded only at her press; wave four 5.3). The former line, verbatim:
   //> ok(rest.length === 0 && heavy.length === 0 && outside.length === 0 && loudLand.length === 0, 'N0c [successor 4] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for five small files that load nothing themselves, the zoom-out and the phone\'s land, which are themselves asked for', [...rest, ...heavy, ...outside, ...loudLand].join(', '));
   const loudFile = all.filter((u) => /^\s*(?:import|export)(?!\s+type\b)\s[^;]*from\s+['"][^'"]*\/presetFile['"]/m.test(lf(fs.readFileSync(u, 'utf8')))).map(where), left = rest.filter((f) => f !== 'reorg/backMenu/presetFile.ts');
-  ok(left.length === 0 && heavy.length === 0 && outside.length === 0 && loudLand.length === 0 && loudFile.length === 0, 'N0c [successor 5] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for five small files that load nothing themselves, the zoom-out, the phone\'s land and the preset file\'s reader, which are themselves asked for', [...left, ...heavy, ...outside, ...loudLand, ...loudFile].join(', '));
+  // SUPERSEDED (the same). The former line, verbatim:
+  //>ok(left.length === 0 && heavy.length === 0 && outside.length === 0 && loudLand.length === 0 && loudFile.length === 0, 'N0c [successor 5] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for five small files that load nothing themselves, the zoom-out, the phone\'s land and the preset file\'s reader, which are themselves asked for', [...left, ...heavy, ...outside, ...loudLand, ...loudFile].join(', '));
+  ok(left.length === 0 && heavy.length === 0 && outside.length === 0 && loudLand.length === 0 && loudFile.length === 0, 'N0c [successor 6] nothing else in the app loads them, or the Map Board\'s own studio/map, until it is asked (no plain import), but for six small files that load nothing themselves, the zoom-out, the phone\'s land and the preset file\'s reader, which are themselves asked for', [...left, ...heavy, ...outside, ...loudLand, ...loudFile].join(', '));
 }
 
 // ---- N1 ----

@@ -44,6 +44,8 @@
 .wz-export-copies{ display:flex; flex-direction:column; justify-content:center; gap:14px; }
 /* six ways: the two copies take the row under the cards, side by side (EXPORT, Dec 24) */
 .wz-export-cards--page .wz-export-copies{ grid-column:1 / -1; flex-direction:row; justify-content:flex-start; }
+/* (EXPORT, Dec 25) a screenplay's window has the two as well: under four cards they take the row, and beside three they stand in the fourth place */
+.wz-export-cards--script .wz-export-copies:nth-child(odd){ grid-column:1 / -1; flex-direction:row; justify-content:flex-start; }
 .wz-export-btn{ display:inline-flex; align-items:center; justify-content:center; gap:10px; height:var(--sz-btn-h); padding:0 16px; box-sizing:border-box; background:color-mix(in srgb, var(--text-hi) 9%, transparent); border:1px solid var(--ink-border); color:var(--text-hi); font:inherit; font-size:var(--sz-btn-words); white-space:nowrap; cursor:pointer; }
 /* what goes out and how: folds, the Sections with their grips and ticks, the Page's own settings, what the way does with them */
 /* (the h3 named here: a bare class loses to `.wz-export h3` above, and the head then sits on the row before it) */
@@ -90,6 +92,10 @@
 .wz-export-see{ display:flex; flex-direction:column; align-items:center; gap:14px; }
 .wz-export-preview{ flex:0 1 648px; min-height:0; width:100%; display:flex; justify-content:center; }
 .wz-export-sheet{ height:100%; max-width:100%; aspect-ratio:612 / 792; box-shadow:0 2px 14px rgba(0,0,0,.35); }
+/* a comic page or a piece of the strip, as it will be in the file (PRESETS-B) */
+.wz-export-comic{ max-height:100%; max-width:100%; object-fit:contain; align-self:center; background:#fff; box-shadow:0 2px 14px rgba(0,0,0,.35); }
+/* five ways on a Board of comic pages: on a low screen the cards stand shorter, as This Page's do */
+@media (max-height:900px){ .wz-export-cards--board .wz-export-card{ height:140px; } }
 .wz-export-sheet text{ font-family:'Courier Prime', monospace; fill:#161616; }
 .wz-export-sheet line{ stroke:#161616; stroke-width:.7; }
 .wz-export-word{ box-sizing:border-box; overflow:hidden; padding:8% 10%; background:#fbfbf8; color:#1a1a1a; font-size:9px; line-height:1.6; }
@@ -309,6 +315,9 @@
 :root[data-theme='nomad'] .wz-export-over{ --brass:var(--nomad-act); }
 :root[data-theme='nomad'][data-nomad-room='light'] .wz-export-over{ background:rgba(0,0,0,.28); }
 :root[data-theme='nomad'] .wz-export{ height:min(1110px, calc(100vh - 68px)); border-radius:0; }
+/* (EXPORT, Dec 24; Fable, 11:29 pm) the windows that open her files stand as tall as what they hold, as in the other looks, and their plates are square and of one tone */
+:root[data-theme='nomad'] .wz-export.wz-folder{ height:auto; }
+:root[data-nomad][data-theme='nomad'] .wz-folder :is(.wz-folder-tree, .wz-file-sections){ border-radius:0; background:var(--nomad-tone); }
 :root[data-theme='nomad'] .wz-export-mark{ width:22px; height:22px; }
 :root[data-theme='nomad'] .wz-export-title{ font-size:calc(var(--sz-menu-row-words) + 6px); font-weight:700; letter-spacing:0; text-transform:none; }
 :root[data-theme='nomad'] .wz-export-head b{ font-size:var(--sz-menu-label); letter-spacing:.14em; text-transform:uppercase; }

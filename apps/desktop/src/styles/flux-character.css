@@ -204,7 +204,8 @@
 :root[data-flux3][data-theme='flux'] .wz-who .wz-who-castunder{ font-family:var(--who-face); fill:#8FC4D4; }
 :root[data-flux3][data-theme='flux'] .wz-who-sign{ z-index:1; filter:drop-shadow(0 0 14px rgba(31,178,230,.7)); }
 :root[data-flux3][data-theme='flux'] .wz-who-fig:has(> .wz-who-placepic)::before, :root[data-flux3][data-theme='flux'] .wz-who-fig:has(> .wz-who-placepic)::after{ display:none; }
-:root[data-flux3][data-theme='flux'] .wz-who-noshape{ z-index:1; font-size:23px; color:#9AD7EA; }
+/* the question stands on a small dark plate of its own: the lamp's light behind it is brighter than any ink of this look reads on */
+:root[data-flux3][data-theme='flux'] .wz-who-noshape{ z-index:1; inset:auto; left:50%; top:50%; transform:translate(-50%, -50%); width:max-content; max-width:86%; padding:6px 16px; border:1px solid #2B6F88; background:rgba(3,10,18,.86); font-size:23px; color:#BFEFFF; }
 :root[data-flux3][data-theme='flux'] .wz-who[data-who-kind='place']:not(.beside) > .wz-who-cast{ margin-top:18px; border:0; background:#040B14; }
 :root[data-flux3][data-theme='flux'] .wz-who .wz-who-land::after{ content:''; position:absolute; z-index:2; inset:0; pointer-events:none; box-shadow:inset 0 3px 0 #8CE8FF, inset 0 22px 34px -20px rgba(95,216,255,.75); }
 @media (min-width:1600px) and (max-width:2199px){

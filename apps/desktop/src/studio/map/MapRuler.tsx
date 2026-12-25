@@ -5,16 +5,21 @@ import { createPortal } from 'react-dom';
 import type { Box, Stroke } from '../../types';
 import { makeScale, reading, scaleOf } from './ruler';
 import { darkSheetInk } from '../../store/ink';
+import type { LookName } from './looks/names';
 
 type Pt = { x: number; y: number };
 export interface RulerWords { ruler: string; none: string; ask: string; set: string }
+/** each look's own paper, round the words of a measure that lies on its land (howlong/howlong.css has the same) */
+const PAPER: Partial<Record<LookName, string>> = { ink: '#F3EAD6', chart: '#F6F4EA', hex: '#F1EAD6', arbor: '#EFE4CB', flux: '#0A1420', sand: '#FAF1D8' };
 const long = (a: Pt, b: Pt) => Math.hypot(b.x - a.x, b.y - a.y);
 
-export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on, setOn, words, newId, onSet }: {
+export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on, setOn, words, newId, onSet, land, look }: {
   canvas: HTMLElement | null; boxes: readonly Box[]; strokes: readonly Stroke[]; width: number; height: number; zTop: number; words: RulerWords;
   /** whether the ruler is the tool in hand: the Board keeps that, so that one tool at a time is in hand */
   on: boolean; setOn: (on: boolean) => void;
   newId: () => string; onSet: (stroke: Stroke, card: Box) => void;
+  /** whether the Map keeps a land, and the look it is drawn in */
+  land?: boolean; look?: LookName;
 }) {
   const [line, setLine] = useState<{ a: Pt; b: Pt } | null>(null);
   const [asking, setAsking] = useState(false);
@@ -32,7 +37,10 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
   const at = (e: ReactPointerEvent<Element>): Pt => { const r = e.currentTarget.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.width }; };
   const scale = on ? scaleOf(boxes, strokes) : null;
   // green for what the ruler answers, brass while her line is hers to name, each dark enough for the sheet or the button it lies on: a light sheet in a dark room kept the room's pale ones (Fable, Dec 23, 9:16 pm)
-  const onLight = !darkSheetInk(canvas), green = onLight ? '#256238' : '#7FB069', brass = onLight ? '#8A5300' : '#FFB347';
+  // a land drawn dark (Flux) takes the light ones, and so does a dark sheet with no land; every look drawn light keeps the dark ones, whatever the room (Fable, Dec 24, 11:18 pm)
+  const night = !!darkSheetInk(canvas), onDark = land && look !== 'sand' && look !== 'machina' ? look === 'flux' : night;
+  const green = onDark ? '#7FB069' : '#256238', brass = onDark ? '#FFB347' : '#8A5300';
+  const paper = (land && look === 'sand' && night ? '#190809' : land && look && PAPER[look]) || 'var(--paper)';
   const button = useRef<HTMLButtonElement>(null), bar = useRef<HTMLDivElement>(null);
   const [lightButton, setLightButton] = useState(false);
   // read when the ruler is first drawn and when the theme or the room changes (Fable, Dec 23, 9:32 pm), not at every drawing
@@ -79,7 +87,7 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
       <g style={{ stroke: colour }} strokeWidth="1.6" fill="none" data-ruler-line={scale ? 'measure' : 'hers'}>
         <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
         <line x1={a.x - nx} y1={a.y - ny} x2={a.x + nx} y2={a.y + ny} /><line x1={b.x - nx} y1={b.y - ny} x2={b.x + nx} y2={b.y + ny} />
-        {scale && <text data-ruler-says="" x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 10} textAnchor="middle" strokeWidth="4" paintOrder="stroke" style={{ fill: green, stroke: 'var(--paper)', fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: size, fontWeight: 600 }}>{reading(long(line.a, line.b), scale)}</text>}
+        {scale && <text data-ruler-says="" x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 10} textAnchor="middle" strokeWidth="4" paintOrder="stroke" style={{ fill: green, stroke: paper, fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: size, fontWeight: 600 }}>{reading(long(line.a, line.b), scale)}</text>}
       </g>
     );
   })();

@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const doorValue = (f, k) => new RegExp(`export const ${k}(?:: boolean)? = true`).test(fs.readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8'));
-const DOORS = { '../reorg/backMenu/notesDoor': { NOTES_DOOR_ON: doorValue('reorg/backMenu/notesDoor.ts', 'NOTES_DOOR_ON') }, './fileItDoor': { FILE_IT_ON: doorValue('store/fileItDoor.ts', 'FILE_IT_ON') } };   // TRUST, Dec 24: the notice reads its two doors
+const DOORS = { '../reorg/backMenu/notesDoor': { NOTES_DOOR_ON: doorValue('reorg/backMenu/notesDoor.ts', 'NOTES_DOOR_ON') }, './fileItDoor': { FILE_IT_ON: doorValue('store/fileItDoor.ts', 'FILE_IT_ON') }, './questionsDoor': { QUESTIONS_ON: doorValue('store/questionsDoor.ts', 'QUESTIONS_ON') } };   // TRUST, Dec 24: the notice reads its two doors
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const lf = (s) => s.split('\r\n').join('\n');
@@ -35,6 +35,7 @@ const CODE = {
   server: rd('apps/server/src/tutor.ts'), prompts: rd('apps/server/src/tutorPrompts.ts'), sync: rd('apps/server/src/sync.ts'), notes: rd('apps/server/src/tutorNotesRoutes.ts'),
   talk: rd('apps/desktop/src/store/tutorTalk.ts'), save: rd('apps/desktop/src/store/tutorSave.ts'), types: rd('apps/desktop/src/types/tutor.ts'),
   studio: rd('apps/server/src/studio.ts'), studioIndex: rd('apps/server/src/index.ts'), studioApi: rd('apps/desktop/src/store/studioApi.ts'), studioGate: rd('apps/desktop/src/store/studioGate.ts'),
+  questions: rd('apps/server/src/questions.ts'), questionsDoor: rd('apps/desktop/src/store/questionsDoor.ts'),
   gate: rd('apps/server/src/noAiGate.ts'), index: rd('apps/server/src/index.ts'), chrome: rd('apps/desktop/src/store/lexicon/canonical/chrome.ts'),
 };
 // every other server file, to prove the model is called from tutor.ts alone
@@ -99,6 +100,9 @@ const STUDIO_SENT = ['Studio. When you press Find Places or What\'s Missing? on 
 // TUTOR-B, Dec 24: moved under the list it edits (on TRUST's notice tip it stood above it, and threw once File It's door was open):
 if (DOORS['./fileItDoor'].FILE_IT_ON) STUDIO_SENT[0] = STUDIO_SENT[0].replace('Find Places', 'File It');
 
+const ASKER_POSTS = ['/api/tutor/who-missing', '/api/tutor/reader-asks', '/api/tutor/interview'];
+const ASKERS_SENT = ["When you press Who's Missing?, What Will a Reader Ask? or Interview, the Cards you are asking about go to DeepSeek, a company in China, with their words and their fields, and it sends back questions.", "Who's Missing? also sends the Pages you tick.", 'Interview also sends the answers you have typed in that sitting.', 'This happens only at your press, only after you have agreed, and never with No AI on. Nothing is kept from it.'];
+
 function suite(code, privacy, terms) {
   const R = {};
   const run = (k, fn) => { try { R[k] = fn(); } catch (e) { R[k] = { pass: false, detail: 'THREW ' + String(e.message).slice(0, 200) }; } };
@@ -161,12 +165,25 @@ function suite(code, privacy, terms) {
     const doors = (/STUDIO_DOORS[^=]*=\s*\[([^\]]*)\]/.exec(code.gate || '')?.[1] ?? '').match(/'[^']+'/g)?.map((d) => d.slice(1, -1)).sort() ?? [];
     const posts = [...new Set([...api.matchAll(/post\('(\/api\/tutor\/[^']+)'/g)].map((m) => m[1]))].sort();
     const off = /if \(!opts\.on\) return router;/.test(st) && /export const STUDIO_ON = (true|false);/.test(st) && /makeStudioRouter\(\{ on: STUDIO_ON/.test(code.studioIndex || '');
-    const keysOk = J(doors) === J(['/tutor/studio-find', '/tutor/studio-missing']) && J(posts) === J(['/api/tutor/studio-find', '/api/tutor/studio-missing']);
+    // PARKED (TUTOR-B, Dec 24: studioApi.ts now names the three askers' addresses too, which S8 reads), verbatim: const keysOk = J(doors) === J(['/tutor/studio-find', '/tutor/studio-missing']) && J(posts) === J(['/api/tutor/studio-find', '/api/tutor/studio-missing']);
+    const keysOk = J(doors) === J(['/tutor/studio-find', '/tutor/studio-missing']) && J(posts.filter((p) => !ASKER_POSTS.includes(p))) === J(['/api/tutor/studio-find', '/api/tutor/studio-missing']);
     const apiClean = !/studio/i.test(code.api || '');
     const gateReads = /STUDIO_GATE/.test(code.studioGate || '');
     // while it is ON the notice must name what Studio sends: this list is TRUST's paragraph's job (parked with the switch). OFF: not asked for, and not allowed to be half-said.
     const named = on === 'true' ? STUDIO_SENT.filter((p) => !privacy.includes(p)) : [];
     return { pass: (on === 'true' || on === 'false') && calls === 1 && typeOnlySdk && keysOk && apiClean && gateReads && off && named.length === 0, detail: J({ on, calls, typeOnlySdk, doors, posts, off, apiClean, gateReads, missingFromNotice: named }) };
+  });
+  // THE THREE THAT ONLY ASK (TUTOR-B, Dec 24): three doors behind the gate and no model call of their own (questions.ts asks through studio.ts's askModel, which S7 counts); their addresses stand in studioApi.ts alone; the
+  // server's switch and the app's agree; and while they are open the notice says what each sends
+  run('S8', () => {
+    const q = code.questions || '', api = code.studioApi || '';
+    const server = /export const QUESTIONS_ON = (true|false);/.exec(q)?.[1], app = /export const QUESTIONS_ON: boolean = (true|false);/.exec(code.questionsDoor || '')?.[1];
+    const doors = (/QUESTION_DOORS[^=]*=\s*\[([^\]]*)\]/.exec(code.gate || '')?.[1] ?? '').match(/'[^']+'/g)?.map((d) => d.slice(1, -1)) ?? [];
+    const posts = [...api.matchAll(/post\('(\/api\/tutor\/[^']+)'/g)].map((m) => m[1]).filter((p) => ASKER_POSTS.includes(p));
+    const noCall = !/messages\.create\(|@anthropic-ai\/sdk/.test(q) && /askModel/.test(q);
+    const mounted = /makeQuestionsRouter\(\{ on: QUESTIONS_ON/.test(code.studioIndex || '');
+    const named = app === 'true' ? ASKERS_SENT.filter((p) => !privacy.includes(p)) : [];
+    return { pass: server === app && (app === 'true' || app === 'false') && J(doors) === J(ASKER_POSTS.map((p) => p.slice(4))) && J([...new Set(posts)]) === J(ASKER_POSTS) && noCall && mounted && named.length === 0, detail: J({ server, app, doors, posts, noCall, mounted, missingFromNotice: named }) };
   });
   return { R, w };
 }
@@ -183,6 +200,7 @@ const NAMES = {
   S4: 'S4 the notice names every thing that is kept',
   S5: 'S5 the wrong sentences are gone and the Terms match',
   S7: 'S7 Studio: the one other file that calls the model does it once, the two addresses are named in the gate and in studioApi.ts alone, api.ts has none, and ON needs the notice to name what is sent (parked with the switch)',
+  S8: 'S8 the three that only ask: three doors behind the gate, no model call of their own, the server\'s switch and the app\'s agree, and open they are named in the notice',
   S6: 'S6 the No AI line is true: the gate names both doors, stands in front of them, closes on doubt, and the notice says so by the switch\'s own word',
 };
 const { R, w } = suite(CODE, privacy, terms);

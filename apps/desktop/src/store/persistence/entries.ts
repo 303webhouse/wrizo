@@ -436,7 +436,7 @@ export function peekJournalEntry(id: string): Readonly<JournalEntry> | null {
 }
 
 // a soft delete (a synced row travels its deletion, never a hard delete); every getter already filters deletedAt [persistence §26]
-export function softDeleteEntry(id: string): void {
+export function softDeleteEntry(id: string, at: string = new Date().toISOString()): void {   // `at`: one moment for every Section of a Page the bin takes at once (restoreTogether reads it)
   const entry = getJournalEntry(id);
   if (!entry || getSystemKind(entry) === 'notes') return; // her notes are Cards: the Board that holds them is never put in the Trash
   // BM1 S2 — "deleting a plan board unpairs (page's planBoardId nulls, page
@@ -447,6 +447,6 @@ export function softDeleteEntry(id: string): void {
   // re-pairs for free because the page's own planBoardId was never touched —
   // "nothing cascades, nothing is destroyed silently."
   if (entry.pageType === 'board' && isPairedPlanBoard(id)) unpairPlanBoard(id);
-  entry.deletedAt = new Date().toISOString();
+  entry.deletedAt = at;
   saveJournalEntry(entry);
 }

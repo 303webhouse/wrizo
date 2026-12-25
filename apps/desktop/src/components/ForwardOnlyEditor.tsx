@@ -26,6 +26,7 @@ import { escapeTyped } from '../store/hiddenMarks';
 import { copyPayload, pasteEdit, putOnClipboard, readEnvelope, WRIZO_MIME } from '../store/clipboardFormat';
 import { readEscapes } from '../store/markRuns';
 import { attachHiddenMarkEditing } from '../store/hiddenMarksEditing';
+import type { StoryKind } from '../store/storyDocs';
 import { detachRows, editorPlainText, mountRows, noteNativeEdit, readNativeEdit, refreshLens, revealRowsAtCaret, rowsFor, rowsSelectionEnds, selectFigureOfRow, setRowPaint, snapFigures, writeRows } from '../store/lineRows';
 import { attachMarkControl } from './markControl';
 import { markLoad, markPieces } from '../store/markState';
@@ -132,7 +133,9 @@ interface Props {
   // PAGE TEMPLATES - the Outline or Bibliography lens this page is drawn through (Draft and Revise only; the page's text is untouched). Written to the host element as
   // data-template: the Bibliography is pure CSS on it, the Outline's numbers are drawn by store/lineRows.ts applyOutlineLens on the ROWS. `onLensKey` is the host's door
   // for the lens's own keys (the Outline's Tab / Shift+Tab / Enter): it returns true when it handled the key and called preventDefault.
-  lens?: 'outline' | 'bibliography' | null;
+  lens?: 'outline' | 'bibliography' | StoryKind | null;
+  // an in-world document's questions for its empty places, by place (store/storyDocs.ts); written to the host as data-q-*
+  asks?: Readonly<Record<string, string>>;
   /** THE VERSE PAGE (store/verse.ts; Draft and Revise only): every fifth line wears its number in the margin. */
   verse?: boolean;
   /** A Page whose type is Poem: a phone's keyboard is asked not to capitalize (no capital is ever made for her). */
@@ -155,7 +158,7 @@ export interface ForwardGate {
 }
 
 export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function ForwardOnlyEditor(
-  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, speakRef, onFormatKey, lens, verse, poem, onLensKey, gate, marksId },
+  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, speakRef, onFormatKey, lens, asks, verse, poem, onLensKey, gate, marksId },
   ref,
 ) {
   // ITEM 112-A — the branch this flag selects is FREE-EDIT vs FORWARD-ONLY, and
@@ -523,6 +526,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         onChangeRef.current(snap.text);
         mk?.afterStep(snap);
         redecorate(snap.text, snap.caret);
+        window.dispatchEvent(new CustomEvent('wz-track-refresh'));   // no input event comes of an Undo: Track Changes' signs and list, which read her words at a pause, are told (reorg/TrackChanges.tsx)
       };
       // WRITING-SURFACE S0 STEP 2 - Ctrl/Cmd+B/I/U: only where the host supplied a formatter, and always owning the keystroke
       // then (so the browser's own contenteditable bold never runs and gets discarded by the next redecorate).
@@ -1150,6 +1154,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
         ref={setRefs}
         className="forward-only-editor"
         data-template={lens ?? undefined}
+        {...Object.fromEntries(Object.entries(asks ?? {}).map(([place, q]) => [`data-q-${place}`, q]))}
         data-verse-numbers={verse ? 'on' : undefined}
         autoCapitalize={poem ? 'off' : undefined}
         contentEditable={!shut}

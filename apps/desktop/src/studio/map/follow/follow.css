@@ -22,8 +22,8 @@
 .wz-follow-ring{ fill:none; stroke:var(--fc); pointer-events:visibleStroke; }
 .wz-follow-badge rect{ fill:var(--fc); pointer-events:visiblePainted; }
 .wz-follow-badge text{ fill:var(--fp); font-weight:700; }
-.wz-follow-name text{ fill:var(--fc); font-weight:700; }
-.wz-follow-name .wz-follow-under{ fill:var(--fp); }
+.wz-follow-name text, .wz-follow-days text{ fill:var(--fc); font-weight:700; }
+.wz-follow-name .wz-follow-under, .wz-follow-days .wz-follow-under{ fill:var(--fp); }
 .wz-follow-stops g[data-lit] .wz-follow-ring{ stroke-width:calc(4px * var(--fz, 1)); }
 .wz-follow-stops g[data-follow-stop]:focus{ outline:none; }
 .wz-follow-stops g[data-follow-stop]:focus-visible .wz-follow-ring{ stroke-width:calc(4px * var(--fz, 1)); }

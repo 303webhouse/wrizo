@@ -226,10 +226,10 @@ try { await withHarness(async (app) => {
   const rest = async (ms = 1200) => { const t0 = await now(); await sleep(ms); return ev(`window.__f3.calls(${t0}, performance.now())`); };
 
   let mutant = null;
-  const landed = {};
+  const landed = {}, landedIn = {};
   await app.cdp('Network.enable');
   await app.cdp('Network.setCacheDisabled', { cacheDisabled: true });
-  await app.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/assets/index-*.js', requestStage: 'Response' }] });
+  await app.cdp('Fetch.enable', { patterns: [{ urlPattern: '*/assets/*.js', requestStage: 'Response' }] });
   app.tap(async (method, p) => {
     if (method !== 'Fetch.requestPaused') return;
     try {
@@ -238,7 +238,7 @@ try { await withHarness(async (app) => {
       if (mutant) {
         const [from, to] = MUTANTS[mutant];
         const n = (text.match(from) || []).length;
-        landed[mutant] = n;
+        (landedIn[mutant] ??= {})[p.request.url] = n; landed[mutant] = Object.values(landedIn[mutant]).reduce((a, b) => a + b, 0);   // over every script: since L119 a Board's code has files of its own (first-load); was: landed[mutant] = n, of index-*.js alone
         if (n === 1) text = text.replace(from, to);
       }
       await app.cdp('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: p.responseStatusCode || 200, responseHeaders: p.responseHeaders || [], body: Buffer.from(text, 'utf8').toString('base64') });

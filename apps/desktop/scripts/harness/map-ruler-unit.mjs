@@ -5,6 +5,7 @@
 //   U3  what a measure says: her unit, the count to one place under ten, whole above
 //   U4  "Set" makes one ordinary stroke and one ordinary Card, and they read back as the scale
 //   U5  what she draws and writes herself is the same scale
+//   U6  whichever way she draws her first measure (flat, slanting, upright, by the sheet's edges) its label stands by the line's middle, on the sheet, and reads back as the scale (MAPS; Fable, Dec 24, 10:41 pm)
 // Run (from apps/desktop): node scripts/harness/map-ruler-unit.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,5 +48,8 @@ const edge = R.makeScale({ x: 0.96, y: 0.3 }, { x: 0.999, y: 0.3 }, 'mile', '202
 ok(!!edge && edge.card.x + edge.card.w <= 1 && !!R.scaleOf([edge.card], [edge.stroke]), 'U4c at the sheet’s edge the label stays on it and still finds its line');
 ok(R.makeScale({ x: 0.1, y: 0.1 }, { x: 0.1, y: 0.1 }, 'mile', 'x', () => 'y') === null && R.makeScale({ x: 0.1, y: 0.1 }, { x: 0.4, y: 0.1 }, '   ', 'x', () => 'y') === null, 'U4d no length or no unit: nothing is made');
 ok(R.scaleOf([card('mine', 'League #scale', 0.1, 0.13)], [far])?.unit === 'League', 'U5 her own line and her own label are the same scale');
+const ways = [[0.1, 0.1, 0.8, 0.5], [0.8, 0.1, 0.2, 0.55], [0.2, 0.05, 0.3, 0.55], [0.5, 0.1, 0.5, 0.5], [0.99, 0.1, 0.99, 0.4], [0.01, 0.5, 0.01, 0.1], [0.1, 0.3, 0.9, 0.3], [0.9, 0.6, 0.98, 0.1], [0.02, 0.05, 0.3, 0.6]];
+const lost = ways.filter(([ax, ay, bx, by]) => { const m = R.makeScale({ x: ax, y: ay }, { x: bx, y: by }, 'mile', '2026-12-23T12:00:00.000Z', () => `id${(n += 1)}`), r = m && R.scaleOf([m.card], [m.stroke]); return !(m && r && near(r.length, Math.hypot(bx - ax, by - ay)) && m.card.x >= 0 && m.card.x + m.card.w <= 1 + 1e-9 && m.card.y >= 0); });
+ok(lost.length === 0, 'U6 whichever way her first measure runs, its label stands by the line on the sheet and reads back as the scale', JSON.stringify(lost));
 verdict();
 process.exit(fails ? 1 : 0);

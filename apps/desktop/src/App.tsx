@@ -21,7 +21,7 @@ import { DeskRail } from './components/DeskRail';
 import { NewNoteBox } from './components/notes/NewNoteBox';
 import { JournalMoved } from './components/notes/JournalMoved';
 import { getOrCreateNotesBoard } from './store/notes';
-import { TagView } from './reorg/tags/TagView';
+import { comeByThemselves, later } from './components/later';
 import { NOTES_GATE } from './store/notesGate';
 import { CreateProject } from './pages/CreateProject';
 import { LegacyProjectRedirect } from './components/LegacyProjectRedirect';
@@ -90,6 +90,7 @@ import { ProjectRoomHost } from './reorg/room/ProjectRoom';
 const WorldRoom = lazy(() => import('./reorg/world/WorldRoom'));
 const CharacterRoom = lazy(() => import('./reorg/character/CharacterRoom'));   // one person at full size (VISUAL-B)
 const ImportNotes = lazy(() => import('./pages/ImportNotes'));
+const TagView = later(6, () => import('./reorg/tags/TagView').then((m) => m.TagView));
 import { closeRoom } from './reorg/room/roomDoor';
 import { PLANS_GATE } from './store/plansGate';
 import { useSizeT } from './store/sizeT';
@@ -353,6 +354,8 @@ export function App() {
   useSizeT();   // --wz-t, the size tables' one rule (store/sizeAt.ts, styles/52-size-tokens.css)
   // installed once for the whole session (App.tsx mounts regardless of route or auth state), not tied to SyncIndicator's own mount, which renders in more than one place; see beforeUnloadGuard.ts for the reasoning and the Electron exclusion [App §3]
   useEffect(() => installBeforeUnloadGuard(), []);
+  // the parts that wait (the Board first) come by themselves once the page is up and quiet (components/later.tsx)
+  useEffect(() => comeByThemselves(), []);
 
   useEffect(() => {
     let active = true;

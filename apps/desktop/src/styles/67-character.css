@@ -274,6 +274,12 @@
   .wz-split-who .wz-who.beside .wz-cf-row dd :is(.wz-cf-linked, .wz-cf-link){ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-linked{ gap:5px; min-width:0; }
   .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-link{ flex:0 1 auto; min-width:4.5em; }
+  /* a title with a count: her title comes first, whole as far as it goes, and the count goes on a second line, small (Fable, Dec 24, 10:25 pm) */
+  .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-linked:has(.wz-cf-length){ flex-wrap:wrap; row-gap:0; }
+  .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-linked:has(.wz-cf-length) > .wz-cf-mark{ display:none; }
+  .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-linked:has(.wz-cf-length) .wz-cf-link{ flex:1 1 0; min-width:0; }
+  .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-length{ order:2; flex:0 0 100%; font-size:.78em; line-height:1.4; padding-bottom:2px; }
+  .wz-split-who .wz-who.beside .wz-cf-length > [aria-hidden]{ display:none; }
 }
 
 /* ======== A HOUSE AND A PLACE (house-place-brief-dec24.md): the same screen, what stands on the sheet and what lies along the foot ======== */

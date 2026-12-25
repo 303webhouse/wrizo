@@ -76,9 +76,12 @@ async function seed(app) {
       P.renamePart(id, names[i]);
       parts.push(id);
     }
+    // SUCCESSOR FIXTURE (FIX, Dec 25; Fable: a Plan is the Page's, the same from every Section): the empty-Plan steps each want a Doc whose Plan is empty, so two more Docs, each with the same four Sections
+    const another = (title) => { const d = W.wrizoCreateBinder(title, 'book', drawer).id; return names.map((name, i) => { const id = P.newPart(d); W.wrizoPatchEntry(id, { text: texts[i] }); P.renamePart(id, name); return id; }); };
+    const other = another('The Other Doc'), third = another('The Third Doc');
     W.wrizoCreateJournalPage({ id: 'pb-loose', text: 'A loose page', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' });
     W.wrizoFlushNow();
-    return { doc, parts };
+    return { doc, parts, other, third };
   })()`);
   return ids;
 }
@@ -124,10 +127,15 @@ const keysOf = (o) => Object.keys(o || {}).sort().join(',');
 const rowsNow = (app) => app.evalJs(ROWS);
 
 await withHarness(async (app) => {
-  const { doc, parts } = await seed(app);
-  const [p1, p2] = parts;
+  const { doc, parts, other, third } = await seed(app);
+  // PARKED, verbatim: const { doc, parts } = await seed(app);
+  // PARKED, verbatim: const [p1, p2] = parts;
+  // SUCCESSOR (FIX, Dec 25): the empty Plan is another Doc's now; the second Section of The Doc shows The Doc's Plan (O4 below)
+  const [p1] = parts, p2 = other[0];
   const sectionsStored = async () => J(await Promise.all(parts.map(async (id) => { const e = await app.evalJs(ENTRY(id)); return e && { id: e.id, text: e.text, ps: e.pageSettings || null, order: e.orderIndex ?? null, proj: e.projectId || null, del: !!e.deletedAt }; })));
   const sections0 = await sectionsStored();
+  const otherStored = async () => J(await Promise.all(other.map(async (id) => { const e = await app.evalJs(ENTRY(id)); return e && { id: e.id, text: e.text, ps: e.pageSettings || null, order: e.orderIndex ?? null, proj: e.projectId || null, del: !!e.deletedAt }; })));
+  const other0 = await otherStored();
   ok('FIXTURE: a Doc with four Sections in their own order, and the app counts their words as seeded (1204, 3, 0, 5)', (await app.evalJs(`window.wrizoParts.partsOfDoc(${J(doc)}).map((p) => p.name + ':' + p.words).join('|')`)) === NAMES.map((n, i) => `${n}:${[1204, 3, 0, 5][i]}`).join('|'));
 
   // ---------------------------------------------------------------- OFF
@@ -142,7 +150,13 @@ await withHarness(async (app) => {
   //>  ok('O2: switch OFF - a row with no Section carries no tag and the foot says nothing; the device holds no wrizo-plans', !o2.nosec && !o2.count && o2.rows === 1 && o1.key === null, J(o2));
   ok('O2 [successor]: switch OFF - a row with no Section carries no tag and the foot says nothing; the device remembers the off (wrizo-plans is 0)', !o2.nosec && !o2.count && o2.rows === 1 && o1.key === '0', J(o2));
 
-  // ---------------------------------------------------------------- S1, S2 on an empty Plan (the second Section's Page)
+  // PARKED, verbatim (Fable, Dec 25, the menu review: "our own check blessed this"): // S1, S2 on an empty Plan (the second Section's Page)
+  // SUCCESSOR, the opposite question: the second Section of the Doc has no empty Plan of its own; it shows the Page's
+  await openPlan(app, parts[1], { plans: '1' });
+  const same = await app.evalJs(`[...document.querySelectorAll('[data-back-plan] > .wz-back-plan-list > [data-plan-row] [data-plan-name]')].map((n) => ('value' in n && n.tagName === 'INPUT') ? n.value : n.textContent)`);
+  ok('O4 [successor, Fable Dec 25]: on the second Section the Plan is the Page\u2019s: the row typed on the first is there, not "This Page has no Plan yet."', J(same) === J(['Alpha']), J(same));
+
+  // ---------------------------------------------------------------- S1, S2 on an empty Plan (the first Section of another Doc)
   await openPlan(app, p2, { plans: '1' });
   const s1 = await app.evalJs(`(() => { const box = document.querySelector('[data-plan-empty-basics]'); return { on: localStorage.getItem('wrizo-plans'), head: ${txt('[data-plan-empty-head]')}, line: ${txt('[data-plan-empty-line]')}, doors: box ? [...box.querySelectorAll('button')].map((b) => (b.textContent || '').replace(/^\\s*\\+\\s*/, '').trim()) : [], oldLine: !!document.querySelector('.wz-back-quiet[data-back-plan-empty]'), theme: document.documentElement.getAttribute('data-theme') }; })()`);
   const page2 = await app.evalJs(ENTRY(p2));
@@ -186,14 +200,16 @@ await withHarness(async (app) => {
   const cardIds2 = liveCards(board2).map((c) => c.id);
   const undoLine = await app.evalJs(txt('[data-graft-undo] span'));
   ok('S3e: from the empty Plan "Make the Plan" births the board and makes the four rows in the Sections\' order, each with the board\'s record to its Section (the four Sections), and says so once with ONE Undo line',
-    made.pressed && !!board2 && J(rows2.map((r) => r.name)) === J(NAMES) && cardIds2.length === 4 && links2.length === 4 && links2.every((l) => cardIds2.includes(l.aBoxId) && parts.includes(l.bEntryId) && !l.bBoxId && l.aEntryId === board2.id)
+    made.pressed && !!board2 && J(rows2.map((r) => r.name)) === J(NAMES) && cardIds2.length === 4 && links2.length === 4 && links2.every((l) => cardIds2.includes(l.aBoxId) && other.includes(l.bEntryId) && !l.bBoxId && l.aEntryId === board2.id)   // PARKED, verbatim: parts.includes(l.bEntryId) - the empty Plan is another Doc's now (Fable, Dec 25)
+     
       && J(rows2.map((r) => r.tick)) === J([true, true, false, true]) && undoLine === '4 rows added from your Sections.' && (await app.evalJs("document.querySelectorAll('[data-graft-undo] button').length")) === 1, J({ rows2, links: links2.length, undoLine }));
   const undone = await press(app, '[data-graft-undo] button');
   await sleep(500);
   const board2b = await planOf(app, p2);
   const empty2 = await app.evalJs("!!document.querySelector('[data-plan-empty-basics]')");
-  const sec2 = await sectionsStored();
-  ok('S3e: ONE Undo takes back exactly those rows and records (no live card, no live record), the Sections are as they were, and the empty Plan returns', undone.pressed && liveCards(board2b).length === 0 && liveLinks(board2b).length === 0 && empty2 === true && sec2 === sections0, J({ cards: liveCards(board2b).length, links: liveLinks(board2b).length, empty2, sectionsSame: sec2 === sections0 }));
+  // PARKED, verbatim: const sec2 = await sectionsStored();   (and below: sec2 === sections0)
+  const sec2 = await otherStored();
+  ok('S3e: ONE Undo takes back exactly those rows and records (no live card, no live record), the Sections are as they were, and the empty Plan returns', undone.pressed && liveCards(board2b).length === 0 && liveLinks(board2b).length === 0 && empty2 === true && sec2 === other0, J({ cards: liveCards(board2b).length, links: liveLinks(board2b).length, empty2, sectionsSame: sec2 === sections0 }));
 
   // ---------------------------------------------------------------- S3 from a Plan that has rows, S2 and S4 (the first Section's Page holds Alpha from the OFF run)
   await openPlan(app, p1, { plans: null });
@@ -261,7 +277,9 @@ await withHarness(async (app) => {
   ok('S3f: a Page with no Sections of its own - "From My Sections" is not offered (disabled, with the reason "This Page has no Sections yet."), a press opens nothing and births no board', !!lo && lo.disabled === true && lo.title === W.none && !loDlg && !loPage.planBoardId && !!loPress, J({ lo, loPress, loDlg }));
 
   // ---------------------------------------------------------------- S3h: Undo never purges her words (the third Section's Page, an empty Plan)
-  const p3 = parts[2];
+  // PARKED, verbatim: const p3 = parts[2];
+  // SUCCESSOR (FIX, Dec 25): the first Section of a third Doc, whose Plan is empty
+  const p3 = third[0];
   await openPlan(app, p3, { plans: '1' });
   await press(app, '[data-plan-empty-sections]');
   await press(app, '[data-plan-sections-make]');

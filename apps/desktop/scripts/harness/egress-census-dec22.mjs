@@ -56,6 +56,8 @@ const BLIND = [
   'store/studioApi.ts', 'store/pageDefaults.ts', 'store/supportCopy.ts', 'store/themeUnlock.ts', 'store/totalsOut.ts',
 ];
 const SEEING = {
+  // (POLISH, Dec 24; Fable, the L119 join)
+  'components/later.tsx': 'the parts that wait until they are opened: it asks this app\'s own front page which build it serves now, and the `text` it reads is that page\'s; nothing of hers goes with it',
   // (EXPORT, Dec 24, wave four: Print.) It takes laid pages from the PDF's writers and reads their letters only to load the faces.
   'reorg/printPages.tsx': 'PRINT: the PDF\'s own pages, drawn for the computer\'s print window when she presses Print. The app sends and saves nothing; the printer or file she picks there is hers',
   // (Fable, Dec 24, the L115 join: two new roads, each read whole.)
@@ -101,8 +103,12 @@ const SETTINGS = {
   'reorg/worldPackFiles.ts': ['name'],               // the name a Page linked to a Card goes by
   'mobile/Companion.tsx': ['name'],                  // (MOBILE-B, Dec 24; Fable, the L118 join) the Page's own name, at the head of the pad she writes on
   'store/pageExport.ts': ['name', 'template'],
-  'store/scriptExport.ts': ['template'],
-  'store/scriptPdf.ts': ['template'],
+  // PARKED (EXPORT, Dec 24; Fable, 10:55 pm: her Fountain file carries each named Section's name, on a section line that never prints, so it comes back named). As it stood:
+  //>'store/scriptExport.ts': ['template'],
+  'store/scriptExport.ts': ['name', 'template'],
+  // PARKED (SCRIPT, Dec 24: a play's PDF heads Characters and Setting with each Section's own name). As it stood:
+  //>'store/scriptPdf.ts': ['template'],
+  'store/scriptPdf.ts': ['name', 'template'],
   'store/commentAnchors.ts': ['marks'],              // the door above: her Comments, and no other key
 };
 // the one words' road that also touches pageSettings but is not a road OUT of them: it is the writer of them

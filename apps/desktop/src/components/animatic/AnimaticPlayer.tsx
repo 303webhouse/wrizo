@@ -6,7 +6,7 @@ import { useDeskLexicon } from '../../store/deskLexicon';
 import { useTheme } from '../../store/theme';
 import { triggerDownload } from '../../store/download';
 import { fileNameBase } from '../../reorg/exportMemory';
-import { clock, frameAt, framesOf, planOf, startAt } from '../../store/animatic';
+import { clock, frameAt, framesOf, panelsOf, planOf, shotsOf, startAt } from '../../store/animatic';
 import { loadPictures, paintAt, readLooks, type Pictures, type Show } from './paint';
 import { record, videoKind, type Recording } from './record';
 import type { Box } from '../../types';
@@ -20,6 +20,7 @@ const fill = (s: string, vals: Record<string, string | number>): string => s.rep
 const PATHS = {
   back: 'M13.500 4L7 9l6.500 5zM5 4v10', on: 'M4.500 4L11 9l-6.500 5zM13 4v10', play: 'M5.500 3.500v11l9-5.500z', pause: 'M6 4v10M12 4v10',
   slower: 'M8.500 5L4 9l4.500 4zM14.500 5L10 9l4.500 4z', faster: 'M9.500 5L14 9l-4.500 4zM3.500 5L8 9l-4.500 4z',
+  panels: 'M3 3h5v6H3zM10.500 3H15v3h-4.500zM10.500 8.500H15V15h-4.500zM3 11.500h5V15H3z',
   notes: 'M3 3h12v8H3zM5 14h8', rtl: 'M15 9H3M7 5L3 9l4 4', save: 'M3 4h8v10H3zM11 8l4-2.500v7L11 10', stop: 'M5 5h8v8H5z', close: 'M4.500 4.500l9 9M13.500 4.500l-9 9',
 } as const;
 
@@ -37,6 +38,7 @@ export default function AnimaticPlayer({ cards, from, name, onClose, phone = fal
   const theme = useTheme();
   const [rtl, setRtl] = useState(false);   // not kept: off again next time
   const [notes, setNotes] = useState(true);
+  const [panels, setPanels] = useState(true);   // on a comic page the camera goes panel by panel
   const [speed, setSpeed] = useState(2);
   const [playing, setPlaying] = useState(true);
   const [at, setAt] = useState({ i: 0, t: 0 });
@@ -45,21 +47,25 @@ export default function AnimaticPlayer({ cards, from, name, onClose, phone = fal
   const [said, setSaid] = useState<string | null>(null);
 
   const frames = useMemo(() => framesOf(cards, rtl), [cards, rtl]);
-  const plan = useMemo(() => planOf(frames), [frames]);
+  const shots = useMemo(() => shotsOf(frames, { panels, rightToLeft: rtl }), [frames, panels, rtl]);
+  const plan = useMemo(() => planOf(shots), [shots]);
+  const paged = useMemo(() => frames.some((f) => panelsOf(f).length > 0), [frames]);
   const [looks] = useState(() => readLooks(framesOf(cards), theme));
   const motion = useMemo(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   const pictures = useRef<Pictures>(new Map()).current;
   const drawn = useRef(new Map<string, HTMLCanvasElement>()).current;
-  const show = useMemo<Show>(() => ({ frames, plan, looks, pictures, notes, motion, drawn, spare: document.createElement('canvas') }), [frames, plan, looks, pictures, notes, motion, drawn]);
+  const show = useMemo<Show>(() => ({ frames, shots, plan, looks, pictures, notes, motion, drawn, spare: document.createElement('canvas') }), [frames, shots, plan, looks, pictures, notes, motion, drawn]);
 
   const now = useRef(-1);
-  if (now.current < 0) now.current = plan.starts[startAt(framesOf(cards), cards, from)] ?? 0;
+  if (now.current < 0) { const first = startAt(framesOf(cards), cards, from); now.current = plan.starts[shots.findIndex((s) => s.f === first)] ?? 0; }
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HTMLDivElement>(null);
   const live = useRef({ playing, speed, saving: false });
   live.current = { playing, speed, saving: left !== null };
   const recording = useRef<Recording | null>(null), shut = useRef(false);
 
   useEffect(() => { void loadPictures(framesOf(cards), pictures, () => drawn.clear()); }, [cards, pictures, drawn]);
+  // lettering drawn before its face had arrived is drawn again once it has
+  useEffect(() => { void document.fonts?.ready.then(() => drawn.clear()); }, [drawn]);
   // the canvas is the size of its stage, in the screen's own pixels
   useEffect(() => {
     const size = (): void => {
@@ -108,22 +114,28 @@ export default function AnimaticPlayer({ cards, from, name, onClose, phone = fal
     return () => { shut.current = true; recording.current?.stop(); };
   }, []);
 
+  // `go` and the arrows step shot by shot: a frame, or on a comic page one panel
   const go = (i: number): void => {
-    const k = Math.max(0, Math.min(frames.length - 1, i));
-    now.current = (plan.starts[k] ?? 0) + (!live.current.playing && frames[k]?.comes ? TURNED : 0);
+    const k = Math.max(0, Math.min(shots.length - 1, i));
+    // while stopped a shot stands whole, past its Dissolve or the walk to its panel
+    now.current = (plan.starts[k] ?? 0) + (!live.current.playing ? Math.min(TURNED, (shots[k]?.seconds ?? 0) / 2) : 0);
   };
   const here = (): number => frameAt(plan, now.current).i;
   const toggle = (): void => {
     if (!live.current.playing && now.current >= plan.total) now.current = 0;
     setPlaying((p) => !p);
   };
-  // Right to Left turns the rows round; the Sheet she is on stays
-  const turn = (): void => {
-    const sheet = frames[here()]?.sheet.id, into = frameAt(plan, now.current).into;
-    const other = framesOf(cards, !rtl), i = other.findIndex((f) => f.sheet.id === sheet);
-    now.current = (planOf(other).starts[Math.max(0, i)] ?? 0) + into;
-    setRtl(!rtl);
+  // a change of order or of camera keeps the page she is on, as far into it as she was
+  const keep = (rightToLeft: boolean, byPanel: boolean): void => {
+    const sheet = frames[shots[here()]?.f ?? 0]?.sheet.id;
+    const into = now.current - (plan.starts[shots.findIndex((s) => frames[s.f]?.sheet.id === sheet)] ?? 0);
+    const others = framesOf(cards, rightToLeft), next = shotsOf(others, { panels: byPanel, rightToLeft });
+    const i = next.findIndex((s) => others[s.f]?.sheet.id === sheet), its = next.filter((s) => others[s.f]?.sheet.id === sheet);
+    now.current = (planOf(next).starts[Math.max(0, i)] ?? 0) + Math.max(0, Math.min(into, planOf(its).total - 0.01));
   };
+  // Right to Left turns the rows round; Panel by Panel off stands every page whole
+  const turn = (): void => { keep(!rtl, panels); setRtl(!rtl); };
+  const byPanel = (): void => { keep(rtl, !panels); setPanels(!panels); };
   const stopSaving = (): void => { recording.current?.stop(); };
   const save = async (): Promise<void> => {
     const kind = videoKind();
@@ -159,7 +171,7 @@ export default function AnimaticPlayer({ cards, from, name, onClose, phone = fal
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === ' ') { if (!onButton) { e.preventDefault(); if (!live.current.saving) toggle(); } return; }
     if (live.current.saving) return;
-    const to = e.key === 'ArrowLeft' ? here() - 1 : e.key === 'ArrowRight' ? here() + 1 : e.key === 'Home' ? 0 : e.key === 'End' ? frames.length - 1 : null;
+    const to = e.key === 'ArrowLeft' ? here() - 1 : e.key === 'ArrowRight' ? here() + 1 : e.key === 'Home' ? 0 : e.key === 'End' ? shots.length - 1 : null;
     if (to !== null) { e.preventDefault(); go(to); }
   };
   useEffect(() => {
@@ -182,15 +194,16 @@ export default function AnimaticPlayer({ cards, from, name, onClose, phone = fal
   };
   const saving = left !== null;
   const share = plan.total ? Math.min(100, (at.t / plan.total) * 100) : 0;
+  const page = shots[at.i]?.f ?? 0;   // the frame on the screen
   return createPortal(
     <div ref={root} className="wz-anim" role="dialog" aria-modal="true" aria-label={t('animPlayBoard')} data-anim="" data-anim-rest={bar || saving ? undefined : ''}
-      data-anim-playing={playing && !saving ? '' : undefined} data-anim-frame={at.i} data-anim-sheet={frames[at.i]?.sheet.id} data-anim-total={plan.total}
+      data-anim-playing={playing && !saving ? '' : undefined} data-anim-frame={page} data-anim-shot={at.i} data-anim-sheet={frames[page]?.sheet.id} data-anim-total={plan.total}
       onPointerMove={wake} onPointerDown={(e) => { e.stopPropagation(); wake(); }} onMouseDown={stopped} onClick={stopped} onDoubleClick={stopped} onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }} onWheel={stopped}>
       <div ref={stage} className="wz-anim-stage" onClick={phone ? (e) => { e.stopPropagation(); tap(e); } : undefined}>
         <canvas ref={canvas} aria-hidden="true" />
         {!frames.length && <p className="wz-anim-empty">{t('animEmpty')}</p>}
       </div>
-      <span className="wz-anim-sr" role="status" aria-live="polite">{frames.length ? `${fill(t('animFrameOf'), { n: at.i + 1, total: frames.length })}. ${notes ? frames[at.i]?.note ?? '' : ''}` : ''}</span>
+      <span className="wz-anim-sr" role="status" aria-live="polite">{frames.length ? `${fill(t('animFrameOf'), { n: page + 1, total: frames.length })}. ${notes ? frames[page]?.note ?? '' : ''}` : ''}</span>
       <div className="wz-anim-bar" onPointerMove={wake}>
         {saving ? (
           <>
@@ -204,9 +217,9 @@ export default function AnimaticPlayer({ cards, from, name, onClose, phone = fal
             <Mark act="on" path={PATHS.on} name={t('animOn')} disabled={!frames.length} onPress={() => go(here() + 1)} />
           </>
         )}
-        <div className="wz-anim-line" data-anim-line="" role="slider" tabIndex={saving ? -1 : 0} aria-label={t('animLine')} aria-valuemin={1} aria-valuemax={Math.max(1, frames.length)} aria-valuenow={at.i + 1} onClick={press}>
+        <div className="wz-anim-line" data-anim-line="" role="slider" tabIndex={saving ? -1 : 0} aria-label={t('animLine')} aria-valuemin={1} aria-valuemax={Math.max(1, frames.length)} aria-valuenow={page + 1} onClick={press}>
           <i className="wz-anim-gone" style={{ width: `${share}%` }} />
-          {plan.starts.slice(1).map((s) => <i key={s} className="wz-anim-notch" style={{ left: `${(s / plan.total) * 100}%` }} />)}
+          {plan.starts.map((s, i) => (i > 0 && shots[i]!.f !== shots[i - 1]!.f ? <i key={s} className="wz-anim-notch" style={{ left: `${(s / plan.total) * 100}%` }} /> : null))}
         </div>
         <span className="wz-anim-time" data-anim-time="">{clock(at.t)} / {clock(plan.total)}</span>
         {said && <span className="wz-anim-said" role="status">{said}</span>}
@@ -215,6 +228,7 @@ export default function AnimaticPlayer({ cards, from, name, onClose, phone = fal
             <Mark act="slower" path={PATHS.slower} name={t('animSlower')} disabled={speed === 0} onPress={() => setSpeed((s) => Math.max(0, s - 1))} />
             {speed !== 2 && <span className="wz-anim-speed" data-anim-speed="">{SPEEDS[speed]}×</span>}
             <Mark act="faster" path={PATHS.faster} name={t('animFaster')} disabled={speed === SPEEDS.length - 1} onPress={() => setSpeed((s) => Math.min(SPEEDS.length - 1, s + 1))} />
+            {paged && <Mark act="panels" path={PATHS.panels} name={t('animPanels')} pressed={panels} onPress={byPanel} />}
             <Mark act="notes" path={PATHS.notes} name={t('animNotes')} pressed={notes} onPress={() => setNotes((n) => !n)} />
             <Mark act="rtl" path={PATHS.rtl} name={t('animRtl')} pressed={rtl} onPress={turn} />
             {!phone && <Mark act="save" path={PATHS.save} name={t('animSaveVideo')} disabled={!frames.length} onPress={() => { void save(); }} />}

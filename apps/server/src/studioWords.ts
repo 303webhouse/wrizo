@@ -11,3 +11,21 @@ export const KIND_WORDS: readonly string[] = ['mean', 'means', 'meant', 'lie', '
 
 /** general words a question about a gap needs (verbs such as make, mark, keep; words about her page; small adverbs), chosen after reading the first list's drops on AS1 to AS6 only */
 export const GENERAL_WORDS: readonly string[] = ['make', 'makes', 'made', 'mark', 'marks', 'carry', 'carries', 'keep', 'keeps', 'kept', 'hold', 'holds', 'held', 'build', 'builds', 'built', 'decide', 'decides', 'decided', 'maintain', 'maintains', 'record', 'records', 'recorded', 'collect', 'collects', 'tend', 'tends', 'count', 'counts', 'connect', 'connects', 'relate', 'relates', 'answer', 'answers', 'answered', 'appear', 'appears', 'happen', 'happens', 'happened', 'stand', 'stands', 'stood', 'sit', 'sits', 'lead', 'leads', 'led', 'know', 'knows', 'known', 'say', 'says', 'said', 'see', 'sees', 'seen', 'need', 'needs', 'give', 'gives', 'given', 'take', 'takes', 'leave', 'leaves', 'left', 'stay', 'stays', 'stopped', 'stop', 'change', 'changed', 'matter', 'matters', 'call', 'called', 'name', 'named', 'own', 'owns', 'owned', 'there', 'page', 'pages', 'board', 'card', 'cards', 'question', 'questions', 'note', 'notes', 'text', 'world', 'written', 'stated', 'mentioned', 'described', 'unsettled', 'unresolved', 'unsaid', 'unexplained', 'unstated', 'unanswered', 'unfinished', 'unclear', 'settle', 'still', 'now', 'never', 'without', 'anyone', 'anything', 'everyone', 'nothing', 'something', 'somewhere', 'anywhere', 'else', 'itself', 'after', 'before', 'past', 'down', 'up', 'out', 'away', 'once', 'toward', 'within', 'beside', 'among', 'relative', 'rather', 'besides', 'already', 'simply', 'role', 'play', 'relation', 'reason', 'place', 'places', 'person', 'people', 'town', 'city', 'road', 'river', 'sea', 'day', 'night', 'time', 'year', 'long', 'far', 'near', 'north', 'south', 'east', 'west', 'inside', 'outside', 'upriver', 'downriver'];
+
+/** a verb's tenses that no ending gives: each line is one verb (Fable, Dec 24, 8:06 pm: "a verb of hers in another tense counts as hers, the irregular ones too"). Read by What's Missing? and the three that only ask. */
+export const IRREGULAR_VERBS: readonly string[] = [
+  'arise arose arisen', 'bear bore borne', 'beat beaten', 'become became', 'begin began begun', 'bend bent', 'bind bound', 'bite bit bitten',
+  'bleed bled', 'blow blew blown', 'break broke broken', 'breed bred', 'bring brought', 'build built', 'burn burnt', 'buy bought',
+  'catch caught', 'choose chose chosen', 'cling clung', 'come came', 'creep crept', 'deal dealt', 'dig dug', 'draw drew drawn',
+  'dream dreamt', 'drink drank drunk', 'drive drove driven', 'eat ate eaten', 'fall fell fallen', 'feed fed', 'feel felt', 'fight fought',
+  'find found', 'flee fled', 'fling flung', 'fly flew flown', 'forbid forbade forbidden', 'forget forgot forgotten', 'forgive forgave forgiven', 'freeze froze frozen',
+  'get got gotten', 'give gave given', 'go went gone', 'grow grew grown', 'hang hung', 'hear heard', 'hide hid hidden', 'hold held',
+  'keep kept', 'kneel knelt', 'know knew known', 'lay laid', 'lead led', 'leave left', 'lend lent', 'lie lay lain',
+  'light lit', 'lose lost', 'make made', 'mean meant', 'meet met', 'pay paid', 'ride rode ridden', 'ring rang rung',
+  'rise rose risen', 'run ran', 'say said', 'see saw seen', 'seek sought', 'sell sold', 'send sent', 'sew sewn',
+  'shake shook shaken', 'shine shone', 'shoot shot', 'show shown', 'shrink shrank shrunk', 'sing sang sung', 'sink sank sunk', 'sit sat',
+  'sleep slept', 'slide slid', 'speak spoke spoken', 'spend spent', 'spin spun', 'spring sprang sprung', 'stand stood', 'steal stole stolen',
+  'stick stuck', 'sting stung', 'strike struck', 'swear swore sworn', 'sweep swept', 'swim swam swum', 'swing swung', 'take took taken',
+  'teach taught', 'tear tore torn', 'tell told', 'think thought', 'throw threw thrown', 'tread trod trodden', 'understand understood', 'wake woke woken',
+  'wear wore worn', 'weave wove woven', 'weep wept', 'win won', 'write wrote written',
+];

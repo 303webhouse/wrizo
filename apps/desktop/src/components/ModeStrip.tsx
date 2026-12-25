@@ -33,10 +33,8 @@ export function ModeStrip({ mode, onSwitch, onPublish, freeWriteEnabled = true, 
       key: 'draft', label: t('modeDraft'), live: true, active: !away && mode === 'drafting',
       onClick: () => onSwitch('drafting'),
     },
-    {
-      key: 'revise', label: t('modeRevise'), live: reviseEnabled, active: !away && mode === 'revise',
-      onClick: () => (reviseEnabled ? onSwitch('revise') : flashSoon(t('modeRevise'))),
-    },
+    // Revise stands only where it works: on a script it did nothing but say "coming soon", so it is not there until it does (Fable, Dec 25, from the menu review)
+    ...(reviseEnabled ? [{ key: 'revise', label: t('modeRevise'), live: true, active: !away && mode === 'revise', onClick: () => onSwitch('revise') }] : []),
     // Workshop, after Revise and before Publish (the order of Nick's Nov 30 review); it stood absent until built [ModeStrip §2]
     // It always shows where the host has a door to it (Nick, Dec 5: "Workshop should always be showing"); until Read's screens arrive its side says so
     ...(onWorkshop ? [{

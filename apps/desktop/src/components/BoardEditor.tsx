@@ -1,5 +1,5 @@
 import { FluxBoardFrame, FluxCardCoord } from './FluxReadouts';
-import { takeCard } from '../reorg/cardJump';
+import { onCardWanted, takeCard } from '../reorg/cardJump';
 import { ThemeIcon } from './ThemeIcon';
 import { liveBoxes, tombstone } from '../store/boxTombstones';
 import { withCardText } from '../store/textMarks';
@@ -17,7 +17,7 @@ import { boardName, fullBoardName, plainLines } from '../store/entryText';
 import {
   getJournalEntry, saveBoardBoxes, flushNow, getDrawer, getProject,
   patchJournalEntry, getBoardsConnecting, generateId, createLooseHomePage, pinPageToBoard,
-  getSystemKind, reconcileSystemBoard, restoreEntry, getJournalEntryIncludingDeleted, subscribe,
+  getSystemKind, reconcileSystemBoard, restoreTogether, getJournalEntryIncludingDeleted, subscribe,
   stashDeletedBoxes, restoreDeletedBox, purgeDeletedBox, getTombstonedBox, softDeleteEntry,
   purgeEntry, emptyTrash, getDeletedEntries, getTrashedCards,
   getPairedPageId,
@@ -131,6 +131,7 @@ import { PlayBoard } from './animatic/PlayBoard';
 import { useReorgPiece } from '../reorg/themeGate';
 import { isNomad } from '../nomad/flag';
 import { NomadThread } from '../nomad/thread';
+import { ArrowBar, ArrowLine, isArrow, nextHead } from './board/Arrows';
 import { CardLines, cardLook, ShapeStrip } from '../nomad/cardShapes';
 import { cardsOnDrawings } from '../store/onDrawing';
 import { TurnHandle } from './board/CardTurnHandle';
@@ -173,6 +174,7 @@ import { presetBoxes } from '../reorg/backMenu/planPresetOps';
 import { docOfPage, partOfRow } from '../reorg/backMenu/planPart';
 import { getBoardScale, useBoardScale } from '../flux3/boardZoom';
 import { heldLand, planPlaces, signBox } from '../store/placeSigns';
+import { useRoomTurns } from '../studio/map/useRoomTurns';
 import { placesOn } from '../store/peoplePickers';
 import { FluxSchema } from '../flux3/FluxSchema';
 import { BoardZoom } from './BoardZoom';
@@ -184,12 +186,15 @@ import { DiceDoor } from '../studio/dice/DiceDoor';
 import { useDiceHost, cardAside } from './board/useDiceHost';
 import { STUDIO_GATE } from '../store/studioGate';
 import { NorthMark, NotPlacedBand, placeChip, placeFacts } from '../reorg/backMenu/StudioFeedback';
+import { InterviewOnCard, useSitting } from '../reorg/backMenu/InterviewOnCard';
+import { linkTarget } from '../reorg/CardFields';
 import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
 
 const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
 const PlaceSign = lazy(() => import('./board/PlaceSign'));   // a place on that land stands as a sign and a name (PRESETS-B)
 const MapRuler = lazy(() => import('../studio/map/MapRuler'));   // and its ruler, only on a Map
+const HowLong = lazy(() => import('../studio/map/howlong/HowLong'));   // and, with the Ruler in hand, how long the way takes (MAPS)
 const TerrainTray = lazy(() => import('../studio/map/TerrainTray'));   // and Randomize Terrain
 const DrawTray = lazy(() => import('../studio/map/DrawTray'));   // and Draw Terrain's brushes
 const MapLooks = lazy(() => import('../studio/map/looks/MapLooks'));   // and, once it keeps a land, 2D, 3D and Look (MAPS)
@@ -350,9 +355,13 @@ export function BoardEditor({ id }: { id: string }) {
   const deleteHeldRef = useRef(false);   // the Delete key never takes a dimmed Card
   // VISUAL 1a.3 - DRAWING ON A BOARD. The ink is the Board row's own `strokes` (the field a page's ink already uses: no new field, no migration), normalised by the Board's width as its cards are.
   // The pen is in hand only on the canvas view of an ordinary, framed Board; any other view puts it down. Session only, like a page's.
-  const [startedInInk] = useState(() => openedAsMap || boardInkWanted(id));
-  // A MAP THAT HOLDS HER WORK opens with that menu shut where the screen is under 1600 wide, for it lay over a third of the map and over her names; its handle shows her pen (Fable, Dec 24). Read as she comes in.
-  const [menuShut] = useState(() => openedAsMap && !boardInkWanted(id) && window.innerWidth < 1600 && (heldLand(boxes) !== '' || placesOn(boxes, '').length > 0));
+  const [cameToDraw] = useState(() => openedAsMap || boardInkWanted(id));
+  // SHE COMES IN WITH AN EMPTY HAND on a Map that holds her work, a land or a place: a press opens her Card and puts no dot on it, and the pen is one press away. A new or empty Map comes up with
+  // the pen, as does a Board she was sent to draw on (Fable, Dec 24). Read as she comes in.
+  const [holdsWork] = useState(() => openedAsMap && !boardInkWanted(id) && (heldLand(boxes) !== '' || placesOn(boxes, '').length > 0));
+  const startedInInk = cameToDraw && !holdsWork;
+  // Such a Map also opens with that menu shut where the screen is under 1600 wide, for it lay over a third of the map and over her names (Fable, Dec 24).
+  const [menuShut] = useState(() => holdsWork && window.innerWidth < 1600);
   useEffect(() => { clearBoardInk(id); }, [id]);
   const [boardInstrument, setBoardInstrument] = useState<'text' | 'ink'>(startedInInk ? 'ink' : 'text');
   const reorgFrontOn = useReorgPiece('front');   // the switch off (tests only), a Board's drawer stays exactly as it was
@@ -488,7 +497,7 @@ export function BoardEditor({ id }: { id: string }) {
   // Delete / Backspace on a selected card removes it (the "Remove" row is gone) - the key handler is a [] effect, so it calls the current render's removeSelected through this ref
   const removeSelectedRef = useRef<() => void>(() => {});
   const removeConnectionRef = useRef<(connId: string) => void>(() => {});
-  const addConnectionRef = useRef<(a: string, b: string) => string | null>(() => null);
+  const addConnectionRef = useRef<(a: string, b: string, had?: Pick<Box, 'arrow' | 'word'>) => string | null>(() => null);
   // CONNECTOR-B: a thumbnail dropped on the board becomes a LINKED COPY - the pointer effect (a []-ish effect) reaches the board's state through this
   const linkedCopyRef = useRef<(entryId: string, x: number, y: number) => void>(() => {});
   const [linkTick, setLinkTick] = useState(0);
@@ -818,11 +827,11 @@ export function BoardEditor({ id }: { id: string }) {
   removeSelectedRef.current = () => { if (isSystemBoard) return; requestDelete(removeSelected); };
   removeConnectionRef.current = (connId: string) => removeConnection(connId);
   // BIG PROJECTS STEP 3: the Grafts picker's same-board pick (and its Undo) makes the SAME connection box the corner gesture makes
-  addConnectionRef.current = (a: string, b: string) => {
+  addConnectionRef.current = (a: string, b: string, had?: Pick<Box, 'arrow' | 'word'>) => {
     const cur = boxesRef.current;
     if (a === b || !cur.some(x => x.id === a) || !cur.some(x => x.id === b)) return null;
     if (cur.some(x => x.kind === 'connection' && ((x.connA === a && x.connB === b) || (x.connA === b && x.connB === a)))) return null;
-    const conn: Box = { id: generateId(), kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: cur.reduce((m, x) => Math.max(m, x.z), 0) + 1, connA: a, connB: b };
+    const conn: Box = { id: generateId(), kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: cur.reduce((m, x) => Math.max(m, x.z), 0) + 1, connA: a, connB: b, ...(had?.arrow ? { arrow: had.arrow } : {}), ...(had?.word ? { word: had.word } : {}) };
     setBoxes(prev => [...prev, conn]);
     return conn.id;
   };
@@ -830,7 +839,7 @@ export function BoardEditor({ id }: { id: string }) {
   // ---- CONNECTOR-B: the Grafts / Links tab (the right drawer) reads the open board through a small seam ----
   useEffect(() => { publishBoardSnapshot({ boardId: id, boxes, selectedId }); }, [id, boxes, selectedId]);
   useEffect(() => {
-    registerBoardActions({ removeConnection: (connId) => removeConnectionRef.current(connId), addConnection: (a, b) => addConnectionRef.current(a, b) });
+    registerBoardActions({ removeConnection: (connId) => removeConnectionRef.current(connId), addConnection: (a, b, had) => addConnectionRef.current(a, b, had) });
     return () => { registerBoardActions(null); publishBoardSnapshot(null); };
   }, []);
   // a link made or removed anywhere redraws this board's footers
@@ -876,6 +885,22 @@ export function BoardEditor({ id }: { id: string }) {
     setSelectedConnectionId(null);
   };
 
+  // ARROWS (components/board/Arrows.tsx): her head and her word on a line. A run of typing is one Undo.
+  const wordRun = useRef<string | null>(null);
+  useEffect(() => { wordRun.current = null; }, [selectedConnectionId]);
+  const setArrow = (connId: string, patch: Pick<Box, 'arrow' | 'word'>, typing = false) => {
+    if (!typing || wordRun.current !== connId) snapshot([connId], ['arrow', 'word'], undefined, true);
+    wordRun.current = typing ? connId : null;
+    const at = new Date().toISOString();
+    setBoxes(prev => prev.map(b => {
+      if (b.id !== connId) return b;
+      const out: Box = { ...b, ...patch, updatedAt: at };
+      if (!out.arrow) delete out.arrow;
+      if (!out.word) delete out.word;
+      return out;
+    }));
+  };
+
   // B1 S4 — Restore, the Trash Board's own selected-card action (a plain
   // button, the FX5 action-row precedent — "restore is a plain button, say
   // so": no confirmation, no undo entry, no special fidelity claim beyond a
@@ -889,7 +914,7 @@ export function BoardEditor({ id }: { id: string }) {
   // one mechanism, not two. Deselecting here only prevents the action row
   // from pointing at a card that's about to disappear.
   const restoreSelected = (entryId: string) => {
-    restoreEntry(entryId);
+    restoreTogether(entryId);   // a Page the bin took whole comes back whole (Fable, Dec 25)
     setSelectedId(null);
     flushNow();
   };
@@ -1137,12 +1162,18 @@ export function BoardEditor({ id }: { id: string }) {
 
   useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
-  // a Card pressed in Find is opened here, once the Board has its boxes (reorg/cardJump.ts)
+  // a Card pressed in Find is opened here, once the Board has its boxes (reorg/cardJump.ts); and at once when the find was pressed on the Board she is on
   useEffect(() => {
-    const wanted = takeCard(id);
-    if (!wanted) return;
-    const t = window.setTimeout(() => { const box = boxesRef.current.find((b) => b.id === wanted); if (box) openCard(box); }, 120);
-    return () => window.clearTimeout(t);
+    let t = 0;
+    const open = () => {
+      const wanted = takeCard(id);
+      if (!wanted) return;
+      window.clearTimeout(t);
+      t = window.setTimeout(() => { const box = boxesRef.current.find((b) => b.id === wanted); if (box) openCard(box); }, 120);
+    };
+    open();
+    const off = onCardWanted(open);
+    return () => { off(); window.clearTimeout(t); };
   }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Harness inspection seam (matches the wrizoNotebook/wrizoVocab convention).
@@ -1170,6 +1201,7 @@ export function BoardEditor({ id }: { id: string }) {
   const [diceOpen, setDiceOpen] = useState(false);
   const asideRef = useRef<{ id: string; at: ReturnType<typeof cardAside> }>({ id: '', at: null });
   const [rewrites, setRewrites] = useState(0);
+  const [sitting, changeSitting] = useSitting(popupBoxId);   // Interview's questions and answers, for the Card that is open
   // a Card already open when the tray comes up moves beside it too, and keeps its whole height (its Silhouettes row asks for the tray)
   useEffect(() => {
     if (!diceOpen || !popupBoxId || asideRef.current.at) return undefined;
@@ -1183,6 +1215,7 @@ export function BoardEditor({ id }: { id: string }) {
   const strokesRef = useRef<Stroke[]>([]);   // her pen's strokes as they are now, for a brush's Undo
   strokesRef.current = boardStrokes;
   const [terrainOpen, setTerrainOpen] = useState(false);   // Randomize Terrain's tray
+  useRoomTurns(terrainOpen || mapTool === 'draw');   // a turn of the room draws the Board again, and so the trays' small pictures (MAPS)
   const boardZoomNow = useBoardScale();   // a place's sign keeps its size on the screen (part F)
   const mapLand = useMapLand({ boxes, boxesRef, setBoxes, kept: (back) => { lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: back }; setCanUndo(true); } });
   const onLand = mapLand.held !== '' ? planPlaces(boxes, pageWidthPx, boardZoomNow, lookInForce(mapLand.tried ?? mapLand.look, theme)) : null;   // a place on the land is a sign and a name (PRESETS-B; a few ms for two hundred)
@@ -1274,6 +1307,17 @@ export function BoardEditor({ id }: { id: string }) {
     && !(b.kind === 'page-pin' && b.onCanvas === false));
   const connections = boxes.filter(b => b.kind === 'connection');
   const sorted = visibleBoxes.slice().sort((a, b) => a.z - b.z);
+  // ARROWS: a line with a head or a word is drawn all the time, and so is the one she has chosen outside connection mode; only between Cards that stand on the Board
+  const standing = new Map(sorted.map((b) => [b.id, b]));
+  const ends = (c: Box) => { const a = standing.get(c.connA ?? ''), b = standing.get(c.connB ?? ''); return a && b ? [a, b] as const : null; };
+  const arrows = connections.filter((c) => (isArrow(c) || (c.id === selectedConnectionId && threadArmedFrom == null)) && !!ends(c));
+  const chosen = selectedConnectionId ? connections.find((c) => c.id === selectedConnectionId && !!ends(c)) : undefined;
+  const rectPx = (b: Box) => ({ x: b.x * pageWidthPx, y: b.y * pageWidthPx, w: b.w * pageWidthPx, h: b.h * pageWidthPx });
+  const arrowName = (c: Box) => {
+    const [a, b] = ends(c)!, name = (x: Box) => (x.text ?? '').trim().split('\n')[0]!.slice(0, 60);
+    const [from, to] = c.arrow === 'a' ? [b, a] : [a, b];
+    return t('arrowName').replace('{from}', () => name(from)).replace('{to}', () => name(to)) + (c.word ? `, ${c.word}` : '');
+  };
 
   // BG1 S1 — the board's beginnings. One door table, read per mode; the row
   // itself is BeginningsRow.tsx, shared with the page (S3's "one grammar").
@@ -1354,8 +1398,8 @@ export function BoardEditor({ id }: { id: string }) {
     if (items.length > 0 && (deletable || purgeable || purgeablePage)) items.push(null);
     if (deletable) items.push({ label: t('ctxDelete'), onSelect: () => removeSelectedRef.current() });
     // Trash only: a permanent delete of a trashed CARD leaves an id-only marker. It always asks - it is the one delete that cannot be undone.
-    if (purgeable) items.push({ label: t('ctxDelete'), onSelect: () => requestDelete(() => { purgeDeletedBox(box.trashedFrom!.boardId, box.trashedFrom!.boxId); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
-    if (purgeablePage) items.push({ label: t('ctxDelete'), onSelect: () => requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
+    if (purgeable) items.push({ label: t('ctxDeleteForGood'), onSelect: () => requestDelete(() => { purgeDeletedBox(box.trashedFrom!.boardId, box.trashedFrom!.boxId); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
+    if (purgeablePage) items.push({ label: t('ctxDeleteForGood'), onSelect: () => requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
     openContextMenu(x, y, items);
   };
   const openBoardMenu = (x: number, y: number) => {
@@ -1388,6 +1432,7 @@ export function BoardEditor({ id }: { id: string }) {
         setPopupBoxId(box.id);
       } },
       ...(plansOn(theme) && !unborn ? [{ label: t('myPresetSave'), onSelect: () => { setSelectedId(null); setSavePresetOpen(true); } }] : []),
+      null,   // what makes a Card and what takes the whole Board stand apart, the Board's going last (Fable, Dec 25, from the menu review)
       { label: t('ctxDeleteBoard'), onSelect: () => requestDelete(deleteThisBoard) },
     ];
     openContextMenu(x, y, items);
@@ -1420,6 +1465,7 @@ export function BoardEditor({ id }: { id: string }) {
   void linkTick;
   const linkPeersByCard = getLinkPeersByCard(id, boxes);
   const connectionsFor = (boxId: string) => connections
+    .filter(c => !isArrow(c))   // an arrow says itself on the Board: it is not said again under its Cards
     .map(c => (c.connA === boxId ? c.connB : c.connB === boxId ? c.connA : null))
     .filter((otherId): otherId is string => !!otherId)
     .map(otherId => boxes.find(b => b.id === otherId))
@@ -1570,7 +1616,7 @@ export function BoardEditor({ id }: { id: string }) {
             width={pageWidthPx}
             height={canvasHeightPx}
             style={{ position: 'absolute', top: 0, left: 0, pointerEvents: 'none', zIndex: threadArmedFrom != null ? 100000 : undefined }}
-            aria-hidden="true"
+            aria-hidden={arrows.length ? undefined : 'true'}
           >
             {/* CONNECTOR-A: a line is drawn ONLY in connection mode - this card's own same-board links, corner circle to corner circle - or, for a moment, the one just made.
                 The canvas wrap clips them to the board. */}
@@ -1588,7 +1634,7 @@ export function BoardEditor({ id }: { id: string }) {
                   connections.forEach(conn => {
                     if (conn.connA !== src.id && conn.connB !== src.id) return;
                     const other = boxes.find(b => b.id === (conn.connA === src.id ? conn.connB : conn.connA));
-                    if (!other) return;
+                    if (!other || isArrow(conn)) return;   // an arrow is drawn below, all the time
                     const to = anchor(other);
                     const selected = conn.id === selectedConnectionId;
                     out.push(
@@ -1612,7 +1658,10 @@ export function BoardEditor({ id }: { id: string }) {
               }
               return out;
             })()}
+            {arrows.map((c) => { const [a, b] = ends(c)!; return <ArrowLine key={c.id} conn={c} a={rectPx(a)} b={rectPx(b)} label={arrowName(c)} selected={c.id === selectedConnectionId} onPick={setSelectedConnectionId} />; })}
           </svg>
+          {chosen && (() => { const [a, b] = ends(chosen)!; return <ArrowBar key={chosen.id} conn={chosen} a={rectPx(a)} b={rectPx(b)} onHead={() => setArrow(chosen.id, { arrow: nextHead(chosen.arrow) })}
+            onWord={(word) => setArrow(chosen.id, { word }, true)} onRemove={() => removeConnection(chosen.id)} onClose={() => setSelectedConnectionId(null)} />; })()}
           {/* FX6 S2c — the empty board's own quiet one-line pointer at
               both board-side tools (this canvas carried NO empty-state
               copy at all before this ticket).
@@ -1895,9 +1944,19 @@ export function BoardEditor({ id }: { id: string }) {
           setCanUndo(true);
           setBoxes([...kinds, card]);
         }} /></Suspense>}
-      {(namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><MapRuler key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx}
+      {(namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><MapRuler key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx} land={mapLand.held !== ''} look={lookInForce(mapLand.tried ?? mapLand.look, theme)}
         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} on={mapTool === 'ruler'} setOn={(yes) => takeMapTool(yes ? 'ruler' : null)} words={{ ruler: t('mapRuler'), none: t('mapNoScale'), ask: t('mapScaleAsk'), set: t('mapScaleSet') }} newId={generateId}
         onSet={(stroke, card) => {   // her line and its label, one Undo: the label goes to the Trash and the line is taken up
+          const had = boardStrokes;
+          lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: (now, at) => { persistBoardStrokes(had); return now.map((b) => (b.id === card.id ? tombstone(b, at) : b)); } };
+          setCanUndo(true);
+          persistBoardStrokes([...had, stroke]);
+          setBoxes((prev) => [...prev, { ...card, z: prev.reduce((m, b) => Math.max(m, b.z), 0) + 1 }]);
+        }} /></Suspense>}
+      {/* MAPS: How Long Does It Take? - beside the Ruler and only while it is in hand: a press on a place (a drag still measures); her scale, where the map has none, saved as the Ruler saves it */}
+      {mapTool === 'ruler' && (namedKind === 'map' || mapLand.held !== '') && !isSystemBoard && <Suspense fallback={null}><HowLong key={id} canvas={canvasRef.current} boxes={boxes} strokes={boardStrokes} width={pageWidthPx} height={canvasHeightPx} zoom={boardZoomNow}
+        zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 3} held={mapLand.held} cover={mapLand.cover} look={lookInForce(mapLand.look, theme)} view={mapLand.view} newId={generateId}
+        onSet={(stroke, card) => {
           const had = boardStrokes;
           lastActionRef.current = { before: boxesRef.current, ids: [], fields: [], land: (now, at) => { persistBoardStrokes(had); return now.map((b) => (b.id === card.id ? tombstone(b, at) : b)); } };
           setCanUndo(true);
@@ -1928,7 +1987,7 @@ export function BoardEditor({ id }: { id: string }) {
   // the Card's own box: drawn over the canvas, and over the Table
   const cardBox = popupBox && !sheetOf(popupBox) && (
     <BoardCardPopup
-      key={beside ? `${popupBox.id}:${aside ? rewrites : 0}` : undefined}
+      key={beside ? `${popupBox.id}:${aside ? rewrites : 0}:${sitting.wrote}` : sitting.wrote ? `${popupBox.id}:${sitting.wrote}` : undefined}   // an answer put into its words draws the Card's box again, with them
       beside={beside}
       {...(plansOn(theme) && !isSystemBoard && popupBox.kind === 'text' && (hasPlaceCard(boxes) || !placeFacts(id, boxes, popupBox, setBoxes)) ? {
         where: boardName(getJournalEntry(id)?.text ?? '', ''),
@@ -1938,7 +1997,10 @@ export function BoardEditor({ id }: { id: string }) {
           <WhereSaidOnCard key={`said-${popupBox.id}`} boardId={id} cardId={popupBox.id}
             connectHere={(a, b) => { const made = addConnectionRef.current(a, b); return made ? () => removeConnectionRef.current(made) : null; }}
             onOpenCard={(board, card) => { const here = board === id ? boxesRef.current.find((b) => b.id === card) : undefined; if (here) openCard(here); else { const to = getJournalEntry(board); if (to) { flushNow(); navigate(routeForEntry(to), { state: { openCardId: card, fromBoardId: id, fromBoardTitle: boardName(getJournalEntry(id)?.text ?? '', '') } }); } } }} />
-          <LeftOpenRow key={`open-${popupBox.id}`} boxes={boxes} card={popupBox} /></>,
+          <LeftOpenRow key={`open-${popupBox.id}`} boxes={boxes} card={popupBox} />
+          <InterviewOnCard key={`interview-${popupBox.id}`} boxes={boxes} card={popupBox} apply={setBoxes} sitting={sitting} change={changeSitting}
+            addWords={(answer) => commitText(popupBox.id, popupBox.text?.trim() ? `${popupBox.text}\n${answer}` : answer)}
+            linkName={(v) => { const to = linkTarget(boxes, v, id); return to.gone ? null : to.name; }} /></>,
         panel: popupBox.cardKind && !beside ? <CardKindPanel key={popupBox.cardKind} boxes={boxes} card={popupBox} apply={setBoxes} pages={() => pagesOfPlace(place)} /> : undefined,
       } : { facts: !isSystemBoard ? placeFacts(id, boxes, popupBox, setBoxes) : null })}
       initialText={popupBox.text ?? ''}
@@ -2359,7 +2421,7 @@ export function BoardEditor({ id }: { id: string }) {
           pageKind="board"
           strip={cascade.strip}
           cascadeLayers={cascade.layers}
-          sliver={<Sliver content={sliverContent} goalText="" startOpen={startedInInk && !menuShut} sheetHeight={boardSheetH || undefined} />}
+          sliver={<Sliver content={sliverContent} goalText="" startOpen={cameToDraw && !menuShut} sheetHeight={boardSheetH || undefined} />}
           // TU2 S4 — "Presence on Boards": the same room, following the same
           // prop pattern every other framed host already uses (entry/
           // project/pageText/pageKind — see PageEditor.tsx/JournalEntry.tsx/

@@ -209,6 +209,7 @@ await withHarness(async (app) => {
   }
 
   // ---- OFF ---------------------------------------------------------------------------------------------------------------------------
+  const noRevise = (h) => (typeof h === 'string' ? h.replace(/<button(?:(?!<button)[\s\S])*?data-mode-key="revise"[\s\S]*?<\/button>/, '') : h);
   const golden = fs.existsSync(GOLDEN_FILE) ? JSON.parse(fs.readFileSync(GOLDEN_FILE, 'utf8')) : null;
   const scriptRef = fs.existsSync(SCRIPT_REF_FILE) ? JSON.parse(fs.readFileSync(SCRIPT_REF_FILE, 'utf8')) : null;
   ok('O0b: the screenplay\'s header reference (Free Write live), is committed beside this file, with the tree it was captured from', !!scriptRef && /^[0-9a-f]{40}$/.test(scriptRef.capturedFrom || '') && THEMES.every((t) => typeof (scriptRef.surfaces && scriptRef.surfaces[t] && scriptRef.surfaces[t].script) === 'string'), SCRIPT_REF_FILE);
@@ -226,7 +227,10 @@ await withHarness(async (app) => {
 //      ok(`O1 [${theme}.${s}]: switch OFF - the header row is main's DOM exactly`, !!want && h === want, h === want ? '' : `got ${String(h).slice(0, 300)}`);
 // SUPERSEDED (the one door, above). The line as it stood, verbatim:
 //      const now = s === 'board' ? iconsNow(want) : want;
-      const now = s === 'board' ? oneDoor(iconsNow(want)) : want;
+// SUPERSEDED (Fable, Dec 25, from the menu review: Revise is not drawn on a script until it works there). The line as it stood, verbatim:
+//>const now = s === 'board' ? oneDoor(iconsNow(want)) : want;
+      const now = s === 'board' ? oneDoor(iconsNow(want)) : s === 'script' ? noRevise(want) : want;
+      if (s === 'script') ok(`O1d [${theme}.script]: the reference did carry the one tab taken out, and only that goes (the successor is not vacuous)`, !!want && !!now && want.includes('data-mode-key="revise"') && !now.includes('data-mode-key="revise"') && (want.match(/<button/g) || []).length - (now.match(/<button/g) || []).length === 1, String(now).slice(0, 300));
       ok(`O1 [successor] [${theme}.${s}]: switch OFF - the header row is main's DOM exactly (the Board's view icons as they are now)`, !!now && h === now, h === now ? '' : `got ${String(h).slice(0, 300)}`);
       if (s === 'board') ok(`O1c [${theme}.board]: the golden's strip did carry the two things taken out (the successor is not vacuous)`, !!want && !!now && now !== want && !/class="show-as-btn[^>]*? title=/.test(now) && !/class="show-as"[^>]*? data-open=/.test(now) && (want.match(/ title="/g) || []).length - (now.match(/ title="/g) || []).length === (want.match(/class="show-as-btn/g) || []).length, now && now.slice(0, 300));
       if (s === 'script' && h !== want) console.log(`DIFF ${theme}.script ${Buffer.from(String(h), 'utf8').toString('base64')}`);
@@ -296,8 +300,11 @@ await withHarness(async (app) => {
 // PARKED 2026-12-02 (SCRIPT 17a, cleared by Fable Dec 2 3:00 am: a screenplay has Free Write now, so its strip lists Free Write live beside Draft; the golden and T4 read the strip as it was). The line as it stood, verbatim; live successor below:
 //   ok('T4 [successor] a screenplay: its names, and the stage buttons as its strip has them (Draft the only live writing stage, beside Workshop and Publish)',
 //     r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 5 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'draft,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
-  ok('T4 [successor 2] a screenplay: its names, and the stage buttons as its strip has them (Free Write and Draft the live writing stages, beside Workshop and Publish; Revise not live)',
-    r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 5 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'freewrite,draft,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
+  // SUPERSEDED (Fable, Dec 25, from the menu review: Revise is not drawn on a script until it works there): the original, verbatim:
+  //>ok('T4 [successor 2] a screenplay: its names, and the stage buttons as its strip has them (Free Write and Draft the live writing stages, beside Workshop and Publish; Revise not live)',
+  //>r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 5 && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'freewrite,draft,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
+  ok('T4 [successor 3] a screenplay: its names, and the stage buttons as its strip has them (Free Write, Draft, Workshop, Publish; Revise is not drawn until it works there)',
+    r.top && r.kind === 'script' && !!r.names.project && !!r.names.doc && r.partCount === 'Section 1 of 1' && r.stages.length === 4 && !r.stages.some((x) => x.key === 'revise') && r.stages.filter((x) => x.live).map((x) => x.key).join(',') === 'freewrite,draft,workshop,publish' && !r.pagesBtn && !r.oldCrumb, r);
 
   await open(app, 'machina', true, 'tr-g-b');
   r = await app.evalJs(READ_TOP);
@@ -477,7 +484,9 @@ if (CAPTURE) {
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);
 // SUPERSEDED (Dec 5: O1c, one per theme, with the view icons' successor above). The count as it stood, verbatim:
 // const EXPECTED = 1 + THEMES.length * 4 + 2 * 4 + 6 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 1 + 1;   // + O0b (the screenplay header reference, Dec 2; CHAT 1)   // + MUT-G1-B (G1 parked, G1-B its successor; Nov 21, §3b item 4)
-const EXPECTED = 1 + THEMES.length * 4 + 2 * 4 + 6 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 1 + 1 + THEMES.length;   // + O1c on each theme's Board
+// PARKED (Fable, Dec 25, L119: O1d on each theme's screenplay). The line as it stood, verbatim:
+//>const EXPECTED = 1 + THEMES.length * 4 + 2 * 4 + 6 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 1 + 1 + THEMES.length;   // + O1c on each theme's Board
+const EXPECTED = 1 + THEMES.length * 4 + 2 * 4 + 6 + 1 + 1 + 9 + 1 + 1 + 1 + 1 + 1 + 1 + THEMES.length * 2;   // + O1c on each theme's Board, O1d on each theme's screenplay
 const pass = checks.length === EXPECTED && checks.every((c) => c.pass);
 console.log(pass
   ? `\nREORG-TOP-RAIL VERIFY: PASS (${checks.length} checks)`
