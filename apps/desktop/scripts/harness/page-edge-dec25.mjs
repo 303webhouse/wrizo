@@ -79,15 +79,6 @@ try {
           const v = await see(); quick.push([s, before, v[s].open]); if (v[s].open) { await ev(`document.querySelector('${s === 'L' ? '.wz-sliver-grip' : '.wz-tutor-grip'}').click(); null`); await sleep(700); } }
         ok(`${tag} E2b a quick hand on the handle opens its menu, whenever the press begins`, quick.length === 8 && quick.every((q) => q[2]), quick);
 
-        const heads = [];
-        for (const [s, zone] of [['L', 'sliver'], ['R', 'tutor']]) for (const id of r[s].tabs.map((x) => x.id)) {
-          await ev(`(() => { const g = document.querySelector('.wz-${zone}-grip'), t = document.getElementById('${id}'); if (!(g.getAttribute('aria-expanded') === 'true' && t.getAttribute('aria-selected') === 'true')) t.click(); return true; })()`); await sleep(800);
-          heads.push(await ev(`(() => { const p = document.querySelector('.wz-${zone}-panel'), b = p.querySelector('.wz-drawer-body') || p, x = document.querySelector('.wz-${zone}-grip').getBoundingClientRect(), head = p.querySelector('.wz-pgedge-word'), was = head?.getBoundingClientRect().top ?? null; const tall = document.createElement('button'); tall.textContent = 'x'; tall.style.cssText = 'display:block;width:100%;height:2400px;flex:none'; b.appendChild(tall);
-            const all = [p, ...p.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)); all.forEach((e) => { e.scrollTop = 900; }); const moved = all.some((e) => e.scrollTop > 100), under = document.elementsFromPoint(x.left + x.width / 2, x.top + x.height / 2).filter((e) => p.contains(e)), out = { id: '${id}', moved, stays: was === null || Math.abs(head.getBoundingClientRect().top - was) < 1.5, first: under[0] ? String(under[0].className || under[0].tagName).slice(0, 40) : null, hers: under[0] === tall };
-            all.forEach((e) => { e.scrollTop = 0; }); tall.remove(); return out; })()`));
-        }
-        await ev("for (const g of ['.wz-sliver-grip', '.wz-tutor-grip']) { const e = document.querySelector(g); if (e.getAttribute('aria-expanded') === 'true') e.click(); } null"); await sleep(900);
-        ok(`${tag} E14 a scrolled menu keeps its head, and nothing of hers lies under its ×`, heads.length === 6 && heads.every((h) => h.moved && h.stays && !h.hers), heads);
         await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(1100); const plan = await see(); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(900);
         const marks = [];
         for (const [s, first, other, sel] of [['L', 0, 2, '.wz-sliver-grip'], ['R', 1, 2, '.wz-tutor-grip']]) {
@@ -143,6 +134,18 @@ try {
 
         await open('pe-b', '.board-canvas'); const b = await see();
         ok(`${tag} E11b nothing of the Edge on a Board`, b.edges === 0, b.edges);
+
+        // last: it opens every tab, and what was last used is read above. On a Page of prose again, both menus shut
+        await open('pe-1', '.forward-only-editor'); await away(W, H); const rr = await see();
+        const heads = [];
+        for (const [s, zone] of [['L', 'sliver'], ['R', 'tutor']]) for (const id of rr[s].tabs.map((x) => x.id)) {
+          await ev(`(() => { const g = document.querySelector('.wz-${zone}-grip'), t = document.getElementById('${id}'); if (!(g.getAttribute('aria-expanded') === 'true' && t.getAttribute('aria-selected') === 'true')) t.click(); return true; })()`); await sleep(800);
+          heads.push(await ev(`(() => { const p = document.querySelector('.wz-${zone}-panel'), b = p.querySelector('.wz-drawer-body') || p, x = document.querySelector('.wz-${zone}-grip').getBoundingClientRect(), head = p.querySelector('.wz-pgedge-word'), was = head?.getBoundingClientRect().top ?? null; const tall = document.createElement('button'); tall.textContent = 'x'; tall.style.cssText = 'display:block;width:100%;height:2400px;flex:none'; b.appendChild(tall);
+            const all = [p, ...p.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)); all.forEach((e) => { e.scrollTop = 900; }); const moved = all.some((e) => e.scrollTop > 100), under = document.elementsFromPoint(x.left + x.width / 2, x.top + x.height / 2).filter((e) => p.contains(e)), out = { id: '${id}', moved, stays: was === null || Math.abs(head.getBoundingClientRect().top - was) < 1.5, first: under[0] ? String(under[0].className || under[0].tagName).slice(0, 40) : null, hers: under[0] === tall };
+            all.forEach((e) => { e.scrollTop = 0; }); tall.remove(); return out; })()`));
+        }
+        await ev("for (const g of ['.wz-sliver-grip', '.wz-tutor-grip']) { const e = document.querySelector(g); if (e.getAttribute('aria-expanded') === 'true') e.click(); } null"); await sleep(900);
+        ok(`${tag} E14 a scrolled menu keeps its head, and nothing of hers lies under its ×`, heads.length === 6 && heads.every((h) => h.moved && h.stays && !h.hers), heads);
       } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
     }
     const FLUSH = `(() => { const p = document.querySelector('.mode-page').getBoundingClientRect(), k = parseFloat(getComputedStyle(document.querySelector('.desk-frame-stage--prose')).getPropertyValue('--wz-k')) || 1, ring = document.documentElement.getAttribute('data-theme') === 'flux' ? 0 : k;
