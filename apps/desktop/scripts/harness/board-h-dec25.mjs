@@ -146,7 +146,7 @@ await withHarness(async (app) => {
   await press('[data-board-edge="preset"]', 'Preset'); const wizard = await soft("!!document.querySelector('.deck-wizard-dialog')", 'the presets'); await esc();
   const file = await ev("!!document.querySelector('input[type=\"file\"][accept=\"image/*\"]')");
   ok('H9 Draw takes the pen; A Page opens the picker; Preset opens the presets; Picture has its file field', pen === 'true' && picker && wizard && file, { pen, picker, wizard, file });
-  ok('H11 Line goes down by Esc; A Page shows her Pages by name and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && rows.includes('Low Water'), { armed, down, shutByEsc, rows });
+  ok('H11 Line goes down by Esc; A Page shows her Pages by name and Esc shuts it', armed === 'true' && down === 'false' && shutByEsc && J(rows) === J(['The Ninth Boat']), { armed, down, shutByEsc, rows });
 
   // H7 Write This
   await open('bh-plain');
