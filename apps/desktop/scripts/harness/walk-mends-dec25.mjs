@@ -2,6 +2,7 @@
 //   W1  Free Write's microphone lies on no word count, in Arbor and Machina at 1366
 //   W2  a person kept from the Silhouettes lands clear of the squares on the Board's edges
 //   W3  Trace Over says itself with a sign, and puts the pen in her hand, the picture dimmed
+//   W4  an open Sheet's tools stay where they are when her first stroke brings Undo and Redo
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -14,7 +15,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
-const EXPECTED = 4;
+const EXPECTED = 5;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = (app, code) => { return app.evalJs(code); };   // braced: the seam guard (item141) reads a helper from its own braces
 const one = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, String((e && e.message) || e).slice(0, 400)); } };
@@ -94,6 +95,26 @@ await withHarness(async (app) => {
     await sleep(1500);
     const got = await js(app, "({ pen: document.querySelector('.wz-board-ink-sheet')?.getAttribute('data-ink') === 'true', tools: !!document.querySelector('.wz-sliver-panel[data-open=\"true\"] .wz-ink-face'), dimmed: !!document.querySelector('.board-box[data-traced]') })");
     ok('W3: Trace Over says itself with a sign, and puts the pen in her hand over the dimmed picture', !!row && row.sign && got.pen && got.tools && got.dimmed, { row, ...got });
+  });
+
+  await one('W4', async () => {
+    await js(app, "window.wrizoCreateJournalPage({ id: 'wm-s', text: 'Pages', pageType: 'board', boxes: [], strokes: [], createdAt: '2026-01-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); location.hash = '#/page/wm-s'; null");
+    await app.waitFor("!!document.querySelector('[data-board-edge=\"draw\"]')", { label: 'the Draw square', timeout: 20000 });
+    await sleep(1500);
+    await press(app, q('[data-board-edge="draw"]'));
+    await app.waitFor("!!document.querySelector('.wz-sliver-panel .wz-ink-face')", { label: 'the Ink tools', timeout: 15000 });
+    if (await js(app, "document.querySelector('.wz-sliver-panel .wz-ink-studio')?.getAttribute('aria-expanded') === 'false'")) await press(app, q('.wz-sliver-panel .wz-ink-studio'));
+    await press(app, q('.wz-sliver-panel [data-ink-row="sheets"]'));
+    await press(app, q('.wz-sliver-panel .wz-sheet-new[data-sheet="page"]'));
+    await app.waitFor("!!document.querySelector('.wz-sheet-pop .wz-sheet-draw') && !!document.querySelector('.wz-sheet-tools [data-ink-row]')", { label: 'the Sheet', timeout: 15000 });
+    await sleep(1500);
+    const top = () => js(app, "Math.round(document.querySelector('.wz-sheet-tools [data-ink-row]').getBoundingClientRect().top)");
+    const before = await top();
+    await app.penStroke('.wz-sheet-draw', [{ x: 0.2, y: 0.2 }, { x: 0.4, y: 0.3 }, { x: 0.6, y: 0.2 }]);
+    await sleep(1500);
+    const after = await top();
+    const undo = await js(app, "!!document.querySelector('.wz-sheet-tools .wz-ink-turns button')");
+    ok('W4: an open Sheet\'s tools stay where they are when her first stroke brings Undo and Redo', undo && Math.abs(after - before) <= 2, { before, after, undo });
   });
 });
 
