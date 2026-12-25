@@ -1233,6 +1233,8 @@ export type DeskTermId =
   | 'diceDice' | 'diceRoll' | 'diceRoom' | 'diceNames' | 'dicePlace' | 'dicePerson' | 'diceAgain' | 'diceSounds' | 'diceRolled' | 'diceLock' | 'diceUnlock' | 'diceClose' | 'diceUndo' | 'diceNameAdded' | 'diceFilled' | 'diceFill' | 'diceAdd' | 'diceTwo' | 'diceVowel' | 'diceFew' | 'diceSize' | 'diceCondition' | 'diceTerrain' | 'diceWeather' | 'diceRole' | 'diceManner' | 'diceWant' | 'diceTime' | 'diceLight' | 'diceWays' | 'diceSil' | 'diceSilAny' | 'diceSilMany' | 'diceSilColor' | 'diceSilBefore' | 'diceSilSheet' | 'diceSilWorlds' | 'diceSilNone' | 'diceSilFace' | 'diceSilHair' | 'diceSilBeard' | 'diceSilHat' | 'diceSilBuild' | 'diceSilClothes' | 'diceSilItem' | 'diceSilSkin' | 'diceSilLetGo' | 'diceSilKeep' | 'diceSilKeepNew' | 'diceSilKept' | 'diceWorldF' | 'diceWorldA' | 'diceWorldM' | 'diceWorldH' | 'diceWorldW' | 'diceWorldN' | 'diceWorldG' | 'diceWorldP' | 'diceWorldC' | 'diceWorldR' | 'diceWorldK' | 'diceWorldT' | 'diceWorldS'
   // the screenplay's Elements list (TUTOR-B; reorg/ScriptElements.tsx): the eight kinds of line, in the order of their keys. No word names a Board, a Page or a Card.
   | 'scriptElements' | 'scriptElScene' | 'scriptElAction' | 'scriptElCharacter' | 'scriptElParen' | 'scriptElDialogue' | 'scriptElTransition' | 'scriptElShot' | 'scriptElGeneral'
+  // a stage play's names for four of them
+  | 'scriptElStageScene' | 'scriptElDirection' | 'scriptElBlackout' | 'scriptElAtRise'
   // and its Names tab (reorg/ScriptNamesTab.tsx)
   // a story's Names tab (reorg/StoryNamesTab.tsx)
   | 'storyNamesSectionsCol' | 'storyNamesMentionsCol' | 'storyNamesEmpty'

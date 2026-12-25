@@ -3150,6 +3150,10 @@ export const CANONICAL_CHROME = {
   scriptElTransition: "Transition",
   scriptElShot: "Shot",
   scriptElGeneral: "General",
+  scriptElStageScene: "Scene",
+  scriptElDirection: "Stage Direction",
+  scriptElBlackout: "Blackout",
+  scriptElAtRise: "At Rise",
   // and its Names tab; "Her Card" says Node in Flux's own table
   scriptNames: "Names",
   scriptCharacters: "Characters",

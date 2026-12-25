@@ -1,6 +1,7 @@
 // THE SCREENPLAY'S EXPORT WINDOW (the Wrizors' export-06; Fable, Dec 23): PDF of this Page, PDF of the whole script, Fountain and Final Draft. The files are SCRIPT's writers
 // (store/scriptPdf.ts, store/scriptExport.ts) and this window only calls them. They take no ticks and read no Page Settings, so neither is offered ("a script is offered only what its
 // file reads", Fable, Dec 22): the middle column says what goes out, and why a Section is left out. The preview is what the writer made, so it cannot differ from the file.
+import { scriptFormOf } from '../store/scriptMetrics';
 import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type KeyboardEvent, type SyntheticEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -121,7 +122,7 @@ export function ExportScript({ entryId, onClose }: { entryId: string; onClose: (
     // the screenplay Sections with no words, which the whole script leaves out (Before You Export counts them)
     const empties = shown.filter((p) => { const s = entryOf(p.id); return s?.pageType === 'script' && !hasScriptWords(s); }).map((p) => p.id);
     // for the two text files, the script's pages as the screen numbers them (a PDF counts its own sheets)
-    const screen = isPdf(way) ? 0 : going.reduce((n, p) => { const s = entryOf(p.id); return s?.pageType === 'script' ? n + scriptSheets(scriptElements(s)).length : n; }, 0);
+    const screen = isPdf(way) ? 0 : going.reduce((n, p) => { const s = entryOf(p.id); return s?.pageType === 'script' ? n + scriptSheets(scriptElements(s), scriptFormOf(s)).length : n; }, 0);
     return { shown, left, going, empties, screen };
   }, [doc, script, way, entryId]);
 

@@ -6,7 +6,7 @@ import latinExtUrl from '@fontsource/courier-prime/files/courier-prime-latin-ext
 import type { JournalEntry, ScriptEl, ScriptElType } from '../types';
 import { lineLedger, wrapToLines } from './scriptLedger';
 import { paginate } from './scriptPaginate';
-import { INDENT_CH, PAGE_LINES, RIGHT_ALIGN_TYPES, UPPERCASE_TYPES, WIDTH_CH, widthChFor } from './scriptMetrics';
+import { PAGE_LINES, WIDTH_CH, widthChFor, indentChFor, alignFor, upperFor, headLinesFor, sceneHead, roman, scriptFormOf, type ScriptForm } from './scriptMetrics';
 import { contdCue, MORE_MARK } from './scriptSmartText';
 import { parseTitlePage, type TitleSheetFields } from './titlePage';
 import { CHAR_PT, missingGlyphs, readWoff, writePdf, type PdfFont, type PdfRun } from './pdfWriter';
@@ -16,7 +16,7 @@ import { hasScriptWords, restOfScript, scriptElements, scriptSections } from './
 import { getBinderPages, getJournalEntry, getProject } from './persistence';
 
 /** One printed line. Row 0 is the first line under the top margin (the page number sits above it, at row -3); column 0 is the left margin. */
-export interface SheetLine { row: number; col: number; text: string }
+export interface SheetLine { row: number; col: number; text: string; /** a play's scene head: its number */ scene?: number }
 
 const COLUMNS = WIDTH_CH.action;                 // 60 characters: the text's whole measure
 const NUMBER_ROW = -3;                           // 0.5in under the paper's top edge
@@ -26,19 +26,21 @@ const TITLE_ROW = 18;                            // the title, about a third of 
 const drawn = (line: string): string => line.normalize('NFC').replace(/\p{Cf}/gu, '').replace(/\s/g, ' ').replace(/ +$/, '');
 
 // the wrapped lines of a text as type `t` draws them, from `row` down
-function setLines(out: SheetLine[], lines: string[], t: ScriptElType, row: number): void {
+function setLines(out: SheetLine[], lines: string[], t: ScriptElType, row: number, form?: ScriptForm): void {
   lines.forEach((raw, i) => {
-    const text = drawn(UPPERCASE_TYPES.has(t) ? raw.toUpperCase() : raw);
+    const text = drawn(upperFor(t, form) ? raw.toUpperCase() : raw);
     if (!text) return;
-    const col = RIGHT_ALIGN_TYPES.has(t) ? COLUMNS - text.length : (INDENT_CH[t] ?? 0);
+    const align = alignFor(t, form);
+    const col = align === 'right' ? COLUMNS - text.length : align === 'center' ? Math.floor((COLUMNS - text.length) / 2) : indentChFor(t, form);
     out.push({ row: row + i, col, text });
   });
 }
 
 /** One screenplay Part as its sheets, each a list of lines: what ScriptEditor draws, without the screen. An empty script is one blank sheet. */
-export function scriptSheets(elements: ScriptEl[]): SheetLine[][] {
+export function scriptSheets(elements: ScriptEl[], form?: ScriptForm): SheetLine[][] {
   const byId = new Map(elements.map((e) => [e.id, e]));
-  const pages = paginate(lineLedger(elements));
+  const sceneNo = new Map(elements.filter((e) => e.t === 'scene').map((e, i) => [e.id, i + 1]));
+  const pages = paginate(lineLedger(elements, form));
   if (!pages.length) return [[]];
   return pages.map((page) => {
     const out: SheetLine[] = [];
@@ -49,13 +51,16 @@ export function scriptSheets(elements: ScriptEl[]): SheetLine[][] {
       row += p.spaceBefore;
       if (p.contd) {
         const cue = p.entry.speech === null ? '' : byId.get(p.entry.speech)?.text ?? '';
-        setLines(out, wrapToLines(contdCue(cue), widthChFor('character')), 'character', row);
+        setLines(out, wrapToLines(contdCue(cue), widthChFor('character', form)), 'character', row, form);
         row += p.entry.contdLines;
       }
-      const all = wrapToLines(el.text, widthChFor(el.t));
-      setLines(out, p.continues || p.continuedFrom ? all.slice(p.lineOffset, p.lineOffset + p.lines) : all, el.t, row);
+      // a play's "SCENE n" over her setting: the line the ledger counted with the head
+      const head = headLinesFor(el.t, form);
+      if (head) { const n = sceneNo.get(el.id) ?? 1; out.push({ row, col: 0, text: sceneHead(n), scene: n }); }
+      const all = wrapToLines(el.text, widthChFor(el.t, form));
+      setLines(out, p.continues || p.continuedFrom ? all.slice(p.lineOffset, p.lineOffset + p.lines) : all, el.t, row + head, form);
       row += p.lines;
-      if (p.more) { setLines(out, [MORE_MARK], 'character', row); row += 1; }
+      if (p.more) { setLines(out, [MORE_MARK], 'character', row, form); row += 1; }
     }
     return out;
   });
@@ -82,10 +87,20 @@ function titleSheet(f: TitleSheetFields): SheetLine[] {
 
 // the whole file's sheets: the title page unnumbered, then the Parts' sheets, numbered as the screen numbers them: `before` counts the script's sheets ahead of the
 // first of these, and page one alone prints no number
-function numbered(title: SheetLine[], parts: ScriptEl[][], before: number): SheetLine[][] {
-  const body = parts.flatMap(scriptSheets).map((lines, i) => {
-    if (before + i === 0) return lines;
-    const text = `${before + i + 1}.`;
+function numbered(title: SheetLine[], parts: { elements: ScriptEl[]; form?: ScriptForm; act: number }[], before: number): SheetLine[][] {
+  // a play's page reads act, scene, page (I-2-14), from its first; each act starts a new sheet, as each Section does
+  const all = parts.flatMap((part) => {
+    let scene = 1;
+    return scriptSheets(part.elements, part.form).map((lines) => {
+      const heads = lines.filter((l) => l.scene !== undefined);
+      const at = lines[0]?.scene ?? scene;                  // the scene the sheet opens in
+      scene = heads.length ? heads[heads.length - 1].scene! : scene;
+      return { lines, form: part.form, act: part.act, scene: at };
+    });
+  });
+  const body = all.map(({ lines, form, act, scene }, i) => {
+    if (!form && before + i === 0) return lines;
+    const text = form ? `${roman(act)}-${scene}-${before + i + 1}` : `${before + i + 1}.`;
     return [{ row: NUMBER_ROW, col: COLUMNS - text.length, text }, ...lines];
   });
   return title.length ? [title, ...body] : body;
@@ -134,7 +149,9 @@ export async function scriptPdf(entryId: string, scope: 'page' | 'script'): Prom
   } else {
     name = exportPageFiles(entry).base;
   }
-  const sheets = numbered(title, parts.map(scriptElements), scope === 'page' ? restOfScript(entryId).before : 0);
+  const rest = scope === 'page' ? restOfScript(entryId) : null;
+  const acts = scope === 'script' && project ? scriptSections(project.id).map((p) => p.id) : [];
+  const sheets = numbered(title, parts.map((p) => ({ elements: scriptElements(p), form: scriptFormOf(p), act: rest ? rest.act : acts.indexOf(p.id) + 1 })), rest?.before ?? 0);
   const loaded = await loadFonts();
   const missing = missingGlyphs(loaded, sheets.flat().map((l) => l.text));
   if (missing.length) return { missing };
