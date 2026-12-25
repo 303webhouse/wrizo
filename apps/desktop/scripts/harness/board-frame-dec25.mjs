@@ -4,7 +4,7 @@
 //   B3  Bring In and Feedback are the right menu's tabs: the open one lit at the menu's edge, the other changes it, the lit one shuts it, so do the × and Esc; its word at the head; no tab row, no "?" and no dot at the head
 //   B4  Ctrl + [ puts her on the strip's first square, the arrows move, Enter presses; Ctrl + ] opens the last right menu and shuts it
 //   B5  an opened Card's window has no handle on its side: Aa stands at its head beside the ×, reads on the window's own paper, and opens the same letters
-//   B6  another view of the Board keeps its two right squares, and shows no handle
+//   B6b another view of the Board has Card, A Page and a Preset at its left, keeps its two right squares, and shows no handle (B6, no strip there, is parked)
 //   B7  with No AI on there is no Feedback square, and Bring In still opens
 //   B8b Nomad has the same strip, the same two squares and no handle (B8, its own ways in, is parked)
 // Pictures: WS_FRAMES=<folder>
@@ -72,7 +72,10 @@ try {
         await key('Escape', 'Escape'); await sleep(700);
 
         await ev("(() => { const b = document.querySelector('[data-view=\"storyboard\"], [data-board-mode-tab=\"storyboard\"]') || [...document.querySelectorAll('.show-as-btn')].find((x) => /storyboard|sequence/i.test(x.textContent)); b?.click(); return !!b; })()"); await sleep(1500); await free(W, H); const v = await see(); await shot(name('other-view')); await pressAt(v.bring?.box); const v2 = await see();
-        ok(`${tag} B6 another view keeps the two squares, no handle, and Bring In opens`, !v.strip && !!v.bring?.box && !!v.feedback?.box && v.left.x === null && v.menu.x === null && v2.menu.open && v2.menu.word === 'Bring In', { strip: v.strip, bring: v.bring, handles: [v.left.x, v.menu.x], open: v2.menu.open });
+        // PARKED, NOT DELETED (NOMAD, Dec 25: a Board's other views have Card, A Page and a Preset at their side now; visual-b/h-add, Fable, 11:09 am). It stood as
+        //> ok(`${tag} B6 another view keeps the two squares, no handle, and Bring In opens`, !v.strip && !!v.bring?.box && !!v.feedback?.box && v.left.x === null && v.menu.x === null && v2.menu.open && v2.menu.word === 'Bring In', { strip: v.strip, bring: v.bring, handles: [v.left.x, v.menu.x], open: v2.menu.open });
+        const side = await ev("[...document.querySelectorAll('[data-board-strip] [data-board-edge]')].map((e) => e.getAttribute('data-board-edge'))");
+        ok(`${tag} B6b [successor] another view has three squares at its left (Card, A Page, a Preset) and keeps the two at its right, no handle, and Bring In opens`, !!v.strip && J(side) === J(['card', 'page', 'preset']) && !!v.bring?.box && !!v.feedback?.box && v.left.x === null && v.menu.x === null && v2.menu.open && v2.menu.word === 'Bring In', { side, strip: v.strip, bring: v.bring, handles: [v.left.x, v.menu.x], open: v2.menu.open });
         if (theme === 'machina') {
           await ev("window.wrizoPrefs.set('noAi', { on: true }); null"); await ev("history.replaceState(null, '', '/?reorg=1#/page/bf-1'); null"); await app.reload(); await app.waitFor("!!document.querySelector('[data-box-id=\"boat\"]')", { label: 'the Board', timeout: 30000 }).catch(() => {}); await sleep(2200);
           const n = await see(); await pressAt(n.bring?.box); const n2 = await see();
