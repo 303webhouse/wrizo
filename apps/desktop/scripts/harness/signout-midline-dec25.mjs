@@ -5,6 +5,7 @@
 //   M2  the same with Settings opened after the sentence
 //   M3  no network: she types and presses Log Out, is asked, and the network comes back while she reads: the words are on the server before she answers
 //   M4  ...and if she then presses "Sign out and lose 1 change", the words are still on the server
+//   M5  the walk's own path: asked with no network, network back, "Stay signed in", another sentence, Log Out at once: both sentences are on the server
 import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -59,8 +60,9 @@ const holds = async (email, marker) => (await db.query('select count(*)::int as 
 const onServer = async (email, marker, limit = 30000) => { const t0 = Date.now(); for (;;) { const n = await holds(email, marker); if (n > 0 || Date.now() - t0 > limit) return { n, ms: Date.now() - t0 }; await sleep(1000); } };
 
 let nth = 0;
+const ONLY = ['M1', 'M2', 'M3', 'M5'];
 for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
-  for (const scene of ['M1', 'M2', 'M3']) {
+  for (const scene of ONLY) {
     const email = `mid-${label}-${scene}-${Date.now()}-${(nth += 1)}@example.test`;
     const marker = `ZZ${scene}${label.toUpperCase()}`;
     const tag = `[${label}]`;
@@ -111,7 +113,7 @@ for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
           saw(`${tag} ${scene} then`, { me, out, server: s, asked: await ev("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Stay signed in')?.parentElement.innerText.replace(/\\s+/g, ' ') ?? null"), here: await where() });
           await snap('end');
           ok(`${tag} ${scene} half a sentence, then Log Out at once: the words are on the server when she is signed out`, pressed && me === 401 && s.n > 0, { pressed, me, s });
-        } else {
+        } else if (scene === 'M3') {
           await net(true); await ev("window.dispatchEvent(new Event('offline')); null");
           await type(); await openSettings();
           saw(`${tag} M3 after typing, no network`, await where());
@@ -127,6 +129,25 @@ for (const [label, theme] of [['arbor', 'plateau'], ['flux', 'flux']]) {
           if (lose) { await press('button', 6000, lose); const me = await ev("fetch('/auth/me', { credentials: 'include' }).then((r) => r.status)"); const s2 = await onServer(email, marker, 30000);
             ok(`${tag} M4 ...and after "${lose}" the words are still on the server`, s2.n > 0, { me, s2 }); }
           else saw(`${tag} M4`, 'no question to answer');
+        } else {
+          await openSettings();
+          await net(true); await ev("window.dispatchEvent(new Event('offline')); null");
+          await type();
+          await press('.wz-set-account button', 4000, 'Log Out');
+          await net(false); await ev("window.dispatchEvent(new Event('online')); null"); await sleep(25000);
+          await press('button', 900, 'Stay signed in');
+          await openSettings();
+          const second = `${marker}SECOND`;
+          await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; })()");
+          await app.type(` ${second} another half and`);
+          saw(`${tag} M5 after the second sentence`, { page: await ev(`(document.querySelector('.forward-only-editor')?.innerText || '').includes(${J(second)})`), here: await ev(`(localStorage.getItem('writer-studio-journal-entries') || '').includes(${J(second)})`) });
+          const pressed = await press('.wz-set-account button', 50, 'Log Out');
+          await sleep(9000);
+          const me = await ev("fetch('/auth/me', { credentials: 'include' }).then((r) => r.status)");
+          const s1 = await onServer(email, marker), s2 = await onServer(email, second);
+          saw(`${tag} M5 then`, { pressed, me, first: s1, second: s2, asked: await ev("[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Stay signed in')?.parentElement.innerText.replace(/\\s+/g, ' ') ?? null") });
+          await snap('end');
+          ok(`${tag} M5 asked, stayed, wrote on, Log Out at once: both sentences are on the server`, pressed && s1.n > 0 && s2.n > 0, { me, s1, s2 });
         }
       }, { targetUrl: ORIGIN, room: 'night' });
     } catch (e) { ok(`${tag} ${scene} ran to its end`, false, String((e && e.message) || e).slice(0, 300)); }
