@@ -40,8 +40,12 @@ await withHarness(async (app) => {
     await app.evalJs("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(1100);
     const back = await app.evalJs(READ('.wz-drawer-tab[id^="wz-tutor-tab-"]'));
     const b = bar[0];
-    const same = (list) => !!b && list.length > 1 && list.every((x) => Math.abs(x.size - b.size) < 0.1 && x.weight === b.weight);
-    ok(`TW${n} ${name}: the Front and Back menus' tab words are the top bar's words in size and weight`, same(front) && same(back), { bar: b, front, back });
+    // PARKED (TRUST, Dec 25; the Edge, Nick, Dec 25, 5:39 am: a menu's tabs are squares on the Edge with a name of their own size), the old lines verbatim:
+    //>const same = (list) => !!b && list.length > 1 && list.every((x) => Math.abs(x.size - b.size) < 0.1 && x.weight === b.weight);
+    //>ok(`TW${n} ${name}: the Front and Back menus' tab words are the top bar's words in size and weight`, same(front) && same(back), { bar: b, front, back });
+    // SUCCESSOR: each square's name is whole at 13.
+    const names = await app.evalJs("[...document.querySelectorAll('.wz-pgedge [role=tab] .wz-pgedge-name')].map((n) => ({ name: n.textContent.trim(), fs: parseFloat(getComputedStyle(n).fontSize), whole: n.clientWidth > 0 && n.scrollWidth <= n.clientWidth + 1 }))");
+    ok(`TW${n} [the Edge] ${name}: the Front and Back menus' names are whole at 13`, names.length >= 4 && names.every((x) => !!x.name && x.fs === 13 && x.whole), { names });
   }
 
   await open(app, 'plateau');

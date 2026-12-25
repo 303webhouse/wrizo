@@ -246,7 +246,9 @@ await withHarness(async (app) => {
   // D14: a name never lies over what she is using
   const states = [
     ['a pop-out', 'drafting', 'wr-a', async () => { await press(door('reorg-docs'), 1100); }],
-    ['the Front menu', 'drafting', 'wr-a', async () => { if (!(await app.evalJs("!!document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-panel')"))) await press(".wz-sliver-grip[data-front='true']", 1100); }],
+    // PARKED (TRUST, Dec 25; the Edge, Nick, Dec 25, 5:39 am: the handle gives way to the squares under the pointer), the old line verbatim:
+    //>['the Front menu', 'drafting', 'wr-a', async () => { if (!(await app.evalJs("!!document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-panel')"))) await press(".wz-sliver-grip[data-front='true']", 1100); }],
+    ['the Front menu', 'drafting', 'wr-a', async () => { if (!(await app.evalJs("!!document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-panel')"))) { await app.evalJs("document.getElementById('wz-sliver-tab-text')?.click(); null"); await sleep(1100); } }],
     ['a Board', 'drafting', 'wr-b', async () => {}],
     ['Free Write', 'journal', 'wr-a', async () => {}],
   ];
