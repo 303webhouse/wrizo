@@ -11,8 +11,8 @@
   --sz-bar-words:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); --sz-bar-btn:round(nearest, calc(28px + 8px * var(--wz-t, 0)), 1px);
   --sz-menu-w:round(nearest, calc(320px + 220px * var(--wz-t, 0)), 1px); --sz-menu-tab:round(nearest, calc(13px + 2px * var(--wz-t, 0)), .5px); --sz-menu-row-words:round(nearest, calc(13px + 3px * var(--wz-t, 0)), .5px); --sz-menu-label:round(nearest, calc(13px + 2px * var(--wz-t, 0)), .5px);
   --sz-menu-arrow:round(nearest, calc(11px + 3px * var(--wz-t, 0)), .5px); --sz-menu-arrow-box:round(nearest, calc(24px + 4px * var(--wz-t, 0)), 1px); --sz-menu-row-h:round(nearest, calc(30px + 12px * var(--wz-t, 0)), 1px); --sz-menu-pad:round(nearest, calc(12px + 8px * var(--wz-t, 0)), 1px); }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light']{ --nomad-ink:#262216; --nomad-muted:#6A5A3E; --nomad-faint:#85734F; --nomad-pane:rgba(251, 247, 236, .91); --nomad-line:rgba(90, 72, 40, .22); --nomad-tint:rgba(60, 44, 20, .06); --nomad-tint-2:rgba(60, 44, 20, .11); --nomad-sheet:#FBF6E8;
-  --chrome-surface:#FAF5E8; --ink-900:#FAF5E8; --ink-800:#EFE6D2; --text-hi:#262216; --text-mid:#6A5A3E; --text-low:#6A5A3E; --ink-on-paper:#262216; --ink-on-paper-low:#6A5A3E; --help:#6A5A3E; --help-hi:#262216; --text-accent:#6A5A3E; --accent-door:#6A5A3E; --accent-rest:#6A5A3E; --signal-live:#6A5A3E; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light']{ --nomad-ink:#262216; --nomad-muted:#61523A; --nomad-faint:#85734F; --nomad-pane:rgba(251, 247, 236, .91); --nomad-line:rgba(90, 72, 40, .22); --nomad-tint:rgba(60, 44, 20, .06); --nomad-tint-2:rgba(60, 44, 20, .11); --nomad-sheet:#FBF6E8;
+  --chrome-surface:#FAF5E8; --ink-900:#FAF5E8; --ink-800:#EFE6D2; --text-hi:#262216; --text-mid:#61523A; --text-low:#61523A; --ink-on-paper:#262216; --ink-on-paper-low:#61523A; --help:#61523A; --help-hi:#262216; --text-accent:#61523A; --accent-door:#61523A; --accent-rest:#61523A; --signal-live:#61523A; }
 
 /* ---- the Page's icons ---- */
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]{ --pe-face:var(--font-ui); --pe-ground:transparent; --pe-line:transparent; --pe-ink:var(--nomad-muted); --pe-on:transparent; --pe-on-ink:var(--nomad-act); --pe-menu:transparent; --pe-ring:0px; }
@@ -40,7 +40,7 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']:is(:hover, :focus-visible){ color:var(--nomad-ink); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false'] > *{ display:flex; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false'] :is(.wz-pgedge-mark > svg, .wz-pgedge-aa){ display:none; }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']:not(:has(.wz-pgedge-rest-word)) > *{ display:none; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']:not(:has(.wz-pgedge-rest-word)) > :is(.wz-sliver-grip-glyph, .wz-sliver-grip-mark, .wz-tutor-grip-glyph){ display:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-pgedge-rest-word{ font-weight:500; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']{ border-radius:0; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']::before{ content:none; }
@@ -125,13 +125,16 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-tutor-panel :is(.wz-fb-body, .wz-links-pane, .wz-back-plan, .wz-tutor-body){ padding:8px 26px 24px; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-sliver-panel .wz-sliver-body{ padding:8px 26px 20px; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-tutor-panel :is(.wz-notes-here, .wz-sources){ padding-left:0; padding-right:0; }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-tutor-panel .wz-fb-foot-head{ padding-left:0; padding-right:0; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-tutor-panel :is(.wz-fb-foot-head, .wz-lens-head){ padding-left:0; padding-right:0; }
 @media (max-width:1599px){ :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-tutor-panel :is(.wz-fb-body, .wz-links-pane, .wz-back-plan, .wz-tutor-body), :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-sliver-panel .wz-sliver-body{ padding-left:18px; padding-right:18px; } }
 /* a head inside a menu is a word, not a line of capitals */
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is([data-edge], .wz-cascade-panel) :is(.wz-graft-gh, .wz-graft-gh > span, .wz-tutor-h, .wz-sliver-h, .wz-plan-head-name, .wz-graft-place, .wz-strip-section-label){ font-family:var(--font-ui); font-size:var(--sz-menu-row-words); font-weight:600; letter-spacing:0; text-transform:none; font-variant-caps:normal; color:var(--nomad-ink); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is([data-edge], .wz-cascade-panel) :is(.wz-graft-gh, .wz-graft-gh > span, .wz-tutor-h, .wz-sliver-h, .wz-plan-head-name, .wz-graft-place, .wz-strip-section-label, .wz-lens-head, .wz-sb-head > span, .wz-studio-h){ font-family:var(--font-ui); font-size:var(--sz-menu-row-words); font-weight:600; letter-spacing:0; text-transform:none; font-variant-caps:normal; color:var(--nomad-ink); }
+/* the menu is as tall as what it holds: the list under Sources' + (four rows) was cut after the first */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-links-pane:has(.wz-assets-add-pop){ padding-bottom:136px; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-pgedge-head .reorg-dockind-menu{ max-height:calc(100vh - 280px); }   /* Sections' presets end inside Nomad's own menu, which ends higher than the others' (57-style-held.css) */
 /* what she presses is a paler square; the first of them in an empty Plan is the ink's */
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-plan-empty-btn, .wz-back-plan-part, .wz-back-plan-btn, .wz-read-mark, .wz-tutor-convo-send, .wz-graft-add){ border:0 !important; border-radius:0 !important; background:var(--nomad-tint) !important; color:var(--nomad-ink) !important; }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-plan-empty-btn, .wz-back-plan-part, .wz-back-plan-btn, .wz-read-mark, .wz-tutor-convo-send, .wz-graft-add):is(:hover, :focus-visible){ background:var(--nomad-tint-2) !important; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-plan-empty-btn, .wz-back-plan-part, .wz-back-plan-btn, .wz-read-mark, .wz-tutor-convo-send, .wz-graft-add, .wz-lens-prompt){ border:0 !important; border-radius:0 !important; background:var(--nomad-tint) !important; color:var(--nomad-ink) !important; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-plan-empty-btn, .wz-back-plan-part, .wz-back-plan-btn, .wz-read-mark, .wz-tutor-convo-send, .wz-graft-add, .wz-lens-prompt):is(:hover, :focus-visible){ background:var(--nomad-tint-2) !important; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-plan-empty-btn.wz-plan-empty-first{ background:var(--nomad-ink) !important; color:var(--chrome-surface) !important; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-plan-empty-btn{ min-height:44px; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-read-mark{ background:none !important; }
@@ -144,6 +147,8 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cascade-panel[data-category]:not(:has(> .wz-onelist)) > .wz-cascade-panel-head .wz-cascade-dock-btn::before{ content:''; width:14px; height:14px; background:currentColor; -webkit-mask:var(--nomad-x); mask:var(--nomad-x); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cascade-panel[data-category]{ --nomad-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M1.5 1.5l11 11M12.5 1.5l-11 11' fill='none' stroke='%23000' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cascade-panel :is(.mode-seg, .wz-tc-seg) button{ font-size:13px; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cascade-panel .wz-reorg-session-goal{ width:64px; box-sizing:border-box; padding:6px 10px; border:0; border-radius:0; background:var(--nomad-tint); color:var(--nomad-ink); font:400 14px/18px var(--font-ui); }   /* her goal stood in the browser's own white box */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cascade-panel .wz-reorg-session-goal:focus{ outline:none; box-shadow:inset 0 -2px 0 var(--nomad-ink); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-pgedge-tools :is(button, .wz-back-plan-btn, .wz-back-plan-part){ background:none !important; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-pgedge-tools :is(button, .wz-back-plan-btn, .wz-back-plan-part):is(:hover, :focus-visible){ color:var(--nomad-act) !important; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-sliver-panel .wz-sliver-body:has(> .wz-names){ padding:0 20px 20px; }
@@ -184,3 +189,24 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-sliver-panel :is(.wz-ink-size-value, .wz-ink-recent-item, .wz-ink-studio, .wz-ink-row, .wz-ink-colour, .wz-ink-custom-open, .wz-ink-door, .wz-ink-note, .wz-ink-fail, .wz-ink-export){ font-size:max(13px, var(--sz-menu-row-words, 13px)); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-tutor-panel :is(.wz-plan-empty-line, .wz-plan-empty-btn, .wz-marks-eye){ font-size:max(13px, var(--sz-menu-label, 13px)); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-ai-mark{ font-size:13px; letter-spacing:0; opacity:1; color:var(--nomad-muted); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-pgedge-head[data-bare]::before{ background:none; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-onelist .wz-one-find input{ background:none; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-cascade-panel[data-category]:not(:has(> .wz-onelist)) > .wz-cascade-panel-head{ padding-left:14px; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here:not([data-blank]) .wz-cast-add{ margin-top:20px; }
+@media (max-width:1599px){ :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here:not([data-blank]){ padding-top:68px; } :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-cast-here:not([data-blank]) .wz-cast-add{ margin-top:16px; } }
+/* the Map's tools as a Board's here: no pane, at the same place, and words, for no sign of his is drawn for them */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools{ gap:2px; margin-left:0; transform:translateX(-100%); background:none; box-shadow:none; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .board-area:has(> .wz-map-tools){ padding-left:66px; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button{ width:64px; height:40px; background:none; color:var(--nomad-muted); font:400 13px/1 var(--font-ui); white-space:nowrap; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button > svg{ display:none; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools:not([data-named]) > button::before{ content:attr(aria-label); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button:is(:hover, :focus-visible){ background:none; color:var(--nomad-ink); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button[aria-pressed='true']{ background:none; color:var(--nomad-ink); text-decoration:underline 2px var(--nomad-act); text-underline-offset:6px; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button[data-map-tool='card']{ margin-top:12px; border-top:0; }
+/* BY DAY A DUNE'S SHADE CAN LIE UNDER ANY OF THESE. What stands on the land itself, no pane under it, is in the full ink at rest, as the rail is (measured at 1366: 2.4 to 4.4 to 1 in the quiet ink). The pointer still brings
+   the ring to a sign; to a word it brings a line, and the one in hand keeps an orange line under it, which the shade cannot take away */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] :is(.wz-edge .wz-edge-btn:not([aria-pressed='true']), .wz-map-tools > button, .desk-frame-stage--board .board-zoom > button, .wz-studio-north, .wz-dice-mark, .wz-strip-foot .wz-strip-glyph){ color:var(--nomad-ink); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-map-tools > button, .wz-edge:not(.named) .wz-edge-btn:is([data-board-edge='card'], [data-board-edge='line'], [data-board-edge='picture'])):is(:hover, :focus-visible):not([aria-pressed='true']){ text-decoration:underline 1.5px; text-underline-offset:6px; }
+/* FIND AND REPLACE on the land (Fable, Dec 25): the found word in the color of what is chosen, never the browser's yellow; each field on one thin line */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search mark{ background:none; color:var(--nomad-act); font-weight:600; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .reorg-search .reorg-search-field{ border-bottom:1px solid color-mix(in srgb, currentColor 45%, transparent); }

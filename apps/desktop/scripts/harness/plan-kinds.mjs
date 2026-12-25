@@ -164,16 +164,26 @@ await withHarness(async (app) => {
   };
   const world = await make('world', 'The Drowned Kingdom');
   ok('N3: a World with a name - one Board, named, in the Project, boardKind world, and its chip says World',
-    !!world.id && world.entry?.text === 'The Drowned Kingdom' && world.entry?.pageType === 'board' && !!world.entry?.projectId && world.meta?.boardKind === 'world' && world.chip?.kind === 'world' && /world/i.test(world.chip.word) && world.view === 'open',
+    // SUPERSEDED (Dec 25, piece H (menu-review/build-brief.md: 'the BLANK box goes'): a Board has no kind box, so nothing reads or changes a kind from the Board), verbatim:
+    //> !!world.id && world.entry?.text === 'The Drowned Kingdom' && world.entry?.pageType === 'board' && !!world.entry?.projectId && world.meta?.boardKind === 'world' && world.chip?.kind === 'world' && /world/i.test(world.chip.word) && world.view === 'open',
+    !!world.id && world.entry?.text === 'The Drowned Kingdom' && world.entry?.pageType === 'board' && !!world.entry?.projectId && world.meta?.boardKind === 'world' && !world.chip && world.view === 'open',
     J({ id: world.id, text: world.entry?.text, projectId: world.entry?.projectId, meta: world.meta, chip: world.chip, view: world.view }));
   const made = {};
   for (const k of ['plan', 'storyboard', 'map', 'sources', 'blank']) { const m = await make(k, null); made[k] = { born: !!m.id, saved: m.meta?.boardKind ?? null, view: m.view ?? null, ink: !!m.ink, chip: m.chip?.kind ?? null }; }
+  // SUPERSEDED (Dec 25, piece H (menu-review/build-brief.md: 'the BLANK box goes'): a Board has no kind box, so nothing reads or changes a kind from the Board), verbatim:
+  //> const want = {
+  //> plan: { born: true, saved: 'plan', view: 'outline', ink: false, chip: 'plan' },
+  //> storyboard: { born: true, saved: 'storyboard', view: 'storyboard', ink: false, chip: 'storyboard' },
+  //> map: { born: true, saved: 'map', view: 'open', ink: true, chip: 'map' },
+  //> sources: { born: true, saved: 'sources', view: 'open', ink: false, chip: 'sources' },
+  //> blank: { born: true, saved: null, view: 'open', ink: false, chip: 'blank' },
+  //> };
   const want = {
-    plan: { born: true, saved: 'plan', view: 'outline', ink: false, chip: 'plan' },
-    storyboard: { born: true, saved: 'storyboard', view: 'storyboard', ink: false, chip: 'storyboard' },
-    map: { born: true, saved: 'map', view: 'open', ink: true, chip: 'map' },
-    sources: { born: true, saved: 'sources', view: 'open', ink: false, chip: 'sources' },
-    blank: { born: true, saved: null, view: 'open', ink: false, chip: 'blank' },
+    plan: { born: true, saved: 'plan', view: 'outline', ink: false, chip: null },
+    storyboard: { born: true, saved: 'storyboard', view: 'storyboard', ink: false, chip: null },
+    map: { born: true, saved: 'map', view: 'open', ink: true, chip: null },
+    sources: { born: true, saved: 'sources', view: 'open', ink: false, chip: null },
+    blank: { born: true, saved: null, view: 'open', ink: false, chip: null },
   };
   ok('N4: each kind opens its own way - Plan in Outline, Storyboard in Storyboard, Map in Open with the ink tab out, Sources in Open; Blank saves no boardKind', J(made) === J(want), J(made));
 
@@ -200,65 +210,68 @@ await withHarness(async (app) => {
   ok('N5: the Boards tab and the Sources "+" open the same dialog, and the Sources one is born connected to the Page', n5a && n5b && !!linked && linked !== 'pk-page' && (links.includes(linked) || onDoc || String(docAssets).includes(linked)), J({ n5a, n5b, linked, links, onDoc, docAssets }));
 
   // ---------------------------------------------------------------- CHIP
-  const bareBefore = await (async () => { await open('pk-page'); return app.evalJs(ENTRY('pk-bare')); })();
-  await open('pk-bare');
-  const bareAfter = await app.evalJs(ENTRY('pk-bare'));
-  const c1chip = await app.evalJs(CHIP);
-  ok('C1: a Board with no kind reads Blank, and looking at it writes no kind and no new stamp', c1chip?.kind === 'blank' && /blank/i.test(c1chip.word) && !(await app.evalJs(META('pk-bare')))?.boardKind && bareAfter.updatedAt === bareBefore.updatedAt, J({ c1chip, before: bareBefore.updatedAt, after: bareAfter.updatedAt }));
-
-  const cardsBefore = await app.evalJs(CARDS('pk-bare'));
-  await press('[data-board-kind-chip]', 400);
-  const menu = await app.evalJs(`(() => { const m = document.querySelector('[data-board-kind-menu]'); if (!m) return null; return { items: [...m.querySelectorAll('[data-kind-item]')].map((i) => [i.getAttribute('data-kind-item'), (i.textContent || '').trim(), i.getAttribute('aria-checked')]), foot: (m.querySelector('[data-board-kind-foot]')?.textContent || '').trim() }; })()`);
-  await press('[data-kind-item="storyboard"]', 2800);
-  const c2 = { menu, view: await app.evalJs(VIEW), chip: await app.evalJs(CHIP), meta: await app.evalJs(META('pk-bare')), cards: await app.evalJs(CARDS('pk-bare')), open: await app.evalJs("!!document.querySelector('[data-board-kind-menu]')") };
-  ok('C2: the menu lists the six with the current one marked and the foot line; Storyboard saves it, shows Storyboard, closes the menu, and every Card keeps its place and words',
-    !!menu && J(menu.items.map((i) => [i[0], i[1]])) === J(KINDS.map((k) => [k[0], k[1]])) && J(menu.items.filter((i) => i[2] === 'true').map((i) => i[0])) === J(['blank']) && menu.foot === MENU_FOOT
-    && c2.view === 'storyboard' && c2.chip?.kind === 'storyboard' && c2.meta?.boardKind === 'storyboard' && J(c2.cards) === J(cardsBefore) && !c2.open, J(c2));
-
-  const stamp = c2.meta?.updatedAt;
-  await press('[data-board-kind-chip]', 400); await press('[data-kind-item="storyboard"]', 2800);
-  const same = await app.evalJs(META('pk-bare'));
-  await press('[data-board-kind-chip]', 400); await press('[data-kind-item="blank"]', 2800);
-  const blanked = await app.evalJs(META('pk-bare'));
-  ok('C3: choosing the kind shown writes nothing; choosing Blank takes the value away', !!stamp && same?.updatedAt === stamp && !!blanked && !('boardKind' in blanked) && (await app.evalJs(CHIP))?.kind === 'blank', J({ stamp, same, blanked }));
-
-  // a Page's first Plan has no saved kind: its chip says "Plan" (Fable, Dec 9, 4:03 pm)
-  await open('pk-first');
-  const f0 = { chip: await app.evalJs(CHIP), view: await app.evalJs(VIEW), stamp: (await app.evalJs(ENTRY('pk-first')))?.updatedAt };
-  await press('[data-board-kind-chip]', 400);
-  f0.items = await app.evalJs("[...document.querySelectorAll('[data-board-kind-menu] [data-kind-item]')].map((i) => [i.getAttribute('data-kind-item'), i.getAttribute('aria-checked')])");
-  await press('[data-kind-item="plan"]', 2800);
-  f0.after = { meta: await app.evalJs(META('pk-first')), stamp: (await app.evalJs(ENTRY('pk-first')))?.updatedAt, view: await app.evalJs(VIEW) };
-  // PARKED, NOT DELETED (Fable, Dec 9, 6:00 pm: stale since S5, which offers the series Plan as the sixth item). The former check, verbatim:
-  //>  ok('C6: a Page\'s first Plan with no saved kind reads "Plan", is marked so in the menu, is not offered Blank, and picking Plan writes nothing',
-  //>  f0.chip?.kind === 'plan' && /^plan/i.test(f0.chip.word) && J(f0.items.map((i) => i[0])) === J(['plan', 'world', 'map', 'storyboard', 'sources']) && J(f0.items.filter((i) => i[1] === 'true').map((i) => i[0])) === J(['plan']) && !f0.after.meta?.boardKind && f0.after.stamp === f0.stamp && f0.after.view === f0.view, J(f0));
-  ok('C6 [successor, S5]: a Page\'s first Plan with no saved kind reads "Plan", is marked so in the menu, is not offered Blank, and picking Plan writes nothing',
-    f0.chip?.kind === 'plan' && /^plan/i.test(f0.chip.word) && J(f0.items.map((i) => i[0])) === J(['plan', 'world', 'map', 'storyboard', 'sources', 'series-plan']) && J(f0.items.filter((i) => i[1] === 'true').map((i) => i[0])) === J(['plan']) && !f0.after.meta?.boardKind && f0.after.stamp === f0.stamp && f0.after.view === f0.view, J(f0));
-
-  await open('pk-unknown');
-  const u0 = { chip: await app.evalJs(CHIP), view: await app.evalJs(VIEW), meta: await app.evalJs(META('pk-unknown')) };
-  // choosing Blank on it is choosing the kind shown: nothing is written
-  await press('[data-board-kind-chip]', 400); await press('[data-kind-item="blank"]', 900);
-  // an edit of a Card through the app's own writer: the Card moves, and the value is still there after the Board saves
-  await app.evalJs("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === 'pk-unknown'); window.wrizoPatchEntry('pk-unknown', { boxes: e.boxes.map((b) => b.id === 'u1' ? { ...b, x: b.x + 20, updatedAt: new Date().toISOString() } : b) }); })()");
-  await sleep(900);
-  const u1 = await app.evalJs(META('pk-unknown'));
-  ok('C4: a value this copy does not know reads Blank, opens in Open, and is kept', u0.chip?.kind === 'blank' && u0.view === 'open' && u0.meta?.boardKind === 'moodboard' && u1?.boardKind === 'moodboard', J({ u0, u1 }));
-
-  await open('pk-page');
-  await app.evalJs("for (const k of Object.keys(localStorage)) if (/board-?mode|shown-?as|wrizo-board/i.test(k)) localStorage.removeItem(k)");
-  await open('pk-story');
-  const c5 = { view: await app.evalJs(VIEW), chip: await app.evalJs(CHIP), meta: await app.evalJs(META('pk-story')) };
-  ok('C5: on a device that never opened it, a storyboard Board opens in Storyboard, and nothing was written to it', c5.view === 'storyboard' && c5.chip?.kind === 'storyboard' && !('homeView' in (c5.meta || {})), J(c5));
-
+  // SUPERSEDED (Dec 25, piece H (menu-review/build-brief.md: 'the BLANK box goes'): a Board has no kind box, so nothing reads or changes a kind from the Board). C1 to C6, verbatim:
+  //> const bareBefore = await (async () => { await open('pk-page'); return app.evalJs(ENTRY('pk-bare')); })();
+  //> await open('pk-bare');
+  //> const bareAfter = await app.evalJs(ENTRY('pk-bare'));
+  //> const c1chip = await app.evalJs(CHIP);
+  //> ok('C1: a Board with no kind reads Blank, and looking at it writes no kind and no new stamp', c1chip?.kind === 'blank' && /blank/i.test(c1chip.word) && !(await app.evalJs(META('pk-bare')))?.boardKind && bareAfter.updatedAt === bareBefore.updatedAt, J({ c1chip, before: bareBefore.updatedAt, after: bareAfter.updatedAt }));
+  //>
+  //> const cardsBefore = await app.evalJs(CARDS('pk-bare'));
+  //> await press('[data-board-kind-chip]', 400);
+  //> const menu = await app.evalJs(`(() => { const m = document.querySelector('[data-board-kind-menu]'); if (!m) return null; return { items: [...m.querySelectorAll('[data-kind-item]')].map((i) => [i.getAttribute('data-kind-item'), (i.textContent || '').trim(), i.getAttribute('aria-checked')]), foot: (m.querySelector('[data-board-kind-foot]')?.textContent || '').trim() }; })()`);
+  //> await press('[data-kind-item="storyboard"]', 2800);
+  //> const c2 = { menu, view: await app.evalJs(VIEW), chip: await app.evalJs(CHIP), meta: await app.evalJs(META('pk-bare')), cards: await app.evalJs(CARDS('pk-bare')), open: await app.evalJs("!!document.querySelector('[data-board-kind-menu]')") };
+  //> ok('C2: the menu lists the six with the current one marked and the foot line; Storyboard saves it, shows Storyboard, closes the menu, and every Card keeps its place and words',
+  //> !!menu && J(menu.items.map((i) => [i[0], i[1]])) === J(KINDS.map((k) => [k[0], k[1]])) && J(menu.items.filter((i) => i[2] === 'true').map((i) => i[0])) === J(['blank']) && menu.foot === MENU_FOOT
+  //> && c2.view === 'storyboard' && c2.chip?.kind === 'storyboard' && c2.meta?.boardKind === 'storyboard' && J(c2.cards) === J(cardsBefore) && !c2.open, J(c2));
+  //>
+  //> const stamp = c2.meta?.updatedAt;
+  //> await press('[data-board-kind-chip]', 400); await press('[data-kind-item="storyboard"]', 2800);
+  //> const same = await app.evalJs(META('pk-bare'));
+  //> await press('[data-board-kind-chip]', 400); await press('[data-kind-item="blank"]', 2800);
+  //> const blanked = await app.evalJs(META('pk-bare'));
+  //> ok('C3: choosing the kind shown writes nothing; choosing Blank takes the value away', !!stamp && same?.updatedAt === stamp && !!blanked && !('boardKind' in blanked) && (await app.evalJs(CHIP))?.kind === 'blank', J({ stamp, same, blanked }));
+  //>
+  //> // a Page's first Plan has no saved kind: its chip says "Plan" (Fable, Dec 9, 4:03 pm)
+  //> await open('pk-first');
+  //> const f0 = { chip: await app.evalJs(CHIP), view: await app.evalJs(VIEW), stamp: (await app.evalJs(ENTRY('pk-first')))?.updatedAt };
+  //> await press('[data-board-kind-chip]', 400);
+  //> f0.items = await app.evalJs("[...document.querySelectorAll('[data-board-kind-menu] [data-kind-item]')].map((i) => [i.getAttribute('data-kind-item'), i.getAttribute('aria-checked')])");
+  //> await press('[data-kind-item="plan"]', 2800);
+  //> f0.after = { meta: await app.evalJs(META('pk-first')), stamp: (await app.evalJs(ENTRY('pk-first')))?.updatedAt, view: await app.evalJs(VIEW) };
+  //> // PARKED, NOT DELETED (Fable, Dec 9, 6:00 pm: stale since S5, which offers the series Plan as the sixth item). The former check, verbatim:
+  //> //>  ok('C6: a Page\'s first Plan with no saved kind reads "Plan", is marked so in the menu, is not offered Blank, and picking Plan writes nothing',
+  //> //>  f0.chip?.kind === 'plan' && /^plan/i.test(f0.chip.word) && J(f0.items.map((i) => i[0])) === J(['plan', 'world', 'map', 'storyboard', 'sources']) && J(f0.items.filter((i) => i[1] === 'true').map((i) => i[0])) === J(['plan']) && !f0.after.meta?.boardKind && f0.after.stamp === f0.stamp && f0.after.view === f0.view, J(f0));
+  //> ok('C6 [successor, S5]: a Page\'s first Plan with no saved kind reads "Plan", is marked so in the menu, is not offered Blank, and picking Plan writes nothing',
+  //> f0.chip?.kind === 'plan' && /^plan/i.test(f0.chip.word) && J(f0.items.map((i) => i[0])) === J(['plan', 'world', 'map', 'storyboard', 'sources', 'series-plan']) && J(f0.items.filter((i) => i[1] === 'true').map((i) => i[0])) === J(['plan']) && !f0.after.meta?.boardKind && f0.after.stamp === f0.stamp && f0.after.view === f0.view, J(f0));
+  //>
+  //> await open('pk-unknown');
+  //> const u0 = { chip: await app.evalJs(CHIP), view: await app.evalJs(VIEW), meta: await app.evalJs(META('pk-unknown')) };
+  //> // choosing Blank on it is choosing the kind shown: nothing is written
+  //> await press('[data-board-kind-chip]', 400); await press('[data-kind-item="blank"]', 900);
+  //> // an edit of a Card through the app's own writer: the Card moves, and the value is still there after the Board saves
+  //> await app.evalJs("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((x) => x.id === 'pk-unknown'); window.wrizoPatchEntry('pk-unknown', { boxes: e.boxes.map((b) => b.id === 'u1' ? { ...b, x: b.x + 20, updatedAt: new Date().toISOString() } : b) }); })()");
+  //> await sleep(900);
+  //> const u1 = await app.evalJs(META('pk-unknown'));
+  //> ok('C4: a value this copy does not know reads Blank, opens in Open, and is kept', u0.chip?.kind === 'blank' && u0.view === 'open' && u0.meta?.boardKind === 'moodboard' && u1?.boardKind === 'moodboard', J({ u0, u1 }));
+  //>
+  //> await open('pk-page');
+  //> await app.evalJs("for (const k of Object.keys(localStorage)) if (/board-?mode|shown-?as|wrizo-board/i.test(k)) localStorage.removeItem(k)");
+  //> await open('pk-story');
+  //> const c5 = { view: await app.evalJs(VIEW), chip: await app.evalJs(CHIP), meta: await app.evalJs(META('pk-story')) };
+  //> ok('C5: on a device that never opened it, a storyboard Board opens in Storyboard, and nothing was written to it', c5.view === 'storyboard' && c5.chip?.kind === 'storyboard' && !('homeView' in (c5.meta || {})), J(c5));
+  //>
   // ---------------------------------------------------------------- PRESETS
   const doorOf = async (id) => {
     await open(id);
     // a Board that opens in another view: she picks Open, and the device keeps that for the next load, where the drawer's grip is reached
     if ((await app.evalJs(VIEW)) !== 'open') { await press('.show-as-btn[data-view="open"]', 900); await open(id); }
-    if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 700);
-    const found = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (!b) return false; b.setAttribute('data-pk-presets', ''); return true; })()");
-    if (found) await press('[data-pk-presets]', 900);
+    // SUPERSEDED (Dec 25, piece H: the Preset square on the strip is the Board's door to the presets), verbatim:
+    //> if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 700);
+    //> const found = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (!b) return false; b.setAttribute('data-pk-presets', ''); return true; })()");
+    //> if (found) await press('[data-pk-presets]', 900);
+    await press('[data-board-edge="preset"]', 900);
     return app.evalJs("(() => { const p = document.querySelector('.deck-wizard-dialog'); return p ? { open: [...p.querySelectorAll('[data-door][aria-expanded=\"true\"]')].map((d) => d.getAttribute('data-door')) } : null; })()");
   };
   const p1 = { world: await doorOf('pk-world'), storyboard: await doorOf('pk-story'), blank: await doorOf('pk-unknown') };

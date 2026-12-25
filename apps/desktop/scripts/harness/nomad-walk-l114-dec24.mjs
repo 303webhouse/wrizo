@@ -6,6 +6,7 @@
 //   G5  the Export window at 1366 with a number, a header and a footer: Page Settings stand to their last line
 //   G6  opened by a key, the rail names the icon that has the focus beside that icon, and takes the name away when she presses on
 // Verdict: `NOMAD-WALK-L114 VERIFY: PASS|FAIL`.
+import { menuAt } from '../menu-at.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 
 if (process.env.HARNESS_PARKED === '1') { console.log('NOMAD-WALK-L114 PARKED: PASS (0 records)'); process.exit(0); }
@@ -59,7 +60,7 @@ await withHarness(async (app) => {
   const boards = (n) => ['People', 'Map', 'Timeline', 'Rules', 'Sources'].slice(0, n).map((b, i) => page(`bd-${i}`, b, `, pageType: 'board', boxes: ${J([def('person', 'Person'), card(`c-${i}`, `${b} card\nA line of hers.`, 0.05, 0.05, { cardKind: 'person' })])}`)).join(' '), cc = [];
   for (const [n, w, h] of [[5, 1366, 768], [1, 1366, 768], [5, 2560, 1250]]) {
     await fresh('nomad', `${project} ${page('seven', 'Her younger brother Jory was late, as usual.')} ${boards(n)} ${mode('seven')}`, 'seven', '.forward-only-editor', w, h); await turn('light');
-    await ev("window.wrizoContinuityRoad = { ask() { return Promise.resolve({ ok: true, raw: { pairs: [] } }); }, kept() { return []; }, keep() {} }; null"); await click('.wz-tutor-grip', 1200); await click('#wz-tutor-tab-tutor', 900); await press('[data-cc-door]', 1100);
+    await ev("window.wrizoContinuityRoad = { ask() { return Promise.resolve({ ok: true, raw: { pairs: [] } }); }, kept() { return []; }, keep() {} }; null"); await menuAt(app, 'right', 'tutor'); /* was: await click('.wz-tutor-grip', 1200); await click('#wz-tutor-tab-tutor', 900); */ await press('[data-cc-door]', 1100);
     cc.push([n, w, await ev("(() => { const c = document.querySelector('[data-cc=\"before\"]'); if (!c) return null; const f = c.querySelector('.wz-cc-foot').getBoundingClientRect(), k = c.querySelector('[data-cc-keeps]').getBoundingClientRect(), to = c.querySelector('[data-cc-to]').getBoundingClientRect(), pn = document.querySelector('.wz-tutor-panel').getBoundingClientRect(), l = c.querySelector('.wz-said-rows'), g = c.querySelector('[data-cc-check]').getBoundingClientRect(); return { rows: l.children.length, keeps: Math.round(f.top - k.bottom), to: Math.round(k.top - to.bottom), check: g.bottom <= pn.bottom + 1 && g.top > pn.top, cut: l.scrollHeight - l.clientHeight, seen: Math.round(l.clientHeight / l.children[0].getBoundingClientRect().height * 10) / 10 }; })()")]);
   }
   ok('G4 what it keeps stands over Check', cc.every(([n, , c]) => c && c.keeps >= 0 && c.to >= 0 && c.check && c.rows === n + 1 && c.seen >= 2) && cc[1][2].cut <= 1 && cc[2][2].cut <= 1, J(cc));

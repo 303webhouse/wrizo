@@ -52,7 +52,12 @@ await withHarness(async (app) => {
   const open = async (id) => {
     await ev("history.replaceState(null, '', '/?reorg=1#/'); null"); await app.reload(); await up();
     await ev(`window.location.hash = '#/page/${id}'; null`); await soft("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver')"); await sleep(1500);
-    const seen = await ev("(() => { const s = document.querySelector('.wz-sliver'), g = s?.querySelector('.wz-sliver-grip'), r = g?.getBoundingClientRect(); const hit = r && r.width ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null; return s ? { open: s.dataset.open, handle: !!hit && (hit === g || g.contains(hit)), pen: !!s.querySelector('.wz-sliver-grip-mark[data-instrument=\"ink\"]') } : null; })()");
+    // PARKED, NOT DELETED (NOMAD, Dec 25: a Map is a Board, whose ways in are its squares; no handle stands there). It stood as
+    //> const seen = await ev("(() => { const s = document.querySelector('.wz-sliver'), g = s?.querySelector('.wz-sliver-grip'), r = g?.getBoundingClientRect(); const hit = r && r.width ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null; return s ? { open: s.dataset.open, handle: !!hit && (hit === g || g.contains(hit)), pen: !!s.querySelector('.wz-sliver-grip-mark[data-instrument=\"ink\"]') } : null; })()");
+    // PARKED (MAPS, Dec 25: it reads the strip's Pen and whether the pen is in her hand too), verbatim:
+    //>const seen = await ev("(() => { const s = document.querySelector('.wz-sliver'), g = s?.querySelector('.wz-sliver-grip'), r = g?.getBoundingClientRect(); const hit = r && r.width ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null; return s ? { open: s.dataset.open, handle: !!hit && (hit === g || g.contains(hit)), pen: !!s.querySelector('.wz-sliver-grip-mark[data-instrument=\"ink\"]') } : null; })()");
+    // BOTH (POLISH, Dec 25: MAPS reads the Pen and the pen in her hand; NOMAD reads the square that stands where the handle did). Both lines above them are parked.
+    const seen = await ev("(() => { const s = document.querySelector('.wz-sliver'), g = s?.querySelector('.wz-sliver-grip'), r = g?.getBoundingClientRect(); const hit = r && r.width ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null; const p = document.querySelector('[data-map-tool=pen]'), q = p?.getBoundingClientRect(), t = q && q.width ? document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) : null; return s ? { square: !!t && p.contains(t), inHand: document.querySelector('.wz-board-ink-sheet')?.dataset.ink === 'true', open: s.dataset.open, handle: (() => { const q = document.querySelector('.wz-edge-right [data-board-edge=bring]'), b = q?.getBoundingClientRect(), h = b && b.width ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null; return !!h && (h === q || q.contains(h)); })(), pen: !!s.querySelector('.wz-sliver-grip-mark[data-instrument=\"ink\"]') } : null; })()");
     fs.writeFileSync(path.join(OUT, `${id}-${await ev('window.innerWidth')}.png`), Buffer.from(await app.screenshot(), 'base64'));
     return seen;
   };
@@ -60,13 +65,19 @@ await withHarness(async (app) => {
   const land = await open('mn-land');
   // PARKED (Dec 24, 11:29 pm: she comes in with an empty hand on a Map that holds her work), verbatim:
   //>ok('O1 at 1366 a Map with a land opens with the menu shut, its handle in sight and marked with her pen', land?.open === 'false' && land.handle && land.pen, J(land));
-  ok('O1b at 1366 a Map with a land opens with the menu shut, its handle in sight, and no pen in her hand', land?.open === 'false' && land.handle && !land.pen, J(land));
+  // PARKED (MAPS, Dec 25, the menus joined: a Board in Machina has no handle now; the way to her Ink is the strip's Pen), verbatim:
+  //>ok('O1b at 1366 a Map with a land opens with the menu shut, its handle in sight, and no pen in her hand', land?.open === 'false' && land.handle && !land.pen, J(land));
+  ok('O1c at 1366 a Map with a land opens with the menu shut, no handle, the strip\'s Pen in sight and no pen in her hand', land?.open === 'false' && !land.handle && land.square && !land.inHand, J(land));
   const place = await open('mn-place');
-  ok('O2 at 1366 a Map with a place and no land opens shut too', place?.open === 'false' && place.handle, J(place));
+  // PARKED (MAPS, Dec 25, the menus joined: a Board in Machina has no handle now; the way to her Ink is the strip's Pen), verbatim:
+  //>ok('O2 at 1366 a Map with a place and no land opens shut too', place?.open === 'false' && place.handle, J(place));
+  ok('O2b at 1366 a Map with a place and no land opens shut too', place?.open === 'false' && !place.handle && place.square, J(place));
   const empty = await open('mn-empty');
   // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
   //>ok('O3 at 1366 an empty Map opens on Ink, as before', empty?.open === 'true', J(empty));
-  ok('O3b at 1366 an empty Map opens shut too, its handle in sight and no pen in her hand', empty?.open === 'false' && empty.handle && !empty.pen, J(empty));
+  // PARKED (MAPS, Dec 25, the menus joined: a Board in Machina has no handle now; the way to her Ink is the strip's Pen), verbatim:
+  //>ok('O3b at 1366 an empty Map opens shut too, its handle in sight and no pen in her hand', empty?.open === 'false' && empty.handle && !empty.pen, J(empty));
+  ok('O3c at 1366 an empty Map opens shut too, the strip\'s Pen in sight and no pen in her hand', empty?.open === 'false' && !empty.handle && empty.square && !empty.inHand, J(empty));
   const bare = await pen();
   await open('mn-drawn');
   const drawn = await pen();
@@ -83,7 +94,9 @@ await withHarness(async (app) => {
   const wide = await open('mn-land');
   // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
   //>ok('O4 at 2560 a Map with a land opens with the menu out, as before', wide?.open === 'true', J(wide));
-  ok('O4b at 2560 a Map with a land opens shut too', wide?.open === 'false' && wide.handle, J(wide));
+  // PARKED (MAPS, Dec 25, the menus joined: a Board in Machina has no handle now; the way to her Ink is the strip's Pen), verbatim:
+  //>ok('O4b at 2560 a Map with a land opens shut too', wide?.open === 'false' && wide.handle, J(wide));
+  ok('O4c at 2560 a Map with a land opens shut too', wide?.open === 'false' && !wide.handle && wide.square, J(wide));
   const down = await pen();
   // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
   //>const took = await press('#wz-sliver-tab-ink');

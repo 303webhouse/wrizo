@@ -52,7 +52,7 @@
 :root:root:root[data-theme] :is([data-text-menu], [data-text-lines]):not(#_) .reorg-tm-font .wz-type-size .wz-type-num-box{ flex:none; width:auto; }
 :root:root:root[data-theme] :is([data-text-menu], [data-text-lines]):not(#_) .reorg-tm-font .wz-type-size .wz-type-num{ flex:none; width:2.8em; min-width:0; min-height:var(--drawn-h); text-align:center; }
 :root:root:root[data-theme] :is([data-text-menu], [data-text-lines]):not(#_) .reorg-tm-font .wz-type-size .wz-type-step{ flex:none; width:var(--drawn-h); min-width:var(--drawn-h); min-height:var(--drawn-h); padding:0; background:var(--drawn-fill); }
-:root:root:root[data-theme] :is([data-text-menu], [data-text-lines]):not(#_) .reorg-tm-font > .wz-type > .wz-type-list{ order:2; flex:1 0 100%; border:0; padding:0; margin:0; }
+:root:root:root[data-theme] :is([data-text-menu], [data-text-lines]):not(#_) .reorg-tm-font > .wz-type > .wz-type-list{ order:2; flex:1 0 100%; min-width:0; border:0; padding:0; margin:0; }   /* no wider than the menu: her first line, a long one, made it as wide as itself, and it was cut with no dots (Fable, Dec 25) */
 :is([data-text-menu], [data-text-lines]) .reorg-tm-font .wz-type-row[data-sample]{ padding-top:6px; padding-bottom:6px; }
 :is([data-text-menu], [data-text-lines]) .reorg-tm-font .wz-type-row[data-sample]::before{ content:attr(data-sample); display:block; font-size:1.3em; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 

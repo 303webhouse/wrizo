@@ -24,7 +24,9 @@ await withHarness(async (app) => {
   const saved = (id) => ev(`(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)}); return JSON.stringify(e.boxes); })()`);
   const show = async (id, view) => {
     await ev(`history.replaceState(null, '', '/?reorg=1#/page/${id}'); null`); await app.reload(); await soft("!!window.wrizoTheme && !document.querySelector('.wz-splash')", 20000); await soft("!!document.querySelector('.show-as [data-board-mode-tab]')"); await sleep(900);
-    await ev(`document.querySelector('.show-as [data-board-mode-tab="${view}"]')?.click(); null`); await soft(view === 'outline' ? "!!document.querySelector('.board-outline-row')" : "!!document.querySelector('.board-lane')"); await sleep(700);
+    // PARKED, NOT DELETED (NOMAD, Dec 25: some views stand under More). It stood as
+    //> await ev(`document.querySelector('.show-as [data-board-mode-tab="${view}"]')?.click(); null`); await soft(view === 'outline' ? "!!document.querySelector('.board-outline-row')" : "!!document.querySelector('.board-lane')"); await sleep(700);
+    await ev(`(() => { const q = '[data-board-mode-tab="${view}"]'; if (!document.querySelector(q)) document.querySelector('[data-board-more]')?.click(); return null; })()`); await sleep(350); await ev(`document.querySelector('[data-board-mode-tab="${view}"]')?.click(); null`); await soft(view === 'outline' ? "!!document.querySelector('.board-outline-row')" : "!!document.querySelector('.board-lane')"); await sleep(700);
   };
   for (const [theme, name] of THEMES) {
     await app.goto('/');

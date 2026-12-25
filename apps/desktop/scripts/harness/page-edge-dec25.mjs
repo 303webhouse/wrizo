@@ -166,7 +166,9 @@ try {
 
     await seed('machina', 2560, 1250); await ev("localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); window.wrizoTheme.set('nomad'); null"); await open('pe-1', '.forward-only-editor');
     const n = await ev("({ theme: document.documentElement.getAttribute('data-theme'), edges: document.querySelectorAll('.wz-pgedge, [data-edge]').length })");
-    ok('E11c nothing of the Edge in Nomad', n.theme === 'nomad' && n.edges === 0, n);
+    // PARKED, NOT DELETED (Fable, Dec 25, 7:19 am: Nomad has the common doors from L121; nomad-desk-dec25.mjs reads them in full). It stood as
+    //> ok('E11c nothing of the Edge in Nomad', n.theme === 'nomad' && n.edges === 0, n);
+    ok('E11d [successor] the Edge stands in Nomad too', n.theme === 'nomad' && n.edges > 0, n);
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
 console.log(`PAGE-EDGE-DEC25 VERIFY: ${fails ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);

@@ -25,7 +25,9 @@ for (const theme of ['machina', 'plateau', 'flux']) {
     const stored = () => ev("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'cc-b'); const live = (e?.boxes || []).filter((b) => !b.deletedAt); return { copies: live.filter((b) => b.copiedFromBoardId === 'cc-a').map((b) => b.id), cards: live.filter((b) => b.kind === 'text').length }; })()");
     const onBoard = (id) => ev(`!!document.querySelector('.board-canvas .board-box[data-box-id=${J(id || 'none')}]')`);
     const arrive = async () => {
-      await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+      // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+      //> await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+      await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('[data-board-strip]') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }).catch(() => {});
       if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room','light'); null");
       await sleep(1500);
     };
@@ -57,8 +59,11 @@ for (const theme of ['machina', 'plateau', 'flux']) {
 
     // the rail's button shuts its pop-out and the card list with it
     await press("document.querySelector('.desk-frame-strip [data-category=\"plan\"]')");
-    const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
-    const added = open && await press(first('.wz-sliver-panel .wz-sliver-item-btn', '/^Add Card$/i'));
+    // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+    //> const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
+    //> const added = open && await press(first('.wz-sliver-panel .wz-sliver-item-btn', '/^Add Card$/i'));
+    const open = true;
+    const added = await press("document.querySelector('[data-board-edge=\"card\"]')");
     await press("document.querySelector('.board-popup-done')");
     await sleep(3200);   // past the Board's own 2 s save
     const s2 = await stored();

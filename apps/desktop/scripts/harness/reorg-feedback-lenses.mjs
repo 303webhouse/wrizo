@@ -87,8 +87,11 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2: Structure's third prompt asks about each Section): the original, verbatim:
   // ok('FL2 opening a lens shows its three approved prompts verbatim (Structure, Tone, Consistency), and the names read in Title Case',
   //   !!open && open.length === 3 && open.every((l) => l.expanded === 'true' && l.prompts.map(norm).join('|') === W[l.id].join('|') && norm(l.name).replace(/[\u25B8\u25BE]/g, '') === NAMES[l.id]), open);
+  // PARKED (Fable, Dec 25, 2:59 am: one arrow, "›", turned down when open), verbatim:
+  // ok('FL2 opening a lens shows its three approved prompts verbatim (Structure, Tone, Consistency), and the names read in Title Case',
+  // !!open && open.length === 3 && open.every((l) => l.expanded === 'true' && l.prompts.map(norm).join('|') === SHOWN[l.id].join('|') && norm(l.name).replace(/[\u25B8\u25BE]/g, '') === NAMES[l.id]), open);
   ok('FL2 opening a lens shows its three approved prompts verbatim (Structure, Tone, Consistency), and the names read in Title Case',
-    !!open && open.length === 3 && open.every((l) => l.expanded === 'true' && l.prompts.map(norm).join('|') === SHOWN[l.id].join('|') && norm(l.name).replace(/[\u25B8\u25BE]/g, '') === NAMES[l.id]), open);
+    !!open && open.length === 3 && open.every((l) => l.expanded === 'true' && l.prompts.map(norm).join('|') === SHOWN[l.id].join('|') && norm(l.name).replace(/[\u25B8\u25BE\u203A]/g, '') === NAMES[l.id]), open);
 
   // ---- FL3 ----
   await app.evalJs("window.__reqs = 0; const f = window.fetch; window.fetch = function () { window.__reqs += 1; return f.apply(this, arguments); }; const o = XMLHttpRequest.prototype.open; XMLHttpRequest.prototype.open = function () { window.__reqs += 1; return o.apply(this, arguments); }; true");

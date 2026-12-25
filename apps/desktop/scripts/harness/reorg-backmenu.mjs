@@ -85,9 +85,13 @@ const closeDrawer = async (app) => {
   const open = await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'");
   if (open) { await app.evalJs("document.querySelector('.wz-tutor-grip')?.click()"); await sleep(700); }
 };
-const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click()`); await sleep(350); };
+// PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+//> const tab = async (app, id) => { await app.evalJs(`document.getElementById('wz-tutor-tab-${id}')?.click()`); await sleep(350); };
+const tab = async (app, id) => { await app.evalJs(`(() => { const b = document.getElementById('wz-tutor-tab-${id}'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true')) b.click(); })()`); await sleep(350); };
 const click = (app, sel) => app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
-const TABS = "(() => { const row = document.querySelector('.wz-tutor-panel .wz-drawer-tabs'); if (!row) return null; return { label: row.getAttribute('aria-label'), tabs: [...row.querySelectorAll('.wz-drawer-tab')].map((b) => [b.id.replace('wz-tutor-tab-', ''), b.textContent, b.getAttribute('aria-selected')]) }; })()";
+// PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+//> const TABS = "(() => { const row = document.querySelector('.wz-tutor-panel .wz-drawer-tabs'); if (!row) return null; return { label: row.getAttribute('aria-label'), tabs: [...row.querySelectorAll('.wz-drawer-tab')].map((b) => [b.id.replace('wz-tutor-tab-', ''), b.textContent, b.getAttribute('aria-selected')]) }; })()";
+const TABS = "(() => { const row = document.querySelector('.wz-pgedge--right .wz-drawer-tabs') || document.querySelector('.wz-tutor-panel .wz-drawer-tabs'); if (!row) return null; return { label: row.getAttribute('aria-label'), tabs: [...row.querySelectorAll('.wz-drawer-tab')].map((b) => [b.id.replace('wz-tutor-tab-', ''), b.textContent, b.getAttribute('aria-selected')]) }; })()";
 // the Feedback / Consultant tab's body, as a SHAPE: every class used inside it and the count of its controls (the words differ by theme switch, the structure must not)
 const BODY = "(() => { const b = document.querySelector('.wz-tutor-panel .wz-tutor-body'); if (!b) return null; const cls = new Set(); b.querySelectorAll('*').forEach((e) => (e.getAttribute('class') || '').split(/\\s+/).filter(Boolean).forEach((c) => cls.add(c))); return { classes: [...cls].sort(), controls: b.querySelectorAll('button, input, textarea, select').length, composer: !!b.querySelector('input, textarea') }; })()";
 // SUPERSEDED (the Plan's groups of cards from other connected Boards, Fable's ruling Nov 21, 12:35 am: below the Page's own rows the Plan now lists each connected Board's cards as a group, and bm-p is connected to bm-x, bm-y and bm-q, so the groups' rows sit inside [data-back-plan] too): these checks read the PAGE'S OWN rows, which are the direct rows of its own list. The original, verbatim:
@@ -134,9 +138,12 @@ await withHarness(async (app) => {
   //> ok('T1: switch on in Machina - the tab row reads Plan, Sources, Feedback in that order, named by the lexicon, and the drawer opens on SOURCES',
   //>   !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1])) === JSON.stringify(['Plan', 'Sources', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['false', 'true', 'false'])
   //>   && tabs.label === 'Plan, Sources and Feedback', JSON.stringify(tabs));
-  ok('T1 [successor 2]: switch on in Machina - the tab row reads Plan, Notes, Feedback in that order, named by the lexicon, and the drawer opens on NOTES',
-    !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1])) === JSON.stringify(['Plan', 'Notes', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['false', 'true', 'false'])
-    && tabs.label === 'Plan, Notes and Feedback', JSON.stringify(tabs));
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+  //> ok('T1 [successor 2]: switch on in Machina - the tab row reads Plan, Notes, Feedback in that order, named by the lexicon, and the drawer opens on NOTES',
+  //> !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1])) === JSON.stringify(['Plan', 'Notes', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['false', 'true', 'false'])
+  //> && tabs.label === 'Plan, Notes and Feedback', JSON.stringify(tabs));
+  ok('T1 [successor 3]: switch on in Machina - the icons read Plan, Notes, Feedback in that order, named by the lexicon, and the right side starts on PLAN (Fable, Dec 25, 2:59 am)',
+    !!tabs && JSON.stringify(tabs.tabs.map((x) => x[1].trim())) === JSON.stringify(['Plan', 'Notes', 'Feedback']) && JSON.stringify(tabs.tabs.map((x) => x[2])) === JSON.stringify(['true', 'false', 'false']), JSON.stringify(tabs));
   await tab(app, 'tutor');
   const onBody = await app.evalJs(BODY);
   // SUPERSEDED (the FEEDBACK lens frame, Fable, Nov 20, 11:15 pm; Nick's F2: in BUILD the Back menu's FEEDBACK is Structure / Tone / Consistency 'replacing the asks', plus Ask Your Own: the tab is no longer today's Tutor moved whole). The original, verbatim:

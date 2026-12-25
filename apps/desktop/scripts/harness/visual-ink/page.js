@@ -29,9 +29,24 @@
     return true;
   };
 
-  const openDrawer = async () => { const g = q('.wz-sliver-grip'); if (g && g.getAttribute('aria-expanded') !== 'true') await click(g, 450); };
+  // PARKED (INK, Dec 25: since the Edge a Board's Ink is behind its Draw square, with no handle to press and no tab row; and on a Page a press on the open menu's own icon shuts it). As they stood, verbatim:
+  //> const openDrawer = async () => { const g = q('.wz-sliver-grip'); if (g && g.getAttribute('aria-expanded') !== 'true') await click(g, 450); };
+  const menuOpen = () => !!q('.wz-sliver-panel') && q('.wz-sliver-panel').getAttribute('data-open') === 'true';
+  const openDrawer = async () => {
+    if (q('[data-board-edge="draw"]')) return;   // a Board has no drawer of its own: its one left menu is its Ink, asked for by name
+    const g = q('.wz-sliver-grip'); if (g && g.getAttribute('aria-expanded') !== 'true') await click(g, 450);
+  };
   // (Arbor's classic drawer calls its text tab Format)
-  const instrument = async (which) => { await click(q('#wz-sliver-tab-' + which) || (which === 'text' ? q('#wz-sliver-tab-format') : null), 450); };
+  //> const instrument = async (which) => { await click(q('#wz-sliver-tab-' + which) || (which === 'text' ? q('#wz-sliver-tab-format') : null), 450); };
+  const instrument = async (which) => {
+    const draw = which === 'ink' && q('[data-board-edge="draw"]');
+    if (draw) { if (!menuOpen()) await click(draw, 450); return; }
+    const lit = which === 'text' && q('[data-board-edge="draw"][aria-pressed="true"]');
+    if (lit) { await click(lit, 450); return; }
+    const t = q('#wz-sliver-tab-' + which) || (which === 'text' ? q('#wz-sliver-tab-format') : null);
+    if (t && menuOpen() && t.getAttribute('aria-selected') === 'true') return;
+    await click(t, 450);
+  };
 
   // A fresh Free Write page, opened on the INK tab. Needs the classic drawer (?reorg=0): in the reorg Free Write has no Front menu.
   const freePage = async (theme) => {

@@ -14,6 +14,7 @@ import { clearDocSky, undoDocSky, type Taken } from './keep';
 import { readAgain } from './progress';
 import { herWords } from './duneRoom';
 import { NEW_LAND } from './newLand';
+import { GoalMoment } from './goalMoment';
 
 // ONE PROGRESS, TWO PICTURES, ON THEIR OWN LAYER (S3b; sky spec §0a, §0d, §0e). Behind her words and above the room, taking no pointer. It draws from a reading made at her pause (nomad/progress.ts):
 // nothing here runs while she types, there is no frame loop, and nothing here is saved (the finished goal is kept by nomad/keep.ts).
@@ -209,7 +210,9 @@ export function SkyLayer() {
   useEffect(() => { if (NEW_LAND) herWords(docId, docWords, shows); }, [docId, docWords, shows]);
 
   if (df || !chosen) return null;
-  if (!snap || NEW_LAND) return null;   // the land drawn again has its own stars and its own walk (nomad/newLand.ts); what she has finished is still counted and kept, above
+  // the land drawn again has its own stars and its own walk (nomad/newLand.ts); what she has finished is still counted and kept, above. Only the goal itself is drawn here, once
+  if (NEW_LAND) return moment ? <GoalMoment key={moment.seed} figure={figureOf(moment)} seed={moment.seed} w={s.w} h={s.h} room={room} /> : null;
+  if (!snap) return null;
   return (
     <svg className="nomad-sky" width={s.w} height={s.h} viewBox={`0 0 ${s.w} ${s.h}`} aria-hidden="true" focusable="false" data-goal={snap.state.number} data-words={snap.words} data-figure={snap.figure.name} data-kept={snap.kept.length}>
       {room === 'dark' ? <Stars snap={snap} s={s} moment={moment} shown={shown} /> : <WalkByDay snap={snap} s={s} moment={moment} />}

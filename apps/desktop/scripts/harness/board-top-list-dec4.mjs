@@ -45,8 +45,12 @@ await withHarness(async (app) => {
     for (let n = 0; n < 3; n += 1) {
       const now = await ev(OPEN);
       if (now.front === front && now.back === back) return now;
-      if (now.front !== front) { await press('.wz-sliver-grip'); await sleep(500); }
-      if ((await ev(OPEN)).back !== back) { await press('.wz-tutor-grip'); await sleep(500); }
+      // SUPERSEDED (Dec 25, piece H: a Board has no handles and no Connect button in its top row; Draw and Bring In open its menus, and its right-click opens the list), verbatim:
+      //> if (now.front !== front) { await press('.wz-sliver-grip'); await sleep(500); }
+      //> if ((await ev(OPEN)).back !== back) { await press('.wz-tutor-grip'); await sleep(500); }
+      const onBoard = await ev("!!document.querySelector('[data-board-edge]')");
+      if (now.front !== front) { if (!onBoard) await press('.wz-sliver-grip'); else if (front) await press('[data-board-edge="draw"]'); else await ev("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(500); }
+      if ((await ev(OPEN)).back !== back) { await press(onBoard ? '[data-board-edge="bring"]' : '.wz-tutor-grip'); await sleep(500); }
     }
     return ev(OPEN);
   };
@@ -81,10 +85,23 @@ await withHarness(async (app) => {
         const list = kind === 'Board' ? '[data-top-connect-list]' : '[data-top-parts-drop]';
         const rows = kind === 'Board' ? '.reorg-top-drop-head, [data-connect-row]' : '[data-part-row]';
         const least = kind === 'Board' ? 7 : 6;
+        // SUPERSEDED (Dec 25, piece H: a Board has no handles and no Connect button in its top row; Draw and Bring In open its menus, and its right-click opens the list), verbatim:
+        //> const found = [];
+        // the list's door: the top row's part count on a Page; on a Board its right-click, Connect Page
+        const openDoor = async () => {
+          if (kind !== 'Board') return press(door);
+          const p = await ev("(() => { const w = document.querySelector('.board-canvas-wrap'); if (!w) return null; const r = w.getBoundingClientRect(); for (const fy of [0.8, 0.7, 0.6, 0.9]) for (const fx of [0.5, 0.6, 0.4, 0.3]) { const x = r.left + r.width * fx, y = r.top + r.height * fy; const h = document.elementFromPoint(x, y); if (h && w.contains(h) && !h.closest('.board-box')) return { x, y }; } return null; })()");
+          if (!p) return false;
+          await app.mouseMove(p.x, p.y); for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1, pointerType: 'mouse' }); await sleep(450);
+          await ev("[...document.querySelectorAll('.wz-ctx-item')].find((b) => b.textContent.trim() === 'Connect Page')?.setAttribute('data-x-connect', ''); null");
+          return press('[data-x-connect]');
+        };
         const found = [];
         for (const [front, back] of [[false, false], [true, false], [false, true], [true, true]]) {
           const menus = await set(front, back);
-          const opened = await press(door) && await soft(`!!document.querySelector('${list}')`, 4000);
+          // SUPERSEDED (Dec 25, piece H: a Board has no handles and no Connect button in its top row; Draw and Bring In open its menus, and its right-click opens the list), verbatim:
+          //> const opened = await press(door) && await soft(`!!document.querySelector('${list}')`, 4000);
+          const opened = await openDoor() && await soft(`!!document.querySelector('${list}')`, 4000);
           await sleep(300);
           const r = opened ? await ev(ROWS(list, rows)) : null;
           found.push({ front, back, menus, opened, r });
@@ -100,7 +117,9 @@ await withHarness(async (app) => {
 
         await set(false, false);
         // the button opens and shuts the list: press it only if the list is shut
-        if (!(await ev(`!!document.querySelector('${list}')`))) await press(door);
+        // SUPERSEDED (Dec 25, piece H: a Board has no handles and no Connect button in its top row; Draw and Bring In open its menus, and its right-click opens the list), verbatim:
+        //> if (!(await ev(`!!document.querySelector('${list}')`))) await press(door);
+        if (!(await ev(`!!document.querySelector('${list}')`))) await openDoor();
         await soft(`!!document.querySelector('${list}')`, 4000); await sleep(300);
         if (kind === 'Board') {
           const hit = await press('[data-top-connect-list] [data-connect-row="new"]');

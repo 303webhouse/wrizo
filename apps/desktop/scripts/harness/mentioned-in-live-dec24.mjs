@@ -116,6 +116,8 @@ await withHarness(async (app) => {
     await open('page');
     if (await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) await press('.wz-tutor-grip', 1100);
     await press('#wz-tutor-tab-tutor', 700);
+    // menus piece D (Dec 25): on a Page the two doors stand in Feedback's "Checks" row, shut until she opens it
+    if (await ev("!!document.querySelector('[data-fb-foot=checks] > button[aria-expanded=false]')")) await press('[data-fb-foot=checks] > button[aria-expanded=false]', 500);
     await press('[data-said-door]', 900);
     await press('[data-said-row="Jory Oake"]', 900);
     const folds = await ev(FOLDS);

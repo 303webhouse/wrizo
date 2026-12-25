@@ -30,7 +30,11 @@ await withHarness(async (app) => {
     await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 20000 }); await soft("!document.querySelector('.wz-splash')", 20000);
     await ev(`window.wrizoCreateJournalPage(${J({ id: 'wt-board', text: 'The Crossing', pageType: 'board', origin: null, source: null, createdAt: AT, boxes: BOXES })}); window.wrizoFlushNow(); history.replaceState(null, '', '/?reorg=1#/page/wt-board'); true`); await sleep(300);
     await app.reload(); o.there = await soft("!!document.querySelector('.board-canvas [data-box-id=\"w1\"]') && !document.querySelector('.wz-splash') && typeof window.wrizoStoredBoxes === 'function'", 20000); await sleep(1200);
-    o.first = await ev("JSON.stringify(window.wrizoStoredBoxes('wt-board'))"); await ev("document.querySelector('.show-as-btn[data-view=\"walk\"]')?.click(); null"); await sleep(1300);
+    // SUPERSEDED (Dec 25, piece H: a Board's views are words; the Walk, the Outline, the Table and the Web stand under More), verbatim:
+    //> o.first = await ev("JSON.stringify(window.wrizoStoredBoxes('wt-board'))"); await ev("document.querySelector('.show-as-btn[data-view=\"walk\"]')?.click(); null"); await sleep(1300);
+    o.first = await ev("JSON.stringify(window.wrizoStoredBoxes('wt-board'))");
+    await ev("(() => { if (!document.querySelector('.show-as-btn[data-view=\"walk\"]')) document.querySelector('[data-board-more]')?.click(); return true; })()"); await sleep(300);
+    await ev("document.querySelector('.show-as-btn[data-view=\"walk\"]')?.click(); null"); await sleep(1300);
     for (let i = 0; i < 4; i += 1) { const r = await ev(READ); if (r) o.at[r.id] = r; if (i < 3) { await ev("document.querySelector('.walk-nav[data-dir=\"next\"]')?.click(); null"); await sleep(900); } }
     await sleep(2400); o.same = (await ev("JSON.stringify(window.wrizoStoredBoxes('wt-board'))")) === o.first;
     if (theme === 'machina' || theme === 'nomad') {   // typed on the short one

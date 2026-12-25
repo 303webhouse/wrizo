@@ -12,7 +12,8 @@
 }
 /* the head is the × alone, at the top right, at the size and place it has in Settings, with a 36 px press: no line, no stub (Fable, 4:05 am) */
 :root:root:root:root .wz-cascade-panel[data-category]:has(> .wz-onelist) > .wz-cascade-panel-head{ position:absolute; top:4px; right:4px; z-index:4; margin:0; padding:0; border:0; background:none; }
-.wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > :not(.wz-cascade-dock-btn){ display:none; }
+/* its title and count, each by name: a rule with :has() that ends in a part without a name (:not(...), *) makes every change that any :has() looks at restyle the whole page (arbor-keyflip KF-FLIP-BS: 1197 of 1990 against 92; Fable, Dec 25) */
+.wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > :is(.wz-cascade-panel-title, .wz-reorg-head-count){ display:none; }
 /* the menus' own cross (70-page-edge.css): 14 across, 1.4 thick, in a 36 px place to press (Fable, 4:31 am) */
 :root:root:root:root .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > .wz-cascade-dock-btn{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; font-size:0; color:var(--text-mid); }
 .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > .wz-cascade-dock-btn:is(:hover, :focus-visible){ color:var(--text-hi); }
@@ -28,7 +29,7 @@
 :root .wz-cascade-panel[data-drawn]:not(#_) .wz-one-find input[type='search'],
 :root .wz-onelist .wz-one-find input{ flex:1; min-width:0; min-height:0; height:100%; padding:0; background:var(--one-fill); border:0; box-shadow:none; outline:none; color:var(--drawn-ink, inherit); font:inherit; }   /* (the field's own fill: a reader of its hint finds its ground) */
 /* the hint reads on its fill, by day too (3 to 1 at the least) */
-:root .wz-onelist .wz-one-find input::placeholder{ color:color-mix(in srgb, var(--drawn-ink, currentColor) 68%, transparent); opacity:1; }
+:root .wz-onelist .wz-one-find input::placeholder{ color:color-mix(in srgb, var(--drawn-ink, currentColor) 76%, transparent); opacity:1; }   /* 68% read 4.14 by day in Machina (words-readable C0) */
 :root .wz-onelist button.wz-one-new{ display:inline-flex; align-items:center; gap:6px; width:auto; height:40px; margin:0; padding:0 16px; border:0; border-radius:4px; background:var(--drawn-ink, currentColor); color:var(--drawn-ground, var(--desk-ground)); font-size:15px; font-weight:600; cursor:pointer; }
 .wz-one-tabs{ display:flex; flex-wrap:wrap; gap:4px; }
 /* below 1600 the five doors are words without icons, on one line (Fable, 4:39 am); the Trash keeps its mark, having no word */
@@ -64,6 +65,10 @@
 .wz-one-folds:empty{ display:none; }
 .wz-one-fold{ border-bottom:1px solid var(--one-hair); }
 .wz-one-fold-head{ display:flex; align-items:center; gap:2px; }
+/* a fold's own name ends in three dots where it must, never in half a letter; "Not in a Project" is always whole, and what it holds gives way (Nomad at 1920: "Not in a Projec") */
+:root .wz-onelist .wz-one-fold-head > button.wz-one-open > .wz-one-name{ display:block; flex:0 1 auto; }
+:root .wz-onelist .wz-one-fold[data-fold='none'] > .wz-one-fold-head > button.wz-one-open > .wz-one-name{ flex-shrink:0; }
+:root .wz-onelist .wz-one-fold-head > button.wz-one-open > .wz-one-right{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
 :root .wz-onelist .wz-one-fold-head > button.wz-one-open{ min-height:44px; }
 :root .wz-onelist button.wz-one-trashdoor{ align-self:flex-start; width:auto; }
 /* what the other pop-outs held, under the list's head: one scroll, the list's own margins */

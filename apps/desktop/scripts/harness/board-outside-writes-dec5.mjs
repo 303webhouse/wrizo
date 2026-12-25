@@ -34,14 +34,19 @@ for (const part of ['U', 'S', 'C', 'D', 'E']) {
     const stored = () => ev("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'ow-b'); return (e?.boxes || []).filter((b) => !b.deletedAt).map((b) => ({ id: b.id, kind: b.kind, text: (b.text || '').slice(0, 30) })); })()");
     const onBoard = (id) => ev(`!!document.querySelector('.board-canvas .board-box[data-box-id=${J(id || 'none')}]')`);
     const addCard = async () => {
-      const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
-      const added = open && await press(first('.wz-sliver-panel .wz-sliver-item-btn', '/^Add Card$/i'));
+      // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+      //> const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
+      //> const added = open && await press(first('.wz-sliver-panel .wz-sliver-item-btn', '/^Add Card$/i'));
+      const open = true;
+      const added = await press("document.querySelector('[data-board-edge=\"card\"]')");
       await press("document.querySelector('.board-popup-done')");
       await sleep(3200);   // past the Board's own 2 s save
       return !!added;
     };
     const arrive = async () => {
-      await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+      // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+      //> await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+      await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('[data-board-strip]') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }).catch(() => {});
       await sleep(1500);
     };
     const board = { id: 'ow-b', text: 'Open board', pageType: 'board', boxes: [{ id: 'ow-have', kind: 'text', text: 'Alpha', x: 0.5, y: 0.02, w: 0.2, h: 0.08, z: 0 }], createdAt: '2026-04-01T00:00:00.000Z', updatedAt: '2026-04-01T00:00:00.000Z', origin: 'loose', source: 'page', projectId: null };

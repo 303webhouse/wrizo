@@ -30,12 +30,21 @@ try {
       if (hash === '/page/n-board') await app.waitFor("document.querySelectorAll('.board-canvas .board-box[data-box-id] .board-text').length >= 2", { label: 'the Board', timeout: 20000 });
       await sleep(1500);
     };
-    const drawn = () => ev(`(() => {
-      const f = document.querySelector('[data-filter-funnel]');
+    // SUPERSEDED (Dec 25, piece H: no funnel stands until she asks; the filter is Filter Cards, under More), verbatim:
+    //> const drawn = () => ev(`(() => {
+    const drawn = async () => {
+      await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(400);
+      const got = await ev(`(() => {
+      // SUPERSEDED (Dec 25, piece H: no funnel stands until she asks; the filter is Filter Cards, under More), verbatim:
+      //> const f = document.querySelector('[data-filter-funnel]');
+      const f = document.querySelector('[data-board-filter-door]');
       let reach = false;
       if (f) { const r = f.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); reach = r.width > 0 && !!hit && (hit === f || f.contains(hit)); }
       return { theme: localStorage.getItem('wrizo-theme'), kept: localStorage.getItem('wrizo-notes'), search: location.search, chips: document.querySelectorAll('.board-canvas [data-box-id="n-a"] .wz-tag').length, boxes: document.querySelectorAll('.board-canvas [data-box-id="n-b"] .wz-tick-box').length, funnel: !!f, reach };
     })()`);
+      await ev("document.querySelector('[data-board-more][aria-expanded=\"true\"]')?.click(); null"); await sleep(200);
+      return got;
+    };
     const press = async (sel) => {
       const at = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); if (!r.width) return null; const x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`);
       if (!at) return false;

@@ -106,7 +106,8 @@ export function SearchMenu({ entry, open, backWord }: { entry: JournalEntry; ope
     <section className="reorg-search" data-search-menu aria-label={t('reorgSearch')}>
       <div className="reorg-search-top">
         <button type="button" className="reorg-search-back" data-search-back onClick={() => closeSearch()}>{fill(t('reorgSearchBack'), { where: backWord ?? t('reorgSearchClose') })}</button>
-        <span className="reorg-search-title">{t('reorgSearch')}</span>
+        {/* the word of the thing she pressed (Fable, Dec 25): Tags, Find and Replace, or Search */}
+        <span className="reorg-search-title">{t(onTags ? 'reorgSearchTags' : s.replaceOpen && entry.pageType !== 'board' ? 'reorgReplaceLine' : 'reorgSearch')}</span>
       </div>
       <label className="reorg-search-field">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>

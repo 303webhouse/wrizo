@@ -32,6 +32,7 @@
 :root:not(#_):not(#_) .wz-pgedge--left .wz-pgedge-name{ right:calc(100% + 12px); }
 :root:not(#_):not(#_) .wz-pgedge--right .wz-pgedge-name{ left:calc(100% + 12px); }
 :root:not(#_):not(#_) .wz-pgedge .wz-drawer-tab:is(:hover, :focus-visible) .wz-pgedge-name{ opacity:1; }
+:root:not(#_):not(#_) .wz-pgedge[data-open='true']:not([data-named]) .wz-drawer-tab[data-on='true'] .wz-pgedge-name{ opacity:0; }   /* the open one's name stands at its menu's head: over it, the pop-up lay on the word and on the first row until her hand moved (Fable, Dec 25) */
 :root:not(#_):not(#_) .wz-pgedge[data-named] .wz-pgedge-name{ position:static; translate:none; max-width:100%; padding:0; white-space:normal; text-align:center; background:none; box-shadow:none; color:inherit; line-height:15px; opacity:1; }   /* two words may take two lines (Story Bible) */
 
 /* the handle: the marked tab at rest */
@@ -58,6 +59,8 @@
 /* on a laptop the open Front menu lies over the rail's side, and is the upper one while it is open (components/DeskFrame.tsx and store/scriptYield.ts mark the stage; the rail is z-index 1, 13-desk-frame.css) */
 :root:not(#_):not(#_) .desk-frame-stage[data-menu-over]{ z-index:2; }
 :root:not(#_):not(#_) .desk-frame-strip[data-under-menu]{ visibility:hidden; }   /* all of it: its ground showed as a stump under the menu's foot, and Arbor's first diamond over its head */
+/* and at once: coming to another Section draws the rail anew, and its icons, which take 0.15 s over any change, stood lit over the open menu for that long (sections-inplace-dec2 S8, P4) */
+:root:not(#_):not(#_) .desk-frame-strip[data-under-menu] *{ transition:none !important; }
 
 /* the menu beyond the icons: no outline, one step off the room */
 :root:not(#_):not(#_) .wz-sliver[data-edge] .wz-sliver-panel{ left:auto; right:calc(var(--wz-edge-w) + var(--pe-ring, 0px)); }
@@ -70,6 +73,21 @@
 :root:not(#_):not(#_) .wz-pgedge-head[data-bare]{ position:relative; z-index:1; height:0; min-height:0; padding:0; }
 :root:not(#_):not(#_) .wz-pgedge-word{ margin:0; font-family:var(--pe-face); font-size:22px; font-weight:500; line-height:36px; letter-spacing:0; text-transform:none; color:var(--text-hi); }
 :root:not(#_):not(#_) .wz-pgedge-tools{ display:flex; align-items:center; gap:4px; }
+/* SEARCH, FIND AND REPLACE AND TAGS lie in this menu too (Find or Do opens them; Fable, Dec 25: they stood there with no sheet under them, the × over the field): the sheet, the head, the letters and the left line of the other
+   menus. Their own "‹ Close" goes: the × and the icons leave them. */
+:root:not(#_):not(#_) [data-edge] .wz-tutor-panel > .reorg-search{ --pe-in:26px; background:var(--pe-menu); font-family:var(--pe-face); }
+:root:not(#_):not(#_) [data-edge] .reorg-search > .reorg-search-top{ display:block; box-sizing:border-box; min-height:calc(var(--pe-head-top) + 44px); padding:var(--pe-head-top) 62px 8px var(--pe-in); }
+:root:not(#_):not(#_) [data-edge] .reorg-search .reorg-search-back{ display:none; }
+:root:not(#_):not(#_) [data-edge] .reorg-search .reorg-search-title{ font-family:var(--pe-face); font-size:22px; font-weight:500; line-height:36px; letter-spacing:0; text-transform:none; color:var(--text-hi); }
+:root:not(#_):not(#_) [data-edge] .reorg-search > .reorg-search-field{ margin-inline:var(--pe-in); }
+:root:not(#_):not(#_) [data-edge] .reorg-search > :is(.reorg-search-scopes, .reorg-replace, .reorg-search-body){ padding-inline:var(--pe-in); }
+:root:not(#_):not(#_) [data-edge] .reorg-search .reorg-search-scopes > button{ font-family:var(--pe-face); font-size:14px; letter-spacing:0; text-transform:none; white-space:nowrap; }
+:root:not(#_):not(#_)[data-theme='flux'] [data-edge] .reorg-search > .reorg-search-scopes{ gap:8px; }
+:root:not(#_):not(#_)[data-theme='flux'] [data-edge] .reorg-search .reorg-search-scopes > button{ font-size:13px; }
+:root:not(#_):not(#_) [data-edge] .reorg-search .reorg-replace :is(.reorg-replace-box, .reorg-search-field, .reorg-replace-acts, .reorg-replace-said){ margin-inline:0; padding-inline:0; }
+:root:not(#_):not(#_) [data-edge] .reorg-search .reorg-replace .reorg-search-field{ padding-inline:10px; }
+:root:not(#_):not(#_) [data-edge] .reorg-search .reorg-replace-line[aria-expanded='true']{ display:none; }   /* the head says it */
+@media (max-width:1599px){ :root:not(#_):not(#_) [data-edge] .wz-tutor-panel > .reorg-search{ --pe-in:18px; } }
 @media (max-width:1599px){ :root:not(#_):not(#_) [data-edge]{ --pe-head-top:14px; } :root:not(#_):not(#_) .wz-pgedge-head{ padding-left:18px; } }
 @media (pointer:coarse){ :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']{ width:44px; } :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']{ width:44px; height:44px; } }
 
@@ -85,6 +103,10 @@
 :root:not(#_):not(#_) [data-edge='board'] .wz-tutor-dock-btn{ display:none; }   /* the dot at the head */
 :root:not(#_):not(#_) .wz-edge-right[data-lane]{ right:-39px; }
 :root:not(#_):not(#_) .wz-edge-right[data-lane] .wz-edge-btn{ width:38px; }
+/* the left strip stands inside the view's own room there (the rail is beside it), and the view begins after it */
+:root:not(#_):not(#_) .wz-edge-left[data-lane]{ left:1px; }
+:root:not(#_):not(#_) .board-area[data-lane-strip]{ padding-left:46px; box-sizing:border-box; }
+:root:not(#_):not(#_) .wz-edge-left[data-lane] .wz-edge-btn{ width:38px; }
 @media (max-width:1599px){ :root:not(#_):not(#_) [data-edge='board']{ --wz-board-ink:320px; } }
 
 /* A CARD'S WINDOW: what opens its letters stands at the head, beside the × */
@@ -95,14 +117,14 @@
 :root:not(#_):not(#_)[data-theme='machina'][data-machina2-room='light'] [data-edge]{ --pe-on:#23272B; --pe-on-ink:#F4F5F6; }
 
 /* ARBOR: each tab its own cloth, a hair apart; the menu wears the open one's along its top and round it. Her one color for every tab (Themes, Customize) still wins */
-:root:not(#_):not(#_)[data-theme='plateau'] [data-edge]{ --pe-face:var(--arbor2-chrome-face, var(--font-prose)); --pe-menu:var(--chrome-surface); --pe-green:#56632E; --pe-red:#9A352A; --pe-blue:#7E9FC4; }
+:root:not(#_):not(#_)[data-theme='plateau'] [data-edge]{ --pe-face:var(--arbor2-chrome-face, var(--font-prose)); --pe-menu:var(--chrome-surface); --pe-green:#56632E; --pe-red:#A8392F; --pe-blue:#7FA0BC; }   /* the folders' own madder and cold blue, so a square and the frame of the menu it opens are one cloth (TRUST's eye, Dec 25) */
 :root:not(#_):not(#_)[data-theme='plateau'][data-tc-tabs] [data-edge]{ --pe-green:var(--tc-tab); --pe-red:var(--tc-tab); --pe-blue:var(--tc-tab); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tabs{ gap:4px; background:none; box-shadow:none; }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab.wz-drawer-tab, :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab.wz-drawer-tab:is(:hover, :focus-visible, [data-on]){ background:var(--pe-cloth); color:var(--pe-thread, #F4ECDD); }   /* cream on green and red, dark on blue, open or not (Fable, Dec 25, 2:59 am) */
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab:is(#wz-sliver-tab-text, #wz-tutor-tab-tutor, #wz-tutor-tab-export){ --pe-cloth:var(--pe-green); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab:is(#wz-sliver-tab-names, #wz-sliver-tab-ink, #wz-sliver-tab-figures, #wz-tutor-tab-plan){ --pe-cloth:var(--pe-red); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge .wz-drawer-tab:is(#wz-sliver-tab-parts, #wz-tutor-tab-links){ --pe-cloth:var(--pe-blue); --pe-thread:#16100A; }
-:root:not(#_):not(#_)[data-theme='plateau'][data-tc-tabs] .wz-pgedge .wz-drawer-tab.wz-drawer-tab{ --pe-thread:var(--tc-tab-ink); }
+:root:not(#_):not(#_)[data-theme='plateau'][data-tc-tabs] .wz-pgedge .wz-drawer-tab:not(#_){ --pe-thread:var(--tc-tab-ink); }   /* as strong as the blue pair's own dark ink, three lines up: Sections and Notes kept it on her cloth, 2.89 to 1 on the olive (colour-pickers T1-C, Dec 25) */
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge[data-open='true'] .wz-drawer-tab:not([data-on='true']):not(:hover){ filter:brightness(.88); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge-name{ background:var(--chrome-surface); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-pgedge[data-named] .wz-pgedge-name{ background:none; }
@@ -132,3 +154,20 @@
 :root:not(#_):not(#_)[data-theme='plateau'] [data-edge] .wz-pgedge-head:not([data-bare]){ margin-top:-5px; border-top:5px solid var(--pe-tone); min-height:calc(var(--pe-head-top) + 49px); }
 /* Feedback scrolls inside, under its head, as it was drawn (68-feedback-home.css): the Edge's own rule for a menu's body, above, had undone it */
 :root:not(#_):not(#_) [data-edge] .wz-drawer-slide:has(.wz-fb-body) > .wz-drawer-body{ flex:1 1 0; min-height:0; }
+
+/* THE SOURCE WINDOW ("+ Source" of a Page and of a Board, a Board's Connect Page) in the menus' own dress: their letters at their size, no line round the field, a head written as it is said (Fable, Dec 25:
+   it still had bold typewriter rows, capitals and a black line round its field) */
+:root:not(#_):not(#_) .wz-graft-picker{ --src-face:var(--font-contentLabel); width:clamp(300px, 16vw, 340px); border:0; background:var(--chrome-surface); box-shadow:0 8px 30px rgba(0,0,0,.28); font-family:var(--src-face); }
+:root:not(#_):not(#_):is([data-theme='plateau'], [data-theme='nomad']) .wz-graft-picker{ --src-face:var(--arbor2-chrome-face, var(--font-ui)); }
+:root:not(#_):not(#_) .wz-graft-picker .wz-graft-picker-h{ padding:16px 18px 10px; font-size:17px; font-weight:500; line-height:1.2; letter-spacing:0; }
+:root:not(#_):not(#_) .wz-graft-picker .wz-graft-search{ flex:0 0 auto; margin:0 18px 10px; height:38px; padding:0 12px; border:0; border-radius:0; background:color-mix(in srgb, var(--text-hi) 7%, var(--chrome-surface)); font-size:14px; }
+:root:not(#_):not(#_) .wz-graft-picker .wz-graft-search:focus{ outline:none; box-shadow:inset 0 -2px 0 var(--text-hi); }
+:root:not(#_):not(#_) .wz-graft-picker .wz-graft-gh{ margin:0; padding:10px 18px 4px; font-family:var(--src-face); font-size:13px; font-weight:500; letter-spacing:0; text-transform:none; font-variant-caps:normal; color:var(--text-mid); }
+:root:not(#_):not(#_) .wz-graft-picker :is(.wz-graft-pick, .wz-graft-came){ padding:7px 18px; font-size:14px; font-weight:400; line-height:20px; color:var(--text-hi); }
+:root:not(#_):not(#_) .wz-graft-picker :is(.wz-graft-title, .wz-graft-came .wz-graft-title){ font-family:var(--src-face); font-size:14px; font-weight:400; letter-spacing:0; }
+:root:not(#_):not(#_) .wz-graft-picker :is(.wz-graft-pick, .wz-graft-came):is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 9%, var(--chrome-surface)); }
+
+/* THE LAST WORDS IN CAPITALS INSIDE THE MENUS: Newest over her notes, the choices in Settings (at 10 px), the head a paper's Style Guide says a second time under its own fold */
+:root:not(#_):not(#_) .wz-notes-newest{ font-size:13px; letter-spacing:0; text-transform:none; }
+:root:not(#_):not(#_) .wz-reorg-toggle button{ min-width:44px; padding:6px 12px; font-family:inherit; font-size:13px; letter-spacing:0; text-transform:none; }
+:root:not(#_):not(#_) [data-edge] .reorg-foot-inside .reorg-guide > .wz-sliver-h{ display:none; }

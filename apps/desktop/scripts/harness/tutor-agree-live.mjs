@@ -19,6 +19,7 @@
 //   G0  every control pressed was reached by a real pointer, in the theme the check set
 //   G1  (read in the source) the three sends are made in two files only, and the disclosure version is 5
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/tutor-agree-live.mjs
+import { menuAt } from '../menu-at.mjs';
 import fs from 'node:fs';
 process.env.WS_REORG = '1';
 process.env.WS_ARBOR2 = 'default';
@@ -107,8 +108,10 @@ const openTutor = async (app) => {
   await until(app, "!document.querySelector('.wz-splash')", 'splash gone', 15000);
   await sleep(1200);
   await app.evalJs(SPY);
-  if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
-  if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor')")) { await press(app, '#wz-tutor-tab-tutor'); await sleep(600); }
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+  //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press(app, '.wz-tutor-grip'); await sleep(900); }
+  //> if (await app.evalJs("!!document.querySelector('#wz-tutor-tab-tutor')")) { await press(app, '#wz-tutor-tab-tutor'); await sleep(600); }
+  await menuAt(app, 'right', 'tutor');
   return app.evalJs("document.documentElement.getAttribute('data-theme')");
 };
 const PANEL = '.wz-tutor-panel';
