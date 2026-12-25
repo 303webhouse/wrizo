@@ -26,6 +26,7 @@ import { startBoardTrip } from './split/fullTrip';
 import { SaidTile } from './SaidTile';
 import { saidCarded, saidKept, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
 import { ContinuityDoor } from './ContinuityCheck';
+import { openFootAgain } from './backMenu/FeedbackHome';
 import { carrySaid, setSaid, shutSaid, useSaid, useSaidOpen } from './whereSaidState';
 import { fromWorld } from './world/worldTrip';
 
@@ -53,7 +54,7 @@ export function WhereSaidDoor({ entryId }: { entryId: string }) {
     <div className="wz-said-doors" data-said-doors="">
       <div className="wz-tutor-h">{t('whereSaidProject')}</div>
       <ContinuityDoor entryId={entryId} />
-      <button type="button" className="wz-said-door" data-said-door="" onMouseDown={holdFocus} onClick={() => setSaid({ open: true, card: null, cur: null, light: null, q: '', more: false, shut: [] })}>
+      <button type="button" className="wz-said-door" data-said-door="" onMouseDown={holdFocus} onClick={() => { openFootAgain('checks'); setSaid({ open: true, card: null, cur: null, light: null, q: '', more: false, shut: [] }); }}>
         <Said /><span>{t('whereSaid')}</span><span className="wz-said-chev" aria-hidden="true">›</span>
       </button>
     </div>
