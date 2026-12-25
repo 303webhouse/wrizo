@@ -187,6 +187,8 @@ export class LetterPage {
   }
 
   destroy(): void { this.root.remove(); this.rows = []; this.units = []; this.lines = []; }
+  /** The family its lines are laid in, as her browser resolves it. */
+  get family(): string { return getComputedStyle(this.host).fontFamily; }
 
   /** Make the copy hold `lines`: only the rows between the unchanged head and tail are rebuilt, and only their units are forgotten. */
   setLines(lines: string[]): void {
@@ -386,6 +388,8 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
 export type Laid = { lines: readonly string[]; units: LineUnit[] };
 export const LAID_KEPT = 64;
 const laidSections = new Map<string, Laid>();
+/** A face that lands late wraps her lines anew: every kept layout (and every face read off her browser) is forgotten, so the next walk lays them again. */
+export function forgetLaid(): void { laidSections.clear(); measured.clear(); }
 const laidKey = (key: string, dress: Dress, text: string): string => `${key}|${dressKey(dress)}\u0000${text}`;
 /** The Section as last laid, or undefined when it must be laid again. */
 export function laidKept(key: string, dress: Dress, text: string): Laid | undefined {
