@@ -16,11 +16,12 @@
 [data-text-menu] .reorg-tm-first > .mode-tbtn{ flex:1 1 0; }
 
 /* THE Aa's, margin to margin, each in her face at its own size; the one her line wears has its line */
-[data-text-menu] .reorg-tm-aas{ display:flex; align-items:flex-end; justify-content:space-between; }
-[data-text-menu] .reorg-tm-eight{ display:flex; align-items:center; justify-content:space-between; }
+/* with both menus open at 1366 this one stands about 130 px wide: the two rows and her face's line then take a second line rather than overlap or squeeze */
+[data-text-menu] .reorg-tm-aas{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:4px 2px; }
+[data-text-menu] .reorg-tm-eight{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 8px; }
 [data-text-menu] .reorg-tm-run{ display:flex; align-items:center; gap:round(nearest, calc(2px + 6px * var(--wz-t, 0)), 1px); }
 :root:root:root[data-theme] [data-text-menu]:not(#_) :is(.reorg-tm-aas, .reorg-tm-eight) .mode-tbtn{ background:none; border:0; box-shadow:none; margin:0; min-width:0; color:var(--drawn-ink); }
-:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-aas .mode-tbtn{ position:relative; min-height:0; height:auto; padding:2px 4px 8px; line-height:1.15; font-size:var(--drawn-words); }
+:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-aas .mode-tbtn{ position:relative; display:flex; align-items:flex-end; justify-content:center; min-height:var(--drawn-h); min-width:var(--sz-press-min); height:auto; padding:2px 4px 8px; line-height:1.15; font-size:var(--drawn-words); }
 [data-text-menu] .reorg-aa-word{ display:block; white-space:nowrap; text-transform:none; letter-spacing:normal; font-style:normal; font-weight:400; }
 [data-text-menu] .reorg-aa[data-size='h1'] .reorg-aa-word{ font-size:calc(28px + 8px * var(--wz-t, 0)); font-weight:700; }
 [data-text-menu] .reorg-aa[data-size='h2'] .reorg-aa-word{ font-size:calc(22px + 6px * var(--wz-t, 0)); font-weight:700; }
@@ -36,13 +37,13 @@
 [data-text-menu] .reorg-aa[data-on='true']::after{ content:''; position:absolute; left:4px; right:4px; bottom:0; height:2px; background:var(--drawn-line); }
 
 /* THE ROW OF EIGHT: glyphs, no boxes; a chosen one takes the chosen ink and its line */
-:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-eight .mode-tbtn{ min-height:var(--drawn-h); padding:0 round(nearest, calc(3px + 3px * var(--wz-t, 0)), 1px); font-size:round(nearest, calc(15px + 4px * var(--wz-t, 0)), .5px); }
+:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-eight .mode-tbtn{ min-height:var(--drawn-h); min-width:var(--sz-press-min); padding:0 round(nearest, calc(3px + 3px * var(--wz-t, 0)), 1px); font-size:round(nearest, calc(15px + 4px * var(--wz-t, 0)), .5px); }
 :root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-eight .mode-tbtn[data-on='true']{ color:var(--drawn-chosen-ink); box-shadow:inset 0 -2px 0 var(--drawn-line); }
 :root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-eight .wz-format-mark{ width:round(nearest, calc(16px + 4px * var(--wz-t, 0)), 1px); height:round(nearest, calc(16px + 4px * var(--wz-t, 0)), 1px); }
 
 /* HER FACE AND ITS SIZE on one line (the drawer's own font control); pressed, every face under it in the first line of her own Page */
 :root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-font > .wz-type{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0; }
-:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-font > .wz-type > :is(.reorg-v2-fontbox, .wz-type-face){ order:0; flex:1 1 0; width:auto; min-width:0; margin:0; }
+:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-font > .wz-type > :is(.reorg-v2-fontbox, .wz-type-face){ order:0; flex:1 1 8em; width:auto; min-width:0; margin:0; }
 [data-text-menu] .reorg-tm-font :is(.reorg-v2-scopes, .wz-type-scopes){ display:none; }
 :root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-tm-font .wz-type-face{ position:relative; display:block; box-sizing:border-box; width:100%; min-height:var(--drawn-h); padding:0 30px 0 12px; overflow:hidden; text-align:left;
   text-overflow:ellipsis; white-space:nowrap; line-height:var(--drawn-h); }
@@ -67,14 +68,18 @@
 :root:root:root[data-theme] :is([data-text-menu], [data-script-menu]):not(#_) .reorg-foot-fold{ margin:0; border:0; }
 :root:root:root[data-theme] :is([data-text-menu], [data-script-menu]):not(#_) .reorg-foot-row{ display:flex; align-items:center; justify-content:flex-start; gap:10px; width:100%; min-height:var(--drawn-h); margin:0; padding:0; background:none; border:0; box-shadow:none;
   color:var(--drawn-ink); font-family:var(--font-ui); font-size:var(--drawn-words); text-align:left; text-transform:none; letter-spacing:normal; cursor:pointer; }
-:root:root:root[data-theme] :is([data-text-menu], [data-script-menu]):not(#_) .reorg-foot-word{ flex:none; margin:0; font:inherit; color:inherit; text-transform:none; letter-spacing:normal; }
-:is([data-text-menu], [data-script-menu]) .reorg-foot-quiet{ min-width:0; margin-left:auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--drawn-quiet); }
+:root:root:root[data-theme] :is([data-text-menu], [data-script-menu]):not(#_) .reorg-foot-word{ flex:0 1 auto; min-width:0; margin:0; font:inherit; color:inherit; text-transform:none; letter-spacing:normal; }
+:is([data-text-menu], [data-script-menu]) .reorg-foot-quiet{ flex:1 1 0; min-width:0; margin-left:auto; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--drawn-quiet); }
 :root:root:root[data-theme] :is([data-text-menu], [data-script-menu]):not(#_) .reorg-foot-mark{ flex:none; width:1em; text-align:center; font-size:var(--drawn-words); color:var(--drawn-quiet); }
 :is([data-text-menu], [data-script-menu]) .reorg-foot-word + .reorg-foot-mark{ margin-left:auto; }
 :is([data-text-menu], [data-script-menu]) .reorg-foot-row[aria-expanded='true'] .reorg-foot-mark{ transform:rotate(90deg); }
+/* the margin sliders' own box is the browser's white in Flux and Machina: cleared here as the old fold did (41-text-v2.css); flux front check FF6 saw it */
+:root:root:root[data-theme] [data-text-menu] .wz-page-setup-range{ background-color:transparent; }
 :is([data-text-menu], [data-script-menu]) .reorg-foot-inside:not([hidden]){ display:flex; flex-direction:column; gap:8px; padding:0 0 12px; }
 :is([data-text-menu], [data-script-menu]) .reorg-foot-inside[hidden]{ display:none; }
 :root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-foot-inside :is(.reorg-text-fold, .wz-sliver-section){ margin:0; border:0; padding:0; }
+/* the two setting folds are drawn with the drawer's panel body, which pads its sides by 14 px: in the menu their rows line up with the rows above them, as the old tab's did (41-text-v2.css) */
+:root:root:root[data-theme] [data-text-menu]:not(#_) .reorg-foot-inside .wz-page-setup{ padding:6px 0 4px; }
 [data-text-menu] .reorg-tm-foot > .reorg-foot-tail{ margin-left:auto; }
 
 /* TRACK CHANGES IS ON: her page's own small sign (reorg/TrackOnSign.tsx), in pencil's gray as the marks beside her words are */

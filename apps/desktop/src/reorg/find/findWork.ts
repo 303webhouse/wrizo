@@ -4,7 +4,7 @@ import { firstLine } from '../../store/entryText';
 import { liveBoxes } from '../../store/boxTombstones';
 import type { Box, JournalEntry } from '../../types';
 
-export interface Found { key: string; kind: 'person' | 'page' | 'card'; text: string; at: number; len: number; where: string; entryId: string; boxId: string | null }
+export interface Found { key: string; kind: 'person' | 'page' | 'card'; text: string; at: number; len: number; where: string; entryId: string; boxId: string | null; /** a find on a Page: where in her words it stands */ pos?: number }
 
 const EACH = 3;
 const name = (e: JournalEntry): string => {
@@ -56,7 +56,7 @@ export function findInWork(raw: string): Found[] {
       const text = e.text ?? '', at = text.toLowerCase().indexOf(q);
       if (at < 0) continue;
       const a = around(text, at, q.length);
-      pages.push({ key: e.id, kind: 'page', text: a.text, at: a.at, len: q.length, where: inDoc(e), entryId: e.id, boxId: null });
+      pages.push({ key: e.id, kind: 'page', text: a.text, at: a.at, len: q.length, where: inDoc(e), entryId: e.id, boxId: null, pos: at });
     }
   }
   return [...people, ...pages, ...cards];

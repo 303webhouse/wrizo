@@ -15,7 +15,7 @@ const DESKTOP = join(here, '..', '..');
 const SRC = join(DESKTOP, 'src');
 const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 let failed = 0, total = 0;
-const EXPECTED = 7;
+const EXPECTED = 8;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 500)}`}`); };
 
 // the store is a stand-in holding the rows handed to it
@@ -85,6 +85,10 @@ try {
   if (H.opensHere(by('export'), board)) wrong.push('export on a plain Board');
   if (!H.opensHere(by('export'), sheeted)) shut.push('export on a Board with a Sheet');
   ok('F7 a tool that opens a menu is offered only where that menu is, and no other is held back', loose.length === 0 && wrong.length === 0 && shut.length === 0, { loose, wrong, shut });
+  // each new key stands in Keyboard Shortcuts (Fable, Dec 24, 8:35 pm)
+  const K = await load("export { SHORTCUTS } from './store/shortcuts'; export { CANONICAL_SETTINGS } from './store/lexicon/canonical/settings';");
+  const row = K.SHORTCUTS.find((r) => r.keys.includes('Mod+K'));
+  ok('F8 Ctrl + K stands in Keyboard Shortcuts, with words for what it does and where', !!row && !!K.CANONICAL_SETTINGS[row.name] && !!K.CANONICAL_SETTINGS[row.where], row ?? null);
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); failed += 1; }
 console.log(failed === 0 && total === EXPECTED ? `\nFIND-OR-DO-UNIT-DEC25 VERIFY: PASS (${total} checks)` : `\nFIND-OR-DO-UNIT-DEC25 VERIFY: FAIL - ${failed}/${total} failed (of ${EXPECTED})`);
 process.exitCode = failed === 0 && total === EXPECTED ? 0 : 1;

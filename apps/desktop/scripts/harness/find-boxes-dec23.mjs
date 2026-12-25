@@ -1,6 +1,7 @@
 // TRUST: FIND REACHES A CARD'S BOXES (Fable, Dec 23, 8:15 am: a source by its author, every other kind by its boxes too; a press opens the Card; Replace leaves the boxes alone).
 // Run (from apps/desktop): node scripts/harness/find-boxes-dec23.mjs (a box turn, or Actions)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+import { OPEN_PANEL } from './find-panel-door.mjs';
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
@@ -25,7 +26,9 @@ try {
     await js(`(() => { const d = window.wrizoCreateDrawer('Harbour Work'); const p = window.wrizoCreateProject('Harbour'); window.wrizoSetProjectDrawer(p.id, d.id); const page = (id, text, extra) => window.wrizoCreateJournalPage({ id, text, createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, ...extra });
       page('fb-1', 'The harbour keeps two calendars.', { orderIndex: 0 }); page('fb-b', 'References', { pageType: 'board', boxes: ${J(BOXES)} }); window.wrizoFlushNow(); return true; })()`);
     await js("window.wrizoTheme.set('machina'); null");
-    const open = async () => { await js("history.replaceState(null, '', '/#/page/fb-1'); null"); await app.reload(); await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the page', timeout: 25000 }).catch(() => {}); await sleep(1100); await js("document.querySelector('[data-top-search]')?.click(); null"); await sleep(700); await js("document.querySelector('[data-search-menu] [data-search-reach=\"project\"]')?.click(); null"); await sleep(400); };
+    // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+    //> const open = async () => { await js("history.replaceState(null, '', '/#/page/fb-1'); null"); await app.reload(); await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the page', timeout: 25000 }).catch(() => {}); await sleep(1100); await js("document.querySelector('[data-top-search]')?.click(); null"); await sleep(700); await js("document.querySelector('[data-search-menu] [data-search-reach=\"project\"]')?.click(); null"); await sleep(400); };
+    const open = async () => { await js("history.replaceState(null, '', '/#/page/fb-1'); null"); await app.reload(); await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the page', timeout: 25000 }).catch(() => {}); await sleep(1100); await js(OPEN_PANEL); await sleep(700); await js("document.querySelector('[data-search-menu] [data-search-reach=\"project\"]')?.click(); null"); await sleep(400); };
     const find = async (w) => { await js(typeQ(w)); await sleep(700); return js(HITS); };
     await open();
     const marsh = await find('Marsh'), quay = await find('Quay Press'), ferry = await find('Ferryman');

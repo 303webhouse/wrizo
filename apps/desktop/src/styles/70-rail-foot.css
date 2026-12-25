@@ -31,6 +31,9 @@
 :root[data-theme='machina'] .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set .wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track{ border-color:var(--choice); }
 :root[data-theme='machina'] .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set .wz-cascade-switch[aria-checked='true'] .wz-cascade-switch-track i{ background:var(--choice); }
 
+/* one or two pins stand centered on the rail (ReorgRail.tsx) */
+:root[data-theme] .wz-reorg-rail .wz-reorg-pins[data-pin-few] .wz-reorg-pin-grid{ display:flex; flex-wrap:wrap; justify-content:center; }
+
 /* the panel's one line, and the account under it */
 .wz-set .wz-set-foot{ margin-top:32px; padding-top:8px; border-top:1px solid color-mix(in srgb, currentColor 18%, transparent); }
 

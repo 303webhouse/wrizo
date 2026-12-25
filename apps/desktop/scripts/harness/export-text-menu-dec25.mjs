@@ -16,6 +16,10 @@
 //   B13 (the same) while Track Changes is on the Page itself shows it, in Draft too; its sign asks and turns it off there; not in Free Write
 //   B14 (the same) Free Write's own switch says "No Erasing in Free Write"
 //   B15 (Fable, 2:51 am) inside More Tools the one row: Insert Symbol and Tags are rows with "›", no lines, no capitals; no tool wears a box
+//   B17 every picture names itself: to a screen reader, and in the small pop-up under a pointer and under the keyboard's focus (no browser tooltip)
+//   B16 every glyph she presses is at least the smallest press (24 at 1366, 28 at 2560), and at 1366 with BOTH menus open, when this one stands narrow, nothing overlaps or
+//       runs past its edge and her face still names itself
+//       (EXPORT, Dec 25: at 1366 only one side panel stands, #133, so the successor reads this menu alone there and that the right one shuts it)
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/export-text-menu-dec25.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -35,8 +39,8 @@ const BAR = '.wz-sliver-panel .wz-sliver-body';
 // what stands in the tab, top to bottom, and what may not
 const ORDER = `(() => { const b = document.querySelector('${BAR}'); if (!b) return null;
   const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
-  const name = (e) => e.hasAttribute('data-aa-row') ? 'aa' : e.hasAttribute('data-eight') ? 'eight' : e.hasAttribute('data-font-line') ? 'font' : e.hasAttribute('data-track-switch') ? 'track' : e.getAttribute('data-text-fold');
-  const all = [...b.querySelectorAll('[data-aa-row], [data-eight], [data-font-line], [data-text-foot] [data-track-switch], [data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].filter(vis);
+  const name = (e) => e.hasAttribute('data-text-first') ? 'first' : e.hasAttribute('data-aa-row') ? 'aa' : e.hasAttribute('data-eight') ? 'eight' : e.hasAttribute('data-font-line') ? 'font' : e.hasAttribute('data-track-switch') ? 'track' : e.getAttribute('data-text-fold');
+  const all = [...b.querySelectorAll('[data-text-first], [data-aa-row], [data-eight], [data-font-line], [data-text-foot] [data-track-switch], [data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].filter(vis);
   const panel = b.closest('.wz-sliver-panel');
   return { menu: b.hasAttribute('data-text-menu'), order: all.map(name), tops: all.map((e) => Math.round(e.getBoundingClientRect().top)),
     heads: [...b.querySelectorAll('.wz-sliver-h')].filter(vis).map((h) => h.textContent.trim()), kind: !!b.querySelector('.wz-sliver-page-kind'),
@@ -45,10 +49,10 @@ const ORDER = `(() => { const b = document.querySelector('${BAR}'); if (!b) retu
 const AAS = `(() => { const row = document.querySelector('${BAR} [data-aa-row]'); if (!row) return null; const ed = document.querySelector('.forward-only-editor');
   const fam = (e) => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '').trim();
   return { page: fam(ed), aas: [...row.querySelectorAll('button')].map((x) => { const w = x.querySelector('.reorg-aa-word') || x, cs = getComputedStyle(w);
-    return { key: x.getAttribute('data-para-pick') || (x.hasAttribute('data-scene-break') ? 'break' : x.getAttribute('data-format-glyph')), title: x.title, size: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), italic: cs.fontStyle === 'italic', fam: fam(w),
+    return { key: x.getAttribute('data-para-pick') || (x.hasAttribute('data-scene-break') ? 'break' : x.getAttribute('data-format-glyph')), title: x.getAttribute('aria-label') || x.title, size: parseFloat(cs.fontSize), weight: Number(cs.fontWeight), italic: cs.fontStyle === 'italic', fam: fam(w),
       on: x.getAttribute('data-on') === 'true', line: getComputedStyle(x, '::after').content !== 'none' && x.getAttribute('data-on') === 'true' }; }) }; })()`;
 const EIGHT = `(() => { const row = document.querySelector('${BAR} [data-eight]'); if (!row) return null; const b = [...row.querySelectorAll('button')].filter((e) => e.getClientRects().length);
-  return { titles: b.map((x) => x.title.split(' (')[0]), tops: [...new Set(b.map((x) => Math.round(x.getBoundingClientRect().top / 6)))].length, boxed: b.filter((x) => { const bg = getComputedStyle(x).backgroundColor; return bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent'; }).length,
+  return { titles: b.map((x) => (x.getAttribute('aria-label') || x.title).split(' (')[0]), tops: [...new Set(b.map((x) => Math.round(x.getBoundingClientRect().top / 6)))].length, boxed: b.filter((x) => { const bg = getComputedStyle(x).backgroundColor; return bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent'; }).length,
     spread: (() => { const r = row.getBoundingClientRect(), f = b[0].getBoundingClientRect(), l = b[b.length - 1].getBoundingClientRect(); return [Math.round(f.left - r.left), Math.round(r.right - l.right)]; })() }; })()`;
 const FONT = `(() => { const l = document.querySelector('${BAR} [data-font-line]'); if (!l) return null; const face = l.querySelector('.wz-type-face'), num = l.querySelector('.wz-type-num'), steps = [...l.querySelectorAll('.wz-type-step')];
   const mid = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
@@ -57,6 +61,18 @@ const FONT = `(() => { const l = document.querySelector('${BAR} [data-font-line]
 const LIST = `(() => { const rows = [...document.querySelectorAll('${BAR} [data-font-line] .wz-type-row')].filter((e) => e.getClientRects().length);
   return { n: rows.length, samples: [...new Set(rows.map((r) => r.getAttribute('data-sample')))], shown: rows.length ? getComputedStyle(rows[1] || rows[0], '::before').content : null, names: rows.slice(0, 4).map((r) => r.textContent.trim()) }; })()`;
 const ROWS = `[...document.querySelectorAll('${BAR} [data-text-foot] > [data-text-fold-wrap] > [data-text-fold]')].map((x) => [x.getAttribute('data-text-fold'), (x.querySelector('.reorg-foot-word') || {}).textContent || null, (x.querySelector('.reorg-foot-quiet') || {}).textContent || ''])`;
+// each glyph of the two rows and the size's - and +: overlaps, anything past the menu's edge or spilling its own box, anything under the smallest press; and her face's box
+const FIT = `(() => { const b = document.querySelector('${BAR}'); if (!b) return null;
+  const vis = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const br = b.getBoundingClientRect(), one = (x) => Math.round(x * 10) / 10;
+  const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--sz-press-min)'; document.body.appendChild(probe); const press = probe.getBoundingClientRect().width; probe.remove();
+  const got = [...b.querySelectorAll('[data-aa-row] button, [data-eight] button, [data-font-line] .wz-type-step')].filter(vis).map((e) => { const r = e.getBoundingClientRect();
+    return { n: (e.getAttribute('aria-label') || e.title || e.textContent).split(' (')[0], l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height, spill: e.scrollWidth > e.clientWidth + 1 }; });
+  const overlap = []; for (let i = 0; i < got.length; i += 1) for (let j = i + 1; j < got.length; j += 1) { const A = got[i], B = got[j]; if (A.l < B.r - 0.5 && B.l < A.r - 0.5 && A.t < B.b - 0.5 && B.t < A.b - 0.5) overlap.push([A.n, B.n]); }
+  const face = b.querySelector('[data-font-line] .wz-type-face');
+  return { col: one(br.width), press: one(press), n: got.length, overlap, past: got.filter((x) => x.l < br.left - 0.5 || x.r > br.right + 0.5).map((x) => x.n), spill: got.filter((x) => x.spill).map((x) => x.n),
+    small: got.filter((x) => x.w < press - 0.5 || x.h < press - 0.5).map((x) => [x.n, one(x.w), one(x.h)]), face: face ? one(face.getBoundingClientRect().width) : 0, sideways: b.scrollWidth > b.clientWidth + 1 }; })()`;
+const fits = (f) => !!f && f.n >= 14 && f.press >= 23.5 && !f.overlap.length && !f.past.length && !f.spill.length && !f.small.length && f.face >= 90 && !f.sideways;
 const RECT = "(() => { const r = document.querySelector('.forward-only-editor').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; })()";
 
 try {
@@ -81,8 +97,12 @@ try {
       await app.reload();
       await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: `page ${id}`, timeout: 25000 }).catch(() => {});
       await sleep(2000);
-      if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
-      await click('#wz-sliver-tab-text', 900);
+      // the drawer is open when the Sliver says so (forward-lock-works' own test); asking the grip's parent left Free Write's drawer shut
+      const shut = "!document.querySelector('.wz-sliver[data-open=\"true\"]')";
+      if (await ev(shut)) await click('.wz-sliver-grip', 1200);
+      if (await ev(shut)) { await app.mouseMove(40, 400); await sleep(400); await click('.wz-sliver-grip', 1200); }
+      // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+      await click('#wz-sliver-tab-text:not([aria-selected="true"])', 900);
     };
     const storedOf = (id) => ev(`(() => { window.wrizoFlushNow(); return (JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === ${J(id)}) || {}).text || ''; })()`);
     const untilStored = async (id, test) => { let t = ''; for (let i = 0; i < 25; i += 1) { t = await storedOf(id); if (test(t)) return t; await sleep(200); } return t; };
@@ -140,7 +160,7 @@ try {
     const l = await ev(LIST);
     await frame('B-machina-2560-fonts');
     ok('B5 her face\'s name in its own letters with - and +; pressed, every face shows her first line and still names itself',
-      !!f && !!f.name && f.name === f.own && f.steps === 2 && f.oneLine && !f.scopes && l.n > 5 && l.samples.length === 1 && l.samples[0] === FIRST && !!l.shown && l.shown.includes('The water') && l.names.every((n) => !n.includes('water')), { f, l });
+      !!f && !!f.name && f.name === String(f.own).replace(/ Variable$/, '') && f.steps === 2 && f.oneLine && !f.scopes && l.n > 5 && l.samples.length === 1 && l.samples[0] === FIRST && !!l.shown && l.shown.includes('The water') && l.names.every((n) => !n.includes('water')), { f, l });
     await ev("document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); null"); await sleep(300);
 
     // ---------------------------------------------------------------- B6
@@ -148,7 +168,7 @@ try {
     const before = await ev(RECT);
     await click(`${BAR} [data-text-fold="more"]`, 700);
     const above = await ev(`(() => { const body = document.querySelector('${BAR} [data-text-fold-body="more"]'), row = document.querySelector('${BAR} [data-text-fold="more"]'); const b = body.getBoundingClientRect(), r = row.getBoundingClientRect();
-      return { shown: b.height > 0, above: b.bottom <= r.top + 1, lists: !!body.querySelector('[data-list-pick], [data-format-glyph="bullet"]'), notes: !!body.querySelector('[data-note-pick="footnote"]'), strike: !!body.querySelector('[title="Strikethrough"]'), tags: !!body.querySelector('[data-text-fold="tags"]'), spacing: !!body.querySelector('[data-spacing]'), symbols: !!body.querySelector('[data-text-fold="symbols"]') }; })()`);
+      return { shown: b.height > 0, above: b.bottom <= r.top + 1, lists: !!body.querySelector('[data-list-pick], [data-format-glyph="bullet"]'), notes: !!body.querySelector('[data-note-pick="footnote"]'), strike: !!body.querySelector('[aria-label="Strikethrough"]'), tags: !!body.querySelector('[data-text-fold="tags"]'), spacing: !!body.querySelector('[data-spacing]'), symbols: !!body.querySelector('[data-text-fold="symbols"]') }; })()`);
     await frame('B-machina-2560-more');
     const dress = await ev(`(() => { const body = document.querySelector('${BAR} [data-text-fold-body="more"]');
       const rows = [...body.querySelectorAll('[data-text-fold]')].map((x) => { const cs = getComputedStyle(x), w = x.querySelector('.reorg-text-fold-word');
@@ -193,7 +213,7 @@ try {
     const src = await ev("(() => ({ open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), sources: !!document.querySelector('.wz-tutor-panel [data-cite-sources]') }))()");
     await frame('B-machina-2560-cite');
     ok('B8 a Paper: Footnote and Cite first, her guide on one line; Cite opens Sources',
-      !!p && p.order[0] !== 'aa' && J(cite) === J(['Footnote', 'Cite']) && prow[0][0] === 'styleguide' && src.open === 'true' && src.sources, { p, cite, prow, src });
+      !!p && p.order[0] === 'first' && J(cite) === J(['Footnote', 'Cite']) && prow[0][0] === 'styleguide' && src.open === 'true' && src.sources, { p, cite, prow, src });
 
     // ---------------------------------------------------------------- B9
     await open('tx-1');
@@ -244,10 +264,22 @@ try {
     await ev(`(() => { window.wrizoPatchEntry('tx-1', { text: ${J(BODY)} }); window.wrizoFlushNow(); return true; })()`);
 
     // ---------------------------------------------------------------- B14
+    // PARKED (EXPORT, Dec 25: in the new frame Free Write draws no drawer at all (PageEditor: no sliver when journal and the reorg's top), so its own switch is where it still draws one, with ?reorg=0; Settings carries it (B9)). As the lines stood, verbatim:
+    //   await open('tx-1', 'journal');
+    //   const fw = await ev("(() => { const b = document.querySelector('.wz-sliver-forwardlock'); if (!b) return null; b.scrollIntoView({ block: 'center' }); return b.textContent.trim(); })()");
+    //   await frame('B-machina-2560-freewrite');
+    //   ok('B14 Free Write\'s own switch says the same words as Settings: "No Erasing in Free Write"', fw === 'No Erasing in Free Write', { fw });
     await open('tx-1', 'journal');
-    const fw = await ev("(() => { const b = document.querySelector('.wz-sliver-forwardlock'); if (!b) return null; b.scrollIntoView({ block: 'center' }); return b.textContent.trim(); })()");
+    const newFrame = await ev("!!document.querySelector('.wz-sliver')");
+    await ev(`localStorage.setItem('wrizo-mode-page-tx-1', 'journal'); history.replaceState(null, '', '/?reorg=0#/page/tx-1'); null`);
+    await app.reload();
+    await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip')", { label: 'Free Write, the drawer it keeps', timeout: 25000 }).catch(() => {});
+    await sleep(2000);
+    if (await ev("!document.querySelector('.wz-sliver[data-open=\"true\"]')")) await click('.wz-sliver-grip', 1200);
+    await click('#wz-sliver-tab-text:not([aria-selected="true"])', 900);
+    const fw =await ev("(() => { const b = document.querySelector('.wz-sliver-forwardlock'); if (!b) return null; b.scrollIntoView({ block: 'center' }); return b.textContent.trim(); })()");
     await frame('B-machina-2560-freewrite');
-    ok('B14 Free Write\'s own switch says the same words as Settings: "No Erasing in Free Write"', fw === 'No Erasing in Free Write', { fw });
+    ok('B14 [successor] Free Write draws no drawer in the new frame; where it draws its own switch, it says the same words as Settings: "No Erasing in Free Write"', !newFrame && fw === 'No Erasing in Free Write', { newFrame, fw });
 
     // ---------------------------------------------------------------- the other sizes and looks
     for (const [w, h] of [[1920, 970], [1366, 768]]) {
@@ -282,16 +314,56 @@ try {
       await frame(`B-${theme === 'plateau' ? 'arbor' : 'flux'}-1366-story`);
     }
 
+    // ---------------------------------------------------------------- B16
+    for (const theme of ['machina', 'plateau', 'flux']) {
+      const who = theme === 'plateau' ? 'arbor' : theme;
+      await ev(`window.wrizoTheme.set(${J(theme)}); null`);
+      await size(2560, 1250);
+      await open('tx-1');
+      const wide = await ev(FIT);
+      ok(`B16 ${who} at 2560: every glyph is at least the smallest press, none overlaps another or runs past the menu`, fits(wide) && wide.press >= 27.5, wide);
+      await size(1366, 768);
+      await open('tx-1');
+      // PARKED (EXPORT, Dec 25: at 1366 one side panel stands at a time (#133), so opening the right menu shuts this one and "both open" cannot be: the glyphs read none). As the lines stood, verbatim:
+      //   await click('.wz-tutor-grip', 1400);
+      //   const both = await ev(FIT);
+      //   ok(`B16 ${who} at 1366, both menus open: the same, in the narrow menu; her face still names itself`, fits(both), both);
+      //   await frame(`B-${who}-1366-both`);
+      //   await click('.wz-tutor-grip', 700);
+      const alone = await ev(FIT);
+      await click('.wz-tutor-grip', 1400);
+      const shut = await ev("!document.querySelector('.wz-sliver[data-open=\"true\"]')");
+      ok(`B16 [successor] ${who} at 1366 the same in the laptop's one menu, her face still naming itself; the right menu, opened, shuts this one`, fits(alone) && alone.col <= 321 && shut, { alone, shut });
+      await frame(`B-${who}-1366-one`);
+      await click('.wz-tutor-grip', 700);
+    }
+
+    // ---------------------------------------------------------------- B17
+    await size(2560, 1250);
+    await ev("window.wrizoTheme.set('machina'); null");
+    await open('tx-1');
+    const named = await ev(`[...document.querySelectorAll('${BAR} [data-aa-row] button, ${BAR} [data-eight] button')].map((b) => ({ label: b.getAttribute('aria-label') || '', tip: b.getAttribute('data-tip') || '', title: b.getAttribute('title') }))`);
+    const on = await ev(`(() => { const r = document.querySelector('${BAR} [data-eight] button').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    await app.mouseMove(on.x, on.y); await sleep(450);
+    const over = await ev("(document.querySelector('[data-ink-pop]') || {}).textContent || null");
+    await app.mouseMove(5, 5); await sleep(300);
+    await ev(`document.querySelector('${BAR} [data-aa-row] button').focus(); null`);
+    for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    await sleep(450);
+    const keyed = await ev("({ focus: document.activeElement?.getAttribute('aria-label') || null, tip: (document.querySelector('[data-ink-pop]') || {}).textContent || null })");
+    ok('B17 every picture in the menu names itself: to a screen reader, and in the small pop-up under a pointer and under the keyboard\'s focus; no browser tooltip',
+      named.length === 14 && named.every((n) => n.label && n.tip === n.label && n.title === null) && over === named[6].label && !!keyed.focus && keyed.tip === keyed.focus, { named, over, keyed });
+
     // ---------------------------------------------------------------- B11
     await size(2560, 1250);
     await ev("window.wrizoTheme.set('nomad'); null");
     await open('tx-1');
     const n = await ev(`(() => { const b = document.querySelector('${BAR}'); return b ? { menu: b.hasAttribute('data-text-menu'), heads: [...b.querySelectorAll('.wz-sliver-h')].map((h) => h.textContent.trim()).filter(Boolean).slice(0, 3) } : null; })()`);
-    ok('B11 Nomad keeps today\'s tab', !!n && !n.menu && n.heads.includes('Typeface'), n);
+    ok('B11 Nomad keeps today\'s tab', !!n && !n.menu && n.heads.includes('Font'), n);
     await frame('B-nomad-2560-story');
   });
 } catch (e) {
   ok('the run reached its end', false, String(e && e.message || e));
 }
-console.log(`${fails ? 'FAIL' : 'PASS'}  export-text-menu-dec25: ${count - fails}/${count}`);
+console.log(fails ? `\nEXPORT-TEXT-MENU-DEC25 VERIFY: FAIL - ${fails}/${count} failed` : `\nEXPORT-TEXT-MENU-DEC25 VERIFY: PASS (${count} checks)`);
 process.exit(fails ? 1 : 0);

@@ -86,7 +86,8 @@ const CENSUS = `(() => {
   // #129 (Fable, 11:31 am: the rule now covers A PANEL BORDER, every theme): an open hand's panel (its drawn box, border included); a control outside it
   // whose box crosses it lies on its border or over it. Touching the border is not crossing (more than 0.5 px each way)
   const panels = [...document.querySelectorAll(".wz-tutor-panel[data-open='true'], .wz-sliver-panel[data-open='true']")].map((p) => ({ el: p, b: drawn(p) })).filter((p) => p.b);
-  for (const p of panels) for (const a of ctl) { if (p.el.contains(a.el)) continue; const c = cross(a.b, p.b); if (c) overlaps.push({ kind: 'panel', a: a.name, ab: box(a.b), b: 'the ' + (p.el.classList.contains('wz-tutor-panel') ? 'Back' : 'Front') + ' menu panel', bb: box(p.b), by: c }); }
+  // (NOMAD, Dec 25: the Edge) an open menu's own handle is the x in its head: whole inside it, it is not a crossing
+  for (const p of panels) for (const a of ctl) { if (p.el.contains(a.el) || (a.el.matches(p.el.classList.contains('wz-tutor-panel') ? '.wz-tutor-grip' : '.wz-sliver-grip') && a.b.left >= p.b.left && a.b.right <= p.b.right + 1 && a.b.top >= p.b.top - 1 && a.b.bottom <= p.b.top + 72)) continue; const c = cross(a.b, p.b); if (c) overlaps.push({ kind: 'panel', a: a.name, ab: box(a.b), b: 'the ' + (p.el.classList.contains('wz-tutor-panel') ? 'Back' : 'Front') + ' menu panel', bb: box(p.b), by: c }); }
   const covered = [];
   for (const a of ctl) { const x = a.b.left + a.b.width / 2, y = a.b.top + a.b.height / 2; const hit = document.elementFromPoint(x, y);
     if (!hit || !(hit === a.el || a.el.contains(hit))) covered.push({ a: a.name, ab: box(a.b), hit: hit ? name(hit) : null }); }

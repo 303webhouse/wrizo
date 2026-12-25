@@ -554,6 +554,7 @@ export const CANONICAL_CHROME = {
   findOnPhone: 'On your phone: Hand Over, then Show',
   findPrivacy: 'Privacy',
   findHighlight: 'Highlight',
+  findInPage: 'Find in This Page',
   pageActCopyWordSet: 'copy',
   // THE IMPORT DOOR (TRUST, Dec 19): the row in the Projects pop-out and the words of the screen it opens, moved out of pages/ImportDraft.tsx whole
   reorgImportDraft: 'Import a Draft',
@@ -2308,7 +2309,6 @@ export const CANONICAL_CHROME = {
   settingsHeadAi: 'AI',
   settingsHeadPages: 'Pages',
   settingsYourAccount: 'Your Account',
-  settingsPromptsByAi: 'Free Write Prompts by AI',
   settingsNoErasing: 'No Erasing in Free Write',
   nameOfferKeys: 'Tab connects it. Esc keeps typing.',
   settingsNoAiNote: 'When this is on, none of your words go to any AI, and its buttons are gone.',

@@ -1,5 +1,8 @@
 // THE EDGE (piece A of the menu build brief; Fable, Dec 25, 1:58 am; reorg/edge/PageEdge.tsx, styles/70-page-edge.css, store/pageEdge.ts). In Machina, Arbor and Flux, at 2560 and at 1366:
 //   E1  at rest one marked tab a side, 30 by 60, 18 px under the Page's top, on the Page's edge; no icon is seen
+//   E14 a long menu is scrolled to its end: its head stays with its ×, and nothing of hers is under the ×, on every tab of both sides
+//   E1b flush (Nick, Dec 25, 5:39 am: "make sure the tabs are flush against the pages edge, not overlapping it"): at 2560, 1920, 1536, 1440 and 1366, both sides, the tab at rest, and the icons under the pointer, end where the
+//       Page's ring begins (one of the Page's own pixels outside its box in Machina and Arbor; Flux has none) and never lie over it: 0, give or take a third of a pixel
 //   E2b a quick hand: a press on the handle that begins before the icons stand and ends after it opens the menu (POLISH's run of flux-125-overlaps found it opening nothing)
 //   E2  the pointer on it for a tenth of a second brings that side's icons, squares that touch each other and the Page, each a tab with its own word; they go after it leaves; one that only passes brings nothing
 //   E3  a press on an icon opens its menu beyond the icons: it covers neither them nor the Page; they stay; one is lit; its word is the menu's head, 22 px, and the handle is the × there
@@ -83,7 +86,7 @@ try {
           await at(mid(r[s].grip)); await sleep(420); const o = await see();
           await pressAt(o[s].tabs[first].box, 1300); await away(W, H);
           const v = await see(), m = v[s], lit = m.tabs.filter((x) => x.bg === m.tabs[first]?.bg).length;
-          const beyond = !!m.panel && (s === 'L' ? near(m.panel.r, m.tabs[0].box.l, 2) && m.panel.r <= v.page.l - sq + 2 : near(m.panel.l, m.tabs[0].box.r, 2) && m.panel.l >= v.page.r + sq - 2) && m.panel.l >= -1 && m.panel.r <= W + 1;
+          const beyond = !!m.panel && (s === 'L' ? near(m.panel.r, m.tabs[0].box.l, 2) && m.panel.r <= v.page.l - sq + 2 : near(m.panel.l, m.tabs[0].box.r, 2) && m.panel.l >= v.page.r + sq - 2) && m.panel.l >= -2 && m.panel.r <= W + 2;   // the tabs stand outside the Page's ring now (E1b), so on a laptop, where the menu fills the room to the window's edge, 1.2 px of its own empty margin lie past it
           ok(`${tag} E3 ${name}: the menu opens beyond its icons; they stay; its word at the head, 22 px; the × there`, m.open && beyond && m.seen > 0.85 && m.tabs[first].on && (theme === 'plateau' || lit === 1) && m.head?.word === m.tabs[first].word && near(m.head.fs, 22, 0.1)
             && near(m.grip.w, 36) && near(m.grip.h, 36) && m.grip.r <= m.panel.r + 1 && m.grip.l >= m.panel.l && m.grip.r >= m.panel.r - 30 && m.grip.t <= m.panel.t + 30, { page: v.page, panel: m.panel, icons: m.tabs[0]?.box, x: m.grip, head: m.head, lit, seen: m.seen });
           marks.push(...m.tabs.map((x) => [x.id, x.on, Math.round(contrast(x.ink, x.ground) * 10) / 10, x.aa]));
@@ -131,8 +134,36 @@ try {
 
         await open('pe-b', '.board-canvas'); const b = await see();
         ok(`${tag} E11b nothing of the Edge on a Board`, b.edges === 0, b.edges);
+
+        // last: it opens every tab, and what was last used is read above. On a Page of prose again, both menus shut
+        await open('pe-1', '.forward-only-editor'); await away(W, H); const rr = await see();
+        const heads = [];
+        for (const [s, zone] of [['L', 'sliver'], ['R', 'tutor']]) for (const id of rr[s].tabs.map((x) => x.id)) {
+          await ev(`(() => { const g = document.querySelector('.wz-${zone}-grip'), t = document.getElementById('${id}'); if (!(g.getAttribute('aria-expanded') === 'true' && t.getAttribute('aria-selected') === 'true')) t.click(); return true; })()`); await sleep(800);
+          heads.push(await ev(`(() => { const p = document.querySelector('.wz-${zone}-panel'), b = p.querySelector('.wz-drawer-body') || p, x = document.querySelector('.wz-${zone}-grip').getBoundingClientRect(), head = p.querySelector('.wz-pgedge-word'), was = head?.getBoundingClientRect().top ?? null; const tall = document.createElement('button'); tall.textContent = 'x'; tall.style.cssText = 'display:block;width:100%;height:2400px;flex:none'; b.appendChild(tall);
+            const all = [p, ...p.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)); all.forEach((e) => { e.scrollTop = 900; }); const moved = all.some((e) => e.scrollTop > 100), under = document.elementsFromPoint(x.left + x.width / 2, x.top + x.height / 2).filter((e) => p.contains(e)), out = { id: '${id}', moved, stays: was === null || Math.abs(head.getBoundingClientRect().top - was) < 1.5, first: under[0] ? String(under[0].className || under[0].tagName).slice(0, 40) : null, hers: under[0] === tall };
+            all.forEach((e) => { e.scrollTop = 0; }); tall.remove(); return out; })()`));
+        }
+        await ev("for (const g of ['.wz-sliver-grip', '.wz-tutor-grip']) { const e = document.querySelector(g); if (e.getAttribute('aria-expanded') === 'true') e.click(); } null"); await sleep(900);
+        ok(`${tag} E14 a scrolled menu keeps its head, and nothing of hers lies under its ×`, heads.length === 6 && heads.every((h) => h.moved && h.stays && !h.hers), heads);
       } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
     }
+    const FLUSH = `(() => { const p = document.querySelector('.mode-page').getBoundingClientRect(), k = parseFloat(getComputedStyle(document.querySelector('.desk-frame-stage--prose')).getPropertyValue('--wz-k')) || 1, ring = document.documentElement.getAttribute('data-theme') === 'flux' ? 0 : k;
+      const seen = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).opacity > 0.5 ? r : null; }, off = (l, r) => [l ? Math.round((p.left - ring - l.right) * 100) / 100 : null, r ? Math.round((r.left - p.right - ring) * 100) / 100 : null];
+      return { ring: Math.round(ring * 100) / 100, rest: off(seen(document.querySelector('.wz-sliver-grip')), seen(document.querySelector('.wz-tutor-grip'))), icons: off(seen(document.querySelector('.wz-pgedge--left[data-out=true] [role=tab]')), seen(document.querySelector('.wz-pgedge--right[data-out=true] [role=tab]'))), at: ['.wz-sliver-grip', '.wz-tutor-grip'].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }) }; })()`;
+    for (const [theme, look] of THEMES) {
+      const got = [];
+      try {
+        await seed(theme, 2560, 1250);
+        for (const [W, H] of [[2560, 1250], [1920, 1080], [1536, 864], [1440, 900], [1366, 768]]) {
+          await app.emulateDpr(1, W, H); await sleep(900); await away(W, H); const r = await ev(FLUSH), icons = [];
+          for (const i of [0, 1]) { await at(r.at[i]); await sleep(420); icons.push((await ev(FLUSH)).icons[i]); await away(W, H); }
+          got.push([W, r.ring, ...r.rest, ...icons]);
+        }
+      } catch (e) { got.push(String(e).slice(0, 200)); }
+      ok(`[${look}] E1b the tabs are flush with the Page's edge and never over it, at five sizes`, got.length === 5 && got.every((g) => Array.isArray(g) && g.slice(2).every((v) => typeof v === 'number' && Math.abs(v) <= 0.34)), got);
+    }
+
     await seed('machina', 2560, 1250); await ev("localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1'); window.wrizoTheme.set('nomad'); null"); await open('pe-1', '.forward-only-editor');
     const n = await ev("({ theme: document.documentElement.getAttribute('data-theme'), edges: document.querySelectorAll('.wz-pgedge, [data-edge]').length })");
     ok('E11c nothing of the Edge in Nomad', n.theme === 'nomad' && n.edges === 0, n);
