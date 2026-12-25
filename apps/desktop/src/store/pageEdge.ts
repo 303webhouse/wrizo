@@ -3,8 +3,7 @@
 // Squares of 46, 36 below a window of 1600, 44 for a finger; with names on the icons 72 by 66, 56 by 50 below 1600: the Board's own squares (styles/69-board-edge.css). Nomad keeps its own ways in until it is drawn again.
 import { useSyncExternalStore } from 'react';
 import { reorgFor } from '../reorg/flag';
-import { railNamesOn } from '../reorg/railNames';
-import { subscribePrefs } from '../reorg/prefsSaved';
+import { railNamesOn, watchRailNames } from '../reorg/railNames';
 
 export const HANDLE_LANE = 16;   // .wz-sliver-grip / .wz-tutor-grip as they were: the lane where the Edge does not stand
 export const edgeHere = (theme: string | null | undefined): boolean => theme !== 'nomad' && !!reorgFor(theme ?? null);
@@ -33,7 +32,7 @@ export function menuOverRail(stage: Element, frame: Element | null, on: boolean)
   frame?.querySelector('.desk-frame-strip')?.toggleAttribute('data-under-menu', on);
 }
 
-const watch = (fn: () => void): (() => void) => { const off = subscribePrefs(fn); window.addEventListener('resize', fn); return () => { off(); window.removeEventListener('resize', fn); }; };
+const watch = (fn: () => void): (() => void) => { const off = watchRailNames(fn); window.addEventListener('resize', fn); return () => { off(); window.removeEventListener('resize', fn); }; };
 export function useEdgeSquare(): { w: number; h: number } {
   const key = useSyncExternalStore(watch, () => { const s = now(); return `${s.w} ${s.h}`; });
   const [w, h] = key.split(' ').map(Number);
