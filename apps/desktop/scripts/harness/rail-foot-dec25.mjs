@@ -32,7 +32,8 @@ await withHarness(async (app) => {
 
   await press('[data-reorg-rail] [data-category="settings"]', 900);
   const set = await ev(`(() => { const p = ${PANEL('settings')}; return p ? { w: Math.round(p.getBoundingClientRect().width), heads: [...p.querySelectorAll('.wz-set-head')].map((h) => h.textContent), shut: p.querySelector('[data-account-fold]')?.getAttribute('aria-expanded'), account: !!p.querySelector('[data-account]') } : null; })()`);
-  ok('F1 Settings stands 400 wide under Writing, AI and Pages', !!set && set.w === 400 && J(set.heads) === J(['Writing', 'AI', 'Pages']), J(set));
+  const door = await ev("(() => { const d = document.querySelector('[data-account-fold]'), r = document.querySelector('[data-no-erasing]'); return d && r ? [getComputedStyle(d).color, getComputedStyle(r).color] : null; })()");
+  ok('F1 Settings stands 400 wide under Writing, AI and Pages, Your Account in the rows\' own ink', !!set && set.w === 400 && J(set.heads) === J(['Writing', 'AI', 'Pages']) && !!door && door[0] === door[1], J({ set, door }));
 
   const lock = () => ev("localStorage.getItem('wrizo-forward-lock')");
   const was = await ev("document.querySelector('[data-no-erasing]')?.getAttribute('aria-checked') ?? null");

@@ -7,7 +7,7 @@
 .wz-set > .wz-set-head:first-child{ margin-top:0; }
 
 /* one row: its words at the left, its value at the right, 36 high, no box. The panel's drawn look fills and boxes its rows (58-drawn-look.css); these outrank it */
-:root .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set :is(.wz-cascade-switch, .wz-set-door, .wz-reorg-group-head, .wz-reorg-session-fold, .wz-cascade-action:not(.wz-cascade-delete-box .wz-cascade-action), .wz-fullscreen-toggle, .wz-cascade-legal > a){ display:flex !important; align-items:center; justify-content:space-between; gap:12px; width:100% !important; min-height:36px !important; margin:0 !important; padding:0 !important; background:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; font:inherit !important; font-size:var(--sz-menu-row-words) !important; letter-spacing:0 !important; text-transform:none !important; text-align:left; text-decoration:none !important; cursor:pointer; }
+:root .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set :is(.wz-cascade-switch, .wz-set-door, .wz-reorg-group-head, .wz-reorg-session-fold, .wz-cascade-action:not(.wz-cascade-delete-box .wz-cascade-action), .wz-fullscreen-toggle, .wz-cascade-legal > a){ display:flex !important; align-items:center; justify-content:space-between; gap:12px; width:100% !important; min-height:36px !important; margin:0 !important; padding:0 !important; background:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; font:inherit !important; font-size:var(--sz-menu-row-words) !important; letter-spacing:0 !important; text-transform:none !important; text-align:left; text-decoration:none !important; cursor:pointer; color:var(--drawn-ink, var(--text-hi)); }
 :root .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set :is(.wz-cascade-switch, .wz-set-door, .wz-reorg-group-head, .wz-reorg-session-fold, .wz-cascade-action:not(.wz-cascade-delete-box .wz-cascade-action), .wz-fullscreen-toggle, .wz-cascade-legal > a):is(:hover, :focus-visible){ color:var(--text-hi); filter:none; }
 :root .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set :is(.wz-cascade-switch, .wz-set-door, .wz-reorg-group-head, .wz-reorg-session-fold, .wz-cascade-action:not(.wz-cascade-delete-box .wz-cascade-action), .wz-fullscreen-toggle, .wz-cascade-legal > a):focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
 :root .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set .wz-cascade-row{ display:block; margin:0; padding:0; border:0; font-size:inherit; }
@@ -33,6 +33,13 @@
 
 /* the panel's one line, and the account under it */
 .wz-set .wz-set-foot{ margin-top:32px; padding-top:8px; border-top:1px solid color-mix(in srgb, currentColor 18%, transparent); }
+
+/* Customize's switches in Machina are orange when on, as Settings' are (Fable, Dec 25, 3:11 am: Run Strip's was white) */
+:root[data-theme='machina'] .wz-tc-switch[aria-checked='true']{ border-color:var(--choice); }
+:root[data-theme='machina'] .wz-tc-switch[aria-checked='true'] i{ background:var(--choice); }
+
+/* what is open stays at full strength: Arbor's night rests its chrome faint until pointed at, the dots' rows are not to (they still go while she writes) */
+:root[data-arbor2][data-theme='plateau'][data-arbor2-room='night'] [data-rail-more-menu]:not([data-chrome-receded='true']):not(#_){ opacity:1 !important; }
 
 /* the three dots: three rows, an icon and a word each */
 .gh-corner-menu.wz-dots{ display:flex; flex-direction:column; min-width:260px; white-space:nowrap; }
