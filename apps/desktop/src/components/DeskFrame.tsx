@@ -156,6 +156,8 @@ export interface DeskFrameProps {
   // out for that layer) so both ambient layers paint behind the in-flow
   // paper without needing a second stacking-context fix of their own.
   rhizome?: ReactNode;
+  /** a tool in the page's foot, outside the page: Free Write's microphone (TUTOR-B) */
+  footTool?: ReactNode;
   // CD1 S5 — the corkboard track adopts the FX1 S5 law ("render only with
   // content"): omitted (as every CD1 caller does — nothing passes content
   // yet) means the whole track — including its grid column — disappears,
@@ -173,7 +175,7 @@ export interface DeskFrameProps {
 const POPOUT_W = 300, SECOND_W = 360, POPOUT_SEAM = 10, SECOND_LEAST = 200, RAIL_GAP = 4;
 const NOTE_ROOM = 12;   // #145: a box beside the page, with its 8 px off the page's edge and 4 kept at the stage's
 
-export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalGlow, rhizome, corkboard, meter, dissolved, children }: DeskFrameProps) {
+export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalGlow, rhizome, footTool, corkboard, meter, dissolved, children }: DeskFrameProps) {
   const { t } = useDeskLexicon();
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -396,6 +398,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
                 prop's own comment above for why its anchor spans the
                 stage's full box rather than the paper's own width. */}
             {rhizome && <div className="desk-frame-rhizome-anchor">{rhizome}</div>}
+            {footTool && <div className="desk-frame-foottool">{footTool}</div>}
             {/* CD2 S2 — the cascade's panel+survey overlay the stage margin,
                 left-anchored to the strip's own edge (growing rightward,
                 toward the paper — the mirror image of the sliver's own

@@ -204,6 +204,9 @@
 .forward-only-editor .wz-row{ display:inline-block; width:100%; box-sizing:border-box; vertical-align:top; contain:layout style; }
 /* a long page's rows stand in chunks, so a key lays out its chunk and not the whole page (store/lineRows.ts §3). No containment of its own: with it, lines deep in a page painted a pixel off at a 110% zoom */
 .forward-only-editor .wz-chunk{ display:inline-block; width:100%; box-sizing:border-box; vertical-align:top; }
+/* Free Write's finished lines on a very long Page, in chunks (components/freeWriteChunks.ts): a letter lays out what follows the last one. No containment, as Draft's chunk has none: with it, lines deep in a page
+   painted a pixel off at a 110% zoom (Fable, Dec 24) */
+.forward-only-editor .fo-chunk{ display:inline-block; width:100%; box-sizing:border-box; vertical-align:top; }
 /* #60: an EMPTY row has one line of height. Chrome puts a caret only in an empty block that has height; a row of height 0 sent the caret out to the line's right margin [boards-connected §7b] */
 .forward-only-editor .wz-row:empty{ min-height:1lh; }
 /* no content-visibility on the rows: a skipped row carries no text for innerText, and caret and scroll restores land on estimated rows [boards-connected §8] */

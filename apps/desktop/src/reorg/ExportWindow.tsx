@@ -11,7 +11,7 @@ import { getPageBreaks, subscribePageBreaks } from '../store/pageBreaks';
 import { getWriteQuiet } from '../flux3/jackIn';
 import { fillPictures } from '../store/figureArt';
 import { chosenParts, publicationText } from './publishingText';
-import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, downloadProsePdf, downloadPublication, copyPublication, commentsOf } from './publishing';
+import { readPublication, publicationSignature, publicationPlan, publicationAttach, publicationPages, publicationFacts, unattachedPlanRows, planAgainstParts, downloadWord, downloadProsePdf, downloadEpub, downloadPublication, copyPublication, commentsOf } from './publishing';
 import { attachedOf, includePlanOf } from './docSettings';
 import { attachedNow, closePick, includePlanNow, openPick, picking, pickOff, setPickOff, useAttached, useIncludePlan, usePickOff } from './publishPick';
 import { exportMemoryOf, rememberExport, fileNameBase, type WayOut } from './exportMemory';
@@ -32,6 +32,7 @@ const WAYS: { id: Way; ext: string; name: DeskTermId; for: DeskTermId; go: DeskT
   { id: 'docx', ext: '.docx', name: 'exportWord', for: 'exportWordFor', go: 'exportGoDocx' },
   { id: 'pdf', ext: '.pdf', name: 'exportPdf', for: 'exportPdfFor', go: 'exportGoPdf' },
   { id: 'html', ext: '.html', name: 'exportWeb', for: 'exportWebFor', go: 'exportGoHtml' },
+  { id: 'epub', ext: '.epub', name: 'exportEpub', for: 'exportEpubFor', go: 'exportGoEpub' },
   { id: 'md', ext: '.md', name: 'exportMd', for: 'exportMdFor', go: 'exportGoMd' },
   { id: 'txt', ext: '.txt', name: 'exportTxt', for: 'exportTxtFor', go: 'exportGoTxt' },
 ];
@@ -62,6 +63,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const [said, setSaid] = useState<string | null>(null);
   const [copied, setCopied] = useState<'text' | 'formatted' | null>(null);
   const [pages, setPages] = useState<PdfPage[] | null>(null);
+  const [book, setBook] = useState('');   // the e-book's own first chapter, as the file lays it (reorg/publishEpub.ts)
   const [at, setAt] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   // her world, where this Page's Project has one (next-wave brief, section 4)
@@ -99,15 +101,25 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     return () => { live = false; };
   }, [way, doc, offKey, plan, attachKey, none]);   // eslint-disable-line react-hooks/exhaustive-deps
 
+  // the e-book's beginning is its own first chapter, laid by the writer of the file (loaded when she chooses it)
+  useEffect(() => {
+    let live = true;
+    if (way !== 'epub' || !doc || none) { setBook(''); return undefined; }
+    const off2 = pickOff(entryId);
+    void import('./publishEpub').then((m) => m.epubOpening(doc, doc.parts.length > 1 ? doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id) : null, planNow()))
+      .then((html) => { if (live) setBook(html); }, () => { if (live) setBook(''); });
+    return () => { live = false; };
+  }, [way, doc, offKey, plan, none]);   // eslint-disable-line react-hooks/exhaustive-deps
+
   // the other four ways show the file's own beginning, by the writer the file is made by (Word takes the web page's words, laid the same): its title, the Plan if it goes, the first Section under its name. Cut after a sheetful, so a long Section draws no more than that.
   const opens = useMemo(() => {
-    if (!doc || way === 'pdf') return '';
+    if (!doc || way === 'pdf' || way === 'epub') return '';
     const off2 = pickOff(entryId);
     // its first Section as the whole file makes it: a list that builds itself lists what goes out with it, so it is built here from all of that, never from itself alone (which lists nothing, and showed a blank page)
     const web = way === 'docx' || way === 'html';
     const all = chosenParts(doc.parts, doc.parts.filter((p) => !off2.has(p.id)).map((p) => p.id));
-    // (her Map writes nothing where words alone go: the beginning shown there is the first Section that does)
-    const one = (web ? all : all.filter((p) => !(p.bare && !p[way === 'txt' ? 'txt' : 'md'].trim()))).slice(0, 1).map((p) => ({ ...p, builds: undefined }));
+    // (her Map and her Family Tree write nothing where words alone go: the beginning shown there is the first Section that does)
+    const one = (web ? all : all.filter((p) => !p.pictured && !(p.bare && !p[way === 'txt' ? 'txt' : 'md'].trim()))).slice(0, 1).map((p) => ({ ...p, builds: undefined }));
     const text = publicationText(doc.title, one, web ? 'html' : way, null, planNow()).content;
     const end = web ? text.indexOf('</p>', SHEETFUL) : -1;
     return web ? (end < 0 ? text : text.slice(0, end + 4)) : text.slice(0, SHEETFUL);
@@ -140,6 +152,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
       done = await downloadWord(marked ?? doc, ids, planNow(), marked ? publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId), said) : attachNow(), named);
     }
     else if (w === 'pdf') { const r = await downloadProsePdf(doc, ids, planNow(), attachNow(), named); done = typeof r === 'string' ? r === 'ok' : r; }
+    else if (w === 'epub') done = await downloadEpub(doc, ids, planNow(), attachNow(), named, typed || own || t('reorgUntitled'));   // the book's title is the file's Name
     else done = await downloadPublication(doc, w, ids, planNow(), attachNow(), named);
     if (typeof done === 'object') { setSaid(t('publishPdfMissing').replace('{letters}', () => (done as { missing: string[] }).missing.slice(0, 12).join(' '))); return; }
     if (done) rememberExport(entryId, { last: w }, own);
@@ -190,7 +203,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
     if (e.key === 'Tab') { tabRound(e, ref.current); return; }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (inWorld) { if (worldKeys.current?.(e.key, tag)) e.preventDefault(); return; }
-    if (/^[1-5]$/.test(e.key)) { e.preventDefault(); choose(WAYS[Number(e.key) - 1].id); }
+    if (/^[1-9]$/.test(e.key) && Number(e.key) <= WAYS.length) { e.preventDefault(); choose(WAYS[Number(e.key) - 1].id); }
     else if (e.key === 'Enter' && tag !== 'BUTTON') { e.preventDefault(); void run(way); }
   };
   const first = chosen[0] ?? doc.parts[0];
@@ -210,11 +223,11 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   return createPortal(
     <div className="wz-export-over" onClick={stop} onMouseDown={stop} onPointerDown={stop}>
       <div ref={ref} className="wz-export" data-export-window="" data-way={way} role="dialog" aria-label={t('exportTitle')} tabIndex={-1} onKeyDown={onKey}>
-        <ExportHead name={own || t('reorgUntitled')} sum={fill(t(count === 1 ? 'exportPageWords' : count ? 'exportPagesWords' : 'exportWords'), { p: count, w: words.toLocaleString('en-US') })} keys={t('exportKeys')} onClose={onClose} scope={scope} />
+        <ExportHead name={own || t('reorgUntitled')} sum={fill(t(count === 1 ? 'exportPageWords' : count ? 'exportPagesWords' : 'exportWords'), { p: count, w: words.toLocaleString('en-US') })} keys={fill(t('exportKeysN'), { n: WAYS.length })} onClose={onClose} scope={scope} />
         <div className="wz-export-cols">
           <section className="wz-export-ways" aria-label={t('exportWaysOut')}>
             <h3>{t('exportWaysOut')}</h3>
-            <div className="wz-export-cards">
+            <div className="wz-export-cards wz-export-cards--page">
               {WAYS.map((w, i) => (
                 <ExportCard key={w.id} kind={w.id} n={i + 1} ext={w.ext} on={way === w.id} described={rest?.way === w.id} name={<>{t(w.name)} <i>{w.ext}</i></>} line={t(w.for)}
                   quick={fill(t('exportNow'), { name: t(w.name) })} onPick={() => choose(w.id)} onQuick={() => quick(w.id)} restOn={(card, delay) => restOn(w.id, card, delay)} unrest={unrest} />
@@ -230,7 +243,8 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
               applyAll={applyAll} setApplyAll={setApplyAll} closed={closed} toggleFold={toggleFold} panel={panel} setPanel={setPanel} onWrote={() => { setSaid(null); bump(); }} />
           </section>
           <section className="wz-export-see">
-            <div className="wz-export-preview" data-export-preview="">
+            {/* a link in the file's own words shows where it goes in the file; pressed here it must not take the window's page anywhere */}
+            <div className="wz-export-preview" data-export-preview="" onClickCapture={(e) => { if ((e.target as HTMLElement).closest('a')) e.preventDefault(); }}>
               {none ? <div className="wz-export-sheet wz-export-none" data-export-sheet="none"><p>{t('exportNothingPreview')}</p></div> : (
                 <>
                   {way === 'pdf' && pages?.[at] && <PdfSheet page={pages[at]} />}
@@ -238,6 +252,7 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
                     <div className="wz-export-sheet wz-export-word" data-export-sheet={way} style={{ fontFamily: way === 'html' ? "Georgia, 'Times New Roman', serif" : first.face ? `'${first.face}', serif` : "'Times New Roman', Times, serif" }}
                       dangerouslySetInnerHTML={{ __html: opens }} />
                   )}
+                  {way === 'epub' && <div className="wz-export-sheet wz-export-word wz-export-book" data-export-sheet="epub" dangerouslySetInnerHTML={{ __html: book }} />}
                   {(way === 'md' || way === 'txt') && <pre className="wz-export-sheet wz-export-word wz-export-plain" data-export-sheet={way}>{opens}</pre>}
                 </>
               )}

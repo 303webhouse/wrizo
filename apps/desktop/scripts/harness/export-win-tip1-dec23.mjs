@@ -99,8 +99,12 @@ await withHarness(async (app) => {
       copies: [...w.querySelectorAll('.wz-export-cards [data-export-copy]')].map((b) => b.textContent.trim()),
       size: (() => { const c = w.querySelector('.wz-export-card'); const a = w.querySelector('.wz-export-pick [data-export-art]'); if (!c || !a) return null; const r = c.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(a.getBoundingClientRect().height)]; })() }; })()`);
   await frame('export-rest-machina-2560');
-  ok('TP1 five cards with their pictures and named arrows, the two Copies in the sixth place, 268 × 196 with a 92 picture',
-    !!cards && J(cards.ways.map((c) => [c.k, c.art, c.arrow])) === J([['docx', 'docx', 'Export Word Now'], ['pdf', 'pdf', 'Export PDF Now'], ['html', 'html', 'Export Web Page Now'], ['md', 'md', 'Export Markdown Now'], ['txt', 'txt', 'Export Plain Text Now']])
+  // SUPERSEDED (Dec 24, EXPORT: the E-Book is the sixth way out, between Web Page and Markdown, and the two Copies stand in a row under the cards), the old line verbatim:
+  // ok('TP1 five cards with their pictures and named arrows, the two Copies in the sixth place, 268 × 196 with a 92 picture',
+  //   !!cards && J(cards.ways.map((c) => [c.k, c.art, c.arrow])) === J([['docx', 'docx', 'Export Word Now'], ['pdf', 'pdf', 'Export PDF Now'], ['html', 'html', 'Export Web Page Now'], ['md', 'md', 'Export Markdown Now'], ['txt', 'txt', 'Export Plain Text Now']])
+  //   && J(cards.copies) === J(['Copy Text', 'Copy Formatted']) && !!cards.size && Math.abs(cards.size[0] - 268) <= 1 && Math.abs(cards.size[1] - 196) <= 1 && Math.abs(cards.size[2] - 92) <= 1, cards);
+  ok('TP1 six cards with their pictures and named arrows, the two Copies under them, 268 × 196 with a 92 picture',
+    !!cards && J(cards.ways.map((c) => [c.k, c.art, c.arrow])) === J([['docx', 'docx', 'Export Word Now'], ['pdf', 'pdf', 'Export PDF Now'], ['html', 'html', 'Export Web Page Now'], ['epub', 'epub', 'Export E-Book Now'], ['md', 'md', 'Export Markdown Now'], ['txt', 'txt', 'Export Plain Text Now']])
     && J(cards.copies) === J(['Copy Text', 'Copy Formatted']) && !!cards.size && Math.abs(cards.size[0] - 268) <= 1 && Math.abs(cards.size[1] - 196) <= 1 && Math.abs(cards.size[2] - 92) <= 1, cards);
 
   // ---- TP2, an arrow exports at once ----
@@ -323,8 +327,11 @@ await withHarness(async (app) => {
     const tops = [...w.querySelectorAll('.wz-export-card')].map((c) => Math.round(c.querySelector('.wz-export-name').getBoundingClientRect().top));
     const fillOf = (k) => getComputedStyle(w.querySelector('[data-export-way="' + k + '"]')).backgroundColor;
     return { gap: head && above ? Math.round(head.getBoundingClientRect().top - above.getBoundingClientRect().bottom) : null, tops, hovered: fillOf('docx'), rest: fillOf('pdf') }; })()`);
+  // SUPERSEDED (Dec 24, EXPORT: six cards, three rows of two), the old line verbatim:
+  // ok('TP17 at 1366 a section head stands clear of the row above, a row\'s two card names stand on one line, and a card under the pointer fills',
+  //   !!g17 && g17.gap >= 8 && g17.tops.length === 5 && Math.abs(g17.tops[0] - g17.tops[1]) <= 1 && Math.abs(g17.tops[2] - g17.tops[3]) <= 1 && g17.hovered !== g17.rest, g17);
   ok('TP17 at 1366 a section head stands clear of the row above, a row\'s two card names stand on one line, and a card under the pointer fills',
-    !!g17 && g17.gap >= 8 && g17.tops.length === 5 && Math.abs(g17.tops[0] - g17.tops[1]) <= 1 && Math.abs(g17.tops[2] - g17.tops[3]) <= 1 && g17.hovered !== g17.rest, g17);
+    !!g17 && g17.gap >= 8 && g17.tops.length === 6 && Math.abs(g17.tops[0] - g17.tops[1]) <= 1 && Math.abs(g17.tops[2] - g17.tops[3]) <= 1 && Math.abs(g17.tops[4] - g17.tops[5]) <= 1 && g17.hovered !== g17.rest, g17);
   for (const id of ids) await press(`[data-export-part="${id}"] input`, 400);
   await frame('export-stopped-machina-1366');
 

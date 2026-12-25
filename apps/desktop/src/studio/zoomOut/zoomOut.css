@@ -1,0 +1,57 @@
+/* ZOOMING OUT PAST THE BOARD (MOBILE-B; Fable, Dec 24, zoom-out-build-brief-dec24.md and Fable's ten notes, 6:36 am). It covers the Board's own stage and nothing else. A Board's tile is its own paper and its Cards';
+   a Page's is the page's own paper. "You are here" is ink with the notch in Machina, olive in Arbor, cyan in Flux, never orange or brass (that is her own act). Fetched with ZoomOut.tsx at the first step past a Board. */
+.wz-zo{ position:fixed; z-index:60; overflow:hidden; box-sizing:border-box; background-color:var(--desk-ground, #1c1f23); color:var(--text-hi); font-family:var(--font-ui); --zo-line:color-mix(in srgb, var(--text-hi) 34%, transparent); --zo-fill:color-mix(in srgb, var(--text-hi) 6%, var(--desk-ground, #1c1f23)); --zo-here:var(--text-hi); --zo-name:clamp(13px, .625vw, 16px); }
+.wz-zo[data-zoom-out='3']{ --zo-name:clamp(14px, .704vw, 18px); }
+/* no ring of its own: orange is her own act */
+.wz-zo.wz-zo:focus, .wz-zo.wz-zo:focus-visible{ outline:none; box-shadow:none; }
+/* the ground gets finer as she goes out */
+.wz-zo{ background-image:linear-gradient(color-mix(in srgb, var(--text-hi) 5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--text-hi) 5%, transparent) 1px, transparent 1px); background-size:40px 40px; }
+.wz-zo[data-zoom-out='3']{ background-size:16px 16px; }
+.wz-zo-head{ position:absolute; left:20px; top:10px; display:flex; flex-direction:column; gap:2px; }
+.wz-zo-head b{ font-family:var(--font-display, var(--font-ui)); font-size:clamp(20px, 1.1vw, 28px); font-weight:600; line-height:1.15; }
+.wz-zo-head span{ color:color-mix(in srgb, var(--text-hi) 76%, transparent); font-size:var(--zo-name); letter-spacing:.12em; text-transform:uppercase; }
+.wz-zo-scroll{ position:absolute; left:0; right:0; overflow-x:hidden; }
+.wz-zo-stage{ position:relative; width:100%; }
+.wz-zo-links{ position:absolute; left:0; top:0; z-index:0; pointer-events:none; }
+.wz-zo-links polyline{ fill:none; stroke:var(--zo-line); stroke-width:1.2; }
+.wz-zo-tile{ position:absolute; z-index:1; display:block; margin:0; padding:0; background:none; border:0; color:inherit; font-family:inherit; text-align:center; cursor:pointer; }
+.wz-zo-art{ position:relative; display:block; box-sizing:border-box; overflow:hidden; will-change:transform; }
+/* the Board's own paper, its Cards' and her ties */
+.wz-zo-paper{ background:var(--zo-board, var(--desk-ground, #1c1f23)); border:1px solid var(--zo-line); box-shadow:0 8px 20px rgba(0, 0, 0, .28); }
+.wz-zo-block{ position:absolute; box-sizing:border-box; background:var(--zo-card, var(--card-stock, var(--paper))); border:1px solid var(--zo-card-edge, var(--zo-line)); box-shadow:1px 2px 4px rgba(0, 0, 0, .22); }
+.wz-zo-cardname, .wz-zo-cardwords{ position:absolute; background:var(--zo-ink, var(--ink-on-card, var(--ink-on-paper, #2b2014))); opacity:.55; }
+.wz-zo-cardwords{ opacity:.34; }
+.wz-zo-ties{ position:absolute; left:0; top:0; pointer-events:none; }
+.wz-zo-ties line{ stroke:var(--zo-card-edge, var(--zo-line)); stroke-width:1; }
+.wz-zo-land{ position:absolute; inset:0; width:100%; height:100%; }
+.wz-zo-place{ position:absolute; width:6px; height:6px; margin:-3px 0 0 -3px; box-sizing:border-box; border-radius:50%; background:#141414; border:1px solid #fff; }
+/* a sheet of the page's own paper, and the shape of her lines */
+.wz-zo-sheet{ background:var(--paper, #f3ede1); border:1px solid var(--zo-line); box-shadow:0 8px 20px rgba(0, 0, 0, .28); }
+.wz-zo-line{ position:absolute; background:var(--ink-on-paper, #2b2014); opacity:.42; }
+.wz-zo-line-head{ opacity:.7; }
+.wz-zo-inside{ background:var(--zo-fill); border:1px solid var(--zo-line); }
+.wz-zo-mini{ position:absolute; display:block; }
+.wz-zo-mini > .wz-zo-art{ will-change:auto; box-shadow:0 2px 6px rgba(0, 0, 0, .25); }
+.wz-zo-mini .wz-zo-place{ width:4px; height:4px; margin:-2px 0 0 -2px; }
+.wz-zo-more{ position:absolute; display:flex; align-items:center; justify-content:center; color:color-mix(in srgb, var(--text-hi) 80%, transparent); font-size:var(--zo-name); }
+.wz-zo-tile:hover .wz-zo-art, .wz-zo-tile:focus-visible .wz-zo-art{ border-color:var(--text-hi); }
+.wz-zo-tile:focus-visible .wz-zo-label{ text-decoration:underline; }
+.wz-zo-label{ display:block; margin-top:8px; overflow:hidden; font-size:var(--zo-name); font-weight:600; line-height:1.3; white-space:nowrap; text-overflow:ellipsis; color:var(--text-hi); }
+.wz-zo-projname{ font-family:var(--font-display, var(--font-ui)); }
+.wz-zo-ghost{ position:absolute; box-sizing:border-box; border:1.5px dashed var(--zo-line); pointer-events:auto; cursor:default; }
+.wz-zo-bar{ position:absolute; left:10px; bottom:12px; display:flex; align-items:center; gap:10px; }
+.wz-zo-bar button{ min-width:28px; height:26px; margin:0; padding:0 8px; background:var(--zo-fill); border:1px solid var(--zo-line); color:var(--text-hi); cursor:pointer; }
+.wz-zo-bar button:disabled{ opacity:.45; cursor:default; }
+.wz-zo-figure{ font-size:var(--zo-name); letter-spacing:.06em; }
+
+/* you are here: the line stands 5 px off the paper, all round, so that it shows on a white sheet too (Fable, Dec 24, 7:31 am) */
+.wz-zo-tile[data-zo-mark] > .wz-zo-art{ outline:2px solid var(--zo-here); outline-offset:5px; overflow:visible; }
+[data-theme='machina'] .wz-zo-tile[data-zo-mark] > .wz-zo-art::after{ content:''; position:absolute; left:10px; bottom:-14px; width:18px; height:5px; background:var(--zo-here); }
+[data-theme='plateau'] .wz-zo{ --zo-here:var(--accent-olive, #8A9A45); }
+/* Arbor: no grid, its own dark with the light from above */
+[data-theme='plateau'] .wz-zo{ background-image:radial-gradient(130% 90% at 50% -10%, color-mix(in srgb, var(--text-hi) 10%, transparent), transparent 70%); background-size:100% 100%; }
+[data-theme='plateau'] .wz-zo-figure, [data-theme='plateau'] .wz-zo-head span{ font-style:italic; letter-spacing:0; text-transform:none; }
+[data-theme='flux'] .wz-zo{ --zo-here:var(--flux-glow, #37D7FF); }
+[data-theme='flux'] .wz-zo-figure{ font-family:var(--font-mono, monospace); letter-spacing:.12em; }
+/* what she came from moves in front of the rest: it shrinks into its place among them, never behind them (Fable, Dec 24) */
+.wz-zo-tile[data-zo-mark]{ z-index:2; }

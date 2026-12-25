@@ -35,6 +35,14 @@ export function zoomHome(): void { home?.(); }
 let step: ((factor: number) => void) | null = null;
 export function registerZoomStep(fn: (factor: number) => void): () => void { step = fn; return () => { if (step === fn) step = null; }; }
 export function zoomStep(factor: number): void { step?.(factor); }
+// PAST THE BOARD (MOBILE-B; zoom-out-build-brief-dec24.md): the camera asks here when she goes out at the Board's own outer limit, and whoever draws her Project answers (components/BoardZoomOut.tsx). While that
+// is up the camera leaves her hands alone.
+let past: (() => boolean) | null = null;
+let away = false;
+export function registerPast(fn: () => boolean): () => void { past = fn; return () => { if (past === fn) past = null; }; }
+export function askPast(): boolean { return past?.() ?? false; }
+export function setAway(on: boolean): void { away = on; }
+export const isAway = (): boolean => away;
 export function useBoardScale(): number { return useSyncExternalStore(subscribeBoardScale, getBoardScale, getBoardScale); }
 
 /** The outer limit (spec §2): the whole board - its longer side - fills 60% of the stage's shorter side; never below 0.10, and never above true size (1.00). */

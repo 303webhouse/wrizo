@@ -7,7 +7,7 @@
 //   Under reduced motion or Ambiance 0 a notch JUMPS; otherwise it glides ~140 ms. A wheel or pinch has no easing of its own. Zoom is OFF while the Stack or the hologram is open (the scale goes back to 1).
 //   Nothing is saved: the scale is session-only and the Schema sets it back to 1 as it goes (boardZoom.ts).
 import { useEffect, useRef, type RefObject } from 'react';
-import { ZOOM_NOTCH, clampScale, getBoardScale, keepBoardScale, keptBoardScale, outerLimit, registerZoomHome, registerZoomStep, setBoardScale, subscribeBoardScale, wheelFactor } from './boardZoom';
+import { ZOOM_NOTCH, askPast, clampScale, getBoardScale, isAway, keepBoardScale, keptBoardScale, outerLimit, registerZoomHome, registerZoomStep, setBoardScale, subscribeBoardScale, wheelFactor } from './boardZoom';
 
 const GLIDE_MS = 140;
 
@@ -100,12 +100,19 @@ export function useFluxCamera({ wrapRef, canvasRef, boardId, active, motion }: O
       raf = requestAnimationFrame(step);
     };
 
+    // past the Board (zoom-out-build-brief-dec24.md): a roll or a pinch stops at the Board's own outer limit, and only a new one, after a quarter of a second's rest, goes on out
+    const atLimit = () => getBoardScale() <= limits() + 1e-6;
+    let lastWheel = 0;
     const onWheel = (e: WheelEvent) => {
       if (!(e.ctrlKey || e.metaKey)) return;   // the wheel alone pans, as today
       e.preventDefault();                       // the browser's own page zoom never fires over the board
       if (!activeRef.current) return;
+      if (isAway()) return;
+      const now = performance.now(), rested = now - lastWheel >= 250, factor = wheelFactor(e.deltaY);
+      lastWheel = now;
+      if (factor < 1 && atLimit()) { if (rested) askPast(); return; }
       stopGlide();
-      zoomTo(getBoardScale() * wheelFactor(e.deltaY), e.clientX, e.clientY);
+      zoomTo(getBoardScale() * factor, e.clientX, e.clientY);
     };
     const onKey = (e: KeyboardEvent) => {
       if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
@@ -116,17 +123,20 @@ export function useFluxCamera({ wrapRef, canvasRef, boardId, active, motion }: O
       else if (e.key === '0') target = 1;
       else return;
       e.preventDefault();                       // no page zoom from the keys either
-      if (!activeRef.current) return;
+      if (!activeRef.current || isAway()) return;
+      if (target < cur && atLimit() && askPast()) return;
       const c = centre();
       glide(target, c.x, c.y);
     };
-    let pinch: { d0: number; s0: number } | null = null;
+    let pinch: { d0: number; s0: number; atEdge: boolean } | null = null;
     const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
-    const onTouchStart = (e: TouchEvent) => { if (e.touches.length === 2 && activeRef.current) { stopGlide(); pinch = { d0: dist(e.touches) || 1, s0: getBoardScale() }; } };
+    const onTouchStart = (e: TouchEvent) => { if (e.touches.length === 2 && activeRef.current) { stopGlide(); pinch = { d0: dist(e.touches) || 1, s0: getBoardScale(), atEdge: atLimit() }; } };
     const onTouchMove = (e: TouchEvent) => {
       if (!pinch || e.touches.length !== 2) return;
       e.preventDefault();
       const t = e.touches;
+      if (isAway()) return;
+      if (pinch.atEdge && dist(t) / pinch.d0 < 0.8) { pinch = null; askPast(); return; }   // a new pinch at the edge goes on out
       zoomTo(pinch.s0 * (dist(t) / pinch.d0), (t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2);
     };
     const onTouchEnd = (e: TouchEvent) => { if (e.touches.length < 2) pinch = null; };
@@ -137,7 +147,7 @@ export function useFluxCamera({ wrapRef, canvasRef, boardId, active, motion }: O
     // the way home: a click on the footer's ZOOM readout does what Ctrl + 0 does (the same glide, the same centre, the same jump under reduced motion)
     const unregHome = registerZoomHome(() => { if (!activeRef.current) return; const c = centre(); glide(1, c.x, c.y); });
     // one notch (Arbor and Machina's zoom bar, Nov 24): what Ctrl + = / - does, the same glide about the same centre
-    const unregStep = registerZoomStep((f) => { if (!activeRef.current) return; const c = centre(); glide(getBoardScale() * f, c.x, c.y); });
+    const unregStep = registerZoomStep((f) => { if (!activeRef.current || isAway()) return; if (f < 1 && atLimit() && askPast()) return; const c = centre(); glide(getBoardScale() * f, c.x, c.y); });
     wrap.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('keydown', onKey, true);
     wrap.addEventListener('touchstart', onTouchStart, { passive: true });

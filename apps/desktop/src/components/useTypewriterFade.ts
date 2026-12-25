@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { hostRuns } from './freeWriteChunks';
 import { rowsIn } from '../store/lineRows';
 
 // the shared typewriter engine holds the active line low so earlier lines ride up and fade; past the zone's lower bound it scrolls smoothly by exactly the delta (one line for ordinary typing), never a jolt [useTypewriterFade §1]
@@ -71,17 +72,19 @@ export function caretRow(sel: Selection | null, within: Element | null): HTMLEle
   if (!ae) return null;
   const row = ae.closest('.wz-row');
   if (row && within.contains(row)) return row as HTMLElement;
+  // a long Free Write Page holds her finished lines in chunks (components/freeWriteChunks.ts): a chunk is never her row
+  if (ae.matches?.('.fo-chunk')) return (ae.children[Math.max(0, Math.min(sel.anchorOffset, ae.children.length - 1))] as HTMLElement | undefined) ?? null;
   if (ae === within || ae.matches?.('.forward-only-editor, .wz-chunk')) {
     // Draft's lines are `.wz-row` spans (in chunks on a long page, store/lineRows.ts); Free Write's are plain line elements - the caret's row is the child at the anchor either way
     const chunkAt = ae.childNodes[sel.anchorOffset] as Element | undefined;
     if (chunkAt?.classList?.contains('wz-chunk')) return chunkAt.querySelector<HTMLElement>(':scope > .wz-row');
     const rowKids = rowsIn(ae);
-    const kids = rowKids.length ? rowKids : [...ae.children].filter((c) => c.getBoundingClientRect().height > 0);
+    const kids = rowKids.length ? rowKids : hostRuns(ae).filter((c) => c.getBoundingClientRect().height > 0);
     if (!kids.length) return null;
     return kids[Math.max(0, Math.min(sel.anchorOffset, kids.length - 1))] as HTMLElement;
   }
   // Free Write's caret stands INSIDE the word she is on now, not beside it (FIX, Dec 23): the editor's own child that holds it is her row, as it was. Without this Flux's block stayed behind when the page rose after Enter
-  if (within.matches('.forward-only-editor')) for (let kid: Element | null = ae; kid; kid = kid.parentElement) if (kid.parentElement === within) return kid as HTMLElement;
+  if (within.matches('.forward-only-editor')) for (let kid: Element | null = ae; kid; kid = kid.parentElement) if (kid.parentElement === within || (kid.parentElement?.matches('.fo-chunk') && kid.parentElement.parentElement === within)) return kid as HTMLElement;
   return null;
 }
 

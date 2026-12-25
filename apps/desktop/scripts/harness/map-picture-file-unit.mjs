@@ -1,7 +1,7 @@
 // BROWSERLESS CHECK for HER MAP SAVED AS A PICTURE: the file (MAPS; Fable, Dec 24, 2:41 am: "the Map's own name and the day, nothing else"; 10 inches at 300 dots).
 //   F1  the file is called for the Map and the day where she is; a name a file cannot have is made safe; a Map with no name is "Map"
 //   F2  the PNG says 300 dots to the inch: the note goes after its head, any it had is replaced, every other chunk is left as it was
-//   F3  nothing of it is loaded until she presses: the one way in is a plain `import()` in the Look strip
+//   F3  nothing of it is loaded until she presses: the ways in are a plain `import()` in the Look strip and in Your World's Export window
 // Run (from apps/desktop): node scripts/harness/map-picture-file-unit.mjs
 import fs from 'node:fs';
 import zlib from 'node:zlib';
@@ -54,7 +54,9 @@ const { pictureName, atDpi } = m.exports;
   // (`import type` loads nothing: it is gone when the app is built)
   const plain = files.filter((f) => /^\s*(import|export)\b(?!\s+type\b)[^;(]*from\s+'[^']*\/savePicture'/m.test(lf(fs.readFileSync(new URL(f, SRC), 'utf8'))));
   const asked = files.filter((f) => /\bimport\('[^']*\/savePicture'\)/.test(lf(fs.readFileSync(new URL(f, SRC), 'utf8'))));
-  ok(files.length > 200 && plain.length === 0 && asked.length === 1 && asked[0] === 'studio/map/looks/MapLooks.tsx', 'F3 the picture\'s code is asked for only when she presses, from the Look strip', J({ read: files.length, plain, asked }));
+  // SUPERSEDED (Dec 24, EXPORT: Your World's Export window has Save as Picture too, the Look strip's own writer asked for the same way, when she presses), the old line verbatim:
+  // ok(files.length > 200 && plain.length === 0 && asked.length === 1 && asked[0] === 'studio/map/looks/MapLooks.tsx', 'F3 the picture\'s code is asked for only when she presses, from the Look strip', J({ read: files.length, plain, asked }));
+  ok(files.length > 200 && plain.length === 0 && asked.length === 2 && asked.includes('studio/map/looks/MapLooks.tsx') && asked.includes('reorg/ExportWorldPack.tsx'), 'F3 the picture\'s code is asked for only when she presses, from the Look strip and from Your World\'s Export window', J({ read: files.length, plain, asked }));
 }
 
 verdict();

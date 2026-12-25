@@ -8,7 +8,9 @@ import { eventsOf, shows, timelineMarkdown, type EventNow, type EventShown, type
 // A SECTION FROM HER WORLD (TRUST; Fable, Dec 24: world-sections-build-brief-dec23.md, its section 5 and my tip 0 with his eight lines). Such a Section holds no words of hers: which Board it reads and her
 // presses are all it keeps (pageSettings.builds, joined across devices by store/carryBuilds.ts), and its page is worked out when she opens it and when it goes out. Her own words in it always win.
 
-export type WorldKind = 'characters' | 'timeline' | 'map';
+export type WorldKind = 'characters' | 'places' | 'timeline' | 'map' | 'tree' | 'glossary';
+/** The two kinds that list her Cards by name (store/cast.ts), and whom each lists. */
+export const listsWho = (b: { kind: WorldKind } | null | undefined): 'person' | 'place' | 'word' | null => (b?.kind === 'characters' ? 'person' : b?.kind === 'places' ? 'place' : b?.kind === 'glossary' ? 'word' : null);
 export interface Builds {
   kind: WorldKind;
   board: { id: string; at: string };
@@ -47,10 +49,10 @@ export function saying(e: Sec, ids?: readonly string[]): { id: string; text: str
 let last: { key: string; rows: CastRow[] } | null = null;
 /** Who the Section lists, by its Board; nothing where the Board is gone. */
 export function worldCast(e: Sec, ids?: readonly string[]): CastRow[] {
-  const b = buildsOf(e), standing = b?.kind === 'characters' ? getJournalEntry(b.board.id) : null;
+  const b = buildsOf(e), who = listsWho(b), standing = b && who ? getJournalEntry(b.board.id) : null;
   // a Board in the Trash: what she let in stays on the page, and each row says so (the brief, section 5)
-  const board = standing ?? (b?.kind === 'characters' ? getDeletedEntries().find((x) => x.id === b.board.id) ?? null : null);
-  if (!b || !board) return [];
+  const board = standing ?? (b && who ? getDeletedEntries().find((x) => x.id === b.board.id) ?? null : null);
+  if (!b || !who || !board) return [];
   const live = liveBoxes(board.boxes), sections = saying(e, ids);
   // her Cards in the Trash are read for their names alone, so that what she let in of one can stay
   const away = stashedBoxes(board.boxes).filter(isTombstoned).map((x) => ({ ...x, deletedAt: undefined }));
@@ -60,8 +62,8 @@ export function worldCast(e: Sec, ids?: readonly string[]): CastRow[] {
     .filter((id) => id !== board.id).flatMap((id) => { const x = getJournalEntry(id); return x?.pageType === 'board' ? [{ id, name: '', boxes: liveBoxes(x.boxes) }] : []; });
   const key = JSON.stringify([e.id, b, boxes, [...trashed], linked, sections]);
   if (last?.key === key) return last.rows;
-  const rows = castOf({ id: board.id, name: '', boxes }, sections, b.cards, [{ id: board.id, name: '', boxes }, ...linked], trashed);
-  if (b.order?.by === 'az') rows.sort((x, y) => x.shown.localeCompare(y.shown));
+  const rows = castOf({ id: board.id, name: '', boxes }, sections, b.cards, [{ id: board.id, name: '', boxes }, ...linked], trashed, who);
+  if (b.order?.by === 'az' || who === 'word') rows.sort((x, y) => x.shown.localeCompare(y.shown));   // a Glossary is A to Z, always
   last = { key, rows };
   return rows;
 }
@@ -75,7 +77,7 @@ export function worldTimeline(e: Sec): { builds: TimelineBuilds; events: EventNo
 }
 /** THE SECTION PERSON BY PERSON, FOR A PAGE OR A FILE THAT SETS A PICTURE BESIDE A NAME (Publish, Word, PDF): each listed one's lines and their portrait's file. Null: names alone, or not a Characters Section. */
 export function castEntries(e: Sec, ids?: readonly string[]): CastEntry[] | null {
-  if (buildsOf(e)?.kind !== 'characters') return null;
+  if (!listsWho(buildsOf(e))) return null;
   const rows = worldCast(e, ids);
   return castOpen(rows) ? entriesOf(rows, (k) => deskTerm(k)) : null;
 }

@@ -10,13 +10,15 @@ export function plainLines(text: string): string[] {
   return text.split('\n').map(l => stripLine(l.trimStart(), { lists: true }).trim()).filter(Boolean);
 }
 
+// nor is a footnote's mark: "[^1]" stood in the top bar, the Sections list and Publish's heading of a Section with no name of its own (Fable, Dec 24). A note's own line keeps its lead
+const NOTE_MARK = /\[\^[\w-]+\](?!:)/g;
 /** The first line with anything to read, as plain text; undefined when there is none. */
 export function firstPlainLine(text: string): string | undefined {
   // #85: the same answer as plainLines(text)[0], without reading every line of the page: the page's title is asked for on every keystroke, and reading all of a 50,000-word page's lines for its first one cost ~20 ms a key
   for (let from = 0; from <= text.length;) {
     const nl = text.indexOf('\n', from);
     // a cite is not a word of hers: a name drawn from her first line never shows its code (the Sections list, the page's foot)
-    const line = stripLine(stripCites(nl < 0 ? text.slice(from) : text.slice(from, nl)).trimStart(), { lists: true }).trim();
+    const line = stripLine(stripCites(nl < 0 ? text.slice(from) : text.slice(from, nl)).replace(NOTE_MARK, '').trimStart(), { lists: true }).trim();
     if (line) return line;
     if (nl < 0) break;
     from = nl + 1;

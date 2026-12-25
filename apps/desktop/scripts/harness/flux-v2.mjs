@@ -123,6 +123,9 @@ const KEEP = {
   pageActsHere: 'the Pages pop-out, the reorg\'s one word set: "This Page" (Nick\'s own word)', pageActAskMoveParts: 'the ask before a Move, the reorg\'s one word set: "and its n Sections"', pageActAskCopyParts: 'the ask before a Copy, the reorg\'s one word set: "and its n Sections"', pageActAskAddParts: 'the ask before an Add, the reorg\'s one word set: "and its n Sections"',
   // L115 (Fable, Dec 24; one set of words in every theme since Nov 30): the Export window's This Page, its World Pack's two lines about her Boards, and the sheet's "… starts the next page."
   exportScopePage: 'the Export window, one set of words: "This Page"', exportPackNone: 'the Export window, one set of words: "Nothing on These Boards Yet"', exportPackSecrets: 'the Export window, one set of words: "Everything on these Boards goes in"', fillLine: 'the printed page: which paragraph starts the next one',
+  // L116 (Fable, Dec 24): the same one set of words: This Board as a file, and the counts on the way out past a Board
+  exportCarriesEpub: 'the Export window, one set of words, as Word\'s and the PDF\'s are: "Title Page · Plan and Sources, If Ticked"',   // the e-book (Fable, Dec 24, the L117 join)
+  exportScopeBoard: 'the Export window, one set of words: "This Board"', zoomOutOneBoard: 'the way out past a Board, one set of words: "1 Board"', zoomOutBoards: 'the way out past a Board, one set of words: "{n} Boards"', zoomOutOnePage: 'the way out past a Board, one set of words: "1 Page"', zoomOutPages: 'the way out past a Board, one set of words: "{n} Pages"',
   // PAGE NUMBERS ON THE PAGE (POLISH, L108; Fable, Dec 23): the line under Page Numbers that says where they show. The printed page, as its neighbours are
   reorgSetupSeamShows: 'the printed page: where its numbers, headers and footers show',
   pageSetupHeading: 'the printed page (Page Setup)', pageSetupNumbers: 'the printed page: page numbers', pageSetupExportNote: 'the printed page: export and print', twPageScroll: 'scrolling the page itself',
@@ -335,7 +338,9 @@ const CSS_MUT = [
   // { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: #00C2FF;", "--choice: #FF9800;"), red: ['TK2', 'OR7'] },
   // SUPERSEDED (Dec 1, the glow is one variable), kept verbatim:
   // { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: #00C2FF;", "--choice: #FF9800;"), red: ['TK2', 'OR8'] },
-  { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: var(--flux-glow);", "--choice: #FF9800;"), red: ['TK2', 'OR8'] },
+  // SUPERSEDED (Dec 24, OR8 is parked: its successor is OR9), kept verbatim:
+  // { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: var(--flux-glow);", "--choice: #FF9800;"), red: ['TK2', 'OR8'] },
+  { name: 'selection falls back to brass orange', edit: (c) => c.replace("--choice: var(--flux-glow);", "--choice: #FF9800;"), red: ['TK2', 'OR9'] },
   { name: 'a segmented control goes back to pointing at brass', edit: (c) => c.replace(".mode-seg button.on{ background:none; color:var(--choice); box-shadow:inset 0 0 0 1px var(--choice); }", ".mode-seg button.on{ background:none; color:var(--brass); box-shadow:inset 0 0 0 1px var(--brass); }"), red: ['SEL1'] },
   // SUPERSEDED (Dec 1, the glow is one variable), kept verbatim:
   // { name: 'Flux overrides the locked brass', edit: (c) => c.replace("  --choice: #00C2FF;" + String.fromCharCode(10), "  --choice: #00C2FF;" + String.fromCharCode(10) + "  --brass: #00C2FF;" + String.fromCharCode(10)), red: ['TK2'] },
@@ -352,7 +357,9 @@ const CSS_MUT = [
   // { name: 'orange leaks onto the active rail item', edit: (c) => `${c}\n[data-theme='flux'] .wz-strip-item.active{ color:var(--orange); border-left-color:var(--orange); }\n`, red: ['OR6'] },
   // SUPERSEDED (Nov 30, OR7 is parked: its successor is OR8), kept verbatim:
   // { name: 'orange leaks onto the active rail item', edit: (c) => `${c}\n[data-theme='flux'] .wz-strip-item.active{ color:var(--orange); border-left-color:var(--orange); }\n`, red: ['OR7'] },
-  { name: 'orange leaks onto the active rail item', edit: (c) => `${c}\n[data-theme='flux'] .wz-strip-item.active{ color:var(--orange); border-left-color:var(--orange); }\n`, red: ['OR8'] },
+  // SUPERSEDED (Dec 24, OR8 is parked: its successor is OR9), kept verbatim:
+  // { name: 'orange leaks onto the active rail item', edit: (c) => `${c}\n[data-theme='flux'] .wz-strip-item.active{ color:var(--orange); border-left-color:var(--orange); }\n`, red: ['OR8'] },
+  { name: 'orange leaks onto the active rail item', edit: (c) => `${c}\n[data-theme='flux'] .wz-strip-item.active{ color:var(--orange); border-left-color:var(--orange); }\n`, red: ['OR9'] },
   // SUPERSEDED (Nov 23, OR4 is parked: its successor is OR5), kept verbatim:
   // { name: 'orange leaks onto a tab that is not the chosen one', edit: (c) => `${c}\n[data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab::before{ background:var(--orange); }\n`, red: ['OR4'] },
   // SUPERSEDED (Nov 23, OR5 is parked: its successor is OR6), kept verbatim:
@@ -361,7 +368,9 @@ const CSS_MUT = [
   // { name: 'orange leaks onto a tab that is not the chosen one', edit: (c) => `${c}\n[data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab::before{ background:var(--orange); }\n`, red: ['OR6'] },
   // SUPERSEDED (Nov 30, OR7 is parked: its successor is OR8), kept verbatim:
   // { name: 'orange leaks onto a tab that is not the chosen one', edit: (c) => `${c}\n[data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab::before{ background:var(--orange); }\n`, red: ['OR7'] },
-  { name: 'orange leaks onto a tab that is not the chosen one', edit: (c) => `${c}\n[data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab::before{ background:var(--orange); }\n`, red: ['OR8'] },
+  // SUPERSEDED (Dec 24, OR8 is parked: its successor is OR9), kept verbatim:
+  // { name: 'orange leaks onto a tab that is not the chosen one', edit: (c) => `${c}\n[data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab::before{ background:var(--orange); }\n`, red: ['OR8'] },
+  { name: 'orange leaks onto a tab that is not the chosen one', edit: (c) => `${c}\n[data-theme='flux'] .wz-drawer-slide--right .wz-drawer-tab::before{ background:var(--orange); }\n`, red: ['OR9'] },
   { name: 'the dark page text loses contrast', edit: (c) => c.replace('--ink-on-paper: #E8F6FA;', '--ink-on-paper: #6E8A93;'), red: ['CT1'] },
   { name: 'a label tier drops under 4.5:1', edit: (c) => c.replace('--ink-on-paper-low: #57D0F5;', '--ink-on-paper-low: #1D4A52;'), red: ['CT2'] },
   { name: 'the chromatic offset turns red', edit: (c) => c.replace(/--flux-offset:\s*[^;]+;/, '--flux-offset: 0.5px 0 0 rgba(255, 40, 40, .4);'), red: ['CH1'] },
@@ -592,7 +601,12 @@ function cssChecks(css) {
   const badSide = badInk.filter((sel) => !leftHomes.has(sel));
     // ---- PARKED - SUPERSEDED (Fable, Dec 1: Flux's glow is ONE variable, --flux-glow, written once in 04-flux.css and read by every Flux rule): kept VERBATIM below and no longer run; the live successor follows.
   // keep('OR8', badSide.length === 0 && leftHomes.size > 0 && /--choice:\s*#00C2FF/i.test(B.root), badSide.join(' | '));
-  keep('OR8', badSide.length === 0 && leftHomes.size > 0 && /--choice:\s*var\(--flux-glow\)/.test(B.root), badSide.join(' | '));
+  // SUPERSEDED (Fable, Dec 24, the Character screen): kept verbatim:
+  // keep('OR8', badSide.length === 0 && leftHomes.size > 0 && /--choice:\s*var\(--flux-glow\)/.test(B.root), badSide.join(' | '));
+  // OR9 [successor] - OR8, and the two marks that say which person she is with: the frame round them in their family, and the bar under them in the Cast. Her own choice of person, and one of each on the screen. Nothing else loosened
+  const WHO_MARKS = [/\.wz-who-kin\.me \.wz-who-kinframe$/, /\.wz-who-onbar$/];
+  const badWho = badSide.filter((sel) => !WHO_MARKS.some((re) => re.test(sel.trim())));
+  keep('OR9', badWho.length === 0 && leftHomes.size > 0 && /--choice:\s*var\(--flux-glow\)/.test(B.root), badWho.join(' | '));
   // CT - contrast, computed from the tokens
   const ground = hex(T('ink-950') || '#000000');
   const chrome = rgbaOver(T('chrome-surface') || '#000', ground);

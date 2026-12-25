@@ -484,7 +484,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   visualComicName: "Comic Pages",
   visualThumbMakes: "Small page Sheets, eight to a row, each with a note.",
   visualComicMakes: "Full-size page Sheets, four to a row, ready for panels.",
-  visualMapMakes: "An open Board with a compass and a scale bar.",
+  visualMapMakes: "A Map Board, with Randomize Terrain and Draw Terrain waiting.",
   visualAskPages: "How many pages?",
   visualThumbPrompt: "What is the one thing this page must show?",
   visualThumbLine: "A whole comic or picture book at a glance, one small page at a time.",
@@ -494,8 +494,13 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   visualComicDoes: "Each Sheet opens large to draw on. You add panels from Frames, rough the figures, and letter the dialogue with balloons and captions. The pages stay in order on the Board.",
   visualComicMust: "These are for roughs. Take a page out with Export when you are ready to finish it in your art app.",
   visualComicEg: "The first eight pages of a comic about a night ferry.",
-  visualMapLine: "An open Board to draw a place on, with a compass and a scale to start from.",
-  visualMapDoes: "You draw the coast, the roads and the rooms straight onto the Board. The compass and the scale bar are ordinary shapes: move them, change them or delete them. Add a text Card wherever a place needs a note.",
+  visualMapLine: "A Map Board: randomize a land or draw your own, and stand places on it.",
+  visualMapDoes: "Randomize Terrain makes you a land. Draw Terrain lets you draw your own coast, rivers and hills. See it flat or standing up, and stand your places on it.",
+  visualBeatsName: "Beat Board",
+  visualDummyDoes: "Rough each spread as the book will open. Look at where the page turns fall and what waits on the far side.",
+  visualDummyPrompt: "What makes a reader turn this page?",
+  visualSpreadLine: "A single double page to work out.",
+  visualSpreadDoes: "Lay out two facing pages as one picture: where the eye starts, where the words sit, what crosses the fold.",
   // THE LAST OLD NAMES OUTSIDE THE BOARD'S PICKER (Fable, Dec 4, 5:41 pm): a Preset is a Preset and the Guide is the Guide, in every theme. The picker's own rows are PRESETS-B's.
   sectionsPresets: 'Presets',
   railTemplates: 'Presets',
@@ -587,6 +592,10 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   settingsFadeMenus: 'Fade the Menus While I Type',
   importPickTitle: 'Which project?',
   importPickNone: 'No projects yet — begin a project first.',
+  // her Index: a Card is a Card, and a page of a file is a page, in every theme
+  idxFromCards: { a: 'Names From My Cards', f: 'Names From My Cards', m: 'Names From My Cards' },
+  idxNoCardNames: { a: 'No name from your Cards stands in these words.', f: 'No name from your Cards stands in these words.', m: 'No name from your Cards stands in these words.' },
+  idxPagesNote: { a: 'The app finds the page numbers from the same page breaks your files use.', f: 'The app finds the page numbers from the same page breaks your files use.', m: 'The app finds the page numbers from the same page breaks your files use.' },
 };
 
 const CELL: Record<ThemeId, 'a' | 'f' | 'm'> = { plateau: 'a', flux: 'f', machina: 'm', nomad: 'a' };   // Nomad reads the one set in Arbor's casing (Nick, Dec 1: "Same word as every theme for now")

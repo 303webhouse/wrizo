@@ -191,3 +191,23 @@
 /* Search in the floating menu: its four reaches keep their words whole, and go onto a second row where there is no room (at 1366 "This Page" stood on two lines) */
 :root[data-nomad][data-theme='nomad'] .reorg-search-scopes{ display:flex; flex-wrap:wrap; gap:4px 12px; }
 :root[data-nomad][data-theme='nomad'] .reorg-search-scopes > button{ flex:none; width:auto; white-space:nowrap; }
+
+/* ---------- THE WALK THROUGH L115 (Fable, Dec 24, 8:16 am): what came in wearing the app's green, the browser's blue or a grey box; nomad-walk-l115-dec24.mjs ---------- */
+/* Fill This Space: a capsule in her act's tint. It stands inside her page, whose words carry a glow of the sheet's colour (nomad-v1.css); on a tint of its own that glow is a smear */
+:root[data-nomad][data-theme='nomad'] :is(.wz-seam-fill, .wz-pub-fill) [data-fill-press]{ border-radius:999px; background:var(--nomad-lit); box-shadow:none; color:var(--nomad-act-word); text-shadow:none; }
+:root[data-nomad][data-theme='nomad'] :is(.wz-seam-fill, .wz-pub-fill) [data-fill-press]:is(:hover, :focus-visible){ background:var(--nomad-lit-over); }
+/* the ticks of a list are the act's: Publish's own list in the left menu, and What Shows of a Section that builds itself */
+:root[data-nomad][data-theme='nomad'] :is(.reorg-pubparts-row, .wz-shows-row) input[type='checkbox']{ accent-color:var(--nomad-act); }
+/* the one chosen of two: her Map upright or turned, and the parts a list shows, marked as Margins is */
+:root[data-nomad][data-theme='nomad'] .wz-shows-part[aria-pressed='true']{ border-bottom-color:var(--nomad-act); background:var(--nomad-lit); color:var(--nomad-act-word); }
+/* Mentioned In: Connect is a word that is a button */
+:root[data-nomad][data-theme='nomad'] .wz-said-connect{ border-radius:999px; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-said-connect:is(:hover, :focus-visible){ background:var(--nomad-lit); color:var(--nomad-act-word); }
+/* a Card's name offered under her caret: a window's ground is its edge, and nothing on it is green */
+:root[data-nomad][data-theme='nomad'] [data-name-offer]{ border-color:transparent; background:var(--chrome-surface); }
+:root[data-nomad][data-theme='nomad'] .wz-name-offer-row{ background:var(--nomad-tone); box-shadow:none; }
+:root[data-nomad][data-theme='nomad'] .wz-name-offer-row:is(:hover, :focus-visible){ background:var(--nomad-lit); }
+:root[data-nomad][data-theme='nomad'] .wz-name-offer-row :is(b, .wz-name-offer-where){ color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-name-offer-keys{ color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .wz-name-offer-done{ box-shadow:none; }
+:root[data-nomad][data-theme='nomad'] .wz-name-offer-done button{ border-radius:999px; background:var(--nomad-tone-over); }

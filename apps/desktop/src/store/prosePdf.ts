@@ -18,17 +18,20 @@ const MARGIN: Record<PageSetup['margins'], number> = { normal: 72, narrow: 49.24
 interface Geo { left: number; right: number; pitch: number; top: number; foot: number; head: Line[]; tail: Line[]; number: { x: (w: number) => number; y: number } | null; edge: number }
 
 // one printable stretch: its characters, look, and how far it sits off the baseline
-interface Piece { text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean; /** a table's cell: where it starts, from the line's own left */ at?: number; /** a note's reference: the line that holds it brings the note */ note?: Seg['note'] }
+interface Piece { /** her Index's marks standing in these characters (markPages) */ pins?: number[]; text: string; size: number; dy: number; fonts: readonly number[]; underline: boolean; strike: boolean; /** a table's cell: where it starts, from the line's own left */ at?: number; /** a note's reference: the line that holds it brings the note */ note?: Seg['note'] }
 const wide = (p: Piece): number => ([...p.text].length * CHAR_PT * p.size) / 12;
 interface Line { pieces: Piece[]; indent: number }
 
 // what the page can carry: a control character is dropped, half a surrogate pair (a broken paste) prints as "?"
 const clean = (s: string): string => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '').replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '?');
 
+// her Index's mark: one private code point from U+F0000 before a word of hers (markPages). It takes no room and is never drawn
+const MARK = /[\u{F0000}-\u{FFFFD}]/gu;
 /** One of her lines set into printed lines: words kept whole (a word of several looks stays one word), a longer-than-a-line word broken, a line's own breaks kept. */
 function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: number, base = 12): Line[] {
   const words: Array<{ space: Piece[]; word: Piece[] } | 'break'> = [];
   let space: Piece[] = [], word: Piece[] = [];
+  const held: number[] = [];   // marks waiting for the next word
   const close = () => { if (word.length) { words.push({ space, word }); space = []; word = []; } };
   for (const s of segs) {
     // a real note's reference has no words of its own: it prints as its raised number
@@ -36,9 +39,13 @@ function wrap(segs: Seg[], bold: boolean, first: number, indent: number, room: n
     const look = { size: up || s.sub ? SMALL : base, dy: up ? 4 : s.sub ? -2 : 0, fonts: faceOf(s, bold), underline: !!s.underline, strike: !!s.strike, ...(s.note ? { note: s.note } : {}) };
     for (const bit of clean(s.note ? noteMark(s.note) : s.text).replace(/\t/g, '     ').split(/(\n| +)/)) {
       if (!bit) continue;
+      const marked = [...bit.matchAll(MARK)].map((m) => m[0].codePointAt(0)! - 0xf0000);
+      const said = marked.length ? bit.replace(MARK, '') : bit;
+      held.push(...marked);
+      if (!said) continue;
       if (bit === '\n') { close(); space = []; words.push('break'); }
       else if (bit.startsWith(' ')) { close(); space.push({ ...look, text: bit }); }
-      else word.push({ ...look, text: bit });
+      else word.push({ ...look, text: said, ...(held.length ? { pins: held.splice(0) } : {}) });
     }
   }
   close();
@@ -76,7 +83,7 @@ interface Set { lines: Line[]; heading: boolean; tight: boolean; align?: 'center
 interface Face { words: Line[]; h: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number } }
 /** How many lines a person takes: the taller of the words and the picture. */
 const faceRows = (f: Face, g: Geo): number => Math.max(f.words.length, imageLines(f.h, g));
-interface Table { above: Line[]; head: Line[]; rows: Line[][]; below: Line[]; width: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number } }
+interface Table { above: Line[]; head: Line[]; rows: Line[][]; below: Line[]; width: number; image?: { w: number; h: number; jpeg: Uint8Array; pw: number; ph: number; center?: true } }
 // the manuscript face (Courier Prime, latin) has the en dash and no arrow or tick: the arrow is drawn ">" and the tick "+" (N-2); a number is drawn as the page counts it, right-aligned in its gutter
 const BULLETS = ['•', 'o', '-', '\u2013', '>', '+'];
 
@@ -115,7 +122,7 @@ function setFigure(f: NonNullable<Block['figure']>, g: Geo): Set {
     let w = room * f.art.part, h = (w * f.art.ph) / f.art.pw;
     const tallest = g.top - g.foot - (flow(f.above).length + flow(f.below).length + 1) * g.pitch;
     if (h > tallest) { w *= tallest / h; h = tallest; }
-    image = { w, h, jpeg: f.art.jpeg, pw: f.art.pw, ph: f.art.ph };
+    image = { w, h, jpeg: f.art.jpeg, pw: f.art.pw, ph: f.art.ph, ...(f.art.center ? { center: true } : {}) };
   }
   return { lines: [], heading: false, tight: false, left: g.left, room, table: { above: flow(f.above), head: n && f.head.length ? row(f.head, true) : [], rows: n ? f.rows.map((r) => row(r, false)) : [], below: flow(f.below), width, ...(image ? { image } : {}) } };
 }
@@ -176,12 +183,13 @@ function geometry(s: PageSetup): Geo {
   };
 }
 
-interface Page { runs: PdfRun[]; rules: PdfRule[]; g: number; images?: PdfImage[]; /** the note lines at its foot */ notes: Line[]; /** its first note line runs on from the page before */ runOn?: boolean }
+interface Page { pins?: number[]; runs: PdfRun[]; rules: PdfRule[]; g: number; images?: PdfImage[]; /** the note lines at its foot */ notes: Line[]; /** its first note line runs on from the page before */ runOn?: boolean }
 
 /** A printed line on a page, its left at `x` and its baseline at `y`: its runs, and the lines drawn under or through its words. */
 function draw(p: Page, line: Line, x0: number, y: number): void {
   let x = x0;
   for (const piece of line.pieces) {
+    if (piece.pins) (p.pins ??= []).push(...piece.pins);
     if (piece.at !== undefined) x = x0 + piece.at;
     const w = wide(piece);
     const last = p.runs[p.runs.length - 1];
@@ -303,7 +311,8 @@ function paginate(blocks: Block[], setups: PageSetup[], footnotes: Seg[][], star
         // a figure with no line of her own (her Map) still says where its Section starts, for her Contents
         const starting = blocks[i].section;
         if (starts && starting && !starts.has(starting)) starts.set(starting, pages.length);
-        (page().images ??= []).push({ x: s.left, y: y + 9 - image.h, ...image });
+        const { center, ...drawn } = image;
+        (page().images ??= []).push({ x: s.left + (center ? (s.room - drawn.w) / 2 : 0), y: y + 9 - drawn.h, ...drawn });
         y -= lines * geo.pitch;
       }
       if (t.head.length + t.rows.length) {
@@ -346,18 +355,30 @@ export type PdfPage = { runs: PdfRun[]; rules: PdfRule[]; images?: PdfImage[] };
 /** The file, and the pages it was written from (the Export window draws the first of them and counts them: Fable, Dec 21); or the letters the face lacks. */
 export type ProsePdf = { bytes: Uint8Array<ArrayBuffer>; pages: PdfPage[] } | { missing: string[] };
 
-/** The PDF for the Sections chosen (`ids` null: every one). Nothing chosen: null. A character the face lacks: no file, and the characters (as the screenplay's PDF says). */
-export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, fonts: PdfFont[], plan: PubPlan | null = null, attach: PubAttach | null = null): ProsePdf | null {
-  const doc = proseDocWithNotes(title, parts, ids, plan, attach);
-  if (!doc) return null;
-  // her endnotes stand after her last words, before what she attached (as this file has always had them)
+/** The document's pages. Her endnotes stand after her last words, before what she attached (as this file has always had them). */
+function layPages(doc: NonNullable<ReturnType<typeof proseDocWithNotes>>): Page[] {
   const last = doc.pages.length > 1 ? { sec: doc.pages.length - 1 } : {};
   const ends: Block[] = doc.endnotes.map((segs, i) => ({ ...last, lines: [[{ text: noteMark({ kind: 'endnote', id: i + 1 }), sup: true }, { text: ' ' }, ...segs]] }));
   const all = [...doc.blocks.slice(0, doc.tail), ...ends, ...doc.blocks.slice(doc.tail)];
   // her Contents names the pages of this file: laid once to learn where each Section starts, then with the numbers in (their room was kept, so nothing moves)
   const starts = new Map<string, number>();
-  let pages = paginate(all, doc.pages, doc.footnotes, starts);
-  if (all.some((b) => b.toc)) pages = paginate(all.map((b) => (b.toc && starts.has(b.toc.id) ? { ...b, toc: { ...b.toc, page: starts.get(b.toc.id)! } } : b)), doc.pages, doc.footnotes);
+  const pages = paginate(all, doc.pages, doc.footnotes, starts);
+  return all.some((b) => b.toc) ? paginate(all.map((b) => (b.toc && starts.has(b.toc.id) ? { ...b, toc: { ...b.toc, page: starts.get(b.toc.id)! } } : b)), doc.pages, doc.footnotes) : pages;
+}
+
+/** THE PAGE EACH MARK LANDS ON (her Index; reorg/indexActs.ts): the same blocks laid by the same setter, so a page number is the file's. A mark is one private code point from U+F0000 before her word; it takes no room. */
+export function markPages(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null = null, plan: PubPlan | null = null): Map<number, number> {
+  const out = new Map<number, number>();
+  const doc = proseDocWithNotes(title, parts, ids, plan, null);
+  if (doc) layPages(doc).forEach((p, i) => p.pins?.forEach((m) => { if (!out.has(m)) out.set(m, i + 1); }));
+  return out;
+}
+
+/** The PDF for the Sections chosen (`ids` null: every one). Nothing chosen: null. A character the face lacks: no file, and the characters (as the screenplay's PDF says). */
+export function prosePdf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, fonts: PdfFont[], plan: PubPlan | null = null, attach: PubAttach | null = null): ProsePdf | null {
+  const doc = proseDocWithNotes(title, parts, ids, plan, attach);
+  if (!doc) return null;
+  const pages = layPages(doc);
   const missing = missingGlyphs(fonts.slice(0, 2), pages.flatMap((p) => p.runs.map((r) => r.text)));
   if (missing.length) return { missing };
   return { bytes: writePdf(pages.map((p) => p.runs), fonts, pages.map((p) => p.rules), pages.map((p) => p.images ?? [])), pages: pages.map(({ runs, rules, images }) => ({ runs, rules, ...(images ? { images } : {}) })) };

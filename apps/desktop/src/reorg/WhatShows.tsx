@@ -3,8 +3,9 @@ import type { JournalEntry } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, getJournalEntry, saveJournalEntry, subscribe } from '../store/persistence';
 import { liveBoxes } from '../store/boxTombstones';
-import { buildsOf, worldCast, type Builds } from '../store/worldSections';
-import { PARTS, type CastRow, type Part } from '../store/cast';
+import { buildsOf, listsWho, worldCast, type Builds } from '../store/worldSections';
+import { PARTS, PARTS_OF, type CastRow, type Part } from '../store/cast';
+import { kindedCards } from '../store/storyBible';
 import { allHave, holdWords, pressAll, pressOne, takeIt } from '../store/castPresses';
 import { wordCount } from '../store/wordCount';
 import { addBioSection } from './docKindActs';
@@ -15,8 +16,8 @@ import { MoveMark, TrashMark } from './menuMarks';
 // WHAT SHOWS (TRUST; Fable, Dec 24; the brief world-sections-build-brief-dec23.md section 3, pictures 02 and 09): the chosen world Section's own tools, in the Sections tab, with the page in full view
 // beside them. Whom the Page names and where it names them first, whom it does not (off until she ticks), and the order. Nothing here is written into the Section but her presses (pageSettings.builds).
 // TIP 3: five presses let something in for everyone listed; a person's ▾ holds the same for them alone, her words as they will print, Card Changed with Take It, and the Bio.
-const ALL: Record<Part, 'worldPartLines' | 'worldPartPortraits' | 'worldPartHouses' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullNames'> = { line: 'worldPartLines', portrait: 'worldPartPortraits', house: 'worldPartHouses', born: 'worldPartBorn', alsoCalled: 'worldPartAlso', fullName: 'worldPartFullNames' };
-const ONE: Record<Part, 'worldPartLine' | 'worldPartPortrait' | 'worldPartHouse' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullName'> = { line: 'worldPartLine', portrait: 'worldPartPortrait', house: 'worldPartHouse', born: 'worldPartBorn', alsoCalled: 'worldPartAlso', fullName: 'worldPartFullName' };
+const ALL: Record<Part, 'worldPartLines' | 'worldPartPortraits' | 'worldPartHouses' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullNames' | 'wordFieldSaid' | 'wordFieldMeans' | 'wordFieldWhose'> = { line: 'worldPartLines', portrait: 'worldPartPortraits', house: 'worldPartHouses', born: 'worldPartBorn', alsoCalled: 'worldPartAlso', fullName: 'worldPartFullNames', said: 'wordFieldSaid', means: 'wordFieldMeans', whose: 'wordFieldWhose' };
+const ONE: Record<Part, 'worldPartLine' | 'worldPartPortrait' | 'worldPartHouse' | 'worldPartBorn' | 'worldPartAlso' | 'worldPartFullName' | 'wordFieldSaid' | 'wordFieldMeans' | 'wordFieldWhose'> = { line: 'worldPartLine', portrait: 'worldPartPortrait', house: 'worldPartHouse', born: 'worldPartBorn', alsoCalled: 'worldPartAlso', fullName: 'worldPartFullName', said: 'wordFieldSaid', means: 'wordFieldMeans', whose: 'wordFieldWhose' };
 
 export interface SectionNamed { id: string; name: string }
 export function WhatShows({ entry, sections, onBack, onUp, onDown, onTrash, canUp, canDown }: {
@@ -28,7 +29,9 @@ export function WhatShows({ entry, sections, onBack, onUp, onDown, onTrash, canU
   const [openRow, setOpenRow] = useState<string | null>(null);
   const now = getJournalEntry(entry.id) ?? entry, builds = buildsOf(now);
   if (!builds) return null;
-  const cast = worldCast(now);
+  const cast = worldCast(now), who = listsWho(builds) ?? 'person', parts = PARTS_OF[who];
+  // a Place's picture is a Picture, not a Portrait
+  const all = (k: Part) => (who === 'place' && k === 'portrait' ? 'worldPartPictures' : ALL[k]), one = (k: Part) => (who === 'place' && k === 'portrait' ? 'worldPartPicture' : ONE[k]);
   // every press is hers and stamped, so two devices keep the newer (store/carryBuilds.ts)
   const press = (next: (b: Builds, at: string) => Builds) => {
     const at = new Date().toISOString(), cur = getJournalEntry(entry.id), b = buildsOf(cur);
@@ -38,7 +41,9 @@ export function WhatShows({ entry, sections, onBack, onUp, onDown, onTrash, canU
   };
   const scope = projectOfEntry(now);
   const world = scope ? worldIn(scope, t) : null;
-  const boards = world ? [world.room.people.board, ...world.room.people.others].flatMap((id) => world.boards.filter((b) => b.id === id && liveBoxes(b.boxes).length > 0)) : [];
+  const boards = !world ? [] : who !== 'person'
+    ? world.boards.filter((b) => b.id === builds.board.id || kindedCards(b).some((c) => c.kind === who))
+    : [world.room.people.board, ...world.room.people.others].flatMap((id) => world.boards.filter((b) => b.id === id && liveBoxes(b.boxes).length > 0));
   const named = cast.filter((r) => r.first), others = cast.filter((r) => !r.first);
   const q = find.trim().toLocaleLowerCase();
   const where = (id: string) => sections.find((s) => s.id === id)?.name ?? '';
@@ -51,15 +56,15 @@ export function WhatShows({ entry, sections, onBack, onUp, onDown, onTrash, canU
   const details = (r: CastRow) => {
     const bio = linkedPage(r);
     // the parts she can let in of this one: those her Card holds, and any already pressed
-    const mine = PARTS.filter((k) => k !== 'alsoCalled' && k !== 'fullName' ? !!r.facts[k] || r.show[k] : k === 'alsoCalled' ? !!r.facts.alsoCalled || r.show.alsoCalled : r.name !== r.shown || r.show.fullName);
+    const mine = parts.filter((k) => k !== 'alsoCalled' && k !== 'fullName' ? !!r.facts[k] || r.show[k] : k === 'alsoCalled' ? !!r.facts.alsoCalled || r.show.alsoCalled : r.name !== r.shown || r.show.fullName);
     return (
       <div className="wz-shows-open" data-shows-open="">
         <div className="wz-shows-parts">
-          {mine.map((k) => <button key={k} type="button" className="wz-shows-part" data-shows-one={k} aria-pressed={r.show[k]} onClick={() => press((b, at) => pressOne(b, r, k, !r.show[k], at))}>{t(ONE[k])}</button>)}
+          {mine.map((k) => <button key={k} type="button" className="wz-shows-part" data-shows-one={k} aria-pressed={r.show[k]} onClick={() => press((b, at) => pressOne(b, r, k, !r.show[k], at))}>{t(one(k))}</button>)}
         </div>
         {mine.filter((k) => r.show[k] && k !== 'portrait').map((k) => (
           <div key={k} className="wz-shows-field">
-            <span><span>{t(ONE[k])}</span>{k === 'line' && <span>{t('worldTrueOne')}</span>}</span>
+            <span><span>{t(one(k))}</span>{k === 'line' && <span>{t('worldTrueOne')}</span>}</span>
             {k === 'line'
               ? <textarea data-shows-held={k} rows={2} defaultValue={r.held[k]?.mine ?? ''} key={`${r.card}-${k}-${r.held[k]?.at ?? ''}`} onBlur={(e) => { const v = e.target.value; if (v !== (r.held[k]?.mine ?? '')) press((b, at) => holdWords(b, r, k, v, at)); }} />
               : <input type="text" data-shows-held={k} defaultValue={r.held[k]?.mine ?? ''} key={`${r.card}-${k}-${r.held[k]?.at ?? ''}`} onBlur={(e) => { const v = e.target.value; if (v !== (r.held[k]?.mine ?? '')) press((b, at) => holdWords(b, r, k, v, at)); }} />}
@@ -117,15 +122,17 @@ export function WhatShows({ entry, sections, onBack, onUp, onDown, onTrash, canU
       <div className="wz-shows-field">
         <span><span>{t('worldWhatShows')}</span></span>
         <div className="wz-shows-parts" data-shows-all="">
-          {PARTS.map((k) => { const on = allHave(cast, k); return <button key={k} type="button" className="wz-shows-part" data-shows-press={k} aria-pressed={on} onClick={() => press((b, at) => pressAll(b, worldCast(getJournalEntry(entry.id) ?? now), k, !on, at))}>{t(ALL[k])}</button>; })}
+          {parts.map((k) => { const on = allHave(cast, k); return <button key={k} type="button" className="wz-shows-part" data-shows-press={k} aria-pressed={on} onClick={() => press((b, at) => pressAll(b, worldCast(getJournalEntry(entry.id) ?? now), k, !on, at))}>{t(all(k))}</button>; })}
         </div>
       </div>
       <div className="wz-shows-group">
         <span>{t('worldInPage')} <span data-shows-count="in">{named.length}</span></span>
-        <select data-shows-order="" aria-label={t('worldOrder')} value={builds.order?.by ?? ''} onChange={(e) => { const by = e.target.value as '' | 'az'; press((b, at) => ({ ...b, order: { by: by || 'first', at } })); }}>
-          <option value="">{t('worldOrderFirst')}</option>
-          <option value="az">{t('worldOrderAz')}</option>
-        </select>
+        {who !== 'word' && (
+          <select data-shows-order="" aria-label={t('worldOrder')} value={builds.order?.by ?? ''} onChange={(e) => { const by = e.target.value as '' | 'az'; press((b, at) => ({ ...b, order: { by: by || 'first', at } })); }}>
+            <option value="">{t('worldOrderFirst')}</option>
+            <option value="az">{t('worldOrderAz')}</option>
+          </select>
+        )}
       </div>
       <ul className="wz-shows-list" data-shows-list="in">{named.map(row)}</ul>
       <div className="wz-shows-group">

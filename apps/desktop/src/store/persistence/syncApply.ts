@@ -8,6 +8,7 @@ import { changedAt, isHiddenSelf, isPurged, mergeBoxLists } from '../boxTombston
 import { type CollectionName, COLLECTIONS, DIRTY_KEY, KEYS, cache, clone, dirty, flushTimers, isUnflushed, lastRaw, notify, onDisk, onDiskText, persistDirty, scheduleFlush, setPreFlush } from './core';
 import { carryProjectSwatches } from '../carrySwatches';
 import { carryProjectKept } from '../carryKept';
+import { carryProjectIndex } from '../carryIndex';
 import { mergeText } from '../textMerge';
 import { mergeScriptDocs } from '../scriptMerge';
 import { announceKeptBoth, noteMerge } from '../mergeNotice';
@@ -84,7 +85,8 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
         const loc = collection.find(r => r.id === rec.id) as unknown as Project | undefined;
         const swatched = !!loc && carryProjectSwatches(loc, rec as unknown as Project);
         const kept = !!loc && carryProjectKept(loc, rec as unknown as Project);   // "Both Right" (store/carryKept.ts)
-        if (loc && (swatched || kept)) {
+        const indexed = !!loc && carryProjectIndex(loc, rec as unknown as Project);   // her Index too (store/carryIndex.ts): each is asked, whatever the first says
+        if (loc && (swatched || kept || indexed)) {
           if (loc.updatedAt > rec.updatedAt) loc.updatedAt = new Date(Date.parse(loc.updatedAt) + 1).toISOString();
           changed = true;
         }
@@ -118,7 +120,8 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
         const inc = incoming as unknown as Project;
         const swatched = carryProjectSwatches(inc, collection[index] as unknown as Project);
         const kept = carryProjectKept(inc, collection[index] as unknown as Project);
-        if (swatched || kept) {
+        const indexed = carryProjectIndex(inc, collection[index] as unknown as Project);
+        if (swatched || kept || indexed) {
           inc.updatedAt = new Date(Date.parse(rec.updatedAt) + 1).toISOString();   // the account takes only a newer stamp
           dirty[name].add(rec.id); persistDirty(); scheduleFlush(name);   // written now, as sendSkyBack does: for another window's write flushAfter is false
         }

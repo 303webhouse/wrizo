@@ -145,13 +145,20 @@ async function letter(to: CanvasRenderingContext2D, at: Element, says: string, s
   to.restore();
 }
 
+/** the looks whose standing picture gives her line a hair of its own paper, as map-looks.css does on the screen */
+const HAIR: Partial<Record<LookName, string>> = { chart: '#F6F4EA', arbor: '#EADCBB' };
+
 /** her drawing, on a layer of its own so that the rubber rubs only her ink */
 function inkOn(to: CanvasRenderingContext2D, w: Wanted, look: LookName, colour: string, dark: string | null): void {
   const layer = sized(), pen = layer.getContext('2d')!;
   if (w.view === '3d') layer.dataset.view = '3d';   // a look's hand that keeps to flat ground learns that this one is standing
   pen.scale(WIDE / SHEET, WIDE / SHEET);
   for (const stroke of w.strokes) renderStroke(pen, stroke, SHEET, colour, undefined, dark, look);
+  const hair = w.view === '3d' ? HAIR[look] : undefined, d = +((1.3 * WIDE) / SHEET).toFixed(2);   // four slanted shadows one upon another: no gap between her line and the hair
+  to.save();
+  if (hair) to.filter = `drop-shadow(${d}px ${d}px 0 ${hair}) drop-shadow(-${d}px -${d}px 0 ${hair}) drop-shadow(${d}px -${d}px 0 ${hair}) drop-shadow(-${d}px ${d}px 0 ${hair})`;
   to.drawImage(layer, 0, 0);
+  to.restore();
 }
 
 /** the Map as a PNG in her downloads; false where it could not be made */
