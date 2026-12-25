@@ -28,6 +28,7 @@ interface Entry { key: string; pick: LookName | null; tries: string; shows: Look
 
 export interface MapLooksProps {
   held: string; view?: '3d'; look?: string;
+  /** her saved view is 3D though it lies flat for the tool in her hand: 2D is then still hers to choose */ raised?: boolean;
   /** her woods and marshes, where the land keeps them */ cover?: string;
   /** the map's own area: the strip hangs at its head */
   mapOf: () => HTMLElement | null;
@@ -39,7 +40,7 @@ export interface MapLooksProps {
   className?: string; style?: CSSProperties;
 }
 
-export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry, made, className, style }: MapLooksProps) {
+export default function MapLooks({ held, cover, view, raised, look, mapOf, onSee, onTry, made, className, style }: MapLooksProps) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   const [open, setOpen] = useState(false);
@@ -94,7 +95,7 @@ export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry,
     <div className={`wz-map-looks${className ? ` ${className}` : ''}`} style={style} data-map-looks="" onPointerDown={stop} onDoubleClick={stop}>
       {/* a star chart or a town is flat: no 2D or 3D to choose */}
       {sceneKind(held) ? null : <>
-        <button type="button" data-map-view="2d" aria-pressed={view !== '3d'} onClick={() => { if (view) onSee({ view: null }); }}>{t('mapView2d')}</button>
+        <button type="button" data-map-view="2d" aria-pressed={view !== '3d'} onClick={() => { if (view || raised) onSee({ view: null }); }}>{t('mapView2d')}</button>
         <button type="button" data-map-view="3d" aria-pressed={view === '3d'} onClick={() => { if (view !== '3d') onSee({ view: '3d' }); }}>{t('mapView3d')}</button>
       </>}
       <button type="button" ref={door} data-map-look-door="" aria-haspopup="menu" aria-expanded={open} onClick={() => (open ? shut() : setOpen(true))}>{t('mapLook')} <span aria-hidden="true">▾</span></button>

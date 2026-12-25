@@ -67,10 +67,13 @@ await withHarness(async (app) => {
     await seed(theme, MIDDLE);
     await ev("location.hash = '#/page/mw-map'; null"); await soft("!!document.querySelector('.board-canvas > canvas[data-map-land]')"); await sleep(900);
     if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room', 'dark'); null");
-    await ev("document.querySelector('[data-dice-mark]')?.click(); null"); await sleep(900);
-    await ev("document.querySelector('[data-dice-tool=\"terrain\"]')?.click(); null");
-    await soft("!!document.querySelector('[data-draw-tool=place]')"); await sleep(900);
-    await ev("document.querySelector('[data-draw-tool=place]')?.click(); null"); await sleep(1100);
+    // PARKED (MAPS, Dec 25, the Map's strip: Place is taken up from the strip and the die keeps chance only; Nick's yes 12:41 am, the menus, piece I), verbatim:
+    //>await ev("document.querySelector('[data-dice-mark]')?.click(); null"); await sleep(900);
+    //>await ev("document.querySelector('[data-dice-tool=\"terrain\"]')?.click(); null");
+    //>await soft("!!document.querySelector('[data-draw-tool=place]')"); await sleep(900);
+    //>await ev("document.querySelector('[data-draw-tool=place]')?.click(); null"); await sleep(1100);
+    await soft("!!document.querySelector('[data-map-tool=place]')");
+    await ev("document.querySelector('[data-map-tool=place]')?.click(); null"); await sleep(1100);
     seen[theme] = await ev(`(() => { const tray = document.querySelector('[data-draw-tray]'); if (!tray) return null; const t = tray.getBoundingClientRect(), r = tray.querySelector('[data-draw-random]').getBoundingClientRect(), pic = tray.querySelector('[data-draw-tile]').getBoundingClientRect();
       return { over: tray.scrollHeight - tray.clientHeight, foot: Math.round(r.bottom - Math.min(t.bottom, window.innerHeight)), picture: [Math.round(pic.width), Math.round(pic.height)], kinds: tray.querySelectorAll('[data-draw-kind]').length }; })()`);
     await frame(`column-${theme}`);
