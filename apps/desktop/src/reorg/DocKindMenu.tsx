@@ -19,7 +19,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { PRESETS, QUICK_MAX, parseQuickNames, presetHere, specialName, type DocStyle, type PresetGroup, type SpecialKind } from './docKinds';
 import { PRESET_NOTES } from './presetNotes';
 import { PresetNoteButton } from './PresetNote';
-import { styleGuideOf } from './docSettings';
+import { menuTypeOf, styleGuideOf } from './docSettings';
 
 // ONE PLUS (the menu review, piece F; Nick's yes, Dec 25): "Sections has one +, with the special ones and From a Preset behind it." The Presets button on the heading and the Special Sections button are
 // gone (rule 5: "Presets" and "Special Sections" stop being door words). Where a New button stands (New Section, New Scene) this is the small mark beside it; where none does (Revise) it is the + itself.
@@ -49,6 +49,9 @@ const STORY_NAME: Record<StoryKind, 'storyLetter' | 'storyNewspaper' | 'storyLog
 export interface DocMenuExtra { key: string; label: string; attrs: Record<string, string>; run: () => void }
 const SPECIALS: readonly SpecialKind[] = ['title', 'abstract', 'toc', 'ack', 'sources', 'appendix', 'index'];
 const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay', 'stage'];
+/** her Page's own family first, as in the Plan's list: a story's opened on Academic (Fable, Dec 25) */
+const LEAD_GROUP: Readonly<Record<string, PresetGroup>> = { paper: 'academic', work: 'business', article: 'web' };
+const groupsFor = (kind: string | null): readonly PresetGroup[] => { const lead = LEAD_GROUP[kind ?? ''] ?? 'creative'; return [lead, ...GROUPS.filter((g) => g !== lead)]; };
 const GROUP_WORD = { academic: 'reorgPresetGroupAcademic', business: 'reorgPresetGroupBusiness', web: 'reorgPresetGroupWeb', creative: 'reorgPresetGroupCreative', stage: 'reorgPresetGroupStage', screenplay: 'reorgPresetGroupScreenplay' } as const;
 
 export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }: { entry: JournalEntry; docId: string | null; host?: DocMenuHost; beforeWrite: () => void; /** no New button stands beside it */ alone?: boolean; extra?: DocMenuExtra[]; /** special ones not to offer: a script that has its Title Page */ without?: SpecialKind[] }) {
@@ -195,7 +198,7 @@ export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }:
                       ))}
                     </div>
                   )}
-                  {GROUPS.filter((g) => PRESETS.some((p) => p.group === g && (p.kind === 'screenplay') === screenplay)).map((g) => (
+                  {groupsFor(menuTypeOf(entry.id)).filter((g) => PRESETS.some((p) => p.group === g && (p.kind === 'screenplay') === screenplay)).map((g) => (
                     <div key={g} className="reorg-dockind-group" data-preset-group={g} role="group" aria-label={t(GROUP_WORD[g])}>
                       <div className="reorg-dockind-grouphead">{t(GROUP_WORD[g])}</div>
                       {PRESETS.filter((p) => p.group === g && presetHere(p.id) && !(p.docKind && keepsKind)).map((p) => {
