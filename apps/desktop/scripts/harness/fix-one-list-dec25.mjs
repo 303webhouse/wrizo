@@ -11,6 +11,7 @@
 //   L9   a press on the count under the Page opens Settings at its Session fold
 //   L10  Nomad keeps its own pop-out
 //   L11  from Pages, a press on the rail's Projects door shows Projects (the list never keeps the first door's tab)
+//   L12  the Project's ⋯ sorts its Pages: by Name (A to Z) and by Words (most first); Last Change brings the newest back to the top
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
@@ -100,6 +101,11 @@ try {
     const sectionMore = await js("!!document.querySelector('[data-onelist] [data-this-project] > li[data-deep] > [data-row-more]')");
     ok('L4 the Page she is on holds Move…, Copy To… and Trash in its ⋯; a Section\'s row has its own ⋯', ['Move…', 'Copy To…', 'Trash'].every((x) => acts.includes(x)) && sectionMore, { acts, sectionMore });
 
+    const names = () => js("[...document.querySelectorAll('[data-onelist] [data-this-project] > li:not([data-deep]) .wz-one-name')].map((e) => e.textContent.trim())");
+    const sortBy = async (word) => { await click('[data-onelist] .wz-one-project [data-row-more]', 400); await js(`(() => { [...document.querySelectorAll('.wz-ctx .wz-ctx-item')].find((x) => x.textContent.trim() === ${JSON.stringify(word)})?.click(); return null; })()`); await sleep(500); return names(); };
+    const byName = await sortBy('Sort by Name'), byWords = await sortBy('Sort by Words'), byChange = await sortBy('Sort by Last Change');
+    ok('L12 the Project\'s ⋯ sorts its Pages: by Name, by Words, and by Last Change again', JSON.stringify(byName) === JSON.stringify(['Counting the Dead at Sea', 'The Ninth Boat']) && JSON.stringify(byWords) === JSON.stringify(['The Ninth Boat', 'Counting the Dead at Sea']) && byChange.length === 2, { byName, byWords, byChange });
+
     await click('[data-onelist] [data-one-find]', 200);
     await app.setText('gull', '[data-onelist] [data-one-find]'); await sleep(600);
     const found = await js("[...document.querySelectorAll('[data-one-found] .wz-one-name')].map((e) => e.textContent.trim())");
@@ -147,7 +153,7 @@ try {
   });
 } catch (e) { console.log('HARNESS ERROR ' + ((e && e.stack) || e)); ok('the walk finished', false, String((e && e.message) || e)); }
 
-const EXPECTED = 11;
+const EXPECTED = 12;
 const bad = checks.filter((c) => !c).length;
 console.log(!bad && checks.length === EXPECTED ? `\nFIX-ONE-LIST VERIFY: PASS (${checks.length} checks)` : `\nFIX-ONE-LIST VERIFY: FAIL - ${bad}/${checks.length} failed (of ${EXPECTED})`);
 process.exit(!bad && checks.length === EXPECTED ? 0 : 1);
