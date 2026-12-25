@@ -134,7 +134,8 @@ export function reduce(s: TrayState, a: TrayAction, shapes: ShapeSet = SHAPES, p
         const id = c.ids[a.i], now = { ...s, pointed: a.i };
         return isKind(s.opened) ? reduce(now, { t: 'pick', kind: s.opened, id }, shapes, pal) : reduce(now, { t: 'paint', press: s.opened === 'set' ? { set: +id } : s.opened === 'skin' ? { skin: id } : { hair: id } }, shapes, pal);
       }
-      return a.i < 0 || a.i >= s.line.length ? s : { ...s, chosen: a.i, pointed: a.i, opened: null };
+      // A SECOND PRESS LETS GO (Fable, Dec 24, 4:53 pm): the one she pressed, pressed again, is not pressed
+      return a.i < 0 || a.i >= s.line.length ? s : { ...s, chosen: a.i === s.chosen ? null : a.i, pointed: a.i, opened: null };
     }
     case 'lock': {
       // a padlock belongs to the picture of a part of the one she pressed; a SHUT one stays on the bar and opens whoever is or isn't pressed

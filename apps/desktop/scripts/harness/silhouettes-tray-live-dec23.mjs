@@ -131,9 +131,12 @@ async function run(app, width, height) {
     const k1 = await bars();
     await app.key('End');
     const k2 = await bars();
-    await app.key('Home'); await app.key('Enter'); await sleep(250);
+    // PARKED (Dec 24, a second press lets go): Home, Enter - the first one is already the one pressed here, and Enter would let them go
+    await app.key('End'); await app.key('Enter'); await sleep(250);
     const k3 = await bars();
-    ok('L6 the sheet is one stop (Tab reaches it), the arrows move a quiet bar (Home, then two to the right: the third), End goes to the last, and Enter presses the one it stands under', k1.point.length === 1 && Math.abs(k1.point[0] - k1.feet[2]) <= 6 && Math.abs(k2.point[0] - k2.feet[11]) <= 6 && k3.bar.length === 1 && Math.abs(k3.bar[0] - k3.feet[0]) <= 6, { k1, k2, k3 });
+    await app.key('Enter'); await sleep(250);
+    const k4 = await bars();
+    ok('L6 the sheet is one stop (Tab reaches it), the arrows move a quiet bar (Home, then two to the right: the third), End goes to the last, Enter presses the one it stands under, and Enter again lets them go', k1.point.length === 1 && Math.abs(k1.point[0] - k1.feet[2]) <= 6 && Math.abs(k2.point[0] - k2.feet[11]) <= 6 && k3.bar.length === 1 && Math.abs(k3.bar[0] - k3.feet[11]) <= 6 && k4.bar.length === 0, { k1, k2, k3, k4 });
   } else ok('L6 the sheet is one stop (Tab reaches it)', false, { stops });
 
   // L7

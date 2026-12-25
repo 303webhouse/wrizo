@@ -135,6 +135,8 @@ async function checks(src) {
   ok('J4 the arrow brings the twelve before with her still pressed: in her own place if she stood there, else first', J(back1.line) === J(s0.line) && back1.chosen === 4 && back2.chosen === 0 && back2.line.length === 12 && J(back2.line[0]) === J(jlater.line[7]) && J(back2.line.slice(1)) === J(s0.line.slice(0, 11)), { c: [back1.chosen, back2.chosen] });
   const bare = ({ colours, ...r }) => r;
   ok('J5 the one she pressed stands on the large sheet: with nobody pointed at it is her; pointing at another tries that one; pointing away brings her back', J(T.triedOf(jp)) === J(bare(s0.line[4])) && J(T.triedOf(R(jp, { t: 'point', i: 2 }))) === J(bare(s0.line[2])) && J(T.triedOf(R(R(jp, { t: 'point', i: 2 }), { t: 'point', i: null }))) === J(bare(s0.line[4])) && T.triedOf(s0) === null);
+  const twice = R(jp, { t: 'press', i: 4 }), another = R(jp, { t: 'press', i: 2 }), byKey = R(R(jp, { t: 'point', i: 4 }), { t: 'enter' });
+  ok('J6 a second press lets go (by pointer or by Enter); a press on another takes that one; let go, she tries nobody on once pointed away, and Roll Again throws twelve new', twice.chosen === null && another.chosen === 2 && byKey.chosen === null && T.triedOf(R(twice, { t: 'point', i: null })) === null && J(R(twice, { t: 'roll' }).line[0]) !== J(s0.line[4]), { a: twice.chosen, b: another.chosen });
   const ms = []; for (let i = 0; i < 31; i++) { const t0 = performance.now(); R(s0, { t: 'roll' }); ms.push(performance.now() - t0); } ms.sort((a, b) => a - b);
   ok('T1 a throw through the tray takes under 10 ms (the median of 31)', ms[15] < 10, Math.round(ms[15] * 10) / 10);
   return out;
@@ -181,6 +183,7 @@ const MUTANTS = [
   ['In Black keeps the colours\' choices', mut('opened: s.colour && s.opened !== null && !isKind(s.opened) ? null : s.opened', 'opened: s.opened'), /^I8\b/],
   ['the arrows walk twelve in the choices', mut('const n = s.opened !== null && s.chosen !== null ? choicesOf(s, shapes, pal)?.ids.length ?? s.line.length : s.line.length;', 'const n = s.line.length;'), /^I7\b/],
   ['Any World lets nothing go', mut("return atOnce({ ...s, worlds: '', locks: locksFor(null, s.locks, shapes), released: [] }, shapes, pal);", 'return s;'), /^I9\b/],
+  ['a second press does nothing', mut('chosen: a.i === s.chosen ? null : a.i', 'chosen: a.i'), /^J6\b/],
   ['a shut padlock cannot be opened with nobody pressed', mut('if (s.chosen === null && s.locks[a.kind] === undefined) return s;', 'if (s.chosen === null) return s;'), /^J1\b/],
   ['a world does not roll', mut('if (quiet(n, shapes)) return n;', 'return n;'), /^J2\b/],
   ['a world rolls her away', mut('line: held ? [held, ...line.slice(0, line.length - 1)] : line', 'line: line'), /^J2\b/],
