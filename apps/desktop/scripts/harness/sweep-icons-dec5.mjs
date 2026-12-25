@@ -129,8 +129,11 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     // PARKED (EXPORT, Dec 25: the Text tab is the Text menu (menu-review brief, piece B): the Actions icons and Find left it). As the lines stood, verbatim:
     //   ok(`F3 [${name}] pressed, it opens the finder with its field ready`, pressed && finder.field && finder.focused, { pressed, finder });
     const p3 = await press("document.querySelector('.reorg-top-search')", 900);
-    const fdr = await ev("(() => { const i = document.querySelector('[data-search-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
-    ok('F3 [' + name + '] [successor] pressed, it opens the finder with its field ready', p3 && fdr.field && fdr.focused, { p3, fdr });
+    // PARKED (EXPORT, Dec 25: the top row's Search opens the box, "Find or Do" (piece J)). As the lines stood, verbatim:
+    //   const fdr = await ev("(() => { const i = document.querySelector('[data-search-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
+    //   ok('F3 [' + name + '] [successor] pressed, it opens the finder with its field ready', p3 && fdr.field && fdr.focused, { p3, fdr });
+    const fdr = await ev("(() => { const i = document.querySelector('[data-find-q]'); return { field: !!i, focused: !!i && document.activeElement === i }; })()");
+    ok('F3 [' + name + '] [successor 2] pressed, it opens Find or Do with its field ready', p3 && fdr.field && fdr.focused, { p3, fdr });
     await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
     await sleep(600);

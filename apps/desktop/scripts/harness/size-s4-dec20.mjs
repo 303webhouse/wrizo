@@ -98,7 +98,13 @@ try {
         await ev(`(() => { const c = document.querySelector('[data-text-fold-body="pagesetup"] [data-switch="headers"][aria-checked="false"]'); if (c) c.click(); return !!c; })()`);
         await sleep(500);
         await click('.wz-tutor-grip', 900);
-        await click('.reorg-search-door input', 700);
+        // PARKED (EXPORT, Dec 25: the fields in the menus are gone (piece J); Search is the one box, and the old panel opens by its "Find and Replace"). As it stood, verbatim:
+        //   await click('.reorg-search-door input', 700);
+        await click('.reorg-top [data-top-search]', 700);
+        await ev("(() => { const i = document.querySelector('[data-find-q]'); if (i) i.focus(); return !!i; })()");
+        await app.cdp('Input.insertText', { text: 'replace' }); await sleep(500);
+        await click('[data-find-or-do] [data-find-row="replace"]', 900);
+        await ev("(() => { const t = document.querySelector('[data-search-menu] [data-replace-toggle]'); if (t && t.getAttribute('aria-expanded') === 'true') t.click(); return true; })()"); await sleep(300);
         const page0 = await ev(READ(PROBES.filter((p) => p[2] === 'page' && true).map((p) => [p[0], p[1]])));
         // the add box lives in the face list: open the list, press "Add a font", read the box, shut it again (the page and the other reads are as they were)
         await click('.wz-type-face', 500); await click('.wz-type-add', 500);
