@@ -129,7 +129,7 @@ export async function walk(theme, look, NAME, size) {
           await press('.wz-popout input[type="text"]', 100); await app.type('Unlucky');
           await press('.wz-popout input[type="email"]', 100); await app.type(email);
           await press('.wz-popout input[type="password"]', 100); await app.type(PASS);
-          if (await ev("document.querySelectorAll('.wz-popout input[type=\\"text\\"], .wz-popout .wz-fieldcol input').length > 3")) { await press('.wz-popout .wz-fieldcol input:nth-child(4)', 100); await app.type(INVITE); }
+          if (await ev("document.querySelectorAll('.wz-popout .wz-fieldcol input').length > 3")) { await press('.wz-popout .wz-fieldcol input:nth-child(4)', 100); await app.type(INVITE); }
           await press('.wz-adult-box', 100);
           await press('.wz-popout button[type="submit"]', 4000);
           saw('signed in', await me());
