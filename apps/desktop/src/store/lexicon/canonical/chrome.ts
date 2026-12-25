@@ -540,7 +540,7 @@ export const CANONICAL_CHROME = {
   importFileFrontMatter: 'the front matter at the top',
   importFileHeld: '{name} is ready. Choose where it goes.',
   importFileOpen: 'Open a File',
-  importFileTypes: 'Word, Markdown, Plain Text',
+  importFileTypes: 'Word, Markdown, Plain Text, Web Page',
   importFileDrop: 'Or drop it anywhere on this screen.',
   importFileDropNow: 'Drop it here',
   importFileReading: 'Reading {name}…',

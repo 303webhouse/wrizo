@@ -13,6 +13,8 @@
 //   D11 a 600 MB trap is refused quickly, whether the zip says the size or lies about it
 //   D12 story.md: the same story from Markdown; with its picture opened beside it the Figure comes, alone the words come and the picture is counted
 //   D13 story.txt: plain text with no blank lines, list marks typed: the chapters by their lines
+//   D14 story.html (LibreOffice's web page): the same story, its notes, table, picture, lists and looks; header, footer, text box and comments stay behind
+//   D15 the habits of Google Docs' and Word's web pages (classes, sibling lists, page breaks, notes, typed marks, tracked words), and a page that asks for things: nothing is asked, the words come
 // Run: node scripts/harness/import-file-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn). IMPORT_SRC=<a src folder> reads another tree's code (the red run).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,6 +22,7 @@ import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { parseXml } from '../mini-xml.mjs';
+import { parseHtml } from '../mini-html.mjs';
 
 const require = createRequire(import.meta.url);
 const ts = require('typescript');
@@ -27,7 +30,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const FIX = path.join(HERE, 'fixtures', 'import');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13'];
+const NAMES = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13', 'D14', 'D15'];
 const checks = new Map();
 const ok = (name, pass, detail) => { checks.set(name, !!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 900))); };
 const check = async (name, run) => { try { await run(); } catch (e) { ok(name, false, String((e && e.message) || e)); } };
@@ -239,6 +242,46 @@ await check('D12', async () => {
 await check('D13', async () => {
   const plan = await openAny('story.txt'), names = plan.sections.map((s) => s.name), words = plan.sections.flatMap((s) => view(s).lines).join('\n');
   ok('D13', J(names) === J(expected['story.txt'].sections) && words.includes('slowly') && words.includes('Monday'), { names, start: words.slice(0, 300) });
+});
+
+const webPage = async (name, bytes) => P.planImport(await O_.readDraft(name, bytes ?? bytesOf(name), { parse: parseXml, parseHtml }), name);
+await check('D14', async () => {
+  // LibreOffice's web page keeps a deleted word with no mark at all, so no reader can take "slowly" out: the line stands as the file has it
+  const want = J(expected['story.html']).replace('at last she wrote it down.', 'at last slowly she wrote it down.'), plan = await webPage('story.html'), v = against(plan, JSON.parse(want)), n = notesOf(v);
+  const w = expected['story.html'];
+  const notes = J(n.footnotes) === J(w.footnotes) && J(n.endnotes) === J(w.endnotes);
+  const lists = v.bullets === w.lists.bullets && v.numbered.length === w.lists.numbered && v.numbered[0] === w.lists.numberedStartsAt;
+  const looks = Object.entries(w.styles).every(([k, list]) => list.every((s) => v.looks[k].includes(s))) && !v.looks.bold.includes('What She Kept');
+  const pics = plan.sections.flatMap((s) => s.pictures), pic = pics[0];
+  const picture = pics.length === 1 && pic.type === 'image/png' && pic.w === 302 && pic.h === 189 && pic.data.length > 1000 && pic.alt === '';
+  const behind = sorted(behindOf(plan)) === sorted({ comments: 2, footers: 1, headers: 1, textBoxes: 1 });
+  ok('D14', v.wrong.length === 0 && notes && lists && looks && plan.tables === w.tables && picture && behind, { wrong: v.wrong, notes: n, bullets: v.bullets, numbered: v.numbered, looks: v.looks, pics: pics.map((p) => [p.type, p.w, p.h, p.alt]), tables: plan.tables, behind: plan.behind });
+});
+await check('D15', async () => {
+  const google = `<html><head><meta charset="utf-8"><style type="text/css">.c1{font-weight:700}.c2{font-style:italic}.c3{text-align:center}.c0{color:#000000}</style></head><body class="c0">
+<p class="c3 title"><span class="c1">The Tide Table</span></p><hr style="page-break-before:always;display:none;"><h1 id="h.a"><span>Chapter One</span></h1>
+<p><span>The boats came </span><span class="c2">one by one</span><span>.</span><sup><a href="#ftnt1" id="ftnt_ref1">[1]</a></sup><sup><a href="#cmnt1" id="cmnt_ref1">[a]</a></sup></p>
+<ul class="lst-kix_a-0 start"><li><span>a lamp</span></li></ul><ul class="lst-kix_a-1 start"><li><span>its key</span></li></ul><ol class="lst-kix_b-0 start" start="3"><li><span>Bring the lamp.</span></li></ol>
+<hr style="page-break-before:always;display:none;"><p><span>Epilogue</span></p><p><span>The end.</span></p>
+<div><p><a href="#ftnt_ref1" id="ftnt1">[1]</a><span>&nbsp;He says so himself.</span></p></div><div><p><a href="#cmnt_ref1" id="cmnt1">[a]</a><span>Is it?</span></p></div></body></html>`;
+  const word = `<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta http-equiv=Content-Type content="text/html; charset=windows-1252"><meta name=Generator content="Microsoft Word 15">
+<style><!-- p.MsoNormal {margin:0in} --></style></head><body lang=EN-US><div class=WordSection1>
+<h1>Chapter One</h1><p class=MsoNormal>Caf\u00e9 by the water.<a style='mso-footnote-id:ftn1' href="#_ftn1" name="_ftnref1" title=""><span class=MsoFootnoteReference><![if !supportFootnotes]>[1]<![endif]></span></a><o:p></o:p></p>
+<p class=MsoListParagraphCxSpFirst style='text-indent:-18.0pt;mso-list:l0 level1 lfo1'><![if !supportLists]><span style='mso-list:Ignore'>&middot;<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp; </span></span><![endif]>a lamp<o:p></o:p></p>
+<p class=MsoListParagraphCxSpLast style='margin-left:1.0in;text-indent:-18.0pt;mso-list:l0 level2 lfo1'><![if !supportLists]><span style='mso-list:Ignore'>o<span>&nbsp;&nbsp;</span></span><![endif]>its key<o:p></o:p></p>
+<p class=MsoNormal><o:p>&nbsp;</o:p></p><span style='font-size:11pt'><br clear=all style='mso-special-character:line-break;page-break-before:always'></span>
+<p class=MsoNormal>Chapter Two</p><p class=MsoNormal>They <span class=msoDel><del cite="mailto:x" datetime="2026-12-01T10:00">never </del></span><span class=msoIns><ins cite="mailto:x" datetime="2026-12-01T10:00">always </ins></span>came.</p></div>
+<div style='mso-element:footnote-list'><![if !supportFootnotes]><br clear=all><hr align=left size=1 width="33%"><![endif]><div style='mso-element:footnote' id=ftn1><p class=MsoFootnoteText><a href="#_ftnref1" name="_ftn1" title=""><span class=MsoFootnoteReference>[1]</span></a> It is.<o:p></o:p></p></div></div></body></html>`;
+  const asks = `<html><head><script>var gone = 'not words';</script><link rel="stylesheet" href="https://example.com/a.css"></head><body onload="x()"><p onclick="y()">Words <img src="https://example.com/p.png" alt=""> stay.</p><iframe src="https://example.com/"></iframe><p style="display:none">unseen</p></body></html>`;
+  const g = await webPage('g.html', new TextEncoder().encode(google)), gv = against(g, { sections: [{ name: null, lines: ['The Tide Table'] }, { name: 'Chapter One', lines: ['The boats came one by one.', 'a lamp', 'its key', 'Bring the lamp.'] }, { name: 'Epilogue', lines: ['The end.'] }] });
+  const gText = g.sections.map((s) => s.text).join('\n');
+  const gOk = gv.wrong.length === 0 && J(notesOf(gv)) === J({ footnotes: ['He says so himself.'], endnotes: [] }) && gv.looks.italic.includes('one by one') && gv.looks.bold.includes('The Tide Table')
+    && gv.bullets === 2 && gv.numbered[0] === 3 && /\n\t-\+? its key/.test(gText) && /^(># |>< # |# >< )/.test(g.sections[0].text) && sorted(behindOf(g)) === sorted({ comments: 1 });
+  const w = await webPage('w.html', new Uint8Array(Buffer.from(word, 'latin1'))), wv = against(w, { sections: [{ name: 'Chapter One', lines: ['Café by the water.', 'a lamp', 'its key'] }, { name: 'Chapter Two', lines: ['They always came.'] }] });
+  const wOk = wv.wrong.length === 0 && J(notesOf(wv)) === J({ footnotes: ['It is.'], endnotes: [] }) && wv.bullets === 2 && w.tracked === true && J(behindOf(w)) === '{}';
+  const a = await webPage('a.html', new TextEncoder().encode(asks)), av = against(a, { sections: [{ name: null, lines: ['Words stay.'] }] });
+  const aOk = av.wrong.length === 0 && sorted(behindOf(a)) === sorted({ hiddenText: 1, linkedPictures: 1, objects: 1 }) && !a.sections[0].text.includes('not words');
+  ok('D15', gOk && wOk && aOk, { google: [gOk, gv.wrong, g.sections.map((s) => s.text), notesOf(gv), g.behind], word: [wOk, wv.wrong, w.sections.map((s) => s.text), notesOf(wv), w.behind], asks: [aOk, av.wrong, a.behind] });
 });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;

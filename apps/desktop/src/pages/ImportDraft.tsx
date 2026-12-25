@@ -25,7 +25,7 @@ import type { JournalEntry } from '../types';
 // IMPORT A DRAFT OPENS A FILE (EXPORT; Fable's import-file-brief-dec24.md): the same door takes a file, chosen or dropped anywhere on the screen. The paste box stays as it was, below. The readers and the
 // plan screen (pages/ImportFile.tsx) load only when she opens a file, so the list of endings the chooser asks for is written here too (store/importFile/open.ts holds the readers' own).
 const ImportFile = lazy(() => import('./ImportFile'));
-const ACCEPT = '.docx,.docm,.dotx,.doc,.md,.markdown,.mdown,.mkd,.txt,.text,image/png,image/jpeg,image/webp,image/gif';
+const ACCEPT = '.docx,.docm,.dotx,.doc,.md,.markdown,.mdown,.mkd,.txt,.text,.html,.htm,.xhtml,image/png,image/jpeg,image/webp,image/gif';
 
 type ImportKind = Extract<NonNullable<JournalEntry['pageType']>, 'manuscript' | 'research' | 'note'>;
 export const KIND_CHOICES: { key: ImportKind; label: DeskTermId; hint: DeskTermId }[] = [

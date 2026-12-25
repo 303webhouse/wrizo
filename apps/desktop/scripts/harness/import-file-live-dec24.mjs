@@ -13,6 +13,7 @@
 //   F12 a 150,000-word novel: read and made quickly, with a line showing how far
 //   F13 Escape closes the window and the screen is as it was; Back returns her to her Page
 //   F14 the four looks at 2560 and at 1366: the whole foot on screen
+//   F15 story.html, read by the browser's own page reader: the chapters as the Word file's, its table and picture, and what stays behind
 //   F0  every page and control was reached
 // Run: node scripts/harness/import-file-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -29,7 +30,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fix = (name) => path.join(HERE, 'fixtures', 'import', name);
 const EXPECTED = JSON.parse(fs.readFileSync(fix('expected.json'), 'utf8'));
-const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F0'];
+const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  :: ' + c.detail.slice(0, 900)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -125,7 +126,7 @@ await withHarness(async (app) => {
   await sleep(200);
   const pasteOn = await ev("document.querySelector('.import-go')?.disabled === false");
   await frame('import-door-machina-2560');
-  ok('F1 the door: Open a File with its kinds and the drop line, and the paste box as before', screen.open === 'Open a File' && screen.types === 'Word, Markdown, Plain Text' && /Or drop it anywhere on this screen\./.test(screen.drop ?? '') && screen.input && screen.box && screen.go === true && screen.framed && pasteOn, { screen, pasteOn });
+  ok('F1 the door: Open a File with its kinds and the drop line, and the paste box as before', screen.open === 'Open a File' && screen.types === 'Word, Markdown, Plain Text, Web Page' && /Or drop it anywhere on this screen\./.test(screen.drop ?? '') && screen.input && screen.box && screen.go === true && screen.framed && pasteOn, { screen, pasteOn });
 
   // F2, F3, F4: story.docx into her Project: a new Doc, then taken back
   const want = EXPECTED['story.docx'];
@@ -195,6 +196,28 @@ await withHarness(async (app) => {
   ok('F8 story.md with its picture beside it, and story.txt: their chapters',
     J(mdPlan?.sections.map((s) => s[0])) === J(names(EXPECTED['story.md'])) && /1 picture/.test((mdPlan?.yours ?? []).join(' ')) && /1 table/.test((mdPlan?.yours ?? []).join(' ')) && (mdPlan?.behind ?? []).length === 0
     && J(txt2?.sections.map((s) => s[0])) === J(['Before the first chapter', ...EXPECTED['story.txt'].sections.slice(1)]), { md: mdPlan, txt: txt2 });
+
+  // F15: a web page, read by the browser's own page reader (the box's check uses a stand-in)
+  ids = await boot();
+  const beforeWeb = await store();
+  await scoped(ids.auto);
+  await give(fix('story.html'));
+  await planReady('html plan');
+  const webPlan = await readPlan();
+  await frame('import-plan-html-machina-2560');
+  await makeNow('html made');
+  const web = await store();
+  const webDoc = web.projects.find((p) => !p.deletedAt && !beforeWeb.projects.some((b) => b.id === p.id));
+  const webSecs = webDoc ? inProject(web, webDoc.id) : [];
+  const wordsOf = (p) => (p?.sections ?? []).map((s) => s[1]);
+  const [wordFile, webFile] = [wordsOf(plan), wordsOf(webPlan)];
+  ok('F15 story.html: the chapters as the Word file has them, its table and picture, and what stays behind',
+    J(webPlan?.sections.map((s) => s[0])) === J(names(EXPECTED['story.html'])) && J(webPlan?.behind) === J(['2 comments', '1 text box', 'the header and footer'])
+    && webFile[1] === wordFile[1] && webFile[2] === wordFile[2] && webFile[3] === wordFile[3] + 1 && webSecs.length === 4
+    && webSecs.some((e) => e.text.includes('| Monday |')) && webSecs.filter((e) => /\(file:[a-z0-9]+\)/.test(e.text)).length === 1 && webSecs.some((e) => e.text.includes('[^e1]'))
+    && webSecs.some((e) => e.text.includes('What She Kept') && !e.text.includes('**What She Kept**')), { plan: webPlan, word: wordFile, made: webSecs.map((e) => e.text.slice(0, 80)) });
+  await press('[data-file-undo]', 600);
+  await close();
 
   // F9: files that cannot come in
   const trapFile = await trap();
