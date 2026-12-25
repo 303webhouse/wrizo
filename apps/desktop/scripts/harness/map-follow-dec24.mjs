@@ -13,6 +13,8 @@
 //   F11 with reduced motion the whole road stands at once while Play steps
 //   F12 at 1366 the road stands inside the Map
 //   F13 in every theme the road has an ink of its own, the line under the Map can be read (4.5 to 1), and the followed and the lit rows show
+//   F14 where a ring stands the place's name stands clear of it, and goes back where it was when the road is put away
+//   F15 in every theme the followed row's mark can be told from its row in the drawn picture (3 to 1)
 // The frames go to $RUNNER_TEMP/suite/map-follow-dec24. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-follow-dec24.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -52,6 +54,19 @@ const READABLE = `(() => { const rgb = (c) => { const n = (c.match(/[\\d.]+/g) |
   return { stroke: getComputedStyle(leg).stroke, ink, under, ground: rgb(under)[3] === 0 ? 'clear' : 'filled', contrast: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10,
     row: !!row && getComputedStyle(row).boxShadow !== 'none', lit: !!lit && getComputedStyle(lit).boxShadow !== 'none' }; })()`;
 // how many of two saved pictures' points differ, on a copy a tenth their width
+// how far each stop's name keeps from its ring (the outer one where people meet), in screen points; under 0, the ring lies over it
+const CLEAR = `[...document.querySelectorAll('[data-follow-stops] [data-follow-stop]')].map((g) => { const name = document.querySelector('.wz-place[data-box-id="' + g.dataset.followStop + '"] .wz-place-name');
+  const rings = [...g.querySelectorAll('circle.wz-follow-ring')].map((c) => c.getBoundingClientRect()); if (!name || !rings.length) return { id: g.dataset.followStop, gap: -99 };
+  const r = name.getBoundingClientRect(), ring = rings.reduce((a, b) => (b.width > a.width ? b : a)), cx = ring.left + ring.width / 2, cy = ring.top + ring.height / 2, top = r.top + r.height * 0.12, bottom = r.bottom - r.height * 0.12;
+  return { id: g.dataset.followStop, gap: Math.round((Math.hypot(Math.max(r.left, Math.min(cx, r.right)) - cx, Math.max(top, Math.min(cy, bottom)) - cy) - ring.width / 2) * 10) / 10 }; })`;
+const NAMES = `[...document.querySelectorAll('[data-world-panel="map"] .wz-place-name')].map((n) => { const r = n.getBoundingClientRect(); return [n.textContent, Math.round(r.left), Math.round(r.top)]; })`;
+// the followed row's mark as it was drawn: the strongest of its first ten points against the row's own ground at its far end, read from the screenshot, so that any way of drawing it counts
+const MARKED = (png) => `(async () => { const row = document.querySelector('.wz-world-row[data-followed]'); if (!row) return 0; const r = row.getBoundingClientRect();
+  const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,${png}')).blob()), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; const x = c.getContext('2d'); x.drawImage(bmp, 0, 0);
+  const lum = (px, py) => [...x.getImageData(Math.round(px), Math.round(py), 1, 1).data].slice(0, 3).map((v) => { const u = v / 255; return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const at = r.top + r.height / 2, ground = lum(r.right - 4, at); let best = 1;
+  for (let i = 1; i < 10; i += 1) { const l = lum(r.left + i, at); best = Math.max(best, (Math.max(l, ground) + 0.05) / (Math.min(l, ground) + 0.05)); }
+  return Math.round(best * 10) / 10; })()`;
 const DIFFER = (a, b) => `(async () => { const get = async (blob) => { const bmp = await createImageBitmap(blob), c = document.createElement('canvas'); c.width = 300; c.height = 188; const x = c.getContext('2d'); x.drawImage(bmp, 0, 0, 300, 188); return x.getImageData(0, 0, 300, 188).data; };
   const p = await get(window.__pics[${a}]), q = await get(window.__pics[${b}]); let n = 0; for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 30) n += 1; return n; })()`;
 
@@ -95,6 +110,7 @@ await withHarness(async (app) => {
   const before = await stored();
   await press(who('maren'), 900);
   await soft("!!document.querySelector('[data-world-panel=\"map\"] [data-follow-door]')", 8000);
+  const names0 = await ev(NAMES);
   const door = await ev("(() => { const b = document.querySelector('[data-world-panel=\"map\"] > .wz-world-head [data-follow-door]'); return b && { label: b.getAttribute('aria-label'), tip: b.dataset.tip }; })()");
   ok('F2 Maren chosen: one mark on the Map’s head, named for her', door?.label === 'Follow Maren Oake' && door?.tip === 'Follow Maren Oake' && (await ev("document.querySelectorAll('[data-follow-door]').length")) === 1, J(door));
 
@@ -139,6 +155,7 @@ await withHarness(async (app) => {
     two.stops.light?.names.includes('Maren Oake') && two.stops.ford?.names.includes('Tam Reed') && !!rows[0] && !!rows[1] && rows[0] !== rows[1], J({ two, rows }));
   await app.mouseMove(5, 5); await sleep(400);
   await shot('two-roads-2560');
+  const gaps = await ev(CLEAR);
 
   // F8: a picture saved while they stand carries them
   const had = await pictured();
@@ -153,6 +170,8 @@ await withHarness(async (app) => {
   await press('[data-map-look-door]', 400);
   const after = await stored();
   ok('F9 Escape takes it all away and the store is the same, byte for byte', gone.legs.length === 0 && Object.keys(gone.stops).length === 0 && gone.line === null && gone.off === null && before === after, J({ gone, same: before === after, lengths: [before.length, after.length] }));
+  const names1 = await ev(NAMES);
+  ok('F14 where a ring stands the place’s name stands clear of it, and goes back when the road is put away', gaps.length === 3 && gaps.every((g) => g.gap >= 0) && names0.length === 3 && J(names0) === J(names1), J({ gaps, names0, names1 }));
 
   // F10: from her own screen
   await press('[data-world-card="maren"] .wz-world-portrait', 1800);
@@ -189,22 +208,24 @@ await withHarness(async (app) => {
 
   // F13: every theme
   await app.emulateDpr(1, 2560, 1250);
-  const seen = {};
+  const seen = {}, marks = {};
   for (const theme of ['machina', 'flux', 'nomad', 'plateau']) {
     await ev(`localStorage.setItem('wrizo-theme', '${theme}'); null`); await world();
     await press(who('maren'), 900); await press('[data-follow-door]', 1500);
     await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length >= 2", 8000);
     await press('[data-follow-play]', 300); await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length === 1", 6000); await key(' ', 'Space', 32); await app.mouseMove(5, 5); await sleep(500);   // stopped at the second stop: at the first no way is drawn yet (Fable, Dec 24)
     seen[theme] = await ev(READABLE);
+    marks[theme] = await ev(MARKED(await app.screenshot()));
     await shot(`theme-${theme}-2560`);
     if (theme === 'machina') { await press(who('tam'), 1500); await app.mouseMove(5, 5); await sleep(600); await shot('two-roads-machina-2560'); }
   }
   const poor = Object.entries(seen).filter(([, v]) => !v || v.stroke === 'none' || v.ground === 'clear' || !(v.contrast >= 4.5) || !v.row || !v.lit);
   ok('F13 in every theme the road has an ink of its own, its line can be read, and the followed and lit rows show', Object.keys(seen).length === 4 && poor.length === 0, J(seen));
+  ok('F15 in every theme the followed row’s mark can be told from its row', Object.keys(marks).length === 4 && Object.values(marks).every((v) => v >= 3), J(marks));
 
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
 const failed = checks.filter((c) => !c.pass).length;
-console.log(failed || checks.length !== 13 ? `MAP-FOLLOW VERIFY: FAIL (${failed} of ${checks.length})` : `MAP-FOLLOW VERIFY: PASS (${checks.length} checks)`);
-process.exit(failed || checks.length !== 13 ? 1 : 0);
+console.log(failed || checks.length !== 15 ? `MAP-FOLLOW VERIFY: FAIL (${failed} of ${checks.length})` : `MAP-FOLLOW VERIFY: PASS (${checks.length} checks)`);
+process.exit(failed || checks.length !== 15 ? 1 : 0);
