@@ -977,6 +977,8 @@ export function BoardEditor({ id }: { id: string }) {
   // New page card: a real loose page, pinned here in one act; the pin is APPENDED to this component's live boxes (never replaced by the store's copy), so the unmount save neither erases it nor drops unsaved cards [BoardEditor §33]
   const onAddPageCard = () => {
     const page = createLooseHomePage();
+    // made from a Board of a Project, it is that Project's (Fable, Dec 25, 10:55)
+    if (project) saveJournalEntry({ ...page, projectId: project.id, origin: 'project' });
     // PW1 S3 — BOARD-SIDE: the writer pressed a door ON THIS CANVAS asking for
     // a card here, so the card appears here. Arrangement they authored.
     const updated = pinPageToBoard(page.id, id, { display: true });

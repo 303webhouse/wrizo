@@ -5,6 +5,7 @@
 //   P4  filing that Page into a Project takes its Board with it; back to the Shelf, the Board goes back too
 //   P5  a Board she has put somewhere else herself stays there when its Page moves
 //   P6  a Board she has named keeps her name
+//   P7  A Page on a Board of a Project: + New Page makes a Page of that Project; on a Board in none, a Page in none
 //   C0  every page and control was reached
 // Run (from apps/desktop; the Actions harness, or a box turn):  node scripts/harness/page-board-dec25.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -12,7 +13,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const NAMES = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'C0'];
+const NAMES = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'C0'];
 let fails = 0, count = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  -- ${J(got)}`}`); };
 
@@ -74,11 +75,22 @@ await withHarness(async (app) => {
   await ev(`window.wrizoCreateJournalPage({ id: 'pb-named', text: 'The crossing', source: 'page', origin: 'project', projectId: ${J(doc)} }); window.wrizoFlushNow(); null`);
   const c = await boardOf('pb-named', 'the third Page');
   const seat = await ev("(() => { const s = document.querySelector('[data-top-name=\"board\"]'); const b = s?.querySelector('button'); const r = (b || s)?.getBoundingClientRect(); const h = r ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null; const nav = s?.closest('nav'); return JSON.stringify({ html: s?.outerHTML.slice(0, 400), r: r && [r.left, r.top, r.width, r.height].map(Math.round), hit: h && (h.tagName + '.' + h.className), fit: nav?.getAttribute('data-fit') }); })()");
+  await app.key('Escape'); await sleep(500);   // the new Board's first Card stands open over the top row (piece H): shut it
   await press('[data-top-name="board"] button', 'the Board\'s name', 500);
   await app.type('Ferry plan'); await app.key('Enter'); await sleep(900);
   const named = { stored: c.board ? await entry(c.board.id) : null, shown: await onBoard() };
   ok('P6 a Board she has named keeps her name', named.stored?.text === 'Ferry plan' && named.shown.name === 'Ferry plan', { named, seat });
 
+  const newFrom = async (boardId, what) => {
+    await go(boardId); await app.key('Escape'); await sleep(300);
+    const before = await ev("JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').map((e) => e.id)");
+    await press('[data-board-edge="page"]', `A Page on ${what}`, 700); await press('[data-place-new]', `+ New Page on ${what}`, 2000);
+    await ev('window.wrizoFlushNow(); null');
+    return ev(`JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').filter((e) => !${J(before)}.includes(e.id) && e.pageType !== 'board').map((e) => ({ id: e.id, projectId: e.projectId ?? null }))`);
+  };
+  await ev(`window.wrizoCreateJournalPage({ id: 'pb-bd', text: 'Plot', pageType: 'board', source: 'page', origin: 'project', projectId: ${J(doc)}, createdAt: '2026-04-01T00:00:00.000Z', boxes: [{ id: 'k', kind: 'text', text: 'A Card', x: 0.1, y: 0.1, w: 0.18, h: 0.1, z: 1 }] }); window.wrizoCreateJournalPage({ id: 'pb-bl', text: 'Loose ideas', pageType: 'board', source: 'page', origin: 'loose', projectId: null, createdAt: '2026-04-01T00:00:00.000Z', boxes: [{ id: 'k', kind: 'text', text: 'A Card', x: 0.1, y: 0.1, w: 0.18, h: 0.1, z: 1 }] }); window.wrizoFlushNow(); null`);
+  const inOne = await newFrom('pb-bd', 'a Board of a Project'), inNone = await newFrom('pb-bl', 'a loose Board');
+  ok('P7 A Page, + New Page: from a Board of a Project the new Page is that Project\'s; from a loose Board it is in none', inOne.length === 1 && inOne[0].projectId === doc && inNone.length === 1 && inNone[0].projectId === null, { inOne, inNone });
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
 
