@@ -4,6 +4,7 @@ import { useDeskLexicon } from '../store/deskLexicon';
 import { flushNow, getJournalEntry } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
 import { storyBible, type BibleRow, type StoryBible as Bible } from '../store/storyBible';
+import { nameKey } from '../store/cardNames';
 import { addBibleCard, bibleBoards, bibleNames, bibleProjectTitle, takeFirstName } from '../store/storyBibleStore';
 import { useFileUrl } from '../store/useFileUrl';
 import { KeptFigure } from './KeptFigure';
@@ -74,6 +75,16 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
     setDraft('');
     count();
   };
+  // THE NAMES ALREADY IN THE SCRIPT (piece C; MOBILE-B, Dec 25): a name with no Card stands here with a +, and the press makes the Card. Nothing is made until she presses
+  const carded = new Set([...bible.characters, ...bible.otherCharacters, ...bible.locations, ...bible.otherLocations, ...bible.houses].flatMap((r) => [r.name, ...r.as, ...(r.offer ? [r.offer.cue] : [])]).map(nameKey));
+  const inScript = bibleNames(entryId);
+  const waiting = (kind: 'person' | 'place') => [...new Set((kind === 'person' ? inScript.characters : inScript.locations).map((n) => n.name))].filter((n) => !carded.has(nameKey(n)));
+  const make = (kind: 'person' | 'place', name: string) => {
+    const made = addBibleCard(entryId, kind, asName(name), t);
+    if (!made) return;
+    setSaid(t(made.made ? 'storyBibleAddedNew' : 'storyBibleAdded').replace('{board}', () => made.boardName));
+    count();
+  };
   // Enter adds (not while an input method is still composing her word); Escape puts the box away without shutting the menu
   const boxKey = (e: KeyboardEvent) => {
     if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); add(); }
@@ -108,7 +119,17 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
           <input className="wz-sb-input" autoFocus aria-label={addWord} placeholder={t('storyBibleName')} value={draft} maxLength={60} onChange={(e) => setDraft(e.target.value)} onKeyDown={boxKey} onPaste={wall} onDrop={wall} />
         </div>
       )}
-      {rows.length > 0 ? list(rows) : rest.length === 0 && <p className="wz-sb-empty" data-sb-empty="">{none}</p>}
+      {rows.length > 0 ? list(rows) : rest.length === 0 && waiting(kind).length === 0 && <p className="wz-sb-empty" data-sb-empty="">{none}</p>}
+      {waiting(kind).length > 0 && (
+        <ul className="wz-sb-list wz-sb-waiting">
+          {waiting(kind).map((n) => (
+            <li key={n} data-sb-waiting={n}>
+              <span className="wz-sb-card"><span className="wz-sb-main"><span className="wz-sb-line"><span className="wz-sb-name">{asName(n)}</span></span></span></span>
+              <button type="button" className="wz-sb-add" data-sb-make={n} aria-label={`${addWord}: ${asName(n)}`} title={addWord} onMouseDown={holdFocus} onClick={() => make(kind, n)}>+</button>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
   const fold = (name: 'houses' | 'more', title: string, open_: boolean, set: (v: boolean) => void, rows: BibleRow[], counted: boolean) => rows.length > 0 && (
@@ -131,6 +152,9 @@ export const StoryBible = memo(function StoryBible({ entryId, open }: { entryId:
     </div>
   );
 });
+
+// a cue is written in capitals; her Card is not
+function asName(n: string): string { return n === n.toLocaleUpperCase() ? n.toLocaleLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_m, a: string, b: string) => a + b.toLocaleUpperCase()) : n; }
 
 // at the foot: the hooks scanner reads a file's functions from the top, and nothing with a hook may stand below this return
 function Face({ row }: { row: BibleRow }) {

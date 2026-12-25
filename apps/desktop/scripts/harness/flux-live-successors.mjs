@@ -366,12 +366,18 @@ await withHarness(async (app) => {
     const head = await ev("(document.querySelector('.wz-sliver-panel .wz-sliver-type .wz-sliver-h') || {}).textContent || null");
     await ev("document.getElementById('wz-sliver-tab-parts')?.click(); null");
     await sleep(400);
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> await ev("document.querySelector('.wz-sliver-panel [data-doc-kind]')?.click(); null");
+    await ev("document.querySelector('.wz-sliver-panel [data-doc-menu-item=special]')?.click(); null");
+    await sleep(300);
     await ev("document.querySelector('.wz-sliver-panel [data-doc-kind]')?.click(); null");
     await sleep(350);
     const menu = await ev("(document.querySelector('.wz-sliver-panel .reorg-dockind-menu, .wz-sliver-panel [data-doc-menu]') || {}).textContent || null");
     // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; TRACKS' Presets is a button whose list opens at once, so the list's own words no longer say "Presets"). As it stood: ok('SL-HEADS MARKUP\'s first head reads Typeface and TRACKS\' head menu offers Presets', head === 'Typeface' && /Presets/.test(menu || ''), { head, menu: menu && menu.slice(0, 80) });
     const door = await ev("(() => ({ word: (document.querySelector('.wz-sliver-panel [data-doc-kind]')?.textContent || '').trim(), list: !!document.querySelector('.wz-sliver-panel [data-doc-sub=presets]') }))()");
-    ok('SL-HEADS MARKUP\'s first head reads Typeface and TRACKS\' head has a Presets button that opens its list', head === 'Typeface' && door.word === 'Presets' && door.list, { head, door, menu: menu && menu.slice(0, 80) });
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> ok('SL-HEADS MARKUP\'s first head reads Typeface and TRACKS\' head has a Presets button that opens its list', head === 'Typeface' && door.word === 'Presets' && door.list, { head, door, menu: menu && menu.slice(0, 80) });
+    ok('SL-HEADS [successor] MARKUP\'s first head reads Typeface and TRACKS\' one + holds From a Preset, which opens its list', head === 'Typeface' && /^From a Preset/.test(door.word) && door.list, { head, door, menu: menu && menu.slice(0, 80) });
     await ev("document.querySelector('.wz-sliver-grip')?.click(); null");
   });
   await section(['SL-PROGRESS'], async () => {

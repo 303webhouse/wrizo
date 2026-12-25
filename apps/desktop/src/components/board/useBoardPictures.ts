@@ -142,6 +142,8 @@ export function useBoardPictures({ id, canvasRef, wrapRef, createAllowedRef, pop
   // a drag from outside: saying so here is also how the drop guard lets it through. A field inside the Board keeps its own words.
   const takes = (e: DragEvent): boolean => !e.defaultPrevented && !ownDragNow() && outsideDrag(e.dataTransfer.types) && allowed() && (e.dataTransfer.types.includes('Files') || !inAField(e.target));
   return {
+    /** her own files from a picker (the Board's Picture square), set down where she is looking */
+    pick: (files: File[], x: number, y: number) => { void add(files, x, y); },
     onDragOver: (e: DragEvent) => {
       if (!takes(e)) return;
       e.preventDefault();

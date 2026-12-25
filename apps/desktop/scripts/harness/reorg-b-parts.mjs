@@ -96,8 +96,12 @@ async function stage(app, key) {
   await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(400);
 }
 const L = "document.querySelector('.wz-sliver [data-reorg-parts]')";
-const KIND = `(() => { const l = ${L}; if (!l) return null; const k = l.querySelector('[data-doc-kind]'); const h = l.querySelector('.reorg-parts-head');
-  return { kind: k ? ${txt('k')} : null, expanded: k ? k.getAttribute('aria-expanded') : null, menu: !!l.querySelector('[data-doc-menu]'), head: ${txt('h')},
+// SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+//> const KIND = `(() => { const l = ${L}; if (!l) return null; const k = l.querySelector('[data-doc-kind]'); const h = l.querySelector('.reorg-parts-head');
+const KIND = `(() => { const l = ${L}; if (!l) return null; const k = l.querySelector('[data-doc-menu-item="special"]'); const h = l.querySelector('.reorg-parts-head');
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> return { kind: k ? ${txt('k')} : null, expanded: k ? k.getAttribute('aria-expanded') : null, menu: !!l.querySelector('[data-doc-menu]'), head: ${txt('h')},
+  return { kind: k ? k.getAttribute('aria-label') : null, expanded: k ? k.getAttribute('aria-expanded') : null, menu: !!l.querySelector('[data-doc-menu]'), head: ${txt('h')},
     kindAbove: !!k && !!h && !!(k.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING) }; })()`;
 const STRUCT = `(() => { const l = ${L}; if (!l) return null; const s = l.querySelector('[data-parts-structure]'); const b = s && s.querySelector('[data-parts-structure-toggle]');
   return s ? { expanded: b ? b.getAttribute('aria-expanded') : null, acts: [...s.querySelectorAll('[data-structure-act]')].map((x) => [x.getAttribute('data-structure-act'), ${txt('x')}]),
@@ -115,15 +119,27 @@ await withHarness(async (app) => {
   // SUPERSEDED (Fable, Dec 22, 8:26 pm; picture 09: the box is gone; Presets is a button on the Sections heading, Special Sections a button beside New Section, the Style Guide is Page Settings' row here). As it stood:
   // ok('K1 BUILD: the head\'s kind reads "Standard", a closed toggle, above "Sections (4)"',
   // ids.links && !!k1 && /^Standard\b/.test(k1.kind || '') && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections (4)' && k1.kindAbove, { ids, k1 });
-  ok('K1 BUILD: "Sections (4)" heads the tab with a Presets button on it, a closed toggle; no box',
-    ids.links && !!k1 && /^Presets\b/.test(k1.kind || '') && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections (4)', { ids, k1 });
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> ok('K1 BUILD: "Sections (4)" heads the tab with a Presets button on it, a closed toggle; no box',
+  // SUPERSEDED (PRESETS-B, Dec 25: the heading is "Sections", with no count (Fable, Dec 25, 1:42 am)). As it stood:
+  //> ok('K1 [successor] BUILD: "Sections (4)" heads the tab; the one + ("More to Add") is a closed toggle; no box',
+  ok('K1 [successor 2] BUILD: "Sections" heads the tab; the one + ("More to Add") is a closed toggle; no box',
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> ids.links && !!k1 && /^Presets\b/.test(k1.kind || '') && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections (4)', { ids, k1 });
+    // SUPERSEDED (PRESETS-B, Dec 25: the heading is "Sections", with no count (Fable, Dec 25, 1:42 am)). As it stood:
+    //> ids.links && !!k1 && k1.kind === 'More to Add' && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections (4)', { ids, k1 });
+    ids.links && !!k1 && k1.kind === 'More to Add' && k1.expanded === 'false' && !k1.menu && k1.head === 'Sections', { ids, k1 });
 
-  await app.evalJs(`(() => { const k = ${L}?.querySelector('[data-doc-kind]'); if (k) { k.focus(); k.click(); } return null; })()`); await sleep(300);
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> await app.evalJs(`(() => { const k = ${L}?.querySelector('[data-doc-kind]'); if (k) { k.focus(); k.click(); } return null; })()`); await sleep(300);
+  await app.evalJs(`(() => { const k = ${L}?.querySelector('[data-doc-menu-item="special"]'); if (k) { k.focus(); k.click(); } return null; })()`); await sleep(300);
   const items = await app.evalJs(`(() => { const m = document.querySelector('[data-doc-menu]'); return m ? [...m.querySelectorAll('[data-doc-menu-item]')].map((b) => [b.getAttribute('data-doc-menu-item'), ${txt('b')}, b.getAttribute('aria-expanded')]) : null; })()`);
   await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="style"]')); await sleep(250);
   const guides = await app.evalJs(`(() => { const m = document.querySelector('[data-doc-menu] [data-doc-sub="style"]'); return m ? [...m.querySelectorAll('[data-style-pick]')].map((b) => [b.getAttribute('data-style-pick'), ${txt('b')}, b.getAttribute('aria-checked')]) : null; })()`);
   await app.evalJs("document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); null"); await sleep(250);
-  const esc = await app.evalJs(`(() => ({ menu: !!document.querySelector('[data-doc-menu]'), focusBack: document.activeElement === ${L}?.querySelector('[data-doc-kind]') }))()`);
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const esc = await app.evalJs(`(() => ({ menu: !!document.querySelector('[data-doc-menu]'), focusBack: document.activeElement === ${L}?.querySelector('[data-doc-kind]') }))()`);
+  const esc = await app.evalJs(`(() => ({ menu: !!document.querySelector('[data-doc-menu]'), focusBack: document.activeElement === ${L}?.querySelector('[data-doc-menu-item="special"]') }))()`);
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
   // const want = [['style', 'Style Guide'], ['setup', 'Page Setup'], ['special', 'Special Parts'], ['presets', 'Presets']];
   const want = [['style', 'Style Guide'], ['setup', 'Page Setup'], ['special', 'Special Sections'], ['presets', 'Presets']];
@@ -143,11 +159,20 @@ await withHarness(async (app) => {
   // !!items && items.length === 3 && want2.every(([k, w], i) => items[i][0] === k && items[i][1].startsWith(w) && items[i][2] === 'false')
   // && !!guides && guides.map((g) => g[0]).join(',') === 'none,mla,apa,chicago,ap' && guides[0][2] === 'true' && guides.slice(1).every((g) => g[2] === 'false') && !esc.menu && esc.focusBack, { items, guides, esc });
   const doors = await app.evalJs(`(() => { const l = ${L}; const s = l?.querySelector('[data-doc-menu-item="special"]'); return { special: s ? [(s.textContent || '').trim(), s.getAttribute('aria-expanded')] : null }; })()`);
-  await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-kind]')?.click(); return null; })()`); await sleep(250);
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-kind]')?.click(); return null; })()`); await sleep(250);
+  await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-menu-item="special"]')?.click(); return null; })()`); await sleep(250);
+  await app.evalJs(`(() => { document.querySelector('[data-doc-menu] [data-doc-kind]')?.click(); return null; })()`); await sleep(250);
   const list = await app.evalJs("(() => { const m = document.querySelector('[data-doc-menu]'); return m ? { presets: !!m.querySelector('[data-doc-sub=presets]'), style: !!m.querySelector('[data-doc-menu-item=style]'), picks: m.querySelectorAll('[data-preset-pick]').length } : null; })()");
-  await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-kind]')?.click(); return null; })()`); await sleep(250);
-  ok('K2 two doors: Presets opens its list at once, Special Sections stands closed beside New Section, no Style Guide entry; Escape closes and gives the focus back',
-    !!doors.special && doors.special[0].startsWith('Special Sections') && doors.special[1] === 'false' && !!list && list.presets && !list.style && list.picks > 40 && !esc.menu && esc.focusBack, { doors, list, esc });
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-kind]')?.click(); return null; })()`); await sleep(250);
+  await app.evalJs(`(() => { ${L}?.querySelector('[data-doc-menu-item="special"]')?.click(); return null; })()`); await sleep(250);
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> ok('K2 two doors: Presets opens its list at once, Special Sections stands closed beside New Section, no Style Guide entry; Escape closes and gives the focus back',
+  ok('K2 [successor] one + beside New Section, closed until pressed; From a Preset opens the list inside it, no Style Guide entry; Escape closes and gives the focus back',
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> !!doors.special && doors.special[0].startsWith('Special Sections') && doors.special[1] === 'false' && !!list && list.presets && !list.style && list.picks > 40 && !esc.menu && esc.focusBack, { doors, list, esc });
+    !!doors.special && doors.special[1] === 'false' && !!list && list.presets && !list.style && list.picks > 40 && !esc.menu && esc.focusBack, { doors, list, esc });
 
   const r0 = await app.evalJs(PAGE);
   await app.evalJs("(() => { const n = document.querySelector('.forward-only-editor'); if (n) n.__bpMark = 1; return null; })()");
@@ -217,7 +242,10 @@ await withHarness(async (app) => {
 
   // K5 Presets (Fable, Nov 20, 4:15 pm; the approved draft): the Standard Doc's four groups (3 academic, 4 business, 4 web and journalism, 3 creative); a preset in a Doc with words adds its Parts after hers
   const t5a = await app.evalJs(TEXTS);
-  await app.evalJs(click(`.wz-sliver [data-reorg-parts] [data-doc-kind]`)); await sleep(250);
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> await app.evalJs(click(`.wz-sliver [data-reorg-parts] [data-doc-kind]`)); await sleep(250);
+  await app.evalJs(click('.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]')); await sleep(250);
+  await app.evalJs(click('[data-doc-menu] [data-doc-kind]')); await sleep(250);
   await app.evalJs(click('[data-doc-menu] [data-doc-menu-item="presets"]')); await sleep(250);
   const groups = await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-preset-group]')].map((g) => [g.getAttribute('data-preset-group'), g.querySelectorAll('[data-preset-pick]').length])");
   await app.evalJs(click('[data-doc-menu] [data-preset-pick="memo"]')); await settle(app);
@@ -342,7 +370,9 @@ await withHarness(async (app) => {
   // SUPERSEDED (same reason: the three kind words are drawn nowhere now; the seven below are). As it stood, verbatim:
   // const need = ['reorgDocKindStandard', 'reorgDocKindScreenplay', 'reorgDocKindAria', 'reorgDocStyleGuide', 'reorgDocPageSetup', 'reorgDocSpecialParts', 'reorgDocPresets',
   // 'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
-  const need = ['reorgDocStyleGuide', 'reorgDocPageSetup', 'reorgDocSpecialParts', 'reorgDocPresets', 'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const need = ['reorgDocStyleGuide', 'reorgDocPageSetup', 'reorgDocSpecialParts', 'reorgDocPresets', 'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
+  const need = ['reorgDocStyleGuide', 'reorgDocPageSetup', 'partsMore', 'partsFromPreset', 'reorgPartsStructure', 'reorgPartAssetsOne', 'reorgPartAssetsMany'];
   const gone = (src) => need.filter((k) => !terms.includes(`'${k}'`) || !new RegExp(`\\b${k}:`).test(canon) || !src.includes(`'${k}'`));
   const missing = gone(used);
   // SUPERSEDED (POLISH, Dec 19; Nick's 8, Fable's order of 12:56 pm item 3 (i): the first fold is "Page Settings", the second "Section Settings"; each theme keeps its own noun). As it stood, verbatim:
@@ -352,8 +382,12 @@ await withHarness(async (app) => {
   const title = ['reorgDocStyleGuide: \'Style Guide\'', 'reorgDocPageSetup: \'Page Settings\'', 'reorgDocSpecialParts: \'Special Parts\'', 'reorgPartsStructure: \'Arrange\''].filter((s) => !canon.includes(s) && !mach.includes(s));
   ok('W1 [successor] every word the menu and the list draw is a lexicon key (terms.ts, the canonical table, used in the source); the headings read in Title Case', missing.length === 0 && title.length === 0, { missing, title });
   // the successor's mutant: the Doc menu stops drawing one of its words (its key taken out of the source it reads); the check must go red, and the cut must have LANDED
-  const mutated = used.split("'reorgDocPresets'").join("'x'");
-  ok('W1 (mutant) a word the menu stops drawing turns the check RED (the cut landed)', mutated !== used && gone(mutated).includes('reorgDocPresets'), { landed: mutated !== used, red: gone(mutated) });
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const mutated = used.split("'reorgDocPresets'").join("'x'");
+  const mutated = used.split("'partsFromPreset'").join("'x'");
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> ok('W1 (mutant) a word the menu stops drawing turns the check RED (the cut landed)', mutated !== used && gone(mutated).includes('reorgDocPresets'), { landed: mutated !== used, red: gone(mutated) });
+  ok('W1 (mutant) a word the menu stops drawing turns the check RED (the cut landed)', mutated !== used && gone(mutated).includes('partsFromPreset'), { landed: mutated !== used, red: gone(mutated) });
 }
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : '\n     ' + String(c.detail).slice(0, 1500)}`);

@@ -96,8 +96,12 @@ await withHarness(async (app) => {
   // SUPERSEDED (Nov 30, Nick's one set of words, nov30-review-plan.md section 2): the original, verbatim:
   // ok('B1 BUILD, the Parts tab: the head reads "Parts (4)"; the tools read "New Part" and "Split"',
   //   ids.links && !!b1 && b1.rows === 4 && b1.head === 'Parts (4)' && /(^|\s)New Part$/.test(b1.neu) && b1.split === 'Split', { ids, b1 });
-  ok('B1 BUILD, the Sections tab: the head reads "Sections (4)"; the tools read "New Section" and "Split"',
-    ids.links && !!b1 && b1.rows === 4 && b1.head === 'Sections (4)' && /(^|\s)New Section$/.test(b1.neu) && b1.split === 'Split', { ids, b1 });
+  // SUPERSEDED (PRESETS-B, Dec 25: the heading is "Sections", with no count (Fable, Dec 25, 1:42 am)). As it stood:
+  //> ok('B1 BUILD, the Sections tab: the head reads "Sections (4)"; the tools read "New Section" and "Split"',
+  ok('B1 [successor] BUILD, the Sections tab: the head reads "Sections"; the tools read "New Section" and "Split"',
+    // SUPERSEDED (PRESETS-B, Dec 25: the heading is "Sections", with no count (Fable, Dec 25, 1:42 am)). As it stood:
+    //> ids.links && !!b1 && b1.rows === 4 && b1.head === 'Sections (4)' && /(^|\s)New Section$/.test(b1.neu) && b1.split === 'Split', { ids, b1 });
+    ids.links && !!b1 && b1.rows === 4 && b1.head === 'Sections' && /(^|\s)New Section$/.test(b1.neu) && b1.split === 'Split', { ids, b1 });
 
   await app.evalJs("document.querySelector('[data-part-more=\"wb-3\"]')?.click(); null"); await sleep(350);
   const b2 = await app.evalJs(`(() => { const m = document.querySelector('[data-part-menu="wb-3"]'); if (!m) return null;

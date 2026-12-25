@@ -18,7 +18,11 @@ import { useTheme } from '../store/theme';
 import { reorgFor, themeHas } from './themeGate';
 import { REORG } from './flag';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
-import { openSearch } from './search/searchStore';
+import { openExportWindow } from './exportDoor';
+import { useRailNames } from './railNames';
+import { holdsSheets } from '../store/inkSheet';
+import { useReorgPiece } from './themeGate';
+import { openFind } from './find/FindOrDo';
 
 // THE REORG'S TOP RAIL (plan step 2.1, behind ?reorg=1 in Machina; Fable's GO Nov 19, 4:20 pm; built to Cursor's prototype's top bar,
 // docs/mockups/reorg/app.js renderBar and boardBar). It replaces the header row's CONTENT only, in the same row (.sprint-nav), so the page below
@@ -207,13 +211,32 @@ function ConnectList({ board, served, onClose }: { board: JournalEntry; served: 
   );
 }
 
-// New Note, on every top bar: an icon alone, named on hover and to a screen reader
+// New Note, on every top bar: an icon alone, named on hover and to a screen reader.
+// RAIL NAMES (Fable, Dec 25, 1:43 am): on, New Note, Export and Search each wear their word beside the icon; off, icons alone
 function NoteDoor() {
   const { t } = useDeskLexicon();
+  const named = useRailNames();
   return (
     // the press leaves the focus on her page: the box keeps her place, opens by it in Nomad, and gives it back after Keep in every theme (Fable, Dec 22, 10:34 pm)
-    <button type="button" className="reorg-top-notes" data-top-notes aria-label={t('notesNew')} title={t('notesNew')} onMouseDown={(e) => e.preventDefault()} onClick={openNewNote}>
-      <NoteGlyph size={15} />
+    <button type="button" className="reorg-top-notes" data-top-notes data-named={named ? '' : undefined} aria-label={t('notesNew')} title={t('notesNew')} onMouseDown={(e) => e.preventDefault()} onClick={openNewNote}>
+      <NoteGlyph size={15} />{named && <span className="reorg-top-word">{t('topNoteWord')}</span>}
+    </button>
+  );
+}
+
+// THE WAY OUT (Fable, Dec 25): Export beside Search, on a Page and a screenplay. It asks the editor that holds the window (reorg/exportDoor.ts); the press leaves the caret where it is
+function ExportDoorButton({ entry }: { entry: JournalEntry }) {
+  const { t } = useDeskLexicon();
+  const on = useReorgPiece('uplink');
+  const named = useRailNames();
+  const saved = getJournalEntry(entry.id);
+  // a Page with no word of hers yet is not stored, and there is nothing of it to send; a Board goes out by its Sheets (reorg/ExportBoard.tsx)
+  if (!on || !saved || (saved.pageType === 'board' && !holdsSheets(saved))) return null;
+  const tip = t(entry.pageType === 'script' ? 'exportTopTipScript' : 'exportTopTip');
+  return (
+    <button type="button" className="reorg-top-notes reorg-top-export" data-top-export data-named={named ? '' : undefined} aria-label={named ? `${t('exportTitle')}. ${tip}` : tip} title={tip} onMouseDown={(e) => e.preventDefault()} onClick={() => openExportWindow(entry.id)}>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg>
+      {named && <span className="reorg-top-word">{t('exportTitle')}</span>}
     </button>
   );
 }
@@ -225,11 +248,13 @@ function SearchDoor({ live = false }: { live?: boolean }) {
   const theme = useTheme();
   const here = live || (reorgFor(theme) && themeHas('back', theme));
   const [soon, setSoon] = useState(false);
+  const named = useRailNames();
   useEffect(() => { if (!soon) return; const h = setTimeout(() => setSoon(false), 2200); return () => clearTimeout(h); }, [soon]);
   return (
     <span className="reorg-top-search-wrap">
-      <button type="button" className="reorg-top-search" data-top-search aria-label={t('reorgTopSearch')} title={t('reorgTopSearch')} onClick={() => (here ? openSearch('bar') : setSoon(true))}>
+      <button type="button" className="reorg-top-search" data-top-search data-named={named ? '' : undefined} aria-label={t('reorgTopSearch')} title={t('reorgTopSearch')} onClick={() => (here ? openFind() : setSoon(true))}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+        {named && <span className="reorg-top-word">{t('reorgTopSearch')}</span>}
       </button>
       {soon && <span className="reorg-top-soon" role="status">{t('reorgTopSearchSoon')}</span>}
     </span>
@@ -380,7 +405,7 @@ export function TopRail({ kind, entry, stages, views, boardName, boardAfter, boa
         {world?.pageId === entry.id && <button type="button" className="reorg-top-back reorg-top-world" data-top-world="" onClick={() => { stableWrite(); leaveForWorld(entry.id, world.drawerId); navigate(`/world/${world.drawerId}`); }}>{t('worldToWorld')}</button>}
         {stages}
       </div>
-      <NoteDoor /><SearchDoor live />
+      <NoteDoor /><ExportDoorButton entry={entry} /><SearchDoor live />
     </div>
   );
 }
@@ -476,7 +501,7 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
       </span>}
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{views}</div>
-      <NoteDoor /><SearchDoor />
+      <NoteDoor /><ExportDoorButton entry={latest} /><SearchDoor />
     </div>
   );
 }

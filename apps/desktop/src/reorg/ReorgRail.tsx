@@ -18,6 +18,7 @@ import { RailBox } from './RailBox';
 import { useRailNames } from './railNames';
 import { useStandingHands } from '../store/menusDrawers';
 import { RailTip } from './RailTip';
+import { showEveryPlace, useRailHas } from './railGrows';
 import { setRailMoreSlot, setRailMoreZig } from '../store/deskFrameActive';
 import { REORG } from './flag';
 import { noteDoor } from '../store/alphaRecord';   // TRUST Q5: counts a place she opens, only for a writer who said yes
@@ -113,6 +114,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   const nameOf = useProjectName();
   const here = useWhereSheIs(entry);
   const memory = useRailMemory();
+  const has = useRailHas();   // THE RAIL THAT GROWS (./railGrows.ts): a place with nothing in it waits
   // D8: Rail names off leaves icons only; a name comes out beside the rail (RailTip.tsx)
   const named = useRailNames();
   // Arbor's diamonds carry their names beside them, over the room: a name steps aside while something she is using stands there (a pop-out, the Front menu),
@@ -171,6 +173,8 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     if (e && e.id !== entry.id) stableTravel(e);
   };
   const menuPin = menu ? pins.find((p) => p.id === menu.id) : undefined;
+  // her first Page's own pin waits with Projects: with one Page there is nowhere to travel to
+  const pinsShown = pins.length > 0 && (has.projects || pins.some((p) => p.kind !== 'page'));
   const hereName = nameOf(here);
   // step 3: a Project's box opens that Project's own list (the where-she-is box and every pin); pressing the box whose list is open closes it
   const listOpen = useOpenList();
@@ -241,12 +245,16 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     { id: 'theme', term: 'stripChangeTheme', icon: flux ? <SetIcon id="skin" fallback={<ThemeIcon />} /> : arbor ? <ArborSkinIcon /> : <ThemeIcon />, read: reads?.theme },
     { id: 'settings', term: 'stripSettings', icon: flux ? <SetIcon id="config" fallback={<SettingsIcon />} /> : arbor ? <ArborSettingsIcon /> : <SettingsIcon />, read: reads?.settings },
   ];
+  const waits: Partial<Record<CategoryId, boolean>> = { 'reorg-projects': !has.projects, plan: !has.boards, journal: !has.notes, 'reorg-unfiled': !has.shelf, trash: !has.trash };
+  const shown = doors.filter((d) => !waits[d.id] || open === d.id);
+  // the break stands before Notes and the Shelf, whichever of them comes first
+  const afterBreak = shown.find((d) => d.id === 'journal' || d.id === 'reorg-unfiled')?.id;
   return (
     <div className="wz-strip wz-reorg-rail" data-reorg-rail="" data-pergola={wood ? '' : undefined} data-names-away={away ? '' : undefined} data-rail-names={named ? undefined : 'off'} ref={railRef}>
       {/* on the diamonds a pin has no name beside it: it comes out under the pointer whether Rail names is on or off */}
       {(!named || wood) && <RailTip rail={railRef} doors={!named || away} pins={wood} wood={wood} />}
       {/* 1. where she is: her Project's box and name; it opens her Project's own list (Unfiled writing has no list: its door is UNFILED) */}
-      {!logIsHere && <div className="wz-strip-section wz-reorg-where">
+      {!logIsHere && has.projects && <div className="wz-strip-section wz-reorg-where">
         <button type="button" className="wz-strip-item wz-reorg-where-item" data-reorg-where={here ?? 'unfiled'} data-rail-word={hereName}
           aria-disabled={here == null ? 'true' : undefined} aria-pressed={here == null ? undefined : listShown(here)} onClick={here == null ? undefined : () => openListOf(here)}
           aria-label={fill(t('reorgWhereLabel'), hereName)} aria-current="location" title={placeRead?.hint}>
@@ -260,9 +268,16 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
       {menu && menuPin ? <PinMenu pin={menuPin} name={nameOfPin(menuPin)} at={menu} onClose={closeMenu} /> : null}
       {/* 4. THE FOOT (Nick, Dec 15), every theme: the Trash alone, a space, then Themes, Settings and the three dots. The dots are App.tsx's own corner button, put into this group (store/deskFrameActive.ts). */}
       <div className="wz-strip-foot">
+        {/* the eye: every place, for this sitting */}
+        {has.some && <div className="wz-strip-section wz-rail-foot-eye">
+          <button type="button" className="wz-strip-item" data-rail-eye="" data-rail-word={t('railShowAll')} aria-pressed={has.all} onClick={() => showEveryPlace(!has.all)}>
+            <span className="wz-strip-glyph" aria-hidden="true"><EyeIcon /></span>
+            <span className="wz-strip-label">{t('railShowAll')}</span>
+          </button>
+        </div>}
         <div className="wz-strip-sep" role="separator" aria-orientation="horizontal" />
         <div className="wz-strip-section wz-rail-foot-trash">
-          {doors.filter((d) => d.id === 'trash').map((d) => placeButton(d, zig(0)))}
+          {shown.filter((d) => d.id === 'trash').map((d) => placeButton(d, zig(0)))}
         </div>
         <div className="wz-strip-section wz-rail-foot-group" ref={setRailMoreSlot}>
           {foot.map((f, i) => (
@@ -304,8 +319,8 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
     let n = 0;   // the diamonds stand to either side in turn: the World's door counts like any other
     return (
       <div key="places" className="wz-strip-section wz-reorg-doors">
-        {doors.filter((d) => d.id !== 'trash').flatMap((d) => [
-          ...(d.id === 'journal' ? [<div key="break" className="wz-rail-break" role="separator" aria-orientation="horizontal" />] : []),
+        {shown.filter((d) => d.id !== 'trash').flatMap((d) => [
+          ...(d.id === afterBreak ? [<div key="break" className="wz-rail-break" role="separator" aria-orientation="horizontal" />] : []),
           placeButton(d, zig(n++)),
           ...(d.id === 'plan' && worldHere ? [worldButton(zig(n++))] : []),
         ])}
@@ -315,8 +330,8 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
 
   /* 2. her pins (none on day one, frame R3), as boxes or as a list, with the small switch under them */
   function pinsSection() {
-    const before = doors.length - 1 + (worldHere ? 1 : 0);   // the places above the pins on the diamonds: the zigzag carries on from them
-    if (!pins.length) return null;
+    const before = shown.filter((d) => d.id !== 'trash').length + (worldHere ? 1 : 0);   // the places above the pins on the diamonds: the zigzag carries on from them
+    if (!pinsShown) return null;
     return (
         <div key="pins" className="wz-strip-section wz-reorg-pins" data-pin-view={memory.pinView} role="group" aria-label={t('reorgPinsLabel')}>
           <div className="wz-reorg-pin-grid">
@@ -357,6 +372,7 @@ function UnfiledIcon() { return svg(<><path d="M4 13l2.5-7h11l2.5 7v6H4z" /><pat
 function ThemeIcon() { return svg(<><circle cx="12" cy="12" r="7.5" /><path d="M12 4.5v15" /></>); }
 function SettingsIcon() { return svg(<><path d="M4 8h16M4 16h16" /><circle cx="9" cy="8" r="1.8" fill="var(--wz-reorg-rail-bg, transparent)" /><circle cx="15" cy="16" r="1.8" fill="var(--wz-reorg-rail-bg, transparent)" /></>); }
 function BoardsIcon() { return svg(<><path d="M4 4h6v6H4zM14 4h6v6h-6zM9 14h6v6H9z" /><path d="M10 7h4M7 10l3 4M17 10l-3 4" /></>); }
+function EyeIcon() { return svg(<><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" /><circle cx="12" cy="12" r="2.5" /></>); }
 function BinIcon() { return svg(<><path d="M5 7h14M10 7V4h4v3M7 7v13h10V7" /></>); }
 function ListIcon() { return svg(<path d="M6 8h12M6 12h12M6 16h12" />); }
 function BoxesIcon() { return svg(<><path d="M6 6h5v5H6zM13 6h5v5h-5zM6 13h5v5H6zM13 13h5v5h-5z" /></>); }
