@@ -185,9 +185,6 @@ function cascadeExitMs(): number {
   return raw.endsWith('ms') ? n : n * 1000;
 }
 
-// the rail's lists (the one list's tabs, and a Project's own): Escape shuts them as it shuts Settings
-const LISTS: readonly string[] = ['reorg-projects', 'reorg-docs', 'plan', 'reorg-unfiled', 'trash', 'reorg-list'];
-
 export function useCascade({ subject, project, navigate }: CascadeProps): { strip: ReactNode; layers: ReactNode } {
   const { t } = useDeskLexicon();
   // TOOLS bug #4 (ruled Nov 7): when the current place IS the Journal, the Journal pin is the one that names it - it wears its `active` state, and the place slot above it draws only its icon (PlaceBlock), so the word shows once
@@ -329,11 +326,8 @@ export function useCascade({ subject, project, navigate }: CascadeProps): { stri
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const inside = !!target?.closest?.('.wz-strip, .desk-frame-cascade-anchor');
-      // AND THE LISTS (Fable, Dec 25, 10:59: Escape after Pages, Projects, Boards or Shelf on the rail left the list standing). A menu or a box open inside the list takes the first one, then the words in Find, then the list
-      const list = LISTS.includes(state.category);
-      if (e.key === 'Escape' && (list || state.category === 'settings' || state.category === 'theme')) {
+      if (e.key === 'Escape' && (state.category === 'settings' || state.category === 'theme')) {
         if (inside && e.defaultPrevented) return;   // a box of its own took this one
-        if (list && (e.defaultPrevented || document.querySelector('.wz-delete-dialog, [aria-modal="true"]'))) return;   // a box over the list: it is that box's Escape
         const id = state.category;
         onEscape();
         (cameFrom.current?.isConnected ? cameFrom.current : document.querySelector<HTMLElement>(`[data-reorg-rail] [data-category="${id}"]`))?.focus({ preventScroll: true });
