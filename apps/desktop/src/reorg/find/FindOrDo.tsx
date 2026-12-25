@@ -149,6 +149,7 @@ export function FindOrDo() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
         if (quiet) return;   // never in Free Write, Wire In or Sprint
+        if (document.querySelector('.wz-splash')) return;   // the first run's drawing: a chord reaches the page untouched (Fable, Dec 7)
         e.preventDefault();
         openFind();
       }
