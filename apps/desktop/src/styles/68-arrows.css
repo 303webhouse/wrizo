@@ -11,5 +11,6 @@
 .wz-arrow-bar > button:is(:hover, :focus-visible){ background:color-mix(in srgb, currentColor 12%, transparent); }
 .wz-arrow-bar > button svg{ fill:none; stroke:currentColor; stroke-width:1.6; }
 .wz-arrow-bar > input{ width:190px; height:30px; padding:0 8px; border:0; border-bottom:1px solid color-mix(in srgb, currentColor 45%, transparent); background:none; color:inherit; font-family:var(--font-prose); font-size:15px; }
-[data-theme='flux'] .wz-arrow{ --arrow-ink:#5CC3DD; }   /* Flux's Board stays dark whether its Cards are light or not */
+[data-theme='flux'] .wz-arrow{ --arrow-ink:#5CC3DD; }
+[data-theme='flux'][data-page='light'] .wz-arrow{ --arrow-ink:#1F5F73; }   /* a light page is a light Board */
 :root[data-nomad][data-theme='nomad'] .wz-arrow{ --arrow-ink:var(--nomad-ink); }

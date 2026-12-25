@@ -14,6 +14,7 @@
 // Run: node scripts/harness/arrows-dec24.mjs (from apps/desktop; a box turn, or Actions)
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 if (process.env.HARNESS_PARKED === '1') { console.log('ARROWS-DEC24 PARKED: PASS (0 records)'); process.exit(0); }
@@ -23,6 +24,25 @@ const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, m
 const NAMES = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A11', 'A10', 'C0'];
 const checks = [], unreached = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
+// the screen's own pixels (an 8-bit PNG, unfiltered here): what stands behind a word is read from what is painted, not from a style
+function pixels(b64) {
+  const buf = Buffer.from(b64, 'base64'), idat = [];
+  let p = 8, w = 0, h = 0, type = 0;
+  while (p < buf.length) { const len = buf.readUInt32BE(p), tag = buf.toString('ascii', p + 4, p + 8), data = buf.subarray(p + 8, p + 8 + len); if (tag === 'IHDR') { w = data.readUInt32BE(0); h = data.readUInt32BE(4); type = data[9]; } if (tag === 'IDAT') idat.push(data); p += 12 + len; }
+  const bpp = type === 6 ? 4 : 3, row = w * bpp, raw = zlib.inflateSync(Buffer.concat(idat)), out = Buffer.alloc(row * h);
+  for (let y = 0, i = 0; y < h; y += 1) {
+    const f = raw[i++];
+    for (let x = 0; x < row; x += 1, i += 1) {
+      const a = x >= bpp ? out[y * row + x - bpp] : 0, b = y ? out[(y - 1) * row + x] : 0, c = x >= bpp && y ? out[(y - 1) * row + x - bpp] : 0;
+      let v = raw[i];
+      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1; else if (f === 4) { const q = a + b - c, pa = Math.abs(q - a), pb = Math.abs(q - b), pc = Math.abs(q - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+      out[y * row + x] = v & 255;
+    }
+  }
+  return { w, h, at: (x, y) => { const o = y * row + x * bpp; return [out[o], out[o + 1], out[o + 2]]; } };
+}
+const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+const ratio = (a, b) => { const x = lum(a), y = lum(b); return Math.round(((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) * 100) / 100; };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
 
 const card = (id, text, x, y) => ({ id, kind: 'text', x, y, w: 0.17, h: 0.075, z: 1, text, updatedAt: AT, sizedByHand: true });
@@ -69,11 +89,11 @@ await withHarness(async (app) => {
     const head = [...(g.querySelector('.wz-arrow-head')?.getAttribute('d') ?? '').matchAll(/[ML]([\\d.-]+) ([\\d.-]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
     const word = g.querySelector('.wz-arrow-word'), wb = word ? word.getBBox() : null, hits = wb ? [...document.querySelectorAll('[data-box-id]')].filter((e) => { const r = e.getBoundingClientRect(), x = r.left - svg.left, y = r.top - svg.top; return wb.x < x + r.width && wb.x + wb.width > x && wb.y < y + r.height && wb.y + wb.height > y; }).length : 0;
     return { square: pts.every((p, i) => !i || Math.abs(p[0] - pts[i - 1][0]) < 0.6 || Math.abs(p[1] - pts[i - 1][1]) < 0.6), n: pts.length, start: Math.round(first[1] - (a.y + a.h)), end: Math.round(last[1] - b.y), tip: head.length ? Math.round(head[0][1] - b.y) : null,
-      gap: (g.querySelector('.wz-arrow-line').getAttribute('d').match(/M/g) || []).length, onCard: hits, word: word?.textContent ?? null }; })()`);
+      gap: (g.querySelector('.wz-arrow-line').getAttribute('d').match(/M/g) || []).length, onCard: hits, word: word?.textContent ?? null, wordY: wb ? Math.round(wb.y + wb.height / 2) : null }; })()`);
   const g1 = await geo('c1', 'gate', 'push'), g2 = await geo('c2', 'gate', 'offer'), g5 = await geo('c5', 'push', 'cost');
   const near = (v) => v !== null && Math.abs(v) <= 3;
-  ok('A2 right angles between rows, edge to edge, the point on the Card it goes to', g1.square && g1.n === 4 && g2.n === 2 && [g1, g2, g5].every((g) => near(g.start) && near(g.end) && near(g.tip)), { g1, g2, g5 });
-  ok('A3 her word stands in a gap, on no Card', g1.gap === 2 && g2.gap === 2 && g5.gap === 1 && g1.onCard === 0 && g2.onCard === 0 && g1.word === 'Push', { g1, g2, g5 });
+  ok('A2 right angles between rows, edge to edge, the point on the Card it goes to', g1.square && g1.n === 4 && g2.n === 3 && [g1, g2, g5].every((g) => near(g.start) && near(g.end) && near(g.tip)), { g1, g2, g5 });
+  ok('A3 her word stands in a gap, on no Card, level with the words beside it', g1.gap === 2 && g2.gap === 2 && g5.gap === 1 && g1.onCard === 0 && g2.onCard === 0 && g1.word === 'Push' && Math.abs(g1.wordY - g2.wordY) <= 2, { g1, g2, g5 });
   await frame('arrows-machina-2560');
 
   await pressLine('c2');
@@ -153,13 +173,14 @@ await withHarness(async (app) => {
   const mended = await stored('c1');
   ok('A11 releasing on a Card joined by an arrow takes the arrow, and Undo brings it back with its word', cut === 'gone' && mended.arrow === 'b' && mended.word === 'Push', { cut, mended });
 
-  const contrast = () => ev(`(() => {
-    const lum = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-    const solid = (c) => c && c !== 'transparent' && !/rgba\\([^)]*,\\s*0(\\.\\d+)?\\)/.test(c);
-    const under = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (solid(c)) return c; } return getComputedStyle(document.body).backgroundColor; };
-    const svg = document.querySelector('.board-connections'), ground = under(svg), y = lum(ground), ratio = (c) => { const x = lum(c); return Math.round(((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) * 100) / 100; };
-    const w = document.querySelector('.wz-arrow-word'), l = document.querySelector('.wz-arrow-line');
-    return { ground, word: ratio(getComputedStyle(w).fill), line: ratio(getComputedStyle(l).stroke), n: document.querySelectorAll('.wz-arrow').length }; })()`);
+  const contrast = async () => {
+    const m = await ev(`(() => { const w = document.querySelector('.wz-arrow[data-connection-id="c1"] .wz-arrow-word'), l = document.querySelector('.wz-arrow-line'), r = w.getBoundingClientRect(), rgb = (c) => c.match(/[\\d.]+/g).slice(0, 3).map(Number);
+      return { x: Math.round(r.right) + 14, y: Math.round(r.top) + 2, h: Math.round(r.height) - 4, fill: rgb(getComputedStyle(w).fill), stroke: rgb(getComputedStyle(l).stroke), n: document.querySelectorAll('.wz-arrow').length }; })()`);
+    const shot = pixels(await app.screenshot()), seen = new Map();
+    for (let x = m.x; x < m.x + 30; x += 1) for (let y = m.y; y < m.y + m.h; y += 1) { const k = shot.at(x, y).join(','); seen.set(k, (seen.get(k) ?? 0) + 1); }
+    const ground = [...seen].sort((a, b) => b[1] - a[1])[0][0].split(',').map(Number);
+    return { ground, word: ratio(m.fill, ground), line: ratio(m.stroke, ground), n: m.n };
+  };
   const looks = [];
   for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
     for (const [w, h] of [[2560, 1250], [1366, 768]]) {

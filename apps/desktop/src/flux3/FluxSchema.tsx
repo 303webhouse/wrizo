@@ -106,6 +106,8 @@ function Schema({ wrapRef, canvasRef, boxes, nodes, connections, selectedId, pag
     };
   }, [nodes, connections, selectedId, pageWidthPx]);
   const sceneKey = useMemo(() => JSON.stringify(scene), [scene]);
+  // every line between two cards is a connection in the foot's count, an arrow too (the circuit draws only the plain ones; components/board/Arrows.tsx draws the rest)
+  const linkCount = connections.filter((c) => c.connA && c.connB && nodes.some((n) => n.id === c.connA) && nodes.some((n) => n.id === c.connB)).length;
   useEffect(() => { layerRef.current?.setScene(JSON.parse(sceneKey) as FluxScene); }, [sceneKey]);
 
   // a link made while the Schema is open lights once (the first render's links are the board as it was, not new)
@@ -130,7 +132,7 @@ function Schema({ wrapRef, canvasRef, boxes, nodes, connections, selectedId, pag
       {/* THE WAY HOME: the readout is the door - a click returns the board to 1.00 (what Ctrl + 0 does). A mouse door inside the aria-hidden strip, so it is out of the tab order (Ctrl + 0 is the keyboard's); it takes the pointer on itself only */}
       <span>{t('flux3ReadZoom')} <button type="button" className="flux3-tele-zoom" tabIndex={-1} title={t('flux3ZoomReset')} data-f3-zoom-home="true" onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); zoomHome(); }}><b data-f3-zoom-readout={zoom}>{zoomFigure(zoom).mant}×10<sup>{zoomFigure(zoom).exp < 0 ? '−' : ''}{Math.abs(zoomFigure(zoom).exp)}</sup></b></button></span>
       <span>{lex.tMany('box')} <b>{nodes.length}</b></span>
-      <span>{t('flux3LinkMany')} <b>{scene.links.length}</b></span>
+      <span>{t('flux3LinkMany')} <b>{linkCount}</b></span>
       <span>{t('flux3ReadLast')} <span className="flux3-tele-you">{lastBox ? `${labelFor(lastBox)} 0x${nodeHex(lastBox.id)}` : '—'}</span></span>
     </div>
     </>

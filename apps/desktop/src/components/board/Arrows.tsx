@@ -31,7 +31,8 @@ export function route(a: Rect, b: Rect): Pt[] {
   const down = b.y >= a.y + a.h + CLEAR, up = b.y + b.h <= a.y - CLEAR;
   if (down || up) {
     const y1 = down ? a.y + a.h : a.y, y2 = down ? b.y : b.y + b.h, bend = y1 + Math.sign(y2 - y1) * Math.min(Math.abs(y2 - y1) * 0.4, BEND);
-    return Math.abs(ax - bx) < 2 ? [[bx, y1], [bx, y2]] : [[ax, y1], [ax, bend], [bx, bend], [bx, y2]];
+    // straight down keeps the bend as a point too, so her word stands level with those beside it, clear of their bar
+    return Math.abs(ax - bx) < 2 ? [[bx, y1], [bx, bend], [bx, y2]] : [[ax, y1], [ax, bend], [bx, bend], [bx, y2]];
   }
   const right = b.x >= a.x + a.w + CLEAR, left = b.x + b.w <= a.x - CLEAR;
   if (right || left) {
