@@ -105,6 +105,9 @@ function when(t: T, iso: string): string {
   return then.toLocaleDateString('en-US', days < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'short', ...(then.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
 }
 
+/** A Section's name as its Doc's screen says it: the Doc's own where it has one Section. */
+const nameOnDoc = (id: string, untitled: string): string => { const d = docView(id, untitled); return (d && d.parts.length > 1 ? d.parts.find((p) => p.id === id)?.name : d?.name) ?? untitled; };
+
 const cardsOf = (boxes: Box[] | undefined): Box[] => liveBoxes(boxes).filter((b) => b.kind === 'text' || b.kind === 'page-pin').sort((a, b) => a.y - b.y || a.x - b.x);
 const cardText = (c: Box): string => (c.kind === 'page-pin' ? titleOfText(c.entryId ? getJournalEntry(c.entryId)?.text : '') : c.text ?? '');
 
@@ -155,6 +158,8 @@ export function Companion(): ReactNode {
     const on = () => {
       const next = parse(window.location.hash);
       setRoute(next);
+      refreshWaiting();   // a page or a pad just left is on its way: shown as waiting only until it has gone
+      if (waitingNotes().length) void sendWaiting().then(refreshWaiting);
       window.scrollTo(0, 0);
       document.querySelector(listed(next) ? '.mc-left' : '.mc-right')?.scrollTo(0, 0);   // two panes: only the one that changed goes to its top
     };
@@ -232,7 +237,7 @@ export function Companion(): ReactNode {
   const screen = (r: Route): ReactNode => (
     <>
         {r.at === 'write' && <Write t={t} onLeave={leavePage} />}
-        {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={getJournalEntry(r.id)?.pageSettings?.name?.trim() || words.untitled} onLeave={leavePage} />}
+        {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={nameOnDoc(r.id, words.untitled)} onLeave={leavePage} />}
         {r.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
         {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} />}
         {r.at === 'notes' && <Notes t={t} words={words} waiting={waiting} />}
@@ -275,7 +280,7 @@ export function Companion(): ReactNode {
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
       </nav>}
-      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} given={shared ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
+      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} given={shared ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); void sendWaiting().then(refreshWaiting); }} />}
     </div>
   );
 }
@@ -810,7 +815,7 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
             <div className="mc-pick">
               {!photo && <ul className="mc-list"><li><button type="button" className="mc-row mc-line" data-place="journal" aria-pressed={place.kind !== 'board'} onClick={() => choose({ kind: 'unfiled' })}><Rule /><Named name={words.notebook} /></button></li></ul>}
               <h2 className="mc-h2">{t('mobileDocs')}</h2>
-              <ul className="mc-list">{docs.map((d) => <li key={d.id}><button type="button" className="mc-row mc-line" data-place-doc={d.id} onClick={() => pickDoc(d.id)}><Rule /><Named name={d.name} /></button></li>)}</ul>
+              <ul className="mc-list">{docs.map((d) => <li key={d.id}><button type="button" className="mc-row mc-line" data-place-doc={d.id} onClick={() => pickDoc(d.id)}><Rule /><Named name={d.name} /></button></li>)}{docs.length === 0 && <li className="mc-dim">{t('mobileNothingHere')}</li>}</ul>
               <h2 className="mc-h2">{t('mobileBoards')}</h2>
               <ul className="mc-list">
                 {boards.map((b) => boardRow(b.id))}
