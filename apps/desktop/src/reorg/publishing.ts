@@ -1,4 +1,5 @@
 import { countDoc, startPages } from './countDoc';
+import { trackedDoc } from '../store/trackedDoc';
 import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
 import { indexLines, isIndexSection } from '../store/bookIndex';
 import { indexOf, indexPrint, indexWords } from './indexActs';
@@ -390,7 +391,7 @@ export async function downloadWord(doc: PubDoc, ids: readonly string[] | null, p
   // her Contents takes each Section's page from the one count (reorg/countDoc.ts); with none to count it names the Sections
   const chosen = chosenParts(out.parts, ids);
   const counted = chosen.some((p) => p.toc) ? await countDoc(chosen[0]!.id, chosen.map((p) => p.id)) : null;
-  const bytes = proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null, before);
+  const bytes = proseDocx(out.title, out.parts, ids, plan, attach, out.comments, counted ? startPages(counted) : undefined, own?.plan ?? null, before ? { parts: before, merge: trackedDoc } : null);
   return !!bytes && triggerDownload(`${named ?? fileBase(doc, ids, chosenParts(doc.parts, ids).length)}.docx`, new Uint8Array(bytes), DOCX_MIME);
 }
 

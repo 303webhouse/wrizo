@@ -88,11 +88,11 @@ const notesOf = (files) => {
 };
 
 try {
-  const M = await bundle(`export { proseDocx } from './store/proseDocx'; export { proseDocWithNotes } from './store/proseDoc';`);
+  const M = await bundle(`export { proseDocx } from './store/proseDocx'; export { proseDocWithNotes } from './store/proseDoc'; export { trackedDoc } from './store/trackedDoc';`);
   const part = (id, name, words, more = {}) => ({ id, name, level: 0, md: words, txt: words, src: words, html: '', ...more });
   const note = (label, words, endnote = false) => ({ label, endnote, md: words, txt: words, html: words });
   const file = (now, was, more = {}) => {
-    const bytes = M.proseDocx(more.title ?? null, now, null, null, null, more.comments ?? [], undefined, null, was);
+    const bytes = M.proseDocx(more.title ?? null, now, null, null, null, more.comments ?? [], undefined, null, was ? { parts: was, merge: M.trackedDoc } : null);
     return unzip(bytes);
   };
   const doc = (f) => f['word/document.xml'];

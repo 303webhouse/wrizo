@@ -49,7 +49,9 @@ const load = async (name, fn) => { try { await fn(); } catch (e) { lacking[name]
     isAutoSet: (p) => !!p && p.id.startsWith('auto-set-'),
   };
   const anything = () => ({});
-  await load('defaults', () => { const whole = run(read('../../src/store/wholePageSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK } }); PD = run(read('../../src/store/pageDefaults.ts'), { './persistence': store, './wholePageSettings': whole, './carryMarks': { withoutMarks: (x) => x } }, anything); });
+  //> await load('defaults', () => { const whole = run(read('../../src/store/wholePageSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK } }); PD = run(read('../../src/store/pageDefaults.ts'), { './persistence': store, './wholePageSettings': whole, './carryMarks': { withoutMarks: (x) => x } }, anything); });
+  // PARKED (EXPORT, Dec 24: `pageDefaults` now takes the kept copy out too, from './track' (TRUST's Track Changes); the successor hands that in beside the marks' one):
+  await load('defaults', () => { const whole = run(read('../../src/store/wholePageSettings.ts'), { '../types': { PAGE_SETTINGS_FALLBACK: FALLBACK } }); PD = run(read('../../src/store/pageDefaults.ts'), { './persistence': store, './wholePageSettings': whole, './carryMarks': { withoutMarks: (x) => x }, './track': { withoutTrack: (x) => x } }, anything); });
   await load('memory', () => {
     const names = run(read('../../src/store/pageExport.ts'), {}, anything);
     // SUPERSEDED (POLISH, Dec 23): docSettings.ts reads the type's rule from ./pageTypes (INK, tab words), used by menuTypeOf alone; this loader stands in for it. As it stood, verbatim:

@@ -2,8 +2,7 @@ import { zipStore } from './zipStore';
 import { WORD_EDGE_TWIPS, WORD_MARGIN_TWIPS } from './pageGeometry';   // the page's rule: the screen's count reads the same numbers
 import type { PubAttach, PubPlan } from '../reorg/publishingText';
 import { KIND_LEVELS, type NumberKind } from './markRuns';
-import { XE_CHARS, XE_SPLIT, xeNumber, proseDocWithNotes, type Block, type DocxPart, type PageSetup, type Seg, type WordIndexPlan, type XeMark } from './proseDoc';
-import { trackedDoc } from './trackedDoc';
+import { XE_CHARS, XE_SPLIT, xeNumber, proseDocWithNotes, type Block, type DocWithNotes, type DocxPart, type PageSetup, type Seg, type WordIndexPlan, type XeMark } from './proseDoc';
 
 // WORD (.docx) FOR PROSE (D7; Fable accepted the plan Dec 2, 3:00 am: no package - a .docx is a zip of a few XML files, written here by hand and escaped, zipped by store/zipStore.ts; US Letter, her margins, line spacing, page numbers, header and foot
 // as her Page Setup says (Nick, Dec 19: the export honours them; a Section that differs from the one before starts a new page with its own), and nothing she did not write: no author, no comments unless she ticked hers (store/commentAnchors.ts), no tracked changes unless she asked to show hers (store/trackedDoc.ts), no date). Her footnotes and endnotes are Word's own notes (Fable, Dec 3, 3:18 am). Pure: no store, no React. What goes in the file, and in what order, is
@@ -252,17 +251,20 @@ const indexStyle = (id: string, name: string, pPr: string, bold = false): string
 const INDEX_STYLES = indexStyle('IndexHeading', 'index heading', '<w:keepNext/><w:spacing w:before="240" w:after="0"/>', true) + indexStyle('Index1', 'index 1', '<w:spacing w:after="0"/><w:ind w:left="240" w:hanging="240"/>') + indexStyle('Index2', 'index 2', '<w:spacing w:after="0"/><w:ind w:left="480" w:hanging="240"/>');
 
 /** The Word file for the Sections chosen (`ids` null: every one), in the Page's own order. Nothing chosen: no file (null). The arguments are Publish's own. */
-export function proseDocx(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, comments: readonly string[] = [], starts?: ReadonlyMap<string, number>, wordIndex: WordIndexPlan | null = null, /** the same Sections with her words as Track Changes kept them: her changes are then shown */ was: readonly DocxPart[] | null = null): Uint8Array | null {
+/** With Changes Shown (reorg/publishing.ts): her words as they were kept, and what makes one walk of the two (store/trackedDoc.ts). Handed in, so that this writer imports nothing for it. */
+export type Shown = { parts: readonly DocxPart[]; merge: (was: DocWithNotes, now: DocWithNotes) => DocWithNotes };
+
+export function proseDocx(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null = null, attach: PubAttach | null = null, comments: readonly string[] = [], starts?: ReadonlyMap<string, number>, wordIndex: WordIndexPlan | null = null, /** her words as Track Changes kept them: her changes are then shown */ shown: Shown | null = null): Uint8Array | null {
   index = wordIndex;
   revision = 0;
-  try { return docxOf(title, parts, ids, plan, attach, comments, starts, was); } finally { index = null; }
+  try { return docxOf(title, parts, ids, plan, attach, comments, starts, shown); } finally { index = null; }
 }
 
-function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, comments: readonly string[], starts: ReadonlyMap<string, number> | undefined, was: readonly DocxPart[] | null): Uint8Array | null {
+function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly string[] | null, plan: PubPlan | null, attach: PubAttach | null, comments: readonly string[], starts: ReadonlyMap<string, number> | undefined, shown: Shown | null): Uint8Array | null {
   const stands = proseDocWithNotes(title, parts, ids, plan, attach, starts);
   if (!stands) return null;
-  const kept = was ? proseDocWithNotes(title, was, ids, plan, attach, starts) : null;
-  const doc = kept ? trackedDoc(kept, stands) : stands;
+  const kept = shown ? proseDocWithNotes(title, shown.parts, ids, plan, attach, starts) : null;
+  const doc = shown && kept ? shown.merge(kept, stands) : stands;
   // each setup's foot and head, one part for each different one (two setups that print alike share it)
   const feet: string[] = [], heads: string[] = [];
   // Word gives a Section with no head or foot the one before's, so once any Section has one, every other says plainly that it has none
