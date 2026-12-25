@@ -4,12 +4,13 @@
 //   MD3  Ask: three ready questions marked AI; nothing is sent before she agrees; agreed, a press sends that question once
 //   MD4  "Replies are made by AI." is not on the resting panel and stands under a reply
 //   MD5  Checks and What the AI Keeps are two rows at the foot that open where they stand
+//   MD7  shut, the two rows stand at the menu's foot
+//   MD8  a Board's Feedback in the same dress
 //   MD6  the Consultant switch has left the panel; "Free Write Prompts by AI" is in Settings
 //   MD0  every control pressed was reached by a real pointer
 // Run (from apps/desktop; dist-web built; needs a box turn on the PC):  node scripts/harness/menu-d-screen.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
-const { menuAt } = await import('../menu-at.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -56,9 +57,15 @@ async function run(app) {
   const has = (sel) => ev(`!!document.querySelector(${J(sel)})`);
   const text = (sel) => ev(`document.querySelector(${J(sel)})?.innerText.replace(/\\s+/g, ' ').trim() ?? ''`);
   const isOpen = () => ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'");
-  // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
-  //> const openPanel = async () => { if (!(await isOpen())) await press('.wz-tutor-grip'); if (await has('#wz-tutor-tab-tutor')) await press('#wz-tutor-tab-tutor'); await sleep(700); };
-  const openPanel = async () => { await menuAt(app, 'right', 'tutor'); await sleep(300); };
+  // on the Edge the menu's icons stand out as the pointer nears the handle, and they open it
+  const openPanel = async () => {
+    if (!(await isOpen())) {
+      const g = await ev("(() => { const r = document.querySelector('.wz-tutor-grip').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+      await app.mouseMove(g.x, g.y); await sleep(500);
+      if (await has('#wz-tutor-tab-tutor')) await press('#wz-tutor-tab-tutor'); else await press('.wz-tutor-grip');
+    } else if (await has('#wz-tutor-tab-tutor')) await press('#wz-tutor-tab-tutor');
+    await sleep(700);
+  };
 
   await app.emulateDpr(1, 1366, 768);
   await app.goto('/');
@@ -83,7 +90,7 @@ async function run(app) {
   ok('MD1 the menu\'s head says "Feedback" once, Read Aloud stands in it, and the x (the handle) closes the panel', head?.title === 'Feedback' && head.read && !head.own && closed, { head, closed });
 
   const list = await ev("({ title: document.querySelector('.wz-fb-page [data-marks-title]')?.textContent ?? null, rows: [...document.querySelectorAll('.wz-fb-page [data-mark-row]')].map((e) => e.innerText.replace(/\\s+/g, ' ').trim()) })");
-  ok('MD2 On this Page lists her comments by their words, with no count', list.title === 'On this Page' && list.rows.length === 1 && /about a hull/.test(list.rows[0]) && /Whose hull\?/.test(list.rows[0]), list);
+  ok('MD2 On this Page lists her comments by their words, with no count', list.title === 'On This Page' && list.rows.length === 1 && /about a hull/.test(list.rows[0]) && /Whose hull\?/.test(list.rows[0]), list);
 
   const ready = await ev("[...document.querySelectorAll('[data-fb-ready]')].map((e) => ({ words: e.querySelector('span').textContent, ai: e.querySelector('[data-ai-mark]')?.textContent ?? null }))");
   const madeBefore = await has('.wz-fb-body [data-made-by-ai]');
@@ -102,11 +109,28 @@ async function run(app) {
   const keeps = await text('[data-fb-foot="keeps"]');
   ok('MD5 Checks and What the AI Keeps open where they stand', J(foot) === J(['false', 'false']) && checksIn.analyze && checksIn.lenses && /The Book.s Facts/.test(keeps) && /notes on file/i.test(keeps), { foot, checksIn, keeps });
 
+  // the two rows stand at the menu's foot, not under Ask (Fable, Dec 25, 4:00 am)
+  const low = await ev("(() => { const f = document.querySelector('.wz-fb-foot'), m = f?.closest('.wz-drawer-body'); return f && m ? Math.round(m.getBoundingClientRect().bottom - f.getBoundingClientRect().bottom) : null; })()");
+  await press('[data-fb-foot="checks"] > button'); await press('[data-fb-foot="keeps"] > button');
+  await app.emulateDpr(1, 2560, 1250); await sleep(1200);   // a tall window: the menu has room to spare
+  const shutLow = await ev("(() => { const f = document.querySelector('.wz-fb-foot'), m = f?.closest('.wz-drawer-body'), a = document.querySelector('.wz-tutor-convo'); return f && m && a ? { under: Math.round(m.getBoundingClientRect().bottom - f.getBoundingClientRect().bottom), gap: Math.round(f.getBoundingClientRect().top - a.getBoundingClientRect().bottom) } : null; })()");
+  ok('MD7 shut, the two rows stand at the menu\'s foot, with air over them', shutLow && shutLow.under <= 24 && shutLow.gap > 40, { low, shutLow });
+  await app.emulateDpr(1, 1366, 768); await sleep(1200); await openPanel();
+
   const gone = !(await has('.wz-tutor-panel [data-sprint-use]'));
   await press('.desk-frame-strip [data-category="settings"]');
   await until("!!document.querySelector('.wz-cascade-switch[data-no-ai]')", 'Settings');
   const words = await text('.wz-cascade-switch[data-sprint-use]');
   ok('MD6 the switch has left the panel; "Free Write Prompts by AI" is in Settings', gone && words === 'Free Write Prompts by AI', { gone, words });
+
+  // A BOARD'S FEEDBACK IN THE SAME DRESS: Ask (the box alone), then This Board, then the two rows
+  await ev(`(() => { const p = JSON.parse(localStorage.getItem('writer-studio-projects') || '[]')[0]; window.wrizoCreateJournalPage({ id: 'md-b', text: 'Board', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', createdAt: '2026-04-03T00:00:00.000Z', boxes: [{ id: 'md-c', kind: 'text', text: 'Varn', x: 0.4, y: 0.4, w: 0.2, h: 0.1, z: 1 }] }); window.wrizoFlushNow(); return null; })()`);
+  await ev("location.hash = '#/page/md-b'");
+  await until("!!document.querySelector('.board-canvas [data-box-id]') && !!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')", 'the Board');
+  await sleep(1500);
+  await openPanel();
+  const board = await ev("(() => { const b = document.querySelector('.wz-tutor-body'); if (!b) return null; return { dressed: b.classList.contains('wz-fb-body'), ready: b.querySelectorAll('[data-fb-ready]').length, box: b.querySelector('.wz-tutor-convo-input')?.placeholder ?? null, studio: [...b.querySelectorAll('[data-studio-buttons] button')].map((x) => x.innerText.replace(/\\s+/g, ' ').trim()), foot: [...b.querySelectorAll('[data-fb-foot] > button > span:first-child')].map((x) => x.textContent) }; })()");
+  ok('MD8 a Board\'s Feedback wears the same dress: the Ask box alone, This Board with her two asks, and the two rows', board && board.dressed && board.ready === 0 && !!board.box && board.studio.length >= 2 && J(board.foot) === J(['Checks', 'What the AI Keeps']), board);
 
   ok('MD0 every control pressed was reached by a real pointer', unreached.length === 0, unreached);
 }
