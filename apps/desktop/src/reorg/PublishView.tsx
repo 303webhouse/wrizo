@@ -114,8 +114,8 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
             <button type="button" className="reorg-pub-btn is-quiet" data-pub-none onClick={() => choose(new Set(doc.parts.map((p) => p.id)))}>{t('reorgPubNone')}</button>
           </>
         )}
-        <span className="reorg-pub-break" aria-hidden="true" />
-        {/* the two Copies stand in the Export window (Fable, Dec 25: the way out); a host that gives no window keeps them here */}
+        {/* the two Copies stand in the Export window (Fable, Dec 25: the way out); a host that gives no window keeps them here, on a row of their own with its export row */}
+        {!onExport && <span className="reorg-pub-break" aria-hidden="true" />}
         {!onExport && (<>
           <button type="button" className="reorg-pub-btn" data-pub-copy="text" disabled={none} onClick={() => { void copy('text'); }}>{t('reorgPubCopyText')}</button>
           <button type="button" className="reorg-pub-btn" data-pub-copy="formatted" disabled={none} onClick={() => { void copy('formatted'); }}>{t('reorgPubCopyFormatted')}</button>

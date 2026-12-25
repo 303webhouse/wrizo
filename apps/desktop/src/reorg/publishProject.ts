@@ -18,6 +18,8 @@ export function projectWithPages(entryId: string): string | null {
 }
 
 const isScreenplay = (d: RailDoc): boolean => d.set?.kind === 'screenplay' || d.parts.every((p) => p.pageType === 'script');
+// a Page with no name of its own is headed as her list names it, cut where a heading would end: without one its words would run on into the Page before
+const headline = (s: string): string => (s.length <= 60 ? s : `${s.slice(0, 60).replace(/\s+\S*$/, '')}…`);
 
 // a Page's name over its Sections, as the file's own heading: a part with a name and no words
 const heading = (key: string, name: string): PubViewPart => ({ id: `page:${key}`, name, heading: name, level: 0, n: 0, words: 0, view: '', empty: false, md: '', txt: '', src: '', html: '' });
@@ -35,13 +37,16 @@ export function readProject(drawerId: string): { doc: PubDoc; pages: ProjectPage
     const script = isScreenplay(d);
     const one = script ? null : readPublication(lead.id);
     if (!one) { pages.push({ key, name, ids: [], sections: d.parts.length, words: 0, script }); continue; }
+    // a Page of one Section named as the Page is: that Section's heading is the Page's
+    const lone = !!d.set && one.parts.length === 1 && one.parts[0].name.trim() === name.trim();
     // her Index is made per Page and its page numbers are that Page's own, so in a book of Pages it goes out as its entries alone
     const mine: PubViewPart[] = one.parts.map((p) => {
       const { index: _index, indexPaged: _paged, ...rest } = p;
-      return { ...rest, level: d.set ? Math.min(2, rest.level + 1) : rest.level };
+      return { ...rest, level: d.set && !lone ? Math.min(2, rest.level + 1) : rest.level };
     });
     // a Page of Sections stands under its name; its Title Page, where it has one, comes before that
-    if (d.set) mine.splice(mine[0]?.titlePage ? 1 : 0, 0, heading(key, name));
+    if (d.set && !lone) mine.splice(mine[0]?.titlePage ? 1 : 0, 0, heading(key, name));
+    else if (!d.set && mine[0] && !mine[0].name && name) mine[0] = { ...mine[0], name: headline(name), heading: headline(name) };
     pages.push({ key, name, ids: mine.map((p) => p.id), sections: one.parts.length, words: one.parts.reduce((n, p) => n + p.words, 0), script });
     parts.push(...mine);
   }

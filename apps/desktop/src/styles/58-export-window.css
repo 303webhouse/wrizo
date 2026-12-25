@@ -196,6 +196,7 @@
 @media (max-height:900px){
   .wz-export-head{ height:52px; padding:0 20px; }
   .wz-export-cols{ padding:14px 20px; }
+  .wz-export-first{ padding:8px 20px 0; }
   .wz-export-card{ height:124px; }
   .wz-export-pick{ gap:2px; padding:10px 8px 8px; }
   .wz-export-art{ height:54px; }
@@ -234,7 +235,7 @@
 /* Make Default stands at the right, its own width, as in Page Settings (Fable, Dec 23) */
 .wz-export-setup .wz-page-setup .wz-cascade-action{ display:block; width:fit-content; margin-left:auto; }
 /* what Publish says first, when a screenplay's Publish opened the window (Fable, Dec 25) */
-.wz-export-first{ margin:0; padding:10px 24px 0; color:var(--text-hi); }
+.wz-export-first{ margin:0; padding:14px 40px 0; color:var(--text-hi); }
 /* Publish's way in: the arrow before the word */
 .reorg-pub-btn[data-pub-window]{ display:inline-flex; align-items:center; gap:6px; }
 .reorg-pub-btn[data-pub-window] .wz-export-glyph{ width:13px; height:13px; }
