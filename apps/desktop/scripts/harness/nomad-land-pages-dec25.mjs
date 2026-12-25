@@ -23,7 +23,7 @@ const LIGHT = `(sel) => { const e = document.querySelector(sel), c = document.qu
 try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js), shot = async (n) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${n}.png`), Buffer.from(await app.screenshot(), 'base64')); };
-    const go = async (land) => { await ev(`localStorage.setItem('wrizo-mode-page-pg', 'revise'); history.replaceState(null, '', '/?reorg=1${land ? '&land=1' : ''}#/page/pg'); null`); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && document.querySelectorAll('.wz-seam').length > 0", { label: 'the seams of her pages', timeout: 30000 }).catch(() => {}); await sleep(2200); };
+    const go = async (land) => { await ev(`localStorage.setItem('wrizo-mode-page-pg', 'revise'); history.replaceState(null, '', '/?reorg=1${land ? '&land=1' : '&land=0'}#/page/pg'); null`); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && document.querySelectorAll('.wz-seam').length > 0", { label: 'the seams of her pages', timeout: 30000 }).catch(() => {}); await sleep(2200); };
     const room = async (r) => { await ev(`document.documentElement.setAttribute('data-room', '${r}'); null`); await app.waitFor(`document.documentElement.getAttribute('data-nomad-laid') === '${r === 'dark' ? 'night' : 'day'}'`, { label: 'the land', timeout: 20000 }).catch(() => {}); await sleep(1300); };
     for (const [W, H] of [[2560, 1250], [1366, 768]]) {
       const tag = `[${W}]`;
