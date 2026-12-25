@@ -150,18 +150,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
       <Row key={f.key} icon="person" name={f.text} meta={f.where} onPress={() => { const e = getJournalEntry(f.entryId); if (!e) return; if (f.boxId) wantCard(f.entryId, f.boxId); go(e); }} />));
     return rows;
   };
-  // Down goes from Find into what it found, Up from the first back to Find, Enter opens the one she is on, as in Find or Do (Fable, Dec 25, 4:36)
-  const onFoundKey = (ev: KeyboardEvent<HTMLUListElement>) => {
-    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
-    const rows = [...ev.currentTarget.querySelectorAll<HTMLButtonElement>('.wz-one-open')];
-    const at = rows.indexOf(document.activeElement as HTMLButtonElement);
-    if (at < 0) return;
-    ev.preventDefault();
-    if (ev.key === 'ArrowUp' && at === 0) ev.currentTarget.closest('.wz-onelist')?.querySelector<HTMLInputElement>('[data-one-find]')?.focus();
-    else rows[Math.min(rows.length - 1, Math.max(0, at + (ev.key === 'ArrowDown' ? 1 : -1)))]?.focus();
-  };
   const onFindKey = (ev: KeyboardEvent<HTMLInputElement>) => {
-    if (ev.key === 'ArrowDown') { ev.preventDefault(); ev.currentTarget.closest('.wz-onelist')?.querySelector<HTMLButtonElement>('.wz-one-found .wz-one-open')?.focus(); return; }
     if (ev.key === 'Enter') { ev.preventDefault(); (ev.currentTarget.closest('.wz-onelist')?.querySelector('.wz-one-found .wz-one-open') as HTMLButtonElement | null)?.click(); }
     else if (ev.key === 'Escape' && q) { ev.preventDefault(); ev.stopPropagation(); ev.nativeEvent.stopImmediatePropagation(); setQ(''); }
   };
@@ -188,7 +177,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
       {boxed ? <div className="wz-one-box"><BoxSettings key={boxed.id} id={boxed.id} name={boxed.name} startOpen onClose={() => setBoxFor(null)} /></div> : null}
       {saved ? <p className="wz-save-project-done" role="status" data-project-saved="">{fill(t('myPresetSaved'), { name: saved })}</p> : null}
       {word ? (
-        <ul className="wz-one-rows wz-one-found" data-one-found="" onKeyDown={onFoundKey}>
+        <ul className="wz-one-rows wz-one-found" data-one-found="">
           {results()}
           <li className="wz-one-row"><button type="button" className="wz-one-open wz-one-words" data-look-words="" onClick={() => openFind(q.trim())}><span className="wz-one-name">{t('olLookWords')}</span><span className="wz-one-chev" aria-hidden="true">›</span></button></li>
         </ul>
