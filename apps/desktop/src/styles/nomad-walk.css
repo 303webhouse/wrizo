@@ -277,6 +277,8 @@
 :root[data-nomad][data-theme='nomad'] .wz-read button:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
 :root[data-nomad][data-theme='nomad'] .wz-read select{ border:0; border-radius:999px; padding:0 12px; background:var(--nomad-tone); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] .wz-read select:is(:hover, :focus-visible){ background:var(--nomad-tone-over); }
+/* the menu's own round mark stands at the panel's right edge, over the row's end: the row stops before it, or its x lay under the mark (2560, the walk of L117) */
+:root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-read-row{ padding-right:34px; }
 /* INK'S THREE COLORS: each set a capsule on a fill */
 :root[data-nomad][data-theme='nomad'] .wz-ink-three-set{ overflow:hidden; padding:4px 9px; border:0; border-radius:999px; background:var(--nomad-tone); }
 :root[data-nomad][data-theme='nomad'] .wz-ink-three-set:hover{ background:var(--nomad-tone-over); }
