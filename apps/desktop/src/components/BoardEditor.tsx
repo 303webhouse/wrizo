@@ -389,9 +389,11 @@ export function BoardEditor({ id }: { id: string }) {
   // And the pen comes back to her hand when the tool is put away (Fable, 7:30 pm: she measures, and the pen is still in her hand)
   const [mapTool, setMapTool] = useState<'ruler' | 'draw' | null>(null);
   const penWas = useRef(false);
+  // In the Board's frame the menu and the pen go together: her Map's Pen opens Ink beside the strip, as Draw does on a Board (there is no handle left to open it by)
+  const takePen = () => { if (!(boardH && openMenuAt('ink'))) setBoardInstrument('ink'); };
   const takeMapTool = (tool: 'ruler' | 'draw' | null) => {
     setMapTool(tool);
-    if (tool) { penWas.current = inkNow === 'ink'; setBoardInstrument('text'); } else if (penWas.current) { penWas.current = false; setBoardInstrument('ink'); }
+    if (tool) { penWas.current = inkNow === 'ink'; setBoardInstrument('text'); } else if (penWas.current) { penWas.current = false; takePen(); }
   };
   useEffect(() => { if (inkNow === 'ink') { setMapTool(null); penWas.current = false; } }, [inkNow]);
   const [mapBrush, setMapBrush] = useState<Brush>('land');   // the brush her Map's strip has taken up (studio/map/MapStrip.tsx)
@@ -1987,7 +1989,7 @@ export function BoardEditor({ id }: { id: string }) {
           });
         }} /></Suspense>}
       {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && <Suspense fallback={null}><MapStrip key={id} area={areaRef} noGround={!!sceneKind(mapLand.held)} noInk={!canInk}
-        board={{ tool: mapTool, takeTool: takeMapTool, penWas, column: mapColumn, setBrush: pickBrush, terrain: terrainOpen, setTerrain: setTerrainOpen, ink: inkNow === 'ink', setInk: (on) => setBoardInstrument(on ? 'ink' : 'text'), newCard: onAddCard, addPage: () => setExistingPageOpen(true) }} /></Suspense>}
+        board={{ tool: mapTool, takeTool: takeMapTool, penWas, column: mapColumn, setBrush: pickBrush, terrain: terrainOpen, setTerrain: setTerrainOpen, ink: inkNow === 'ink', setInk: (on) => (on ? takePen() : setBoardInstrument('text')), newCard: onAddCard, addPage: () => setExistingPageOpen(true) }} /></Suspense>}
       {namedKind === 'map' && !isSystemBoard && boardMode === 'open' && mapTool === 'draw' && !sceneKind(mapLand.held) && <Suspense fallback={null}><DrawTray key={id} canvas={canvasRef.current} area={areaRef.current} held={mapLand.held} cover={mapLand.cover} look={mapLand.tried ?? mapLand.look} night={!!darkSheetInk(canvasRef.current)} width={pageWidthPx}
         picked={mapBrush} onPicked={pickBrush} only={mapColumn === 'river' || mapColumn === 'road' || mapColumn === 'border' || mapColumn === 'place' ? [mapColumn, 'clear'] : SHAPE_BRUSHES}
         zTop={sorted.reduce((m, b) => Math.max(m, b.z), 0) + 5} words={{ door: t(mapColumn === 'river' ? 'drawRiver' : mapColumn === 'road' ? 'drawRoad' : mapColumn === 'border' ? 'drawBorder' : mapColumn === 'place' ? 'drawPlace' : 'mapShape'), land: t('drawLand'), water: t('drawWater'), raise: t('drawRaise'), lower: t('drawLower'), woods: t('drawWoods'), marsh: t('drawMarsh'), river: t('drawRiver'), road: t('drawRoad'), border: t('drawBorder'), place: t('drawPlace'), clear: t('drawClear'), size: t('drawSize'), close: t('terrainClose'), random: t('terrainDoor'), name: t('drawName'), kinds: { hamlet: t('drawHamlet'), village: t('drawVillage'), town: t('drawTown'), city: t('drawCity'), tower: t('drawTower'), bridge: t('drawBridge'), ruin: t('drawRuin') } }}

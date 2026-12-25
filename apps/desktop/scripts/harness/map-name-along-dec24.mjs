@@ -57,7 +57,9 @@ await withHarness(async (app) => {
     await sleep(1500);
   };
   const lettering = async () => {
-    if (await ev("document.querySelector('.wz-sliver-grip')?.getAttribute('aria-expanded') === 'false'")) await press('.wz-sliver-grip', 700);
+    // PARKED (MAPS, Dec 25, the menus joined: a Map's left menu is opened by its Pen, a Board's by Draw; there is no handle), verbatim:
+    //>if (await ev("document.querySelector('.wz-sliver-grip')?.getAttribute('aria-expanded') === 'false'")) await press('.wz-sliver-grip', 700);
+    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press((await exists('[data-map-tool="pen"]')) ? '[data-map-tool="pen"]' : '[data-board-edge="draw"]', 900);
     if (!(await exists('.wz-sliver-panel .wz-ink-face'))) await press('#wz-sliver-tab-ink', 1200);
     if (await ev("document.querySelector('.wz-sliver-panel .wz-ink-studio')?.getAttribute('aria-expanded') !== 'true'")) await press('.wz-sliver-panel .wz-ink-studio', 600);
     const open = await ev("document.querySelector('.wz-sliver-panel [data-ink-row][aria-expanded=\"true\"]')?.getAttribute('data-ink-row') ?? null");
