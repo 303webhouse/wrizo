@@ -6,6 +6,7 @@ import { goalSeed, goalState, reached, type GoalState } from './progressMath';
 import { pickFigure, type Figure } from './figures';
 import { isLifted, settle } from './calm';
 import { keepFinished, skyOf, type KeptGoal } from './keep';
+import { NEW_LAND } from './newLand';
 
 // HER PROGRESS, READ AT HER PAUSE (S3b; Fable's brief: "Typing comes first. Nothing Nomad draws (sky, sand, walk) may run on the typing path. Draw on its own layer, sleep while she types").
 // THE TYPING PATH: the app saves as she writes, and the store tells its listeners. Nomad's listener does ONE thing in that call: it stamps the time. (While the calm is lifted, and only then, it also
@@ -16,7 +17,7 @@ export const PAUSE_MS = 1500;
 
 /** The goal just finished: its number, its seed and the figure it finished (nomad/progressMath.ts). */
 export interface Moment { goal: number; at: number; seed: string; figure: string }
-export interface Snapshot { pageId: string; words: number; state: GoalState; goalKey: string; figure: Figure; section: string; partIds: string[]; partNames: string[]; kept: KeptGoal[]; moment: Moment | null }
+export interface Snapshot { pageId: string; words: number; state: GoalState; goalKey: string; figure: Figure; section: string; partIds: string[]; partNames: string[]; kept: KeptGoal[]; moment: Moment | null; docId: string; docWords: number /* her whole Page's words: the land's (nomad/duneRoom.ts) */ }
 
 let changedAt = 0;
 let pending = false;
@@ -53,7 +54,8 @@ function readNow(pageId: string, goal: WritingGoal | null): Omit<Snapshot, 'mome
   const title = entry.projectId ? getProject(entry.projectId)?.title ?? '' : '';
   const partIds = doc.parts.map((p) => p.id);
   const partNames = doc.parts.map((p) => p.name);
-  return { pageId, words, state, goalKey: goal ? `${goal.n}${goal.unit}` : '0', figure: pickFigure({ sectionName, planRows, title, text, seed: pageId }), section: sectionName, partIds, partNames, kept: skyOf(partIds) };
+  const docWords = doc.parts.reduce((sum, p) => sum + (p.id === pageId ? words : p.words), 0) || words;
+  return { pageId, words, state, goalKey: goal ? `${goal.n}${goal.unit}` : '0', figure: pickFigure({ sectionName, planRows, title, text, seed: pageId }), section: sectionName, partIds, partNames, kept: skyOf(partIds), docId: doc.doc.id || pageId, docWords };
 }
 
 let current: Snapshot | null = null;
@@ -104,7 +106,8 @@ export function useDriveProgress(goal: WritingGoal | null): Snapshot | null {
     take(goal, true);
     window.addEventListener('hashchange', opened);
     // the router's own doors change the address without a hashchange (the World's door does): the last Page's stars stood over her Timeline until she wrote again (the walk, Dec 23). The half-second look sees it
-    const timer = window.setInterval(() => { if (current && pageIdOf(location.hash) !== current.pageId) opened(); else take(goal, false); }, 500);
+    // opened straight onto a Page, the first reading comes before her saved Page is there and finds nothing: on the new land it is asked again until it is (what she has written draws her stars and her walk)
+    const timer = window.setInterval(() => { if (NEW_LAND && !current && pageIdOf(location.hash)) take(goal, true); else if (current && pageIdOf(location.hash) !== current.pageId) opened(); else take(goal, false); }, 500);
     return () => { window.removeEventListener('hashchange', opened); window.clearInterval(timer); };
   }, [goal]);
   return value;

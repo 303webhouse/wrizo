@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { fitScaleFor, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFor, PAGE_W_BASE, YIELD_FLOOR, zoomFor, zoomForType, ZOOM_DOCK_SIDE, SHEET_BAR, SHEET_FOOT_GAP } from '../store/pageScale';
+import { NEW_LAND } from '../nomad/newLand';
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, useStandingHands } from '../store/menusDrawers';
 import { menuWidthFor, MENU_MIN } from '../store/sizeAt';
@@ -329,6 +330,8 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       // the zoomed sheet stays today's: its layout height is the letter fit's, so painted it is as tall as before the page grew (#133)
       stage.style.setProperty('--wz-page-hl-zoom', `${pageLayoutHeightFor(tall, top, fit * (zoom / was)).toFixed(2)}px`);
       stage.style.setProperty('--wz-page-hl', `${pageLayoutHeightFor(tall, top, k).toFixed(2)}px`);
+      // NOMAD'S NEW LAND (its switch): from the Page's top to the window's foot. With no paper her words run on down behind the crest (styles/nomad-land.css)
+      if (NEW_LAND) stage.style.setProperty('--wz-page-run', `${(Math.floor(window.innerHeight - s.top - Math.max(0, top)) / k).toFixed(2)}px`);
       // where the painted page ends, from the stage's top: the page's drawers stop there, never running past the paper [DeskFrame §4]
       // the running sheet's box stands to the bar at the window's foot, whatever k is (components/useRunningSheet.ts)
       stage.style.setProperty('--wz-sheet-room', `${(Math.max(0, tall + reach - Math.max(0, top) - SHEET_BAR) / k).toFixed(2)}px`);
