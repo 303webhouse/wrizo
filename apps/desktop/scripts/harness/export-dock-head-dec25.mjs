@@ -1,5 +1,5 @@
 // A DOCKED CARD'S "UNDOCK" CAN BE PRESSED (EXPORT, found on Fable's walk, Dec 25: a student pressed + in Sources and the new card stood beside her Page
-// with "Undock" under the menu's × handle: a press on the word shut the menu instead).
+// with "Undock" half hidden under the menu's × handle. A press there undocked all the same, through the handle; the word read as struck out).
 //   DH1  the card stands beside her Page, and its Undock is its own to press: its middle and both its ends are not under the handle or anything else
 //   DH2  pressed, she has her Sources list back and the menu is still open
 import { withHarness } from '../runtime-verify.mjs';
@@ -27,8 +27,10 @@ try {
         await app.reload();
         await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip') && !document.querySelector('.wz-splash')", { label: 'the Page', timeout: 30000 });
         await sleep(900);
-        if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 900);
-        await press('#wz-tutor-tab-links', 900);
+        // the way there is not the thing under test: the menu and its Sources tab are pressed from the page, as cite-button-dec23 does
+        if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(900); }
+        await ev("document.getElementById('wz-tutor-tab-links')?.click(); null"); await sleep(900);
+        const there = await ev("({ look: document.documentElement.getAttribute('data-theme'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), plus: !!document.querySelector('[data-cite-new]'), tabs: [...document.querySelectorAll('[id^=wz-tutor-tab-]')].map((t) => t.id.slice(13) + ':' + t.getAttribute('aria-selected')) })");
         await press('[data-cite-new]', 1600);
         const seen = await ev(`(() => {
           const b = [...document.querySelectorAll('.wz-link-dock-close')].find((x) => x.getClientRects().length); if (!b) return null;
@@ -36,7 +38,7 @@ try {
           const who = (x) => { const e = document.elementFromPoint(x, y); return e === b || b.contains(e) ? 'itself' : e ? e.tagName + '.' + (e.getAttribute('class') || '') : null; };
           return { words: b.textContent.trim(), left: who(r.left + 2), mid: who(r.left + r.width / 2), right: who(r.right - 2), at: { x: r.left + r.width / 2, y } };
         })()`);
-        ok(`${tag} DH1 the card stands beside her Page and its Undock is its own to press`, !!seen && seen.left === 'itself' && seen.mid === 'itself' && seen.right === 'itself', seen);
+        ok(`${tag} DH1 the card stands beside her Page and its Undock is its own to press`, !!seen && seen.left === 'itself' && seen.mid === 'itself' && seen.right === 'itself', seen || there);
         if (seen) { await app.mouseMove(seen.at.x, seen.at.y); await sleep(300); await app.mouseDown(seen.at.x, seen.at.y); await app.mouseUp(seen.at.x, seen.at.y); await sleep(900); }
         const back = await ev("({ list: !!document.querySelector('[data-cite-sources]'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), dock: !!document.querySelector('.wz-link-dock') })");
         ok(`${tag} DH2 pressed, she has her Sources list back and the menu is still open`, !!seen && back.list && back.open === 'true' && !back.dock, back);
