@@ -50,7 +50,7 @@ await withHarness(async (app) => {
   const press = async (sel, label) => { const c = await centre(sel); if (!c) { unreached.push(label ?? sel); return false; } await at(c.x, c.y); return true; };
   const right = async (x, y) => { await app.mouseMove(x, y); for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1, pointerType: 'mouse' }); await sleep(450); };
   const twice = async (x, y) => { await app.mouseMove(x, y); for (let i = 1; i <= 2; i += 1) { for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: i, pointerType: 'mouse' }); await sleep(80); } await sleep(900); };
-  const open = async (id) => { await ev(`location.hash = '#/page/${id}'; null`); await soft(`!!document.querySelector('.board-canvas [data-box-id]') && location.hash === '#/page/${id}'`, `the Board ${id}`); await sleep(1300); };
+  const open = async (id) => { await ev("location.hash = '#/'; null"); await sleep(500); await ev(`location.hash = '#/page/${id}'; null`); /* from the desk, so nothing of the last Board stays open */ await soft(`!!document.querySelector('.board-canvas [data-box-id]') && location.hash === '#/page/${id}'`, `the Board ${id}`); await sleep(1300); };
   const stored = async (id) => { await sleep(2400); await ev('window.wrizoFlushNow(); null'); await sleep(100); return ev(`window.wrizoStoredBoxes(${J(id)}).filter((b) => !b.deletedAt)`); };
   const words = () => ev("[...document.querySelectorAll('.wz-view-words:not(.wz-view-menu) > .show-as-btn')].map((b) => b.textContent.trim())");
   const esc = async () => { await app.key('Escape'); await sleep(300); };
@@ -106,6 +106,7 @@ await withHarness(async (app) => {
   await soft("!!document.querySelector('[data-bring-connect]')", 'the Bring In row');
   await press('[data-bring-connect]', 'Connect Page under Bring In');
   const listB = await ev("!!document.querySelector('[data-top-connect-list]')"); await esc(); await esc();
+  await press('[data-board-edge="bring"]', 'Bring In, to shut'); await sleep(500);   // the lit square shuts its menu
   ok('H4 Connect Page is off the top row, with no hole, on the right-click and under Bring In, and both open its list', !!hole && hole.shown === 0 && hole.gap !== null && hole.gap <= 16 && rc.includes('Connect Page') && listA && listB, { hole, rc, listA, listB });
 
   // H5 a Card from the strip
