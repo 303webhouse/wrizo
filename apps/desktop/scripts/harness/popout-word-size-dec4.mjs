@@ -91,8 +91,12 @@ try { await withHarness(async (app) => {
         await shot(`${theme}${room ? `-${room}` : ''}-${cat}`);
         console.log(`WORDS ${where} ${pop} ${J(words)}`);
         ok(`W2 [${where} ${pop}]: opened by a real pointer, with the named words there`, opened && !!words && named.every((n) => words.some((x) => x.w === n || (n.length > 6 && x.w.startsWith(n)))), J({ opened, named, found: (words || []).map((x) => x.w) }));
-        const large = (words || []).filter((x) => x.px > MOST);
-        ok(`W1 [${where} ${pop}]: no word is drawn larger than ${MOST} px`, !!words && words.length > 0 && large.length === 0, J(large));
+        // SUCCESSOR (POLISH, Dec 25; Fable's menus-heads patch: a panel wears the menus' own head, its word 22 px). The two lines as they stood, verbatim:
+        //> const large = (words || []).filter((x) => x.px > MOST);
+        //> ok(`W1 [${where} ${pop}]: no word is drawn larger than ${MOST} px`, !!words && words.length > 0 && large.length === 0, J(large));
+        const large = (words || []).filter((x) => x.px > MOST && x.who !== 'span.wz-cascade-panel-title');
+        const head = (words || []).filter((x) => x.who === 'span.wz-cascade-panel-title');
+        ok(`W1 [${where} ${pop}]: below the head, no word is drawn larger than ${MOST} px; the head is the menus' own, 22`, !!words && words.length > 0 && large.length === 0 && head.every((x) => x.px === 22), J({ large, head }));
         await press(`document.querySelector('.desk-frame-strip [data-category="${cat}"]')`, `${where} ${pop}, to shut`);
       }
     }

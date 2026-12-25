@@ -23,6 +23,7 @@ import { getJournalEntry } from '../../store/persistence';
 import { closeNew, useNewAsk, type NewAsk } from './newAsk';
 import { backTo, makeBlank, makeBoard, makePreset, makeScript, makeTyped, pageInAddress, placeNow, startPick, where, type Making } from './make';
 import { plansOn } from '../../store/plansGate';
+import { noteDoor } from '../../store/alphaRecord';
 import { useTheme } from '../../store/theme';
 import '../../styles/69-new-window.css';
 
@@ -37,6 +38,9 @@ const TILES: readonly { id: Tile; word: DeskTermId; line: DeskTermId; art: strin
   { id: 'board', word: 'nwBoard', line: 'nwBoardLine', art: 'M3 4h9v8H3zM16 4h9v8h-9zM9.500 17h9v8h-9zM7.500 12v2.500h13V12M14 14.500V17', more: true },
   { id: 'unsure', word: 'nwNotSure', line: 'nwNotSureLine', art: 'M14 3a11 11 0 1 0 .01 0zM18.500 9.500l-3 6-6 3 3-6z' },
 ];
+// TRUST Q5, as the old New doors counted (Fable, Dec 25, 9:30 am): her press on one of these, for a writer who said yes; the same names, and nothing new (Poem and Board had no door of their own)
+const COUNTED: Partial<Record<Tile, string>> = { blank: 'new:blank', story: 'new:story', script: 'new:script', paper: 'new:paper', work: 'new:work', unsure: 'new:guide' };
+const count = (tile: Tile): void => { const door = COUNTED[tile]; if (door) noteDoor(door); };
 const BOARD_KINDS: readonly { id: 'cards' | 'map' | 'timeline' | 'family' | 'storyboard' | 'world'; word: DeskTermId }[] = [
   { id: 'cards', word: 'nwCards' }, { id: 'map', word: 'boardKindMap' }, { id: 'timeline', word: 'nwTimeline' }, { id: 'family', word: 'nwFamily' }, { id: 'storyboard', word: 'boardKindStoryboard' }, { id: 'world', word: 'boardKindWorld' },
 ];
@@ -115,6 +119,7 @@ function Window({ ask }: { ask: NewAsk }) {
     if (at < 0 || (e.shiftKey ? at === 0 : at === all.length - 1)) { e.preventDefault(); all[e.shiftKey ? all.length - 1 : 0]?.focus(); }
   };
   const pressTile = (id: Tile) => {
+    count(id);
     if (id === 'unsure') { setView('guide'); return; }
     made(() => (id === 'blank' ? makeBlank(making) : id === 'script' ? makeScript(making) : id === 'board' ? makeBoard(making, 'cards') : makeTyped(making, id)));
   };
@@ -171,7 +176,7 @@ function Window({ ask }: { ask: NewAsk }) {
               </button>
               {tile.more && (
                 <button type="button" className="wz-new-more" data-new-more={tile.id} aria-expanded={open === tile.id} aria-haspopup="true" aria-label={fill(t('nwPresetsOf'), { name: t(tile.word) })} title={fill(t('nwPresetsOf'), { name: t(tile.word) })}
-                  onClick={() => setOpen((o) => (o === tile.id ? null : tile.id))}>▾</button>
+                  onClick={() => { if (open !== tile.id) count(tile.id); setOpen((o) => (o === tile.id ? null : tile.id)); }}>▾</button>
               )}
               {open === tile.id && (
                 <ul className="wz-new-list" data-new-list={tile.id}>
@@ -201,12 +206,13 @@ function Window({ ask }: { ask: NewAsk }) {
   // NOT SURE?: the Guide is a window of its own, over the room (GuidePanel.tsx hangs itself on the page): it stands alone, and its Close comes back to the tiles. Inside this one it lay under it, and could not be pressed (Fable, Dec 25)
   if (view === 'guide') return <GuidePanel onStart={(p) => made(() => startPick(making, p, false))} onStartGuided={(p) => made(() => startPick(making, p, true))} onClose={() => setView('tiles')} />;
 
+  // My Presets' own column of doors: its Guide opens the Guide and its Blank makes one, as those doors do here (the lists show their presets there and then)
   if (view === 'mine') {
     return (
       <PresetPicker title="myPresetNewPage" action="myPresetMakePage" boards="beside" bring={bring} onClose={() => { setBring(false); setView('tiles'); }}
         onMakeBoard={(preset) => made(() => { const at = where(making), back = backTo(); if (at) navigate(routeForEntry(makeBoardFromPreset(preset, at)), back); })}
         onUse={(preset) => made(() => { const at = where(making), back = backTo(), id = at ? makePageFromPreset(preset, at) : null, page = id ? getJournalEntry(id) : undefined; if (!page) return; if (page.pageType !== 'script') openInText(page.id); navigate(routeForEntry(page), back); })}
-        onDoor={() => setView('tiles')} onMakeBuiltIn={(id) => made(() => makePreset(making, 'preset', id))} />
+        onDoor={(door) => { if (door === 'guide') setView('guide'); else if (door === 'blank') made(() => makeBlank(making)); else setView('tiles'); }} onMakeBuiltIn={(id) => made(() => makePreset(making, 'preset', id))} />
     );
   }
   return createPortal(
