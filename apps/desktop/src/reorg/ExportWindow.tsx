@@ -105,12 +105,13 @@ export function ExportWindow({ entryId, onClose }: { entryId: string; onClose: (
   const submitting = submit && !!manu?.offered && (way === 'docx' || way === 'pdf');
   const changes = useMemo(() => (doc ? changesFacts(doc, off) : { any: false, going: 0 }), [doc, offKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const shows = showing && changes.any && way === 'docx' && !submitting;
+  const planNow = () => (includePlanNow(entryId) ? publicationPlan(entryId, t('reorgBackPlan'), t('reorgUntitled')) : null);
+  const attachNow = () => publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId));
+  // below planNow: this runs while the window is being drawn, and a name read before its line throws then
   const marked = useMemo(() => {
     const kept = shows && doc ? keptDoc(entryId, doc) : null;
     return kept && doc ? changesPreview(doc, kept, off, planNow(), SHEETFUL) : '';
   }, [shows, doc, offKey, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const planNow = () => (includePlanNow(entryId) ? publicationPlan(entryId, t('reorgBackPlan'), t('reorgUntitled')) : null);
-  const attachNow = () => publicationAttach(entryId, t('drawerLinks'), t('reorgUntitled'), attachedNow(entryId));
   // the PDF's own pages, laid again when what goes out or how changes (never on a key on her page: the window covers it)
   useEffect(() => {
     let live = true;
