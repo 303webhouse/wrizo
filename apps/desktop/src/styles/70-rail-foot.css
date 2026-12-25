@@ -20,7 +20,7 @@
 :root .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set :is(.wz-reorg-group-head, .wz-reorg-session-fold, .wz-set-door)[aria-expanded='true']::after{ transform:rotate(90deg); }
 :root .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set .wz-set-head{ border:0 !important; box-shadow:none !important; background:none !important; }
 :root .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set .wz-set-head::after{ content:none !important; }
-:root .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set .wz-cascade-download-note{ display:block; padding:0 0 8px; color:var(--text-mid); line-height:1.5; }
+:root .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set .wz-cascade-download-note{ display:block; padding:0 0 8px; color:var(--drawn-quiet, var(--text-mid)); line-height:1.5; }
 :root .wz-cascade-panel[data-category='settings']:not(#_):not(#_) .wz-set .wz-cascade-download-note:empty{ display:none; }
 
 /* one switch: the round one, on in the look's own color */
