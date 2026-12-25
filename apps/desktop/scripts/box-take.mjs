@@ -13,7 +13,7 @@
 // only a HASH of the token (Oct 23, after (145)): reading the file gives nothing to present. The token is printed
 // only when this script drew it, and then only to the caller.
 import { existsSync, readFileSync } from 'node:fs';
-import { writeGrant, clearGrant, holderOfCaller, readProcessTable, tokenMatches, newToken, grantFingerprint, GRANT_PATH } from './box-grant.mjs';
+import { takeGrant, clearGrant, holderOfCaller, readProcessTable, tokenMatches, newToken, grantFingerprint, GRANT_PATH } from './box-grant.mjs';
 
 const argv = process.argv.slice(2);
 const flag = (name) => { const i = argv.indexOf(name); if (i < 0) return null; argv.splice(i, 1); return true; };
@@ -23,12 +23,13 @@ const explicitPid = Number(opt('--holder-pid')) || null;
 const [cmd, a, b] = argv;
 const read = () => { try { return JSON.parse(readFileSync(GRANT_PATH, 'utf8')); } catch { return { unreadable: true }; } };
 
+const held = () => {
+  const g = read();
+  console.log(`GRANT HELD BY ANOTHER: lane=${g.lane ?? '?'} token=${grantFingerprint(g)} time=${g.time ?? '?'} - not taking the box`);
+  process.exit(1);
+};
 if (cmd === 'take' && a) {
-  if (existsSync(GRANT_PATH)) {
-    const g = read();
-    console.log(`GRANT HELD BY ANOTHER: lane=${g.lane ?? '?'} token=${grantFingerprint(g)} time=${g.time ?? '?'} - not taking the box`);
-    process.exit(1);
-  }
+  if (existsSync(GRANT_PATH)) held();
   const drawn = !b;
   const token = b || newToken();
   // OPTIONAL binding to the process that called this script. Off by default: under msys the Windows parent link breaks across nested forks, so a bound grant can refuse its own owner.
@@ -38,7 +39,7 @@ if (cmd === 'take' && a) {
     if (!row) { console.log(`NOT TAKING: --holder-pid ${explicitPid} is not a running process`); process.exit(1); }
     holder = { pid: explicitPid, start: row.start };
   } else if (bind) holder = holderOfCaller();
-  writeGrant(a, token, holder);
+  if (!takeGrant(a, token, holder)) held();   // another lane's take landed since the look above
   console.log(`granted to lane "${a}"${holder ? ` and bound to the process tree of pid ${holder.pid}` : ''} - name this turn's start and end in your report`);
   if (drawn) console.log(`WS_BOX_TURN=${token}   (drawn now, printed once, not stored - only its hash is in the grant file; export it in the shell or script that runs the harness)`);
   process.exit(0);
