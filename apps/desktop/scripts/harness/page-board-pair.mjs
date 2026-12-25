@@ -98,6 +98,8 @@ await withHarness(async (app) => {
 
   await openBoard(app, 'pb-b2');
   all = await rows(app);
+  // the door stands under More (piece H): open it before asking whether it still offers Start Pages
+  await app.evalJs("(() => { if (!document.querySelector('[data-board-door=\"page\"]')) document.querySelector('[data-board-more]')?.click(); return true; })()"); await sleep(400);
   ok('B6 left without a word: nothing is saved and the Board stays unpaired', all.length === n4 && !all.some((e) => e.planBoardId === 'pb-b2') && await app.evalJs("!!document.querySelector('[data-board-door=\"page\"][data-start]')"), { rows: [n4, all.length], paired: all.filter((e) => e.planBoardId === 'pb-b2').map((e) => e.id) });
 
   await press(app, '[data-board-door="page"][data-start]');
