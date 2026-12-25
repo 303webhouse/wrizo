@@ -42,7 +42,9 @@ await withHarness(async (app) => {
     return true;
   };
 
-  const boot = async (theme, { size = [1366, 768], room = null, noAi = false } = {}) => {
+  // SUPERSEDED (PRESETS-B, Dec 25: the other looks are read as she gets them; with their old looks asked for, a Board has neither squares nor a handle). As it stood:
+  //> const boot = async (theme, { size = [1366, 768], room = null, noAi = false } = {}) => {
+  const boot = async (theme, { size = [1366, 768], room = null, noAi = false, asSheGets = false } = {}) => {
     await app.emulateDpr(1, size[0], size[1]);
     await app.goto('/');
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','4');`
@@ -50,7 +52,9 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 20000 });
     await ev(`window.wrizoCreateJournalPage(${J({ id: 'pp-board', text: 'People of Corrow', createdAt: AT, source: 'page', origin: 'loose', pageType: 'board', boxes: BOXES })}); window.wrizoCreateJournalPage(${J({ id: 'pg-1', text: 'A page', createdAt: AT, source: 'page', origin: 'loose' })}); window.wrizoFlushNow && window.wrizoFlushNow(); null`);
-    await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/pp-board'); null`);
+    // SUPERSEDED (PRESETS-B, Dec 25: the other looks are read as she gets them; with their old looks asked for, a Board has neither squares nor a handle). As it stood:
+    //> await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/pp-board'); null`);
+    await ev(`window.wrizoTheme.set(${J(theme)}); history.replaceState(null, '', '/?reorg=1${asSheGets ? '' : '&arbor2=0&flux3=0'}&plans=1${theme === 'nomad' ? '&nomad=1' : ''}#/page/pp-board'); null`);
     await app.reload();
     // PARKED (PRESETS-B, Dec 22: the same: a Nomad Board may stand with its points and no handle). The former line, verbatim:
     //>await soft("!!document.querySelector('.board-canvas [data-box-id=\"h\"]') && !!document.querySelector('.wz-sliver-grip')", 20000);
@@ -158,7 +162,9 @@ await withHarness(async (app) => {
   }
 
   for (const theme of ['flux', 'plateau', 'nomad']) {
-    const worn = await boot(theme);
+    // SUPERSEDED (PRESETS-B, Dec 25: the other looks are read as she gets them; with their old looks asked for, a Board has neither squares nor a handle). As it stood:
+    //> const worn = await boot(theme);
+    const worn = await boot(theme, { asSheGets: true });
     const o = await openPresets();
     await storyDoor();
     const n = await ev(`({ cards: document.querySelectorAll('${PANEL} .wz-bp-card').length, people: !!document.querySelector('${PANEL} [data-kinds-preset]') })`);
