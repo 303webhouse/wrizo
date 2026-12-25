@@ -143,13 +143,13 @@ await withHarness(async (app) => {
       await go('#/page/hp-p1'); await sleep(900);
       await ev(`window.wrizoSplit.open('hp-p1', { entryId: ${J(`who:${board}:${id}`)} }); null`);
       await soft(`!!document.querySelector('.wz-split-who [data-who="${id}"]')`, `${id} beside her Page`); await sleep(1800);
-      const m = await ev(`(() => { const w = document.querySelector('.wz-split-who [data-who="${id}"]'); if (!w) return null; return { cast: Math.round(w.querySelector('[data-who-castline]').getBoundingClientRect().height), land: !!w.querySelector('[data-who-land]'), people: w.querySelectorAll('[data-who-cast]').length, over: w.scrollWidth - w.clientWidth }; })()`);
+      const m = await ev(`(() => { const w = document.querySelector('.wz-split-who [data-who="${id}"]'); if (!w) return null; return { head: w.closest('.wz-split-who').querySelector('.wz-link-dock-kind').textContent, cast: Math.round(w.querySelector('[data-who-castline]').getBoundingClientRect().height), land: !!w.querySelector('[data-who-land]'), people: w.querySelectorAll('[data-who-cast]').length, over: w.scrollWidth - w.clientWidth }; })()`);
       beside.push({ w, id, ...m });
       await frame(`${id}-beside-${w}`);
       await ev('window.wrizoSplit.close?.(); null'); await sleep(300);
     }
   }
-  ok('P4 beside her Page: the same two layouts by the column’s width, the foot 120 and 78', beside.length === 4 && beside.every((b) => b.cast === (b.w === 2560 ? 120 : 78) && (b.id === 'oake' ? b.people === 5 : b.land) && b.over <= 1), beside);
+  ok('P4 beside her Page: the same two layouts by the column’s width, the foot 120 and 78', beside.length === 4 && beside.every((b) => b.cast === (b.w === 2560 ? 120 : 78) && (b.id === 'oake' ? b.people === 5 : b.land) && b.head === (b.id === 'oake' ? 'House' : 'Place') && b.over <= 1), beside);
 
   const reads = () => ev(`(() => {
     const lum = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
