@@ -1,6 +1,7 @@
 // A STAR CHART AND A TOWN AS AN OLD ENGRAVED PLATE (MAPS; the eight frames of Dec 24): Arbor's, on its parchment, and the same plate in Ink and Wash's and Sea Chart's colours. Arbor's border, rose and title are
 // its own (arbor/Frame.tsx), laid over by the Board, so none is drawn here. No type is set here.
 import { ARBOR_2D } from '../../arbor/colours';
+import { ARBOR_MARGIN } from '../../arbor/spots';
 import { dustOf, type Grown } from '../grow';
 import { centroid, dice, fbm, hash2, inside, between, type Pt } from '../geo';
 import { coastAt, riftMid, sunR, sunReach, type Stars, type Sun, type Town } from '../scene';
@@ -46,6 +47,12 @@ function paper(ctx: Ctx, P: Plate, seed: number, fine: boolean): void {
   ctx.strokeStyle = '#FFF6DF'; ctx.globalAlpha = 0.4; ctx.lineWidth = 1.4; line(ctx, [[W / 2 + 3, 0], [W / 2 + 5, H]]); line(ctx, [[0, H / 2 + 7], [W, H / 2 + 3]]);
   ctx.restore();
 }
+/** on Arbor's sheet the drawing stops at the frame's inner line, as a land's does: outside it is bare paper, for the Board's border to stand on (Fable, Dec 24, 3:40 pm) */
+function within(ctx: Ctx, P: Plate, draw: () => void): void {
+  if (P !== ARBOR) { draw(); return; }
+  const m = ARBOR_MARGIN / 1.012;
+  ctx.save(); ctx.beginPath(); ctx.rect(m, m, W - 2 * m, H - 2 * m); ctx.clip(); draw(); ctx.restore();
+}
 /** a sea chart's neatline and its bars */
 export function neatline(ctx: Ctx, P: Plate): void {
   const o = 14, i = 30;
@@ -81,8 +88,11 @@ function burst(ctx: Ctx, P: Plate, kind: Sun['kind'], R0: number, pen: number): 
   ctx.fillStyle = P.ink; dot(ctx, 0, 0, 1.6 * pen);
 }
 
-export function starPlate(ctx: Ctx, s: Stars, P: Plate, { pen, fine }: How): void {
-  paper(ctx, P, s.seed, fine);
+export function starPlate(ctx: Ctx, s: Stars, P: Plate, how: How): void {
+  paper(ctx, P, s.seed, how.fine);
+  within(ctx, P, () => sky(ctx, s, P, how));
+}
+function sky(ctx: Ctx, s: Stars, P: Plate, { pen, fine }: How): void {
   if (P === CHART) rhumbs(ctx, P, s.hole?.x ?? 800, s.hole?.y ?? 500);
   else {
     // the grid of the heavens: a pole far above the plate
@@ -178,8 +188,11 @@ export function starPlate(ctx: Ctx, s: Stars, P: Plate, { pen, fine }: How): voi
   if (P === CHART) neatline(ctx, P);
 }
 
-export function townPlate(ctx: Ctx, t: Town, grown: Grown, P: Plate, { pen, fine }: How): void {
-  paper(ctx, P, t.seed, fine);
+export function townPlate(ctx: Ctx, t: Town, grown: Grown, P: Plate, how: How): void {
+  paper(ctx, P, t.seed, how.fine);
+  within(ctx, P, () => streets(ctx, t, grown, P, how));
+}
+function streets(ctx: Ctx, t: Town, grown: Grown, P: Plate, { pen, fine }: How): void {
   if (P === CHART) rhumbs(ctx, P, t.mid[0], t.mid[1]);
   ctx.save();
   if (fine) for (const f of grown.fields) {
@@ -224,7 +237,8 @@ export function townPlate(ctx: Ctx, t: Town, grown: Grown, P: Plate, { pen, fine
     ctx.restore();
   }
   if (t.coast) {
-    ctx.save(); ctx.fillStyle = P.sea; ctx.globalAlpha = 0.86; poly(ctx, seaShape(t)); ctx.fill();
+    // the sea is solid: its own paper goes under it, so no field's hedge shows through the water (Fable, Dec 24, 3:40 pm)
+    ctx.save(); ctx.fillStyle = P.paper; poly(ctx, seaShape(t)); ctx.fill(); ctx.fillStyle = P.sea; ctx.globalAlpha = 0.86; ctx.fill();
     ctx.globalAlpha = 1; ctx.strokeStyle = P.ink; ctx.lineWidth = 0.9 * pen; shore(coastLine(t, 0));
     ctx.lineWidth = 2.4 * pen; line(ctx, coastLine(t, 0));
     if (fine) {

@@ -10,6 +10,8 @@
 //   S7  on the Board the scene is one layer of the drawing, under the sheet's own edge, grid and north, painted by paint.ts; handed a colour, in that colour alone
 //   S8  Draw Terrain's brushes leave a scene as it is
 //   S9  draw.ts stays without a canvas and takes nothing of the worlds'; paint.ts takes the survey painter alone; the Board asks the word of a kind from a file that loads nothing
+//   S10 in Arbor's look nothing is drawn outside the frame's inner line but the paper itself, as with a land (Fable, Dec 24, 3:40 pm)
+//   S11 on the engraved plates the sea is solid: its own paper lies under it, so no field's hedge shows through
 // Run (from apps/desktop): node scripts/harness/map-scenes-unit-dec24.mjs
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -186,6 +188,46 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
   const draws = source('studio/map/draw'), painting = source('studio/map/paint'), survey = source('studio/map/worlds/paint/survey');
   ok(!/from '[^']*worlds\//.test(draws) && /from '\.\/worlds\/paint\/survey'/.test(painting) && !/worlds\/paint\/(index|glow|plate)/.test(painting) && !/from '\.\/(index|glow|plate)'/.test(survey) && !/^\s*import\s/m.test(source('store/sceneKind')),
     'S9 draw.ts takes nothing of the worlds\'; paint.ts takes the survey painter alone; the word of a kind loads nothing');
+}
+
+// ---- S10, S11: what the engraved plates keep clear ----
+{
+  // a surface that keeps what a canvas keeps across save and restore, and notes every mark laid on it with the clips it lay under
+  const tracking = () => {
+    const paints = [], saved = []; let path = [], clips = [];
+    const state = { fillStyle: '', strokeStyle: '', globalAlpha: 1 };
+    const ctx = new Proxy(state, {
+      get: (t, k) => {
+        if (k in t) return t[k];
+        if (k === 'getTransform') return () => ({ a: 1 });
+        if (k === 'createRadialGradient' || k === 'createLinearGradient') return () => ({ addColorStop: () => {} });
+        if (k === 'createImageData') return (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) });
+        return (...args) => {
+          if (k === 'save') saved.push({ state: { ...t }, clips: [...clips] });
+          else if (k === 'restore') { const was = saved.pop(); if (was) { Object.assign(t, was.state); clips = was.clips; } }
+          else if (k === 'beginPath') path = [];
+          else if (['moveTo', 'lineTo', 'rect', 'arc', 'ellipse', 'quadraticCurveTo', 'closePath'].includes(k)) path.push([k, ...args.map((a) => (typeof a === 'number' ? Math.round(a) : a))].join(' '));
+          else if (k === 'clip') clips = [...clips, path.length === 1 ? path[0] : 'path'];
+          else if (['fill', 'stroke', 'fillRect', 'strokeRect', 'drawImage'].includes(k)) paints.push({ k, style: k.startsWith('stroke') ? t.strokeStyle : t.fillStyle, alpha: t.globalAlpha, clips, path: path.join(';') });
+        };
+      },
+      set: (t, k, v) => { t[k] = v; return true; },
+    });
+    return { ctx, paints };
+  };
+  const paint = load('studio/map/worlds/paint/index'), plate = load('studio/map/worlds/paint/plate');
+  const inner = 'rect 36 36 1529 929';   // Arbor's margin, 36 / 1.012 of the sheet's units, as the land's painter keeps it
+  for (const [made, least] of [[roll.rollTown('harbor', 5), 1000], [roll.rollStars('rift', 5), 200]]) {
+    const t = tracking(); paint.paintScene(t.ctx, made, 1600, 1000, { look: 'arbor' });
+    const first = t.paints.findIndex((q) => q.clips.includes(inner)), after = first < 0 ? [] : t.paints.slice(first), out = after.filter((q) => !q.clips.includes(inner));
+    ok(first >= 0 && after.length > least && !out.length, `S10 Arbor's ${made.kind === 'stars' ? 'star chart' : 'town'} stops at the frame's inner line`, `from mark ${first} of ${t.paints.length}, ${out.length} outside`);
+  }
+  const town = roll.rollTown('harbor', 5);
+  for (const [look, name] of [['arbor', 'ARBOR'], ['ink', 'INK'], ['chart', 'CHART']]) {
+    const t = tracking(), P = plate[name]; paint.paintScene(t.ctx, town, 1600, 1000, { look });
+    const at = t.paints.findIndex((q) => q.k === 'fill' && q.style === P.sea && Math.abs(q.alpha - 0.86) < 0.001), sea = t.paints[at], under = t.paints[at - 1];
+    ok(at > 0 && sea.path.length > 100 && under.k === 'fill' && under.path === sea.path && under.style === P.paper && under.alpha === 1, `S11 the sea of the ${look} plate is solid: paper first, then the water, on one shore`, at > 0 ? `${under.k} ${under.style} ${under.alpha}` : 'no sea');
+  }
 }
 
 verdict();
