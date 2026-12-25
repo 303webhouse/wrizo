@@ -17,6 +17,9 @@ export const SETS: Record<string, Record<Row, Spec>> = {
 export const OWN: Partial<Record<Row, 'cloth1' | 'cloth2' | 'cloth3'>> = { legs: 'cloth2', over: 'cloth1', back: 'cloth3' };
 const PLAIN: Record<Row, string> = { top: '#d8ccb2', legs: '', over: '', feet: '#3d2819', back: '', head: '#3c352c', hands: '#4a2f1d' };
 
+/** what a thing for the head is made of before her own color is on it; a hood is of her third cloth, as a cloak is */
+const HEADGEAR: Record<string, string> = { widehat: '#4a2f1d', cap: '#3c352c', helm: '#a9adb3', crown: '#d9b765', headband: '#4a2f1d' };
+
 export interface Worn { piece: string; color: string; /** as the outfit has it: nothing of this row is her own choice */ fromSet: boolean }
 export function worn(s: PersonState): Record<Row, Worn> {
   const set = SETS[s.outfit] ?? SETS.traveller;
@@ -26,7 +29,7 @@ export function worn(s: PersonState): Record<Row, Worn> {
     const chosen = s[row], fromSet = chosen === 'set', piece = fromSet ? set[row][0] : chosen;
     const own = OWN[row], mine = tint[row] ? CLOTHS[tint[row]! - 1] : '';
     const color = mine || (fromSet ? cloth(set[row][1]) : own ? s[own] : cloth(set[row][1]) || PLAIN[row]) || PLAIN[row] || s.cloth1;
-    return [row, { piece, color, fromSet }];
+    return [row, { piece, color: row === 'head' && !mine ? (piece === 'hoodup' ? s.cloth3 : HEADGEAR[piece] ?? color) : color, fromSet }];
   })) as Record<Row, Worn>;
 }
 /** how high above the ground a boot, a shoe or a sandal stands, in the body's own tenths of a meter; a bare foot: the ankle */

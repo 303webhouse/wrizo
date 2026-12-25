@@ -1,6 +1,7 @@
 // @ts-nocheck
 // PEOPLE IN 3D (INK; Nick, Dec 24: yes, a trial; Fable's brief people-3d-brief-dec24.md). The eye, the light and the three looks (Pen and Ink, Painted, Marble). The shapes and the hands are Fable's trial's (fable-orders/people-3d), brought in as they were.
 import * as THREE from 'three';
+import { HATS, angles, direction, hat, skull } from './headwear';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Body, smooth, triangles, normals, standing, unit, cross, sub, dot } from './body';
@@ -243,6 +244,9 @@ export class PersonView {
         const M = new THREE.Mesh(Q, m); M.castShadow = M.receiveShadow = true; M.name = g.o.name + more; if (g.o.skin) M.userData.skin = true; out.add(M);
       }
     }
+    // what goes on her head
+    this.hatUnder = null; this.hatTop = 0;
+    if (HATS.includes(w.head.piece)) this.headwear(s, w.head, mesh, out);
     this.put('clothes', out);
     this.dressed = { shells, covers };   // for the wardrobe's check: what was cut from the body and what covers it
   }
@@ -253,6 +257,60 @@ export class PersonView {
     const r = new Float32Array(NY * NA); for (const i of idx) { const y = (P[i + 1] - lo) / (hi - lo) * (NY - 1), x = P[i] - cx, z = P[i + 2] - cz, a = ((Math.atan2(x, z) / 6.2832) * NA + NA) % NA, d = Math.hypot(x, z); for (const Y of [Math.floor(y), Math.ceil(y)]) for (const A of [Math.floor(a), Math.ceil(a) % NA]) r[Math.min(NY - 1, Y) * NA + A] = Math.max(r[Math.min(NY - 1, Y) * NA + A], d); }
     for (let pass = 0; pass < 14; pass++) { const w = r.slice(); for (let y = 0; y < NY; y++) for (let a = 0; a < NA; a++) { let s = 0, c = 0; for (const [dy, da] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0, 2], [0, -2]]) { const v = w[Math.min(NY - 1, Math.max(0, y + dy)) * NA + ((a + da + NA) % NA)]; if (v > 0) { s += v; c++; } } r[y * NA + a] = c ? Math.max(pass < 5 ? w[y * NA + a] : 0, s / c) : 0; } }
     for (const i of idx) { const y = (P[i + 1] - lo) / (hi - lo) * (NY - 1), x = P[i] - cx, z = P[i + 2] - cz, a = ((Math.atan2(x, z) / 6.2832) * NA + NA) % NA, d = Math.hypot(x, z); const y0 = Math.min(NY - 2, Math.floor(y)), fy = y - y0, a0 = Math.floor(a), fa = a - a0, g = (Y, A) => r[Y * NA + (A % NA)]; const R0 = (g(y0, a0) * (1 - fa) + g(y0, a0 + 1) * fa) * (1 - fy) + (g(y0 + 1, a0) * (1 - fa) + g(y0 + 1, a0 + 1) * fa) * fy; const edge = ease(5.5, 4.9, R[i + 1]) * ease(wr - .5, wr + .2, R[i + 1]) * ease(.45, .2, this.shellArm[i / 3]); const ridge = .07 * Math.exp(-(x * x) / .02) * (z > 0 ? 1 : 0); const k = 1 + ((R0 + ridge) / Math.max(.2, d) - 1) * edge; P[i] = cx + x * k; P[i + 2] = cz + z * k; }
+  }
+  /** WHAT GOES ON HER HEAD (headwear.ts): a surface about her own skull, in the head's own frame; and how far out her hair may stand under it */
+  headwear(s, gear, mesh, out) {
+    const piece = gear.piece, colour = gear.color, B = this.B, P = this.skinP, R = this.rest, H = this.head, m = this.m, hd = B.rot[B.bi.head];
+    const c = B.mean(B.bones[B.bi.head][2], B.posed), C = [c[0], c[1] + .55, c[2] + .2];
+    const turn = (v) => [hd[0] * v[0] + hd[1] * v[1] + hd[2] * v[2], hd[3] * v[0] + hd[4] * v[1] + hd[5] * v[2], hd[6] * v[0] + hd[7] * v[1] + hd[8] * v[2]];
+    const local = (p) => { const x = p[0] - C[0], y = p[1] - C[1], z = p[2] - C[2]; return [hd[0] * x + hd[3] * y + hd[6] * z, hd[1] * x + hd[4] * y + hd[7] * z, hd[2] * x + hd[5] * y + hd[8] * z]; };
+    const ears = piece === 'helm' || piece === 'hoodup', hood = piece === 'hoodup';
+    const pts = []; let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (let i = 0; i < this.skin.count; i++) {
+      const yr = R[i * 3 + 1], on = H[i] >= .5 || (hood && yr > 5.6 && Math.abs(R[i * 3]) < 1.1);
+      if (!on || (!ears && m.ears[i] > .02)) continue;
+      const q = local([P[i * 3], P[i * 3 + 1], P[i * 3 + 2]]); pts.push(q);
+      if (H[i] > .9) { n++; sx += yr; sy += q[1]; sxx += yr * yr; sxy += yr * q[1]; }
+    }
+    // her own head's measure of a height given in the body's numbers, and back
+    const slope = (n * sxy - sx * sy) / (n * sxx - sx * sx), base = (sy - slope * sx) / n, at = (yr) => slope * yr + base, back = (y) => (y - base) / slope;
+    const shape = hat(piece, s.hair === 'bald' || s.hair === 'crop' ? 0 : .04 + .14 * s.volume), round = skull(pts);
+    const reach = (theta, phi) => { const r = round(theta, phi); return r + shape.off(back(r * Math.sin(phi))); };
+    const high = (theta, phi) => reach(theta, phi) * Math.sin(phi);
+    // the angle up at which the head, hat and all, comes to a height
+    const up = (theta, y) => { let lo = -1.25; const step = (Math.PI / 2 - lo) / 60; for (let k = 0; k < 60 && high(theta, lo + step) < y; k++) lo += step; let hi = Math.min(Math.PI / 2, lo + step); for (let k = 0; k < 14; k++) { const mid = (lo + hi) / 2; if (high(theta, mid) < y) lo = mid; else hi = mid; } return hi; };
+    const NC = 72, NR = 18, angle = (k) => (k % NC) / NC * Math.PI * 2 - (k % NC > NC / 2 ? Math.PI * 2 : 0);
+    const columns = Array.from({ length: NC }, (_, k) => { const theta = angle(k), edge = at(shape.from(theta)), from = up(theta, edge), to = shape.to(theta) < 90 ? Math.max(from + .02, up(theta, at(shape.to(theta)))) : Math.PI / 2; return { theta, edge, from, to }; });
+    const point = (col, phi, more = 0) => { const r = reach(col.theta, phi) + more, d = direction(col.theta, phi), q = [d[0] * r, d[1] * r, d[2] * r]; if (piece === 'widehat' && q[1] > col.edge) q[1] = col.edge + (q[1] - col.edge) * 1.22; return q; };
+    let top = -1e9;
+    const world = (q, P2) => { const w = turn(q), y = C[1] + w[1]; if (y > top) top = y; P2.push(C[0] + w[0], y, C[2] + w[2]); };
+    /** a band of the surface between rows of local points, closed round the head or not */
+    const sheet = (rows, closed, flip) => { const V = [], I = [], wide = rows[0].length; for (const row of rows) for (const q of row) world(q, V); for (let i = 0; i + 1 < rows.length; i++) for (let k = 0; k < (closed ? wide : wide - 1); k++) { const a = i * wide + k, b = i * wide + (k + 1) % wide, d = a + wide, e = b + wide; if (flip) I.push(a, d, b, b, d, e); else I.push(a, b, d, b, e, d); } return { P: Float32Array.from(V), I: Uint32Array.from(I) }; };
+    const name = { widehat: 'Wide Hat', cap: 'Cap', hoodup: 'Hood', helm: 'Helm', crown: 'Crown', headband: 'Headband' }[piece];
+    const look = piece === 'helm' ? { rough: .36, metal: .85, weave: 0 } : piece === 'crown' ? { rough: .3, metal: 1, weave: 0 } : piece === 'hoodup' ? { rough: .92, weave: 1 } : { rough: .82, weave: .55 };
+    const dome = mesh(sheet(Array.from({ length: NR + 1 }, (_, i) => columns.map((col) => point(col, col.from + (col.to - col.from) * i / NR))), true), colour, { ...look, name }); dome.userData.dome = true;
+    const dark = '#' + hex(colour).multiplyScalar(.6).getHexString(), edge = columns.map((col) => point(col, col.from));
+    const tube = (points, closed, thick, color, metal) => { const world3 = points.map((q) => { const V = []; world(q, V); return new THREE.Vector3(...V); }); const M = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(world3, closed), Math.max(24, points.length * 2), thick, 7, closed), new THREE.MeshStandardMaterial({ color, metalness: metal, roughness: .4 })); M.name = name; M.castShadow = true; out.add(M); };
+    if (piece === 'widehat') {
+      const brim = (far, drop) => columns.map((col, k) => [edge[k][0] + Math.sin(col.theta) * far, edge[k][1] - drop, edge[k][2] + Math.cos(col.theta) * far]);
+      mesh(sheet([edge, brim(.75, .03), brim(1.4, .16)], true, true), colour, { ...look, name });
+      mesh(sheet([columns.map((col) => point(col, up(col.theta, col.edge + .02), .015)), columns.map((col) => point(col, up(col.theta, col.edge + .26), .015))], true), dark, { rough: .7, weave: .3, name });
+    } else if (piece === 'cap') {
+      const front = columns.filter((col) => Math.abs(col.theta) < 1.15).sort((a, b) => a.theta - b.theta);
+      const lip = front.map((col) => point(col, col.from)), len = front.map((col) => 1.2 * Math.max(0, Math.cos(col.theta * Math.PI / 2.3)));
+      mesh(sheet([lip, lip.map((q, k) => [q[0], q[1] - .07 * len[k], q[2] + len[k] * .5]), lip.map((q, k) => [q[0] * (1 - .08 * len[k]), q[1] - .2 * len[k], q[2] + len[k] * .9])], false, true), colour, { ...look, name });
+    } else if (piece === 'helm') {
+      tube(columns.map((col) => point(col, col.from, .02)), true, .075, dark, .9);
+      const ahead = { theta: 0, edge: at(shape.from(0)) }, rows = []; for (let k = 0; k <= 8; k++) { const y = lerp(at(shape.from(0)) + .06, at(7.08), k / 8), z = point(ahead, up(0, y), -.02)[2]; rows.push([[-.1, y, z], [.1, y, z]]); }
+      mesh(sheet(rows, false, true), dark, { ...look, name });
+    } else if (piece === 'crown') {
+      const V = [], I = [];
+      for (let k = 0; k < 10; k++) { const mid = k / 10 * Math.PI * 2, side = (da) => { const theta = Math.atan2(Math.sin(mid + da), Math.cos(mid + da)), col = { theta, edge: 0 }; return point(col, up(theta, at(shape.to(theta)))); }; const a = side(-.2), b = side(.2), m2 = side(0), tip = [m2[0] * 1.03, at(8.55), m2[2] * 1.03]; const n0 = V.length / 3; world(a, V); world(b, V); world(tip, V); I.push(n0, n0 + 1, n0 + 2); }
+      mesh({ P: Float32Array.from(V), I: Uint32Array.from(I) }, colour, { ...look, name });
+      tube(edge, true, .05, colour, 1); tube(columns.map((col) => point(col, col.to)), true, .045, colour, 1);
+    } else if (piece === 'hoodup') tube(columns.filter((col) => Math.abs(col.theta) < 1.3).sort((a, b) => a.theta - b.theta).map((col) => point(col, col.from, .02)), false, .07, dark, 0);
+    this.hatTop = top;
+    this.hatUnder = { C, turn, local, clear: shape.to(0) < 90 ? .14 : 99, under: (q) => { const a = angles(q), r = reach(a.theta, a.phi), y = r * Math.sin(a.phi); if (y < at(shape.from(a.theta)) - .02 || (shape.to(a.theta) < 90 && y > at(shape.to(a.theta)) + .04)) return null; return r - .05; } };
   }
   /** a shirt's or a jacket's collar: a low band about the neck, open in front, its two points folded out */
   collar(mesh, neck, colour, off = .085) {
@@ -326,7 +384,10 @@ export class PersonView {
       else if (st === 'coils') { o = { flow: (p, nn) => nn, length: () => (.35 + .75 * s.volume) * L * 1.6, lift: 1, seg: 26, gravity: .02, thick: .1, off: .02, curl: .052, freq: 34, tight: true, uneven: .16, clumps: 900, wob: .5 }; count = 5200; width = .012; }
       else if (st === 'crest') { o = { flow: (p, nn) => [nn[0] * .1, nn[1], nn[2] - .3], length: (p) => (.5 + .5 * ease(-.6, .4, local(p)[1])) * L * 1.2, lift: .9, seg: 9, gravity: -.02, thick: .02, off: .01, uneven: .2, clumps: 60, oneCurl: true, wob: .12 }; count = 5000; }
       else o = { flow: (p, nn) => nn, length: () => .07, lift: 1, seg: 3, gravity: .1, thick: .0, off: 0, uneven: .4, clumps: 9, wob: .5 };
-      const roots = scatter(T, P, N, scalp, count * 1.15 | 0, rng(s.seed || 3)); const g = grow(roots, near, { ...o, center: headC, eyeY: eye[1], neckY: nk[1] + .55, neckZ: nk[2] + .25 }, 7 + (s.seed || 0)); const M = this.strands(g, hc, width * (st === 'crop' ? .7 : 1), { grey, tip: st === 'crop' ? .1 : .55 }); this.put('hair', M);
+      const roots = scatter(T, P, N, scalp, count * 1.15 | 0, rng(s.seed || 3)); const g = grow(roots, near, { ...o, center: headC, eyeY: eye[1], neckY: nk[1] + .55, neckZ: nk[2] + .25 }, 7 + (s.seed || 0));
+      // hair under a hat is cut at the hat's edge: what would stand through it is laid down beneath it
+      if (this.hatUnder) { const { under, local: inHead, turn: out, C, clear } = this.hatUnder; for (let i = 0; i < g.P.length; i += 3) { const q = inHead([g.P[i], g.P[i + 1], g.P[i + 2]]), lim = under(q); if (lim === null) continue; const r = Math.hypot(q[0], q[1], q[2]); if (r <= lim || r > lim + clear) continue; const at = out([q[0] * lim / r, q[1] * lim / r, q[2] * lim / r]); g.P[i] = C[0] + at[0]; g.P[i + 1] = C[1] + at[1]; g.P[i + 2] = C[2] + at[2]; } }
+      const M = this.strands(g, hc, width * (st === 'crop' ? .7 : 1), { grey, tip: st === 'crop' ? .1 : .55 }); this.put('hair', M);
       // the scalp under it takes the hair's colour, so no skin shines through
       const col = this.made.skin.geometry.attributes.color, h = hex(hc).multiplyScalar(.45); this.scalpTint = { h, w: Float32Array.from(scalp, (x) => x * (st === 'crop' ? .55 : .82)) }; for (let i = 0; i < n; i++) if (scalp[i] > .02) { const w = scalp[i] * (st === 'crop' ? .55 : .82); col.array[i * 3] = lerp(col.array[i * 3], h.r, w); col.array[i * 3 + 1] = lerp(col.array[i * 3 + 1], h.g, w); col.array[i * 3 + 2] = lerp(col.array[i * 3 + 2], h.b, w); } col.needsUpdate = true;
     }
@@ -430,7 +491,7 @@ export class PersonView {
   }
   /** where the camera stands: 'whole', 'half' or 'head' */
   look(v = 'whole', o = {}) {
-    const { cam, orbit, ground: G, top } = this, h = top - G, C = this.headC, near = v === 'whole' ? 1 : o.closer || 1;   // Whole is whole: nearer, as Nomad stands them, it cut the head and the feet (Fable, Dec 24)
+    const { cam, orbit, ground: G } = this, top = Math.max(this.top, this.hatTop || 0), h = top - G, C = this.headC, near = v === 'whole' ? 1 : o.closer || 1;   // Whole is whole: nearer, as Nomad stands them, it cut the head and the feet (Fable, Dec 24)
     // the same person drawn again keeps the side her hand had turned to them
     if (o.keep && this.view) { const d0 = cam.position.clone().sub(orbit.target); o = { ...o, angle: Math.atan2(d0.x, d0.z), high: Math.asin(d0.y / (d0.length() || 1)) }; }
     const asp = this.r.domElement.width / this.r.domElement.height; cam.aspect = asp;

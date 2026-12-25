@@ -39,11 +39,11 @@ const seeded = (seed) => () => ((seed = (seed * 1103515245 + 12345) % 2147483648
 /** people in any set, with any of the pieces the window offers on the rows it offers */
 function crowd(M, count) {
   const r = seeded(7), one = (l) => l[Math.floor(r() * l.length)];
-  const offered = { top: ['set', 'none', 'tunic', 'shirt', 'tshirt', 'bodice', 'wrap', 'sweater', 'breastplate'], over: ['set', 'none', 'jerkin', 'jacket', 'longcoat', 'robe', 'suitjacket'], legs: ['set', 'none', 'leggings', 'trousers', 'shorts', 'shortskirt', 'longskirt'], feet: ['set', 'none', 'tallboots', 'ankleboots', 'shoes', 'sandals'] };
-  return Array.from({ length: count }, () => ({ ...M.N.anyone(r, 'painted'), outfit: one(M.N.OUTFITS), top: one(offered.top), over: one(offered.over), legs: one(offered.legs), feet: one(offered.feet) }));
+  const offered = { top: ['set', 'none', 'tunic', 'shirt', 'tshirt', 'bodice', 'wrap', 'sweater', 'breastplate'], over: ['set', 'none', 'jerkin', 'jacket', 'longcoat', 'robe', 'suitjacket'], legs: ['set', 'none', 'leggings', 'trousers', 'shorts', 'shortskirt', 'longskirt'], feet: ['set', 'none', 'tallboots', 'ankleboots', 'shoes', 'sandals'], head: ['set', 'none', 'widehat', 'cap', 'hoodup', 'helm', 'crown', 'headband'] };
+  return Array.from({ length: count }, () => ({ ...M.N.anyone(r, 'painted'), outfit: one(M.N.OUTFITS), top: one(offered.top), over: one(offered.over), legs: one(offered.legs), feet: one(offered.feet), head: one(offered.head) }));
 }
 
-async function checks(over, people) {
+async function checks(over, people, hair = true) {
   const M = await load(over);
   const out = []; const ok = (name, pass, detail) => out.push([name, !!pass, detail]);
   const v = maker(M), folk = crowd(M, people);
@@ -106,16 +106,16 @@ async function checks(over, people) {
   const old = M.N.toNumbers({ ...M.N.fresh(), sex: 0.8, outfit: 'gown', cloth1: M.N.CLOTHS[4], hair: 'bun' }).slice(0, 80), back = M.N.fromNumbers(old), w = M.worn(back), again = M.N.toNumbers(back);
   ok('W3 a person kept before opens the same, number for number, in her set\'s pieces', again.slice(0, 80).join() === old.join() && again.length === 91 && again.slice(80).every((q) => q === 0) && M.ROWS.every((r) => w[r].fromSet) && w.top.piece === 'bodice' && w.top.color === M.N.CLOTHS[4] && w.legs.piece === 'longskirt' && w.legs.color === M.N.CLOTHS[4] && w.feet.piece === 'shoes' && w.hands.color === '#d9b765', { w, tail: again.slice(80) });
   // W4: the names in her file
-  const NAME = { tunic: ['Tunic', 'Work Shirt'], shirt: ['Shirt'], tshirt: ['T-Shirt'], bodice: ['Bodice'], wrap: ['Wrap'], sweater: ['Sweater'], breastplate: ['Breastplate'], jerkin: ['Jerkin'], jacket: ['Jacket'], longcoat: ['Long Coat'], robe: ['Robe'], suitjacket: ['Suit Jacket'], leggings: ['Leggings'], trousers: ['Trousers'], shorts: ['Shorts'], shortskirt: ['Short Skirt'], longskirt: ['Skirt', 'Gown Skirt'], tallboots: ['Boots', 'Sabatons'], ankleboots: ['Boots', 'Shoes'], shoes: ['Shoes'], sandals: ['Sandals'] };
+  const NAME = { widehat: ['Wide Hat'], cap: ['Cap'], hoodup: ['Hood'], helm: ['Helm'], crown: ['Crown'], headband: ['Headband'], tunic: ['Tunic', 'Work Shirt'], shirt: ['Shirt'], tshirt: ['T-Shirt'], bodice: ['Bodice'], wrap: ['Wrap'], sweater: ['Sweater'], breastplate: ['Breastplate'], jerkin: ['Jerkin'], jacket: ['Jacket'], longcoat: ['Long Coat'], robe: ['Robe'], suitjacket: ['Suit Jacket'], leggings: ['Leggings'], trousers: ['Trousers'], shorts: ['Shorts'], shortskirt: ['Short Skirt'], longskirt: ['Skirt', 'Gown Skirt'], tallboots: ['Boots', 'Sabatons'], ankleboots: ['Boots', 'Shoes'], shoes: ['Shoes'], sandals: ['Sandals'] };
   const wrong = [];
   const ALL = new Set(Object.values(NAME).flat());
   // the first eight of the crowd, and one of each piece by name, so no piece goes unasked by the luck of the draw
-  const each = [['top', 'tshirt'], ['top', 'wrap'], ['top', 'sweater'], ['top', 'shirt'], ['over', 'jacket'], ['over', 'longcoat'], ['over', 'suitjacket'], ['legs', 'shorts'], ['legs', 'shortskirt'], ['legs', 'trousers'], ['feet', 'sandals'], ['feet', 'ankleboots']].map(([row, piece]) => ({ ...M.N.fromNumbers(M.N.toNumbers(M.N.fresh())), over: 'none', [row]: piece }));
+  const each = [['top', 'tshirt'], ['top', 'wrap'], ['top', 'sweater'], ['top', 'shirt'], ['over', 'jacket'], ['over', 'longcoat'], ['over', 'suitjacket'], ['legs', 'shorts'], ['legs', 'shortskirt'], ['legs', 'trousers'], ['feet', 'sandals'], ['feet', 'ankleboots'], ['head', 'widehat'], ['head', 'cap'], ['head', 'hoodup'], ['head', 'helm'], ['head', 'crown'], ['head', 'headband']].map(([row, piece]) => ({ ...M.N.fromNumbers(M.N.toNumbers(M.N.fresh())), over: 'none', [row]: piece }));
   for (const [who, base] of [...folk.slice(0, 8), ...each].entries()) {
     dress(v, base); v.made.hair = null; v.made.beard = null; v.made.brows = null; v.made.lashes = null; v.made.extras = null;
     const names = v.meshes().map((m) => m.name.replace(/ (Trim|\d+)$/, '')), wear = M.worn(base);
-    const OF = { top: ['Tunic', 'Work Shirt', 'Shirt', 'T-Shirt', 'Bodice', 'Wrap', 'Sweater', 'Breastplate'], over: ['Jerkin', 'Jacket', 'Long Coat', 'Robe', 'Suit Jacket'], legs: ['Leggings', 'Trousers', 'Shorts', 'Short Skirt', 'Skirt', 'Gown Skirt'], feet: ['Boots', 'Sabatons', 'Shoes', 'Sandals'] };
-    for (const row of ['top', 'over', 'legs', 'feet']) {
+    const OF = { top: ['Tunic', 'Work Shirt', 'Shirt', 'T-Shirt', 'Bodice', 'Wrap', 'Sweater', 'Breastplate'], over: ['Jerkin', 'Jacket', 'Long Coat', 'Robe', 'Suit Jacket'], legs: ['Leggings', 'Trousers', 'Shorts', 'Short Skirt', 'Skirt', 'Gown Skirt'], feet: ['Boots', 'Sabatons', 'Shoes', 'Sandals'], head: ['Wide Hat', 'Cap', 'Hood', 'Helm', 'Crown', 'Headband'] };
+    for (const row of ['top', 'over', 'legs', 'feet', 'head']) {
       const want = NAME[wear[row].piece] ?? [], has = names.filter((q) => ALL.has(q) && OF[row].includes(q));
       // an over piece's skirt (a jerkin's, a robe's, a tabard) is its own; a piece hidden wholly under one is rightly not there
       const hidden = (row === 'legs' && !has.length && wear.over.piece === 'robe') || (row === 'top' && !has.length && wear.over.piece !== 'none');
@@ -123,6 +123,27 @@ async function checks(over, people) {
     }
   }
   ok('W4 the 3D file names each piece she wears on her legs and feet, and no other', !wrong.length, wrong.slice(0, 5));
+  // W5: hair under a hat stays under it - measured against the hat that was made, not against the rule that made the hair
+  if (hair) {
+    const poking = [];
+    for (const [head, style] of [['widehat', 'loose'], ['cap', 'bun'], ['hoodup', 'loose'], ['helm', 'coils'], ['crown', 'swept'], ['headband', 'crest']]) {
+      const s = { ...M.N.fromNumbers(M.N.toNumbers(M.N.fresh())), head, hair: style, volume: 0.9 };
+      dress(v, s); v.hairAll(s);
+      const { local } = v.hatUnder, TH = 48, PH = 48, grid = new Map();
+      const bin = (q) => { const r = Math.hypot(q[0], q[1], q[2]); return { r, t: Math.floor((Math.atan2(q[0], q[2]) + Math.PI) / (Math.PI * 2) * TH) % TH, p: Math.min(PH - 1, Math.floor((Math.asin(q[1] / r) + Math.PI / 2) / Math.PI * PH)) }; };
+      for (const m of v.made.clothes.children.filter((q) => q.userData.dome)) { const a = m.geometry.attributes.position.array; for (let i = 0; i < a.length; i += 3) { const b = bin(local([a[i], a[i + 1], a[i + 2]])); const k = b.t * PH + b.p; grid.set(k, Math.max(grid.get(k) ?? 0, b.r)); } }
+      const near = (t, p) => { let m = 0; for (let dt = -1; dt <= 1; dt++) for (let dp = -1; dp <= 1; dp++) m = Math.max(m, grid.get(((t + dt + TH) % TH) * PH + p + dp) ?? 0); return m; };
+      const a = v.made.hair.geometry.attributes.position.array; let out = 0, under = 0, worst = 0;
+      for (let i = 0; i < a.length; i += 6) {
+        const b = bin(local([a[i], a[i + 1], a[i + 2]]));
+        // strictly inside the hat: there is hat at this place, above it and below it
+        if (!grid.has(b.t * PH + b.p) || !grid.has(b.t * PH + b.p - 1) || !grid.has(b.t * PH + b.p + 1)) continue;
+        under++; const over = b.r - near(b.t, b.p); if (over > 0.03 && !((head === 'crown' || head === 'headband') && over > 0.1)) { out++; worst = Math.max(worst, over); }   // a bun or a tail stands clear over a band
+      }
+      if (out > under * 0.002 || under < 100) poking.push({ head, hair: style, out, under, worst: Math.round(worst * 100) / 100 });
+    }
+    ok('W5 hair under a hat stays under it', !poking.length, poking);
+  }
   return out;
 }
 
@@ -134,13 +155,14 @@ const MUTANTS = [
   ['today\'s traveller as before the mend', (() => { const two = [["name: 'Leggings', snug: .4, waist: 2.6, hem: tall(inBoot)", "name: 'Leggings', snug: .4, waist: 2.6, hem: -5.1"], ['this.uSkin.uFoot.value = legAt(top - .12);', 'this.uSkin.uFoot.value = -8.17 + top - .12;']]; let v = SRCS.view; for (const [a, z] of two) { if (!v.includes(a)) throw new Error('mutant anchor missing: ' + a); v = v.split(a).join(z); } return { view: v }; })(), /^W2\b/],
   ['nothing under a short skirt', mut('view', "shell(0, s.skin, { name: 'Thighs', noArms: true, waist: -1.0,", "shell(0, s.skin, { name: 'Thighs', noArms: true, waist: -9,"), /^W2\b/],
   ['an old list opens in another piece', mut('wardrobe', "gown: { top: ['bodice', 'c1'],", "gown: { top: ['tunic', 'c1'],"), /^W3\b/],
+  ['hair is left standing through the hat', mut('view', 'if (this.hatUnder) { const { under,', 'if (0) { const { under,'), /^W5\b/],
   ['sandals are not made', mut('view', "else { this.uSkin.uFoot.value = -99; if (feet.piece === 'sandals') sandals(feet.color); }", 'else { this.uSkin.uFoot.value = -99; }'), /^W4\b/],
 ];
 const t0 = Date.now();
 const base = await checks({}, Number(process.env.WS_WARDROBE ?? 200));
 for (const [name, pass, detail] of base) { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : '  ' + JSON.stringify(detail ?? {}).slice(0, 900)}`); }
 for (const [what, over, re] of MUTANTS) {
-  const res = await checks(over, 12).catch((e) => [['CRASH ' + String(e.message).slice(0, 60), false]]);
+  const res = await checks(over, 12, /W5/.test(re.source)).catch((e) => [['CRASH ' + String(e.message).slice(0, 60), false]]);
   const red = res.some(([name, pass]) => (re.test(name) || name.startsWith('CRASH')) && !pass);
   total += 1; if (!red) failed += 1;
   console.log(`${red ? 'PASS' : 'FAIL'}  mutant lands and turns its check red: ${what}`);
