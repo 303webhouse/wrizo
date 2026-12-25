@@ -43,7 +43,8 @@ try {
     const js = (e) => app.evalJs(e);
     const state = () => js("(async () => ({ regs: (await navigator.serviceWorker.getRegistrations()).map((r) => [new URL(r.scope).pathname, r.updateViaCache]), caches: await Promise.all((await caches.keys()).map(async (n) => [n, (await (await caches.open(n)).keys()).length])), controlled: !!navigator.serviceWorker.controller, page: !!document.querySelector('.mc-bar') }))()");
     const until = async (test, ms = 30000) => { let s; for (let t = 0; t < ms; t += 250) { try { s = await state(); if (test(s)) return s; } catch { /* the page is reloading under us */ } await sleep(250); } return s; };
-    const visit = async () => { await app.cdp('Page.navigate', { url: `${app.base}/m/` }); await sleep(1500); };
+    // (the harness's server answers a folder with the desk, so the phone page is asked by name, as the other phone checks do)
+    const visit = async () => { await app.cdp('Page.navigate', { url: `${app.base}/m/index.html` }); await sleep(1500); };
     await app.cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
     await visit();
     await until((s) => s.regs.length === 1 && s.caches.length > 0);
