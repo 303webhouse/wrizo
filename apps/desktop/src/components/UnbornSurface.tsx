@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { getJournalEntry, setUnbornEntry } from '../store/persistence';
 import {
@@ -24,7 +24,18 @@ export function useUnborn(id: string): UnbornHandle | null {
   return handle && handle.id === id ? handle : null;
 }
 
+// HER NEXT NEW ARRIVES AT THIS SAME ROUTE. Birth corrects the address without telling the router (birthWith), so it still stands on /page/new, and a later New changed only the
+// query: nothing was mounted afresh, the born Page stayed on screen and took the new one's words. So the first move of the router after a birth begins the surface again.
 export function UnbornProvider({ children }: { children: (id: string, descriptor: UnbornDescriptor) => ReactNode }) {
+  const location = useLocation(), here = useRef(location);
+  here.current = location;
+  const [bornAt, setBornAt] = useState<typeof location | null>(null), [turn, setTurn] = useState(0);
+  if (bornAt && bornAt !== location) { setBornAt(null); setTurn(turn + 1); }
+  const onBorn = useCallback(() => setBornAt(here.current), []);
+  return <UnbornTurn key={turn} onBorn={onBorn}>{children}</UnbornTurn>;
+}
+
+function UnbornTurn({ children, onBorn }: { children: (id: string, descriptor: UnbornDescriptor) => ReactNode; onBorn: () => void }) {
   const location = useLocation();
   // Set once, at birth. From then on the context yields null, so every child
   // takes the ordinary born path — WITHOUT the surface ever unmounting. See the
@@ -123,9 +134,9 @@ export function UnbornProvider({ children }: { children: (id: string, descriptor
     // already durable. `replaceState` rather than a push, so Back does not
     // return to a door that has already been walked through.
     try { window.history.replaceState(null, '', `#/page/${row.id}`); } catch { /* address is cosmetic; the row is the truth */ }
-    setBorn(true);
+    setBorn(true); onBorn();
     return row;
-  }, [id, descriptor]);
+  }, [id, descriptor, onBorn]);
 
   // Withdrawn at birth: `useUnborn` returns null from here on, so way-back
   // re-joins, Star and tags return, the Tutor and the instrument mount, and the
