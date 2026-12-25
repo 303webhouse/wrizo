@@ -88,7 +88,7 @@
 /* IN THE MENU'S HEAD (the Edge; Fable, Dec 25, 3:47 am): the + and its mark stand beside the ×, the small word under the head goes, and the list behind the mark opens across the head */
 .wz-sliver[data-edge] .reorg-parts-headrow .reorg-parts-head{ display:none; }
 .wz-sliver[data-edge] .wz-pgedge-head{ position:relative; z-index:3; }
-:root[data-theme]:not(#_) .wz-pgedge-head .reorg-dockind-menu{ left:14px; right:14px; top:calc(100% - 4px); }
+:root[data-theme]:not(#_) .wz-pgedge-head .reorg-dockind-menu{ left:14px; right:14px; top:calc(100% - 4px); max-height:calc(100vh - 170px); }   /* to near the screen's foot: a laptop shows the Page's four shapes too */
 :root[data-theme='machina']:not(#_) .wz-pgedge-head .reorg-dockind-menu, :root[data-theme='machina']:not(#_) .wz-pgedge-head .reorg-dockind-menu :is(button, input, textarea, label, div, p, span){ font-family:var(--font-contentLabel); }
 /* in the head the + and its mark stand like the × beside them, with no box; From a Preset open wears none either; a story's picture stands beside its name and the groups' heads are in Title Case */
 :root[data-theme]:not(#_) .wz-pgedge-head :is(.reorg-dockind-btn, .reorg-parts-tool):not(:focus-visible){ border:0; background:none; }
