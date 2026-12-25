@@ -5,13 +5,12 @@
 // stays out of sight until the eye; the ones this menu always shows (the Aa's and the row of eight) are not counted.
 import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { InkTip } from '../components/ink/InkTip';
-import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
+import { useDeskLexicon } from '../store/deskLexicon';
 import { TypeControl, type TypeControlProps } from '../components/TypeControl';
 import { TagsArea } from '../components/DrawerActions';
 import type { FormatAction } from '../store/draftFormat';
 import type { PageActions } from '../store/pageActions';
 import type { JournalEntry } from '../types';
-import { faceStack } from '../store/fontRoster';
 import { peekJournalEntry } from '../store/persistence';
 import { firstPlainLine } from '../store/entryText';
 import { openDrawerNow } from '../store/menusDrawers';
@@ -24,11 +23,7 @@ import { GUIDE_WORD } from './HeldRows';
 import { useStyleHold } from './styleHold';
 import { TrackSwitch } from './TrackChanges';
 import { EyeFoot, EyeMark, type TypedMenus } from './TypedTextTab';
-
-export interface TextMenuFormat {
-  onFormat: (a: FormatAction) => void; boldOn?: boolean; italicOn?: boolean; underlineOn?: boolean; strikeOn?: boolean; supOn?: boolean; subOn?: boolean; headingLevel?: number | null; quoteOn?: boolean;
-}
-type Mark = (kind: 'outdent' | 'indent' | 'left' | 'center' | 'right') => ReactNode;
+import { TextLines, type Mark, type TextMenuFormat } from './TextLines';
 
 /** Always in sight here, so never counted by the eye. */
 const ALWAYS: ReadonlySet<Tool> = new Set<Tool>(['heading', 'bold', 'italic', 'underline', 'quote', 'indent', 'outdent', 'align', 'font']);
@@ -63,16 +58,6 @@ export function TextMenu({ mode, entry, open, format, type, typed, actions, list
     }
   };
 
-  // THE Aa's: each in her own face, the one her line is wearing its line. Paragraph takes a heading off, or a quote where there is no heading.
-  const face = faceStack(type?.face) ?? 'var(--font-prose)';
-  const lit = level ? `h${level}` : format?.quoteOn ? 'quote' : 'para';
-  const aa = (key: 'h1' | 'h2' | 'h3' | 'para' | 'quote', word: string, title: DeskTermId, press: () => void) => (
-    <button type="button" className="mode-tbtn reorg-aa" data-size={key} {...(key === 'quote' ? { 'data-format-glyph': 'quote' } : { 'data-para-pick': key })} {...on(lit === key)} data-tip={t(title)} aria-label={t(title)} onClick={press}>
-      <span className="reorg-aa-word" style={{ fontFamily: face }}>{word}</span>
-    </button>
-  );
-  const paragraph = () => format?.onFormat(!level && format.quoteOn ? 'quote' : 'para');
-
   // her first line, in each face of the list: the Page's first Section's, else this one's
   const sample = () => firstPlainLine(peekJournalEntry(sectionIdsOf(entry.id)[0])?.text ?? '') ?? firstPlainLine(peekJournalEntry(entry.id)?.text ?? '') ?? '';
 
@@ -92,35 +77,7 @@ export function TextMenu({ mode, entry, open, format, type, typed, actions, list
           <button type="button" className="mode-tbtn" data-text-cite="" title={t('citeDo')} onClick={() => { window.dispatchEvent(new CustomEvent('wz-show-sources')); openDrawerNow('tutor'); }}>{t('citeDo')}</button>
         </div>
       )}
-      {format && (<>
-        <div className="reorg-tm-aas" data-aa-row="" role="group" onMouseDown={hold}>
-          {aa('h1', 'Aa', 'reorgParaH1', f('h1'))}
-          {aa('h2', 'Aa', 'reorgParaH2', f('h2'))}
-          {aa('h3', 'Aa', 'reorgParaH3', f('h3'))}
-          {aa('para', 'Aa', 'reorgParaP', paragraph)}
-          {aa('quote', '“Aa”', 'reorgAaQuote', f('quote'))}
-          <button type="button" className="mode-tbtn reorg-aa" data-size="break" data-scene-break="" data-tip={t('reorgSceneBreak')} aria-label={t('reorgSceneBreak')} onClick={f('scene-break')}>
-            <span className="reorg-aa-word" aria-hidden="true">⁂</span>
-          </button>
-        </div>
-        <div className="reorg-tm-eight" data-eight="" role="group" onMouseDown={hold}>
-          <span className="reorg-tm-run">
-            <button type="button" className="mode-tbtn" {...on(format.boldOn)} data-tip={t('stylingBold')} aria-label={t('stylingBold')} onClick={f('bold')}><b>B</b></button>
-            <button type="button" className="mode-tbtn" {...on(format.italicOn)} data-tip={t('stylingItalic')} aria-label={t('stylingItalic')} onClick={f('italic')}><i>I</i></button>
-            <button type="button" className="mode-tbtn" {...on(format.underlineOn)} data-tip={t('stylingUnderline')} aria-label={t('stylingUnderline')} onClick={f('underline')}><u>U</u></button>
-          </span>
-          <span className="reorg-tm-run">
-            {(['left', 'center', 'right'] as const).map((side) => {
-              const word = t(side === 'left' ? 'draftAlignLeft' : side === 'center' ? 'draftAlignCenter' : 'draftAlignRight');
-              return <button key={side} type="button" className="mode-tbtn" data-format-glyph={`align-${side}`} data-tip={word} aria-label={word} onClick={f(`align-${side}`)}>{mark(side)}</button>;
-            })}
-          </span>
-          <span className="reorg-tm-run">
-            <button type="button" className="mode-tbtn" data-format-glyph="outdent" data-tip={t('draftOutdent')} aria-label={t('draftOutdent')} onClick={f('outdent')}>{mark('outdent')}</button>
-            <button type="button" className="mode-tbtn" data-format-glyph="indent" data-tip={t('draftIndent')} aria-label={t('draftIndent')} onClick={f('indent')}>{mark('indent')}</button>
-          </span>
-        </div>
-      </>)}
+      {format && <TextLines format={format} face={type?.face} mark={mark} />}
       {/* one line: the drawer's own font control, its scope buttons out of sight (the pick follows her highlight) */}
       {type && <div className="reorg-tm-font" data-font-line=""><TypeControl {...type} scopeIcons={!!type.scope} line={{ sample }} /></div>}
       {typed?.shown && hidden.length > 0 && format && (
