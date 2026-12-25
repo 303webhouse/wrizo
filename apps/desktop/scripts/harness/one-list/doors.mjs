@@ -63,6 +63,11 @@ export async function pageAct(app, verb) {
 export async function newMine(app) {
   await app.evalJs("(() => { const b = document.querySelector('[data-onelist] [data-new=\"window\"]'); if (b) b.click(); return !!b; })()");
   await sleep(500);
+  // SUPERSEDED (PRESETS-B, Dec 25: the way to My Presets when she has none (piece F)). As it stood:
+  //> const hit = await app.evalJs("(() => { const b = document.querySelector('[data-new-window] [data-new-mine]'); if (b) b.click(); return !!b; })()");
+  // with none of her own yet, My Presets stands in Every Preset (Fable, Dec 25, 5:30 am), not on the tiles
+  await app.evalJs("(() => { const w = document.querySelector('[data-new-window]'); if (w && !w.querySelector('[data-new-mine]')) w.querySelector('[data-new-every]')?.click(); return null; })()");
+  await sleep(500);
   const hit = await app.evalJs("(() => { const b = document.querySelector('[data-new-window] [data-new-mine]'); if (b) b.click(); return !!b; })()");
   await sleep(600);
   return { pressed: hit };

@@ -94,7 +94,9 @@ for (const [, rows] of MOCK) for (const [id, want] of rows) {
     ok(`C3 [doc successor]: Machina's ${id} says "docs" and not "pages" or "files" ("${w}")`, C3b(w), w);
   }
   const canon = lex ? lex.deskTerm('deckNameFromMyPages', 'plateau') : '';
-  ok('C3 control: Arbor keeps "pages" (the canonical word is untouched - the override is Machina\'s alone)', /pages/.test(canon), canon);
+  // SUPERSEDED (PRESETS-B, Dec 25: a deck's name is a title, From My Pages (Fable, Dec 25, 5:01 am)). As it stood:
+  //> ok('C3 control: Arbor keeps "pages" (the canonical word is untouched - the override is Machina\'s alone)', /pages/.test(canon), canon);
+  ok('C3 [successor] control: Arbor keeps the word Pages in the deck\'s title, From My Pages (the canonical word is untouched - the override is Machina\'s alone)', /Pages/.test(canon), canon);
   // C3 mutants (each must LAND, on a copy of what was read, and turn the successor's predicate RED): the five strings said "pages" (the canonical), "files" (the word before the Doc ruling), or nothing
   {
     const real = lex ? lex.deskTerm('deckNameFromMyPages', 'machina') : '';
