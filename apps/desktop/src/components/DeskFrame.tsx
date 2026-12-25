@@ -3,7 +3,7 @@ import { fitScaleFor, onePanelAt, pageLayoutHeightFor, pageScaleFor, pageYieldFo
 import { reorgFor } from '../reorg/flag';
 import { DRAWER_MIN, fadeLeftMs, useStandingHands } from '../store/menusDrawers';
 import { menuWidthFor, MENU_MIN } from '../store/sizeAt';
-import { edgeHere, menuLane } from '../store/pageEdge';
+import { edgeHere, menuLane, menuOverRail } from '../store/pageEdge';
 import { chromeK } from '../reorg/chromeScale';
 import { setDeskFrameMounted } from '../store/deskFrameActive';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -313,7 +313,7 @@ export function DeskFrame({ pageKind, strip, cascadeLayers, sliver, tutor, goalG
       if (frontRoom != null) stage.style.setProperty('--wz-front-yield', `${frontRoom}px`); else stage.style.removeProperty('--wz-front-yield');
       const sides = open ? [tools && frontRoom != null ? 'l' : '', tutor ? 'r' : '', from != null ? 'p' : '', note ? 'b' : ''].filter(Boolean).join(' ') : '';
       if (sides) stage.setAttribute('data-yield', sides); else stage.removeAttribute('data-yield');
-      stage.toggleAttribute('data-menu-over', small && tools && frontRoom != null && edgeHere(document.documentElement.getAttribute('data-theme')));   // THE EDGE: on a laptop the open Front menu lies over the rail's side, and is the upper one (styles/70-page-edge.css)
+      menuOverRail(stage, rootRef.current, small && tools && frontRoom != null && edgeHere(document.documentElement.getAttribute('data-theme')));
       const fit = fitScaleFor(s.width, tall, top);
       // #143: zoomed further so her smaller-laid type reads as large as before; in Flux's Wire In only her words must clear the rail, elsewhere the whole page
       const was = zoomFor(s.width, kRest, inset, fit);

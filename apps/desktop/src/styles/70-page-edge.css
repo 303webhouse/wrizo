@@ -52,6 +52,7 @@
 
 /* on a laptop the open Front menu lies over the rail's side, and is the upper one while it is open (components/DeskFrame.tsx and store/scriptYield.ts mark the stage; the rail is z-index 1, 13-desk-frame.css) */
 :root:not(#_):not(#_) .desk-frame-stage[data-menu-over]{ z-index:2; }
+:root:not(#_):not(#_) .desk-frame-strip[data-under-menu]{ visibility:hidden; }   /* all of it: its ground showed as a stump under the menu's foot, and Arbor's first diamond over its head */
 
 /* the menu beyond the icons: no outline, one step off the room */
 :root:not(#_):not(#_) .wz-sliver[data-edge] .wz-sliver-panel{ left:auto; right:var(--wz-edge-w); }

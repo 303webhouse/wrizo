@@ -11,7 +11,7 @@
 //   E10 names on the icons: 72 by 66 with the word at 13 px (56 by 50 on a laptop), and the tab at rest wears Tools and Plan
 //   E11 the Front menu's magnifier is gone; nothing of the Edge is drawn on a Board or in Nomad
 //   E12 the right side starts on Plan, as its mark says, and after that on the last one used, on the next Page too (Fable, Dec 25, 2:59 am)
-//   E13 the open Front menu is the upper one over its whole width: on a laptop it lies over the rail's side
+//   E13 the open Front menu is the upper one over its whole width: on a laptop it lies over the rail's side, and nothing of the rail is left standing round it; shut, the rail is back
 //   E14 every icon's mark reads at 4.5 to 1 or better on its own ground, open or not; "Aa" is in the look's own letters
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -25,7 +25,7 @@ const SEE = `(() => {
   const alpha = (e) => { let o = 1; for (let x = e; x && x !== document.documentElement; x = x.parentElement) { const cs = getComputedStyle(x); if (cs.visibility === 'hidden' || cs.display === 'none') return 0; o *= Number(cs.opacity); } return Math.round(o * 100) / 100; };
   const side = (grip, row, panel) => { const g = document.querySelector(grip), tabs = [...document.querySelectorAll(row + ' [role=tab]')], p = document.querySelector(panel);
     return { grip: box(g), gripSeen: g ? alpha(g) : 0, open: g?.getAttribute('aria-expanded') === 'true', panel: p && p.getAttribute('data-open') === 'true' ? box(p) : null, seen: tabs.length ? alpha(tabs[0]) : 0,
-      tabs: tabs.map((t) => ({ id: t.id, word: t.textContent.trim(), on: t.getAttribute('aria-selected') === 'true', bg: getComputedStyle(t).backgroundColor, ink: getComputedStyle(t).color, ground: (() => { for (let x = t; x; x = x.parentElement) { const g = getComputedStyle(x).backgroundColor; if (!/, 0\)$|transparent/.test(g)) return g; } return null; })(), aa: (() => { const a = t.querySelector('.wz-pe-aa'); return a ? getComputedStyle(a, '::before').fontFamily : null; })(), box: box(t), svg: !!t.querySelector('svg, .wz-pe-aa'), named: (() => { const n = t.querySelector('.wz-pe-name'); return n ? { seen: alpha(n), fs: parseFloat(getComputedStyle(n).fontSize), cut: n.scrollWidth > n.clientWidth + 1 } : null; })() })),
+      tabs: tabs.map((t) => ({ id: t.id, word: t.textContent.trim(), on: t.getAttribute('aria-selected') === 'true', bg: getComputedStyle(t).backgroundColor, ink: getComputedStyle(t).color, ground: (() => { for (let x = t; x; x = x.parentElement) { const g = getComputedStyle(x).backgroundColor; if (g !== 'transparent' && !g.endsWith(', 0)')) return g; } return null; })(), aa: (() => { const a = t.querySelector('.wz-pe-aa'); return a ? getComputedStyle(a, '::before').fontFamily : null; })(), box: box(t), svg: !!t.querySelector('svg, .wz-pe-aa'), named: (() => { const n = t.querySelector('.wz-pe-name'); return n ? { seen: alpha(n), fs: parseFloat(getComputedStyle(n).fontSize), cut: n.scrollWidth > n.clientWidth + 1 } : null; })() })),
       head: (() => { const h = p?.querySelector('.wz-pe-word'); return h ? { word: h.textContent.trim(), fs: parseFloat(getComputedStyle(h).fontSize) } : null; })(), rest: (g?.querySelector('.wz-pe-rest-word')?.textContent || '').trim() }; };
   return { page: box(document.querySelector('.mode-page')), L: side('.wz-sliver-grip', '.wz-pe--left', '.wz-sliver-panel'), R: side('.wz-tutor-grip', '.wz-pe--right', '.wz-tutor-panel'), find: !!document.querySelector('.wz-sliver-panel [data-front-find]'), edges: document.querySelectorAll('.wz-pe').length };
 })()`;
@@ -39,6 +39,7 @@ try {
     const at = async (p) => { await app.mouseMove(Math.round(p.x), Math.round(p.y)); };
     const mid = (b) => ({ x: b.l + b.w / 2, y: b.t + b.h / 2 });
     const pressAt = async (b, wait = 900) => { const p = mid(b); await at(p); await sleep(25); await app.mouseDown(Math.round(p.x), Math.round(p.y)); await sleep(25); await app.mouseUp(Math.round(p.x), Math.round(p.y)); await sleep(wait); };
+    const railSeen = () => ev("(() => { const e = document.querySelector('.desk-frame-strip'); return !!e && getComputedStyle(e).visibility !== 'hidden' && Number(getComputedStyle(e).opacity) > 0.05; })()");
     const away = async (W, H) => { await app.mouseMove(Math.round(W / 2), Math.round(H * 0.72)); await sleep(700); };
     const key = async (k, code, mods = 0) => { for (const type of ['rawKeyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: k, code, modifiers: mods, windowsVirtualKeyCode: { Enter: 13, Escape: 27, ArrowDown: 40, BracketLeft: 219, BracketRight: 221 }[code] ?? 0, ...(k === 'Enter' && type === 'rawKeyDown' ? { text: '\r' } : {}) }); await sleep(500); };
     const seed = async (theme, W, H) => {
@@ -81,9 +82,9 @@ try {
             && near(m.grip.w, 36) && near(m.grip.h, 36) && m.grip.r <= m.panel.r + 1 && m.grip.l >= m.panel.l && m.grip.r >= m.panel.r - 30 && m.grip.t <= m.panel.t + 30, { page: v.page, panel: m.panel, icons: m.tabs[0]?.box, x: m.grip, head: m.head, lit, seen: m.seen });
           marks.push(...m.tabs.map((x) => [x.id, x.on, Math.round(contrast(x.ink, x.ground) * 10) / 10, x.aa]));
           if (s === 'L') { const over = await ev(`(() => { const p = document.querySelector('.wz-sliver-panel'), r = p.getBoundingClientRect(); return [4, 12, 24, 40, r.width / 2].map((d) => { const e = document.elementFromPoint(r.left + d, r.top + r.height * 0.4); return !!e && p.contains(e); }); })()`);
-            ok(`${tag} E13 the open Front menu is the upper one over its whole width`, over.every(Boolean), { over, panel: m.panel }); }
+            ok(`${tag} E13 the open Front menu is the upper one over its whole width`, over.every(Boolean) && (await railSeen()) === (W >= 1600), { over, rail: await railSeen(), panel: m.panel }); }
           await pressAt(m.tabs[other].box, 1000); const c = (await see())[s];
-          await pressAt(c.tabs[other].box, 1000); const shutIcon = (await see())[s];
+          await pressAt(c.tabs[other].box, 1000); const shutIcon = (await see())[s]; if (s === 'L') ok(`${tag} E13b shut, the rail is back`, await railSeen() === true);
           await ev(`document.querySelector('${sel}').click(); null`); await sleep(1100); const last = (await see())[s];
           await pressAt(last.grip, 1000); const shutX = (await see())[s];
           await ev(`document.querySelector('${sel}').click(); null`); await sleep(900); await key('Escape', 'Escape'); await sleep(500); const shutEsc = (await see())[s];
