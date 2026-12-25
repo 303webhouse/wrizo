@@ -350,9 +350,13 @@ export function BoardEditor({ id }: { id: string }) {
   const deleteHeldRef = useRef(false);   // the Delete key never takes a dimmed Card
   // VISUAL 1a.3 - DRAWING ON A BOARD. The ink is the Board row's own `strokes` (the field a page's ink already uses: no new field, no migration), normalised by the Board's width as its cards are.
   // The pen is in hand only on the canvas view of an ordinary, framed Board; any other view puts it down. Session only, like a page's.
-  const [startedInInk] = useState(() => openedAsMap || boardInkWanted(id));
-  // A MAP THAT HOLDS HER WORK opens with that menu shut where the screen is under 1600 wide, for it lay over a third of the map and over her names; its handle shows her pen (Fable, Dec 24). Read as she comes in.
-  const [menuShut] = useState(() => openedAsMap && !boardInkWanted(id) && window.innerWidth < 1600 && (heldLand(boxes) !== '' || placesOn(boxes, '').length > 0));
+  const [cameToDraw] = useState(() => openedAsMap || boardInkWanted(id));
+  // SHE COMES IN WITH AN EMPTY HAND on a Map that holds her work, a land or a place: a press opens her Card and puts no dot on it, and the pen is one press away. A new or empty Map comes up with
+  // the pen, as does a Board she was sent to draw on (Fable, Dec 24). Read as she comes in.
+  const [holdsWork] = useState(() => openedAsMap && !boardInkWanted(id) && (heldLand(boxes) !== '' || placesOn(boxes, '').length > 0));
+  const startedInInk = cameToDraw && !holdsWork;
+  // Such a Map also opens with that menu shut where the screen is under 1600 wide, for it lay over a third of the map and over her names (Fable, Dec 24).
+  const [menuShut] = useState(() => holdsWork && window.innerWidth < 1600);
   useEffect(() => { clearBoardInk(id); }, [id]);
   const [boardInstrument, setBoardInstrument] = useState<'text' | 'ink'>(startedInInk ? 'ink' : 'text');
   const reorgFrontOn = useReorgPiece('front');   // the switch off (tests only), a Board's drawer stays exactly as it was
@@ -2359,7 +2363,7 @@ export function BoardEditor({ id }: { id: string }) {
           pageKind="board"
           strip={cascade.strip}
           cascadeLayers={cascade.layers}
-          sliver={<Sliver content={sliverContent} goalText="" startOpen={startedInInk && !menuShut} sheetHeight={boardSheetH || undefined} />}
+          sliver={<Sliver content={sliverContent} goalText="" startOpen={cameToDraw && !menuShut} sheetHeight={boardSheetH || undefined} />}
           // TU2 S4 — "Presence on Boards": the same room, following the same
           // prop pattern every other framed host already uses (entry/
           // project/pageText/pageKind — see PageEditor.tsx/JournalEntry.tsx/
