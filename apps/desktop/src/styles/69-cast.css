@@ -69,6 +69,14 @@ button.wz-cast-lines:hover{ text-decoration-color:currentColor; }
 [data-edge] .wz-cast-add{ top:var(--pe-head-top, 12px); }
 :root:not(#_):not(#_)[data-theme='plateau'] .wz-sliver[data-edge]:has(.wz-cast-here:not([data-blank])) .wz-sliver-grip[aria-expanded='true']{ color:#F4ECDD; }   /* the cross reads cream on the red */
 
+/* on a laptop those who are here stand side by side, about 104 wide each, under the + and the cross (Fable, Dec 25, 4:39 am: one under the other they pushed everything off the menu) */
+@media (max-width:1599px){
+  .wz-cast-here{ padding-top:52px; }
+  .wz-cast-here ul{ gap:16px 12px; padding-right:0; }
+  .wz-cast-here .wz-cast-one, .wz-cast-here .wz-cast-pic, .wz-cast-blank{ width:104px; }
+  .wz-cast-here .wz-cast-pic, .wz-cast-blank{ height:139px; }
+}
+
 @media (hover:none) and (pointer:coarse){
   .wz-cast-add, .wz-cast-row, .wz-cast-chip, .wz-cast-places .wz-name, .wz-cast-num, .wz-cast-lines, .wz-cast-input{ min-height:44px; }
 }

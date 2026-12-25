@@ -52,6 +52,8 @@ const whole = (): boolean => typeof window !== 'undefined' && !!(window as unkno
 export const newWriter = (): boolean => !whole() && (memo ??= read())[5] === '1';
 export const watchNewWriter = listen;
 
+/** The harness's own files keep the rail they were written against (runtime-verify.mjs), its pins' two view marks with it. */
+export const railAsBefore = (): boolean => typeof window !== 'undefined' && !!(window as unknown as { __wrizoRailFull?: boolean }).__wrizoRailFull;
 export const showEveryPlace = (on: boolean): void => { all = on; tell(); };
 
 /** What the rail shows. `some`: a place is waiting, so the eye stands. `all`: the eye is pressed. */
