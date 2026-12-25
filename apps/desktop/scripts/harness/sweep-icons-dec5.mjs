@@ -152,6 +152,7 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
     await ev("document.querySelector('[data-reorg-group=\"session\"]')?.scrollIntoView({ block: 'center' }); null"); await sleep(300);
     if (await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.getAttribute('aria-expanded') !== 'true'")) await press(q('[data-reorg-group="session"] [data-session-fold]'));
     await ev("document.querySelector('[data-session-row=\"progress\"]')?.scrollIntoView({ block: 'nearest' }); null"); await sleep(300);
+    console.log('  session ' + await ev("JSON.stringify({ panel: document.querySelector('.wz-cascade-panel')?.getAttribute('data-category') ?? null, group: !!document.querySelector('[data-reorg-group=\"session\"]'), open: document.querySelector('[data-session-fold]')?.getAttribute('aria-expanded') ?? null, rows: [...document.querySelectorAll('[data-session-row]')].map((r) => r.getAttribute('data-session-row') + (r.getClientRects().length ? '' : '!')), hash: location.hash })"));
     for (const row of ['tracker', 'timer', 'progress']) {
       const f = await flips(`[data-session-row="${row}"] [role="switch"]`);
       ok(`S1 [${name}] Session, ${row}: the app's switch, on and back`, f.ok, f);

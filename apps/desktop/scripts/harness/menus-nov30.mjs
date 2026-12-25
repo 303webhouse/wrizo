@@ -47,7 +47,10 @@ await withHarness(async (app) => {
     const d = W.wrizoCreateDrawer('Grants');
     const p = W.wrizoCreateProject('Budget'); W.wrizoSetProjectDrawer(p.id, d.id);
     W.wrizoCreateJournalPage({ id: 'mn-a', text: 'A project page.', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 0 });
-    W.wrizoCreateJournalPage({ id: 'mn-b', text: 'A second project page.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 1 });
+    //> W.wrizoCreateJournalPage({ id: 'mn-b', text: 'A second project page.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id, orderIndex: 1 });
+    // (FIX, Dec 25: the list shows one row a Page, its Sections folded in it - so her two Pages are two Pages, not two Sections of one)
+    const p2 = W.wrizoCreateProject('Budget Two'); W.wrizoSetProjectDrawer(p2.id, d.id);
+    W.wrizoCreateJournalPage({ id: 'mn-b', text: 'A second project page.', createdAt: '2026-04-02T00:00:00.000Z', source: 'page', origin: 'project', projectId: p2.id, orderIndex: 0 });
     W.wrizoCreateJournalPage({ id: 'mn-s', text: 'A loose page.', createdAt: '2026-04-03T00:00:00.000Z', source: 'page', origin: null, shelved: true });
     W.wrizoFlushNow();
     return true;

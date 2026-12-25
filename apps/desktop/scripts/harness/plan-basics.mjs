@@ -231,7 +231,9 @@ await withHarness(async (app) => {
   const s4 = await app.evalJs(`(() => ({ tags: [...document.querySelectorAll('[data-plan-row] [data-plan-nosec]')].map((e) => e.textContent), count: ${txt('[data-plan-count]')}, door: [...document.querySelectorAll('[data-plan-row] [data-plan-part]')].map((b) => b.getAttribute('data-plan-part')) }))()`);
   ok('S2a: typing a row and Enter adds it as before - the field empties and keeps the caret (and the device remembered the switch: wrizo-plans is 1 with no ask in the address)', J(r2.map((r) => r.name)) === J(['Alpha', 'Beta']) && caret2 === true && kept === '1', J({ r2, caret2, kept }));
   //> PARKED (SCRIPT, Dec 23; Fable 3:47 pm: "no Section" goes from every row): ok('S4a: each row with no Section says "no Section" where the tick would be (its door is still there), and the foot counts "0 of 2 rows have Sections", counted at draw', J(s4.tags) === J(['no Section', 'no Section']) && s4.count === '0 of 2 rows have Sections' && J(s4.door) === J(['new', 'new']), J(s4));
-  ok('S4a [successor, Fable Dec 23]: no row says "no Section" (its door is still there), and the foot counts "0 of 2 rows have Sections", counted at draw', J(s4.tags) === J([]) && s4.count === '0 of 2 rows have Sections' && J(s4.door) === J(['new', 'new']), J(s4));
+  //> ok('S4a [successor, Fable Dec 23]: no row says "no Section" (its door is still there), and the foot counts "0 of 2 rows have Sections", counted at draw', J(s4.tags) === J([]) && s4.count === '0 of 2 rows have Sections' && J(s4.door) === J(['new', 'new']), J(s4));
+  // SUPERSEDED (FIX, Dec 25; the menu review, rule 3 'no zeros': the foot's count comes with the first row that has its Section): the line as it stood is above, verbatim
+  ok('S4a-2 [successor]: no row says "no Section" (its door is still there), and with none of the two rows in a Section the foot says no count (no zeros)', J(s4.tags) === J([]) && s4.count === null && J(s4.door) === J(['new', 'new']), J(s4));
 
   await press(app, '[data-plan-presets]');
   const footEntry = await press(app, '[data-plan-from-sections="presets"]');
@@ -277,7 +279,9 @@ await withHarness(async (app) => {
   await sleep(500);
   const board1c = await planOf(app, p1);
   const rows1c = await rowsNow(app);
-  ok('S3e: Undo after the second Plan takes back exactly the four rows and four records and leaves Alpha and Beta (and the foot counts 0 of 2 again)', undone1.pressed && J(rows1c.map((r) => r.name)) === J(['Alpha', 'Beta']) && liveLinks(board1c).length === 0 && (await app.evalJs(txt('[data-plan-count]'))) === '0 of 2 rows have Sections' && (await sectionsStored()) === sections0, J({ rows1c: rows1c.map((r) => r.name), links: liveLinks(board1c).length }));
+  //> ok('S3e: Undo after the second Plan takes back exactly the four rows and four records and leaves Alpha and Beta (and the foot counts 0 of 2 again)', undone1.pressed && J(rows1c.map((r) => r.name)) === J(['Alpha', 'Beta']) && liveLinks(board1c).length === 0 && (await app.evalJs(txt('[data-plan-count]'))) === '0 of 2 rows have Sections' && (await sectionsStored()) === sections0, J({ rows1c: rows1c.map((r) => r.name), links: liveLinks(board1c).length }));
+  // SUPERSEDED (FIX, Dec 25; the menu review, rule 3 'no zeros': the foot's count comes with the first row that has its Section): the line as it stood is above, verbatim
+  ok('S3e-2 [successor]: Undo after the second Plan takes back exactly the four rows and four records and leaves Alpha and Beta (and the foot says no count again)', undone1.pressed && J(rows1c.map((r) => r.name)) === J(['Alpha', 'Beta']) && liveLinks(board1c).length === 0 && (await app.evalJs(txt('[data-plan-count]'))) === null && (await sectionsStored()) === sections0, J({ rows1c: rows1c.map((r) => r.name), links: liveLinks(board1c).length }));
 
   // ---------------------------------------------------------------- S3f: a Page with no Sections of its own
   await openPlan(app, 'pb-loose', { plans: null });
