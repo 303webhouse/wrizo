@@ -195,6 +195,7 @@ import { FluxNodeRecord } from '../flux3/FluxNodeRecord';
 import { FluxRoomGround } from '../flux3/FluxRoomGround';   // S4b L1: the circuit ground across the room (a box behind the framed host's content)
 import { colourPicks } from '../reorg/menuMarks';
 import { isColourSlot, type ColourSlot } from '../reorg/colourSlots';
+import { readClipboardData } from '../store/clipboard';
 
 const MapLand = lazy(() => import('../studio/map/MapLand'));   // a Map Board's land: its drawing is loaded only where one is kept
 const PlaceSign = lazy(() => import('./board/PlaceSign'));   // a place on that land stands as a sign and a name (PRESETS-B)
@@ -1438,15 +1439,10 @@ export function BoardEditor({ id }: { id: string }) {
   };
   // Paste: what is on her clipboard goes through the Board's own paste (useBoardPictures: a picture or a link becomes a Card; words from outside meet the wall)
   const pasteOnto = async () => {
-    try {
-      const data = new DataTransfer();
-      for (const item of await navigator.clipboard.read()) for (const type of item.types) {
-        const blob = await item.getType(type);
-        if (type.startsWith('image/')) data.items.add(new File([blob], 'pasted', { type })); else if (type === 'text/plain' || type === 'text/html') data.setData(type, await blob.text());
-      }
-      (document.activeElement as HTMLElement | null)?.blur?.();
-      document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-    } catch { /* her browser keeps the clipboard to itself: Ctrl+V does the same */ }
+    const data = await readClipboardData();   // store/clipboard.ts
+    if (!data) return;   // her browser keeps the clipboard to itself: Ctrl+V does the same
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
   };
   const newCardAt = (x: number, y: number) => {
     const cv = canvasRef.current;
