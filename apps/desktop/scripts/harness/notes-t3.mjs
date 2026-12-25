@@ -13,6 +13,7 @@
 //   S10 nothing new is saved: no key is added to this device or to the Board's record
 //   F   frames for the read, Machina by day and by night
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+import { OPEN_PANEL } from './find-panel-door.mjs';
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
 import os from 'node:os';
@@ -71,7 +72,9 @@ try {
       await app.waitFor("!!document.querySelector('[data-top-search]') && !document.querySelector('.wz-splash')", { label: 'the top rail', timeout: 20000 });
       await sleep(1200);
     };
-    const search = async () => { await press('[data-top-search]'); await app.waitFor("!!document.querySelector('[data-search-menu] [data-search-q]')", { label: 'Search', timeout: 8000 }); await sleep(600); };
+    // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+    //> const search = async () => { await press('[data-top-search]'); await app.waitFor("!!document.querySelector('[data-search-menu] [data-search-q]')", { label: 'Search', timeout: 8000 }); await sleep(600); };
+    const search = async () => { await app.evalJs(OPEN_PANEL); await app.waitFor("!!document.querySelector('[data-search-menu] [data-search-q]')", { label: 'Search', timeout: 8000 }); await sleep(600); };
     const type = async (sel, value) => { await ev(`(() => { const i = document.querySelector(${J(sel)}); if (!i) return false; i.focus(); i.select(); return true; })()`); await app.key('Backspace'); await app.typeKeys(value); await sleep(400); };
 
     await app.emulateDpr(1, 1366, 768);

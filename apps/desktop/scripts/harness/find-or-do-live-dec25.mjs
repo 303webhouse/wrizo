@@ -6,7 +6,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEMES = [['machina', 'machina'], ['plateau', 'arbor'], ['flux', 'flux']];
-const EXPECTED = THEMES.length * 8;
+const EXPECTED = THEMES.length * 11;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 500)}`}`); };
 
@@ -76,6 +76,32 @@ try {
       await sleep(2200);
       const stale = await ev("document.querySelectorAll('.wz-lit-once').length");
       ok(`[${name}] K6 the light goes out`, stale === 0, stale);
+
+      // A FIND GOES THERE AND IS LIT (Fable, Dec 25, 5:13 am: today it closed the box, nothing moved, and the keyboard was left nowhere)
+      await ev(`(() => { window.wrizoCreateJournalPage({ id: 'long', text: Array.from({ length: 60 }, (_, i) => 'Line ' + i + ' of the long page.').join('\\n') + '\\nAt nineteen she kept the harbor book.', createdAt: new Date().toISOString(), origin: 'loose', source: 'page', pageType: 'manuscript' }); window.wrizoCreateJournalPage({ id: 'bt', text: 'Salt notes', createdAt: new Date(Date.now() - 1000).toISOString(), origin: 'loose', source: 'page', pageType: 'board', boxes: [{ id: 't1', kind: 'text', x: 0.1, y: 0.1, w: 0.2, h: 0.1, z: 1, text: 'The pans #salt' }] }); localStorage.setItem('wrizo-mode-page-long', 'drafting'); window.wrizoFlushNow(); location.hash = '#/page/long'; return true; })()`);
+      await soft("document.querySelector('.forward-only-editor')?.textContent.includes('nineteen') && !document.querySelector('.wz-splash')", 20000); await sleep(1200);
+      await ev("(() => { const e = document.querySelector('.forward-only-editor').closest('.mode-scroll'); if (e) e.scrollTop = 0; return true; })()");
+      const glow = () => ev("[...(CSS.highlights ? CSS.highlights.keys() : [])].filter((k) => k.startsWith('wz-search')).length");
+      const where = () => ev("({ top: Math.round(document.querySelector('.forward-only-editor')?.closest('.mode-scroll')?.scrollTop ?? -1), inPage: !!document.activeElement?.closest?.('.forward-only-editor') })");
+      await key('k', 'KeyK', 75, CTRL); await box();
+      await type('nineteen');
+      await key('Enter', 'Enter', 13); await sleep(900);
+      const there = { ...(await where()), lit: await glow() };
+      ok(`[${name}] K9 a find on the Page she is on goes there: the Page scrolls to it, the word is lit, and the keyboard is in her Page`, there.top > 0 && there.lit > 0 && there.inPage, there);
+      await key('Escape', 'Escape', 27); await sleep(500);
+      const out = await glow();
+      ok(`[${name}] K10 the light goes at her next key`, out === 0, out);
+
+      await key('k', 'KeyK', 75, CTRL); await box();
+      await type('tags');
+      const byWord = await rows();
+      await type('salt');
+      const byName = await rows();
+      await ev("(() => { const r = [...document.querySelectorAll('[data-find-row]')].find((x) => /#salt/.test(x.textContent)); if (r) r.click(); return !!r; })()"); await sleep(900);
+      const panel = await ev("({ tags: !!document.querySelector('[data-search-menu] [data-tag-row=\"salt\"]'), rows: [...document.querySelectorAll('[data-search-menu] [data-tag-row]')].map((e) => e.getAttribute('data-tag-row')) })");
+      ok(`[${name}] K11 Tags has its own line, a tag's own name finds it, and it opens the panel's Tags on it`, byWord.some((r) => /^Tags/.test(r)) && byName.some((r) => /#salt/.test(r)) && panel.tags && panel.rows.length === 1, { byWord, byName, panel });
+      await ev("document.querySelector('[data-search-back]')?.click(); location.hash = '#/page/s1'; true");
+      await soft("!!document.querySelector('.forward-only-editor')", 20000); await sleep(1000);
 
       // the Find and Search boxes inside the menus go (build brief, piece J): the Back menu, open, holds no search field
       await ev("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(1200);
