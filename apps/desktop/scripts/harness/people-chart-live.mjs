@@ -108,7 +108,14 @@ await withHarness(async (app) => {
     return refs;
   };
   const stored = () => ev(`(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(BOARD)}); return JSON.stringify(e && e.boxes); })()`);
-  const marks = () => ev("[...document.querySelectorAll('.show-as-btn')].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.view, b.getAttribute('aria-label'), Math.round(r.left), Math.round(r.top)]; })");
+  // SUPERSEDED (Dec 25, piece H: a Board's views are words; the Walk, the Outline, the Table and the Web stand under More), verbatim:
+  //> const marks = () => ev("[...document.querySelectorAll('.show-as-btn')].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.view, b.getAttribute('aria-label'), Math.round(r.left), Math.round(r.top)]; })");
+  const marks = async () => {
+    await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(300);
+    const m = await ev("[...document.querySelectorAll('.show-as-btn[data-view]')].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.view, b.getAttribute('aria-label') || b.textContent.trim(), Math.round(r.left), Math.round(r.top)]; })");
+    await app.key('Escape'); await sleep(300);
+    return m;
+  };
 
   const FAMILY = () => ev(`(async () => {
     const root = document.querySelector('[data-people-chart="family"]'); if (!root) return null;

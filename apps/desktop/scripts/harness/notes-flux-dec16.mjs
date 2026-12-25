@@ -105,7 +105,10 @@ try {
       // A3
       await open('/page/n-board', board);
       worn = await room(attr);
-      const funnel = await press('[data-filter-funnel]');
+      // SUPERSEDED (Dec 25, piece H: no funnel stands until she asks; the filter is Filter Cards, under More), verbatim:
+      //> const funnel = await press('[data-filter-funnel]');
+      await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(400);
+      const funnel = await press('[data-board-filter-door]');
       const controls = await ev("[...document.querySelectorAll('.board-filter button')].map((b) => { const r = b.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === b || b.contains(h)); })");
       const clear = await ev(`(() => { const t = document.querySelector('.reorg-top'); if (!t) return null; let bar = 0; for (const b of t.querySelectorAll('button')) { const r = b.getBoundingClientRect(); if (r.width && r.height) bar = Math.max(bar, r.bottom); } for (let n = t; n && n !== document.body; n = n.parentElement) { const r = n.getBoundingClientRect(), c = getComputedStyle(n).backgroundColor; if (r.height < 120 && c !== 'rgba(0, 0, 0, 0)') { bar = Math.max(bar, r.bottom); break; } } const tops = [...document.querySelectorAll('.board-filter button')].map((b) => b.getBoundingClientRect()).filter((r) => r.width && r.height).map((r) => r.top); return { bar: Math.round(bar), row: Math.round(Math.min(...tops)) }; })()`);
       const add = await press('[data-filter-tag-add]');

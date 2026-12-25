@@ -52,8 +52,12 @@ const SCREEN = `(() => {
   const add = document.querySelector('[data-table-add]');
   return {
     theme: document.documentElement.getAttribute('data-theme'),
-    views: [...document.querySelectorAll('.show-as [data-board-mode-tab]')].map((e) => e.getAttribute('data-board-mode-tab')),
-    tableName: document.querySelector('.show-as [data-board-mode-tab="table"]')?.getAttribute('aria-label') ?? null,
+    // SUPERSEDED (Dec 25, piece H: a Board's views are words; the Walk, the Outline, the Table and the Web stand under More), verbatim:
+    //> views: [...document.querySelectorAll('.show-as [data-board-mode-tab]')].map((e) => e.getAttribute('data-board-mode-tab')),
+    views: [...new Set([...document.querySelectorAll('[data-board-mode-tab]')].map((e) => e.getAttribute('data-board-mode-tab')))],
+    // SUPERSEDED (Dec 25, piece H: a Board's views are words; the Walk, the Outline, the Table and the Web stand under More), verbatim:
+    //> tableName: document.querySelector('.show-as [data-board-mode-tab="table"]')?.getAttribute('aria-label') ?? null,
+    tableName: (document.querySelector('[data-board-mode-tab="table"]')?.getAttribute('aria-label') ?? document.querySelector('[data-board-mode-tab="table"]')?.textContent?.trim()) || null,
     canvas: !!document.querySelector('.board-canvas [data-box-id]'),
     table: !!table,
     heads: table ? [...table.querySelectorAll('thead [data-table-sort]')].map((e) => t(e.querySelector('span'))) : [],
@@ -67,7 +71,16 @@ const SCREEN = `(() => {
     open: !!document.querySelector('.board-popup'),
   };
 })()`;
-const screen = async (app) => (await app.evalJs(SCREEN)) || { views: [], heads: [], rows: [], chips: [], cells: {}, offer: [] };
+// SUPERSEDED (Dec 25, piece H: a Board's views are words; the Walk, the Outline, the Table and the Web stand under More), verbatim:
+//> const screen = async (app) => (await app.evalJs(SCREEN)) || { views: [], heads: [], rows: [], chips: [], cells: {}, offer: [] };
+const screen = async (app) => {
+  // the views under More are read with More open (never over an opened Card: Escape would shut it)
+  const more = await app.evalJs("(() => { const b = document.querySelector('[data-board-more]'); if (!b || document.querySelector('.board-popup') || document.querySelector('[data-board-more-menu]')) return false; b.click(); return true; })()");
+  if (more) await sleep(300);
+  const got = (await app.evalJs(SCREEN)) || { views: [], heads: [], rows: [], chips: [], cells: {}, offer: [] };
+  if (more) { await app.key('Escape'); await sleep(300); }
+  return got;
+};
 
 async function open(app, id, { plans = 1, theme = 'machina', notes = 0 } = {}) {
   await app.goto('/');
@@ -85,7 +98,12 @@ async function press(app, sel) {
   await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(500);
   return true;
 }
-const view = (app, v) => press(app, `.show-as [data-board-mode-tab="${v}"]`);
+// SUPERSEDED (Dec 25, piece H: a Board's views are words; the Walk, the Outline, the Table and the Web stand under More), verbatim:
+//> const view = (app, v) => press(app, `.show-as [data-board-mode-tab="${v}"]`);
+const view = async (app, v) => {
+  await app.evalJs(`(() => { if (!document.querySelector('.show-as [data-board-mode-tab="${v}"]')) document.querySelector('[data-board-more]')?.click(); return true; })()`); await new Promise((r) => setTimeout(r, 300));
+  return press(app, `[data-board-mode-tab="${v}"]`);
+};
 const choose = async (app, label) => { const done = await app.evalJs(`(() => { const s = document.querySelector('[data-table-add]'); if (!s) return false; const o = [...s.options].find((x) => x.textContent === ${J(label)}); if (!o) return [...s.options].map((x) => x.textContent); s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`); await sleep(500); return done; };
 const closeCard = async (app) => { await press(app, '.board-popup-done'); await sleep(900); };
 const type = async (app, text) => { for (const ch of text) { await app.typeKeys(ch); await sleep(25); } await sleep(350); };
@@ -176,7 +194,9 @@ await withHarness(async (app) => {
   ok('D1: the Delete key takes no Card while the Table shows', picked && textCards(boxes).length === 7 && after.table, J({ picked, wasSelected, left: textCards(boxes).map((b) => b.id) }));
   ok('M1: filters are gone after another view', after.chips.length === 0 && after.rows.length === 7, J(after));
 
-  const added = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^\\s*Add Card\\s*$/i.test(x.textContent || '')); if (!b) return false; b.click(); return true; })()");
+  // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+  //> const added = await app.evalJs("(() => { const b = [...document.querySelectorAll('.wz-sliver-item-btn')].find((x) => /^\\s*Add Card\\s*$/i.test(x.textContent || '')); if (!b) return false; b.click(); return true; })()");
+  const added = await app.evalJs("(() => { const b = document.querySelector('[data-board-edge=\"card\"]'); if (!b) return false; b.click(); return true; })()");
   await sleep(900);
   const madeScreen = await screen(app);
   await type(app, 'New face');

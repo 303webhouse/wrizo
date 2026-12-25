@@ -105,7 +105,10 @@ try {
       // A3
       await open('/page/n-board', board);
       worn = await room(attr);
-      const funnel = await press('[data-filter-funnel]');
+      // SUPERSEDED (Dec 25, piece H: no funnel stands until she asks; the filter is Filter Cards, under More), verbatim:
+      //> const funnel = await press('[data-filter-funnel]');
+      await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(400);
+      const funnel = await press('[data-board-filter-door]');
       const controls = await ev("[...document.querySelectorAll('.board-filter button')].map((b) => { const r = b.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h && (h === b || b.contains(h)); })");
       const add = await press('[data-filter-tag-add]');
       const took = await press('[data-filter-tag="odren"]');

@@ -47,21 +47,45 @@ await withHarness(async (app) => {
     if (theme === 'nomad') { await app.evalJs(`history.replaceState(null, '', '${at}'); null`); await app.reload(); await wait('!!window.wrizoTheme', 20000); }
     await app.evalJs(`window.wrizoTheme.set('${theme}'); history.replaceState(null, '', '${at}'); null`);
     await app.reload();
-    await wait("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.show-as-btn')", 20000);
+    // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+    //> await wait("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.show-as-btn')", 20000);
+    await wait("!!document.querySelector('[data-board-edge]') && !!document.querySelector('.show-as-btn')", 20000);
     await wait("!document.querySelector('.wz-splash')", 15000);
     await sleep(700);
   };
-  const viewNow = () => app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || null");
-  const show = async (view) => { if ((await viewNow()) !== view) { await press(`.show-as-btn[data-view="${view}"]`, 600); } return (await viewNow()) === view; };
+  // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+  //> const viewNow = () => app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || null");
+  const viewNow = async () => {
+    const row = await app.evalJs("document.querySelector('.wz-view-words:not(.wz-view-menu) [data-view][aria-pressed=\"true\"]')?.getAttribute('data-view') || null");
+    if (row) return row;
+    await press('[data-board-more]', 400);
+    const inside = await app.evalJs("document.querySelector('[data-board-more-menu] [data-view][aria-pressed=\"true\"]')?.getAttribute('data-view') || null");
+    await press('[data-board-more]', 400);
+    return inside;
+  };
+  // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+  //> const show = async (view) => { if ((await viewNow()) !== view) { await press(`.show-as-btn[data-view="${view}"]`, 600); } return (await viewNow()) === view; };
+  const show = async (view) => {
+    if ((await viewNow()) !== view) {
+      if (await has(`.wz-view-words:not(.wz-view-menu) [data-view="${view}"]`)) await press(`.wz-view-words:not(.wz-view-menu) [data-view="${view}"]`, 600);
+      else { await press('[data-board-more]', 400); await press(`[data-board-more-menu] [data-view="${view}"]`, 600); }
+    }
+    return (await viewNow()) === view;
+  };
   // "From a Preset" in Tools: marked, then pressed like any control
   const fromTools = async () => {
     // PARKED, NOT DELETED (NOMAD, Dec 23: in Nomad a Board is the window and its menus open from a point of light; a side with no clear place keeps its handle). The former, verbatim:
     //>if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 600);
-    const from = await app.evalJs("[...document.querySelectorAll('.wz-sliver-grip')].some((e) => e.getBoundingClientRect().width > 0) ? '.wz-sliver-grip' : \".nomad-door[data-side='left']\"");
-    if (from !== '.wz-sliver-grip') await wait(`!!document.querySelector(${JSON.stringify(from)})`, 6000);
-    if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(from, 900);
-    const found = await app.evalJs("(() => { document.querySelectorAll('[data-pw-door]').forEach((e) => e.removeAttribute('data-pw-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); b?.setAttribute('data-pw-door', ''); return !!b; })()");
-    if (found) await press('[data-pw-door]', 700);
+    // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+    //> const from = await app.evalJs("[...document.querySelectorAll('.wz-sliver-grip')].some((e) => e.getBoundingClientRect().width > 0) ? '.wz-sliver-grip' : \".nomad-door[data-side='left']\"");
+    //> if (from !== '.wz-sliver-grip') await wait(`!!document.querySelector(${JSON.stringify(from)})`, 6000);
+    //> if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press(from, 900);
+    //> const found = await app.evalJs("(() => { document.querySelectorAll('[data-pw-door]').forEach((e) => e.removeAttribute('data-pw-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); b?.setAttribute('data-pw-door', ''); return !!b; })()");
+    //> if (found) await press('[data-pw-door]', 700);
+    //> return found;
+    // the strip stands on the canvas view alone: the Preset square is pressed there
+    if ((await viewNow()) !== 'open') await show('open');
+    const found = await press('[data-board-edge="preset"]', 900);
     return found;
   };
   const shut = async () => { if (await has(PANEL)) await press(`${PANEL} .deck-wizard-close`, 500); return !(await has(PANEL)); };
@@ -71,7 +95,11 @@ await withHarness(async (app) => {
     await open('pw-look', theme);
     const dressed = await app.evalJs("document.documentElement.getAttribute('data-theme')");
     ok(`W [${theme}] the theme asked for is the one worn`, dressed === theme, dressed);
-    const views = await app.evalJs("[...document.querySelectorAll('.show-as-btn[data-view]')].map((b) => b.getAttribute('data-view'))");
+    // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+    //> const views = await app.evalJs("[...document.querySelectorAll('.show-as-btn[data-view]')].map((b) => b.getAttribute('data-view'))");
+    await press('[data-board-more]', 400);
+    const views = await app.evalJs("[...new Set([...document.querySelectorAll('.show-as-btn[data-view]')].map((b) => b.getAttribute('data-view')))]");
+    await press('[data-board-more]', 400);
     ok(`W [${theme}] the Board offers a Storyboard and an Outline`, views.includes('storyboard') && views.includes('outline'), views);
     for (const view of views) {
       await open('pw-look', theme);
