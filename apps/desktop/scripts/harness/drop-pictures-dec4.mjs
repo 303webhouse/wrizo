@@ -318,7 +318,9 @@ try {
     if (gripAt) await click(gripAt);
     const tabAt = null;
     const penOut = await until("document.querySelector('.wz-board-ink-sheet')?.dataset.ink === 'true'");
-    const over = await spot(0.25, 0.2);
+    // PARKED (INK, Dec 25: the Board's Ink menu stands over its left side while the pen is out, so the picture is dropped clear of it). As it stood, verbatim:
+    //> const over = await spot(0.25, 0.2);
+    const over = await spot(0.6, 0.2);
     const inked = await dropOn('ink', [F.png], { p: over });
     const onTop = await js("(() => { const img = document.querySelector('img.board-photo'); if (!img) return null; const r = img.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + 20, r.top + 20); return !!hit?.closest('.wz-board-ink-sheet'); })()");
     ok('INK with the pen out, a dropped picture lands as a Card under her ink, and the pen stays out', penOut && over.reached && inked.cards.length === 1 && onTop === true && (await js("document.querySelector('.wz-board-ink-sheet')?.dataset.ink")) === 'true', { gripAt, tabAt, penOut, over, cards: inked.cards.length, onTop, line: inked.line });
