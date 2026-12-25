@@ -4,6 +4,7 @@
 //   T3  in Machina and Flux a field inside a menu stands apart from the menu's own ground
 //   T4  with names on the icons, the mark and its word stand together in the middle of the square
 //   T5  the Edge and the preset editor share no class: the editor's name field is not hidden, and the Edge's box is only as tall as its icons
+//   T6  a menu's foot with nothing in it draws no line (Fable, 3:47 am)
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify;
@@ -41,6 +42,9 @@ try {
             return { field: field && getComputedStyle(field).backgroundColor, ground: ground && getComputedStyle(ground).backgroundColor }; })()`);
           if (theme === 'flux' || (await ev("document.documentElement.getAttribute('data-machina2-room') !== 'light'"))) ok(`T3 ${tag} the font's box stands apart from the menu's ground`, !!f.field && !!f.ground && f.field !== f.ground && f.field !== 'rgba(0, 0, 0, 0)', f);
         }
+        await tab('parts');
+        const feet = await ev("[...document.querySelectorAll('.wz-sliver-panel .wz-sliver-instruments')].map((f) => ({ drawn: getComputedStyle(f).display !== 'none', holds: f.querySelectorAll('button, input, select, textarea, a').length }))");
+        ok(`T6 ${tag} under Sections no line is drawn with nothing under it`, feet.every((f) => !f.drawn || f.holds > 0), feet);
         if (theme === 'machina') {
           const faces = { text: await ev("(() => { const e = document.querySelector('.wz-sliver-panel .reorg-foot-row'); return e ? getComputedStyle(e).fontFamily : null; })()") };
           await tab('parts');

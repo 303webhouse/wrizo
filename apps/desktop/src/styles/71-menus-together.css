@@ -9,5 +9,7 @@
    Machina's cold night reads #373B40 here (Fable's #363C42); Flux takes the same step. By day Machina's fields are white already */
 :root:not(#_):not(#_)[data-theme='machina']:not([data-machina2-room='light']) [data-edge] :is([data-drawn], .wz-tutor-panel, .wz-sliver-panel),
 :root:not(#_):not(#_)[data-theme='flux'] [data-edge] :is([data-drawn], .wz-tutor-panel, .wz-sliver-panel){ --drawn-ground:var(--pe-menu); --drawn-fill:color-mix(in srgb, var(--pe-menu) 95%, #FFFFFF); }
+/* A FOOT WITH NOTHING IN IT DRAWS NO LINE (Fable, Dec 25, 3:47 am: Sections and Names still had one across them, the magnifier gone) */
+:root:not(#_):not(#_) [data-edge] .wz-sliver-instruments:not(:has(button, input, select, textarea, a)){ display:none; }
 /* From a Preset, under an empty Plan and at a Plan's foot, wore no ground at all */
 :root:not(#_):not(#_):is([data-theme='machina'], [data-theme='flux']) [data-edge] .wz-tutor-panel :is(.wz-back-plan-part[data-plan-presets], .wz-plan-empty-btn:not(.wz-plan-empty-first)){ background:var(--drawn-fill); border-color:transparent; }
