@@ -4501,3 +4501,4 @@ reorgSceneBreak=Scene Break
 reorgAaQuote=Quote
 settingsNoErasing=No Erasing in Free Write
 menuConnectPage=Connect to a Page
+menuFromPreset=From a Preset

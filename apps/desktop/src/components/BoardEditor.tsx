@@ -1481,7 +1481,7 @@ export function BoardEditor({ id }: { id: string }) {
       { label: t('beginNewCard'), onSelect: () => newCardAt(x, y) },
       { label: t('boardEdgePicture'), group_: 'make', icon: 'picture', onSelect: () => pictureFile.current?.click() },
       { label: t('boardEdgePage'), group_: 'make', icon: 'page', onSelect: () => setExistingPageOpen(true) },
-      { label: t('boardEdgePreset'), group_: 'make', icon: 'preset', onSelect: onAddFromDeck },
+      { label: t('menuFromPreset'), group_: 'make', icon: 'preset', onSelect: onAddFromDeck },
       ...(plansOn(theme) && !unborn ? [{ label: t('myPresetSave'), onSelect: () => { setSelectedId(null); setSavePresetOpen(true); } }] : []),
       // piece H: Connect Page leaves the top row for here (the top row's own list opens; its button is only out of sight)
       ...(boardH ? [{ label: t('reorgTopConnect'), group_: 'change' as const, icon: 'connect' as const, onSelect: () => { document.querySelector<HTMLButtonElement>('[data-top-connect]')?.click(); } }] : []),

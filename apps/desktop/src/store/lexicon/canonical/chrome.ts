@@ -499,6 +499,7 @@ export const CANONICAL_CHROME = {
   menuSectionFromHere: 'New Section From Here',
   menuHighlight: 'Highlight',
   menuConnectPage: 'Connect to a Page',
+  menuFromPreset: 'From a Preset',
   rowActOpen: 'Open',
   rowActPin: 'Pin',
   rowActUnpin: 'Unpin',
