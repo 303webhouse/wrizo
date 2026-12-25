@@ -149,7 +149,9 @@ async function menuLaws(app, leg, tag, w, loads) {
       //>&& JSON.stringify(groups) === JSON.stringify([['academic', 7], ['business', 9], ['web', 7], ['creative', 11]]), { n: picks && picks.length, groups });
       // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so Machina's creative group is 19). The former lines, verbatim:
       //>&& JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 18]]), { n: picks && picks.length, groups });
-      && JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 18 + extra.length]]), { n: picks && picks.length, groups });
+      // SUPERSEDED (PRESETS-B, Dec 25: the groups are listed by the Page's own family first (Fable's sections-presets-order patch); a story's creative group leads). As it stood:
+      //> && JSON.stringify(groups) === JSON.stringify([['academic', 8], ['business', 15], ['web', 9], ['creative', 18 + extra.length]]), { n: picks && picks.length, groups });
+      && JSON.stringify(groups) === JSON.stringify([['creative', 18 + extra.length], ['academic', 8], ['business', 15], ['web', 9]]), { n: picks && picks.length, groups });
   // PARKED (PRESETS-B, Dec 17: Plans is on in Machina for everyone, so Session Notes wears a "?" in Machina). The former lines, verbatim:
   //>const bad = (rows || []).filter((r) => (wantIds.has(r.id) ? !(r.row && r.note && r.shown && r.side) : (r.row || r.note)));
   const bad = (rows || []).filter((r) => (wantIds.has(r.id) || extra.includes(r.id) ? !(r.row && r.note && r.shown && r.side) : (r.row || r.note)));
