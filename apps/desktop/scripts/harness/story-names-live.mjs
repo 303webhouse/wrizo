@@ -125,8 +125,9 @@ await withHarness(async (app) => {
   //> ok('W what she types is counted two seconds after she stops', J(was.people[2]) === J(['Ada', '0', '0']) && now.people.some((r) => J(r) === J(['Ada', '1', '1'])) && now.counts > was.counts, { was: was.people, now: now.people, counts: [was.counts, now.counts] });
   ok('W what she types is counted two seconds after she stops: Ada comes up to the Section', J(was.rest) === J(['Ada']) && now.here.some((r) => J(r) === J(['Ada', '1 line here'])) && now.counts_.Ada === '1' && now.counts > was.counts, { was: was.rest, now: now.here, counts: [was.counts, now.counts] });
 
-  // B: a press on a person opens their page beside hers; her Page stays where it is
-  await openMenu();
+  // B: a press on a person opens their page beside hers; her Page stays where it is (on a fresh Page: just after typing the menu has stepped back, and the first press only brings it)
+  at = await open({ width: 1366, height: 768 });
+  await toNames();
   const home = await ev('location.hash');
   await press('[data-name-row="Maren Oake"] [data-name]', 2500);
   const beside = await ev("[location.hash, !!document.querySelector('[data-split-asset^=\"who:\"]'), !!document.querySelector('.forward-only-editor')]");

@@ -53,6 +53,8 @@ button.wz-cast-lines:hover{ text-decoration-color:currentColor; }
 .wz-cast .wz-cast-places .wz-cast-place, .wz-cast-places .wz-name-row.wz-cast-place{ flex-direction:row; align-items:center; gap:8px; min-height:36px; }
 .wz-cast-places .wz-name{ flex:1; display:flex; align-items:center; gap:10px; min-height:36px; margin:0; padding:0; background:none; border:0; border-radius:0; text-align:left; }
 .wz-cast-places .wz-cast-marks{ grid-column:auto; grid-row:auto; }
+/* a place's marks take their room only while the row is pointed at or has the keyboard: unseen, they were squeezing its name (a narrow menu, Nomad at 1366) */
+.wz-cast .wz-cast-places .wz-name-row:not(:hover):not(:focus-within) .wz-cast-marks{ display:none; }
 .wz-cast-num{ display:flex; align-items:center; justify-content:flex-end; min-width:28px; min-height:36px; margin:0; padding:0 4px; background:none; border:0; border-radius:0; font-variant-numeric:tabular-nums; color:var(--text-mid); }
 /* a place's name and its count stand on one line: the same height of line in the same height of row */
 .wz-cast .wz-cast-places .wz-name, .wz-cast .wz-cast-places .wz-cast-num{ line-height:20px; }
