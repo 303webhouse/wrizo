@@ -5,6 +5,10 @@ import { useTheme } from '../../store/theme';
 import { isArbor2 } from '../../arbor2/flag';
 import { useRailNames } from '../../reorg/railNames';
 import { NEW_LAND } from '../../nomad/newLand';
+import { outerBox } from '../../store/cardShape';
+import { strokeBox } from '../../store/ink';
+import { liveBoxes } from '../../store/boxTombstones';
+import type { Box, Stroke } from '../../types';
 
 // WHAT SHE ADDS LANDS WHERE SHE CAN SEE IT: on a Board whose menus lie over it, the open Front menu covers the Board's left strip, so a thing added from there starts
 // past the menu. Read at the moment of adding; with the menu shut, or on any other Board, the place is the one it always was. w is the new thing's width, as a share of the Board's.
@@ -15,6 +19,26 @@ export function clearOfMenu(w: number, usual = 0.05): number {
   const c = canvas?.getBoundingClientRect();
   if (!c || !c.width || !panel) return usual;
   return Math.max(usual, Math.min((panel.getBoundingClientRect().right + 16 - c.left) / c.width, 1 - w - 0.01));
+}
+
+/** A NEW CARD LANDS WHERE SHE IS LOOKING (Fable, Dec 25: it went under all her Cards, mostly out of sight, and the press seemed to have made nothing): the first free place, left to right and then down, in the part of the
+ *  Board that is on her screen and under no open menu, clear of her Cards and of what she drew. Null where there is none: then it goes under her Cards, as it always did, and the Board is brought to it. */
+export function freeInView(boxes: Box[], strokes: readonly Stroke[], w: number, h: number): { x: number; y: number } | null {
+  const canvas = document.querySelector('.desk-frame-stage--board .board-canvas');
+  const c = canvas?.getBoundingClientRect(), v = canvas?.closest('.board-canvas-wrap')?.getBoundingClientRect();
+  if (!c || !v || !c.width) return null;
+  const menu = document.querySelector(".desk-frame-stage--board .wz-tutor-panel[data-open='true']")?.getBoundingClientRect();
+  const gap = 0.02, share = (px: number) => px / c.width;
+  const left = Math.max(clearOfMenu(w), share(v.left - c.left) + gap), right = Math.min(share(Math.min(v.right, menu?.width ? menu.left : v.right) - c.left), 1) - w - gap;
+  const top = Math.max(share(v.top - c.top), 0) + gap, bottom = share(Math.min(v.bottom, window.innerHeight) - c.top) - h - gap;
+  const taken = [
+    ...liveBoxes(boxes).filter((b) => b.kind !== 'board-meta' && b.kind !== 'connection').map((b) => { const o = outerBox(b); return { x0: o.x, y0: o.y, x1: o.x + o.w, y1: o.y + o.h }; }),
+    ...strokes.flatMap((s) => { const b = s.eraser ? null : strokeBox(s); return b ? [b] : []; }),
+  ];
+  for (let y = top; y <= bottom; y += gap) for (let x = left; x <= right; x += gap) {
+    if (!taken.some((b) => x < b.x1 + gap && x + w + gap > b.x0 && y < b.y1 + gap && y + h + gap > b.y0)) return { x, y };
+  }
+  return null;
 }
 
 // ON ARBOR'S DIAMONDS THE RAIL'S NAMES STAND BESIDE IT, past its own box (36-arbor-diamonds.css: a column --dia-x past each diamond's middle, 132 px at most): a Board that takes the room starts after them.

@@ -5,6 +5,7 @@
 //   N3  she can still go to Free Write from there
 //   N4  "Open Part" on a Part she left in Free Write lands in Draft, and a reload agrees
 // Run: node scripts/harness/reorg-plan-part-text-live.mjs   (from apps/desktop; dist-web built; needs a box turn on the PC)
+import { menuAt } from '../menu-at.mjs';
 import fs from 'node:fs';
 // the live defaults, asked for before the driver reads them
 process.env.WS_REORG = '1';
@@ -56,7 +57,9 @@ const press = async (app, selector) => {
 const inDraft = (w) => w.editor && w.tab === 'draft' && w.typewriter !== 'true' && !w.wired;
 const partDoor = async (app, hash) => {
   await run(app, `location.hash = ${J(hash)}; await window.__vi.sleep(1500); await window.__gw.toDoor(); await window.__vi.sleep(500);`);
-  await press(app, '[data-plan-row="gw-a"] [data-plan-part]');
+  // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+  //> await press(app, '[data-plan-row="gw-a"] [data-plan-part]');
+  await menuAt(app, 'right', 'plan'); await press(app, '[data-plan-row="gw-a"] [data-plan-part]');
   await sleep(2200);
 };
 

@@ -83,9 +83,12 @@ export default function MapStrip({ area, noGround, noInk, board }: {
   const named = useRailNames();
   const root = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState<{ host: HTMLElement; top: number; left: number; room: number } | null>(null);
+  const [late, setLate] = useState(0);
   useLayoutEffect(() => {
     const host = area.current, wrap = host?.querySelector<HTMLElement>('.board-canvas-wrap');
-    if (!host || !wrap) return undefined;
+    // On every Map but the first this file is already loaded, so the strip is drawn in one breath with the Board, before the Board has named its area: it looks again at once
+    // (Fable, Dec 25: the second Map she opened, and the first one when she came back to it, had no tools at all)
+    if (!host || !wrap) { if (late < 3) setLate(late + 1); return undefined; }
     // measured from the area itself: the canvas sits inside a box of its own, so its offsetLeft says nothing of the room the area has made
     const stand = () => { const a = host.getBoundingClientRect(), c = wrap.getBoundingClientRect(); setAt({ host, top: c.top - a.top + host.scrollTop + 16, left: c.left - a.left + host.scrollLeft, room: c.height - 16 }); };
     stand();
@@ -93,7 +96,7 @@ export default function MapStrip({ area, noGround, noInk, board }: {
     watch.observe(wrap);
     watch.observe(host);
     return () => watch.disconnect();
-  }, [area]);
+  }, [area, late]);
   if (!at) return null;
   const shown = ORDER.filter((tool) => !(noGround && GROUND.includes(tool)) && !(noInk && (tool === 'name' || tool === 'pen')));
   // its word under each, only with Rail Names on: a tall square where the canvas has the height for them all, a shorter one where it has not (Fable, Dec 25, 1:15 am)
@@ -108,6 +111,6 @@ export default function MapStrip({ area, noGround, noInk, board }: {
           {spelt ? <span>{words[tool]}</span> : null}
         </button>
       ))}
-      <InkTip root={root} />
+      <InkTip root={root} beside />
     </div>, at.host);
 }

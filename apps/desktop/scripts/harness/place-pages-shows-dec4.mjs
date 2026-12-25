@@ -25,7 +25,9 @@ for (const theme of ['machina', 'plateau', 'flux']) {
     const pins = () => ev("(() => { const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'pp-b'); const live = (e?.boxes || []).filter((b) => !b.deletedAt); return { pins: live.filter((b) => b.kind === 'page-pin' && b.entryId === 'pp-p').map((b) => b.id), cards: live.filter((b) => b.kind === 'text').length }; })()");
     const onBoard = (id) => ev(`!!document.querySelector('.board-canvas .board-box[data-box-id=${J(id || 'none')}]')`);
     const arrive = async () => {
-      await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+      // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+      //> await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }).catch(() => {});
+      await app.waitFor("!!document.querySelector('.board-canvas') && !!document.querySelector('[data-board-strip]') && !document.querySelector('.wz-splash')", { label: 'the Board', timeout: 20000 }).catch(() => {});
       if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room','light'); null");
       await sleep(1500);
     };
@@ -40,15 +42,20 @@ for (const theme of ['machina', 'plateau', 'flux']) {
     await arrive();
     const worn = await ev("[document.documentElement.getAttribute('data-theme'), document.documentElement.getAttribute('data-arbor2-room')]");
 
-    const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
-    const picker = open && await press(item('/Filed|Existing|^Place Pages/'));
+    // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+    //> const open = (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'")) || await press("document.querySelector('.wz-sliver-grip')");
+    //> const picker = open && await press(item('/Filed|Existing|^Place Pages/'));
+    const open = true;
+    const picker = await press("document.querySelector('[data-board-edge=\"page\"]')");
     const chose = picker && await press("[...document.querySelectorAll('.board-dest-row')].find((e) => /The flood scene/.test(e.textContent))");
     await sleep(600);
     const stored = await pins();
     const id = stored.pins[0];
     ok(`P1 [${theme}] the placed Page's card is on the Board at once`, worn[0] === theme && (theme !== 'plateau' || worn[1] === 'day') && chose && !!id && await onBoard(id), { worn, open, picker, chose, stored });
 
-    const added = await press(item('/^Add Card$/i'));
+    // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+    //> const added = await press(item('/^Add Card$/i'));
+    const added = await press("document.querySelector('[data-board-edge=\"card\"]')");
     await ev("document.querySelector('.board-popup-done')?.click(); null");
     await sleep(3200);   // past the Board's own 2 s save
     const after = await pins();

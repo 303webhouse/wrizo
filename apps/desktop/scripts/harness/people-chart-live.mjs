@@ -108,7 +108,14 @@ await withHarness(async (app) => {
     return refs;
   };
   const stored = () => ev(`(() => { window.wrizoFlushNow && window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(BOARD)}); return JSON.stringify(e && e.boxes); })()`);
-  const marks = () => ev("[...document.querySelectorAll('.show-as-btn')].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.view, b.getAttribute('aria-label'), Math.round(r.left), Math.round(r.top)]; })");
+  // SUPERSEDED (Dec 25, piece H: a Board's views are words; the Walk, the Outline, the Table and the Web stand under More), verbatim:
+  //> const marks = () => ev("[...document.querySelectorAll('.show-as-btn')].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.view, b.getAttribute('aria-label'), Math.round(r.left), Math.round(r.top)]; })");
+  const marks = async () => {
+    await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(300);
+    const m = await ev("[...document.querySelectorAll('.show-as-btn[data-view]')].map((b) => { const r = b.getBoundingClientRect(); return [b.dataset.view, b.getAttribute('aria-label') || b.textContent.trim(), Math.round(r.left), Math.round(r.top)]; })");
+    await app.key('Escape'); await sleep(300);
+    return m;
+  };
 
   const FAMILY = () => ev(`(async () => {
     const root = document.querySelector('[data-people-chart="family"]'); if (!root) return null;
@@ -213,7 +220,9 @@ await withHarness(async (app) => {
       //>ok('V: "Lineage" is offered on the People Board only: not on a Board whose kinds have no Person, not on one with no kinds, not in Arbor yet',
       //>canvasMarks.some((m) => m[0] === 'chart' && m[1] === 'Lineage') && places.includes('table') && !places.includes('chart') && !bare.includes('chart') && arbor.includes('table') && !arbor.includes('chart'), { canvas: canvasMarks.map((m) => m[0]), places, bare, arbor });
       ok('V [successor]: "Lineage" is offered on the People Board only: not on a Board whose kinds have no Person, not on one with no kinds, and in Arbor too',
-        canvasMarks.some((m) => m[0] === 'chart' && m[1] === 'Lineage') && places.includes('table') && !places.includes('chart') && !bare.includes('chart') && arbor.includes('table') && arbor.includes('chart'), { canvas: canvasMarks.map((m) => m[0]), places, bare, arbor });
+        // SUPERSEDED (Dec 25, Fable 4:00 am: one set of words, the chart's view is Family), verbatim:
+        //> canvasMarks.some((m) => m[0] === 'chart' && m[1] === 'Lineage') && places.includes('table') && !places.includes('chart') && !bare.includes('chart') && arbor.includes('table') && arbor.includes('chart'), { canvas: canvasMarks.map((m) => m[0]), places, bare, arbor });
+        canvasMarks.some((m) => m[0] === 'chart' && m[1] === 'Family') && places.includes('table') && !places.includes('chart') && !bare.includes('chart') && arbor.includes('table') && arbor.includes('chart'), { canvas: canvasMarks.map((m) => m[0]), places, bare, arbor });
     }
   }
 });

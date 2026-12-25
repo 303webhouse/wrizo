@@ -51,10 +51,16 @@ await withHarness(async (app) => {
     await wait("!document.querySelector('.wz-splash')", 15000);
     await sleep(700);
   };
-  const viewNow = () => app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || null");
-  const show = async (view) => { if ((await viewNow()) !== view) { await press(`.show-as-btn[data-view="${view}"]`, 600); } return (await viewNow()) === view; };
+  // SUCCESSOR (POLISH, Dec 25: the other views stand under More, so the view she is in is read from what is drawn, and More is opened for a view the row does not carry). As they stood:
+  //> const viewNow = () => app.evalJs("document.querySelector('.show-as-btn[aria-pressed=\"true\"]')?.getAttribute('data-view') || null");
+  //> const show = async (view) => { if ((await viewNow()) !== view) { await press(`.show-as-btn[data-view="${view}"]`, 600); } return (await viewNow()) === view; };
+  const viewNow = () => app.evalJs("document.querySelector('[data-board-projection]')?.getAttribute('data-board-projection') || (document.querySelector('.board-canvas') ? 'open' : null)");
+  const more = () => app.evalJs("(() => { document.querySelector('[data-board-more]')?.click(); return true; })()");
+  const show = async (view) => { if ((await viewNow()) !== view) { if (!(await app.evalJs(`!!document.querySelector('.show-as-btn[data-view="${view}"]')`))) { await more(); await new Promise((r) => setTimeout(r, 400)); } await press(`.show-as-btn[data-view="${view}"]`, 600); } return (await viewNow()) === view; };
   // "From a Preset" in Tools: marked, then pressed like any control
   const fromTools = async () => {
+    // SUCCESSOR (POLISH, Dec 25: From a Preset is a square at the window's side now, in every view; what stood in the Front menu's Tools is kept below, for a tree without the squares).
+    if (await app.evalJs("!!document.querySelector('[data-board-edge=preset]')")) { await press('[data-board-edge=preset]', 900); return true; }
     // PARKED, NOT DELETED (NOMAD, Dec 23: in Nomad a Board is the window and its menus open from a point of light; a side with no clear place keeps its handle). The former, verbatim:
     //>if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 600);
     const from = await app.evalJs("[...document.querySelectorAll('.wz-sliver-grip')].some((e) => e.getBoundingClientRect().width > 0) ? '.wz-sliver-grip' : \".nomad-door[data-side='left']\"");
@@ -71,7 +77,10 @@ await withHarness(async (app) => {
     await open('pw-look', theme);
     const dressed = await app.evalJs("document.documentElement.getAttribute('data-theme')");
     ok(`W [${theme}] the theme asked for is the one worn`, dressed === theme, dressed);
-    const views = await app.evalJs("[...document.querySelectorAll('.show-as-btn[data-view]')].map((b) => b.getAttribute('data-view'))");
+    //> const views = await app.evalJs("[...document.querySelectorAll('.show-as-btn[data-view]')].map((b) => b.getAttribute('data-view'))");
+    await more(); await new Promise((r) => setTimeout(r, 500));
+    const views = await app.evalJs("[...new Set([...document.querySelectorAll('.show-as-btn[data-view]')].map((b) => b.getAttribute('data-view')))]");
+    await more();
     ok(`W [${theme}] the Board offers a Storyboard and an Outline`, views.includes('storyboard') && views.includes('outline'), views);
     for (const view of views) {
       await open('pw-look', theme);

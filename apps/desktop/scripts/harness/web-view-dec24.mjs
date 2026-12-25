@@ -43,7 +43,9 @@ await withHarness(async (app) => {
     await ev(`history.replaceState(null, '', '/?reorg=1#/page/${board}'); null`); await app.reload();
     await soft("!!document.querySelector('.board-canvas, .show-as, [data-web]')", 20000); await soft("!document.querySelector('.wz-splash')"); await sleep(900);
   };
-  const toWeb = async () => { const went = await press('.show-as-btn[data-view="web"]', 1400); await app.mouseMove(6, 400); await sleep(300); return went; };
+  // SUPERSEDED (Dec 25, piece H: a Board's views are words; the Walk, the Outline, the Table and the Web stand under More), verbatim:
+  //> const toWeb = async () => { const went = await press('.show-as-btn[data-view="web"]', 1400); await app.mouseMove(6, 400); await sleep(300); return went; };
+  const toWeb = async () => { await ev("(() => { if (!document.querySelector('.show-as-btn[data-view=\"web\"]')) document.querySelector('[data-board-more]')?.click(); return true; })()"); await sleep(300); const went = await press('.show-as-btn[data-view="web"]', 1400); await app.mouseMove(6, 400); await sleep(300); return went; };
   const read = () => ev(`(() => { const R = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
     const names = [...document.querySelectorAll('.wz-web-name:not(.wz-web-waits)')].map((e) => ({ id: e.dataset.webName, ...R(e) })), dots = [...document.querySelectorAll('[data-web-dot]')].map((e) => { const r = R(e); return { id: e.dataset.webDot, x: (r.l + r.r) / 2, y: (r.t + r.b) / 2 }; });
     let on = 0;
@@ -54,7 +56,12 @@ await withHarness(async (app) => {
   const stored = () => ev("JSON.stringify(JSON.parse(localStorage.getItem('writer-studio-journal-entries')).find((e) => e.id === 'wv-board').boxes)");
 
   await open('machina', 'wv-board', 2560, 1250);
-  const offered = await ev("(() => { const b = document.querySelector('.show-as-btn[data-view=\"web\"]'); return b ? b.getAttribute('aria-label') : null; })()");
+  // SUPERSEDED (Dec 25, piece H: a Board's views are words; the Walk, the Outline, the Table and the Web stand under More), verbatim:
+  //> const offered = await ev("(() => { const b = document.querySelector('.show-as-btn[data-view=\"web\"]'); return b ? b.getAttribute('aria-label') : null; })()");
+  await ev("(() => { if (!document.querySelector('.show-as-btn[data-view=\"web\"]')) document.querySelector('[data-board-more]')?.click(); return true; })()"); await sleep(300);
+  // SUPERSEDED (Dec 25, piece H: a view is a word, named by its own text), verbatim:
+  //> const offered = await ev("(() => { const b = document.querySelector('.show-as-btn[data-view=\"web\"]'); return b ? b.getAttribute('aria-label') : null; })()");
+  const offered = await ev("(() => { const b = document.querySelector('.show-as-btn[data-view=\"web\"]'); return b ? b.getAttribute('aria-label') || b.textContent.trim() : null; })()");
   await open('machina', 'wv-map', 2560, 1250);
   const onMap = await ev("!!document.querySelector('.show-as-btn[data-view=\"web\"]')");
   ok('V1 a Board offers the Web by its own icon; a Map does not', offered === 'Web' && !onMap, J({ offered, onMap }));

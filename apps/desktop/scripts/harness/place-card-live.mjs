@@ -44,7 +44,9 @@ await withHarness(async (app) => {
     await app.reload();
     // PARKED (PRESETS-B, Dec 22: the same: a Nomad Board may stand with its points and no handle). The former line, verbatim:
     //>await soft("!!document.querySelector('.board-canvas [data-box-id=\"h\"]') && !!document.querySelector('.wz-sliver-grip')", 20000);
-    await soft("!!document.querySelector('.board-canvas [data-box-id=\"h\"]') && !!document.querySelector('.wz-sliver-grip, .nomad-door[data-side=\"left\"]')", 20000);
+    // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+    //> await soft("!!document.querySelector('.board-canvas [data-box-id=\"h\"]') && !!document.querySelector('.wz-sliver-grip, .nomad-door[data-side=\"left\"]')", 20000);
+    await soft("!!document.querySelector('.board-canvas [data-box-id=\"h\"]') && !!document.querySelector('[data-board-strip]')", 20000);
     await soft("!document.querySelector('.wz-splash')", 15000);
     if (room) await ev(`document.documentElement.setAttribute('data-room', ${J(room === 'day' ? 'light' : 'dark')}); null`);
     await sleep(800);
@@ -54,10 +56,14 @@ await withHarness(async (app) => {
   const openPresets = async () => {
     // PARKED (PRESETS-B, Dec 22: Nomad's wide Board has no handle; the menu opens from its left point). The handle where there is one, the point where there is not. The former line, verbatim:
     //>if (!(await toolsOpen())) await press('.wz-sliver-grip', 700);
-    if (!(await toolsOpen()) && !(await press('.wz-sliver-grip', 700))) await press(".nomad-door[data-side='left']", 900);
+    // SUPERSEDED (Dec 25, piece H: a Board's side handles are gone; its tools are the squares on its edges, its other views and its filter stand under More), verbatim:
+    //> if (!(await toolsOpen()) && !(await press('.wz-sliver-grip', 700))) await press(".nomad-door[data-side='left']", 900);
+    //> const before = await toolsOpen();
+    //> const found = await ev("(() => { document.querySelectorAll('[data-pp-door]').forEach((e) => e.removeAttribute('data-pp-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-pp-door', ''); return !!b; })()");
+    //> const pressed = found && await press('[data-pp-door]', 900);
     const before = await toolsOpen();
-    const found = await ev("(() => { document.querySelectorAll('[data-pp-door]').forEach((e) => e.removeAttribute('data-pp-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || '')); if (b) b.setAttribute('data-pp-door', ''); return !!b; })()");
-    const pressed = found && await press('[data-pp-door]', 900);
+    const found = await press('[data-board-edge="preset"]', 900);
+    const pressed = found;
     const panel = await soft(`!!document.querySelector('${PANEL}')`, 8000);
     return { before, pressed, panel, after: await toolsOpen() };
   };

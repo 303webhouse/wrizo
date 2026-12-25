@@ -56,7 +56,13 @@ await withHarness(async (app) => {
   const card = (id) => `.board-canvas [data-box-id="${id}"]`;
   const colour = (s) => press(`[data-filter-colour="${s}"]`);
   const noWords = () => press('[data-filter-nowords]');
-  const funnel = () => press('[data-filter-funnel]');
+  // a view's word in the row, or under More
+  const toView = async (v) => ((await at(`[data-board-mode-tab="${v}"]`)) ? press(`[data-board-mode-tab="${v}"]`, 1200) : (await press('[data-board-more]', 400)) && press(`[data-board-more-menu] [data-view="${v}"]`, 1200));
+  // SUPERSEDED (Dec 25, piece H (Fable, 1:15 and 4:00 am): a Board's views are words, its other views, its page door and its filter stand under More), verbatim:
+  //> const funnel = () => press('[data-filter-funnel]');
+  // the funnel stands only while the row is open; shut, she asks for it by Filter Cards under More
+  const funnel = async () => ((await at('[data-filter-funnel]')) ? press('[data-filter-funnel]') : (await press('[data-board-more]', 300)) && press('[data-board-filter-door]'));
+  const offered = async () => { await press('[data-board-more]', 300); const got = await ev("!!document.querySelector('[data-board-filter-door]')"); await app.key('Escape'); await sleep(300); return got; };
   const enter = async () => {
     await ev("location.hash = '#/'"); await sleep(500);
     await ev("location.hash = '#/page/flt-board'");
@@ -93,7 +99,10 @@ await withHarness(async (app) => {
   await wear('machina', true);
   await enter();
   const on = await S();
-  ok('F1 the switch on, the row shut: the funnel stands and every Card and the Board are where they were', on.funnel && !on.row && rects(on) === rects(off) && J(on.board) === J(off.board), { off: rects(off), on: rects(on), board: [off.board, on.board] });
+  // SUPERSEDED (Dec 25, piece H (Fable, 1:15 and 4:00 am): a Board's views are words, its other views, its page door and its filter stand under More), verbatim:
+  //> ok('F1 the switch on, the row shut: the funnel stands and every Card and the Board are where they were', on.funnel && !on.row && rects(on) === rects(off) && J(on.board) === J(off.board), { off: rects(off), on: rects(on), board: [off.board, on.board] });
+  const inMore = await offered();
+  ok('F1 [successor] the switch on, the row shut: no funnel stands, Filter Cards is under More, and every Card and the Board are where they were', !on.funnel && !on.row && inMore && rects(on) === rects(off) && J(on.board) === J(off.board), { inMore, off: rects(off), on: rects(on), board: [off.board, on.board] });
 
   const opened = await funnel();
   const open = await S();
@@ -185,7 +194,9 @@ await withHarness(async (app) => {
     return seen;
   };
   await enter();
-  await press('[data-board-mode-tab="walk"]', 1200);
+  // SUPERSEDED (Dec 25, piece H: the Walk and the Outline stand under More), verbatim:
+  //> await press('[data-board-mode-tab="walk"]', 1200);
+  await toView('walk');
   const whole = await steps();
   await funnel(); await colour('c'); await sleep(600);
   const walked = await steps();
@@ -193,7 +204,9 @@ await withHarness(async (app) => {
   await press('[data-filter-close]', 600);
   // F9: the Storyboard and the Outline wear the same mark; Only Matches is the Open view's alone
   for (const [view, mark] of [['storyboard', 'data-sb-card'], ['outline', 'data-outline-row']]) {
-    await press(`[data-board-mode-tab="${view}"]`, 1200);
+    // SUPERSEDED (Dec 25, piece H: the Walk and the Outline stand under More), verbatim:
+    //> await press(`[data-board-mode-tab="${view}"]`, 1200);
+    await toView(view);
     const had = await funnel(); await colour('c');
     const read = await ev(`(() => ({ all: [...document.querySelectorAll('[${mark}]')].map((e) => e.getAttribute('${mark}')).sort(), out: [...document.querySelectorAll('[${mark}][data-filtered-out="true"]')].map((e) => e.getAttribute('${mark}')).sort(), faint: [...document.querySelectorAll('[${mark}][data-filtered-out="true"]')].every((e) => [e, ...e.children].some((k) => Number(getComputedStyle(k).opacity) < 0.5)), only: !!document.querySelector('[data-filter-view="only"]') }))()`);
     ok(`F9 the ${view}: exactly the others are dimmed, and Only Matches is not offered`, had && read.all.length >= 5 && J(read.out) === J(read.all.filter((id) => id !== 'c1' && id !== 'c4')) && read.faint && !read.only, { had, read });
@@ -282,7 +295,9 @@ await withHarness(async (app) => {
   ok('G9 nothing of the tag filter is saved: the stored Board byte for byte, nothing new queued to sync', !!saved.row && saved.row === savedAfter.row && saved.dirty === savedAfter.dirty, { row: saved.row === savedAfter.row, dirty: [saved.dirty, savedAfter.dirty] });
 
   await enterTags();
-  await press('[data-board-mode-tab="walk"]', 1200);
+  // SUPERSEDED (Dec 25, piece H: the Walk and the Outline stand under More), verbatim:
+  //> await press('[data-board-mode-tab="walk"]', 1200);
+  await toView('walk');
   await funnel(); await addTag('road'); await sleep(600);
   const onRoad = await steps();
   await press('[data-filter-tag-chip="road"]', 600); await addTag('place/gate'); await sleep(600);
@@ -356,7 +371,13 @@ await withHarness(async (app) => {
   //> ok('P every icon names itself in the pop-up', J(named) === J(['Filter', 'Colour D', 'No Words Yet', 'Dim the Rest', 'Only Matches', 'Close Filter']), named);
   ok('P every icon names itself in the pop-up', J(named) === J(['Filter', 'Color D', 'No Words Yet', 'Dim the Rest', 'Only Matches', 'Close Filter']), named);
   const six = await ev("[...document.querySelectorAll('[data-filter-colour]')].map((b) => [b.getAttribute('aria-label'), b.textContent.trim()])");
-  const views = await ev("[...document.querySelectorAll('[data-board-mode-tab]')].map((b) => (b.getAttribute('aria-label') || b.textContent).trim().toLowerCase())");
+  // SUPERSEDED (Dec 25, piece H: the Walk and the Outline stand under More), verbatim:
+  //> const views = await ev("[...document.querySelectorAll('[data-board-mode-tab]')].map((b) => (b.getAttribute('aria-label') || b.textContent).trim().toLowerCase())");
+  const words = () => ev("[...document.querySelectorAll('[data-board-mode-tab][data-view]')].map((b) => (b.getAttribute('aria-label') || b.textContent).trim().toLowerCase())");
+  const row = await words();
+  await press('[data-board-more]', 400);
+  const views = [...new Set([...row, ...(await words())])];
+  await app.key('Escape'); await sleep(300);
   // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
   //> ok("P the six colours are named by the letter each draws, and none by a view's name", J(six) === J(['A', 'B', 'C', 'D', 'E', 'F'].map((l) => ['Colour ' + l, l])) && views.length >= 4 && !six.some(([name]) => views.includes(String(name).toLowerCase())), { six, views });
   ok("P the six colours are named by the letter each draws, and none by a view's name", J(six) === J(['A', 'B', 'C', 'D', 'E', 'F'].map((l) => ['Color ' + l, l])) && views.length >= 4 && !six.some(([name]) => views.includes(String(name).toLowerCase())), { six, views });
@@ -394,7 +415,9 @@ await withHarness(async (app) => {
     // PARKED (Dec 16: tags are dressed in Flux), the old line verbatim:
     //   ok(`F7 [${theme}] the switch on: nothing is drawn`, o.theme === theme && !!o.cards.c1 && !o.funnel && !o.row && o.gather === null, o);
     // SUCCESSOR:
-    ok(`F7 [${theme}] the switch on: the funnel stands, and no row is open until she presses it`, o.theme === theme && !!o.cards.c1 && !!o.funnel && !o.row && o.gather === null, o);
+    // SUPERSEDED (Dec 25, piece H (Fable, 1:15 and 4:00 am): a Board's views are words, its other views, its page door and its filter stand under More), verbatim:
+    //> ok(`F7 [${theme}] the switch on: the funnel stands, and no row is open until she presses it`, o.theme === theme && !!o.cards.c1 && !!o.funnel && !o.row && o.gather === null, o);
+    ok(`F7 [${theme}] [successor] the switch on: no funnel and no row until she asks, and Filter Cards is under More`, o.theme === theme && !!o.cards.c1 && !o.funnel && !o.row && o.gather === null && (await offered()), o);
   }
 });
 

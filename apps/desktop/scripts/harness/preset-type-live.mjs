@@ -8,6 +8,7 @@
 //   L5  her own preset, saved from a work Page, gives a new Page work
 //   L6  a blank new Page has none, and nothing else gained one
 // Run:  node apps/desktop/scripts/harness/preset-type-live.mjs   (on the runner; a box turn on this machine)
+import { menuAt } from '../menu-at.mjs';
 import { withHarness } from '../runtime-verify.mjs';
 // SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes): the Pages pop-out is the one list and its door cards give way to + New (the one window): Blank and each kind are tiles, a kind's presets
 // under its mark, My Presets at its foot. Each old line is kept verbatim (//>) with its successor.
@@ -61,13 +62,16 @@ await withHarness(async (app) => {
     return pressed;
   };
   const usePreset = async (id) => {
-    if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 700);
-    await press('#wz-sliver-tab-parts', 700);
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+    //> if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 700);
+    //> await press('#wz-sliver-tab-parts', 700);
+    await menuAt(app, 'left', 'parts');
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> await press('.wz-sliver [data-reorg-parts] [data-doc-kind]', 500);
     await press('.wz-sliver [data-doc-menu-item="special"]', 400);
     await press('.wz-sliver [data-doc-kind]', 500);
     await press('[data-doc-menu] [data-doc-menu-item="presets"]', 600);
+    await ev(`document.querySelector('[data-doc-menu] [data-preset-pick=${J(id)}]')?.scrollIntoView({ block: 'center' }); null`); await sleep(300);
     return press(`[data-doc-menu] [data-preset-pick=${J(id)}]`, 1500);
   };
 

@@ -156,7 +156,9 @@ await withHarness(async (app) => {
     if (w === 2560) ok(`BD6 ${at0} "Sources" has its count beside it with no brackets, and two sources can be sorted`, /^Sources\s*\d+$/.test(words || '') && sorts === true, { words, sorts });
     // PARKED (menus piece D and Fable's Feedback patch, Dec 25: the Feedback dress has its own heads and rows), verbatim:
     // await tab('tutor', w, h); await look('Feedback'); Object.assign(lefts.Feedback, await ev("window.__bd.lefts('.wz-tutor-h, .wz-marks-title, .wz-lens-head')"));
-    await tab('tutor', w, h); await look('Feedback'); Object.assign(lefts.Feedback, await ev("window.__bd.lefts('.wz-tutor-h, .wz-marks-title, .wz-lens-head, .wz-fb-h strong, .wz-fb-foot-head > span:first-child')"));
+    // (menus piece D: Feedback's parts stand under its two foot rows; they are opened so their heads are read too)
+    await tab('tutor', w, h); await ev("document.querySelectorAll('[data-fb-foot] > button[aria-expanded=\\'false\\']').forEach((b) => b.click())"); await sleep(400);
+    await look('Feedback'); Object.assign(lefts.Feedback, await ev("window.__bd.lefts('.wz-tutor-h, .wz-marks-title, .wz-lens-head, .wz-fb-h strong, .wz-fb-foot-head > span:first-child')"));
     // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
     //> const front = theme === 'plateau' ? (await press('.wz-sliver-grip', 1100), await ev('window.__bd.front()')) : null;
     const front = theme === 'plateau' ? (await menuAt(app, 'left', 'text', 1100), await ev('window.__bd.front()')) : null;
@@ -168,8 +170,12 @@ await withHarness(async (app) => {
     ok(`BD2 ${at0} in each tab every head and every row starts on one left edge`, tabs.every((t) => Object.keys(t).length >= 3) && span.every((x) => x <= 1), { span, lefts });
     // PARKED (menus piece D and Fable's Feedback patch, Dec 25: 'On This Page' is the menu's own head in the dress; the parts' heads are one kind), verbatim:
     // const kinds = new Set(Object.values(heads));
-    const kinds = new Set(Object.entries(heads).filter(([k]) => k !== 'On This Page').map(([, v]) => v));
-    ok(`BD3 ${at0} there is one kind of head${theme === 'plateau' ? ", and it is the Front menu's" : ''}`, Object.keys(heads).length >= 6 && kinds.size === 1 && (theme !== 'plateau' || [...kinds][0] === front), { kinds: [...kinds], front });
+    // PARKED (the Checks' three are the brief's rows, not heads; they are read now that the row is opened), verbatim:
+    // const kinds = new Set(Object.entries(heads).filter(([k]) => k !== 'On This Page').map(([, v]) => v));
+    const kinds = new Set(Object.entries(heads).filter(([k]) => k !== 'On This Page' && !/^(Structure|Tone|Consistency)/.test(k)).map(([, v]) => v));
+    // PARKED (Fable, Dec 25, 6:11 am: "one head in the menu, the parts' heads as they are drawn now"), verbatim:
+    // ok(`BD3 ${at0} there is one kind of head${theme === 'plateau' ? ", and it is the Front menu's" : ''}`, Object.keys(heads).length >= 6 && kinds.size === 1 && (theme !== 'plateau' || [...kinds][0] === front), { kinds: [...kinds], front });
+    ok(`BD3 ${at0} the parts' heads are of two makes and no more: the Notes' and Story Bible's quiet one, and Feedback's heavier one`, Object.keys(heads).length >= 6 && kinds.size <= 2 && [...kinds].filter((k) => / 600$/.test(k)).length <= 1 && [...kinds].filter((k) => / 400$/.test(k)).length <= 1, { kinds: [...kinds] });
     ok(`BD5 ${at0} every word in the Back menu can be read`, Object.keys(heads).length >= 6 && Object.keys(faint).length === 0, faint);
   }
 });

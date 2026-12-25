@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { useDeskLexicon } from '../store/deskLexicon';
 import {
   boardStructure, flattenLane, withSeqOrder, withLane, withParent, withLanes,
@@ -77,7 +77,7 @@ function move(boxes: Box[], laneId: string, cardId: string, dir: -1 | 1): Box[] 
 // --- STORYBOARD ------------------------------------------------------------
 
 // A CARD SHOWS HER WORDS (Fable, Dec 23, 1:11 pm: "A Card shows all its words up to eight lines, then fades"): it showed the first line alone, cut. styles/60-board-cards.css holds the eight lines; data-more says there are others.
-function CardWords({ words }: { words: string }) {
+function CardWords({ words, onOpen }: { words: string; /** a press, or Enter, opens the Card, as in every other view (Fable, Dec 25) */ onOpen?: () => void }) {
   const ref = useRef<HTMLSpanElement | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
@@ -88,11 +88,11 @@ function CardWords({ words }: { words: string }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, [words]);
-  return <span ref={ref} className="board-sb-card-label">{words}</span>;
+  return <span ref={ref} className="board-sb-card-label" {...(onOpen ? { role: 'button', tabIndex: 0, onClick: onOpen, onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(); } } } : {})}>{words}</span>;
 }
 const wordsOf = (b: Box, name: string): string => (b.kind === 'text' ? plainLines(b.text ?? '').join('\n') || name : name);
 
-function LaneColumn({ lane, boxes, setBoxes, labelFor, laneOptions, readOnly, sceneWord, onAddScenes, dimmed }: {
+function LaneColumn({ lane, boxes, setBoxes, labelFor, laneOptions, readOnly, sceneWord, onAddScenes, dimmed, onOpen }: { onOpen?: (cardId: string) => void;
   lane: StructureLane; boxes: Box[]; setBoxes: BoardMutator; labelFor: (b: Box) => string;
   laneOptions: { id: string; title: string }[]; readOnly?: boolean;
 } & Pick<ProjectionProps, 'sceneWord' | 'onAddScenes' | 'dimmed'>) {
@@ -107,7 +107,7 @@ function LaneColumn({ lane, boxes, setBoxes, labelFor, laneOptions, readOnly, sc
         if (!b) return null;
         return (
           <div key={boxId} className="board-sb-card" data-sb-card={boxId} data-filtered-out={dimmed?.has(boxId) ? 'true' : undefined}>
-            <CardWords words={wordsOf(b, labelFor(b))} />
+            <CardWords words={wordsOf(b, labelFor(b))} onOpen={onOpen && (() => onOpen(boxId))} />
             {!readOnly && (
               <span className="board-sb-card-ctl">
                 <button type="button" className="btn-quiet board-sb-up" aria-label="Move up" disabled={idx === 0}
@@ -132,7 +132,7 @@ function LaneColumn({ lane, boxes, setBoxes, labelFor, laneOptions, readOnly, sc
   );
 }
 
-export function StoryboardProjection({ boxes, setBoxes, labelFor, readOnly, beginnings, onAddLane, sceneWord, onAddScenes, dimmed }: ProjectionProps & { onAddLane?: () => void }) {
+export function StoryboardProjection({ boxes, setBoxes, labelFor, readOnly, beginnings, onAddLane, sceneWord, onAddScenes, dimmed, onOpen }: ProjectionProps & { onAddLane?: () => void; onOpen?: (cardId: string) => void }) {
   const { t } = useDeskLexicon();
   const struct = boardStructure(boxes);
   const hasCards = struct.lanes.some((l) => l.items.length > 0);
@@ -162,7 +162,7 @@ export function StoryboardProjection({ boxes, setBoxes, labelFor, readOnly, begi
       <div className="board-lanes">
         {struct.lanes.map((lane) => (
           <LaneColumn key={lane.id || '__default'} lane={lane} boxes={boxes} setBoxes={setBoxes}
-            labelFor={labelFor} laneOptions={laneOptions} readOnly={readOnly} sceneWord={sceneWord} onAddScenes={onAddScenes} dimmed={dimmed} />
+            labelFor={labelFor} laneOptions={laneOptions} readOnly={readOnly} sceneWord={sceneWord} onAddScenes={onAddScenes} dimmed={dimmed} onOpen={onOpen} />
         ))}
       </div>
       {!readOnly && (
