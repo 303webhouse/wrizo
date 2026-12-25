@@ -11,6 +11,7 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/front-foot-dots-dec13.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -56,8 +57,10 @@ await withHarness(async (app) => {
     await app.reload();
     await app.waitFor("!!document.querySelector('.wz-sliver-grip') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 20000 }).catch(() => {});
     await sleep(1200);
-    await click(app, '.wz-sliver-grip'); await sleep(900);
-    if (reorg === '1') { await click(app, '#wz-sliver-tab-text'); await sleep(600); }
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and every reading below was of a shut one), verbatim:
+    //> await click(app, '.wz-sliver-grip'); await sleep(900);
+    //> if (reorg === '1') { await click(app, '#wz-sliver-tab-text'); await sleep(600); }
+    if (reorg === '1') await menuAt(app, 'left', 'text'); else { await click(app, '.wz-sliver-grip'); await sleep(900); }
   };
   // the dots, if they are drawn: press them and read what stands in the panel
   const pressDots = async () => {
@@ -70,11 +73,13 @@ await withHarness(async (app) => {
   for (const [theme, name] of THEMES) {
     const id = `ffd-${theme}`;
     await open(theme, id, 'drafting');
-    const find = await ev(FIND);
+    const find = await ev(FIND), topFind = await ev("(() => { const e = document.querySelector('[data-top-search]'), r = e?.getBoundingClientRect(); return { foot: !!document.querySelector('.wz-sliver-panel [data-front-find]'), door: !!r && r.width >= 16 && r.height >= 16 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(e).visibility === 'visible' }; })()");
     const draft = await pressDots();
     const draftEmpty = await ev(EMPTY);
     ok(`D1 [${name}] Draft: no dots that open an empty box`, !draft.drawn || (draft.opened.panel && draft.opened.controls > 0), draft);
-    ok(`D4 [${name}] Draft: Find stands at the foot, whole, inside the left margin`, !!find && find.whole && find.left >= 8 && find.left <= 24, find);
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the magnifier at the menu's foot is gone (Fable, Dec 25, 1:58 am); finding is one box, from the top row or Ctrl + K (piece J)), verbatim:
+    //> ok(`D4 [${name}] Draft: Find stands at the foot, whole, inside the left margin`, !!find && find.whole && find.left >= 8 && find.left <= 24, find);
+    ok(`D4 [successor] [${name}] Draft: no Find at the menu's foot, and its one door stands in the top row, whole`, find === null && topFind.door && !topFind.foot, { find, topFind });
     // the box check reads the menu AFTER the dots were pressed (if they are drawn): nothing bordered and empty stands in it
     ok(`D5 [${name}] Draft: no bordered, empty area stands in the open Front menu`, Array.isArray(draftEmpty) && draftEmpty.length === 0, draftEmpty);
 

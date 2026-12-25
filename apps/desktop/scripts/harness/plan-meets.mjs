@@ -12,6 +12,7 @@
 //
 // Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/plan-meets.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 import { presser } from './visual-ink/press.mjs';
 
 const checks = [];
@@ -62,8 +63,10 @@ await withHarness(async (app) => {
     await wait("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", 20000);
     await wait("!document.querySelector('.wz-splash')", 15000);
     await sleep(900);
-    if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
-    await press('#wz-tutor-tab-plan', 400);
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+    //> if (!(await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip', 700);
+    //> await press('#wz-tutor-tab-plan', 400);
+    await menuAt(app, 'right', 'plan');
     await wait("!!document.querySelector('[data-back-plan]')");
     await sleep(400);
   };
