@@ -72,12 +72,12 @@ export default function MapStrip({ area, noGround, noInk, board }: {
   };
   const named = useRailNames();
   const root = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState<{ host: HTMLElement; top: number; left: number } | null>(null);
-  const [low, setLow] = useState(() => window.innerHeight < 900);
+  const [at, setAt] = useState<{ host: HTMLElement; top: number; left: number; room: number } | null>(null);
   useLayoutEffect(() => {
     const host = area.current, wrap = host?.querySelector<HTMLElement>('.board-canvas-wrap');
     if (!host || !wrap) return undefined;
-    const stand = () => { setAt({ host, top: wrap.offsetTop + 16, left: wrap.offsetLeft }); setLow(window.innerHeight < 900); };
+    // measured from the area itself: the canvas sits inside a box of its own, so its offsetLeft says nothing of the room the area has made
+    const stand = () => { const a = host.getBoundingClientRect(), c = wrap.getBoundingClientRect(); setAt({ host, top: c.top - a.top + host.scrollTop + 16, left: c.left - a.left + host.scrollLeft, room: c.height - 16 }); };
     stand();
     const watch = new ResizeObserver(stand);
     watch.observe(wrap);
@@ -85,11 +85,13 @@ export default function MapStrip({ area, noGround, noInk, board }: {
     return () => watch.disconnect();
   }, [area]);
   if (!at) return null;
-  const spelt = named && !low;
+  const shown = ORDER.filter((tool) => !(noGround && GROUND.includes(tool)) && !(noInk && (tool === 'name' || tool === 'pen')));
+  // its word under each, only with Rail Names on: a tall square where the canvas has the height for them all, a shorter one where it has not (Fable, Dec 25, 1:15 am)
+  const spelt = named && at.room >= shown.length * 52, tight = spelt && at.room < shown.length * 66 + 1;
   return createPortal(
-    <div ref={root} className="wz-map-tools" data-map-tools="" data-named={spelt || undefined} role="toolbar" aria-orientation="vertical" aria-label={words.tools} style={{ top: at.top, left: at.left }}
+    <div ref={root} className="wz-map-tools" data-map-tools="" data-named={spelt || undefined} data-tight={tight || undefined} role="toolbar" aria-orientation="vertical" aria-label={words.tools} style={{ top: at.top, left: at.left }}
       onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
-      {ORDER.filter((tool) => !(noGround && GROUND.includes(tool)) && !(noInk && (tool === 'name' || tool === 'pen'))).map((tool) => (
+      {shown.map((tool) => (
         <button key={tool} type="button" data-map-tool={tool} aria-pressed={tool === 'card' || tool === 'page' ? undefined : held === tool} aria-label={words[tool]} data-tip={spelt ? undefined : words[tool]}
           onClick={() => onPick(tool, held === tool)}>
           <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{PICTURE[tool]}</svg>
