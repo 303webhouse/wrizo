@@ -6,7 +6,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { useWriteQuiet } from '../../flux3/jackIn';
 import { getJournalEntry } from '../../store/persistence';
-import { kindOf } from '../../store/boardKind';
+import { namedKindOf } from '../../store/boardKind';
 import { askMarks } from '../../store/markEvents';
 import { askNew } from '../newWindow/newAsk';
 import { makeBoard, placeNow } from '../newWindow/make';
@@ -54,7 +54,7 @@ const FIRST = ['export', 'footnote', 'names', 'themes', 'trash', 'shortcuts'];
 export function opensHere(x: FindTool, e: JournalEntry | null): boolean {
   if (!x.needs) return true;
   if (!e) return false;
-  const on = e.pageType === 'board' ? (kindOf(e) === 'map' ? 'map' : 'board') : e.pageType === 'script' ? 'script' : 'prose';
+  const on = e.pageType === 'board' ? (namedKindOf(e) === 'map' ? 'map' : 'board') : e.pageType === 'script' ? 'script' : 'prose';
   return x.needs === 'page' || x.needs === 'names' ? on === 'prose' || on === 'script' : x.needs === on;
 }
 
@@ -72,6 +72,7 @@ const PATHS: Record<FindIcon | 'card' | 'book', ReactNode> = {
   trash: <><path d="M5 7h14" /><path d="M9 7V5h6v2" /><path d="M7 7l1 13h8l1-13" /></>,
   shelf: <><path d="M4 13h5l1 2h4l1-2h5" /><path d="M4 13l3-8h10l3 8v6H4z" /></>,
   keys: <><path d="M3 7h18v10H3z" /><path d="M7 11h1M11 11h1M15 11h1M8 14h8" /></>,
+  find: <><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></>,
   voice: <><path d="M5 10v4h3l4 4V6L8 10z" /><path d="M16 9c1.5 1.5 1.5 4.5 0 6" /></>,
   board: <><path d="M4 5h6v6H4z" /><path d="M14 5h6v6h-6z" /><path d="M9 14h6v5H9z" /></>,
   page: <><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /></>,

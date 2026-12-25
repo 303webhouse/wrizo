@@ -543,6 +543,7 @@ export const CANONICAL_CHROME = {
   findShowPhone: 'Show on the Phone',
   findOnPhone: 'On your phone: Hand Over, then Show',
   findPrivacy: 'Privacy',
+  findHighlight: 'Highlight',
   pageActCopyWordSet: 'copy',
   // THE IMPORT DOOR (TRUST, Dec 19): the row in the Projects pop-out and the words of the screen it opens, moved out of pages/ImportDraft.tsx whole
   reorgImportDraft: 'Import a Draft',

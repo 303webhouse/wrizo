@@ -2,7 +2,7 @@
 // A new tool is named here, or it cannot be found (a check will hold that). Nothing is saved.
 import type { DeskTermId } from '../../store/lexicon/terms';
 
-export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page';
+export type FindIcon = 'export' | 'lines' | 'note' | 'replace' | 'look' | 'gear' | 'people' | 'stack' | 'pen' | 'check' | 'trash' | 'shelf' | 'keys' | 'voice' | 'board' | 'page' | 'find';
 export type FindGo = 'export' | 'replace' | 'notes' | 'trash' | 'shelf' | 'shortcuts' | 'new' | 'family' | 'timeline' | 'map' | 'import' | 'comment' | 'privacy' | 'full' | 'say';
 /** Where she must be for a tool to open (Fable, Dec 25, 2:23 am: "only what can be opened from where she is"): a Page of any kind, a Page of prose, a script, a Map, a Page with Names. */
 export type FindNeeds = 'page' | 'prose' | 'script' | 'map' | 'names';
@@ -60,7 +60,7 @@ export const FIND_TOOLS: readonly FindTool[] = [
   // FABLE'S LIST (Dec 25, 2:23 am): each a thing a writer types
   tool('track', 'trackChanges', ['inkLetterText'], 'check', ['track changes', 'revisions', 'redline', 'suggestions'], { press: [front('text')], light: '[data-track-switch]', needs: 'prose' }),
   tool('comment', 'marksComment', ['findRightMenu'], 'note', ['comment', 'note in the margin', 'annotate'], { go: 'comment', needs: 'prose' }),
-  tool('highlight', 'menuHighlight', ['findRightMenu'], 'pen', ['highlight', 'mark the words', 'color the words'], { press: [back('tutor')], needs: 'prose' }),
+  tool('highlight', 'findHighlight', ['findRightMenu'], 'pen', ['highlight', 'mark the words', 'color the words'], { press: [back('tutor')], needs: 'prose' }),
   tool('tableread', 'tableRead', ['findRightMenu'], 'voice', ['table read', 'read the script', 'voices', 'listen'], { press: [back('tutor')], light: '[data-read-aloud]', needs: 'script' }),
   tool('print', 'exportPrint', ['exportTitle'], 'export', ['print', 'printer', 'paper copy'], { go: 'export', needs: 'page' }),
   tool('import', 'reorgImportDraft', ['findNewPage'], 'page', ['import', 'open a file', 'bring in', 'word file', 'scrivener', 'final draft'], { go: 'import' }),

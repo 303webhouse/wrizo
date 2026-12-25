@@ -4488,3 +4488,4 @@ findContents=Contents
 findShowPhone=Show on the Phone
 findOnPhone=On your phone: Hand Over, then Show
 findPrivacy=Privacy
+findHighlight=Highlight
