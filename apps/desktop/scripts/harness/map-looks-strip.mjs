@@ -97,7 +97,10 @@ await withHarness(async (app) => {
   ok('S2: 3D and 2D are kept with the map, and nothing else changes', three.land.view === '3d' && three.land.held === was.land.held && three.rest === was.rest && !('view' in two.land) && two.land.held === was.land.held && two.rest === was.rest && two.title === was.title, { was: was.land.view, three: three.land.view, two: Object.keys(two.land) });
 
   // under 1600 a Map that holds a land opens with its menu shut (Fable, Dec 24, 8:09 am): opened here, for S3 reads the strip beside the open menu
-  if (!(await q("!!document.querySelector('.wz-sliver[data-open=\"true\"]')"))) { await press('.wz-sliver-grip'); await sleep(700); }
+  // PARKED (MAPS, Dec 25, the menus joined: a Board in Machina has no handle and its row of looks stops before the two right squares; Fable, 9:22 am), verbatim:
+  //>if (!(await q("!!document.querySelector('.wz-sliver[data-open=\"true\"]')"))) { await press('.wz-sliver-grip'); await sleep(700); }
+  // one menu opened as she would: the Bring In square on the right
+  await press('[data-board-edge="bring"]'); await sleep(700);
   await press('[data-map-look-door]');
   const opened = await drawn();
   const s = await strip();
@@ -105,8 +108,19 @@ await withHarness(async (app) => {
   // PARKED - SUPERSEDED (Fable, Dec 24, 12:40 am: the strip gives way to an open menu, so with the Map's own menu open it no longer spans the whole map). The original, verbatim, no longer runs; its successor follows:
   //   ok('S3: the strip over the top of the map - Follows the Theme first and chosen, then Ink and Wash, then the other themes\', never her own - each her land drawn small',
   //     opened && !!s && J(s.keys) === J(offered('machina')) && J(s.checked) === J(['theme']) && s.names[0] === 'Follows the Theme' && s.names[1] === 'Ink and Wash' && s.drawn.every((n) => n > 3) && s.small === 100 && Math.abs(s.top) <= 1 && s.wide >= 0 && s.wide <= 4 && s.height >= 100 && s.height <= 140, s);
-  ok('S3 [successor]: the strip over the top of the map, beside the open menu to the map\'s far edge - Follows the Theme first and chosen, then Ink and Wash, then the other themes\', never her own - each her land drawn small',
-    opened && !!s && J(s.keys) === J(offered('machina')) && J(s.checked) === J(['theme']) && s.names[0] === 'Follows the Theme' && s.names[1] === 'Ink and Wash' && s.drawn.every((n) => n > 3) && s.small === 100 && Math.abs(s.top) <= 1 && s.right >= 0 && s.right <= 4 && s.left >= s.menu && s.left <= s.menu + 10 && s.height >= 100 && s.height <= 140, s);
+  // PARKED (MAPS, Dec 25, the same), verbatim:
+  //>ok('S3 [successor]: the strip over the top of the map, beside the open menu to the map\'s far edge - Follows the Theme first and chosen, then Ink and Wash, then the other themes\', never her own - each her land drawn small',
+  //>opened && !!s && J(s.keys) === J(offered('machina')) && J(s.checked) === J(['theme']) && s.names[0] === 'Follows the Theme' && s.names[1] === 'Ink and Wash' && s.drawn.every((n) => n > 3) && s.small === 100 && Math.abs(s.top) <= 1 && s.right >= 0 && s.right <= 4 && s.left >= s.menu && s.left <= s.menu + 10 && s.height >= 100 && s.height <= 140, s);
+  const room3b = await q(`(() => { const s = document.querySelector('[data-map-strip]'); if (!s) return null; const m = s.parentElement.getBoundingClientRect(), t = s.getBoundingClientRect();
+    const lefts = [...document.querySelectorAll('.wz-edge-right, .wz-tutor-zone:has(> .wz-tutor-panel[data-open="true"]) > :is(.wz-tutor-panel, .wz-tutor-grip)')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.top < t.bottom && r.bottom > t.top && r.left < m.right).map((r) => r.left);
+    return { panel: !!document.querySelector('.wz-tutor-panel[data-open="true"]'), gap: Math.round(Math.min(m.right, ...lefts) - t.right) }; })()`);
+  ok('S3b: the strip over the top of the map, beside the open menu and before the Board\'s two squares - Follows the Theme first and chosen, then Ink and Wash, then the other themes\', never her own - each her land drawn small',
+    opened && !!s && J(s.keys) === J(offered('machina')) && J(s.checked) === J(['theme']) && s.names[0] === 'Follows the Theme' && s.names[1] === 'Ink and Wash' && s.drawn.every((n) => n > 3) && s.small === 100 && Math.abs(s.top) <= 1 && !!room3b && room3b.panel && room3b.gap >= 0 && room3b.gap <= 8 && s.left >= s.menu && s.left <= s.menu + 10 && s.height >= 100 && s.height <= 140, { ...s, room: room3b });
+  // the menu shut again by its lit square, and the strip as it was for what follows
+  await app.key('Escape'); await sleep(400);
+  if (await q("!!document.querySelector('.wz-tutor-panel[data-open=\"true\"]')")) { await press('[data-board-edge="bring"]'); await sleep(600); }
+  await press('[data-map-look-door]');
+  await drawn();
 
   const before = await stored('ms-board');
   await point('[data-map-pick="ink"]');
@@ -193,6 +207,7 @@ await withHarness(async (app) => {
 let fails = 0;
 for (const c of checks) { if (!c.pass) fails += 1; console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 900)}]`}`); }
 // PARKED - SUPERSEDED (S3 above is parked now). The original, verbatim: if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-LOOKS-STRIP PARKED: PASS (0 records) - a new file; it parks nothing of its own');
-if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-LOOKS-STRIP PARKED: PASS (1 record) - S3 as first written, kept above its successor; it no longer runs');
+// PARKED (MAPS, Dec 25, S3 [successor] parked above), verbatim: if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-LOOKS-STRIP PARKED: PASS (1 record) - S3 as first written, kept above its successor; it no longer runs');
+if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-LOOKS-STRIP PARKED: PASS (2 records) - S3 as first written and its first successor, kept above S3b; they no longer run');
 console.log(fails === 0 ? `\nMAP-LOOKS-STRIP VERIFY: PASS (${checks.length} checks)` : `\nMAP-LOOKS-STRIP VERIFY: FAIL - ${fails}/${checks.length} failed`);
 process.exit(fails === 0 && checks.length === 9 ? 0 : 1);
