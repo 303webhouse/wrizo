@@ -18,7 +18,7 @@ import { RailBox } from './RailBox';
 import { useRailNames } from './railNames';
 import { useStandingHands } from '../store/menusDrawers';
 import { RailTip } from './RailTip';
-import { showEveryPlace, useRailHas } from './railGrows';
+import { railAsBefore, showEveryPlace, useRailHas } from './railGrows';
 import { setRailMoreSlot, setRailMoreZig } from '../store/deskFrameActive';
 import { REORG } from './flag';
 import { noteDoor } from '../store/alphaRecord';   // TRUST Q5: counts a place she opens, only for a writer who said yes
@@ -338,8 +338,11 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
   function pinsSection() {
     const before = shown.filter((d) => d.id !== 'trash').length + (worldDoor ? 1 : 0);   // the places above the pins on the diamonds: the zigzag carries on from them
     if (!pinsShown) return null;
+    // ONE OR TWO PINS STAND CENTERED AS BOXES, with no marks to arrange them: those come with the third (Fable, Dec 25, 4:39 am)
+    const few = pins.length < 3 && !wood && !railAsBefore();
+    const view = few ? 'boxes' : memory.pinView;
     return (
-        <div key="pins" className="wz-strip-section wz-reorg-pins" data-pin-view={memory.pinView} role="group" aria-label={t('reorgPinsLabel')}>
+        <div key="pins" className="wz-strip-section wz-reorg-pins" data-pin-view={view} data-pin-few={few ? '' : undefined} role="group" aria-label={t('reorgPinsLabel')}>
           <div className="wz-reorg-pin-grid">
             {pins.map((p, i) => {
               const name = nameOfPin(p);
@@ -350,7 +353,7 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
                   <button type="button" className="wz-reorg-pin" data-reorg-pin={p.id} aria-pressed={p.kind === 'project' ? listShown(p.id) : undefined} aria-current={p.kind !== 'project' && p.id === entry.id ? 'page' : undefined}
                     aria-label={fill(t('reorgBoxOpen'), name)} title={wood ? undefined : name} data-rail-word={wood ? name : undefined} onClick={() => openPin(p)}>
                     <RailBox id={p.id} name={name} size="pin" pin={p} />
-                    {memory.pinView === 'list' && !wood ? <span className="wz-strip-label wz-reorg-pin-name">{name}</span> : null}
+                    {view === 'list' && !wood ? <span className="wz-strip-label wz-reorg-pin-name">{name}</span> : null}
                   </button>
                   <button type="button" className="wz-reorg-pin-more" data-pin-more={p.id} aria-haspopup="dialog" aria-expanded={menu?.id === p.id} aria-label={fill(t('pinOptions'), name)} title={fill(t('pinOptions'), name)}
                     onClick={(e) => { if (menu?.id === p.id) { setMenu(null); return; } openMenu(p.id, e.currentTarget); }}>&#8943;</button>
@@ -358,10 +361,10 @@ function RailBodyImpl({ entry, open, toggle, reads }: { entry: JournalEntry; ope
               );
             })}
           </div>
-          <div className="wz-reorg-pin-view">
+          {!few && <div className="wz-reorg-pin-view">
             <button type="button" className="wz-reorg-pin-view-btn" data-pin-view-btn="list" aria-pressed={memory.pinView === 'list'} aria-label={t('reorgPinsAsList')} title={t('reorgPinsAsList')} onClick={() => setPinView('list')}><ListIcon /></button>
             <button type="button" className="wz-reorg-pin-view-btn" data-pin-view-btn="boxes" aria-pressed={memory.pinView === 'boxes'} aria-label={t('reorgPinsAsBoxes')} title={t('reorgPinsAsBoxes')} onClick={() => setPinView('boxes')}><BoxesIcon /></button>
-          </div>
+          </div>}
         </div>
     );
   }

@@ -41,6 +41,8 @@ async function open(app, clock) {
   await app.evalJs(`window.machina2Clock ? window.machina2Clock('${clock}') : null`); await sleep(600);
   if (await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await app.evalJs("document.querySelector('.wz-sliver-grip')?.click(); null");
   await app.waitFor("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'", { label: 'the Front menu', timeout: 5000 }).catch(() => {});
+  // THE CHOSEN OPTIONS STAND BEHIND PAGE SETTINGS NOW (EXPORT, Dec 25; the Text menu has no scope buttons in sight): its row is opened, and the chips chosen there are read
+  await sleep(600); await app.evalJs("document.querySelector('.wz-sliver-panel [data-text-fold=\"pagesetup\"][aria-expanded=\"false\"]')?.click(); null");
   await sleep(900);
 }
 const b1b = (r) => !!r && r.room === 'light' && r.chosen.length >= 2 && r.chosen.every((c) => contrast(c.color, c.ground) >= 7 && c.shadow.includes(BRASS) && c.shadow.includes(INK));

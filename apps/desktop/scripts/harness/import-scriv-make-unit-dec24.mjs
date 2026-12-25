@@ -45,7 +45,7 @@ try {
   M = await import('data:text/javascript;base64,' + Buffer.from(res.outputFiles[0].text).toString('base64'));
 } catch (e) {
   for (const n of NAMES) ok(n, false, `there is no Scrivener maker in ${SRC}: ${String(e.message).slice(0, 200)}`);
-  console.log(`VERDICT FAIL 0/${NAMES.length}`);
+  console.log(`IMPORT-SCRIV-MAKE-UNIT VERIFY: FAIL - 0 of ${NAMES.length} checks ran`);
   process.exit(1);
 }
 const { S, K, P, R } = M;
@@ -145,5 +145,5 @@ await check('M8', async () => {
 });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;
-console.log(`VERDICT ${passed === NAMES.length ? 'PASS' : 'FAIL'} ${passed}/${NAMES.length}`);
+console.log(passed === NAMES.length ? `IMPORT-SCRIV-MAKE-UNIT VERIFY: PASS (${passed} checks)` : `IMPORT-SCRIV-MAKE-UNIT VERIFY: FAIL - ${NAMES.length - passed} of ${NAMES.length} failed`);   // the suite reads this form of verdict (Fable, Dec 25); it said `VERDICT PASS n/n`
 process.exit(passed === NAMES.length ? 0 : 1);

@@ -8,6 +8,9 @@ import '../styles/nomad-plans.css';
 import '../styles/nomad-walk.css';
 import '../styles/nomad-world.css';
 import '../styles/nomad-character.css';
+import '../styles/nomad-dunes.css';
+import '../styles/nomad-land.css';
+import '../styles/nomad-desk.css';
 import { subscribeTheme } from '../store/theme';
 import { prefersReducedMotion } from '../store/ambianceDial';
 import { distractionFree } from '../store/flourish';
@@ -18,8 +21,10 @@ import { isNomad } from './flag';
 import { DoorsLayer } from './DoorsLayer';
 import { HereSign } from './HereSign';
 import { initKeys } from './keys';
+import { LAND_ATTR, NEW_LAND } from './newLand';
 import { initTabTip } from './tabTip';
 import { SkyLayer } from './SkyLayer';
+import { initLand } from './duneRoom';
 // CalmPatch (./CalmPatch) is not mounted since the page became a sheet (Fable, Dec 17, 10:32 pm, item 3g): the sheet hides what lies behind her words; the file stays
 import { initCalm } from './calm';
 import { mountScrollReveal } from '../arbor2/scrollReveal';
@@ -44,8 +49,9 @@ const host = document.createElement('div');
 host.id = 'nomad-room';
 host.setAttribute('aria-hidden', 'true');
 // the sand filter (nomad-rc3.html's #sandx: fractal noise, displaced) for the hand-stroked underline; the SVG is empty of shapes and zero-sized
-host.innerHTML = '<svg width="0" height="0" focusable="false"><defs><filter id="nomad-sandx"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.016" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.4" /></filter><filter id="nomad-sand"><feTurbulence type="fractalNoise" baseFrequency="0.014 0.026" numOctaves="2" seed="11" /><feDisplacementMap in="SourceGraphic" scale="2.2" /></filter></defs></svg><div class="nomad-horizon"></div>' + landSvg(horizonHeight('day'), horizonHeight('night')) + '<div class="nomad-ember"></div>';
+host.innerHTML = '<svg width="0" height="0" focusable="false"><defs><filter id="nomad-sandx"><feTurbulence type="fractalNoise" baseFrequency="0.008 0.016" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="3.4" /></filter><filter id="nomad-sand"><feTurbulence type="fractalNoise" baseFrequency="0.014 0.026" numOctaves="2" seed="11" /><feDisplacementMap in="SourceGraphic" scale="2.2" /></filter></defs></svg>' + (NEW_LAND ? '' : '<div class="nomad-horizon"></div>' + landSvg(horizonHeight('day'), horizonHeight('night')) + '<div class="nomad-ember"></div>');
 document.body.appendChild(host);
+if (NEW_LAND) { root.setAttribute(LAND_ATTR, ''); root.setAttribute('data-nomad-on-page', ''); }   // the land drawn again (nomad/newLand.ts)
 // S3b: HER PROGRESS, drawn on its own layer above the room and behind her words (nomad/SkyLayer.tsx), and the calm's lift (nomad/calm.ts)
 const skyHost = document.createElement('div');
 skyHost.id = 'nomad-sky';
@@ -67,13 +73,14 @@ function paintHorizon(): void {
 let painted = false;
 const tick = () => { if (painted && (distractionFree() || prefersReducedMotion())) return; painted = true; paintHorizon(); };
 initRoom((explicit) => { if (!painted || explicit) { painted = true; paintHorizon(); } else tick(); });
+if (NEW_LAND) initLand(host);   // the dune sea, its sky and what her words bring to it (nomad/duneRoom.ts; Nick, Dec 25)
 setInterval(tick, 30000);
 // S2: the doors in the margins (nomad/DoorsLayer.tsx), Ctrl+[ / Ctrl+] and a right-click on the ground (nomad/keys.ts). The doors are their own small React root, apart from the page's.
 const doorsHost = document.createElement('div');
 doorsHost.id = 'nomad-doors';
 document.body.appendChild(doorsHost);
-ReactDOM.createRoot(doorsHost).render(<><DoorsLayer /><HereSign /></>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
-initKeys();
+ReactDOM.createRoot(doorsHost).render(<><DoorsLayer />{NEW_LAND ? null : <HereSign />}</>);   // S2b: "Here", the cairn the rail folds into (nomad/HereSign.tsx)
+if (!NEW_LAND) initKeys();   // drawn again, its menus open where every look's do, and answer the same keys (Sliver.tsx, Tutor.tsx)
 initTabTip();   // the glyph tabs name themselves in a pop-up (nomad/tabTip.ts)
 // a Page opening lets the horizon catch up, in reduced motion and in Distraction Free (an act of departure, not writing)
 window.addEventListener('hashchange', () => { if (/^#\/page\//.test(location.hash)) { painted = true; paintHorizon(); } });

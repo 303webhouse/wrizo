@@ -3,7 +3,8 @@
 // eye (in Revise, Track Changes first; on a Paper or an Article, Footnote and Cite at the top and her guide on one row). Machina, Arbor and Flux; Nomad keeps the drawer's own tab until it has its pictures.
 // It stands where the drawer's Text tab stood: the same presses through the same editor acts, the same two setting folds; nothing is saved here that was not saved before. A tool her type keeps out of sight
 // stays out of sight until the eye; the ones this menu always shows (the Aa's and the row of eight) are not counted.
-import { useState, type MouseEvent, type ReactNode } from 'react';
+import { useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { InkTip } from '../components/ink/InkTip';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { TypeControl, type TypeControlProps } from '../components/TypeControl';
 import { TagsArea } from '../components/DrawerActions';
@@ -43,6 +44,7 @@ export function TextMenu({ mode, entry, open, format, type, typed, actions, list
   const { t } = useDeskLexicon();
   const { type: pageType, styled, guide } = useStyleHold(entry.id);
   const [used, setUsed] = useState<ReadonlySet<Tool>>(new Set());   // a shown tool she has just pressed loses its eye at once
+  const root = useRef<HTMLDivElement>(null);   // every picture here names itself under a pointer or the keyboard's focus (Nick's rule, Dec 4)
   const hidden = TOOLS.filter((x) => !ALWAYS.has(x) && !!typed?.hidden.includes(x));
   const level = format?.headingLevel ?? 0;
   const f = (a: FormatAction) => () => format?.onFormat(a);
@@ -51,12 +53,12 @@ export function TextMenu({ mode, entry, open, format, type, typed, actions, list
   const button = (tool: Tool): ReactNode => {
     switch (tool) {
       case 'bullets': return lists;
-      case 'footnote': return <button type="button" className="mode-tbtn" data-note-pick="footnote" title={t('reorgNoteFootnote')} aria-label={t('reorgNoteFootnote')} onClick={f('footnote')}>ab<sup>1</sup></button>;
-      case 'endnote': return <button type="button" className="mode-tbtn" data-note-pick="endnote" title={t('reorgNoteEndnote')} aria-label={t('reorgNoteEndnote')} onClick={f('endnote')}>ab<sup>i</sup></button>;
-      case 'strike': return <button type="button" className="mode-tbtn" {...on(format?.strikeOn)} title={t('stylingStrike')} onClick={f('strike')}><s>S</s></button>;
-      case 'superscript': return <button type="button" className="mode-tbtn" data-style-pick="sup" {...on(format?.supOn)} title={t('reorgStyleSup')} aria-label={t('reorgStyleSup')} onClick={f('sup')}>x<sup>2</sup></button>;
-      case 'subscript': return <button type="button" className="mode-tbtn" data-style-pick="sub" {...on(format?.subOn)} title={t('reorgStyleSub')} aria-label={t('reorgStyleSub')} onClick={f('sub')}>x<sub>2</sub></button>;
-      case 'spacing': return <button type="button" className="mode-tbtn" data-spacing="" title={t('draftSpacing')} aria-label={t('draftSpacing')} onClick={f('spacing')}>&para;</button>;
+      case 'footnote': return <button type="button" className="mode-tbtn" data-note-pick="footnote" data-tip={t('reorgNoteFootnote')} aria-label={t('reorgNoteFootnote')} onClick={f('footnote')}>ab<sup>1</sup></button>;
+      case 'endnote': return <button type="button" className="mode-tbtn" data-note-pick="endnote" data-tip={t('reorgNoteEndnote')} aria-label={t('reorgNoteEndnote')} onClick={f('endnote')}>ab<sup>i</sup></button>;
+      case 'strike': return <button type="button" className="mode-tbtn" {...on(format?.strikeOn)} data-tip={t('stylingStrike')} aria-label={t('stylingStrike')} onClick={f('strike')}><s>S</s></button>;
+      case 'superscript': return <button type="button" className="mode-tbtn" data-style-pick="sup" {...on(format?.supOn)} data-tip={t('reorgStyleSup')} aria-label={t('reorgStyleSup')} onClick={f('sup')}>x<sup>2</sup></button>;
+      case 'subscript': return <button type="button" className="mode-tbtn" data-style-pick="sub" {...on(format?.subOn)} data-tip={t('reorgStyleSub')} aria-label={t('reorgStyleSub')} onClick={f('sub')}>x<sub>2</sub></button>;
+      case 'spacing': return <button type="button" className="mode-tbtn" data-spacing="" data-tip={t('draftSpacing')} aria-label={t('draftSpacing')} onClick={f('spacing')}>&para;</button>;
       default: return null;
     }
   };
@@ -65,7 +67,7 @@ export function TextMenu({ mode, entry, open, format, type, typed, actions, list
   const face = faceStack(type?.face) ?? 'var(--font-prose)';
   const lit = level ? `h${level}` : format?.quoteOn ? 'quote' : 'para';
   const aa = (key: 'h1' | 'h2' | 'h3' | 'para' | 'quote', word: string, title: DeskTermId, press: () => void) => (
-    <button type="button" className="mode-tbtn reorg-aa" data-size={key} {...(key === 'quote' ? { 'data-format-glyph': 'quote' } : { 'data-para-pick': key })} {...on(lit === key)} title={t(title)} aria-label={t(title)} onClick={press}>
+    <button type="button" className="mode-tbtn reorg-aa" data-size={key} {...(key === 'quote' ? { 'data-format-glyph': 'quote' } : { 'data-para-pick': key })} {...on(lit === key)} data-tip={t(title)} aria-label={t(title)} onClick={press}>
       <span className="reorg-aa-word" style={{ fontFamily: face }}>{word}</span>
     </button>
   );
@@ -82,7 +84,8 @@ export function TextMenu({ mode, entry, open, format, type, typed, actions, list
   const moreSaid = said.charAt(0).toUpperCase() + said.slice(1).toLowerCase();
 
   return (
-    <div className="wz-sliver-body reorg-tm" data-drawn="" data-text-menu="" data-text-type={pageType ?? undefined}>
+    <div ref={root} className="wz-sliver-body reorg-tm" data-drawn="" data-text-menu="" data-text-type={pageType ?? undefined}>
+      <InkTip root={root} />
       {styled && format && (
         <div className="reorg-tm-first" data-text-first="" onMouseDown={hold}>
           <button type="button" className="mode-tbtn" data-note-pick="footnote" title={t('reorgNoteFootnote')} onClick={f('footnote')}>{t('reorgNoteFootnote')}</button>
@@ -96,25 +99,25 @@ export function TextMenu({ mode, entry, open, format, type, typed, actions, list
           {aa('h3', 'Aa', 'reorgParaH3', f('h3'))}
           {aa('para', 'Aa', 'reorgParaP', paragraph)}
           {aa('quote', '“Aa”', 'reorgAaQuote', f('quote'))}
-          <button type="button" className="mode-tbtn reorg-aa" data-size="break" data-scene-break="" title={t('reorgSceneBreak')} aria-label={t('reorgSceneBreak')} onClick={f('scene-break')}>
+          <button type="button" className="mode-tbtn reorg-aa" data-size="break" data-scene-break="" data-tip={t('reorgSceneBreak')} aria-label={t('reorgSceneBreak')} onClick={f('scene-break')}>
             <span className="reorg-aa-word" aria-hidden="true">⁂</span>
           </button>
         </div>
         <div className="reorg-tm-eight" data-eight="" role="group" onMouseDown={hold}>
           <span className="reorg-tm-run">
-            <button type="button" className="mode-tbtn" {...on(format.boldOn)} title={t('stylingBold')} onClick={f('bold')}><b>B</b></button>
-            <button type="button" className="mode-tbtn" {...on(format.italicOn)} title={t('stylingItalic')} onClick={f('italic')}><i>I</i></button>
-            <button type="button" className="mode-tbtn" {...on(format.underlineOn)} title={t('stylingUnderline')} onClick={f('underline')}><u>U</u></button>
+            <button type="button" className="mode-tbtn" {...on(format.boldOn)} data-tip={t('stylingBold')} aria-label={t('stylingBold')} onClick={f('bold')}><b>B</b></button>
+            <button type="button" className="mode-tbtn" {...on(format.italicOn)} data-tip={t('stylingItalic')} aria-label={t('stylingItalic')} onClick={f('italic')}><i>I</i></button>
+            <button type="button" className="mode-tbtn" {...on(format.underlineOn)} data-tip={t('stylingUnderline')} aria-label={t('stylingUnderline')} onClick={f('underline')}><u>U</u></button>
           </span>
           <span className="reorg-tm-run">
             {(['left', 'center', 'right'] as const).map((side) => {
               const word = t(side === 'left' ? 'draftAlignLeft' : side === 'center' ? 'draftAlignCenter' : 'draftAlignRight');
-              return <button key={side} type="button" className="mode-tbtn" data-format-glyph={`align-${side}`} title={word} aria-label={word} onClick={f(`align-${side}`)}>{mark(side)}</button>;
+              return <button key={side} type="button" className="mode-tbtn" data-format-glyph={`align-${side}`} data-tip={word} aria-label={word} onClick={f(`align-${side}`)}>{mark(side)}</button>;
             })}
           </span>
           <span className="reorg-tm-run">
-            <button type="button" className="mode-tbtn" data-format-glyph="outdent" title={t('draftOutdent')} aria-label={t('draftOutdent')} onClick={f('outdent')}>{mark('outdent')}</button>
-            <button type="button" className="mode-tbtn" data-format-glyph="indent" title={t('draftIndent')} aria-label={t('draftIndent')} onClick={f('indent')}>{mark('indent')}</button>
+            <button type="button" className="mode-tbtn" data-format-glyph="outdent" data-tip={t('draftOutdent')} aria-label={t('draftOutdent')} onClick={f('outdent')}>{mark('outdent')}</button>
+            <button type="button" className="mode-tbtn" data-format-glyph="indent" data-tip={t('draftIndent')} aria-label={t('draftIndent')} onClick={f('indent')}>{mark('indent')}</button>
           </span>
         </div>
       </>)}
@@ -138,8 +141,8 @@ export function TextMenu({ mode, entry, open, format, type, typed, actions, list
             <div className="wz-sliver-format reorg-tm-tools" onMouseDown={hold}>
               {inMore.filter((x) => x !== 'symbols').map((x) => <span key={x} className="reorg-tool" data-tool={x}>{button(x)}</span>)}
               {level ? (<>
-                <button type="button" className="mode-tbtn" data-heading-step="up" title={t('draftHeadingUp')} aria-label={t('draftHeadingUp')} onClick={f('heading-up')}>H+</button>
-                <button type="button" className="mode-tbtn" data-heading-step="down" title={t('draftHeadingDown')} aria-label={t('draftHeadingDown')} onClick={f('heading-down')}>H&minus;</button>
+                <button type="button" className="mode-tbtn" data-heading-step="up" data-tip={t('draftHeadingUp')} aria-label={t('draftHeadingUp')} onClick={f('heading-up')}>H+</button>
+                <button type="button" className="mode-tbtn" data-heading-step="down" data-tip={t('draftHeadingDown')} aria-label={t('draftHeadingDown')} onClick={f('heading-down')}>H&minus;</button>
               </>) : null}
             </div>
             {inMore.includes('symbols') && <FootFold k="symbols" label={t('reorgTextSymbols')}><SymbolPicker /></FootFold>}

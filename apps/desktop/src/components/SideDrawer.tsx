@@ -1,3 +1,4 @@
+import { oldNomad } from '../nomad/newLand';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { DrawerTabs, type DrawerTabItem } from './DrawerTabs';
@@ -44,7 +45,7 @@ export function SideDrawer<T extends string>({ side, idPrefix, tabs, children, f
   const theme = useTheme();
   const flux = theme === 'flux';
   // NOMAD'S OWN CLOSE (round 2, B; picture 04a: "pressing it again, the ×, or Esc folds it away"): drawn in Nomad only; its stylesheet shows it while the menu floats from her point
-  const nomad = theme === 'nomad';
+  const nomad = oldNomad(theme);
   const { t } = useDeskLexicon();
   // ARBOR v2 MOCKUP r17: Nick's C2 folder tabs stand off the drawer, so under the flag the row is drawn beside the opener (../arbor2/folderTabs.ts)
   const folderHost = useFolderTabsHost(side, idPrefix, hasTabs && !edge);

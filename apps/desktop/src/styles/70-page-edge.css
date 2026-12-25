@@ -119,3 +119,16 @@
 :root:not(#_):not(#_)[data-theme='flux'] [data-edge] .wz-tutor-panel{ background:none; }
 :root:not(#_):not(#_)[data-theme='flux'] [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel)::before, :root:not(#_):not(#_)[data-theme='flux'] [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel)::after{ content:none !important; }
 :root:not(#_):not(#_)[data-theme='flux'] [data-edge] .wz-drawer-slide{ background-image:none; }
+/* MACHINA BY NIGHT: a menu's fields and buttons stand on a fill one step lighter (71-menus-together.css), so its second ink goes one step up with them: the plus, the placeholders and "AI" read 4.1 to 4.3 to 1 (back-drawn-dec23 BD5), now 5 */
+:root:not(#_):not(#_)[data-theme='machina']:not([data-machina2-room='light']) [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel){ --text-mid:#B4BBC1; --drawn-quiet:color-mix(in srgb, var(--text-hi) 68%, var(--drawn-ground)); }
+:root:not(#_):not(#_)[data-theme='machina'][data-cast='neutral']:not([data-machina2-room='light']) [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel){ --text-mid:#BAB4AB; }
+/* THE HEAD STAYS WITH ITS ×: in Plan, Notes, Sections and Ink the whole menu scrolls, and her rows went by under a × that stayed: what came to its corner could not be pressed (my-presets-save found her Presets there). Names draws its own head: there the × keeps
+   only the ground it stands on. What is scrolled to stops under the head */
+:root:not(#_):not(#_) [data-edge] .wz-pgedge-head:not([data-bare]){ position:sticky; top:0; z-index:6; background:var(--pe-menu); }
+:root:not(#_):not(#_) [data-edge] .wz-pgedge-head[data-bare]{ position:sticky; top:0; z-index:6; }
+:root:not(#_):not(#_) [data-edge] .wz-pgedge-head[data-bare]::before{ content:''; position:absolute; right:0; top:0; width:54px; height:calc(var(--pe-head-top) + 40px); background:var(--pe-menu); }
+:root:not(#_):not(#_) [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel, .wz-drawer-slide){ scroll-padding-top:calc(var(--pe-head-top) + 48px); }
+/* Arbor's strip of cloth lies along the menu's top: the head wears it, so that it stays too and the head does not move by its width */
+:root:not(#_):not(#_)[data-theme='plateau'] [data-edge] .wz-pgedge-head:not([data-bare]){ margin-top:-5px; border-top:5px solid var(--pe-tone); min-height:calc(var(--pe-head-top) + 49px); }
+/* Feedback scrolls inside, under its head, as it was drawn (68-feedback-home.css): the Edge's own rule for a menu's body, above, had undone it */
+:root:not(#_):not(#_) [data-edge] .wz-drawer-slide:has(.wz-fb-body) > .wz-drawer-body{ flex:1 1 0; min-height:0; }

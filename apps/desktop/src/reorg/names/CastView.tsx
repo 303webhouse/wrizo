@@ -22,6 +22,8 @@ export interface CastFace {
   /** her own small marks: the next place, her Card, rename */
   marks?: ReactNode;
   extra?: ReactNode;
+  /** the row a rename just made (57-script-elements.css marks it) */
+  made?: boolean;
 }
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
@@ -59,7 +61,7 @@ export function CastView({ people, places, elsewhere, onAdd, renames, renameBox 
   };
   const roll = () => { const read = readSamples(sounds); const out = forge(read.names, Math.random); setForged({ names: out.names, line: forgeLine(read, out) }); };
   const person = (p: CastFace, big: boolean) => (
-    <li key={p.key} className="wz-name-row wz-cast-one" data-name-row={p.name} data-mentions={p.count} data-here={big ? '' : undefined} data-quiet={p.count === 0 ? '' : undefined}>
+    <li key={p.key} className="wz-name-row wz-cast-one" data-name-row={p.name} data-mentions={p.count} data-made={p.made ? '' : undefined} data-here={big ? '' : undefined} data-quiet={p.count === 0 ? '' : undefined}>
       <button type="button" className="wz-name wz-cast-face" data-name="" onMouseDown={holdFocus} onClick={p.onPress}>
         <Portrait face={p} head={!big} />
         <span className="wz-cast-name">{p.name}</span>
@@ -78,7 +80,7 @@ export function CastView({ people, places, elsewhere, onAdd, renames, renameBox 
 
   return (
     <>
-      <section className="wz-cast-here" data-cast-here="" data-blank={here.length === 0 ? '' : undefined}>
+      <section className="wz-cast-here" data-cast-here="" data-names-head={here.length ? 'characters' : undefined} data-blank={here.length === 0 ? '' : undefined}>
         {plus}
         {here.length > 0 ? <ul>{here.map((p) => person(p, true))}</ul>
           : people.length === 0 && <button type="button" className="wz-cast-blank" data-cast-blank="" aria-label={t('storyBibleAddPerson')} onMouseDown={holdFocus} onClick={() => setAdding(true)}><Plain /></button>}

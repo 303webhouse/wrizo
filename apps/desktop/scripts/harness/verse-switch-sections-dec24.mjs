@@ -28,8 +28,11 @@ await withHarness(async (app) => {
     await ev(`location.hash = '#/page/${id}'; null`);
     await until("!!document.querySelector('.forward-only-editor .wz-row') && !document.querySelector('.wz-splash')", `page ${id}`, 60000); await sleep(1200);
     if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await ev("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(800); }
-    await ev("document.querySelector('#wz-sliver-tab-text')?.click(); null"); await sleep(400);
-    if (!(await ev("[...document.querySelectorAll('.wz-page-setup')].some((e) => e.getClientRects().length > 0)"))) { await ev("[...document.querySelectorAll('.reorg-v2-setup button')].find((b) => b.getAttribute('aria-expanded') === 'false')?.click(); null"); await sleep(500); }
+    // [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+    await ev("document.querySelector('#wz-sliver-tab-text:not([aria-selected=\"true\"])')?.click(); null"); await sleep(400);
+    // PARKED (EXPORT, Dec 25: Page Settings is a row at the Text menu's foot now, piece B). As it stood, verbatim:
+    //   if (!(await ev("[...document.querySelectorAll('.wz-page-setup')].some((e) => e.getClientRects().length > 0)"))) { await ev("[...document.querySelectorAll('.reorg-v2-setup button')].find((b) => b.getAttribute('aria-expanded') === 'false')?.click(); null"); await sleep(500); }
+    if (!(await ev("[...document.querySelectorAll('.wz-page-setup')].some((e) => e.getClientRects().length > 0)"))) { await ev("document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"][aria-expanded=\"false\"]')?.click(); null"); await sleep(600); }
   };
   const row = () => ev("(() => { const b = [...document.querySelectorAll('[data-switch=\"lineNumbers\"]')].find((e) => e.getClientRects().length > 0); return b ? { on: b.getAttribute('aria-checked') } : null; })()");
   const setup = () => ev("[...document.querySelectorAll('.wz-page-setup')].some((e) => e.getClientRects().length > 0)");

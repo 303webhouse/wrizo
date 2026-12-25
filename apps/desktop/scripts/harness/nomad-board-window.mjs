@@ -58,7 +58,11 @@ await withHarness(async (app) => {
     await ev(`document.documentElement.setAttribute('data-room', '${room}'); null`); await soft(`document.documentElement.getAttribute('data-nomad-room') === '${room}'`);
     const there = await soft(id === PAGE ? "!!document.querySelector('.forward-only-editor')" : "!!document.querySelector('.board-canvas .board-box')", 20000);
     await soft("document.fonts.status === 'loaded'"); await app.mouseMove(size[0] / 2, 4);
-    await sleep(2600);   // the points look again within two seconds
+    // PARKED (Fable, Dec 25: a Board's code comes a moment after the app's now, so the points can look again as late as four seconds in; a press read before that missed one), the old line verbatim:
+    // await sleep(2600);   // the points look again within two seconds
+    await sleep(2600);
+    const where = () => ev("[...document.querySelectorAll('.nomad-door')].map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.left) + ' ' + Math.round(r.top); }).join('|')");
+    for (let was = await where(), still = 0, n = 0; still < 9 && n < 32; n += 1) { await sleep(250); const now = await where(); still = now === was ? still + 1 : 0; was = now; }   // the same places for two seconds and a quarter
     return there && (await ev("document.documentElement.getAttribute('data-theme')")) === 'nomad';
   };
   // what stands where

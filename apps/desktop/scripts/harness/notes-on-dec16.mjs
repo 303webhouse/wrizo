@@ -9,6 +9,7 @@
 //   O3  ?notes=1 turns it on again, and it stays on at the next load with no switch in the address
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+import { openTags } from './find-box/doors.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
@@ -57,7 +58,11 @@ try {
     ok('D2 the Board has its filter\'s funnel, in reach', bare && d.funnel && d.reach, d);
 
     await open('', '/page/n-page');
-    const searchOpened = await press('[data-top-search]');
+    // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:
+    //   const searchOpened = await press('[data-top-search]');
+    // PARKED (EXPORT, Dec 25: the box has its own Tags line now (Fable, Dec 25, 5:13 am)). As it stood, verbatim:
+    //   const searchOpened = await findAndReplace(app, { replace: false, press });
+    const searchOpened = await openTags(app, { press });
     const tab = await press('[data-search-menu] [data-search-tags]');
     const row = await ev("!!document.querySelector('[data-tag-row=\"odren\"]')");
     ok('D3 Search has its Tags tab, and it lists her tag', searchOpened && tab && row, { searchOpened, tab, row });

@@ -11,6 +11,7 @@
 //   W9  a tick box in a tag's view ticks, without selecting the Card
 //   W10 a chip in a tag's view opens that tag's view
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+import { OPEN_PANEL } from './find-panel-door.mjs';
 const { withHarness } = await import('../runtime-verify.mjs');
 import fs from 'node:fs';
 import os from 'node:os';
@@ -56,7 +57,9 @@ try {
     const paper = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const s = getComputedStyle(e); return { back: s.backgroundColor, ink: s.color, edge: s.borderTopColor }; })()`);
     const shot = async (name) => { fs.mkdirSync(FRAMES, { recursive: true }); const s = await app.cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(s.data, 'base64')); };
     const toTags = async () => {
-      await press('[data-top-search]');
+      // PARKED (TRUST, Dec 25; piece J: the top row opens Find or Do), the old line verbatim:
+      //> await press('[data-top-search]');
+      await app.evalJs(OPEN_PANEL);
       await app.waitFor("!!document.querySelector('[data-search-menu] [data-search-tags]')", { label: 'Search', timeout: 8000 });
       await press('[data-search-tags]');
       await sleep(500);

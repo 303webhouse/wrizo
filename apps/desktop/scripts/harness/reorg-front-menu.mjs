@@ -148,7 +148,8 @@ const SETUP = "!!document.querySelector('.wz-sliver .wz-page-setup')";
 // const SETUP_ICON = "!!document.querySelector('.wz-sliver-instruments [data-v2-setup]') && !document.querySelector('.wz-sliver .wz-page-setup')";   // Page Setup is the foot's icon, shut until pressed
 const SETUP_ICON = "!document.querySelector('.wz-sliver [data-v2-setup]') && !!document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"][aria-expanded=\"false\"]') && ![...document.querySelectorAll('.wz-sliver .wz-page-setup')].some((z) => z.getClientRects().length)";   // Page Setup is the Text tab's fold, shut until pressed, and no icon at the foot
 const PARTS = "(() => { const l = document.querySelector('.wz-sliver [data-reorg-parts]'); if (!l) return null; return [...l.querySelectorAll('[data-part-row]')].map((b) => ({ id: b.getAttribute('data-part-row'), n: b.querySelector('.reorg-parts-num')?.textContent, name: b.querySelector('.reorg-parts-name')?.textContent, words: b.querySelector('.reorg-parts-words')?.textContent, here: b.getAttribute('aria-current') === 'true' })); })()";
-const pick = (tab) => `document.querySelector('#wz-sliver-tab-${tab}')?.click(); null`;
+// [EXPORT, Dec 25] the Edge: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am: meant), so a tab is pressed only when it is not the one already open
+const pick = (tab) => `(() => { const b = document.querySelector('#wz-sliver-tab-${tab}'); if (b && !(b.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-sliver[data-open="true"]'))) b.click(); })(); null`;
 
 await withHarness(async (app) => {
   await seed(app);
@@ -185,7 +186,10 @@ await withHarness(async (app) => {
     // SUPERSEDED (POLISH, Dec 22; Fable, 8:10 pm: "Line Spacing" and "Page Numbers" with capitals everywhere the app says them): the golden's two names are capitalised before it is compared; the golden is untouched. As it stood: const wantNow = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
     const wantThen = s !== 'draft' ? wantTw : wantTw && (wantTw.match(chip) || []).length === 1 ? wantTw.replace(chip, '') : null;
     const capped = (h) => h && String(h).split('>Line spacing<').join('>Line Spacing<').split('>Page numbers<').join('>Page Numbers<').split('"Line spacing"').join('"Line Spacing"').split('"Page numbers"').join('"Page Numbers"');
-    const wantNow = capped(wantThen);
+    // PARKED (EXPORT, Dec 25: Free Write's switch says "No Erasing in Free Write" now, the words Settings uses (menu-review brief, piece B); the golden is kept and compared with that one label changed). As the lines stood, verbatim:
+    //   const wantNow = capped(wantThen);
+    const unlock = (h) => h && String(h).split('<span class="wz-sliver-toggle-label">Forward lock</span>').join('<span class="wz-sliver-toggle-label">No Erasing in Free Write</span>');
+    const wantNow = unlock(capped(wantThen));
     // SUPERSEDED for [flux.freewrite] only (#147: Wire In has no Front menu): O1 and O2 compared its drawer with the golden; the golden is kept and every other surface is still compared. The originals are the two ok() lines below, which ran for it too.
     if (theme === 'flux' && s === 'freewrite') {
       for (const reorg of [false, true]) {
@@ -231,6 +235,7 @@ await withHarness(async (app) => {
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. ) As it stood, verbatim:
 //   onSections.draft = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP) };
   onSections.draft = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP_ICON) };
+  onSections.draft.menu = await app.evalJs("(() => { const m = document.querySelector('.wz-sliver [data-text-menu]'); if (!m) return null; return { aas: m.querySelectorAll('[data-aa-row] > .mode-tbtn').length, eight: m.querySelectorAll('[data-eight] .mode-tbtn').length, font: !!m.querySelector('[data-font-line] .wz-type-face'), track: !!m.querySelector('.wz-track-switch') }; })()");   // [EXPORT, Dec 25] what the Text menu shows
   await open(app, 'machina', true, 'tr-l-1'); await openDrawer(app);
   tabs = await app.evalJs(TABS);
   onSections.freewrite = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP) };
@@ -252,6 +257,7 @@ await withHarness(async (app) => {
   onSections.script = { sec: await app.evalJs(SECTIONS), setup: await app.evalJs(SETUP_ICON) };
   // SCRIPT, Dec 22 (Fable, 12:05 pm: "no Page Settings and no Section Settings on a script"): read on the screenplay itself, for F3's successor below
   onSections.script.eight = await app.evalJs("document.querySelectorAll('.wz-sliver [data-script-element]').length");
+  onSections.script.tagsRow = await app.evalJs("[...document.querySelectorAll('.wz-sliver [data-script-foot] [data-text-fold=\"tags\"] .reorg-foot-word')].map((e) => (e.textContent || '').trim())");   // [EXPORT, Dec 25] M: her Tags stands at the foot
   onSections.script.noSetup = await app.evalJs("!document.querySelector('.wz-sliver [data-text-fold=\"pagesetup\"], .wz-sliver [data-text-fold=\"sectionsetup\"], .wz-sliver .wz-page-setup')");
   // SUPERSEDED (SPRINT HAS NO MENUS (Nick, Nov 20, 1:13 and 1:20 pm; Fable 5:05 pm: behind the reorg's switch, Machina): with the switch on, a Free Write page draws no Front menu at all, so no TEXT, INK or PARTS tab and no pen: the Free Write page has no TEXT tab to compare). The original, verbatim:
   // ok('F3 [Draft Part, Free Write page, screenplay] TEXT holds exactly the switch-off drawer\'s sections, in order, then Page setup at its foot',
@@ -308,10 +314,18 @@ await withHarness(async (app) => {
   // && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
   const isTrack = (h) => /wz-track-switch/.test(h);
   const lessTrack = (list) => (Array.isArray(list) ? list.filter((h) => !isTrack(h)) : list);
-  ok('F3 [successor 12]: a Draft Section\'s TEXT holds the switch-off sections in order but the old Presets list, with Page Settings as a fold after Font and Format, and the Track Changes switch once, right after Font; a screenplay\'s holds its eight kinds of line and Tags, no Page Settings and no Track Changes; Find stands at the foot of the menu',
-    !!offActions && Array.isArray(offSections.draft) && JSON.stringify(lessTrack(onSections.draft.sec)) === JSON.stringify(lessPresets(withSetup(tagsWord(offSections.draft)))) && onSections.draft.setup
-      && onSections.draft.sec.filter(isTrack).length === 1 && onSections.draft.sec.findIndex(isTrack) === onSections.draft.sec.indexOf('Font') + 1
-      && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
+  // PARKED (EXPORT, Dec 25: a Draft Section's TEXT is the Text menu (menu-review brief, piece B): no section heads, Page Settings a row at its foot, and Track Changes stands in Revise only (Fable, Dec 25, 2:44 am)). As the lines stood, verbatim:
+  //   ok('F3 [successor 12]: a Draft Section\'s TEXT holds the switch-off sections in order but the old Presets list, with Page Settings as a fold after Font and Format, and the Track Changes switch once, right after Font; a screenplay\'s holds its eight kinds of line and Tags, no Page Settings and no Track Changes; Find stands at the foot of the menu',
+  //     !!offActions && Array.isArray(offSections.draft) && JSON.stringify(lessTrack(onSections.draft.sec)) === JSON.stringify(lessPresets(withSetup(tagsWord(offSections.draft)))) && onSections.draft.setup
+  //       && onSections.draft.sec.filter(isTrack).length === 1 && onSections.draft.sec.findIndex(isTrack) === onSections.draft.sec.indexOf('Font') + 1
+  //       && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
+  // PARKED (EXPORT, Dec 25: a script's Tags is the menu's foot row now, not a section (piece M; Fable, Dec 25, 4:19 am), and where the Edge stands the Front menu has no magnifier (Fable, Dec 25, 1:58 am)). As the lines stood, verbatim:
+  //   ok('F3 [successor 13]: a Draft Section\'s TEXT is the Text menu (no section heads, no Track Changes switch), Page Settings a row at its foot; a screenplay\'s holds its eight kinds of line and Tags, no Page Settings and no Track Changes; Find stands at the foot of the screenplay\'s menu',
+  //     !!offActions && Array.isArray(offSections.draft) && !!onSections.draft.menu && onSections.draft.menu.aas === 6 && onSections.draft.menu.eight >= 6 && onSections.draft.menu.font && !onSections.draft.menu.track && onSections.draft.sec.length === 0 && onSections.draft.setup
+  //       && onSections.script.eight === 8 && JSON.stringify(onSections.script.sec) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === true, { offSections, onSections, offActions, footFind });
+  ok('F3 [successor 14]: a Draft Section\'s TEXT is the Text menu (no section heads, no Track Changes switch), Page Settings a row at its foot; a screenplay\'s holds its eight kinds of line, with Tags as a row at its foot, no Page Settings and no Track Changes; no magnifier stands at the menu\'s foot (Search is on the top row and Ctrl + F)',
+    !!offActions && Array.isArray(offSections.draft) && !!onSections.draft.menu && onSections.draft.menu.aas === 6 && onSections.draft.menu.eight >= 6 && onSections.draft.menu.font && !onSections.draft.menu.track && onSections.draft.sec.length === 0 && onSections.draft.setup
+      && onSections.script.eight === 8 && onSections.script.sec.length === 0 && JSON.stringify(onSections.script.tagsRow) === JSON.stringify(['Tags']) && onSections.script.noSetup && footFind === false, { offSections, onSections, offActions, footFind });
 
 // SUPERSEDED (POLISH, Dec 17: the old Text tab is deleted (Fable's order of Dec 17, 4:05 am, item 3), ?textv2=0 with it. F4 opens Page setup from the icon; its reading is unchanged.) As it stood, verbatim:
 //   await open(app, 'machina', true, 'tr-g-2'); await openDrawer(app);

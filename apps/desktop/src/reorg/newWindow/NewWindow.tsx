@@ -96,6 +96,8 @@ function Window({ ask }: { ask: NewAsk }) {
     root.current?.querySelector<HTMLElement>('[data-new-tile="blank"]')?.focus();
     return () => { if (was?.isConnected) was.focus?.(); };
   }, []);
+  // the button she pressed goes with its view, and the focus fell to the page behind: Esc then shut what lay under this window, and never the window (Fable, Dec 25). Each view takes it: the search in Every Preset, the first tile on the way back
+  useEffect(() => { const el = root.current; if (el && !el.contains(document.activeElement)) el.querySelector<HTMLElement>(view === 'every' ? '[data-new-search]' : '[data-new-tile="blank"]')?.focus(); }, [view]);
   const onKey = (e: ReactKeyboardEvent) => {
     e.stopPropagation();
     if (e.key === 'Escape') {

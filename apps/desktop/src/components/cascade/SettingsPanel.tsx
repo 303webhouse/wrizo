@@ -28,8 +28,6 @@ import { saveHerWords } from '../../store/saveHerWords';
 import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
 import { AppSwitch } from '../settings/Seg';
 import { setForwardLock, useForwardLock } from '../../store/forwardLock';
-import { setWritingSettings, useWritingSettings } from '../../store/writingSettings';
-import { SPRINT_CONSULTANT } from '../../reorg/flag';
 import { ShortcutsFold } from '../settings/ShortcutsFold';
 
 // ---------------------------------------------------------------------------
@@ -49,7 +47,6 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const fadeMenus = useThemePrefs().fade === 'on';   // the old Fade pref, which the dissolve already reads (store/themePrefs.ts); On by default
   const offerNames = useOfferNames();
   const forwardLock = useForwardLock();
-  const writing = useWritingSettings();
   const [account, setAccount] = useState(false);   // closed at each opening; nothing is kept
   const theme = useTheme();
   const cast = useCast();
@@ -292,12 +289,6 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
       <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
     </button>
   );
-  const promptsRow = SPRINT_CONSULTANT && !noAi ? (
-    <button type="button" className="wz-cascade-switch" role="switch" data-prompts-ai aria-checked={writing.consultant ? 'true' : 'false'} onClick={() => setWritingSettings({ consultant: !writing.consultant })}>
-      <span>{t('settingsPromptsByAi')}</span>
-      <span className="wz-cascade-switch-track" aria-hidden="true"><i /></span>
-    </button>
-  ) : null;
   const dictateRow = noDictate ? <div className="wz-cascade-row"><span className="wz-cascade-download-note" data-settings-dictate="">{t('dictateNone')}</span></div> : null;
   // THE RAIL'S SETTINGS (piece O; the build brief, Dec 25): Writing, AI, Pages, and under the panel's one line Your Account, which holds what concerns the
   // account and not the writing. An explaining line stands only under No AI, Leave me out of the totals and Send this to Wrizo; the others are tips.
@@ -308,7 +299,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
         <h4 className="wz-set-head">{t('settingsHeadWriting')}</h4>
         {fadeRow}{more.names}{soundRow}{offerRow}{eraseRow}{askRow}
         <h4 className="wz-set-head">{t('settingsHeadAi')}</h4>
-        {noAiRows}{promptsRow}{dictateRow}
+        {noAiRows}{dictateRow}
         <h4 className="wz-set-head">{t('settingsHeadPages')}</h4>
         {more.folds}<ShortcutsFold />{fullRow}
         <div className="wz-set-foot">

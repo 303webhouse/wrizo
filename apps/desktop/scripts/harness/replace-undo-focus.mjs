@@ -7,6 +7,7 @@
 //   UF4  PAGE IS PRIMARY: the column, paper and editor rects are the same before and after the Undo
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/replace-undo-focus.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { findAndReplace } from './find-box/doors.mjs';
 
 process.env.WS_PLACE = '1';
 const checks = [];
@@ -57,9 +58,13 @@ async function scenario(app, theme) {
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the page and its search door', timeout: 15000 }).catch(() => {});
   await sleep(900);
   const steps = {};
-  steps.door = await press(app, '[data-top-search]'); await sleep(700);
+  // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:
+  //   steps.door = await press(app, '[data-top-search]'); await sleep(700);
+  steps.door = await findAndReplace(app, { press: (sel) => press(app, sel) }); await sleep(700);
   steps.q = await app.evalJs(setInput('[data-search-q]', 'toll')); await sleep(600);
-  steps.toggle = await press(app, '[data-replace-toggle]'); await sleep(350);
+  // PARKED (EXPORT; the box's "Find and Replace" opens the panel with its Replace line already open: it is pressed only if it is shut). As the lines stood, verbatim:
+  //   steps.toggle = await press(app, '[data-replace-toggle]'); await sleep(350);
+  steps.toggle = (await app.evalJs("document.querySelector('[data-replace-toggle]')?.getAttribute('aria-expanded') === 'true'")) || (await press(app, '[data-replace-toggle]')); await sleep(350);
   steps.withField = await app.evalJs(setInput('input[data-replace-with]', 'fee')); await sleep(250);
   steps.all = await press(app, '[data-replace-all]'); await sleep(900);
   const replaced = await app.evalJs(WORDS);
