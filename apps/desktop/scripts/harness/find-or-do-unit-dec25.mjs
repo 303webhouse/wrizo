@@ -15,7 +15,7 @@ const DESKTOP = join(here, '..', '..');
 const SRC = join(DESKTOP, 'src');
 const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 let failed = 0, total = 0;
-const EXPECTED = 8;
+const EXPECTED = 10;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 500)}`}`); };
 
 // the store is a stand-in holding the rows handed to it
@@ -89,6 +89,22 @@ try {
   const K = await load("export { SHORTCUTS } from './store/shortcuts'; export { CANONICAL_SETTINGS } from './store/lexicon/canonical/settings';");
   const row = K.SHORTCUTS.find((r) => r.keys.includes('Mod+K'));
   ok('F8 Ctrl + K stands in Keyboard Shortcuts, with words for what it does and where', !!row && !!K.CANONICAL_SETTINGS[row.name] && !!K.CANONICAL_SETTINGS[row.where], row ?? null);
+  // THE WORDS THAT FOUND NOTHING (Fable, Dec 25, 7:49 am): each finds something from a Page; and every preset is offered by its own name, from New's own list
+  const P = await load("export { newList } from './reorg/newWindow/newList'; export { presetFinds } from './reorg/find/findPresets';").catch(() => null);
+  const say = (k) => words[k] ?? k;
+  const items = P ? P.newList(say) : [];
+  const named = (q) => (P ? P.presetFinds(items, q).map((x) => x.name) : []);
+  const hits = (q, e, world) => tools.filter((x) => (words[x.word] ?? '').toLowerCase().includes(q) || x.everyday.some((w) => w.includes(q))).filter((x) => H.opensHere(x, e, world)).map((x) => x.id);
+  const map = { id: 'm', pageType: 'board', text: 'Map', boxes: [{ id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map' }] };
+  const has = (list, ...ids) => ids.every((id) => list.includes(id));
+  const silent = [
+    ['font', has(hits('font', page), 'typeface', 'size')], ['split', has(hits('split', page), 'gathered')], ['beside', has(hits('beside', page), 'gathered')], ['beside a World', has(hits('beside', page, true), 'worldbeside')],
+    ['star chart', has(hits('star chart', page), 'map')], ['star chart on a Map', hits('star chart', map)[0] === 'starchart'], ['town on a Map', hits('town', map)[0] === 'town'], ['no Star Chart off a Map', !hits('star chart', page).includes('starchart')],
+    ['no World row without a World', !hits('beside', page).includes('worldbeside')], ['stage', named('stage').includes('Stage Play')], ['comic', named('comic').includes('Comic Pages')], ['novel', named('novel')[0] === 'Novel'], ['two letters', named('no').length === 0],
+  ].filter(([, fine]) => !fine).map(([q]) => q);
+  ok('F9 font, split, beside, star chart, stage, comic and novel each find something, and only what opens from there', silent.length === 0, silent);
+  const unfound = items.filter((x) => x.name.length >= 3 && !P.presetFinds(items, x.name.toLowerCase()).some((y) => y.kind === x.kind && y.id === x.id)).map((x) => `${x.kind}:${x.name}`);
+  ok(`F10 every preset in New's list is found by its own name (${items.length})`, items.length > 60 && unfound.length === 0, { n: items.length, unfound });
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); failed += 1; }
 console.log(failed === 0 && total === EXPECTED ? `\nFIND-OR-DO-UNIT-DEC25 VERIFY: PASS (${total} checks)` : `\nFIND-OR-DO-UNIT-DEC25 VERIFY: FAIL - ${failed}/${total} failed (of ${EXPECTED})`);
 process.exitCode = failed === 0 && total === EXPECTED ? 0 : 1;
