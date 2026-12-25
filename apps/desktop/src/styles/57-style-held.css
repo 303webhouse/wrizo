@@ -112,7 +112,7 @@
 .wz-plan-from{ display:flex; align-items:center; justify-content:space-between; width:100%; min-height:36px; margin-top:8px; padding:0 4px; background:none; border:0; border-top:1px solid var(--ink-border); border-radius:0; font:inherit; font-size:15px; color:var(--text-hi); cursor:pointer; }
 .wz-plan-empty .wz-back-plan-add{ width:100%; }
 .wz-notes-here-blank{ box-sizing:border-box; width:100%; resize:vertical; margin:0 0 8px; padding:10px 12px; background:color-mix(in srgb, var(--text-hi) 7%, transparent); border:0; border-radius:0; font-family:var(--font-contentLabel); font-size:15px; line-height:1.45; color:var(--text-hi); }
-.wz-notes-here-blank::placeholder{ color:var(--text-mid); }
+.wz-notes-here-blank::placeholder{ color:color-mix(in srgb, var(--text-hi) 40%, var(--text-mid)); opacity:1; }   /* 4.07 to 4.25 by day in Machina and Arbor (words-readable C0) */
 .wz-notes-here-blank:focus-visible{ outline:1px solid var(--text-hi); outline-offset:-1px; }
 .wz-sb-waiting .wz-sb-add{ margin-right:8px; }
 /* Notes' and the Story Bible's headings are the new menus' one heading: Title Case, quiet (rule 2) */
