@@ -55,12 +55,12 @@ export function pageSettingsOf(entryId: string): PageSettings {
   for (const k of SETUP_KEYS) {
     const free = held.filter((h) => !h.own(k));
     const counted = (free.length ? free : held).map((h) => h.s);
-    let best = counted[0][k], bestN = 0;
-    for (const h of counted) {                    // in her order, so the first to reach the top count is the earliest holder
-      const n = counted.filter((x) => same(x[k], h[k])).length;
-      if (n > bestN) { best = h[k]; bestN = n; }
-    }
-    (out as unknown as Record<string, unknown>)[k] = JSON.parse(JSON.stringify(best));
+    // each value is counted once: counting every Section against every other took seconds on a Page of hundreds of them
+    const vals = counted.map((x) => JSON.stringify(x[k])), n = new Map<string, number>();
+    for (const v of vals) n.set(v, (n.get(v) ?? 0) + 1);
+    let best = 0;
+    for (let i = 1; i < vals.length; i += 1) if (n.get(vals[i])! > n.get(vals[best])!) best = i;   // in her order, so a tie stays with the earliest holder
+    (out as unknown as Record<string, unknown>)[k] = JSON.parse(vals[best]);
   }
   return out;
 }
@@ -69,8 +69,7 @@ export function pageSettingsOf(entryId: string): PageSettings {
 export const sectionSettingsOf = (entryId: string): PageSettings => wholePageSettings(lookSettings(peekJournalEntry(entryId)));
 
 /** The keys on which this Section differs from the Page, or that she made its own: the rows that offer "back to the Page's". */
-export function departedKeys(entryId: string): SetupKey[] {
-  const page = pageSettingsOf(entryId);
+export function departedKeys(entryId: string, /** the Page's settings, where the caller asks for many Sections of one Page */ page: PageSettings = pageSettingsOf(entryId)): SetupKey[] {
   const mine = sectionSettingsOf(entryId);
   return SETUP_KEYS.filter((k) => !same(page[k], mine[k]) || isOwn(mine, k));
 }
