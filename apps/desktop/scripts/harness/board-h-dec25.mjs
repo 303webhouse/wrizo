@@ -190,10 +190,10 @@ await withHarness(async (app) => {
     && p.paint.length >= 7 && p.paint.every(([id, c]) => (id === 'bring' ? c === 'rgb(126, 159, 196)' : c === green)), looks);
   await open('bh-family');   // still in Flux
   await press('[data-board-more]', 'More for the Stack'); await press('[data-flux3-stack-tab]', 'the Stack'); await sleep(900);
-  const stacked = await ev("!!document.querySelector('.flux3-holo')");
-  await press('.wz-view-words:not(.wz-view-menu) [data-view="open"], .wz-view-words:not(.wz-view-menu) [data-view="storyboard"]', 'a view in the row'); await sleep(600);
-  await press('.wz-view-words:not(.wz-view-menu) [data-view="open"]', 'Cards again'); await sleep(900);
-  const left = await ev("!!document.querySelector('.flux3-holo')");
+  const inStack = () => ev("!!document.querySelector('[data-flux3-stack]')");
+  const stacked = await inStack();
+  await press('.wz-view-words:not(.wz-view-menu) [data-view="open"]', 'Cards, the view she is in'); await sleep(900);
+  const left = await inStack();
   ok('H13 in Flux a view chosen in the row leaves the Stack', stacked && !left, { stacked, left });
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
