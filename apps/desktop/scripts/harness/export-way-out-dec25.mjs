@@ -62,7 +62,7 @@ await withHarness(async (app) => {
     await ev("location.hash = '#/'; null"); await sleep(400);
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page: 'dark', fade: 'on' }))}); localStorage.setItem('wrizo-theme', 'machina'); null`);
     await fresh();
-    const ids = Object.fromEntries(['boat', 'water', 'wall', 'tide', 'act', 'solo'].map((k) => [k, `wo-${tag}-${k}`]));
+    const ids = Object.fromEntries(['boat', 'water', 'wall', 'tide', 'act', 'solo', 'loose'].map((k) => [k, `wo-${tag}-${k}`]));
     await ev(`(() => { const W = window, ids = ${J(ids)};
       const born = (id, text, extra, k) => W.wrizoCreateJournalPage({ id, text, source: 'page', createdAt: '2026-04-01T00:00:0' + k + '.000Z', ...extra });
       const drawer = W.wrizoCreateDrawer('The Salt Road');
@@ -77,6 +77,7 @@ await withHarness(async (app) => {
       born(ids.act, 'EXT. CORROW QUAY - DAWN\\n\\nNine.', { pageType: 'script', origin: 'project', projectId: play.id, orderIndex: 1 }, 5);
       W.wrizoPatchEntry(ids.act, { script: { v: 1, scenes: [{ id: ids.act + 'h', heading: { id: ids.act + 'h', t: 'scene', text: 'EXT. CORROW QUAY - DAWN' }, body: [{ id: ids.act + 'a', t: 'action', text: 'The tide is out further than anyone can remember.' }] }] } });
       born(ids.solo, 'A line that lives in no Project.', { origin: 'loose' }, 6);
+      born(ids.loose, 'Nobody in Corrow agreed on what the ninth boat had carried home that winter.\\n\\nSome said salt.', { origin: 'project', projectId: W.wrizoParts.autoSet(drawer.id).id, orderIndex: 1 }, 7);   // a loose Page of the Project: no name of its own
       W.wrizoFlushNow();
       return null; })()`);
     await ev(`localStorage.setItem('wrizo-mode-page-${ids[page]}', 'drafting'); history.replaceState(null, '', '/?reorg=1#/page/${ids[page]}'); null`);
@@ -109,10 +110,10 @@ await withHarness(async (app) => {
   // ---- W2, Publish ----
   await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 900);
   await until("!!document.querySelector('[data-reorg-pub]')", 'the Publish view', 10000);
-  const pub = await ev("(() => { const v = document.querySelector('[data-reorg-pub]'); return v ? { first: v.querySelector('.reorg-pub-label')?.textContent.trim() ?? null, copies: v.querySelectorAll('[data-pub-copy]').length, out: !!v.querySelector('[data-pub-window]'), back: !!v.querySelector('[data-pub-back]') } : null; })()");
+  const pub = await ev("(() => { const v = document.querySelector('[data-reorg-pub]'); if (!v) return null; const out = v.querySelector('[data-pub-window]'), back = v.querySelector('[data-pub-back]'); return { first: v.querySelector('.reorg-pub-label')?.textContent.trim() ?? null, copies: v.querySelectorAll('[data-pub-copy]').length, out: !!out, back: !!back, row: !!out && !!back && Math.abs(out.getBoundingClientRect().top - back.getBoundingClientRect().top) < 4 }; })()");
   await frame('L-2-publish-machina-2560');
-  ok('W2 Publish says first that nothing is posted, keeps Export and Back to Writing, and has no Copy buttons',
-    !!pub && pub.first === LINE && pub.copies === 0 && pub.out && pub.back, pub);
+  ok('W2 Publish says first that nothing is posted, keeps Export on the row with Back to Writing, and has no Copy buttons',
+    !!pub && pub.first === LINE && pub.copies === 0 && pub.out && pub.back && pub.row, pub);
   await press('[data-pub-back]', 600);
 
   // ---- W3, This Project ----
@@ -131,8 +132,8 @@ await withHarness(async (app) => {
   await sleep(600);
   await frame('L-3b-export-this-project-word-machina-2560');
   ok('W3 This Project lists her Pages in order, the screenplay left out with its reason, and the head counts Pages and words',
-    J(picks.map((p) => p[0])) === J(['page', 'project']) && picks[1][1] === 'This Project' && pages.length === 3 && J(pages.map((p) => p.name)) === J(['The Ninth Boat', 'Low Tide', 'Harbour Scenes'])
-    && pages[0].on && pages[1].on && !pages[2].on && pages[2].off && pages[0].note === '3 Sections' && /Screenplay/.test(pages[2].note) && /^2 Pages · [\d,]+ Words$/.test(head || ''),
+    J(picks.map((p) => p[0])) === J(['page', 'project']) && picks[1][1] === 'This Project' && pages.length === 4 && J(pages.map((p) => p.name)) === J(['The Ninth Boat', 'Low Tide', 'Harbour Scenes', 'Nobody in Corrow agreed on what the ninth boat had carried home that winter.'])
+    && pages[0].on && pages[1].on && !pages[2].on && pages[2].off && pages[3].on && pages[0].note === '3 Sections' && /Screenplay/.test(pages[2].note) && /^3 Pages · [\d,]+ Words$/.test(head || ''),
     { picks, pages, head });
 
   // ---- W4, the file ----
@@ -142,9 +143,11 @@ await withHarness(async (app) => {
   const where = (s) => mdText.indexOf(s);
   await choose('docx', 500);
   const word = await download(() => press('[data-export-go]', 300));
-  ok('W4 the file holds every ticked Page under its name, in order, and no line of the screenplay',
+  ok('W4 the file holds every ticked Page under its name once, in order, a Page with no name under the start of its first line, and no line of the screenplay',
     md.name === 'The Salt Road.md' && /^# The Salt Road\n/.test(mdText) && where('## The Ninth Boat') > 0 && where('### Low Water') > where('## The Ninth Boat') && where('got nine both times') > where('### Low Water')
-    && where('### The Wall') > where('### The Second Count') && where('## Low Tide') > where('ninth boat came home') && where('went with them') > where('## Low Tide') && where('further than anyone') < 0 && word.name === 'The Salt Road.docx' && (word.buf?.length ?? 0) > 1000,
+    && where('### The Wall') > where('### The Second Count') && where('## Low Tide') > where('ninth boat came home') && where('went with them') > where('## Low Tide') && where('### Low Tide') < 0
+    && where('## Nobody in Corrow agreed on what the ninth boat had carried…') > where('went with them') && where('Some said salt.') > where('carried home that winter.')
+    && where('further than anyone') < 0 && word.name === 'The Salt Road.docx' && (word.buf?.length ?? 0) > 1000,
     { md: md.name, text: mdText.slice(0, 600), word: word.name });
 
   // ---- W5, a Page unticked ----
@@ -166,9 +169,9 @@ await withHarness(async (app) => {
   await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 900);
   await until("!!document.querySelector('[data-export-window]')", 'the window from Publish', 10000);
   await sleep(600);
-  const sp = await ev("(() => { const w = document.querySelector('[data-export-window]'); return { box: !!document.querySelector('.sprint-modal'), first: w?.querySelector('[data-export-first]')?.textContent.trim() ?? null, copies: w?.querySelectorAll('[data-export-copy]').length ?? 0 }; })()");
+  const sp = await ev("(() => { const w = document.querySelector('[data-export-window]'); const f = w?.querySelector('[data-export-first]'), h = w?.querySelector('.wz-export-ways h3'); return { box: !!document.querySelector('.sprint-modal'), first: f?.textContent.trim() ?? null, lined: !!f && !!h && Math.abs(f.getBoundingClientRect().left + parseFloat(getComputedStyle(f).paddingLeft) - h.getBoundingClientRect().left) < 2, copies: w?.querySelectorAll('[data-export-copy]').length ?? 0 }; })()");
   await frame('L-4-script-publish-machina-2560');
-  ok('W6 a screenplay\'s Publish opens the window at once, saying first that nothing is posted, with the two Copies', !!sp && !sp.box && sp.first === LINE && sp.copies === 2, sp);
+  ok('W6 a screenplay\'s Publish opens the window at once, saying first that nothing is posted, in line with the ways out, with the two Copies', !!sp && !sp.box && sp.first === LINE && sp.lined && sp.copies === 2, sp);
   ok('W7 a screenplay\'s Export says what it downloads', tipScript === 'Download PDF or Final Draft', { tipScript });
   await escape();
 
