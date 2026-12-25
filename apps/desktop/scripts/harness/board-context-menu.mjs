@@ -31,6 +31,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
 import { srcText } from '../global-css.mjs';
+import { rowMenu } from './one-list/doors.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(here, '..', '..', 'src');
@@ -420,6 +421,14 @@ const R = (app, sel) => app.evalJs(`(() => { const e = document.querySelector(${
 const pointIn = async (app, sel, fx = 0.3, fy = 0.3) => { const r = await R(app, sel); return r ? { x: Math.round(r.l + r.w * fx), y: Math.round(r.t + r.h * fy) } : null; };
 const mouse = (app, type, x, y, o = {}) => app.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse', ...o });
 const click = async (app, x, y) => { await app.mouseMove(x, y); await mouse(app, 'mousePressed', x, y); await mouse(app, 'mouseReleased', x, y); };
+// a Board goes to the Trash from its own row in Boards (the rail's Boards, the row's ⋯, Trash)
+const trashByRow = async (app, id) => {
+  await app.evalJs("(() => { if (!document.querySelector('[data-onelist]')) document.querySelector('[data-reorg-rail] [data-category=\"plan\"]')?.click(); return null; })()");
+  await sleep(800);
+  const got = await rowMenu(app, id);
+  await pick(app, 'Trash'); await sleep(350);
+  return got;
+};
 const rightClick = async (app, x, y) => {
   await app.mouseMove(x, y);
   await app.cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'right', buttons: 2, clickCount: 1, pointerType: 'mouse' });
@@ -446,7 +455,9 @@ await withHarness(async (app) => {
   await rightClick(app, pa.x, pa.y);
   const m1 = await menuItems(app); const mr = await R(app, '.wz-ctx');
   ok('K1: a right-click on a plain card opens the small menu AT the pointer with Delete only, and selects the card',
-    JSON.stringify(m1) === JSON.stringify(['Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
+    // PARKED (TRUST, Dec 25; the one right-click, piece G: every menu says each line, Trash at the foot), the old line verbatim:
+    //>JSON.stringify(m1) === JSON.stringify(['Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
+    JSON.stringify(m1) === JSON.stringify(['Open', '---', 'Write This', 'Connect to a Page', '---', 'Color', 'Copy', '---', 'Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
   const canvas1 = await canvasRect(app);
   ok('K4: the menu is an overlay - the canvas rect is identical with it open (page primacy)', JSON.stringify(canvas0) === JSON.stringify(canvas1), JSON.stringify({ canvas0, canvas1 }));
   await app.key('Escape'); await sleep(200);
@@ -475,7 +486,9 @@ await withHarness(async (app) => {
   const mg = await menuItems(app);
   // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
   //> ok('K3: a GROUPED card\'s menu leads with Ungroup, then a separator, then Delete', JSON.stringify(mg) === JSON.stringify(['Ungroup', '---', 'Delete']), JSON.stringify(mg));
-  ok('K3: a GROUPED card\'s menu leads with Ungroup, then a separator, then Trash', JSON.stringify(mg) === JSON.stringify(['Ungroup', '---', 'Trash']), JSON.stringify(mg));
+  // PARKED (TRUST, Dec 25; the one right-click, piece G: every menu says each line, Trash at the foot), the old line verbatim:
+  //>ok('K3: a GROUPED card\'s menu leads with Ungroup, then a separator, then Trash', JSON.stringify(mg) === JSON.stringify(['Ungroup', '---', 'Trash']), JSON.stringify(mg));
+  ok('K3 [one right-click]: a GROUPED card\'s menu has Ungroup, and Trash at the foot', mg.includes('Ungroup') && mg.at(-1) === 'Trash' && mg.at(-2) === '---', JSON.stringify(mg));
   await pick(app, 'Ungroup'); await sleep(300);
   const grouped = (await app.evalJs('window.wrizoBoard()')).filter((b) => b.groupId).length;
   ok('K3: Ungroup does its act - no card is grouped any more', grouped === 0, String(grouped));
@@ -484,7 +497,9 @@ await withHarness(async (app) => {
   const mp = await menuItems(app);
   // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
   //> ok('K3: a PORTED text card\'s menu leads with Edit copy, a separator, then Delete', JSON.stringify(mp) === JSON.stringify(['Edit copy', '---', 'Delete']), JSON.stringify(mp));
-  ok('K3: a PORTED text card\'s menu leads with Edit copy, a separator, then Trash', JSON.stringify(mp) === JSON.stringify(['Edit copy', '---', 'Trash']), JSON.stringify(mp));
+  // PARKED (TRUST, Dec 25; the one right-click, piece G: every menu says each line, Trash at the foot), the old line verbatim:
+  //>ok('K3: a PORTED text card\'s menu leads with Edit copy, a separator, then Trash', JSON.stringify(mp) === JSON.stringify(['Edit copy', '---', 'Trash']), JSON.stringify(mp));
+  ok('K3 [one right-click]: a PORTED text card\'s menu has Edit copy, and Trash at the foot', mp.includes('Edit copy') && mp.at(-1) === 'Trash' && mp.at(-2) === '---', JSON.stringify(mp));
   await app.key('Escape'); await sleep(200);
 
   // ============================================================ K5 / K6 / K7 the dialog, the tombstone, Ctrl+Z
@@ -568,7 +583,9 @@ await withHarness(async (app) => {
     //>ok('K10: a right-click on empty board offers New Card and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Delete board']), JSON.stringify(me));
     // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
     //> ok('K10 [plans-arbor successor]: a right-click on empty board offers New Card, Save as Preset and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Save as Preset', 'Delete board']), JSON.stringify(me));
-    ok('K10 [plans-arbor successor]: a right-click on empty board offers New Card, Save as Preset, then a line and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Save as Preset', '---', 'Delete board']), JSON.stringify(me));
+    // PARKED (TRUST, Dec 25; Fable, 2:51 am: Delete Board left the right-click; a Board goes to the Trash from its own row in Boards), the old line verbatim:
+    //>ok('K10 [plans-arbor successor]: a right-click on empty board offers New Card, Save as Preset, then a line and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Save as Preset', '---', 'Delete board']), JSON.stringify(me));
+    ok('K10 [one right-click]: a right-click on empty board offers Paste, New Card, Picture, A Page, From a Preset, a line, Save as Preset, and no delete', JSON.stringify(me) === JSON.stringify(['Paste', 'New Card', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(me));
     const before = (await liveIds(app)).length;
     await pick(app, 'New Card'); await sleep(450);
     const nc = (await app.evalJs('window.wrizoBoard()')).find((b) => b.kind === 'text' && !b.text && b.id !== undefined);
@@ -577,9 +594,13 @@ await withHarness(async (app) => {
     await app.key('Escape'); await sleep(500);
     ok('K10: closed while still empty, that card is discarded', (await liveIds(app)).length === before, String((await liveIds(app)).length));
     // K11
-    await rightClick(app, ep.x, ep.y); await pick(app, 'Delete board'); await sleep(350);
+    // PARKED (TRUST, Dec 25; Fable, 2:51 am: Delete Board left the right-click; a Board goes to the Trash from its own row in Boards), the old line verbatim:
+    //>await rightClick(app, ep.x, ep.y); await pick(app, 'Delete board'); await sleep(350);
+    await trashByRow(app, f.id);
     const db = await dialog(app);
-    ok('K11: Delete board asks "Send to Trash?" first', !!db && db.title === 'Send to Trash?', JSON.stringify(db));
+    // PARKED (TRUST, Dec 25; Fable, 2:51 am: Delete Board left the right-click; a Board goes to the Trash from its own row in Boards), the old line verbatim:
+    //>ok('K11: Delete board asks "Send to Trash?" first', !!db && db.title === 'Send to Trash?', JSON.stringify(db));
+    ok('K11 [its row]: Trash on the Board\'s row asks "Send to Trash?" first', !!db && db.title === 'Send to Trash?', JSON.stringify(db));
     await dlgClick(app, 'go'); await sleep(700);
     const row = await app.evalJs(`(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${JSON.stringify(f.id)}) || {})`);
     ok('K11: after Delete the board is soft-deleted (deletedAt stamped, its cards untouched) and the writer has LEFT it', !!row.deletedAt && (row.boxes || []).length === 6 && !(await app.evalJs("!!document.querySelector('.board-canvas')")), JSON.stringify({ deletedAt: row.deletedAt, n: (row.boxes || []).length }));
@@ -593,7 +614,9 @@ await withHarness(async (app) => {
       return null; })()`);
     if (!p16) ok('K16 fixture: an empty point on the board', false, 'none');
     else {
-      await rightClick(app, p16.x, p16.y); await pick(app, 'Delete board'); await sleep(350);
+      // PARKED (TRUST, Dec 25; Fable, 2:51 am: Delete Board left the right-click; a Board goes to the Trash from its own row in Boards), the old line verbatim:
+      //>await rightClick(app, p16.x, p16.y); await pick(app, 'Delete board'); await sleep(350);
+      await trashByRow(app, g.id);
       await dlgClick(app, 'go'); await sleep(700);
       await app.evalJs('window.wrizoFlushNow()');
       await app.goto('/trash');
@@ -776,7 +799,9 @@ await withHarness(async (app) => {
   //>else { await rightClick(app, fx.x, fx.y); ok('K15: Flux wears its own word - "Delete circuit"', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
   // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
   //> else { await rightClick(app, fx.x, fx.y); ok('K15 [flux successor]: Flux wears its own word, "Delete circuit", and has Save as Preset', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Save as Preset', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
-  else { await rightClick(app, fx.x, fx.y); ok('K15 [flux successor]: Flux wears its own word, "Delete circuit", and has Save as Preset', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Save as Preset', '---', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
+  // PARKED (TRUST, Dec 25; Fable, 2:51 am: Delete Board left the right-click; a Board goes to the Trash from its own row in Boards), the old line verbatim:
+  //>else { await rightClick(app, fx.x, fx.y); ok('K15 [flux successor]: Flux wears its own word, "Delete circuit", and has Save as Preset', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Save as Preset', '---', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
+  else { await rightClick(app, fx.x, fx.y); const got15 = await menuItems(app); ok('K15 [one right-click]: a Flux Board\'s menu offers New Card and Save as Preset, and no delete', JSON.stringify(got15) === JSON.stringify(['Paste', 'New Card', 'Picture', 'A Page', 'From a Preset', '---', 'Save as Preset']), JSON.stringify(got15)); }
 });
 
 // === PARKED - gated behind HARNESS_PARKED=1, skipped by default. First tenants: DELETE FOR GOOD (ledger 107) - three checks, each kept
