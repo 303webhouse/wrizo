@@ -1,0 +1,29 @@
+// The small drawings of the one right-click (TRUST; piece G): 18 px, the menu's own quiet ink, one stroke.
+import type { ReactNode } from 'react';
+import type { MenuIconName } from '../../store/contextMenu';
+
+const PATHS: Record<MenuIconName, ReactNode> = {
+  open: <><path d="M14 4h6v6" /><path d="M20 4l-9 9" /><path d="M18 14v5H5V6h5" /></>,
+  beside: <><path d="M4 5h16v14H4z" /><path d="M13 5v14" /></>,
+  restore: <><path d="M5 12a7 7 0 1 0 2-5" /><path d="M7 3v4h4" /></>,
+  edit: <path d="M5 19l4-1 10-10-3-3L6 15z" />,
+  card: <><path d="M4 6h16v12H4z" /><path d="M8 10h8M8 14h5" /></>,
+  copy: <><path d="M9 9h11v11H9z" /><path d="M15 9V4H4v11h5" /></>,
+  add: <><path d="M12 5v14M5 12h14" /></>,
+  preset: <path d="M7 4h10v16l-5-3-5 3z" />,
+  swatch: <><path d="M5 5h14v14H5z" /><path d="M5 14h14" /></>,
+  pin: <><path d="M9 4h6l-1 6 3 3H7l3-3z" /><path d="M12 13v7" /></>,
+  move: <><path d="M4 12h14" /><path d="M13 7l5 5-5 5" /></>,
+  folder: <path d="M3 7h7l2 2h9v10H3z" />,
+  light: <><circle cx="12" cy="12" r="4" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3" /></>,
+  trash: <><path d="M5 7h14" /><path d="M9 7V5h6v2" /><path d="M7 7l1 13h8l1-13" /></>,
+  cut: <><circle cx="7" cy="17" r="2.5" /><circle cx="17" cy="17" r="2.5" /><path d="M8.5 15L16 4M15.500 15L8 4" /></>,
+  paste: <><path d="M8 5H6v15h12V5h-2" /><path d="M9 3h6v4H9z" /></>,
+  person: <><circle cx="9" cy="9" r="3" /><path d="M3 19c1-4 11-4 12 0" /><circle cx="17" cy="10" r="2.4" /><path d="M16 15c3 0 4.5 1.5 5 4" /></>,
+  find: <><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></>,
+  section: <><path d="M4 7h16M4 17h16" /><path d="M4 12h3M10.5 12h3M17 12h3" /></>,
+};
+
+export const MenuIcon = ({ name }: { name?: MenuIconName }) => (
+  <svg className="wz-ctx-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{name ? PATHS[name] : null}</svg>
+);

@@ -336,6 +336,12 @@
   display:block; width:100%; text-align:left; padding:7px 14px; background:none; border:0; border-radius:0; cursor:pointer;
   font-family:var(--font-ui); font-size:13px; color:var(--text-mid);
 }
+/* ONE RIGHT-CLICK (TRUST; piece G): an icon and a word, a 36 px row, 15 px in the look's own letter; a quiet word or count at the end */
+.wz-ctx{ min-width:260px; }
+.wz-ctx .wz-ctx-item{ display:flex; align-items:center; gap:12px; min-height:36px; padding:0 16px; font-family:var(--font-contentLabel); font-size:15px; color:var(--text-hi); }
+.wz-ctx-icon{ flex:none; color:var(--text-mid); }
+.wz-ctx-word{ flex:1; min-width:0; }
+.wz-ctx-hint{ color:var(--text-low); font-size:13px; }
 .wz-ctx-item:hover, .wz-ctx-item:focus-visible{ color:var(--text-hi); background:var(--ink-800); outline:none; }
 /* icons before words (Dec 5): one line of drawn choices, and the Section menu's four moves; each names itself in the rail's pop-up, which stands over the menu */
 .wz-ctx-picks{ display:flex; align-items:center; gap:6px; padding:6px 14px; }

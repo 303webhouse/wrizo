@@ -2,11 +2,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useOpenContextMenu, closeContextMenu } from '../store/contextMenu';
 import { InkTip } from './ink/InkTip';
+import { useDeskLexicon } from '../store/deskLexicon';
+import { arrange, MENU_WORDS } from './menu/menuOrder';
+import { MenuIcon } from './menu/MenuIcon';
 
 // BOARD CONTEXT MENU - the menu itself: a small themed list at the pointer, kept inside the viewport. Mounted ONCE (App.tsx). It closes on a press anywhere outside it, on Esc, on scroll or resize, and
 // after a pick; Up/Down/Home/End move, Enter picks, and focus returns to where it was. Page primacy: it is an overlay (position:fixed in a portal) - it never moves or resizes anything beneath it.
 export function ContextMenuHost() {
   const menu = useOpenContextMenu();
+  const { t } = useDeskLexicon();
   const ref = useRef<HTMLDivElement | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -63,6 +67,7 @@ export function ContextMenuHost() {
   }, [menu]);
 
   if (!menu) return null;
+  const lines = arrange(menu.items, new Map(MENU_WORDS.map(([term, group, icon]) => [t(term), [group, icon] as const])));
   return createPortal(
     <><div
       ref={ref}
@@ -72,7 +77,7 @@ export function ContextMenuHost() {
       style={{ left: pos?.left ?? menu.x, top: pos?.top ?? menu.y, visibility: pos ? 'visible' : 'hidden' }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {menu.items.map((it, i) => (it === null
+      {lines.map(({ item: it, icon }, i) => (it === null
         ? <div key={`s${i}`} className="wz-ctx-sep" role="separator" />
         : 'picks' in it
         ? <div key={`p${i}`} className="wz-ctx-picks" role="group" aria-label={it.group}>
@@ -83,7 +88,7 @@ export function ContextMenuHost() {
                 onClick={() => { closeContextMenu(); p.onSelect(); }}>{p.mark ? <span aria-hidden="true">{p.mark}</span> : null}</button>
             ))}
           </div>
-        : <button key={`${i}-${it.label}`} type="button" role="menuitem" className="wz-ctx-item" disabled={it.disabled === true} aria-disabled={it.disabled === true ? 'true' : undefined} onClick={() => { if (it.disabled) return; closeContextMenu(); it.onSelect(); }}>{it.label}</button>))}
+        : <button key={`${i}-${it.label}`} type="button" role="menuitem" className="wz-ctx-item" disabled={it.disabled === true} aria-disabled={it.disabled === true ? 'true' : undefined} onClick={() => { if (it.disabled) return; closeContextMenu(); it.onSelect(); }}><MenuIcon name={icon} /><span className="wz-ctx-word">{it.label}</span>{it.hint ? <span className="wz-ctx-hint">{it.hint}</span> : null}</button>))}
     </div>
     <InkTip root={ref} /></>,
     document.body,
