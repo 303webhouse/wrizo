@@ -143,6 +143,12 @@
 }
 .board-box{ border-radius:0; box-sizing:border-box; touch-action:none; }
 .board-box[data-selected="true"]{ outline:2px solid var(--choice); outline-offset:1px; }
+/* the Card the keys stand on wears the look's own focus ring, never the choice's (TRUST; Fable, Dec 24) */
+.board-box:focus-visible{ outline:2px solid var(--accent-rest); outline-offset:3px; }
+.board-box[data-selected="true"]:focus-visible{ outline:2px solid var(--choice); outline-offset:1px; box-shadow:0 0 0 5px var(--accent-rest); }
+.board-trash-head{ display:flex; justify-content:flex-end; padding:2px 0 6px; }
+.board-trash-empty{ min-height:30px; padding:0 12px; background:none; border:1px solid var(--ink-border); color:var(--text-hi); font-family:var(--font-ui); cursor:pointer; }
+.board-trash-empty:disabled{ opacity:var(--off-mark); cursor:default; }
 .board-text{
   width:100%; height:100%; overflow:auto; padding:6px 8px; box-sizing:border-box;
   border:1px solid var(--card-hairline); border-radius:0; background:var(--card-stock);

@@ -9,7 +9,7 @@ import { openContextMenu, type ContextMenuItem } from '../store/contextMenu';
 import { requestDelete } from '../store/deleteGate';
 import { publishBoardSnapshot, registerBoardActions } from '../store/boardSelection';
 import { getResumeTarget } from '../store/resume';
-import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, useMemo, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { DRAWER_MIN, closeDrawer, useStandingHands } from '../store/menusDrawers';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -140,7 +140,7 @@ import { cardTypeStyle, ensureFaceLoaded } from '../store/fontRoster';
 import { SIZE_DEFAULT } from '../store/fontSize';
 
 import { registerFlush } from '../store/flushRegistry';
-import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, ADD_CARD_GAP, NEW_CARD_W, NEW_CARD_H, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
+import { AUTOSAVE_MS, LONG_PRESS_MS, MOUSE_DRAG_THRESHOLD, TOUCH_CANCEL_THRESHOLD, MIN_TEXT_W, MIN_INK_W, MIN_TEXT_H, MIN_PIN_W, MIN_PIN_H, MEASURE_TOLERANCE_PX, naturalPx, VIEWPORT_MIN_PX, CANVAS_MIN_W, BOARD_MAX_Y, BOARD_BREATHING_ROOM, resizedAsDrawn, ADD_CARD_GAP, NEW_CARD_W, NEW_CARD_H, groupMembers, maxBottom, boxesOverlap, notecardExcerpt } from './board/geometry';
 import { BoardInkBox, BoardPinBox, BoardTextBox } from './board/BoardBoxes';
 import { BoardCardPopup } from './board/BoardCardPopup';
 import { CardFacts, CardKindPanel, CardFace, faceKind } from '../reorg/CardFields';
@@ -161,6 +161,7 @@ import { useRailLinkDrag } from './board/useRailLinkDrag';
 import { useBoardGestures } from './board/useBoardGestures';
 import { useBoardKeys } from './board/useBoardKeys';
 import type { LastAction } from './board/geometry';
+import { isArrow, moved, nearest, sized, tabStop, type Arrow } from './board/cardKeys';
 // FLUX3 S1 - the Schema Live view's two mount points (src/flux3/): the layer and readouts in the board frame, a node record on each card; both render only under ?flux3=1 in Flux
 import { FLUX3 } from '../flux3/flag';
 import { REORG } from '../reorg/flag';
@@ -496,15 +497,18 @@ export function BoardEditor({ id }: { id: string }) {
   const popupBoxIdRef = useRef(popupBoxId);
   const { traced, tracedRef, toggleTrace } = useTraceOver(id);
   popupBoxIdRef.current = popupBoxId;
+  // SUPERSEDED IN PART (TRUST; Fable, Dec 24, 8:35 pm): a Card takes the focus now, and the key asks it first, then the choice.
   // THE MENU KEY ON A SELECTED CARD (Nick, Dec 1, "defaults"; Fable, Dec 1 10:19 pm: "the menu key opens the SELECTED card's menu"): a card cannot take the focus, so the key reads the selection. The menu key and Shift+F10 open the
   // card's menu (the same list as its right-click and its three dots) beside the card; while a card's own pop-up is open, or she is typing in a field, the key is left alone.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')) return;
       if (popupBoxIdRef.current || (e.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
-      const sel = selectedIdRef.current;
+      const stood = (e.target as HTMLElement | null)?.closest?.('.board-box')?.getAttribute('data-box-id') ?? null;
+      const sel = stood ?? selectedIdRef.current;
       const el = sel ? canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${sel}"]`) : null;
       if (!sel || !el) return;
+      if (stood && stood !== selectedIdRef.current) setSelectedId(stood);
       const r = el.getBoundingClientRect();
       e.preventDefault(); e.stopPropagation();
       ctxActionsRef.current.card(r.left + 12, r.bottom, sel);
@@ -1270,6 +1274,8 @@ export function BoardEditor({ id }: { id: string }) {
     && !(b.kind === 'page-pin' && b.onCanvas === false));
   const connections = boxes.filter(b => b.kind === 'connection');
   const sorted = visibleBoxes.slice().sort((a, b) => a.z - b.z);
+  const forKeys = sorted.filter((b) => b.kind !== 'connection' && b.kind !== 'board-meta' && !dimmed?.has(b.id));
+  const stopId = tabStop(forKeys, selectedId, stood);
 
   // BG1 S1 — the board's beginnings. One door table, read per mode; the row
   // itself is BeginningsRow.tsx, shared with the page (S3's "one grammar").
@@ -1325,6 +1331,39 @@ export function BoardEditor({ id }: { id: string }) {
   };
 
   // the card menu leads with the conditional actions (Ungroup, Edit copy, Restore, Pin to a Board…), then a separator and Delete; a right-click on empty board offers New Card and Delete board [BoardEditor §48]
+  // THE BOARD WITHOUT A MOUSE (TRUST; Fable, Dec 24, 8:35 pm; components/board/cardKeys.ts). Tab stops once, on the Card she last stood on; the arrows go to the nearest; Enter opens, Space chooses,
+  // Delete sends to the Trash (in the Trash, deletes for good, asking), Escape lets go; Alt with the arrows moves a step and Alt+Shift sizes it, a run of steps being one Undo. The menu key is above.
+  const [stood, setStood] = useState<string | null>(null);
+  const keyRun = useRef<{ key: string; at: number; action: LastAction } | null>(null);
+  const stepCard = (box: Box, key: Arrow, size: boolean) => {
+    if (pageWidthPx <= 0 || (size && box.groupId)) return;
+    const unit = 8 / pageWidthPx, dx = key === 'ArrowLeft' ? -unit : key === 'ArrowRight' ? unit : 0, dy = key === 'ArrowUp' ? -unit : key === 'ArrowDown' ? unit : 0;
+    const ids = !size && box.groupId ? new Set(boxesRef.current.filter((b) => b.groupId === box.groupId).map((b) => b.id)) : new Set([box.id]);
+    const now = new Date().toISOString();
+    const next = !size ? moved(boxesRef.current, ids, dx, dy, now, BOARD_MAX_Y - BOARD_BREATHING_ROOM)
+      : box.kind === 'text' && !drawnShape(box) ? sized(boxesRef.current, box.id, dx, dy, now, MIN_TEXT_W, MIN_TEXT_H)
+        : boxesRef.current.map((b) => (b.id === box.id ? { ...resizedAsDrawn(b, dx, dy, b.kind === 'page-pin' ? b.h / b.w : null), sizedByHand: true, updatedAt: now } : b));
+    const run = `${size ? 'size' : 'move'} ${box.id}`, at = Date.now(), was = keyRun.current;
+    if (!(was && was.key === run && at - was.at < 1500 && was.action === lastActionRef.current)) snapshot([...ids], size ? ['w', 'h', 'sizedByHand'] : ['x', 'y'], undefined, true);
+    keyRun.current = { key: run, at, action: lastActionRef.current };
+    setBoxes(next);
+  };
+  const onCardKey = (e: ReactKeyboardEvent<HTMLDivElement>, box: Box, among: readonly Box[]) => {
+    if (e.target !== e.currentTarget || popupBoxIdRef.current || threadArmedFromRef.current != null || e.ctrlKey || e.metaKey) return;
+    const mine = () => { e.preventDefault(); e.stopPropagation(); };
+    if (e.altKey) { if (isArrow(e.key)) { mine(); if (!isSystemBoard || systemKind === 'trash') stepCard(box, e.key, e.shiftKey); } return; }
+    if (e.shiftKey) return;
+    if (isArrow(e.key)) { mine(); const to = nearest(among, box, e.key); if (to) canvasRef.current?.querySelector<HTMLElement>(`.board-box[data-box-id="${to.id}"]`)?.focus(); return; }
+    if (e.key === 'Enter') { mine(); openCard(box); return; }
+    if (e.key === ' ') { mine(); setSelectedId(box.id); return; }
+    if (e.key === 'Escape') { mine(); if (selectedIdRef.current) setSelectedId(null); else e.currentTarget.blur(); return; }
+    if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+    mine();
+    if (!isSystemBoard) { setSelectedId(box.id); requestAnimationFrame(() => removeSelectedRef.current()); }
+    else if (systemKind === 'trash' && box.trashedFrom) requestDelete(() => { purgeDeletedBox(box.trashedFrom!.boardId, box.trashedFrom!.boxId); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true });
+    else if (systemKind === 'trash' && box.kind === 'page-pin' && box.entryId) requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true });
+  };
+
   const openCardMenu = (x: number, y: number, boxId: string) => {
     const box = boxesRef.current.find(b => b.id === boxId);
     if (!box || box.kind === 'connection' || box.kind === 'board-meta') return;
@@ -1354,17 +1393,22 @@ export function BoardEditor({ id }: { id: string }) {
     if (purgeablePage) items.push({ label: t('ctxDelete'), onSelect: () => requestDelete(() => { purgeEntry(box.entryId!); setSelectedId(null); flushNow(); }, { title: t('deleteDialogPurgeTitle'), always: true }) });
     openContextMenu(x, y, items);
   };
+  const emptyTrashAsk = () => {
+    const n = getDeletedEntries().length + getTrashedCards().length;
+    const asked = n === 1 ? t('emptyTrashQuestionOne') : t('emptyTrashQuestionMany').replace('{n}', String(n));
+    // until she has been told that her Journal's Pages came here, the question names them
+    const moved = journalMove();
+    const hers = moved && !moved.told ? moved.count : 0;
+    const title = hers === 0 ? asked : `${asked} ${hers === 1 ? t('emptyTrashJournalOne') : t('emptyTrashJournalMany').replace('{n}', String(hers))}`;
+    return { n, ask: () => requestDelete(() => { emptyTrash(); setSelectedId(null); flushNow(); }, { title, always: true }) };
+  };
+
   const openBoardMenu = (x: number, y: number) => {
     // DELETE FOR GOOD: Trash's own menu - Empty Trash, naming the count, always asking; greyed while Trash is empty. Every other built-in
     // place keeps no board menu, as before.
     if (systemKind === 'trash') {
-      const n = getDeletedEntries().length + getTrashedCards().length;
-      const asked = n === 1 ? t('emptyTrashQuestionOne') : t('emptyTrashQuestionMany').replace('{n}', String(n));
-      // until she has been told that her Journal's Pages came here, the question names them
-      const moved = journalMove();
-      const hers = moved && !moved.told ? moved.count : 0;
-      const title = hers === 0 ? asked : `${asked} ${hers === 1 ? t('emptyTrashJournalOne') : t('emptyTrashJournalMany').replace('{n}', String(hers))}`;
-      openContextMenu(x, y, [{ label: t('ctxEmptyTrash'), disabled: n === 0, onSelect: () => requestDelete(() => { emptyTrash(); setSelectedId(null); flushNow(); }, { title, always: true }) }]);
+      const { n, ask } = emptyTrashAsk();
+      openContextMenu(x, y, [{ label: t('ctxEmptyTrash'), disabled: n === 0, onSelect: ask }]);
       return;
     }
     if (isSystemBoard) return;
@@ -1492,6 +1536,7 @@ export function BoardEditor({ id }: { id: string }) {
         </svg>,
         document.body,
       )}
+      {systemKind === 'trash' && (() => { const { n, ask } = emptyTrashAsk(); return (<div className="board-trash-head"><button type="button" className="board-trash-empty" data-empty-trash="" disabled={n === 0} onClick={ask}>{t('ctxEmptyTrash')}</button></div>); })()}
       <div ref={wrapRef} className="board-canvas-wrap" {...pictureDrop} style={{ overflow: 'auto', maxHeight: availHeightPx != null ? availHeightPx : '78vh', border: '1px solid var(--ink-border)' }}>
         <div
           ref={canvasRef}
@@ -1650,8 +1695,8 @@ export function BoardEditor({ id }: { id: string }) {
           if (place && sign) return (
             <div key={box.id} className="board-box wz-place" data-box-id={box.id} data-kind={box.kind} data-sign={sign.kind} data-selected={selected ? 'true' : 'false'}
               data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined} data-target={isTarget || isFlashB ? 'true' : 'false'} data-peer={isPeer ? 'true' : 'false'}
-              tabIndex={0} role="button" aria-label={sign.size ? `${sign.name}, ${sign.size}` : sign.name}
-              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); openCard(box); } }}
+              tabIndex={box.id === stopId ? 0 : -1} role="button" aria-label={sign.size ? `${sign.name}, ${sign.size}` : sign.name}
+              onKeyDown={(e) => onCardKey(e, box, forKeys)} onFocus={(e) => { if (e.target === e.currentTarget) setStood(box.id); }}
               style={{ position: 'absolute', ...signBox(sign, box, pageWidthPx, boardZoomNow), zIndex: box.z }}>
               <Suspense fallback={null}><PlaceSign place={place} zoom={boardZoomNow} look={lookInForce(mapLand.tried ?? mapLand.look, theme)} view={mapLand.view} /></Suspense>
               <span className="board-tcircle" data-solid={circleSolid ? 'true' : 'false'} aria-hidden="true" />
@@ -1661,6 +1706,9 @@ export function BoardEditor({ id }: { id: string }) {
             <div
               key={box.id}
               className="board-box"
+              tabIndex={box.id === stopId ? 0 : -1}
+              onKeyDown={(e) => onCardKey(e, box, forKeys)}
+              onFocus={(e) => { if (e.target === e.currentTarget) setStood(box.id); }}
               data-box-id={box.id}
               data-filtered-out={dimmed?.has(box.id) ? 'true' : undefined}
               data-sheet={sheetOf(box) ?? undefined}
