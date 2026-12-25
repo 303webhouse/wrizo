@@ -20,7 +20,7 @@
 /* the foot: two rows that open where they stand */
 .wz-fb-foot{ margin-top:auto; padding-top:24px; }
 .wz-fb-foot-row{ border-top:1px solid var(--ink-border, rgba(127,127,127,.25)); }
-.wz-fb-foot-head{ display:flex; align-items:center; gap:10px; width:100%; min-height:calc(36px + 8px * var(--wz-t, 0)); padding:0 4px; background:none; border:0; color:var(--text-hi); font:inherit; cursor:pointer; text-align:left; }
+.wz-fb-foot-head{ display:flex; align-items:center; gap:10px; width:100%; min-height:calc(36px + 8px * var(--wz-t, 0)); padding:0; background:none; border:0; color:var(--text-hi); font:inherit; cursor:pointer; text-align:left; }   /* flush with every other head's left edge (back-drawn BD2) */
 .wz-fb-foot-head:hover, .wz-fb-foot-head:focus-visible{ background:var(--hover-wash, rgba(127,127,127,.16)); outline:none; }
 .wz-fb-foot-sub{ margin-left:auto; color:var(--text-mid); font-size:var(--sz-menu-label, 12px); }
 .wz-fb-chev{ width:12px; color:var(--text-mid); }
@@ -75,3 +75,4 @@
   .wz-fb-body .wz-tutor-convo-row{ max-width:100%; box-sizing:border-box; }
   .wz-fb-body .wz-tutor-convo-input{ min-width:0; }
 }
+:root:not([data-theme='nomad']) .wz-tutor-panel:not(#_) .wz-fb-foot-body .wz-lens-head{ padding-left:0; }   /* flush with every other head's left edge (back-drawn BD2) */
