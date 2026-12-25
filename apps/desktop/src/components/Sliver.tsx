@@ -4,7 +4,7 @@ import { setFlourishOff, setThemeTracker, themeTrackerOn, useFlourish } from '..
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { useTheme, type ThemeId } from '../store/theme';
 import { TypeControl, type TypeControlProps } from './TypeControl';
-import { requestOpen, noteClosed, registerDrawer, registerOpener } from '../store/menusDrawers';
+import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
 import { useWritingSettings, setWritingSettings } from '../store/writingSettings';
 import type { ProgressMetric, FadeDepth, ProgressStyle } from '../store/writingSettings';
 import { useWritingGoal, useSavedWritingGoal, setWritingGoal, goalCount, goalFraction, DEFAULT_GOAL_LINES, type WritingGoal, type GoalUnit } from '../store/writingGoal';
@@ -423,6 +423,18 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         label: t('reorgFrontLabel'),
       }
     : undefined;
+  // openMenuAt (store/menusDrawers.ts): the row as it stands on this surface, at the tab asked for; a tab that is not here, or is greyed, opens nothing
+  const rowNow = useRef<DrawerTabsConfig<string> | undefined>();
+  rowNow.current = (frontTabs ?? arborTabs ?? sideTabs) as DrawerTabsConfig<string> | undefined;
+  const quietNow = useRef(wired);
+  quietNow.current = wired;
+  useEffect(() => registerTabOpener('tools', (id) => {
+    const row = rowNow.current, item = row?.items.find((i) => i.id === id);
+    if (quietNow.current || !row || !item || item.disabled || item.locked) return false;
+    if (row.value !== id) row.onChange(id);
+    setOpen(true);
+    return true;
+  }), []);
 
   return (
     // data-menus-dock / data-menus-handle are behaviour-free contract markers the menus probe binds to, so it keeps testing the invariant if class names change [Sliver §10]

@@ -122,6 +122,23 @@ export function openDrawerNow(id: DrawerId): boolean {
   return true;
 }
 
+// ONE WAY TO OPEN A SIDE MENU AT A TAB (Fable, Dec 25, 1:58 am: "one function that opens a side menu at a named tab"). A tab is asked for by the word she reads on it, whichever side it stands on. Each menu says
+// how it opens at one (Sliver.tsx, Tutor.tsx). False when this surface has no such tab: nothing opens, nothing is faked. page-edge-dec25.mjs E9
+export type MenuTab = 'text' | 'names' | 'ink' | 'figures' | 'sections' | 'plan' | 'notes' | 'feedback' | 'export';
+const TAB_OF: Record<MenuTab, { side: 'tools' | 'tutor'; id: string }> = {
+  text: { side: 'tools', id: 'text' }, names: { side: 'tools', id: 'names' }, ink: { side: 'tools', id: 'ink' }, figures: { side: 'tools', id: 'figures' }, sections: { side: 'tools', id: 'parts' },
+  plan: { side: 'tutor', id: 'plan' }, notes: { side: 'tutor', id: 'links' }, feedback: { side: 'tutor', id: 'tutor' }, export: { side: 'tutor', id: 'export' },
+};
+const tabOpeners = new Map<DrawerId, (id: string) => boolean>();
+export function registerTabOpener(id: 'tools' | 'tutor', open: (tab: string) => boolean): () => void {
+  tabOpeners.set(id, open);
+  return () => { if (tabOpeners.get(id) === open) tabOpeners.delete(id); };
+}
+export function openMenuAt(tab: MenuTab): boolean {
+  const at = TAB_OF[tab];
+  return tabOpeners.get(at.side)?.(at.id) ?? false;
+}
+
 // #133 - on a small screen the page takes most of the width, so one side panel stands at a time: a rail pop-out, the Front menu or the Back menu. Prose page only: the board and the screenplay keep their own sizing [menusDrawers §11]
 const onePanel = (): boolean => typeof window !== 'undefined' && onePanelAt(window.innerWidth) && !!menusStage()?.classList.contains('desk-frame-stage--prose');
 function closeOthers(keep: DrawerId): DrawerId | null {

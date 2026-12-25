@@ -66,7 +66,7 @@ import { SprintFeedback } from '../reorg/backMenu/SprintFeedback';
 import { SearchMenu } from '../reorg/search/SearchMenu';
 import { SearchField } from '../reorg/search/SearchField';
 import { noteWasOpen, restoreAfterSearch, useSearch } from '../reorg/search/searchStore';
-import { requestOpen, noteClosed, registerDrawer, registerOpener } from '../store/menusDrawers';
+import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
 import { DRAWER_MIN, fadeLeftMs, menusOpenInward } from '../store/menusDrawers';
 import { onePanelAt } from '../store/pageScale';
 import { menuWidthFor } from '../store/sizeAt';
@@ -1043,6 +1043,19 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     onChange: setRightTab,
     label: rowName,
   };
+
+  // openMenuAt (store/menusDrawers.ts): the row as it stands on this surface, at the tab asked for; a tab that is not here, or is locked, opens nothing
+  const rowNow = useRef<DrawerTabsConfig<string>>();
+  rowNow.current = ((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>;
+  const quietNow = useRef(wired);
+  quietNow.current = wired;
+  useEffect(() => registerTabOpener('tutor', (id) => {
+    const row = rowNow.current, item = row?.items.find((i) => i.id === id);
+    if (quietNow.current || !row || !item || item.disabled || item.locked) return false;
+    if (row.value !== id) row.onChange(id);
+    setOpen(true);
+    return true;
+  }), []);
 
   const marksCard = marksHere ? <MarksList t={t} entryId={entry.id} onGo={(id) => navigate(`/page/${id}`)} /> : null;
   // READ ALOUD (TRUST, Dec 24; reorg/ReadAloudMark.tsx): a loudspeaker at the head of Feedback on a Page in Draft or Revise (a screenplay: Table Read); it uses no AI, and is not offered on a Board
