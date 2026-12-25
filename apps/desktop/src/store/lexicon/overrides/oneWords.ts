@@ -234,7 +234,12 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   reorgReplaceInDoc: 'in this Page',
   reorgReplaceAll: 'Replace all {n} in this Page',
   reorgReplacedMany: 'Replaced {n} in this Page: “{q}” is now “{with}”.',
-  plainTrackerSwitch: { f: 'Use the theme\'s meter' },
+  // ONE SET OF WORDS IN SETTINGS (Fable, Dec 25, 12:31: "Goal, Progress Bars, Use the Theme's Progress Tracker", in every look; the approved notice keeps its own words, letter for letter). Was:
+  //> plainTrackerSwitch: { f: 'Use the theme\'s meter' },
+  plainTrackerSwitch: 'Use the Theme\'s Progress Tracker',
+  reorgProgressBars: 'Progress Bars',
+  reorgSessionGoal: 'Goal',
+  goalLabel: 'Goal',
   reorgDefaults: 'Page Defaults',
   reorgTypewriter: 'Typewriter mode',
   reorgNoProjectHeading: 'Writing on the Shelf',
