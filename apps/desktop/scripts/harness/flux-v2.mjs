@@ -190,6 +190,8 @@ const KEEP = {
   ...Object.fromEntries('menuSectionFromHere menuConnectPage findPageSettings findNewBoard findNewPage findPages findPageNotes findPageFoot nwBoard settingsSendCopyNote settingsHeadPages fbOnPage fbOwn exportProjectHeadOne exportProjectHead exportProjectOf exportProjectSections exportProjectScript exportProjectSettings exportTickAllPages'.split(' ').map((id) => [id, 'the new menus: one set of words in every theme'])),
   // THE NEW WINDOW (PRESETS-B, Dec 25; the menu review, piece F): it stands in Flux too, and its Board tile says Board in every theme, the one set of words (oneWords.ts, Nick, Nov 30)
   nwBoard: 'the New window\'s Board tile: Board, in the one set of words in every theme',
+  // THE ONE LIST (FIX, piece E; Fable, Dec 25, 5:30 am: its eleven words): Page, Board and Shelf in every theme, the one set of words
+  ...Object.fromEntries('olFind olOnShelf olPage olPages olPageOne olPageMany olBoard olBoards olBoardOne olBoardMany olShelf'.split(' ').map((id) => [id, 'the one list: one set of words in every theme'])),
 };
 const FORBID = /\b(boards?|pages?|links?|grafts?|grafted|shelf|schematics?|drawers?|journals?|settings|themes?|tutor|sections?|binder)\b/i;
 function deskIdsFromSource() {

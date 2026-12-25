@@ -286,7 +286,7 @@ await withHarness(async (app) => {
   await wake('[data-reorg-rail] [data-category="reorg-docs"]');
   await press('[data-reorg-rail] [data-category="reorg-docs"]', 800);
   //> await until("!!document.querySelector('[data-page-acts]')", 'the Pages pop-out', 8000);
-  await until("!!document.querySelector('[data-onelist]')", 'the Pages pop-out', 8000);
+  await until("!!document.querySelector('[data-onelist], [data-page-acts]')", 'the Pages pop-out', 8000);
   //> const acts = await ev("[...document.querySelectorAll('[data-page-acts] [data-page-act]')].map((b) => [b.getAttribute('data-page-act'), b.getAttribute('title')])");
   const acts = (await pageActs(app)).map((a) => [a, a === 'export' ? 'Export' : null]);
   await frame('export-pages-menu-machina-2560');
