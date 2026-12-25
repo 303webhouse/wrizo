@@ -161,7 +161,9 @@ await withHarness(async (app) => {
   //>ok('K9 what stays words reads as before', wordy.studio.join() === 'Studio' && wordy.rows.join() === 'Brushes,Colour,Shapes,Frames,Lettering' && wordy.exportDoor.join() === 'Export' && wordy.papers.join() === 'As shown,On white,No background' && wordy.kinds.join() === 'PNG,PDF,SVG', wordy);
   // PARKED (chat 1 on Fable's word, Dec 25, L118: the Guides row is the sixth). As it stood:
   //>ok('K9 what stays words reads as before', wordy.studio.join() === 'Studio' && wordy.rows.join() === 'Brushes,Color,Shapes,Frames,Lettering' && wordy.exportDoor.join() === 'Export' && wordy.papers.join() === 'As shown,On white,No background' && wordy.kinds.join() === 'PNG,PDF,SVG', wordy);
-  ok('K9 what stays words reads as before', wordy.studio.join() === 'Studio' && wordy.rows.join() === 'Brushes,Color,Shapes,Frames,Lettering,Guides' && wordy.exportDoor.join() === 'Export' && wordy.papers.join() === 'As shown,On white,No background' && wordy.kinds.join() === 'PNG,PDF,SVG', wordy);
+  // PARKED (INK, Dec 25: the rows in their new order). As it stood, verbatim:
+  //> ok('K9 what stays words reads as before', wordy.studio.join() === 'Studio' && wordy.rows.join() === 'Brushes,Color,Shapes,Frames,Lettering,Guides' && wordy.exportDoor.join() === 'Export' && wordy.papers.join() === 'As shown,On white,No background' && wordy.kinds.join() === 'PNG,PDF,SVG', wordy);
+  ok('K9 what stays words reads as before', wordy.studio.join() === 'Studio' && wordy.rows.join() === 'Shapes,Frames,Lettering,Guides,Brushes,Color' && wordy.exportDoor.join() === 'Export' && wordy.papers.join() === 'As shown,On white,No background' && wordy.kinds.join() === 'PNG,PDF,SVG', wordy);
 
   const themes = [];
   for (const theme of ['flux', 'machina', 'plateau']) {

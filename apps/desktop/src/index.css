@@ -102,6 +102,7 @@
 @import './styles/59-lists-box.css';
 @import './styles/60-board-cards.css';
 @import './styles/61-back-drawn.css';
+@import './styles/70-page-edge.css';
 @import './styles/62-where-said.css';
 @import './styles/57-script-elements.css';
 @import './styles/58-export-window.css';
@@ -120,3 +121,7 @@
 @import './styles/66-dictate.css';
 @import './styles/68-story-docs.css';
 @import './styles/63-one-list.css';
+@import './styles/68-text-menu.css';
+@import './styles/70-rail-foot.css';
+@import './styles/71-menus-together.css';
+@import './styles/68-feedback-home.css';

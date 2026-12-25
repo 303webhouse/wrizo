@@ -138,7 +138,9 @@ async function ask(app, theme, tag) {
 //   ok('A3: "I Agree" takes the ask away and saves version 5 with nothing sent; her next Send leaves once' + tag, agreed.gone && agreed.version === '5' && agreed.sent.length === 0 && agreed.box === 'What should I keep?' && J(after) === J(['chat']), { agreed, after });
   ok('A3: "I Agree" takes the ask away and saves version 6 with nothing sent; her next Send leaves once' + tag, agreed.gone && agreed.version === NOW && agreed.sent.length === 0 && agreed.box === 'What should I keep?' && J(after) === J(['chat']), { agreed, after });
   const later = await made(app, PANEL, INPUT);
-  ok('A5: "Replies are made by AI." stands under the Ask box, in view, before she agrees and after' + tag, asMade(before) && asMade(later), { before, later });
+// PARKED (menus piece D, Dec 25; Fable, 1:42 am: the line leaves the resting menu, "the AI letters already say the first"). It stays under a reply, which the provider's terms (8.1) ask. The old line, verbatim:
+//  ok('A5: "Replies are made by AI." stands under the Ask box, in view, before she agrees and after' + tag, asMade(before) && asMade(later), { before, later });
+  ok('A5: "Replies are made by AI." is not on the resting menu and stands under the reply, in view' + tag, before === null && asMade(later), { before, later });
 
   await app.reload();
   await openTutor(app);

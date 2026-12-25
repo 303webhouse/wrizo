@@ -29,7 +29,9 @@
   };
 
   const paper = () => (q('.mode-page') ? q('.mode-page').getAttribute('data-instrument') : null);
-  const rows = () => all('.wz-ink-studio-body [data-ink-row]').map((b) => b.getAttribute('data-ink-row'));
+  // PARKED (INK, Dec 25: the rows she draws with stand above the Studio). As it stood, verbatim:
+  //> const rows = () => all('.wz-ink-studio-body [data-ink-row]').map((b) => b.getAttribute('data-ink-row'));
+  const rows = () => all('.wz-ink-tab [data-ink-row]').map((x) => x.getAttribute('data-ink-row'));
 
   /** P1-P8: the Page in BUILD and EDIT. Expects a BUILD page with words, drawer out. */
   const pageSet = async (id) => {
@@ -54,8 +56,11 @@
     // PARKED - SUPERSEDED by VISUAL 2.4 (Dec 3: Studio has a third built row, Shapes). The original, verbatim:
     // ok('P3: Studio on a Page holds only built rows of the short set (Brushes, Colour) and the "Draw on a Board" door at its foot; no Effects, Frames, Pictures, Layers or Guides',
     //   J(rows()) === J(['brushes', 'colour']) && !!door && /^Draw on a Board/.test(text(door)) && door === q('.wz-ink-studio-body').lastElementChild && !/effects|frames|pictures|layers|guides|shapes|lettering|select|export/i.test(bodyText), { rows: rows(), bodyText });
-    ok('P3 [successor, 2.4]: Studio on a Page holds only built rows of the short set (Brushes, Colour, Shapes) and the "Draw on a Board" door at its foot; no Effects, Frames, Pictures, Layers or Guides',
-      J(rows()) === J(['brushes', 'colour', 'shapes']) && !!door && /^Draw on a Board/.test(text(door)) && door === q('.wz-ink-studio-body').lastElementChild && !/effects|frames|pictures|layers|guides|lettering|select|export/i.test(bodyText), { rows: rows(), bodyText });
+    // PARKED (INK, Dec 25: Shapes left the Studio for the rows under the face). As it stood, verbatim:
+    //> ok('P3 [successor, 2.4]: Studio on a Page holds only built rows of the short set (Brushes, Colour, Shapes) and the "Draw on a Board" door at its foot; no Effects, Frames, Pictures, Layers or Guides',
+      //> J(rows()) === J(['brushes', 'colour', 'shapes']) && !!door && /^Draw on a Board/.test(text(door)) && door === q('.wz-ink-studio-body').lastElementChild && !/effects|frames|pictures|layers|guides|lettering|select|export/i.test(bodyText), { rows: rows(), bodyText });
+    ok('P3 [successor, piece N]: a Page\'s INK tab holds only built rows (Shapes, then the Studio\'s Brushes and Colour) and the "Draw on a Board" door at the Studio\'s foot; no Effects, Frames, Pictures, Layers or Guides',
+      J(rows()) === J(['shapes', 'brushes', 'colour']) && !!door && /^Draw on a Board/.test(text(door)) && door === q('.wz-ink-studio-body').lastElementChild && !/effects|frames|pictures|layers|guides|lettering|select|export/i.test(bodyText), { rows: rows(), bodyText });
     await v().openRow('brushes');
     ok('P4: with a row open the door folds away with the other rows', !q('.wz-ink-studio-body .wz-ink-door') && J(rows()) === J(['brushes']), { rows: rows() });
     await v().setStudio(false);

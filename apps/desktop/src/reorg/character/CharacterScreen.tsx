@@ -37,26 +37,16 @@ import { takeFirstName } from '../../store/storyBibleStore';
 import CastLine from './CastLine';
 import { arrive, goBack, type Seed } from './arrive';
 import { characterPath, fromCharacter, goingIn, screenOn, stageOf, takeSeed, waitBeside } from './door';
-import { figureNumbers } from '../../store/keptPerson';
-import { fresh, fromNumbers } from '../../studio/person3d/numbers';
 import { useTheme } from '../../store/theme';
 
 const PersonFollow = lazy(() => import('../../studio/map/follow/PersonFollow'));
 const PeopleTray = lazy(() => import('../../studio/people/PeopleTray').catch(() => ({ default: (_: { t: (k: DeskTermId) => string; active: boolean; onShut: () => void }): null => null })));
-// PEOPLE IN 3D (INK): its window, its drawing code and its shapes are fetched only when she presses In 3D… or meets somebody who has one
-const PersonWindow = lazy(() => import('../../studio/person3d/PersonWindow'));
-let threeD: boolean | null = null;
-// a computer that cannot draw it has no mark, and the initial stands (asked once)
-/** PEOPLE IN 3D ARE ON THE SHELF (Nick, Dec 24, 11:36 pm): no mark, no window, nothing of it fetched. The pieces themselves leave the app in a release of their own. */
-const PEOPLE_IN_3D: boolean = false;
-const canDraw3d = (): boolean => (threeD ??= (() => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c; } catch { return false; } })());
 const SAVE_MS = 600;
 const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
 const typing = (t: EventTarget | null): boolean => !!(t as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"]');
 
 const BackMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>;
 const SilMark = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6" r="3" /><path d="M8.6 11h6.8l1.4 5h-2.2l-.6 5h-4l-.6-5H7.2z" /></svg>;
-const CubeMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z" /><path d="M4 7.500l8 4.500 8-4.500M12 12v9" /></svg>;
 const PicMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" /><path d="m4 16 5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9" r="1.2" /></svg>;
 
 function Thumb({ file }: { file: string }) {
@@ -130,8 +120,6 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
   // the figure, and what is tried on it from the tray
   const tried = useTriedOn();
   const [tray, setTray] = useState(false), [pick, setPick] = useState(false);
-  const [p3, setP3] = useState(false), [panel, setPanel] = useState<HTMLElement | null>(null);
-  useEffect(() => setP3(false), [cardId]);
   const [figRef, fig] = useSize<HTMLElement>();
   const [footRef, foot] = useSize<HTMLDivElement>();
   const big = !beside && typeof window !== 'undefined' && window.innerWidth >= 1600;
@@ -145,10 +133,6 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
     },
   };
   const portraitRow = card ? rowsOfCard(boxes, card).find((r) => isPictureField(r.id)) : undefined;
-  // the person kept in 3D on this Card, if one is: they stand in the figure's place, still, until In 3D… opens them
-  const numbers = figureNumbers(portraitRow?.value);
-  const stood = numbers ? fromNumbers(numbers) : null;
-  const in3d = PEOPLE_IN_3D && canDraw3d() && !tray && !tried && (p3 || !!stood);
   const pictures = card ? picturesOn(boxes, card.id) : [];
 
   // THE LINES ABOUT THEM AND THE YEARS, after the first paint
@@ -217,13 +201,12 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || (beside && !screen.current?.contains(e.target as Node))) return;
       if (e.key === 'Escape') {
-        if (p3) { e.preventDefault(); setP3(false); return; }
         if (tray) { e.preventDefault(); setTray(false); return; }
         if (pick) { e.preventDefault(); setPick(false); return; }
         if (beside || typing(e.target) || document.querySelector('[role="dialog"], .board-popup-backdrop')) return;   // beside her Page, Esc is the split's
         e.preventDefault(); onBack(); return;
       }
-      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || tray || p3) return;
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || tray) return;
       const row = kind === 'person' || !place ? cast.map((r) => r.card) : sameKind(place, kind), next = row[row.indexOf(cardId) + (e.key === 'ArrowLeft' ? -1 : 1)];
       if (next) { e.preventDefault(); turn(next); }
     };
@@ -282,16 +265,13 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
       <section className="wz-who-fig" ref={figRef as never} data-who-fig="">
         {me ? <>
           {stage.stage && <i className="wz-who-stage" aria-hidden="true" />}
-          {in3d
-            ? <Suspense fallback={null}><PersonWindow key={cardId} t={t} who={`${boardId}:${cardId}`} open={p3 && !beside} value={stood ?? fresh()} name={me.name} panel={panel} closer={theme === 'nomad' ? 1.25 : 1} onUse={keep.press} /></Suspense>
-            : <BigFigure who={likeness} tried={tried} w={fig.w} h={fig.h} foot={stage.foot[at]} air={stage.air[at]} side={stage.side[at]} ask={open?.portrait ?? (!me.picture && !me.kept ? t('openPortrait') : null)} />}
+          <BigFigure who={likeness} tried={tried} w={fig.w} h={fig.h} foot={stage.foot[at]} air={stage.air[at]} side={stage.side[at]} ask={open?.portrait ?? (!me.picture && !me.kept ? t('openPortrait') : null)} />
         </> : <SheetPicture file={sheetFile} name={called} sign={kind === 'house'} ask={open?.portrait ?? t(kind === 'house' ? 'openCrest' : 'openPicture')} />}
         {!beside && <button type="button" className="wz-who-tool wz-who-back" data-who-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onClick={onBack}><BackMark /></button>}
         <span className="wz-who-tools">
           {me && !beside && place?.drawerId && <Suspense fallback={null}><PersonFollow drawerId={place.drawerId} boardId={boardId} cardId={cardId} /></Suspense>}
-          {portraitRow && me && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setP3(false); setTray((v) => !v); }}><SilMark /></button>}
-          {PEOPLE_IN_3D && portraitRow && me && !beside && canDraw3d() && <button type="button" className="wz-who-tool" data-who-p3="" aria-label={t('p3Open')} title={t('p3Open')} aria-pressed={p3} onClick={() => { setPick(false); setTray(false); setP3((v) => !v); }}><CubeMark /></button>}
-          {portraitRow && <button type="button" className="wz-who-tool" data-who-pic="" aria-label={t('cardFieldPicture')} title={t('cardFieldPicture')} aria-expanded={pick} onClick={() => { setTray(false); setP3(false); setPick((v) => !v); }}><PicMark /></button>}
+          {portraitRow && me && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /></button>}
+          {portraitRow && <button type="button" className="wz-who-tool" data-who-pic="" aria-label={t('cardFieldPicture')} title={t('cardFieldPicture')} aria-expanded={pick} onClick={() => { setTray(false); setPick((v) => !v); }}><PicMark /></button>}
         </span>
         {pick && portraitRow && (
           <div className="wz-who-pick" role="group" aria-label={t('cardFieldPicture')} data-who-pick="">
@@ -328,7 +308,6 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
         )}
       </section>
 
-      {p3 && !beside ? <section className="wz-who-right wz-p3-side" ref={setPanel} data-who-p3-side="" /> : (
       <section className="wz-who-right" data-who-words="">
         <div className="wz-who-said" data-who-said="">
           <h2>{t('whereSaid')} <small>{lineCount}</small></h2>
@@ -365,7 +344,6 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
           })}
         </div>)}
       </section>
-      )}
 
       <section className={`wz-who-cast${tray ? ' tray' : ''}`} ref={footRef} data-who-castline="">
         {tray ? <div className="wz-dice-tray wz-who-tray" data-dice-tray=""><Suspense fallback={null}><PeopleTray t={t} active onShut={() => setTray(false)} keep={keep} /></Suspense></div>

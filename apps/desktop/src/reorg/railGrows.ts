@@ -21,7 +21,7 @@ function read(): string {
   const gone = getDeletedEntries();   // in the Trash
   const had = [...live, ...gone];
   const pages = had.filter((e) => e.pageType !== 'board');
-  if (pages.some((p) => p.createdAt < GROWS_SINCE)) return '11111';
+  if (pages.some((p) => p.createdAt < GROWS_SINCE)) return '111110';   // the sixth: 1 for a new writer (newWriter, below)
   const own = getDrawers().some((d) => !isDefaultRoot(d));   // the drawer an account is born with is not a Project she made
   const second = pages.length > 1;
   // an empty Plan paired with a Page is not yet a Board of hers
@@ -30,7 +30,7 @@ function read(): string {
   const note = getNotes().length > 0 || cards.some((c) => getSystemKind(getJournalEntry(c.boardId)) === 'notes');
   const shelf = own || (second && unfiledMembers().length > 0);
   const trash = second || gone.length > 0 || cards.length > 0;
-  return [own || second, board, note, shelf, trash].map(Number).join('');
+  return `${[own || second, board, note, shelf, trash].map(Number).join('')}1`;
 }
 
 let memo: string | null = null;
@@ -47,13 +47,18 @@ subscribe(() => {
 const listen = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 const snapshot = () => `${(memo ??= read())}${all ? '+' : ''}`;
 
+const whole = (): boolean => typeof window !== 'undefined' && !!(window as unknown as { __wrizoRailFull?: boolean }).__wrizoRailFull;
+/** A NEW WRITER: every Page she has was made since the day the rail starts to grow, or she has none yet. The names on the icons start on for her (./railNames.ts; the build brief's piece A). Read, never remembered. */
+export const newWriter = (): boolean => !whole() && (memo ??= read())[5] === '1';
+export const watchNewWriter = listen;
+
 export const showEveryPlace = (on: boolean): void => { all = on; tell(); };
 
 /** What the rail shows. `some`: a place is waiting, so the eye stands. `all`: the eye is pressed. */
 export function useRailHas(): RailHas & { some: boolean; all: boolean } {
   const s = useSyncExternalStore(listen, snapshot);
   // the harness's own files were written against the whole rail: they keep it (runtime-verify.mjs), and a file that asks sees it grow
-  const full = typeof window !== 'undefined' && !!(window as unknown as { __wrizoRailFull?: boolean }).__wrizoRailFull;
+  const full = whole();
   const has = (i: number) => full || all || s[i] === '1';
   return { projects: has(0), boards: has(1), notes: has(2), shelf: has(3), trash: has(4), some: !full && s.slice(0, 5).includes('0'), all: s.endsWith('+') };
 }

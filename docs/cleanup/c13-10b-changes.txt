@@ -107,7 +107,7 @@
 + // KINDS AND FIELDS ON A CARD (store/cardKinds.ts; mockup G22a). A kind's definition is its own `connection` entry with no ends, carrying `cardKindDef`; a Card carries `cardKind` and `fields`. All additive inside `boxes`.
 + export interface CardFieldDef { id: string; name: string; type: 'text' | 'link'; to?: string; hidden?: true }   // `to`: a kind's id, or 'page'
 + export interface CardKindDef { id: string; name: string; fields: CardFieldDef[] }
-+ export type CardValue = string | { e: string; b?: string; sil?: Record<string, unknown>; p3?: { v: number; n: number[] } };   // text, or a link: the Board or Page, and the Card on it; or a kept person: `e` empty, and `sil` her seven parts (store/keptPerson.ts) or `p3` their numbers in 3D (studio/person3d/numbers.ts)
++ export type CardValue = string | { e: string; b?: string; sil?: Record<string, unknown>; p3?: { v: number; n: number[] } };   // text, or a link: the Board or Page, and the Card on it; or a kept person: `e` empty, and `sil` her seven parts (store/keptPerson.ts) or `p3`, a person once kept in 3D (on the shelf: kept whole, drawn by nothing)
 +   cardKind?: string;
 +   fields?: Record<string, CardValue>;
 +   cardKindDef?: CardKindDef;   // kind 'connection' with no ends

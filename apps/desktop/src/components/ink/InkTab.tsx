@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { CELLS, type GridKind } from '../../store/inkGuides';
 import { setGuides, turnPoints, turnRuler, useGuides } from './guideTool';
 import { GUIDE_ICONS } from './inkGuideIcons';
@@ -172,7 +171,15 @@ const ROWS: readonly { id: Row; term: DeskTermId; icon: React.ReactNode }[] = [
   },
 ];
 
-const Arrow = ({ open }: { open: boolean }) => <span className="wz-ink-arrow" aria-hidden="true">{open ? '▴' : '▾'}</span>;
+// one mark for everything that opens, turned down while it is open (the menus' rules, Dec 25)
+// (the mark is drawn by the sheet, so a button's words stay its words)
+const Arrow = ({ open }: { open: boolean }) => <span className="wz-ink-arrow" data-open={open ? '' : undefined} aria-hidden="true" />;
+/** the rows she draws with stand under her brush and colors; the deeper ones stay in the Studio (Fable, Dec 25, the menus' piece N) */
+const DAILY: readonly Row[] = ['shapes', 'frames', 'lettering', 'guides'];
+const TURN_ICONS = {
+  undo: <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.300" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5.5 2.8 2.800 5.5l2.700 2.700" /><path d="M2.800 5.500h6.400a3.800 3.800 0 0 1 0 7.600H7" /></svg>,
+  redo: <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.300" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10.5 2.8 13.200 5.5l-2.700 2.700" /><path d="M13.200 5.500H6.800a3.800 3.800 0 0 0 0 7.600H9" /></svg>,
+};
 
 export function InkTab({ opts }: { opts: InkOpts }) {
   const { t } = useDeskLexicon();
@@ -307,6 +314,16 @@ export function InkTab({ opts }: { opts: InkOpts }) {
     if (brushes) { setBrushes(false); brushRef.current?.focus(); } else if (bring) setBring(null); else if (three) setThree(null); else setCustom(false);
   };
 
+  // a row of her face's four open: the Studio folds away with the others
+  const studioOpen = studio && !(row && DAILY.includes(row));
+  const rowButton = (r: (typeof ROWS)[number]) => (
+    <button key={r.id} type="button" className="wz-ink-row" data-ink-row={r.id} aria-expanded={row === r.id} onClick={() => set({ row: row === r.id ? null : r.id })}>
+      {r.icon}
+      <span className="wz-ink-row-word">{t(r.term)}</span>
+      <Arrow open={row === r.id} />
+    </button>
+  );
+
   return (
     <div className="wz-ink-tab" ref={rootRef} onKeyDown={onEsc}>
       <InkTip root={rootRef} />
@@ -329,6 +346,16 @@ export function InkTab({ opts }: { opts: InkOpts }) {
             <span className="wz-ink-size-value" data-size={shown(width)} aria-live="polite">{shown(width)} pt</span>
             <button type="button" className="mode-tbtn wz-ink-size-up" {...named(t('inkSizeLarger'))} disabled={larger === undefined} onClick={() => setSize(larger!)}>+</button>
           </span>
+          {/* Undo and Redo stand with what she draws with (piece N): the drawing's own steps, the same as the arrows on the page, and here only once there is a step to take or put back */}
+          {(tool.canUndo || tool.canRedo) && (
+            <span className="wz-ink-turns">
+              {(['undo', 'redo'] as const).map((way) => (
+                <button key={way} type="button" className="mode-tbtn wz-ink-turn wz-ink-glyph" data-turn={way} disabled={way === 'undo' ? !tool.canUndo : !tool.canRedo} {...named(t(way === 'undo' ? 'inkUndoStroke' : 'inkRedoStroke'))} onClick={() => inkDrawing()?.turn(way)}>
+                  {TURN_ICONS[way]}
+                </button>
+              ))}
+            </span>
+          )}
           {brushes && (
             <div className="wz-ink-recent" role="radiogroup" aria-label={t('inkBrush')}>
               {list.map((tip) => (
@@ -434,47 +461,75 @@ export function InkTab({ opts }: { opts: InkOpts }) {
         )}
       </div>
 
-      <button type="button" className="wz-ink-studio" aria-expanded={studio} onClick={() => set({ studio: !studio, row: null })}>
+      {/* the rows she draws with (piece N): they open without the Studio, and while one is open the others fold away */}
+      <div className="wz-ink-daily">
+        {DAILY.flatMap((id) => rows.filter((r) => r.id === id && (row === null || r.id === row))).map(rowButton)}
+
+        {row === 'shapes' && (
+          <div className="wz-ink-row-body" data-ink-row-body="shapes">
+            <div className="wz-ink-forms" role="group" aria-label={t('inkRowShapes')}>{forms}</div>
+          </div>
+        )}
+
+        {row === 'frames' && opts.onSheet && (
+          <div className="wz-ink-row-body" data-ink-row-body="frames">
+            <div className="wz-ink-forms wz-frame-screens" role="group" aria-label={t('inkRowFrames')}>
+              {SCREEN_SHAPES.map((s) => held(s.id, tool.form === 'frame' && tool.screen === s.id, s.ratio ? s.id : t('inkFrameFree'), SCREEN_ICONS[s.id], () => hold('frame', s.id), { 'data-screen': s.id }))}
+            </div>
+            <div className="wz-ink-forms">{cutButton}</div>
+            <div className="wz-ink-group">{t('inkFrameGutter')}</div>
+            <div className="wz-ink-forms" role="radiogroup" aria-label={t('inkFrameGutter')}>
+              {GUTTERS.map((g) => (
+                <button key={g} type="button" role="radio" className="mode-tbtn wz-frame-gutter wz-ink-glyph" data-gutter={g} aria-checked={tool.gutter === g} data-on={tool.gutter === g ? 'true' : 'false'} {...named(t(GUTTER_TERM[g]))} onClick={() => setInkTool({ gutter: g })}>
+                  {GUTTER_ICONS[g]}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {row === 'lettering' && opts.lettering && (
+          <div className="wz-ink-row-body" data-ink-row-body="lettering">
+            <div className="wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}</div>
+            <div className="wz-ink-forms">
+              {alongChip}
+              {held('upright', tool.upright, t('inkLetterUpright'), UPRIGHT_ICON, () => setInkTool({ upright: !tool.upright }), { 'data-upright': '' })}
+            </div>
+          </div>
+        )}
+
+        {row === 'guides' && opts.onSheet && (
+          <div className="wz-ink-row-body" data-ink-row-body="guides">
+            <div className="wz-ink-forms" role="group" aria-label={t('inkRowGuides')}>
+              {held('ruler', !!guides.set.ruler, t('inkGuideRuler'), GUIDE_ICONS.ruler, turnRuler, { 'data-guide-act': 'ruler' })}
+              {held('mirror', guides.set.mirror, t('inkGuideMirror'), GUIDE_ICONS.mirror, () => setGuides({ mirror: !guides.set.mirror }), { 'data-guide-act': 'mirror' })}
+              <button type="button" className="mode-tbtn wz-ink-form wz-ink-glyph" data-guide-act="ghost" aria-pressed={guides.set.ghost} data-on={guides.set.ghost ? 'true' : 'false'} disabled={!guides.before} {...named(t('inkGuideGhost'))} onClick={() => setGuides({ ghost: !guides.set.ghost })}>{GUIDE_ICONS.ghost}</button>
+            </div>
+            <div className="wz-ink-forms" role="group" aria-label={t('inkGuideGrid')}>
+              {GRIDS.map((g) => held(g.id, guides.set.grid === g.id, t(g.term), GUIDE_ICONS[g.id], () => setGuides({ grid: guides.set.grid === g.id ? null : g.id }), { 'data-guide-act': g.id }))}
+            </div>
+            {guides.set.grid && (
+              <div className="wz-ink-forms" role="group" aria-label={t('inkGuideGrid')}>
+                <button type="button" className="mode-tbtn wz-ink-form" data-guide-act="smaller" {...named(t('inkGuideSmaller'))} disabled={CELLS.indexOf(guides.set.cell) <= 0} onClick={() => setGuides({ cell: CELLS[CELLS.indexOf(guides.set.cell) - 1] })}>&minus;</button>
+                <button type="button" className="mode-tbtn wz-ink-form" data-guide-act="larger" {...named(t('inkGuideLarger'))} disabled={CELLS.indexOf(guides.set.cell) >= CELLS.length - 1} onClick={() => setGuides({ cell: CELLS[CELLS.indexOf(guides.set.cell) + 1] })}>+</button>
+                {held('snap', guides.set.snap, t('inkGuideSnap'), GUIDE_ICONS.snap, () => setGuides({ snap: !guides.set.snap }), { 'data-guide-act': 'snap' })}
+              </div>
+            )}
+            <div className="wz-ink-forms" role="group" aria-label={t('inkGuidePerspective')}>
+              {POINTS.map((p) => held(`p${p.n}`, guides.set.points.length === p.n, t(p.term), GUIDE_ICONS[`p${p.n}` as 'p1'], () => turnPoints(p.n), { 'data-guide-act': `p${p.n}` }))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <button type="button" className="wz-ink-studio" aria-expanded={studioOpen} onClick={() => set({ studio: !studioOpen, row: null })}>
         <span className="wz-ink-studio-word">{t('inkStudio')}</span>
-        <Arrow open={studio} />
+        <Arrow open={studioOpen} />
       </button>
 
-      {studio && (
+      {studioOpen && (
         <div className="wz-ink-studio-body">
-          {row === null && <div className="wz-ink-group">{t('inkGroupDraw')}</div>}
-          {rows.filter((r) => row === null || r.id === row).map((r) => (
-            <Fragment key={r.id}>
-              {r.id === 'guides' && row === null && <div className="wz-ink-group">{t('inkGroupArrange')}</div>}
-              <button type="button" className="wz-ink-row" data-ink-row={r.id} aria-expanded={row === r.id} onClick={() => set({ row: row === r.id ? null : r.id })}>
-                {r.icon}
-                <span className="wz-ink-row-word">{t(r.term)}</span>
-                <Arrow open={row === r.id} />
-              </button>
-            </Fragment>
-          ))}
-
-          {row === 'guides' && opts.onSheet && (
-            <div className="wz-ink-row-body" data-ink-row-body="guides">
-              <div className="wz-ink-forms" role="group" aria-label={t('inkRowGuides')}>
-                {held('ruler', !!guides.set.ruler, t('inkGuideRuler'), GUIDE_ICONS.ruler, turnRuler, { 'data-guide-act': 'ruler' })}
-                {held('mirror', guides.set.mirror, t('inkGuideMirror'), GUIDE_ICONS.mirror, () => setGuides({ mirror: !guides.set.mirror }), { 'data-guide-act': 'mirror' })}
-                <button type="button" className="mode-tbtn wz-ink-form wz-ink-glyph" data-guide-act="ghost" aria-pressed={guides.set.ghost} data-on={guides.set.ghost ? 'true' : 'false'} disabled={!guides.before} {...named(t('inkGuideGhost'))} onClick={() => setGuides({ ghost: !guides.set.ghost })}>{GUIDE_ICONS.ghost}</button>
-              </div>
-              <div className="wz-ink-forms" role="group" aria-label={t('inkGuideGrid')}>
-                {GRIDS.map((g) => held(g.id, guides.set.grid === g.id, t(g.term), GUIDE_ICONS[g.id], () => setGuides({ grid: guides.set.grid === g.id ? null : g.id }), { 'data-guide-act': g.id }))}
-              </div>
-              {guides.set.grid && (
-                <div className="wz-ink-forms" role="group" aria-label={t('inkGuideGrid')}>
-                  <button type="button" className="mode-tbtn wz-ink-form" data-guide-act="smaller" {...named(t('inkGuideSmaller'))} disabled={CELLS.indexOf(guides.set.cell) <= 0} onClick={() => setGuides({ cell: CELLS[CELLS.indexOf(guides.set.cell) - 1] })}>&minus;</button>
-                  <button type="button" className="mode-tbtn wz-ink-form" data-guide-act="larger" {...named(t('inkGuideLarger'))} disabled={CELLS.indexOf(guides.set.cell) >= CELLS.length - 1} onClick={() => setGuides({ cell: CELLS[CELLS.indexOf(guides.set.cell) + 1] })}>+</button>
-                  {held('snap', guides.set.snap, t('inkGuideSnap'), GUIDE_ICONS.snap, () => setGuides({ snap: !guides.set.snap }), { 'data-guide-act': 'snap' })}
-                </div>
-              )}
-              <div className="wz-ink-forms" role="group" aria-label={t('inkGuidePerspective')}>
-                {POINTS.map((p) => held(`p${p.n}`, guides.set.points.length === p.n, t(p.term), GUIDE_ICONS[`p${p.n}` as 'p1'], () => turnPoints(p.n), { 'data-guide-act': `p${p.n}` }))}
-              </div>
-            </div>
-          )}
+          {rows.filter((r) => !DAILY.includes(r.id) && (row === null || r.id === row)).map(rowButton)}
 
           {row === 'brushes' && (
             <div className="wz-ink-row-body" data-ink-row-body="brushes">
@@ -508,39 +563,6 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                 <span className="wz-ink-slide-head"><span>{t('inkSeeThrough')}</span><span>{clear}%</span></span>
                 <input type="range" className="wz-ink-clear-slide" min={0} max={90} step={5} value={clear} onChange={(e) => { const c = Number(e.target.value); pick({ alpha: c ? (100 - c) / 100 : undefined }); }} />
               </label>
-            </div>
-          )}
-
-          {row === 'shapes' && (
-            <div className="wz-ink-row-body" data-ink-row-body="shapes">
-              <div className="wz-ink-forms" role="group" aria-label={t('inkRowShapes')}>{forms}</div>
-            </div>
-          )}
-
-          {row === 'lettering' && opts.lettering && (
-            <div className="wz-ink-row-body" data-ink-row-body="lettering">
-              <div className="wz-ink-forms" role="group" aria-label={t('inkRowLettering')}>{letters}</div>
-              <div className="wz-ink-forms">
-                {alongChip}
-                {held('upright', tool.upright, t('inkLetterUpright'), UPRIGHT_ICON, () => setInkTool({ upright: !tool.upright }), { 'data-upright': '' })}
-              </div>
-            </div>
-          )}
-
-          {row === 'frames' && opts.onSheet && (
-            <div className="wz-ink-row-body" data-ink-row-body="frames">
-              <div className="wz-ink-forms wz-frame-screens" role="group" aria-label={t('inkRowFrames')}>
-                {SCREEN_SHAPES.map((s) => held(s.id, tool.form === 'frame' && tool.screen === s.id, s.ratio ? s.id : t('inkFrameFree'), SCREEN_ICONS[s.id], () => hold('frame', s.id), { 'data-screen': s.id }))}
-              </div>
-              <div className="wz-ink-forms">{cutButton}</div>
-              <div className="wz-ink-group">{t('inkFrameGutter')}</div>
-              <div className="wz-ink-forms" role="radiogroup" aria-label={t('inkFrameGutter')}>
-                {GUTTERS.map((g) => (
-                  <button key={g} type="button" role="radio" className="mode-tbtn wz-frame-gutter wz-ink-glyph" data-gutter={g} aria-checked={tool.gutter === g} data-on={tool.gutter === g ? 'true' : 'false'} {...named(t(GUTTER_TERM[g]))} onClick={() => setInkTool({ gutter: g })}>
-                    {GUTTER_ICONS[g]}
-                  </button>
-                ))}
-              </div>
             </div>
           )}
 
@@ -657,7 +679,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
       {/* VISUAL 2.7: Export at the tab's foot (ink-tab-plan): this drawing, or what Select holds. Nothing drawn, nothing offered: the tab shows no resting control */}
       {tool.drawn && <div className="wz-ink-foot">
         <button type="button" className="wz-ink-export" aria-expanded={out.open} onClick={() => setExport({ open: !out.open })}>
-          <span>{t('inkExport')}</span>
+          <span className="wz-ink-row-word">{t('inkExport')}</span>
           <Arrow open={out.open} />
         </button>
         {out.open && (

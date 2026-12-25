@@ -100,8 +100,11 @@ await withHarness(async (app) => {
     ok(`${t.name} T1 [no-trial successor] mutant: the page and room rows anywhere else are refused`, moved === true && !inOrder(bad.kids) && inOrder((await S()).kids), bad.kids);
     ok(`${t.name} T2: nothing saved by looking`, p.custom === null, p.custom);
 
-    const named = await ev("[document.querySelector('#wz-tc-df')?.textContent ?? null, document.querySelector('.wz-tc-info')?.getAttribute('aria-label') ?? null, document.documentElement.getAttribute('data-theme')]");
-    ok(`${t.name} T2b: the switch reads Minimal, and its "i" is spoken as "What Minimal turns off", on the theme this row says`, named[0] === 'Minimal' && named[1] === 'What Minimal turns off' && named[2] === t.id, named);
+    // PARKED 2026-12-25 (MOBILE-B, piece O: the build brief; the "i" is gone). As it stood, verbatim; the live successor below:
+    //> const named = await ev("[document.querySelector('#wz-tc-df')?.textContent ?? null, document.querySelector('.wz-tc-info')?.getAttribute('aria-label') ?? null, document.documentElement.getAttribute('data-theme')]");
+    //> ok(`${t.name} T2b: the switch reads Minimal, and its "i" is spoken as "What Minimal turns off", on the theme this row says`, named[0] === 'Minimal' && named[1] === 'What Minimal turns off' && named[2] === t.id, named);
+    const named = await ev("[document.querySelector('#wz-tc-df')?.textContent ?? null, document.querySelectorAll('.wz-tc-info').length, document.documentElement.getAttribute('data-theme')]");
+    ok(`${t.name} T2b: the switch reads Minimal and there is no "i", on the theme this row says`, named[0] === 'Minimal' && named[1] === 0 && named[2] === t.id, named);
     const hidden = !p.boxShown;
     await hover('.wz-tc-df-label .wz-tc-name');
     const over = await S();
@@ -110,10 +113,15 @@ await withHarness(async (app) => {
     // PARKED 2026-12-03 (FIX; Nick, 4:59 pm: "Distraction Free" is renamed "Minimal", everywhere). The old line, verbatim, then the successor.
     //>ok(`${t.name} T3: resting on Distraction Free opens its box, which lists what it turns off here; leaving closes it`, hidden && over.boxShown && over.boxHead === 'Distraction Free turns off' && over.boxLines.length >= 5 && over.boxLines.some((l) => l.includes(t.first)) && gone, { hidden, shown: over.boxShown, head: over.boxHead, lines: over.boxLines, gone });
     ok(`${t.name} T3 [minimal successor]: resting on Minimal opens its box, which lists what it turns off here; leaving closes it`, hidden && over.boxShown && over.boxHead === 'Minimal turns off' && over.boxLines.length >= 5 && over.boxLines.some((l) => l.includes(t.first)) && gone, { hidden, shown: over.boxShown, head: over.boxHead, lines: over.boxLines, gone });
-    await ev("document.querySelector('.wz-tc-info')?.focus()"); await sleep(200);
+    // PARKED 2026-12-25 (MOBILE-B, piece O: the build brief; the box answers the keyboard on the switch itself). As it stood, verbatim; the live successor below:
+    //> await ev("document.querySelector('.wz-tc-info')?.focus()"); await sleep(200);
+    //> const focused = (await S()).boxShown;
+    //> await ev("document.querySelector('.wz-tc-info')?.blur()"); await sleep(200);
+    //> ok(`${t.name} T4: the "i" shows the box on keyboard focus, and it closes when focus leaves`, focused && !(await S()).boxShown, focused);
+    await ev("document.querySelector('[data-tc-fold]')?.focus()"); await app.key('Tab', { shift: true }); await sleep(300);
     const focused = (await S()).boxShown;
-    await ev("document.querySelector('.wz-tc-info')?.blur()"); await sleep(200);
-    ok(`${t.name} T4: the "i" shows the box on keyboard focus, and it closes when focus leaves`, focused && !(await S()).boxShown, focused);
+    await app.key('Tab'); await sleep(300);
+    ok(`${t.name} T4: the keyboard on the Minimal switch shows the box, and it closes when focus leaves`, focused && !(await S()).boxShown, focused);
 
     await press('[data-tc-fold]');
     const open = await S();

@@ -7,23 +7,26 @@
 //   G6  a door she has learned stays: her Pages and Board in the Trash, the doors stand
 //   G9  a writer whose oldest Page was made before the day this goes live has the whole rail
 //   G7  the Page stands where it stood, eye pressed or not
+//   G10 the eye stands at one place: a second press at the same point is the eye again (Fable, Dec 25, 2:41 am)
+//   G11 Flux's rail wears no zeros
 //   G8  typing draws the rail no more often than it did (the speed law)
 // Red on train-l118-3 (eb555f95b).
 process.env.WS_PLACE = '1';
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_REORG = '1';
 process.env.WS_RAIL_GROWS = '1';
+process.env.WS_FLUX3 = 'default';
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(detail).slice(0, 600)}]`}`); };
-const EXPECTED = 9;
+const EXPECTED = 11;
 const J = JSON.stringify;
 const AFTER = '2027-06-01T00:00:00.000Z', BEFORE = '2026-04-01T00:00:00.000Z';   // after and before the day the rail starts to grow (reorg/railGrows.ts)
 const ORDER = ['reorg-projects', 'reorg-docs', 'plan', 'journal', 'reorg-unfiled', 'trash', 'theme', 'settings'];
 const WHOLE = ['where', ...ORDER, 'more'];
-const RAIL = `[...document.querySelectorAll('[data-reorg-rail] .wz-strip-item')].map((e) => e.dataset.category || (e.hasAttribute('data-rail-eye') ? 'eye' : e.hasAttribute('data-reorg-where') ? 'where' : e.classList.contains('wz-rail-more') ? 'more' : '?'))`;
+const RAIL = `[...document.querySelectorAll('[data-reorg-rail] .wz-strip-item:not([data-rail-hold])')].map((e) => e.dataset.category || (e.hasAttribute('data-rail-eye') ? 'eye' : e.hasAttribute('data-reorg-where') ? 'where' : e.classList.contains('wz-rail-more') ? 'more' : '?'))`;
 const page = (id, text) => `window.wrizoCreateJournalPage(${J({ id, text, origin: 'project', source: 'page', createdAt: AFTER, pageType: 'manuscript' })})`;
 
 await withHarness(async (app) => {
@@ -53,6 +56,20 @@ await withHarness(async (app) => {
   const pressed = await ev("document.querySelector('[data-rail-eye]')?.getAttribute('aria-pressed') ?? null");
   ok('G2 the eye shows every place in order, pressed again they wait, and nothing is saved', J(every.filter((x) => ORDER.includes(x))) === J(ORDER) && every.includes('eye') && J(shut) === J(first) && pressed === 'false', J({ every, shut, pressed }));
   ok('G7 the Page stands where it stood', !!before && !!open && before.every((v, i) => Math.abs(v - open[i]) <= 0.5), J({ before, open }));
+
+  // G10: two presses at the same point, with the mouse: the eye both times
+  const spot = await ev("(() => { const r = document.querySelector('[data-rail-eye]')?.getBoundingClientRect(); return r ? [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)] : null; })()");
+  const at = async () => { if (!spot) return; await app.mouseMove(spot[0], spot[1]); await app.mouseDown(spot[0], spot[1]); await app.mouseUp(spot[0], spot[1]); await sleep(600); };
+  await at(); const once = await rail(); await at(); const twice = await rail();
+  const trashOpen = await ev("!!document.querySelector('.wz-cascade-panel[data-category=\"trash\"]')");
+  ok('G10 the eye stands at one place: a second press at the same point is the eye again', once.includes('trash') && J(twice) === J(first) && !trashOpen, J({ spot, once, twice, trashOpen }));
+
+  // G11: Flux, the eye pressed, one Page: the places with nothing wear their icons alone
+  await ev("window.wrizoTheme.set('flux'); null"); await app.reload(); await up(); await soft(`!!document.querySelector('${PAGE}')`); await sleep(1500);
+  await press('[data-rail-eye]');
+  const reads = await ev("[...document.querySelectorAll('[data-reorg-rail] .wz-strip-readout')].map((e) => e.textContent.trim())");
+  ok('G11 no zeros on Flux\'s rail', reads.length > 0 && reads.every((r) => !/^0+$/.test(r)), J(reads));
+  await ev("window.wrizoTheme.set('machina'); null"); await app.reload(); await up(); await soft(`!!document.querySelector('${PAGE}')`); await sleep(1500);
 
   // G9: the same one Page, made before the day: nothing waits for her
   await ev(`window.wrizoPatchEntry('p1', { createdAt: '${BEFORE}' }); window.wrizoFlushNow(); null`); await settle();

@@ -1,10 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useWriteQuiet } from '../flux3/jackIn';
 import { setFlourishOff, setThemeTracker, themeTrackerOn, useFlourish } from '../store/flourish';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { useTheme, type ThemeId } from '../store/theme';
 import { TypeControl, type TypeControlProps } from './TypeControl';
-import { requestOpen, noteClosed, registerDrawer, registerOpener } from '../store/menusDrawers';
+import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
+import { edgeHere, lastMenu, noteLastMenu, useEdgeSquare } from '../store/pageEdge';
+import { useRailNames } from '../reorg/railNames';
+import { EdgeHandleMark, PageEdge } from '../reorg/edge/PageEdge';
 import { useWritingSettings, setWritingSettings } from '../store/writingSettings';
 import type { ProgressMetric, FadeDepth, ProgressStyle } from '../store/writingSettings';
 import { useWritingGoal, useSavedWritingGoal, setWritingGoal, goalCount, goalFraction, DEFAULT_GOAL_LINES, type WritingGoal, type GoalUnit } from '../store/writingGoal';
@@ -56,6 +59,7 @@ import { SymbolPicker, TextFold } from '../reorg/TextFolds';
 import { PageSetupFolds } from '../reorg/PageSetupFolds';
 import { StyleSection } from '../reorg/StyleSection';
 import { TrackSwitch } from '../reorg/TrackChanges';
+import { TextMenu } from '../reorg/TextMenu';
 import { EyeFoot, TypedTools, useTypedMenus, type TypedMenus } from '../reorg/TypedTextTab';
 // PARKED (POLISH, Dec 18): import { PageSetupZone } from './cascade/PagePanel';   (the foot icon's pop-up, see V2PageSetup below)
 import { liveQuery } from '../store/liveDom';
@@ -162,6 +166,8 @@ export type SliverContent =
         boldOn?: boolean; italicOn?: boolean; underlineOn?: boolean; strikeOn?: boolean; supOn?: boolean; subOn?: boolean;
         // the caret line's heading level (1-6), or null: H lights on a heading line [Sliver §3]
         headingLevel?: number | null;
+        // the caret line is a quote (the Text menu's Quote Aa)
+        quoteOn?: boolean;
         // the caret line's list (store/listKeys.ts listInfoAt): the lists' box lights what she has and shows Start At and Carry On From Above
         listInfo?: ListInfo | null;
       };
@@ -268,7 +274,10 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   // where the focus stood when she closed it, read BEFORE anything moves it: 'words' (her caret is live, left alone), 'drawer' (on the grip or a control of this menu, which is going away), 'away' (elsewhere)
   const byHandRef = useRef<'words' | 'drawer' | 'away' | null>(null);
   const markByHand = () => { const a = document.activeElement; byHandRef.current = a?.classList.contains('forward-only-editor') ? 'words' : a && rootRef.current?.contains(a) ? 'drawer' : 'away'; };
-  const toggleOpen = () => { markByHand(); setOpen(o => !o); };
+  // THE EDGE: opened for the first time on this Page, it opens on the menu last used on this side (store/pageEdge.ts); Ink is a pen in the hand, never picked up by itself
+  const openedHere = useRef(open);
+  const toLast = useRef<() => void>(() => undefined);
+  const toggleOpen = () => { markByHand(); if (!open && !openedHere.current) toLast.current(); setOpen(o => !o); };
   const wasOpenRef = useRef(open);
   useEffect(() => {
     const was = wasOpenRef.current;
@@ -311,7 +320,9 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== '/' || !(e.ctrlKey || e.metaKey)) return;
+      if (!(e.ctrlKey || e.metaKey)) return;
+      // Ctrl + [ in every look (Fable, Dec 25: piece A), as Ctrl + / ; in Nomad nomad/keys.ts answers it, from the point it opens at
+      if (e.key !== '/' && !(e.key === '[' && !e.altKey && !e.shiftKey && edgeHere(sliverTheme))) return;
       e.preventDefault();
       if (wired) return;   // #147: nothing in Wire In
       toggleOpen();
@@ -405,6 +416,9 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
   useLayoutEffect(() => { noteFrontMenu(open, frontTab ?? ''); }, [open, frontTab]);
   // THE TEXT TAB BY TYPE OF PAGE (Fable, Dec 22, 9:19 pm; reorg/TypedTextTab.tsx): a typed Page in Draft takes its type's layout, and its eye stands in the foot bar (10:13 pm)
   const typed = useTypedMenus(reorgFront && frontTab === 'text' && content.kind === 'draft' && content.structure !== 'screenplay' ? front?.entry?.id : undefined, open);
+  // THE TEXT MENU (EXPORT, Fable Dec 25; reorg/TextMenu.tsx): a Page of words in Draft or Revise, in Machina, Arbor and Flux; Nomad keeps the tab below. It draws its own foot, so the drawer's stands empty
+  const textMenu = reorgFront && frontTab === 'text' && sliverTheme !== 'nomad' && (content.kind === 'draft' || content.kind === 'revise') && !(content.kind === 'draft' && (content.structure === 'screenplay' || !!content.script))
+    && !!front?.entry && front.entry.pageType !== 'script' && front.entry.pageType !== 'board';
   // THE ONE SET OF WORDS (Nick, Nov 30): the tabs read Text · Ink · Sections in every theme; with the switch off, a kind-head theme's first tab takes its Format word again
   const FRONT_WORD: Record<FrontTab, DeskTermId> = { text: frontKindHead(sliverTheme) && !oneWordsFor(sliverTheme) ? 'railFormat' : 'inkModeText', ink: 'inkModeInk', parts: 'reorgFrontParts', names: 'scriptNames', figures: 'reorgMiddleFigures' };
   // the Page's own type may give a tab its word (reorg/pageTypes.ts tabWordFor: only where its inside is built); a Page with no type keeps the theme's word
@@ -423,10 +437,39 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         label: t('reorgFrontLabel'),
       }
     : undefined;
+  // THE EDGE (reorg/edge/PageEdge.tsx; Fable, Dec 25): this menu's tabs stand as icons on the Page's left edge, in Machina, Arbor and Flux; a Board has its own strip. A Page with no row of tabs (not born yet) has the one it opens on
+  const edge = edgeHere(sliverTheme) && content.kind !== 'board';
+  const square = useEdgeSquare();
+  const named = useRailNames();
+  const edgeRow: DrawerTabsConfig<string> | undefined = !edge ? undefined
+    : (frontTabs ?? sideTabs ?? { items: [{ id: 'text', label: t('inkModeText') }], value: 'text', onChange: () => undefined, label: t('reorgFrontLabel') }) as DrawerTabsConfig<string>;
+  const edgePress = (id: string) => {
+    if (!edgeRow) return;
+    if (open && edgeRow.value === id) { toggleOpen(); return; }
+    if (edgeRow.value !== id) edgeRow.onChange(id);
+    setOpen(true);
+  };
+  toLast.current = () => { const id = lastMenu('left'); if (edgeRow && id !== edgeRow.value && id !== 'ink' && edgeRow.items.some((i) => i.id === id && !i.disabled)) edgeRow.onChange(id); };
+  const edgeValue = edgeRow?.value;
+  useEffect(() => { if (!open || !edgeValue) return; openedHere.current = true; noteLastMenu('left', edgeValue); }, [open, edgeValue]);
+  // openMenuAt (store/menusDrawers.ts): the row as it stands on this surface, at the tab asked for; a tab that is not here, or is greyed, opens nothing
+  const rowNow = useRef<DrawerTabsConfig<string> | undefined>();
+  rowNow.current = (edgeRow ?? frontTabs ?? arborTabs ?? sideTabs) as DrawerTabsConfig<string> | undefined;
+  const quietNow = useRef(wired);
+  quietNow.current = wired;
+  useEffect(() => registerTabOpener('tools', (id) => {
+    const row = rowNow.current, item = row?.items.find((i) => i.id === id);
+    if (quietNow.current || !row || !item || item.disabled || item.locked) return false;
+    if (row.value !== id) row.onChange(id);
+    setOpen(true);
+    return true;
+  }), []);
 
   return (
     // data-menus-dock / data-menus-handle are behaviour-free contract markers the menus probe binds to, so it keeps testing the invariant if class names change [Sliver §10]
-    <div className="wz-sliver" ref={rootRef} data-open={open ? 'true' : 'false'} data-carried={still ? '' : undefined} data-thin-bar={reorgFront ? '' : undefined} data-menus-dock="">
+    <div className="wz-sliver" ref={rootRef} data-open={open ? 'true' : 'false'} data-carried={still ? '' : undefined} data-thin-bar={reorgFront ? '' : undefined} data-menus-dock=""
+      data-edge={edge ? '' : undefined} data-edge-tab={edgeRow?.value} style={edge ? ({ '--wz-edge-w': `${square.w}px`, '--wz-edge-h': `${square.h}px` } as CSSProperties) : undefined}>
+      {edgeRow && <PageEdge side="left" items={edgeRow.items} value={edgeRow.value} label={edgeRow.label} idPrefix="wz-sliver" open={open} named={named} onChange={edgeRow.onChange} onPress={edgePress} />}
       <button
         type="button"
         data-menus-handle=""
@@ -436,8 +479,9 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         aria-label={open ? t('sliverClose') : t('sliverOpen')}
         title={`${open ? t('sliverClose') : t('sliverOpen')} (${SLIVER_SHORTCUT_LABEL})`}
         onClick={toggleOpen}
+        tabIndex={edge && !open ? -1 : undefined}
       >
-        <span className="wz-sliver-grip-glyph" aria-hidden="true">{drawerArrow('left', open)}</span>
+        <span className="wz-sliver-grip-glyph" aria-hidden="true">{edge ? <EdgeHandleMark side="left" open={open} word={named ? t('edgeTools') : undefined} /> : drawerArrow('left', open)}</span>
         {/* with the drawer shut, the arrow tab carries a tiny pen while the page is in INK: a state in the tab's olive, never brass; absent in TEXT [Sliver §11] */}
         {content.kind === 'freewrite' && content.instrument?.value === 'ink' && (
           <span className="wz-sliver-grip-mark" data-instrument="ink" aria-hidden="true">{TIP_ICONS.pen}</span>
@@ -452,7 +496,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         style={sheetHeight && boardInk?.value === 'ink' ? { maxHeight: sheetHeight } : undefined}>
         {/* PHASE 1 - the sliding layer: the panel above is the clip and the scroller; <SideDrawer> is what slides in from behind the tab,
             with the TEXT | INK tab row when this surface has an instrument. The goal foot and the instruments row ride every tab. */}
-        <SideDrawer side="left" idPrefix="wz-sliver" tabs={(frontTabs ?? arborTabs ?? sideTabs) as DrawerTabsConfig<string> | undefined} foot={content.kind === 'board' ? undefined : (<>
+        <SideDrawer side="left" idPrefix="wz-sliver" tabs={(edgeRow ?? frontTabs ?? arborTabs ?? sideTabs) as DrawerTabsConfig<string> | undefined} edge={edge ? { bare: edgeRow?.value === 'names' } : undefined} foot={content.kind === 'board' || textMenu ? undefined : (<>
         {/* A BOARD HAS NO PROGRESS TRACKING (Nick, Dec 4): no goal foot, no switch, no menu, on either tab; the foot is empty there, and nothing saved changes */}
         {/* THE REORG: the session (the goal, what it counts, the timer, progress) is DOCS' last group (reorg/panels/DocsPanel.tsx; Fable, Nov 20),
             so the Front menu's foot no longer carries it: no goal foot, no Progress switch, no Progress block; the Typewriter's block stays */}
@@ -468,7 +512,8 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
         <SliverInstrumentRow
           // FIND (stage menus T3, Nick's word; Fable, Nov 21: "opens YOUR Find & Replace in this Doc (no second finder)"): in BUILD and EDIT only, on the Text tab; the one search, on this Page
           // and on a script's Names, whose foot stood empty (the Wrizors' picture menus-1-02; Fable, Dec 22, 10:13 pm)
-          lead={reorgFront && (frontTab === 'text' || frontTab === 'names' || frontTab === 'figures') && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
+          // gone where the Edge stands (Fable, Dec 25, 1:58 am: "the Front menu's magnifier goes"): Search is in the top row and on Ctrl + F
+          lead={!edge && reorgFront && (frontTab === 'text' || frontTab === 'names' || frontTab === 'figures') && front?.entry && (content.kind === 'draft' || content.kind === 'revise')
             ? <button type="button" className="wz-sliver-item wz-sliver-item-btn wz-front-find" data-front-find="" data-tip={t('reorgFrontFind')} aria-label={t('reorgFrontFind')} onClick={() => { openSearch('bar'); setSearchReach('doc'); }}><FindIcon /></button> : null}
           tail={typed && front?.entry ? <EyeFoot entryId={front.entry.id} typed={typed} /> : null}
           // PARKED (POLISH, Dec 18; Nick's word of 11:03 am, Fable's order of 12:10 pm: Page Setup is one place, a fold on the Text tab, in all four themes). The foot's icon, as it stood, verbatim:
@@ -486,7 +531,7 @@ export function Sliver({ content, goalText, hasMilestones, front, startOpen, she
           onPopoutHold={setPopoutHold}
         />
         </>)}>
-        <SliverToolsBody content={content} menuOpen={open} arborTab={arborTab} frontTab={frontTab} frontEntry={reorgFront ? front?.entry : undefined} frontHost={reorgFront ? front?.host : undefined} frontPublishing={reorgFront && !!front?.publishing} typed={typed} />
+        <SliverToolsBody content={content} menuOpen={open} arborTab={arborTab} frontTab={frontTab} frontEntry={reorgFront ? front?.entry : undefined} frontHost={reorgFront ? front?.host : undefined} frontPublishing={reorgFront && !!front?.publishing} typed={typed} textMenu={textMenu} />
         </SideDrawer>
       </div>
       {reorgFront && <FrontBar />}
@@ -762,7 +807,7 @@ const TEMPLATE_HELP_KEYS: Record<TemplateKey, DeskTermId> = {
   bibliography: 'helpTemplateBibliography',
 };
 
-function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, frontHost, frontPublishing, typed }: { content: SliverContent; menuOpen: boolean; arborTab?: ArborToolTab; frontTab?: FrontTab; frontEntry?: JournalEntry; frontHost?: PartsHost; frontPublishing?: boolean; typed?: TypedMenus | null }) {
+function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, frontHost, frontPublishing, typed, textMenu }: { content: SliverContent; menuOpen: boolean; arborTab?: ArborToolTab; frontTab?: FrontTab; frontEntry?: JournalEntry; frontHost?: PartsHost; frontPublishing?: boolean; typed?: TypedMenus | null; textMenu?: boolean }) {
   const { t } = useDeskLexicon();
   const theme = useTheme();
   // while Typewriter is on the whole Format group is greyed; the hook is called above the early return (hook order), and its result is only the fallback to this page's own typewriterForPage [Sliver §18]
@@ -780,7 +825,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
     read();
     const ro = new ResizeObserver(read); ro.observe(el);
     return () => ro.disconnect();
-  }, [v2, content.kind]);
+  }, [v2, content.kind, textMenu]);
   // NOMAD'S PARTS ROW (round 2, B; picture 04a; Fable, Dec 21, 7:32 am, N2 item 3): under the tabs, a second row of his glyphs, one for each part of the tab; the part pressed is the one shown
   const [nomadPart, setNomadPart] = useState<NomadPart>('font');
   if (content.kind === 'empty') return null;
@@ -816,6 +861,16 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
   if (frontTab === 'names' && content.kind === 'draft' && content.script) return <div className="wz-sliver-body" data-drawn=""><ScriptNamesTab host={content.script.names} open={menuOpen} /></div>;
   if (frontTab === 'names' && frontEntry) return <div className="wz-sliver-body" data-drawn=""><StoryNamesTab entryId={frontEntry.id} open={menuOpen} /></div>;
   if (frontTab === 'figures' && frontEntry) return <div className="wz-sliver-body" data-drawn=""><FiguresTab entryId={frontEntry.id} open={menuOpen} /></div>;
+  // THE TEXT MENU: the same presses, the same gates (typeface, format, actions) the tab below asks
+  if (textMenu && frontEntry && (content.kind === 'draft' || content.kind === 'revise')) {
+    const format = content.kind === 'draft' && allowed('format') ? content.format : undefined;
+    return (
+      <TextMenu key={frontEntry.id} mode={content.kind} entry={frontEntry} open={menuOpen} format={format} type={content.type && allowed('typeface') ? content.type : undefined} typed={typed}
+        actions={content.kind === 'draft' && allowed('actions') ? content.actions : undefined}
+        lists={format ? <ListsBox onFormat={format.onFormat} t={t} info={format.listInfo} /> : null} mark={(kind) => <FormatMark kind={kind} />}
+        flush={() => { if (frontHost) frontHost.flush(); else flushNow(); }} />
+    );
+  }
 
   return (
     // THE DRAWN LOOK ON EVERY PAGE'S TEXT TAB, typed or not (Fable, Dec 22: two looks from Page to Page is worse than either). Kept above the element: spaces and a comment on the tag's own line became a
@@ -859,7 +914,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
         <div className="wz-sliver-section">
           <div className="wz-sliver-h">{t('railControls')}</div>
           <SliverToggle
-            label={t('railForwardLock')}
+            label={t('settingsNoErasing')}
             on={content.forwardLock.on}
             onToggle={() => content.forwardLock!.onToggle(!content.forwardLock!.on)}
             className="wz-sliver-forwardlock"

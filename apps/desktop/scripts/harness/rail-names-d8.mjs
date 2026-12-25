@@ -81,7 +81,9 @@ await withHarness(async (app) => {
     ok(`R1 [successor 2] [${name}]: with the names chosen on, every rail name is drawn and Settings has the Rail names switch, on`,
       // SUPERSEDED (VISUAL-B, Dec 23; Fable's walk, row 10: a Settings row's words are in Title Case). The line as it stood, verbatim:
       //> !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail names', { on, sw });
-      !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail Names', { on, sw });
+      // PARKED 2026-12-25 (MOBILE-B, piece O: the build brief; the switch is Names on Icons). As it stood, verbatim; the live successor below:
+      //> !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Rail Names', { on, sw });
+      !!on && on.items.length >= 8 && on.items.every((i) => i.word && i.drawn) && !!sw && sw.role === 'switch' && sw.on === 'true' && sw.word === 'Names on Icons', { on, sw });
 
     const page0 = await app.evalJs(PAGE);
     await click(app, '[data-rail-names-switch]'); await sleep(600);
