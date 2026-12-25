@@ -123,9 +123,11 @@ export function picturesNeeded(world: KeptWorld): { ref: string; stem: string }[
 }
 
 /** A name fit for a file and for a [[link]] to it. */
-const stemOf = (name: string): string => safeFileName(name.replace(/[#^[\]]/g, '-').replace(/\s+/g, ' ').trim() || 'Card').slice(0, 80);
+const stemOf = (name: string): string => safeFileName(name.replace(/[#^[\]]/g, '-').replace(/\s+/g, ' ').trim() || 'Card').slice(0, 80).replace(/[. ]+$/, '');
 const quoted = (s: string): string => JSON.stringify(s);
 const labelOf = (s: string): string => s.replace(/[:#]/g, ' ').replace(/\s+/g, ' ').trim() || 'Line';
+/** A property's name as the block says it: quoted where it begins with a mark the block would read as its own. */
+const keyOf = (s: string): string => (/^[-?,[\]{}&*!|>'"%@`]/.test(s) ? quoted(s) : s);
 
 // A KEPT SILHOUETTE IN A NOTE: a list under the property "Silhouette", one line to a part, the colors' names and whether it is mirrored.
 const PARTS = ['face', 'hair', 'beard', 'hat', 'build', 'clothes', 'item'] as const;
@@ -158,17 +160,20 @@ const unquoted = (s: string): string => {
 export function silhouetteOf(md: string): CardValue | null {
   const front = /^---\n([\s\S]*?)\n(?:---|\.\.\.)[ \t]*(?:\n|$)/.exec(md.replace(/^﻿/, '').replace(/\r\n?/g, '\n'));
   const lines = front ? front[1].split('\n') : [];
-  const at = lines.findIndex((l) => /^silhouette(?: \(kept\))?:[ \t]*$/i.test(l));
-  if (at < 0) return null;
-  const said = new Map<string, string>();
-  for (let i = at + 1; i < lines.length && /^[ \t]*-[ \t]/.test(lines[i]); i++) {
-    const item = unquoted(lines[i].replace(/^[ \t]*-[ \t]+/, '').trim()), cut = item.indexOf(':');
-    if (cut > 0) said.set(item.slice(0, cut).trim().toLowerCase(), item.slice(cut + 1).trim());
+  // her own lines may be named Silhouette too: the one that says all seven parts is the kept one
+  for (const [at, line] of lines.entries()) {
+    if (!/^silhouette(?: \(kept\))?:[ \t]*$/i.test(line)) continue;
+    const said = new Map<string, string>();
+    for (let i = at + 1; i < lines.length && /^[ \t]*-[ \t]/.test(lines[i]); i++) {
+      const item = unquoted(lines[i].replace(/^[ \t]*-[ \t]+/, '').trim()), cut = item.indexOf(':');
+      if (cut > 0) said.set(item.slice(0, cut).trim().toLowerCase(), item.slice(cut + 1).trim());
+    }
+    if (!PARTS.every((p) => said.get(p))) continue;
+    const set = said.get('colors'), skin = said.get('skin'), hair = said.get('hair color');
+    const person = Object.fromEntries(PARTS.map((p) => [p, said.get(p)!])) as Record<(typeof PARTS)[number], string>;
+    return keptValue({ ...person, ...(said.get('mirrored') === 'yes' ? { flip: true } : {}) }, set && skin && hair ? { set, skin, hair } : null);
   }
-  if (!PARTS.every((p) => said.get(p))) return null;
-  const set = said.get('colors'), skin = said.get('skin'), hair = said.get('hair color');
-  const person = Object.fromEntries(PARTS.map((p) => [p, said.get(p)!])) as Record<(typeof PARTS)[number], string>;
-  return keptValue({ ...person, ...(said.get('mirrored') === 'yes' ? { flip: true } : {}) }, set && skin && hair ? { set, skin, hair } : null);
+  return null;
 }
 
 /** A file's own mark of what it holds, to tell later whether she changed it. */
@@ -196,7 +201,6 @@ export function worldNotes(input: FolderInput, world: KeptWorld, paths: Readonly
 
   const notes: { path: string; text: string }[] = [], side: SideNote[] = [];
   for (const c of world.noted) {
-    const front: string[] = [];
     // every line drawn from this Card to another is a [[link]] in the note, whether one of her lines says it too
     const self = key(c.board, c.id);
     const joins = [
@@ -205,12 +209,19 @@ export function worldNotes(input: FolderInput, world: KeptWorld, paths: Readonly
     ];
     const tied = [...new Set(joins.map(link).filter(Boolean))];
     const tail = tied.length ? [`${labelOf(input.words.connected)}: ${tied.join(', ')}`] : [];
+    // one property to a name (a notes app reads none of a block that names one twice): two lines of one name stand as a list
+    const props: { name: string; values: string[]; list: boolean }[] = [];
+    const put = (name: string, values: string[], list: boolean) => {
+      const at = props.find((p) => p.name.toLowerCase() === name.toLowerCase());
+      if (at) { at.values.push(...values); at.list = true; } else props.push({ name, values, list });
+    };
     for (const [label, value, to] of c.lines) {
       const named = to?.map(link).filter(Boolean) ?? [];
       if (label === input.words.connected) continue;
-      if (label === input.alsoWord) front.push('aliases:', ...value.split(',').map((v) => v.trim()).filter(Boolean).map((v) => `  - ${quoted(v)}`));
-      else front.push(`${labelOf(label)}: ${quoted(named.length ? named.join(', ') : value)}`);
+      if (label === input.alsoWord) put('aliases', value.split(',').map((v) => v.trim()).filter(Boolean), true);
+      else put(labelOf(label), [named.length ? named.join(', ') : value], false);
     }
+    const front = props.flatMap((p) => (p.list ? [`${keyOf(p.name)}:`, ...p.values.map((v) => `  - ${quoted(v)}`)] : [`${keyOf(p.name)}: ${quoted(p.values[0])}`]));
     const face = faces.get(self);
     if (face) front.push(...silhouetteLines(face, front));
     // her Silhouette's picture stands where a portrait would, for an app that draws no list
