@@ -103,13 +103,18 @@ await withHarness(async (app) => {
     // PARKED (SCRIPT, Dec 24: a script's Presets offer the stage plays too, under Stage). As it stood:
     //>ok(`SCRIPT ${theme} (control): a real script's Presets offer a script's presets alone`, wornScript === theme && same(scriptGroups, ['screenplay']), { worn: wornScript, scriptHead, scriptGroups });
     ok(`SCRIPT ${theme} (control): a real script's Presets offer a script's presets alone`, wornScript === theme && same(scriptGroups, ['screenplay', 'stage']), { worn: wornScript, scriptHead, scriptGroups });
-    ok(`SETUP ${theme}: a script's Front menu draws no Page Settings and no Section Settings`, wornScript === theme && script.on && script.sections > 0 && script.page === 0 && script.section === 0 && script.zones === 0, { worn: wornScript, script });
+    // PARKED (EXPORT, Dec 25: a script's Tags is the menu's foot row (piece M), so in the new frame its Text tab draws no .wz-sliver-section; the eight kinds say the menu is drawn). As the lines stood, verbatim:
+    //   ok(`SETUP ${theme}: a script's Front menu draws no Page Settings and no Section Settings`, wornScript === theme && script.on && script.sections > 0 && script.page === 0 && script.section === 0 && script.zones === 0, { worn: wornScript, script });
+    //   ok(`NOTE ${theme}: a script's first tab is its eight kinds of line, with no line about its format`, wornScript === theme && script.note === '' && script.sections > 0 && eight === 8, { script, eight });
+    await textTab();
+    const drawn = await ev("[...document.querySelectorAll('.wz-sliver [data-script-element]')].filter((e) => e.getClientRects().length > 0).length");
+    ok(`SETUP ${theme} [successor]: a script's Front menu draws its eight kinds of line, and no Page Settings and no Section Settings`, wornScript === theme && script.on && drawn === 8 && script.page === 0 && script.section === 0 && script.zones === 0, { worn: wornScript, script, drawn });
     // PARKED (TUTOR-B; Fable, Dec 22, 7:26 pm: a script's first tab is Elements, the eight kinds of line; the "nothing to set here" line goes; her presets are at the head of Scenes), the old lines verbatim:
     //   if (hasKind) ok(`NOTE ${theme}: a script's tab keeps its Presets and draws no line about them`, wornScript === theme && script.note === '' && script.sections > 0, script);
     //   else ok(`NOTE ${theme}: a script's tab is not left empty: one line says its layout follows its format`, wornScript === theme && /layout follows its format/.test(script.note), script);
     await textTab();   // the rows are counted once the tab is drawn, not in the same breath as the press
     const eight = await ev("[...document.querySelectorAll('.wz-sliver [data-script-element]')].filter((e) => e.getClientRects().length > 0).length");
-    ok(`NOTE ${theme}: a script's first tab is its eight kinds of line, with no line about its format`, wornScript === theme && script.note === '' && script.sections > 0 && eight === 8, { script, eight });
+    ok(`NOTE ${theme} [successor]: a script's first tab is its eight kinds of line, with no line about its format`, wornScript === theme && script.note === '' && eight === 8, { script, eight });
   }
 
   // ACTS: the two acts that read the label, each on its own labelled loose Page
