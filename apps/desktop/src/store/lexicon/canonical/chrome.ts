@@ -2308,7 +2308,6 @@ export const CANONICAL_CHROME = {
   settingsHeadAi: 'AI',
   settingsHeadPages: 'Pages',
   settingsYourAccount: 'Your Account',
-  settingsPromptsByAi: 'Free Write Prompts by AI',
   settingsNoErasing: 'No Erasing in Free Write',
   nameOfferKeys: 'Tab connects it. Esc keeps typing.',
   settingsNoAiNote: 'When this is on, none of your words go to any AI, and its buttons are gone.',
