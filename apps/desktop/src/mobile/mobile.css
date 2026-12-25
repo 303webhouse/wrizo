@@ -365,3 +365,14 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 
 /* on a wide screen (a tablet), Show and the reader stand in one column */
 .mc-shell .mc-show, .mc-shell.mc-reader > .mc-body{ width:100%; max-width:680px; margin-left:auto; margin-right:auto; box-sizing:border-box; }
+
+/* a tablet's two panes (Fable, Dec 24): the lists at the left, what she opened at the right, each scrolling by itself */
+.mc-shell.mc-two{ flex-direction:row; height:100dvh; overflow:hidden; }
+.mc-two > .mc-pane{ height:100dvh; overflow-y:auto; display:flex; flex-direction:column; }
+.mc-two > .mc-left{ flex:none; width:320px; box-sizing:border-box; border-right:1px solid var(--mc-line); }
+.mc-two > .mc-right{ flex:1; min-width:0; }
+.mc-two > .mc-right > .mc-main{ max-width:720px; padding-bottom:env(safe-area-inset-bottom); }
+.mc-two > .mc-bar{ right:auto; width:320px; box-sizing:border-box; border-right:1px solid var(--mc-line); }
+.mc-nothing-open{ margin:auto; opacity:.35; }
+.mc-noleft{ display:none; }
+.mc-solo{ display:contents; }

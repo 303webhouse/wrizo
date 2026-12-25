@@ -16,12 +16,13 @@ import { DRESS_FACES } from './dressFaces';
 import { Companion } from './Companion';
 import { installDropGuard } from '../store/dropGuard';
 import { showingKept } from '../store/showingMark';
+import { installed } from './panes';
 
 import { DESK_MIN_WIDTH } from './wide';
 export { DESK_MIN_WIDTH };
 
-// (handed to a reader, or asked for Show by the desk's own door, it stays here at any width: mobile/handOver.ts)
-if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches && !showingKept() && !window.location.hash.startsWith('#/show/')) {
+// (handed to a reader, asked for Show by the desk's own door, or installed, it stays here at any width: mobile/handOver.ts, mobile/panes.ts)
+if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches && !showingKept() && !window.location.hash.startsWith('#/show/') && !installed()) {
   window.location.replace('/');
 } else {
   installDropGuard();   // a dropped link or file never leaves the companion either

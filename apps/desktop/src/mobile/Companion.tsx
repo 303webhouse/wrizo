@@ -25,6 +25,7 @@ import { PhoneShare } from './PhoneShare';
 import { Reader, ShowPicker } from './ShowScreens';
 import { endShowing, handOverOn, showing, startShowing, type Showing } from './handOver';
 import { DESK_MIN_WIDTH } from './wide';
+import { useTwoPanes } from './panes';
 import { dropShared, sharedNote, takeShared } from '../store/shareHold';
 import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
@@ -75,6 +76,8 @@ function parse(hash: string): Route {
   if (p[0] === 'show' && p[1] && handOverOn()) return { at: 'show', id: p[1] };
   return { at: 'desk' };
 }
+/** A screen that is a list of hers: in two panes it stands at the left. */
+const listed = (r: Route): boolean => r.at === 'desk' || r.at === 'library' || r.at === 'project' || r.at === 'find' || r.at === 'notes';
 const address = (parts: string[]) => '#/' + parts.map(encodeURIComponent).join('/');
 const go = (...parts: string[]) => { window.location.hash = address(parts); };
 /** The same screen shown another way (a tab, a Part, wall or list): it does not add a step for Back to walk. */
@@ -114,6 +117,10 @@ export function Companion(): ReactNode {
   const [adding, setAdding] = useState<string | null>(null);   // Add Card on a Board
   const [toDesk, setToDesk] = useState<string | null>(null);   // Send To on the Desk's On Your Desk row: the Doc she is sending a note to
   const stale = useStaleClient();
+  // two panes on a tablet (./panes.ts): the list she came from, and what she had open, held in memory only
+  const two = useTwoPanes();
+  const lastList = useRef<Route>({ at: 'desk' });
+  const lastOpen = useRef<Route | null>(null);
 
   const refreshWaiting = () => setWaiting(waitingNotes());
   // HAND OVER: while her phone is a reader's, nothing but the reader's page is drawn, and no sync runs (no word changes under them)
@@ -140,7 +147,12 @@ export function Companion(): ReactNode {
   }, [who]);
   useEffect(() => subscribe(bump), []);
   useEffect(() => {
-    const on = () => { setRoute(parse(window.location.hash)); window.scrollTo(0, 0); };
+    const on = () => {
+      const next = parse(window.location.hash);
+      setRoute(next);
+      window.scrollTo(0, 0);
+      document.querySelector(listed(next) ? '.mc-left' : '.mc-right')?.scrollTo(0, 0);   // two panes: only the one that changed goes to its top
+    };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
@@ -204,38 +216,52 @@ export function Companion(): ReactNode {
     );
   }
 
-  const here = route.at === 'desk' || route.at === 'notes' ? 'desk' : route.at === 'library' || route.at === 'find' || route.at === 'project' ? 'library' : null;
   // the + on a Board, or on one of its cards, is addressed to that Board; never to a Plan (read only on the phone), a system Board or one that has gone
   const on = route.at === 'board' ? route.id : route.at === 'card' ? route.board : null;
   const onBoard = on ? getJournalEntry(on) : null;
   const sheetBoard = onBoard && onBoard.pageType === 'board' && !onBoard.purgedAt && !getSystemKind(onBoard) && !isPairedPlanBoard(onBoard.id) ? onBoard.id : null;
   const openBoard = route.at === 'board' && onBoard && onBoard.pageType === 'board' && !onBoard.purgedAt ? onBoard.id : null;
-  const door = (name: 'desk' | 'library', word: string, to: () => void): ReactNode => (
-    <button type="button" className="mc-door" data-door={name} aria-current={here === name ? 'page' : undefined} onClick={to}><Icon name={name} /><span>{word}</span></button>
-  );
 
   const bare = route.at === 'write' || route.at === 'sketch';   // her page and nothing else: no bottom bar
   const leavePage = () => { if (window.history.length > 1) window.history.back(); else go('desk'); };
-  return (
-    <div className="mc-shell">
-      <main className="mc-main" id="mc-main" data-bare={bare || undefined}>
-        {route.at === 'write' && <Write t={t} onLeave={leavePage} />}
-        {route.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
-        {route.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} />}
-        {route.at === 'notes' && <Notes t={t} words={words} waiting={waiting} />}
-        {route.at === 'library' && <Library t={t} words={words} tab={route.tab} />}
-        {route.at === 'project' && <ProjectScreen t={t} words={words} id={route.id} />}
-        {route.at === 'find' && <Find t={t} words={words} q={route.q} />}
-        {route.at === 'doc' && <Doc key={route.id} t={t} words={words} route={route} />}
-        {route.at === 'board' && <Board t={t} words={words} route={route} waiting={waiting} />}
-        {route.at === 'card' && <Card t={t} words={words} board={route.board} box={route.box} />}
-        {route.at === 'show' && (() => {
-          const doc = docView(route.id, words.untitled);
-          return <><Head t={t} title={t('mobileShow')} sub={doc?.name} />{doc && <ShowPicker t={t} parts={doc.parts} onGo={(ids, code) => { stopSync(); startShowing(route.id, ids, code); setReading(showing()); }} />}</>;
+  const screen = (r: Route): ReactNode => (
+    <>
+        {r.at === 'write' && <Write t={t} onLeave={leavePage} />}
+        {r.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
+        {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} />}
+        {r.at === 'notes' && <Notes t={t} words={words} waiting={waiting} />}
+        {r.at === 'library' && <Library t={t} words={words} tab={r.tab} />}
+        {r.at === 'project' && <ProjectScreen t={t} words={words} id={r.id} />}
+        {r.at === 'find' && <Find t={t} words={words} q={r.q} />}
+        {r.at === 'doc' && <Doc key={r.id} t={t} words={words} route={r} />}
+        {r.at === 'board' && <Board t={t} words={words} route={r} waiting={waiting} />}
+        {r.at === 'card' && <Card t={t} words={words} board={r.board} box={r.box} />}
+        {r.at === 'show' && (() => {
+          const doc = docView(r.id, words.untitled);
+          return <><Head t={t} title={t('mobileShow')} sub={doc?.name} />{doc && <ShowPicker t={t} parts={doc.parts} onGo={(ids, code) => { stopSync(); startShowing(r.id, ids, code); setReading(showing()); }} />}</>;
         })()}
-      </main>
+    </>
+  );
+  const panes = two && route.at !== 'show';
+  // a Doc's Plan and Assets are lists: they stand at the left, with its words at the right
+  const aside = route.at === 'doc' && route.view !== 'read';
+  if (listed(route) || aside) lastList.current = route; else if (route.at !== 'show') lastOpen.current = route;
+  if (aside && route.at === 'doc') lastOpen.current = { ...route, view: 'read' };
+  // going to a list leaves a page or a pad she was writing, as on a phone (it is kept and sent as she leaves)
+  if (listed(route) && (lastOpen.current?.at === 'write' || lastOpen.current?.at === 'sketch')) lastOpen.current = null;
+  const leftAt = panes ? lastList.current : route;
+  const hereOf = (r: Route) => (r.at === 'desk' || r.at === 'notes' ? 'desk' : r.at === 'library' || r.at === 'find' || r.at === 'project' ? 'library' : null);
+  const here = hereOf(leftAt);
+  const door = (name: 'desk' | 'library', word: string, to: () => void): ReactNode => (
+    <button type="button" className="mc-door" data-door={name} aria-current={here === name ? 'page' : undefined} onClick={to}><Icon name={name} /><span>{word}</span></button>
+  );
+  return (
+    <div className={panes ? 'mc-shell mc-two' : 'mc-shell'}>
+      {/* the same two places either way, so a tablet turned keeps what she has open (and what she is writing) standing; on a phone the first is empty and the second is no box at all */}
+      <div className={panes ? 'mc-pane mc-left' : 'mc-noleft'}>{panes && <main className="mc-main">{screen(leftAt)}</main>}</div>
+      <div className={panes ? 'mc-pane mc-right' : 'mc-solo'}><main className="mc-main" id="mc-main" data-bare={(!panes && bare) || undefined}>{!panes ? screen(route) : lastOpen.current ? screen(lastOpen.current) : <span className="mc-brand mc-nothing-open">WRIZO</span>}</main></div>
       {/* the bottom row, in thumb reach: Desk and Library where she is finding her way; Add Card on a Board; the + everywhere. A door that is not built is not drawn. */}
-      {!bare && <nav className="mc-bar" aria-label="Wrizo">
+      {(!bare || panes) && <nav className="mc-bar" aria-label="Wrizo">
         <div className="mc-slot">
           {here && door('desk', t('mobileDesk'), () => go('desk'))}
           {openBoard && <button type="button" className="mc-door mc-tipped" data-tip-up data-add-card aria-label={t('mobileAddCard')} onClick={() => setAdding(openBoard)}><Sign icon="addCard" name={t('mobileAddCard')} /></button>}
