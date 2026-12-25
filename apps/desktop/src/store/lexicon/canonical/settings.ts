@@ -266,6 +266,8 @@ export const CANONICAL_SETTINGS = {
   keysTurn: 'Turn 1°',
   keysTurnFar: 'Turn 15°',
   keysSplitZoom: 'Zoom in, out, or to fit',
+  keysFindOrDo: 'Find or Do',
+  keysAtNotFreeWrite: 'Everywhere but {freewrite}',
   keysFrontMenu: 'Open or close the Front menu',
   keysBackMenu: 'Open or close the Back menu',
   keysExport: 'Export',

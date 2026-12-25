@@ -745,7 +745,7 @@ export type DeskTermId =
   | 'keysScriptKind' | 'keysScriptNext' | 'keysScriptBack' | 'keysOfferName' | 'keysNewNote' | 'keysKeepNote' | 'keysQuickAdd' | 'keysLeave'
   | 'keysRowMove' | 'keysRowNest' | 'keysRowHandle' | 'keysStep' | 'keysFindNext' | 'keysFindBack' | 'keysNameCard' | 'keysLeavePage'
   | 'keysZoomIn' | 'keysZoomOut' | 'keysZoomTrue' | 'keysOpenCard' | 'keysCardMenu' | 'keysDeleteChosen' | 'keysLetGo' | 'keysPen'
-  | 'keysEraser' | 'keysSelect' | 'keysTurn' | 'keysTurnFar' | 'keysSplitZoom' | 'keysFrontMenu' | 'keysBackMenu' | 'keysExport'
+  | 'keysEraser' | 'keysSelect' | 'keysTurn' | 'keysTurnFar' | 'keysSplitZoom' | 'keysFindOrDo' | 'keysAtNotFreeWrite' | 'keysFrontMenu' | 'keysBackMenu' | 'keysExport'
   | 'keysPrint' | 'keysExportChoose' | 'keysRowMenu' | 'keysClose' | 'keysAtPageOrCard' | 'keysAtWalkNote' | 'keysAtPage' | 'keysAtPageOrScript' | 'keysAtDraft'
   | 'keysAtScript' | 'keysAtOffer' | 'keysAtAnywhere' | 'keysAtPlainRail' | 'keysAtNewNote' | 'keysAtQuickForm' | 'keysAtFreeWrite' | 'keysAtRows'
   | 'keysAtNestRows' | 'keysAtHandles' | 'keysAtWalk' | 'keysAtFind' | 'keysAtName' | 'keysAtBoardOrMap' | 'keysAtPenOn' | 'keysAtBoard'
