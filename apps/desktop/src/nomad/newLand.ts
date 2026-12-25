@@ -9,7 +9,7 @@
 //   at her goal the figure, by day the line along her walk, lights once in orange and fades (nomad/goalMoment.tsx).
 // ?land=1 in the address turns it on for a look and for the checks, ?land=0 the old Nomad back, whatever ON says. nomad-no-paper-dec25.mjs
 export const LAND_ATTR = 'data-nomad-land';
-const ON = false;
+const ON = true;   // for everyone from L121 (Fable, Dec 25, 7:19 am; Nick, 5:59 am: "Yes on Nomad")
 // TEST-ONLY PIN: window.__wrizoLand (scripts/runtime-verify.mjs) keeps the older checks named in scripts/harness/nomad-old-look.txt on the look they were written against; the address wins over it
 const asked = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('land') ?? (globalThis as unknown as { __wrizoLand?: string }).__wrizoLand ?? null : null;
 export const NEW_LAND: boolean = asked === '1' || (ON && asked !== '0');

@@ -6,7 +6,7 @@
 //   B5  an opened Card's window has no handle on its side: Aa stands at its head beside the ×, reads on the window's own paper, and opens the same letters
 //   B6  another view of the Board keeps its two right squares, and shows no handle
 //   B7  with No AI on there is no Feedback square, and Bring In still opens
-//   B8  Nomad keeps its own ways in on a Board
+//   B8b Nomad has the same strip, the same two squares and no handle (B8, its own ways in, is parked)
 // Pictures: WS_FRAMES=<folder>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -81,7 +81,9 @@ try {
       } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
     }
     await seed('nomad', 2560, 1250, "localStorage.setItem('wrizo-nomad', '1'); localStorage.setItem('wrizo-nomad-doors-named', '1');"); const z = await see();
-    ok('B8 Nomad keeps its own ways in on a Board', z.edges === 0 && z.strip === null, { edges: z.edges, strip: z.strip });
+    // PARKED, NOT DELETED (Fable, Dec 25, 7:19 am: Nomad has the common doors from L121). It stood as
+    //> ok('B8 Nomad keeps its own ways in on a Board', z.edges === 0 && z.strip === null, { edges: z.edges, strip: z.strip });
+    ok('B8b [successor] Nomad has the frame every look has: the strip, two squares on the right, and neither handle', !!z.strip && !!z.bring?.box && !!z.feedback?.box && z.left.x === null && z.menu.x === null, { edges: z.edges, strip: z.strip, bring: z.bring, feedback: z.feedback });
   });
 } catch (e) { ok('the run ended', false, String(e).slice(0, 300)); }
 console.log(`BOARD-FRAME-DEC25 VERIFY: ${fails ? 'FAIL' : 'PASS'} - ${count - fails} of ${count}`);

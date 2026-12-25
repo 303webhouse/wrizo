@@ -1,4 +1,4 @@
-// REVISE AND PUBLISH ON NOMAD'S NEW LAND (Fable's redraw brief, order 6: "each page's corners, the gap between two pages is land"; styles/nomad-land-pages.css). Behind the switch (?land=1). 2560 by 1250, 1366 by 768.
+// REVISE AND PUBLISH ON NOMAD'S NEW LAND (Fable's redraw brief, order 6: "each page's corners, the gap between two pages is land"; styles/nomad-land-pages.css). On for everyone from L121; the old look is ?land=0. 2560 by 1250, 1366 by 768.
 //   P1  Revise, with page numbers on: no sheet; at each break the next page has its own two corners, just inside the page's own left and right edge, as far on each side, with an inch of land over them; not one line breaks elsewhere than with the switch off
 //   P2  her words in Revise still take a letter, and a break still parts the words where it did
 //   P3  Publish: no sheet; the Page under it is not seen; the next page's two corners at each end of a page, with land between; the row of ways out can be pressed, and the crest stands in front of nothing
@@ -23,7 +23,7 @@ const LIGHT = `(sel) => { const e = document.querySelector(sel), c = document.qu
 try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js), shot = async (n) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${n}.png`), Buffer.from(await app.screenshot(), 'base64')); };
-    const go = async (land) => { await ev(`localStorage.setItem('wrizo-mode-page-pg', 'revise'); history.replaceState(null, '', '/?reorg=1${land ? '&land=1' : '&land=0'}#/page/pg'); null`); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && document.querySelectorAll('.wz-seam').length > 0", { label: 'the seams of her pages', timeout: 30000 }).catch(() => {}); await sleep(2200); };
+    const go = async (land) => { await ev(`localStorage.setItem('wrizo-mode-page-pg', 'revise'); history.replaceState(null, '', '/?reorg=1${land ? '' : '&land=0'}#/page/pg'); null`); await app.reload(); await app.waitFor("!document.querySelector('.wz-splash') && document.querySelectorAll('.wz-seam').length > 0", { label: 'the seams of her pages', timeout: 30000 }).catch(() => {}); await sleep(2200); };
     const room = async (r) => { await ev(`document.documentElement.setAttribute('data-room', '${r}'); null`); await app.waitFor(`document.documentElement.getAttribute('data-nomad-laid') === '${r === 'dark' ? 'night' : 'day'}'`, { label: 'the land', timeout: 20000 }).catch(() => {}); await sleep(1300); };
     for (const [W, H] of [[2560, 1250], [1366, 768]]) {
       const tag = `[${W}]`;
