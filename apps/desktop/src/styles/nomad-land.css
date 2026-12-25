@@ -1,0 +1,14 @@
+/* NOMAD'S LAND, DRAWN AGAIN: THE PAGE'S PART (nomad/newLand.ts: the switch; Fable's redraw brief, Dec 25). By night she writes on the sky, by day on the sand: the Page has no paper, the land leaves her a clear place, and two thin
+   corners say where it is. Every rule waits for data-nomad-land. Revise and Publish keep their sheet until their turn. nomad-no-paper-dec25.mjs */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-page:not([data-nomad-paper]){ --nomad-corner:color-mix(in srgb, var(--nomad-ink) 42%, transparent); border:0; box-shadow:none;
+  background:linear-gradient(var(--nomad-corner), var(--nomad-corner)) left top / 14px 1px no-repeat, linear-gradient(var(--nomad-corner), var(--nomad-corner)) left top / 1px 14px no-repeat,
+    linear-gradient(var(--nomad-corner), var(--nomad-corner)) right top / 14px 1px no-repeat, linear-gradient(var(--nomad-corner), var(--nomad-corner)) right top / 1px 14px no-repeat; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .mode-page .forward-only-editor{ text-shadow:none; }
+/* by night the land stands in front of the Page's foot. It takes no pointer; the menus (55), the count and the rail are over it */
+:root[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='dark'] .desk-frame-stage--prose::after{ content:''; position:fixed; inset:0; z-index:2; background:var(--nomad-land, none) center bottom / cover no-repeat; pointer-events:none; }
+/* a letter she types scrolls by the browser's own hand: it keeps the same foot (store/caretInView.ts keeps it for a cursor the app places). The Page ends some 44 px over the window's foot */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-scroll{ scroll-padding-bottom:calc((16vh - 44px) / var(--wz-k, 1)); }
+/* the count stands on the land, under the middle of the Page, as in the other looks */
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose > .desk-frame-rhizome-anchor{ z-index:3; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose > .desk-frame-rhizome-anchor .desk-frame-instrument{ top:auto; bottom:5px; text-align:center; }
+:root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose > .desk-frame-rhizome-anchor .desk-frame-instrument .mode-pmeta{ justify-content:center; }

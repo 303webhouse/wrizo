@@ -9,6 +9,7 @@ import { dimSpan, DIM_CAP } from './stars';
 import { useProgress } from './progress';
 import { floatUnasked, openMenu, ringOf } from './keys';
 import { KeptStars } from './KeptStars';
+import { NEW_LAND } from './newLand';
 import { horizonHeight } from './horizon';
 import { useMenusOnPage } from '../store/themeCustom';
 import { useStandingHands } from '../store/menusDrawers';
@@ -269,11 +270,11 @@ export function DoorsLayer() {
         ))}
       </svg>
   );
-  if (box.scenery) return land ? createPortal(path, land) : null;
+  if (box.scenery) return land && !NEW_LAND ? createPortal(path, land) : null;
   return (
     <div className="nomad-doors" data-still={still ? 'true' : 'false'} data-intro={intro ?? undefined}>
-      {land ? createPortal(path, land) : path}
-      {onBoard ? null : !still && <KeptStars snap={progress && progress.pageId === id ? progress : null} w={box.vw} h={box.vh}
+      {NEW_LAND ? null : land ? createPortal(path, land) : path}
+      {onBoard || NEW_LAND ? null : !still && <KeptStars snap={progress && progress.pageId === id ? progress : null} w={box.vw} h={box.vh}
         left={[Math.max(box.railRight, box.panelLeft) + 12, box.pageLeft - 12]} right={[box.pageRight + 12, Math.min(box.vw, box.panelRight) - 12]} />}
       {doors.map((d) => {
         const [lo, hi] = lane[d.side];

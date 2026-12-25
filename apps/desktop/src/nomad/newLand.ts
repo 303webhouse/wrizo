@@ -1,0 +1,11 @@
+// NOMAD'S LAND, DRAWN AGAIN: THE ONE SWITCH (Fable, Dec 25, 5:01 am: "behind one switch in code that I flip when my patch lands"; Nick, 4:35 am, of the redrawn day: "So much better on the background"). Off, Nomad is as it was, to the
+// byte. On, <html data-nomad-land> stands and:
+//   the Page has no paper: no slab, no edge, no shadow, two thin corners (styles/nomad-land.css), in Draft and Free Write;
+//   by night the land stands in front of the Page's foot, and her words go down behind the crest as they scroll: --nomad-land on the root is that picture's url(...), drawn from the window's foot;
+//   her cursor never goes there: it is kept above FOOT of the window's height (store/caretInView.ts);
+//   the old ground is not drawn: the horizon's bar, the ember pool, the ridge and the galaxy's band (nomad/land.ts), the path by day (DoorsLayer.tsx), the crosshair stars and the footprints (SkyLayer.tsx, KeptStars.tsx). What
+//   she has finished is still counted and kept (nomad/progress.ts, nomad/keep.ts); it is only not drawn, until the new stars and the new walk are.
+// ?land=1 in the address turns it on for a look and for the checks. nomad-no-paper-dec25.mjs
+export const LAND_ATTR = 'data-nomad-land';
+const ON = false;
+export const NEW_LAND: boolean = ON || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('land') === '1');
