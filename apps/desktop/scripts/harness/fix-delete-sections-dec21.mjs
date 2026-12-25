@@ -181,7 +181,9 @@ await withHarness(async (app) => {
       await app.cdp('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'ContextMenu', code: 'ContextMenu', windowsVirtualKeyCode: 93 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ContextMenu', code: 'ContextMenu', windowsVirtualKeyCode: 93 });
       await new Promise((r) => setTimeout(r, 500));
       const k6 = await menuTrash(id('echo'));
-      ok(`D6 [${tag}] the menu key opens the row's menu with the same Trash act`, !!k6 && k6.text === '', k6);
+      // PARKED (TRUST, Dec 25; Fable, 8:17 am: the row's menu says Trash in a word), the old line verbatim:
+      //>ok(`D6 [${tag}] the menu key opens the row's menu with the same Trash act`, !!k6 && k6.text === '', k6);
+      ok(`D6 [${tag}] the menu key opens the row's menu with the same Trash act`, !!k6 && k6.text === 'Trash' && !k6.disabled && k6.aria == null, k6);
     }
   }
 
