@@ -39,9 +39,13 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 // (INK, Dec 24, People in 3D: studio/person3d/open.ts fetches the app's own file of shapes and sends nothing; studio/person3d/PersonWindow.tsx hands the browser's own download one picture of the person on her screen, at her press, named by the name on the Card.)
 // (MOBILE-B, Dec 24: mobile/PhoneShare.tsx. At her press it hands a picture of what she has open, made on the phone from what the screen shows with her marks and Comments off (mobile/shareShot.ts), to the phone's
 // own share sheet, or saves it where files can't be shared. The app sends nothing itself, and asks nothing about where it went.)
+// (EXPORT, Dec 24, Import a Draft opens a file: store/importFile/zipRead.ts unpacks the file she opened, on this computer; store/importFile/picture.ts makes one of its pictures ready for her own file store.
+// Neither reads a Page, its settings or an entry, and neither sends anything.)
 const BLIND = [
   'studio/person3d/PersonWindow.tsx', 'studio/person3d/open.ts',
   'mobile/PhoneShare.tsx',
+  'store/importFile/picture.ts',
+  'store/importFile/zipRead.ts',
   'mobile/landPicture.ts',
   'store/notesRoad.ts',
   'arbor2/pergola.ts', 'components/RhizomeField.tsx', 'components/ink/PictureSwatch.tsx', 'components/ink/inkExportRun.ts', 'mobile/dress.ts', 'mobile/photo.ts', 'mobile/session.ts', 'reorg/prefsSaved.ts', 'reorg/railSaved.ts', 'store/accountDelete.ts', 'store/accountExport.ts',

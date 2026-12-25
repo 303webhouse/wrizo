@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getJournalEntries, getJournalEntry, getProject, getProjects, getSystemKind, importDraft } from '../store/persistence';
 import { useLexicon } from '../store/themeLexicon';
@@ -22,8 +22,13 @@ import type { JournalEntry } from '../types';
 //   <Link to={id ? `/project/${id}` : '/drawers'} className="btn-quiet import-back">&larr; Back</Link>   (the paste step's way back)
 //   the screen's words were written here: "Import a draft", "Which {binder}?", "Paste your draft", the three kinds and "Import as a page" (now the lexicon's, same words)
 
+// IMPORT A DRAFT OPENS A FILE (EXPORT; Fable's import-file-brief-dec24.md): the same door takes a file, chosen or dropped anywhere on the screen. The paste box stays as it was, below. The readers and the
+// plan screen (pages/ImportFile.tsx) load only when she opens a file, so the list of endings the chooser asks for is written here too (store/importFile/open.ts holds the readers' own).
+const ImportFile = lazy(() => import('./ImportFile'));
+const ACCEPT = '.docx,.docm,.dotx,.doc,.odt,.ott,.md,.markdown,.mdown,.mkd,.txt,.text,.html,.htm,.xhtml,.rtf,image/png,image/jpeg,image/webp,image/gif';
+
 type ImportKind = Extract<NonNullable<JournalEntry['pageType']>, 'manuscript' | 'research' | 'note'>;
-const KIND_CHOICES: { key: ImportKind; label: DeskTermId; hint: DeskTermId }[] = [
+export const KIND_CHOICES: { key: ImportKind; label: DeskTermId; hint: DeskTermId }[] = [
   { key: 'manuscript', label: 'importKindManuscript', hint: 'importKindManuscriptHint' },
   { key: 'research', label: 'importKindResearch', hint: 'importKindResearchHint' },
   { key: 'note', label: 'importKindNote', hint: 'importKindNoteHint' },
@@ -70,6 +75,29 @@ export function ImportDraft() {
   const [binderId, setBinderId] = useState<string | null>(id ?? null);
   const [text, setText] = useState('');
   const [kind, setKind] = useState<ImportKind>('manuscript');
+  const [files, setFiles] = useState<File[] | null>(null);
+  const [over, setOver] = useState(false);
+  const chooser = useRef<HTMLInputElement | null>(null);
+  const open = useRef(false);
+  open.current = !!files;
+  // a file dragged anywhere on this screen is opened here: without this the browser would leave the app to show it
+  useEffect(() => {
+    let depth = 0;
+    const ofFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
+    const end = () => { depth = 0; setOver(false); };
+    const enter = (e: DragEvent) => { if (!ofFiles(e)) return; e.preventDefault(); depth += 1; if (!open.current) setOver(true); };
+    const out = (e: DragEvent) => { if (!ofFiles(e)) return; depth -= 1; if (depth <= 0) end(); };
+    const hold = (e: DragEvent) => { if (!ofFiles(e)) return; e.preventDefault(); e.dataTransfer!.dropEffect = open.current ? 'none' : 'copy'; };
+    const drop = (e: DragEvent) => {
+      if (!ofFiles(e)) return;
+      e.preventDefault(); end();
+      const got = Array.from(e.dataTransfer?.files ?? []);
+      if (got.length && !open.current) setFiles(got);
+    };
+    const on: Array<[string, (e: DragEvent) => void]> = [['dragenter', enter], ['dragleave', out], ['dragover', hold], ['drop', drop]];
+    for (const [k, f] of on) window.addEventListener(k, f as EventListener);
+    return () => { for (const [k, f] of on) window.removeEventListener(k, f as EventListener); };
+  }, []);
 
   const scopedBinder = id ? getProject(id) : null;
   if (id && !scopedBinder) return <Navigate to="/" replace />;
@@ -87,7 +115,14 @@ export function ImportDraft() {
   };
   const noun = lex('binder').toLowerCase();
   const back = <button type="button" className="btn-quiet import-back" data-import-back onClick={leave}>&larr; {t('importBack')}</button>;
-  const wrap = (body: ReactNode) => (stand ? <Framed entry={stand}>{body}</Framed> : <div className="import-draft">{body}</div>);
+  // the chooser and the drop's mark stand on both steps: a file dropped before she has chosen where it goes waits for the choice
+  const extras = (
+    <>
+      <input ref={chooser} type="file" multiple hidden accept={ACCEPT} data-import-file-input onChange={(e) => { const got = Array.from(e.target.files ?? []); e.target.value = ''; if (got.length) setFiles(got); }} />
+      {over && <div className="wz-import-drop" data-import-drop><span>{t('importFileDropNow')}</span></div>}
+    </>
+  );
+  const wrap = (body: ReactNode) => (stand ? <Framed entry={stand}>{body}{extras}</Framed> : <div className="import-draft">{body}{extras}</div>);
 
   // Step 0 (the unscoped door only): pick the binder to import into.
   if (!binderId) {
@@ -98,6 +133,7 @@ export function ImportDraft() {
         <div className="eyebrow import-eyebrow">{t('importEyebrow')}</div>
         <h1 className="import-title">{fill(t('importPickTitle'), { noun })}</h1>
         <p className="import-sub">{t('importPickSub')}</p>
+        {files && <p className="import-sub" data-import-held>{fill(t('importFileHeld'), { name: files[0].name })}</p>}
         <div className="import-binders">
           {projects.map(p => (
             <button key={p.id} type="button" className="import-binder" onClick={() => setBinderId(p.id)}>{p.title}</button>
@@ -114,6 +150,15 @@ export function ImportDraft() {
     <>
       {back}
       <div className="eyebrow import-eyebrow">{fill(t('importEyebrowTo'), { to: targetTitle })}</div>
+      <div className="wz-import-file">
+        <button type="button" className="btn-brass wz-import-open" data-import-open onClick={() => chooser.current?.click()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h9l4 4v14H6z" /><path d="M15 3v4h4M9 12h7M9 16h7" /></svg>
+          {t('importFileOpen')}
+        </button>
+        <p className="wz-import-types" data-import-types>{t('importFileTypes')}</p>
+        <p className="wz-import-types">{t('importFileDrop')}</p>
+      </div>
+      {files && <Suspense fallback={null}><ImportFile files={files} projectId={binderId} firstKind={kind} onClose={() => setFiles(null)} onAnother={() => { setFiles(null); chooser.current?.click(); }} /></Suspense>}
       <h1 className="import-title">{t('importPasteTitle')}</h1>
       {/* the noun is cut rather than reworded around [ImportDraft §1] */}
       <p className="import-sub">{t('importPasteSub')}</p>

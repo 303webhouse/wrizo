@@ -283,9 +283,16 @@ function docxOf(title: string | null, parts: readonly DocxPart[], ids: readonly 
     return xml.endsWith('</w:tbl>') && (!next || (next.figure && !next.figure.above.length)) ? `${xml}<w:p/>` : xml;
   };
   // what follows a page that stood alone starts the next one (a section's break does that itself)
+  // her Sections are marked between the paragraphs with hidden bookmarks, so the app's own file comes back as the same Sections (store/importFile/docx.ts); nothing of them shows in Word
+  let marked = 0;
   const body = doc.blocks.map((b, i) => {
     const xml = written(b, i);
-    return i && (b.fresh || (doc.blocks[i - 1].figure?.sheet && !breaks.has(i - 1))) ? onNewPage(xml) : xml;
+    const out = i && (b.fresh || (doc.blocks[i - 1].figure?.sheet && !breaks.has(i - 1))) ? onNewPage(xml) : xml;
+    const mk = (name: string): string => { marked += 1; return `<w:bookmarkStart w:id="${9000 + marked}" w:name="_Wz${name}_${marked}"/><w:bookmarkEnd w:id="${9000 + marked}"/>`; };
+    // a figure says how many paragraphs stand over and under its table or picture, so they go back into the figure
+    const f = b.figure, whole = f && !f.beside && (f.art || f.head.length || f.rows.length);   // a cast row is a picture and words side by side, with no lines of its own to give back
+    const fig = whole ? mk(`Fig${f.above.length}x${f.below.length}`) : '';
+    return `${b.mark ? mk(b.mark) : ''}${fig}${out}`;
   }).join('');
   const notes = (['footnote', 'endnote'] as const).map((kind) => ({ kind, list: kind === 'footnote' ? doc.footnotes : doc.endnotes, file: NOTE_KINDS[kind].file })).filter((n) => n.list.length > 0);
   const enc = new TextEncoder();
