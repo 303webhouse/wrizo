@@ -299,6 +299,9 @@
 :root[data-nomad][data-theme='nomad'] .wz-track-switch .wz-sliver-toggle[data-on='true'] .wz-sliver-toggle-switch{ background:var(--nomad-act); border-color:var(--nomad-act); }
 :root[data-nomad][data-theme='nomad'] .wz-track-switch .wz-sliver-toggle[data-on='true'] .wz-sliver-toggle-switch::after{ background:var(--nomad-ground); }
 /* TRACK CHANGES: its rows are fills, its presses capsules; the box over her Page is a square window with no line */
+/* the list's words are the menu's size (they took the page's 16 px), its presses as low as the menu's others (they took the drawn look's tall row) */
+:root[data-nomad][data-theme='nomad'] :is(.wz-track-since, .wz-track-group, .wz-track-every, .wz-track-row, .wz-track-note, .wz-track-ask, .wz-track-line){ font-size:var(--sz-menu-row-words, 13px); }
+:root[data-nomad][data-theme='nomad'] [data-drawn]:not(#_) .wz-track-act.drawn-btn{ box-sizing:border-box; height:30px; min-height:0; padding:0 13px; border-radius:999px; }
 :root[data-nomad][data-theme='nomad'] .wz-track-group{ border-bottom-color:color-mix(in srgb, var(--nomad-muted) 26%, transparent); }
 :root[data-nomad][data-theme='nomad'] :is(.wz-track-act, .wz-track-ask button, .wz-tbox-acts button){ border:0; border-radius:999px; padding:0 13px; background:var(--nomad-tone-over); color:var(--nomad-ink); }
 :root[data-nomad][data-theme='nomad'] :is(.wz-track-act, .wz-track-ask button, .wz-tbox-acts button):is(:hover, :focus-visible){ background:var(--nomad-lit-over, var(--nomad-tone-over)); }
