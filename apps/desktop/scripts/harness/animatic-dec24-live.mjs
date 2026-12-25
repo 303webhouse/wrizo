@@ -188,4 +188,4 @@ await withHarness(async (app) => {
   }
   const good = checks.filter((c) => c.pass).length;
   console.log(good === WANT && checks.length === WANT ? `\nANIMATIC-DEC24-LIVE VERIFY: PASS (${good} checks)` : `\nANIMATIC-DEC24-LIVE VERIFY: FAIL - ${checks.length - good}/${checks.length} failed (${checks.length} of ${WANT} ran)`);
-});
+}, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);
