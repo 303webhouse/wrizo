@@ -49,8 +49,9 @@ const titleOf = (text: string | undefined): string => (withoutFontMarks(text ?? 
 // ARBOR v2 MOCKUP r18 - `help`: a "?" drawn at the end of the "+ Graft..." row (the Arbor mockup's Grafts help, off the folder tab); absent = today's row.
 // THE REORG'S BACK MENU (`back`, ?reorg=1 in Machina, a page only): the SAME pane, the SAME + Graft control, picker, remove-with-undo and dock, but the list is the Assets tab's,
 // grouped by board (reorg/backMenu/assetGroups.ts). Absent (every other caller) = today's pane, byte for byte.
-export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { only?: 'board' | 'grafts'; help?: ReactNode; back?: boolean; mode?: string; beside?: boolean } = {}) {
+export function ConnectionsDrawerPanel({ only, help: asked, back, mode, beside }: { only?: 'board' | 'grafts'; help?: ReactNode; back?: boolean; mode?: string; beside?: boolean } = {}) {
   const { t } = useDeskLexicon();
+  const help = back ? undefined : asked;   // no "?" in a Page's Notes (Fable, Dec 25, 3:11 am)
   const dropToast = useActionToast();   // what a drop from outside has to say (sourceDrop.ts)
   const kinds = useBoardKinds();
   const navigate = useNavigate();
@@ -207,7 +208,7 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
       {dropToast.node}
       {backGroups && page && !paper && (
         // NOTES, slice 3: From This Page leads the tab (the old "+ Source…" row above the Sources head is gone, Fable Dec 17 5:25 pm: the head's + is the one way to add; the one "?" stands beside it). A row opens the Notes Board by the Board trip, so its Back brings her to this Page whole (caret, scroll, stage)
-        <NotesHere pageId={page.id} onOpen={(n) => { const pid = page.id; flushNow(); startBoardTrip(pid, n.boardId); navigate(`/page/${n.boardId}`); }} />
+        <NotesHere pageId={page.id} places={docParts} onOpen={(n) => { const pid = page.id; flushNow(); startBoardTrip(pid, n.boardId); navigate(`/page/${n.boardId}`); }} />
       )}
       {/* BRING IN, ON A BOARD (VISUAL-B; the menu build, piece H; Fable, Dec 25, 1:58 am): Connect Page's second home. The top row's own list opens (its button is out of sight there) */}
       {!!snap && ['machina', 'plateau', 'flux'].includes(document.documentElement.getAttribute('data-theme') ?? '') && !!back && (
@@ -232,7 +233,7 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
       {backGroups && page && (
         <CiteSources pageId={page.id} sectionIds={citeSections} t={t} paper={paper} canCite={mode === 'drafting' && !splitBlocked(mode)} linked={citeLinked} />
       )}
-      {paper && page && <NotesHere pageId={page.id} head={t('citeNotes')} onOpen={(n) => { const pid = page.id; flushNow(); startBoardTrip(pid, n.boardId); navigate(`/page/${n.boardId}`); }} />}
+      {paper && page && <NotesHere pageId={page.id} places={docParts} head={t('citeNotes')} onOpen={(n) => { const pid = page.id; flushNow(); startBoardTrip(pid, n.boardId); navigate(`/page/${n.boardId}`); }} />}
       {backGroups && page && (
         <SourceList bare={paper} sections={sections} tags={sharedTagsOf(owned)} t={t} actsFor={actsFor}
           plus={(
