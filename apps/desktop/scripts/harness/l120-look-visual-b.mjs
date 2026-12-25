@@ -47,20 +47,20 @@ await withHarness(async (app) => {
       ok('A1 a plain line and a headed line are both drawn, and neither is said again under its Cards', lines.drawn === 2 && lines.said === 0, lines);
     }
     const row = await words(ROW), before = await bar();
-    const moved = [];
-    for (const w of row) { await app.mouseMove(w.x, w.y); await sleep(450); const now = await bar(); if (now.h !== before.h || now.tips) moved.push({ word: w.word, now }); }
+    const moved = [], hovered = [];
+    for (const w of row) { await app.mouseMove(w.x, w.y); await sleep(450); const now = await bar(); if (now.h !== before.h || now.tips) moved.push({ word: w.word, now }); if (w.on !== 'true') hovered.push({ word: w.word, ink: await ev(`getComputedStyle(document.querySelectorAll(${J(ROW)})[${row.indexOf(w)}]).color`) }); }
     await app.mouseMove(4, 700); await sleep(300);
     await frame(`look-${theme}-row`);
     await press('[data-board-more]', `More in ${theme}`);
     const inside = await words('[data-board-more-menu] .show-as-btn');
     await frame(`look-${theme}-more`);
     await app.key('Escape'); await sleep(300);
-    seen[theme] = { row, inside, before, moved };
+    seen[theme] = { row, inside, before, moved, hovered };
   }
   const all = Object.entries(seen);
   ok('V1 every view word is seen, reached and carries no native pop-up, in the row and under More', all.every(([, s]) => s.row.length >= 3 && s.inside.length >= 3 && [...s.row, ...s.inside].every((w) => w.word && w.reach && !w.title)), all.map(([t, s]) => [t, s.row.map((w) => w.word), s.inside.map((w) => w.word), [...s.row, ...s.inside].filter((w) => !w.reach || w.title).map((w) => w.word)]));
   ok('V2 the pointer on a word moves nothing and opens no pop-up', all.every(([, s]) => !s.moved.length), all.map(([t, s]) => [t, s.before.h, s.moved]));
-  ok('V3 the view she is in is marked, and in Machina and Arbor its word is not the others\' colour', all.every(([t, s]) => { const on = s.row.find((w) => w.on === 'true'), off = s.row.find((w) => w.on !== 'true' && w.view); return !!on && on.view === 'open' && !!off && (t === 'flux' || on.ink !== off.ink); }), all.map(([t, s]) => [t, s.row.map((w) => [w.word, w.on, w.ink])]));
+  ok('V3 the view she is in is marked, and in Machina and Arbor no other word, at rest or under the pointer, takes its colour', all.every(([t, s]) => { const on = s.row.find((w) => w.on === 'true'), off = s.row.find((w) => w.on !== 'true' && w.view); return !!on && on.view === 'open' && !!off && (t === 'flux' || (on.ink !== off.ink && s.hovered.every((h) => h.ink !== on.ink))); }), all.map(([t, s]) => [t, s.row.map((w) => [w.word, w.on, w.ink]), s.hovered]));
 
   // the one list's + New at its Boards tab (where "New Board" stood)
   const door = [];
