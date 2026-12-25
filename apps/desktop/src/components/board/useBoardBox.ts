@@ -4,6 +4,7 @@ import { onePanelAt } from '../../store/pageScale';
 import { useTheme } from '../../store/theme';
 import { isArbor2 } from '../../arbor2/flag';
 import { useRailNames } from '../../reorg/railNames';
+import { NEW_LAND } from '../../nomad/newLand';
 
 // WHAT SHE ADDS LANDS WHERE SHE CAN SEE IT: on a Board whose menus lie over it, the open Front menu covers the Board's left strip, so a thing added from there starts
 // past the menu. Read at the moment of adding; with the menu shut, or on any other Board, the place is the one it always was. w is the new thing's width, as a share of the Board's.
@@ -41,7 +42,8 @@ export function useBoardBox({ areaRef, narrows }: {
   const inward = menusOpenInward(theme, 'board');
   // IN NOMAD THE BOARD IS THE WINDOW (the Wrizors' picture 06; Fable, Dec 22, 3:56 pm: "no box, no edge, no column. The sky and the sand are its ground"): the Open view runs from edge to edge and to the foot. Every other view
   // (Fable, Dec 22, 7:48 pm: "Every view of a Board takes the window") runs from lane to lane, 104 px a side: Nomad's own rail column (84, and it lies over the Board: a handle under it takes no press) and a lane of 20, as Machina's, where the menus' handles stand. data-nomad-board on <html> tells the sky, the points of light and the menus (nomad/DoorsLayer.tsx, nomad/keys.ts, styles/nomad-board.css)
-  const asWindow = theme === 'nomad' && narrows, asLanes = theme === 'nomad' && !narrows;
+  // ON THE NEW LAND (nomad/newLand.ts) it is the Board every look has, from the rail to the window's edge, its menus over it; the land is still its ground, so <html> carries the same mark
+  const land = theme === 'nomad' && NEW_LAND, asWindow = theme === 'nomad' && !NEW_LAND && narrows, asLanes = theme === 'nomad' && !NEW_LAND && !narrows;
   const railNames = useRailNames();
   const [boardBox, setBoardBox] = useState<{ l: number; w: number; r: number; natural: number } | null>(null);
   useLayoutEffect(() => {
@@ -90,7 +92,7 @@ export function useBoardBox({ areaRef, narrows }: {
       stage.style.setProperty('--board-over', `${over}px`);
       stage.toggleAttribute('data-board-window', asWindow);
       stage.toggleAttribute('data-board-lanes', asLanes);
-      document.documentElement.toggleAttribute('data-nomad-board', asWindow || asLanes);
+      document.documentElement.toggleAttribute('data-nomad-board', asWindow || asLanes || land);
       stage.toggleAttribute('data-menus-inward', inward);   // the anchors' rules for a Board whose menus lie over it (13-desk-frame.css; Flux's own are in flux-v3.css)
       setBoardBox((prev) => (prev && prev.l === box.l && prev.r === box.r && prev.w === w && prev.natural === box.natural ? prev : { ...box, w }));
       document.dispatchEvent(new Event('wz-board-moved'));   // the Tutor re-measures its panel against the board's new edge
@@ -111,6 +113,6 @@ export function useBoardBox({ areaRef, narrows }: {
     }
     window.addEventListener('resize', apply);
     return () => { ro.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', apply); stage.removeAttribute('data-board-window'); stage.removeAttribute('data-board-lanes'); document.documentElement.removeAttribute('data-nomad-board'); };
-  }, [hands.tools, hands.tutor, inward, asWindow, asLanes, railNames, narrows]);
+  }, [hands.tools, hands.tutor, inward, asWindow, asLanes, land, railNames, narrows]);
   return { boardBox };
 }

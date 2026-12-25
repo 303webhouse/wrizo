@@ -1,3 +1,4 @@
+@import './nomad-land-board.css';
 /* NOMAD'S LAND, DRAWN AGAIN: THE PAGE'S PART (nomad/newLand.ts: the switch; Fable's redraw brief, Dec 25). By night she writes on the sky, by day on the sand: the Page has no paper, the land leaves her a clear place, and two thin
    corners say where it is. Every rule waits for data-nomad-land. Revise and Publish keep their sheet until their turn. nomad-no-paper-dec25.mjs */
 :root[data-nomad][data-nomad-land][data-theme='nomad'] .desk-frame-stage--prose .mode-page:not([data-nomad-paper]){ --nomad-corner:color-mix(in srgb, var(--nomad-ink) 42%, transparent); border:0; box-shadow:none;
