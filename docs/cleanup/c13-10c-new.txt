@@ -4488,3 +4488,5 @@ menuOpenName=Open {name}
 menuEveryLine=Every Line That Names Them
 menuSectionFromHere=New Section From Here
 menuHighlight=Highlight
+castRenamePlaces={n} places in this story.
+castRenamePlaceOne=1 place in this story.

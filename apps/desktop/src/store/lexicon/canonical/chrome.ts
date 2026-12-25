@@ -3666,6 +3666,8 @@ export const CANONICAL_CHROME = {
   castLineHere: '1 line here',
   castLinesHere: '{n} lines here',
   castForge: 'Name Forge',
+  castRenamePlaces: '{n} places in this story.',
+  castRenamePlaceOne: '1 place in this story.',
   // THE EXPORT WINDOW (SCRIPT, Dec 23; reorg/ExportWindow.tsx; the Wrizors' export-01)
   // A FIGURE IN A FILE (SCRIPT, Dec 23; store/figureOut.ts): a picture's name where a file holds no image, and the line for one whose file is not on this device
   figOutPicture: "Picture",
