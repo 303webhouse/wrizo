@@ -110,14 +110,17 @@ await withHarness(async (app) => {
   await done();
   await close();
 
-  // CP3 - what she typed a moment before is on the paper
-  await press('.forward-only-editor', 300);
+  // CP3 - what she typed a moment before is on the paper, and she types on where she was (a click at the middle of a long editor lands off the screen: the editor is focused, then Ctrl + End)
+  await ev("document.querySelector('.forward-only-editor').focus(); null");
   for (const t of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type: t, key: 'End', code: 'End', windowsVirtualKeyCode: 35, modifiers: 2 });
   await app.typeKeys(' zebrafish');
   const got3 = await chord('the typed words');
   const three = await last();
-  ok('CP3 what she typed a moment before is on the paper', got3 && three.words.includes('zebrafish'), { got3, tail: three?.words.slice(-160), page: await ev("document.querySelector('.forward-only-editor')?.textContent.slice(-60)") });
   await done();
+  await app.typeKeys(' walrus');
+  await sleep(300);
+  const after = await ev("document.querySelector('.forward-only-editor')?.textContent.slice(-60)");
+  ok('CP3 what she typed a moment before is on the paper, and she types on where she was', got3 && three.words.includes('zebrafish') && /zebrafish walrus\s*$/.test(after ?? ''), { got3, tail: three?.words.slice(-160), after });
 
   // CP5 - a screenplay Page
   await goto(script, '.script-sequence');
