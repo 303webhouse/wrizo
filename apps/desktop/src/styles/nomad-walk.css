@@ -311,3 +311,10 @@
 :root[data-nomad][data-theme='nomad'] .import-draft .btn-brass:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
 /* the three marks and Comment go to a second line where the menu is narrow (a script's, on a laptop, cut Comment) */
 :root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-marks-colours{ flex-wrap:wrap; }
+
+/* THE JOINED MENUS IN NOMAD'S FILLS (Fable, Dec 25, 4:48 am: right-click's small marks each in a box, the dashed ring on its first line, the pale box round Find or Do's field: "Fills instead, no outline"). The line she stands on,
+   by pointer or by key, is the one that is filled. nomad-quiet-marks-dec25.mjs */
+:root[data-nomad][data-theme='nomad'] .wz-ctx .wz-ctx-item:is(:hover, :focus-visible){ outline:none; background:var(--nomad-tone-over); }
+:root[data-nomad][data-theme='nomad'] .wz-ctx .wz-ctx-pick:not(.reorg-part-swatch){ border-color:transparent; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-ctx .wz-ctx-pick:not(.reorg-part-swatch):is(:hover, :focus-visible){ outline:none; background:var(--nomad-tone-over); }
+:root[data-nomad][data-theme='nomad'] .wz-find .wz-find-field input:is(:focus, :focus-visible){ outline:none; border:0; box-shadow:none; }
