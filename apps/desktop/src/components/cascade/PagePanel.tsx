@@ -13,7 +13,7 @@ import type { JournalEntry } from '../../types';
 import { AppSwitch } from '../settings/Seg';
 import { VERSE_SWITCH } from '../../store/verse';
 import { menuTypeOf } from '../../reorg/docSettings';
-import { backToPage, departedKeys, hasSections, pageSettingsOf, writePageHere, writePageRest, writeSection, type SetupKey } from '../../reorg/pageSetupScope';
+import { backToPage, departedKeys, hasSections, pageSettingsOf, writeLineNumbers, writePageHere, writePageRest, writeSection, type SetupKey } from '../../reorg/pageSetupScope';
 import { getJournalEntry } from '../../store/persistence';
 import { reorgFor } from '../../reorg/themeGate';
 
@@ -145,11 +145,11 @@ export function PageSetupZone({ entry, switches = false, scope = 'entry', onWrot
         {back('lineSpacing')}
       </div>)}
 
-      {/* THE VERSE PAGE (store/verse.ts): a Poem's line numbers. Built and SHUT: keeping her choice is the one new saved thing, and it waits for Nick's yes (Fable, Dec 24, 2:04 pm) */}
+      {/* THE VERSE PAGE (store/verse.ts): a Poem's line numbers, on every Section of her Page; the switch says what this Section keeps (Nick's yes, Dec 24, 5:12 pm) */}
       {VERSE_SWITCH && scope !== 'section' && menuTypeOf(entry.id) === 'poem' && (
         <div className="wz-page-setup-row">
-          <AppSwitch name="lineNumbers" label={t('verseLineNumbers')} labelClass="wz-page-setup-label" on={current.lineNumbers === true}
-            onPick={(_on) => { /* on Nick's yes, one line: patch({ lineNumbers: _on ? true : undefined }); */ }} />
+          <AppSwitch name="lineNumbers" label={t('verseLineNumbers')} labelClass="wz-page-setup-label" on={getJournalEntry(entry.id)?.pageSettings?.lineNumbers === true}
+            onPick={(on) => { writeLineNumbers(entry.id, on); onWrote?.(); redraw(); }} />
         </div>
       )}
 

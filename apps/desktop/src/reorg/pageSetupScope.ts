@@ -98,6 +98,16 @@ export function writeSetup(ids: string[], patch: SetupPatch, openId: string = id
   return written;
 }
 
+/** A POEM'S LINE NUMBERS (store/verse.ts; Nick's yes, Dec 24): on every Section of her Page, or off them all. It is not one of the five setup keys, so it has its own writer; off leaves no key behind. */
+export function writeLineNumbers(entryId: string, on: boolean): void {
+  for (const id of sectionIdsOf(entryId)) {
+    const e = getJournalEntry(id);
+    if (!dressable(e, entryId) || (e.pageSettings?.lineNumbers === true) === on) continue;
+    const next: PageSettings = { ...wholePageSettings(e.pageSettings) };
+    if (on) next.lineNumbers = true; else delete next.lineNumbers;
+    saveJournalEntry({ ...e, pageSettings: next, updatedAt: new Date().toISOString() });
+  }
+}
 /** PAGE SETUP, her own Section, live: the value she is dragging or typing (a Section that holds the key as own is not touched, unless `all`). */
 export const writePageHere = (entryId: string, patch: SetupPatch, all = false): number => writeSetup([entryId], patch, entryId, all);
 /** PAGE SETUP, the Sections other than the one she is on: written once, when she lets go. Then the Section she is on is saved last, so it carries the newest stamp (`upsert` stamps every save, and the sync needs the stamp). */

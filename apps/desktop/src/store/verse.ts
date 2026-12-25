@@ -2,8 +2,8 @@
 // words and never written into them, and a stanza kept whole on a page. Pure: the screen (store/lineRows.ts), Publish, the PDF and Word all count here, so they can never disagree.
 import { readFigures } from './figures';
 
-/** The switch in Page Settings: built and shut. Saving her choice is the one new thing kept (pageSettings.lineNumbers), and it waits for Nick's yes (Fable, Dec 24, 2:04 pm). */
-export const VERSE_SWITCH = false;
+/** The switch in Page Settings, open on Nick's yes (Dec 24, 5:12 pm): her choice is the one thing kept (pageSettings.lineNumbers, absent when off). */
+export const VERSE_SWITCH = true;
 
 /** Every how many of her lines a number stands. */
 export const VERSE_EVERY = 5;
