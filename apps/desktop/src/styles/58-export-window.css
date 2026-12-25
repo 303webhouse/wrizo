@@ -317,6 +317,9 @@
 :root[data-flux3][data-theme='flux'] .wz-export-close{ border-color:transparent; background:none; }
 
 /* NOMAD: square, no edges on the cards, the chosen picture in a circle, his Export glyph in the head, rows of 44, the taller window; its own colours by night and by day. */
+/* Nomad lights its New Note sign while the note's box is open (nomad-notes.css); Export wears the same dress and stays as it was */
+:root[data-nomad][data-theme='nomad']:has(.wz-note-box) .reorg-top-notes.reorg-top-export:not(:hover){ color:var(--text-mid); }
+:root[data-nomad][data-theme='nomad']:has(.wz-note-box) .reorg-top-notes.reorg-top-export:not(:hover)::after{ opacity:0; }
 :root[data-theme='nomad'] .wz-export-over{ --brass:var(--nomad-act); }
 :root[data-theme='nomad'][data-nomad-room='light'] .wz-export-over{ background:rgba(0,0,0,.28); }
 :root[data-theme='nomad'] .wz-export{ height:min(1110px, calc(100vh - 68px)); border-radius:0; }
