@@ -54,9 +54,12 @@ await withHarness(async (app) => {
   //> };
   const visualDoor = async () => {
     await press('[data-board-edge="preset"]', 900);
-    await press('.deck-wizard-dialog [data-door="visual"]', 700);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, what makes a Board stands by family; a preset's questions are still the wizard's). As it stood:
+    //> await press('.deck-wizard-dialog [data-door="visual"]', 700);
   };
-  const pick = async (id) => { await visualDoor(); await press(`.deck-wizard-dialog [data-visual-id="${id}"]`, 1200); };
+  // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, what makes a Board stands by family; a preset's questions are still the wizard's). As it stood:
+  //> const pick = async (id) => { await visualDoor(); await press(`.deck-wizard-dialog [data-visual-id="${id}"]`, 1200); };
+  const pick = async (id) => { await visualDoor(); await press(`[data-new-window] [data-visual-id="${id}"]`, 1200); };
   const asked = () => ev("(() => ({ q: document.querySelector('.deck-wizard-question')?.textContent.trim() ?? null, options: [...document.querySelectorAll('.deck-wizard-option-btn')].map((b) => b.textContent.trim()) }))()");
   const board = async (id) => { await sleep(2600); return ev(`(() => { window.wrizoFlushNow(); return ((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => e.id === ${J(id)}) || {}).boxes || []).filter((x) => !x.deletedAt && x.kind !== 'board-meta'); })()`); };
   const sheets = (b) => b.filter((x) => x.sheet).sort((a, c) => a.y - c.y || a.x - c.x);
@@ -94,12 +97,18 @@ await withHarness(async (app) => {
   //> if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
   await visualDoor();
   await shot('visual-window-1366');
-  await ev(`(() => { document.querySelector('.deck-wizard-dialog [data-visual-id="visual-loop"]')?.scrollIntoView({ block: 'end' }); return null; })()`); await sleep(400); await shot('visual-window-end-1366');
+  // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, what makes a Board stands by family; a preset's questions are still the wizard's). As it stood:
+  //> await ev(`(() => { document.querySelector('.deck-wizard-dialog [data-visual-id="visual-loop"]')?.scrollIntoView({ block: 'end' }); return null; })()`); await sleep(400); await shot('visual-window-end-1366');
+  await ev(`(() => { document.querySelector('[data-new-window] [data-visual-id="visual-loop"]')?.scrollIntoView({ block: 'end' }); return null; })()`); await sleep(400); await shot('visual-window-end-1366');
   const found = {};
   for (const [word, id] of [['e-konte', 'visual-ekonte'], ['chart', 'visual-chart'], ['infographic', 'visual-graphic'], ['core loop', 'visual-loop']]) {
-    await ev(`(() => { const i = document.querySelector('.deck-wizard-dialog input[type=search]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, ${J(word)}); i.dispatchEvent(new Event('input', { bubbles: true })); return null; })()`);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, what makes a Board stands by family; a preset's questions are still the wizard's). As it stood:
+    //> await ev(`(() => { const i = document.querySelector('.deck-wizard-dialog input[type=search]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, ${J(word)}); i.dispatchEvent(new Event('input', { bubbles: true })); return null; })()`);
+    await ev(`(() => { const i = document.querySelector('[data-new-window] input[type=search]'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, ${J(word)}); i.dispatchEvent(new Event('input', { bubbles: true })); return null; })()`);
     await sleep(500);
-    found[word] = await ev(`!!document.querySelector('.deck-wizard-dialog [data-visual-id="${id}"]')`);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, what makes a Board stands by family; a preset's questions are still the wizard's). As it stood:
+    //> found[word] = await ev(`!!document.querySelector('.deck-wizard-dialog [data-visual-id="${id}"]')`);
+    found[word] = await ev(`!!document.querySelector('[data-new-window] [data-visual-id="${id}"]')`);
   }
   ok('G5: the window’s search finds each by its own words', Object.values(found).every(Boolean), found);
 

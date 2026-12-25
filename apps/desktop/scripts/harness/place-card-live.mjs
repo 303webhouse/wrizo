@@ -17,7 +17,9 @@ const AT = '2026-04-01T00:00:00.000Z';
 const META = { id: 'meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, homeView: 'open', canvasW: 1600, canvasH: 1000, updatedAt: AT };
 const card = (id, text, x) => ({ id, kind: 'text', x, y: 0.08, w: 0.2, h: 0.14, z: 1, text, updatedAt: AT });
 const BOXES = [card('a', 'Varn', 0.04), card('b', 'Maren Oake', 0.28), card('h', 'Oake', 0.52), card('p', '', 0.76), META];
-const PANEL = '.deck-wizard-dialog';
+// SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+//> const PANEL = '.deck-wizard-dialog';
+const PANEL = '[data-new-window][data-view="board"]';
 const PLACES = `${PANEL} [data-kinds-preset="places"]`;
 const PEOPLE = `${PANEL} [data-kinds-preset="people-and-houses"]`;
 
@@ -67,8 +69,12 @@ await withHarness(async (app) => {
     const panel = await soft(`!!document.querySelector('${PANEL}')`, 8000);
     return { before, pressed, panel, after: await toolsOpen() };
   };
-  const storyDoor = async () => { if ((await ev(`document.querySelector('${PANEL} [data-door="story"]')?.getAttribute('aria-expanded')`)) !== 'true') await press(`${PANEL} [data-door="story"]`, 700); };
-  const offered = () => ev(`(() => { const c = document.querySelector('${PEOPLE}'); if (!c) return null; const t = (s) => (c.querySelector(s)?.textContent || '').trim(); return { name: t('.wz-bp-name'), line: t('.wz-bp-line'), makes: t('.wz-bp-makes'), map: c.querySelector('.wz-bp-map')?.childElementCount || 0 }; })()`);
+  // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+  //> const storyDoor = async () => { if ((await ev(`document.querySelector('${PANEL} [data-door="story"]')?.getAttribute('aria-expanded')`)) !== 'true') await press(`${PANEL} [data-door="story"]`, 700); };
+  const storyDoor = async () => {};
+  // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+  //> const offered = () => ev(`(() => { const c = document.querySelector('${PEOPLE}'); if (!c) return null; const t = (s) => (c.querySelector(s)?.textContent || '').trim(); return { name: t('.wz-bp-name'), line: t('.wz-bp-line'), makes: t('.wz-bp-makes'), map: c.querySelector('.wz-bp-map')?.childElementCount || 0 }; })()`);
+  const offered = () => ev(`(() => { const c = document.querySelector('${PEOPLE}'); if (!c) return null; return { name: c.textContent.trim(), makes: c.title }; })()`);
   // the Board saves 2 s after the last change (AUTOSAVE_MS): the store is read after it
   const openCard = async (id) => {
     const at = await ev(`(() => { const e = document.querySelector('.board-canvas [data-box-id="${id}"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
@@ -89,7 +95,9 @@ await withHarness(async (app) => {
     // a picture on the Board, through the app's own store (a data address stands in for a file: the face draws what the Card holds)
     await openPresets();
     await storyDoor();
-    const offered = await ev(`(() => { const c = document.querySelector('${PLACES}'); const q = (s) => (c?.querySelector(s)?.textContent || '').trim(); return { there: !!c, beside: !!document.querySelector('${PEOPLE}'), name: q('.wz-bp-name'), line: q('.wz-bp-line'), makes: q('.wz-bp-makes') }; })()`);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board's Presets is New's own Every Preset now (Fable, 7:49 am): no doors, rows by name inside each family, each row its name, what it makes in its tip). As it stood:
+    //> const offered = await ev(`(() => { const c = document.querySelector('${PLACES}'); const q = (s) => (c?.querySelector(s)?.textContent || '').trim(); return { there: !!c, beside: !!document.querySelector('${PEOPLE}'), name: q('.wz-bp-name'), line: q('.wz-bp-line'), makes: q('.wz-bp-makes') }; })()`);
+    const offered = await ev(`(() => { const c = document.querySelector('${PLACES}'); return { there: !!c, beside: !!document.querySelector('${PEOPLE}'), name: (c?.textContent || '').trim(), makes: c?.title ?? '' }; })()`);
     await press(PLACES, 800);
     const said = await toast();
     const boxes = await saved();
