@@ -4487,3 +4487,4 @@ menuPaste=Paste
 menuOpenName=Open {name}
 menuEveryLine=Every Line That Names Them
 menuSectionFromHere=New Section From Here
+menuHighlight=Highlight

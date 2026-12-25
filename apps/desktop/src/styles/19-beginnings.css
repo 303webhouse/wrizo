@@ -342,6 +342,11 @@
 .wz-ctx-icon{ flex:none; color:var(--text-mid); }
 .wz-ctx-word{ flex:1; min-width:0; }
 .wz-ctx-hint{ color:var(--text-low); font-size:13px; }
+.wz-ctx .wz-ctx-picks--word{ gap:12px; min-height:36px; padding:0 16px; color:var(--text-hi); font-family:var(--font-contentLabel); font-size:15px; }
+.wz-ctx .wz-ctx-picks--word .wz-ctx-pick{ min-width:16px; width:16px; height:16px; border-radius:50%; }
+.wz-ctx .wz-ctx-picks--word .wz-ctx-pick[data-part-colour="mark-1"]{ background:var(--wz-mk-fill-1); border-color:var(--wz-mk-line-1); }
+.wz-ctx .wz-ctx-picks--word .wz-ctx-pick[data-part-colour="mark-2"]{ background:var(--wz-mk-fill-2); border-color:var(--wz-mk-line-2); }
+.wz-ctx .wz-ctx-picks--word .wz-ctx-pick[data-part-colour="mark-3"]{ background:var(--wz-mk-fill-3); border-color:var(--wz-mk-line-3); }
 .wz-ctx-item:hover, .wz-ctx-item:focus-visible{ color:var(--text-hi); background:var(--ink-800); outline:none; }
 /* icons before words (Dec 5): one line of drawn choices, and the Section menu's four moves; each names itself in the rail's pop-up, which stands over the menu */
 .wz-ctx-picks{ display:flex; align-items:center; gap:6px; padding:6px 14px; }

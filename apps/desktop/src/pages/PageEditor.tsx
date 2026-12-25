@@ -164,6 +164,7 @@ import { wantCard } from '../reorg/cardJump';
 import { runSearch } from '../reorg/search/searchFind';
 import { openSearch, setSearchQ, setSearchReach } from '../reorg/search/searchStore';
 import type { ContextMenuItem } from '../store/contextMenu';
+import { askMarks } from '../store/markEvents';
 
 /** W5 - the glow for a page born from a step: a STABLE ref callback (one function for the module), so a re-render never re-fires it; celebrateReturnChip itself is once-per-element. */
 const glowStepChip = (el: HTMLElement | null): void => { if (el) celebrateReturnChip(el); };
@@ -1577,9 +1578,13 @@ function PageEditorView({ id }: { id: string }) {
         // Copy All, last on the same line (on a second line, B's name tip stands on top of it as the menu opens); it copies the whole page, as the Front menu's icon does
         { id: 'copy-all', label: dt('actionCopy'), mark: <CopyIcon />, onSelect: () => { void doCopy('words'); } },
       ] },
-      ...naming,
-      ...section,
-      ...changes,
+      null,
+      // the marks of her words (store/markEvents.ts), as the small bar over them has them
+      { label: dt('marksComment'), icon: 'comment', onSelect: () => { again(); askMarks(id, { op: 'comment' }); } },
+      { group: dt('menuHighlight'), word: dt('menuHighlight'), picks: ([[1, 'marksBlue'], [2, 'marksRose'], [3, 'marksStone']] as const).map(([c, term]) => ({ id: `mark-${c}`, label: dt(term), colour: `mark-${c}`, onSelect: () => { again(); askMarks(id, { op: 'paint', c }); } })) },
+      ...(naming.length ? [null, ...naming] : []),
+      ...(section.length ? [null, ...section] : []),
+      ...(changes.length ? [null, ...changes] : []),
     ]);
     return true;
   };

@@ -21,6 +21,7 @@ const PATHS: Record<MenuIconName, ReactNode> = {
   paste: <><path d="M8 5H6v15h12V5h-2" /><path d="M9 3h6v4H9z" /></>,
   person: <><circle cx="9" cy="9" r="3" /><path d="M3 19c1-4 11-4 12 0" /><circle cx="17" cy="10" r="2.4" /><path d="M16 15c3 0 4.5 1.5 5 4" /></>,
   find: <><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></>,
+  comment: <path d="M4 5h16v11H11l-5 4v-4H4z" />,
   section: <><path d="M4 7h16M4 17h16" /><path d="M4 12h3M10.5 12h3M17 12h3" /></>,
 };
 

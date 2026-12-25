@@ -14,6 +14,9 @@ export interface Lined { item: ContextMenuItem; icon?: MenuIconName }
 
 /** The menu as it is drawn: the small bar of chosen words first, then open, make, change, Trash, a line between each. */
 export function arrange(items: readonly ContextMenuItem[], known: ReadonlyMap<string, readonly [MenuGroup, MenuIconName]>): Lined[] {
+  // chosen words keep their own order, as drawn (menu-review/6 Right-Click): the bar, marking, what the name opens, what can begin here
+  const first = items[0];
+  if (first && 'picks' in first && first.bar) return items.map((item) => ({ item, icon: item && !('picks' in item) ? item.icon : undefined }));
   const groups: Record<MenuGroup, Lined[]> = { open: [], make: [], change: [], trash: [] };
   const bar: Lined[] = [];
   for (const item of items) {

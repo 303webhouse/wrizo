@@ -28,7 +28,8 @@ export function ContextMenuHost() {
   useEffect(() => {
     if (!menu) return undefined;
     returnFocus.current = document.activeElement as HTMLElement | null;
-    const raf = requestAnimationFrame(() => ref.current?.querySelector<HTMLElement>('button')?.focus());
+    // the first line, not the small bar: a focused mark would raise its name over the line under it
+    const raf = requestAnimationFrame(() => (ref.current?.querySelector<HTMLElement>('.wz-ctx-item:not(:disabled)') ?? ref.current?.querySelector<HTMLElement>('button'))?.focus());
     const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) closeContextMenu(); };
     const onKey = (e: KeyboardEvent) => {
       if (!ref.current) return;
@@ -80,7 +81,8 @@ export function ContextMenuHost() {
       {lines.map(({ item: it, icon }, i) => (it === null
         ? <div key={`s${i}`} className="wz-ctx-sep" role="separator" />
         : 'picks' in it
-        ? <div key={`p${i}`} className="wz-ctx-picks" role="group" aria-label={it.group}>
+        ? <div key={`p${i}`} className={`wz-ctx-picks${it.word ? ' wz-ctx-picks--word' : ''}`} role="group" aria-label={it.group}>
+            {it.word ? <><MenuIcon /><span className="wz-ctx-word">{it.word}</span></> : null}
             {it.picks.map((p) => (
               <button key={p.id} type="button" role={p.checked === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={p.checked}
                 className={`wz-ctx-pick${p.colour !== undefined ? ' reorg-part-swatch' : ''}`} data-ctx-pick={p.id} data-tip={p.label} aria-label={p.label}
