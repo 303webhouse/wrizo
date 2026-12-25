@@ -11,6 +11,7 @@ import path from 'node:path';
 
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
 
 const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -71,8 +72,10 @@ await withHarness(async (app) => {
   const door = () => ev("(() => { const g = document.querySelector('.wz-sliver-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-sliver-grip' : '.nomad-door[data-side=\"left\"]'; })()");
   const sliver = async (tab) => {
     await app.mouseMove(1000, 600); await sleep(300);
-    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
-    if (await ev(`document.querySelector('#wz-sliver-tab-${tab}')?.getAttribute('aria-selected') !== 'true'`)) await press(`#wz-sliver-tab-${tab}`, 700);
+    // SUPERSEDED (PRESETS-B, Dec 25: the handle is gone since the Edge (scripts/menu-at.mjs opens a menu at its tab as a hand does)). As it stood:
+    //> if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
+    //> if (await ev(`document.querySelector('#wz-sliver-tab-${tab}')?.getAttribute('aria-selected') !== 'true'`)) await press(`#wz-sliver-tab-${tab}`, 700);
+    await menuAt(app, 'left', tab, 700);
   };
   const near = (a, b, d = 3) => Math.abs(a - b) <= d;
 
@@ -108,10 +111,17 @@ await withHarness(async (app) => {
 
     await open(theme, 'blank');
     await sliver('parts');
-    await press('.wz-sliver [data-doc-kind]', 700);
-    const stage = await ev("[...document.querySelectorAll('.wz-sliver [data-preset-group=\"stage\"] [data-preset-pick]')].map((b) => b.textContent.trim())");
+    // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). As it stood:
+    //> await press('.wz-sliver [data-doc-kind]', 700);
+    await press('.wz-sliver [data-doc-menu-item="special"]', 500);
+    await press('[data-doc-menu] [data-doc-kind]', 600);
+    // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). As it stood:
+    //> const stage = await ev("[...document.querySelectorAll('.wz-sliver [data-preset-group=\"stage\"] [data-preset-pick]')].map((b) => b.textContent.trim())");
+    const stage = await ev("[...document.querySelectorAll('[data-doc-menu] [data-preset-group=\"stage\"] [data-preset-pick]')].map((b) => b.textContent.trim())");
     // and she can get to the last of them: the list scrolls where a panel is short (Nomad's)
-    const reached = await ev(`(() => { const b = document.querySelector('.wz-sliver [data-preset-pick="ten-minute-play"]'); if (!b) return false; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect();
+    // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). The script's first line as it stood, without its opening mark:
+    //> const reached = await ev( (() => { const b = document.querySelector('.wz-sliver [data-preset-pick="ten-minute-play"]'); if (!b) return false; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect();
+    const reached = await ev(`(() => { const b = document.querySelector('[data-doc-menu] [data-preset-pick="ten-minute-play"]'); if (!b) return false; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect();
       const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && (top === b || b.contains(top)); })()`);
     await sleep(600);
     ok(`P ${name}`, J(stage) === J(['Stage Play', 'One-Act Play', 'Ten-Minute Play']) && reached, { stage, reached });

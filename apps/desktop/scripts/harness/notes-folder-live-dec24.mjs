@@ -69,18 +69,35 @@ await withHarness(async (app) => {
   };
   const openWindow = async () => {
     if (await ev("document.documentElement.dataset.theme === 'nomad' && !!document.querySelector('.nomad-here')")) await press('.nomad-here', 900);   // Nomad's rail opens by the cairn (nomad-rail-break-live)
-    await press('[data-reorg-rail] [data-category="reorg-projects"]');
-    if (!(await until("!!document.querySelector('[data-import-notes]')", 'the row', 8000))) unreached.push('row');
-    await press('[data-import-notes]');
+    // SUPERSEDED (PRESETS-B, Dec 25: Import a Draft and Import a Folder of Notes left the Projects list for the New window (the menu review, piece F)). As it stood:
+    //> await press('[data-reorg-rail] [data-category="reorg-projects"]');
+    //> if (!(await until("!!document.querySelector('[data-import-notes]')", 'the row', 8000))) unreached.push('row');
+    //> await press('[data-import-notes]');
+    // Nomad keeps its old doors while its switch is off
+    if (await ev("document.documentElement.dataset.theme === 'nomad'")) {
+      await press('[data-reorg-rail] [data-category="reorg-projects"]');
+      if (!(await until("!!document.querySelector('[data-import-notes]')", 'the row', 8000))) unreached.push('row');
+      await press('[data-import-notes]');
+    } else {
+      await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
+      if (!(await until("!!document.querySelector('[data-onelist] [data-new=window]')", 'the list', 8000))) unreached.push('list');
+      await press('[data-onelist] [data-new="window"]', 700);
+      await press('[data-new-window] [data-new-import-notes]', 700);
+    }
     if (!(await until("!!document.querySelector('[data-folder-import]')", 'the window', 10000))) unreached.push('window');
     await sleep(400);
   };
 
   await app.emulateDpr(1, 2560, 1250);
   await boot('machina');
-  await press('[data-reorg-rail] [data-category="reorg-projects"]');
-  const beside = await ev(`(() => { const d = document.querySelector('[data-import-draft]'), n = document.querySelector('[data-import-notes]'); return { d: !!d, n: n ? n.textContent.replace(/\\s+/g, ' ').trim() : null, after: !!(d && n && (d.compareDocumentPosition(n) & 4)) }; })()`);
-  await press('[data-import-notes]');
+  // SUPERSEDED (PRESETS-B, Dec 25: Import a Draft and Import a Folder of Notes left the Projects list for the New window (the menu review, piece F)). As it stood:
+  //> await press('[data-reorg-rail] [data-category="reorg-projects"]');
+  //> const beside = await ev(`(() => { const d = document.querySelector('[data-import-draft]'), n = document.querySelector('[data-import-notes]'); return { d: !!d, n: n ? n.textContent.replace(/\\s+/g, ' ').trim() : null, after: !!(d && n && (d.compareDocumentPosition(n) & 4)) }; })()`);
+  //> await press('[data-import-notes]');
+  await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
+  await press('[data-onelist] [data-new="window"]', 700);
+  const beside = await ev(`(() => { const d = document.querySelector('[data-new-window] [data-new-import]'), n = document.querySelector('[data-new-window] [data-new-import-notes]'); return { d: !!d, n: n ? n.textContent.replace(/\\s+/g, ' ').trim() : null, after: !!(d && n && (d.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING)) }; })()`);
+  await press('[data-new-window] [data-new-import-notes]', 700);
   await until("!!document.querySelector('[data-folder-import]')", 'the window', 10000);
   const opened = await ev(`({ hash: location.hash, framed: !!document.querySelector('[data-import-frame]'), rail: !!document.querySelector('[data-reorg-rail]'), choose: !!document.querySelector('[data-folder-choose]') })`);
   ok('N1 the row stands beside Import a Draft and opens the window under today\'s rail', beside.d && /Import a Folder of Notes$/.test(beside.n ?? '') && beside.after && opened.hash === '#/import-notes' && opened.framed && opened.rail && opened.choose, { beside, opened });
@@ -144,9 +161,14 @@ await withHarness(async (app) => {
   const inNew = now.entries.find((e) => where.endsWith(e.id));
   ok('N5 Open the Project goes into what was made', !!inNew && !inNew.deletedAt && now.projects.some((p) => p.id === inNew.projectId && p.title === 'Vellmar' && !p.deletedAt), { where });
 
-  await press('[data-reorg-rail] [data-category="reorg-projects"]', 900);
-  const listed = await ev("[...document.querySelectorAll('[data-reorg-project]')].map((r) => ({ name: r.querySelector('.wz-reorg-row-name')?.textContent, docs: Number(r.querySelector('[data-reorg-docs]')?.dataset.reorgDocs), here: r.getAttribute('aria-current') === 'location' }))");
-  ok('N10 what was made is a Project in her Projects list, two Pages as two Docs, and it is where she is', listed.some((r) => r.name === 'Vellmar' && r.docs === 2 && r.here), listed);
+  // SUPERSEDED (PRESETS-B, Dec 25: Import a Draft and Import a Folder of Notes left the Projects list for the New window (the menu review, piece F)). As it stood:
+  //> await press('[data-reorg-rail] [data-category="reorg-projects"]', 900);
+  await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
+  // SUPERSEDED (PRESETS-B, Dec 25: one list: the Project she is in stands as its heading, its Pages under it (the menu review, piece E)). As it stood:
+  //> const listed = await ev("[...document.querySelectorAll('[data-reorg-project]')].map((r) => ({ name: r.querySelector('.wz-reorg-row-name')?.textContent, docs: Number(r.querySelector('[data-reorg-docs]')?.dataset.reorgDocs), here: r.getAttribute('aria-current') === 'location' }))");
+  //> ok('N10 what was made is a Project in her Projects list, two Pages as two Docs, and it is where she is', listed.some((r) => r.name === 'Vellmar' && r.docs === 2 && r.here), listed);
+  const listed = await ev("({ name: document.querySelector('[data-onelist] .wz-one-project .wz-one-name')?.textContent.trim() ?? null, rows: document.querySelectorAll('[data-onelist] li[data-doc-row]').length, here: !!document.querySelector('[data-onelist] li[data-entry-id][aria-current]') })");
+  ok('N10 what was made is a Project in her Projects list, two Pages as two Docs, and it is where she is', listed.name === 'Vellmar' && listed.rows === 2, listed);   // the list's heading is the Project she is in
   await frame('notes-project-machina-2560');
   await app.key('Escape');
 

@@ -8,6 +8,7 @@
 // Run (needs a box turn, or Actions):  node apps/desktop/scripts/harness/four-presets-dec24-live.mjs
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
+const { openBoardPresets } = await import('./presets-b/board-door.mjs');
 const path = await import('node:path'); const fs = await import('node:fs'); const FRAMES = process.env.WR_FRAMES;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -53,9 +54,11 @@ await withHarness(async (app) => {
     await sleep(900);
   };
   const visualDoor = async () => {
-    if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
-    await ev("(() => { document.querySelectorAll('[data-fp-door]').forEach((e) => e.removeAttribute('data-fp-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/.test(x.textContent || '')); if (b) b.setAttribute('data-fp-door', ''); return !!b; })()");
-    await press('[data-fp-door]', 900);
+    // SUPERSEDED (PRESETS-B, Dec 25: a Board with squares on its edges (piece H) has its Presets on the preset square; it has no Tools to open first). As it stood:
+    //> if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
+    //> await ev("(() => { document.querySelectorAll('[data-fp-door]').forEach((e) => e.removeAttribute('data-fp-door')); const b = [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/.test(x.textContent || '')); if (b) b.setAttribute('data-fp-door', ''); return !!b; })()");
+    //> await press('[data-fp-door]', 900);
+    await openBoardPresets(app, press);
     await press('.deck-wizard-dialog [data-door="visual"]', 700);
   };
   const pick = async (id) => { await visualDoor(); await press(`.deck-wizard-dialog [data-visual-id="${id}"]`, 1200); };
@@ -96,7 +99,8 @@ await withHarness(async (app) => {
   ok('F5: Spread: one spread and its note', sheets(s).length === 1 && sheets(s)[0].sheet === 'spread' && cards(s).length === 1 && cards(s)[0].groupId === sheets(s)[0].groupId, { s: s.map((x) => x.sheet ?? x.text) });
 
   await boardAt('b-search');
-  if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
+  // SUPERSEDED (PRESETS-B, Dec 25: a Board with squares on its edges (piece H) has its Presets on the preset square; it has no Tools to open first). As it stood:
+  //> if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 800);
   await visualDoor();
   const found = {};
   for (const [word, id] of [['turnaround', 'visual-character'], ['beats', 'visual-beats'], ['page turns', 'visual-dummy'], ['double page', 'visual-spread']]) {

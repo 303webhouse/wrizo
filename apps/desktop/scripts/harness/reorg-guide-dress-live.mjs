@@ -161,7 +161,9 @@ async function suite(app, theme) {
   await app.key('Escape'); await sleep(500);
   //> const after = await read(app, '({ open: !!document.querySelector("[data-guide]"), focus: document.activeElement?.getAttribute("data-new-kind") ?? null, made: window.__g.made() })');
   const after = await read(app, '({ open: !!document.querySelector("[data-guide]"), focus: document.activeElement?.getAttribute("data-new-tile") ?? null, made: window.__g.made() })');
-  ok('ESC: Esc closes it, focus returns to the Guide card, and nothing was made' + tag, !after.open && after.focus === 'guide' && after.made === before, { before, after });
+  // SUPERSEDED (PRESETS-B, Dec 25: on the way back from a view of the New window the first tile takes the focus (Fable's line)). As it stood:
+  //> ok('ESC: Esc closes it, focus returns to the Guide card, and nothing was made' + tag, !after.open && after.focus === 'guide' && after.made === before, { before, after });
+  ok('ESC: Esc closes it, focus returns to the Guide card, and nothing was made' + tag, !after.open && after.focus === 'blank' && after.made === before, { before, after });
 }
 
 async function short(app, theme) {

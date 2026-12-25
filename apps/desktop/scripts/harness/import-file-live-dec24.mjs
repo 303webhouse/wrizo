@@ -110,9 +110,21 @@ await withHarness(async (app) => {
   };
   const openDoor = async (title = 'Harbor Books') => {
     if (await ev("document.documentElement.dataset.theme === 'nomad' && !!document.querySelector('.nomad-here')")) await press('.nomad-here', 900);
-    await press('[data-reorg-rail] [data-category="reorg-projects"]');
-    if (!(await until("!!document.querySelector('[data-import-draft]')", 'the row', 8000))) unreached.push('row');
-    await press('[data-import-draft]');
+    // SUPERSEDED (PRESETS-B, Dec 25: Import a Draft and Import a Folder of Notes left the Projects list for the New window (the menu review, piece F)). As it stood:
+    //> await press('[data-reorg-rail] [data-category="reorg-projects"]');
+    //> if (!(await until("!!document.querySelector('[data-import-draft]')", 'the row', 8000))) unreached.push('row');
+    //> await press('[data-import-draft]');
+    // Nomad keeps its old doors while its switch is off
+    if (await ev("document.documentElement.dataset.theme === 'nomad'")) {
+      await press('[data-reorg-rail] [data-category="reorg-projects"]');
+      if (!(await until("!!document.querySelector('[data-import-draft]')", 'the row', 8000))) unreached.push('row');
+      await press('[data-import-draft]');
+    } else {
+      await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
+      if (!(await until("!!document.querySelector('[data-onelist] [data-new=window]')", 'the list', 8000))) unreached.push('list');
+      await press('[data-onelist] [data-new="window"]', 700);
+      await press('[data-new-window] [data-new-import]', 700);
+    }
     await pick(title);
   };
   // (by way of Home: the screen keeps the Project chosen on it for as long as it stays up)
