@@ -1,3 +1,4 @@
+import { isStoryKind, storyRead, type StoryKind } from '../store/storyDocs';
 import { countDoc, startPages } from './countDoc';
 import { trackedDoc } from '../store/trackedDoc';
 import { buildsContents, buildsItself, citedBy, contentsRows, withBuilt } from '../store/builtSources';
@@ -61,6 +62,8 @@ export interface PubViewPart extends PubPart {
   words: number;
   /** the Part's words as the sheet paints them (the app's own marks, collapsed by its stylesheet): only for the sheet; the files and the clipboard take `html`, which stands on its own */
   view: string;
+  /** an in-world document (store/storyDocs.ts): its view wears the document's dress */
+  story?: StoryKind;
   /** no words and no ink: the view says so in a line, the file says nothing */
   empty: boolean;
   /** her Index (reorg/indexActs.ts): the Doc it reads, and its words with the pages as laid (the PDF's) */
@@ -112,6 +115,14 @@ function viewOf(printed: string, draw: (text: string) => string, noted: boolean)
   if (!read || !read.notes.length) return draw(printed);
   const words = draw(writeMarkers(read.body, read.notes.map((n) => n.label), noteMarker)).replace(/\u0001([\w-]+)\u0002/g, '<sup class="wz-pub-ref" data-note="$1">[^$1]</sup>');
   return `${words}<span class="wz-pub-defs">${decorateMarkdownForCard(printed.slice(read.body.length), null)}</span>`;
+}
+// AN IN-WORLD DOCUMENT on the reading page (store/storyDocs.ts): each of her lines in its place, the Newspaper's words under its head in columns. The same words, so Copy and Find read as ever
+function storyView(kind: StoryKind, text: string, figures: readonly OutFigure[]): string {
+  const { roles } = storyRead(kind, text);
+  const lines = text.split('\n').map((l, i) => `<span class="wz-story-line"${roles[i] ? ` data-role="${roles[i]}"` : ''}>${decorateMarkdownForCard(l, null)}</span>`);
+  const from = kind === 'newspaper' ? roles.findIndex((r) => r === 'body') : -1;
+  const html = from < 0 ? lines.join('\n') : [...lines.slice(0, from), `<span class="wz-story-columns">${lines.slice(from).join('\n')}</span>`].join('\n');
+  return figures.length ? putFigures(html, figures as OutFigure[], 'html', inlineHtml) : html;
 }
 // THE VERSE PAGE on the reading page (store/verse.ts): a mark at the start of every fifth line, drawn in the margin by CSS; it has no text, so Copy and Find never take a number
 function verseMarks(html: string, text: string): string {
@@ -183,7 +194,8 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
     const carried = said && !builds && !index ? withComments(made0, said) : made0;
     // her Index's marks go in last, into a copy: her Comments are anchored on her own words first (the marks' places are counted without the Comments' ends, store/wordIndex.ts)
     const e = mark ? { ...carried, text: mark(r.id, carried.text ?? '') } : carried;
-    const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !!index || !e.pageSettings?.template);
+    const story = e.pageType !== 'script' && e.pageType !== 'board' && isStoryKind(e.pageSettings?.template) ? e.pageSettings!.template as StoryKind : null;   // an in-world document (store/storyDocs.ts)
+    const prose = e.pageType !== 'script' && e.pageType !== 'board' && (builds || !!index || !e.pageSettings?.template || !!story);
     // footnotes and endnotes (Nick ruled A, Nov 21): the note lines leave the words, each [^label] in them becomes a private marker the file's own numbering replaces (publishingText.ts layNotes), and the notes go beside the Part already written for the three formats
     // Chicago's cites become notes before hers are read, so the two are numbered together; the others are turned by the file's own words (store/pageExport.ts), so the count leaves them out
     const printed = prose ? citesOut(e.text ?? '', e.id) : e.text ?? '', out = prose && citesAreNotes(e.id) ? printed : e.text ?? '';
@@ -212,7 +224,8 @@ export function readPublication(entryId: string, said?: string[], /** her Index'
       id: e.id, name: r.name, level: r.level, md: putFigures(files.md, lifted.figures, 'md', inlineHtml), txt: putFigures(files.txt, lifted.figures, 'txt', inlineHtml), src: files.src, ...(notes.length > 0 ? { notes } : {}), ...(lifted.figures.length > 0 ? { figures: lifted.figures } : {}),
       n: i + 1, heading: r.heading, words,
       html: prose ? putFigures(web, lifted.figures, 'html', inlineHtml) : plainToHtml(files.txt), ...(lifted.figures.length > 0 ? { webHeld: web } : {}),
-      view: faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => { const numbered = !!(prose && menuTypeOf(e.id) === 'poem' && lineNumbersOn(e.id)); const draw = (x: string) => (numbered ? verseMarks(decorateMarkdownForCard(x, null), x) : decorateMarkdownForCard(x, null)); return lifted.figures.length === 0 ? draw(t) : putFigures(draw(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text), lifted.figures, 'html', inlineHtml); }, !!nb),
+      ...(story ? { story } : {}),
+      view: story ? storyView(story, lifted.text, lifted.figures) : faced || map || tree ? putFigures(decorateMarkdownForCard(lifted.text, null), lifted.figures, 'html', inlineHtml) : chart ? esc(deskTerm('worldLandNone')) : family ? esc(deskTerm('worldTreeNone')) : !prose ? esc(files.txt) : viewOf(printed, (t) => { const numbered = !!(prose && menuTypeOf(e.id) === 'poem' && lineNumbersOn(e.id)); const draw = (x: string) => (numbered ? verseMarks(decorateMarkdownForCard(x, null), x) : decorateMarkdownForCard(x, null)); return lifted.figures.length === 0 ? draw(t) : putFigures(draw(liftFigures(t, guideFor(e.id), { ...from }, figureWords()).text), lifted.figures, 'html', inlineHtml); }, !!nb),
       empty: builds || index ? !e.text : !chart && !family && isEmptyPart(e, words) && lifted.figures.length === 0,
       ...(chart || (family && !tree) ? { bare: true } : {}), ...(tree ? { pictured: true } : {}),
       ...(prose && buildsContents(hers) ? { contents: true } : {}),
@@ -292,7 +305,7 @@ function assetOut(a: { entryId: string; boxId?: string }, untitled: string, said
   const found = assetSrc(a, untitled);
   if (!found) return null;
   const s = said && !a.boxId ? { ...found, src: withComments(found.src, said) } : found;
-  const prose = s.src.pageType !== 'script' && s.src.pageType !== 'board' && !s.src.pageSettings?.template;
+  const prose = s.src.pageType !== 'script' && s.src.pageType !== 'board' && (!s.src.pageSettings?.template || isStoryKind(s.src.pageSettings.template));
   const lifted = prose ? liftFigures(s.src.text ?? '', guideFor(s.src.id), { figure: 0, table: 0 }, figureWords()) : { text: s.src.text ?? '', ...NONE };
   const files = exportPageFiles(lifted.figures.length > 0 ? { ...s.src, text: lifted.text } : s.src);
   const web = prose ? markdownToHtml(files.src) : '';

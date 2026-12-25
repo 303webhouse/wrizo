@@ -1,3 +1,4 @@
+import type { StoryKind } from '../store/storyDocs';
 import { PRESET_TYPE, type PageType } from './pageTypes';
 import type { PageSettings } from '../types';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
@@ -73,6 +74,18 @@ export function addSpecialPart(entryId: string, kind: SpecialKind): SpecialResul
   const setup = pageSetupFor(style);
   if (setup) patchSetup(id, setup);
   return { ok: true, id, made: true };
+}
+
+/** AN IN-WORLD DOCUMENT (PRESETS-B, Dec 24; store/storyDocs.ts): a Section of its own after the one she is on, wearing its kind; an empty plain Section takes it instead of making another. */
+export function addStorySection(entryId: string, kind: StoryKind, name: string): SpecialResult {
+  const e = getJournalEntry(entryId);
+  if (!e) return { ok: false, reason: 'unknown' };
+  const doc = ensureDoc(entryId);
+  if (!doc.ok) return { ok: false, reason: 'no-doc' };
+  const here = partsOfDoc(doc.docId).find((p) => p.id === entryId);
+  if (here && !here.template && !(e.text ?? '').trim()) return setPartTemplate(entryId, kind) ? { ok: true, id: entryId, made: false } : { ok: false, reason: 'no-doc' };
+  const id = newPart(doc.docId, { afterId: here ? entryId : null, name, template: kind, level: here?.level ?? 0 });
+  return id ? { ok: true, id, made: true } : { ok: false, reason: 'no-doc' };
 }
 
 /** A SECTION FROM HER WORLD (TRUST, Dec 24; store/worldSections.ts): one of each kind a Doc, at the front after the Special Parts that lead it (the brief: "after the Title Page and Contents"); the Timeline at the

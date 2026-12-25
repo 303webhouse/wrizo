@@ -122,7 +122,7 @@ export interface PageSettings {
   marks?: Stored[];
 }
 
-export type PageTemplate = 'outline' | 'title' | 'bibliography';
+export type PageTemplate = 'outline' | 'title' | 'bibliography' | 'letter' | 'newspaper';   // the last two: in-world documents (PRESETS-B, Dec 24; store/storyDocs.ts)
 
 // The app's own floor, used wherever a page carries no settings and no user
 // default exists. Deliberately the values the app already renders today, so

@@ -254,7 +254,9 @@ ok('P0 PART 1 leaves the process\'s fetch and localStorage as it found them (PAR
 
 // ---- source pins -------------------------------------------------------------------------------------------------------------------
 const types = read('types/index.ts');
-ok('P1 PageSettings carries an OPTIONAL template (absent, never null) typed outline | title | bibliography', /template\?: PageTemplate;/.test(types) && /export type PageTemplate = 'outline' \| 'title' \| 'bibliography';/.test(types), '');
+// SUPERSEDED (PRESETS-B, Dec 24: In-World Documents add two templates), verbatim:
+//> ok('P1 PageSettings carries an OPTIONAL template (absent, never null) typed outline | title | bibliography', /template\?: PageTemplate;/.test(types) && /export type PageTemplate = 'outline' \| 'title' \| 'bibliography';/.test(types), '');
+ok('P1 PageSettings carries an OPTIONAL template (absent, never null) typed outline | title | bibliography | letter | newspaper', /template\?: PageTemplate;/.test(types) && /export type PageTemplate = 'outline' \| 'title' \| 'bibliography' \| 'letter' \| 'newspaper';/.test(types), '');
 const exp = read('store/pageExport.ts');
 // SUPERSEDED (Fable, Dec 23: INK's lists read the template in two more places, to leave an Outline's lines alone; the two seams are counted by what they return). The original, verbatim:
 // ok('P2 both export seams (Copy and the files share them) read pageSettings.template, in the same place as the script and board branches', (exp.match(/pageSettings\?\.template === 'outline'/g) || []).length === 2 && (exp.match(/pageSettings\?\.template === 'bibliography'/g) || []).length === 2, '');

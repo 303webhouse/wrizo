@@ -7,6 +7,7 @@ import { setPageDress, editorLine } from '../store/pageDress';
 import { setVisitGoal } from '../store/writingGoal';
 import { INTAKE_GATE } from '../store/intakeGate';
 import { pageTypeStyle, ensureFaceLoaded } from '../store/fontRoster';
+import { isStoryKind, STORY_FACE, STORY_FACE_NAME, type StoryKind } from '../store/storyDocs';
 import { PAGE_SIZE_DEFAULT, PAGE_PT_FALLBACK } from '../store/fontSize';
 import { describePageHome } from '../store/pageHome';
 import { LocationCrumb } from '../components/LocationCrumb';
@@ -229,6 +230,8 @@ function PageEditorView({ id }: { id: string }) {
   const pageFace = entry?.pageSettings?.face;
   const typeStyle = pageTypeStyle(pageFace, entry?.pageSettings?.size);
   useEffect(() => { void ensureFaceLoaded(pageFace?.name); }, [pageFace?.name]);
+  const storyFace = isStoryKind(entry?.pageSettings?.template) ? STORY_FACE_NAME[entry!.pageSettings!.template as StoryKind] : undefined;
+  useEffect(() => { void ensureFaceLoaded(storyFace); }, [storyFace]);
   // M1 — null on any plan-less project (Journal pages never reach this
   // surface at all); ModeStage silently degrades Progress:Project to Words
   // when this is null, per the canon's no-greyed-states rule.
@@ -1156,7 +1159,8 @@ function PageEditorView({ id }: { id: string }) {
   if (!realEntry) return <Navigate to="/" replace />;
 
   // The template picker (Sliver, Templates; Draft and later strips, never Free Write): Blank, Screenplay, Outline, Title Page, Bibliography. The host owns the act: an EMPTY page (no words, no ink) takes the choice in place; a page WITH words or ink never moves, and the choice opens a NEW page in the same home, whose chip reads "Opened as a new page · Back". Pressing the current choice changes nothing. A template is a lens set through patchPageSettings, as `kind` is; on an unborn page it rides the address. [PageEditor §13]
-  const currentTemplate: TemplateKey = entry.pageSettings?.template ?? 'blank';
+  // an in-world document is none of the picker's rows (store/storyDocs.ts)
+  const currentTemplate: TemplateKey = isStoryKind(entry.pageSettings?.template) ? 'blank' : (entry.pageSettings?.template as TemplateKey | undefined) ?? 'blank';
   const openTemplatePage = (template: Exclude<TemplateKey, 'blank' | 'screenplay'> | null, structure: 'screenplay' | null = null) => {
     flush(); flushNow();
     const href = unbornHref({
@@ -1243,6 +1247,7 @@ function PageEditorView({ id }: { id: string }) {
         onChange={onTextChange}
         onFormatKey={mode === 'drafting' ? applyRailFormat : undefined}
         lens={lensActive}
+        asks={storyAsks}
         verse={verseOn}
         poem={poem}
         onLensKey={applyLensKey}
@@ -1256,7 +1261,8 @@ function PageEditorView({ id }: { id: string }) {
         forwardLock={mode === 'journal' ? forwardLock : true}
         style={{
           width: '100%', minHeight: '100%', color: 'var(--ink-on-paper)',
-          fontFamily: typeStyle.fontFamily ?? 'var(--font-prose)',
+          // an in-world document wears its own face where she chose none (PRESETS-B)
+          fontFamily: typeStyle.fontFamily ?? (storyKind ? STORY_FACE[storyKind] : 'var(--font-prose)'),
           // scales with --paper-scale so the editor's type grows with the paper (the measure is the constant, not the pixel width); it reaches the contenteditable by inheritance (ForwardOnlyEditor spreads this style on its outer wrap). A page's default is 12 real points in page units (index.css --wz-pt). [PageEditor §14]
           fontSize: typeStyle.fontSize ?? `calc(${PAGE_SIZE_DEFAULT} * var(--wz-pt, ${PAGE_PT_FALLBACK}))`, lineHeight: editorLine(entry?.pageSettings),
         }}
@@ -1451,7 +1457,11 @@ function PageEditorView({ id }: { id: string }) {
     else if (isLayout(pick)) setLayout({ id, pick });
     putTemplatesAway(id);
   };
-  const lensActive: 'outline' | 'bibliography' | null = mode !== 'journal' && (entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography') ? entry.pageSettings.template : null;
+  const storyKind = mode !== 'journal' && isStoryKind(entry.pageSettings?.template) ? entry.pageSettings!.template as StoryKind : null;   // an in-world document (store/storyDocs.ts)
+  const lensActive: 'outline' | 'bibliography' | StoryKind | null = mode !== 'journal' && (entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography') ? entry.pageSettings.template : storyKind;
+  const storyAsks = storyKind ? (storyKind === 'letter'
+    ? { date: dt('storyAskDate'), greeting: dt('storyAskGreeting'), body: dt('storyAskBody'), signoff: dt('storyAskSignoff') }
+    : { masthead: dt('storyAskMasthead'), dateline: dt('storyAskDateline'), headline: dt('storyAskHeadline'), body: dt('storyAskStory') }) : undefined;
   // THE VERSE PAGE (store/verse.ts): a Page whose type is Poem asks for no capitals, and shows its line numbers in Draft and Revise where they are switched on
   const poem = menuTypeOf(id) === 'poem';
   const verseOn = poem && mode !== 'journal' && lineNumbersOn(entry.id);

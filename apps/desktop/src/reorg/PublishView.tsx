@@ -98,7 +98,7 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
                 </label>
               )}
               {head(p)}
-              {p.empty ? <p className="reorg-pub-empty">{t('reorgPubEmptyPart')}</p> : p.index ? <IndexPublished entryId={p.id} docId={p.index} ids={chosen} plan={planNow()} read={doc} /> : <div className="reorg-pub-words" dangerouslySetInnerHTML={{ __html: p.view }} />}
+              {p.empty ? <p className="reorg-pub-empty">{t('reorgPubEmptyPart')}</p> : p.index ? <IndexPublished entryId={p.id} docId={p.index} ids={chosen} plan={planNow()} read={doc} /> : <div className="reorg-pub-words" data-story={p.story} dangerouslySetInnerHTML={{ __html: p.view }} />}
             </section>
           );
         })}

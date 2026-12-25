@@ -3800,6 +3800,18 @@ export const CANONICAL_CHROME = {
   exportGoStrip: 'Export Webtoon Strip',
   exportComicPage: 'Page {n}',
   exportStripOf: 'Picture {n} of {m}',
+  // In-World Documents (PRESETS-B; Fable, Dec 24; store/storyDocs.ts)
+  storyGroup: 'In the Story',
+  storyLetter: 'Letter',
+  storyNewspaper: 'Newspaper',
+  storyAskDate: 'What is the date?',
+  storyAskGreeting: 'Who is it to?',
+  storyAskBody: 'What do you want to say?',
+  storyAskSignoff: 'How do you sign it?',
+  storyAskMasthead: 'What is the paper called?',
+  storyAskDateline: 'When and where?',
+  storyAskHeadline: 'What does the headline say?',
+  storyAskStory: 'What happened?',
   exportComicLeft: 'Your notes, Cards off the page and blank pages stay out.',
   // RENAME EVERYWHERE (SCRIPT, Dec 23; reorg/ScriptRename.tsx; the Wrizors' menus-r2 06 and menus-2 11)
   scriptRename: "Rename Everywhere",

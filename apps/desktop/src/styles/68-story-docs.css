@@ -1,0 +1,41 @@
+/* IN-WORLD DOCUMENTS (PRESETS-B; Fable, Dec 24, 8:40 pm, in-world-documents-brief-dec24.md). Her lines wear their place in the document (store/lineRows.ts applyStoryLens). In Draft: the type, the measure and the
+   rules, quietly, on the look's own paper, still a page to write in. In Publish: the whole dress, on the document's own paper, the same in every look ("a clipping is a clipping"). Nothing here moves the sheet. */
+
+/* ---- the places still empty, asked under her words; never in her text, never printed */
+.forward-only-editor[data-ask]:not([data-ask=''])::after{ content:attr(data-ask); display:block; white-space:pre-line; opacity:.45; font-style:italic; font-size:.92em; line-height:2; pointer-events:none; margin-top:.6em; }
+
+/* ---- THE LETTER: an italic hand, the date at the right, her sign-off set in */
+.forward-only-editor[data-template='letter']{ font-style:italic; padding-inline:4%; box-sizing:border-box; }
+.forward-only-editor[data-template='letter'] .wz-row[data-role='date']{ text-align:right; }
+.forward-only-editor[data-template='letter'] .wz-row[data-role='greeting']{ padding-bottom:.35em; }
+.forward-only-editor[data-template='letter'] .wz-row:is([data-role='signoff'], [data-role='signed']){ text-align:right; }
+.forward-only-editor[data-template='letter'] .wz-row[data-role='signoff']{ padding-top:.35em; }
+.forward-only-editor[data-template='letter']::after{ text-align:left; }
+
+/* ---- THE NEWSPAPER: a masthead over a double rule, the date line between rules, the headline large. One column in Draft; the columns come in Publish */
+.forward-only-editor[data-template='newspaper'] .wz-row[data-role='masthead']{ text-align:center; font-size:2.3em; font-weight:800; font-variant-caps:small-caps; letter-spacing:.03em; line-height:1.15; border-bottom:3px double currentColor; padding-bottom:.12em; }
+.forward-only-editor[data-template='newspaper'] .wz-row[data-role='dateline']{ text-align:center; font-size:.8em; letter-spacing:.14em; text-transform:uppercase; border-bottom:1px solid currentColor; padding:.3em 0; }
+.forward-only-editor[data-template='newspaper'] .wz-row[data-role='headline']{ text-align:center; font-size:1.75em; font-weight:800; line-height:1.14; padding:.45em 0 .2em; }
+.forward-only-editor[data-template='newspaper'] .wz-row[data-role='subhead']{ text-align:center; font-size:1.1em; font-style:italic; font-weight:500; padding-bottom:.4em; }
+.forward-only-editor[data-template='newspaper'] .wz-row:is([data-role='headline'], [data-role='subhead']) *{ font-size:inherit; font-weight:inherit; }
+
+/* ---- PUBLISH: the whole dress on the document's own paper */
+.reorg-pub-words[data-story]{ box-sizing:border-box; padding:2.6em 2.8em; margin:.6em 0; box-shadow:0 2px 14px rgba(0,0,0,.28); white-space:normal; }
+.reorg-pub-words[data-story] .wz-story-line{ display:block; white-space:pre-wrap; min-height:1lh; }
+.reorg-pub-words[data-story='letter']{ background:#fbf7ec; color:#1f1a14; font-family:'EB Garamond Variable', Garamond, serif; font-style:italic; font-size:1.12em; line-height:1.55; }
+.reorg-pub-words[data-story='letter'] .wz-story-line[data-role='date']{ text-align:right; }
+.reorg-pub-words[data-story='letter'] .wz-story-line:is([data-role='signoff'], [data-role='signed']){ text-align:right; }
+.reorg-pub-words[data-story='newspaper']{ background:#f3efe4; color:#171410; font-family:'Source Serif 4 Variable', Georgia, serif; line-height:1.4; }
+.reorg-pub-words[data-story='newspaper'] .wz-story-line[data-role='masthead']{ text-align:center; font-size:2.6em; font-weight:800; font-variant-caps:small-caps; letter-spacing:.03em; line-height:1.1; border-bottom:4px double #171410; padding-bottom:.12em; }
+.reorg-pub-words[data-story='newspaper'] .wz-story-line[data-role='dateline']{ text-align:center; font-size:.76em; letter-spacing:.16em; text-transform:uppercase; border-bottom:1px solid #171410; padding:.35em 0; }
+.reorg-pub-words[data-story='newspaper'] .wz-story-line[data-role='headline']{ text-align:center; font-size:1.9em; font-weight:800; line-height:1.12; padding:.5em 0 .15em; }
+.reorg-pub-words[data-story='newspaper'] .wz-story-line[data-role='subhead']{ text-align:center; font-size:1.1em; font-style:italic; padding-bottom:.55em; }
+.reorg-pub-words[data-story='newspaper'] .wz-story-line:is([data-role='headline'], [data-role='subhead']) *{ font-size:inherit; font-weight:inherit; }
+.reorg-pub-words[data-story='newspaper'] .wz-story-columns{ display:block; column-count:2; column-gap:1.6em; column-rule:1px solid rgba(23,20,16,.35); text-align:justify; hyphens:auto; -webkit-hyphens:auto; }
+.reorg-pub-words[data-story='newspaper'] .wz-story-columns .wz-story-line{ white-space:normal; text-align:justify; }
+.reorg-pub-words[data-story='newspaper'] .wz-story-columns .wz-story-line:empty{ display:none; }
+.reorg-pub-words[data-story='newspaper'] .wz-story-columns .wz-story-line + .wz-story-line{ text-indent:1.2em; }
+@media (min-width:2000px){ .reorg-pub-words[data-story='newspaper'] .wz-story-columns{ column-count:3; } }
+/* In the Story, in the Special Sections menu: a small picture of each page beside its name */
+.reorg-dockind-sub button.reorg-dockind-story{ display:flex; align-items:center; gap:10px; }
+.wz-story-art{ flex:none; width:22px; height:28px; }

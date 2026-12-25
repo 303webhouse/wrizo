@@ -178,3 +178,6 @@
 +   // MAPS (Nick's yes, Dec 24): a name along a line (store/inkAlong.ts): its points are the line she drew, `letter` holds her words; 'look' sets them in the map's capitals, 'typed' as she typed them. An older
 +   // copy shows her words in the box round the line.
 +   along?: 'look' | 'typed';
+# IN-WORLD DOCUMENTS (PRESETS-B, Dec 24; store/storyDocs.ts): two more page templates, additive values inside page_settings.
+- export type PageTemplate = 'outline' | 'title' | 'bibliography';
++ export type PageTemplate = 'outline' | 'title' | 'bibliography' | 'letter' | 'newspaper';   // the last two: in-world documents (PRESETS-B, Dec 24; store/storyDocs.ts)
