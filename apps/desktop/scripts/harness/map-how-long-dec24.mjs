@@ -13,6 +13,7 @@
 //   H11 a rolled land: the way stands within 200 ms of the second press
 //   H12 in every theme the line can be read (4.5 to 1) and the way shows, 3 to 1 or better against the drawn ground under it
 //   H13 at 1366 the line stands inside the Map and over nothing of the Ruler's row
+//   H15 on Flux's dark land the Ruler's own measure shows too, 3 to 1 or better, and its words read (Fable, Dec 24, 11:18 pm)
 //   H14 where there is no way at all (a river her cart cannot cross, no sea to go round) it says so, and no number
 // The frames go to $RUNNER_TEMP/suite/map-how-long-dec24. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-how-long-dec24.mjs
 import fs from 'node:fs';
@@ -112,6 +113,19 @@ await withHarness(async (app) => {
     await ev("document.querySelector('[data-howlong-way]').style.visibility = ''; null");
     const line = light((got.stroke.match(/[\d.]+/g) || []).slice(0, 3).map(Number)), each = got.points.map(([x, y]) => against(line, light(at(x, y)))).sort((a, b) => a - b);
     return { stroke: got.stroke, points: each.length, median: Math.round(each[Math.floor(each.length / 2)] * 10) / 10 };
+  };
+  // the Ruler's own measure, against the ground beside it; and its words against the paper round them
+  const measureOnGround = async () => {
+    const got = await ev(`(() => { const g = document.querySelector('[data-ruler-line]'), l = g?.querySelector('line'), t = document.querySelector('[data-ruler-says]'); if (!l) return null; const m = l.getScreenCTM(), x1 = l.x1.baseVal.value, y1 = l.y1.baseVal.value, x2 = l.x2.baseVal.value, y2 = l.y2.baseVal.value, n = Math.hypot(x2 - x1, y2 - y1) || 1, points = [];
+      for (let i = 1; i < 40; i += 1) { const x = x1 + ((x2 - x1) * i) / 40, y = y1 + ((y2 - y1) * i) / 40; for (const side of [-12, 12]) { const u = x - ((y2 - y1) / n) * side, v = y + ((x2 - x1) / n) * side, sx = Math.round(m.a * u + m.c * v + m.e), sy = Math.round(m.b * u + m.d * v + m.f); if (sx > 0 && sy > 0 && sx < innerWidth - 1 && sy < innerHeight - 1) points.push([sx, sy]); } }
+      const stroke = getComputedStyle(g).stroke, words = t ? [getComputedStyle(t).fill, getComputedStyle(t).stroke] : null; g.style.visibility = 'hidden'; if (t) t.style.visibility = 'hidden'; return { points, stroke, words }; })()`);
+    if (!got?.points.length) return null;
+    await sleep(300);
+    const at = pixels(await app.screenshot());
+    await ev("document.querySelector('[data-ruler-line]').style.visibility = ''; const t = document.querySelector('[data-ruler-says]'); if (t) t.style.visibility = ''; null");
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    const line = light(rgb(got.stroke)), each = got.points.map(([x, y]) => against(line, light(at(x, y)))).sort((a, b) => a - b);
+    return { stroke: got.stroke, points: each.length, median: Math.round(each[Math.floor(each.length / 2)] * 10) / 10, words: got.words ? Math.round(against(light(rgb(got.words[0])), light(rgb(got.words[1]))) * 10) / 10 : null };
   };
   const esc = async () => { for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(400); };
   const type = async (sel, words) => { await press(sel, 200); await app.cdp('Input.insertText', { text: words }); await sleep(400); };
@@ -245,18 +259,22 @@ await withHarness(async (app) => {
   const stuck = await said();
   ok('H14 where there is no way at all (a river her cart cannot cross, no sea to go round) it says so, and no number', /^Varn to Selle: 40 miles, [\d½]+ days on foot\.$/.test(forded.line ?? '') && stuck.line === 'No way there.' && stuck.road === null && stuck.march === null, J({ forded: forded.line, stuck: [stuck.line, !!stuck.road, stuck.march] }));
 
-  // H12: every theme
+  // H12: every theme (and H15, the Ruler's own measure, taken while the room is Flux)
   const themes = {};
+  let ruled = null;
   for (const theme of ['plateau', 'machina', 'flux', 'nomad']) {
     await fresh(theme);
     await open('hl-road'); await ruler();
     await pick('p'); await pick('q', 1800);
     themes[theme] = { ...(await ev(READABLE)), ground_under: await wayOnGround() };
     await shot(`theme-${theme}-2560`);
+    if (theme === 'flux') { await press('[data-howlong-clear]', 500); await drag(0.25, 0.6); await shot('ruler-flux-2560'); ruled = await measureOnGround(); }
     if (theme === 'machina') { await shot('by-road-machina-2560'); await press('[data-howlong-clear]', 500); await pick('s'); await pick('t', 1200); await press('[data-howlong-mode="ship"]', 1500); await shot('by-ship-machina-2560'); }
   }
   console.log(`      the way against its ground: ${J(Object.fromEntries(Object.entries(themes).map(([k, v]) => [k, v?.ground_under?.median ?? null])))}`);
   ok('H12 in every theme the line can be read (4.5 to 1) and the way shows, 3 to 1 or better against the ground under it', Object.values(themes).every((x) => x && x.ground === 'filled' && x.contrast >= 4.5 && x.wide > 100 && x.stroke !== 'none' && x.ground_under?.median >= 3), J(themes));
+
+  ok('H15 on Flux’s dark land the Ruler’s own measure shows, 3 to 1 or better against the ground under it, and its words read (4.5 to 1)', !!ruled && ruled.median >= 3 && ruled.words >= 4.5, J(ruled));
 
   await app.emulateDpr(1, 1366, 768);
   await fresh('plateau');
@@ -269,6 +287,6 @@ await withHarness(async (app) => {
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
-const failed = checks.filter((c) => !c.pass).length, short = checks.length !== 14;
+const failed = checks.filter((c) => !c.pass).length, short = checks.length !== 15;
 console.log(failed || short ? `MAP-HOW-LONG VERIFY: FAIL (${failed} of ${checks.length})` : `MAP-HOW-LONG VERIFY: PASS (${checks.length} checks)`);
 process.exit(failed || short ? 1 : 0);
