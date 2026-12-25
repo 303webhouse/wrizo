@@ -36,6 +36,7 @@ import { leftTabsFor, sectionAllowed, type DrawerKind, type LeftTab } from '../s
 import { SideDrawer, type DrawerTabsConfig } from './SideDrawer';
 import { isArbor2 } from '../arbor2/flag';
 import { arborToolTabs, arborSectionAllowed, type ArborToolTab } from '../arbor2/drawerTabs';
+import { ScriptFoot } from '../reorg/ScriptFoot';
 import { DrawerActions, ActionIcons, TagsArea } from './DrawerActions';
 import { TypewriterModeIcon, ProgressModeIcon } from './DrawerIcons';
 import type { PageActions } from '../store/pageActions';
@@ -857,6 +858,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
   const tab: LeftTab = content.instrument ? content.instrument.value : 'text';
   // a script's Elements tab holds the eight kinds and Tags and nothing else: no typeface, no kinds, no presets (her presets are at the head of Scenes)
   const elementsTab = v2 && content.kind === 'draft' && !!content.script;
+  const scriptFoot = elementsTab && theme !== 'nomad';   // M (Fable, Dec 25, 4:19 am): her script's Tags is the menu's foot row, at the body's end; Nomad keeps the fold under the eight
   const allowed = (section: Parameters<typeof sectionAllowed>[2]): boolean => (elementsTab ? section === 'actions' : frontTab ? frontSectionAllowed(content.kind as DrawerKind, frontTab, section, frontKindHead(theme))
     : arborTab ? arborSectionAllowed(content.kind as DrawerKind, arborTab, section) : sectionAllowed(content.kind as DrawerKind, tab, section));
   // THE REORG'S FRONT MENU: the PARTS tab is the Parts list and the tools its stage offers (the stage table: Free Write is SPRINT, Draft BUILD,
@@ -895,7 +897,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
   return (
     // THE DRAWN LOOK ON EVERY PAGE'S TEXT TAB, typed or not (Fable, Dec 22: two looks from Page to Page is worse than either). Kept above the element: spaces and a comment on the tag's own line became a
     // text node at the body's head, in every drawer, the classic one too (reorg-front-menu's goldens)
-    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide && !typed ? 'wide' : 'narrow') : undefined} data-typed={typed ? '' : undefined} data-nomad-part={partShown} data-drawn={v2 ? '' : undefined}>
+    <div className="wz-sliver-body" ref={v2Body} data-v2={v2 ? (v2Wide && !typed ? 'wide' : 'narrow') : undefined} data-typed={typed ? '' : undefined} data-nomad-part={partShown} data-drawn={v2 ? '' : undefined} data-script-menu={scriptFoot ? '' : undefined}>
       {partShown && (
         <div className="nomad-parts" role="group" onMouseDown={(e) => e.preventDefault()}>
           {partsHere.map((p) => (
@@ -909,7 +911,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
       {elementsTab && content.kind === 'draft' && content.script && (<>
         <ScriptElements current={content.script.current} onPick={content.script.onPick} form={content.script.form} />
         {/* Tags fold under the eight, and no other act of a Page's (the Wrizors' picture menus-r2-01: "No More") */}
-        <div className="wz-sliver-section reorg-v2-tags"><TextFold k="tags" on label={t('actionTags')}><TagsArea actions={content.script} /></TextFold></div>
+        {!scriptFoot && <div className="wz-sliver-section reorg-v2-tags"><TextFold k="tags" on label={t('actionTags')}><TagsArea actions={content.script} /></TextFold></div>}
       </>)}
 
       {/* Free Write offers no styling: B/I/U are absent, not disabled (the typewriter does not decorate); Draft's roster below is untouched and shares the styling keys [Sliver §20] */}
@@ -1133,6 +1135,7 @@ function SliverToolsBody({ content, menuOpen, arborTab, frontTab, frontEntry, fr
           {/* CONNECTOR-A: the "Show grafts" toggle is RETIRED - a card's connection footers are simply on. */}
         </div>
       )}
+      {scriptFoot && content.kind === 'draft' && content.script && <ScriptFoot actions={content.script} />}
       {/* FIND (stage menus T3) stands in the foot, beside its three dots (A10: no row of dots on its own): see the instruments row below */}
     </div>
   );
