@@ -275,7 +275,7 @@ await withHarness(async (app) => {
   const headOne = await furniture();
   await caretAtEndOf(0);
   await type('A kitchen');
-  await sleep(1500);
+  await sleep(3500);   // past the editor's own save (2 s), so what is read is what it wrote
   const typed = await docOf(ids1.one);
   const headTyped = await furniture();
   await frame('stage-oneact-machina-2560');

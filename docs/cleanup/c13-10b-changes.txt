@@ -181,10 +181,3 @@
 +   // MAPS (Nick's yes, Dec 24): a name along a line (store/inkAlong.ts): its points are the line she drew, `letter` holds her words; 'look' sets them in the map's capitals, 'typed' as she typed them. An older
 +   // copy shows her words in the box round the line.
 +   along?: 'look' | 'typed';
-# A STAGE PLAY'S PRESETS (SCRIPT, Dec 24): a preset group, one optional key on a preset (code, never saved) and three structure ids.
-- export type PresetGroup = 'academic' | 'business' | 'web' | 'creative' | 'screenplay';
-+ export type PresetGroup = 'academic' | 'business' | 'web' | 'creative' | 'stage' | 'screenplay';
-+   /** a stage play's (Fable, Dec 24; the next-wave-2 brief): its script Sections are a play's pages; the names in `plain` are ordinary Sections ahead of them; `scenes` is how many empty scenes its script Section opens with (one) */
-+   play?: { plain: readonly string[]; scenes?: number };
-- export type PlanPresetId = 'stasis' | 'hero' | 'three' | 'circle' | 'seven' | 'freytag' | 'beats' | 'scene' | 'toulmin' | 'rogerian' | 'oration' | 'cars' | 'imrad' | 'answer' | 'inverted' | 'mystery' | 'romance' | 'fantasy' | 'scifi' | 'thriller' | 'horror' | 'historical';
-+ export type PlanPresetId = 'stageplay' | 'oneact' | 'tenminute' | 'stasis' | 'hero' | 'three' | 'circle' | 'seven' | 'freytag' | 'beats' | 'scene' | 'toulmin' | 'rogerian' | 'oration' | 'cars' | 'imrad' | 'answer' | 'inverted' | 'mystery' | 'romance' | 'fantasy' | 'scifi' | 'thriller' | 'horror' | 'historical';

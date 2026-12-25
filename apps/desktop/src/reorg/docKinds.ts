@@ -207,7 +207,7 @@ const STAGE_PRESETS: readonly Preset[] = [
   play('one-act-play', 'One-Act Play', ['Title Page', 'Characters', 'Setting', 'The Play'], 3),
   play('ten-minute-play', 'Ten-Minute Play', ['Title Page', 'Characters', 'The Play']),
 ];
-export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS, ...STAGE_PRESETS];
+export const PRESETS: readonly Preset[] = [...LIVE_PRESETS, ...FIRST_SLICE_PRESETS, ...SECOND_WAVE_PRESETS];
 
 /** SESSION NOTES (build step 3, slice S2): behind the Plan's switch, so it is not in the list above; reorg/story/storyGate.ts adds it. */
 export const SESSION_NOTES_PRESET: Preset = { ...std('session-notes', 'creative', 'Session Notes', ['Session 1']), docKind: 'session-notes' };
@@ -218,6 +218,7 @@ export function presetHere(id: string): boolean { return PRESET_HERE.get(id)?.()
 export function addPresets(more: readonly Preset[]): void {
   for (const p of more) if (!PRESETS.some((x) => x.id === p.id)) (PRESETS as Preset[]).push(p);
 }
+addPresets(STAGE_PRESETS);
 
 /** The names of a preset's Parts under a style guide: the sources Part wears the style's word, and AP (which has none) leaves it out. */
 export function presetParts(preset: Preset, style: DocStyle): string[] {

@@ -67,7 +67,7 @@ step('P5 Enter', () => {
 step('P6 never dress', () => {
   globalThis.fetch = () => Promise.resolve({});
   const D = load('../../src/store/pageDefaults.ts', {
-    './wholePageSettings': { wholePageSettings: (v) => ({ ...(v || {}) }) }, './carryMarks': { withoutMarks: (v) => v }, '../flux3/flag': { FLUX3: false }, '../reorg/flag': { REORG: false },
+    './track': { withoutTrack: (v) => v }, './wholePageSettings': { wholePageSettings: (v) => ({ ...(v || {}) }) }, './carryMarks': { withoutMarks: (v) => v }, '../flux3/flag': { FLUX3: false }, '../reorg/flag': { REORG: false },
   });
   D.setUserPageDefaults({ margins: 'wide', lineSpacing: 1.6, scriptForm: 'stage' });
   const kept = D.getUserPageDefaults();

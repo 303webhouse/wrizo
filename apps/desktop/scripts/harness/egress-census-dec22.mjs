@@ -102,7 +102,9 @@ const SETTINGS = {
   'mobile/Companion.tsx': ['name'],                  // (MOBILE-B, Dec 24; Fable, the L118 join) the Page's own name, at the head of the pad she writes on
   'store/pageExport.ts': ['name', 'template'],
   'store/scriptExport.ts': ['template'],
-  'store/scriptPdf.ts': ['template'],
+  // PARKED (SCRIPT, Dec 24: a play's PDF heads Characters and Setting with each Section's own name). As it stood:
+  //>'store/scriptPdf.ts': ['template'],
+  'store/scriptPdf.ts': ['name', 'template'],
   'store/commentAnchors.ts': ['marks'],              // the door above: her Comments, and no other key
 };
 // the one words' road that also touches pageSettings but is not a road OUT of them: it is the writer of them

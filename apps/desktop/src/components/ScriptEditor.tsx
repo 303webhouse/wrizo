@@ -64,7 +64,7 @@ import { unbornHref } from '../store/unbornPage';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { TEMPLATE_ORDER, type TemplateKey } from './TemplateSketch';
 import { enterPageTypewriter, holdTypewriterPage } from '../store/writingSettings';   // PHASE 1 (S5) / typewriter-scope: per-page typewriter memory
-import type { Scene, ScriptEl, ScriptElType, Project } from '../types';
+import type { Scene, ScriptEl, ScriptElType, Project, JournalEntry } from '../types';
 import { LocationCrumb } from './LocationCrumb';
 import { TopRail, useReorgTop } from '../reorg/TopRail';
 import { useReorgPiece } from '../reorg/themeGate';

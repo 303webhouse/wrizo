@@ -61,7 +61,9 @@ function suite(src) {
     const sp = special('poetry-collection', 0, 'title') && special('poetry-collection', 1, 'toc') && special('poetry-collection', 8, 'ack') && special('linked-stories', 0, 'title') && special('linked-stories', 6, 'ack');
     const nf = k.PRESETS.find((x) => x.id === 'nonfiction-book');
     const src = !!nf && k.presetParts(nf, 'mla').slice(-1)[0] === 'Works Cited' && k.presetParts(nf, 'none').slice(-1)[0] === 'Sources' && k.presetParts(nf, 'ap').slice(-1)[0] === 'Notes';
-    return { pass: bad.length === 0 && sp && src && k.PRESETS.length === 54, detail: J({ n: k.PRESETS.length, sp, src, bad: bad.slice(0, 3) }) };
+    // PARKED (SCRIPT, Dec 24: three stage play presets join, in a group of their own). As it stood:
+    //>return { pass: bad.length === 0 && sp && src && k.PRESETS.length === 54, detail: J({ n: k.PRESETS.length, sp, src, bad: bad.slice(0, 3) }) };
+    return { pass: bad.length === 0 && sp && src && k.PRESETS.length === 57, detail: J({ n: k.PRESETS.length, sp, src, bad: bad.slice(0, 3) }) };
   });
   t('GROUPS', () => {
     const k = K();
@@ -73,7 +75,9 @@ function suite(src) {
       const firstAt = ids.findIndex((id) => FIRST38.includes(id) && !FIRST38.slice(0, 18).includes(id));
       return waveAt.every((i, j) => i === ids.length - waveAt.length + j) && (firstAt < 0 || firstAt < ids.length - waveAt.length);
     });
-    return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4 }) && orderOk, detail: J({ groups, orderOk }) };
+    // PARKED (SCRIPT, Dec 24: three stage play presets join, in a group of their own). As it stood:
+    //>return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4 }) && orderOk, detail: J({ groups, orderOk }) };
+    return { pass: J(groups) === J({ academic: 8, business: 15, web: 9, creative: 18, screenplay: 4, stage: 3 }) && orderOk, detail: J({ groups, orderOk }) };
   });
   t('NOTES', () => {
     const N = load(src.notes, { '../store/lexicon/terms': {}, './backMenu/planPresets': {} }).PRESET_NOTES, W = words();

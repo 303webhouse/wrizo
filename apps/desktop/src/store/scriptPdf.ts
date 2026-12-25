@@ -7,6 +7,7 @@ import latinExtUrl from '@fontsource/courier-prime/files/courier-prime-latin-ext
 import italicUrl from '@fontsource/courier-prime/files/courier-prime-latin-400-italic.woff?url';
 import italicExtUrl from '@fontsource/courier-prime/files/courier-prime-latin-ext-400-italic.woff?url';
 import { stripLine } from './markRuns';
+import { listsForPlain } from './listFile';
 import { stripCites } from './citeMarks';
 import type { JournalEntry, ScriptEl, ScriptElType } from '../types';
 import { lineLedger, wrapToLines, type LedgerEntry } from './scriptLedger';
@@ -143,7 +144,7 @@ export function playFront(projectId: string): JournalEntry[] {
 
 // a front Section on its own sheets: its name centred, her lines under it as she wrote them
 function frontSheets(name: string, text: string): SheetLine[][] {
-  const lines = text.replace(/\r\n?/g, '\n').split('\n').map((l) => stripLine(stripCites(l).trimStart(), { lists: true }).trimEnd());
+  const lines = listsForPlain(text.replace(/\r\n?/g, '\n')).split('\n').map((l) => stripLine(stripCites(l).trimStart(), { lists: true }).trimEnd());
   while (lines.length && !lines[0]) lines.shift();
   while (lines.length && !lines[lines.length - 1]) lines.pop();
   const sheets: SheetLine[][] = [[]];
