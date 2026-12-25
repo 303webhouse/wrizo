@@ -383,6 +383,14 @@ export function BoardEditor({ id }: { id: string }) {
   const [lineWaits, setLineWaits] = useState(false);
   lineRef.current.done = () => setLineWaits(false);
   const pictureFile = useRef<HTMLInputElement>(null);
+  // the Line is put down by its own square, by Esc, and by taking any other tool
+  const lineDown = () => { lineRef.current.wait = false; setLineWaits(false); connectEndRef.current?.(); };
+  useEffect(() => {
+    if (!lineWaits) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { lineRef.current.wait = false; setLineWaits(false); } };
+    window.addEventListener('keydown', esc, true);
+    return () => window.removeEventListener('keydown', esc, true);
+  }, [lineWaits]);
   const inkNow: 'text' | 'ink' = canInk ? boardInstrument : 'text';
   useEffect(() => { if (!canInk) setBoardInstrument('text'); }, [canInk]);
   // ONE TOOL AT A TIME (Fable, Dec 23, 7:24 pm): a Map's ruler (and what comes after it) is taken up by putting the pen down, and taking the pen puts it away
@@ -1503,7 +1511,7 @@ export function BoardEditor({ id }: { id: string }) {
       { label: t('menuFromPreset'), group_: 'make', icon: 'preset', onSelect: onAddFromDeck },
       ...(plansOn(theme) && !unborn ? [{ label: t('myPresetSave'), onSelect: () => { setSelectedId(null); setSavePresetOpen(true); } }] : []),
       // piece H: Connect Page leaves the top row for here (the top row's own list opens; its button is only out of sight)
-      ...(boardH ? [{ label: t('reorgTopConnect'), group_: 'change' as const, icon: 'connect' as const, onSelect: () => { document.querySelector<HTMLButtonElement>('[data-top-connect]')?.click(); } }] : []),
+      ...(boardH ? [{ label: t('boardConnectPage'), group_: 'change' as const, icon: 'connect' as const, onSelect: () => { document.querySelector<HTMLButtonElement>('[data-top-connect]')?.click(); } }] : []),
       // Delete Board left this list (Fable, Dec 25, 2:51 am): a Board is trashed from its own row in Boards
     ];
     openContextMenu(x, y, items);
@@ -2412,7 +2420,7 @@ export function BoardEditor({ id }: { id: string }) {
       {pinOpen && <PinToBoardSheet entryId={id} onClose={() => setPinOpen(false)} />}
       {shelfPinEntryId && <PinToBoardSheet entryId={shelfPinEntryId} onClose={() => setShelfPinEntryId(null)} />}
       {swatchPicture && <PictureSwatch home={swatchHomeOf(id)} source={swatchPicture} returnTo={swatchReturn.current} onClose={() => setSwatchPicture(null)} />}
-      {existingPageOpen && <ExistingPagePicker boardId={id} onClose={() => setExistingPageOpen(false)} onPlaced={onPagePlaced}
+      {existingPageOpen && <ExistingPagePicker byName={boardH} boardId={id} onClose={() => setExistingPageOpen(false)} onPlaced={onPagePlaced}
         beforePick={() => { if (unbornRef.current) unbornRef.current.birthWith({ boxes: boxesRef.current }); }} />}
     </>
   );
@@ -2540,12 +2548,12 @@ export function BoardEditor({ id }: { id: string }) {
             )}
             {boardContent}
             {boardH && <BoardEdge strip={!holdsLand && boardMode === 'open'} lane={boardMode !== 'open'} top={boardMode === 'open' ? (wrapRef.current?.offsetTop ?? 0) + 14 : 14} lineOn={lineWaits || threadArmedFrom != null} drawOn={inkNow === 'ink'}
-              onCard={onAddCard}
-              onLine={() => { if (selectedIdRef.current && lineRef.current.from) lineRef.current.from(selectedIdRef.current); else { lineRef.current.wait = !lineRef.current.wait; setLineWaits(lineRef.current.wait); } }}
-              onDraw={() => { if (inkNow === 'ink') setBoardInstrument('text'); else openMenuAt('ink'); }}
-              onPicture={() => pictureFile.current?.click()}
-              onPage={() => setExistingPageOpen(true)}
-              onPreset={onAddFromDeck} />}
+              onCard={() => { lineDown(); onAddCard(); }}
+              onLine={() => { if (lineWaits || threadArmedFrom != null) lineDown(); else if (selectedIdRef.current && lineRef.current.from) lineRef.current.from(selectedIdRef.current); else { lineRef.current.wait = true; setLineWaits(true); } }}
+              onDraw={() => { lineDown(); if (inkNow === 'ink') setBoardInstrument('text'); else openMenuAt('ink'); }}
+              onPicture={() => { lineDown(); pictureFile.current?.click(); }}
+              onPage={() => { lineDown(); setExistingPageOpen(true); }}
+              onPreset={() => { lineDown(); onAddFromDeck(); }} />}
             {<input ref={pictureFile} type="file" accept="image/*" multiple hidden onChange={(e) => { const files = [...(e.target.files ?? [])]; e.target.value = ''; const wrap = wrapRef.current, W = canvasRef.current?.getBoundingClientRect().width || 1;
               if (files.length && wrap) pictureDrop.pick(files, (wrap.scrollLeft + wrap.clientWidth * 0.35) / W, (wrap.scrollTop + wrap.clientHeight * 0.3) / W); }} />}
             {presetsWindow}

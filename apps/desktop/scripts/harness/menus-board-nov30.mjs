@@ -64,7 +64,9 @@ await withHarness(async (app) => {
     if (dp) await clickAt(app, dp);
     await sleep(500);
     const byDots = await app.evalJs(LIST);
-    ok(`C2 [${name}]: the three dots open the card's menu, and the card did not move`, byDots.length >= 1 && /Delete/i.test(byDots[byDots.length - 1]) && same(await app.evalJs(RECT('bm-b')), before), { byDots, before });
+    // PARKED (Fable, Dec 25: what goes to the Trash says Trash), the old line verbatim:
+    // ok(`C2 [${name}]: the three dots open the card's menu, and the card did not move`, byDots.length >= 1 && /Delete/i.test(byDots[byDots.length - 1]) && same(await app.evalJs(RECT('bm-b')), before), { byDots, before });
+    ok(`C2 [${name}]: the three dots open the card's menu, and the card did not move`, byDots.length >= 1 && /Trash/i.test(byDots[byDots.length - 1]) && same(await app.evalJs(RECT('bm-b')), before), { byDots, before });
     await esc(app); await sleep(300);
     const gone = await app.evalJs("!document.querySelector('.wz-ctx')");
 

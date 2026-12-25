@@ -50,7 +50,13 @@ export default function MapLooks({ held, cover, view, raised, look, mapOf, onSee
   const shut = () => { setOpen(false); onTry(null); };
   useEffect(() => {
     if (!open) return undefined;
-    const outside = (e: PointerEvent) => { const at = e.target as Node; if (!strip.current?.contains(at) && !door.current?.contains(at)) shut(); };
+    // the press that shuts it does only that: let through, it would make a Card on her map, now that she comes to it with an empty hand (Fable, Dec 25)
+    const outside = (e: PointerEvent) => {
+      const at = e.target as Node;
+      if (strip.current?.contains(at) || door.current?.contains(at)) return;
+      if (mapOf()?.contains(at)) { e.preventDefault(); e.stopPropagation(); }
+      shut();
+    };
     const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); shut(); door.current?.focus(); };
     document.addEventListener('pointerdown', outside, true); document.addEventListener('keydown', esc, true);
     return () => { document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', esc, true); };
@@ -114,7 +120,7 @@ function File3D({ map, state, onSave, onShut }: { map: HTMLElement; state: 'open
   useEffect(() => {
     go.current?.focus();
     const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; e.preventDefault(); e.stopPropagation(); onShut(); };
-    const outside = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) onShut(); };
+    const outside = (e: PointerEvent) => { if (box.current?.contains(e.target as Node)) return; if (map.contains(e.target as Node)) { e.preventDefault(); e.stopPropagation(); } onShut(); };
     document.addEventListener('keydown', esc, true); document.addEventListener('pointerdown', outside, true);
     return () => { document.removeEventListener('keydown', esc, true); document.removeEventListener('pointerdown', outside, true); };
   }, []);
