@@ -82,6 +82,7 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
     const label = many ? `${p.n}. ${p.heading}` : p.name;
     return p.level === 0 ? <h2 className="reorg-pub-head">{label}</h2> : p.level === 1 ? <h3 className="reorg-pub-head">{label}</h3> : <h4 className="reorg-pub-head">{label}</h4>;
   };
+  const back = <button type="button" className="reorg-pub-btn" data-pub-back onClick={onClose}>{t('reorgPubBack')}</button>;
   return (
     <div ref={ref} className="reorg-pub" data-reorg-pub tabIndex={-1} role="region" aria-label={t('reorgPubLabel')}
       onClick={stop} onMouseDown={stop} onPointerDown={stop} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
@@ -104,8 +105,8 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
           );
         })}
       </div>
-      <div className="reorg-pub-foot">
-        <button type="button" className="reorg-pub-btn" data-pub-back onClick={onClose}>{t('reorgPubBack')}</button>
+      <div className="reorg-pub-foot" data-pub-ways={onExport ? 'window' : 'row'}>
+        {!onExport && back}
         <span className="reorg-pub-count" data-pub-count>{many ? fill(t('reorgPubCount'), { n: chosen.length, total: doc.parts.length }) : ''}</span>
         <span className="reorg-pub-said" role="status" data-pub-said>{said ?? ''}</span>
         {many && (
@@ -114,8 +115,9 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
             <button type="button" className="reorg-pub-btn is-quiet" data-pub-none onClick={() => choose(new Set(doc.parts.map((p) => p.id)))}>{t('reorgPubNone')}</button>
           </>
         )}
-        {/* the two Copies stand in the Export window (Fable, Dec 25: the way out); a host that gives no window keeps them here, on a row of their own with its export row */}
-        {!onExport && <span className="reorg-pub-break" aria-hidden="true" />}
+        <span className="reorg-pub-break" aria-hidden="true" />
+        {/* THE WAY OUT (Fable, Dec 25): with the window her ticks take the line above, and Back and Export the line below; the two Copies stand in the window, and only a host with no window keeps them here */}
+        {onExport && back}
         {!onExport && (<>
           <button type="button" className="reorg-pub-btn" data-pub-copy="text" disabled={none} onClick={() => { void copy('text'); }}>{t('reorgPubCopyText')}</button>
           <button type="button" className="reorg-pub-btn" data-pub-copy="formatted" disabled={none} onClick={() => { void copy('formatted'); }}>{t('reorgPubCopyFormatted')}</button>

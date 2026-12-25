@@ -69,7 +69,10 @@
 .wz-export-grip{ display:inline-flex; align-items:center; justify-content:center; width:20px; height:var(--sz-menu-row-h); flex:none; padding:0; background:none; border:0; color:var(--text-mid); cursor:grab; }
 .wz-export-grip .wz-export-glyph{ stroke-width:2; }
 .wz-export-own{ flex:none; padding:1px 10px; border:1px solid var(--ink-border); border-radius:999px; font-size:var(--sz-menu-label); color:var(--text-mid); white-space:nowrap; }
-.wz-export input[type='checkbox']{ accent-color:var(--brass); margin:0; }
+/* ONE TICK EVERYWHERE, THE APP'S OWN (Fable, Dec 25): Publish's ticks and the window's wear the colour the app's switches wear for "on" (--choice: brass in Machina, its own in Flux). Nomad keeps its own */
+.wz-export input[type='checkbox']{ accent-color:var(--choice); margin:0; }
+:root[data-theme='nomad'] .wz-export input[type='checkbox']{ accent-color:var(--brass); }
+:root[data-theme]:not([data-theme='nomad']) :is(.reorg-pub .reorg-pub-tick input, .reorg-pubparts-row input)[type='checkbox']{ accent-color:var(--choice); }
 .wz-export-row{ display:flex; align-items:center; gap:12px; min-height:var(--sz-menu-row-h); }
 .wz-export-row > span:first-child{ margin-right:auto; }
 .wz-export-attached{ color:var(--text-mid); white-space:nowrap; }
@@ -236,6 +239,9 @@
 .wz-export-setup .wz-page-setup .wz-cascade-action{ display:block; width:fit-content; margin-left:auto; }
 /* what Publish says first, when a screenplay's Publish opened the window (Fable, Dec 25) */
 .wz-export-first{ margin:0; padding:14px 40px 0; color:var(--text-hi); }
+/* PUBLISH'S FOOT WITH THE WINDOW (Fable, Dec 25): Back at the left of its line, Export at the right */
+:root[data-theme] .reorg-pub-foot[data-pub-ways='window'] :is([data-pub-show], [data-pub-window]){ margin-left:auto; }
+:root[data-theme] .reorg-pub-foot[data-pub-ways='window'] [data-pub-show] + [data-pub-window]{ margin-left:0; }
 /* Publish's way in: the arrow before the word */
 .reorg-pub-btn[data-pub-window]{ display:inline-flex; align-items:center; gap:6px; }
 .reorg-pub-btn[data-pub-window] .wz-export-glyph{ width:13px; height:13px; }
