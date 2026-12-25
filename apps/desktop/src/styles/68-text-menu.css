@@ -92,6 +92,8 @@
 /* THE CARD'S WINDOW (Fable, Dec 25, 4:11 am): the box beside an opened Card is the menu's first two lines and her face. It takes the menu's ground, and as much of the room beside the Card as it needs: where
    a Card is wide (a Person's fields) the two rows take a second line rather than run off the window. */
 :root:root[data-theme] .board-popup > .board-popup-dock[data-text-lines]{ box-sizing:border-box; right:100%; width:round(nearest, calc(324px + 106px * var(--wz-t, 0)), 1px); max-width:calc(50vw - var(--wz-card-half, min(260px, 44vw)) - 8px);
-  gap:round(nearest, calc(14px + 8px * var(--wz-t, 0)), 1px); padding:14px 16px; background:var(--drawn-ground); border:0; box-shadow:0 14px 44px rgba(0,0,0,.35); max-height:calc(100vh - 32px); overflow-y:auto; }
+  gap:round(nearest, calc(14px + 8px * var(--wz-t, 0)), 1px); padding:14px 16px; background:var(--drawn-ground); border:0; box-shadow:0 14px 44px rgba(0,0,0,.35); max-height:calc(100vh - 96px); overflow-y:auto; container-type:inline-size; }
+/* beside a wide Card on a laptop the five Aa's and the break stand three and three, not five and one */
+@container (max-width: 240px){ :root[data-theme] .board-popup-dock[data-text-lines] .reorg-tm-aas{ display:grid; grid-template-columns:repeat(3, 1fr); justify-items:center; } }
 :root[data-theme] .board-popup--fields{ --wz-card-half:min(calc(450px + 110px * var(--wz-t, 0)), 46vw); }
 :root[data-theme] .board-popup-backdrop.wz-pc-beside .board-popup > .board-popup-dock[data-text-lines]{ max-width:none; }

@@ -76,15 +76,16 @@ try {
         await put('Ninth'); await press('.board-popup-dock [data-aa-row] [data-size="h1"]'); const h2 = await see();
         ok(`${tag} CT3 the big Aa makes her line a heading and wears its line; the plain Aa takes it off`, /^# The Ninth Boat/.test(h.text || '') && h.aa === 'h1' && /^The Ninth Boat/.test(p.text || '') && p.aa === 'para' && /^# /.test(h2.text || ''), { h: [h.text?.slice(0, 20), h.aa], p: [p.text?.slice(0, 20), p.aa], again: h2.text?.slice(0, 20) });
 
-        // the buttons' names carry their keys, "Bold (Ctrl+B)"
-        await put('time', true); await press('.board-popup-dock [data-eight] [aria-label^="Bold"]'); const b = await see();
-        ok(`${tag} CT4 B marks the highlighted word, and B is lit`, (b.text || '').includes('**time**') && b.on.some((n) => n.startsWith('Bold')), { text: b.text, on: b.on });
+        // the buttons' names carry their keys, "Bold (Ctrl+B)". B lights by her caret, as the Page's menu does (the character to its left)
+        await put('time', true); await press('.board-popup-dock [data-eight] [aria-label^="Bold"]'); const b0 = await see();
+        await put('time'); const b = await see();
+        ok(`${tag} CT4 B marks the highlighted word, and is lit with her caret in it`, (b0.text || '').includes('**time**') && b.on.some((n) => n.startsWith('Bold')), { text: b0.text, on: b.on });
 
-        await put('left'); await press('.board-popup-dock [data-font-line] .wz-type-face'); const list = await ev("(() => [...document.querySelectorAll('.board-popup-dock [data-font-line] .wz-type-row')].map((r) => [r.textContent.trim(), r.getAttribute('data-sample')]))()"); await shot(name('faces'));
+        await put('left'); await press('.board-popup-dock [data-font-line] .wz-type-face'); const list = await ev("(() => [...document.querySelectorAll('.board-popup-dock [data-font-line] .wz-type-row')].map((r) => [r.textContent.trim(), r.getAttribute('data-sample')]))()"); await shot(name('faces')); const shown = await see();
         const idx = (list || []).findIndex(([n]) => n === 'Courier Prime');
         if (idx >= 0) await press('.board-popup-dock [data-font-line] .wz-type-row', idx, 900);
         const f = await see();
-        ok(`${tag} CT5 her faces show her Card's first line, and a pick with nothing highlighted is the whole Card's`, !!list && list.length > 3 && list.every(([, x]) => x === 'The Ninth Boat') && idx >= 0 && /Courier Prime/.test(f.ff || ''), { rows: list?.slice(0, 3), idx, ff: f.ff });
+        ok(`${tag} CT5 her faces show her Card's first line, the box stays inside the window, and a pick with nothing highlighted is the whole Card's`, !!list && list.length > 3 && list.every(([, x]) => x === 'The Ninth Boat') && !!shown.box && shown.box.t >= 0 && shown.box.b <= shown.vh && idx >= 0 && /Courier Prime/.test(f.ff || ''), { rows: list?.slice(0, 3), box: shown.box, vh: shown.vh, idx, ff: f.ff });
 
         await press('.board-popup-dock [data-font-line] .wz-type-face', 0, 400); const listShut = await ev("(() => { const u = document.querySelector('.board-popup-dock [data-font-line] .wz-type-list'); return !u || u.hidden; })()");
         if (!listShut) await press('.board-popup-dock [data-font-line] .wz-type-face', 0, 400);
