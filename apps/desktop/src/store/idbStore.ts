@@ -44,13 +44,33 @@ function openDb(storeNames: readonly string[]): Promise<IDBDatabase> {
   return dbPromise;
 }
 
+// A ROW KEEPS ITS PLACE (Fable, Dec 24). The database hands rows back by their id; the old keys kept them in the order they were made, and the app leans on that wherever two things carry one instant (a preset's three Boards,
+// an import's Sections). So a number stands beside the record in its row, one more than the highest this device has given in that store, from its first write on. It is put on here and taken off here: never in the record, never sent.
+const PLACE = '#place';
+type Placed<T> = T & { [PLACE]?: number };
+const given = new Map<string, { of: Map<string, number>; top: number }>();
+function seat(name: string, id: string, stored?: number): number {
+  let p = given.get(name);
+  if (!p) { p = { of: new Map(), top: 0 }; given.set(name, p); }
+  const at = stored ?? p.of.get(id) ?? p.top + 1;
+  p.of.set(id, at);
+  if (at > p.top) p.top = at;
+  return at;
+}
+function bare<T>(row: T): T {
+  if (!row || typeof row !== 'object' || !(PLACE in row)) return row;
+  const out = { ...row } as Record<string, unknown>;
+  delete out[PLACE];
+  return out as T;
+}
+
 /** Empties one store entirely (logout: the next account must never inherit a prior one's rows). */
 export async function idbClear(storeNames: readonly string[], name: string): Promise<void> {
   const db = await openDb(storeNames);
   return new Promise((resolve, reject) => {
     const tx = db.transaction(name, 'readwrite');
     tx.objectStore(name).clear();
-    tx.oncomplete = () => resolve();
+    tx.oncomplete = () => { given.delete(name); resolve(); };
     tx.onerror = () => reject(tx.error ?? new Error('clear failed'));
   });
 }
@@ -60,7 +80,13 @@ export async function idbGetAll<T>(storeNames: readonly string[], name: string):
   return new Promise((resolve, reject) => {
     const tx = db.transaction(name, 'readonly');
     const req = tx.objectStore(name).getAll();
-    req.onsuccess = () => resolve((req.result ?? []) as T[]);
+    req.onsuccess = () => {
+      const rows = (req.result ?? []) as Array<Placed<T & { id?: string; createdAt?: string }>>;
+      // in their places; one from before there were places stands first, by when it was made
+      rows.sort((a, b) => (a[PLACE] ?? 0) - (b[PLACE] ?? 0) || (a.createdAt ?? '').localeCompare(b.createdAt ?? ''));
+      for (const r of rows) if (typeof r.id === 'string') seat(name, r.id, r[PLACE]);
+      resolve(rows.map((r) => bare<T>(r)));
+    };
     req.onerror = () => reject(req.error ?? new Error('getAll failed'));
   });
 }
@@ -81,13 +107,13 @@ export async function idbCommit<T extends { id: string }>(
   return new Promise((resolve, reject) => {
     const tx = db.transaction(marked ? [name, 'marks'] : name, 'readwrite');
     const store = tx.objectStore(name);
-    const put = (row: T) => { store.put(row); if (marked?.has(row.id)) tx.objectStore('marks').put({ id: `${name}:${row.id}`, at: (row as { updatedAt?: string }).updatedAt ?? '' }); };
+    const put = (row: T, stored?: number) => { store.put({ ...row, [PLACE]: seat(name, row.id, stored) }); if (marked?.has(row.id)) tx.objectStore('marks').put({ id: `${name}:${row.id}`, at: (row as { updatedAt?: string }).updatedAt ?? '' }); };
     for (const r of puts) {
       if (!resolveRow) { put(r); continue; }
       const held = store.get(r.id);
-      held.onsuccess = () => { put(resolveRow(held.result as T | undefined, r)); };
+      held.onsuccess = () => { const was = held.result as Placed<T> | undefined; put(resolveRow(was && bare<T>(was), r), was?.[PLACE]); };
     }
-    for (const id of deletes) { store.delete(id); if (marked) tx.objectStore('marks').delete(`${name}:${id}`); }
+    for (const id of deletes) { store.delete(id); given.get(name)?.of.delete(id); if (marked) tx.objectStore('marks').delete(`${name}:${id}`); }
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error ?? new Error('transaction failed'));
     tx.onabort = () => reject(tx.error ?? new Error('transaction aborted'));

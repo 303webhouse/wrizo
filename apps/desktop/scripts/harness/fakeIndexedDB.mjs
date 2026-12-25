@@ -62,7 +62,7 @@ class FakeObjectStore {
     // transaction), matching real IndexedDB. Nothing here is visible to any OTHER transaction until commit.
     const merged = new Map(this.realMap);
     for (const [k, change] of this.staging) { if (change.op === 'delete') merged.delete(k); else merged.set(k, change.value); }
-    const r = new FakeRequest(); r._succeed([...merged.values()]); return r;
+    const r = new FakeRequest(); r._succeed([...merged.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, v]) => v)); return r;   // by key, as a database gives them (Fable, Dec 24: in the order they were written, it hid what a real one does)
   }
 }
 

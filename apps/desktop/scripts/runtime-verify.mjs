@@ -122,6 +122,12 @@ const STORE_SHIM = `(() => {
   window.__wzRawGet = (k) => get.call(window.localStorage, k);
   // the CHECKS are answered; a read of the six keys from the app's own files gets the true answer and fails the file (Fable, 8:32: a shim that answers the app too hides an app that still reads them)
   Storage.prototype.getItem = function (k) { const m = window.__wzMirror; if (m.ready && this === window.localStorage && KEYS.indexOf(k) >= 0) { if (String(new Error().stack).indexOf('/assets/') >= 0) { console.error('WZ-APP-READ-OLD-KEY ' + k); return get.call(this, k); } return m[k] === undefined ? null : m[k]; } return get.call(this, k); };
+  // and a check that LISTS what the device holds (Object.keys, entries or values of localStorage; its length and key(i)) finds the six where they stood; the app's own files get the true list (Fable, Dec 24: nine checks looked for her words that way and found none)
+  const more = (o) => { const m = window.__wzMirror; if (o !== window.localStorage || !m.ready || String(new Error().stack).indexOf('/assets/') >= 0) return []; return KEYS.filter((k) => m[k] !== undefined && get.call(o, k) === null); };
+  for (const how of ['keys', 'entries', 'values']) { const own = Object[how]; Object[how] = function (o) { const out = own.call(Object, o); if (o !== window.localStorage) return out; for (const k of more(o)) { const v = window.__wzMirror[k]; out.push(how === 'keys' ? k : how === 'entries' ? [k, v] : v); } return out; }; }
+  const count = Object.getOwnPropertyDescriptor(Storage.prototype, 'length'), nth = Storage.prototype.key;
+  Object.defineProperty(Storage.prototype, 'length', { configurable: true, enumerable: count.enumerable, get() { return count.get.call(this) + more(this).length; } });
+  Storage.prototype.key = function (i) { const n = count.get.call(this); return i < n ? nth.call(this, i) : more(this)[i - n] ?? null; };
   Storage.prototype.clear = function () { if (this === window.localStorage) { window.__wzMirror.ready = false; try { indexedDB.deleteDatabase('wrizo-store-v1'); } catch (e) { /* none */ } } return clear.call(this); };
   // a check that FORGETS the account by hand (a device that never signed in) forgets it in the database too: the app keeps the owner and the cursor with the rows and puts them back at a start (Fable, Dec 24). The app's own calls pass untouched.
   const rm = Storage.prototype.removeItem, FORGET = { 'wz.owner': 'owner', 'writer-studio-last-sync': 'lastSync' };
@@ -1086,6 +1092,7 @@ export async function withHarness(scenario, opts = {}) {
     conn.tap((method, params) => {
       if (method !== 'Runtime.consoleAPICalled') return;
       const first = params && params.args && params.args[0] && params.args[0].value;
+      if (app.refuses && typeof first === 'string' && first.startsWith('WZ-STORE-COMMIT-FAILED')) return;   // this file refuses her writes on purpose, from the moment it says so (Fable, Dec 24)
       if (typeof first === 'string' && (first.startsWith('WZ-STORE-COMMIT-FAILED') || first.startsWith('WZ-APP-READ-OLD-KEY'))) refused.push(first);
     });
     const verifyRows = opts.verifyRows !== false;
