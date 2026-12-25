@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { openContextMenu } from '../store/contextMenu';
-import { pointOnRange, wordsSelectedIn } from './pageMenu';
+import { pointOnLetter, pointOnRange, wordsSelectedIn } from './pageMenu';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { subscribe, flushNow, getDrawer, getJournalEntry, getProject, saveJournalEntry, patchJournalEntry, getBoardsConnecting, inJournalView, getOrCreatePlanBoard, isUnborn } from '../store/persistence';
 import { setPageDress, editorLine } from '../store/pageDress';
@@ -1148,7 +1148,9 @@ function PageEditorView({ id }: { id: string }) {
   const pageMenuRef = useRef<(x: number | null, y: number | null) => boolean>(() => false);
   useEffect(() => {
     const inEditor = (e: Event) => !!editorRef.current && editorRef.current.contains(e.target as Node | null);
-    const onCtx = (e: MouseEvent) => { if (inEditor(e) && pageMenuRef.current(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); } };
+    // the Page's own bare paper round her words: its sheet, never a control on it (Fable, Dec 25, 6:59 am)
+    const onPaper = (e: Event) => { const ed = editorRef.current, t = e.target as Element | null; return !!ed && !!t && !ed.contains(t) && !!ed.closest('.mode-page')?.contains(t) && !t.closest('button, a, input, textarea, select, [role="button"], [contenteditable="true"]'); };
+    const onCtx = (e: MouseEvent) => { if ((inEditor(e) || onPaper(e)) && pageMenuRef.current(e.clientX, e.clientY)) { e.preventDefault(); e.stopPropagation(); } };
     const onKey = (e: KeyboardEvent) => { if ((e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && inEditor(e) && pageMenuRef.current(null, null)) { e.preventDefault(); e.stopPropagation(); } };
     document.addEventListener('contextmenu', onCtx, true);
     document.addEventListener('keydown', onKey, true);
@@ -1558,6 +1560,16 @@ function PageEditorView({ id }: { id: string }) {
     // Draft as before; in Revise the menu opens only for Track Changes' two lines (TRUST, Dec 24)
     if ((mode !== 'drafting' && mode !== 'revise') || !el || (mode === 'drafting' && typewriterForPage(id, textRef.current.trim().length === 0))) return false;
     const r = wordsSelectedIn(el);
+    // nothing chosen, on bare paper: Paste, and under it Copy All (Fable, Dec 25, 6:59 am); Paste goes where she pressed, past the wall as Ctrl+V does
+    if (!r && x !== null && y !== null && (window.getSelection()?.isCollapsed ?? true) && !pointOnLetter(x, y)) {
+      const at = (document as unknown as { caretRangeFromPoint?: (x: number, y: number) => Range | null }).caretRangeFromPoint?.(x, y) ?? null;
+      const stand = () => { el.focus({ preventScroll: true }); const s = window.getSelection(), end = document.createRange(); end.selectNodeContents(el); end.collapse(false); s?.removeAllRanges(); s?.addRange(at && el.contains(at.startContainer) ? at : end); };
+      openContextMenu(x, y, [
+        ...(mode === 'drafting' ? [{ label: dt('menuPaste'), group_: 'make' as const, icon: 'paste' as const, onSelect: () => { void readClipboardText().then((words) => { if (!words) return; if (!shadowAllows(words)) { notePasteBlocked(); return; } stand(); document.execCommand('insertText', false, words); }); } }] : []),
+        { label: dt('actionCopy'), group_: 'make' as const, icon: 'copy' as const, onSelect: () => { void doCopy('words'); } },
+      ]);
+      return true;
+    }
     if (!r || (x !== null && y !== null && !pointOnRange(r, x, y))) return false;
     const at = r.getBoundingClientRect();
     const changes = trackMenu(id, getSelectionOffsets(el), dt);
