@@ -9,6 +9,8 @@
 //   R8  "Order" in Boards and the "#" in Search Notes are not outlines, and a field's hint reads on its own fill (Arbor's Search Presets)
 // Verdict: `WALK-MENUS-DEC23 VERIFY: PASS|FAIL`. Run on Actions (harness.yml), never on the box.
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E - the Shelf and Pages pop-outs are the one list: a row's acts are in its ⋯). Each old line is kept verbatim (//>) with its successor.
+import { unfoldTo } from './one-list/doors.mjs';
 
 Object.assign(process.env, { WS_REORG: '1', WS_FLOURISH: '1' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms)), J = JSON.stringify, AT = '2026-12-02T00:00:00.000Z';
@@ -75,14 +77,16 @@ if (PARKED) {
       if (at) { await app.mouseMove(at.x, at.y); await sleep(350); }
       o.hover = await ev(`(() => { const li = document.querySelector('.wz-cascade-panel [data-entry-id="mn-2"]'); if (!li) return null; const boxes = [...li.querySelectorAll('[data-row-more], [data-unfiled-file], [data-unfiled-trash]')]; return { awake: boxes.filter((b) => +getComputedStyle(b).opacity > .9).length, pressable: boxes.filter((b) => { const r = b.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return h === b || b.contains(h); }).length }; })()`);
       await app.mouseMove(Math.round(size[0] * 0.7), Math.round(size[1] * 0.6)); await sleep(350);
-      o.focus = await ev(`(() => { const li = document.querySelector('.wz-cascade-panel [data-entry-id="mn-2"]'); if (!li) return null; const b = li.querySelector('[data-unfiled-trash]'); b.focus({ focusVisible: true }); return +getComputedStyle(b).opacity; })()`);
+      //> o.focus = await ev(`(() => { const li = document.querySelector('.wz-cascade-panel [data-entry-id="mn-2"]'); if (!li) return null; const b = li.querySelector('[data-unfiled-trash]'); b.focus({ focusVisible: true }); return +getComputedStyle(b).opacity; })()`);
+      o.focus = await ev(`(() => { const li = document.querySelector('.wz-cascade-panel [data-entry-id="mn-2"]'); if (!li) return null; const b = li.querySelector('[data-row-more]'); b.focus({ focusVisible: true }); return +getComputedStyle(b).opacity; })()`);
       await ev('document.activeElement?.blur(); null');
       await tap('.wz-cascade-panel [data-entry-id="mn-2"] [data-row-more]'); await sleep(450);
       o.shelfMenu = await items(); await closeMenu();
 
       // the Pages pop-out's row menu
       await rail('reorg-docs');
-      await tap('.wz-cascade-panel [data-reorg-group="recent"] [data-row-more="mn-2"]'); await sleep(450);
+      //> await tap('.wz-cascade-panel [data-reorg-group="recent"] [data-row-more="mn-2"]'); await sleep(450);
+      await unfoldTo(app, '[data-row-more="mn-2"]'); await tap('.wz-cascade-panel [data-onelist] [data-row-more="mn-2"], .wz-cascade-panel [data-row-more="mn-2"]'); await sleep(450);
       o.pagesMenu = await items(); await closeMenu();
 
       // every pop-out: what still wears a line
@@ -108,7 +112,9 @@ if (PARKED) {
     ok('R2 the Shelf: the title has the row, two lines at most, and the date keeps one', all((s) => s.row.share >= 80 && s.row.titleLines <= 2 && s.row.titleLines >= 1 && s.row.dateLines === 1), say((s) => s.row));
     // PARKED, NOT DELETED (one rule everywhere, Fable, Dec 23, 2:28 pm). As it stood, verbatim:
     //>ok("R3 with a pointer the row's boxes rest unseen, wake under it and on keyboard focus, and can be pressed; a finger finds all three as before; the rule sits in (hover: hover)", all((s) => s.lifted >= 1 && (s.finger.pointer || s.finger.seen === 3) && s.row.boxes === 3 && s.row.atRest === 0 && s.hover.awake === 3 && s.hover.pressable === 3 && s.focus > .9), say((s) => [s.lifted, s.finger, s.row, s.hover, s.focus]));
-    ok("R3 the row's boxes rest unseen, wake under a pointer and on keyboard focus, and can be pressed; a screen only a finger works shows all three; the rule is the one rule", all((s) => s.lifted >= 1 && s.finger.touch && s.finger.seen === 3 && s.row.boxes === 3 && s.row.atRest === 0 && s.hover.awake === 3 && s.hover.pressable === 3 && s.focus > .9), say((s) => [s.lifted, s.finger, s.row, s.hover, s.focus]));
+    // SUPERSEDED (FIX, Dec 25: the menu review's piece E; the brief: "The ⋯ on every row, always faintly there"): a Shelf row holds one box, its ⋯, faintly there at rest. The line as it stood, verbatim:
+    //> ok("R3 the row's boxes rest unseen, wake under a pointer and on keyboard focus, and can be pressed; a screen only a finger works shows all three; the rule is the one rule", all((s) => s.lifted >= 1 && s.finger.touch && s.finger.seen === 3 && s.row.boxes === 3 && s.row.atRest === 0 && s.hover.awake === 3 && s.hover.pressable === 3 && s.focus > .9), say((s) => [s.lifted, s.finger, s.row, s.hover, s.focus]));
+    ok("R3 [successor] the row's one box is faintly there at rest, whole under a pointer and on keyboard focus, and can be pressed; a screen only a finger works shows it whole", all((s) => s.finger.touch && s.finger.seen === 1 && s.row.boxes === 1 && s.row.atRest === 1 && s.hover.awake === 1 && s.hover.pressable === 1 && s.focus > .9), say((s) => [s.finger, s.row, s.hover, s.focus]));
     ok('R4 the seven pop-outs: no button or field with a line round it', all((s) => Object.values(s.lined).length === 7 && Object.values(s.lined).every((v) => Array.isArray(v) && v.length === 0)), say((s) => s.lined));
     ok('R5 the field she is in shows its line under it, and the choice in force keeps a mark', all((s) => /inset/.test(s.field || '') && (s.tag.startsWith('machina') ? /inset/.test(s.chosen || '') : true)), say((s) => [s.field, s.chosen]));
     ok('R6 a long Shelf title ends at a whole word with …, two lines, more than sixty letters of it', all((s) => s.long.ends && s.long.wholeWord && s.long.letters > 60 && s.long.lines <= 2 && !s.long.spills), say((s) => s.long));

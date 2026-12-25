@@ -14,6 +14,9 @@
 //   F2  at 1366 x 768, in each theme, every door and the foot stand whole above the "..." box with her first pin on the rail (the L27 pair's Flux reds; Fable Dec 1, 1:35 pm)
 // Run (the Actions harness):  node apps/desktop/scripts/harness/pin-menu.mjs
 import { withHarness } from '../runtime-verify.mjs';
+// SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; the brief: "The ⋯ on every row"): a row's icons (pin, File, Trash) are lines of its ⋯ and right-click in the list. Each old
+// line is kept verbatim (//>) with its successor.
+import { rowMenu, pick } from './one-list/doors.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 700)}]`}`); };
@@ -80,10 +83,12 @@ await withHarness(async (app) => {
   ok('C11b a pin whose record holds the pale honey draws the theme’s colour instead',typed === true && !!old && old.bg === 'rgb(47, 95, 134)' && old.bg !== HONEY_RGB, { typed, bg: old && old.bg });
 
   await click(app, '[data-reorg-rail] [data-category=reorg-docs]', 900);
-  const rowPage = await click(app, '.wz-reorg-docs [data-reorg-pin-toggle="pg-2"]', 600);
+  //> const rowPage = await click(app, '.wz-reorg-docs [data-reorg-pin-toggle="pg-2"]', 600);
+  const rowPage = !!(await rowMenu(app, 'pg-2')) && await pick(app, '/^Pin$/');
   // the board's row: Unfiled's list of what has no Project, else its Project's own list
   await click(app, '[data-reorg-rail] [data-category=reorg-unfiled]', 900);
-  const rowBoard = await click(app, '.wz-cascade-panel [data-reorg-pin-toggle="bd-1"]', 600);
+  //> const rowBoard = await click(app, '.wz-cascade-panel [data-reorg-pin-toggle="bd-1"]', 600);
+  const rowBoard = !!(await rowMenu(app, 'bd-1')) && await pick(app, '/^Pin$/');
   const p2 = await app.evalJs(PINS);
   ok("P2 a Page's row and a Board's row carry the pin; each press puts a pin of that kind in the rail", rowPage && rowBoard && p2.map((p) => `${p.id}:${p.kind}`).join() === 'pg-1:page,pg-2:page,bd-1:board' && p2[2].icon === 'board' && p2[1].icon === 'page', { rowPage, rowBoard, p2 });
   await escape(app);
