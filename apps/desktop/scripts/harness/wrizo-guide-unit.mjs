@@ -52,10 +52,15 @@ ok(src.includes(section), 'WG1 the guide committed in tutorPrompts.ts is exactly
   mutant('store/lexicon/canonical/chrome.ts', flux, "settingsDownloadAll: 'Download Everything',", "settingsDownloadAll: 'Take it all',", "a Settings word changed");
 }
 
+// SUCCESSOR (POLISH, Dec 25; Fable's Feedback patch: one name, AI, in every word she reads). The old line, verbatim:
+//> ok(['wired in', 'the Corridor', 'the tunnel', 'Wire In', 'Unplug'].every((x) => guide.flux.includes(x))
+//>   && !guide.arbor.includes('Corridor') && !guide.machina.includes('Corridor')
+//>   && guide.arbor.includes('called The Tutor here') && guide.flux.includes('called The Operator here') && guide.machina.includes('called The Consultant here'),
+//>   'WG3 Flux knows "wired in", the Corridor, the tunnel, Wire In and Unplug; the others claim no Corridor; each theme names the aid its own way');
 ok(['wired in', 'the Corridor', 'the tunnel', 'Wire In', 'Unplug'].every((x) => guide.flux.includes(x))
   && !guide.arbor.includes('Corridor') && !guide.machina.includes('Corridor')
-  && guide.arbor.includes('called The Tutor here') && guide.flux.includes('called The Operator here') && guide.machina.includes('called The Consultant here'),
-  'WG3 Flux knows "wired in", the Corridor, the tunnel, Wire In and Unplug; the others claim no Corridor; each theme names the aid its own way');
+  && ['arbor', 'flux', 'machina'].every((t) => guide[t].includes('called AI here')),
+  'WG3 Flux knows "wired in", the Corridor, the tunnel, Wire In and Unplug; the others claim no Corridor; every theme calls the aid AI');
 // SUCCESSOR (TUTOR-B, Dec 24): the feature Where Did I Say That? carries an I of its own, which is not the aid speaking; its name is set aside before the reading. The old lines, verbatim:
 // PARKED: ok(Object.values(guide).every((g) => g.includes('Answer only from this list.') && g.includes('Never invent a button, a menu or a setting.') && !/\b(I|I'm|my|we|our)\b/.test(g)),
 // PARKED:   'WG4 each guide carries its one rule and never says "I" or "we"');

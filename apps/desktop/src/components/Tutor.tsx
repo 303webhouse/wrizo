@@ -1077,6 +1077,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   const edge = back && edgeHere(tutorTheme);
   // A BOARD'S RIGHT MENU, IN THE SAME FRAME (Fable, Dec 25, 4:00 am): its tabs are the Board's own two squares, Bring In and Feedback (board/BoardEdge.tsx), and the old handle is only its ×
   const boardFrame = boardBack && edgeHere(tutorTheme);
+  // and its Feedback wears the Page's dress (Fable, Dec 25, 4:19 am): Ask, the Board's own two asks, and the same two rows at the foot
+  const fbFrame = lensFrame || boardFrame;
   const boardRow = rightTabs.items.map((i) => i.id).join('|');
   useEffect(() => { noteOpenTab('right', open && !searching ? rightTab : null, boardRow.split('|')); }, [open, searching, rightTab, boardRow]);
   useEffect(() => () => noteOpenTab('right', null, []), []);
@@ -1108,7 +1110,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               <div className="wz-tutor-section">
                 <div className="wz-tutor-h">{t('tutorBibleTitle')}</div>
                 {bibleFacts.length === 0
-                  ? lensFrame ? null : <div className="wz-tutor-empty">{t('tutorBibleEmpty')}</div>
+                  ? lensFrame || boardBack ? null : <div className="wz-tutor-empty">{t('tutorBibleEmpty')}</div>
                   : (
                     <div className="wz-tutor-bible-list">
                       {bibleFacts.map((f) => (
@@ -1157,6 +1159,46 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 </div>
               </div>
   ) : null;
+
+  // what the app reads by itself, with no AI: the three plain sections of the panel; on a Board in the Page's dress they stand under Checks
+  const lensSections = (<>
+            <div className="wz-tutor-section">
+              <div className="wz-tutor-h">{t('tutorLensConsistency')}</div>
+              {consistencyObservations.length === 0
+                ? <div className="wz-tutor-empty">{t('tutorLensConsistencyEmpty')}</div>
+                : consistencyObservations.map((o) => <div key={o} className="wz-tutor-obs">{o}</div>)}
+            </div>
+
+            <div className="wz-tutor-section">
+              <div className="wz-tutor-h">{t('tutorLensStructure')}</div>
+              <div className="wz-tutor-obs">{structure?.homeLabel}</div>
+              {structure?.memberships.map((m) => <div key={m} className="wz-tutor-obs">{m}</div>)}
+              {/* FX12 S2 — the beats sentence dies (V3): the beats system is dormant
+                  (CD4), so the Structure lens no longer speaks a dead language — the
+                  "Not linked to a beat." line is retired. Home + memberships
+                  (home-derived, true) survive; the Thread arc gives Structure its true
+                  linked-language later. Silence over falsehood until then. */}
+            </div>
+
+            <div className="wz-tutor-section">
+              {/* the note sits behind a "?" beside the lens heading [Tutor §43] */}
+              <div className="wz-tutor-h">
+                {t('tutorLensFragments')}{' '}
+                <DrawerNote label="About Fragments">{t('tutorLensFragmentsNote')}</DrawerNote>
+              </div>
+              {fragments.length === 0
+                ? <div className="wz-tutor-empty">{t('tutorLensFragmentsEmpty')}</div>
+                : (
+                  <div className="wz-tutor-frag-list">
+                    {fragments.map((f) => (
+                      <button key={f.id} type="button" className="wz-tutor-frag-item" onClick={() => navigate(`/page/${f.id}`)}>
+                        {f.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
+            </div>
+  </>);
 
   const marksCard = marksHere ? <MarksList t={t} entryId={entry.id} heading={lensFrame ? t('fbOnPage') : undefined} onGo={(id) => navigate(`/page/${id}`)} /> : null;
   // READ ALOUD (TRUST, Dec 24; reorg/ReadAloudMark.tsx): a loudspeaker at the head of Feedback on a Page in Draft or Revise (a screenplay: Table Read); it uses no AI, and is not offered on a Board
@@ -1213,7 +1255,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {/* the body renders unconditionally inside the faded panel (the Sliver's shape), so the close fades the content instead of unmounting it and fading an empty box [Tutor §35] */}
           {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} />}
           {rightTab === 'tutor' && (
-            <div className={['wz-tutor-body', studioStep ? 'wz-studio-step' : '', lensFrame ? 'wz-fb-body' : ''].filter(Boolean).join(' ')}>
+            <div className={['wz-tutor-body', studioStep ? 'wz-studio-step' : '', fbFrame ? 'wz-fb-body' : ''].filter(Boolean).join(' ')}>
             <CcSwitch entryId={entry.id} on={saidHere && !promptsOnly}><SaidSwitch entryId={entry.id} on={saidHere && !promptsOnly}>{promptsOnly ? (<>
               <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId={inJournal ? undefined : 'wz-sprint-note'} />
               <TutorAgree asked={agreeAsked && consultantOn} />
@@ -1237,7 +1279,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
             </>) : (<>
             {/* no standing header (the tab row names it); the dock toggle is icon-only, its full wording on aria-label and title [Tutor §36] */}
             {/* on the Edge the menu's head is its own (the word, and the x is the handle): Read Aloud goes beside it */}
-            {lensFrame && edge ? <HeadTool side="right">{readCard}</HeadTool> : lensFrame ? <FeedbackHead t={t} read={readCard} onClose={() => { setDocked(false); setOpen(false); }} /> : (
+            {lensFrame && edge ? <HeadTool side="right">{readCard}</HeadTool> : lensFrame ? <FeedbackHead t={t} read={readCard} onClose={() => { setDocked(false); setOpen(false); }} /> : boardFrame ? null : (
             <button type="button" className="wz-tutor-dock-btn" aria-label={docked ? t('tutorClose') : t('tutorDockClose')} title={docked ? t('tutorClose') : t('tutorDockClose')} onClick={handleDockButton}>
               {docked ? '×' : '⊙'}
             </button>
@@ -1265,10 +1307,10 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               {saidHere && <WhereSaidDoor entryId={entry.id} />}
             </>)}
             <div className="wz-tutor-convo">
-              {lensFrame ? <ReadyAsks t={t} busy={sending} onAsk={(q) => void send(q)} /> : <div className="wz-tutor-h">{t('tutorConversationTitle')}</div>}
+              {fbFrame ? <ReadyAsks t={t} busy={sending} questions={lensFrame} onAsk={(q) => void send(q)} /> : <div className="wz-tutor-h">{t('tutorConversationTitle')}</div>}
               <div className="wz-tutor-convo-log">
                 {messages.length === 0 && !draw
-                  ? lensFrame ? null : <div className="wz-tutor-empty">{t('tutorConversationEmpty')}</div>
+                  ? fbFrame ? null : <div className="wz-tutor-empty">{t('tutorConversationEmpty')}</div>
                   : messages.map((m) => (
                       <div key={m.id} className={`wz-tutor-msg wz-tutor-msg-${m.role}`} data-kept={m.kind ? 'feedback' : undefined}>
                         {m.text}
@@ -1379,10 +1421,10 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 <AiMark />
                 <IconButton className="wz-tutor-convo-send" word={t('tutorConversationSend')} icon={SendMark} disabled={!composerText.trim() || sending} onClick={() => void send()} />
                 {/* what travels when you ask: behind a "?" beside the Ask box, no standing text [Tutor §42]; on a Page it stands under What the AI Keeps */}
-                {!lensFrame && <DrawerNote label="What travels when you ask">{t('tutorDisclosureBodyV4')}</DrawerNote>}
+                {!fbFrame && <DrawerNote label="What travels when you ask">{t('tutorDisclosureBodyV4')}</DrawerNote>}
               </div>
               {/* the provider's terms (DeepSeek 8.1) want a reply marked as made by AI: on a Page the line stands under a reply, not on the resting menu */}
-              {(!lensFrame || messages.length > 0 || !!draw) && <MadeByAi />}
+              {(!fbFrame || messages.length > 0 || !!draw) && <MadeByAi />}
               {/* menus piece D: her prompts switch stands in Settings now ("Free Write Prompts by AI", components/cascade/SettingsPanel.tsx) */}
             </div>
 
@@ -1394,12 +1436,14 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 the whole demotion; no section here grows its own scrollbar (S1's "no
                 scroll-within-scroll" applies just as much to these as to the
                 conversation log). */}
-            {lensFrame && (
+            {fbFrame && (
               <div className="wz-fb-foot">
-                <FootRow id="checks" name={t('fbChecks')} sub={t('fbChecksSub')}>
+                <FootRow id="checks" name={t('fbChecks')} sub={lensFrame ? t('fbChecksSub') : ''}>
+                  {lensFrame ? <>
                   {analyzeCard}
                   {saidHere && <WhereSaidDoor entryId={entry.id} />}
                   <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />
+                  </> : lensSections}
                   {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
                 </FootRow>
                 <FootRow id="keeps" name={t('fbKeeps')} sub={entry.projectId && bibleFacts.length ? (bibleFacts.length === 1 ? t('fbFactsOne') : t('fbFactsMany').replace('{n}', String(bibleFacts.length))) : ''}>
@@ -1410,51 +1454,14 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               </div>
             )}
             <div className="wz-tutor-sections">
-            {!lensFrame && (<>
-            <div className="wz-tutor-section">
-              <div className="wz-tutor-h">{t('tutorLensConsistency')}</div>
-              {consistencyObservations.length === 0
-                ? <div className="wz-tutor-empty">{t('tutorLensConsistencyEmpty')}</div>
-                : consistencyObservations.map((o) => <div key={o} className="wz-tutor-obs">{o}</div>)}
-            </div>
-
-            <div className="wz-tutor-section">
-              <div className="wz-tutor-h">{t('tutorLensStructure')}</div>
-              <div className="wz-tutor-obs">{structure?.homeLabel}</div>
-              {structure?.memberships.map((m) => <div key={m} className="wz-tutor-obs">{m}</div>)}
-              {/* FX12 S2 — the beats sentence dies (V3): the beats system is dormant
-                  (CD4), so the Structure lens no longer speaks a dead language — the
-                  "Not linked to a beat." line is retired. Home + memberships
-                  (home-derived, true) survive; the Thread arc gives Structure its true
-                  linked-language later. Silence over falsehood until then. */}
-            </div>
-
-            <div className="wz-tutor-section">
-              {/* the note sits behind a "?" beside the lens heading [Tutor §43] */}
-              <div className="wz-tutor-h">
-                {t('tutorLensFragments')}{' '}
-                <DrawerNote label="About Fragments">{t('tutorLensFragmentsNote')}</DrawerNote>
-              </div>
-              {fragments.length === 0
-                ? <div className="wz-tutor-empty">{t('tutorLensFragmentsEmpty')}</div>
-                : (
-                  <div className="wz-tutor-frag-list">
-                    {fragments.map((f) => (
-                      <button key={f.id} type="button" className="wz-tutor-frag-item" onClick={() => navigate(`/page/${f.id}`)}>
-                        {f.title}
-                      </button>
-                    ))}
-                  </div>
-                )}
-            </div>
-            </>)}
+            {!fbFrame && lensSections}
 
             {/* the nudges sleep: their section does not render and the engine (tutorNudges.ts) has no caller; the engine and its data stay, dormant [Tutor §44] */}
 
-            {!lensFrame && bibleSection}
+            {!fbFrame && bibleSection}
 
             {/* the Tutor's notes on file (item 7): her own list on her account, kept only on her yes; renders nothing when signed out. A tool in the panel's own track: it never touches the page. */}
-            {!lensFrame && <TutorNotes open={open} />}
+            {!fbFrame && <TutorNotes open={open} />}
             </div>
 
             {/* TU2 S5 — the session meter's own quiet foot line. Absent
@@ -1477,6 +1484,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {back && rightTab === 'links' && menuTypeOf(entry.id) === 'script' && <StoryBible entryId={entry.id} open={open} />}
           {rightTab === 'links' && <ConnectionsDrawerPanel only={arbor2 && !back && !boardBack ? (arborBoard ? 'board' : 'grafts') : undefined} back={back} mode={mode} beside={pageKind !== 'board'}
             help={(arbor2 && !arborBoard) || (back && tutorTheme === 'flux') ? notesHelp : undefined} />}
+          {/* with No AI there is no What the AI Keeps to hold them, and her Project's facts are hers: they stand in Notes (Fable, Dec 25) */}
+          {rightTab === 'links' && noAi && (back || boardBack) && bibleSection && <div className="wz-tutor-body wz-fb-facts" data-facts-in-notes="">{bibleSection}</div>}
           </SideDrawer>
           )}
         </div>

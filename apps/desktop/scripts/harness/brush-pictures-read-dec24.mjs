@@ -42,14 +42,27 @@ try { await withHarness(async (app) => {
     await app.reload();
     await soft("!document.querySelector('.wz-splash')", 30000);
     await ev("location.hash = '#/page/bp-map'; true");
-    await soft("!!document.querySelector('[data-beginning=\"draw\"]')", 10000);
-    await sleep(900);
-    const pt = await ev("(() => { const b = document.querySelector('[data-beginning=\"draw\"]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
-    if (pt) { await app.mouseDown(pt.x, pt.y); await sleep(50); await app.mouseUp(pt.x, pt.y); }
+    // PARKED (MAPS, Dec 25, the Map's strip: River, Road, Border and Place each stand in their own column, taken up from the strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+    //>await soft("!!document.querySelector('[data-beginning=\"draw\"]')", 10000);
+    //>await sleep(900);
+    //>const pt = await ev("(() => { const b = document.querySelector('[data-beginning=\"draw\"]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()");
+    //>if (pt) { await app.mouseDown(pt.x, pt.y); await sleep(50); await app.mouseUp(pt.x, pt.y); }
+    //>const want = theme === 'machina' ? 'machina' : theme === 'plateau' ? 'arbor' : 'flux';
+    //>const up = await soft(`['river','road','border','place'].every((b) => document.querySelector('[data-draw-picture="' + b + '"]')?.dataset.of === ${J(want)})`, 30000);
+    //>await sleep(400);
+    //>const got = await ev(READ);
+    // (MAPS: each picture is read with its own column open)
     const want = theme === 'machina' ? 'machina' : theme === 'plateau' ? 'arbor' : 'flux';
-    const up = await soft(`['river','road','border','place'].every((b) => document.querySelector('[data-draw-picture="' + b + '"]')?.dataset.of === ${J(want)})`, 30000);
-    await sleep(400);
-    const got = await ev(READ);
+    let up = true; const got = [];
+    for (const b of ['river', 'road', 'border', 'place']) {
+      if (!(await soft(`!!document.querySelector('[data-map-tool="${b}"]')`, 6000))) { up = false; got.push({ b, none: true }); continue; }
+      await sleep(400);
+      const at = await ev(`(() => { const e = document.querySelector('[data-map-tool="${b}"]'); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+      if (at) { await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await sleep(50); await app.mouseUp(at.x, at.y); }
+      if (!(await soft(`document.querySelector('[data-draw-picture="${b}"]')?.dataset.of === ${J(want)}`, 10000))) up = false;
+      await sleep(400);
+      got.push((await ev(READ)).find((g) => g.b === b));
+    }
     ok(`P ${tag}: the pictures are painted in the look in force`, up, J(got.map((g) => [g.b, g.of, g.size])));
     ok(`V ${tag}: River, Road, Border and Place each show their mark`, got.every((g) => !g.none && g.marks >= 30), J(got.map((g) => [g.b, g.marks])));
     if (theme === 'flux') ok(`S ${tag}: nothing of the row above stands at the head of Border or Place`, got.filter((g) => g.b === 'border' || g.b === 'place').every((g) => !g.none && g.head === 0), J(got.map((g) => [g.b, g.head])));

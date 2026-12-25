@@ -185,7 +185,10 @@ await withHarness(async (app) => {
   // A BRAND-NEW PAGE has no row yet: New Doc's Blank, from a Journal page
   await viaDocs(app, 'lo-jrev', 'drafting');
   await openDocs(app);
-  const pressedNew = await app.evalJs(click('[data-new-kind="blank"]'));
+  //> const pressedNew = await app.evalJs(click('[data-new-kind="blank"]'));
+  // SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Blank is a tile of the window behind + New)
+  await app.evalJs(click('[data-onelist] [data-new="window"]')); await sleep(600);
+  const pressedNew = await app.evalJs(click('[data-new-window] [data-new-tile="blank"]'));
   await app.waitFor("location.hash.includes('/page/new')", { label: 'the new page', timeout: 10000 }).catch(() => {});
   await sleep(1500);
   const born = { pressed: pressedNew, hash: await app.evalJs('location.hash'), stage: await app.evalJs(STAGE) };

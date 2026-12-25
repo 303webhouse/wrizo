@@ -22,7 +22,7 @@ import { paint } from '../paint';
 import { printedOn } from './cardSheet';
 import { painter } from './door';
 import { coloursFor } from './MapPicture';
-import { lookInForce, pictured, type LookName } from './names';
+import { drawsNorth, lookInForce, pictured, type LookName } from './names';
 import { atDpi, pictureName } from './pictureFile';
 
 const WIDE = 3000, HIGH = 1875, DPI = 300;   // ten inches by six and a quarter
@@ -195,7 +195,7 @@ export async function savePicture(w: Wanted): Promise<boolean> {
     flushSync(() => signs.render(<>
       {pictured(look, w.view) ? <canvas data-map-look={look} data-view={w.view ?? '2d'} style={{ display: 'none' }} /> : null}
       {road?.under}
-      <NorthMark boxes={boxes} pageWidthPx={px} />
+      {drawsNorth(look, !!sceneKind(w.held)) ? null : <NorthMark boxes={boxes} pageWidthPx={px} />}
       <div className="wz-board-ink-sheet" />
       {shown.map((b) => (
         <div key={b.id} className="board-box wz-place" data-place={b.id} data-kind={b.kind} data-sign={places.get(b.id)!.sign.kind} data-selected="false"

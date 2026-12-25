@@ -90,10 +90,16 @@ await withHarness(async (app) => {
   await until("!!document.querySelector('.board-canvas > [data-map-land]') && !document.querySelector('.wz-splash')", 'the land again', 45000);
   await sleep(2000);
   const after = await state();
-  await press('[data-dice-mark]', 900);
-  await press('[data-dice-tool="terrain"]', 2500);
+  // PARKED (MAPS, Dec 25, the Map's strip: the die keeps chance only, and the strip's Land opens the tray; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>await press('[data-dice-mark]', 900);
+  //>await press('[data-dice-tool="terrain"]', 2500);
+  //>const again = await state();
+  //>ok('B4 the same after a reload; the dice tray\'s Terrain tab brings the tray back at Star Chart, not the brushes',
+  //>before.stored === after.stored && after.seen > 3 && again.tray && again.brushes === 0 && again.kinds[1]?.[1] === 'true' && again.lands.map((l) => l[0]).join() === STARS,
+  //>{ same: before.stored === after.stored, seen: after.seen, again: { tray: again.tray, brushes: again.brushes, kinds: again.kinds, lands: again.lands } });
+  await press('[data-map-tool="land"]', 2500);
   const again = await state();
-  ok('B4 the same after a reload; the dice tray\'s Terrain tab brings the tray back at Star Chart, not the brushes',
+  ok('B4 the same after a reload; the strip\'s Land brings the tray back at Star Chart, not the brushes',
     before.stored === after.stored && after.seen > 3 && again.tray && again.brushes === 0 && again.kinds[1]?.[1] === 'true' && again.lands.map((l) => l[0]).join() === STARS,
     { same: before.stored === after.stored, seen: after.seen, again: { tray: again.tray, brushes: again.brushes, kinds: again.kinds, lands: again.lands } });
   await press('[data-terrain-close]', 600);

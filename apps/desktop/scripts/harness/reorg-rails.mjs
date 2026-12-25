@@ -80,6 +80,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withHarness } from '../runtime-verify.mjs';
+import { listOn, rowMenu, pick, boxHead } from './one-list/doors.mjs';
 // the app's switch (Dec 5): pressed with a real pointer, and only if it does not already read as wanted; false when no pointer can reach it
 async function appSwitch(app, sel, on) {
   const p = await app.evalJs(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b || b.disabled || (b.getAttribute('aria-checked') === 'true') === ${on}) return null; b.scrollIntoView({ block: 'center' }); const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const h = document.elementFromPoint(x, y); return h && (h === b || b.contains(h)) ? { x, y } : null; })()`);
@@ -414,7 +415,19 @@ await withHarness(async (app) => {
   // const RAILPINS = "(() => { const g = document.querySelector('[data-reorg-rail] .wz-reorg-pins'); return g ? { view: g.dataset.pinView, pins: [...g.querySelectorAll('[data-reorg-pin]')].map((b) => b.dataset.reorgPin), named: g.querySelectorAll('.wz-reorg-pin-name').length } : null; })()";
   // SUCCESSOR: the same reading over her PROJECT pins (a Page's or a Board's pin is pin-menu.mjs's).
   const RAILPINS = "(() => { const g = document.querySelector('[data-reorg-rail] .wz-reorg-pins'); if (!g) return null; const of = (s) => [...g.querySelectorAll('.wz-reorg-pin-cell[data-pin-kind=project] ' + s)]; return of('[data-reorg-pin]').length ? { view: g.dataset.pinView, pins: of('[data-reorg-pin]').map((b) => b.dataset.reorgPin), named: of('.wz-reorg-pin-name').length } : null; })()";
-  const click = (sel) => app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
+  //> const click = (sel) => app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
+  // SUPERSEDED (FIX, Dec 25: the menu review's piece E - the list's rows carry one ⋯): where the list stands, a row's pin, File and Trash are lines of that menu and Box Settings is asked from her Project's;
+  // everything else is pressed as before.
+  const click = async (sel) => {
+    if (await listOn(app)) {
+      const pin = /^\[data-reorg-pin-toggle="(.+)"\]$/.exec(sel);
+      if (pin) return !!(await rowMenu(app, pin[1])) && pick(app, '/^(Pin|Unpin)$/');
+      const act = /^\[data-unfiled-(file|trash)="(.+)"\]$/.exec(sel);
+      if (act) return !!(await rowMenu(app, act[2])) && pick(app, act[1] === 'file' ? '/^Add to a Project…$/' : '/^Trash$/');
+      if (sel === '.wz-reorg-box-settings-head') { await boxHead(app); return true; }
+    }
+    return app.evalJs(`(() => { const b = document.querySelector(${q(sel)}); if (!b) return false; b.click(); return true; })()`);
+  };
   await sleep(2500);   // the page settles (a mode's re-persist lands ~1.1 s after the mount) before the store is read
   const storeBefore = await app.evalJs(STORE);
   await sleep(1500);
@@ -678,7 +691,8 @@ await withHarness(async (app) => {
   const makeBoard = async () => {
     const asked = await app.evalJs("!!document.querySelector('[data-new-board]')");
     await click('[data-new-board-make]'); await sleep(1500);
-    const made = await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? { id: e.id, pageType: e.pageType ?? null, projectId: e.projectId ?? null } : null; })()`);
+    // (FIX, Dec 25: only a board this press made is read - never the page she was on, which the clean-up below would put in the Trash and every line after it would read a page that is gone)
+    const made = await app.evalJs(`(() => { if (window.wrizoFlushNow) window.wrizoFlushNow(); const m = /^#\\/page\\/([^/?#]+)$/.exec(location.hash); const e = m && m[1] !== 'rr-top-1' && JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === m[1]); return e ? { id: e.id, pageType: e.pageType ?? null, projectId: e.projectId ?? null } : null; })()`);
     return { asked, made };
   };
   const trash = (b) => (b.made ? app.evalJs(`window.wrizoPatchEntry(${q(b.made.id)}, { deletedAt: new Date().toISOString() }); window.wrizoFlushNow(); true`) : null);
@@ -756,6 +770,7 @@ await withHarness(async (app) => {
     return { id: s?.dataset.boxSettings ?? null, open: s?.dataset.open ?? null, body: !!s?.querySelector('.wz-reorg-box-settings-body'), where: cs(w), row: cs(r) }; })()`;
   const b1closed = await app.evalJs(BOX);
   await click('.wz-reorg-box-settings-head'); await sleep(200);
+  const b1open = await app.evalJs(BOX);
   await app.evalJs("(() => { const i = document.querySelector('[data-box-letters]'); i?.focus(); i?.select(); })()");
   await app.typeKeys('xy'); await sleep(200);
   const bLetters = await app.evalJs(BOX);
@@ -771,11 +786,17 @@ await withHarness(async (app) => {
   const bPic = await app.evalJs(BOX);
   await click('[data-box-remove-picture]'); await sleep(150);
   const bNoPic = await app.evalJs(BOX);
-  ok('B1: Box settings is one closed drop-down at the foot of PROJECTS, for Top Drawer; open, it sets the letters (XY on the rail and the row), No letters, brass, her own colour, a picture (the box shows it) and Remove the picture',
-    b1closed.id === ids.topDrawer && b1closed.open === 'false' && !b1closed.body
-    && bLetters.where?.text === 'XY' && bLetters.row?.text === 'XY' && bNone.where?.text === '' && bBrass.where?.bg === 'rgb(185, 160, 58)' && bOwn.where?.bg === 'rgb(119, 119, 119)'
-    && bPic.where?.pic === true && bPic.row?.pic === true && bNoPic.where?.pic === false && bNoPic.where?.bg === 'rgb(119, 119, 119)',
-    JSON.stringify({ b1closed, bLetters: bLetters.where, bNone: bNone.where, bBrass: bBrass.where, bOwn: bOwn.where, bPic: bPic.where, bNoPic: bNoPic.where }));
+  //> ok('B1: Box settings is one closed drop-down at the foot of PROJECTS, for Top Drawer; open, it sets the letters (XY on the rail and the row), No letters, brass, her own colour, a picture (the box shows it) and Remove the picture',
+  //>   b1closed.id === ids.topDrawer && b1closed.open === 'false' && !b1closed.body
+  //>   && bLetters.where?.text === 'XY' && bLetters.row?.text === 'XY' && bNone.where?.text === '' && bBrass.where?.bg === 'rgb(185, 160, 58)' && bOwn.where?.bg === 'rgb(119, 119, 119)'
+  //>   && bPic.where?.pic === true && bPic.row?.pic === true && bNoPic.where?.pic === false && bNoPic.where?.bg === 'rgb(119, 119, 119)',
+  //>   JSON.stringify({ b1closed, bLetters: bLetters.where, bNone: bNone.where, bBrass: bBrass.where, bOwn: bOwn.where, bPic: bPic.where, bNoPic: bNoPic.where }));
+  // SUPERSEDED (FIX, Dec 25: the menu review's piece E - Box Settings is a line of the Project's menu in the list, open as it arrives). The line as it stood is above, verbatim.
+  ok('B1-2 [successor]: Box Settings is asked from her Project\'s menu in the list, for Top Drawer; open, it sets the letters (XY on the rail), No letters, brass, her own colour, a picture (the box shows it) and Remove the picture',
+    b1closed.id === null && b1open.id === ids.topDrawer && b1open.body
+    && bLetters.where?.text === 'XY' && bNone.where?.text === '' && bBrass.where?.bg === 'rgb(185, 160, 58)' && bOwn.where?.bg === 'rgb(119, 119, 119)'
+    && bPic.where?.pic === true && bNoPic.where?.pic === false && bNoPic.where?.bg === 'rgb(119, 119, 119)',
+    JSON.stringify({ b1closed, b1open, bLetters: bLetters.where, bNone: bNone.where, bBrass: bBrass.where, bOwn: bOwn.where, bPic: bPic.where, bNoPic: bNoPic.where }));
   const store4b = await app.evalJs(STORE);
   const boxMem = await app.evalJs(`JSON.stringify(window.wrizoRailMemory && window.wrizoRailMemory.boxes && window.wrizoRailMemory.boxes()[${q(ids.topDrawer)}])`);
   // SUPERSEDED (Nick's ruling Nov 18: each Project's box - letters, colour, picture - is SAVED WITH THE ACCOUNT; red by design in run 44408993606,

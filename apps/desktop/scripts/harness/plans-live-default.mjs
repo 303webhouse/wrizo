@@ -48,9 +48,11 @@ async function mine(app) {
   //> return { doors: await has(app, '[data-new-doors] [data-door="story"]'), mine: await has(app, '[data-new-kind="mine"]') };
   //> const got = { doors: await has(app, '[data-new-window] [data-new-tile="story"]'), mine: await has(app, '[data-new-window] [data-new-mine]') };
   // [successor] My Presets shows in the window once she has one (the menu review, piece F): she saves one through the app's seam before it is looked for
-  await app.evalJs("(() => { const id = ((/#\\/page\\/([^/?#]+)/).exec(location.hash) || [])[1]; const M = window.wrizoMyPresets; if (M && id && !(M.list?.() ?? []).length) M.save(id, 'Seeded'); return null; })()"); await new Promise((r) => setTimeout(r, 400));
+  await app.evalJs("(() => { const id = ((/#\\/page\\/([^/?#]+)/).exec(location.hash) || [])[1]; const M = window.wrizoMyPresets; if (M && id && !(M.list?.() ?? []).length) { M.save(id, 'Seeded'); window.__seeded = true; } return null; })()"); await new Promise((r) => setTimeout(r, 400));
   const got = { doors: await has(app, '[data-new-window] [data-new-tile="story"]'), mine: await has(app, '[data-new-window] [data-new-mine]') };
   await press(app, '[data-new-window] [data-new-close]', 500);
+  // (and it is taken away again, so a look with the switch off later finds none of this check's making)
+  await app.evalJs("(() => { const M = window.wrizoMyPresets; if (M && window.__seeded) (M.list?.() ?? []).forEach((p) => M.remove(p.id)); window.__seeded = false; return null; })()"); await new Promise((r) => setTimeout(r, 400));
   return got;
 }
 // the "Session Notes" row in a Section's list of presets. `rows` is the control: the list is open.

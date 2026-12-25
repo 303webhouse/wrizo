@@ -136,16 +136,25 @@ await withHarness(async (app) => {
 
   // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
   //>await press('[data-dice-mark]', 900); await press('[data-dice-tool="terrain"]', 1500); await press('[data-draw-random]', 1500);
-  await press('.wz-sliver-grip', 900);   // the Map's menu is shut when she comes in now: opened, so "clear of an open side menu" is asked of a real one
-  await press('[data-map-tool="land"]', 1500);   // and the strip's Land brings the five
+  // PARKED (MAPS, Dec 25, the menus joined: in the Board's frame a Map's left menu is its Ink, which shuts as Land is taken; the menu that can stand beside the five is the right one), verbatim:
+  //>await press('.wz-sliver-grip', 900);   // the Map's menu is shut when she comes in now: opened, so "clear of an open side menu" is asked of a real one
+  //>const tray = await rect('[data-terrain-tray]'), wrap = await rect('.board-canvas-wrap');
+  //>const menu = await rect('.wz-drawer-slide--left'), first = await rect('[data-terrain-land="coast"]'), tag = await rect('[data-terrain-tag]');
+  //>ok('T6 the tray stands within the Board\'s window at 1366, clear of an open side menu', !!tray && !!wrap && !!first && !!tag && (!menu || (tray.l >= menu.r - 1 && first.l >= menu.r - 1 && tag.l >= menu.r - 1)) && tray.l >= wrap.l - 1 && tray.r <= wrap.r + 1 && tray.t >= wrap.t - 1 && tray.b <= wrap.b + 1, { tray, wrap, menu, first });
+  //>await ev("(() => { const m = document.querySelector('.wz-drawer-slide--left'); m?.parentElement?.setAttribute('data-open', 'false'); return null; })()");
+  //>await sleep(900);   // the tray takes the middle by itself as the menu goes (useClearOfMenus, Fable, Dec 24): a press sent at once landed where More had been, on the ×
+  //>await press('[data-terrain-more]', 1500);
+  //>const middle = await rect('[data-terrain-tray]'), board_ = await rect('.board-canvas-wrap');
+  //>ok('T6b with the menu shut the tray stands in the middle of the Board', !!middle && !!board_ && Math.abs((middle.l + middle.r) / 2 - (board_.l + board_.r) / 2) <= 6 && middle.w < board_.w - 100, { middle, board: board_ });
+  await press('[data-map-tool="land"]', 1500);
+  await press('[data-board-edge="bring"]', 1500);
   const tray = await rect('[data-terrain-tray]'), wrap = await rect('.board-canvas-wrap');
-  const menu = await rect('.wz-drawer-slide--left'), first = await rect('[data-terrain-land="coast"]'), tag = await rect('[data-terrain-tag]');
-  ok('T6 the tray stands within the Board\'s window at 1366, clear of an open side menu', !!tray && !!wrap && !!first && !!tag && (!menu || (tray.l >= menu.r - 1 && first.l >= menu.r - 1 && tag.l >= menu.r - 1)) && tray.l >= wrap.l - 1 && tray.r <= wrap.r + 1 && tray.t >= wrap.t - 1 && tray.b <= wrap.b + 1, { tray, wrap, menu, first });
-  await ev("(() => { const m = document.querySelector('.wz-drawer-slide--left'); m?.parentElement?.setAttribute('data-open', 'false'); return null; })()");
-  await sleep(900);   // the tray takes the middle by itself as the menu goes (useClearOfMenus, Fable, Dec 24): a press sent at once landed where More had been, on the ×
+  const menu = await rect('.wz-tutor-panel[data-open="true"]'), first = await rect('[data-terrain-land="coast"]'), tag = await rect('[data-terrain-tag]');
+  ok('T6c the tray stands within the Board\'s window at 1366, clear of an open side menu (the right one)', !!tray && !!wrap && !!menu && !!first && !!tag && tray.r <= menu.l + 1 && first.r <= menu.l + 1 && tag.r <= menu.l + 1 && tray.l >= wrap.l - 1 && tray.t >= wrap.t - 1 && tray.b <= wrap.b + 1, { tray, wrap, menu, first });
+  await press('[data-board-edge="bring"]', 1200);
   await press('[data-terrain-more]', 1500);
   const middle = await rect('[data-terrain-tray]'), board_ = await rect('.board-canvas-wrap');
-  ok('T6b with the menu shut the tray stands in the middle of the Board', !!middle && !!board_ && Math.abs((middle.l + middle.r) / 2 - (board_.l + board_.r) / 2) <= 6 && middle.w < board_.w - 100, { middle, board: board_ });
+  ok('T6d with the menu shut the tray stands in the middle of the Board', !!middle && !!board_ && Math.abs((middle.l + middle.r) / 2 - (board_.l + board_.r) / 2) <= 6 && middle.w < board_.w - 100, { middle, board: board_ });
   // the brushes still in her hand: the first land taken back takes them with it
   await board('map');
   await press('[data-beginning=terrain]', 1500); await press('[data-terrain-keep]', 1800);

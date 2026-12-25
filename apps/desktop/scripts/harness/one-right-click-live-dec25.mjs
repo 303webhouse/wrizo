@@ -6,7 +6,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const THEMES = [['machina', 'machina'], ['plateau', 'arbor']];
-const EXPECTED = THEMES.length * 8;
+const EXPECTED = THEMES.length * 11;
 let count = 0, fails = 0;
 const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 500)}`}`); };
 
@@ -61,6 +61,19 @@ try {
       await choose('Maren Oake'); await sleep(700); await pick('Paste'); await sleep(600);
       const after = await pageText();
       ok(`[${name}] C4 ...and takes her own: the words she just copied go where her chosen words were`, (after.match(/third stair/g) || []).length === 2 && !/never typed/.test(after), after);
+
+      // NOTHING CHOSEN, ON BARE PAPER (Fable, Dec 25, 6:59 am): Paste, and under it Copy All; over a word the browser's own menu stays, with its spelling
+      const rightAt = (x, y) => ev(`(() => { const ed = document.querySelector('.forward-only-editor'); const sel = window.getSelection(); sel.removeAllRanges(); const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: ${x}, clientY: ${y} }); return (document.elementFromPoint(${x}, ${y}) ?? ed).dispatchEvent(e); })()`);
+      const spot = await ev("(() => { const ed = document.querySelector('.forward-only-editor'); const r = ed.getBoundingClientRect(); const rg = document.createRange(); const t = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT).nextNode(); rg.setStart(t, 4); rg.setEnd(t, 5); const w = rg.getBoundingClientRect(); const sheet = ed.closest('.mode-page').getBoundingClientRect(); return { paper: [Math.round(r.left + 24), Math.round(Math.min(r.bottom + 60, sheet.bottom - 12, innerHeight - 40))], word: [Math.round(w.left + w.width / 2), Math.round(w.top + w.height / 2)] }; })()");
+      await rightAt(spot.paper[0], spot.paper[1]); await sleep(600);
+      const blank = await lines();
+      ok(`[${name}] C9 nothing chosen, on bare paper: Paste, and under it Copy All`, JSON.stringify(blank) === JSON.stringify(['Paste', 'Copy page text']), blank);
+      await ev("window.__wzLastCopy = null; true"); await pick('Copy page text'); await sleep(500);
+      const all = await ev("window.__wzLastCopy ?? ''");
+      ok(`[${name}] C10 Copy All takes the whole Page`, /third stair/.test(all) && /kitchen/.test(all), all);
+      const passed = await rightAt(spot.word[0], spot.word[1]); await sleep(400);
+      const ours = await ev("!!document.querySelector('.wz-ctx')");
+      ok(`[${name}] C11 over a word the browser's own menu stays, with its spelling`, passed === true && !ours, { passed, ours });
 
       await ev("location.hash = '#/page/bd'; null");
       await soft("!!document.querySelector('.board-canvas [data-box-id=\"c2\"]')", 20000); await sleep(1500);

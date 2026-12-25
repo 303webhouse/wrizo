@@ -86,7 +86,9 @@ await withHarness(async (app) => {
   await press('[data-mine-notes]', 800);
   const empty = await win();
   await shot('notes-empty-1366');
-  ok('N2: "From My Notes" stands beside New Preset and opens the window: the notes box, Ask and Save waiting, the side text', door === 'From My Notes' && !!empty && empty.ask === 'Ask' && empty.askOff && empty.saveOff && empty.rows.length === 0
+  // PARKED (menus piece D and Fable's Feedback patch, Dec 25: the two letters on the button that sends), verbatim:
+  // ok('N2: "From My Notes" stands beside New Preset and opens the window: the notes box, Ask and Save waiting, the side text', door === 'From My Notes' && !!empty && empty.ask === 'Ask' && empty.askOff && empty.saveOff && empty.rows.length === 0
+  ok('N2: "From My Notes" stands beside New Preset and opens the window: the notes box, Ask and Save waiting, the side text', door === 'From My Notes' && !!empty && empty.ask === 'Ask AI' && empty.askOff && empty.saveOff && empty.rows.length === 0
     && /From your material only\. It cannot open a book or watch a video\./.test(empty.side) && /Questions only\. No line for your Page\./.test(empty.side) && /No AI\? Build it row by row\./.test(empty.side) && /Replies are made by AI\./.test(empty.side), { door, empty });
 
   const before = await stored();
@@ -106,7 +108,9 @@ await withHarness(async (app) => {
   const dashed = got.rows.every((r) => r.proposed && r.dashed === 'dashed');
   await press(`${rowAt(2)} [data-pe-text]`, 400);
   const touched = await win();
-  ok('N4: the rows come dashed, coloured, a question where there is one; a row she touches turns solid', got.ask === 'Ask Again' && dashed && J(names(got)) === J(FIRST.map((r) => r.name)) && got.rows.map((r) => r.level).join() === 'L1,L2,L1,L2'
+  // PARKED (menus piece D and Fable's Feedback patch, Dec 25: the two letters on the button that sends), verbatim:
+  // ok('N4: the rows come dashed, coloured, a question where there is one; a row she touches turns solid', got.ask === 'Ask Again' && dashed && J(names(got)) === J(FIRST.map((r) => r.name)) && got.rows.map((r) => r.level).join() === 'L1,L2,L1,L2'
+  ok('N4: the rows come dashed, coloured, a question where there is one; a row she touches turns solid', got.ask === 'Ask Again AI' && dashed && J(names(got)) === J(FIRST.map((r) => r.name)) && got.rows.map((r) => r.level).join() === 'L1,L2,L1,L2'
     && got.rows[0].colour !== got.rows[2].colour && got.rows[0].colour === got.rows[1].colour && got.rows[0].ask === FIRST[0].question && got.rows[2].ask === null
     && !touched.rows[1].proposed && touched.rows[1].dashed === 'solid' && touched.rows.filter((r) => r.proposed).length === 3, { got: got.rows, touched: touched.rows.map((r) => [r.name, r.proposed]) });
 
@@ -149,7 +153,9 @@ await withHarness(async (app) => {
   await press('[data-notes-window] [data-pn-notes]', 300);
   await text('Notes about a lighthouse.');
   const said = [];
-  for (const [a, want] of [[{ ok: false, why: 'limit' }, 'The Tutor has reached its limit for now. Try again later.'], [{ ok: false, why: 'off' }, 'This is not turned on yet.'], [{ ok: false, why: 'offline' }, 'You’re offline. Nothing was sent.'], [{ ok: false, why: 'error' }, 'The AI could not answer. Nothing was changed. Try again in a moment.'], [{ ok: true, rows: [] }, 'Nothing to build from in these notes yet.']]) {
+  // PARKED (menus piece D and Fable's Feedback patch, Dec 25: the AI has one name), verbatim:
+  // for (const [a, want] of [[{ ok: false, why: 'limit' }, 'The Tutor has reached its limit for now. Try again later.'], [{ ok: false, why: 'off' }, 'This is not turned on yet.'], [{ ok: false, why: 'offline' }, 'You’re offline. Nothing was sent.'], [{ ok: false, why: 'error' }, 'The AI could not answer. Nothing was changed. Try again in a moment.'], [{ ok: true, rows: [] }, 'Nothing to build from in these notes yet.']]) {
+  for (const [a, want] of [[{ ok: false, why: 'limit' }, 'The AI has reached its limit for now. Try again later.'], [{ ok: false, why: 'off' }, 'This is not turned on yet.'], [{ ok: false, why: 'offline' }, 'You’re offline. Nothing was sent.'], [{ ok: false, why: 'error' }, 'The AI could not answer. Nothing was changed. Try again in a moment.'], [{ ok: true, rows: [] }, 'Nothing to build from in these notes yet.']]) {
     await answer(a);
     await press('[data-pn-ask]', 700);
     const w = await win();

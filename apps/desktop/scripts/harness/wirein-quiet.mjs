@@ -195,7 +195,9 @@ try { await withHarness(async (app) => {
   const sw = await seen('.wz-tutor-panel [data-sprint-use]');
   // SUPERSEDED (Nov 30, the same ruling: the tab reads Feedback; the switch keeps the Operator's name): the original, verbatim:
   //  ok('S1 in Draft the Operator tab carries the "Prompts from the Operator" switch', !!sw, J({ sw }));
-  ok('S1 in Draft the Feedback tab carries the "Prompts from the Operator" switch', !!sw, J({ sw }));
+  // PARKED (menus piece D and Fable's Feedback patch, Dec 25: the switch stands in Settings; menu-d-screen MD6 reads it there), verbatim:
+  // ok('S1 in Draft the Feedback tab carries the "Prompts from the Operator" switch', !!sw, J({ sw }));
+  ok('S1 in Draft the Feedback tab no longer carries the prompts switch (it is in Settings)', !sw, J({ sw }));
 }); } catch (e) { console.log('HARNESS ERROR', e && e.stack || e); ok('HARNESS ' + String(e && e.message || e).slice(0, 300), false); }
 
 ok('MUT the judges go RED on a drawn tab and on a bar at the top', !noTabs({ sliver: null, tutor: [1, 1, 20, 40] }) && !atFoot([0, 0, 1366, 2], 768) && atFoot([0, 766, 1366, 768], 768));

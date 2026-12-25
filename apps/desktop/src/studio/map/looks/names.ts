@@ -12,6 +12,9 @@ export const pictured = (look: LookName, view?: '3d'): boolean => look !== 'mach
 export const themeLook = (theme: string): LookName => (theme === 'plateau' ? 'arbor' : theme === 'flux' ? 'flux' : theme === 'nomad' ? 'sand' : 'machina');
 /** her pick for this map, else the theme's own; a word this copy does not know follows the theme too */
 export const lookInForce = (pick: string | undefined, theme: string): LookName => ((LOOKS as readonly string[]).includes(pick ?? '') ? (pick as LookName) : themeLook(theme));
+/** does a land seen in this look draw a north of its own? Machina's lines and model and Arbor's frame do, and Sea Chart's rose over a land (not over a star chart or a town); the others draw none.
+ *  Where it does, the Board's N is not drawn: one North (Fable, Dec 25, 2:20 am) */
+export const drawsNorth = (look: LookName, scene: boolean): boolean => look === 'machina' || look === 'arbor' || (look === 'chart' && !scene);
 
 /** a box her names take, in picture points: a drawing may keep clear of it */
 export interface Keep { x0: number; y0: number; x1: number; y1: number }
