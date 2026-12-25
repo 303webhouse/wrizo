@@ -46,8 +46,12 @@ await withHarness(async (app) => {
     await tap('.wz-sliver-panel [data-ink-row="sheets"]');
     await tap('.wz-sliver-panel .wz-sheet-new[data-sheet="page"]', 1500);
     await studio('.wz-sheet-tools');
-    const under = await app.evalJs("(() => { const b = document.querySelector('.wz-sheet-tools [data-ink-row=guides]'); const h = b?.previousElementSibling; return { row: !!b, over: h?.textContent ?? null }; })()");
-    ok('N1 the Guides row stands under Arrange on a Sheet and nowhere else', onPage === 0 && under.row && under.over === 'Arrange', { onPage, under });
+    // PARKED (INK, Dec 25: as above). As it stood, verbatim:
+    //> const under = await app.evalJs("(() => { const b = document.querySelector('.wz-sheet-tools [data-ink-row=guides]'); const h = b?.previousElementSibling; return { row: !!b, over: h?.textContent ?? null }; })()");
+    const under = await app.evalJs("(() => { const b = document.querySelector('.wz-sheet-tools [data-ink-row=guides]'); return { row: !!b, daily: !!b?.closest('.wz-ink-daily') }; })()");
+    // PARKED (INK, Dec 25: the menus' piece N: the group word "Arrange" went; Guides stands with the rows under the face). As it stood, verbatim:
+    //> ok('N1 the Guides row stands under Arrange on a Sheet and nowhere else', onPage === 0 && under.row && under.over === 'Arrange', { onPage, under });
+    ok('N1 the Guides row stands with the rows under the face, above the Studio, on a Sheet and nowhere else', onPage === 0 && under.row && under.daily, { onPage, under });
 
     const boxes = () => run(app, `await new Promise((r) => setTimeout(r, 1500)); window.wrizoFlushNow(); const e = window.__vi3.entry(${JSON.stringify(board)}); return ((e && e.boxes) || []).filter((b) => !b.deletedAt && !b.purgedAt);`);
     const sheets = async () => (await boxes()).filter((b) => b.sheet);
