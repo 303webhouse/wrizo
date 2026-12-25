@@ -536,6 +536,13 @@ export const CANONICAL_CHROME = {
   findPages: 'Pages',
   findPageNotes: 'Notes for This Page',
   findFeedback: 'Feedback',
+  findWordGoal: 'Word Goal and Timer',
+  findSession: 'Session',
+  findPageFoot: 'Under the Page',
+  findContents: 'Contents',
+  findShowPhone: 'Show on the Phone',
+  findOnPhone: 'On your phone: Hand Over, then Show',
+  findPrivacy: 'Privacy',
   pageActCopyWordSet: 'copy',
   // THE IMPORT DOOR (TRUST, Dec 19): the row in the Projects pop-out and the words of the screen it opens, moved out of pages/ImportDraft.tsx whole
   reorgImportDraft: 'Import a Draft',

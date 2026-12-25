@@ -15,7 +15,7 @@ const DESKTOP = join(here, '..', '..');
 const SRC = join(DESKTOP, 'src');
 const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 let failed = 0, total = 0;
-const EXPECTED = 5;
+const EXPECTED = 6;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 500)}`}`); };
 
 // the store is a stand-in holding the rows handed to it
@@ -66,6 +66,13 @@ try {
   ok('F4 a line found in her Page starts at a word and ends at a word, the found letters in it', !!line && i >= 0 && /\s/.test(before) && /[\s.,;:!?]/.test(after) && line.text.slice(line.at, line.at + line.len).toLowerCase() === 'maren', { line, before, after });
   const mar = W.findInWork('mar');
   ok('F5 her person first, then her words on a Page, then a Card; nothing for one letter', mar.map((f) => f.kind).join() === 'person,page,card' && mar[1].where === 'The Ninth Boat, Low Water' && W.findInWork('m').length === 0, mar.map((f) => [f.kind, f.text, f.where]));
+  // Fable's list (Dec 25, 2:23 am): each is on it, and a tool that needs a script, a Map or a Page of prose says so
+  const ids = new Set(tools.map((x) => x.id));
+  const asked2 = ['track', 'comment', 'highlight', 'tableread', 'print', 'import', 'numbers', 'spacing', 'goal', 'rename', 'forge', 'silhouettes', 'terrain', 'dictate', 'analyze', 'said', 'continuity', 'index', 'contents', 'bibliography', 'phone', 'download', 'noai', 'full', 'minimal', 'privacy', 'signout'];
+  const need = { tableread: 'script', terrain: 'map', track: 'prose', forge: 'names', print: 'page' };
+  const off = [...asked2.filter((id) => !ids.has(id)), ...Object.entries(need).filter(([id, n]) => tools.find((x) => x.id === id)?.needs !== n).map(([id]) => `needs:${id}`)];
+  const kinds = tools.filter((x) => ['family', 'timeline', 'map'].includes(x.id)).map((x) => x.go).join();
+  ok('F6 every tool a writer types is on the list, says where she must be, and the three Board tools make their own kind', off.length === 0 && kinds === 'family,timeline,map', { off, kinds });
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); failed += 1; }
 console.log(failed === 0 && total === EXPECTED ? `\nFIND-OR-DO-UNIT-DEC25 VERIFY: PASS (${total} checks)` : `\nFIND-OR-DO-UNIT-DEC25 VERIFY: FAIL - ${failed}/${total} failed (of ${EXPECTED})`);
 process.exitCode = failed === 0 && total === EXPECTED ? 0 : 1;
