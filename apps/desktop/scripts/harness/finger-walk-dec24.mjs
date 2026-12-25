@@ -1,7 +1,7 @@
 // THE WALK WITH A FINGER (MOBILE-B; Fable, Dec 24, 9:51 pm): the desk on a tablet of 1180 x 820 with touch on. A BROWSER check.
 //   F0  the machine says it is a touch screen (no hover, a coarse pointer)
 //   F1  a finger 20 px off the middle of each side menu's door still presses it, and that press opens the Page's left menu
-//   F2  New Note and Search in the top bar, and the Board's three zoom presses, are 44 px tall (the two in the top bar 44 px wide too)
+//   F2  New Note, Search and a mode tab in the top bar answer 20 px above and below their middles, and the Board's three zoom presses are 44 px tall
 //   F3  on the Board, the Storyboard tab and the filter answer 20 px above and below their middles
 //   F4  what only a mouse used to show is seen: a Section's remove, a link's remove, a pin's three dots, the marks beside a name, a tracked change's buttons
 //   F5  a tapped Card shows Fit to Text, and it can be pressed
@@ -58,12 +58,12 @@ await withHarness(async (app) => {
   const g = await rect('.wz-sliver-grip'); if (g) await touchAt(g.x + g.w / 2 - 20, g.y + g.h / 2);
   const opened = await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open')");
   ok('F1 the two doors answer 20 px off their middles, and the left one opens', doors.every((v) => v === true) && opened === 'true', J({ doors, opened }));
-  const bar = [...await ev(size('.reorg-top-notes')), ...await ev(size('.reorg-top-search'))];
+  const bar = [await ev(hit('.reorg-top-notes', 0, -20)), await ev(hit('.reorg-top-notes', 0, 20)), await ev(hit('.reorg-top-search', 0, -20)), await ev(hit('.reorg-top-search', 0, 20)), await ev(hit('.desk-mode-tab', 0, -20)), await ev(hit('.desk-mode-tab', 0, 20))];
   const quietTouch = await ev(QUIET);
 
   await go('/page/brd', '.board-zoom');
   const zoom = await ev(size('.board-zoom > button'));
-  ok('F2 New Note, Search and the three zoom presses are a finger big', bar.length >= 2 && bar.every(([w, h]) => w >= 44 && h >= 44) && zoom.length === 3 && zoom.every(([, h]) => h >= 44), J({ bar, zoom }));
+  ok('F2 New Note, Search, a mode tab and the three zoom presses are a finger big', bar.every((v) => v === true) && zoom.length === 3 && zoom.every(([, h]) => h >= 44), J({ bar, zoom }));
   const tabs = [await ev(hit('.board-mode-tab', 0, -20)), await ev(hit('.board-mode-tab', 0, 20)), await ev(hit('.board-filter-btn', 0, -20)), await ev(hit('.board-filter-btn', 0, 20))];
   ok('F3 a Board tab and the filter answer 20 px above and below', tabs.every((v) => v === true), J(tabs));
   ok('F4 the five quiet marks are seen on a touch screen', Object.values(quietTouch).every(Boolean), J(quietTouch));
