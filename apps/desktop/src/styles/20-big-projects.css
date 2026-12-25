@@ -38,6 +38,7 @@
 .wz-section-grip:hover, .wz-section-grip:focus-visible{ color:var(--text-hi); }
 .wz-section-x{ flex:0 0 auto; background:none; border:0; cursor:pointer; color:var(--text-low); font-size:15px; line-height:1; padding:2px 6px; opacity:0; }
 .wz-section-row:hover .wz-section-x, .wz-section-x:focus-visible{ opacity:1; }
+@media (hover:none) and (pointer:coarse){ .wz-section-x{ opacity:.6; } }   /* touch: no hover to wait for */
 .wz-section-x:hover{ color:var(--text-hi); }
 .wz-sections-undo{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--text-mid, var(--text-hi)); border:1px solid var(--ink-border); border-radius:3px; padding:5px 8px; }
 .wz-sections-undo button{ background:none; border:0; cursor:pointer; color:var(--accent-rest); font:inherit; font-weight:600; }

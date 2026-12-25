@@ -5,6 +5,7 @@
 :root[data-theme] .wz-reorg-pin-more{ position:absolute; top:0; right:0; width:17px; height:15px; padding:0; display:inline-flex; align-items:center; justify-content:center; line-height:1; font-size:13px; cursor:pointer;
   background:var(--desk-ground); color:var(--text-hi); border:1px solid var(--ink-border-strong); border-radius:3px; opacity:0; z-index:2; }
 :root[data-theme] .wz-reorg-pin-cell:hover .wz-reorg-pin-more, :root[data-theme] .wz-reorg-pin-cell:focus-within .wz-reorg-pin-more, :root[data-theme] .wz-reorg-pin-more[aria-expanded='true']{ opacity:1; }
+@media (hover:none) and (pointer:coarse){ :root[data-theme] .wz-reorg-pin-more{ opacity:.8; } }   /* touch: no hover, and iPad has no right-click */
 /* ONLY THE PINS GIVE WAY on a rail with no room: her places, the doors and the foot keep their height (Flux at 1536 x 706 squeezed two doors' names), and the pin run scrolls on its own, at least one row high */
 :root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail > *{ flex-shrink:0; }
 :root[data-theme] .desk-frame-strip .wz-strip.wz-reorg-rail > .wz-reorg-pins{ flex:0 1 auto; min-height:44px; overflow-y:auto; scrollbar-width:none; }

@@ -33,6 +33,7 @@
 .wz-name-num{ color:var(--text-mid); font-variant-numeric:tabular-nums; }
 .wz-name-marks{ grid-column:2; grid-row:1; display:flex; gap:4px; visibility:hidden; }
 .wz-name-row:hover .wz-name-marks, .wz-name-row:focus-within .wz-name-marks{ visibility:visible; }
+@media (hover:none) and (pointer:coarse){ .wz-name-marks{ visibility:visible; } }   /* touch: no hover to wait for */
 .wz-name-mark{ display:inline-flex; align-items:center; justify-content:center; width:var(--sz-press-min); height:var(--sz-press-min); margin:0; padding:0; background:none; border:0; color:var(--text-mid); cursor:pointer; }
 .wz-name-mark:hover{ color:var(--text-hi); }
 .wz-name-mark-kept{ cursor:default; }
