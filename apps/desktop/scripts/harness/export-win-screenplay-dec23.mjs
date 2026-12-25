@@ -292,7 +292,7 @@ await withHarness(async (app) => {
   await sleep(400);
   await press('[data-reorg-rail] [data-category="reorg-docs"]', 800);
   //> await until("!!document.querySelector('[data-page-acts]')", 'the Pages pop-out', 8000);
-  await until("!!document.querySelector('[data-onelist]')", 'the Pages pop-out', 8000);
+  await until("!!document.querySelector('[data-onelist], [data-page-acts]')", 'the Pages pop-out', 8000);
   //> const acts = await ev("[...document.querySelectorAll('[data-page-acts] [data-page-act]')].map((b) => b.getAttribute('data-page-act'))");
   const acts = await pageActs(app);
   //> await press('[data-page-act="export"]', 900);
