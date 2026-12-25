@@ -182,7 +182,9 @@ await withHarness(async (app) => {
     await app.evalJs("document.querySelector('.wz-tutor-panel .wz-help')?.click(); null"); await sleep(250);
     const r1 = await app.evalJs(RECT);
     await app.evalJs("document.querySelector('.wz-tutor-panel .wz-help')?.click(); null"); await sleep(200);
-    ok('N8: in Flux the one "?" stands beside the Sources head\'s +, on its row, and opening it does not move the Page', note && note.n === 1 && note.oneRow === true && note.row === false && same(r0, r1), { note, r0, r1 });
+    // PARKED (INK, Dec 25: the insides of Notes carry no "?" (Fable, Dec 25, 3:11 and 4:19 am)). As it stood, verbatim:
+    //> ok('N8: in Flux the one "?" stands beside the Sources head\'s +, on its row, and opening it does not move the Page', note && note.n === 1 && note.oneRow === true && note.row === false && same(r0, r1), { note, r0, r1 });
+    ok('N8 [successor]: in Flux no "?" stands in Notes, and the Page is where it was', note && note.n === 0 && note.a === true && same(r0, r1), { note, r0, r1 });
   });
 
   await one('Nomad', async () => {
