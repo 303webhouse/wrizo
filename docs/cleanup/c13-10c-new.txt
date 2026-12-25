@@ -4481,3 +4481,9 @@ castLinesHere={n} lines here
 castForge=Name Forge
 pageActTrashAskParts=Send “{name}” and its {n} Sections to the Trash?
 # GONE Dec 25 (INK): People in 3D left the app, and its 184 words with it. They were added after the base, so the --gone files (held to the base) cannot name them: they are only taken out of this list.
+menuCut=Cut
+menuCopy=Copy
+menuPaste=Paste
+menuOpenName=Open {name}
+menuEveryLine=Every Line That Names Them
+menuSectionFromHere=New Section From Here

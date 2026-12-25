@@ -490,6 +490,13 @@ export const CANONICAL_CHROME = {
   pageActCopy: 'Copy {name} To…',
   pageActAdd: 'Add {name} to This Project',
   // A ROW'S MENU SAYS THE ACT ALONE (Fable, Dec 23, the walk: every item repeated the Page's whole title). The row's name is the menu's own name, for a screen reader.
+  // ONE RIGHT-CLICK (TRUST, Dec 25; build brief, piece G)
+  menuCut: 'Cut',
+  menuCopy: 'Copy',
+  menuPaste: 'Paste',
+  menuOpenName: 'Open {name}',
+  menuEveryLine: 'Every Line That Names Them',
+  menuSectionFromHere: 'New Section From Here',
   rowActOpen: 'Open',
   rowActPin: 'Pin',
   rowActUnpin: 'Unpin',
