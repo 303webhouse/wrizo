@@ -142,7 +142,10 @@ await withHarness(async (app) => {
   const stored = (id) => ev(`(() => { window.wrizoFlushNow(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === ${J(id)}); return JSON.stringify([e?.boxes ?? null, e?.strokes ?? null]); })()`);
   const loaded = () => ev("performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /HowLong-[\\w-]+\\.js/.test(n)).length");
   const open = async (id) => { await ev(`location.hash = '#/page/${id}'; null`); await soft(`!!document.querySelector('.board-box[data-box-id]') && !!document.querySelector('[data-board-ruler] button')`, 20000); await sleep(1500); await shutMenu(); };
-  const ruler = async () => { await press('[data-board-ruler] button', 700); await soft("!!document.querySelector('[data-ruler-sheet]')", 8000); await sleep(900); };
+  // PARKED (MAPS, Dec 25, the Map's strip: on a Map the Ruler stands in the strip, and the foot's button keeps its place unseen and takes no press), verbatim:
+  //>const ruler = async () => { await press('[data-board-ruler] button', 700); await soft("!!document.querySelector('[data-ruler-sheet]')", 8000); await sleep(900); };
+  const RULER = '[data-map-tool="ruler"]';
+  const ruler = async () => { await press(RULER, 700); await soft("!!document.querySelector('[data-ruler-sheet]')", 8000); await sleep(900); };
   const fresh = async (theme) => {
     await app.goto('/?reorg=1');
     await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete', '1'); localStorage.setItem('wrizo-splash-hold', '50'); localStorage.setItem('wrizo-tutor-disclosure-seen', '1'); localStorage.setItem('wrizo-walk-seen', '1'); localStorage.setItem('wrizo-theme', ${J(theme)}); ${theme === 'nomad' ? "localStorage.setItem('wrizo-nomad', '1');" : ''} null`);
@@ -223,7 +226,9 @@ await withHarness(async (app) => {
   const own = await said();
   await type('[data-howlong-march] input', '6');
   const walked = await said();
-  await press('[data-board-ruler] button', 700); await ruler();
+  // PARKED (MAPS, Dec 25, the same: the Ruler is put away where it is taken), verbatim:
+  //>await press('[data-board-ruler] button', 700); await ruler();
+  await press(RULER, 700); await ruler();
   await pick('varn'); await pick('ford', 1200);
   const again = await said();
   ok('H8 a unit of her own: the day’s march is empty and asked for; typed, the line says days; it goes when the Ruler is put away', own.line === "Varn to Orrin's Ford: 12 varsts." && own.march?.value === '' && /How far in a day\?/.test(own.march?.words ?? '') && /varsts a day/.test(own.march?.words ?? '') && walked.line === "Varn to Orrin's Ford: 12 varsts, 2 days on foot." && again.march?.value === '' && again.line === own.line, J({ own, walked: walked.line, again: again.march }));
