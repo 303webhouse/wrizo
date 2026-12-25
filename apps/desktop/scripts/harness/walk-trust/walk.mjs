@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const say = (s) => process.stdout.write(s + '\n');
 
-export async function walk(theme, look, NAME) {
+export async function walk(theme, look, NAME, size) {
   if (process.env.WS_CI_RUNNER !== '1' || process.platform !== 'linux') {
     say('Not a hosted runner: there is no Postgres here to start, so nothing is walked.');
     say(`\n${NAME}: PASS (0 checks: skipped off a hosted runner)`);
@@ -60,7 +60,7 @@ export async function walk(theme, look, NAME) {
   const rows = async (email, marker) => (await db.query('select e.id, e.text, e.deleted_at from journal_entries e join users u on u.id = e.user_id where u.email = $1 and (e.text like $2 or e.boxes::text like $2)', [email, `%${marker}%`])).rows;
   const holds = async (email, marker) => (await rows(email, marker)).length;
 
-  const SIZES = [[1366, 768], [2560, 1250]];
+  const SIZES = [size];
   for (const [w, h] of SIZES) {
     const tag = `${look} ${w}`;
     let email = '';
@@ -110,28 +110,40 @@ export async function walk(theme, look, NAME) {
         await app.reload();
         await wait("!document.querySelector('.wz-splash')", 'splash', 30000); await sleep(900);
 
+        // a new visitor: she is asked for 100 words first, then picks a look, then makes her account
         await step('an empty account', async () => {
           await snap('00-front-door');
-          if (!(await ev("!!document.querySelector('.wz-popout[data-popout=\"signin\"]')"))) await press('.wz-arrival-signin');
-          await press('.wz-popout[data-popout="signin"] .wz-popout-switch', 900);
+          await press('.wz-arrival-write', 2500);
+          await wait("!!document.querySelector('.wz-intake .forward-only-editor')", 'the first-time Page', 20000);
+          await ev("document.querySelector('.wz-intake .forward-only-editor')?.focus(); null");
+          await app.type('MARKONE the ferry was late again and she counted the coins twice ');
+          await app.type(Array.from({ length: 95 }, (_, i) => 'word' + (i + 1)).join(' ') + ' ');
+          await sleep(1500);
+          await snap('01a-a-hundred-words');
+          await press('.wz-intake-pick', 1500);
+          await snap('01b-tiles');
+          await press('.wz-tile[data-tile="plateau"]', 2000);
+          await snap('01c-account');
           email = `walk-${look}-${w}-${Date.now()}@example.test`;
-          const C = '.wz-popout[data-popout="account"]';
-          await press(`${C} .wz-fieldcol input:nth-child(1)`, 100); await app.type('Unlucky');
-          await press(`${C} input[name="email"]`, 100); await app.type(email);
-          await press(`${C} input[name="new-password"]`, 100); await app.type(PASS);
-          await press(`${C} .wz-fieldcol input:nth-child(4)`, 100); await app.type(INVITE);
-          await press(`${C} .wz-adult-box`, 100);
-          await press(`${C} button[type="submit"]`, 3000);
+          saw('the account form says', await ev("(document.querySelector('.wz-popout')?.innerText || '').replace(/\\s+/g, ' ').slice(0, 300)"));
+          await press('.wz-popout input[type="text"]', 100); await app.type('Unlucky');
+          await press('.wz-popout input[type="email"]', 100); await app.type(email);
+          await press('.wz-popout input[type="password"]', 100); await app.type(PASS);
+          if (await ev("document.querySelectorAll('.wz-popout input[type=\\"text\\"], .wz-popout .wz-fieldcol input').length > 3")) { await press('.wz-popout .wz-fieldcol input:nth-child(4)', 100); await app.type(INVITE); }
+          await press('.wz-adult-box', 100);
+          await press('.wz-popout button[type="submit"]', 4000);
           saw('signed in', await me());
           await snap('01-new-account');
-          await ev(`window.wrizoTheme && window.wrizoTheme.set(${J(theme)}); null`); await sleep(1200);
+          saw('after making the account', { hash: await ev('location.hash'), says: await ev("(document.querySelector('.wz-popout') || document.querySelector('.wz-intake-shelfnote') || document.body).innerText.replace(/\\s+/g, ' ').slice(0, 300)") });
+          await ev(`window.wrizoTheme && window.wrizoTheme.set(${J(theme)}); null`); await sleep(1500);
         });
 
         await step('the first words, and Undo', async () => {
           if (await ev("!!document.querySelector('.wz-arrival-write')")) await press('.wz-arrival-write', 2000);
           await wait("!!document.querySelector('.forward-only-editor')", 'a Page', 15000); await sleep(900);
           await snap('02-first-page');
-          await endOfPage(); await app.type('MARKONE the ferry was late again.'); await enter(); await app.type('She counted the coins twice.'); await sleep(900);
+          saw('her first Page holds the hundred words', ((await words()) || '').slice(0, 80));
+          await endOfPage(); await enter(); await app.type('She counted the coins twice.'); await sleep(900);
           const before = await words();
           await undo(); const u = await words(); await redo(); const r = await words();
           saw('Undo in Free Write', { before, afterCtrlZ: u, afterRedo: r, toast: await toasts() });
