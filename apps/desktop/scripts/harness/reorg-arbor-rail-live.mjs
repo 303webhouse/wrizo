@@ -111,7 +111,9 @@ const a2 = (d) => !!d && JSON.stringify(d.doors.map((x) => x.cloth)) === JSON.st
 const BOXSET = "(() => { const s = [...document.querySelectorAll('.wz-reorg-swatches [data-swatch]')]; return { swatches: s.map((b) => [String(b.getAttribute('data-swatch')).toUpperCase(), b.getAttribute('title')]), own: !!document.querySelector('[data-box-own-colour]') }; })()";
 const BOXES = "[...document.querySelectorAll('[data-reorg-rail] .wz-reorg-box')].map((b) => [getComputedStyle(b).backgroundColor, getComputedStyle(b).color])";
 const ARBOR_SIX = [['#56632E', 'Olive'], ['#17454E', 'Sea'], ['#7FA0BC', 'Cold blue'], ['#A8392F', 'Madder'], ['#C9A46B', 'Honey'], ['#39414A', 'Iron']];
-const MACHINA_FIVE = ['Pale', 'Grey', 'Blue', 'Brass', 'Orange'];
+// SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+//> const MACHINA_FIVE = ['Pale', 'Grey', 'Blue', 'Brass', 'Orange'];
+const MACHINA_FIVE = ['Pale', 'Gray', 'Blue', 'Brass', 'Orange'];
 // A18 / A19: a box AS PAINTED - its median pixel and the pixel farthest (in contrast) from it
 async function paintedBox(app, b) {
   if (!b || !(b.w > 2) || !(b.h > 2)) return null;

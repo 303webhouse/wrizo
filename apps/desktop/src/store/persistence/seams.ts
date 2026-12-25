@@ -7,6 +7,7 @@ import { addPageLink, getLinkPeersOfCard, getPageLinksOf, getPageLinksTo, remove
 import { getJournalEntry, patchJournalEntry } from './entries';
 import { createDrawer, getDrawer, renameDrawer, setProjectDrawer } from './drawers';
 import { applyRemoteRecords } from './syncApply';
+import { setSyncBase } from './syncBase';
 import { breakPart, type Part } from '../faultSwitch';
 
 // the authoring seams (test/inspection only): every seam flushes before it returns (a write is debounced); carry `origin` and `source` explicitly - an omitted key is a different row [persistence §28]
@@ -50,6 +51,8 @@ if (typeof window !== 'undefined') {
   seams.wrizoPageLinksOf = (entryId: string) => getPageLinksOf(entryId);
   seams.wrizoPageLinksTo = (entryId: string, boxId?: string) => getPageLinksTo(entryId, boxId);
   seams.wrizoStoredBoxes = (boardId: string) => clone(cache.journalEntries.find(e => e.id === boardId)?.boxes ?? []);
+  // the text this device last synced for a page (persistence/syncBase.ts), wherever the base is kept
+  seams.wrizoSetSyncBase = durableSeam((id: string, text: string) => { setSyncBase(id, text); return true; });
   seams.wrizoApplyRemoteBoard = (rec: JournalEntry) => { applyRemoteRecords({ journalEntries: [rec] }); flushNow(); return clone(cache.journalEntries.find(e => e.id === rec.id)?.boxes ?? []); };
   // INK I2b - a Project as another device pushed it, through the pull's own applyRemoteRecords; returns what is stored after (a fixture for two devices' swatches, never raw storage)
   seams.wrizoApplyRemoteProject = (rec: Project) => { applyRemoteRecords({ projects: [rec] }); flushNow(); return clone(cache.projects.find(p => p.id === rec.id) ?? null); };

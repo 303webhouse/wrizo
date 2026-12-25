@@ -65,6 +65,7 @@ export const MODULE_PARTS = {
     'components/board/geometry.ts', 'components/board/BoardBoxes.tsx', 'components/board/BoardCardPopup.tsx', 'components/BoardEditor.tsx', 'components/board/useTraceOver.ts',
     'components/board/SheetPopup.tsx',   // VISUAL 2.1: a Sheet opened large
     'components/board/SheetScript.tsx',   // VISUAL 2.6: a Script beside a Sheet
+    'components/board/SheetDot.tsx',   // VISUAL 4.3: the dot on a Sheet whose Section changed
     'components/board/tickMarks.ts', 'components/board/useTickPress.ts',   // T6: tick lines on a Card's face, and a press on one
     'components/board/tagDoor.ts', 'components/board/useTagPress.ts',   // a chip on a Card is a door to its tag's view, and her place on the Board when she comes back
     'components/board/useLetterWords.ts', 'components/board/BoardLetters.tsx',   // VISUAL 2.3: her words in a drawing, and on a Board's own

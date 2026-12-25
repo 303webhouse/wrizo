@@ -1,10 +1,12 @@
 // VISUAL 2.7 - EXPORT, the drawing made into a file (fetched when she first asks for one). It paints with the same renderStroke she sees, onto a canvas of its own, and hands the bytes to the app's one
 // download door. Nothing is saved and nothing leaves her device.
-import { darkSheetInk, inkColor, inkColorOf, renderStroke, setLetterLook } from '../../store/ink';
+import { brushesFor, darkSheetInk, inkColor, inkColorOf, renderStroke, setLetterLook } from '../../store/ink';
 import { exportBox, exportName, exportPick, exportScale, pdfOfImage, type ExportKind, type ExportPaper } from '../../store/inkExport';
 import { triggerDownload } from '../../store/download';
+import { svgOfDrawing } from '../../store/inkSvg';
 import { paintBox } from '../InkStratum';
 import type { InkDrawing } from './inkTool';
+import type { Stroke } from '../../types';
 
 // the paper she sees behind the drawing: the sheet's own colour, or the first one under it that has one
 function paperOf(sheet: HTMLElement): string {
@@ -22,11 +24,40 @@ export async function exportDrawing(drawing: InkDrawing, paper: ExportPaper, kin
   const sheet = drawing.sheet();
   if (!sheet) return false;
   const strokes = exportPick(drawing.strokes(), drawing.selection());
+  await brushesFor(strokes);
   const sheetW = paintBox(sheet).width;
   // VISUAL 2.1: from an open Sheet with nothing selected, the whole sheet goes, as she sees it
   const whole = !drawing.selection().length && sheet.hasAttribute('data-ink-whole');
   const box = whole ? { x0: 0, y0: 0, w: sheetW, h: paintBox(sheet).height } : exportBox(strokes, sheetW);
   if (!box) return false;
+  const name = exportName(kind, new Date());
+  // VISUAL 8.4: SVG is written from the strokes themselves, with no canvas and no scale
+  if (kind === 'svg') {
+    const shown = paper === 'shown';
+    const family = getComputedStyle(sheet).getPropertyValue('--ink-letter-face').trim();
+    const ruler = document.createElement('canvas').getContext('2d');
+    if (!ruler) return false;
+    const ink = shown ? inkColor() : inkColorOf('walnut'), dim = shown ? darkSheetInk(sheet) : null;
+    // a textured brush goes in as a picture of its own stroke, twice as fine as the sheet
+    const picture = (stroke: Stroke): string | null => {
+      const own = exportBox([stroke], sheetW);
+      if (!own) return null;
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(own.w * 2));
+      c.height = Math.max(1, Math.round(own.h * 2));
+      const g = c.getContext('2d');
+      if (!g) return null;
+      g.setTransform(2, 0, 0, 2, -own.x0 * 2, -own.y0 * 2);
+      renderStroke(g, stroke, sheetW, ink, undefined, dim);
+      return `<image href="${c.toDataURL('image/png')}" x="${own.x0}" y="${own.y0}" width="${own.w}" height="${own.h}" preserveAspectRatio="none"/>`;
+    };
+    const svg = svgOfDrawing(strokes, sheetW, box, {
+      picture,
+      paper: paper === 'clear' ? null : shown ? paperOf(sheet) : '#ffffff', color: shown ? inkColor() : inkColorOf('walnut'), dark: shown ? darkSheetInk(sheet) : null,
+      letter: { paper: shown ? paperOf(sheet) : '#ffffff', family: family || 'serif' }, measure: (text, font) => { ruler.font = font; return ruler.measureText(text).width; },
+    });
+    return triggerDownload(name, new TextEncoder().encode(svg), 'image/svg+xml');
+  }
   const scale = exportScale(box.w, box.h);
   const w = Math.max(1, Math.round(box.w * scale)), h = Math.max(1, Math.round(box.h * scale));
 
@@ -49,7 +80,6 @@ export async function exportDrawing(drawing: InkDrawing, paper: ExportPaper, kin
   if (!ctx) return false;
   if (paper !== 'clear') { ctx.fillStyle = shown ? paperOf(sheet) : '#ffffff'; ctx.fillRect(0, 0, w, h); }
   ctx.drawImage(layer, 0, 0);
-  const name = exportName(kind, new Date());
 
   if (kind === 'png') {
     const blob = await new Promise<Blob | null>((done) => out.toBlob(done, 'image/png'));

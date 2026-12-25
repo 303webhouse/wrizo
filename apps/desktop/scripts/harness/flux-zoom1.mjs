@@ -122,7 +122,8 @@ const INSTRUMENT = `(() => {
 const MUTANTS = {
   // (Dec 10, train L73's pair, Actions 48678347481: these two anchors matched 0 once the L73 bundle's names moved - an identifier the minifier names `$X` is not `\w+`; the slots are `[\w$]+` now (the Nov 18, 19 and 24 fix, extended to the last two). The ORIGINALS are kept verbatim below, SUPERSEDED; the cuts and their checks are unchanged.)
   // SUPERSEDED (Dec 10): noPrevent: [/\(\w+\.ctrlKey\|\|\w+\.metaKey\)&&\((\w+)\.preventDefault\(\),/g, (m, e) => m.replace(`${e}.preventDefault(),`, '0,')],
-  noPrevent: [/\([\w$]+\.ctrlKey\|\|[\w$]+\.metaKey\)&&\(([\w$]+)\.preventDefault\(\),/g, (m, e) => m.replace(`${e}.preventDefault(),`, '0,')],
+  // SUPERSEDED (Fable, Dec 24, L116: the wheel's first line gives up early now ("!(ctrl || meta) || (prevented, ...)"), so the minifier joins it with || and not &&; the look ahead keeps it to the Board's own wheel, not Ctrl and /): noPrevent: [/\([\w$]+\.ctrlKey\|\|[\w$]+\.metaKey\)&&\(([\w$]+)\.preventDefault\(\),/g, (m, e) => m.replace(`${e}.preventDefault(),`, '0,')],
+  noPrevent: [/\([\w$]+\.ctrlKey\|\|[\w$]+\.metaKey\)(?:&&|\|\|)\(([\w$]+)\.preventDefault\(\),(?=![\w$]+\.current)/g, (m, e) => m.replace(`${e}.preventDefault(),`, '0,')],
   // (Nov 19, #113's pair: these two anchors matched 0 once the bundle's names moved - the minifier names an identifier `$X`, which `\w+` cannot match; the identifier slots are `[\w$]+` now, as homeNoop's were on Nov 18. The cuts and their checks are unchanged.)
   noClamp: [/const ([\w$]+)=([\w$]+)\(\),([\w$]+)=([\w$]+)\(([\w$]+),([\w$]+)\(\)\);if\(\3===\1\)return;const ([\w$]+)=([\w$]+)\.getBoundingClientRect\(\)/g, (m, q, pn, L, Lg, M) => `const ${q}=${pn}(),${L}=${M};if(${L}===${q})return;const ${m.split('const ').pop()}`],
   dragNotScaled: [/(\.clientX-[\w$]+\)\/)\(([\w$]+)\*[\w$]+\(\)\)(,[\w$]+=\([\w$]+\.clientY-[\w$]+\)\/)\(\2\*[\w$]+\(\)\)/g, '$1$2$3$2'],

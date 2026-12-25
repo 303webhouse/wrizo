@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useLayoutEffect, useReducer, useRef, useState, memo, type CSSProperties } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Fragment, Suspense, lazy, useEffect, useLayoutEffect, useReducer, useRef, useState, memo, type CSSProperties } from 'react';
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { Box, JournalEntry, StoredFace } from '../../types';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
 import { useTheme } from '../../store/theme';
@@ -46,6 +46,9 @@ import { useArriving } from '../../studio/world/arriving';
 // three at once when there is room for them, else the Map with one side, else one at a time. Nothing is saved by looking.
 //
 // NO CARD COVERS THE MAP: an opened Card stands in a side panel's place (the pop-up's own "beside" seat).
+
+// a person's road across the Map (MAPS; studio/map/follow/), loaded once she has chosen a person
+const WorldFollow = lazy(() => import('../../studio/map/follow/WorldFollow'));
 
 type Side = WorldSlot;
 const NAMES: Record<Side, DeskTermId> = { people: 'guideProjBoardTtPeople', map: 'boardKindMap', timeline: 'guideProjBoardTimeline' };
@@ -207,7 +210,10 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
   // ---- one tag (05), and how old someone was (03c): for this visit only ----
   const [tag, setTag] = useState<string | null>(null);
   const toggleTag = (x: string) => setTag((was) => (was !== null && tagKey(was) === tagKey(x) ? null : x));
-  const [aged, setAged] = useState<string | null>(null);   // the person she last opened: the Timeline says their age until she puts it away
+  const asked = (useLocation().state as { follow?: { board: string; card: string } } | null)?.follow;   // from a person's own screen, asking for their road
+  const [aged, setAged] = useState<string | null>(asked?.card ?? null);   // the person she last opened: the Timeline says their age until she puts it away
+  const chose = useRef(false);
+  if (aged !== null) chose.current = true;
   useEffect(() => {
     if (tag === null) return undefined;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('.board-popup-backdrop [role="dialog"], [data-world-menu]')) setTag(null); };
@@ -452,7 +458,7 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
         <section key="map" className="wz-world-panel wz-world-map" data-world-panel="map" aria-label={t('boardKindMap')}>
           {head('map', names, 'map', pick)}
           <div className="wz-world-canvas" data-world-body="">
-            {map && <SplitBoard key={map.id} entry={map} mapOnly quiet={quietOnMap} onTag={toggleTag} beside={seat ?? undefined} onOpenCard={(card) => press('map', map.id, card)} />}
+            {map && <SplitBoard key={map.id} entry={map} mapOnly fills={!inSplit} quiet={quietOnMap} onTag={toggleTag} beside={seat ?? undefined} onOpenCard={(card) => press('map', map.id, card)} />}
             {/* a Map with nothing on it shows its door, whether or not it has its Board yet */}
             {(!map || (!(map.strokes?.length) && liveBoxes(map.boxes).every((b) => b.kind === 'connection' || b.kind === 'board-meta'))) && <button type="button" className="wz-world-draw" data-world-first="map" onClick={drawMap}>{t('inkGroupDraw')}</button>}
             {STUDIO_GATE && <DiceDoor key={drawerId} host={dice} cardOpen={openBox?.id ?? null} zTop={4} />}
@@ -479,6 +485,8 @@ function Table({ drawerId, inSplit = false }: { drawerId: string; inSplit?: bool
         <div key="map" className="wz-world-mapcell" hidden={tier === 'narrow' && shown !== 'map'}>{panel('map', tier === 'narrow' ? ['people', 'map', 'timeline'] : ['map'], pickNarrow)}</div>,
         tier === 'wide' ? <div key="t" className="wz-world-cell">{panel('timeline', ['timeline'], () => {})}</div> : null,
       ]}
+      {width > 0 && chose.current && <Suspense fallback={null}><WorldFollow room={table} boards={boards} people={peopleBoard?.id ?? null} map={mapBoard?.id ?? null} timeline={timelineBoard?.id ?? null}
+        chosen={aged} asked={asked} onStart={() => shutRef.current()} /></Suspense>}
       {open && openBox && seat && (
         <BoardCardPopup key={`${open.card}:${stamp}`} scoped={inSplit} beside={seat}
           initialText={openBox.text ?? ''}

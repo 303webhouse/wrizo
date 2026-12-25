@@ -4,6 +4,10 @@
 // WHAT GROWS ON IT (Fable, Dec 23, 9:22 pm): every look is given her woods, marshes and streams with the ground: her kept cover where the land has one, else the land's own growing (studio/land/cover.ts, MOBILE-B's).
 import { emptyCover, grow, readCover, streamsLeft, MARSH, WOODS } from '../../land/cover';
 import { read, type Land } from '../../land/land';
+import { linesOf } from '../../land/lines';
+import { busied } from '../worlds/busy';
+import { paintScene } from '../worlds/paint/index';
+import { sceneOf } from '../worlds/scene';
 import { groundOf, reliefOf, windowOf, type GroundOpts, type Relief } from '../ground';
 import { arborPicture } from './arbor';
 import { cardPicture } from './card';
@@ -42,6 +46,16 @@ self.onmessage = (e: MessageEvent<Job>) => {
     const t0 = performance.now(), draw = DRAWS[look], land = read(held);
     if (!draw && look !== 'machina') throw new Error(`no look "${look}"`);
     if (!land) throw new Error('not a land');
+    // a star chart or a town (worlds/, MAPS): flat in every look and on her Page; no ground is worn for it
+    if (land.scene) {
+      const scene = sceneOf(land.scene), sheet = new OffscreenCanvas(w, h), ctx = sheet.getContext('2d') as unknown as CanvasRenderingContext2D;
+      if (!scene) throw new Error('not a scene');
+      paintScene(ctx, scene, w, h, { look, night, colours, page: !!page });
+      const pixels = ctx.getImageData(0, 0, w, h).data, open = page ? busied(land)! : null;
+      const plan = page && open ? planPage(page, open, linesOf(open), windowOf(w, h)) : undefined;
+      port.postMessage({ id, pixels, plan, ms: Math.round(performance.now() - t0) }, [pixels.buffer]);
+      return;
+    }
     if (relief) kept = { held, relief };
     // Machina's model (card.ts) stands its own contours up, from the heights as her land keeps them: no worn ground is made for it. Its 2D is her lines on the page, so it is asked for only standing
     if (look === 'machina') {

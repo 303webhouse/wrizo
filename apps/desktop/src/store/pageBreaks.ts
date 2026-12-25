@@ -20,6 +20,8 @@ export interface LineUnit {
   lead?: number;
   /** The part of one line's pitch below the letters that the line spacing adds: a page's LAST line may hang it into the margin (Word and LibreOffice need only the line itself to fit). */
   hang?: number;
+  /** A STANZA (the verse page): not split across two pages unless it is longer than one. */
+  keep?: boolean;
   /** The room the footnotes cited on each of its lines take at that page's foot (store/pageNotes.ts); absent: none. */
   notes?: number[];
 }
@@ -48,6 +50,8 @@ export function walkRun(units: LineUnit[], H: number = PAGE_TEXT_H, used0 = 0, s
     const foot = (k: number): number => { const f = cited(k); return f > 0 && !noted ? f + sep : f; };
     const remain = extra + (n - j) * p + foot(n - j);
     const over = u.hang ?? 0;
+    // A STANZA STAYS WHOLE: where it does not fit here but fits a page, it starts the next one
+    if (u.keep && j === 0 && used > 0 && used + remain - over > H + EPS && (u.lead ?? 0) + n * p + (cited(n) > 0 ? cited(n) + sep : 0) - over <= H + EPS) { br.push(u.base); left0.push(H - used); used = 0; noted = false; continue; }
     if (used + remain - over <= H + EPS) { used += remain; noted ||= cited(n - j) > 0; i++; j = 0; continue; }
     let k = p > 0 ? Math.floor((H - used - extra + over) / p + EPS) : 0;
     if (u.notes) { k = Math.max(0, Math.min(k, n - j)); while (k > 0 && used + extra + k * p + foot(k) - over > H + EPS) k -= 1; }

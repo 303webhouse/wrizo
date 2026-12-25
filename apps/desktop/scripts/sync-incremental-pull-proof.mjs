@@ -111,14 +111,20 @@ function makePool(migrateText) {
     async query(sql, params = []) {
       const s = norm(sql);
       const need = (t) => { if (!syncedAt.has(t)) throw new Error(`column "synced_at" of relation "${t}" does not exist`); };
-      let m = /^insert into (\w+) \(([^)]*)\) values \((.*?)\) on conflict \(id\) do update set (.*?) where \1\.user_id = excluded\.user_id and excluded\.updated_at > \1\.updated_at( and \1\.purged_at is null)?$/i.exec(s);   // drafts-integrity B added the optional purged_at guard
+      // SUPERSEDED (Dec 24, L118, FIX's account rule: a journal write also names the copy it was made on, and the row takes it only where that copy still stands), kept verbatim:
+      //>let m = /^insert into (\w+) \(([^)]*)\) values \((.*?)\) on conflict \(id\) do update set (.*?) where \1\.user_id = excluded\.user_id and excluded\.updated_at > \1\.updated_at( and \1\.purged_at is null)?$/i.exec(s);   // drafts-integrity B added the optional purged_at guard
+      // the same statement, with the account rule's clause between the newer stamp and the purge, and its one more parameter
+      let m = /^insert into (\w+) \(([^)]*)\) values \((.*?)\) on conflict \(id\) do update set (.*?) where \1\.user_id = excluded\.user_id and excluded\.updated_at > \1\.updated_at( and \(\$(\d+)::timestamptz is null or date_trunc\('milliseconds', \1\.updated_at\) = \$\6::timestamptz\))?( and \1\.purged_at is null)?$/i.exec(s);
       if (m) {
-        const [, t, colsTxt, phsTxt, setTxt] = m;
+        const [, t, colsTxt, phsTxt, setTxt, , baseAt] = m;
         if (!tables.has(t)) throw new Error(`fake pool: no model for table ${t}`);
         const cols = splitTop(colsTxt);
         const phs = splitTop(phsTxt);
         const sets = splitTop(setTxt).map((a) => { const i = a.indexOf('='); return { l: a.slice(0, i).trim(), r: a.slice(i + 1).trim() }; });
-        if (cols.length !== phs.length || cols.length !== params.length) throw new Error(`PAIRING (${t}): ${cols.length} columns / ${phs.length} placeholders / ${params.length} parameters`);
+        const more = baseAt ? 1 : 0;   // the copy it was made on: a parameter of the guard, never a column
+        if (cols.length !== phs.length || cols.length + more !== params.length) throw new Error(`PAIRING (${t}): ${cols.length} columns / ${phs.length} placeholders / ${params.length} parameters`);
+        if (baseAt && Number(baseAt) !== params.length) throw new Error(`PAIRING (${t}): the account rule reads $${baseAt} of ${params.length} parameters`);
+        const base = baseAt ? params[params.length - 1] : null;
         phs.forEach((ph, i) => { if (ph.replace(/::\w+$/, '') !== `$${i + 1}`) throw new Error(`PAIRING (${t}): placeholder ${i + 1} reads "${ph}"`); });
         if (cols.includes('synced_at')) throw new Error(`SERVER STAMP (${t}): synced_at appears in the insert column list - it must never be a parameter`);
         const stamp = pool.clock();                       // now() = the START of the writing statement
@@ -137,9 +143,9 @@ function makePool(migrateText) {
         if (pool.gate && t === 'journal_entries') { const g = pool.gate; pool.gate = null; await g; }
         const store = tables.get(t);
         const ex = store.get(row.id);
-        if (!ex) { store.set(row.id, row); return { rows: [] }; }
+        if (!ex) { store.set(row.id, row); return { rows: [], rowCount: 1 }; }
         // LAST-WRITER-WINS on the CLIENT-stamped updated_at - the guard in the SQL's own WHERE.
-        if (ex.user_id === row.user_id && String(row.updated_at) > String(ex.updated_at)) {
+        if (ex.user_id === row.user_id && String(row.updated_at) > String(ex.updated_at) && (base == null || Date.parse(ex.updated_at) === Date.parse(base))) {
           for (const { l, r } of sets) {
             if (r === 'now()') ex[l] = stamp;
             else if (OLD_CLIENT_GUARD.test(r)) ex[l] = row[l] == null ? ex[l] : row[l];   // CONNECTOR-B: a sender that does not speak page_links (null / jsonb null) keeps what is stored
@@ -147,9 +153,13 @@ function makePool(migrateText) {
             else if (TUTOR_GUARD.test(r)) ex[l] = row[l] == null ? ex[l] : row[l];   // the Tutor column's guard: a sender that does not speak tutor (SQL NULL) keeps what is stored
             else ex[l] = row[r.replace('excluded.', '')];
           }
+          return { rows: [], rowCount: 1 };
         }
-        return { rows: [] };
+        return { rows: [], rowCount: 0 };
       }
+      // the account rule's refusal reads the row that stands, to send it back; and an accepted write's new words are counted on the account
+      if (/^select \* from journal_entries where id = \$1 and user_id = \$2 and purged_at is null$/i.test(s)) { const r = tables.get('journal_entries').get(params[0]); return { rows: r && r.user_id === params[1] && r.purged_at == null ? [JSON.parse(JSON.stringify(r))] : [] }; }
+      if (/^update users set words_written = coalesce\(words_written, 0\) \+ \$2 where id = \$1$/i.test(s)) return { rows: [], rowCount: 1 };
       if (/^select now\(\) as t$/i.test(s)) return { rows: [{ t: new Date(pool.clock()) }] };   // Postgres's own clock, as node-pg returns it
       m = /^select \* from (\w+) where user_id = \$1 and \(\$2::timestamptz is null or (\w+) > \$2(?:::timestamptz)?( - \(\$3::int \* interval '1 millisecond'\))?\)$/i.exec(s);
       if (m) {

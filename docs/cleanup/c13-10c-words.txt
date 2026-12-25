@@ -180,3 +180,12 @@ tutorDisclosureBodyV4@none=Nothing leaves your desk unasked. An ask sends your w
 tutorDisclosureBodyV4@plateau=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
 tutorDisclosureBodyV4@flux=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
 tutorDisclosureBodyV4@machina=Nothing leaves your desk unasked. An ask sends your words, these Pages' recent changes, and your Facts. A counsel that reads more names it on its button, and sends only that, only when pressed.
+# Dec 24 (Fable, 1:29 pm): American spelling in every word she reads.
+pageSetupNumbersPlacementBottomCenter@none=Bottom center
+pageSetupNumbersPlacementBottomCenter@plateau=Bottom center
+pageSetupNumbersPlacementBottomCenter@flux=Bottom center
+pageSetupNumbersPlacementBottomCenter@machina=Bottom center
+draftAlignCenter@none=Align center
+draftAlignCenter@plateau=Align center
+draftAlignCenter@flux=Align center
+draftAlignCenter@machina=Align center

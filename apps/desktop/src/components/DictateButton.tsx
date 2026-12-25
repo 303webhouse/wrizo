@@ -4,13 +4,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { availability, getPack, listen, speechLang, type Availability, type Listener } from '../store/dictate';
 
-export interface DictateWords { name: string; listening: string; hearing: string; pack: string; get: string; close: string }
+export interface DictateWords { name: string; listening: string; hearing: string; pack: string; get: string; close: string; getting: string; failed: string }
+
+/** a computer whose browser cannot listen on the machine: Settings says why Free Write has no microphone (a phone's keyboard has its own, so nothing is said there) */
+export function useNoDictate(): boolean {
+  const [none, setNone] = useState(false);
+  useEffect(() => {
+    let live = true;
+    if (!window.matchMedia?.('(pointer: coarse)').matches) void availability(speechLang()).then((a) => { if (live) setNone(a === 'none'); });
+    return () => { live = false; };
+  }, []);
+  return none;
+}
 
 export default function DictateButton({ words, asWord, onPhrase }: { words: DictateWords; /** Nomad says the word until Nick draws the sign */ asWord: boolean; onPhrase: (phrase: string) => void }) {
   const [can, setCan] = useState<Availability>('none');
   const [ask, setAsk] = useState(false);
   const [on, setOn] = useState(false);
   const [hearing, setHearing] = useState('');
+  const [failed, setFailed] = useState(false);   // the speech pack did not come down: said, until she presses again
+  const getting = useRef(false);
   const listener = useRef<Listener | null>(null);
   const phrase = useRef(onPhrase);
   phrase.current = onPhrase;
@@ -38,12 +51,24 @@ export default function DictateButton({ words, asWord, onPhrase }: { words: Dict
   const press = () => {
     if (on) { stop(); return; }
     if (can === 'available') { start(); return; }
+    if (failed) { get(); return; }   // she has said yes to the pack already
     setAsk((was) => !was);
   };
   const get = () => {
-    setAsk(false); setCan('downloading');
-    void getPack(lang).then(async (ok) => { const a = await availability(lang); setCan(a); if (ok && a === 'available') start(); });
+    setAsk(false); setFailed(false); setCan('downloading'); getting.current = true;
+    void getPack(lang).then(async (ok) => {
+      const a = await availability(lang);
+      getting.current = false; setCan(a);
+      if (ok && a === 'available') start(); else if (a !== 'available') setFailed(true);
+    });
   };
+  // a pack already on its way when the page opens (asked for in another window): looked at again until it is here
+  useEffect(() => {
+    if (can !== 'downloading' || getting.current) return undefined;
+    const look = window.setInterval(() => { void availability(lang).then((a) => { if (a !== 'downloading') setCan(a); }); }, 2000);
+    return () => window.clearInterval(look);
+  }, [can, lang]);
+  const note = can === 'downloading' ? words.getting : failed && !on ? words.failed : '';
   if (can === 'none') return null;
   return (
     <div className="wz-dictate" data-dictate={on ? 'on' : 'off'}>
@@ -63,7 +88,8 @@ export default function DictateButton({ words, asWord, onPhrase }: { words: Dict
         )}
       </button>
       {on && <span className="wz-dictate-hearing" data-dictate-hearing="">{hearing ? `${words.hearing} ${hearing}` : words.listening}</span>}
-      <span role="status" className="wz-dictate-status">{on ? words.listening : ''}</span>
+      {!on && note && <span className="wz-dictate-hearing" data-dictate-note="">{note}</span>}
+      <span role="status" className="wz-dictate-status">{on ? words.listening : note}</span>
     </div>
   );
 }

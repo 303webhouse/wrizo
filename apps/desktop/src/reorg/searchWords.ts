@@ -105,7 +105,7 @@ export const DECK_SEARCH: Readonly<Record<string, readonly string[]>> = {
   "literature-map": ["lit review", "themes", "sources", "synthesis"],
   "narrow-my-question": ["research question", "topic", "narrow down", "focus", "choosing a topic"],
   "pitch-story": ["pitch", "presentation", "elevator pitch", "investors"],
-  "logic-model": ["theory of change", "inputs outputs outcomes", "programme plan", "evaluation"],
+  "logic-model": ["theory of change", "inputs outputs outcomes", "programme plan", "program plan", "evaluation"],
   "interview-notes": ["interviews", "sources", "quotes", "reporting"],
   "memory-map": ["memories", "memoir", "remembering", "life events"],
   // THE SECOND WAVE (Dec 1; load-sheet-wave-2.md section 4.2, copied by script)
@@ -149,6 +149,14 @@ export const VISUAL_SEARCH: Readonly<Record<string, readonly string[]>> = {
   "visual-beats": ["beats"],
   "visual-dummy": ["dummy", "picture book", "page turns"],
   "visual-spread": ["double page"],
+  "visual-ekonte": ["e-konte", "ekonte", "anime", "storyboard", "cuts"],
+  "visual-chart": ["chart", "graph", "data visualization", "sketch"],
+  "visual-graphic": ["infographic", "layout", "figure", "data journalism"],
+  "visual-loop": ["game loop", "core loop", "game design", "loops"],
+  "visual-splash": ["splash", "splash page", "strips", "panels"],
+  "visual-manga": ["manga", "right to left", "japanese comic"],
+  "visual-yonkoma": ["yonkoma", "4koma", "four panel", "gag strip"],
+  "visual-scroll": ["webtoon", "vertical comic", "scroll", "webcomic"],
 };
 
 const TABLE: Record<SearchKind, Readonly<Record<string, readonly string[]>>> = { preset: PRESET_SEARCH, structure: STRUCTURE_SEARCH, deck: DECK_SEARCH };

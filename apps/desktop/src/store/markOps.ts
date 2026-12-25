@@ -96,7 +96,9 @@ export function restoreAfterReplace(before: readonly Stored[], now: readonly Sto
 /** Her words put on the mark `id` (a plain highlight becomes a Comment; empty words make it a plain highlight again). The key is ABSENT when there are none, as the engine writes it. Nothing when the words are what they were or the mark is not there. No act: the box records ONE act for a burst of typing (`noteAct`). */
 export function setNote(text: string, marks: readonly Stored[], id: string, note: string, at: string): Pressed {
   const was = marks.find((m): m is Mark => m.id === id && isLive(m));
-  const next = note.slice(0, NOTE_CAP);
+  const typed = note.slice(0, NOTE_CAP);
+  // two wordings kept together are longer than one typed: she may shorten them without losing the rest, but not grow them
+  const long = was?.note?.length ?? 0, next = long > NOTE_CAP ? note.slice(0, long) : typed;
   if (!was || (was.note ?? '') === next) return { marks: marks as Stored[], placed: locate(text, marks), act: null, id };
   const now: Mark = { ...was, at };
   if (next === '') delete now.note; else now.note = next;

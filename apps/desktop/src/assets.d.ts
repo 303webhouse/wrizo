@@ -9,3 +9,7 @@ declare module '*.woff?url' {
   const src: string;
   export default src;
 }
+declare module '*.bin?url' {
+  const url: string;
+  export default url;
+}

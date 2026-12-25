@@ -1,6 +1,8 @@
 // A DRAWING ON A CANVAS, KEPT (TUTOR-B; Fable, Dec 23: "kept as a picture so a pan costs nothing"). The only part of the map that touches the screen's tools; nothing on a screen asks for it yet.
 import { hold, type Land } from '../land/land';
 import { drawLand, type Drawing, type Look, type Pt } from './draw';
+import { surveyOn } from './worlds/paint/survey';
+import { sceneOf } from './worlds/scene';
 
 function trace(ctx: CanvasRenderingContext2D, paths: Pt[][], closed: boolean): void {
   ctx.beginPath();
@@ -21,6 +23,10 @@ export function paint(ctx: CanvasRenderingContext2D, drawing: Drawing): void {
       // streams lie over one another where they join, so each is filled as it is; every other fill cuts its holes
       if (layer.name === 'streams') for (const one of layer.paths ?? []) { trace(ctx, [one], true); ctx.fill(); }
       else { trace(ctx, layer.paths ?? [], true); ctx.fill(layer.name === 'trees' ? 'nonzero' : 'evenodd'); }
+    } else if (layer.what === 'own') {
+      // a star chart or a town (MAPS): its own lines, all in the one colour where a look asks that (Arbor's first lines)
+      const scene = sceneOf(layer.scene ?? '');
+      if (scene) surveyOn(ctx, scene, drawing.w, drawing.h, !!layer.night, layer.color || undefined);
     } else { trace(ctx, layer.paths ?? [], false); ctx.stroke(); }
     ctx.restore();
   }

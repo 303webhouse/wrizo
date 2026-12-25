@@ -62,7 +62,9 @@ for (const f of ['api.ts', 'markRuns.ts', 'sync.ts', 'storageHealth.ts', 'client
 if (fs.existsSync(path.join(SRC, 'guestState.ts'))) transpile('guestState.ts', local);
 fs.writeFileSync(path.join(dir, 'persistence.mjs'), ['export function getDirtyRecords() { return { projects: [], storyPlans: [], sessions: [], drafts: [], journalEntries: [], drawers: [] }; }', 'export function markClean() {}',
   'export function applyRemoteRecords() {}', 'export function applyAcknowledgedPurged() {}', 'export function markAllJournalEntriesDirty() {}', 'export function getJournalEntries() { return []; }', 'export function getSystemKind() { return undefined; }'].join('\n'));
-fs.writeFileSync(path.join(dir, 'syncBase.mjs'), 'export function dropSyncBase() {} export function getSyncBase() { return null; } export function setBoardBase() {} export function setSyncBase() {}');
+// PARKED, verbatim: fs.writeFileSync(path.join(dir, 'syncBase.mjs'), 'export function dropSyncBase() {} export function getSyncBase() { return null; } export function setBoardBase() {} export function setSyncBase() {}');
+// SUCCESSOR (FIX, Dec 24, storage step 2): store/sync.ts also tells this file how far it has read
+fs.writeFileSync(path.join(dir, 'syncBase.mjs'), 'export function dropSyncBase() {} export function getSyncBase() { return null; } export function setBoardBase() {} export function setSyncBase() {} export function noteCursor() {} export function noteStamp() {} export async function storedStamps() { return new Map(); }');   // (and the stamps the account rule keeps, Dec 24)
 fs.writeFileSync(path.join(dir, 'entryText.mjs'), 'export function boardName(t, f) { return f; }');
 
 const store = new Map();

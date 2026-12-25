@@ -187,6 +187,41 @@ const notesBypass = (raw) => {
   if (/purge(?:Entry|Project|Drawer)?\(/.test(text)) bad.push('notesImport.ts purges');
   return bad;
 };
+// Board This Scene (PRESETS-B; Fable, Dec 24): the Undo of a press that made a Storyboard sends that new Board, and only that, to the Trash; it purges nothing
+const sceneBypass = (raw) => {
+  const text = live(noCR(raw));
+  const bad = [];
+  const calls = text.split('\n').filter((l) => /softDeleteEntry\(/.test(l) && !/^\s*import\b/.test(l));
+  const a = text.indexOf('export function unboardScene('), e = text.indexOf('\n}\n', a), un = a < 0 || e < 0 ? null : text.slice(a, e);
+  if (calls.length !== 1) bad.push('softDeleteEntry calls in sceneBoard.ts: ' + calls.length);
+  if (!un) { bad.push('unboardScene not found'); return bad; }
+  if (!/if \(done\.made\) \{ softDeleteEntry\(done\.boardId\); return true; \}/.test(un)) bad.push('unboardScene does not take back the Board the press made, and only that');
+  if (/purge(?:Entry|Project|Drawer)?\(/.test(text)) bad.push('sceneBoard.ts purges');
+  return bad;
+};
+// File It (TUTOR-B; Fable, Dec 24): the Undo of a filing sends the Boards that press made, and only those, to the Trash; the Cards it put on a Board of hers go to that Board's own stash. It purges nothing
+const fileBypass = (raw) => {
+  const text = live(noCR(raw));
+  const bad = [];
+  const calls = text.split('\n').filter((l) => /softDeleteEntry\(/.test(l) && !/^\s*import\b/.test(l));
+  if (calls.length !== 1) bad.push('softDeleteEntry calls in fileIt.ts: ' + calls.length);
+  if (!/undo: \(\) => \{ for \(const p of parts\) \{ if \(p\.made\) softDeleteEntry\(p\.boardId\); else stashDeletedBoxes\(p\.boardId, p\.ids\); \} \}/.test(text)) bad.push('File It\'s undo does not take back the Boards the press made, and only those');
+  if (/purge(?:Entry|Project|Drawer)?\(/.test(text)) bad.push('fileIt.ts purges');
+  return bad;
+};
+// IMPORT A DRAFT OPENS A FILE, ITS ONE BYPASS (EXPORT, Dec 24): the Undo of the import takes back what it made and only that: the Sections to the Trash, and the Doc when the import made it. It purges nothing
+const importBypass = (raw) => {
+  const text = live(noCR(raw));
+  const bad = [];
+  const calls = text.split('\n').filter((l) => /softDeleteEntry\(/.test(l) && !/^\s*import\b/.test(l));
+  const a = text.indexOf('export async function undoFile('), e = text.indexOf('\n}\n', a), un = a < 0 || e < 0 ? null : text.slice(a, e);
+  if (calls.length !== 1) bad.push('softDeleteEntry calls in importFile/make.ts: ' + calls.length);
+  if (!un) { bad.push('undoFile not found'); return bad; }
+  if (!/for \(const id of made\.entryIds\) softDeleteEntry\(id\);/.test(un)) bad.push('undoFile does not take back what the import made, and only that');
+  if (!/if \(made\.newProject\) softDeleteProject\(made\.projectId\);/.test(un)) bad.push('undoFile does not leave a Doc the import did not make');
+  if (/purge(?:Entry|Project|Drawer)?\(/.test(text)) bad.push('importFile/make.ts purges');
+  return bad;
+};
 {
   const be = noCR(srcText(SRC, 'components/BoardEditor.tsx'));   // #13 step 10g: the module and its parts, joined
   const app = noCR(fs.readFileSync(path.join(SRC, 'App.tsx'), 'utf8'));
@@ -196,7 +231,13 @@ const notesBypass = (raw) => {
   //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:'));   // (Session to Story's one call is read by storyBypass)
   // PARKED (the L114 pair, Fable, Dec 24: Import a Folder of Notes adds one named bypass, notesBypass above). The line as it stood, verbatim:
   //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:'));   // (their one call each is read by storyBypass and meetBypass)
-  bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:'));   // (their one call each is read by storyBypass, meetBypass and notesBypass)
+  // PARKED (L116, Fable, Dec 24: Board This Scene adds one named bypass, sceneBypass above). The line as it stood, verbatim:
+  //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:'));   // (their one call each is read by storyBypass, meetBypass and notesBypass)
+  // PARKED (L117, Fable, Dec 24: File It adds one named bypass, fileBypass above). The line as it stood, verbatim:
+  //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:') && !x.startsWith('store/sceneBoard.ts:'));   // (their one call each is read by storyBypass, meetBypass, notesBypass and sceneBypass)
+  // PARKED (EXPORT, Dec 24: Import a Draft opens a file adds one named bypass, importBypass above). The line as it stood, verbatim:
+  //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:') && !x.startsWith('store/sceneBoard.ts:') && !x.startsWith('store/fileIt.ts:'));   // (their one call each is read by storyBypass, meetBypass, notesBypass, sceneBypass and fileBypass)
+  bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:') && !x.startsWith('store/sceneBoard.ts:') && !x.startsWith('store/fileIt.ts:') && !x.startsWith('store/importFile/make.ts:'));   // (their one call each is read by storyBypass, meetBypass, notesBypass, sceneBypass, fileBypass and importBypass)
   const ds = noCR(fs.readFileSync(path.join(SRC, 'store/deleteSeams.ts'), 'utf8'));
   const seamBad = bad.filter((x) => x.startsWith('store/deleteSeams.ts:'));
   const seamGated = /softAll: \(\) => \{\n\s*gate\(\);/.test(ds) && (live(ds).match(/softDeleteEntry\(/g) || []).length === 1 && /if \(!isDestructiveUnlocked\(\)\) throw/.test(ds);
@@ -223,8 +264,37 @@ const notesBypass = (raw) => {
   const notesBad = bad.filter((x) => x.startsWith('store/notesImport.ts:'));
   const NOTES_RAW = noCR(fs.readFileSync(path.join(SRC, 'store/notesImport.ts'), 'utf8'));
   const notesReal = notesBypass(NOTES_RAW);
-  ok('S1 [notes successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except SIX named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts and undoNotes in store/notesImport.ts (each of the last three is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the import purges nothing)',
-    seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && bad.length === 4 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal }));
+  const sceneBad = bad.filter((x) => x.startsWith('store/sceneBoard.ts:'));
+  const SCENE_RAW = noCR(fs.readFileSync(path.join(SRC, 'store/sceneBoard.ts'), 'utf8'));
+  const sceneReal = sceneBypass(SCENE_RAW);
+  // PARKED (L116, Fable, Dec 24: a seventh named bypass, the Undo of Board This Scene). The original, verbatim:
+  //>ok('S1 [notes successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except SIX named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts and undoNotes in store/notesImport.ts (each of the last three is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the import purges nothing)',
+  //>seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && bad.length === 4 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal }));
+  const fileBad = bad.filter((x) => x.startsWith('store/fileIt.ts:'));
+  const FILE_RAW = noCR(fs.readFileSync(path.join(SRC, 'store/fileIt.ts'), 'utf8'));
+  const fileReal = fileBypass(FILE_RAW);
+  const importBad = bad.filter((x) => x.startsWith('store/importFile/make.ts:'));
+  const IMPORT_RAW = noCR(fs.readFileSync(path.join(SRC, 'store/importFile/make.ts'), 'utf8'));
+  const importReal = importBypass(IMPORT_RAW);
+  // PARKED (L117, Fable, Dec 24: an eighth named bypass, the Undo of File It). The original, verbatim:
+  //>ok('S1 [scene successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except SEVEN named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts, undoNotes in store/notesImport.ts and unboardScene in store/sceneBoard.ts (each of the last four is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the last two purge nothing)',
+  //>seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && sceneBad.length === 1 && bad.length === 5 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0 && sceneReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal, sceneReal }));
+  // PARKED (EXPORT, Dec 24: a ninth named bypass, the Undo of Import a Draft). The original, verbatim:
+  //>ok('S1 [file successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except EIGHT named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts, undoNotes in store/notesImport.ts, unboardScene in store/sceneBoard.ts and the undo File It answers with in store/fileIt.ts (each of the last five is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the last three purge nothing)',
+  //>seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && sceneBad.length === 1 && fileBad.length === 1 && bad.length === 6 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0 && sceneReal.length === 0 && fileReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal, sceneReal, fileReal }));
+  ok('S1 [import successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except NINE named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts, undoNotes in store/notesImport.ts, unboardScene in store/sceneBoard.ts, the undo File It answers with in store/fileIt.ts and undoFile in store/importFile/make.ts (each of the last six is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the last four purge nothing)',
+    seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && sceneBad.length === 1 && fileBad.length === 1 && importBad.length === 1 && bad.length === 7 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0 && sceneReal.length === 0 && fileReal.length === 0 && importReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal, sceneReal, fileReal, importReal }));
+  const im = (name, fn) => { const m = fn(IMPORT_RAW); const r = m !== IMPORT_RAW ? importBypass(m) : null; ok('S1 (import mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== IMPORT_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== IMPORT_RAW, problems: r })); };
+  im('a second delete in the file', (t) => t + '\nfunction sneak(id: string) { softDeleteEntry(id); }\n');
+  im('Undo that takes back more than the import made', (t) => t.replace('for (const id of made.entryIds) softDeleteEntry(id);', 'for (const id of getJournalEntries().map((e) => e.id)) softDeleteEntry(id);'));
+  im('Undo that trashes a Doc she already had', (t) => t.replace('if (made.newProject) softDeleteProject(made.projectId);', 'softDeleteProject(made.projectId);'));
+  im('an Undo that purges', (t) => t.replace('if (made.newProject) softDeleteProject(made.projectId);', 'if (made.newProject) purgeProject(made.projectId);'));
+  const fm = (name, fn) => { const m = fn(FILE_RAW); const r = m !== FILE_RAW ? fileBypass(m) : null; ok('S1 (file mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== FILE_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== FILE_RAW, problems: r })); };
+  fm('a second delete in the file', (t) => t + '\nfunction sneak(id: string) { softDeleteEntry(id); }\n');
+  fm('Undo that trashes a Board she already had', (t) => t.replace('if (p.made) softDeleteEntry(p.boardId);', 'if (p.boardId) softDeleteEntry(p.boardId);'));
+  const bm = (name, fn) => { const m = fn(SCENE_RAW); const r = m !== SCENE_RAW ? sceneBypass(m) : null; ok('S1 (scene mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== SCENE_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== SCENE_RAW, problems: r })); };
+  bm('a second delete in the file', (t) => t + '\nfunction sneak(id: string) { softDeleteEntry(id); }\n');
+  bm('Undo that trashes an old Storyboard too', (t) => t.replace('if (done.made) { softDeleteEntry(done.boardId); return true; }', 'if (done.boardId) { softDeleteEntry(done.boardId); return true; }'));
   const nm = (name, fn) => { const m = fn(NOTES_RAW); const r = m !== NOTES_RAW ? notesBypass(m) : null; ok('S1 (notes mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== NOTES_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== NOTES_RAW, problems: r })); };
   nm('a second delete in the file', (t) => t + '\nfunction sneak(id: string) { softDeleteEntry(id); }\n');
   nm('Undo that takes back more than the import made', (t) => t.replace('for (const id of made.entryIds) softDeleteEntry(id);', 'for (const id of getJournalEntries().map((e) => e.id)) softDeleteEntry(id);'));
@@ -251,14 +321,18 @@ const notesBypass = (raw) => {
   // pm('joinPart deleting the Part BEFORE the words are saved onto the Part above (successor)', (t) => t.replace("  saveJournalEntry({ ...aboveE, text: joined });\n  if (between) between();\n  softDeleteEntry(partId);", () => "  softDeleteEntry(partId);\n  saveJournalEntry({ ...aboveE, text: joined });\n  if (between) between();"));
   // SUPERSEDED (Dec 23, INK's Marks tip 0: a join and an Undo of a split save the Section's marks with its words; the order guarded, save BEFORE delete, is unchanged), kept verbatim:
   //>pm('joinPart deleting the Part BEFORE the words are saved onto the Part above (successor 2)', (t) => t.replace("  else saveJournalEntry({ ...aboveE, text: joined });\n  if (between) between();\n  softDeleteEntry(partId);", () => "  softDeleteEntry(partId);\n  if (between) between();\n  if (!script) saveJournalEntry({ ...aboveE, text: joined });"));
-  pm('joinPart deleting the Part BEFORE the words are saved onto the Part above (successor 3)', (t) => t.replace("  else saveJournalEntry({ ...aboveE, text: joined, ...marksPatch(aboveE.pageSettings, joinedMarks) });\n  if (between) between();\n  softDeleteEntry(partId);", () => "  softDeleteEntry(partId);\n  if (between) between();\n  if (!script) saveJournalEntry({ ...aboveE, text: joined, ...marksPatch(aboveE.pageSettings, joinedMarks) });"));
+  // SUPERSEDED (Dec 24, L118, Track Changes: a join and an Undo of a split also save the kept copy beside the words; the order guarded, save BEFORE delete, is unchanged), kept verbatim:
+  //>pm('joinPart deleting the Part BEFORE the words are saved onto the Part above (successor 3)', (t) => t.replace("  else saveJournalEntry({ ...aboveE, text: joined, ...marksPatch(aboveE.pageSettings, joinedMarks) });\n  if (between) between();\n  softDeleteEntry(partId);", () => "  softDeleteEntry(partId);\n  if (between) between();\n  if (!script) saveJournalEntry({ ...aboveE, text: joined, ...marksPatch(aboveE.pageSettings, joinedMarks) });"));
+  pm('joinPart deleting the Part BEFORE the words are saved onto the Part above (successor 4)', (t) => t.replace("  else saveJournalEntry({ ...aboveE, text: joined, ...marksPatch(aboveE.pageSettings, joinedMarks) });\n  if (!script) keepTrack(aboveE.id, joinTrack(aboveE.pageSettings, above, me.pageSettings, below, (x, y) => joinWithNotes(x, y, joinText)));\n  if (between) between();\n  softDeleteEntry(partId);", () => "  softDeleteEntry(partId);\n  if (between) between();\n  if (!script) saveJournalEntry({ ...aboveE, text: joined, ...marksPatch(aboveE.pageSettings, joinedMarks) });\n  if (!script) keepTrack(aboveE.id, joinTrack(aboveE.pageSettings, above, me.pageSettings, below, (x, y) => joinWithNotes(x, y, joinText)));"));
   // SUPERSEDED (Nov 21, footnotes: undoSplit now joins through joinWithNotes, so the anchor no longer landed), kept verbatim:
   //   pm('undoSplit deleting the tail BEFORE the words go back into the source', (t) => t.replace("  saveJournalEntry({ ...src, text: t.whole ?? joinText(t.head, t.tail) });\n  softDeleteEntry(t.tailId);", () => "  softDeleteEntry(t.tailId);\n  saveJournalEntry({ ...src, text: t.whole ?? joinText(t.head, t.tail) });"));
   // SUPERSEDED (Nov 30, SCRIPT batch 3 item 15: joinPart and undoSplit each have one delete for prose and screenplay, so prose's save sits in the branch beside the screenplay's; the order guarded, save BEFORE delete, is unchanged), kept verbatim:
   // pm('undoSplit deleting the tail BEFORE the words go back into the source (successor)', (t) => t.replace("  saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText) });\n  softDeleteEntry(t.tailId);", () => "  softDeleteEntry(t.tailId);\n  saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText) });"));
   // SUPERSEDED (Dec 23, INK's Marks tip 0: a join and an Undo of a split save the Section's marks with its words; the order guarded, save BEFORE delete, is unchanged), kept verbatim:
   //>pm('undoSplit deleting the tail BEFORE the words go back into the source (successor 2)', (t) => t.replace("    saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText) });\n  }\n  softDeleteEntry(t.tailId);", () => "    softDeleteEntry(t.tailId);\n    saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText) });\n  }"));
-  pm('undoSplit deleting the tail BEFORE the words go back into the source (successor 3)', (t) => t.replace("    saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText), ...marksPatch(src.pageSettings, joinSectionMarks(t.head, marksOfSettings(src.pageSettings), marksOfSettings(tail.pageSettings), '')) });\n  }\n  softDeleteEntry(t.tailId);", () => "    softDeleteEntry(t.tailId);\n    saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText), ...marksPatch(src.pageSettings, joinSectionMarks(t.head, marksOfSettings(src.pageSettings), marksOfSettings(tail.pageSettings), '')) });\n  }"));
+  // SUPERSEDED (Dec 24, L118, Track Changes: a join and an Undo of a split also save the kept copy beside the words; the order guarded, save BEFORE delete, is unchanged), kept verbatim:
+  //>pm('undoSplit deleting the tail BEFORE the words go back into the source (successor 3)', (t) => t.replace("    saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText), ...marksPatch(src.pageSettings, joinSectionMarks(t.head, marksOfSettings(src.pageSettings), marksOfSettings(tail.pageSettings), '')) });\n  }\n  softDeleteEntry(t.tailId);", () => "    softDeleteEntry(t.tailId);\n    saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText), ...marksPatch(src.pageSettings, joinSectionMarks(t.head, marksOfSettings(src.pageSettings), marksOfSettings(tail.pageSettings), '')) });\n  }"));
+  pm('undoSplit deleting the tail BEFORE the words go back into the source (successor 4)', (t) => t.replace("    saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText), ...marksPatch(src.pageSettings, joinSectionMarks(t.head, marksOfSettings(src.pageSettings), marksOfSettings(tail.pageSettings), '')) });\n    keepTrack(t.sourceId, joinTrack(src.pageSettings, t.head, tail.pageSettings, t.tail, (x, y) => joinWithNotes(x, y, joinText)));\n  }\n  softDeleteEntry(t.tailId);", () => "    softDeleteEntry(t.tailId);\n    saveJournalEntry({ ...src, text: t.whole ?? joinWithNotes(t.head, t.tail, joinText), ...marksPatch(src.pageSettings, joinSectionMarks(t.head, marksOfSettings(src.pageSettings), marksOfSettings(tail.pageSettings), '')) });\n    keepTrack(t.sourceId, joinTrack(src.pageSettings, t.head, tail.pageSettings, t.tail, (x, y) => joinWithNotes(x, y, joinText)));\n  }"));
   pm('joinPart no longer refusing a Part that carries ink, cards, links or a Tutor thread', (t) => t.replace("  if (carriesMore(me)) return { ok: false, reason: 'carries' };\n", () => ''));
   pm('undoSplit deleting the tail although a half changed', (t) => t.replace('if (!src || !tail || src.text !== t.head || tail.text !== t.tail) return false;', () => 'if (!src || !tail) return false;'));
   // a raw call anywhere ELSE is the gate rule's: a Parts-layer sibling file calling softDeleteEntry must be RED even though parts.ts is skipped

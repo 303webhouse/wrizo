@@ -148,7 +148,13 @@ await withHarness(async (app) => {
 
   // a save that cannot finish: storage refuses her Pages' rows
   await open('plateau', 'bd-0');
-  await ev(`(() => { const own = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === '${ROWS}') throw new DOMException('full', 'QuotaExceededError'); return own.call(this, k, v); }; return true; })()`);
+  // PARKED (Fable, Dec 24: storage step 2, her rows are in the device database; refusing the old key refused nothing). Was, verbatim:
+  //  await ev(`(() => { const own = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === '${ROWS}') throw new DOMException('full', 'QuotaExceededError'); return own.call(this, k, v); }; return true; })()`);
+  // the database refuses her Pages' rows, and the small store refuses the note of them kept meanwhile (the journal ahead of the write)
+  app.refuses = true;
+  await ev(`(() => { const put = IDBObjectStore.prototype.put, own = Storage.prototype.setItem, full = () => { throw new DOMException('full', 'QuotaExceededError'); };
+    IDBObjectStore.prototype.put = function (...a) { return this.name === 'journalEntries' ? full() : put.apply(this, a); };
+    Storage.prototype.setItem = function (k, v) { return k === '${ROWS}' || String(k).startsWith('wrizo-waj:') ? full() : own.call(this, k, v); }; return true; })()`);
   await typeAtEnd(' marmalade');
   const had = await breakPart('front');
   await until("document.querySelector('[data-part-failed=\"front\"]')", 4000);

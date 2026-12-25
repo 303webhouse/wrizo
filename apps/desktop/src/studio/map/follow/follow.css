@@ -1,0 +1,58 @@
+/* FOLLOW A PERSON (MAPS; Fable, Dec 24). A dotted road in the map look's ink; a second, third and fourth person each in a colour of their own from the look's set (--f1 to --f4). --fp is the paper that
+   keeps a dot, a number or a name readable over the land. A look with no land of its own to match takes the theme's live ink and paper. */
+.wz-follow-road, .wz-follow-stops{ position:absolute; left:0; top:0; overflow:visible; pointer-events:none; --f1:var(--ink-on-paper); --f2:#3D87AD; --f3:#B06A33; --f4:#6E9450; --fp:var(--paper); }
+.wz-follow-road{ z-index:0; }
+.wz-follow-stops{ z-index:60; }
+.wz-follow-road[data-look='ink'], .wz-follow-stops[data-look='ink']{ --f1:#6B2A1C; --f2:#1E4A66; --f3:#3F5E2E; --f4:#6B2A5E; --fp:#F3EAD6; }
+.wz-follow-road[data-look='chart'], .wz-follow-stops[data-look='chart']{ --f1:#1F2428; --f2:#A23468; --f3:#1F6A8A; --f4:#8A5A12; --fp:#F6F4EA; }
+.wz-follow-road[data-look='hex'], .wz-follow-stops[data-look='hex']{ --f1:#8E2F1F; --f2:#1F5C72; --f3:#2C2A24; --f4:#6E4A0E; --fp:#F1EAD6; }
+.wz-follow-road[data-look='arbor'], .wz-follow-stops[data-look='arbor']{ --f1:#4E1F14; --f2:#22474F; --f3:#1D2E1C; --f4:#5A3A0C; --fp:#EFE4CB; }
+.wz-follow-road[data-look='flux'], .wz-follow-stops[data-look='flux']{ --f1:#FFC46B; --f2:#FF8AC2; --f3:#7FF0CB; --f4:#E8F6FF; --fp:#0A1420; }
+.wz-follow-road[data-look='sand'], .wz-follow-stops[data-look='sand']{ --f1:#5A3413; --f2:#1F5A66; --f3:#7A2416; --f4:#3F4E1E; --fp:#FAF1D8; }
+.wz-follow-road[data-look='sand'][data-night], .wz-follow-stops[data-look='sand'][data-night]{ --f1:#F29B82; --f2:#8FD3DA; --f3:#F4CF8A; --f4:#C5D8A0; --fp:#190809; }
+.wz-follow-road [data-n='1'], .wz-follow-stops [data-n='1']{ --fc:var(--f1); }
+.wz-follow-road [data-n='2'], .wz-follow-stops [data-n='2']{ --fc:var(--f2); }
+.wz-follow-road [data-n='3'], .wz-follow-stops [data-n='3']{ --fc:var(--f3); }
+.wz-follow-road [data-n='4'], .wz-follow-stops [data-n='4']{ --fc:var(--f4); }
+.wz-follow-leg{ fill:none; stroke:var(--fc); stroke-linecap:round; }
+.wz-follow-halo{ fill:none; stroke:var(--fp); stroke-linecap:round; opacity:.85; }
+[data-square] .wz-follow-leg, [data-square] .wz-follow-halo{ stroke-linecap:square; }
+.wz-follow-reveal{ fill:none; stroke:#fff; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; animation:wz-follow-draw .95s linear forwards; }
+@keyframes wz-follow-draw{ to{ stroke-dashoffset:0; } }
+.wz-follow-ring{ fill:none; stroke:var(--fc); pointer-events:visibleStroke; }
+.wz-follow-badge rect{ fill:var(--fc); pointer-events:visiblePainted; }
+.wz-follow-badge text{ fill:var(--fp); font-weight:700; }
+.wz-follow-name text{ fill:var(--fc); font-weight:700; }
+.wz-follow-name .wz-follow-under{ fill:var(--fp); }
+.wz-follow-stops g[data-lit] .wz-follow-ring{ stroke-width:calc(4px * var(--fz, 1)); }
+.wz-follow-stops g[data-follow-stop]:focus{ outline:none; }
+.wz-follow-stops g[data-follow-stop]:focus-visible .wz-follow-ring{ stroke-width:calc(4px * var(--fz, 1)); }
+
+/* the mark: on the Map's head, and on a person's own screen */
+.wz-follow-door{ display:inline-flex; flex:0 0 auto; gap:6px; }
+.wz-follow-door > button:not(.wz-who-tool){ display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; padding:0; border:0; border-bottom:2px solid transparent; border-radius:6px; background:transparent; color:var(--text-mid); cursor:pointer; }
+.wz-follow-door > button:not(.wz-who-tool):hover{ color:var(--text-hi); }
+.wz-follow-door > button:not(.wz-who-tool)[aria-pressed='true']{ border-radius:6px 6px 0 0; border-bottom-color:var(--choice, var(--brass)); color:var(--text-hi); }
+[data-theme='nomad'] .wz-follow-door > button:not(.wz-who-tool){ border-radius:0; }
+
+.wz-who-tools .wz-follow-door > .wz-who-tool{ position:static; }
+
+/* the event's line under the Map, with Play beside it: over the Map's foot, so that nothing moves */
+.wz-follow-line{ position:absolute; left:50%; bottom:10px; z-index:70; display:flex; align-items:center; gap:10px; max-width:min(720px, 86%); box-sizing:border-box; padding:8px 14px; transform:translateX(-50%); border-radius:8px; background:var(--desk-ground, var(--ink-900)); color:var(--text-hi); box-shadow:0 2px 10px rgba(0,0,0,.28); font-size:15px; }
+.wz-follow-line[hidden]{ display:none; }
+.wz-follow-line > [data-follow-said]{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-theme='nomad'] .wz-follow-line{ border-radius:0; }
+
+/* the events with no place on this Map, counted at the foot of the Timeline (or in the line, where the Timeline is not shown) */
+.wz-follow-off{ flex:0 0 auto; padding:6px 4px; font-size:13px; color:var(--text-mid); }
+.wz-follow-off > button{ padding:2px 6px; border:0; border-radius:4px; background:transparent; color:inherit; font:inherit; opacity:.75; cursor:pointer; text-decoration:underline; }
+.wz-follow-off > ul{ margin:6px 0 0; padding:0 0 0 18px; }
+.wz-follow-line .wz-follow-off{ position:relative; padding:0; white-space:nowrap; }
+.wz-follow-line .wz-follow-off > ul{ position:absolute; right:0; bottom:28px; width:max-content; max-width:340px; margin:0; padding:8px 12px 8px 26px; border-radius:8px; background:var(--desk-ground, var(--ink-900)); color:var(--text-hi); box-shadow:0 2px 10px rgba(0,0,0,.28); white-space:normal; }
+.wz-follow-line .wz-follow-off{ color:var(--text-mid); }
+
+/* the followed people's rows wear their road's colour, and the event Play stands on is lit (the room's own rows: weighed above its hover) */
+:root[data-theme] .wz-world .wz-world-row[data-followed]{ box-shadow:inset 6px 0 0 var(--wz-follow-row, var(--choice, var(--brass))); }
+/* Machina's first road is its dark ink: on its dark row the bar takes a light edge, or it cannot be seen (Fable, Dec 24) */
+:root[data-theme='machina'] .wz-world .wz-world-row[data-followed]{ box-shadow:inset 6px 0 0 var(--wz-follow-row, var(--choice, var(--brass))), inset 7.5px 0 0 rgba(233,236,238,.8); }
+:root[data-theme] .wz-world .wz-world-row[data-follow-lit]{ box-shadow:0 0 0 3px var(--choice, var(--brass)); }

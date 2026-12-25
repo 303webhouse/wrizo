@@ -1,0 +1,41 @@
+Arbor. L113 before the mend (c767b1d80) against L112, four passes each.
+machine speed (fixed loop, ms; lower is faster): l112-p1 142  l112-p2 136  l112-p3 142  l112-p4 122  l113-p1 142  l113-p2 183  l113-p3 135  l113-p4 136
+mode words kind | L112 passes mid | L113 passes mid | verdict against L112 own spread | p95 mid
+draft 20000 enter | 22.3/22.6/22.8/23.2 mid 22.7 | 22.9/22.8/22.6/21.3 mid 22.7 | within/below | 24.6 -> 35.4
+draft 20000 letter | 21.9/22/21.9/21.4 mid 21.9 | 22.7/24.2/21.8/22.1 mid 22.4 | SLOWER than L112 spread | 25.1 -> 37.3
+draft 20000 space | 21.5/21.8/21.4/21.3 mid 21.4 | 20.8/21.7/21.6/21.6 mid 21.6 | within/below | 23.3 -> 23.8
+draft 50000 enter | 33.7/23/29.5/27.1 mid 28.3 | 38.1/36.8/33.9/35.9 mid 36.3 | SLOWER than L112 spread | 37.5 -> 44.2
+draft 50000 letter | 29.7/24.8/31/33 mid 30.4 | 33.4/37.3/24.6/26.2 mid 29.8 | within/below | 39.5 -> 48.4
+draft 50000 space | 22/21.8/22.2/22.4 mid 22.1 | 22.3/33.2/22/21.7 mid 22.1 | within/below | 32.6 -> 38.6
+free 20000 enter | 20.4/20.8/21.7/19.7 mid 20.6 | 21.7/22/18.5/19.6 mid 20.6 | within/below | 23.9 -> 29.2
+free 20000 letter | 21.7/22.7/22/22.2 mid 22.1 | 22.3/22.2/22.7/22.3 mid 22.3 | within/below | 28.1 -> 30.0
+free 20000 space | 21.8/21.7/21.3/21.8 mid 21.8 | 21.3/21.6/21.9/21.3 mid 21.5 | within/below | 22.3 -> 22.5
+free 50000 enter | 23.1/22.6/22.9/22.7 mid 22.8 | 38/37.2/25.2/23.5 mid 31.2 | SLOWER than L112 spread | 39.0 -> 42.0
+free 50000 letter | 24.6/22.6/27.1/23.9 mid 24.2 | 23.9/36.8/23.4/23.5 mid 23.7 | within/below | 38.1 -> 40.0
+free 50000 space | 22/21.7/21.8/21.3 mid 21.8 | 22.1/22.6/21.7/21.5 mid 21.9 | within/below | 24.6 -> 24.0
+revise 20000 enter | 22.2/22.5/22.1/22.6 mid 22.4 | 22.1/22.4/22.1/21.8 mid 22.1 | within/below | 25.5 -> 38.0
+revise 20000 letter | 22/22/22/22 mid 22.0 | 22.3/22.2/22.1/22.1 mid 22.1 | SLOWER than L112 spread | 24.2 -> 35.0
+revise 20000 space | 21.5/22/22.2/22 mid 22.0 | 22.1/21.7/21.7/21.9 mid 21.8 | within/below | 22.6 -> 31.8
+revise 50000 enter | 33.9/22.9/34.2/23.3 mid 28.6 | 37.7/33.1/29/37.9 mid 35.4 | SLOWER than L112 spread | 40.1 -> 39.4
+revise 50000 letter | 34.5/23.3/30.6/23 mid 27.0 | 35.4/37.2/23/24.2 mid 29.8 | within/below | 46.5 -> 43.8
+revise 50000 space | 24.2/22.3/23.9/22.5 mid 23.2 | 23.1/32.4/22.9/22 mid 23.0 | within/below | 31.5 -> 31.0
+
+FAST MACHINES ONLY (fixed loop at or under 142 ms) | L112 mid (n) | L113 mid (n) | difference
+draft 20000 enter | 22.7 (4) | 22.6 (3) | -0.1
+draft 20000 letter | 21.9 (4) | 22.1 (3) | +0.2
+draft 20000 space | 21.4 (4) | 21.6 (3) | +0.2
+draft 50000 enter | 28.3 (4) | 35.9 (3) | +7.6
+draft 50000 letter | 30.4 (4) | 26.2 (3) | -4.2
+draft 50000 space | 22.1 (4) | 22.0 (3) | -0.1
+free 20000 enter | 20.6 (4) | 19.6 (3) | -1.0
+free 20000 letter | 22.1 (4) | 22.3 (3) | +0.2
+free 20000 space | 21.8 (4) | 21.3 (3) | -0.4
+free 50000 enter | 22.8 (4) | 25.2 (3) | +2.4
+free 50000 letter | 24.2 (4) | 23.5 (3) | -0.8
+free 50000 space | 21.8 (4) | 21.7 (3) | -0.1
+revise 20000 enter | 22.4 (4) | 22.1 (3) | -0.2
+revise 20000 letter | 22.0 (4) | 22.1 (3) | +0.1
+revise 20000 space | 22.0 (4) | 21.9 (3) | -0.1
+revise 50000 enter | 28.6 (4) | 37.7 (3) | +9.1
+revise 50000 letter | 27.0 (4) | 24.2 (3) | -2.8
+revise 50000 space | 23.2 (4) | 22.9 (3) | -0.3

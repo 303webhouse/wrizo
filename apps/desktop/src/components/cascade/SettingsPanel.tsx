@@ -4,6 +4,7 @@ import { useThemePrefs, setThemePrefs } from '../../store/themePrefs';
 import { setOfferNames, useOfferNames } from '../../store/nameOfferPref';
 import type { NavigateFunction } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
+import { useNoDictate } from '../DictateButton';
 import { getCurrentUser } from '../../store/currentUser';
 import { requestLogout } from '../../store/logoutRequest';
 import { PresetsHeldNote } from '../../reorg/PresetsHeldNote';
@@ -25,6 +26,7 @@ import { downloadEverything } from '../../store/accountExport';
 import { saveHerWords } from '../../store/saveHerWords';
 import { deleteMyAccount, deleteWordMatches } from '../../store/accountDelete';
 import { AppSwitch } from '../settings/Seg';
+import { ShortcutsFold } from '../settings/ShortcutsFold';
 
 // ---------------------------------------------------------------------------
 // Settings (site-wide) — "what exists today ... invent nothing" (S3's own
@@ -38,6 +40,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   const authed = !!getCurrentUser();
   const signingOut = useSigningOut();
   const askBeforeDelete = useAskBeforeDelete();
+  const noDictate = useNoDictate();
   const noAi = useNoAi();
   const fadeMenus = useThemePrefs().fade === 'on';   // the old Fade pref, which the dissolve already reads (store/themePrefs.ts); On by default
   const offerNames = useOfferNames();
@@ -269,6 +272,8 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
       )}
     </>
   );
+  // DICTATE (TUTOR-B; FIX's plan: no button where the browser cannot listen on the machine, and Settings says why in one line)
+  const dictateRow = noDictate ? <div className="wz-cascade-row"><span className="wz-cascade-download-note" data-settings-dictate="">{t('dictateNone')}</span></div> : null;
   const air = <span className="wz-settings-gap" aria-hidden="true" />;
   // IN GROUPS, A LITTLE AIR BETWEEN, NO HEADINGS (Fable, Dec 23, 1:57 pm: switch, door, door, switch made her read them all to find one), where the new rail stands: how it looks
   // and sounds; what she lets happen; the two folds; the doors about her writing and her account; the two legal pages; Sign Out; Delete My Account, alone. The old look keeps its order.
@@ -277,8 +282,8 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
       {more ? (
         <>
           {shadeRow}{soundRow}{fadeRow}{more.names}{air}
-          {askRow}{noAiRows}{shareRows}{totalsRows}{air}
-          {more.folds}{air}
+          {askRow}{dictateRow}{noAiRows}{shareRows}{totalsRows}{air}
+          {more.folds}<ShortcutsFold />{air}
           {fullRow}{syncRow}{downloadRow}{supportRows}{staffRow}{presetsNote}{air}
           {legalRow}{air}
           {signOutRow}{air}
@@ -286,7 +291,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
         </>
       ) : (
         <>
-          {shadeRow}{soundRow}{fullRow}{syncRow}{downloadRow}{legalRow}{fadeRow}{askRow}{noAiRows}{shareRows}{totalsRows}{supportRows}{staffRow}{presetsNote}{signOutRow}{deleteRow}
+          {shadeRow}{soundRow}{fullRow}{syncRow}{downloadRow}{legalRow}{fadeRow}{askRow}{dictateRow}{noAiRows}{shareRows}{totalsRows}{supportRows}{staffRow}{presetsNote}{signOutRow}{deleteRow}
         </>
       )}
     </div>

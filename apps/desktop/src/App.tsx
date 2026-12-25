@@ -61,6 +61,8 @@ import { startSync, stopSync, syncForSignOut, clearLastSyncAt, getRejectedRecord
 import { startFiles, waitingFilesAfterSending, dropWaitingFiles } from './store/files';
 import { forgetThemeUnlock } from './store/themeUnlock';
 import { useDeskFrameMounted, useRailMoreSlot, useRailMoreZig } from './store/deskFrameActive';
+import { openShortcuts } from './store/shortcuts';
+import { useDeskLexicon } from './store/deskLexicon';
 import { useFirstRunGateActive } from './store/firstRunGateActive';
 import { onLogoutRequested, type LogoutAsk } from './store/logoutRequest';
 import { presetsWouldBeLost } from './reorg/prefsSaved';
@@ -187,6 +189,7 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
   // has — this flag is false there.
   const deskFrameActive = useDeskFrameMounted();
   const theme = useTheme();
+  const { t } = useDeskLexicon();
   // HB1 S3 — the veil's accessibility invariant covers every piece of
   // chrome, not just the component that renders it: while the first-run
   // gate holds, this corner cluster (including Sign out) goes away
@@ -221,6 +224,8 @@ function GlobalHeader({ onLogout, authed }: { onLogout: () => void; authed: bool
     <div className="gh-corner-menu" role="menu" style={inRail ? { position: 'static' } : undefined}>
       <FullscreenToggle />
       <SyncIndicator />
+      {/* the door to Keyboard Shortcuts (wave four, section 7): where the new rail stands, which is where Settings holds the page (the old look keeps its menu as it was) */}
+      {inRail && <button type="button" className="gh-corner-keys" data-shortcuts-door aria-label={t('keysTitle')} title={t('keysTitle')} onClick={() => { setMenuOpen(false); openShortcuts(); }}><span aria-hidden="true">?</span></button>}
       {authed && <button type="button" onClick={onLogout} disabled={signingOut}>{signingOut ? 'Signing out\u2026' : 'Sign Out'}</button>}
     </div>
   );
@@ -353,7 +358,7 @@ export function App() {
     let active = true;
     // TRUST (Dec 6, the /auth limiter plan): a start the limiter asked to wait stays on its loading screen (never the doors, no lock, no sync), asks again after Retry-After, and after a while says so with one button.
     // One ask at a time (store/startAsk.ts): an answer to an older ask is dropped, so this path runs once however often "Try again" is pressed.
-    const startAsk = createStartAsk({ ask: apiWho, afterMs: START_BUSY_AFTER_MS, onLong: setStartBusy, onAnswer: (who) => {
+    const startAsk = createStartAsk({ ask: apiWho, afterMs: START_BUSY_AFTER_MS, onLong: setStartBusy, onAnswer: async (who) => {
       if (!active) return;
       const user = who.kind === 'user' ? who.user : null;
       if (user) liftSessionEndedLock();   // the session ended on its own and answers again: she never signed out, so the device is hers again
@@ -366,10 +371,11 @@ export function App() {
       }
       if (user) {
         // TRUST piece D: before anything of hers is loaded or sent, what is not hers is set aside (store/deviceWords.ts); no room to do it: she is not signed in
-        if (!claimDevice(user.id, 'boot')) {
+        if (!(await claimDevice(user.id, 'boot'))) {
           void endServerSession(apiLogout).then(() => { markSessionEnded(); setAuthState('anon'); });
           return;
         }
+        if (!active) return;
         settleDevice(user.id, 'boot');
         setCurrentUser(user);
         setAuthState('authed');
@@ -391,8 +397,8 @@ export function App() {
   }, []);
 
   /** False: this browser had no room to set another writer's unsent words aside, so she is not signed in and nothing moved. */
-  const handleAuthed = (user: AuthUser, road: Road = 'signin'): boolean => {
-    if (!claimDevice(user.id, road)) { void endServerSession(apiLogout); return false; }
+  const handleAuthed = async (user: AuthUser, road: Road = 'signin') => {
+    if (!(await claimDevice(user.id, road))) { void endServerSession(apiLogout); return false; }
     clearSignedOutHere();
     settleDevice(user.id, road);   // after the flag is lifted: her own set-aside words come back, and writes are allowed again
     setCurrentUser(user);

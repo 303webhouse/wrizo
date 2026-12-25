@@ -141,7 +141,8 @@ await withHarness(async (app) => {
   let vis = null;
   if (await has(PANEL)) {
     await press(`${PANEL} [data-door="visual"]`, 500);
-    await press(`${PANEL} [data-visual-id]`, 900);
+    // (parked, Fable, Dec 24, L116: a Map stands first in this door now, and it opens a Board of its own with its doors and no pieces; the pieces are asked of Thumbnails): await press(`${PANEL} [data-visual-id]`, 900);
+    await press(`${PANEL} [data-visual-id="visual-thumbnail"]`, 900);
     for (let i = 0; i < 4 && (await has(PANEL)); i++) {
       if (await has(`${PANEL} .deck-wizard-option-btn`)) await press(`${PANEL} .deck-wizard-option-btn`, 700);
       else break;
