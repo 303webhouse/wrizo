@@ -1,6 +1,6 @@
 // THE ONE WINDOW BEHIND EVERY + NEW (PRESETS-B; the menu review, piece F, "3 New"; Nick's yes, Dec 25, 12:41 am). Eight tiles: a press makes the thing at once; its small ▾ opens its presets (a Board's
 // its kinds); Every Preset searches them all; My Presets stands once she has one; Not Sure? is the Guide's three questions. Rule 5: New makes a thing. Mounted once, beside the routes (App.tsx).
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
@@ -239,10 +239,7 @@ function Window({ ask }: { ask: NewAsk }) {
   );
 }
 
-// a Board's own view waits until a Board asks: it brings the Board's deck library with it, which the first load does not carry
-const BoardNew = lazy(() => import('./BoardNew').then((m) => ({ default: m.BoardNew })));
-
 export function NewWindowHost() {
   const ask = useNewAsk();
-  return !ask ? null : ask.board ? <Suspense fallback={null}><BoardNew board={ask.board} /></Suspense> : <Window ask={ask} />;
+  return !ask ? null : ask.board ? <ask.board.View board={ask.board} /> : <Window ask={ask} />;
 }

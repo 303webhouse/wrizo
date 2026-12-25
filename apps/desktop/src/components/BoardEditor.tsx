@@ -60,6 +60,7 @@ import { SaveBoardPreset } from '../reorg/backMenu/SaveBoardPreset';
 import { PresetPicker } from '../reorg/backMenu/PresetPicker';
 import { makeBoardFromPreset, useMyBoardPresets } from '../reorg/backMenu/myBoardPresets';
 import { askNew, closeBoardAsk } from '../reorg/newWindow/newAsk';
+import { BoardNew } from '../reorg/newWindow/BoardNew';
 import { backPath } from '../reorg/world/worldTrip';
 import { BackBox } from '../reorg/BackBox';
 import { useBoardPictures } from './board/useBoardPictures';
@@ -2187,7 +2188,7 @@ export function BoardEditor({ id }: { id: string }) {
     const takeUp = (deckId: string | null, help: boolean) => { setFromNew({ help }); setStartDeckId(deckId); setDeckWizardOpen(true); };
     const mineOk = plansOn(theme) && !isSystemBoard;
     askNew({ board: {
-      boardId: id, decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual,
+      View: BoardNew, boardId: id, decks: DECKS.filter((d) => !d.questions.some((q) => q.kind === 'pages') || pagesOfPlace(place).length > 0), visual,
       kinds: [people, places, ...(people ? WORLD_PRESETS : [])].filter((r): r is KindsRow => !!r), ...(kinds ? KIND_PRESETS[namedKind] : {}),
       onPick: (deckId) => takeUp(deckId, false), onGuide: () => takeUp(null, true),
       ...(mineOk ? { mine: { count: myBoardCount, open: () => setMyBoardsOpen(true) } } : {}),

@@ -1,6 +1,6 @@
 // "+ New" asked for by a door (PRESETS-B; the menu review, piece F, Nick's yes of Dec 25, 12:41 am: one window behind every + New). The window is mounted once, beside the routes (App.tsx), so a door's
 // panel closing under it cannot take the window with it. In memory only; nothing is kept.
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, type ComponentType } from 'react';
 import type { DeckDefinition, DeckRoom } from '../../decks/types';
 import type { VisualRow } from '../../decks/visual';
 import type { KindsRow } from '../../decks/people';
@@ -16,6 +16,8 @@ export interface NewAsk {
 /** WHAT A BOARD TAKES (PRESETS-B; Fable, Dec 25, 7:49 am: "One window for presets, everywhere"). The Board says what it can be given and does the giving. */
 export interface BoardAsk {
   boardId: string;
+  /** the view that shows them (BoardNew.tsx). It comes with the Board's own code, so it is there with no network: a view fetched when first asked for would not open offline */
+  View: ComponentType<{ board: BoardAsk }>;
   decks: readonly DeckDefinition[];
   visual?: readonly VisualRow[];
   kinds: readonly KindsRow[];
