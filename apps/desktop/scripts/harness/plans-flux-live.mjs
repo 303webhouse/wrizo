@@ -73,7 +73,9 @@ await withHarness(async (app) => {
     let worn = await open(app, 'pg-1');
     const tab = await back(app, 'plan');
     const head = await planHead(app), first = await look(app, '.wz-plan-empty-first');
-    ok(`PLAN an empty Plan says "This Page has no Plan yet." and its first door is a filled button${tag}`, worn === here && head === 'This Page has no Plan yet.' && !!first && first.solid, { worn, tab, head, first });
+    // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
+    //> ok(`PLAN an empty Plan says "This Page has no Plan yet." and its first door is a filled button${tag}`, worn === here && head === 'This Page has no Plan yet.' && !!first && first.solid, { worn, tab, head, first });
+    ok(`PLAN [successor] an empty Plan is her sentence and a line to type in, with no "nothing yet" head and no filled button${tag}`, worn === here && !head && !first && !!(await look(app, '[data-back-plan] [data-plan-add]')), { worn, tab, head, first });
 
     worn = await open(app, 'pg-1');
     //> const boards = await press(app, '[data-reorg-rail] [data-category="plan"]', 1100);

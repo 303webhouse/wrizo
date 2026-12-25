@@ -80,7 +80,9 @@ await withHarness(async (app) => {
     await sleep(500);
   };
   const shown = () => app.evalJs(SHOWN);
-  const listOpen = async () => { await press('[data-back-plan] [data-plan-presets]', 600); return app.evalJs(LIST); };
+  // SUPERSEDED (PRESETS-B, Dec 25: the Plan's small tools stand in the menu's head beside the × (Fable, Dec 25, 4:19 am)). As it stood:
+  //> const listOpen = async () => { await press('[data-back-plan] [data-plan-presets]', 600); return app.evalJs(LIST); };
+  const listOpen = async () => { await press('.wz-tutor-panel [data-plan-presets]', 600); return app.evalJs(LIST); };
 
   // ---------------------------------------------------------------- OFF
   await open('gs-had', { plans: '0' });

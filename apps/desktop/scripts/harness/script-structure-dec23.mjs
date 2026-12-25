@@ -50,11 +50,15 @@ await withHarness(async (app) => {
   const door = () => ev("(() => { const g = document.querySelector('.wz-tutor-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-tutor-grip' : '.nomad-door[data-side=\"right\"]'; })()");
   const planTab = async () => {
     if (await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
-    await press('#wz-tutor-tab-plan', 900);
+    // SUPERSEDED (PRESETS-B, Dec 25: a press on the open menu's own tab shuts it (Fable, Dec 25, 5:30 am)). As it stood:
+    //> await press('#wz-tutor-tab-plan', 900);
+    if (await ev("document.querySelector('#wz-tutor-tab-plan')?.getAttribute('aria-selected') !== 'true'")) await press('#wz-tutor-tab-plan', 900);   // a press on the open menu's own tab shuts it
   };
   const tab = () => ev(`(() => { const p = document.querySelector('[data-back-plan]'); if (!p) return null; const seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden'; const txt = (s) => p.querySelector(s)?.textContent.trim() ?? null;
     return { word: document.querySelector('#wz-tutor-tab-plan')?.textContent.trim(), text: (p.innerText || '').replace(/\\s+/g, ' ').trim(), head: txt('[data-plan-empty-head]'), line: txt('[data-plan-empty-line]'), doors: [...p.querySelectorAll('[data-plan-empty-type], [data-plan-empty-preset], [data-plan-empty-sections]')].map((b) => b.textContent.replace('+', '').trim()), add: p.querySelector('[data-plan-add]')?.placeholder,
-      headName: txt('[data-plan-head] [data-plan-board-name]'), headPresets: !!p.querySelector('[data-plan-head] [data-plan-presets]'), presets: p.querySelectorAll('[data-plan-presets]').length, box: !!p.querySelector('.wz-plan-board'),
+      // SUPERSEDED (PRESETS-B, Dec 25: the Plan's small tools stand in the menu's head beside the × (Fable, Dec 25, 4:19 am)). As it stood:
+      //> headName: txt('[data-plan-head] [data-plan-board-name]'), headPresets: !!p.querySelector('[data-plan-head] [data-plan-presets]'), presets: p.querySelectorAll('[data-plan-presets]').length, box: !!p.querySelector('.wz-plan-board'),
+      headName: txt('[data-plan-head] [data-plan-board-name]'), headPresets: !!document.querySelector('#wz-tutor-tools [data-plan-presets]'), presets: document.querySelectorAll('.wz-tutor-panel [data-plan-presets]').length, box: !!p.querySelector('.wz-plan-board'),
       rows: [...p.querySelectorAll('[data-plan-row]')].filter(seen).map((li) => ({ act: li.hasAttribute('data-act'), num: li.querySelector('.wz-back-plan-num')?.textContent ?? '', name: li.querySelector('[data-plan-name]')?.value ?? li.querySelector('[data-plan-name]')?.textContent, scenes: li.querySelector('[data-plan-scenes]')?.textContent ?? '', words: li.querySelector('[data-plan-words]')?.textContent ?? '', door: li.querySelector('[data-plan-part]')?.textContent.trim() ?? '' })),
       nosec: p.querySelectorAll('[data-plan-nosec]').length, count: txt('[data-plan-count]') }; })()`);
   // where each row's parts stand, as drawn: a name's letters and her words' letters, not their boxes
@@ -99,12 +103,16 @@ await withHarness(async (app) => {
     await sleep(1500);
     return ids;
   };
-  const threeAct = async () => { await press('[data-back-plan] [data-plan-presets]', 700); await press('[data-back-plan] [data-plan-preset="three"]', 1500); };
+  // SUPERSEDED (PRESETS-B, Dec 25: the Plan's small tools stand in the menu's head beside the × (Fable, Dec 25, 4:19 am)). As it stood:
+  //> const threeAct = async () => { await press('[data-back-plan] [data-plan-presets]', 700); await press('[data-back-plan] [data-plan-preset="three"]', 1500); };
+  const threeAct = async () => { await press('.wz-tutor-panel [data-plan-presets]', 700); await press('.wz-tutor-panel [data-plan-preset="three"]', 1500); };
 
   const ids = await open();
   await planTab();
   const e = await tab();
-  ok('SS1 the tab says Structure in every line: the empty state, its doors and the add row', !!e && e.word === 'Structure' && e.head === 'This Page has no Structure yet.' && e.line === 'A Structure is what you mean to write. Scenes are what you have written.' && J(e.doors) === J(['Type the First Row', 'From a Preset', 'From My Acts']) && e.add === 'Type a row' && !/\bplan\b|section/i.test(e.text), e);
+  // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
+  //> ok('SS1 the tab says Structure in every line: the empty state, its doors and the add row', !!e && e.word === 'Structure' && e.head === 'This Page has no Structure yet.' && e.line === 'A Structure is what you mean to write. Scenes are what you have written.' && J(e.doors) === J(['Type the First Row', 'From a Preset', 'From My Acts']) && e.add === 'Type a row' && !/\bplan\b|section/i.test(e.text), e);
+  ok('SS1 [successor] the tab says Structure in every line: the empty state, its doors and the add row', !!e && e.word === 'Structure' && !e.head && e.line === 'A Structure is what you mean to write. Scenes are what you have written.' && J(e.doors) === J(['From a Preset', 'From My Acts']) && e.add === 'Type a row' && !/\bplan\b|section/i.test(e.text), e);
   await threeAct();
   const t = await tab();
   await frame('structure-machina-2560');
@@ -168,7 +176,9 @@ await withHarness(async (app) => {
   const p1 = await tab();
   //> PARKED (SCRIPT, Dec 23; Fable 3:47 pm: a prose Page's Plan takes the drawn head and folds too):
   //> ok('SS8 a prose Page\'s Plan tab is as it was', !!p0 && p0.word === 'Plan' && p0.head === 'This Page has no Plan yet.' && p0.doors[2] === 'From My Sections' && !!p1 && p1.nosec > 0 && /rows have Sections/.test(p1.count || '') && p1.rows.every((r) => !r.act && !r.scenes) && p1.headName === null, p1 && { p0: [p0.word, p0.head, p0.doors], nosec: p1.nosec, count: p1.count });
-  ok('SS8 [successor, Fable Dec 23]: a prose Page\'s Plan: its empty words as they were; its head named "Plan", no scene counts, no "no Section", the foot\'s count as it was', !!p0 && p0.word === 'Plan' && p0.head === 'This Page has no Plan yet.' && p0.doors[2] === 'From My Sections' && !!p1 && p1.nosec === 0 && /rows have Sections/.test(p1.count || '') && p1.rows.every((r) => !r.scenes) && p1.headName === 'Plan', p1 && { p0: [p0.word, p0.head, p0.doors], nosec: p1.nosec, count: p1.count, headName: p1.headName });
+  // SUPERSEDED (PRESETS-B, Dec 25: an empty Plan is her sentence, one line to type in, From a Preset and From My Sections (Fable, Dec 25, 3:11 am)). As it stood:
+  //> ok('SS8 [successor, Fable Dec 23]: a prose Page\'s Plan: its empty words as they were; its head named "Plan", no scene counts, no "no Section", the foot\'s count as it was', !!p0 && p0.word === 'Plan' && p0.head === 'This Page has no Plan yet.' && p0.doors[2] === 'From My Sections' && !!p1 && p1.nosec === 0 && /rows have Sections/.test(p1.count || '') && p1.rows.every((r) => !r.scenes) && p1.headName === 'Plan', p1 && { p0: [p0.word, p0.head, p0.doors], nosec: p1.nosec, count: p1.count, headName: p1.headName });
+  ok('SS8 [successor, Fable Dec 25]: a prose Page\'s Plan: its empty words as they were; its head named "Plan", no scene counts, no "no Section", the foot\'s count as it was', !!p0 && p0.word === 'Plan' && !p0.head && p0.doors[1] === 'From My Sections' && !!p1 && p1.nosec === 0 && /rows have Sections/.test(p1.count || '') && p1.rows.every((r) => !r.scenes) && p1.headName === 'Plan', p1 && { p0: [p0.word, p0.head, p0.doors], nosec: p1.nosec, count: p1.count, headName: p1.headName });
 
   const themed = [];
   for (const [theme, width, height] of [['plateau', 2560, 1250], ['flux', 2560, 1250], ['nomad', 2560, 1250], ['machina', 1366, 768], ['nomad', 1366, 768]]) {
