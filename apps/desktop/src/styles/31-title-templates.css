@@ -4,8 +4,6 @@
 .wz-templates-box{ pointer-events:auto; display:flex; flex-direction:column; align-items:stretch; gap:.55em; min-width:15em; max-width:90%; }
 .wz-templates-btn{ font:inherit; font-size:.8em; color:var(--ink-on-paper); background:transparent; border:1px solid color-mix(in srgb, var(--ink-on-paper) 35%, transparent); border-radius:4px; padding:.45em 1em; cursor:pointer; }
 .wz-templates-btn:hover, .wz-templates-btn:focus-visible{ border-color:var(--ink-on-paper); }
-/* the sheet's own "Title, by, Author" stood behind the buttons, word on word (a poet's walk, Dec 25) */
-.wz-title-sheet[data-offered] .wz-ts-mid{ visibility:hidden; }
 
 .wz-template-sheet{ display:flex; flex-direction:column; gap:.35em; padding-top:5em; }
 .wz-template-sheet .wz-template-field{ text-align:center; line-height:1.7; }

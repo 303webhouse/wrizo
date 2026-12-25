@@ -26,7 +26,7 @@
 .flux3-glitchbar .wz-pagecount{ margin-left:10px; }
 /* Distraction Free's one line (components/QuietCount.tsx): her words and her page, still, in the page count's own colour */
 .wz-quiet-count{ white-space:nowrap; font-variant-numeric:tabular-nums; }
-.wz-quiet-count .wz-pagecount-sep:last-child, .mode-pmeta .wz-pagecount-sep:last-child{ display:none; }   /* no dot after her words when no page follows it */
+.wz-quiet-count .wz-pagecount-sep:last-child{ display:none; }
 :root[data-theme='plateau'] .wz-quiet-words{ color:#6B5F4E; }
 :root[data-theme='plateau'][data-page='dark'] .wz-quiet-words{ color:#B9AA8C; }
 :root[data-theme='flux'] .wz-quiet-words{ color:#7EB4C4; }
