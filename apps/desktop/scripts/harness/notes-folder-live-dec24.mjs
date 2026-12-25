@@ -196,7 +196,7 @@ await withHarness(async (app) => {
   //> await ev("localStorage.setItem('zz-filler', 'x'.repeat(2400000)); null");
   //> const full = ...the plan screen's line, its press and its other chooser
   //> ok('N9 a folder that would not fit says so before she presses, and the press is off', full.says === 'This is more than this device can hold. Choose a smaller folder.' && full.off === true && full.other === true, full);
-  const planned = async () => {
+  const planAgain = async () => {
     await openWindow();
     await give(path.join(base, 'Vellmar'));
     await until("!!document.querySelector('[data-folder-go]')", 'the plan', 15000);
@@ -206,13 +206,13 @@ await withHarness(async (app) => {
   // the browser says its store is all but full
   await boot('machina');
   await ev("navigator.storage.estimate = () => Promise.resolve({ usage: 9999990, quota: 10000000 }); null");
-  const full = await planned();
+  const full = await planAgain();
   await frame('notes-toobig-machina-1366');
   ok('N9 a folder that would not fit in the room the browser says is left says so before she presses, and the press is off', full.says === 'This is more than this device can hold. Choose a smaller folder.' && full.off === true && full.other === true, full);
   // the small store filled as it was before, and the browser with room: it fits, and the press is on
   await boot('machina');
   await ev("localStorage.setItem('zz-filler', 'x'.repeat(2400000)); null");
-  const roomy = await planned();
+  const roomy = await planAgain();
   await ev("localStorage.removeItem('zz-filler'); null");
   ok('N9a a full small store no longer holds a folder back where the browser has room for it', roomy.says !== 'This is more than this device can hold. Choose a smaller folder.' && roomy.off === false, roomy);
   ok('N0 every page and control was reached', unreached.length === 0, unreached);
