@@ -1,0 +1,49 @@
+// A FACE THAT ARRIVES LATE (FIX; Fable, Dec 25, 9:51: "on a cold start in Flux the page break is measured before the face has arrived, and falls eleven letters off until the Page is opened again").
+// The breaks are measured; then a much wider face arrives under the very name the Page is set in. She sees her lines wrap anew, so the breaks must be measured again: they move.
+//   L1  premise: the Page has its breaks
+//   L2  premise: the late face really changed how her words stand (the text grew taller)
+//   L3  the breaks are measured again: the first break falls earlier, without the Page being opened again
+// Revise, 1366 x 768, Machina and Flux. Run: node scripts/harness/fix-late-face-dec25.mjs   (the Actions harness, or a box turn)
+Object.assign(process.env, { WS_REORG: '1', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
+const { withHarness } = await import('../runtime-verify.mjs');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let count = 0, fails = 0;
+const ok = (name, pass, got) => { count += 1; if (!pass) fails += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || got === undefined ? '' : `  ${JSON.stringify(got).slice(0, 600)}`}`); };
+const TEXT = Array.from({ length: 16 }, (_, i) => Array.from({ length: 4 }, (_, j) => `Line ${i * 4 + j + 1} of the ledger tells of boat ${i * 7 + j * 3 + 11}, which came in under tide ${i * 5 + j + 2} with its hold full of salt and rope.`).join(' ')).join('\n\n');
+const SETUP = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: true, placement: 'bottom-center' } };
+
+try {
+  await withHarness(async (app) => {
+    const ev = (js) => app.evalJs(js);
+    await app.emulateDpr(1, 1366, 768);
+    for (const theme of ['machina', 'flux']) {
+      const T = `[${theme}]`;
+      await app.goto('/');
+      await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); null`);
+      await app.reload();
+      await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 30000 });
+      await ev(`(() => { const W = window; W.wrizoTheme.set(${JSON.stringify(theme)});
+        W.wrizoCreateJournalPage({ id: 'lf-a', text: ${JSON.stringify(TEXT)}, createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: null, shelved: true, pageSettings: ${JSON.stringify(SETUP)} });
+        localStorage.setItem('wrizo-mode-page-lf-a', 'drafting'); W.wrizoFlushNow(); return null; })()`);
+      await ev("history.replaceState(null, '', '/?reorg=1#/page/lf-a'); null");
+      await app.reload();
+      await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 25000 });
+      await app.waitFor("!!window.wrizoPageBreaks && window.wrizoPageBreaks().breaks.length > 0", { label: 'the breaks', timeout: 20000 }).catch(() => {});
+      await sleep(2000);
+      const read = () => ev("(() => { const e = document.querySelector('.forward-only-editor'); const s = window.wrizoPageBreaks ? window.wrizoPageBreaks() : { breaks: [] }; return { breaks: s.breaks, tall: e.scrollHeight, family: getComputedStyle(e).fontFamily }; })()");
+      const before = await read();
+      ok(`L1 ${T} the Page has its breaks`, before.breaks.length > 0, before);
+      // a wide face, late, under the name the Page is set in (a face of the app's set wins over the machine's own of that name)
+      const late = await ev(`(async () => { const name = ${JSON.stringify(before.family)}.split(',')[0].trim().replace(/^["']|["']$/g, '');
+        const f = new FontFace(name, "local('DejaVu Sans Mono'), local('Liberation Mono'), local('Courier New'), local('Consolas')");
+        document.fonts.add(f); try { await f.load(); } catch (e) { return { name, error: String(e) }; } return { name, status: f.status }; })()`);
+      await sleep(3500);
+      const after = await read();
+      ok(`L2 ${T} the late face changed how her words stand: the text grew taller`, late.status === 'loaded' && after.tall > before.tall + 40, { late, before: before.tall, after: after.tall });
+      ok(`L3 ${T} the breaks are measured again: the first falls earlier, the Page not opened again`, after.breaks.length >= before.breaks.length && after.breaks[0] < before.breaks[0] - 20, { before: before.breaks, after: after.breaks });
+    }
+  });
+} catch (e) { count += 1; fails += 1; console.log('HARNESS ERROR ' + String((e && e.stack) || e).slice(0, 900)); }
+const EXPECTED = 6;
+console.log(!fails && count === EXPECTED ? `\nFIX-LATE-FACE VERIFY: PASS (${count} checks)` : `\nFIX-LATE-FACE VERIFY: FAIL - ${fails}/${count} failed (of ${EXPECTED})`);
+process.exit(!fails && count === EXPECTED ? 0 : 1);

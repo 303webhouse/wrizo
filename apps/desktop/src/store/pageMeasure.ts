@@ -386,6 +386,8 @@ export function docRun(id: string): { title: string | null; parts: DocPart[] } {
 export type Laid = { lines: readonly string[]; units: LineUnit[] };
 export const LAID_KEPT = 64;
 const laidSections = new Map<string, Laid>();
+/** A face that lands late wraps her lines anew: every kept layout (and every face read off her browser) is forgotten, so the next walk lays them again. */
+export function forgetLaid(): void { laidSections.clear(); measured.clear(); }
 const laidKey = (key: string, dress: Dress, text: string): string => `${key}|${dressKey(dress)}\u0000${text}`;
 /** The Section as last laid, or undefined when it must be laid again. */
 export function laidKept(key: string, dress: Dress, text: string): Laid | undefined {
