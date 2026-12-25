@@ -43,7 +43,9 @@ try {
       await sleep(1200);
       await js("document.querySelector('.forward-only-editor').focus(); null");
       await app.cdp('Input.insertText', { text: 'The boats came in. ' }); await sleep(1500);
+      await js('window.__esc = []; null');
       await app.key('Escape'); await sleep(1400);
+      console.log('  esc ' + T + ' ' + await js("JSON.stringify({ log: window.__esc, at: String(document.activeElement?.className).slice(0, 30), hint: !!document.querySelector('#wz-esc-hint'), editors: document.querySelectorAll('.forward-only-editor').length })"));
       const left = await js("(() => ({ onTab: !!document.activeElement?.matches?.('.desk-mode-tab.active'), words: document.querySelector('.forward-only-editor')?.textContent?.trim() ?? '' }))()");
       ok(`K2 ${T} after her first words on a new Page, one Escape puts the keyboard on the mode she is in, and her words are as she wrote them`, left.onTab && left.words === 'The boats came in.', left);
     }
