@@ -72,8 +72,8 @@ export function useDiceHost({ id, t, boardMode, fieldsOn, boxes, boxesRef, setBo
       const tray = wrap.parentElement?.querySelector<HTMLElement>('.wz-dice-tray:not([hidden])');
       const floor = Math.min(frame.y + frame.h, tray ? unit(tray.getBoundingClientRect()).y : Infinity);
       const x = Math.max(0, frame.x), y = Math.max(0, frame.y);
-      // her open menu and Draw Terrain's column lie over the sheet: a name must not land under them (the walk, Dec 24: it showed a blank corner of its Card)
-      const over = [...document.querySelectorAll('.desk-frame-stage--board .desk-frame-sliver-anchor--board .wz-sliver[data-open=\'true\'] .wz-sliver-panel, [data-draw-tray]')];
+      // her open menu and Draw Terrain's column lie over the sheet: a name must not land under them (the walk, Dec 24: it showed a blank corner of its Card). So do the squares on a Board's edges and a Map's tools (the walk, Dec 25)
+      const over = [...document.querySelectorAll('.desk-frame-stage--board .desk-frame-sliver-anchor--board .wz-sliver[data-open=\'true\'] .wz-sliver-panel, [data-draw-tray], .desk-frame-stage--board .wz-edge, [data-map-tools]')];
       const taken = [...canvas.querySelectorAll('.board-box, .flux3-node-h, .flux3-node-f, .flux3-node-t'), ...over].map((el) => unit(el.getBoundingClientRect()));
       const spot = freeSpot({ x, y, w: Math.min(1, frame.x + frame.w) - x, h: floor - y }, taken, NAMED_W, NEW_CARD_H);
       if (spot) return { ...spot, seen: true };
