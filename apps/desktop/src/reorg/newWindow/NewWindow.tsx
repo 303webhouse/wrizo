@@ -11,6 +11,9 @@ import { useMyPresets } from '../backMenu/myPresets';
 import { makePageFromPreset } from '../backMenu/myPresetMake';
 import { makeBoardFromPreset, useMyBoardPresets } from '../backMenu/myBoardPresets';
 import { PresetPicker } from '../backMenu/PresetPicker';
+import { recentUsed, rememberUsed } from '../doors/doorMemory';
+import { PresetNoteButton } from '../PresetNote';
+import { PRESET_NOTES } from '../presetNotes';
 import { GuidePanel } from '../GuidePanel';
 import { railProjects } from '../railData';
 import { openInText } from '../pageStage';
@@ -63,6 +66,15 @@ function Window({ ask }: { ask: NewAsk }) {
   const names = useMemo(() => items.reduce<Record<string, number>>((n, x) => ({ ...n, [x.name]: (n[x.name] ?? 0) + 1 }), {}), [items]);
   const tagOf = (x: (typeof items)[number]): string => (x.kind === 'deck' ? t('nwBoard') : x.kind === 'structure' ? t('nwPlan') : (names[x.name] ?? 0) < 2 ? '' : PRESETS.find((p) => p.id === x.id)?.kind === 'screenplay' ? t('doorScript') : t('nwPage'));
   const making: Making = { place, navigate, t };
+  // a preset, a Plan or a Board from the lists: it stands first under Recent next time (the door list's own memory), and a preset keeps its "?" beside it
+  const pick = (kind: (typeof items)[number]['kind'], id: string) => made(() => { rememberUsed({ kind, id }); makePreset(making, kind, id); });
+  const noteOf = (id: string, name: string) => { const note = PRESET_NOTES[id]; return note ? <PresetNoteButton id={id} name={name} note={note} /> : null; };
+  const row = (x: (typeof items)[number], key: string) => (
+    <li key={key}>
+      <button type="button" data-new-preset={x.id} onClick={() => pick(x.kind, x.id)}><span>{x.name}</span>{tagOf(x) && <i>{tagOf(x)}</i>}</button>
+      {x.kind === 'preset' && noteOf(x.id, x.name)}
+    </li>
+  );
   // a press makes and shuts: the window never stands over what it has made
   const made = (act: () => void) => { closeNew(); act(); };
 
@@ -93,11 +105,19 @@ function Window({ ask }: { ask: NewAsk }) {
   let body: ReactNode;
   if (view === 'guide') body = <div className="wz-new-guide"><GuidePanel onStart={(p) => made(() => startPick(making, p, false))} onStartGuided={(p) => made(() => startPick(making, p, true))} onClose={() => setView('tiles')} /></div>;
   else if (view === 'every') {
+    // what she used lately stands first (rule 1), while she has typed nothing
+    const recent = query.trim() || family ? [] : recentUsed().flatMap((u) => items.filter((x) => x.kind === u.kind && x.id === u.id));
     body = (
       <div className="wz-new-every">
         <input type="search" className="wz-new-search" data-new-search="" value={query} placeholder={t('nwSearch')} aria-label={t('nwSearch')} onChange={(e) => { setFamily(null); setQuery(e.target.value); }} />
+        {recent.length > 0 && (
+          <div className="wz-new-recent" data-new-recent="">
+            <h3>{t('doorRecent')}</h3>
+            <ul className="wz-new-found">{recent.map((x) => row(x, `recent-${x.kind}-${x.id}`))}</ul>
+          </div>
+        )}
         <ul className="wz-new-found" data-new-found="">
-          {found.map((x) => <li key={`${x.kind}-${x.id}`}><button type="button" data-new-preset={x.id} onClick={() => made(() => makePreset(making, x.kind, x.id))}><span>{x.name}</span>{tagOf(x) && <i>{tagOf(x)}</i>}</button></li>)}
+          {found.map((x) => row(x, `${x.kind}-${x.id}`))}
           {!found.length && <li className="wz-new-none">{t('nwNothing')}</li>}
         </ul>
       </div>
@@ -121,7 +141,7 @@ function Window({ ask }: { ask: NewAsk }) {
                 <ul className="wz-new-list" data-new-list={tile.id}>
                   {tile.id === 'board'
                     ? BOARD_KINDS.map((k) => <li key={k.id}><button type="button" data-new-kind={k.id} onClick={() => made(() => makeBoard(making, k.id === 'cards' ? 'cards' : k.id))}>{t(k.word)}</button></li>)
-                    : listOf(tile.id).map((id) => <li key={id}><button type="button" data-new-preset={id} onClick={() => made(() => makePreset(making, 'preset', id))}>{nameOf(id)}</button></li>)}
+                    : listOf(tile.id).map((id) => <li key={id}><button type="button" data-new-preset={id} onClick={() => pick('preset', id)}>{nameOf(id)}</button>{noteOf(id, nameOf(id))}</li>)}
                   {tile.id !== 'board' && <li><button type="button" className="wz-new-further" data-new-further={tile.id} onClick={() => toEvery(familyOfTile(tile.id))}>{t('nwMore')}</button></li>}
                 </ul>
               )}
