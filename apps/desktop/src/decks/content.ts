@@ -36,7 +36,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "climax": {
       "q": "What is actually being decided in the final confrontation?",
       "e": "The climax is the last confrontation, where the story's real question is settled.",
-      "x": "Scrooge grips the spirit's robe and swears he will honour Christmas and live in the past, present and future."
+      "x": "Scrooge grips the spirit's robe and swears he will honor Christmas and live in the past, present and future."
     },
     "resolution": {
       "q": "What settles, and what is different now?",
@@ -109,7 +109,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
       "x": "The Monkeys scatter the Scarecrow's straw, dent the Tin Woodman and carry Dorothy off to be the Witch's slave."
     },
     "dark-night": {
-      "q": "What does your protagonist realise, alone, before finding the way through?",
+      "q": "What does your protagonist realize, alone, before finding the way through?",
       "e": "The dark night of the soul is the hopeless pause before the protagonist finds what they didn't know they had.",
       "x": "Dorothy, a captive, weeps for home and doesn't know the shoes she has worn all along could carry her there."
     },
@@ -137,7 +137,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     },
     "wound": {
       "q": "What old injury still runs their decisions?",
-      "e": "The wound is the past hurt that explains present behaviour without excusing it.",
+      "e": "The wound is the past hurt that explains present behavior without excusing it.",
       "x": "Darcy was raised to be proud of his name and taught to distrust anyone who wants it."
     },
     "contradiction": {
@@ -293,11 +293,11 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "alignment": {
       "q": {
         "foundation": "Where does their mission, in their own words, meet this work?",
-        "government": "Where do the programme's stated priorities meet this work?",
+        "government": "Where do the program's stated priorities meet this work?",
         "corporate": "Where do their stated giving priorities meet this work?"
       },
       "e": "Funder alignment shows the funder their own goals inside your plan.",
-      "x": "Their annual report names early literacy first; this programme is early literacy, in their county."
+      "x": "Their annual report names early literacy first; this program is early literacy, in their county."
     }
   },
   "feature-story": {
@@ -328,7 +328,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "source-1": {
       "q": "Who said what, and why are they the right person to say it?",
       "e": "A source card holds a voice and the reason the reader should trust it.",
-      "x": "The harbourmaster on what ships still steer by the light."
+      "x": "The harbormaster on what ships still steer by the light."
     },
     "source-2": {
       "q": "Which second voice complicates the first?",
@@ -336,7 +336,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
       "x": "A coastguard officer who says the satellites make the lamp a sentiment."
     },
     "scene-1": {
-      "q": "Which moment can you show rather than summarise?",
+      "q": "Which moment can you show rather than summarize?",
       "e": "A scene card is a moment with a place, people and something happening.",
       "x": "The keeper polishing the lens while the fog signal counts the minutes."
     },
@@ -422,7 +422,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "you": {
       "q": "Who is your protagonist in their comfort zone, and what is ordinary about it?",
       "e": "\"You\" establishes the character at rest, before wanting anything badly.",
-      "x": "Elizabeth Bennet at Longbourn, laughing with Jane at the neighbours."
+      "x": "Elizabeth Bennet at Longbourn, laughing with Jane at the neighbors."
     },
     "need": {
       "q": "What do they want, and what would happen if they never got it?",
@@ -601,8 +601,8 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     },
     "gaps": {
       "q": "What connects this part to the next?",
-      "e": "The gaps readout lists the parts with nothing yet, and the Tutor can ask what joins two neighbours.",
-      "x": "Between scene three and scene four, nothing says how she got to the harbour."
+      "e": "The gaps readout lists the parts with nothing yet, and the Tutor can ask what joins two neighbors.",
+      "x": "Between scene three and scene four, nothing says how she got to the harbor."
     }
   },
   // PRESETS-B item 4 (load sheet v2, section 4, Nov 23): the eight new decks, copied word for word
@@ -753,7 +753,7 @@ export const DECK_CONTENT: Record<string, Record<string, StepContent>> = {
     "book": {
       "q": "What does it do, and what does yours do differently?",
       "e": "A book card sets one published book beside yours and names the difference.",
-      "x": "Low Tide Towns tells one coast's history through its harbour masters. Yours follows the people who mended the nets."
+      "x": "Low Tide Towns tells one coast's history through its harbor masters. Yours follows the people who mended the nets."
     }
   },
   "stakeholder-map": {

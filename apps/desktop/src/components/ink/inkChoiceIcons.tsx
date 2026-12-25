@@ -1,4 +1,5 @@
 import type { LetterKind, SheetShape, StrokeNib, StrokeShapeKind } from '../../types';
+import type { ArrangeAct } from '../../store/inkArrange';
 import type { Gutter, ScreenShape } from '../../store/inkFrame';
 import type { SelectShape } from './inkTool';
 
@@ -48,6 +49,22 @@ export const LETTER_ICONS: Record<LetterKind, React.ReactNode> = {
 
 // lettering that stands in a column: the writer's own mark for vertical text, a T beside a downward arrow
 export const UPRIGHT_ICON: React.ReactNode = mark(<path d="M2 3.500h7M5.500 3.500v9.500M12.500 3v10M10.500 11l2 2.500 2-2.500" />);
+
+// VISUAL 5.3: what Select does with what it caught. A filled square is the one that moved; the long stroke of a Line Up icon is the edge they are brought to
+const solid = { fill: 'currentColor' } as const;
+export const ARRANGE_ICONS: Record<ArrangeAct | 'line', React.ReactNode> = {
+  turn: mark(<><path d="M12.800 8a4.800 4.800 0 1 1-1.500-3.500" /><path d="M11.800 1.600v3.100H8.700" /></>),
+  flip: mark(<><path d="M8 1.800v12.400" strokeDasharray={DASH} /><path d="M6 4.200 2.200 11.500H6z" /><path d="M10 4.200l3.800 7.300H10z" {...solid} /></>),
+  back: mark(<><path d="M6 6V2.500h7.500V10H10V6z" {...solid} /><path d="M2.500 6H10v7.500H2.500z" /></>),
+  forward: mark(<><path d="M6 6H2.500v7.500H10V10" /><path d="M6 2.500h7.500V10H6z" {...solid} /></>),
+  line: mark(<><path d="M2.200 1.800v12.400" /><path d="M4.500 3.500h9v3h-9zM4.500 9.500h5.500v3H4.500z" /></>),
+  left: mark(<><path d="M2.200 1.800v12.400" /><path d="M4.500 3.500h9v3h-9zM4.500 9.500h5.500v3H4.500z" /></>),
+  center: mark(<><path d="M8 1.800v1.700M8 6.500v3M8 12.500v1.700" /><path d="M3.500 3.500h9v3h-9zM5.200 9.500h5.600v3H5.200z" /></>),
+  right: mark(<><path d="M13.800 1.800v12.400" /><path d="M2.500 3.500h9v3h-9zM6 9.500h5.500v3H6z" /></>),
+  top: mark(<><path d="M1.800 2.200h12.400" /><path d="M3.500 4.500h3v9h-3zM9.500 4.500h3V10h-3z" /></>),
+  middle: mark(<><path d="M1.800 8h1.700M6.500 8h3M12.500 8h1.700" /><path d="M3.500 3.500h3v9h-3zM9.500 5.200h3v5.600h-3z" /></>),
+  bottom: mark(<><path d="M1.800 13.800h12.400" /><path d="M3.500 2.500h3v9h-3zM9.500 6h3v5.500h-3z" /></>),
+};
 
 export const CATCH_ICONS: Record<SelectShape, React.ReactNode> = {
   box: mark(<path d="M2.500 3h11v10h-11z" strokeDasharray={DASH} />),

@@ -9,6 +9,7 @@ import { firstPlainLine } from './entryText';
 //   the same name: capitals don't count, a leading "The" doesn't count, straight and curly apostrophes are one, an accent typed two ways is one letter
 //   then Also Called: each of its names, split at commas, by the same rule
 //   two Cards with one name both come back
+//   a Card that holds a picture and has no kind is not a name: its words are a caption
 
 /** One name as it is compared. */
 export const nameKey = (s: string): string =>
@@ -44,7 +45,7 @@ export function namedCards(boards: readonly { id: string; boxes?: readonly Box[]
     const boxes = liveBoxes(board.boxes);
     const kinds = new Map(kindsOn(boxes).map((k) => [k.id, k.fields]));
     for (const card of boxes) {
-      if (card.kind !== 'text') continue;
+      if (card.kind !== 'text' || (card.file && !card.cardKind)) continue;   // a picture's caption is not a name (Fable, Dec 24)
       const name = firstPlainLine(card.text ?? '');
       if (name) out.push({ board: board.id, card, name, also: alsoCalled(card, kinds.get(card.cardKind ?? '')) });
     }

@@ -52,12 +52,21 @@ function suite(m) {
   const word = (k) => m.CANONICAL_CHROME[k] ?? null;
   const mys = sets.find((s) => s.id === 'mystery');
   const rows = (mys?.rows ?? []).map((r) => [word(r.title), r.prompt ? word(r.prompt) : null, r.depth]);
-  keep('SET', sets.length === 1 && mys?.set === true && word(mys.name) === 'Mystery' && J(rows) === J([
+  // PARKED (PRESETS-B, Dec 24: six more genre sets beside Mystery; Fable, 1:31 pm). The former lines, verbatim:
+  //>keep('SET', sets.length === 1 && mys?.set === true && word(mys.name) === 'Mystery' && J(rows) === J([
+  //>['A Crime Breaks the Ordinary', 'What is taken, and who notices first?', 0],
+  //>['The Detective’s Flaw Shown', 'What does your detective refuse to see?', 0],
+  //>['Every Clue in Plain Sight', null, 0],
+  //>['The False Solution', 'Which wrong answer would a careful reader also reach?', 0],
+  //>]) && !(m.PLAN_PRESETS ?? []).some((p) => p.id === 'mystery' || p.set), { n: sets.length, name: mys && word(mys.name), rows });
+  keep('SET', sets.length === 7 && sets[0] === mys && mys?.set === true && word(mys.name) === 'Mystery' && J(rows) === J([
     ['A Crime Breaks the Ordinary', 'What is taken, and who notices first?', 0],
     ['The Detective’s Flaw Shown', 'What does your detective refuse to see?', 0],
     ['Every Clue in Plain Sight', null, 0],
     ['The False Solution', 'Which wrong answer would a careful reader also reach?', 0],
-  ]) && !(m.PLAN_PRESETS ?? []).some((p) => p.id === 'mystery' || p.set), { n: sets.length, name: mys && word(mys.name), rows });
+  ]) && !(m.PLAN_PRESETS ?? []).some((p) => sets.some((g) => g.id === p.id) || p.set)
+    && J(sets.slice(1).map((g) => word(g.name))) === J(['Romance', 'Fantasy', 'Science Fiction', 'Thriller', 'Horror', 'Historical'])
+    && sets.slice(1).every((g) => g.set === true && g.rows.length >= 6 && g.rows.length <= 9 && g.rows.every((r) => r.depth === 0 && !!word(r.title) && /\?$/.test(word(r.prompt) ?? '') && !/\b(she|her|hers)\b/i.test(`${word(r.title)} ${word(r.prompt)}`))), { n: sets.length, names: sets.map((g) => word(g.name)), rows: sets.map((g) => g.rows.length) });
 
   const base = [card('own', 'My own row'), meta({ boardKind: 'plan', updatedAt: T1 }), card('s1', 'Crime'), card('s2', 'Flaw')];
   const frozen = J(base);

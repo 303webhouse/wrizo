@@ -406,8 +406,8 @@ function flushRows(name: CollectionName): void {
   const unsent = new Set(puts.filter(([r]) => dirty[name].has(r.id)).map(([r]) => r.id));
   for (const [r] of puts) if (unsent.has(r.id)) marked.set(`${name}:${r.id}`, r.updatedAt);
   for (const id of dels) marked.delete(`${name}:${id}`);
-  for (const [r, json] of puts) { journalPut(name, r, token); known.set(r.id, json); }
-  for (const id of dels) { journalDelete(name, id, token); known.delete(id); }
+  for (const [r, json] of puts) { if (journalPut(name, r, token)) onlyInMemory.delete(`${name}:${r.id}`); else onlyInMemory.add(`${name}:${r.id}`); known.set(r.id, json); }
+  for (const id of dels) { journalDelete(name, id, token); known.delete(id); onlyInMemory.delete(`${name}:${id}`); }
   if (mirror()) { for (const [r, json] of puts) committed[name].set(r.id, json); for (const id of dels) committed[name].delete(id); showCommitted(name); }
   noteOnDisk(name);   // #76: what this window changed is now kept
   const written: string[] = [];
@@ -415,7 +415,7 @@ function flushRows(name: CollectionName): void {
     if (at !== epoch) return false;
     unwritten.delete(name);
     channel?.postMessage({ name, rows: written, dels });
-    for (const [r] of puts) { journalClearId(name, r.id, token); confirmed[name].add(r.id); }
+    for (const [r] of puts) { journalClearId(name, r.id, token); confirmed[name].add(r.id); onlyInMemory.delete(`${name}:${r.id}`); }
     for (const id of dels) { journalClearId(name, id, token); confirmed[name].delete(id); }
     reportFlushOk(name);
     return true;
@@ -691,7 +691,7 @@ export function forgetDeviceStore(): void {
   for (const name of COLLECTIONS) { held[name].clear(); committed[name].clear(); confirmed[name].clear(); showCommitted(name); }
   side.syncBases.clear();
   journalClearAll();
-  marked.clear(); unwritten.clear(); onTheWay.clear(); device = { id: 'device' };
+  marked.clear(); unwritten.clear(); onTheWay.clear(); onlyInMemory.clear(); device = { id: 'device' };
   if (!idbOn) return;
   // THE MOVE STAYS DONE (Fable, 8:32): the next account's rows live in the database, and "not started" would hand it the empty old keys. What an older build writes later still joins under `done`.
   markMoved();
@@ -734,6 +734,9 @@ export function keepDevice(patch: Omit<Device, 'id'>): void {
   void intoEmptied(() => idbCommit<Device>(STORES, 'device', [{ id: 'device', ...patch }], [], (held, mine) => ({ ...held, ...mine }))).catch(() => { /* the next write of it carries it */ });
 }
 const onTheWay = new Set<Promise<boolean>>(), unwritten = new Set<CollectionName>();   // row writes not yet answered; collections whose last write failed
+// a row the small store would not hold (too large, or the store is full) and the database has not answered for: until it does, nobody may say it is saved (store/saveHerWords.ts; Fable, Dec 24)
+const onlyInMemory = new Set<string>();
+export const keptNowhereYet = (): boolean => onlyInMemory.size > 0;
 /** The sync's cursor moves only with, or after, the rows it covers: a cursor that ran ahead of them would never ask for them again. */
 useCursorRows(keepCursor);
 export function keepCursor(value: string | null): void {

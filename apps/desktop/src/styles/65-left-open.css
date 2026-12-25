@@ -23,3 +23,9 @@ svg.wz-kept[data-kept]{ background:#F7F3E8; fill:#14171A; }
 .wz-bc-face > img, .wz-bc-face > svg.wz-kept{ display:block; width:100%; height:100%; object-fit:cover; object-position:top; }
 /* the Card pop-up gives every button in it a plain press's 28 px (45-card-fields.css); these rows are as high as the Card's own fields: 36 at 2560, 28 at 1366 (Fable, Dec 24; size-plans-dec22) */
 .board-popup--fields .wz-said-oncard > .wz-said-door{ min-height:calc(28px + 8px * var(--wz-t, 0)); }
+
+/* A WORD'S CARD (Fable, Dec 24, 3:16 pm): under her word, what it means, small and cut at two lines, as the Glossary has it. Painted from data-means, so it is never text of hers on the Card. */
+.board-text[data-means]::after{ content:attr(data-means); display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; margin-top:4px;
+  font-family:var(--font-proseSerif, serif); font-size:.85em; line-height:1.4; color:var(--ink-on-card-low); pointer-events:none; -webkit-user-select:none; user-select:none; }
+/* Flux: its own face and grey, and room for the Card's printed position at the foot */
+[data-theme='flux'] .board-text[data-means]::after{ font-family:var(--font-chromeLabel); font-size:.8em; color:var(--ink-on-card-meta); margin-bottom:14px; }

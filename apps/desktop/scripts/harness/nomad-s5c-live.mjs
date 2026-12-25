@@ -1,5 +1,6 @@
 // nomad-s5c-live.mjs - NOMAD'S BOARD ON THE SCREEN (S5 part 3; the browser-free half is nomad-s5c.mjs). A Board of four text cards, a Page Card and a drawing, two of the cards joined to the first.
 //   V1  night, at rest: text and Page Cards are loops with no box; the drawing keeps its frame; no thread is drawn, no "linked to" line is shown; nothing she saved has changed size
+//   V1d night: her line on a drawing Card is dark on the Card's cream
 //   V2  a real press selects a card: no outline, the orange underline, and the Connect knob outside its upper right, reached by a pointer, not yet orange
 //   V3  the knob held: threads to the two joined cards only, wavering, one knot each, today's straight lines unseen, the knob orange
 //   V4  latched connecting: a real press on a thread's curve selects that connection
@@ -21,7 +22,7 @@ const BOXES = [
   { id: 'nb-c', kind: 'text', x: 0.1, y: 0.36, w: 0.2, h: 0.09, z: 3, text: 'What we left' },
   { id: 'nb-d', kind: 'text', x: 0.62, y: 0.28, w: 0.16, h: 0.09, z: 4, text: 'The cup' },
   { id: 'nb-p', kind: 'page-pin', x: 0.4, y: 0.42, w: 0.2, h: 0.12, z: 5, entryId: 'nb-page' },
-  { id: 'nb-i', kind: 'ink', x: 0.68, y: 0.46, w: 0.18, h: 0.1, z: 6, strokes: [] },
+  { id: 'nb-i', kind: 'ink', x: 0.68, y: 0.46, w: 0.18, h: 0.1, z: 6, strokes: [{ points: [[0.1, 0.2], [0.5, 0.25], [0.9, 0.2]].map(([x, y]) => ({ x, y, p: 0.5 })) }] },
   { id: 'nb-ab', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 7, connA: 'nb-a', connB: 'nb-b' },
   { id: 'nb-ac', kind: 'connection', x: 0, y: 0, w: 0, h: 0, z: 8, connA: 'nb-a', connB: 'nb-c' },
 ];
@@ -88,6 +89,9 @@ await withHarness(async (app) => {
     const orange1 = await token('--nomad-act'), k1 = await ev(CARET('nb-a')), kp = await ev(CARET('nb-p'));
     const bareC = (c) => !!c && !c.border && !c.shadow && !c.fill && !c.loop && c.pad === '6px 8px' && /^(left|start)$/.test(c.align) && c.color === muted;
     ok('V1c [N1b successor] night, at rest: text and Page Cards have no loop and no box, their words from the left, an orange caret and no circle; the drawing keeps its frame; no thread or "linked to" line; saved sizes unchanged', bareC(a) && bareC(p) && caretAtRest(k1, orange1) && caretAtRest(kp, orange1) && i.border && !i.loop && t.ids.length === 0 && foot.shown === 0 && saved === SEEDED, J({ foot, a, caret: k1, pCaret: kp, ink: { border: i.border, loop: i.loop }, threads: t.ids.length, saved: saved === SEEDED ? 'same' : saved }));
+    // V1d (Fable, Dec 24; PRESETS-B found it): the Card under a drawing keeps the cream stock at night, so her line has to be dark on it (it was the sky's light ink: 1.1:1)
+    const line = await ev(`(() => { const c = document.querySelector('[data-box-id="nb-i"] .board-ink-canvas'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let best = null; for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 200) { const l = 0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]; if (best === null || l < best) best = l; } return { darkest: best === null ? null : Math.round(best), ground: getComputedStyle(c).backgroundColor }; })()`);
+    ok('V1d night: her line on a drawing Card is dark on its cream', !!line && line.darkest !== null && line.darkest < 80, J(line));
   });
 
   await part('V2', async () => {
@@ -160,5 +164,5 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'ok  ' : 'FAIL'} ${c.name}${c.pass ? '' : ' :: ' + c.detail}`);
 const failed = checks.filter((c) => !c.pass).length;
-console.log(failed || checks.length !== 6 ? `NOMAD-S5C-LIVE VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-S5C-LIVE VERIFY: PASS (${checks.length} checks)`);
-process.exit(failed || checks.length !== 6 ? 1 : 0);
+console.log(failed || checks.length !== 7 ? `NOMAD-S5C-LIVE VERIFY: FAIL (${failed} of ${checks.length})` : `NOMAD-S5C-LIVE VERIFY: PASS (${checks.length} checks)`);
+process.exit(failed || checks.length !== 7 ? 1 : 0);

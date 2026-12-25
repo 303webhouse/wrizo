@@ -7,14 +7,16 @@ import type { LetterKind, SheetShape, StrokeInk, StrokeNib, StrokeShapeKind, Str
 import { SHEET_SHAPES } from '../../store/inkSheet';
 import { LETTER_KINDS } from '../../store/inkLetter';
 import { GUTTERS, SCREEN_SHAPES, type Gutter, type ScreenShape } from '../../store/inkFrame';
+import type { ArrangeAct } from '../../store/inkArrange';
 import { SHAPE_KINDS } from '../../store/inkShape';
 import type { InkPen } from '../InkStratum';
 import { ERASER_ICON, SELECT_ICON, TIP_ICONS } from './inkIcons';
-import { CATCH_ICONS, CUT_ICON, GUTTER_ICONS, LETTER_ICONS, NIB_ICONS, SCREEN_ICONS, SHAPE_ICONS, SHEET_ICONS, UPRIGHT_ICON } from './inkChoiceIcons';
+import { ARRANGE_ICONS, CATCH_ICONS, CUT_ICON, GUTTER_ICONS, LETTER_ICONS, NIB_ICONS, SCREEN_ICONS, SHAPE_ICONS, SHEET_ICONS, UPRIGHT_ICON } from './inkChoiceIcons';
 import { InkTip } from './InkTip';
 import { inkDrawing, setInkTool, useInkTool, type SelectShape } from './inkTool';
 import type { ExportKind, ExportPaper } from '../../store/inkExport';
 import { GREYS, PALETTE, addSwatch, atCap, bringIn, live, removeSwatch } from '../../store/inkSwatches';
+import { rollColors } from '../../store/inkColorRoll';
 import { homeSwatches, otherHomesWithSwatches, setHomeSwatches, swatchHomeOf } from '../../store/inkSwatchHome';
 import { generateId } from '../../store/persistence';
 import { pictureKind } from '../../store/filesCore';
@@ -71,7 +73,7 @@ const shown = (n: number) => Math.round(n * 100 + 0.001) / 100;   // the pencil'
 const asCode = (v: string) => '#' + v.trim().replace(/#/g, '').slice(0, 6);
 // VISUAL 2.7 - the three papers and the two kinds of file; which paper, and whether Export is open, last the sitting and are never saved
 const PAPERS: readonly { id: ExportPaper; term: DeskTermId }[] = [{ id: 'shown', term: 'inkExportShown' }, { id: 'white', term: 'inkExportWhite' }, { id: 'clear', term: 'inkExportClear' }];
-const KINDS: readonly { id: ExportKind; term: DeskTermId }[] = [{ id: 'png', term: 'inkExportPng' }, { id: 'pdf', term: 'inkExportPdf' }];
+const KINDS: readonly { id: ExportKind; term: DeskTermId }[] = [{ id: 'png', term: 'inkExportPng' }, { id: 'pdf', term: 'inkExportPdf' }, { id: 'svg', term: 'inkExportSvg' }];
 const send = (paper: ExportPaper, kind: ExportKind) => {
   const drawing = inkDrawing();
   if (drawing) void import('./inkExportRun').then((m) => m.exportDrawing(drawing, paper, kind)).catch(() => {});
@@ -86,6 +88,11 @@ const GUTTER_TERM: Record<Gutter, DeskTermId> = { narrow: 'inkGutterNarrow', med
 const SHEET_WORD: Record<SheetShape, DeskTermId> = { page: 'inkSheetPage', frame: 'inkSheetFrame', spread: 'inkSheetSpread' };
 
 const SHAPES: readonly { id: SelectShape; term: DeskTermId }[] = [{ id: 'box', term: 'inkSelectBox' }, { id: 'loop', term: 'inkSelectLoop' }];
+
+// VISUAL 5.3 - the rest of Select, in Select's own row: each is quiet until it has something to do with what she has taken
+const ACTS: readonly { id: ArrangeAct | 'line'; term: DeskTermId }[] = [{ id: 'turn', term: 'inkTurn' }, { id: 'flip', term: 'inkFlip' }, { id: 'back', term: 'inkBack' }, { id: 'forward', term: 'inkForward' }, { id: 'line', term: 'inkLineUp' }];
+const EDGES: readonly { id: ArrangeAct; term: DeskTermId }[] = [{ id: 'left', term: 'inkLineLeft' }, { id: 'center', term: 'inkLineCenter' }, { id: 'right', term: 'inkLineRight' }, { id: 'top', term: 'inkLineTop' }, { id: 'middle', term: 'inkLineMiddle' }, { id: 'bottom', term: 'inkLineBottom' }];
+const DIE_ICON = <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.300" strokeLinejoin="round" aria-hidden="true"><rect x="2.500" y="2.500" width="11" height="11" rx="2" /><circle cx="5.500" cy="5.500" r=".9" fill="currentColor" /><circle cx="8" cy="8" r=".9" fill="currentColor" /><circle cx="10.500" cy="10.500" r=".9" fill="currentColor" /></svg>;
 
 /** Her brushes, newest first: the one in her hand, then the ones she used before it this sitting, then the rest. */
 function brushList(inHand: StrokeTip, recent: readonly StrokeTip[]): StrokeTip[] {
@@ -172,6 +179,9 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const { pen } = opts;
   const named = (name: string) => ({ 'aria-label': name, 'data-tip': name });
   const tool = useInkTool();
+  const [lining, setLining] = useState(false);   // VISUAL 5.3: Line Up's six edges stand open until she presses it again
+  const can = (act: string) => ` ${tool.picked} `.includes(` ${act} `);
+  const [three, setThree] = useState<string[][] | null>(null);   // the five sets on offer, until she shuts them; never saved
   const [out, setOut] = useState(exportSitting);
   const setExport = (next: Partial<typeof exportSitting>) => { exportSitting = { ...exportSitting, ...next }; setOut(exportSitting); };
   // VISUAL 1b.3: choosing anything to draw with puts Select down; taking Select up puts the eraser down
@@ -244,6 +254,9 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   const hexChip = (value: string, key: string, label: string) => (
     <button key={key} type="button" role="radio" className={`mode-swatch wz-ink-chip${pen.hex === value ? ' active' : ''}`} style={{ background: value }} aria-checked={pen.hex === value} data-chip={value} {...named(label)} onClick={() => pickHex(value)} />
   );
+  // THREE COLORS (STUDIO's Color Roll): her list with a set of the roll put in it; the same list when there is no room or she has all three
+  const withThree = (set: string[]) => set.reduce((list, c) => addSwatch(list, c, generateId(), new Date().toISOString()), mineAll);
+  const addThree = (set: string[]) => { const next = withThree(set); if (home && next !== mineAll && setHomeSwatches(home, next)) setTick((n) => n + 1); };
   const heldMine = mine.find((s) => !!pen.hex && pen.hex === s.hex);
   const others = home && bring ? otherHomesWithSwatches(home) : [];
   const picked = bring && bring.from !== null ? others[bring.from] : null;
@@ -263,9 +276,9 @@ export function InkTab({ opts }: { opts: InkOpts }) {
   }, [brushes]);
   // Esc closes the list first and stops there: the drawer only closes on an Esc nothing inside handled (Sliver.tsx)
   const onEsc = (e: React.KeyboardEvent) => {
-    if (e.key !== 'Escape' || (!brushes && !custom && !bring)) return;
+    if (e.key !== 'Escape' || (!brushes && !custom && !bring && !three)) return;
     e.preventDefault();
-    if (brushes) { setBrushes(false); brushRef.current?.focus(); } else if (bring) setBring(null); else setCustom(false);
+    if (brushes) { setBrushes(false); brushRef.current?.focus(); } else if (bring) setBring(null); else if (three) setThree(null); else setCustom(false);
   };
 
   return (
@@ -351,10 +364,28 @@ export function InkTab({ opts }: { opts: InkOpts }) {
           </div>
         </div>
         {tool.select && (
-          <div className="wz-ink-face-line wz-ink-shapes" role="radiogroup" aria-label={t('inkSelect')}>
-            {SHAPES.map((s) => (
-              <button key={s.id} type="button" role="radio" className="mode-tbtn wz-ink-shape wz-ink-glyph" data-shape={s.id} aria-checked={tool.shape === s.id} data-on={tool.shape === s.id ? 'true' : 'false'} {...named(t(s.term))} onClick={() => setInkTool({ shape: s.id })}>
-                {CATCH_ICONS[s.id]}
+          <div className="wz-ink-face-line wz-ink-shapes">
+            <div className="wz-ink-catch" role="radiogroup" aria-label={t('inkSelect')}>
+              {SHAPES.map((s) => (
+                <button key={s.id} type="button" role="radio" className="mode-tbtn wz-ink-shape wz-ink-glyph" data-shape={s.id} aria-checked={tool.shape === s.id} data-on={tool.shape === s.id ? 'true' : 'false'} {...named(t(s.term))} onClick={() => setInkTool({ shape: s.id })}>
+                  {CATCH_ICONS[s.id]}
+                </button>
+              ))}
+            </div>
+            <span className="wz-ink-sep" aria-hidden="true" />
+            {ACTS.map((a) => (
+              <button key={a.id} type="button" className="mode-tbtn wz-ink-act wz-ink-glyph" data-act={a.id} disabled={!can(a.id)} aria-expanded={a.id === 'line' ? lining && can('line') : undefined} {...named(t(a.term))}
+                onClick={() => { if (a.id === 'line') setLining((v) => !v); else inkDrawing()?.arrange(a.id); }}>
+                {ARRANGE_ICONS[a.id]}
+              </button>
+            ))}
+          </div>
+        )}
+        {tool.select && lining && can('line') && (
+          <div className="wz-ink-face-line wz-ink-lineup" role="group" aria-label={t('inkLineUp')}>
+            {EDGES.map((e) => (
+              <button key={e.id} type="button" className="mode-tbtn wz-ink-act wz-ink-glyph" data-act={e.id} {...named(t(e.term))} onClick={() => inkDrawing()?.arrange(e.id)}>
+                {ARRANGE_ICONS[e.id]}
               </button>
             ))}
           </div>
@@ -486,6 +517,7 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                   <div className="wz-ink-doors" data-mine-doors="">
                     <button type="button" className="reorg-colour-customize" data-mine-add="" disabled={full} onClick={() => { setHex(pen.hex ?? lastHex ?? '#'); setBring(null); setCustom(true); }}>{t('inkMineAdd')}</button>
                     <button type="button" className="reorg-colour-customize" data-mine-bring="" aria-expanded={bring !== null} onClick={() => { if (bring === null) setCustom(false); setBring(bring === null ? { from: null, picked: [] } : null); }}>{t('inkMineBring')}</button>
+                    <button type="button" className="mode-tbtn wz-ink-glyph wz-ink-die" data-mine-three="" aria-expanded={three !== null} {...named(t('inkThree'))} onClick={() => { setBring(null); setCustom(false); setThree(rollColors()); }}>{DIE_ICON}</button>
                     <input ref={pictureInput} type="file" accept="image/png,image/jpeg,image/webp" hidden data-mine-picture-file="" onChange={async (e) => {
                       const file = e.target.files?.[0] ?? null;
                       e.target.value = '';
@@ -494,6 +526,16 @@ export function InkTab({ opts }: { opts: InkOpts }) {
                     }} />
                     {full && <span className="wz-ink-note" role="status" data-mine-full="">{t('inkMineFull')}</span>}
                   </div>
+                  {three && (
+                    <div className="wz-ink-three" role="group" aria-label={t('inkThree')} data-mine-three-panel="">
+                      {three.map((set, i) => (
+                        <button key={i} type="button" className="wz-ink-three-set" data-three-set={set.join(' ')} disabled={withThree(set) === mineAll} {...named(`${t('inkThreeAdd')} ${set.join(', ')}`)} onClick={() => addThree(set)}>
+                          {set.map((c) => <span key={c} style={{ background: c }} aria-hidden="true" />)}
+                        </button>
+                      ))}
+                      <button type="button" className="mode-tbtn wz-ink-three-shut" data-three-shut="" {...named(t('boardPopupClose'))} onClick={() => setThree(null)}>&times;</button>
+                    </div>
+                  )}
                   {heldMine && (
                     <button type="button" className="mode-tbtn wz-ink-mine-remove" data-mine-remove="" onClick={() => { if (setHomeSwatches(home, removeSwatch(mineAll, heldMine.id, new Date().toISOString()))) setTick((n) => n + 1); }}>{t('inkMineRemove')}</button>
                   )}

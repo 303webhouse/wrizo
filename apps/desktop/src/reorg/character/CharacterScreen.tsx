@@ -30,18 +30,28 @@ import { rangeFromPlainOffsets, setCaretOffset } from '../../store/caretOffset';
 import { editorPlainText } from '../../store/lineRows';
 import { castOf, familyOf, nameAndWords, placeOf, yearsOf, type Kin } from './characterData';
 import { BigFigure, Bust } from './figures';
+import { storyNames } from '../../store/storyNames';
+import { takeFirstName } from '../../store/storyBibleStore';
 import CastLine from './CastLine';
 import { arrive, goBack, type Seed } from './arrive';
 import { characterPath, fromCharacter, goingIn, stageOf, takeSeed, waitBeside } from './door';
+import { figureNumbers } from '../../store/keptPerson';
+import { fresh, fromNumbers } from '../../studio/person3d/numbers';
 import { useTheme } from '../../store/theme';
 
 const PeopleTray = lazy(() => import('../../studio/people/PeopleTray').catch(() => ({ default: (_: { t: (k: DeskTermId) => string; active: boolean; onShut: () => void }): null => null })));
+// PEOPLE IN 3D (INK): its window, its drawing code and its shapes are fetched only when she presses In 3D… or meets somebody who has one
+const PersonWindow = lazy(() => import('../../studio/person3d/PersonWindow'));
+let threeD: boolean | null = null;
+// a computer that cannot draw it has no mark, and the initial stands (asked once)
+const canDraw3d = (): boolean => (threeD ??= (() => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c; } catch { return false; } })());
 const SAVE_MS = 600;
 const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
 const typing = (t: EventTarget | null): boolean => !!(t as Element | null)?.closest?.('input, textarea, select, [contenteditable="true"]');
 
-const BackMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5" /><path d="M4 9h10a6 6 0 010 12h-3" /></svg>;
+const BackMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" /></svg>;
 const SilMark = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="6" r="3" /><path d="M8.6 11h6.8l1.4 5h-2.2l-.6 5h-4l-.6-5H7.2z" /></svg>;
+const CubeMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z" /><path d="M4 7.500l8 4.500 8-4.500M12 12v9" /></svg>;
 const PicMark = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" /><path d="m4 16 5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9" r="1.2" /></svg>;
 
 function Thumb({ file }: { file: string }) {
@@ -106,10 +116,12 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
   // the figure, and what is tried on it from the tray
   const tried = useTriedOn();
   const [tray, setTray] = useState(false), [pick, setPick] = useState(false);
+  const [p3, setP3] = useState(false), [panel, setPanel] = useState<HTMLElement | null>(null);
+  useEffect(() => setP3(false), [cardId]);
   const [figRef, fig] = useSize<HTMLElement>();
   const [footRef, foot] = useSize<HTMLDivElement>();
   const big = !beside && typeof window !== 'undefined' && window.innerWidth >= 1600;
-  const stage = stageOf(useTheme()), at = big ? 0 : 1;
+  const theme = useTheme(), stage = stageOf(theme), at = big ? 0 : 1;
   const keep = {
     here: true,
     press: (value: CardValue) => {
@@ -119,20 +131,28 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
     },
   };
   const portraitRow = card ? rowsOfCard(boxes, card).find((r) => isPictureField(r.id)) : undefined;
+  // the person kept in 3D on this Card, if one is: they stand in the figure's place, still, until In 3D… opens them
+  const numbers = figureNumbers(portraitRow?.value);
+  const stood = numbers ? fromNumbers(numbers) : null;
+  const in3d = canDraw3d() && !tray && !tried && (p3 || !!stood);
   const pictures = card ? picturesOn(boxes, card.id) : [];
 
   // THE LINES ABOUT THEM AND THE YEARS, after the first paint
-  const [read, setRead] = useState<{ scope: SaidScope; lines: Line[] } | null>(null);
+  const [read, setRead] = useState<{ scope: SaidScope; lines: Line[]; offer: { word: string; n: number } | null } | null>(null);
+  // the Names tab's own offer ("Maren" 7 times: count them too), pressed here as there, with its Undo
+  const [taken, setTaken] = useState<{ card: string; word: string; undo: () => void } | null>(null), [again, setAgain] = useState(0);
   const [shutGroups, setShutGroups] = useState<readonly string[]>([]);
   useEffect(() => {
     setRead(null);
     const run = window.setTimeout(() => {
       const scope = saidScope(boardId, t('reorgUntitled'));
       const found = scope && cardForms(scope.boards, boardId, cardId);
-      setRead(scope && found ? { scope, lines: linesOf(mentionsOf({ name: found.card.name, also: found.card.also }, scope.pages, [...found.others, ...(found.card.parts ?? [])])) } : null);
+      const sections = scope ? [...new Map(scope.pages.flatMap((g) => g.sections).map((q) => [q.id, { id: q.id, text: q.text ?? '' }])).values()] : [];
+      const offer = scope ? storyNames(scope.boards, sections).characters.find((c) => c.board === boardId && c.card === cardId)?.offer ?? null : null;
+      setRead(scope && found ? { scope, offer, lines: linesOf(mentionsOf({ name: found.card.name, also: found.card.also }, scope.pages, [...found.others, ...(found.card.parts ?? [])])) } : null);
     }, 30);
     return () => window.clearTimeout(run);
-  }, [boardId, cardId]);
+  }, [boardId, cardId, again]);
   const years = useMemo(() => (place ? yearsOf(place, { event: t('eventKind'), when: t('eventFieldWhen'), timeline: t('guideProjBoardTimeline') }) : []), [place]);
 
   // the arrival (arrive.ts): asked once for each person, played as soon as their figure is drawn (the drawing engine may come a moment after the screen)
@@ -154,6 +174,14 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
     el.classList.toggle('long', one > 0 && el.scrollHeight > one * 2.5);
   }, [text.name, big, cardId, fig.w]);
 
+  const take = (word: string) => {
+    flushRef.current();
+    const undo = takeFirstName(boardId, cardId, word, t);
+    if (!undo) return;
+    setTaken({ card: cardId, word, undo });
+    setAgain((n) => n + 1);
+  };
+
   const turn = (to: string) => {
     if (to === cardId) return;
     flushRef.current();
@@ -167,12 +195,13 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || (beside && !screen.current?.contains(e.target as Node))) return;
       if (e.key === 'Escape') {
+        if (p3) { e.preventDefault(); setP3(false); return; }
         if (tray) { e.preventDefault(); setTray(false); return; }
         if (pick) { e.preventDefault(); setPick(false); return; }
         if (beside || typing(e.target) || document.querySelector('[role="dialog"], .board-popup-backdrop')) return;   // beside her Page, Esc is the split's
         e.preventDefault(); onBack(); return;
       }
-      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || tray) return;
+      if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || tray || p3) return;
       const at = cast.findIndex((r) => r.card === cardId), next = cast[at + (e.key === 'ArrowLeft' ? -1 : 1)];
       if (next) { e.preventDefault(); turn(next.card); }
     };
@@ -211,9 +240,10 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
   };
   const kinTile = (k: Kin, role: string) => (
     <button key={k.card} type="button" className={`wz-who-kin${k.card === cardId ? ' me' : ''}`} data-who-kin={k.card} onClick={() => turn(k.card)} disabled={!k.row}>
-      <span className="wz-who-kinframe">{k.row && <Bust who={{ file: k.row.picture, kept: k.row.kept, name: k.name }} w={big ? 112 : 66} h={big ? 124 : 76} />}</span>
+      <span className="wz-who-kinframe">{k.row && <Bust who={{ file: k.row.picture, kept: k.row.kept, name: k.name }} w={big ? 112 : 64} h={big ? 112 : 64} />}</span>
       <span className="wz-who-kinname">{k.name}</span>
-      <small>{role || k.row?.born || ''}</small>
+      {role && <span className="wz-sr-only">{role}</span>}
+      <small>{k.row?.born ?? ''}</small>
     </button>
   );
   const parentRole = t('whoParent'), likeness = { file: me.picture, kept: me.kept, name: me.name };
@@ -223,11 +253,14 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
     <div className={`wz-who${beside ? ' beside' : ''}`} ref={screen} data-who={cardId} data-who-house={houseRow && typeof houseRow.value === 'object' && houseRow.value ? '' : undefined}>
       <section className="wz-who-fig" ref={figRef as never} data-who-fig="">
         {stage.stage && <i className="wz-who-stage" aria-hidden="true" />}
-        <BigFigure who={likeness} tried={tried} w={fig.w} h={fig.h} foot={stage.foot[at]} air={stage.air[at]} side={stage.side[at]} ask={open?.portrait ?? (!me.picture && !me.kept ? t('openPortrait') : null)} />
+        {in3d
+          ? <Suspense fallback={null}><PersonWindow key={cardId} t={t} who={`${boardId}:${cardId}`} open={p3 && !beside} value={stood ?? fresh()} name={me.name} panel={panel} closer={theme === 'nomad' ? 1.25 : 1} onUse={keep.press} /></Suspense>
+          : <BigFigure who={likeness} tried={tried} w={fig.w} h={fig.h} foot={stage.foot[at]} air={stage.air[at]} side={stage.side[at]} ask={open?.portrait ?? (!me.picture && !me.kept ? t('openPortrait') : null)} />}
         {!beside && <button type="button" className="wz-who-tool wz-who-back" data-who-back="" aria-label={t('whereSaidBack')} title={t('whereSaidBack')} onClick={onBack}><BackMark /></button>}
         <span className="wz-who-tools">
-          {portraitRow && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setTray((v) => !v); }}><SilMark /></button>}
-          {portraitRow && <button type="button" className="wz-who-tool" data-who-pic="" aria-label={t('cardFieldPicture')} title={t('cardFieldPicture')} aria-expanded={pick} onClick={() => { setTray(false); setPick((v) => !v); }}><PicMark /></button>}
+          {portraitRow && <button type="button" className="wz-who-tool" data-who-sil="" aria-label={t('diceSil')} title={t('diceSil')} aria-pressed={tray} onClick={() => { setPick(false); setP3(false); setTray((v) => !v); }}><SilMark /></button>}
+          {portraitRow && !beside && canDraw3d() && <button type="button" className="wz-who-tool" data-who-p3="" aria-label={t('p3Open')} title={t('p3Open')} aria-pressed={p3} onClick={() => { setPick(false); setTray(false); setP3((v) => !v); }}><CubeMark /></button>}
+          {portraitRow && <button type="button" className="wz-who-tool" data-who-pic="" aria-label={t('cardFieldPicture')} title={t('cardFieldPicture')} aria-expanded={pick} onClick={() => { setTray(false); setP3(false); setPick((v) => !v); }}><PicMark /></button>}
         </span>
         {pick && portraitRow && (
           <div className="wz-who-pick" role="group" aria-label={t('cardFieldPicture')} data-who-pick="">
@@ -248,25 +281,28 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
         {family && (
           <div className="wz-who-family" data-who-family="">
             <h2>{t('chartFamily')}</h2>
-            <div className="wz-who-row">
-              {family.parents.map((k) => kinTile(k, parentRole))}
-              {family.parents.length > 0 && <i className="wz-who-joint" aria-hidden="true" />}
-              {family.with.map((k) => kinTile(k, ''))}
+            <div className="wz-who-chart">
+              {family.parents.length > 0 && <div className="wz-who-parents">{family.parents.map((k) => kinTile(k, parentRole))}</div>}
+              {family.parents.length > 0 && <i className="wz-who-elbow" aria-hidden="true" />}
+              <div className={`wz-who-kids${family.parents.length ? '' : ' plain'}`}>{family.with.map((k) => kinTile(k, ''))}</div>
               {family.partners.length > 0 && <i className="wz-who-joint double" aria-hidden="true" />}
-              {family.partners.map((k) => kinTile(k, t('whoPartner')))}
-              {family.children.length > 0 && <i className="wz-who-joint" aria-hidden="true" />}
-              {family.children.map((k) => kinTile(k, t('whoChild')))}
+              {family.partners.length > 0 && <div className="wz-who-kids plain">{family.partners.map((k) => kinTile(k, t('whoPartner')))}</div>}
+              {family.children.length > 0 && <i className="wz-who-elbow" aria-hidden="true" />}
+              {family.children.length > 0 && <div className="wz-who-kids">{family.children.map((k) => kinTile(k, t('whoChild')))}</div>}
             </div>
           </div>
         )}
       </section>
 
+      {p3 && !beside ? <section className="wz-who-right wz-p3-side" ref={setPanel} data-who-p3-side="" /> : (
       <section className="wz-who-right" data-who-words="">
         <div className="wz-who-said" data-who-said="">
           <h2>{t('whereSaid')} <small>{lineCount}</small></h2>
           <div className="wz-who-lines">
             {read && lineCount > 0 ? <Groups scope={read.scope} lines={read.lines} here={null} cur={null} shut={shutGroups} onShut={setShutGroups} onLine={goLine} />
               : read !== null || !place ? <p className="wz-who-quiet">{t('whoNoLines')}</p> : null}
+            {read?.offer && <button type="button" className="wz-who-offer" data-who-offer="" onClick={() => take(read.offer!.word)}>{(read.offer.n === 1 ? t('storyNamesOfferOne') : t('storyNamesOffer')).replace('{word}', () => read.offer!.word).replace('{n}', String(read.offer.n))}</button>}
+            {taken?.card === cardId && <p className="wz-who-taken" data-who-taken="">{t('storyNamesTaken').replace('{word}', () => taken.word).replace('{name}', () => me.name)} <button type="button" onClick={() => { taken.undo(); setTaken(null); setAgain((n) => n + 1); }}>{t('storyNamesUndo')}</button></p>}
           </div>
         </div>
         <div className="wz-who-years" data-who-years="">
@@ -277,16 +313,17 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
             const eventBoard = place.boards.find((b) => liveBoxes(b.boxes ?? []).some((x) => x.id === y.event.card));
             return (
               <button key={y.event.card} type="button" className="wz-who-year" data-who-year={y.event.card} onClick={() => { const to = eventBoard && getJournalEntry(eventBoard.id); if (to) leave(to, { openCardId: y.event.card }); }}>
-                <i>{y.when ?? ''}</i><span>{y.name}</span><u>{age ?? ''}</u>
+                <i>{y.when ?? ''}</i><span>{y.name}</span><u>{age === null ? '' : t('whoAt').replace('{n}', String(age))}</u>
               </button>
             );
           })}
         </div>
       </section>
+      )}
 
       <section className={`wz-who-cast${tray ? ' tray' : ''}`} ref={footRef} data-who-castline="">
         {tray ? <div className="wz-dice-tray wz-who-tray" data-dice-tray=""><Suspense fallback={null}><PeopleTray t={t} active onShut={() => setTray(false)} keep={keep} /></Suspense></div>
-          : <CastLine cast={cast} on={cardId} w={foot.w} h={foot.h} big={big} names={stage.names[at]} name={stage.name[at]} onTurn={turn} />}
+          : <CastLine cast={cast} on={cardId} w={foot.w} h={foot.h} big={big} names={stage.names[at]} name={stage.name[at]} quiet={!!beside} onTurn={turn} />}
       </section>
     </div>
   );

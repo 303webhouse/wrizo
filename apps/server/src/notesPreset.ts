@@ -13,9 +13,9 @@ import { NOTES_MAX_TOKENS, NOTES_SYSTEM, notesMessage, readNotesBody, readRows }
 // behind requireAuth, behind the No AI gate (noAiGate.ts, mounted in front in index.ts), ten a minute, one unit of each of the Tutor's two daily budgets, the one model call of studio.ts, thinking off, no
 // second try. WHAT GOES: exactly `{ notes }`, the words in that window, and nothing is read from the account. Nothing is stored here and nothing is logged but that a press failed.
 
-/** THE SWITCH. false = the route does not exist. It turns on in the same change as the notice's From My Notes paragraph, after Nick's yes on those two sentences (part 4). Not an environment value: a
+/** THE SWITCH. false = the route does not exist. On since Nick's yes of Dec 24 on the notice's two sentences (part 4), in the same change as the notice's From My Notes paragraph. Not an environment value: a
  *  change is proposed, never shipped (AGENTS.md). */
-export const NOTES_PRESET_ON = false;
+export const NOTES_PRESET_ON = true;
 
 export function makeNotesPresetRouter(opts: { on: boolean; ask?: StudioAsk }): Router {
   const router = Router();

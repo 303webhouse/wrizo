@@ -39,7 +39,7 @@ const CLOSERS = new Set([...'”’"\')]»›']);
 const OPENERS = new Set([...'“‘"\'([«‹']);
 const STOPS = /[.!?…\n]/g;
 // by hand: what ends in a stop and is not the end of a sentence
-const ABBREVIATIONS = new Set(['mr', 'mrs', 'ms', 'mx', 'dr', 'st', 'prof', 'sr', 'jr', 'capt', 'col', 'gen', 'lt', 'sgt', 'cpl', 'rev', 'hon', 'mt', 'vs', 'cf', 'e.g', 'i.e']);
+export const ABBREVIATIONS = new Set(['mr', 'mrs', 'ms', 'mx', 'dr', 'st', 'prof', 'sr', 'jr', 'capt', 'col', 'gen', 'lt', 'sgt', 'cpl', 'rev', 'hon', 'mt', 'vs', 'cf', 'e.g', 'i.e']);
 const space = (c: string): boolean => /\s/.test(c);
 const small = (c: string): boolean => c !== c.toUpperCase() && c === c.toLowerCase();
 

@@ -7,6 +7,7 @@ import { useTheme, type ThemeId } from '../../../store/theme';
 import { isThemeOpen, useThemeUnlockStatus, wordsToUnlock } from '../../../store/themeUnlock';
 import { subscribeSyncStatus } from '../../../store/sync';
 import { NOMAD_GATE } from '../../../store/nomadGate';
+import { sceneKind } from '../../../store/sceneKind';
 import { painter, type Painter } from './door';
 import { themeLook, type LookName } from './names';
 import type { Seeing } from './seeing';
@@ -70,8 +71,11 @@ export default function MapLooks({ held, cover, view, look, mapOf, onSee, onTry,
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
   const buttons = (
     <div className={`wz-map-looks${className ? ` ${className}` : ''}`} style={style} data-map-looks="" onPointerDown={stop} onDoubleClick={stop}>
-      <button type="button" data-map-view="2d" aria-pressed={view !== '3d'} onClick={() => { if (view) onSee({ view: null }); }}>{t('mapView2d')}</button>
-      <button type="button" data-map-view="3d" aria-pressed={view === '3d'} onClick={() => { if (view !== '3d') onSee({ view: '3d' }); }}>{t('mapView3d')}</button>
+      {/* a star chart or a town is flat: no 2D or 3D to choose */}
+      {sceneKind(held) ? null : <>
+        <button type="button" data-map-view="2d" aria-pressed={view !== '3d'} onClick={() => { if (view) onSee({ view: null }); }}>{t('mapView2d')}</button>
+        <button type="button" data-map-view="3d" aria-pressed={view === '3d'} onClick={() => { if (view !== '3d') onSee({ view: '3d' }); }}>{t('mapView3d')}</button>
+      </>}
       <button type="button" ref={door} data-map-look-door="" aria-haspopup="menu" aria-expanded={open} onClick={() => (open ? shut() : setOpen(true))}>{t('mapLook')} <span aria-hidden="true">▾</span></button>
     </div>
   );

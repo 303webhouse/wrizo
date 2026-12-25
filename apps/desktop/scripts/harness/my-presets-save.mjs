@@ -144,7 +144,9 @@ await withHarness(async (app) => {
       all: d.textContent }; })()`);
   ok('D1: "Save as Preset" is the last thing in the Presets list and opens the box of mockup A2 - its words, five Kept, three Left Behind; the name has the caret, Save Preset waits for it, the × names itself',
     !!door && door.last && door.word === 'Save as Preset' && !!box && box.title === 'Save as Preset' && J(box.heads) === J(['NAME', 'KIND', 'WHAT IT WILL MAKE', 'KEPT', 'LEFT BEHIND']) && box.kind === 'Page'
-    && J(box.kept) === J([['Section names, order and levels', `5 Sections · ${S0} to Bibliography`], ['Section colours', null], ['Page setup and style guide', 'US Letter · Chicago'], ['Plan row names and levels', '11 rows'], ['Notes and questions you write for the preset', 'The text under a row, never text from your Pages']])
+    // SUCCESSOR (POLISH, Dec 24; Fable, 1:29 pm: American spelling in every word she reads). As it stood, verbatim:
+    //> && J(box.kept) === J([['Section names, order and levels', `5 Sections · ${S0} to Bibliography`], ['Section colours', null], ['Page setup and style guide', 'US Letter · Chicago'], ['Plan row names and levels', '11 rows'], ['Notes and questions you write for the preset', 'The text under a row, never text from your Pages']])
+    && J(box.kept) === J([['Section names, order and levels', `5 Sections · ${S0} to Bibliography`], ['Section colors', null], ['Page setup and style guide', 'US Letter · Chicago'], ['Plan row names and levels', '11 rows'], ['Notes and questions you write for the preset', 'The text under a row, never text from your Pages']])
     && J(box.behind) === J([['Your words in every Section', '1,222 words stay on this Page only'], ['Sources and Cards', null], ['Feedback and its history', null]])
     && box.lines.length === 11 && box.foot === 'Lands in My Presets. Private to you.' && box.saveOff === true && box.focus === true && box.x[0] === 'Cancel' && box.x[1] === 'Cancel', J({ door, box: box && { ...box, all: undefined } }));
   await press(app, '[data-save-preset-cancel]');

@@ -14,7 +14,8 @@ const SIDES = ['west', 'east', 'north', 'south'] as const;
 /** coast: the side the sea is on. headland: the side the mainland is on. The other shapes keep one for the dice's sake only. */
 export type Side = (typeof SIDES)[number];
 /** `drawn`: a land she drew herself from open sea; the app adds no woods or marsh of its own to it (terrain-build-brief-dec23.md, part E). It is never rolled, so it is not one of SHAPES */
-export interface Land { shape: Shape | 'drawn'; side: Side; z: Uint8Array }
+/** `scene`: a star chart or a town as it is held (studio/map/worlds/, MAPS). It is kept and handed back as it is, and drawn there; the land under it is open sea */
+export interface Land { shape: Shape | 'drawn'; side: Side; z: Uint8Array; scene?: string }
 export interface Circle { x: number; y: number; r: number }
 
 // ---- dice and noise ----
@@ -483,6 +484,7 @@ export function heightAt(land: Land, x: number, y: number): number {
 
 // ---- as text ----
 export function hold(land: Land): string {
+  if (land.scene) return land.scene;
   let bytes = '';
   for (let i = 0; i < land.z.length; i += 1) bytes += String.fromCharCode(land.z[i]);
   return JSON.stringify({ v: 1, shape: land.shape, side: land.side, w: W, h: H, sea: SEA, z: btoa(bytes) });
@@ -490,6 +492,9 @@ export function hold(land: Land): string {
 export function read(text: string): Land | null {
   try {
     const o = JSON.parse(text) as { v?: number; shape?: Shape; side?: Side; w?: number; h?: number; sea?: number; z?: string };
+    // a star chart or a town is kept with its kind at the head (MAPS): it is handed on whole, and what draws it reads it
+    const kind = (o as { kind?: unknown }).kind;
+    if (o.v === 1 && (kind === 'stars' || kind === 'town')) return { shape: 'drawn', side: 'west', z: new Uint8Array(W * H).fill(SEA - 1), scene: text };
     if (o.v !== 1 || o.w !== W || o.h !== H || o.sea !== SEA || !(o.shape === ('drawn' as string) || SHAPES.includes(o.shape as Shape)) || !SIDES.includes(o.side as Side) || typeof o.z !== 'string') return null;
     const bytes = atob(o.z);
     if (bytes.length !== W * H) return null;

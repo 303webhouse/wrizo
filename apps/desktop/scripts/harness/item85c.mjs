@@ -438,8 +438,12 @@ if (process.env.HARNESS_PARKED === '1') {
       return JSON.stringify({ raw: es.some(e => e.id === '85c-raw'), seam: es.some(e => e.id === '85c-seam') });
     })()`);
     const pr = JSON.parse(parkedRaw);
-    pok('PARKED (was "S2: THE RAW ROW IS GONE after one ordinary product write") — the SAME experiment, with the verdict the product now gives: the raw row SURVIVES the write (a window takes in a row that appeared behind its back), and so does the seam row',
-      pr.raw === true && pr.seam === true, parkedRaw);
+    // PARKED (storage step 2, Dec 24; the default half's S2 was parked with the move itself, this half was missed): the device's copy lives in the database now, so a row written to the OLD key while the app runs is not what the
+    // app reads. The next boot's move takes it in (store/storageMigration.ts), so nothing is lost by it. The verdict of #76 stood here, verbatim:
+    //   pok('PARKED (was "S2: THE RAW ROW IS GONE after one ordinary product write") — the SAME experiment, with the verdict the product now gives: the raw row SURVIVES the write (a window takes in a row that appeared behind its back), and so does the seam row',
+    //     pr.raw === true && pr.seam === true, parkedRaw);
+    pok('PARKED (was "S2: THE RAW ROW IS GONE after one ordinary product write") — the SAME experiment, after storage step 2: the row written to the old key while the app runs is not in what the app reads, and the seam row stands',
+      pr.raw === false && pr.seam === true, parkedRaw);
     return parkedChecks;
   });
   // eslint-disable-next-line no-console

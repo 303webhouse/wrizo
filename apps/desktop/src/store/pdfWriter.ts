@@ -20,9 +20,23 @@ export interface PdfFont {
   ascent: number;
   descent: number;
   capHeight: number;
+  /** a face whose letters are not one width (the manuscript's Times): its name, and each glyph's advance in thousandths of the size */
+  name?: string;
+  advance?: Map<number, number>;
 }
 
 export const CHAR_PT = 7.2;
+
+/** How wide these characters are at `size` points: a fixed-pitch face counts them; a face with advances is measured, each from the first of `fonts` that draws it. */
+export function measureText(all: readonly PdfFont[], text: string, size: number, fonts: readonly number[] = [0, 1]): number {
+  let units = 0;
+  for (const c of text) {
+    const code = c.codePointAt(0)!;
+    const font = fonts.map((i) => all[i]).find((f) => f?.glyphs.has(code));
+    units += font?.advance?.get(font.glyphs.get(code)!) ?? 600;
+  }
+  return (units * size) / 1000;
+}
 
 const u16 = (b: Uint8Array, at: number): number => (b[at] << 8) | b[at + 1];
 const s16 = (b: Uint8Array, at: number): number => (u16(b, at) << 16) >> 16;
@@ -64,8 +78,8 @@ function readCmap(cmap: Uint8Array): Map<number, number> {
   return glyphs;
 }
 
-/** Unpack a WOFF 1 font file into what the writer needs. */
-export async function readWoff(woff: Uint8Array): Promise<PdfFont> {
+/** Unpack a WOFF 1 font file into what the writer needs. `face` names a font whose letters differ in width: its advances are read too. */
+export async function readWoff(woff: Uint8Array, face?: string): Promise<PdfFont> {
   const count = u16(woff, 12);
   const tables: Array<{ tag: Uint8Array; sum: Uint8Array; data: Uint8Array }> = [];
   for (let i = 0; i < count; i++) {
@@ -99,9 +113,16 @@ export async function readWoff(woff: Uint8Array): Promise<PdfFont> {
   const table = (name: string): Uint8Array => tables.find((t) => String.fromCharCode(...t.tag) === name)!.data;
   const em = u16(table('head'), 18);
   const scale = (n: number) => Math.round((n * 1000) / em);
+  const glyphs = readCmap(table('cmap'));
+  let widths: { name: string; advance: Map<number, number> } | undefined;
+  if (face) {
+    const hmtx = table('hmtx'), many = u16(table('hhea'), 34);
+    widths = { name: face, advance: new Map([...glyphs.values()].map((g) => [g, scale(u16(hmtx, Math.min(g, many - 1) * 4))])) };
+  }
   return {
+    ...widths,
     sfnt: join([headBytes, ...body]),
-    glyphs: readCmap(table('cmap')),
+    glyphs,
     bbox: [36, 38, 40, 42].map((o) => scale(s16(table('head'), o))),
     ascent: scale(s16(table('hhea'), 4)),
     descent: scale(s16(table('hhea'), 6)),
@@ -158,7 +179,8 @@ export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][]
           if (!used[font].has(glyph)) used[font].set(glyph, code);
           hex += hex4(glyph);
         }
-        ops += `BT /F${font + 1} ${size} Tf ${(run.x + from * step).toFixed(2)} ${run.y.toFixed(2)} Td <${hex}> Tj ET\n`;
+        const at = fonts[font].advance ? measureText(fonts, chars.slice(0, from).join(''), size, allowed) : from * step;
+        ops += `BT /F${font + 1} ${size} Tf ${(run.x + at).toFixed(2)} ${run.y.toFixed(2)} Td <${hex}> Tj ET\n`;
         from = to;
       }
     }
@@ -168,10 +190,10 @@ export function writePdf(pages: PdfRun[][], fonts: PdfFont[], rules: PdfRule[][]
 
   const resources = fonts.map((font, i) => {
     if (used[i].size === 0) return '';
-    const name = `WRIZO${'ABCDEFGH'[i]}+CourierPrime`;
+    const name = `WRIZO${'ABCDEFGH'[i]}+${font.name ?? 'CourierPrime'}`;
     const file = addStream(font.sfnt, ` /Length1 ${font.sfnt.length}`);
-    const descriptor = add(`<< /Type /FontDescriptor /FontName /${name} /Flags 33 /FontBBox [${font.bbox.join(' ')}] /ItalicAngle 0 /Ascent ${font.ascent} /Descent ${font.descent} /CapHeight ${font.capHeight} /StemV 80 /FontFile2 ${file} 0 R >>`);
-    const cid = add(`<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${name} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R /DW 600 /CIDToGIDMap /Identity >>`);
+    const descriptor = add(`<< /Type /FontDescriptor /FontName /${name} /Flags ${font.advance ? 34 : 33} /FontBBox [${font.bbox.join(' ')}] /ItalicAngle 0 /Ascent ${font.ascent} /Descent ${font.descent} /CapHeight ${font.capHeight} /StemV 80 /FontFile2 ${file} 0 R >>`);
+    const cid = add(`<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${name} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R ${font.advance ? `/DW 500 /W [${[...used[i].keys()].sort((a, b) => a - b).map((g) => `${g} [${font.advance!.get(g) ?? 500}]`).join(' ')}]` : '/DW 600'} /CIDToGIDMap /Identity >>`);
     const pairs = [...used[i]].map(([glyph, code]) => {
       const units = String.fromCodePoint(code);
       return `<${hex4(glyph)}> <${Array.from({ length: units.length }, (_, k) => hex4(units.charCodeAt(k))).join('')}>`;

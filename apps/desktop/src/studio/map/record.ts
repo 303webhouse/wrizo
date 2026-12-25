@@ -44,7 +44,7 @@ export const keepLand = (boxes: Box[], kept: Kept, now: string, newId: () => str
 type Change = (land: Land, x: number, y: number, r: number) => Land;
 const reshape = (change: Change) => (boxes: Box[], x: number, y: number, r: number, now: string): Act | null => {
   const kept = landOn(boxes);
-  // no land, no act; and the settings box is there, so no id is ever made here
-  return kept ? act(boxes, recordOf({ ...kept, land: change(kept.land, x, y, r) }), now, () => '') : null;
+  // no land, no act; and the settings box is there, so no id is ever made here. A star chart or a town has no heights to move (MAPS)
+  return kept && !kept.land.scene ? act(boxes, recordOf({ ...kept, land: change(kept.land, x, y, r) }), now, () => '') : null;
 };
 export const raiseLand = reshape(raise), lowerLand = reshape(lower), floodLand = reshape(flood);

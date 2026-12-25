@@ -1,0 +1,6 @@
+/* READ ALOUD'S MARK (TRUST; reorg/ReadAloudMark.tsx). In the Back menu's panel only: nothing here touches the page. The theme's own text colour, mixed, as the doors of Feedback are (styles/62-where-said.css). */
+.wz-read{ --read-fill:var(--drawn-fill, color-mix(in srgb, var(--text-hi) 8%, transparent)); --read-lit:var(--drawn-tint, color-mix(in srgb, var(--text-hi) 13%, transparent)); margin:2px 0 8px; color:var(--text-hi); font-family:var(--font-ui); font-size:var(--sz-menu-row-words, 13px); }
+.wz-read button{ position:static; display:inline-flex; align-items:center; justify-content:center; min-width:30px; height:30px; padding:0; box-sizing:border-box; background:var(--read-fill); border:1px solid transparent; color:var(--text-hi); cursor:pointer; }
+.wz-read button:hover, .wz-read button:focus-visible{ background:var(--read-lit); outline:none; }
+.wz-read button[aria-disabled="true"], .wz-read button:disabled{ opacity:var(--off-mark); cursor:default; }
+.wz-read button svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }

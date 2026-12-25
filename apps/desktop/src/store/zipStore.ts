@@ -20,26 +20,29 @@ export function crc32(bytes: Uint8Array): number {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-/** A file name that is safe on Windows, Mac and Linux: no folder marks, colons, quotes or control characters, no "..", no trailing dot or space, never empty. */
+/** A file name that is safe on Windows, Mac and Linux: no folder marks, colons, quotes or control characters, no "..", no leading dot (a hidden file), no trailing dot or space, none of Windows' own names, never empty. */
 export function safeFileName(name: string): string {
   const cleaned = name
     .replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-')
     .replace(/\.{2,}/g, '.')
-    .replace(/[. ]+$/, '')
-    .trim();
-  return cleaned === '' ? 'Untitled' : cleaned.slice(0, 120);
+    .replace(/^[.\s]+/, '')
+    .trim()
+    .slice(0, 120)
+    .replace(/[. ]+$/, '');
+  // Windows keeps CON, AUX, NUL, COM1 and the like for itself, with any ending: such a file cannot be made, and one in a zip can stop the whole unzip
+  return cleaned === '' ? 'Untitled' : cleaned.replace(/^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])(?=[ ]*(\.|$))/i, '$1_');
 }
 
-/** Two files must not share a name inside one archive: the second "Page.md" becomes "Page (2).md", the third "Page (3).md". Order is kept. */
+/** Two files must not share a name inside one archive: the second "Page.md" becomes "Page (2).md", the third "Page (3).md", passing over a number she had already written herself. Order is kept. */
 export function uniqueNames(names: readonly string[]): string[] {
-  const seen = new Map<string, number>();
+  const taken = new Set<string>(), count = new Map<string, number>();
   return names.map((name) => {
-    const key = name.toLowerCase();
-    const n = (seen.get(key) ?? 0) + 1;
-    seen.set(key, n);
-    if (n === 1) return name;
-    const dot = name.lastIndexOf('.');
-    return dot > 0 ? `${name.slice(0, dot)} (${n})${name.slice(dot)}` : `${name} (${n})`;
+    const key = name.toLowerCase(), dot = name.lastIndexOf('.');
+    let n = count.get(key) ?? 0, out: string;
+    do { n += 1; out = n === 1 ? name : dot > 0 ? `${name.slice(0, dot)} (${n})${name.slice(dot)}` : `${name} (${n})`; } while (taken.has(out.toLowerCase()));
+    count.set(key, n);
+    taken.add(out.toLowerCase());
+    return out;
   });
 }
 

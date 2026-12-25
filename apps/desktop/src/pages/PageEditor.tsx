@@ -59,13 +59,15 @@ import { treeCast } from '../store/familyTree';
 import { mapCast } from '../store/worldMap';
 import { isIndexSection } from '../store/bookIndex';
 import { IndexSheet } from '../components/IndexSheet';
+import { addWord, inIndex } from '../reorg/indexActs';
 import { TimelineBody } from '../components/TimelineBody';
 import { layoutStyleFor } from '../store/references';
 import { addReferenceBoard } from '../store/referenceActs';
 import { isLayout, titleOffers, type LayoutId, type TemplateId } from '../store/titleTemplates';
 import { putTemplatesAway, subscribeTemplates, takeAsk, templatesPutAway, templatesVersion } from '../reorg/templateAsk';
 import { specialOf } from '../reorg/docKinds';
-import { styleGuideOf } from '../reorg/docSettings';
+import { styleGuideOf, menuTypeOf } from '../reorg/docSettings';
+import { lineNumbersOn } from '../reorg/pageSetupScope';
 import { useWayBack } from '../components/useWayBack';
 import { takePartFocus } from '../reorg/partFocus';
 import { onWantNote, takeNote } from '../reorg/noteJump';
@@ -208,6 +210,9 @@ function PageEditorView({ id }: { id: string }) {
   const entry = realEntry ?? MISSING_ENTRY;
   const project = entry?.projectId ? getProject(entry.projectId) : null;
   const drawer = project?.drawerId ? getDrawer(project.drawerId) : null;
+  // ADD TO INDEX on selected words (Fable, Dec 24): for a Page in a Project that isn't a script
+  const indexDoc = project && realEntry && realEntry.pageType !== 'script' && realEntry.pageType !== 'board' ? project.id : null;
+  const selIndex = indexDoc ? { has: (term: string) => inIndex(indexDoc, term), add: (term: string) => { addWord(indexDoc, term); } } : undefined;
   // ITEM 83 M3 (R6) — publish THIS page's dress so the sheet wears it (the
   // paper is the preview). Cleared on unmount so a page with no settings can
   // never inherit the last page's margins — an undressed page must render
@@ -731,7 +736,7 @@ function PageEditorView({ id }: { id: string }) {
   leaveRef.current = () => { flush(); flushNow(); };
   const [leaveStable] = useState(() => () => leaveRef.current());
   // THE EXPORT WINDOW'S OTHER WAYS IN (Nick, Dec 21): Export on This Page in the Pages menu, and Ctrl + Shift + E (reorg/exportDoor.ts). What she typed is saved first.
-  useExportDoor(id, reorgUplink && reorgTop && !!realEntry, () => { leaveRef.current(); setExporting(true); });
+  useExportDoor(id, reorgUplink && reorgTop && !!realEntry, () => { leaveRef.current(); setExporting(true); }, () => leaveRef.current());
   // THE REORG - the Parts tab's "Split here" (Fable, Nov 19 9:20 pm; INK's splitPart): her words are saved first, then the Part is cut at her
   // caret (the editor's own plain offsets, the coordinates its text is stored in). The tail is a new Part directly below; this page keeps the head,
   // which the editor adopts through #76's own path (nothing unsaved here, so the stored head is shown). No caret in the page: nothing is cut.
@@ -1222,6 +1227,8 @@ function PageEditorView({ id }: { id: string }) {
         onChange={onTextChange}
         onFormatKey={mode === 'drafting' ? applyRailFormat : undefined}
         lens={lensActive}
+        verse={verseOn}
+        poem={poem}
         onLensKey={applyLensKey}
         onForward={() => { lastTypedAtRef.current = Date.now(); noteWrite(); warm.release(); noteSessionKeystroke(); }}
         onFocus={() => setFocused(true)}
@@ -1246,8 +1253,8 @@ function PageEditorView({ id }: { id: string }) {
       {offersRefs && <TitleTemplateButtons key={`${id}-refs`} label="refsTitle" offers={[{ id: 'import', word: 'refsTitle' }, { id: 'typing', word: 'refsTyping' }]} onPick={(o) => { if (o === 'import') setImporting(id); putTemplatesAway(id); }} onAway={() => putTemplatesAway(id)} />}
       {/* after Fill This Space: what moved, with one Undo (MOBILE-B) */}
       <FillNotice entryId={id} />
-      {/* HER MARKS (Marks tip 1): the small bar over selected words, a portal over the page, never in it */}
-      {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} /><MarkNumbers entryId={id} /><MarkBox entryId={id} /></>}
+      {/* HER MARKS (Marks tip 1): the small bar over selected words, a portal over the page, never in it; none of it while Publish lies over the Page */}
+      {realEntry && !unborn && !titleSheet && !layoutPick && !publishing && (mode === 'drafting' || mode === 'revise') && <><MarksBar entryId={id} onFormat={mode === 'drafting' ? applyRailFormat : undefined} index={mode === 'revise' ? selIndex : undefined} /><MarkNumbers entryId={id} /><MarkBox entryId={id} /></>}
       {/* a Card's name as she types it, offered under her caret; in Revise, the steel line under a connected one (MOBILE-B) */}
       {realEntry && !unborn && !titleSheet && !layoutPick && (mode === 'drafting' || mode === 'revise') && <NameOffer entryId={id} editorRef={editorRef} mode={mode} epoch={remount} />}
       {importing === id && refStyle && mode === 'drafting' && <ImportReferences style={refStyle} onAdd={addReferences} onClose={() => setImporting(null)} />}
@@ -1429,6 +1436,9 @@ function PageEditorView({ id }: { id: string }) {
     putTemplatesAway(id);
   };
   const lensActive: 'outline' | 'bibliography' | null = mode !== 'journal' && (entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography') ? entry.pageSettings.template : null;
+  // THE VERSE PAGE (store/verse.ts): a Page whose type is Poem asks for no capitals, and shows its line numbers in Draft and Revise where they are switched on
+  const poem = menuTypeOf(id) === 'poem';
+  const verseOn = poem && mode !== 'journal' && lineNumbersOn(entry.id);
   const applyLensKey = (e: KeyboardEvent): boolean => {
     if (lensActive !== 'outline' || mode !== 'drafting' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return false;
     if (e.key !== 'Tab' && !(e.key === 'Enter' && !e.shiftKey)) return false;
@@ -1887,7 +1897,7 @@ function PageEditorView({ id }: { id: string }) {
           // covers both styles — the threshold stays pure either way.
           rhizome={gateActive || unborn ? undefined : <DeskInstrument unitCount={wordCount(text)} text={text} seedKey={entry.id} paperRef={surfaceRef} glitch />}
           footTool={mode === 'journal' && !gateActive && !unborn && !titleSheet && !layoutPick && !built && instrumentNow !== 'ink'
-            ? <DictateButton key={id} asWord={barTheme === 'nomad'} onPhrase={say} words={{ name: dt('dictate'), listening: dt('dictateListening'), hearing: dt('dictateHearing'), pack: dt('dictatePack'), get: dt('dictateGet'), close: dt('dictateClose') }} /> : undefined}
+            ? <DictateButton key={id} asWord={barTheme === 'nomad'} onPhrase={say} words={{ name: dt('dictate'), listening: dt('dictateListening'), hearing: dt('dictateHearing'), pack: dt('dictatePack'), get: dt('dictateGet'), close: dt('dictateClose'), getting: dt('dictateGetting'), failed: dt('dictateFailed') }} /> : undefined}
           dissolved={receded}
         >
           <ModeStage

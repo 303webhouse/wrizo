@@ -2,10 +2,10 @@
    right, and everybody on one line at the foot. 2560 first; under 1600 the mock's smaller sizes. Arbor and Flux dress it in their rooms' own materials when Machina stands; NOMAD dresses Nomad's. */
 :root[data-theme='machina'] .wz-who-host{ --frame-max:100vw; background:var(--chrome-surface); }
 /* what scrolls on this screen scrolls quietly, in the room's own hairline */
-:root[data-theme='machina'] .wz-who, :root[data-theme='machina'] .wz-who :is(.wz-who-mid, .wz-who-lines, .wz-who-castscroll){ scrollbar-color:var(--ink-border-strong) transparent; }
+:root[data-theme='machina'] .wz-who, :root[data-theme='machina'] .wz-who :is(.wz-who-mid, .wz-who-lines, .wz-who-castscroll){ --wz-sb-thumb:var(--ink-border-strong); --wz-sb-track:transparent; }
 .wz-who-gap{ height:16px; }
-:root[data-theme='machina'] .wz-who{ --who-paper:#F7F3E8; --who-floor:#EDE6D3; --who-line:#CFC7B2; --who-field:var(--ink-800); --who-quiet:var(--text-mid); --who-rule:var(--ink-border-strong); --who-green:#8CC084;
-  box-sizing:border-box; display:grid; grid-template-columns:clamp(440px, 29.7vw, 760px) minmax(0,1fr) clamp(480px, 31.7vw, 812px); grid-template-rows:minmax(0,1fr) 262px; gap:0 36px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 20px 20px calc(var(--strip-width) + 40px); height:calc(100vh - 102px - 6px); min-height:520px; color:var(--text-hi); font-family:var(--font-prose); }
+:root[data-theme='machina'] .wz-who{ --who-paper:#FBFBFA; --who-floor:#E9EBEC; --who-line:#BFC5C9; --who-field:var(--ink-800); --who-quiet:var(--text-mid); --who-rule:var(--ink-border-strong); --who-green:#8CC084;
+  box-sizing:border-box; display:grid; grid-template-columns:clamp(440px, 29.7vw, 760px) minmax(0,1fr) clamp(480px, 31.7vw, 812px); grid-template-rows:minmax(0,1fr) 322px; gap:0 36px; width:calc(100% + 2 * var(--frame-host-pad-x)); margin:0 calc(-1 * var(--frame-host-pad-x)); padding:0 20px 20px calc(var(--strip-width) + 40px); height:calc(100vh - 102px - 6px); min-height:520px; color:var(--text-hi); font-family:var(--font-prose); }
 :root[data-theme='machina'] .wz-who-bare .wz-who{ padding-left:20px; width:100%; margin:0; }
 .wz-who-fig{ position:relative; min-width:0; min-height:0; overflow:hidden; background:var(--who-paper); }
 .wz-who-big{ position:absolute; left:0; bottom:0; display:block; }
@@ -26,10 +26,10 @@
 .wz-who-pick button:hover, .wz-who-pick button:focus-visible{ border-color:var(--text-hi); }
 .wz-who-pick img{ display:block; width:64px; height:80px; object-fit:cover; }
 /* the middle: House, name, words, her lines, the family */
-.wz-who-mid{ min-width:0; min-height:0; overflow-y:auto; padding-top:2px; scrollbar-width:thin; }
+.wz-who-mid{ min-width:0; min-height:0; overflow-y:auto; padding-top:2px; }
 .wz-who-house{ display:flex; align-items:center; gap:12px; height:30px; margin:6px 0 12px; font-family:var(--font-mono); font-weight:500; font-size:17px; line-height:1; color:var(--who-quiet); }
 .wz-who-crest{ width:26px; height:30px; object-fit:contain; }
-:root[data-theme='machina'] .wz-who textarea.wz-who-name{ display:block; width:100%; margin:0; padding:0; border:0; background:none; resize:none; overflow:hidden; color:var(--text-hi); font-family:var(--font-mono); font-weight:700; font-size:56px; line-height:1.14; letter-spacing:-.01em; field-sizing:content; }
+:root[data-theme='machina'] .wz-who textarea.wz-who-name{ display:block; width:100%; margin:0; padding:0; border:0; background:none; resize:none; overflow:hidden; color:var(--text-hi); font-family:var(--font-mono); font-weight:700; font-size:56px; line-height:1.14; letter-spacing:-.01em; word-spacing:-.26em; field-sizing:content; }
 :root[data-theme='machina'] .wz-who textarea.wz-who-name.long{ font-size:40px; }
 :root[data-theme='machina'] .wz-who textarea.wz-who-bio{ display:block; width:100%; max-width:30em; margin:14px 0 26px; padding:0; border:0; background:none; resize:none; color:var(--text-hi); font-family:var(--font-prose); font-size:23px; line-height:1.45; field-sizing:content; }
 :root[data-theme='machina'] .wz-who textarea.wz-who-bio::placeholder, :root[data-theme='machina'] .wz-who textarea.wz-who-name::placeholder{ color:var(--who-quiet); font-style:italic; }
@@ -52,33 +52,34 @@
 :root[data-theme='machina'] .wz-who h2 small{ font-weight:500; font-size:17px; color:var(--who-quiet); }
 :root[data-theme='machina'] .wz-who h2 em{ margin-left:auto; padding:4px 6px; border:1px solid var(--who-green); font-style:normal; font-weight:500; font-size:14px; line-height:1; letter-spacing:.08em; text-transform:uppercase; color:var(--who-green); }
 .wz-who-family{ margin-top:30px; }
-.wz-who-row{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px; }
 :root[data-theme='machina'] .wz-who-kin{ display:flex; flex-direction:column; align-items:center; width:112px; padding:0; border:0; background:none; color:var(--text-hi); font-family:var(--font-prose); font-size:16px; line-height:1.25; cursor:pointer; }
-.wz-who-kinframe{ display:flex; align-items:center; justify-content:center; width:100%; height:124px; margin-bottom:7px; overflow:hidden; background:var(--who-paper); }
+.wz-who-kinframe{ display:flex; align-items:center; justify-content:center; overflow:hidden; background:var(--who-paper); }
 .wz-who-kin.me .wz-who-kinframe{ box-shadow:inset 0 -4px 0 var(--orange, #FF9900); }
 .wz-who-kin:focus-visible .wz-who-kinframe{ outline:2px solid var(--text-hi); outline-offset:2px; }
 .wz-who-kin-initial{ font-family:var(--font-mono); font-weight:700; font-size:54px; color:#B9AF94; }
 :root[data-theme='machina'] .wz-who-kin small{ display:block; font-size:15px; color:var(--who-quiet); }
-.wz-who-joint{ align-self:center; width:34px; height:2px; margin:0 -4px 46px; background:var(--who-quiet); }
-.wz-who-joint.double{ height:6px; background:none; border-top:2px solid var(--who-quiet); border-bottom:2px solid var(--who-quiet); }
 /* the right: what names them, and their years */
-.wz-who-right{ display:grid; grid-template-rows:minmax(0,1fr) auto; gap:24px; min-width:0; min-height:0; padding-right:6px; }
+.wz-who-right{ display:grid; grid-template-rows:minmax(0,max-content) max-content; align-content:start; gap:38px; min-width:0; min-height:0; padding-right:6px; }
 .wz-who-said{ display:flex; flex-direction:column; min-height:0; }
-.wz-who-lines{ flex:1 1 auto; min-height:0; overflow-y:auto; scrollbar-width:thin; }
+.wz-who-lines{ flex:1 1 auto; min-height:0; overflow-y:auto; }
 :root[data-theme='machina'] .wz-who .wz-said-grouphead{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; margin:16px 0 8px; padding:0; border:0; background:none; color:var(--who-quiet); font-family:var(--font-mono); font-weight:600; font-size:16px; line-height:1.2; cursor:pointer; }
 :root[data-theme='machina'] .wz-who .wz-said-pagename{ flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
 :root[data-theme='machina'] .wz-who .wz-said-lines{ margin:0; padding:0; list-style:none; }
 :root[data-theme='machina'] .wz-who .wz-said-line{ display:block; width:100%; margin:0 0 6px; padding:9px 14px 10px; border:0; background:var(--who-field); color:var(--text-hi); font-family:var(--font-prose); font-size:19px; line-height:1.42; text-align:left; cursor:pointer; }
-:root[data-theme='machina'] .wz-who .wz-said-line mark, :root[data-theme='machina'] .wz-who .wz-said-line b{ background:none; color:var(--who-green); font-weight:600; }
+:root[data-theme='machina'] .wz-who .wz-said-grouphead, :root[data-theme='machina'] .wz-who .wz-said-grouphead *{ text-transform:none; letter-spacing:0; }
+:root[data-theme='machina'] .wz-who .wz-said-line :is(mark, b, span){ background:none; border-bottom:0; box-shadow:none; text-decoration:none; }
+:root[data-theme='machina'] .wz-who .wz-said-line :is(mark, b){ color:var(--who-green); font-weight:600; }
 .wz-who-quiet{ margin:14px 0 0; font-size:19px; color:var(--who-quiet); }
 .wz-who-years{ min-height:0; }
-:root[data-theme='machina'] .wz-who-year{ display:grid; grid-template-columns:22px 128px minmax(0,1fr) auto; align-items:baseline; width:100%; min-height:42px; padding:0; border:0; background:none; color:var(--text-hi); font-family:var(--font-prose); font-size:19px; text-align:left; cursor:pointer; }
+:root[data-theme='machina'] .wz-who-year{ display:grid; grid-template-columns:22px 128px minmax(0,1fr) auto; align-items:center; width:100%; min-height:42px; padding:0; border:0; background:none; color:var(--text-hi); font-family:var(--font-prose); font-size:19px; text-align:left; cursor:pointer; }
 .wz-who-year::before{ content:''; align-self:center; width:8px; height:8px; background:var(--text-hi); }
 .wz-who-year > i, .wz-who-year > u{ font-family:var(--font-mono); font-style:normal; font-weight:500; font-size:16px; text-decoration:none; color:var(--who-quiet); }
 :root[data-theme='machina'] .wz-who-year:hover > span{ text-decoration:underline; }
 /* the Cast: one ground line, one scale */
 .wz-who-cast{ grid-column:1 / -1; position:relative; min-width:0; margin-top:22px; overflow:hidden; background:var(--who-paper); }
-.wz-who-castscroll{ width:100%; height:100%; overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; }
+:root[data-theme='machina'] .wz-who-cast{ background:linear-gradient(var(--who-floor), var(--who-floor)) 0 100% / 100% 42px no-repeat, var(--who-paper); }
+.wz-who-stand:is(:hover, :focus-visible) .wz-who-castname{ font-weight:700; }
+.wz-who-castscroll{ width:100%; height:100%; overflow-x:auto; overflow-y:hidden; }
 .wz-who-castscroll > svg{ display:block; }
 .wz-who-stand{ cursor:pointer; outline:none; }
 .wz-who-stand:focus-visible .wz-who-castname{ text-decoration:underline; }
@@ -96,6 +97,8 @@
 /* 1600 to 2199, the commonest desks: the middle keeps its room (Fable, Dec 24, 11:06 am: at 1920 it was 135 wide) */
 @media (min-width:1600px) and (max-width:2199px){
   :root[data-theme='machina'] .wz-who{ grid-template-rows:minmax(0,1fr) 214px; gap:0 28px; }
+  .wz-who-right{ gap:28px; }
+  .wz-who .wz-who-offer{ font-size:17px; }
   :root[data-theme='machina'] .wz-who .wz-cf-facts > .wz-cf-row{ grid-template-columns:140px minmax(0,1fr); margin-bottom:3px; }
   :root[data-theme='machina'] .wz-who .wz-cf-row > dt{ font-size:14px; line-height:38px; }
   :root[data-theme='machina'] .wz-who .wz-cf-row > dd{ min-height:38px; padding:0 12px; font-size:18px; }
@@ -104,11 +107,8 @@
   :root[data-theme='machina'] .wz-who textarea.wz-who-bio{ margin:10px 0 14px; font-size:19px; }
   .wz-who-family{ margin-top:18px; }
   :root[data-theme='machina'] .wz-who-kin{ width:96px; font-size:14px; }
-  .wz-who-kinframe{ width:78px; height:84px; margin:0 auto 6px; }
-  .wz-who-kinframe > :is(svg, img){ width:100%; height:100%; }
   :root[data-theme='machina'] .wz-who-kin small{ font-size:14px; }
   .wz-who-kin-initial{ font-size:36px; }
-  .wz-who-joint{ width:24px; margin-bottom:40px; }
   :root[data-theme='machina'] .wz-who .wz-said-line{ font-size:17px; }
   :root[data-theme='machina'] .wz-who-year{ grid-template-columns:20px 112px minmax(0,1fr) auto; min-height:36px; font-size:17px; }
 }
@@ -124,13 +124,11 @@
   :root[data-theme='machina'] .wz-who .wz-cf-row > dd{ min-height:30px; font-size:16px; }
   :root[data-theme='machina'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ height:30px; font-size:16px; }
   .wz-who-family{ margin-top:8px; }
-  .wz-who-kinframe{ width:66px; height:70px; margin:0 auto 3px; }
-  .wz-who-joint{ margin-bottom:34px; }
 }
 /* 1366 and its like */
 @media (max-width:1599px){
   .wz-who-gap{ height:2px; }
-  :root[data-theme='machina'] .wz-who{ grid-template-columns:300px minmax(0,1fr) 372px; grid-template-rows:minmax(0,1fr) 146px; gap:0 20px; padding:0 14px 10px calc(var(--strip-width) + 14px); height:calc(100vh - 84px); min-height:420px; }
+  :root[data-theme='machina'] .wz-who{ grid-template-columns:300px minmax(0,1fr) 372px; grid-template-rows:minmax(0,1fr) 172px; gap:0 20px; padding:0 14px 10px calc(var(--strip-width) + 14px); height:calc(100vh - 84px); min-height:420px; }
   .wz-who-shape{ font-size:14px; }
   .wz-who-tool{ width:30px; height:30px; } .wz-who-tool > svg{ width:16px; height:16px; }
   .wz-who-tools{ right:8px; top:8px; } .wz-who-back{ left:8px; top:8px; } .wz-who-pick{ top:46px; right:8px; }
@@ -142,13 +140,15 @@
   :root[data-theme='machina'] .wz-who .wz-cf-row > dd{ min-height:28px; padding:0 10px; font-size:15px; }
   :root[data-theme='machina'] .wz-who .wz-cf-row dd :is(input.wz-cf-value, select.wz-cf-value){ height:28px; font-size:15px; }
   :root[data-theme='machina'] .wz-who h2{ margin:0 0 6px; padding:0 0 6px; font-size:15px; } :root[data-theme='machina'] .wz-who h2 small{ font-size:13px; } :root[data-theme='machina'] .wz-who h2 em{ padding:3px 4px; font-size:11.5px; }
-  .wz-who-family{ margin-top:14px; } .wz-who-row{ gap:10px; }
-  :root[data-theme='machina'] .wz-who-kin{ width:84px; font-size:13px; } .wz-who-kinframe{ width:66px; height:76px; margin:0 auto 4px; } :root[data-theme='machina'] .wz-who-kin small{ font-size:12px; } .wz-who-kin-initial{ font-size:32px; } .wz-who-joint{ width:20px; margin-bottom:34px; }
+  .wz-who-family{ margin-top:14px; }
+  :root[data-theme='machina'] .wz-who-kin{ width:84px; font-size:13px; } :root[data-theme='machina'] .wz-who-kin small{ font-size:12px; } .wz-who-kin-initial{ font-size:32px; }
   :root[data-theme='machina'] .wz-who .wz-said-grouphead{ margin:10px 0 5px; font-size:12.5px; }
   :root[data-theme='machina'] .wz-who .wz-said-line{ margin-bottom:4px; padding:6px 10px 7px; font-size:14.5px; line-height:1.35; }
-  .wz-who-right{ gap:12px; padding-right:0; } .wz-who-quiet{ font-size:14.5px; }
+  .wz-who-right{ gap:22px; padding-right:0; } .wz-who-quiet{ font-size:14.5px; }
+  .wz-who .wz-who-offer{ margin-top:8px; font-size:14.5px; }
   :root[data-theme='machina'] .wz-who-year{ grid-template-columns:16px 92px minmax(0,1fr) auto; min-height:28px; font-size:14.5px; } .wz-who-year::before{ width:6px; height:6px; } .wz-who-year > i, .wz-who-year > u{ font-size:12.5px; }
   .wz-who-cast{ margin-top:12px; }
+  :root[data-theme='machina'] .wz-who-cast{ background-size:100% 32px, auto; }
   :root[data-theme='machina'] .wz-who .wz-who-tray.wz-dice-tray{ --ppl-h:80px; --ppl-edge:4px; }
   :root[data-theme='machina'] .wz-who .wz-who-tray :is(.wz-dice-body, .wz-dice-end){ padding:3px 8px; gap:6px; }
 }
@@ -157,7 +157,7 @@
 :root[data-theme='machina'] .wz-cf-face > button.wz-cf-full:hover, :root[data-theme='machina'] .wz-cf-face > button.wz-cf-full:focus-visible{ color:var(--text-hi); outline:1px solid var(--text-hi); }
 :root[data-theme='machina'] :is(.wz-world-host, .wz-split-world) .wz-world-person .wz-world-portrait{ cursor:zoom-in; }
 /* in one column beside her Page: figure, name, words, lines, family, the lines about them, their years; the Cast 90 high at the foot. Laptop sizes at any width */
-:root[data-theme='machina'] .wz-who.beside{ display:flex; flex-direction:column; gap:12px; flex:1 1 0; width:100%; height:auto; min-height:0; margin:0; padding:0 2px 0 0; overflow-x:hidden; overflow-y:auto; scroll-padding-bottom:104px; scrollbar-width:thin; }   /* the Cast stands over the foot: what has the keys is never under it */
+:root[data-theme='machina'] .wz-who.beside{ display:flex; flex-direction:column; gap:12px; flex:1 1 0; width:100%; height:auto; min-height:0; margin:0; padding:0 2px 0 0; overflow-x:hidden; overflow-y:auto; scroll-padding-bottom:104px; }   /* the Cast stands over the foot: what has the keys is never under it */
 .wz-who.beside > .wz-who-fig{ flex:none; height:min(38vh, 420px); }
 .wz-who.beside > .wz-who-mid{ flex:none; overflow:visible; }
 .wz-who.beside > .wz-who-right{ flex:none; display:flex; flex-direction:column; gap:14px; padding:0; }
@@ -179,13 +179,99 @@
 :root[data-theme='machina'] .wz-who.beside h2 em{ padding:3px 4px; font-size:11.5px; }
 .wz-who.beside .wz-who-family{ margin-top:14px; }
 :root[data-theme='machina'] .wz-who.beside .wz-who-kin{ width:84px; font-size:13px; }
-.wz-who.beside .wz-who-kinframe{ width:66px; height:76px; margin:0 auto 4px; }
 :root[data-theme='machina'] .wz-who.beside .wz-who-kin small{ font-size:12px; }
 .wz-who.beside .wz-who-kin-initial{ font-size:32px; }
-.wz-who.beside .wz-who-joint{ width:20px; margin-bottom:34px; }
 :root[data-theme='machina'] .wz-who.beside .wz-said-grouphead{ margin:10px 0 5px; font-size:12.5px; }
 :root[data-theme='machina'] .wz-who.beside .wz-said-line{ margin-bottom:4px; padding:6px 10px 7px; font-size:14.5px; line-height:1.35; }
 .wz-who.beside .wz-who-quiet{ font-size:14.5px; }
 :root[data-theme='machina'] .wz-who.beside .wz-who-year{ grid-template-columns:16px 92px minmax(0,1fr) auto; min-height:28px; font-size:14.5px; }
 .wz-who.beside .wz-who-year > i, .wz-who.beside .wz-who-year > u{ font-size:12.5px; }
 :root[data-theme='machina'] .wz-who.beside .wz-who-tray.wz-dice-tray{ --ppl-h:110px; --ppl-edge:4px; height:auto; }
+
+/* ======== ROUND TWO, every look (the Wrizors, Dec 24; Fable, 2:46 pm) ======== */
+/* nobody yet: a plain shape in a coat, one pale tone of the look's own */
+.wz-who{ --who-nobody:#D9DCDD; }
+:root[data-theme='plateau'] .wz-who{ --who-nobody:#C9B283; }
+:root[data-theme='flux'] .wz-who{ --who-nobody:#0F3B52; }
+:root[data-theme='nomad'] .wz-who{ --who-nobody:#7E5A47; }
+:root[data-theme='nomad'][data-nomad-room='light'] .wz-who{ --who-nobody:#CDB78A; }
+.wz-who .wz-who-nobody path{ fill:var(--who-nobody); stroke:none; }
+.wz-who .wz-who-nobody mask path[fill='#fff']{ fill:#fff; }
+.wz-who .wz-who-nobody mask path[fill='#000']{ fill:#000; stroke:#000; }
+/* under the lines: the Names tab's own offer, and what its press wrote */
+.wz-who-offer{ display:block; margin:12px 0 0; padding:0; border:0; background:none; color:inherit; font:inherit; font-size:19px; line-height:1.4; text-align:left; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; cursor:pointer; }
+.wz-who-taken{ margin:8px 0 0; font-size:15px; color:var(--who-quiet); }
+.wz-who-taken button{ padding:0; border:0; background:none; color:inherit; font:inherit; text-decoration:underline; cursor:pointer; }
+/* the family, drawn as the family chart draws it, to every child */
+:root[data-theme] .wz-who .wz-who-family .wz-who-chart{ --kw:112px; --kh:112px; --kg:26px; --who-tie:var(--who-quiet); display:flex; flex-wrap:nowrap; align-items:flex-start; gap:0; margin:16px 0 0; padding:0; overflow-x:auto; overflow-y:hidden; }
+.wz-who-parents, .wz-who-kids{ display:flex; flex:none; gap:var(--kg); padding-top:14px; }
+.wz-who-parents{ gap:14px; }
+:root[data-theme] .wz-who .wz-who-chart .wz-who-kin{ position:relative; flex:none; align-items:flex-start; width:var(--kw); margin:0; text-align:left; }
+:root[data-theme] .wz-who .wz-who-chart .wz-who-kinframe{ position:relative; width:var(--kw); height:var(--kh); margin:0 0 7px; }
+:root[data-theme] .wz-who .wz-who-chart .wz-who-kinframe > :is(svg, img){ width:100%; height:100%; }
+.wz-who-chart .wz-who-kinname, .wz-who-chart small{ display:block; max-width:calc(var(--kw) + var(--kg) - 6px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wz-who-kids:not(.plain) > .wz-who-kin::before{ content:''; position:absolute; left:calc(50% - 1px); top:-14px; width:2px; height:14px; background:var(--who-tie); }
+.wz-who-kids:not(.plain) > .wz-who-kin:not(:last-child)::after{ content:''; position:absolute; left:50%; top:-14px; width:calc(100% + var(--kg)); height:2px; background:var(--who-tie); }
+.wz-who-elbow{ position:relative; flex:none; width:74px; height:calc(14px + var(--kh)); }
+.wz-who-elbow::before{ content:''; position:absolute; left:0; top:calc(14px + var(--kh) / 2 - 1px); width:50%; height:2px; background:var(--who-tie); }
+.wz-who-elbow::after{ content:''; position:absolute; left:50%; top:0; box-sizing:border-box; width:calc(50% + var(--kw) / 2); height:calc(14px + var(--kh) / 2); border:solid var(--who-tie); border-width:2px 0 0 2px; }
+:root[data-theme] .wz-who .wz-who-chart .wz-who-joint.double{ flex:none; align-self:flex-start; width:44px; height:6px; margin:calc(14px + var(--kh) / 2 - 3px) 0 0; border-top:2px solid var(--who-tie); border-bottom:2px solid var(--who-tie); background:none; box-shadow:none; }
+/* Machina: the orange line stands in front of the coat */
+:root[data-theme='machina'] .wz-who .wz-who-chart .wz-who-kin.me .wz-who-kinframe{ box-shadow:none; }
+:root[data-theme='machina'] .wz-who .wz-who-chart .wz-who-kin.me .wz-who-kinframe::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:4px; background:var(--orange, #FF9900); }
+@media (max-width:2199px){
+  :root[data-theme] .wz-who:not(.beside) .wz-who-family .wz-who-chart{ --kw:64px; --kh:64px; --kg:36px; margin-top:8px; }
+  .wz-who:not(.beside) .wz-who-elbow{ width:52px; }
+}
+
+/* ======== BESIDE HER PAGE, by the column's own width (the lines are why she opened it: on the screen at every size). every look; Nomad's ground for it is in nomad-character.css ======== */
+.wz-split-reader.wz-split-who{ container:who-column / inline-size; }
+/* in the column the screen is the column's own size, whatever the look's full screen does with the window */
+:root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside{ box-sizing:border-box; flex:1 1 0; width:100%; height:auto; min-height:0; margin:0; }
+@container who-column (min-width:1000px){
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside{ display:grid; grid-template-columns:348px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) 120px; gap:22px 32px; overflow:hidden; padding:0; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside > .wz-who-fig{ grid-area:1 / 1; height:auto; min-height:330px; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside > .wz-who-mid{ grid-area:1 / 2; padding:0; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside > .wz-who-right{ grid-area:2 / 1 / 3 / 3; display:grid; grid-template-rows:minmax(0,1fr); grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); gap:0 36px; min-height:0; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside .wz-who-said{ display:flex; flex-direction:column; min-height:0; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside .wz-who-lines{ flex:0 1 auto; min-height:0; overflow-y:auto; }   /* it ends under its last line, as on the full screen */
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside .wz-who-years{ min-height:0; overflow-y:auto; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside > .wz-who-cast{ grid-area:3 / 1 / 4 / 3; position:static; height:auto; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside > .wz-who-cast.tray{ overflow:visible; }
+  .wz-split-who .wz-who.beside .wz-who-stand:not(.on, :hover, :focus-visible) .wz-who-castname{ visibility:hidden; }
+  :root[data-theme='machina'] .wz-split-who .wz-who.beside textarea.wz-who-name, :root[data-theme='machina'] .wz-split-who .wz-who.beside textarea.wz-who-name.long{ font-size:38px; }
+  :root[data-theme='machina'] .wz-split-who .wz-who.beside textarea.wz-who-bio{ max-width:none; margin:8px 0 14px; font-size:17px; }
+  :root[data-theme='machina'] .wz-split-who .wz-who.beside .wz-said-line{ padding:7px 12px 8px; font-size:16px; }
+  :root[data-theme='machina'] .wz-split-who .wz-who.beside h2{ font-size:16px; }
+  :root[data-theme='machina'] .wz-split-who .wz-who.beside .wz-who-year{ grid-template-columns:18px 96px minmax(0,1fr) auto; min-height:34px; font-size:16px; }
+  :root[data-theme='machina'] .wz-split-who .wz-who.beside > .wz-who-cast{ background-size:100% 32px, auto; }
+  :root[data-theme] .wz-split-who .wz-who.beside .wz-who-family .wz-who-chart{ --kw:76px; --kh:76px; --kg:36px; margin-top:12px; }
+  .wz-split-who .wz-who.beside .wz-who-family{ margin-top:18px; }
+  .wz-split-who .wz-who.beside .wz-who-offer{ font-size:16px; }
+}
+@container who-column (max-width:999.98px){
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside{ display:grid; grid-template-columns:clamp(150px, 27%, 206px) minmax(0,1fr); grid-template-rows:repeat(8, max-content); align-content:start; gap:0 18px; overflow-x:hidden; overflow-y:auto; scroll-padding-bottom:92px; padding:0 2px 0 0; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside > :is(.wz-who-mid, .wz-who-right){ display:contents; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside > .wz-who-fig{ grid-area:1 / 1 / 5 / 2; height:auto; min-height:230px; }
+  .wz-split-who .wz-who.beside .wz-who-house{ grid-area:1 / 2; }
+  .wz-split-who .wz-who.beside textarea.wz-who-name{ grid-area:2 / 2; }
+  .wz-split-who .wz-who.beside textarea.wz-who-bio{ grid-area:3 / 2; }
+  .wz-split-who .wz-who.beside .wz-cf-facts{ grid-area:4 / 2; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside .wz-who-said{ grid-area:5 / 1 / 6 / 3; display:block; min-height:max-content; margin-top:16px; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside .wz-who-lines{ overflow:visible; }
+  .wz-split-who .wz-who.beside .wz-who-family{ grid-area:6 / 1 / 7 / 3; margin-top:18px; }
+  .wz-split-who .wz-who.beside .wz-who-years{ grid-area:7 / 1 / 8 / 3; margin:18px 0 14px; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside > .wz-who-cast{ grid-area:8 / 1 / 9 / 3; position:sticky; bottom:0; z-index:2; height:78px; margin:0; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside > .wz-who-cast.tray{ height:auto; }
+  .wz-split-who .wz-who.beside .wz-who-stand:not(.on, :hover, :focus-visible) .wz-who-castname{ visibility:hidden; }
+  :root[data-theme] .wz-split-who .wz-who.beside .wz-who-family .wz-who-chart{ --kw:64px; --kh:64px; --kg:36px; margin-top:4px; }
+  .wz-split-who .wz-who.beside .wz-who-offer{ margin-top:8px; font-size:14.5px; }
+  :root[data-theme='machina'] .wz-split-who .wz-who.beside .wz-cf-facts > .wz-cf-row{ grid-template-columns:96px minmax(0,1fr); }
+  :root[data-theme='machina'] .wz-split-who .wz-who.beside .wz-cf-row > dt{ letter-spacing:.04em; }
+  .wz-split-who .wz-who.beside .wz-who-tools{ gap:4px; }
+  :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux'], [data-theme='nomad']) .wz-split-who .wz-who.beside .wz-who-tool{ width:28px; height:28px; }
+  .wz-split-who .wz-who.beside .wz-cf-row dd :is(.wz-cf-linked, .wz-cf-link){ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-linked{ gap:5px; min-width:0; }
+  .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-link{ flex:0 1 auto; min-width:4.5em; }
+}
+
