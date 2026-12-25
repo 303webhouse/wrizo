@@ -11,6 +11,8 @@ door cards. In Machina, Arbor and Flux the Pages pop-out draws no door card any 
 | `reorg-note-card-live.mjs.txt` | the "?" card drawn in the tab, the door cards set aside (the New window keeps each preset's "?" beside it; no check reads it there yet) |
 | `preset-boxes-still-live.mjs.txt` | the six boxes holding still as the pointer crosses them |
 | `preset-boxes-edge-live.mjs.txt` | a box's fill or line as its edge |
+| `reorg-row-marks-live.mjs.txt` | the small structure marks on the door cards' preset rows (the New window's rows carry none: PRESETS-B's to say) |
+| `boards-tab-presets.mjs.txt` | the "Presets" block under the rail's Boards pop-out (the list has none; a Board's kinds are under New's Board tile, its own Presets stand on a Board) |
 
 Successors: `fix-one-list-dec25.mjs` L6 (no door card in the list; + New opens the window and its tiles stand in it). What the cards' presses led to is still checked, through + New:
 `reorg-arrival-live.mjs` (a preset's arrival), `reorg-guide-dress-live.mjs` (the Guide), `my-presets-*.mjs`, `board-preset-live.mjs`, `preset-*-live.mjs`.

@@ -105,3 +105,26 @@ export async function newMineDoor(app) {
   return got;
 }
 export const newHasMine = async (app) => !!(await newMineDoor(app));
+
+/** A Project's room, from its row's ⋯ (the room's button left the row for its menu). */
+export async function roomByMenu(app, drawerId) {
+  if (!(await rowMenu(app, drawerId))) return { pressed: false, why: 'no row' };
+  const hit = await pick(app, '/^Open the Project Room for /');
+  if (!hit) await shutMenu(app);
+  await sleep(500);
+  return { pressed: hit };
+}
+
+/** Every Project row's room door as its menu holds it: [{ row, notebook, door: { label, tip, words } | null }]. */
+export async function roomDoors(app) {
+  const rows = await app.evalJs("[...document.querySelectorAll('[data-onelist] li[data-reorg-project]')].map((li) => ({ row: li.getAttribute('data-reorg-project'), notebook: li.getAttribute('data-notebook') === 'true' }))");
+  const out = [];
+  for (const r of rows || []) {
+    await app.evalJs(`(() => { document.querySelector(${J(`[data-onelist] [data-row-more="${r.row}"]`)})?.click(); return null; })()`);
+    await sleep(300);
+    const label = await app.evalJs("[...document.querySelectorAll('.wz-ctx .wz-ctx-item')].map((b) => b.textContent.trim()).find((w) => /^Open the Project Room for /.test(w)) ?? null");
+    await shutMenu(app);
+    out.push({ ...r, door: label ? { label, tip: label, words: '' } : null });
+  }
+  return out;
+}
