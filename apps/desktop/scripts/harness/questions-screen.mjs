@@ -146,16 +146,18 @@ async function run(app) {
   const q1 = await text('[data-interview-question]');
   await type('[data-interview-answer]', 'Maren Varro.');
   await ev(`(() => { const s = document.querySelector('[data-interview-into]'); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(s, 'mother'); s.dispatchEvent(new Event('change', { bubbles: true })); return null; })()`);
-  await press('[data-interview-add]'); await sleep(1200);
+  await press('[data-interview-add]'); await sleep(3500);   // past the Board's own save
   const field = (await boxes('q-people')).find((b) => b.id === 'q-ilse')?.fields?.mother;
   await press('[data-interview-ask]'); await sleep(900);
   const second = (await asks()).filter((a) => a.door === 'interview')[1];
   ok('QC5 Interview stands under the fields; her answer goes into the field she picks, and the next press carries what was asked', opened && under && /Who is the mother of Ilse\?/.test(q1) && field === 'Maren Varro.' && J(second?.body.said) === J([{ q: 'Who is the mother of Ilse?', a: 'Maren Varro.' }]) && second.body.cards.length === 1 && J(second.body.cards[0].fields) === J([['House', 'Varro'], ['Mother', 'Maren Varro.']]), { opened, under, q1, field, second });
   await type('[data-interview-answer]', 'Salt and letters.');
-  await press('[data-interview-add]'); await sleep(1500);
+  await press('[data-interview-add]'); await sleep(3500);
   const words = (await boxes('q-people')).find((b) => b.id === 'q-ilse')?.text;
   const face = await text('.board-popup [contenteditable]');
-  ok('QC6 an answer goes into the Card\'s words, and the open Card shows it', words === 'Ilse Varro\nShe keeps the Salt Road.\nSalt and letters.' && /Salt and letters\./.test(face), { words, face });
+  await press('.board-popup-done'); await sleep(3500);   // closing the Card writes nothing over the answer
+  const kept6 = (await boxes('q-people')).find((b) => b.id === 'q-ilse');
+  ok('QC6 an answer goes into the Card\'s words, the open Card shows it, and it is still there once the Card is closed', words === 'Ilse Varro\nShe keeps the Salt Road.\nSalt and letters.' && /Salt and letters\./.test(face) && kept6?.text === words && kept6?.fields?.mother === 'Maren Varro.', { words, face, kept6 });
 
   // ---- QC7 No AI ----
   await seed({ noAi: true });
