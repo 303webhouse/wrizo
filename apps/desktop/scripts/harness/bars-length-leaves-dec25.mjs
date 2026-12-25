@@ -1,6 +1,6 @@
 // THE BARS' LENGTH DOES NOT OUTLIVE THE PAGE (TRUST; after Fable's menu-after-pause patch, Dec 25: "if I have missed a way the bars leave or come back, say so"). A Page she leaves while the bars are going, or
 // in the moment her press is bringing them back, must not leave that length on the desk: a menu's own opening reads it. In every theme, 1366 x 768, a Page in Draft:
-//   L1  she writes, then presses the rail's Trash (the press brings the bars back and leaves the Page at once); back on a Page, a menu opens at its own pace (a quarter of a second or less)
+//   L1  she writes, then presses Boards in the top bar (her hand brings the bars back and the press leaves the Page at once); back on a Page, a menu opens at its own pace (a quarter of a second or less)
 //   L2  she writes and leaves for her Notes by the keyboard, the bars still away; on another Page a menu opens at its own pace
 // Run: node scripts/harness/bars-length-leaves-dec25.mjs (from apps/desktop; Actions or the box).
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
@@ -39,11 +39,13 @@ try {
       await ev(`(() => { for (const id of ['bl-a', 'bl-b']) { window.wrizoCreateJournalPage({ id, text: 'The lamp is warm and the river is loud tonight.', createdAt: new Date().toISOString(), origin: 'loose', source: 'page', pageType: 'manuscript' }); localStorage.setItem('wrizo-mode-page-' + id, 'drafting'); } window.wrizoFlushNow(); return null; })()`);
       await page('bl-a');
       await write();
-      await click('[data-reorg-rail] [data-category="trash"]'); await sleep(1500);
+      // the rail's places open beside the Page; the top bar's Boards leaves it
+      await ev("(() => { const b = [...document.querySelectorAll('.reorg-top button, .reorg-top a')].find((x) => /^boards/i.test(x.textContent.trim())); if (b) b.setAttribute('data-bl-boards', ''); return !!b; })()");
+      await click('[data-bl-boards]'); await sleep(1500);
       const gone1 = await ev("!document.querySelector('.forward-only-editor') ? location.hash : null");
       await page('bl-a');
       const l1 = await read();
-      ok(`[${name}] L1 she writes, presses Trash on the rail (the Page is left), comes back: a menu opens at its own pace`, !!gone1 && l1.takes !== null && l1.takes <= 0.25, { gone1, ...l1 });
+      ok(`[${name}] L1 she writes, presses Boards in the top bar (the Page is left), comes back: a menu opens at its own pace`, !!gone1 && l1.takes !== null && l1.takes <= 0.25, { gone1, ...l1 });
       await write();
       // she leaves by the keyboard, the bars still away, for a place with no writing on it
       await ev("location.hash = '#/journal'; null"); await sleep(1500);
