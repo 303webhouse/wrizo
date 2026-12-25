@@ -55,7 +55,8 @@ const READABLE = `(() => { const rgb = (c) => { const n = (c.match(/[\\d.]+/g) |
     row: !!row && getComputedStyle(row).boxShadow !== 'none', lit: !!lit && getComputedStyle(lit).boxShadow !== 'none' }; })()`;
 // how many of two saved pictures' points differ, on a copy a tenth their width
 // how far each stop's name keeps from its ring (the outer one where people meet), in screen points; under 0, the ring lies over it
-const CLEAR = `[...document.querySelectorAll('[data-follow-stops] [data-follow-stop]')].map((g) => { const name = document.querySelector('.wz-place[data-box-id="' + g.dataset.followStop + '"] .wz-place-name');
+// (the Project's room draws its places with data-split-box: the first helper, and the app with it, asked for data-box-id and found none)
+const CLEAR = `[...document.querySelectorAll('[data-follow-stops] [data-follow-stop]')].map((g) => { const name = document.querySelector('.wz-place[data-split-box="' + g.dataset.followStop + '"] .wz-place-name');
   const rings = [...g.querySelectorAll('circle.wz-follow-ring')].map((c) => c.getBoundingClientRect()); if (!name || !rings.length) return { id: g.dataset.followStop, gap: -99 };
   const r = name.getBoundingClientRect(), ring = rings.reduce((a, b) => (b.width > a.width ? b : a)), cx = ring.left + ring.width / 2, cy = ring.top + ring.height / 2, top = r.top + r.height * 0.12, bottom = r.bottom - r.height * 0.12;
   return { id: g.dataset.followStop, gap: Math.round((Math.hypot(Math.max(r.left, Math.min(cx, r.right)) - cx, Math.max(top, Math.min(cy, bottom)) - cy) - ring.width / 2) * 10) / 10 }; })`;
