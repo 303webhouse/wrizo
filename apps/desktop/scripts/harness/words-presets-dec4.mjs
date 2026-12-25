@@ -166,7 +166,9 @@ for (const theme of ['plateau', 'flux', 'machina']) {
     const g = (await rail()) && await press(q('[data-onelist] [data-new="window"]')) && await press(q('[data-new-tile="unsure"]'));
     const guideName = await ev("document.querySelector('[data-guide-head] .guide-top-name')?.textContent.trim() ?? null");
     await shot('guide');
-    ok(`W6 [${T}] the Guide is headed "Guide"`, g && guideName === 'Guide', { g, guideName });
+    // SUPERSEDED (PRESETS-B, Dec 25: the window that "Not Sure?" opens is headed "Not Sure?", one name for one thing (Fable, 11:09 am)). As it stood:
+    //> ok(`W6 [${T}] the Guide is headed "Guide"`, g && guideName === 'Guide', { g, guideName });
+    ok(`W6 [${T}] the Guide is headed "Not Sure?"`, g && guideName === 'Not Sure?', { g, guideName });
     await visit('/page/wp-1');
     //> const more = (await rail()) && await press(q('[data-new-kind="more"]'));
     const more = (await rail()) && await press(q('[data-onelist] [data-new="window"]')) && await press(q('[data-new-every]'));

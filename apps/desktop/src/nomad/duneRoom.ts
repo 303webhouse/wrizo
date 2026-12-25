@@ -1,8 +1,9 @@
 // NOMAD'S LAND, LAID (nomad/dunes.ts is the recipe; nomad/newLand.ts the switch). One canvas behind everything, in #nomad-room: the night sky, its stars and the land, or the day's sand. The land that stands in FRONT of
 // her Page's foot by night is the same picture again, by styles/nomad-land.css (--nomad-land, --nomad-land-size, --nomad-land-lit on the root). Plain DOM, no React, no frame loop, no key or input listener. It paints on a canvas nobody sees, a slice at a time, never while she writes, and lays the finished picture in one step.
 import { always, dayPic, drawStar, glowAt, hers, keeper, lie, litAt, marksFor, nightHorizon, nightPic, seedOf, skyRows, starsFor, warmAt, type Calm } from './dunes';
+import { LAND_SET } from './newLand';
 
-const AT = '/brand/nomad/land/';
+const AT = LAND_SET === 'line' ? '/brand/nomad/land/line/' : '/brand/nomad/land/';
 const root = document.documentElement;
 const writing = (): boolean => root.getAttribute('data-wz-writing') === 'true';
 const wait = (ms: number): Promise<void> => new Promise((r) => { window.setTimeout(r, ms); });

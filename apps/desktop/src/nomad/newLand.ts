@@ -12,6 +12,8 @@ export const LAND_ATTR = 'data-nomad-land';
 const ON = true;   // for everyone from L121 (Fable, Dec 25, 7:19 am; Nick, 5:59 am: "Yes on Nomad")
 // TEST-ONLY PIN: window.__wrizoLand (scripts/runtime-verify.mjs) keeps the older checks named in scripts/harness/nomad-old-look.txt on the look they were written against; the address wins over it
 const asked = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('land') ?? (globalThis as unknown as { __wrizoLand?: string }).__wrizoLand ?? null : null;
-export const NEW_LAND: boolean = asked === '1' || (ON && asked !== '0');
+export const NEW_LAND: boolean = asked === '1' || asked === 'line' || (ON && asked !== '0');
+/** WHICH LAND. 'dunes': the sea of sand (Nick, Dec 25, 4:35 am: "So much better on the background"). 'line': one line and its light, no more (his 6:02 am: "I wonder if we could hint at 'desert landscape' without showing a literal desert landscape? Maybe try it out just in case"): ?land=line in the address, for him to write in and compare. */
+export const LAND_SET: 'dunes' | 'line' = asked === 'line' ? 'line' : 'dunes';
 /** Nomad as it was, with doors and menus of its own. Drawn again it has the common ones, from the same code as the other looks, in Nick's glyphs (styles/nomad-desk.css): whatever says "not in Nomad" about a door or a menu asks this. */
 export const oldNomad = (theme: string | null | undefined): boolean => theme === 'nomad' && !NEW_LAND;

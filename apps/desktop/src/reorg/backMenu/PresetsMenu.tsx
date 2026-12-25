@@ -9,7 +9,7 @@ import { familyOf, type FamilyId } from '../doors/doorData';
 
 // Her Page's own kind of structure stands first, the rest after it, each in the order it had: a novelist's list opened on Stasis Theory (Fable, Dec 25)
 const LEAD: Readonly<Record<string, readonly FamilyId[]>> = { script: ['script', 'fiction'], paper: ['academic'], work: ['business', 'journalism'], article: ['journalism', 'business'] };
-const presetsFor = (kind = ''): PlanPreset[] => {
+export const presetsFor = (kind = ''): PlanPreset[] => {
   const lead: readonly (FamilyId | null)[] = LEAD[kind] ?? ['fiction', 'script'], place = (p: PlanPreset) => { const i = lead.indexOf(familyOf('structure', p.id)); return i < 0 ? lead.length : i; };
   return [...PLAN_PRESETS].sort((x, y) => place(x) - place(y));
 };

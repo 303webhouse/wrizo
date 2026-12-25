@@ -4,7 +4,11 @@
 //   NIGHT  a sky that follows the hour, painted a row at a time in linear light with the finest grain in it (a gradient this dark shows bands without), and in FRONT of her Page's foot the land.
 //   DAY    the land under her words, its clear pan as wide as her Page (three widths), the hour a warmth laid over it.
 //   HER WRITING CHANGES IT: her words bring out stars by night and leave one row of marks by day. It never ends, it slows. All of it is read from her word count; nothing is kept.
-import LAND from './dunes.json';
+import DUNES from './dunes.json';
+import LINE from './line.json';
+import { LAND_SET } from './newLand';
+
+const LAND = LAND_SET === 'line' ? LINE : DUNES;
 
 export type RGB = [number, number, number];
 export interface Calm { x0: number; y0: number; x1: number; y1: number; keep: number }   // a place stars stay clear of; keep: how much of a star is left there (0 none)
@@ -56,7 +60,8 @@ export const nightPic = (w: number): NightPic => (LAND.night as NightPic[])[w >=
 export interface Lie { k: number; x: number; y: number }
 /** It covers the window: by day hung from the top (the horizon high), by night stood on the foot (the horizon low). */
 export function lie(pic: { w: number; h: number }, W: number, H: number, from: 'top' | 'foot'): Lie { const k = Math.max(W / pic.w, H / pic.h); return { k, x: (W - pic.w * k) / 2, y: from === 'top' ? 0 : H - pic.h * k }; }
-const HOR = 0.905;   // where the horizon stands in the night picture
+const HOR = LAND_SET === 'line' ? 0.925 : 0.905;   // where the horizon stands in the night picture
+const SUN = LAND_SET === 'line' ? 0.585 : 0.55;   // and where along it the light is
 export const nightHorizon = (W: number, H: number): number => { const p = nightPic(W), l = lie(p, W, H, 'foot'); return (l.y + HOR * p.h * l.k) / H; };
 
 // ---------------------------------------------------------------- the night sky, in linear light
@@ -70,7 +75,7 @@ export function rng(seed: number): () => number { let a = seed >>> 0; return () 
 const noise = (): Float32Array => { if (!grain) { const r = rng(71); grain = new Float32Array(GRAIN * GRAIN); for (let i = 0; i < grain.length; i += 1) grain[i] = (r() + r() - 1) * 0.9 + 0.5; } return grain; };
 
 /** Rows y0 to y1 of the sky, W x H pixels in all, into `out` (RGBA, those rows only). */
-export function skyRows(out: Uint8ClampedArray, W: number, H: number, y0: number, y1: number, horizon: number, glow: [RGB, RGB, RGB], sunX = 0.55): void {
+export function skyRows(out: Uint8ClampedArray, W: number, H: number, y0: number, y1: number, horizon: number, glow: [RGB, RGB, RGB], sunX = SUN): void {
   const T = tone(), N = noise(), asp = W / H;
   const g1 = new Float32Array(W), g2 = new Float32Array(W), g3 = new Float32Array(W);
   for (let x = 0; x < W; x += 1) { const dx = (x / W - sunX) * asp; g1[x] = Math.exp(-((dx / 1.05) ** 2)); g2[x] = Math.exp(-((dx / 1.35) ** 2)); g3[x] = Math.exp(-((dx / 1.7) ** 2)); }
