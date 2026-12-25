@@ -236,3 +236,78 @@
 /* the way back from a Board, in the top row: a glyph in a circle */
 :root[data-nomad][data-theme='nomad'] .btn-quiet.wz-back-box{ border-color:transparent; border-radius:50%; background:var(--nomad-tone); }
 :root[data-nomad][data-theme='nomad'] .btn-quiet.wz-back-box:is(:hover, :focus-visible){ border-color:transparent; background:var(--nomad-tone-over); }
+
+/* ======== L117 (the walk of Dec 24, evening; nomad-walk-l117-dec24.mjs) ======== */
+/* the Silhouettes' tray starts past the corner's World, which it lay over on a laptop */
+:root[data-nomad][data-theme='nomad'] .wz-who:not(.beside) > .wz-who-cast.tray{ margin-left:calc(34px + 26px * var(--wz-t, 0)); }
+/* READ ALOUD, in the Back menu: its marks in circles, her choice of voice in a capsule */
+:root[data-nomad][data-theme='nomad'] .wz-read button{ border:0; border-radius:50%; background:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-read button:is(:hover, :focus-visible){ background:var(--nomad-tone-over); }
+:root[data-nomad][data-theme='nomad'] .wz-read button:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad'] .wz-read select{ border:0; border-radius:999px; padding:0 12px; background:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-read select:is(:hover, :focus-visible){ background:var(--nomad-tone-over); }
+/* the menu's own round mark stands at the panel's right edge, over the row's end: the row stops before it, or its x lay under the mark (2560, the walk of L117) */
+:root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-read-row{ padding-right:34px; }
+/* INK'S THREE COLORS: each set a capsule on a fill */
+:root[data-nomad][data-theme='nomad'] .wz-ink-three-set{ overflow:hidden; padding:4px 9px; border:0; border-radius:999px; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-ink-three-set:hover{ background:var(--nomad-tone-over); }
+:root[data-nomad][data-theme='nomad'] .wz-ink-three-set:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+/* a switch that is on, by day: her act's own color (the night's was 2 to 1 on the menus' ground) */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-cascade-switch[aria-checked='true']{ --choice:var(--nomad-act); }
+/* ======== L118 (Fable, Dec 24, 9:51 pm: "everything in L118 in Nomad") ======== */
+:root[data-nomad][data-theme='nomad'] .wz-track-switch .wz-sliver-toggle{ border-color:transparent; border-radius:999px; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-track-switch .wz-sliver-toggle-switch{ border-radius:999px; }
+:root[data-nomad][data-theme='nomad'] .wz-track-switch .wz-sliver-toggle[data-on='true'] .wz-sliver-toggle-switch{ background:var(--nomad-act); border-color:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .wz-track-switch .wz-sliver-toggle[data-on='true'] .wz-sliver-toggle-switch::after{ background:var(--nomad-ground); }
+/* TRACK CHANGES: its rows are fills, its presses capsules; the box over her Page is a square window with no line */
+/* the list's words are the menu's size (they took the page's 16 px), its presses as low as the menu's others (they took the drawn look's tall row) */
+:root[data-nomad][data-theme='nomad'] :is(.wz-track-since, .wz-track-group, .wz-track-every, .wz-track-row, .wz-track-note, .wz-track-ask, .wz-track-line){ font-size:var(--sz-menu-row-words, 13px); }
+:root[data-nomad][data-theme='nomad'] [data-drawn]:not(#_) .wz-track-act.drawn-btn{ box-sizing:border-box; height:30px; min-height:0; padding:0 13px; border-radius:999px; }
+:root[data-nomad][data-theme='nomad'] .wz-track-group{ border-bottom-color:color-mix(in srgb, var(--nomad-muted) 26%, transparent); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-track-act, .wz-track-ask button, .wz-tbox-acts button){ border:0; border-radius:999px; padding:0 13px; background:var(--nomad-tone-over); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-track-act, .wz-track-ask button, .wz-tbox-acts button):is(:hover, :focus-visible){ background:var(--nomad-lit-over, var(--nomad-tone-over)); }
+:root[data-nomad][data-theme='nomad'] :is(.wz-track-act, .wz-track-ask button, .wz-tbox-acts button, .wz-track-every, .wz-track-line, .wz-tbox-head button):focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad'] .wz-tbox{ border:0; background:var(--chrome-surface); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-tbox-acts .wz-tbox-main, :root[data-nomad][data-theme='nomad'] .wz-tbox-acts .wz-tbox-main:is(:hover, :focus-visible){ background:var(--nomad-ink); color:var(--nomad-ground); }
+:root[data-nomad][data-theme='nomad'] .wz-tsign-lit{ --pencil:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-track-row{ --choice:var(--nomad-act); }
+/* FOLLOW A PERSON: its mark in a circle, lit as every mark is; its line a window with no line */
+:root[data-nomad][data-theme='nomad'] .wz-follow-door > button:not(.wz-who-tool){ border:0; border-radius:50%; }
+:root[data-nomad][data-theme='nomad'] .wz-follow-door > button:not(.wz-who-tool):is(:hover, :focus-visible){ background:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-follow-door > button:not(.wz-who-tool)[aria-pressed='true']{ border-radius:50%; background:var(--nomad-lit); box-shadow:0 0 0 1.5px var(--nomad-act); color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .wz-follow-door > button:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
+:root[data-nomad][data-theme='nomad'] .wz-follow-line, :root[data-nomad][data-theme='nomad'] .wz-follow-line .wz-follow-off > ul{ border-radius:0; background:var(--chrome-surface); color:var(--nomad-ink); }
+/* while somebody is followed the Map's head holds two marks, and the zoom, which stands 34 px from its end, lay under them: its + could not be pressed. It steps aside */
+:root[data-nomad][data-theme='nomad'] .wz-world-host .wz-world:has(.wz-follow-door > button + button) .wz-split-board-bar{ right:74px; }
+/* the followed person: a ring of the road's color round the portrait (the bar at the row's edge lay behind it) */
+:root[data-nomad][data-theme='nomad'] .wz-world .wz-world-row[data-followed]{ box-shadow:none; }
+:root[data-nomad][data-theme='nomad'] .wz-world .wz-world-row[data-followed] .wz-world-portrait{ box-shadow:0 0 0 2.5px var(--wz-follow-row, var(--nomad-act)); }
+/* KEYBOARD SHORTCUTS: a key is a small fill, not a box */
+:root[data-nomad][data-theme='nomad'] .wz-keys kbd{ border:0; border-radius:5px; line-height:19px; background:var(--nomad-tone-over); color:var(--nomad-ink); }
+/* IMPORT A DRAFT OPENS A FILE */
+:root[data-nomad][data-theme='nomad'] .wz-import-file .wz-import-open, :root[data-nomad][data-theme='nomad'] .wz-folder .wz-file-kinds .wz-export-btn{ border-color:transparent; border-radius:999px; background-color:var(--nomad-tone-over); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .wz-export.wz-folder .wz-file-kinds .wz-export-btn[aria-checked='true']{ border-color:transparent; background:var(--nomad-lit); box-shadow:0 0 0 1.5px var(--nomad-act); color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .wz-folder-cols .wz-file-sections{ border-radius:0; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-import-drop span{ border-radius:0; color:var(--nomad-ink); }
+/* THE BRUSHES: their groups stand apart by air, not by lines */
+:root[data-nomad][data-theme='nomad'] .wz-ink-tip-group{ border-left-color:transparent; }
+/* A BOARD THAT PLAYS: its marks in circles */
+:root[data-nomad][data-theme='nomad'] .wz-anim .wz-anim-bar .wz-anim-mark{ width:34px; height:34px; border-radius:50%; }
+:root[data-nomad][data-theme='nomad'] .wz-anim .wz-anim-bar .wz-anim-mark:is(:hover, :focus-visible):not(:disabled){ background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .wz-anim .wz-anim-bar .wz-anim-mark:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:2px; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] .wz-anim{ --choice:var(--nomad-act); }
+/* the import page: her draft on a fill, the kinds in fills with the chosen one ringed, its act in ink; no outline and no glow (they were the night's orange by day too) */
+:root[data-nomad][data-theme='nomad'] .import-draft .import-textarea{ border-color:transparent; border-radius:0; background:var(--nomad-tone); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .import-draft .import-textarea:is(:focus, :focus-visible){ border-color:transparent; outline:1.5px solid var(--nomad-act); outline-offset:0; }
+:root[data-nomad][data-theme='nomad'] .import-draft .import-kind{ border-color:transparent; border-radius:0; background:var(--nomad-tone); }
+:root[data-nomad][data-theme='nomad'] .import-draft .import-kind:is(:hover, :focus-visible){ background:var(--nomad-tone-over); }
+:root[data-nomad][data-theme='nomad'] .import-draft .import-kind.sel{ border-color:transparent; background:var(--nomad-lit); box-shadow:0 0 0 1.5px var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'] .import-draft .import-kind.sel .import-kind-label{ color:var(--nomad-act-word); }
+:root[data-nomad][data-theme='nomad'] .import-draft .btn-brass{ border:0; border-radius:999px; box-shadow:none; background:var(--nomad-ink); color:var(--nomad-ground); }
+:root[data-nomad][data-theme='nomad'] .import-draft .btn-brass:is(:hover, :active):not(:disabled){ background:color-mix(in srgb, var(--nomad-ink) 86%, var(--nomad-ground)); color:var(--nomad-ground); }
+:root[data-nomad][data-theme='nomad'] .import-draft .btn-brass:disabled{ background:var(--nomad-tone); color:var(--nomad-muted); }
+:root[data-nomad][data-theme='nomad'] .import-draft .btn-brass.wz-import-open{ background:var(--nomad-tone-over); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .import-draft .btn-brass.wz-import-open:is(:hover, :active){ background:var(--nomad-lit-over, var(--nomad-tone-over)); color:var(--nomad-ink); }
+:root[data-nomad][data-theme='nomad'] .import-draft .btn-brass:focus-visible{ outline:1.5px dashed var(--nomad-act); outline-offset:3px; }
+/* the three marks and Comment go to a second line where the menu is narrow (a script's, on a laptop, cut Comment) */
+:root[data-nomad][data-theme='nomad'] .wz-tutor-panel .wz-marks-colours{ flex-wrap:wrap; }

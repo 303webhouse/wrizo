@@ -222,6 +222,20 @@ const importBypass = (raw) => {
   if (/purge(?:Entry|Project|Drawer)?\(/.test(text)) bad.push('importFile/make.ts purges');
   return bad;
 };
+// OPEN A SCRIVENER PROJECT, ITS ONE BYPASS (EXPORT, Dec 24): its Undo takes back what it made and only that: the Pages to the Trash, and the sets and the Project the import made. It purges nothing
+const scrivBypass = (raw) => {
+  const text = live(noCR(raw));
+  const bad = [];
+  const calls = text.split('\n').filter((l) => /softDeleteEntry\(/.test(l) && !/^\s*import\b/.test(l));
+  const a = text.indexOf('export async function undoScriv('), e = text.indexOf('\n}\n', a), un = a < 0 || e < 0 ? null : text.slice(a, e);
+  if (calls.length !== 1) bad.push('softDeleteEntry calls in importFile/scrivMake.ts: ' + calls.length);
+  if (!un) { bad.push('undoScriv not found'); return bad; }
+  if (!/for \(const id of made\.entryIds\) softDeleteEntry\(id\);/.test(un)) bad.push('undoScriv does not take back what the import made, and only that');
+  if (!/for \(const id of made\.setIds\) softDeleteProject\(id\);/.test(un)) bad.push('undoScriv does not leave the sets the import did not make');
+  if (!/if \(made\.newDrawer\) softDeleteDrawer\(made\.drawerId\);/.test(un)) bad.push('undoScriv does not leave a Project the import did not make');
+  if (/purge(?:Entry|Project|Drawer)?\(/.test(text)) bad.push('importFile/scrivMake.ts purges');
+  return bad;
+};
 {
   const be = noCR(srcText(SRC, 'components/BoardEditor.tsx'));   // #13 step 10g: the module and its parts, joined
   const app = noCR(fs.readFileSync(path.join(SRC, 'App.tsx'), 'utf8'));
@@ -237,7 +251,9 @@ const importBypass = (raw) => {
   //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:') && !x.startsWith('store/sceneBoard.ts:'));   // (their one call each is read by storyBypass, meetBypass, notesBypass and sceneBypass)
   // PARKED (EXPORT, Dec 24: Import a Draft opens a file adds one named bypass, importBypass above). The line as it stood, verbatim:
   //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:') && !x.startsWith('store/sceneBoard.ts:') && !x.startsWith('store/fileIt.ts:'));   // (their one call each is read by storyBypass, meetBypass, notesBypass, sceneBypass and fileBypass)
-  bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:') && !x.startsWith('store/sceneBoard.ts:') && !x.startsWith('store/fileIt.ts:') && !x.startsWith('store/importFile/make.ts:'));   // (their one call each is read by storyBypass, meetBypass, notesBypass, sceneBypass, fileBypass and importBypass)
+  // PARKED (EXPORT, Dec 24: Open a Scrivener Project adds one named bypass, scrivBypass above). The line as it stood, verbatim:
+  //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:') && !x.startsWith('store/sceneBoard.ts:') && !x.startsWith('store/fileIt.ts:') && !x.startsWith('store/importFile/make.ts:'));   // (their one call each is read by storyBypass, meetBypass, notesBypass, sceneBypass, fileBypass and importBypass)
+  bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:') && !x.startsWith('store/sceneBoard.ts:') && !x.startsWith('store/fileIt.ts:') && !x.startsWith('store/importFile/make.ts:') && !x.startsWith('store/importFile/scrivMake.ts:'));   // (their one call each is read by storyBypass, meetBypass, notesBypass, sceneBypass, fileBypass, importBypass and scrivBypass)
   const ds = noCR(fs.readFileSync(path.join(SRC, 'store/deleteSeams.ts'), 'utf8'));
   const seamBad = bad.filter((x) => x.startsWith('store/deleteSeams.ts:'));
   const seamGated = /softAll: \(\) => \{\n\s*gate\(\);/.test(ds) && (live(ds).match(/softDeleteEntry\(/g) || []).length === 1 && /if \(!isDestructiveUnlocked\(\)\) throw/.test(ds);
@@ -276,19 +292,30 @@ const importBypass = (raw) => {
   const importBad = bad.filter((x) => x.startsWith('store/importFile/make.ts:'));
   const IMPORT_RAW = noCR(fs.readFileSync(path.join(SRC, 'store/importFile/make.ts'), 'utf8'));
   const importReal = importBypass(IMPORT_RAW);
+  const scrivBad = bad.filter((x) => x.startsWith('store/importFile/scrivMake.ts:'));
+  const SCRIV_RAW = noCR(fs.readFileSync(path.join(SRC, 'store/importFile/scrivMake.ts'), 'utf8'));
+  const scrivReal = scrivBypass(SCRIV_RAW);
   // PARKED (L117, Fable, Dec 24: an eighth named bypass, the Undo of File It). The original, verbatim:
   //>ok('S1 [scene successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except SEVEN named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts, undoNotes in store/notesImport.ts and unboardScene in store/sceneBoard.ts (each of the last four is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the last two purge nothing)',
   //>seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && sceneBad.length === 1 && bad.length === 5 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0 && sceneReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal, sceneReal }));
   // PARKED (EXPORT, Dec 24: a ninth named bypass, the Undo of Import a Draft). The original, verbatim:
   //>ok('S1 [file successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except EIGHT named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts, undoNotes in store/notesImport.ts, unboardScene in store/sceneBoard.ts and the undo File It answers with in store/fileIt.ts (each of the last five is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the last three purge nothing)',
   //>seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && sceneBad.length === 1 && fileBad.length === 1 && bad.length === 6 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0 && sceneReal.length === 0 && fileReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal, sceneReal, fileReal }));
-  ok('S1 [import successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except NINE named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts, undoNotes in store/notesImport.ts, unboardScene in store/sceneBoard.ts, the undo File It answers with in store/fileIt.ts and undoFile in store/importFile/make.ts (each of the last six is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the last four purge nothing)',
-    seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && sceneBad.length === 1 && fileBad.length === 1 && importBad.length === 1 && bad.length === 7 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0 && sceneReal.length === 0 && fileReal.length === 0 && importReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal, sceneReal, fileReal, importReal }));
+  // PARKED (EXPORT, Dec 24: a tenth named bypass, the Undo of Open a Scrivener Project). The original, verbatim:
+  //>ok('S1 [import successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except NINE named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts, undoNotes in store/notesImport.ts, unboardScene in store/sceneBoard.ts, the undo File It answers with in store/fileIt.ts and undoFile in store/importFile/make.ts (each of the last six is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the last four purge nothing)',
+  //>seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && sceneBad.length === 1 && fileBad.length === 1 && importBad.length === 1 && bad.length === 7 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0 && sceneReal.length === 0 && fileReal.length === 0 && importReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal, sceneReal, fileReal, importReal }));
+  ok('S1 [scrivener successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except TEN named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts, undoNotes in store/notesImport.ts, unboardScene in store/sceneBoard.ts, the undo File It answers with in store/fileIt.ts, undoFile in store/importFile/make.ts and undoScriv in store/importFile/scrivMake.ts (each of the last seven is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the last four purge nothing)',
+    seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && sceneBad.length === 1 && fileBad.length === 1 && importBad.length === 1 && scrivBad.length === 1 && bad.length === 8 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0 && sceneReal.length === 0 && fileReal.length === 0 && importReal.length === 0 && scrivReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal, sceneReal, fileReal, importReal, scrivReal }));
   const im = (name, fn) => { const m = fn(IMPORT_RAW); const r = m !== IMPORT_RAW ? importBypass(m) : null; ok('S1 (import mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== IMPORT_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== IMPORT_RAW, problems: r })); };
   im('a second delete in the file', (t) => t + '\nfunction sneak(id: string) { softDeleteEntry(id); }\n');
   im('Undo that takes back more than the import made', (t) => t.replace('for (const id of made.entryIds) softDeleteEntry(id);', 'for (const id of getJournalEntries().map((e) => e.id)) softDeleteEntry(id);'));
   im('Undo that trashes a Doc she already had', (t) => t.replace('if (made.newProject) softDeleteProject(made.projectId);', 'softDeleteProject(made.projectId);'));
   im('an Undo that purges', (t) => t.replace('if (made.newProject) softDeleteProject(made.projectId);', 'if (made.newProject) purgeProject(made.projectId);'));
+  const sv = (name, fn) => { const m = fn(SCRIV_RAW); const r = m !== SCRIV_RAW ? scrivBypass(m) : null; ok('S1 (scrivener mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== SCRIV_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== SCRIV_RAW, problems: r })); };
+  sv('a second delete in the file', (t) => t + '\nfunction sneak(id: string) { softDeleteEntry(id); }\n');
+  sv('Undo that takes back more than the import made', (t) => t.replace('for (const id of made.entryIds) softDeleteEntry(id);', 'for (const id of getJournalEntries().map((e) => e.id)) softDeleteEntry(id);'));
+  sv('Undo that trashes a Project she already had', (t) => t.replace('if (made.newDrawer) softDeleteDrawer(made.drawerId);', 'softDeleteDrawer(made.drawerId);'));
+  sv('an Undo that purges', (t) => t.replace('for (const id of made.setIds) softDeleteProject(id);', 'for (const id of made.setIds) purgeProject(id);'));
   const fm = (name, fn) => { const m = fn(FILE_RAW); const r = m !== FILE_RAW ? fileBypass(m) : null; ok('S1 (file mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== FILE_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== FILE_RAW, problems: r })); };
   fm('a second delete in the file', (t) => t + '\nfunction sneak(id: string) { softDeleteEntry(id); }\n');
   fm('Undo that trashes a Board she already had', (t) => t.replace('if (p.made) softDeleteEntry(p.boardId);', 'if (p.boardId) softDeleteEntry(p.boardId);'));
@@ -412,7 +439,7 @@ await withHarness(async (app) => {
   await rightClick(app, pa.x, pa.y);
   const m1 = await menuItems(app); const mr = await R(app, '.wz-ctx');
   ok('K1: a right-click on a plain card opens the small menu AT the pointer with Delete only, and selects the card',
-    JSON.stringify(m1) === JSON.stringify(['Delete']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
+    JSON.stringify(m1) === JSON.stringify(['Trash']) && !!mr && Math.abs(mr.l - pa.x) <= 4 && Math.abs(mr.t - pa.y) <= 4 && (await app.evalJs("document.querySelector('[data-box-id=\"bcm-a\"]').dataset.selected")) === 'true', JSON.stringify({ m1, mr, pa }));
   const canvas1 = await canvasRect(app);
   ok('K4: the menu is an overlay - the canvas rect is identical with it open (page primacy)', JSON.stringify(canvas0) === JSON.stringify(canvas1), JSON.stringify({ canvas0, canvas1 }));
   await app.key('Escape'); await sleep(200);
@@ -439,34 +466,38 @@ await withHarness(async (app) => {
   const pg = await pointIn(app, '[data-box-id="bcm-g1"]');
   await rightClick(app, pg.x, pg.y);
   const mg = await menuItems(app);
-  ok('K3: a GROUPED card\'s menu leads with Ungroup, then a separator, then Delete', JSON.stringify(mg) === JSON.stringify(['Ungroup', '---', 'Delete']), JSON.stringify(mg));
+  // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+  //> ok('K3: a GROUPED card\'s menu leads with Ungroup, then a separator, then Delete', JSON.stringify(mg) === JSON.stringify(['Ungroup', '---', 'Delete']), JSON.stringify(mg));
+  ok('K3: a GROUPED card\'s menu leads with Ungroup, then a separator, then Trash', JSON.stringify(mg) === JSON.stringify(['Ungroup', '---', 'Trash']), JSON.stringify(mg));
   await pick(app, 'Ungroup'); await sleep(300);
   const grouped = (await app.evalJs('window.wrizoBoard()')).filter((b) => b.groupId).length;
   ok('K3: Ungroup does its act - no card is grouped any more', grouped === 0, String(grouped));
   const pp = await pointIn(app, '[data-box-id="bcm-p"]');
   await rightClick(app, pp.x, pp.y);
   const mp = await menuItems(app);
-  ok('K3: a PORTED text card\'s menu leads with Edit copy, a separator, then Delete', JSON.stringify(mp) === JSON.stringify(['Edit copy', '---', 'Delete']), JSON.stringify(mp));
+  // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+  //> ok('K3: a PORTED text card\'s menu leads with Edit copy, a separator, then Delete', JSON.stringify(mp) === JSON.stringify(['Edit copy', '---', 'Delete']), JSON.stringify(mp));
+  ok('K3: a PORTED text card\'s menu leads with Edit copy, a separator, then Trash', JSON.stringify(mp) === JSON.stringify(['Edit copy', '---', 'Trash']), JSON.stringify(mp));
   await app.key('Escape'); await sleep(200);
 
   // ============================================================ K5 / K6 / K7 the dialog, the tombstone, Ctrl+Z
   f = await fresh(app);
   const a0 = await pointIn(app, '[data-box-id="bcm-a"]');
   const cv0 = await canvasRect(app);
-  await rightClick(app, a0.x, a0.y); await pick(app, 'Delete'); await sleep(350);
+  await rightClick(app, a0.x, a0.y); await pick(app, 'Trash'); await sleep(350);
   const d1 = await dialog(app); const cv1 = await canvasRect(app);
   // OLD (parked; Fable, Dec 22: a press that sends to the Trash says Trash): ok('K5: Delete opens "Send to Trash?" with Cancel / Delete and a "Don\'t ask me again" checkbox, focus on Cancel, and the card is still there', !!d1 && d1.title === 'Send to Trash?' && JSON.stringify(d1.buttons) === JSON.stringify(['Cancel', 'Delete']) && d1.dontAsk === "Don't ask me again" && d1.focused === 'Cancel' && (await liveIds(app)).includes('bcm-a'), JSON.stringify(d1));
   ok('K5: Delete opens "Send to Trash?" with Cancel / Trash and a "Don\'t ask me again" checkbox, focus on Cancel, and the card is still there', !!d1 && d1.title === 'Send to Trash?' && JSON.stringify(d1.buttons) === JSON.stringify(['Cancel', 'Trash']) && d1.dontAsk === "Don't ask me again" && d1.focused === 'Cancel' && (await liveIds(app)).includes('bcm-a'), JSON.stringify(d1));
   ok('K5: the dialog moves nothing behind it (the canvas rect is identical)', JSON.stringify(cv0) === JSON.stringify(cv1), '');
   await dlgClick(app, 'cancel'); await sleep(250);
   ok('K5: Cancel closes it and keeps the card', (await dialog(app)) === null && (await liveIds(app)).includes('bcm-a'), '');
-  await rightClick(app, a0.x, a0.y); await pick(app, 'Delete'); await sleep(300); await app.key('Escape'); await sleep(250);
+  await rightClick(app, a0.x, a0.y); await pick(app, 'Trash'); await sleep(300); await app.key('Escape'); await sleep(250);
   ok('K5: Esc cancels it too', (await dialog(app)) === null && (await liveIds(app)).includes('bcm-a'), '');
-  await rightClick(app, a0.x, a0.y); await pick(app, 'Delete'); await sleep(300);
+  await rightClick(app, a0.x, a0.y); await pick(app, 'Trash'); await sleep(300);
   await click(app, 6, 6); await sleep(250);
   ok('K5: a press on the scrim cancels it', (await dialog(app)) === null && (await liveIds(app)).includes('bcm-a'), '');
   // K6
-  await rightClick(app, a0.x, a0.y); await pick(app, 'Delete'); await sleep(300);
+  await rightClick(app, a0.x, a0.y); await pick(app, 'Trash'); await sleep(300);
   await dlgClick(app, 'go'); await sleep(500);
   const sA = (await stored(app, f.id)).find((b) => b.id === 'bcm-a');
   const toast = await app.evalJs("document.querySelector('.action-toast')?.textContent ?? null");
@@ -528,7 +559,9 @@ await withHarness(async (app) => {
     const me = await menuItems(app);
     // PARKED (PRESETS-B, Dec 22, Arbor's dress: Plans is on in Arbor, so its empty-Board menu holds Save as Preset as Machina's does). The former line, verbatim:
     //>ok('K10: a right-click on empty board offers New Card and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Delete board']), JSON.stringify(me));
-    ok('K10 [plans-arbor successor]: a right-click on empty board offers New Card, Save as Preset and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Save as Preset', 'Delete board']), JSON.stringify(me));
+    // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+    //> ok('K10 [plans-arbor successor]: a right-click on empty board offers New Card, Save as Preset and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Save as Preset', 'Delete board']), JSON.stringify(me));
+    ok('K10 [plans-arbor successor]: a right-click on empty board offers New Card, Save as Preset, then a line and Delete board', JSON.stringify(me) === JSON.stringify(['New Card', 'Save as Preset', '---', 'Delete board']), JSON.stringify(me));
     const before = (await liveIds(app)).length;
     await pick(app, 'New Card'); await sleep(450);
     const nc = (await app.evalJs('window.wrizoBoard()')).find((b) => b.kind === 'text' && !b.text && b.id !== undefined);
@@ -570,7 +603,7 @@ await withHarness(async (app) => {
         // ARCHIVED PARK (#13 step 14): archive/board-context-menu.mjs.parked.md record 2
         bcmK16Menu = m16;
         ok('K16 [delete-for-good successor]: its menu offers Restore, a separator, then Delete (for good - it always asks; delete-for-good.mjs H4 walks it), and Restore clears deletedAt - the board is back, with every card it had',
-          JSON.stringify(m16) === JSON.stringify(['Restore', '---', 'Delete']) && !row16.deletedAt && (row16.boxes || []).length === 6, JSON.stringify({ m16, deletedAt: row16.deletedAt, n: (row16.boxes || []).length }));
+          JSON.stringify(m16) === JSON.stringify(['Restore', '---', 'Delete for Good']) && !row16.deletedAt && (row16.boxes || []).length === 6, JSON.stringify({ m16, deletedAt: row16.deletedAt, n: (row16.boxes || []).length }));
       }
     }
   }
@@ -598,7 +631,9 @@ await withHarness(async (app) => {
     const pt = await pointIn(app, `[data-box-id="${tcard.id}"]`);
     await rightClick(app, pt.x, pt.y);
     const mtr = await menuItems(app);
-    ok('K13: its menu is Restore, a separator, Delete', JSON.stringify(mtr) === JSON.stringify(['Restore', '---', 'Delete']), JSON.stringify(mtr));
+    // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+    //> ok('K13: its menu is Restore, a separator, Delete', JSON.stringify(mtr) === JSON.stringify(['Restore', '---', 'Delete']), JSON.stringify(mtr));
+    ok('K13: its menu is Restore, a separator, Delete for Good', JSON.stringify(mtr) === JSON.stringify(['Restore', '---', 'Delete for Good']), JSON.stringify(mtr));
     await pick(app, 'Restore'); await sleep(600);
     const back = (await stored(app, f.id)).find((b) => b.id === 'bcm-a');
     ok('K13: Restore brings the card back to its board (storage: live, stamped) and it leaves the Trash', !!back && !back.deletedAt && !!back.updatedAt && !(await app.evalJs("(window.wrizoBoard() || []).some((x) => x.trashedFrom)")), JSON.stringify(back));
@@ -617,7 +652,7 @@ await withHarness(async (app) => {
     else {
       const pt2 = await pointIn(app, `[data-box-id="${t2}"]`);
       await rightClick(app, pt2.x, pt2.y);
-      await pick(app, 'Delete'); await sleep(350);
+      await pick(app, 'Delete for Good'); await sleep(350);
       const dp = await dialog(app);
       ok('K13: a PERMANENT delete asks even with asking turned OFF (it is the one that cannot be undone) - and asks "Delete for good?"', !!dp && dp.title === 'Delete for good?' && (await ask(app)) === false, JSON.stringify(dp));
       await dlgClick(app, 'go'); await sleep(600);
@@ -641,7 +676,9 @@ await withHarness(async (app) => {
     const jp = await pointIn(app, `[data-box-id="${jc}"]`);
     await rightClick(app, jp.x, jp.y);
     const mj = await menuItems(app);
-    ok('K14: a derived card on the Journal board has NO Delete (its menu is absent)', mj === null || !mj.includes('Delete'), JSON.stringify(mj));
+    // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+    //> ok('K14: a derived card on the Journal board has NO Delete (its menu is absent)', mj === null || !mj.includes('Delete'), JSON.stringify(mj));
+    ok('K14: a derived card on the Journal board has no Trash and no Delete for Good (its menu is absent)', mj === null || !mj.includes('Delete for Good') && !mj.includes('Trash'), JSON.stringify(mj));
     await app.key('Escape'); await sleep(200);
     await select(app, jc);
     await app.key('Delete'); await sleep(350);
@@ -710,7 +747,7 @@ await withHarness(async (app) => {
         // ARCHIVED PARK (#13 step 14): archive/board-context-menu.mjs.parked.md record 4
         bcmK17Menu = mm;
         ok('K17 [delete-for-good successor]: its menu offers Restore, a separator, then Delete (for good - it always asks), and Restore clears deletedAt - the page is back with every word',
-          JSON.stringify(mm) === JSON.stringify(['Restore', '---', 'Delete']) && !back.deletedAt && back.text === WORDS, JSON.stringify({ mm, deletedAt: back.deletedAt }));
+          JSON.stringify(mm) === JSON.stringify(['Restore', '---', 'Delete for Good']) && !back.deletedAt && back.text === WORDS, JSON.stringify({ mm, deletedAt: back.deletedAt }));
       }
       // with asking turned OFF the same icon sends the page to Trash at once
       await ask(app, false);
@@ -730,7 +767,9 @@ await withHarness(async (app) => {
   if (!fx) ok('K15 fixture: an empty point on the Flux board', false, 'none');
   // PARKED (PRESETS-B, Dec 22, Plans in Flux: Flux has Plans now, as Machina and Arbor do). The former line, verbatim:
   //>else { await rightClick(app, fx.x, fx.y); ok('K15: Flux wears its own word - "Delete circuit"', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
-  else { await rightClick(app, fx.x, fx.y); ok('K15 [flux successor]: Flux wears its own word, "Delete circuit", and has Save as Preset', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Save as Preset', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
+  // SUPERSEDED (the menu mend, Dec 25: a Card goes to the Trash by that word, and only the Trash says Delete for Good), verbatim:
+  //> else { await rightClick(app, fx.x, fx.y); ok('K15 [flux successor]: Flux wears its own word, "Delete circuit", and has Save as Preset', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Save as Preset', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
+  else { await rightClick(app, fx.x, fx.y); ok('K15 [flux successor]: Flux wears its own word, "Delete circuit", and has Save as Preset', JSON.stringify(await menuItems(app)) === JSON.stringify(['New Card', 'Save as Preset', '---', 'Delete circuit']), JSON.stringify(await menuItems(app))); }
 });
 
 // === PARKED - gated behind HARNESS_PARKED=1, skipped by default. First tenants: DELETE FOR GOOD (ledger 107) - three checks, each kept
@@ -741,9 +780,9 @@ if (process.env.HARNESS_PARKED === '1') {
   pok('PARKED (was "S1: every call of softDeleteEntry outside persistence.ts (and a Page\'s own in-page confirm, S3) sits inside requestDelete(...) - the ONE gate: a board (menu, Plan row, Drawers tile) and a card can only be deleted through "Send to Trash?" or with asking turned off") - delete-for-good: window.wrizoDelete.softAll is the one caller outside the dialog, behind its own gate; live successor: S1 [delete-for-good successor]',
     Array.isArray(bcmS1Bad) && bcmS1Bad.length === 1 && bcmS1Bad[0].startsWith('store/deleteSeams.ts:'), JSON.stringify(bcmS1Bad));
   pok('PARKED (was "K16: its menu offers Restore (and no Delete), and Restore clears deletedAt - the board is back, with every card it had") - delete-for-good: a trashed board can be deleted for good from Trash; live successor: K16 [delete-for-good successor]',
-    Array.isArray(bcmK16Menu) && bcmK16Menu[0] === 'Restore' && bcmK16Menu.includes('Delete'), JSON.stringify(bcmK16Menu));
+    Array.isArray(bcmK16Menu) && bcmK16Menu[0] === 'Restore' && bcmK16Menu.includes('Delete for Good'), JSON.stringify(bcmK16Menu));
   pok('PARKED (was "K17: its menu offers Restore (no Delete) and Restore clears deletedAt - the page is back with every word") - delete-for-good: a trashed page can be deleted for good from Trash; live successor: K17 [delete-for-good successor]',
-    Array.isArray(bcmK17Menu) && bcmK17Menu[0] === 'Restore' && bcmK17Menu.includes('Delete'), JSON.stringify(bcmK17Menu));
+    Array.isArray(bcmK17Menu) && bcmK17Menu[0] === 'Restore' && bcmK17Menu.includes('Delete for Good'), JSON.stringify(bcmK17Menu));
   console.log(JSON.stringify(parkedChecks, null, 2));
   const parkedPass = parkedChecks.every((c) => c.pass);
   console.log(parkedPass

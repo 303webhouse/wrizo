@@ -289,7 +289,8 @@
 /* ---------- ZOOM (Fable, Dec 24, 3:40 pm, wave four): the camera every Board has (components/BoardZoom.tsx, flux3/useFluxCamera.ts), and past the smallest, her Project and every Project (studio/zoomOut/).
    nomad-board-zoom-dec24.mjs ---------- */
 /* minus, the figure, plus: at the foot beside the sign, two glyphs in circles and a quiet figure that is ink once she has zoomed */
-:root[data-nomad][data-theme='nomad'] .board-zoom{ left:calc(72px + 8px * var(--wz-t, 0)); bottom:13px; align-items:center; gap:2px; transition:opacity .7s ease; }
+/* on a breath of the ground: a drawing's cream passes under it as she scrolls */
+:root[data-nomad][data-theme='nomad'] .board-zoom{ left:calc(70px + 8px * var(--wz-t, 0)); bottom:13px; align-items:center; gap:2px; padding:0 2px; border-radius:999px; background:color-mix(in srgb, var(--nomad-ground) 80%, transparent); transition:opacity .7s ease; }
 :root[data-nomad][data-theme='nomad'] .board-zoom > button{ box-sizing:border-box; width:28px; min-width:28px; height:28px; padding:0; border:0; border-radius:50%; background:none; color:var(--nomad-muted); font-family:var(--font-ui); font-size:18px !important; line-height:1; letter-spacing:0; }
 :root[data-nomad][data-theme='nomad'] .board-zoom > button[data-board-zoom-act='home']{ width:auto; min-width:52px; padding:0 9px; border-radius:999px; font-size:calc(12.5px + 2.5px * var(--wz-t, 0)) !important; font-variant-numeric:tabular-nums; }
 :root[data-nomad][data-theme='nomad'] .board-zoom > button[data-board-zoom-act='home']:not([data-board-zoom-scale='1']){ background:var(--nomad-tone); color:var(--nomad-ink); }
@@ -342,3 +343,10 @@
 /* WORDS ON A DRAWING, BY NIGHT (Fable, Dec 24, 8:06 pm): a drawing keeps its cream, and a Card on it has no paper of its own, so the sky's pale ink was about 2 to 1 there (a sound effect in a comic panel). The day room's
    inks, for that Card alone, its caret and its outline with it (store/onDrawing.ts says which; nomad-words-on-drawing-dec24.mjs) */
 :root[data-nomad][data-theme='nomad'][data-nomad-room='dark'] .board-box[data-on-drawing]{ --nomad-ink:#1F2415; --nomad-muted:#50573A; --nomad-act:#A65300; --nomad-act-word:#904700; --nomad-bracket:#50573A; --ink-on-card:#1F2415; }
+
+/* A BOARD REACHES THE WINDOW'S FOOT (the walk of L117): the frame it stands in ended some 20 px over it and cut a Map, and a Card, off there. The frame is as tall as the window now, as the Character screen's is; nothing scrolls */
+:root[data-nomad][data-theme='nomad'][data-nomad-board] .desk-frame-host{ box-sizing:border-box; min-height:100vh; padding-bottom:0; }
+/* by day the chosen land and kind in the Map's tray wore the night's orange, 2 to 1 on the sand */
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] :is([data-terrain-tray], [data-draw-tray]){ --brass:var(--nomad-act); --choice:var(--nomad-act); --orange:var(--nomad-act); }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] :is([data-terrain-land], [data-terrain-kind])[aria-pressed='true']{ outline-color:var(--nomad-act) !important; }
+:root[data-nomad][data-theme='nomad'][data-nomad-room='light'] [data-terrain-kind][aria-pressed='true']{ color:var(--nomad-act-word) !important; }

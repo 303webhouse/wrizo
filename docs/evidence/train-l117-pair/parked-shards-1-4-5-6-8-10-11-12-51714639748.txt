@@ -1,0 +1,27 @@
+parked 4: success lines 119/119 | CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+parked 1: failure lines 118/118 | NOT CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+     FAIL reorg-plan-presets.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; REORG-PLAN-PRESETS VERIFY: FAIL - 1/10 failed
+parked 12: cancelled lines 79/118 | NO RESULT LINE
+     TIMEOUT arbor2-9-unit.mjs :: ARBOR2-9-UNIT: PASS (16 checks)
+     FAIL flux-mark-splash.mjs :: FLUX-MARK-SPLASH VERIFY: FAIL - 1/56 failed
+     unfinished 39 reorg-arbor-front-live.mjs,reorg-arbor-top-live.mjs,reorg-badge.mjs,reorg-docs-session.mjs,reorg-doors-live.mjs,reorg-flux-words-unit.mjs,reorg-footnotes-act-unit.mjs,reorg-plan-part-text-live.mjs,reorg-replace.mjs,reorg-sprint-consultant.mjs,reorg-switchover.mjs,rhizome-patch-rest-dec18.mjs,saved-word-unit.mjs,script-boards-switch.mjs,script-download.mjs,script-export-unit.mjs,script-new-part.mjs,session-story-live.mjs,silhouettes-keep-live-dec24.mjs,size-s4b-dec22.mjs,size-words.mjs,style-held-live-dec22.mjs,style-held-unit-dec22.mjs,support-copy-unit.mjs,theme-chooser.mjs,title-case-new-dec5.mjs,tu5.mjs,tutor-reply-guard.mjs,typewriter-stall.mjs,underline.mjs,url-search-optin-unit.mjs,visual-1a3-unit.mjs,visual-4-balloon-unit.mjs,walk-read-dec23.mjs,where-said-live.mjs,wirein-quiet.mjs,words-card-dec3.mjs,world-pack-wait-live-dec24.mjs,zz-rhizome-rects.mjs
+parked 11: failure lines 119/119 | NOT CLEAN � tree=779638139 bundle=index-BFNv4ezb.js/3097466b
+     FAIL revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; FAIL  PARKED (was "S1: NO editor host hardcodes spellCheck={false} any more") - the Title Page sheet's three fields (Oct 17) and the phrase inpu
+parked 6: cancelled lines 114/117 | NO RESULT LINE
+     FAIL board-presets.mjs :: BOARD-PRESETS VERIFY: FAIL (61/65)
+     NOVERDICT fakeIndexedDB.mjs :: (no verdict � see /home/runner/work/_temp/suite/fakeIndexedDB.mjs.parked.txt)
+     unfinished 3 wirein-signal-follows.mjs,world-folder-unit-dec24.mjs,write-quiet.mjs
+parked 5: cancelled lines 117/119 | NO RESULT LINE
+     FAIL flux3-layer.mjs :: FLUX3-LAYER VERIFY: FAIL (32 checks, 5 failed) ;; FAIL  PARKED (was "D2-DRAG rule 1: ZERO layer draw calls while a node is dragged (press to release)") - SUPERSEDED Nov 4 (Fable): the dragged card's links follow it; live
+     FAIL reorg-presets-b-live.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; REORG-PRESETS-B-LIVE VERIFY: FAIL - 2/30 failed
+     unfinished 2 writing-r2.mjs,writing-r3.mjs
+parked 8: cancelled lines 118/119 | NO RESULT LINE
+     unfinished 1 zoom-out-live-dec24.mjs
+parked 10: cancelled lines 104/119 | NO RESULT LINE
+     unfinished 15 type-add-dec4.mjs,typed-text-live-dec22.mjs,typewriter-open-settles.mjs,unknown-field-unit.mjs,verse-switch-sections-dec24.mjs,visual-1b-select-unit.mjs,visual-2-tiles.mjs,visual-3-lettering.mjs,visual-wood-menus.mjs,wa-red-74.mjs,wirein-df-blocks.mjs,wirein-open-line.mjs,wirein-tunnel-stop.mjs,world-ages-unit.mjs,world-pack-pages-unit-dec24.mjs
+parked 3: in_progress lines 0/? | NO RESULT LINE
+parked 2: in_progress lines 0/? | NO RESULT LINE
+parked 7: in_progress lines 0/? | NO RESULT LINE
+parked 9: in_progress lines 0/? | NO RESULT LINE
+RED 8 parked:reorg-plan-presets.mjs parked:arbor2-9-unit.mjs parked:flux-mark-splash.mjs parked:revspell.mjs parked:board-presets.mjs parked:fakeIndexedDB.mjs parked:flux3-layer.mjs parked:reorg-presets-b-live.mjs
+UNFINISHED 60 parked:reorg-arbor-front-live.mjs parked:reorg-arbor-top-live.mjs parked:reorg-badge.mjs parked:reorg-docs-session.mjs parked:reorg-doors-live.mjs parked:reorg-flux-words-unit.mjs parked:reorg-footnotes-act-unit.mjs parked:reorg-plan-part-text-live.mjs parked:reorg-replace.mjs parked:reorg-sprint-consultant.mjs parked:reorg-switchover.mjs parked:rhizome-patch-rest-dec18.mjs parked:saved-word-unit.mjs parked:script-boards-switch.mjs parked:script-download.mjs parked:script-export-unit.mjs parked:script-new-part.mjs parked:session-story-live.mjs parked:silhouettes-keep-live-dec24.mjs parked:size-s4b-dec22.mjs parked:size-words.mjs parked:style-held-live-dec22.mjs parked:style-held-unit-dec22.mjs parked:support-copy-unit.mjs parked:theme-chooser.mjs parked:title-case-new-dec5.mjs parked:tu5.mjs parked:tutor-reply-guard.mjs parked:typewriter-stall.mjs parked:underline.mjs parked:url-search-optin-unit.mjs parked:visual-1a3-unit.mjs parked:visual-4-balloon-unit.mjs parked:walk-read-dec23.mjs parked:where-said-live.mjs parked:wirein-quiet.mjs parked:words-card-dec3.mjs parked:world-pack-wait-live-dec24.mjs parked:zz-rhizome-rects.mjs parked:wirein-signal-follows.mjs parked:world-folder-unit-dec24.mjs parked:write-quiet.mjs parked:writing-r2.mjs parked:writing-r3.mjs parked:zoom-out-live-dec24.mjs parked:type-add-dec4.mjs parked:typed-text-live-dec22.mjs parked:typewriter-open-settles.mjs parked:unknown-field-unit.mjs parked:verse-switch-sections-dec24.mjs parked:visual-1b-select-unit.mjs parked:visual-2-tiles.mjs parked:visual-3-lettering.mjs parked:visual-wood-menus.mjs parked:wa-red-74.mjs parked:wirein-df-blocks.mjs parked:wirein-open-line.mjs parked:wirein-tunnel-stop.mjs parked:world-ages-unit.mjs parked:world-pack-pages-unit-dec24.mjs

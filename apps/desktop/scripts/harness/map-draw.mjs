@@ -100,20 +100,28 @@ await withHarness(async (app) => {
   const back = await stored();
   ok('D5 one Undo takes back the last stroke and no more', undid && back === lowered, { undid, same: back === lowered });
 
-  const under = await ev(`(() => { const b = document.querySelector('[data-board-ruler] button'); if (!b) return 'no button'; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(e) ? 'the button' : String(e?.className?.baseVal ?? e?.className) + ' ' + e?.tagName; })()`);
-  await press('[data-board-ruler] button', 800);
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>const under = await ev(`(() => { const b = document.querySelector('[data-board-ruler] button'); if (!b) return 'no button'; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(e) ? 'the button' : String(e?.className?.baseVal ?? e?.className) + ' ' + e?.tagName; })()`);
+  //>await press('[data-board-ruler] button', 800);
+  const under = await ev(`(() => { const b = document.querySelector('[data-map-tool="ruler"]'); if (!b) return 'no button'; const r = b.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return b.contains(e) ? 'the button' : String(e?.className?.baseVal ?? e?.className) + ' ' + e?.tagName; })()`);
+  await press('[data-map-tool="ruler"]', 800);   // one Ruler now, the strip's
   const off = await ev("({ tray: !!document.querySelector('[data-draw-tray]'), sheet: !!document.querySelector('[data-draw-sheet]'), ruler: !!document.querySelector('[data-ruler-sheet]') })");
   await shot('ruler-after-brushes-1366');
   ok('D6 one tool at a time: the ruler puts the brushes away', !off.tray && !off.sheet && off.ruler, { ...off, under });
 
   // the ruler put away, the brushes come back by the dice tray's Terrain tab
-  await press('[data-board-ruler] button', 600);
-  await press('[data-dice-mark]', 900); await press('[data-dice-tool="terrain"]', 1800);
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>await press('[data-board-ruler] button', 600);
+  //>await press('[data-dice-mark]', 900); await press('[data-dice-tool="terrain"]', 1800);
+  await press('[data-map-tool="ruler"]', 600);
+  await press('[data-map-tool="shape"]', 1800);   // and the brushes come back by the strip's Shape
   const column = await ev(`(() => { const tray = document.querySelector('[data-draw-tray]')?.getBoundingClientRect(), wrap = document.querySelector('.board-canvas-wrap')?.getBoundingClientRect();
     const b = [...document.querySelectorAll('[data-draw-tool]')].map((x) => ({ tool: x.dataset.drawTool, l: Math.round(x.getBoundingClientRect().left) }));
     return { beside: !!tray && !!wrap && tray.left >= wrap.right - 1 && tray.right <= window.innerWidth, b, across: [...new Set(b.filter((x) => x.tool !== 'clear').map((x) => x.l))].length, pictures: [...document.querySelectorAll('[data-draw-picture]')].map((c) => c.dataset.of || '') }; })()`);
   await shot('column-1366');
-  ok('D7 the eleven stand in a column beside the map, two across, covering none of it, each with its picture', column.beside && column.b.map((x) => x.tool).join() === 'land,water,raise,lower,woods,marsh,river,road,border,place,clear' && column.across === 2 && column.pictures.length === 10 && column.pictures.every((o) => o === 'machina'), column);
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>ok('D7 the eleven stand in a column beside the map, two across, covering none of it, each with its picture', column.beside && column.b.map((x) => x.tool).join() === 'land,water,raise,lower,woods,marsh,river,road,border,place,clear' && column.across === 2 && column.pictures.length === 10 && column.pictures.every((o) => o === 'machina'), column);
+  ok('D7s the seven shape brushes stand in a column beside the map, two across, covering none of it, each but Clear with its picture', column.beside && column.b.map((x) => x.tool).join() === 'land,water,raise,lower,woods,marsh,clear' && column.across === 2 && column.pictures.length === 6 && column.pictures.every((o) => o === 'machina'), column);
 
   const entry = () => ev(`(() => { window.wrizoFlushNow?.(); const e = JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((x) => x.id === 'md-b'); const meta = (e?.boxes ?? []).find((b) => b.kind === 'board-meta')?.land ?? {};
     return { held: meta.held ?? '', cover: meta.cover, lines: (e?.strokes ?? []).filter((k) => k.line).map((k) => ({ line: k.line, a: [k.points[0].x, k.points[0].y], z: [k.points[k.points.length - 1].x, k.points[k.points.length - 1].y] })), cards: (e?.boxes ?? []).filter((b) => b.kind === 'text').map((b) => ({ text: b.text, kind: b.cardKind, fields: b.fields, x: b.x, y: b.y, gone: !!(b.deletedAt || b.purgedAt) })) }; })()`);
@@ -136,20 +144,28 @@ await withHarness(async (app) => {
   const again = await later((e) => marked(e.cover, 1) > marked(base.cover, 1), 'woods again');
   ok('D8 Woods paints trees on dry land, kept with the land; one Undo', marked(woods.cover, 1) > marked(base.cover, 1) + 10 && woods.held === base.held && unwooded.cover === base.cover && again.cover === woods.cover, { before: marked(base.cover, 1), after: marked(woods.cover, 1), undone: unwooded.cover === base.cover });
 
-  await press('[data-draw-tool=river]');
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>await press('[data-draw-tool=river]');
+  await press('[data-map-tool="river"]');   // River, Road, Border and Place are the strip's own now
   await draw([[0.45, 0.25], [0.55, 0.3], [0.72, 0.4], [0.76, 0.43]]);
   const river = await later((e) => e.lines.some((k) => k.line === 'river'), 'river');
-  await press('[data-draw-tool=road]');
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>await press('[data-draw-tool=road]');
+  await press('[data-map-tool="road"]');
   await draw([[0.3, 0.3], [0.4, 0.34], [0.52, 0.32]]);
   const road = await later((e) => e.lines.some((k) => k.line === 'road'), 'road');
-  await press('[data-draw-tool=border]');
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>await press('[data-draw-tool=border]');
+  await press('[data-map-tool="border"]');
   await draw([[0.5, 0.16], [0.53, 0.24], [0.5, 0.34]]);
   const border = await later((e) => e.lines.some((k) => k.line === 'border'), 'border');
   await shot('lines-1366');
   const mouth = river.lines.find((k) => k.line === 'river');
   ok('D9 River, Road and Border are her own lines, marked; the river ends at the shore', border.lines.map((k) => k.line).join() === 'river,road,border' && !!mouth && at(river.held, mouth.z[0], mouth.z[1] * 1.6) < 0.03 && Math.abs(mouth.z[0] - 0.76) > 0.02 && border.held === base.held, { lines: border.lines, mouth: mouth && at(river.held, mouth.z[0], mouth.z[1] * 1.6) });
 
-  await press('[data-draw-tool=place]');
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>await press('[data-draw-tool=place]');
+  await press('[data-map-tool="place"]');
   await press('[data-draw-kind=town]');
   const r = await rect('.board-canvas'), px = Math.round(r.l + 0.38 * r.w), py = Math.round(r.t + 0.19 * r.w);
   await app.mouseMove(px, py); await app.mouseDown(px, py); await app.mouseUp(px, py); await sleep(500);
@@ -182,11 +198,15 @@ await withHarness(async (app) => {
     // Arbor's room is chosen and read back, so no check depends on the hour it runs
     if (theme === 'plateau') await ev("document.documentElement.setAttribute('data-room', 'dark'); null");
     await sleep(1500);
-    await ev("document.querySelector('[data-dice-mark]')?.click(); null"); await sleep(900);
-    await ev("document.querySelector('[data-dice-tool=\"terrain\"]')?.click(); null");
-    await until("!!document.querySelector('[data-draw-tool=place]')", 'the brushes', 20000);
+    // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+    //>await ev("document.querySelector('[data-dice-mark]')?.click(); null"); await sleep(900);
+    //>await ev("document.querySelector('[data-dice-tool=\"terrain\"]')?.click(); null");
+    //>await until("!!document.querySelector('[data-draw-tool=place]')", 'the brushes', 20000);
+    //>await sleep(900);
+    //>await ev("document.querySelector('[data-draw-tool=place]').click(); null"); await sleep(900);
+    await ev("document.querySelector('[data-map-tool=\"shape\"]')?.click(); null");
+    await until("!!document.querySelector('[data-draw-tool=water]')", 'the brushes', 20000);
     await sleep(900);
-    await ev("document.querySelector('[data-draw-tool=place]').click(); null"); await sleep(900);
     seen[theme] = await ev(`(() => { const tray = document.querySelector('[data-draw-tray]'), t = tray.getBoundingClientRect(), r = tray.querySelector('[data-draw-random]').getBoundingClientRect(), x = tray.querySelector('[data-draw-close]').getBoundingClientRect(), first = tray.querySelector('[data-draw-tool]').getBoundingClientRect(), water = tray.querySelector('[data-draw-tool=water]'), w = water.querySelector('[data-draw-tile]').getBoundingClientRect();
       const lined = [...tray.querySelectorAll('[data-draw-tool][aria-pressed="false"] [data-draw-tile]')].filter((e) => getComputedStyle(e).outlineStyle !== 'none' && parseFloat(getComputedStyle(e).outlineWidth) > 0).length;
       const over = [[0.5, 0.5], [0.9, 0.5], [0.9, 0.9], [0.1, 0.9]].filter(([a, b]) => !water.contains(document.elementFromPoint(w.left + a * w.width, w.top + b * w.height))).length;
@@ -204,11 +224,15 @@ await withHarness(async (app) => {
   await until("!!document.querySelector('.board-canvas') && !document.querySelector('.wz-splash')", 'the Map in Flux', 20000);
   await until("!!document.querySelector('canvas[data-map-look=flux]')", 'Flux\'s picture', 40000);
   await sleep(800);
-  await ev("document.querySelector('[data-dice-mark]')?.click(); null"); await sleep(900);
-  await ev("document.querySelector('[data-dice-tool=\"terrain\"]')?.click(); null");
-  await until("!!document.querySelector('[data-draw-tool=road]')", 'the brushes', 20000);
+  // PARKED (MAPS, Dec 25, the Map's strip; Nick's yes 12:41 am, the menus, piece I), verbatim:
+  //>await ev("document.querySelector('[data-dice-mark]')?.click(); null"); await sleep(900);
+  //>await ev("document.querySelector('[data-dice-tool=\"terrain\"]')?.click(); null");
+  //>await until("!!document.querySelector('[data-draw-tool=road]')", 'the brushes', 20000);
+  //>await sleep(900);
+  //>await ev("document.querySelector('[data-draw-tool=road]').click(); null"); await sleep(700);
+  await ev("document.querySelector('[data-map-tool=\"road\"]')?.click(); null");
+  await until("!!document.querySelector('[data-draw-tool=clear]')", 'the road', 20000);
   await sleep(900);
-  await ev("document.querySelector('[data-draw-tool=road]').click(); null"); await sleep(700);
   const q = await rect('.board-canvas'), pts = [[0.5, 0.1], [0.56, 0.13], [0.62, 0.11]].map(([x, y]) => [Math.round(q.l + x * q.w), Math.round(q.t + y * q.w)]);
   await app.mouseMove(pts[0][0], pts[0][1]); await app.mouseDown(pts[0][0], pts[0][1]);
   for (const [x, y] of pts.slice(1)) await app.mouseMove(x, y);

@@ -1,6 +1,8 @@
 import type { JournalEntry } from '../../types';
 import { cache, clone } from './core';
 import { saveJournalEntry } from './journal';
+import { getProject } from './projects';
+import { isAutoSet } from './reload';
 
 // B1 S4 — read a JournalEntry INCLUDING a soft-deleted one. Every other read
 // in this file stays deletion-filtered on purpose (soft-deleted means "gone"
@@ -30,4 +32,13 @@ export function restoreEntry(id: string): void {
   if (!entry || !entry.deletedAt) return;
   const { deletedAt: _deletedAt, ...rest } = entry;
   saveJournalEntry(rest as JournalEntry);
+}
+
+// A PAGE COMES BACK WHOLE (TRUST; Fable, Dec 25): the Sections the bin took at one moment come back together. Nothing new is kept: it is read from `deletedAt`, the set she made, and that it is no Board.
+export function restoreTogether(id: string): void {
+  const entry = getJournalEntryIncludingDeleted(id);
+  if (!entry?.deletedAt) return;
+  const at = entry.deletedAt, set = entry.projectId ? getProject(entry.projectId) : null;
+  const ids = set && !isAutoSet(set) && entry.pageType !== 'board' ? cache.journalEntries.filter((e) => e.projectId === set.id && e.deletedAt === at && !e.purgedAt && e.pageType !== 'board').map((e) => e.id) : [id];
+  ids.forEach(restoreEntry);
 }

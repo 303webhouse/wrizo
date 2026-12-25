@@ -1,7 +1,7 @@
 // THE FIGURES TAB (INK, Dec 23; Fable's figures-build-brief-dec23.md, tip 1b; the Wrizors' set 3, pictures 01 and 12): the Front menu's middle place on a Paper, a Work and an Article. Every figure of the piece in order, each a row: a small drawing of its kind, its number
 // and caption, and its page; a press goes there. The list is read from the words through the engine (store/figureRows.ts, store/figures.ts): COUNTED when the tab opens, when she moves to another Section and two seconds after she stops, never on a key and never while the menu is
 // shut. The three buttons that make a figure (Table, Chart, Picture): the Picture button is tip 2's (a file chosen here, with its tools: caption, description, note, width, Another Picture, up, down, remove); Table and Chart are tips 3 and 4 and are not drawn until they act.
-import { memo, useCallback, useEffect, useRef, useState, type ChangeEvent, type MouseEvent } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type ChangeEvent, type MouseEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { rangeFromPlainOffsets, setCaretOffset } from '../store/caretOffset';
 import { useDeskLexicon } from '../store/deskLexicon';
@@ -30,6 +30,9 @@ import { partsOfDoc } from './partsSeam';
 import { lightPressed } from './search/searchLight';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
+// × closes, and nothing else wears it (the menus' rules, Dec 25): taking a figure out is the bin, a row or a column out is a minus
+const BIN = <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.400" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 4.500h10M6.300 4.500V3h3.400v1.500M4.400 4.500l.7 8.500h5.800l.7-8.500" /></svg>;
+const LESS = <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.600" strokeLinecap="round" aria-hidden="true"><path d="M3.500 8h9" /></svg>;
 const AFTER_MS = 2000;
 const LOOK_FRAMES = 90;
 
@@ -187,10 +190,9 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
           </div>
         </div>
       )}
-      {rows.length === 0
-        ? <p className="wz-figs-empty" data-figures-empty="">{t('figuresNone')}</p>
-        : (<>
-          <div className="wz-figs-head"><span className="wz-figs-title" data-figures-title="">{t('figuresHead')} <span data-figures-count="">{rows.length}</span></span></div>
+      {/* what this Page already holds; with nothing yet the three buttons stand alone, and say what can be made (no "nothing yet") */}
+      {rows.length > 0 && (<>
+          <div className="wz-figs-head"><span className="wz-figs-title" data-figures-title="">{t('figuresOnPage')} <span data-figures-count="">{rows.length}</span></span></div>
           <ul className="wz-figs-list">
             {rows.map((r) => (
               <li key={`${r.section}:${r.start}`} className="wz-fig-row" data-figure-row={r.label} data-figure-kind={r.kind}>
@@ -214,7 +216,7 @@ export const FiguresTab = memo(function FiguresTab({ entryId, open }: { entryId:
               </li>
             ))}
           </ul>
-        </>)}
+      </>)}
     </div>
   );
 });
@@ -295,7 +297,7 @@ function PictureTools({ pic, onBack, onRef, recount }: { pic: PicRef; onBack: ()
         <span className="wz-figs-name">{t('figuresPicture')}</span>
         <button type="button" className="wz-figs-ib" data-figure-up="" aria-label={t('figuresUp')} title={t('figuresUp')} onMouseDown={holdFocus} onClick={() => move('up')}>↑</button>
         <button type="button" className="wz-figs-ib" data-figure-down="" aria-label={t('figuresDown')} title={t('figuresDown')} onMouseDown={holdFocus} onClick={() => move('down')}>↓</button>
-        <button type="button" className="wz-figs-ib" data-figure-remove="" aria-label={t('figuresRemove')} title={t('figuresRemove')} onMouseDown={holdFocus} onClick={remove}>✕</button>
+        <button type="button" className="wz-figs-ib" data-figure-remove="" aria-label={t('figuresRemove')} title={t('figuresRemove')} onMouseDown={holdFocus} onClick={remove}>{BIN}</button>
       </div>
       <div className="wz-figs-pic">
         <span className="wz-figs-img" aria-hidden="true">{src && <img src={src} alt="" draggable={false} />}</span>
@@ -367,7 +369,7 @@ function TableTools({ nth, onBack, recount }: { nth: number; onBack: () => void;
     setVals((x) => ({ ...x, [key]: v }));
     change((text, s) => (key === 'caption' ? tableCaption(text, s, v) : setFigureAttrs(text, s, { note: v })), 'char');
   };
-  const ib = (label: string, glyph: string, on: () => void, attr: string, off = false) => <button type="button" className="wz-figs-ib" {...{ [attr]: '' }} aria-label={label} title={label} disabled={off} onMouseDown={holdFocus} onClick={on}>{glyph}</button>;
+  const ib = (label: string, glyph: ReactNode, on: () => void, attr: string, off = false) => <button type="button" className="wz-figs-ib" {...{ [attr]: '' }} aria-label={label} title={label} disabled={off} onMouseDown={holdFocus} onClick={on}>{glyph}</button>;
   return (
     <div className="wz-figs-tools" data-figure-tools="table">
       <div className="wz-figs-bar">
@@ -375,17 +377,17 @@ function TableTools({ nth, onBack, recount }: { nth: number; onBack: () => void;
         <span className="wz-figs-name">{t('figuresTable')} {nth + 1}</span>
         {ib(t('figuresUp'), '↑', () => move('up'), 'data-figure-up')}
         {ib(t('figuresDown'), '↓', () => move('down'), 'data-figure-down')}
-        {ib(t('figuresRemove'), '✕', remove, 'data-figure-remove')}
+        {ib(t('figuresRemove'), BIN, remove, 'data-figure-remove')}
       </div>
       <div className="wz-figs-line"><span className="wz-figs-at" data-figure-row-at="">{at.r >= 0 ? `${t('figuresRow')} ${at.r + 1}` : t('figuresHeadRow')}</span>
         {ib(t('figuresRowAbove'), '⤒', () => row('above'), 'data-figure-row-above', at.r < 0)}
         {ib(t('figuresRowBelow'), '⤓', () => row('below'), 'data-figure-row-below')}
-        {ib(t('figuresDeleteRow'), '✕', () => row('delete'), 'data-figure-row-delete', at.r < 0 || rows <= 1)}
+        {ib(t('figuresDeleteRow'), LESS, () => row('delete'), 'data-figure-row-delete', at.r < 0 || rows <= 1)}
       </div>
       <div className="wz-figs-line"><span className="wz-figs-at" data-figure-col-at="">{t('figuresColumn')} {at.c + 1}</span>
         {ib(t('figuresColLeft'), '⇤', () => col('left'), 'data-figure-col-left')}
         {ib(t('figuresColRight'), '⇥', () => col('right'), 'data-figure-col-right')}
-        {ib(t('figuresDeleteCol'), '✕', () => col('delete'), 'data-figure-col-delete', cols <= 1)}
+        {ib(t('figuresDeleteCol'), LESS, () => col('delete'), 'data-figure-col-delete', cols <= 1)}
       </div>
       <label className="wz-figs-label"><span>{t('figuresCaption')}</span>
         <input ref={(e) => { boxes.current.caption = e; }} className="wz-figs-in" data-figure-caption-in="" type="text" value={vals.caption} onChange={(e) => type('caption', e.target.value)} />

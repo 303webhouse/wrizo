@@ -20,7 +20,8 @@ import { firstLine } from '../store/entryText';
 import { TEMPLATE_ORDER, TemplateSketch, type TemplateKey } from './TemplateSketch';
 import { DECKS } from '../decks/library';
 import { VISUAL_PRESETS } from '../decks/visual';
-import { BoardPresets, type BoardDoor } from './BoardPresets';
+import { later } from './later';
+import type { BoardDoor } from './BoardPresets';
 import { thumbKind } from '../store/boardKind';
 import { isPlanBoard, PlanFlag, planName } from './PlanFlag';
 import { RowPin } from '../reorg/panels/RowPin';
@@ -29,6 +30,9 @@ import { walkOrder } from '../store/walk';
 import { liveBoxes } from '../store/boxTombstones';
 import { kindled } from '../store/guided';
 import type { JournalEntry } from '../types';
+
+// the presets' window comes when she asks for it (./later.tsx)
+const BoardPresets = later(2, () => import('./BoardPresets').then((m) => m.BoardPresets));
 
 // the Pages pop-out (and, in boards mode, the Boards tab): it never deletes (X moves to the Journal) and never writes an order except a deliberate reorder; the old list's hooks are kept; rows use no native drag [SectionsPopout §1]
 

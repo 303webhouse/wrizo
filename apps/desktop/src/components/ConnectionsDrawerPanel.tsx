@@ -111,7 +111,7 @@ export function ConnectionsDrawerPanel({ only, help, back, mode, beside }: { onl
     if (r.via === 'card' && r.connId) {
       const c = (boxes ?? []).find((x) => x.id === r.connId);
       getBoardActions()?.removeConnection(r.connId);
-      if (c?.connA && c.connB) { const a = c.connA, b = c.connB; setUndo({ line: t('graftRemovedLine').replace('{title}', r.title), run: () => { getBoardActions()?.addConnection(a, b); } }); }
+      if (c?.connA && c.connB) { const a = c.connA, b = c.connB, had = { arrow: c.arrow, word: c.word }; setUndo({ line: t('graftRemovedLine').replace('{title}', r.title), run: () => { getBoardActions()?.addConnection(a, b, had); } }); }
     } else if (r.linkId) {
       const id = r.linkId;
       removePageLink(id);

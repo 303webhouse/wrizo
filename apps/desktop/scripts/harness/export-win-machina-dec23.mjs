@@ -150,8 +150,11 @@ await withHarness(async (app) => {
   await ev("document.documentElement.setAttribute('data-machina2-room', 'light'); null"); await sleep(400);
   const inks = await ev("[...document.querySelectorAll('.wz-export-name')].slice(0, 3).map((e) => getComputedStyle(e).color)");
   await frame('export-pdf-machina-day-1366');
-  ok('XW10 no ring; the one look; Include Plan is the app\'s switch and the rows start at one edge; the Word page in Times New Roman with its page count; "Export PDF"; by day the chosen name in the ink; the sheet keeps only Export and the two Copies',
-    six.ring === 'none' && six.drawn && six.plan === 'false' && six.lefts.length === 1 && /Times New Roman/.test(six.face) && /^\d+ Pages · /.test(six.sum) && pdfWords === 'Export PDF' && inks[0] === inks[1] && inks[1] === inks[2] && six.sheet.five === 0 && !six.sheet.label && six.sheet.copies === 2, { six, pdfWords, inks });
+  // SUPERSEDED (Fable, Dec 25, the way out: the two Copies stand in the window), the old lines verbatim:
+  // ok('XW10 no ring; the one look; Include Plan is the app\'s switch and the rows start at one edge; the Word page in Times New Roman with its page count; "Export PDF"; by day the chosen name in the ink; the sheet keeps only Export and the two Copies',
+  // six.ring === 'none' && six.drawn && six.plan === 'false' && six.lefts.length === 1 && /Times New Roman/.test(six.face) && /^\d+ Pages · /.test(six.sum) && pdfWords === 'Export PDF' && inks[0] === inks[1] && inks[1] === inks[2] && six.sheet.five === 0 && !six.sheet.label && six.sheet.copies === 2, { six, pdfWords, inks });
+  ok('XW10 no ring; the one look; Include Plan is the app\'s switch and the rows start at one edge; the Word page in Times New Roman with its page count; "Export PDF"; by day the chosen name in the ink; the sheet keeps only Export (the two Copies stand in the window)',
+    six.ring === 'none' && six.drawn && six.plan === 'false' && six.lefts.length === 1 && /Times New Roman/.test(six.face) && /^\d+ Pages · /.test(six.sum) && pdfWords === 'Export PDF' && inks[0] === inks[1] && inks[1] === inks[2] && six.sheet.five === 0 && !six.sheet.label && six.sheet.copies === 0, { six, pdfWords, inks });
 
   await open({ theme: 'flux' });
   await press('.reorg-top .desk-mode-strip [data-mode-key="publish"]', 900);

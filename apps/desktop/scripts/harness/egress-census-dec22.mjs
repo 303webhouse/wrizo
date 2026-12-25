@@ -36,7 +36,7 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 // (Fable, Dec 24, the L113 join: store/continuityRoad.ts, the Continuity Check's road. It carries only what the screen hands it, at her press, after "I Agree", never with No AI on; her Page's words go through the door first, store/continuityRead.ts pageSent: E2c and E4.)
 // (TRUST, Dec 24: store/notesRoad.ts, From My Notes' road. It carries the words of the notes box, at her press, after "I Agree", never with No AI on; it reads no Page, no settings and no entry.)
 // (Fable, Dec 24, the L116 join: mobile/landPicture.ts. It paints a Board's land on the phone from the land, its cover and its look, which it is handed; its object URL is the img on the phone's screen. Nothing is sent or saved.)
-// (INK, Dec 24, People in 3D: studio/person3d/open.ts fetches the app's own file of shapes and sends nothing; studio/person3d/PersonWindow.tsx hands the browser's own download one picture of the person on her screen, at her press, named by the name on the Card.)
+// (INK, Dec 25: People in 3D left the app, and its two files left this list with it.)
 // (MOBILE-B, Dec 24: mobile/PhoneShare.tsx. At her press it hands a picture of what she has open, made on the phone from what the screen shows with her marks and Comments off (mobile/shareShot.ts), to the phone's
 // own share sheet, or saves it where files can't be shared. The app sends nothing itself, and asks nothing about where it went.)
 // (EXPORT, Dec 24, Import a Draft opens a file: store/importFile/zipRead.ts unpacks the file she opened, on this computer; store/importFile/picture.ts makes one of its pictures ready for her own file store.
@@ -44,7 +44,6 @@ const SEES = { text: /\.text\b/, settings: /pageSettings/, entry: /JournalEntry|
 // (PRESETS-B, Dec 24: components/animatic/record.ts, the Board that plays. At her press it records the stage into a video she downloads (store/download.ts); the stage holds her drawings and, painted by
 // components/animatic/paint.ts, her Cards' words. It reads no Page, no pageSettings and no entry, and sends nothing: blind by this list's rule, as store/figureArt.ts is.)
 const BLIND = [
-  'studio/person3d/PersonWindow.tsx', 'studio/person3d/open.ts',
   'mobile/PhoneShare.tsx',
   'store/importFile/picture.ts',
   'store/importFile/zipRead.ts',
@@ -56,6 +55,8 @@ const BLIND = [
   'store/studioApi.ts', 'store/pageDefaults.ts', 'store/supportCopy.ts', 'store/themeUnlock.ts', 'store/totalsOut.ts',
 ];
 const SEEING = {
+  // (POLISH, Dec 24; Fable, the L119 join)
+  'components/later.tsx': 'the parts that wait until they are opened: it asks this app\'s own front page which build it serves now, and the `text` it reads is that page\'s; nothing of hers goes with it',
   // (EXPORT, Dec 24, wave four: Print.) It takes laid pages from the PDF's writers and reads their letters only to load the faces.
   'reorg/printPages.tsx': 'PRINT: the PDF\'s own pages, drawn for the computer\'s print window when she presses Print. The app sends and saves nothing; the printer or file she picks there is hers',
   // (Fable, Dec 24, the L115 join: two new roads, each read whole.)
@@ -101,8 +102,12 @@ const SETTINGS = {
   'reorg/worldPackFiles.ts': ['name'],               // the name a Page linked to a Card goes by
   'mobile/Companion.tsx': ['name'],                  // (MOBILE-B, Dec 24; Fable, the L118 join) the Page's own name, at the head of the pad she writes on
   'store/pageExport.ts': ['name', 'template'],
-  'store/scriptExport.ts': ['template'],
-  'store/scriptPdf.ts': ['template'],
+  // PARKED (EXPORT, Dec 24; Fable, 10:55 pm: her Fountain file carries each named Section's name, on a section line that never prints, so it comes back named). As it stood:
+  //>'store/scriptExport.ts': ['template'],
+  'store/scriptExport.ts': ['name', 'template'],
+  // PARKED (SCRIPT, Dec 24: a play's PDF heads Characters and Setting with each Section's own name). As it stood:
+  //>'store/scriptPdf.ts': ['template'],
+  'store/scriptPdf.ts': ['name', 'template'],
   'store/commentAnchors.ts': ['marks'],              // the door above: her Comments, and no other key
 };
 // the one words' road that also touches pageSettings but is not a road OUT of them: it is the writer of them

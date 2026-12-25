@@ -34,7 +34,10 @@ const Tomb = load(read('../../src/store/boxTombstones.ts'), { './carrySwatches':
 const Turned = load(read('../../src/store/cardShape.ts'), { '../nomad/flag': { isNomad: () => false } });
 const Sheet = load(read('../../src/store/inkSheet.ts'), { './boxTombstones': Tomb, './cardShape': Turned });
 // (the L114 pair, Fable, Dec 24: a line may be a river, a road or a border, store/mapLines.ts; the real one)
-const Ink = load(read('../../src/store/ink.ts'), { './mapLines': load(read('../../src/store/mapLines.ts')) });
+// (Fable, Dec 25: and a name may run along a line, store/inkAlong.ts, which asks the map looks for their colours; the real ones)
+const Lines = load(read('../../src/store/mapLines.ts'));
+const Along = load(read('../../src/store/inkAlong.ts'), { './mapLines': Lines, '../studio/map/looks/names': load(read('../../src/studio/map/looks/names.ts')) });
+const Ink = load(read('../../src/store/ink.ts'), { './mapLines': Lines, './inkAlong': Along });
 const Shape = load(read('../../src/store/inkShape.ts'), { './ink': Ink });
 const P = load(read('../../src/store/visualPresets.ts') || 'export {};', { './inkSheet': Sheet, './inkShape': Shape, './boxTombstones': Tomb, './cardShape': Turned });
 

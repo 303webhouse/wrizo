@@ -82,6 +82,7 @@ const ROADS = {
   'store/importFile/plan.ts': 'N-2: a file in: writes the lead tokens (bullets, "#." with Start At) at a line\'s start, counted as the page counts them',
   'store/wordCount.ts': 'N-2: a list\'s marker (a bullet, a number, a letter at a line\'s head) is not one of her words: the page\'s count reads the lead through markRuns.withoutListMarkers (the server states the same grammar; marker-words-unit-dec23)',
   'store/listFile.ts': 'N-2: a file writes the counted number (.md, .txt, Copy My Words, the AI door): the one place a number is written, and only in the file',
+  'store/scriptPdf.ts': 'N-2: a play\'s Characters and Setting ahead of its PDF: the counted number as the .txt writes it (listFile.listsForPlain), the other marks taken out (stripLine)',
   // (EXPORT, Dec 23: her Comments go into a Word file.)
   'store/commentAnchors.ts': 'not a marker road: it reads a line\'s lead only so that a Comment\'s two ends stay off it; it writes no number and draws no marker',
   // (the L114 join, Fable, Dec 24: her Timeline on her Page, and the phone's Page.)

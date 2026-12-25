@@ -5,16 +5,21 @@ import { createPortal } from 'react-dom';
 import type { Box, Stroke } from '../../types';
 import { makeScale, reading, scaleOf } from './ruler';
 import { darkSheetInk } from '../../store/ink';
+import type { LookName } from './looks/names';
 
 type Pt = { x: number; y: number };
 export interface RulerWords { ruler: string; none: string; ask: string; set: string }
+/** each look's own paper, round the words of a measure that lies on its land (howlong/howlong.css has the same) */
+const PAPER: Partial<Record<LookName, string>> = { ink: '#F3EAD6', chart: '#F6F4EA', hex: '#F1EAD6', arbor: '#EFE4CB', flux: '#0A1420', sand: '#FAF1D8' };
 const long = (a: Pt, b: Pt) => Math.hypot(b.x - a.x, b.y - a.y);
 
-export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on, setOn, words, newId, onSet }: {
+export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on, setOn, words, newId, onSet, land, look }: {
   canvas: HTMLElement | null; boxes: readonly Box[]; strokes: readonly Stroke[]; width: number; height: number; zTop: number; words: RulerWords;
   /** whether the ruler is the tool in hand: the Board keeps that, so that one tool at a time is in hand */
   on: boolean; setOn: (on: boolean) => void;
   newId: () => string; onSet: (stroke: Stroke, card: Box) => void;
+  /** whether the Map keeps a land, and the look it is drawn in */
+  land?: boolean; look?: LookName;
 }) {
   const [line, setLine] = useState<{ a: Pt; b: Pt } | null>(null);
   const [asking, setAsking] = useState(false);
@@ -32,8 +37,11 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
   const at = (e: ReactPointerEvent<Element>): Pt => { const r = e.currentTarget.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.width }; };
   const scale = on ? scaleOf(boxes, strokes) : null;
   // green for what the ruler answers, brass while her line is hers to name, each dark enough for the sheet or the button it lies on: a light sheet in a dark room kept the room's pale ones (Fable, Dec 23, 9:16 pm)
-  const onLight = !darkSheetInk(canvas), green = onLight ? '#256238' : '#7FB069', brass = onLight ? '#8A5300' : '#FFB347';
-  const button = useRef<HTMLButtonElement>(null);
+  // a land drawn dark (Flux) takes the light ones, and so does a dark sheet with no land; every look drawn light keeps the dark ones, whatever the room (Fable, Dec 24, 11:18 pm)
+  const night = !!darkSheetInk(canvas), onDark = land && look !== 'sand' && look !== 'machina' ? look === 'flux' : night;
+  const green = onDark ? '#7FB069' : '#256238', brass = onDark ? '#FFB347' : '#8A5300';
+  const paper = (land && look === 'sand' && night ? '#190809' : land && look && PAPER[look]) || 'var(--paper)';
+  const button = useRef<HTMLButtonElement>(null), bar = useRef<HTMLDivElement>(null);
   const [lightButton, setLightButton] = useState(false);
   // read when the ruler is first drawn and when the theme or the room changes (Fable, Dec 23, 9:32 pm), not at every drawing
   const [turned, setTurned] = useState(0);
@@ -42,16 +50,23 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
     watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-page', 'data-room', 'data-nomad-room'] });
     return () => watch.disconnect();
   }, []);
-  useEffect(() => { if (!button.current) return; const [r = 0, g = 0, b = 0] = (getComputedStyle(button.current).backgroundColor.match(/[\d.]+/g) ?? []).map(Number); const top = Math.max(r, g, b) <= 1 ? 1 : 255; setLightButton((0.2126 * r + 0.7152 * g + 0.0722 * b) / top > 0.45); }, [turned]);
+  // a button with no ground of its own (Nomad's) stands on the room: the room is light where its words are dark, and those are what the bar is lettered in below
+  useEffect(() => {
+    if (!button.current || !bar.current) return;
+    const lum = (c: string): [number, number] => { const [r = 0, g = 0, b = 0, a = 1] = (c.match(/[\d.]+/g) ?? []).map(Number); return [(0.2126 * r + 0.7152 * g + 0.0722 * b) / (Math.max(r, g, b) <= 1 ? 1 : 255), a]; };
+    const [own, solid] = lum(getComputedStyle(button.current).backgroundColor);
+    setLightButton(solid < 0.5 ? lum(getComputedStyle(bar.current).color)[0] < 0.5 : own > 0.45);
+  }, [turned]);
   const mark = lightButton ? '#256238' : '#7FB069';
   // beside the zoom; where an open side menu reaches down over that place (Flux's does), just past the menu
-  const bar = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState(132);
   useEffect(() => {
-    const at = bar.current, within = at?.offsetParent, menu = document.querySelector('.wz-drawer-slide--left');
+    // Nomad hangs the zoom and the ruler from the window itself (a fixed bar has no offset parent), and its zoom stands further along: the ruler lay on its "100%" (Fable, Dec 25)
+    const at = bar.current, within = at?.offsetParent ?? at?.parentElement, menu = document.querySelector('.wz-drawer-slide--left');
     if (!at || !within) return;
-    const m = menu?.parentElement?.getAttribute('data-open') === 'true' ? menu.getBoundingClientRect() : null, box = within.getBoundingClientRect(), mine = at.getBoundingClientRect();
-    const next = m && m.bottom > mine.top + 2 && m.right > box.left + 132 ? Math.round(m.right - box.left) + 8 : 132;
+    const m = menu?.parentElement?.getAttribute('data-open') === 'true' ? menu.getBoundingClientRect() : null, x0 = at.offsetParent ? within.getBoundingClientRect().left : 0, mine = at.getBoundingClientRect();
+    const zoom = at.parentElement?.querySelector('[data-board-zoom]')?.getBoundingClientRect(), beside = Math.max(132, zoom?.width ? Math.round(zoom.right - x0) + 8 : 0);
+    const next = m && m.bottom > mine.top + 2 && m.right > x0 + beside ? Math.round(m.right - x0) + 8 : beside;
     // 2D, 3D and Look stand beside the ruler: when it moves past a menu they move with it, or it would lie under them (VISUAL-B's walk, Dec 24)
     (within as HTMLElement).style.setProperty('--map-foot-shift', `${next - 132}px`);
     if (next !== left) setLeft(next);
@@ -72,14 +87,14 @@ export default function Ruler({ canvas, boxes, strokes, width, height, zTop, on,
       <g style={{ stroke: colour }} strokeWidth="1.6" fill="none" data-ruler-line={scale ? 'measure' : 'hers'}>
         <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
         <line x1={a.x - nx} y1={a.y - ny} x2={a.x + nx} y2={a.y + ny} /><line x1={b.x - nx} y1={b.y - ny} x2={b.x + nx} y2={b.y + ny} />
-        {scale && <text data-ruler-says="" x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 10} textAnchor="middle" strokeWidth="4" paintOrder="stroke" style={{ fill: green, stroke: 'var(--paper)', fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: size, fontWeight: 600 }}>{reading(long(line.a, line.b), scale)}</text>}
+        {scale && <text data-ruler-says="" x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 10} textAnchor="middle" strokeWidth="4" paintOrder="stroke" style={{ fill: green, stroke: paper, fontFamily: 'var(--font-chromeLabel, var(--font-ui))', fontSize: size, fontWeight: 600 }}>{reading(long(line.a, line.b), scale)}</text>}
       </g>
     );
   })();
   const end = line && px(line.b);
   return (
     <>
-      <div ref={bar} className="board-zoom" data-board-ruler="" style={{ zIndex: zTop, left }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
+      <div ref={bar} className="board-zoom" data-board-ruler="" style={{ zIndex: zTop, left, color: 'var(--text-hi)' }} onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
         <button ref={button} type="button" title={words.ruler} aria-label={words.ruler} aria-pressed={on} style={on ? { color: mark, borderColor: mark } : { color: lightButton ? 'var(--ink-on-paper, #1B1E21)' : 'var(--text-hi)' }} onClick={() => setOn(!on)}>
           <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d="M1.5 11 11 1.5 14.5 5 5 14.5Z M4.5 8l1.6 1.6 M6.5 6l1.6 1.6 M8.5 4l1.6 1.6" /></svg>
         </button>

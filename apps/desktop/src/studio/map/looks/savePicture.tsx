@@ -14,6 +14,7 @@ import type { ThemeId } from '../../../store/theme';
 import { read } from '../../land/land';
 import { busied } from '../worlds/busy';
 import { standingOn } from '../follow/standing';
+import { stepAside } from '../follow/stepAside';
 import { sceneKind } from '../../../store/sceneKind';
 import { ArborFrame } from '../arbor/Frame';
 import { drawLand } from '../draw';
@@ -202,6 +203,7 @@ export async function savePicture(w: Wanted): Promise<boolean> {
       ))}
       {road?.over}
     </>));
+    if (road) stepAside(stage.sheet);   // and, as on the screen, a name steps aside where a ring stands
     // all that is read from the page is read now: the room may be turned while the land is painted
     const under = paper(stage.sheet), dark = darkSheetInk(stage.sheet.querySelector('.wz-board-ink-sheet') ?? stage.sheet), colour = inkColor();   // as her ink's own layer has it
     const land = busied(read(w.held));   // a scene says where its drawing is, for Arbor's rose and title

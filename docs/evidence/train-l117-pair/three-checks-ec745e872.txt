@@ -1,0 +1,17 @@
+REAPER: 0 harness browser(s), 0 owner(s) —  | floor=300s | targets=0
+REAPER: nothing to reap.
+SUITE START HARNESS_PARKED=unset files=3 tree=ec745e872 bundle=index-Djf3d-mQ.js/3097456b out=/home/runner/work/_temp/suite
+[01/3] OK        exit=0   80s nomad-character-dec24.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; NOMAD-CHARACTER VERIFY: PASS (8 checks)
+[02/3] OK        exit=0   11s person3d-live-dec24.mjs :: PERSON3D-LIVE-DEC24 VERIFY: PASS - 1/1
+[03/3] OK        exit=0    5s revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; REVSPELL VERIFY: PASS (12 checks)
+
+SUITE DONE HARNESS_PARKED=unset — 3/3 of 3 returned a passing verdict
+SUITE RESULT: CLEAN — tree=ec745e872 bundle=index-Djf3d-mQ.js/3097456b
+REAPER: 0 harness browser(s), 0 owner(s) —  | floor=300s | targets=0
+REAPER: nothing to reap.
+SUITE START HARNESS_PARKED=1 files=2 tree=ec745e872 bundle=index-Djf3d-mQ.js/3097456b out=/home/runner/work/_temp/suite
+[01/2] OK        exit=0    0s nomad-character-dec24.mjs :: NOMAD-CHARACTER PARKED: PASS (0 records)
+[02/2] OK        exit=0    5s revspell.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; PASS  PARKED (was "S1: NO editor host hardcodes spellCheck={false} any more") - the Title Page sheet's three fields (Oct 17) and the phrase input (Oct 19) are off by ruling; live successor: S1 [delete-for-good successor], itself parked Dec 1 for S1 [delete-my-account successor] ;; PASS  PARKED (was "S1 [page-templates successor]: ... the ONLY hardcoded-off sites are the Title Page sheet AUTHOR, CONTACT and WORD LINE fields") - the typed-confirmation phrase input is a fourth, by name; live successor: S1 [delete-for-good successor] ;; PASS  PARKED (was "S1 [delete-for-good successor]: ... the ONLY hardcoded-off sites are the Title Page sheet AUTHOR, CONTACT and WORD LINE fields and the typed-confirmation PHRASE input") - Settings' delete-my-account word input is a fifth, by name (Dec 1); live successor: S1 [delete-my-account successor] ;; PASS  PARKED (was "S1 [delete-my-account successor]: ... the ONLY hardcoded-off sites are those four and the delete-my-account WORD input") - the who-fields of As a Submission in the Export window are a sixth, by name (Dec 24); live successor: S1 [as-a-submission successor] ;; PASS  PARKED (was "S2: the only sites that can turn the checker ON are ForwardOnlyEditor ... and JournalEntry.tsx") - #13 step 11 deletes JournalEntry.tsx, and the title templates field is set aside by name; live successor: S2 [title-templates successor] ;; REVSPELL PARKED: PASS (5 checks) - HARNESS_PARKED=1 armed; THREE parks: S1 (no hardcoded-off site at all), its page-templates successor (only the Title Page sheet), and S2 (JournalEntry.tsx as a second host, deleted in #13 step 11); the live successors are S1 [delete-for-good successor] and S2 [title-templates successor]. ;; REVSPELL VERIFY: PASS (12 checks)
+
+SUITE DONE HARNESS_PARKED=1 — 2/2 of 2 returned a passing verdict
+SUITE RESULT: CLEAN — tree=ec745e872 bundle=index-Djf3d-mQ.js/3097456b

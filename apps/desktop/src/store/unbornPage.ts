@@ -4,6 +4,7 @@ import { placeAtEnd } from '../reorg/parts';
 import { addDocAsset } from '../reorg/docSettings';
 import { liveBoxes } from './boxTombstones';
 import type { Box, JournalEntry, PageTemplate } from '../types';
+import { isStoryKind } from './storyDocs';
 import { PAGE_SETTINGS_FALLBACK } from '../types';
 import { getUserPageDefaults, bornPageSettings, newPageSize } from './pageDefaults';
 import { landingToken, landingFromToken, type HelpLanding } from '../decks/helpMeChoose';
@@ -103,7 +104,7 @@ export function readDescriptor(search: string): UnbornDescriptor {
     // Anything unrecognised degrades to "no opinion", not to a guess — the
     // address is a hint about a room that does not exist yet.
     structure: rawStructure === 'screenplay' ? 'screenplay' : rawStructure === 'prose' ? 'prose' : null,
-    template: rawTemplate === 'outline' || rawTemplate === 'title' || rawTemplate === 'bibliography' ? rawTemplate : null,
+    template: rawTemplate === 'outline' || rawTemplate === 'title' || rawTemplate === 'bibliography' || isStoryKind(rawTemplate) ? rawTemplate : null,
     menu: ((m) => (m === 'story' || m === 'poem' || m === 'paper' || m === 'work' ? m : null))(q.get('menu')),
     named: ((n) => (n === 'map' || n === 'storyboard' || n === 'world' ? n : null))(q.get('named')),
     deck: rawDeck && rawDeck.trim() ? rawDeck.trim() : null,

@@ -75,7 +75,9 @@ await withHarness(async (app) => {
   const line = await app.evalJs("(() => { const t = document.createElement('i'); t.style.borderTop = '1px solid var(--arbor-line)'; document.body.appendChild(t); const c = getComputedStyle(t).borderTopColor; t.remove(); return c; })()");
   const btn = await app.evalJs("(() => { const bs = [...document.querySelectorAll('[data-reorg-pub] .reorg-pub-btn')]; const loud = bs.filter((b) => !b.classList.contains('is-quiet')); const c = (b) => getComputedStyle(b); return { n: bs.length, bad: loud.filter((b) => c(b).backgroundColor !== 'rgba(0, 0, 0, 0)' || c(b).borderTopColor !== window.__apLine || c(b).borderTopWidth !== '1px').length, h: loud.length ? c(loud[0]).height : null }; })()".replace('window.__apLine', JSON.stringify(line)));
   const tick = await app.evalJs("(() => { const i = document.querySelector('[data-reorg-pub] .reorg-pub-tick input'); return i ? getComputedStyle(i).accentColor : null; })()");
-  ok('AP3 nothing is left raw: the foot\'s buttons are small and in the drawer\'s style (transparent, a 1 px --arbor-line edge), the ticks are olive (#56632E)', !!btn && btn.n >= 6 && btn.bad === 0 && btn.h === '24px' && tick === 'rgb(86, 99, 46)', { line, btn, tick });
+  // PARKED (EXPORT, Dec 25; Fable's way out: where the window is, Publish's two Copies stand in it, so its row holds four buttons). The line as it stood, verbatim:
+  // ok('AP3 nothing is left raw: the foot\'s buttons are small and in the drawer\'s style (transparent, a 1 px --arbor-line edge), the ticks are olive (#56632E)', !!btn && btn.n >= 6 && btn.bad === 0 && btn.h === '24px' && tick === 'rgb(86, 99, 46)', { line, btn, tick });
+  ok('AP3 nothing is left raw: the foot\'s buttons are small and in the drawer\'s style (transparent, a 1 px --arbor-line edge), the ticks are olive (#56632E)', !!btn && btn.n >= 4 && btn.bad === 0 && btn.h === '24px' && tick === 'rgb(86, 99, 46)', { line, btn, tick });
 
   const words = await app.evalJs("(() => [...document.querySelectorAll('[data-reorg-pub] .reorg-pub-btn')].map((b) => (b.textContent || '').trim()))()");
   const exportWord = await app.evalJs("(() => (document.querySelector('[data-pub-exportlabel]')?.textContent || '').trim())()");
@@ -83,8 +85,12 @@ await withHarness(async (app) => {
   // ok('AP4 Arbor\'s words: "Copy text", "Copy formatted", "Export", "Markdown", "Plain text", "Web (HTML)"',
   // ['Copy text', 'Copy formatted', 'Markdown', 'Plain text', 'Web (HTML)'].every((w) => words.includes(w)) && /^Export/.test(exportWord), { words, exportWord });
   const cards = await app.evalJs(cardsOf);
-  ok('AP4 Arbor\'s words: "Copy text", "Copy formatted", "Export"; the window offers Markdown, Plain Text and Web Page',
-    ['Copy text', 'Copy formatted', 'Export'].every((w) => words.includes(w)) && cards.md === 'Markdown' && cards.txt === 'Plain Text' && cards.html === 'Web Page', { words, cards });
+  // PARKED (EXPORT, Dec 25; Fable's way out: where the window is, Publish's two Copies stand in it, so its row holds four buttons). The line as it stood, verbatim:
+  // ok('AP4 Arbor\'s words: "Copy text", "Copy formatted", "Export"; the window offers Markdown, Plain Text and Web Page',
+  ok('AP4 Arbor\'s words: "Export", and no Copy; the two Copies and its cards stand in the window: Markdown, Plain Text and Web Page',
+    // PARKED (EXPORT, Dec 25; Fable's way out: where the window is, Publish's two Copies stand in it, so its row holds four buttons). The line as it stood, verbatim:
+    // ['Copy text', 'Copy formatted', 'Export'].every((w) => words.includes(w)) && cards.md === 'Markdown' && cards.txt === 'Plain Text' && cards.html === 'Web Page', { words, cards });
+    words.includes('Export') && !words.some((w) => /^Copy/.test(w)) && cards.md === 'Markdown' && cards.txt === 'Plain Text' && cards.html === 'Web Page', { words, cards });
 
   await app.evalJs(press('[data-pub-back]')); await sleep(600);
   const closed1 = await app.evalJs(PAGE);

@@ -9,3 +9,5 @@ peekJournalEntry
 # Dec 23, 2026 (INK, K13's readers; Fable 5:44 pm): the same look at every live Page's row, and at a Doc's record, with no copy
 peekJournalEntries
 peekProject
+# Dec 25, 2026 (TRUST, menu mend): the Sections the bin took at one moment come back together
+restoreTogether

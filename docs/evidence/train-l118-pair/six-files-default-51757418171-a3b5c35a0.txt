@@ -1,0 +1,13 @@
+REAPER: 0 harness browser(s), 0 owner(s) —  | floor=300s | targets=0
+REAPER: nothing to reap.
+SUITE START HARNESS_PARKED=unset files=6 tree=a3b5c35a0 bundle=index-vzGhKC0R.js/3181123b out=/home/runner/work/_temp/suite
+[01/6] OK        exit=0  228s flux3-layer.mjs :: FLUX3-LAYER VERIFY: PASS (32 checks)
+[02/6] OK        exit=0    9s person3d-live-dec24.mjs :: PERSON3D-LIVE-DEC24 VERIFY: PASS - 1/1
+[03/6] OK        exit=0   22s place-signs.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PLACE-SIGNS VERIFY: PASS (5 checks)
+[04/6] OK        exit=0   32s reorg-plan-presets.mjs :: ROWS-SHADOW VERIFY: PASS (21 renders checked, shadow == DOM on every one) ;; REORG-PLAN-PRESETS VERIFY: PASS (10 checks)
+[05/6] OK        exit=0  138s reorg-presets-b-live.mjs :: ROWS-SHADOW VERIFY: PASS (18 renders checked, shadow == DOM on every one) ;; REORG-PRESETS-B-LIVE VERIFY: PASS (30 checks)
+[06/6] FAIL      exit=1   74s visual-ink-icons.mjs :: ROWS-SHADOW VERIFY: PASS (4 renders checked, shadow == DOM on every one) ;; VISUAL-INK-ICONS VERIFY: FAIL - 1/11 failed
+
+SUITE DONE HARNESS_PARKED=unset — 5/6 of 6 returned a passing verdict
+  FAIL: visual-ink-icons.mjs — full output at /home/runner/work/_temp/suite/visual-ink-icons.mjs.default.txt
+SUITE RESULT: NOT CLEAN — tree=a3b5c35a0 bundle=index-vzGhKC0R.js/3181123b

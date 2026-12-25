@@ -1,7 +1,6 @@
 // house-place-themes-dec24.mjs - A HOUSE AND A PLACE IN ARBOR AND FLUX (POLISH; Fable, Dec 24, 8:06 pm: "Arbor and Flux are yours to dress"). The screen, its doors and its lines are VISUAL-B's and house-place-dec24.mjs
 // holds them; the people, the sign and the Map here are that file's own (by way of NOMAD's copy). Here are the two dresses' grounds, at 2560, 1920 and 1366, Arbor by night and by day:
-//   T1  the House: the screen is there; five stand on one line, their feet on the floor the dress draws; the foot is 500, 360 and 268 high with the gap over it
-//       (Fable, Dec 24: the row holds the gap, so the strip itself is 474, 340 and 256; and a picture's edge line is not its picture)
+//   T1  the House: the screen is there; five stand on one line, their feet on the floor the dress draws; the foot is its row of 500, 360 and 268, less the look's own air over it (30 at most, as house-place-dec24 H2 allows)
 //   T2  the Place: her picture 920, 660 and 432 wide and 4 by 3 or taller, her own Map along the foot with its mark that opens it
 //   T3  a House with no sign, a Place on no Map: the question stands on the sheet, and there is no land
 //   T4  beside her Page, 2560 and 1366: the foot 120 and 78 high, nothing wider than its room
@@ -111,7 +110,7 @@ await withHarness(async (app) => {
       }
     }
   }
-  const off = houses.filter((x) => { const h = x[4]; return !h || h.foot !== x[3] || h.feet.length !== 5 || Math.max(...h.feet) - Math.min(...h.feet) > 4 || h.feet.some((f) => Math.abs(f) > 14) || h.wide > 0 || h.tall > 0; });
+  const off = houses.filter((x) => { const h = x[4]; return !h || h.foot > x[3] || h.foot < x[3] - 30 || h.feet.length !== 5 || Math.max(...h.feet) - Math.min(...h.feet) > 4 || h.feet.some((f) => Math.abs(f) > 14) || h.wide > 0 || h.tall > 0; });
   ok('T1 the House: five on one line, their feet on the floor, the foot 500, 360 and 268 high', houses.length === 9 && !off.length, { off: off.slice(0, 4), n: houses.length });
   const offP = places.filter((x) => { const p = x[5]; return !p || !p.pic || Math.abs(p.pic[0] - x[3]) > 2 || p.pic[1] < x[4] - 2 || !p.land || p.land[1] < 120 || !p.open || p.wide > 0 || p.tall > 0; });
   ok('T2 the Place: her picture at its size and her Map along the foot', places.length === 9 && !offP.length, { off: offP.slice(0, 4), n: places.length });

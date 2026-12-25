@@ -2,8 +2,13 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { JournalEntry, StyleGuide } from '../types';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { flushNow, getProject, subscribe } from '../store/persistence';
-import { applyPreset, applyQuickPreset, addSpecialPart, addWorldSection } from './docKindActs';
+import { flushNow, getJournalEntry, getProject, subscribe } from '../store/persistence';
+import { applyPreset, applyQuickPreset, addSpecialPart, addStorySection, addWorldSection } from './docKindActs';
+import { STORY_KINDS, type StoryKind } from '../store/storyDocs';
+import { useNavigate } from 'react-router-dom';
+import { routeForEntry } from '../store/routeForEntry';
+import { wantPartFocus } from './partFocus';
+import { StoryArt } from './storyArt';
 import { projectOfEntry } from './railData';
 import { worldIn } from './world/worldData';
 import { castOf } from '../store/cast';
@@ -39,11 +44,12 @@ export interface DocMenuHost {
   onPickStyleGuide?: (next: StyleGuide) => void;
   templates?: { key: string; label: string; selected?: boolean; onApply: () => void }[];
 }
+const STORY_NAME: Record<StoryKind, 'storyLetter' | 'storyNewspaper' | 'storyLog' | 'storyTelegram'> = { letter: 'storyLetter', newspaper: 'storyNewspaper', log: 'storyLog', telegram: 'storyTelegram' };
 /** A New row the caller lends the list (a script's New Act). */
 export interface DocMenuExtra { key: string; label: string; attrs: Record<string, string>; run: () => void }
 const SPECIALS: readonly SpecialKind[] = ['title', 'abstract', 'toc', 'ack', 'sources', 'appendix', 'index'];
-const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay'];
-const GROUP_WORD = { academic: 'reorgPresetGroupAcademic', business: 'reorgPresetGroupBusiness', web: 'reorgPresetGroupWeb', creative: 'reorgPresetGroupCreative', screenplay: 'reorgPresetGroupScreenplay' } as const;
+const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay', 'stage'];
+const GROUP_WORD = { academic: 'reorgPresetGroupAcademic', business: 'reorgPresetGroupBusiness', web: 'reorgPresetGroupWeb', creative: 'reorgPresetGroupCreative', stage: 'reorgPresetGroupStage', screenplay: 'reorgPresetGroupScreenplay' } as const;
 
 export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }: { entry: JournalEntry; docId: string | null; host?: DocMenuHost; beforeWrite: () => void; /** no New button stands beside it */ alone?: boolean; extra?: DocMenuExtra[]; /** special ones not to offer: a script that has its Title Page */ without?: SpecialKind[] }) {
   const { t } = useDeskLexicon();
@@ -77,6 +83,13 @@ export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }:
   // the Doc's own style guide (its record, else the page's own), followed live: it names the sources Part
   const guide: DocStyle = useSyncExternalStore(subscribe, () => styleGuideOf(entry.id) ?? 'none');
   const act = (run: () => void) => { beforeWrite(); run(); flushNow(); close(true); };
+  // an in-world document is for writing in: she goes to it (her move, so the menu keeps its place)
+  const navigate = useNavigate();
+  const story = (kind: StoryKind) => act(() => {
+    const made = addStorySection(entry.id, kind, t(STORY_NAME[kind]));
+    const target = made.ok && made.id !== entry.id ? getJournalEntry(made.id) : null;
+    if (target) { flushNow(); wantPartFocus(target.id); navigate(routeForEntry(target)); }
+  });
   // FROM YOUR WORLD (TRUST, Dec 24; store/worldSections.ts): only what her Project has a Board for, and never on a Script
   const fromWorld = ((): { people: { id: string; n: number } | null; time: { id: string; n: number } | null; map: { id: string; n: number } | null; sites: { id: string; n: number } | null; words: { id: string; n: number } | null } => {
     const scope = open && !screenplay ? projectOfEntry(entry) : null;
@@ -109,6 +122,13 @@ export function DocKindMenu({ entry, host, beforeWrite, alone, extra, without }:
                   {extra?.map((x) => <button key={x.key} type="button" {...x.attrs} onClick={() => act(x.run)}>{x.label}</button>)}
                   {SPECIALS.filter((k) => (!screenplay || k === 'title') && !without?.includes(k) && specialName(k, guide) !== null).map((k) => (
                     <button key={k} type="button" data-special-pick={k} onClick={() => act(() => { addSpecialPart(entry.id, k); })}>{specialName(k, guide)}</button>
+                  ))}
+                  {/* IN THE STORY (PRESETS-B, Dec 24): Sections that look like things out of the story, each a small picture of its page and its name */}
+                  {!screenplay && <div className="reorg-dockind-world" data-story-head="">{t('storyGroup')}</div>}
+                  {!screenplay && STORY_KINDS.map((k) => (
+                    <button key={k} type="button" className="reorg-dockind-story" data-story-pick={k} onClick={() => story(k)}>
+                      <StoryArt kind={k} /><span>{t(STORY_NAME[k])}</span>
+                    </button>
                   ))}
                   {(mapBoard || peopleBoard || timeBoard || placeBoard || wordBoard) && <div className="reorg-dockind-world" data-world-head="">{t('worldFrom')}</div>}
                   {mapBoard && (

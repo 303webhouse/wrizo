@@ -143,8 +143,11 @@ await withHarness(async (app) => {
     // const pressed = tab && await press(sel);
     // The same file the new way: Publish's one Export, then the way's own arrow.
     const arrow = `[data-export-quick="${sel === '.publish-pdf-script' ? 'pdf-script' : 'pdf-page'}"]`;
-    await app.waitFor("!!document.querySelector('.sprint-modal [data-script-export]')", { label: 'Publish', timeout: 4000 }).catch(() => {});
-    const opened = tab && await press('.sprint-modal [data-script-export]');
+    // SUPERSEDED (EXPORT; Fable, Dec 25, the way out: Publish opens the window straight), the old lines verbatim:
+    // await app.waitFor("!!document.querySelector('.sprint-modal [data-script-export]')", { label: 'Publish', timeout: 4000 }).catch(() => {});
+    // const opened = tab && await press('.sprint-modal [data-script-export]');
+    await app.waitFor("!!document.querySelector('[data-export-window]')", { label: 'the window from Publish', timeout: 8000 }).catch(() => {});
+    const opened = tab && await app.evalJs("!!document.querySelector('[data-export-window]')");
     await app.waitFor(`!!document.querySelector(${q(arrow)})`, { label: arrow, timeout: 8000 }).catch(() => {});
     const pressed = opened && await press(arrow);
     let file = null, said = '';

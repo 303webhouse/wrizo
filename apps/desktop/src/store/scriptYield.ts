@@ -7,6 +7,7 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { reorgFor } from '../reorg/flag';
 import { chromeK } from '../reorg/chromeScale';
 import { onePanelAt, YIELD_FLOOR } from './pageScale';
+import { edgeHere, menuLane, menuOverRail } from './pageEdge';
 import { DRAWER_MIN, fadeLeftMs } from './menusDrawers';
 
 export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef: RefObject<HTMLElement | null>, screenplay: boolean, toolsOpen: boolean): void {
@@ -26,6 +27,7 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
     const narrow = col.offsetWidth;
     for (const v of ['--wz-script-give', '--wz-script-half-l', '--wz-front-yield']) stage.style.removeProperty(v);
     stage.removeAttribute('data-yield');
+    menuOverRail(stage, rootRef.current, false);
     // every measure of the sheet follows its width, so a scroll she moved herself scales with it
     cap.scrollTop = untouched && place.current ? place.current.rest : narrow > 0 ? cap.scrollTop * ((narrow + given.current) / narrow) : cap.scrollTop;
     given.current = 0;
@@ -60,15 +62,16 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
         const strip = rootRef.current?.querySelector<HTMLElement>('.desk-frame-strip')?.getBoundingClientRect();
         const small = onePanelAt(window.innerWidth);
         // above 1600 the menu runs out to the rail, past the stage's edge, as a prose Page's does (DeskFrame's railRight; Fable, Dec 22, 2:04 pm: from the stage's edge it opened at 288 where a Page's opens at 540)
-        const rail = strip && strip.width > 0 ? (small ? Math.max(strip.right, s.left) : strip.right) : s.left;
+        const theme = document.documentElement.getAttribute('data-theme'), lane = menuLane(theme);   // the Edge's icons between the sheet and the menu, and a laptop's menu over the rail side, as a prose Page's (DeskFrame.tsx)
+        const rail = small && edgeHere(theme) ? 0 : strip && strip.width > 0 ? (small ? Math.max(strip.right, s.left) : strip.right) : s.left;
         const k = chromeK();
         const back = Math.max(320 * k, Math.min(0.34 * window.innerWidth, 460 * k));
         const beyond = s.right - c.right;
         // above 1600 both menus take one width, DeskFrame's --wz-menu-common (the sheet is an ordinary Page's width, Fable, Dec 22); where it has published none, the rule that stood
         const common = small ? 0 : parseFloat(document.documentElement.style.getPropertyValue('--wz-menu-common')) || 0;
-        const want = small ? 320 * k : common || Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, 16 + back) - 16 : back);
-        if (small) give = Math.max(0, Math.min(Math.ceil(rail + want + 16 - left), Math.floor(width * (1 - YIELD_FLOOR))));
-        room = Math.floor(Math.min(want, left + give - rail - 16));
+        const want = small ? 320 * k : common || Math.round(beyond >= DRAWER_MIN ? Math.min(beyond, lane + back) - lane : back);
+        if (small) give = Math.max(0, Math.min(Math.ceil(rail + want + lane - left), Math.floor(width * (1 - YIELD_FLOOR))));
+        room = Math.floor(Math.min(want, left + give - rail - lane));
         half = s.left + s.width / 2 - (left + give);
       }
       const set = () => {
@@ -77,9 +80,11 @@ export function useScriptYield(stageRef: RefObject<HTMLElement | null>, rootRef:
           stage.style.setProperty('--wz-script-half-l', `${half.toFixed(2)}px`);
           stage.style.setProperty('--wz-front-yield', `${room}px`);
           stage.setAttribute('data-yield', 'l');
+          menuOverRail(stage, rootRef.current, onePanelAt(window.innerWidth) && edgeHere(document.documentElement.getAttribute('data-theme')));
         } else {
           for (const v of ['--wz-script-give', '--wz-script-half-l', '--wz-front-yield']) stage.style.removeProperty(v);
           stage.removeAttribute('data-yield');
+          menuOverRail(stage, rootRef.current, false);
         }
       };
       if (give === given.current) set();

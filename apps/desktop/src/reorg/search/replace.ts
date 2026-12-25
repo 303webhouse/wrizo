@@ -1,3 +1,4 @@
+import { scriptFormOf } from '../../store/scriptMetrics';
 import { flushNow, getJournalEntry, patchJournalEntry, saveScriptDoc } from '../../store/persistence';
 import { serializeScriptDoc } from '../../store/scriptText';
 import type { DeskTermId } from '../../store/deskLexicon';
@@ -53,7 +54,7 @@ export function replaceHits(hits: Hit[], q: string, put: string): ReplaceSaid | 
     const e = getJournalEntry(id);
     if (!e) continue;
     if (e.pageType === 'script' && e.script) {
-      const r = replaceInScript(e.script, currentFinds(list, serializeScriptDoc(e.script), q), q, put, keepCapital);
+      const r = replaceInScript(e.script, currentFinds(list, serializeScriptDoc(e.script), q), q, put, keepCapital, scriptFormOf(e));
       if (!r.n) continue;
       saveScriptDoc(id, r.doc);
       adoptOpenScript(id);

@@ -22,6 +22,8 @@ export interface TypeControlProps {
   scope?: TypeScope;
   /** The Front menu's Text tab: the two scopes are small icons inside the Font box, each naming itself in the small pop-up. */
   scopeIcons?: boolean;
+  /** The Text menu (EXPORT, Fable Dec 25): its list shows every face in the first line of her own Page, read as the list opens, never on a key. */
+  line?: { sample: () => string };
 }
 
 export interface TypeScope {
@@ -53,12 +55,19 @@ function everydayFaceName(theme?: string, voice?: string): string {
   try { return faceNameFromStack(getComputedStyle(document.documentElement).getPropertyValue('--font-prose')) ?? DEFAULT_FACE_NAME; } catch { return DEFAULT_FACE_NAME; }
 }
 
-export function TypeControl({ form, face, size, onPickFace, onSize, scope, scopeIcons }: TypeControlProps) {
+export function TypeControl({ form, face, size, onPickFace, onSize, scope, scopeIcons, line }: TypeControlProps) {
   const { t } = useDeskLexicon();
   const fontBoxRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   // in the scoped form the face list is collapsed until the face button is pressed; it stays mounted (hidden), so it is the same list either way [TypeControl §6]
   const [listOpen, setListOpen] = useState(false);
+  const [sample, setSample] = useState('');
+  const sampling = !!line && (open || listOpen);
+  useEffect(() => {
+    if (!sampling || !line) { setSample(''); return; }
+    setSample(line.sample());
+    ROSTER.forEach((f) => { void ensureFaceLoaded(f.name); });
+  }, [sampling]);   // eslint-disable-line react-hooks/exhaustive-deps
   const rootRef = useRef<HTMLDivElement>(null);
   const theme = useTheme();
   const { voice } = useThemePrefs();   // the voice dial, from its store (never read off the document)
@@ -106,7 +115,7 @@ export function TypeControl({ form, face, size, onPickFace, onSize, scope, scope
   const pickDefault = () => { if (!scope || whole) onPickFace(undefined); else scope.onPickSelection(null); };
   const defaultLabel = t('typeFaceDefault').replace('{face}', defaultName);
   const defaultRow = (current: boolean, onPick: () => void) => (
-    <li key="__default" role="option" aria-selected={current} data-current={current ? 'true' : 'false'} data-default="true" className="wz-type-row" style={{ fontFamily: 'var(--font-prose)' }} title={defaultLabel} aria-label={defaultLabel} onClick={onPick}>
+    <li key="__default" role="option" aria-selected={current} data-current={current ? 'true' : 'false'} data-default="true" data-sample={sample || undefined} className="wz-type-row" style={{ fontFamily: 'var(--font-prose)' }} title={defaultLabel} aria-label={defaultLabel} onClick={onPick}>
       {defaultLabel}
     </li>
   );
@@ -137,7 +146,7 @@ export function TypeControl({ form, face, size, onPickFace, onSize, scope, scope
   const deviceRows = (isCurrent: (name: string) => boolean, onPick: (name: string) => void) => deviceNames.map((name) => {
     const missing = !fontIsAvailable(name);
     return (
-      <li key={`device:${name}`} role="option" aria-selected={isCurrent(name)} data-current={isCurrent(name) ? 'true' : 'false'} data-device="true" data-missing={missing ? 'true' : undefined}
+      <li key={`device:${name}`} role="option" aria-selected={isCurrent(name)} data-current={isCurrent(name) ? 'true' : 'false'} data-device="true" data-missing={missing ? 'true' : undefined} data-sample={sample || undefined}
         className="wz-type-row" style={{ fontFamily: faceStack(deviceFace(name)) }} onClick={() => onPick(name)}>
         {name}{missing && <span className="wz-type-note">{t('typeFaceMissing')}</span>}
       </li>
@@ -266,6 +275,7 @@ export function TypeControl({ form, face, size, onPickFace, onSize, scope, scope
                 role="option"
                 aria-selected={f.name === brassKey}
                 data-current={f.name === brassKey ? 'true' : 'false'}
+                data-sample={sample || undefined}
                 className="wz-type-row"
                 style={{ fontFamily: f.stack }}
                 onClick={() => pickRow(f.name)}
@@ -295,6 +305,7 @@ export function TypeControl({ form, face, size, onPickFace, onSize, scope, scope
               role="option"
               aria-selected={f.name === face?.name}
               data-current={f.name === face?.name ? 'true' : 'false'}
+              data-sample={sample || undefined}
               className="wz-type-row"
               style={{ fontFamily: f.stack }}
               onClick={() => { void ensureFaceLoaded(f.name); onPickFace(storedFaceFor(f)); setOpen(false); }}

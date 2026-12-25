@@ -56,6 +56,7 @@ import { customVars, useDocScheme } from './colourScheme';
 import { assetCountOf } from './partAssets';
 import { focusAssetsPart } from './backMenu/assetsFocus';
 import { DocKindMenu, type DocMenuHost } from './DocKindMenu';
+import { HeadTool } from './edge/PageEdge';
 
 // THE FRONT MENU'S PARTS TAB (plan step 3.2; the prototype's frontMenu PARTS rows, frame P2-13A). Every Part of the Doc she is in, in her order
 // (reorg/partsSeam.ts over INK's reorg/parts.ts): its number, its colour tag (its slot's letter on its colour; no colour, an empty place of the
@@ -561,14 +562,15 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
       {/* ONE PLUS (the menu review, piece F): her list is what she came for. The heading's line holds the word on the left and + with its mark on the right, so with forty chapters the + is never at the end of the list
           (Fable, Dec 25, 2:23 am); New Section or New Scene at a press, the special ones and From a Preset behind the mark (./DocKindMenu.tsx). Revise has no New Section: the mark is the + there */}
       <div className="reorg-parts-headrow">
-        {scriptList ? <div className="reorg-parts-head">{t('scriptScenesCol')} <span data-scenes-total="">{numbers.size}</span></div> : <div className="reorg-parts-head">{t('sectionsHeading')}</div>}
+        {scriptList ? <div className="reorg-parts-head">{t('scriptScenesCol')} {numbers.size > 0 && <span data-scenes-total="">{numbers.size}</span>}</div> : <div className="reorg-parts-head">{t('sectionsHeading')}</div>}
+        {/* where the menu has its own head (the Edge), the + and its mark stand in it beside the ×, and the small word below goes (Fable, Dec 25, 3:47 am); Nomad has no such head and keeps them here */}
         {(tools || menus) && (
-          <div className="reorg-head-add" data-parts-tools={scriptList ? undefined : ''} data-scenes-foot={scriptList ? '' : undefined}>
+          <HeadTool side="left"><div className="reorg-head-add" data-parts-tools={scriptList ? undefined : ''} data-scenes-foot={scriptList ? '' : undefined}>
             {scriptList && tools && host?.newScene && <button type="button" className="reorg-parts-tool" data-scene-new="" title={t('scriptNewScene')} onMouseDown={(e) => e.preventDefault()} onClick={() => host.newScene?.()}><span aria-hidden="true">+</span> <span className="reorg-sr">{t('scriptNewScene')}</span></button>}
             {!scriptList && tools && canNew && <button type="button" className="reorg-parts-tool" data-parts-new title={t('reorgPartsNew')} onClick={fresh}><span aria-hidden="true">+</span> <span className="reorg-sr">{t('reorgPartsNew')}</span></button>}
             {menus && <DocKindMenu entry={latest} docId={docId} host={docMenu} beforeWrite={save} alone={!tools || (scriptList ? !host?.newScene : !canNew)} without={hasTitle ? ['title'] : undefined}
               extra={scriptList && tools && canNew ? [{ key: 'act', label: t('scriptNewAct'), attrs: { 'data-parts-new': '' }, run: fresh }] : undefined} />}
-          </div>
+          </div></HeadTool>
         )}
       </div>
       {ask && (

@@ -52,8 +52,8 @@ async function notes(app) {
   await press(app, '#wz-sliver-tab-parts', 600);
   // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
   //> const a = await press(app, '.wz-sliver [data-reorg-parts] [data-doc-kind]', 500);
-  await press(app, '.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]', 400);
-  const a = await press(app, '.wz-sliver [data-reorg-parts] [data-doc-kind]', 500);
+  await press(app, '.wz-sliver [data-doc-menu-item="special"]', 400);
+  const a = await press(app, '.wz-sliver [data-doc-kind]', 500);
   const b = await press(app, '[data-doc-menu] [data-doc-menu-item=presets]', 600);
   return { a, b, ...(await app.evalJs("({ rows: document.querySelectorAll('[data-doc-menu] [data-preset-pick]').length, notes: !!document.querySelector('[data-preset-pick=session-notes]') })")) };
 }
