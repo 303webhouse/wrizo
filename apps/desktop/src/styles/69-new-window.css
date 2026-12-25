@@ -37,6 +37,7 @@
 .wz-new .reorg-preset-note{ flex:none; margin-right:8px; }
 .wz-new .reorg-preset-note .wz-drawer-note-pop{ position:fixed; right:auto; z-index:5; }
 .wz-new .wz-new-every h3{ margin:0 14px 4px; font-family:var(--font-contentLabel); font-size:13px; font-weight:400; color:var(--text-mid); text-transform:none; letter-spacing:normal; break-after:avoid; }
+.wz-new-mine{ display:flex; gap:28px; margin:0 14px 14px; }
 .wz-new-groups{ columns:3 300px; column-gap:24px; }
 .wz-new-groups section{ margin-bottom:18px; break-inside:avoid; }   /* a family is never split from its heading: the six fill the three columns whole */
 .wz-new-groups .wz-new-found{ columns:auto; }

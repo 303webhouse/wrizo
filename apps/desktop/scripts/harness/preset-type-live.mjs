@@ -62,7 +62,9 @@ await withHarness(async (app) => {
   };
   const usePreset = async (id) => {
     if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 700);
-    await press('#wz-sliver-tab-parts', 700);
+    // SUPERSEDED (PRESETS-B, Dec 25: a press on the open menu's own tab shuts it, and that is meant (Fable, Dec 25, 5:30 am): the tab is pressed only when it is not the one standing). As it stood:
+    //> await press('#wz-sliver-tab-parts', 700);
+    if (!(await ev("document.getElementById('wz-sliver-tab-parts')?.getAttribute('aria-selected') === 'true'"))) await press('#wz-sliver-tab-parts', 700);
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> await press('.wz-sliver [data-reorg-parts] [data-doc-kind]', 500);
     await press('.wz-sliver [data-doc-menu-item="special"]', 400);

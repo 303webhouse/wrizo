@@ -72,7 +72,7 @@ function plotOf(p: MyBoardPreset): { left: number; top: number; width: number; h
   return p.cards.slice(0, 40).map((c) => ({ left: (c.x / right) * 100, top: (c.y / bottom) * 100, width: (c.w / right) * 100, height: (c.h / bottom) * 100, colour: c.colour }));
 }
 
-export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, builtInDoors, onClose, boards, onMakeBoard, projects, onStartProject }: {
+export function PresetPicker({ bring, title, action, onUse, onDoor, onMakeBuiltIn, builtInDoors, onClose, boards, onMakeBoard, projects, onStartProject }: { /** open with the file chooser asking: the New window's "Bring One In" */ bring?: boolean;
   title: DeskTermId; action: DeskTermId; onUse?: (preset: MyPreset) => void; onClose: () => void;
   /** Board presets among her cards ("beside") or alone ("only"); absent: Page presets alone */
   boards?: 'beside' | 'only'; onMakeBoard?: (preset: MyBoardPreset) => void;
@@ -225,6 +225,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
     const file = await import('./presetFile');
     triggerDownload(file.presetFileName(nameOf(x)), file.presetFileText(x.project ? 'project' : x.board ? 'board' : 'page', nameOf(x), x.project ?? x.board ?? x.preset), 'application/json');
   };
+  useEffect(() => { if (bring) filed.current?.click(); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const takeIn = async (input: HTMLInputElement): Promise<void> => {
     const chosenFile = input.files?.[0];
     input.value = '';   // the same file may be chosen again

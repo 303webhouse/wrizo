@@ -58,7 +58,9 @@ await withHarness(async (app) => {
   const door = () => ev("(() => { const g = document.querySelector('.wz-sliver-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-sliver-grip' : '.nomad-door[data-side=\"left\"]'; })()");
   const scenesTab = async () => {
     if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
-    await press('#wz-sliver-tab-parts', 900);
+    // SUPERSEDED (PRESETS-B, Dec 25: a press on the open menu's own tab shuts it, and that is meant (Fable, Dec 25, 5:30 am): the tab is pressed only when it is not the one standing). As it stood:
+    //> await press('#wz-sliver-tab-parts', 900);
+    if (!(await ev("document.getElementById('wz-sliver-tab-parts')?.getAttribute('aria-selected') === 'true' && document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('#wz-sliver-tab-parts', 900);
     for (let k = 0; k < 4 && await ev("[...document.querySelectorAll('.wz-sliver [data-scene-fold][aria-expanded=\"false\"]')].some((e) => e.getClientRects().length)"); k += 1) await press('.wz-sliver [data-scene-fold][aria-expanded="false"]', 500);
   };
   const fresh = async () => {
