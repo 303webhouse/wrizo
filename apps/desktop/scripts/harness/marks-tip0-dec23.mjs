@@ -82,6 +82,7 @@ const CENSUS = {
   'store/unbornPage.ts': [3, 'a page that is not born yet: no marks'],
   // (EXPORT, Dec 24: Import a Draft opens a file)
   'store/importFile/make.ts': [1, 'a NEW Section made from a file she opened: bornPageSettings(), with its name and level; a new Page has no marks to drop'],
+  'store/importFile/scrivMake.ts': [2, 'a NEW Section or Page made from her Scrivener project: bornPageSettings(), with its name, level and the marks its own comments make; a new Page has no marks to drop'],
 };
 function scanWriters(files) {
   const out = {};
