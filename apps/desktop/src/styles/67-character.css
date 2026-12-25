@@ -273,7 +273,9 @@
   :root:is([data-theme='machina'], [data-theme='plateau'], [data-theme='flux']) .wz-split-who .wz-who.beside .wz-who-tool{ width:28px; height:28px; }
   .wz-split-who .wz-who.beside .wz-cf-row dd :is(.wz-cf-linked, .wz-cf-link){ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-linked{ gap:5px; min-width:0; }
-  .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-link{ flex:0 1 auto; min-width:4.5em; }
+  .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-link{ flex:0 1 auto; min-width:1.6em; }
+  /* a title with a count after it: the title gives way, never the count or the × (Fable, Dec 24, 8:21 pm), and the page mark makes it room */
+  .wz-split-who .wz-who.beside .wz-cf-row dd .wz-cf-linked:has(.wz-cf-length) > .wz-cf-mark{ display:none; }
 }
 
 /* ======== A HOUSE AND A PLACE (house-place-brief-dec24.md): the same screen, what stands on the sheet and what lies along the foot ======== */

@@ -6,7 +6,7 @@
 //   P1  a Place: its picture 920 by 690 at 2560, "Seat of Oake" over the name, its own lines
 //   P2  along the foot its own Map, this place on the screen with the orange line under its name; a press on another turns to it; the mark at the corner opens the Map
 //   P3  a Place on no Map has no foot
-//   P4  beside her Page: the same two layouts by the column's width, the foot 120 high and 78 on a laptop
+//   P4  beside her Page: the same two layouts by the column's width, the foot 120 high and 78 on a laptop; a History's count and its × are never cut
 //   P5  a dress can run the foot to the window's edges, and the Place's picture under it, by four variables
 //   C1  every word reads at 4.5 to 1, night and day, at 2560 and 1366
 //   C0  every page and control was reached
@@ -143,13 +143,13 @@ await withHarness(async (app) => {
       await go('#/page/hp-p1'); await sleep(900);
       await ev(`window.wrizoSplit.open('hp-p1', { entryId: ${J(`who:${board}:${id}`)} }); null`);
       await soft(`!!document.querySelector('.wz-split-who [data-who="${id}"]')`, `${id} beside her Page`); await sleep(1800);
-      const m = await ev(`(() => { const w = document.querySelector('.wz-split-who [data-who="${id}"]'); if (!w) return null; return { head: w.closest('.wz-split-who').querySelector('.wz-link-dock-kind').textContent, cast: Math.round(w.querySelector('[data-who-castline]').getBoundingClientRect().height), land: !!w.querySelector('[data-who-land]'), people: w.querySelectorAll('[data-who-cast]').length, over: w.scrollWidth - w.clientWidth }; })()`);
+      const m = await ev(`(() => { const w = document.querySelector('.wz-split-who [data-who="${id}"]'); if (!w) return null; const len = w.querySelector('.wz-cf-length'), row = len?.closest('.wz-cf-linked'), x = row?.querySelector('.wz-cf-icon'), edge = row?.closest('dd').getBoundingClientRect().right; return { count: len ? len.getBoundingClientRect().right <= edge && !!x && x.getBoundingClientRect().right <= edge + 1 : null, head: w.closest('.wz-split-who').querySelector('.wz-link-dock-kind').textContent, cast: Math.round(w.querySelector('[data-who-castline]').getBoundingClientRect().height), land: !!w.querySelector('[data-who-land]'), people: w.querySelectorAll('[data-who-cast]').length, over: w.scrollWidth - w.clientWidth }; })()`);
       beside.push({ w, id, ...m });
       await frame(`${id}-beside-${w}`);
       await ev('window.wrizoSplit.close?.(); null'); await sleep(300);
     }
   }
-  ok('P4 beside her Page: the same two layouts by the column’s width, the foot 120 and 78', beside.length === 4 && beside.every((b) => b.cast === (b.w === 2560 ? 120 : 78) && (b.id === 'oake' ? b.people === 5 : b.land) && b.head === (b.id === 'oake' ? 'House' : 'Place') && b.over <= 1), beside);
+  ok('P4 beside her Page: the same two layouts by the column’s width, the foot 120 and 78', beside.length === 4 && beside.every((b) => b.cast === (b.w === 2560 ? 120 : 78) && (b.id === 'oake' ? b.people === 5 : b.land) && b.head === (b.id === 'oake' ? 'House' : 'Place') && b.over <= 1 && (b.id !== 'oake' || b.count === true)), beside);
 
   const reads = () => ev(`(() => {
     const lum = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
