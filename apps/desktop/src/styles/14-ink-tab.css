@@ -199,8 +199,8 @@
 /* from 1920 up the window is 720 wide and the picture is drawn bigger (PictureSwatch.tsx draws it at up to 640 on its long side; under 1920, 420 and 480) */
 @media (min-width:1920px){ .board-sheet-inner.wz-ink-picture{ width:min(720px,92vw); } .wz-ink-picture-canvas{ max-height:56vh; } }
 /* the brush library: five groups, a hair between them, each brush a stroke it made */
-.wz-ink-tips{ display:flex; flex-wrap:wrap; gap:6px; }
-.wz-ink-tip-group{ display:flex; flex-wrap:wrap; gap:4px; padding-right:6px; border-right:1px solid var(--ink-border); }
-.wz-ink-tip-group:last-child{ border-right:0; }
+/* a line stands between two groups on one line only (Fable, Dec 24, 4:01 pm): each group draws it at its own left, and the first on a line stands left of the row's edge, where it is cut off */
+.wz-ink-tips{ display:flex; flex-wrap:wrap; gap:6px; margin-left:-7px; clip-path:inset(-4px -4px -4px 5px); }
+.wz-ink-tip-group{ display:flex; flex-wrap:wrap; gap:4px; padding-left:6px; border-left:1px solid var(--ink-border); }
 .wz-ink-tip-group .wz-ink-tip{ display:flex; align-items:center; justify-content:center; min-width:48px; min-height:28px; padding:2px; }
 .wz-ink-sample{ display:block; }
