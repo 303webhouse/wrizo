@@ -13,6 +13,7 @@
 //   S11 version 3 in a zip, the project's folder inside a folder: the same
 //   S12 broken ones are refused with a line each, making nothing
 //   S13 one comment over two paragraphs; a note typed in pieces is one; a note never closed gives its words back; a link with no comment keeps its words
+//   S14 the folder dropped on the screen, its names handed over a few at a time: the same
 // Run: node scripts/harness/import-scriv-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn). IMPORT_SRC=<a src folder> reads another tree's code (the red run).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,7 +27,7 @@ const ts = require('typescript');
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SRC = process.env.IMPORT_SRC ? path.resolve(process.env.IMPORT_SRC) : path.resolve(HERE, '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const NAMES = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'S11', 'S12', 'S13'];
+const NAMES = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'S11', 'S12', 'S13', 'S14'];
 const checks = new Map();
 const ok = (name, pass, detail) => { checks.set(name, !!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 900))); };
 const check = async (name, run) => { try { await run(); } catch (e) { ok(name, false, String((e && e.stack) || e).slice(0, 600)); } };
@@ -165,6 +166,26 @@ await check('S12', async () => {
   ];
   const want = ['importScrivNot', 'importScrivBroken', 'importScrivBroken', 'importLocked', 'importScrivNot', 'importScrivAlone', 'importScrivOld', 'importNotWhole'];
   ok('S12', J(got) === J(want), got);
+});
+/** A dropped folder as the browser hands it over: a folder's names a few at a time (here two), and an empty list for the end. */
+const entry = (files) => {
+  const root = new Map();
+  for (const [p, bytes] of files) {
+    const parts = p.split('/'), name = parts.pop();
+    let at = root;
+    for (const part of parts) { if (!at.has(part)) at.set(part, new Map()); at = at.get(part); }
+    at.set(name, bytes);
+  }
+  const of = (name, what) => (what instanceof Map
+    ? { name, isFile: false, isDirectory: true, createReader: () => { const list = [...what].map(([n, w]) => of(n, w)); let i = 0; return { readEntries: (good) => { const some = list.slice(i, i + 2); i += 2; good(some); } }; } }
+    : { name, isFile: true, isDirectory: false, file: (good) => good(new File([what], name)) });
+  const [name, what] = [...root][0];
+  return of(name, what);
+};
+await check('S14', async () => {
+  const f = await read({ kind: 'dir', entry: entry(sample(3)) }), p = planned(f);
+  ok('S14', f.name === NAME && J(sectionsOf(p)) === J(WANT) && J(p.sections.map((s) => wordsOf(s.text))) === J(DRAFT_WORDS) && J(comments(p.sections[1])) === J([LETTER_COMMENT])
+    && J(p.research.map((r) => r.name)) === J(['Harbor Photo']) && (await f.folder.read(p.research[0].path, 1e6))?.length > 0 && f.behind.snapshots === 1, { name: f.name, got: sectionsOf(p) });
 });
 await check('S13', async () => {
   const side = (linked) => ({ linked: new Map(linked), ranged: [], styles: [] });
