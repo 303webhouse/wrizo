@@ -128,5 +128,5 @@ try {
 } catch (e) {
   ok('the run reached its end', false, String(e && e.message || e));
 }
-console.log(`${fails ? 'FAIL' : 'PASS'}  export-script-tabs-dec25: ${count - fails}/${count}`);
+console.log(fails ? `\nEXPORT-SCRIPT-TABS-DEC25 VERIFY: FAIL - ${fails}/${count} failed` : `\nEXPORT-SCRIPT-TABS-DEC25 VERIFY: PASS (${count} checks)`);
 process.exit(fails ? 1 : 0);
