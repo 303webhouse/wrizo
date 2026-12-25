@@ -19,6 +19,7 @@ import { REORG } from './flag';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { openSearch } from './search/searchStore';
 import { openExportWindow } from './exportDoor';
+import { holdsSheets } from '../store/inkSheet';
 import { useReorgPiece } from './themeGate';
 
 // THE REORG'S TOP RAIL (plan step 2.1, behind ?reorg=1 in Machina; Fable's GO Nov 19, 4:20 pm; built to Cursor's prototype's top bar,
@@ -223,8 +224,9 @@ function NoteDoor() {
 function ExportDoorButton({ entry }: { entry: JournalEntry }) {
   const { t } = useDeskLexicon();
   const on = useReorgPiece('uplink');
-  // a Page with no word of hers yet is not stored, and there is nothing of it to send
-  if (!on || !getJournalEntry(entry.id)) return null;
+  const saved = getJournalEntry(entry.id);
+  // a Page with no word of hers yet is not stored, and there is nothing of it to send; a Board goes out by its Sheets (reorg/ExportBoard.tsx)
+  if (!on || !saved || (saved.pageType === 'board' && !holdsSheets(saved))) return null;
   const tip = t(entry.pageType === 'script' ? 'exportTopTipScript' : 'exportTopTip');
   return (
     <button type="button" className="reorg-top-notes reorg-top-export" data-top-export aria-label={tip} title={tip} onMouseDown={(e) => e.preventDefault()} onClick={() => openExportWindow(entry.id)}>
@@ -489,7 +491,7 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
       </span>}
       <span className="reorg-top-spring" />
       <div className="reorg-top-right">{views}</div>
-      <NoteDoor /><SearchDoor />
+      <NoteDoor /><ExportDoorButton entry={latest} /><SearchDoor />
     </div>
   );
 }
