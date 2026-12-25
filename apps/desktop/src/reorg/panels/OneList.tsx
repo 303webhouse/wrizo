@@ -6,12 +6,13 @@ import { openTrashBoard } from '../../components/cascade/shared';
 import { PlanPanel } from '../../components/cascade/PlanPanel';
 import { AddToSheet } from '../../components/AddToSheet';
 import { useTheme } from '../../store/theme';
-import { getJournalEntries, getJournalEntry, getSystemKind, isPairedPlanBoard, peekJournalEntries, subscribe } from '../../store/persistence';
+import { getJournalEntries, getJournalEntry, getSystemKind, peekJournalEntries, subscribe } from '../../store/persistence';
 import { wordsInTotal } from '../../store/wordsInTotal';
 import { holdsSheets } from '../../store/inkSheet';
 import type { ContextMenuItem } from '../../store/contextMenu';
 import type { JournalEntry } from '../../types';
-import { allDocRows, listOf, unfiledMembers, NOTEBOOK, type RailDoc, type RailProject } from '../railData';
+import { isPlanBoard, PlanFlag } from '../../components/PlanFlag';
+import { allDocRows, listOf, plansOfPagesIn, unfiledMembers, NOTEBOOK, type RailDoc, type RailProject } from '../railData';
 import { partsOfDoc } from '../parts';
 import { isPinned, togglePin } from '../railMemory';
 import { togglePinSaved } from '../railSaved';
@@ -78,18 +79,18 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   const project = projects.find((p) => p.id === here);
   const others = projects.filter((p) => p.id !== here);
   const unfiled = unfiledMembers().slice().sort(newest);
-  const unfiledBoards = unfiled.filter((e) => e.pageType === 'board');
+  const unfiledBoards = [...unfiled.filter((e) => e.pageType === 'board'), ...plansOfPagesIn(null)].sort(newest);   // a loose Page's own Board is a Board too: here, never on the Shelf
   const openFold = openProject === undefined ? (project ? null : 'none') : openProject;
   const go = (e: JournalEntry) => ctx.travelFromCascade(e);
 
   const exportLine = (e: JournalEntry): ContextMenuItem[] => (canExport && (e.pageType !== 'board' || holdsSheets(e)) ? [{ label: t('exportTitle'), onSelect: () => openExportWindow(e.id) }] : []);
-  const boardsOf = (id: string): JournalEntry[] => { const l = listOf(id); return [...l.docs.flatMap((d) => d.boards), ...l.boards.map((b) => b.board)].sort(newest); };
+  const boardsOf = (id: string): JournalEntry[] => { const l = listOf(id); return [...l.docs.flatMap((d) => d.boards), ...l.boards.map((b) => b.board), ...plansOfPagesIn(id)].sort(newest); };
   // what is in no Project is a Page too: Move and Copy To stand in its ⋯ as for any other (a Board has neither)
   const entryMenu = (e: JournalEntry, name: string) => <RowMenu entry={e} name={name} open={() => go(e)} file={() => setFiling(e.id)} acts={e.pageType === 'board' ? undefined : { here }} extra={() => exportLine(e)} />;
   const entryRow = (e: JournalEntry) => {
     const name = w.titleOf(e), board = e.pageType === 'board', words = board ? 0 : wordsInTotal(e);
     return (
-      <Row key={e.id} icon={board ? 'board' : 'pages'} name={name} tag={<RowTag entry={e} />} entryId={e.id} current={e.id === currentId} onPress={() => go(e)}
+      <Row key={e.id} icon={board ? 'board' : 'pages'} name={name} tag={<>{isPlanBoard(e) && <PlanFlag />}<RowTag entry={e} /></>} entryId={e.id} current={e.id === currentId} onPress={() => go(e)}
         meta={board ? `${t('olBoard')}, ${w.when(e.updatedAt)}` : words ? `${w.wordsStr(words)}, ${w.when(e.updatedAt)}` : t('olPage')} menu={entryMenu(e, name)} />
     );
   };
@@ -130,7 +131,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
         if (pages < 12 && e && has(s.name)) { rows.push(<Row key={`s${s.id}`} icon="section" name={s.name} meta={w.docName(whole)} entryId={s.id} onPress={() => go(e)} />); pages += 1; }
       }
     }
-    getJournalEntries().filter((e) => live(e) && e.pageType === 'board' && !isPairedPlanBoard(e.id) && has(w.titleOf(e))).sort(newest).slice(0, 8)
+    getJournalEntries().filter((e) => live(e) && e.pageType === 'board' && has(w.titleOf(e))).sort(newest).slice(0, 8)
       .forEach((e) => rows.push(<Row key={`b${e.id}`} icon="board" name={w.titleOf(e)} meta={`${t('olBoard')}, ${w.when(e.updatedAt)}`} entryId={e.id} onPress={() => go(e)} />));
     findInWork(q).filter((f) => f.kind === 'person').forEach((f) => rows.push(
       <Row key={f.key} icon="person" name={f.text} meta={f.where} onPress={() => { const e = getJournalEntry(f.entryId); if (!e) return; if (f.boxId) wantCard(f.entryId, f.boxId); go(e); }} />));
@@ -181,6 +182,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
         <div className="wz-one-pages">
           {head(false)}
           <div className="wz-one-held"><PlanPanel {...ctx} inList zoneOnly={!project} /></div>
+          {project && plansOfPagesIn(project.id).length > 0 && <ul className="wz-one-rows wz-reorg-rows">{plansOfPagesIn(project.id).sort(newest).map(entryRow)}</ul>}
           <ul className="wz-one-folds">
             {others.filter((p) => boardsOf(p.id).length).map((p) => <Fold key={p.id} id={p.id} name={p.name} right={w.count(boardsOf(p.id).length, 'olBoardOne', 'olBoardMany')} open={openFold === p.id} onToggle={() => setOpenProject(openFold === p.id ? null : p.id)} projectId={p.id} menu={foldMenu(p)}>{() => boardsOf(p.id).map(entryRow)}</Fold>)}
             {unfiledBoards.length > 0 && <Fold id="none" name={t('olNotIn')} right={w.count(unfiledBoards.length, 'olBoardOne', 'olBoardMany')} open={openFold === 'none'} onToggle={() => setOpenProject(openFold === 'none' ? null : 'none')}>{() => unfiledBoards.map(entryRow)}</Fold>}

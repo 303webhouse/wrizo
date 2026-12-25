@@ -7,6 +7,7 @@ import { sectionScenes } from '../../store/scriptScenes';
 import { getJournalEntry } from '../../store/persistence';
 import type { JournalEntry } from '../../types';
 import { listOf, railProjects, unfiledMembers, projectOfEntry, type RailDoc, type RailProject } from '../railData';
+import { planName } from '../../components/PlanFlag';
 import { partsOfDoc } from '../parts';
 import { menuTypeOf } from '../docSettings';
 import { TitleWords } from './TitleWords';
@@ -61,7 +62,7 @@ export function useOneWords() {
   const titleOf = (e: JournalEntry): string => {
     if (e.text.trim()) return firstLine(e.text).slice(0, 240);   // (the row cuts at a whole word: TitleWords)
     if (e.pageSettings?.name?.trim()) return e.pageSettings.name.trim();
-    if (e.pageType === 'board') return t('reorgUntitledBoard');
+    if (e.pageType === 'board') return planName(e, t('cascadePlanOwnSuffix')) ?? t('reorgUntitledBoard');   // a Page's own Board with no name of its own goes by its Page's
     return (e.strokes?.length ?? 0) > 0 ? t('reorgSketch') : t('reorgUntitled');
   };
   const docName = (d: RailDoc): string => (d.set ? d.set.title : titleOf(d.parts[0]));
