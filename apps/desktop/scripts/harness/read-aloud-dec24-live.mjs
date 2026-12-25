@@ -8,7 +8,7 @@ const path = await import('node:path');
 const FRAMES = process.env.READ_FRAMES || '';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 10;
+const EXPECTED = 11;   // L11, Dec 25: she leaves and comes back
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 const AT = '2026-04-01T00:00:00.000Z';
@@ -105,6 +105,13 @@ try {
     await js("location.hash = '#/page/ra-other'; null"); await sleep(1500);
     const left = !(await js('speechSynthesis.speaking'));
     ok('L8 only what she selected; Escape stops it, and so does leaving the page', J(chosen) === J(['The berth had taken water.']) && escaped && left, [chosen, escaped, left]);
+
+    // SHE COMES BACK (Fable, Dec 25, 11:45: a piece loaded late is drawn in one breath the second time, another road through the code): no reload
+    await js("location.hash = '#/page/ra-page'; null"); await sleep(1500);
+    await openBack(); await clear(); await place('Maren waited', 'the quay.'); await click('[data-read-mark]', 900);
+    const again = { row: await row(), said: await said(), same: await js("performance.getEntriesByType('navigation').length") };
+    ok('L11 she leaves and comes back with no reload: a press stands the row at once and reads her words', again.row && again.said.length > 0 && again.same === 1, again);
+    await app.key('Escape'); await sleep(400);
 
     await open('ra-page', '.forward-only-editor');
     await place('The tide');
