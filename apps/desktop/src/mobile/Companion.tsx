@@ -158,8 +158,6 @@ export function Companion(): ReactNode {
     const on = () => {
       const next = parse(window.location.hash);
       setRoute(next);
-      refreshWaiting();   // a page or a pad just left is on its way: shown as waiting only until it has gone
-      if (waitingNotes().length) void sendWaiting().then(refreshWaiting);
       window.scrollTo(0, 0);
       document.querySelector(listed(next) ? '.mc-left' : '.mc-right')?.scrollTo(0, 0);   // two panes: only the one that changed goes to its top
     };
@@ -188,11 +186,12 @@ export function Companion(): ReactNode {
       send();
     });
     window.addEventListener('online', back);
+    window.addEventListener('wz-notes-sent', refreshWaiting);   // a run of sending has ended (./sendNote.ts): what has gone stops saying Waiting
     const tick = window.setInterval(() => { if (waitingNotes().length) send(); else refreshWaiting(); }, 8000);
     // signed out, or another account in, in another window of this phone: this screen is no longer hers to show
     const other = (e: StorageEvent) => { if (e.key === SIGNED_OUT_KEY || (e.key === ACCOUNT_POINTER_KEY && e.oldValue && e.newValue !== e.oldValue)) window.location.reload(); };
     window.addEventListener('storage', other);
-    return () => { live = false; document.removeEventListener('visibilitychange', shown); window.removeEventListener('online', back); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
+    return () => { live = false; document.removeEventListener('visibilitychange', shown); window.removeEventListener('online', back); window.removeEventListener('wz-notes-sent', refreshWaiting); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
   }, []);
   // a newer build of Wrizo is out: this one has stopped syncing, so it reloads itself, once nothing is being typed
   useEffect(() => { if (stale && !reading && !shared && !sheet && !adding && !toDesk && route.at !== 'write' && route.at !== 'sketch' && route.at !== 'append') { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk, route.at]);
@@ -280,7 +279,7 @@ export function Companion(): ReactNode {
         <button type="button" className={here ? 'mc-plus mc-plus-big' : 'mc-plus'} aria-label={t('mobileAddName')} onClick={() => setSheet(true)}><Icon name="plus" size={here ? 40 : 36} stroke={2.4} /></button>
         <div className="mc-slot">{here && door('library', t('mobileLibrary'), () => go('library', 'docs'))}</div>
       </nav>}
-      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} given={shared ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); void sendWaiting().then(refreshWaiting); }} />}
+      {(sheet || adding || toDesk || shared) && <AddSheet key={shared ? 'shared' : 'own'} given={shared ?? undefined} t={t} words={words} defaultBoard={adding ?? (toDesk ? null : sheetBoard)} defaultDoc={toDesk} onSketch={adding || toDesk || shared ? undefined : () => { setSheet(false); go('sketch'); }} onClose={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); }} onSent={() => { setSheet(false); setAdding(null); setToDesk(null); setShared(null); refreshWaiting(); }} />}
     </div>
   );
 }
