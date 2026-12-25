@@ -75,6 +75,7 @@ export function ContextMenuHost() {
       className="wz-ctx"
       role="menu"
       aria-label={menu.label}
+      {...menu.data}
       style={{ left: pos?.left ?? menu.x, top: pos?.top ?? menu.y, visibility: pos ? 'visible' : 'hidden' }}
       onContextMenu={(e) => e.preventDefault()}
     >
@@ -86,11 +87,11 @@ export function ContextMenuHost() {
             {it.picks.map((p) => (
               <button key={p.id} type="button" role={p.checked === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={p.checked}
                 className={`wz-ctx-pick${p.colour !== undefined ? ' reorg-part-swatch' : ''}`} data-ctx-pick={p.id} data-tip={p.label} aria-label={p.label}
-                data-colour={p.colour && p.colour !== 'none' ? p.colour : undefined} data-part-colour={p.colour}
+                data-colour={p.colour && p.colour !== 'none' ? p.colour : undefined} data-part-colour={p.colour} {...p.data}
                 onClick={() => { closeContextMenu(); p.onSelect(); }}>{p.mark ? <span aria-hidden="true">{p.mark}</span> : null}</button>
             ))}
           </div>
-        : <button key={`${i}-${it.label}`} type="button" role="menuitem" className="wz-ctx-item" disabled={it.disabled === true} aria-disabled={it.disabled === true ? 'true' : undefined} onClick={() => { if (it.disabled) return; closeContextMenu(); it.onSelect(); }}><MenuIcon name={icon} /><span className="wz-ctx-word">{it.label}</span>{it.hint ? <span className="wz-ctx-hint">{it.hint}</span> : null}</button>))}
+        : <button key={`${i}-${it.label}`} type="button" role="menuitem" className="wz-ctx-item" disabled={it.disabled === true} aria-disabled={it.disabled === true ? 'true' : undefined} {...it.data} onClick={() => { if (it.disabled) return; closeContextMenu(); it.onSelect(); }}><MenuIcon name={icon} /><span className="wz-ctx-word">{it.label}</span>{it.hint ? <span className="wz-ctx-hint">{it.hint}</span> : null}</button>))}
     </div>
     <InkTip root={ref} /></>,
     document.body,

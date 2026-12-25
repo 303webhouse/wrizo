@@ -5,6 +5,7 @@ import { useState, type ClipboardEvent, type DragEvent, type KeyboardEvent, type
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { useFileUrl } from '../../store/useFileUrl';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../../store/voiceWall';
+import { openContextMenu, type ContextMenuItem } from '../../store/contextMenu';
 import { forge, forgeLine, readSamples, type ForgeLine } from '../../studio/dice/nameForge';
 import { KeptFigure } from '../KeptFigure';
 
@@ -24,11 +25,19 @@ export interface CastFace {
   extra?: ReactNode;
   /** the row a rename just made (57-script-elements.css marks it) */
   made?: boolean;
+  /** the one right-click on this row (TRUST; Fable, Dec 25, 8:17 am) */
+  menu?: () => ContextMenuItem[];
 }
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 // the paste wall stands in a name's box as it does in a Card's words: only her own ink goes in
 const wall = (e: ClipboardEvent | DragEvent) => { if (!shadowAllows(extractIncomingText(e.nativeEvent))) { e.preventDefault(); notePasteBlocked(); } };
+
+// a right-click, the menu key or Shift+F10 on a person's or a place's row says what that row does
+const rowMenu = (p: CastFace) => (p.menu ? {
+  onContextMenu: (e: MouseEvent) => { e.preventDefault(); e.stopPropagation(); openContextMenu(e.clientX, e.clientY, p.menu!(), p.name); },
+  onKeyDown: (e: KeyboardEvent) => { if (e.key !== 'ContextMenu' && !(e.shiftKey && e.key === 'F10')) return; e.preventDefault(); e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); openContextMenu(r.left, r.bottom, p.menu!(), p.name); },
+} : {});
 
 const Plain = () => (<svg className="wz-cast-plain" viewBox="0 0 60 80" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMax meet"><circle cx="30" cy="30" r="11" /><path d="M12 80c0-23 7-35 18-35s18 12 18 35z" /></svg>);
 const Pin = () => (<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3"><path d="M8 14.5s-4.5-4.600-4.500-8a4.500 4.500 0 0 1 9 0c0 3.400-4.500 8-4.500 8z" /><circle cx="8" cy="6.500" r="1.600" /></svg>);
@@ -61,7 +70,7 @@ export function CastView({ people, places, elsewhere, onAdd, renames, renameBox 
   };
   const roll = () => { const read = readSamples(sounds); const out = forge(read.names, Math.random); setForged({ names: out.names, line: forgeLine(read, out) }); };
   const person = (p: CastFace, big: boolean) => (
-    <li key={p.key} className="wz-name-row wz-cast-one" data-name-row={p.name} data-mentions={p.count} data-made={p.made ? '' : undefined} data-here={big ? '' : undefined} data-quiet={p.count === 0 ? '' : undefined}>
+    <li key={p.key} {...rowMenu(p)} className="wz-name-row wz-cast-one" data-name-row={p.name} data-mentions={p.count} data-made={p.made ? '' : undefined} data-here={big ? '' : undefined} data-quiet={p.count === 0 ? '' : undefined}>
       <button type="button" className="wz-name wz-cast-face" data-name="" onMouseDown={holdFocus} onClick={p.onPress}>
         <Portrait face={p} head={!big} />
         <span className="wz-cast-name">{p.name}</span>
@@ -96,7 +105,7 @@ export function CastView({ people, places, elsewhere, onAdd, renames, renameBox 
         <section className="wz-cast-places" data-names-head="locations">
           <h4>{t('castPlaces')}</h4>
           <ul>{places.map((p) => (
-            <li key={p.key} className="wz-name-row wz-cast-place" data-name-row={p.name} data-mentions={p.count} data-quiet={p.count === 0 ? '' : undefined}>
+            <li key={p.key} {...rowMenu(p)} className="wz-name-row wz-cast-place" data-name-row={p.name} data-mentions={p.count} data-quiet={p.count === 0 ? '' : undefined}>
               <button type="button" className="wz-name" data-name="" onMouseDown={holdFocus} onClick={p.onPress}><Pin /><span>{p.name}</span></button>
               {p.marks && <span className="wz-name-marks wz-cast-marks">{p.marks}</span>}
               {p.count > 0 && (p.onCount
@@ -109,7 +118,7 @@ export function CastView({ people, places, elsewhere, onAdd, renames, renameBox 
       )}
       <div className="wz-cast-foot">
         {renames.length > 0 && <button type="button" className="wz-cast-row" data-cast-rename="" aria-expanded={fold === 'rename'} onMouseDown={holdFocus} onClick={() => setFold(fold === 'rename' ? null : 'rename')}><span>{t('scriptRename')}</span><span aria-hidden="true">{fold === 'rename' ? '⌄' : '›'}</span></button>}
-        {fold === 'rename' && <div className="wz-cast-fold">{renames.map((r) => <button key={r.key} type="button" className="wz-cast-chip" data-cast-rename-name={r.name} onMouseDown={holdFocus} onClick={r.onPress}>{r.name}</button>)}{renameBox}</div>}
+        {(fold === 'rename' || !!renameBox) && <div className="wz-cast-fold">{renames.map((r) => <button key={r.key} type="button" className="wz-cast-chip" data-cast-rename-name={r.name} onMouseDown={holdFocus} onClick={r.onPress}>{r.name}</button>)}{renameBox}</div>}
         <button type="button" className="wz-cast-row" data-cast-forge="" aria-expanded={fold === 'forge'} onMouseDown={holdFocus} onClick={() => setFold(fold === 'forge' ? null : 'forge')}><span>{t('castForge')}</span><span aria-hidden="true">{fold === 'forge' ? '⌄' : '›'}</span></button>
         {fold === 'forge' && (
           <div className="wz-cast-fold" data-cast-forge-open="">

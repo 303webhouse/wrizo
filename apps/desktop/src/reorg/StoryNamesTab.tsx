@@ -138,7 +138,16 @@ export const StoryNamesTab = memo(function StoryNamesTab({ entryId, open }: { en
   const here = sections.find((x) => x.id === entryId)?.text ?? '';
   const linesHere = (row: StoryRow) => new Set(row.places.filter((p) => p.section === entryId).map((p) => here.slice(0, p.at).split('\n').length)).size;
 
+  // her row's right-click. Each act waits a tick: the menu gives the focus back as it shuts, and the act takes it after
+  const after = (act: () => void) => () => { window.setTimeout(act, 0); };
+  const rowMenu = (row: StoryRow) => () => [
+    row.mentions ? { label: t('scriptNextPlace'), onSelect: after(() => go(row)), group_: 'open' as const, icon: 'move' as const } : null,
+    { label: t('scriptHerCard'), onSelect: after(() => openCard(row)), group_: 'open' as const, icon: 'card' as const },
+    row.mentions ? { label: t('whereSaid'), onSelect: after(() => summonSaid({ board: row.board, card: row.card })), group_: 'open' as const, icon: 'find' as const } : null,
+    { label: t('scriptRename'), onSelect: after(() => { setRenaming(row); setDraft(''); setRenamed(null); setSaidLine(''); }), group_: 'change' as const, icon: 'edit' as const },
+  ];
   const face = (row: StoryRow, kind: 'person' | 'place'): CastFace => ({
+    menu: rowMenu(row),
     key: `${row.board} ${row.card}`, name: row.name, here: linesHere(row), count: row.mentions,
     picture: saidPicture(counted.boards, row.board, row.card), kept: saidKept(counted.boards, row.board, row.card),
     onPress: () => beside(row, kind),
