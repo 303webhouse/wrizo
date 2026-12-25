@@ -42,6 +42,7 @@ export interface DocMenuHost {
   templates?: { key: string; label: string; selected?: boolean; onApply: () => void }[];
 }
 export type DocDoor = 'special' | 'presets';
+const STORY_NAME: Record<StoryKind, 'storyLetter' | 'storyNewspaper' | 'storyLog' | 'storyTelegram'> = { letter: 'storyLetter', newspaper: 'storyNewspaper', log: 'storyLog', telegram: 'storyTelegram' };
 const DOOR_WORD: Record<DocDoor, 'reorgDocSpecialParts' | 'reorgDocPresets'> = { special: 'reorgDocSpecialParts', presets: 'reorgDocPresets' };
 const SPECIALS: readonly SpecialKind[] = ['title', 'abstract', 'toc', 'ack', 'sources', 'appendix', 'index'];
 const GROUPS: readonly PresetGroup[] = ['academic', 'business', 'web', 'creative', 'screenplay'];
@@ -79,7 +80,7 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
   // an in-world document is for writing in: she goes to it (her move, so the menu keeps its place)
   const navigate = useNavigate();
   const story = (kind: StoryKind) => act(() => {
-    const made = addStorySection(entry.id, kind, t(kind === 'letter' ? 'storyLetter' : 'storyNewspaper'));
+    const made = addStorySection(entry.id, kind, t(STORY_NAME[kind]));
     const target = made.ok && made.id !== entry.id ? getJournalEntry(made.id) : null;
     if (target) { flushNow(); wantPartFocus(target.id); navigate(routeForEntry(target)); }
   });
@@ -120,7 +121,7 @@ export function DocKindMenu({ entry, host, beforeWrite, door }: { entry: Journal
                   {!screenplay && <div className="reorg-dockind-world" data-story-head="">{t('storyGroup')}</div>}
                   {!screenplay && STORY_KINDS.map((k) => (
                     <button key={k} type="button" className="reorg-dockind-story" data-story-pick={k} onClick={() => story(k)}>
-                      <StoryArt kind={k} /><span>{t(k === 'letter' ? 'storyLetter' : 'storyNewspaper')}</span>
+                      <StoryArt kind={k} /><span>{t(STORY_NAME[k])}</span>
                     </button>
                   ))}
                   {(mapBoard || peopleBoard || timeBoard || placeBoard || wordBoard) && <div className="reorg-dockind-world" data-world-head="">{t('worldFrom')}</div>}

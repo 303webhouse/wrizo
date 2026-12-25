@@ -180,4 +180,4 @@
 +   along?: 'look' | 'typed';
 # IN-WORLD DOCUMENTS (PRESETS-B, Dec 24; store/storyDocs.ts): two more page templates, additive values inside page_settings.
 - export type PageTemplate = 'outline' | 'title' | 'bibliography';
-+ export type PageTemplate = 'outline' | 'title' | 'bibliography' | 'letter' | 'newspaper';   // the last two: in-world documents (PRESETS-B, Dec 24; store/storyDocs.ts)
++ export type PageTemplate = 'outline' | 'title' | 'bibliography' | 'letter' | 'newspaper' | 'log' | 'telegram';   // the last four: in-world documents (PRESETS-B, Dec 24; store/storyDocs.ts)

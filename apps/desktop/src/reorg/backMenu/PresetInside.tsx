@@ -17,7 +17,7 @@ import type { ProjectShapeBoard } from './projectShape';
 const EYE = 'M1.5 7C3 4.2 4.9 3 7 3s4 1.2 5.5 4C11 9.8 9.1 11 7 11S3 9.8 1.5 7zM7 5.3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z';
 export const INSIDE_GLYPH = EYE;
 
-const FORM_WORD: Record<SectionForm, DeskTermId> = { script: 'templateScreenplay', outline: 'templateOutline', title: 'templateTitlePage', bibliography: 'templateBibliography', letter: 'storyLetter', newspaper: 'storyNewspaper' };
+const FORM_WORD: Record<SectionForm, DeskTermId> = { script: 'templateScreenplay', outline: 'templateOutline', title: 'templateTitlePage', bibliography: 'templateBibliography', letter: 'storyLetter', newspaper: 'storyNewspaper', log: 'storyLog', telegram: 'storyTelegram' };
 const MARGIN_WORD = { normal: 'pageSetupMarginsNormal', narrow: 'pageSetupMarginsNarrow', wide: 'pageSetupMarginsWide' } as const;
 const PLACE_WORD = { 'bottom-center': 'pageSetupNumbersPlacementBottomCenter', 'bottom-right': 'pageSetupNumbersPlacementBottomRight', 'top-right': 'pageSetupNumbersPlacementTopRight' } as const;
 const STYLE_WORD = { mla: 'styleGuideMla', apa: 'styleGuideApa', chicago: 'styleGuideChicago', ap: 'styleGuideAp' } as const;

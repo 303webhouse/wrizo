@@ -1460,9 +1460,11 @@ function PageEditorView({ id }: { id: string }) {
   };
   const storyKind = mode !== 'journal' && isStoryKind(entry.pageSettings?.template) ? entry.pageSettings!.template as StoryKind : null;   // an in-world document (store/storyDocs.ts)
   const lensActive: 'outline' | 'bibliography' | StoryKind | null = mode !== 'journal' && (entry.pageSettings?.template === 'outline' || entry.pageSettings?.template === 'bibliography') ? entry.pageSettings.template : storyKind;
-  const storyAsks = storyKind ? (storyKind === 'letter'
-    ? { date: dt('storyAskDate'), greeting: dt('storyAskGreeting'), body: dt('storyAskBody'), signoff: dt('storyAskSignoff') }
-    : { masthead: dt('storyAskMasthead'), dateline: dt('storyAskDateline'), headline: dt('storyAskHeadline'), body: dt('storyAskStory') }) : undefined;
+  const storyAsks: Record<string, string> | undefined = !storyKind ? undefined
+    : storyKind === 'letter' ? { date: dt('storyAskDate'), greeting: dt('storyAskGreeting'), body: dt('storyAskBody'), signoff: dt('storyAskSignoff') }
+    : storyKind === 'newspaper' ? { masthead: dt('storyAskMasthead'), dateline: dt('storyAskDateline'), headline: dt('storyAskHeadline'), body: dt('storyAskStory') }
+    : storyKind === 'log' ? { logdate: dt('storyAskDate'), body: dt('storyAskEntry') }
+    : { to: dt('storyAskGreeting'), strip: dt('storyAskWire'), from: dt('storyAskSender') };
   // THE VERSE PAGE (store/verse.ts): a Page whose type is Poem asks for no capitals, and shows its line numbers in Draft and Revise where they are switched on
   const poem = menuTypeOf(id) === 'poem';
   const verseOn = poem && mode !== 'journal' && lineNumbersOn(entry.id);

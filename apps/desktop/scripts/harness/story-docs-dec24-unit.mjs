@@ -5,6 +5,8 @@
 //   PAPER    the masthead, the date line, the headline, a second heading under it, the words
 //   PLAIN    a paper with no date line; a first sentence is never taken for a headline
 //   MISSING  the places still empty, in order; an empty page asks all of them
+//   LOG      the Ship's Log: a dated line starts an entry and stands in the margin; the rest is the entry
+//   WIRE     the Telegram: who it is to, its strips, who sends it; her capitals are never changed
 //   FILES    going out, the dress is written as the marks Word and the PDF read, where she set none; her words unchanged
 //   WORD     the Newspaper's Word file: a double rule under the masthead, a single under the date line, its words in two columns; the Letter's date at the right
 // VERIFY: STORY-DOCS-DEC24-UNIT VERIFY. Run: node scripts/harness/story-docs-dec24-unit.mjs   (from apps/desktop; browserless)
@@ -19,7 +21,7 @@ const require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const J = (s) => JSON.stringify(s);
 const checks = [];
-const WANT = 7;
+const WANT = 9;
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${J(detail).slice(0, 700)}]`}`); };
 const done = () => { const n = checks.filter(Boolean).length; const clean = n === WANT && checks.length === WANT; console.log(clean ? `\nSTORY-DOCS-DEC24-UNIT VERIFY: PASS (${n} checks)` : `\nSTORY-DOCS-DEC24-UNIT VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (${checks.length} of ${WANT} ran)`); process.exit(clean ? 0 : 1); };
 
@@ -71,4 +73,11 @@ try {
 } catch (e) { word = String(e.message).slice(0, 300); }
 ok('WORD the Newspaper’s Word file keeps its rules and two columns; the Letter’s date stands at the right',
   word && word.double && word.single && word.cols === 1 && word.after && word.justified && word.date && word.noCols, word);
+const log = [read('log', ['March the 3rd', 'Wind east, two points. Sail shortened.', 'The cook is sick.', '', '4 March, noon', 'Calm.']), M.storyRead('log', '').missing, M.storyRead('log', 'Wind east.').missing];
+ok('LOG a dated line starts an entry; the rest is the entry; an empty log asks the date and the entry',
+  J(log) === J([[['logdate', 'body', 'body', 'logdate', 'body'], []], ['logdate', 'body'], ['logdate']]), log);
+
+const wire = [read('telegram', ['MRS J VARN HARBOR ROW', 'COME HOME STOP', 'ICE GONE OUT STOP', 'THOMAS']), read('telegram', ['COME HOME STOP']), M.storyRead('telegram', '').missing];
+ok('WIRE who it is to, its strips, who sends it; a lone line is a strip',
+  J(wire) === J([[['to', 'strip', 'strip', 'from'], []], [['strip'], ['to', 'from']], ['to', 'strip', 'from']]) && M.storyMarks('telegram', 'MRS VARN\nCOME\nT') === 'MRS VARN\nCOME\nT', wire);
 done();

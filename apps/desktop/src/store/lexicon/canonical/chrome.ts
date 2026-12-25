@@ -3812,6 +3812,11 @@ export const CANONICAL_CHROME = {
   storyAskDateline: 'When and where?',
   storyAskHeadline: 'What does the headline say?',
   storyAskStory: 'What happened?',
+  storyLog: 'Ship’s Log',
+  storyTelegram: 'Telegram',
+  storyAskEntry: 'What happened that day?',
+  storyAskWire: 'What is the message?',
+  storyAskSender: 'Who sends it?',
   exportComicLeft: 'Your notes, Cards off the page and blank pages stay out.',
   // RENAME EVERYWHERE (SCRIPT, Dec 23; reorg/ScriptRename.tsx; the Wrizors' menus-r2 06 and menus-2 11)
   scriptRename: "Rename Everywhere",

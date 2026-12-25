@@ -30,7 +30,7 @@ const readers = {
   'guided-w5 L7 (Box.lit)': (t) => /\blit\?: boolean;/.test(t),
   // SUPERSEDED (PRESETS-B, Dec 24: In-World Documents add two templates), verbatim:
   //> 'page-templates-r2 P1 (PageSettings.template)': (t) => /template\?: PageTemplate;/.test(t) && /export type PageTemplate = 'outline' \| 'title' \| 'bibliography';/.test(t),
-  'page-templates-r2 P1 (PageSettings.template)': (t) => /template\?: PageTemplate;/.test(t) && /export type PageTemplate = 'outline' \| 'title' \| 'bibliography'( \| 'letter' \| 'newspaper')?;/.test(t),
+  'page-templates-r2 P1 (PageSettings.template)': (t) => /template\?: PageTemplate;/.test(t) && /export type PageTemplate = 'outline' \| 'title' \| 'bibliography'( \| 'letter' \| 'newspaper' \| 'log' \| 'telegram')?;/.test(t),
   'sized-by-hand-logic S5 (sizedByHand?: true)': (t) => /sizedByHand\?: true;/.test(t),
   'guided-w3 NT1 (no .prompt reader)': (t) => !/\b(?:box|b|card|popupBox|x|c)\??\.prompt\b/.test(t),
   'item204-proofing-merge-proof (the two constants)': (t) => { const d = t.match(/PROOFING_DEFAULT_DIALECT: ProofingDialect = '([^']+)'/), n = t.match(/PROOFING_TOMBSTONE_DAYS = (\d+)/); return d && n ? `${d[1]} ${n[1]}` : false; },
