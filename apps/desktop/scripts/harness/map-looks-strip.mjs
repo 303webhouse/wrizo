@@ -86,7 +86,10 @@ await withHarness(async (app) => {
   const has3 = await until("!!document.querySelector('[data-map-looks] [data-map-view=\"2d\"]') && !!document.querySelector('[data-map-looks] [data-map-view=\"3d\"]') && !!document.querySelector('[data-map-look-door]')", 'the three', 8000);
   const where = await q(`(() => { const R = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom) }; };
     return { looks: R('[data-map-looks]'), zoom: R('.board-zoom'), ruler: R('[data-board-ruler]'), view: document.querySelector('[data-map-view="2d"]')?.getAttribute('aria-pressed') }; })()`);
-  ok('S1: a Board with a land has 2D, 3D and Look by its zoom and ruler, clear of them; a Board with none has not', has3 && !bare && where.view === 'true' && !!where.looks && (!where.ruler || where.looks.l >= where.ruler.r), { has3, bare, where });
+  // PARKED (MAPS, Dec 25: on a Map the Ruler stands in the strip and the foot's is unseen, so the three stand where it was), verbatim:
+  //>ok('S1: a Board with a land has 2D, 3D and Look by its zoom and ruler, clear of them; a Board with none has not', has3 && !bare && where.view === 'true' && !!where.looks && (!where.ruler || where.looks.l >= where.ruler.r), { has3, bare, where });
+  const rulerSeen = await q("(() => { const e = document.querySelector('[data-board-ruler]'); return !!e && getComputedStyle(e).visibility !== 'hidden'; })()");
+  ok('S1b: a Board with a land has 2D, 3D and Look by its zoom, clear of it and of the foot\'s Ruler where that is seen; a Board with none has not', has3 && !bare && where.view === 'true' && !!where.looks && !!where.zoom && where.looks.l >= where.zoom.r && (!rulerSeen || !where.ruler || where.looks.l >= where.ruler.r), { has3, bare, where, rulerSeen });
 
   const was = await stored('ms-board');
   await press('[data-map-view="3d"]');
@@ -113,9 +116,12 @@ await withHarness(async (app) => {
   //>opened && !!s && J(s.keys) === J(offered('machina')) && J(s.checked) === J(['theme']) && s.names[0] === 'Follows the Theme' && s.names[1] === 'Ink and Wash' && s.drawn.every((n) => n > 3) && s.small === 100 && Math.abs(s.top) <= 1 && s.right >= 0 && s.right <= 4 && s.left >= s.menu && s.left <= s.menu + 10 && s.height >= 100 && s.height <= 140, s);
   const room3b = await q(`(() => { const s = document.querySelector('[data-map-strip]'); if (!s) return null; const m = s.parentElement.getBoundingClientRect(), t = s.getBoundingClientRect();
     const lefts = [...document.querySelectorAll('.wz-edge-right, .wz-tutor-zone:has(> .wz-tutor-panel[data-open="true"]) > :is(.wz-tutor-panel, .wz-tutor-grip)')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.top < t.bottom && r.bottom > t.top && r.left < m.right).map((r) => r.left);
-    return { panel: !!document.querySelector('.wz-tutor-panel[data-open="true"]'), gap: Math.round(Math.min(m.right, ...lefts) - t.right) }; })()`);
-  ok('S3b: the strip over the top of the map, beside the open menu and before the Board\'s two squares - Follows the Theme first and chosen, then Ink and Wash, then the other themes\', never her own - each her land drawn small',
-    opened && !!s && J(s.keys) === J(offered('machina')) && J(s.checked) === J(['theme']) && s.names[0] === 'Follows the Theme' && s.names[1] === 'Ink and Wash' && s.drawn.every((n) => n > 3) && s.small === 100 && Math.abs(s.top) <= 1 && !!room3b && room3b.panel && room3b.gap >= 0 && room3b.gap <= 8 && s.left >= s.menu && s.left <= s.menu + 10 && s.height >= 100 && s.height <= 140, { ...s, room: room3b });
+    return { panel: !!document.querySelector('.wz-tutor-panel[data-open="true"]'), gap: Math.round(Math.min(m.right, ...lefts) - t.right), inner: s.clientWidth, full: s.scrollWidth }; })()`);
+  // PARKED (MAPS, Dec 25: beside a right menu at 1366 the row takes a second line, so that nothing has to be scrolled; Fable's strip-wraps), verbatim:
+  //>ok('S3b: the strip over the top of the map, beside the open menu and before the Board\'s two squares - Follows the Theme first and chosen, then Ink and Wash, then the other themes\', never her own - each her land drawn small',
+  //>opened && !!s && J(s.keys) === J(offered('machina')) && J(s.checked) === J(['theme']) && s.names[0] === 'Follows the Theme' && s.names[1] === 'Ink and Wash' && s.drawn.every((n) => n > 3) && s.small === 100 && Math.abs(s.top) <= 1 && !!room3b && room3b.panel && room3b.gap >= 0 && room3b.gap <= 8 && s.left >= s.menu && s.left <= s.menu + 10 && s.height >= 100 && s.height <= 140, { ...s, room: room3b });
+  ok('S3c: the strip over the top of the map, beside the open menu and before the Board\'s two squares, on a second line where it must, with nothing to scroll - Follows the Theme first and chosen, then Ink and Wash, then the other themes\', never her own - each her land drawn small',
+    opened && !!s && J(s.keys) === J(offered('machina')) && J(s.checked) === J(['theme']) && s.names[0] === 'Follows the Theme' && s.names[1] === 'Ink and Wash' && s.drawn.every((n) => n > 3) && s.small === 100 && Math.abs(s.top) <= 1 && !!room3b && room3b.panel && room3b.gap >= 0 && room3b.gap <= 8 && room3b.full <= room3b.inner + 1 && s.left >= s.menu && s.left <= s.menu + 10 && s.height >= 100 && s.height <= 320, { ...s, room: room3b });
   // the menu shut again by its lit square, and the strip as it was for what follows
   await app.key('Escape'); await sleep(400);
   if (await q("!!document.querySelector('.wz-tutor-panel[data-open=\"true\"]')")) { await press('[data-board-edge="bring"]'); await sleep(600); }
@@ -176,6 +182,7 @@ await withHarness(async (app) => {
   await press('[data-map-look-door]');
   await drawn();
   const big = await strip();
+  const bigFits = await q("(() => { const s = document.querySelector('[data-map-strip]'); return !!s && s.scrollWidth <= s.clientWidth + 1; })()");
   await shot('machina-room-strip-2560');
   await point('[data-map-pick="ink"]');
   const roomTried = await picture('ink');
@@ -187,8 +194,11 @@ await withHarness(async (app) => {
   const roomView = await soon('ms-board', (v) => v.land.view === '3d');
   await shot('machina-room-ink-3d-2560');
   const h = head, ord = !!h.looks && !!h.name && h.looks.l > h.name.r && h.looks.l - h.name.r < 160 && (!h.zoom || h.looks.r < h.zoom.l) && (!h.split || h.looks.r < h.split.l) && h.looks.t >= h.head.t - 2 && h.looks.b <= h.head.b + 2;
-  ok('S8: in the World room they stand in the Map\'s head, after its name; the strip hangs over the map; a pick and 3D are kept',
-    room && ord && !!big && J(big.keys) === J(offered('machina')) && big.small === 137 && Math.abs(big.top) <= 1 && big.height >= 140 && big.height <= 185 && roomTried && roomKept.land.look === 'ink' && roomThree && roomView.land.view === '3d', { head, big, roomKept: roomKept.land, roomThree, roomView: roomView.land });
+  // PARKED (MAPS, Dec 25: the room's map is narrower than the row, which takes a second line now so that nothing is past its end; Fable's strip-wraps), verbatim:
+  //>ok('S8: in the World room they stand in the Map\'s head, after its name; the strip hangs over the map; a pick and 3D are kept',
+  //>room && ord && !!big && J(big.keys) === J(offered('machina')) && big.small === 137 && Math.abs(big.top) <= 1 && big.height >= 140 && big.height <= 185 && roomTried && roomKept.land.look === 'ink' && roomThree && roomView.land.view === '3d', { head, big, roomKept: roomKept.land, roomThree, roomView: roomView.land });
+  ok('S8b: in the World room they stand in the Map\'s head, after its name; the strip hangs over the map, on a second line where it must, with nothing to scroll; a pick and 3D are kept',
+    room && ord && !!big && J(big.keys) === J(offered('machina')) && big.small === 137 && Math.abs(big.top) <= 1 && big.height >= 140 && big.height <= 330 && bigFits && roomTried && roomKept.land.look === 'ink' && roomThree && roomView.land.view === '3d', { head, big, bigFits, roomKept: roomKept.land, roomThree, roomView: roomView.land });
 
   // ---- another theme: her own theme's look is Follows, Machina's is offered ----
   await fresh('plateau');
@@ -208,6 +218,7 @@ let fails = 0;
 for (const c of checks) { if (!c.pass) fails += 1; console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail.slice(0, 900)}]`}`); }
 // PARKED - SUPERSEDED (S3 above is parked now). The original, verbatim: if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-LOOKS-STRIP PARKED: PASS (0 records) - a new file; it parks nothing of its own');
 // PARKED (MAPS, Dec 25, S3 [successor] parked above), verbatim: if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-LOOKS-STRIP PARKED: PASS (1 record) - S3 as first written, kept above its successor; it no longer runs');
-if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-LOOKS-STRIP PARKED: PASS (2 records) - S3 as first written and its first successor, kept above S3b; they no longer run');
+// PARKED (MAPS, Dec 25, S1 and S3b parked above), verbatim: if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-LOOKS-STRIP PARKED: PASS (2 records) - S3 as first written and its first successor, kept above S3b; they no longer run');
+if (process.env.HARNESS_PARKED === '1') console.log('\nMAP-LOOKS-STRIP PARKED: PASS (5 records) - S1, S3, S3 [successor], S3b and S8 as written, each kept above its successor; they no longer run');
 console.log(fails === 0 ? `\nMAP-LOOKS-STRIP VERIFY: PASS (${checks.length} checks)` : `\nMAP-LOOKS-STRIP VERIFY: FAIL - ${fails}/${checks.length} failed`);
 process.exit(fails === 0 && checks.length === 9 ? 0 : 1);
