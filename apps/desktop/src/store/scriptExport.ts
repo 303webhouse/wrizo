@@ -46,6 +46,12 @@ const bracketed = (line: string): string => {
 };
 const paren = (text: string): string => bracketed(words(oneLine(text)));
 
+/** Whether a speech stands under the cue: a name with nothing said is written forced. */
+const spokenUnder = (elements: ScriptEl[], cued: ScriptEl): boolean => {
+  const next = elements.slice(elements.indexOf(cued) + 1).find((el) => el.text.trim())?.t;
+  return next === 'paren' || next === 'dialogue';
+};
+
 // an empty line inside a speech is two spaces, or the speech ends there
 const speech = (text: string): string => words(text).split('\n').map((line) => (line.trim() ? line : '  ')).join('\n');
 
@@ -67,12 +73,6 @@ function fountainTitle(t: TitleSheetFields | null): string {
   if (contact.length) out.push('Contact:', ...contact.map((l) => `    ${words(l.trim())}`));
   return out.join('\n');
 }
-
-/** Whether a speech stands under the cue: a name with nothing said is written forced. */
-const spokenUnder = (elements: ScriptEl[], cued: ScriptEl): boolean => {
-  const next = elements.slice(elements.indexOf(cued) + 1).find((el) => el.text.trim())?.t;
-  return next === 'paren' || next === 'dialogue';
-};
 
 export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | null): string {
   const blocks: string[] = [];
