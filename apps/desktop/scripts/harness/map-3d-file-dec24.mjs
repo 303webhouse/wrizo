@@ -1,9 +1,10 @@
 // HER LAND SAVED AS A 3D FILE, IN THE APP (MAPS; Fable's next-wave-3-brief-dec24.md §2). A Map with two places, a scale of hers and a kept land:
 //   T1  the Look strip offers "Save as 3D File" beside "Save as Picture", a mark before the words
+//   T1b at 1366 beside her open menu both saves stand within the strip, nothing to scroll
 //   T2  pressed, a small window with the one line and the button, standing within the map at 2560 and at 1366; Escape shuts it and nothing is made
 //   T3  in Machina's own lines and in Ink and Wash, the button makes one file, "<the Map's name> <the day>.glb", that a reader can walk: the ground as one surface of 321 by 201 points with a picture of 2048 by
 //       1280 on it, the sea flat, her places by name at their height, her ruler's words; under 8 MB; the window shuts
-//   T4  her Board is byte for byte what it was
+//   T4  her Board is byte for byte what it was before the file was made
 //   T5  a star chart's strip has Save as Picture and no Save as 3D File
 // The frames go to $RUNNER_TEMP/suite/map-3d-file-dec24, and the two files with them. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-3d-file-dec24.mjs
 import fs from 'node:fs';
@@ -73,7 +74,11 @@ await withHarness(async (app) => {
   await app.key('Escape'); await sleep(400);
   const shut = await ev("({ window: !!document.querySelector('[data-map-3d]'), files: window.__files.length })");
   await app.emulateDpr(1, 1366, 768); await sleep(900);
-  await strip(); await press('[data-map-save3d]', 600);
+  await strip(); await sleep(400);
+  const narrow = await ev("(() => { const s = document.querySelector('[data-map-strip]'); if (!s) return null; const t = s.getBoundingClientRect(); const of = (sel) => { const b = s.querySelector(sel); if (!b) return null; const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { within: r.width > 0 && r.left >= t.left - 1 && r.right <= t.right + 1 && r.top >= t.top - 1 && r.bottom <= t.bottom + 1, hit: !!hit && b.contains(hit), w: Math.round(r.width), h: Math.round(r.height) }; }; return { menu: !!document.querySelector('.wz-sliver[data-open=\"true\"]'), strip: Math.round(t.width), inner: s.clientWidth, full: s.scrollWidth, moved: s.scrollLeft, high: Math.round(t.height), picture: of('[data-map-save]'), file: of('[data-map-save3d]') }; })()");
+  await shot('strip-1366');
+  ok('T1b at 1366 beside her open menu both saves stand within the strip, nothing to scroll', narrow && narrow.menu && narrow.moved === 0 && narrow.full <= narrow.inner + 1 && narrow.picture?.within && narrow.picture.hit && narrow.file?.within && narrow.file.hit, narrow);
+  await press('[data-map-save3d]', 600);
   const at1366 = await within();
   await shot('window-1366');
   await press('[data-map-3d-shut]', 400);
@@ -81,11 +86,12 @@ await withHarness(async (app) => {
   ok('T2 a small window with the one line and the button, within the map at 2560 and at 1366; Escape and its mark shut it and nothing is made',
     at2560 && at1366 && at2560.inside && at1366.inside && at2560.line === 'Opens in Blender, Unity and most 3D programs.' && at2560.go === 'Save as 3D File' && at2560.focused && at2560.shut === 'Close' && !shut.window && shut.files === 0 && !shut2, { at2560, at1366, shut, shut2 });
   await app.emulateDpr(1, 2560, 1250); await sleep(900);
-  const before = await stored();
 
-  const made = [];
+  const made = [], kept = [];
   for (const look of ['theme', 'ink']) {
     await strip(); await press(`[data-map-pick="${look}"]`, 2500);
+    await sleep(900);   // past the Board's own save of the look she picked
+    const before = await stored();
     await strip(); await press('[data-map-save3d]', 600);
     const had = await ev('window.__files.length');
     await press('[data-map-3d-go]', 100);
@@ -94,17 +100,16 @@ await withHarness(async (app) => {
     const file = came ? await ev(READ(had)) : null;
     if (file) fs.writeFileSync(path.join(OUT, `${look}.glb`), Buffer.from(await ev(BASE64(had)), 'base64'));
     made.push({ look, came, window: await ev("!!document.querySelector('[data-map-3d]')"), file });
+    await sleep(2600);   // and past any save the press could have set off
+    const after = await stored();
+    kept.push({ look, same: after === before && before.includes('burn this letter'), before: before.length, after: after.length });
   }
   const good = (m) => !!m.file && !m.window && m.file.name === `Harbour Road ${day}.glb` && m.file.type === 'model/gltf-binary' && m.file.magic && m.file.points === 321 * 201 && Math.abs(m.file.wide - 1) < 1e-4 && Math.abs(m.file.deep - 0.625) < 1e-4
     && m.file.high > 0.001 && m.file.high < 0.09 && m.file.jpeg && m.file.picture.join() === '2048,1280' && m.file.colours > 3 && m.file.meshes.join() === 'Land,Sea' && m.file.root === 'Harbour Road' && m.file.places.map((p) => p.name).join() === 'Saltmarsh Quay,Hollin'
     && m.file.places.every((p) => Math.abs(p.at[0]) <= 0.5 && Math.abs(p.at[2]) <= 0.32 && p.at[1] >= 0) && m.file.extras?.ruler?.words === '3 leagues' && m.file.size < 8 * 1024 * 1024;
   ok('T3 in Machina\'s own lines and in Ink and Wash, one file a reader can walk: the ground with its picture, the sea flat, her places by name, her ruler\'s words; under 8 MB; the window shuts',
     made.length === 2 && made.every(good), made.map((m) => ({ look: m.look, came: m.came, window: m.window, ...(m.file ? { ...m.file, places: m.file.places.map((p) => p.name) } : {}) })));
-  await sleep(2600);
-  const after = await stored();
-  // the look she tried on is hers to keep: only that may differ
-  const bare = (s) => J(JSON.parse(s).map((e) => ({ ...e, updatedAt: 0, boxes: e.boxes.map((b) => (b.kind === 'board-meta' ? { ...b, updatedAt: 0, land: { ...b.land, look: 0 } } : b)) })));
-  ok('T4 her Board is byte for byte what it was, the look she picked apart', bare(before) === bare(after), { same: bare(before) === bare(after), before: before.length, after: after.length });
+  ok('T4 her Board is byte for byte what it was before the file was made', kept.length === 2 && kept.every((k) => k.same), kept);
 
   await ev(`(() => { window.wrizoCreateJournalPage({ id: 'td-stars', pageType: 'board', text: 'Night Sky', boxes: ${J([{ ...BOXES[0], id: 'meta-stars' }])}, createdAt: '${AT}', origin: 'project', source: 'page' }); window.wrizoFlushNow(); return null; })()`);
   await ev("location.hash = '#/page/td-stars'; null"); await soft("!!document.querySelector('.board-canvas') && !document.querySelector('[data-map-looks]')"); await sleep(900);

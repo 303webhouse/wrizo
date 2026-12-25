@@ -228,7 +228,7 @@ function Strip({ into, held, cover, view, look, theme, map, onTry, onPick, savin
         </div>
       ))}
       {built && onSave ? (
-        <div className="wz-map-strip-group" role="none">
+        <div className="wz-map-strip-group wz-map-strip-saves" role="none">
           <button type="button" role="menuitem" data-map-save="" aria-disabled={saving === 'now' || undefined} aria-live="polite" onClick={onSave}>
             {/* a picture on its way down: filled shapes, no line */}
             <span className="wz-map-save-mark" aria-hidden="true">

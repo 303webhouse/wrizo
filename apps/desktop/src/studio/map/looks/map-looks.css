@@ -35,7 +35,7 @@
 
 /* the strip, over the top of the map */
 .wz-map-strip{ position:absolute; left:0; right:0; top:0; z-index:60; display:flex; align-items:flex-start; gap:clamp(14px, .95vw, 24px); padding:clamp(9px, .62vw, 16px) clamp(12px, .62vw, 16px);
-  background:var(--chrome-surface, var(--paper)); box-shadow:0 10px 26px rgba(0,0,0,.34); overflow-x:auto; cursor:default; text-align:center; }
+  background:var(--chrome-surface, var(--paper)); box-shadow:0 10px 26px rgba(0,0,0,.34); overflow-x:auto; cursor:default; text-align:center; container-type:inline-size; }
 .wz-map-strip-group{ display:flex; flex:0 0 auto; gap:clamp(9px, .78vw, 20px); }
 .wz-map-strip-group + .wz-map-strip-group{ padding-left:clamp(10px, .75vw, 18px); border-left:1px solid var(--ink-border-strong); }
 .wz-map-strip button{ display:flex; flex:0 0 auto; flex-direction:column; align-items:center; gap:6px; height:auto; min-width:0; padding:0; margin:0; background:none; border:0;
@@ -50,6 +50,17 @@
 /* Save as Picture, at the strip's end: its mark stands as tall as the samples beside it, so that the words are all on one line */
 .wz-map-save-mark{ display:flex; align-items:center; justify-content:center; height:calc(clamp(100px, 5.36vw, 137px) * 228 / 300); min-width:56px; }
 .wz-map-strip button[data-map-save][aria-disabled='true']{ cursor:progress; }
+/* A narrow strip (at 1366 beside an open menu) has no room for the two saves side by side: they stand one over the other, each mark beside its words, so that
+   neither is past the strip's end */
+@container (max-width:1180px){
+  .wz-map-strip .wz-map-strip-group{ gap:8px; }
+  .wz-map-strip .wz-map-strip-group + .wz-map-strip-group{ padding-left:8px; }
+  .wz-map-strip .wz-map-strip-saves{ flex-direction:column; align-self:stretch; justify-content:center; gap:14px; }
+  .wz-map-strip .wz-map-strip-saves button{ flex-direction:row; gap:5px; text-align:left; }
+  .wz-map-strip .wz-map-strip-saves .wz-map-save-mark{ height:18px; min-width:0; }
+  .wz-map-strip .wz-map-strip-saves .wz-map-save-mark svg{ width:18px; height:18px; }
+  .wz-map-strip .wz-map-strip-saves .wz-map-save-mark + span{ max-width:4.6em; white-space:normal; }
+}
 /* by night Flux's own sample is dark on the dark strip: a thin line of its own glow round it (Fable, Dec 24, 12:40 am) */
 .wz-map-strip[data-dark] canvas[data-drawn^='flux ']{ box-shadow:0 0 0 1px var(--flux-glow, #00C2FF); }
 
