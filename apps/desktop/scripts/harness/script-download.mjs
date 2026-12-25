@@ -131,6 +131,8 @@ await withHarness(async (app) => {
   //> const all = await download('.publish-download-everything');
   //> ok('E1 (control): the Everything backup is unchanged: creation order, first line as heading', inOrder(all.text, ['# INT. KITCHEN - DAY', '# EXT. STREET - NIGHT', '# INT. ROOF - DAWN']), { pressed: all.pressed, name: all.name, headings: headings(all.text).slice(0, 10) });
   const all = await download('button[data-download-everything]', null, async () => {
+    // she is signed in here, so the button asks the server for the account's copy first; this harness has no server, and that one answer is stood in (as download-last-words.mjs does)
+    await app.evalJs("(() => { const real = window.fetch.bind(window); window.fetch = (u, o) => (String(u).includes('/api/account/export') ? Promise.resolve(new Response(JSON.stringify({ tables: {} }), { status: 200, headers: { 'Content-Type': 'application/json' } })) : real(u, o)); return true; })()");
     const opened = await press('[data-reorg-rail] [data-category="settings"]');
     await sleep(900);
     if (opened && !(await app.evalJs("!!document.querySelector('[data-account]')"))) { await press('[data-account-fold]'); await sleep(400); }
