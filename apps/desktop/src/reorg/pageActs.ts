@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { JournalEntry, Project } from '../types';
-import { generateId, getDrawers, getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, saveJournalEntry, setProjectDrawer, setPageHome, softDeleteEntry } from '../store/persistence';
+import { generateId, getDrawers, getJournalEntries, getJournalEntry, getProject, getSystemKind, isAutoSet, isPairedPlanBoard, saveJournalEntry, setProjectDrawer, setPageHome } from '../store/persistence';
 import { clone } from '../store/persistence/core';
 import { compareSections, createSet } from '../store/place';
 import { newTargetOf, projectOfEntry } from './railData';
@@ -92,12 +92,10 @@ export function copyDoc(entryId: string, drawerId: string, untitled: string, cop
   return mine;
 }
 
-/** THE BIN TAKES THE PAGE (Fable, Dec 25): every Section of it, at one moment, so the Trash brings it back whole. One Section is trashed from its own row in Sections (reorg/PartsList.tsx). */
-export function trashDoc(entryId: string): void {
-  const doc = docOfPage(entryId);
-  if (!doc) return;
-  const at = new Date().toISOString();
-  doc.parts.forEach((p) => softDeleteEntry(p.id, at));
+/** THE BIN TAKES THE PAGE (Fable, Dec 25): the ids of every Section of it. The two bins trash them themselves, at one moment and inside the gate's own ask, so the Trash brings the Page back whole.
+ *  One Section is trashed from its own row in Sections (reorg/PartsList.tsx). */
+export function sectionIds(entryId: string): string[] {
+  return docOfPage(entryId)?.parts.map((p) => p.id) ?? [];
 }
 
 /** What that ask names: the Page by its name, and how many Sections go with it. */

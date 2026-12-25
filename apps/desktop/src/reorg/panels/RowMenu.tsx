@@ -10,7 +10,7 @@ import { SLOT_WORD, slotLetter, type ColourSlot } from '../colourSlots';
 import { colourPicks } from '../menuMarks';
 import { togglePinSaved } from '../railSaved';
 import { usePinnedHere } from '../pins';
-import { liveProject, requestPageAct, trashAsk, trashDoc } from '../pageActs';
+import { liveProject, requestPageAct, sectionIds, trashAsk } from '../pageActs';
 import { projectOfEntry } from '../railData';
 
 // ONE MENU PER ROW (Nick, Dec 1, "defaults": every row's right-click opens the same menu as its ⋯; Fable's 10:47 am entry). A rail row (a Page or a Board in
@@ -45,7 +45,7 @@ export function RowMenu({ entry, name, open, file, acts }: { entry: JournalEntry
     ...actItems(),
     null,
     // a Recent row stands for the Page, as its Move and Copy To do, so its Trash takes the Page too (Fable, Dec 25)
-    { label: t('rowActTrash'), onSelect: () => requestDelete(() => { if (acts && kind !== 'board') trashDoc(entry.id); else softDeleteEntry(entry.id); }, acts && kind !== 'board' ? { title: trashAsk(entry.id, name, t('pageActTrashAsk'), t('pageActTrashAskParts')) } : undefined) },
+    { label: t('rowActTrash'), onSelect: () => requestDelete(() => { if (acts && kind !== 'board') { const at = new Date().toISOString(); sectionIds(entry.id).forEach((pid) => softDeleteEntry(pid, at)); } else softDeleteEntry(entry.id); }, acts && kind !== 'board' ? { title: trashAsk(entry.id, name, t('pageActTrashAsk'), t('pageActTrashAskParts')) } : undefined) },
   ];
   return <MoreMenu id={entry.id} name={name} items={items} />;
 }
