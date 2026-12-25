@@ -32,7 +32,7 @@ const hash = (app) => app.evalJs('location.hash');
 const soft = async (app, expr, label) => { try { await app.waitFor(expr, { label, timeout: 12000 }); return true; } catch { return false; } };
 // SUPERSEDED (Dec 25, piece H: a Board's own doors (Pages, Start Pages) stand under More), verbatim:
 //> const press = async (app, sel) => { const done = await app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`); await sleep(900); return done; };
-const press = async (app, sel) => { if (sel === DOOR) { await app.evalJs("(() => { if (!document.querySelector('[data-board-door=page]')) document.querySelector('[data-board-more]')?.click(); return true; })()"); await sleep(400); } const done = await app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`); await sleep(900); return done; };
+const press = async (app, sel) => { if (sel.startsWith(DOOR)) { await app.evalJs("(() => { if (!document.querySelector('[data-board-door=page]')) document.querySelector('[data-board-more]')?.click(); return true; })()"); await sleep(400); } const done = await app.evalJs(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`); await sleep(900); return done; };
 const openBoard = async (app, id) => { await app.evalJs(`location.hash = '#/page/${id}'; null`); await soft(app, "!!document.querySelector('.board-canvas')", 'the board'); await sleep(900); };
 const word = async (app, text) => {
   await soft(app, "!!document.querySelector('.forward-only-editor')", 'the page');
@@ -100,7 +100,10 @@ await withHarness(async (app) => {
 
   await openBoard(app, 'pb-b2');
   all = await rows(app);
+  // the door stands under More (piece H): open it before asking whether it still offers Start Pages
+  await app.evalJs("(() => { if (!document.querySelector('[data-board-door=page]')) document.querySelector('[data-board-more]')?.click(); return true; })()"); await sleep(400);
   ok('B6 left without a word: nothing is saved and the Board stays unpaired', all.length === n4 && !all.some((e) => e.planBoardId === 'pb-b2') && await app.evalJs("!!document.querySelector('[data-board-door=\"page\"][data-start]')"), { rows: [n4, all.length], paired: all.filter((e) => e.planBoardId === 'pb-b2').map((e) => e.id) });
+  await app.key('Escape'); await sleep(300);   // shut More again, as she would before going on
 
   await press(app, '[data-board-door="page"][data-start]');
   await word(app, 'Second beginning.');
