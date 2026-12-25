@@ -31,3 +31,5 @@
 @media (max-width:2100px){ :root:not(#_):not(#_)[data-arbor2][data-theme='plateau'] .brand-mark{ width:66px; bottom:6px; } }
 /* the rows of From a Preset, under the ▾ of Sections, stood 12 px left of the rows over them */
 :root:not(#_):not(#_) .wz-pgedge-head .reorg-dockind-menu :is(.reorg-dockind-group > button, .reorg-dockind-prow > button:first-child){ padding-left:12px; }
+/* Arbor's first-open notice ("The Rhizome is on") lay under the signature: while it stands it is the upper one */
+:root:not(#_)[data-theme='plateau'] .wz-mode-notice{ z-index:111; }
