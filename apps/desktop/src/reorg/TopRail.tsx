@@ -18,7 +18,7 @@ import { useTheme } from '../store/theme';
 import { reorgFor, themeHas } from './themeGate';
 import { REORG } from './flag';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
-import { openSearch } from './search/searchStore';
+import { openFind } from './find/FindOrDo';
 
 // THE REORG'S TOP RAIL (plan step 2.1, behind ?reorg=1 in Machina; Fable's GO Nov 19, 4:20 pm; built to Cursor's prototype's top bar,
 // docs/mockups/reorg/app.js renderBar and boardBar). It replaces the header row's CONTENT only, in the same row (.sprint-nav), so the page below
@@ -228,7 +228,7 @@ function SearchDoor({ live = false }: { live?: boolean }) {
   useEffect(() => { if (!soon) return; const h = setTimeout(() => setSoon(false), 2200); return () => clearTimeout(h); }, [soon]);
   return (
     <span className="reorg-top-search-wrap">
-      <button type="button" className="reorg-top-search" data-top-search aria-label={t('reorgTopSearch')} title={t('reorgTopSearch')} onClick={() => (here ? openSearch('bar') : setSoon(true))}>
+      <button type="button" className="reorg-top-search" data-top-search aria-label={t('reorgTopSearch')} title={t('reorgTopSearch')} onClick={() => (here ? openFind() : setSoon(true))}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
       </button>
       {soon && <span className="reorg-top-soon" role="status">{t('reorgTopSearchSoon')}</span>}
