@@ -11,8 +11,8 @@
   --sz-bar-words:round(nearest, calc(13px + 2.5px * var(--wz-t, 0)), .5px); --sz-bar-btn:round(nearest, calc(28px + 8px * var(--wz-t, 0)), 1px);
   --sz-menu-w:round(nearest, calc(320px + 220px * var(--wz-t, 0)), 1px); --sz-menu-tab:round(nearest, calc(13px + 2px * var(--wz-t, 0)), .5px); --sz-menu-row-words:round(nearest, calc(13px + 3px * var(--wz-t, 0)), .5px); --sz-menu-label:round(nearest, calc(13px + 2px * var(--wz-t, 0)), .5px);
   --sz-menu-arrow:round(nearest, calc(11px + 3px * var(--wz-t, 0)), .5px); --sz-menu-arrow-box:round(nearest, calc(24px + 4px * var(--wz-t, 0)), 1px); --sz-menu-row-h:round(nearest, calc(30px + 12px * var(--wz-t, 0)), 1px); --sz-menu-pad:round(nearest, calc(12px + 8px * var(--wz-t, 0)), 1px); }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light']{ --nomad-ink:#262216; --nomad-muted:#6A5A3E; --nomad-faint:#85734F; --nomad-pane:rgba(251, 247, 236, .91); --nomad-line:rgba(90, 72, 40, .22); --nomad-tint:rgba(60, 44, 20, .06); --nomad-tint-2:rgba(60, 44, 20, .11); --nomad-sheet:#FBF6E8;
-  --chrome-surface:#FAF5E8; --ink-900:#FAF5E8; --ink-800:#EFE6D2; --text-hi:#262216; --text-mid:#6A5A3E; --text-low:#6A5A3E; --ink-on-paper:#262216; --ink-on-paper-low:#6A5A3E; --help:#6A5A3E; --help-hi:#262216; --text-accent:#6A5A3E; --accent-door:#6A5A3E; --accent-rest:#6A5A3E; --signal-live:#6A5A3E; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light']{ --nomad-ink:#262216; --nomad-muted:#61523A; --nomad-faint:#85734F; --nomad-pane:rgba(251, 247, 236, .91); --nomad-line:rgba(90, 72, 40, .22); --nomad-tint:rgba(60, 44, 20, .06); --nomad-tint-2:rgba(60, 44, 20, .11); --nomad-sheet:#FBF6E8;
+  --chrome-surface:#FAF5E8; --ink-900:#FAF5E8; --ink-800:#EFE6D2; --text-hi:#262216; --text-mid:#61523A; --text-low:#61523A; --ink-on-paper:#262216; --ink-on-paper-low:#61523A; --help:#61523A; --help-hi:#262216; --text-accent:#61523A; --accent-door:#61523A; --accent-rest:#61523A; --signal-live:#61523A; }
 
 /* ---- the Page's icons ---- */
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]{ --pe-face:var(--font-ui); --pe-ground:transparent; --pe-line:transparent; --pe-ink:var(--nomad-muted); --pe-on:transparent; --pe-on-ink:var(--nomad-act); --pe-menu:transparent; --pe-ring:0px; }
@@ -196,5 +196,9 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button > svg{ display:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools:not([data-named]) > button::before{ content:attr(aria-label); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button:is(:hover, :focus-visible){ background:none; color:var(--nomad-ink); }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button[aria-pressed='true']{ background:none; color:var(--nomad-act-word); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button[aria-pressed='true']{ background:none; color:var(--nomad-ink); text-decoration:underline 2px var(--nomad-act); text-underline-offset:6px; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] .wz-map-tools > button[data-map-tool='card']{ margin-top:12px; border-top:0; }
+/* BY DAY A DUNE'S SHADE CAN LIE UNDER ANY OF THESE. What stands on the land itself, no pane under it, is in the full ink at rest, as the rail is (measured at 1366: 2.4 to 4.4 to 1 in the quiet ink). The pointer still brings
+   the ring to a sign; to a word it brings a line, and the one in hand keeps an orange line under it, which the shade cannot take away */
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'][data-nomad-room='light'] :is(.wz-edge .wz-edge-btn:not([aria-pressed='true']), .wz-map-tools > button, .desk-frame-stage--board .board-zoom > button, .wz-studio-north, .wz-dice-mark, .wz-strip-foot .wz-strip-glyph){ color:var(--nomad-ink); }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] :is(.wz-map-tools > button, .wz-edge:not(.named) .wz-edge-btn:is([data-board-edge='card'], [data-board-edge='line'], [data-board-edge='picture'])):is(:hover, :focus-visible):not([aria-pressed='true']){ text-decoration:underline 1.5px; text-underline-offset:6px; }
