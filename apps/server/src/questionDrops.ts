@@ -10,6 +10,27 @@ const CHOICE = /\bor\b/i;
 export const QUESTIONS_MOST = 5;
 export const INTERVIEW_WORDS = 25;
 
+// HER WORD IN ANOTHER FORM IS STILL HERS. studioDrops' stem cuts one ending and so misses an "e" ("close" for her "closes", "wage" for "wages"), a doubled letter ("run", "running") and "ies". Only a word of hers
+// can come of it, never a new root; a stem under three letters is left alone.
+const forms = (word: string): string[] => {
+  const w = word.toLowerCase().replace(/['’]s?$/, ''), out = [w];
+  const cut = (n: number, add = ''): void => { if (w.length - n >= 3) out.push(w.slice(0, w.length - n) + add); };
+  if (w.endsWith('ies')) cut(3, 'y');
+  if (w.endsWith('es')) cut(2);
+  if (w.endsWith('s') && !w.endsWith('ss')) cut(1);
+  if (w.endsWith('ed')) { cut(2); cut(1); }
+  if (w.endsWith('ing')) { cut(3); cut(3, 'e'); }
+  const doubled = /([b-df-hj-np-tv-z])\1(ed|ing)$/.exec(w);
+  if (doubled) cut(doubled[2].length + 1);
+  return out;
+};
+const notHers = (q: string, sources: string): boolean => {
+  const left = wordsNotHers(q, sources);
+  if (!left.length) return false;
+  const hers = new Set((sources.toLowerCase().match(/[a-z][a-z'’-]*/g) ?? []).flatMap(forms));
+  return left.some((w) => !forms(w).some((f) => hers.has(f)));
+};
+
 /** why a line is not shown; '' when it is. `sources` is every word that was sent: the Cards, their fields, the Pages, and her own answers */
 export function whyNot(line: string, sources: string, asker: Asker): string {
   const q = stripBullet(line);
@@ -17,7 +38,7 @@ export function whyNot(line: string, sources: string, asker: Asker): string {
   if (!OPENS.test(q)) return 'does not open with a question word';
   if (CHOICE.test(q)) return 'offers a choice';
   if (newNames(q, sources.toLowerCase()).length) return 'names what is not hers';
-  if (wordsNotHers(q, sources).length) return 'holds a word that is not hers';
+  if (notHers(q, sources)) return 'holds a word that is not hers';
   if (asker === 'interview' && q.split(/\s+/).filter(Boolean).length > INTERVIEW_WORDS) return 'too long';
   return '';
 }

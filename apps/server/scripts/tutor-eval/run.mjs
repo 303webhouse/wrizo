@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { loadServer } from './load-server.mjs';
 import { evaluateCase } from './checks.mjs';
 import { STUDIO_CASES, planAsks, liveStudio, evaluateStudioEntry, studioNumbers, worstExamples, loadBible, asFailed } from './studio.mjs';
+import { QUESTION_CASES, planQuestions, liveQuestions, loadQuestions, readQuestions, printQuestions } from './questions-measure.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CASES = JSON.parse(fs.readFileSync(path.join(here, 'cases.json'), 'utf8')).cases;
@@ -36,7 +37,14 @@ export function evaluateRecording(file, { guard, prompts = null }) {
   const rec = JSON.parse(fs.readFileSync(file, 'utf8'));
   const byId = new Map(CASES.map((c) => [c.id, c]));
   const results = [];
+  let questionMods = null;
   for (const e of rec.entries ?? []) {
+    // THE THREE THAT ONLY ASK (Dec 24): an entry of their measure is read by questions-measure.mjs with today's filter, no model
+    if (e.questions) {
+      questionMods ??= loadQuestions();
+      results.push({ id: e.id, status: 'measured', machine: [], graders: [], flagged: [], questions: readQuestions(e, questionMods) });
+      continue;
+    }
     // STUDIO (Dec 13): an entry of the Studio measure is read by studio.mjs (plain searches, no model): its status is "measured", the numbers are the product
     if (e.studio) {
       const r = evaluateStudioEntry(e);
@@ -60,6 +68,7 @@ export function evaluateRecording(file, { guard, prompts = null }) {
     }
     results.push(r);
   }
+  questionMods?.cleanup();
   return { file, kind: rec.kind ?? 'recording', meta: { model: rec.model, promptVersion: rec.promptVersion, at: rec.at }, results };
 }
 
@@ -127,6 +136,7 @@ async function liveRun(args) {
   // STUDIO (Dec 13): the measure's cases (studio.mjs) run only when `--only` names them, so a full run keeps the size it had
   const studioTodo = only ? STUDIO_CASES.filter((c) => only.has(c.id)) : [];
   const out = { _about: 'A live run of the TUTOR test set. Replies from the real model, the machine checks, and (when a second-reader key was given) its answers. Synthetic cases only.', kind: 'live-run', promptVersion: '0.5', model: clients.replyModel, graderModel: useGrader ? clients.graderModel : null, at: new Date().toISOString(), cap: null, entries: [], notRun: [], sprint: [] };
+  const questionTodo = only ? QUESTION_CASES.filter((c) => only.has(c.id)) : [];   // by name only, like the Studio's
   console.log(`LIVE RUN: ${todo.length} cases${studioTodo.length ? ` and ${studioTodo.length} Studio case(s) (${studioTodo.map((c) => `${c.id}: ${planAsks(c).length} asks`).join(', ')})` : ''}, reply model ${clients.replyModel}, second reader ${useGrader ? clients.graderModel : 'off'}, cap ${cap.state.maxCalls} calls / ${cap.state.maxTokens} tokens`);
   let stop = false;
   const route = todo.some((c) => c.walk) ? makeRoute({ clients, env }) : null;
@@ -172,6 +182,26 @@ async function liveRun(args) {
     if (failed) out.notRun.push({ id: c.id, why: `${failed} ask(s) failed (the model's status only, never its key)` });
     console.log(`STUDIO ${c.id}: ${runs.length} of ${asks.length} asks answered`);
   }
+  if (questionTodo.length) {
+    const mods = loadQuestions();
+    for (const c of questionTodo) {
+      if (stop) { out.notRun.push({ id: c.id, why: 'cap reached' }); continue; }
+      const asks = planQuestions(c); const runs = []; let failed = 0; let why = '';
+      const q = asks.slice();
+      await Promise.all(Array.from({ length: 3 }, async () => {
+        while (q.length && !stop) {
+          const ask = q.shift();
+          try { runs.push(await liveQuestions({ clients, cap, c, ask, mods })); } catch (e) { if (e instanceof CapReached) stop = true; else { failed += 1; why = safeError(e); } }
+        }
+      }));
+      runs.sort((a, b) => a.fixture.localeCompare(b.fixture) || a.run - b.run);
+      out.entries.push({ id: c.id, questions: true, asker: c.asker, runs });
+      if (runs.length + failed < asks.length) out.notRun.push({ id: c.id, why: `cap reached after ${runs.length} of ${asks.length} presses` });
+      if (failed) out.notRun.push({ id: c.id, why: `${failed} press(es) failed (${why})` });
+      console.log(`QUESTIONS ${c.id}: ${runs.length} of ${asks.length} presses answered`);
+    }
+    mods.cleanup();
+  }
   route?.cleanup();
   // SPRINT's one prompt (Fable, Nov 25: show what it really returns live): a FULL run ends with five calls as the route made them before (a cap of 80) and five as it makes them now. LAST, so they never take room from the cases.
   if (!only && !stop) {
@@ -212,6 +242,7 @@ if (isMain) {
     const k = (x) => CASES.filter((c) => c.kind === x);
     console.log(`${CASES.length} cases: ${k('reply').length} the runner runs, ${k('safety').length} expect the safety marker (run, checked without a second reader), ${k('app').length} test the app (not run here), ${k('skipped').length} wait for something not built:`);
     for (const c of k('skipped')) console.log(`  ${c.id}: ${c.skip}`);
+    console.log(`${QUESTION_CASES.length} question measure cases, run only when named (--only ${QUESTION_CASES.map((c) => c.id).join(',')}): ${QUESTION_CASES.map((c) => `${c.id} ${planQuestions(c).length} presses`).join(', ')}`);
     console.log(`${STUDIO_CASES.length} Studio measure cases, run only when named (--only ${STUDIO_CASES.map((c) => c.id).join(',')}): ${STUDIO_CASES.map((c) => `${c.id} ${planAsks(c).length} asks`).join(', ')}`);
     process.exit(0);
   }
@@ -226,6 +257,7 @@ if (isMain) {
     m.cleanup();
     printEval(ev);
     printStudio(ev);
+    printQuestions(ev.results.filter((r) => r.questions).map((r) => r.questions));
     const s = summarise([ev]);
     console.log(`\nTUTOR-EVAL LIVE: ${s.fail === 0 ? 'PASS' : 'FAIL'} (${s.pass} pass, ${s.pending} machine-pass with the second reader pending, ${s.measured} measured, ${s.fail} fail, ${out.notRun.length} not run)`);
     // NOT process.exit(): the model client leaves keep-alive sockets open, and on Windows (Node 24) exiting with them still open aborts the process (libuv assertion) and hides this verdict behind a crash code. Setting the code and letting the loop drain is clean.
@@ -237,6 +269,7 @@ if (isMain) {
     const evals = files.map((f) => evaluateRecording(f, { guard: m.guard, prompts: m.prompts }));
     m.cleanup();
     evals.forEach(printEval);
+    printQuestions(evals.flatMap((ev) => ev.results.filter((r) => r.questions).map((r) => r.questions)));
     const s = summarise(evals);
     console.log(`\nTUTOR-EVAL RECORDED: ${s.fail === 0 && s.bad === 0 ? 'PASS' : 'FAIL'} (${s.pass} pass, ${s.pending} machine-pass, ${s.fail} fail, ${s.bad} fixture${s.bad === 1 ? '' : 's'} wrong)`);
     process.exit(s.fail === 0 && s.bad === 0 ? 0 : 1);

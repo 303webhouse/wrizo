@@ -6,6 +6,7 @@
 //   Q5  Interview shows one question only, of 25 words at most
 //   Q6  an empty reply, or one of prose, shows nothing
 //   Q7  the file's own two rules are load-bearing
+//   Q8  her own word in another form is still hers; a word of another root is not (Dec 24: the measure's dry run threw out "close" where she wrote "closes")
 // Run (from apps/desktop): node scripts/harness/questions-shape-unit.mjs
 import path from 'node:path';
 import fs from 'node:fs';
@@ -42,5 +43,10 @@ for (const [name, from] of [['the choice', "  if (CHOICE.test(q)) return 'offers
   ok(got.length === 1, `Q7 without the rule about ${name}, that line is shown`, JSON.stringify(got));
   bad.cleanup();
 }
+// Q8: her word in another form
+const s2 = 'Every wage on the coast is paid. The archive closes. Odren never answered. The ferry is running. She tells stories.';
+const forms = ['Why does the archive close?', 'Who is paid wages on the coast?', 'Who answers Odren?', 'Where does the ferry run?', 'Who tells the story?'];
+const got8 = [forms.filter((q) => Q.whyNot(q, s2, 'who') !== ''), Q.whyNot('Who stole the wage?', s2, 'who')];
+ok(got8[0].length === 0 && got8[1] === 'holds a word that is not hers', 'Q8 her own word in another form is hers; a word of another root is not', JSON.stringify(got8));
 srv.cleanup();
 finish();
