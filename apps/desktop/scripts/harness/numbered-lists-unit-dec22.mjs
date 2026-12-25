@@ -40,6 +40,10 @@ const deepFreeze = (o) => { if (o && typeof o === 'object') { Object.values(o).f
 
 // THE CENSUS: every file of src that reads a line's lead (readLead / stripLine) or names a list marker, and the slice that moves it. A file not named here turns the census red.
 const ROADS = {
+  // (TRUST, Dec 24: Track Changes.) It compares her words without their lead, shows a stretch and a Page's name plain, and writes no number and draws no marker
+  'store/track.ts': 'not a marker road: the lead is left out of the words being compared',
+  'reorg/TrackChanges.tsx': 'not a marker road: a row of the list shows a stretch of her words as plain reading (stripLine)',
+  'store/trackCopies.ts': 'not a marker road: a kept copy takes its name from its first words as plain reading (stripLine)',
   'store/markRuns.ts': 'N-0: the reader and the count (this file)',
   'store/listKeys.ts': 'N-1: the keys (the typed "1. ", Enter, Tab and Shift Tab, Start At and Carry On): pure, and the one place the editor asks',
   'store/lineRows.ts': 'N-1: a row\'s counted number is found from the lines above it (numberLabelAt) and set after every write (applyListNumbers)',

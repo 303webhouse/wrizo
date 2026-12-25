@@ -5,6 +5,8 @@
 //   OFF leaves an empty mark ({}), so that a copy which still holds the words cannot put them back onto the winner.
 //   A SPLIT cuts the copy where the words are cut; a JOIN joins it. A SAVED DEFAULT carries none. It goes to no AI, no reader, no export and no count.
 
+import { closeMark, readEscapes, readLead, readMarks } from './markRuns';
+
 export interface Track { /** the day she turned it on or last accepted, YYYY-MM-DD */ at?: string; /** her words as they stood; absent: she turned it off */ words?: string }
 /** One change. `text`: what was taken out (or, added, what came in); `now`: what stands there instead. `from`/`to`: in her words; `keptFrom`/`keptTo`: in the kept copy. */
 export interface Change { kind: 'added' | 'removed' | 'changed'; text: string; now?: string; from: number; to: number; keptFrom: number; keptTo: number }
@@ -82,22 +84,64 @@ function diff(a: readonly string[], b: readonly string[]): Hunk[] {
   return out;
 }
 
+// HER WORDS WITHOUT THEIR MARKS (EXPORT's find, Dec 24: a bolded word gave two rows reading "**"): a style, a list's mark, a heading, a paragraph broken or joined is no change. The comparing reads this,
+// and every place it finds is carried back to the stored words, a mark going with its words.
+interface Run { open: number; content: number; close: number; end: number }
+interface Bare { src: string; text: string; /** where each letter stands in the stored words; one more, for the end */ at: number[]; runs: Run[] }
+function bare(src: string): Bare {
+  let text = '', start = 0;
+  const at: number[] = [], runs: Run[] = [];
+  for (const line of src.split('\n')) {
+    const lead = readLead(line, { headings: true, numbers: true, lists: true }).length, rest = line.slice(lead), base = start + lead, hide = new Set<number>(readEscapes(rest));
+    for (const r of readMarks(rest)) {
+      const close = closeMark(r);
+      for (let k = 0; k < r.mark.length; k += 1) hide.add(r.open + k);
+      for (let k = 0; k < close.length; k += 1) hide.add(r.close + k);
+      runs.push({ open: base + r.open, content: base + r.open + r.mark.length, close: base + r.close, end: base + r.close + close.length });
+    }
+    for (let i = 0; i < rest.length; i += 1) if (!hide.has(i)) { text += rest[i]; at.push(base + i); }
+    start += line.length;
+    if (start < src.length) { text += '\n'; at.push(start); start += 1; }
+  }
+  at.push(src.length);
+  return { src, text, at, runs };
+}
+const lineStart = (src: string, x: number): number => (x <= 0 ? 0 : src.lastIndexOf('\n', x - 1) + 1);
+/** A stretch of the bare words as a stretch of the stored ones. Equal ends: a place. `whole`: whole lines, their list and heading marks with them. */
+function inSource(b: Bare, p0: number, p1: number, whole: boolean): [number, number] {
+  if (whole) { const from = lineStart(b.src, b.at[p0]!); return [from, p1 > p0 ? (p1 >= b.text.length ? b.src.length : lineStart(b.src, b.at[p1]!)) : from]; }
+  if (p1 === p0) {
+    // before the next letter, and before any mark that opens there
+    let x = b.at[p0]!;
+    for (let r = b.runs.find((u) => u.content === x); r; r = b.runs.find((u) => u.content === x)) x = r.open;
+    return [x, x];
+  }
+  let from = b.at[p0]!, to = b.at[p1 - 1]! + 1;
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const r of b.runs) if (r.content >= from && r.close <= to && (r.open < from || r.end > to)) { from = Math.min(from, r.open); to = Math.max(to, r.end); grew = true; }
+  }
+  return [from, to];
+}
+const wholeLines = (t: string, p0: number, p1: number): boolean => p1 > p0 && (p0 === 0 || t[p0 - 1] === '\n') && t[p1 - 1] === '\n';
+
 const lines = (s: string): string[] => s.match(/[^\n]*\n|[^\n]+/g) ?? [];
 const tokens = (s: string): string[] => s.match(/\s+|[\p{L}\p{M}\p{N}'’]+|[^\s\p{L}\p{M}\p{N}]/gu) ?? [];
 const starts = (parts: readonly string[], from: number): number[] => { const at = [from]; for (const p of parts) at.push(at[at.length - 1]! + p.length); return at; };
+const spaced = (s: string): string => s.replace(/\s+/g, ' ');
 
-/** The stretches that differ, as places in the two texts: line by line first, then word by word inside the lines that differ. */
+/** The stretches of the bare words that differ: line by line first, then word by word inside the lines that differ. Space is space, however it is broken. */
 function spans(kept: string, now: string): Hunk[] {
   const A = lines(kept), B = lines(now), atA = starts(A, 0), atB = starts(B, 0), out: Hunk[] = [];
-  for (const h of diff(A, B)) {
+  for (const h of diff(A.map((l) => spaced(l).trim()), B.map((l) => spaced(l).trim()))) {
     const a0 = atA[h.a0]!, a1 = atA[h.a1]!, b0 = atB[h.b0]!, b1 = atB[h.b1]!;
     if (a0 === a1 || b0 === b1) { out.push({ a0, a1, b0, b1 }); continue; }
     const wa = tokens(kept.slice(a0, a1)), wb = tokens(now.slice(b0, b1)), pa = starts(wa, a0), pb = starts(wb, b0);
-    for (const w of diff(wa, wb)) out.push({ a0: pa[w.a0]!, a1: pa[w.a1]!, b0: pb[w.b0]!, b1: pb[w.b1]! });
+    for (const w of diff(wa.map(spaced), wb.map(spaced))) out.push({ a0: pa[w.a0]!, a1: pa[w.a1]!, b0: pb[w.b0]!, b1: pb[w.b1]! });
   }
   // typed over: two replacements with only a space, or one little word, between them are one change to her
   const joined: Hunk[] = [];
-  for (const h of out) {
+  for (const h of out.filter((x) => /\S/.test(kept.slice(x.a0, x.a1)) || /\S/.test(now.slice(x.b0, x.b1)))) {
     const last = joined[joined.length - 1], gap = last ? kept.slice(last.a1, h.a0) : '';
     const both = !!last && last.a1 > last.a0 && last.b1 > last.b0 && h.a1 > h.a0 && h.b1 > h.b0;
     if (last && !gap.includes('\n') && (/^\s*$/.test(gap) || (both && /^\s*\p{L}{1,3}\s*$/u.test(gap)))) { last.a1 = h.a1; last.b1 = h.b1; } else joined.push({ ...h });
@@ -106,9 +150,12 @@ function spans(kept: string, now: string): Hunk[] {
 }
 
 export function changesOf(kept: string, now: string): Change[] {
-  return spans(kept, now).map((h) => {
-    const was = kept.slice(h.a0, h.a1), is = now.slice(h.b0, h.b1);
-    return { kind: !was ? 'added' : !is ? 'removed' : 'changed', text: was || is, ...(was && is ? { now: is } : {}), from: h.b0, to: h.b1, keptFrom: h.a0, keptTo: h.a1 };
+  const K = bare(kept), N = bare(now);
+  return spans(K.text, N.text).map((h) => {
+    const whole = wholeLines(K.text, h.a0, h.a1) || wholeLines(N.text, h.b0, h.b1);
+    const [keptFrom, keptTo] = inSource(K, h.a0, h.a1, whole), [from, to] = inSource(N, h.b0, h.b1, whole);
+    const was = kept.slice(keptFrom, keptTo), is = now.slice(from, to);
+    return { kind: !was ? 'added' : !is ? 'removed' : 'changed', text: was || is, ...(was && is ? { now: is } : {}), from, to, keptFrom, keptTo };
   });
 }
 
@@ -121,13 +168,16 @@ export const takeOut = giveBack;
 
 /** The place in the kept copy that answers to a place in her words. */
 function keptAt(kept: string, now: string, at: number): number {
-  let shift = 0;
-  for (const h of spans(kept, now)) {
-    if (h.b0 >= at) break;
-    if (h.b1 > at) return h.a0;
+  const K = bare(kept), N = bare(now);
+  const found = N.at.findIndex((x) => x >= at), p = found < 0 ? N.text.length : found;
+  let shift = 0, place = -1;
+  for (const h of spans(K.text, N.text)) {
+    if (h.b0 >= p) break;
+    if (h.b1 > p) { place = h.a0; break; }
     shift = h.a1 - h.b1;
   }
-  return at + shift;
+  const x = inSource(K, place >= 0 ? place : Math.min(p + shift, K.text.length), place >= 0 ? place : Math.min(p + shift, K.text.length), false)[0];
+  return at === lineStart(now, at) ? lineStart(kept, x) : x;   // a cut at the head of a line is at the head of one in the copy
 }
 
 export function splitTrack<S extends object>(ps: S, now: string, at: number, cut: (kept: string, k: number) => { head: string; tail: string } = (s, k) => ({ head: s.slice(0, k), tail: s.slice(k) })): { head: S; tail: S } {
