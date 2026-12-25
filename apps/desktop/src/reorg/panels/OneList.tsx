@@ -41,7 +41,7 @@ import { Fold, ICON, Mark, PagesList, Row, fill, newest, useOneWords, useProject
 export type OneTab = 'projects' | 'pages' | 'boards' | 'shelf' | 'trash';
 const CATEGORY: Record<OneTab, CategoryId> = { projects: 'reorg-projects', pages: 'reorg-docs', boards: 'plan', shelf: 'reorg-unfiled', trash: 'trash' };
 const live = (e: JournalEntry): boolean => !e.deletedAt && !e.purgedAt && !getSystemKind(e);
-const LAPTOP = '(max-width: 1599px)';
+const LAPTOP = '(max-width: 2299px)';   // the list is 320 wide at 1920 and 560 at 2560: the long hint is whole from about 460
 const isLaptop = (): boolean => typeof window !== 'undefined' && window.matchMedia(LAPTOP).matches;
 const onLaptop = (changed: () => void): (() => void) => { const m = window.matchMedia(LAPTOP); m.addEventListener('change', changed); return () => m.removeEventListener('change', changed); };
 
@@ -60,7 +60,7 @@ function OneListBody({ ctx, at }: { ctx: CascadeContext; at: OneTab }) {
   const here = useWhereSheIs(ctx.subject.entry);
   const { pathname } = useLocation();
   const currentId = ctx.subject.entry.id;
-  const laptop = useSyncExternalStore(onLaptop, isLaptop);   // below 1600 the field says "Find" and the tabs are words without icons (Fable, Dec 25, 4:39 am)
+  const laptop = useSyncExternalStore(onLaptop, isLaptop);   // where the long hint would be cut the field says "Find" (Fable, Dec 25)
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<Sort>('changed');
   const [openProject, setOpenProject] = useState<string | null | undefined>(undefined);

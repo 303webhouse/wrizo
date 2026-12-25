@@ -35,6 +35,7 @@ import { startBoardTrip } from './split/fullTrip';
 import { SaidTile } from './SaidTile';
 import { docIdOf, saidKept, saidPicture, saidScope, type SaidScope } from './whereSaidRead';
 import { carrySaid } from './whereSaidState';
+import { openFootAgain } from './backMenu/FeedbackHome';
 
 const holdFocus = (e: MouseEvent) => e.preventDefault();
 const AFTER_MS = 2000;
@@ -74,7 +75,7 @@ export function ContinuityDoor({ entryId }: { entryId: string }) {
   const noAi = useNoAi();
   if (noAi || !continuityRoad()) return null;
   return (
-    <button type="button" className="wz-said-door" data-cc-door="" onMouseDown={holdFocus} onClick={() => { const e = getJournalEntry(entryId); if (e) setCc({ open: true, docId: docIdOf(e), why: null, keptOpen: false }); }}>
+    <button type="button" className="wz-said-door" data-cc-door="" onMouseDown={holdFocus} onClick={() => { const e = getJournalEntry(entryId); if (e) { openFootAgain('checks'); setCc({ open: true, docId: docIdOf(e), why: null, keptOpen: false }); } }}>
       <Pairs /><span>{t('ccName')}</span><span className="wz-said-chev" aria-hidden="true">›</span>
     </button>
   );
