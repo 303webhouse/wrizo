@@ -4569,3 +4569,4 @@ fbFactsOne=1 fact
 fbFactsMany={n} facts
 settingsFreePrompts=Free Write Prompts by AI
 fbOnPage=On this Page
+trashBoardEmpty=What you delete waits here.

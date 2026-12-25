@@ -8,6 +8,7 @@
 // Run (from apps/desktop): node scripts/harness/title-case-new-dec5.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+import { findAndReplace } from './find-box/doors.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
@@ -63,8 +64,13 @@ for (const theme of ['machina', 'plateau', 'flux']) {
     if (theme === 'machina') {
       await again();
       if (!(await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip');
-      const kind = await said('#wz-page-kind-label');
-      ok(`N3 [${theme}] the kinds are headed "Page Kind"`, J(kind) === J(['Page Kind']), { kind });
+      // PARKED (EXPORT, Dec 25: the Text tab is the Text menu; "Page Kind's Normal and Research go (Type in Page Settings is the one place)" (menu-review brief, piece B)). As the lines stood, verbatim:
+      //   const kind = await said('#wz-page-kind-label');
+      //   ok(`N3 [${theme}] the kinds are headed "Page Kind"`, J(kind) === J(['Page Kind']), { kind });
+      await press('.wz-sliver [data-text-fold="pagesetup"][aria-expanded="false"]');
+      const type = await said('label[for="wz-page-type"]');
+      const old = await ev("[...document.querySelectorAll('.wz-sliver-panel *')].filter((e) => !e.children.length && /^pages? kind$/i.test((e.textContent || '').trim())).length");
+      ok(`N3 [successor] [${theme}] Page Settings holds the one "Type" row; no "Page Kind" or "Pages Kind" heads anything`, J(type) === J(['Type']) && old === 0, { type, old });
     }
     await again();
     if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await press('.wz-tutor-grip');
@@ -72,7 +78,9 @@ for (const theme of ['machina', 'plateau', 'flux']) {
     const sort = await said('[data-assets-sort] [data-sort="project"]');
     ok(`N4 [${theme}] the Sources sort reads "By Project"`, J(sort) === J(['By Project']), { sort });
     await again();
-    const door = await press('[data-top-search]');
+    // PARKED (EXPORT; piece J, Dec 25: the top row's Search opens the box, "Find or Do"; the Search panel opens now only from the box's "Find and Replace"). As the lines stood, verbatim:
+    //   const door = await press('[data-top-search]');
+    const door = await findAndReplace(app, { replace: false, press });
     const reach = await said('[data-search-menu] .reorg-search-scopes button');
     ok(`N5 [${theme}] Search's reach reads "This Project"`, door && reach.includes('This Project'), { door, reach });
   }); } catch (e) { ok(`HARNESS [${theme}] the pass ran to its end`, false, String((e && e.stack) || e).slice(0, 600)); }
