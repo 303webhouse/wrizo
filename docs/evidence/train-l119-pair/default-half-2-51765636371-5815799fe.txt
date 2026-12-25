@@ -1,0 +1,29 @@
+default 4: failure lines 74/74 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     NOVERDICT fakeIndexedDB.mjs :: (no verdict — see /home/runner/work/_temp/suite/fakeIndexedDB.mjs.default.txt)
+default 5: failure lines 75/75 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     FAIL flux3-s2.mjs :: FLUX3-S2 VERIFY: FAIL - 4/38 failed
+default 3: failure lines 75/75 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     FAIL drawer-ghost.mjs :: DRAWER-GHOST VERIFY: FAIL — 1/14
+default 8: success lines 75/75 | CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+default 6: failure lines 76/76 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     FAIL flux-zoom1.mjs :: FLUX-ZOOM1 VERIFY: FAIL - 7/34 failed
+default 7: failure lines 76/76 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     NOVERDICT import-scriv-make-unit-dec24.mjs :: (no verdict — see /home/runner/work/_temp/suite/import-scriv-make-unit-dec24.mjs.default.txt)
+     FAIL map-looks-strip.mjs :: MAP-LOOKS-STRIP VERIFY: FAIL - 1/9 failed
+     FAIL person3d-live-dec24.mjs :: PERSON3D-LIVE-DEC24 VERIFY: FAIL - 1/1 failed
+default 10: failure lines 73/73 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     FAIL import-contrast-dec19.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; IMPORT-CONTRAST-DEC19 VERIFY: FAIL - 1/16 failed
+     FAIL plan-series.mjs :: ROWS-SHADOW VERIFY: PASS (44 renders checked, shadow == DOM on every one) ;; PLAN-SERIES VERIFY: FAIL (16/17)
+     FAIL script-replace.mjs :: ROWS-SHADOW VERIFY: PASS (3 renders checked, shadow == DOM on every one) ;; SCRIPT-REPLACE VERIFY: FAIL - 3/15 failed
+default 9: failure lines 75/75 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     FAIL flux3-s4c-flagoff.mjs :: ROWS-SHADOW VERIFY: PASS (8 renders checked, shadow == DOM on every one) ;; FLUX3-S4C VERIFY: FAIL - 1/75 failed
+     FAIL machina-doc-word.mjs :: MACHINA-DOC-WORD VERIFY: FAIL - 5/15 failed
+default 2: failure lines 75/75 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     NOVERDICT import-script-unit-dec24.mjs :: (no verdict — see /home/runner/work/_temp/suite/import-script-unit-dec24.mjs.default.txt)
+     FAIL notes-t4.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; NOTES-T4 VERIFY: FAIL - 1/25
+     FAIL studio-screen.mjs :: STUDIO-SCREEN VERIFY: FAIL - 6/42 failed
+default 1: failure lines 75/75 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     FAIL ab2.mjs :: ROWS-SHADOW VERIFY: PASS (23 renders checked, shadow == DOM on every one) ;; AB2 VERIFY: FAIL — 1/27 failed
+     NOVERDICT how-long-unit-dec24.mjs :: (no verdict — see /home/runner/work/_temp/suite/how-long-unit-dec24.mjs.default.txt)
+RED 17 default:fakeIndexedDB.mjs default:flux3-s2.mjs default:drawer-ghost.mjs default:flux-zoom1.mjs default:import-scriv-make-unit-dec24.mjs default:map-looks-strip.mjs default:person3d-live-dec24.mjs default:import-contrast-dec19.mjs default:plan-series.mjs default:script-replace.mjs default:flux3-s4c-flagoff.mjs default:machina-doc-word.mjs default:import-script-unit-dec24.mjs default:notes-t4.mjs default:studio-screen.mjs default:ab2.mjs default:how-long-unit-dec24.mjs
+UNFINISHED 0 

@@ -1,0 +1,17 @@
+parked 7: failure lines 26/26 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     FAIL ab2.mjs :: ROWS-SHADOW VERIFY: PASS (23 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (6 renders checked, shadow == DOM on every one) ;; "name": "PARKED (was \"F2 geometry: framed prose page column render
+parked 4: success lines 26/26 | CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+parked 3: failure lines 26/26 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     FAIL arbor-board-zoom.mjs :: PASS PARKED (was "API Arbor: two fingers spread to twice their distance zoom x2 about their midpoint", 3 board px) - SUPERSEDED: the allowance did not count the scroll's whole-pixel rounding per pinch event (read 3.01 in
+parked 2: success lines 27/27 | CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+parked 10: success lines 25/25 | CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+parked 9: failure lines 26/26 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     FAIL a11y-tutor-live-region.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; A11Y-TUTOR-LIVE-REGION PARKED: PASS (0 checks) — HARNESS_PARKED=1 armed; this file parks two A8 originals as quoted comments (the Phase 1 "first
+     FAIL flux3-s2.mjs :: PASS  PARKED (was "HELD a drag on a node swipes and moves no card; Delete and Backspace delete nothing; a double-click on a side node opens no editor and no hologram") - SUPERSEDED by Nick's ruling, Nov 6 ("double-click 
+parked 5: success lines 26/26 | CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+parked 6: success lines 27/27 | CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+parked 1: success lines 27/27 | CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+parked 8: failure lines 26/26 | NOT CLEAN — tree=5815799fe bundle=index-Bcq1frhq.js/2906859b
+     FAIL map-looks-strip.mjs :: MAP-LOOKS-STRIP PARKED: PASS (1 record) - S3 as first written, kept above its successor; it no longer runs ;; MAP-LOOKS-STRIP VERIFY: FAIL - 1/9 failed
+RED 5 parked:ab2.mjs parked:arbor-board-zoom.mjs parked:a11y-tutor-live-region.mjs parked:flux3-s2.mjs parked:map-looks-strip.mjs
+UNFINISHED 0 
