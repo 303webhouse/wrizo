@@ -463,7 +463,7 @@ export type DeskTermId =
   // Shelf structurally never has). 'boardPinToBoard' is the Shelf's own
   // selected-card action (reuses PinToBoardSheet verbatim; the label
   // mirrors 'pageFacePin' — same verb, a second doorway to it).
-  | 'boardHomeLabelShelf' | 'shelfBoardEmpty'
+  | 'boardHomeLabelShelf' | 'shelfBoardEmpty' | 'trashBoardEmpty'
   // B2 S5 gave the Board's Add flow "Existing page…" beside FX6's New page
   // card. (The Page pop-out's own "New Journal Entry" action, added here by
   // B2 S5, was RETIRED by FX15 S3 — dead SV6 vocabulary; see CascadePanels.)

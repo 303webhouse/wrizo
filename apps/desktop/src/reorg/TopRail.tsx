@@ -474,7 +474,7 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
   const [navRef, fit] = useCrumbFit();
   const latest = getJournalEntry(entry.id) ?? entry;
   const docs = boardDocs(latest);
-  const notesBoard = getSystemKind(latest) === 'notes';   // Notes serves no Doc: no "no page yet", nothing to connect
+  const ownPlace = !!getSystemKind(latest);   // Notes, the Trash and the Shelf serve no Doc: no "no page yet", nothing to connect
   const place = !docs.length ? t('reorgTopPlaceNoDoc') : docs.length === 1 ? fill(t('reorgTopPlaceOne'), { name: docs[0].name || t('reorgUntitled') }) : fill(t('reorgTopPlaceMany'), { n: docs.length });
   // BACK (§3b item 3, split/fullTrip.ts): this Board opened from Full Screen beside a page; Back returns to that page, which puts its split, scroll and
   // caret back. Reached any other way, the Board shows no Back.
@@ -487,11 +487,11 @@ function BoardTop({ entry, views, boardName, boardAfter, boardChip }: Pick<TopRa
         <Sep glyph={own ? '▸' : undefined} />
         <span className="reorg-top-name reorg-top-board" data-top-name="board" data-editable="true">{boardName}</span>
         {boardChip}
-        {!notesBoard && <Sep glyph={own ? '//' : undefined} />}
-        {!notesBoard && <span className="reorg-top-place" data-top-place>{place}</span>}
+        {!ownPlace && <Sep glyph={own ? '//' : undefined} />}
+        {!ownPlace && <span className="reorg-top-place" data-top-place>{place}</span>}
         {boardAfter}
       </nav>
-      {!notesBoard && <span className="reorg-top-connect-wrap">
+      {!ownPlace && <span className="reorg-top-connect-wrap">
         <button type="button" className={`reorg-top-connect${docs.length ? ' is-icon' : ''}`} data-top-connect aria-expanded={connecting}
           aria-label={docs.length ? t('reorgTopConnect') : undefined} title={docs.length ? t('reorgTopConnectAnother') : undefined}
           onClick={() => setConnecting((v) => !v)}>

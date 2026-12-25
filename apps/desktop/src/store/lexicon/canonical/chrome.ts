@@ -2776,6 +2776,7 @@ export const CANONICAL_CHROME = {
   boardHomeLabelTrash: 'Trash',
   boardHomeLabelShelf: 'Shelf',
   shelfBoardEmpty: 'Nothing waiting.',
+  trashBoardEmpty: 'What you delete waits here.',   // the Trash's one quiet line (the menus, piece P)
   // opens the same ExistingPagePicker as beginConnectPage: one act, one name [deskLexicon §55]
   boardAddExistingPage: '+ Filed Pages',
   placesTitle: 'Places',
