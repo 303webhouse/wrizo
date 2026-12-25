@@ -242,7 +242,8 @@ await step('P1 the phone, signed out', async () => {
   await phone.goto('/m/');
   await phone.shot('front-signed-out');
   await phone.press({ sel: '.mc-signin a' }, 500);
-  await until(phone, has('.wz-popout input[name=email]'), 30000); await sleep(1200);
+  await until(phone, has('.wz-popout input[name=email]'), 30000);
+  await until(phone, `!document.querySelector('.wz-splash')`, 40000); await sleep(2500);
   await phone.shot('signin-box');
   await signIn(phone);
   await until(phone, `location.pathname === '/m/' && !!document.querySelector('[data-write]')`, 30000); await sleep(2000);
@@ -436,6 +437,15 @@ await step('C5 the computer: leave Free Write and look for the phone\'s marks', 
   log('   marks on the computer\'s page: ' + JSON.stringify(await pc.ev(`[...document.querySelectorAll('[class*="wz-mk-"]')].map((e) => e.textContent).slice(0, 6)`)));
   await pc.press({ text: 'Notes' }, 1800); await pc.shot('keeper-notes-menu');
   await pc.metrics(2560, 1250); await sleep(2500); await pc.shot('keeper-2560'); await pc.metrics(1366, 768);
+});
+
+await step('C6 the computer: the phone\'s drawing, top and foot', async () => {
+  await pc.ev(`location.hash = '#/journal'`); await sleep(1500);
+  await pc.press({ text: 'PAGES' }, 1800);
+  await pc.press({ text: 'A sketch', nth: 1 }, 3000);
+  if (!(await pc.ev(`!!document.querySelector('canvas')`))) log('   no canvas on the page');
+  await pc.shot('sketch-page-top');
+  await wheel(pc, 700, 450, 4000); await pc.shot('sketch-page-foot');
 });
 
 for (const d of [phone, pc]) await d.shot('end');
