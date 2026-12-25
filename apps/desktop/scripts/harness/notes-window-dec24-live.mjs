@@ -32,6 +32,7 @@ await withHarness(async (app) => {
   const shot = async (name) => { if (FRAMES) fs.writeFileSync(path.join(FRAMES, `${name}.png`), Buffer.from(await app.screenshot(), 'base64')); };
   const soft = async (expr, timeout = 12000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
   const press = async (sel, wait = 450) => {
+    const to = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`); if (to) { await app.mouseMove(to.x, to.y - 3); await sleep(60); await app.mouseMove(to.x, to.y); await sleep(200); }   // the pointer first (NOMAD, Dec 25): a menu faded by typing comes back when it moves
     const at = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); if (!r.width || !r.height) return null; const x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2); const hit = document.elementFromPoint(x, y); return hit && (hit === e || e.contains(hit)) ? { x, y } : null; })()`);
     if (!at) return false;
     await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y); await app.mouseUp(at.x, at.y); await sleep(wait);
@@ -169,7 +170,7 @@ await withHarness(async (app) => {
   ok('N10: with No AI on there is no door', !(await ev("!!document.querySelector('[data-mine-notes]')")) && !!(await ev("!!document.querySelector('[data-mine-new]')")), {});
 
   await boot({ theme: 'nomad' });
-  await openMine();
+  const nomadDoor = await openMine();
   await press('[data-mine-notes]', 900);
   await press('[data-notes-window] [data-pn-notes]', 300);
   await text(NOTES);
@@ -182,7 +183,7 @@ await withHarness(async (app) => {
   const nomadAfter = await edge();
   await shot('notes-nomad-touched-1366');
   const seenLine = (e) => e[0] === 'dashed' && !/^rgba\(\d+,\d+,\d+,0\)$|^transparent$/.test(e[1]);
-  ok('N11: in Nomad a proposed row has its dashed line over the fill, and loses it when she touches it', nomadBefore.length === 4 && nomadBefore.every(seenLine) && !seenLine(nomadAfter[1]) && nomadAfter.filter(seenLine).length === 3, { before: nomadBefore, after: nomadAfter });
+  ok('N11: in Nomad a proposed row has its dashed line over the fill, and loses it when she touches it', nomadBefore.length === 4 && nomadBefore.every(seenLine) && !seenLine(nomadAfter[1]) && nomadAfter.filter(seenLine).length === 3, { before: nomadBefore, after: nomadAfter, nomadDoor, menu: await ev("({ theme: document.documentElement.getAttribute('data-theme'), open: document.querySelector('.wz-tutor-panel')?.getAttribute('data-open'), tab: document.querySelector('[id^=wz-tutor-tab-][aria-selected=true]')?.id, list: !!document.querySelector('[data-plan-preset-list]'), mine: !!document.querySelector('[data-mine-notes]'), win: !!document.querySelector('[data-notes-window]') })"), w: await win() });
 }, process.env.WR_DIST ? { dist: path.resolve(process.env.WR_DIST) } : undefined);
 
 const passed = checks.filter((c) => c.pass).length;
