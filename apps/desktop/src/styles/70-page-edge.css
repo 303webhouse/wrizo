@@ -87,6 +87,8 @@
 :root:not(#_):not(#_) [data-edge='board'] .wz-tutor-dock-btn{ display:none; }   /* the dot at the head */
 :root:not(#_):not(#_) .wz-edge-right[data-lane]{ right:-39px; }
 :root:not(#_):not(#_) .wz-edge-right[data-lane] .wz-edge-btn{ width:38px; }
+:root:not(#_):not(#_) .wz-edge-left[data-lane]{ left:-39px; }
+:root:not(#_):not(#_) .wz-edge-left[data-lane] .wz-edge-btn{ width:38px; }
 @media (max-width:1599px){ :root:not(#_):not(#_) [data-edge='board']{ --wz-board-ink:320px; } }
 
 /* A CARD'S WINDOW: what opens its letters stands at the head, beside the × */

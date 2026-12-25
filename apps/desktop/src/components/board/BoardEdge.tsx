@@ -61,11 +61,12 @@ export function BoardEdge({ strip = true, lane = false, top, lineOn, drawOn, onC
   useLayoutEffect(() => { const stage = right.current?.closest('.desk-frame-stage'); stage?.setAttribute('data-board-edges', ''); return () => stage?.removeAttribute('data-board-edges'); }, []);
   return (
     <>
-      {strip && <div className={`${sq}wz-edge-left`} data-board-strip="" role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeTools')} style={{ top }} onKeyDown={along}>
+      {strip && <div className={`${sq}wz-edge-left`} data-board-strip="" data-lane={lane ? '' : undefined} role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeTools')} style={{ top }} onKeyDown={along}>
         <Square named={named} id="card" word="boardEdgeCard" onPress={onCard} drag={CARD_DRAG} />
-        <Square named={named} id="line" word="boardEdgeLine" on={lineOn} onPress={onLine} />
-        <Square named={named} id="draw" word="boardEdgeDraw" on={drawOn} onPress={onDraw} />
-        <Square named={named} id="picture" word="boardEdgePicture" onPress={onPicture} />
+        {/* Line, Draw and Picture are the canvas's own; a Card, a Page and a Preset are added from any view (to the end of its order) */}
+        {!lane && <><Square named={named} id="line" word="boardEdgeLine" on={lineOn} onPress={onLine} />
+          <Square named={named} id="draw" word="boardEdgeDraw" on={drawOn} onPress={onDraw} />
+          <Square named={named} id="picture" word="boardEdgePicture" onPress={onPicture} /></>}
         <Square named={named} id="page" word="boardEdgePage" onPress={onPage} />
         {onPreset && <Square named={named} id="preset" word="boardEdgePreset" onPress={onPreset} />}
       </div>}
