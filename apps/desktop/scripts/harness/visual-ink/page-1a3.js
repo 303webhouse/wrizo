@@ -156,7 +156,9 @@
     const out = [];
     const ok = (name, pass, detail) => out.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
     await v().openDrawer();
-    ok('B1: a Board\'s drawer has two tabs, its own and INK', tabs().length === 2 && tabs()[1] === 'ink', tabs());
+    // PARKED (INK, Dec 25: since the Edge a Board has no tab of its own; its one left menu is its Ink, behind Draw). As it stood, verbatim:
+    //> ok('B1: a Board\'s drawer has two tabs, its own and INK', tabs().length === 2 && tabs()[1] === 'ink', tabs());
+    ok('B1 [successor, Dec 25]: a Board has Draw on its edge and no tab of its own beside Ink', !!q('[data-board-edge="draw"]') && tabs().every((t) => t === 'ink'), tabs());
     await tab('ink');
     await until(() => !!q('.wz-ink-face') && !!q('.wz-board-ink-sheet'));
     await sleep(700);

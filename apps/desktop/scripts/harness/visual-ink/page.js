@@ -33,8 +33,7 @@
   //> const openDrawer = async () => { const g = q('.wz-sliver-grip'); if (g && g.getAttribute('aria-expanded') !== 'true') await click(g, 450); };
   const menuOpen = () => !!q('.wz-sliver-panel') && q('.wz-sliver-panel').getAttribute('data-open') === 'true';
   const openDrawer = async () => {
-    const draw = q('[data-board-edge="draw"]');
-    if (draw) { if (!menuOpen()) await click(draw, 450); return; }
+    if (q('[data-board-edge="draw"]')) return;   // a Board has no drawer of its own: its one left menu is its Ink, asked for by name
     const g = q('.wz-sliver-grip'); if (g && g.getAttribute('aria-expanded') !== 'true') await click(g, 450);
   };
   // (Arbor's classic drawer calls its text tab Format)
