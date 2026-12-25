@@ -1,0 +1,139 @@
+// THE MAP'S TOOLS IN A STRIP ON ITS LEFT EDGE (MAPS; the menus, piece I, Nick's yes Dec 25, 12:41 am; Fable's notes 1:15 am and 2:02 am). The real app, a real pointer, real keys.
+//   S1  a Map Board wears the strip in her order, beside the canvas and pressable; a plain Board has none
+//   S2  she comes in with an empty hand: nothing lit, no pen, the side menu shut, at 1366 and at 2560
+//   S3  one tool at a time: Shape brings its seven brushes; River its own column; Clear taken there stays in River; River again puts it down
+//   S4  Name takes the pen up to letter along a line, Pen the plain pen, Pen again puts it down
+//   S5  one Ruler: the strip's lays it, and the foot's is unseen
+//   S6  New Card makes a Card; A Page opens the list of her Pages
+//   S7  the die keeps chance only: no Terrain tab on a Map
+//   S8  with the Map in 3D, taking a brush lays it flat again
+//   S9  Rail Names off: a tip names a square on the keyboard's focus; on: each square wears its word
+// RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-tools-strip-dec25. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-tools-strip-dec25.mjs
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+const { withHarness } = await import('../runtime-verify.mjs');
+
+const OUT = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'map-tools-strip-dec25');
+fs.mkdirSync(OUT, { recursive: true });
+const J = (v) => JSON.stringify(v);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const checks = [];
+const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
+const ORDER = 'land,shape,river,place,road,border,name,pen,ruler,card,page';
+const tool = (t) => `[data-map-tool="${t}"]`;
+
+await withHarness(async (app) => {
+  const ev = (js) => app.evalJs(js);
+  const until = (cond, label, timeout = 15000) => app.waitFor(cond, { label, timeout }).then(() => true, () => false);
+  const shot = async (name) => fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
+  const rect = (sel) => ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { l: r.left, t: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom } : null; })()`);
+  const press = async (sel, wait = 800) => { const r = await rect(sel); if (!r) return false; const x = Math.round(r.l + r.w / 2), y = Math.round(r.t + r.h / 2); await app.mouseMove(x, y); await app.mouseDown(x, y); await app.mouseUp(x, y); await sleep(wait); return true; };
+  const state = () => ev(`(() => ({ tools: [...document.querySelectorAll('[data-map-tool]')].map((b) => b.dataset.mapTool).join(), lit: [...document.querySelectorAll('[data-map-tool][aria-pressed="true"]')].map((b) => b.dataset.mapTool).join(),
+    column: [...document.querySelectorAll('[data-draw-tool]')].map((b) => b.dataset.drawTool).join(), pen: document.querySelector('.wz-board-ink-sheet')?.dataset.ink === 'true', menu: document.querySelector('.wz-sliver')?.dataset.open ?? null }))()`);
+
+  const board = async (kind, { w = 1366, h = 768, land = false } = {}) => {
+    await app.emulateDpr(1, w, h);
+    await ev("location.hash = '#/'; null"); await sleep(300);
+    await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-tutor-disclosure-seen-version','5'); localStorage.setItem('wrizo-theme-prefs', ${J(J({ voice: 'serif', page: 'dark', fade: 'on' }))}); localStorage.setItem('wrizo-theme', 'machina'); history.replaceState(null, '', '/?reorg=1#/'); null`);
+    await ev('window.__was = 1; null');
+    await app.reload();
+    await until("!window.__was && document.readyState === 'complete' && typeof window.wrizoCreateProject === 'function' && !!localStorage.getItem('wz.owner')", 'a new document, signed in', 45000);
+    await ev(`(() => { const W = window, at = '2026-04-01T00:00:00.000Z'; const p = W.wrizoCreateProject('Salt Road');
+      W.wrizoCreateJournalPage({ id: 'ms-b', text: 'The Salt Road', pageType: 'board', projectId: p.id, origin: 'project', source: 'page', createdAt: at, boxes: [
+        { id: 'ms-meta', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, ${kind ? `boardKind: ${J(kind)}, ` : ''}updatedAt: at },
+        { id: 'ms-card', kind: 'text', text: 'Varn', x: 0.6, y: 0.1, w: 0.14, h: 0.05, z: 1 },
+      ] });
+      W.wrizoFlushNow(); return null; })()`);
+    await ev("location.hash = '#/page/ms-b'; null");
+    await until("!!document.querySelector('.board-box[data-box-id=\"ms-card\"]') && !document.querySelector('.wz-splash')", 'the Board');
+    await sleep(1500);
+  };
+
+  await board(null);
+  const plain = await state();
+  await board('map');
+  await until(`!!document.querySelector(${J(tool('land'))})`, 'the strip', 8000);
+  const map = await state();
+  const stands = await ev(`(() => { const wrap = document.querySelector('.board-canvas-wrap')?.getBoundingClientRect(); return [...document.querySelectorAll('[data-map-tool]')].map((b) => { const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { t: b.dataset.mapTool, ok: (hit === b || b.contains(hit)) && !!wrap && r.right <= wrap.left + 1 }; }).filter((x) => !x.ok).map((x) => x.t); })()`);
+  await shot('strip-1366');
+  ok('S1 a Map Board wears the strip in her order, beside the canvas and pressable; a plain Board none', plain.tools === '' && map.tools === ORDER && Array.isArray(stands) && stands.length === 0, { plain: plain.tools, map: map.tools, notStanding: stands });
+  await board('map', { w: 2560, h: 1250 });
+  const wide = await state();
+  ok('S2 she comes in with an empty hand: nothing lit, no pen, the side menu shut, at 1366 and at 2560', map.lit === '' && !map.pen && map.menu === 'false' && wide.lit === '' && !wide.pen && wide.menu === 'false', { at1366: [map.lit, map.pen, map.menu], at2560: [wide.lit, wide.pen, wide.menu] });
+
+  await board('map');
+  await press(tool('shape'), 1800);
+  const shape = await state();
+  await press(tool('river'), 1200);
+  const river = await state();
+  await press('[data-draw-tool=clear]', 900);
+  const cleared = await state();
+  await shot('river-clear-1366');
+  await press(tool('river'), 900);
+  const down = await state();
+  ok('S3 one tool at a time: Shape brings its seven; River its own column; Clear stays in River; River again puts it down', shape.lit === 'shape' && shape.column === 'land,water,raise,lower,woods,marsh,clear' && river.lit === 'river' && river.column === 'river,clear' && cleared.lit === 'river' && cleared.column === 'river,clear' && down.lit === '' && down.column === '', { shape, river, cleared, down });
+
+  const hand = () => ev("window.wrizoInkTool ? JSON.stringify(window.wrizoInkTool()) : document.querySelector('.wz-board-ink-sheet')?.dataset.form ?? null");
+  await press(tool('name'), 1500);
+  const name = await state(), nameHand = await hand();
+  await press(tool('pen'), 1200);
+  const pen = await state();
+  await press(tool('pen'), 900);
+  const away = await state();
+  ok('S4 Name takes the pen up to letter along a line, Pen the plain pen, Pen again puts it down', name.lit === 'name' && name.pen && pen.lit === 'pen' && pen.pen && away.lit === '' && !away.pen, { name: [name.lit, name.pen, nameHand], pen: [pen.lit, pen.pen], away: [away.lit, away.pen] });
+
+  await press(tool('ruler'), 900);
+  const ruled = await state();
+  const foot = await ev("(() => { const e = document.querySelector('[data-board-ruler]'); return e ? getComputedStyle(e).visibility : 'none'; })()");
+  const sheet = !!(await rect('[data-ruler-sheet]'));
+  await press(tool('ruler'), 900);
+  ok('S5 one Ruler: the strip\'s lays it, and the foot\'s is unseen', ruled.lit === 'ruler' && sheet && foot === 'hidden', { lit: ruled.lit, sheet, foot });
+
+  const cards = () => ev("document.querySelectorAll('.board-box').length");
+  const before = await cards();
+  await press(tool('card'), 1500);
+  const after = await cards();
+  await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(600);
+  await press(tool('page'), 1200);
+  const picker = !!(await rect('.board-sheet[role="dialog"]'));
+  await shot('a-page-1366');
+  ok('S6 New Card makes a Card; A Page opens the list of her Pages', after === before + 1 && picker, { before, after, picker });
+
+  await board('map');
+  await press('[data-dice-mark]', 900);
+  const die = await ev("({ tray: !!document.querySelector('[data-dice-tool]'), tools: [...document.querySelectorAll('[data-dice-tool]')].map((b) => b.dataset.diceTool) })");
+  ok('S7 the die keeps chance only: no Terrain tab on a Map', die.tray && !die.tools.includes('terrain'), die);
+
+  // a land, so that the foot has 2D and 3D: kept from the strip's Land
+  await board('map');
+  await press(tool('land'), 1800);
+  await until("!!document.querySelector('[data-terrain-keep]')", 'the five lands', 20000);
+  await press('[data-terrain-keep]', 1800);
+  if (await rect('[data-draw-close]')) await press('[data-draw-close]', 900);
+  await until("!!document.querySelector('[data-map-view=\"3d\"]')", '2D and 3D', 20000);
+  await press('[data-map-view="3d"]', 1800);
+  const three = await ev("document.querySelector('[data-map-view=\"3d\"]')?.getAttribute('aria-pressed')");
+  await press(tool('river'), 1800);
+  const flat = await ev("document.querySelector('[data-map-view=\"2d\"]')?.getAttribute('aria-pressed')");
+  await shot('flat-again-1366');
+  ok('S8 with the Map in 3D, taking a brush lays it flat again', three === 'true' && flat === 'true', { three, flat });
+
+  await board('map');
+  await ev("window.wrizoPrefs.set('railNames', { on: false }); null"); await sleep(600);
+  await ev(`(() => { document.querySelector(${J(tool('land'))})?.focus(); return null; })()`);
+  for (const type of ['keyDown', 'keyUp']) await app.cdp('Input.dispatchKeyEvent', { type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  await sleep(500);
+  const tip = await ev("({ focus: document.activeElement?.dataset?.mapTool ?? null, tip: document.querySelector('[data-ink-pop]')?.textContent ?? null, named: document.querySelector('[data-map-tools]')?.hasAttribute('data-named') })");
+  await ev("window.wrizoPrefs.set('railNames', { on: true }); null"); await sleep(900);
+  const words = await ev("({ named: document.querySelector('[data-map-tools]')?.hasAttribute('data-named'), words: [...document.querySelectorAll('[data-map-tool]')].map((b) => b.textContent.trim()), tips: document.querySelectorAll('[data-map-tool][data-tip]').length })");
+  await shot('named-1366');
+  await ev("window.wrizoPrefs.set('railNames', { on: false }); null");
+  ok('S9 Rail Names off: a tip names a square on the keyboard\'s focus; on: each square wears its word', tip.focus === 'shape' && tip.tip === 'Shape' && !tip.named && words.named && words.tips === 0 && words.words.join('|') === 'Land|Shape|River|Place|Road|Border|Name|Pen|Ruler|New Card|A Page', { tip, words });
+});
+
+for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);
+const fails = checks.filter((c) => !c.pass).length;
+console.log(fails || checks.length !== 9 ? `\nMAP-TOOLS-STRIP-DEC25 VERIFY: FAIL - ${fails}/${checks.length} failed` : `\nMAP-TOOLS-STRIP-DEC25 VERIFY: PASS (${checks.length} checks)`);
+process.exit(fails || checks.length !== 9 ? 1 : 0);

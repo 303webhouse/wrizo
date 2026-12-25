@@ -39,6 +39,8 @@ export interface MapHands {
   terrain: boolean; setTerrain: (open: boolean) => void;
   ink: boolean; setInk: (on: boolean) => void;
   newCard: () => void; addPage: () => void;
+  /** a Map seen in 3D goes back flat: a brush, a line, a name or the ruler is laid on the flat sheet */
+  flat: () => void;
 }
 const LINES: readonly string[] = ['river', 'road', 'border', 'place'];
 
@@ -57,6 +59,7 @@ export default function MapStrip({ area, noGround, noInk, board }: {
   // one tool in her hand at a time; the one in it, pressed again, is put down
   const onPick = (tool: MapTool, down: boolean) => {
     board.setTerrain(tool === 'land' && !down);
+    if (!down && tool !== 'land' && tool !== 'card' && tool !== 'page') board.flat();
     if (tool === 'card' || tool === 'page' || tool === 'land' || tool === 'name' || tool === 'pen') {   // these take no map tool: the pen is in hand only where she asks for it
       board.penWas.current = false;
       board.takeTool(null);
