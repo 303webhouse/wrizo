@@ -1,5 +1,5 @@
 // THE WALK'S MENDS (INK, Dec 25: one writer who draws and writes, from an empty account, no reload).
-//   W1  Free Write's microphone lies on no word count, in Arbor and Machina at 1366
+//   W1  Free Write's microphone lies on no word of the foot row, in the four looks at 1366
 //   W2  a person kept from the Silhouettes lands clear of the squares on the Board's edges
 //   W3  Trace Over says itself with a sign, and puts the pen in her hand, the picture dimmed
 //   W4  an open Sheet's tools stay where they are when her first stroke brings Undo and Redo
@@ -15,7 +15,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
-const EXPECTED = 5;
+const EXPECTED = 7;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = (app, code) => { return app.evalJs(code); };   // braced: the seam guard (item141) reads a helper from its own braces
 const one = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, String((e && e.message) || e).slice(0, 400)); } };
@@ -51,7 +51,7 @@ await withHarness(async (app) => {
   await app.waitFor("!!document.querySelector('.wz-arrival') && typeof window.wrizoCreateJournalPage === 'function'", { label: 'Desk' });
   await js(app, "window.wrizoCreateJournalPage({ id: 'wm-p', text: 'one two three four five six seven eight nine ten eleven twelve', source: 'page', origin: 'loose' }); window.wrizoCreateJournalPage({ id: 'wm-b', text: 'Sketch', pageType: 'board', boxes: [], strokes: [], createdAt: '2026-01-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); null");
 
-  for (const theme of ['plateau', 'machina']) {
+  for (const theme of ['plateau', 'machina', 'flux', 'nomad']) {
     await one(`W1 [${theme}]`, async () => {
       await js(app, `window.wrizoTheme.set('${theme}'); location.hash = '#/'; null`);
       await sleep(900);
@@ -60,8 +60,8 @@ await withHarness(async (app) => {
       await js(app, "(() => { const m = document.querySelector('.reorg-top [data-mode-key=\"freewrite\"], .desk-mode-tab[data-mode-key=\"freewrite\"]'); if (m && m.getAttribute('aria-pressed') !== 'true') m.click(); return null; })()");
       await sleep(1200);
       await app.mouseMove(700, 300); await sleep(2200);
-      const got = await js(app, "(() => { const b = document.querySelector('[data-dictate-button]'); if (!b) return { mic: null }; const r = (e) => { const x = e.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.top), Math.round(x.right), Math.round(x.bottom)]; }; const counts = [...document.querySelectorAll('body *')].filter((e) => !e.children.length && /\\b\\d[\\d,]* words?\\b/i.test(e.textContent || '') && e.getBoundingClientRect().width); const mic = r(b); const over = counts.filter((e) => { const c = r(e); return c[0] < mic[2] && mic[0] < c[2] && c[1] < mic[3] && mic[1] < c[3]; }).map((e) => (e.textContent || '').trim()); return { mic, counts: counts.length, over }; })()");
-      ok(`W1 [${theme}]: Free Write's microphone lies on no word count`, !!got.mic && got.counts > 0 && got.over.length === 0, got);
+      const got = await js(app, "(() => { const b = document.querySelector('[data-dictate-button]'); if (!b) return { mic: null }; const r = (e) => { const x = e.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.top), Math.round(x.right), Math.round(x.bottom)]; }; const words = [...document.querySelectorAll('.desk-frame-stage *, .desk-frame *')].filter((e) => !e.children.length && !e.closest('.wz-dictate') && (e.textContent || '').trim() && e.getBoundingClientRect().width && e.getBoundingClientRect().top > innerHeight - 140 && getComputedStyle(e).visibility !== 'hidden'); const mic = r(b); const over = words.filter((e) => { const c = r(e); return c[0] < mic[2] && mic[0] < c[2] && c[1] < mic[3] && mic[1] < c[3]; }).map((e) => (e.textContent || '').trim().slice(0, 20)); return { mic, words: words.length, over }; })()");
+      ok(`W1 [${theme}]: Free Write's microphone lies on no word of the foot row`, !!got.mic && got.words > 0 && got.over.length === 0, got);
     });
   }
 
