@@ -17,16 +17,19 @@ const CARD = '.wz-theme-card-nomad';
 const READ = (scope) => `(() => {
   const root = document.querySelector(${JSON.stringify(scope)}); const card = root?.querySelector('${CARD}'); if (!card) return null;
   const box = (e) => { const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; };
-  const art = [...card.querySelectorAll('.wz-nomad-braid')].find((s) => getComputedStyle(s).display !== 'none') ?? null, word = card.querySelector('.wz-theme-wm-nomad'), plate = card.querySelector('.wz-theme-plate'), start = card.querySelector('.wz-chooser-start');
-  const drawn = art ? [...art.querySelectorAll('.gl, .go, .ch')].map((e) => e.getBoundingClientRect()) : [];
+  const art = [...card.querySelectorAll('.wz-nomad-braid, .wz-nomad-plate')].find((s) => getComputedStyle(s).display !== 'none') ?? null, word = card.querySelector('.wz-theme-wm-nomad'), plate = card.querySelector('.wz-theme-plate'), start = card.querySelector('.wz-chooser-start');
+  const drawn = art ? [...art.querySelectorAll('.gl, .go, .ch, rect, path')].map((e) => e.getBoundingClientRect()) : [];
   const ink = drawn.length ? { t: Math.round(Math.min(...drawn.map((r) => r.top))), b: Math.round(Math.max(...drawn.map((r) => r.bottom))) } : null;
   return { card: box(card), art: art ? box(art) : null, ink, word: box(word), start: start && getComputedStyle(start).display !== 'none' && getComputedStyle(start).visibility !== 'hidden' ? box(start) : null,
     glyphs: art ? [...art.querySelectorAll('g.gl')].filter((g) => g.getBoundingClientRect().width > 3).length : 0, nearest: art ? Math.round(art.querySelector('g.gl')?.getBoundingClientRect().height ?? 0) : 0, tone: card.getAttribute('data-tone'), pressed: card.getAttribute('aria-pressed'),
-    ground: getComputedStyle(plate).backgroundColor, wordInk: getComputedStyle(word).color, route: art ? getComputedStyle(art.querySelector('.go')).stroke : '',
-    elsewhere: [...document.querySelectorAll('.wz-theme-card:not(${CARD})')].filter((c) => c.querySelector('.wz-nomad-braid')).length };
+    ground: getComputedStyle(plate).backgroundColor, wordInk: getComputedStyle(word).color, route: art?.querySelector('.go') ? getComputedStyle(art.querySelector('.go')).stroke : '', land: !!art?.matches('.wz-nomad-plate'), stars: art?.querySelector('.stars') && getComputedStyle(art.querySelector('.stars')).display !== 'none' ? art.querySelectorAll('.stars circle').length : 0,
+    elsewhere: [...document.querySelectorAll('.wz-theme-card:not(${CARD})')].filter((c) => c.querySelector('.wz-nomad-braid, .wz-nomad-plate')).length };
 })()`;
 // the drawing stands inside its card and wholly under the name (the glyphs and channels as drawn, not just the svg's box)
 const placed = (s) => !!s && !!s.art && !!s.ink && s.art.l >= s.card.l - 1 && s.art.r <= s.card.r + 1 && s.art.b <= s.card.b + 1 && s.ink.t >= s.word.b - 2 && s.ink.b <= s.card.b && s.glyphs === 5;
+
+// the new tile: the land fills its card from side to side and stands on its foot, inside it
+const laid = (s) => !!s && s.land && !!s.art && s.art.w >= s.card.w - 4 && s.art.l >= s.card.l - 1 && s.art.r <= s.card.r + 1 && s.art.t >= s.card.t - 1 && s.art.b <= s.card.b + 1 && s.glyphs === 0;
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -57,17 +60,24 @@ await withHarness(async (app) => {
   await part('V1-V4', async () => {
     await open({ theme: 'machina', room: 'dark' });
     const night = await ev(READ('.wz-theme-cards'));
-    ok('V1 in the theme list the drawing is inside Nomad\'s tile, under its name, with five glyphs, and on no other tile', placed(night) && night.nearest >= 9 && night.elsewhere === 0, JSON.stringify(night));
+    // PARKED, NOT DELETED (Fable, Dec 25, 9:37 am: Nomad's tile is the land itself, with no path and no glyph; the old drawing stands behind ?land=0). It stood as
+    //> ok('V1 in the theme list the drawing is inside Nomad\'s tile, under its name, with five glyphs, and on no other tile', placed(night) && night.nearest >= 9 && night.elsewhere === 0, JSON.stringify(night));
+    ok('V1b [successor] in the theme list Nomad\'s tile is its land, side to side, with six stars by night, and no other tile has any of it', laid(night) && night.stars === 6 && night.elsewhere === 0, JSON.stringify(night));
     await ev("document.documentElement.setAttribute('data-room','light')"); await sleep(700);
     const day = await ev(READ('.wz-theme-cards'));
-    ok('V2 the tile wears the room: Nomad\'s night ground and ink, and its day ones; the route is orange in both',
-      night?.tone === 'dark' && night.ground === 'rgb(20, 7, 8)' && night.wordInk === 'rgb(240, 233, 214)' && day?.tone === 'light' && day.ground === 'rgb(245, 244, 230)' && day.wordInk === 'rgb(31, 36, 21)'
-        && night.route === 'rgb(255, 152, 0)' && day.route === night.route && placed(day), JSON.stringify({ night: [night?.tone, night?.ground, night?.wordInk], day: [day?.tone, day?.ground, day?.wordInk], route: day?.route }));
+    // PARKED, NOT DELETED (Fable, Dec 25, 9:37 am: Nomad's tile is the land itself, with no path and no glyph; the old drawing stands behind ?land=0). It stood as
+    //> ok('V2 the tile wears the room: Nomad\'s night ground and ink, and its day ones; the route is orange in both',
+    //> night?.tone === 'dark' && night.ground === 'rgb(20, 7, 8)' && night.wordInk === 'rgb(240, 233, 214)' && day?.tone === 'light' && day.ground === 'rgb(245, 244, 230)' && day.wordInk === 'rgb(31, 36, 21)'
+    //> && night.route === 'rgb(255, 152, 0)' && day.route === night.route && placed(day), JSON.stringify({ night: [night?.tone, night?.ground, night?.wordInk], day: [day?.tone, day?.ground, day?.wordInk], route: day?.route }));
+    ok('V2b [successor] the tile wears the room: Nomad\'s night ground and ink with its stars, and its day ones with none',
+      night?.tone === 'dark' && night.ground === 'rgb(20, 7, 8)' && night.wordInk === 'rgb(240, 233, 214)' && day?.tone === 'light' && day.ground === 'rgb(245, 244, 230)' && day.wordInk === 'rgb(31, 36, 21)' && laid(day) && day.stars === 0, JSON.stringify({ night, day }));
 
     // V4 (before the press, which closes nothing but changes the theme): the pop-out narrowed to the rail's smallest room
     await ev("document.querySelector('.wz-theme-cards').closest('.wz-cascade-panel').style.setProperty('width','214px','important')"); await sleep(600);
     const narrow = await ev(READ('.wz-theme-cards'));
-    ok('V4 in a narrow pop-out the drawing keeps its own strip under the name', placed(narrow) && narrow.card.h <= 90, JSON.stringify(narrow));
+    // PARKED, NOT DELETED (Fable, Dec 25, 9:37 am: Nomad's tile is the land itself, with no path and no glyph; the old drawing stands behind ?land=0). It stood as
+    //> ok('V4 in a narrow pop-out the drawing keeps its own strip under the name', placed(narrow) && narrow.card.h <= 90, JSON.stringify(narrow));
+    ok('V4b [successor] in a narrow pop-out the land fills the short card too', laid(narrow) && narrow.card.h <= 90, JSON.stringify(narrow));
     await ev("document.querySelector('.wz-theme-cards').closest('.wz-cascade-panel').style.removeProperty('width')"); await sleep(600);
 
     const at = await ev(`(() => { const c = document.querySelector('.wz-theme-cards ${CARD}'); c.scrollIntoView({ block: 'nearest' }); const r = c.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height * 0.7; const hit = document.elementFromPoint(x, y); return hit && c.contains(hit) ? { x, y } : null; })()`);
@@ -105,8 +115,11 @@ await withHarness(async (app) => {
     if (!(await soft("!!document.querySelector('[data-theme-chooser]')"))) throw new Error('the chooser did not open');
     await sleep(900);
     const c = await ev(READ('[data-theme-chooser]'));
-    ok('V5 in the first-open chooser the drawing is under the name and clear of the start line, in the day',
-      placed(c) && c.tone === 'light' && c.ground === 'rgb(245, 244, 230)' && !!c.start && c.ink.b <= c.start.t + 1, JSON.stringify(c));
+    // PARKED, NOT DELETED (Fable, Dec 25, 9:37 am: Nomad's tile is the land itself, with no path and no glyph; the old drawing stands behind ?land=0). It stood as
+    //> ok('V5 in the first-open chooser the drawing is under the name and clear of the start line, in the day',
+    //> placed(c) && c.tone === 'light' && c.ground === 'rgb(245, 244, 230)' && !!c.start && c.ink.b <= c.start.t + 1, JSON.stringify(c));
+    ok('V5b [successor] in the first-open chooser the land stands on the start line, not under it, in the day',
+      laid(c) && c.tone === 'light' && c.ground === 'rgb(245, 244, 230)' && !!c.start && c.art.b <= c.start.t + 1, JSON.stringify(c));
     await app.cdp('Emulation.setEmulatedMedia', { features: [] });
   });
 
