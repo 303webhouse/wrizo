@@ -4483,3 +4483,5 @@ pageActTrashAskParts=Send “{name}” and its {n} Sections to the Trash?
 # GONE Dec 25 (INK): People in 3D left the app, and its 184 words with it. They were added after the base, so the --gone files (held to the base) cannot name them: they are only taken out of this list.
 castRenamePlaces={n} places in this story.
 castRenamePlaceOne=1 place in this story.
+# THE EDGE (NOMAD, Dec 25; piece A): the marked tab at rest, with names on the icons.
+edgeTools=Tools

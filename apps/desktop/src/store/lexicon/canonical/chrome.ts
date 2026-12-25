@@ -804,6 +804,7 @@ export const CANONICAL_CHROME = {
   pinIconBulb: 'Bulb',
   // THE REORG'S BACK MENU (behind ?reorg=1 in Machina): the first tab's word and the tab row's accessible name
   reorgBackPlan: 'Plan',
+  edgeTools: 'Tools',   // names on the icons: the marked tab at rest on the Page's left edge (reorg/edge/PageEdge.tsx)
   reorgBackTabsLabel: 'Plan, assets and feedback',
   reorgBackExport: 'Before You Export',
   reorgBxLabel: 'Before you export: what to look at first',

@@ -38,9 +38,12 @@ interface Props<T extends string> {
   label: string;
   /** Prefix for the tab ids, so a panel can name the tab that labels it. */
   idPrefix: string;
+  /** THE EDGE (reorg/edge/PageEdge.tsx): the row stands as icons on the Page's edge. `marks` draws one before the tab's word; `onPress` takes a press, which there also opens and shuts the menu. */
+  marks?: (id: T) => ReactNode;
+  onPress?: (id: T) => void;
 }
 
-export function DrawerTabs<T extends string>({ items, notes, value, onChange, label, idPrefix }: Props<T>) {
+export function DrawerTabs<T extends string>({ items, notes, value, onChange, label, idPrefix, marks, onPress }: Props<T>) {
   const refs = useRef(new Map<T, HTMLButtonElement>());
   const ids = items.filter(i => !i.locked).map(i => i.id);
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -54,7 +57,7 @@ export function DrawerTabs<T extends string>({ items, notes, value, onChange, la
   const hasNotes = !!notes && items.some(it => notes[it.id] != null);
   return (
     <div className="wz-drawer-tabbar">
-    <div className="wz-drawer-tabs" role="tablist" aria-label={label} data-long={items.length < 4 && items.some((i) => typeof i.label === 'string' && i.label.length > 10) ? '' : undefined} onKeyDown={onKeyDown}>
+    <div className="wz-drawer-tabs" role="tablist" aria-label={label} aria-orientation={marks ? 'vertical' : undefined} data-long={items.length < 4 && items.some((i) => typeof i.label === 'string' && i.label.length > 10) ? '' : undefined} onKeyDown={onKeyDown}>
       {items.map(it => (
         <button
           key={it.id}
@@ -72,9 +75,9 @@ export function DrawerTabs<T extends string>({ items, notes, value, onChange, la
           tabIndex={value === it.id ? 0 : -1}
           data-on={value === it.id ? 'true' : 'false'}
           {...(it.disabled ? { 'data-disabled': 'true', 'aria-disabled': true, title: it.title } : {})}
-          onClick={() => { if (!it.locked && !it.disabled) onChange(it.id); }}
+          onClick={() => { if (!it.locked && !it.disabled) (onPress ?? onChange)(it.id); }}
         >
-          {it.label}
+          {marks ? <><span className="wz-pe-mark" aria-hidden="true">{marks(it.id)}</span><span className="wz-pe-name">{it.label}</span></> : it.label}
         </button>
       ))}
     </div>

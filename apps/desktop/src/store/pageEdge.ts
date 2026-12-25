@@ -1,0 +1,34 @@
+// THE EDGE'S SIZES (piece A of the menu build brief; Fable, Dec 25, 1:58 am). Three icons a side stand on the Page's edges, and an open menu stands beyond them, away from the Page. The lane between the Page and an open
+// menu is therefore the icons' own width; it was the old handle's 16. Everything that gives a menu its room asks here: components/DeskFrame.tsx (a Page), store/scriptYield.ts (a script), components/Tutor.tsx (the Back menu).
+// Squares of 46, 36 below a window of 1600, 44 for a finger; with names on the icons 72 by 66, 56 by 50 below 1600: the Board's own squares (styles/69-board-edge.css). Nomad keeps its own ways in until it is drawn again.
+import { useSyncExternalStore } from 'react';
+import { reorgFor } from '../reorg/flag';
+import { railNamesOn } from '../reorg/railNames';
+import { subscribePrefs } from '../reorg/prefsSaved';
+
+export const HANDLE_LANE = 16;   // .wz-sliver-grip / .wz-tutor-grip as they were: the lane where the Edge does not stand
+export const edgeHere = (theme: string | null | undefined): boolean => theme !== 'nomad' && !!reorgFor(theme ?? null);
+const finger = (): boolean => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+
+/** One square, from the window's width, the names switch and the pointer. */
+export function edgeSquare(winW: number, named: boolean, coarse: boolean): { w: number; h: number } {
+  const small = winW > 0 && winW < 1600;
+  if (named) return small ? { w: 56, h: 50 } : { w: 72, h: 66 };
+  const side = small ? (coarse ? 44 : 36) : 46;
+  return { w: side, h: side };
+}
+const now = (): { w: number; h: number } => (typeof window === 'undefined' ? { w: 46, h: 46 } : edgeSquare(window.innerWidth, railNamesOn(), finger()));
+/** The lane between the Page and an open menu, in this theme. */
+export const menuLane = (theme: string | null | undefined): number => (edgeHere(theme) ? now().w : HANDLE_LANE);
+
+/** The menu last used on each side, for this sitting only (nothing is saved): a press on the marked tab opens it, on this Page or the next. The right side starts on Plan, as its mark says (Fable, Dec 25, 2:59 am); the left on Text. */
+const last: { left: string; right: string } = { left: 'text', right: 'plan' };
+export const lastMenu = (side: 'left' | 'right'): string => last[side];
+export function noteLastMenu(side: 'left' | 'right', id: string): void { last[side] = id; }
+
+const watch = (fn: () => void): (() => void) => { const off = subscribePrefs(fn); window.addEventListener('resize', fn); return () => { off(); window.removeEventListener('resize', fn); }; };
+export function useEdgeSquare(): { w: number; h: number } {
+  const key = useSyncExternalStore(watch, () => { const s = now(); return `${s.w} ${s.h}`; });
+  const [w, h] = key.split(' ').map(Number);
+  return { w, h };
+}

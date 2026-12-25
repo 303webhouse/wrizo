@@ -604,7 +604,7 @@ export const ONE_WORD_ROWS: Partial<Record<DeskTermId | Ahead, Row>> = {
   sectionsNewSet: { a: '＋ New Set', f: '＋ New Cartridge', m: '＋ New Folder' },
   reorgPubBack: 'Back to Writing',
   settingsPrivacy: 'Privacy Notice',
-  settingsRailNames: 'Rail Names',
+  settingsRailNames: 'Names on Icons',   // one switch for the rail, the Edge and a Board's strip (Fable, Dec 25; it read 'Rail Names')
   settingsFadeMenus: 'Fade the Menus While I Type',
   importPickTitle: 'Which project?',
   importPickNone: 'No projects yet — begin a project first.',

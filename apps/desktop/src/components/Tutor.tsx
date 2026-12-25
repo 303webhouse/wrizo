@@ -2,7 +2,7 @@ import { liveBoxes } from '../store/boxTombstones';
 import { StoryBible } from '../reorg/StoryBible';
 import { menuTypeOf } from '../reorg/docSettings';
 import { tabWordFor } from '../reorg/pageTypes';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useWriteQuiet, WIRE_PROMPT_EVENT } from '../flux3/jackIn';
 import { useNavigate } from 'react-router-dom';
@@ -26,6 +26,7 @@ import { useMonotonicWordCount } from './FirstRunGate';
 import { capTutorHistory } from '../store/tutorHistory';
 import { drawerArrow, setDrawerInert } from '../store/drawerShell';
 import { SideDrawer, type DrawerTabsConfig } from './SideDrawer';
+import type { DrawerTabItem } from './DrawerTabs';
 import { isArbor2 } from '../arbor2/flag';
 import { useTheme } from '../store/theme';
 import { DrawerNote } from './DrawerNote';
@@ -65,9 +66,12 @@ import { chromeK } from '../reorg/chromeScale';
 import { SprintFeedback } from '../reorg/backMenu/SprintFeedback';
 import { SearchMenu } from '../reorg/search/SearchMenu';
 import { SearchField } from '../reorg/search/SearchField';
-import { noteWasOpen, restoreAfterSearch, useSearch } from '../reorg/search/searchStore';
-import { requestOpen, noteClosed, registerDrawer, registerOpener } from '../store/menusDrawers';
+import { closeSearch, noteWasOpen, restoreAfterSearch, useSearch } from '../reorg/search/searchStore';
+import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpener } from '../store/menusDrawers';
 import { DRAWER_MIN, fadeLeftMs, menusOpenInward } from '../store/menusDrawers';
+import { edgeHere, lastMenu, menuLane, noteLastMenu, useEdgeSquare } from '../store/pageEdge';
+import { useRailNames } from '../reorg/railNames';
+import { EdgeHandleMark, PageEdge } from '../reorg/edge/PageEdge';
 import { onePanelAt } from '../store/pageScale';
 import { menuWidthFor } from '../store/sizeAt';
 import { getLinkDock, setLinkDock, useLinkDock } from '../store/linkDock';
@@ -539,9 +543,10 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       // #138: on a writing page at 1600 and narrower the page yields to the open drawer (DeskFrame), and the drawer takes ALL the room beside it, never over the page.
       // (Wider windows, the zoom, Boards and the other surfaces keep their older measure.)
       const beside = pageKind === 'prose' && onePanelAt(window.innerWidth) && !liveQuery('.mode-pagecol[data-zoom="true"]');
+      const tab = pageKind === 'board' ? TUTOR_TAB_PX : menuLane(document.documentElement.getAttribute('data-theme'));   // the Edge's icons stand between the Page and the menu (store/pageEdge.ts)
       if (beside || geoMargin >= DRAWER_MIN) {
-        const drawerW = beside ? Math.max(geoMargin, TUTOR_TAB_PX + DRAWER_MIN) : Math.min(geoMargin, TUTOR_TAB_PX + openW);
-        setPanelWidthPx(beside ? Math.floor(drawerW - TUTOR_TAB_PX) : Math.round(drawerW - TUTOR_TAB_PX));   // beside the page, never a rounded pixel onto it
+        const drawerW = beside ? Math.max(geoMargin, tab + DRAWER_MIN) : Math.min(geoMargin, tab + openW);
+        setPanelWidthPx(beside ? Math.floor(drawerW - tab) : Math.round(drawerW - tab));   // beside the page, never a rounded pixel onto it
         setPanelOffsetPx(wideMenus ? Math.round(stageMargin - drawerW) : Math.max(0, Math.round(geoMargin - drawerW)));   // S2a: past the stage's edge the panel runs out of its container by a negative margin
       } else {
         setPanelWidthPx(Math.round(openW));
@@ -594,8 +599,26 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // the disclosure modal no longer opens (its text sits behind a "?" by the Ask box); showDisclosure stays declared and is never set, so the guards that read it are dormant [Tutor §25]
   const handleGripClick = () => {
     if (docked) { if (linkDock) setLinkDock(entry.id, null); setDocked(false); return; } // reopening the grip while docked restores the panel; a docked reader is left with it [Tutor §26]
+    // THE EDGE: opened for the first time on this Page, it opens on the menu last used on this side, Plan to begin with (store/pageEdge.ts)
+    if (!open && !openedHere.current && back && edgeHere(tutorTheme) && !searching) setRightTab(lastMenu('right') as RightTab | 'plan' | 'export');
     setOpen((o) => !o);
   };
+  const openedHere = useRef(false);
+  useEffect(() => { if (!open || !back || searching) return; openedHere.current = true; noteLastMenu('right', rightTab); }, [open, back, searching, rightTab]);
+
+  // Ctrl + ] in every look, as Ctrl + [ opens and shuts the Front menu (Sliver.tsx; Fable, Dec 25: piece A); Nomad's own is nomad/keys.ts's
+  const byKey = useRef(handleGripClick);
+  byKey.current = handleGripClick;
+  useEffect(() => {
+    if (!edgeHere(tutorTheme)) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key !== ']' || e.altKey || e.shiftKey) return;
+      e.preventDefault();
+      if (!wired) byKey.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tutorTheme, wired]);
 
   const handleDockButton = () => {
     if (docked) { setDocked(false); setOpen(false); return; } // the docked panel's own explicit close
@@ -1044,6 +1067,30 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     label: rowName,
   };
 
+  // THE EDGE (reorg/edge/PageEdge.tsx; Fable, Dec 25): this menu's tabs stand as icons on the Page's right edge, in Machina, Arbor and Flux; a Board has its own strip
+  const edge = back && edgeHere(tutorTheme);
+  const square = useEdgeSquare();
+  const named = useRailNames();
+  const edgeVars = edge ? { '--wz-edge-w': `${square.w}px`, '--wz-edge-h': `${square.h}px`, ...(panelWidthPx != null ? { '--wz-back-w': `${panelWidthPx}px` } : {}) } as CSSProperties : undefined;
+  const edgePress = (id: string) => {
+    if (searching) { searchSeen.current = false; closeSearch(); setRightTab(id as RightTab | 'plan' | 'export'); setOpen(true); return; }   // Search lies over the menu: a press on an icon leaves it for that tab
+    if (open && !docked && rightTab === id) { setOpen(false); return; }
+    setRightTab(id as RightTab | 'plan' | 'export');
+    setOpen(true);
+  };
+  // openMenuAt (store/menusDrawers.ts): the row as it stands on this surface, at the tab asked for; a tab that is not here, or is locked, opens nothing
+  const rowNow = useRef<DrawerTabsConfig<string>>();
+  rowNow.current = ((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>;
+  const quietNow = useRef(wired);
+  quietNow.current = wired;
+  useEffect(() => registerTabOpener('tutor', (id) => {
+    const row = rowNow.current, item = row?.items.find((i) => i.id === id);
+    if (quietNow.current || !row || !item || item.disabled || item.locked) return false;
+    if (row.value !== id) row.onChange(id);
+    setOpen(true);
+    return true;
+  }), []);
+
   const marksCard = marksHere ? <MarksList t={t} entryId={entry.id} onGo={(id) => navigate(`/page/${id}`)} /> : null;
   // READ ALOUD (TRUST, Dec 24; reorg/ReadAloudMark.tsx): a loudspeaker at the head of Feedback on a Page in Draft or Revise (a screenplay: Table Read); it uses no AI, and is not offered on a Board
   const readCard = marksHere ? <ReadAloudMark key={entry.id} entryId={entry.id} script={pageKind === 'screenplay'} /> : null;
@@ -1058,7 +1105,8 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     <>
       {/* THE REORG'S SPLIT SCREEN (behind ?reorg=1; a prose page, and a screenplay since batch 3 item 18): an asset opened beside the page from the Assets tab; renders nothing until one is */}
       {back && splitOn && <SplitHost pageId={entry.id} />}
-      <div className={`desk-frame-tutor-anchor desk-frame-tutor-anchor--${pageKind} wz-tutor-zone`} data-back={back ? 'true' : undefined} style={gripLeftPx != null ? { left: `${gripLeftPx}px`, right: 'auto' } : undefined}>
+      <div className={`desk-frame-tutor-anchor desk-frame-tutor-anchor--${pageKind} wz-tutor-zone`} data-back={back ? 'true' : undefined} data-edge={edge ? '' : undefined} data-edge-tab={edge ? rightTab : undefined} style={edge ? edgeVars : gripLeftPx != null ? { left: `${gripLeftPx}px`, right: 'auto' } : undefined}>
+        {edge && <PageEdge side="right" items={rightTabs.items as DrawerTabItem<string>[]} value={rightTab} label={rightTabs.label} idPrefix="wz-tutor" open={open} named={named} onChange={(id) => setRightTab(id as RightTab | 'plan' | 'export')} onPress={edgePress} />}
         <button
           type="button"
           className="wz-tutor-grip"
@@ -1070,15 +1118,16 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           aria-label={open ? t('tutorClose') : t('tutorOpen')}
           title={open ? t('tutorClose') : t('tutorOpen')}
           onClick={handleGripClick}
+          tabIndex={edge && !open ? -1 : undefined}
         >
           {/* FX18 S1 (SV25): the RIGHT drawer mirrors the left. Closed → '›' (points right/
               outward); open → '‹' (points left/inward, toward the panel that slides out).
               The mirror of Sliver.tsx's left grip; that literal is left untouched. */}
-          <span className="wz-tutor-grip-glyph" aria-hidden="true">{drawerArrow('right', open)}</span>
+          <span className="wz-tutor-grip-glyph" aria-hidden="true">{edge ? <EdgeHandleMark side="right" open={open} word={named ? t('reorgBackPlan') : undefined} /> : drawerArrow('right', open)}</span>
         </button>
       </div>
 
-      <div className={`desk-frame-tutor-panel-anchor desk-frame-tutor-panel-anchor--${pageKind} wz-tutor-zone`} data-back={back ? 'true' : undefined}>
+      <div className={`desk-frame-tutor-panel-anchor desk-frame-tutor-panel-anchor--${pageKind} wz-tutor-zone`} data-back={back ? 'true' : undefined} data-edge={edge ? '' : undefined} data-edge-tab={edge ? rightTab : undefined} style={edgeVars}>
         <div className={stays && !docked ? 'wz-tutor-panel chrome-fade desk-dissolve' : 'wz-tutor-panel'} ref={(el) => setDrawerInert(el, !open)} aria-hidden={!open} data-open={open ? 'true' : 'false'} data-docked={docked ? 'true' : 'false'} data-back-tab={back ? rightTab : undefined} data-back-sprint={sprint ? 'true' : undefined} style={panelWidthPx != null ? { width: `${panelWidthPx}px`, maxWidth: `${panelWidthPx}px`, marginRight: `${panelOffsetPx}px` } : undefined}>
           {/* PHASE 1 - the sliding layer: the panel above is the clip and the scroller; <SideDrawer> is what slides in from behind the tab.
               No tab row yet (S3 adds TUTOR | the theme's links word). */}
@@ -1086,7 +1135,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {linkDock && docked ? <LinkDockReader dock={linkDock} onClose={closeLinkDock} /> : searching ? (
             <SearchMenu entry={entry} open={open} backWord={search.wasOpen ? ((l) => (typeof l === 'string' ? l : null))(rightTabs.items.find((i) => i.id === rightTab)?.label) : null} />
           ) : (
-          <SideDrawer side="right" idPrefix="wz-tutor" tabs={((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>}>
+          <SideDrawer side="right" idPrefix="wz-tutor" tabs={((back ? rightTabs : arborRightTabs) ?? rightTabs) as DrawerTabsConfig<string>} edge={edge ? {} : undefined}>
           {/* THE REORG'S SEARCH DOOR: a field atop every Back menu tab; a press turns the menu into the search menu (reorg/search/SearchField.tsx) */}
           {back && <SearchField from={rightTab === 'plan' ? 'plan' : rightTab === 'links' ? 'links' : 'tutor'} />}
           {/* A11Y AUDIT A8 — the reply announcement, visually hidden. Lives at
