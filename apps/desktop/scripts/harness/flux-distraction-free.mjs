@@ -138,6 +138,9 @@ try { await withHarness(async (app) => {
   const k1 = await cards();
   const run2 = await running();
   ok('BOARD the board layer moves with it off and stands still with it on; the cards are where they were; nothing of Flux is running', b0 === true && b1 === false && k1 === k0 && !!k0 && run2.length === 0, J({ off: b0, on: b1, same: k1 === k0, run2 }));
+  // SUPERSEDED (Dec 25, piece H (Fable, 1:15 and 4:00 am): a Board's views are words, its other views, its page door and its filter stand under More), verbatim:
+  //> const stackTab = await ev("(() => { const t = document.querySelector('[data-flux3-stack-tab]'); if (t) t.click(); return !!t; })()");
+  await ev("document.querySelector('[data-board-more]')?.click(); null"); await sleep(250);
   const stackTab = await ev("(() => { const t = document.querySelector('[data-flux3-stack-tab]'); if (t) t.click(); return !!t; })()");
   await sleep(150);
   const holo = await ev("(() => { const h = document.querySelector('.flux3-holo'); return h ? h.getAttribute('data-still') : 'none'; })()");
