@@ -73,10 +73,11 @@ await withHarness(async (app) => {
 
   await ev(`window.wrizoCreateJournalPage({ id: 'pb-named', text: 'The crossing', source: 'page', origin: 'project', projectId: ${J(doc)} }); window.wrizoFlushNow(); null`);
   const c = await boardOf('pb-named', 'the third Page');
+  const seat = await ev("(() => { const s = document.querySelector('[data-top-name=\"board\"]'); const b = s?.querySelector('button'); const r = (b || s)?.getBoundingClientRect(); const h = r ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null; const nav = s?.closest('nav'); return JSON.stringify({ html: s?.outerHTML.slice(0, 400), r: r && [r.left, r.top, r.width, r.height].map(Math.round), hit: h && (h.tagName + '.' + h.className), fit: nav?.getAttribute('data-fit') }); })()");
   await press('[data-top-name="board"] button', 'the Board\'s name', 500);
   await app.type('Ferry plan'); await app.key('Enter'); await sleep(900);
   const named = { stored: c.board ? await entry(c.board.id) : null, shown: await onBoard() };
-  ok('P6 a Board she has named keeps her name', named.stored?.text === 'Ferry plan' && named.shown.name === 'Ferry plan', named);
+  ok('P6 a Board she has named keeps her name', named.stored?.text === 'Ferry plan' && named.shown.name === 'Ferry plan', { named, seat });
 
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
