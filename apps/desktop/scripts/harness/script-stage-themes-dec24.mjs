@@ -111,10 +111,17 @@ await withHarness(async (app) => {
 
     await open(theme, 'blank');
     await sliver('parts');
-    await press('.wz-sliver [data-doc-kind]', 700);
-    const stage = await ev("[...document.querySelectorAll('.wz-sliver [data-preset-group=\"stage\"] [data-preset-pick]')].map((b) => b.textContent.trim())");
+    // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). As it stood:
+    //> await press('.wz-sliver [data-doc-kind]', 700);
+    await press('.wz-sliver [data-doc-menu-item="special"]', 500);
+    await press('[data-doc-menu] [data-doc-kind]', 600);
+    // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). As it stood:
+    //> const stage = await ev("[...document.querySelectorAll('.wz-sliver [data-preset-group=\"stage\"] [data-preset-pick]')].map((b) => b.textContent.trim())");
+    const stage = await ev("[...document.querySelectorAll('[data-doc-menu] [data-preset-group=\"stage\"] [data-preset-pick]')].map((b) => b.textContent.trim())");
     // and she can get to the last of them: the list scrolls where a panel is short (Nomad's)
-    const reached = await ev(`(() => { const b = document.querySelector('.wz-sliver [data-preset-pick="ten-minute-play"]'); if (!b) return false; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect();
+    // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). The script's first line as it stood, without its opening mark:
+    //> const reached = await ev( (() => { const b = document.querySelector('.wz-sliver [data-preset-pick="ten-minute-play"]'); if (!b) return false; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect();
+    const reached = await ev(`(() => { const b = document.querySelector('[data-doc-menu] [data-preset-pick="ten-minute-play"]'); if (!b) return false; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect();
       const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && (top === b || b.contains(top)); })()`);
     await sleep(600);
     ok(`P ${name}`, J(stage) === J(['Stage Play', 'One-Act Play', 'Ten-Minute Play']) && reached, { stage, reached });

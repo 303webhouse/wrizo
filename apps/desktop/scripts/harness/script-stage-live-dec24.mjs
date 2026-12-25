@@ -267,22 +267,31 @@ await withHarness(async (app) => {
     //> if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
     //> if (await ev("document.querySelector('#wz-sliver-tab-parts')?.getAttribute('aria-selected') !== 'true'")) await press('#wz-sliver-tab-parts', 600);
     await menuAt(app, 'left', 'parts', 600);
-    await press('.wz-sliver [data-doc-kind]', 600);
+    // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). As it stood:
+    //> await press('.wz-sliver [data-doc-kind]', 600);
+    await press('.wz-sliver [data-doc-menu-item="special"]', 500);
+    await press('[data-doc-menu] [data-doc-kind]', 600);
   };
   const plain = (name, template = null) => [name, 'page', template, null, 0, false];
   const ahead = [plain('Title Page', 'title'), plain('Characters'), plain('Setting')];
   const ids8 = await open({ at: 'blank' });
   await presetsOpen();
-  const groups = await ev("[...document.querySelectorAll('.wz-sliver [data-preset-group]')].map((g) => [g.dataset.presetGroup, [...g.querySelectorAll('[data-preset-pick]')].map((b) => b.textContent.trim())])");
+  // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). As it stood:
+  //> const groups = await ev("[...document.querySelectorAll('.wz-sliver [data-preset-group]')].map((g) => [g.dataset.presetGroup, [...g.querySelectorAll('[data-preset-pick]')].map((b) => b.textContent.trim())])");
+  const groups = await ev("[...document.querySelectorAll('[data-doc-menu] [data-preset-group]')].map((g) => [g.dataset.presetGroup, [...g.querySelectorAll('[data-preset-pick]')].map((b) => b.textContent.trim())])");
   await frame('stage-presets-menu-machina-2560');
-  await press('.wz-sliver [data-preset-pick="stage-play"]', 2500);
+  // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). As it stood:
+  //> await press('.wz-sliver [data-preset-pick="stage-play"]', 2500);
+  await press('[data-doc-menu] [data-preset-pick="stage-play"]', 2500);
   const stageDoc = await docOf(ids8.blank);
   const headStage = await furniture();
   const wordsStage = await elementWords();
   await frame('stage-preset-machina-2560');
   const ids1 = await open({ at: 'one' });
   await presetsOpen();
-  await press('.wz-sliver [data-preset-pick="one-act-play"]', 3500);
+  // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu). As it stood:
+  //> await press('.wz-sliver [data-preset-pick="one-act-play"]', 3500);
+  await press('[data-doc-menu] [data-preset-pick="one-act-play"]', 3500);
   const oneDoc = await docOf(ids1.one);
   const headOne = await furniture();
   await caretAtEndOf(0);
@@ -314,7 +323,9 @@ await withHarness(async (app) => {
   await open({ at: 'a1' });
   const onPlay = await structures();
   await frame('stage-structures-list-machina-2560');
-  await press('[data-back-plan] [data-plan-preset="tenminute"]', 1800);
+  // SUPERSEDED (PRESETS-B, Dec 25: the list hangs from the menu’s head now). As it stood:
+  //> await press('[data-back-plan] [data-plan-preset="tenminute"]', 1800);
+  await press('.wz-tutor-panel [data-plan-preset="tenminute"]', 1800);
   const planText = await ev("(document.querySelector('[data-back-plan]')?.innerText || '').replace(/\\s+/g, ' ')");
   await frame('stage-structure-machina-2560');
   await open({ at: 'solo' });

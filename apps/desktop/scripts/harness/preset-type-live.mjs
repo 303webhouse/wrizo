@@ -69,8 +69,10 @@ await withHarness(async (app) => {
     // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
     //> await press('.wz-sliver [data-reorg-parts] [data-doc-kind]', 500);
     await press('.wz-sliver [data-doc-menu-item="special"]', 400);
-    await press('.wz-sliver [data-doc-kind]', 500);
-    await press('[data-doc-menu] [data-doc-menu-item="presets"]', 600);
+    // SUPERSEDED (PRESETS-B, Dec 25: From a Preset stands at the foot of the Sections' ▾ list, which may hang outside the menu; it opens its presets itself, there is no second item). As they stood:
+    //> await press('.wz-sliver [data-doc-kind]', 500);
+    //> await press('[data-doc-menu] [data-doc-menu-item="presets"]', 600);
+    await press('[data-doc-menu] [data-doc-kind]', 600);
     return press(`[data-doc-menu] [data-preset-pick=${J(id)}]`, 1500);
   };
 

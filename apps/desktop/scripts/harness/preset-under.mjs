@@ -10,6 +10,7 @@ const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 process.env.WS_PLACE = '1'; process.env.WS_REORG = '1';   // the app as it ships: the harness keeps the old layout for a file that does not ask
+process.env.WS_ARBOR2 = 'default';   // PRESETS-B, Dec 25: Arbor read as she gets it: in its old look a Board has neither the squares on its edges nor a Tools handle
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const WANT = 8;
