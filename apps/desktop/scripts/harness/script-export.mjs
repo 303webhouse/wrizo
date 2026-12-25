@@ -59,8 +59,11 @@ await withHarness(async (app) => {
     // const pressed = tab && await press(sel);
     // The same file the new way: Publish's one Export, then the way's own arrow.
     const arrow = `[data-export-quick="${sel.replace('.publish-', '')}"]`;
-    await app.waitFor("!!document.querySelector('.sprint-modal [data-script-export]')", { label: 'Publish', timeout: 4000 }).catch(() => {});
-    const opened = tab && await press('.sprint-modal [data-script-export]');
+    // SUPERSEDED (EXPORT; Fable, Dec 25, the way out: Publish opens the window straight), the old lines verbatim:
+    // await app.waitFor("!!document.querySelector('.sprint-modal [data-script-export]')", { label: 'Publish', timeout: 4000 }).catch(() => {});
+    // const opened = tab && await press('.sprint-modal [data-script-export]');
+    await app.waitFor("!!document.querySelector('[data-export-window]')", { label: 'the window from Publish', timeout: 8000 }).catch(() => {});
+    const opened = tab && await app.evalJs("!!document.querySelector('[data-export-window]')");
     await app.waitFor(`!!document.querySelector(${q(arrow)})`, { label: arrow, timeout: 8000 }).catch(() => {});
     const pressed = opened && await press(arrow);
     let file = null;
@@ -123,13 +126,15 @@ await withHarness(async (app) => {
   // await sleep(200);
   // const at = (label) => (buttons || []).indexOf(label);
   // ok('BTN: Publish has "Fountain" and "Final Draft (.fdx)" beside the PDF', at('Fountain') > -1 && at('Final Draft (.fdx)') === at('Fountain') + 1 && at('Fountain') > at('PDF, Whole Script'), buttons);
-  await app.waitFor("!!document.querySelector('.sprint-modal [data-script-export]')", { label: 'Publish', timeout: 4000 }).catch(() => {});
-  await press('.sprint-modal [data-script-export]');
+  // SUPERSEDED (EXPORT; Fable, Dec 25, the way out), the old lines verbatim:
+  // await app.waitFor("!!document.querySelector('.sprint-modal [data-script-export]')", { label: 'Publish', timeout: 4000 }).catch(() => {});
+  // await press('.sprint-modal [data-script-export]');
   await app.waitFor("!!document.querySelector('[data-export-quick=\"fdx\"]')", { label: 'the Export window', timeout: 8000 }).catch(() => {});
   const cards = await app.evalJs("[...document.querySelectorAll('[data-export-way] .wz-export-name')].map((b) => b.textContent.trim())");
   await app.evalJs("document.querySelector('[data-export-close]')?.click(); document.querySelector('.sprint-modal-backdrop')?.click(); null");
   await sleep(200);
-  ok('BTN-W: Publish has one Export, whose window offers Fountain and Final Draft beside the two PDFs', JSON.stringify(cards) === JSON.stringify(['PDF · This Page', 'PDF · Whole Script', 'Fountain', 'Final Draft']), cards);
+  // SUPERSEDED (EXPORT; Fable, Dec 25, the way out: Publish is the window itself), the old name verbatim: 'BTN-W: Publish has one Export, whose window offers Fountain and Final Draft beside the two PDFs'
+  ok('BTN-W: Publish opens the window, which offers Fountain and Final Draft beside the two PDFs', JSON.stringify(cards) === JSON.stringify(['PDF · This Page', 'PDF · Whole Script', 'Fountain', 'Final Draft']), cards);
 
   const ftn = await download('.publish-fountain');
   ok('FTN: one .fountain named for the Project: Title Page, every screenplay Section in order, no prose, her last words in it',

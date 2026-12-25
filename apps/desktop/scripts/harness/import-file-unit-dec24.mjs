@@ -448,5 +448,6 @@ await check('D21', async () => {
 });
 
 const passed = NAMES.filter((n) => checks.get(n)).length;
-console.log(`VERDICT ${passed === NAMES.length ? 'PASS' : 'FAIL'} ${passed}/${NAMES.length}`);
+// (Fable, Dec 25: the shape the suite reads, scripts/verdict-shapes.mjs)
+console.log(`IMPORT-FILE-UNIT VERIFY: ${passed === NAMES.length ? `PASS (${passed} checks)` : `FAIL - ${NAMES.length - passed}/${NAMES.length} failed`}`);
 process.exit(passed === NAMES.length ? 0 : 1);

@@ -4,7 +4,7 @@ import type { DeskTermId } from '../../store/lexicon/terms';
 // (twelve steps grouped under three acts), Three-Act Structure. Every heading and every prompt is a LEXICON key, never a string here. A prompt is guidance in grey under its heading, never her text; the Plan hides it once a Part
 // under that heading has words (planPresetOps.ts). A preset is a starting shape, not a rule: she can rename, drop, add and re-order every row.
 export interface PresetRow { depth: 0 | 1; title: DeskTermId; prompt?: DeskTermId }
-export type PlanPresetId = 'stasis' | 'hero' | 'three' | 'circle' | 'seven' | 'freytag' | 'beats' | 'scene' | 'toulmin' | 'rogerian' | 'oration' | 'cars' | 'imrad' | 'answer' | 'inverted' | 'mystery' | 'romance' | 'fantasy' | 'scifi' | 'thriller' | 'horror' | 'historical';
+export type PlanPresetId = 'stageplay' | 'oneact' | 'tenminute' | 'stasis' | 'hero' | 'three' | 'circle' | 'seven' | 'freytag' | 'beats' | 'scene' | 'toulmin' | 'rogerian' | 'oration' | 'cars' | 'imrad' | 'answer' | 'inverted' | 'mystery' | 'romance' | 'fantasy' | 'scifi' | 'thriller' | 'horror' | 'historical';
 export interface PlanPreset { id: PlanPresetId; name: DeskTermId; rows: PresetRow[]; set?: true }
 
 export const PLAN_PRESETS: PlanPreset[] = [
@@ -149,6 +149,18 @@ export const PLAN_PRESETS: PlanPreset[] = [
     { depth: 0, title: 'reorgPreInvertedNext', prompt: 'reorgPreInvertedNextP' },
     { depth: 0, title: 'reorgPreInvertedBackground', prompt: 'reorgPreInvertedBackgroundP' },
   ] },
+];
+
+// A STAGE PLAY'S STRUCTURES (SCRIPT; Fable, Dec 24, the next-wave-2 brief, section 4): offered on a play's own Structure tab alone, each question under its Section's name.
+const STAGE_HEAD: PresetRow[] = [
+  { depth: 0, title: 'planStageCharacters', prompt: 'planStageCharactersP' },
+  { depth: 0, title: 'planStageSetting', prompt: 'planStageSettingP' },
+];
+const scene = (title: DeskTermId): PresetRow => ({ depth: 1, title, prompt: 'planStageSceneP' });
+export const STAGE_PLANS: PlanPreset[] = [
+  { id: 'stageplay', name: 'planStagePlay', rows: [...STAGE_HEAD, { depth: 0, title: 'planStageActOne' }, scene('planStageScene1'), { depth: 0, title: 'planStageActTwo' }, scene('planStageScene1')] },
+  { id: 'oneact', name: 'planOneAct', rows: [...STAGE_HEAD, { depth: 0, title: 'planStageThePlay' }, scene('planStageScene1'), scene('planStageScene2'), scene('planStageScene3')] },
+  { id: 'tenminute', name: 'planTenMinute', rows: [{ depth: 0, title: 'planStageCharacters', prompt: 'planStageCharactersP' }, { depth: 0, title: 'planStageThePlay', prompt: 'planStageThePlayP' }] },
 ];
 
 // THE GENRE SETS (step 4 S4; mockup B7): a set is added into a Plan as ordinary rows, and the Plan wears one tag for it. Kept apart from PLAN_PRESETS: a set is not a structure, so the Guide, the front door and

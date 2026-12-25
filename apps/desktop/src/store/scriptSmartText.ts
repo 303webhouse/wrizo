@@ -1,4 +1,5 @@
-import type { ScriptEl } from '../types';
+import type { ScriptEl, ScriptElType } from '../types';
+import { upperFor, type ScriptForm } from './scriptMetrics';
 
 // S1 — smart conversions that happen WHILE typing (live), distinct from the
 // autocomplete popover. Pure/testable, no DOM.
@@ -24,6 +25,18 @@ export function withParentheses(text: string): string {
   if (opens && closes) return text;
   if (opens) return `${s})`;
   return closes && !s.includes('(') ? `(${s}` : `(${s})`;
+}
+
+// a play's At Rise (her pick, never the page's own): it says so, once, before her words
+export function withAtRise(text: string): string {
+  const s = text.trim();
+  return !s || /^at rise\b/i.test(s) ? text : `AT RISE: ${s}`;
+}
+// what a line becomes when it is left: a parenthetical wears its parentheses, and so does a play's direction; At Rise says so; capitals where its kind prints them
+export function commitText(t: ScriptElType, text: string, form?: ScriptForm): string {
+  let out = t === 'paren' || (form && t === 'action') ? withParentheses(text) : text;
+  if (form && t === 'shot') out = withAtRise(out);
+  return upperFor(t, form) ? out.toUpperCase() : out;
 }
 
 // SCRIPT batch 2, item 2 — the page furniture of a speech broken across a page: (MORE) under its last line on one page, and its cue with

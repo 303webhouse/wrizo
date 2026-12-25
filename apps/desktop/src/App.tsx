@@ -21,7 +21,7 @@ import { DeskRail } from './components/DeskRail';
 import { NewNoteBox } from './components/notes/NewNoteBox';
 import { JournalMoved } from './components/notes/JournalMoved';
 import { getOrCreateNotesBoard } from './store/notes';
-import { TagView } from './reorg/tags/TagView';
+import { comeByThemselves, later } from './components/later';
 import { NOTES_GATE } from './store/notesGate';
 import { CreateProject } from './pages/CreateProject';
 import { LegacyProjectRedirect } from './components/LegacyProjectRedirect';
@@ -55,6 +55,7 @@ import { createStartAsk } from './store/startAsk';
 import { IntakeShelfNote } from './components/IntakeShelfNote';
 import { NewBoardHost } from './reorg/boardKinds/NewBoardDialog';
 import { closeNewBoard } from './reorg/boardKinds/newBoardAsk';
+import { NewWindowHost } from './reorg/newWindow/NewWindow';
 import { setCurrentUser, getCurrentUser } from './store/currentUser';
 import { installBeforeUnloadGuard } from './store/beforeUnloadGuard';
 import { startSync, stopSync, syncForSignOut, clearLastSyncAt, getRejectedRecords, onSessionEnded } from './store/sync';
@@ -90,9 +91,11 @@ import { ProjectRoomHost } from './reorg/room/ProjectRoom';
 const WorldRoom = lazy(() => import('./reorg/world/WorldRoom'));
 const CharacterRoom = lazy(() => import('./reorg/character/CharacterRoom'));   // one person at full size (VISUAL-B)
 const ImportNotes = lazy(() => import('./pages/ImportNotes'));
+const TagView = later(6, () => import('./reorg/tags/TagView').then((m) => m.TagView));
 import { closeRoom } from './reorg/room/roomDoor';
 import { PLANS_GATE } from './store/plansGate';
 import { useSizeT } from './store/sizeT';
+import { FindOrDo } from './reorg/find/FindOrDo';
 
 // B1 S5 — the old Journal module surface (pages/Journal.tsx, the list/home
 // experience) RETIRES here, the same day its replacement ships
@@ -353,6 +356,8 @@ export function App() {
   useSizeT();   // --wz-t, the size tables' one rule (store/sizeAt.ts, styles/52-size-tokens.css)
   // installed once for the whole session (App.tsx mounts regardless of route or auth state), not tied to SyncIndicator's own mount, which renders in more than one place; see beforeUnloadGuard.ts for the reasoning and the Electron exclusion [App §3]
   useEffect(() => installBeforeUnloadGuard(), []);
+  // the parts that wait (the Board first) come by themselves once the page is up and quiet (components/later.tsx)
+  useEffect(() => comeByThemselves(), []);
 
   useEffect(() => {
     let active = true;
@@ -543,6 +548,7 @@ export function App() {
         {/* BOARD CONTEXT MENU: the one small menu and the one "Send to Trash?" dialog, mounted once - every surface asks for them through store/contextMenu.ts and store/deleteGate.ts */}
         <CoveredPop part="ctx" close={closeContextMenu}><ContextMenuHost /></CoveredPop>
         <CoveredPop part="delete" close={() => { resolveDelete(false); cancelPageAct(); }}><DeleteDialog /><PageActDialog /></CoveredPop>
+      <FindOrDo />
         {/* HELP BUTTONS: the one shared "?" sentence overlay, mounted once - every HelpButton asks for it through store/help.ts. An overlay beside the routes, never inside one: it cannot move or resize the page. */}
         <CoveredPop part="help" close={closeHelp}><HelpPop /></CoveredPop>
         {/* DELETE FOR GOOD: the in-app typed confirmation for the account-wide paths (change 1), and the quiet line when a page open here was
@@ -564,6 +570,8 @@ export function App() {
         <CoveredPop part="kept"><KeptWordsAsk user={authState === 'authed' ? getCurrentUser()?.id ?? null : null} />{INTAKE_GATE && <IntakeShelfNote />}</CoveredPop>
         {/* NEW BOARD (step 4 S1, behind ?plans=1): the one dialog its doors ask for */}
         {PLANS_GATE && <CoveredPop part="newboard" close={closeNewBoard}><NewBoardHost /></CoveredPop>}
+        {/* THE ONE WINDOW BEHIND EVERY + NEW (PRESETS-B; the menu review, piece F) */}
+        <NewWindowHost />
         {/* B10.1 - the stale-client banner: App level, every route and auth state; a portal, so it displaces nothing. */}
         <CoveredPop part="stale"><StaleClientBanner /></CoveredPop>
         <AppMain>

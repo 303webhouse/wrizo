@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { viewsFor } from '../store/walk';
@@ -36,7 +36,8 @@ export function ViewIcon({ view }: { view: BoardView }) {
   );
 }
 
-export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; chart?: boolean; web?: boolean; current: BoardView; onPick: (view: BoardView) => void }) {
+export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick, words }: { kind: BoardKind; deck: boolean; narrow: boolean; table?: boolean; chart?: boolean; web?: boolean; current: BoardView; onPick: (view: BoardView) => void;
+  /** the views as words, the daily ones in the row and the rest under More (the menu build brief, piece H); `extra` stands at the foot of More: the Board's own doors and its kind */ words?: { extra?: (close: () => void) => ReactNode } }) {
   const { t } = useDeskLexicon();
   // a drawing only (the button carries its name for a screen reader), laid over the room: it takes no press and moves nothing. Portalled to <body> so no strip can cut it.
   const [tip, setTip] = useState<{ text: string; left: number; top: number } | null>(null);
@@ -48,6 +49,32 @@ export function ShowAs({ kind, deck, narrow, table, chart, web, current, onPick 
   };
   const hideTip = () => setTip(null);
   const views: BoardView[] = [...viewsFor(kind, narrow, deck), ...(table ? ['table' as const] : []), ...(chart ? ['chart' as const] : []), ...(web ? ['web' as const] : [])];
+  // More's list hangs from the body (the top row's own layer is under the Board): where it stands is read from its button when it opens
+  const [more, setMore] = useState<{ left: number; top: number } | null>(null);
+  const moreBtn = useRef<HTMLButtonElement>(null), moreMenu = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!more) return;
+    const down = (e: PointerEvent) => { const n = e.target as Element; if (!moreMenu.current?.contains(n) && !moreBtn.current?.contains(n) && !n.closest?.('.wz-kind-menu')) setMore(null); };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('.wz-kind-menu')) { e.preventDefault(); e.stopPropagation(); setMore(null); moreBtn.current?.focus(); } };
+    window.addEventListener('pointerdown', down, true);
+    window.addEventListener('keydown', key, true);
+    return () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('keydown', key, true); };
+  }, [more]);
+  if (words) {
+    const front: BoardView[] = views.filter((v) => v === 'open' || v === 'storyboard' || v === 'chart'), rest = views.filter((v) => !front.includes(v));
+    const said = (v: BoardView) => t(v === 'open' ? 'boardViewCards' : v === 'chart' ? 'boardViewFamily' : WORD[v]);
+    const one = (v: BoardView) => (
+      <button key={v} type="button" className="show-as-btn board-mode-tab" data-board-mode-tab={v} data-view={v} aria-pressed={v === current} onClick={() => { setMore(null); onPick(v); }}><span className="show-as-word">{said(v)}</span></button>
+    );
+    return (
+      <div className="show-as wz-view-words" role="group" aria-label={t('showAsLabel')}>
+        {front.map(one)}
+        <button ref={moreBtn} type="button" className="show-as-btn board-mode-tab" data-board-more="" aria-haspopup="menu" aria-expanded={!!more} aria-pressed={rest.includes(current)}
+          onClick={() => { const r = moreBtn.current!.getBoundingClientRect(); setMore(more ? null : { left: Math.min(r.left, window.innerWidth - 232), top: r.bottom + 6 }); }}><span className="show-as-word">{t('boardViewMore')}</span></button>
+        {more && createPortal(<div ref={moreMenu} className="wz-view-words wz-view-menu" data-board-more-menu="" style={more}>{rest.map(one)}{words.extra && <div className="wz-view-extra">{words.extra(() => setMore(null))}</div>}</div>, document.body)}
+      </div>
+    );
+  }
   if (views.length < 2) return null;
   return (
     <div className="show-as" role="group" aria-label={t('showAsLabel')}>

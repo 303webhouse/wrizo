@@ -277,6 +277,9 @@ export const CANONICAL_SETTINGS = {
   keysAtWalkNote: 'In a walk’s note',
   keysAtPage: 'On a Page',
   keysAtPageOrScript: 'On a Page or a {script}',
+  // a part of the app that did not arrive when she pressed for it (components/later.tsx)
+  laterMissing: 'This part did not arrive. Check your connection.',
+  laterAgain: 'Try Again',
   keysAtDraft: 'In Draft',
   keysAtScript: 'In a {script}',
   keysAtOffer: 'While a name is offered',

@@ -1,0 +1,8 @@
+﻿STORAGE STEP 2 - train-storage2-4 59adf1c9ba06cf80b0b7036e0046902bc1f3e1bb (tree 81a329cd7ab9e16dc944a2c1b8a4961695f0845a)
+utc 2026-12-25 05:03:14
+branch train-storage2-4; HEAD = origin/train-storage2-4; live d2340dba5 is an ancestor; origin/main 2fa70ad7d; tracked tree clean
+diff vs live: apps/server, packages, lock file, package.json files: none. New env names: none.
+merge with main changes only box scripts and one check (fix/box-take-wx-dec24)
+local web bundle index-CB-xC_1p.js (= the hosted suite's for this sha); server build exit 0; smoke before 6/6
+reds read: boundary-dec3 W4 (Fable: ship over), item85c parked S2 (a parked copy of the old-key experiment; item-storage-s2 'BETWEEN THE BOOTS' is green)
+THERE IS NO WAY BACK to an older build after this one is live: only forward.

@@ -8,6 +8,7 @@
 //   R7  the ruler's button stands on the zoom's own row, at its right
 //   R8  the question is a panel of the room: its words read, it is 320 wide at 1366, and her line is brass while it is hers
 //   R9  in every theme, by day and by night, the button's mark stands 3 to 1 on its button and her line 3 to 1 on the sheet (Fable, Dec 23, 9:16 pm)
+//   R10 it stands clear of the Board's zoom in every theme (Fable, Dec 25)
 // RED on the tree without the build. Frames go to $RUNNER_TEMP/suite/map-ruler. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-ruler.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,7 +22,10 @@ const J = (v) => JSON.stringify(v);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
-const BUTTON = '[data-board-ruler] button';
+// PARKED (MAPS, Dec 25, the Map's strip; Fable, 1:15 am: one Ruler, the strip's), verbatim:
+//>const BUTTON = '[data-board-ruler] button';
+const BUTTON = '[data-map-tool="ruler"]';   // the foot's button is unseen where the strip has the Ruler
+const PEN = '[data-map-tool="pen"]';   // and a Map opens with the pen away: she takes it from the strip
 
 await withHarness(async (app) => {
   const ev = (js) => app.evalJs(js);
@@ -66,9 +70,13 @@ await withHarness(async (app) => {
 
   const pen = () => ev("document.querySelector('.wz-board-ink-sheet')?.dataset.ink ?? null");
   const tab = (name) => ev(`(() => { const b = [...document.querySelectorAll('button, [role="tab"]')].find((x) => x.textContent.trim().toLowerCase() === ${J(name)} && x.getBoundingClientRect().width); if (!b) return false; b.click(); return true; })()`);
+  await press(PEN);
   const before = await pen();
-  const zoom = await rect('.board-zoom[data-board-zoom]'), own = await rect('[data-board-ruler]');
-  ok('R7 the button stands on the zoom\'s own row, at its right', !!zoom && !!own && Math.abs(zoom.t - own.t) <= 2 && own.l >= zoom.l + zoom.w, { zoom, own });
+  // PARKED (MAPS, Dec 25, the Map's strip; Fable, 1:15 am: one Ruler, the strip's), verbatim:
+  //>const zoom = await rect('.board-zoom[data-board-zoom]'), own = await rect('[data-board-ruler]');
+  //>ok('R7 the button stands on the zoom\'s own row, at its right', !!zoom && !!own && Math.abs(zoom.t - own.t) <= 2 && own.l >= zoom.l + zoom.w, { zoom, own });
+  const own = await ev("(() => { const e = document.querySelector('[data-board-ruler]'); return e ? getComputedStyle(e).visibility : null; })()"), strip = await rect(BUTTON);
+  ok('R7s on a Map the foot\'s Ruler is unseen, and the strip\'s Ruler stands', own === 'hidden' && !!strip, { own, strip });
 
   await press(BUTTON);
   const down = await pen();
@@ -109,7 +117,9 @@ await withHarness(async (app) => {
   ok('R5 pressed again the ruler is away and the pen is back in her hand, so a drag draws; Esc puts it away too', !escaped.sheet && escaped.pressed === 'false' && !off.sheet && back === 'true' && drawn.strokes === had + 1 && drawn.says === null, { escaped: [escaped.sheet, escaped.pressed], off: off.sheet, pen: back, strokes: [had, drawn.strokes] });
 
   await press(BUTTON);
-  const took = await tab('ink'); await sleep(600);
+  // PARKED (MAPS, Dec 25, the Map's strip; Fable, 1:15 am: one Ruler, the strip's): the Map's menu is shut now, so its Ink word is not there to press. Verbatim:
+  //>const took = await tab('ink'); await sleep(600);
+  const took = await press(PEN); await sleep(600);
   const after = await state(), held = await pen();
   ok('R6 one tool at a time: the ruler puts the pen down, and taking the pen puts the ruler away', before === 'true' && down !== 'true' /* with the pen down and nothing drawn yet, there is no ink sheet at all */ && took && held === 'true' && after.pressed === 'false' && !after.sheet, { before, down, took, held, pressed: after.pressed, sheet: after.sheet });
 
@@ -118,19 +128,27 @@ await withHarness(async (app) => {
   for (const theme of ['machina', 'plateau', 'flux', 'nomad']) for (const [page, room] of [['dark', 'night'], ['light', 'night'], ['light', null]]) {
     await board('map', theme, page, room);
     if (!(await until(`!!document.querySelector(${J(BUTTON)})`, 'the ruler', 8000))) { contrasts.push({ theme, page, room, missing: true }); continue; }
-    const READ = (what, ground) => ev(`(() => { const paint = (v) => { const g = document.createElement('canvas').getContext('2d'); g.fillStyle = v; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); }; const lum = (v) => { const [r, g, b] = paint(v).map((x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const w = ${what}, gr = ${ground}; if (!w || !gr) return null; const a = lum(w), b = lum(gr); return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10; })()`);
+    // (Fable, Dec 25: a see-through ground, Nomad's tone under the pointer, is read over what lies beneath it: every ground from the page down is laid on in order, and the mark on top)
+    const READ = (what, ground) => ev(`(() => { const paint = (v) => { const g = document.createElement('canvas').getContext('2d'); for (const c of [].concat(v)) { g.fillStyle = c; g.fillRect(0, 0, 1, 1); } return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); }; const lum = (v) => { const [r, g, b] = paint(v).map((x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; }; const w = ${what}, gr = ${ground}; if (!w || !gr) return null; const a = lum([].concat(gr, w)), b = lum(gr); return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10; })()`);
     const B = `document.querySelector(${J(BUTTON)})`;
-    const off = await READ(`${B} && getComputedStyle(${B}).color`, `${B} && getComputedStyle(${B}).backgroundColor`);
+    const UNDER = `(() => { const l = []; for (let e = ${B}; e; e = e.parentElement) l.unshift(getComputedStyle(e).backgroundColor); return l; })()`;
+    const off = await READ(`${B} && getComputedStyle(${B}).color`, UNDER);
     await press(BUTTON);
-    const pressed = await READ(`${B} && getComputedStyle(${B}).color`, `${B} && getComputedStyle(${B}).backgroundColor`);
+    const pressed = await READ(`${B} && getComputedStyle(${B}).color`, UNDER);
     const under = await ev(`(() => { const r = document.querySelector('.board-canvas')?.getBoundingClientRect(); if (!r) return null; const e = document.elementFromPoint(r.left + 0.45 * r.width, r.top + 0.3 * r.width); return e ? (e.getAttribute('data-ruler-sheet') !== null ? 'ruler' : String(e.className?.baseVal ?? e.className) + ' ' + e.tagName) : 'nothing'; })()`);
     await drag([0.45, 0.3], [0.55, 0.3]);
     const line = await READ("document.querySelector('[data-ruler-line]') && getComputedStyle(document.querySelector('[data-ruler-line]')).stroke", "document.querySelector('.board-canvas') && getComputedStyle(document.querySelector('.board-canvas')).backgroundColor");
-    contrasts.push({ theme, page, room, off, pressed, line, under });
+    const clear = await ev(`(() => { const r = document.querySelector('[data-board-ruler]')?.getBoundingClientRect(), z = document.querySelector('[data-board-zoom]')?.getBoundingClientRect(); return !!r && (!z || z.width === 0 || r.left >= z.right - 0.5 || r.right <= z.left + 0.5); })()`);
+    // the strip is pressable (nothing lies on it, Nomad's rail least of all) and clear of the zoom
+    const stands = await ev(`(() => { const b = ${B}; if (!b) return false; const r = b.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), z = document.querySelector('[data-board-zoom]')?.getBoundingClientRect(); return (hit === b || b.contains(hit)) && (!z || z.width === 0 || r.bottom <= z.top || r.right <= z.left || r.left >= z.right); })()`);
+    contrasts.push({ theme, page, room, off, pressed, line, under, clear, stands });
     await shot(`${theme}-${page}-${room ?? 'day'}`);
     await esc(); await esc();
   }
   ok('R9 the mark on its button and her line on the sheet stand 3 to 1 in every theme, night and day', contrasts.length === 12 && contrasts.every((c) => !c.missing && c.off >= 3 && c.pressed >= 3 && c.line >= 3), contrasts.filter((c) => c.missing || !(c.off >= 3 && c.pressed >= 3 && c.line >= 3)));
+  // PARKED (MAPS, Dec 25, the Map's strip; Fable, 1:15 am: one Ruler, the strip's): the foot's button is unseen on a Map. Verbatim:
+  //>ok('R10 the ruler stands clear of the zoom in every theme (it lay on the "100%" in Nomad, whose bar hangs from the window)', contrasts.length === 12 && contrasts.every((c) => c.clear === true), contrasts.filter((c) => c.clear !== true).map((c) => [c.theme, c.page, c.room]));
+  ok('R10s the strip\'s Ruler can be pressed and stands clear of the zoom in every theme', contrasts.length === 12 && contrasts.every((c) => c.stands === true), contrasts.filter((c) => c.stands !== true).map((c) => [c.theme, c.page, c.room]));
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${String(c.detail).slice(0, 900)}]`}`);

@@ -64,8 +64,11 @@ async function checks(T, W) {
   const tbl = T.PRESET_TYPE ?? {};
   const missing = ids.filter((id) => !(id in tbl)), extra = Object.keys(tbl).filter((id) => !ids.includes(id));
   const counts = {}; for (const id of ids) counts[tbl[id]] = (counts[tbl[id]] ?? 0) + 1;
-  ok('P1: all 55 presets (54 live and Session Notes) are sorted by id into the review\'s seven types, none missing and none extra', ids.length === 55 && missing.length === 0 && extra.length === 0, { error: T.error, missing, extra });
-  ok('P1: the counts are the review\'s: As today (Blank) 3, Poem 2, Script 4, Story 11, Paper 9, Work 17, Article 9', Object.keys(counts).length === 7 && Object.entries(COUNTS).every(([k, v]) => counts[k] === v), counts);
+  // PARKED (Fable, Dec 24, the L119 join: SCRIPT's three plays are scripts, so 58 presets and seven of them Script). As they stood:
+  //>ok('P1: all 55 presets (54 live and Session Notes) are sorted by id into the review\'s seven types, none missing and none extra', ids.length === 55 && missing.length === 0 && extra.length === 0, { error: T.error, missing, extra });
+  //>ok('P1: the counts are the review\'s: As today (Blank) 3, Poem 2, Script 4, Story 11, Paper 9, Work 17, Article 9', Object.keys(counts).length === 7 && Object.entries(COUNTS).every(([k, v]) => counts[k] === v), counts);
+  ok('P1: all 58 presets (57 live and Session Notes) are sorted by id into the review\'s seven types, none missing and none extra', ids.length === 58 && missing.length === 0 && extra.length === 0, { error: T.error, missing, extra });
+  ok('P1: the counts are the review\'s: As today (Blank) 3, Poem 2, Script 7, Story 11, Paper 9, Work 17, Article 9', Object.keys(counts).length === 7 && Object.entries({ ...COUNTS, script: 7 }).every(([k, v]) => counts[k] === v), counts);
   ok('P1: the review\'s own named presets: Personal Essay, Lyric Essay and Collage Essay are Blank; Treatment, Series Bible and Podcast Episode are Story; Nonfiction Book is Paper; Nonfiction Book Proposal and How-To Guide are Work; Feature is Article',
     ['personal-essay', 'lyric-essay', 'collage-essay'].every((i) => tbl[i] === 'blank') && ['treatment', 'series-bible', 'podcast-episode', 'session-notes'].every((i) => tbl[i] === 'story') && tbl['nonfiction-book'] === 'paper' && tbl['nonfiction-book-proposal'] === 'work' && tbl['how-to-guide'] === 'work' && tbl.feature === 'article', tbl);
 

@@ -33,7 +33,7 @@ const PRESET_FAMILY: Readonly<Record<string, FamilyId>> = {
   'short-story': 'fiction', novel: 'fiction', 'flash-fiction': 'fiction', novella: 'fiction',
   poem: 'poetry',
   'personal-essay': 'nonfiction', memoir: 'nonfiction', 'lyric-essay': 'nonfiction', 'collage-essay': 'nonfiction',
-  'screenplay-feature': 'script', 'tv-half-hour': 'script', 'tv-hour': 'script', 'short-film': 'script', treatment: 'script',
+  'screenplay-feature': 'script', 'tv-half-hour': 'script', 'tv-hour': 'script', 'short-film': 'script', treatment: 'script', 'stage-play': 'script', 'one-act-play': 'script', 'ten-minute-play': 'script',
   'class-essay': 'academic', 'argumentative-essay': 'academic', 'academic-research': 'academic', 'literature-review': 'academic', 'thesis-or-dissertation': 'academic', 'lab-report': 'academic', 'research-proposal': 'academic',
   memo: 'business', report: 'business', proposal: 'business', 'meeting-minutes': 'business', 'one-pager': 'business', 'decision-memo': 'business', 'product-spec': 'business', 'status-update': 'business', 'how-to-guide': 'business',
   'grant-application': 'business',

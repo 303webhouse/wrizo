@@ -1,0 +1,49 @@
+default 8: cancelled lines 108/115 | NO RESULT LINE
+     FAIL map-section-dec24-unit.mjs :: MAP-SECTION VERIFY: FAIL - 1/1 failed (of 8)
+     FAIL places-section-dec24-unit.mjs :: PLACES-SECTION VERIFY: FAIL - 1/1 failed (of 7)
+     unfinished 7 wa-red-62.mjs,walk-open-select.mjs,web-hand-unit.mjs,wirein-tunnel-climb.mjs,words-card-dec3.mjs,words-presets-dec4.mjs,world-pack-live-dec24.mjs
+default 5: cancelled lines 111/115 | NO RESULT LINE
+     unfinished 4 wa-red-66.mjs,world-beside-zoom-dec24.mjs,world-pack-wait-live-dec24.mjs,zz-rhizome-rects-pages.mjs
+default 2: cancelled lines 110/116 | NO RESULT LINE
+     FAIL characters-dec24-unit.mjs :: CHARACTERS-DEC24 VERIFY: FAIL - 1/1 failed (of 12)
+     FAIL glossary-dec24-unit.mjs :: GLOSSARY-DEC24 VERIFY: FAIL - 1/4 failed (of 11)
+     FAIL project-room-live.mjs :: ROWS-SHADOW VERIFY: PASS (9 renders checked, shadow == DOM on every one) ;; PROJECT-ROOM-LIVE VERIFY: FAIL - 1/10 failed
+     unfinished 6 wirein-tunnel-ramp.mjs,world-ages-unit.mjs,world-picture-live-dec24.mjs,world-room-unit.mjs,writing-r2.mjs,writing-r3.mjs
+default 11: cancelled lines 112/115 | NO RESULT LINE
+     FAIL characters-portraits-dec24-unit.mjs :: CHARACTERS-PORTRAITS VERIFY: FAIL - 1/1 failed (of 7)
+     FAIL reorg-rails.mjs :: ROWS-SHADOW VERIFY: PASS (36 renders checked, shadow == DOM on every one) ;; REORG-RAILS VERIFY: FAIL - 5/54 failed
+     unfinished 3 wirein-open-line.mjs,wirein-tunnel-stop.mjs,world-folder-unit-dec24.mjs
+default 7: cancelled lines 105/115 | NO RESULT LINE
+     FAIL family-tree-dec24-unit.mjs :: FAMILY-TREE VERIFY: FAIL - 1/1 failed (of 11)
+     FAIL page-seam-live-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PAGE-SEAM-LIVE-DEC23 VERIFY: FAIL - 6/32 failed
+     unfinished 10 tray-from-card-dec24.mjs,tu5.mjs,tutor-reply-guard.mjs,typewriter-scope.mjs,visual-2-export-unit.mjs,visual-2-sync-unit.mjs,walk-read-dec23.mjs,wirein-quiet.mjs,world-map-foot-dec24.mjs,zz-rhizome-rects.mjs
+default 1: cancelled lines 110/115 | NO RESULT LINE
+     FAIL name-offer-typing-dec24.mjs :: NAME-OFFER-TYPING-DEC24 VERIFY: FAIL - 1/4 failed ;; ROWS-SHADOW VERIFY: PASS (161 renders checked, shadow == DOM on every one)
+     FAIL signed-out-words-pg-ci.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; SIGNED-OUT-WORDS-PG-CI VERIFY: FAIL (37/41)
+     unfinished 5 where-said-live.mjs,wirein-signal-follows.mjs,world-tags.mjs,write-quiet.mjs,wrizo-guide-unit.mjs
+default 9: cancelled lines 113/115 | NO RESULT LINE
+     unfinished 2 world-kinds-dec24-live.mjs,zz-rhizome-rects-intake.mjs
+default 3: cancelled lines 109/115 | NO RESULT LINE
+     FAIL help-choose.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; HELP-CHOOSE VERIFY: FAIL - 1/29 failed
+     unfinished 6 wa-red-popout.mjs,where-said-unit.mjs,word-lists-unit-dec23.mjs,workshop-feedback-dec5.mjs,world-files-dec24.mjs,world-pack-pages-unit-dec24.mjs
+default 6: cancelled lines 107/115 | NO RESULT LINE
+     FAIL arbor-leaves-rest-dec4.mjs :: ROWS-SHADOW VERIFY: PASS (8 renders checked, shadow == DOM on every one) ;; ARBOR-LEAVES-REST-DEC4 VERIFY: FAIL - 1/13 failed
+     FAIL pagebreaks.mjs :: ROWS-SHADOW VERIFY: PASS (4419 renders checked, shadow == DOM on every one) ;; PAGEBREAKS VERIFY: FAIL - 1/51 failed
+     unfinished 8 wa-red-65.mjs,wa-red-67.mjs,wa-red-69.mjs,walk-settings-dec23.mjs,words-on-her-paper-dec23.mjs,world-map-whole-dec24.mjs,world-room.mjs,zoom-plan-unit.mjs
+default 12: cancelled lines 111/114 | NO RESULT LINE
+     NOVERDICT fakeIndexedDB.mjs :: (no verdict � see /home/runner/work/_temp/suite/fakeIndexedDB.mjs.default.txt)
+     FAIL nomad-walk-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (19 renders checked, shadow == DOM on every one) ;; NOMAD-WALK-DEC23 VERIFY: FAIL (2 of 5)
+     FAIL page-ends-live-dec23.mjs :: ROWS-SHADOW VERIFY: PASS (1 renders checked, shadow == DOM on every one) ;; PAGE-ENDS-LIVE-DEC23 VERIFY: FAIL - 4/22 failed
+     unfinished 3 words-readable-dec22.mjs,writing-r1.mjs,zoom-out-live-dec24.mjs
+default 10: cancelled lines 109/114 | NO RESULT LINE
+     FAIL boundary-dec3.mjs :: ROWS-SHADOW VERIFY: PASS (105 renders checked, shadow == DOM on every one) ;; BOUNDARY-DEC3 VERIFY: FAIL - 1/94 failed
+     FAIL export-win-world-unit-dec24.mjs :: EXPORT-WIN-WORLD-UNIT VERIFY: FAIL - 6/6 failed
+     FAIL machina-forms.mjs :: MACHINA-FORMS VERIFY: FAIL - 2/44 failed
+     unfinished 5 wa-red-70.mjs,walk-title-dec23.mjs,web-view-dec24.mjs,width-gate.mjs,zoom-out-layout-unit.mjs
+default 4: cancelled lines 110/115 | NO RESULT LINE
+     FAIL characters-let-in-dec24-unit.mjs :: CHARACTERS-LET-IN VERIFY: FAIL - 1/1 failed (of 9)
+     FAIL sync-limit-dec22-unit.mjs :: SYNC-LIMIT-DEC22-UNIT VERIFY: FAIL - 1/8 failed (only 8 of 9 ran)
+     FAIL wa-red-79.mjs :: WA-RED-79: FAIL - 1 of 2 run(s) red: sync-open-editor-79.mjs plateau
+     unfinished 5 walk-machina-dec23.mjs,wirein-tunnel-pace.mjs,workshop-gate-dec2.mjs,world-card-words-dec24.mjs,world-pack-unit-dec24.mjs
+RED 23 default:map-section-dec24-unit.mjs default:places-section-dec24-unit.mjs default:characters-dec24-unit.mjs default:glossary-dec24-unit.mjs default:project-room-live.mjs default:characters-portraits-dec24-unit.mjs default:reorg-rails.mjs default:family-tree-dec24-unit.mjs default:page-seam-live-dec23.mjs default:name-offer-typing-dec24.mjs default:signed-out-words-pg-ci.mjs default:help-choose.mjs default:arbor-leaves-rest-dec4.mjs default:pagebreaks.mjs default:fakeIndexedDB.mjs default:nomad-walk-dec23.mjs default:page-ends-live-dec23.mjs default:boundary-dec3.mjs default:export-win-world-unit-dec24.mjs default:machina-forms.mjs default:characters-let-in-dec24-unit.mjs default:sync-limit-dec22-unit.mjs default:wa-red-79.mjs
+UNFINISHED 64 default:wa-red-62.mjs default:walk-open-select.mjs default:web-hand-unit.mjs default:wirein-tunnel-climb.mjs default:words-card-dec3.mjs default:words-presets-dec4.mjs default:world-pack-live-dec24.mjs default:wa-red-66.mjs default:world-beside-zoom-dec24.mjs default:world-pack-wait-live-dec24.mjs default:zz-rhizome-rects-pages.mjs default:wirein-tunnel-ramp.mjs default:world-ages-unit.mjs default:world-picture-live-dec24.mjs default:world-room-unit.mjs default:writing-r2.mjs default:writing-r3.mjs default:wirein-open-line.mjs default:wirein-tunnel-stop.mjs default:world-folder-unit-dec24.mjs default:tray-from-card-dec24.mjs default:tu5.mjs default:tutor-reply-guard.mjs default:typewriter-scope.mjs default:visual-2-export-unit.mjs default:visual-2-sync-unit.mjs default:walk-read-dec23.mjs default:wirein-quiet.mjs default:world-map-foot-dec24.mjs default:zz-rhizome-rects.mjs default:where-said-live.mjs default:wirein-signal-follows.mjs default:world-tags.mjs default:write-quiet.mjs default:wrizo-guide-unit.mjs default:world-kinds-dec24-live.mjs default:zz-rhizome-rects-intake.mjs default:wa-red-popout.mjs default:where-said-unit.mjs default:word-lists-unit-dec23.mjs default:workshop-feedback-dec5.mjs default:world-files-dec24.mjs default:world-pack-pages-unit-dec24.mjs default:wa-red-65.mjs default:wa-red-67.mjs default:wa-red-69.mjs default:walk-settings-dec23.mjs default:words-on-her-paper-dec23.mjs default:world-map-whole-dec24.mjs default:world-room.mjs default:zoom-plan-unit.mjs default:words-readable-dec22.mjs default:writing-r1.mjs default:zoom-out-live-dec24.mjs default:wa-red-70.mjs default:walk-title-dec23.mjs default:web-view-dec24.mjs default:width-gate.mjs default:zoom-out-layout-unit.mjs default:walk-machina-dec23.mjs default:wirein-tunnel-pace.mjs default:workshop-gate-dec2.mjs default:world-card-words-dec24.mjs default:world-pack-unit-dec24.mjs

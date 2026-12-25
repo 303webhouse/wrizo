@@ -2,7 +2,7 @@
 // or the prose shadow. The same Sections, the same Title Page and the same capitals as the PDF. Page breaks, (MORE) and (CONT'D) are left to the app that opens the file.
 // Reads the store and writes none of it.
 import type { ScriptEl, ScriptElType } from '../types';
-import { UPPERCASE_TYPES } from './scriptMetrics';
+import { upperFor, scriptFormOf, type ScriptForm } from './scriptMetrics';
 import { parseTitlePage, type TitleSheetFields } from './titlePage';
 import { hasScriptWords, scriptElements, scriptSections } from './scriptWhole';
 import { exportPageFiles, safeFilenameBase, dateStampFallback } from './pageExport';
@@ -10,9 +10,9 @@ import { compareSections } from './place';
 import { getBinderPages, getJournalEntry, getProject, isAutoSet } from './persistence';
 
 // her line as both formats take it: newlines one way, capitals where the screen draws capitals
-const said = (el: ScriptEl): string => {
+const said = (el: ScriptEl, form?: ScriptForm): string => {
   const text = el.text.replace(/\r\n?/g, '\n');
-  return UPPERCASE_TYPES.has(el.t) ? text.toUpperCase() : text;
+  return upperFor(el.t, form) ? text.toUpperCase() : text;
 };
 
 // ---- Fountain
@@ -34,19 +34,30 @@ function heading(text: string): string {
   return line.startsWith('.') ? `.\\${line}` : `.${line}`;
 }
 
-function cue(text: string): string {
+function cue(text: string, spoken: boolean): string {
   const line = words(oneLine(text)).replace(/\^$/, '\\^');           // a trailing "^" would make it dual dialogue
-  return !/\p{L}/u.test(line) || HEADING.test(line) || /^[.!>~#=]/.test(line) ? `@${line}` : line;
+  // a name with nothing said under it is forced too, or it is read as Action
+  return !spoken || !/\p{L}/u.test(line) || HEADING.test(line) || /^[.!>~#=]/.test(line) ? `@${line}` : line;
 }
 
-const paren = (text: string): string => {
-  let line = words(oneLine(text));
-  if (!line.startsWith('(')) line = `(${line}`;
-  return line.endsWith(')') ? line : `${line})`;
+const bracketed = (line: string): string => {
+  const open = line.startsWith('(') ? line : `(${line}`;
+  return open.endsWith(')') ? open : `${open})`;
+};
+const paren = (text: string): string => bracketed(words(oneLine(text)));
+
+/** Whether a speech stands under the cue: a name with nothing said is written forced. */
+const spokenUnder = (elements: ScriptEl[], cued: ScriptEl): boolean => {
+  const next = elements.slice(elements.indexOf(cued) + 1).find((el) => el.text.trim())?.t;
+  return next === 'paren' || next === 'dialogue';
 };
 
 // an empty line inside a speech is two spaces, or the speech ends there
 const speech = (text: string): string => words(text).split('\n').map((line) => (line.trim() ? line : '  ')).join('\n');
+
+// Fountain has no word for a Shot or a General line, nor for a speech with no name over it: a comment (every Fountain app ignores it) says which, on each of its lines, and Wrizo's own import
+// reads it back (store/importFile/script)
+const marked = (block: string, kind: 'shot' | 'general' | 'paren' | 'dialogue'): string => block.split('\n').map((line) => (line.trim() ? `${line} /*${kind}*/` : line)).join('\n');
 
 function transition(text: string): string {
   const line = words(oneLine(text)).replace(/<$/, '\\<');            // "> … <" is a centred line
@@ -63,19 +74,26 @@ function fountainTitle(t: TitleSheetFields | null): string {
   return out.join('\n');
 }
 
-export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | null): string {
+export function fountainText(sections: ScriptEl[][], title: TitleSheetFields | null, forms: (ScriptForm | undefined)[] = [], names: (string | undefined)[] = []): string {
   const blocks: string[] = [];
-  for (const elements of sections) {
+  // where a Section has a name, each goes under Fountain's own section line, which never prints (a bare "#" for one with none), so they come back apart and named
+  const named = names.some((n) => n?.trim());
+  for (const [at, elements] of sections.entries()) {
+    if (named) blocks.push(`# ${words(oneLine(names[at] ?? ''))}`.trimEnd());
     let speaking = false;                                            // inside a cue's speech: no blank line before its parentheticals and dialogue
     for (const el of elements) {
-      const text = said(el);
+      const text = said(el, forms[at]);
       if (!text.trim()) continue;
       if (speaking && (el.t === 'paren' || el.t === 'dialogue')) {
         blocks[blocks.length - 1] += `\n${el.t === 'paren' ? paren(text) : speech(text)}`;
         continue;
       }
       speaking = el.t === 'character';
-      blocks.push(el.t === 'scene' ? heading(text) : el.t === 'character' ? cue(text) : el.t === 'transition' ? transition(text) : action(text));
+      blocks.push(el.t === 'scene' ? heading(text)
+        : el.t === 'character' ? cue(text, spokenUnder(elements, el))
+        : el.t === 'transition' ? transition(text)
+        : el.t === 'action' ? action(text)
+        : marked(action(el.t === 'paren' ? bracketed(oneLine(text)) : text), el.t));
     }
   }
   const body = blocks.join('\n\n');
@@ -98,9 +116,11 @@ const xml = (s: string): string => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\
 
 const paragraph = (attr: string, text: string): string => `    <Paragraph ${attr}>\n      <Text>${xml(text)}</Text>\n    </Paragraph>`;
 
-export function fdxText(sections: ScriptEl[][], title: TitleSheetFields | null): string {
+export function fdxText(sections: ScriptEl[][], title: TitleSheetFields | null, forms: (ScriptForm | undefined)[] = []): string {
   // one paragraph per line: a line break inside an element starts another of the same type
-  const body = sections.flat().flatMap((el) => said(el).split('\n').filter((l) => l.trim()).map((l) => paragraph(`Type="${FDX_TYPE[el.t] ?? 'General'}"`, l)));
+  // a play's At Rise sits where a screenplay's Shot does: it goes out as the direction it is
+  const kind = (el: ScriptEl, form?: ScriptForm): string => (form && el.t === 'shot' ? 'Action' : FDX_TYPE[el.t] ?? 'General');
+  const body = sections.flatMap((elements, at) => elements.flatMap((el) => said(el, forms[at]).split('\n').filter((l) => l.trim()).map((l) => paragraph(`Type="${kind(el, forms[at])}"`, l))));
   const out = ['<?xml version="1.0" encoding="UTF-8" standalone="no" ?>', '<FinalDraft DocumentType="Script" Template="No" Version="1">', '  <Content>', ...body, '  </Content>'];
   if (title) {
     const centred = [title.title.toUpperCase(), title.author ? 'by' : '', title.author].filter(Boolean).map((l) => paragraph('Alignment="Center"', l));
@@ -138,8 +158,8 @@ export function scriptFile(entryId: string, format: 'fountain' | 'fdx'): ScriptF
   } else {
     name = exportPageFiles(entry).base;
   }
-  const sections = parts.map(scriptElements);
+  const sections = parts.map(scriptElements), forms = parts.map(scriptFormOf);
   return format === 'fountain'
-    ? { filename: `${name}.fountain`, content: fountainText(sections, title), mime: 'text/plain', titleUnread }
-    : { filename: `${name}.fdx`, content: fdxText(sections, title), mime: 'application/xml', titleUnread };
+    ? { filename: `${name}.fountain`, content: fountainText(sections, title, forms, parts.map((p) => p.pageSettings?.name)), mime: 'text/plain', titleUnread }
+    : { filename: `${name}.fdx`, content: fdxText(sections, title, forms), mime: 'application/xml', titleUnread };
 }

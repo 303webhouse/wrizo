@@ -13,6 +13,9 @@
 //   F11 with reduced motion the whole road stands at once while Play steps
 //   F12 at 1366 the road stands inside the Map
 //   F13 in every theme the road has an ink of its own, the line under the Map can be read (4.5 to 1), and the followed and the lit rows show
+//   F14 where a ring stands the place's name stands clear of it, and goes back where it was when the road is put away
+//   F15 in every theme the followed row's mark can be told from its row in the drawn picture (3 to 1)
+//   F16 each leg says its days, small, in its line's ink, once to a pair of places (How Long Does It Take?; the Map has a scale of her own)
 // The frames go to $RUNNER_TEMP/suite/map-follow-dec24. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-follow-dec24.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -32,10 +35,11 @@ const def = (id, name) => ({ id: `kind-${id}`, kind: 'connection', x: 0, y: 0, w
 const person = (id, text, y) => card(id, text, 0.05, y, { cardKind: 'person' });
 const place = (id, text, x, y) => card(id, text, x, y, { cardKind: 'place' });
 const event = (id, text, y, when) => card(id, text, 0.05, y, when ? { fields: { when } } : {});
+const SCALE_LINE = { points: Array.from({ length: 9 }, (_, i) => ({ x: 0.1 + (0.1 * i) / 8, y: 0.5 })) };
 const BOARDS = [
   ['fl-cast', 'People', [def('person', 'Person'), person('maren', 'Maren Oake\nHarbourmaster.', 0.05), person('tam', 'Tam Reed\nFerryman.', 0.2), person('bo', 'Bo\nA boy.', 0.35)]],
   ['fl-map', 'Map', [{ id: 'meta-map', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: AT, land: { held: LAND, view: '3d', at: AT } }, def('place', 'Place'),
-    place('light', 'Tern Light', 0.74, 0.14), place('ford', 'Hollin Ford', 0.24, 0.22), place('stair', 'Salt Stair', 0.5, 0.44)]],
+    place('light', 'Tern Light', 0.74, 0.14), place('ford', 'Hollin Ford', 0.24, 0.22), place('stair', 'Salt Stair', 0.5, 0.44), card('scale', '10 miles #scale', 0.07, 0.512, { w: 0.16, h: 0.04 })]],
   ['fl-time', 'Timeline', [event('e1', 'Maren sails from Tern Light.', 0.05, 'Day 1'), event('e2', 'Tam waits at Hollin Ford.', 0.15, 'Day 2'), event('e3', 'Maren crosses at Hollin Ford.', 0.25, 'Day 3'),
     event('e4', 'Maren and Tam part on Salt Stair.', 0.35, 'Day 4'), event('e5', 'Maren writes her letters.', 0.45), event('e6', 'Tam rows back to Tern Light.', 0.55, 'Day 6'), event('e7', 'Bo sleeps on Salt Stair.', 0.65)]],
 ];
@@ -50,8 +54,23 @@ const READABLE = `(() => { const rgb = (c) => { const n = (c.match(/[\\d.]+/g) |
   const ink = getComputedStyle(said).color, under = getComputedStyle(line).backgroundColor, a = lum(ink), b = lum(under);
   const row = document.querySelector('.wz-world-row[data-followed]'), lit = document.querySelector('.wz-world-row[data-follow-lit]');
   return { stroke: getComputedStyle(leg).stroke, ink, under, ground: rgb(under)[3] === 0 ? 'clear' : 'filled', contrast: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10,
-    row: !!row && getComputedStyle(row).boxShadow !== 'none', lit: !!lit && getComputedStyle(lit).boxShadow !== 'none' }; })()`;
+    row: !!row && [row, row.querySelector('.wz-world-portrait')].some((e) => !!e && getComputedStyle(e).boxShadow !== 'none'), lit: !!lit && getComputedStyle(lit).boxShadow !== 'none' }; })()`;
 // how many of two saved pictures' points differ, on a copy a tenth their width
+// how far each stop's name keeps from its ring (the outer one where people meet), in screen points; under 0, the ring lies over it
+// (the Project's room draws its places with data-split-box: the first helper, and the app with it, asked for data-box-id and found none)
+const CLEAR = `[...document.querySelectorAll('[data-follow-stops] [data-follow-stop]')].map((g) => { const name = document.querySelector('.wz-place[data-split-box="' + g.dataset.followStop + '"] .wz-place-name');
+  const rings = [...g.querySelectorAll('circle.wz-follow-ring')].map((c) => c.getBoundingClientRect()); if (!name || !rings.length) return { id: g.dataset.followStop, gap: -99 };
+  const r = name.getBoundingClientRect(), ring = rings.reduce((a, b) => (b.width > a.width ? b : a)), cx = ring.left + ring.width / 2, cy = ring.top + ring.height / 2, top = r.top + r.height * 0.12, bottom = r.bottom - r.height * 0.12;
+  return { id: g.dataset.followStop, gap: Math.round((Math.hypot(Math.max(r.left, Math.min(cx, r.right)) - cx, Math.max(top, Math.min(cy, bottom)) - cy) - ring.width / 2) * 10) / 10 }; })`;
+const NAMES = `[...document.querySelectorAll('[data-world-panel="map"] .wz-place-name')].map((n) => { const r = n.getBoundingClientRect(); return [n.textContent, Math.round(r.left), Math.round(r.top)]; })`;
+// the followed row's mark as it was drawn: the strongest of its first ten points against the row's own ground at its far end, read from the screenshot, so that any way of drawing it counts
+const MARKED = (png) => `(async () => { const row = document.querySelector('.wz-world-row[data-followed]'); if (!row) return 0; const r = row.getBoundingClientRect();
+  const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,${png}')).blob()), c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height; const x = c.getContext('2d'); x.drawImage(bmp, 0, 0);
+  const lum = (px, py) => [...x.getImageData(Math.round(px), Math.round(py), 1, 1).data].slice(0, 3).map((v) => { const u = v / 255; return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const at = r.top + r.height / 2, ground = lum(r.right - 4, at); let best = 1;
+  const pr = row.querySelector('.wz-world-portrait')?.getBoundingClientRect(), py = pr ? pr.top + pr.height / 2 : at;   // in Nomad the mark is a ring round the portrait (the bar at the row's edge lay behind it)
+  for (const [px, y] of [...Array.from({ length: 9 }, (_, i) => [r.left + i + 1, at]), ...(pr ? [-3, -2, -1].map((d) => [pr.left + d, py]) : [])]) { const l = lum(Math.max(0, px), y); best = Math.max(best, (Math.max(l, ground) + 0.05) / (Math.min(l, ground) + 0.05)); }
+  return Math.round(best * 10) / 10; })()`;
 const DIFFER = (a, b) => `(async () => { const get = async (blob) => { const bmp = await createImageBitmap(blob), c = document.createElement('canvas'); c.width = 300; c.height = 188; const x = c.getContext('2d'); x.drawImage(bmp, 0, 0, 300, 188); return x.getImageData(0, 0, 300, 188).data; };
   const p = await get(window.__pics[${a}]), q = await get(window.__pics[${b}]); let n = 0; for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 30) n += 1; return n; })()`;
 
@@ -79,7 +98,7 @@ await withHarness(async (app) => {
   await app.reload(); await up();
   const did = await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Salt Road', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
     window.wrizoCreateJournalPage({ id: 'fl-page', text: 'The harbour book.', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
-    for (const [id, text, boxes] of ${J(BOARDS)}) window.wrizoCreateJournalPage({ id, text, pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id, boxes });
+    for (const [id, text, boxes] of ${J(BOARDS)}) window.wrizoCreateJournalPage({ id, text, pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id, boxes, ...(id === 'fl-map' ? { strokes: ${J([SCALE_LINE])} } : {}) });
     window.wrizoFlushNow(); return d.id; })()`);
   const world = async () => { await ev(`history.replaceState(null, '', '/?reorg=1#/world/${did}'); null`); await app.reload(); await up(); await soft("!!document.querySelector('.wz-world [data-world-rows=\"people\"] [data-world-card]') && !!document.querySelector('.wz-world .wz-split-board-canvas [data-map-land][data-painted], .wz-world .wz-split-board-canvas canvas[data-map-look]')"); await ev(HOOK); await sleep(1200); };
   await world();
@@ -95,6 +114,7 @@ await withHarness(async (app) => {
   const before = await stored();
   await press(who('maren'), 900);
   await soft("!!document.querySelector('[data-world-panel=\"map\"] [data-follow-door]')", 8000);
+  const names0 = await ev(NAMES);
   const door = await ev("(() => { const b = document.querySelector('[data-world-panel=\"map\"] > .wz-world-head [data-follow-door]'); return b && { label: b.getAttribute('aria-label'), tip: b.dataset.tip }; })()");
   ok('F2 Maren chosen: one mark on the Map’s head, named for her', door?.label === 'Follow Maren Oake' && door?.tip === 'Follow Maren Oake' && (await ev("document.querySelectorAll('[data-follow-door]').length")) === 1, J(door));
 
@@ -139,6 +159,11 @@ await withHarness(async (app) => {
     two.stops.light?.names.includes('Maren Oake') && two.stops.ford?.names.includes('Tam Reed') && !!rows[0] && !!rows[1] && rows[0] !== rows[1], J({ two, rows }));
   await app.mouseMove(5, 5); await sleep(400);
   await shot('two-roads-2560');
+  const gaps = await ev(CLEAR);
+  await soft("document.querySelectorAll('[data-follow-road] [data-follow-days]').length >= 3", 15000);
+  const times = await ev("[...document.querySelectorAll('[data-follow-road] [data-follow-days]')].map((g) => { const w = g.querySelector('text:not(.wz-follow-under)'), leg = document.querySelector(`[data-follow-road] [data-follow-leg][data-n=\"${g.dataset.n}\"] path.wz-follow-leg`); return { words: w.textContent, ink: getComputedStyle(w).fill, line: leg ? getComputedStyle(leg).stroke : null }; })");
+  await shot('two-roads-days-2560');
+  ok('F16 each leg says its days, small, in its line’s ink, once to a pair of places', times.length === 3 && times.every((x) => /^(a few hours|half a day|[\d½]+ days?)$/.test(x.words) && x.ink === x.line), J(times));
 
   // F8: a picture saved while they stand carries them
   const had = await pictured();
@@ -153,6 +178,8 @@ await withHarness(async (app) => {
   await press('[data-map-look-door]', 400);
   const after = await stored();
   ok('F9 Escape takes it all away and the store is the same, byte for byte', gone.legs.length === 0 && Object.keys(gone.stops).length === 0 && gone.line === null && gone.off === null && before === after, J({ gone, same: before === after, lengths: [before.length, after.length] }));
+  const names1 = await ev(NAMES);
+  ok('F14 where a ring stands the place’s name stands clear of it, and goes back when the road is put away', gaps.length === 3 && gaps.every((g) => g.gap >= 0) && names0.length === 3 && J(names0) === J(names1), J({ gaps, names0, names1 }));
 
   // F10: from her own screen
   await press('[data-world-card="maren"] .wz-world-portrait', 1800);
@@ -189,22 +216,24 @@ await withHarness(async (app) => {
 
   // F13: every theme
   await app.emulateDpr(1, 2560, 1250);
-  const seen = {};
+  const seen = {}, marks = {};
   for (const theme of ['machina', 'flux', 'nomad', 'plateau']) {
     await ev(`localStorage.setItem('wrizo-theme', '${theme}'); null`); await world();
     await press(who('maren'), 900); await press('[data-follow-door]', 1500);
     await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length >= 2", 8000);
     await press('[data-follow-play]', 300); await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length === 1", 6000); await key(' ', 'Space', 32); await app.mouseMove(5, 5); await sleep(500);   // stopped at the second stop: at the first no way is drawn yet (Fable, Dec 24)
     seen[theme] = await ev(READABLE);
+    marks[theme] = await ev(MARKED(await app.screenshot()));
     await shot(`theme-${theme}-2560`);
     if (theme === 'machina') { await press(who('tam'), 1500); await app.mouseMove(5, 5); await sleep(600); await shot('two-roads-machina-2560'); }
   }
   const poor = Object.entries(seen).filter(([, v]) => !v || v.stroke === 'none' || v.ground === 'clear' || !(v.contrast >= 4.5) || !v.row || !v.lit);
   ok('F13 in every theme the road has an ink of its own, its line can be read, and the followed and lit rows show', Object.keys(seen).length === 4 && poor.length === 0, J(seen));
+  ok('F15 in every theme the followed row’s mark can be told from its row', Object.keys(marks).length === 4 && Object.values(marks).every((v) => v >= 3), J(marks));
 
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
 const failed = checks.filter((c) => !c.pass).length;
-console.log(failed || checks.length !== 13 ? `MAP-FOLLOW VERIFY: FAIL (${failed} of ${checks.length})` : `MAP-FOLLOW VERIFY: PASS (${checks.length} checks)`);
-process.exit(failed || checks.length !== 13 ? 1 : 0);
+console.log(failed || checks.length !== 16 ? `MAP-FOLLOW VERIFY: FAIL (${failed} of ${checks.length})` : `MAP-FOLLOW VERIFY: PASS (${checks.length} checks)`);
+process.exit(failed || checks.length !== 16 ? 1 : 0);

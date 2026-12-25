@@ -58,6 +58,9 @@ async function openSections(app) {
 }
 async function openPresets(app) {
   await openSections(app);
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const a = await press(app, '.wz-sliver [data-reorg-parts] [data-doc-kind]', 400);
+  await press(app, '.wz-sliver [data-reorg-parts] [data-doc-menu-item="special"]', 300);
   const a = await press(app, '.wz-sliver [data-reorg-parts] [data-doc-kind]', 400);
   // SUPERSEDED (Fable, Dec 22: the kind box is gone; the Presets button opens its list at once). As it stood: const b = await press(app, '[data-doc-menu] [data-doc-menu-item=presets]', 500);
   const b = { pressed: await app.evalJs("!!document.querySelector('[data-doc-menu] [data-doc-sub=presets]')") };
@@ -139,7 +142,11 @@ await withHarness(async (app) => {
     await open(app, '0', id);
     const seen = await app.evalJs("(() => ({ editor: document.querySelector('.forward-only-editor')?.textContent ?? '', story: !!document.querySelector('[data-story-open]') }))()");
     await openSections(app);
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> const word = await app.evalJs("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-kind]')?.textContent.trim() ?? null");
+    await app.evalJs("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-menu-item=special]')?.click(); null"); await sleep(300);
     const word = await app.evalJs("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-kind]')?.textContent.trim() ?? null");
+    await app.evalJs("document.querySelector('.wz-sliver [data-reorg-parts] [data-doc-menu-item=special]')?.click(); null"); await sleep(200);
     await press(app, '.forward-only-editor', 400);
     await app.key('End'); await app.typeKeys(' later'); await sleep(1500);
     await app.evalJs(`window.wrizoParts.newPart(${q(docId)}, { afterId: ${q(id)}, name: 'Another' }); window.wrizoParts.renamePart(${q(id)}, ${q(id === sessionId ? SESSION : 'Renamed')}); window.wrizoFlushNow(); null`);
@@ -148,7 +155,9 @@ await withHarness(async (app) => {
     const set = after.sets.find((p) => p.id === docId) || {};
     const text = after.entries.find((e) => e.id === id)?.text ?? '';
     // SUPERSEDED (Fable, Dec 22: the box that wore the Doc's kind is gone; the door reads Presets on every Page). As it stood: old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /Standard/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
-    old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /^Presets/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /^Presets/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
+    old.push({ kind, seen, word, kept: set.kind, text, pass: seen.editor.includes(words.slice(0, 20)) && !seen.story && word !== null && /^From a Preset/.test(word) && set.kind === kind && text.includes(words.slice(0, -1)) && /later/.test(text) });
   }
   ok('OLD with the switch off the value, and a value no build knows, open as a plain Page and are kept, with every word, through typing, a new Section and a rename', old.length === 2 && old.every((o) => o.pass), old);
   await app.waitFor('!!window.wrizoPatchEntry', { label: 'the entry seam' });

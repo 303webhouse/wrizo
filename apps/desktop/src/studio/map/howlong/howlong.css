@@ -1,0 +1,31 @@
+/* HOW LONG DOES IT TAKE? (MAPS; Fable, Dec 24). The way lies on the Map under the places' signs, in the Ruler's green with the paper round it; its line stands at the Map's foot, above the zoom and the Ruler,
+   in the theme's own ground and ink. --fp is the paper of the look in force, so that the way reads over its land. */
+.wz-howlong-way{ position:absolute; left:0; top:0; z-index:0; overflow:visible; pointer-events:none; --fp:var(--paper); }
+.wz-howlong-way[data-look='ink']{ --fp:#F3EAD6; }
+.wz-howlong-way[data-look='chart']{ --fp:#F6F4EA; }
+.wz-howlong-way[data-look='hex']{ --fp:#F1EAD6; }
+.wz-howlong-way[data-look='arbor']{ --fp:#EFE4CB; }
+.wz-howlong-way[data-look='flux']{ --fp:#0A1420; }
+.wz-howlong-way[data-look='sand']{ --fp:#FAF1D8; }
+.wz-howlong-way[data-look='sand'][data-night]{ --fp:#190809; }
+.wz-howlong-halo{ fill:none; stroke:var(--fp); stroke-linecap:round; stroke-linejoin:round; opacity:.85; }
+.wz-howlong-road{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.wz-howlong-end{ stroke:var(--fp); }
+.wz-howlong-reveal{ fill:none; stroke:#fff; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1; animation:wz-howlong-draw .7s ease-out forwards; }
+@keyframes wz-howlong-draw{ to{ stroke-dashoffset:0; } }
+@media (prefers-reduced-motion: reduce){ .wz-howlong-reveal{ animation:none; stroke-dashoffset:0; } }
+
+.wz-howlong{ position:absolute; left:50%; bottom:58px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 14px; max-width:min(860px, 92%); box-sizing:border-box; padding:8px 12px; transform:translateX(-50%); border-radius:10px; background:var(--desk-ground, var(--ink-900)); color:var(--text-hi); box-shadow:0 2px 10px rgba(0,0,0,.28); font-family:var(--font-chromeLabel, var(--font-ui)); font-size:15px; line-height:1.4; cursor:default; }
+.wz-howlong-marks{ display:inline-flex; gap:4px; }
+.wz-howlong button{ display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:32px; margin:0; padding:0 6px; border:0; border-radius:7px; background:transparent; color:var(--text-mid); font:inherit; cursor:pointer; }
+.wz-howlong button:hover{ color:var(--text-hi); }
+.wz-howlong button[aria-pressed='true']{ background:color-mix(in srgb, var(--text-hi) 17%, transparent); color:var(--text-hi); }
+.wz-howlong-said{ font-weight:600; }
+.wz-howlong-march, .wz-howlong-ask{ display:inline-flex; align-items:center; gap:6px; margin:0; color:var(--text-mid); }
+.wz-howlong-ask{ flex-basis:100%; justify-content:center; }
+.wz-howlong input{ width:4.5ch; box-sizing:content-box; padding:2px 4px; border:0; border-radius:5px; background:color-mix(in srgb, var(--text-hi) 10%, transparent); color:var(--text-hi); font:inherit; text-align:center; }
+.wz-howlong-ask input{ width:16ch; }
+.wz-howlong-ask button{ padding:0 12px; background:color-mix(in srgb, var(--text-hi) 17%, transparent); color:var(--text-hi); }
+.wz-howlong-clear{ min-width:28px; }
+[data-theme='nomad'] .wz-howlong, [data-theme='nomad'] .wz-howlong button, [data-theme='nomad'] .wz-howlong input{ border-radius:0; }
+@media (max-width: 1599px){ .wz-howlong{ font-size:13px; bottom:54px; } .wz-howlong button{ height:28px; min-width:30px; } }

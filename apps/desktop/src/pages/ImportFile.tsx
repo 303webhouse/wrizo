@@ -10,6 +10,9 @@ import { useDeskLexicon, type DeskTermId } from '../store/deskLexicon';
 import { readDraft, sortFiles } from '../store/importFile/open';
 import { makeFile, makesDoc, roomFor, undoFile, type ImportKind, type Made } from '../store/importFile/make';
 import { planImport, type ImportPlan } from '../store/importFile/plan';
+import { readScript, scriptFormat } from '../store/importFile/script/open';
+import { MOST_SECTIONS, planScript, type ScriptPlan } from '../store/importFile/script/plan';
+import { makeScript, roomForScript, scriptInto } from '../store/importFile/script/make';
 import { Refusal } from '../store/importFile/types';
 import { getJournalEntry, getProject } from '../store/persistence';
 import { routeForEntry } from '../store/routeForEntry';
@@ -19,8 +22,9 @@ type Step =
   | { at: 'reading'; done: number; of: number }
   | { at: 'refused'; said: DeskTermId }
   | { at: 'plan'; plan: ImportPlan; fits: boolean }
+  | { at: 'script'; plan: ScriptPlan; fits: boolean }
   | { at: 'making'; done: number; of: number }
-  | { at: 'done'; made: Made; plan: ImportPlan }
+  | { at: 'done'; made: Made }
   | { at: 'undone' };
 
 const draw = () => new Promise<void>((r) => { setTimeout(r, 0); });
@@ -36,6 +40,9 @@ const TableIcon = () => glyph(<path d="M4 5h16v14H4zM4 10h16M4 14.5h16M10 5v14" 
 const PictureIcon = () => glyph(<><path d="M4 5h16v14H4z" /><path d="M4 16l5-5 4 4 2-2 5 5" /><circle cx="15.5" cy="9" r="1.3" /></>);
 const FlagIcon = () => glyph(<path d="M6 21V4h11l-2.5 4L17 12H6" />);
 const ArrowIcon = () => glyph(<path d="M4 12h15M13 6l6 6-6 6" />);
+const SceneIcon = () => glyph(<path d="M4 10h16v9H4zM4 10l15-4M8 9l2.5-3M13 8l2.5-3" />);
+const SheetsIcon = () => glyph(<path d="M7 7V4h11v13h-3M5 7h10v13H5z" />);
+const TitleIcon = () => glyph(<path d="M6 3h12v18H6zM9 8h6M9 12h6" />);
 
 export default function ImportFile({ files, projectId, firstKind, onClose, onAnother }: { files: File[]; projectId: string; firstKind: ImportKind; onClose: () => void; onAnother: () => void }) {
   const navigate = useNavigate();
@@ -45,7 +52,7 @@ export default function ImportFile({ files, projectId, firstKind, onClose, onAno
   const box = useRef<HTMLDivElement | null>(null);
   const live = useRef(true);
   const set = (s: Step) => { if (live.current) setStep(s); };
-  const { draft: chosen, more } = sortFiles(files);
+  const { draft: chosen, pictures: besidePictures, more } = sortFiles(files);
   const name = chosen?.name ?? files[0]?.name ?? '';
   const say = (k: DeskTermId, vals: Record<string, string>) => t(k).replace(/\{(\w+)\}/g, (m, v: string) => vals[v] ?? m);
   const count = (n: number, one: DeskTermId, many: DeskTermId) => say(n === 1 ? one : many, { n: num(n) });
@@ -61,9 +68,18 @@ export default function ImportFile({ files, projectId, firstKind, onClose, onAno
       now({ at: 'reading', done: 0, of: 1 });
       try {
         if (!draft) throw new Refusal('importUnknownKind');
+        const bytes = new Uint8Array(await draft.arrayBuffer());
+        // a screenplay file makes a script, each line as its own kind (store/importFile/script)
+        const script = scriptFormat(draft.name, bytes);
+        if (script) {
+          await draw();
+          const found = planScript(await readScript(script, bytes), draft.name);
+          now({ at: 'script', plan: found, fits: await roomForScript(found) });
+          return;
+        }
         const beside = new Map<string, Uint8Array>();
         for (const p of pictures) beside.set(p.name.toLowerCase(), new Uint8Array(await p.arrayBuffer()));
-        const read = await readDraft(draft.name, new Uint8Array(await draft.arrayBuffer()), { beside, progress: async (done, of) => { now({ at: 'reading', done, of }); await draw(); } });
+        const read = await readDraft(draft.name, bytes, { beside, progress: async (done, of) => { now({ at: 'reading', done, of }); await draw(); } });
         await draw();
         const plan = planImport(read, draft.name, { keepPictures: !!getCurrentUser() });
         now({ at: 'plan', plan, fits: await roomFor(plan) });
@@ -80,7 +96,14 @@ export default function ImportFile({ files, projectId, firstKind, onClose, onAno
     set({ at: 'making', done: 0, of });
     await draw();
     const made = await makeFile(plan, projectId, kind, async (done) => { set({ at: 'making', done, of }); await draw(); });
-    set({ at: 'done', made, plan });
+    set({ at: 'done', made });
+  };
+  const makeTheScript = async (plan: ScriptPlan) => {
+    const of = plan.sections.length;
+    set({ at: 'making', done: 0, of });
+    await draw();
+    const made = await makeScript(plan, projectId, async (done) => { set({ at: 'making', done, of }); await draw(); });
+    set({ at: 'done', made });
   };
   const open = (made: Made) => { const e = made.entryIds.map((id) => getJournalEntry(id)).find((x) => x && !x.deletedAt); if (e) navigate(routeForEntry(e)); };
   const busy = step.at === 'making';
@@ -104,6 +127,29 @@ export default function ImportFile({ files, projectId, firstKind, onClose, onAno
     n(b.objects, 'importFileDrawingOne', 'importFileDrawings');
     n(b.equations, 'importFileEquationOne', 'importFileEquations');
     n(more, 'importFileMoreOne', 'importFileMore');   // she chose several drafts: one is opened at a time
+    return out;
+  };
+
+  // and for a script, what a line here does not keep
+  const left = (p: ScriptPlan): string[] => {
+    const b = p.behind, out: string[] = [];
+    const n = (v: number, one: DeskTermId, many: DeskTermId) => { if (v) out.push(count(v, one, many)); };
+    n(b.notes, 'importScriptNoteOne', 'importScriptNotes');
+    n(b.revisions, 'importScriptRevisionOne', 'importScriptRevisions');
+    n(b.tags, 'importScriptTagOne', 'importScriptTags');
+    if (b.lockedPages) out.push(t('importScriptLocked'));
+    n(b.sceneNumbers, 'importScriptNumberOne', 'importScriptNumbers');
+    n(b.pictures, 'importFilePictureOne', 'importFilePictures');
+    n(b.emphasis, 'importScriptEmphasisOne', 'importScriptEmphasis');
+    n(b.lyrics, 'importScriptLyricOne', 'importScriptLyrics');
+    n(b.centred, 'importScriptCentredOne', 'importScriptCentred');
+    n(b.pageBreaks, 'importScriptBreakOne', 'importScriptBreaks');
+    n(b.synopses, 'importScriptSynopsisOne', 'importScriptSynopses');
+    n(b.setAside, 'importScriptAsideOne', 'importScriptAside');
+    n(b.headings, 'importScriptHeadingOne', 'importScriptHeadings');
+    n(b.omitted, 'importScriptOmittedOne', 'importScriptOmitted');
+    if (p.title && scriptInto(projectId)) out.push(t('importScriptTitleStays'));
+    n(more + besidePictures.length, 'importFileMoreOne', 'importFileMore');
     return out;
   };
 
@@ -152,6 +198,51 @@ export default function ImportFile({ files, projectId, firstKind, onClose, onAno
         <span className="wz-folder-quiet" role={step.fits ? undefined : 'status'} data-file-says>{t(step.fits ? 'importFileUndoSays' : 'importFileNoRoom')}</span>
         <button type="button" className="wz-export-btn" data-file-cancel onClick={onClose}>{t('importFileCancel')}</button>
         <button type="button" className="wz-export-go" data-file-go disabled={!step.fits} onClick={() => { void make(p); }}><DownIcon /> {one ? t('importFileMakeOne') : say('importFileMake', { n: num(p.sections.length) })}</button>
+      </>
+    );
+  } else if (step.at === 'script') {
+    const p = step.plan, stays = left(p), into = scriptInto(projectId);
+    body = (
+      <div className="wz-folder-cols">
+        <section>
+          <h3>{t('importFileYours')}</h3>
+          <ul className="wz-folder-tree" data-file-yours>
+            <li className="is-root"><FileIcon /><span>{p.fileName}</span><i>{count(p.lines, 'importScriptLineOne', 'importScriptLines')}</i></li>
+            {p.title && !into && <li><TitleIcon /><span>{t('importScriptTitlePage')}</span></li>}
+          </ul>
+          {stays.length > 0 && <>
+            <h3 className="wz-file-next">{t('importFileStays')}</h3>
+            <ul className="wz-file-behind" data-file-behind>{stays.map((s) => <li key={s}><FlagIcon /><span>{s}</span></li>)}</ul>
+          </>}
+          {p.dual > 0 && <p className="wz-folder-quiet" data-file-dual>{count(p.dual, 'importScriptDualOne', 'importScriptDual')}</p>}
+          {p.merged > 0 && <p className="wz-folder-quiet" data-file-merged>{say('importScriptMerged', { n: num(MOST_SECTIONS) })}</p>}
+        </section>
+        <section>
+          <h3>{t('importFileWillMake')}</h3>
+          <p className="wz-file-where" data-file-where><DocIcon /><span>{into ? say('importFileInto', { name: into.title }) : say('importFileNewDoc', { name: p.name })}</span></p>
+          <ul className="wz-folder-tree" data-script-counts>
+            <li className="is-root"><SceneIcon /><span>{count(p.scenes, 'importScriptSceneOne', 'importScriptScenes')}</span></li>
+            <li className="is-root"><SheetsIcon /><span>{count(p.pages, 'importScriptPageOne', 'importScriptPages')}</span></li>
+          </ul>
+          {p.sections.length > 1 && (
+            <ol className="wz-file-sections wz-file-acts" data-file-sections>
+              {p.sections.map((s, i) => <li key={i}><span>{s.name ?? t('importScriptOpening')}</span><i>{count(s.scenes, 'importScriptSceneOne', 'importScriptScenes')}</i></li>)}
+            </ol>
+          )}
+          {p.speakers.length > 0 && <>
+            <h3 className="wz-file-next">{t('importScriptSpeaks')}</h3>
+            <ol className="wz-file-sections" data-script-speakers>
+              {p.speakers.map((s) => <li key={s.name}><span>{s.name}</span><i>{num(s.speeches)}</i></li>)}
+            </ol>
+          </>}
+        </section>
+      </div>
+    );
+    foot = (
+      <>
+        <span className="wz-folder-quiet" role={step.fits ? undefined : 'status'} data-file-says>{t(step.fits ? 'importFileUndoSays' : 'importFileNoRoom')}</span>
+        <button type="button" className="wz-export-btn" data-file-cancel onClick={onClose}>{t('importFileCancel')}</button>
+        <button type="button" className="wz-export-go" data-file-go disabled={!step.fits} onClick={() => { void makeTheScript(p); }}><DownIcon /> {p.sections.length === 1 ? t('importScriptMake') : say('importFileMake', { n: num(p.sections.length) })}</button>
       </>
     );
   } else if (step.at === 'done') {

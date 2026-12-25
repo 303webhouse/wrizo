@@ -83,8 +83,11 @@ await withHarness(async (app) => {
     // await app.waitFor("!!document.querySelector('.sprint-modal .publish-pdf-page')", { label: 'Publish', timeout: 6000 }).catch(() => {});
     // const pressed = await press('.sprint-modal .publish-pdf-page');
     // The same PDF the new way: Publish's one Export, then This Page's own arrow.
-    await app.waitFor("!!document.querySelector('.sprint-modal [data-script-export]')", { label: 'Publish', timeout: 6000 }).catch(() => {});
-    const opened = await press('.sprint-modal [data-script-export]');
+    // SUPERSEDED (EXPORT; Fable, Dec 25, the way out: Publish opens the window straight), the old lines verbatim:
+    // await app.waitFor("!!document.querySelector('.sprint-modal [data-script-export]')", { label: 'Publish', timeout: 6000 }).catch(() => {});
+    // const opened = await press('.sprint-modal [data-script-export]');
+    await app.waitFor("!!document.querySelector('[data-export-window]')", { label: 'the window from Publish', timeout: 8000 }).catch(() => {});
+    const opened = await app.evalJs("!!document.querySelector('[data-export-window]')");
     await app.waitFor("!!document.querySelector('[data-export-quick=\"pdf-page\"]')", { label: 'the Export window', timeout: 8000 }).catch(() => {});
     const pressed = opened && await press('[data-export-quick="pdf-page"]');
     const deadline = Date.now() + 9000;

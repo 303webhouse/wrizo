@@ -263,10 +263,12 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // search menu) and the drawer stands open; closing it gives the menu back as it was (open on its tab, or shut). The search outlives a page,
   // so a page that opens while it is open opens this drawer on it. With the switch off `back` is false and none of this runs.
   const search = useSearch();
-  const searching = back && search.open;
+  // a Board's menu is not the Back menu, and the search takes its place the same way (Fable, Dec 25)
+  const findable = back || (pageKind === 'board' && reorgFor(tutorTheme) && themeHas('back', tutorTheme));
+  const searching = findable && search.open;
   const searchSeen = useRef(false);
   useEffect(() => {
-    if (!back) return;
+    if (!findable) return;
     if (search.open) { noteWasOpen(open); searchSeen.current = true; setOpen(true); return; }
     if (searchSeen.current) { searchSeen.current = false; setOpen(restoreAfterSearch()); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -475,6 +477,9 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // writer resumed writing" — guarded by the `.wz-tutor-zone` closest()
   // check (the marker class both of this file's own anchors carry), the
   // exact precedent Cascade.tsx's own listener already uses.
+  // ON A PAGE THE BACK MENU STAYS (Fable, Dec 25, from the menu review: it shut at her first key and never came back). It does what the Front menu does: it fades with
+  // the rest while she types and is there again when she stops. Her own hand still shuts it (the tab, Esc); a Board keeps the older law.
+  const stays = back;   // (`back` is a Page's own: a Board's menu is not one)
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -491,11 +496,12 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       if (target?.closest?.('.wz-tutor-zone')) return;
       if (e.key === 'Escape') { setOpen(false); setDocked(false); return; }
       if (docked) return; // a docked panel survives keystrokes
+      if (stays) return;
       setOpen(false);
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [open, docked, showDisclosure]);
+  }, [open, docked, showDisclosure, stays]);
 
   // occupy the margin at min(margin, open-w) where a usable panel fits, else overlay at open-w; the paper rect is stable open or closed, so one read plus a resize listener suffices [Tutor §20]
   useLayoutEffect(() => {
@@ -1073,7 +1079,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
       </div>
 
       <div className={`desk-frame-tutor-panel-anchor desk-frame-tutor-panel-anchor--${pageKind} wz-tutor-zone`} data-back={back ? 'true' : undefined}>
-        <div className="wz-tutor-panel" ref={(el) => setDrawerInert(el, !open)} aria-hidden={!open} data-open={open ? 'true' : 'false'} data-docked={docked ? 'true' : 'false'} data-back-tab={back ? rightTab : undefined} data-back-sprint={sprint ? 'true' : undefined} style={panelWidthPx != null ? { width: `${panelWidthPx}px`, maxWidth: `${panelWidthPx}px`, marginRight: `${panelOffsetPx}px` } : undefined}>
+        <div className={stays && !docked ? 'wz-tutor-panel chrome-fade desk-dissolve' : 'wz-tutor-panel'} ref={(el) => setDrawerInert(el, !open)} aria-hidden={!open} data-open={open ? 'true' : 'false'} data-docked={docked ? 'true' : 'false'} data-back-tab={back ? rightTab : undefined} data-back-sprint={sprint ? 'true' : undefined} style={panelWidthPx != null ? { width: `${panelWidthPx}px`, maxWidth: `${panelWidthPx}px`, marginRight: `${panelOffsetPx}px` } : undefined}>
           {/* PHASE 1 - the sliding layer: the panel above is the clip and the scroller; <SideDrawer> is what slides in from behind the tab.
               No tab row yet (S3 adds TUTOR | the theme's links word). */}
           {/* while a linked card or page stands docked, the docked panel is its reader [Tutor §34] */}

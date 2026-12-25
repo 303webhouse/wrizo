@@ -42,7 +42,9 @@ const SRC = {
 // THE APP TODAY, read from the source text (not through the module under test): the preset ids in docKinds.ts, the structure ids in planPresets.ts
 // PARKED (VISUAL-B, Dec 9, build step 3 S2: "Session Notes" is written in docKinds.ts but is in the app's list only behind ?plans=1, where storyGate.ts adds it; tabletop-type-unit law SESSION asks that). The original, verbatim:
 //>const appPresets = (kinds) => [...kinds.matchAll(/\b(?:std|scr)\('([a-z0-9-]+)'/g)].map((m) => m[1]);
-const appPresets = (kinds) => [...kinds.matchAll(/\b(?:std|scr)\('([a-z0-9-]+)'/g)].map((m) => m[1]).filter((id) => id !== 'session-notes');
+// PARKED (SCRIPT, Dec 24: the stage presets are written with play(), so the reading of the source takes it too). As it stood:
+//>const appPresets = (kinds) => [...kinds.matchAll(/\b(?:std|scr)\('([a-z0-9-]+)'/g)].map((m) => m[1]).filter((id) => id !== 'session-notes');
+const appPresets = (kinds) => [...kinds.matchAll(/\b(?:std|scr|play)\('([a-z0-9-]+)'/g)].map((m) => m[1]).filter((id) => id !== 'session-notes');
 const appStructures = (plan) => [...plan.matchAll(/^\s*\{ id: '([a-z0-9-]+)', name: 'reorgPre/gm)].map((m) => m[1]);
 
 function suite(src) {
@@ -164,7 +166,11 @@ function suite(src) {
     const back = ['stage', 'audio'].map((id) => { const s = m.walk(['script', id], later, tree); return s.kind === 'landing' ? [s.landing.pick.preset, s.landing.alt?.preset ?? null] : null; });
     // PARKED (PRESETS-B, Dec 1, the second wave: Podcast Episode, Poetry Collection, Memoir in Essays and Cover Letter are in the app, so the Guide draws the answers it held back, Fable, Dec 1 8:52 pm). The original, verbatim:
     //>return { pass: !now.includes('stage') && !now.includes('audio') && now.length >= 2 && then.includes('stage') && then.includes('audio') && J(back) === J([['stage-play', 'treatment'], ['podcast-episode', 'treatment']]), detail: J({ now, then, back }) };
-    return { pass: !now.includes('stage') && now.includes('audio') && now.length >= 2 && then.includes('stage') && then.includes('audio') && J(back) === J([['stage-play', 'treatment'], ['podcast-episode', 'treatment']]), detail: J({ now, then, back }) };
+    // PARKED (SCRIPT, Dec 24: Stage Play is in the app, so "The stage" is shown). As it stood:
+    //>return { pass: !now.includes('stage') && now.includes('audio') && now.length >= 2 && then.includes('stage') && then.includes('audio') && J(back) === J([['stage-play', 'treatment'], ['podcast-episode', 'treatment']]), detail: J({ now, then, back }) };
+    // and in an app without Stage Play the answer is still held back: the rule the last mutant below breaks
+    const before = ids({ presets: new Set([...m.LIVE.presets].filter((id) => id !== 'stage-play')), structures: m.LIVE.structures });
+    return { pass: !before.includes('stage') && now.includes('stage') && now.includes('audio') && now.length >= 2 && then.includes('stage') && then.includes('audio') && J(back) === J([['stage-play', 'treatment'], ['podcast-episode', 'treatment']]), detail: J({ now, then, back }) };
   });
   t('DOOR', () => {
     const d = src.docs.replace(/\/\/.*$/gm, '');

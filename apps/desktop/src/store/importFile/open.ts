@@ -1,5 +1,6 @@
 // IMPORT A DRAFT OPENS A FILE: WHICH READER (EXPORT). By the file's ending, and for a name that says nothing, by its first bytes. The other files she opened with a draft are its pictures.
 import { readDocx, type ParseXml } from './docx';
+import { SCRIPT_ENDINGS } from './script/open';
 import { readHtml, type ParseHtml } from './html';
 import { readOdt } from './odt';
 import { readRtf } from './rtf';
@@ -9,15 +10,15 @@ import { Refusal, type ReadFile } from './types';
 
 export type DraftKind = 'docx' | 'odt' | 'md' | 'txt' | 'html' | 'rtf';
 const ENDINGS: Record<string, DraftKind> = { docx: 'docx', docm: 'docx', dotx: 'docx', doc: 'docx', odt: 'odt', ott: 'odt', md: 'md', markdown: 'md', mdown: 'md', mkd: 'md', txt: 'txt', text: 'txt', html: 'html', htm: 'html', xhtml: 'html', rtf: 'rtf' };
-/** What the file chooser asks for: her draft, and any pictures that belong beside it. */
-export const ACCEPT = `${Object.keys(ENDINGS).map((e) => `.${e}`).join(',')},image/png,image/jpeg,image/webp,image/gif`;
+/** What the file chooser asks for: her draft or script, and any pictures that belong beside it. */
+export const ACCEPT = `${[...Object.keys(ENDINGS), ...Object.keys(SCRIPT_ENDINGS)].map((e) => `.${e}`).join(',')},image/png,image/jpeg,image/webp,image/gif`;
 export const endingOf = (name: string): string => /\.([A-Za-z0-9]{1,8})$/.exec(name)?.[1].toLowerCase() ?? '';
 export const draftKind = (name: string): DraftKind | null => ENDINGS[endingOf(name)] ?? null;
 const PICTURE = /\.(png|jpe?g|webp|gif|bmp)$/i;
 
 /** Of the files she chose or dropped: the draft (the first that is one), the pictures beside it, and how many others are not opened. */
 export function sortFiles<T extends { name: string }>(files: readonly T[]): { draft: T | null; pictures: T[]; more: number } {
-  const draft = files.find((f) => draftKind(f.name)) ?? files.find((f) => !PICTURE.test(f.name)) ?? null;
+  const draft = files.find((f) => draftKind(f.name) || SCRIPT_ENDINGS[endingOf(f.name)]) ?? files.find((f) => !PICTURE.test(f.name)) ?? null;
   const pictures = files.filter((f) => f !== draft && PICTURE.test(f.name));
   return { draft, pictures, more: files.length - pictures.length - (draft ? 1 : 0) };
 }

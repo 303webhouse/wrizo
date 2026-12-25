@@ -71,7 +71,9 @@ async function open(app, theme, id, ready) {
 const SEEN = `(() => {
   const vis = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
   const doors = [...document.querySelectorAll('.wz-sliver [data-template]')].filter(vis).map((e) => e.getAttribute('data-template'));
-  const sub = document.querySelector('[data-doc-sub]');
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const sub = document.querySelector('[data-doc-sub]');
+  const sub = document.querySelector('[data-doc-sub=presets]');
   return { doors, fold: sub ? [...sub.querySelectorAll('button')].filter(vis).map((b) => (b.textContent || '').trim()) : [] };
 })()`;
 
@@ -84,8 +86,13 @@ async function walk(app) {
   for (const t of (tabs.length ? tabs : ['(no tabs)'])) {
     if (tabs.length) { await app.evalJs(`document.getElementById('wz-sliver-tab-${t}')?.click(); null`); await sleep(450); }
     note(t, await app.evalJs(SEEN));
-    if (!(await app.evalJs("!!document.querySelector('.wz-sliver [data-doc-kind]')"))) continue;
-    kind = await app.evalJs("(document.querySelector('.wz-sliver [data-doc-kind]').textContent || '').replace('▾', '').trim()");
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> if (!(await app.evalJs("!!document.querySelector('.wz-sliver [data-doc-kind]')"))) continue;
+    if (!(await app.evalJs("!!document.querySelector('.wz-sliver [data-doc-menu-item=special]')"))) continue;
+    await app.evalJs("if (!document.querySelector('[data-doc-menu]')) document.querySelector('.wz-sliver [data-doc-menu-item=special]').click(); null"); await sleep(250);
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> kind = await app.evalJs("(document.querySelector('.wz-sliver [data-doc-kind]').textContent || '').replace('▾', '').trim()");
+    kind = await app.evalJs("(document.querySelector('.wz-sliver [data-doc-kind] span').textContent || '').trim()");
     await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]').click(); null");
     await sleep(300);
     items = (await app.evalJs("[...document.querySelectorAll('[data-doc-menu] [data-doc-menu-item]')].map((b) => b.getAttribute('data-doc-menu-item'))")) || [];
@@ -129,9 +136,14 @@ async function layouts(app) {
     // rows.push(await app.evalJs(LAYOUT));
     if (await app.evalJs("!!document.querySelector('[data-doc-menu]')")) { await app.evalJs("document.querySelector('.wz-sliver .reorg-dockind-btn[aria-expanded=\"true\"]')?.click(); null"); await sleep(280); }
     const row = await app.evalJs(LAYOUT);
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(320);
+    await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(250);
     await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(320);
     row.controls.push(...(await app.evalJs(ROWS)));
-    await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(220);
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(220);
+    await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(220);
     rows.push(row);
   }
   await app.emulateDpr(1, 1366, 768);
@@ -157,7 +169,9 @@ await withHarness(async (app) => {
     if (w) { w.layout = await layouts(app); console.log(`LAYOUT ${name}: ${JSON.stringify(w.layout)}`); }
     if (w && w.items.length) {
       await app.evalJs("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(350);
-      if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
+      // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+      //> if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
+      if (!(await app.evalJs("!!document.querySelector('[data-doc-menu]')"))) { await app.evalJs("document.querySelector('.wz-sliver [data-doc-menu-item=special]')?.click(); null"); await sleep(250); await app.evalJs("document.querySelector('.wz-sliver [data-doc-kind]')?.click(); null"); await sleep(280); }
       await app.evalJs("document.querySelector('[data-doc-menu] [data-doc-menu-item=\"presets\"]')?.click(); null"); await sleep(300);
     }
     fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(await app.screenshot(), 'base64'));
@@ -172,14 +186,18 @@ await withHarness(async (app) => {
   const SCRIPT_PRESETS = ['Feature', 'TV Half-Hour', 'TV Hour', 'Short Film'];
   // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
   // const ruled = (w) => !!w && w.kind === 'Screenplay' && w.reach.length === 0 && w.items.includes('presets') && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
-  const ruled = (w) => !!w && w.kind === 'Presets' && w.reach.length === 0 && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
+  // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+  //> const ruled = (w) => !!w && w.kind === 'Presets' && w.reach.length === 0 && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
+  const ruled = (w) => !!w && w.kind === 'From a Preset' && w.reach.length === 0 && SCRIPT_PRESETS.every((p) => (w.folds.presets || []).includes(p));
   ok("B1-B [successor]: Machina, an empty screenplay: no template door in the drawer, as in Arbor, and Presets offers the four screenplay presets", ruled(got['machina-empty']), got['machina-empty']);
   ok("B2-B [successor]: Arbor, an empty screenplay: no template door anywhere in the drawer (ruled, until Convert exists), and the kind menu still offers the four screenplay presets", ruled(got['arbor-empty']), got['arbor-empty']);
   ok("B3-B [successor]: Arbor, a screenplay with words: no template door anywhere in the drawer (ruled, until Convert exists), and the kind menu still offers the four screenplay presets", ruled(got['arbor-words']), got['arbor-words']);
   {
     // SUPERSEDED (Fable, Dec 22, 8:26 pm: the kind box is gone; Presets is a button that opens its list at once, and the old list at the foot of Text left every Page). As it stood:
     // const base = { kind: 'Screenplay', reach: [], items: ['setup', 'presets'], folds: { presets: SCRIPT_PRESETS } };
-    const base = { kind: 'Presets', reach: [], items: [], folds: { presets: SCRIPT_PRESETS } };
+    // SUPERSEDED (PRESETS-B, Dec 25: Sections has one +; From a Preset stands behind the mark beside New Section (menu review, piece F)). As it stood:
+    //> const base = { kind: 'Presets', reach: [], items: [], folds: { presets: SCRIPT_PRESETS } };
+    const base = { kind: 'From a Preset', reach: [], items: [], folds: { presets: SCRIPT_PRESETS } };
     ok('MUT-B2-B a template door on a screenplay goes RED, and so does a kind menu that lost its presets', ruled(base) && !ruled({ ...base, reach: ['outline'] }) && !ruled({ ...base, folds: { presets: [] } }), '');
   }
   parked.push({ name: 'PARKED (was "B2 Arbor, an empty screenplay: ... can each be reached") - ruled out until Convert exists; live successor: B2-B', pass: ruled(got['arbor-empty']), detail: '' });

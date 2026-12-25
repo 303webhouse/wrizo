@@ -9,6 +9,9 @@
 //   EMPTY   a Sheet with nothing drawn, nothing over it and no note is passed over; a selected one begins at the next
 //   CLOCK   the frames follow by their own times; the bar reads m:ss
 //   MOVE    a tenth over the frame's time, eased at both ends
+//   PANEL   (Panel by Panel; Fable, Dec 24, 7:36 pm) the rectangles and frames she drew on a comic page, rows from the top, each from the left (from the right with Right to Left); not what stands inside one,
+//           not a mark too small to be a panel, never a screen frame; fewer than two and the page stands whole
+//   SHOTS   the page whole for a second, then each panel for as long as its lettering takes to read, two seconds at least; a time she wrote is the page's whole time; switched off, whole pages
 // VERIFY: ANIMATIC-DEC24-UNIT VERIFY. Run: node scripts/harness/animatic-dec24-unit.mjs   (from apps/desktop; browserless)
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +24,7 @@ const require = createRequire(path.join(DESKTOP, 'package.json'));
 const { build } = createRequire(require.resolve('vite'))('esbuild');
 const J = (s) => JSON.stringify(s);
 const checks = [];
-const WANT = 9;
+const WANT = 11;
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  [${J(detail).slice(0, 700)}]`}`); };
 const done = () => { const n = checks.filter(Boolean).length; const clean = n === WANT && checks.length === WANT; console.log(clean ? `\nANIMATIC-DEC24-UNIT VERIFY: PASS (${n} checks)` : `\nANIMATIC-DEC24-UNIT VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (${checks.length} of ${WANT} ran)`); process.exit(clean ? 0 : 1); };
 
@@ -102,4 +105,26 @@ ok('MOVE a tenth over the frame’s time, eased at both ends; no word and Hold s
     === J([[1, 0, 0], [1.05, 0, 0], [1.1, 0, 0], [0.9, 0, 0], [1, 0.05, 0], [1, -0.05, 0], [1, 0.05, 0], [1, 0, -0.05], [1, 0, 0.05], [1, 0, 0], [1, 0, 0]])
     && M.motionAt('push', 0.05).scale - 1 < 0.002,
   [m('push', 0.5), m('left', 0), m('down', 1)]);
+
+// PANEL BY PANEL: a comic page with two tiers, the top tier in two; a window drawn inside one; a speck
+const rect = (kind, x0, y0, x1, y1) => ({ points: [], shape: { kind, a: { x: x0, y: y0 }, b: { x: x1, y: y1 } } });
+const letters = (x, y, text) => ({ points: [], letter: { kind: 'speech', a: { x, y }, b: { x: x + 0.2, y: y + 0.1 }, text, size: 16 } });
+const page = (id, strokes, extra = {}) => ({ id, kind: 'ink', sheet: 'page', x: 0.05, y: 0.05, w: 0.3, h: 0.45, z: 1, strokes, ...extra });
+const drawnPage = [rect('frame', 0.52, 0.05, 0.95, 0.6), rect('box', 0.05, 0.05, 0.48, 0.6), rect('frame', 0.05, 0.65, 0.95, 1.45), rect('box', 0.6, 0.2, 0.75, 0.35), rect('box', 0.1, 0.7, 0.15, 0.75), letters(0.55, 0.1, 'one two three four five six seven eight nine')];
+const corners = (list) => list.map((r) => [+r.x.toFixed(2), +r.y.toFixed(2)]);
+let got = [];
+try { got = [corners(M.panelsOf({ shape: 'page', sheet: page('p', drawnPage) })), corners(M.panelsOf({ shape: 'page', sheet: page('p', drawnPage) }, true)),
+  M.panelsOf({ shape: 'frame', sheet: { ...page('p', drawnPage), sheet: 'frame' } }).length, M.panelsOf({ shape: 'page', sheet: page('p', [rect('frame', 0.05, 0.05, 0.95, 1.4)]) }).length,
+  M.panelsOf({ shape: 'page', sheet: page('p', [rect('frame', 0.05, 0.05, 0.48, 0.6), { ...rect('frame', 0.52, 0.05, 0.95, 0.6), eraser: true }]) }).length]; } catch (e) { got = [String(e.message)]; }
+ok('PANEL her rectangles and frames, rows from the top, each from the left or the right; nothing inside one, no speck, no screen frame, never fewer than two',
+  J(got) === J([[[0.05, 0.05], [0.52, 0.05], [0.05, 0.65]], [[0.52, 0.05], [0.05, 0.05], [0.05, 0.65]], 0, 0, 0]), got);
+
+let shots = [];
+const view = (list) => list.map((s) => [s.f, s.view ? +s.view.x.toFixed(2) : null, +s.seconds.toFixed(2)]);
+try {
+  const comic = (note) => M.framesOf([page('p', drawnPage, { groupId: 'g' }), ...(note ? [{ id: 'n', kind: 'text', x: 0.05, y: 0.6, w: 0.3, h: 0.09, z: 1, groupId: 'g', text: note }] : []), ink('after', 0.5, 0.05)]);
+  shots = [view(M.shotsOf(comic(), { panels: true })), view(M.shotsOf(comic('15s'), { panels: true })), view(M.shotsOf(comic(), { panels: false }))];
+} catch (e) { shots = [String(e.message)]; }
+ok('SHOTS the page whole a second, then each panel for its lettering, two seconds at least; a written time is the page’s whole time; switched off, whole pages',
+  J(shots) === J([[[0, null, 1], [0, 0.05, 2], [0, 0.52, 3], [0, 0.05, 2], [1, null, 2]], [[0, null, 1], [0, 0.05, 4], [0, 0.52, 6], [0, 0.05, 4], [1, null, 2]], [[0, null, 2], [1, null, 2]]]), shots);
 done();

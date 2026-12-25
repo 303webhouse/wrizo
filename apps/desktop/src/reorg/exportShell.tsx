@@ -70,13 +70,15 @@ export function useRestPlate<W extends string>(win: RefObject<HTMLElement | null
 
 const icon = (d: ReactNode) => <svg className="wz-export-sorticon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
 
-/** "This Page" or "Your World": two halves of one switch, filled where she stands. */
-export function ScopeSwitch({ world, onPick, board }: { world: boolean; onPick: (world: boolean) => void; /** the window is a Board's (reorg/ExportBoard.tsx) */ board?: boolean }) {
+/** "This Page", "This Project" or "Your World": the parts of one switch, filled where she stands. */
+export function ScopeSwitch({ world, onPick, board, project, noWorld }: { world: boolean; onPick: (world: boolean) => void; /** the window is a Board's (reorg/ExportBoard.tsx) */ board?: boolean;
+  /** her Project's other Pages go out with this one (reorg/ExportProject.tsx) */ project?: { on: boolean; pick: () => void }; /** her Project has no World to send */ noWorld?: boolean }) {
   const { t } = useDeskLexicon();
   return (
-    <span className="wz-export-scope" role="group" aria-label={t('exportTitle')} data-export-scope={world ? 'world' : board ? 'board' : 'page'}>
-      <button type="button" aria-pressed={!world} data-export-scope-pick={board ? 'board' : 'page'} onClick={() => onPick(false)}>{board ? icon(<path d="M4 5h16v14H4zM4 12h16M12 5v14" />) : icon(<><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4M9 12h6M9 16h6" /></>)}{t(board ? 'exportScopeBoard' : 'exportScopePage')}</button>
-      <button type="button" aria-pressed={world} data-export-scope-pick="world" onClick={() => onPick(true)}>{icon(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>)}{t('exportScopeWorld')}</button>
+    <span className="wz-export-scope" role="group" aria-label={t('exportTitle')} data-export-scope={world ? 'world' : project?.on ? 'project' : board ? 'board' : 'page'}>
+      <button type="button" aria-pressed={!world && !project?.on} data-export-scope-pick={board ? 'board' : 'page'} onClick={() => onPick(false)}>{board ? icon(<path d="M4 5h16v14H4zM4 12h16M12 5v14" />) : icon(<><path d="M6 3h8l4 4v14H6z" /><path d="M14 3v4h4M9 12h6M9 16h6" /></>)}{t(board ? 'exportScopeBoard' : 'exportScopePage')}</button>
+      {project && <button type="button" aria-pressed={project.on} data-export-scope-pick="project" onClick={project.pick}>{icon(<><path d="M8 3h8l4 4v11H8z" /><path d="M16 3v4h4M4 7v14h11" /></>)}{t('exportScopeProject')}</button>}
+      {!noWorld && <button type="button" aria-pressed={world} data-export-scope-pick="world" onClick={() => onPick(true)}>{icon(<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>)}{t('exportScopeWorld')}</button>}
     </span>
   );
 }

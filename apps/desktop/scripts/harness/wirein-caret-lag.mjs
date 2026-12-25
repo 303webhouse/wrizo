@@ -31,7 +31,7 @@ const FAKE_SERVER = `(() => {
   const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
   window.fetch = async (url, init) => {
     const u = String(url);
-    if (u.includes('/auth/me')) return json({ id: 'u-wcl', email: 'writer@example.invalid', name: 'Test' });
+    if (u.includes('/auth/me')) return json({ id: 'test-user', email: 'writer@example.invalid', name: 'Test' });
     if (u.includes('/api/sync')) { const body = JSON.parse((init && init.body) || '{}'); for (const r of (body.push && body.push.journalEntries) || []) rows.set(r.id, r); return json({ serverTime: new Date().toISOString(), pull: body.pull === false ? {} : { journalEntries: [] } }); }
     if (/\\/api\\/(prefs|rail|page-defaults|proofing|theme-unlock)/.test(u)) return json({}, 404);
     return orig(url, init);
