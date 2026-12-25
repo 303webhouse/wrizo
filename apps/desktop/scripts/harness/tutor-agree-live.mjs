@@ -30,6 +30,8 @@ const THEMES = [['plateau', 'Arbor'], ['flux', 'Flux'], ['machina', 'Machina']];
 const LINE = 'What you ask, and the writing that goes with it, goes to DeepSeek, a company in China, which writes the reply with AI.';
 const MADE = 'Replies are made by AI.';
 const KEY = 'wrizo-tutor-disclosure-seen-version';
+// TRUST, Dec 24: what "I Agree" keeps is 6, and 7 once File It's door is open (store/fileItDoor.ts)
+const NOW = /FILE_IT_ON: boolean = true/.test(fs.readFileSync(new URL('../../src/store/fileItDoor.ts', import.meta.url), 'utf8')) ? '7' : '6';
 const WALK_PAGES = ['./visual-ink/page.js', './visual-ink/page-1a3.js', './guide-walk/page.js'].map((f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'));
 const ROWS = ['Opening', 'Inciting Incident', 'First Turning Point', 'Rising Complications', 'Midpoint', 'Crisis', 'Second Turning Point', 'Climax', 'Resolution'];
 const checks = [];
@@ -132,7 +134,9 @@ async function ask(app, theme, tag) {
   await press(app, SEND);
   await sleep(1500);
   const after = await sent(app);
-  ok('A3: "I Agree" takes the ask away and saves version 5 with nothing sent; her next Send leaves once' + tag, agreed.gone && agreed.version === '5' && agreed.sent.length === 0 && agreed.box === 'What should I keep?' && J(after) === J(['chat']), { agreed, after });
+// SUPERSEDED (TRUST, Dec 24: the agreement's number moved to 6 for From My Notes and File It). The old, verbatim:
+//   ok('A3: "I Agree" takes the ask away and saves version 5 with nothing sent; her next Send leaves once' + tag, agreed.gone && agreed.version === '5' && agreed.sent.length === 0 && agreed.box === 'What should I keep?' && J(after) === J(['chat']), { agreed, after });
+  ok('A3: "I Agree" takes the ask away and saves version 6 with nothing sent; her next Send leaves once' + tag, agreed.gone && agreed.version === NOW && agreed.sent.length === 0 && agreed.box === 'What should I keep?' && J(after) === J(['chat']), { agreed, after });
   const later = await made(app, PANEL, INPUT);
   ok('A5: "Replies are made by AI." stands under the Ask box, in view, before she agrees and after' + tag, asMade(before) && asMade(later), { before, later });
 
@@ -303,7 +307,9 @@ async function sharedComputer(app, theme, tag) {
   await sleep(900);
   const b = { agree: await agreement(app, PANEL), sent: await sent(app) };
   ok('O1: after she signs out, the next writer on the same browser is asked again, and nothing of hers is sent first' + tag,
-    J(first.sent) === J(['chat']) && first.version === '5' && marked && out && asAsked(b.agree) && b.sent.length === 0, { first, marked, out, afterOut, b });
+// SUPERSEDED (TRUST, Dec 24: the agreement's number moved to 6 for From My Notes and File It). The old, verbatim:
+//     J(first.sent) === J(['chat']) && first.version === '5' && marked && out && asAsked(b.agree) && b.sent.length === 0, { first, marked, out, afterOut, b });
+    J(first.sent) === J(['chat']) && first.version === NOW && marked && out && asAsked(b.agree) && b.sent.length === 0, { first, marked, out, afterOut, b });
 }
 
 await withHarness(async (app) => {
@@ -330,7 +336,9 @@ await withHarness(async (app) => {
   const walkDir = (dir) => { for (const e of fs.readdirSync(new URL(dir, src), { withFileTypes: true })) { const p = dir + e.name; if (e.isDirectory()) walkDir(p + '/'); else if (/\.tsx?$/.test(e.name) && p !== 'store/api.ts' && /\bapi(TutorChat|TutorWalk|SprintPrompt)\b/.test(fs.readFileSync(new URL(p, src), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''))) callers.push(p); } };
   walkDir('');
   const flag = fs.readFileSync(new URL('store/tutorDisclosure.ts', src), 'utf8');
-  ok('G1: the three sends are made from Tutor.tsx and the walk only, and the disclosure version is 5', J(callers.sort()) === J(['components/Tutor.tsx', 'reorg/walk/WalkAi.tsx']) && /CURRENT_DISCLOSURE_VERSION = 5;/.test(flag), callers);
+// SUPERSEDED (TRUST, Dec 24: the agreement's number moved to 6 for From My Notes and File It). The old, verbatim:
+//   ok('G1: the three sends are made from Tutor.tsx and the walk only, and the disclosure version is 5', J(callers.sort()) === J(['components/Tutor.tsx', 'reorg/walk/WalkAi.tsx']) && /CURRENT_DISCLOSURE_VERSION = 5;/.test(flag), callers);
+  ok('G1: the three sends are made from Tutor.tsx and the walk only, and the disclosure version is 6, the older doors asking from 5', J(callers.sort()) === J(['components/Tutor.tsx', 'reorg/walk/WalkAi.tsx']) && /CURRENT_DISCLOSURE_VERSION: number = FILE_IT_ON \? 7 : 6;\r?\nconst OLDER_DOORS_VERSION = 5;/.test(flag), callers);
   return checks;
 });
 

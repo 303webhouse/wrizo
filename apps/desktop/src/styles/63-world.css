@@ -54,6 +54,8 @@
 :is([data-theme='machina']) .wz-world .wz-split-board-bar button{ border-color:transparent; font-size:15px; }
 :is([data-theme='machina']) .wz-world .wz-split-board-scale{ min-width:4.5ch; align-self:center; text-align:center; font-family:var(--font-chromeLabel, monospace); font-size:calc(12px + 2px * var(--wt, 0)); color:var(--text-mid); }
 :is([data-theme='machina']) .wz-world .wz-split-board-wrap{ border:0; background:var(--paper); }
+/* under a land the room's own table shows, as in the other themes: her map is a sheet that lies on it */
+:is([data-theme='machina']) .wz-world .wz-split-board-wrap:has([data-map-land]){ background:transparent; }
 :is([data-theme='machina']) .wz-world-draw{ position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); z-index:3; padding:20px 30px; border:1px solid var(--ink-border); background:var(--ink-800); color:var(--text-hi); font-family:var(--font-chromeLabel, monospace); font-size:14px; cursor:pointer; }
 :is([data-theme='machina']) .wz-world-pick{ margin-left:-8px; padding:4px 6px; border:0; background:none; color:var(--text-mid); font-size:12px; cursor:pointer; }
 :is([data-theme='machina']) .wz-world-pick:hover{ color:var(--text-hi); }

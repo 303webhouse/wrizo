@@ -56,7 +56,7 @@ export async function countDoc(entryId: string, ids: readonly string[], stale: (
   // a figure is as tall as the file sets it, and whole (store/pageFigures.ts), and a footnote takes its page's foot (store/pageNotes.ts): the same measures as Revise's
   const parts: RunPart[] = list.map((p, i) => {
     const its = laid[i], f = frames[i]!;
-    return { units: its ? framed(its, f, figureBlocks(entryId, texts[i]!, dressOf(p.setup, p.face, p.points)), noted[i]) : [], H: f.H, newPage: f.newPage, ...(noted[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
+    return { units: its ? framed(its, f, figureBlocks(entryId, texts[i]!, dressOf(p.setup, p.face, p.points)), noted[i]) : [], H: f.H, newPage: f.newPage, ...(f.picture ? { whole: true } : {}), ...(noted[i] ? { sep: noteRule(p.setup, p.face) } : {}) };
   });
   const tail = parts.map((x) => x.units.length > 0).lastIndexOf(true);
   if (tail >= 0) parts[tail] = { ...parts[tail]!, units: [...parts[tail]!.units, ...endUnits(noted, texts[tail]!.length)] };

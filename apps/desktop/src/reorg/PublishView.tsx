@@ -2,10 +2,12 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExt
 import { numberNotes } from '../store/noteMarks';
 import { useDeskLexicon } from '../store/deskLexicon';
 import { subscribe } from '../store/persistence';
+import { IndexPublished } from '../components/IndexSheet';
 import { readPublication, downloadPublication, downloadWord, downloadProsePdf, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
 import { fillPictures } from '../store/figureArt';
 import { attachedOf, includePlanOf } from './docSettings';
 import { usePublishPages } from './publishPages';
+import { fillVersion, subscribeFill } from '../store/fillSpaceAct';
 import { DownIcon } from './exportArt';
 import { attachedNow, closePick, includePlanNow, openPick, setPickOff, togglePick, usePickOff } from './publishPick';
 import type { PubFormat } from './publishingText';
@@ -28,7 +30,8 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
   const { t } = useDeskLexicon();
   // read as she opened it (the host flushed the open page's typing first, so this is the newest), and again only when the LIST changes (a Part moved from the Front menu): never on her words
   const sig = useSyncExternalStore(subscribe, () => publicationSignature(entryId));
-  const doc = useMemo(() => readPublication(entryId), [entryId, sig]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const filled = useSyncExternalStore(subscribeFill, fillVersion);   // Fill This Space moved a figure, or its Undo: her words are read again
+  const doc = useMemo(() => readPublication(entryId), [entryId, sig, filled]);   // eslint-disable-line react-hooks/exhaustive-deps
   const off = usePickOff(entryId);
   const [said, setSaid] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -89,7 +92,7 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
                 </label>
               )}
               {head(p)}
-              {p.empty ? <p className="reorg-pub-empty">{t('reorgPubEmptyPart')}</p> : <div className="reorg-pub-words" dangerouslySetInnerHTML={{ __html: p.view }} />}
+              {p.empty ? <p className="reorg-pub-empty">{t('reorgPubEmptyPart')}</p> : p.index ? <IndexPublished entryId={p.id} docId={p.index} ids={chosen} plan={planNow()} read={doc} /> : <div className="reorg-pub-words" dangerouslySetInnerHTML={{ __html: p.view }} />}
             </section>
           );
         })}

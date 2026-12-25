@@ -35,10 +35,14 @@ export interface PubPart {
   cites?: readonly string[];
   /** a Section that builds itself: its words for what the Sections going out cite; null: nothing to list, and it does not go out (store/builtSources.ts) */
   builds?: (cited: readonly string[], ids: readonly string[]) => { md: string; txt: string; src?: string; html: string } | null;
+  /** no heading is printed over it (her Map: the picture has its own title, as on her Page), so where its words are none, as in Markdown and plain text, nothing of it is written */
+  bare?: boolean;
+  /** its words are a picture alone, under its name (her Family Tree): where words alone go, as in Markdown and plain text, nothing of it is written, its name either */
+  pictured?: boolean;
   /** a Contents that fills itself (store/builtSources.ts): its rows are read from the Sections going out after it, and it does not go out with none */
   contents?: boolean;
   /** those rows, once chosen: Word and the PDF set each with its page */
-  toc?: readonly { id: string; name: string; level: number }[];
+  toc?: readonly { id: string; name: string; level: number; bare?: boolean }[];
 }
 
 export interface PubText {
@@ -57,8 +61,9 @@ export const noteMarker = (label: string): string => NOTE_OPEN + label + NOTE_CL
 const NOTE_MARKER = /\u0001([\w-]+)\u0002/g;
 const roman = (n: number): string => { const T: Array<[number, string]> = [[10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]; let r = ''; let k = n; for (const [v, s] of T) while (k >= v) { r += s; k -= v; } return r; };
 
-/** One Part's words with its markers numbered, and its notes as lines: `foot` for its own end, `end` for the Doc's end. `counters` run across the Parts; `first` remembers which labels already carry an id (web). */
-function layNotes(p: PubPart, format: PubFormat, counters: { fn: number; en: number }, first: Set<string>): { body: string; foot: string[]; end: string[] } {
+/** (also the e-book's, reorg/publishEpub.ts, so that one book and her other files number her notes alike)
+ *  One Part's words with its markers numbered, and its notes as lines: `foot` for its own end, `end` for the Doc's end. `counters` run across the Parts; `first` remembers which labels already carry an id (web). */
+export function layNotes(p: PubPart, format: PubFormat, counters: { fn: number; en: number }, first: Set<string>): { body: string; foot: string[]; end: string[] } {
   const raw = format === 'md' ? p.md : format === 'html' ? p.html : p.txt;
   const notes = p.notes ?? [];
   if (notes.length === 0) return { body: raw, foot: [], end: [] };
@@ -115,15 +120,17 @@ function withLists(picked: PubPart[]): PubPart[] {
   // a Contents names what follows it in what goes out
   return made.flatMap((p, i) => {
     if (!p.contents) return [p];
-    const toc = made.slice(i + 1).filter((x) => x.name.trim()).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level }));
+    // (a Map with no land to draw puts nothing in the file, so it is not listed)
+    const toc = made.slice(i + 1).filter((x) => x.name.trim() && !(x.bare && !x.html.trim())).map((x) => ({ id: x.id, name: x.name.trim(), level: x.level, ...(x.bare || x.pictured ? { bare: true } : {}) }));
     return toc.length ? [{ ...p, toc, ...contentsWords(toc) }] : [];
   });
 }
 // the written formats have no pages: the names, each set under the one it belongs to
 function contentsWords(rows: NonNullable<PubPart['toc']>): { md: string; txt: string; src: string; html: string } {
+  const written = rows.filter((r) => !r.bare);   // what words alone can hold
   return {
-    md: rows.map((r) => `${'  '.repeat(r.level)}- ${r.name}`).join('\n'),
-    txt: rows.map((r) => `${'  '.repeat(r.level)}${r.name}`).join('\n'),
+    md: written.map((r) => `${'  '.repeat(r.level)}- ${r.name}`).join('\n'),
+    txt: written.map((r) => `${'  '.repeat(r.level)}${r.name}`).join('\n'),
     src: rows.map((r) => r.name).join('\n'),
     html: '<ul>\n' + rows.map((r) => `<li style="margin-left:${r.level * 1.5}em">${esc(r.name)}</li>`).join('\n') + '\n</ul>',
   };
@@ -137,7 +144,7 @@ export interface PubPlan { label: string; rows: PubPlanRow[] }
 export interface PubAsset { title: string; md: string; txt: string; html: string; /** N-2: the words as the page keeps them (Word and the PDF read this; absent: `md`) */ src?: string }
 export interface PubAttach { label: string; items: PubAsset[] }
 
-function planBlock(plan: PubPlan, format: PubFormat): string {
+export function planBlock(plan: PubPlan, format: PubFormat): string {
   const rows = plan.rows;
   if (format === 'md') return rows.map((r) => `${'  '.repeat(r.depth)}- ${r.number} ${r.title}`).join('\n');
   if (format === 'html') return '<ul>\n' + rows.map((r) => `<li style="margin-left:${r.depth * 1.5}em">${esc(`${r.number} ${r.title}`)}</li>`).join('\n') + '\n</ul>';
@@ -159,12 +166,13 @@ export function publicationText(title: string | null, parts: readonly PubPart[],
   const first = new Set<string>();
   const ends: string[] = [];
   for (const p of chosen) {
+    if (p.pictured && format !== 'html') continue;
     const laid = layNotes(p, format, counters, first);
     const body = laid.body.replace(/\s+$/, '');
     ends.push(...laid.end);
     const name = p.name.trim();
     if (!body && !name && laid.foot.length === 0) continue;
-    if (name) blocks.push(head(name, base + Math.max(0, Math.min(2, p.level))));
+    if (name && !p.bare) blocks.push(head(name, base + Math.max(0, Math.min(2, p.level))));
     if (body) blocks.push(body);
     if (laid.foot.length > 0) blocks.push(laid.foot.join('\n'));
   }

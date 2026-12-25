@@ -3,13 +3,16 @@
 // has no page in it and the count runs on past it, and the count at the window's foot reads the same pages.
 // HER WORDS FIRST: the view opens as it did; the pages are counted in idle slices after it has painted and laid in at once. A seam holds no text, so a selection is her words.
 import { useEffect, type RefObject } from 'react';
-import { seamAt, shows } from '../components/usePageBreaks';
+import { fillsOf, seamAt, shows } from '../components/usePageBreaks';
+import { fillThisSpace } from '../store/fillSpaceAct';
+import { hasFigureDoor } from '../store/figureEdit';
+import { dressOf } from '../store/pageMeasure';
 import { pageAt, setShownPages } from '../store/pageBreaks';
 import { countDoc, startPages } from './countDoc';
 import type { PageSetup } from '../store/proseDoc';
 import type { PageNote } from '../store/pageNotes';
 import { inline } from '../store/proseDoc';
-import type { Seam } from '../store/seams';
+import { fillOf, type Seam } from '../store/seams';
 import type { PubDoc } from './publishing';
 
 
@@ -89,6 +92,22 @@ function notes(kind: 'notes' | 'ends', list: ReadonlyArray<{ k: string; text: st
   return e;
 }
 const unseen = (): HTMLElement => { const e = document.createElement('span'); e.className = 'wz-pub-mark'; e.setAttribute('data-pub-page', ''); return e; };
+
+// A TABLE LONGER THAN A PAGE SAYS ITS COLUMN NAMES AGAIN at the head of each page it runs on to (figures-build-brief-dec23.md F2), as the Word file and the PDF do: drawn (CSS content), so a selection and Copy are her words
+/** Before the row that holds offset `b` of the table that starts at `start` in `text`, in the drawn `figure`. */
+function headsBefore(figure: HTMLElement, text: string, start: number, b: number): (() => void) | null {
+  const lines = text.slice(start, b).split('\n').length - 1, block = text.slice(start).split('\n');
+  const row = lines - 1 - (/^\{.*\}$/.test(block[1] ?? '') ? 1 : 0) - 2;
+  const heads = Array.from(figure.querySelectorAll('thead th')), at = figure.querySelectorAll('tbody tr')[Math.max(0, row)];
+  if (!heads.length || !at) return null;
+  const tr = document.createElement('tr');
+  tr.className = 'wz-pub-heads';
+  tr.setAttribute('data-pub-page', '');
+  tr.setAttribute('data-pub-heads', '');
+  tr.setAttribute('aria-hidden', 'true');
+  for (const th of heads) { const td = document.createElement('td'); td.className = th.className; td.setAttribute('data-a', th.textContent ?? ''); tr.append(td); }
+  return () => { at.before(tr); };
+}
 
 export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: string, doc: PubDoc | null, off: ReadonlySet<string>): void {
   const gone = [...off].sort().join(' ');
@@ -175,6 +194,7 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
         }
         if (words && own.breaks.length) {
           const at = places(words), figures = blocks[i]!, drawn = Array.from(words.querySelectorAll<HTMLElement>('figure.wz-fig'));
+          const d = dressOf(p.setup, p.face, p.points), fills = fillsOf(texts, i, own.breaks, own.left, parts[i]!.units, d.sizePx * d.lineHeight);
           let drift = 0;
           const found = own.breaks.map((b, k) => {
             // a break at a figure's block stands before the figure; any other at the screen line that holds its words
@@ -184,6 +204,9 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
             // a page that ends among the endnotes ends after her words
             const after = !!noted[i] && b >= p.text.split('\n').slice(0, noted[i]!.lines).join('\n').length ? words.querySelector('.wz-pub-defs') : null;
             const v = after || (fig >= 0 && drawn[fig]) ? -1 : inView(p.text, at.view, b, near);
+            const room = fills.get(b);   // (no press where the open Section's words have no door, as under Free Write)
+            if (room && fig >= 0 && drawn[fig] && (p.id !== entryId || hasFigureDoor())) { const press = fillOf(room, 'wz-pub-fill'); press.setAttribute('data-pub-page', ''); press.querySelector('[data-fill-press]')?.setAttribute('data-fill-section', p.id); puts.push(() => drawn[fig]!.before(press)); }
+            if (within && drawn[fig] && figures[fig]!.kind === 'table') { const heads = headsBefore(drawn[fig]!, p.text, figures[fig]!.start, b); if (heads) puts.push(heads); }
             if (v >= 0 && p.text !== at.view) drift += v - near;
             const page = own.before + k + 1;
             const el = (shows(p.setup) || feet.has(page)) && !within ? (() => {
@@ -222,6 +245,16 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
       count();
     };
     const onScroll = () => { if (!countRaf) countRaf = requestAnimationFrame(count); };
+    // FILL THIS SPACE, from the foot of the page: the Section's words are moved, and the view reads them again (PublishView)
+    const onFill = (e: Event) => {
+      const b = e.target instanceof Element ? e.target.closest<HTMLElement>('.wz-pub-fill [data-fill-press]') : null;
+      if (!b || (e instanceof KeyboardEvent && e.key !== 'Enter' && e.key !== ' ')) return;
+      e.preventDefault(); e.stopPropagation();
+      const section = b.dataset.fillSection ?? '';
+      fillThisSpace({ section, start: Number(b.dataset.fillStart), n: Number(b.dataset.fillN), label: b.dataset.fillLabel ?? '' }, section === entryId);
+    };
+    root.addEventListener('click', onFill, true);
+    root.addEventListener('keydown', onFill, true);
     const again = () => { clearTimeout(resizeT); resizeT = window.setTimeout(() => { void run(); }, 150); };
     scroll.addEventListener('scroll', onScroll, { passive: true });
     // a new width wraps the reading column anew
@@ -232,6 +265,8 @@ export function usePublishPages(ref: RefObject<HTMLElement | null>, entryId: str
       dead = true;
       ro.disconnect();
       scroll.removeEventListener('scroll', onScroll);
+      root.removeEventListener('click', onFill, true);
+      root.removeEventListener('keydown', onFill, true);
       cancelAnimationFrame(raf); cancelAnimationFrame(countRaf); clearTimeout(first); clearTimeout(resizeT);
       clear();
       setShownPages(null);

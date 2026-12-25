@@ -21,7 +21,8 @@ try {
   const C = load('src/store/citeMarks.ts', { '../reorg/footnotes': notes });
   ok('U1 her words are counted without the cites (nothing), as without her note marks', notes.wordsOnly(TEXT) === 'The ledgers say so. Two agree. As put it.', notes.wordsOnly(TEXT));
   const server = load('../server/src/wordCount.ts');
-  const mine = load('src/store/wordCount.ts', { '../reorg/footnotes': notes, './markRuns': load('src/store/markRuns.ts') });
+  //> const mine = load('src/store/wordCount.ts', { '../reorg/footnotes': notes, './markRuns': load('src/store/markRuns.ts') });   (the counter reads the figure engine since Dec 24: a figure's marks are not words)
+  const mine = load('src/store/wordCount.ts', { '../reorg/footnotes': notes, './markRuns': load('src/store/markRuns.ts'), './figures': load('src/store/figures.ts') });
   ok('U2 the server counts them the same as the page', server.wordCount(TEXT) === mine.wordCount(TEXT) && mine.wordCount(TEXT) === 9, [server.wordCount(TEXT), mine.wordCount(TEXT)]);
   const inline = C.citesAsWords(TEXT, (c) => (c.id === 'c-a' ? (c.page ? `(Alder, 2019, p. ${c.page})` : '(Alder, 2019)') : ''));
   ok('U3 a cite leaves as its printed words; one with nothing to print leaves no gap', inline === 'The ledgers say so (Alder, 2019, p. 41). Two agree.[^1] As put it (Alder, 2019).\n\n[^1]: They gave one date.', inline);

@@ -16,6 +16,10 @@ const TITLES = new Set(['the', 'captain', 'capt', 'old', 'young', 'little', 'big
   'grandma', 'grandpa', 'granny', 'king', 'queen', 'prince', 'princess', 'duke', 'duchess', 'count', 'countess', 'baron', 'baroness', 'sergeant', 'sarge', 'corporal', 'private', 'lieutenant', 'major', 'colonel', 'general', 'admiral', 'commander',
   'constable', 'officer', 'inspector', 'detective', 'judge', 'mayor', 'reverend', 'rev', 'saint', 'st', 'nurse', 'master', 'mistress', 'madam', 'madame', 'monsieur', 'herr', 'frau', 'senor', 'señor', 'señora', 'don', 'doña', 'elder', 'chief', 'jr', 'sr']);
 
+// a Card whose first line is a sentence or a title holds nobody's name: an event called "Maren takes the harbor" is not a second Maren (VISUAL-B found it; Fable, Dec 24)
+const SAYS = new Set(['event', 'rule', 'canon', 'source']);
+export const holdsAName = (kind: string | undefined): boolean => !!kind && !SAYS.has(kind);
+
 /** Who holds each word, worked out once for all the Cards: `holder` is one Card, or a Person's Cards of one name together. Asks: is this word somebody else's? */
 export function heldByOthers(cards: readonly { holder: string; forms: readonly string[] }[]): (word: string, holder: string) => boolean {
   const owners = new Map<string, Set<string>>();

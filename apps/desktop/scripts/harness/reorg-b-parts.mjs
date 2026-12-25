@@ -206,7 +206,9 @@ await withHarness(async (app) => {
   // order.length === 6 && order[0][1] === 'Title Page' && order[0][2] === 'title' && order[5][1] === 'Bibliography' && order[5][2] === 'bibliography'
   // && order.slice(1, 5).map((o) => o[0]).join(',') === 'wb-1,wb-2,wb-3,wb-4' && kept && r0 === r1 && sameNode && /wb-1/.test(here), { order, kept, r0, r1, sameNode, here });
   ok('K4 [successor] Special Parts lists Title Page, Abstract, Table of Contents, Acknowledgements, References (APA\'s word), Appendix; Title Page adds "Title Page" (template title) FIRST; the sources pick adds "References" (template bibliography) LAST; she stays on her page; no other text changes',
-    JSON.stringify(specials) === JSON.stringify([['title', 'Title Page'], ['abstract', 'Abstract'], ['toc', 'Table of Contents'], ['ack', 'Acknowledgements'], ['sources', 'References'], ['appendix', 'Appendix']])
+    // PARKED, NOT DELETED (Dec 24: the Index is a Special Section, links-web-index-brief-dec24.md D), verbatim:
+    // JSON.stringify(specials) === JSON.stringify([['title', 'Title Page'], ['abstract', 'Abstract'], ['toc', 'Table of Contents'], ['ack', 'Acknowledgements'], ['sources', 'References'], ['appendix', 'Appendix']])
+    JSON.stringify(specials) === JSON.stringify([['title', 'Title Page'], ['abstract', 'Abstract'], ['toc', 'Table of Contents'], ['ack', 'Acknowledgements'], ['sources', 'References'], ['appendix', 'Appendix'], ['index', 'Index']])
       && order.length === 6 && order[0][1] === 'Title Page' && order[0][2] === 'title' && order[5][1] === 'References' && order[5][2] === 'bibliography'
       // PARKED, NOT DELETED (L104), verbatim: && order.slice(1, 5).map((o) => o[0]).join(',') === 'wb-1,wb-2,wb-3,wb-4' && kept && r0 === r1 && sameNode && /wb-1/.test(here), { specials, order, kept, r0, r1, sameNode, here });
       && order.slice(1, 5).map((o) => o[0]).join(',') === 'wb-1,wb-2,wb-3,wb-4' && kept && r0k4 === r1 && sameNode && /wb-1/.test(here), { specials, order, kept, r0: r0k4, r1, sameNode, here });

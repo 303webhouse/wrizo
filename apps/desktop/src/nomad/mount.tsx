@@ -7,6 +7,7 @@ import '../styles/nomad-notes.css';
 import '../styles/nomad-plans.css';
 import '../styles/nomad-walk.css';
 import '../styles/nomad-world.css';
+import '../styles/nomad-character.css';
 import { subscribeTheme } from '../store/theme';
 import { prefersReducedMotion } from '../store/ambianceDial';
 import { distractionFree } from '../store/flourish';

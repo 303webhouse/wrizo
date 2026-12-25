@@ -38,10 +38,12 @@ function Small({ land, wide, night, look, drawn }: { land: Land; wide: number; n
   return <canvas ref={canvas} data-terrain-small="" aria-hidden="true" style={{ display: 'block', width: wide, height: tall }} />;
 }
 
-export default function TerrainTray({ open, night, look, zTop, words, onShut, onTry, onKeep }: {
+export default function TerrainTray({ open, night, look, view, zTop, words, onShut, onTry, onKeep }: {
   open: boolean;
   /** the look picked for this map, if one is */
   look?: string;
+  /** and whether its land stands up: the five are small pictures of what she would get */
+  view?: '3d';
   /** the sheet is a dark one: the small lands take its tone */
   night: boolean;
   zTop: number; words: TerrainWords;
@@ -71,14 +73,14 @@ export default function TerrainTray({ open, night, look, zTop, words, onShut, on
   const name = lookInForce(look, useTheme());
   const colours = coloursFor(name), colourKey = colours ? JSON.stringify(colours) : '';
   const [drawn, setDrawn] = useState<{ of: string; images: (ImageData | null)[] }>({ of: '', images: [] });
-  const of = lands ? `${name} ${night} ${wide} ${colourKey} ${lands.map(hold).join()}` : '';
+  const of = lands ? `${name} ${view ?? ''} ${night} ${wide} ${colourKey} ${lands.map(hold).join()}` : '';
   useEffect(() => {
     if (!open || !lands || name === 'machina') return undefined;
     let live = true;
     const by: Painter = painter(undefined, shelf, 20), images: (ImageData | null)[] = lands.map(() => null);
     void (async () => {
       for (let i = 0; i < lands.length && live; i += 1) {
-        const picture = await by.paint({ held: hold(lands[i]), look: name, night, colours, w: wide * 3, h: Math.round(wide / 1.6) * 3 });
+        const picture = await by.paint({ held: hold(lands[i]), look: name, view, night, colours, w: wide * 3, h: Math.round(wide / 1.6) * 3 });
         if (!live || !picture) continue;
         images[i] = picture.image;
         setDrawn({ of, images: images.slice() });

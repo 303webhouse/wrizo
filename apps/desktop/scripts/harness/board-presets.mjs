@@ -38,7 +38,11 @@ const LISTS = ['story', 'script', 'paper', 'work', 'visual'];
 const LOOKS = [['plateau', 'night'], ['plateau', 'day'], ['flux', null], ['machina', null]];
 const OLD = /\b(forms?|intake|agenda|blocks?|decks?|librarian|load)\b|(three|\b3) fields/i;
 const MAKES = /^Makes (\d+( to \d+)? Cards|a Card for each Page you pick)$/;
-const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'An open Board with a compass and a scale bar.'];
+// PARKED (PRESETS-B, Dec 24, one Map: the Map makes New Board's Map Board; Fable, next wave two 1a). The former line, verbatim:
+//>const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'An open Board with a compass and a scale bar.'];
+// PARKED (PRESETS-B, Dec 24: four more presets under Visual; Fable, next wave two 1c). The former line, verbatim:
+//>const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'A Map Board, with Randomize Terrain and Draw Terrain waiting.'];
+const VISUAL_MAKES = ['Small page Sheets, eight to a row, each with a note.', 'Full-size page Sheets, four to a row, ready for panels.', 'Twelve 16:9 frames, each with a note.', 'A Map Board, with Randomize Terrain and Draw Terrain waiting.', 'Three upright Sheets, six frames for faces, and a note.', 'A frame for each row of your Plan, or twelve.', 'A cover and sixteen spreads, four to a row.', 'One spread and a note.'];
 const PANEL = '.deck-wizard-dialog';
 
 await withHarness(async (app) => {
@@ -149,7 +153,11 @@ await withHarness(async (app) => {
     // PARKED (PRESETS-B, Dec 22: the Places row stands beside People and Houses; Nick's yes of 8:16 pm). The former line, verbatim:
     //>ok(`D3 [Plans successor] [${tag}] every card: a name, a sentence, and what it makes in words; People and Houses once where Plans is (Machina, Arbor, Flux)`, dressed && all.length >= 24 && bad.length === 0 && all.filter(peopleGood).length === (['machina', 'plateau', 'flux'].includes(theme) ? 1 : 0), { count: all.length, people: all.filter(peopleGood).length, bad: bad.slice(0, 4) });
     const placesGood = (c) => !c.id && !c.visual && c.name === 'Places' && c.map > 0 && /^[A-Z].*\.$/.test(c.line) && c.makes === 'Adds a kind of Card';
-    ok(`D3 [Places successor] [${tag}] every card: a name, a sentence, and what it makes in words; People and Houses and Places once each where Plans is (Machina, Arbor, Flux)`, dressed && all.length >= 24 && all.filter((c) => !cardGood(c) && !peopleGood(c) && !placesGood(c)).length === 0 && all.filter(peopleGood).length === (['machina', 'plateau', 'flux'].includes(theme) ? 1 : 0) && all.filter(placesGood).length === (['machina', 'plateau', 'flux'].includes(theme) ? 1 : 0), { count: all.length, people: all.filter(peopleGood).length, bad: bad.slice(0, 4) });
+    // PARKED (PRESETS-B, Dec 24: Rules, Canon and Factions stand after Places; Fable, next wave 1). The former line, verbatim:
+    //>ok(`D3 [Places successor] [${tag}] every card: a name, a sentence, and what it makes in words; People and Houses and Places once each where Plans is (Machina, Arbor, Flux)`, dressed && all.length >= 24 && all.filter((c) => !cardGood(c) && !peopleGood(c) && !placesGood(c)).length === 0 && all.filter(peopleGood).length === (['machina', 'plateau', 'flux'].includes(theme) ? 1 : 0) && all.filter(placesGood).length === (['machina', 'plateau', 'flux'].includes(theme) ? 1 : 0), { count: all.length, people: all.filter(peopleGood).length, bad: bad.slice(0, 4) });
+    const worldGood = (c) => !c.id && !c.visual && ['Rules', 'Canon', 'Factions'].includes(c.name) && c.map > 0 && /^[A-Z].*\.$/.test(c.line) && c.makes === 'Adds a kind and one Card';
+    const once = ['machina', 'plateau', 'flux'].includes(theme) ? 1 : 0;
+    ok(`D3 [world kinds successor] [${tag}] every card: a name, a sentence, and what it makes in words; People and Houses, Places, Rules, Canon and Factions once each where Plans is (Machina, Arbor, Flux)`, dressed && all.length >= 24 && all.filter((c) => !cardGood(c) && !peopleGood(c) && !placesGood(c) && !worldGood(c)).length === 0 && all.filter(peopleGood).length === once && all.filter(placesGood).length === once && all.filter(worldGood).length === 3 * once && new Set(all.filter(worldGood).map((c) => c.name)).size === 3 * once, { count: all.length, people: all.filter(peopleGood).length, world: all.filter(worldGood).map((c) => c.name), bad: bad.filter((c) => !placesGood(c) && !worldGood(c)).slice(0, 4) });
 
     const deckNoted = noted.filter((m) => !m.visual).map((m) => m.id);
     const faint = noted.filter((m) => !(m.ratio >= 3 && m.onCard));

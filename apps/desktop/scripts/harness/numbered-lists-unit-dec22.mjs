@@ -70,7 +70,11 @@ const ROADS = {
   'store/commentAnchors.ts': 'not a marker road: it reads a line\'s lead only so that a Comment\'s two ends stay off it; it writes no number and draws no marker',
   // (the L114 join, Fable, Dec 24: her Timeline on her Page, and the phone's Page.)
   'store/worldTimeline.ts': 'not a marker road: an event stands on her Page by its Card\'s first line as it shows, and a marker is not words; it writes no number',
+  'store/boardSheets.ts': 'not a marker road: This Board\'s files read a line\'s lead to take its marks off and set a heading bold, as the Card shows it; no number is written',   // (EXPORT, Dec 24)
+  'reorg/boardSheetsFiles.ts': 'not a marker road: the web page of This Board reads a line\'s lead to set a heading bold; no number is written and no marker drawn',
+  'mobile/phoneMarks.ts': 'N-0: the phone finds a mark by the words that show: it leaves a line\'s lead out of them, the number too, since the phone\'s page draws a numbered list with numbers of its own (Fable, Dec 24, L116)',
   'mobile/phonePage.ts': 'not a marker road: the phone takes a note\'s words as Publish does (stripLine); it writes no number and draws no marker',
+  'reorg/worldPackFiles.ts': 'not a marker road: the World Pack takes a line\'s plain words for its word count and for a picture\'s own words; its files are Word, PDF, a web page and notes, and each of those reads the lists itself',
 };
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : /\.(ts|tsx)$/.test(e.name) ? [path.join(dir, e.name)] : []));
 const rel = (f) => path.relative(SRC, f).split(path.sep).join('/');
@@ -170,7 +174,9 @@ const censusChecks = () => {
   ok('C: and every road in the census is a file that exists (a road moved or renamed is named again)', gone.length === 0, gone);
   ok('C: every road has a reason and a slice: N-0, N-1, N-2 or "not a marker road: why"', named.every((f) => /^(N-[012]|not a marker road): /.test(ROADS[f]) && ROADS[f].length > 25), named.filter((f) => !/^(N-[012]|not a marker road): /.test(ROADS[f])));
   const askers = walk(SRC).filter((f) => /numbers:\s*true/.test(fs.readFileSync(f, 'utf8'))).map(rel);
-  ok('C: until a road is moved (N-1, N-2) no road but the table asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts'].includes(f)), askers);
+  // PARKED (Fable, Dec 24, L116: the phone's marks leave a line's number out of the words they look for; nothing she sees on the desk changes). The line as it stood:
+  //> ok('C: until a road is moved (N-1, N-2) no road but the table asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts'].includes(f)), askers);
+  ok('C: until a road is moved (N-1, N-2) no road but the table (and the phone, to leave a number out of a mark) asks for the marker: "#. " stays plain words everywhere else, so this slice changes nothing a writer can see (the table only counts it as a use, so a Numbers tool a writer has used is never hidden)', askers.every((f) => ['store/markRuns.ts', 'reorg/pageTypes.ts', 'mobile/phoneMarks.ts'].includes(f)), askers);
   return out;
 };
 

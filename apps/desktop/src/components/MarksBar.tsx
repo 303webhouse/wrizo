@@ -9,6 +9,17 @@ import { askMarks } from '../store/markEvents';
 const H = 36, GAP = 8;
 type FormatAction = 'bold' | 'italic' | 'underline';
 
+// A FIGURE SELECTED ALONE TAKES NO BAR (Fable, Dec 24: a press on a chart selects it whole, and there are no words there to format or mark). Words with a figure among them are words: the bar stands.
+const nextRow = (r: Element): Element | null => r.nextElementSibling ?? r.parentElement?.nextElementSibling?.firstElementChild ?? null;   // (a long page keeps its rows in chunks)
+function figureAlone(range: Range): boolean {
+  const rowOf = (n: Node) => (n instanceof Element ? n : n.parentElement)?.closest('.wz-row') ?? null;
+  let row = rowOf(range.startContainer);
+  const last = rowOf(range.endContainer);
+  if (!row || !last || !row.hasAttribute('data-fig-on') && !row.querySelector('.md-fig')) return false;
+  while (row && row !== last) { if (!row.querySelector('.md-fig')) return false; row = nextRow(row); }
+  return !!row && !!row.querySelector('.md-fig');
+}
+
 export function MarksBar({ entryId, onFormat }: { entryId: string; onFormat?: (a: FormatAction) => void }) {
   const { t } = useDeskLexicon();
   const [at, setAt] = useState<{ left: number; top: number; w: number } | null>(null);
@@ -25,7 +36,7 @@ export function MarksBar({ entryId, onFormat }: { entryId: string; onFormat?: (a
       if (sel && !sel.isCollapsed && sel.rangeCount) {
         const range = sel.getRangeAt(0);
         const host = (range.commonAncestorContainer instanceof Element ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement)?.closest('.forward-only-editor');
-        const box = host ? range.getBoundingClientRect() : null;
+        const box = host && !figureAlone(range) ? range.getBoundingClientRect() : null;
         if (box && box.width > 0) {
           const w = formats ? 7 * 34 + 10 : 4 * 34 + 8;
           const above = box.top - H - GAP;

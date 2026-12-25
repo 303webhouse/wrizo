@@ -8,6 +8,9 @@ import { presetBar, removePreset, restorePreset, savePreset, useMyPresets, type 
 import { removeBoardPreset, renameBoardPreset, restoreBoardPreset, saveBoardPreset, useMyBoardPresets, type MyBoardPreset } from './myBoardPresets';
 import { removeProjectPreset, renameProjectPreset, restoreProjectPreset, saveProjectPreset, useMyProjectPresets, type MyProjectPreset } from './myProjectPresets';
 import { PresetEditor } from './PresetEditor';
+import { NotesPresetWindow } from './NotesPresetWindow';
+import { notesDoor } from './notesDoor';
+import { useNoAi } from '../../store/noAi';
 import { INSIDE_GLYPH, PresetInside } from './PresetInside';
 import { noteDoor } from '../../store/alphaRecord';
 import { DECKS } from '../../decks/library';
@@ -97,7 +100,9 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
   const [gone, setGone] = useState<Shown | null>(null);   // the one delete that can still be undone
   const undo = useRef<HTMLButtonElement | null>(null);
   useEffect(() => { if (gone) undo.current?.focus(); }, [gone]);
-  const [editing, setEditing] = useState<{ id: string | null; preset: MyPreset | null } | null>(null);   // the editor open: a preset of hers, or a new one
+  const [editing, setEditing] = useState<{ id: string | null; preset: MyPreset | null; notes?: boolean } | null>(null);   // the editor open: a preset of hers, a new one, or one from her notes
+  const noAi = useNoAi();
+  const road = noAi ? null : notesDoor();
   const editingRef = useRef(editing);
   editingRef.current = editing;
   const [inside, setInside] = useState<Shown | null>(null);   // "What's in It", open: a Board or Project preset being read
@@ -258,6 +263,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
             <div className="wz-mine-headrow">
               <div className="wz-pfs-colhead">{t('myPresets')}</div>
               {!projects && boards !== 'only' && <button type="button" className="wz-pfs-btn wz-mine-new" data-mine-new="" onClick={() => { setFull(false); setEditing({ id: null, preset: null }); }}><Glyph d="M7 2.5v9M2.5 7h9" />{t('myPresetNew')}</button>}
+              {!projects && boards !== 'only' && road && <button type="button" className="wz-pfs-btn wz-mine-new" data-mine-notes="" onClick={() => { setFull(false); setEditing({ id: null, preset: null, notes: true }); }}><Glyph d="M7 1.5l1.3 4.2L12.5 7l-4.2 1.3L7 12.5 5.7 8.3 1.5 7l4.2-1.3z" />{t('notesDoor')}</button>}
             </div>
             {!shown.length && <p className="wz-mine-none" data-mine-none="">{t(all.length ? 'myPresetNoMatch' : projects ? 'myPresetNoneProject' : boards === 'only' ? 'myPresetNoneBoard' : 'myPresetNone')}</p>}
             <ul className="wz-mine-cards">
@@ -368,6 +374,7 @@ export function PresetPicker({ title, action, onUse, onDoor, onMakeBuiltIn, buil
     document.body,
   )}
   {inside && (inside.project || inside.board) && <PresetInside project={inside.project} board={inside.board} line={inside.project ? projectLine(inside.project) : cardsLine(inside.board!)} onClose={() => setInside(null)} />}
-  {editing && <PresetEditor id={editing.id} preset={editing.preset} onClose={() => setEditing(null)} onSaved={(id) => { setEditing(null); setPicked(id); setGone(null); setQuery(''); }} />}
+  {editing && !editing.notes && <PresetEditor id={editing.id} preset={editing.preset} onClose={() => setEditing(null)} onSaved={(id) => { setEditing(null); setPicked(id); setGone(null); setQuery(''); }} />}
+  {editing?.notes && road && <NotesPresetWindow road={road} onClose={() => setEditing(null)} onSaved={(id) => { setEditing(null); setPicked(id); setGone(null); setQuery(''); }} onNewPreset={() => setEditing({ id: null, preset: null })} />}
   </>);
 }

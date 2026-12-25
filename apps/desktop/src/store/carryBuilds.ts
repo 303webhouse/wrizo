@@ -14,6 +14,7 @@ function join(mine: Loose, theirs: Loose): Loose {
   out.board = newer(mine.board, theirs.board);
   if (mine.own || theirs.own) out.own = newer(mine.own, theirs.own);
   if (mine.order || theirs.order) out.order = newer(mine.order, theirs.order);
+  for (const k of ['look', 'stands', 'title'] as const) if (mine[k] || theirs[k]) out[k] = newer(mine[k] as Stamp, theirs[k] as Stamp);   // the map's three
   if (mine.head || theirs.head) out.head = newer(mine.head, theirs.head);   // the timeline's line at its head (FIX)
   const ids = new Set([...Object.keys(mine.cards ?? {}), ...Object.keys(theirs.cards ?? {})]);
   if (ids.size) {

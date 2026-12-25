@@ -12,11 +12,14 @@ import { recordCopy } from '../../store/voiceWall';
 import { clampFrac, closeSplit, dragSplit, openSplit, setSplitWidth, useSplit, useSplitWidth, type SplitRef } from './splitStore';
 import { SplitBoard } from './SplitBoard';
 import { leaveForWorld } from '../world/worldTrip';
+import { characterPath, goingIn, takeBeside, waitBeside, whoOf } from '../character/door';
 import { useIconTip } from '../../components/iconTip';
 
 // the whole World beside her Page (PRESETS-B; the World room brief, 3a): the room's table, fetched only when it is asked for
 const WorldBeside = lazy(() => import('../world/WorldRoom').then((m) => ({ default: m.WorldBeside })));
 const worldOfRef = (ref: SplitRef): string | null => (ref.entryId.startsWith('world:') ? ref.entryId.slice(6) : null);
+// one person in a column (VISUAL-B; reorg/character/, the Character screen's brief, "Split Screen"): fetched when it is asked for
+const CharacterBeside = lazy(() => import('../character/CharacterRoom').then((m) => ({ default: m.CharacterBeside })));
 
 // THE SPLIT SCREEN (the reorg, phase 4.2, behind ?reorg=1 in Machina). An asset opens on the RIGHT at half the room right of the rail, with a grip between the
 // two sides. THE PAGE MOVES - Nick's one exception to "the page never moves" (Nov 10) - and only by a shift: its size and its top never change, it sits in the
@@ -48,6 +51,8 @@ export function SplitHost({ pageId }: { pageId: string }) {
   const ref = useSplit(pageId);
   // leaving the page (or the app's surface) ends the split: the next page opens alone (Cursor 118)
   useEffect(() => () => closeSplit(), [pageId]);
+  // back from where a person's column beside this Page led her (reorg/character/door.ts): it stands there again
+  useEffect(() => { const who = takeBeside(pageId); if (who) openSplit(pageId, { entryId: who }); }, [pageId]);
   // BACK FROM A BOARD'S FULL SCREEN (§3b item 3, ./fullTrip.ts): the page she left takes the trip back - the split opens again on the same Board and
   // her scroll and caret are put back. Any other arrival at a page ends the trip.
   useEffect(() => {
@@ -81,6 +86,15 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
       leaveForWorld(pageId, world, true);
       flushNow();
       navigate(`/world/${world}`);
+      return;
+    }
+    const person = whoOf(asset.entryId);
+    if (person) {   // their Full Screen is their own screen; its way back stands them beside her Page again
+      const page = getJournalEntry(pageId);
+      waitBeside(pageId, asset.entryId);
+      flushNow();
+      goingIn(page ? routeForEntry(page) : `/page/${pageId}`);
+      navigate(characterPath(person.board, person.card));
       return;
     }
     const e = getJournalEntry(asset.entryId);
@@ -172,7 +186,7 @@ function SplitOpen({ pageId, asset }: { pageId: string; asset: SplitRef }) {
       <div className="wz-split-grip" role="separator" aria-orientation="vertical" aria-label={t('reorgSplitGrip')} tabIndex={0}
         aria-valuemin={Math.round(geo.min)} aria-valuemax={Math.round(Math.max(geo.min, geo.max))} aria-valuenow={Math.round(geo.left)}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onKeyDown={onKeyDown} />
-      <SplitReader asset={asset} onFull={onFull} onTag={onTag} />
+      <SplitReader pageId={pageId} asset={asset} onFull={onFull} onTag={onTag} />
     </aside>,
     document.body,
   )}{full && <SplitFull asset={asset} onClose={closeFull} />}</>);
@@ -244,11 +258,26 @@ function ActIcon({ d }: { d: string }) {
 
 // the asset, read-only: a Block (one card's words), a Doc (its text) or a Board (on its own canvas, with its views, pans and zooms: ./SplitBoard.tsx, §3b item 2a;
 // it was its cards as a list, in the board's own order, until Nov 21). Full Screen stands beside Close for every asset (§3b item 3).
-function SplitReader({ asset, onFull, onTag }: { asset: SplitRef; onFull: (btn: HTMLButtonElement) => void; onTag: (tag: string, look: SplitLook) => void }) {
+function SplitReader({ pageId, asset, onFull, onTag }: { pageId: string; asset: SplitRef; onFull: (btn: HTMLButtonElement) => void; onTag: (tag: string, look: SplitLook) => void }) {
   const { t } = useDeskLexicon();
   const { e, isBoard, kind, title, lines, talk } = useAssetView(asset);
   const tip = useIconTip();
-  const world = worldOfRef(asset);
+  const world = worldOfRef(asset), person = whoOf(asset.entryId);
+  if (person) {
+    return (
+      <div className="wz-split-reader wz-split-who">
+        <div className="wz-split-head">
+          <span className="wz-link-dock-kind">{t('peopleKindPerson')}</span>
+          <span className="wz-split-head-acts">
+            <button type="button" className="wz-split-act" data-split-full="" {...tip.names(t('reorgSplitFull'))} onClick={(ev) => { tip.hide(); onFull(ev.currentTarget); }}><ActIcon d="M3.5 7V3.5H7M11 3.5h3.5V7M14.5 11v3.5H11M7 14.5H3.5V11" /></button>
+            <button type="button" className="wz-split-act" data-split-close="" {...tip.names(t('reorgSplitClose'))} onClick={() => { tip.hide(); closeSplit(); }}><ActIcon d="M4.5 4.5l9 9M13.5 4.5l-9 9" /></button>
+          </span>
+          {tip.node}
+        </div>
+        <Suspense fallback={null}><CharacterBeside boardId={person.board} cardId={person.card} pageId={pageId} /></Suspense>
+      </div>
+    );
+  }
   if (world) {
     return (
       <div className="wz-split-reader wz-split-world">

@@ -1,6 +1,6 @@
 // VISUAL 2.1 - SHEETS (data B1, Nick, Nov 23: "an ink box with a fixed shape (page, frame, spread) that opens large ... one optional field for the shape. Her typed notes ... ride as a second box locked to the
 // sheet with the existing group link. No new field."). Pure: no DOM, nothing saved here; every act answers with a new list of boxes.
-import { isTombstoned } from './boxTombstones';
+import { isTombstoned, liveBoxes } from './boxTombstones';
 import { lowestEdge } from './cardShape';
 import type { Box, SheetShape } from '../types';
 
@@ -21,6 +21,9 @@ const NOTES_GAP = 0.01;
 export function sheetOf(box: Pick<Box, 'kind' | 'sheet'>): SheetShape | null {
   return box.kind === 'ink' && SHEET_SHAPES.includes(box.sheet as SheetShape) ? (box.sheet as SheetShape) : null;
 }
+
+/** True where a Board holds a Sheet: the only Boards that go out as This Board (reorg/ExportBoard.tsx). Here, so the file's layout loads only with the window. */
+export const holdsSheets = (board: { boxes?: Box[] } | null | undefined): boolean => liveBoxes(board?.boxes ?? []).some((b) => !!sheetOf(b));
 
 export function newSheet(shape: SheetShape, id: string, y: number, z: number): Box {
   const w = CARD_W[shape];

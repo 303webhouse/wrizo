@@ -86,6 +86,7 @@ import './reorg/story/storyGate';
 import { ProjectRoomHost } from './reorg/room/ProjectRoom';
 // the World room (tip 1) is fetched on the first visit and not before: it loads nothing on the Page's side (the brief, section 2)
 const WorldRoom = lazy(() => import('./reorg/world/WorldRoom'));
+const CharacterRoom = lazy(() => import('./reorg/character/CharacterRoom'));   // one person at full size (VISUAL-B)
 const ImportNotes = lazy(() => import('./pages/ImportNotes'));
 import { closeRoom } from './reorg/room/roomDoor';
 import { PLANS_GATE } from './store/plansGate';
@@ -595,6 +596,7 @@ export function App() {
         <Route path="/page/new" element={<UnbornPage />} />
         <Route path="/page/:id" element={<PageEditor />} />
         <Route path="/world/:id" element={<Suspense fallback={null}><WorldRoom /></Suspense>} />
+        <Route path="/who/:board/:card" element={<Suspense fallback={null}><CharacterRoom /></Suspense>} />
         </Routes>
         </Boundary>
         </AppMain>

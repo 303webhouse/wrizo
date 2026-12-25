@@ -18,9 +18,9 @@ export function BuiltList({ text, t, type, onEdit, onImport, onUndo, world, body
         {onImport && <button type="button" data-built-import="" onClick={onImport}>{t('refsTitle')}</button>}
         {!(world && !text) && <button type="button" data-built-edit="" onClick={onEdit}>{t('refsEditYourself')}</button>}
       </div>
-      {world && <div className="wz-built-title" data-built-title="">{world.name}</div>}
+      {world && world.name && <div className="wz-built-title" data-built-title="">{world.name}</div>}
       {body}
-      {world && !text && <div className="wz-built-none" data-built-none="">{world.empty}</div>}
+      {world && !text && world.empty && <div className="wz-built-none" data-built-none="">{world.empty}</div>}
       {/* a list shows its lines; a Section from her world keeps the line between one person and the next */}
       {!body && text.split('\n').filter((line) => world ? !!text : !!line).map((line, i) => (line
         ? <div key={`${i}-${line}`} className={`wz-row${line.startsWith('>< ') ? '' : ' wz-built-left'}`} dangerouslySetInnerHTML={{ __html: markdownToHtml(line) }} />

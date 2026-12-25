@@ -11,13 +11,23 @@
 import { FUNCTION_WORDS, KIND_WORDS, GENERAL_WORDS } from './studioWords';
 
 // ---- the two instructions: moved over from the measure (apps/server/scripts/tutor-eval/studio.mjs) WORD FOR WORD ----
+// FILE IT (Nick's yes, Dec 24, 1:54 pm; R8 version 2 as signed): Find Places widened to people and dated events. What travels is unchanged. The Find Places instruction before it, parked word for word:
+//   export const FIND_PLACES_SYSTEM = [
+//     'You read the writer\'s own Pages and list the names of places in them.',
+//     'Rules:',
+//     '1. List a place name exactly as the writer wrote it, letter for letter. Invent nothing. If you are not sure that a name is a place, leave it out.',
+//     '2. For each place, give the sentence in which the name first appears, copied from the Page letter for letter.',
+//     '3. If one sentence states a relation between two places (near, north of, joined by, part of, a day from, and so on), list that relation with that sentence, copied letter for letter.',
+//     'Reply with JSON only, in this shape, and nothing else: {"places":[{"name":"","sentence":""}],"relations":[{"a":"","b":"","sentence":""}]}',
+//   ].join('\n');
 export const FIND_PLACES_SYSTEM = [
-  'You read the writer\'s own Pages and list the names of places in them.',
+  'You read the writer\'s own Pages and list the places, the people and the dated events in them.',
   'Rules:',
-  '1. List a place name exactly as the writer wrote it, letter for letter. Invent nothing. If you are not sure that a name is a place, leave it out.',
-  '2. For each place, give the sentence in which the name first appears, copied from the Page letter for letter.',
+  '1. List a place\'s name or a person\'s name exactly as the writer wrote it, letter for letter. Invent nothing. If you are not sure that a name is a place, or a person, leave it out.',
+  '2. For each name, give the sentence in which it first appears, copied from the Page letter for letter.',
   '3. If one sentence states a relation between two places (near, north of, joined by, part of, a day from, and so on), list that relation with that sentence, copied letter for letter.',
-  'Reply with JSON only, in this shape, and nothing else: {"places":[{"name":"","sentence":""}],"relations":[{"a":"","b":"","sentence":""}]}',
+  '4. An event is a sentence that says when something happened or will happen. "when" is the words in it that say when (a year, a date, a season, an age, "the winter after the flood"), copied letter for letter; "sentence" is that whole sentence. A sentence that gives no time is not an event.',
+  'Reply with JSON only, in this shape, and nothing else: {"places":[{"name":"","sentence":""}],"people":[{"name":"","sentence":""}],"events":[{"when":"","sentence":""}],"relations":[{"a":"","b":"","sentence":""}]}',
 ].join('\n');
 export const WHATS_MISSING_SYSTEM = [
   'You read the writer\'s Cards from one Board and the Pages she ticked, and ask her questions about the gaps: things her own material leaves unsaid or unsettled.',
@@ -73,7 +83,7 @@ export function piecesOf(pages: StudioPage[], max: number = PIECE_CHARS): Studio
 // ---- FIND PLACES: reading a reply ----
 export interface FoundPlace { name: string; sentence: string; pageId: string }
 export interface FoundRelation { a: string; b: string; sentence: string; pageId: string }
-export interface FindRead { ok: boolean; why?: string; places: Array<{ name: string; sentence: string }>; relations: Array<{ a: string; b: string; sentence: string }> }
+export interface FindRead { ok: boolean; why?: string; places: Array<{ name: string; sentence: string }>; relations: Array<{ a: string; b: string; sentence: string }>; people?: Array<{ name: string; sentence: string }>; events?: Array<{ when: string; sentence: string }> }
 
 export function parseFind(reply: string): FindRead {
   let t = String(reply ?? '').trim();
@@ -85,7 +95,10 @@ export function parseFind(reply: string): FindRead {
   if (!o || typeof o !== 'object' || !Array.isArray(o.places)) return { ok: false, why: 'no places list', places: [], relations: [] };
   const places = (o.places as Array<Record<string, unknown>>).map((p) => ({ name: typeof p?.name === 'string' ? p.name : '', sentence: typeof p?.sentence === 'string' ? p.sentence : '' }));
   const relations = Array.isArray(o.relations) ? (o.relations as Array<Record<string, unknown>>).map((r) => ({ a: String(r?.a ?? ''), b: String(r?.b ?? ''), sentence: String(r?.sentence ?? '') })) : [];
-  return { ok: true, places, relations };
+  // people and events are read where the reply has them; a reply without them is a reply with none
+  const people = Array.isArray((o as { people?: unknown }).people) ? ((o as { people: Array<Record<string, unknown>> }).people).map((p) => ({ name: typeof p?.name === 'string' ? p.name : '', sentence: typeof p?.sentence === 'string' ? p.sentence : '' })) : [];
+  const events = Array.isArray((o as { events?: unknown }).events) ? ((o as { events: Array<Record<string, unknown>> }).events).map((e) => ({ when: typeof e?.when === 'string' ? e.when : '', sentence: typeof e?.sentence === 'string' ? e.sentence : '' })) : [];
+  return { ok: true, places, relations, people, events };
 }
 
 const SENTENCE_END = /[.!?…]["'”’)\]]*$/;
@@ -121,7 +134,8 @@ function pageHolding(pages: StudioPage[], s: string, names: string[]): StudioPag
   return null;
 }
 
-export interface FindVerified { places: FoundPlace[]; relations: FoundRelation[]; dropped: number }
+export interface FoundEvent { when: string; sentence: string; pageId: string }
+export interface FindVerified { places: FoundPlace[]; relations: FoundRelation[]; people: FoundPlace[]; events: FoundEvent[]; dropped: number }
 /** the drops for Find Places. `pages` are the Pages of THIS press (every piece of a long press is checked against the whole Page text, as the caller joins pieces by id). */
 export function verifyFind(pages: StudioPage[], read: FindRead): FindVerified {
   const whole = new Map<string, StudioPage>();
@@ -149,7 +163,31 @@ export function verifyFind(pages: StudioPage[], read: FindRead): FindVerified {
     if (!page) { dropped++; continue; }
     relations.push({ a, b, sentence: r.sentence, pageId: page.id });
   }
-  return { places, relations, dropped };
+  // a person is held to what a place is: her name, and one whole sentence of hers that holds it
+  const people: FoundPlace[] = [];
+  const met = new Set<string>();
+  for (const pp of read.people ?? []) {
+    const holder = ps.find((p) => herForm(p.text, pp.name) !== null);
+    const name = holder ? herForm(holder.text, pp.name) : null;
+    const page = name === null ? null : pageHolding(ps, pp.sentence, [name]);
+    if (name === null || !page || !page.text.includes(name)) { dropped++; continue; }
+    if (met.has(name)) continue;
+    met.add(name);
+    people.push({ name, sentence: pp.sentence, pageId: page.id });
+  }
+  // an event is one whole sentence of hers, and the words that say when stand in that sentence letter for letter
+  const events: FoundEvent[] = [];
+  const told = new Set<string>();
+  for (const ev of read.events ?? []) {
+    const when = ev.when.trim();
+    const page = when && when.length <= 80 && ev.sentence.includes(when) ? pageHolding(ps, ev.sentence, []) : null;
+    if (!page) { dropped++; continue; }
+    const key = `${when}|${ev.sentence}`;
+    if (told.has(key)) continue;
+    told.add(key);
+    events.push({ when, sentence: ev.sentence, pageId: page.id });
+  }
+  return { places, relations, people, events, dropped };
 }
 
 // ---- WHAT'S MISSING?: reading a reply ----

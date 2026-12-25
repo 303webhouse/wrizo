@@ -30,6 +30,10 @@ const CORPUS = ['', '   ', NL + NL + NL, 'Just a line', '  indented first line' 
 const bad1 = CORPUS.filter((t) => m.firstPlainLine(t) !== m.plainLines(t)[0]);
 ok('P1 firstPlainLine(text) is plainLines(text)[0] over the corpus', bad1.length === 0, JSON.stringify(bad1.slice(0, 2)));
 
+// P6 (Fable, Dec 24): a footnote's mark is no word of hers, so a name drawn from her first line never shows "[^1]" (the top bar, the Sections list, Publish's heading); a note's own line, alone, keeps its lead
+const noted = [m.firstPlainLine('The ledgers do.[^1] The working one[^en-2] is kept.' + NL + NL + '[^1]: Ledger, 41.'), m.firstPlainLine('[^1]' + NL + 'real words'), m.firstPlainLine('[^1]: Ledger, 41.')];
+ok('P6 a name drawn from her first line shows no note mark', JSON.stringify(noted) === JSON.stringify(['The ledgers do. The working one is kept.', 'real words', '[^1]: Ledger, 41.']), JSON.stringify(noted));
+
 // a 50,000-word page, one 15-word line at a time
 const SENT = 'The writer keeps a steady pace through the long page, and nothing slows the page down at all.';
 const big = Array.from({ length: Math.ceil(50000 / 17) }, () => SENT).join(NL);

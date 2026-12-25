@@ -2,10 +2,10 @@
 // They take the card's ink (currentColor); the label's box takes the window's ground, as drawn, so it sits over the sheet's own lines.
 import type { ReactNode } from 'react';
 
-export type ProseKind = 'docx' | 'pdf' | 'html' | 'md' | 'txt';
+export type ProseKind = 'docx' | 'pdf' | 'html' | 'epub' | 'md' | 'txt';
 export type ScriptKind = 'pdf-page' | 'pdf-script' | 'fountain' | 'fdx';
 export type ArtKind = ProseKind | ScriptKind;
-const LABEL: Record<ArtKind, string> = { docx: 'DOCX', pdf: 'PDF', html: 'HTML', md: 'MD', txt: 'TXT', 'pdf-page': 'PDF', 'pdf-script': 'PDF', fountain: 'FOUNTAIN', fdx: 'FDX' };
+const LABEL: Record<ArtKind, string> = { docx: 'DOCX', pdf: 'PDF', html: 'HTML', epub: 'EPUB', md: 'MD', txt: 'TXT', 'pdf-page': 'PDF', 'pdf-script': 'PDF', fountain: 'FOUNTAIN', fdx: 'FDX' };
 
 export function FileArt({ kind }: { kind: ArtKind }) {
   const word = LABEL[kind];
@@ -14,6 +14,8 @@ export function FileArt({ kind }: { kind: ArtKind }) {
   let body: ReactNode;
   if (kind === 'html') {
     body = <><rect x="3" y="10" width="60" height="58" /><path d="M3 22H63" /><circle cx="10" cy="16" r="1.6" fill="currentColor" /><circle cx="16" cy="16" r="1.6" fill="currentColor" />{line(32, 12, 54)}{line(39, 12, 54)}{line(46, 12, 40)}</>;
+  } else if (kind === 'epub') {   // a reader held in the hand
+    body = <><rect x="12" y="3" width="44" height="70" rx="5" /><path d="M17 10h34v50H17z" />{line(20, 23, 45)}{line(27, 23, 45)}{line(34, 23, 45)}{line(41, 23, 37)}<circle cx="34" cy="66.5" r="2" /></>;
   } else if (kind === 'md') {
     body = <>{sheet}<text x="13" y="33" fontFamily="monospace" fontSize="15" fontWeight="700" fill="currentColor" stroke="none">#</text>{line(28, 26, 50)}{line(40)}{line(46, 14, 42)}</>;
   } else if (kind === 'txt') {

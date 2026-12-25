@@ -174,6 +174,19 @@ const meetBypass = (raw) => {
   if (!/getTrashedCards\(\)/.test(am)) bad.push('planAsMade does not count a Card she has sent to the Trash from the Plan');
   return bad;
 };
+// IMPORT A FOLDER OF NOTES, ITS ONE BYPASS (PRESETS-B, Dec 24; Fable, the L114 pair: the sixth, on the same terms as the chapter's and the Plan's Undo): store/notesImport.ts calls softDeleteEntry in ONE place,
+// her own Undo of the import she has just made. Everything it made goes to the Trash, where she can take it back; nothing is purged.
+const notesBypass = (raw) => {
+  const text = live(noCR(raw));
+  const bad = [];
+  const calls = text.split('\n').filter((l) => /softDeleteEntry\(/.test(l) && !/^\s*import\b/.test(l));
+  const a = text.indexOf('export function undoNotes('), e = text.indexOf('\n}\n', a), un = a < 0 || e < 0 ? null : text.slice(a, e);
+  if (calls.length !== 1) bad.push('softDeleteEntry calls in notesImport.ts: ' + calls.length);
+  if (!un) { bad.push('undoNotes not found'); return bad; }
+  if (!/for \(const id of made\.entryIds\) softDeleteEntry\(id\);/.test(un)) bad.push('undoNotes does not take back what the import made, and only that');
+  if (/purge(?:Entry|Project|Drawer)?\(/.test(text)) bad.push('notesImport.ts purges');
+  return bad;
+};
 {
   const be = noCR(srcText(SRC, 'components/BoardEditor.tsx'));   // #13 step 10g: the module and its parts, joined
   const app = noCR(fs.readFileSync(path.join(SRC, 'App.tsx'), 'utf8'));
@@ -181,7 +194,9 @@ const meetBypass = (raw) => {
   // ARCHIVED PARK (#13 step 14): archive/board-context-menu.mjs.parked.md record 1
   // PARKED (FIX, Dec 10: a preset's New Plan adds one named bypass, below). The original, verbatim:
   //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:'));   // (Session to Story's one call is read by storyBypass)
-  bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:'));   // (their one call each is read by storyBypass and meetBypass)
+  // PARKED (the L114 pair, Fable, Dec 24: Import a Folder of Notes adds one named bypass, notesBypass above). The line as it stood, verbatim:
+  //>bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:'));   // (their one call each is read by storyBypass and meetBypass)
+  bcmS1Bad = bad.filter((x) => !x.startsWith('reorg/story/sessionStory.ts:') && !x.startsWith('reorg/backMenu/planPresetMeet.ts:') && !x.startsWith('store/notesImport.ts:'));   // (their one call each is read by storyBypass, meetBypass and notesBypass)
   const ds = noCR(fs.readFileSync(path.join(SRC, 'store/deleteSeams.ts'), 'utf8'));
   const seamBad = bad.filter((x) => x.startsWith('store/deleteSeams.ts:'));
   const seamGated = /softAll: \(\) => \{\n\s*gate\(\);/.test(ds) && (live(ds).match(/softDeleteEntry\(/g) || []).length === 1 && /if \(!isDestructiveUnlocked\(\)\) throw/.test(ds);
@@ -202,8 +217,18 @@ const meetBypass = (raw) => {
   // PARKED (FIX, Dec 10: Fable ruled a fifth named bypass, the New Plan's Undo). The original, verbatim:
   //>ok('S1 [story successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except FOUR named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, and undoChapter in reorg/story/sessionStory.ts (her own Undo of the chapter just made: anything of hers goes to the Trash, only a Page still as made is purged)',
   //>  seamBad.length === 1 && storyBad.length === 1 && bad.length === 2 && seamGated && partsReal.length === 0 && storyReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal }));
-  ok('S1 [meets successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except FIVE named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts and undoNewPlan in reorg/backMenu/planPresetMeet.ts (each of the last two is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged)',
-    seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && bad.length === 3 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal }));
+  // PARKED (the L114 pair, Fable, Dec 24: a sixth named bypass, the import's Undo). The original, verbatim:
+  //>ok('S1 [meets successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except FIVE named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts and undoNewPlan in reorg/backMenu/planPresetMeet.ts (each of the last two is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged)',
+  //>  seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && bad.length === 3 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal }));
+  const notesBad = bad.filter((x) => x.startsWith('store/notesImport.ts:'));
+  const NOTES_RAW = noCR(fs.readFileSync(path.join(SRC, 'store/notesImport.ts'), 'utf8'));
+  const notesReal = notesBypass(NOTES_RAW);
+  ok('S1 [notes successor]: every call of softDeleteEntry outside persistence.ts sits inside requestDelete(...) - except SIX named bypasses: softAll on the delete seam, joinPart and undoSplit in reorg/parts.ts, undoChapter in reorg/story/sessionStory.ts, undoNewPlan in reorg/backMenu/planPresetMeet.ts and undoNotes in store/notesImport.ts (each of the last three is her own Undo of what was just made: anything of hers goes to the Trash, only a thing still as made is purged, and the import purges nothing)',
+    seamBad.length === 1 && storyBad.length === 1 && meetBad.length === 1 && notesBad.length === 1 && bad.length === 4 && seamGated && partsReal.length === 0 && storyReal.length === 0 && meetReal.length === 0 && notesReal.length === 0, JSON.stringify({ bad, seamGated, partsReal, storyReal, meetReal, notesReal }));
+  const nm = (name, fn) => { const m = fn(NOTES_RAW); const r = m !== NOTES_RAW ? notesBypass(m) : null; ok('S1 (notes mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== NOTES_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== NOTES_RAW, problems: r })); };
+  nm('a second delete in the file', (t) => t + '\nfunction sneak(id: string) { softDeleteEntry(id); }\n');
+  nm('Undo that takes back more than the import made', (t) => t.replace('for (const id of made.entryIds) softDeleteEntry(id);', 'for (const id of getJournalEntries().map((e) => e.id)) softDeleteEntry(id);'));
+  nm('an Undo that purges', (t) => t.replace('softDeleteProject(made.projectId);', 'purgeProject(made.projectId);'));
   const mm = (name, fn) => { const m = fn(MEET_RAW); const r = m !== MEET_RAW ? meetBypass(m) : null; ok('S1 (meets mutant): ' + name + ' turns the guard RED (the mutation landed)', m !== MEET_RAW && !!r && r.length > 0, JSON.stringify({ landed: m !== MEET_RAW, problems: r })); };
   mm('a second delete in the file', (t) => t + '\nfunction sneak(id: string) { softDeleteEntry(id); }\n');
   mm('Undo that no longer asks whether the Plan is as made', (t) => t.replace('const whole = planAsMade(boardId, made);', 'const whole = true;'));

@@ -274,7 +274,9 @@ for (const name of NAMES) {
   ok(answers()[7]?.m.id === 14 && !answers()[7].m.failed && worn === had, 'L9 a ground handed back to it is not worn again', `${worn - had} worn`);
   globalThis.self.onmessage({ data: { id: 15, list: true } });
   const listed = sent.at(-1)?.m.looks;
-  ok(!!listed && ['ink', 'sand', 'arbor'].every((k) => listed.includes(k)) && !listed.includes('machina'), 'L9 it says which looks it can draw', JSON.stringify(listed));
+  // PARKED - SUPERSEDED (MAPS, Dec 24; Fable, 6:14 am: Machina's map stands up too, a picture from the worker, card.ts). The original, verbatim, no longer runs; its successor follows:
+  //   ok(!!listed && ['ink', 'sand', 'arbor'].every((k) => listed.includes(k)) && !listed.includes('machina'), 'L9 it says which looks it can draw', JSON.stringify(listed));
+  ok(!!listed && ['ink', 'sand', 'arbor', 'machina'].every((k) => listed.includes(k)), 'L9 it says which looks it can draw, Machina\'s standing one among them', JSON.stringify(listed));
   const bare = D.drawsOf({});
   ok(bare.ink && !bare.sand && !bare.arbor && !bare.flux, 'M9b a look whose file is not there is not offered');
   globalThis.self.onmessage({ data: { ...job, id: 16, look: 'flux' } });

@@ -19,6 +19,7 @@ import { classifyEditKind, createTextUndoStack, registerUndoStack, takeCarriedUn
 import { placeCaret } from '../store/hiddenMarksDom';
 import { openCaret, revealCaret } from '../store/caretInView';
 import { compositionDraft, planHost, runElementHtml, styleRun, writeWord, type CompositionDraft, type RunHtml, type StyledRun } from './freeWriteHost';
+import { chunkedHtml, sealChunks } from './freeWriteChunks';
 import { rowsVerticalKey, clearVerticalGoal } from '../store/rowsVertical';
 import { CARET_PLACED } from '../store/caretPlaced';
 import { escapeTyped } from '../store/hiddenMarks';
@@ -123,6 +124,8 @@ interface Props {
   // rail-driven insertion at all this ticket — its Desk drawer is empty
   // until 112-C).
   insertMarkerRef?: React.MutableRefObject<((text: string) => void) | null>;
+  // DICTATE (TUTOR-B): her spoken phrases go in as typed words do, through `handleTyped`, so a mark's own character in them is written as a character. Forward-only mode only, as the ref above.
+  speakRef?: React.MutableRefObject<((text: string) => void) | null>;
   // WRITING-SURFACE S0 STEP 2 - Ctrl/Cmd+B/I/U in the free-edit branch call this, and the host routes it to the SAME formatter its
   // toolbar buttons use. Absent (Free Write, Revise, or any host with no styling tools) the keys are left alone.
   onFormatKey?: (action: FormatAction) => void;
@@ -148,7 +151,7 @@ export interface ForwardGate {
 }
 
 export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function ForwardOnlyEditor(
-  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, onFormatKey, lens, onLensKey, gate, marksId },
+  { noteBase, figBase, initialText, onChange, mode = 'journal', onForward, onFocus, onBlur, autoFocus, placeholder, ariaLabel, ariaDescribedBy, penColor, forwardLock = true, style, insertMarkerRef, speakRef, onFormatKey, lens, onLensKey, gate, marksId },
   ref,
 ) {
   // ITEM 112-A — the branch this flag selects is FREE-EDIT vs FORWARD-ONLY, and
@@ -274,6 +277,13 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     const now = derivedText(contentRef.current) + wordRef.current;
     handleInput(escapeTyped(data, now, now.length));
   };
+
+  useEffect(() => {
+    if (!speakRef) return;
+    speakRef.current = freeEdit ? null : handleTyped;
+    return () => { speakRef.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // FX7 S2 — populate the rail's own insertion escape hatch (see this
   // file's own Props comment for the full "why not execCommand" writeup).
@@ -1057,8 +1067,10 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
   // Free Write's html as it was at the mount: React sets the host from it once (a change to it would make React write the whole host); every later change is the effect above
   // (reset while the page is free-edit, so a switch back to Free Write hands React the html of THAT render, not one from the mount)
   const firstHtml = useRef<string | null>(null);
+  // A LONG PAGE'S HOST, whole (components/freeWriteChunks.ts): her finished lines in chunks. Asked only when the host is written whole, never at a letter
+  const longPage = (): string => `${chunkedHtml(runsHtml)}<span class="fo-word"></span>`;
   if (freeEdit) firstHtml.current = null;
-  else if (firstHtml.current === null) firstHtml.current = html;
+  else if (firstHtml.current === null) firstHtml.current = isEmpty ? html : longPage();
   // whether the host holds the active word's span: a page that mounts EMPTY has html '' (no span), and React is never handed another, so the first letter has nowhere to land until the host is written (the rework of #110: the first word read back empty)
   const spanOnHost = useRef(false);
   const wordHtml = word === '' && content[content.length - 1]?.text.endsWith('\n') ? `<span class="md-eof-guard" aria-hidden="true">${EOF_GUARD}</span>` : typedHtml(word);
@@ -1073,7 +1085,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     if (!host) return;
     if (writtenRuns.current === null) { writtenRuns.current = runsHtml; spanOnHost.current = html !== ''; return; }   // the first paint was React's, from the same html
     // the page was born empty and has its first letter (or run): the host is written once, whole, so the word span exists for the letter to land in
-    if (!spanOnHost.current && !isEmpty) { host.innerHTML = html; writtenRuns.current = runsHtml; spanOnHost.current = true; return; }
+    if (!spanOnHost.current && !isEmpty) { host.innerHTML = longPage(); writtenRuns.current = runsHtml; spanOnHost.current = true; return; }
     if (writtenRuns.current === runsHtml) return;   // a LETTER: the committed runs are the very array already on the page (the word span is the other effect's); nothing here costs it a read (Chat 1's box turn: letters +2.6 ms at 20k, +4.8 ms at 50k with the first form)
     const plan = isEmpty ? { kind: 'full' as const } : planHost(writtenRuns.current, runsHtml);
     const wordEl = host.lastElementChild && host.lastElementChild.classList.contains('fo-word') ? host.lastElementChild : null;
@@ -1081,7 +1093,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     if (plan.kind === 'same') { writtenRuns.current = runsHtml; return; }
     if (plan.kind === 'tail' && wordEl && lastRunEl) { lastRunEl.insertAdjacentHTML('beforeend', plan.suffix); writtenRuns.current = runsHtml; return; }
     if (plan.kind === 'newrun' && wordEl) { wordEl.insertAdjacentHTML('beforebegin', runElementHtml(plan.run)); writtenRuns.current = runsHtml; return; }
-    host.innerHTML = html;
+    host.innerHTML = isEmpty ? html : longPage();
     writtenRuns.current = runsHtml;
     spanOnHost.current = html !== '';
   });
@@ -1091,7 +1103,7 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     const host = hostRef.current;
     if (!shut || !host || freeEdit) return;
     draftRef.current?.forget(); // the host is written whole: nothing noted of the old one is undone on it
-    host.innerHTML = `${committedHtml}<span class="fo-word">${wordHtml}</span>`;
+    host.innerHTML = `${chunkedHtml(runsHtml)}<span class="fo-word">${wordHtml}</span>`;
     wordWritten.current = { el: host.lastElementChild, html: wordHtml };
   }, [shut]);   // eslint-disable-line react-hooks/exhaustive-deps
   // #147: after a mark the page is written again; the same words are selected once it is
@@ -1112,6 +1124,20 @@ export const ForwardOnlyEditor = forwardRef<HTMLDivElement, Props>(function Forw
     writeWord(el, wordHtml);
     wordWritten.current = { el, html: wordHtml };
   });
+
+  // AT HER PAUSE, NEVER IN A KEY: lines she has added since make another chunk (only what followed the last one is written again; her words are not one letter different)
+  useEffect(() => {
+    if (freeEdit) return undefined;
+    const timer = window.setTimeout(() => {
+      const host = hostRef.current, last = host?.lastElementChild;
+      if (!host || composingRef.current || !last || !last.classList.contains('fo-word')) return;
+      const sel = window.getSelection(), at = sel?.anchorNode ?? null;
+      // a caret she put in the last lines herself is left where it is until she writes on
+      if (at && at !== host && host.contains(at) && !last.contains(at) && !(at instanceof Element ? at : at.parentElement)?.closest('.fo-chunk')) return;
+      sealChunks(host, last, runsHtml);
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [freeEdit, runsHtml, wordHtml]);
 
   return (
     <div className="forward-only-editor-wrap" style={{ position: 'relative', display: 'flex', flexDirection: 'column', ...style }}>

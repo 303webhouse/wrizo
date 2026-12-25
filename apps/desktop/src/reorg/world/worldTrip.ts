@@ -14,5 +14,5 @@ export function leaveForWorld(pageId: string, drawerId: string, beside = false):
 export const worldTrip = (): WorldTrip | null => trip;
 // Back on a Page she went to from a Card in the World comes to the World, not to the Board that holds the Card (Fable, Dec 24, 12:04 am): the Page is told `world:<drawer>` as where she came from
 export const fromWorld = (drawerId: string): string => `world:${drawerId}`;
-export const backPath = (from: string): string => (from.startsWith('world:') ? `/world/${from.slice(6)}` : `/page/${from}`);
+export const backPath = (from: string): string => (from.startsWith('world:') ? `/world/${from.slice(6)}` : from.startsWith('who:') ? `/who/${from.slice(4).replace(':', '/')}` : `/page/${from}`);   // who: the Character screen (reorg/character/)
 export const useWorldTrip = (): WorldTrip | null => useSyncExternalStore(subscribe, () => trip);

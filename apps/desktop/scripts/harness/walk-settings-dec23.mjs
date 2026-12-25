@@ -12,7 +12,9 @@ const PARKED = process.env.HARNESS_PARKED === '1';
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
 // what names each row, in the groups' order; a row a signed-in stand-in does not have (Send This to Wrizo, the staff list, the totals, the Alpha switch) is not asked for
-const GROUPS = [['turnSound', 'fade', 'railNames'], ['askDelete', 'noAi'], ['defaults', 'session'], ['fullScreen', 'download'], ['privacy', 'terms'], ['signOut'], ['delete']];
+// PARKED (Fable, Dec 24, L115: Settings gained one switch, the offer of a Card's name as she types). The line as it stood, verbatim:
+//> const GROUPS = [['turnSound', 'fade', 'railNames'], ['askDelete', 'noAi'], ['defaults', 'session'], ['fullScreen', 'download'], ['privacy', 'terms'], ['signOut'], ['delete']];
+const GROUPS = [['turnSound', 'fade', 'offerNames', 'railNames'], ['askDelete', 'noAi'], ['defaults', 'session'], ['fullScreen', 'download'], ['privacy', 'terms'], ['signOut'], ['delete']];
 
 const READ = `(() => {
   const nums = (c) => { const m = (c.match(/-?[\\d.]+(e-?\\d+)?/g) || []).map(Number); return /^color\\(srgb/.test(c) ? [m[0] * 255, m[1] * 255, m[2] * 255, m[3] ?? 1] : [m[0] || 0, m[1] || 0, m[2] || 0, m[3] ?? 1]; };
@@ -20,7 +22,9 @@ const READ = `(() => {
   const contrast = (a, b) => { const p = lum(a), q = lum(b); return (Math.max(p, q) + .05) / (Math.min(p, q) + .05); };
   const body = document.querySelector('.wz-cascade-panel[data-category="settings"] .wz-cascade-panel-body'); if (!body) return null;
   const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).display !== 'none'; };
-  const named = (e) => e.matches('[data-turn-sound-option], .wz-cascade-turnsound .wz-cascade-switch, [data-switch="turnSound"]') ? 'turnSound' : e.matches('[data-fade-menus]') ? 'fade' : e.matches('[data-rail-names-switch]') ? 'railNames' : e.matches('[data-no-ai]') ? 'noAi'
+  // PARKED (Fable, Dec 24, L115: Settings gained one switch, the offer of a Card's name as she types). The line as it stood, verbatim:
+  //> const named = (e) => e.matches('[data-turn-sound-option], .wz-cascade-turnsound .wz-cascade-switch, [data-switch="turnSound"]') ? 'turnSound' : e.matches('[data-fade-menus]') ? 'fade' : e.matches('[data-rail-names-switch]') ? 'railNames' : e.matches('[data-no-ai]') ? 'noAi'
+  const named = (e) => e.matches('[data-turn-sound-option], .wz-cascade-turnsound .wz-cascade-switch, [data-switch="turnSound"]') ? 'turnSound' : e.matches('[data-fade-menus]') ? 'fade' : e.matches('[data-rail-names-switch]') ? 'railNames' : e.matches('[data-no-ai]') ? 'noAi' : e.matches('[data-offer-names]') ? 'offerNames'
     : e.matches('[data-defaults-fold]') ? 'defaults' : e.matches('.wz-reorg-session-fold') ? 'session' : e.matches('.wz-fullscreen-toggle') ? 'fullScreen' : e.matches('[data-download-everything]') ? 'download' : e.matches('a[href="#/privacy"]') ? 'privacy' : e.matches('a[href="#/terms"]') ? 'terms'
     : e.matches('[data-delete-open]') ? 'delete' : e.matches('button.wz-cascade-action:not([data-cast-option]):not([data-support-copy])') && /sign out|log out/i.test(e.textContent || '') ? 'signOut' : e.matches('.wz-cascade-switch[role="switch"]:not([data-share-doors]):not([data-totals-out])') ? 'askDelete' : null;
   const groups = [[]], seen = new Set();

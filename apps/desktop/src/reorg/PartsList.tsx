@@ -2,6 +2,8 @@ import { askTemplates } from './templateAsk';
 import { specialOf } from './docKinds';
 import { buildsOf, buildsWorld } from '../store/worldSections';
 import { TimelineShows } from './TimelineShows';
+import { MapShows } from './MapShows';
+import { TreeShows } from './TreeShows';
 import { styleGuideOf } from './docSettings';
 import { citeRuns, joinNotes } from '../store/citeMarks';
 import { citeNoteWords, sourceCards } from '../store/citePrinter';
@@ -38,6 +40,9 @@ import {
   type JoinToken, type OrderShape, type PartColor, type SplitToken,
 } from './parts';
 import { SceneList, isSceneDrag, readSceneDrag } from './SceneList';
+import { BoardScene } from './BoardScene';
+import { plansOn } from '../store/plansGate';
+import { useTheme } from '../store/theme';
 import { adoptOpenScript, goOpenScript, wantJump } from './search/openScript';
 import { openedScenes, rememberScenes } from './sceneFold';
 import { moveScene, sectionScenes, undoSceneMove, type SceneMove } from '../store/scriptScenes';
@@ -119,6 +124,8 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     return partsOfDoc(latest).parts.map((p) => `${p.id}:${p.name}:${p.words}:${p.level}:${p.color ?? ''}:${assetCountOf(p.id)}:${stage && p.kind === 'script' ? JSON.stringify(sectionScenes(p.id)) : ''}:${stage === 'build' || stage === 'edit' ? JSON.stringify(readNotes(getJournalEntry(p.id)?.text ?? '').notes) : ''}`).join('\u0001');
   });
   const [structOpen, setStructOpen] = useState(false);
+  const theme = useTheme();
+  const [boarding, setBoarding] = useState<{ sectionId: string; sceneId: string } | null>(null);   // Board This Scene's window
   const latest = getJournalEntry(entry.id) ?? entry;
   const { doc, parts, here } = partsOfDoc(latest);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
@@ -545,7 +552,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
     const tools = { entry: latest, onBack: () => setListFor(latest.id), canUp: s > 0, canDown: e < parts.length, onUp: () => move(hereRow, -1), onDown: () => move(hereRow, 1), onTrash: () => trash(hereRow) };
     return (
       <section ref={listRef} className="reorg-parts" data-reorg-parts aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
-        {buildsOf(latest)?.kind === 'timeline' ? <TimelineShows {...tools} /> : <WhatShows {...tools} sections={parts.map((p) => ({ id: p.id, name: p.name || t('reorgUntitled') }))} />}
+        {buildsOf(latest)?.kind === 'timeline' ? <TimelineShows {...tools} /> : buildsOf(latest)?.kind === 'map' ? <MapShows {...tools} /> : buildsOf(latest)?.kind === 'tree' ? <TreeShows {...tools} /> : <WhatShows {...tools} sections={parts.map((p) => ({ id: p.id, name: p.name || t('reorgUntitled') }))} />}
       </section>
     );
   }
@@ -710,7 +717,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
               {(scenes.get(p.id)?.length ?? 0) > 0 && (unfolded(p.id) || (scriptList && scripts.length === 1)) && (() => {
                 const at = scripts.findIndex((s) => s.id === p.id), prev = at > 0 ? scripts[at - 1] : null, next = scripts[at + 1] ?? null;
                 return <SceneList sectionId={p.id} rows={scenes.get(p.id)!} label={fill(t('reorgScenesOf'), { name: shown })} untitled={t('reorgUntitled')} grip={t('reorgRowGrip')} canMove={menus}
-                  prev={prev ? { id: prev.id } : null} next={next ? { id: next.id, first: scenes.get(next.id)?.[0]?.id ?? null } : null} onGo={goScene} pageOf={pageOf} numberOf={scriptList ? (id) => numbers.get(id) ?? 0 : undefined} here={scriptList ? sceneHere : null} onMove={sceneMove} />;
+                  prev={prev ? { id: prev.id } : null} next={next ? { id: next.id, first: scenes.get(next.id)?.[0]?.id ?? null } : null} onGo={goScene} pageOf={pageOf} {...(scriptList && menus && plansOn(theme) ? { onBoard: (sectionId: string, sceneId: string) => setBoarding({ sectionId, sceneId }), boardWord: t('sceneBoardDoor') } : {})} numberOf={scriptList ? (id) => numbers.get(id) ?? 0 : undefined} here={scriptList ? sceneHere : null} onMove={sceneMove} />;
               })()}
             </li>
           );
@@ -749,6 +756,7 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
       )}
       {picker && (() => { const pp = parts.find((x) => x.id === picker.id); if (!pp) return null;
         return <ColourPicker key={pp.id} partId={pp.id} partName={pp.name || fill(t('reorgPartN'), { n: pp.n })} current={pp.hex ?? pp.color} at={picker.at} onClose={() => setPicker(null)} />; })()}
+      {boarding && <BoardScene sectionId={boarding.sectionId} sceneId={boarding.sceneId} onClose={() => setBoarding(null)} />}
       <div className="reorg-parts-live" role="status">
         {line && (
           <div className="reorg-parts-line" data-reorg-connect-line="">
