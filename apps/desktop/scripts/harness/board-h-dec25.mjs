@@ -11,6 +11,7 @@
 //   H10 a new Board opens with one Card and her cursor in it
 //   H11 Line goes down by Esc; A Page shows her Pages by name and Esc shuts it
 //   H12 Arbor and Flux: the same words, each once; Arbor's six tools green, Bring In blue, Feedback green; no word of Flux's own for Storyboard
+//   H13 in Flux, a view chosen in the row leaves the Stack
 //   C0  every page and control was reached
 // Run: node scripts/harness/board-h-dec25.mjs (from apps/desktop; a box turn, or Actions)
 import fs from 'node:fs';
@@ -27,7 +28,7 @@ const L = await import('data:text/javascript;base64,' + Buffer.from(made.outputF
 const { withHarness } = await import('../runtime-verify.mjs');
 
 const J = JSON.stringify, sleep = (ms) => new Promise((res) => setTimeout(res, ms)), AT = '2026-04-01T00:00:00.000Z';
-const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'C0'];
+const NAMES = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10', 'H11', 'H12', 'H13', 'C0'];
 const checks = [], unreached = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) });
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -187,6 +188,13 @@ await withHarness(async (app) => {
   const p = looks.plateau, f = looks.flux, green = 'rgb(86, 99, 46)';
   ok('H12 Arbor and Flux: the same words, each once; Arbor’s six green, Bring In blue, Feedback green', !!p && !!f && each([...p.front, ...p.inside]) && each([...f.front, ...f.inside]) && f.front.includes('Storyboard') && J(p.front) === J(f.front)
     && p.paint.length >= 7 && p.paint.every(([id, c]) => (id === 'bring' ? c === 'rgb(126, 159, 196)' : c === green)), looks);
+  await open('bh-family');   // still in Flux
+  await press('[data-board-more]', 'More for the Stack'); await press('[data-flux3-stack-tab]', 'the Stack'); await sleep(900);
+  const stacked = await ev("!!document.querySelector('.flux3-holo')");
+  await press('.wz-view-words:not(.wz-view-menu) [data-view="open"], .wz-view-words:not(.wz-view-menu) [data-view="storyboard"]', 'a view in the row'); await sleep(600);
+  await press('.wz-view-words:not(.wz-view-menu) [data-view="open"]', 'Cards again'); await sleep(900);
+  const left = await ev("!!document.querySelector('.flux3-holo')");
+  ok('H13 in Flux a view chosen in the row leaves the Stack', stacked && !left, { stacked, left });
   ok('C0 every page and control was reached', unreached.length === 0, unreached);
 });
 
