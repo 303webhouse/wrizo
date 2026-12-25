@@ -27,6 +27,7 @@ import { makeContinuityRouter, CONTINUITY_ON } from './continuity';
 import { makeNotesPresetRouter, NOTES_PRESET_ON } from './notesPreset';
 import { logError } from './logSafe';
 import { getServerBuild } from './build';
+import { cacheControlFor } from './staticHeaders';
 
 const distWeb = resolve(__dirname, '../../desktop/dist-web');
 
@@ -172,11 +173,8 @@ app.use('/api', makeNotesPresetRouter({ on: NOTES_PRESET_ON }));
 // (their name changes when the content does), so they're safe to cache forever.
 app.use(express.static(distWeb, {
   setHeaders: (res: Response, filePath: string) => {
-    if (filePath.endsWith('index.html')) {
-      res.setHeader('Cache-Control', 'no-cache');
-    } else if (/[\\/]assets[\\/]/.test(filePath)) {
-      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-    }
+    const keep = cacheControlFor(filePath);   // staticHeaders.ts: the rule, and the workers' own
+    if (keep) res.setHeader('Cache-Control', keep);
   },
 }));
 app.use((req: Request, res: Response) => {

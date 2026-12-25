@@ -28,7 +28,7 @@ const start = (): void => {
   initDress(DRESS_FACES);
   if ('serviceWorker' in navigator) {
     // the app's own files only, so the companion opens with no signal (public/m/sw.js)
-    navigator.serviceWorker.register('/m/sw.js', { scope: '/m/' }).catch(() => { /* no helper: it still works with a signal */ });
+    navigator.serviceWorker.register('/m/sw.js', { scope: '/m/', updateViaCache: 'none' }).catch(() => { /* no helper: it still works with a signal */ });
   }
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
