@@ -154,3 +154,20 @@
 :root:not(#_):not(#_)[data-theme='plateau'] [data-edge] .wz-pgedge-head:not([data-bare]){ margin-top:-5px; border-top:5px solid var(--pe-tone); min-height:calc(var(--pe-head-top) + 49px); }
 /* Feedback scrolls inside, under its head, as it was drawn (68-feedback-home.css): the Edge's own rule for a menu's body, above, had undone it */
 :root:not(#_):not(#_) [data-edge] .wz-drawer-slide:has(.wz-fb-body) > .wz-drawer-body{ flex:1 1 0; min-height:0; }
+
+/* THE SOURCE WINDOW ("+ Source" of a Page and of a Board, a Board's Connect Page) in the menus' own dress: their letters at their size, no line round the field, a head written as it is said (Fable, Dec 25:
+   it still had bold typewriter rows, capitals and a black line round its field) */
+:root:not(#_):not(#_) .wz-graft-picker{ --src-face:var(--font-contentLabel); width:clamp(300px, 16vw, 340px); border:0; background:var(--chrome-surface); box-shadow:0 8px 30px rgba(0,0,0,.28); font-family:var(--src-face); }
+:root:not(#_):not(#_):is([data-theme='plateau'], [data-theme='nomad']) .wz-graft-picker{ --src-face:var(--arbor2-chrome-face, var(--font-ui)); }
+:root:not(#_):not(#_) .wz-graft-picker .wz-graft-picker-h{ padding:16px 18px 10px; font-size:17px; font-weight:500; line-height:1.2; letter-spacing:0; }
+:root:not(#_):not(#_) .wz-graft-picker .wz-graft-search{ flex:0 0 auto; margin:0 18px 10px; height:38px; padding:0 12px; border:0; border-radius:0; background:color-mix(in srgb, var(--text-hi) 7%, var(--chrome-surface)); font-size:14px; }
+:root:not(#_):not(#_) .wz-graft-picker .wz-graft-search:focus{ outline:none; box-shadow:inset 0 -2px 0 var(--text-hi); }
+:root:not(#_):not(#_) .wz-graft-picker .wz-graft-gh{ margin:0; padding:10px 18px 4px; font-family:var(--src-face); font-size:13px; font-weight:500; letter-spacing:0; text-transform:none; font-variant-caps:normal; color:var(--text-mid); }
+:root:not(#_):not(#_) .wz-graft-picker :is(.wz-graft-pick, .wz-graft-came){ padding:7px 18px; font-size:14px; font-weight:400; line-height:20px; color:var(--text-hi); }
+:root:not(#_):not(#_) .wz-graft-picker :is(.wz-graft-title, .wz-graft-came .wz-graft-title){ font-family:var(--src-face); font-size:14px; font-weight:400; letter-spacing:0; }
+:root:not(#_):not(#_) .wz-graft-picker :is(.wz-graft-pick, .wz-graft-came):is(:hover, :focus-visible){ background:color-mix(in srgb, var(--text-hi) 9%, var(--chrome-surface)); }
+
+/* THE LAST WORDS IN CAPITALS INSIDE THE MENUS: Newest over her notes, the choices in Settings (at 10 px), the head a paper's Style Guide says a second time under its own fold */
+:root:not(#_):not(#_) .wz-notes-newest{ font-size:13px; letter-spacing:0; text-transform:none; }
+:root:not(#_):not(#_) .wz-reorg-toggle button{ min-width:44px; padding:6px 12px; font-family:inherit; font-size:13px; letter-spacing:0; text-transform:none; }
+:root:not(#_):not(#_) [data-edge] .reorg-foot-inside .reorg-guide > .wz-sliver-h{ display:none; }
