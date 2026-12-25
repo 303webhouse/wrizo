@@ -668,6 +668,7 @@ export const CANONICAL_CHROME = {
   reorgPinsLabel: 'Pinned projects',
   reorgPinsAsList: 'Show pins as a list',
   reorgPinsAsBoxes: 'Show pins as boxes',
+  railShowAll: 'Show All',   // the eye at the foot of a rail that is still growing (reorg/railGrows.ts)
   reorgWhereLabel: 'You are in {name}',
   reorgBoxOpen: 'Open {name}',
   // A PIN'S OWN MENU (Nick, Nov 30): its parts and the eight icons' names

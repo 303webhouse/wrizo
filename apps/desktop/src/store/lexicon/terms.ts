@@ -142,7 +142,7 @@ export type DeskTermId =
   | 'reorgUnfiled' | 'reorgAllProjects' | 'reorgNewProject' | 'reorgDocOne' | 'reorgDocMany' | 'reorgPin' | 'reorgUnpin' | 'reorgPinnedGroup' | 'reorgUnpinnedGroup'
   // THE FIVE THEME TILES (components/ThemeTiles.tsx; the Wrizors' final page, Dec 6): the tag on Machina's tile and the counts on Nomad's and Fugue's (Flux's is chooserFluxAt)
   | 'tileUnlocked' | 'tileNomadAt' | 'tileFugueAt'
-  | 'reorgPinsLabel' | 'reorgPinsAsList' | 'reorgPinsAsBoxes' | 'reorgWhereLabel' | 'reorgBoxOpen'
+  | 'railShowAll' | 'reorgPinsLabel' | 'reorgPinsAsList' | 'reorgPinsAsBoxes' | 'reorgWhereLabel' | 'reorgBoxOpen'
   // A PIN'S OWN MENU (reorg/PinMenu.tsx; Nick, Nov 30)
   | 'pinOptions' | 'pinShow' | 'pinIcon' | 'pinUnpin' | 'pinMoveHint' | 'pinIconQuill' | 'pinIconMap' | 'pinIconPage' | 'pinIconBook' | 'pinIconBoard' | 'pinIconLeaf' | 'pinIconFlag' | 'pinIconBulb'
   // THE REORG'S RAIL, step 3 (a Project's own list) and step 4 (Box settings)
