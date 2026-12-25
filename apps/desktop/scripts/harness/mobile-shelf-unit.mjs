@@ -109,11 +109,20 @@ scenario('SH-OPEN every listed Doc opens with its Parts, a loose page too', () =
 //>   const inside = h.projectContents(drawer.id, 'Untitled');
 //>   const un = h.unfiledLines('Untitled');
 //>   return [projects.some((p) => p.name === 'Novels') && projects.at(-1).name === 'Notebook' && names(inside.docs) === 'The Salt Road' && names(inside.boards) === 'Research wall' && un.docs.some((d) => d.id === loose.id) && un.boards.some((b) => b.id === freeBoard.id) && !un.docs.some((d) => d.id === jot.id), `projects: ${names(projects)}; unfiled docs ${un.docs.length}, boards ${un.boards.length}`];
-scenario('SH-PROJECT [successor] a Project lists its Docs and Boards; there is no Notebook, and Unfiled lists loose pages (a Page born in the Journal too) and Boards', () => {
+// PARKED 2026-12-25 (L121: a Plan made from a Page of a Project is that Project's, VISUAL-B; and a Board paired with a Page stays listed, with its flag, Fable). The check as it stood, verbatim; live successor below:
+//> scenario('SH-PROJECT [successor] a Project lists its Docs and Boards; there is no Notebook, and Unfiled lists loose pages (a Page born in the Journal too) and Boards', () => {
+//>   const projects = h.projectLines('Notes', 'Top Drawer');
+//>   const inside = h.projectContents(drawer.id, 'Untitled');
+//>   const un = h.unfiledLines('Untitled');
+//>   return [projects.some((p) => p.name === 'Novels') && !projects.some((p) => p.id === 'notebook') && names(inside.docs) === 'The Salt Road' && names(inside.boards) === 'Research wall' && un.docs.some((d) => d.id === loose.id) && un.boards.some((b) => b.id === freeBoard.id) && un.docs.some((d) => d.id === jot.id), `projects: ${names(projects)}; unfiled docs ${un.docs.length}, boards ${un.boards.length}`];
+//> });
+scenario('SH-PROJECT [successor 2] a Project lists its Docs and Boards, the Plan of one of its Pages among them and flagged; Unfiled lists loose pages and Boards', () => {
   const projects = h.projectLines('Notes', 'Top Drawer');
   const inside = h.projectContents(drawer.id, 'Untitled');
   const un = h.unfiledLines('Untitled');
-  return [projects.some((p) => p.name === 'Novels') && !projects.some((p) => p.id === 'notebook') && names(inside.docs) === 'The Salt Road' && names(inside.boards) === 'Research wall' && un.docs.some((d) => d.id === loose.id) && un.boards.some((b) => b.id === freeBoard.id) && un.docs.some((d) => d.id === jot.id), `projects: ${names(projects)}; unfiled docs ${un.docs.length}, boards ${un.boards.length}`];
+  const own = inside.boards.filter((b) => !b.plan), plans = inside.boards.filter((b) => b.plan);
+  return [projects.some((p) => p.name === 'Novels') && !projects.some((p) => p.id === 'notebook') && names(inside.docs) === 'The Salt Road' && names(own) === 'Research wall' && plans.length === 1 && plans[0].id === plan.id && un.docs.some((d) => d.id === loose.id) && un.boards.some((b) => b.id === freeBoard.id) && un.docs.some((d) => d.id === jot.id),
+    `projects: ${names(projects)}; in Novels docs [${names(inside.docs)}] boards [${inside.boards.map((b) => b.name + (b.plan ? ' (plan)' : '')).join(' / ')}]; unfiled docs ${un.docs.length} (loose ${un.docs.some((d) => d.id === loose.id)}, jot ${un.docs.some((d) => d.id === jot.id)}), boards ${un.boards.length}`];
 });
 scenario('SH-FIND Find reaches Parts, loose pages and cards, never anything deleted', () => {
   const at = (q) => h.findLines(q, 'Untitled');

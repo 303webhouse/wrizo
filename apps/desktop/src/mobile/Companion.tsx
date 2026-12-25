@@ -105,6 +105,9 @@ function when(t: T, iso: string): string {
   return then.toLocaleDateString('en-US', days < 7 ? { weekday: 'long' } : { day: 'numeric', month: 'short', ...(then.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }) });
 }
 
+/** A Section's name as its Doc's screen says it: the Doc's own where it has one Section. */
+const nameOnDoc = (id: string, untitled: string): string => { const d = docView(id, untitled); return (d && d.parts.length > 1 ? d.parts.find((p) => p.id === id)?.name : d?.name) ?? untitled; };
+
 const cardsOf = (boxes: Box[] | undefined): Box[] => liveBoxes(boxes).filter((b) => b.kind === 'text' || b.kind === 'page-pin').sort((a, b) => a.y - b.y || a.x - b.x);
 const cardText = (c: Box): string => (c.kind === 'page-pin' ? titleOfText(c.entryId ? getJournalEntry(c.entryId)?.text : '') : c.text ?? '');
 
@@ -127,7 +130,8 @@ export function Companion(): ReactNode {
   const lastList = useRef<Route>({ at: 'desk' });
   const lastOpen = useRef<Route | null>(null);
 
-  const refreshWaiting = () => setWaiting(waitingNotes());
+  // the screen is drawn again only when what waits has changed: with many Pages a draw is felt, and the 8-second look comes often
+  const refreshWaiting = () => { const next = waitingNotes(); setWaiting((was) => (JSON.stringify(was) === JSON.stringify(next) ? was : next)); };
   // HAND OVER: while her phone is a reader's, nothing but the reader's page is drawn, and no sync runs (no word changes under them)
   const [reading, setReading] = useState<Showing | null>(showing);
   // SHARE INTO WRIZO (store/shareHold.ts): what another app shared opens on the Add sheet. Signed out, it waits in this window for the sign-in; handed over, nothing comes in; kept only until she sends.
@@ -183,11 +187,12 @@ export function Companion(): ReactNode {
       send();
     });
     window.addEventListener('online', back);
+    window.addEventListener('wz-notes-sent', refreshWaiting);   // a run of sending has ended (./sendNote.ts): what has gone stops saying Waiting
     const tick = window.setInterval(() => { if (waitingNotes().length) send(); else refreshWaiting(); }, 8000);
     // signed out, or another account in, in another window of this phone: this screen is no longer hers to show
     const other = (e: StorageEvent) => { if (e.key === SIGNED_OUT_KEY || (e.key === ACCOUNT_POINTER_KEY && e.oldValue && e.newValue !== e.oldValue)) window.location.reload(); };
     window.addEventListener('storage', other);
-    return () => { live = false; document.removeEventListener('visibilitychange', shown); window.removeEventListener('online', back); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
+    return () => { live = false; document.removeEventListener('visibilitychange', shown); window.removeEventListener('online', back); window.removeEventListener('wz-notes-sent', refreshWaiting); window.removeEventListener('storage', other); window.clearInterval(tick); stopSync(); };
   }, []);
   // a newer build of Wrizo is out: this one has stopped syncing, so it reloads itself, once nothing is being typed
   useEffect(() => { if (stale && !reading && !shared && !sheet && !adding && !toDesk && route.at !== 'write' && route.at !== 'sketch' && route.at !== 'append') { flushForReload(); window.location.reload(); } }, [stale, sheet, adding, toDesk, route.at]);
@@ -232,7 +237,7 @@ export function Companion(): ReactNode {
   const screen = (r: Route): ReactNode => (
     <>
         {r.at === 'write' && <Write t={t} onLeave={leavePage} />}
-        {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={getJournalEntry(r.id)?.pageSettings?.name?.trim() || words.untitled} onLeave={leavePage} />}
+        {r.at === 'append' && <PhoneAppend key={r.id} t={t} id={r.id} name={getJournalEntry(r.id)?.pageSettings?.name?.trim() || nameOnDoc(r.id, words.untitled)} onLeave={leavePage} />}
         {r.at === 'sketch' && <Sketch t={t} place={t('reorgUnfiled')} onLeave={leavePage} />}
         {r.at === 'desk' && <Desk t={t} words={words} waiting={waiting} rail={rail} onSend={setToDesk} />}
         {r.at === 'notes' && <Notes t={t} words={words} waiting={waiting} />}
@@ -411,15 +416,11 @@ function Notes({ t, words, waiting }: { t: T; words: Words; waiting: WaitingNote
 
 // ---- Library: Find, then Projects · Pages · Shelf, in the desk rail's order (Nick, Dec 4) ----
 function Library({ t, words, tab }: { t: T; words: Words; tab: Tab }): ReactNode {
-  const [q, setQ] = useState('');
   const tabs: Array<[Tab, DeskTermId]> = [['projects', 'mobileProjects'], ['docs', 'mobileDocs'], ['unfiled', 'mobileUnfiled']];
   return (
     <>
       <Head t={t} title={t('mobileLibrary')} back={false}>
-        <form className="mc-find" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) go('find', q.trim()); }}>
-          <Icon name="search" size={20} />
-          <input type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('mobileFind')} aria-label={t('mobileFind')} />
-        </form>
+        <FindBox t={t} />
         <div className="mc-seg mc-thirds" role="tablist">
           {tabs.map(([id, word]) => <button key={id} role="tab" type="button" aria-selected={tab === id} className="mc-tab" data-tab={id} onClick={() => turn('library', id)}>{t(word)}</button>)}
         </div>
@@ -430,6 +431,16 @@ function Library({ t, words, tab }: { t: T; words: Words; tab: Tab }): ReactNode
         {tab === 'unfiled' && <Contents t={t} {...unfiledLines(words.untitled)} />}
       </div>
     </>
+  );
+}
+/** The Find box keeps her letters to itself, so the lists under it are not drawn again for each one. */
+function FindBox({ t }: { t: T }): ReactNode {
+  const [q, setQ] = useState('');
+  return (
+    <form className="mc-find" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) go('find', q.trim()); }}>
+      <Icon name="search" size={20} />
+      <input type="search" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('mobileFind')} aria-label={t('mobileFind')} />
+    </form>
   );
 }
 function DocsList({ t, rows }: { t: T; rows: Line[] }): ReactNode {
@@ -810,7 +821,7 @@ function AddSheet({ t, words, defaultBoard, defaultDoc, onSketch, onClose, onSen
             <div className="mc-pick">
               {!photo && <ul className="mc-list"><li><button type="button" className="mc-row mc-line" data-place="journal" aria-pressed={place.kind !== 'board'} onClick={() => choose({ kind: 'unfiled' })}><Rule /><Named name={words.notebook} /></button></li></ul>}
               <h2 className="mc-h2">{t('mobileDocs')}</h2>
-              <ul className="mc-list">{docs.map((d) => <li key={d.id}><button type="button" className="mc-row mc-line" data-place-doc={d.id} onClick={() => pickDoc(d.id)}><Rule /><Named name={d.name} /></button></li>)}</ul>
+              <ul className="mc-list">{docs.map((d) => <li key={d.id}><button type="button" className="mc-row mc-line" data-place-doc={d.id} onClick={() => pickDoc(d.id)}><Rule /><Named name={d.name} /></button></li>)}{docs.length === 0 && <li className="mc-dim">{t('mobileNothingHere')}</li>}</ul>
               <h2 className="mc-h2">{t('mobileBoards')}</h2>
               <ul className="mc-list">
                 {boards.map((b) => boardRow(b.id))}
