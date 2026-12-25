@@ -6,7 +6,6 @@ import { useMemo, type ClipboardEvent, type DragEvent, type SyntheticEvent } fro
 import type { Box } from '../../types/board';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { NEW_LAND } from '../../nomad/newLand';
-import { isNomad } from '../../nomad/flag';
 import { extractIncomingText, notePasteBlocked, shadowAllows } from '../../store/voiceWall';
 
 export const WORD_MAX = 40;
@@ -78,7 +77,7 @@ export const routeOf = (conn: Box, a: Rect, b: Rect): Pt[] => (conn.arrow === 'a
 
 export function ArrowLine({ conn, a, b, label, selected, onPick }: { conn: Box; a: Rect; b: Rect; label: string; selected: boolean; onPick: (id: string) => void }) {
   // on Nomad's new land a line runs straight, with a point of light at each end that wears no head (Fable's redraw brief: "A Board")
-  const lit = NEW_LAND && isNomad(), whole = routeOf(conn, a, b), pts = lit ? [whole[0]!, whole[whole.length - 1]!] : whole;
+  const lit = NEW_LAND && document.documentElement.getAttribute('data-theme') === 'nomad', whole = routeOf(conn, a, b), pts = lit ? [whole[0]!, whole[whole.length - 1]!] : whole;
   const d = drawn(pts, !!conn.arrow, conn.word ?? '');
   return (
     <g className="wz-arrow" data-connection-id={conn.id} data-arrow={conn.arrow ?? ''} data-word={conn.word ? '' : undefined} data-selected={selected ? 'true' : undefined} tabIndex={0} role="button" aria-label={label} aria-pressed={selected}

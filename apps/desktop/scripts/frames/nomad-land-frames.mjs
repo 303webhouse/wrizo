@@ -16,7 +16,7 @@ const seeded = async (app) => {
   process.env.WS_REORG = '1'; process.env.WS_PLACE = '1';
   await app.goto('/'); await app.evalJs(CLEAR); await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 }).catch(() => {});
   await app.evalJs(`(() => { const W = window, p = W.wrizoCreateProject('The Salt Road', 'creative'); W.wrizoCreateJournalPage({ id: 'zb', text: 'Who Knew', pageType: 'board', boxes: ${J(BOXES)}, createdAt: '2026-04-05T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id });
-    W.wrizoCreateJournalPage({ id: 'zp', text: ${J(Array.from({ length: 9 }, () => PARA.join('\n\n')).join('\n\n'))}, createdAt: '2026-04-06T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id }); localStorage.setItem('wrizo-mode-page-zp', 'revise'); W.wrizoFlushNow(); return true; })()`);
+    W.wrizoCreateJournalPage({ id: 'zp', text: ${J(Array.from({ length: 9 }, () => PARA.join('\n\n')).join('\n\n'))}, createdAt: '2026-04-06T00:00:00.000Z', source: 'page', origin: 'project', projectId: p.id }); W.wrizoPatchEntry('zp', { pageSettings: { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: true, text: 'The Ninth Boat' }, footers: { on: false, text: '' } } }); localStorage.setItem('wrizo-mode-page-zp', 'revise'); W.wrizoFlushNow(); return true; })()`);
 };
 const away = async (app, w) => { await app.mouseMove(Math.round(w / 2), 6); await sleep(700); };
 const world = async (app, ctx) => { process.env.WS_REORG = '1'; process.env.WS_PLACE = '1'; await app.evalJs(CLEAR); await people['world-room'](app, { ...ctx, theme: 'nomad' }); await sleep(700); };
