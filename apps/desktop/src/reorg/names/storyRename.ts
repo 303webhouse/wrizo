@@ -12,6 +12,13 @@ export interface StoryRenamed { from: string; to: string; places: number; /** sa
 
 const AN = /^the\s+/i;
 
+/** the Card's first line as it stands, or null when there is no such Card */
+function cardLine(board: string, card: string): string | null {
+  const b = getJournalEntry(board);
+  const box = b && liveBoxes(b.boxes).find((x) => x.id === card);
+  return box ? (box.text ?? '').split('\n')[0] ?? '' : null;
+}
+
 /** the Card's first line, with the name in it changed; returns the line as it was, or null when there is no such Card */
 function setCardName(board: string, card: string, from: string, to: string): string | null {
   const b = getJournalEntry(board);
@@ -52,7 +59,7 @@ export function renameInStory(sections: readonly string[], board: string, card: 
     steps.push({ id, before: was, after: text, held });
     places += found.length;
   }
-  const line = setCardName(board, card, from, to);
+  const line = setCardName(board, card, from, to), after = cardLine(board, card);   // as it was, and as the rename leaves it
   flushNow();
   if (!places && line === null) return null;
   const undo = (): number => {
@@ -63,7 +70,8 @@ export function renameInStory(sections: readonly string[], board: string, card: 
       if (!e || (e.text ?? '') !== s.after) { left += 1; continue; }
       patchJournalEntry(s.id, s.before, s.held.length ? marksPatch(e.pageSettings, restoreAfterReplace(s.held, marksOfSettings(e.pageSettings), new Date().toISOString())) : {});
     }
-    if (line !== null) setCardName(board, card, to, from);
+    // the Card goes back only where the rename's own line still stands: a name she has typed there since is hers, as a changed Section is (Fable, Dec 25, 4:11 am)
+    if (line !== null && after !== null && cardLine(board, card) === after) setCardName(board, card, to, from);
     flushNow();
     return left;
   };
