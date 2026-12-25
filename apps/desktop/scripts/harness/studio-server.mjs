@@ -272,6 +272,14 @@ const namesOf = (b) => (b?.places ?? []).map((p) => p.name);
     'SW7c the fixed list is one file holding the question words and the general kinds, and no word that is itself an answer (ferry, canals, flood, toll, guild, plague, war)', JSON.stringify({ f: W.FUNCTION_WORDS.length, k: W.KIND_WORDS.length, g: W.GENERAL_WORDS.length }));
   const only = L.drops.wordsNotHers('Where does the ferry at Orrin\'s Ford enter the question?', WB);
   ok(only.includes('ferry') && !only.includes('orrin') , 'SW7d the words not hers are named (ferry), and her own are not', JSON.stringify(only));
+  // SW7e, SW7f (Fable, Dec 24, 8:06 pm): a verb of hers in another tense counts as hers, the irregular ones too; nobody is "he" or "she" where her words never say so
+  const tense = [{ id: 'p', title: 'The abbey', text: 'The map was drawn at night. Anselm will bring it down. The archive closes to the council. The gate has a warden.' }];
+  const read = (lines) => L.drops.verifyMissing(lines.join('\n'), tense, []).questions;
+  const kept7 = read(['Who drew the map?', 'Who brought the map down?', 'Why does the archive close to the council?']);
+  const out7 = read(['What did the map cost?', 'What statement does Anselm bring?']);
+  ok(kept7.length === 3 && out7.length === 0, 'SW7e "drew" for her "drawn" and "brought" for her "bring" are hers; "cost" and "statement" stay out', JSON.stringify([kept7, out7]));
+  const he7 = read(['Why does he bring the map down?', 'Why does she close the archive?']);
+  ok(he7.length === 0 && L.drops.verifyMissing('Why does she bring the map?', [{ id: 'q', title: 't', text: 'She draws a map to bring down.' }], []).questions.length === 1, 'SW7f nobody is "he" or "she" where her words never say so', JSON.stringify(he7));
 }
 
 // ---- SW8 ----
@@ -336,10 +344,12 @@ await mutantRed('MUT3 (mutant) the non-question drop dropped: WM2 turns red', { 
   const a = stub('Varn has no stated ruler.'); const r = await post(LL.studio.makeStudioRouter({ on: true, ask: a }), MISS, 'm3', { pages: [pageWB], cards });
   return r.body.questions.length === 1 && /ruler/.test(r.body.questions[0]);
 });
-await mutantRed('MUT4 (mutant) the her-words filter dropped: SW7a turns red', { 'studioDrops.ts': mutate("if (wordsNotHers(l, sources).length > 0) continue;", "") }, async (LL) => {
+// PARKED (Dec 24, the line moved): mutate("if (wordsNotHers(l, sources).length > 0) continue;", "")
+await mutantRed('MUT4 (mutant) the her-words filter dropped: SW7a turns red', { 'studioDrops.ts': mutate("if (strangeWords(l, sources).length > 0) continue;", "") }, async (LL) => {
   const a = stub('What does the Glass Abbey do when the Ash River floods the harbour?'); const r = await post(LL.studio.makeStudioRouter({ on: true, ask: a }), MISS, 'm4', { pages: [pageWB], cards });
   return r.body.questions.length === 1;
 });
+await mutantRed('MUT6 (mutant) the "he" and "she" rule dropped: SW7f turns red', { 'studioDrops.ts': mutate("if (saysHeOrShe(l, sources)) continue;", "") }, async (LL) => LL.drops.verifyMissing('Why does she close the archive?', [{ id: 'p', title: 't', text: 'The archive closes.' }], []).questions.length === 1);
 await mutantRed('MUT5 (mutant) the gate without the Studio doors: SW2a turns red', { 'noAiGate.ts': mutate("|| STUDIO_DOORS.includes(doorOf(req.path))", "") }, async (LL) => {
   const req = { method: 'POST', path: FIND, body: {}, session: { userId: 'm5' } }; let passed = false; const res = { json: () => res, status: () => res };
   await LL.gate.makeNoAiGate({ async getPrefs() { return { noAi: { on: true } }; } })(req, res, () => { passed = true; });

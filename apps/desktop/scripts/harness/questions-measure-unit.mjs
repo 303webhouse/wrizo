@@ -4,6 +4,7 @@
 //   QM3  the bars read right: a model that asks nothing useful misses them
 //   QM4  the planted gaps CAN be asked in words that pass the filter: an ideal reply to each made-up case meets both counted bars
 //   QM5  the recording read again, free, gives the same numbers
+//   QM6  What's Missing?: one set of replies, read by the filter as it was and as it is
 // Run (from apps/desktop): node scripts/harness/questions-measure-unit.mjs
 import path from 'node:path';
 import fs from 'node:fs';
@@ -70,5 +71,9 @@ ok(ideal.every((r) => r.bars.gaps && r.bars.empty && r.gapsAsked === r.gaps), 'Q
 const again = await cli(['--recorded', out], { TUTOR_EVAL_QUESTION_RUNS: '' });
 ok(again.out.includes('BAR 3') && again.out.includes(`R41 who: 4 presses`) && again.code === 0, 'QM5 the recording read again gives the same numbers, free', again.out.slice(0, 600));
 
+// QM6 What's Missing? before and after, on one set of replies
+const two = M.readQuestions({ id: 'R44', questions: true, runs: [{ fixture: 'heir-unnamed', run: 0, replies: [{ text: 'Who did bring the child up?\nWhat did the child cost?', stop: 'end_turn' }] }] }, mods);
+ok(M.planQuestions(M.questionCase('R44')).length === 80 && two.after === 1 && two.before === 0 && [...two.newly.keys()].join() === 'Who did bring the child up?' && two.gone.size === 0,
+  'QM6 What\'s Missing? is read by the old filter and the new from the same reply', JSON.stringify([two.before, two.after, [...two.newly]]));
 await model.close(); mods.cleanup(); fs.rmSync(tmp, { recursive: true, force: true });
 finish();

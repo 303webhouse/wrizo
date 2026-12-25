@@ -52,5 +52,9 @@ ok(got8[0].length === 0 && got8[1] === 'holds a word that is not hers', 'Q8 her 
 // Q9: who is a he or a she is hers to say
 const q9 = [Q.whyNot('Why does he keep the Tern Light?', sent, 'who'), Q.whyNot('Why does she keep the Salt Road?', sent, 'who'), Q.whyNot('Why does she keep the Tern Light?', 'A warden keeps the Tern Light.', 'reader'), Q.whyNot('Why has he kept the seat?', 'Joss keeps his seat.', 'interview')];
 ok(q9[0] === 'calls somebody he or she where she has not' && q9[1] === '' && q9[2] === q9[0] && q9[3] !== q9[0], 'Q9 a "he" or a "she" nowhere in her material is not shown', JSON.stringify(q9));
+// Q10: a verb of hers in another tense, the irregular ones too (Fable, Dec 24, 8:06 pm)
+const s3 = 'The map was drawn at night. Anselm will bring it down.';
+const q10 = [Q.whyNot('Who drew the map?', s3, 'who'), Q.whyNot('Who brought the map?', s3, 'who'), Q.whyNot('What did the map cost?', s3, 'who')];
+ok(q10[0] === '' && q10[1] === '' && q10[2] === 'holds a word that is not hers', 'Q10 "drew" for her "drawn" and "brought" for her "bring" are hers; "cost" stays out', JSON.stringify(q10));
 srv.cleanup();
 finish();
