@@ -30,8 +30,7 @@
     "@fontsource/titillium-web": "^5.3.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "react-router-dom": "^7.13.0",
-    "three": "0.188.0"
+    "react-router-dom": "^7.13.0"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
