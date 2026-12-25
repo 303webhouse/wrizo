@@ -80,6 +80,9 @@
 .wz-board-ink-sheet > :is(.ink-undo, .ink-redo){ position:sticky !important; display:block; width:max-content; margin:4px 4px 0 auto; }
 .wz-board-ink-sheet > .ink-undo{ top:4px; right:4px; }
 .wz-board-ink-sheet > .ink-redo{ top:calc(4px + var(--ink-step, 26px)); right:4px; }
+/* WHERE A BOARD'S SQUARES STAND ON ITS EDGES (piece H), its corner Undo and Redo stand beside the two right ones, never under them (visual-1a3 U2, visual-1a-touch R4) */
+.desk-frame-stage[data-board-edges] .wz-board-ink-sheet > :is(.ink-undo, .ink-redo){ right:52px; margin-right:52px; }
+.desk-frame-stage[data-board-edges]:has(.wz-edge-right.named) .wz-board-ink-sheet > :is(.ink-undo, .ink-redo){ right:78px; margin-right:78px; }
 /* the Page's Undo arrow stands in the right margin, off her words (Fable, Nov 25: the no-overlap rule). `right` is set on the element, hence the !important */
 .wz-ink-sheet > :is(.ink-undo, .ink-redo){ position:absolute; left:calc(100% + 6px); top:4px; }
 .wz-ink-sheet > .ink-redo{ top:calc(4px + var(--ink-step, 26px)); }
