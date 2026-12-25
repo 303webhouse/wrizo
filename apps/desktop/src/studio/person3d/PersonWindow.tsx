@@ -190,6 +190,7 @@ export default function PersonWindow({ t, who, open, value, name, panel, closer 
     return (
       <label key={term} className="wz-p3-row"><span onDoubleClick={back}>{t(term)}</span>
         <input type="range" min={lo} max={hi} step={0.01} value={get} data-p3-slider={term} data-moved={mine ? '' : undefined} aria-label={t(term)} style={{ '--a': at(a), '--b': at(b) } as React.CSSProperties}
+          onKeyDown={(e) => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); back(); } }}
           onChange={(e) => { if (!(term in moved.current)) moved.current[term] = get; change(part, (p) => set(p, Number(e.target.value))); }} />
       </label>
     );
