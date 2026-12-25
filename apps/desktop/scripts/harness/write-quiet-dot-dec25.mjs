@@ -1,7 +1,7 @@
 // THE DOT THAT HUNG ON (MAPS, the walk, Dec 25). Writing in Free Write, the page count under the Page goes out of sight, and its dot stayed: "107 words ·".
 //   Q1  while she writes, the words are still counted, the page count is unseen and so is its dot
 //   Q2  out of Free Write, the dot and the page count are back
-// RED on l121-joined 73e6afa20 as it was. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/write-quiet-dot-dec25.mjs
+// RED on l121-joined c933c092a without the mend. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/write-quiet-dot-dec25.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default' });
 const { withHarness } = await import('../runtime-verify.mjs');
 const J = (v) => JSON.stringify(v);
@@ -22,7 +22,7 @@ await withHarness(async (app) => {
   await until("!window.__was && document.readyState === 'complete' && !!window.wrizoCreateProject && !!window.wrizoTheme && !document.querySelector('.wz-splash')", 'a new document', 45000);
   await q("window.wrizoTheme.set('nomad'); null");
   await sleep(400);
-  await q("(() => { const at = new Date().toISOString(), set = window.wrizoCreateProject({ name: 'The Salt Road' }); window.wrizoCreateJournalPage({ id: 'wq-page', text: 'The road runs to Ossa.', projectId: set.id, createdAt: at, origin: 'project', source: 'page' }); window.wrizoFlushNow(); })(); location.hash = '#/page/wq-page'; null");
+  await q("(() => { const at = new Date().toISOString(), set = window.wrizoCreateProject('The Salt Road'); window.wrizoCreateJournalPage({ id: 'wq-page', text: 'The road runs to Ossa.', projectId: set.id, createdAt: at, origin: 'project', source: 'page' }); window.wrizoFlushNow(); })(); location.hash = '#/page/wq-page'; null");
   const up = await until("!!document.querySelector('[data-mode-key=\"freewrite\"]')", 'the page', 20000);
   await sleep(600);
   if (!up) console.log('no mode strip: ' + J(await q("({ hash: location.hash, theme: document.documentElement.dataset.theme, keys: [...document.querySelectorAll('[data-mode-key]')].map((e) => e.dataset.modeKey), body: document.body.innerText.slice(0, 200) })")));
