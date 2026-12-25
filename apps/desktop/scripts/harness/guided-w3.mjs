@@ -319,7 +319,9 @@ function suite(M, read, doc) {
   const nouns = w3.filter((i) => FORBID.test(T(i, 'flux') || '') && !KEEP_FLUX[i]);
   keep('WD2', w3.length > 60 && nouns.length === 0, nouns.join(', ') || `${w3.length} W3 strings, none an Arbor noun under Flux`);
   keep('WD3', !/templates?/i.test(T('beginLoadDeck', 'plateau')) && !/templates?/i.test(T('beginLoadDeck', 'flux')) && T('beginLoadDeck', 'plateau') === 'Presets', `${T('beginLoadDeck', 'plateau')} / ${T('beginLoadDeck', 'flux')}`);
-  keep('WD4', T('deckNameFromMyPages', 'plateau') === 'From my pages' && T('deckNameFromMyPages', 'flux') === 'From my docs' && T('deckScreenplayQPrompt', 'plateau') === 'What is this for?' && T('deckScreenplayOptNovel', 'plateau') === 'Novel',
+  // SUPERSEDED (PRESETS-B, Dec 25: a deck's name is a title, From My Pages (Fable, Dec 25, 5:01 am)). As it stood:
+  //> keep('WD4', T('deckNameFromMyPages', 'plateau') === 'From my pages' && T('deckNameFromMyPages', 'flux') === 'From my docs' && T('deckScreenplayQPrompt', 'plateau') === 'What is this for?' && T('deckScreenplayOptNovel', 'plateau') === 'Novel',
+  keep('WD4', T('deckNameFromMyPages', 'plateau') === 'From My Pages' && T('deckNameFromMyPages', 'flux') === 'From my docs' && T('deckScreenplayQPrompt', 'plateau') === 'What is this for?' && T('deckScreenplayOptNovel', 'plateau') === 'Novel',
     `${T('deckNameFromMyPages', 'flux')} / ${T('deckScreenplayQPrompt', 'plateau')}`);
 
   // FM1 - FROM MY PAGES: one card per picked page, IN THE ORDER PICKED, titled with the page's own title (or first words), body empty, each recorded for a graft to ITS page (the engine only records it)

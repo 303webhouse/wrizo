@@ -5,6 +5,7 @@
 //   SP2   open on any tab, a key's middle cost is within 5 ms of the shut menu's, and its slow end (p95) within 12
 // Run (from apps/desktop): node scripts/harness/back-stays-speed-dec25.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push(!!pass); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass ? '' : `  [${JSON.stringify(detail).slice(0, 900)}]`}`); };
@@ -40,8 +41,10 @@ await withHarness(async (app) => {
     const set = async (tab, sel) => {
       const s = await state();
       if (!sel) { if (s.open) await press('.wz-tutor-grip'); return !(await state()).open; }
-      if (!s.open) await press('.wz-tutor-grip');
-      await press(sel);
+      // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu, and the right side starts on Plan. scripts/menu-at.mjs opens it as a hand does), verbatim:
+      //> if (!s.open) await press('.wz-tutor-grip');
+      //> await press(sel);
+      await menuAt(app, 'right', tab);
       const n = await state();
       return n.open && n.tab === tab;
     };

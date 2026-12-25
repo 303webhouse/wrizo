@@ -15,9 +15,11 @@ try {
     const ev = (js) => app.evalJs(js);
     const soft = async (expr, timeout = 8000) => { try { await app.waitFor(expr, { label: expr.slice(0, 60), timeout }); return true; } catch { return false; } };
     const lines = () => ev("[...document.querySelectorAll('.wz-ctx > .wz-ctx-item, .wz-ctx > .wz-ctx-picks--word > .wz-ctx-word, .wz-ctx > .wz-ctx-sep')].map((e) => e.classList.contains('wz-ctx-sep') ? '|' : (e.querySelector('.wz-ctx-word') ?? e).textContent.trim())");
-    const picks = () => ev("[...document.querySelectorAll('.wz-ctx > .wz-ctx-picks:first-child .wz-ctx-pick')].map((b) => b.getAttribute('aria-label'))");
+    const picks = () => ev("[...document.querySelectorAll('.wz-ctx > .wz-ctx-picks:first-child .wz-ctx-pick')].map((b) => b.getAttribute('aria-label').split(' (')[0])");
     const shut = async () => { await ev("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); null"); await sleep(400); };
-    const pick = async (word) => { await ev(`(() => { const b = [...document.querySelectorAll('.wz-ctx button')].find((x) => (x.getAttribute('aria-label') || x.textContent.trim()) === ${JSON.stringify(word)}); if (b) b.click(); return !!b; })()`); await sleep(700); };
+    // a real press: copying asks for her own hand (a script's click may not copy)
+    const press = async (expr) => { const p = await ev(`(() => { const b = ${expr}; if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`); if (!p) return false; await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); return true; };
+    const pick = async (word) => { await press(`[...document.querySelectorAll('.wz-ctx button')].find((x) => (x.getAttribute('aria-label') || x.textContent.trim()).split(' (')[0] === ${JSON.stringify(word)})`); await sleep(700); };
     const right = (sel, dx = 0.5, dy = 0.5) => ev(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; const r = e.getBoundingClientRect(); e.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: r.left + r.width * ${dx}, clientY: r.top + r.height * ${dy} })); return true; })()`);
     // her chosen words, and the right-click on them
     const choose = (words) => ev(`(() => { const ed = document.querySelector('.forward-only-editor'); const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const i = n.textContent.indexOf(${JSON.stringify(words)}); if (i >= 0) { ed.focus(); const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + ${words.length}); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); const b = r.getBoundingClientRect(); ed.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: b.left + 6, clientY: b.top + b.height / 2 })); return true; } } return false; })()`);
@@ -66,7 +68,9 @@ try {
       const card = await lines();
       ok(`[${name}] C5 a Card: Open; Write This, Connect to a Page; Color, Copy; Trash`, JSON.stringify(card) === JSON.stringify(['Open', '|', 'Write This', 'Connect to a Page', '|', 'Color', 'Copy', '|', 'Trash']), card);
       await shut();
-      await ev("document.querySelector('[data-card-more=\"c2\"]')?.click(); null"); await sleep(600);
+      await press("document.querySelector('.board-canvas [data-box-id=\"c2\"]')"); await sleep(600);
+      if (await ev("!!document.querySelector('.board-popup')")) await shut();
+      await press("document.querySelector('[data-card-more=\"c2\"]')"); await sleep(600);
       const dots = await lines();
       ok(`[${name}] C6 its three dots open the same list`, JSON.stringify(dots) === JSON.stringify(card), dots);
       await shut();
