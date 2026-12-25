@@ -22,7 +22,7 @@ const pic = (name: string): Promise<HTMLImageElement> => {
 const SIGNS = '.wz-strip-item, .reorg-top button, .reorg-top [data-top-name], .wz-sliver-grip, .wz-tutor-grip, .wz-edge, .desk-frame-instrument';
 interface Seen { page: { l: number; r: number; t: number } | null; calm: Calm[] }
 function look(): Seen {
-  const p = document.querySelector('.mode-page')?.getBoundingClientRect();
+  const p = document.querySelector('.mode-page, .desk-frame-stage--screenplay .mode-pagecol')?.getBoundingClientRect();   // a script's column is its page
   const calm: Calm[] = [];
   for (const e of document.querySelectorAll(SIGNS)) { const r = e.getBoundingClientRect(); if (r.width > 2 && r.height > 2 && r.width < 700) calm.push({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom, keep: 0.06 }); }
   return { page: p && p.width > 200 ? { l: p.left, r: p.right, t: p.top } : null, calm };

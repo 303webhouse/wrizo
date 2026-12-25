@@ -7,6 +7,7 @@
 //   D6  every word on a pane reads at 4.5 to 1 or better over the brightest and the darkest of the land behind it, at twelve hours
 //   D7  no word in the rail, the modes or a menu is under 13 px (two letters in a Project's mark aside)
 //   D8  a script stands on the land too: no paper, two corners a page, land between
+//   D8b no star stands behind a script's words
 //   D9  Customize Nomad holds one switch
 //   D10 the switch off: Nomad's old doors, all of them, and none of this
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
@@ -72,6 +73,9 @@ try {
         ok(`${tag} D6 every word on a pane reads, at every hour`, words.low.length === 0 && hours.length === 0, { night: words.low.slice(0, 10), hours: hours.slice(0, 8) });
         await go('ns'); const sheets = await ev("(() => { const s = [...document.querySelectorAll('.desk-frame-stage .script-sheet')], clear = (c) => c === 'transparent' || c.endsWith(', 0)') || c.endsWith('/ 0)'), r = s.map((e) => e.getBoundingClientRect()); return { n: s.length, bare: s.every((e) => { const c = getComputedStyle(e); return clear(c.backgroundColor) && (c.outlineStyle === 'none' || parseFloat(c.outlineWidth) === 0) && c.boxShadow === 'none' && (c.backgroundImage.match(/linear-gradient/g) || []).length === 4; }), gap: r.length > 1 ? Math.round(r[1].top - r[0].bottom) : null }; })()"); await shot(`${W}-script`);
         ok(`${tag} D8 a script stands on the land: no paper, two corners a page, land between`, sheets.n >= 2 && sheets.bare && sheets.gap >= 16, sheets);
+        // by night: the brightest speck behind her lines, against the sky's own tone at that height (a star is a point far brighter than its row)
+        const specks = await ev("(() => { const col = document.querySelector('.desk-frame-stage--screenplay .mode-pagecol').getBoundingClientRect(), c = document.querySelector('.nomad-land-back'), k = c.width / innerWidth, x = Math.round((col.left + col.width * 0.18) * k), w = Math.round(col.width * 0.68 * k), y = Math.round(130 * k), h = Math.round(innerHeight * 0.68 * k) - y, d = c.getContext('2d', { willReadFrequently: true }).getImageData(x, y, w, h).data; let n = 0; for (let j = 0; j < h; j += 1) { let sum = 0; for (let i = 0; i < w; i += 1) sum += d[(j * w + i) * 4 + 1]; const mean = sum / w; for (let i = 0; i < w; i += 1) if (d[(j * w + i) * 4 + 1] > mean + 26) n += 1; } return n; })()");
+        ok(`${tag} D8b no star stands behind a script's words`, specks === 0, specks);
       } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
     }
     await start(1920, 1080); await go('nd'); await ev("document.querySelector('.wz-reorg-rail .wz-strip-item[data-category=theme]')?.click(); null"); await sleep(1100);
