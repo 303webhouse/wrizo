@@ -2,12 +2,13 @@
 //   G1  the land is laid in its room, at every hour read, and her words stand 7 to 1 or better on it, from the Page's top to 84 percent of the window (one pixel in a thousand may be a star or a grain)
 //   G2  what her words bring: stars = 1,000 x (1 - e^(-words / 100,000)) by night, marks by the walk's own law by day, both read from the whole of what she has written there; fewer words draw fewer
 //   G2b opened straight onto a Page she has written, the stars or the marks come by themselves, within eight seconds
+//   G2c she has turned them off (Themes): none come, on a Page she has written
 //   G3  nothing is painted while she types; at her pause the new stars come, and only then
 //   G4  the switch off: no canvas, no picture asked for, no mark on the page's root, no length for the Page to run to
 //   G5  the pictures do not come: the ground's own colors stand, her words thin out at the foot, and she can write
 //   G7  a room picked while she is still writing: her ink changes at once, and the old picture is not seen under it; the new one is painted when she stops
 //   G6  another look: the switch changes nothing there
-Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
+Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1' });   // WS_FLOURISH: her own choice of stars decides, not the old checks' pin (store/flourish.ts)
 import fs from 'node:fs';
 import path from 'node:path';
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -52,6 +53,10 @@ try {
         await go('nl-many', { room: 'light', minute: 720 }); const dayMany = await comes((n) => n > 20); await shot(`${W}-many-day`); await go('nl-few', { room: 'light', minute: 720 }); await sleep(1500); const dayFew = await ev(READ);
         console.log(`READ ${tag} hers ${J({ nightMany, dayMany })}`);
         ok(`${tag} G2, G2b her words bring out stars by night and marks by day, by the law, on a Page opened straight onto`, nightMany.hers === starsLaw(MANY) && nightFew.hers === starsLaw(FEW) && dayMany.hers > 20 && dayFew.hers < 3, { night: [nightMany, starsLaw(MANY), nightFew.hers], day: [dayMany, dayFew.hers] });
+
+        await ev("localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ ...JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'), flourishOff: { nomad: true, at: '2026-04-01T00:00:00.000Z' } })); null"); await go('nl-many', { room: 'dark' }); await sleep(2500); const none = await ev(READ);
+        await ev("(() => { const p = JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'); delete p.flourishOff; localStorage.setItem('wrizo-reorg-prefs', JSON.stringify(p)); return true; })()");
+        ok(`${tag} G2c turned off, no star of hers comes`, none.hers === 0 && /not shown/.test(none.told || ''), { hers: none.hers, told: none.told });
 
         await go('nl-few', { room: 'dark' });
         await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return true; })()"); await app.cdp('Input.insertText', { text: ' ' + say(900) }); await sleep(120);
