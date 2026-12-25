@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const ts = require('typescript');
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const J = (v) => JSON.stringify(v);
-const EXPECTED = 14;
+const EXPECTED = 15;
 const checks = [];
 const ok = (name, pass, detail) => { checks.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || detail === undefined ? '' : ' | ' + J(detail).slice(0, 700))); };
 const cache = new Map();
@@ -69,6 +69,10 @@ try {
   const stood = 'Old start. The table stood.', sat = 'New start. The table stood. The chairs were already on it.';
   const came = T.changesOf(stood, sat), went = T.changesOf(sat, stood);
   ok('T14 a change begins at a word, added or taken out, and still gives back exactly', came.length === 2 && came[1].text.trim() === 'The chairs were already on it.' && went.length === 2 && went[1].text.trim() === 'The chairs were already on it.' && T.takeOut(stood, sat, came[1]) === 'New start. The table stood.' && T.giveBack(sat, stood, went[1]) === 'Old start. The table stood. The chairs were already on it.', [came, went]);
+  // a long book much changed (the gate Fable set: 50,000 words and 2,000 changes): every change is its own, never the whole Page as one
+  const long = Array.from({ length: 3000 }, (_, i) => 'Line ' + i + ' stood here and waited for the tide.').join('\n'), edited = long.replace(/ stood /g, ' sat ');
+  const t0 = Date.now(), many = T.changesOf(long, edited), ms = Date.now() - t0;
+  ok('T15 three thousand changed lines are three thousand changes, found in under a second and a half', many.length === 3000 && many.every((c) => c.kind === 'changed' && c.text === 'stood' && c.now === 'sat') && ms < 1500, [many.length, ms, many[0]]);
 } catch (e) { ok('T0 the modules load', false, String(e.stack || e.message).slice(0, 500)); }
 const n = checks.filter(Boolean).length;
 console.log(n === checks.length && checks.length === EXPECTED ? `TRACK-CHANGES-UNIT VERIFY: PASS - ${n}/${EXPECTED}` : `TRACK-CHANGES-UNIT VERIFY: FAIL - ${checks.length - n}/${checks.length} failed (of ${EXPECTED})`);
