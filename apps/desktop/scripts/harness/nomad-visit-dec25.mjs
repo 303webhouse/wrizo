@@ -4,6 +4,7 @@
 //   V2  the same by day, after the room changed under her
 //   V3  another look and back, twice: nothing of Nomad stays in the other look, the window does not grow by it, and all of it is there again
 //   V4  her goal reached twice in one sitting: it lights both times, once each, and is gone after
+//   V6  a goal reached in another look, after Nomad was here, draws nothing of Nomad's and the window does not grow
 //   V5  her menus and a Board's squares are there each time she comes
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -45,6 +46,10 @@ try {
         for (let n = 0; n < 2; n += 1) { await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return true; })()"); await app.cdp('Input.insertText', { text: ' ' + Array.from({ length: 42 }, (_, i) => ['the', 'lamp', 'turned', 'over', 'the', 'water'][i % 6]).join(' ') });
           let on = false, times = 0, was = false; const t = Date.now(); while (Date.now() - t < 10000) { const now = await ev("!!document.querySelector('.nomad-goal')"); if (now && !was) times += 1; was = now; on = on || now; await sleep(90); } lit.push({ on, times, after: was }); }
         ok(`${tag} V4 her goal reached twice in one sitting lights twice, once each, and is gone`, lit.every((l) => l.on && l.times === 1 && !l.after), lit);
+        // V6: a goal reached in another look, after Nomad was here
+        await ev("window.wrizoTheme.set('machina'); null"); await sleep(2600); await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return true; })()"); await app.cdp('Input.insertText', { text: ' ' + Array.from({ length: 42 }, (_, i) => ['the', 'lamp', 'turned', 'over', 'the', 'water'][i % 6]).join(' ') });
+        let seen = 0, grew = 0; const t6 = Date.now(); while (Date.now() - t6 < 8000) { const n = await ev("(() => { const g = document.querySelector('.nomad-goal, .nomad-sky'); const r = g?.getBoundingClientRect(); return { on: !!r && r.width > 0 && r.height > 0, longer: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - innerHeight }; })()"); if (n.on) seen += 1; grew = Math.max(grew, n.longer); await sleep(120); }
+        ok(`${tag} V6 a goal reached in another look draws nothing of Nomad and the window does not grow`, seen === 0 && grew <= 1, { seen, grew });
         ok(`${tag} V0 it was one visit: the page was never loaded again`, (await ev('window.__visit ?? null')) === born, born);
       } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
     }
