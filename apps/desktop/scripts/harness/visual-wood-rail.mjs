@@ -28,7 +28,6 @@ process.env.WS_PLACE = '1';
 const { withHarness } = await import('../runtime-verify.mjs');
 // SUPERSEDED (FIX, Dec 25: the menu review's piece E, one list - Nick's yes; the brief: "The ⋯ on every row"): a row's icons (pin, File, Trash) are lines of its ⋯ and right-click in the list. Each old
 // line is kept verbatim (//>) with its successor.
-import { menuAt } from '../menu-at.mjs';
 import { rowMenu, pick } from './one-list/doors.mjs';
 const { presser } = await import('./visual-ink/press.mjs');
 
@@ -247,9 +246,9 @@ await withHarness(async (app) => {
   // D14: a name never lies over what she is using
   const states = [
     ['a pop-out', 'drafting', 'wr-a', async () => { await press(door('reorg-docs'), 1100); }],
-    // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+    // SUPERSEDED (MOBILE-B, Dec 25, for NOMAD's row: the Edge's squares open the Front menu; its handle is not shown while it is shut). The line as it stood, verbatim:
     //> ['the Front menu', 'drafting', 'wr-a', async () => { if (!(await app.evalJs("!!document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-panel')"))) await press(".wz-sliver-grip[data-front='true']", 1100); }],
-    ['the Front menu', 'drafting', 'wr-a', async () => { await menuAt(app, 'left', 'text', 1100); }],
+    ['the Front menu', 'drafting', 'wr-a', async () => { if (!(await app.evalJs("!!document.querySelector('.wz-sliver[data-open=\"true\"] .wz-sliver-panel')"))) await press('#wz-sliver-tab-text', 1100); }],
     ['a Board', 'drafting', 'wr-b', async () => {}],
     ['Free Write', 'journal', 'wr-a', async () => {}],
   ];

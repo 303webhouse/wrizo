@@ -167,7 +167,9 @@ await withHarness(async (app) => {
     await ev("(() => { const ed = document.querySelector('.forward-only-editor'); ed.focus(); const s = getSelection(); s.selectAllChildren(ed); s.collapseToEnd(); return null; })()");
     await type('Then Maren Oake'); await rest();
     const offer = await ev(OFFER);
-    return [opened && !!row && row[0].includes('Offer to connect a name I type') && row[1] === 'true' && off === 'false' && offer === null, { opened, row, off, offer }];
+    // SUPERSEDED (MOBILE-B, Dec 25: piece O, the row's name in Title Case). The line as it stood, verbatim:
+    //> return [opened && !!row && row[0].includes('Offer to connect a name I type') && row[1] === 'true' && off === 'false' && offer === null, { opened, row, off, offer }];
+    return [opened && !!row && row[0].includes('Offer to Connect a Name I Type') && row[1] === 'true' && off === 'false' && offer === null, { opened, row, off, offer }];
   });
   const LINES = "(() => { const h = CSS.highlights.get('wz-linked') || null, p = CSS.highlights.get('wz-linked-pale') || null; return [...(h ?? []), ...(p ?? [])].map((r) => r.toString()); })()";
   await run('T9 in Revise a connected name has the steel line; in Draft none has', async () => {
