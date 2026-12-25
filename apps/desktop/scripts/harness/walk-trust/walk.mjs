@@ -71,13 +71,13 @@ export async function walk(theme, look, NAME, size) {
         const reach = (sel, text) => `(() => { const all = [...document.querySelectorAll(${J(sel)})].filter((x) => x.getClientRects().length && (${text === undefined ? 'true' : `x.textContent.trim().toLowerCase() === ${J(String(text).toLowerCase())}`}));
           const e = all[0]; if (!e || e.disabled) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(), s = getComputedStyle(e), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y);
           return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && t && (t === e || e.contains(t)) ? { x, y } : null; })()`;
-        const clickAt = async (p) => { await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await sleep(40); await app.mouseUp(p.x, p.y); };
+        const clickAt = async (p) => { await app.mouseMove(p.x - 30, p.y - 20); await app.mouseMove(p.x, p.y); await sleep(350); await app.mouseDown(p.x, p.y); await sleep(40); await app.mouseUp(p.x, p.y); };
         const press = async (sel, pause = 600) => { if (!(await wait(`!!(${reach(sel)})`, sel, 9000))) { saw('cannot reach', sel); return false; } await clickAt(await ev(reach(sel))); await sleep(pause); return true; };
         const pressText = async (sel, text, pause = 700) => { if (!(await wait(`!!(${reach(sel, text)})`, `${sel} ${text}`, 9000))) { saw('cannot reach', `${sel} "${text}"`); return false; } await clickAt(await ev(reach(sel, text))); await sleep(pause); return true; };
         const right = async (sel, fx = 0.5, fy = 0.5, pause = 600) => {
           const p = await ev(`(() => { const e = [...document.querySelectorAll(${J(sel)})].find((x) => x.getClientRects().length); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return { x: Math.round(r.left + r.width * ${fx}), y: Math.round(r.top + r.height * ${fy}) }; })()`);
           if (!p) { saw('cannot reach', `right-click ${sel}`); return false; }
-          await app.mouseMove(p.x, p.y);
+          await app.mouseMove(p.x - 30, p.y - 20); await app.mouseMove(p.x, p.y); await sleep(350);
           for (const type of ['mousePressed', 'mouseReleased']) await app.cdp('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, button: 'right', buttons: type === 'mousePressed' ? 2 : 0, clickCount: 1 });
           await sleep(pause); return true;
         };
@@ -235,6 +235,7 @@ export async function walk(theme, look, NAME, size) {
             const id = await ev("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => !e.deletedAt && /MARKONE/.test(e.text || '')) || {}).id || null");
             if (id) { await ev(`location.hash = '#/page/${id}'; null`); await sleep(2000); } else await press('.wz-arrival-write', 2000);
           }
+          if (!(await ev("!!document.querySelector('.forward-only-editor')"))) { saw('set up', 'a fresh Page, made by the app, for the two windows'); const nid = await ev("window.wrizoCreateJournalPage({ text: 'MARKTWIN one Page, two windows.', origin: 'loose', source: 'page' }).id"); await ev(`location.hash = '#/page/${nid}'; null`); await sleep(2500); }
           await wait("!!document.querySelector('.forward-only-editor')", 'the Page', 15000); await toDraft(); await sleep(900);
           const hash = await ev('location.hash');
           const opened = (await app.cdp('Runtime.evaluate', { expression: `(window.__other = window.open(location.origin + '/' + ${J(hash)}, 'other', 'width=1200,height=760')) !== null`, userGesture: true, returnByValue: true })).result.value === true;
@@ -288,7 +289,7 @@ export async function walk(theme, look, NAME, size) {
           await toDraft(); await offline(true); await ev("window.dispatchEvent(new Event('offline')); null");
           await endOfPage(); await app.type(' SEVENOFF last words, no network.'); await sleep(600);
           await openSettings(); await snap('21-settings-offline');
-          await pressText('.wz-set-account button', 'Sign Out', 4000);
+          await pressText('.wz-set-account button', 'Log Out', 4000);
           await snap('22-signout-offline');
           saw('Sign Out with no network', { hash: await ev('location.hash'), says: await ev("(document.querySelector('.wz-set-account') || document.querySelector('.wz-arrival') || document.body).innerText.replace(/\\s+/g, ' ').slice(0, 400)"), dialog: await dialog(), words: await ev("(localStorage.getItem('writer-studio-journal-entries') || '').includes('SEVENOFF')") });
           await offline(false); await ev("window.dispatchEvent(new Event('online')); null"); await sleep(8000);
@@ -300,13 +301,23 @@ export async function walk(theme, look, NAME, size) {
           if (!(await ev("!!document.querySelector('.forward-only-editor')"))) { const id = await ev("(JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').find((e) => !e.deletedAt && /MARKONE/.test(e.text || '')) || {}).id || null"); if (id) { await ev(`location.hash = '#/page/${id}'; null`); await sleep(2000); } }
           await toDraft(); await openSettings();
           await endOfPage(); await app.type(' EIGHTNOW half a sentence and');
-          await pressText('.wz-set-account button', 'Sign Out', 300);
+          await pressText('.wz-set-account button', 'Log Out', 300);
           await snap('23-signing-out');
           await sleep(6000);
           await snap('24-after-sign-out');
           saw('Sign Out mid-line', { me: await me(), hash: await ev('location.hash'), says: await ev("(document.querySelector('.wz-arrival') || document.querySelector('.wz-set-account') || document.body).innerText.replace(/\\s+/g, ' ').slice(0, 300)") });
           ok(`[${tag}] the half sentence reached the server before she was signed out`, (await holds(email, 'EIGHTNOW')) > 0, await me());
         });
+
+        const signBackIn = async () => {
+          if ((await me()) === 200) return;
+          await ev("location.hash = '#/'; null"); await sleep(1500);
+          if (!(await ev("!!document.querySelector('.wz-popout[data-popout=\\"signin\\"]')"))) await press('.wz-arrival-signin');
+          const S = '.wz-popout[data-popout="signin"]';
+          await press(`${S} input[name="email"]`, 100); await app.type(email);
+          await press(`${S} input[name="password"]`, 100); await app.type(PASS);
+          await press(`${S} button[type="submit"]`, 6000);
+        };
 
         await step('signing in again', async () => {
           if ((await me()) === 200) { saw('still in', 'nothing to sign in'); return; }
@@ -318,6 +329,29 @@ export async function walk(theme, look, NAME, size) {
           await press(`${S} button[type="submit"]`, 4000);
           await snap('25-signed-in-again');
           saw('after signing in again', { me: await me(), hash: await ev('location.hash'), asked: await ev("(document.querySelector('[data-kept-words]')?.innerText || '').replace(/\\s+/g, ' ')"), words: await ev("['MARKONE','AAAONE','OFFSIX','EIGHTNOW'].filter((m) => (localStorage.getItem('writer-studio-journal-entries') || '').includes(m))") });
+        });
+        await step('three hundred Pages, and out at once', async () => {
+          await signBackIn();
+          await wait("typeof window.wrizoCreateJournalPage === 'function'", 'the app', 20000);
+          const made = await ev("(() => { const t0 = performance.now(); for (let i = 1; i <= 300; i += 1) window.wrizoCreateJournalPage({ text: 'MANY' + String(i).padStart(3, '0') + ' a page of the flood', origin: 'loose', source: 'page' }); window.wrizoFlushNow(); return Math.round(performance.now() - t0); })()");
+          saw('made 300 Pages in ms', made);
+          await ev("location.hash = '#/journal'; null"); await sleep(600);
+          await openSettings();
+          await pressText('.wz-set-account button', 'Log Out', 500);
+          await snap('26-out-with-300-going-up');
+          await sleep(12000);
+          await snap('27-after');
+          const up = (await db.query("select count(*)::int as n from journal_entries e join users u on u.id = e.user_id where u.email = $1 and e.text like 'MANY%'", [email])).rows[0].n;
+          saw('after Log Out with 300 going up', { me: await me(), onServer: up, says: await ev("(document.querySelector('.wz-arrival') || document.querySelector('.wz-set-account') || document.body).innerText.replace(/\\s+/g, ' ').slice(0, 300)") });
+          await signBackIn(); await sleep(8000);
+          const up2 = (await db.query("select count(*)::int as n from journal_entries e join users u on u.id = e.user_id where u.email = $1 and e.text like 'MANY%'", [email])).rows[0].n;
+          saw('after signing in again', { onServer: up2 });
+          ok(`[${tag}] all three hundred Pages are on the server or still hers after a sign-out in the middle of sending them`, up2 === 300, { atSignOut: up, later: up2 });
+          const t = async (label, open, ready) => { const t0 = Date.now(); await open(); await wait(ready, label, 30000); saw(label + ' ms', Date.now() - t0); };
+          await ev("location.hash = '#/journal'; null"); await sleep(1500);
+          await t('the Trash list with 300', () => press('[data-reorg-rail] [data-category="trash"]', 0), "!!document.querySelector('[data-onelist], .wz-cascade-panel')");
+          await t('the Shelf list with 300', () => press('[data-reorg-rail] [data-category="reorg-unfiled"]', 0), "!!document.querySelector('[data-onelist], .wz-cascade-panel')");
+          await sleep(1500); await snap('28-the-list-with-300');
         });
       }, { targetUrl: ORIGIN, room: 'night' });
     } catch (e) {
