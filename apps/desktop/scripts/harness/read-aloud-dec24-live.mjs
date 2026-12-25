@@ -108,7 +108,10 @@ try {
 
     // SHE COMES BACK (Fable, Dec 25, 11:45: a piece loaded late is drawn in one breath the second time, another road through the code): no reload
     await js("window.__noReload = 1; location.hash = '#/page/ra-page'; null"); await sleep(1500);
-    await openBack(); await clear(); await place('Maren waited', 'the quay.'); await click('[data-read-mark]', 900);
+    // the Back menu stayed open through her walk: the grip opens it only where shut, and a tab is pressed only when it is not the open one (piece A)
+    if (!(await js("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) await click('.wz-tutor-grip', 900);
+    await js("document.querySelector('#wz-tutor-tab-tutor:not([aria-selected=\"true\"])')?.click(); null"); await soft("!!document.querySelector('[data-read-mark]')", 8000); await sleep(400);
+    await clear(); await place('Maren waited', 'the quay.'); await click('[data-read-mark]', 900);
     const again = { row: await row(), said: await said(), same: await js('window.__noReload === 1') };
     ok('L11 she leaves and comes back with no reload: a press stands the row at once and reads her words', again.row && again.said.length > 0 && again.same === true, again);
     await app.key('Escape'); await sleep(400);
