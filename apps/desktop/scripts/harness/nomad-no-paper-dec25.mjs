@@ -1,6 +1,6 @@
 // NOMAD'S PAGE WITHOUT PAPER, BEHIND THE SWITCH (NOMAD; Fable's redraw brief and orders of Dec 25, 5:01 am; nomad/newLand.ts, styles/nomad-land.css, store/caretInView.ts). 2560 by 1250, 1366 by 768.
 //   L1  the switch off: Nomad as it was. Its sheet, the old ground and the path are drawn, and nothing of the new
-//   L2  the switch on (?land=1): in Draft and Free Write the Page has no fill, no line and no shadow, and two corners at its top; Revise keeps its sheet
+//   L2  the switch on (?land=1): in Draft, Free Write and Revise the Page has no fill, no line and no shadow, and two corners at its top (Revise's pages: nomad-land-pages-dec25.mjs)
 //   L3  the old ground is not drawn: no horizon bar, ember, ridge or galaxy band; no path by day; no crosshair star and no footprint
 //   L3b no star is a door there: the Page's two handles stand, and each opens its menu
 //   L4  by night the land stands in front of the Page's foot: a line of her words that has scrolled under the crest is under it, one above is not; it takes no pointer; the count stands on it, and an open menu over it. By day nothing does
@@ -39,7 +39,7 @@ try {
         const seen = {};
         for (const [mode, id] of [['drafting', 'np-s'], ['journal', 'np-s'], ['revise', 'np-s']]) { await go(id, mode, true, 'dark'); seen[mode] = await ev(SEE); if (mode !== 'revise') await shot(`${W}-${mode}-night`); if (mode === 'journal') { await sleep(2000); await shot(`${W}-journal-night-later`); } }
         const bare = (v) => v.on && !v.fill && !v.line && !v.shadow && v.images === 4;
-        ok(`${tag} L2 no fill, no line, no shadow and two corners in Draft and Free Write; Revise keeps its sheet`, bare(seen.drafting) && bare(seen.journal) && seen.revise.on && seen.revise.fill, seen);
+        ok(`${tag} L2 no fill, no line, no shadow and two corners in Draft, Free Write and Revise`, bare(seen.drafting) && bare(seen.journal) && bare(seen.revise), seen);
         await go('np-s', 'drafting', true, 'light'); const day = await ev(SEE); await shot(`${W}-drafting-day`);
         const gone = (v) => Object.values(v.old).every((n) => n === 0);
         ok(`${tag} L3 the old ground, the path, the crosshair stars and the footprints are not drawn`, gone(seen.drafting) && gone(day), [seen.drafting.old, day.old]);
