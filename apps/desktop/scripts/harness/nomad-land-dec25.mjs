@@ -25,12 +25,12 @@ const READ = `(() => { const c = document.querySelector('.nomad-land-back'), pg 
   const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, L = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b), ink = getComputedStyle(ed).color.match(/[\\d.]+/g).slice(0, 3).map(Number), li = L(...ink);
   const x = Math.round(e.left * k), w = Math.round(e.width * k), y = Math.round((p.top + 40) * k), h = Math.round(innerHeight * 0.84 * k) - y, d = c.getContext('2d', { willReadFrequently: true }).getImageData(x, y, w, h).data, out = [];
   for (let j = 0; j < h; j += 2) for (let i = 0; i < w; i += 2) { const o = (j * w + i) * 4, lb = L(d[o], d[o + 1], d[o + 2]); out.push((Math.max(li, lb) + 0.05) / (Math.min(li, lb) + 0.05)); }
-  out.sort((a, b) => a - b); return { worst: Math.round(out[Math.floor(out.length / 1000)] * 100) / 100, middle: Math.round(out[out.length >> 1] * 100) / 100, ink, hers: Number(c.dataset.hers), laid: document.documentElement.getAttribute('data-nomad-laid') }; })()`;
+  out.sort((a, b) => a - b); return { worst: Math.round(out[Math.floor(out.length / 1000)] * 100) / 100, middle: Math.round(out[out.length >> 1] * 100) / 100, ink, hers: Number(c.dataset.hers), told: c.dataset.told ?? null, errs: window.__errs, laid: document.documentElement.getAttribute('data-nomad-laid') }; })()`;
 const starsLaw = (w) => Math.floor(1000 * (1 - Math.exp(-w / 100000)));
 try {
   await withHarness(async (app) => {
     const ev = (js) => app.evalJs(js);
-    await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `${CLOCK};${PENS}` });
+    await app.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `${CLOCK};${PENS};window.__errs = []; addEventListener('error', (e) => window.__errs.push(String(e.message).slice(0, 160))); addEventListener('unhandledrejection', (e) => window.__errs.push(String(e.reason).slice(0, 160)));` });
     const start = async (W, H, theme = 'nomad') => { await app.emulateDpr(1, W, H); await app.goto('/'); await ev(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-splash-hold','50'); localStorage.setItem('wrizo-tutor-disclosure-seen','1'); localStorage.setItem('wrizo-nomad','1'); localStorage.setItem('wrizo-nomad-doors-named','1'); localStorage.setItem('wrizo-theme','${theme}'); null`);
       await app.reload(); await app.waitFor("typeof window.wrizoCreateJournalPage === 'function'", { label: 'the seams', timeout: 30000 }).catch(() => {});
       await ev(`(() => { const W = window; [['nl-few', ${J(say(FEW))}], ['nl-many', ${J(say(MANY))}]].forEach(([id, text], i) => W.wrizoCreateJournalPage({ id, text, createdAt: '2026-04-0' + (i + 1) + 'T00:00:00.000Z', source: 'page', origin: 'loose', shelved: true })); W.wrizoFlushNow(); return true; })()`); };
@@ -47,7 +47,7 @@ try {
         console.log(`READ ${tag} hours ${J(hours)}`);
         ok(`${tag} G1 her words stand 7 to 1 or better at every hour, in both rooms`, hours.length === 12 && hours.every(([room, , laid, worst]) => laid === (room === 'dark' ? 'night' : 'day') && worst >= 7), hours);
 
-        const comes = async (enough) => { const t = Date.now(); let r = null; while (Date.now() - t < 8000) { r = await ev(READ); if (r && enough(r.hers)) break; await sleep(250); } return { hers: r?.hers, ms: Date.now() - t }; };
+        const comes = async (enough) => { const t = Date.now(); let r = null; while (Date.now() - t < 8000) { r = await ev(READ); if (r && enough(r.hers)) break; await sleep(250); } return { hers: r?.hers, ms: Date.now() - t, told: r?.told, errs: r?.errs, laid: r?.laid }; };
         await go('nl-many', { room: 'dark' }); const nightMany = await comes((n) => n >= starsLaw(MANY)); await shot(`${W}-many-night`); await go('nl-few', { room: 'dark' }); await sleep(1500); const nightFew = await ev(READ);
         await go('nl-many', { room: 'light', minute: 720 }); const dayMany = await comes((n) => n > 20); await shot(`${W}-many-day`); await go('nl-few', { room: 'light', minute: 720 }); await sleep(1500); const dayFew = await ev(READ);
         console.log(`READ ${tag} hers ${J({ nightMany, dayMany })}`);
@@ -58,7 +58,7 @@ try {
         const before = await ev('window.__pens'), held = [];
         for (let i = 0; i < 90; i += 1) { const ch = 'the lamp turned '[i % 16]; await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }); await sleep(35); if (i % 30 === 29) held.push(await ev("[window.__pens, Number(document.querySelector('.nomad-land-back').dataset.hers)]")); }
         await sleep(9000); const after = await ev("[window.__pens, Number(document.querySelector('.nomad-land-back').dataset.hers)]");
-        ok(`${tag} G3 nothing is painted while she types; the new stars come at her pause`, held.length === 3 && held.every((v) => v[0] === before && v[1] === starsLaw(FEW)) && after[0] > before && after[1] >= starsLaw(FEW + 900), { before, held, after });
+        ok(`${tag} G3 nothing is painted while she types; the new stars come at her pause`, held.length === 3 && held.every((v) => v[0] === before && v[1] === starsLaw(FEW)) && after[0] > before && after[1] >= starsLaw(FEW + 900), { before, held, after, told: await ev("[document.querySelector('.nomad-land-back').dataset.told, window.__errs, document.documentElement.getAttribute('data-wz-writing'), location.hash]") });
 
         await go('nl-few', { room: 'dark' }); await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus(); const s = getSelection(); s.selectAllChildren(e); s.collapseToEnd(); return true; })()"); await app.cdp('Input.insertText', { text: ' and' });
         for (const ch of ' on it went') { await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, text: ch }); await app.cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch }); await sleep(30); }

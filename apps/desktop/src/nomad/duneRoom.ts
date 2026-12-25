@@ -123,7 +123,7 @@ let soon = 0;
 const later = (ms: number): void => { window.clearTimeout(soon); soon = window.setTimeout(() => { void lay(); }, ms); };
 
 /** Her words on this Page, told at her pause (nomad/SkyLayer.tsx). Fewer words take nothing away until the land is next laid. */
-export function herWords(pageId: string, n: number, on: boolean): void { seed = seedOf(`land|${pageId}`); words = n; earned = on; more(); }
+export function herWords(pageId: string, n: number, on: boolean): void { seed = seedOf(`land|${pageId}`); words = n; earned = on; if (back) back.dataset.told = `${n} ${on ? 'shown' : 'not shown'}`; more(); }
 
 const FEW = 40;   // more stars than this at once are not one stretch of work: the sky is laid again, a slice at a time
 /** Only the stars or the marks her words have earned since the land was laid are added. Another Page's, or none wanted: it is laid again. */
