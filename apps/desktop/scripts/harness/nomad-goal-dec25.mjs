@@ -2,7 +2,7 @@
 //   O1  by night, at the pause after she reaches it, the figure joins in the sky beside her Page, in her act orange; not while she types
 //   O2  no line and no star of it stands behind her words, on the rail or past the window's edge; and it is gone in five seconds
 //   O3  by day a line runs once along the marks she has walked, every one of them, and is gone too
-//   O4  on a laptop with one side menu open it still lights, clear of the menu and of her words; with both open it is drawn over neither (there may be no clear sky left: then nothing is drawn)
+//   O4  with a side menu open it still lights, clear of the menu and of her words: either one on a laptop (there the second shuts the first), both at once on a large screen
 //   O5  turned off in Themes, nothing lights
 //   O6  the goal is still kept on her Page, as it was before the land was drawn again
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1', WS_FLOURISH: '1' });
@@ -40,10 +40,9 @@ try {
         ok(`${tag} O6 the goal is kept on her Page`, !!kept && J(kept).includes('ng'), kept);
         await start(W, H, 100, 2060); await go('light'); const d = await reach(60, `${W}-goal-day`);
         ok(`${tag} O3 by day a line runs along every mark she has walked, once`, !d.amid && d.lit?.kind === 'walk' && d.lit.lines >= 10 && Math.abs(d.lit.lines + 1 - d.lit.hers) <= 1 && d.lit.orange && d.lit.bad === 0 && !d.after, d);
-        if (W < 1600) for (const which of ['left', 'right', 'both']) { await start(W, H, 100, 60); await go('dark'); if (which !== 'right') { await ev("document.getElementById('wz-sliver-tab-text')?.click(); null"); await sleep(1100); } if (which !== 'left') { await ev("document.getElementById('wz-tutor-tab-plan')?.click(); null"); await sleep(1100); }
+        for (const which of W < 1600 ? ['left', 'right'] : ['both']) { await start(W, H, 100, 60); await go('dark'); if (which !== 'right') { await ev("document.getElementById('wz-sliver-tab-text')?.click(); null"); await sleep(1100); } if (which !== 'left') { await ev("document.getElementById('wz-tutor-tab-plan')?.click(); null"); await sleep(1100); }
           const open = await ev("[\".wz-sliver-panel[data-open='true']\", \".wz-tutor-panel[data-open='true']\"].map((q) => !!document.querySelector(q))"), stood = open[0] === (which !== 'right') && open[1] === (which !== 'left'), m = await reach(60, `${W}-goal-menu-${which}`);
-          if (which === 'both') ok(`${tag} O4 with both menus open it is drawn over neither, nor over her words (drawn: ${!!m.lit})`, stood && !m.amid && (m.lit === null || m.lit.bad === 0) && !m.after, { open, m });
-          else ok(`${tag} O4 with the ${which} menu open it still lights, over neither the menu nor her words`, stood && !m.amid && m.lit?.kind === 'figure' && m.lit.bad === 0 && !m.after, { open, m }); }
+          ok(`${tag} O4 with ${which === 'both' ? 'both menus' : `the ${which} menu`} open it still lights, over no menu and not over her words`, stood && !m.amid && m.lit?.kind === 'figure' && m.lit.bad === 0 && !m.after, { open, m }); }
         await start(W, H, 100, 60); await ev("localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ ...JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}'), flourishOff: { nomad: true, at: '2026-04-01T00:00:00.000Z' } })); null"); await go('dark'); const o = await reach(60, `${W}-goal-off`);
         ok(`${tag} O5 turned off, nothing lights`, !o.amid && o.lit === null, o);
       } catch (e) { ok(`${tag} ran to its end`, false, String(e).slice(0, 300)); }
