@@ -312,7 +312,7 @@ export async function walk(theme, look, NAME, size) {
         const signBackIn = async () => {
           if ((await me()) === 200) return;
           await ev("location.hash = '#/'; null"); await sleep(1500);
-          if (!(await ev("!!document.querySelector('.wz-popout[data-popout=\\"signin\\"]')"))) await press('.wz-arrival-signin');
+          if (!(await ev("!!document.querySelector('.wz-popout[data-popout=signin]')"))) await press('.wz-arrival-signin');
           const S = '.wz-popout[data-popout="signin"]';
           await press(`${S} input[name="email"]`, 100); await app.type(email);
           await press(`${S} input[name="password"]`, 100); await app.type(PASS);
@@ -322,7 +322,7 @@ export async function walk(theme, look, NAME, size) {
         await step('signing in again', async () => {
           if ((await me()) === 200) { saw('still in', 'nothing to sign in'); return; }
           await ev("location.hash = '#/'; null"); await sleep(1500);
-          if (!(await ev("!!document.querySelector('.wz-popout[data-popout=\"signin\"]')"))) await press('.wz-arrival-signin');
+          if (!(await ev("!!document.querySelector('.wz-popout[data-popout=signin]')"))) await press('.wz-arrival-signin');
           const S = '.wz-popout[data-popout="signin"]';
           await press(`${S} input[name="email"]`, 100); await app.type(email);
           await press(`${S} input[name="password"]`, 100); await app.type(PASS);
