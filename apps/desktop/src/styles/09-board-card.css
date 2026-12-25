@@ -438,6 +438,11 @@
 .wz-arrival .wz-popout .wz-error{ font-size:.82rem; text-align:left; }
 .wz-arrival .wz-popout .wz-popout-links{ flex-direction:column; align-items:center; gap:.45rem; margin-top:.2rem; }
 .wz-arrival .wz-popout .wz-link{ font-size:.82rem; }
+/* HER THUMB (TRUST; Fable, Dec 25, 3:16 pm: 16 px is too small): under 600 px every link button of the box is a row 44 px tall ("← back", Forgot, New here); the box grows, nothing else moves. */
+@media (max-width:599.98px){
+  .wz-arrival .wz-popout .wz-popout-links{ gap:0; }
+  .wz-arrival .wz-popout button.wz-link{ min-height:44px; min-width:44px; }
+}
 /* the 18+ tick on the create-account face (nothing about it is stored) */
 .wz-arrival .wz-popout .wz-adult{ display:flex; align-items:center; gap:.55rem; font-family:var(--wz-ui); font-size:.82rem; color:var(--wz-ink); cursor:pointer; }
 /* the box (spec draft 4 §1): 16 px square, 1 px in the theme's field-edge colour; the mark is her act, so brass (the room is dark in every theme here; Machina's light room, whose mark is ink, does not exist on the live arrival). Space ticks it (a real checkbox); the whole row is the press area (the label). */
