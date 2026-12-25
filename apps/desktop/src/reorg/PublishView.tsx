@@ -1,7 +1,8 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { numberNotes } from '../store/noteMarks';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { subscribe } from '../store/persistence';
+import { flushForReload, subscribe } from '../store/persistence';
+import { handOverOn } from '../store/showingMark';
 import { IndexPublished } from '../components/IndexSheet';
 import { readPublication, downloadPublication, downloadWord, downloadProsePdf, copyPublication, publicationSignature, publicationPlan, publicationAttach, type PubViewPart } from './publishing';
 import { fillPictures } from '../store/figureArt';
@@ -110,6 +111,8 @@ function PublishViewImpl({ entryId, onClose, onExport }: Props) {
         <span className="reorg-pub-break" aria-hidden="true" />
         <button type="button" className="reorg-pub-btn" data-pub-copy="text" disabled={none} onClick={() => { void copy('text'); }}>{t('reorgPubCopyText')}</button>
         <button type="button" className="reorg-pub-btn" data-pub-copy="formatted" disabled={none} onClick={() => { void copy('formatted'); }}>{t('reorgPubCopyFormatted')}</button>
+        {/* SHOW (MOBILE-B; Fable, Dec 24, 4:53 pm: "Publish, in the row with Copy Text and Export"): her tablet handed to someone in the room. A touch screen only, behind the same switch; it leaves for the phone app's Show */}
+        {handOverOn() && window.matchMedia('(pointer: coarse)').matches && <button type="button" className="reorg-pub-btn" data-pub-show onClick={() => { flushForReload(); window.location.assign(`/m/?from=${encodeURIComponent(window.location.hash)}#/show/${encodeURIComponent(entryId)}`); }}>{t('mobileShow')}</button>}
         {/* MACHINA HAS THE WINDOW (Fable, Dec 23): one Export here, not two beside each other; every theme that has this view gives it one (tip 3); the row stays for a host that gives none */}
         {onExport ? <button type="button" className="reorg-pub-btn" data-pub-window title={t('exportOpenTip')} onClick={onExport}><DownIcon />{t('exportTitle')}</button> : (<>
           <span className="reorg-pub-exportlabel" data-pub-exportlabel>{t('reorgPubExport')} <span aria-hidden="true">{'▸'}</span></span>

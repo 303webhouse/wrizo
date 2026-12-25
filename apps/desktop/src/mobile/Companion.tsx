@@ -24,6 +24,7 @@ import { PhoneAloud, readable } from './PhoneAloud';
 import { PhoneShare } from './PhoneShare';
 import { Reader, ShowPicker } from './ShowScreens';
 import { endShowing, handOverOn, showing, startShowing, type Showing } from './handOver';
+import { DESK_MIN_WIDTH } from './wide';
 import { buildsOf } from '../store/worldSections';
 import type { Box } from '../types';
 import { Icon, Sign, type IconName } from './icons';
@@ -157,7 +158,13 @@ export function Companion(): ReactNode {
     const doc = docView(reading.doc, words.untitled);
     const parts = doc?.parts ?? [], shown = parts.filter((p) => reading.parts.includes(p.id));
     const ids = shown.map((p) => p.id);
-    const out = () => { endShowing(); setReading(null); void startSync(); turn('doc', reading.doc, 'read'); };
+    // a wide screen came from the desk: it goes back there, to the Page it left (only ever an address of this app's own)
+    const out = () => {
+      endShowing();
+      const from = new URLSearchParams(window.location.search).get('from') ?? '';
+      if (window.matchMedia(`(min-width: ${DESK_MIN_WIDTH}px)`).matches) { window.location.replace(from.startsWith('#/') ? `/${from}` : '/'); return; }
+      setReading(null); void startSync(); turn('doc', reading.doc, 'read');
+    };
     return (
       <Reader t={t} name={doc?.name ?? words.untitled} onOut={out}>
         {shown.map((p, i) => <ReadPart key={p.id} plain ids={ids} t={t} id={p.id} before={parts.slice(0, parts.findIndex((x) => x.id === p.id)).map((x) => x.id)} after={ids.slice(i + 1)} name={p.name} script={p.script} heading={p.name} />)}
