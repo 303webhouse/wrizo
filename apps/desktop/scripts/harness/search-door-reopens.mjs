@@ -9,6 +9,7 @@
 // In Machina (?reorg=1) and Arbor (?reorg=1&arbor2=1 with the preview door ?reorglift=plateau.*).
 // Run: node scripts/harness/search-door-reopens.mjs (from apps/desktop; a box turn or Actions)
 import { withHarness } from '../runtime-verify.mjs';
+import { OPEN_REPLACE } from './find-panel-door.mjs';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
@@ -42,7 +43,9 @@ try { await withHarness(async (app) => {
     await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('[data-top-search]')", { label: 'the page and the door', timeout: 20000 });
     await sleep(1500);
     // the first press, then the word and Enter
-    await ev("document.querySelector('[data-top-search]').click()");
+    // PARKED (TRUST, Dec 25; Fable, 11:45: the top row's Search opens Find or Do, and "replace" there is the door), the old line verbatim:
+    //>await ev("document.querySelector('[data-top-search]').click()");
+    await ev(OPEN_REPLACE);
     await app.waitFor("!!document.querySelector('[data-search-q]')", { label: 'the search field', timeout: 8000 }).catch(() => {});
     await sleep(700);
     await ev("(() => { const q = document.querySelector('[data-search-q]'); if (q) { q.focus(); q.select(); } return true; })()");
@@ -64,7 +67,9 @@ try { await withHarness(async (app) => {
     const s2b = await ev(READ());
     ok(`SD0 [${cfg.name}] PREMISE: the first press opened the drawer on the search and found the word; a click into the page and a letter leave both as they are; the drawer's own tab shuts it and the search stays open`, s1.open === 'true' && s1.q === 'toll' && s2.open === 'true' && s2.q === 'toll' && s2b.open !== 'true' && s2b.q === 'toll', JSON.stringify({ afterFirst: { open: s1.open, q: s1.q }, afterClick: { open: s2.open, q: s2.q }, afterTab: { open: s2b.open, q: s2b.q } }));
     // the door again
-    await ev("document.querySelector('[data-top-search]').click()");
+    // PARKED (TRUST, Dec 25; Fable, 11:45: the top row's Search opens Find or Do, and "replace" there is the door), the old line verbatim:
+    //>await ev("document.querySelector('[data-top-search]').click()");
+    await ev(OPEN_REPLACE);
     await sleep(1200);
     const s3 = await ev(READ());
     ok(`SD1 [${cfg.name}] the door pressed again opens the Back drawer on her search: the drawer is open, the search field is on screen inside it and still reads what she searched`, s3.open === 'true' && s3.q === 'toll' && s3.qOnScreen === true, JSON.stringify(s3));
@@ -73,7 +78,9 @@ try { await withHarness(async (app) => {
     await app.key('Escape');
     await sleep(900);
     const s4 = await ev(READ());
-    await ev("document.querySelector('[data-top-search]').click()");
+    // PARKED (TRUST, Dec 25; Fable, 11:45: the top row's Search opens Find or Do, and "replace" there is the door), the old line verbatim:
+    //>await ev("document.querySelector('[data-top-search]').click()");
+    await ev(OPEN_REPLACE);
     await sleep(1000);
     const s5 = await ev(READ());
     ok(`SD3 [${cfg.name}] Escape closes the search (no field left), and the door pressed after that opens a fresh search on the Back menu`, s4.q === null && s5.open === 'true' && s5.q !== null, JSON.stringify({ afterEsc: { open: s4.open, q: s4.q }, door: { open: s5.open, q: s5.q } }));

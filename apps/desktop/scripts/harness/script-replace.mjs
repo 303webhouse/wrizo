@@ -21,7 +21,7 @@
 //
 // Run (repo root; the Actions harness, or a box turn):  node apps/desktop/scripts/harness/script-replace.mjs
 import { withHarness } from '../runtime-verify.mjs';
-import { OPEN_PANEL } from './find-panel-door.mjs';
+import { OPEN_REPLACE } from './find-panel-door.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
@@ -112,7 +112,9 @@ await withHarness(async (app) => {
   const openSearch = async (word, put) => {
     // PARKED (TRUST, Dec 25; piece J: the top row's Search opens Find or Do, where "Find in This Page" stands the panel), the old line verbatim:
     //>await app.evalJs(click('[data-top-search]'));
-    await app.evalJs(OPEN_PANEL);
+    // PARKED (TRUST, Dec 25; Fable, 11:45: the door is Find or Do, "replace"), the old line verbatim:
+    //>await app.evalJs(OPEN_PANEL);
+    await app.evalJs(OPEN_REPLACE);
     await app.waitFor("!!document.querySelector('[data-search-menu]')", { label: 'the search menu', timeout: 4000 });
     await sleep(350);
     await app.evalJs(setInput('[data-search-menu] [data-search-q]', word)); await sleep(450);
