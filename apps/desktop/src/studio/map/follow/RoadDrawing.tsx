@@ -2,6 +2,7 @@
 // what it is handed, so that the screen and a picture she saves while it stands are the one drawing. `s` is her zoom: sizes are screen points at any zoom.
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { meetingsOf, roadOf, type Following } from '../../../store/followRoad';
+import { signScale } from '../../../store/placeSigns';
 import type { LookName } from '../looks/names';
 import type { Lift } from './lift';
 
@@ -26,6 +27,8 @@ export interface Drawing {
 }
 
 const colour = (n: number): number => (n % 4) + 1;
+// the ring round a stop's sign, as the signs themselves are sized (smaller on a small screen); the outer one where people meet
+const RING = 9, OUTER = 13;
 
 /** the ways between the stops, under the signs */
 export function RoadLegs({ f, following, steps, upTo, drawing, w, h, s, look, night, square, lift }: Drawing) {
@@ -44,7 +47,7 @@ export function RoadLegs({ f, following, steps, upTo, drawing, w, h, s, look, ni
       // bent to the left of the way it goes, so that there and back are two lines; a way gone again stands a little further out
       const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, bend = Math.min(0.13 * len, 70 / s) + (n * 7 + again * 9) / s;
       const c = { x: (a.x + b.x) / 2 + (dy / len) * bend, y: (a.y + b.y) / 2 - (dx / len) * bend };
-      const end = 13 / s, count = Math.max(8, Math.ceil(len / (6 / s)));
+      const end = ((RING + 2) * signScale()) / s, count = Math.max(8, Math.ceil(len / (6 / s)));
       let d = '';
       for (let k = 0; k <= count; k += 1) {
         const q = k / count, p = { x: (1 - q) * (1 - q) * a.x + 2 * q * (1 - q) * c.x + q * q * b.x, y: (1 - q) * (1 - q) * a.y + 2 * q * (1 - q) * c.y + q * q * b.y };
@@ -94,14 +97,15 @@ export function RoadStops({ f, following, steps, upTo, lit, w, h, s, look, night
         const p0 = places.get(place);
         if (!p0) return null;
         const x = p0.x * w, y = p0.y * w, events = rows.flatMap((r) => r.events).filter((e, i, all) => all.indexOf(e) === i);
+        const ring = (RING * signScale()) / s, outer = (OUTER * signScale()) / s;
         const tip = tipOf?.(events);
         let across = x + 9 / s, first = 0;
         return (
           <g key={place} data-follow-stop={place} data-meet={meet.has(place) ? '' : undefined} data-lit={lit && events.some((e) => lit.includes(e)) ? '' : undefined}
             {...(tip === undefined ? {} : { 'data-tip': tip, tabIndex: 0, role: 'img', 'aria-label': `${rows.map((r) => `${nameOf(r.person)} ${r.numbers.join(', ')}`).join('; ')}. ${tip}` })}>
-            <circle className="wz-follow-halo" cx={x} cy={y} r={11 / s} strokeWidth={4.5 / s} />
-            <circle className="wz-follow-ring" data-n={rows[0].n} cx={x} cy={y} r={11 / s} strokeWidth={2.2 / s} />
-            {meet.has(place) ? <><circle className="wz-follow-halo" cx={x} cy={y} r={16 / s} strokeWidth={4.5 / s} /><circle className="wz-follow-ring" data-n={(rows[1] ?? rows[0]).n} cx={x} cy={y} r={16 / s} strokeWidth={2.2 / s} /></> : null}
+            <circle className="wz-follow-halo" cx={x} cy={y} r={ring} strokeWidth={4.5 / s} />
+            <circle className="wz-follow-ring" data-n={rows[0].n} cx={x} cy={y} r={ring} strokeWidth={2.2 / s} />
+            {meet.has(place) ? <><circle className="wz-follow-halo" cx={x} cy={y} r={outer} strokeWidth={4.5 / s} /><circle className="wz-follow-ring" data-n={(rows[1] ?? rows[0]).n} cx={x} cy={y} r={outer} strokeWidth={2.2 / s} /></> : null}
             {rows.map((r) => {
               const says = r.numbers.join(' '), wide = (says.length * 7.2 + 10) / s, left = across;
               across += wide + 3 / s;
@@ -112,7 +116,16 @@ export function RoadStops({ f, following, steps, upTo, lit, w, h, s, look, night
                 </g>
               );
             })}
-            {many ? rows.filter((r) => r.numbers.includes(1)).map((r) => <text key={r.person} className="wz-follow-name" data-n={r.n} x={x} y={y - (31 + 15 * first++) / s} fontSize={13 / s} strokeWidth={3 / s} textAnchor="middle">{nameOf(r.person)}</text>) : null}
+            {/* a name's ground is four copies of itself behind it, filled: a picture she saves letters fills, not lines */}
+            {many ? rows.filter((r) => r.numbers.includes(1)).map((r) => {
+              const ny = y - (33 + 15 * first++) / s;
+              return (
+                <g key={r.person} className="wz-follow-name" data-n={r.n}>
+                  {[[-1.5, 0], [1.5, 0], [0, -1.5], [0, 1.5]].map(([dx, dy]) => <text key={`${dx} ${dy}`} className="wz-follow-under" x={x + dx / s} y={ny + dy / s} fontSize={13 / s} textAnchor="middle" aria-hidden="true">{nameOf(r.person)}</text>)}
+                  <text x={x} y={ny} fontSize={13 / s} textAnchor="middle">{nameOf(r.person)}</text>
+                </g>
+              );
+            }) : null}
           </g>
         );
       })}

@@ -143,10 +143,15 @@ export default function WorldFollow({ room, boards, people, map, timeline, chose
   const lift = useLift(standing ? land?.held ?? '' : '', look, land?.view);
   const square = theme === 'nomad';
 
+  // a person whose Card has gone from the Boards is followed no longer
+  useEffect(() => {
+    if (f && following.some((k) => !f.names.has(k))) setFollowing((was) => was.filter((k) => f.names.has(k)));
+  }, [f, following]);
+
   // the event Play stands on, in the Timeline: brought into view and lit
   const here = play ? steps[play.step] ?? null : null;
   useEffect(() => {
-    const row = here && list ? list.querySelector<HTMLElement>(`[data-world-card="${here.events[0]}"]`) : null;
+    const row = here && list ? list.querySelector<HTMLElement>(`[data-world-card="${here.events[0]}"]`)?.closest<HTMLElement>('.wz-world-row') : null;
     if (!row) return undefined;
     row.dataset.followLit = '';
     row.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -157,11 +162,12 @@ export default function WorldFollow({ room, boards, people, map, timeline, chose
   useEffect(() => {
     if (!peopleList || !f || !standing) return undefined;
     const road = canvas?.querySelector('[data-follow-road]'), colours = road ? getComputedStyle(road) : null, marked: HTMLElement[] = [];
-    for (const row of peopleList.querySelectorAll<HTMLElement>('[data-world-card]')) {
-      const key = people ? f.cards.get(`${people} ${row.dataset.worldCard}`) : undefined, n = key ? following.indexOf(key) : -1;
-      if (n < 0) continue;
+    for (const card of peopleList.querySelectorAll<HTMLElement>('[data-world-card]')) {
+      const key = people ? f.cards.get(`${people} ${card.dataset.worldCard}`) : undefined, n = key ? following.indexOf(key) : -1;
+      const row = card.closest<HTMLElement>('.wz-world-row');
+      if (n < 0 || !row) continue;
       row.dataset.followed = String((n % 4) + 1);
-      row.style.setProperty('--wz-follow-row', colours?.getPropertyValue(`--f${(n % 4) + 1}`).trim() || 'var(--ink)');
+      row.style.setProperty('--wz-follow-row', colours?.getPropertyValue(`--f${(n % 4) + 1}`).trim() || 'var(--choice)');
       marked.push(row);
     }
     return () => marked.forEach((row) => { delete row.dataset.followed; row.style.removeProperty('--wz-follow-row'); });

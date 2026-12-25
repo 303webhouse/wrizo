@@ -12,6 +12,7 @@
 //   F10 on her own screen the same mark opens the room with her road drawn
 //   F11 with reduced motion the whole road stands at once while Play steps
 //   F12 at 1366 the road stands inside the Map
+//   F13 in every theme the road has an ink of its own, the line under the Map can be read (4.5 to 1), and the followed and the lit rows show
 // The frames go to $RUNNER_TEMP/suite/map-follow-dec24. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-follow-dec24.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -41,6 +42,15 @@ const BOARDS = [
 // the file as the browser would have saved it: kept here instead of downloaded
 const HOOK = `(() => { if (window.__pics) return true; window.__pics = []; const blobs = new Map(), make = URL.createObjectURL.bind(URL); URL.createObjectURL = (o) => { const u = make(o); blobs.set(u, o); return u; };
   const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download && /\\.png$/.test(this.download)) { window.__pics.push(blobs.get(this.href)); return; } return click.call(this); }; return true; })()`;
+// what the eye gets: the road's own ink, the line's words against their ground, and the two rows' marks
+const READABLE = `(() => { const rgb = (c) => { const n = (c.match(/[\\d.]+/g) || []).map(Number); return c.startsWith('color(') ? n.slice(0, 3).map((v) => v * 255).concat(n.slice(3)) : n; };
+  const lum = (c) => rgb(c).slice(0, 3).map((v) => { const u = v / 255; return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const leg = document.querySelector('[data-follow-road] path.wz-follow-leg'), line = document.querySelector('[data-follow-line]'), said = document.querySelector('[data-follow-said]');
+  if (!leg || !line || !said) return null;
+  const ink = getComputedStyle(said).color, under = getComputedStyle(line).backgroundColor, a = lum(ink), b = lum(under);
+  const row = document.querySelector('.wz-world-row[data-followed]'), lit = document.querySelector('.wz-world-row[data-follow-lit]');
+  return { stroke: getComputedStyle(leg).stroke, ink, under, ground: rgb(under)[3] === 0 ? 'clear' : 'filled', contrast: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10,
+    row: !!row && getComputedStyle(row).boxShadow !== 'none', lit: !!lit && getComputedStyle(lit).boxShadow !== 'none' }; })()`;
 // how many of two saved pictures' points differ, on a copy a tenth their width
 const DIFFER = (a, b) => `(async () => { const get = async (blob) => { const bmp = await createImageBitmap(blob), c = document.createElement('canvas'); c.width = 300; c.height = 188; const x = c.getContext('2d'); x.drawImage(bmp, 0, 0, 300, 188); return x.getImageData(0, 0, 300, 188).data; };
   const p = await get(window.__pics[${a}]), q = await get(window.__pics[${b}]); let n = 0; for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 30) n += 1; return n; })()`;
@@ -124,7 +134,7 @@ await withHarness(async (app) => {
   // F7: two roads
   await press(who('tam'), 900);
   await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length >= 4", 8000);
-  const two = await road(), rows = await ev("['maren','tam'].map((id) => document.querySelector(`[data-world-card=\"${id}\"][data-followed]`)?.style.getPropertyValue('--wz-follow-row') ?? null)");
+  const two = await road(), rows = await ev("['maren','tam'].map((id) => document.querySelector(`[data-world-card=\"${id}\"]`)?.closest('.wz-world-row[data-followed]')?.style.getPropertyValue('--wz-follow-row') ?? null)");
   ok('F7 two roads in two colours, their names at their first stops, two rings where they meet', two.legs.filter((n) => n === '1').length === 2 && two.legs.filter((n) => n === '2').length === 2 && two.stops.stair?.meet && !two.stops.light?.meet &&
     two.stops.light?.names.includes('Maren Oake') && two.stops.ford?.names.includes('Tam Reed') && !!rows[0] && !!rows[1] && rows[0] !== rows[1], J({ two, rows }));
   await app.mouseMove(5, 5); await sleep(400);
@@ -171,14 +181,30 @@ await withHarness(async (app) => {
   await app.emulateDpr(1, 1366, 768); await world();
   await press(who('maren'), 900); await press('[data-follow-door]', 1200);
   await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length >= 2", 8000);
-  await press('[data-follow-play]', 250); await key(' ', 'Space', 32);
-  const small = await road(), box = await rect('[data-world-panel="map"] .wz-split-board-wrap'), line = await rect('[data-follow-line]');
   const stops = await ev("[...document.querySelectorAll('[data-follow-stops] circle.wz-follow-ring')].map((c) => { const r = c.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; })");
+  await press('[data-follow-play]', 4200);
+  const small = await road(), box = await rect('[data-world-panel="map"] .wz-split-board-wrap'), line = await rect('[data-follow-line]');
   await shot('one-road-1366');
   ok('F12 at 1366 the road stands inside the Map, the line at its foot', small.stops.light?.numbers === '1' && !!box && !!line && stops.length >= 3 && stops.every((c) => c.l >= box.l - 2 && c.r <= box.r + 2 && c.t >= box.t - 2 && c.b <= box.b + 2) && line.b <= box.b + 2, J({ box, line, stops, off: small.off }));
+
+  // F13: every theme
+  await app.emulateDpr(1, 2560, 1250);
+  const seen = {};
+  for (const theme of ['machina', 'flux', 'nomad', 'plateau']) {
+    await ev(`localStorage.setItem('wrizo-theme', '${theme}'); null`); await world();
+    await press(who('maren'), 900); await press('[data-follow-door]', 1500);
+    await soft("document.querySelectorAll('[data-follow-road] [data-follow-leg]').length >= 2", 8000);
+    await press('[data-follow-play]', 300); await key(' ', 'Space', 32); await app.mouseMove(5, 5); await sleep(500);
+    seen[theme] = await ev(READABLE);
+    await shot(`theme-${theme}-2560`);
+    if (theme === 'machina') { await press(who('tam'), 1500); await app.mouseMove(5, 5); await sleep(600); await shot('two-roads-machina-2560'); }
+  }
+  const poor = Object.entries(seen).filter(([, v]) => !v || v.stroke === 'none' || v.ground === 'clear' || !(v.contrast >= 4.5) || !v.row || !v.lit);
+  ok('F13 in every theme the road has an ink of its own, its line can be read, and the followed and lit rows show', Object.keys(seen).length === 4 && poor.length === 0, J(seen));
+
 });
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
 const failed = checks.filter((c) => !c.pass).length;
-console.log(failed || checks.length !== 12 ? `MAP-FOLLOW VERIFY: FAIL (${failed} of ${checks.length})` : `MAP-FOLLOW VERIFY: PASS (${checks.length} checks)`);
-process.exit(failed || checks.length !== 12 ? 1 : 0);
+console.log(failed || checks.length !== 13 ? `MAP-FOLLOW VERIFY: FAIL (${failed} of ${checks.length})` : `MAP-FOLLOW VERIFY: PASS (${checks.length} checks)`);
+process.exit(failed || checks.length !== 13 ? 1 : 0);
