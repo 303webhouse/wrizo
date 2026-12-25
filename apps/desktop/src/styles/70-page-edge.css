@@ -4,10 +4,14 @@
    Nomad has no data-edge and no .wz-pgedge, so nothing here reaches it. page-edge-dec25.mjs */
 :root:not(#_):not(#_) [data-edge]{ --pe-top:18px; --pe-head-top:24px; --pe-face:var(--font-contentLabel); --pe-ground:var(--chrome-surface); --pe-line:var(--ink-border); --pe-ink:var(--text-mid); --pe-on:#E9EBEC; --pe-on-ink:#14171A; --pe-menu:var(--ink-800); }
 
+/* FLUSH WITH THE PAGE'S EDGE, NEVER OVER IT (Nick, Dec 25, 5:39 am: "make sure the tabs are flush against the pages edge, not overlapping it"). In Machina and Arbor the Page draws a ring one of its own pixels wide outside its box:
+   everything that stands at its side stands outside that ring. Flux's ring is a breath of light, and its drawn edge is the box's own. A Board has no ring at its sides */
+:root:not(#_):not(#_):is([data-theme='machina'], [data-theme='plateau']) [data-edge='']{ --pe-ring:calc(1px * var(--wz-k, 1)); }   /* not rounded: the ring's own edge falls between two pixels, and both land on the same one */
+
 /* the icons */
 :root:not(#_):not(#_) .wz-pgedge{ position:absolute; top:var(--pe-top); z-index:6; width:var(--wz-edge-w); pointer-events:none; }
-:root:not(#_):not(#_) .wz-pgedge--left{ right:0; }
-:root:not(#_):not(#_) .wz-pgedge--right{ left:0; }
+:root:not(#_):not(#_) .wz-pgedge--left{ right:var(--pe-ring, 0px); }
+:root:not(#_):not(#_) .wz-pgedge--right{ left:var(--pe-ring, 0px); }
 :root:not(#_):not(#_) .wz-pgedge[data-out='false']{ opacity:0; transition:opacity .12s ease; }   /* they go at once: the bars' slow fade is for her writing */
 :root:not(#_):not(#_) .desk-frame:not([data-writing='true']) .wz-pgedge[data-out='true']{ opacity:1; transition:opacity .12s ease; }
 :root:not(#_):not(#_) .desk-frame:not([data-writing='true']) .wz-pgedge[data-out='true'] .wz-drawer-tab{ pointer-events:auto; }
@@ -32,8 +36,8 @@
 
 /* the handle: the marked tab at rest */
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip){ box-sizing:border-box; top:var(--pe-top); width:30px; height:60px; margin:0; padding:0; border:0; border-radius:0; clip-path:none; background:var(--pe-ground); box-shadow:inset 0 0 0 1px var(--pe-line); color:var(--text-hi); opacity:1; pointer-events:auto; transition:opacity .12s ease; }
-:root:not(#_):not(#_) [data-edge] .wz-sliver-grip{ right:0; left:auto; }
-:root:not(#_):not(#_) [data-edge] .wz-tutor-grip{ left:0; right:auto; }
+:root:not(#_):not(#_) [data-edge] .wz-sliver-grip{ right:var(--pe-ring, 0px); left:auto; }
+:root:not(#_):not(#_) [data-edge] .wz-tutor-grip{ left:var(--pe-ring, 0px); right:auto; }
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)::after{ content:none; }
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip-glyph, .wz-tutor-grip-glyph){ display:flex; transform:none; }
 :root:not(#_):not(#_) [data-edge] .wz-pgedge-rest-word{ font-family:var(--pe-face); font-size:13px; line-height:15px; letter-spacing:0; }
@@ -42,8 +46,8 @@
 /* and, while its menu is open, the × at the right of the menu's head */
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']{ top:var(--pe-head-top); z-index:7; width:36px; height:36px; background:none; box-shadow:none; color:var(--text-mid); }
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']:is(:hover, :focus-visible){ color:var(--text-hi); }
-:root:not(#_):not(#_) [data-edge] .wz-sliver-grip[aria-expanded='true']{ right:calc(var(--wz-edge-w) + 17px); }
-:root:not(#_):not(#_) [data-edge] .wz-tutor-grip[aria-expanded='true']{ left:calc(var(--wz-edge-w) + var(--wz-back-w, 320px) - 53px); }
+:root:not(#_):not(#_) [data-edge] .wz-sliver-grip[aria-expanded='true']{ right:calc(var(--wz-edge-w) + 17px + var(--pe-ring, 0px)); }
+:root:not(#_):not(#_) [data-edge] .wz-tutor-grip[aria-expanded='true']{ left:calc(var(--wz-edge-w) + var(--wz-back-w, 320px) - 53px + var(--pe-ring, 0px)); }
 :root:not(#_):not(#_) .wz-pgedge-x{ display:block; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; }
 :root:not(#_):not(#_) [data-edge] .wz-sliver-grip-mark{ position:absolute; right:3px; bottom:3px; }
 :root:not(#_):not(#_) [data-edge] .wz-sliver-grip[aria-expanded='true'] .wz-sliver-grip-mark{ display:none; }   /* the tiny pen is the shut handle's: beside the × it says nothing */
@@ -56,8 +60,8 @@
 :root:not(#_):not(#_) .desk-frame-strip[data-under-menu]{ visibility:hidden; }   /* all of it: its ground showed as a stump under the menu's foot, and Arbor's first diamond over its head */
 
 /* the menu beyond the icons: no outline, one step off the room */
-:root:not(#_):not(#_) .wz-sliver[data-edge] .wz-sliver-panel{ left:auto; right:var(--wz-edge-w); }
-:root:not(#_):not(#_) .desk-frame-tutor-panel-anchor[data-edge] .wz-tutor-panel{ left:0; }
+:root:not(#_):not(#_) .wz-sliver[data-edge] .wz-sliver-panel{ left:auto; right:calc(var(--wz-edge-w) + var(--pe-ring, 0px)); }
+:root:not(#_):not(#_) .desk-frame-tutor-panel-anchor[data-edge] .wz-tutor-panel{ left:var(--pe-ring, 0px); }
 :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-panel, .wz-tutor-panel){ --desk-ground:var(--pe-menu); }
 :root:not(#_):not(#_) [data-edge] .wz-drawer-slide{ display:flex; flex-direction:column; background:var(--pe-menu); border:0 !important; box-shadow:none !important; }
 :root:not(#_):not(#_) [data-edge] .wz-drawer-slide > .wz-drawer-body{ flex:0 0 auto; margin:0; }
