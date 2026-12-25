@@ -1,0 +1,175 @@
+// THE ONE WINDOW BEHIND EVERY + NEW (PRESETS-B; the menu review, piece F, "3 New"; Nick's yes, Dec 25, 12:41 am). Eight tiles: a press makes the thing at once; its small ▾ opens its presets (a Board's
+// its kinds); Every Preset searches them all; My Presets stands once she has one; Not Sure? is the Guide's three questions. Rule 5: New makes a thing. Mounted once, beside the routes (App.tsx).
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
+import { useDeskLexicon, type DeskTermId } from '../../store/deskLexicon';
+import { DECKS } from '../../decks/library';
+import { PRESETS } from '../docKinds';
+import { DOOR_FAMILY, DOOR_LISTS, libraryItems, searchLibrary, type FamilyId } from '../doors/doorData';
+import { useMyPresets } from '../backMenu/myPresets';
+import { makePageFromPreset } from '../backMenu/myPresetMake';
+import { makeBoardFromPreset, useMyBoardPresets } from '../backMenu/myBoardPresets';
+import { PresetPicker } from '../backMenu/PresetPicker';
+import { GuidePanel } from '../GuidePanel';
+import { railProjects } from '../railData';
+import { openInText } from '../pageStage';
+import { routeForEntry } from '../../store/routeForEntry';
+import { getJournalEntry } from '../../store/persistence';
+import { closeNew, useNewAsk, type NewAsk } from './newAsk';
+import { makeBlank, makeBoard, makePreset, makeScript, makeTyped, pageInAddress, placeNow, startPick, where, type Making } from './make';
+import '../../styles/69-new-window.css';
+
+type Tile = 'blank' | 'story' | 'script' | 'poem' | 'paper' | 'work' | 'board' | 'unsure';
+const TILES: readonly { id: Tile; word: DeskTermId; line: DeskTermId; art: string; more?: true }[] = [
+  { id: 'blank', word: 'doorBlank', line: 'nwBlankLine', art: 'M7 3h10l4 4v18H7zM17 3v4h4' },
+  { id: 'story', word: 'doorStory', line: 'nwStoryLine', art: 'M3 6c4-2 8-2 11 0 3-2 7-2 11 0v17c-4-2-8-2-11 0-3-2-7-2-11 0zM14 6v17', more: true },
+  { id: 'script', word: 'doorScript', line: 'nwScriptLine', art: 'M4 11h20v13H4zM4 11l19-5 1 3-19 5zM9 8l3 4M15 7l3 4', more: true },
+  { id: 'poem', word: 'nwPoem', line: 'nwPoemLine', art: 'M5 6h12M5 11h17M5 16h10M5 21h14', more: true },
+  { id: 'paper', word: 'doorPaper', line: 'nwPaperLine', art: 'M2 10l12-6 12 6-12 6zM7 13v6c4 4 10 4 14 0v-6M26 10v7', more: true },
+  { id: 'work', word: 'doorWork', line: 'nwWorkLine', art: 'M4 9h20v15H4zM10 9V5h8v4M4 15h20', more: true },
+  { id: 'board', word: 'nwBoard', line: 'nwBoardLine', art: 'M3 4h9v8H3zM16 4h9v8h-9zM9.500 17h9v8h-9zM7.500 12v2.500h13V12M14 14.500V17', more: true },
+  { id: 'unsure', word: 'nwNotSure', line: 'nwNotSureLine', art: 'M14 3a11 11 0 1 0 .01 0zM18.500 9.500l-3 6-6 3 3-6z' },
+];
+const BOARD_KINDS: readonly { id: 'cards' | 'map' | 'timeline' | 'family' | 'storyboard' | 'world'; word: DeskTermId }[] = [
+  { id: 'cards', word: 'nwCards' }, { id: 'map', word: 'boardKindMap' }, { id: 'timeline', word: 'nwTimeline' }, { id: 'family', word: 'nwFamily' }, { id: 'storyboard', word: 'boardKindStoryboard' }, { id: 'world', word: 'boardKindWorld' },
+];
+const POEMS: readonly string[] = ['poem', 'poetry-collection'];
+const listOf = (tile: Tile): readonly string[] => (tile === 'poem' ? POEMS : tile === 'story' || tile === 'script' || tile === 'paper' || tile === 'work' ? DOOR_LISTS[tile] : []);
+const familyOfTile = (tile: Tile): FamilyId | null => (tile === 'poem' ? 'poetry' : tile === 'story' || tile === 'script' || tile === 'paper' || tile === 'work' ? DOOR_FAMILY[tile] : null);
+const fill = (s: string, vals: Record<string, string>): string => s.replace(/\{(\w+)\}/g, (m, k: string) => vals[k] ?? m);
+const Art = ({ d, size = 30 }: { d: string; size?: number }) => <svg viewBox="0 0 28 28" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true"><path d={d} /></svg>;
+
+function Window({ ask }: { ask: NewAsk }) {
+  const { t } = useDeskLexicon();
+  const navigate = useNavigate();
+  const root = useRef<HTMLDivElement>(null);
+  const [place, setPlace] = useState<string | null>(() => (ask.place === undefined ? placeNow() : ask.place));
+  const [view, setView] = useState<'tiles' | 'every' | 'guide' | 'mine'>('tiles');
+  const [open, setOpen] = useState<Tile | 'place' | null>(null);
+  const [query, setQuery] = useState('');
+  const [family, setFamily] = useState<FamilyId | null>(null);
+  const mine = useMyPresets(), myBoards = useMyBoardPresets();
+  const mineCount = mine.length + myBoards.length;
+  const projects = useMemo(() => railProjects(''), []);
+  const placeName = place === null ? t('nwOnItsOwn') : projects.find((p) => p.id === place)?.name ?? t('reorgUntitled');
+  const items = useMemo(() => libraryItems(t, DECKS), [t]);
+  // by name, so a long list can be run down with the eye; a search keeps its own order of nearness
+  const found = useMemo(() => {
+    const all = query.trim() ? searchLibrary(items, query) : [...items].sort((a, b) => a.name.localeCompare(b.name));
+    return family && !query.trim() ? all.filter((x) => x.family === family) : all;
+  }, [items, query, family]);
+  const making: Making = { place, navigate, t };
+  // a press makes and shuts: the window never stands over what it has made
+  const made = (act: () => void) => { closeNew(); act(); };
+
+  useEffect(() => {
+    const was = document.activeElement as HTMLElement | null;
+    root.current?.querySelector<HTMLElement>('[data-new-tile="blank"]')?.focus();
+    return () => { if (was?.isConnected) was.focus?.(); };
+  }, []);
+  const onKey = (e: ReactKeyboardEvent) => {
+    e.stopPropagation();
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (open) setOpen(null); else if (view !== 'tiles') setView('tiles'); else closeNew();
+      return;
+    }
+    if (e.key !== 'Tab' || !root.current) return;
+    const all = [...root.current.querySelectorAll<HTMLElement>('button, input, [tabindex="0"]')].filter((x) => !(x as HTMLButtonElement).disabled);
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    if (at < 0 || (e.shiftKey ? at === 0 : at === all.length - 1)) { e.preventDefault(); all[e.shiftKey ? all.length - 1 : 0]?.focus(); }
+  };
+  const pressTile = (id: Tile) => {
+    if (id === 'unsure') { setView('guide'); return; }
+    made(() => (id === 'blank' ? makeBlank(making) : id === 'script' ? makeScript(making) : id === 'board' ? makeBoard(making, 'cards') : makeTyped(making, id)));
+  };
+  const toEvery = (f: FamilyId | null) => { setOpen(null); setFamily(f); setQuery(''); setView('every'); window.setTimeout(() => root.current?.querySelector<HTMLElement>('[data-new-search]')?.focus(), 0); };
+  const nameOf = (id: string) => PRESETS.find((p) => p.id === id)?.label ?? id;
+
+  let body: ReactNode;
+  if (view === 'guide') body = <div className="wz-new-guide"><GuidePanel onStart={(p) => made(() => startPick(making, p, false))} onStartGuided={(p) => made(() => startPick(making, p, true))} onClose={() => setView('tiles')} /></div>;
+  else if (view === 'every') {
+    body = (
+      <div className="wz-new-every">
+        <input type="search" className="wz-new-search" data-new-search="" value={query} placeholder={t('nwSearch')} aria-label={t('nwSearch')} onChange={(e) => { setFamily(null); setQuery(e.target.value); }} />
+        <ul className="wz-new-found" data-new-found="">
+          {/* a name that makes a Board or fills a Plan says so: two of a name are not the same thing */}
+          {found.map((x) => <li key={`${x.kind}-${x.id}`}><button type="button" data-new-preset={x.id} onClick={() => made(() => makePreset(making, x.kind, x.id))}><span>{x.name}</span>{x.kind !== 'preset' && <i>{t(x.kind === 'deck' ? 'nwBoard' : 'nwPlan')}</i>}</button></li>)}
+          {!found.length && <li className="wz-new-none">{t('nwNothing')}</li>}
+        </ul>
+      </div>
+    );
+  } else {
+    body = (
+      <>
+        <div className="wz-new-tiles">
+          {TILES.map((tile) => (
+            <div key={tile.id} className="wz-new-cell">
+              <button type="button" className="wz-new-tile" data-new-tile={tile.id} onClick={() => pressTile(tile.id)}>
+                <Art d={tile.art} />
+                <b>{t(tile.word)}</b>
+                <span>{t(tile.line)}</span>
+              </button>
+              {tile.more && (
+                <button type="button" className="wz-new-more" data-new-more={tile.id} aria-expanded={open === tile.id} aria-haspopup="true" aria-label={fill(t('nwPresetsOf'), { name: t(tile.word) })} title={fill(t('nwPresetsOf'), { name: t(tile.word) })}
+                  onClick={() => setOpen((o) => (o === tile.id ? null : tile.id))}>▾</button>
+              )}
+              {open === tile.id && (
+                <ul className="wz-new-list" data-new-list={tile.id}>
+                  {tile.id === 'board'
+                    ? BOARD_KINDS.map((k) => <li key={k.id}><button type="button" data-new-kind={k.id} onClick={() => made(() => makeBoard(making, k.id === 'cards' ? 'cards' : k.id))}>{t(k.word)}</button></li>)
+                    : listOf(tile.id).map((id) => <li key={id}><button type="button" data-new-preset={id} onClick={() => made(() => makePreset(making, 'preset', id))}>{nameOf(id)}</button></li>)}
+                  {tile.id !== 'board' && <li><button type="button" className="wz-new-further" data-new-further={tile.id} onClick={() => toEvery(familyOfTile(tile.id))}>{t('nwMore')}</button></li>}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="wz-new-foot">
+          <button type="button" className="wz-new-link" data-new-import="" onClick={() => { const from = pageInAddress(); closeNew(); navigate('/import', from ? { state: { importFrom: from } } : undefined); }}>
+            <Art d="M14 20V7M9 12l5-5 5 5M6 5V3h16v2M6 23v2h16v-2" size={16} />{t('reorgImportDraft')}
+          </button>
+          {mineCount > 0 && <button type="button" className="wz-new-link" data-new-mine="" onClick={() => setView('mine')}>{t('myPresets')} <span>{mineCount}</span></button>}
+        </div>
+      </>
+    );
+  }
+
+  if (view === 'mine') {
+    return (
+      <PresetPicker title="myPresetNewPage" action="myPresetMakePage" boards="beside" onClose={() => setView('tiles')}
+        onMakeBoard={(preset) => made(() => { const at = where(making); if (at) navigate(routeForEntry(makeBoardFromPreset(preset, at))); })}
+        onUse={(preset) => made(() => { const at = where(making), id = at ? makePageFromPreset(preset, at) : null, page = id ? getJournalEntry(id) : undefined; if (!page) return; if (page.pageType !== 'script') openInText(page.id); navigate(routeForEntry(page)); })}
+        onDoor={() => setView('tiles')} onMakeBuiltIn={(id) => made(() => makePreset(making, 'preset', id))} />
+    );
+  }
+  return createPortal(
+    <div className="wz-new-over" onPointerDown={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) closeNew(); }} onMouseDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()}>
+      <div ref={root} className="wz-new" role="dialog" aria-modal="true" aria-label={t('nwTitle')} data-new-window="" data-view={view} onKeyDown={onKey}>
+        <div className="wz-new-head">
+          {view !== 'tiles' && <button type="button" className="wz-new-link" data-new-back="" onClick={() => setView('tiles')}>‹ {t('nwBack')}</button>}
+          <h2>{t('nwTitle')}</h2>
+          <div className="wz-new-place">
+            <button type="button" data-new-place="" aria-expanded={open === 'place'} aria-haspopup="true" onClick={() => setOpen((o) => (o === 'place' ? null : 'place'))}>{fill(t('nwGoesIn'), { name: placeName })} <span aria-hidden="true">▾</span></button>
+            {open === 'place' && (
+              <ul className="wz-new-list" data-new-places="">
+                {projects.map((p) => <li key={p.id}><button type="button" aria-pressed={p.id === place} onClick={() => { setPlace(p.id); setOpen(null); }}>{p.name || t('reorgUntitled')}</button></li>)}
+                <li><button type="button" aria-pressed={place === null} onClick={() => { setPlace(null); setOpen(null); }}>{t('nwOnItsOwn')}</button></li>
+              </ul>
+            )}
+          </div>
+          {view === 'tiles' && <button type="button" className="wz-new-every-btn" data-new-every="" onClick={() => toEvery(null)}><Art d="M12 4a8 8 0 1 0 .01 0zM18 18l6 6" size={16} />{t('nwEvery')}</button>}
+          <button type="button" className="wz-new-x" aria-label={t('nwClose')} title={t('nwClose')} data-new-close="" onClick={closeNew}>×</button>
+        </div>
+        {body}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+export function NewWindowHost() {
+  const ask = useNewAsk();
+  return ask ? <Window ask={ask} /> : null;
+}
