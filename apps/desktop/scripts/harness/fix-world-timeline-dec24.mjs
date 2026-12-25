@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const J = (v) => JSON.stringify(v);
 const FRAMES = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'world-timeline') : path.join(process.cwd(), 'world-timeline'));
@@ -45,8 +46,10 @@ try {
     const set = async (sel, value) => { await js(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; e.focus(); Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value').set.call(e, ${J(value)}); e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); e.blur(); return null; })()`); await sleep(800); };
     const copy = () => js("(() => { const c = window.wrizoPublish.copy('time', 'text', null); return c ? c.plain : ''; })()");
     const openTools = async () => {
-      if (!(await js("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await js("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700); }
-      await js("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(900);
+      //> if (!(await js("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) { await js("document.querySelector('.wz-sliver-grip')?.click(); null"); await sleep(700); }
+      //> await js("document.getElementById('wz-sliver-tab-parts')?.click(); null"); await sleep(900);
+      // SUPERSEDED (FIX, Dec 25; the Edge: a press on the open menu's own tab shuts it): the menu is opened at its tab by the helper every check uses now; the old line stands above
+      await menuAt(app, 'left', 'parts');
     };
     await app.emulateDpr(1, 1920, 1080);
     await app.goto('/');

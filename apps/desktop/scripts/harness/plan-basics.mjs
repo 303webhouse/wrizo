@@ -26,6 +26,7 @@
 //
 // Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/plan-basics.mjs
 import { withHarness } from '../runtime-verify.mjs';
+import { menuAt } from '../menu-at.mjs';
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 700)}]` : ''}`); };
@@ -98,8 +99,10 @@ async function openPlan(app, id, { plans = null, theme = 'machina' } = {}) {
   await app.waitFor("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-tutor-grip')", { label: 'the page', timeout: 20000 }).catch(() => {});
   await sleep(900);
   const open = await app.evalJs("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'");
-  if (!open) { await press(app, '.wz-tutor-grip'); await sleep(700); }
-  await press(app, '#wz-tutor-tab-plan');
+  //> if (!open) { await press(app, '.wz-tutor-grip'); await sleep(700); }
+  //> await press(app, '#wz-tutor-tab-plan');
+  // SUPERSEDED (FIX, Dec 25; the Edge: a press on the open menu's own tab shuts it): the menu is opened at its tab by the helper every check uses now; the old line stands above
+  await menuAt(app, 'right', 'plan');
   await app.waitFor("!!document.querySelector('[data-back-plan]')", { label: 'the Plan tab', timeout: 10000 }).catch(() => {});
   await sleep(500);
 }
@@ -302,7 +305,9 @@ await withHarness(async (app) => {
   const open1 = await panelOpen();
   await app.key('Tab'); await sleep(500);   // she leaves the name (the rename is kept on blur); Enter blurs it in the product's own handler, but the harness sends the key's second event to the page, which the side panel reads as her writing on and shuts
   const open2 = await panelOpen();
-  if (open2 !== 'true') { await press(app, '.wz-tutor-grip'); await sleep(700); }   // she opens the side panel again (a key outside it shuts it: the Tutor's own rule); the Undo line lives in the Plan, which stays
+  //> if (open2 !== 'true') { await press(app, '.wz-tutor-grip'); await sleep(700); }   // she opens the side panel again (a key outside it shuts it: the Tutor's own rule); the Undo line lives in the Plan, which stays
+  // SUPERSEDED (FIX, Dec 25; the Edge: a press on the open menu's own tab shuts it): the menu is opened at its tab by the helper every check uses now; the old line stands above
+  await menuAt(app, 'right', 'plan');
   const open3 = await panelOpen();
   const renamed = (await app.evalJs(ENTRY((await app.evalJs(ENTRY(p3))).planBoardId))).boxes.find((b) => b.id === rowTwo);
   const barBefore = await app.evalJs("document.querySelector('[data-graft-undo] span')?.textContent || null");

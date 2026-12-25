@@ -148,7 +148,10 @@ for (const [theme, name] of [['machina', 'Machina'], ['plateau', 'Arbor'], ['flu
 
     // the Session, on the rail's Settings
     await press(q('[data-reorg-rail] [data-category="settings"]'), 900);
+    // (FIX, Dec 25: the new menus' pane is only as tall as what it holds and scrolls inside: the fold is brought into view before the press)
+    await ev("document.querySelector('[data-reorg-group=\"session\"]')?.scrollIntoView({ block: 'center' }); null"); await sleep(300);
     if (await ev("document.querySelector('[data-reorg-group=\"session\"] [data-session-fold]')?.getAttribute('aria-expanded') !== 'true'")) await press(q('[data-reorg-group="session"] [data-session-fold]'));
+    await ev("document.querySelector('[data-session-row=\"progress\"]')?.scrollIntoView({ block: 'nearest' }); null"); await sleep(300);
     for (const row of ['tracker', 'timer', 'progress']) {
       const f = await flips(`[data-session-row="${row}"] [role="switch"]`);
       ok(`S1 [${name}] Session, ${row}: the app's switch, on and back`, f.ok, f);
