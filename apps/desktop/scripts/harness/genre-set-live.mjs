@@ -13,6 +13,7 @@
 //
 // Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/genre-set-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+const { menuAt } = await import('../menu-at.mjs');
 import { presser } from './visual-ink/press.mjs';
 
 const checks = [];

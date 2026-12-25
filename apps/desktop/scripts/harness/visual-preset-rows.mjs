@@ -298,6 +298,8 @@ await withHarness(async (app) => {
   //> const d4 = await doors();
   //> ok('A4 Map from the Boards tab: the new Board is New Board\u2019s Map Board, with Randomize Terrain and Draw Terrain waiting and nothing dealt on it', made.length === 1 && meta?.boardKind === 'map' && made[0].strokes.length === 0 && cardsOf(made[0]).length === 0 && sheetsOf(made[0]).length === 0 && d4[0] && d4[1] && shown4, { made: made.length, kind: meta?.boardKind, d4, shown4 });
 
+  // PRESETS-B, Dec 25: A4 above was parked with this helper in it, and A5 below still reads it (the check had stopped short of A5 until now)
+  const doors = () => run(app, "return [!!document.querySelector('[data-beginning=terrain]'), !!document.querySelector('[data-beginning=draw]')];");
   let had = [];
 
   // ---- A5: the same press on a Board of hers that holds something: it is left as it was, and the Map Board is made beside it ----

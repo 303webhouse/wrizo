@@ -26,6 +26,7 @@
 //
 // Run (repo root; the Actions harness):  node apps/desktop/scripts/harness/plan-basics.mjs
 import { withHarness } from '../runtime-verify.mjs';
+const { menuAt } = await import('../menu-at.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  [${String(detail).slice(0, 700)}]` : ''}`); };

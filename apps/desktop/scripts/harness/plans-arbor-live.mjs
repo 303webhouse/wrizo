@@ -12,6 +12,7 @@
 // Every press is a trusted pointer event on a control shown to be reached first. Seeding goes through the app's seams.
 // Run (the Actions harness):  node apps/desktop/scripts/harness/plans-arbor-live.mjs
 import { withHarness } from '../runtime-verify.mjs';
+const { menuAt } = await import('../menu-at.mjs');
 // SUPERSEDED (FIX, Dec 25: the menu review's pieces E and F - Nick's yes; the brief: "New makes a thing... My Presets lives under New"): the Pages pop-out is the one list; its door cards give way to + New,
 // and My Presets is in that window. Each old line is kept verbatim (//>) with its successor.
 import { newMine, newMineDoor, newHasMine, shutNew, seedPreset } from './one-list/doors.mjs';

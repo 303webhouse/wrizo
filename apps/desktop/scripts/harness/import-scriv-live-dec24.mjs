@@ -102,9 +102,14 @@ await withHarness(async (app) => {
   };
   const openDoor = async () => {
     if (await ev("document.documentElement.dataset.theme === 'nomad' && !!document.querySelector('.nomad-here')")) await press('.nomad-here', 900);
-    await press('[data-reorg-rail] [data-category="reorg-projects"]');
-    if (!(await until("!!document.querySelector('[data-import-draft]')", 'the row', 8000))) unreached.push('row');
-    await press('[data-import-draft]');
+    // SUPERSEDED (PRESETS-B, Dec 25: Import a Draft left the Projects list for the New window (the menu review, piece F)). As it stood:
+    //> await press('[data-reorg-rail] [data-category="reorg-projects"]');
+    //> if (!(await until("!!document.querySelector('[data-import-draft]')", 'the row', 8000))) unreached.push('row');
+    //> await press('[data-import-draft]');
+    await press('[data-reorg-rail] [data-category="reorg-docs"]', 900);
+    if (!(await until("!!document.querySelector('[data-onelist] [data-new=window]')", 'the list', 8000))) unreached.push('list');
+    await press('[data-onelist] [data-new="window"]', 700);
+    await press('[data-new-window] [data-new-import]', 700);
     if (!(await until("!!document.querySelector('.import-binder')", 'the picker', 10000))) { unreached.push('picker'); return; }
     await ev(`document.querySelectorAll('.import-binder').forEach((b) => b.toggleAttribute('data-pick-me', b.textContent === 'Harbor Books')); null`);
     await press('[data-pick-me]', 500);

@@ -15,6 +15,7 @@
 //   N8  in Flux the one "?" stands beside that head's +, on its row, and opening it does not move the Page
 //   W1  in Nomad the middle tab shows the word Notes, not the Sources glyph (Nick, Dec 16: a place with no glyph of his stays a word); Plan and Feedback keep theirs
 import { withHarness } from '../runtime-verify.mjs';
+const { menuAt } = await import('../menu-at.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
