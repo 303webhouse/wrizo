@@ -7,6 +7,7 @@
 //   W6  a very large drawing (160,000 points) draws its card, and the Board stands (Fable, 3:29)
 //   W7  Frames opens with the plain rectangle in hand: a drag makes a panel, and pressing it again keeps it (Fable, 3:29)
 //   W8  the Board she was sent to from a Page leaves by Export under that Page's name, not as "Untitled"
+//   W9  a drawing's little picture is not painted again while its card is dragged (Fable, 3:54)
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,7 +21,7 @@ const { menuAt } = await import('../menu-at.mjs');
 
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
-const EXPECTED = 11;
+const EXPECTED = 12;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = (app, code) => { return app.evalJs(code); };   // braced: the seam guard (item141) reads a helper from its own braces
 const one = async (name, fn) => { try { await fn(); } catch (e) { ok(name, false, String((e && e.message) || e).slice(0, 400)); } };
@@ -138,6 +139,13 @@ await withHarness(async (app) => {
     await sleep(2000);
     const got = await js(app, "(() => [...document.querySelectorAll('.board-box')].map((b) => { const c = b.querySelector('[data-sketch-thumb]'); if (!c) return { thumb: false, words: b.textContent.trim().slice(0, 30) }; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, sum = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) { n += 1; sum += (i % (c.width * 4)) + Math.floor(i / (c.width * 4)) * 7; } return { thumb: true, painted: n, mark: sum }; }))()");
     ok('W5: two drawings pinned on a Board each draw their own', got.length === 2 && got.every((g) => g.thumb && g.painted > 30) && got[0].mark !== got[1].mark, got);
+    // a red corner on the first picture: a repaint would wipe it
+    const at = await js(app, "(() => { const c = document.querySelector('[data-sketch-thumb]'); const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#ff0000'; x.fillRect(0, 0, 4, 4); const r = c.closest('.board-box').getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + 14) }; })()");
+    await app.mouseMove(at.x, at.y); await app.mouseDown(at.x, at.y);
+    for (let i = 1; i <= 8; i++) { await app.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x + i * 8, y: at.y + i * 6, button: 'left', buttons: 1 }); await sleep(60); }
+    await app.mouseUp(at.x + 64, at.y + 48); await sleep(1200);
+    const after = await js(app, "(() => { const c = document.querySelector('[data-sketch-thumb]'); const p = c.getContext('2d').getImageData(1, 1, 1, 1).data; const r = c.closest('.board-box').getBoundingClientRect(); return { red: p[0] > 200 && p[1] < 60 && p[3] > 200, moved: Math.round(r.left + r.width / 2) }; })()");
+    ok("W9: a drawing's little picture is not painted again while its card is dragged", after.red && after.moved - at.x > 30, { ...after, from: at.x });
   });
 
   await one('W6', async () => {

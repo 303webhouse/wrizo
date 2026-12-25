@@ -86,7 +86,7 @@ export function BoardInkBox({ box, pageWidthPx }: { box: Box; pageWidthPx: numbe
 }
 
 /** A pin whose Page is a drawing and no words says which drawing: the drawing itself, made small (MOBILE-B's walk, 8: two cards both read "A sketch") */
-function SketchThumb({ strokes }: { strokes: Stroke[] }) {
+function SketchThumb({ strokes, at }: { strokes: Stroke[]; /** the Page's last change: her Page is handed out as a fresh copy at every drawing of the Board, so the picture hangs on this */ at: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current, ctx = canvas?.getContext('2d');
@@ -100,7 +100,7 @@ function SketchThumb({ strokes }: { strokes: Stroke[] }) {
     const paint = () => { ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (3 - x0 * sheet * k), dpr * (3 - y0 * sheet * k)); ctx.clearRect(x0 * sheet - 3 / k, y0 * sheet - 3 / k, w / k, h / k); for (const s of strokes) renderStroke(ctx, s, sheet, inkColor(), s.eraser ? strokeWidth(s) : Math.max(strokeWidth(s), 1.2 / k), darkSheetInk(canvas)); };
     paint();
     return onBrushes(paint);
-  }, [strokes]);
+  }, [at]);   // eslint-disable-line react-hooks/exhaustive-deps
   return <canvas ref={ref} aria-hidden="true" className="board-pin-sketch" data-sketch-thumb="" />;
 }
 
@@ -146,7 +146,7 @@ export function BoardPinBox({ box }: { box: Box }) {
       <div className="board-pin-badge">{lex('board')} pin</div>
       <div className="board-pin-title">{title}</div>
       {excerpt && <div className="board-pin-excerpt">{excerpt}</div>}
-      {!rawTitle && !excerpt && hasInk && <SketchThumb strokes={entry.strokes ?? []} />}
+      {!rawTitle && !excerpt && hasInk && <SketchThumb strokes={entry.strokes ?? []} at={entry.updatedAt} />}
     </div>
   );
 }
