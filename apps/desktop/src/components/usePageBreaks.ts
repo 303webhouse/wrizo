@@ -14,7 +14,7 @@
 // and foot leave; a blank line is the file's paragraph gap; the file's headings stand over their Sections; Sections that print alike flow on, one that differs starts a new page [usePageBreaks §2]
 import { useEffect, type RefObject } from 'react';
 import { pageAt, wouldTurn, setPageBreaks, clearPageBreaks, getPageBreaks, paginate, paragraphUnits, walkRun, type LineUnit, type RunPart } from '../store/pageBreaks';
-import { LAID_KEPT, LetterPage, forgetLaid, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
+import { LAID_KEPT, LetterPage, PT_PX, chainKey, cleanCaret, cleanText, docRun, dressKey, dressOf, familyOf, laidKept, layText, liveChain, type DocPart, type Laid } from '../store/pageMeasure';
 import { PARA_GAP_PT, WORD_FACE, WORD_MARGIN_TWIPS, headingPoints, pageBody, standsAt } from '../store/pageGeometry';
 import { LETTER_IN_BASE } from '../store/pageScale';
 import { mapShape } from '../store/figureOut';
@@ -378,20 +378,6 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
     mo.observe(scroll, { childList: true, subtree: true, characterData: true });
     const ro = new ResizeObserver(onResize);
     ro.observe(scroll);
-    // a face that arrives after the breaks were measured (a cold start: they fell letters off until the Page was opened again; Fable, Dec 25): everything kept is forgotten and the walk runs again
-    let faceT = 0;
-    // only for a face her Page wears (Fable, 12:34): the typeface list loads eleven at once, and a long draft is not walked again for those
-    const names = (s: string): string[] => s.split(',').map((x) => x.trim().replace(/^["']|["']$/g, '').toLowerCase()).filter((x) => x && !['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui'].includes(x) && !x.startsWith('var('));
-    const onFace = (e: Event) => {
-      const hers = new Set<string>();
-      if (page) for (const n of names(page.family)) hers.add(n);
-      for (const p of id ? docRun(id).parts : []) for (const n of names(familyOf(p.face))) hers.add(n);
-      const landed = (e as FontFaceSetLoadEvent).fontfaces;
-      if (landed && !landed.some((f) => names(f.family).some((n) => hers.has(n)))) return;
-      clearTimeout(faceT);
-      faceT = window.setTimeout(() => { if (dead) return; forgetLaid(); page?.destroy(); page = null; clear.at = -1; settle(); }, PAUSE_MS);
-    };
-    document.fonts?.addEventListener('loadingdone', onFace);
     // a head, a foot or a number moves no line on screen, so no observer above sees it: the Page's dress says when its settings change
     const unsubscribe = subscribePageDress(onChange);
     // the chain's own attributes (the zoom, the dress on the page, the face and size on the editor), never the attributes inside the text
@@ -439,8 +425,6 @@ export function usePageBreaks(scrollRef: RefObject<HTMLElement | null>, pageId: 
       scroll.removeEventListener('compositionend', onCompose, true);
       scroll.removeEventListener('scroll', onScroll);
       clearTimeout(scrollT);
-      document.fonts?.removeEventListener('loadingdone', onFace);
-      clearTimeout(faceT);
       document.removeEventListener('selectionchange', onSel);
       cancelAnimationFrame(firstRaf); clearTimeout(first); clearTimeout(pauseT); clearTimeout(sliceT); clearTimeout(selT); clearTimeout(marksT); cancelAnimationFrame(raf); clearTimeout(afterT);
       clearMarks(editor());
