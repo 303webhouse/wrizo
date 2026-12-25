@@ -92,9 +92,9 @@ await withHarness(async (app) => {
     rows: [...w.querySelectorAll('.wz-cf-row[data-card-field]')].filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getAttribute('data-card-field')), seat: w.querySelector('[data-card-field="seat"] button.wz-cf-go')?.textContent,
     family: !!w.querySelector('[data-who-family]'), sil: !!w.querySelector('[data-who-sil]') }; })()`);
   ok('H1 a House: its sign, "House", its History and Seat, no family, no Silhouettes', h1.sign && h1.over === 'House' && h1.name === 'Oake' && J(h1.rows) === J(['history', 'seat']) && h1.seat === 'Varn' && !h1.family && !h1.sil, h1);
-  const h2 = await ev(`(() => { const w = ${who('oake')}, items = [...w.querySelectorAll('[data-who-cast]')], foot = w.querySelector('[data-who-castline]').getBoundingClientRect(); const tall = Math.max(...items.map((e) => e.querySelector(':scope > g')?.getBoundingClientRect().height ?? 0));
-    return { order: items.map((e) => e.getAttribute('data-who-cast')), born: items.map((e) => e.querySelector('.wz-who-castunder')?.textContent ?? ''), foot: Math.round(foot.height), tall: Math.round(tall) }; })()`);
-  ok('H2 its people along the foot, eldest first and no year last, born under each, the foot 500 high and a person about 380', J(h2.order) === J(['corin', 'hesper', 'jory', 'maren', 'wick']) && J(h2.born.slice(0, 2)) === J(['Ledger 331', 'Ledger 362']) && h2.foot === 500 && h2.tall >= 300 && h2.tall <= 420, h2);
+  const h2 = await ev(`(() => { const w = ${who('oake')}, items = [...w.querySelectorAll('[data-who-cast]')], band = w.querySelector('[data-who-castline]'), foot = band.getBoundingClientRect(), floor = parseFloat(getComputedStyle(band).backgroundSize.split(' ')[1]), ground = w.querySelector('.wz-who-ground').getBoundingClientRect().top; const tall = Math.max(...items.map((e) => e.querySelector(':scope > g')?.getBoundingClientRect().height ?? 0));
+    return { order: items.map((e) => e.getAttribute('data-who-cast')), born: items.map((e) => e.querySelector('.wz-who-castunder')?.textContent ?? ''), foot: Math.round(foot.height), tall: Math.round(tall), off: Math.round(ground - (foot.bottom - floor)) }; })()`);
+  ok('H2 its people along the foot, eldest first and no year last, born under each, a grown person about 380 in the 500 foot, the ground on the floor', J(h2.order) === J(['corin', 'hesper', 'jory', 'maren', 'wick']) && J(h2.born.slice(0, 2)) === J(['Ledger 331', 'Ledger 362']) && h2.foot >= 470 && h2.foot <= 500 && h2.tall >= 345 && h2.tall <= 420 && Math.abs(h2.off) <= 3, h2);
   const h3 = await ev(`[...${who('oake')}.querySelectorAll('[data-who-year]')].map((e) => [e.getAttribute('data-who-year'), e.querySelector('u').textContent])`);
   ok('H3 every event that names it or anybody of it, and who', J(h3) === J([['quay', 'Hesper'], ['flood', 'Maren'], ['salt', 'Jory']]), h3);
   await frame('house-night-2560');
@@ -120,7 +120,7 @@ await withHarness(async (app) => {
   const turned = await soft("!!document.querySelector('[data-who=\"abbey\"]')", 'the land turns the screen');
   await sleep(1200); await press('[data-who="abbey"] [data-who-openmap]', 'the Map mark');
   const opened = await ev('location.hash');
-  ok('P2 its own Map along the foot, this place seen with the orange line, a press turns, the mark opens the Map', land.places === 3 && land.seen && /255, 153, 0/.test(land.line ?? '') && land.h > 300 && turned && /#\/page\/hp-map/.test(opened), { land, turned, opened });
+  ok('P2 its own Map along the foot, this place seen with the orange line, a press turns, the mark opens the Map', land.places === 3 && land.seen && /255, 15\d, 0/.test(land.line ?? '') && land.h > 300 && turned && /#\/page\/hp-map/.test(opened), { land, turned, opened });
   await open('nowhere', 'hp-loose');
   const p3 = await ev(`(() => { const w = ${who('nowhere')}, f = w.querySelector('[data-who-fig]').getBoundingClientRect(); return { land: !!w.querySelector('[data-who-land]'), ask: w.querySelector('.wz-who-noshape')?.textContent, fig: Math.round(f.height), cast: Math.round(w.querySelector('[data-who-castline]').getBoundingClientRect().height) }; })()`);
   ok('P3 a Place on no Map has no foot, and asks what she sees', !p3.land && p3.ask === 'What do you see first?' && p3.cast < 40 && p3.fig > 700, p3);

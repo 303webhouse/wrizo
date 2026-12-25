@@ -346,7 +346,7 @@ export default function CharacterScreen({ boardId, cardId, onTurn, onBack, besid
       <section className={`wz-who-cast${tray ? ' tray' : ''}`} ref={footRef} data-who-castline="">
         {tray ? <div className="wz-dice-tray wz-who-tray" data-dice-tray=""><Suspense fallback={null}><PeopleTray t={t} active onShut={() => setTray(false)} keep={keep} /></Suspense></div>
           : kind === 'place' ? <LandFoot boxes={boxes} title={place.board.text ?? ''} cardId={cardId} openLabel={t('boardKindMap')} onTurn={(c) => turn(c)} onOpenMap={() => { const to = getJournalEntry(boardId); if (to) leave(to); }} />
-          : kind === 'house' ? <CastLine cast={members.map((m) => m.row)} on="" w={foot.w} h={foot.h} big={big} names={stage.names[at] + (beside ? 0 : big ? 26 : 18)} name={stage.name[at]} quiet={!!beside} largest={0.62} under={beside ? undefined : born}
+          : kind === 'house' ? <CastLine cast={members.map((m) => m.row)} on="" w={foot.w} h={foot.h} big={big} names={beside ? stage.names[at] : big ? 66 : 44} name={beside ? stage.name[at] : big ? 18 : 13} quiet={!!beside} largest={0.74} spread={big ? 240 : 120} under={beside ? undefined : born}
             onTurn={(c) => { const m = members.find((x) => x.row.card === c); turn(c, m?.boardId ?? boardId); }} />
           : <CastLine cast={cast} on={cardId} w={foot.w} h={foot.h} big={big} names={stage.names[at]} name={stage.name[at]} quiet={!!beside} onTurn={turn} />}
       </section>
