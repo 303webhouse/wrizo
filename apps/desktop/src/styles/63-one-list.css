@@ -5,6 +5,11 @@
 :root .desk-frame-stage--prose > .desk-frame-cascade-anchor > .wz-cascade-panel[data-category]:has(> .wz-onelist):not([data-visible='false']){
   width:min(560px, 86vw, var(--wz-rail-room, 560px)); max-width:min(560px, 86vw, var(--wz-rail-room, 560px)); min-width:min(360px, 86vw); position:relative;
 }
+/* above 1600 the page never moves for a menu (Fable, Dec 25): the list may be as narrow as 320 */
+@media (min-width:1601px){
+  :root .wz-cascade-panel[data-category]:has(> .wz-onelist):not([data-visible='false']),
+  :root .desk-frame-stage--prose > .desk-frame-cascade-anchor > .wz-cascade-panel[data-category]:has(> .wz-onelist):not([data-visible='false']){ min-width:min(320px, 86vw); }
+}
 /* the head is the × alone, at the top right, at the size and place it has in Settings, with a 36 px press: no line, no stub (Fable, 4:05 am) */
 :root:root:root:root .wz-cascade-panel[data-category]:has(> .wz-onelist) > .wz-cascade-panel-head{ position:absolute; top:4px; right:4px; z-index:4; margin:0; padding:0; border:0; background:none; }
 .wz-cascade-panel:has(> .wz-onelist) > .wz-cascade-panel-head > :not(.wz-cascade-dock-btn){ display:none; }

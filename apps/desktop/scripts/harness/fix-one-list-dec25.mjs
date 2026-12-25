@@ -12,6 +12,7 @@
 //   L10  Nomad keeps its own pop-out
 //   L11  from Pages, a press on the rail's Projects door shows Projects (the list never keeps the first door's tab)
 //   L12  the Project's ⋯ sorts its Pages: by Name (A to Z) and by Words (most first); Last Change brings the newest back to the top
+//   L13  Box Settings from her Project's ⋯: the letters she sets stand on the rail's box, and still do after a reload
 import { withHarness } from '../runtime-verify.mjs';
 
 const checks = [];
@@ -148,6 +149,18 @@ try {
     ok('L9 a press on the count under the Page opens Settings at its Session fold', door && fold, { door, fold, ...hit });
     await shut();
 
+    await open('machina');
+    await press(RAIL('reorg-docs'), 900);
+    await click('[data-onelist] .wz-one-project [data-row-more]', 400);
+    await js("(() => { [...document.querySelectorAll('.wz-ctx .wz-ctx-item')].find((x) => x.textContent.trim() === 'Box Settings')?.click(); return null; })()"); await sleep(600);
+    await js("(() => { const i = document.querySelector('[data-onelist] [data-box-letters]'); i?.focus(); i?.select(); return null; })()");
+    await app.typeKeys('qz'); await sleep(2500);
+    const RAILBOX = "document.querySelector('[data-reorg-rail] [data-reorg-where] .wz-reorg-box')?.textContent.trim() ?? null";
+    const set = await js(RAILBOX);
+    await open('machina');
+    const kept = await js(RAILBOX);
+    ok('L13 Box Settings from her Project\'s ⋯: the letters stand on the rail\'s box, and still do after a reload', set === 'QZ' && kept === 'QZ', { set, kept });
+
     await open('nomad');
     await click(RAIL('reorg-docs'), 1500);   // (Nomad's rail: the door is asked, wherever its sky draws it)
     const nomad = await js("({ worn: document.documentElement.getAttribute('data-theme'), list: !!document.querySelector('[data-onelist]'), recent: !!document.querySelector('[data-reorg-group=\"recent\"]'), open: document.querySelector('.wz-cascade-panel')?.getAttribute('data-category') ?? null, doors: [...document.querySelectorAll('[data-reorg-rail] [data-category]')].map((b) => b.getAttribute('data-category')).join() })");
@@ -155,7 +168,7 @@ try {
   });
 } catch (e) { console.log('HARNESS ERROR ' + ((e && e.stack) || e)); ok('the walk finished', false, String((e && e.message) || e)); }
 
-const EXPECTED = 12;
+const EXPECTED = 13;
 const bad = checks.filter((c) => !c).length;
 console.log(!bad && checks.length === EXPECTED ? `\nFIX-ONE-LIST VERIFY: PASS (${checks.length} checks)` : `\nFIX-ONE-LIST VERIFY: FAIL - ${bad}/${checks.length} failed (of ${EXPECTED})`);
 process.exit(!bad && checks.length === EXPECTED ? 0 : 1);
