@@ -46,13 +46,14 @@ await withHarness(async (app) => {
     await app.waitFor(script ? "!!document.querySelector('.script-sheet .script-el')" : "!!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 15000 }).catch(() => {});
     await sleep(900);
   };
-  // press the button, then wait for one finished file whose size holds across two reads
-  const download = async (sel) => {
+  // press the button, then wait for one finished file whose size holds across two reads (`then`: a second press inside what the first opened; `door`: what opens it, else the Page's Publish)
+  const download = async (sel, then, door) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'script-download-'));
     await app.enableDownloads(dir);
-    const tab = await press('[data-mode-key="publish"]');
+    const tab = door ? await door() : await press('[data-mode-key="publish"]');
     await app.waitFor(`!!document.querySelector(${q(sel)})`, { label: sel, timeout: 6000 }).catch(() => {});
-    const pressed = tab && await press(sel);
+    let pressed = tab && await press(sel);
+    if (pressed && then) { await app.waitFor(`!!document.querySelector(${q(then)})`, { label: then, timeout: 6000 }).catch(() => {}); pressed = await press(then); }
     const deadline = Date.now() + 9000;
     while (pressed && Date.now() < deadline) {
       await sleep(80);
@@ -101,14 +102,18 @@ await withHarness(async (app) => {
 
   // ---- SCREENPLAY (opened on the unnamed act, so nothing about the open page helps)
   await openPage('a2', true);
-  const f = await download('.publish-download-binder');
+  // SUPERSEDED (EXPORT, Dec 25: a screenplay's Publish opens the Export window and the old box with its "Download Folder" is gone (Fable accepted it, Dec 25). Her whole script goes out from
+  // the window as one file, Fountain: the same order, names and words are asked of it). As they stood:
+  //> const f = await download('.publish-download-binder');
+  //> ok('D6: the file is named for the Doc', f.name === 'Feature.md', { name: f.name });
+  const f = await download('[data-export-way="fountain"] .wz-export-pick', '[data-export-go]');
   ok('D1: the acts come out in the writer\'s order (Three, One, Two), not creation order', inOrder(f.text, ['INT. ROOF - DAWN', 'INT. KITCHEN - DAY', 'EXT. STREET - NIGHT']), { pressed: f.pressed, name: f.name, at: ['INT. ROOF - DAWN', 'INT. KITCHEN - DAY', 'EXT. STREET - NIGHT'].map((s) => f.text.indexOf(s)) });
   ok('D2: a named act is headed by its name', headings(f.text).includes('# Act Three') && headings(f.text).includes('# Act One'), { headings: headings(f.text) });
   const slugs = ['INT. ROOF - DAWN', 'INT. KITCHEN - DAY', 'EXT. STREET - NIGHT'].map((s) => count(f.text, s));
   ok('D3: each slugline appears exactly once', slugs.every((n) => n === 1), { slugs });
   ok('D4: an unnamed act gets no invented heading', JSON.stringify(headings(f.text)) === JSON.stringify(['# Act Three', '# Act One']) && !f.text.includes('Untitled'), { headings: headings(f.text) });
   ok('D5: every word of every act is in the file', ['INT. ROOF - DAWN', 'It ends.', 'INT. KITCHEN - DAY', 'Mara waits.', 'EXT. STREET - NIGHT', 'Rain falls.'].every((s) => f.text.includes(s)), { len: f.text.length });
-  ok('D6: the file is named for the Doc', f.name === 'Feature.md', { name: f.name });
+  ok('D6 [successor]: the file is named for the Doc, and is Fountain', f.name === 'Feature.fountain', { name: f.name });
 
   // ---- PROSE
   await openPage('e1', false);
@@ -122,8 +127,18 @@ await withHarness(async (app) => {
 
   // ---- EVERYTHING
   await openPage('a2', true);
-  const all = await download('.publish-download-everything');
-  ok('E1 (control): the Everything backup is unchanged: creation order, first line as heading', inOrder(all.text, ['# INT. KITCHEN - DAY', '# EXT. STREET - NIGHT', '# INT. ROOF - DAWN']), { pressed: all.pressed, name: all.name, headings: headings(all.text).slice(0, 10) });
+  // SUPERSEDED (EXPORT, Dec 25: the old publish box is gone with its "Download Everything". Its one door is Settings > Your Account, and it writes a .zip whose words are stored as they are). As they stood:
+  //> const all = await download('.publish-download-everything');
+  //> ok('E1 (control): the Everything backup is unchanged: creation order, first line as heading', inOrder(all.text, ['# INT. KITCHEN - DAY', '# EXT. STREET - NIGHT', '# INT. ROOF - DAWN']), { pressed: all.pressed, name: all.name, headings: headings(all.text).slice(0, 10) });
+  const all = await download('button[data-download-everything]', null, async () => {
+    // she is signed in here, so the button asks the server for the account's copy first; this harness has no server, and that one answer is stood in (as download-last-words.mjs does)
+    await app.evalJs("(() => { const real = window.fetch.bind(window); window.fetch = (u, o) => (String(u).includes('/api/account/export') ? Promise.resolve(new Response(JSON.stringify({ tables: {} }), { status: 200, headers: { 'Content-Type': 'application/json' } })) : real(u, o)); return true; })()");
+    const opened = await press('[data-reorg-rail] [data-category="settings"]');
+    await sleep(900);
+    if (opened && !(await app.evalJs("!!document.querySelector('[data-account]')"))) { await press('[data-account-fold]'); await sleep(400); }
+    return opened;
+  });
+  ok('E1 [successor, Dec 25] (control): the Everything backup, from Settings, is one .zip with every act in it: creation order, first line as heading', /\.zip$/.test(all.name || '') && inOrder(all.text, ['# INT. KITCHEN - DAY', '# EXT. STREET - NIGHT', '# INT. ROOF - DAWN']), { pressed: all.pressed, name: all.name, headings: headings(all.text).slice(0, 10) });
   return checks;
 });
 

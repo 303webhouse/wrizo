@@ -185,7 +185,9 @@ try {
     await open('nomad');
     await click(RAIL('reorg-docs'), 1500);   // (Nomad's rail: the door is asked, wherever its sky draws it)
     const nomad = await js("({ worn: document.documentElement.getAttribute('data-theme'), list: !!document.querySelector('[data-onelist]'), recent: !!document.querySelector('[data-reorg-group=\"recent\"]'), open: document.querySelector('.wz-cascade-panel')?.getAttribute('data-category') ?? null, doors: [...document.querySelectorAll('[data-reorg-rail] [data-category]')].map((b) => b.getAttribute('data-category')).join() })");
-    ok('L10 Nomad keeps its own pop-out', nomad.worn === 'nomad' && !nomad.list && nomad.recent, nomad);
+    // PARKED, NOT DELETED (Fable, Dec 25, 7:19 am: Nomad has the common doors and menus; its old look is ?land=0). It stood as
+    //> ok('L10 Nomad keeps its own pop-out', nomad.worn === 'nomad' && !nomad.list && nomad.recent, nomad);
+    ok('L10b [successor] Nomad opens the one list too', nomad.worn === 'nomad' && nomad.list && !nomad.recent, nomad);
   });
 } catch (e) { console.log('HARNESS ERROR ' + ((e && e.stack) || e)); ok('the walk finished', false, String((e && e.message) || e)); }
 

@@ -44,7 +44,7 @@ await withHarness(async (app) => {
   const boot = async ({ noAi = false, theme = 'machina' } = {}) => {
     await app.emulateDpr(1, 1366, 768);
     await app.goto('/');
-    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50');" + (noAi ? " localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ noAi: { on: true, at: '2026-04-01T00:00:00.000Z' } }));" : '') + ' null');
+    await ev("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('wrizo-first-run-complete','1'); localStorage.setItem('wrizo-first-run-done','1'); localStorage.setItem('wrizo-splash-hold','50');" + (noAi ? " localStorage.setItem('wrizo-reorg-prefs', JSON.stringify({ noAi: { on: true, at: '2026-04-01T00:00:00.000Z' } }));" : '') + ' Storage.prototype.setItem = () => {}; null');   // the page being left writes nothing more: N10's No AI came back in N11, and with it on there is no From My Notes (NOMAD, Dec 25)
     await app.reload();
     await app.waitFor("typeof window.wrizoCreateJournalPage === 'function' && !!window.wrizoTheme", { label: 'the seams', timeout: 20000 });
     await ev("(() => { window.wrizoCreateJournalPage({ id: 'me-loose', text: 'A loose page', createdAt: '2026-04-01T00:00:00.000Z', source: 'page', origin: 'loose' }); window.wrizoFlushNow(); window.wrizoTheme.set(" + J(theme) + "); localStorage.setItem('wrizo-mode-page-me-loose', 'drafting'); history.replaceState(null, '', '/?reorg=1&arbor2=0&flux3=0&plans=1" + (theme === 'nomad' ? '&nomad=1' : '') + "#/page/me-loose'); return null; })()");

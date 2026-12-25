@@ -11,6 +11,7 @@
 //   ST9  Arbor, Flux, Nomad and 1366×768: every number, heading and page stands on screen
 //   ST0  every page opened and every control was reached by a real pointer
 // Run: node scripts/harness/script-scenes-tab-dec23.mjs (from apps/desktop, after pnpm build:web)
+import { menuAt } from '../menu-at.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -57,8 +58,10 @@ await withHarness(async (app) => {
       foot: [...document.querySelectorAll('.wz-sliver [data-scenes-foot] button')].map((b) => b.textContent.replace(/\\s+/g, ' ').trim()), plus: !!document.querySelector('.wz-sliver [data-scenes-foot] [data-doc-menu-item=special]') }; })()`);
   const door = () => ev("(() => { const g = document.querySelector('.wz-sliver-grip'); const r = g && g.getBoundingClientRect(); return r && r.width > 0 && getComputedStyle(g).visibility !== 'hidden' ? '.wz-sliver-grip' : '.nomad-door[data-side=\"left\"]'; })()");
   const scenesTab = async () => {
-    if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
-    await press('#wz-sliver-tab-parts', 900);
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the way into a side menu is the Edge now; a press on the open menu's own icon shuts it). It stood as
+    //> if (await ev("document.querySelector('.wz-sliver')?.getAttribute('data-open') !== 'true'")) await press(await door(), 900);
+    //> await press('#wz-sliver-tab-parts', 900);
+    await menuAt(app, 'left', 'parts'); void door;
     for (let k = 0; k < 4 && await ev("[...document.querySelectorAll('.wz-sliver [data-scene-fold][aria-expanded=\"false\"]')].some((e) => e.getClientRects().length)"); k += 1) await press('.wz-sliver [data-scene-fold][aria-expanded="false"]', 500);
   };
   const fresh = async () => {

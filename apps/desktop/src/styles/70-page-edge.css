@@ -73,6 +73,21 @@
 :root:not(#_):not(#_) .wz-pgedge-head[data-bare]{ position:relative; z-index:1; height:0; min-height:0; padding:0; }
 :root:not(#_):not(#_) .wz-pgedge-word{ margin:0; font-family:var(--pe-face); font-size:22px; font-weight:500; line-height:36px; letter-spacing:0; text-transform:none; color:var(--text-hi); }
 :root:not(#_):not(#_) .wz-pgedge-tools{ display:flex; align-items:center; gap:4px; }
+/* SEARCH, FIND AND REPLACE AND TAGS lie in this menu too (Find or Do opens them; Fable, Dec 25: they stood there with no sheet under them, the × over the field): the sheet, the head, the letters and the left line of the other
+   menus. Their own "‹ Close" goes: the × and the icons leave them. */
+:root:not(#_):not(#_) [data-edge] .wz-tutor-panel > .reorg-search{ --pe-in:26px; background:var(--pe-menu); font-family:var(--pe-face); }
+:root:not(#_):not(#_) [data-edge] .reorg-search > .reorg-search-top{ display:block; box-sizing:border-box; min-height:calc(var(--pe-head-top) + 44px); padding:var(--pe-head-top) 62px 8px var(--pe-in); }
+:root:not(#_):not(#_) [data-edge] .reorg-search .reorg-search-back{ display:none; }
+:root:not(#_):not(#_) [data-edge] .reorg-search .reorg-search-title{ font-family:var(--pe-face); font-size:22px; font-weight:500; line-height:36px; letter-spacing:0; text-transform:none; color:var(--text-hi); }
+:root:not(#_):not(#_) [data-edge] .reorg-search > .reorg-search-field{ margin-inline:var(--pe-in); }
+:root:not(#_):not(#_) [data-edge] .reorg-search > :is(.reorg-search-scopes, .reorg-replace, .reorg-search-body){ padding-inline:var(--pe-in); }
+:root:not(#_):not(#_) [data-edge] .reorg-search .reorg-search-scopes > button{ font-family:var(--pe-face); font-size:14px; letter-spacing:0; text-transform:none; white-space:nowrap; }
+:root:not(#_):not(#_)[data-theme='flux'] [data-edge] .reorg-search > .reorg-search-scopes{ gap:8px; }
+:root:not(#_):not(#_)[data-theme='flux'] [data-edge] .reorg-search .reorg-search-scopes > button{ font-size:13px; }
+:root:not(#_):not(#_) [data-edge] .reorg-search .reorg-replace :is(.reorg-replace-box, .reorg-search-field, .reorg-replace-acts, .reorg-replace-said){ margin-inline:0; padding-inline:0; }
+:root:not(#_):not(#_) [data-edge] .reorg-search .reorg-replace .reorg-search-field{ padding-inline:10px; }
+:root:not(#_):not(#_) [data-edge] .reorg-search .reorg-replace-line[aria-expanded='true']{ display:none; }   /* the head says it */
+@media (max-width:1599px){ :root:not(#_):not(#_) [data-edge] .wz-tutor-panel > .reorg-search{ --pe-in:18px; } }
 @media (max-width:1599px){ :root:not(#_):not(#_) [data-edge]{ --pe-head-top:14px; } :root:not(#_):not(#_) .wz-pgedge-head{ padding-left:18px; } }
 @media (pointer:coarse){ :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']{ width:44px; } :root:not(#_):not(#_) [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']{ width:44px; height:44px; } }
 

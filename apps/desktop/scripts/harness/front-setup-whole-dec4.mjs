@@ -7,11 +7,13 @@
 //   S2  Wide is pressed with a real pointer, and the Page saves it
 //   S3  Machina, wider than 1366: no Form's name is cut short (at 1366 a screenplay's desk is 163 px; printed, not counted)
 //   (parked) S4    a screenplay's page stays where it was when the menu opens, and the menu lies over neither it nor the rail
-//   S4-B a screenplay's page keeps its right edge and top when the menu opens, and the menu lies over neither it nor the rail
+//   (parked) S4-B    the same page, with the menu over neither it nor the rail
+//   S4-C a screenplay's page keeps its right edge and top when the menu opens; past the rail, or on a laptop over it: the upper one while open, whole, and the rail whole again when it shuts
 //  The press scrolls up and down only: a writer cannot scroll a menu sideways, so a control past its side is not reached
 //   B1  Machina: no darker strip is drawn along the bottom of the window, and the window does not scroll (a screenplay, a prose Page, a Board)
 // Run (repo root; the Actions harness): node apps/desktop/scripts/harness/front-setup-whole-dec4.mjs
 // READS BOTH ROOMS (Fable, Dec 4: the harness pins Arbor's and Machina's room to night; this file runs whole by night, then whole by day, each read back).
+import { UPPER, RAIL_WHOLE } from '../menu-over-rail.mjs';
 import { bothRooms } from './helpers/both-rooms.mjs';
 await bothRooms(import.meta.url);
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
@@ -117,8 +119,11 @@ try { await withHarness(async (app) => {
         const eight = await ev("[...document.querySelectorAll('.wz-sliver [data-script-element] .wz-element-name')].map((e) => [e.textContent.trim(), e.scrollWidth > e.clientWidth + 1])");
         ok(`S3-E [successor] [${tag}]: a screenplay's menu holds its eight kinds of line, none cut short, and no Form`, eight.length === 8 && eight.every(([, cut]) => !cut) && s.names === 0, J({ eight, forms: s.names }));
       }
-      ok(`S4-B [successor] [${tag}]: the page's right edge and top stay where they were, and the menu lies over neither it nor the rail`, !!shut.col && !!s.col && Math.abs(shut.col[2] - s.col[2]) <= 1 && Math.abs(shut.col[1] - s.col[1]) <= 1 && !!s.panel && s.panel[2] <= s.col[0] + 1 && !!s.rail && s.panel[0] >= s.rail[2], J({ shut: shut.col, open: s.col, panel: s.panel, rail: s.rail }));
-      if (w === 1366) parked.push({ name: `PARKED (was "S4 [${tag}]: the page stays where it was ...") - the page now gives the menu its room; live successor: S4-B`, pass: !!shut.col && !!s.col && J(shut.col) !== J(s.col) });
+      // PARKED, NOT DELETED (Fable, Dec 25, 9:09 am: at 1366 a script's Front menu lies over the rail while it is open, and that is meant: Nick, Nov 25). It stood as
+      //> ok(`S4-B [successor] [${tag}]: the page's right edge and top stay where they were, and the menu lies over neither it nor the rail`, !!shut.col && !!s.col && Math.abs(shut.col[2] - s.col[2]) <= 1 && Math.abs(shut.col[1] - s.col[1]) <= 1 && !!s.panel && s.panel[2] <= s.col[0] + 1 && !!s.rail && s.panel[0] >= s.rail[2], J({ shut: shut.col, open: s.col, panel: s.panel, rail: s.rail }));
+      const up = await ev(UPPER); await press("document.querySelector('.wz-sliver-grip')", 'the Front grip, to shut'); await sleep(500); const back = await ev(RAIL_WHOLE);
+      ok(`S4-C [successor] [${tag}]: the page's right edge and top stay where they were and the menu lies not over it; it stands past the rail, or on a laptop over it: the upper one, whole, and the rail whole again when it shuts`, !!shut.col && !!s.col && Math.abs(shut.col[2] - s.col[2]) <= 1 && Math.abs(shut.col[1] - s.col[1]) <= 1 && !!s.panel && s.panel[2] <= s.col[0] + 1 && !!up && (w >= 1600 ? !up.over : !up.over || up.upper) && up.whole && back.ok, J({ shut: shut.col, open: s.col, panel: s.panel, up, back }));
+      if (w === 1366) parked.push({ name: `PARKED (was "S4 [${tag}]: the page stays where it was ...") - the page now gives the menu its room; live successor: S4-C`, pass: !!shut.col && !!s.col && J(shut.col) !== J(s.col) });
       continue;
     }
     await menuAt(app, 'left', 'text', 700); await press("document.querySelector('[data-text-fold=\"pagesetup\"]')", 'the Page Setup fold');

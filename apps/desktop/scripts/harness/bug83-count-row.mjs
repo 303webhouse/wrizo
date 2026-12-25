@@ -41,7 +41,7 @@ await withHarness(async (app) => {
     // the box: 'span' = the whole label (today's reader); 'words' = the word count's own text node only (ROW-*-C, Nov 20: the label now carries " · " and the
     // page count after the words, in the count's own colour by design, so the whole span is no longer one colour)
     const read = async (label, box = 'span') => {
-      const info = await app.evalJs(`(() => { const s = document.querySelector(${JSON.stringify(LABEL)}); if (!s) return null; const tn = [...s.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+      const info = await app.evalJs(`(() => { const s = document.querySelector(${JSON.stringify(LABEL)}); if (!s) return null; const tn = [...(s.querySelector('[data-session-door]') ?? s).childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());   // (FIX, Dec 25: the count is a door to the Session now, so its words stand in one span inside the label; the old reader took the label's own text node)
         const rg = ${JSON.stringify(box)} === 'words' && tn ? (() => { const g = document.createRange(); g.selectNodeContents(tn); return g; })() : null; const r = (rg || s).getBoundingClientRect(); const root = document.documentElement;
         return { framed: !!s.closest('.desk-frame-instrument'), text: s.textContent, words: tn ? tn.textContent : null, box: ${JSON.stringify(box)}, color: getComputedStyle(s).color, l: r.left, t: r.top, w: r.width, h: r.height, theme: root.getAttribute('data-theme'), tone: root.getAttribute('data-page'), arbor2: root.hasAttribute('data-arbor2'), search: location.search }; })()`);
       if (!info || !(info.w > 4 && info.h > 4)) { reads[`${tone}-${label}${box === 'words' ? '-w' : ''}`] = { error: 'no label box', info }; return; }

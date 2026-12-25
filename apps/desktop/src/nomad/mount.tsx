@@ -10,6 +10,7 @@ import '../styles/nomad-world.css';
 import '../styles/nomad-character.css';
 import '../styles/nomad-dunes.css';
 import '../styles/nomad-land.css';
+import '../styles/nomad-land-rooms.css';
 import '../styles/nomad-desk.css';
 import { subscribeTheme } from '../store/theme';
 import { prefersReducedMotion } from '../store/ambianceDial';

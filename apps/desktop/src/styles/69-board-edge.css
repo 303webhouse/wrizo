@@ -20,6 +20,8 @@
 .wz-view-menu{ position:fixed; z-index:100002; min-width:200px; display:flex; flex-direction:column; align-items:stretch; padding:6px; background:var(--chrome-surface, #23272B); border:1px solid var(--ink-border); box-shadow:0 12px 30px rgba(0,0,0,.35); color:var(--text-mid); }
 .wz-view-menu .show-as-btn{ display:flex; align-items:center; justify-content:flex-start; height:36px; color:inherit; cursor:pointer; }
 .wz-view-menu .show-as-btn:is(:hover, :focus-visible){ color:var(--text-hi); background:color-mix(in srgb, currentColor 10%, transparent); }
+.wz-view-menu .show-as-btn[aria-pressed='true']{ color:var(--text-hi); border-bottom-color:transparent; }   /* the view she is in, or a thing that is on, ticked at the row's end */
+:root:not(#_):not(#_) .wz-view-menu .show-as-btn[aria-pressed='true']::after{ content:''; flex:0 0 auto; width:6px; height:11px; margin:0 4px 3px auto; border:solid currentColor; border-width:0 1.6px 1.6px 0; rotate:42deg; }
 .wz-view-extra{ margin-top:6px; padding-top:6px; border-top:1px solid var(--ink-border); }
 /* the Board's kind is a row here, not a box in the top row: its mark, its word, and the mark that opens */
 .wz-view-extra .wz-kind-chip{ display:flex; align-items:center; gap:10px; width:100%; height:36px; padding:0 12px; border:0; background:none; box-shadow:none; color:inherit; font-family:var(--font-prose); font-size:16px; letter-spacing:0; text-transform:none; cursor:pointer; }
@@ -52,7 +54,7 @@
 :root:not(#_) .wz-view-words .show-as-btn .show-as-word{ display:inline; position:static; opacity:1; width:auto; }
 :root:not(#_)[data-theme='plateau'] .wz-view-words .show-as-word{ font-family:var(--arbor2-chrome-face, var(--font-prose)); font-size:16px; }
 :root:not(#_)[data-theme='flux'] .wz-view-words .show-as-word{ font-family:var(--font-contentLabel); font-size:14px; letter-spacing:.04em; }
-:root:not(#_) .wz-view-menu .show-as-btn{ display:flex; align-items:center; justify-content:flex-start; height:36px; border-bottom:0; }
+:root:not(#_) .wz-view-menu .show-as-btn{ display:flex; align-items:center; justify-content:flex-start; width:100%; box-sizing:border-box; height:36px; border-bottom:0; }
 /* no hole after the Board's name: the top row's least width for a name is not the Board's here (Fable, Dec 25, 4:39 am) */
 :root[data-theme] .reorg-top[data-reorg-top='board']:has(.wz-view-words) .reorg-top-names .reorg-top-board{ min-width:0; }
 /* A Page's window: the Board stays in sight behind it, her Pages by name */
