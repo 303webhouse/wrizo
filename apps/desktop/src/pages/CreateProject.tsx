@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { createBinder, createBinderPage, createScriptPage, createBoardPage, saveBoardBoxes } from '../store/persistence';
 import { KIND_META, PICKER_GROUPS } from '../store/kindLabels';
 import { useDeskLexicon } from '../store/deskLexicon';
-import { DeckWizard } from '../components/DeckWizard';
+import { later } from '../components/later';
 import { DECKS } from '../decks/library';
 import { materializeDeck } from '../decks/engine';
 import type { DeckDefinition, DeckAnswers, DeckRoom } from '../decks/types';
@@ -21,6 +21,9 @@ import { armStartHere } from '../store/deckHint';
 // exact navigation, so keying off it here is precise, not a new guess.
 import { useLexicon } from '../store/themeLexicon';
 import type { BinderKind } from '../types';
+
+// the Deck comes when she asks for it (components/later.tsx)
+const DeckWizard = later(3, () => import('../components/DeckWizard').then((m) => m.DeckWizard));
 
 // F4 — "What are you writing?" Domain enters at CREATE time, on the binder, never
 // as an app mode (the mirror principle). Three quiet domain groups of honest

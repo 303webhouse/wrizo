@@ -729,6 +729,8 @@ export type DeskTermId =
   // GLITCH v2: Docs › Session's rows for Flux
   | 'sessionMeterStyle' | 'sessionGlitchHint' | 'sessionBarHint' | 'sessionFlickerHint'
   // GLITCH v3: Flux's Screen tears
+  // a part that did not arrive (components/later.tsx)
+  | 'laterMissing' | 'laterAgain'
   // KEYBOARD SHORTCUTS (wave four)
   | 'keysTitle' | 'keysGroupWriting' | 'keysGroupMoving' | 'keysGroupBoards' | 'keysGroupWindows' | 'keysBold' | 'keysItalic' | 'keysUnderline'
   | 'keysStrike' | 'keysUndo' | 'keysRedo' | 'keysWordDelete' | 'keysIndent' | 'keysOutdent' | 'keysIndentParagraph' | 'keysSelectionMenu'

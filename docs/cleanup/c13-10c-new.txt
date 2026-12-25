@@ -4344,3 +4344,6 @@ keysAtExportable=On a Page, a {script}, or a {board} with Sheets
 keysAtExport=In the Export window
 keysAtListRow=On a row in a list
 keysAtOpenWindow=In any window or menu
+# THE FIRST LOAD (POLISH, Dec 24): a part that did not arrive (components/later.tsx)
+laterMissing=This part did not arrive. Check your connection.
+laterAgain=Try Again

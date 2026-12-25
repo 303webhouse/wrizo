@@ -95,8 +95,7 @@ import { projectMilestones } from '../store/milestones';
 import { copyText } from '../store/clipboard';
 import { buildPageActions } from '../store/pageActions';
 import { CopyIcon } from '../components/DrawerIcons';
-import { BoardEditor } from '../components/BoardEditor';
-import { NotesHome } from '../components/notes/NotesHome';
+import { later } from '../components/later';
 import { getSystemKind } from '../store/persistence';
 import { ScriptEditor } from '../components/ScriptEditor';
 import { useLexicon } from '../store/themeLexicon';
@@ -2041,6 +2040,10 @@ function PageEditorView({ id }: { id: string }) {
     </div>
   );
 }
+
+// The Board and Notes wait until she opens one (components/later.tsx); the Page never waits.
+const BoardEditor = later(1, () => import('../components/BoardEditor').then((m) => m.BoardEditor));
+const NotesHome = later(5, () => import('../components/notes/NotesHome').then((m) => m.NotesHome));
 
 // Key by id so per-page refs/state re-seed cleanly on page→page navigation.
 // J4 — /page/:id stays the one typed-page route; a pageType:'board' entry
