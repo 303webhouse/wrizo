@@ -17,7 +17,8 @@ import { liveBoxes } from '../store/boxTombstones';
 import { titleOfText } from '../reorg/backMenu/planOps';
 import { boardElsewhere, cardFacts, pageElsewhere, phoneMap, phonePage } from './phonePage';
 import { PhoneLand } from './PhoneLand';
-import { commentAt, paintPhoneMarks, phoneMarks, type PhoneMark } from './phoneMarks';
+import { paintPhoneMarks, phoneMarks, type PhoneMark } from './phoneMarks';
+import { markable, PhoneMarking } from './PhoneMarking';
 import { keepTheDrawing, ownPage, PhonePerson } from './PhonePerson';
 import { showWanted } from './wantLine';
 import { PhoneAloud, readable } from './PhoneAloud';
@@ -521,7 +522,6 @@ function ReadPart({ t, id, before, after, name, script, heading, plain = false, 
   // her highlights and comments, put over her words once they stand (./phoneMarks.ts); those that find no place are listed at the foot; a press on a comment opens it
   const marks = plain ? [] : phoneMarks(id), marked = marks.length ? JSON.stringify(marks) : '';
   const [lost, setLost] = useState<PhoneMark[]>([]);
-  const [comment, setComment] = useState<PhoneMark | null>(null);
   useLayoutEffect(() => {
     const root = body.current;
     if (!root || root.querySelector('[data-mk]')) return;
@@ -553,27 +553,15 @@ function ReadPart({ t, id, before, after, name, script, heading, plain = false, 
       {head}
       <Elsewhere t={t} what={there} />
       {/* keyed by her marks: a mark that changes gets fresh words to stand on */}
-      <div key={marked} ref={body} onClick={(e) => { const m = commentAt(e.target as Element, marks); if (m) setComment(m); }} dangerouslySetInnerHTML={{ __html: html }} />
+      <div key={marked} ref={body} data-mc-words={!plain && markable(getJournalEntry(id)) ? '' : undefined} dangerouslySetInnerHTML={{ __html: html }} />
+      {/* highlight and Comment (./PhoneMarking.tsx): her pick's bar, and the box of the one she presses */}
+      {!plain && markable(getJournalEntry(id)) && <PhoneMarking key={id} t={t} id={id} words={body} page={sheet} />}
       {map && <img ref={picture} className="mc-map" data-mc-map="" alt={map.title} />}
       {lost.length > 0 && (
         <section className="mc-marksmoved" data-mc-marksmoved="">
           <h3 className="mc-h2">{t('mobileMarksMoved')}</h3>
-          {lost.map((m) => <div key={m.id}><p className={`mc-mk-words wz-mk wz-mk-${m.c}`}>{m.words}</p>{m.note && <p className="mc-mk-text">{m.note}</p>}</div>)}
+          {lost.map((m) => <div key={m.id} data-mk={m.id}><p className={`mc-mk-words wz-mk wz-mk-${m.c}`}>{m.words}</p>{m.note && <p className="mc-mk-text">{m.note}</p>}</div>)}
         </section>
-      )}
-      {comment && (
-        <div className="mc-sheet" role="dialog" aria-modal="true" aria-label={t('mobileComment')} data-mc-mark="" onKeyDown={(e) => { if (e.key === 'Escape') setComment(null); }} onClick={(e) => { if (e.target === e.currentTarget) setComment(null); }}>
-          <div className="mc-sheet-in">
-            <div className="mc-sheet-top">
-              <span className="mc-label">{t('mobileComment')}</span>
-              <button type="button" className="mc-ib" data-mc-markshut="" aria-label={t('mobileClose')} onClick={() => setComment(null)} autoFocus><Icon name="x" /></button>
-            </div>
-            <div className="mc-sheet-scroll">
-              <p className={`mc-mk-words wz-mk wz-mk-${comment.c}`}>{comment.words}</p>
-              <p className="mc-mk-text">{comment.note}</p>
-            </div>
-          </div>
-        </div>
       )}
     </article>
   );

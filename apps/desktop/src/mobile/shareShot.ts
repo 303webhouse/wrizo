@@ -12,7 +12,7 @@ export interface Shot { files: File[]; /** how many pictures it came to, before 
 /** One thing to paint, and the height it takes. `whole`: a line or a picture, which a cut must not cross. */
 interface Op { top: number; bottom: number; whole?: boolean; paint: (ctx: CanvasRenderingContext2D) => void }
 
-const CONTROLS = '.mc-aloud, .mc-share, .mc-seg, .mc-showas, .mc-oncomputer, .mc-marksmoved, .mc-sheet';
+const CONTROLS = '.mc-aloud, .mc-share, .mc-seg, .mc-showas, .mc-oncomputer, .mc-marksmoved, .mc-sheet, .mc-markbar';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Her pictures may still be on their way: wait for them (a while), and count those that never come. */

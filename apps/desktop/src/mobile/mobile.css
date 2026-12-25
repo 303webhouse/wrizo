@@ -382,3 +382,11 @@ html, body { margin: 0; background: var(--mc-room); color: var(--mc-tx); -webkit
 .wz-anim .wz-anim-bar{ flex-wrap:wrap; justify-content:center; }
 .wz-anim .wz-anim-bar .wz-anim-mark{ width:44px; height:44px; }
 .mc-aloud:empty{ display:none; }
+
+/* highlight and Comment (Fable, Dec 24): the bar over the foot while words are picked, and the three colors */
+.mc-markbar{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(96px + env(safe-area-inset-bottom)); z-index:6; display:flex; align-items:center; gap:10px; padding:8px 12px; background:var(--mc-surf); border:1px solid var(--mc-line2); border-radius:6px; }
+.mc-shell .mc-markbar .mc-btn{ margin:0; }
+.mc-shell button.mc-swatch{ width:40px; height:40px; flex:none; padding:0; border-radius:50%; border:1px solid var(--mc-line2); border-bottom-width:3px; cursor:pointer; }
+.mc-shell button.mc-swatch[aria-pressed='true']{ outline:2px solid var(--mc-focus); outline-offset:2px; }
+.mc-swatches{ display:flex; gap:12px; margin:8px 0; }
+.mc-shell .mc-sheet .mc-swatch{ color:transparent; }
