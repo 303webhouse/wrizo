@@ -1308,6 +1308,16 @@ export const CANONICAL_CHROME = {
   myPresetInsideBlank: "{n} Cards with no words",
   myPresetInsideWith: "With {names}",
   myPresetInsideClose: "Close",
+  // a preset as a file (Fable, Dec 24, wave four 5.3)
+  myPresetSaveFile: "Save “{name}” as a File",
+  myPresetBringIn: "Bring One In",
+  myPresetNotOne: "That file isn’t a preset, so nothing was added.",
+  myPresetTooBig: "That preset is bigger than My Presets holds, so nothing was added.",
+  myPresetComing: "Coming in: “{name}”",
+  myPresetComingNote: "Nothing is added until you press Add to My Presets.",
+  myPresetAdd: "Add to My Presets",
+  myPresetBrought: "“{name}” is in My Presets.",
+  myPresetInsideLand: "A land is drawn on it.",
   // MY PRESETS (reorg/backMenu/PresetPicker.tsx): the words are mockup A1's. PROPOSED: myPresetFill, myPresetNone, myPresetNoMatch, myPresetFilled, myPresetFilledOne
   myPresets: "My Presets",
   myPresetNewPage: "New Doc",
