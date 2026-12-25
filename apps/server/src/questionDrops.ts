@@ -8,6 +8,8 @@ import { FUNCTION_WORDS, GENERAL_WORDS } from './studioWords';
 export type Asker = 'who' | 'reader' | 'interview';
 const OPENS = /^(who|whose|what|when|where|why|how|is|does|has)\b/i;
 const CHOICE = /\bor\b/i;
+// who is a he or a she is hers to say: the words are on the fixed list, so a guess would pass the other rules
+const HE_OR_SHE = [/\b(he|him|his|himself)\b/i, /\b(she|her|hers|herself)\b/i];
 export const QUESTIONS_MOST = 5;
 export const INTERVIEW_WORDS = 25;
 
@@ -55,6 +57,7 @@ export function whyNot(line: string, sources: string, asker: Asker): string {
   if (CHOICE.test(q)) return 'offers a choice';
   if (newNames(q, sources.toLowerCase()).length) return 'names what is not hers';
   if (strangeWords(q, sources).length) return 'holds a word that is not hers';
+  if (HE_OR_SHE.some((w) => w.test(q) && !w.test(sources))) return 'calls somebody he or she where she has not';
   if (asker === 'interview' && q.split(/\s+/).filter(Boolean).length > INTERVIEW_WORDS) return 'too long';
   return '';
 }

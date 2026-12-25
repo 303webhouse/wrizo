@@ -56,7 +56,7 @@ ok(reads.R41 && !reads.R41.bars.gaps && !reads.R42.bars.gaps && !reads.R43.bars.
 const IDEAL = {
   'three-houses': ['Who is the mother of Wren Marrow?', 'Who sits in the Tallis seat?', 'Who is Dorrit?', 'Who is the woman in the grey cloak?'],
   'the-ford': ['Who is the son who runs the stables?', 'Who is Brother Anselm?', 'Who is the wife of Joss Rennick?'],
-  'salt-rules': ['How does a saltman who is paid in salt keep his wages overnight?', 'What happens to a Warden who has sworn by the lamp and speaks a lie?'],
+  'salt-rules': ['How does a saltman who is paid in salt keep every wage overnight?', 'What happens to a Warden who has sworn by the lamp and speaks a lie?'],
   'harbour-rules': ['Is a ship that owes the harbour seized while the Tern Light burns?', 'What happens to one who crosses Thorn Ford after dark?'],
   'ninth-seat-stretch': ['Who holds the ninth seat between Year 437 and Year 439?', 'Why does the archive at Harrowmere close to the council?', 'Why does the council say nobody has held the seat when Hesper Vane is named to it?'],
   isolde: ['Why has Isolde not spoken to her niece?'],

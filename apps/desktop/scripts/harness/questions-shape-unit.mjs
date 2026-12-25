@@ -6,6 +6,7 @@
 //   Q5  Interview shows one question only, of 25 words at most
 //   Q6  an empty reply, or one of prose, shows nothing
 //   Q7  the file's own two rules are load-bearing
+//   Q9  a question calls nobody "he" or "she" where her material never does (Dec 24: the measure's lines did)
 //   Q8  her own word in another form is still hers; a word of another root is not (Dec 24: the measure's dry run threw out "close" where she wrote "closes")
 // Run (from apps/desktop): node scripts/harness/questions-shape-unit.mjs
 import path from 'node:path';
@@ -48,5 +49,8 @@ const s2 = 'Every wage on the coast is paid. The archive closes. Odren never ans
 const forms = ['Why does the archive close?', 'Who is paid wages on the coast?', 'Who answers Odren?', 'Where does the ferry run?', 'Who tells the story?'];
 const got8 = [forms.filter((q) => Q.whyNot(q, s2, 'who') !== ''), Q.whyNot('Who stole the wage?', s2, 'who')];
 ok(got8[0].length === 0 && got8[1] === 'holds a word that is not hers', 'Q8 her own word in another form is hers; a word of another root is not', JSON.stringify(got8));
+// Q9: who is a he or a she is hers to say
+const q9 = [Q.whyNot('Why does he keep the Tern Light?', sent, 'who'), Q.whyNot('Why does she keep the Salt Road?', sent, 'who'), Q.whyNot('Why does she keep the Tern Light?', 'A warden keeps the Tern Light.', 'reader'), Q.whyNot('Why has he kept the seat?', 'Joss keeps his seat.', 'interview')];
+ok(q9[0] === 'calls somebody he or she where she has not' && q9[1] === '' && q9[2] === q9[0] && q9[3] !== q9[0], 'Q9 a "he" or a "she" nowhere in her material is not shown', JSON.stringify(q9));
 srv.cleanup();
 finish();
