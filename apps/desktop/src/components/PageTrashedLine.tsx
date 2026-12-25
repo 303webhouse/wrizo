@@ -23,7 +23,7 @@ export function PageTrashedLine() {
   const here = useRef<string | null>(null);
   useEffect(() => {
     if (!note) { here.current = null; return; }
-    if (pathname === '/shelf' || pathname === `/page/${note.id}`) return;
+    if (pathname === '/shelf' || pathname === '/shelf-board' || pathname === `/page/${note.id}`) return;
     if (here.current === null) here.current = pathname;
     else if (here.current !== pathname) setPageTrashed(null);
   }, [note, pathname]);

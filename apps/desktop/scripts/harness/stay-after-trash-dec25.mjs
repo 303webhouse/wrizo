@@ -70,7 +70,7 @@ for (const theme of THEMES) {
       const picked = await trashFromList('st-ferry');
       const s1 = await js(HERE);
       await shot('1-after-trash');
-      ok(`S1 ${tag} trashed while she is on it: she is on the Page of that Project she changed last, the line names the one in the Trash, with Put It Back`, picked && (await trashed('st-ferry')) && s1.at === '#/page/st-lamp' && s1.editor && s1.rail && s1.line === '“The ferry was late.” is in the Trash.' && s1.back === 'Put It Back', { picked, s1 });
+      ok(`S1 ${tag} trashed while she is on it: she is on the Page of that Project she changed last, the line names the one in the Trash, with Put It Back`, picked && (await trashed('st-ferry')) && s1.at === '#/page/st-lamp' && s1.editor && s1.rail && s1.line === '“The Ferry” is in the Trash.' && s1.back === 'Put It Back', { picked, s1 });
       await press('[data-page-put-back]', 1400);
       const s2 = await js(HERE);
       ok(`S2 ${tag} Put It Back takes her to it, out of the Trash, and the line is gone`, s2.at === '#/page/st-ferry' && !(await trashed('st-ferry')) && s2.line === null, s2);
@@ -78,10 +78,12 @@ for (const theme of THEMES) {
       await open('st-loose');
       await trashFromList('st-loose');
       const s3 = await js(HERE);
+      // the Shelf is a Board of its own: her address is its address
+      const onShelf = await js(`(() => { const id = (location.hash.match(/#\\/page\\/([^?]+)/) || [])[1]; const row = ${ROWS}.find((e) => e.id === id); return !!row && (row.boxes || []).some((b) => b.systemKind === 'shelf'); })()`);
       await shot('2-shelf');
       await press('[data-page-put-back]', 1400);
       const s3b = await js(HERE);
-      ok(`S3 ${tag} a Page with no Project: the Shelf, the same line, and Put It Back from there`, /#\/shelf/.test(s3.at) && s3.line === '“A loose thought.” is in the Trash.' && s3b.at === '#/page/st-loose' && !(await trashed('st-loose')), { s3, s3b });
+      ok(`S3 ${tag} a Page with no Project: the Shelf, the same line, and Put It Back from there`, onShelf && s3.line === '“A loose thought.” is in the Trash.' && s3b.at === '#/page/st-loose' && !(await trashed('st-loose')), { onShelf, s3, s3b });
 
       await open('st-ferry');
       await trashFromList('st-ferry');
