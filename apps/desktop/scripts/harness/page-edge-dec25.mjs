@@ -1,5 +1,6 @@
 // THE EDGE (piece A of the menu build brief; Fable, Dec 25, 1:58 am; reorg/edge/PageEdge.tsx, styles/70-page-edge.css, store/pageEdge.ts). In Machina, Arbor and Flux, at 2560 and at 1366:
 //   E1  at rest one marked tab a side, 30 by 60, 18 px under the Page's top, on the Page's edge; no icon is seen
+//   E2b a quick hand: a press on the handle that begins before the icons stand and ends after it opens the menu (POLISH's run of flux-125-overlaps found it opening nothing)
 //   E2  the pointer on it for a tenth of a second brings that side's icons, squares that touch each other and the Page, each a tab with its own word; they go after it leaves; one that only passes brings nothing
 //   E3  a press on an icon opens its menu beyond the icons: it covers neither them nor the Page; they stay; one is lit; its word is the menu's head, 22 px, and the handle is the × there
 //   E4  another icon changes the menu; the open one's icon, the × and Esc each shut it
@@ -69,6 +70,11 @@ try {
         const squares = (v, s) => { const t = v[s].tabs; return t.length === 3 && t.every((x) => near(x.box.w, sq) && near(x.box.h, sq) && x.svg && x.word) && t.slice(1).every((x, i) => near(x.box.t - t[i].box.b, gap)) && near(s === 'L' ? t[0].box.r : t[0].box.l, s === 'L' ? v.page.l : v.page.r, 2.5) && near(t[0].box.t, v.page.t + 18, 2.5) && v[s].seen > 0.9; };
         ok(`${tag} E2 the pointer brings three squares of ${sq}, touching each other and the Page; they go after it; a passing pointer brings none`, passed.L.seen === 0 && squares(out.L, 'L') && squares(out.R, 'R') && gone.L.seen === 0 && gone.R.seen === 0
           && J(out.L.L.tabs.map((x) => x.id)) === J(['wz-sliver-tab-text', out.L.L.tabs[1]?.id, 'wz-sliver-tab-parts']) && J(out.R.R.tabs.map((x) => x.id)) === J(['wz-tutor-tab-plan', 'wz-tutor-tab-links', 'wz-tutor-tab-tutor']), { passed: passed.L.seen, gone: [gone.L.seen, gone.R.seen], L: out.L.L.tabs.map((x) => [x.id, x.word, x.box]), R: out.R.R.tabs.map((x) => [x.id, x.word, x.box]), page: r.page });
+
+        const quick = [];
+        for (const s of ['L', 'R']) for (const before of [15, 55, 80, 150]) { await away(W, H); const p = mid(r[s].grip); await at(p); await sleep(before); await app.mouseDown(Math.round(p.x), Math.round(p.y)); await sleep(90); await app.mouseUp(Math.round(p.x), Math.round(p.y)); await sleep(800);
+          const v = await see(); quick.push([s, before, v[s].open]); if (v[s].open) { await ev(`document.querySelector('${s === 'L' ? '.wz-sliver-grip' : '.wz-tutor-grip'}').click(); null`); await sleep(700); } }
+        ok(`${tag} E2b a quick hand on the handle opens its menu, whenever the press begins`, quick.length === 8 && quick.every((q) => q[2]), quick);
 
         await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(1100); const plan = await see(); await ev("document.querySelector('.wz-tutor-grip').click(); null"); await sleep(900);
         const marks = [];

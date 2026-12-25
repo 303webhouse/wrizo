@@ -11,6 +11,7 @@
 // Run (repo root; a box turn, or the Actions harness):  node apps/desktop/scripts/harness/menu-size-s2a-dec19.mjs
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
+const { menuAt } = await import('../menu-at.mjs');
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -74,7 +75,9 @@ try {
           await up(theme, size);
           const row = { theme: theme.name, size };
           row.closed = await ev(PROBE);
-          await click('.wz-sliver-grip', 1300); await click('#wz-sliver-tab-text', 500);
+          // PARKED, NOT DELETED (NOMAD, Dec 25: the Edge; a press on the open tab's own icon shuts its menu), verbatim:
+          //> await click('.wz-sliver-grip', 1300); await click('#wz-sliver-tab-text', 500);
+          await menuAt(app, 'left', 'text', 1300);
           row.front = await ev(PROBE);
           await click('.wz-sliver-grip', 1000);
           await click('.wz-tutor-grip', 1300);
@@ -92,7 +95,9 @@ try {
           const eq = (x, y) => x != null && y != null && Math.abs(x - y) <= 1;
           ok(`M6 [${at}] the Front and Back menus are the same width`, eq(w.frontMenu, w.backMenu) && (W <= 1600 || eq(w.bothFront, w.bothBack)) && (W <= 1600 || eq(w.frontMenu, w.bothFront)), w);
           if (W >= 1920) ok(`M2 [${at}] the page does not move or resize with any menu open`, [row.front, row.back, row.both].every((r) => r.page.join(',') === row.closed.page.join(',')), { closed: row.closed.page, front: row.front.page, back: row.back.page, both: row.both.page });
-          else if (W > 1600) ok(`M3 [${at}] the page yields only what the menu needs, from its side`, row.front.page[2] >= row.closed.page[2] - Math.max(0, 336 - ((row.closed.page[0]) - 84)) - 24 && row.back.page[2] >= row.closed.page[2] - Math.max(0, 336 - ((W - row.closed.page[0] - row.closed.page[2]))) - 24, { w, closedLeft: row.closed.page[0] });
+          // PARKED, NOT DELETED (NOMAD, Dec 25: between a menu and the Page stands the lane of its icons, 46 px (Fable's brief, piece A), where 16 px of air stood: 320 + 46), verbatim:
+          //> else if (W > 1600) ok(`M3 [${at}] the page yields only what the menu needs, from its side`, row.front.page[2] >= row.closed.page[2] - Math.max(0, 336 - ((row.closed.page[0]) - 84)) - 24 && row.back.page[2] >= row.closed.page[2] - Math.max(0, 336 - ((W - row.closed.page[0] - row.closed.page[2]))) - 24, { w, closedLeft: row.closed.page[0] });
+          else if (W > 1600) ok(`M3 [successor: the menu and the lane of its icons] [${at}] the page yields only what the menu needs, from its side`, row.front.page[2] >= row.closed.page[2] - Math.max(0, 366 - ((row.closed.page[0]) - 84)) - 24 && row.back.page[2] >= row.closed.page[2] - Math.max(0, 366 - ((W - row.closed.page[0] - row.closed.page[2]))) - 24, { w, closedLeft: row.closed.page[0] });
           if (W === 2560) ok(`M5 [${at}] the menus are the table's 540 and the page is 1112 in every state`, w.frontMenu === 540 && w.backMenu === 540 && [w.closed, w.front, w.back, w.both].every((x) => x === 1112), w);
         } catch (e) { ok(`[${at}] measured`, false, String(e && e.message).slice(0, 200)); }
       }

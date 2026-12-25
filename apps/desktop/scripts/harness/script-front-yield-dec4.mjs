@@ -99,12 +99,16 @@ try { await withHarness(async (app) => {
     const ready = pressed && open.open && !!shut.col && !!open.col && !!open.panel && !!shut.caret && shut.scroll > 0;
     if (!ready) { ok(`${tag}: the page is scrolled, holds a caret, and the Front menu opens`, false, J({ pressed, shut: { col: shut.col, scroll: shut.scroll, caret: shut.caret }, open: open.open })); continue; }
     if (w <= 1600) {
-      ok(`Y1 [${tag}]: the menu is at least 320 wide and lies over neither the page nor the rail`, open.panel[2] - open.panel[0] >= 318 && open.panel[2] <= open.col[0] + 1 && open.panel[0] >= open.rail[2] - 1, J({ panel: open.panel, col: open.col, rail: open.rail }));
+      // PARKED, NOT DELETED (NOMAD, Dec 25: on a small window the open left menu takes the rail's place, and the rail comes back with its × (Fable's brief, piece A)), verbatim:
+      //> ok(`Y1 [${tag}]: the menu is at least 320 wide and lies over neither the page nor the rail`, open.panel[2] - open.panel[0] >= 318 && open.panel[2] <= open.col[0] + 1 && open.panel[0] >= open.rail[2] - 1, J({ panel: open.panel, col: open.col, rail: open.rail }));
+      ok(`Y1 [successor] [${tag}]: the menu is at least 320 wide and never over the page; where it stands on the rail, the rail is not drawn`, open.panel[2] - open.panel[0] >= 318 && open.panel[2] <= open.col[0] + 1 && (open.panel[0] >= open.rail[2] - 1 || (await ev("getComputedStyle(document.querySelector('.desk-frame-strip')).visibility")) === 'hidden'), J({ panel: open.panel, col: open.col, rail: open.rail }));
       ok(`Y2 [${tag}]: the right edge and top do not move, and the left edge gives the room`, Math.abs(open.col[2] - shut.col[2]) <= 1 && Math.abs(open.cap[1] - shut.cap[1]) <= 1 && open.col[0] > shut.col[0] + 20, J({ shut: [shut.col, shut.cap], open: [open.col, open.cap] }));
     } else {
       ok(`Y6 [${tag}]: the page does not move, and the menu is whole beside it`, J(open.col) === J(shut.col) && open.panel[2] <= open.col[0] + 1 && open.panel[0] >= open.rail[2] - 1 && open.panel[2] - open.panel[0] >= 300, J({ shut: shut.col, open: open.col, panel: open.panel, rail: open.rail }));
     }
-    ok(`Y9 [${tag}]: the menu's pull tab lies over neither the menu nor the page`, !!open.grip && (open.grip[2] <= open.panel[0] + 2 || open.grip[0] >= open.panel[2] - 2) && open.grip[2] <= open.col[0] + 2, J({ grip: open.grip, panel: open.panel, col: open.col }));
+    // PARKED, NOT DELETED (NOMAD, Dec 25: the handle of an open menu is the × in its head (piece A)), verbatim:
+    //> ok(`Y9 [${tag}]: the menu's pull tab lies over neither the menu nor the page`, !!open.grip && (open.grip[2] <= open.panel[0] + 2 || open.grip[0] >= open.panel[2] - 2) && open.grip[2] <= open.col[0] + 2, J({ grip: open.grip, panel: open.panel, col: open.col }));
+    ok(`Y9 [successor] [${tag}]: the open menu's handle is the × in its head, whole, and not over the page`, !!open.grip && open.grip[0] >= open.panel[0] && open.grip[2] <= open.panel[2] + 1 && open.grip[1] >= open.panel[1] - 1 && open.grip[3] <= open.panel[1] + 72 && open.panel[2] - open.grip[2] <= 40 && open.grip[2] <= open.col[0] + 2, J({ grip: open.grip, panel: open.panel, col: open.col }));
     ok(`Y3 [${tag}]: every line breaks where it did`, open.n === shut.n && open.lines === shut.lines, J({ n: [shut.n, open.n], px: [shut.px, open.px], first: [...shut.lines].findIndex((c, i) => open.lines[i] !== c) }));
     ok(`Y4 [${tag}]: her caret stands where it was, in a line on screen at the same height`, open.caret === shut.caret && open.seen && Math.abs(open.caretTop - shut.caretTop) <= 3, J({ shut: [shut.caret, shut.caretTop], open: [open.caret, open.caretTop, open.seen] }));
     await grip();
