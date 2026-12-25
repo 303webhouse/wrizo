@@ -1,6 +1,6 @@
-import { type BoardBase, BOARD_OWN, canon, clearSyncBases, getBoardBase, getSyncBase, markOf, noteStamp, noteSyncBase, setBoardBase, setSyncBase, stampsOf } from './syncBase';
+import { type BoardBase, BOARD_OWN, canon, clearSyncBases, getBoardBase, getSyncBase, markOf, noteStamp, noteSyncBase, PAGE_OWN, setBoardBase, setSyncBase, stampsOf } from './syncBase';
 import { carryPageSettings } from '../carryPageSettings';
-import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer } from '../../types';
+import type { Project, StoryPlan, SessionLog, Draft, JournalEntry, Drawer, Box, Stroke } from '../../types';
 import { clearProofingLocal } from '../proofing';
 import { setTutorDisclosureSeen } from '../tutorDisclosure';
 import { clearRailLocal } from '../../reorg/railSavedKey';
@@ -71,12 +71,19 @@ function applyCollection<T extends { id: string; updatedAt: string }>(
         // HER OWN LAST SEND (Fable, Dec 24): its answer was lost and it comes back as if another's. It is what her copy here grew from: it becomes the base and nothing is merged, or her newer paragraph would stand twice
         const own = rec as unknown as JournalEntry;
         if (stampsOf(rec.id).sent === rec.updatedAt && typeof own.text === 'string') { setSyncBase(rec.id, own.text, rec.updatedAt); setBoardBase(own); continue; }
+        const newer = rec.updatedAt > (stampsOf(rec.id).from ?? '');   // (read before the merge below moves it on)
         const idx = collection.findIndex(r => r.id === rec.id);
         if (idx >= 0) {
           const loc = collection[idx] as unknown as JournalEntry, rem = rec as unknown as JournalEntry;
           const board = mergeBoardInto(loc, rem);
           if (board ? board.changed : mergeBoxesInto(loc, loc, rem)) changed = true;
+          if (!board && newer && mergePageRest(loc, rem)) changed = true;
           if (mergeRemoteTextInto(loc, rem)) changed = true;
+          // their copy is newer and ours has taken it in: ours is stamped after it, or the account would drop what she changed here
+          if (newer && !board && !loc.deletedAt && !rem.deletedAt && rem.updatedAt > loc.updatedAt && getBoardBase(loc.id)?.strokes && canon({ ...loc, updatedAt: '' }) !== canon({ ...rem, updatedAt: '' })) {
+            loc.updatedAt = new Date(Math.max(Date.now(), Date.parse(rem.updatedAt) + 1)).toISOString();
+            changed = true;
+          }
           if (board && stampAhead(loc, rem, board.base)) changed = true;
           // the goals unite; the words and who wins them stay as above. The time moves only when this copy already beats the pulled one, so a push already on its way cannot leave the goals behind.
           const sky = carryPageSettings(loc, rem);
@@ -173,6 +180,66 @@ function mergeRemoteTextInto(loc: JournalEntry, rem: JournalEntry, inTrashToo = 
   return true;
 }
 
+// WHAT SHE HASN'T TOUCHED HERE IS TAKEN FROM THE ACCOUNT (Fable, Dec 24). A Page with words waiting here kept its whole older self: a drawing, a tag, a link, a setting or a move made on another device was written over.
+// The base keeps a mark of each as it stood (syncBase.ts): a thing that still has its mark takes theirs; one she changed stays hers; changed on both sides stays hers. With no marks kept, or either copy in the Trash, nothing here is touched.
+function mergePageRest(loc: JournalEntry, rem: JournalEntry): boolean {
+  if (loc.pageType === 'board' || rem.pageType === 'board' || loc.deletedAt || rem.deletedAt || (rem as { purgedAt?: string }).purgedAt) return false;
+  const base = getBoardBase(loc.id);
+  if (!base?.strokes) return false;
+  const L = loc as unknown as Record<string, unknown>, R = rem as unknown as Record<string, unknown>;
+  let changed = false;
+  const take = (into: Record<string, unknown>, from: Record<string, unknown>, k: string, was: string) => {
+    if (markOf(into[k]) === markOf(from[k]) || markOf(into[k]) !== was) return;
+    if (from[k] === undefined || from[k] === null) delete into[k]; else into[k] = clone(from[k]);
+    changed = true;
+  };
+  for (const k of new Set([...Object.keys(L), ...Object.keys(R)])) if (!PAGE_OWN.has(k)) take(L, R, k, base.fields[k] ?? '');
+  // Page settings one setting at a time (the goals and her marks are then united by carryPageSettings, as ever)
+  const settings = { ...(loc.pageSettings ?? {}) } as Record<string, unknown>, theirs = (rem.pageSettings ?? {}) as Record<string, unknown>;
+  const had = changed;
+  changed = false;
+  for (const k of new Set([...Object.keys(settings), ...Object.keys(theirs)])) take(settings, theirs, k, base.settings?.[k] ?? '');
+  if (changed) loc.pageSettings = settings as unknown as JournalEntry['pageSettings'];
+  changed = changed || had;
+  // links by id, strokes by what they are: a new one from either side stays, one taken away on either side stays away
+  const links = joinBy(loc.pageLinks ?? [], rem.pageLinks ?? [], (l) => l.id, base.links ?? {});
+  if (canon(links) !== canon(loc.pageLinks ?? [])) { loc.pageLinks = links; changed = true; }
+  const strokes = joinStrokes(loc.strokes ?? [], rem.strokes ?? [], new Set(base.strokes));
+  if (canon(strokes) !== canon(loc.strokes ?? [])) { loc.strokes = strokes; changed = true; }
+  setBoardBase(rem);   // the pulled copy is the new base: the same pull merges once
+  return changed;
+}
+
+function joinBy<T>(mine: readonly T[], theirs: readonly T[], id: (x: T) => string, was: Record<string, string>): T[] {
+  const byId = new Map(theirs.map((x) => [id(x), x])), held = new Set(mine.map(id));
+  const out: T[] = [];
+  for (const x of mine) {
+    const t = byId.get(id(x)), mark = was[id(x)];
+    if (!t) { if (mark !== markOf(x)) out.push(x); continue; }   // taken away there, and untouched here
+    out.push(mark === markOf(x) ? clone(t) : x);
+  }
+  for (const t of theirs) if (!held.has(id(t)) && was[id(t)] !== markOf(t)) out.push(clone(t));
+  return out;
+}
+
+// a stroke has no id: it is what it is. A rubbing-out is a stroke too and rubs what lies under it, so where both sides drew, the side that rubbed out goes first (Fable): it never takes a line the other has just drawn
+function joinStrokes(mine: readonly Stroke[], theirs: readonly Stroke[], was: ReadonlySet<string>): Stroke[] {
+  const m = new Set(mine.map(markOf)), t = new Set(theirs.map(markOf));
+  const kept = mine.filter((s) => was.has(markOf(s)) && t.has(markOf(s)));
+  const here = mine.filter((s) => !was.has(markOf(s))), there = theirs.filter((s) => !was.has(markOf(s)) && !m.has(markOf(s)));
+  const theirsFirst = there.some((s) => s.eraser) && !here.some((s) => s.eraser);
+  return [...kept, ...(theirsFirst ? [...there, ...here] : [...here, ...there])].map((s) => clone(s));
+}
+
+// one Card's words changed on both sides: where one holds the other whole, the longer stays; else both, hers first, theirs under a blank line (Fable, Dec 24)
+function bothWords(mine: Box, theirs: Box): Pick<Box, 'text' | 'textMarks'> {
+  const a = mine.text ?? '', b = theirs.text ?? '';
+  if (a.includes(b)) return { text: a, textMarks: mine.textMarks };
+  if (b.includes(a)) return { text: b, textMarks: theirs.textMarks };
+  const at = a.length + 2, marks = [...(mine.textMarks ?? []), ...(theirs.textMarks ?? []).map((k) => ({ ...k, start: k.start + at, end: k.end + at }))];
+  return { text: `${a}\n\n${b}`, textMarks: marks.length ? marks : undefined };
+}
+
 // ONE BOARD, TWO DEVICES. A Board with an unsynced edit HERE used to keep only its own live Cards and its older time: a Card the other device had just made was not taken in, and the push that followed was either refused (hers never
 // reached the account) or stored over it (the other device's was lost). Now the two copies merge against the Board's base (boardBase.ts): a Card new over there is taken in, a Card taken off here stays off, a Card or a field only the
 // other side changed is theirs, and what both changed is this device's (a newer per-Card time still wins). No base kept: every live Card of both is kept. The Trash, the Journal and the Shelf are filled by the app and keep the old rule, and so
@@ -188,6 +255,20 @@ function mergeBoardInto(loc: JournalEntry, rem: JournalEntry): { changed: boolea
     return s && base && !isPurged(p) && changedAt(s) === changedAt(p) && markOf(p) === base.cards[p.id] ? s : p;
   });
   const merged = mergeBoxLists(primary, theirs);
+  // each Card's words go by who changed THEM, whichever copy of the Card won: a move there never drops what she wrote here, and both sides' words are kept
+  if (base?.words) {
+    const mineById = new Map(mine.map(b => [b.id, b]));
+    merged.forEach((card, i) => {
+      const p = mineById.get(card.id), s = theirsById.get(card.id), was = base.words![card.id];
+      if (!p || !s || was === undefined || isPurged(card) || (p.text ?? '') === (s.text ?? '')) return;
+      const hers = markOf(p.text) !== was, other = markOf(s.text) !== was;
+      const words = hers && other ? bothWords(p, s) : hers ? { text: p.text, textMarks: p.textMarks } : other ? { text: s.text, textMarks: s.textMarks } : null;
+      if (!words || (card.text ?? '') === (words.text ?? '')) return;
+      const next = { ...card, ...words, updatedAt: new Date(Math.max(Date.now(), Date.parse(changedAt(card) || '0') + 1)).toISOString() };
+      if (next.textMarks === undefined) delete next.textMarks;
+      merged[i] = next;
+    });
+  }
   const held = new Set(merged.map(b => b.id));
   const hasMeta = merged.some(b => b.kind === 'board-meta');
   const pinned = new Set(merged.filter(b => b.kind === 'page-pin' && !isHiddenSelf(b)).map(b => b.entryId));

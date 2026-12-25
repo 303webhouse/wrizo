@@ -136,7 +136,9 @@ export function syncBaseIds(): string[] { return db ? db.all().sort((a, b) => a.
 
 // A BOARD'S MERGE BASE. A Board is one record with its Cards inside it, so merging two devices' copies needs what the Board was when this device last synced it: otherwise "a Card she took off here" and "a Card the other device just
 // made" look the same. Kept beside the Page's text base, above ( device-local, never sent, dropped when the Board is clean, cleared at sign-out) and as MARKS only, a short hash per Card and per field: none of her words.
-export interface BoardBase { cards: Record<string, string>; fields: Record<string, string> }
+// (Fable, Dec 24) `words`: a mark of each Card's words, so both sides changing them is known. A PAGE keeps marks too: of each field, each Page setting, each link and each stroke as it stood when her change began, so
+// what she has not touched here can be taken from another copy (persistence/syncApply.ts).
+export interface BoardBase { cards: Record<string, string>; fields: Record<string, string>; words?: Record<string, string>; settings?: Record<string, string>; links?: Record<string, string>; strokes?: string[] }
 
 /** Fields the merge handles by name; every other field of the record is merged whole, by who changed it. */
 export const BOARD_OWN: ReadonlySet<string> = new Set(['id', 'updatedAt', 'boxes', 'text']);
@@ -162,13 +164,23 @@ export function markOf(v: unknown): string {
 
 const keyOf = (id: string): string => id + '#board';
 
-/** This copy is what the account holds, as this device now knows it. Nothing for a Page. */
+/** A Page's fields that are merged by their own rules, not by one mark each. */
+export const PAGE_OWN: ReadonlySet<string> = new Set(['id', 'updatedAt', 'createdAt', 'deletedAt', 'purgedAt', 'text', 'script', 'boxes', 'strokes', 'pageSettings', 'pageLinks']);
+const marksOf = (o: object): Record<string, string> => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, markOf(v)]));
+
+/** This copy is what the account holds, as this device now knows it. */
 export function setBoardBase(rec: JournalEntry | undefined): void {
-  if (!rec || rec.pageType !== 'board') return;
-  const cards: Record<string, string> = {}, fields: Record<string, string> = {};
-  for (const b of rec.boxes ?? []) cards[b.id] = markOf(b);
-  for (const [k, v] of Object.entries(rec)) if (!BOARD_OWN.has(k) && v !== undefined && v !== null) fields[k] = markOf(v);
-  setSyncBase(keyOf(rec.id), JSON.stringify({ cards, fields }));
+  if (!rec) return;
+  const own = rec.pageType === 'board' ? BOARD_OWN : PAGE_OWN;
+  const cards: Record<string, string> = {}, fields: Record<string, string> = {}, words: Record<string, string> = {};
+  for (const [k, v] of Object.entries(rec)) if (!own.has(k) && v !== undefined && v !== null) fields[k] = markOf(v);
+  if (rec.pageType === 'board') {
+    for (const b of rec.boxes ?? []) { cards[b.id] = markOf(b); words[b.id] = markOf(b.text); }
+    setSyncBase(keyOf(rec.id), JSON.stringify({ cards, fields, words }));
+    return;
+  }
+  const settings = marksOf(rec.pageSettings ?? {}), links = Object.fromEntries((rec.pageLinks ?? []).map((l) => [l.id, markOf(l)])), strokes = (rec.strokes ?? []).map(markOf);
+  setSyncBase(keyOf(rec.id), JSON.stringify({ cards, fields, settings, links, strokes }));
 }
 
 export function getBoardBase(id: string): BoardBase | null {
