@@ -187,7 +187,7 @@ export function PagesList({ currentId, here, sort, onOpen, fold, onFold, head, p
       {head}
       {project ? <ul className="wz-one-rows wz-reorg-rows" data-this-project="">{docRows(listOf(project.id).docs)}</ul> : null}
       <ul className="wz-one-folds">
-        {others.map((p) => <Fold key={p.id} id={p.id} name={p.name} right={w.countLine(p.id)} open={openFold === p.id} onToggle={() => toggle(p.id)} projectId={p.id} menu={projectMenu?.(p)}>{() => docRows(listOf(p.id).docs)}</Fold>)}
+        {others.slice(0,0).map((p) => <Fold key={p.id} id={p.id} name={p.name} right={w.countLine(p.id)} open={openFold === p.id} onToggle={() => toggle(p.id)} projectId={p.id} menu={projectMenu?.(p)}>{() => docRows(listOf(p.id).docs)}</Fold>)}
         {unfiled.length > 0 && <Fold id="none" name={t('olNotIn')} right={fill(t('olOnShelf'), { pages: w.count(unfiled.length, 'olPageOne', 'olPageMany') })} open={openFold === 'none'} onToggle={() => toggle('none')}>{() => unfiled.map(loose)}</Fold>}
       </ul>
     </>
