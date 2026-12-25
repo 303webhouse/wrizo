@@ -156,8 +156,11 @@ try { await withHarness(async (app) => {
   ok('DOCS [v3 successor] the three hint lines are small print inside the menu (13 px at most, 10 px clear of both sides, 4.5:1)', hints.length === 3 && hints.every((h) => h.size <= 13 && h.left >= 10 && h.right >= 10 && h.contrast >= 4.5), J(hints));
   await clickEl('[data-session-row="meterstyle"] [data-pick="bar"]'); await sleep(500);
   const wrote = await ev("({ off: (JSON.parse(localStorage.getItem('wrizo-reorg-prefs') || '{}').flourishOff || {}).flux, plain: !!document.querySelector('[data-plain-meter]') })");
-  ok('DOCS Session has Meter style and Flicker, in that order under the tracker, with their lines; Bar writes flourishOff.flux and the plain meter shows',
-    rows.rows.indexOf('meterstyle') === rows.rows.indexOf('tracker') + 1 && rows.rows.indexOf('flicker') === rows.rows.indexOf('meterstyle') + 1 && /Meter style/.test(rows.text) && /The glitches while you are still/.test(rows.text) && /Glitch: the CHECKPOINT meter/.test(rows.text) && wrote.off === true && wrote.plain, J({ rows: rows.rows, wrote }));
+  //> ok('DOCS Session has Meter style and Flicker, in that order under the tracker, with their lines; Bar writes flourishOff.flux and the plain meter shows',
+  //> rows.rows.indexOf('meterstyle') === rows.rows.indexOf('tracker') + 1 && rows.rows.indexOf('flicker') === rows.rows.indexOf('meterstyle') + 1 && /Meter style/.test(rows.text) && /The glitches while you are still/.test(rows.text) && /Glitch: the CHECKPOINT meter/.test(rows.text) && wrote.off === true && wrote.plain, J({ rows: rows.rows, wrote }));
+  // SUPERSEDED (FIX, Dec 25; Fable, 2:08 pm: Flux's Session says Progress Style, as the other looks do): the line as it stood is above
+  ok('DOCS [successor] Session has Progress Style and Flicker, in that order under the tracker, with their lines; Bar writes flourishOff.flux and the plain meter shows',
+    rows.rows.indexOf('meterstyle') === rows.rows.indexOf('tracker') + 1 && rows.rows.indexOf('flicker') === rows.rows.indexOf('meterstyle') + 1 && /Progress Style/.test(rows.text) && /The glitches while you are still/.test(rows.text) && /Glitch: the CHECKPOINT meter/.test(rows.text) && wrote.off === true && wrote.plain, J({ rows: rows.rows, wrote }));
 }); } catch (e) { console.log('HARNESS ERROR', e && e.stack || e); ok('HARNESS ' + String(e && e.message || e).slice(0, 300), false); }
 
 const src = fs.readFileSync(new URL('../../src/components/Sliver.tsx', import.meta.url), 'utf8');
