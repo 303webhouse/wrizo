@@ -85,7 +85,9 @@ await withHarness(async (app) => {
       ok(`N1 [${name}]: From This Page lists this Page's two notes, newest first, with their words and when; the other Page's note and the note from no Page are not there`,
         rows.length === 2 && /Warden was a diver/.test(rows[0].words) && /Odren coat/.test(rows[1].words) && rows.every((r) => r.when.length > 0), rows);
       const head = await app.evalJs("(document.querySelector('[data-notes-here] [data-notes-here-head]')?.textContent || '').replace(/\\s+/g, ' ').trim()");
-      ok(`N2 [${name}]: the head says From This Page and how many`, /^from this page\b/i.test(head) && /\b2\b/.test(head), head);
+      // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+      //> ok(`N2 [${name}]: the head says From This Page and how many`, /^from this page\b/i.test(head) && /\b2\b/.test(head), head);
+      ok(`N2 [successor] [${name}]: a blank note stands first, with no head and no count`, !head && await there(app, '[data-notes-here] [data-notes-here-blank]'), head);
     });
   }
 
@@ -106,17 +108,32 @@ await withHarness(async (app) => {
     ok('P1: changing between Feedback and Notes leaves the Page\'s rect and its editor as they were', !!r0 && same(r0, r1) && same(r0, r2) && (await app.evalJs("window.__ed === document.querySelector('.forward-only-editor')")), { r0, r1, r2 });
 
     await notesTab(app);
-    ok('A1a: the + is beside the head', await there(app, '[data-notes-here] [data-notes-here-new]'));
-    await press(app, '[data-notes-here] [data-notes-here-new]');
-    await app.waitFor("!!document.querySelector('[data-new-note] textarea')", { label: 'the New Note box', timeout: 5000 }).catch(() => {});
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> ok('A1a: the + is beside the head', await there(app, '[data-notes-here] [data-notes-here-new]'));
+    ok('A1a [successor]: a blank note stands to type in', await there(app, '[data-notes-here] [data-notes-here-blank]'));
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> await press(app, '[data-notes-here] [data-notes-here-new]');
+    await press(app, '[data-notes-here] [data-notes-here-blank]');
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> await app.waitFor("!!document.querySelector('[data-new-note] textarea')", { label: 'the New Note box', timeout: 5000 }).catch(() => {});
+    // she types straight into the blank note
     await sleep(300);
-    const named = await app.evalJs("(document.querySelector('[data-new-note] .wz-note-from-name')?.textContent || '').trim()");
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> const named = await app.evalJs("(document.querySelector('[data-new-note] .wz-note-from-name')?.textContent || '').trim()");
+    const named = null;
     await app.type('A line jotted from the tab'); await sleep(150);
-    await key(app, 'Enter', 'Enter', 13, 2); await sleep(700);
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> await key(app, 'Enter', 'Enter', 13, 2); await sleep(700);
+    await key(app, 'Enter', 'Enter', 13, 0); await sleep(700);
+    const fromPage = await app.evalJs("(window.wrizoFlushNow(), JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]').flatMap((e) => e.boxes || []).find((b) => b.text === 'A line jotted from the tab')?.fromPage || null)");
     const after = await app.evalJs(ROWS);
     const r3 = await app.evalJs(RECT);
-    ok('A1: the + opens New Note with her Page named in it; Keep puts the note at the top of From This Page at once; the Page is the same editor in the same rect',
-      /Chapter one/.test(named) && after.length === 3 && /jotted from the tab/.test(after[0].words) && same(r3, r0) && (await app.evalJs("window.__ed === document.querySelector('.forward-only-editor')")), { named, after, r0, r3 });
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> ok('A1: the + opens New Note with her Page named in it; Keep puts the note at the top of From This Page at once; the Page is the same editor in the same rect',
+    ok('A1 [successor]: Enter in the blank note keeps it with her Page, at the top at once; the Page is the same editor in the same rect',
+      // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+      //> /Chapter one/.test(named) && after.length === 3 && /jotted from the tab/.test(after[0].words) && same(r3, r0) && (await app.evalJs("window.__ed === document.querySelector('.forward-only-editor')")), { named, after, r0, r3 });
+      fromPage === 'ns-a' && after.length === 3 && /jotted from the tab/.test(after[0].words) && same(r3, r0) && (await app.evalJs("window.__ed === document.querySelector('.forward-only-editor')")), { fromPage, after, r0, r3 });
 
     await press(app, '[data-notes-here] [data-notes-here-row]'); await sleep(1500);
     const onBoard = await app.evalJs("location.hash");
@@ -131,7 +148,9 @@ await withHarness(async (app) => {
     await open(app, 'machina', 'ns-e');
     await notesTab(app);
     const rows = await app.evalJs(ROWS);
-    ok('N3: a Page with no notes has the head and the +, and no rows', rows.length === 0 && (await there(app, '[data-notes-here] [data-notes-here-head]')) && (await there(app, '[data-notes-here] [data-notes-here-new]')), rows);
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> ok('N3: a Page with no notes has the head and the +, and no rows', rows.length === 0 && (await there(app, '[data-notes-here] [data-notes-here-head]')) && (await there(app, '[data-notes-here] [data-notes-here-new]')), rows);
+    ok('N3 [successor]: a Page with no notes has the blank note, and no rows', rows.length === 0 && (await there(app, '[data-notes-here] [data-notes-here-blank]')), rows);
     await open(app, 'machina', 'ns-b');
     await notesTab(app);
     const b = await app.evalJs(ROWS);

@@ -111,7 +111,9 @@ try {
     await js("window.wrizoCreateJournalPage({ id: 'lone', source: 'page', origin: 'loose', createdAt: '2026-04-01T00:00:10.000Z', text: 'A new paper.' }); window.wrizoDocSettings.set('lone', { menuType: 'paper', styleGuide: 'apa' }); window.wrizoFlushNow(); null");
     await open('lone');
     const bare = await js("(() => { const c = document.querySelector('[data-cite-sources]'); return c ? { none: (c.querySelector('[data-cite-none]') || {}).textContent || null, lists: c.querySelectorAll('[data-cite-list]').length, imp: !!c.querySelector('[data-cite-import]') } : null; })()");
-    ok('C13 a paper with no sources says so in one line, with Import, and no empty heads', !!bare && bare.none === 'No sources yet.' && bare.lists === 0 && bare.imp, bare);
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> ok('C13 a paper with no sources says so in one line, with Import, and no empty heads', !!bare && bare.none === 'No sources yet.' && bare.lists === 0 && bare.imp, bare);
+    ok('C13 [successor] a paper with no sources says no "nothing yet" and draws no empty heads: Import and + stand', !!bare && bare.none === null && bare.lists === 0 && bare.imp, bare);
     await press('[data-cite-new]'); await sleep(600);
     const added = await js("(() => { window.wrizoFlushNow(); const cards = JSON.parse(localStorage.getItem('writer-studio-journal-entries')).filter((e) => e.pageType === 'board').flatMap((e) => e.boxes || []).filter((b) => b.cardKind === 'source' && !(b.text || '').trim()).length; return { cards, dock: !!document.querySelector('.wz-link-dock') }; })()");
     // the dock stands where the list was: closed, the list shows the new one

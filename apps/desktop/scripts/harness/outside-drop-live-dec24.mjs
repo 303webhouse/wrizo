@@ -137,7 +137,9 @@ try {
     if (!(await js("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await js("document.querySelector('.wz-tutor-grip')?.click(); null"); await sleep(800); }
     await js("document.getElementById('wz-tutor-tab-links')?.click(); null");
     await until("document.querySelector('[data-source-drop]')", 8000); await sleep(800);
-    const pane = () => spot('[data-source-drop]', 'button, input, li, a');
+    // SUPERSEDED (PRESETS-B, Dec 25: the insides of Plan and Notes (Fable, Dec 25, 3:11 and 4:19 am)). As it stood:
+    //> const pane = () => spot('[data-source-drop]', 'button, input, li, a');
+    const pane = () => spot('[data-source-drop]', 'button, input, textarea, li, a');   // her blank note is a field: a drop on it is its own
     const first = await pane();
     if (!first) { ok('S1 a link dropped into Sources becomes a Source Card', false, 'no clear ground in the tab'); return; }
     await drop(first, LINK);
