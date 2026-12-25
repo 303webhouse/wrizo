@@ -15,6 +15,7 @@ import { partsOfDoc, renamePart } from './partsSeam';
 import { PartsList } from './PartsList';
 import { customVars, useSchemeOnPage } from './colourScheme';
 import { useTheme } from '../store/theme';
+import { reorgFor, themeHas } from './themeGate';
 import { REORG } from './flag';
 import { oneWordsFor } from '../store/lexicon/overrides/oneWords';
 import { openSearch } from './search/searchStore';
@@ -217,15 +218,17 @@ function NoteDoor() {
   );
 }
 
-// the search door: on a page it opens the reorg's search in the Back menu (reorg/search/, starting on This Doc); a Board has no search yet, so
-// there it still says so
+// the search door: it opens the reorg's search (reorg/search/, starting on This Doc): in the Back menu on a page, in a Board's own menu, and in a panel of its own on the Notes home, the World,
+// a person's room and a tag's view (reorg/search/RoomSearch.tsx). Only a look without the Back menu still says it comes later (Fable, Dec 25).
 function SearchDoor({ live = false }: { live?: boolean }) {
   const { t } = useDeskLexicon();
+  const theme = useTheme();
+  const here = live || (reorgFor(theme) && themeHas('back', theme));
   const [soon, setSoon] = useState(false);
   useEffect(() => { if (!soon) return; const h = setTimeout(() => setSoon(false), 2200); return () => clearTimeout(h); }, [soon]);
   return (
     <span className="reorg-top-search-wrap">
-      <button type="button" className="reorg-top-search" data-top-search aria-label={t('reorgTopSearch')} title={t('reorgTopSearch')} onClick={() => (live ? openSearch('bar') : setSoon(true))}>
+      <button type="button" className="reorg-top-search" data-top-search aria-label={t('reorgTopSearch')} title={t('reorgTopSearch')} onClick={() => (here ? openSearch('bar') : setSoon(true))}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
       </button>
       {soon && <span className="reorg-top-soon" role="status">{t('reorgTopSearchSoon')}</span>}

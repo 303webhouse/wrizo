@@ -1,5 +1,5 @@
 import { FluxBoardFrame, FluxCardCoord } from './FluxReadouts';
-import { takeCard } from '../reorg/cardJump';
+import { onCardWanted, takeCard } from '../reorg/cardJump';
 import { ThemeIcon } from './ThemeIcon';
 import { liveBoxes, tombstone } from '../store/boxTombstones';
 import { withCardText } from '../store/textMarks';
@@ -17,7 +17,7 @@ import { boardName, fullBoardName, plainLines } from '../store/entryText';
 import {
   getJournalEntry, saveBoardBoxes, flushNow, getDrawer, getProject,
   patchJournalEntry, getBoardsConnecting, generateId, createLooseHomePage, pinPageToBoard,
-  getSystemKind, reconcileSystemBoard, restoreEntry, getJournalEntryIncludingDeleted, subscribe,
+  getSystemKind, reconcileSystemBoard, restoreTogether, getJournalEntryIncludingDeleted, subscribe,
   stashDeletedBoxes, restoreDeletedBox, purgeDeletedBox, getTombstonedBox, softDeleteEntry,
   purgeEntry, emptyTrash, getDeletedEntries, getTrashedCards,
   getPairedPageId,
@@ -889,7 +889,7 @@ export function BoardEditor({ id }: { id: string }) {
   // one mechanism, not two. Deselecting here only prevents the action row
   // from pointing at a card that's about to disappear.
   const restoreSelected = (entryId: string) => {
-    restoreEntry(entryId);
+    restoreTogether(entryId);   // a Page the bin took whole comes back whole (Fable, Dec 25)
     setSelectedId(null);
     flushNow();
   };
@@ -1137,12 +1137,18 @@ export function BoardEditor({ id }: { id: string }) {
 
   useBoardKeys({ deleteHeldRef, popupBoxIdRef, threadArmedFromRef, connectEndRef, selectedConnectionIdRef, setSelectedConnectionId, selectedIdRef, setSelectedId, removeConnection, undoRef, removeSelectedRef });
 
-  // a Card pressed in Find is opened here, once the Board has its boxes (reorg/cardJump.ts)
+  // a Card pressed in Find is opened here, once the Board has its boxes (reorg/cardJump.ts); and at once when the find was pressed on the Board she is on
   useEffect(() => {
-    const wanted = takeCard(id);
-    if (!wanted) return;
-    const t = window.setTimeout(() => { const box = boxesRef.current.find((b) => b.id === wanted); if (box) openCard(box); }, 120);
-    return () => window.clearTimeout(t);
+    let t = 0;
+    const open = () => {
+      const wanted = takeCard(id);
+      if (!wanted) return;
+      window.clearTimeout(t);
+      t = window.setTimeout(() => { const box = boxesRef.current.find((b) => b.id === wanted); if (box) openCard(box); }, 120);
+    };
+    open();
+    const off = onCardWanted(open);
+    return () => { off(); window.clearTimeout(t); };
   }, [id]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // Harness inspection seam (matches the wrizoNotebook/wrizoVocab convention).

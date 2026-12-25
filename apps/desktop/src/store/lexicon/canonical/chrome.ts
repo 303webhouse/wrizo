@@ -514,6 +514,7 @@ export const CANONICAL_CHROME = {
   pageActGoCopy: 'Copy',
   pageActGoAdd: 'Add',
   pageActTrashAsk: 'Send “{name}” to the Trash?',
+  pageActTrashAskParts: 'Send “{name}” and its {n} Sections to the Trash?',
   pageActCopyWordSet: 'copy',
   // THE IMPORT DOOR (TRUST, Dec 19): the row in the Projects pop-out and the words of the screen it opens, moved out of pages/ImportDraft.tsx whole
   reorgImportDraft: 'Import a Draft',

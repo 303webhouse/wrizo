@@ -32,9 +32,8 @@ import { makeBoardFromPreset, useMyBoardPresets, type MyBoardPreset } from '../b
 import type { SearchKind } from '../searchWords';
 import { RowPin } from './RowPin';
 import { RowMenu } from './RowMenu';
-import { requestPageAct } from '../pageActs';
+import { requestPageAct, trashAsk, trashDoc } from '../pageActs';
 import { requestDelete } from '../../store/deleteGate';
-import { softDeleteEntry } from '../../store/persistence';
 import { allDocRows, newTargetOf, projectOfEntry, RECENT_DOCS } from '../railData';
 import { useTheme } from '../../store/theme';
 import { useReorgPiece } from '../themeGate';
@@ -237,7 +236,7 @@ export function DocsPanel({ subject, navigate, travelFromCascade, closeCascade }
             <button type="button" className="wz-reorg-icon-btn" data-page-act="move" aria-label={t('pageActMoveWord')} title={t('pageActMoveWord')} onClick={() => requestPageAct({ verb: 'move', entryId: thisPage.id, name: thisPage.title })}><MoveIcon /></button>
             <button type="button" className="wz-reorg-icon-btn" data-page-act="copy" aria-label={t('pageActCopyWord')} title={t('pageActCopyWord')} onClick={() => requestPageAct({ verb: 'copy', entryId: thisPage.id, name: thisPage.title })}><CopyIcon /></button>
             {reorgUplink && <button type="button" className="wz-reorg-icon-btn" data-page-act="export" aria-label={t('exportTitle')} title={t('exportTitle')} onClick={() => openExportWindow(thisPage.id)}><ExportIcon /></button>}
-            <button type="button" className="wz-reorg-icon-btn" data-page-act="trash" aria-label={t('reorgTrash')} title={t('reorgTrash')} onClick={() => requestDelete(() => { softDeleteEntry(thisPage.id); }, { title: fill(t('pageActTrashAsk'), 'name', thisPage.title.trim()) })}><TrashIcon /></button>
+            <button type="button" className="wz-reorg-icon-btn" data-page-act="trash" aria-label={t('reorgTrash')} title={t('reorgTrash')} onClick={() => requestDelete(() => { trashDoc(thisPage.id); }, { title: trashAsk(thisPage.id, thisPage.title, t('pageActTrashAsk'), t('pageActTrashAskParts')) })}><TrashIcon /></button>
           </div>
         </section>
       )}

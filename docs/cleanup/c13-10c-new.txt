@@ -4344,3 +4344,4 @@ keysAtExportable=On a Page, a {script}, or a {board} with Sheets
 keysAtExport=In the Export window
 keysAtListRow=On a row in a list
 keysAtOpenWindow=In any window or menu
+pageActTrashAskParts=Send “{name}” and its {n} Sections to the Trash?

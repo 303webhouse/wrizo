@@ -262,10 +262,12 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // search menu) and the drawer stands open; closing it gives the menu back as it was (open on its tab, or shut). The search outlives a page,
   // so a page that opens while it is open opens this drawer on it. With the switch off `back` is false and none of this runs.
   const search = useSearch();
-  const searching = back && search.open;
+  // a Board's menu is not the Back menu, and the search takes its place the same way (Fable, Dec 25)
+  const findable = back || (pageKind === 'board' && reorgFor(tutorTheme) && themeHas('back', tutorTheme));
+  const searching = findable && search.open;
   const searchSeen = useRef(false);
   useEffect(() => {
-    if (!back) return;
+    if (!findable) return;
     if (search.open) { noteWasOpen(open); searchSeen.current = true; setOpen(true); return; }
     if (searchSeen.current) { searchSeen.current = false; setOpen(restoreAfterSearch()); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
