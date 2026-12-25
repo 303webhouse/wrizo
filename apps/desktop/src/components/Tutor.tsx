@@ -45,6 +45,8 @@ import { usePublishing } from '../reorg/publishPick';
 import { useNoAi } from '../store/noAi';
 import { STUDIO_GATE } from '../store/studioGate';
 import { StudioFeedback } from '../reorg/backMenu/StudioFeedback';
+import { FeedbackHead, FootRow, ReadyAsks } from '../reorg/backMenu/FeedbackHome';
+import { AiMark } from './AiMark';
 import { asksWhereItWent } from '../store/recentlySaved';
 import { RecentlySaved } from './tutor/RecentlySaved';
 import { clearTalk, exchangeIds, exchangeText, holdTalk, isKept, routeMessage, setVisitCursor, subscribeTalk, talkVersion, threadOf, visitCursor } from '../store/tutorTalk';
@@ -71,7 +73,7 @@ import { requestOpen, noteClosed, registerDrawer, registerOpener, registerTabOpe
 import { DRAWER_MIN, fadeLeftMs, menusOpenInward } from '../store/menusDrawers';
 import { edgeHere, lastMenu, menuLane, noteLastMenu, useEdgeSquare } from '../store/pageEdge';
 import { useRailNames } from '../reorg/railNames';
-import { EdgeHandleMark, PageEdge } from '../reorg/edge/PageEdge';
+import { EdgeHandleMark, PageEdge, HeadTool } from '../reorg/edge/PageEdge';
 import { onePanelAt } from '../store/pageScale';
 import { menuWidthFor } from '../store/sizeAt';
 import { getLinkDock, setLinkDock, useLinkDock } from '../store/linkDock';
@@ -932,13 +934,14 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
   // a press that is no longer in the composer (she cleared it) marks nothing
   useEffect(() => { if (!composerText.trim()) armedFormalRef.current = null; }, [composerText]);
 
-  const send = async () => {
-    const text = composerText.trim();
+  const send = async (ready?: string) => {
+    const text = (ready ?? composerText).trim();
     if (!text || sending) return;
     setLostOn(asksWhereItWent(text) ? entry.id : null);   // read here, on this device: a new blank page may be where she asks it, and what is sent is unchanged
     // an unborn surface refuses a send out loud and keeps the composer's text: a chat message must not birth the row [Tutor §30]
     if (isUnborn(entry.id)) { setStatus('unborn'); return; }
-    if (!getTutorDisclosureSeen()) { setAgreeAsked(true); return; }   // nothing is sent before "I Agree"; her words stay in the box
+    if (!getTutorDisclosureSeen()) { if (ready) setComposerText(ready); setAgreeAsked(true); return; }   // nothing is sent before "I Agree"; her words stay in the box
+    if (ready) { armedFormalRef.current = 'ready'; setArmedSelection(null); setSelectionTruncated(false); setSelectionSentWords(0); }   // a ready question is formal feedback, kept with the Page
     setComposerText('');
     setStatus('idle');
     setDeltaTruncated(false);
@@ -1091,7 +1094,63 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     return true;
   }), []);
 
-  const marksCard = marksHere ? <MarksList t={t} entryId={entry.id} onGo={(id) => navigate(`/page/${id}`)} /> : null;
+  // the Bible: writer-authored, and nothing here can place text on a page [Tutor §45]; only when the page rides a project. On a Page it stands under What the AI Keeps
+  const bibleSection = entry.projectId ? (
+
+              <div className="wz-tutor-section">
+                <div className="wz-tutor-h">{t('tutorBibleTitle')}</div>
+                {bibleFacts.length === 0
+                  ? lensFrame ? null : <div className="wz-tutor-empty">{t('tutorBibleEmpty')}</div>
+                  : (
+                    <div className="wz-tutor-bible-list">
+                      {bibleFacts.map((f) => (
+                        <div key={f.id} className="wz-tutor-bible-fact">
+                          {bibleEditingId === f.id ? (
+                            <div className="wz-tutor-bible-edit">
+                              <input
+                                className="wz-tutor-bible-input"
+                                type="text"
+                                value={bibleEditText}
+                                maxLength={FACT_TEXT_CAP}
+                                onChange={(e) => setBibleEditText(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') { e.preventDefault(); commitBibleEdit(f.id); }
+                                  if (e.key === 'Escape') { e.preventDefault(); cancelBibleEdit(); }
+                                }}
+                                autoFocus
+                              />
+                              <button type="button" className="wz-tutor-bible-btn" onClick={() => commitBibleEdit(f.id)}>{t('tutorBibleSave')}</button>
+                              <button type="button" className="wz-tutor-bible-btn" onClick={cancelBibleEdit}>{t('tutorBibleCancel')}</button>
+                            </div>
+                          ) : (
+                            <>
+                              <span className="wz-tutor-bible-text">{f.text}</span>
+                              <span className="wz-tutor-bible-actions">
+                                <button type="button" className="wz-tutor-bible-btn" onClick={() => startBibleEdit(f)}>{t('tutorBibleEdit')}</button>
+                                <button type="button" className="wz-tutor-bible-btn" onClick={() => removeBibleFact(f.id)}>{t('tutorBibleDelete')}</button>
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                <div className="wz-tutor-bible-row">
+                  <input
+                    className="wz-tutor-bible-input"
+                    type="text"
+                    value={bibleInput}
+                    maxLength={FACT_TEXT_CAP}
+                    placeholder={t('tutorBibleAddPlaceholder')}
+                    onChange={(e) => setBibleInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addBibleFact(); } }}
+                  />
+                  <IconButton className="wz-tutor-bible-add" word={t('tutorBibleAdd')} icon={PlusMark} disabled={!bibleInput.trim()} onClick={addBibleFact} />
+                </div>
+              </div>
+  ) : null;
+
+  const marksCard = marksHere ? <MarksList t={t} entryId={entry.id} heading={lensFrame ? t('fbOnPage') : undefined} onGo={(id) => navigate(`/page/${id}`)} /> : null;
   // READ ALOUD (TRUST, Dec 24; reorg/ReadAloudMark.tsx): a loudspeaker at the head of Feedback on a Page in Draft or Revise (a screenplay: Table Read); it uses no AI, and is not offered on a Board
   const readCard = marksHere ? <ReadAloudMark key={entry.id} entryId={entry.id} script={pageKind === 'screenplay'} /> : null;
   // TRACK CHANGES (TRUST, Dec 24): its two groups stand under her Comments, on a Page of words in Draft or Revise
@@ -1146,7 +1205,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
           {/* the body renders unconditionally inside the faded panel (the Sliver's shape), so the close fades the content instead of unmounting it and fading an empty box [Tutor §35] */}
           {back && foldExport && publishing && !sprint && rightTab === 'tutor' && <BeforeExport entry={entry} />}
           {rightTab === 'tutor' && (
-            <div className={studioStep ? 'wz-tutor-body wz-studio-step' : 'wz-tutor-body'}>
+            <div className={['wz-tutor-body', studioStep ? 'wz-studio-step' : '', lensFrame ? 'wz-fb-body' : ''].filter(Boolean).join(' ')}>
             <CcSwitch entryId={entry.id} on={saidHere && !promptsOnly}><SaidSwitch entryId={entry.id} on={saidHere && !promptsOnly}>{promptsOnly ? (<>
               <SprintFeedback t={t} prompt={draw && draw.preset === 'writingPrompt' ? draw.text : null} refillNote={refillNote === 'writingPrompt'} onPress={pressSprint} busy={sprintBusy} travels={consultantOn} use={SPRINT_CONSULTANT ? consultantOn : undefined} onUse={(next) => setWritingSettings({ consultant: next })} noteId={inJournal ? undefined : 'wz-sprint-note'} />
               <TutorAgree asked={agreeAsked && consultantOn} />
@@ -1169,9 +1228,12 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
               </div>
             </>) : (<>
             {/* no standing header (the tab row names it); the dock toggle is icon-only, its full wording on aria-label and title [Tutor §36] */}
+            {/* on the Edge the menu's head is its own (the word, and the x is the handle): Read Aloud goes beside it */}
+            {lensFrame && edge ? <HeadTool side="right">{readCard}</HeadTool> : lensFrame ? <FeedbackHead t={t} read={readCard} onClose={() => { setDocked(false); setOpen(false); }} /> : (
             <button type="button" className="wz-tutor-dock-btn" aria-label={docked ? t('tutorClose') : t('tutorDockClose')} title={docked ? t('tutorClose') : t('tutorDockClose')} onClick={handleDockButton}>
               {docked ? '×' : '⊙'}
             </button>
+            )}
 
             {/* FX10 S1 — the conversation is now the panel's own center of
                 gravity ("with the room this much wider, the composer and
@@ -1183,18 +1245,22 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 `.wz-tutor-convo-log` for the full before/after) — it grows
                 with its content now, the panel's single `overflow-y:auto`
                 is the only scrollbar in this whole subtree. */}
-            {readCard}
-            {marksCard}
-            {trackCard}
-            {analyzeCard}
-            {lensFrame && <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />}
-            {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
-            {saidHere && <WhereSaidDoor entryId={entry.id} />}
+            {/* MENUS PIECE D: on a Page, Feedback opens on what is pointed at (her comments, then the changes), then Ask; the checks and what the AI keeps stand at the foot */}
+            {lensFrame ? (<>
+              <div className="wz-fb-page">{marksCard}{trackCard}</div>
+            </>) : (<>
+              {readCard}
+              {marksCard}
+              {trackCard}
+              {analyzeCard}
+              {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
+              {saidHere && <WhereSaidDoor entryId={entry.id} />}
+            </>)}
             <div className="wz-tutor-convo">
-              <div className="wz-tutor-h">{lensFrame ? t('reorgLensAskOwn') : t('tutorConversationTitle')}</div>
+              {lensFrame ? <ReadyAsks t={t} busy={sending} onAsk={(q) => void send(q)} /> : <div className="wz-tutor-h">{t('tutorConversationTitle')}</div>}
               <div className="wz-tutor-convo-log">
                 {messages.length === 0 && !draw
-                  ? <div className="wz-tutor-empty">{t('tutorConversationEmpty')}</div>
+                  ? lensFrame ? null : <div className="wz-tutor-empty">{t('tutorConversationEmpty')}</div>
                   : messages.map((m) => (
                       <div key={m.id} className={`wz-tutor-msg wz-tutor-msg-${m.role}`} data-kept={m.kind ? 'feedback' : undefined}>
                         {m.text}
@@ -1223,7 +1289,7 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 <div className="wz-tutor-convo-status">
                   {t('tutorConversationError')}{' '}
                   <button type="button" className="wz-tutor-retry" onClick={() => { if (lastSendArgsRef.current) { setStatus('idle'); attemptSend(lastSendArgsRef.current); } }}>
-                    {t('tutorConversationRetry')}
+                    {t('tutorConversationRetry')} <AiMark />
                   </button>
                 </div>
               )}
@@ -1298,22 +1364,18 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                   className="wz-tutor-convo-input"
                   type="text"
                   value={composerText}
-                  placeholder={lensFrame ? t('reorgLensAskPlaceholder') : t('tutorConversationPlaceholder')}
+                  placeholder={lensFrame ? t('fbOwn') : t('tutorConversationPlaceholder')}
                   onChange={(e) => setComposerText(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void send(); } }}
                 />
+                <AiMark />
                 <IconButton className="wz-tutor-convo-send" word={t('tutorConversationSend')} icon={SendMark} disabled={!composerText.trim() || sending} onClick={() => void send()} />
-                {/* what travels when you ask: behind a "?" beside the Ask box, no standing text [Tutor §42] */}
-                <DrawerNote label="What travels when you ask">{t('tutorDisclosureBodyV4')}</DrawerNote>
+                {/* what travels when you ask: behind a "?" beside the Ask box, no standing text [Tutor §42]; on a Page it stands under What the AI Keeps */}
+                {!lensFrame && <DrawerNote label="What travels when you ask">{t('tutorDisclosureBodyV4')}</DrawerNote>}
               </div>
-              <MadeByAi />
-              {/* #147, #149: her "Prompts from the Operator" (Consultant) switch stands here, since Wire In, Free Write and Sprint draw no menu to hold it */}
-              {back && SPRINT_CONSULTANT && (
-                <button type="button" role="switch" className="wz-sprint-use" data-sprint-use aria-checked={consultantOn ? 'true' : 'false'} onClick={() => setWritingSettings({ consultant: !consultantOn })}>
-                  <span className="wz-sprint-use-track" aria-hidden="true"><span className="wz-sprint-use-knob" /></span>
-                  <span>{t('reorgSprintUse')}</span>
-                </button>
-              )}
+              {/* the provider's terms (DeepSeek 8.1) want a reply marked as made by AI: on a Page the line stands under a reply, not on the resting menu */}
+              {(!lensFrame || messages.length > 0 || !!draw) && <MadeByAi />}
+              {/* menus piece D: her prompts switch stands in Settings now ("Free Write Prompts by AI", components/cascade/SettingsPanel.tsx) */}
             </div>
 
             {/* STUDIO (behind ?studio=1): FIND PLACES and WHAT'S MISSING? on a Board in a Project, under the talk and above the lenses (STUDIO's frame 1); nothing with No AI on */}
@@ -1324,6 +1386,21 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
                 the whole demotion; no section here grows its own scrollbar (S1's "no
                 scroll-within-scroll" applies just as much to these as to the
                 conversation log). */}
+            {lensFrame && (
+              <div className="wz-fb-foot">
+                <FootRow id="checks" name={t('fbChecks')} sub={t('fbChecksSub')}>
+                  {analyzeCard}
+                  {saidHere && <WhereSaidDoor entryId={entry.id} />}
+                  <FeedbackLenses t={t} stage={lensStage} onPress={pressLens} />
+                  {inWorkshop && open && <WorkshopCounts t={t} entryId={entry.id} blank={!pageText.trim()} head={false} />}
+                </FootRow>
+                <FootRow id="keeps" name={t('fbKeeps')} sub={entry.projectId && bibleFacts.length ? (bibleFacts.length === 1 ? t('fbFactsOne') : t('fbFactsMany').replace('{n}', String(bibleFacts.length))) : ''}>
+                  {bibleSection}
+                  <TutorNotes open={open} />
+                  <p className="wz-fb-travels" data-fb-travels="">{t('tutorDisclosureBodyV4')}</p>
+                </FootRow>
+              </div>
+            )}
             <div className="wz-tutor-sections">
             {!lensFrame && (<>
             <div className="wz-tutor-section">
@@ -1366,63 +1443,10 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
 
             {/* the nudges sleep: their section does not render and the engine (tutorNudges.ts) has no caller; the engine and its data stay, dormant [Tutor §44] */}
 
-            {/* the Bible sits last in the cluster, only when the page rides a project; writer-authored, and nothing here can place text on a page [Tutor §45] */}
-            {entry.projectId && (
-              <div className="wz-tutor-section">
-                <div className="wz-tutor-h">{t('tutorBibleTitle')}</div>
-                {bibleFacts.length === 0
-                  ? <div className="wz-tutor-empty">{t('tutorBibleEmpty')}</div>
-                  : (
-                    <div className="wz-tutor-bible-list">
-                      {bibleFacts.map((f) => (
-                        <div key={f.id} className="wz-tutor-bible-fact">
-                          {bibleEditingId === f.id ? (
-                            <div className="wz-tutor-bible-edit">
-                              <input
-                                className="wz-tutor-bible-input"
-                                type="text"
-                                value={bibleEditText}
-                                maxLength={FACT_TEXT_CAP}
-                                onChange={(e) => setBibleEditText(e.target.value)}
-                                onKeyDown={(e) => {
-                                  if (e.key === 'Enter') { e.preventDefault(); commitBibleEdit(f.id); }
-                                  if (e.key === 'Escape') { e.preventDefault(); cancelBibleEdit(); }
-                                }}
-                                autoFocus
-                              />
-                              <button type="button" className="wz-tutor-bible-btn" onClick={() => commitBibleEdit(f.id)}>{t('tutorBibleSave')}</button>
-                              <button type="button" className="wz-tutor-bible-btn" onClick={cancelBibleEdit}>{t('tutorBibleCancel')}</button>
-                            </div>
-                          ) : (
-                            <>
-                              <span className="wz-tutor-bible-text">{f.text}</span>
-                              <span className="wz-tutor-bible-actions">
-                                <button type="button" className="wz-tutor-bible-btn" onClick={() => startBibleEdit(f)}>{t('tutorBibleEdit')}</button>
-                                <button type="button" className="wz-tutor-bible-btn" onClick={() => removeBibleFact(f.id)}>{t('tutorBibleDelete')}</button>
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                <div className="wz-tutor-bible-row">
-                  <input
-                    className="wz-tutor-bible-input"
-                    type="text"
-                    value={bibleInput}
-                    maxLength={FACT_TEXT_CAP}
-                    placeholder={t('tutorBibleAddPlaceholder')}
-                    onChange={(e) => setBibleInput(e.target.value)}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addBibleFact(); } }}
-                  />
-                  <IconButton className="wz-tutor-bible-add" word={t('tutorBibleAdd')} icon={PlusMark} disabled={!bibleInput.trim()} onClick={addBibleFact} />
-                </div>
-              </div>
-            )}
+            {!lensFrame && bibleSection}
 
             {/* the Tutor's notes on file (item 7): her own list on her account, kept only on her yes; renders nothing when signed out. A tool in the panel's own track: it never touches the page. */}
-            <TutorNotes open={open} />
+            {!lensFrame && <TutorNotes open={open} />}
             </div>
 
             {/* TU2 S5 — the session meter's own quiet foot line. Absent

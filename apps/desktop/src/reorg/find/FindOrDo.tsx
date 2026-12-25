@@ -6,11 +6,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useDeskLexicon } from '../../store/deskLexicon';
 import { useWriteQuiet } from '../../flux3/jackIn';
 import { getJournalEntry } from '../../store/persistence';
-import { namedKindOf } from '../../store/boardKind';
 import { askMarks } from '../../store/markEvents';
 import { askNew } from '../newWindow/newAsk';
 import { makeBoard, placeNow } from '../newWindow/make';
-import type { JournalEntry } from '../../types';
 import { routeForEntry } from '../../store/routeForEntry';
 import { openShortcuts } from '../../store/shortcuts';
 import { openExportWindow } from '../exportDoor';
@@ -18,6 +16,7 @@ import { openSearch, toggleReplace } from '../search/searchStore';
 import { wantCard } from '../cardJump';
 import { FIND_TOOLS, type FindIcon, type FindTool } from './findTools';
 import { findInWork, type Found } from './findWork';
+import { opensHere } from './findHere';
 import './findOrDo.css';
 
 let shown = false;
@@ -49,14 +48,6 @@ const useShown = (): boolean => useSyncExternalStore((l) => { subs.add(l); retur
 
 /** The tools offered before she types (the field seat: "suggests some"). */
 const FIRST = ['export', 'footnote', 'names', 'themes', 'trash', 'shortcuts'];
-
-/** Whether a tool opens from where she is (findTools.ts, `needs`). */
-export function opensHere(x: FindTool, e: JournalEntry | null): boolean {
-  if (!x.needs) return true;
-  if (!e) return false;
-  const on = e.pageType === 'board' ? (namedKindOf(e) === 'map' ? 'map' : 'board') : e.pageType === 'script' ? 'script' : 'prose';
-  return x.needs === 'page' || x.needs === 'names' ? on === 'prose' || on === 'script' : x.needs === on;
-}
 
 const PATHS: Record<FindIcon | 'card' | 'book', ReactNode> = {
   export: <><path d="M12 4v11" /><path d="M7 11l5 4 5-4" /><path d="M5 20h14" /></>,

@@ -26,14 +26,15 @@ function Square({ id, word, on, onPress, drag, named }: { id: string; word: Desk
   return (
     <button type="button" className="wz-edge-btn" data-board-edge={id} aria-pressed={on === undefined ? undefined : on} {...(named ? {} : tip.names(t(word)))} onClick={() => { tip.hide(); onPress(); }}
       draggable={drag ? true : undefined} onDragStart={drag ? (e: DragEvent) => { e.dataTransfer.setData(drag, '1'); e.dataTransfer.effectAllowed = 'copy'; } : undefined}>
-      <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true">{MARK[id]}</svg>
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">{MARK[id]}</svg>
       {named && <span>{t(word)}</span>}
       {tip.node}
     </button>
   );
 }
 
-export function BoardEdge({ top, lineOn, drawOn, onCard, onLine, onDraw, onPicture, onPage, onPreset, onBringIn, onFeedback }: {
+export function BoardEdge({ strip = true, top, lineOn, drawOn, onCard, onLine, onDraw, onPicture, onPage, onPreset, onBringIn, onFeedback }: {
+  /** a Map has a strip of its own (MAPS's): this one is not drawn there */ strip?: boolean;
   /** where the Board's canvas begins, under whatever stands over it */ top: number; lineOn: boolean; drawOn: boolean;
   onCard: () => void; onLine: () => void; onDraw: () => void; onPicture: () => void; onPage: () => void; onPreset?: () => void; onBringIn: () => void; onFeedback: () => void;
 }) {
@@ -41,14 +42,14 @@ export function BoardEdge({ top, lineOn, drawOn, onCard, onLine, onDraw, onPictu
   const named = useRailNames(), sq = `wz-edge ${named ? 'named ' : ''}`;
   return (
     <>
-      <div className={`${sq}wz-edge-left`} data-board-strip="" role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeTools')} style={{ top }}>
+      {strip && <div className={`${sq}wz-edge-left`} data-board-strip="" role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeTools')} style={{ top }}>
         <Square named={named} id="card" word="boardEdgeCard" onPress={onCard} drag={CARD_DRAG} />
         <Square named={named} id="line" word="boardEdgeLine" on={lineOn} onPress={onLine} />
         <Square named={named} id="draw" word="boardEdgeDraw" on={drawOn} onPress={onDraw} />
         <Square named={named} id="picture" word="boardEdgePicture" onPress={onPicture} />
         <Square named={named} id="page" word="boardEdgePage" onPress={onPage} />
         {onPreset && <Square named={named} id="preset" word="boardEdgePreset" onPress={onPreset} />}
-      </div>
+      </div>}
       <div className={`${sq}wz-edge-right`} role="toolbar" aria-orientation="vertical" aria-label={t('boardEdgeAbout')} style={{ top }}>
         <Square named={named} id="bring" word="boardEdgeBring" onPress={onBringIn} />
         <Square named={named} id="feedback" word="boardEdgeFeedback" onPress={onFeedback} />

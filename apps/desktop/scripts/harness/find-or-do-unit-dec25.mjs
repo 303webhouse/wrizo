@@ -15,7 +15,7 @@ const DESKTOP = join(here, '..', '..');
 const SRC = join(DESKTOP, 'src');
 const { build } = createRequire(createRequire(join(DESKTOP, 'package.json')).resolve('vite'))('esbuild');
 let failed = 0, total = 0;
-const EXPECTED = 6;
+const EXPECTED = 7;
 const ok = (name, pass, detail) => { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || detail === undefined ? '' : `  ${JSON.stringify(detail).slice(0, 500)}`}`); };
 
 // the store is a stand-in holding the rows handed to it
@@ -73,6 +73,14 @@ try {
   const off = [...asked2.filter((id) => !ids.has(id)), ...Object.entries(need).filter(([id, n]) => tools.find((x) => x.id === id)?.needs !== n).map(([id]) => `needs:${id}`)];
   const kinds = tools.filter((x) => ['family', 'timeline', 'map'].includes(x.id)).map((x) => x.go).join();
   ok('F6 every tool a writer types is on the list, says where she must be, and the three Board tools make their own kind', off.length === 0 && kinds === 'family,timeline,map', { off, kinds });
+  // no press that does nothing (Fable, Dec 25, 3:47 am): a tool that opens a menu's tab is offered only where that menu is
+  const H = await load("export { opensHere } from './reorg/find/findHere';");
+  const by = (id) => tools.find((x) => x.id === id);
+  const loose = tools.filter((x) => (x.press ?? []).some((sel) => /^#wz-(sliver|tutor)-tab-/.test(sel)) && !x.needs).map((x) => x.id);
+  const board = { id: 'b', pageType: 'board', text: 'Ideas', boxes: [] }, notes = { ...board, system: 'notes' }, page = { id: 'p', pageType: 'manuscript', text: 'x' };
+  const wrong = [['footnote', board], ['margins', null], ['names', board], ['ink', null], ['plan', notes], ['listen', board], ['feedback', notes], ['export', null]].filter(([id, e]) => H.opensHere(by(id), e)).map(([id]) => id);
+  const shut = [['footnote', page], ['feedback', board], ['themes', null], ['trash', notes], ['settings', null]].filter(([id, e]) => !H.opensHere(by(id), e)).map(([id]) => id);
+  ok('F7 a tool that opens a menu is offered only where that menu is, and no other is held back', loose.length === 0 && wrong.length === 0 && shut.length === 0, { loose, wrong, shut });
 } catch (e) { console.log('HARNESS ERROR', (e && e.stack) || e); failed += 1; }
 console.log(failed === 0 && total === EXPECTED ? `\nFIND-OR-DO-UNIT-DEC25 VERIFY: PASS (${total} checks)` : `\nFIND-OR-DO-UNIT-DEC25 VERIFY: FAIL - ${failed}/${total} failed (of ${EXPECTED})`);
 process.exitCode = failed === 0 && total === EXPECTED ? 0 : 1;

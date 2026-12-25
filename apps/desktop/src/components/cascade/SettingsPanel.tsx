@@ -1,5 +1,6 @@
 import { useAskBeforeDelete, setAskBeforeDelete } from '../../store/deleteGate';
 import { useNoAi, setNoAi } from '../../store/noAi';
+import { FreePromptsSwitch } from '../FreePromptsSwitch';
 import { useThemePrefs, setThemePrefs } from '../../store/themePrefs';
 import { setOfferNames, useOfferNames } from '../../store/nameOfferPref';
 import type { NavigateFunction } from 'react-router-dom';
@@ -177,6 +178,7 @@ export function CascadeSettingsPanel({ navigate, more }: { navigate: NavigateFun
   );
   const noAiRows = (
     <>
+      <FreePromptsSwitch />
       {/* TUTOR-B D6 (PANEL; Nick, Dec 1, 2:10 pm): "No AI", saved with the account (store/noAi.ts). On, no word of hers goes to any AI and every AI door is gone, not greyed */}
       <button type="button" className="wz-cascade-switch" role="switch" data-no-ai aria-checked={noAi ? 'true' : 'false'} onClick={() => setNoAi(!noAi)}>
         <span>{t('settingsNoAi')}</span>

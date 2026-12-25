@@ -5,6 +5,7 @@
 //   F4  the three dots are three rows with a word each, and opening them shuts Settings
 //   F5  Themes stands 400 wide, with no "?" and no "i"
 //   F6  one at a time, both ways: the dots shut on Escape, and when she opens Themes
+//   F7  one Escape shuts Settings from its own button, and from a row in it
 // Red on train-l119-1 (5815799fe).
 process.env.WS_MACHINA2 = 'default';
 process.env.WS_REORG = '1';
@@ -14,7 +15,7 @@ const { withHarness } = await import('../runtime-verify.mjs');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const checks = [];
 const ok = (name, pass, detail = '') => { checks.push({ name, pass: !!pass }); console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${pass || !detail ? '' : `  [${String(detail).slice(0, 600)}]`}`); };
-const EXPECTED = 6;
+const EXPECTED = 7;
 const J = JSON.stringify;
 
 await withHarness(async (app) => {
@@ -56,6 +57,15 @@ await withHarness(async (app) => {
   const again = await open();
   await press('[data-reorg-rail] [data-category="theme"]', 1500);
   ok('F6 the dots shut on Escape, and when she opens Themes', !afterEsc && again && !(await open()), J({ afterEsc, again }));
+
+  const esc = async () => { await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(900); };
+  const standing = () => ev("!!document.querySelector('.wz-cascade-panel[data-category=\"settings\"]:not([data-visible=\"false\"]):not([data-leaving=\"true\"])')");
+  await press('[data-reorg-rail] [data-category="settings"]', 900);
+  await ev("document.querySelector('[data-reorg-rail] [data-category=\"settings\"]').focus(); null"); await esc();
+  const fromButton = await standing();
+  await press('[data-reorg-rail] [data-category="settings"]', 900);
+  await ev("document.querySelector('[data-no-erasing]')?.focus(); null"); await esc();
+  ok('F7 one Escape shuts Settings, from its button and from a row', !fromButton && !(await standing()), J({ fromButton }));
   const theme = await ev(`(() => { const p = ${PANEL('theme')}; return p ? { w: Math.round(p.getBoundingClientRect().width), q: [...p.querySelectorAll('button')].filter((b) => ['?', 'i'].includes(b.textContent.trim())).length } : null; })()`);
   ok('F5 Themes stands 400 wide with no "?" and no "i"', !!theme && theme.w === 400 && theme.q === 0, J(theme));
 });
