@@ -99,11 +99,10 @@ export const secondsFor = (note: string, written: number | null): number => writ
 
 // ---- what lies on a Sheet ----
 const shared = (a: Box, b: Box): number => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-const drawn = (s: Box): boolean => (s.strokes ?? []).some((k) => !k.eraser);
+export const drawnOn = (s: Box): boolean => (s.strokes ?? []).some((k) => !k.eraser);
 
-/** The frames she sees, in order. A Sheet with nothing drawn on it, nothing over it and an empty note is passed over. */
-export function framesOf(boxes: Box[], rightToLeft = false): Frame[] {
-  const sheets = orderOf(boxes, rightToLeft);
+/** For these Sheets: the Cards that lie over each (most of the Card's area on it), lowest first, and the typed Cards that are its note. */
+export function lyingOn(boxes: Box[], sheets: readonly Box[]): { over: Map<string, Box[]>; typed: Map<string, Box[]> } {
   const over = new Map<string, Box[]>(), typed = new Map<string, Box[]>();
   const put = (map: Map<string, Box[]>, id: string, b: Box) => { const had = map.get(id); if (had) had.push(b); else map.set(id, [b]); };
   for (const card of liveBoxes(boxes)) {
@@ -119,11 +118,19 @@ export function framesOf(boxes: Box[], rightToLeft = false): Frame[] {
     const far = (s: Box): number => Math.hypot(s.x + s.w / 2 - (card.x + card.w / 2), s.y + s.h - card.y);
     put(typed, mine.reduce((a, b) => (far(b) < far(a) ? b : a)).id, card);
   }
+  for (const list of over.values()) list.sort((a, b) => a.z - b.z);
+  return { over, typed };
+}
+
+/** The frames she sees, in order. A Sheet with nothing drawn on it, nothing over it and an empty note is passed over. */
+export function framesOf(boxes: Box[], rightToLeft = false): Frame[] {
+  const sheets = orderOf(boxes, rightToLeft);
+  const { over, typed } = lyingOn(boxes, sheets);
   const out: Frame[] = [];
   for (const sheet of sheets) {
     const words = (typed.get(sheet.id) ?? []).sort((a, b) => a.y - b.y || a.x - b.x).map((b) => b.text!.trim()).join('\n');
-    const lying = (over.get(sheet.id) ?? []).sort((a, b) => a.z - b.z);
-    if (!words && !lying.length && !drawn(sheet)) continue;
+    const lying = over.get(sheet.id) ?? [];
+    if (!words && !lying.length && !drawnOn(sheet)) continue;
     const read = readNote(words);
     out.push({ sheet, shape: sheetOf(sheet)!, note: read.note, seconds: secondsFor(read.note, read.seconds), written: read.seconds !== null, move: read.move, comes: read.comes, over: lying });
   }
@@ -145,15 +152,21 @@ export interface Rect { x: number; y: number; w: number; h: number }
 const SMALLEST = 0.12;   // a mark smaller than this, either way, is no panel
 const inside = (a: Rect, b: Rect): number => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
-/** The panels she drew on a page or a spread Sheet, in the order they are read: her frames (drawn or cut) and rectangles. What stands inside one is part of its picture; fewer than two and the page stands whole. */
-export function panelsOf(frame: Pick<Frame, 'sheet' | 'shape'>, rightToLeft = false): Rect[] {
-  if (frame.shape === 'frame') return [];
-  const rects = (frame.sheet.strokes ?? []).flatMap((k) => {
+/** Every frame or rectangle of hers that could be a panel: none too small, none inside another. */
+export function panelRects(sheet: Box): Rect[] {
+  const rects = (sheet.strokes ?? []).flatMap((k) => {
     const s = k.eraser ? null : shapeOf(k);
     return s && (s.kind === 'frame' || s.kind === 'box') ? [{ x: Math.min(s.a.x, s.b.x), y: Math.min(s.a.y, s.b.y), w: Math.abs(s.b.x - s.a.x), h: Math.abs(s.b.y - s.a.y) }] : [];
   }).filter((r) => r.w >= SMALLEST && r.h >= SMALLEST);
   const kept: Rect[] = [];
   for (const r of rects.sort((a, b) => b.w * b.h - a.w * a.h)) if (!kept.some((k) => inside(r, k) > 0.8 * r.w * r.h)) kept.push(r);
+  return kept;
+}
+
+/** The panels she drew on a page or a spread Sheet, in the order they are read: her frames (drawn or cut) and rectangles. What stands inside one is part of its picture; fewer than two and the page stands whole. */
+export function panelsOf(frame: Pick<Frame, 'sheet' | 'shape'>, rightToLeft = false): Rect[] {
+  if (frame.shape === 'frame') return [];
+  const kept = panelRects(frame.sheet);
   if (kept.length < 2) return [];
   // the order her frames are numbered in (store/inkFrame.ts): tiers from the top, within a tier from the left; for manga the page is read in a mirror
   const read = readingOrder(kept.map((r) => ({ points: [], shape: { kind: 'frame' as const, a: { x: rightToLeft ? 1 - r.x - r.w : r.x, y: r.y }, b: { x: rightToLeft ? 1 - r.x : r.x + r.w, y: r.y + r.h } } })));

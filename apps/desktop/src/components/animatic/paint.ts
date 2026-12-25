@@ -36,8 +36,18 @@ function readable(ink: string, paper: string): string {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 3 ? ink : b > 0.18 ? PAPER_INK : NOTE_INK;
 }
 
+/** What a Sheet's drawing is made from: the Sheet and what lies over it. */
+export type Drawable = Pick<Frame, 'shape' | 'sheet' | 'over'>;
+
+/** How they look in a file: white paper and dark ink whatever the theme, as the Board's other files are; each Card keeps its own face and size from the Board. */
+export function printLooks(pages: readonly Drawable[]): Looks {
+  const looks = readLooks(pages, '');
+  const cards = new Map([...looks.cards].map(([id, c]) => [id, { ...c, bg: '#ffffff', ink: PAPER_INK, edge: '#777777', edgeW: 1, radius: 0 }]));
+  return { paper: '#ffffff', ink: PAPER_INK, dark: null, family: looks.family, cards };
+}
+
 /** The looks, read off the Board as it stands (a Board in another view has no Card faces to read: the theme's card tokens stand in). */
-export function readLooks(frames: readonly Frame[], theme: string): Looks {
+export function readLooks(frames: readonly Drawable[], theme: string): Looks {
   const root = getComputedStyle(document.documentElement);
   const token = (name: string, fallback: string): string => root.getPropertyValue(name).trim() || fallback;
   const family = token('--font-prose', 'Georgia, serif');
@@ -70,7 +80,7 @@ export function readLooks(frames: readonly Frame[], theme: string): Looks {
 }
 
 /** Her pictures, from her device's own copy or the server's. One that will not load is left out. */
-export async function loadPictures(frames: readonly Frame[], into: Pictures, each: () => void): Promise<void> {
+export async function loadPictures(frames: readonly Drawable[], into: Pictures, each: () => void): Promise<void> {
   await Promise.all(frames.flatMap((f) => f.over).filter((b) => b.file && !into.has(b.id)).map(async (b) => {
     try {
       const url = await fileUrl(b.file!);
@@ -132,10 +142,10 @@ function card(ctx: CanvasRenderingContext2D, box: Box, look: CardLook, picture: 
 }
 
 /** A Sheet's whole extent, in its own widths. */
-const wholeOf = (frame: Frame): Rect => ({ x: 0, y: 0, w: 1, h: SHEET_PX[frame.shape].h / SHEET_PX[frame.shape].w });
+const wholeOf = (frame: Pick<Frame, 'shape'>): Rect => ({ x: 0, y: 0, w: 1, h: SHEET_PX[frame.shape].h / SHEET_PX[frame.shape].w });
 
 /** One Sheet as it is on the Board, or one stretch of it (`view`, in Sheet widths), drawn `wide` pixels wide: its paper, her ink (an erase takes her ink away, never the paper), then what lies over it. */
-export function drawFrame(frame: Frame, looks: Looks, pictures: Pictures, wide: number, view: Rect = wholeOf(frame)): HTMLCanvasElement {
+export function drawFrame(frame: Drawable, looks: Looks, pictures: Pictures, wide: number, view: Rect = wholeOf(frame)): HTMLCanvasElement {
   const px = SHEET_PX[frame.shape], unit = wide / view.w, k = unit / px.w;   // canvas pixels to one Sheet width, and to one of its drawing units
   const make = (): HTMLCanvasElement => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(wide)); c.height = Math.max(1, Math.round(view.h * unit)); return c; };
   const ink = make(), pen = ink.getContext('2d')!;

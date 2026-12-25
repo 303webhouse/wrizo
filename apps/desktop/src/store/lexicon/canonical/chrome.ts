@@ -3369,6 +3369,15 @@ export const CANONICAL_CHROME = {
   exportStaysOutOne: '1 Card stays out: it belongs to no Sheet.',
   exportStaysOut: '{n} Cards stay out: they belong to no Sheet.',
   exportDrawingSheets: 'Drawing your Sheets…',
+  // a Board's comic pages out (PRESETS-B; Fable, Dec 24)
+  exportCbz: 'Comic Book File',
+  exportCbzFor: 'For a Comic Reader',
+  exportGoCbz: 'Export Comic Book File',
+  exportStrip: 'Webtoon Strip',
+  exportStripFor: 'To Scroll on a Phone',
+  exportGoStrip: 'Export Webtoon Strip',
+  exportComicPage: 'Page {n}',
+  exportComicLeft: 'Your notes, Cards off the page and blank pages stay out.',
   // RENAME EVERYWHERE (SCRIPT, Dec 23; reorg/ScriptRename.tsx; the Wrizors' menus-r2 06 and menus-2 11)
   scriptRename: "Rename Everywhere",
   scriptRenameBack: "Back to Names",

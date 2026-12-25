@@ -4,8 +4,9 @@ import type { ReactNode } from 'react';
 
 export type ProseKind = 'docx' | 'pdf' | 'html' | 'epub' | 'md' | 'txt';
 export type ScriptKind = 'pdf-page' | 'pdf-script' | 'fountain' | 'fdx';
-export type ArtKind = ProseKind | ScriptKind;
-const LABEL: Record<ArtKind, string> = { docx: 'DOCX', pdf: 'PDF', html: 'HTML', epub: 'EPUB', md: 'MD', txt: 'TXT', 'pdf-page': 'PDF', 'pdf-script': 'PDF', fountain: 'FOUNTAIN', fdx: 'FDX' };
+export type ComicKind = 'cbz' | 'strip';   // a Board's comic pages (PRESETS-B)
+export type ArtKind = ProseKind | ScriptKind | ComicKind;
+const LABEL: Record<ArtKind, string> = { docx: 'DOCX', pdf: 'PDF', html: 'HTML', epub: 'EPUB', md: 'MD', txt: 'TXT', 'pdf-page': 'PDF', 'pdf-script': 'PDF', fountain: 'FOUNTAIN', fdx: 'FDX', cbz: 'CBZ', strip: 'STRIP' };
 
 export function FileArt({ kind }: { kind: ArtKind }) {
   const word = LABEL[kind];
@@ -20,6 +21,10 @@ export function FileArt({ kind }: { kind: ArtKind }) {
     body = <>{sheet}<text x="13" y="33" fontFamily="monospace" fontSize="15" fontWeight="700" fill="currentColor" stroke="none">#</text>{line(28, 26, 50)}{line(40)}{line(46, 14, 42)}</>;
   } else if (kind === 'txt') {
     body = <>{sheet}{line(26)}{line(32)}{line(38)}{line(44, 14, 40)}</>;
+  } else if (kind === 'cbz') {   // a comic book: its pages' panels
+    body = <><path d="M12 0h40l14 14v54h-6" />{sheet}<path d="M12 24h19v17H12zM35 24h19v17H35zM12 45h42v17H12z" /></>;
+  } else if (kind === 'strip') {   // one tall column, panel under panel
+    body = <><path d="M17 2h32v74H17z" /><path d="M22 8h22v13H22zM22 26h22v20H22zM22 51h22v20H22z" /></>;
   } else if (kind === 'pdf-script') {
     body = <><path d="M12 0h40l14 14v54h-6" />{sheet}{line(26)}{line(33, 24, 46)}{line(40, 24, 44)}</>;
   } else if (kind === 'fountain') {
