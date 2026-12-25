@@ -40,7 +40,7 @@
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']:is(:hover, :focus-visible){ color:var(--nomad-ink); }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false'] > *{ display:flex; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false'] :is(.wz-pgedge-mark > svg, .wz-pgedge-aa){ display:none; }
-:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']:not(:has(.wz-pgedge-rest-word)) > *{ display:none; }
+:root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge]:not([data-edge='board']) :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='false']:not(:has(.wz-pgedge-rest-word)) > :is(.wz-sliver-grip-glyph, .wz-sliver-grip-mark, .wz-tutor-grip-glyph){ display:none; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] .wz-pgedge-rest-word{ font-weight:500; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']{ border-radius:0; }
 :root:not(#_):not(#_)[data-nomad][data-nomad-land][data-theme='nomad'] [data-edge] :is(.wz-sliver-grip, .wz-tutor-grip)[aria-expanded='true']::before{ content:none; }
