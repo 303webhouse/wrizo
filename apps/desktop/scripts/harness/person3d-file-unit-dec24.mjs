@@ -6,6 +6,7 @@
 //   F4  whole triangles: every corner is a place, every place has a way it faces, nothing is not a number
 //   F5  no picture, no address, no date, nothing of the writer's
 //   F6  what the screen cuts is cut here: sleeves and hems end where the screen ends them
+//   F7  short, middling or tall, the leggings end inside the boot: no bare shin, nothing through the boot's top (Fable's mend, Dec 24, 6:12 pm)
 //   M*  each mutant turns its own check red
 // Run: node scripts/harness/person3d-file-unit-dec24.mjs   (from apps/desktop; browserless: needs no box turn)
 import fs from 'node:fs';
@@ -73,7 +74,7 @@ async function checks(over) {
   const names = f.doc.nodes.map((q) => q.name), skins = f.doc.materials.filter((m) => m.name === 'Skin');
   ok('F2 one body and one skin; the eyes, the hair and each garment by name, all under her name', f.doc.nodes[0].name === 'Maren Oake' && f.doc.scenes[0].nodes.join() === '0' && f.doc.nodes[0].children.length === f.doc.nodes.length - 1 && names.filter((q) => q === 'Body').length === 1 && skins.length === 1 && ['Eyes', 'Lashes', 'Brows', 'Hair', 'Leggings', 'Shirt', 'Jerkin', 'Skirt', 'Belt', 'Boots', 'Cloak'].every((q) => names.includes(q)) && new Set(names).size === names.length && !names.includes('Beard') && !names.includes('Cloth'), { names });
   const boxes = prims.map((p) => bounds(f, p)), low = Math.min(...boxes.map((b) => b.min[1])), high = Math.max(...boxes.map((b) => b.max[1])), wide = Math.max(...boxes.map((b) => b.max[0])) - Math.min(...boxes.map((b) => b.min[0]));
-  ok('F3 her height in meters, her feet on the ground, facing forward', high - low > 1.4 && high - low < 2.1 && Math.abs(low) < 0.03 && wide < 1.6 && Math.abs(bounds(f, meshNamed(f, 'Eyes')).max[1] - (high - 0.11)) < 0.12 && bounds(f, meshNamed(f, 'Eyes')).max[2] > bounds(f, meshNamed(f, 'Hair')).min[2], { low: Math.round(low * 100) / 100, high: Math.round(high * 100) / 100, wide: Math.round(wide * 100) / 100 });
+  ok('F3 her height in meters, her feet on the ground, facing forward', high - low > 1.4 && high - low < 2.1 && Math.abs(low) < 1e-6 && wide < 1.6 && Math.abs(bounds(f, meshNamed(f, 'Eyes')).max[1] - (high - 0.11)) < 0.12 && bounds(f, meshNamed(f, 'Eyes')).max[2] > bounds(f, meshNamed(f, 'Hair')).min[2], { low: Math.round(low * 100) / 100, high: Math.round(high * 100) / 100, wide: Math.round(wide * 100) / 100 });
   let sound = true, tris = 0;
   for (const p of prims) {
     const I = f.get(p.indices), P = f.get(p.attributes.POSITION), N = f.get(p.attributes.NORMAL), count = P.length / 3;
@@ -90,6 +91,12 @@ async function checks(over) {
   // F6: the screen cuts the shirt's sleeves short of the hand and the trousers at the shin: so does the file
   const shirt = bounds(f, meshNamed(f, 'Shirt')), legs = bounds(f, meshNamed(f, 'Leggings')), body = bounds(f, meshNamed(f, 'Body'));
   ok('F6 what the screen cuts away is not in the file: the leggings stop at the shin and take no arms; the shirt stops at the wrist and the neck stays bare', legs.min[1] > low + 0.12 && legs.max[1] < low + (high - low) * 0.68 && shirt.max[1] < body.max[1] - 0.15 && shirt.min[1] > low + (high - low) * 0.4, { legs, shirt: [shirt.min, shirt.max], body: [body.min, body.max] });
+  const shins = [0.15, 0.5, 0.85].map((height) => {
+    const tall = open(person(M, { ...M.anyone(() => 0.42, 'painted'), outfit: 'traveller', hair: 'loose', beard: 'none', horns: 'none', tusks: 0, height, sex: 0.2, age: 0.3 }).file('A'));
+    const l = bounds(tall, meshNamed(tall, 'Leggings')), boot = bounds(tall, meshNamed(tall, 'Boots'));
+    return { height, leggings: Math.round(l.min[1] * 100) / 100, boot: Math.round(boot.max[1] * 100) / 100, inside: l.min[1] < boot.max[1] - 0.001 && l.min[1] > boot.max[1] - 0.12 };
+  });
+  ok('F7 short, middling or tall, the leggings end inside the boot', shins.every((q) => q.inside), shins);
   return out;
 }
 
@@ -104,6 +111,8 @@ const MUTANTS = [
   ['a place with no way it faces', mut('parts', 's.positions.push(p[0], p[1], p[2]); s.normals.push(...u);', 's.positions.push(p[0], p[1], p[2]); s.normals.push(0, 0, 0);'), /^F4\b/],
   ['a date in the file', mut('glb', "asset: { version: '2.0', generator: 'Wrizo' }", "asset: { version: '2.0', generator: 'Wrizo', copyright: new Date().toISOString() }"), /^F5\b/],
   ['nothing is cut', mut('view', 'cut ? keptBy(cut) : []', '[]'), /^F6\b/],
+  ['zero is the body\'s ground, not the sole', mut('view', 'meshOf(S, name, low, look)', 'meshOf(S, name, this.ground, look)'), /^F3\b/],
+  ['the leggings end at a number of their own', mut('view', 'hem: legAt(3.4 - .08)', 'hem: -5.1'), /^F7\b/],
 ];
 const base = await checks();
 for (const [name, pass, detail] of base) { total += 1; if (!pass) failed += 1; console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}  [${JSON.stringify(detail ?? {}).slice(0, 600)}]`); }

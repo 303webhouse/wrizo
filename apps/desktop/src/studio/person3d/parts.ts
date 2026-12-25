@@ -14,7 +14,8 @@ function place(s: Soup, p: ArrayLike<number>, n: ArrayLike<number>, c: RGB): num
   const key = `${p[0].toFixed(4)},${p[1].toFixed(4)},${p[2].toFixed(4)},${c[0].toFixed(3)},${c[1].toFixed(3)},${c[2].toFixed(3)}`;
   const had = s.seen.get(key);
   if (had !== undefined) return had;
-  const at = s.positions.length / 3, u = unit(n[0], n[1], n[2]);
+  // a shut toe or heel ends in a point, whose triangles have no way of their own: it faces forward
+  const at = s.positions.length / 3, u = Math.hypot(n[0], n[1], n[2]) > 1e-9 ? unit(n[0], n[1], n[2]) : [0, 0, 1];
   s.positions.push(p[0], p[1], p[2]); s.normals.push(...u); s.colors.push(c[0], c[1], c[2]);
   s.seen.set(key, at);
   return at;
