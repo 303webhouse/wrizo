@@ -10,6 +10,7 @@
 //   P9  in Nomad the window stands with the screen's own words, whole
 //   P11 (Fable, Dec 24, 3:48 pm) the one she is making waits for her (the cube again, the next person); the first of the six is hers; the tabs bring the picture near; a slider is gray until she moves it, and its word twice puts it back; Keep
 //   P10 (Fable, Dec 24, 2:53 pm) at Half the head stands near the top; at rest it is drawn twice as fine; the marks at the foot are solid; in Nomad the floor's shadow shows only with the feet, and the cut fades
+//   P13 (Fable, Dec 24) in Nomad, where they stand nearer, Whole shows the whole person
 // THE REAL APP, a real mouse; Chrome's software renderer draws (WS_WEBGL). Run: node scripts/harness/person3d-live-dec24.mjs (from apps/desktop; a box turn, or Actions). Frames go to WS_FRAMES, or beside a hosted run's logs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,9 +40,10 @@ await withHarness(async (app) => {
     return true;
   };
   // the picture as it stands, small: how much of it is drawn, and one number for what it is
-  const picture = () => ev(`(() => { const c = document.querySelector('[data-p3-canvas]'); if (!c || !c.width) return null; const s = document.createElement('canvas'); s.width = 160; s.height = 200; const g = s.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 160, 200); const d = g.getImageData(0, 0, 160, 200).data; let on = 0, sum = 0, top = 1; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 40) { on++; if (top === 1) top = Math.floor(i / 640) / 200; } sum = (sum * 31 + (d[i] >> 3) + (d[i + 1] >> 3) * 33 + (d[i + 2] >> 3) * 1089 + (d[i + 3] >> 6) * 35937) % 1000000007; } return { on: on / 32000, sum, w: c.width, h: c.height, top, fine: c.width / c.clientWidth }; })()`);
+  const picture = () => ev(`(() => { const c = document.querySelector('[data-p3-canvas]'); if (!c || !c.width) return null; const s = document.createElement('canvas'); s.width = 160; s.height = 200; const g = s.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 160, 200); const d = g.getImageData(0, 0, 160, 200).data; let on = 0, sum = 0, top = 1, foot = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 40) { on++; if (top === 1) top = Math.floor(i / 640) / 200; if (d[i + 3] > 200) foot = Math.floor(i / 640) / 200; } sum = (sum * 31 + (d[i] >> 3) + (d[i + 1] >> 3) * 33 + (d[i + 2] >> 3) * 1089 + (d[i + 3] >> 6) * 35937) % 1000000007; } return { on: on / 32000, sum, w: c.width, h: c.height, top, foot, fine: c.width / c.clientWidth }; })()`);
   const settled = async () => { let was = null; for (let i = 0; i < 40; i++) { await sleep(600); const now = await picture(); if (now && was && now.sum === was.sum && now.on > 0) return now; was = now; } return was; };
-  const card = (id = 'maren') => ev(`(() => { const e = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((x) => x.id === 'p3-cast'); const b = e?.boxes.find((x) => x.id === ${J(id)}); return { fields: b?.fields ?? null, text: b?.text ?? null }; })()`);
+  // what she keeps is written at the pause: sent on first, or a slow machine reads the Card before it (Fable, Dec 24)
+  const card = (id = 'maren') => ev(`(() => { window.wrizoFlushNow?.(); const e = (JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).find((x) => x.id === 'p3-cast'); const b = e?.boxes.find((x) => x.id === ${J(id)}); return { fields: b?.fields ?? null, text: b?.text ?? null }; })()`);
   const saved = () => ev(`(async () => { await new Promise((r) => setTimeout(r, 800)); window.wrizoFlushNow?.(); return JSON.stringify((JSON.parse(localStorage.getItem('writer-studio-journal-entries') || '[]')).map((e) => [e.id, e.text, e.boxes])); })()`);
   const threeD = () => ev(`performance.getEntriesByType('resource').map((r) => r.name.split('/').pop()).filter((n) => /person3d|PersonWindow|view-/i.test(n))`);
   const boot = async (w, h, theme, extra = '') => {
@@ -110,9 +112,9 @@ await withHarness(async (app) => {
   const still = await soft("document.querySelector('[data-p3-stage]')?.getAttribute('data-p3-stage') === 'here'", 'the kept person drawn', 60000);
   const stoodPic = still ? await settled() : null;
   await soft("!!document.querySelector('[data-who-cast=\"maren\"] [data-who-three]')", 'the small picture in the Cast', 30000);
-  const standing = await ev(`({ panel: !!document.querySelector('[data-p3-panel]'), said: !!document.querySelector('.wz-who-said'), cls: document.querySelector('[data-p3-stage]')?.className, cast: document.querySelector('[data-who-cast="maren"] [data-who-three]')?.getAttribute('href')?.slice(0, 22) ?? null, other: document.querySelector('[data-who-cast="jory"] .wz-who-letter')?.textContent ?? null })`);
+  const standing = await ev(`({ panel: !!document.querySelector('[data-p3-panel]'), said: !!document.querySelector('.wz-who-said'), cls: document.querySelector('[data-p3-stage]')?.className, cast: document.querySelector('[data-who-cast="maren"] [data-who-three]')?.getAttribute('href')?.slice(0, 22) ?? null, other: !!document.querySelector('[data-who-cast="jory"] .wz-who-nobody') })`);   // (parked, Fable, Dec 24: a plain shape stands for nobody yet, not an initial (the Wrizors' C1): other: .wz-who-letter's text, 'J')
   await frame('machina-kept-1366');
-  ok('P7 kept: after a reload the person stands, still, with the lines and Timeline at the right; their small picture stands in the Cast', !!keptAgain?.p3 && still && stoodPic.on > 0.05 && !standing.panel && standing.said && standing.cls.includes('still') && standing.cast === 'data:image/png;base64,' && standing.other === 'J', { still, standing });
+  ok('P7 kept: after a reload the person stands, still, with the lines and Timeline at the right; their small picture stands in the Cast', !!keptAgain?.p3 && still && stoodPic.on > 0.05 && !standing.panel && standing.said && standing.cls.includes('still') && standing.cast === 'data:image/png;base64,' && standing.other === true, { still, standing });
 
   await press('[data-who-p3]'); await soft("!!document.querySelector('[data-p3-save]:not(:disabled)')", 'the window again', 30000); await settled();
   await ev("window.__saved = []; const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__saved.push({ name: this.download, head: this.href.slice(0, 22), size: this.href.length }); return; } return click.call(this); }; null");
@@ -165,6 +167,7 @@ await withHarness(async (app) => {
   await press('[data-p3-seen="whole"]'); const whole = await look(); await frame('nomad-whole-2560');
   await press('[data-p3-seen="head"]'); const head = await look(); await frame('nomad-head-2560');
   ok('P10 at Half the head stands near the top, at Head it stands high; at rest twice as fine; the foot marks solid; the floor only with the feet, and the cut fades', half.pic.top <= 0.16 && head.pic.top <= 0.27 && half.pic.fine >= 1.9 && half.css.solid && !half.css.shadow && half.css.mask && whole.css.shadow && !whole.css.mask && !head.css.shadow && head.css.mask, { half, whole: whole.css, head: head.css });
+  ok('P13 in Nomad, where they stand nearer, Whole still shows the whole person: the head clear of the sheet\'s top, the feet clear of its foot (Fable, Dec 24)', whole.pic.top >= 0.01 && whole.pic.top <= 0.2 && whole.pic.foot >= 0.8 && whole.pic.foot <= 0.985, whole.pic);
   ok('R every press landed on a control she can see and reach', unreached.length === 0, unreached);
 });
 
