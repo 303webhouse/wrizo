@@ -65,13 +65,13 @@ export function makeTyped(m: Making, type: Typed): void {
   m.navigate(routeForEntry(born), back);
 }
 /** A Board of a kind: Cards is today's unborn Board; a named kind is born with its name; Timeline and Family are their presets dealt on a new Board. */
-export function makeBoard(m: Making, kind: 'cards' | 'timeline' | 'family' | NamedKind): void {
+export function makeBoard(m: Making, kind: 'cards' | 'timeline' | 'family' | NamedKind, answers?: string): void {
   const at = where(m);
   if (!at) return;
   flushAll(); flushNow();
   const back = backTo();
   if (kind === 'cards') { m.navigate(unbornHref({ ...at, kind: 'board' }), back); return; }
-  if (kind === 'timeline' || kind === 'family') { m.navigate(unbornHref({ ...at, kind: 'board', deck: kind === 'timeline' ? 'timeline' : 'people-and-houses' } as Partial<UnbornDescriptor>), back); return; }
+  if (kind === 'timeline' || kind === 'family') { m.navigate(unbornHref({ ...at, kind: 'board', ...(answers ? { deckAnswers: answers } : {}), deck: kind === 'timeline' ? 'timeline' : 'people-and-houses' } as Partial<UnbornDescriptor>), back); return; }
   const born = birth(mintUnbornId(), readDescriptor(unbornHref({ ...at, kind: 'board' }).split('?')[1] ?? ''), { text: '', boxes: withNamedKind([], kind, generateId) });
   flushNow();
   if (kind === 'map') requestBoardInk(born.id);
