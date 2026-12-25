@@ -130,6 +130,19 @@ const tokens = (s: string): string[] => s.match(/\s+|[\p{L}\p{M}\p{N}'’]+|[^\s
 const starts = (parts: readonly string[], from: number): number[] => { const at = [from]; for (const p of parts) at.push(at[at.length - 1]! + p.length); return at; };
 const spaced = (s: string): string => s.replace(/\s+/g, ' ');
 
+const word = (t: string | undefined): boolean => !!t && /[\p{L}\p{N}]/u.test(t);
+/** A stretch that came in or went out begins at a word: ". The chairs sat" is said as "The chairs sat." (the same change, begun where a reader begins it). */
+function wordFirst(hunks: Hunk[], a: readonly string[], b: readonly string[]): Hunk[] {
+  return hunks.map((h, i) => {
+    const next = hunks[i + 1], added = h.a0 === h.a1, removed = h.b0 === h.b1;
+    if (added === removed) return h;
+    const out = { ...h }, own = added ? b : a;
+    let [from, to] = added ? [out.b0, out.b1] : [out.a0, out.a1];
+    while (!word(own[from]) && to < own.length && own[from] === own[to] && (!next || (out.a1 < next.a0 && out.b1 < next.b0))) { out.a0 += 1; out.a1 += 1; out.b0 += 1; out.b1 += 1; from += 1; to += 1; }
+    return out;
+  });
+}
+
 /** The stretches of the bare words that differ: line by line first, then word by word inside the lines that differ. Space is space, however it is broken. */
 function spans(kept: string, now: string): Hunk[] {
   const A = lines(kept), B = lines(now), atA = starts(A, 0), atB = starts(B, 0), out: Hunk[] = [];
@@ -137,7 +150,7 @@ function spans(kept: string, now: string): Hunk[] {
     const a0 = atA[h.a0]!, a1 = atA[h.a1]!, b0 = atB[h.b0]!, b1 = atB[h.b1]!;
     if (a0 === a1 || b0 === b1) { out.push({ a0, a1, b0, b1 }); continue; }
     const wa = tokens(kept.slice(a0, a1)), wb = tokens(now.slice(b0, b1)), pa = starts(wa, a0), pb = starts(wb, b0);
-    for (const w of diff(wa.map(spaced), wb.map(spaced))) out.push({ a0: pa[w.a0]!, a1: pa[w.a1]!, b0: pb[w.b0]!, b1: pb[w.b1]! });
+    for (const w of wordFirst(diff(wa.map(spaced), wb.map(spaced)), wa.map(spaced), wb.map(spaced))) out.push({ a0: pa[w.a0]!, a1: pa[w.a1]!, b0: pb[w.b0]!, b1: pb[w.b1]! });
   }
   // typed over: two replacements with only a space, or one little word, between them are one change to her
   const joined: Hunk[] = [];
