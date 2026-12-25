@@ -136,7 +136,7 @@ async function run(app, part) {
     await ev(SPY);
     await ev(`window.__places = ${J(PLACES)}; window.__rels = ${J([...RELS, REL_C2])}; window.__questions = ${J(QUESTIONS)}; null`);
     // (menus, Dec 25: a Board opens its menus from its own strip)
-    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press((await ev("!!document.querySelector('[data-board-edge=\\"feedback\\"]')")) ? '[data-board-edge="feedback"]' : '.wz-tutor-grip'); await sleep(900); }
+    if (!(await ev("document.querySelector('.wz-tutor-panel')?.getAttribute('data-open') === 'true'"))) { await press((await ev("!!document.querySelector('[data-board-edge=feedback]')")) ? '[data-board-edge="feedback"]' : '.wz-tutor-grip'); await sleep(900); }
     if (await ev("!!document.querySelector('#wz-tutor-tab-tutor')")) { await press('#wz-tutor-tab-tutor'); await sleep(500); }
   };
   const tick = async (sel) => { await press(sel); await sleep(250); };
