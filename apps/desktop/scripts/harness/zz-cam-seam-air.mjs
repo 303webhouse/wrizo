@@ -7,7 +7,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q = (s) => JSON.stringify(s);
 const OUT = path.join(process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite') : os.tmpdir(), 'seam-air-dec24');
 const TEXT = 'The morning light came in low across the table, and she began to write.';
-const SETUP = { margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: true, text: 'Chapter One' }, footers: { on: true, text: 'Draft 2' } };
+const SETUP = { menuType: 'poem', margins: 'normal', lineSpacing: 1.6, pageNumbers: { on: true, placement: 'bottom-center' }, headers: { on: true, text: 'Chapter One' }, footers: { on: true, text: 'Draft 2' } };
 let fails = 0;
 try {
   await withHarness(async (app) => {
@@ -29,6 +29,7 @@ try {
       await app.reload();
       await app.waitFor("!document.querySelector('.wz-splash') && !!document.querySelector('.forward-only-editor')", { label: 'the page', timeout: 25000 }).catch(() => {});
       await sleep(2000);
+      if (theme === 'nomad') { await ev(`(() => { const b = document.elementFromPoint(41, 1222)?.closest('button'); if (b) b.click(); return !!b; })()`); await sleep(1500); }
       if (await ev("document.querySelector('.wz-sliver-grip')?.parentElement?.getAttribute('data-open') !== 'true'")) await click('.wz-sliver-grip', 1200);
       await click('#wz-sliver-tab-text', 700);
       await click('[data-text-fold="pagesetup"]', 900);
