@@ -1,7 +1,7 @@
 // THE BARS' LENGTH DOES NOT OUTLIVE THE PAGE (TRUST; after Fable's menu-after-pause patch, Dec 25: "if I have missed a way the bars leave or come back, say so"). A Page she leaves while the bars are going, or
 // in the moment her press is bringing them back, must not leave that length on the desk: a menu's own opening reads it. In every theme, 1366 x 768, a Page in Draft:
 //   L1  she writes, then presses the rail's Trash (the press brings the bars back and leaves the Page at once); back on a Page, a menu opens at its own pace (a quarter of a second or less)
-//   L2  she writes and goes to another Page by the keyboard, the bars still away; a menu there opens at its own pace
+//   L2  she writes and leaves for her Notes by the keyboard, the bars still away; on another Page a menu opens at its own pace
 // Run: node scripts/harness/bars-length-leaves-dec25.mjs (from apps/desktop; Actions or the box).
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_FLOURISH: '1', WS_PLACE: '1' });
 const { withHarness } = await import('../runtime-verify.mjs');
@@ -20,7 +20,8 @@ try {
     const click = async (sel) => {
       const p = await ev(`(() => { const e = document.querySelector(${J(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } : null; })()`);
       if (!p) return false;
-      await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); return true;
+      // as a hand does: the mouse goes to it (which brings the bars back) and presses at once, inside the 400 ms
+      await app.mouseMove(p.x + 40, p.y + 60); await app.mouseMove(p.x, p.y); await app.mouseDown(p.x, p.y); await app.mouseUp(p.x, p.y); return true;
     };
     const page = async (id) => { await ev(`location.hash = '#/page/${id}'; null`); await soft("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip') && !document.querySelector('.wz-splash')"); await sleep(1200); };
     const write = async () => {
@@ -39,15 +40,17 @@ try {
       await page('bl-a');
       await write();
       await click('[data-reorg-rail] [data-category="trash"]'); await sleep(1500);
+      const gone1 = await ev("!document.querySelector('.forward-only-editor') ? location.hash : null");
       await page('bl-a');
       const l1 = await read();
-      ok(`[${name}] L1 she writes, presses Trash on the rail, comes back: a menu opens at its own pace`, l1.takes !== null && l1.takes <= 0.25, l1);
+      ok(`[${name}] L1 she writes, presses Trash on the rail (the Page is left), comes back: a menu opens at its own pace`, !!gone1 && l1.takes !== null && l1.takes <= 0.25, { gone1, ...l1 });
       await write();
-      await ev("location.hash = '#/page/bl-b'; null"); await sleep(1800);
-      await soft("!!document.querySelector('.forward-only-editor') && !!document.querySelector('.wz-sliver-grip')");
-      await sleep(800);
+      // she leaves by the keyboard, the bars still away, for a place with no writing on it
+      await ev("location.hash = '#/journal'; null"); await sleep(1500);
+      const gone2 = await ev("!document.querySelector('.forward-only-editor') ? location.hash : null");
+      await page('bl-b');
       const l2 = await read();
-      ok(`[${name}] L2 she goes to another Page by the keyboard, the bars still away: a menu there opens at its own pace`, l2.takes !== null && l2.takes <= 0.25, l2);
+      ok(`[${name}] L2 she leaves for her Notes by the keyboard, the bars still away, and opens another Page: a menu there opens at its own pace`, !!gone2 && l2.takes !== null && l2.takes <= 0.25, { gone2, ...l2 });
     }
   });
 } catch (e) { fails += 1; console.log(`HARNESS ERROR ${e && e.stack ? e.stack : e}`); }
