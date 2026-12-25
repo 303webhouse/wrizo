@@ -40,6 +40,8 @@ await withHarness(async (app) => {
     if (await app.evalJs(`document.querySelector('.show-as-btn[aria-pressed="true"]')?.getAttribute('data-view') !== '${view}'`)) await press(`.show-as-btn[data-view="${view}"]`, 600);
   };
   const fromTools = async () => {
+    // SUCCESSOR (POLISH, Dec 25: From a Preset is a square at the window's side now, in every view; what stood in the Front menu's Tools is kept below, for a tree without the squares).
+    if (await app.evalJs("!!document.querySelector('[data-board-edge=preset]')")) { await press('[data-board-edge=preset]', 900); return true; }
     if (!(await app.evalJs("document.querySelector('.wz-sliver')?.getAttribute('data-open') === 'true'"))) await press('.wz-sliver-grip', 600);
     await app.evalJs("(() => { document.querySelectorAll('[data-pp-door]').forEach((e) => e.removeAttribute('data-pp-door')); [...document.querySelectorAll('.wz-sliver .wz-sliver-item-btn')].find((x) => /From a (Preset|deck)/i.test(x.textContent || ''))?.setAttribute('data-pp-door', ''); return null; })()");
     await press('[data-pp-door]', 700);
