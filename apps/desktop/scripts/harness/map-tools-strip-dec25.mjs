@@ -134,7 +134,11 @@ await withHarness(async (app) => {
   await press(tool('river'), 1800);
   await press('[data-map-view="3d"]', 1800);
   const chosen = { three: await pressed('3d'), lit: (await state()).lit };
-  ok('S8 where 3D stands the ground up, a brush lays it flat and it stands up again as she puts it away, her saved view untouched; 3D with a brush in hand puts it down; where 3D only lights, it stays raised', lit === 'true' && raised === 'true' && flat === 'true' && kept === '3d' && back === 'true' && chosen.three === 'true' && chosen.lit === '', { lit, raised, flat, kept, back, chosen });
+  await press(tool('river'), 1800);
+  await press('[data-map-view="2d"]', 900);   // 2D chosen while the brush holds it flat: hers to keep
+  await press(tool('river'), 1800);
+  chosen.two = { flat: await pressed('2d'), saved: await saved() };
+  ok('S8 where 3D stands the ground up, a brush lays it flat and it stands up again as she puts it away, her saved view untouched; 3D with a brush in hand puts it down; where 3D only lights, it stays raised', lit === 'true' && raised === 'true' && flat === 'true' && kept === '3d' && back === 'true' && chosen.three === 'true' && chosen.lit === '' && chosen.two.flat === 'true' && chosen.two.saved === null, { lit, raised, flat, kept, back, chosen });
 
   await board('map');
   await ev("window.wrizoPrefs.set('railNames', { on: false }); null"); await sleep(600);
