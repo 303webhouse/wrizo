@@ -70,7 +70,8 @@ export function ExistingPagePicker({ boardId, onClose, beforePick, onPlaced, onN
 
   // "existing Pages", no article; the product noun is capitalized [ExistingPagePicker §2]
   // with the one set of words on, the heading is the act's own word from that set ("Place Pages", the buttons that open this sheet); otherwise as it was
-  const head = oneWordsFor(theme) ? t('beginConnectPage') : `Add existing ${lex('page')}`;
+  // on a Board that has the squares, the window is called by the word she pressed (Fable, Dec 25)
+  const head = byName ? t('boardEdgePage') : oneWordsFor(theme) ? t('beginConnectPage') : `Add existing ${lex('page')}`;
   return (
     <div className={byName ? 'board-sheet wz-place-window' : 'board-sheet'} role="dialog" aria-label={head} ref={root} {...(byName ? { 'data-place-page': '', onClick: (e) => { if (e.target === e.currentTarget) onClose(); } } : {})}>
       <div className="board-sheet-inner">

@@ -58,9 +58,15 @@
 /* no hole after the Board's name: the top row's least width for a name is not the Board's here (Fable, Dec 25, 4:39 am) */
 :root[data-theme] .reorg-top[data-reorg-top='board']:has(.wz-view-words) .reorg-top-names .reorg-top-board{ min-width:0; }
 /* A Page's window: the Board stays in sight behind it, her Pages by name */
-.wz-place-window .board-sheet-inner{ position:relative; }
-.wz-place-window .wz-place-new{ width:100%; text-align:left; background:none; border:0; color:inherit; font:inherit; cursor:pointer; }
-.wz-place-window .wz-place-x{ position:absolute; top:10px; right:10px; width:36px; height:36px; padding:0; border:0; background:none; color:var(--text-mid); font-size:18px; cursor:pointer; }
+/* THE WINDOW BEHIND A PAGE, IN NEW'S DRESS (Fable, Dec 25, 11:09): the menus' face, rows that start under the title, the row that holds the keyboard shown as in every menu */
+.wz-place-window{ background:rgba(0,0,0,.55); }
+.wz-place-window .board-sheet-inner{ position:relative; width:min(460px, 92vw); padding:28px 16px 16px; background:var(--chrome-surface); color:var(--text-hi); font-family:var(--font-contentLabel); }
+.wz-place-window .board-sheet-title{ margin:0 44px 16px 14px; font-family:var(--font-contentLabel); font-size:22px; font-weight:600; text-transform:none; letter-spacing:normal; }
+.wz-place-window .dz-row{ padding:0; }
+.wz-place-window .board-dest-row, .wz-place-window .wz-place-new{ display:flex; align-items:center; width:100%; min-height:36px; padding:0 14px; background:none; border:0; border-radius:0; box-shadow:none; color:var(--text-hi); text-align:left; cursor:pointer; }
+.wz-place-window .dz-rowtitle{ font-family:var(--font-contentLabel); font-size:15px; letter-spacing:normal; text-transform:none; text-align:left; color:var(--text-hi); }
+.wz-place-window .board-dest-row:hover, .wz-place-window .wz-place-new:hover, .wz-place-window .board-dest-row:focus-visible, .wz-place-window .wz-place-new:focus-visible{ outline:none; background:color-mix(in srgb, var(--text-hi) 9%, transparent); }
+.wz-place-window .wz-place-x{ position:absolute; top:18px; right:12px; width:36px; height:36px; padding:0; border:0; background:none; color:var(--text-mid); font-size:18px; cursor:pointer; }
 .wz-place-window .wz-place-x:is(:hover, :focus-visible){ color:var(--text-hi); }
 /* Write This takes its room from the Card's words' least height, so an opened Card still ends inside a laptop's window */
 .board-popup:has(.board-popup-write) .board-popup-editor{ min-height:118px; padding-bottom:6px; }
