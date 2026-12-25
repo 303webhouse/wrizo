@@ -22,6 +22,10 @@ const PATHS: Record<MenuIconName, ReactNode> = {
   person: <><circle cx="9" cy="9" r="3" /><path d="M3 19c1-4 11-4 12 0" /><circle cx="17" cy="10" r="2.4" /><path d="M16 15c3 0 4.5 1.5 5 4" /></>,
   find: <><circle cx="11" cy="11" r="6" /><path d="M20 20l-4.5-4.5" /></>,
   comment: <path d="M4 5h16v11H11l-5 4v-4H4z" />,
+  connect: <><path d="M10 14a4 4 0 0 1 0-6l3-3a4 4 0 0 1 6 6l-1.500 1.500" /><path d="M14 10a4 4 0 0 1 0 6l-3 3a4 4 0 0 1-6-6l1.500-1.500" /></>,
+  picture: <><path d="M4 5h16v14H4z" /><path d="M5 17l5-5 4 4 2-2 3 3" /></>,
+  page: <><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /></>,
+  highlight: <><path d="M9 14l6-10 4 3-6 9z" /><path d="M9 14l-2 4h4l2-2" /><path d="M4 21h16" /></>,
   section: <><path d="M4 7h16M4 17h16" /><path d="M4 12h3M10.5 12h3M17 12h3" /></>,
 };
 

@@ -95,7 +95,6 @@ import type { Stroke } from '../types';
 import { projectMilestones } from '../store/milestones';
 import { copyText } from '../store/clipboard';
 import { buildPageActions } from '../store/pageActions';
-import { CopyIcon } from '../components/DrawerIcons';
 import { later } from '../components/later';
 import { getSystemKind } from '../store/persistence';
 import { ScriptEditor } from '../components/ScriptEditor';
@@ -1575,13 +1574,12 @@ function PageEditorView({ id }: { id: string }) {
         { id: 'bold', label: dt('stylingBold'), mark: 'B', onSelect: () => applyRailFormat('bold') },
         { id: 'italic', label: dt('stylingItalic'), mark: 'I', onSelect: () => applyRailFormat('italic') },
         { id: 'underline', label: dt('stylingUnderline'), mark: 'U', onSelect: () => applyRailFormat('underline') },
-        // Copy All, last on the same line (on a second line, B's name tip stands on top of it as the menu opens); it copies the whole page, as the Front menu's icon does
-        { id: 'copy-all', label: dt('actionCopy'), mark: <CopyIcon />, onSelect: () => { void doCopy('words'); } },
+        // Copy All left this line (Fable, Dec 25, 2:51 am: two copy icons in one row): the Front menu's icon copies the whole page
       ] },
       null,
       // the marks of her words (store/markEvents.ts), as the small bar over them has them
       { label: dt('marksComment'), icon: 'comment', onSelect: () => { again(); askMarks(id, { op: 'comment' }); } },
-      { group: dt('menuHighlight'), word: dt('menuHighlight'), picks: ([[1, 'marksBlue'], [2, 'marksRose'], [3, 'marksStone']] as const).map(([c, term]) => ({ id: `mark-${c}`, label: dt(term), colour: `mark-${c}`, onSelect: () => { again(); askMarks(id, { op: 'paint', c }); } })) },
+      { group: dt('menuHighlight'), word: dt('menuHighlight'), icon: 'highlight', picks: ([[1, 'marksBlue'], [2, 'marksRose'], [3, 'marksStone']] as const).map(([c, term]) => ({ id: `mark-${c}`, label: dt(term), colour: `mark-${c}`, onSelect: () => { again(); askMarks(id, { op: 'paint', c }); } })) },
       ...(naming.length ? [null, ...naming] : []),
       ...(section.length ? [null, ...section] : []),
       ...(changes.length ? [null, ...changes] : []),

@@ -5,7 +5,7 @@ import type { ContextMenuItem, MenuGroup, MenuIconName } from '../../store/conte
 
 export const MENU_WORDS: ReadonlyArray<readonly [DeskTermId, MenuGroup, MenuIconName]> = [
   ['rowActOpen', 'open', 'open'], ['boardRestore', 'open', 'restore'], ['boardEditCopy', 'open', 'edit'], ['reorgAssetsOpenBoard', 'open', 'open'], ['reorgSplitOpen', 'open', 'beside'],
-  ['beginNewCard', 'make', 'card'], ['rowActCopy', 'make', 'copy'], ['rowActAdd', 'make', 'add'], ['myPresetSave', 'make', 'preset'], ['inkPictureMake', 'make', 'swatch'],
+  ['beginNewCard', 'make', 'card'], ['rowActCopy', 'make', 'copy'], ['rowActAdd', 'make', 'add'], ['myPresetSave', 'change', 'preset'], ['inkPictureMake', 'make', 'swatch'],
   ['rowActPin', 'change', 'pin'], ['rowActUnpin', 'change', 'pin'], ['rowActMove', 'change', 'move'], ['rowActFile', 'change', 'folder'], ['pageFacePin', 'change', 'pin'], ['walkLit', 'change', 'light'], ['walkUnlit', 'change', 'light'],
   ['rowActTrash', 'trash', 'trash'], ['ctxDelete', 'trash', 'trash'], ['ctxDeleteBoard', 'trash', 'trash'], ['ctxEmptyTrash', 'trash', 'trash'], ['reorgPlanRemove', 'trash', 'trash'],
 ];

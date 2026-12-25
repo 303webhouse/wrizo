@@ -82,7 +82,7 @@ export function ContextMenuHost() {
         ? <div key={`s${i}`} className="wz-ctx-sep" role="separator" />
         : 'picks' in it
         ? <div key={`p${i}`} className={`wz-ctx-picks${it.word ? ' wz-ctx-picks--word' : ''}`} role="group" aria-label={it.group}>
-            {it.word ? <><MenuIcon /><span className="wz-ctx-word">{it.word}</span></> : null}
+            {it.word ? <><MenuIcon name={it.icon} /><span className="wz-ctx-word">{it.word}</span></> : null}
             {it.picks.map((p) => (
               <button key={p.id} type="button" role={p.checked === undefined ? 'menuitem' : 'menuitemradio'} aria-checked={p.checked}
                 className={`wz-ctx-pick${p.colour !== undefined ? ' reorg-part-swatch' : ''}`} data-ctx-pick={p.id} data-tip={p.label} aria-label={p.label}

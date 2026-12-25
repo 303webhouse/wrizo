@@ -9,8 +9,8 @@ export interface ContextMenuPick { id: string; label: string; onSelect: () => vo
 // ONE RIGHT-CLICK (TRUST; piece G): each line is drawn as an icon and a word, in one order (components/menu/menuOrder.ts). A line with a name of its own in it says its group and icon itself;
 // `bar` marks the small bar of chosen words, which stands first.
 export type MenuGroup = 'open' | 'make' | 'change' | 'trash';
-export type MenuIconName = 'open' | 'beside' | 'restore' | 'edit' | 'card' | 'copy' | 'add' | 'preset' | 'swatch' | 'pin' | 'move' | 'folder' | 'light' | 'trash' | 'cut' | 'paste' | 'person' | 'find' | 'section' | 'comment';
-export type ContextMenuItem = { label: string; onSelect: () => void; disabled?: boolean; group_?: MenuGroup; icon?: MenuIconName; hint?: string } | { group: string; picks: ContextMenuPick[]; bar?: boolean; word?: string } | null;
+export type MenuIconName = 'open' | 'beside' | 'restore' | 'edit' | 'card' | 'copy' | 'add' | 'preset' | 'swatch' | 'pin' | 'move' | 'folder' | 'light' | 'trash' | 'cut' | 'paste' | 'person' | 'find' | 'section' | 'comment' | 'connect' | 'picture' | 'page' | 'highlight';
+export type ContextMenuItem = { label: string; onSelect: () => void; disabled?: boolean; group_?: MenuGroup; icon?: MenuIconName; hint?: string } | { group: string; picks: ContextMenuPick[]; bar?: boolean; word?: string; icon?: MenuIconName } | null;
 export interface OpenMenu { x: number; y: number; items: ContextMenuItem[]; /** what the menu belongs to, said to a screen reader (a row's name) */ label?: string }
 
 let open: OpenMenu | null = null;

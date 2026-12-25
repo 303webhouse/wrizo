@@ -498,6 +498,7 @@ export const CANONICAL_CHROME = {
   menuEveryLine: 'Every Line That Names Them',
   menuSectionFromHere: 'New Section From Here',
   menuHighlight: 'Highlight',
+  menuConnectPage: 'Connect to a Page',
   rowActOpen: 'Open',
   rowActPin: 'Pin',
   rowActUnpin: 'Unpin',
