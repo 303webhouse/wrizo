@@ -8,11 +8,13 @@
 .reorg-parts-tools{ position:relative; }
 :root[data-theme]:not(#_) :is(.reorg-parts-headrow, .reorg-parts-tools) .reorg-dockind{ position:static; margin:0; }
 /* ONE PLUS (PRESETS-B; the menu review, piece F): the list behind it opens across the row; a script's row stands at the foot, so its list opens upward */
-.reorg-scenes-foot{ position:relative; align-items:center; }
-:root[data-theme]:not(#_) .reorg-parts :is(.reorg-parts-tools, .reorg-scenes-foot){ column-gap:2px; }
-:root[data-theme]:not(#_) .reorg-scenes-foot .reorg-dockind{ position:static; margin:0; }
+.reorg-head-add{ display:flex; align-items:center; column-gap:2px; }
+:root[data-theme]:not(#_) .reorg-parts .reorg-head-add .reorg-parts-tool{ display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; padding:0; font-size:18px; }
+:root[data-theme]:not(#_) .reorg-parts .reorg-head-add .reorg-dockind-btn{ display:inline-flex; align-items:center; justify-content:center; height:36px; min-width:28px; }
+:root[data-nomad][data-theme='nomad']:not(#_) .reorg-parts .reorg-head-add .reorg-parts-tool{ width:auto; min-width:44px; }   /* Nomad's capsule keeps its own padding */
+.reorg-sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+:root[data-theme]:not(#_) .reorg-parts .reorg-parts-structure{ margin-top:8px; border-bottom:0; border-top:1px solid var(--ink-border); }
 :root[data-theme]:not(#_) .reorg-parts .reorg-dockind[data-up] .reorg-dockind-menu{ top:auto; bottom:calc(100% + 4px); }
-:root[data-theme]:not(#_) .reorg-scenes-foot .reorg-dockind-sub{ margin-left:0; border-left:0; padding:0 0 4px 12px; }
 :root[data-theme]:not(#_) .reorg-dockind-from{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:36px; padding:0 12px 0 24px; background:none; border:0; border-top:1px solid var(--ink-border-strong); border-radius:0; text-align:left; font:inherit; font-size:var(--drawn-words, 12px); color:var(--text-hi); cursor:pointer; }
 :root[data-theme]:not(#_) :is(.reorg-parts-headrow, .reorg-parts-tools) .reorg-dockind-sub{ margin-left:0; border-left:0; padding:0 0 4px 12px; }
 .reorg-guide, .reorg-held{ display:flex; flex-direction:column; gap:0; }

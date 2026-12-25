@@ -558,45 +558,19 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
   const hasTitle = scriptList && parts.some((p) => getJournalEntry(p.id)?.pageSettings?.template === 'title');
   return (
     <section ref={listRef} className="reorg-parts" data-reorg-parts data-script-scenes={scriptList ? '' : undefined} data-one-act={scriptList && parts.filter((p) => p.kind === 'script').length === 1 ? '' : undefined} aria-label={fill(t('reorgPartsOf'), { name: doc.name || t('reorgUntitled') })}>
-      {/* ONE PLUS (the menu review, piece F): New Section, with the special ones and From a Preset behind the mark beside it (./DocKindMenu.tsx). The heading is a heading */}
+      {/* ONE PLUS (the menu review, piece F): her list is what she came for. The heading's line holds the word on the left and + with its mark on the right, so with forty chapters the + is never at the end of the list
+          (Fable, Dec 25, 2:23 am); New Section or New Scene at a press, the special ones and From a Preset behind the mark (./DocKindMenu.tsx). Revise has no New Section: the mark is the + there */}
       <div className="reorg-parts-headrow">
         {scriptList ? <div className="reorg-parts-head">{t('scriptScenesCol')} <span data-scenes-total="">{numbers.size}</span></div> : <div className="reorg-parts-head">{t('sectionsHeading')}</div>}
-      </div>
-      {tools && !scriptList && (
-        <div className="reorg-parts-tools" data-parts-tools>
-          {canNew && (
-            <button type="button" className="reorg-parts-tool" data-parts-new onClick={fresh}>
-              <span aria-hidden="true">+</span> {t('reorgPartsNew')}
-            </button>
-          )}
-          {menus && <DocKindMenu entry={latest} docId={docId} host={docMenu} beforeWrite={save} alone={!canNew} />}
-        </div>
-      )}
-      {/* Revise has no New Section: the + stands on a row of its own */}
-      {menus && !tools && <div className="reorg-parts-tools"><DocKindMenu entry={latest} docId={docId} host={docMenu} beforeWrite={save} alone /></div>}
-      {menus && hp && !mineNow && (
-        <div className="reorg-parts-structure" data-parts-structure="">
-          <button type="button" className="reorg-parts-structure-btn" data-parts-structure-toggle="" aria-expanded={structOpen ? 'true' : 'false'}
-            onClick={() => setStructOpen((o) => !o)}>
-            <span>{t('reorgPartsStructure')}</span><span className="reorg-parts-structure-fold" aria-hidden="true">{structOpen ? '▾' : '▸'}</span>
-          </button>
-          <div className="reorg-parts-structure-body" hidden={!structOpen}>
-            {canSplit && (
-              // a press keeps her caret where it is: the button never takes the focus from the page on the way down
-              <button type="button" className="reorg-parts-tool" data-parts-split data-structure-act="split" onMouseDown={(e) => e.preventDefault()} onClick={split}>{t('reorgPartsSplit')}</button>
-            )}
-            <span className="reorg-structure-moves" ref={foldRef}>
-              <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="up" data-tip={t('reorgPartUp')} aria-label={t('reorgPartUp')} disabled={!docId || hs === 0} onClick={() => move(hp, -1)}><MoveMark way="up" /></button>
-              <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="down" data-tip={t('reorgPartDown')} aria-label={t('reorgPartDown')} disabled={!docId || he >= parts.length} onClick={() => move(hp, 1)}><MoveMark way="down" /></button>
-              {stage === 'build' && <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="in" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || hp.level >= hcap} onClick={() => level(hp, 1)}><MoveMark way="in" /></button>}
-              {stage === 'build' && <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="out" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || hp.level === 0} onClick={() => level(hp, -1)}><MoveMark way="out" /></button>}
-              <button type="button" className="reorg-parts-tool reorg-part-trash" data-structure-trash="" data-tip={onlyRun(hs, he) ? t('reorgPartTrashOnly') : t('reorgTrash')} aria-label={onlyRun(hs, he) ? `${t('reorgTrash')}. ${t('reorgPartTrashOnly')}` : t('reorgTrash')} aria-disabled={onlyRun(hs, he) ? 'true' : undefined} disabled={!docId} onClick={() => trash(hp)}><TrashMark /></button>
-            </span>
-            <InkTip root={foldRef} />
-            <button type="button" className="reorg-parts-tool" data-structure-act="join" disabled={here <= 1} onClick={() => join(hp)}>{t('reorgPartJoin')}</button>
+        {(tools || menus) && (
+          <div className="reorg-head-add" data-parts-tools={scriptList ? undefined : ''} data-scenes-foot={scriptList ? '' : undefined}>
+            {scriptList && tools && host?.newScene && <button type="button" className="reorg-parts-tool" data-scene-new="" title={t('scriptNewScene')} onMouseDown={(e) => e.preventDefault()} onClick={() => host.newScene?.()}><span aria-hidden="true">+</span> <span className="reorg-sr">{t('scriptNewScene')}</span></button>}
+            {!scriptList && tools && canNew && <button type="button" className="reorg-parts-tool" data-parts-new title={t('reorgPartsNew')} onClick={fresh}><span aria-hidden="true">+</span> <span className="reorg-sr">{t('reorgPartsNew')}</span></button>}
+            {menus && <DocKindMenu entry={latest} docId={docId} host={docMenu} beforeWrite={save} alone={!tools || (scriptList ? !host?.newScene : !canNew)} without={hasTitle ? ['title'] : undefined}
+              extra={scriptList && tools && canNew ? [{ key: 'act', label: t('scriptNewAct'), attrs: { 'data-parts-new': '' }, run: fresh }] : undefined} />}
           </div>
-        </div>
-      )}
+        )}
+      </div>
       {ask && (
         <div className="reorg-parts-ask" data-parts-ask="" role="alertdialog" aria-labelledby="reorg-parts-ask-q"
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setAsk(null); } }}>
@@ -721,14 +695,6 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
           );
         })}
       </ol>
-      {scriptList && tools && (
-        <div className="reorg-scenes-foot" data-scenes-foot="">
-          {host?.newScene && <button type="button" className="reorg-parts-tool" data-scene-new="" onMouseDown={(e) => e.preventDefault()} onClick={() => host.newScene?.()}><span aria-hidden="true">+</span> {t('scriptNewScene')}</button>}
-          {/* one +: New Scene, with New Act, the Title Page and From a Preset behind it (the menu review, piece F) */}
-          {menus && <DocKindMenu entry={latest} docId={docId} host={docMenu} beforeWrite={save} alone={!host?.newScene} without={hasTitle ? ['title'] : undefined}
-            extra={canNew ? [{ key: 'act', label: t('scriptNewAct'), attrs: { 'data-parts-new': '' }, run: fresh }] : undefined} />}
-        </div>
-      )}
       {notes.length > 0 && (
         <div className="wz-notes" data-notes="">
           <button type="button" className="wz-notes-fold" data-notes-fold="" aria-expanded={notesOpen ? 'true' : 'false'} onClick={() => setNotesOpen((o) => !o)}>
@@ -751,6 +717,30 @@ export function PartsList({ entry, beforeLeave, stage = null, host, docMenu }: {
               </ol>
             </>
           )}
+        </div>
+      )}
+      {/* the foot, under the menu's one line: what she does to the list rarely */}
+      {menus && hp && !mineNow && (
+        <div className="reorg-parts-structure" data-parts-structure="">
+          <button type="button" className="reorg-parts-structure-btn" data-parts-structure-toggle="" aria-expanded={structOpen ? 'true' : 'false'}
+            onClick={() => setStructOpen((o) => !o)}>
+            <span>{t('reorgPartsStructure')}</span><span className="reorg-parts-structure-fold" aria-hidden="true">{structOpen ? '▾' : '▸'}</span>
+          </button>
+          <div className="reorg-parts-structure-body" hidden={!structOpen}>
+            {canSplit && (
+              // a press keeps her caret where it is: the button never takes the focus from the page on the way down
+              <button type="button" className="reorg-parts-tool" data-parts-split data-structure-act="split" onMouseDown={(e) => e.preventDefault()} onClick={split}>{t('reorgPartsSplit')}</button>
+            )}
+            <span className="reorg-structure-moves" ref={foldRef}>
+              <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="up" data-tip={t('reorgPartUp')} aria-label={t('reorgPartUp')} disabled={!docId || hs === 0} onClick={() => move(hp, -1)}><MoveMark way="up" /></button>
+              <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="down" data-tip={t('reorgPartDown')} aria-label={t('reorgPartDown')} disabled={!docId || he >= parts.length} onClick={() => move(hp, 1)}><MoveMark way="down" /></button>
+              {stage === 'build' && <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="in" data-tip={t('reorgPartIn')} aria-label={t('reorgPartIn')} disabled={!docId || hp.level >= hcap} onClick={() => level(hp, 1)}><MoveMark way="in" /></button>}
+              {stage === 'build' && <button type="button" className="reorg-parts-tool reorg-part-move" data-structure-act="out" data-tip={t('reorgPartOut')} aria-label={t('reorgPartOut')} disabled={!docId || hp.level === 0} onClick={() => level(hp, -1)}><MoveMark way="out" /></button>}
+              <button type="button" className="reorg-parts-tool reorg-part-trash" data-structure-trash="" data-tip={onlyRun(hs, he) ? t('reorgPartTrashOnly') : t('reorgTrash')} aria-label={onlyRun(hs, he) ? `${t('reorgTrash')}. ${t('reorgPartTrashOnly')}` : t('reorgTrash')} aria-disabled={onlyRun(hs, he) ? 'true' : undefined} disabled={!docId} onClick={() => trash(hp)}><TrashMark /></button>
+            </span>
+            <InkTip root={foldRef} />
+            <button type="button" className="reorg-parts-tool" data-structure-act="join" disabled={here <= 1} onClick={() => join(hp)}>{t('reorgPartJoin')}</button>
+          </div>
         </div>
       )}
       {picker && (() => { const pp = parts.find((x) => x.id === picker.id); if (!pp) return null;

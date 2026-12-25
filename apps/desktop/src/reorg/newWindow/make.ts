@@ -1,11 +1,9 @@
 // WHAT THE NEW WINDOW MAKES (PRESETS-B; the menu review, piece F). Every act is one the app already had: the unborn Page and Board, the Guide's own Start for a preset or a structure, a deck on a new Board,
-// her own preset, a named Board. "A tile makes the thing at once": a Story, a Poem, a Paper or a Work is born with its type; Blank stays unsaved until her first word, as ever.
-import { birth, mintUnbornId, readDescriptor, unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
-import { flushNow, generateId, getJournalEntry } from '../../store/persistence';
+// her own preset, a named Board. "A tile makes the thing at once": a Story, a Poem, a Paper or a Work opens with its type and, like Blank, stays unsaved until her first word.
+import { unbornHref, type UnbornDescriptor } from '../../store/unbornPage';
+import { flushNow, getJournalEntry } from '../../store/persistence';
 import { flushAll } from '../../store/flushRegistry';
 import { routeForEntry } from '../../store/routeForEntry';
-import { withNamedKind, type NamedKind } from '../../store/boardKind';
-import { requestBoardInk } from '../../components/ink/boardInkIntent';
 import { firstLine } from '../../store/entryText';
 import { PRESETS, presetParts } from '../docKinds';
 import { newGuideDoc } from '../presetGuideActs';
@@ -13,7 +11,6 @@ import type { GuidePick } from '../presetGuide';
 import { presetMark, structureMark } from '../doors/shapeMarks';
 import { playPresetArrival } from '../PresetArrival';
 import { openWalk } from '../walk/walkDoor';
-import { setDocSetting } from '../docSettings';
 import { openInText } from '../pageStage';
 import { newTargetOf, projectOfEntry, NOTEBOOK } from '../railData';
 import type { SearchKind } from '../searchWords';
@@ -52,30 +49,22 @@ export function makeScript(m: Making): void {
   flushAll();
   m.navigate(unbornHref({ ...at, structure: 'screenplay' }));
 }
-/** A Story, a Poem, a Paper or a Work: born now, with its type, and she lands writing in it. */
+/** A Story, a Poem, a Paper or a Work: the unborn Page wears its type, she lands writing in it, and nothing is saved until her first word. */
 export function makeTyped(m: Making, type: Typed): void {
   const at = where(m);
   if (!at) return;
-  flushAll(); flushNow();
-  const back = backTo();
-  const born = birth(mintUnbornId(), readDescriptor(unbornHref(at).split('?')[1] ?? ''), { text: '' });
-  setDocSetting(born.id, { menuType: type });
-  flushNow();
-  openInText(born.id);
-  m.navigate(routeForEntry(born), back);
+  flushAll();
+  m.navigate(unbornHref({ ...at, menu: type, openText: true } as Partial<UnbornDescriptor>), backTo());
 }
-/** A Board of a kind: Cards is today's unborn Board; a named kind is born with its name; Timeline and Family are their presets dealt on a new Board. */
-export function makeBoard(m: Making, kind: 'cards' | 'timeline' | 'family' | NamedKind): void {
+/** A Board of a kind, unborn until she does something on it: Cards is today's; a Map, Storyboard or World wears its kind; Timeline and Family are their presets dealt on a new Board. */
+export function makeBoard(m: Making, kind: 'cards' | 'timeline' | 'family' | 'map' | 'storyboard' | 'world'): void {
   const at = where(m);
   if (!at) return;
   flushAll(); flushNow();
   const back = backTo();
   if (kind === 'cards') { m.navigate(unbornHref({ ...at, kind: 'board' }), back); return; }
   if (kind === 'timeline' || kind === 'family') { m.navigate(unbornHref({ ...at, kind: 'board', deck: kind === 'timeline' ? 'timeline' : 'people-and-houses' } as Partial<UnbornDescriptor>), back); return; }
-  const born = birth(mintUnbornId(), readDescriptor(unbornHref({ ...at, kind: 'board' }).split('?')[1] ?? ''), { text: '', boxes: withNamedKind([], kind, generateId) });
-  flushNow();
-  if (kind === 'map') requestBoardInk(born.id);
-  m.navigate(routeForEntry(born), back);
+  m.navigate(unbornHref({ ...at, kind: 'board', named: kind } as Partial<UnbornDescriptor>), back);
 }
 /** A preset, a structure or a deck: the Guide's own Start with that one pick; a deck on a new Board. */
 export function makePreset(m: Making, kind: SearchKind, id: string): void {
