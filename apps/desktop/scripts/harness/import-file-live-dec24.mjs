@@ -16,6 +16,7 @@
 //   F15 story.html, read by the browser's own page reader: the chapters as the Word file's, its table and picture, and what stays behind
 //   F16 story.rtf: its chapters, the tracked change taken, and what stays behind
 //   F17 story.odt: the Word file's Sections word for word, the tracked change taken
+//   F18 the door at 2560 and at 1366: the paste box's button is on the screen without scrolling, in the four looks
 //   F0  every page and control was reached
 // Run: node scripts/harness/import-file-live-dec24.mjs (from apps/desktop, after pnpm build:web)
 import fs from 'node:fs';
@@ -32,7 +33,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const fix = (name) => path.join(HERE, 'fixtures', 'import', name);
 const EXPECTED = JSON.parse(fs.readFileSync(fix('expected.json'), 'utf8'));
-const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F0'];
+const NAMES = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F0'];
 const checks = [];
 const ok = (name, pass, detail = '') => { const c = { name, pass: !!pass, detail: typeof detail === 'string' ? detail : J(detail) }; checks.push(c); console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : '  :: ' + c.detail.slice(0, 900)}`); };
 const FRAMES = process.env.WS_FRAMES || (process.env.RUNNER_TEMP ? path.join(process.env.RUNNER_TEMP, 'suite', 'frames') : '');
@@ -370,12 +371,14 @@ await withHarness(async (app) => {
   ok('F13 Escape closes the window and the screen is as it was; Back returns her to her Page', !gone.window && gone.box && (await ev('location.hash')) === '#/page/here', { gone, hash: await ev('location.hash') });
 
   // F14: the four looks
-  const feet = [];
+  const feet = [], doors = [];
   for (const [w, h] of [[2560, 1250], [1366, 768]]) {
     await app.emulateDpr(1, w, h);
     for (const theme of ['machina', 'plateau', 'flux', 'nomad']) {
       ids = await boot(theme);
       await openDoor();
+      await sleep(300);
+      doors.push({ theme, w, ...(await ev("(() => { const c = document.querySelector('.import-draft'), b = document.querySelector('.import-go'); if (!c || !b) return { button: false }; c.scrollTop = 0; const a = c.getBoundingClientRect(), r = b.getBoundingClientRect(); return { button: true, foot: Math.round(r.bottom), edge: Math.round(Math.min(a.bottom, innerHeight)) }; })()")) });
       if (w === 1366) await frame(`import-door-${theme}-${w}`);
       await give(fix('story.docx'));
       await planReady(`plan ${theme} ${w}`);
@@ -386,6 +389,7 @@ await withHarness(async (app) => {
       await close();
     }
   }
+  ok('F18 the door at 2560 and at 1366: the paste box’s button is on the screen without scrolling', doors.length === 8 && doors.every((d) => d.button && d.foot <= d.edge), doors);
   ok('F14 the four looks at 2560 and 1366: the whole foot on screen', feet.length === 8 && feet.every((f) => f.on === f.theme && f.go && f.cancel && f.says), feet);
   ok('F0 every page and control was reached', unreached.length === 0, unreached);
 
