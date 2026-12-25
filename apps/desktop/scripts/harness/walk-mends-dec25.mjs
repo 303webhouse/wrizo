@@ -129,7 +129,7 @@ await withHarness(async (app) => {
       W.wrizoCreateJournalPage({ id: 'wm-d2', text: '', createdAt: at, source: 'page', origin: 'loose' });
       W.wrizoPatchEntry('wm-d1', { strokes: line([[0.2, 0.2], [0.5, 0.5], [0.8, 0.2]]) });
       W.wrizoPatchEntry('wm-d2', { strokes: line([[0.2, 0.5], [0.8, 0.5]]) });
-      W.wrizoPinPageToBoard('wm-d1', 'wm-pins'); W.wrizoPinPageToBoard('wm-d2', 'wm-pins'); W.wrizoFlushNow(); return true;
+      W.wrizoPinPageToBoard('wm-d1', 'wm-pins', { display: true }); W.wrizoPinPageToBoard('wm-d2', 'wm-pins', { display: true }); W.wrizoFlushNow(); return true;
     })()`);
     await js(app, "location.hash = '#/page/wm-pins'; null");
     await app.waitFor("document.querySelectorAll('.board-box').length >= 2", { label: 'the two pins', timeout: 20000 });
@@ -144,7 +144,7 @@ await withHarness(async (app) => {
       W.wrizoCreateJournalPage({ id: 'wm-big', text: 'Big', pageType: 'board', boxes: [], strokes: [], createdAt: at, source: 'page', origin: 'loose' });
       W.wrizoCreateJournalPage({ id: 'wm-d3', text: '', createdAt: at, source: 'page', origin: 'loose' });
       W.wrizoPatchEntry('wm-d3', { strokes: Array.from({ length: 4000 }, (_, i) => ({ points: Array.from({ length: 40 }, (_, k) => ({ x: 0.1 + 0.8 * ((k / 40 + i * 0.013) % 1), y: 0.05 + 0.9 * ((i * 0.0071) % 1) })) })) });
-      W.wrizoPinPageToBoard('wm-d3', 'wm-big'); W.wrizoFlushNow(); return true;
+      W.wrizoPinPageToBoard('wm-d3', 'wm-big', { display: true }); W.wrizoFlushNow(); return true;
     })()`);
     await js(app, "location.hash = '#/page/wm-big'; null");
     await app.waitFor("document.querySelectorAll('.board-box').length >= 1", { label: 'the big pin', timeout: 30000 });
