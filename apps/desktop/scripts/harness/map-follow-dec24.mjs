@@ -15,6 +15,7 @@
 //   F13 in every theme the road has an ink of its own, the line under the Map can be read (4.5 to 1), and the followed and the lit rows show
 //   F14 where a ring stands the place's name stands clear of it, and goes back where it was when the road is put away
 //   F15 in every theme the followed row's mark can be told from its row in the drawn picture (3 to 1)
+//   F16 each leg says its days, small, in its line's ink, once to a pair of places (How Long Does It Take?; the Map has a scale of her own)
 // The frames go to $RUNNER_TEMP/suite/map-follow-dec24. Run (from apps/desktop; dist-web built; needs a box turn on the PC): node scripts/harness/map-follow-dec24.mjs
 import fs from 'node:fs';
 import os from 'node:os';
@@ -34,10 +35,11 @@ const def = (id, name) => ({ id: `kind-${id}`, kind: 'connection', x: 0, y: 0, w
 const person = (id, text, y) => card(id, text, 0.05, y, { cardKind: 'person' });
 const place = (id, text, x, y) => card(id, text, x, y, { cardKind: 'place' });
 const event = (id, text, y, when) => card(id, text, 0.05, y, when ? { fields: { when } } : {});
+const SCALE_LINE = { points: Array.from({ length: 9 }, (_, i) => ({ x: 0.1 + (0.1 * i) / 8, y: 0.5 })) };
 const BOARDS = [
   ['fl-cast', 'People', [def('person', 'Person'), person('maren', 'Maren Oake\nHarbourmaster.', 0.05), person('tam', 'Tam Reed\nFerryman.', 0.2), person('bo', 'Bo\nA boy.', 0.35)]],
   ['fl-map', 'Map', [{ id: 'meta-map', kind: 'board-meta', x: 0, y: 0, w: 0, h: 0, z: 0, boardKind: 'map', updatedAt: AT, land: { held: LAND, view: '3d', at: AT } }, def('place', 'Place'),
-    place('light', 'Tern Light', 0.74, 0.14), place('ford', 'Hollin Ford', 0.24, 0.22), place('stair', 'Salt Stair', 0.5, 0.44)]],
+    place('light', 'Tern Light', 0.74, 0.14), place('ford', 'Hollin Ford', 0.24, 0.22), place('stair', 'Salt Stair', 0.5, 0.44), card('scale', '10 miles #scale', 0.07, 0.512, { w: 0.16, h: 0.04 })]],
   ['fl-time', 'Timeline', [event('e1', 'Maren sails from Tern Light.', 0.05, 'Day 1'), event('e2', 'Tam waits at Hollin Ford.', 0.15, 'Day 2'), event('e3', 'Maren crosses at Hollin Ford.', 0.25, 'Day 3'),
     event('e4', 'Maren and Tam part on Salt Stair.', 0.35, 'Day 4'), event('e5', 'Maren writes her letters.', 0.45), event('e6', 'Tam rows back to Tern Light.', 0.55, 'Day 6'), event('e7', 'Bo sleeps on Salt Stair.', 0.65)]],
 ];
@@ -94,7 +96,7 @@ await withHarness(async (app) => {
   await app.reload(); await up();
   const did = await ev(`(() => { const d = window.wrizoCreateDrawer('The Salt Road'), set = window.wrizoCreateProject('Salt Road', 'creative'); window.wrizoSetProjectDrawer(set.id, d.id);
     window.wrizoCreateJournalPage({ id: 'fl-page', text: 'The harbour book.', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id });
-    for (const [id, text, boxes] of ${J(BOARDS)}) window.wrizoCreateJournalPage({ id, text, pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id, boxes });
+    for (const [id, text, boxes] of ${J(BOARDS)}) window.wrizoCreateJournalPage({ id, text, pageType: 'board', createdAt: ${J(AT)}, source: 'page', origin: 'project', projectId: set.id, boxes, ...(id === 'fl-map' ? { strokes: ${J([SCALE_LINE])} } : {}) });
     window.wrizoFlushNow(); return d.id; })()`);
   const world = async () => { await ev(`history.replaceState(null, '', '/?reorg=1#/world/${did}'); null`); await app.reload(); await up(); await soft("!!document.querySelector('.wz-world [data-world-rows=\"people\"] [data-world-card]') && !!document.querySelector('.wz-world .wz-split-board-canvas [data-map-land][data-painted], .wz-world .wz-split-board-canvas canvas[data-map-look]')"); await ev(HOOK); await sleep(1200); };
   await world();
@@ -156,6 +158,10 @@ await withHarness(async (app) => {
   await app.mouseMove(5, 5); await sleep(400);
   await shot('two-roads-2560');
   const gaps = await ev(CLEAR);
+  await soft("document.querySelectorAll('[data-follow-road] [data-follow-days]').length >= 3", 15000);
+  const times = await ev("[...document.querySelectorAll('[data-follow-road] [data-follow-days]')].map((g) => { const w = g.querySelector('text:not(.wz-follow-under)'), leg = document.querySelector(`[data-follow-road] [data-follow-leg][data-n=\"${g.dataset.n}\"] path.wz-follow-leg`); return { words: w.textContent, ink: getComputedStyle(w).fill, line: leg ? getComputedStyle(leg).stroke : null }; })");
+  await shot('two-roads-days-2560');
+  ok('F16 each leg says its days, small, in its line’s ink, once to a pair of places', times.length === 3 && times.every((x) => /^(a few hours|half a day|[\d½]+ days?)$/.test(x.words) && x.ink === x.line), J(times));
 
   // F8: a picture saved while they stand carries them
   const had = await pictured();
@@ -227,5 +233,5 @@ await withHarness(async (app) => {
 
 for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'}  ${c.name}${c.pass ? '' : `  [${c.detail}]`}`);
 const failed = checks.filter((c) => !c.pass).length;
-console.log(failed || checks.length !== 15 ? `MAP-FOLLOW VERIFY: FAIL (${failed} of ${checks.length})` : `MAP-FOLLOW VERIFY: PASS (${checks.length} checks)`);
-process.exit(failed || checks.length !== 15 ? 1 : 0);
+console.log(failed || checks.length !== 16 ? `MAP-FOLLOW VERIFY: FAIL (${failed} of ${checks.length})` : `MAP-FOLLOW VERIFY: PASS (${checks.length} checks)`);
+process.exit(failed || checks.length !== 16 ? 1 : 0);

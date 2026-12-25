@@ -14,6 +14,8 @@ import type { WorldBoard } from '../../../store/worldRoom';
 import { lookInForce } from '../looks/names';
 import { FollowDoor } from './FollowDoor';
 import { useLift } from './lift';
+import { useLegDays } from './useLegDays';
+import { sayDays } from '../howlong/way';
 import { RoadLegs, RoadStops, stepsOf, type Drawing } from './RoadDrawing';
 import { stand } from './standing';
 import { stepAside, stepBack } from './stepAside';
@@ -174,12 +176,15 @@ export default function WorldFollow({ room, boards, people, map, timeline, chose
     return () => marked.forEach((row) => { delete row.dataset.followed; row.style.removeProperty('--wz-follow-row'); });
   });
 
+  // each leg's days, small beside it (How Long Does It Take?)
+  const legDays = useLegDays(standing ? map : null, f, following, sig, size.w ? Math.ceil((size.h / size.w) * 1600) : 1000);
+  const daysSaidOf = (key: string): string | undefined => { const n = legDays.get(key); return n === undefined ? undefined : sayDays(n, t); };
   const events = useMemo(() => new Map((f?.events ?? []).map((e) => [e.card, e] as const)), [f]);
   const said = (card: string): string => { const e = events.get(card); return e ? [e.when, e.name || t('reorgUntitled')].filter(Boolean).join(' · ') : ''; };
   const tipOf = (cards: readonly string[]): string => cards.map(said).join('; ');
   const drawn = (w: number, h: number, s: number, night: boolean): Drawing => ({
     f: f!, following, steps, upTo: play && !still() ? play.step : steps.length, drawing: play?.running && !still() ? play.step : null,
-    lit: here ? here.events : null, w, h, s, look, night, square, lift,
+    lit: here ? here.events : null, w, h, s, look, night, square, lift, days: daysSaidOf,
   });
 
   // only a picture she saves while the road stands carries it (looks/savePicture.tsx)

@@ -5,6 +5,7 @@ import { meetingsOf, roadOf, type Following } from '../../../store/followRoad';
 import { signScale } from '../../../store/placeSigns';
 import type { LookName } from '../looks/names';
 import type { Lift } from './lift';
+import { legKey } from './useLegDays';
 
 /** one arrival of one followed person, in the Timeline's order */
 export interface Step { person: string; stop: number; events: string[]; at: number }
@@ -24,6 +25,8 @@ export interface Drawing {
   lit: readonly string[] | null;
   w: number; h: number; s: number;
   look: LookName; night: boolean; square: boolean; lift: Lift | null;
+  /** the days between two places, in words, once worked out (How Long Does It Take?) */
+  days?: (key: string) => string | undefined;
 }
 
 const colour = (n: number): number => (n % 4) + 1;
@@ -31,10 +34,10 @@ const colour = (n: number): number => (n % 4) + 1;
 const RING = 9, OUTER = 13;
 
 /** the ways between the stops, under the signs */
-export function RoadLegs({ f, following, steps, upTo, drawing, w, h, s, look, night, square, lift }: Drawing) {
+export function RoadLegs({ f, following, steps, upTo, drawing, w, h, s, look, night, square, lift, days }: Drawing) {
   const id = useId().replace(/\W/g, '');
   const places = new Map(f.places.map((p) => [p.card, p] as const));
-  const legs: ReactNode[] = [];
+  const legs: ReactNode[] = [], times: ReactNode[] = [], told = new Set<string>();
   following.forEach((person, n) => {
     const road = roadOf(f, person), been = new Map<string, number>();
     road.stops.slice(1).forEach((to, i) => {
@@ -66,11 +69,24 @@ export function RoadLegs({ f, following, steps, upTo, drawing, w, h, s, look, ni
           <path className="wz-follow-leg" {...dots} strokeWidth={4 / s} />
         </g>,
       );
+      // its days at the middle of the leg, once to a pair of places; a leg too short to carry them says nothing
+      const key = legKey(from.place, to.place), words = len > 2 * end + 30 / s && !told.has(key) ? days?.(key) : undefined;
+      if (!words) return;
+      told.add(key);
+      const m = { x: 0.25 * a.x + 0.5 * c.x + 0.25 * b.x, y: 0.25 * a.y + 0.5 * c.y + 0.25 * b.y };
+      const up = lift ? lift((m.x / w) * 1600, (m.y / w) * 1600) * (w / 1600) : 0, y = m.y - up + 4 / s;
+      times.push(
+        <g key={`d ${n} ${i}`} className="wz-follow-days" data-follow-days="" data-n={colour(n)}>
+          {[[-1.5, 0], [1.5, 0], [0, -1.5], [0, 1.5]].map(([ox, oy]) => <text key={`${ox} ${oy}`} className="wz-follow-under" x={m.x + ox / s} y={y + oy / s} fontSize={11.5 / s} textAnchor="middle" aria-hidden="true">{words}</text>)}
+          <text x={m.x} y={y} fontSize={11.5 / s} textAnchor="middle">{words}</text>
+        </g>,
+      );
     });
   });
   return (
     <svg className="wz-follow-road" data-follow-road="" data-look={look} data-night={night ? '' : undefined} data-square={square ? '' : undefined} width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
       {legs}
+      {times}
     </svg>
   );
 }

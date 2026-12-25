@@ -14,7 +14,7 @@ import { useLift } from '../follow/lift';
 import type { LookName } from '../looks/names';
 import { makeScale, scaleOf } from '../ruler';
 import { sceneOf } from '../worlds/scene';
-import { BOARD_DAYS, countryOf, daysOf, daysSaid, farSaid, FORD_DAYS, halved, MARCH, MODES, starWay, townWay, unitOf, wayOn, WEIGHTS, type Mode, type Pt, type Said, type Way } from './way';
+import { BOARD_DAYS, countryOf, daysOf, daysSaid, farSaid, FORD_DAYS, inHalves, MARCH, MODES, sayDays, starWay, townWay, together, unitOf, wayOn, WEIGHTS, type Mode, type Pt, type Way } from './way';
 import './howlong.css';
 
 /** how far a press may wander and still be a press: the Ruler takes anything longer as a measure */
@@ -160,7 +160,6 @@ export default function HowLong({ canvas, boxes, strokes, width, height, zTop, z
   const fill = (words: string, what: Record<string, string>): string => words.replace(/\{(\w+)\}/g, (m, k: string) => what[k] ?? m);
 
   const byShip = mode !== 'ship' && !!way?.some((w) => w.boarded > 0);
-  const daysWord = (got: Said): string => (got.kind === 'days' ? fill(t(got.one ? 'howDay' : 'howDays'), { n: got.n }) : t(got.kind === 'few' ? 'howFew' : 'howHalf'));
   let line = '';
   if (stops.length === 1) line = fill(t('howFrom'), { from: nameOf(stops[0]) });
   else if (stops.length > 1) {
@@ -171,12 +170,11 @@ export default function HowLong({ canvas, boxes, strokes, width, height, zTop, z
       const far = farSaid(way.reduce((sum, w) => sum + w.length, 0) * per, unit);
       const days = march && (!byShip || sail) ? daysOf(way, per, march, sail ?? march) : null;
       if (!days) line = fill(t('howFar'), { from, to, far });
-      else if (!byShip) line = fill(t('howSays'), { from, to, far, days: daysWord(daysSaid(days.own)), mode: by });
+      else if (!byShip) line = fill(t('howSays'), { from, to, far, days: sayDays(days.own, t), mode: by });
       else {
         // in two, each in halves, and the sum of the two is the whole: "9 days: 4 on foot, 5 by ship."
-        const half = (n: number): number => (n < 0.25 ? 0 : n < 0.75 ? 0.5 : halved(n));
-        const part = (n: number): string => { const got = daysSaid(n); return got.kind === 'days' ? got.n : daysWord(got); };
-        line = `${fill(t('howFar'), { from, to, far })} ${fill(t('howSplit'), { days: daysWord(daysSaid(half(days.own) + half(days.water))), own: part(days.own), mode: by, water: part(days.water) })}`;
+        const part = (n: number): string => { const got = daysSaid(inHalves(n) || n); return got.kind === 'days' ? got.n : sayDays(inHalves(n) || n, t); };
+        line = `${fill(t('howFar'), { from, to, far })} ${fill(t('howSplit'), { days: sayDays(together(days), t), own: part(days.own), mode: by, water: part(days.water) })}`;
       }
     }
   }

@@ -357,6 +357,10 @@ export function daysOf(ways: readonly Way[], per: number, march: number, ship: n
 /** whole days or halves, whole from ten */
 export const halved = (days: number): number => (days < 9.75 ? Math.round(days * 2) / 2 : Math.round(days));
 export const halvesSaid = (n: number): string => { const whole = Math.floor(n); return n !== whole ? `${whole || ''}½` : String(whole); };
+/** in whole days and halves; under a quarter of a day, nothing */
+export const inHalves = (n: number): number => (n < 0.25 ? 0 : n < 0.75 ? 0.5 : halved(n));
+/** her days and the ship's as one number: where a ship takes her on, the two as she reads them add up */
+export const together = (days: { own: number; water: number }): number => (days.water ? inHalves(days.own) + inHalves(days.water) : days.own);
 /** how days are said: a few hours, half a day, or so many days (Fable: nobody travels 7.3 days) */
 export type Said = { kind: 'few' | 'half' } | { kind: 'days'; n: string; one: boolean };
 export function daysSaid(days: number): Said {
@@ -364,4 +368,9 @@ export function daysSaid(days: number): Said {
   if (days < 0.75) return { kind: 'half' };
   const n = halved(days);
   return { kind: 'days', n: halvesSaid(n), one: n === 1 };
+}
+/** the days in her words: "2 days", "half a day", "a few hours" */
+export function sayDays(days: number, t: (key: 'howDay' | 'howDays' | 'howHalf' | 'howFew') => string): string {
+  const got = daysSaid(days);
+  return got.kind === 'days' ? t(got.one ? 'howDay' : 'howDays').replace('{n}', got.n) : t(got.kind === 'few' ? 'howFew' : 'howHalf');
 }
