@@ -142,7 +142,7 @@ try { await withHarness(async (app) => {
       const thenFront = await ev(MEASURE);
       ok(`RY10 [${tag}]: one menu at a time: the right menu shuts the left and the sheet gives the right side alone, and the left shuts the right`,
         onlyFront.front && thenBack.open && !thenBack.front && Math.abs(thenBack.col[0] - shut.col[0]) <= 1 && thenBack.col[2] <= shut.col[2] - 20 && thenBack.panel[2] - thenBack.panel[0] >= 318
-        && thenFront.front && !thenFront.open && Math.abs(thenFront.col[2] - shut.col[2]) <= 1,
+        && thenFront.front && !thenFront.open && Math.abs(thenFront.col[2] - shut.col[2]) <= 1 && thenFront.col[0] >= shut.col[0] + 20,
         J({ front: [onlyFront.front, onlyFront.col], back: [thenBack.open, thenBack.front, thenBack.col, thenBack.panel], again: [thenFront.front, thenFront.open, thenFront.col] }));
       await shutFront();
 

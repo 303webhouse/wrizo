@@ -34,3 +34,9 @@
 :root[data-wz2-drawer-edge][data-theme] .desk-frame-stage--screenplay[data-yield~='l'] .wz-sliver .wz-sliver-panel{ right:0; }
 /* Arbor's and Machina's own tab rule (right:calc(100% - 16px), through :not(:has())) is one class heavier than the plain form: the stage and the attribute are named twice, with no new :has(). */
 :root[data-wz2-drawer-edge][data-theme] .desk-frame-stage.desk-frame-stage--screenplay[data-yield~='l'][data-yield] .wz-sliver[data-open='true'] .wz-sliver-grip{ right:var(--wz-front-yield); }
+/* THE RIGHT MENU TOO, ON A LAPTOP (Fable, Dec 25): the column narrows from its right edge, its left edge held, and the right menu's tabs and panel ride the narrower edge (components/Tutor.tsx measures the room).
+   scripts/harness/export-right-yield-dec25.mjs */
+.desk-frame-stage--screenplay[data-yield~='r'] > .desk-frame-scroll-cap{ margin-right:var(--wz-script-give, 0px); }
+.desk-frame-stage--screenplay[data-yield~='r'] > .desk-frame-scroll-cap .mode-pagecol{ width:calc(var(--wz-script-w, 8.5in) - var(--wz-script-give, 0px)); }
+.desk-frame-stage--screenplay[data-yield~='r'] .desk-frame-tutor-anchor--screenplay{ --tutor-paper-half:var(--wz-script-half-r); }
+.desk-frame-stage--screenplay[data-yield~='r'] .desk-frame-tutor-panel-anchor--screenplay{ --tutor-panel-paper-half:var(--wz-script-half-r); }
