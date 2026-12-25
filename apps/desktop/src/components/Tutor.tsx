@@ -602,6 +602,20 @@ export function Tutor({ entry, project, pageText, pageKind, mode, selectionText,
     setOpen((o) => !o);
   };
 
+  // Ctrl + ] in every look, as Ctrl + [ opens and shuts the Front menu (Sliver.tsx; Fable, Dec 25: piece A); Nomad's own is nomad/keys.ts's
+  const byKey = useRef(handleGripClick);
+  byKey.current = handleGripClick;
+  useEffect(() => {
+    if (!edgeHere(tutorTheme)) return undefined;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key !== ']' || e.altKey || e.shiftKey) return;
+      e.preventDefault();
+      if (!wired) byKey.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tutorTheme, wired]);
+
   const handleDockButton = () => {
     if (docked) { setDocked(false); setOpen(false); return; } // the docked panel's own explicit close
     if (availableTutorMargin() >= DOCK_FLOOR_PX) { setDocked(true); return; }

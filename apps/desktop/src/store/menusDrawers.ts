@@ -138,6 +138,7 @@ export function openMenuAt(tab: MenuTab): boolean {
   const at = TAB_OF[tab];
   return tabOpeners.get(at.side)?.(at.id) ?? false;
 }
+if (typeof window !== 'undefined') (window as unknown as { wrizoOpenMenuAt?: unknown }).wrizoOpenMenuAt = openMenuAt;   // for the checks, as theme.ts's wrizoTheme
 
 // #133 - on a small screen the page takes most of the width, so one side panel stands at a time: a rail pop-out, the Front menu or the Back menu. Prose page only: the board and the screenplay keep their own sizing [menusDrawers §11]
 const onePanel = (): boolean => typeof window !== 'undefined' && onePanelAt(window.innerWidth) && !!menusStage()?.classList.contains('desk-frame-stage--prose');
