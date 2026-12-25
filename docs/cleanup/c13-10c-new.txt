@@ -4491,3 +4491,4 @@ menuHighlight=Highlight
 castRenamePlaces={n} places in this story.
 castRenamePlaceOne=1 place in this story.
 menuConnectPage=Connect to a Page
+menuFromPreset=From a Preset
