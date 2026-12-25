@@ -6,6 +6,7 @@
 //   L4  by night the land stands in front of the Page's foot: a line of her words that has scrolled under the crest is under it, one above is not; it takes no pointer; the count stands on it, and an open menu over it. By day nothing does
 //   L5  her cursor is kept above 84 percent of the window's height: when a long Page opens, when Enter puts it there, and when a typed line wraps
 //   L6  what she finished is still counted and kept: a goal reached with the switch on is in her record
+//   L8  at the head of her Page the first line stands whole; once there are words over the edge the top two lines thin out
 //   L7  her words go down behind the crest: by night they run to the window's foot and nothing thins them there; by day the last two lines thin out, above the count
 Object.assign(process.env, { WS_REORG: '1', WS_ARBOR2: 'default', WS_MACHINA2: 'default', WS_FLUX3: 'default', WS_PLACE: '1' });
 import fs from 'node:fs';
@@ -53,6 +54,10 @@ try {
         const FOOT = "(() => { const sc = document.querySelector('.mode-scroll'), r = sc.getBoundingClientRect(), k = r.width / sc.offsetWidth, m = getComputedStyle(sc).maskImage, c = document.querySelector('.desk-frame-rhizome-anchor .desk-frame-instrument')?.getBoundingClientRect(); sc.scrollTop = 200; const at = document.elementsFromPoint(Math.round(r.left + r.width * 0.4), innerHeight - 14), ends = [...m.matchAll(/calc\\(100% - ([\\d.]+)px\\)/g)].map((q) => parseFloat(q[1]) * k); return { H: innerHeight, foot: Math.round(r.bottom), low: at.some((e) => sc.contains(e)), thins: ends.length, clear: ends.length ? Math.round(Math.min(...ends)) : 0, count: c ? Math.round(innerHeight - c.top) : null, wide: document.documentElement.scrollHeight <= innerHeight + 1 }; })()";
         await go('np-l', 'drafting', true, 'dark'); const nightFoot = await ev(FOOT); await shot(`${W}-foot-night`); await go('np-l', 'drafting', true, 'light'); const dayFoot = await ev(FOOT); await shot(`${W}-foot-day`);
         ok(`${tag} L7 her words run to the window's foot: behind the crest by night, thinned out above the count by day`, Math.abs(nightFoot.foot - nightFoot.H) <= 2 && nightFoot.low && nightFoot.thins === 0 && nightFoot.count > 14 && nightFoot.count <= 52 && Math.abs(dayFoot.foot - dayFoot.H) <= 2 && dayFoot.thins === 2 && dayFoot.clear >= dayFoot.count && nightFoot.wide && dayFoot.wide, { nightFoot, dayFoot });
+
+        const THIN = (y) => `(async () => { const sc = document.querySelector('.mode-scroll'); sc.scrollTop = ${y}; await new Promise((r) => setTimeout(r, 300)); return parseFloat(getComputedStyle(sc).getPropertyValue('--nomad-thin')); })()`;
+        const thin = [await ev(THIN(0)), await ev(THIN(240)), await ev(THIN(0))]; await shot(`${W}-head-day`);
+        ok(`${tag} L8 the first line stands whole at the head of her Page, and thins out only once she has scrolled`, thin[0] === 0 && Math.abs(thin[1] - 34) < 0.6 && thin[2] === 0, thin);
 
         await go('np-l', 'drafting', true, 'dark'); const opened = await caret();
         await ev("(() => { const e = document.querySelector('.forward-only-editor'); e.focus({ preventScroll: true }); return true; })()"); await sleep(200);
