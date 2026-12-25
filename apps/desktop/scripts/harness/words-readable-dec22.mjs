@@ -204,11 +204,15 @@ for (const T of THEMES) {
           if (!nr) missed.push('the rail');
           // 6 the "..." menu (Full Screen, Sign Out)
           await goTo(`#/page/${ids[0]}`);
-          if (await click('.wz-rail-more, .gh-corner-glyph', 0, 900)) await take('more-menu'); else missed.push('the "..." menu');
+          // SUCCESSOR (POLISH, Dec 25: the "..." menu is put away before the Board, so it cannot lie over the top row). As it stood:
+          //> if (await click('.wz-rail-more, .gh-corner-glyph', 0, 900)) await take('more-menu'); else missed.push('the "..." menu');
+          if (await click('.wz-rail-more, .gh-corner-glyph', 0, 900)) { await take('more-menu'); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(400); } else missed.push('the "..." menu');
           // 7 a Board: the board, its Connect list, an open Card
           await goTo('#/page/wr-board', '.board-canvas');
           await take('board');
-          if (await click('[data-top-connect], .reorg-top-connect')) { await take('connect-list'); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300); } else missed.push('the Connect list');
+          //> (the same line, saying what stood there when it is missed)
+          //> if (await click('[data-top-connect], .reorg-top-connect')) { await take('connect-list'); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300); } else missed.push('the Connect list');
+          if (await click('[data-top-connect], .reorg-top-connect')) { await take('connect-list'); await app.cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(300); } else missed.push('the Connect list ' + JSON.stringify(await ev("(() => { const b = document.querySelector('[data-top-connect]'); if (!b) return { there: false, row: !!document.querySelector('.reorg-top') }; const r = b.getBoundingClientRect(); const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { there: true, w: r.width, at: String(at && (at.className || at.tagName)).slice(0, 60) }; })()")));
           await ev("(() => { const b = document.querySelector('.board-box'); if (!b) return false; b.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true })); return true; })()"); await sleep(900);
           await take('open-card');
         });
