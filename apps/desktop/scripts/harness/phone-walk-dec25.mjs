@@ -47,6 +47,8 @@ function serve() {
       const since = msg.lastSyncAt;
       return send(res, 200, { serverTime: stamp(), pull: Object.fromEntries(COLLECTIONS.map((c) => [c, [...A.rows[c].values()].filter((v) => !since || v.at > since).map((v) => v.row)])), rejected: [] });
     }
+    // the phone's one yes-or-no before it calls a note sent: does the account hold this Page or Card?
+    if (p.startsWith('/api/card-held/')) { const id = p.slice('/api/card-held/'.length); return send(res, 200, { held: A.rows.journalEntries.has(id) || [...A.rows.journalEntries.values()].some((v) => (v.row.boxes ?? []).some((b) => b.id === id)) }); }
     if (p === '/api/rail') return send(res, 200, { rail: null });
     if (p === '/api/prefs') return send(res, 200, { prefs: null });
     if (p.startsWith('/api/')) return send(res, 404, { error: 'not found' });
