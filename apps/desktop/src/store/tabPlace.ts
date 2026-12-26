@@ -6,7 +6,7 @@ import { CARET_PLACED } from './caretPlaced';
 
 const LINE = '[contenteditable]:not([contenteditable="false"])';
 
-/** `root` is the writing surface: the Page's own field, or the column that holds a script's lines. */
+/** `root` is the Page's own field. (A script needs none of this: the one line she is in keeps her place already.) */
 export function useTabPlace(root: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     let stood: { line: HTMLElement; start: number; end: number } | null = null;
