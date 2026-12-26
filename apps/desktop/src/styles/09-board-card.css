@@ -212,6 +212,9 @@
 }
 .action-toast[data-shown="true"]{ opacity:1; }
 @media (prefers-reduced-motion:reduce){ .action-toast{ transition:none; } }
+/* the one line she can press: the Page she was on is in the Trash (components/PageTrashedLine.tsx) */
+.action-toast.wz-page-trashed{ display:flex; align-items:center; gap:14px; pointer-events:auto; }
+.action-toast.wz-page-trashed button{ flex:none; background:none; border:1px solid var(--ink-border-strong); border-radius:0; color:var(--text-hi); font:inherit; padding:4px 12px; cursor:pointer; }
 
 /* S1 — the Screenplay Room. Anti-Canva in its purest form: no styling
    toolbar, ever; format is semantic (element type drives width/indent/case),
